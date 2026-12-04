@@ -80,11 +80,10 @@ export function roomButton() {
     if (!room._popWatch) { room._popWatch = true; room.addEventListener("roster", () => { drawPlayers(); paintBtn(); }); }
     pop.replaceChildren(
       h("div", { class: "pop-join" },
-        h("div", {},
-          h("div", { class: "meta" }, "Join on your phone"),
-          h("p", { class: "join-url" }, `${location.host}/play`),
-          h("div", { class: "room-code", "aria-label": "Room code " + room.code.split("").join(" ") }, room.code)),
-        qrSvg(party.joinUrl())),
+        h("div", { class: "meta" }, "Scan to join on your phone"),
+        qrSvg(party.joinUrl()),
+        h("p", { class: "join-url" }, "or go to ", h("b", {}, `${location.host}/play`), " and enter"),
+        h("div", { class: "room-code", "aria-label": "Room code " + room.code.split("").join(" ") }, room.code)),
       h("div", { class: "meta" }, "Players"),
       players,
       h("button", { class: "btn secondary small", onclick: () => { party.stop(); } }, "Close room"));
