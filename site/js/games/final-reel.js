@@ -270,7 +270,7 @@ export default function play(root, game) {
       const prev = (s && s.players) || [];
       return { phones: true, opts, players: online().map((o, i) => {
         const old = prev.find((p) => p.pid === o.pid);
-        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, tok: old ? old.tok : TOKENS[(o.slot * 3) % TOKENS.length].id, kid: o.kid != null ? !!o.kid : old ? !!old.kid : false };
+        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, tok: old ? old.tok : TOKENS[(o.slot * 3) % TOKENS.length].id, kid: old ? !!old.kid : false };
       }) };
     }
     if (s && s.players && s.players.length && !s.phones) return s;
