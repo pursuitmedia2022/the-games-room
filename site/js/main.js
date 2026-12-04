@@ -32,8 +32,8 @@ function hub() {
   document.body.classList.add("home");
   setCrumb("");
   app.replaceChildren(
-    wordmark("h1", "home-logo"),
-    h("div", { class: "grid" }, GAMES.map(card)),
+    h("h1", { class: "sr-only" }, BRAND.name),
+    h("div", { class: "grid shelf", role: "list", "aria-label": "Games" }, GAMES.map(card)),
     lobbyPanel());
 }
 

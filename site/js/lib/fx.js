@@ -3,6 +3,7 @@
 // Games don't call this directly: main.js watches for answers being marked and fires the right effect.
 // Final Reel calls fx.right() / fx.wrong() itself.
 import { getPref, setPref } from "./util.js";
+import { RIGHT, WRONG, setEscape } from "./fx-shows.js";
 
 const PREF = "sound";
 export const soundOn = () => getPref(PREF, "1") !== "0";
@@ -42,7 +43,7 @@ function osc(a, type, f, t, dur, peak, dest, atk = 0.01) {
 }
 /* A bell: a few inharmonic partials that ring out. */
 function bell(a, f, t, peak = 0.16, dur = 1.1) {
-  [[1, 1], [2.76, 0.45], [5.4, 0.22], [8.9, 0.1]].forEach(([m, v]) => osc(a, "sine", f * m, t, dur / Math.sqrt(m), peak * v, null, 0.004));
+  [[1, 1], [2.76, 0.45], [5.4, 0.22], [8.9, 0.1]].forEach(([m, v]) => f * m < 18000 && osc(a, "sine", f * m, t, dur / Math.sqrt(m), peak * v, null, 0.004));
 }
 /* Brass stab: detuned saws through a filter that opens. */
 function brass(a, notes, t, dur, peak = 0.07) {
@@ -102,20 +103,6 @@ function buzzer(a, t, len) {
 }
 
 const SND = {
-  right(big) {
-    const a = ac(); if (!a) return; const t = a.currentTime + 0.02;
-    whoosh(a, t);
-    bell(a, 1046.5, t + 0.02); bell(a, 1318.5, t + 0.12); bell(a, 1568, t + 0.22); bell(a, 2093, t + 0.32, 0.2, 1.6);
-    brass(a, [523.25, 659.25, 783.99], t + 0.34, 0.12); brass(a, [523.25, 659.25, 783.99, 1046.5], t + 0.5, 0.7);
-    applause(a, t + 0.35, big ? 2.6 : 1.8, big ? 1.4 : 0.8);
-    if (big) cymbal(a, t + 0.5);
-  },
-  wrong(timeout) {
-    const a = ac(); if (!a) return; let t = a.currentTime + 0.02;
-    if (timeout) { for (let i = 0; i < 3; i++) osc(a, "square", 1320, t + i * 0.13, 0.07, 0.05); t += 0.42; }
-    buzzer(a, t, 0.22); buzzer(a, t + 0.3, 0.7);
-    aww(a, t + 0.55);
-  },
   finale() {
     const a = ac(); if (!a) return; const t = a.currentTime + 0.05;
     // drum roll into a fanfare
@@ -219,42 +206,51 @@ let streak = 0, lastAt = 0;
 export function resetStreak() { streak = 0; }
 const STREAK_WORDS = { 3: "Hat trick!", 4: "On a roll!", 5: "On fire!", 6: "Unstoppable!", 8: "Legendary!" };
 
+/* The toolkit the shows in fx-shows.js use. */
+const K = {
+  get a() { return ac(); }, get out() { return MASTER; }, noise: () => noise(AC), env: (g, t, p, atk, d) => env(AC, g, t, p, atk, d),
+  osc: (type, f, t, dur, peak, dest, atk) => osc(AC, type, f, t, dur, peak, dest, atk), bell: (f, t, p, d) => bell(AC, f, t, p, d),
+  brass: (n, t, d, p) => brass(AC, n, t, d, p), applause: (t, l, v) => applause(AC, t, l, v), whoosh: (t) => whoosh(AC, t), cymbal: (t, d) => cymbal(AC, t, d),
+  aww: (t) => aww(AC, t), buzzer: (t, l) => buzzer(AC, t, l),
+  add, canvas, bulbs, drawBulbs, confetti, drawConfetti, shake,
+  anim(el, frames, ms) { if (el && el.animate) el.animate(frames, { duration: ms, easing: "ease-in-out" }); },
+  banner(cls, word, sub, ms) { return add("gs-banner " + cls, `<div class="gs-word">${esc(word)}</div>${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, ms); },
+};
+setEscape(esc);
+/* Shuffle bags: every show plays once before any repeats, and never the same one twice in a row. */
+function bag(list) {
+  let q = [], last = null;
+  return (id) => {
+    if (id) return list.find((s) => s.id === id) || list[0];
+    if (!q.length) { q = list.slice().sort(() => Math.random() - 0.5); if (q[0] === last && q.length > 1) q.push(q.shift()); }
+    return (last = q.shift());
+  };
+}
+const nextRight = bag(RIGHT), nextWrong = bag(WRONG);
+const target = (opts) => opts.shakeEl || document.querySelector(".fr-in") || document.querySelector("main") || document.body;
+
 /**
- * Right answer. opts.title: banner word (default "Correct!"); opts.sub: a line under it (e.g. who got it);
- * opts.big: an extra-big moment (piece won, perfect round); opts.sound: false to stay quiet.
+ * Right answer. opts.title: banner word (default: the show's own word); opts.sub: a line under it (e.g. who got it);
+ * opts.big: an extra-big moment (piece won, perfect round); opts.sound: false to stay quiet; opts.variant: a show id.
  */
 function right(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak++;
-  const big = !!opts.big || streak >= 3;
-  const word = opts.title || (streak >= 3 ? STREAK_WORDS[Math.min(8, streak)] || STREAK_WORDS[Object.keys(STREAK_WORDS).filter((k) => k <= streak).pop()] : "Correct!");
-  const sub = opts.sub || (streak >= 3 && !opts.title ? `${streak} in a row` : "");
-  if (opts.sound !== false && soundOn()) SND.right(big);
-  const calm = reduced();
-  add("gs-flash gold", "", 700);
-  if (!calm) {
-    add("gs-beam l", "", 1900); add("gs-beam r", "", 1900);
-    canvas(2.3, (x, t, s) => {
-      if (!s.b) { s.b = bulbs(s); s.p = confetti(s, big ? 260 : 150, big ? PARTY : GOLDS.concat(PARTY.slice(2, 5))); }
-      drawBulbs(x, s, t, "gold", Math.max(0, Math.min(1, t / 0.1, (2.3 - t) / 0.4)));
-      drawConfetti(x, s, t, 2.3);
-    });
-  }
-  add("gs-banner good" + (big ? " big" : ""), `<div class="gs-word">${esc(word)}</div>${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, 1700);
+  const show = nextRight(opts.variant);
+  const streakLine = streak >= 3 ? `${STREAK_WORDS[Math.min(8, streak)] || STREAK_WORDS[Object.keys(STREAK_WORDS).filter((k) => k <= streak).pop()]} ${streak} in a row` : "";
+  const sub = [opts.sub, streakLine].filter(Boolean).join(" · ");
+  const o = { word: opts.title || show.word, sub, big: !!opts.big || streak >= 3, sound: opts.sound !== false && soundOn() && !!ac(), target: target(opts), calm: reduced() };
+  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
 }
 /** Wrong answer (opts.timeout for time running out). */
 function wrong(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak = 0;
-  if (opts.sound !== false && soundOn()) SND.wrong(!!opts.timeout);
-  const calm = reduced();
-  add("gs-flash red", "", 1000);
-  if (!calm) {
-    canvas(1.0, (x, t, s) => { if (!s.b) s.b = bulbs(s); drawBulbs(x, s, t, "red", 1); });
-    setTimeout(() => shake(opts.shakeEl || document.querySelector("main") || document.body, 12), opts.timeout ? 420 : 0);
-  }
-  const x = '<svg class="gs-x" viewBox="0 0 100 100"><path d="M22 22 78 78M78 22 22 78"/></svg>';
-  add("gs-banner bad", `${x}<div class="gs-word">${esc(opts.title || (opts.timeout ? "Time's up!" : "Wrong!"))}</div>${opts.sub ? `<div class="gs-sub">${esc(opts.sub)}</div>` : ""}`, 1500);
+  const show = nextWrong(opts.variant);
+  const snd = opts.sound !== false && soundOn() && !!ac();
+  if (snd && opts.timeout) { const t = AC.currentTime + 0.02; for (let i = 0; i < 3; i++) osc(AC, "square", 1320, t + i * 0.13, 0.07, 0.05); }
+  const o = { word: opts.title || (opts.timeout ? "Time's up!" : show.word), sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.42 : 0, target: target(opts), calm: reduced() };
+  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
 }
 /** End of a game: drum roll, fanfare, confetti and lights. */
 function finale(opts = {}) {
@@ -271,7 +267,7 @@ function finale(opts = {}) {
     });
   }, 1050);
 }
-export const fx = { right, wrong, finale, resetStreak };
+export const fx = { right, wrong, finale, resetStreak, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
 
 /* ---------------- watching the games ----------------
  * Every game marks answers the same way: a .feedback line turns .good or .bad (solo), or a .round-line of

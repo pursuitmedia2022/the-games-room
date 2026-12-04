@@ -56,7 +56,7 @@ await page.goto(base + "/#/");
 await page.goto(base + "/#/final-reel");
 await page.click('[data-a="resume"]');
 // keep trying until a final question comes up, then answer it right
-const end2 = Date.now() + 40_000;
+const end2 = Date.now() + 90_000; // the dice are random, so reaching a piece space can take a few turns
 let won = false;
 while (Date.now() < end2 && !won) {
   if (await page.locator(".fr-win").count()) { won = true; break; }
