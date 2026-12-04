@@ -1,11 +1,11 @@
 // Phone controller: join a TV's room with its code, then show whatever the TV asks for.
-import { BRAND } from "./brand.js";
+import { BRAND, wordmark } from "./brand.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
-document.getElementById("brand-name").textContent = BRAND.name;
+document.getElementById("brand-name").append(wordmark());
 document.title = `Join · ${BRAND.name}`;
 
 let ws = null;
