@@ -24,6 +24,7 @@ function joinScreen(error = "") {
     inputmode: "text", placeholder: "ABCD", "aria-label": "Room code", value: (params.get("code") || getPref("join-code", "")).toUpperCase() });
   codeIn.addEventListener("input", () => { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ""); });
   const nameIn = h("input", { class: "name-input", maxlength: 16, placeholder: "Your name", "aria-label": "Your name", value: getPref("name", "") });
+  const ageIn = h("input", { class: "name-input age-input", type: "number", inputmode: "numeric", min: 1, max: 120, placeholder: "Age", "aria-label": "Your age", value: getPref("age", "") });
   const go = h("button", { class: "btn big", type: "submit" }, "Join");
   screen(h("form", { class: "panel join", onsubmit: (e) => {
     e.preventDefault();
@@ -31,15 +32,19 @@ function joinScreen(error = "") {
     const n = nameIn.value.trim();
     if (c.length !== 4) { codeIn.focus(); return; }
     if (!n) { nameIn.focus(); return; }
-    setPref("name", n); setPref("join-code", c);
+    const a = parseInt(ageIn.value, 10);
+    if (!(a >= 1 && a <= 120)) { ageIn.focus(); return; }
+    setPref("name", n); setPref("join-code", c); setPref("age", String(a));
     connect(c, n);
   } },
     h("h1", {}, "Join the game"),
     h("label", { class: "meta" }, "Room code on the TV"), codeIn,
     h("label", { class: "meta" }, "Your name"), nameIn,
+    h("label", { class: "meta" }, "Your age"), ageIn,
+    h("p", { class: "explain small" }, "Under 18? You'll get easier questions."),
     error ? h("p", { class: "feedback bad" }, error) : null,
     go));
-  (codeIn.value.length === 4 ? nameIn : codeIn).focus();
+  (codeIn.value.length !== 4 ? codeIn : !nameIn.value ? nameIn : ageIn).focus();
 }
 
 function waiting(text, sub = "") {
@@ -55,7 +60,7 @@ async function connect(c, name) {
   } catch { joinScreen("Can't reach the game. Check your connection."); return; }
   const pid = getPref("pid:" + c, "");
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&pid=${encodeURIComponent(pid)}`);
+  const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&pid=${encodeURIComponent(pid)}&age=${encodeURIComponent(getPref("age", ""))}`);
   ws = sock;
   sock.onopen = () => { retry = 0; };
   sock.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } handle(m); };
@@ -157,5 +162,5 @@ function ask(m) {
 }
 
 const saved = new URLSearchParams(location.search).get("code");
-if (saved && getPref("name", "")) connect(saved.toUpperCase(), getPref("name", ""));
+if (saved && getPref("name", "") && getPref("age", "")) connect(saved.toUpperCase(), getPref("name", ""));
 else joinScreen();

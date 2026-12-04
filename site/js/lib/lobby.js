@@ -74,7 +74,7 @@ export function roomButton() {
     const room = party.room;
     const players = h("div", { class: "who-row" });
     const drawPlayers = () => players.replaceChildren(...(room.roster.length
-      ? room.roster.map((p) => h("span", { class: "who" + (p.online ? " in" : " away"), style: { "--c": `var(${COLORS[p.slot % COLORS.length]})` } }, p.name, p.online ? null : " (away)"))
+      ? room.roster.map((p) => h("span", { class: "who" + (p.online ? " in" : " away"), style: { "--c": `var(${COLORS[p.slot % COLORS.length]})` } }, p.name, p.kid ? " · child" : null, p.online ? null : " (away)"))
       : [h("span", { class: "explain" }, "Nobody yet. Grab your phones!")]));
     drawPlayers();
     if (!room._popWatch) { room._popWatch = true; room.addEventListener("roster", () => { drawPlayers(); paintBtn(); }); }

@@ -100,7 +100,7 @@ export class Leaderboard extends DurableObject {
 // Messages (JSON):
 //   host -> room:   { t: "to", pid: "<id>" | "*", msg, keep? }   keep: remember it so a phone that reconnects gets it again
 //                   { t: "kick", pid }
-//   room -> host:   { t: "roster", players: [{ pid, name, online }] }   whenever anyone joins, leaves or reconnects
+//   room -> host:   { t: "roster", players: [{ pid, name, slot, kid, online }] }  (kid = under 18, from the age typed on the phone)   whenever anyone joins, leaves or reconnects
 //                   { t: "from", pid, msg }
 //   phone -> room:  any JSON object; forwarded to the host as { t: "from", pid, msg }
 //   room -> phone:  { t: "welcome", pid, name, code } then whatever the host sends; { t: "host-gone" }, { t: "full" }
@@ -165,6 +165,9 @@ export class Room extends DurableObject {
     // Player
     let pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
     const name = cleanName(url.searchParams.get("name")) || "Player";
+    // Players give their age when they join. Only "under 18" is kept (as kid), never the age itself.
+    const age = parseInt(url.searchParams.get("age") || "", 10);
+    const kid = Number.isFinite(age) && age > 0 ? age < 18 : null;
     if (!pid || !this.players.has(pid)) {
       if (this.players.size >= MAX_PLAYERS) {
         this.ctx.acceptWebSocket(server, ["full"]);
@@ -173,9 +176,10 @@ export class Room extends DurableObject {
         return new Response(null, { status: 101, webSocket: client });
       }
       pid = pid || crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-      this.players.set(pid, { pid, name, slot: this.freeSlot() });
+      this.players.set(pid, { pid, name, slot: this.freeSlot(), kid: !!kid });
     } else {
       this.players.get(pid).name = name;
+      if (kid !== null) this.players.get(pid).kid = kid;
     }
     for (const old of this.ctx.getWebSockets("p:" + pid)) try { old.close(4002, "Reconnected elsewhere"); } catch {}
     this.ctx.acceptWebSocket(server, ["p:" + pid, "player"]);
