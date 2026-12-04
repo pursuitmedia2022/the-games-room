@@ -6,7 +6,7 @@ import { shell, intro, finish, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const MS = 10_000;
 
@@ -37,7 +37,7 @@ export default async function play(root, game) {
     const bar = timerBar();
     const stage = h("div");
     ui.body.replaceChildren(h("div", { class: "panel" }, bar.el, stage));
-    const res = await choiceRound(playing, stage, q, { meta: `${subjectName(q.s)} · question ${n}${mult > 1 ? ` · ×${mult}` : ""}`, ms: MS, bar, life });
+    const res = await choiceRound(playing, stage, q, { meta: subjectMeta(q.s, `Question ${n}${mult > 1 ? ` · ×${mult}` : ""}`), ms: MS, bar, life });
     if (!life.alive) return;
     const line = new Map();
     for (const p of playing) {

@@ -2,7 +2,7 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
-import { lobbyPanel, roomBadge } from "./lib/lobby.js";
+import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 
 const app = document.getElementById("app");
@@ -15,7 +15,7 @@ brandEl.append(wordmark(), h("span", { class: "crumb", id: "crumb" }));
 function card(g) {
   const best = getBest(g.id);
   return h("a", { class: "card", href: "#/" + g.id, style: { "--c": `var(${g.color})` } },
-    h("p", { class: "eyebrow" }, g.kind),
+    h("p", { class: "eyebrow", title: g.kind }, g.kind.split(" · ")[0]),
     g.logo
       ? h("div", { class: "card-logo" }, h("img", { src: g.logo, alt: "", loading: "lazy" }))
       : h("div", { class: "card-top" }, h("div", { class: "icon-tile", "aria-hidden": "true" }, g.emoji)),
@@ -33,13 +33,12 @@ function hub() {
   setCrumb("");
   app.replaceChildren(
     h("h1", { class: "sr-only" }, BRAND.name),
-    h("div", { class: "grid shelf", role: "list", "aria-label": "Games" }, GAMES.map(card)),
-    lobbyPanel());
+    h("div", { class: "grid shelf", role: "list", "aria-label": "Games" }, GAMES.map(card)));
 }
 
-roomBadge(document.getElementById("room-badge"));
+
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
-document.querySelector(".top-actions").append(soundButton());
+document.querySelector(".top-actions").append(roomButton(), soundButton());
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));

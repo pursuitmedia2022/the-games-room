@@ -4,7 +4,7 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
 import { ESTIMATES } from "../data/closecall.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 8;
 
@@ -39,7 +39,7 @@ export default async function play(root, game) {
       const status = statusRow();
       const bar = timerBar();
       panel = h("div", { class: "panel" }, bar.el,
-        h("div", { class: "meta" }, subjectName(q.s)),
+        h("div", { class: "meta" }, subjectMeta(q.s)),
         h("p", { class: "question" }, q.q),
         h("p", { class: "explain" }, `Somewhere between ${fmt(q.min, q)} and ${fmt(q.max, q)}. Slide on your phone.`),
         status, fb);
@@ -56,7 +56,7 @@ export default async function play(root, game) {
         h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + fmt(Math.abs(d), { ...q, unit: "", year: false })));
       const lock = h("button", { class: "btn" }, "Lock it in");
       panel = h("div", { class: "panel" },
-        h("div", { class: "meta" }, subjectName(q.s)),
+        h("div", { class: "meta" }, subjectMeta(q.s)),
         h("p", { class: "question" }, q.q),
         h("div", { class: "estimate" }, out, range,
           h("div", { class: "range-ends" }, h("span", {}, fmt(q.min, q)), h("span", {}, fmt(q.max, q))),

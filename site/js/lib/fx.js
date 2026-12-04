@@ -312,7 +312,7 @@ export function watch(root) {
 /** The speaker button for the top bar. */
 export function soundButton() {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "sound-btn";
+  b.type = "button"; b.className = "icon-btn sound-btn";
   const paint = () => {
     const on = soundOn();
     b.setAttribute("aria-pressed", String(on));

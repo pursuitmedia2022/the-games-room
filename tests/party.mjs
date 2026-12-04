@@ -30,6 +30,7 @@ await fast(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
 await tv.getByRole("button", { name: /Open a room/ }).click();
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 console.log("Room", code);

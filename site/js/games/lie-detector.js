@@ -5,7 +5,7 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
 import { statements } from "../data/truefalse.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const LIVES = 3;
 const MS = 8_000;
@@ -39,7 +39,7 @@ export default async function play(root, game) {
     const status = statusRow();
     const panel = h("div", { class: "panel" },
       bar.el,
-      h("div", { class: "meta" }, subjectName(st.sub)),
+      h("div", { class: "meta" }, subjectMeta(st.sub)),
       h("p", { class: "question" }, st.s),
       h("div", { class: "answers big" }, yes, no),
       party ? status : null,
