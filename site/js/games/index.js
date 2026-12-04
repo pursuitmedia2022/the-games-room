@@ -1,6 +1,9 @@
 // Game registry. Each game's title-card logo lives in /brand/games/.
 // "classic" = rebuilt from The Collection, "new" = new for The Games Room.
 export const GAMES = [
+  { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.svg", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
+    blurb: "Roll the dice, race round the reel and win a piece in every subject. 1 to 8 players.",
+    load: () => import("./final-reel.js") },
   { id: "one-take", kind: "Rapid fire · solo or party", logo: "/brand/games/one-take.svg", name: "One Take", emoji: "⚡", group: "classic", color: "--game-1",
     blurb: "Rapid-fire questions against the clock. One wrong answer ends your run.",
     load: () => import("./one-take.js") },
@@ -10,9 +13,6 @@ export const GAMES = [
   { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.svg", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
     blurb: "Truth or lie? Call each claim before your three lives run out.",
     load: () => import("./lie-detector.js") },
-  { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.svg", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
-    blurb: "Roll the dice, race round the reel and win a piece in every subject. 1 to 8 players.",
-    load: () => import("./final-reel.js") },
   { id: "double-bill", kind: "Head to head · solo or party", logo: "/brand/games/double-bill.svg", name: "Double Bill", emoji: "⚖️", group: "classic", color: "--game-10",
     blurb: "Two choices, one right answer. Pick left or right, fast.",
     load: () => import("./double-bill.js") },
