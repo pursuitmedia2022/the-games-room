@@ -19,17 +19,37 @@ The five classics are rebuilt from the Games Night games in The Collection, open
 
 Built for a TV first: everything scales up on big screens, and the arrow keys (or a TV remote) move between controls.
 
+## Playing together
+
+Every game works for one player on the TV, or for up to 8 players using their phones as controllers.
+
+1. On the TV, press **Open a room** on the home screen. It shows a 4-letter room code and a QR code.
+2. Each player opens `/play` on their phone (or scans the QR code), types the code and their name.
+3. Pick any game. Everyone answers on their own phone at the same time; the TV shows the question, who has answered, and the scores.
+
+Final Reel also works without phones: pick the number of players and pass the remote.
+
+## High scores
+
+Every game has one online high score board for everyone who plays. Party players go on the board under their phone names; a solo player types a name when their score makes the top 20. If the server can't be reached, the board falls back to the scores saved on that device.
+
+## How it's built
+
+- `site/`: the whole front end, plain HTML, CSS and JavaScript modules with no build step. `site/play.html` is the phone controller.
+- `worker/index.js`: a Cloudflare Worker that serves `site/`, plus two Durable Objects:
+  - `Room`, one per room code: holds the TV's and phones' WebSocket connections and passes messages between them.
+  - `Leaderboard`, one per game: the high score table, in SQLite.
+
 ## Running it
 
-It's a static site with no build step. Everything the browser loads is in `site/`.
-
 ```bash
-npm run dev      # serves site/ at http://127.0.0.1:8787
-npm test         # in a second terminal: plays every game start to finish in a headless browser
-npm run deploy   # publishes to Cloudflare as the Worker "the-games-room" (needs wrangler login)
+npm install
+npm run dev      # the Worker and site at http://127.0.0.1:8787 (rooms and high scores work locally)
+npm test         # in a second terminal: plays every game solo, then as a TV with three phones
+npm run deploy   # publishes to Cloudflare as the Worker "the-games-room" (run `npx wrangler login` once first)
 ```
 
-Personal bests are saved in the player's browser for now. Shared leaderboards like The Collection's can be added with a Worker and KV later.
+`npm run dev:static` serves just the site with no server: every game still works single-player, and high scores are kept on the device.
 
 ## Rebranding
 

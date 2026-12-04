@@ -1,7 +1,10 @@
 // The Ladder: 10 rungs, each harder and worth more. After every right answer: bank what you have, or climb.
 // A wrong answer drops you back to the last safe rung (rung 5).
-import { h, shuffle, countdown, timerBar, lifecycle } from "../lib/util.js";
-import { shell, intro, results, askChoice } from "../lib/ui.js";
+// Party: everyone climbs together, answering on their phones, and each player decides on their phone whether to bank.
+import { h, shuffle, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { shell, intro, finish, scoreHud } from "../lib/ui.js";
+import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
+import { choiceRound, statusRow } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
 import { subjectName } from "../data/subjects.js";
 
@@ -39,12 +42,15 @@ export default async function play(root, game) {
     li.classList.toggle("now", i === at);
   });
 
-  let banked = 0; // value of the highest rung reached
-  let final = 0;
-  let outcome = "";
-  for (let i = 0; i < RUNGS.length && life.alive; i++) {
+  const players = gamePlayers();
+  const party = isParty(players);
+  players.forEach((p) => { p.held = 0; p.state = "climbing"; p.note = ""; });
+  const climbing = () => players.filter((p) => p.state === "climbing");
+
+  for (let i = 0; i < RUNGS.length && climbing().length && life.alive; i++) {
     paint(i);
-    ui.hud("Holding", banked);
+    const up = climbing();
+    if (party) ui.hud("Climbing", up.length); else ui.hud("Holding", players[0].held);
     ui.hud("Rung", `${i + 1}/10`);
     const bar = timerBar();
     const stage = h("div");
@@ -52,28 +58,46 @@ export default async function play(root, game) {
       h("div", { class: "panel" }, bar.el, stage),
       h("div", { class: "panel" }, ladder)));
     const q = draw(difficultyFor(i));
-    const ask = askChoice(stage, q, { meta: `For ${RUNGS[i].toLocaleString()} · ${subjectName(q.s)}` });
-    const t = life.track(countdown(MS, (left) => bar.set(left / MS), () => ask.stop()));
-    const r = await ask;
-    t.stop();
+    const res = await choiceRound(up, stage, q, { meta: `For ${RUNGS[i].toLocaleString()} · ${subjectName(q.s)}`, ms: MS, bar, life });
     if (!life.alive) return;
-    if (!r.correct) {
-      final = i > SAFE ? RUNGS[SAFE] : 0;
-      outcome = final ? `You fell to the safe rung and keep ${final}.` : "You fell off the ladder.";
-      break;
+    const line = new Map();
+    for (const p of up) {
+      const ok = res.get(p.id).ok;
+      if (ok) p.held = RUNGS[i];
+      else { p.state = "fell"; p.score = i > SAFE ? RUNGS[SAFE] : 0; p.note = p.score ? `fell to the safe rung` : "fell off"; }
+      line.set(p.id, { ok, pts: 0 });
     }
-    banked = RUNGS[i];
-    ui.hud("Holding", banked);
-    if (i === RUNGS.length - 1) { final = banked; outcome = "You reached the top of the ladder!"; break; }
-    // Bank or climb
-    const choice = await new Promise((res) => {
-      stage.append(h("div", { class: "btn-row" },
-        h("button", { class: "btn", onclick: () => res("climb") }, `Climb for ${RUNGS[i + 1].toLocaleString()}`),
-        h("button", { class: "btn secondary", onclick: () => res("bank") }, `Bank ${banked.toLocaleString()}`)));
-    });
+    if (party) stage.append(roundLine(up, line));
+    const still = climbing();
+    if (i === RUNGS.length - 1) { still.forEach((p) => { p.score = p.held; p.state = "top"; p.note = "reached the top!"; }); break; }
+    if (!still.length) { await sleep(2000); break; }
+    if (!party) {
+      ui.hud("Holding", players[0].held);
+      const choice = await new Promise((res2) => {
+        stage.append(h("div", { class: "btn-row" },
+          h("button", { class: "btn", onclick: () => res2("climb") }, `Climb for ${RUNGS[i + 1].toLocaleString()}`),
+          h("button", { class: "btn secondary", onclick: () => res2("bank") }, `Bank ${players[0].held.toLocaleString()}`)));
+      });
+      if (!life.alive) return;
+      if (choice === "bank") { const p = players[0]; p.score = p.held; p.state = "banked"; p.note = `banked on rung ${i + 1}`; }
+      continue;
+    }
+    // Party: everyone still climbing decides on their phone. No answer in time = keep climbing.
+    const status = statusRow();
+    const dbar = timerBar();
+    stage.append(h("p", { class: "explain" }, `Bank what you have, or climb for ${RUNGS[i + 1].toLocaleString()}? Decide on your phone.`), dbar.el, status);
+    const picks = await collect(still, { kind: "buttons", q: `You're holding ${RUNGS[i].toLocaleString()}`, buttons: [
+      { id: "climb", label: `Climb for ${RUNGS[i + 1].toLocaleString()}` }, { id: "bank", label: `Bank ${RUNGS[i].toLocaleString()}`, style: "secondary" }] },
+      { ms: 12_000, status, bar: dbar });
     if (!life.alive) return;
-    if (choice === "bank") { final = banked; outcome = `You banked on rung ${i + 1}.`; break; }
+    for (const p of still) if (picks.get(p.id)?.value === "bank") { p.score = p.held; p.state = "banked"; p.note = `banked on rung ${i + 1}`; }
+    const banked = still.filter((p) => p.state === "banked");
+    if (banked.length) { stage.append(h("p", { class: "explain" }, `Banked: ${banked.map((p) => `${p.name} (${p.score})`).join(", ")}.`)); }
+    phoneWait("Next rung…");
+    await sleep(2200);
   }
   if (!life.alive) return;
-  results(ui.body, game, final, { lines: [outcome], onAgain: () => play(root, game) });
+  const lines = party ? players.map((p) => `${p.name} ${p.note || "kept climbing"}`) : [players[0].note === "reached the top!" ? "You reached the top of the ladder!"
+    : players[0].state === "banked" ? `You ${players[0].note}.` : players[0].score ? `You fell to the safe rung and keep ${players[0].score}.` : "You fell off the ladder."];
+  finish(ui.body, game, players, { lines, onAgain: () => play(root, game) });
 }

@@ -2,8 +2,10 @@
 // The reel is a ring of 28 squares. Each of the 7 subjects has a Reel square (big icon): answer right there to win its piece.
 // Right answer anywhere else: roll again. Wrong: next player's turn. ★ squares: free roll.
 // Once you hold every piece, your next right answer on any square is the Final Reel question. Get it right to win.
-import { h, shuffle, countdown, timerBar, lifecycle, sleep } from "../lib/util.js";
-import { shell, results, askChoice } from "../lib/ui.js";
+import { h, shuffle, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { shell, finish } from "../lib/ui.js";
+import { gamePlayers, isParty, phoneWait, collect, party as room } from "../lib/party.js";
+import { choiceRound } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
 import { SUBJECTS, subjectName } from "../data/subjects.js";
 
@@ -36,6 +38,23 @@ function buildBoard(n) {
   return sq;
 }
 
+function partySetup(body, phones) {
+  return new Promise((resolve) => {
+    body.replaceChildren(h("div", { class: "panel intro" },
+      h("p", { class: "question" }, "Roll the dice, race round the reel and win a piece in every category."),
+      h("ul", {},
+        h("li", {}, "On your turn, roll on your phone, then answer on your phone."),
+        h("li", {}, "Right on a big Reel square wins that subject's piece. Right anywhere else: roll again."),
+        h("li", {}, "Wrong answer: the turn passes on. ★ squares give a free roll."),
+        h("li", {}, "Hold all 7 pieces, then answer the Final Reel question to win.")),
+      h("div", { class: "meta" }, `${phones.length} playing`),
+      h("div", { class: "who-row big" }, phones.map((p) => h("span", { class: "who in", style: { "--c": `var(${p.color})` } }, p.name))),
+      h("div", { class: "btn-row" }, h("button", { class: "btn", onclick: () =>
+        resolve(phones.map((p) => ({ ...p, pos: 0, score: 0, pieces: new Set() }))) }, "Start"))));
+    body.querySelector(".btn").focus();
+  });
+}
+
 function setup(body) {
   return new Promise((resolve) => {
     let count = 2;
@@ -60,7 +79,7 @@ function setup(body) {
       h("div", { class: "meta" }, "Who's playing? Pass the remote each turn."),
       countRow, list,
       h("div", { class: "btn-row" }, h("button", { class: "btn", onclick: () =>
-        resolve(names.slice(0, count).map((n, i) => ({ name: n.trim() || `Player ${i + 1}`, pos: 0, score: 0, pieces: new Set(), color: TOKENS[i] }))) }, "Start"))));
+        resolve(names.slice(0, count).map((n, i) => ({ id: "local" + i, name: n.trim() || `Player ${i + 1}`, pos: 0, score: 0, pieces: new Set(), color: TOKENS[i] }))) }, "Start"))));
     draw();
   });
 }
@@ -68,8 +87,13 @@ function setup(body) {
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  const players = await setup(ui.body);
+  // Party: the players are the phones in the room. Otherwise, pass the remote.
+  const phones = gamePlayers();
+  const players = isParty(phones)
+    ? await partySetup(ui.body, phones)
+    : await setup(ui.body);
   if (!life.alive) return;
+  const party = isParty(players);
   const coords = ringCells();
   const board = buildBoard(coords.length);
   const decks = {};
@@ -126,7 +150,11 @@ export default async function play(root, game) {
           pieceRow(p), die, h("div", { class: "btn-row" }, rollBtn));
         first = false;
         rollBtn.focus({ preventScroll: true });
-        await new Promise((res) => (rollBtn.onclick = res));
+        const tvRoll = new Promise((res) => (rollBtn.onclick = res));
+        if (p.remote) {
+          for (const o of players) if (o !== p) phoneWait(`${p.name} is rolling…`, o.id);
+          await collect([p], { kind: "buttons", q: "Your turn!", buttons: [{ id: "roll", label: "🎲 Roll the die" }] }, { until: tvRoll });
+        } else await tvRoll;
         if (!life.alive) return;
         rollBtn.disabled = true;
         let roll = 1;
@@ -149,11 +177,13 @@ export default async function play(root, game) {
         const label = final ? `🎬 Final Reel question · ${subjectName(subject)}`
           : sq.type === "reel" && !p.pieces.has(subject) ? `${p.name} · for the ${subjectName(subject)} piece`
           : `${p.name} · ${subjectName(subject)}`;
-        const ask = askChoice(qbox, q, { meta: label });
-        const t = life.track(countdown(MS, (l) => bar.set(l / MS), () => ask.stop()));
-        const r = await ask;
-        t.stop();
+        const r = (await choiceRound([p], qbox, q, { meta: label, ms: MS, bar, life })).get(p.id);
+        r.correct = r.ok;
         if (!life.alive) return;
+        if (p.remote) {
+          const fbx = qbox.querySelector(".feedback");
+          if (r.correct) fbx.className = "feedback good";
+        }
         const fb = qbox.querySelector(".feedback");
         if (r.correct) {
           p.score += 10;
@@ -172,12 +202,11 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   const ranked = players.slice().sort((a, b) => (b === winner) - (a === winner) || b.pieces.size - a.pieces.size || b.score - a.score);
-  results(ui.body, game, ranked[0].score, {
+  finish(ui.body, game, players, {
     lines: [
       winner ? `🎬 ${winner.name} wins the Final Reel!` : "Out of rounds. Most pieces wins.",
       ...(players.length > 1 ? ranked.map((p, k) => `${k + 1}. ${p.name}: ${p.pieces.size} pieces, ${p.score} points`) : [`${turns} rolls.`]),
     ],
-    player: players.length === 1 ? players[0].name : winner ? winner.name : ranked[0].name,
     onAgain: () => play(root, game),
   });
 }
