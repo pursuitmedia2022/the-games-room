@@ -40,7 +40,7 @@ def measure(font, txt, size, track=0.0):
 def glyph(font, ch, size, x=0, y=0, skew=0.0, sy=1.0):
     """Path for one character with its baseline-left at (x, y)."""
     f = FONTS[font]; gs = f.getGlyphSet(); s = size / f["head"].unitsPerEm
-    pen = SVGPathPen(gs, ntos=fmt); k = math.tan(math.radians(skew))
+    pen = SVGPathPen(gs, ntos=fmt); k = math.tan(math.radians(-skew))  # negative skew = forward italic
     gs[f.getBestCmap()[ord(ch)]].draw(TransformPen(pen, (s, 0, k * s * sy, -s * sy, x, y)))
     return pen.getCommands()
 
@@ -341,7 +341,7 @@ def the_ladder():
         lin(f"{g}-w", [(0, "#ffffff", None), (.6, "#eef6ea", None), (1, "#b9d8b0", None)], 0, 110, 0, 272, True) + shadow(f"{g}-sh", 7, 6, .75) + glow(f"{g}-gl", 6, "#8dff7a", 2)
     rungs = []
     for i in range(6):
-        x = 474 + i * 22; h = 52 + i * 34
+        x = 486 + i * 22; h = 52 + i * 34
         rungs.append(f'<rect class="rung" style="animation-delay:{i*0.28:.2f}s" x="{x}" y="{276-h}" width="15" height="{h}" rx="4" fill="url(#{g}-g)"/>')
     css = """
 .rung { opacity: .22; animation: climb 3.4s ease-out infinite; }
@@ -350,7 +350,7 @@ def the_ladder():
 @keyframes burst { 0%,46% { opacity: 0; transform: scale(.2) rotate(0deg); } 54% { opacity: 1; transform: scale(1.25) rotate(40deg); } 75% { opacity: .9; transform: scale(1) rotate(80deg); } 90%,100% { opacity: 0; transform: scale(.5) rotate(110deg); } }
 """
     body = f'''<g filter="url(#{g}-gl)">{"".join(rungs)}</g>
-<g class="burst" filter="url(#{g}-gl)">{star(592, 76, 22, fill="#ffffff")}</g>
+<g class="burst" filter="url(#{g}-gl)">{star(602, 76, 22, fill="#ffffff")}</g>
 <path d="{d0}" fill="#8dff7a"/>
 <g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-w)"/></g>'''
     return svg("The Ladder", defs, css, body)
