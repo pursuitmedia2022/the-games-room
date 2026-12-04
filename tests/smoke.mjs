@@ -5,7 +5,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const GAMES = ["one-take", "picture-this", "lie-detector", "final-reel", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+const GAMES = ["one-take", "picture-this", "lie-detector", // Final Reel has its own test: tests/reel.mjs
+  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });

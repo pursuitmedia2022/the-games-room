@@ -5,7 +5,8 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const GAMES = ["one-take", "picture-this", "lie-detector", "final-reel", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+const GAMES = ["one-take", "picture-this", "lie-detector", // Final Reel: tests/reel-party below
+  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
 
@@ -87,6 +88,32 @@ for (const id of GAMES) {
     await phones[0].locator(".big-score").waitFor({ timeout: 5000 }).catch(() => errors.push(`${id}: phone didn't get its final score`));
     if (shots) await tv.screenshot({ path: `${shots}/party-${id}-result.png` });
   }
+}
+
+// Final Reel: the phones are the players. Each rolls, picks a way and answers on their own phone.
+{
+  await tv.goto(`${base}/#/final-reel`);
+  await tv.waitForSelector(".fr-setup");
+  const rows = await tv.locator(".fr-prow:not(.add)").count();
+  if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
+  await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
+  await tv.click('[data-a="start"]');
+  await tv.waitForSelector(".fr-board");
+  const seen = new Set();
+  const end = Date.now() + 60_000;
+  let shot = false;
+  while (Date.now() < end && !(await tv.locator(".fr-win").count())) {
+    if (await tv.locator(".fr-q.fr-done").count()) seen.add(await tv.locator(".fr-qt").innerText().catch(() => ""));
+    if (shots && !shot && (await tv.locator(".fr-q:not(.fr-done)").count())) {
+      await tv.screenshot({ path: `${shots}/party-final-reel-tv.png` });
+      await phones[0].screenshot({ path: `${shots}/party-final-reel-phone.png` }).catch(() => {});
+      shot = true;
+    }
+    await Promise.all(phones.map(phoneTurn));
+    await tv.waitForTimeout(80);
+  }
+  console.log(`${"final-reel".padEnd(14)} ${seen.size} questions answered on phones${(await tv.locator(".fr-win").count()) ? ", game won" : ""}`);
+  if (seen.size < 3) errors.push(`final-reel: only ${seen.size} questions answered from phones`);
 }
 
 await browser.close();
