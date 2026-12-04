@@ -23,10 +23,14 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 function card(g) {
   const best = getBest(g.id);
   return h("a", { class: "card", href: "#/" + g.id, style: { "--c": `var(${g.color})` } },
-    h("div", { class: "card-top" },
-      h("div", { class: "icon-tile", "aria-hidden": "true" }, g.emoji),
-      h("span", { class: "tag" }, g.group === "classic" ? "Classic" : "New")),
-    h("h3", {}, g.name),
+    g.logo
+      ? h("div", { class: "card-logo" },
+          h("img", { src: g.logo, alt: "", loading: "lazy" }),
+          h("span", { class: "tag" }, g.group === "classic" ? "Classic" : "New"))
+      : h("div", { class: "card-top" },
+          h("div", { class: "icon-tile", "aria-hidden": "true" }, g.emoji),
+          h("span", { class: "tag" }, g.group === "classic" ? "Classic" : "New")),
+    h("h3", { class: g.logo ? "sr-only" : null }, g.name),
     h("p", {}, g.blurb),
     h("div", { class: "card-foot" },
       h("span", { class: "best" }, best ? `Best ${best.best.toLocaleString()}` : "Not played yet"),
