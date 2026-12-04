@@ -86,7 +86,7 @@ export function serverAvailable() {
  */
 export function gamePlayers() {
   if (party.active) {
-    return party.online().map((p) => ({ id: p.pid, name: p.name, color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
+    return party.online().map((p) => ({ id: p.pid, name: p.name, color: COLORS[p.slot % COLORS.length], remote: true, kid: !!p.kid, score: 0 }));
   }
   return [{ id: "me", name: getPref("name", "") || "You", color: "--accent", remote: false, score: 0 }];
 }

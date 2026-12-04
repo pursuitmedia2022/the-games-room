@@ -30,6 +30,7 @@ await fast(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
 await tv.getByRole("button", { name: /Open a room/ }).click();
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 console.log("Room", code);
@@ -41,7 +42,8 @@ for (const name of NAMES) {
   const ph = await ctx.newPage();
   watch(ph, name);
   await ph.goto(`${base}/play?code=${code}`);
-  await ph.locator(".name-input").fill(name);
+  await ph.locator(".name-input:not(.age-input)").fill(name);
+  await ph.locator(".age-input").fill(name === "Cal" ? "10" : "35"); // Cal is a child
   await ph.getByRole("button", { name: "Join" }).click();
   await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
   phones.push(ph);
@@ -96,6 +98,8 @@ for (const id of GAMES) {
   await tv.waitForSelector(".fr-setup");
   const rows = await tv.locator(".fr-prow:not(.add)").count();
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
+  const kids = await tv.locator(".fr-prow .tag.kid").count();
+  if (kids !== 1) errors.push(`final-reel: expected 1 child (Cal, age 10) in setup, saw ${kids}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
   await tv.waitForSelector(".fr-board");

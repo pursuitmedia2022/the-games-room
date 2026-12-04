@@ -31,65 +31,75 @@ function loadQr() {
   return qrLoaded;
 }
 
-/** Home screen panel. */
-export function lobbyPanel() {
-  const box = h("section", { class: "panel lobby" });
-  const render = async () => {
-    if (!(await serverAvailable())) { box.remove(); return; }
+const PHONES_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="9" height="16" rx="2"/><path d="M6.5 17h2"/><path d="M15 7.5h4a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-4"/><path d="M17 17h1"/></svg>';
+
+/**
+ * Play together: one round button in the top bar (on every screen). It opens a room and drops down a small panel
+ * with the room code, a QR code and who has joined. While a room is open the button shows the code and phone count.
+ */
+export function roomButton() {
+  const wrap = h("div", { class: "room-menu" });
+  const btn = h("button", { type: "button", class: "icon-btn room-btn", "aria-haspopup": "dialog", "aria-expanded": "false" });
+  const pop = h("div", { class: "room-pop", role: "dialog", "aria-label": "Play together", hidden: true });
+  wrap.append(btn, pop);
+  let open = false;
+  const paintBtn = () => {
+    if (party.room) {
+      const n = party.online().length;
+      btn.className = "icon-btn room-btn live";
+      btn.innerHTML = PHONES_ICON + `<span class="code">${party.room.code}</span><span class="n">${n}</span>`;
+      btn.setAttribute("aria-label", `Room ${party.room.code}, ${n} phone${n === 1 ? "" : "s"} connected. Show how to join`);
+      btn.title = `Room ${party.room.code}: join at ${location.host}/play`;
+    } else {
+      btn.className = "icon-btn room-btn";
+      btn.innerHTML = PHONES_ICON;
+      btn.setAttribute("aria-label", "Play together on phones");
+      btn.title = "Play together on phones";
+    }
+  };
+  const close = () => { open = false; pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const renderPop = async () => {
     if (!party.room) {
-      box.replaceChildren(
-        h("div", { class: "lobby-copy" },
-          h("div", { class: "meta" }, "Play together"),
-          h("p", { class: "explain" }, "Up to 8 players join on their phones with a room code.")),
-        h("div", { class: "btn-row" }, h("button", { class: "btn", onclick: async (e) => {
+      pop.replaceChildren(
+        h("div", { class: "meta" }, "Play together"),
+        h("p", { class: "explain" }, "Up to 8 players join on their phones with a room code."),
+        h("button", { class: "btn secondary small", onclick: async (e) => {
           e.target.disabled = true; e.target.textContent = "Opening…";
-          try { await party.start(); } catch (err) { e.target.textContent = "Couldn't open a room. Try again"; e.target.disabled = false; return; }
+          try { await party.start(); } catch { e.target.textContent = "Couldn't open a room. Try again"; e.target.disabled = false; return; }
           window.dispatchEvent(new Event("party:change"));
-        } }, "Open a room")));
+        } }, "Open a room"));
       return;
     }
     await loadQr();
     const room = party.room;
-    const url = party.joinUrl();
-    const players = h("div", { class: "who-row big" });
+    const players = h("div", { class: "who-row" });
     const drawPlayers = () => players.replaceChildren(...(room.roster.length
-      ? room.roster.map((p) => h("span", { class: "who" + (p.online ? " in" : " away"), style: { "--c": `var(${COLORS[p.slot % COLORS.length]})` } },
-          p.name, p.online ? null : " (away)"))
+      ? room.roster.map((p) => h("span", { class: "who" + (p.online ? " in" : " away"), style: { "--c": `var(${COLORS[p.slot % COLORS.length]})` } }, p.name, p.kid ? " · child" : null, p.online ? null : " (away)"))
       : [h("span", { class: "explain" }, "Nobody yet. Grab your phones!")]));
     drawPlayers();
-    room.addEventListener("roster", drawPlayers);
-    box.replaceChildren(
-      h("div", { class: "lobby-join" },
+    if (!room._popWatch) { room._popWatch = true; room.addEventListener("roster", () => { drawPlayers(); paintBtn(); }); }
+    pop.replaceChildren(
+      h("div", { class: "pop-join" },
         h("div", {},
           h("div", { class: "meta" }, "Join on your phone"),
-          h("p", { class: "join-url" }, `Go to ${location.host}/play`),
-          h("div", { class: "meta" }, "Room code"),
+          h("p", { class: "join-url" }, `${location.host}/play`),
           h("div", { class: "room-code", "aria-label": "Room code " + room.code.split("").join(" ") }, room.code)),
-        h("div", { class: "qr-wrap" }, qrSvg(url), h("span", { class: "explain small" }, "or scan"))),
-      h("div", {},
-        h("div", { class: "meta" }, "Players"),
-        players,
-        h("div", { class: "btn-row" },
-          h("button", { class: "btn secondary", onclick: () => { party.stop(); } }, "Close room"))));
+        qrSvg(party.joinUrl())),
+      h("div", { class: "meta" }, "Players"),
+      players,
+      h("button", { class: "btn secondary small", onclick: () => { party.stop(); } }, "Close room"));
   };
-  render();
-  window.addEventListener("party:change", render);
-  window.addEventListener("hashchange", () => window.removeEventListener("party:change", render), { once: true });
-  return box;
-}
-
-/** Small badge in the top bar while a room is open, on every screen. */
-export function roomBadge(el) {
-  const draw = () => {
-    if (!party.room) { el.hidden = true; return; }
-    el.hidden = false;
-    const n = party.online().length;
-    el.replaceChildren(h("span", { class: "code" }, party.room.code), h("span", {}, `📱 ${n}`));
-    el.title = `Room ${party.room.code}: ${n} phone${n === 1 ? "" : "s"} connected. Join at ${location.host}/play`;
+  btn.onclick = async () => {
+    if (open) return close();
+    open = true; pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    await renderPop();
+    const f = pop.querySelector("button"); if (f) f.focus();
   };
-  window.addEventListener("party:change", () => {
-    draw();
-    if (party.room && !party.room._badge) { party.room._badge = true; party.room.addEventListener("roster", draw); }
-  });
-  draw();
+  document.addEventListener("pointerdown", (e) => { if (open && !wrap.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (open && (e.key === "Escape" || e.key === "Backspace") && !/INPUT/.test(e.target.tagName)) { close(); btn.focus(); } });
+  window.addEventListener("hashchange", close);
+  window.addEventListener("party:change", () => { paintBtn(); if (open) renderPop(); });
+  paintBtn();
+  serverAvailable().then((ok) => { if (!ok) wrap.hidden = true; });
+  return wrap;
 }

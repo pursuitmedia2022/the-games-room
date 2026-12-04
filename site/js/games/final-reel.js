@@ -5,7 +5,7 @@
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
 import { CATS, catIcon, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
-import { BRAND } from "../brand.js";
+import { BRAND, DICE } from "../brand.js";
 import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
@@ -240,7 +240,7 @@ export default function play(root, game) {
   /* ---------- rendering ---------- */
   function shell(crumb, inner) {
     const showMenu = G && (UI.screen === "board" || UI.screen === "question");
-    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games">${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
+    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
@@ -270,7 +270,7 @@ export default function play(root, game) {
       const prev = (s && s.players) || [];
       return { phones: true, opts, players: online().map((o, i) => {
         const old = prev.find((p) => p.pid === o.pid);
-        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, tok: old ? old.tok : TOKENS[(o.slot * 3) % TOKENS.length].id, kid: old ? !!old.kid : false };
+        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, tok: old ? old.tok : TOKENS[(o.slot * 3) % TOKENS.length].id, kid: o.kid != null ? !!o.kid : old ? !!old.kid : false };
       }) };
     }
     if (s && s.players && s.players.length && !s.phones) return s;

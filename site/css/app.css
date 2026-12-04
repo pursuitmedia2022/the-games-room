@@ -277,10 +277,10 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 40px 48px; }
 #room-badge:empty { display: none; }
 
 /* Sound on/off button in the top bar */
-.sound-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text); cursor: pointer; }
-.sound-btn svg { width: 20px; height: 20px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text); cursor: pointer; font: inherit; transition: border-color .15s, color .15s, box-shadow .15s; }
+.icon-btn svg { width: 20px; height: 20px; flex: none; }
+.icon-btn:hover, .icon-btn:focus-visible, .icon-btn[aria-expanded="true"] { border-color: var(--gold); color: var(--gold-2); outline: none; box-shadow: 0 0 0 3px rgba(212,176,122,.35); }
 .sound-btn[aria-pressed="false"] { color: var(--muted); }
-.sound-btn:hover, .sound-btn:focus-visible { border-color: var(--gold); color: var(--gold-2); outline: none; box-shadow: 0 0 0 3px rgba(212,176,122,.35); }
 
 /* Game show effects (js/lib/fx.js) */
 .gs-fx { position: fixed; inset: 0; z-index: 300; pointer-events: none; overflow: hidden; }
@@ -390,3 +390,40 @@ body.home .lobby { margin-top: 18px; }
 @media (max-width: 600px) { .grid.shelf { margin: 8px -16px 0; padding: 12px 16px 18px; scroll-padding: 0 16px; } .grid.shelf .card { flex-basis: 72vw; } }
 /* Effects without a big word: just the small who-got-it / streak line, low on the screen. */
 .gs-banner.gs-quiet { top: 70%; }
+
+/* Play together: header button and its drop-down */
+.room-menu { position: relative; }
+.room-btn.live { width: auto; padding: 0 16px 0 14px; border-color: rgba(212,176,122,.6); color: var(--gold-2); }
+.room-btn .code { font-weight: 700; letter-spacing: .16em; }
+.room-btn .n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--gold); color: #111; font-size: .78rem; font-weight: 700; display: grid; place-items: center; }
+.room-pop { position: absolute; right: 0; top: calc(100% + 12px); z-index: 120; width: min(400px, calc(100vw - 32px)); padding: 22px 24px; border-radius: 20px;
+  background: #121214; border: 1px solid rgba(212,176,122,.35); box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+.room-pop[hidden] { display: none; }
+.room-pop .explain { margin: 6px 0 16px; color: var(--muted); line-height: 1.5; }
+.room-pop .pop-join { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.room-pop .join-url { margin: 4px 0 6px; font-size: 1rem; }
+.room-pop .room-code { font-size: 2.8rem; }
+.room-pop .qr { width: 112px; height: 112px; }
+.room-pop .who-row { margin: 8px 0 16px; }
+.btn.small { padding: 11px 22px; font-size: .82rem; }
+.btn.secondary.small { background: transparent; }
+
+/* Home: two rows of tiles that scroll left to right, sized to fit the screen height. */
+.grid.shelf { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-columns: clamp(200px, min(20vw, 29vh), 300px); align-content: start; }
+.grid.shelf .card { flex: none; }
+@media (max-height: 640px) { .grid.shelf .card p { display: none; } }
+@media (max-width: 600px) { body.home .topbar .brand .wordmark { font-size: 1.05rem; letter-spacing: .14em; } }
+
+/* Two-dice mark to the left of the wordmark */
+.wordmark { display: inline-flex; align-items: center; }
+.wordmark-icon { display: inline-block; width: 1.75em; height: 1.65em; margin-right: .55em; color: var(--gold); flex: none; }
+.wordmark-icon svg { width: 100%; height: 100%; display: block; }
+.wordmark > b { margin-left: .3em; }
+
+/* Category badges, like The Collection's */
+.meta:has(.cat-badge) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cat-badge { display: inline-flex; align-items: center; gap: .6em; padding: .5em 1.15em .5em .85em; border-radius: 99px; background: var(--c); color: #111;
+  font-weight: 700; font-size: clamp(.9rem, 1.2vw, 1.1rem); letter-spacing: .18em; text-transform: uppercase; line-height: 1; box-shadow: 0 4px 18px color-mix(in srgb, var(--c) 30%, transparent); }
+.cat-badge svg { width: 1.35em; height: 1.35em; flex: none; }
+.meta-extra { color: var(--gold); }
+.fr-brand { display: inline-flex; align-items: center; } .fr-brand > b { margin-left: .3em; } .card .best b { color: var(--gold-2); }

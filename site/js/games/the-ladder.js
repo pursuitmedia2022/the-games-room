@@ -6,7 +6,7 @@ import { shell, intro, finish, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
 import { choiceRound, statusRow } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const RUNGS = [10, 20, 30, 50, 100, 150, 250, 400, 600, 1000];
 const SAFE = 4; // index of the safe rung (5th)
@@ -58,7 +58,7 @@ export default async function play(root, game) {
       h("div", { class: "panel" }, bar.el, stage),
       h("div", { class: "panel" }, ladder)));
     const q = draw(difficultyFor(i));
-    const res = await choiceRound(up, stage, q, { meta: `For ${RUNGS[i].toLocaleString()} · ${subjectName(q.s)}`, ms: MS, bar, life });
+    const res = await choiceRound(up, stage, q, { meta: subjectMeta(q.s, `For ${RUNGS[i].toLocaleString()}`), ms: MS, bar, life });
     if (!life.alive) return;
     const line = new Map();
     for (const p of up) {
