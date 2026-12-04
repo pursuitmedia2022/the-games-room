@@ -1,0 +1,60 @@
+/* Brand tokens. Rebranding The Games Room should only need edits in this file and js/brand.js. */
+:root {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --bg: #14110f;
+  --bg-raised: #1f1a17;
+  --bg-sunken: #0e0c0b;
+  --surface: #2a2420;
+  --line: #3b332d;
+  --text: #f5ede3;
+  --text-muted: #b5a899;
+
+  --accent: #e8a33d;        /* main brand colour */
+  --accent-ink: #1b1207;    /* text on accent */
+  --accent-2: #3fb6a8;      /* secondary */
+
+  --good: #4cc38a;
+  --bad: #e5604d;
+
+  /* One colour per game card. */
+  --game-1: #e8a33d;
+  --game-2: #3fb6a8;
+  --game-3: #d9644f;
+  --game-4: #8f7ae6;
+  --game-5: #5aa6e8;
+  --game-6: #c9a227;
+  --game-7: #e57aa8;
+  --game-8: #6cc070;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Light palette: follows the device setting unless the person picked one with the toggle. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #faf6f0;
+    --bg-raised: #ffffff;
+    --bg-sunken: #f0e9df;
+    --surface: #f3ece2;
+    --line: #e0d5c6;
+    --text: #241c15;
+    --text-muted: #6f6253;
+    --accent-ink: #1b1207;
+    --shadow: 0 10px 30px rgba(60, 40, 20, 0.12);
+  }
+}
+:root[data-theme="light"] {
+  --bg: #faf6f0;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f0e9df;
+  --surface: #f3ece2;
+  --line: #e0d5c6;
+  --text: #241c15;
+  --text-muted: #6f6253;
+  --accent-ink: #1b1207;
+  --shadow: 0 10px 30px rgba(60, 40, 20, 0.12);
+}
