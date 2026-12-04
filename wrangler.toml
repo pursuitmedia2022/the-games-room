@@ -1,7 +1,22 @@
 name = "the-games-room"
+main = "worker/index.js"
 compatibility_date = "2026-11-01"
 
-# Static site: everything in ./site is served as-is. No build step.
+# The site in ./site is served as-is (no build step). /api/* goes to the Worker first.
 [assets]
 directory = "./site"
-not_found_handling = "single-page-application"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# One Room per room code (TV + phones), one Leaderboard per game.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "BOARDS"
+class_name = "Leaderboard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Leaderboard"]

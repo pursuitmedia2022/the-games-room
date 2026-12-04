@@ -1,8 +1,10 @@
 // Odd One Out: 10 sets of four, 20 seconds each. Right answers score 20 to 50 depending on speed.
-import { h, shuffle, countdown, timerBar, lifecycle, tens } from "../lib/util.js";
-import { shell, intro, results, askChoice, nextButton } from "../lib/ui.js";
+import { h, shuffle, timerBar, lifecycle, tens } from "../lib/util.js";
+import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
+import { choiceRound } from "../lib/rounds.js";
 import { SETS } from "../data/oddoneout.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 10;
 const MS = 20_000;
@@ -14,9 +16,10 @@ export default async function play(root, game) {
     rules: ["10 sets of four, 20 seconds each.", "Three share a link. Find the one that doesn't.", "Faster answers score more, up to 50 points."],
   });
   if (!life.alive) return;
+  const players = gamePlayers();
+  const party = isParty(players);
   const deck = shuffle(SETS).slice(0, ROUNDS);
-  let score = 0, right = 0;
-  ui.hud("Score", 0);
+  scoreHud(ui, players);
 
   for (let i = 0; i < deck.length && life.alive; i++) {
     const set = deck[i];
@@ -26,20 +29,21 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const q = { q: "Which one doesn't belong?", a: set.odd, w: set.items.filter((x) => x !== set.odd), why: set.why };
-    const ask = askChoice(stage, q, { meta: subjectName(set.s), options: shuffle(set.items) });
-    const t = life.track(countdown(MS, (left) => bar.set(left / MS), () => ask.stop()));
-    const r = await ask;
-    const left = t.left();
-    t.stop();
+    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life });
     if (!life.alive) return;
-    if (r.correct) {
-      const pts = tens(20 + 30 * (left / MS));
-      score += pts; right++;
-      stage.querySelector(".feedback").firstChild.textContent = `Correct! +${pts}`;
+    const line = new Map();
+    for (const p of players) {
+      const r = res.get(p.id);
+      const pts = r.ok ? tens(20 + 30 * (r.left / MS)) : 0;
+      p.score += pts;
+      line.set(p.id, { ok: r.ok, pts });
     }
-    ui.hud("Score", score);
-    await nextButton(panel, i + 1 < deck.length ? "Next" : "See score");
+    if (party) stage.append(roundLine(players, line));
+    else if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
+    scoreHud(ui, players);
+    phoneWait("Next one coming up…");
+    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "See scores");
   }
   if (!life.alive) return;
-  results(ui.body, game, score, { lines: [`${right} of ${deck.length} spotted.`], onAgain: () => play(root, game) });
+  finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }

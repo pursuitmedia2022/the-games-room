@@ -1,8 +1,11 @@
 // Lie Detector: call each claim truth or lie before your three lives run out. 8 seconds each; faster right answers score more.
-import { h, shuffle, countdown, timerBar, lifecycle, sleep, tens } from "../lib/util.js";
-import { shell, intro, results, nextButton } from "../lib/ui.js";
+// Party: everyone answers on their phone; each player has their own three lives. Last ones standing keep scoring.
+import { h, shuffle, timerBar, lifecycle, tens } from "../lib/util.js";
+import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
+import { binaryRound, statusRow } from "../lib/rounds.js";
 import { statements } from "../data/truefalse.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const LIVES = 3;
 const MS = 8_000;
@@ -15,57 +18,66 @@ export default async function play(root, game) {
     rules: ["Is each claim the truth, or a lie? 8 seconds each.", "You have three lives. A wrong answer or running out of time costs one.", "Answer fast for up to 50 points.", "On a keyboard or remote: ← for Truth, → for Lie."],
   });
   if (!life.alive) return;
+  const players = gamePlayers();
+  const party = isParty(players);
+  players.forEach((p) => (p.lives = LIVES));
+  const alive = () => players.filter((p) => p.lives > 0);
+  const hearts = (n) => "❤️".repeat(n) + "🖤".repeat(LIVES - n);
   const deck = shuffle(statements(subject));
-  let score = 0, right = 0, lives = LIVES;
-  const hearts = () => "❤️".repeat(lives) + "🖤".repeat(LIVES - lives);
-  ui.hud("Score", 0);
-  ui.hud("Lives", hearts());
+  let claims = 0;
+  scoreHud(ui, players);
+  if (!party) ui.hud("Lives", hearts(LIVES));
 
-  for (let i = 0; i < deck.length && lives > 0 && life.alive; i++) {
+  for (let i = 0; i < deck.length && alive().length && life.alive; i++) {
     const st = deck[i];
-    ui.hud("Claim", i + 1);
+    claims++;
+    ui.hud("Claim", claims);
     const bar = timerBar();
     const fb = h("div", { class: "feedback" });
     const yes = h("button", { class: "answer" }, "✓ Truth");
     const no = h("button", { class: "answer" }, "✗ Lie");
-    ui.body.replaceChildren(h("div", { class: "panel" },
+    const status = statusRow();
+    const panel = h("div", { class: "panel" },
       bar.el,
-      h("div", { class: "meta" }, subjectName(st.sub)),
+      h("div", { class: "meta" }, subjectMeta(st.sub)),
       h("p", { class: "question" }, st.s),
       h("div", { class: "answers big" }, yes, no),
-      fb));
-
-    const answer = await new Promise((resolve) => {
-      const t = life.track(countdown(MS, (left) => bar.set(left / MS), () => { window.removeEventListener("keydown", key); resolve({ timeout: true }); }));
-      const key = (e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(true); }
-        if (e.key === "ArrowRight") { e.preventDefault(); go(false); }
-      };
-      window.addEventListener("keydown", key);
-      const go = (v) => { window.removeEventListener("keydown", key); const left = t.left(); t.stop(); resolve({ v, left }); };
-      yes.onclick = () => go(true);
-      no.onclick = () => go(false);
-    });
+      party ? status : null,
+      fb);
+    ui.body.replaceChildren(panel);
+    const playing = alive();
+    const res = await binaryRound(playing, { kind: "tf", left: yes, right: no, ms: MS, bar, life, status, q: st.s });
     if (!life.alive) return;
     [yes, no].forEach((b) => (b.disabled = true));
     (st.t ? yes : no).classList.add("correct");
-    const correct = !answer.timeout && answer.v === st.t;
-    if (!answer.timeout && !correct) (answer.v ? yes : no).classList.add("wrong");
-    if (correct) {
-      const pts = tens(10 + 40 * (answer.left / MS));
-      score += pts; right++;
-      fb.className = "feedback good"; fb.textContent = `Correct! +${pts}`;
+    const line = new Map();
+    for (const p of playing) {
+      const r = res.get(p.id);
+      const ok = r.value === st.t;
+      const pts = ok ? tens(10 + 40 * (r.left / MS)) : 0;
+      if (ok) p.score += pts; else p.lives--;
+      line.set(p.id, { ok, pts });
+    }
+    if (party) {
+      fb.textContent = `That was ${st.t ? "the truth" : "a lie"}.`;
+      panel.append(roundLine(playing, line));
+      const out = playing.filter((p) => p.lives === 0);
+      if (out.length) panel.append(h("p", { class: "explain" }, `Caught by the lie detector: ${out.map((p) => p.name).join(", ")}.`));
+      ui.hud("Still in", alive().length);
     } else {
-      lives--;
-      ui.hud("Lives", hearts(), true);
-      fb.className = "feedback bad";
-      fb.textContent = answer.timeout ? `Time's up. That was ${st.t ? "the truth" : "a lie"}.` : `Wrong. That was ${st.t ? "the truth" : "a lie"}.`;
+      const me = players[0], r = res.get(me.id), ok = line.get(me.id).ok;
+      if (!ok && r.value != null) (r.value ? yes : no).classList.add("wrong");
+      fb.className = "feedback " + (ok ? "good" : "bad");
+      fb.textContent = ok ? `Correct! +${line.get(me.id).pts}` : r.value == null ? `Time's up. That was ${st.t ? "the truth" : "a lie"}.` : `Wrong. That was ${st.t ? "the truth" : "a lie"}.`;
+      ui.hud("Lives", hearts(me.lives), !ok);
     }
     if (st.why) fb.append(h("div", { class: "explain" }, st.why));
-    ui.hud("Score", score);
-    if (st.why) await nextButton(fb.parentElement, lives > 0 && i + 1 < deck.length ? "Next" : "See score");
-    else await sleep(1100);
+    scoreHud(ui, players);
+    phoneWait(alive().length ? "Next claim coming up…" : "Game over!");
+    await nextOrAuto(panel, players, alive().length && i + 1 < deck.length ? "Next" : "See scores", st.why ? 6000 : 3500, st.why ? 0 : 1100);
   }
   if (!life.alive) return;
-  results(ui.body, game, score, { lines: [lives > 0 ? `You got through every claim with ${lives} ${lives === 1 ? "life" : "lives"} left!` : `${right} claims called right before the lie detector caught you.`], onAgain: () => play(root, game) });
+  const lines = party ? [`${claims} claims.`]
+    : [players[0].lives > 0 ? `You got through every claim with ${players[0].lives} ${players[0].lives === 1 ? "life" : "lives"} left!` : `${claims - LIVES} claims called right before the lie detector caught you.`];
+  finish(ui.body, game, players, { lines, onAgain: () => play(root, game) });
 }

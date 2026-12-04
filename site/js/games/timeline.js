@@ -1,6 +1,8 @@
 // Timeline: 6 rounds. Tap four events from oldest to newest. 20 points per event in the right slot, +20 for a perfect round.
-import { h, shuffle, lifecycle } from "../lib/util.js";
-import { shell, intro, results, nextButton } from "../lib/ui.js";
+import { h, shuffle, lifecycle, timerBar } from "../lib/util.js";
+import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
+import { statusRow } from "../lib/rounds.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 
 const ROUNDS = 6;
@@ -19,25 +21,31 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   await intro(ui.body, game, {
-    rules: ["6 rounds of four events.", "Tap them in order, oldest first. Tap a placed one again to take it back.", "20 points for each one in the right spot, plus 20 for a perfect round."],
+    rules: ["6 rounds of four events.", "Tap them in order, oldest first (on your phone in a party game). Tap a placed one again to take it back.", "20 points for each one in the right spot, plus 20 for a perfect round."],
   });
   if (!life.alive) return;
-  let score = 0, perfect = 0;
+  const players = gamePlayers();
+  const party = isParty(players);
+  const MS = 45_000;
+  players.forEach((p) => (p.perfect = 0));
   let pool = shuffle(EVENTS);
-  ui.hud("Score", 0);
+  scoreHud(ui, players);
+  const grade = (order, truth) => order.filter((ev, k) => truth[k] === ev).length;
 
   for (let r = 0; r < ROUNDS && life.alive; r++) {
     ui.hud("Round", `${r + 1}/${ROUNDS}`);
     if (pool.length < 4) pool = shuffle(EVENTS);
     const four = drawFour(pool);
     pool = pool.filter((e) => !four.includes(e));
+    const truth = four.slice().sort((a, b) => a.y - b.y);
     const picked = [];
     const lock = h("button", { class: "btn", disabled: true }, "Lock it in");
     const rows = four.map((ev) => {
       const slot = h("span", { class: "slot" }, "");
       const yr = h("span", { class: "year" }, "");
-      const row = h("button", { class: "event" }, slot, h("span", {}, ev.e), yr);
+      const row = h(party ? "div" : "button", { class: "event" + (party ? " static" : "") }, slot, h("span", {}, ev.e), yr);
       row.onclick = () => {
+        if (party) return;
         const at = picked.indexOf(ev);
         if (at >= 0) picked.splice(at, 1); else if (picked.length < 4) picked.push(ev);
         rows.forEach((x) => {
@@ -50,37 +58,60 @@ export default async function play(root, game) {
       return { ev, row, slot, yr };
     });
     const fb = h("div", { class: "feedback" });
+    const status = statusRow();
+    const bar = timerBar();
     const panel = h("div", { class: "panel" },
+      party ? bar.el : null,
       h("div", { class: "meta" }, "Oldest first"),
-      h("p", { class: "question" }, "Put these in order"),
+      h("p", { class: "question" }, party ? "Put these in order on your phone" : "Put these in order"),
       h("div", { class: "events" }, rows.map((x) => x.row)),
+      party ? status : null,
       fb,
-      h("div", { class: "btn-row" }, lock));
+      party ? null : h("div", { class: "btn-row" }, lock));
     ui.body.replaceChildren(panel);
 
-    await new Promise((res) => (lock.onclick = res));
+    const orders = new Map();
+    if (party) {
+      const ans = await collect(players, { kind: "order", q: "Oldest first", items: four.map((e) => e.e) }, { ms: MS, status, bar });
+      for (const p of players) {
+        const a = ans.get(p.id);
+        orders.set(p.id, Array.isArray(a?.value) && a.value.length === 4 ? a.value.map((k) => four[k]) : []);
+      }
+    } else {
+      await new Promise((res) => (lock.onclick = res));
+      lock.parentElement.remove();
+      orders.set(players[0].id, picked.slice());
+    }
     if (!life.alive) return;
-    lock.parentElement.remove();
-    const truth = four.slice().sort((a, b) => a.y - b.y);
-    let good = 0;
-    rows.forEach((x) => {
-      x.row.disabled = true;
-      const ok = picked.indexOf(x.ev) === truth.indexOf(x.ev);
-      if (ok) good++;
-      x.row.classList.add(ok ? "correct" : "wrong");
-      x.yr.textContent = fmtYear(x.ev.y);
-    });
-    // Show the true order.
+    // Reveal: years, and the true order.
+    rows.forEach((x) => { if (x.row.disabled !== undefined) x.row.disabled = true; x.yr.textContent = fmtYear(x.ev.y); });
     const box = panel.querySelector(".events");
     truth.forEach((ev) => box.append(rows.find((x) => x.ev === ev).row));
-    const pts = good * 20 + (good === 4 ? 20 : 0);
-    if (good === 4) perfect++;
-    score += pts;
-    ui.hud("Score", score);
-    fb.className = "feedback " + (good === 4 ? "good" : good >= 2 ? "" : "bad");
-    fb.textContent = good === 4 ? `Perfect! +${pts}` : `${good} of 4 in the right place. +${pts}`;
-    await nextButton(panel, r + 1 < ROUNDS ? "Next round" : "See score");
+    const line = new Map();
+    for (const p of players) {
+      const good = grade(orders.get(p.id), truth);
+      const pts = good * 20 + (good === 4 ? 20 : 0);
+      if (good === 4) p.perfect++;
+      p.score += pts;
+      line.set(p.id, { ok: good === 4, pts });
+    }
+    if (party) {
+      rows.forEach((x, k) => x.slot.textContent = truth.indexOf(x.ev) + 1);
+      panel.insertBefore(roundLine(players, line), fb);
+    } else {
+      const mine = orders.get(players[0].id);
+      rows.forEach((x) => x.row.classList.add(mine.indexOf(x.ev) === truth.indexOf(x.ev) ? "correct" : "wrong"));
+      const good = grade(mine, truth), pts = line.get(players[0].id).pts;
+      fb.className = "feedback " + (good === 4 ? "good" : good >= 2 ? "" : "bad");
+      fb.textContent = good === 4 ? `Perfect! +${pts}` : `${good} of 4 in the right place. +${pts}`;
+    }
+    scoreHud(ui, players);
+    phoneWait("Next round coming up…");
+    await nextOrAuto(panel, players, r + 1 < ROUNDS ? "Next round" : "See scores", 6000);
   }
   if (!life.alive) return;
-  results(ui.body, game, score, { lines: [`${perfect} perfect round${perfect === 1 ? "" : "s"}.`], onAgain: () => play(root, game) });
+  finish(ui.body, game, players, {
+    lines: party ? [] : [`${players[0].perfect} perfect round${players[0].perfect === 1 ? "" : "s"}.`],
+    onAgain: () => play(root, game),
+  });
 }

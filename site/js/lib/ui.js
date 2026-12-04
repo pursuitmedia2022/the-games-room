@@ -1,6 +1,15 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
 import { SUBJECTS } from "../data/subjects.js";
+import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
+import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
+
+/** Round X button back to all games, like The Collection's. */
+export function backButton() {
+  const a = h("a", { class: "back", href: "#/", "aria-label": "All games", title: "All games" });
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  return a;
+}
 
 /** Builds the game frame. Returns { body, hud(name, value, hot) , clearHud() }. */
 export function shell(root, game) {
@@ -9,9 +18,9 @@ export function shell(root, game) {
   const body = h("div");
   root.append(
     h("div", { class: "game-head" },
-      h("a", { class: "back", href: "#/" }, "← Games"),
-      h("h2", {}, game.emoji + " " + game.name),
-      hud),
+      h("h2", {}, game.name),
+      hud,
+      backButton()),
     body);
   const pills = {};
   return {
@@ -40,8 +49,20 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
             return b;
           }))
       : null;
-    body.replaceChildren(h("div", { class: "panel intro" },
-      h("p", { class: "question" }, game.blurb),
+    const board = h("div", { class: "explain" }, "Loading high scores…");
+    getBoard(game.id).then((b) => board.replaceWith(boardTable(b, { limit: 5 })));
+    const who = gamePlayers();
+    const aside = h("aside", { class: "panel side" },
+      h("div", { class: "meta" }, isParty(who) ? `${who.length} playing` : "Single player"),
+      isParty(who)
+        ? h("div", { class: "who-row" }, who.map((p) => h("span", { class: "who in", style: { "--c": `var(${p.color})` } }, p.name)))
+        : h("p", { class: "explain" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Want to play together? Open a room from the home screen and join on your phones."),
+      h("div", { class: "meta", style: { marginTop: "18px" } }, "🏆 High scores"),
+      board);
+    if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
+    body.replaceChildren(h("div", { class: "intro-grid" }, h("div", { class: "panel intro" },
+      game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
+      h("p", { class: "lead" }, game.blurb),
       rules.length ? h("ul", {}, rules.map((r) => h("li", {}, r))) : null,
       subjects ? h("div", { class: "meta" }, "Pick a subject") : null,
       chips,
@@ -49,7 +70,7 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
         h("button", { class: "btn", autofocus: true, onclick: () => {
           if (subjects) setPref("subject:" + game.id, chosen);
           resolve(chosen);
-        } }, "Start"))));
+        } }, "Start"))), aside));
   });
 }
 
@@ -68,18 +89,73 @@ export function confetti() {
   setTimeout(() => box.remove(), 4000);
 }
 
-export function results(body, game, score, { lines = [], onAgain } = {}) {
-  const rec = recordScore(game.id, score);
-  if (rec.newBest && rec.games > 1) confetti();
-  body.replaceChildren(h("div", { class: "panel result" },
-    h("div", { class: "meta" }, "Final score"),
-    h("div", { class: "big-score" }, score),
-    rec.newBest && rec.games > 1 ? h("p", { class: "new-best" }, "New personal best!")
-      : h("p", { class: "explain" }, `Your best: ${rec.best}`),
-    lines.map((l) => h("p", { class: "explain" }, l)),
-    h("div", { class: "btn-row", style: { justifyContent: "center" } },
-      h("button", { class: "btn", onclick: onAgain }, "Play again"),
-      h("a", { class: "btn secondary", href: "#/", style: { textDecoration: "none" } }, "All games"))));
+/**
+ * End-of-game screen for any number of players. Adds scores to the game's high score board:
+ * party players go on automatically under their phone names; a solo player types a name if the score makes the board.
+ */
+export function finish(body, game, players, { lines = [], onAgain } = {}) {
+  const party_ = players.length > 1 || isParty(players);
+  const top = Math.max(0, ...players.map((p) => p.score));
+  const rec = recordScore(game.id, party_ ? top : players[0].score);
+  const boardBox = h("div", {}, h("p", { class: "explain" }, "Loading high scores…"));
+  const nameBox = h("div");
+  const ranked = players.slice().sort((a, b) => b.score - a.score);
+
+  body.replaceChildren(h("div", { class: "result-grid" },
+    h("div", { class: "panel result" },
+      h("div", { class: "meta" }, party_ ? `${ranked[0].name} wins!` : "Final score"),
+      h("div", { class: "big-score" }, party_ ? ranked[0].score : players[0].score),
+      party_ ? standings(players) : rec.newBest && rec.games > 1 ? h("p", { class: "new-best" }, "New personal best!") : null,
+      lines.map((l) => h("p", { class: "explain" }, l)),
+      nameBox,
+      h("div", { class: "btn-row", style: { justifyContent: "center" } },
+        h("button", { class: "btn", onclick: onAgain }, "Play again"),
+        h("a", { class: "btn secondary", href: "#/", style: { textDecoration: "none" } }, "All games"))),
+    h("aside", { class: "panel side" }, h("div", { class: "meta" }, "🏆 High scores"), boardBox)));
+  body.querySelector(".btn").focus({ preventScroll: true });
+
+  const show = (b, highlight) => boardBox.replaceChildren(
+    boardTable(b, { limit: 10, highlight }),
+    h("p", { class: "explain small" }, b.online ? "Everyone who plays The Games Room." : "Saved on this device (offline)."));
+
+  (async () => {
+    if (party_) {
+      let last;
+      for (const p of players) {
+        if (p.score > 0) last = await submitScore(game.id, p.name, p.score, "party");
+        if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: ranked.indexOf(p) + 1, of: players.length });
+      }
+      if (ranked[0].score > 0 && rec.newBest) confetti();
+      show(last || (await getBoard(game.id)), last ? { name: ranked[0].name, score: ranked[0].score } : null);
+      return;
+    }
+    const me = players[0];
+    const board = await getBoard(game.id);
+    show(board);
+    if (!qualifies(board, me.score)) return;
+    confetti();
+    const input = h("input", { class: "name-input", maxlength: 16, value: lastName(), placeholder: "Your name", "aria-label": "Your name for the high score board" });
+    const save = h("button", { class: "btn" }, "Save my score");
+    const form = h("form", { class: "name-form", onsubmit: async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name) { input.focus(); return; }
+      save.disabled = true;
+      rememberName(name);
+      const r = await submitScore(game.id, name, me.score, "solo");
+      nameBox.replaceChildren(h("p", { class: "new-best" }, r.rank <= 10 ? `You're number ${r.rank} on the board!` : `Saved. You're number ${r.rank}.`));
+      show(r, { name, score: me.score });
+    } }, h("div", { class: "meta" }, "You made the high score board!"), h("div", { class: "name-row" }, input, save));
+    nameBox.replaceChildren(form);
+    input.focus({ preventScroll: true });
+  })();
+}
+
+/** Single-player shorthand used by games that track one score. */
+export function results(body, game, score, opts = {}) {
+  const p = gamePlayers().find((x) => !x.remote) || { id: "me", name: lastName() || "You", score: 0 };
+  p.score = score;
+  finish(body, game, [p], opts);
 }
 
 /**
@@ -147,4 +223,24 @@ export function nextButton(container, label = "Next") {
     container.append(h("div", { class: "btn-row" }, b));
     b.focus({ preventScroll: true });
   });
+}
+
+/** Solo: wait for Next. Party: move on by itself after a few seconds (Next skips the wait). */
+export function nextOrAuto(container, players, label = "Next", ms = 5000, soloAuto = 0) {
+  if (!isParty(players)) return soloAuto ? new Promise((r) => setTimeout(r, soloAuto)) : nextButton(container, label);
+  return new Promise((resolve) => {
+    let left = Math.round(ms / 1000);
+    const b = h("button", { class: "btn secondary", onclick: () => done() }, `${label} (${left})`);
+    container.append(h("div", { class: "btn-row" }, b));
+    const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
+    window.addEventListener("gamesroom:leave", () => done(), { once: true });
+    function done() { clearInterval(iv); resolve(); }
+  });
+}
+
+/** Score pill(s) for the HUD: your score solo, the leader in party mode. */
+export function scoreHud(ui, players) {
+  if (!isParty(players)) { ui.hud("Score", players[0].score); return; }
+  const lead = players.slice().sort((a, b) => b.score - a.score)[0];
+  ui.hud("Leader", `${lead.name} ${lead.score}`);
 }

@@ -1,0 +1,252 @@
+// The Games Room server.
+//  - Serves the static site from ./site (ASSETS).
+//  - /api/scores/:game      GET top scores, POST { name, score, players } to add one.   (Leaderboard Durable Object, one per game)
+//  - /api/rooms             POST creates a room and returns its 4-letter code.
+//  - /api/rooms/:code/ws    WebSocket. ?role=host for the TV, ?role=player&name=..&pid=.. for phones. (Room Durable Object)
+import { DurableObject } from "cloudflare:workers";
+
+const GAMES = new Set(["final-reel", "one-take", "picture-this", "lie-detector", "double-bill",
+  "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"]);
+// No vowels or look-alikes, so codes are easy to read across a room and never spell words.
+const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
+const MAX_PLAYERS = 8;
+const BOARD_SIZE = 20;
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+});
+
+export function cleanName(raw) {
+  return String(raw || "").normalize("NFC").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+
+    if (p === "/api/health") return json({ ok: true });
+
+    let m = p.match(/^\/api\/scores\/([a-z-]+)$/);
+    if (m) {
+      if (!GAMES.has(m[1])) return json({ ok: false, error: "Unknown game" }, 404);
+      const stub = env.BOARDS.get(env.BOARDS.idFromName(m[1]));
+      if (req.method === "GET") return json(await stub.top(BOARD_SIZE));
+      if (req.method === "POST") {
+        let body;
+        try { body = await req.json(); } catch { return json({ ok: false, error: "Bad JSON" }, 400); }
+        const name = cleanName(body.name);
+        const score = Number(body.score);
+        if (!name) return json({ ok: false, error: "Name needed" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > 100000 || score % 10) return json({ ok: false, error: "Bad score" }, 400);
+        const mode = body.mode === "party" ? "party" : "solo";
+        return json(await stub.add(name, score, mode, BOARD_SIZE));
+      }
+      return json({ ok: false, error: "Method not allowed" }, 405);
+    }
+
+    if (p === "/api/rooms" && req.method === "POST") {
+      for (let i = 0; i < 12; i++) {
+        let code = "";
+        const r = crypto.getRandomValues(new Uint8Array(4));
+        for (const b of r) code += CODE_CHARS[b % CODE_CHARS.length];
+        const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+        if (await stub.claim()) return json({ ok: true, code });
+      }
+      return json({ ok: false, error: "No free room codes, try again" }, 503);
+    }
+
+    m = p.match(/^\/api\/rooms\/([A-Za-z]{4})(\/ws)?$/);
+    if (m) {
+      const code = m[1].toUpperCase();
+      const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+      if (m[2]) {
+        if (req.headers.get("Upgrade") !== "websocket") return json({ ok: false, error: "Expected a WebSocket" }, 426);
+        return stub.fetch(req);
+      }
+      return json(await stub.info());
+    }
+
+    if (p.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
+    return env.ASSETS.fetch(req);
+  },
+};
+
+/* ---------------- Leaderboard: one per game ---------------- */
+export class Leaderboard extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS scores (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, score INTEGER NOT NULL, mode TEXT NOT NULL, at INTEGER NOT NULL)`);
+    this.sql.exec("CREATE INDEX IF NOT EXISTS scores_rank ON scores (score DESC, at ASC)");
+  }
+  async top(n) {
+    const rows = this.sql.exec("SELECT name, score, mode, at FROM scores ORDER BY score DESC, at ASC LIMIT ?", n).toArray();
+    return { ok: true, scores: rows };
+  }
+  async add(name, score, mode, n) {
+    const at = Date.now();
+    this.sql.exec("INSERT INTO scores (name, score, mode, at) VALUES (?, ?, ?, ?)", name, score, mode, at);
+    // Rank among all scores (1 = top). Equal scores: the earlier one ranks higher.
+    const rank = this.sql.exec("SELECT COUNT(*) AS c FROM scores WHERE score > ? OR (score = ? AND at < ?)", score, score, at).one().c + 1;
+    // Keep the table small: only the top 500 matter.
+    this.sql.exec("DELETE FROM scores WHERE id NOT IN (SELECT id FROM scores ORDER BY score DESC, at ASC LIMIT 500)");
+    return { ok: true, rank, ...(await this.top(n)) };
+  }
+}
+
+/* ---------------- Room: one TV (host) and up to 8 phones ---------------- */
+// Messages (JSON):
+//   host -> room:   { t: "to", pid: "<id>" | "*", msg, keep? }   keep: remember it so a phone that reconnects gets it again
+//                   { t: "kick", pid }
+//   room -> host:   { t: "roster", players: [{ pid, name, online }] }   whenever anyone joins, leaves or reconnects
+//                   { t: "from", pid, msg }
+//   phone -> room:  any JSON object; forwarded to the host as { t: "from", pid, msg }
+//   room -> phone:  { t: "welcome", pid, name, code } then whatever the host sends; { t: "host-gone" }, { t: "full" }
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
+  }
+
+  async claim() {
+    // A code is free if nobody has used it in the last 12 hours.
+    const last = (await this.ctx.storage.get("touched")) || 0;
+    if (Date.now() - last < 12 * 3600_000) return false;
+    await this.ctx.storage.deleteAll();
+    await this.ctx.storage.put("touched", Date.now());
+    return true;
+  }
+
+  async info() {
+    const touched = (await this.ctx.storage.get("touched")) || 0;
+    const host = this.ctx.getWebSockets("host").length > 0;
+    await this.load();
+    return { ok: true, open: host || Date.now() - touched < 12 * 3600_000, host, players: this.players.size };
+  }
+
+  async load() {
+    if (!this.players) this.players = new Map(Object.entries((await this.ctx.storage.get("players")) || {}));
+    return this.players;
+  }
+  async save() {
+    await this.ctx.storage.put("players", Object.fromEntries(this.players));
+    await this.ctx.storage.put("touched", Date.now());
+  }
+
+  online(pid) { return this.ctx.getWebSockets("p:" + pid).length > 0; }
+
+  async sendRoster() {
+    await this.load();
+    const msg = JSON.stringify({ t: "roster", players: [...this.players.values()].map((p) => ({ ...p, online: this.online(p.pid) })) });
+    for (const ws of this.ctx.getWebSockets("host")) try { ws.send(msg); } catch {}
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    const role = url.searchParams.get("role");
+    const code = url.pathname.split("/")[3].toUpperCase();
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    await this.load();
+
+    if (role === "host") {
+      // A new TV takes over the room; the old one is closed.
+      for (const old of this.ctx.getWebSockets("host")) try { old.close(4000, "Another screen took over"); } catch {}
+      this.ctx.acceptWebSocket(server, ["host"]);
+      server.serializeAttachment({ role: "host" });
+      await this.ctx.storage.put("touched", Date.now());
+      server.send(JSON.stringify({ t: "hello", code }));
+      await this.sendRoster();
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    // Player
+    let pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
+    const name = cleanName(url.searchParams.get("name")) || "Player";
+    if (!pid || !this.players.has(pid)) {
+      if (this.players.size >= MAX_PLAYERS) {
+        this.ctx.acceptWebSocket(server, ["full"]);
+        server.send(JSON.stringify({ t: "full" }));
+        server.close(4001, "Room full");
+        return new Response(null, { status: 101, webSocket: client });
+      }
+      pid = pid || crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+      this.players.set(pid, { pid, name, slot: this.freeSlot() });
+    } else {
+      this.players.get(pid).name = name;
+    }
+    for (const old of this.ctx.getWebSockets("p:" + pid)) try { old.close(4002, "Reconnected elsewhere"); } catch {}
+    this.ctx.acceptWebSocket(server, ["p:" + pid, "player"]);
+    server.serializeAttachment({ role: "player", pid });
+    await this.save();
+    const me = this.players.get(pid);
+    server.send(JSON.stringify({ t: "welcome", pid, name: me.name, slot: me.slot, code, host: this.ctx.getWebSockets("host").length > 0 }));
+    // Replay what the host last told this phone (or everyone), so a reconnecting phone picks up where it was.
+    const kept = (await this.ctx.storage.get("kept:" + pid)) || (await this.ctx.storage.get("kept:*"));
+    if (kept) server.send(kept);
+    await this.sendRoster();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  freeSlot() {
+    const used = new Set([...this.players.values()].map((p) => p.slot));
+    for (let i = 0; i < MAX_PLAYERS; i++) if (!used.has(i)) return i;
+    return 0;
+  }
+
+  async webSocketMessage(ws, raw) {
+    const who = ws.deserializeAttachment() || {};
+    let msg;
+    try { msg = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)); } catch { return; }
+    if (!msg || typeof msg !== "object") return;
+    await this.load();
+
+    if (who.role === "host") {
+      if (msg.t === "to") {
+        const out = JSON.stringify(msg.msg);
+        const targets = msg.pid === "*" ? this.ctx.getWebSockets("player") : this.ctx.getWebSockets("p:" + msg.pid);
+        for (const s of targets) try { s.send(out); } catch {}
+        if (msg.keep) {
+          if (msg.pid === "*") {
+            // A broadcast replaces every per-phone memory.
+            const keys = [...(await this.ctx.storage.list({ prefix: "kept:" })).keys()];
+            if (keys.length) await this.ctx.storage.delete(keys);
+          }
+          await this.ctx.storage.put("kept:" + msg.pid, out);
+        }
+      } else if (msg.t === "kick" && this.players.has(msg.pid)) {
+        for (const s of this.ctx.getWebSockets("p:" + msg.pid)) try { s.send('{"t":"kicked"}'); s.close(4003, "Removed"); } catch {}
+        this.players.delete(msg.pid);
+        await this.ctx.storage.delete("kept:" + msg.pid);
+        await this.save();
+        await this.sendRoster();
+      } else if (msg.t === "close") {
+        for (const s of this.ctx.getWebSockets("player")) try { s.send('{"t":"host-gone"}'); s.close(4004, "Room closed"); } catch {}
+        await this.ctx.storage.deleteAll();
+        this.players = new Map();
+      }
+      return;
+    }
+
+    if (who.role === "player" && this.players.has(who.pid)) {
+      const out = JSON.stringify({ t: "from", pid: who.pid, msg });
+      for (const h of this.ctx.getWebSockets("host")) try { h.send(out); } catch {}
+    }
+  }
+
+  async webSocketClose(ws) {
+    const who = ws.deserializeAttachment() || {};
+    if (who.role === "host") {
+      // Let phones know the TV dropped; they'll wait for it to come back.
+      if (!this.ctx.getWebSockets("host").some((s) => s !== ws)) {
+        for (const s of this.ctx.getWebSockets("player")) try { s.send('{"t":"host-away"}'); } catch {}
+      }
+    } else if (who.role === "player") {
+      await this.sendRoster();
+    }
+  }
+
+  async webSocketError(ws) { return this.webSocketClose(ws); }
+}
