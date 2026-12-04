@@ -71,7 +71,7 @@ export const RIGHT = [
       pings(K, t + 1.05, 70, 3200, 5200, 1.6, 0.04); K.applause(t + 1.1, 1.8, 0.9); }
     const reel = (k) => `<span class="gs-reel"><span class="gs-strip" style="animation-delay:${k * 0.16}s;--land:${(sym.length - 1) * -1}em">${sym.map((s) => `<i>${s}</i>`).join("")}</span></span>`;
     K.add("gs-flash gold", "", 700);
-    K.add("gs-banner good gs-slot", `<div class="gs-slots">${reel(0)}${reel(1)}${reel(2)}</div>${ink(o.word)}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 2400);
+    K.add("gs-banner good gs-slot", `<div class="gs-slots">${reel(0)}${reel(1)}${reel(2)}</div>${o.word ? ink(o.word) : ""}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 2400);
     if (!o.calm) K.canvas(2.6, (x, t, s) => {
       if (!s.c) s.c = Array.from({ length: o.big ? 120 : 80 }, () => ({ x: Math.random() * s.w, d: 0.9 + Math.random() * 0.9, v: rnd(500, 900), r: rnd(9, 15), ph: Math.random() * 6 }));
       x.globalAlpha = Math.min(1, (2.6 - t) / 0.4);
@@ -224,7 +224,7 @@ export const WRONG = [
     if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); K.buzzer(t, 0.22); K.buzzer(t + 0.3, 0.7); K.aww(t + 0.55); }
     K.add("gs-flash red", "", 1000);
     if (!o.calm) { K.canvas(1.0, (x, t, s) => { if (!s.b) s.b = K.bulbs(s); K.drawBulbs(x, s, t, "red", 1); }); K.shake(o.target, 12); }
-    K.add("gs-banner bad", `<svg class="gs-x" viewBox="0 0 100 100"><path d="M22 22 78 78M78 22 22 78"/></svg>${ink(o.word)}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 1500);
+    K.add("gs-banner bad", `<svg class="gs-x" viewBox="0 0 100 100"><path d="M22 22 78 78M78 22 22 78"/></svg>${o.word ? ink(o.word) : ""}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 1500);
   } },
 
   /* 2. Sad trombone: wah, wah, wah, waaah. The colour drains out and the word droops. */

@@ -214,9 +214,11 @@ const K = {
   aww: (t) => aww(AC, t), buzzer: (t, l) => buzzer(AC, t, l),
   add, canvas, bulbs, drawBulbs, confetti, drawConfetti, shake,
   anim(el, frames, ms) { if (el && el.animate) el.animate(frames, { duration: ms, easing: "ease-in-out" }); },
-  banner(cls, word, sub, ms) { return add("gs-banner " + cls, `<div class="gs-word">${esc(word)}</div>${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, ms); },
+  banner(cls, word, sub, ms) { return add("gs-banner " + cls + (word ? "" : " gs-quiet"), `${word ? `<div class="gs-word">${esc(word)}</div>` : ""}${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, ms); },
 };
 setEscape(esc);
+// Only the shows where the word is part of the gag (a sign, a machine, a bulb board) put a big word on screen.
+const WORDY = new Set(["jackpot", "register", "bulbboard", "neon", "applause"]);
 /* Shuffle bags: every show plays once before any repeats, and never the same one twice in a row. */
 function bag(list) {
   let q = [], last = null;
@@ -239,7 +241,7 @@ function right(opts = {}) {
   const show = nextRight(opts.variant);
   const streakLine = streak >= 3 ? `${STREAK_WORDS[Math.min(8, streak)] || STREAK_WORDS[Object.keys(STREAK_WORDS).filter((k) => k <= streak).pop()]} ${streak} in a row` : "";
   const sub = [opts.sub, streakLine].filter(Boolean).join(" · ");
-  const o = { word: opts.title || show.word, sub, big: !!opts.big || streak >= 3, sound: opts.sound !== false && soundOn() && !!ac(), target: target(opts), calm: reduced() };
+  const o = { word: WORDY.has(show.id) ? show.word : "", sub, big: !!opts.big || streak >= 3, sound: opts.sound !== false && soundOn() && !!ac(), target: target(opts), calm: reduced() };
   try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
 }
 /** Wrong answer (opts.timeout for time running out). */
@@ -249,7 +251,7 @@ function wrong(opts = {}) {
   const show = nextWrong(opts.variant);
   const snd = opts.sound !== false && soundOn() && !!ac();
   if (snd && opts.timeout) { const t = AC.currentTime + 0.02; for (let i = 0; i < 3; i++) osc(AC, "square", 1320, t + i * 0.13, 0.07, 0.05); }
-  const o = { word: opts.title || (opts.timeout ? "Time's up!" : show.word), sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.42 : 0, target: target(opts), calm: reduced() };
+  const o = { word: "", sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.42 : 0, target: target(opts), calm: reduced() };
   try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
 }
 /** End of a game: drum roll, fanfare, confetti and lights. */
