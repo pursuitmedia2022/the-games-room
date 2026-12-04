@@ -42,6 +42,11 @@ while (Date.now() < end) {
 }
 console.log("answered", answered);
 // Jump to one answer from winning: give player 1 a full reel and put them next to a piece space.
+// (If the first game already finished, start a fresh one to edit.)
+await page.goto(base + "/#/");
+await page.goto(base + "/#/final-reel");
+await page.waitForSelector(".fr-setup");
+if (!(await page.locator('[data-a="resume"]').count())) { await page.click('[data-a="start"]'); await page.waitForSelector(".fr-board"); }
 await page.evaluate(() => {
   const g = JSON.parse(localStorage.getItem("gamesroom:reel:game"));
   g.players[0].pieces = { gen: 1, his: 1, geo: 1 }; g.players[0].pos = 1; g.turn = 0; g.roll = 0;

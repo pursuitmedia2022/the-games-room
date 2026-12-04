@@ -81,6 +81,9 @@ export default async function play(root, game) {
     }
     if (party) {
       fb.textContent = `The answer is ${fmt(q.a, q)}.`;
+      // Closest guess within 30% of the answer counts as a right answer for the game show effects.
+      const best = Math.max(0, ...players.map((p) => p.last));
+      fb.className = "feedback " + (best >= 70 ? "good" : "bad");
       const ranked = players.slice().sort((a, b) => Math.abs((guesses.get(a.id) ?? 1e15) - q.a) - Math.abs((guesses.get(b.id) ?? 1e15) - q.a));
       panel.append(h("table", { class: "scoreboard" }, ranked.map((p) => h("tr", {},
         h("td", {}, h("span", { class: "token-dot", style: { "--c": `var(${p.color})`, display: "inline-block", marginRight: "8px" } }), p.name),

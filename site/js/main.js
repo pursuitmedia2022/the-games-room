@@ -3,6 +3,7 @@ import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { lobbyPanel, roomBadge } from "./lib/lobby.js";
+import { watch, soundButton } from "./lib/fx.js";
 
 const app = document.getElementById("app");
 
@@ -37,6 +38,9 @@ function hub() {
 }
 
 roomBadge(document.getElementById("room-badge"));
+// Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
+document.querySelector(".top-actions").append(soundButton());
+watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
