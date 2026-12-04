@@ -427,3 +427,18 @@ body.home .lobby { margin-top: 18px; }
 .cat-badge svg { width: 1.35em; height: 1.35em; flex: none; }
 .meta-extra { color: var(--gold); }
 .fr-brand { display: inline-flex; align-items: center; } .fr-brand > b { margin-left: .3em; } .card .best b { color: var(--gold-2); }
+
+/* Home fills the screen: 5 tiles across, 2 rows, stretched to the full width and the height left under the header.
+   Narrow screens fall back to the sideways-scrolling two rows. */
+body.home .topbar, body.home main { max-width: none; }
+body.home main { padding-bottom: 28px; }
+@media (min-width: 900px) {
+  body.home .grid.shelf { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto; height: calc(100vh - 74px - 22px - 8px - 28px - 16px); min-height: 520px; overflow: visible; margin: 4px 0 0; padding: 6px 0; gap: clamp(14px, 1.4vw, 26px); scroll-snap-type: none; }
+  body.home .grid.shelf .card { min-height: 0; padding: clamp(16px, 1.4vw, 26px); }
+  body.home .grid.shelf .card-logo { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  body.home .grid.shelf .card-logo img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; aspect-ratio: auto; }
+  body.home .grid.shelf .card .eyebrow { font-size: clamp(.68rem, .75vw, .85rem); }
+  body.home .grid.shelf .card p { font-size: clamp(.85rem, .95vw, 1.05rem); }
+  body.home .grid.shelf .card .best { font-size: clamp(.8rem, .85vw, 1rem); }
+}
