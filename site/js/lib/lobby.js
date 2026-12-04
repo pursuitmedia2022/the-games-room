@@ -40,13 +40,12 @@ export function lobbyPanel() {
       box.replaceChildren(
         h("div", { class: "lobby-copy" },
           h("div", { class: "meta" }, "Play together"),
-          h("h2", {}, "Use your phones as controllers"),
-          h("p", { class: "explain" }, "Open a room, then everyone joins on their phone with the room code. Up to 8 players, and every game works with phones.")),
+          h("p", { class: "explain" }, "Up to 8 players join on their phones with a room code.")),
         h("div", { class: "btn-row" }, h("button", { class: "btn", onclick: async (e) => {
           e.target.disabled = true; e.target.textContent = "Opening…";
           try { await party.start(); } catch (err) { e.target.textContent = "Couldn't open a room. Try again"; e.target.disabled = false; return; }
           window.dispatchEvent(new Event("party:change"));
-        } }, "📱 Open a room")));
+        } }, "Open a room")));
       return;
     }
     await loadQr();

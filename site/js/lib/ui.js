@@ -4,6 +4,13 @@ import { SUBJECTS } from "../data/subjects.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
 
+/** Round X button back to all games, like The Collection's. */
+export function backButton() {
+  const a = h("a", { class: "back", href: "#/", "aria-label": "All games", title: "All games" });
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  return a;
+}
+
 /** Builds the game frame. Returns { body, hud(name, value, hot) , clearHud() }. */
 export function shell(root, game) {
   root.replaceChildren();
@@ -11,9 +18,9 @@ export function shell(root, game) {
   const body = h("div");
   root.append(
     h("div", { class: "game-head" },
-      h("a", { class: "back", href: "#/" }, "← Games"),
-      h("h2", {}, game.emoji + " " + game.name),
-      hud),
+      h("h2", {}, game.name),
+      hud,
+      backButton()),
     body);
   const pills = {};
   return {
@@ -54,7 +61,8 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
       board);
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
     body.replaceChildren(h("div", { class: "intro-grid" }, h("div", { class: "panel intro" },
-      h("p", { class: "question" }, game.blurb),
+      game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
+      h("p", { class: "lead" }, game.blurb),
       rules.length ? h("ul", {}, rules.map((r) => h("li", {}, r))) : null,
       subjects ? h("div", { class: "meta" }, "Pick a subject") : null,
       chips,
