@@ -66,3 +66,32 @@ async function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+
+/* Remote / arrow-key navigation: arrows move focus to the nearest control in that direction.
+   Games that use ← and → themselves (Double Bill, Lie Detector) handle those keys first. */
+const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+window.addEventListener("keydown", (e) => {
+  const d = DIRS[e.key];
+  if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const active = document.activeElement;
+  if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.querySelector(".versus, .answers.big .answer:not(:disabled)")) return;
+  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null);
+  if (!items.length) return;
+  e.preventDefault();
+  if (!active || !items.includes(active)) { items.find((el) => el.closest("main"))?.focus(); return; }
+  const a = active.getBoundingClientRect();
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let best = null, bestScore = Infinity;
+  for (const el of items) {
+    if (el === active) continue;
+    const r = el.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - ax, dy = r.top + r.height / 2 - ay;
+    const along = dx * d[0] + dy * d[1];
+    if (along <= 4) continue;
+    const across = Math.abs(dx * d[1] + dy * d[0]);
+    const score = along + across * 2;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+});
