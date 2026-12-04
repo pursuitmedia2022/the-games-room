@@ -1,0 +1,94 @@
+// Party test: one TV and three phones play every game through the real Worker (run `npm run dev` first).
+// Usage: node tests/party.mjs http://127.0.0.1:8787 [shots-dir]
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+const base = process.argv[2] || "http://127.0.0.1:8787";
+const shots = process.argv[3];
+const GAMES = ["one-take", "picture-this", "lie-detector", "final-reel", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+const NAMES = ["Ann", "Bea", "Cal"];
+const SPEED = 5;
+
+const browser = await chromium.launch();
+const errors = [];
+const fast = (ctx) => ctx.addInitScript((speed) => {
+  const realNow = performance.now.bind(performance);
+  const start = realNow();
+  performance.now = () => start + (realNow() - start) * speed;
+  const st = window.setTimeout, si = window.setInterval;
+  window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
+  window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
+}, SPEED);
+const watch = (page, who) => {
+  page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/WebSocket/.test(m.text()) && errors.push(`${who}: ${m.text()}`));
+};
+
+const tvCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+await fast(tvCtx);
+const tv = await tvCtx.newPage();
+watch(tv, "TV");
+await tv.goto(base + "/");
+await tv.getByRole("button", { name: /Open a room/ }).click();
+const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
+console.log("Room", code);
+
+const phones = [];
+for (const name of NAMES) {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  await fast(ctx);
+  const ph = await ctx.newPage();
+  watch(ph, name);
+  await ph.goto(`${base}/play?code=${code}`);
+  await ph.locator(".name-input").fill(name);
+  await ph.getByRole("button", { name: "Join" }).click();
+  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  phones.push(ph);
+}
+await tv.locator(".who.in").nth(NAMES.length - 1).waitFor({ timeout: 10_000 });
+console.log("All phones joined");
+if (shots) {
+  await tv.screenshot({ path: `${shots}/party-lobby.png` });
+  await phones[0].screenshot({ path: `${shots}/phone-joined.png` });
+}
+
+async function phoneTurn(ph) {
+  // Tap whatever the phone offers: order items first, then lock / answer buttons.
+  const events = ph.locator(".event:not(.placed)");
+  if (await events.count()) { await events.first().click({ timeout: 500 }).catch(() => {}); return; }
+  const lock = ph.locator(".btn.big:not([disabled])");
+  if (await lock.count()) { await lock.first().click({ timeout: 500 }).catch(() => {}); return; }
+  const pads = ph.locator(".pad-btn");
+  const n = await pads.count();
+  if (n) await pads.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});
+}
+
+for (const id of GAMES) {
+  await tv.goto(`${base}/#/${id}`);
+  await tv.getByRole("button", { name: "Start" }).click();
+  const deadline = Date.now() + 120_000;
+  let shotPhone = false;
+  while (Date.now() < deadline) {
+    if (await tv.locator(".result").count()) break;
+    if (shots && !shotPhone && (await phones[0].locator(".pad-btn, .event, input[type=range]").count())) {
+      await tv.screenshot({ path: `${shots}/party-${id}-tv.png` });
+      await phones[0].screenshot({ path: `${shots}/party-${id}-phone.png` });
+      shotPhone = true;
+    }
+    await Promise.all(phones.map(phoneTurn));
+    // The TV only needs to press things the phones can't (e.g. Bank in solo); in party it mostly waits.
+    await tv.waitForTimeout(80);
+  }
+  const done = await tv.locator(".result").count();
+  const table = done ? (await tv.locator(".result .scoreboard").innerText().catch(() => "")).replace(/\s+/g, " ") : "";
+  console.log(`${id.padEnd(14)} ${done ? "finished" : "DID NOT FINISH"}  ${table}`);
+  if (!done) { errors.push(`${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/party-${id}-stuck.png` }); }
+  if (done) {
+    await phones[0].locator(".big-score").waitFor({ timeout: 5000 }).catch(() => errors.push(`${id}: phone didn't get its final score`));
+    if (shots) await tv.screenshot({ path: `${shots}/party-${id}-result.png` });
+  }
+}
+
+await browser.close();
+if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
+console.log("Party test passed: every game played by a TV and three phones.");

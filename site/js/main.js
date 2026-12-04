@@ -1,6 +1,8 @@
 import { BRAND } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
+import { party } from "./lib/party.js";
+import { lobbyPanel, roomBadge } from "./lib/lobby.js";
 
 const app = document.getElementById("app");
 
@@ -46,9 +48,14 @@ function hub() {
       h("div", { class: "btn-row" },
         h("button", { class: "btn", onclick: surprise }, "🎲 Surprise me"),
         played ? h("span", { class: "stat" }, `${played} game${played === 1 ? "" : "s"} played on this device`) : null)),
+    lobbyPanel(),
     h("div", { class: "section-label" }, "Pick a game"),
     h("div", { class: "grid" }, GAMES.map(card)));
 }
+
+roomBadge(document.getElementById("room-badge"));
+// Reopen the room after a reload so phones stay connected.
+if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
 let session = 0;
 async function route() {

@@ -1,0 +1,161 @@
+// Phone controller: join a TV's room with its code, then show whatever the TV asks for.
+import { BRAND } from "./brand.js";
+import { h, getPref, setPref, countdown } from "./lib/util.js";
+import { COLORS } from "./lib/party.js";
+
+const pad = document.getElementById("pad");
+const meChip = document.getElementById("me");
+document.getElementById("brand-name").textContent = BRAND.name;
+document.title = `Join · ${BRAND.name}`;
+
+let ws = null;
+let me = null;
+let code = "";
+let timer = null;
+let retry = 0;
+let leaving = false;
+
+const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids); };
+
+function joinScreen(error = "") {
+  const params = new URLSearchParams(location.search);
+  const codeIn = h("input", { class: "code-input", maxlength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
+    inputmode: "text", placeholder: "ABCD", "aria-label": "Room code", value: (params.get("code") || getPref("join-code", "")).toUpperCase() });
+  codeIn.addEventListener("input", () => { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+  const nameIn = h("input", { class: "name-input", maxlength: 16, placeholder: "Your name", "aria-label": "Your name", value: getPref("name", "") });
+  const go = h("button", { class: "btn big", type: "submit" }, "Join");
+  screen(h("form", { class: "panel join", onsubmit: (e) => {
+    e.preventDefault();
+    const c = codeIn.value.trim().toUpperCase();
+    const n = nameIn.value.trim();
+    if (c.length !== 4) { codeIn.focus(); return; }
+    if (!n) { nameIn.focus(); return; }
+    setPref("name", n); setPref("join-code", c);
+    connect(c, n);
+  } },
+    h("h1", {}, "Join the game"),
+    h("label", { class: "meta" }, "Room code on the TV"), codeIn,
+    h("label", { class: "meta" }, "Your name"), nameIn,
+    error ? h("p", { class: "feedback bad" }, error) : null,
+    go));
+  (codeIn.value.length === 4 ? nameIn : codeIn).focus();
+}
+
+function waiting(text, sub = "") {
+  screen(h("div", { class: "wait" }, h("div", { class: "pulse", "aria-hidden": "true" }), h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
+}
+
+async function connect(c, name) {
+  code = c;
+  waiting("Joining…");
+  try {
+    const info = await fetch(`/api/rooms/${c}`).then((r) => r.json());
+    if (!info.ok || !info.open) { joinScreen(`There's no room ${c}. Check the code on the TV.`); return; }
+  } catch { joinScreen("Can't reach the game. Check your connection."); return; }
+  const pid = getPref("pid:" + c, "");
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&pid=${encodeURIComponent(pid)}`);
+  ws = sock;
+  sock.onopen = () => { retry = 0; };
+  sock.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } handle(m); };
+  sock.onclose = (e) => {
+    if (ws !== sock || leaving) return;
+    if (e.code === 4001) { joinScreen("That room is full (8 players)."); return; }
+    if (e.code === 4003) { joinScreen("You were removed from the room."); return; }
+    if (e.code === 4004) { joinScreen("The TV closed the room. Thanks for playing!"); return; }
+    waiting("Reconnecting…");
+    setTimeout(() => connect(c, name), Math.min(8000, 800 * ++retry));
+  };
+}
+setInterval(() => ws && ws.readyState === 1 && ws.send('{"t":"ping"}'), 25_000);
+const send = (obj) => ws && ws.readyState === 1 && ws.send(JSON.stringify(obj));
+const answer = (id, value) => { buzz(); send({ t: "answer", id, value }); waiting("Locked in!", "Eyes on the TV."); };
+
+function handle(m) {
+  switch (m.t) {
+    case "welcome":
+      me = m;
+      setPref("pid:" + code, m.pid);
+      meChip.hidden = false;
+      meChip.textContent = `${m.name} · ${code}`;
+      meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
+      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
+      waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
+      break;
+    case "wait": waiting(m.text || "Watch the TV."); break;
+    case "ask": ask(m); break;
+    case "done":
+      buzz(80);
+      screen(h("div", { class: "wait" },
+        h("p", { class: "meta" }, m.game),
+        h("div", { class: "big-score" }, m.score),
+        h("p", { class: "wait-text" }, m.of > 1 ? `You came ${ordinal(m.place)} of ${m.of}` : "Final score"),
+        h("p", { class: "explain" }, "Your score is on the high score board. Next game on the TV!")));
+      break;
+    case "host-away": waiting("The TV dropped out", "Hang on, it'll reconnect."); break;
+    case "host-gone": leaving = true; joinScreen("The TV closed the room. Thanks for playing!"); break;
+    case "kicked": leaving = true; joinScreen("You were removed from the room."); break;
+  }
+}
+
+const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+
+function clockBar(ms) {
+  if (!ms) return null;
+  const fill = h("div");
+  const bar = h("div", { class: "timer" }, fill);
+  timer = countdown(ms, (l) => { fill.style.width = (l / ms) * 100 + "%"; bar.classList.toggle("low", l / ms < 0.25); }, () => {});
+  return bar;
+}
+
+function ask(m) {
+  buzz(20);
+  const q = m.q ? h("p", { class: "question" }, m.q) : null;
+  const bar = () => clockBar(m.ms);
+  if (m.kind === "choice") {
+    screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
+      m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },
+        m.big ? null : h("span", { class: "key" }, "ABCD"[i]), h("span", {}, o)))));
+  } else if (m.kind === "tf") {
+    screen(bar(), q, h("div", { class: "pad-two" },
+      h("button", { class: "pad-btn truth", onclick: () => answer(m.id, true) }, "✓ Truth"),
+      h("button", { class: "pad-btn lie", onclick: () => answer(m.id, false) }, "✗ Lie")));
+  } else if (m.kind === "lr") {
+    screen(bar(), q, h("div", { class: "pad-two" },
+      h("button", { class: "pad-btn c0", onclick: () => answer(m.id, "l") }, "← ", m.l),
+      h("button", { class: "pad-btn c1", onclick: () => answer(m.id, "r") }, m.r, " →")));
+  } else if (m.kind === "order") {
+    const picked = [];
+    const lock = h("button", { class: "btn big", disabled: true, onclick: () => answer(m.id, picked.slice()) }, "Lock it in");
+    const rows = m.items.map((text, i) => {
+      const slot = h("span", { class: "slot" });
+      const b = h("button", { class: "event", onclick: () => {
+        const at = picked.indexOf(i);
+        if (at >= 0) picked.splice(at, 1); else picked.push(i);
+        rows.forEach((r, k) => { const n = picked.indexOf(k); r.slot.textContent = n >= 0 ? n + 1 : ""; r.b.classList.toggle("placed", n >= 0); });
+        lock.disabled = picked.length !== m.items.length;
+      } }, slot, h("span", {}, text));
+      return { b, slot };
+    });
+    screen(bar(), h("p", { class: "question" }, m.q || "Oldest first"), h("div", { class: "events" }, rows.map((r) => r.b)), h("div", { class: "btn-row" }, lock));
+  } else if (m.kind === "number") {
+    const dp = m.step < 1 ? String(m.step).split(".")[1].length : 0;
+    const fmt = (v) => (m.year ? String(v) : Number(v).toLocaleString("en-AU", { minimumFractionDigits: dp, maximumFractionDigits: dp })) + (m.unit ? " " + m.unit : "");
+    const out = h("output", {}, fmt(m.value));
+    const range = h("input", { type: "range", min: m.min, max: m.max, step: m.step, value: m.value, "aria-label": "Your guess" });
+    const set = (v) => { range.value = Math.min(m.max, Math.max(m.min, v)); out.textContent = fmt(Number(range.value)); };
+    range.oninput = () => set(Number(range.value));
+    const big = Math.max(m.step, Math.round((m.max - m.min) / 20 / m.step) * m.step);
+    screen(bar(), q, h("div", { class: "estimate" }, out, range,
+      h("div", { class: "nudge" }, [-big, -m.step, m.step, big].map((d) => h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + Math.abs(d))))),
+      h("div", { class: "btn-row" }, h("button", { class: "btn big", onclick: () => answer(m.id, Number(range.value)) }, "Lock it in")));
+  } else if (m.kind === "buttons") {
+    screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null,
+      h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));
+  }
+}
+
+const saved = new URLSearchParams(location.search).get("code");
+if (saved && getPref("name", "")) connect(saved.toUpperCase(), getPref("name", ""));
+else joinScreen();

@@ -238,3 +238,48 @@ main { max-width: 60rem; margin: 0 auto; padding: 8px 16px 48px; }
 .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .player-row { display: flex; align-items: center; gap: 10px; }
 .player-row input { flex: 1; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+
+/* ---------- Party mode ---------- */
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.room-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--bg-raised); border: 1px solid var(--accent); color: var(--text); text-decoration: none; font-weight: 700; font-size: .85rem; }
+.room-badge .code { font-family: var(--font-display); letter-spacing: .12em; color: var(--accent); }
+.lobby { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; margin-top: 8px; }
+.lobby h2 { font-family: var(--font-display); margin: 0 0 6px; font-size: 1.5rem; }
+.lobby-copy .explain { margin: 0; }
+.lobby-join { display: flex; gap: 20px; align-items: center; }
+.room-code { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 7vw, 4.5rem); letter-spacing: .14em; line-height: 1; color: var(--accent); }
+.join-url { margin: 0 0 12px; font-weight: 700; font-size: 1.1rem; }
+.qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.qr { width: 120px; height: 120px; border-radius: 10px; }
+@media (max-width: 720px) { .lobby { grid-template-columns: 1fr; } .qr { width: 96px; height: 96px; } }
+.who-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; min-height: 1.5em; }
+.who { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: .85rem; font-weight: 700; background: var(--surface); border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent); color: var(--text-muted); transition: all .2s ease; }
+.who::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); opacity: .5; }
+.who.in { border-style: solid; color: var(--text); background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+.who.in::before { opacity: 1; }
+.who.away { opacity: .55; }
+.who.good { border-style: solid; border-color: var(--good); color: var(--text); }
+.who.bad { border-style: solid; border-color: var(--bad); color: var(--text-muted); }
+.who-row.big .who { font-size: 1rem; padding: 6px 14px; }
+.round-line { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.answer.static { cursor: default; }
+.intro-grid, .result-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .intro-grid, .result-grid { grid-template-columns: 1fr; } }
+.side .explain { margin: 6px 0; }
+.hiscores tr.me td { color: var(--accent); }
+.hiscores td.rank { width: 2.2em; color: var(--text-muted); }
+.hiscores .mode { font-size: .8em; }
+.explain.small { font-size: .8rem; }
+.name-form { margin: 16px 0 0; }
+.name-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.name-input { font: inherit; color: var(--text); background: var(--surface); border: 2px solid var(--line); border-radius: 99px; padding: 10px 16px; min-width: 0; flex: 1; max-width: 260px; }
+.name-input:focus { outline: none; border-color: var(--accent); }
+
+/* Party: the TV's answers match the colours of the phone buttons. */
+.answers .answer.static:nth-child(1) { border-left: 6px solid var(--game-1); }
+.answers .answer.static:nth-child(2) { border-left: 6px solid var(--game-2); }
+.answers .answer.static:nth-child(3) { border-left: 6px solid var(--game-7); }
+.answers .answer.static:nth-child(4) { border-left: 6px solid var(--game-5); }
+.answer.static .key { background: var(--bg-raised); }
+.event.static { cursor: default; }
+.scoreboard td:nth-child(2) { text-align: left; }

@@ -4,8 +4,12 @@
   "version": "0.1.0",
   "description": "The Games Room: trivia and party games.",
   "scripts": {
-    "dev": "npx --yes serve@14.2.4 site -l 8787",
-    "test": "node tests/smoke.mjs http://127.0.0.1:8787",
-    "deploy": "npx --yes wrangler@4 deploy"
+    "dev": "wrangler dev --port 8787",
+    "dev:static": "npx --yes serve@14.2.4 site -l 8787",
+    "test": "node tests/smoke.mjs http://127.0.0.1:8787 && node tests/party.mjs http://127.0.0.1:8787",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.162.0"
   }
 }
