@@ -9,7 +9,7 @@
 .flare { animation: flare 4s ease-in-out infinite; }
 @keyframes flare { 0% { transform: translateX(-260px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateX(260px); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
 </style>
 <rect x="40" y="248" width="560" height="4" rx="2" fill="url(#tl-line)"/>
 <g filter="url(#tl-gl)"><circle class="mk" style="animation-delay:0.0s" cx="110" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:0.5s" cx="250" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:1.0s" cx="390" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:1.5s" cx="530" cy="250" r="8" fill="#ffcf8a"/></g>

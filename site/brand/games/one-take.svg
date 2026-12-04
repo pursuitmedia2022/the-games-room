@@ -11,7 +11,7 @@
 .spark { animation: sp 5s ease-out infinite; opacity: 0; }
 @keyframes sp { 12% { opacity: 0; transform: scale(.2); } 16% { opacity: 1; transform: scale(1.2) rotate(30deg); } 26%,100% { opacity: 0; transform: scale(.4) rotate(60deg); } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
 </style>
 <rect x="40" y="150" width="70" height="3" rx="1.5" fill="#fff" opacity="0.25"/><rect x="24" y="176" width="90" height="3" rx="1.5" fill="#fff" opacity="0.18"/><rect x="52" y="202" width="56" height="3" rx="1.5" fill="#fff" opacity="0.22"/>
 <g filter="url(#ot-sh)"><path d="M124.6 223Q111.4 223 106.5 215Q101.5 207.1 105.2 192L118.3 139.8Q121.8 125.6 130.5 118.3Q139.2 111 152.6 111Q165.9 111 171 118.3Q176 125.6 172.5 139.8L159.5 192Q155.7 207.1 146.8 215Q137.8 223 124.6 223ZM129.9 202.8Q134.9 202.8 137.3 193.1L150.7 139.4Q152.7 131.2 147.8 131.2Q142.3 131.2 140.3 139.6L126.9 193.2Q125.6 198.3 126.3 200.5Q127 202.8 129.9 202.8Z M163.4 222 190.9 112H213.5L210.5 164.7L223.6 112H244.9L217.4 222H195.9L198.7 167L184.9 222Z M229.8 222 257.2 112H301.2L295.9 133.2H274.3L268.9 154.7H289.7L284.5 175.4H263.8L257.5 200.6H280.5L275.2 222Z M327 222 349.2 133.1H336.1L341.4 112H389.5L384.2 133.1H371.2L349 222Z M367.7 222 405.8 112H443.1L426.1 222H405.3L408.2 204.2H394.9L389.1 222ZM400.9 186.7H410.9L420 130.8H419Z M435.4 222 462.9 112H484.6L473.6 156.1L494.9 112H517L492.1 162.4L492.1 222H469.3L470.6 168.8L457.3 222Z M498.4 222 525.9 112H569.9L564.6 133.2H542.9L537.6 154.7H558.3L553.2 175.4H532.4L526.1 200.6H549.2L543.9 222Z" fill="url(#ot-chrome)" stroke="#11141a" stroke-width="2.5" paint-order="stroke"/></g>

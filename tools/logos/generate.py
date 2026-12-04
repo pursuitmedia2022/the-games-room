@@ -1,8 +1,7 @@
 """Generate The Games Room's animated game logos as self-contained SVGs.
 
 Text is converted to paths, so the logos look the same everywhere with no web fonts.
-Animations are CSS inside each SVG, so they play even when the logo is shown with <img>,
-and they stop for people who turn on "reduce motion".
+Animations are CSS inside each SVG, so they play even when the logo is shown with <img>.
 
 Fonts (all SIL Open Font Licence) come from Fontsource:
   mkdir -p fonts && cd fonts && for f in anton unbounded outfit bebas-neue syne big-shoulders-display; do
@@ -76,7 +75,9 @@ def glow(id_, sd, color=None, strength=1):
 def shadow(id_, dy=6, sd=6, op=.6):
     return f'<filter id="{id_}" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="{dy}" stdDeviation="{sd}" flood-color="#000" flood-opacity="{op}"/></filter>'
 
-REDUCE = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }"
+# Animations always play: they are part of the logo (Kevin wants them moving even when the
+# computer's "animation effects" setting is off, as The Collection's logos do).
+REDUCE = ""
 
 def svg(title, defs, css, body):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{title}">

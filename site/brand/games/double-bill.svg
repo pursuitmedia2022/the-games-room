@@ -9,7 +9,7 @@
 .pulse { animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { opacity: .35; } 50% { opacity: .75; } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
 </style>
 <rect class="pulse" x="34.2" y="96" width="571.7" height="170" rx="26" fill="none" stroke="#ffcf6a" stroke-width="10" opacity=".4" filter="url(#db-bulb)"/>
 <rect x="44.2" y="106" width="551.7" height="150" rx="20" fill="#16110a" stroke="url(#db-gold)" stroke-width="6"/>

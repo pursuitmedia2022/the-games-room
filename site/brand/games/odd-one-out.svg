@@ -9,7 +9,7 @@
 .beam { animation: beam 2.8s ease-in-out infinite; }
 @keyframes beam { 0%,30%,100% { opacity: .35; } 55%,75% { opacity: 1; } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
 </style>
 <path class="beam" d="M294,10 H346 L450,310 H190 Z" fill="url(#oo-beam)"/>
 <ellipse class="beam" cx="320" cy="310" rx="130" ry="12" fill="#fff" opacity=".2"/>

@@ -9,7 +9,7 @@
 .shine { animation: shine 4.5s ease-in-out infinite; }
 @keyframes shine { 0% { transform: translateX(-260px) skewX(-20deg); } 45%,100% { transform: translateX(760px) skewX(-20deg); } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
 </style>
 <g filter="url(#fr-sh)"><g fill="url(#fr-gold)"><path d="M18.5 240V135.6H63.9V156H41.4V172.6H62.8V192.7H41.4V240Z" transform="rotate(-4 39.9 193.8)"/><path d="M80.7 230V121.1H102.6V230Z" transform="rotate(3 91.7 183.8)"/><path d="M122.2 224V110.6H145.6L156 164.9V110.6H177.9V224H155.7L144.4 167.3V224Z" transform="rotate(-2 150.1 177.8)"/><path d="M195.4 216 206.4 95.8H244.9L255.6 216H234.2L232.6 196.6H218.9L217.5 216ZM220.5 177.4H230.8L225.9 116.3H224.8Z" transform="rotate(2 225.5 169.8)"/><path d="M273.2 222V108.6H295.8V202.7H319.2V222Z" transform="rotate(-3 294.4 175.8)"/><path d="M375.8 214V91.5H410.6Q419.3 91.5 423.7 95.8Q428.2 100 429.7 107.7Q431.2 115.4 431.2 125.8Q431.2 135.8 428.9 141.8Q426.5 147.8 420 150.1Q425.4 151.3 427.5 155.8Q429.7 160.4 429.7 167.6V214H407.3V166Q407.3 160.7 405.3 159.4Q403.2 158.1 398.7 158.1V214ZM398.9 136.9H404.3Q409 136.9 409 125.8Q409 118.6 408 116.4Q407 114.2 404.1 114.2H398.9Z" transform="rotate(3 402.2 167.8)"/><path d="M449.3 222V108.6H494.6V130.5H472.3V152.6H493.7V173.9H472.3V199.9H496.1V222Z" transform="rotate(-2 471.4 175.8)"/><path d="M514.1 228V119.1H559.5V140.1H537.2V161.4H558.6V181.8H537.2V206.8H561V228Z" transform="rotate(3 536.3 181.8)"/><path d="M579 240V137.9H601.7V222.6H625.1V240Z" transform="rotate(-5 600.2 193.8)"/></g></g>
 <g clip-path="url(#fr-clip)"><rect class="shine" x="0" y="60" width="90" height="220" fill="url(#fr-shine)" opacity=".7"/></g>
