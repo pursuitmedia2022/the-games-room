@@ -282,3 +282,4 @@ main { max-width: 60rem; margin: 0 auto; padding: 8px 16px 48px; }
 .answers .answer.static:nth-child(4) { border-left: 6px solid var(--game-5); }
 .answer.static .key { background: var(--bg-raised); }
 .event.static { cursor: default; }
+.scoreboard td:nth-child(2) { text-align: left; }

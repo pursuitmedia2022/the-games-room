@@ -204,8 +204,8 @@ export default async function play(root, game) {
   const ranked = players.slice().sort((a, b) => (b === winner) - (a === winner) || b.pieces.size - a.pieces.size || b.score - a.score);
   finish(ui.body, game, players, {
     lines: [
-      winner ? `🎬 ${winner.name} wins the Final Reel!` : "Out of rounds. Most pieces wins.",
-      ...(players.length > 1 ? ranked.map((p, k) => `${k + 1}. ${p.name}: ${p.pieces.size} pieces, ${p.score} points`) : [`${turns} rolls.`]),
+      winner ? `🎬 ${winner.name} won the Final Reel!` : "Out of rounds, so most pieces wins.",
+      players.length > 1 ? "Pieces: " + ranked.map((p) => `${p.name} ${p.pieces.size}`).join(" · ") : `${players[0].pieces.size} of 7 pieces in ${turns} rolls.`,
     ],
     onAgain: () => play(root, game),
   });
