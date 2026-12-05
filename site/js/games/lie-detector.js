@@ -8,7 +8,7 @@ import { statements } from "../data/truefalse.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const LIVES = 3;
-const MS = 8_000;
+const MS = 15_000;
 
 export default async function play(root, game) {
   const life = lifecycle();

@@ -288,9 +288,9 @@ export function watch(root) {
   };
   const onRoundLine = (el) => {
     if (seen.has(el)) return; seen.add(el);
-    const winners = [...el.querySelectorAll(".who.good")].map((w) => w.textContent.replace(/^✓\s*/, "").replace(/\s*\+\d+$/, ""));
+    const winners = [...el.querySelectorAll(".who.good")].map((w) => (w.querySelector(".nm") || w).textContent.replace(/^✓\s*/, "").replace(/\s*\+\d+$/, ""));
     const all = el.querySelectorAll(".who").length;
-    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : winners.join(" · "), big: winners.length === all && all > 1 });
+    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : all > 1 ? winners.join(" · ") : undefined, big: winners.length === all && all > 1 });
     else wrong({ title: all > 1 ? "Nobody got it!" : "Wrong!" });
   };
   const scan = (node) => {

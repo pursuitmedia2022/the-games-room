@@ -2,6 +2,7 @@
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
 import { SUBJECTS, subjectBadge } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
+import { badge } from "./players.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
 
@@ -56,7 +57,7 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
     const aside = h("aside", { class: "panel side" },
       h("div", { class: "meta" }, isParty(who) ? `${who.length} playing` : "Single player"),
       isParty(who)
-        ? h("div", { class: "who-row" }, who.map((p) => h("span", { class: "who in", style: { "--c": `var(${p.color})` } }, p.name)))
+        ? h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))
         : h("p", { class: "explain" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Want to play together? Open a room from the home screen and join on your phones."),
       h("div", { class: "meta", style: { marginTop: "18px" } }, "🏆 High scores"),
       board);
@@ -74,6 +75,7 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
           curtain({
             show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
               subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
+            hold: 1800,
             during: () => resolve(chosen),
           });
         } }, "Start"))), aside));
@@ -231,13 +233,18 @@ export function nextButton(container, label = "Next") {
   });
 }
 
-/** Solo: wait for Next. Party: move on by itself after a few seconds (Next skips the wait). */
-export function nextOrAuto(container, players, label = "Next", ms = 5000, soloAuto = 0) {
-  if (!isParty(players)) return soloAuto ? new Promise((r) => setTimeout(r, soloAuto)) : nextButton(container, label);
+/**
+ * After each answer: hold on the reveal so the room can talk about it.
+ * Solo: wait for Next (OK on the remote). Party: move on by itself after at least 12 seconds (Next skips the wait).
+ */
+export function nextOrAuto(container, players, label = "Next", ms = 12000) {
+  if (!isParty(players)) return nextButton(container, label);
+  ms = Math.max(ms, 12000);
   return new Promise((resolve) => {
     let left = Math.round(ms / 1000);
     const b = h("button", { class: "btn secondary", onclick: () => done() }, `${label} (${left})`);
     container.append(h("div", { class: "btn-row" }, b));
+    b.focus({ preventScroll: true });
     const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
     function done() { clearInterval(iv); resolve(); }

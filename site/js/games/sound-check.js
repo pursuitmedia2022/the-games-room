@@ -60,7 +60,7 @@ export default async function play(root, game) {
     const bar = timerBar(), stage = h("div");
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
-    const res = await choiceRound(players, stage, trivia[i], { meta: "Music Trivia", ms: 15_000, bar, life });
+    const res = await choiceRound(players, stage, trivia[i], { meta: "Music Trivia", ms: 20_000, bar, life });
     if (!life.alive) return;
     await after(stage, panel, res, award(res, 0, () => 20), 1200);
   }
@@ -83,7 +83,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const res = await choiceRound(players, stage, { q: s.q, a: decadeOf(s.y), w: [], why: `Released in ${s.y}.` },
-      { meta: "Name the Decade", big: true, options: opts.sort(), ms: 12_000, bar, life });
+      { meta: "Name the Decade", big: true, options: opts.sort(), ms: 18_000, bar, life });
     if (!life.alive) return;
     await after(stage, panel, res, award(res, 1, () => 20), 1500);
   }

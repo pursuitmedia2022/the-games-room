@@ -2,7 +2,7 @@
 // A wrong answer drops you back to the last safe rung (rung 5).
 // Party: everyone climbs together, answering on their phones, and each player decides on their phone whether to bank.
 import { h, shuffle, timerBar, lifecycle, sleep } from "../lib/util.js";
-import { shell, intro, finish, scoreHud } from "../lib/ui.js";
+import { shell, intro, finish, scoreHud, nextOrAuto } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
 import { choiceRound, statusRow } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
@@ -70,7 +70,7 @@ export default async function play(root, game) {
     if (party) stage.append(roundLine(up, line));
     const still = climbing();
     if (i === RUNGS.length - 1) { still.forEach((p) => { p.score = p.held; p.state = "top"; p.note = "reached the top!"; }); break; }
-    if (!still.length) { await sleep(2000); break; }
+    if (!still.length) { await nextOrAuto(stage, players, "See scores"); break; }
     if (!party) {
       ui.hud("Holding", players[0].held);
       const choice = await new Promise((res2) => {
@@ -94,7 +94,7 @@ export default async function play(root, game) {
     const banked = still.filter((p) => p.state === "banked");
     if (banked.length) { stage.append(h("p", { class: "explain" }, `Banked: ${banked.map((p) => `${p.name} (${p.score})`).join(", ")}.`)); }
     phoneWait("Next rung…");
-    await sleep(2200);
+    await nextOrAuto(stage, players, "Next rung");
   }
   if (!life.alive) return;
   const lines = party ? players.map((p) => `${p.name} ${p.note || "kept climbing"}`) : [players[0].note === "reached the top!" ? "You reached the top of the ladder!"

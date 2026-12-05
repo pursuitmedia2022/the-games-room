@@ -100,7 +100,7 @@ export class Leaderboard extends DurableObject {
 // Messages (JSON):
 //   host -> room:   { t: "to", pid: "<id>" | "*", msg, keep? }   keep: remember it so a phone that reconnects gets it again
 //                   { t: "kick", pid }
-//   room -> host:   { t: "roster", players: [{ pid, name, online }] }   whenever anyone joins, leaves or reconnects
+//   room -> host:   { t: "roster", players: [{ pid, name, icon, slot, online }] }   whenever anyone joins, leaves or reconnects
 //                   { t: "from", pid, msg }
 //   phone -> room:  any JSON object; forwarded to the host as { t: "from", pid, msg }
 //   room -> phone:  { t: "welcome", pid, name, code } then whatever the host sends; { t: "host-gone" }, { t: "full" }
@@ -165,6 +165,7 @@ export class Room extends DurableObject {
     // Player
     let pid = (url.searchParams.get("pid") || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
     const name = cleanName(url.searchParams.get("name")) || "Player";
+    const icon = (url.searchParams.get("icon") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16);
     if (!pid || !this.players.has(pid)) {
       if (this.players.size >= MAX_PLAYERS) {
         this.ctx.acceptWebSocket(server, ["full"]);
@@ -173,16 +174,17 @@ export class Room extends DurableObject {
         return new Response(null, { status: 101, webSocket: client });
       }
       pid = pid || crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-      this.players.set(pid, { pid, name, slot: this.freeSlot() });
+      this.players.set(pid, { pid, name, icon, slot: this.freeSlot() });
     } else {
       this.players.get(pid).name = name;
+      if (icon) this.players.get(pid).icon = icon;
     }
     for (const old of this.ctx.getWebSockets("p:" + pid)) try { old.close(4002, "Reconnected elsewhere"); } catch {}
     this.ctx.acceptWebSocket(server, ["p:" + pid, "player"]);
     server.serializeAttachment({ role: "player", pid });
     await this.save();
     const me = this.players.get(pid);
-    server.send(JSON.stringify({ t: "welcome", pid, name: me.name, slot: me.slot, code, host: this.ctx.getWebSockets("host").length > 0 }));
+    server.send(JSON.stringify({ t: "welcome", pid, name: me.name, icon: me.icon || "", slot: me.slot, code, host: this.ctx.getWebSockets("host").length > 0 }));
     // Replay what the host last told this phone (or everyone), so a reconnecting phone picks up where it was.
     const kept = (await this.ctx.storage.get("kept:" + pid)) || (await this.ctx.storage.get("kept:*"));
     if (kept) server.send(kept);
