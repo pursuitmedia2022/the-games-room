@@ -212,8 +212,9 @@ function ribbonLogo(board) {
   let s = "";
   if (board) s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="18" fill="${board === "rim" ? "none" : "url(#board)"}" stroke="url(#gold)" stroke-width="8"/>`;
   const iy = board ? 26 : 10;
-  s += bulbs(`M${pad - 10},${iy} L${W - pad + 10},${iy}`, 26, 5.5, { colours: "g" });
-  s += bulbs(`M${pad - 10},${H - iy} L${W - pad + 10},${H - iy}`, 26, 5.5, { colours: "g" });
+  // open rows: drop the left end bulb and centre the rest so both ends sit the same distance from the rim (Kevin)
+  const row2 = (y) => bulbs(`M${pad - 10},${y} L${W - pad + 10},${y}`, 26, 5.5, { colours: "g", offset: 0.5 });
+  s += row2(iy) + row2(H - iy);
   s += wordmark3(pad, cy + 27).s;
   return { vb: [0, 0, W, H], s };
 }
