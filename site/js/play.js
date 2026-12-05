@@ -60,6 +60,8 @@ function paintMe() {
   meChip.hidden = false;
   // Just your character on one solid circle in the top-right corner; tap it to change your name or character.
   meChip.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  const pulse = document.querySelector(".pulse");
+  if (pulse) pulse.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
   meChip.title = `${me.name} · room ${code}`;
   meChip.setAttribute("aria-label", `${me.name}. Change your name or character`);
 }
@@ -96,7 +98,10 @@ function joinScreen(error = "") {
 }
 
 function waiting(text, sub = "") {
-  screen(h("div", { class: "wait" }, h("div", { class: "pulse", "aria-hidden": "true" }), h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
+  // The breathing circle shows your character once you've joined.
+  const pulse = h("div", { class: "pulse", "aria-hidden": "true" });
+  if (me) pulse.append(iconEl(me.icon || getPref("icon", ""), "pico"));
+  screen(h("div", { class: "wait" }, pulse, h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
 }
 
 async function connect(c, name) {
