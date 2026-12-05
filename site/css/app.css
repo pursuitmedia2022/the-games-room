@@ -530,3 +530,45 @@ html.tv, html.tv * { cursor: none !important; }
 /* The Ladder already has its ladder on the right, so the picture sits above the question there. */
 .ladder-layout .has-art { display: block; }
 .ladder-layout .has-art > .q-art { width: min(100%, 420px, calc(34vh * 4 / 3)); margin: 4px auto 16px; }
+/* Live scoreboard (lib/party.js ladder): up the right side on wide screens, along the bottom on narrow ones. */
+.ladder { position: fixed; z-index: 40; pointer-events: none; }
+.ladder-rungs { list-style: none; margin: 0; padding: 0; display: flex; }
+.rung { display: flex; align-items: center; gap: 10px; }
+.rung .rk { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .95rem; background: #232327; color: var(--muted); }
+.rung.first .rk { background: var(--gold); color: #111; box-shadow: 0 0 18px rgba(212,176,122,.55); }
+.rung .who { flex: 1; min-width: 0; background: var(--c); color: #fff; font-size: 1rem; }
+.rung .who .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rung .sc { flex: none; min-width: 3.2ch; text-align: right; font-weight: 800; font-size: 1.15rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.rung.good .sc { color: var(--good); }
+.rung.out { opacity: .45; }
+.rung.out .who { filter: grayscale(.8); }
+@media (min-width: 901px) {
+  .ladder { top: 110px; right: 0; bottom: 24px; width: 300px; padding: 0 28px 0 14px; display: flex; flex-direction: column; }
+  .ladder::before { content: "Leaderboard"; display: block; margin: 0 0 12px 4px; font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+  .ladder-rungs { flex-direction: column; gap: 10px; position: relative; }
+  /* the ladder's rail behind the rank numbers */
+  .ladder-rungs::before { content: ""; position: absolute; left: calc(.9em - 1px); top: .9em; bottom: .9em; width: 2px; background: rgba(255,255,255,.1); }
+  .rung { position: relative; }
+  body.has-ladder main { margin-right: 300px; }
+  body.has-ladder .topbar { max-width: none; }
+}
+@media (max-width: 900px) {
+  .ladder { left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(8,8,9,.97) 70%, rgba(8,8,9,0)); }
+  .ladder-rungs { gap: 8px; overflow: hidden; justify-content: center; flex-wrap: wrap; }
+  .rung { gap: 6px; }
+  .rung .rk { width: 1.5em; height: 1.5em; font-size: .78rem; }
+  .rung .who { font-size: .85rem; padding: 4px 12px 4px 5px; }
+  .rung .sc { font-size: .9rem; min-width: 0; }
+  body.has-ladder main { padding-bottom: 110px; }
+}
+@media (min-width: 901px) {
+  html.tv .ladder { width: 340px; }
+  html.tv body.has-ladder main { margin-right: 340px; }
+  html.tv .rung .who { font-size: 1.15rem; }
+  html.tv .rung .sc { font-size: 1.35rem; }
+}
+
+/* In a game: breathing room between the header, the Score/Round row and the game panel. */
+body.ingame main { padding-top: 26px; }
+body.ingame .game-head { margin-bottom: 30px; }
+@media (max-width: 600px) { body.ingame main { padding-top: 16px; } body.ingame .game-head { margin-bottom: 20px; } }
