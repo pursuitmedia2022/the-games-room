@@ -9,7 +9,6 @@ export const HUBS = [
     soon: [
       { name: "Chess", kind: "Board game", blurb: "Play the computer or a friend. Move with the remote or your phone.", players: "1 to 2 players" },
       { name: "Checkers", kind: "Board game", blurb: "The classic jump-and-crown game against the computer or a friend.", players: "1 to 2 players" },
-      { name: "Broadside", kind: "Sea battle", blurb: "Hide your fleet on your phone and call your shots on the big screen.", players: "2 players or teams" },
       { name: "Backlot", kind: "Property trading", blurb: "Buy up the studio lot, build sound stages and charge rent.", players: "2 to 6 players" },
       { name: "Crazy Eights", kind: "Card game", blurb: "Match the suit or the number. Eights are wild.", players: "2 to 6 players" },
       { name: "Gin Rummy", kind: "Card game", blurb: "Build sets and runs, then knock. Your hand stays on your phone.", players: "2 players" },
