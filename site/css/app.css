@@ -40,7 +40,8 @@ body.ingame .brand .crumb { display: inline; color: var(--gold); font-weight: 70
 body.ingame.hdr-badged main .meta .cat-badge { display: none; }
 @media (max-width: 600px) {
   .topbar { flex-wrap: wrap; }
-  body.ingame .brand .crumb { font-size: 1rem; letter-spacing: .16em; }
+  body.ingame .brand .wordmark-text { display: none; }
+  body.ingame .brand .crumb { font-size: 1rem; letter-spacing: .16em; margin-left: 10px; padding-left: 0; border: 0; }
   .hdr-badge { order: 3; flex: 0 0 100%; justify-content: center; margin: 12px 0 0; }
 }
 .icon-btn {
