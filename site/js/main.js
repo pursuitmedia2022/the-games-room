@@ -12,6 +12,19 @@ const app = document.getElementById("app");
 document.title = BRAND.name;
 const brandEl = document.getElementById("brand");
 brandEl.append(wordmark(), h("span", { class: "crumb", id: "crumb" }));
+// The subject badge (Geography, Science & Nature...) shows in the header, next to the game's name.
+const hdrBadge = h("div", { class: "hdr-badge", id: "hdr-badge" });
+brandEl.after(hdrBadge);
+function syncBadge() {
+  const all = document.body.classList.contains("ingame") ? app.querySelectorAll(".meta .cat-badge") : [];
+  const src = all[all.length - 1];
+  document.body.classList.toggle("hdr-badged", !!src);
+  const cur = hdrBadge.firstElementChild;
+  if (!src) { if (cur) hdrBadge.replaceChildren(); return; }
+  if (cur && cur.outerHTML === src.outerHTML) return;
+  hdrBadge.replaceChildren(src.cloneNode(true));
+}
+new MutationObserver(syncBadge).observe(app, { childList: true, subtree: true });
 
 function card(g) {
   const best = getBest(g.id);
@@ -31,7 +44,9 @@ function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.text
 function hub() {
   document.title = BRAND.name;
   document.body.classList.add("home");
+  document.body.classList.remove("ingame");
   setCrumb("");
+  syncBadge();
   app.replaceChildren(
     h("h1", { class: "sr-only" }, BRAND.name),
     h("div", { class: "grid shelf", role: "list", "aria-label": "Games" }, GAMES.map(card)));
@@ -57,6 +72,7 @@ async function route() {
     const mod = await game.load();
     if (mine !== session) return;
     document.body.classList.remove("home");
+    document.body.classList.add("ingame");
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);
