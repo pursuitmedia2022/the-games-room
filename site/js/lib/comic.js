@@ -25,7 +25,7 @@ const M = {
     <path d="M-60 -64 L-60 -110 M-60 -110 L-24 -100 L-60 -90" ${ln(5)}/><path d="M-60 -110 L-24 -100 L-60 -90 Z" fill="${C.red}"/>`,
   rocket: () => `<path d="M0 -110 Q46 -60 34 40 L-34 40 Q-46 -60 0 -110 Z" ${o(C.cream)}/><circle cy="-30" r="16" ${o(C.sky)}/>
     <path d="M-34 0 L-64 50 L-34 40 Z M34 0 L64 50 L34 40 Z" ${o(C.red)}/><path d="M-20 40 Q0 110 20 40 Z" ${o(C.orange)}/><path d="M-9 44 Q0 80 9 44 Z" fill="${C.yellow}"/>`,
-  planet: () => `<circle r="72" ${o(C.orange)}/><path d="M-70 -10 Q0 10 70 -14 M-62 26 Q0 44 64 20" ${ln(5, "#b85a12")}/>
+  planet: () => `<circle r="72" ${o(C.orange)}/>
     <ellipse rx="120" ry="30" transform="rotate(-16)" ${ln(8)}/><ellipse rx="120" ry="30" transform="rotate(-16)" ${ln(4, C.yellow)}/><path d="M-72 0 A72 72 0 0 1 72 0" transform="rotate(-16)" ${o(C.orange, 6)}/>`,
   sun: () => `${Array.from({ length: 12 }, (_, i) => `<path d="M0 -78 L14 -112 L-14 -112 Z" transform="rotate(${i * 30})" ${o(C.orange, 5)}/>`).join("")}<circle r="70" ${o(C.yellow)}/>
     <path d="M-28 -12 q8 -10 16 0 M12 -12 q8 -10 16 0 M-30 20 Q0 46 30 20" ${ln(6)}/>`,
@@ -220,9 +220,9 @@ const RULES = [
   ["guitar", /guitar|grunge|rock|\bband\b|strings|bass\b|kurt cobain|ac\/dc|beatles/i], ["piano", /piano|keys|composer|composed|beethoven|mozart|symphony|hearing/i],
   ["trumpet", /trumpet|brass|trombone|slide|oboe|louis armstrong|jazz|instrument|saxophone/i], ["staff", /staff|tempo|forte|sheet music|octave|semitone|quartet|swan lake|four seasons|notes?\b/i],
   ["mic", /\bsing(er|ers|ing|s)?\b|voice|vocal|rapper|karaoke|eurovision|cappella|king of pop|queen of soul|reggae|festival|freddie|elvis/i],
-  ["vinyl", /album|record|released|\bhit\b|single|chart|streaming|song|music/i],
+  ["vinyl", /album|record (label|deal|player)|vinyl|released|hit single|hit song|single\b|chart|streaming|song|music/i],
   ["clapper", /film|movie|directed|director|actor|actress|played|voiced|star wars|disney|animated/i],
-  ["rocket", /space|astronaut|rocket|nasa|walk on the moon|orbit/i], ["moon", /\bmoon\b|lunar/i], ["planet", /planet|jupiter|saturn|mars\b|venus|solar system|pandora/i],
+  ["rocket", /space|astronaut|rocket|nasa|walk on the moon|orbit/i], ["moon", /\bmoon\b|lunar/i], ["planet", /planet|jupiter|saturn|mars\b|venus|neptune|uranus|mercury|pluto|solar system|pandora/i],
   ["sun", /\bsun\b|\bstar\b|sunshine|sunlight|light year/i], ["volcano", /volcan|vesuvius|erupt|lava|pompeii/i], ["quake", /earthquake|seism/i],
   ["wall", /\bwall\b|berlin/i], ["pyramid", /egypt|pharaoh|pyramid|tomb|sphinx/i], ["crown", /\bkings?\b|\bqueens?\b|monarch|emperor|empress|prince|royal|throne|crown|suleiman|caesar|empire|dynasty/i],
   ["castle", /castle|medieval|knight|1066|hastings/i], ["swords", /battle|war\b|wars\b|army|soldier|invasion|treaty|missile|conflict/i],
@@ -265,8 +265,10 @@ const hash = (s) => { let x = 7; for (let i = 0; i < s.length; i++) x = (x * 31 
 /** Which drawing a question gets (exported for tests). A drawing that would point at the right answer is skipped:
  * e.g. "Which organ pumps blood?" must not show a heart when "Heart" is an option and the others aren't hearts. */
 export function pickMotif(text = "", subject = "mixed", answer = "", wrong = []) {
-  const givesAway = (re) => answer && re.test(String(answer)) && !wrong.every((w) => re.test(String(w)));
-  for (const [id, re] of RULES) if (re.test(text) && !givesAway(re)) return id;
+  // A drawing gives the answer away when the right answer *is* the thing drawn and the wrong ones aren't.
+  const norm = (x) => String(x).trim().toLowerCase();
+  const givesAway = (id) => { const pic = ANSWERS.find(([m]) => m === id)?.[1]; return !!(answer && pic && pic.test(norm(answer)) && !wrong.every((w) => pic.test(norm(w)))); };
+  for (const [id, re] of RULES) if (re.test(text) && !givesAway(id)) return id;
   const f = FALLBACK[subject] || FALLBACK.mixed;
   return f[hash(text) % f.length];
 }
@@ -444,4 +446,12 @@ export function answerArt(text = "") {
 <rect x="-150" y="-150" width="300" height="300" fill="${bg}"/><rect x="-150" y="-150" width="300" height="300" fill="url(#${id})"/>
 <circle r="122" fill="#fff6d8" stroke="${INK}" stroke-width="5"/><g transform="scale(.92)">${M[motif]()}</g>
 <rect x="-148" y="-148" width="296" height="296" fill="none" stroke="${INK}" stroke-width="5"/></svg>`;
+}
+
+/** Raw drawing markup for a motif (centred on 0,0, about ±110), with the ink, line weight and colours swapped. */
+export function motifSvg(id, { ink = "#111", w = 1, colors } = {}) {
+  const keep = { ...C }, ki = INK, kw = W;
+  if (colors) for (const k of Object.keys(C)) C[k] = typeof colors === "function" ? colors(k, keep[k]) : (colors[k] ?? keep[k]);
+  INK = ink; W = w;
+  try { return (M[id] || M.question)(); } finally { Object.assign(C, keep); INK = ki; W = kw; }
 }
