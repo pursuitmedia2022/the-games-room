@@ -320,6 +320,8 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 
 /* Game show effects (js/lib/fx.js) */
 .gs-fx { position: fixed; inset: 0; z-index: 300; pointer-events: none; overflow: hidden; }
+.gs-dim { position: absolute; inset: 0; background: rgba(0,0,0,.78); opacity: 0; animation: gs-dim 2s ease forwards; }
+@keyframes gs-dim { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 .gs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gs-flash { position: absolute; inset: 0; opacity: 0; }
 .gs-flash.gold { background: radial-gradient(circle at 50% 45%, rgba(255,231,170,.55), rgba(212,176,122,.18) 45%, transparent 75%); animation: gs-flash .7s ease-out; }
