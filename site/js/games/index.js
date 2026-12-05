@@ -32,3 +32,23 @@ export const GAMES = [
     blurb: "Climb for bigger points, then bank them or risk them.",
     load: () => import("./the-ladder.js") },
 ];
+
+// Classic, Casino and Drinking hub games (2026-12-05). Logos are the hub game logos in /brand/hubs/games/.
+const L = (id) => `/brand/hubs/games/${id}.webp`;
+const T = (id, name, hub, kind, players, blurb) => ({ id, name, hub, kind, players, blurb, logo: L(id), emoji: "", color: "--game-1", load: () => import(`./table/${id}.js`) });
+GAMES.push(
+  T("five-dice", "Five Dice", "classic", "Dice game · solo or party", "1–6", "Roll five dice three times a turn and fill your score card."),
+  T("crazy-eights", "Crazy Eights", "classic", "Card game · solo or party", "1–6", "Match the suit or the number, eights are wild, and empty your hand first."),
+  T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),
+  T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "Beat the dealer to 21 without going bust. Play chips only."),
+  T("three-card-poker", "Three Card Poker", "casino", "Poker · solo or party", "1–8", "Three cards each against the dealer. Play or fold. Play chips only."),
+  T("baccarat", "Baccarat", "casino", "Card game · solo or party", "1–8", "Back the Player, the Banker or a Tie and watch the cards fall. Play chips only."),
+  T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
+  T("slots", "Slots", "casino", "Reels · solo or party", "1–8", "Our own reels and symbols. Pick your stake and spin. Play chips only."),
+  T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
+  T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
+  T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),
+  T("most-likely-to", "Most Likely To", "drinking", "Group vote · party", "3–8", "Everyone votes on who's most likely to. Most votes takes a sip."),
+  T("truth-or-sip", "Truth or Sip", "drinking", "Questions · party", "2–8", "Answer the question honestly or take a sip. Mild, spicy or wild."),
+  T("last-orders", "Last Orders", "drinking", "Pub quiz · solo or party", "1–8", "A pub quiz with pub rules: get it wrong, take a sip."),
+);

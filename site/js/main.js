@@ -10,6 +10,7 @@ import { HUBS, RANKS } from "./games/hubs.js";
 import { courtCard, deal, tableDeco } from "./lib/table.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
+import { ageGate } from "./lib/drinks.js";
 
 const app = document.getElementById("app");
 
@@ -86,9 +87,9 @@ function home() {
   menu("home");
   const cap = caption();
   const cards = HUBS.map((x) => {
-    const n = (x.games || x.soon || []).length;
+    const n = (x.games || []).length + (x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, games: String(n), soon: x.games ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
+      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
   });
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
@@ -103,16 +104,18 @@ function hubPage(x) {
   const cap = caption();
   const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
   const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
-  let cards;
+  let cards = [];
   if (x.games) {
     cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
       const best = getBest(g.id);
       return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
-        data: { id: g.id, players: "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
+        data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
     });
-  } else {
-    cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
-      data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
+  }
+  if (x.soon) {
+    const k = cards.length;
+    cards = cards.concat(x.soon.map((g, j) => { const i = k + j; return courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
+      data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }); }));
   }
   const n = cards.length;
   app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
@@ -147,6 +150,15 @@ function lobbySound() {
 }
 
 let session = 0;
+// Drinking games: the 18+ check, shown on the felt like a menu until someone confirms once on this device.
+async function gate(hb, mine) {
+  const { isAdult } = await import("./lib/drinks.js");
+  if (isAdult()) return true;
+  menu("hub");
+  closeBtn.href = "#/";
+  const ok = await ageGate(app);
+  return ok && mine === session;
+}
 async function route() {
   const id = location.hash.replace(/^#\/?/, "");
   const game = GAMES.find((g) => g.id === id);
@@ -155,10 +167,12 @@ async function route() {
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (!game) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
+    if (hb && hb.adult && !(await gate(hb, mine))) return;
     return hb ? hubPage(hb) : home();
   }
-  lastGame = game.id;
   const back = hubOf(game.id);
+  if (back && back.adult && !(await gate(back, mine))) return;
+  lastGame = game.id;
   closeBtn.href = back ? "#/hub/" + back.id : "#/";
   closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.

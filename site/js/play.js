@@ -3,6 +3,7 @@ import { BRAND, wordmark } from "./brand.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl } from "./lib/players.js";
+import { cardEl, dieEl } from "./lib/cards.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -143,6 +144,8 @@ function handle(m) {
     case "wait": waiting(m.text || "Watch the TV."); break;
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
+    // Your private hand (cards or dice) while you wait for your turn.
+    case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80);
       screen(h("div", { class: "wait" },
@@ -209,9 +212,26 @@ function ask(m) {
       h("div", { class: "nudge" }, [-big, -m.step, m.step, big].map((d) => h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + Math.abs(d))))),
       h("div", { class: "btn-row" }, h("button", { class: "btn big", onclick: () => answer(m.id, Number(range.value)) }, "Lock it in")));
   } else if (m.kind === "buttons") {
-    screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null,
+    screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
       h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));
   }
+}
+
+/**
+ * Cards or dice for table games. m.cards: [{ r, s }], m.pick: indexes you can tap (answers "c<i>"), m.dim: indexes to grey out.
+ * m.dice: [1..6], m.held: [bool], m.tapDice: tap a die to answer "d<i>".
+ */
+function handOf(m, onPick) {
+  if (m.cards && m.cards.length) {
+    const pick = new Set(m.pick || []);
+    return h("div", { class: "hand phone-hand" + (m.cards.length > 7 ? " tight" : "") }, m.cards.map((c, i) =>
+      cardEl(c, { size: "sm", dim: !!m.pick && !pick.has(i), onPick: onPick && pick.has(i) ? () => onPick("c" + i) : null })));
+  }
+  if (m.dice && m.dice.length) {
+    return h("div", { class: "dice-row phone-dice" }, m.dice.map((n, i) =>
+      dieEl(n, { held: !!(m.held && m.held[i]), onPick: onPick && m.tapDice ? () => onPick("d" + i) : null })));
+  }
+  return null;
 }
 
 // Rejoin straight away only if this phone is already in that room; new players always see the join screen
