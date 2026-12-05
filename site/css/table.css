@@ -63,7 +63,7 @@ body.hubpage .hdr-close { display: grid; width: 40px; height: 40px; }
 /* ---------- home table ---------- */
 body.menu main { max-width: none; padding: 0; }
 .table-home { --cw: min(16.9vw, 30vh); display: flex; flex-direction: column; align-items: center; min-height: calc(100vh - 110px); }
-.table-home .deal { display: flex; justify-content: center; align-items: center; gap: 3.5vw; margin-top: 5vh; padding: 30px 0 10px; }
+.table-home .deal { display: flex; justify-content: center; align-items: center; gap: 3.5vw; margin-top: calc(5vh + 18px); padding: 30px 0 10px; }
 .tcap { text-align: center; margin: 1.5vh 0 0; padding: 0 24px; min-height: 7.5em; }
 .tcap .c { display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; font-size: 1.15rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .tcap .pbadge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .95rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
