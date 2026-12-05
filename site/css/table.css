@@ -70,8 +70,8 @@ body.menu main { max-width: none; padding: 0; }
 .tcap .c { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 1.75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .tcap .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .9rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .tcap .pbadge svg { height: .95em; width: auto; fill: currentColor; }
-.tcap .d { font-size: 1.15rem; color: rgba(247,243,234,.88); margin-top: 8px; }
-.tcap .hint { font-size: 1.15rem; color: rgba(247,243,234,.6); margin-top: 8px; }
+.tcap .d { display: none; }
+.tcap .hint { font-size: 1.15rem; color: #f7f3ea; margin-top: 8px; }
 .tcap .adult { display: inline-block; padding: 1px 8px; border: 1px solid var(--gold); border-radius: 99px; font-size: .7rem; letter-spacing: .08em; }
 
 /* ---------- hub page ---------- */
