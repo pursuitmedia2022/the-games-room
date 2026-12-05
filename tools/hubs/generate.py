@@ -253,12 +253,15 @@ def casino_games_neon():
 
 # 4c. Casino Games, marquee bulbs (Kevin 2026-12-05): CASINO spelled in gold lightbulbs that twinkle, "Games" in a
 # gold script swung across the bottom of it. Neon box version: casino_games_neon().
+L.FONTS["vibes"] = L.F("great-vibes", "great-vibes-latin-400-normal.woff")
+L.FONTS["allura"] = L.F("allura", "allura-latin-400-normal.woff")
+L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
 @hub
-def casino_games():
+def casino_games(script=None):
+    script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
     d1, w1, _ = text("mont9", "CASINO", 156, 320, 236, track=.02, anchor="middle", maxw=600)
-    d2, w2, _ = text("tail", "Games", 132, 352, 300, anchor="middle", skew=-.08)
-    d3, w3, _ = text("mont6", "THE GAMES ROOM", 22, 320, 92, track=.3, anchor="middle")
+    d2, w2, _ = text(script, "Games", {"vibes": 150, "allura": 160, "paris": 120}.get(script, 132), 352, 304, anchor="middle")
     step = 11.5
     def bulbs(id_, r, cls):
         return (f'<pattern id="{g}-{id_}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
@@ -268,7 +271,21 @@ def casino_games():
             + lin(f"{g}-scr", [(0, "#fff3c4", None), (.45, "#f2c25a", None), (.7, "#a8742a", None), (1, "#f7d98a", None)], 0, 0, 0, 1)
             + shadow(f"{g}-sh", 4, 4, .7)
             + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath>')
+    def st(x, y, r):
+        pts = []
+        for k in range(10):
+            a = -math.pi/2 + k*math.pi/5; rr = r if k % 2 == 0 else r*.45
+            pts.append(f"{fmt(x+rr*math.cos(a))},{fmt(y+rr*math.sin(a))}")
+        return "M" + " L".join(pts) + "Z"
+    defs += glow(f"{g}-rd", 6, "#ff2b3a", 3) + glow(f"{g}-ye", 5, "#ffe14d", 2)
+    def neon(d, core, tube, f, cls, w):
+        return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="{w}" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="{w*.36:.1f}" stroke-linejoin="round"/></g>'
+    stars = (neon(st(320, 74, 28), "#ffe1e4", "#ff2b3a", "rd", "s1", 4.4) + neon(st(262, 88, 20), "#fff8cf", "#ffd23f", "ye", "s2", 3.8)
+             + neon(st(378, 88, 20), "#fff8cf", "#ffd23f", "ye", "s2", 3.8))
     css = """
+.s1, .s2 { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.s2 { animation-delay: -1.2s; }
+@keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.9); } }
 .glowon { animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .8; } }
 .sweep { animation: sweep 3.4s ease-in-out infinite; }
@@ -277,8 +294,8 @@ def casino_games():
     body = (f'<path d="{d1}" fill="#3a2608" opacity=".55"/>'
             f'<g class="glowon" filter="url(#{g}-gl)"><path d="{d1}" fill="url(#{g}-p1)"/></g>'
             f'<g clip-path="url(#{g}-clip)"><g class="sweep"><rect x="0" y="40" width="70" height="220" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
-            f'<path d="{d2}" fill="url(#{g}-scr)" stroke="#5a3a10" stroke-width="1.4" filter="url(#{g}-sh)"/>'
-            f'<path d="{d3}" fill="#f2d58e"/>')
+            f'<path d="{d2}" fill="url(#{g}-scr)" filter="url(#{g}-sh)"/>'
+            + stars)
     return svg("Casino Games", defs, css, body)
 
 if __name__ == "__main__":
