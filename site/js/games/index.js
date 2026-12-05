@@ -37,6 +37,7 @@ export const GAMES = [
 const L = (id) => `/brand/hubs/games/${id}.webp`;
 const T = (id, name, hub, kind, players, blurb) => ({ id, name, hub, kind, players, blurb, logo: L(id), emoji: "", color: "--game-1", load: () => import(`./table/${id}.js`) });
 GAMES.push(
+  T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · solo or party", "1–6", "Roll five dice three times a turn and fill your score card."),
   T("crazy-eights", "Crazy Eights", "classic", "Card game · solo or party", "1–6", "Match the suit or the number, eights are wild, and empty your hand first."),
   T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),

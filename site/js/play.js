@@ -18,7 +18,7 @@ let retry = 0;
 let leaving = false;
 
 const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids); };
+const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids.filter((k) => k != null)); };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
 function iconPicker(start, onPick) {

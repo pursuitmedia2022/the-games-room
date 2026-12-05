@@ -1,0 +1,99 @@
+// Classic, Casino and Drinking hub games: plays each one solo on the TV, then with a TV and two phones
+// through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
+// Usage: node tests/hubgames.mjs http://127.0.0.1:8787 [shots-dir] [game ids, comma separated]
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+const base = process.argv[2] || "http://127.0.0.1:8787";
+const shots = process.argv[3];
+const ALL = ["five-dice", "crazy-eights", "checkers", "chess", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
+  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"];
+const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
+const SPEED = 5;
+const browser = await chromium.launch();
+const errors = [];
+const setup = (ctx) => ctx.addInitScript((speed) => {
+  localStorage.setItem("gamesroom:adult", "1");
+  const realNow = performance.now.bind(performance);
+  const start = realNow();
+  performance.now = () => start + (realNow() - start) * speed;
+  const st = window.setTimeout, si = window.setInterval;
+  window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
+  window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
+}, SPEED);
+const watch = (page, who) => {
+  page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`));
+};
+const tvCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+await setup(tvCtx);
+const tv = await tvCtx.newPage();
+watch(tv, "TV");
+
+async function playOn(id, label, step, limit = 150_000) {
+  await tv.goto(`${base}/#/${id}`);
+  await tv.getByRole("button", { name: "Start" }).click();
+  const end = Date.now() + limit;
+  let shot = 0;
+  while (Date.now() < end) {
+    if (await tv.locator(".result").count()) break;
+    if (shots && shot < 1 && Date.now() > end - limit + 6000) { await tv.screenshot({ path: `${shots}/${label}-${id}.png` }); shot++; }
+    await step();
+    await tv.waitForTimeout(60);
+  }
+  const done = await tv.locator(".result").count();
+  console.log(`${label.padEnd(6)} ${id.padEnd(18)} ${done ? "finished" : "DID NOT FINISH"}`);
+  if (!done) { errors.push(`${label} ${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/${label}-${id}-stuck.png` }); }
+}
+
+// Solo: click anything the game offers in the main area.
+for (const id of GAMES) {
+  await playOn(id, "solo", async () => {
+    const c = tv.locator("main button:not([disabled]):visible");
+    const n = await c.count();
+    if (n) await c.nth(Math.floor(Math.random() * n)).click({ timeout: 800 }).catch(() => {});
+  });
+}
+
+// Party: a TV and two phones.
+await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
+await tv.getByRole("button", { name: /Open a room/ }).click();
+const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
+const phones = [];
+for (const name of ["Ann", "Bea", "Cal"]) {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  await setup(ctx);
+  const ph = await ctx.newPage();
+  watch(ph, name);
+  await ph.goto(`${base}/play?code=${code}`);
+  await ph.locator(".name-input").fill(name);
+  await ph.getByRole("button", { name: "Join" }).click();
+  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  phones.push(ph);
+}
+await tv.keyboard.press("Escape");
+let phoneShots = 0;
+async function phoneTurn(ph, i) {
+  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn");
+  const n = await opts.count();
+  if (!n) return;
+  if (shots && i === 0 && phoneShots < 30 && Math.random() < 0.15) await ph.screenshot({ path: `${shots}/phone-${phoneShots++}.png` }).catch(() => {});
+  // Prefer a playable card or a real choice over toggling dice forever.
+  const cards = ph.locator("#pad button.pc");
+  if (await cards.count() && Math.random() < 0.8) return cards.nth(Math.floor(Math.random() * (await cards.count()))).click({ timeout: 500 }).catch(() => {});
+  const pads = ph.locator("#pad .pad-btn");
+  const k = await pads.count();
+  if (k) return pads.nth(Math.floor(Math.random() * k)).click({ timeout: 500 }).catch(() => {});
+  await opts.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});
+}
+for (const id of GAMES) {
+  await playOn(id, "party", async () => {
+    await Promise.all(phones.map(phoneTurn));
+    const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
+  });
+}
+await browser.close();
+if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
+console.log("Hub games passed solo and with phones.");
