@@ -467,3 +467,8 @@ body.home main { padding-bottom: 28px; }
 .curtain .show img.curtain-logo { width: min(560px, 70vw); height: auto; border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.7); }
 .curtain .show .cat-badge { font-size: clamp(1.4rem, 3.4vw, 3rem); padding: .55em 1.4em .55em 1.05em; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
 .curtain .show .curtain-sub { font-size: clamp(1.1rem, 2vw, 1.7rem); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #f6e7c2; text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+
+/* TV mode (html.tv, set by the TV app): no mouse pointer, and a bright focus ring you can see from the couch. */
+html.tv, html.tv * { cursor: none !important; }
+html.tv :focus-visible { outline: 3px solid #fff !important; outline-offset: 3px; }
+html.tv .card:focus-visible { outline-offset: 4px; }
