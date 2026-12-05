@@ -39,17 +39,27 @@ export function curtain({ show, during, hold = 1200 } = {}) {
     const box = el.querySelector(".show");
     box.replaceChildren();
     if (Array.isArray(show)) box.append(...show.filter(Boolean)); else if (show instanceof Node) box.append(show); else if (show) box.innerHTML = show;
+    // The panels move with the Web Animations API, so they always slide (CSS transitions could snap).
+    const L = el.querySelector(".panel.left"), R = el.querySelector(".panel.right");
+    const OPEN_L = "translate3d(-108%, -12%, 0) rotate(10deg)", OPEN_R = "translate3d(108%, -12%, 0) rotate(-10deg)", SHUT = "translate3d(0,0,0) rotate(0deg)";
+    const move = (closing) => Promise.all([[L, OPEN_L], [R, OPEN_R]].map(([p, open]) => p.animate(
+      [{ transform: closing ? open : SHUT }, { transform: closing ? SHUT : open }],
+      { duration: closing ? 980 : 1100, easing: closing ? "cubic-bezier(.62,.02,.18,1)" : "cubic-bezier(.38,0,.22,1)", fill: "forwards" }).finished.catch(() => {})));
     el.className = "curtain on"; void el.offsetWidth;
     el.classList.add("closing"); swish(false);
+    const shut = move(true);
     // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
     const imgs = [...box.querySelectorAll("img")].map((i) => i.decode ? i.decode().catch(() => {}) : null);
-    await Promise.all([wait(1000), Promise.race([Promise.all(imgs), wait(6000)])]);
+    await Promise.all([shut, wait(1000), Promise.race([Promise.all(imgs), wait(6000)])]);
     el.classList.add("showing");
-    await wait(show ? hold : 150);
-    await during?.();
-    el.classList.remove("closing", "showing"); el.classList.add("closed"); void el.offsetWidth;
-    el.classList.remove("closed"); el.classList.add("opening"); swish(true);
-    await wait(1050);
+    // Swap the page behind the closed curtains while the logo is still up, so it is ready before they open.
+    await Promise.all([wait(show ? hold : 150), Promise.resolve().then(() => during?.())]);
+    // Logo goes back out, the dark stage behind the panels clears, then the curtains open on the new page.
+    el.classList.remove("showing"); el.classList.add("closed", "clear");
+    await wait(show ? 650 : 50);
+    el.classList.remove("closing", "closed"); el.classList.add("opening"); swish(true);
+    await move(false);
+    L.getAnimations().forEach((a) => a.cancel()); R.getAnimations().forEach((a) => a.cancel());
     el.className = "curtain";
   };
   return (busy = busy.then(run, run));
