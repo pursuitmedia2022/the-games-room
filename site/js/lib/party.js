@@ -110,6 +110,7 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
  */
 export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until } = {}) {
   const remote = players.filter((p) => p.remote);
+  if (remote.length) ladder.show(players);
   const id = Math.random().toString(36).slice(2, 9);
   const answers = new Map();
   const chips = new Map();
@@ -158,6 +159,7 @@ export function roundLine(players, results) {
   const head = shown.length < 2 ? null
     : !bad.length ? "Everyone got it!" : !good.length ? "Nobody got it!"
     : `${good.length} right · ${bad.length} wrong`;
+  ladder.show(players, results);
   let n = 0;
   const row = (list, ok) => list.map((p) => {
     const r = results.get(p.id);
@@ -172,9 +174,70 @@ export function roundLine(players, results) {
 
 /** Standings table for party games. */
 export function standings(players) {
+  ladder.hide();
   const sorted = players.slice().sort((a, b) => b.score - a.score);
   return h("table", { class: "scoreboard" }, sorted.map((p, i) =>
     h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, badge(p)), h("td", {}, p.score))));
 }
 
 export { timerBar };
+
+/* ---------------- Live scoreboard: the players' ladder ---------------- */
+/**
+ * During a party game everyone's badge and score sit on a ladder up the right side of the TV (along the bottom on a
+ * narrow screen), first place at the top. After each question the ladder re-sorts and the badges slide to their new rungs.
+ */
+export const ladder = (() => {
+  const seen = new Map(); // id -> player object (the games keep score on these objects)
+  let el = null;
+  const rungs = new Map(); // id -> rung element
+  function build() {
+    el = h("aside", { class: "ladder", "aria-label": "Scores" }, h("ol", { class: "ladder-rungs" }));
+    document.body.append(el);
+    document.body.classList.add("has-ladder");
+  }
+  function rung(p) {
+    let r = rungs.get(p.id);
+    if (!r) {
+      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
+      rungs.set(p.id, r);
+    }
+    return r;
+  }
+  function show(players, results) {
+    if (!players.some((p) => p.remote)) return;
+    for (const p of players) seen.set(p.id, p);
+    if (!el || !el.isConnected) build();
+    const list = el.firstChild;
+    const all = [...seen.values()];
+    // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
+    const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
+    all.sort((a, b) => (b.score || 0) - (a.score || 0));
+    let rank = 0, last = null;
+    all.forEach((p, i) => {
+      if (p.score !== last) { rank = i + 1; last = p.score; }
+      const r = rung(p);
+      r.querySelector(".rk").textContent = rank;
+      r.querySelector(".sc").textContent = (p.score || 0).toLocaleString();
+      r.classList.toggle("first", rank === 1 && (p.score || 0) > 0);
+      r.classList.toggle("out", !!(p.out || p.lives === 0));
+      const res = results && results.get(p.id);
+      r.classList.toggle("good", !!(res && res.ok));
+      r.classList.toggle("bad", !!(res && !res.ok));
+      list.append(r);
+    });
+    for (const [id, r] of rungs) {
+      const a = before.get(id); if (!a || !r.animate) continue;
+      const b = r.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) r.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.3,1.3,.5,1)" });
+    }
+  }
+  function hide() {
+    if (el) el.remove();
+    el = null; seen.clear(); rungs.clear();
+    document.body.classList.remove("has-ladder");
+  }
+  window.addEventListener("gamesroom:leave", hide);
+  return { show, hide };
+})();
