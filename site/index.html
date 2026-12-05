@@ -4,19 +4,38 @@
   <meta charset="utf-8" />
   <meta name="theme-color" content="#070708" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // TV mode, the same way The Collection does it: the TV app adds "TheGamesRoomTV" to its user agent
+    // (or add ?tv=1 to test in a browser). The page lays out 1600px wide and the TV scales it to fit the screen.
+    (function () {
+      var tv = /TheGamesRoomTV|TheCollectionTV/i.test(navigator.userAgent);
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get("tv") === "1") { tv = true; localStorage.setItem("grTV", "1"); }
+        else if (q.get("tv") === "0") localStorage.removeItem("grTV");
+        else if (localStorage.getItem("grTV") === "1") tv = true;
+      } catch (e) {}
+      if (tv) {
+        document.documentElement.classList.add("tv");
+        var m = document.querySelector('meta[name="viewport"]');
+        if (m) m.setAttribute("content", "width=1600");
+      }
+    })();
+  </script>
   <title>The Games Room</title>
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Bangers&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/app.css" />
   <link rel="stylesheet" href="/css/reel.css" />
+  <link rel="stylesheet" href="/css/table.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/" id="brand"></a>
-    <div class="top-actions"><a id="room-badge" class="room-badge" href="#/" hidden></a></div>
+    <a class="brand" href="#/" id="brand" tabindex="-1"></a>
+    <div class="top-actions"></div>
   </header>
   <main id="app" aria-live="polite"></main>
   <script type="module" src="/js/main.js"></script>

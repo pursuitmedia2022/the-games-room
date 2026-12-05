@@ -2,6 +2,7 @@
 import { BRAND, wordmark } from "./brand.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
+import { ICONS, iconEl } from "./lib/players.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -18,12 +19,65 @@ let leaving = false;
 const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids); };
 
+/** Character grid (Final Reel's pieces). get/set the chosen id. */
+function iconPicker(start, onPick) {
+  let icon = ICONS.some((x) => x.id === start) ? start : ICONS[Math.floor(Math.random() * ICONS.length)].id;
+  const picker = h("div", { class: "icon-pick", role: "radiogroup", "aria-label": "Your character" },
+    ICONS.map((x) => {
+      const b = h("button", { type: "button", class: "icon-opt", role: "radio", "aria-checked": String(x.id === icon), "aria-label": x.name, title: x.name,
+        onclick: () => { icon = x.id; picker.querySelectorAll(".icon-opt").forEach((o) => o.setAttribute("aria-checked", String(o === b))); onPick && onPick(icon); } },
+        iconEl(x.id, "pico"));
+      return b;
+    }));
+  picker.value = () => icon;
+  return picker;
+}
+
+/** Change your name or character at any time: tap your badge at the top. */
+function editProfile() {
+  if (!me || document.querySelector(".profile-sheet")) return;
+  const nameIn = h("input", { class: "name-input", maxlength: 16, value: me.name, "aria-label": "Your name" });
+  const picker = iconPicker(me.icon || getPref("icon", ""));
+  const close = () => sheet.remove();
+  const sheet = h("div", { class: "profile-sheet", role: "dialog", "aria-label": "Edit your player" },
+    h("form", { class: "panel join", onsubmit: (e) => {
+      e.preventDefault();
+      const n = nameIn.value.trim();
+      if (!n) { nameIn.focus(); return; }
+      setPref("name", n); setPref("icon", picker.value());
+      send({ t: "profile", name: n, icon: picker.value() });
+      me = { ...me, name: n, icon: picker.value() }; paintMe();
+      close();
+    } },
+      h("h1", {}, "Your player"),
+      h("label", { class: "meta" }, "Your name"), nameIn,
+      h("label", { class: "meta" }, "Your character"), picker,
+      h("div", { class: "btn-row" }, h("button", { class: "btn big", type: "submit" }, "Save"),
+        h("button", { class: "btn secondary", type: "button", onclick: close }, "Cancel"))));
+  document.body.append(sheet);
+}
+function paintMe() {
+  meChip.hidden = false;
+  // Just your character on one solid circle in the top-right corner; tap it to change your name or character.
+  meChip.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  const pulse = document.querySelector(".pulse");
+  if (pulse) pulse.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  meChip.title = `${me.name} · room ${code}`;
+  meChip.setAttribute("aria-label", `${me.name}. Change your name or character`);
+}
+meChip.setAttribute("role", "button");
+meChip.setAttribute("tabindex", "0");
+meChip.setAttribute("aria-label", "Change your name or character");
+meChip.addEventListener("click", editProfile);
+
 function joinScreen(error = "") {
   const params = new URLSearchParams(location.search);
   const codeIn = h("input", { class: "code-input", maxlength: 4, autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
     inputmode: "text", placeholder: "ABCD", "aria-label": "Room code", value: (params.get("code") || getPref("join-code", "")).toUpperCase() });
   codeIn.addEventListener("input", () => { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, ""); });
   const nameIn = h("input", { class: "name-input", maxlength: 16, placeholder: "Your name", "aria-label": "Your name", value: getPref("name", "") });
+  // Pick a character (Final Reel's pieces). It shows next to your name on the TV in every game.
+  const picker = iconPicker(getPref("icon", ""));
   const go = h("button", { class: "btn big", type: "submit" }, "Join");
   screen(h("form", { class: "panel join", onsubmit: (e) => {
     e.preventDefault();
@@ -31,19 +85,23 @@ function joinScreen(error = "") {
     const n = nameIn.value.trim();
     if (c.length !== 4) { codeIn.focus(); return; }
     if (!n) { nameIn.focus(); return; }
-    setPref("name", n); setPref("join-code", c);
+    setPref("name", n); setPref("join-code", c); setPref("icon", picker.value());
     connect(c, n);
   } },
     h("h1", {}, "Join the game"),
     h("label", { class: "meta" }, "Room code on the TV"), codeIn,
     h("label", { class: "meta" }, "Your name"), nameIn,
+    h("label", { class: "meta" }, "Pick your character"), picker,
     error ? h("p", { class: "feedback bad" }, error) : null,
     go));
   (codeIn.value.length === 4 ? nameIn : codeIn).focus();
 }
 
 function waiting(text, sub = "") {
-  screen(h("div", { class: "wait" }, h("div", { class: "pulse", "aria-hidden": "true" }), h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
+  // The breathing circle shows your character once you've joined.
+  const pulse = h("div", { class: "pulse", "aria-hidden": "true" });
+  if (me) pulse.append(iconEl(me.icon || getPref("icon", ""), "pico"));
+  screen(h("div", { class: "wait" }, pulse, h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
 }
 
 async function connect(c, name) {
@@ -55,7 +113,7 @@ async function connect(c, name) {
   } catch { joinScreen("Can't reach the game. Check your connection."); return; }
   const pid = getPref("pid:" + c, "");
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&pid=${encodeURIComponent(pid)}`);
+  const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&icon=${encodeURIComponent(getPref("icon", ""))}&pid=${encodeURIComponent(pid)}`);
   ws = sock;
   sock.onopen = () => { retry = 0; };
   sock.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } handle(m); };
@@ -77,13 +135,13 @@ function handle(m) {
     case "welcome":
       me = m;
       setPref("pid:" + code, m.pid);
-      meChip.hidden = false;
-      meChip.textContent = `${m.name} · ${code}`;
+      paintMe();
       meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
       document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
     case "wait": waiting(m.text || "Watch the TV."); break;
+    case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
     case "done":
       buzz(80);
@@ -156,6 +214,8 @@ function ask(m) {
   }
 }
 
-const saved = new URLSearchParams(location.search).get("code");
-if (saved && getPref("name", "")) connect(saved.toUpperCase(), getPref("name", ""));
+// Rejoin straight away only if this phone is already in that room; new players always see the join screen
+// (so they can set their name and pick a character).
+const saved = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+if (saved && getPref("name", "") && getPref("pid:" + saved, "")) connect(saved, getPref("name", ""));
 else joinScreen();

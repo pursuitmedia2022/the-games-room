@@ -4,7 +4,7 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { SETS } from "../data/oddoneout.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 10;
 const MS = 20_000;
@@ -29,7 +29,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const q = { q: "Which one doesn't belong?", a: set.odd, w: set.items.filter((x) => x !== set.odd), why: set.why };
-    const res = await choiceRound(players, stage, q, { meta: subjectName(set.s), options: shuffle(set.items), ms: MS, bar, life });
+    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life, art: set.s, artText: set.items.join(" ") });
     if (!life.alive) return;
     const line = new Map();
     for (const p of players) {

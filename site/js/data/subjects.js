@@ -9,3 +9,29 @@ export const SUBJECTS = [
   { id: "screen", name: "Film & TV", emoji: "🎬" },
 ];
 export const subjectName = (id) => (SUBJECTS.find((s) => s.id === id) || SUBJECTS[0]).name;
+
+/* Colourful category badges, like The Collection's: a bold pill with a black icon and a spaced capital label. */
+import { catIcon } from "./reel.js";
+const BADGE = {
+  general: ["#d4b07a", "gen"], history: ["#c8475b", "his"], geography: ["#4f9fd8", "geo"], music: ["#9b7be0", "mus"],
+  science: ["#4fb39a", "sci"], sport: ["#e08a4a", "spo"], screen: ["#e07fb3", "screen"], mixed: ["#e7c46b", "mixed"],
+};
+const EXTRA = {
+  // clapperboard
+  screen: (fg, bg) => `<rect x="-24" y="-8" width="48" height="30" rx="4" fill="${fg}"/><path d="M-24 -10 L20 -24 L23 -14 L-21 0 Z" fill="${fg}"/><path d="M-13 -13.5 L-6 -4.5 M1 -18 L8 -9 M14 -22 L20 -13" stroke="${bg}" stroke-width="4"/>`,
+  // two dice
+  mixed: (fg, bg) => `<rect x="-6" y="-26" width="30" height="30" rx="6" fill="${fg}" transform="rotate(15 9 -11)"/><circle cx="2" cy="-18" r="3" fill="${bg}"/><circle cx="16" cy="-6" r="3" fill="${bg}"/>
+    <rect x="-26" y="-6" width="32" height="32" rx="6" fill="${fg}" stroke="${bg}" stroke-width="3" transform="rotate(-12 -10 10)"/><circle cx="-17" cy="3" r="3.2" fill="${bg}"/><circle cx="-10" cy="10" r="3.2" fill="${bg}"/><circle cx="-3" cy="17" r="3.2" fill="${bg}"/>`,
+};
+export function subjectBadge(id) {
+  const [color, icon] = BADGE[id] || BADGE.mixed;
+  const el = document.createElement("span");
+  el.className = "cat-badge";
+  el.style.setProperty("--c", color);
+  const art = EXTRA[icon] ? EXTRA[icon]("#111", color) : catIcon(icon, "#111", color);
+  el.innerHTML = `<svg viewBox="-30 -30 60 60" aria-hidden="true">${art}</svg>`;
+  el.append(document.createTextNode(subjectName(id)));
+  return el;
+}
+/** A question's meta line: the category badge, then any extra text (e.g. "Question 3"). */
+export const subjectMeta = (id, extra) => [subjectBadge(id), extra ? Object.assign(document.createElement("span"), { className: "meta-extra", textContent: extra }) : null];

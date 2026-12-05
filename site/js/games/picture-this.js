@@ -8,7 +8,7 @@ import { PICTURES } from "../data/pictures.js";
 
 const ROUNDS = 10;
 const TILES = 16;
-const TILE_MS = 900;
+const TILE_MS = 1400;
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -48,7 +48,7 @@ export default async function play(root, game) {
     }, () => endRound()));
     const hiddenAt = new Map();
     const res = await choiceRound(players, stage, { q: "What's in the picture?", a: pic.a, w: pic.w }, {
-      life, until, onAnswer: (pid) => hiddenAt.set(pid, TILES - shown),
+      art: false, life, until, onAnswer: (pid) => hiddenAt.set(pid, TILES - shown),
     });
     t.stop();
     if (!life.alive) return;

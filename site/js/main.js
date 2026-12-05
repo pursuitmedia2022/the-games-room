@@ -2,7 +2,13 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
-import { lobbyPanel, roomBadge } from "./lib/lobby.js";
+import { curtain } from "./lib/curtain.js";
+import { roomButton } from "./lib/lobby.js";
+import { watch, soundButton } from "./lib/fx.js";
+import { backButton } from "./lib/ui.js";
+import { HUBS, RANKS } from "./games/hubs.js";
+import { courtCard, deal, tableDeco } from "./lib/table.js";
+import { ambience, cardSnap } from "./lib/ambience.js";
 
 const app = document.getElementById("app");
 
@@ -10,33 +16,99 @@ const app = document.getElementById("app");
 document.title = BRAND.name;
 const brandEl = document.getElementById("brand");
 brandEl.append(wordmark(), h("span", { class: "crumb", id: "crumb" }));
-
-function card(g) {
-  const best = getBest(g.id);
-  return h("a", { class: "card", href: "#/" + g.id, style: { "--c": `var(${g.color})` } },
-    h("p", { class: "eyebrow" }, g.kind),
-    g.logo
-      ? h("div", { class: "card-logo" }, h("img", { src: g.logo, alt: "", loading: "lazy" }))
-      : h("div", { class: "card-top" }, h("div", { class: "icon-tile", "aria-hidden": "true" }, g.emoji)),
-    h("h3", { class: g.logo ? "sr-only" : null }, g.name),
-    h("p", {}, g.blurb),
-    h("div", { class: "card-foot" },
-      h("span", { class: "best" }, "Your best: ", h("b", {}, (best ? best.best : 0).toLocaleString()))));
+// The subject badge (Geography, Science & Nature...) shows in the header, next to the game's name.
+const hdrBadge = h("div", { class: "hdr-badge", id: "hdr-badge" });
+brandEl.after(hdrBadge);
+function syncBadge() {
+  const all = document.body.classList.contains("ingame") ? app.querySelectorAll(".meta .cat-badge") : [];
+  const src = all[all.length - 1];
+  document.body.classList.toggle("hdr-badged", !!src);
+  const cur = hdrBadge.firstElementChild;
+  if (!src) { if (cur) hdrBadge.replaceChildren(); return; }
+  if (cur && cur.outerHTML === src.outerHTML) return;
+  hdrBadge.replaceChildren(src.cloneNode(true));
 }
+new MutationObserver(syncBadge).observe(app, { childList: true, subtree: true });
 
 function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.textContent = t; }
 
-function hub() {
+/* ---------- the card table: home (four hub cards) and hub pages (each hub's games as cards) ---------- */
+const hubOf = (gameId) => HUBS.find((x) => (x.games || []).includes(gameId));
+let undeal = null, lastGame = "";
+function menu(kind) {
   document.title = BRAND.name;
-  document.body.classList.add("home");
+  document.body.classList.add("home", "menu");
+  document.body.classList.toggle("hubpage", kind === "hub");
+  document.body.classList.remove("ingame");
   setCrumb("");
-  app.replaceChildren(
-    wordmark("h1", "home-logo"),
-    h("div", { class: "grid" }, GAMES.map(card)),
-    lobbyPanel());
+  syncBadge();
+  tableDeco();
+  ambience(true);
+  if (undeal) undeal();
+}
+// The caption under the cards follows whichever card is selected.
+function caption() {
+  const el = h("div", { class: "tcap", "aria-live": "polite" });
+  const show = (card) => {
+    el.replaceChildren(
+      h("div", { class: "c" }, card.dataset.title, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "d" }, card.dataset.blurb),
+      h("div", { class: "hint" }, card.dataset.hint || ""));
+  };
+  return { el, show };
+}
+function wire(cards, cap, pick) {
+  const sel = (c) => { cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); };
+  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); }); });
+  const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
+  cap.show(first);
+  undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } });
 }
 
-roomBadge(document.getElementById("room-badge"));
+function home() {
+  menu("home");
+  const cap = caption();
+  const cards = HUBS.map((x) => {
+    const n = (x.games || x.soon || []).length;
+    return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
+      data: { id: x.id, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
+  });
+  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - 1.5) * 2).toFixed(1)}deg) translateY(${Math.abs(i - 1.5) * 6}px)`; });
+  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
+  wire(cards, cap, (hubOf(lastGame) || {}).id);
+}
+
+function hubPage(x) {
+  menu("hub");
+  document.title = `${x.name} · ${BRAND.name}`;
+  closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
+  const cap = caption();
+  const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
+  const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
+  let cards;
+  if (x.games) {
+    cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
+      const best = getBest(g.id);
+      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name,
+        data: { id: g.id, title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
+    });
+  } else {
+    cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, label: `${g.name}, coming soon`,
+      data: { id: g.name, title: `${g.name} · ${g.kind} · ${g.players}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
+  }
+  const n = cards.length;
+  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - (Math.min(n, 6) - 1) / 2) * 1.4).toFixed(1)}deg)`; });
+  app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
+    h("img", { class: "hub-logo", src: x.logo, alt: x.name }),
+    h("div", { class: "deal", role: "list", "aria-label": x.name }, cards), cap.el));
+  wire(cards, cap, lastGame);
+}
+
+// Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
+// In a game, the X back to all games sits at the far right of the header.
+const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
+document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), closeBtn);
+watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
@@ -47,14 +119,30 @@ async function route() {
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
-  if (!game) return hub();
-  document.body.classList.remove("home");
-  setCrumb(game.name);
-  document.title = `${game.name} · ${BRAND.name}`;
-  const mod = await game.load();
-  if (mine !== session) return;
-  mod.default(app, game);
-  window.scrollTo(0, 0);
+  if (!game) {
+    const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
+    return hb ? hubPage(hb) : home();
+  }
+  lastGame = game.id;
+  const back = hubOf(game.id);
+  closeBtn.href = back ? "#/hub/" + back.id : "#/";
+  closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
+  // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
+  const open = async () => {
+    const mod = await game.load();
+    if (mine !== session) return;
+    document.body.classList.remove("home", "menu", "hubpage");
+    document.body.classList.add("ingame");
+    ambience(false);
+    setCrumb(game.name);
+    document.title = `${game.name} · ${BRAND.name}`;
+    mod.default(app, game);
+    window.scrollTo(0, 0);
+  };
+  // From the home screen, the curtains close on the game's logo while it loads, then open into the game.
+  if (document.body.classList.contains("home") && game.logo)
+    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 2600, during: open });
+  else await open();
 }
 window.addEventListener("hashchange", route);
 route();
@@ -68,7 +156,7 @@ window.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.querySelector(".versus, .answers.big .answer:not(:disabled)")) return;
-  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null);
+  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
   if (!items.length) return;
   e.preventDefault();
   if (!active || !items.includes(active)) { items.find((el) => el.closest("main"))?.focus(); return; }
@@ -87,3 +175,22 @@ window.addEventListener("keydown", (e) => {
   }
   if (best) { best.focus(); best.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 });
+
+/** Full screen on/off for laptops and TVs (the Android TV app already runs full screen, so it hides there). */
+function fullscreenButton() {
+  const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const d = document, el = d.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const b = h("button", { class: "icon-btn fs-btn", type: "button" });
+  const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const paint = () => { const on = isOn(); b.innerHTML = on ? ICON_OFF : ICON_ON; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
+  if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
+  b.addEventListener("click", () => {
+    if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else Promise.resolve(req.call(el)).catch(() => {});
+  });
+  d.addEventListener("fullscreenchange", paint); d.addEventListener("webkitfullscreenchange", paint);
+  paint();
+  return b;
+}

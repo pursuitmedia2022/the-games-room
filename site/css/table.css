@@ -1,0 +1,86 @@
+/* The Games Room card table: poker-table felt behind the whole app, and the home/hub "table" of court cards. */
+:root { --felt-dim: .35;
+  --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --card-gold: linear-gradient(135deg, #f7e3a8, #d4b07a 40%, #a8822f 60%, #f2d58e); }
+body {
+  background: linear-gradient(rgba(0,0,0,var(--felt-dim)), rgba(0,0,0,var(--felt-dim))) fixed, var(--felt-noise),
+              radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) fixed;
+  background-color: #0b3a24;
+}
+/* In a game the felt sits a little darker so questions stay crisp. */
+body.ingame { --felt-dim: .55; }
+
+/* ---------- table decorations (menus only) ---------- */
+.felt-deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: none; }
+body.menu .felt-deco { display: block; }
+.felt-deco .tprint { position: absolute; inset: 0; width: 100%; height: 100%; }
+.felt-deco .tname { position: absolute; left: 23.75vw; width: 52.5vw; top: 81.1vh; height: auto; }
+.felt-deco .tcorner { position: absolute; width: 7.5vw; max-width: 120px; height: auto; }
+.felt-deco .tcorner.tl { top: 10px; left: 10px; }
+.felt-deco .tcorner.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+.felt-deco .tcorner.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+.felt-deco .tcorner.br { bottom: 10px; right: 10px; transform: scale(-1, -1); }
+.felt-deco .pchip { position: absolute; width: 6.9vw; height: 6.9vw; filter: drop-shadow(0 4px 3px rgba(0,0,0,.4)); }
+body.menu .topbar { position: relative; z-index: 3; }
+body.menu main { position: relative; z-index: 2; }
+body.menu .topbar .brand { visibility: hidden; }
+body.hubpage .felt-deco .pchip.edge { display: none; }
+body.hubpage .hdr-close { display: grid; width: 40px; height: 40px; }
+
+/* ---------- court cards ---------- */
+.pcard { position: relative; display: block; flex: none; width: var(--cw); aspect-ratio: 5 / 7; perspective: 1400px; text-decoration: none; color: inherit;
+  font-size: calc(var(--cw) / 18); outline: none; transition: transform .3s; -webkit-tap-highlight-color: transparent; }
+.pcard .pc-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.4,.5,1); }
+.pcard.down .pc-inner { transform: rotateY(180deg); }
+.pcard .side { position: absolute; inset: 0; border-radius: 6.5% / 4.6%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--card-gold); box-shadow: 0 16px 28px rgba(0,0,0,.6); }
+.pcard .back { transform: rotateY(180deg); padding: 2.4%; }
+.pcard .lattice { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 5% / 3.6%;
+  background: repeating-linear-gradient(45deg, rgba(232,201,138,.16) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(232,201,138,.16) 0 2px, transparent 2px 14px), radial-gradient(circle, #a3111f, #6a0a15); }
+.pcard .lattice .dice { width: 50%; height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.pcard .front::after { content: ""; position: absolute; inset: 2.4%; border-radius: 5% / 3.6%; background: radial-gradient(ellipse at 50% 40%, #1a1718, #0b0a0b); }
+.pcard .front > * { z-index: 2; }
+.pcard .ix { position: absolute; display: flex; flex-direction: column; align-items: center; gap: .3em; color: #e2c07f; font: 800 1em/1 "Montserrat", "Open Sans", sans-serif; }
+.pcard .ix b { font-size: 2.15em; }
+.pcard .ix svg { width: 1.45em; height: 1.45em; display: block; }
+.pcard .ix.tl { top: 4.2%; left: 5.5%; }
+.pcard .ix.br { bottom: 4.2%; right: 5.5%; transform: rotate(180deg); }
+.pcard .top, .pcard .bot { position: absolute; left: 24%; right: 24%; height: 22%; display: flex; align-items: center; justify-content: center; }
+.pcard .top { top: 8%; } .pcard .bot { bottom: 8%; transform: rotate(180deg); }
+.pcard .half { width: 100%; height: 100%; }
+.pcard .mid { position: absolute; left: 2%; right: 2%; top: 50%; transform: translateY(-50%); height: 38%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.pcard .mid img { width: 100%; height: 100%; object-fit: contain; }
+.pcard .ttl { color: #e2c07f; font: 700 1.55em/1.05 "Montserrat", "Open Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; padding: 0 10%; text-shadow: 0 2px 6px #000; }
+.pcard .soon-tag { margin-top: .7em; padding: .35em .8em; border-radius: 99px; background: #d4b07a; color: #111; font: 700 .62em/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.pcard:hover, .pcard:focus-visible, .pcard.sel { transform: translateY(-22px) scale(1.06) !important; z-index: 2; }
+.pcard:hover .front, .pcard:focus-visible .front, .pcard.sel .front { box-shadow: 0 0 0 3px #f2d58e, 0 0 46px rgba(212,176,122,.6), 0 30px 50px rgba(0,0,0,.6); }
+
+/* ---------- home table ---------- */
+body.menu main { max-width: none; padding: 0; }
+.table-home { --cw: min(16.9vw, 30vh); display: flex; flex-direction: column; align-items: center; min-height: calc(100vh - 110px); }
+.table-home .deal { display: flex; justify-content: center; align-items: center; gap: 3.5vw; margin-top: 5vh; padding: 30px 0 10px; }
+.tcap { text-align: center; margin: 1.5vh 0 0; padding: 0 24px; min-height: 7.5em; }
+.tcap .c { font-weight: 700; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.tcap .d { font-size: 1.15rem; color: rgba(247,243,234,.88); margin-top: 8px; }
+.tcap .hint { font-size: .8rem; color: rgba(247,243,234,.5); margin-top: 8px; }
+.tcap .adult { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--gold); border-radius: 99px; font-size: .7rem; letter-spacing: .08em; }
+
+/* ---------- hub page ---------- */
+.table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
+.table-hub .hub-logo { display: block; width: min(27vw, 46vh); margin: -40px auto 0; }
+.table-hub .deal { display: flex; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 34px 4vw 30px; scrollbar-width: none; scroll-padding: 0 4vw; }
+.table-hub .deal::-webkit-scrollbar { display: none; }
+.table-hub .tcap { margin: 0; }
+
+/* ---------- phones and small windows ---------- */
+@media (max-width: 760px) {
+  .felt-deco .pchip, .felt-deco .tname, .felt-deco .tprint { display: none; }
+  .table-home { --cw: min(36vw, 26vh); }
+  .table-home .deal { margin-top: 0 !important; }
+  .table-home .deal { flex-wrap: wrap; gap: 26px 5vw; max-width: 100vw; padding: 24px 4vw 8px; }
+  .table-hub { --cw: min(42vw, 34vh); }
+  .table-hub .hub-logo { width: 70vw; margin-top: 0; }
+  .table-hub .deal { gap: 14px; }
+  .pcard:hover, .pcard:focus-visible, .pcard.sel { transform: translateY(-8px) scale(1.03) !important; }
+  .tcap { min-height: 0; }
+}

@@ -3,18 +3,22 @@
 import { h, shuffle, countdown, lifecycle } from "./util.js";
 import { askChoice } from "./ui.js";
 import { collect, isParty } from "./party.js";
+import { addArt, addAnswerIcons } from "./comic.js";
 
 const statusRow = () => h("div", { class: "who-row", "aria-label": "Who has answered" });
 
 /**
  * Multiple choice. q = { q, a, w, why }. Options are shuffled unless given.
  * Solo uses the clickable answers; party shows the answers on the TV and takes picks from phones.
+ * art: the comic picture's subject (defaults to q.s), or false for no picture. artText: words to pick the picture from (defaults to q.q).
  */
-export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, until } = {}) {
+export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, until, art, artText } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
   const out = new Map();
+  const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); };
   if (!isParty(players)) {
     const ask = askChoice(container, q, { meta, big, options: opts });
+    picture();
     const t = ms ? countdown(ms, (l) => bar && bar.set(l / ms), () => ask.stop()) : null;
     if (t && life) life.track(t);
     if (until) until.then(() => ask.stop());
@@ -35,6 +39,7 @@ export async function choiceRound(players, container, q, { meta = "", ms = 0, ba
   const status = statusRow();
   const fb = h("div", { class: "feedback" });
   container.append(h("p", { class: "question" }, q.q), h("div", { class: "answers" + (big ? " big" : "") }, buttons), status, fb);
+  picture();
   const answers = await collect(players, { kind: "choice", q: q.q, options: opts, big }, { ms, status, bar, onAnswer, until });
   buttons.forEach((b) => b.dataset.value === q.a && b.classList.add("correct"));
   for (const p of players) {

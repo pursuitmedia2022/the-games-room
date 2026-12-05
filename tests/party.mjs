@@ -30,6 +30,7 @@ await fast(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
 await tv.getByRole("button", { name: /Open a room/ }).click();
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 console.log("Room", code);
@@ -77,6 +78,9 @@ for (const id of GAMES) {
       shotPhone = true;
     }
     await Promise.all(phones.map(phoneTurn));
+    // The host skips the talk-it-over pause after each reveal with Next.
+    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     // The TV only needs to press things the phones can't (e.g. Bank in solo); in party it mostly waits.
     await tv.waitForTimeout(80);
   }
@@ -110,6 +114,9 @@ for (const id of GAMES) {
       shot = true;
     }
     await Promise.all(phones.map(phoneTurn));
+    // The host skips the talk-it-over pause after each reveal with Next.
+    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     await tv.waitForTimeout(80);
   }
   console.log(`${"final-reel".padEnd(14)} ${seen.size} questions answered on phones${(await tv.locator(".fr-win").count()) ? ", game won" : ""}`);

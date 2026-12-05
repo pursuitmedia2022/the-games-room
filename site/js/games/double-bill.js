@@ -4,10 +4,10 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
 import { pairs } from "../data/doublebill.js";
-import { subjectName } from "../data/subjects.js";
+import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 12;
-const MS = 8_000;
+const MS = 15_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -31,7 +31,7 @@ export default async function play(root, game) {
     const status = statusRow();
     const panel = h("div", { class: "panel" },
       bar.el,
-      h("div", { class: "meta" }, subjectName(p.s)),
+      h("div", { class: "meta" }, subjectMeta(p.s)),
       h("p", { class: "question center" }, p.q),
       h("div", { class: "versus" }, L, h("span", { class: "vs", "aria-hidden": "true" }, "or"), R),
       party ? status : null,

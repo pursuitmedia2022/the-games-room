@@ -1,6 +1,7 @@
 // Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
 import { h, countdown, timerBar, getPref, setPref } from "./util.js";
+import { badge, iconFor } from "./players.js";
 
 export const COLORS = ["--game-1", "--game-2", "--game-7", "--game-5", "--game-3", "--game-8", "--game-4", "--game-10"];
 
@@ -86,9 +87,9 @@ export function serverAvailable() {
  */
 export function gamePlayers() {
   if (party.active) {
-    return party.online().map((p) => ({ id: p.pid, name: p.name, color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
+    return party.online().map((p) => ({ id: p.pid, name: p.name, icon: iconFor(p), color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
   }
-  return [{ id: "me", name: getPref("name", "") || "You", color: "--accent", remote: false, score: 0 }];
+  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--accent", remote: false, score: 0 }];
 }
 export const isParty = (players) => players.some((p) => p.remote);
 
@@ -109,12 +110,13 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
  */
 export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until } = {}) {
   const remote = players.filter((p) => p.remote);
+  if (remote.length) ladder.show(players);
   const id = Math.random().toString(36).slice(2, 9);
   const answers = new Map();
   const chips = new Map();
   if (status) {
     status.replaceChildren(...remote.map((p) => {
-      const c = h("span", { class: "who", style: { "--c": `var(${p.color})` } }, p.name);
+      const c = badge(p);
       chips.set(p.id, c);
       return c;
     }));
@@ -147,21 +149,103 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until 
   });
 }
 
-/** One-line summary of how each player did this round, shown on the TV. */
+/**
+ * How each player did this round, big on the TV: everyone's badge with a tick or a cross, right answers first,
+ * and a headline ("Everyone got it!", "Nobody got it!", "2 right, 1 wrong").
+ */
 export function roundLine(players, results) {
-  return h("div", { class: "round-line" }, players.map((p) => {
+  const shown = players.filter((p) => results.get(p.id));
+  const good = shown.filter((p) => results.get(p.id).ok), bad = shown.filter((p) => !results.get(p.id).ok);
+  const head = shown.length < 2 ? null
+    : !bad.length ? "Everyone got it!" : !good.length ? "Nobody got it!"
+    : `${good.length} right · ${bad.length} wrong`;
+  ladder.show(players, results);
+  let n = 0;
+  const row = (list, ok) => list.map((p) => {
     const r = results.get(p.id);
-    if (!r) return null;
-    return h("span", { class: "who " + (r.ok ? "good" : "bad"), style: { "--c": `var(${p.color})` } },
-      `${r.ok ? "✓" : "✗"} ${p.name}${r.pts ? " +" + r.pts : ""}`);
-  }));
+    const b = badge(p, ok ? "good" : "bad", r.pts ? "+" + r.pts : "");
+    b.style.setProperty("--d", (n++ * 0.12) + "s");
+    return b;
+  });
+  return h("div", { class: "round-line" + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+    head ? h("div", { class: "verdict" }, head) : null,
+    h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
 }
 
 /** Standings table for party games. */
 export function standings(players) {
+  ladder.hide();
   const sorted = players.slice().sort((a, b) => b.score - a.score);
   return h("table", { class: "scoreboard" }, sorted.map((p, i) =>
-    h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, h("span", { class: "token-dot", style: { "--c": `var(${p.color})`, display: "inline-block", marginRight: "8px", verticalAlign: "-2px" } }), p.name), h("td", {}, p.score))));
+    h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, badge(p)), h("td", {}, p.score))));
 }
 
 export { timerBar };
+
+/* ---------------- Live scoreboard: the players' ladder ---------------- */
+/**
+ * During a party game everyone's badge and score sit on a ladder up the right side of the TV (along the bottom on a
+ * narrow screen), first place at the top. After each question the ladder re-sorts and the badges slide to their new rungs.
+ */
+export const ladder = (() => {
+  const seen = new Map(); // id -> player object (the games keep score on these objects)
+  let el = null;
+  const rungs = new Map(); // id -> rung element
+  function build() {
+    el = h("aside", { class: "ladder", "aria-label": "Scores" }, h("ol", { class: "ladder-rungs" }));
+    document.body.append(el);
+    document.body.classList.add("has-ladder");
+  }
+  function rung(p) {
+    let r = rungs.get(p.id);
+    if (!r) {
+      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
+      r.querySelector(".who").append(h("span", { class: "cup", "aria-label": "Leader", title: "Leader" }, "🏆"));
+      rungs.set(p.id, r);
+    }
+    return r;
+  }
+  function show(players, results) {
+    if (!players.some((p) => p.remote)) return;
+    for (const p of players) seen.set(p.id, p);
+    if (!el || !el.isConnected) build();
+    // On a wide screen the game's Score / Round chips sit at the top of the ladder column.
+    const hud = document.querySelector("main .game-head .hud");
+    if (hud && matchMedia("(min-width: 901px)").matches) { el.prepend(hud); document.body.classList.add("hud-in-ladder"); }
+    const list = el.querySelector(".ladder-rungs");
+    const all = [...seen.values()];
+    // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
+    const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
+    all.sort((a, b) => (b.score || 0) - (a.score || 0));
+    let rank = 0, last = null;
+    all.forEach((p, i) => {
+      if (p.score !== last) { rank = i + 1; last = p.score; }
+      const r = rung(p);
+      r.querySelector(".rk").textContent = rank;
+      r.querySelector(".sc").textContent = (p.score || 0).toLocaleString();
+      r.classList.toggle("first", rank === 1 && (p.score || 0) > 0);
+      r.classList.toggle("out", !!(p.out || p.lives === 0));
+      const res = results && results.get(p.id);
+      r.classList.toggle("good", !!(res && res.ok));
+      r.classList.toggle("bad", !!(res && !res.ok));
+      list.append(r);
+    });
+    for (const [id, r] of rungs) {
+      const a = before.get(id); if (!a || !r.animate) continue;
+      const b = r.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) r.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.3,1.3,.5,1)" });
+    }
+  }
+  function hide() {
+    const hud = el && el.querySelector(".hud");
+    const head = document.querySelector("main .game-head");
+    if (hud && head) head.append(hud);
+    document.body.classList.remove("hud-in-ladder");
+    if (el) el.remove();
+    el = null; seen.clear(); rungs.clear();
+    document.body.classList.remove("has-ladder");
+  }
+  window.addEventListener("gamesroom:leave", hide);
+  return { show, hide };
+})();

@@ -5,10 +5,14 @@
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
 import { CATS, catIcon, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
-import { BRAND } from "../brand.js";
+import { BRAND, DICE } from "../brand.js";
 import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
+import { fx, soundOn as globalSound } from "../lib/fx.js";
+import { curtain } from "../lib/curtain.js";
+import { comicArt } from "../lib/comic.js";
+const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
@@ -102,7 +106,7 @@ let AC = null;
 const actx = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch { return null; } };
 let soundOn = () => true;
 function tone(freqs, dur, type, vol) {
-  if (!soundOn()) return;
+  if (!soundOn() || !globalSound()) return;
   const ac = actx(); if (!ac) return;
   const t0 = ac.currentTime;
   freqs.forEach((f, i) => {
@@ -112,10 +116,7 @@ function tone(freqs, dur, type, vol) {
     o.connect(g); g.connect(ac.destination); o.start(st); o.stop(st + dur + 0.05);
   });
 }
-const sndRight = () => tone([523, 659, 784], 0.16, "triangle", 0.14);
-const sndWrong = () => tone([220, 165], 0.22, "sawtooth", 0.06);
 const sndTick = () => tone([1200], 0.03, "square", 0.025);
-const sndWin = () => tone([523, 659, 784, 1046, 784, 1046], 0.18, "triangle", 0.14);
 let NOISE = null;
 function noiseHit(ac, t, dur, type, f0, f1, peak) {
   if (!NOISE) { const n = ac.sampleRate * 2; NOISE = ac.createBuffer(1, n, ac.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
@@ -124,14 +125,8 @@ function noiseHit(ac, t, dur, type, f0, f1, peak) {
   const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t, Math.random()); s.stop(t + dur + 0.05);
 }
-function sndBoom() {
-  if (!soundOn()) return; const ac = actx(); if (!ac) return; const t = ac.currentTime + 0.01;
-  noiseHit(ac, t, 1.3, "lowpass", 1800, 90, 0.45);
-  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.9);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1);
-}
 function sndFanfare() {
-  if (!soundOn()) return; const ac = actx(); if (!ac) return;
+  if (!soundOn() || !globalSound()) return; const ac = actx(); if (!ac) return;
   tone([392, 392, 523, 659], 0.16, "sawtooth", 0.08);
   setTimeout(() => tone([523, 659, 784, 1046], 0.35, "triangle", 0.12), 650);
   const t = ac.currentTime + 0.05;
@@ -139,27 +134,7 @@ function sndFanfare() {
 }
 
 /* ---------- celebrations ---------- */
-const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-function canvasFx(T, draw) {
-  if (reduced()) return;
-  const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight, cv = document.createElement("canvas");
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  cv.setAttribute("aria-hidden", "true");
-  cv.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:200;pointer-events:none`;
-  document.body.append(cv);
-  const x = cv.getContext("2d"); x.scale(dpr, dpr);
-  let t0 = 0; const st = { w, h };
-  const step = (now) => {
-    if (!t0) t0 = now;
-    const t = (now - t0) / 1000;
-    x.clearRect(0, 0, w, h);
-    if (t > T) { cv.remove(); return; }
-    x.save(); draw(x, t, st); x.restore();
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
 function cheerWord(txt, ms, sub, badge) {
   const w = document.createElement("div");
   w.className = "fr-cheer" + (badge ? " congrats" : "");
@@ -169,99 +144,17 @@ function cheerWord(txt, ms, sub, badge) {
   setTimeout(() => w.classList.add("out"), ms - 300);
   setTimeout(() => w.remove(), ms);
 }
-let cheerN = Math.floor(Math.random() * 2);
-function cheer() {
-  cheerN = (cheerN + 1) % 2;
-  if (cheerN === 0) {
-    // gold confetti burst from the middle
-    canvasFx(1.6, (x, t, s) => {
-      if (!s.p) {
-        s.p = []; const m = Math.min(s.w, s.h);
-        for (let i = 0; i < 140; i++) { const a = Math.random() * Math.PI * 2, v = (0.35 + Math.random() * 0.75) * m * 1.3; s.p.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - m * 0.5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: GOLDS[i % 5], w: 7 + Math.random() * 8, h: 4 + Math.random() * 5 }); }
-      }
-      x.globalAlpha = Math.min(1, (1.6 - t) / 0.4);
-      s.p.forEach((p, k) => {
-        const dr = Math.exp(-2.2 * t), px = s.w / 2 + p.vx * (1 - dr) / 2.2, py = s.h / 2 + p.vy * (1 - dr) / 2.2 + 260 * t * t;
-        x.save(); x.translate(px, py); x.rotate(p.r + p.vr * t); x.scale(1, Math.cos(t * 9 + k)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
-      });
-    });
-  } else {
-    // marquee lights chase round the screen edge, with gold glitter falling
-    canvasFx(1.6, (x, t, s) => {
-      if (!s.b) {
-        s.b = []; const gap = 40, m = gap / 2; let i = 0;
-        for (let X = m; X < s.w - m; X += gap) s.b.push([X, m, i++]);
-        for (let Y = m; Y < s.h - m; Y += gap) s.b.push([s.w - m, Y, i++]);
-        for (let X = s.w - m; X > m; X -= gap) s.b.push([X, s.h - m, i++]);
-        for (let Y = s.h - m; Y > m; Y -= gap) s.b.push([m, Y, i++]);
-        s.g = Array.from({ length: 70 }, (_, k) => ({ x: Math.random() * s.w, y: -Math.random() * s.h * 0.5, v: s.h * (0.4 + Math.random() * 0.5), c: GOLDS[k % 5], r: 1.5 + Math.random() * 2.5, ph: Math.random() * 6 }));
-      }
-      const fade = Math.max(0, Math.min(1, t / 0.12, (1.6 - t) / 0.35)), chase = Math.floor(t * 14), all = (t > 0.9 && t < 1.05) || (t > 1.15 && t < 1.3);
-      x.globalAlpha = fade; x.globalCompositeOperation = "lighter";
-      for (const b of s.b) {
-        const on = all || (b[2] + chase) % 3 === 0;
-        if (on) { const g = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], 24); g.addColorStop(0, "rgba(255,226,150,.9)"); g.addColorStop(1, "rgba(255,200,90,0)"); x.fillStyle = g; x.fillRect(b[0] - 24, b[1] - 24, 48, 48); }
-        x.fillStyle = on ? "#fff4d6" : "rgba(212,176,122,.35)"; x.beginPath(); x.arc(b[0], b[1], 6, 0, 6.283); x.fill();
-      }
-      for (const p of s.g) { x.globalAlpha = fade * (0.5 + 0.5 * Math.sin(t * 18 + p.ph)); x.fillStyle = p.c; x.beginPath(); x.arc(p.x + Math.sin(t * 2 + p.ph) * 20, p.y + p.v * t, p.r, 0, 6.283); x.fill(); }
-    });
-  }
-  cheerWord("Correct", 1500);
-}
-/* Wrong answer: a short action-movie fireball and a little camera shake. */
-function boom(shakeEl) {
-  sndBoom();
-  if (shakeEl && shakeEl.animate && !reduced()) shakeEl.animate([{ transform: "translate(0,0)" }, { transform: "translate(-9px,6px)" }, { transform: "translate(8px,-5px)" }, { transform: "translate(-5px,-4px)" }, { transform: "translate(3px,3px)" }, { transform: "translate(0,0)" }], { duration: 420, easing: "ease-out" });
-  const sprite = (stops) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach((s) => g.addColorStop(s[0], s[1])); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; };
-  const spr = sprite([[0, "rgba(255,250,220,1)"], [0.25, "rgba(255,200,80,.95)"], [0.55, "rgba(255,110,20,.55)"], [1, "rgba(200,30,0,0)"]]);
-  const smk = sprite([[0, "rgba(40,34,32,.75)"], [0.6, "rgba(30,26,25,.35)"], [1, "rgba(20,18,18,0)"]]);
-  canvasFx(1.45, (x, t, s) => {
-    const H = { x: s.w / 2, y: s.h / 2 }, U = Math.min(s.w, s.h) * 0.9 / 1000, T = 1.45;
-    if (!s.f) {
-      s.f = Array.from({ length: 56 }, () => ({ a: Math.random() * 6.283, v: 60 + Math.random() * 260, r0: 90 + Math.random() * 90, d: Math.random() * 0.14 }));
-      s.k = Array.from({ length: 18 }, () => ({ a: Math.random() * 6.283, v: 60 + Math.random() * 160, r0: 90 + Math.random() * 90 }));
-    }
-    for (const p of s.k) {
-      const e = 1 - Math.pow(1 - Math.min(1, t / T), 2), al = Math.min(1, t / 0.35) * (1 - Math.max(0, (t - 0.75) / (T - 0.75))), rr = (p.r0 + 180 * e) * U;
-      x.globalAlpha = Math.max(0, al) * 0.9;
-      x.drawImage(smk, H.x + Math.cos(p.a) * p.v * e * U - rr, H.y + (Math.sin(p.a) * p.v * e - 120 * t) * U - rr, rr * 2, rr * 2);
-    }
-    x.globalCompositeOperation = "lighter";
-    for (const p of s.f) {
-      const tt = Math.max(0, t - p.d), f = Math.min(1, tt / 0.9), e = 1 - Math.pow(1 - f, 3), al = tt <= 0 ? 0 : Math.min(1, tt / 0.06) * Math.pow(1 - f, 1.6), rr = p.r0 * (0.5 + 1.1 * e) * U;
-      x.globalAlpha = al;
-      x.drawImage(spr, H.x + Math.cos(p.a) * p.v * e * U - rr, H.y + (Math.sin(p.a) * p.v * e - 70 * tt) * U - rr, rr * 2, rr * 2);
-    }
-    if (t < 0.95) { const cf = t / 0.95, rr = (200 + 260 * Math.sqrt(cf)) * U; x.globalAlpha = 0.9 * (1 - cf); x.drawImage(spr, H.x - rr, H.y - rr - 40 * t * U, rr * 2, rr * 2); }
-    if (t < 0.28) { const rr = (140 + 380 * (t / 0.28)) * U; x.globalAlpha = 1 - t / 0.28; x.drawImage(spr, H.x - rr, H.y - rr, rr * 2, rr * 2); }
-  });
-}
-/* Theatre curtains close, something happens behind them, then they open. */
-function curtain(during) {
-  if (reduced()) { during(); return; }
-  let el = document.getElementById("fr-curtain");
-  if (!el) {
-    el = document.createElement("div"); el.id = "fr-curtain"; el.className = "fr-curtain"; el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div>';
-    document.body.append(el);
-  }
-  el.className = "fr-curtain on";
-  void el.offsetWidth;
-  el.classList.add("closing");
-  setTimeout(() => {
-    Promise.resolve(during()).then(() => {
-      el.classList.remove("closing"); el.classList.add("closed"); void el.offsetWidth;
-      el.classList.remove("closed"); el.classList.add("opening");
-      setTimeout(() => { el.className = "fr-curtain"; }, 1100);
-    });
-  }, 1000);
-}
 function congrats(cat, name) {
-  curtain(() => {
+  curtain({ during: () => {
     sndFanfare();
     cheerWord("", 2600, `${name} piece won`, `<i class="fr-cbadge" style="background:${cat.color}">${icon(cat.id, "rgba(10,10,12,.85)", cat.color)}</i>`);
     return new Promise((r) => setTimeout(r, 2200));
-  });
+  } });
+}
+/* Category reveal: the curtains close on the category's badge, then open on the question. */
+function catBadge(cat, sub) {
+  const b = `<span class="cat-badge" style="--c:${cat.color}"><svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(cat.id, "#111", cat.color)}</svg>${esc(cat.name)}</span>`;
+  return b + (sub ? `<div class="curtain-sub">${esc(sub)}</div>` : "");
 }
 
 /* ---------- the game ---------- */
@@ -335,7 +228,7 @@ export default function play(root, game) {
   /* ---------- rendering ---------- */
   function shell(crumb, inner) {
     const showMenu = G && (UI.screen === "board" || UI.screen === "question");
-    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games">${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
+    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
@@ -561,7 +454,8 @@ export default function play(root, game) {
     G.landing = { piece: sp.t === "piece", fin: sp.t === "piece" && full };
     const cat = CATS[sp.c];
     toast(`<i class="fr-dot" style="background:${cat.color}"></i>${esc(cat.name)}${G.landing.fin ? " · Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? " · Piece question" : ""}`);
-    later(() => { UI.bstate = "roll"; ask(cat.id); }, 900);
+    const sub = G.landing.fin ? "Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? "For the piece" : "";
+    later(() => curtain({ show: catBadge(cat, sub), hold: 1100, during: () => { if (UI.alive) { UI.bstate = "roll"; ask(cat.id); } } }), 500);
   }
 
   /* Question */
@@ -576,8 +470,7 @@ export default function play(root, game) {
   function renderQuestion() {
     UI.screen = "question";
     const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
-    const art = `<div class="big" style="width:46%;height:auto;position:static">${icon(cat.id, cat.color, "#121214")}</div>`;
-    const media = `<div class="fr-media"><div class="fr-art" style="background:radial-gradient(circle at 50% 40%,${hexA(cat.color, 0.16)},#121214 70%)">${art}</div></div>`;
+    const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
     let h = `<div class="fr-q${Q.done ? " fr-done" : ""}">${media}<div class="fr-col">`;
     h += `<span class="fr-chip solid" style="background:${cat.color}"><span class="ic">${icon(cat.id, "#111", cat.color)}</span>${esc(cat.name)}${Q.fin ? " · Final question" : Q.piece ? " · For the piece" : ""}</span>`;
     h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;
@@ -631,7 +524,6 @@ export default function play(root, game) {
     const lbl = $("#fr-left"); if (lbl) lbl.textContent = "";
     let title, sub = "", nxt;
     if (right) {
-      sndRight();
       p.score = (p.score || 0) + 10;
       if (Q.fin) { G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
@@ -641,7 +533,6 @@ export default function play(root, game) {
         nxt = "again";
       } else { title = "Correct!"; sub = "Roll again."; nxt = "again"; }
     } else {
-      sndWrong();
       title = i < 0 ? "Time's up." : "Not quite.";
       sub = `The answer was ${Q.answers[Q.correct]}.`;
       nxt = "pass";
@@ -653,10 +544,11 @@ export default function play(root, game) {
     if (after) after.innerHTML = `<div class="fr-result"><b style="color:${right ? "#7fe0c6" : "#f19aa8"}">${esc(title)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${fact}</div>` +
       `<div class="fr-acts"><button type="button" class="fr-btn" data-f data-a="next" id="fr-next">${ICON.play}${esc(nextLabel)}</button></div>`;
     // the celebrations
-    if (right && Q.piece) setTimeout(() => congrats(cat, cat.name), 250);
-    else if (right && nxt !== "win") cheer();
-    else if (!right) boom($(".fr-in"));
-    if (nxt === "win") sndWin();
+    const loud = soundOn() && globalSound();
+    if (right && Q.piece) { fx.right({ sound: false, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
+    else if (right && nxt !== "win") fx.right({ sound: loud, sub: isCpu(p) ? p.name : "" });
+    else if (!right) fx.wrong({ sound: loud, timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
+    if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
     if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 3200);
     else if (p.remote) phoneAsk(p, { kind: "buttons", q: right ? "Correct!" : "Not quite.", buttons: [{ id: "next", label: nextLabel }] }, () => { if (UI.q === Q) next(); });
@@ -754,7 +646,7 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    renderBoard();
+    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) renderBoard(); } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.
