@@ -239,3 +239,15 @@ body.home:not(.hubpage) .logout-btn { display: inline-flex; }
 }
 body.globby .felt-deco .pc-row { display: none; }
 @media (max-width: 700px) { .felt-deco .pc-row { display: none; } }
+
+/* ---------- Home: welcome sign on top, smaller hub cards (Kevin 2026-12-05) ---------- */
+.table-home { --cw: min(13.3vw, 23.6vh); }
+.table-home .home-sign { width: min(22vw, 39vh); margin: -50px auto 0; filter: drop-shadow(0 14px 18px rgba(0,0,0,.5)); }
+.table-home .deal { margin-top: 0; padding-top: 34px; }
+.home-sign .disc, .home-sign .neon, .home-sign .big { opacity: 1; }
+.home-sign .bulb { animation: ws-chase .9s steps(1) infinite; }
+.home-sign .bulb:nth-of-type(2n) { animation-delay: -.45s; }
+@media (max-width: 760px) {
+  .table-home { --cw: min(36vw, 26vh); }
+  .table-home .home-sign { width: 70vw; margin-top: 0; }
+}

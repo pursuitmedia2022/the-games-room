@@ -3,7 +3,7 @@ import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
-import { welcome } from "./lib/welcome.js";
+import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
@@ -85,6 +85,12 @@ function wire(cards, cap, pick) {
   ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } }); });
 }
 
+// The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
+function homeSign() {
+  const el = h("div", { class: "wsign home-sign", role: "img", "aria-label": "Welcome to the Fabulous Games Room" });
+  el.innerHTML = SIGN.replace('viewBox="0 0 980 760"', 'viewBox="10 0 960 630"');
+  return el;
+}
 function home() {
   menu("home");
   const cap = caption();
@@ -93,7 +99,7 @@ function home() {
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
       data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
   });
-  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
+  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
 }
 
