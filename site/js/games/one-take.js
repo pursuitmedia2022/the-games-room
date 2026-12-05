@@ -2,13 +2,13 @@
 // 10 seconds per question. Points: 10 + a speed bonus up to 20, and the run multiplier grows every 5 in a row.
 // Party: everyone answers on their phone; a wrong answer knocks you out. Last one standing wins the run.
 import { h, shuffle, timerBar, lifecycle, sleep, tens } from "../lib/util.js";
-import { shell, intro, finish, scoreHud } from "../lib/ui.js";
+import { shell, intro, finish, scoreHud, nextOrAuto } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
-const MS = 10_000;
+const MS = 20_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -52,10 +52,10 @@ export default async function play(root, game) {
       const out = playing.filter((p) => p.out);
       if (out.length) stage.append(h("p", { class: "explain" }, `Out: ${out.map((p) => p.name).join(", ")}.`));
       phoneWait(inRun().length ? "Next question…" : "That's the end of the run!");
-      await sleep(3200);
+      await nextOrAuto(stage, players, inRun().length ? "Next" : "See scores");
     } else {
       if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
-      await sleep(players[0].out ? 1800 : 600);
+      await nextOrAuto(stage, players, players[0].out ? "See scores" : "Next");
     }
   }
   if (!life.alive) return;

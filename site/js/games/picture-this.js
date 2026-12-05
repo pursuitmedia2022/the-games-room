@@ -8,7 +8,7 @@ import { PICTURES } from "../data/pictures.js";
 
 const ROUNDS = 10;
 const TILES = 16;
-const TILE_MS = 900;
+const TILE_MS = 1400;
 
 export default async function play(root, game) {
   const life = lifecycle();

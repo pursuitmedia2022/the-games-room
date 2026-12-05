@@ -64,7 +64,7 @@ async function route() {
   };
   // From the home screen, the curtains close on the game's logo while it loads, then open into the game.
   if (document.body.classList.contains("home") && game.logo)
-    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 900, during: open });
+    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 2600, during: open });
   else await open();
 }
 window.addEventListener("hashchange", route);
@@ -79,7 +79,7 @@ window.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.querySelector(".versus, .answers.big .answer:not(:disabled)")) return;
-  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null);
+  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
   if (!items.length) return;
   e.preventDefault();
   if (!active || !items.includes(active)) { items.find((el) => el.closest("main"))?.focus(); return; }

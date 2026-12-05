@@ -20,22 +20,31 @@ function swish(up) {
   } catch { /* no audio */ }
 }
 
+function ensure() {
+  let el = document.getElementById("curtain");
+  if (!el) {
+    el = document.createElement("div"); el.id = "curtain"; el.className = "curtain"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div><div class="show"></div>';
+    document.body.append(el);
+  }
+  return el;
+}
+// Build the curtains as soon as the page is idle, so the first close is smooth on a TV.
+(window.requestIdleCallback || setTimeout)(() => ensure());
+
 let busy = Promise.resolve();
 export function curtain({ show, during, hold = 1200 } = {}) {
   const run = async () => {
     if (reduced()) { await during?.(); return; }
-    let el = document.getElementById("curtain");
-    if (!el) {
-      el = document.createElement("div"); el.id = "curtain"; el.className = "curtain"; el.setAttribute("aria-hidden", "true");
-      el.innerHTML = '<div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div><div class="show"></div>';
-      document.body.append(el);
-    }
+    const el = ensure();
     const box = el.querySelector(".show");
     box.replaceChildren();
     if (Array.isArray(show)) box.append(...show.filter(Boolean)); else if (show instanceof Node) box.append(show); else if (show) box.innerHTML = show;
     el.className = "curtain on"; void el.offsetWidth;
     el.classList.add("closing"); swish(false);
-    await wait(1000);
+    // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
+    const imgs = [...box.querySelectorAll("img")].map((i) => i.decode ? i.decode().catch(() => {}) : null);
+    await Promise.all([wait(1000), Promise.race([Promise.all(imgs), wait(6000)])]);
     el.classList.add("showing");
     await wait(show ? hold : 150);
     await during?.();

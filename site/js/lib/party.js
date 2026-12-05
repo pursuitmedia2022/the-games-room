@@ -1,6 +1,7 @@
 // Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
 import { h, countdown, timerBar, getPref, setPref } from "./util.js";
+import { badge, iconFor } from "./players.js";
 
 export const COLORS = ["--game-1", "--game-2", "--game-7", "--game-5", "--game-3", "--game-8", "--game-4", "--game-10"];
 
@@ -86,9 +87,9 @@ export function serverAvailable() {
  */
 export function gamePlayers() {
   if (party.active) {
-    return party.online().map((p) => ({ id: p.pid, name: p.name, color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
+    return party.online().map((p) => ({ id: p.pid, name: p.name, icon: iconFor(p), color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
   }
-  return [{ id: "me", name: getPref("name", "") || "You", color: "--accent", remote: false, score: 0 }];
+  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--accent", remote: false, score: 0 }];
 }
 export const isParty = (players) => players.some((p) => p.remote);
 
@@ -114,7 +115,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until 
   const chips = new Map();
   if (status) {
     status.replaceChildren(...remote.map((p) => {
-      const c = h("span", { class: "who", style: { "--c": `var(${p.color})` } }, p.name);
+      const c = badge(p);
       chips.set(p.id, c);
       return c;
     }));
@@ -147,21 +148,33 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until 
   });
 }
 
-/** One-line summary of how each player did this round, shown on the TV. */
+/**
+ * How each player did this round, big on the TV: everyone's badge with a tick or a cross, right answers first,
+ * and a headline ("Everyone got it!", "Nobody got it!", "2 right, 1 wrong").
+ */
 export function roundLine(players, results) {
-  return h("div", { class: "round-line" }, players.map((p) => {
+  const shown = players.filter((p) => results.get(p.id));
+  const good = shown.filter((p) => results.get(p.id).ok), bad = shown.filter((p) => !results.get(p.id).ok);
+  const head = shown.length < 2 ? null
+    : !bad.length ? "Everyone got it!" : !good.length ? "Nobody got it!"
+    : `${good.length} right · ${bad.length} wrong`;
+  let n = 0;
+  const row = (list, ok) => list.map((p) => {
     const r = results.get(p.id);
-    if (!r) return null;
-    return h("span", { class: "who " + (r.ok ? "good" : "bad"), style: { "--c": `var(${p.color})` } },
-      `${r.ok ? "✓" : "✗"} ${p.name}${r.pts ? " +" + r.pts : ""}`);
-  }));
+    const b = badge(p, ok ? "good" : "bad", r.pts ? "+" + r.pts : "");
+    b.style.setProperty("--d", (n++ * 0.12) + "s");
+    return b;
+  });
+  return h("div", { class: "round-line" + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+    head ? h("div", { class: "verdict" }, head) : null,
+    h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
 }
 
 /** Standings table for party games. */
 export function standings(players) {
   const sorted = players.slice().sort((a, b) => b.score - a.score);
   return h("table", { class: "scoreboard" }, sorted.map((p, i) =>
-    h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, h("span", { class: "token-dot", style: { "--c": `var(${p.color})`, display: "inline-block", marginRight: "8px", verticalAlign: "-2px" } }), p.name), h("td", {}, p.score))));
+    h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, badge(p)), h("td", {}, p.score))));
 }
 
 export { timerBar };

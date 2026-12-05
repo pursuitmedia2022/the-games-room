@@ -7,7 +7,7 @@ import { pairs } from "../data/doublebill.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 12;
-const MS = 8_000;
+const MS = 15_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
