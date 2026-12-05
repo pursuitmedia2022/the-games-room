@@ -90,7 +90,7 @@ function home() {
   const cards = HUBS.map((x) => {
     const n = (x.games || []).length + (x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "Phones join with the room code or QR" } });
+      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
   });
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
