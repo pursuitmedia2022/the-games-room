@@ -329,7 +329,7 @@ export function soundButton() {
     b.setAttribute("aria-label", on ? "Sound on. Turn sound off" : "Sound off. Turn sound on");
     b.title = on ? "Sound on" : "Sound off";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke-linejoin="round"/>' +
-      (on ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.3a8 8 0 0 1 0 11.4"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + "</svg>";
+      (on ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.3a8 8 0 0 1 0 11.4"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>') + "</svg>" + `<span class="lbl">${on ? "Sound on" : "Sound off"}</span>`;
   };
   b.onclick = () => { setSound(!soundOn()); if (soundOn()) ac(); paint(); };
   window.addEventListener("gamesroom:sound", paint);

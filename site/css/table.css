@@ -206,4 +206,13 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
 
 /* Log out button: top right next to sound, on the home page only. */
 .logout-btn { display: none; }
-body.home:not(.hubpage) .logout-btn { display: inline-flex; width: auto; padding: 0 16px 0 13px; font-size: .9rem; font-weight: 600; }
+body.home:not(.hubpage) .logout-btn { display: inline-flex; }
+
+/* Header icon buttons (Kevin 2026-12-05): icon only at rest, like The Collection's menu; the label folds out
+   when the button is focused or hovered, in capitals in the light wordmark font. */
+.top-actions .icon-btn:not(.live) { width: auto; min-width: 44px; padding: 0 11px; gap: 0; transition: border-color .15s, color .15s, box-shadow .15s, padding .3s; }
+.top-actions .icon-btn .lbl { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; margin-left: 0;
+  font-weight: 300; font-size: .82rem; letter-spacing: .2em; text-transform: uppercase;
+  transition: max-width .35s cubic-bezier(.3,.9,.3,1), opacity .25s, margin-left .35s; }
+.top-actions .icon-btn:hover .lbl, .top-actions .icon-btn:focus-visible .lbl { max-width: 14em; opacity: 1; margin-left: 10px; }
+.top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 16px 0 12px; }

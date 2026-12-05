@@ -130,7 +130,7 @@ function hubPage(x) {
 const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
 // Log out (home page only, Kevin 2026-12-05): clears the login cookie and goes back to the login screen.
 const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", title: "Log out", "aria-label": "Log out" });
-logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span>Log out</span>';
+logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span class="lbl">Log out</span>';
 logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
 document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 watch(app);
@@ -243,7 +243,7 @@ function fullscreenButton() {
   const req = el.requestFullscreen || el.webkitRequestFullscreen;
   const b = h("button", { class: "icon-btn fs-btn", type: "button" });
   const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
-  const paint = () => { const on = isOn(); b.innerHTML = on ? ICON_OFF : ICON_ON; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
+  const paint = () => { const on = isOn(); b.innerHTML = (on ? ICON_OFF : ICON_ON) + `<span class="lbl">${on ? "Exit full screen" : "Full screen"}</span>`; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
   if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
   b.addEventListener("click", () => {
     if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
