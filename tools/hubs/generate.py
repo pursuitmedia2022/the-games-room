@@ -151,10 +151,13 @@ def casino_games():
     g = "cs"
     # A wide diamond like the classic welcome sign: points left and right, a shallow peak top and bottom,
     # gently bowed edges and rounded corners (a thick round-joined gold stroke).
-    Lp, Tp, Rp, Bp = (56, 200), (320, 96), (584, 200), (320, 304)
-    cTL, cTR, cBR, cBL = (176, 132), (464, 132), (464, 268), (176, 268)
-    body = f"M{Lp[0]},{Lp[1]} Q{cTL[0]},{cTL[1]} {Tp[0]},{Tp[1]} Q{cTR[0]},{cTR[1]} {Rp[0]},{Rp[1]} Q{cBR[0]},{cBR[1]} {Bp[0]},{Bp[1]} Q{cBL[0]},{cBL[1]} {Lp[0]},{Lp[1]} Z"
-    pts = _qpts(Lp, cTL, Tp, 50) + _qpts(Tp, cTR, Rp, 50) + _qpts(Rp, cBR, Bp, 50) + _qpts(Bp, cBL, Lp, 50)
+    # Ends are rounded like the real sign: the edges stop short of the side points and a curve joins them.
+    Tp, Bp = (320, 96), (320, 304)
+    Lt, Lb, Rt, Rb = (92, 174), (92, 226), (548, 174), (548, 226)
+    cTL, cTR, cBR, cBL, cL, cR = (180, 128), (460, 128), (460, 272), (180, 272), (34, 200), (606, 200)
+    body = (f"M{Lt[0]},{Lt[1]} Q{cTL[0]},{cTL[1]} {Tp[0]},{Tp[1]} Q{cTR[0]},{cTR[1]} {Rt[0]},{Rt[1]} Q{cR[0]},{cR[1]} {Rb[0]},{Rb[1]} "
+            f"Q{cBR[0]},{cBR[1]} {Bp[0]},{Bp[1]} Q{cBL[0]},{cBL[1]} {Lb[0]},{Lb[1]} Q{cL[0]},{cL[1]} {Lt[0]},{Lt[1]} Z")
+    pts = _qpts(Lt, cTL, Tp, 50) + _qpts(Tp, cTR, Rt, 50) + _qpts(Rt, cR, Rb, 20) + _qpts(Rb, cBR, Bp, 50) + _qpts(Bp, cBL, Lb, 50) + _qpts(Lb, cL, Lt, 20)
     def out_(x, y, d=15):  # push a point outward from the sign's centre so the lights sit outside the gold rim
         dx, dy = x - 320, (y - 200) * 2.6; n = math.hypot(dx, dy) or 1
         return x + d * dx / n, y + d * dy / n
@@ -165,9 +168,9 @@ def casino_games():
         cx = 320 + (i - 2.5) * 78; cy = 104
         d, w, _ = text("jos7", ch, 44, cx, cy + 15, anchor="middle")
         discs += f'<g class="d{i%3}"><circle cx="{fmt(cx)}" cy="{cy}" r="37" fill="url(#{g}-gold)"/><circle cx="{fmt(cx)}" cy="{cy}" r="30.5" fill="url(#{g}-red)"/><path d="{d}" fill="#f6dc9c"/></g>'
-    dg, _, _ = text("mont9", "GAMES", 86, 320, 236, track=.03, anchor="middle", maxw=340)
-    dr, _, _ = text("mont8", "THE GAMES ROOM", 13.5, 320, 264, track=.24, anchor="middle")
-    defs = lin(f"{g}-gold", GOLD, 0, 60, 0, 320, True) + lin(f"{g}-gg", GOLD, 0, 172, 0, 238, True) + \
+    dg, _, _ = text("mont9", "GAMES", 86, 320, 226, track=.03, anchor="middle", maxw=340)
+    dr, _, _ = text("mont8", "THE GAMES ROOM", 14, 320, 254, track=.24, anchor="middle")
+    defs = lin(f"{g}-gold", GOLD, 0, 60, 0, 320, True) + lin(f"{g}-gg", GOLD, 0, 162, 0, 228, True) + \
         f'<radialGradient id="{g}-red"><stop offset="0" stop-color="#d11a2a"/><stop offset="1" stop-color="#8a0c18"/></radialGradient>' + \
         glow(f"{g}-bl", 3.5, None, 2) + shadow(f"{g}-sh", 6, 6, .7)
     css = """
