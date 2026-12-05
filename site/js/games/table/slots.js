@@ -27,7 +27,6 @@ export function payout(r) {
   return 0;
 }
 const STAKES = [10, 25, 50, 100];
-const H = 170;
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -40,30 +39,51 @@ export default async function play(root, game) {
   const party = isParty(players);
   sitDown(players);
   const ROUNDS = party ? 10 : 20;
+  // The machine (Kevin 2026-12-05): a cabinet with the logo up top, three reel windows that visibly spin,
+  // a lever, and the prize table down the side.
   const reels = [0, 1, 2].map(() => {
     const strip = h("div", { class: "sl-strip" });
-    return { el: h("div", { class: "sl-reel" }, strip), strip, sym: spinOne() };
+    const r = { el: h("div", { class: "sl-reel" }, strip, h("i", { class: "sl-shade", "aria-hidden": "true" })), strip, list: [spinOne(), spinOne(), spinOne()], sym: null };
+    r.sym = r.list[1];
+    return r;
   });
-  reels.forEach((r) => { r.strip.innerHTML = `<span>${SYM[r.sym]}</span>`; });
-  const pay = h("div", { class: "sl-pay" }, Object.keys(PAY).map((k) => h("span", { html: `${SYM[k]}${SYM[k]}${SYM[k]} ×${PAY[k]}` })), h("span", { html: `${SYM.cherry}${SYM.cherry} ×2` }));
-  const who = h("div", { class: "tg-center" });
-  const acts = h("div", { class: "tg-actbar" });
-  ui.body.replaceChildren(h("div", { class: "panel sl-machine" }, who, h("div", { class: "sl-reels" }, reels.map((r) => r.el)), pay, acts));
-  const size = () => reels[0].el.getBoundingClientRect().height || H;
+  const cellH = () => reels[0].strip.firstElementChild?.getBoundingClientRect().height || 150;
+  const setAt = (r, idx) => { const c = cellH(), win = r.el.getBoundingClientRect().height; r.strip.style.transform = `translateY(${-idx * c + (win - c) / 2}px)`; };
+  const fill = (r) => { r.strip.innerHTML = r.list.map((k) => `<span>${SYM[k]}</span>`).join(""); };
+  reels.forEach(fill);
+  const bulbs = (n) => h("div", { class: "sl-bulbs", "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => h("i", { style: { "--i": i } })));
+  const payRows = [...Object.keys(PAY).map((k) => h("li", {}, h("span", { class: "syms", html: SYM[k] + SYM[k] + SYM[k] }), h("b", {}, `×${PAY[k]}`))),
+    h("li", {}, h("span", { class: "syms", html: SYM.cherry + SYM.cherry }), h("b", {}, "×2"))];
+  const lever = h("div", { class: "sl-lever", "aria-hidden": "true" }, h("i", { class: "rod" }), h("i", { class: "knob" }));
+  const who = h("div", { class: "sl-who" });
+  const acts = h("div", { class: "tg-actbar sl-deck" });
+  const machine = h("div", { class: "sl-cabinet" },
+    h("div", { class: "sl-top" }, bulbs(14), h("img", { class: "sl-logo", src: game.logo, alt: game.name }), bulbs(14)),
+    h("div", { class: "sl-window" }, h("div", { class: "sl-reels" }, reels.map((r) => r.el)), h("i", { class: "sl-line", "aria-hidden": "true" })),
+    who, acts, lever);
+  ui.body.replaceChildren(h("div", { class: "sl-room" }, machine,
+    h("aside", { class: "sl-paytable" }, h("div", { class: "tg-lbl" }, "Prizes"), h("ul", {}, payRows), h("p", { class: "explain small" }, "Times your stake. " + FREE))));
+  requestAnimationFrame(() => reels.forEach((r) => setAt(r, 1)));
   async function spin() {
     const out = [spinOne(), spinOne(), spinOne()];
     reels.forEach((r) => r.el.classList.remove("win"));
-    const hgt = size();
+    lever.classList.remove("pull"); void lever.offsetWidth; lever.classList.add("pull");
+    const c = cellH(), win = reels[0].el.getBoundingClientRect().height, off = (win - c) / 2;
     await Promise.all(reels.map(async (r, i) => {
-      const filler = Array.from({ length: 14 + i * 6 }, spinOne);
-      const list = [out[i], ...filler, r.sym];
-      r.strip.style.transition = "none";
-      r.strip.innerHTML = list.map((k) => `<span>${SYM[k]}</span>`).join("");
-      r.strip.style.transform = `translateY(${-(list.length - 1) * hgt}px)`;
-      r.strip.getBoundingClientRect();
-      r.strip.style.transition = `transform ${1.1 + i * 0.45}s cubic-bezier(.25,.1,.2,1.08)`;
-      r.strip.style.transform = "translateY(0)";
-      await wait(1150 + i * 450);
+      const old = r.list;
+      r.list = [spinOne(), out[i], ...Array.from({ length: 26 + i * 8 }, spinOne), ...old];
+      fill(r);
+      const from = -(r.list.length - 2) * c + off, to = -1 * c + off;
+      r.el.classList.add("spinning");
+      const ms = 1500 + i * 550;
+      const anim = r.strip.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to + 18}px)`, offset: 0.92 }, { transform: `translateY(${to}px)` }],
+        { duration: ms, easing: "cubic-bezier(.3,.05,.25,1)", fill: "forwards" });
+      setTimeout(() => r.el.classList.remove("spinning"), ms * 0.75);
+      await anim.finished.catch(() => {});
+      r.strip.style.transform = `translateY(${to}px)`;
+      anim.cancel();
+      r.list = r.list.slice(0, 3);
+      fill(r); setAt(r, 1);
       r.sym = out[i];
     }));
     return out;

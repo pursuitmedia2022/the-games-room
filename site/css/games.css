@@ -219,3 +219,79 @@ button.die:focus-visible svg { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6
 .ch-board .ck-sq > .cpiece { position: absolute; left: 0; top: 6%; width: 100%; height: 88%; }
 body:has(.age-gate) .felt-deco .tname, body:has(.age-gate) .felt-deco .tprint { display: none; }
 .age-gate a.btn { text-decoration: none; }
+
+/* ---------------- roulette table (Kevin 2026-12-05: whole board on screen, chips appear as bets go down) ---------------- */
+.rl-wrap { grid-template-columns: minmax(240px, 300px) 1fr; gap: 28px; align-items: start; }
+.rl-wrap .rl-wheel { width: min(300px, 24vw); }
+.rboard { display: grid; grid-template-columns: 1.1fr repeat(12, 1fr) 1.3fr; grid-template-rows: repeat(3, 64px) 50px 50px; gap: 3px; padding: 10px; border-radius: 14px;
+  background: #0f2e1d; box-shadow: inset 0 0 0 2px #c9a466, 0 14px 30px rgba(0,0,0,.45); }
+.rspot { position: relative; display: grid; place-items: center; border: 0; padding: 0; border-radius: 5px; background: rgba(255,255,255,.04); color: #f4f1ea;
+  box-shadow: inset 0 0 0 1px rgba(226,192,127,.55); font: 700 1.05rem "Open Sans", sans-serif; min-width: 0; }
+.rspot.red .rlabel, .rspot.black .rlabel, .rspot.green .rlabel { width: 2.1em; height: 2.1em; display: grid; place-items: center; border-radius: 50%; }
+.rspot.red:not(.diamond) .rlabel { background: #c8102e; } .rspot.black:not(.diamond) .rlabel { background: #111; } .rspot.green .rlabel { background: #1d7a43; }
+.rspot.diamond.red .rlabel { color: #e0465c; background: none; font-size: 1.8rem; } .rspot.diamond.black .rlabel { color: #000; background: none; font-size: 1.8rem; text-shadow: 0 0 1px #e2c07f, 0 0 1px #e2c07f; }
+button.rspot { cursor: pointer; transition: transform .12s, background .12s; }
+button.rspot:hover, button.rspot:focus-visible { outline: none; background: rgba(240,217,168,.22); box-shadow: inset 0 0 0 2px #f0d9a8; transform: scale(1.04); z-index: 2; }
+.rspot.win { background: rgba(240,217,168,.35); box-shadow: inset 0 0 0 3px #f0d9a8, 0 0 16px rgba(240,217,168,.6); }
+.rchips { position: absolute; inset: auto 0 2px 0; display: flex; justify-content: center; pointer-events: none; }
+.rchip { --c: var(--accent); width: 30px; height: 30px; margin-left: -14px; border-radius: 50%; display: grid; place-items: center; font: 800 .62rem/1 "Open Sans", sans-serif; color: #111;
+  background: var(--c); border: 3px dashed rgba(255,255,255,.9); box-shadow: 0 3px 5px rgba(0,0,0,.5); animation: rchipIn .3s cubic-bezier(.3,1.4,.5,1) both; }
+.rchip:first-child { margin-left: 0; }
+.rspot .rchips { top: 50%; bottom: auto; transform: translateY(-15%); }
+@keyframes rchipIn { from { transform: translateY(-30px) scale(1.4); opacity: 0; } }
+.rl-chips { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.rl-chips .chip-v { width: 58px; height: 58px; transition: transform .15s; }
+.rl-chips .chip-v.sel { transform: translateY(-8px) scale(1.12); filter: drop-shadow(0 0 8px rgba(240,217,168,.9)); }
+.rl-seats .seat { min-width: 0; padding: 8px 14px; }
+@media (max-width: 1000px) { .rl-wrap { grid-template-columns: 1fr; } .rl-wrap .rl-wheel { width: 50vw; } }
+/* Upright board on the phone */
+.rboard.vert { grid-template-columns: repeat(3, 1fr) 54px 54px; grid-template-rows: 40px repeat(12, 34px) 40px; padding: 6px; gap: 2px; }
+.rboard.vert .rspot { font-size: .85rem; }
+.rboard.vert .rspot[style*="span 4"] .rlabel, .rboard.vert .rspot[style*="span 2"] .rlabel { writing-mode: vertical-rl; transform: rotate(180deg); }
+.rboard.vert .rspot.diamond .rlabel { writing-mode: initial; transform: none; }
+.rboard.vert .rchip { width: 24px; height: 24px; font-size: .55rem; border-width: 2px; }
+.rl-chips.phone { margin: 6px 0 10px; }
+.rl-chips.phone .chip-v { width: 50px; height: 50px; }
+
+/* ---------------- slots cabinet (Kevin 2026-12-05: a real machine, prizes down the side, visible spinning) ---------------- */
+.sl-room { display: flex; gap: 36px; justify-content: center; align-items: flex-start; padding-top: 6px; }
+.sl-cabinet { position: relative; display: grid; justify-items: center; gap: 16px; width: min(640px, 92vw); padding: 0 34px 26px; border-radius: 40px 40px 22px 22px;
+  background: linear-gradient(180deg, #2a0a10 0%, #5a0f1c 40%, #3a0a12 100%);
+  box-shadow: inset 0 0 0 4px #c9a466, inset 0 0 0 9px #1a0508, inset 0 0 0 11px #8a6a32, 0 30px 60px rgba(0,0,0,.6); }
+.sl-top { width: calc(100% + 68px); margin: 0 -34px; padding: 16px 30px 14px; border-radius: 40px 40px 14px 14px; display: grid; justify-items: center; gap: 8px;
+  background: radial-gradient(ellipse at 50% 30%, #1d1d20, #0a0a0b 75%); box-shadow: inset 0 0 0 4px #c9a466, 0 6px 0 #1a0508; }
+.sl-logo { height: 120px; max-width: 80%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.sl-bulbs { display: flex; justify-content: space-between; width: 100%; }
+.sl-bulbs i { width: 12px; height: 12px; border-radius: 50%; background: #ffd889; box-shadow: 0 0 8px #ffcf6a, 0 0 2px #fff inset; animation: slBulb 1.2s calc(var(--i) * -.1s) infinite steps(2); }
+@keyframes slBulb { 50% { background: #7a5a20; box-shadow: none; } }
+.sl-window { position: relative; padding: 14px; border-radius: 18px; background: #0b0b0c; box-shadow: inset 0 0 0 3px #c9a466, inset 0 10px 20px rgba(0,0,0,.8); }
+.sl-reels { display: flex; gap: 12px; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.sl-reel { width: 150px; height: 230px; overflow: hidden; border-radius: 10px; position: relative; background: linear-gradient(#e8e0cf, #f7f3ea 50%, #e8e0cf); box-shadow: inset 0 0 0 2px #8a6a32; }
+.sl-strip { position: absolute; left: 0; right: 0; top: 0; display: grid; will-change: transform; }
+.sl-strip span { height: 150px; display: grid; place-items: center; }
+.sl-strip span svg { width: 108px; height: 108px; }
+.sl-reel.spinning .sl-strip { filter: blur(2.5px); }
+.sl-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,.55), transparent 28%, transparent 72%, rgba(0,0,0,.55)); }
+.sl-line { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px; background: rgba(200,16,46,.75); box-shadow: 0 0 8px rgba(200,16,46,.7); pointer-events: none; }
+.sl-reel.win { box-shadow: inset 0 0 0 4px #e2c07f, 0 0 24px rgba(226,192,127,.9); }
+.sl-who:empty { display: none; }
+.sl-deck { min-height: 64px; }
+.sl-deck .tg-btn { min-width: 120px; }
+.sl-lever { position: absolute; right: -46px; top: 300px; width: 40px; height: 170px; transform-origin: 50% 100%; }
+.sl-lever .rod { position: absolute; left: 50%; bottom: 0; width: 10px; height: 150px; margin-left: -5px; border-radius: 5px; background: linear-gradient(90deg, #8a8a8a, #eee, #8a8a8a); }
+.sl-lever .knob { position: absolute; left: 50%; top: -6px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b7f, #c8102e 55%, #6a0814); box-shadow: 0 6px 10px rgba(0,0,0,.5); }
+.sl-lever::after { content: ""; position: absolute; left: -10px; bottom: -14px; width: 26px; height: 40px; border-radius: 8px; background: #1a1a1c; box-shadow: inset 0 0 0 2px #c9a466; }
+.sl-lever.pull { animation: slPull .7s ease; }
+@keyframes slPull { 35% { transform: scaleY(-.6); } 100% { transform: none; } }
+.sl-paytable { width: 300px; padding: 26px 24px; border-radius: 18px; background: rgba(0,0,0,.35); border: 1.5px solid rgba(212,176,122,.45); display: grid; gap: 12px; }
+.sl-paytable ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sl-paytable li { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.sl-paytable .syms { display: flex; gap: 4px; }
+.sl-paytable .syms svg { width: 38px; height: 38px; }
+.sl-paytable b { font-size: 1.4rem; color: var(--gold-2); }
+@media (max-width: 1000px) { .sl-room { flex-direction: column; align-items: center; } .sl-lever { display: none; } .sl-paytable { width: min(640px, 92vw); } .sl-reel { width: 28vw; height: 40vw; } .sl-strip span { height: 26vw; } .sl-strip span svg { width: 19vw; height: 19vw; } }
+/* roulette: chips sit in the corner of a spot so the number still shows */
+.rspot .rchips { top: auto; bottom: -6px; left: auto; right: -4px; transform: none; justify-content: flex-end; z-index: 1; }
+.sl-deck .tg-actions { flex-wrap: nowrap; }
+.sl-deck .tg-btn { min-width: 0; padding: 14px 22px; }
+.sl-logo { height: 150px; }

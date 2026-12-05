@@ -3,7 +3,8 @@ import { BRAND, wordmark } from "./brand.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl } from "./lib/players.js";
-import { cardEl, dieEl } from "./lib/cards.js";
+import { cardEl, dieEl, chipEl } from "./lib/cards.js";
+import { boardEl, SPOT } from "./lib/rboard.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -211,6 +212,25 @@ function ask(m) {
     screen(bar(), q, h("div", { class: "estimate" }, out, range,
       h("div", { class: "nudge" }, [-big, -m.step, m.step, big].map((d) => h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + Math.abs(d))))),
       h("div", { class: "btn-row" }, h("button", { class: "btn big", onclick: () => answer(m.id, Number(range.value)) }, "Lock it in")));
+  } else if (m.kind === "rboard") {
+    // Roulette: an upright betting table. Each chip you place shows on the TV straight away; Done locks it in.
+    const bets = new Map();
+    let chip = m.chips[1] || m.chips[0];
+    const total = () => [...bets.values()].reduce((a, b) => a + b, 0);
+    const info = h("p", { class: "explain" });
+    const chipRow = h("div", { class: "rl-chips phone" });
+    const boardBox = h("div");
+    const done = h("button", { class: "btn big", onclick: () => answer(m.id, Object.fromEntries(bets)) }, "Done");
+    const sendLive = () => send({ t: "bets", id: m.id, bets: Object.fromEntries(bets) });
+    const paint = () => {
+      info.textContent = `${total().toLocaleString()} bet · ${(m.score - total()).toLocaleString()} chips left`;
+      chipRow.replaceChildren(...m.chips.map((v) => chipEl(v, { sel: v === chip, onPick: () => { chip = v; paint(); } })));
+      boardBox.replaceChildren(boardEl({ vertical: true, chips: new Map([...bets].map(([id, amt]) => [id, [{ c: "var(--me, var(--accent))", amt }]])),
+        onSpot: (id) => { if (!SPOT[id] || total() + chip > m.score) { buzz(120); return; } buzz(); bets.set(id, (bets.get(id) || 0) + chip); sendLive(); paint(); } }));
+    };
+    const clear = h("button", { class: "btn secondary", type: "button", onclick: () => { bets.clear(); sendLive(); paint(); } }, "Clear");
+    screen(bar(), q, info, chipRow, boardBox, h("div", { class: "btn-row" }, clear, done));
+    paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
       h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));
