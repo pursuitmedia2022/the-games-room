@@ -305,3 +305,35 @@ export function addArt(el, text, subject, answer, wrong) {
   el.prepend(art);
 }
 export const MOTIFS = Object.keys(M);
+
+/* ---------- Picture answers (the effects thread's "picture answers" layout) ---------- */
+/* Only answers that clearly name a thing we have a drawing of. Matched against the whole answer, so "Heart" gets a
+   heart but "Heartbreak Hotel" doesn't. */
+const ANSWERS = [
+  ["heart", /^(the )?hearts?$/], ["ship", /^(a )?(ship|boat|liner|steamship)$/], ["sail", /^(a )?(sailing ship|yacht|sailboat)$/], ["moon", /^(the )?moon$/],
+  ["sun", /^(the )?sun$/], ["planet", /^(mars|jupiter|saturn|venus|mercury|neptune|uranus|pluto)$/], ["crown", /^(a )?crown$/], ["castle", /^(a )?castle$/],
+  ["pyramid", /^(a |the )?pyramids?$/], ["volcano", /^(a )?volcano$/], ["globe", /^(the )?(earth|world|globe)$/], ["mountain", /^(a )?mountains?$/],
+  ["island", /^(an )?island$/], ["cactus", /^(a )?(cactus|desert)$/], ["bone", /^(a )?(bones?|skeleton)$/], ["leaf", /^(a )?(leaf|leaves|plant)$/],
+  ["octopus", /^(an )?octopus(es)?$/], ["bat", /^(a )?bats?$/], ["spider", /^(a )?spiders?$/], ["bird", /^(a )?(bird|crow|raven|eagle|owl)s?$/],
+  ["fish", /^(a )?(fish|goldfish|salmon|tuna)$/], ["shark", /^(a )?sharks?$/], ["dino", /^(a )?(dinosaur|t\. ?rex)s?$/], ["paw", /^(a )?(dog|cat|kangaroo|lion|tiger|bear)s?$/],
+  ["guitar", /^(the )?(electric )?guitar$/], ["piano", /^(the )?(piano|keyboard)$/], ["trumpet", /^(the )?(trumpet|trombone|tuba|horn|cornet)$/], ["mic", /^(a )?microphone$/],
+  ["vinyl", /^(a )?(record|vinyl)$/], ["chess", /^chess$/], ["cards", /^(cards|poker|bridge|blackjack)$/], ["dice", /^(dice|backgammon|monopoly|yahtzee)$/],
+  ["book", /^(a )?(book|novel|dictionary)$/], ["gem", /^(a )?(diamond|ruby|emerald|sapphire|gold)$/], ["cup", /^(coffee|tea)$/], ["fruit", /^(an )?(avocado|fruit)$/],
+  ["ball", /^(soccer|football|association football)$/], ["rugby", /^rugby( union| league)?$/], ["tennis", /^tennis$/], ["golf", /^golf$/], ["cricket", /^cricket$/],
+  ["basket", /^(basketball|netball)$/], ["bike", /^cycling$/], ["horse", /^(horse racing|polo|a horse|horse)$/], ["darts", /^darts$/], ["pool", /^(snooker|pool|billiards)$/],
+  ["baseball", /^baseball$/], ["curling", /^curling$/], ["rings", /^(the )?olympics$/], ["trophy", /^(a )?trophy$/], ["clock", /^(a )?clock$/], ["bolt", /^(lightning|electricity)$/],
+  ["flask", /^(chemistry|a flask)$/], ["atom", /^(an )?atom$/], ["thermo", /^(a )?thermometer$/], ["rocket", /^(a )?rocket$/], ["tv", /^(a )?(tv|television)$/],
+];
+/** A small comic picture (square) for an answer, or null if there's no confident match. */
+export function answerArt(text = "") {
+  const t = String(text).trim().toLowerCase();
+  const hit = ANSWERS.find(([, re]) => re.test(t));
+  if (!hit) return null;
+  const motif = hit[0], h = hash(t), [bg, dot] = THEME[["general", "history", "geography", "music", "science", "sport", "screen"][h % 7]];
+  const id = "ca" + ++uid;
+  return `<svg viewBox="-150 -150 300 300" class="comic-svg comic-answer" role="img" aria-label="${t.replace(/[<>&"]/g, "")}">
+<defs><pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="2" fill="${dot}"/></pattern></defs>
+<rect x="-150" y="-150" width="300" height="300" fill="${bg}"/><rect x="-150" y="-150" width="300" height="300" fill="url(#${id})"/>
+<circle r="122" fill="#fff6d8" stroke="${INK}" stroke-width="5"/><g transform="scale(.92)">${M[motif]()}</g>
+<rect x="-148" y="-148" width="296" height="296" fill="none" stroke="${INK}" stroke-width="5"/></svg>`;
+}
