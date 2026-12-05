@@ -95,7 +95,11 @@
         const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin",
           body: JSON.stringify({ username: $("user").value, password: $("pass").value }) });
         const d = await r.json().catch(() => ({}));
-        if (r.ok && d.ok) { location.replace(new URLSearchParams(location.search).get("next") || "/"); return; }
+        if (r.ok && d.ok) {
+          const next = new URLSearchParams(location.search).get("next") || "/";
+          location.replace(/^\/(?![\/\\])/.test(next) ? next : "/"); // only paths on this site
+          return;
+        }
         $("error").textContent = d.error || "That username or password isn’t right.";
       } catch { $("error").textContent = "Couldn’t reach the server. Try again."; }
       $("error").hidden = false; $("submit").disabled = false;
