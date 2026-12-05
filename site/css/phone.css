@@ -53,3 +53,8 @@ body.phone html { font-size: 16px; }
 .me-chip .pico svg { width: 80%; height: 80%; }
 .me-chip span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .me-chip[hidden] { display: none; }
+
+.me-chip { cursor: pointer; }
+.me-chip .edit { opacity: .7; font-size: .9em; }
+.profile-sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); overflow-y: auto; padding: 16px; }
+.profile-sheet .panel { max-width: 520px; margin: 0 auto; }
