@@ -128,7 +128,11 @@ function hubPage(x) {
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
 // In a game, the X back to all games sits at the far right of the header.
 const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
-document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), closeBtn);
+// Log out (home page only, Kevin 2026-12-05): clears the login cookie and goes back to the login screen.
+const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", title: "Log out", "aria-label": "Log out" });
+logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span>Log out</span>';
+logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
