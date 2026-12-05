@@ -513,20 +513,4 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 .fr-cbadge svg { width: 100%; height: 100%; display: block; transform: scale(.62); }
 @keyframes frcheer { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
 @keyframes frbadge { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 25% { transform: scale(1.08) rotate(6deg); opacity: 1; } 40% { transform: scale(1) rotate(0); } 100% { transform: scale(1); } }
-/* Theatre curtains */
-.fr-curtain { position: fixed; inset: 0; z-index: 190; pointer-events: none; visibility: hidden; overflow: hidden; }
-.fr-curtain.on { visibility: visible; pointer-events: auto; }
-.fr-curtain .stage { position: absolute; inset: 0; background: #120408; opacity: 0; transition: opacity .45s; }
-.fr-curtain.closing .stage, .fr-curtain.closed .stage { opacity: 1; }
-.fr-curtain.opening .stage { opacity: 0; transition-delay: .2s; }
-.fr-curtain .panel { position: absolute; top: -22%; bottom: -10%; width: 54%; will-change: transform; }
-.fr-curtain .left { left: 0; transform-origin: 0 0; transform: translate3d(-108%, -12%, 0) rotate(10deg); }
-.fr-curtain .right { right: 0; transform-origin: 100% 0; transform: translate3d(108%, -12%, 0) rotate(-10deg); }
-.fr-curtain .velvet { position: absolute; inset: 0; background: linear-gradient(rgba(255,214,170,.16) 0%, transparent 20%, rgba(0,0,0,.12) 62%, rgba(0,0,0,.48) 100%), repeating-linear-gradient(90deg, #24040a 0, #3f0812 8px, #6e101e 14px, #a3182e 20px, #c41e3a 24px, #8a1426 30px, #4a0a14 38px, #24040a 44px); }
-.fr-curtain .edge { position: absolute; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 3px, #b8924e 3px, #b8924e 7px, #f6e7c2 7px, #f6e7c2 9px, #8a6a30 9px, #8a6a30 13px); }
-.fr-curtain .left .edge { right: -2%; }
-.fr-curtain .right .edge { left: -2%; }
-.fr-curtain.closing .left, .fr-curtain.closed .left, .fr-curtain.closing .right, .fr-curtain.closed .right { transform: translate3d(0,0,0) rotate(0); transition: transform .98s cubic-bezier(.62,.02,.18,1); }
-.fr-curtain.opening .left { transform: translate3d(-108%, -12%, 0) rotate(10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
-.fr-curtain.opening .right { transform: translate3d(108%, -12%, 0) rotate(-10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
 @media (prefers-reduced-motion: reduce) { .fr-cheer, .fr-cbadge { animation: none; } }
