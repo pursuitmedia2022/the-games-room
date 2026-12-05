@@ -73,8 +73,8 @@ def party_games():
 @hub
 def classic_games():
     g = "cg"
-    d1, w1, _ = text("lime", "CLASSIC", 104, 320, 184, track=.04, anchor="middle", maxw=540)
-    d2, w2, _ = text("bs9", "GAMES", 50, 320, 262, track=.62, anchor="middle")
+    d1, w1, _ = text("bs9", "CLASSIC", 150, 320, 196, track=.06, anchor="middle", maxw=560)
+    d2, w2, _ = text("out8", "GAMES", 40, 320, 262, track=.62, anchor="middle")
     rays = "".join(f'<path d="M320,180 L{fmt(320+400*math.cos(math.radians(a-2.2)))},{fmt(180+400*math.sin(math.radians(a-2.2)))} L{fmt(320+400*math.cos(math.radians(a+2.2)))},{fmt(180+400*math.sin(math.radians(a+2.2)))}Z"/>' for a in range(0, 360, 15))
     suits = [(spade, "#f7f3ea"), (heart, "#e0122f"), (club, "#f7f3ea"), (diamond, "#e0122f")]
     sx = [230, 290, 350, 410]
@@ -102,7 +102,7 @@ def classic_games():
 @hub
 def drinking_games():
     g = "dg"
-    d1, w1, _ = text("tail", "Drinking", 116, 262, 176, anchor="middle", maxw=380)
+    d1, w1, _ = text("bebas", "DRINKING", 132, 262, 178, track=.06, anchor="middle", maxw=400)
     d2, _, _ = text("mono", "GAMES", 66, 262, 290, track=.08, anchor="middle", maxw=380)
     defs = glow(f"{g}-am", 7, "#ffb03d", 3) + glow(f"{g}-tl", 7, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
     def neon(d, core, f, cls, wdt=6):
@@ -121,8 +121,7 @@ def drinking_games():
 .glass { animation: clink 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes clink { 0%,70%,100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(5deg); } 90% { transform: rotate(0); } }
 """
-    body = f'''<rect x="20" y="40" width="600" height="290" rx="34" fill="none" stroke="#ff4fa3" stroke-opacity=".55" stroke-width="3" filter="url(#{g}-pk)"/>
-{neon(d1, "#ffb03d", "am", "b1", 7)}
+    body = f'''{neon(d1, "#ffb03d", "am", "b1", 7)}
 {neon(d2, "#3de3d0", "tl", "t1", 4)}
 <g class="glass">{neon(glass + " " + olive, "#ff4fa3", "pk", "", 5)}<circle cx="{gx+30}" cy="{gy+16}" r="7" fill="none" stroke="#8dff7a" stroke-width="3" filter="url(#{g}-tl)"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
@@ -132,11 +131,11 @@ def drinking_games():
 def casino_games():
     g = "cs"; font = "anton"; size = 128
     word = "CASIN"; tr = .03
-    wO = size * .62
+    wO = size * 1760 / 2048
     total = measure(font, word, size, tr) + tr * size + wO
     x0 = 320 - total / 2
     d1, w1, _ = text(font, word, size, x0, 196, track=tr)
-    ox = x0 + w1 + tr * size + wO / 2; oy = 196 - size * .37; R = size * .37
+    cap = size * 1760 / 2048; ox = x0 + w1 + tr * size + wO / 2; oy = 196 - cap / 2; R = cap / 2
     d2, _, _ = text("bs9", "GAMES", 50, 320, 270, track=.62, anchor="middle")
     reds = "".join(f'<path d="M{fmt(ox)},{fmt(oy)} L{fmt(ox+R*.86*math.cos(math.radians(a)))},{fmt(oy+R*.86*math.sin(math.radians(a)))} A{fmt(R*.86)},{fmt(R*.86)} 0 0,1 {fmt(ox+R*.86*math.cos(math.radians(a+20)))},{fmt(oy+R*.86*math.sin(math.radians(a+20)))}Z" fill="{"#c8102e" if i%2 else "#111"}"/>' for i, a in enumerate(range(0, 360, 20)))
     wheel = f'<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R)}" fill="url(#{g}-gold)"/><g class="wheel">{reds}<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.5)}" fill="#1f6b3a"/><circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.2)}" fill="url(#{g}-gold)"/></g><circle class="ball" cx="{fmt(ox)}" cy="{fmt(oy-R*.7)}" r="5" fill="#fff"/>'

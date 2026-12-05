@@ -25,7 +25,7 @@ export const EMBLEM = {
   "close-call": `<circle cx="100" cy="76" r="60" fill="${P.red}"/><circle cx="100" cy="76" r="44" fill="${P.cream}"/><circle cx="100" cy="76" r="28" fill="${P.red}"/><circle cx="100" cy="76" r="12" fill="${P.cream}"/><path d="M168,14 L106,72" stroke="${P.ink}" stroke-width="5"/><path d="M168,14 l14,-4 l-6,14z M160,22 l14,-4 l-6,14z" fill="${P.mustard}"/>`,
   "the-ladder": `<circle cx="132" cy="44" r="28" fill="${P.mustard}"/><path d="M64,150 L84,10 M116,150 L128,10" stroke="${P.ink}" stroke-width="8"/>${[0,1,2,3,4,5].map(i=>`<path d="M${66+i*3},${136-i*24} H${118+i*1.6}" stroke="${P.ink}" stroke-width="6"/>`).join("")}<rect x="96" y="8" width="18" height="18" fill="${P.red}" transform="rotate(12 105 17)"/>`,
 };
-const BG = { "♥": "#f6d9d2", "♦": "#f7e3c4", "♠": "#dfe4e8", "♣": "#dfe9dc" };
+const BG = { "♥": "#f7dcd6", "♦": "#f7e6cc", "♠": "#dde5ec", "♣": "#dcebdc" };
 let uid = 0;
 /** A court card: corner indices, mirrored emblem halves, the logo on a band across the middle. */
 export function courtCard({ rank, s, emblem, logo, w, h, cls = "", style = "" }) {
@@ -34,9 +34,11 @@ export function courtCard({ rank, s, emblem, logo, w, h, cls = "", style = "" })
   const idx = (pos) => `<span class="ix ${pos}" style="color:${col}"><b>${rank}</b>${suit(s, w * .07, col)}</span>`;
   return `<div class="flip ${cls}" style="width:${w}px;height:${h}px;${style}"><div class="inner">
   <div class="side front court" style="--bg:${BG[s]};--sc:${col}">${idx("tl")}${idx("br")}
-    <div class="panel"><div class="top">${half}</div><div class="bot">${half}</div>
-      <span class="pip pl">${suit(s, w * .09, col)}</span><span class="pip pr">${suit(s, w * .09, col)}</span>
-      <div class="band"><img src="${logo}"></div></div></div>
-  <div class="side cback"><div class="lattice"><img src="/brand/dice.svg"></div></div>
+    <div class="top">${half}</div><div class="bot">${half}</div>
+    <div class="mid"><img src="${logo}"></div></div>
+  <div class="side cback"><div class="lattice">${DICE_WHITE}</div></div>
   </div></div>`;
 }
+
+// The Games Room dice in white, the front die filled with the card-back red so it sits over the back die.
+export const DICE_WHITE = `<svg viewBox="0 0 64 60" fill="none" class="dice"><g stroke="#fff" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#fff" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#fff" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;

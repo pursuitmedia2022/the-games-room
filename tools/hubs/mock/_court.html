@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="tv"><head><meta charset="utf-8"><meta name="viewport" content="width=1600">
+<!doctype html><html lang="en" class="tv"><head><style>html.felt-dim body::after{display:none!important}</style><meta charset="utf-8"><meta name="viewport" content="width=1600">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/css/theme.css" /><link rel="stylesheet" href="/css/app.css" /><link rel="stylesheet" href="/_felt.css" />
 <style>
@@ -9,23 +9,22 @@ html,body{height:900px;overflow:hidden}
 .side{position:absolute;inset:0;border-radius:6.5%/4.6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 16px 28px rgba(0,0,0,.6)}
 .cback{transform:rotateY(180deg);background:#f7f1e3;padding:5%}
 .lattice{width:100%;height:100%;border-radius:4%/3%;display:grid;place-items:center;
- background:repeating-linear-gradient(45deg,rgba(212,176,122,.55) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(212,176,122,.55) 0 2px,transparent 2px 14px),radial-gradient(circle,#8e1020,#5a0a14);border:3px solid #d4b07a}
-.lattice img{width:34%;padding:9%;background:#0d0c0e;border:3px solid #d4b07a;border-radius:50%}
-.front{background:linear-gradient(160deg,#fffdf6,#efe6d2)}
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 2px,transparent 2px 14px),radial-gradient(circle,#a3111f,#6a0a15);border:3px solid #fff}
+.lattice .dice{width:66%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.front{background:var(--bg)}
+.front::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .court .ix{position:absolute;display:flex;flex-direction:column;align-items:center;font:800 1em/1 "Open Sans";gap:2px;z-index:2}
 .court .ix b{font-size:var(--rk)}
-.court .ix.tl{top:3.2%;left:4%}.court .ix.br{bottom:3.2%;right:4%;transform:rotate(180deg)}
-.panel{position:absolute;inset:7% 13%;border:2px solid var(--sc);outline:1px solid var(--sc);outline-offset:3px;background:var(--bg);overflow:hidden;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.panel .top,.panel .bot{position:absolute;left:0;right:0;height:33%;display:flex;align-items:center;justify-content:center;padding:4% 12% 2%}
-.panel .top{top:0}.panel .bot{bottom:0;transform:rotate(180deg)}
-.panel .half{width:100%;height:100%}
-.panel .pip{position:absolute;z-index:2}.panel .pl{top:4%;left:5%}.panel .pr{bottom:4%;right:5%;transform:rotate(180deg)}
-.band{position:absolute;left:-2px;right:-2px;top:50%;transform:translateY(-50%);height:34%;background:#0d0c0e;border-top:3px solid #d4b07a;border-bottom:3px solid #d4b07a;display:grid;place-items:center;z-index:3;box-shadow:0 0 0 2px var(--bg)}
-.band img{height:112%;width:auto;max-width:104%;object-fit:contain}
+.court .ix.tl{top:3.2%;left:4.5%}.court .ix.br{bottom:3.2%;right:4.5%;transform:rotate(180deg)}
+.court .top,.court .bot{position:absolute;left:14%;right:14%;height:31%;display:flex;align-items:center;justify-content:center}
+.court .top{top:4%}.court .bot{bottom:4%;transform:rotate(180deg)}
+.court .half{width:100%;height:100%}
+.court .mid{position:absolute;left:2%;right:2%;top:50%;transform:translateY(-50%);height:38%;display:grid;place-items:center;z-index:3}
+.court .mid img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 .7px rgba(26,20,18,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 .flip.focus{transform:translateY(-24px) scale(1.06)!important}
 .flip.focus .side.front{box-shadow:0 0 0 4px #d4b07a,0 0 46px rgba(212,176,122,.6),0 30px 50px rgba(0,0,0,.6)}
-.print{position:fixed;inset:0;pointer-events:none;z-index:0}.chip{position:fixed;z-index:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}.table{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:60px;height:620px;padding-top:10px}
+.print{position:fixed;inset:0;pointer-events:none;z-index:0}.deco{position:fixed;z-index:1;pointer-events:none}.deco.tl{top:10px;left:10px}.deco.tr{top:10px;right:10px}.deco.bl{bottom:10px;left:10px}.deco.br{bottom:10px;right:10px}.topbar{position:relative;z-index:5}.chip{position:fixed;z-index:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}.table{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:56px;height:600px;padding-top:10px}
 .cap{text-align:center;color:#f7f3ea;font-family:"Open Sans";margin:0}
 .cap .c{font:700 .8rem "Open Sans";letter-spacing:.2em;text-transform:uppercase;color:#d4b07a}
 .cap .d{font-size:1.15rem;color:rgba(247,243,234,.85);margin-top:8px}
@@ -42,17 +41,22 @@ import { wordmark } from "/js/brand.js";
 import { GAMES } from "/js/games/index.js";
 import { courtCard } from "/_court.js";
 const q = new URLSearchParams(location.search), view = q.get("view") || "home";
-const dim = q.get("dim"); if (dim) { document.documentElement.classList.add("felt-dim"); document.documentElement.style.setProperty("--dim", dim); } else document.documentElement.classList.add("felt-green");
+const dim = q.get("dim") || ".5"; if (dim) { document.documentElement.classList.add("felt-dim"); document.documentElement.style.setProperty("--dim", dim); } else document.documentElement.classList.add("felt-green");
 document.getElementById("brand").append(wordmark());
 document.getElementById("acts").innerHTML = `<button class="icon-btn">⛶</button><button class="icon-btn">🔊</button>` + (view==="home" ? "" : `<button class="icon-btn">✕</button>`);
 const app = document.getElementById("app");
 const anim = q.get("anim") === "1";
-const chip = (x, y, c, rot, s = 1, edge = "#fff") => `<svg class="chip" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><circle cx="50" cy="50" r="29" fill="#0d0c0e"/><image href="/brand/dice.svg" x="28" y="29" width="44" height="42"/></svg>`;
-const chips = () => [chip(40,700,"#c8102e",-12), chip(98,738,"#1d5fbf",24,.9), chip(64,770,"#111",8,.85,"#d4b07a"), chip(1470,120,"#c8102e",30,.9), chip(1428,150,"#d4b07a",-8,.8,"#111"), chip(1480,740,"#2a8a4a",14), chip(1420,770,"#111",-30,.9,"#d4b07a"), chip(30,120,"#1d5fbf",5,.8)].join("");
+const chip = (x, y, c, rot, s = 1, edge = "#fff") => `<svg class="chip" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" width="110" height="110"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><circle cx="50" cy="50" r="29" fill="#0d0c0e"/><image href="/brand/dice.svg" x="28" y="29" width="44" height="42"/></svg>`;
+const chips = () => [chip(-52,330,"#c8102e",-12,1.3), chip(-30,420,"#1d5fbf",24,1.2), chip(40,600,"#111",8,1.25,"#d4b07a"), chip(-56,660,"#2a8a4a",40,1.2),
+  chip(250,820,"#1d5fbf",18,1.25), chip(330,850,"#c8102e",-25,1.15),
+  chip(1545,300,"#111",30,1.3,"#d4b07a"), chip(1470,380,"#c8102e",-8,1.2), chip(1550,470,"#d4b07a",60,1.15,"#111"),
+  chip(1250,830,"#2a8a4a",14,1.3), chip(1170,858,"#111",-30,1.15,"#d4b07a"),
+  chip(560,-40,"#c8102e",70,1.2), chip(960,-52,"#1d5fbf",-40,1.15)].join("");
+const deco = () => [["tl",""],["tr","scale(-1,1)"],["bl","scale(1,-1)"],["br","scale(-1,-1)"]].map(([k,t])=>`<svg class="deco ${k}" viewBox="0 0 160 160" width="120" height="120" style="transform:${t||"none"}"><g fill="none" stroke="#d4b07a" stroke-width="2.4" opacity=".75"><path d="M14,150 V14 H150"/><path d="M26,150 V26 H150" stroke-width="1.2"/><path d="M26,90 Q26,26 90,26" stroke-width="1.6"/><path d="M38,70 Q38,38 70,38"/><path d="M14,14 L60,60"/><path d="M50,50 l10,-10 l10,10 l-10,10z" fill="#d4b07a"/><circle cx="14" cy="150" r="3" fill="#d4b07a"/><circle cx="150" cy="14" r="3" fill="#d4b07a"/></g></svg>`).join("");
 const tilt = (i, n) => `transform:rotate(${((i - (n-1)/2) * 2).toFixed(1)}deg) translateY(${Math.abs(i-(n-1)/2)*6}px)`;
 if (view === "home") {
   const H = [["K","♥","party","/brand/hubs/party-games.svg"],["Q","♠","classic","/brand/hubs/classic-games.svg"],["A","♦","casino","/brand/hubs/casino-games.svg"],["J","♣","drinking","/brand/hubs/drinking-games.svg"]];
-  app.innerHTML = `<div class="print"><svg viewBox="0 0 1600 900" width="1600" height="900"><path id="arc" d="M440,812 Q800,912 1160,812" fill="none"/><path d="M120,700 Q800,1040 1480,700" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".35"/><path d="M180,190 Q800,-150 1420,190" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".25"/><text font-family="Open Sans" font-weight="700" font-size="26" letter-spacing="12" fill="#d4b07a" opacity=".5"><textPath href="#arc" startOffset="50%" text-anchor="middle">◆ THE GAMES ROOM ◆</textPath></text></svg></div>${chips()}<div class="table">${H.map(([r,s,e,l],i)=>courtCard({rank:r,s,emblem:e,logo:l,w:300,h:420,cls:(anim?"down ":"")+(i===0&&!anim?"focus":""),style:`--rk:34px;font-size:16px;${tilt(i,4)}`})).join("")}</div>
+  app.innerHTML = `<div class="print"><svg viewBox="0 0 1600 900" width="1600" height="900"><path id="arc" d="M440,812 Q800,912 1160,812" fill="none"/><path d="M120,700 Q800,1040 1480,700" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4"/><path d="M180,190 Q800,-150 1420,190" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3"/><image href="/brand/dice.svg" x="488" y="806" width="44" height="41" opacity=".6" transform="rotate(14 510 826)"/><image href="/brand/dice.svg" x="1068" y="806" width="44" height="41" opacity=".6" transform="rotate(-14 1090 826)"/><text font-family="Open Sans" font-weight="700" font-size="26" letter-spacing="12" fill="#d4b07a" opacity=".6"><textPath href="#arc" startOffset="50%" text-anchor="middle">THE GAMES ROOM</textPath></text></svg></div>${chips()}${deco()}<div class="table">${H.map(([r,s,e,l],i)=>courtCard({rank:r,s,emblem:e,logo:l,w:270,h:378,cls:(anim?"down ":"")+(i===0&&!anim?"focus":""),style:`--rk:30px;font-size:15px;${tilt(i,4)}`})).join("")}</div>
   <div class="cap" style="position:relative;z-index:2;margin-top:-6px"><div class="c">Party Games · 10 games</div><div class="d">Quick-fire trivia and game-show fun for friends and family.</div><div style="font-size:.8rem;color:rgba(247,243,234,.5);margin-top:8px">◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR</div></div>
   `;
 } else {
