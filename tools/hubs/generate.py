@@ -104,7 +104,7 @@ def drinking_games():
     g = "dg"
     d1, w1, _ = text("unb9", "DRINKING", 84, 320, 182, anchor="middle", maxw=560)
     d2, w2, _ = text("unb9", "GAMES", 104, 300, 280, track=.1, anchor="middle", maxw=420)
-    defs = glow(f"{g}-am", 8, "#b45cff", 3) + glow(f"{g}-tl", 8, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
+    defs = glow(f"{g}-am", 8, "#b45cff", 3) + glow(f"{g}-tl", 8, "#4fd8ff", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
     def neon(d, core, tube, f, cls):
         return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="7" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="2.2" stroke-linejoin="round"/></g>'
     k = .7  # cocktail scale
@@ -123,7 +123,7 @@ def drinking_games():
 @keyframes clink { 0%,70%,100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(5deg); } 90% { transform: rotate(0); } }
 """
     body = f'''{neon(d1, "#f6e9ff", "#b45cff", "am", "b1")}
-{neon(d2, "#e6fffb", "#3de3d0", "tl", "t1")}
+{neon(d2, "#e6fbff", "#4fd8ff", "tl", "t1")}
 <g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19*k)}" cy="{fmt(gy+10*k)}" r="3.6" fill="none" stroke="#8dff7a" stroke-width="2.2"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
 
