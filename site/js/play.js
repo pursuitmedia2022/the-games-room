@@ -5,6 +5,7 @@ import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
+import { pieceSvg } from "./lib/chesspieces.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -297,6 +298,61 @@ function ask(m) {
       fill.style.width = (l / m.ms) * 100 + "%";
       if (l <= 10_000) { callTxt.textContent = "Last bets, please!"; fill.parentNode.classList.add("low"); }
     }, () => {});
+  } else if (m.kind === "chess") {
+    // Chess: your colour at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
+    const files = "abcdefgh";
+    const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
+    const board = h("div", { class: "ck-board ch-board ch-phone", role: "grid", "aria-label": "Chess board" });
+    const note = h("p", { class: "explain" }, "Drag a piece to where it goes, or tap it then tap the square.");
+    let from = null, drag = null;
+    const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
+    const go = (a, b) => { const hit = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (hit < 0) return false; buzz(); answer(m.id, hit); return true; };
+    const sqAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".ch-phone .ck-sq");
+    const paint = () => {
+      const dests = from != null ? movesFrom(from).map(([mv]) => mv[1]) : [];
+      board.replaceChildren(...order.map((i, k) => {
+        const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
+        const sq = h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}${i === m.check ? " check" : ""}`,
+          "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)), html: p ? pieceSvg(p) : null },
+          k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null);
+        return sq;
+      }));
+    };
+    board.addEventListener("pointerdown", (e) => {
+      const sq = e.target.closest(".ck-sq"); if (!sq) return;
+      const i = Number(sq.dataset.i);
+      // A second tap on a highlighted square makes the move.
+      if (from != null && from !== i && sq.classList.contains("dest")) { go(from, i); return; }
+      if (!movesFrom(i).length) { if (from != null) { from = null; paint(); } return; }
+      from = i; paint();
+      const pc = board.querySelector(`.ck-sq[data-i="${i}"] .cpiece`);
+      const r = sq.getBoundingClientRect();
+      drag = { i, x0: e.clientX, y0: e.clientY, moved: false, pc, size: r.width };
+      board.setPointerCapture(e.pointerId);
+    });
+    board.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.moved = true;
+      if (drag.pc) { drag.pc.classList.add("lifted"); drag.pc.style.transform = `translate(${e.clientX - drag.x0}px, ${e.clientY - drag.y0 - drag.size * 0.4}px) scale(1.25)`; }
+      board.querySelectorAll(".ck-sq.over").forEach((x) => x.classList.remove("over"));
+      const t = sqAt(e.clientX, e.clientY - drag.size * 0.4);
+      if (t && t.classList.contains("dest")) t.classList.add("over");
+    });
+    const end = (e, ok) => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (ok && d.moved) {
+        const t = sqAt(e.clientX, e.clientY - d.size * 0.4);
+        if (t && go(d.i, Number(t.dataset.i))) return;
+        buzz(120);
+      }
+      if (d.moved) { from = null; paint(); } // dropped somewhere it can't go: the piece slides back
+    };
+    board.addEventListener("pointerup", (e) => end(e, true));
+    board.addEventListener("pointercancel", (e) => end(e, false));
+    screen(bar(), q, board, note);
+    paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
       h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));

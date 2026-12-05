@@ -78,6 +78,20 @@ for (const name of ["Ann", "Bea", "Cal"]) {
 await tv.keyboard.press("Escape");
 let phoneShots = 0;
 async function phoneTurn(ph, i) {
+  // Chess: drag one of your pieces to a square it can go to.
+  const can = ph.locator("#pad .ch-phone .ck-sq.can");
+  if (await can.count()) {
+    const from = can.nth(Math.floor(Math.random() * (await can.count())));
+    await from.click({ timeout: 500 }).catch(() => {});
+    const dests = ph.locator("#pad .ch-phone .ck-sq.dest");
+    const k = await dests.count();
+    if (!k) return;
+    const fb = await from.boundingBox(), tb = await dests.nth(Math.floor(Math.random() * k)).boundingBox();
+    if (!fb || !tb) return;
+    await ph.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2); await ph.mouse.down();
+    await ph.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2 + tb.height * 0.4, { steps: 6 }); await ph.mouse.up();
+    return;
+  }
   // Roulette: put a chip or two on the table, then lock in.
   const spots = ph.locator("#pad .rl-pboard .rspot");
   if (await spots.count()) {

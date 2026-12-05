@@ -389,3 +389,10 @@ body.has-ladder .rl-bowl { width: 250px; }
 .rl-ball { position: absolute; left: 50%; top: 50%; width: 5.4%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d0d0d0 60%, #888); box-shadow: 0 4px 5px rgba(0,0,0,.55); transition: opacity .3s; }
 .rl-shine { inset: -8%; border-radius: 50%; pointer-events: none; transform: translateZ(17px); background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 40%, rgba(0,0,0,.25)); -webkit-mask: radial-gradient(circle closest-side, transparent 85.8%, #000 86.2%); mask: radial-gradient(circle closest-side, transparent 85.8%, #000 86.2%); }
 @media (max-width: 900px) { .rl-bowl { width: 56vw; } }
+/* chess on the phone: drag a piece to its square */
+.ch-phone { --sq: min(calc((100vw - 36px) / 8), 7vh); margin: 8px auto; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ch-phone .ck-sq.can, .ch-phone .ck-sq.dest { cursor: pointer; }
+.ch-phone .ck-sq.can:not(.from) .cpiece { filter: drop-shadow(0 0 4px rgba(240,217,168,.75)); }
+.ch-phone .ck-sq.over { background: rgba(240,217,168,.55) !important; }
+.ch-phone .cpiece.lifted { z-index: 20; transition: none; filter: drop-shadow(0 10px 8px rgba(0,0,0,.6)); }
+.ch-phone .cpiece { pointer-events: none; }
