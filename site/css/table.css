@@ -70,8 +70,8 @@ body.menu main { max-width: none; padding: 0; }
 .tcap .c { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 1.75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .tcap .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .9rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .tcap .pbadge svg { height: .95em; width: auto; fill: currentColor; }
-.tcap .d { font-size: 1.6rem; color: rgba(247,243,234,.88); margin-top: 8px; }
-.tcap .hint { font-size: 1.15rem; color: rgba(247,243,234,.6); margin-top: 8px; }
+.tcap .d { display: none; }
+.tcap .hint { font-size: 1.15rem; color: #f7f3ea; margin-top: 8px; }
 .tcap .adult { display: inline-block; padding: 1px 8px; border: 1px solid var(--gold); border-radius: 99px; font-size: .7rem; letter-spacing: .08em; }
 
 /* ---------- hub page ---------- */
@@ -161,3 +161,26 @@ html .fr .fr-in { padding-top: 22px; }
 /* Coming-soon game logos carry a soft glow margin, so give them the card's full width. */
 .pcard.plain.soon .mid:has(img) { left: -3%; right: -3%; height: 72%; }
 .pcard.plain.soon .mid img + .soon-tag { margin-top: 0; }
+
+/* ---------- Final Reel lobby: same printed boxes as the other games, on the felt ---------- */
+.fr.fr-onfelt { background: transparent; }
+.fr.fr-onfelt .fr-wash { display: none; }
+html.fr-open body.globby .topbar { visibility: hidden; }
+html .fr.fr-onfelt .fr-in { max-width: none; padding-left: 0; padding-right: 0; padding-bottom: 0; }
+html .fr.fr-onfelt .fr-bar { margin-bottom: 0; }
+.fr-onfelt .intro-grid.globby { margin-top: max(22px, calc(15vh - 61px)); }
+html .fr .fr-lobby .fr-plist.two { display: grid; grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: none; }
+html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; background: rgba(0,0,0,.28); border-color: rgba(212,176,122,.28); }
+.fr-lobby .fr-prow.editing { grid-column: 1 / -1; }
+.fr-lobby .fr-prow.add { background: none; border-color: rgba(212,176,122,.35); }
+.fr-lobby .fr-picon { width: 48px; height: 48px; }
+.fr-lobby .fr-optlbl { margin-top: 8px; }
+.fr-lobby .fr-opts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; align-items: end; gap: 10px 26px; }
+.fr-lobby .fr-opt { display: grid; gap: 8px; padding: 0; border: 0; }
+.fr-lobby .fr-opt > span { font-size: .95rem; color: rgba(247,243,234,.7); }
+.fr-lobby .fr-seg { background: rgba(0,0,0,.3); white-space: nowrap; flex-wrap: nowrap; }
+.fr-lobby .fr-seg button { white-space: nowrap; }
+.fr-lobby .fr-opts { margin-top: 8px; }
+.fr-lobby .btn-row { display: flex; gap: 16px; grid-column: 1 / -1; margin-top: 10px; }
+.lobby-start.ghost { border-color: rgba(226,192,127,.5); color: rgba(242,213,142,.8); box-shadow: none; }
+@media (max-width: 1300px) { .fr-lobby .fr-opts { grid-template-columns: repeat(2, auto); } }
