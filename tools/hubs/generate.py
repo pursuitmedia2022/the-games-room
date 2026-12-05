@@ -260,8 +260,8 @@ L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
 def casino_games(script=None):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
-    d1, w1, _ = text("mont9", "CASINO", 156, 320, 236, track=.02, anchor="middle", maxw=600)
-    d2, w2, _ = text(script, "Games", {"vibes": 150, "allura": 160, "paris": 120}.get(script, 132), 352, 304, anchor="middle")
+    d1, w1, fs = text("mont9", "CASINO", 150, 320, 205, track=.02, anchor="middle", maxw=560)
+    d2, w2, _ = text("mont9", "GAMES", fs, 320, 334, track=.02, anchor="middle")
     step = 11.5
     def bulbs(id_, r, cls):
         return (f'<pattern id="{g}-{id_}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
@@ -270,7 +270,7 @@ def casino_games(script=None):
             + bulbs("p1", 4.5, "") + glow(f"{g}-gl", 6, "#ffb92e", 2)
             + lin(f"{g}-scr", [(0, "#fff3c4", None), (.45, "#f2c25a", None), (.7, "#a8742a", None), (1, "#f7d98a", None)], 0, 0, 0, 1)
             + shadow(f"{g}-sh", 4, 4, .7)
-            + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath>')
+            + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath><clipPath id="{g}-clip2"><path d="{d2}"/></clipPath>')
     def st(x, y, r):
         pts = []
         for k in range(10):
@@ -280,8 +280,15 @@ def casino_games(script=None):
     defs += glow(f"{g}-rd", 6, "#ff2b3a", 3) + glow(f"{g}-ye", 5, "#ffe14d", 2)
     def neon(d, core, tube, f, cls, w):
         return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="{w}" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="{w*.36:.1f}" stroke-linejoin="round"/></g>'
-    stars = (neon(st(320, 74, 28), "#ffe1e4", "#ff2b3a", "rd", "s1", 4.4) + neon(st(262, 88, 20), "#fff8cf", "#ffd23f", "ye", "s2", 3.8)
-             + neon(st(378, 88, 20), "#fff8cf", "#ffd23f", "ye", "s2", 3.8))
+    SUITP = {"c": "M50,8 C62,8 70,17 70,28 C70,33 68,37 65,40 C68,38 72,37 76,37 C87,37 96,46 96,57 C96,68 87,77 76,77 C68,77 61,72 57,66 L62,92 H38 L43,66 C39,72 32,77 24,77 C13,77 4,68 4,57 C4,46 13,37 24,37 C28,37 32,38 35,40 C32,37 30,33 30,28 C30,17 38,8 50,8Z",
+             "s": "M50,6 C90,40 96,62 78,74 C66,82 56,76 53,70 L60,94 H40 L47,70 C44,76 34,82 22,74 C4,62 10,40 50,6Z",
+             "h": "M50,92 C10,62 4,36 22,22 C36,12 48,20 50,32 C52,20 64,12 78,22 C96,36 90,62 50,92Z",
+             "d": "M50,6 Q66,34 88,50 Q66,66 50,94 Q34,66 12,50 Q34,34 50,6Z"}
+    def suit_neon(k, x, cls):
+        t = f'translate({x - 31},{14}) scale(.62)'
+        return (f'<g transform="{t}"><g class="{cls}"><path d="{SUITP[k]}" fill="none" stroke="#ff2b3a" stroke-width="10" stroke-linejoin="round" filter="url(#{g}-rd)"/>'
+                f'<path d="{SUITP[k]}" fill="none" stroke="#ffd6dc" stroke-width="3.6" stroke-linejoin="round"/></g></g>')
+    stars = "".join(suit_neon(k, 206 + i * 76, f"s{1 + i % 2}") for i, k in enumerate("cshd"))
     css = """
 .s1, .s2 { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .s2 { animation-delay: -1.2s; }
@@ -294,7 +301,8 @@ def casino_games(script=None):
     body = (f'<path d="{d1}" fill="#3a2608" opacity=".55"/>'
             f'<g class="glowon" filter="url(#{g}-gl)"><path d="{d1}" fill="url(#{g}-p1)"/></g>'
             f'<g clip-path="url(#{g}-clip)"><g class="sweep"><rect x="0" y="40" width="70" height="220" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
-            f'<path d="{d2}" fill="url(#{g}-scr)" filter="url(#{g}-sh)"/>'
+            f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g class="glowon" filter="url(#{g}-gl)"><path d="{d2}" fill="url(#{g}-p1)"/></g>'
+            f'<g clip-path="url(#{g}-clip2)"><g class="sweep" style="animation-delay:-1.7s"><rect x="0" y="180" width="70" height="200" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
             + stars)
     return svg("Casino Games", defs, css, body)
 
