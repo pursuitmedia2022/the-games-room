@@ -3,6 +3,7 @@ import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
+import { welcome } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
@@ -184,6 +185,8 @@ async function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+// First visit this session on the table: the curtains close on the welcome sign, then open on the home table.
+if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search)) welcome();
 
 /* Remote / arrow-key navigation: arrows move focus to the nearest control in that direction.
    Games that use ← and → themselves (Double Bill, Lie Detector) handle those keys first. */
