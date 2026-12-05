@@ -165,6 +165,36 @@ const OPTS = {
     ], W / 2, [14, 34, 34, 12]);
     return { vb: [0, 0, W, H + 4], s };
   } },
+  // Kevin round 2: just "The Games Room" with the dice to the left
+  F: { name: "Neon dice + gold wordmark", note: "The sign's neon dice on the left, THE GAMES ROOM in flat gold on one line.", build() {
+    let s = dice(0, 4, 92);
+    s += `<text x="118" y="78" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4" fill="#d4b07a">THE GAMES ROOM</text>`;
+    const w = 118 + measure(`<text font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4">THE GAMES ROOM</text>`);
+    return { vb: [-6, -4, w + 12, 100], s };
+  } },
+  G: { name: "Neon THE", note: "Neon dice, a small neon THE, then GAMES ROOM in flat gold, like the sign's mix of neon and gold.", build() {
+    let s = dice(0, 4, 92);
+    s += neon(122, 70, 34, "THE", { ls: 4 });
+    const tw = measure(`<text font-family="Open Sans" font-weight="800" font-size="34" letter-spacing="4">THE</text>`);
+    const gx = 122 + tw + 20;
+    s += gamesRoom(gx, 78, 76, "start", 4);
+    const w = gx + measure(`<text font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4">GAMES ROOM</text>`);
+    return { vb: [-6, -4, w + 12, 100], s };
+  } },
+  H: { name: "Gold dice", note: "Same wordmark with the dice in flat gold outline instead of neon, so it all reads as one colour.", build() {
+    let s = dice(0, 4, 92).replace("color:#bff7ef", "color:#d4b07a").replace(' filter="url(#nglow)"', "");
+    s += `<text x="118" y="78" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4" fill="#d4b07a">THE GAMES ROOM</text>`;
+    const w = 118 + measure(`<text font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4">THE GAMES ROOM</text>`);
+    return { vb: [-6, -4, w + 12, 100], s };
+  } },
+  I: { name: "In a bulb bar", note: "Neon dice + THE GAMES ROOM inside a thin marquee bar with chasing gold bulbs.", build() {
+    const inner = `<text font-family="Open Sans" font-weight="800" font-size="70" letter-spacing="4">THE GAMES ROOM</text>`;
+    const tw = measure(inner), cw = 86 + 26 + tw, W = cw + 200, H = 170;
+    let s = `<path d="${pill(6, 6, W - 12, H - 12)}" fill="url(#board)" stroke="url(#gold)" stroke-width="10"/>`;
+    s += bulbs(pill(28, 28, W - 56, H - 56), 28, 6, { colours: "g" });
+    s += row([(x) => dice(x, 42, 86), (x) => `<text x="${x}" y="110" font-family="Open Sans" font-weight="800" font-size="70" letter-spacing="4" fill="#d4b07a">THE GAMES ROOM</text>`], W / 2, 26);
+    return { vb: [0, 0, W, H], s };
+  } },
 };
 
 function svgOf(k, height, width) {
@@ -177,19 +207,19 @@ const bg = q.get("bg") || "felt";
 if (bg === "black") document.body.classList.add("black");
 const out = document.getElementById("out");
 document.fonts.load('40px "Pacifico"').then(() => document.fonts.load('800 40px "Open Sans"')).then(() => {
-  const k = q.get("opt");
+  const k = q.get("opt"); const only = q.get("only");
   if (k) {
     const o = OPTS[k];
     out.innerHTML = `<div class="sheet"><p class="title">${k} · ${o.name} · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${o.note}</p>
-      <div class="lbl">In the top bar (64px tall)</div>
-      <div class="hdr"><div class="l">${svgOf(k, k === "B" ? 46 : 64)}<span class="sep"></span><span class="game">ONE TAKE</span></div><div class="btns"><i></i><i></i><i></i></div></div>
+      <div class="lbl">In the top bar (${k === "B" ? 46 : "FGH".includes(k) ? 44 : 64}px tall)</div>
+      <div class="hdr"><div class="l">${svgOf(k, k === "B" ? 46 : "FGH".includes(k) ? 44 : 64)}<span class="sep"></span><span class="game">ONE TAKE</span></div><div class="btns"><i></i><i></i><i></i></div></div>
       <div class="lbl">As a banner (1200px wide)</div>
       <div class="banner">${svgOf(k, 0, 1200)}</div>
       <div class="lbl">Small (34px tall)</div>
       <div class="row">${svgOf(k, 34)}</div></div>`;
   } else {
-    out.innerHTML = `<div class="sheet all"><p class="title">Landscape logo options · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">Five ways to turn the welcome sign into a thin horizontal strip.</p>` +
-      Object.keys(OPTS).map((k) => `<div class="opt"><h3>${k} · ${OPTS[k].name}</h3>${svgOf(k, 0, k === "C" ? 560 : k === "B" ? 1100 : 1100)}</div>`).join("") + `</div>`;
+    out.innerHTML = `<div class="sheet all"><p class="title">Landscape logo options · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${only ? 'The neon dice on the left and THE GAMES ROOM on one line.' : 'Five ways to turn the welcome sign into a thin horizontal strip.'}</p>` +
+      (only ? only.split('') : Object.keys(OPTS)).map((k) => `<div class="opt"><h3>${k} · ${OPTS[k].name}</h3>${svgOf(k, 0, k === "C" ? 560 : "FGH".includes(k) ? 760 : 1100)}</div>`).join("") + `</div>`;
   }
   document.body.dataset.ready = "1";
 });
