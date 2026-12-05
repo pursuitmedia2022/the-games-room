@@ -208,13 +208,21 @@ function wordmark3(x, base) {
     w: 118 + thew + 22 + measure(`<text font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4">GAMES ROOM</text>`) };
 }
 function ribbonLogo(board) {
-  const m = wordmark3(0, 0), pad = 46, W = m.w + pad * 2, H = board ? 176 : 150, cy = H / 2;
+  const m = wordmark3(0, 0), pad = board === "rim" ? 58 : 46, W = m.w + pad * 2, H = board ? 176 : 150, cy = H / 2;
   let s = "";
   if (board) s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="18" fill="${board === "rim" ? "none" : "url(#board)"}" stroke="url(#gold)" stroke-width="8"/>`;
   const iy = board ? 26 : 10;
   // open rows: drop the left end bulb and centre the rest so both ends sit the same distance from the rim (Kevin)
   const row2 = (y) => bulbs(`M${pad - 10},${y} L${W - pad + 10},${y}`, 26, 5.5, { colours: "g", offset: 0.5 });
-  s += row2(iy) + row2(H - iy);
+  if (board === "rim") {
+    // Kevin: one continuous loop of bulbs round the inside of the rim
+    const x0 = 26, y0 = iy, x1 = W - 26, y1 = H - iy, C = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    // a bulb on every corner, each side split evenly, so the loop is symmetrical
+    C.forEach(([ax, ay], k) => {
+      const [bx, by] = C[(k + 1) % 4], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 26));
+      for (let t = 0; t < n; t++) { const x = ax + ((bx - ax) * t) / n, y = ay + ((by - ay) * t) / n; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" class="bulb g" filter="url(#bglow)"/>`; }
+    });
+  } else s += row2(iy) + row2(H - iy);
   s += wordmark3(pad, cy + 27).s;
   return { vb: [0, 0, W, H], s };
 }
