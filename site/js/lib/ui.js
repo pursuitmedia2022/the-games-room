@@ -101,7 +101,6 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
 
 /** Result panel. Records the score and offers Play again. */
 export function confetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const colors = ["--game-1", "--game-2", "--game-3", "--game-4", "--game-5", "--game-7"];
   const box = h("div", { class: "confetti", "aria-hidden": "true" },
     Array.from({ length: 80 }, () => h("i", { style: {

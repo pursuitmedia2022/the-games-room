@@ -8,7 +8,8 @@ import { RIGHT, WRONG, setEscape } from "./fx-shows.js";
 const PREF = "sound";
 export const soundOn = () => getPref(PREF, "1") !== "0";
 export function setSound(on) { setPref(PREF, on ? "1" : "0"); window.dispatchEvent(new Event("gamesroom:sound")); }
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
+const reduced = () => false;
 
 /* ---------------- sound ---------------- */
 let AC = null, MASTER = null, NOISE = null;

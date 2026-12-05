@@ -15,6 +15,7 @@ export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30
 export { colour };
 const CHIPS = [10, 25, 50, 100];
 const BET_MS = 60_000;
+const SOLO_MS = 45_000; // solo betting clock; press Spin to go early
 const staked = (p) => [...p.bets.values()].reduce((a, b) => a + b, 0);
 
 // The wheel, drawn with depth: a wooden bowl, shaded pockets with gold frets and a raised centre with a gold handle.
@@ -42,40 +43,55 @@ export function wheelSvg() {
   });
   s += `<circle cx="100" cy="100" r="86" fill="url(#rwNum)"/><circle cx="100" cy="100" r="70" fill="none" stroke="#c9a466" stroke-width=".8"/><circle cx="100" cy="100" r="57.5" fill="none" stroke="#e2c07f" stroke-width="1.4"/>
    <circle cx="100" cy="100" r="57" fill="url(#rwCone)"/><circle cx="100" cy="100" r="40" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/><circle cx="100" cy="100" r="22" fill="#000" fill-opacity=".25"/>`;
-  for (let k = 0; k < 2; k++) {
-    const [x, y] = pt(k * 90 + 20, 34), [x2, y2] = pt(k * 90 + 200, 34);
-    s += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" transform="translate(2.5 3)"/><line x1="${f(x)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y2)}" stroke="url(#rwArm)" stroke-width="3.4" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="url(#rwKnob)"/><circle cx="${f(x2)}" cy="${f(y2)}" r="3.4" fill="url(#rwKnob)"/>`;
-  }
-  return s + `<circle cx="102" cy="103" r="11" fill="#000" fill-opacity=".35"/><circle cx="100" cy="100" r="10.5" fill="url(#rwKnob)"/><circle cx="100" cy="100" r="4" fill="#fff8e0" fill-opacity=".7"/></svg>`;
+  return s + `</svg>`;
 }
 
 const LAST_MS = 10_000;
 
-/** The bowl on the TV: wheel, shine, and the ball on its own orbit so it can run the other way and drop into a pocket. */
+/** The cross handle on top of the turret, drawn flat; it's lifted above the wheel in 3D. */
+const HANDLE = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rwArm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0c8"/><stop offset="50%" stop-color="#c9a466"/><stop offset="100%" stop-color="#7a5a28"/></linearGradient><radialGradient id="rwKnob2" cx="38%" cy="32%" r="70%"><stop offset="0%" stop-color="#fff3d1"/><stop offset="40%" stop-color="#e2c07f"/><stop offset="100%" stop-color="#8a6a32"/></radialGradient></defs>
+  <path d="M100,62 V138 M62,100 H138" stroke="url(#rwArm2)" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="62" r="5" fill="url(#rwKnob2)"/><circle cx="100" cy="138" r="5" fill="url(#rwKnob2)"/><circle cx="62" cy="100" r="5" fill="url(#rwKnob2)"/><circle cx="138" cy="100" r="5" fill="url(#rwKnob2)"/><circle cx="100" cy="100" r="11" fill="url(#rwKnob2)"/><circle cx="97" cy="97" r="4" fill="#fff8e0" fill-opacity=".8"/></svg>`;
+const IDLE_MS = 14_000; // one slow turn of the wheel while bets go down
+
+/**
+ * The bowl on the TV, built in real 3D (Kevin: "less flat"): a thick wooden body, a raised wooden lip round the
+ * ball track, the pocket wheel, a stepped gold turret in the middle with the cross handle on top, and the ball on
+ * its own orbit so it can run the other way and drop into a pocket. The whole bowl is tilted towards you.
+ */
 function bowlEl() {
   const disc = h("div", { class: "rl-disc" }); disc.innerHTML = wheelSvg();
+  const handle = h("div", { class: "rl-handle" }); handle.innerHTML = HANDLE;
+  const turret = h("div", { class: "rl-turret" }, ...Array.from({ length: 7 }, (_, k) => h("i", { style: { "--k": k } })), handle);
+  const spinner = h("div", { class: "rl-spinner" }, disc, turret);
   const ball = h("div", { class: "rl-ball" });
   const orbit = h("div", { class: "rl-orbit" }, ball);
-  const el = h("div", { class: "rl-bowl" }, h("div", { class: "rl-rim" }), h("div", { class: "rl-track" }), disc, h("div", { class: "rl-shine" }), orbit);
-  let wa = 0, ba = -60;
-  const put = () => { disc.style.transform = `rotate(${wa}deg)`; orbit.style.transform = `rotate(${ba}deg)`; };
-  const radius = (k) => `translate(-50%, -50%) translateY(${-(el.offsetWidth / 2) * k}px)`;
-  ball.style.transform = radius(0.925);
+  const body = Array.from({ length: 9 }, (_, k) => h("i", { class: "rl-body", style: { "--k": k } }));
+  const lip = Array.from({ length: 6 }, (_, k) => h("i", { class: "rl-lip", style: { "--k": k } }));
+  const el = h("div", { class: "rl-bowl" }, ...body, h("div", { class: "rl-rim" }), ...lip, spinner, orbit, h("div", { class: "rl-shine" }));
+  let wa = 0, ba = -60, idle = null;
+  const put = () => { spinner.style.transform = `rotate(${wa}deg)`; orbit.style.transform = `rotate(${ba}deg)`; };
+  const radius = (k) => `translate(-50%, -50%) translateY(${-(el.offsetWidth / 2) * k}px) translateZ(4px)`;
+  const stopIdle = () => { if (!idle) return; wa += ((idle.currentTime || 0) / IDLE_MS) * 360; idle.cancel(); idle = null; put(); };
   put();
   return {
     el,
+    /** The wheel keeps turning slowly while everyone bets; the ball is out of the wheel. */
+    idle() {
+      stopIdle(); ball.style.opacity = "0";
+      idle = spinner.animate([{ transform: `rotate(${wa}deg)` }, { transform: `rotate(${wa + 360}deg)` }], { duration: IDLE_MS, iterations: Infinity });
+    },
     /** Spin the wheel one way and the ball the other, landing the ball in pocket n. Resolves when it settles. */
     async spin(n, ms = 7000) {
+      stopIdle();
       const seg = 360 / 37, i = WHEEL.indexOf(n);
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const w1 = wa + 360 * 2 + Math.random() * 360;
       const pocket = ((w1 + i * seg) % 360 + 360) % 360;
       const b1 = ba - 360 * 5 - (((ba - pocket) % 360) + 360) % 360;
+      ball.style.opacity = "1";
       ball.style.transform = radius(0.925);
-      if (reduce) { wa = w1; ba = b1; put(); ball.style.transform = radius(0.64); return; }
       const opts = { duration: ms, fill: "forwards" };
       const anims = [
-        disc.animate([{ transform: `rotate(${wa}deg)` }, { transform: `rotate(${w1}deg)` }], { ...opts, easing: "cubic-bezier(.2,.5,.3,1)" }),
+        spinner.animate([{ transform: `rotate(${wa}deg)` }, { transform: `rotate(${w1}deg)` }], { ...opts, easing: "cubic-bezier(.2,.5,.3,1)" }),
         orbit.animate([{ transform: `rotate(${ba}deg)` }, { transform: `rotate(${b1}deg)` }], { ...opts, easing: "cubic-bezier(.12,.55,.2,1)" }),
         ball.animate([
           { transform: radius(0.925), offset: 0 }, { transform: radius(0.925), offset: 0.55 },
@@ -88,8 +104,6 @@ function bowlEl() {
       wa = w1; ba = b1; put(); ball.style.transform = radius(0.64);
       anims.forEach((a) => a.cancel());
     },
-    /** The dealer lifts the ball back out onto the track for the next spin. */
-    reset() { ball.style.transform = radius(0.925); },
   };
 }
 
@@ -131,7 +145,7 @@ export default async function play(root, game) {
   const seats = h("div", { class: "rl-seats" });
   const room = h("div", { class: "rl-room" + (partyMode ? " party" : "") },
     h("div", { class: "rl-left" }, bowl.el, hist),
-    h("div", { class: "rl-right" }, h("div", { class: "rl-top" }, dealer.el, partyMode ? clock.el : null), boardBox, acts),
+    h("div", { class: "rl-right" }, h("div", { class: "rl-top" }, dealer.el, clock.el), boardBox, acts),
     seats);
 
   while (round < ROUNDS && inPlay(players).length && life.alive) {
@@ -143,7 +157,7 @@ export default async function play(root, game) {
     let win = null;
     hist.replaceChildren(...history.slice(-8).reverse().map((n) => h("span", { class: colour(n) }, n)));
     ui.body.replaceChildren(room);
-    if (round > 1) bowl.reset();
+    bowl.idle();
     const chipsOnTable = () => {
       const m = new Map();
       for (const p of table) for (const [id, amt] of p.bets) { if (!m.has(id)) m.set(id, []); m.get(id).push({ c: `var(${p.color})`, amt }); }
@@ -169,7 +183,8 @@ export default async function play(root, game) {
     // ---- bets ----
     dealer.say("Place your bets", partyMode ? "Drag your chips onto the table on your phone." : "Pick a chip, then tap the table.");
     if (me) {
-      await new Promise((resolve) => {
+      await new Promise((res) => {
+        let resolve = res;
         const chipRow = h("div", { class: "rl-chips", role: "group", "aria-label": "Chip value" });
         const spin = h("button", { class: "btn tg-btn", disabled: true, onclick: () => resolve() }, "Spin");
         const clear = h("button", { class: "btn tg-btn alt", onclick: () => { me.bets.clear(); refresh(); } }, "Clear bets");
@@ -179,6 +194,18 @@ export default async function play(root, game) {
         acts.replaceChildren(chipRow, h("div", { class: "tg-actions" }, clear, spin));
         refresh();
         boardBox.querySelector(".rspot")?.focus({ preventScroll: true });
+        // The same countdown and dealer calls as a party game; when the clock runs out the wheel spins anyway.
+        clock.el.classList.remove("off");
+        const t0 = performance.now();
+        const iv = setInterval(() => {
+          const left = SOLO_MS - (performance.now() - t0);
+          clock.set(left, SOLO_MS);
+          if (left <= LAST_MS) dealer.say("Last bets, please!", "Press Spin when you're ready, or the wheel goes anyway.");
+          if (left <= 0 || !life.alive) resolve();
+        }, 200);
+        clock.set(SOLO_MS, SOLO_MS);
+        const done = resolve;
+        resolve = () => { clearInterval(iv); clock.el.classList.add("off"); done(); };
         window.addEventListener("gamesroom:leave", () => resolve(), { once: true });
       });
     } else {

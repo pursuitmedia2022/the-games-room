@@ -135,7 +135,8 @@ function sndFanfare() {
 }
 
 /* ---------- celebrations ---------- */
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
+const reduced = () => false;
 function cheerWord(txt, ms, sub, badge) {
   const w = document.createElement("div");
   w.className = "fr-cheer" + (badge ? " congrats" : "");
