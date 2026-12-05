@@ -10,6 +10,7 @@ import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound } from "../lib/fx.js";
+import { curtain } from "../lib/curtain.js";
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
@@ -141,32 +142,17 @@ function cheerWord(txt, ms, sub, badge) {
   setTimeout(() => w.classList.add("out"), ms - 300);
   setTimeout(() => w.remove(), ms);
 }
-/* Theatre curtains close, something happens behind them, then they open. */
-function curtain(during) {
-  if (reduced()) { during(); return; }
-  let el = document.getElementById("fr-curtain");
-  if (!el) {
-    el = document.createElement("div"); el.id = "fr-curtain"; el.className = "fr-curtain"; el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div>';
-    document.body.append(el);
-  }
-  el.className = "fr-curtain on";
-  void el.offsetWidth;
-  el.classList.add("closing");
-  setTimeout(() => {
-    Promise.resolve(during()).then(() => {
-      el.classList.remove("closing"); el.classList.add("closed"); void el.offsetWidth;
-      el.classList.remove("closed"); el.classList.add("opening");
-      setTimeout(() => { el.className = "fr-curtain"; }, 1100);
-    });
-  }, 1000);
-}
 function congrats(cat, name) {
-  curtain(() => {
+  curtain({ during: () => {
     sndFanfare();
     cheerWord("", 2600, `${name} piece won`, `<i class="fr-cbadge" style="background:${cat.color}">${icon(cat.id, "rgba(10,10,12,.85)", cat.color)}</i>`);
     return new Promise((r) => setTimeout(r, 2200));
-  });
+  } });
+}
+/* Category reveal: the curtains close on the category's badge, then open on the question. */
+function catBadge(cat, sub) {
+  const b = `<span class="cat-badge" style="--c:${cat.color}"><svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(cat.id, "#111", cat.color)}</svg>${esc(cat.name)}</span>`;
+  return b + (sub ? `<div class="curtain-sub">${esc(sub)}</div>` : "");
 }
 
 /* ---------- the game ---------- */
@@ -466,7 +452,8 @@ export default function play(root, game) {
     G.landing = { piece: sp.t === "piece", fin: sp.t === "piece" && full };
     const cat = CATS[sp.c];
     toast(`<i class="fr-dot" style="background:${cat.color}"></i>${esc(cat.name)}${G.landing.fin ? " · Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? " · Piece question" : ""}`);
-    later(() => { UI.bstate = "roll"; ask(cat.id); }, 900);
+    const sub = G.landing.fin ? "Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? "For the piece" : "";
+    later(() => curtain({ show: catBadge(cat, sub), hold: 1100, during: () => { if (UI.alive) { UI.bstate = "roll"; ask(cat.id); } } }), 500);
   }
 
   /* Question */
@@ -658,7 +645,7 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    renderBoard();
+    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) renderBoard(); } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.

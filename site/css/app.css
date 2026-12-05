@@ -444,3 +444,26 @@ body.home main { padding-bottom: 28px; }
   body.home .grid.shelf .card p { font-size: clamp(.85rem, .95vw, 1.05rem); }
   body.home .grid.shelf .card .best { font-size: clamp(.8rem, .85vw, 1rem); }
 }
+
+/* Theatre curtains (from The Collection), see js/lib/curtain.js */
+.curtain { position: fixed; inset: 0; z-index: 190; pointer-events: none; visibility: hidden; overflow: hidden; }
+.curtain.on { visibility: visible; pointer-events: auto; }
+.curtain .stage { position: absolute; inset: 0; background: #120408; opacity: 0; transition: opacity .45s; }
+.curtain.closing .stage, .curtain.closed .stage { opacity: 1; }
+.curtain.opening .stage { opacity: 0; transition-delay: .2s; }
+.curtain .panel { position: absolute; top: -22%; bottom: -10%; width: 54%; will-change: transform; }
+.curtain .left { left: 0; transform-origin: 0 0; transform: translate3d(-108%, -12%, 0) rotate(10deg); }
+.curtain .right { right: 0; transform-origin: 100% 0; transform: translate3d(108%, -12%, 0) rotate(-10deg); }
+.curtain .velvet { position: absolute; inset: 0; background: linear-gradient(rgba(255,214,170,.16) 0%, transparent 20%, rgba(0,0,0,.12) 62%, rgba(0,0,0,.48) 100%), repeating-linear-gradient(90deg, #24040a 0, #3f0812 8px, #6e101e 14px, #a3182e 20px, #c41e3a 24px, #8a1426 30px, #4a0a14 38px, #24040a 44px); }
+.curtain .edge { position: absolute; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 3px, #b8924e 3px, #b8924e 7px, #f6e7c2 7px, #f6e7c2 9px, #8a6a30 9px, #8a6a30 13px); }
+.curtain .left .edge { right: -2%; }
+.curtain .right .edge { left: -2%; }
+.curtain.closing .left, .curtain.closed .left, .curtain.closing .right, .curtain.closed .right { transform: translate3d(0,0,0) rotate(0); transition: transform .98s cubic-bezier(.62,.02,.18,1); }
+.curtain.opening .left { transform: translate3d(-108%, -12%, 0) rotate(10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
+.curtain.opening .right { transform: translate3d(108%, -12%, 0) rotate(-10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
+.curtain .show { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; text-align: center; opacity: 0; transform: scale(.85); transition: opacity .35s, transform .45s cubic-bezier(.2,1.4,.4,1); }
+.curtain.showing .show { opacity: 1; transform: none; }
+.curtain.opening .show { opacity: 0; transform: scale(1.05); transition-duration: .25s; }
+.curtain .show img.curtain-logo { width: min(560px, 70vw); height: auto; border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.7); }
+.curtain .show .cat-badge { font-size: clamp(1.4rem, 3.4vw, 3rem); padding: .55em 1.4em .55em 1.05em; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+.curtain .show .curtain-sub { font-size: clamp(1.1rem, 2vw, 1.7rem); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #f6e7c2; text-shadow: 0 2px 12px rgba(0,0,0,.9); }

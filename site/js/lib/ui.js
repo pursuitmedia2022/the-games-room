@@ -1,6 +1,7 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
-import { SUBJECTS } from "../data/subjects.js";
+import { SUBJECTS, subjectBadge } from "../data/subjects.js";
+import { curtain } from "./curtain.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
 
@@ -67,9 +68,14 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
       subjects ? h("div", { class: "meta" }, "Pick a subject") : null,
       chips,
       h("div", { class: "btn-row" },
-        h("button", { class: "btn", autofocus: true, onclick: () => {
+        h("button", { class: "btn", autofocus: true, onclick: (e) => {
+          e.currentTarget.disabled = true;
           if (subjects) setPref("subject:" + game.id, chosen);
-          resolve(chosen);
+          curtain({
+            show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
+              subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
+            during: () => resolve(chosen),
+          });
         } }, "Start"))), aside));
   });
 }
