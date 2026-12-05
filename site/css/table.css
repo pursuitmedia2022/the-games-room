@@ -66,8 +66,8 @@ body.menu main { max-width: none; padding: 0; }
 .table-home { --cw: min(16.9vw, 30vh); display: flex; flex-direction: column; align-items: center; min-height: calc(100vh - 110px); }
 .table-home .deal { display: flex; justify-content: center; align-items: center; gap: 3.5vw; margin-top: calc(5vh + 18px); padding: 30px 0 10px; }
 .tcap { text-align: center; margin: 4vh 0 0; padding: 0 24px; min-height: 7.5em; }
-.tcap .c { display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; font-size: 1.4rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-.tcap .pbadge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 12px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: 1.1rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.tcap .c { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 1.75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.tcap .pbadge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 12px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: 1.2rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .tcap .pbadge svg { height: 1.05em; width: auto; fill: currentColor; }
 .tcap .d { font-size: 1.6rem; color: rgba(247,243,234,.88); margin-top: 8px; }
 .tcap .hint { font-size: 1.15rem; color: rgba(247,243,234,.6); margin-top: 8px; }
