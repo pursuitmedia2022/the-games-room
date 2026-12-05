@@ -146,8 +146,7 @@ def _even(pts, n):
         out.append((ax + (bx-ax)*t, ay + (by-ay)*t))
     return out
 
-@hub
-def casino_games():
+def casino_games_sign():
     g = "cs"
     # A wide diamond like the classic welcome sign: points left and right, a shallow peak top and bottom,
     # gently bowed edges and rounded corners (a thick round-joined gold stroke).
@@ -196,6 +195,91 @@ def casino_games():
 <path d="{dr}" fill="#e2c07f"/>
 <g filter="url(#{g}-sh)">{discs}</g>'''
     return svg("Casino Games", defs, css, out)
+
+
+# 4b. Casino Games, neon marquee (Kevin 2026-12-05, after the welcome sign took the diamond look): CASINO in red neon
+# inside a teal box and a purple frame, red bulb rows either side, twinkling yellow and red neon stars, GAMES below.
+L.FONTS["mont4"] = L.F("montserrat", "montserrat-latin-400-normal.woff")
+L.FONTS["mont6"] = L.F("montserrat", "montserrat-latin-600-normal.woff")
+def casino_games_neon():
+    g = "cn"
+    d1, w1, _ = text("mont4", "CASINO", 82, 320, 212, track=.04, anchor="middle", maxw=330)
+    d2, w2, _ = text("mont6", "GAMES", 30, 320, 316, track=.34, anchor="middle")
+    defs = (glow(f"{g}-rd", 7, "#ff2b3a", 3) + glow(f"{g}-pu", 6, "#a64dff", 3) + glow(f"{g}-tl", 6, "#2ee6d6", 3)
+            + glow(f"{g}-ye", 5, "#ffe14d", 2) + glow(f"{g}-dt", 4, "#ff2b3a", 2))
+    def neon(d, core, tube, f, cls="", w=6):
+        return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="{w*.36:.1f}" stroke-linejoin="round" stroke-linecap="round"/></g>'
+    def rrect(x, y, w, h, r):
+        return f"M{x+r},{y} H{x+w-r} Q{x+w},{y} {x+w},{y+r} V{y+h-r} Q{x+w},{y+h} {x+w-r},{y+h} H{x+r} Q{x},{y+h} {x},{y+h-r} V{y+r} Q{x},{y} {x+r},{y}Z"
+    def st(x, y, r):
+        pts = []
+        for k in range(10):
+            a = -math.pi/2 + k*math.pi/5; rr = r if k % 2 == 0 else r*.45
+            pts.append(f"{fmt(x+rr*math.cos(a))},{fmt(y+rr*math.sin(a))}")
+        return "M" + " L".join(pts) + "Z"
+    frame = neon(rrect(96, 126, 448, 140, 16), "#f1dcff", "#a64dff", "pu", "fr", 6)
+    box = neon(rrect(116, 144, 408, 104, 10), "#d9fffb", "#2ee6d6", "tl", "bx", 5)
+    word = neon(d1, "#ffe1e4", "#ff2b3a", "rd", "cs", 5)
+    games = neon(d2, "#fff8cf", "#ffd23f", "ye", "gm", 3.4)
+    stars = (neon(st(320, 84, 26), "#ffe1e4", "#ff2b3a", "rd", "s1", 4) + neon(st(268, 96, 19), "#fff8cf", "#ffd23f", "ye", "s2", 3.6)
+             + neon(st(372, 96, 19), "#fff8cf", "#ffd23f", "ye", "s2", 3.6))
+    dots = []
+    for i in range(7):
+        x = 64 + i * 26 if i < 4 else 0
+    xs_l = [70, 98]; xs = []
+    # bulb rows: a ring of dots round the frame, left and right of the stars
+    ring = []
+    for i in range(6): ring.append((66, 132 + i * 25.6))
+    for i in range(6): ring.append((574, 132 + i * 25.6))
+    for i in range(6): ring.append((84 + i * 26, 108)); ring.append((556 - i * 26, 108))
+    for i in range(6): ring.append((84 + i * 26, 286)); ring.append((556 - i * 26, 286))
+    for j, (x, y) in enumerate(ring):
+        dots.append(f'<circle class="dt" style="animation-delay:{-(j % 3) * .3:.1f}s" cx="{fmt(x)}" cy="{fmt(y)}" r="5.2" fill="none" stroke="#ff2b3a" stroke-width="3.4" filter="url(#{g}-dt)"/>')
+    css = """
+.cs { animation: flick 4.6s linear infinite; }
+@keyframes flick { 0%,30%,33%,35%,70%,72%,100% { opacity: 1; } 31%,34%,71% { opacity: .25; } }
+.fr, .bx { animation: hum 3.2s ease-in-out infinite; }
+.bx { animation-delay: -1.6s; }
+@keyframes hum { 0%,100% { opacity: 1; } 50% { opacity: .82; } }
+.dt { animation: chase .9s steps(1) infinite; }
+@keyframes chase { 0% { opacity: 1; } 66% { opacity: .28; } }
+.s1, .s2 { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.s2 { animation-delay: -1.2s; }
+@keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.9); } }
+"""
+    body = "".join(dots) + frame + box + word + stars + games
+    return svg("Casino Games", defs, css, body)
+
+
+# 4c. Casino Games, marquee bulbs (Kevin 2026-12-05): CASINO spelled in gold lightbulbs that twinkle, "Games" in a
+# gold script swung across the bottom of it. Neon box version: casino_games_neon().
+@hub
+def casino_games():
+    g = "cb"
+    d1, w1, _ = text("mont9", "CASINO", 156, 320, 236, track=.02, anchor="middle", maxw=600)
+    d2, w2, _ = text("tail", "Games", 132, 352, 300, anchor="middle", skew=-.08)
+    d3, w3, _ = text("mont6", "THE GAMES ROOM", 22, 320, 92, track=.3, anchor="middle")
+    step = 11.5
+    def bulbs(id_, r, cls):
+        return (f'<pattern id="{g}-{id_}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
+                f'<circle class="{cls}" cx="{step/2}" cy="{step/2}" r="{r}" fill="url(#{g}-bulb)"/></pattern>')
+    defs = (f'<radialGradient id="{g}-bulb" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd970"/><stop offset="1" stop-color="#b07a22"/></radialGradient>'
+            + bulbs("p1", 4.5, "") + glow(f"{g}-gl", 6, "#ffb92e", 2)
+            + lin(f"{g}-scr", [(0, "#fff3c4", None), (.45, "#f2c25a", None), (.7, "#a8742a", None), (1, "#f7d98a", None)], 0, 0, 0, 1)
+            + shadow(f"{g}-sh", 4, 4, .7)
+            + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath>')
+    css = """
+.glowon { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .8; } }
+.sweep { animation: sweep 3.4s ease-in-out infinite; }
+@keyframes sweep { 0% { transform: translateX(-160px); } 60%,100% { transform: translateX(640px); } }
+"""
+    body = (f'<path d="{d1}" fill="#3a2608" opacity=".55"/>'
+            f'<g class="glowon" filter="url(#{g}-gl)"><path d="{d1}" fill="url(#{g}-p1)"/></g>'
+            f'<g clip-path="url(#{g}-clip)"><g class="sweep"><rect x="0" y="40" width="70" height="220" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
+            f'<path d="{d2}" fill="url(#{g}-scr)" stroke="#5a3a10" stroke-width="1.4" filter="url(#{g}-sh)"/>'
+            f'<path d="{d3}" fill="#f2d58e"/>')
+    return svg("Casino Games", defs, css, body)
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
