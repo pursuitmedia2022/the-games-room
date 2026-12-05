@@ -2,6 +2,7 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
+import { curtain } from "./lib/curtain.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 
@@ -52,13 +53,19 @@ async function route() {
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (!game) return hub();
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
-  const mod = await game.load();
-  if (mine !== session) return;
-  document.body.classList.remove("home");
-  setCrumb(game.name);
-  document.title = `${game.name} · ${BRAND.name}`;
-  mod.default(app, game);
-  window.scrollTo(0, 0);
+  const open = async () => {
+    const mod = await game.load();
+    if (mine !== session) return;
+    document.body.classList.remove("home");
+    setCrumb(game.name);
+    document.title = `${game.name} · ${BRAND.name}`;
+    mod.default(app, game);
+    window.scrollTo(0, 0);
+  };
+  // From the home screen, the curtains close on the game's logo while it loads, then open into the game.
+  if (document.body.classList.contains("home") && game.logo)
+    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 900, during: open });
+  else await open();
 }
 window.addEventListener("hashchange", route);
 route();
