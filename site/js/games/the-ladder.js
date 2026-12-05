@@ -19,10 +19,9 @@ export default async function play(root, game) {
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: [
-      "10 questions, each harder and worth more. The top rung is worth 1,000.",
-      "After each right answer, bank your points and walk away, or climb.",
-      "Get one wrong and you fall back to the safe rung (100), or to zero if you're below it.",
-      "30 seconds per question.",
+      "10 questions, 30 seconds each, every rung worth more, up to 1,000.",
+      "After a right answer, bank your points or climb.",
+      "Get one wrong and you drop to the safe rung (100), or to zero.",
     ],
   });
   if (!life.alive) return;

@@ -29,6 +29,6 @@ export const GAMES = [
     blurb: "Nobody knows the exact number, so get closest to score big.",
     load: () => import("./close-call.js") },
   { id: "the-ladder", kind: "Risk it all · solo or party", logo: "/brand/games/the-ladder.svg", name: "The Ladder", emoji: "🪜", group: "new", color: "--game-8",
-    blurb: "Climb for bigger points, then bank them or risk them on the next rung.",
+    blurb: "Climb for bigger points, then bank them or risk them.",
     load: () => import("./the-ladder.js") },
 ];

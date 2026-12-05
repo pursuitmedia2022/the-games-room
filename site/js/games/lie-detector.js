@@ -16,7 +16,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   const subject = await intro(ui.body, game, {
     subjects: true,
-    rules: ["Is each claim the truth, or a lie? 8 seconds each.", "You have three lives. A wrong answer or running out of time costs one.", "Answer fast for up to 50 points.", "On a keyboard or remote: ← for Truth, → for Lie."],
+    rules: ["Is each claim the truth or a lie? 8 seconds each, ← for Truth and → for Lie on a remote.", "You have three lives. A wrong answer or running out of time costs one.", "Answer fast for up to 50 points."],
   });
   if (!life.alive) return;
   const players = gamePlayers();
