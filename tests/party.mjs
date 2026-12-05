@@ -5,7 +5,8 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const GAMES = ["one-take", "picture-this", "lie-detector", // Final Reel: tests/reel-party below
+const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
+const GAMES = ONLY || ["one-take", "picture-this", "lie-detector", // Final Reel: tests/reel-party below
   "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
@@ -97,7 +98,7 @@ for (const id of GAMES) {
 }
 
 // Final Reel: the phones are the players. Each rolls, picks a way and answers on their own phone.
-{
+if (!ONLY || ONLY.includes("final-reel")) {
   await tv.goto(`${base}/#/final-reel`);
   await tv.waitForSelector(".fr-setup");
   const rows = await tv.locator(".fr-prow:not(.add)").count();

@@ -99,7 +99,7 @@ export default async function play(root, game) {
       if (party) phoneWait(`${p.name} is spinning…`);
       const res = await choose([p], acts, { q: "Pick your stake and spin", ms: party ? 30_000 : 0,
         buttons: STAKES.filter((s) => s <= p.score).map((s) => ({ id: String(s), label: `Spin ${s}` })),
-        phone: () => ({ text: `You have ${p.score.toLocaleString()} chips` }) });
+        phone: () => ({ look: "slots", text: `You have ${p.score.toLocaleString()} chips` }) });
       if (!life.alive) return;
       p.bet = Number(res.get(p.id)) || STAKES[0];
       acts.replaceChildren();

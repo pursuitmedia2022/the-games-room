@@ -28,7 +28,7 @@ export default async function play(root, game) {
     const acts = h("div", { class: "tg-actbar" }); panel.append(acts);
     ui.body.replaceChildren(panel);
     if (party) phoneWait(`${p.name} is in the hot seat…`);
-    const res = await choose([p], acts, { q, buttons: [{ id: "truth", label: "I'll answer" }, { id: "sip", label: "Sip instead", style: "alt" }] });
+    const res = await choose([p], acts, { q, buttons: [{ id: "truth", label: "I'll answer" }, { id: "sip", label: "Sip instead", style: "alt" }], phone: () => ({ look: "tos" }) });
     if (!life.alive) return;
     acts.replaceChildren();
     if (res.get(p.id) === "sip") acts.append(sipLine([p], 1));

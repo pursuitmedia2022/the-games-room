@@ -26,7 +26,7 @@ export default async function play(root, game) {
     ui.body.replaceChildren(panel);
     const bar = party ? timerBar() : null; if (bar) acts.append(bar.el);
     const res = await choose(players, acts, { q: deck[i], ms: party ? 25_000 : 0, bar,
-      buttons: [{ id: "have", label: "I have" }, { id: "never", label: "Never", style: "alt" }] });
+      buttons: [{ id: "have", label: "I have" }, { id: "never", label: "Never", style: "alt" }], phone: (p) => ({ look: "glass", count: p.score / 10 }) });
     if (!life.alive) return;
     acts.replaceChildren();
     const have = players.filter((p) => res.get(p.id) === "have");

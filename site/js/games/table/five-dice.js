@@ -68,7 +68,10 @@ export default async function play(root, game) {
   function act(p, buttons, canHold, q) {
     if (p.remote) {
       drawDice(null);
-      return choose([p], acts, { q, buttons, phone: () => ({ dice, held, tapDice: canHold, text: canHold ? "Tap a die to hold it." : "" }) }).then((m) => m.get(p.id));
+      // Score boxes carry a little points element on the TV; the phone gets plain text plus a score sheet.
+      const plain = buttons.map((b) => ({ ...b, label: [].concat(b.label).map((x) => (typeof x === "string" ? x : x.textContent)).join(" ") }));
+      const sheet = buttons.some((b) => Array.isArray(b.label)) ? CATS.filter((c) => buttons.some((b) => b.id === c.id)).map((c) => ({ id: c.id, name: c.name, pts: c.score(dice) })) : null;
+      return choose([p], acts, { q, buttons: plain, phone: () => ({ look: "dice5", dice, held, rolls, sheet, tapDice: canHold, text: canHold ? "Tap a die to keep it." : "" }) }).then((m) => m.get(p.id));
     }
     return new Promise((resolve) => {
       const done = (v) => { row.remove(); resolve(v); };

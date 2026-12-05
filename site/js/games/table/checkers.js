@@ -156,7 +156,8 @@ export default async function play(root, game) {
     else if (p.remote) {
       drawBoard(null);
       phoneWait(`${p.name} is thinking…`);
-      const r = await choose([p], acts, { q: `You play ${who === "r" ? "red (moving up)" : "black (moving down)"}. Pick a move.`, buttons: legal.slice(0, 30).map((x, i) => ({ id: String(i), label: moveName(x) })) });
+      const r = await choose([p], acts, { q: `You play ${who === "r" ? "red" : "black"}${legal[0].caps.length ? ". You must capture!" : ""}`, buttons: legal.slice(0, 30).map((x, i) => ({ id: String(i), label: moveName(x) })),
+        phone: () => ({ look: "checkers", b, flip: who === "b", last: last ? [last.from, last.to] : null, moves: legal.slice(0, 30).map((x) => [x.from, x.to, ...x.path]) }) });
       m = legal[Number(r.get(p.id))] || legal[0];
     } else {
       m = await new Promise((resolve) => { drawBoard(resolve, legal); window.addEventListener("gamesroom:leave", () => resolve(null), { once: true }); });

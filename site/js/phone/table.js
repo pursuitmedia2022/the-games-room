@@ -3,6 +3,7 @@
 import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
+import { iconEl } from "../lib/players.js";
 
 const felt = (on) => document.body.classList.toggle("on-felt", on);
 let holdUntil = 0;
@@ -251,6 +252,188 @@ export function reveal(m, ctx) {
   ctx.screen(h("div", { class: "pk-table pk-reveal" }, c, h("h2", { class: "pk-rule-name" }, m.title || cardName(m.card)), m.text ? h("p", { class: "explain center" }, m.text) : null));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing };
-export function tableControl(m) { return (m.look && TABLE_LOOKS[m.look]) || null; }
+
+/* ---------- Checkers: drag your piece on the board ---------- */
+function checkers(m, ctx) {
+  felt(true);
+  const files = "abcdefgh";
+  const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
+  const board = h("div", { class: "ck-board ch-phone pk-ck", role: "grid", "aria-label": "Checkers board" });
+  let from = null, drag0 = null, done = false;
+  const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
+  const go = (a, b) => { const k = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (k < 0 || done) return false; done = true; feel.thunk(); ctx.answer(m.id, String(k)); return true; };
+  const sqAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".pk-ck .ck-sq");
+  const paint = () => {
+    const dests = from != null ? movesFrom(from).map(([mv]) => mv[1]) : [];
+    const hops = from != null ? movesFrom(from).flatMap(([mv]) => mv.slice(2, -1)) : [];
+    board.replaceChildren(...order.map((i, k) => {
+      const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
+      return h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${hops.includes(i) ? " hop" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}`,
+        "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) },
+        k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
+        p ? h("span", { class: `ck-pc ${p.toLowerCase()}` }, p === "R" || p === "B" ? "♛" : "") : null);
+    }));
+  };
+  board.addEventListener("pointerdown", (e) => {
+    const sq = e.target.closest(".ck-sq"); if (!sq || done) return;
+    const i = Number(sq.dataset.i);
+    if (from != null && from !== i && sq.classList.contains("dest")) { go(from, i); return; }
+    if (!movesFrom(i).length) { if (from != null) { from = null; paint(); } return; }
+    from = i; feel.tick(); paint();
+    const pc = board.querySelector(`.ck-sq[data-i="${i}"] .ck-pc`);
+    drag0 = { i, x0: e.clientX, y0: e.clientY, moved: false, pc, size: sq.getBoundingClientRect().width };
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!drag0) return;
+    if (!drag0.moved && Math.hypot(e.clientX - drag0.x0, e.clientY - drag0.y0) < 6) return;
+    drag0.moved = true;
+    if (drag0.pc) { drag0.pc.classList.add("lifted"); drag0.pc.style.transform = `translate(${e.clientX - drag0.x0}px, ${e.clientY - drag0.y0 - drag0.size * 0.4}px) scale(1.25)`; }
+    board.querySelectorAll(".ck-sq.over").forEach((x) => x.classList.remove("over"));
+    const t = sqAt(e.clientX, e.clientY - drag0.size * 0.4);
+    if (t && t.classList.contains("dest")) t.classList.add("over");
+  });
+  const end = (e, ok) => {
+    if (!drag0) return;
+    const d = drag0; drag0 = null;
+    if (ok && d.moved) { const t = sqAt(e.clientX, e.clientY - d.size * 0.4); if (t && go(d.i, Number(t.dataset.i))) return; feel.bad(); }
+    if (d.moved) { from = null; paint(); }
+  };
+  board.addEventListener("pointerup", (e) => end(e, true));
+  board.addEventListener("pointercancel", (e) => end(e, false));
+  paint();
+  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), board, note("Drag a piece to a glowing square, or tap it and then the square.")));
+}
+
+/* ---------- Five Dice: shake the cup, keep dice, score on the sheet ---------- */
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const face = (n, cls = "") => h("div", { class: "pk-die " + cls }, Array.from({ length: 9 }, (_, i) => h(PIPS[n] && PIPS[n].includes(i) ? "b" : "span")));
+function dice5(m, ctx) {
+  felt(true);
+  let done = false;
+  const go = (id, delay = 0) => { if (done) return; done = true; setTimeout(() => ctx.answer(m.id, id), delay); };
+  if (m.sheet) {
+    const best = Math.max(...m.sheet.map((r) => r.pts));
+    ctx.screen(h("div", { class: "pk-table" }, title("Pick a box to score"), h("div", { class: "pk-dice-row" }, m.dice.map((n) => face(n))),
+      h("div", { class: "pk-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r.pts === best && best ? " best" : "") + (r.pts ? "" : " zero"),
+        onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, r.pts ? String(r.pts) : "0"))))));
+    return;
+  }
+  const canRoll = has(m, "roll"), rolled = (m.rolls || 0) > 0;
+  const keep = h("div", { class: "pk-keep" }, h("small", {}, "Keep"));
+  const cupDice = h("div", { class: "pk-cupdice" });
+  (m.dice || []).forEach((n, i) => {
+    const el = face(rolled ? n : 1 + (i % 6), m.held && m.held[i] ? "held" : "");
+    if (m.tapDice) { el.setAttribute("role", "button"); el.tabIndex = 0; el.addEventListener("click", () => { feel.tick(); el.classList.add("moving"); go("d" + i, 120); }); }
+    (m.held && m.held[i] ? keep : cupDice).append(el);
+  });
+  const cup = h("div", { class: "pk-cup5" + (rolled ? "" : " full") }, cupDice);
+  const roll = () => { if (done || !canRoll) return; feel.whoosh(); cup.classList.add("shaking"); setTimeout(() => feel.thunk(), 450); go("roll", 520); };
+  if (canRoll) {
+    drag(cup, { slop: 10, move: (dx, dy) => { cup.style.transform = `translate(${dx / 3}px, ${dy / 3}px) rotate(${dx / 10}deg)`; }, end: (dx, dy) => { cup.style.transform = ""; if (Math.hypot(dx, dy) > 60) roll(); }, tap: () => { if (!rolled) roll(); } });
+    shake(roll);
+  }
+  const btns = m.buttons.map((b) => h("button", { type: "button", class: "pk-pill" + (b.style === "alt" ? " alt" : ""), onclick: () => (b.id === "roll" ? roll() : go(b.id)) }, b.label));
+  ctx.screen(h("div", { class: "pk-table" }, keep, cup, note(canRoll ? (rolled ? "Tap dice to keep them, then shake the phone or swipe the cup to roll the rest." : "Shake your phone or swipe the cup to roll.") : m.text), h("div", { class: "pk-backups" }, btns)));
+}
+let shakeOff = null;
+function shake(fn) {
+  if (shakeOff) shakeOff();
+  let armed = true;
+  const on = (e) => { const a = e.accelerationIncludingGravity || e.acceleration; if (!a || !armed) return; if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 24) { armed = false; off(); fn(); } };
+  const off = () => { window.removeEventListener("devicemotion", on); shakeOff = null; };
+  const D = window.DeviceMotionEvent;
+  if (D && typeof D.requestPermission === "function") document.addEventListener("pointerdown", () => D.requestPermission().then((r) => r === "granted" && window.addEventListener("devicemotion", on)).catch(() => {}), { once: true });
+  else window.addEventListener("devicemotion", on);
+  shakeOff = off; setTimeout(off, 60_000);
+}
+
+/* ---------- Slots: drop a coin in, pull the lever ---------- */
+function slots(m, ctx) {
+  felt(true);
+  const stakes = m.buttons.map((b) => Number(b.id)).filter((v) => v > 0);
+  let at = Math.min(1, stakes.length - 1), done = false;
+  const stakeEl = h("b", {});
+  const coin = h("button", { type: "button", class: "pk-coinslot", "aria-label": "Change your stake" }, h("i"), h("span", {}, "Tap the slot to change stake"));
+  const paint = () => { stakeEl.textContent = stakes[at].toLocaleString(); };
+  coin.onclick = () => { if (done) return; at = (at + 1) % stakes.length; feel.tick(); coin.classList.remove("drop"); void coin.offsetWidth; coin.classList.add("drop"); paint(); };
+  const reels = h("div", { class: "pk-sreels" }, ["7", "★", "♦"].map((s) => h("div", { class: "r" }, h("div", { class: "strip" }, [s, "♣", "7", "★", "♦", s].map((x) => h("span", {}, x))))));
+  const knob = h("div", { class: "pk-knob-ball", role: "button", tabindex: 0, "aria-label": "Pull the lever" });
+  const lever = h("div", { class: "pk-lever" }, h("i", { class: "rod" }), knob);
+  const pull = () => {
+    if (done) return; done = true;
+    feel.thunk(); reels.classList.add("spin");
+    knob.style.transition = "transform .45s cubic-bezier(.3,1.6,.5,1)"; knob.style.transform = "";
+    setTimeout(() => ctx.answer(m.id, String(stakes[at])), 600);
+  };
+  let travel = 0;
+  drag(knob, {
+    slop: 2,
+    move: (dx, dy) => { if (done) return; travel = Math.max(0, Math.min(170, dy)); knob.style.transition = "none"; knob.style.transform = `translateY(${travel}px)`; lever.querySelector(".rod").style.transform = `scaleY(${1 - travel / 260})`; if (travel > 150) feel.tick(); },
+    end: () => { lever.querySelector(".rod").style.transform = ""; if (travel > 110) pull(); else { knob.style.transition = "transform .3s"; knob.style.transform = ""; } travel = 0; },
+    tap: () => { knob.style.transform = "translateY(150px)"; setTimeout(pull, 180); },
+  });
+  knob.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pull(); });
+  paint();
+  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), note(m.text),
+    h("div", { class: "pk-machine-row" }, h("div", { class: "pk-machine" }, h("div", { class: "pk-mtop" }, "SLOTS"), reels, h("div", { class: "pk-stake" }, h("small", {}, "Stake"), stakeEl), coin), lever),
+    note("Pull the red ball all the way down and let go.")));
+}
+
+/* ---------- Never Have I Ever: raise your glass or keep it down ---------- */
+function glass(m, ctx) {
+  let done = false;
+  const g = h("div", { class: "pk-glass" }, h("i", { class: "fill" }), h("i", { class: "foam" }));
+  const go = (id) => { if (done) return; done = true; feel[id === "have" ? "good" : "tap"](); g.classList.add(id === "have" ? "up" : "down"); setTimeout(() => ctx.answer(m.id, id), 420); };
+  drag(g, {
+    move: (dx, dy) => { if (!done) g.style.transform = `translateY(${Math.max(-140, Math.min(80, dy))}px)`; },
+    end: (dx, dy, vx, vy) => { g.style.transform = ""; if (dy < -60 || vy < -0.6) go("have"); else if (dy > 40 || vy > 0.6) go("never"); },
+  });
+  ctx.screen(h("div", { class: "pk-table pk-pubbg" }, topBar(m, ctx), title(m.q),
+    h("div", { class: "pk-glassfield" }, h("button", { type: "button", class: "pk-say up", onclick: () => go("have") }, "▲ I have"), g, h("button", { type: "button", class: "pk-say down", onclick: () => go("never") }, "▼ Never")),
+    typeof m.count === "number" ? note(`You've had ${m.count} so far`) : null));
+}
+
+/* ---------- Most Likely To: point at someone ---------- */
+function point(m, ctx) {
+  let done = false;
+  const people = m.people || m.buttons.map((b) => ({ id: b.id, name: b.label }));
+  const n = people.length;
+  const arrow = h("div", { class: "pk-pointer" }, h("i"));
+  let angle = 0, at = -1;
+  const faces = people.map((p, i) => {
+    const a = (i / n) * 360 - 90;
+    const el = h("button", { type: "button", class: "pk-face", style: { "--a": a + "deg", "--c": p.color ? `var(${p.color})` : "var(--accent)" }, onclick: () => pick(i) },
+      h("span", { class: "ic" }, iconEl(p.icon || "", "pico")), h("small", {}, p.name));
+    return el;
+  });
+  const wheel = h("div", { class: "pk-wheel" }, faces, arrow);
+  const aim = (deg) => { angle = deg; arrow.style.transform = `rotate(${deg}deg)`; const k = ((Math.round(((deg + 90) / 360) * n) % n) + n) % n; if (k !== at) { at = k; feel.tick(); faces.forEach((f, j) => f.classList.toggle("aim", j === k)); } };
+  function pick(i) { if (done) return; done = true; aim((i / n) * 360 - 90); feel.thunk(); faces[i].classList.add("picked"); setTimeout(() => ctx.answer(m.id, people[i].id), 450); }
+  drag(wheel, {
+    slop: 4,
+    move: (dx, dy, e) => { if (done) return; const r = wheel.getBoundingClientRect(); aim((Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI); },
+    end: () => { if (!done && at >= 0) pick(at); },
+    tap: (e) => { const f = e.target.closest(".pk-face"); if (f) f.click(); },
+  });
+  aim(-90 + 360 / n / 2 * 0);
+  faces.forEach((f) => f.classList.remove("aim")); at = -1;
+  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), wheel, note("Spin the pointer to your pick, or tap their face. Nobody sees your vote.")));
+}
+
+/* ---------- Truth or Sip ---------- */
+function tos(m, ctx) {
+  let done = false;
+  const card = h("div", { class: "pk-truth" }, h("small", {}, "Your question"), h("p", {}, m.q));
+  const cup = h("button", { type: "button", class: "pk-glass small", "aria-label": "Sip instead" }, h("i", { class: "fill" }));
+  const go = (id) => { if (done) return; done = true; feel[id === "truth" ? "good" : "tap"](); (id === "truth" ? card : cup).classList.add("chosen"); setTimeout(() => ctx.answer(m.id, id), 420); };
+  drag(card, { move: (dx, dy) => { if (!done) card.style.transform = `translateY(${Math.min(0, dy)}px)`; }, end: (dx, dy, vx, vy) => { card.style.transform = ""; if (dy < -70 || vy < -0.6) go("truth"); }, tap: () => {} });
+  drag(cup, { move: (dx) => { if (!done) cup.style.transform = `rotate(${Math.max(-80, Math.min(0, -Math.abs(dx)))}deg)`; }, end: (dx) => { cup.style.transform = ""; if (Math.abs(dx) > 50) go("sip"); }, tap: () => go("sip") });
+  ctx.screen(h("div", { class: "pk-table pk-pubbg" }, h("div", { class: "pk-tosrow" }, card, h("div", { class: "pk-tosside" }, cup, h("small", {}, "Tip to sip"))),
+    h("div", { class: "pk-backups" }, h("button", { type: "button", class: "pk-pill", onclick: () => go("truth") }, "▲ I'll answer"), h("button", { type: "button", class: "pk-pill alt", onclick: () => go("sip") }, "Sip instead")),
+    note("Swipe the card up to answer, or tip the glass to drink instead.")));
+}
+
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos };
+export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); } : null; }
 export { felt };

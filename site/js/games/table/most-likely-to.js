@@ -29,7 +29,7 @@ export default async function play(root, game) {
     let picked = [];
     if (party) {
       const bar = timerBar(); acts.append(bar.el);
-      const votes = await choose(players, acts, { q: deck[i], ms: 30_000, bar, buttons: names });
+      const votes = await choose(players, acts, { q: deck[i], ms: 30_000, bar, buttons: names, phone: () => ({ look: "point", people: players.map((x) => ({ id: x.id, name: x.name, icon: x.icon, color: x.color })) }) });
       if (!life.alive) return;
       const count = new Map();
       for (const v of votes.values()) if (v) count.set(v, (count.get(v) || 0) + 1);
