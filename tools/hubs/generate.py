@@ -153,11 +153,20 @@ def casino_games():
     # gently bowed edges and rounded corners (a thick round-joined gold stroke).
     # Ends are rounded like the real sign: the edges stop short of the side points and a curve joins them.
     Tp, Bp = (320, 96), (320, 304)
-    Lt, Lb, Rt, Rb = (92, 174), (92, 226), (548, 174), (548, 226)
-    cTL, cTR, cBR, cBL, cL, cR = (180, 128), (460, 128), (460, 272), (180, 272), (34, 200), (606, 200)
-    body = (f"M{Lt[0]},{Lt[1]} Q{cTL[0]},{cTL[1]} {Tp[0]},{Tp[1]} Q{cTR[0]},{cTR[1]} {Rt[0]},{Rt[1]} Q{cR[0]},{cR[1]} {Rb[0]},{Rb[1]} "
-            f"Q{cBR[0]},{cBR[1]} {Bp[0]},{Bp[1]} Q{cBL[0]},{cBL[1]} {Lb[0]},{Lb[1]} Q{cL[0]},{cL[1]} {Lt[0]},{Lt[1]} Z")
-    pts = _qpts(Lt, cTL, Tp, 50) + _qpts(Tp, cTR, Rt, 50) + _qpts(Rt, cR, Rb, 20) + _qpts(Rb, cBR, Bp, 50) + _qpts(Bp, cBL, Lb, 50) + _qpts(Lb, cL, Lt, 20)
+    # Ends: a smooth round cap (cubic, tangent to the edges) so the side points read as fully curved.
+    Lt, Lb, Rt, Rb = (118, 158), (118, 242), (522, 158), (522, 242)
+    cTL, cTR, cBR, cBL = (200, 122), (440, 122), (440, 278), (200, 278)
+    def cap(a, ctrl_a, b, ctrl_b, k=88):  # controls continue each edge's direction past its end point
+        def ext(p, c):
+            dx, dy = p[0]-c[0], p[1]-c[1]; n = math.hypot(dx, dy); return (p[0]+k*dx/n, p[1]+k*dy/n)
+        return ext(a, ctrl_a), ext(b, ctrl_b)
+    l1, l2 = cap(Lb, cBL, Lt, cTL); r1, r2 = cap(Rt, cTR, Rb, cBR)
+    F = lambda p: f"{fmt(p[0])},{fmt(p[1])}"
+    body = (f"M{F(Lt)} Q{F(cTL)} {F(Tp)} Q{F(cTR)} {F(Rt)} C{F(r1)} {F(r2)} {F(Rb)} "
+            f"Q{F(cBR)} {F(Bp)} Q{F(cBL)} {F(Lb)} C{F(l1)} {F(l2)} {F(Lt)} Z")
+    def _cpts(p0, c1, c2, p1, n):
+        return [tuple((1-t)**3*p0[j] + 3*(1-t)**2*t*c1[j] + 3*(1-t)*t*t*c2[j] + t**3*p1[j] for j in (0, 1)) for t in [i/n for i in range(n)]]
+    pts = _qpts(Lt, cTL, Tp, 50) + _qpts(Tp, cTR, Rt, 50) + _cpts(Rt, r1, r2, Rb, 30) + _qpts(Rb, cBR, Bp, 50) + _qpts(Bp, cBL, Lb, 50) + _cpts(Lb, l1, l2, Lt, 30)
     def out_(x, y, d=15):  # push a point outward from the sign's centre so the lights sit outside the gold rim
         dx, dy = x - 320, (y - 200) * 2.6; n = math.hypot(dx, dy) or 1
         return x + d * dx / n, y + d * dy / n
