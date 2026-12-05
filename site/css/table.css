@@ -220,3 +220,22 @@ body.home:not(.hubpage) .logout-btn { display: inline-flex; }
 .curtain .panel { transition: none !important; }
 .curtain.clear .stage, .curtain.opening .stage { opacity: 0 !important; transition: none !important; }
 .curtain.closed .show { opacity: 0; transform: scale(.96); transition: opacity .5s ease, transform .5s ease; }
+
+/* ---------- Player chips: one per phone in the room, dropped onto the felt (menus only) ---------- */
+.felt-deco .pc-row { position: absolute; left: 0; right: 0; bottom: 6vh; display: flex; justify-content: center; gap: .6vw; }
+.felt-deco .pkc { position: relative; width: 8.3vw; height: 8.3vw; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 5px 4px rgba(0,0,0,.45)); transition: opacity .4s, transform .4s; }
+.felt-deco .pkc > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.felt-deco .pkc .pc-ico { position: absolute; left: 31%; top: 22%; width: 38%; height: 38%; display: block; }
+.felt-deco .pkc .pc-ico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.felt-deco .pkc .pc-nm { position: absolute; left: 0; right: 0; top: 61%; text-align: center; font: 800 1.15vw/1 "Open Sans", sans-serif;
+  letter-spacing: .14em; text-indent: .14em; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.felt-deco .pkc.drop { animation: pc-drop .7s cubic-bezier(.3,.7,.4,1.25) both; }
+.felt-deco .pkc.gone { opacity: 0; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)) scale(.6); }
+@keyframes pc-drop {
+  0% { opacity: 0; transform: translateY(-60vh) rotate(calc(var(--tilt, 0deg) - 90deg)) scale(1.5); }
+  70% { opacity: 1; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)) scale(.94); }
+  100% { opacity: 1; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)) scale(1); }
+}
+body.globby .felt-deco .pc-row { display: none; }
+@media (max-width: 700px) { .felt-deco .pc-row { display: none; } }

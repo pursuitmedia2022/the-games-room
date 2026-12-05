@@ -56,3 +56,46 @@ export function tableDeco() {
   document.body.prepend(decoEl);
   return decoEl;
 }
+
+/* ---------- Player chips (Kevin 2026-12-05): one table chip per phone in the room, dropped onto the felt ---------- */
+// Each seat gets its own table colour, the player's character icon near the middle and a 3-letter name.
+const SEAT = [["#c8102e", "#fff"], ["#1d5fbf", "#fff"], ["#2a8a4a", "#fff"], ["#111", "#d4b07a"],
+  ["#6b2fa0", "#fff"], ["#e08a1a", "#fff"], ["#d4b07a", "#111"], ["#0f8a8a", "#fff"]];
+const TILT = [-9, 6, -4, 10, -7, 4, -11, 8], LIFT = [0, 1.6, -1.2, 2, -0.6, 1.2, -1.6, 0.8];
+const short = (n) => (String(n || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "???").toUpperCase();
+let pcRow = null;
+export function playerChips({ party, iconEl, iconFor }) {
+  const deco = tableDeco();
+  pcRow = h2("div", "pc-row"); deco.append(pcRow);
+  let room = null;
+  const draw = () => {
+    const ps = party.online().slice().sort((a, b) => a.slot - b.slot);
+    const keep = new Set(ps.map((p) => p.pid));
+    pcRow.querySelectorAll(".pkc").forEach((el) => { if (!keep.has(el.dataset.pid)) { el.classList.add("gone"); setTimeout(() => el.remove(), 400); } });
+    ps.forEach((p, i) => {
+      const [c, edge] = SEAT[p.slot % SEAT.length];
+      let el = pcRow.querySelector(`.pkc[data-pid="${CSS.escape(p.pid)}"]:not(.gone)`);
+      if (!el) {
+        el = h2("div", "pkc drop"); el.dataset.pid = p.pid;
+        el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/></svg>`;
+        el.append(iconEl(iconFor(p), "pc-ico"), h2("span", "pc-nm"));
+        el.addEventListener("animationend", () => el.classList.remove("drop"), { once: true });
+      }
+      el.style.setProperty("--tilt", TILT[p.slot % 8] + "deg");
+      el.style.setProperty("--lift", LIFT[p.slot % 8] + "vh");
+      el.style.color = edge;
+      el.querySelector(".pc-nm").textContent = short(p.name);
+      el.setAttribute("aria-label", p.name);
+      pcRow.append(el);
+    });
+    pcRow.setAttribute("aria-label", ps.length ? `Players: ${ps.map((p) => p.name).join(", ")}` : "");
+  };
+  const watch = () => {
+    if (party.room && party.room !== room) { room = party.room; room.addEventListener("roster", draw); }
+    if (!party.room) room = null;
+    draw();
+  };
+  window.addEventListener("party:change", watch);
+  watch();
+}
+function h2(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }

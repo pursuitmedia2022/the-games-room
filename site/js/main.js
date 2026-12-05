@@ -8,7 +8,8 @@ import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
-import { courtCard, deal, tableDeco } from "./lib/table.js";
+import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
+import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
 import { ageGate } from "./lib/drinks.js";
@@ -135,6 +136,7 @@ logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "PO
 document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 watch(app);
 // Reopen the room after a reload so phones stay connected.
+playerChips({ party, iconEl, iconFor });
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
