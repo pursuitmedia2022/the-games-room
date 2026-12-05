@@ -495,13 +495,3 @@ html.tv, html.tv * { cursor: none !important; }
 /* Once the round's verdict is up, the "who has answered" row underneath is redundant. */
 :has(> .round-line) > .who-row[aria-label="Who has answered"], .panel:has(.round-line) .who-row[aria-label="Who has answered"] { display: none; }
 
-/* Landscape screens: the round's results sit in a tile on the right, a third of the panel wide. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .panel:not(.ladder-layout .panel):has(> .round-line), .panel:not(.ladder-layout .panel):has(> div > .round-line) {
-    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: clamp(20px, 2.4vw, 40px); row-gap: 0; align-items: start; }
-  .panel:not(.ladder-layout .panel):has(> div > .round-line) > div:has(> .round-line) { display: contents; }
-  .panel:not(.ladder-layout .panel):has(.round-line) > *, .panel:not(.ladder-layout .panel):has(> div > .round-line) > div:has(> .round-line) > * { grid-column: 1; }
-  .panel:not(.ladder-layout .panel) .round-line { grid-column: 2 !important; grid-row: 1 / span 40; align-self: stretch; margin: 0; padding: 22px; display: flex; flex-direction: column; }
-  .panel:not(.ladder-layout .panel) .round-line .verdict-row { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
-  .panel:not(.ladder-layout .panel) .round-line .verdict-row .who { display: flex; width: 100%; }
-}
