@@ -214,7 +214,7 @@ html.tv .answer .key { font-size: 1.25rem; }
 .scoreboard td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .scoreboard td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { :not(.curtain, .curtain *) { transition: none !important; } }
 
 /* Confetti for a new personal best */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
