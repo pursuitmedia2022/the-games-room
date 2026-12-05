@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Welcome sign mock</title>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Yellowtail&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Yellowtail&family=Pacifico&family=Damion&family=Kaushan+Script&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -50,12 +50,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <!-- WELCOME discs -->
 <g id="discs"></g>
 <!-- to the -->
-<g class="neon"><text x="424" y="356" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="362" font-family="Yellowtail" font-size="64" fill="#bff7ef" stroke="#2ee6c9" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
+<g class="neon"><text x="424" y="356" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text id="fab" x="438" y="362" font-family="Pacifico" font-size="44" fill="#bff7ef" stroke="#2ee6c9" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
 <!-- GAMES ROOM -->
 <g class="big" style="transform-origin:490px 415px">
 <text x="490" y="450" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="98" letter-spacing="5" fill="#d4b07a">GAMES ROOM</text>
 </g>
-<g class="neon" filter="url(#nglow)" font-family="Open Sans" font-weight="800" font-size="24" letter-spacing="9" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" text-anchor="middle"><text x="494" y="500">OPEN ALL NIGHT</text></g><svg x="470" y="514" width="42" height="40" viewBox="0 0 64 60" fill="none" style="color:#d4b07a"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="currentColor" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#0a0907"/><g fill="currentColor" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>
+<g class="neon" filter="url(#nglow)" font-family="Open Sans" font-weight="800" font-size="24" letter-spacing="9" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" text-anchor="middle"><text x="494" y="500">OPEN ALL NIGHT</text></g><svg x="468" y="512" width="46" height="44" viewBox="0 0 64 60" fill="none" style="color:#f7f3ea"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="currentColor" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#0a0907"/><g fill="currentColor" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>
 </svg></div>
 <script>
 const NS="http://www.w3.org/2000/svg";
@@ -72,6 +72,7 @@ const W="WELCOME",d=document.getElementById("discs");
  const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
  gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="#d4b07a"/><circle cx="${x}" cy="${y}" r="46" fill="#c41e3a"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
 const q=new URLSearchParams(location.search);
+if(q.get("ff")){const f=document.getElementById("fab");f.setAttribute("font-family",q.get("ff"));if(q.get("fs"))f.setAttribute("font-size",q.get("fs"));if(q.get("fy"))f.setAttribute("y",q.get("fy"));}
 document.fonts.ready.then(()=>{ if(q.get("still")){document.body.classList.add("go","still");document.getAnimations().forEach(a=>{a.currentTime=4200;if(a.animationName==="spin")a.currentTime=0});return;}
  setTimeout(()=>document.body.classList.add("go"),400);
  setTimeout(()=>document.body.classList.add("leave"),6600);
