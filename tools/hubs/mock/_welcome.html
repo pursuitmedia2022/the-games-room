@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .go .disc{animation:on .12s steps(2) forwards}
 @keyframes on{0%{opacity:.25}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
 .bulb{opacity:.35}
-.bulb.g{fill:#ffe08a}.bulb.r{fill:#ff3b4e}
+.bulb.g{fill:#ffe08a}.bulb.r{fill:#ff4d5e}
 .go .bulb{animation:chase .9s steps(1) infinite}
 @keyframes chase{0%{opacity:1}50%{opacity:.3}}
 .go .neon{animation:flick 2.6s 2.6s both}
@@ -42,35 +42,35 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
  <filter id="bglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <filter id="nglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<!-- posts -->
-<rect x="330" y="480" width="34" height="600" fill="url(#gold)"/><rect x="616" y="480" width="34" height="600" fill="url(#gold)"/>
 <!-- eight-point star -->
 <g class="star"><path id="starp" fill="#d9352b" stroke="#f6e3ad" stroke-width="3" stroke-linejoin="round"/></g>
 <!-- board: rounded diamond -->
-<path id="bd" d="M128,326 L468,221 Q490,214 512,221 L852,326 Q930,350 930,390 Q930,430 852,454 L512,559 Q490,566 468,559 L128,454 Q50,430 50,390 Q50,350 128,326Z" fill="url(#board)" stroke="url(#gold)" stroke-width="16"/>
+<path id="bd" d="M120,320 L468,200 Q490,193 512,200 L860,320 Q935,345 935,395 Q935,445 860,470 L512,590 Q490,597 468,590 L120,470 Q45,445 45,395 Q45,345 120,320Z" fill="url(#board)" stroke="url(#gold)" stroke-width="16"/>
 <g id="bulbs"></g>
 <!-- WELCOME discs -->
 <g id="discs"></g>
 <!-- to the -->
-<g class="neon"><text x="424" y="410" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="416" font-family="Yellowtail" font-size="64" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
+<g class="neon"><text x="424" y="394" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="400" font-family="Yellowtail" font-size="64" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
 <!-- GAMES ROOM -->
-<g class="big" style="transform-origin:490px 420px">
-<text x="494" y="500" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="7" fill="#7d0f22">GAMES ROOM</text>
-<text x="490" y="495" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="7" fill="url(#gold)" stroke="#5a3f12" stroke-width="1.5">GAMES ROOM</text>
+<g class="big" style="transform-origin:490px 460px">
+<text x="490" y="492" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="84" letter-spacing="3" fill="#d4b07a">GAMES ROOM</text>
 </g>
+<text class="neon" x="490" y="540" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="16" letter-spacing="8" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" filter="url(#nglow)">★ OPEN ALL NIGHT ★</text>
 </svg></div>
 <script>
 const NS="http://www.w3.org/2000/svg";
 // bulbs along the board outline
-const bd=document.getElementById("bd"),L=bd.getTotalLength(),n=80,g=document.getElementById("bulbs");
-for(let i=0;i<n;i++){const p=bd.getPointAtLength(L*i/n),c=document.createElementNS(NS,"circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",6);c.setAttribute("class","bulb "+(i%2?"r":"g"));c.setAttribute("filter","url(#bglow)");c.style.animationDelay=(-(i%2)*0.45)+"s";g.append(c);}
+const bd=document.getElementById("bd"),L=bd.getTotalLength(),n=72,g=document.getElementById("bulbs");
+for(let i=0;i<n;i++){const t=L*i/n,p=bd.getPointAtLength(t),q=bd.getPointAtLength((t+1)%L);let nx=q.y-p.y,ny=-(q.x-p.x);const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;if((p.x-490)*nx+(p.y-395)*ny<0){nx=-nx;ny=-ny;}
+ const st=document.createElementNS(NS,"line");st.setAttribute("x1",p.x+nx*6);st.setAttribute("y1",p.y+ny*6);st.setAttribute("x2",p.x+nx*17);st.setAttribute("y2",p.y+ny*17);st.setAttribute("stroke","#a8822f");st.setAttribute("stroke-width","3");g.append(st);
+ const c=document.createElementNS(NS,"circle");c.setAttribute("cx",p.x+nx*22);c.setAttribute("cy",p.y+ny*22);c.setAttribute("r",7.5);c.setAttribute("class","bulb "+(i%2?"r":"g"));c.setAttribute("filter","url(#bglow)");c.style.animationDelay=(-(i%2)*0.45)+"s";g.append(c);}
 // eight-point star: long N/E/S/W points, short diagonals
 {let d="";const cx=490,cy=118;for(let k=0;k<16;k++){const a=-Math.PI/2+k*Math.PI/8,r=k%2?20:(k%4?52:(k%8?100:112));d+=(k?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1);}document.getElementById("starp").setAttribute("d",d+"Z");}
 // WELCOME in red discs along a gentle arch
 const W="WELCOME",d=document.getElementById("discs");
-[...W].forEach((ch,i)=>{const x=490+(i-3)*92,y=292;
+[...W].forEach((ch,i)=>{const x=490+(i-3)*106,y=270;
  const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
- gg.innerHTML=`<circle cx="${x}" cy="${y+4}" r="41" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="41" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="35" fill="url(#redd)"/><text x="${x}" y="${y+16}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="48" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
+ gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="url(#redd)"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
 const q=new URLSearchParams(location.search);
 document.fonts.ready.then(()=>{ if(q.get("still")){document.body.classList.add("go","still");document.getAnimations().forEach(a=>{a.currentTime=4200;if(a.animationName==="spin")a.currentTime=0});return;}
  setTimeout(()=>document.body.classList.add("go"),400);
