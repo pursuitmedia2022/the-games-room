@@ -5,6 +5,7 @@ import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
+import { backButton } from "./lib/ui.js";
 
 const app = document.getElementById("app");
 
@@ -54,7 +55,9 @@ function hub() {
 
 
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
-document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton());
+// In a game, the X back to all games sits at the far right of the header.
+const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
+document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), closeBtn);
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));

@@ -21,8 +21,7 @@ export function shell(root, game) {
   root.append(
     h("div", { class: "game-head" },
       h("h2", {}, game.name),
-      hud,
-      backButton()),
+      hud),
     body);
   const pills = {};
   return {

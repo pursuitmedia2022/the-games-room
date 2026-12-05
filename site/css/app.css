@@ -580,3 +580,13 @@ body.ingame .game-head { margin-bottom: 30px; }
 .subj-pick:hover, .subj-pick:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px rgba(212,176,122,.55); }
 .subj-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--gold); transform: scale(1.04); }
 .fs-btn[hidden] { display: none; }
+
+/* The X back to all games lives in the header, far right, only in a game. */
+.hdr-close { display: none; }
+body.ingame .hdr-close { display: grid; width: 40px; height: 40px; }
+/* Score / Round chips at the top of the leaderboard column; the game panel moves up. */
+body.hud-in-ladder main .game-head { display: none; }
+.ladder > .hud { order: -1; margin: 0 0 22px; gap: 8px; }
+.ladder > .hud .pill { pointer-events: auto; }
+/* During play the question, timer and answers sit straight on the black background, no tile around them. */
+body.ingame main .panel:not(.intro):not(.result):not(.side) { background: none; border: 0; border-radius: 0; padding: 6px 0 0; box-shadow: none; }

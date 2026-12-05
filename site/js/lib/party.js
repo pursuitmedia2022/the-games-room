@@ -208,7 +208,10 @@ export const ladder = (() => {
     if (!players.some((p) => p.remote)) return;
     for (const p of players) seen.set(p.id, p);
     if (!el || !el.isConnected) build();
-    const list = el.firstChild;
+    // On a wide screen the game's Score / Round chips sit at the top of the ladder column.
+    const hud = document.querySelector("main .game-head .hud");
+    if (hud && matchMedia("(min-width: 901px)").matches) { el.prepend(hud); document.body.classList.add("hud-in-ladder"); }
+    const list = el.querySelector(".ladder-rungs");
     const all = [...seen.values()];
     // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
     const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
@@ -234,6 +237,10 @@ export const ladder = (() => {
     }
   }
   function hide() {
+    const hud = el && el.querySelector(".hud");
+    const head = document.querySelector("main .game-head");
+    if (hud && head) head.append(hud);
+    document.body.classList.remove("hud-in-ladder");
     if (el) el.remove();
     el = null; seen.clear(); rungs.clear();
     document.body.classList.remove("has-ladder");
