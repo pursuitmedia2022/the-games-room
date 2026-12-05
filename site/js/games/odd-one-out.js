@@ -29,7 +29,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const q = { q: "Which one doesn't belong?", a: set.odd, w: set.items.filter((x) => x !== set.odd), why: set.why };
-    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life });
+    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life, art: set.s, artText: set.items.join(" ") });
     if (!life.alive) return;
     const line = new Map();
     for (const p of players) {

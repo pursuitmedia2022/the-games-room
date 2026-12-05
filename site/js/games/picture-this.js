@@ -48,7 +48,7 @@ export default async function play(root, game) {
     }, () => endRound()));
     const hiddenAt = new Map();
     const res = await choiceRound(players, stage, { q: "What's in the picture?", a: pic.a, w: pic.w }, {
-      life, until, onAnswer: (pid) => hiddenAt.set(pid, TILES - shown),
+      art: false, life, until, onAnswer: (pid) => hiddenAt.set(pid, TILES - shown),
     });
     t.stop();
     if (!life.alive) return;

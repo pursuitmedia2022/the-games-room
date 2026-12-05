@@ -6,6 +6,7 @@ import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
 import { statements } from "../data/truefalse.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
+import { addArt } from "../lib/comic.js";
 
 const LIVES = 3;
 const MS = 15_000;
@@ -44,6 +45,7 @@ export default async function play(root, game) {
       h("div", { class: "answers big" }, yes, no),
       party ? status : null,
       fb);
+    addArt(panel, st.s, st.sub);
     ui.body.replaceChildren(panel);
     const playing = alive();
     const res = await binaryRound(playing, { kind: "tf", left: yes, right: no, ms: MS, bar, life, status, q: st.s });

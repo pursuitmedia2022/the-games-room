@@ -11,6 +11,8 @@ import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound } from "../lib/fx.js";
 import { curtain } from "../lib/curtain.js";
+import { comicArt } from "../lib/comic.js";
+const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
@@ -468,8 +470,7 @@ export default function play(root, game) {
   function renderQuestion() {
     UI.screen = "question";
     const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
-    const art = `<div class="big" style="width:46%;height:auto;position:static">${icon(cat.id, cat.color, "#121214")}</div>`;
-    const media = `<div class="fr-media"><div class="fr-art" style="background:radial-gradient(circle at 50% 40%,${hexA(cat.color, 0.16)},#121214 70%)">${art}</div></div>`;
+    const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
     let h = `<div class="fr-q${Q.done ? " fr-done" : ""}">${media}<div class="fr-col">`;
     h += `<span class="fr-chip solid" style="background:${cat.color}"><span class="ic">${icon(cat.id, "#111", cat.color)}</span>${esc(cat.name)}${Q.fin ? " · Final question" : Q.piece ? " · For the piece" : ""}</span>`;
     h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;

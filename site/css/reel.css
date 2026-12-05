@@ -514,3 +514,8 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 @keyframes frcheer { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
 @keyframes frbadge { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 25% { transform: scale(1.08) rotate(6deg); opacity: 1; } 40% { transform: scale(1) rotate(0); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .fr-cheer, .fr-cbadge { animation: none; } }
+
+/* Comic-ink question picture (lib/comic.js), 4:3 */
+.fr-media.fr-comic { background: none; border: 0; overflow: visible; box-shadow: none; }
+.fr-media.fr-comic::before { padding-top: 75%; }
+.fr-media.fr-comic .q-art { margin: 0; }
