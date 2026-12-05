@@ -245,24 +245,21 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 40px 48px; }
 @media (max-width: 720px) { .lobby { grid-template-columns: 1fr; } .qr { width: 96px; height: 96px; } }
 .who-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; min-height: 1.5em; }
 /* Player badge: character icon in the player's colour + name, on a solid pill you can read from the couch. */
-.who { --c: var(--accent); display: inline-flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; border-radius: 99px;
-  font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; color: #111;
-  background: color-mix(in srgb, var(--c) 30%, #1a1a1d); color: var(--text-muted); border: 2px solid color-mix(in srgb, var(--c) 45%, transparent);
-  transition: background .25s ease, color .25s ease, border-color .25s ease, opacity .25s ease; }
-.who .pico { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--c); display: grid; place-items: center; box-shadow: inset 0 -3px 6px rgba(0,0,0,.25); }
-.who .pico svg { width: 78%; height: 78%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.who { --c: var(--accent); display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px 6px 8px; border-radius: 99px;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; border: 0;
+  background: color-mix(in srgb, var(--c) 40%, #1a1a1d); color: rgba(255,255,255,.75);
+  transition: background .25s ease, color .25s ease, opacity .25s ease; }
+.who .pico { flex: none; width: 1.9em; height: 1.9em; display: grid; place-items: center; }
+.who .pico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
-.who .pts { font-weight: 700; color: var(--gold-2, #f0d9a8); }
-.who.in { background: var(--c); border-color: var(--c); color: #111; }
-.who.in .pico { background: rgba(255,255,255,.28); }
+.who .pts { font-weight: 700; }
+.who.in, .who.good { background: var(--c); color: #111; }
 .who.away { opacity: .5; }
-.who .mark { display: grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: -8px; border-radius: 50%; font-size: 1.05em; color: #fff; }
-.who.good { background: var(--c); border-color: #fff; color: #111; }
-.who.good .pico { background: rgba(255,255,255,.28); }
-.who.good .pts { color: #111; }
-.who.good .mark { background: var(--good, #3fb950); box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
-.who.bad { background: #2a1416; border-color: var(--bad, #e5484d); color: #f4d6d6; }
-.who.bad .pico { filter: grayscale(.85) brightness(.8); }
+.who .mark { display: grid; place-items: center; width: 1.5em; height: 1.5em; margin-left: auto; margin-right: -8px; border-radius: 50%; font-size: 1em; color: #fff; }
+.who.good .mark { background: var(--good, #3fb950); }
+.who.bad { background: color-mix(in srgb, var(--c) 28%, #2a2a2e); color: rgba(255,255,255,.6); }
+.who.bad .pico { filter: grayscale(.9) brightness(.85); }
+.who.bad .nm { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(229,72,77,.8); }
 .who.bad .mark { background: var(--bad, #e5484d); }
 /* The reveal after everyone answers: big badges that pop in one by one, right answers first. */
 .round-line { margin-top: 18px; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); }
@@ -497,3 +494,4 @@ body.home main { padding-bottom: 28px; }
 html.tv, html.tv * { cursor: none !important; }
 /* Once the round's verdict is up, the "who has answered" row underneath is redundant. */
 :has(> .round-line) > .who-row[aria-label="Who has answered"], .panel:has(.round-line) .who-row[aria-label="Who has answered"] { display: none; }
+
