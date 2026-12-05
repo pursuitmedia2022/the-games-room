@@ -33,6 +33,18 @@ h1, h2, h3 { font-weight: 600; }
 @media (max-width: 600px) { .brand .wordmark { font-size: 1rem; letter-spacing: .16em; } .brand .crumb { display: none; } }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
 body.home .topbar .brand .wordmark { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+/* In a game: the dice stay, the game's name takes the words' place at the same size, and the subject badge sits where the name was. */
+body.ingame .brand .wordmark-text { display: none; }
+body.ingame .brand .wordmark-icon { margin-right: .1em; }
+body.ingame .brand .crumb { display: inline; margin: 0; padding: 0; border: 0; color: var(--gold); font-weight: 700; }
+.hdr-badge { display: flex; align-items: center; margin: 0 auto 0 22px; min-width: 0; }
+.hdr-badge:empty { display: none; }
+body.ingame.hdr-badged main .meta .cat-badge { display: none; }
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; }
+  body.ingame .brand .crumb { font-size: 1rem; letter-spacing: .16em; }
+  .hdr-badge { order: 3; flex: 0 0 100%; justify-content: center; margin: 12px 0 0; }
+}
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   border: 1px solid rgba(255,255,255,.1); background: var(--surface); color: var(--text);
@@ -79,7 +91,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 40px 48px; }
 .back { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.1); background: var(--surface); color: var(--text); display: grid; place-items: center; flex: none; text-decoration: none; }
 .back svg { width: 20px; height: 20px; }
 .back:hover, .back:focus-visible { outline: none; border-color: rgba(212,176,122,.6); color: var(--gold-2); }
-@media (max-width: 600px) { .game-head h2 { display: block; font-size: 1.1rem; } }
+@media (max-width: 600px) { .game-head h2 { display: block; font-size: 1.1rem; } body.ingame .game-head h2 { display: none; } }
 .hud { display: flex; gap: 10px; flex-wrap: wrap; }
 .pill { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; font-weight: 600; font-size: .9rem; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .pill.hot { border-color: var(--accent); color: var(--accent); }
@@ -118,8 +130,15 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 40px 48px; }
   border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 1.12rem; min-height: 54px;
 }
 .answer { display: flex; align-items: center; gap: 12px; transition: transform .12s ease, border-color .12s ease, background .2s ease; }
-.answer .key { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 700; background: #26262b; color: var(--muted); }
-.answer:not(:disabled):hover .key, .answer:focus-visible .key { background: var(--gold); color: #111; }
+/* A, B, C, D: bold white letters on strong coloured circles, a different colour for each. */
+.answer .key { --k: #3d7bf5; flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; font-weight: 800; background: var(--k); color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: 0 4px 14px color-mix(in srgb, var(--k) 45%, transparent), inset 0 -3px 0 rgba(0,0,0,.18); transition: transform .12s ease; }
+.answers > .answer:nth-child(4n+1) .key { --k: #3d7bf5; }
+.answers > .answer:nth-child(4n+2) .key { --k: #9b5cf6; }
+.answers > .answer:nth-child(4n+3) .key { --k: #f08a24; }
+.answers > .answer:nth-child(4n+4) .key { --k: #e2459a; }
+.answer:not(:disabled):hover .key, .answer:focus-visible .key { transform: scale(1.1); }
+html.tv .answer .key { font-size: 1.25rem; }
 .answer:not(:disabled):hover, .answer:focus-visible { outline: none; border-color: rgba(212,176,122,.7); background: #202024; transform: translateX(4px); }
 .answer:not(:disabled):active { transform: scale(.98); }
 .answer.correct { animation: pop .35s ease; }
@@ -130,9 +149,9 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 40px 48px; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .answers.big .answer { justify-content: center; }
 .answer.correct { background: linear-gradient(90deg, rgba(79,179,154,.24), var(--surface)); border-color: var(--good); }
-.answer.correct .key { background: var(--good); color: #06110e; }
+.answers > .answer.correct .key, .answer.correct .key { --k: var(--good); background: var(--good); color: #fff; }
 .answer.wrong { background: linear-gradient(90deg, rgba(200,71,91,.22), var(--surface)); border-color: var(--bad); }
-.answer.wrong .key { background: var(--bad); color: #fff; }
+.answers > .answer.wrong .key, .answer.wrong .key { --k: var(--bad); background: var(--bad); color: #fff; }
 .answer:disabled:not(.correct):not(.wrong):not(.static) { opacity: .4; }
 .answer.picked { outline: 2px solid var(--text); }
 .answers.big { grid-template-columns: 1fr 1fr; }
@@ -289,11 +308,6 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 .name-input:focus { outline: none; border-color: var(--accent); }
 
 /* Party: the TV's answers match the colours of the phone buttons. */
-.answers .answer.static:nth-child(1) { border-left: 6px solid var(--game-1); }
-.answers .answer.static:nth-child(2) { border-left: 6px solid var(--game-2); }
-.answers .answer.static:nth-child(3) { border-left: 6px solid var(--game-7); }
-.answers .answer.static:nth-child(4) { border-left: 6px solid var(--game-5); }
-.answer.static .key { background: var(--bg-raised); }
 .event.static { cursor: default; }
 .scoreboard td:nth-child(2) { text-align: left; }
 #room-badge:empty { display: none; }
@@ -442,7 +456,7 @@ body.home .lobby { margin-top: 18px; }
 .wordmark { display: inline-flex; align-items: center; }
 .wordmark-icon { display: inline-block; width: 1.75em; height: 1.65em; margin-right: .55em; color: var(--gold); flex: none; }
 .wordmark-icon svg { width: 100%; height: 100%; display: block; }
-.wordmark > b { margin-left: .3em; }
+.wordmark-text > b { margin-left: .3em; }
 
 /* Category badges, like The Collection's */
 .meta:has(.cat-badge) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

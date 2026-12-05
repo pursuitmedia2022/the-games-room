@@ -232,6 +232,18 @@ export class Room extends DurableObject {
       return;
     }
 
+    if (who.role === "player" && this.players.has(who.pid) && msg.t === "profile") {
+      // A phone changed its name or character.
+      const p = this.players.get(who.pid);
+      const name = cleanName(msg.name);
+      const icon = String(msg.icon || "").replace(/[^a-z0-9]/gi, "").slice(0, 16);
+      if (name) p.name = name;
+      if (icon) p.icon = icon;
+      await this.save();
+      try { ws.send(JSON.stringify({ t: "profile", name: p.name, icon: p.icon || "" })); } catch {}
+      await this.sendRoster();
+      return;
+    }
     if (who.role === "player" && this.players.has(who.pid)) {
       const out = JSON.stringify({ t: "from", pid: who.pid, msg });
       for (const h of this.ctx.getWebSockets("host")) try { h.send(out); } catch {}
