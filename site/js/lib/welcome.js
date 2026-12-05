@@ -27,9 +27,10 @@ export const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 
 </svg>`;
 
 export function welcome() {
-  try { if (sessionStorage.getItem("welcomed")) return Promise.resolve(); sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
+  const lift = () => document.documentElement.classList.remove("intro-wait");
+  try { if (sessionStorage.getItem("welcomed")) { lift(); return Promise.resolve(); } sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
   const el = document.createElement("div");
   el.className = "wsign";
   el.innerHTML = SIGN;
-  return document.fonts.load('48px "Pacifico"').catch(() => {}).then(() => curtain({ show: el, hold: 4600 }));
+  return document.fonts.load('48px "Pacifico"').catch(() => {}).then(() => curtain({ show: el, hold: 7600, during: lift })).finally(lift);
 }
