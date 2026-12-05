@@ -16,6 +16,9 @@ L.FONTS["cinzel"] = L.F("cinzel", "cinzel-latin-700-normal.woff")
 L.FONTS["bodoni"] = L.F("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
 L.FONTS["italiana"] = L.F("italiana", "italiana-latin-400-normal.woff")
 L.FONTS["marcellus"] = L.F("marcellus", "marcellus-latin-400-normal.woff")
+L.FONTS["jos7"] = L.F("josefin-sans", "josefin-sans-latin-700-normal.woff")
+L.FONTS["mont9"] = L.F("montserrat", "montserrat-latin-900-normal.woff")
+L.FONTS["mont8"] = L.F("montserrat", "montserrat-latin-800-normal.woff")
 
 HUBS = {}
 def hub(fn): HUBS[fn.__name__.replace("_", "-")] = fn; return fn
@@ -127,33 +130,60 @@ def drinking_games():
 <g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19*k)}" cy="{fmt(gy+10*k)}" r="3.6" fill="none" stroke="#8dff7a" stroke-width="2.2"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
 
-# 4. Casino Games: chrome-gold CASINO with a spinning roulette wheel for the O, chasing bulbs underline.
+# 4. Casino Games (Kevin 2026-12-05, black and gold): our own take on a desert-town welcome sign. CASINO in round lit discs
+# sitting on the sign's top edge, GAMES in gold inside, chasing bulbs round the outline. Earlier roulette-wheel
+# version: casino_games_wheel().
+def _qpts(p0, c, p1, n):
+    return [((1-t)**2*p0[0] + 2*(1-t)*t*c[0] + t*t*p1[0], (1-t)**2*p0[1] + 2*(1-t)*t*c[1] + t*t*p1[1]) for t in [i/n for i in range(n)]]
+def _even(pts, n):
+    """n points spread evenly along a closed polyline."""
+    segs = [(pts[i], pts[(i+1) % len(pts)]) for i in range(len(pts))]
+    lens = [math.dist(a, b) for a, b in segs]; total = sum(lens); out = []; k = 0; acc = 0
+    for i in range(n):
+        d = i * total / n
+        while acc + lens[k] < d: acc += lens[k]; k += 1
+        (ax, ay), (bx, by) = segs[k]; t = (d - acc) / lens[k] if lens[k] else 0
+        out.append((ax + (bx-ax)*t, ay + (by-ay)*t))
+    return out
+
 @hub
 def casino_games():
-    g = "cs"; font = "anton"; size = 128
-    word = "CASIN"; tr = .03
-    wO = size * 1760 / 2048
-    total = measure(font, word, size, tr) + tr * size + wO
-    x0 = 320 - total / 2
-    d1, w1, _ = text(font, word, size, x0, 196, track=tr)
-    cap = size * 1760 / 2048; ox = x0 + w1 + tr * size + wO / 2; oy = 196 - cap / 2; R = cap / 2
-    d2, _, _ = text("unb9", "GAMES", 44, 320, 272, track=.32, anchor="middle")
-    reds = "".join(f'<path d="M{fmt(ox)},{fmt(oy)} L{fmt(ox+R*.86*math.cos(math.radians(a)))},{fmt(oy+R*.86*math.sin(math.radians(a)))} A{fmt(R*.86)},{fmt(R*.86)} 0 0,1 {fmt(ox+R*.86*math.cos(math.radians(a+20)))},{fmt(oy+R*.86*math.sin(math.radians(a+20)))}Z" fill="{"#c8102e" if i%2 else "#111"}"/>' for i, a in enumerate(range(0, 360, 20)))
-    wheel = f'<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R)}" fill="url(#{g}-gold)"/><g class="wheel">{reds}<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.5)}" fill="#1f6b3a"/><circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.2)}" fill="url(#{g}-gold)"/></g><circle class="ball" cx="{fmt(ox)}" cy="{fmt(oy-R*.7)}" r="5" fill="#fff"/>'
-    bulbs = "".join(f'<circle class="bulb" style="animation-delay:{(i%3)*.25:.2f}s" cx="{fmt(120+i*20)}" cy="300" r="4.5" fill="#fff4d0"/>' for i in range(21))
-    defs = lin(f"{g}-gold", GOLD, 0, 100, 0, 200, True) + shadow(f"{g}-sh", 7, 6, .8) + glow(f"{g}-b", 4, "#ffd27a", 2) + \
-        lin(f"{g}-red", [(0, "#ff5a6e", None), (1, "#a00c22", None)], 0, 0, 0, 1)
+    g = "cs"
+    # A wide diamond like the classic welcome sign: points left and right, a shallow peak top and bottom,
+    # gently bowed edges and rounded corners (a thick round-joined gold stroke).
+    Lp, Tp, Rp, Bp = (56, 200), (320, 96), (584, 200), (320, 304)
+    cTL, cTR, cBR, cBL = (176, 132), (464, 132), (464, 268), (176, 268)
+    body = f"M{Lp[0]},{Lp[1]} Q{cTL[0]},{cTL[1]} {Tp[0]},{Tp[1]} Q{cTR[0]},{cTR[1]} {Rp[0]},{Rp[1]} Q{cBR[0]},{cBR[1]} {Bp[0]},{Bp[1]} Q{cBL[0]},{cBL[1]} {Lp[0]},{Lp[1]} Z"
+    pts = _qpts(Lp, cTL, Tp, 50) + _qpts(Tp, cTR, Rp, 50) + _qpts(Rp, cBR, Bp, 50) + _qpts(Bp, cBL, Lp, 50)
+    def out_(x, y, d=15):  # push a point outward from the sign's centre so the lights sit outside the gold rim
+        dx, dy = x - 320, (y - 200) * 2.6; n = math.hypot(dx, dy) or 1
+        return x + d * dx / n, y + d * dy / n
+    COLS = ["#ffd34d", "#ff3b3b"]
+    bulbs = "".join(f'<circle class="bl{i%3}" cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{COLS[i%2]}"/>' for i, (x, y) in enumerate(out_(*p) for p in _even(pts, 64)))
+    discs = ""
+    for i, ch in enumerate("CASINO"):
+        cx = 320 + (i - 2.5) * 78; cy = 104
+        d, w, _ = text("jos7", ch, 44, cx, cy + 15, anchor="middle")
+        discs += f'<g class="d{i%3}"><circle cx="{fmt(cx)}" cy="{cy}" r="37" fill="url(#{g}-gold)"/><circle cx="{fmt(cx)}" cy="{cy}" r="30.5" fill="url(#{g}-red)"/><path d="{d}" fill="#f6dc9c"/></g>'
+    dg, _, _ = text("mont9", "GAMES", 86, 320, 236, track=.03, anchor="middle", maxw=340)
+    dr, _, _ = text("mont8", "THE GAMES ROOM", 13.5, 320, 264, track=.24, anchor="middle")
+    defs = lin(f"{g}-gold", GOLD, 0, 60, 0, 320, True) + lin(f"{g}-gg", GOLD, 0, 172, 0, 238, True) + \
+        f'<radialGradient id="{g}-red"><stop offset="0" stop-color="#d11a2a"/><stop offset="1" stop-color="#8a0c18"/></radialGradient>' + \
+        glow(f"{g}-bl", 3.5, None, 2) + shadow(f"{g}-sh", 6, 6, .7)
     css = """
-.wheel { animation: spin 6s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ball { animation: ball 1.5s linear infinite; transform-origin: %spx %spx; transform-box: view-box; }
-@keyframes ball { to { transform: rotate(-360deg); } }
-.bulb { animation: chase .75s steps(1) infinite; }
-@keyframes chase { 0%% { opacity: 1; } 33%% { opacity: .25; } 66%% { opacity: .25; } }
-""" % (fmt(ox), fmt(oy))
-    body = f'''<g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-gold)" stroke="#5a3d10" stroke-width="1.2"/>{wheel}<path d="{d2}" fill="url(#{g}-red)" stroke="#fff" stroke-width="1.2" paint-order="stroke"/></g>
-<g filter="url(#{g}-b)">{bulbs}</g>'''
-    return svg("Casino Games", defs, css, body)
+.bl0 { animation: chase .9s steps(1) infinite; } .bl1 { animation: chase .9s steps(1) infinite .3s; } .bl2 { animation: chase .9s steps(1) infinite .6s; }
+@keyframes chase { 0% { opacity: 1; } 33% { opacity: .25; } }
+.d0 { animation: lit 3.6s ease-in-out infinite; } .d1 { animation: lit 3.6s ease-in-out infinite 1.2s; } .d2 { animation: lit 3.6s ease-in-out infinite 2.4s; }
+@keyframes lit { 0%,100% { opacity: 1; } 50% { opacity: .82; } }
+.gm { animation: flick 5s linear infinite; }
+@keyframes flick { 0%,100% { opacity: 1; } 50% { opacity: .9; } }
+"""
+    out = f'''<path d="{body}" fill="#0d0c0d" stroke="url(#{g}-gold)" stroke-width="16" stroke-linejoin="round" filter="url(#{g}-sh)"/>
+<g filter="url(#{g}-bl)">{bulbs}</g>
+<path class="gm" d="{dg}" fill="url(#{g}-gg)"/>
+<path d="{dr}" fill="#e2c07f"/>
+<g filter="url(#{g}-sh)">{discs}</g>'''
+    return svg("Casino Games", defs, css, out)
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
