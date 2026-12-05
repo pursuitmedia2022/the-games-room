@@ -74,7 +74,7 @@ def party_games():
     return svg("Party Games", defs, css, body)
 
 # 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
-def classic_logo(font="cinzel", size=120, track=.04):
+def classic_logo(font="marcellus", size=126, track=.05):
     g = "cg"
     d1, w1, _ = text(font, "CLASSIC", size, 320, 196, track=track, anchor="middle", maxw=560)
     d2, w2, _ = text("out8", "GAMES", 40, 320, 268, track=.5, anchor="middle")
