@@ -543,13 +543,13 @@ html.tv, html.tv * { cursor: none !important; }
 .rung.out { opacity: .45; }
 .rung.out .who { filter: grayscale(.8); }
 @media (min-width: 901px) {
-  .ladder { top: 110px; right: 0; bottom: 24px; width: 300px; padding: 0 28px 0 14px; display: flex; flex-direction: column; }
+  .ladder { top: 110px; right: 0; bottom: 24px; width: clamp(340px, 28vw, 480px); padding: 0 28px 0 14px; display: flex; flex-direction: column; }
   .ladder::before { content: "Leaderboard"; display: block; margin: 0 0 12px 4px; font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
   .ladder-rungs { flex-direction: column; gap: 10px; position: relative; }
   /* the ladder's rail behind the rank numbers */
   .ladder-rungs::before { content: ""; position: absolute; left: calc(.9em - 1px); top: .9em; bottom: .9em; width: 2px; background: rgba(255,255,255,.1); }
   .rung { position: relative; }
-  body.has-ladder main { margin-right: 300px; }
+  body.has-ladder main { margin-right: clamp(340px, 28vw, 480px); }
   body.has-ladder .topbar { max-width: none; }
 }
 @media (max-width: 900px) {
@@ -562,10 +562,14 @@ html.tv, html.tv * { cursor: none !important; }
   body.has-ladder main { padding-bottom: 110px; }
 }
 @media (min-width: 901px) {
-  html.tv .ladder { width: 340px; }
-  html.tv body.has-ladder main { margin-right: 340px; }
-  html.tv .rung .who { font-size: 1.15rem; }
-  html.tv .rung .sc { font-size: 1.35rem; }
+  html.tv .ladder { width: 30vw; }
+  html.tv body.has-ladder main { margin-right: 30vw; }
+  .rung { gap: 12px; }
+  .rung .who { font-size: 1.25rem; padding: 8px 18px 8px 9px; }
+  .rung .rk { font-size: 1.1rem; }
+  .rung .sc { font-size: 1.5rem; }
+  .ladder::before { font-size: .9rem; }
+  .ladder-rungs { gap: 12px; }
 }
 
 /* In a game: breathing room between the header, the Score/Round row and the game panel. */
@@ -590,3 +594,17 @@ body.hud-in-ladder main .game-head { display: none; }
 .ladder > .hud .pill { pointer-events: auto; }
 /* During play the question, timer and answers sit straight on the black background, no tile around them. */
 body.ingame main .panel:not(.intro):not(.result):not(.side) { background: none; border: 0; border-radius: 0; padding: 6px 0 0; box-shadow: none; }
+
+/* Cut-paper question pictures (lib/paperart.js, Kevin's pick 2026-12-05): no box, the paper sheet has its own torn edge and
+   shadow; drawn at 80% of the picture column so it doesn't crowd the question. */
+.q-art[data-style="paper"], .fr-comic .q-art:has(.paper-svg) { aspect-ratio: auto; border-radius: 0; overflow: visible; box-shadow: none; transform: none;
+  width: 80%; justify-self: center; align-self: center; margin-inline: auto; animation-name: paperIn; }
+.q-art[data-style="paper"] svg, .fr-comic .q-art .paper-svg { height: auto; overflow: visible; }
+@keyframes paperIn { from { opacity: 0; transform: translateY(14px) rotate(-2deg) scale(.94); } to { opacity: 1; transform: none; } }
+@media (max-width: 899px), (orientation: portrait) { .has-art > .q-art[data-style="paper"] { width: min(80%, 360px, calc(32vh * 4 / 3)); } }
+.ladder-layout .has-art > .q-art[data-style="paper"] { width: min(80%, 340px, calc(28vh * 4 / 3)); }
+/* Cut-paper icons in answer tiles (only when every answer has one). */
+.answer .a-icon { flex: none; width: 3.2em; height: 3.2em; margin-right: .55em; display: inline-block; vertical-align: middle; }
+.answer .a-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rung .cup { display: none; margin-left: auto; font-size: 1.1em; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.rung.first .cup { display: inline; }

@@ -254,6 +254,5 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
 /** Score pill(s) for the HUD: your score solo, the leader in party mode. */
 export function scoreHud(ui, players) {
   if (!isParty(players)) { ui.hud("Score", players[0].score); return; }
-  const lead = players.slice().sort((a, b) => b.score - a.score)[0];
-  ui.hud("Leader", `${lead.name} ${lead.score}`);
+  // In party mode the leaderboard shows who's ahead (trophy on first place), so no Leader chip.
 }

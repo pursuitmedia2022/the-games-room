@@ -3,6 +3,8 @@
 // picture chosen from the question's words (never from the answer), and a caption box.
 // All drawings are original, simple shapes with thick black outlines.
 
+import { paperArt, sceneFor } from "./paperart.js";
+
 // INK and W (line weight) are swapped by the anime style, which draws the same pictures with thin coloured lines.
 let INK = "#111", W = 1;
 const o = (fill, w = 6) => `fill="${fill}" stroke="${INK}" stroke-width="${w * W}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -271,14 +273,17 @@ export function pickMotif(text = "", subject = "mixed", answer = "", wrong = [])
 
 const NOFLIP = new Set(["compass", "clapper", "horse", "pool", "cards", "question", "staff", "piano"]);
 let uid = 0;
-/* Kevin (2026-12-05) liked comic ink, anime and risograph, and asked to mix between them: questions take turns. */
-export const STYLES = ["comic", "anime", "riso"];
+/* Kevin (2026-12-05) first picked comic ink / anime / risograph in turns, then switched to a cut-paper
+   mid-century poster look (lib/paperart.js). The older styles stay available through the style argument. */
+export const STYLES = ["paper"];
+const ALL_STYLES = ["paper", "comic", "anime", "riso"];
 let turn = 0;
-/** A question picture (SVG, viewBox 400x300). style: "comic" | "anime" | "riso"; left out, styles take turns. */
+/** A question picture (SVG, 4:3). style: "paper" | "comic" | "anime" | "riso"; left out, STYLES take turns. */
 export function comicArt(text = "", subject = "mixed", force, answer, wrong, style) {
-  const st = STYLES.includes(style) ? style : STYLES[turn++ % STYLES.length];
+  const st = ALL_STYLES.includes(style) ? style : STYLES[turn++ % STYLES.length];
   const sub = THEME[subject] ? subject : "mixed";
   const motif = force || pickMotif(text, sub, answer, wrong);
+  if (st === "paper") return paperArt(sceneFor(motif, sub, hash(text)));
   if (st === "anime") return animePanel(text, sub, motif);
   if (st === "riso") return risoPanel(text, sub, motif);
   return comicPanel(text, sub, motif);
@@ -367,7 +372,7 @@ export function addArt(el, text, subject, answer, wrong) {
   const art = document.createElement("div");
   art.className = "q-art";
   art.innerHTML = comicArt(text, subject, null, answer, wrong);
-  art.dataset.style = art.firstElementChild?.classList.contains("anime") ? "anime" : art.firstElementChild?.classList.contains("riso") ? "riso" : "comic";
+  art.dataset.style = art.firstElementChild?.classList.contains("paper-svg") ? "paper" : art.firstElementChild?.classList.contains("anime") ? "anime" : art.firstElementChild?.classList.contains("riso") ? "riso" : "comic";
   el.classList.add("has-art");
   el.prepend(art);
 }
@@ -391,6 +396,42 @@ const ANSWERS = [
   ["baseball", /^baseball$/], ["curling", /^curling$/], ["rings", /^(the )?olympics$/], ["trophy", /^(a )?trophy$/], ["clock", /^(a )?clock$/], ["bolt", /^(lightning|electricity)$/],
   ["flask", /^(chemistry|a flask)$/], ["atom", /^(an )?atom$/], ["thermo", /^(a )?thermometer$/], ["rocket", /^(a )?rocket$/], ["tv", /^(a )?(tv|television)$/],
 ];
+/* Paper palette for the answer icons: the same drawings, recoloured, as a cut-paper disc. */
+const PAPER_C = { red: "#d9583a", yellow: "#e8ad2e", blue: "#25336b", sky: "#a3c2ad", cream: "#fbf4e4", green: "#3f8f86", orange: "#d9583a",
+  purple: "#6b3a5a", pink: "#e98f86", grey: "#c9bca4", dark: "#1d1717", brown: "#7a4630", white: "#fbf4e4", gold: "#e8ad2e", teal: "#3f8f86" };
+const DISC = ["#e8ad2e", "#a3c2ad", "#f0cfa6", "#d9583a", "#3f8f86", "#f3e6c9"];
+/** A small cut-paper icon (square SVG) for an answer, or null if there's no confident match. */
+export function answerIcon(text = "") {
+  const t = String(text).trim().toLowerCase();
+  const hit = ANSWERS.find(([, re]) => re.test(t));
+  if (!hit) return null;
+  const id = "ai" + ++uid, keep = { ...C };
+  Object.assign(C, PAPER_C); INK = "#3a2418"; W = 0.55;
+  const art = M[hit[0]]();
+  Object.assign(C, keep); INK = "#111"; W = 1;
+  return `<svg viewBox="-150 -150 300 300" class="paper-icon" role="img" aria-label="${t.replace(/[<>&"]/g, "")}" overflow="visible">
+<defs><filter id="${id}p" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="5" result="e"/><feDisplacementMap in="SourceGraphic" in2="e" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="f"/>
+ <feDiffuseLighting in="f" surfaceScale="1" lighting-color="#fff" diffuseConstant="1.05" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+ <feComposite in="d" in2="l" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="t"/><feComposite in="t" in2="d" operator="in" result="pp"/>
+ <feGaussianBlur in="d" stdDeviation="6" result="b"/><feOffset in="b" dx="4" dy="10" result="o"/>
+ <feColorMatrix in="o" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="pp"/></feMerge></filter>
+<filter id="${id}c" x="-15%" y="-15%" width="135%" height="140%"><feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#2a1608" flood-opacity=".4"/></filter></defs>
+<circle r="138" fill="${DISC[hash(t) % DISC.length]}" filter="url(#${id}p)"/><g filter="url(#${id}c)" transform="scale(.82)">${art}</g></svg>`;
+}
+
+/** Cut-paper icons in the answer tiles, only when every answer has its own different one (a half-illustrated grid looks broken). */
+export function addAnswerIcons(el) {
+  const labels = [...(el?.querySelectorAll(".answer .label") || [])];
+  if (labels.length < 2 || el.querySelector(".a-icon")) return;
+  const motifs = labels.map((l) => ANSWERS.find(([, re]) => re.test(l.textContent.trim().toLowerCase()))?.[0]);
+  if (motifs.some((m) => !m) || new Set(motifs).size < motifs.length) return; // every answer needs its own, different picture
+  const icons = labels.map((l) => answerIcon(l.textContent));
+  labels.forEach((l, i) => { const s = document.createElement("span"); s.className = "a-icon"; s.setAttribute("aria-hidden", "true"); s.innerHTML = icons[i]; l.before(s); });
+  el.classList.add("has-icons");
+}
+
 /** A small comic picture (square) for an answer, or null if there's no confident match. */
 export function answerArt(text = "") {
   const t = String(text).trim().toLowerCase();

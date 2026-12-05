@@ -3,7 +3,7 @@
 import { h, shuffle, countdown, lifecycle } from "./util.js";
 import { askChoice } from "./ui.js";
 import { collect, isParty } from "./party.js";
-import { addArt } from "./comic.js";
+import { addArt, addAnswerIcons } from "./comic.js";
 
 const statusRow = () => h("div", { class: "who-row", "aria-label": "Who has answered" });
 
@@ -15,7 +15,7 @@ const statusRow = () => h("div", { class: "who-row", "aria-label": "Who has answ
 export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, until, art, artText } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
   const out = new Map();
-  const picture = () => art !== false && addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []);
+  const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); };
   if (!isParty(players)) {
     const ask = askChoice(container, q, { meta, big, options: opts });
     picture();

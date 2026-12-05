@@ -200,6 +200,7 @@ export const ladder = (() => {
     let r = rungs.get(p.id);
     if (!r) {
       r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
+      r.querySelector(".who").append(h("span", { class: "cup", "aria-label": "Leader", title: "Leader" }, "🏆"));
       rungs.set(p.id, r);
     }
     return r;
