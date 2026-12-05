@@ -10,6 +10,7 @@ import { HUBS, RANKS } from "./games/hubs.js";
 import { courtCard, deal, tableDeco } from "./lib/table.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
+import { mobileNav } from "./lib/mobile-nav.js";
 
 const app = document.getElementById("app");
 
@@ -125,6 +126,7 @@ function hubPage(x) {
 // In a game, the X back to all games sits at the far right of the header.
 const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
 document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), closeBtn);
+mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
