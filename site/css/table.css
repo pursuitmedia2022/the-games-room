@@ -251,3 +251,6 @@ body.globby .felt-deco .pc-row { display: none; }
   .table-home { --cw: min(36vw, 26vh); }
   .table-home .home-sign { width: 70vw; margin-top: 0; }
 }
+/* Cards 10px further from the logo above them (Kevin 2026-12-05). */
+.table-home .deal { padding-top: 44px; }
+.table-hub .deal { margin-top: -12px; }
