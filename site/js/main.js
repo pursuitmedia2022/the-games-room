@@ -51,11 +51,12 @@ async function route() {
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (!game) return hub();
+  // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
+  const mod = await game.load();
+  if (mine !== session) return;
   document.body.classList.remove("home");
   setCrumb(game.name);
   document.title = `${game.name} · ${BRAND.name}`;
-  const mod = await game.load();
-  if (mine !== session) return;
   mod.default(app, game);
   window.scrollTo(0, 0);
 }
