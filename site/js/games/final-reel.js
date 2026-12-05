@@ -12,6 +12,7 @@ import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound } from "../lib/fx.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
+import { playersBadge } from "../lib/badges.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -232,7 +233,7 @@ export default function play(root, game) {
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -268,10 +269,16 @@ export default function play(root, game) {
     UI.screen = "setup";
     const S = UI.setup;
     if (UI.edit == null || UI.edit >= S.players.length) UI.edit = -1;
-    let h = '<div class="fr-row fr-setrow"><div class="fr-col">';
-    h += `<h2 class="fr-h1 fr-lgh"><img class="fr-setlogo" src="${esc(game.logo)}" alt="${esc(game.name)}"></h2>`;
-    h += '<p class="fr-lead">Roll the dice, race round the reel and win a piece in every subject, then land on a big icon space for the final question.</p>';
-    h += `<div class="fr-setup"><div class="fr-plist${S.players.length > 4 ? " two" : ""}">`;
+    // Same "printed boxes" lobby as every other game (ui.js intro + table.css .globby), on the felt.
+    const rules = ["Roll the dice and move round the reel, answering as you go.",
+      "Answer right on a piece space to win that subject's piece.",
+      "Win every piece, then answer the final question to win."];
+    let h = '<div class="intro-grid globby fr-setup fr-lobby">';
+    h += `<div class="lbox lhead"><img class="intro-logo" src="${esc(game.logo)}" alt="${esc(game.name)}">` +
+      `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
+      `<p class="lead">${esc(game.blurb)}</p></div>`;
+    h += '<div class="lbox lsub"><div class="lbl">Who\'s playing?</div>';
+    h += `<div class="fr-plist two">`;
     S.players.forEach((p, i) => {
       const kid = !!p.kid;
       if (UI.edit === i) {
@@ -289,21 +296,24 @@ export default function play(root, game) {
     });
     if (S.players.length < MAX_PLAYERS && !S.phones) h += `<div class="fr-prow add" role="button" tabindex="0" data-f data-a="add"><span class="fr-picon plus">+</span><div class="pn"><b>Add player</b><span class="pc">${S.players.length} of ${MAX_PLAYERS}</span></div></div>`;
     h += "</div>";
-    if (S.phones) h += '<p class="fr-sub fr-cpuhint">Everyone plays on their phone: roll, pick a way and answer on your turn.</p>';
-    else if (S.players.length === 1) h += '<p class="fr-sub fr-cpuhint">Playing on your own? A movie villain will join as a computer player.</p>';
-    else if (party.room) h += `<p class="fr-sub fr-cpuhint">Want to play on phones? Join room ${esc(party.room.code)} at ${esc(location.host)}/play and they'll show up here.</p>`;
-    h += '<p class="fr-sub fr-cpuhint">Children get the easier questions.</p></div></div>';
-    h += '<div class="fr-panel"><div class="fr-eyebrow" style="margin-bottom:8px">Game options</div>';
-    h += `<div class="fr-opt"><span>Game length</span>${seg("len", [["quick", "Quick · 3"], ["classic", "Full reel · 6"]], S.opts.len)}</div>`;
+    h += '<div class="fr-opts">';
+    h += `<div class="fr-opt"><span>Game length</span>${seg("len", [["quick", "Quick · 3"], ["classic", "Full · 6"]], S.opts.len)}</div>`;
     h += `<div class="fr-opt"><span>Answer timer</span>${seg("timer", [[0, "Off"], [20, "20s"], [30, "30s"]], S.opts.timer)}</div>`;
     h += `<div class="fr-opt"><span>Difficulty</span>${seg("diff", [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], S.opts.diff)}</div>`;
     h += `<div class="fr-opt"><span>Sound</span>${seg("sound", [[1, "On"], [0, "Off"]], S.opts.sound ? 1 : 0)}</div>`;
-    h += '<div style="margin-top:22px">';
     const resumable = G && G.winner == null;
-    if (resumable) h += `<button type="button" class="fr-btn" data-f data-a="resume">${ICON.play}Resume game</button>`;
-    h += `<button type="button" class="fr-btn${resumable ? " ghost" : ""}" data-f data-a="start">${ICON.play}${resumable ? "New game" : "Start game"}</button></div>`;
-    h += '<div class="fr-hs"><div class="fr-eyebrow" style="margin-bottom:4px">High scores</div><div id="fr-hs"></div></div>';
-    h += "</div></div>";
+    const dia = '<i aria-hidden="true">◆</i>';
+    h += '<div class="btn-row">';
+    if (resumable) h += `<button type="button" class="lobby-start" data-f data-a="resume">${dia}Resume${dia}</button>`;
+    h += `<button type="button" class="lobby-start${resumable ? " ghost" : ""}" data-f data-a="start">${dia}${resumable ? "New game" : "Start"}${dia}</button></div></div></div>`;
+    let note;
+    if (S.phones) note = "Everyone plays on their phone: roll, pick a way and answer on your turn.";
+    else if (S.players.length === 1) note = "Playing on your own? A movie villain will join as a computer player.";
+    else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(location.host)}/play and they'll show up here.`;
+    else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
+    h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +
+      `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${note}</p><p class="note">Children get the easier questions.</p></aside>`;
+    h += "</div>";
     paint(shell(game.name, h));
     getBoard(game.id).then((b) => { const box = $("#fr-hs"); if (box) box.replaceChildren(boardTable(b, { limit: 5 })); });
     if (phonesOn()) for (const o of online()) party.room.to(o.pid, { t: "wait", text: "Final Reel is about to start!" });

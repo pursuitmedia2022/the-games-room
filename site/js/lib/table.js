@@ -23,7 +23,7 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
   const mid = logo ? `<img src="${logo}" alt="">${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
-    <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(emblem)}</span>`}<span class="mid">${mid}</span></span>
+    <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(EMBLEM[emblem + "-bot"] ? emblem + "-bot" : emblem)}</span>`}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
   return a;
 }

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Welcome sign mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Yellowtail&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+.home-shot{position:fixed;inset:0;background:url(/_home.png) center/cover}
+.curtain{visibility:visible}
+.curtain .panel{transform:none!important;transition:transform 1.1s cubic-bezier(.6,0,.25,1)!important}
+.curtain.out .left{transform:translateX(-104%)!important}.curtain.out .right{transform:translateX(104%)!important}
+.curtain.on.out .stage{opacity:0;transition:opacity .6s .3s}
+.curtain.on .stage{opacity:1}
+.wsign{position:fixed;left:50%;top:50%;width:min(980px,82vw);transform:translate(-50%,120vh);z-index:200;filter:drop-shadow(0 30px 40px rgba(0,0,0,.65))}
+.go .wsign{animation:rise 1.5s cubic-bezier(.2,1.15,.35,1) .9s forwards}
+@keyframes rise{to{transform:translate(-50%,-50%)}}
+.leave .wsign{animation:none;transform:translate(-50%,-260vh);opacity:0;transition:transform .8s cubic-bezier(.6,0,.8,.4),opacity .4s .35s}
+.wsign svg{width:100%;height:auto;display:block;overflow:visible}
+.still .star{animation:none!important}
+.disc{opacity:.25}
+.go .disc{animation:on .12s steps(2) forwards}
+@keyframes on{0%{opacity:.25}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
+.bulb{fill:#ffe9a8}
+.go .bulb{animation:chase 1.2s linear infinite}
+@keyframes chase{0%,100%{fill:#fff6cf;filter:url(#bglow)}50%{fill:#7a5a1e;filter:none}}
+.go .neon{animation:flick 2.6s 2.6s both}
+.neon{opacity:0}
+@keyframes flick{0%{opacity:0}4%{opacity:1}6%{opacity:.2}10%{opacity:1}12%{opacity:.4}16%,100%{opacity:1}}
+.big{opacity:0}
+.go .big{animation:pop .5s 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.star{transform-origin:490px 92px}
+.go .star{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style></head><body>
+<div class="home-shot"></div>
+<div id="curtain" class="curtain on closed"><div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div><div class="show"></div></div>
+<div class="wsign"><svg viewBox="0 0 980 760" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3a8"/><stop offset=".4" stop-color="#d4b07a"/><stop offset=".6" stop-color="#a8822f"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712"/><stop offset="1" stop-color="#070605"/></linearGradient>
+ <radialGradient id="redd" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff5a6a"/><stop offset=".6" stop-color="#c41e3a"/><stop offset="1" stop-color="#7d0f22"/></radialGradient>
+ <filter id="bglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="nglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- posts -->
+<rect x="330" y="560" width="34" height="600" fill="url(#gold)"/><rect x="616" y="560" width="34" height="600" fill="url(#gold)"/>
+<!-- star with a die in the middle -->
+<g class="star"><path d="M490 4 L508 74 L578 92 L508 110 L490 180 L472 110 L402 92 L472 74Z" fill="url(#gold)"/>
+<path d="M490 40 L500 82 L542 92 L500 102 L490 144 L480 102 L438 92 L480 82Z" fill="#c41e3a"/></g>
+<rect x="468" y="70" width="44" height="44" rx="9" fill="#f7f3ea" stroke="#a8822f" stroke-width="3"/>
+<circle cx="480" cy="82" r="4.5" fill="#1a1207"/><circle cx="490" cy="92" r="4.5" fill="#1a1207"/><circle cx="500" cy="102" r="4.5" fill="#1a1207"/>
+<!-- board: arched marquee with scalloped shoulders -->
+<path id="bd" d="M70 300 Q70 230 140 222 L300 205 Q490 150 680 205 L840 222 Q910 230 910 300 L910 520 Q910 590 840 596 L140 596 Q70 590 70 520Z" fill="url(#board)" stroke="url(#gold)" stroke-width="14"/>
+<path d="M98 306 Q98 252 150 246 L304 230 Q490 178 676 230 L830 246 Q882 252 882 306 L882 514 Q882 566 830 570 L150 570 Q98 566 98 514Z" fill="none" stroke="#c41e3a" stroke-width="3" opacity=".8"/>
+<g id="bulbs"></g>
+<!-- WELCOME discs -->
+<g id="discs"></g>
+<!-- to the -->
+<text class="neon" x="490" y="362" text-anchor="middle" font-family="Yellowtail" font-size="58" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">to the</text>
+<!-- GAMES ROOM -->
+<g class="big" style="transform-origin:490px 450px">
+<text x="494" y="500" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="124" letter-spacing="6" fill="#7d0f22">GAMES ROOM</text>
+<text x="490" y="494" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="124" letter-spacing="6" fill="url(#gold)" stroke="#5a3f12" stroke-width="2">GAMES ROOM</text>
+</g>
+<text class="neon" x="490" y="546" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="22" letter-spacing="10" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".8" filter="url(#nglow)">★ OPEN ALL NIGHT ★</text>
+</svg></div>
+<script>
+const NS="http://www.w3.org/2000/svg";
+// bulbs along the board outline
+const bd=document.getElementById("bd"),L=bd.getTotalLength(),n=64,g=document.getElementById("bulbs");
+for(let i=0;i<n;i++){const p=bd.getPointAtLength(L*i/n),c=document.createElementNS(NS,"circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",4.6);c.setAttribute("class","bulb");c.style.animationDelay=(-(i%4)*0.3)+"s";g.append(c);}
+// WELCOME in red discs along a gentle arch
+const W="WELCOME",d=document.getElementById("discs");
+[...W].forEach((ch,i)=>{const x=490+(i-3)*92,y=262+Math.pow((i-3)/3,2)*26;
+ const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
+ gg.innerHTML=`<circle cx="${x}" cy="${y+4}" r="41" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="41" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="35" fill="url(#redd)"/><text x="${x}" y="${y+16}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="48" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
+const q=new URLSearchParams(location.search);
+document.fonts.ready.then(()=>{ if(q.get("still")){document.body.classList.add("go","still");document.getAnimations().forEach(a=>{a.currentTime=4200;if(a.animationName==="spin")a.currentTime=0});return;}
+ setTimeout(()=>document.body.classList.add("go"),400);
+ setTimeout(()=>document.body.classList.add("leave"),6600);
+ setTimeout(()=>document.getElementById("curtain").classList.add("out"),7200);
+});
+</script></body></html>
