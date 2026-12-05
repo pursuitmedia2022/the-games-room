@@ -59,6 +59,13 @@ function gamesBadge(n, soon) {
   b.innerHTML = CARDS + `<b>${n}${soon ? " soon" : ""}</b>`;
   return b;
 }
+// Gold badge with a trophy and the best score on this device (Kevin 2026-12-05: badge, not a line of text).
+const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v2.5c0 2.6-1.9 4.7-4.4 5A5 5 0 0 1 13 15.6V18h3v3H8v-3h3v-2.4a5 5 0 0 1-2.6-3.1C5.9 12.2 4 10.1 4 7.5V5h3zm0 4H6v.5c0 1.3.8 2.4 1 2.8zm10 0v3.3c.2-.4 1-1.5 1-2.8V7z"/></svg>';
+function bestBadge(n) {
+  const b = h("span", { class: "pbadge", "aria-label": `Your best score ${n}` });
+  b.innerHTML = TROPHY + `<b>${n}</b>`;
+  return b;
+}
 function playersOf(text) {
   const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text); if (m) return `${m[1]}–${m[2]}`;
   const p = /(\d+)\+/.exec(text); if (p) return `${p[1]}+`;
@@ -68,7 +75,7 @@ function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
     el.replaceChildren(
-      h("div", { class: "c" }, card.dataset.title, card.dataset.games ? gamesBadge(card.dataset.games, card.dataset.soon) : null, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "c" }, card.dataset.title, card.dataset.games ? gamesBadge(card.dataset.games, card.dataset.soon) : null, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.best ? bestBadge(card.dataset.best) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
       h("div", { class: "d" }, card.dataset.blurb),
       h("div", { class: "hint" }, card.dataset.hint || ""));
   };
@@ -117,7 +124,7 @@ function hubPage(x) {
     cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
       const best = getBest(g.id);
       return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
-        data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
+        data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, best: (best ? best.best : 0).toLocaleString() } });
     });
   }
   if (x.soon) {

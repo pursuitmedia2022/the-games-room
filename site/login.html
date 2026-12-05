@@ -61,7 +61,14 @@
     .tv input[type="text"], .tv input[type="password"] { height: 56px; font-size: 1.2rem; }
     .tv .btn { font-size: 1.25rem; padding: 17px 28px; }
     @media (max-height: 760px) { .wsign { --w: min(360px, 88vw); } }
-    @media (max-width: 720px) { body { overflow: auto; } .login-card { padding: 28px 24px 24px; } }
+    @media (max-width: 720px) {
+      /* Phones (Kevin 2026-12-05): sit near the top so the whole form fits above the browser bars. */
+      body { overflow: auto; }
+      body.menu main.stage { min-height: 100dvh; justify-content: flex-start; padding: max(52px, env(safe-area-inset-top)) 16px 24px; }
+      .wsign { --w: min(320px, 80vw); }
+      .login-card { padding: 24px 22px 22px; }
+      form { gap: 10px; }
+    }
     @media (max-width: 480px) { .login-card input { font-size: 16px; } }
   </style>
 </head>

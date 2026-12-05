@@ -251,3 +251,11 @@ body.globby .felt-deco .pc-row { display: none; }
   .table-home { --cw: min(36vw, 26vh); }
   .table-home .home-sign { width: 70vw; margin-top: 0; }
 }
+/* Cards 10px further from the logo above them (Kevin 2026-12-05). */
+.table-home .deal { padding-top: 54px; }
+.table-hub .deal { margin-top: -2px; }
+/* Larger screens: cards and caption another 15px lower (Kevin 2026-12-05). */
+@media (min-width: 761px) {
+  .table-home .deal { padding-top: 69px; }
+  .table-hub .deal { margin-top: 13px; }
+}
