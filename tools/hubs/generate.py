@@ -12,6 +12,10 @@ from generate import text, lin, glow, shadow, svg, star, fmt, GOLD, measure
 L.FONTS["lime"] = L.F("limelight", "limelight-latin-400-normal.woff")
 L.FONTS["mono"] = L.F("monoton", "monoton-latin-400-normal.woff")
 L.FONTS["tail"] = L.F("yellowtail", "yellowtail-latin-400-normal.woff")
+L.FONTS["cinzel"] = L.F("cinzel", "cinzel-latin-700-normal.woff")
+L.FONTS["bodoni"] = L.F("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
+L.FONTS["italiana"] = L.F("italiana", "italiana-latin-400-normal.woff")
+L.FONTS["marcellus"] = L.F("marcellus", "marcellus-latin-400-normal.woff")
 
 HUBS = {}
 def hub(fn): HUBS[fn.__name__.replace("_", "-")] = fn; return fn
@@ -69,61 +73,57 @@ def party_games():
 <g>{"".join(conf[23:])}</g>'''
     return svg("Party Games", defs, css, body)
 
-# 2. Classic Games: art-deco gold lettering on a slow sunburst, with the four card suits.
-@hub
-def classic_games():
+# 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
+def classic_logo(font="cinzel", size=120, track=.04):
     g = "cg"
-    d1, w1, _ = text("bs9", "CLASSIC", 150, 320, 196, track=.06, anchor="middle", maxw=560)
-    d2, w2, _ = text("out8", "GAMES", 40, 320, 262, track=.62, anchor="middle")
-    rays = "".join(f'<path d="M320,180 L{fmt(320+400*math.cos(math.radians(a-2.2)))},{fmt(180+400*math.sin(math.radians(a-2.2)))} L{fmt(320+400*math.cos(math.radians(a+2.2)))},{fmt(180+400*math.sin(math.radians(a+2.2)))}Z"/>' for a in range(0, 360, 15))
-    suits = [(spade, "#f7f3ea"), (heart, "#e0122f"), (club, "#f7f3ea"), (diamond, "#e0122f")]
-    sx = [230, 290, 350, 410]
-    suit_svg = "".join(f'<g class="suit" style="animation-delay:{i*.35:.2f}s" fill="{c}">' + "".join(f'<path d="M{p}"/>' for p in fn(x, 312, 15).split("M") if p.strip()) + '</g>' for i, ((fn, c), x) in enumerate(zip(suits, sx)))
-    lw = 118
-    defs = lin(f"{g}-gold", GOLD, 0, 100, 0, 190, True) + lin(f"{g}-gold2", GOLD, 0, 228, 0, 264, True) + shadow(f"{g}-sh", 6, 5, .8) + \
-        f'<radialGradient id="{g}-ray" cx="320" cy="180" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2c65e" stop-opacity=".38"/><stop offset="1" stop-color="#f2c65e" stop-opacity="0"/></radialGradient>' + \
+    d1, w1, _ = text(font, "CLASSIC", size, 320, 196, track=track, anchor="middle", maxw=560)
+    d2, w2, _ = text("out8", "GAMES", 40, 320, 268, track=.5, anchor="middle")
+    r = 13; gap = 46
+    left = [(spade, "#f7f3ea"), (heart, "#e0122f")]; right = [(club, "#f7f3ea"), (diamond, "#e0122f")]
+    xs = [320 - w2 / 2 - gap - 40, 320 - w2 / 2 - gap, 320 + w2 / 2 + gap - 4, 320 + w2 / 2 + gap + 36]
+    suits = left + right
+    suit_svg = "".join(f'<g class="suit" style="animation-delay:{i*.35:.2f}s" fill="{c}">' + "".join(f'<path d="M{p}"/>' for p in fn(x, 254, r).split("M") if p.strip()) + '</g>' for i, ((fn, c), x) in enumerate(zip(suits, xs)))
+    defs = lin(f"{g}-gold", GOLD, 0, 96, 0, 200, True) + shadow(f"{g}-sh", 5, 4, .6) + \
         lin(f"{g}-shine", [(0, "#fff", 0), (.5, "#fff", .9), (1, "#fff", 0)], 0, 0, 1, 0) + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath>'
     css = """
-.rays { animation: rot 60s linear infinite; transform-origin: 320px 180px; transform-box: view-box; }
-@keyframes rot { to { transform: rotate(360deg); } }
 .shine { animation: shine 5s ease-in-out infinite; }
 @keyframes shine { 0% { transform: translateX(-200px) skewX(-20deg); } 40%,100% { transform: translateX(760px) skewX(-20deg); } }
 .suit { animation: pop 2.8s ease-in-out infinite; }
 @keyframes pop { 0%,60%,100% { transform: scale(1); } 70% { transform: scale(1.3) rotate(-8deg); } 80% { transform: scale(1); } }
 """
-    deco = lambda x1, x2: f'<path d="M{x1},245 H{x2}" stroke="url(#{g}-gold2)" stroke-width="3"/><path d="M{x1},253 H{x2}" stroke="url(#{g}-gold2)" stroke-width="1.4"/>'
-    body = f'''<g class="rays" fill="url(#{g}-ray)">{rays}</g>
-<g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-gold)" stroke="#5a3d10" stroke-width="1.2"/>
-<path d="{d2}" fill="#f7f3ea"/>{deco(320-w2/2-lw, 320-w2/2-18)}{deco(320+w2/2+18, 320+w2/2+lw)}{suit_svg}</g>
+    body = f'''<g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-gold)"/><path d="{d2}" fill="#f7f3ea"/>{suit_svg}</g>
 <g clip-path="url(#{g}-clip)"><rect class="shine" x="0" y="80" width="70" height="140" fill="url(#{g}-shine)" opacity=".75"/></g>'''
     return svg("Classic Games", defs, css, body)
 
-# 3. Drinking Games: a bar's neon sign. Amber script "Drinking", teal GAMES tubes, a coupe glass with rising bubbles.
+@hub
+def classic_games(): return classic_logo()
+
+# 3. Drinking Games: neon tube capitals in the Picture This style (amber and teal), cocktail glass beside the S.
 @hub
 def drinking_games():
     g = "dg"
-    d1, w1, _ = text("bebas", "DRINKING", 132, 262, 178, track=.06, anchor="middle", maxw=400)
-    d2, _, _ = text("mono", "GAMES", 66, 262, 290, track=.08, anchor="middle", maxw=380)
-    defs = glow(f"{g}-am", 7, "#ffb03d", 3) + glow(f"{g}-tl", 7, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
-    def neon(d, core, f, cls, wdt=6):
-        return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{core}" stroke-opacity=".9" stroke-width="{wdt}" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="#fff8e8" stroke-width="1.8" stroke-linejoin="round"/></g>'
-    gx, gy = 530, 150  # coupe glass
-    glass = f"M{gx-48},{gy} Q{gx},{gy+70} {gx+48},{gy} M{gx-48},{gy} H{gx+48} M{gx},{gy+36} V{gy+108} M{gx-30},{gy+110} H{gx+30}"
-    olive = f"M{gx+10},{gy-26} L{gx+30},{gy+16}"
-    bubbles = "".join(f'<circle class="bub" style="animation-delay:{i*.55:.2f}s" cx="{gx-20+i*10}" cy="{gy+18}" r="{2.5+(i%2)}" fill="none" stroke="#fff3d6" stroke-width="1.6"/>' for i in range(5))
+    d1, w1, _ = text("unb9", "DRINKING", 84, 320, 166, anchor="middle", maxw=560)
+    d2, w2, _ = text("unb9", "GAMES", 104, 296, 288, track=.1, anchor="middle", maxw=420)
+    defs = glow(f"{g}-am", 8, "#ffb03d", 3) + glow(f"{g}-tl", 8, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
+    def neon(d, core, tube, f, cls):
+        return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="7" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="2.2" stroke-linejoin="round"/></g>'
+    gx = 296 + w2 / 2 + 46; gy = 214  # coupe glass sits just right of the S, on the GAMES baseline
+    glass = f"M{fmt(gx-30)},{gy} Q{fmt(gx)},{gy+44} {fmt(gx+30)},{gy} M{fmt(gx-30)},{gy} H{fmt(gx+30)} M{fmt(gx)},{gy+22} V{gy+70} M{fmt(gx-18)},{gy+72} H{fmt(gx+18)}"
+    olive = f"M{fmt(gx+6)},{gy-18} L{fmt(gx+19)},{gy+10}"
+    bubbles = "".join(f'<circle class="bub" style="animation-delay:{i*.55:.2f}s" cx="{fmt(gx-12+i*7)}" cy="{gy+12}" r="{2+(i%2)}" fill="none" stroke="#fff3d6" stroke-width="1.4"/>' for i in range(4))
     css = """
 .b1 { animation: hum 3s ease-in-out infinite; }
-.t1 { animation: flick 5.2s linear infinite; }
-@keyframes hum { 0%,100% { opacity: 1; } 50% { opacity: .85; } }
-@keyframes flick { 0%,30%,33%,35%,70%,72%,100% { opacity: 1; } 31%,34%,71% { opacity: .2; } }
+.t1 { animation: flick 4.2s linear infinite; }
+@keyframes hum { 0%,100% { opacity: 1; } 50% { opacity: .86; } }
+@keyframes flick { 0%,18%,22%,24%,62%,64%,100% { opacity: 1; } 20%,23%,63% { opacity: .25; } }
 .bub { animation: rise 2.6s ease-in infinite; opacity: 0; }
-@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
 .glass { animation: clink 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes clink { 0%,70%,100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(5deg); } 90% { transform: rotate(0); } }
 """
-    body = f'''{neon(d1, "#ffb03d", "am", "b1", 7)}
-{neon(d2, "#3de3d0", "tl", "t1", 4)}
-<g class="glass">{neon(glass + " " + olive, "#ff4fa3", "pk", "", 5)}<circle cx="{gx+30}" cy="{gy+16}" r="7" fill="none" stroke="#8dff7a" stroke-width="3" filter="url(#{g}-tl)"/>{bubbles}</g>'''
+    body = f'''{neon(d1, "#fff1dc", "#ffb03d", "am", "b1")}
+{neon(d2, "#e6fffb", "#3de3d0", "tl", "t1")}
+<g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19)}" cy="{gy+10}" r="5" fill="none" stroke="#8dff7a" stroke-width="2.5"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
 
 # 4. Casino Games: chrome-gold CASINO with a spinning roulette wheel for the O, chasing bulbs underline.
@@ -159,3 +159,6 @@ if __name__ == "__main__":
     for name, fn in HUBS.items():
         with open(os.path.join(out, f"{name}.svg"), "w") as fh: fh.write(fn())
     print("wrote", len(HUBS))
+    if len(sys.argv) > 2:  # font options for Classic Games
+        for f, sz, tr in [("cinzel", 120, .04), ("bodoni", 124, .03), ("italiana", 132, .06), ("marcellus", 126, .05)]:
+            open(os.path.join(sys.argv[2], f"classic-{f}.svg"), "w").write(classic_logo(f, sz, tr))

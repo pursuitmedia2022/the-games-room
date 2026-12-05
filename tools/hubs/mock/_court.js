@@ -7,7 +7,7 @@ export const SUIT = {
 };
 export const RED = { "♥": 1, "♦": 1 };
 export const suit = (s, size, col) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="display:block"><path d="${SUIT[s]}" fill="${col}"/></svg>`;
-const P = { cream: "#f3e6cc", red: "#c8102e", mustard: "#e0a83a", teal: "#2f7a78", navy: "#1f2d4a", ink: "#1a1412", pink: "#e46a8a", sky: "#7fb6c9", gold: "#d4b07a" };
+const P = { cream: "#f3e6cc", red: "#c8102e", mustard: "#e0a83a", teal: "#2f7a78", navy: "#1f2d4a", ink: "#efe3c8", pink: "#e46a8a", sky: "#7fb6c9", gold: "#d4b07a" };
 // Each emblem draws into a 200x150 half-panel, figure anchored at the bottom (the card's centre line).
 export const EMBLEM = {
   party: `<circle cx="100" cy="62" r="40" fill="${P.mustard}"/><path d="M100,0 V22" stroke="${P.ink}" stroke-width="3"/><circle cx="100" cy="62" r="30" fill="${P.sky}"/><path d="M70,62 H130 M100,32 V92 M78,42 H122 M78,82 H122" stroke="${P.cream}" stroke-width="3"/><ellipse cx="38" cy="70" rx="20" ry="26" fill="${P.pink}"/><path d="M38,96 q-6,20 4,44" stroke="${P.ink}" stroke-width="2" fill="none"/><ellipse cx="164" cy="80" rx="18" ry="23" fill="${P.teal}"/><path d="M164,103 q6,18 -2,40" stroke="${P.ink}" stroke-width="2" fill="none"/><rect x="58" y="112" width="10" height="5" fill="${P.red}" transform="rotate(30 63 114)"/><rect x="136" y="20" width="10" height="5" fill="${P.mustard}" transform="rotate(-20 141 22)"/><rect x="20" y="20" width="10" height="5" fill="${P.teal}"/>`,
@@ -29,7 +29,7 @@ const BG = { "♥": "#f7dcd6", "♦": "#f7e6cc", "♠": "#dde5ec", "♣": "#dceb
 let uid = 0;
 /** A court card: corner indices, mirrored emblem halves, the logo on a band across the middle. */
 export function courtCard({ rank, s, emblem, logo, w, h, cls = "", style = "" }) {
-  const col = RED[s] ? "#c8102e" : "#1a1412", id = "g" + (uid++);
+  const col = RED[s] ? "#e0283f" : "#d4b07a", id = "g" + (uid++);
   const half = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMax meet" class="half"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="3" stdDeviation="1.6" flood-color="#000" flood-opacity=".35"/></filter></defs><g filter="url(#${id})">${EMBLEM[emblem]}</g></svg>`;
   const idx = (pos) => `<span class="ix ${pos}" style="color:${col}"><b>${rank}</b>${suit(s, w * .07, col)}</span>`;
   return `<div class="flip ${cls}" style="width:${w}px;height:${h}px;${style}"><div class="inner">
@@ -41,4 +41,4 @@ export function courtCard({ rank, s, emblem, logo, w, h, cls = "", style = "" })
 }
 
 // The Games Room dice in white, the front die filled with the card-back red so it sits over the back die.
-export const DICE_WHITE = `<svg viewBox="0 0 64 60" fill="none" class="dice"><g stroke="#fff" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#fff" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#fff" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
+export const DICE_WHITE = `<svg viewBox="0 0 64 60" fill="none" class="dice"><g stroke="#e8c98a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#e8c98a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#e8c98a" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
