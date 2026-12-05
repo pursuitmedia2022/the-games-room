@@ -38,6 +38,9 @@ h1 { margin: 0 0 6px; font: 700 30px "Josefin Sans"; letter-spacing: .3em; color
 .n-lime { text-shadow: 0 0 4px #fff, 0 0 10px #8dff7a, 0 0 22px #5be04a, 0 0 40px #3cc23a; }
 .n-violet { text-shadow: 0 0 4px #fff, 0 0 10px #b48cff, 0 0 22px #9b6bff, 0 0 40px #7a45ff; }
 svg.neo { overflow: visible; }
+.export body, body.export { background: transparent !important; }
+.export .card { background: none; box-shadow: none; } .export .face { background: none; overflow: visible; } .export .idx { display: none; }
+.export .logo { padding: 26px; box-sizing: content-box; }
 </style></head><body><div id="out"></div>
 <script>
 const SUIT = { s: "♠", h: "♥", d: "♦", c: "♣" };
@@ -84,6 +87,7 @@ const drinking = [
 const sheets = { classic: ["Classic Games", "Gold serif family to match the Classic hub logo", classic], casino: ["Casino Games", "Black, gold and red Vegas family to match the new Casino sign", casino], drinking: ["Drinking Games", "Neon bar-sign family to match the Drinking hub logo", drinking] };
 const k = new URLSearchParams(location.search).get("s") || "classic";
 const [t, s, cards] = sheets[k];
+if (new URLSearchParams(location.search).has("export")) document.body.classList.add("export");
 document.getElementById("out").innerHTML = defs + `<div class="sheet ${k}"><h1>${t} · logo ideas</h1><p class="sub">${s}. Shown on the black card they'll sit on.</p><div class="grid">${cards.join("")}</div></div>`;
 
 document.fonts.ready.then(() => document.querySelectorAll(".logo > div").forEach((d) => {

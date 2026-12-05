@@ -20,7 +20,8 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   a.setAttribute("aria-label", label);
   for (const [k, v] of Object.entries(data)) a.dataset[k] = v;
   const idx = (pos) => `<span class="ix ${pos}"><b>${rank}</b>${suitSvg(suit, 22)}</span>`;
-  const mid = logo ? `<img src="${logo}" alt="">` : `<span class="ttl">${title}</span>${soon ? '<span class="soon-tag">Coming soon</span>' : ""}`;
+  const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
+  const mid = logo ? `<img src="${logo}" alt="">${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
     <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(emblem)}</span>`}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
