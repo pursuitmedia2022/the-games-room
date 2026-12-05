@@ -102,15 +102,16 @@ def classic_games(): return classic_logo()
 @hub
 def drinking_games():
     g = "dg"
-    d1, w1, _ = text("unb9", "DRINKING", 84, 320, 166, anchor="middle", maxw=560)
-    d2, w2, _ = text("unb9", "GAMES", 104, 296, 288, track=.1, anchor="middle", maxw=420)
+    d1, w1, _ = text("unb9", "DRINKING", 84, 320, 182, anchor="middle", maxw=560)
+    d2, w2, _ = text("unb9", "GAMES", 104, 300, 280, track=.1, anchor="middle", maxw=420)
     defs = glow(f"{g}-am", 8, "#b45cff", 3) + glow(f"{g}-tl", 8, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
     def neon(d, core, tube, f, cls):
         return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="7" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="2.2" stroke-linejoin="round"/></g>'
-    gx = 296 + w2 / 2 + 46; gy = 214  # coupe glass sits just right of the S, on the GAMES baseline
-    glass = f"M{fmt(gx-30)},{gy} Q{fmt(gx)},{gy+44} {fmt(gx+30)},{gy} M{fmt(gx-30)},{gy} H{fmt(gx+30)} M{fmt(gx)},{gy+22} V{gy+70} M{fmt(gx-18)},{gy+72} H{fmt(gx+18)}"
-    olive = f"M{fmt(gx+6)},{gy-18} L{fmt(gx+19)},{gy+10}"
-    bubbles = "".join(f'<circle class="bub" style="animation-delay:{i*.55:.2f}s" cx="{fmt(gx-12+i*7)}" cy="{gy+12}" r="{2+(i%2)}" fill="none" stroke="#fff3d6" stroke-width="1.4"/>' for i in range(4))
+    k = .7  # cocktail scale
+    gx = 300 + w2 / 2 + 42; gy = 280 - 72 * k  # coupe glass sits just right of the S, standing on the GAMES baseline
+    glass = f"M{fmt(gx-30*k)},{fmt(gy)} Q{fmt(gx)},{fmt(gy+44*k)} {fmt(gx+30*k)},{fmt(gy)} M{fmt(gx-30*k)},{fmt(gy)} H{fmt(gx+30*k)} M{fmt(gx)},{fmt(gy+22*k)} V{fmt(gy+70*k)} M{fmt(gx-18*k)},{fmt(gy+72*k)} H{fmt(gx+18*k)}"
+    olive = f"M{fmt(gx+6*k)},{fmt(gy-18*k)} L{fmt(gx+19*k)},{fmt(gy+10*k)}"
+    bubbles = "".join(f'<circle class="bub" style="animation-delay:{i*.55:.2f}s" cx="{fmt(gx-9+i*5)}" cy="{fmt(gy+9)}" r="{1.6+(i%2)*.8}" fill="none" stroke="#fff3d6" stroke-width="1.4"/>' for i in range(4))
     css = """
 .b1 { animation: hum 3s ease-in-out infinite; }
 .t1 { animation: flick 4.2s linear infinite; }
@@ -123,7 +124,7 @@ def drinking_games():
 """
     body = f'''{neon(d1, "#f6e9ff", "#b45cff", "am", "b1")}
 {neon(d2, "#e6fffb", "#3de3d0", "tl", "t1")}
-<g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19)}" cy="{gy+10}" r="5" fill="none" stroke="#8dff7a" stroke-width="2.5"/>{bubbles}</g>'''
+<g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19*k)}" cy="{fmt(gy+10*k)}" r="3.6" fill="none" stroke="#8dff7a" stroke-width="2.2"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
 
 # 4. Casino Games: chrome-gold CASINO with a spinning roulette wheel for the O, chasing bulbs underline.
