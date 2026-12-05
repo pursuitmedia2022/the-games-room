@@ -104,7 +104,7 @@ def drinking_games():
     g = "dg"
     d1, w1, _ = text("unb9", "DRINKING", 84, 320, 166, anchor="middle", maxw=560)
     d2, w2, _ = text("unb9", "GAMES", 104, 296, 288, track=.1, anchor="middle", maxw=420)
-    defs = glow(f"{g}-am", 8, "#ffb03d", 3) + glow(f"{g}-tl", 8, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
+    defs = glow(f"{g}-am", 8, "#b45cff", 3) + glow(f"{g}-tl", 8, "#3de3d0", 3) + glow(f"{g}-pk", 6, "#ff4fa3", 2)
     def neon(d, core, tube, f, cls):
         return f'<g class="{cls}"><path d="{d}" fill="none" stroke="{tube}" stroke-width="7" stroke-linejoin="round" filter="url(#{g}-{f})"/><path d="{d}" fill="none" stroke="{core}" stroke-width="2.2" stroke-linejoin="round"/></g>'
     gx = 296 + w2 / 2 + 46; gy = 214  # coupe glass sits just right of the S, on the GAMES baseline
@@ -121,7 +121,7 @@ def drinking_games():
 .glass { animation: clink 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes clink { 0%,70%,100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(5deg); } 90% { transform: rotate(0); } }
 """
-    body = f'''{neon(d1, "#fff1dc", "#ffb03d", "am", "b1")}
+    body = f'''{neon(d1, "#f6e9ff", "#b45cff", "am", "b1")}
 {neon(d2, "#e6fffb", "#3de3d0", "tl", "t1")}
 <g class="glass">{neon(glass + " " + olive, "#ffe3f1", "#ff4fa3", "pk", "")}<circle cx="{fmt(gx+19)}" cy="{gy+10}" r="5" fill="none" stroke="#8dff7a" stroke-width="2.5"/>{bubbles}</g>'''
     return svg("Drinking Games", defs, css, body)
@@ -136,7 +136,7 @@ def casino_games():
     x0 = 320 - total / 2
     d1, w1, _ = text(font, word, size, x0, 196, track=tr)
     cap = size * 1760 / 2048; ox = x0 + w1 + tr * size + wO / 2; oy = 196 - cap / 2; R = cap / 2
-    d2, _, _ = text("bs9", "GAMES", 50, 320, 270, track=.62, anchor="middle")
+    d2, _, _ = text("unb9", "GAMES", 44, 320, 272, track=.32, anchor="middle")
     reds = "".join(f'<path d="M{fmt(ox)},{fmt(oy)} L{fmt(ox+R*.86*math.cos(math.radians(a)))},{fmt(oy+R*.86*math.sin(math.radians(a)))} A{fmt(R*.86)},{fmt(R*.86)} 0 0,1 {fmt(ox+R*.86*math.cos(math.radians(a+20)))},{fmt(oy+R*.86*math.sin(math.radians(a+20)))}Z" fill="{"#c8102e" if i%2 else "#111"}"/>' for i, a in enumerate(range(0, 360, 20)))
     wheel = f'<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R)}" fill="url(#{g}-gold)"/><g class="wheel">{reds}<circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.5)}" fill="#1f6b3a"/><circle cx="{fmt(ox)}" cy="{fmt(oy)}" r="{fmt(R*.2)}" fill="url(#{g}-gold)"/></g><circle class="ball" cx="{fmt(ox)}" cy="{fmt(oy-R*.7)}" r="5" fill="#fff"/>'
     bulbs = "".join(f'<circle class="bulb" style="animation-delay:{(i%3)*.25:.2f}s" cx="{fmt(120+i*20)}" cy="300" r="4.5" fill="#fff4d0"/>' for i in range(21))
