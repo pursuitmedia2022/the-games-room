@@ -50,12 +50,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <!-- WELCOME discs -->
 <g id="discs"></g>
 <!-- to the -->
-<g class="neon"><text x="424" y="394" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="400" font-family="Yellowtail" font-size="64" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
+<g class="neon"><text x="424" y="360" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="366" font-family="Yellowtail" font-size="64" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
 <!-- GAMES ROOM -->
-<g class="big" style="transform-origin:490px 460px">
-<text x="490" y="492" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="84" letter-spacing="3" fill="#d4b07a">GAMES ROOM</text>
+<g class="big" style="transform-origin:490px 415px">
+<text x="490" y="458" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="98" letter-spacing="9" fill="#d4b07a">GAMES ROOM</text>
 </g>
-<text class="neon" x="490" y="540" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="16" letter-spacing="8" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" filter="url(#nglow)">★ OPEN ALL NIGHT ★</text>
+<text class="neon" x="490" y="506" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="16" letter-spacing="8" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" filter="url(#nglow)">◆  OPEN ALL NIGHT  ◆</text>
 </svg></div>
 <script>
 const NS="http://www.w3.org/2000/svg";
@@ -70,7 +70,7 @@ for(let i=0;i<n;i++){const t=L*i/n,p=bd.getPointAtLength(t),q=bd.getPointAtLengt
 const W="WELCOME",d=document.getElementById("discs");
 [...W].forEach((ch,i)=>{const x=490+(i-3)*106,y=270;
  const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
- gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="url(#redd)"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
+ gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="46" fill="url(#redd)"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
 const q=new URLSearchParams(location.search);
 document.fonts.ready.then(()=>{ if(q.get("still")){document.body.classList.add("go","still");document.getAnimations().forEach(a=>{a.currentTime=4200;if(a.animationName==="spin")a.currentTime=0});return;}
  setTimeout(()=>document.body.classList.add("go"),400);
