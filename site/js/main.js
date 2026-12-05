@@ -9,6 +9,7 @@ import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
 import { courtCard, deal, tableDeco } from "./lib/table.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
+import { playersBadge } from "./lib/badges.js";
 
 const app = document.getElementById("app");
 
@@ -43,18 +44,11 @@ function menu(kind) {
   setCrumb("");
   syncBadge();
   tableDeco();
-  lobbyObs?.disconnect(); ambience(true);
+  lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
 }
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
-const ONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>';
-const MANY = '<svg viewBox="0 0 30 24" aria-hidden="true"><circle cx="20.5" cy="7" r="3.4" opacity=".75"/><path d="M14 20.5c.3-3.9 3-6.6 6.5-6.6s6.5 2.7 6.8 6.6z" opacity=".75"/><circle cx="11" cy="7.8" r="4"/><path d="M3 21.5c0-4.4 3.6-7.6 8-7.6s8 3.2 8 7.6z"/></svg>';
-function playersBadge(n) {
-  const b = h("span", { class: "pbadge", "aria-label": `${n} players` });
-  b.innerHTML = (n === "1" ? ONE : MANY) + `<b>${n}</b>`;
-  return b;
-}
 // Gold badge with a fan of cards and how many games a hub holds.
 const CARDS = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-14 8.5 12)" opacity=".7"/><rect x="14" y="4" width="11" height="16" rx="2" transform="rotate(14 19.5 12)" opacity=".7"/><rect x="8.5" y="2.5" width="11" height="17" rx="2"/></svg>';
 function gamesBadge(n, soon) {
@@ -138,7 +132,13 @@ const LOBBY = ".intro-grid, .fr-setup";
 let lobbyObs = null;
 function lobbySound() {
   lobbyObs?.disconnect();
-  const check = () => ambience(document.body.classList.contains("ingame") && !!app.querySelector(LOBBY));
+  const check = () => {
+    const on = document.body.classList.contains("ingame") && !!app.querySelector(LOBBY);
+    ambience(on);
+    // Lobbies sit on the felt too, with the chips and corner lines (not the table print).
+    if (on) tableDeco();
+    document.body.classList.toggle("globby", on);
+  };
   lobbyObs = new MutationObserver(check);
   lobbyObs.observe(app, { childList: true, subtree: true });
   check();

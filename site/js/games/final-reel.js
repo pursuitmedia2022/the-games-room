@@ -270,7 +270,7 @@ export default function play(root, game) {
     if (UI.edit == null || UI.edit >= S.players.length) UI.edit = -1;
     let h = '<div class="fr-row fr-setrow"><div class="fr-col">';
     h += `<h2 class="fr-h1 fr-lgh"><img class="fr-setlogo" src="${esc(game.logo)}" alt="${esc(game.name)}"></h2>`;
-    h += '<p class="fr-lead">Pick your piece, roll the dice and move round the reel. Land on a big icon space and answer right to win that category\'s piece. Any right answer means you roll again. Fill your reel, then land on a big icon space for the final question.</p>';
+    h += '<p class="fr-lead">Roll the dice, race round the reel and win a piece in every subject, then land on a big icon space for the final question.</p>';
     h += `<div class="fr-setup"><div class="fr-plist${S.players.length > 4 ? " two" : ""}">`;
     S.players.forEach((p, i) => {
       const kid = !!p.kid;

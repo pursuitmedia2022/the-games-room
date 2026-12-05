@@ -3,6 +3,7 @@ import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
 import { SUBJECTS, subjectBadge } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
+import { playersBadge } from "./badges.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
 
@@ -36,6 +37,19 @@ export function shell(root, game) {
 }
 
 /** Intro panel. subjects: true to show the subject picker. Resolves with the chosen subject id. */
+// A subject as a poker chip: the subject's colour, white edge spots, its icon in the middle.
+function subjectChip(id) {
+  const b = subjectBadge(id), c = b.style.getPropertyValue("--c");
+  const art = b.querySelector("svg").innerHTML;
+  const el = h("span", { class: "schip-art", "aria-hidden": "true" });
+  el.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${art}</g></svg>`;
+  return el;
+}
+
+/**
+ * The game lobby (Kevin 2026-12-05, "printed boxes" on the felt): the logo with the one-line summary and
+ * how to play beside it, the subject chips and Start below, high scores and players on the right.
+ */
 export function intro(body, game, { rules = [], subjects = false } = {}) {
   return new Promise((resolve) => {
     let chosen = getPref("subject:" + game.id, "mixed");
@@ -43,42 +57,44 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
     const chips = subjects
       ? h("div", { class: "subject-row", role: "group", "aria-label": "Subject" },
           SUBJECTS.map((s) => {
-            // The same solid coloured badge as in the questions; the chosen one gets a gold ring.
             const b = h("button", { class: "subj-pick", "aria-pressed": String(s.id === chosen), "aria-label": s.name, onclick: () => {
               chosen = s.id;
               chips.querySelectorAll(".subj-pick").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
-            } }, subjectBadge(s.id));
+            } }, subjectChip(s.id), h("span", { class: "schip-name", "aria-hidden": "true" }, s.name));
             return b;
           }))
       : null;
     const board = h("div", { class: "explain" }, "Loading high scores…");
     getBoard(game.id).then((b) => board.replaceWith(boardTable(b, { limit: 5 })));
     const who = gamePlayers();
-    const aside = h("aside", { class: "panel side" },
-      h("div", { class: "meta" }, isParty(who) ? `${who.length} playing` : "Single player"),
+    const aside = h("aside", { class: "lbox lside" },
+      h("div", { class: "lbl" }, "🏆 High scores"),
+      board,
+      h("div", { class: "lbl lplayers" }, "Players", playersBadge("1–8")),
       isParty(who)
-        ? h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))
-        : h("p", { class: "explain" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Want to play together? Open a room from the home screen and join on your phones."),
-      h("div", { class: "meta", style: { marginTop: "18px" } }, "🏆 High scores"),
-      board);
+        ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
+        : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
-    body.replaceChildren(h("div", { class: "intro-grid" }, h("div", { class: "panel intro" },
-      game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
-      h("p", { class: "lead" }, game.blurb),
-      rules.length ? h("ul", {}, rules.map((r) => h("li", {}, r))) : null,
-      subjects ? h("div", { class: "meta" }, "Pick a subject") : null,
-      chips,
-      h("div", { class: "btn-row" },
-        h("button", { class: "btn", autofocus: true, onclick: (e) => {
-          e.currentTarget.disabled = true;
-          if (subjects) setPref("subject:" + game.id, chosen);
-          curtain({
-            show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
-              subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
-            hold: 1800,
-            during: () => resolve(chosen),
-          });
-        } }, "Start"))), aside));
+    const start = h("button", { class: "lobby-start", autofocus: true, onclick: (e) => {
+      e.currentTarget.disabled = true;
+      if (subjects) setPref("subject:" + game.id, chosen);
+      curtain({
+        show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
+          subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
+        hold: 1800,
+        during: () => resolve(chosen),
+      });
+    } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
+    body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects ? "" : " nosubj") },
+      h("div", { class: "lbox lhead" },
+        game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
+        h("p", { class: "lead" }, game.blurb),
+        rules.length ? h("div", { class: "htp" }, h("div", { class: "lbl" }, "How to play"), h("ol", { class: "rules" }, rules.map((r) => h("li", {}, r)))) : null),
+      h("div", { class: "lbox lsub" },
+        h("div", { class: "lbl" }, subjects ? "Pick a subject" : "Ready?"),
+        chips,
+        h("div", { class: "btn-row" }, start)),
+      aside));
   });
 }
 
