@@ -2,7 +2,7 @@
 // finishes the King's Cup and the game ends. Every card you draw scores 10.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
-import { isParty, phoneWait } from "../../lib/party.js";
+import { isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { deck, cardEl, rankText } from "../../lib/cards.js";
 import { drinkLobby, seated, softMode, SAFE } from "../../lib/drinks.js";
@@ -31,7 +31,7 @@ export default async function play(root, game) {
     const kingRow = h("div", { class: "kc-kings", "aria-label": `${kings} kings drawn` }, Array.from({ length: 4 }, (_, i) => cardEl(i < kings ? { r: 13, s: ["♠", "♥", "♦", "♣"][i] } : null, { down: i >= kings })));
     ui.body.replaceChildren(h("div", { class: "panel kc-wrap" }, slot, h("div", { class: "tg-table" }, rule, kingRow, acts)));
     if (party) phoneWait(`${p.name} is drawing…`);
-    await choose([p], acts, { q: "Your turn", buttons: [{ id: "draw", label: "Draw a card" }] });
+    await choose([p], acts, { q: "Your turn", buttons: [{ id: "draw", label: "Draw a card" }], phone: () => ({ look: "ring", left: cards.length }) });
     if (!life.alive) return;
     const c = cards.pop();
     last = c;
@@ -41,6 +41,7 @@ export default async function play(root, game) {
     await wait(350);
     const [name, text] = KINGS[c.r];
     const fourth = c.r === 13 && kings === 4;
+    if (p.remote) phoneTell(p.id, { t: "reveal", card: c, title: fourth ? "The fourth King!" : name, text: fourth ? "Finish the King's Cup. Game over!" : text });
     rule.replaceChildren(h("div", { class: "tg-sub" }, badge(p), ` drew the ${rankText(c.r)}`), h("h3", {}, fourth ? "The fourth King!" : name),
       h("p", {}, fourth ? `${p.name} finishes the King's Cup${softMode() ? " (soft drinks only!)" : ""}. Game over!` : text));
     kingRow.replaceChildren(...Array.from({ length: 4 }, (_, i) => cardEl(i < kings ? { r: 13, s: ["♠", "♥", "♦", "♣"][i] } : null, { down: i >= kings })));

@@ -7,6 +7,7 @@ import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 import { pieceSvg } from "./lib/chesspieces.js";
 import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
+import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -161,18 +162,19 @@ function handle(m) {
       break;
     case "wait": {
       // Let the right/wrong flash finish before the next waiting screen.
-      const hold = resultHold();
+      const hold = Math.max(resultHold(), tableHold());
       if (hold) { clearTimeout(queued); queued = setTimeout(() => waiting(m.text || "Watch the TV."), hold); }
       else waiting(m.text || "Watch the TV.");
       break;
     }
     case "result": showResult(m, ctx); break;
+    case "reveal": reveal(m, ctx); break;
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
     // Your private hand (cards or dice) while you wait for your turn.
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
-      buzz(80); resetStreak();
+      buzz(80); resetStreak(); felt(false);
       screen(h("div", { class: "wait" },
         h("p", { class: "meta" }, m.game),
         h("div", { class: "big-score" }, m.score),
@@ -199,8 +201,10 @@ function ask(m) {
   buzz(20);
   const q = m.q ? h("p", { class: "question" }, m.q) : null;
   const bar = () => clockBar(m.ms);
+  const table = tableControl(m);
+  if (table) { table(m, ctx); return; }
   const custom = partyControl(m);
-  if (custom) { custom(m, ctx); return; }
+  if (custom) { felt(false); custom(m, ctx); return; }
   if (m.kind === "choice") {
     screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
       m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },

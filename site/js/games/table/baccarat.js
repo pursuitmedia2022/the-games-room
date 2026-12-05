@@ -54,7 +54,7 @@ export default async function play(root, game) {
       h("div", { class: "seats" }, table.map((p) => seat(p, null, p.side ? `On ${SIDES[p.side]}` : ""))));
     draw();
     const b1 = ms ? timerBar() : null; acts.append(b1 ? b1.el : h("span"));
-    const sides = await choose(table, acts, { q: "Who are you backing?", ms, bar: b1,
+    const sides = await choose(table, acts, { q: "Who are you backing?", ms, bar: b1, phone: () => ({ look: "layout" }),
       buttons: [{ id: "player", label: "Player" }, { id: "banker", label: "Banker" }, { id: "tie", label: "Tie (8 to 1)", style: "alt" }] });
     if (!life.alive) return;
     table.forEach((p) => (p.side = sides.get(p.id) || "banker"));

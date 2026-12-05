@@ -25,7 +25,7 @@ export async function placeBets(players, panel, { q = "Place your bet", ms = 0, 
     q, ms,
     text: "",
     per: (p) => bets.filter((b) => b <= p.score).map((b) => ({ id: String(b), label: `${b}` , style: "chipbtn" })),
-    phone: (p) => ({ text: `You have ${p.score.toLocaleString()} chips` }),
+    phone: (p) => ({ look: "bet", text: `You have ${p.score.toLocaleString()} chips` }),
   });
   for (const p of players) p.bet = Math.min(p.score, Number(res.get(p.id)) || bets[0]);
 }

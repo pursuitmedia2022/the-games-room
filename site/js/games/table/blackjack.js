@@ -78,7 +78,7 @@ export default async function play(root, game) {
           q: "Your move", ms, bar: b,
           per: (p) => [{ id: "hit", label: "Hit" }, { id: "stand", label: "Stand" },
             ...(p.hand.length === 2 && p.score >= p.bet * 2 ? [{ id: "double", label: "Double" }] : [])],
-          phone: (p) => ({ cards: p.hand, text: `You have ${value(p.hand).total}. Dealer shows ${value(dealer.slice(0, 1)).total}.` }),
+          phone: (p) => ({ look: "bj", dealer: dealer.slice(0, 1), total: value(p.hand).total, cards: p.hand, text: `You have ${value(p.hand).total}. Dealer shows ${value(dealer.slice(0, 1)).total}.` }),
         });
         if (!life.alive) return;
         for (const p of now) {

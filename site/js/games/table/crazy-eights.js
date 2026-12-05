@@ -75,7 +75,7 @@ export default async function play(root, game) {
       if (p.remote) {
         draw(p, null);
         const r = await choose([p], acts, { q: `Top card: ${cardName(top())}. Suit: ${SUIT_NAME[suit]}.`, buttons: btns.length ? btns : [{ id: "pass", label: "Pass" }],
-          phone: () => ({ cards: p.hand, pick: ok, text: ok.length ? "Tap a card to play it." : "Nothing to play." }) });
+          phone: () => ({ look: "c8", top: top(), suit, cards: p.hand, pick: ok, text: ok.length ? "Flick a card onto the pile, or tap it twice." : "Nothing to play." }) });
         return r.get(p.id) || (canDraw ? "draw" : "pass");
       }
       return new Promise((resolve) => {
@@ -89,7 +89,7 @@ export default async function play(root, game) {
     }
     async function pickSuit(p) {
       if (p.cpu) { const c = {}; p.hand.forEach((x) => (c[x.s] = (c[x.s] || 0) + 1)); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || p.hand[0]?.s || "♠"; }
-      const r = await choose([p], acts, { q: "Eight! Pick the new suit", buttons: SUITS.map((s) => ({ id: s, label: `${s} ${SUIT_NAME[s]}`, style: RED(s) ? "red" : "black" })) });
+      const r = await choose([p], acts, { q: "Eight! Pick the new suit", phone: () => ({ look: "suits" }), buttons: SUITS.map((s) => ({ id: s, label: `${s} ${SUIT_NAME[s]}`, style: RED(s) ? "red" : "black" })) });
       return r.get(p.id) || "♠";
     }
     async function playCard(p, i) {

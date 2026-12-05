@@ -70,7 +70,7 @@ export default async function play(root, game) {
     acts.replaceChildren(b2 ? b2.el : h("span"));
     const res = await choose(table, acts, { q: "Play or fold?", ms, bar: b2,
       per: (p) => [{ id: "play", label: `Play (${p.bet})` }, { id: "fold", label: "Fold", style: "alt" }],
-      phone: (p) => ({ cards: p.hand, text: `${name(p.hand)}. Play bets another ${p.bet}.` }) });
+      phone: (p) => ({ look: "peek", cards: p.hand, text: `${name(p.hand)}. Play bets another ${p.bet}.` }) });
     if (!life.alive) return;
     table.forEach((p) => { p.play = res.get(p.id) !== "fold"; p.fold = !p.play; });
     acts.replaceChildren();

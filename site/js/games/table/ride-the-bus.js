@@ -42,7 +42,7 @@ export default async function play(root, game) {
       acts.replaceChildren();
       const bar = ms ? timerBar() : null; if (bar) acts.append(bar.el);
       acts.append(h("p", { class: "tg-big" }, st.q));
-      const res = await choose(who, acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ cards: dealt.slice(0, s) }) });
+      const res = await choose(who, acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }) });
       if (!life.alive) return false;
       row.children[s].replaceWith(cardEl(dealt[s], { size: "lg", deal: true }));
       await wait(500);
