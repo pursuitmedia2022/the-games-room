@@ -54,7 +54,7 @@ function hub() {
 
 
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
-document.querySelector(".top-actions").append(roomButton(), soundButton());
+document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton());
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
@@ -114,3 +114,22 @@ window.addEventListener("keydown", (e) => {
   }
   if (best) { best.focus(); best.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 });
+
+/** Full screen on/off for laptops and TVs (the Android TV app already runs full screen, so it hides there). */
+function fullscreenButton() {
+  const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const d = document, el = d.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const b = h("button", { class: "icon-btn fs-btn", type: "button" });
+  const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const paint = () => { const on = isOn(); b.innerHTML = on ? ICON_OFF : ICON_ON; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
+  if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
+  b.addEventListener("click", () => {
+    if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else Promise.resolve(req.call(el)).catch(() => {});
+  });
+  d.addEventListener("fullscreenchange", paint); d.addEventListener("webkitfullscreenchange", paint);
+  paint();
+  return b;
+}

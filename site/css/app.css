@@ -32,7 +32,7 @@ h1, h2, h3 { font-weight: 600; }
 .brand .crumb:empty { display: none; }
 @media (max-width: 600px) { .brand .wordmark { font-size: 1rem; letter-spacing: .16em; } .brand .crumb { display: none; } }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
-body.home .topbar .brand .wordmark { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+body.home .topbar .brand .wordmark { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
 /* In a game: the dice stay, the game's name takes the words' place at the same size, and the subject badge sits where the name was. */
 body.ingame .brand .wordmark-text { display: none; }
 body.ingame .brand .wordmark-icon { margin-right: .1em; }
@@ -579,3 +579,4 @@ body.ingame .game-head { margin-bottom: 30px; }
 .subj-pick .cat-badge { box-shadow: none; pointer-events: none; }
 .subj-pick:hover, .subj-pick:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px rgba(212,176,122,.55); }
 .subj-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--gold); transform: scale(1.04); }
+.fs-btn[hidden] { display: none; }
