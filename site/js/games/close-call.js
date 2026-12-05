@@ -41,7 +41,7 @@ export default async function play(root, game) {
       panel = h("div", { class: "panel" }, bar.el,
         h("div", { class: "meta" }, subjectMeta(q.s)),
         h("p", { class: "question" }, q.q),
-        h("p", { class: "explain" }, `Somewhere between ${fmt(q.min, q)} and ${fmt(q.max, q)}. Slide on your phone.`),
+        h("p", { class: "explain" }, `Somewhere between ${fmt(q.min, q)} and ${fmt(q.max, q)}. Dial it in on your phone.`),
         status, fb);
       ui.body.replaceChildren(panel);
       const ans = await collect(players, { kind: "number", q: q.q, min: q.min, max: q.max, step: q.step, value: start, unit: q.unit || "", year: !!q.year }, { ms: MS, status, bar });

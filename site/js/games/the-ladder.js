@@ -85,7 +85,7 @@ export default async function play(root, game) {
     const status = statusRow();
     const dbar = timerBar();
     stage.append(h("p", { class: "explain" }, `Bank what you have, or climb for ${RUNGS[i + 1].toLocaleString()}? Decide on your phone.`), dbar.el, status);
-    const picks = await collect(still, { kind: "buttons", q: `You're holding ${RUNGS[i].toLocaleString()}`, buttons: [
+    const picks = await collect(still, { kind: "buttons", look: "ladder", rungs: RUNGS, at: i, q: `You're holding ${RUNGS[i].toLocaleString()}`, buttons: [
       { id: "climb", label: `Climb for ${RUNGS[i + 1].toLocaleString()}` }, { id: "bank", label: `Bank ${RUNGS[i].toLocaleString()}`, style: "secondary" }] },
       { ms: 12_000, status, bar: dbar });
     if (!life.alive) return;

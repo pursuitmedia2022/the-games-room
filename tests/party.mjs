@@ -55,7 +55,7 @@ if (shots) {
 }
 
 // Every kind of answer control a phone can show (plain buttons and the per-game controls in js/phone/).
-const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-mat, .pk-key, .pk-mini, .pk-stub";
+const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-mat, .pk-key, .pk-mini, .pk-stub, .pk-tray .pk-ev, .pk-climb, .pk-dice, .pk-way";
 async function phoneTurn(ph) {
   // Tap whatever the phone offers: order items first, then lock / answer buttons.
   const events = ph.locator(".event:not(.placed)");

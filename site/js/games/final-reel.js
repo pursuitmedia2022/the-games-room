@@ -406,7 +406,7 @@ export default function play(root, game) {
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} rolled <b>${v}</b> and is choosing a way…</div>`; cpuLater(cpuChoose, 1300); }
       else if (p.remote) {
         phonesWait(`${p.name} is choosing a way…`, p);
-        phoneAsk(p, { kind: "buttons", q: `You rolled ${v}. Which way?`, buttons: [{ id: "ccw", label: "← " + spaceLabel(ccw) }, { id: "cw", label: spaceLabel(cw) + " →" }] },
+        phoneAsk(p, { kind: "buttons", look: "way", rolled: v, l: spaceLabel(ccw), r: spaceLabel(cw), q: `You rolled ${v}. Which way?`, buttons: [{ id: "ccw", label: "← " + spaceLabel(ccw) }, { id: "cw", label: spaceLabel(cw) + " →" }] },
           (val) => go(val === "cw" ? cw : ccw));
       }
     } else if (UI.bstate === "roll") {
@@ -416,7 +416,7 @@ export default function play(root, game) {
       focusFirst("#fr-roll");
       if (p.remote) {
         phonesWait(`${p.name}'s turn`, p);
-        phoneAsk(p, { kind: "buttons", q: "Your turn!", buttons: [{ id: "roll", label: "Roll the dice" }] }, () => roll());
+        phoneAsk(p, { kind: "buttons", look: "dice", q: "Your turn!", buttons: [{ id: "roll", label: "Roll the dice" }] }, () => roll());
       } else phonesWait(`${p.name}'s turn`);
     } else c.innerHTML = '<div class="fr-rolled">&nbsp;</div>';
   }

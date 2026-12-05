@@ -271,12 +271,211 @@ function stubs(m, ctx) {
   ctx.screen(h("div", { class: "pk-db" }, question(m), field, h("p", { class: "explain center" }, "Flick your chip into a side, or tap one.")));
 }
 
-export const LOOKS = { rapid, mats, jukebox, dial, buzzer, flick };
+
+/* ---------- Timeline: drag event cards onto the line ---------- */
+function timeline(m, ctx) {
+  const placed = [];           // item indexes, oldest first
+  const line = h("div", { class: "pk-line" });
+  const tray = h("div", { class: "pk-tray" });
+  const lock = h("button", { class: "btn big", type: "button", disabled: true, onclick: () => { feel.thunk(); ctx.answer(m.id, placed.slice()); } }, "Lock it in");
+  const card = (i) => h("div", { class: "pk-ev", "data-i": i, style: { "--bc": `var(--game-${[4, 5, 2, 7, 1][i % 5]})` } }, h("span", {}, m.items[i]));
+  let gap = null, ghost = null;
+  const slotAt = (y) => {
+    const cards = [...line.querySelectorAll(".pk-ev:not(.dragging)")];
+    let k = cards.findIndex((c) => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    return k < 0 ? cards.length : k;
+  };
+  const showGap = (k) => {
+    if (!gap) gap = h("div", { class: "pk-gap" });
+    const cards = [...line.querySelectorAll(".pk-ev:not(.dragging)")];
+    if (cards[k]) line.insertBefore(gap, cards[k]); else line.insertBefore(gap, line.querySelector(".pk-line-end"));
+  };
+  const overLine = (y) => y < tray.getBoundingClientRect().top - 6;
+  function paint() {
+    line.replaceChildren(...placed.map((i, n) => { const c = card(i); c.prepend(h("b", { class: "n" }, n + 1)); wire(c); return c; }),
+      h("div", { class: "pk-line-end" }, placed.length ? (placed.length < m.items.length ? "Drop the next one where it fits" : "Newest at the bottom") : "Drag an event up here"));
+    tray.replaceChildren(...m.items.map((_, i) => i).filter((i) => !placed.includes(i)).map((i) => { const c = card(i); wire(c); return c; }));
+    lock.disabled = placed.length !== m.items.length;
+  }
+  function wire(c) {
+    const i = Number(c.dataset.i);
+    drag(c, {
+      start: () => {},
+      move: (dx, dy, e) => {
+        if (!ghost) {
+          const r = c.getBoundingClientRect();
+          ghost = c.cloneNode(true); ghost.classList.add("pk-ghost");
+          Object.assign(ghost.style, { width: r.width + "px", left: r.left + "px", top: r.top + "px" });
+          ghost.dataset.x = r.left; ghost.dataset.y = r.top;
+          document.body.append(ghost);
+          c.classList.add("dragging"); feel.tick();
+        }
+        ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 30}deg) scale(1.04)`;
+        if (overLine(e.clientY)) showGap(slotAt(e.clientY)); else if (gap) gap.remove();
+      },
+      end: (dx, dy, vx, vy, e, cancel) => {
+        const wasGhost = !!ghost;
+        if (ghost) { ghost.remove(); ghost = null; }
+        if (gap) gap.remove();
+        if (!wasGhost || cancel) { c.classList.remove("dragging"); return; }
+        const from = placed.indexOf(i);
+        if (from >= 0) placed.splice(from, 1);
+        if (overLine(e.clientY)) { placed.splice(slotAt(e.clientY), 0, i); feel.thunk(); }
+        paint();
+      },
+      // Tap a tray card to put it at the bottom; tap a placed card to send it back to the tray.
+      tap: () => { const at = placed.indexOf(i); if (at >= 0) placed.splice(at, 1); else placed.push(i); feel.tap(); paint(); },
+    });
+  }
+  paint();
+  ctx.screen(h("div", { class: "pk-timeline" }, clockBar(m, ctx), h("p", { class: "question pk-q" }, m.q || "Oldest first"), line, tray, lock));
+}
+
+/* ---------- Close Call: combination-lock digit reels ---------- */
+function reels(m, ctx) {
+  const dp = m.step < 1 ? String(m.step).split(".")[1].length : 0;
+  const intDigits = Math.max(1, String(Math.floor(m.max)).length);
+  const n = intDigits + dp;
+  const toDigits = (v) => String(Math.round(v * 10 ** dp)).padStart(n, "0").slice(-n).split("").map(Number);
+  let digits = toDigits(m.value);
+  const value = () => digits.reduce((a, d) => a * 10 + d, 0) / 10 ** dp;
+  const snapped = () => Math.min(m.max, Math.max(m.min, Math.round(value() / m.step) * m.step));
+  const fmt = (v) => (m.year ? String(v) : Number(v).toLocaleString("en-AU", { minimumFractionDigits: dp, maximumFractionDigits: dp })) + (m.unit ? " " + m.unit : "");
+  const note = h("div", { class: "pk-reel-note" });
+  const H = 64;
+  const reelEls = digits.map((_, k) => {
+    const strip = h("div", { class: "strip" });
+    const el = h("div", { class: "pk-reel", role: "spinbutton", "aria-label": `Digit ${k + 1}`, tabindex: 0 }, strip);
+    let off = 0;
+    const draw = (extra = 0) => {
+      const d = digits[k];
+      strip.replaceChildren(...[-2, -1, 0, 1, 2].map((o) => h("span", { class: o === 0 ? "on" : "" }, String((d + o + 10) % 10))));
+      strip.style.transform = `translateY(${-H + extra}px)`;
+      el.setAttribute("aria-valuenow", d);
+    };
+    const bump = (by) => { digits[k] = (digits[k] + by + 10) % 10; feel.tick(); draw(); update(); };
+    drag(el, {
+      slop: 3,
+      start: () => { off = 0; },
+      move: (dx, dy) => {
+        // Every reel step under your thumb clicks the digit over.
+        const steps = Math.trunc((dy - off) / (H * 0.6));
+        if (steps) { off += steps * H * 0.6; digits[k] = (digits[k] - steps + 100) % 10; feel.tick(); update(); }
+        draw(Math.max(-H / 2, Math.min(H / 2, (dy - off))));
+      },
+      end: (dx, dy, vx, vy) => {
+        // A quick flick keeps spinning a few more numbers.
+        const more = Math.round(-vy * 3);
+        if (Math.abs(more) >= 1) { let left = Math.min(9, Math.abs(more)); const dir = Math.sign(more); const spin = () => { if (left-- <= 0) return; bump(dir); setTimeout(spin, 60 + (9 - left) * 12); }; spin(); }
+        strip.style.transition = "transform .15s"; draw(); setTimeout(() => (strip.style.transition = ""), 160);
+      },
+      tap: (e) => { const r = el.getBoundingClientRect(); bump(e.clientY < r.top + r.height / 2 ? 1 : -1); },
+    });
+    el.addEventListener("keydown", (e) => { if (e.key === "ArrowUp") bump(1); if (e.key === "ArrowDown") bump(-1); });
+    el.draw = draw;
+    return el;
+  });
+  const row = h("div", { class: "pk-reels" });
+  reelEls.forEach((el, k) => { if (dp && k === intDigits) row.append(h("span", { class: "pk-dot" }, ".")); row.append(el); });
+  if (m.unit) row.append(h("span", { class: "pk-unit" }, m.unit));
+  function update() {
+    const v = value(), s = snapped();
+    note.textContent = s !== v ? `Locks in as ${fmt(s)}` : `Between ${fmt(m.min)} and ${fmt(m.max)}`;
+  }
+  reelEls.forEach((el) => el.draw());
+  update();
+  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("div", { class: "pk-lock-box" }, row), note,
+    h("p", { class: "explain center" }, "Swipe each number up or down. Tap the top or bottom of a reel to nudge it."),
+    h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, snapped()); } }, "Lock it in")));
+}
+
+/* ---------- The Ladder: swipe up to climb, hold to bank ---------- */
+function ladder(m, ctx) {
+  let done = false;
+  const list = h("div", { class: "pk-rungs" }, m.rungs.map((v, i) => h("div", { class: "rung " + (i === m.at ? "now" : i === m.at + 1 ? "next" : i < m.at ? "past" : "") }, v.toLocaleString())).reverse());
+  const climbBtn = m.buttons.find((b) => b.id === "climb"), bankBtn = m.buttons.find((b) => b.id === "bank");
+  const go = (id) => { if (done) return; done = true; ctx.answer(m.id, id); };
+  const up = h("button", { type: "button", class: "pk-climb", onclick: () => { feel.whoosh(); list.classList.add("climbing"); setTimeout(() => go("climb"), 350); } },
+    h("span", { class: "arr" }, "▲"), h("span", {}, climbBtn ? climbBtn.label : "Climb"));
+  drag(up, { end: (dx, dy, vx, vy) => { if (dy < -50 || vy < -0.6) up.click(); }, tap: () => up.click() });
+  const HOLD = 900;
+  const r = ring(118, h("div", { class: "pk-vault" }, h("small", {}, "Hold to bank"), h("b", {}, (m.rungs[m.at] || 0).toLocaleString())), { stroke: 7, col: "var(--good)" });
+  r.set(0);
+  let held = null;
+  const bank = h("button", { type: "button", class: "pk-bank", "aria-label": bankBtn ? bankBtn.label : "Bank" }, r.el);
+  const stop = () => { if (held) { held.stop(); held = null; if (!done) r.set(0); } };
+  bank.addEventListener("pointerdown", () => {
+    if (done) return; feel.tick();
+    held = countdown(HOLD, (l) => r.set(1 - l / HOLD), () => { held = null; feel.good(); bank.classList.add("banked"); go("bank"); });
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => bank.addEventListener(ev, stop));
+  bank.addEventListener("keydown", (e) => { if (e.key === "Enter") go("bank"); });
+  ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), question(m), h("div", { class: "pk-ladder-row" }, list, h("div", { class: "pk-ladder-side" }, up, bank))));
+}
+
+/* ---------- Final Reel: throw the dice, then swipe your way ---------- */
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const dieFace = (n) => h("div", { class: "pk-die" }, Array.from({ length: 9 }, (_, i) => h(PIPS[n].includes(i) ? "b" : "span")));
+function dice(m, ctx) {
+  let done = false;
+  const pair = h("div", { class: "pk-dice" }, dieFace(5), dieFace(3));
+  const throwIt = (vy = -1) => {
+    if (done) return; done = true;
+    feel.whoosh();
+    pair.classList.add("thrown");
+    let k = 0; const roll = setInterval(() => { pair.replaceChildren(dieFace(1 + Math.floor(Math.random() * 6)), dieFace(1 + Math.floor(Math.random() * 6))); if (++k > 6) { clearInterval(roll); feel.thunk(); } }, 70);
+    setTimeout(() => ctx.answer(m.id, "roll"), 650);
+    void vy;
+  };
+  drag(pair, {
+    move: (dx, dy) => { if (!done) pair.style.transform = `translate(${dx}px, ${Math.min(0, dy)}px) rotate(${dx / 6}deg)`; },
+    end: (dx, dy, vx, vy) => { if (dy < -60 || vy < -0.5) { pair.style.transform = ""; throwIt(vy); } else { pair.style.transition = "transform .2s"; pair.style.transform = ""; setTimeout(() => (pair.style.transition = ""), 220); } },
+    tap: () => throwIt(),
+  });
+  shakeToRoll(() => throwIt());
+  ctx.screen(h("div", { class: "pk-throw" }, h("p", { class: "question pk-q center" }, m.q || "Your turn!"), h("div", { class: "pk-felt" }, h("div", { class: "pk-target" }), pair),
+    h("p", { class: "explain center" }, "Flick the dice up the screen to throw (or give your phone a shake).")));
+}
+function way(m, ctx) {
+  let done = false;
+  const pick = (id) => { if (done) return; done = true; feel.thunk(); piece.classList.add(id === "ccw" ? "go-l" : "go-r"); setTimeout(() => ctx.answer(m.id, id), 350); };
+  const piece = h("div", { class: "pk-piece" }, ctx.icon());
+  const L = h("button", { type: "button", class: "pk-way l", onclick: () => pick("ccw") }, h("span", { class: "arr" }, "←"), h("span", {}, m.l || "Back"));
+  const R = h("button", { type: "button", class: "pk-way r", onclick: () => pick("cw") }, h("span", {}, m.r || "On"), h("span", { class: "arr" }, "→"));
+  drag(piece, {
+    move: (dx) => { if (!done) piece.style.transform = `translateX(${dx}px)`; },
+    end: (dx, dy, vx) => { if (Math.abs(dx) > 50 || Math.abs(vx) > 0.6) { piece.style.transform = ""; pick(dx < 0 ? "ccw" : "cw"); } else { piece.style.transform = ""; } },
+  });
+  ctx.screen(h("div", { class: "pk-wayscreen" }, h("div", { class: "pk-rolled" }, h("small", {}, "You rolled"), h("b", {}, m.rolled || "")),
+    h("p", { class: "question pk-q center" }, "Which way?"), h("div", { class: "pk-arc" }, L, piece, R), h("p", { class: "explain center" }, "Swipe your piece left or right, or tap a side.")));
+}
+let shakeOff = null;
+function shakeToRoll(fn) {
+  if (shakeOff) shakeOff();
+  let last = 0;
+  const on = (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    if (g > 24 && Date.now() - last > 800) { last = Date.now(); off(); fn(); }
+  };
+  const off = () => { window.removeEventListener("devicemotion", on); shakeOff = null; };
+  // iPhones ask once for motion access; the first tap anywhere on the screen asks.
+  const D = window.DeviceMotionEvent;
+  if (D && typeof D.requestPermission === "function") {
+    document.addEventListener("pointerdown", () => D.requestPermission().then((s) => s === "granted" && window.addEventListener("devicemotion", on)).catch(() => {}), { once: true });
+  } else window.addEventListener("devicemotion", on);
+  shakeOff = off;
+  setTimeout(off, 60_000);
+}
+
+export const LOOKS = { rapid, mats, jukebox, dial, buzzer, flick, ladder, dice, way };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];
   if (m.kind === "tf") return swipeTF;
   if (m.kind === "lr") return stubs;
+  if (m.kind === "order") return timeline;
+  if (m.kind === "number") return reels;
   if (m.kind === "choice" && !m.big) return rapid;
   return null;
 }
