@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Landscape Games Room logo mock</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/table.css">
+<style>
+html,body{margin:0}
+body{font-family:"Open Sans",sans-serif;color:#f4f1ea;width:1600px}
+body.black{background:#000}
+body{background-attachment:scroll!important}
+.bulb.g{fill:#ffe08a}.bulb.r{fill:#ff4d5e}.bulb.dim{opacity:.4}
+svg{display:block;overflow:visible}
+.sheet{padding:34px 40px 40px}
+.title{font:700 15px "Open Sans";letter-spacing:.3em;color:#d4b07a;text-transform:uppercase;margin:0 0 6px}
+.sub{font:400 15px "Open Sans";color:rgba(244,241,234,.7);margin:0 0 22px}
+.lbl{font:700 11px "Open Sans";letter-spacing:.26em;color:rgba(212,176,122,.75);text-transform:uppercase;margin:26px 0 10px}
+/* header bar mock, same 30px sides as the live header */
+.hdr{height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border:1px dashed rgba(212,176,122,.25);border-radius:10px}
+.hdr .btns{display:flex;gap:10px}
+.hdr .btns i{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.hdr .sep{width:1px;height:26px;background:rgba(212,176,122,.4);margin:0 22px}
+.hdr .game{font:700 22px "Open Sans";letter-spacing:.28em;color:#d4b07a}
+.hdr .l{display:flex;align-items:center}
+.banner{display:flex;justify-content:center;padding:18px 0;border:1px dashed rgba(212,176,122,.25);border-radius:10px}
+.row{display:flex;gap:40px;align-items:center}
+.all .opt{margin-bottom:30px}
+.all .opt h3{font:700 13px "Open Sans";letter-spacing:.28em;color:#d4b07a;margin:0 0 12px;text-transform:uppercase}
+</style></head><body>
+<div id="out"></div>
+<script>
+const NEON = { fill: "#bff7ef", stroke: "#2ee6c9" };
+const DEFS = `<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3a8"/><stop offset=".4" stop-color="#d4b07a"/><stop offset=".6" stop-color="#a8822f"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712"/><stop offset="1" stop-color="#070605"/></linearGradient>
+ <filter id="bglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="nglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;
+
+// eight-point star like the sign's: long N/S, slightly shorter E/W, short diagonals
+function star(cx, cy, R, sw = 3) {
+  const pts = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8 - Math.PI / 2;
+    let r;
+    if (i % 2) r = R * 0.17;
+    else if (i % 4 === 2) r = R * 0.46;
+    else r = i % 8 === 0 ? R : R * 0.89;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return `<path fill="#d9352b" stroke="#f6e3ad" stroke-width="${sw}" stroke-linejoin="round" d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L")}Z"/>`;
+}
+function disc(cx, cy, r, ch) {
+  return `<circle cx="${cx}" cy="${cy + r * 0.1}" r="${r}" fill="#000" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#d4b07a"/><circle cx="${cx}" cy="${cy}" r="${r * 0.92}" fill="#c41e3a"/>` +
+    `<text x="${cx}" y="${cy + r * 0.4}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="${r * 1.16}" fill="#f7f3ea">${ch}</text>`;
+}
+const discs = (x0, cy, r, gap, word = "WELCOME") => [...word].map((c, i) => disc(x0 + r + i * (2 * r + gap), cy, r, c)).join("");
+const discsW = (r, gap, n = 7) => n * 2 * r + (n - 1) * gap;
+function neon(x, y, size, txt, { anchor = "start", ls = 0, weight = 800, script = false, sw } = {}) {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${script ? "Pacifico" : "Open Sans"}" font-weight="${script ? 400 : weight}" font-size="${size}" letter-spacing="${ls}" fill="${NEON.fill}" stroke="${NEON.stroke}" stroke-width="${sw ?? (script ? size / 30 : size / 34)}" filter="url(#nglow)">${txt}</text>`;
+}
+const gamesRoom = (x, y, size, anchor = "middle", ls = 5) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Open Sans" font-weight="800" font-size="${size}" letter-spacing="${ls}" fill="#d4b07a">GAMES ROOM</text>`;
+function dice(x, y, w) {
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w * 60 / 64}" viewBox="0 0 64 60" fill="none" style="color:${NEON.fill}" filter="url(#nglow)"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="currentColor" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#0a0907"/><g fill="currentColor" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
+}
+// bulbs evenly along a path. stem>0 puts them on little stems pointing outward (like the sign); stem=0 sits them on the track.
+const NS = "http://www.w3.org/2000/svg";
+function bulbs(d, spacing, r, { stem = 0, colours = "gr", offset = 0, skip } = {}) {
+  const svg = document.createElementNS(NS, "svg"); document.body.appendChild(svg);
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p);
+  const L = p.getTotalLength(), n = Math.round(L / spacing), out = [];
+  for (let i = 0; i < n; i++) {
+    const l = ((i + offset) / n) * L, a = p.getPointAtLength(l), b = p.getPointAtLength((l + 1) % L);
+    if (skip && skip(a)) continue;
+    let x = a.x, y = a.y;
+    const c = colours[i % colours.length] === "g" ? "g" : "r";
+    if (stem) {
+      const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1, nx = dy / m, ny = -dx / m; // outward for clockwise paths
+      const sx = a.x + nx * 4, sy = a.y + ny * 4; x = a.x + nx * (stem + 4); y = a.y + ny * (stem + 4);
+      out.push(`<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#a8822f" stroke-width="${Math.max(1.5, r * 0.4)}"/>`);
+    }
+    out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" class="bulb ${c}" filter="url(#bglow)"/>`);
+  }
+  svg.remove();
+  return out.join("");
+}
+// lay out fragments left to right (each drawn at x with text-anchor start), measured with getBBox, centred on cx
+function measure(frag) { const svg = document.createElementNS(NS, "svg"); svg.innerHTML = frag; document.body.appendChild(svg); const w = svg.getBBox().width; svg.remove(); return w; }
+function row(items, cx, gap) {
+  const svg = document.createElementNS(NS, "svg"); svg.innerHTML = DEFS; document.body.appendChild(svg);
+  const ws = items.map((f) => { const g = document.createElementNS(NS, "g"); g.innerHTML = f(0); svg.appendChild(g); const b = g.getBBox(); g.remove(); return [b.x, b.width]; });
+  svg.remove();
+  const gaps = Array.isArray(gap) ? gap : items.map(() => gap);
+  const total = ws.reduce((t, [, w]) => t + w, 0) + gaps.slice(0, items.length - 1).reduce((t, g) => t + g, 0);
+  let x = cx - total / 2, out = "";
+  items.forEach((f, i) => { out += f(x - ws[i][0]); x += ws[i][1] + gaps[i]; });
+  return out;
+}
+const pill = (x, y, w, h) => { const r = h / 2; return `M${x + r},${y} L${x + w - r},${y} A${r},${r} 0 0 1 ${x + w - r},${y + h} L${x + r},${y + h} A${r},${r} 0 0 1 ${x + r},${y}Z`; };
+
+const OPTS = {
+  // A: elongated pill marquee, chasing bulbs round the track, star breaking the top, the whole sign's wording on one line
+  A: { name: "Marquee bar", note: "The sign stretched into a long rounded bar: gold rim, bulbs running round the track, the red star on top.", build() {
+    const W = 1500, H = 260, x = 20, y = 70, w = W - 40, h = 170;
+    const track = pill(x + 26, y + 26, w - 52, h - 52);
+    let s = `<path d="${pill(x, y, w, h)}" fill="url(#board)" stroke="url(#gold)" stroke-width="12"/>`;
+    s += bulbs(track, 30, 6.5, { colours: "gr" });
+    s += `<g>${star(W / 2, 56, 62, 2.6)}</g>`;
+    s += row([
+      (x) => neon(x, 151, 21, "WELCOME TO THE", { ls: 5 }) + neon(x + 18, 196, 40, "Fabulous", { script: true }),
+      (x) => gamesRoom(x, 188, 84, "start", 5),
+      (x) => neon(x, 151, 21, "OPEN ALL NIGHT", { ls: 5 }) + dice(x + 70, 160, 50),
+    ], W / 2, 46);
+    return { vb: [0, 0, W, H], s };
+  } },
+  // B: no board, just the lettering: WELCOME discs, neon "to the Fabulous", flat gold GAMES ROOM
+  B: { name: "Welcome line", note: "No board, just the sign's lettering on one line: the red WELCOME discs, neon “to the Fabulous”, then GAMES ROOM.", build() {
+    const r = 34, gap = 6, dw = discsW(r, gap);
+    let s = discs(0, 40, r, gap);
+    const nx = dw + 34;
+    s += neon(nx + 4, 30, 17, "TO THE", { ls: 5 });
+    s += neon(nx, 70, 34, "Fabulous", { script: true });
+    const gx = nx + 168;
+    s += gamesRoom(gx, 70, 74, "start", 4);
+    const W = gx + 520;
+    return { vb: [-4, -2, W + 8, 84], s };
+  } },
+  // C: compact lockup for game headers: star + GAMES ROOM + neon OPEN ALL NIGHT
+  C: { name: "Star lockup", note: "Compact: the red star beside GAMES ROOM, neon “Open all night” and dice underneath. Built for the in-game header.", build() {
+    let s = star(56, 60, 58, 2.6);
+    s += gamesRoom(132, 70, 72, "start", 4);
+    const grW = measure(gamesRoom(0, 70, 72, "start", 4));
+    s += row([(x) => neon(x, 113, 21, "OPEN ALL NIGHT", { ls: 8.5 }), (x) => dice(x, 89, 32)], 134 + grW / 2, 14);
+    return { vb: [-6, -2, 146 + grW, 128], s };
+  } },
+  // D: the sign's diamond board turned sideways: wide arrow-ended board, bulbs on stems, discs riding the top edge
+  D: { name: "Wide diamond", note: "The closest to the sign: the same diamond board laid flat and long, bulbs on stems, WELCOME discs riding the top edge.", build() {
+    const W = 1500, cx = W / 2;
+    const top = 92, bot = 262, mid = (top + bot) / 2, lx = 30, rx = W - 30, peak = 18;
+    // gently peaked top/bottom like the sign, rounded points at each end
+    const d = `M${lx + 70},${top + 6} L${cx - 30},${top - peak + 2} Q${cx},${top - peak - 4} ${cx + 30},${top - peak + 2} L${rx - 70},${top + 6} Q${rx},${top + 14} ${rx},${mid} Q${rx},${bot - 14} ${rx - 70},${bot - 6} L${cx + 30},${bot + peak - 2} Q${cx},${bot + peak + 4} ${cx - 30},${bot + peak - 2} L${lx + 70},${bot - 6} Q${lx},${bot - 14} ${lx},${mid} Q${lx},${top + 14} ${lx + 70},${top + 6}Z`;
+    let s = bulbs(d, 36, 6, { stem: 11, colours: "gr" });
+    s += `<path d="${d}" fill="url(#board)" stroke="url(#gold)" stroke-width="12"/>`;
+    const r = 30, gap = 6, dw = discsW(r, gap);
+    s += discs(cx - dw / 2, top - peak + 6, r, gap);
+    s += neon(250, 172, 20, "TO THE", { anchor: "middle", ls: 5 });
+    s += neon(250, 214, 38, "Fabulous", { anchor: "middle", script: true });
+    s += gamesRoom(cx, 214, 92, "middle", 5);
+    s += neon(1250, 172, 20, "OPEN ALL NIGHT", { anchor: "middle", ls: 4 });
+    s += dice(1226, 182, 48);
+    return { vb: [0, 0, W, bot + peak + 30], s };
+  } },
+  // E: full-width ribbon: thin board with a row of bulbs top and bottom, wording on one line, stars at each end
+  E: { name: "Bulb ribbon", note: "A thin full-width strip: a row of gold bulbs along the top and bottom edges, the whole line of wording in between, stars at the ends.", build() {
+    const W = 1560, H = 150, y = 12, h = 126;
+    let s = `<rect x="6" y="${y}" width="${W - 12}" height="${h}" rx="18" fill="url(#board)" stroke="url(#gold)" stroke-width="8"/>`;
+    s += bulbs(`M40,${y + 17} L${W - 40},${y + 17}`, 26, 5, { colours: "g" });
+    s += bulbs(`M40,${y + h - 17} L${W - 40},${y + h - 17}`, 26, 5, { colours: "g" });
+    const cy = y + h / 2;
+    s += star(70, cy, 44, 2.2) + star(W - 70, cy, 44, 2.2);
+    s += row([
+      (x) => neon(x, cy + 8, 22, "WELCOME TO THE", { ls: 5 }),
+      (x) => neon(x, cy + 13, 36, "Fabulous", { script: true }),
+      (x) => gamesRoom(x, cy + 24, 66, "start", 5),
+      (x) => neon(x, cy + 8, 22, "OPEN ALL NIGHT", { ls: 5 }),
+      (x) => dice(x, cy - 21, 42),
+    ], W / 2, [14, 34, 34, 12]);
+    return { vb: [0, 0, W, H + 4], s };
+  } },
+};
+
+function svgOf(k, height, width) {
+  const { vb, s } = OPTS[k].build();
+  const style = width ? `width:${width}px;height:auto` : `height:${height}px;width:auto`;
+  return `<svg viewBox="${vb.join(" ")}" xmlns="${NS}" style="${style}">${DEFS}${s}</svg>`;
+}
+const q = new URLSearchParams(location.search);
+const bg = q.get("bg") || "felt";
+if (bg === "black") document.body.classList.add("black");
+const out = document.getElementById("out");
+document.fonts.load('40px "Pacifico"').then(() => document.fonts.load('800 40px "Open Sans"')).then(() => {
+  const k = q.get("opt");
+  if (k) {
+    const o = OPTS[k];
+    out.innerHTML = `<div class="sheet"><p class="title">${k} · ${o.name} · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${o.note}</p>
+      <div class="lbl">In the top bar (64px tall)</div>
+      <div class="hdr"><div class="l">${svgOf(k, k === "B" ? 46 : 64)}<span class="sep"></span><span class="game">ONE TAKE</span></div><div class="btns"><i></i><i></i><i></i></div></div>
+      <div class="lbl">As a banner (1200px wide)</div>
+      <div class="banner">${svgOf(k, 0, 1200)}</div>
+      <div class="lbl">Small (34px tall)</div>
+      <div class="row">${svgOf(k, 34)}</div></div>`;
+  } else {
+    out.innerHTML = `<div class="sheet all"><p class="title">Landscape logo options · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">Five ways to turn the welcome sign into a thin horizontal strip.</p>` +
+      Object.keys(OPTS).map((k) => `<div class="opt"><h3>${k} · ${OPTS[k].name}</h3>${svgOf(k, 0, k === "C" ? 560 : k === "B" ? 1100 : 1100)}</div>`).join("") + `</div>`;
+  }
+  document.body.dataset.ready = "1";
+});
+</script>
+</body></html>
