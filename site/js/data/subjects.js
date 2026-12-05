@@ -23,13 +23,19 @@ const EXTRA = {
   mixed: (fg, bg) => `<rect x="-6" y="-26" width="30" height="30" rx="6" fill="${fg}" transform="rotate(15 9 -11)"/><circle cx="2" cy="-18" r="3" fill="${bg}"/><circle cx="16" cy="-6" r="3" fill="${bg}"/>
     <rect x="-26" y="-6" width="32" height="32" rx="6" fill="${fg}" stroke="${bg}" stroke-width="3" transform="rotate(-12 -10 10)"/><circle cx="-17" cy="3" r="3.2" fill="${bg}"/><circle cx="-10" cy="10" r="3.2" fill="${bg}"/><circle cx="-3" cy="17" r="3.2" fill="${bg}"/>`,
 };
+/** A subject as a poker chip (Kevin 2026-12-05): the subject's colour, white edge spots, its icon in the middle. */
+export function subjectChipSvg(id) {
+  const [c, icon] = BADGE[id] || BADGE.mixed;
+  const art = EXTRA[icon] ? EXTRA[icon]("#111", c) : catIcon(icon, "#111", c);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${art}</g></svg>`;
+}
+/** The subject badge used in game headers, question lines and the curtain: the chip, then the name on a dark plate. */
 export function subjectBadge(id) {
-  const [color, icon] = BADGE[id] || BADGE.mixed;
+  const [color] = BADGE[id] || BADGE.mixed;
   const el = document.createElement("span");
   el.className = "cat-badge";
   el.style.setProperty("--c", color);
-  const art = EXTRA[icon] ? EXTRA[icon]("#111", color) : catIcon(icon, "#111", color);
-  el.innerHTML = `<svg viewBox="-30 -30 60 60" aria-hidden="true">${art}</svg>`;
+  el.innerHTML = subjectChipSvg(id);
   el.append(document.createTextNode(subjectName(id)));
   return el;
 }

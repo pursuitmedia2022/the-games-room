@@ -155,7 +155,8 @@ function congrats(cat, name) {
 }
 /* Category reveal: the curtains close on the category's badge, then open on the question. */
 function catBadge(cat, sub) {
-  const b = `<span class="cat-badge" style="--c:${cat.color}"><svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(cat.id, "#111", cat.color)}</svg>${esc(cat.name)}</span>`;
+  const c = cat.color; // the subject as a poker chip, like every other game's subject badge
+  const b = `<span class="cat-badge" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(cat.id, "#111", c)}</g></svg>${esc(cat.name)}</span>`;
   return b + (sub ? `<div class="curtain-sub">${esc(sub)}</div>` : "");
 }
 
