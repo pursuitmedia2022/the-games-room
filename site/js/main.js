@@ -55,6 +55,13 @@ function playersBadge(n) {
   b.innerHTML = (n === "1" ? ONE : MANY) + `<b>${n}</b>`;
   return b;
 }
+// Gold badge with a fan of cards and how many games a hub holds.
+const CARDS = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-14 8.5 12)" opacity=".7"/><rect x="14" y="4" width="11" height="16" rx="2" transform="rotate(14 19.5 12)" opacity=".7"/><rect x="8.5" y="2.5" width="11" height="17" rx="2"/></svg>';
+function gamesBadge(n, soon) {
+  const b = h("span", { class: "pbadge", "aria-label": `${n} games${soon ? " coming soon" : ""}` });
+  b.innerHTML = CARDS + `<b>${n}${soon ? " soon" : ""}</b>`;
+  return b;
+}
 function playersOf(text) {
   const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text); if (m) return `${m[1]}–${m[2]}`;
   const p = /(\d+)\+/.exec(text); if (p) return `${p[1]}+`;
@@ -64,7 +71,7 @@ function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
     el.replaceChildren(
-      h("div", { class: "c" }, card.dataset.title, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "c" }, card.dataset.title, card.dataset.games ? gamesBadge(card.dataset.games, card.dataset.soon) : null, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
       h("div", { class: "d" }, card.dataset.blurb),
       h("div", { class: "hint" }, card.dataset.hint || ""));
   };
@@ -87,7 +94,7 @@ function home() {
   const cards = HUBS.map((x) => {
     const n = (x.games || x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
+      data: { id: x.id, players: x.players, games: String(n), soon: x.games ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
   });
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
