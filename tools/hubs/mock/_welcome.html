@@ -19,17 +19,17 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .disc{opacity:.25}
 .go .disc{animation:on .12s steps(2) forwards}
 @keyframes on{0%{opacity:.25}50%{opacity:1}75%{opacity:.4}100%{opacity:1}}
-.bulb{fill:#ffe9a8}
-.go .bulb{animation:chase 1.2s linear infinite}
-@keyframes chase{0%,100%{fill:#fff6cf;filter:url(#bglow)}50%{fill:#7a5a1e;filter:none}}
+.bulb{opacity:.35}
+.bulb.g{fill:#ffe08a}.bulb.r{fill:#ff3b4e}
+.go .bulb{animation:chase .9s steps(1) infinite}
+@keyframes chase{0%{opacity:1}50%{opacity:.3}}
 .go .neon{animation:flick 2.6s 2.6s both}
 .neon{opacity:0}
 @keyframes flick{0%{opacity:0}4%{opacity:1}6%{opacity:.2}10%{opacity:1}12%{opacity:.4}16%,100%{opacity:1}}
 .big{opacity:0}
 .go .big{animation:pop .5s 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-.star{transform-origin:490px 92px}
-.go .star{animation:spin 6s linear infinite}
+.star{transform-origin:490px 118px}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style></head><body>
 <div class="home-shot"></div>
@@ -43,35 +43,32 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
  <filter id="nglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <!-- posts -->
-<rect x="330" y="560" width="34" height="600" fill="url(#gold)"/><rect x="616" y="560" width="34" height="600" fill="url(#gold)"/>
-<!-- star with a die in the middle -->
-<g class="star"><path d="M490 4 L508 74 L578 92 L508 110 L490 180 L472 110 L402 92 L472 74Z" fill="url(#gold)"/>
-<path d="M490 40 L500 82 L542 92 L500 102 L490 144 L480 102 L438 92 L480 82Z" fill="#c41e3a"/></g>
-<rect x="468" y="70" width="44" height="44" rx="9" fill="#f7f3ea" stroke="#a8822f" stroke-width="3"/>
-<circle cx="480" cy="82" r="4.5" fill="#1a1207"/><circle cx="490" cy="92" r="4.5" fill="#1a1207"/><circle cx="500" cy="102" r="4.5" fill="#1a1207"/>
-<!-- board: arched marquee with scalloped shoulders -->
-<path id="bd" d="M70 300 Q70 230 140 222 L300 205 Q490 150 680 205 L840 222 Q910 230 910 300 L910 520 Q910 590 840 596 L140 596 Q70 590 70 520Z" fill="url(#board)" stroke="url(#gold)" stroke-width="14"/>
-<path d="M98 306 Q98 252 150 246 L304 230 Q490 178 676 230 L830 246 Q882 252 882 306 L882 514 Q882 566 830 570 L150 570 Q98 566 98 514Z" fill="none" stroke="#c41e3a" stroke-width="3" opacity=".8"/>
+<rect x="330" y="480" width="34" height="600" fill="url(#gold)"/><rect x="616" y="480" width="34" height="600" fill="url(#gold)"/>
+<!-- eight-point star -->
+<g class="star"><path id="starp" fill="#d9352b" stroke="#f6e3ad" stroke-width="3" stroke-linejoin="round"/></g>
+<!-- board: rounded diamond -->
+<path id="bd" d="M128,326 L468,221 Q490,214 512,221 L852,326 Q930,350 930,390 Q930,430 852,454 L512,559 Q490,566 468,559 L128,454 Q50,430 50,390 Q50,350 128,326Z" fill="url(#board)" stroke="url(#gold)" stroke-width="16"/>
 <g id="bulbs"></g>
 <!-- WELCOME discs -->
 <g id="discs"></g>
 <!-- to the -->
-<text class="neon" x="490" y="362" text-anchor="middle" font-family="Yellowtail" font-size="58" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">to the</text>
+<g class="neon"><text x="424" y="410" text-anchor="end" font-family="Open Sans" font-weight="300" font-size="24" letter-spacing="5" fill="#f7f3ea">TO THE</text><text x="438" y="416" font-family="Yellowtail" font-size="64" fill="#ffd9ea" stroke="#ff4fa3" stroke-width="1.5" filter="url(#nglow)">Fabulous</text></g>
 <!-- GAMES ROOM -->
-<g class="big" style="transform-origin:490px 450px">
-<text x="494" y="500" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="124" letter-spacing="6" fill="#7d0f22">GAMES ROOM</text>
-<text x="490" y="494" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="124" letter-spacing="6" fill="url(#gold)" stroke="#5a3f12" stroke-width="2">GAMES ROOM</text>
+<g class="big" style="transform-origin:490px 420px">
+<text x="494" y="500" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="7" fill="#7d0f22">GAMES ROOM</text>
+<text x="490" y="495" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="7" fill="url(#gold)" stroke="#5a3f12" stroke-width="1.5">GAMES ROOM</text>
 </g>
-<text class="neon" x="490" y="546" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="22" letter-spacing="10" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".8" filter="url(#nglow)">★ OPEN ALL NIGHT ★</text>
 </svg></div>
 <script>
 const NS="http://www.w3.org/2000/svg";
 // bulbs along the board outline
-const bd=document.getElementById("bd"),L=bd.getTotalLength(),n=64,g=document.getElementById("bulbs");
-for(let i=0;i<n;i++){const p=bd.getPointAtLength(L*i/n),c=document.createElementNS(NS,"circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",4.6);c.setAttribute("class","bulb");c.style.animationDelay=(-(i%4)*0.3)+"s";g.append(c);}
+const bd=document.getElementById("bd"),L=bd.getTotalLength(),n=80,g=document.getElementById("bulbs");
+for(let i=0;i<n;i++){const p=bd.getPointAtLength(L*i/n),c=document.createElementNS(NS,"circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",6);c.setAttribute("class","bulb "+(i%2?"r":"g"));c.setAttribute("filter","url(#bglow)");c.style.animationDelay=(-(i%2)*0.45)+"s";g.append(c);}
+// eight-point star: long N/E/S/W points, short diagonals
+{let d="";const cx=490,cy=118;for(let k=0;k<16;k++){const a=-Math.PI/2+k*Math.PI/8,r=k%2?20:(k%4?52:(k%8?100:112));d+=(k?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1);}document.getElementById("starp").setAttribute("d",d+"Z");}
 // WELCOME in red discs along a gentle arch
 const W="WELCOME",d=document.getElementById("discs");
-[...W].forEach((ch,i)=>{const x=490+(i-3)*92,y=262+Math.pow((i-3)/3,2)*26;
+[...W].forEach((ch,i)=>{const x=490+(i-3)*92,y=292;
  const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
  gg.innerHTML=`<circle cx="${x}" cy="${y+4}" r="41" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="41" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="35" fill="url(#redd)"/><text x="${x}" y="${y+16}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="48" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
 const q=new URLSearchParams(location.search);
