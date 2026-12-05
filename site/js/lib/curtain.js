@@ -3,7 +3,6 @@
 // holds, runs `during` while they are still shut (swap the screen behind), then opens them. Resolves when they are fully open.
 import { soundOn } from "./fx.js";
 
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let ac;
 function swish(up) {
@@ -35,7 +34,7 @@ function ensure() {
 let busy = Promise.resolve();
 export function curtain({ show, during, hold = 1200 } = {}) {
   const run = async () => {
-    if (reduced()) { await during?.(); return; }
+    // Kevin wants the curtains every time, so they play even when the device asks for reduced motion.
     const el = ensure();
     const box = el.querySelector(".show");
     box.replaceChildren();

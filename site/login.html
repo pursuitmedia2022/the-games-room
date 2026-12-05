@@ -96,6 +96,7 @@
           body: JSON.stringify({ username: $("user").value, password: $("pass").value }) });
         const d = await r.json().catch(() => ({}));
         if (r.ok && d.ok) {
+          try { sessionStorage.removeItem("welcomed"); } catch {} // the welcome sign plays on the curtains after every sign-in
           const next = new URLSearchParams(location.search).get("next") || "/";
           location.replace(/^\/(?![\/\\])/.test(next) ? next : "/"); // only paths on this site
           return;
