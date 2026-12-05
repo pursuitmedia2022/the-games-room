@@ -128,6 +128,13 @@ function stage() {
   return layer;
 }
 function add(cls, html, ms) {
+  // Big words and machines get a dark backdrop so the screen behind them fades well back.
+  if (/^gs-banner\b/.test(cls) && !/gs-quiet/.test(cls)) {
+    const dim = document.createElement("div");
+    dim.className = "gs-dim"; dim.style.animationDuration = ms + "ms";
+    stage().prepend(dim);
+    setTimeout(() => dim.remove(), ms);
+  }
   const el = document.createElement("div");
   el.className = cls; if (html) el.innerHTML = html;
   stage().append(el);
