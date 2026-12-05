@@ -62,7 +62,10 @@ function wire(cards, cap, pick) {
   cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
   cap.show(first);
-  undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } });
+  // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).
+  const imgs = cards.flatMap((c) => [...c.querySelectorAll("img")]);
+  const ready = Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
+  ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } }); });
 }
 
 function home() {
@@ -73,7 +76,6 @@ function home() {
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
       data: { id: x.id, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
   });
-  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - 1.5) * 2).toFixed(1)}deg) translateY(${Math.abs(i - 1.5) * 6}px)`; });
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
 }
@@ -89,15 +91,14 @@ function hubPage(x) {
   if (x.games) {
     cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
       const best = getBest(g.id);
-      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name,
+      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
         data: { id: g.id, title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
     });
   } else {
-    cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, label: `${g.name}, coming soon`,
+    cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, label: `${g.name}, coming soon`,
       data: { id: g.name, title: `${g.name} · ${g.kind} · ${g.players}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
   }
   const n = cards.length;
-  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - (Math.min(n, 6) - 1) / 2) * 1.4).toFixed(1)}deg)`; });
   app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
     h("img", { class: "hub-logo", src: x.logo, alt: x.name }),
     h("div", { class: "deal", role: "list", "aria-label": x.name }, cards), cap.el));

@@ -1,24 +1,82 @@
-// Soft casino sounds for the menus (the home table and hub pages): a low room tone, the odd chip clink and
-// card shuffle, and a little snap as each card is dealt. All made with Web Audio, no files. Very quiet,
+// Casino sounds for the menus and game lobbies: a crowd talking, slot machines, chips, the roulette ball, a
+// far-off cheer, card shuffles, and a little snap as each card is dealt. All made with Web Audio, no files. Very quiet,
 // stops the moment a game opens, and follows the mute button.
 import { soundOn, audioOut } from "./fx.js";
 
 let on = false, bed = null, timers = [];
 const rand = (a, b) => a + Math.random() * (b - a);
 
+// A busy casino floor: a crowd of voices talking (noise shaped into vowel sounds that start and stop at
+// speaking pace), with no slow swell (that sounded like the sea).
 function startBed(o) {
   const { a, out } = o;
   const g = a.createGain(); g.gain.value = 0; g.connect(out);
-  // Room tone: brown-ish rumble.
-  const n1 = o.noise(), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 320;
-  const g1 = a.createGain(); g1.gain.value = 0.05; n1.connect(lp); lp.connect(g1); g1.connect(g);
-  // Distant murmur: a band of noise that swells slowly.
-  const n2 = o.noise(), bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 480; bp.Q.value = 1.4;
-  const g2 = a.createGain(); g2.gain.value = 0.025; n2.connect(bp); bp.connect(g2); g2.connect(g);
-  const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.13; lg.gain.value = 0.015; lfo.connect(lg); lg.connect(g2.gain);
-  n1.start(); n2.start(); lfo.start();
-  g.gain.linearRampToValueAtTime(0.5, a.currentTime + 1.5);
-  return { stop() { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.4); setTimeout(() => { try { n1.stop(); n2.stop(); lfo.stop(); } catch {} g.disconnect(); }, 600); } };
+  const srcs = [], VOWELS = [[700, 1200], [400, 2000], [300, 900], [550, 1700], [650, 1050], [350, 2300]];
+  const talkers = [];
+  for (let k = 0; k < 9; k++) {
+    const n = o.noise(), v = a.createGain(); v.gain.value = 0;
+    const f1 = a.createBiquadFilter(), f2 = a.createBiquadFilter();
+    f1.type = f2.type = "bandpass"; f1.Q.value = 6; f2.Q.value = 8;
+    const p = a.createStereoPanner ? a.createStereoPanner() : null;
+    const m1 = a.createGain(), m2 = a.createGain(); m1.gain.value = 1; m2.gain.value = 0.55;
+    n.connect(f1); n.connect(f2); f1.connect(m1); f2.connect(m2); m1.connect(v); m2.connect(v);
+    if (p) { p.pan.value = Math.random() * 1.6 - 0.8; v.connect(p); p.connect(g); } else v.connect(g);
+    n.start(0, Math.random() * 2);
+    srcs.push(n);
+    talkers.push({ v, f1, f2, pitch: rand(0.8, 1.3), loud: rand(0.25, 0.9), t: a.currentTime + rand(0, 1) });
+  }
+  // Schedule each voice's syllables a little ahead of time.
+  const plan = () => {
+    const horizon = a.currentTime + 1.2;
+    for (const tk of talkers) {
+      while (tk.t < horizon) {
+        if (Math.random() < 0.14) { tk.t += rand(0.4, 1.6); continue; } // a pause between phrases
+        const [F1, F2] = VOWELS[Math.floor(Math.random() * VOWELS.length)];
+        const d = rand(0.09, 0.22), peak = 0.09 * tk.loud * rand(0.6, 1);
+        tk.f1.frequency.setTargetAtTime(F1 * tk.pitch, tk.t, 0.02);
+        tk.f2.frequency.setTargetAtTime(F2 * tk.pitch, tk.t, 0.02);
+        tk.v.gain.setTargetAtTime(peak, tk.t, 0.02);
+        tk.v.gain.setTargetAtTime(peak * 0.15, tk.t + d * 0.7, 0.03);
+        tk.t += d;
+      }
+    }
+  };
+  plan(); const iv = setInterval(plan, 400);
+  // A low hum of the room under the voices, kept quiet and steady.
+  const hum = o.noise(), hp = a.createBiquadFilter(), hl = a.createBiquadFilter(), hg = a.createGain();
+  hp.type = "highpass"; hp.frequency.value = 180; hl.type = "lowpass"; hl.frequency.value = 1400; hg.gain.value = 0.012;
+  hum.connect(hp); hp.connect(hl); hl.connect(hg); hg.connect(g); hum.start(); srcs.push(hum);
+  g.gain.linearRampToValueAtTime(0.55, a.currentTime + 1.5);
+  return { stop() { clearInterval(iv); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.4); setTimeout(() => { srcs.forEach((n) => { try { n.stop(); } catch {} }); g.disconnect(); }, 600); } };
+}
+
+// A slot machine somewhere across the floor: a quick run of bright bleeps, sometimes a little win tune.
+function slots(o) {
+  const { a, out } = o, t0 = a.currentTime + 0.02;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(out);
+  const pan = a.createStereoPanner ? a.createStereoPanner() : null; if (pan) { pan.pan.value = rand(-0.9, 0.9); lp.disconnect(); lp.connect(pan); pan.connect(out); }
+  const win = Math.random() < 0.35;
+  const base = [523, 659, 784, 1047][Math.floor(Math.random() * 4)];
+  const notes = win ? [0, 4, 7, 12, 7, 12, 16, 19].map((s) => base * 2 ** (s / 12)) : Array.from({ length: 6 + Math.floor(Math.random() * 6) }, () => base * 2 ** (Math.floor(rand(0, 12)) / 12));
+  const step = win ? 0.09 : 0.06, vol = rand(0.008, 0.016);
+  notes.forEach((f, i) => {
+    const osc = a.createOscillator(), g = a.createGain(), t = t0 + i * step;
+    osc.type = "square"; osc.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.9);
+    osc.connect(g); g.connect(lp); osc.start(t); osc.stop(t + step);
+  });
+}
+// The roulette ball clattering round and settling.
+function roulette(o) {
+  const t0 = o.a.currentTime + 0.02; let t = t0, gap = 0.05;
+  for (let i = 0; i < 26; i++) { burst(o, t, 0.012, 0.012 * (1 - i / 34), 4200); t += gap; gap *= 1.09; }
+}
+// A table cheering a win, far off.
+function cheer(o) {
+  const { a, out } = o, t = a.currentTime + 0.02, n = o.noise(), f = a.createBiquadFilter(), g = a.createGain();
+  f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 0.9;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+  n.connect(f); f.connect(g); g.connect(out); n.start(t, Math.random()); n.stop(t + 2);
 }
 
 function clink(o, t, f, vol) {
@@ -61,7 +119,7 @@ export function ambience(want) {
   if (want === on) return;
   on = want;
   timers.forEach(clearTimeout); timers = [];
-  if (on) { loop(chips, 3500, 9000); loop(shuffle, 14000, 26000); }
+  if (on) { loop(chips, 1500, 4500); loop(shuffle, 9000, 18000); loop(slots, 2500, 7000); loop(roulette, 12000, 24000); loop(cheer, 18000, 40000); }
   sync();
 }
 /** The snap of one card being dealt or turned over. */

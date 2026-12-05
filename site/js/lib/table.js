@@ -12,9 +12,9 @@ function half(emblem) {
 const DICE_GOLD = `<svg viewBox="0 0 64 60" fill="none" class="dice" aria-hidden="true"><g stroke="#e8c98a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#e8c98a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#e8c98a" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
 
 /** A court card link: corner indices, mirrored emblem halves, the logo (or a title) across the middle. */
-export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, data = {}, down = true }) {
+export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, data = {}, down = true, plain = false }) {
   const a = document.createElement("a");
-  a.className = "pcard" + (down ? " down" : "") + (soon ? " soon" : "");
+  a.className = "pcard" + (down ? " down" : "") + (soon ? " soon" : "") + (plain ? " plain" : "");
   a.href = href;
   if (soon) { a.setAttribute("aria-disabled", "true"); a.addEventListener("click", (e) => e.preventDefault()); }
   a.setAttribute("aria-label", label);
@@ -22,8 +22,8 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   const idx = (pos) => `<span class="ix ${pos}"><b>${rank}</b>${suitSvg(suit, 22)}</span>`;
   const mid = logo ? `<img src="${logo}" alt="">` : `<span class="ttl">${title}</span>${soon ? '<span class="soon-tag">Coming soon</span>' : ""}`;
   a.innerHTML = `<span class="pc-inner">
-    <span class="side front">${idx("tl")}${idx("br")}<span class="top">${half(emblem)}</span><span class="bot">${half(emblem)}</span><span class="mid">${mid}</span></span>
-    <span class="side back"><span class="lattice">${DICE_GOLD}</span></span></span>`;
+    <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(emblem)}</span>`}<span class="mid">${mid}</span></span>
+    <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
   return a;
 }
 
@@ -37,7 +37,7 @@ export function deal(cards, { start = 350, gap = 230, onCard } = {}) {
 const diceG = (c, bg) => `<g stroke="${c}" stroke-width="3.4" stroke-linejoin="round" fill="none"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="${c}" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="${bg}"/><g fill="${c}" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g>`;
 // x, y in a 1600x900 layout; chips sit half off the edges.
 const CHIPS = [
-  [150, -48, "#2a8a4a", -20, 1.2], [262, -30, "#c8102e", 70, 1.15], [960, -52, "#1d5fbf", -40, 1.15],
+  [150, -48, "#2a8a4a", -20, 1.2], [262, -30, "#c8102e", 70, 1.15], [1010, -52, "#1d5fbf", -40, 1.15],
   [-52, 330, "#c8102e", -12, 1.3], [-30, 420, "#1d5fbf", 24, 1.2], [40, 600, "#111", 8, 1.25, "#d4b07a"], [-56, 660, "#2a8a4a", 40, 1.2],
   [250, 820, "#1d5fbf", 18, 1.25], [330, 850, "#c8102e", -25, 1.15],
   [1545, 300, "#111", 30, 1.3, "#d4b07a"], [1470, 380, "#c8102e", -8, 1.2], [1550, 470, "#d4b07a", 60, 1.15, "#111"],
