@@ -37,7 +37,7 @@ export default async function play(root, game) {
     const bar = timerBar();
     const stage = h("div");
     ui.body.replaceChildren(h("div", { class: "panel" }, bar.el, stage));
-    const res = await choiceRound(playing, stage, q, { meta: subjectMeta(q.s, `Question ${n}${mult > 1 ? ` · ×${mult}` : ""}`), ms: MS, bar, life });
+    const res = await choiceRound(playing, stage, q, { meta: subjectMeta(q.s, `Question ${n}${mult > 1 ? ` · ×${mult}` : ""}`), ms: MS, bar, life, phone: { look: "rapid", meta: `Question ${n}`, mult } });
     if (!life.alive) return;
     const line = new Map();
     for (const p of playing) {

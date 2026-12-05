@@ -54,13 +54,15 @@ if (shots) {
   await phones[0].screenshot({ path: `${shots}/phone-joined.png` });
 }
 
+// Every kind of answer control a phone can show (plain buttons and the per-game controls in js/phone/).
+const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-mat, .pk-key, .pk-mini, .pk-stub";
 async function phoneTurn(ph) {
   // Tap whatever the phone offers: order items first, then lock / answer buttons.
   const events = ph.locator(".event:not(.placed)");
   if (await events.count()) { await events.first().click({ timeout: 500 }).catch(() => {}); return; }
   const lock = ph.locator(".btn.big:not([disabled])");
   if (await lock.count()) { await lock.first().click({ timeout: 500 }).catch(() => {}); return; }
-  const pads = ph.locator(".pad-btn");
+  const pads = ph.locator(PADS);
   const n = await pads.count();
   if (n) await pads.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});
 }
@@ -72,7 +74,7 @@ for (const id of GAMES) {
   let shotPhone = false;
   while (Date.now() < deadline) {
     if (await tv.locator(".result").count()) break;
-    if (shots && !shotPhone && (await phones[0].locator(".pad-btn, .event, input[type=range]").count())) {
+    if (shots && !shotPhone && (await phones[0].locator(PADS + ", .event, input[type=range]").count())) {
       await tv.screenshot({ path: `${shots}/party-${id}-tv.png` });
       await phones[0].screenshot({ path: `${shots}/party-${id}-phone.png` });
       shotPhone = true;

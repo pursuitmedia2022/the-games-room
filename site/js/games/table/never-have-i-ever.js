@@ -31,7 +31,7 @@ export default async function play(root, game) {
     acts.replaceChildren();
     const have = players.filter((p) => res.get(p.id) === "have");
     have.forEach((p) => (p.score += 10));
-    if (party) acts.append(roundLine(players.filter((p) => res.get(p.id)), new Map(players.map((p) => [p.id, { ok: res.get(p.id) === "have", pts: res.get(p.id) === "have" ? 10 : 0 }]))));
+    if (party) acts.append(roundLine(players.filter((p) => res.get(p.id)), new Map(players.map((p) => [p.id, { ok: res.get(p.id) === "have", pts: res.get(p.id) === "have" ? 10 : 0 }])), { phone: false }));
     acts.append(sipLine(have, 1, party ? "Nobody has! Saints, the lot of you." : "Never? Good for you. No sip."));
     scoreHud(ui, players);
     phoneWait("Next one coming up…");

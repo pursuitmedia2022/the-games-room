@@ -33,7 +33,7 @@ export default async function play(root, game) {
       const bar = timerBar();
       const panel = h("div", { class: "panel" }, bar.el);
       ui.body.replaceChildren(panel);
-      const res = await choiceRound(players, panel, qs[i], { meta: subjectMeta(sub), ms: MS, bar, life });
+      const res = await choiceRound(players, panel, qs[i], { meta: subjectMeta(sub), ms: MS, bar, life, phone: { look: "mats", sub: subjectName(sub), round: r + 1 } });
       if (!life.alive) return;
       const line = new Map(), wrong = [];
       for (const p of players) {

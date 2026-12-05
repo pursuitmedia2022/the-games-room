@@ -98,14 +98,14 @@ async function phoneTurn(ph, i) {
     await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
     return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
   }
-  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn");
+  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz");
   const n = await opts.count();
   if (!n) return;
   if (shots && i === 0 && phoneShots < 30 && Math.random() < 0.15) await ph.screenshot({ path: `${shots}/phone-${phoneShots++}.png` }).catch(() => {});
   // Prefer a playable card or a real choice over toggling dice forever.
   const cards = ph.locator("#pad button.pc");
   if (await cards.count() && Math.random() < 0.8) return cards.nth(Math.floor(Math.random() * (await cards.count()))).click({ timeout: 500 }).catch(() => {});
-  const pads = ph.locator("#pad .pad-btn");
+  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz");
   const k = await pads.count();
   if (k) return pads.nth(Math.floor(Math.random() * k)).click({ timeout: 500 }).catch(() => {});
   await opts.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});

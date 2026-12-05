@@ -12,7 +12,7 @@ const statusRow = () => h("div", { class: "who-row", "aria-label": "Who has answ
  * Solo uses the clickable answers; party shows the answers on the TV and takes picks from phones.
  * art: the comic picture's subject (defaults to q.s), or false for no picture. artText: words to pick the picture from (defaults to q.q).
  */
-export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, until, art, artText } = {}) {
+export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
   const out = new Map();
   const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); };
@@ -40,7 +40,7 @@ export async function choiceRound(players, container, q, { meta = "", ms = 0, ba
   const fb = h("div", { class: "feedback" });
   container.append(h("p", { class: "question" }, q.q), h("div", { class: "answers" + (big ? " big" : "") }, buttons), status, fb);
   picture();
-  const answers = await collect(players, { kind: "choice", q: q.q, options: opts, big }, { ms, status, bar, onAnswer, until });
+  const answers = await collect(players, { kind: "choice", q: q.q, options: opts, big, ...(typeof phone === "function" ? phone() : phone || {}) }, { ms, status, bar, onAnswer, onBuzz, until });
   buttons.forEach((b) => b.dataset.value === q.a && b.classList.add("correct"));
   for (const p of players) {
     const a = answers.get(p.id);

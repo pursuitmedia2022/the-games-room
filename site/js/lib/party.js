@@ -108,7 +108,7 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
  * opts.status: an element on the TV where "who has answered" chips are drawn.
  * opts.ms: time limit (0 = none). opts.onAnswer(pid, value, left) fires as answers arrive (e.g. to lock in Picture This scores).
  */
-export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until } = {}) {
+export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz, until } = {}) {
   const remote = players.filter((p) => p.remote);
   if (remote.length) ladder.show(players);
   const id = Math.random().toString(36).slice(2, 9);
@@ -131,6 +131,8 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until 
     };
     const onMsg = (e) => {
       const { pid, msg } = e.detail;
+      // Buzz-in games (Picture This, Who's That?): the phone buzzes first, then picks an answer.
+      if (msg && msg.t === "buzz" && msg.id === id && !answers.has(pid)) { chips.get(pid)?.classList.add("buzzed"); onBuzz && onBuzz(pid); return; }
       if (!msg || msg.t !== "answer" || msg.id !== id || answers.has(pid)) return;
       const p = remote.find((x) => x.id === pid);
       if (!p) return;
@@ -153,7 +155,12 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, until 
  * How each player did this round, big on the TV: everyone's badge with a tick or a cross, right answers first,
  * and a headline ("Everyone got it!", "Nobody got it!", "2 right, 1 wrong").
  */
-export function roundLine(players, results) {
+export function roundLine(players, results, { phone = true } = {}) {
+  // Each phone flashes its own result too (right/wrong, points, running score).
+  if (phone && party.room) for (const p of players) {
+    const r = results.get(p.id);
+    if (p.remote && r) party.room.to(p.id, { t: "result", ok: !!r.ok, pts: r.pts || 0, score: p.score }, false);
+  }
   const shown = players.filter((p) => results.get(p.id));
   const good = shown.filter((p) => results.get(p.id).ok), bad = shown.filter((p) => !results.get(p.id).ok);
   const head = shown.length < 2 ? null

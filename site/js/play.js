@@ -6,6 +6,7 @@ import { ICONS, iconEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 import { pieceSvg } from "./lib/chesspieces.js";
+import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -20,7 +21,22 @@ let retry = 0;
 let leaving = false;
 
 const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids.filter((k) => k != null)); };
+// Clocks made while building a screen (ctx.clock) belong to it and stop when the next screen replaces it.
+let clocks = [], nextClocks = [];
+let queued = null;
+const screen = (...kids) => {
+  if (timer) { timer.stop(); timer = null; }
+  clocks.forEach((t) => t && t.stop()); clocks = nextClocks; nextClocks = [];
+  clearTimeout(queued);
+  pad.replaceChildren(...kids.filter((k) => k != null));
+};
+const ctx = {
+  screen: (...kids) => screen(...kids),
+  answer: (id, value) => answer(id, value),
+  send: (obj) => send(obj),
+  clock: (t) => { if (t) nextClocks.push(t); return t; },
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico"),
+};
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
 function iconPicker(start, onPick) {
@@ -143,13 +159,20 @@ function handle(m) {
       document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
-    case "wait": waiting(m.text || "Watch the TV."); break;
+    case "wait": {
+      // Let the right/wrong flash finish before the next waiting screen.
+      const hold = resultHold();
+      if (hold) { clearTimeout(queued); queued = setTimeout(() => waiting(m.text || "Watch the TV."), hold); }
+      else waiting(m.text || "Watch the TV.");
+      break;
+    }
+    case "result": showResult(m, ctx); break;
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
     // Your private hand (cards or dice) while you wait for your turn.
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
-      buzz(80);
+      buzz(80); resetStreak();
       screen(h("div", { class: "wait" },
         h("p", { class: "meta" }, m.game),
         h("div", { class: "big-score" }, m.score),
@@ -176,6 +199,8 @@ function ask(m) {
   buzz(20);
   const q = m.q ? h("p", { class: "question" }, m.q) : null;
   const bar = () => clockBar(m.ms);
+  const custom = partyControl(m);
+  if (custom) { custom(m, ctx); return; }
   if (m.kind === "choice") {
     screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
       m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },

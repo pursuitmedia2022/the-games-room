@@ -42,13 +42,15 @@ export default async function play(root, game) {
     const total = TILE_MS * (TILES + 2);
     let endRound;
     const until = new Promise((r) => (endRound = r));
+    const t0 = Date.now();
     const t = life.track(countdown(total, (left) => {
       const step = Math.floor((total - left) / TILE_MS);
       while (lastStep < step) { lastStep++; clear(); }
     }, () => endRound()));
     const hiddenAt = new Map();
     const res = await choiceRound(players, stage, { q: "What's in the picture?", a: pic.a, w: pic.w }, {
-      art: false, life, until, onAnswer: (pid) => hiddenAt.set(pid, TILES - shown),
+      art: false, life, until, onBuzz: (pid) => hiddenAt.has(pid) || hiddenAt.set(pid, TILES - shown), onAnswer: (pid) => hiddenAt.has(pid) || hiddenAt.set(pid, TILES - shown),
+      phone: () => ({ look: "buzzer", drain: { pts: 10 * (TILES - shown), step: 10, every: TILE_MS, min: 10 }, ms: total - (Date.now() - t0) }),
     });
     t.stop();
     if (!life.alive) return;

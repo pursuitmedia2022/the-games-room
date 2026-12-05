@@ -60,7 +60,7 @@ export default async function play(root, game) {
     const bar = timerBar(), stage = h("div");
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
-    const res = await choiceRound(players, stage, trivia[i], { meta: "Music Trivia", ms: 20_000, bar, life, art: "music" });
+    const res = await choiceRound(players, stage, trivia[i], { meta: "Music Trivia", ms: 20_000, bar, life, art: "music", phone: { look: "jukebox" } });
     if (!life.alive) return;
     await after(stage, panel, res, award(res, 0, () => 20), 1200);
   }
@@ -83,7 +83,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const res = await choiceRound(players, stage, { q: s.q, a: decadeOf(s.y), w: [], why: `Released in ${s.y}.` },
-      { meta: "Name the Decade", big: true, options: opts.sort(), ms: 18_000, bar, life, art: "music", artText: "record " + s.q });
+      { meta: "Name the Decade", big: true, options: opts.sort(), ms: 18_000, bar, life, art: "music", artText: "record " + s.q, phone: { look: "dial", sub: s.q } });
     if (!life.alive) return;
     await after(stage, panel, res, award(res, 1, () => 20), 1500);
   }
@@ -120,7 +120,8 @@ export default async function play(root, game) {
       while (step < s) { step++; showClue(); }
     }, () => endRound()));
     const cluesAt = new Map();
-    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: false, life, until, onAnswer: (pid) => cluesAt.set(pid, shown) });
+    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: false, life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
+      phone: () => ({ look: "buzzer", steps: [60, 40, 20], every: CLUE_MS, ms: total }) });
     t.stop();
     if (!life.alive) return;
     // Reveal any clues they didn't need so they learn something.
