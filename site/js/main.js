@@ -155,7 +155,11 @@ async function route() {
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (!game) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
-    return hb ? hubPage(hb) : home();
+    if (!hb) return home();
+    // Into a hub from the table: the curtains close on the hub's logo, then open on its cards.
+    if (document.body.classList.contains("home") && hb.logo)
+      return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, during: () => { if (mine === session) hubPage(hb); } });
+    return hubPage(hb);
   }
   lastGame = game.id;
   const back = hubOf(game.id);
@@ -173,8 +177,8 @@ async function route() {
     lobbySound();
     window.scrollTo(0, 0);
   };
-  // From the home screen, the curtains close on the game's logo while it loads, then open into the game.
-  if (document.body.classList.contains("home") && game.logo)
+  // From the table or a hub, the curtains close on the game's logo while it loads, then open on its lobby.
+  if (document.body.classList.contains("menu") && game.logo)
     curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 2600, during: open });
   else await open();
 }
