@@ -1,0 +1,151 @@
+// Login for The Games Room, modelled on The Collection's: PBKDF2-hashed passwords in KV, an HMAC-signed session cookie.
+//  - Users live in the USERS KV namespace as "user:<name>" -> { salt, hash, iter, v, role, updated }. Never plaintext.
+//  - The session signing key is made on first use and kept in KV ("cfg:session-secret"), so no Worker secret is needed.
+//  - Only the app pages need a login. Phones joining a room (play.html), the room/score APIs and static files stay open.
+//  - Admin: POST/GET/DELETE /api/admin/users with "Authorization: Bearer <setup token>"; the token's SHA-256 is SETUP_TOKEN_HASH.
+
+const PBKDF2_ITER = 100000;
+const COOKIE = "gr_s";
+const SESSION_DAYS = 30;
+const TV_SESSION_DAYS = 365; // the TV app adds "TheGamesRoomTV" to its user agent
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const safeEq = (a, b) => {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0;
+};
+const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+});
+export const normUser = (u) => String(u || "").trim().toLowerCase();
+const isTv = (req) => /TheGamesRoomTV|TheCollectionTV|Android TV|SmartTV|webOS|BRAVIA/i.test(req.headers.get("user-agent") || "");
+
+export async function hashPassword(password, saltB64, iter = PBKDF2_ITER) {
+  const salt = saltB64 ? unb64u(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256);
+  return { salt: b64u(salt), hash: b64u(bits), iter };
+}
+
+const getUser = async (env, u) => { const v = await env.USERS.get("user:" + normUser(u)); return v ? JSON.parse(v) : null; };
+async function putUser(env, username, password, role) {
+  const u = normUser(username);
+  if (!/^[a-z0-9._-]{2,32}$/.test(u)) throw new Error("Username must be 2-32 letters, numbers, dots, dashes or underscores");
+  if (typeof password !== "string" || password.length < 8) throw new Error("Password must be at least 8 characters");
+  const prev = await getUser(env, u);
+  const rec = { ...(await hashPassword(password)), role: role || prev?.role || "player", v: (prev?.v || 0) + 1, updated: new Date().toISOString() };
+  await env.USERS.put("user:" + u, JSON.stringify(rec));
+  return { username: u, role: rec.role };
+}
+
+let KEY = null;
+async function hmacKey(env) {
+  if (KEY) return KEY;
+  let secret = await env.USERS.get("cfg:session-secret");
+  if (!secret) { secret = b64u(crypto.getRandomValues(new Uint8Array(32))); await env.USERS.put("cfg:session-secret", secret); }
+  KEY = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+  return KEY;
+}
+async function makeCookie(env, req, user, rec) {
+  const days = isTv(req) ? TV_SESSION_DAYS : SESSION_DAYS;
+  const payload = b64u(enc.encode(JSON.stringify({ u: user, v: rec.v, exp: Date.now() + days * 864e5 })));
+  const sig = b64u(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(payload)));
+  // Max-Age only (no Expires): a TV with a wrong clock would read a bad Expires as already past.
+  return `${COOKIE}=${payload}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${days * 86400}`;
+}
+const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+
+async function readSession(req, env, deep) {
+  const m = (req.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([^;]+)"));
+  if (!m) return null;
+  const [payload, sig] = m[1].split(".");
+  if (!payload || !sig) return null;
+  try {
+    if (!(await crypto.subtle.verify("HMAC", await hmacKey(env), unb64u(sig), enc.encode(payload)))) return null;
+    const s = JSON.parse(dec.decode(unb64u(payload)));
+    if (!s.exp || s.exp < Date.now()) return null;
+    if (deep) { // the user still exists and hasn't had their password changed since
+      const rec = await getUser(env, s.u);
+      if (!rec || rec.v !== s.v) return null;
+    }
+    return s;
+  } catch { return null; }
+}
+
+async function apiLogin(req, env) {
+  let body = {};
+  try { body = await req.json(); } catch { /* empty */ }
+  const u = normUser(body.username), p = String(body.password || "");
+  const rec = u ? await getUser(env, u) : null;
+  // Hash even for unknown users so timing doesn't reveal which names exist.
+  const check = await hashPassword(p, rec ? rec.salt : b64u(new Uint8Array(16)), rec ? rec.iter : PBKDF2_ITER);
+  if (!rec || !safeEq(check.hash, rec.hash)) {
+    await new Promise((r) => setTimeout(r, 400));
+    return json({ ok: false, error: "That username or password isn’t right." }, 401);
+  }
+  return json({ ok: true, user: u }, 200, { "set-cookie": await makeCookie(env, req, u, rec) });
+}
+
+async function adminUsers(req, env, url) {
+  const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!env.SETUP_TOKEN_HASH || !t || !safeEq(hex(await crypto.subtle.digest("SHA-256", enc.encode(t))), env.SETUP_TOKEN_HASH)) {
+    return json({ ok: false, error: "Unauthorised" }, 401);
+  }
+  try {
+    if (req.method === "GET") {
+      const users = [];
+      let cursor;
+      do {
+        const l = await env.USERS.list({ prefix: "user:", cursor });
+        for (const k of l.keys) users.push(k.name.slice(5));
+        cursor = l.list_complete ? null : l.cursor;
+      } while (cursor);
+      return json({ ok: true, users });
+    }
+    if (req.method === "POST") { // { username, password, role } or { usernames: [...], password }
+      const body = await req.json();
+      const names = Array.isArray(body.usernames) ? body.usernames : [body.username];
+      const saved = [];
+      for (const n of names) saved.push(await putUser(env, n, body.password, body.role === "admin" ? "admin" : undefined));
+      return json({ ok: true, saved });
+    }
+    if (req.method === "DELETE") {
+      const u = normUser(url.searchParams.get("username"));
+      await env.USERS.delete("user:" + u);
+      return json({ ok: true, deleted: u });
+    }
+  } catch (e) { return json({ ok: false, error: String(e.message || e) }, 400); }
+  return json({ ok: false, error: "Method not allowed" }, 405);
+}
+
+// Pages and paths anyone can open without logging in.
+const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html"]);
+const needsLogin = (p, req) => {
+  if (OPEN_PAGES.has(p)) return false;
+  if (p === "/" || p.endsWith(".html")) return true;
+  return !/\.[a-z0-9]+$/i.test(p) && (req.headers.get("accept") || "").includes("text/html"); // other page-like paths
+};
+
+// Returns a Response when the request is a login route or is blocked; null to carry on as normal.
+export async function authGate(req, env) {
+  if (!env.USERS || env.LOGIN === "off") return null; // no user store, or `npm run dev:nologin` for the game tests
+  const url = new URL(req.url);
+  const p = url.pathname;
+  if (p === "/api/login" && req.method === "POST") return apiLogin(req, env);
+  if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": clearCookie });
+  if (p === "/api/admin/users") return adminUsers(req, env, url);
+  if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
+  if (p === "/login" || p === "/login.html") {
+    if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);
+    return null;
+  }
+  if (!needsLogin(p, req)) return null;
+  if (await readSession(req, env, true)) return null;
+  const dest = p + url.search;
+  const next = dest === "/" ? "" : "?next=" + encodeURIComponent(dest);
+  return new Response(null, { status: 302, headers: { location: url.origin + "/login" + next, "cache-control": "no-store" } });
+}

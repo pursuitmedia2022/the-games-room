@@ -22,6 +22,11 @@
       }
     })();
   </script>
+  <script>
+    // First visit this session on the home table: hold a black screen until the welcome curtains are up (lib/welcome.js lifts it).
+    try { if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search) && !sessionStorage.getItem("welcomed")) document.documentElement.classList.add("intro-wait"); } catch (e) {}
+  </script>
+  <style>html.intro-wait, html.intro-wait body { background: #000 !important; } html.intro-wait body > :not(#curtain) { visibility: hidden !important; }</style>
   <title>The Games Room</title>
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

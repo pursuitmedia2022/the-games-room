@@ -2,7 +2,7 @@
 // it rises and lights up, holds a few seconds, then the curtains open on the table. Once per browser session.
 import { curtain } from "./curtain.js";
 
-const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 760" xmlns="http://www.w3.org/2000/svg">
+export const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 760" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="ws-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3a8"></stop><stop offset=".4" stop-color="#d4b07a"></stop><stop offset=".6" stop-color="#a8822f"></stop><stop offset="1" stop-color="#f2d58e"></stop></linearGradient>
  <linearGradient id="ws-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712"></stop><stop offset="1" stop-color="#070605"></stop></linearGradient>
@@ -27,9 +27,10 @@ const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 760" xm
 </svg>`;
 
 export function welcome() {
-  try { if (sessionStorage.getItem("welcomed")) return Promise.resolve(); sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
+  const lift = () => document.documentElement.classList.remove("intro-wait");
+  try { if (sessionStorage.getItem("welcomed")) { lift(); return Promise.resolve(); } sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
   const el = document.createElement("div");
   el.className = "wsign";
   el.innerHTML = SIGN;
-  return document.fonts.load('48px "Pacifico"').catch(() => {}).then(() => curtain({ show: el, hold: 4600 }));
+  return document.fonts.load('48px "Pacifico"').catch(() => {}).then(() => curtain({ show: el, hold: 7600, during: lift })).finally(lift);
 }

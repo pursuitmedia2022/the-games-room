@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#070708" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    // TV mode, same as the main page: the TV app's user agent (or ?tv=1) lays the page out 1600px wide.
+    (function () {
+      var tv = /TheGamesRoomTV|TheCollectionTV/i.test(navigator.userAgent);
+      try { if (new URLSearchParams(location.search).get("tv") === "1" || localStorage.getItem("grTV") === "1") tv = true; } catch (e) {}
+      if (tv) {
+        document.documentElement.classList.add("tv");
+        var m = document.querySelector('meta[name="viewport"]');
+        if (m) m.setAttribute("content", "width=1600");
+      }
+    })();
+  </script>
+  <title>Log in · The Games Room</title>
+  <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/table.css" />
+  <style>
+    /* Layout copied from The Collection's login screen; the entrance sign sits above the box, on the felt. */
+    :root { --text: #f4f1ea; --muted: #b5b0a5; --line: rgba(255,255,255,.1); --gold: #d4b07a; --red: #c41e3a; --red-hot: #e63b54; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; color: var(--text); }
+    body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; min-height: 100vh; overflow: hidden; }
+    button, input { font-family: inherit; }
+    .stage { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 20px 80px; gap: 6px; }
+    .wsign { --w: min(440px, 88vw); width: var(--w); filter: drop-shadow(0 18px 26px rgba(0,0,0,.6)); margin-bottom: calc(var(--w) * -.17 + 26px); }
+    .wsign .disc, .wsign .neon, .wsign .big { opacity: 1; }
+    .wsign .bulb { animation: ws-chase .9s steps(1) infinite; }
+    .login-card {
+      width: min(400px, calc(100vw - 32px));
+      background: rgba(10,14,12,.72);
+      border: 1.5px solid rgba(255,255,255,.18);
+      border-radius: 20px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.55);
+      backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15);
+      padding: 32px 34px 30px;
+    }
+    .login-card.shake { animation: shake .45s ease; }
+    @keyframes shake { 0%,100% { transform: none } 20% { transform: translateX(-10px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-6px) } 80% { transform: translateX(4px) } }
+    form { display: flex; flex-direction: column; gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 7px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    input[type="text"], input[type="password"] {
+      background: #1c1c20; border: 1px solid var(--line); color: var(--text); border-radius: 12px;
+      padding: 12px 14px; font-size: 1rem; outline: none; width: 100%; height: 46px; text-transform: none;
+    }
+    input:focus { border-color: var(--gold); }
+    .error { margin: 0; min-height: 1.2em; color: var(--red-hot); font-size: .88rem; }
+    .error[hidden] { display: none; }
+    .btn { border: 0; cursor: pointer; border-radius: 999px; padding: 14px 28px; font-weight: 600; font-size: 1.05rem; margin-top: 8px; width: 100%; background: var(--red); color: #fff; }
+    .btn:hover, .btn:focus-visible { background: var(--red-hot); outline: none; }
+    .btn:disabled { opacity: .7; cursor: default; }
+    .tv .wsign { --w: 560px; }
+    .tv .login-card { width: 480px; padding: 38px 40px 36px; }
+    .tv input[type="text"], .tv input[type="password"] { height: 56px; font-size: 1.2rem; }
+    .tv .btn { font-size: 1.25rem; padding: 17px 28px; }
+    @media (max-height: 760px) { .wsign { --w: min(360px, 88vw); } }
+    @media (max-width: 720px) { body { overflow: auto; } .login-card { padding: 28px 24px 24px; } }
+    @media (max-width: 480px) { .login-card input { font-size: 16px; } }
+  </style>
+</head>
+<body class="menu">
+  <main class="stage">
+    <div class="wsign" id="sign"></div>
+    <div class="login-card" id="card">
+      <form id="form" method="post" action="/login" autocomplete="on">
+        <label>Username
+          <input type="text" id="user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus />
+        </label>
+        <label>Password
+          <input type="password" id="pass" name="password" autocomplete="current-password" />
+        </label>
+        <p class="error" id="error" hidden>That username or password isn’t right.</p>
+        <button class="btn" type="submit" id="submit">Log in</button>
+      </form>
+    </div>
+  </main>
+  <script type="module">
+    import { SIGN } from "/js/lib/welcome.js";
+    import { tableDeco } from "/js/lib/table.js";
+    const $ = (id) => document.getElementById(id);
+    $("sign").innerHTML = SIGN;
+    try { tableDeco(); } catch { /* felt print is decoration only */ }
+    if (new URLSearchParams(location.search).get("error")) { $("error").hidden = false; }
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("submit").disabled = true; $("error").hidden = true;
+      try {
+        const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin",
+          body: JSON.stringify({ username: $("user").value, password: $("pass").value }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          try { sessionStorage.removeItem("welcomed"); } catch {} // the welcome sign plays on the curtains after every sign-in
+          const next = new URLSearchParams(location.search).get("next") || "/";
+          location.replace(/^\/(?![\/\\])/.test(next) ? next : "/"); // only paths on this site
+          return;
+        }
+        $("error").textContent = d.error || "That username or password isn’t right.";
+      } catch { $("error").textContent = "Couldn’t reach the server. Try again."; }
+      $("error").hidden = false; $("submit").disabled = false;
+      $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
+      $("pass").select();
+    });
+  </script>
+</body>
+</html>

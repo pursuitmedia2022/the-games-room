@@ -3,12 +3,13 @@ import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
-import { welcome } from "./lib/welcome.js";
+import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
-import { courtCard, deal, tableDeco } from "./lib/table.js";
+import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
+import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
 import { ageGate } from "./lib/drinks.js";
@@ -84,15 +85,21 @@ function wire(cards, cap, pick) {
   ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } }); });
 }
 
+// The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
+function homeSign() {
+  const el = h("div", { class: "wsign home-sign", role: "img", "aria-label": "Welcome to the Fabulous Games Room" });
+  el.innerHTML = SIGN.replace('viewBox="0 0 980 760"', 'viewBox="10 0 960 630"');
+  return el;
+}
 function home() {
   menu("home");
   const cap = caption();
   const cards = HUBS.map((x) => {
     const n = (x.games || []).length + (x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "Phones join with the room code or QR" } });
+      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
   });
-  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
+  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
 }
 
@@ -128,9 +135,14 @@ function hubPage(x) {
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
 // In a game, the X back to all games sits at the far right of the header.
 const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
-document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), closeBtn);
+// Log out (home page only, Kevin 2026-12-05): clears the login cookie and goes back to the login screen.
+const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", title: "Log out", "aria-label": "Log out" });
+logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span class="lbl">Log out</span>';
+logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 watch(app);
 // Reopen the room after a reload so phones stay connected.
+playerChips({ party, iconEl, iconFor });
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
@@ -239,7 +251,7 @@ function fullscreenButton() {
   const req = el.requestFullscreen || el.webkitRequestFullscreen;
   const b = h("button", { class: "icon-btn fs-btn", type: "button" });
   const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
-  const paint = () => { const on = isOn(); b.innerHTML = on ? ICON_OFF : ICON_ON; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
+  const paint = () => { const on = isOn(); b.innerHTML = (on ? ICON_OFF : ICON_ON) + `<span class="lbl">${on ? "Exit full screen" : "Full screen"}</span>`; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
   if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
   b.addEventListener("click", () => {
     if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
