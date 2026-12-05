@@ -6,6 +6,9 @@ import { curtain } from "./lib/curtain.js";
 import { roomButton } from "./lib/lobby.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
+import { HUBS, RANKS } from "./games/hubs.js";
+import { courtCard, deal, tableDeco } from "./lib/table.js";
+import { ambience, cardSnap } from "./lib/ambience.js";
 
 const app = document.getElementById("app");
 
@@ -27,32 +30,79 @@ function syncBadge() {
 }
 new MutationObserver(syncBadge).observe(app, { childList: true, subtree: true });
 
-function card(g) {
-  const best = getBest(g.id);
-  return h("a", { class: "card", href: "#/" + g.id, style: { "--c": `var(${g.color})` } },
-    h("p", { class: "eyebrow", title: g.kind }, g.kind.split(" · ")[0]),
-    g.logo
-      ? h("div", { class: "card-logo" }, h("img", { src: g.logo, alt: "", loading: "lazy" }))
-      : h("div", { class: "card-top" }, h("div", { class: "icon-tile", "aria-hidden": "true" }, g.emoji)),
-    h("h3", { class: g.logo ? "sr-only" : null }, g.name),
-    h("p", {}, g.blurb),
-    h("div", { class: "card-foot" },
-      h("span", { class: "best" }, "Your best: ", h("b", {}, (best ? best.best : 0).toLocaleString()))));
-}
-
 function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.textContent = t; }
 
-function hub() {
+/* ---------- the card table: home (four hub cards) and hub pages (each hub's games as cards) ---------- */
+const hubOf = (gameId) => HUBS.find((x) => (x.games || []).includes(gameId));
+let undeal = null, lastGame = "";
+function menu(kind) {
   document.title = BRAND.name;
-  document.body.classList.add("home");
+  document.body.classList.add("home", "menu");
+  document.body.classList.toggle("hubpage", kind === "hub");
   document.body.classList.remove("ingame");
   setCrumb("");
   syncBadge();
-  app.replaceChildren(
-    h("h1", { class: "sr-only" }, BRAND.name),
-    h("div", { class: "grid shelf", role: "list", "aria-label": "Games" }, GAMES.map(card)));
+  tableDeco();
+  ambience(true);
+  if (undeal) undeal();
+}
+// The caption under the cards follows whichever card is selected.
+function caption() {
+  const el = h("div", { class: "tcap", "aria-live": "polite" });
+  const show = (card) => {
+    el.replaceChildren(
+      h("div", { class: "c" }, card.dataset.title, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "d" }, card.dataset.blurb),
+      h("div", { class: "hint" }, card.dataset.hint || ""));
+  };
+  return { el, show };
+}
+function wire(cards, cap, pick) {
+  const sel = (c) => { cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); };
+  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); }); });
+  const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
+  cap.show(first);
+  undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } });
 }
 
+function home() {
+  menu("home");
+  const cap = caption();
+  const cards = HUBS.map((x) => {
+    const n = (x.games || x.soon || []).length;
+    return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
+      data: { id: x.id, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
+  });
+  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - 1.5) * 2).toFixed(1)}deg) translateY(${Math.abs(i - 1.5) * 6}px)`; });
+  app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
+  wire(cards, cap, (hubOf(lastGame) || {}).id);
+}
+
+function hubPage(x) {
+  menu("hub");
+  document.title = `${x.name} · ${BRAND.name}`;
+  closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
+  const cap = caption();
+  const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
+  const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
+  let cards;
+  if (x.games) {
+    cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
+      const best = getBest(g.id);
+      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name,
+        data: { id: g.id, title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
+    });
+  } else {
+    cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, label: `${g.name}, coming soon`,
+      data: { id: g.name, title: `${g.name} · ${g.kind} · ${g.players}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
+  }
+  const n = cards.length;
+  cards.forEach((c, i) => { c.style.transform = `rotate(${((i - (Math.min(n, 6) - 1) / 2) * 1.4).toFixed(1)}deg)`; });
+  app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
+    h("img", { class: "hub-logo", src: x.logo, alt: x.name }),
+    h("div", { class: "deal", role: "list", "aria-label": x.name }, cards), cap.el));
+  wire(cards, cap, lastGame);
+}
 
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
 // In a game, the X back to all games sits at the far right of the header.
@@ -69,13 +119,21 @@ async function route() {
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
-  if (!game) return hub();
+  if (!game) {
+    const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
+    return hb ? hubPage(hb) : home();
+  }
+  lastGame = game.id;
+  const back = hubOf(game.id);
+  closeBtn.href = back ? "#/hub/" + back.id : "#/";
+  closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
   const open = async () => {
     const mod = await game.load();
     if (mine !== session) return;
-    document.body.classList.remove("home");
+    document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
+    ambience(false);
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);

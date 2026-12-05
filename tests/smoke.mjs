@@ -23,7 +23,7 @@ await page.addInitScript(() => {
 });
 
 await page.goto(base + "/");
-await page.waitForSelector(".card");
+await page.waitForSelector(".pcard");
 if (shots) await page.screenshot({ path: `${shots}/hub.png`, fullPage: true });
 
 for (const id of GAMES) {

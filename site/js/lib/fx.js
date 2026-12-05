@@ -28,6 +28,9 @@ function ac() {
 // Browsers only allow sound after a click or key press: wake the audio up on the first one.
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { if (soundOn()) ac(); }, { once: true, capture: true });
 
+/** The shared audio output (for the menu ambience). Null until the browser allows sound. */
+export function audioOut() { const a = ac(); return a ? { a, out: MASTER, noise: () => noise(a) } : null; }
+
 function noise(a) {
   if (!NOISE) { const n = a.sampleRate * 2; NOISE = a.createBuffer(1, n, a.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
   const s = a.createBufferSource(); s.buffer = NOISE; s.loop = true; return s;
