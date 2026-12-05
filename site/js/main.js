@@ -12,6 +12,7 @@ import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
 import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
+import { mobileNav } from "./lib/mobile-nav.js";
 import { ageGate } from "./lib/drinks.js";
 
 const app = document.getElementById("app");
@@ -75,7 +76,7 @@ function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
     el.replaceChildren(
-      h("div", { class: "c" }, card.dataset.title, card.dataset.games ? gamesBadge(card.dataset.games, card.dataset.soon) : null, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.best ? bestBadge(card.dataset.best) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "c" }, h("span", { class: "t" }, card.dataset.title), card.dataset.games ? gamesBadge(card.dataset.games, card.dataset.soon) : null, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.best ? bestBadge(card.dataset.best) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
       h("div", { class: "d" }, card.dataset.blurb),
       h("div", { class: "hint" }, card.dataset.hint || ""));
   };
@@ -147,6 +148,7 @@ const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", ti
 logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span class="lbl">Log out</span>';
 logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
 document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
+mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 playerChips({ party, iconEl, iconFor });
