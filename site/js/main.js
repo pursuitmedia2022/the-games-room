@@ -47,11 +47,24 @@ function menu(kind) {
   if (undeal) undeal();
 }
 // The caption under the cards follows whichever card is selected.
+// Gold badge with a person (or people) and how many can play, e.g. 1–8.
+const ONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>';
+const MANY = '<svg viewBox="0 0 30 24" aria-hidden="true"><circle cx="20.5" cy="7" r="3.4" opacity=".75"/><path d="M14 20.5c.3-3.9 3-6.6 6.5-6.6s6.5 2.7 6.8 6.6z" opacity=".75"/><circle cx="11" cy="7.8" r="4"/><path d="M3 21.5c0-4.4 3.6-7.6 8-7.6s8 3.2 8 7.6z"/></svg>';
+function playersBadge(n) {
+  const b = h("span", { class: "pbadge", "aria-label": `${n} players` });
+  b.innerHTML = (n === "1" ? ONE : MANY) + `<b>${n}</b>`;
+  return b;
+}
+function playersOf(text) {
+  const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text); if (m) return `${m[1]}–${m[2]}`;
+  const p = /(\d+)\+/.exec(text); if (p) return `${p[1]}+`;
+  const one = /(\d+) player/.exec(text); return one ? one[1] : "";
+}
 function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
     el.replaceChildren(
-      h("div", { class: "c" }, card.dataset.title, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
+      h("div", { class: "c" }, card.dataset.title, card.dataset.players ? playersBadge(card.dataset.players) : null, card.dataset.adult ? h("span", { class: "adult" }, "18+") : null),
       h("div", { class: "d" }, card.dataset.blurb),
       h("div", { class: "hint" }, card.dataset.hint || ""));
   };
@@ -74,7 +87,7 @@ function home() {
   const cards = HUBS.map((x) => {
     const n = (x.games || x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
+      data: { id: x.id, players: x.players, title: `${x.name} · ${n} games${x.games ? "" : " coming soon"}`, blurb: x.blurb, adult: x.adult ? "1" : "", hint: "◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR" } });
   });
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
   wire(cards, cap, (hubOf(lastGame) || {}).id);
@@ -92,11 +105,11 @@ function hubPage(x) {
     cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
       const best = getBest(g.id);
       return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
-        data: { id: g.id, title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
+        data: { id: g.id, players: "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, hint: `Your best: ${(best ? best.best : 0).toLocaleString()}` } });
     });
   } else {
     cards = x.soon.map((g, i) => courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, label: `${g.name}, coming soon`,
-      data: { id: g.name, title: `${g.name} · ${g.kind} · ${g.players}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
+      data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }));
   }
   const n = cards.length;
   app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
