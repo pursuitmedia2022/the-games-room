@@ -195,7 +195,27 @@ const OPTS = {
     s += row([(x) => dice(x, 42, 86), (x) => `<text x="${x}" y="110" font-family="Open Sans" font-weight="800" font-size="70" letter-spacing="4" fill="#d4b07a">THE GAMES ROOM</text>`], W / 2, 26);
     return { vb: [0, 0, W, H], s };
   } },
+  // Kevin round 3: gold dice, thin white THE, E's two rows of bulbs above and below
+  J: { name: "Bulb rows", note: "Gold dice, thin white THE, gold GAMES ROOM, with the bulb ribbon's two rows of lights above and below.", build() { return ribbonLogo(false); } },
+  K: { name: "Bulb rows on the board", note: "The same, sitting on the bulb ribbon's dark board with its gold rim.", build() { return ribbonLogo(true); } },
 };
+function wordmark3(x, base) {
+  const goldDice = dice(x, base - 76, 92).replace("color:#bff7ef", "color:#d4b07a").replace(' filter="url(#nglow)"', "");
+  const thew = measure(`<text font-family="Open Sans" font-weight="300" font-size="72" letter-spacing="6">THE</text>`);
+  const tx = x + 118;
+  return { s: goldDice + `<text x="${tx}" y="${base}" font-family="Open Sans" font-weight="300" font-size="72" letter-spacing="6" fill="#f4f1ea">THE</text>` + gamesRoom(tx + thew + 22, base, 76, "start", 4),
+    w: 118 + thew + 22 + measure(`<text font-family="Open Sans" font-weight="800" font-size="76" letter-spacing="4">GAMES ROOM</text>`) };
+}
+function ribbonLogo(board) {
+  const m = wordmark3(0, 0), pad = 46, W = m.w + pad * 2, H = board ? 176 : 150, cy = H / 2;
+  let s = "";
+  if (board) s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="18" fill="url(#board)" stroke="url(#gold)" stroke-width="8"/>`;
+  const iy = board ? 26 : 10;
+  s += bulbs(`M${pad - 10},${iy} L${W - pad + 10},${iy}`, 26, 5.5, { colours: "g" });
+  s += bulbs(`M${pad - 10},${H - iy} L${W - pad + 10},${H - iy}`, 26, 5.5, { colours: "g" });
+  s += wordmark3(pad, cy + 27).s;
+  return { vb: [0, 0, W, H], s };
+}
 
 function svgOf(k, height, width) {
   const { vb, s } = OPTS[k].build();
@@ -211,15 +231,15 @@ document.fonts.load('40px "Pacifico"').then(() => document.fonts.load('800 40px 
   if (k) {
     const o = OPTS[k];
     out.innerHTML = `<div class="sheet"><p class="title">${k} · ${o.name} · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${o.note}</p>
-      <div class="lbl">In the top bar (${k === "B" ? 46 : "FGH".includes(k) ? 44 : 64}px tall)</div>
-      <div class="hdr"><div class="l">${svgOf(k, k === "B" ? 46 : "FGH".includes(k) ? 44 : 64)}<span class="sep"></span><span class="game">ONE TAKE</span></div><div class="btns"><i></i><i></i><i></i></div></div>
+      <div class="lbl">In the top bar (${k === "B" ? 46 : "FGH".includes(k) ? 44 : "JK".includes(k) ? 60 : 64}px tall)</div>
+      <div class="hdr"><div class="l">${svgOf(k, k === "B" ? 46 : "FGH".includes(k) ? 44 : "JK".includes(k) ? 60 : 64)}<span class="sep"></span><span class="game">ONE TAKE</span></div><div class="btns"><i></i><i></i><i></i></div></div>
       <div class="lbl">As a banner (1200px wide)</div>
       <div class="banner">${svgOf(k, 0, 1200)}</div>
       <div class="lbl">Small (34px tall)</div>
       <div class="row">${svgOf(k, 34)}</div></div>`;
   } else {
-    out.innerHTML = `<div class="sheet all"><p class="title">Landscape logo options · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${only ? 'The neon dice on the left and THE GAMES ROOM on one line.' : 'Five ways to turn the welcome sign into a thin horizontal strip.'}</p>` +
-      (only ? only.split('') : Object.keys(OPTS)).map((k) => `<div class="opt"><h3>${k} · ${OPTS[k].name}</h3>${svgOf(k, 0, k === "C" ? 560 : "FGH".includes(k) ? 760 : 1100)}</div>`).join("") + `</div>`;
+    out.innerHTML = `<div class="sheet all"><p class="title">Landscape logo options · on ${bg === "black" ? "black" : "the felt"}</p><p class="sub">${only ? (only.includes('J') ? 'Gold dice, thin white THE, bulb rows above and below.' : 'The neon dice on the left and THE GAMES ROOM on one line.') : 'Five ways to turn the welcome sign into a thin horizontal strip.'}</p>` +
+      (only ? only.split('') : Object.keys(OPTS)).map((k) => `<div class="opt"><h3>${k} · ${OPTS[k].name}</h3>${svgOf(k, 0, k === "C" ? 560 : "FGH".includes(k) ? 760 : "JK".includes(k) ? 900 : 1100)}</div>`).join("") + `</div>`;
   }
   document.body.dataset.ready = "1";
 });
