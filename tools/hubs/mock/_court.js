@@ -31,7 +31,8 @@ let uid = 0;
 export function courtCard({ rank, s, emblem, logo, w, h, cls = "", style = "" }) {
   const col = RED[s] ? "#e0283f" : "#d4b07a", id = "g" + (uid++);
   const half = `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMax meet" class="half"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="3" stdDeviation="1.6" flood-color="#000" flood-opacity=".35"/></filter></defs><g filter="url(#${id})">${EMBLEM[emblem]}</g></svg>`;
-  const idx = (pos) => `<span class="ix ${pos}" style="color:${col}"><b>${rank}</b>${suit(s, w * .07, col)}</span>`;
+  const GOLDI = "#e2c07f";
+  const idx = (pos) => `<span class="ix ${pos}" style="color:${GOLDI}"><b>${rank}</b>${suit(s, w * .07 * 1.15, GOLDI)}</span>`;
   return `<div class="flip ${cls}" style="width:${w}px;height:${h}px;${style}"><div class="inner">
   <div class="side front court" style="--bg:${BG[s]};--sc:${col}">${idx("tl")}${idx("br")}
     <div class="top">${half}</div><div class="bot">${half}</div>
