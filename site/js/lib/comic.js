@@ -3,9 +3,10 @@
 // picture chosen from the question's words (never from the answer), and a caption box.
 // All drawings are original, simple shapes with thick black outlines.
 
-const INK = "#111";
-const o = (fill, w = 6) => `fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const ln = (w = 6, c = INK) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+// INK and W (line weight) are swapped by the anime style, which draws the same pictures with thin coloured lines.
+let INK = "#111", W = 1;
+const o = (fill, w = 6) => `fill="${fill}" stroke="${INK}" stroke-width="${w * W}" stroke-linejoin="round" stroke-linecap="round"`;
+const ln = (w = 6, c = INK) => `fill="none" stroke="${c}" stroke-width="${w * (c === INK ? W : 1)}" stroke-linejoin="round" stroke-linecap="round"`;
 const C = { red: "#e0402f", yellow: "#ffd23f", blue: "#3d7fd1", sky: "#9fd3f0", cream: "#fff6d8", green: "#3fae6a", orange: "#f28c28",
   purple: "#8a5cc7", pink: "#f27fb2", grey: "#b9b9be", dark: "#2a2a30", brown: "#9a6234", white: "#ffffff", gold: "#f2c23a", teal: "#2fb3a0" };
 
@@ -270,13 +271,78 @@ export function pickMotif(text = "", subject = "mixed", answer = "", wrong = [])
 
 const NOFLIP = new Set(["compass", "clapper", "horse", "pool", "cards", "question", "staff", "piano"]);
 let uid = 0;
-/** Full comic panel SVG (viewBox 400x300). */
-export function comicArt(text = "", subject = "mixed", force, answer, wrong) {
+/* Kevin (2026-12-05) liked comic ink, anime and risograph, and asked to mix between them: questions take turns. */
+export const STYLES = ["comic", "anime", "riso"];
+let turn = 0;
+/** A question picture (SVG, viewBox 400x300). style: "comic" | "anime" | "riso"; left out, styles take turns. */
+export function comicArt(text = "", subject = "mixed", force, answer, wrong, style) {
+  const st = STYLES.includes(style) ? style : STYLES[turn++ % STYLES.length];
   const sub = THEME[subject] ? subject : "mixed";
+  const motif = force || pickMotif(text, sub, answer, wrong);
+  if (st === "anime") return animePanel(text, sub, motif);
+  if (st === "riso") return risoPanel(text, sub, motif);
+  return comicPanel(text, sub, motif);
+}
+
+/* ---------- Anime: soft film-background sky, glow, sparkles, thin coloured line art ---------- */
+const SKY = {
+  general: ["#2b2a6b", "#8a5fb0", "#ffb38a"], history: ["#2a1a3a", "#a04868", "#ffc08a"], geography: ["#1b3f7a", "#4fa3e0", "#bfe8ff"],
+  music: ["#241a52", "#7a52c8", "#f2a6d8"], science: ["#0f3a48", "#2f9f9a", "#c8f5df"], sport: ["#33224f", "#d0607a", "#ffd08a"],
+  screen: ["#2a1a4a", "#c0508e", "#ffc6a8"], mixed: ["#2b2a6b", "#8a5fb0", "#ffb38a"],
+};
+function animePanel(text, sub, motif) {
+  const [top, mid, low] = SKY[sub], id = "an" + ++uid, h = hash(text);
+  const cloud = (x, y, k, a, b) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 30 Q-8 8 16 6 Q24 -16 50 -4 Q64 -22 88 -6 Q112 -10 112 14 Q130 18 124 30 Z" fill="${a}"/><path d="M0 30 Q24 20 48 26 Q80 16 124 30 Z" fill="${b}"/></g>`;
+  INK = "#3a2f5c"; W = 0.5;
+  const art = M[motif]();
+  INK = "#111"; W = 1;
+  const flip = h % 2 && !NOFLIP.has(motif) ? -1 : 1;
+  return `<svg viewBox="0 0 400 300" class="comic-svg anime" role="img" aria-label="Picture">
+<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${low}"/></linearGradient>
+<radialGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#fff" flood-opacity=".7"/></filter></defs>
+<rect width="400" height="300" fill="url(#${id}s)"/>
+${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97 + h) % 400}" cy="${(i * 53 + (h >> 3)) % 130}" r="${(i % 3) * .5 + .7}" fill="#fff" opacity="${.35 + (i % 4) * .15}"/>`).join("")}
+${cloud(-30, 200, 1.3, "rgba(255,255,255,.55)", "rgba(255,255,255,.25)")}${cloud(250, 60, .9, "rgba(255,255,255,.45)", "rgba(255,255,255,.2)")}${cloud(290, 220, 1.1, "rgba(255,255,255,.5)", "rgba(255,255,255,.22)")}
+<path d="M${40 + (h % 60)} 40 L${10 + (h % 60)} 70" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+<ellipse cx="200" cy="165" rx="150" ry="120" fill="url(#${id}g)"/>
+<g filter="url(#${id}f)" transform="translate(200 168) scale(${0.9 * flip} 0.9)">${art}</g>
+<g fill="#fff">${[[60, 230], [340, 90], [320, 250], [80, 110]].map(([x, y], i) => { const k = 6 + (i % 2) * 4; return `<path d="M${x} ${y - k} L${x + k / 4} ${y - k / 4} L${x + k} ${y} L${x + k / 4} ${y + k / 4} L${x} ${y + k} L${x - k / 4} ${y + k / 4} L${x - k} ${y} L${x - k / 4} ${y - k / 4} Z"/>`; }).join("")}</g>
+</svg>`;
+}
+
+/* ---------- Risograph: two inks (pink + teal) printed slightly out of line on grainy cream paper ---------- */
+function risoPanel(text, sub, motif) {
+  const id = "rs" + ++uid, h = hash(text), art = M[motif]();
+  const flip = h % 2 && !NOFLIP.has(motif) ? -1 : 1;
+  const word = WORDS[sub][h % WORDS[sub].length];
+  const T = `translate(200 172) scale(${0.95 * flip} 0.95)`;
+  return `<svg viewBox="0 0 400 300" class="comic-svg riso" role="img" aria-label="Picture">
+<defs>
+<pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.7" fill="#ff4d8d"/></pattern>
+<pattern id="${id}t" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)"><circle cx="4" cy="4" r="1.5" fill="#0a8f9c"/></pattern>
+<filter id="${id}pk" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .30  0 0 0 0 .55  -.55 -.75 -.2 1 .55"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+<filter id="${id}tl" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .04  0 0 0 0 .56  0 0 0 0 .61  -2.4 -3.6 -1 1 2.1"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+<filter id="${id}r" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${h % 50}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 0 0 0 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+<filter id="${id}g" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  .7 0 0 0 -.28"/></filter></defs>
+<rect width="400" height="300" fill="#f4ecdc"/>
+<g filter="url(#${id}r)" style="mix-blend-mode:multiply">
+ <rect width="400" height="300" fill="url(#${id}t)" opacity=".55"/>
+ <circle cx="${h % 2 ? 300 : 100}" cy="96" r="70" fill="url(#${id}h)"/>
+ <g transform="translate(5 4)"><g transform="${T}" filter="url(#${id}pk)">${art}</g></g>
+ <g transform="${T}" filter="url(#${id}tl)">${art}</g>
+</g>
+<text x="22" y="52" font-family="Bangers, Impact, sans-serif" font-size="40" letter-spacing="2" fill="#ff4d8d" style="mix-blend-mode:multiply" opacity=".9">${word}</text>
+<text x="25" y="55" font-family="Bangers, Impact, sans-serif" font-size="40" letter-spacing="2" fill="none" stroke="#0a8f9c" stroke-width="1.4" style="mix-blend-mode:multiply">${word}</text>
+<rect width="400" height="300" filter="url(#${id}g)" opacity=".55"/>
+</svg>`;
+}
+
+/* ---------- Comic ink ---------- */
+function comicPanel(text, sub, motif) {
   const [bg, dot, burst] = THEME[sub];
   const id = "cm" + ++uid;
   const h = hash(text);
-  const motif = force || pickMotif(text, sub, answer, wrong);
   const word = WORDS[sub][h % WORDS[sub].length];
   const pts = Array.from({ length: 28 }, (_, i) => { const a = (i * Math.PI) / 14, r = i % 2 ? 150 : 104 + ((h >> i) % 3) * 12; return `${200 + Math.cos(a) * r * 1.2},${165 + Math.sin(a) * r * 0.9}`; }).join(" ");
   const tilt = ((h % 7) - 3) * 1.4;
@@ -301,6 +367,7 @@ export function addArt(el, text, subject, answer, wrong) {
   const art = document.createElement("div");
   art.className = "q-art";
   art.innerHTML = comicArt(text, subject, null, answer, wrong);
+  art.dataset.style = art.firstElementChild?.classList.contains("anime") ? "anime" : art.firstElementChild?.classList.contains("riso") ? "riso" : "comic";
   el.classList.add("has-art");
   el.prepend(art);
 }
