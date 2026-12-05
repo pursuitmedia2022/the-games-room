@@ -70,7 +70,7 @@ for(let i=0;i<n;i++){const t=L*i/n,p=bd.getPointAtLength(t),q=bd.getPointAtLengt
 const W="WELCOME",d=document.getElementById("discs");
 [...W].forEach((ch,i)=>{const x=490+(i-3)*106,y=270;
  const gg=document.createElementNS(NS,"g");gg.setAttribute("class","disc");gg.style.animationDelay=(1.6+i*0.11)+"s";
- gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="46" fill="url(#redd)"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
+ gg.innerHTML=`<circle cx="${x}" cy="${y+5}" r="50" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="50" fill="#d4b07a"/><circle cx="${x}" cy="${y}" r="46" fill="#c41e3a"/><text x="${x}" y="${y+20}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="58" fill="#f7f3ea">${ch}</text>`;d.append(gg);});
 const q=new URLSearchParams(location.search);
 document.fonts.ready.then(()=>{ if(q.get("still")){document.body.classList.add("go","still");document.getAnimations().forEach(a=>{a.currentTime=4200;if(a.animationName==="spin")a.currentTime=0});return;}
  setTimeout(()=>document.body.classList.add("go"),400);
