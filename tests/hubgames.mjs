@@ -49,6 +49,9 @@ async function playOn(id, label, step, limit = 150_000) {
 // Solo: click anything the game offers in the main area.
 for (const id of GAMES) {
   await playOn(id, "solo", async () => {
+    // Roulette's table has dozens of spots, so press Spin some of the time or it never gets there.
+    const go = tv.locator("main button:not([disabled]):visible").filter({ hasText: /^(Spin|Next spin|See scores)/ });
+    if (Math.random() < 0.3 && await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
     const c = tv.locator("main button:not([disabled]):visible");
     const n = await c.count();
     if (n) await c.nth(Math.floor(Math.random() * n)).click({ timeout: 800 }).catch(() => {});
@@ -75,6 +78,12 @@ for (const name of ["Ann", "Bea", "Cal"]) {
 await tv.keyboard.press("Escape");
 let phoneShots = 0;
 async function phoneTurn(ph, i) {
+  // Roulette: put a chip or two on the table, then lock in.
+  const spots = ph.locator("#pad .rl-pboard .rspot");
+  if (await spots.count()) {
+    await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
+    return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
+  }
   const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn");
   const n = await opts.count();
   if (!n) return;

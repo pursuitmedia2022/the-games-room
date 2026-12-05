@@ -40,7 +40,7 @@ export function boardEl({ chips = new Map(), onSpot = null, win = null, vertical
     const here = chips.get(s.id) || [];
     const lit = win != null && s.hit(win);
     return h(onSpot ? "button" : "div", {
-      class: `rspot ${s.cls || ""}${lit ? " win" : ""}${here.length ? " has" : ""}`, type: onSpot ? "button" : null,
+      class: `rspot ${s.cls || ""}${lit ? " win" : ""}${here.length ? " has" : ""}`, type: onSpot ? "button" : null, "data-id": s.id,
       style: { gridColumn: `${c} / span ${cs}`, gridRow: `${r} / span ${rs}` },
       "aria-label": `${spotName(s.id)}${here.length ? `, ${here.reduce((t, x) => t + x.amt, 0)} on it` : ""}`,
       onclick: onSpot ? () => onSpot(s.id) : null },
@@ -48,3 +48,6 @@ export function boardEl({ chips = new Map(), onSpot = null, win = null, vertical
       here.length ? h("span", { class: "rchips" }, here.map((x, i) => h("span", { class: "rchip", style: { "--c": x.c, "--i": i } }, x.amt >= 1000 ? Math.round(x.amt / 100) / 10 + "k" : x.amt))) : null);
   }));
 }
+
+/** The dealer: a simple gold line figure with a bow tie (Kevin asked for very simple and minimal). */
+export const DEALER = `<svg viewBox="0 0 120 120" fill="none" stroke="#e2c07f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="40" r="18"/><path d="M24,104 Q26,72 60,68 Q94,72 96,104"/><path d="M50,76 L60,84 L70,76 L70,90 L60,84 L50,90 Z" fill="#e2c07f"/></svg>`;
