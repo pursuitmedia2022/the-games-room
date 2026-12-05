@@ -76,7 +76,7 @@ body.menu main { max-width: none; padding: 0; }
 /* ---------- hub page ---------- */
 .table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
 .table-hub .hub-logo { display: block; width: min(23vw, 40vh); margin: -56px auto -6px; }
-.table-hub .deal { display: flex; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 30px; margin-top: -22px; scrollbar-width: none; scroll-padding: 0 4vw; }
+.table-hub .deal { display: flex; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 90px; margin-top: -22px; margin-bottom: -60px; scrollbar-width: none; scroll-padding: 0 4vw; }
 .table-hub .deal::-webkit-scrollbar { display: none; }
 .table-hub .tcap { margin: 1.5vh 0 0; }
 
@@ -97,9 +97,7 @@ body.menu main { max-width: none; padding: 0; }
 body.globby .felt-deco { display: block; }
 body.globby .felt-deco .tname, body.globby .felt-deco .tprint, body.globby .felt-deco .pchip.topleft, body.globby .felt-deco .pchip.botleft, body.globby .felt-deco .pchip.edge { display: none; }
 body.globby .topbar { position: relative; z-index: 3; }
-/* In games the header runs wider, lined up with the lobby boxes, and sits a little lower (Kevin 2026-12-05). */
-body.ingame .topbar { padding-top: 42px; max-width: none; padding-left: 3vw; padding-right: 3vw; }
-@media (max-width: 600px) { body.ingame .topbar { padding: 12px 16px 0; } }
+
 body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; }
 .intro-grid.globby { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2.4vh 2vw; align-items: start;
   margin: max(0px, calc(15vh - 132px)) 3vw 0; min-height: calc(80vh - 10px); padding-bottom: 20px; }
@@ -137,6 +135,10 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
 .globby .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .9rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .globby .pbadge svg { height: .95em; width: auto; fill: currentColor; }
 .globby .note, .globby .explain { margin: 0; font-size: 1.05rem; color: rgba(247,243,234,.6); line-height: 1.5; }
+/* Laptops: shrink the whole lobby so it fits under the header without scrolling. */
+@media (min-width: 901px) and (max-height: 860px) { .intro-grid.globby { zoom: .86; } }
+@media (min-width: 901px) and (max-height: 800px) { .intro-grid.globby { zoom: .76; } }
+@media (min-width: 901px) and (max-height: 740px) { .intro-grid.globby { zoom: .7; } }
 @media (max-width: 900px), (max-height: 560px) {
   .intro-grid.globby, .intro-grid.globby.nosubj { grid-template-columns: 1fr; grid-template-rows: none; height: auto; min-height: 0; margin: 16px 4vw 24px; }
   .globby .lhead, .globby .lsub, .globby .lside { grid-column: 1; grid-row: auto; }
@@ -145,3 +147,13 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
   .globby .lhead .lead, .globby .htp { grid-column: 1; }
   .globby .subj-pick { width: 84px; } .globby .subj-pick .schip-art svg { width: 58px; height: 58px; }
 }
+
+/* ONE fixed header on every screen (Kevin 2026-12-05): the home/hub header, 10px wider each side, so the buttons never move. */
+.topbar, body.home .topbar, body.ingame .topbar, body.has-ladder .topbar { max-width: none; margin: 0; padding: 22px 30px 0; min-height: 74px; }
+@media (max-width: 600px) { .topbar, body.home .topbar, body.ingame .topbar, body.has-ladder .topbar { padding: 12px 16px 0; } }
+/* Final Reel draws its own bar: same width, height and spot. */
+.fr .fr-bar { width: calc(100vw - 60px); position: relative; left: 50%; transform: translateX(-50%); min-height: 52px; margin-top: 0; }
+html .fr .fr-in { padding-top: 22px; }
+@media (max-width: 600px) { html .fr .fr-in { padding-top: 12px; } }
+.fr .fr-bar .fr-crumb { color: var(--gold); font-weight: 700; }
+@media (max-width: 600px) { .fr .fr-bar { width: calc(100vw - 32px); } }
