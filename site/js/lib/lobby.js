@@ -53,7 +53,7 @@ export function roomButton() {
       btn.title = `Room ${party.room.code}: join at ${location.host}/play`;
     } else {
       btn.className = "icon-btn room-btn";
-      btn.innerHTML = PHONES_ICON;
+      btn.innerHTML = PHONES_ICON + '<span class="lbl">Play on phones</span>';
       btn.setAttribute("aria-label", "Play together on phones");
       btn.title = "Play together on phones";
     }

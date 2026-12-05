@@ -4,9 +4,13 @@
 //  - /api/rooms             POST creates a room and returns its 4-letter code.
 //  - /api/rooms/:code/ws    WebSocket. ?role=host for the TV, ?role=player&name=..&pid=.. for phones. (Room Durable Object)
 import { DurableObject } from "cloudflare:workers";
+import { authGate } from "./auth.js";
 
 const GAMES = new Set(["final-reel", "one-take", "picture-this", "lie-detector", "double-bill",
-  "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"]);
+  "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
+  // Classic, Casino and Drinking hubs
+  "five-dice", "crazy-eights", "checkers", "chess", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
+  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_PLAYERS = 8;
@@ -26,6 +30,9 @@ export default {
     const p = url.pathname;
 
     if (p === "/api/health") return json({ ok: true });
+
+    const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)
+    if (gate) return gate;
 
     let m = p.match(/^\/api\/scores\/([a-z-]+)$/);
     if (m) {

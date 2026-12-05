@@ -50,7 +50,7 @@ function subjectChip(id) {
  * The game lobby (Kevin 2026-12-05, "printed boxes" on the felt): the logo with the one-line summary and
  * how to play beside it, the subject chips and Start below, high scores and players on the right.
  */
-export function intro(body, game, { rules = [], subjects = false } = {}) {
+export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?" } = {}) {
   return new Promise((resolve) => {
     let chosen = getPref("subject:" + game.id, "mixed");
     if (!SUBJECTS.some((s) => s.id === chosen)) chosen = "mixed";
@@ -70,7 +70,7 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
     const aside = h("aside", { class: "lbox lside" },
       h("div", { class: "lbl" }, "🏆 High scores"),
       board,
-      h("div", { class: "lbl lplayers" }, "Players", playersBadge("1–8")),
+      h("div", { class: "lbl lplayers" }, "Players", playersBadge(game.players || "1–8")),
       isParty(who)
         ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
         : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
@@ -85,14 +85,15 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
         during: () => resolve(chosen),
       });
     } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
-    body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects ? "" : " nosubj") },
+    body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects || extra ? "" : " nosubj") },
       h("div", { class: "lbox lhead" },
         game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
         rules.length ? h("div", { class: "htp" }, h("div", { class: "lbl" }, "How to play"), h("ol", { class: "rules" }, rules.map((r) => h("li", {}, r)))) : null,
         h("p", { class: "lead" }, game.blurb)),
       h("div", { class: "lbox lsub" },
-        h("div", { class: "lbl" }, subjects ? "Pick a subject" : "Ready?"),
+        extra && !subjects ? null : h("div", { class: "lbl" }, subjects ? "Pick a subject" : ready),
         chips,
+        extra,
         h("div", { class: "btn-row" }, start)),
       aside));
   });
@@ -100,7 +101,6 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
 
 /** Result panel. Records the score and offers Play again. */
 export function confetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const colors = ["--game-1", "--game-2", "--game-3", "--game-4", "--game-5", "--game-7"];
   const box = h("div", { class: "confetti", "aria-hidden": "true" },
     Array.from({ length: 80 }, () => h("i", { style: {

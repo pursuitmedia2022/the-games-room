@@ -47,4 +47,19 @@ export function mobileNav(topbar) {
   new MutationObserver(relabel).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   relabel();
   paint();
+
+  // A swiped row of cards: the card that settles in the middle becomes the chosen one, so the caption follows it.
+  const phone = matchMedia("(max-width: 640px)");
+  let t = 0;
+  document.addEventListener("scroll", (e) => {
+    const row = e.target;
+    if (!phone.matches || !(row instanceof Element) || !row.classList.contains("deal")) return;
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const mid = row.getBoundingClientRect().left + row.clientWidth / 2;
+      let best = null, d = Infinity;
+      for (const c of row.querySelectorAll(".pcard")) { const r = c.getBoundingClientRect(); const x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = c; } }
+      if (best && !best.classList.contains("sel")) best.dispatchEvent(new Event("mouseenter"));
+    }, 120);
+  }, true);
 }

@@ -214,7 +214,6 @@ html.tv .answer .key { font-size: 1.25rem; }
 .scoreboard td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .scoreboard td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Confetti for a new personal best */
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
@@ -289,7 +288,6 @@ html.tv .answer .key { font-size: 1.25rem; }
 .verdict-row .who.bad { animation-name: whoPop, whoShake; animation-duration: .5s, .5s; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
 @keyframes whoPop { from { opacity: 0; transform: scale(.4) translateY(14px); } }
 @keyframes whoShake { 20%, 60% { transform: translateX(-6px) rotate(-2deg); } 40%, 80% { transform: translateX(6px) rotate(2deg); } }
-@media (prefers-reduced-motion: reduce) { .verdict-row .who { animation: none; } }
 html.tv .who { font-size: 1.3rem; }
 html.tv .verdict-row .who { font-size: 1.6rem; }
 html.tv .round-line .verdict { font-size: 1.3rem; }
@@ -353,7 +351,6 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 .answer.wrong { animation: gs-shudder .45s ease-out 1; }
 @keyframes gs-blink { 0%, 33%, 66% { box-shadow: 0 0 0 3px #f0d9a8, 0 0 40px rgba(240,217,168,.7); filter: brightness(1.35); } 16%, 50%, 83% { box-shadow: none; filter: none; } 100% { box-shadow: 0 0 0 2px rgba(240,217,168,.7), 0 0 24px rgba(240,217,168,.35); } }
 @keyframes gs-shudder { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .gs-banner.good, .gs-banner.bad { animation-duration: 1.2s; } .answer.correct, .answer.wrong { animation: none; } }
 
 /* The 20 game show moments (js/lib/fx-shows.js) */
 .gs-banner.gs-low { top: 62%; }
@@ -517,7 +514,6 @@ html.tv, html.tv * { cursor: none !important; }
   animation: comicPop .55s cubic-bezier(.2,1.4,.4,1) both; }
 .q-art svg { display: block; width: 100%; height: 100%; }
 @keyframes comicPop { from { opacity: 0; transform: scale(.82) rotate(-5deg); } to { opacity: 1; transform: rotate(-1deg); } }
-@media (prefers-reduced-motion: reduce) { .q-art { animation: none; } }
 .has-art { display: grid; grid-template-columns: minmax(0, 41%) minmax(0, 1fr); column-gap: clamp(22px, 2.8vw, 48px); align-items: start; }
 .has-art > * { grid-column: 2; min-width: 0; }
 .has-art > .q-art { grid-column: 1; grid-row: 1 / span 40; align-self: start; margin-top: 6px; }

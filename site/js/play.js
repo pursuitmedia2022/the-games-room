@@ -3,6 +3,8 @@ import { BRAND, wordmark } from "./brand.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl } from "./lib/players.js";
+import { cardEl, dieEl, chipEl } from "./lib/cards.js";
+import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -17,7 +19,7 @@ let retry = 0;
 let leaving = false;
 
 const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids); };
+const screen = (...kids) => { if (timer) { timer.stop(); timer = null; } pad.replaceChildren(...kids.filter((k) => k != null)); };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
 function iconPicker(start, onPick) {
@@ -143,6 +145,8 @@ function handle(m) {
     case "wait": waiting(m.text || "Watch the TV."); break;
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
+    // Your private hand (cards or dice) while you wait for your turn.
+    case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80);
       screen(h("div", { class: "wait" },
@@ -208,10 +212,112 @@ function ask(m) {
     screen(bar(), q, h("div", { class: "estimate" }, out, range,
       h("div", { class: "nudge" }, [-big, -m.step, m.step, big].map((d) => h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + Math.abs(d))))),
       h("div", { class: "btn-row" }, h("button", { class: "btn big", onclick: () => answer(m.id, Number(range.value)) }, "Lock it in")));
+  } else if (m.kind === "rboard") {
+    // Roulette: your chips sit in stacks by value with how many are left in each. Drag one onto the table
+    // (or pick a stack and tap a spot). Every chip shows on the TV straight away; Done locks it in.
+    const vals = [...m.chips].sort((a, b) => b - a);
+    const piles = new Map();
+    let rest = m.score;
+    vals.forEach((v, k) => { const n = k === vals.length - 1 ? Math.floor(rest / v) : Math.floor((rest * (k < 2 ? 0.4 : 0.5)) / v); piles.set(v, n); rest -= n * v; });
+    const bets = new Map(), placed = [];
+    let chip = m.chips[1] || m.chips[0];
+    const total = () => [...bets.values()].reduce((a, b) => a + b, 0);
+    const sendLive = () => send({ t: "bets", id: m.id, bets: Object.fromEntries(bets) });
+    // Out of a value? Break a bigger chip into that value, like asking the dealer for change.
+    const take = (v) => {
+      if (piles.get(v) > 0) return true;
+      const big = vals.slice().reverse().find((b) => b > v && b % v === 0 && piles.get(b) > 0);
+      if (!big) return false;
+      piles.set(big, piles.get(big) - 1); piles.set(v, piles.get(v) + big / v);
+      return true;
+    };
+    const add = (id, v) => {
+      if (!SPOT[id] || !take(v)) { buzz(120); return; }
+      buzz(); piles.set(v, piles.get(v) - 1); bets.set(id, (bets.get(id) || 0) + v); placed.push([id, v]); sendLive(); paint();
+    };
+    const icon = h("span", { class: "rl-picon" }); icon.innerHTML = DEALER;
+    const callTxt = h("span", {}, "Place your bets"), clockTxt = h("em", {});
+    const fill = h("i", {});
+    const bal = h("div", { class: "rl-pbal" });
+    const boardBox = h("div", { class: "rl-pboard" });
+    const tray = h("div", { class: "rl-tray", role: "group", "aria-label": "Your chips" });
+    const undo = h("button", { class: "btn secondary", type: "button", onclick: () => {
+      const last = placed.pop(); if (!last) return;
+      const [id, v] = last; piles.set(v, piles.get(v) + 1);
+      const left = bets.get(id) - v; if (left > 0) bets.set(id, left); else bets.delete(id);
+      sendLive(); paint();
+    } }, "Undo");
+    const clear = h("button", { class: "btn secondary", type: "button", onclick: () => { while (placed.length) undo.click(); } }, "Clear");
+    const done = h("button", { class: "btn", type: "button", onclick: () => answer(m.id, Object.fromEntries(bets)) }, "Done");
+    let drag = null;
+    const spotAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".rl-pboard .rspot");
+    const lit = (el) => { boardBox.querySelectorAll(".rspot.drop").forEach((s) => s !== el && s.classList.remove("drop")); el && el.classList.add("drop"); };
+    const pileEl = (v) => {
+      const n = piles.get(v);
+      const st = h("span", { class: "st" });
+      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = chipEl(v); c.style.setProperty("--i", i); st.append(c); }
+      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `${v} × ${n}`));
+      b.addEventListener("pointerdown", (e) => {
+        chip = v; [...tray.children].forEach((x) => { x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+        const ghost = chipEl(v); ghost.classList.add("rl-ghost");
+        drag = { v, ghost, x0: e.clientX, y0: e.clientY, moved: false };
+        b.setPointerCapture(e.pointerId);
+      });
+      b.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+        if (!drag.moved) { drag.moved = true; tray.parentNode.append(drag.ghost); }
+        // Hold the chip a little above your finger so you can see where it's going.
+        drag.ghost.style.transform = `translate(${e.clientX - 30}px, ${e.clientY - 78}px)`;
+        lit(spotAt(e.clientX, e.clientY - 48));
+      });
+      const end = (e, ok) => {
+        if (!drag) return;
+        const d = drag; drag = null; d.ghost.remove(); lit(null);
+        if (ok && d.moved) { const s = spotAt(e.clientX, e.clientY - 48); if (s) add(s.dataset.id, d.v); }
+      };
+      b.addEventListener("pointerup", (e) => end(e, true));
+      b.addEventListener("pointercancel", (e) => end(e, false));
+      return b;
+    };
+    const paint = () => {
+      bal.replaceChildren(h("b", {}, `${(m.score - total()).toLocaleString()} chips left`), h("span", {}, `${total().toLocaleString()} on the table`));
+      tray.replaceChildren(...vals.slice().reverse().map(pileEl));
+      boardBox.replaceChildren(boardEl({ vertical: true, chips: new Map([...bets].map(([id, amt]) => [id, [{ c: "var(--me, var(--accent))", amt }]])), onSpot: (id) => add(id, chip) }));
+      undo.disabled = clear.disabled = !placed.length;
+    };
+    screen(h("div", { class: "rl-phone" },
+      h("div", { class: "rl-pcall" }, h("span", { class: "rl-pc" }, icon, callTxt), clockTxt),
+      h("div", { class: "rl-ptime" }, fill),
+      boardBox, bal, tray, h("div", { class: "rl-pbtns" }, undo, clear, done)));
+    paint();
+    if (m.ms) timer = countdown(m.ms, (l) => {
+      const sec = Math.max(0, Math.ceil(l / 1000));
+      clockTxt.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      fill.style.width = (l / m.ms) * 100 + "%";
+      if (l <= 10_000) { callTxt.textContent = "Last bets, please!"; fill.parentNode.classList.add("low"); }
+    }, () => {});
   } else if (m.kind === "buttons") {
-    screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null,
+    screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
       h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));
   }
+}
+
+/**
+ * Cards or dice for table games. m.cards: [{ r, s }], m.pick: indexes you can tap (answers "c<i>"), m.dim: indexes to grey out.
+ * m.dice: [1..6], m.held: [bool], m.tapDice: tap a die to answer "d<i>".
+ */
+function handOf(m, onPick) {
+  if (m.cards && m.cards.length) {
+    const pick = new Set(m.pick || []);
+    return h("div", { class: "hand phone-hand" + (m.cards.length > 7 ? " tight" : "") }, m.cards.map((c, i) =>
+      cardEl(c, { size: "sm", dim: !!m.pick && !pick.has(i), onPick: onPick && pick.has(i) ? () => onPick("c" + i) : null })));
+  }
+  if (m.dice && m.dice.length) {
+    return h("div", { class: "dice-row phone-dice" }, m.dice.map((n, i) =>
+      dieEl(n, { held: !!(m.held && m.held[i]), onPick: onPick && m.tapDice ? () => onPick("d" + i) : null })));
+  }
+  return null;
 }
 
 // Rejoin straight away only if this phone is already in that room; new players always see the join screen
