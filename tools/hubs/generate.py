@@ -260,14 +260,15 @@ L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
 def casino_games(script=None):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
-    d1, w1, fs = text("mont9", "CASINO", 150, 320, 205, track=.02, anchor="middle", maxw=560)
-    d2, w2, _ = text("mont9", "GAMES", fs, 320, 334, track=.02, anchor="middle")
+    d1, w1, fs = text("mont9", "CASINO", 150, 320, 218, track=.02, anchor="middle", maxw=560)
+    d2, w2, _ = text("mont9", "GAMES", fs, 320, 322, track=.02, anchor="middle")
     step = 11.5
-    def bulbs(id_, r, cls):
-        return (f'<pattern id="{g}-{id_}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
-                f'<circle class="{cls}" cx="{step/2}" cy="{step/2}" r="{r}" fill="url(#{g}-bulb)"/></pattern>')
+    def bulbs(id_, r, cells):
+        # checkerboard of bulbs: set A and set B flash in turn like marquee lights
+        c = "".join(f'<circle cx="{step*(i+.5)}" cy="{step*(j+.5)}" r="{r}" fill="url(#{g}-bulb)"/>' for i, j in cells)
+        return f'<pattern id="{g}-{id_}" width="{step*2}" height="{step*2}" patternUnits="userSpaceOnUse">{c}</pattern>' 
     defs = (f'<radialGradient id="{g}-bulb" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#ffd970"/><stop offset="1" stop-color="#b07a22"/></radialGradient>'
-            + bulbs("p1", 4.5, "") + glow(f"{g}-gl", 6, "#ffb92e", 2)
+            + bulbs("p1", 4.5, [(0, 0), (1, 1)]) + bulbs("p2", 4.5, [(1, 0), (0, 1)]) + glow(f"{g}-gl", 6, "#ffb92e", 2)
             + lin(f"{g}-scr", [(0, "#fff3c4", None), (.45, "#f2c25a", None), (.7, "#a8742a", None), (1, "#f7d98a", None)], 0, 0, 0, 1)
             + shadow(f"{g}-sh", 4, 4, .7)
             + f'<clipPath id="{g}-clip"><path d="{d1}"/></clipPath><clipPath id="{g}-clip2"><path d="{d2}"/></clipPath>')
@@ -285,23 +286,23 @@ def casino_games(script=None):
              "h": "M50,92 C10,62 4,36 22,22 C36,12 48,20 50,32 C52,20 64,12 78,22 C96,36 90,62 50,92Z",
              "d": "M50,6 Q66,34 88,50 Q66,66 50,94 Q34,66 12,50 Q34,34 50,6Z"}
     def suit_neon(k, x, cls):
-        t = f'translate({x - 31},{14}) scale(.62)'
+        t = f'translate({x - 31},{30}) scale(.62)'
         return (f'<g transform="{t}"><g class="{cls}"><path d="{SUITP[k]}" fill="none" stroke="#ff2b3a" stroke-width="10" stroke-linejoin="round" filter="url(#{g}-rd)"/>'
                 f'<path d="{SUITP[k]}" fill="none" stroke="#ffd6dc" stroke-width="3.6" stroke-linejoin="round"/></g></g>')
-    stars = "".join(suit_neon(k, 206 + i * 76, f"s{1 + i % 2}") for i, k in enumerate("cshd"))
+    stars = "".join(suit_neon(k, 206 + i * 76, f"s{1 + i % 2}\" style=\"animation-delay:{-i * .9:.1f}s") for i, k in enumerate("cshd"))
     css = """
-.s1, .s2 { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.s2 { animation-delay: -1.2s; }
-@keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.9); } }
-.glowon { animation: pulse 1.8s ease-in-out infinite; }
-@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .8; } }
+.s1, .s2 { animation: nflick 3.6s linear infinite; }
+@keyframes nflick { 0%,40%,43%,45%,80%,82%,100% { opacity: 1; } 41%,44%,81% { opacity: .2; } }
+.fa { animation: flash .7s steps(1) infinite; }
+.fb { animation: flash .7s steps(1) infinite; animation-delay: -.35s; }
+@keyframes flash { 0% { opacity: 1; } 50% { opacity: .38; } }
 .sweep { animation: sweep 3.4s ease-in-out infinite; }
 @keyframes sweep { 0% { transform: translateX(-160px); } 60%,100% { transform: translateX(640px); } }
 """
     body = (f'<path d="{d1}" fill="#3a2608" opacity=".55"/>'
-            f'<g class="glowon" filter="url(#{g}-gl)"><path d="{d1}" fill="url(#{g}-p1)"/></g>'
+            f'<g filter="url(#{g}-gl)"><path class="fa" d="{d1}" fill="url(#{g}-p1)"/><path class="fb" d="{d1}" fill="url(#{g}-p2)"/></g>'
             f'<g clip-path="url(#{g}-clip)"><g class="sweep"><rect x="0" y="40" width="70" height="220" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
-            f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g class="glowon" filter="url(#{g}-gl)"><path d="{d2}" fill="url(#{g}-p1)"/></g>'
+            f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g filter="url(#{g}-gl)"><path class="fa" d="{d2}" fill="url(#{g}-p1)"/><path class="fb" d="{d2}" fill="url(#{g}-p2)"/></g>'
             f'<g clip-path="url(#{g}-clip2)"><g class="sweep" style="animation-delay:-1.7s"><rect x="0" y="180" width="70" height="200" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
             + stars)
     return svg("Casino Games", defs, css, body)
