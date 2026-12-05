@@ -58,7 +58,10 @@ function editProfile() {
 }
 function paintMe() {
   meChip.hidden = false;
-  meChip.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"), h("span", {}, `${me.name} · ${code}`), h("span", { class: "edit", "aria-hidden": "true" }, "✎"));
+  // Just your character on one solid circle in the top-right corner; tap it to change your name or character.
+  meChip.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  meChip.title = `${me.name} · room ${code}`;
+  meChip.setAttribute("aria-label", `${me.name}. Change your name or character`);
 }
 meChip.setAttribute("role", "button");
 meChip.setAttribute("tabindex", "0");

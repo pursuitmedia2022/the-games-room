@@ -58,3 +58,11 @@ body.phone html { font-size: 16px; }
 .me-chip .edit { opacity: .7; font-size: .9em; }
 .profile-sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); overflow-y: auto; padding: 16px; }
 .profile-sheet .panel { max-width: 520px; margin: 0 auto; }
+
+/* Your character: one solid circle in the top-right corner, no ring or border. */
+.me-chip { width: 46px; height: 46px; max-width: none; padding: 0; border: 0; border-radius: 50%; background: var(--c, var(--accent)); display: grid; place-items: center; flex: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: transform .12s ease; }
+.me-chip:active { transform: scale(.94); }
+.me-chip .pico { width: 78%; height: 78%; background: none; border-radius: 0; }
+.me-chip .pico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.me-chip[hidden] { display: none; }

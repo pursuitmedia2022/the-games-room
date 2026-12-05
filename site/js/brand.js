@@ -29,7 +29,10 @@ export function wordmark(tag = "span", cls = "wordmark") {
   el.append(mark);
   const b = document.createElement("b");
   b.textContent = BRAND.bold;
-  el.append(BRAND.light + " ", b);
+  const words = document.createElement("span");
+  words.className = "wordmark-text";
+  words.append(BRAND.light, b);
+  el.append(words);
   el.setAttribute("aria-label", BRAND.name);
   return el;
 }
