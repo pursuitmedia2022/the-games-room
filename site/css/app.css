@@ -572,3 +572,10 @@ html.tv, html.tv * { cursor: none !important; }
 body.ingame main { padding-top: 26px; }
 body.ingame .game-head { margin-bottom: 30px; }
 @media (max-width: 600px) { body.ingame main { padding-top: 16px; } body.ingame .game-head { margin-bottom: 20px; } }
+
+/* Subject picker on game intros: the coloured category badges as buttons; the chosen one has a gold ring. */
+.subject-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.subj-pick { padding: 4px; border: 0; border-radius: 99px; background: none; cursor: pointer; opacity: .7; transition: opacity .15s ease, transform .12s ease, box-shadow .15s ease; }
+.subj-pick .cat-badge { box-shadow: none; pointer-events: none; }
+.subj-pick:hover, .subj-pick:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px rgba(212,176,122,.55); }
+.subj-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--gold); transform: scale(1.04); }

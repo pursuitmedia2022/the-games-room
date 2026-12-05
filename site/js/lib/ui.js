@@ -44,10 +44,11 @@ export function intro(body, game, { rules = [], subjects = false } = {}) {
     const chips = subjects
       ? h("div", { class: "subject-row", role: "group", "aria-label": "Subject" },
           SUBJECTS.map((s) => {
-            const b = h("button", { class: "chip", "aria-pressed": String(s.id === chosen), onclick: () => {
+            // The same solid coloured badge as in the questions; the chosen one gets a gold ring.
+            const b = h("button", { class: "subj-pick", "aria-pressed": String(s.id === chosen), "aria-label": s.name, onclick: () => {
               chosen = s.id;
-              chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
-            } }, `${s.emoji} ${s.name}`);
+              chips.querySelectorAll(".subj-pick").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+            } }, subjectBadge(s.id));
             return b;
           }))
       : null;
