@@ -43,7 +43,7 @@ function menu(kind) {
   setCrumb("");
   syncBadge();
   tableDeco();
-  ambience(true);
+  lobbyObs?.disconnect(); ambience(true);
   if (undeal) undeal();
 }
 // The caption under the cards follows whichever card is selected.
@@ -112,6 +112,17 @@ watch(app);
 // Reopen the room after a reload so phones stay connected.
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
+// The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
+const LOBBY = ".intro-grid, .fr-setup";
+let lobbyObs = null;
+function lobbySound() {
+  lobbyObs?.disconnect();
+  const check = () => ambience(document.body.classList.contains("ingame") && !!app.querySelector(LOBBY));
+  lobbyObs = new MutationObserver(check);
+  lobbyObs.observe(app, { childList: true, subtree: true });
+  check();
+}
+
 let session = 0;
 async function route() {
   const id = location.hash.replace(/^#\/?/, "");
@@ -133,10 +144,10 @@ async function route() {
     if (mine !== session) return;
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
-    ambience(false);
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);
+    lobbySound();
     window.scrollTo(0, 0);
   };
   // From the home screen, the curtains close on the game's logo while it loads, then open into the game.
