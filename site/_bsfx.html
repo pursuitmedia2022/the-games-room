@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Broadside shot concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@700;800&family=Marcellus&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/table.css" />
+<link rel="stylesheet" href="/css/games.css" />
+<link rel="stylesheet" href="/css/classic3.css" />
+<link rel="stylesheet" href="/css/chips.css" />
+<style>
+  .mk-top { display: flex; align-items: center; gap: 22px; padding: 30px 32px 0; font: 700 22px "Open Sans", sans-serif; letter-spacing: .3em; color: #fff; }
+  .mk-top b { color: #e2c07f; } .mk-top span { border-left: 1px solid rgba(226,192,127,.4); padding-left: 22px; font-weight: 800; }
+  .mk-tag { position: fixed; top: 26px; right: 32px; font: 700 14px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; text-transform: uppercase; border: 1.5px solid #e2c07f; padding: 8px 16px; border-radius: 99px; z-index: 80; }
+  #mk-ctl { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 90; }
+  #mk-ctl button { font: 700 12px "Open Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #e2c07f; background: rgba(6,22,42,.9); border: 1.5px solid #e2c07f; border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .bs-wrap { padding-top: 34px; }
+</style>
+</head>
+<body class="ingame" data-felt="navy">
+<div class="mk-top"><span style="border:0;padding:0">THE <b>GAMES ROOM</b></span><span>BROADSIDE</span></div>
+<main id="app"></main>
+<script type="module">
+import { h } from "/js/lib/util.js";
+import { rail, FLEET, chartSvg, fleetRow, coord, shipSvg } from "/js/lib/classic3.js";
+import { badge } from "/js/lib/players.js";
+import * as fx from "/js/lib/bsfx.js";
+
+const st = document.createElement("style"); st.textContent = fx.CSS; document.head.append(st);
+const q = new URLSearchParams(location.search), demo = q.get("v") || "menu", fast = q.has("rec");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const cellsOf = (start, len, vert) => Array.from({ length: len }, (_, k) => (vert ? start + k * 10 : start + k));
+const mkFleet = (lay) => lay.map(([st, v], i) => ({ name: FLEET[i][0], len: FLEET[i][1], vert: !!v, cells: cellsOf(st, FLEET[i][1], !!v), hits: 0 }));
+const A = { name: "You", color: "--p1", icon: null, slot: 0 }, B = { name: "The Computer", color: "--p3", slot: 2 };
+A.fleet = mkFleet([[1, 0], [20, 1], [22, 1], [71, 0], [38, 1]]);
+B.fleet = mkFleet([[13, 0], [45, 1], [80, 0], [9, 1], [66, 0]]);
+// shots already fired: A's shots land on B's chart
+A.shots = new Map([[26, "m"], [84, "m"], [19, "h"], [9, "h"], [3, "m"]]);
+B.shots = new Map([[38, "h"], [44, "m"], [77, "m"]]);
+B.fleet[3].hits = 2; A.fleet[4].hits = 1;
+const players = [A, B], opp = (p) => (p === A ? B : A);
+const S = Math.max(26, Math.min(Math.floor(innerHeight * 0.047), Math.floor(innerWidth * 0.03))), PAD = 26;
+const smoulder = q.get("wisp") !== "0";
+
+const R = rail();
+const boards = h("div", { class: "bs-boards" });
+document.getElementById("app").append(h("div", { class: "bs-wrap" }, boards), R.el);
+document.body.append(R.el);
+const afloat = (p) => p.fleet.filter((s) => !s.sunk).length;
+function draw(aimAt, aim) {
+  boards.replaceChildren(...players.map((p) => {
+    const target = aimAt === p;
+    const ships = p.fleet.filter((x) => x.sunk || p === A).map((x) => ({ ...x, style: x.sunk ? null : { fill: "rgba(246,220,156,.16)" } }));
+    let svg = chartSvg(S, { marks: opp(p).shots, ships, cross: target ? aim : null }).svg;
+    if (smoulder) {
+      let w = ""; for (const [i, k] of opp(p).shots) if (k === "h" && !p.fleet.some((x) => x.sunk && x.cells.includes(i))) w += fx.wispSvg(PAD + (i % 10) * S, PAD + Math.floor(i / 10) * S, S);
+      svg = svg.replace("</svg>", w + "</svg>");
+    }
+    const chart = h("div", { class: "bs-chart" + (target ? " target" : "") }); chart.innerHTML = svg;
+    return h("div", { class: "bs-side" + (target ? " aimed" : "") },
+      h("div", { class: "bs-head" }, badge(p), h("span", { class: "bs-afloat" }, `${afloat(p)} SHIPS AFLOAT`)),
+      fleetRow(p.fleet.map((x, i) => (x.sunk ? i : -1)).filter((i) => i >= 0)),
+      chart, h("div", { class: "bs-print" }, p === A ? "Your waters" : "The Computer's waters"));
+  }));
+}
+const side = (p) => boards.querySelectorAll(".bs-side")[players.indexOf(p)];
+const chartOf = (p) => side(p).querySelector(".bs-chart");
+let shotNo = 14, streak = 0;
+
+/** One shot with every effect on. opts: arc (cannonball), push (camera), call (streak/sunk calls) */
+async function shoot(p, i, o = {}) {
+  const t = opp(p);
+  shotNo++;
+  R.set(`SHOT ${shotNo}`, `${p.name.toUpperCase()} TO FIRE`, "");
+  draw(t, i); await wait(o.aimMs ?? 900);
+  R.set(null, `${p.name.toUpperCase()} FIRES AT ${coord(i)}`, null);
+  const ch = chartOf(t), sd = side(t);
+  const push = o.push !== false ? fx.pushIn(sd, ch, i, S, PAD, true) : null;
+  if (o.arc !== false) await fx.fly(chartOf(p), ch, i, S, PAD, 1400); else await wait(1400);
+  const ship = t.fleet.find((x) => x.cells.includes(i));
+  p.shots.set(i, ship ? "h" : "m");
+  let msg = "MISS";
+  if (ship) { ship.hits++; msg = ship.hits === ship.len ? `SANK THE ${ship.name.toUpperCase()}!` : "HIT!"; streak++; } else streak = 0;
+  // effect first, the mark appears under it
+  const sunkNow = ship && ship.hits === ship.len;
+  if (ship) { fx.explode(ch, i, S, PAD); fx.shake(boards, sunkNow ? 2 : 1.2); } else fx.splash(ch, i, S, PAD);
+  await wait(ship ? 260 : 380);
+  R.set(null, msg, null);
+  // redraw the chart under the effect without losing the effect layers
+  const layers = [...ch.querySelectorAll(".bsfx")];
+  draw(null, null);
+  const ch2 = chartOf(t); layers.forEach((l) => ch2.append(l));
+  const sd2 = side(t);
+  if (push) { sd2.style.transformOrigin = sd.style.transformOrigin; sd2.style.transform = "scale(1.14)"; }
+  if (sunkNow) {
+    ship.sunk = false; // draw the hull in the sink layer, not on the chart, until it's gone
+    await wait(500);
+    fx.sink(ch2, ship, S, PAD, shipSvg(ship.len, S, { vert: false, stroke: "#ff8a6a", fill: "rgba(150,20,10,.45)" }).replace(/^<g transform="[^"]*"/, ship.vert ? `<g transform="translate(${S} 0) rotate(90)"` : "<g"));
+    if (o.call !== false) fx.call(boards, `${ship.name} sunk!`, { sub: `${p.name} · ${afloat(t) - 1} ships left`, kind: "sunk", ms: 2200 });
+    await wait(2700); ship.sunk = true; draw(null, null);
+  } else if (ship && o.call !== false && streak >= 2) {
+    await wait(350);
+    fx.call(boards, streak === 2 ? "Two in a row" : streak === 3 ? "Three in a row" : `${streak} in a row`, { sub: o.again ? "Fire again!" : "", ms: 1400 });
+    await wait(1700);
+  } else await wait(ship ? 1300 : 1100);
+  if (push) { const s3 = side(t); s3.style.transformOrigin = sd.style.transformOrigin; s3.style.transform = ""; await fx.pushIn(s3, chartOf(t), i, S, PAD, false); }
+}
+
+draw(null, null);
+R.set("SHOT 14", "YOU TO FIRE", "");
+if (demo === "menu") {
+  const ctl = h("div", { id: "mk-ctl" },
+    ...[["Hit", () => shoot(A, 55)], ["Miss", () => shoot(A, 33)], ["Sink", () => shoot(A, 29)], ["Streak", async () => { await shoot(A, 13, { again: true }); await shoot(A, 14, { again: true }); }]]
+      .map(([l, f]) => h("button", { onclick: f }, l)));
+  document.body.append(ctl);
+}
+const tag = (t) => document.body.append(h("div", { class: "mk-tag" }, t));
+await document.fonts.ready; await wait(fast ? 600 : 300);
+if (demo === "hit") { tag("1 · Explosion rises from the square"); await shoot(A, 55, { arc: false, push: false }); await shoot(A, 65, { arc: false, push: false, call: false }); }
+if (demo === "arc") { tag("2 · Cannonball arc + camera push-in"); await shoot(A, 33); await shoot(B, 3, {}); }
+if (demo === "miss") { tag("3 · Water column on a miss"); await shoot(A, 33, { arc: false, push: false }); await shoot(B, 5, { arc: false, push: false }); }
+if (demo === "sink") { tag("4 · The ship goes down"); await shoot(A, 29); }
+if (demo === "streak") { tag("5 · Streak calls + hit = fire again"); await shoot(A, 13, { again: true }); await shoot(A, 14, { again: true }); await shoot(A, 15, { again: true }); }
+if (demo === "full") { tag("Everything together"); await shoot(A, 33); await shoot(B, 58); await shoot(A, 13, { again: true }); await shoot(A, 14, { again: true }); await shoot(A, 29); }
+await wait(600);
+document.body.dataset.done = "1";
+</script>
+</body>
+</html>
