@@ -22,15 +22,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/table.css" />
+  <link rel="stylesheet" href="/css/chips.css" />
   <style>
     /* Layout copied from The Collection's login screen; the entrance sign sits above the box, on the felt. */
     :root { --text: #f4f1ea; --muted: #b5b0a5; --line: rgba(255,255,255,.1); --gold: #d4b07a; --red: #c41e3a; --red-hot: #e63b54; }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; color: var(--text); }
-    body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; min-height: 100vh; overflow: hidden; }
+    body { font-family: "Open Sans", "Segoe UI", Helvetica, Arial, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
+    html { overflow: hidden; }
+    /* curtain.js builds its (unstyled here) curtain on every page; on the login page it only added a second screen of height. */
+    #curtain { display: none !important; }
     button, input { font-family: inherit; }
-    .stage { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 20px 80px; gap: 6px; }
-    .wsign { --w: min(440px, 88vw); width: var(--w); margin-bottom: calc(var(--w) * -.17 + 26px); }
+    /* Kevin 2026-12-06: fits the window exactly (no scrolling on a computer), sign + box sit higher than centre, and shrink with the window height. */
+    body.menu main.stage { position: relative; z-index: 2; height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 8vh 20px 2vh; gap: 6px; }
+    .wsign { --w: max(220px, min(440px, 88vw, 56vh - 90px)); flex: none; width: var(--w); margin-bottom: calc(var(--w) * -.17 + 26px); }
     .wsign .disc, .wsign .neon, .wsign .big { opacity: 1; }
     .wsign .bulbs { animation: ws-chase .9s steps(1) infinite; } .wsign .bulbs.r { animation-delay: -.45s; }
     .login-card {
@@ -40,11 +45,11 @@
       border-radius: 20px;
       box-shadow: 0 30px 80px rgba(0,0,0,.55);
       backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15);
-      padding: 32px 34px 30px;
+      padding: clamp(20px, 3.6vh, 32px) 34px clamp(20px, 3.4vh, 30px); flex: none;
     }
     .login-card.shake { animation: shake .45s ease; }
     @keyframes shake { 0%,100% { transform: none } 20% { transform: translateX(-10px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-6px) } 80% { transform: translateX(4px) } }
-    form { display: flex; flex-direction: column; gap: 14px; }
+    form { display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 14px); }
     label { display: flex; flex-direction: column; gap: 7px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
     input[type="text"], input[type="password"] {
       background: #1c1c20; border: 1px solid var(--line); color: var(--text); border-radius: 12px;
@@ -53,18 +58,18 @@
     input:focus { border-color: var(--gold); }
     .error { margin: 0; min-height: 1.2em; color: var(--red-hot); font-size: .88rem; }
     .error[hidden] { display: none; }
-    .btn { border: 0; cursor: pointer; border-radius: 999px; padding: 14px 28px; font-weight: 600; font-size: 1.05rem; margin-top: 8px; width: 100%; background: var(--red); color: #fff; }
-    .btn:hover, .btn:focus-visible { background: var(--red-hot); outline: none; }
-    .btn:disabled { opacity: .7; cursor: default; }
-    .tv .wsign { --w: 560px; }
+    /* Log in = the app's gold-bar (marquee) button, .mq in chips.css */
+    .btn { cursor: pointer; width: 100%; margin-top: 8px; font-size: 1rem; padding: 1.05em 2em; transition: transform .15s, filter .15s; }
+    .btn:disabled { cursor: default; }
+    .tv .wsign { --w: min(560px, 62vh - 60px); }
     .tv .login-card { width: 480px; padding: 38px 40px 36px; }
     .tv input[type="text"], .tv input[type="password"] { height: 56px; font-size: 1.2rem; }
-    .tv .btn { font-size: 1.25rem; padding: 17px 28px; }
-    @media (max-height: 760px) { .wsign { --w: min(360px, 88vw); } }
+    .tv .btn { font-size: 1.2rem; }
     @media (max-width: 720px) {
       /* Phones (Kevin 2026-12-05): sit near the top so the whole form fits above the browser bars. */
       body { overflow: auto; }
-      body.menu main.stage { min-height: 100dvh; justify-content: flex-start; padding: max(52px, env(safe-area-inset-top)) 16px 24px; }
+      html { overflow: auto; } body { height: auto; }
+      body.menu main.stage { height: auto; min-height: 100dvh; justify-content: flex-start; padding: max(52px, env(safe-area-inset-top)) 16px 24px; }
       .wsign { --w: min(320px, 80vw); }
       .login-card { padding: 24px 22px 22px; }
       form { gap: 10px; }
@@ -84,7 +89,7 @@
           <input type="password" id="pass" name="password" autocomplete="current-password" />
         </label>
         <p class="error" id="error" hidden>That username or password isn’t right.</p>
-        <button class="btn" type="submit" id="submit">Log in</button>
+        <button class="btn mq" type="submit" id="submit">Log in</button>
       </form>
     </div>
   </main>
