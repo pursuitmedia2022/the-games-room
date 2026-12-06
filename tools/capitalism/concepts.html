@@ -116,6 +116,7 @@ const wrap = (s, n = 13) => { const w = s.split(" "), out = [""]; w.forEach((x) 
 
 // board geometry: ring road of 32 spaces, everything reads upright for the room
 const B = { x: 60, y: 104, w: 1090, h: 636, cw: 124, ch: 112 };
+const NR = Q.get("rail") === "0"; if (NR) B.h = 766;
 function spaceRects() {
   const tw = (B.w - 2 * B.cw) / 8, sh = (B.h - 2 * B.ch) / 6, r = [];
   r.push([B.x, B.y, B.cw, B.ch, "c"]);
@@ -256,19 +257,22 @@ function tv() {
   const dots = (n) => owned[n].map((d) => d === "big" ? `<span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold)"></span>` : `<span style="width:22px;height:14px;border-radius:3px;background:${D[d].c}"></span>`).join("");
   return `<div class="felt money tv">${hdr("CAPITALISM")}
   <svg width="1600" height="900" style="position:absolute;inset:0">
-    ${skyline(260, 610, 690)}
-    ${welcome()}
-    ${board(14)}
+    <g transform="translate(0 ${NR ? 65 : 0})">${skyline(260, 610, 690)}
+    ${welcome()}</g>
+    ${board(14)}<g transform="translate(0 ${NR ? 65 : 0})">
     ${deed(338, 312, 250, 14, { rentOn: 2, s: .84 })}
-    ${scandal(640, 312, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .84)}
+    ${scandal(640, 312, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .84)}</g>
   </svg>
-  <div style="position:absolute;left:1196px;top:110px;width:360px;display:flex;flex-direction:column;gap:16px">
+  <div style="position:absolute;left:1196px;top:${NR ? 96 : 110}px;width:360px;display:flex;flex-direction:column;gap:${NR ? 14 : 16}px">
+    ${NR ? `<div style="padding:16px 20px 18px;border:1.5px solid rgba(226,192,127,.5);border-radius:14px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between"><span style="${railCap}">LAP 4</span>${timer(12)}</div>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:10px"><span style="${railCap};white-space:nowrap">ANN ROLLED</span><span style="margin-left:auto;display:flex;gap:8px">${die(4, 46, -6)}${die(1, 46, 5)}</span></div></div>` : ""}
     <div class="print" style="margin-bottom:2px">Net worth</div>
     ${players.map(([n, c, on]) => `<div style="display:flex;flex-direction:column;gap:8px">${pc(n, `<span class="sc">${c}</span>`, on)}<div style="display:flex;gap:6px;align-items:center;padding-left:14px">${dots(n)}</div></div>`).join("")}
     <div style="margin-top:6px;padding:16px 18px;border:1.5px solid rgba(226,192,127,.5);border-radius:14px;font-size:17px;line-height:1.5">
       <b style="color:#f6dc9c">Ann</b> landed on <b>Velvet Rope Row</b>.<br>Dev's got 2 luxury floors on it.<br><span style="color:var(--gold);font-weight:800">Ann pays Dev $175K</span></div>
   </div>
-  ${rail("LAP 4", `<span>ANN ROLLED</span>${die(4, 54, -6)}${die(1, 54, 5)}`, timer(12))}
+  ${NR ? "" : rail("LAP 4", `<span>ANN ROLLED</span>${die(4, 54, -6)}${die(1, 54, 5)}`, timer(12))}
   </div>`;
 }
 
