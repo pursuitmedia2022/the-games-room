@@ -3,7 +3,8 @@
 //  2. Name the Decade: 6 songs, pick the decade, 20 points.
 //  3. Who's That?: 3 artists, a new clue every 8 seconds. 60 / 40 / 20 points depending on how many clues you needed.
 // Party: everyone answers every question on their phone.
-import { h, pick, countdown, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { h, countdown, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
@@ -54,7 +55,7 @@ export default async function play(root, game) {
   // Round 1
   phoneWait("Round 1: Music Trivia");
   if (!(await banner(ui.body, life, "Round 1", "Music Trivia"))) return;
-  const trivia = pick(QUESTIONS.music, 5);
+  const trivia = deal("q", QUESTIONS.music, 5);
   for (let i = 0; i < trivia.length && life.alive; i++) {
     ui.hud("Round", `1 · ${i + 1}/5`);
     const bar = timerBar(), stage = h("div");
@@ -69,7 +70,7 @@ export default async function play(root, game) {
   // Round 2
   phoneWait("Round 2: Name the Decade");
   if (!(await banner(ui.body, life, "Round 2", "Name the Decade"))) return;
-  const songs = pick(DECADES, 6);
+  const songs = deal("decade", DECADES, 6);
   for (let i = 0; i < songs.length && life.alive; i++) {
     ui.hud("Round", `2 · ${i + 1}/6`);
     const s = songs[i];
@@ -92,7 +93,7 @@ export default async function play(root, game) {
   // Round 3
   phoneWait("Round 3: Who's That?");
   if (!(await banner(ui.body, life, "Round 3", "Who's That?"))) return;
-  const artists = pick(ARTISTS, 3);
+  const artists = deal("artist", ARTISTS, 3, (x) => x.a);
   const CLUE_MS = 8_000;
   for (let i = 0; i < artists.length && life.alive; i++) {
     ui.hud("Round", `3 · ${i + 1}/3`);

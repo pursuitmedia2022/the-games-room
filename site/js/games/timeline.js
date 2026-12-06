@@ -1,5 +1,6 @@
 // Timeline: 6 rounds. Tap four events from oldest to newest. 20 points per event in the right slot, +20 for a perfect round.
 import { h, shuffle, lifecycle, timerBar } from "../lib/util.js";
+import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
@@ -8,11 +9,11 @@ import { EVENTS, fmtYear } from "../data/timeline.js";
 const ROUNDS = 6;
 
 function drawFour(pool) {
-  // Four events with distinct years, at least 3 years apart so it's fair.
-  for (let tries = 0; tries < 50; tries++) {
-    const four = shuffle(pool).slice(0, 4);
-    const ys = four.map((e) => e.y).sort((a, b) => a - b);
-    if (ys.every((y, i) => i === 0 || y - ys[i - 1] >= 3)) return four;
+  // The first four events in the pool (freshest first) whose years are at least 3 apart, so it's fair.
+  const four = [];
+  for (const e of pool) {
+    if (four.every((x) => Math.abs(x.y - e.y) >= 3)) four.push(e);
+    if (four.length === 4) return shuffle(four);
   }
   return shuffle(pool).slice(0, 4);
 }
@@ -28,14 +29,15 @@ export default async function play(root, game) {
   const party = isParty(players);
   const MS = 45_000;
   players.forEach((p) => (p.perfect = 0));
-  let pool = shuffle(EVENTS);
+  let pool = fresh("time", EVENTS, (e) => e.e);
   scoreHud(ui, players);
   const grade = (order, truth) => order.filter((ev, k) => truth[k] === ev).length;
 
   for (let r = 0; r < ROUNDS && life.alive; r++) {
     ui.hud("Round", `${r + 1}/${ROUNDS}`);
-    if (pool.length < 4) pool = shuffle(EVENTS);
+    if (pool.length < 4) pool = fresh("time", EVENTS, (e) => e.e);
     const four = drawFour(pool);
+    markSeen("time", four, (e) => e.e);
     pool = pool.filter((e) => !four.includes(e));
     const truth = four.slice().sort((a, b) => a.y - b.y);
     const picked = [];

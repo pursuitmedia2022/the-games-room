@@ -1,7 +1,8 @@
 // The Ladder: 10 rungs, each harder and worth more. After every right answer: bank what you have, or climb.
 // A wrong answer drops you back to the last safe rung (rung 5).
 // Party: everyone climbs together, answering on their phones, and each player decides on their phone whether to bank.
-import { h, shuffle, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { h, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, scoreHud, nextOrAuto } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
 import { choiceRound, statusRow } from "../lib/rounds.js";
@@ -26,11 +27,12 @@ export default async function play(root, game) {
   });
   if (!life.alive) return;
 
-  const all = shuffle(bank(subject));
+  const all = fresh("q", bank(subject));
   const used = new Set();
   const draw = (d) => {
     const q = all.find((x) => !used.has(x) && x.d === d) || all.find((x) => !used.has(x) && Math.abs(x.d - d) === 1) || all.find((x) => !used.has(x)) || all[0];
     used.add(q);
+    markSeen("q", q);
     return q;
   };
 
