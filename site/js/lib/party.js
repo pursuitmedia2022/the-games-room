@@ -3,7 +3,8 @@
 import { h, countdown, timerBar, getPref, setPref } from "./util.js";
 import { badge, iconFor } from "./players.js";
 
-export const COLORS = ["--game-1", "--game-2", "--game-7", "--game-5", "--game-3", "--game-8", "--game-4", "--game-10"];
+// Player colours: eight strong solids for the player chips (theme.css --p1..--p8).
+export const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
 
 /* ---------------- Room connection (TV side) ---------------- */
 class HostRoom extends EventTarget {
@@ -89,7 +90,7 @@ export function gamePlayers() {
   if (party.active) {
     return party.online().map((p) => ({ id: p.pid, name: p.name, icon: iconFor(p), color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
   }
-  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--accent", remote: false, score: 0 }];
+  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--p4", remote: false, score: 0 }];
 }
 export const isParty = (players) => players.some((p) => p.remote);
 
@@ -207,7 +208,6 @@ export const ladder = (() => {
     let r = rungs.get(p.id);
     if (!r) {
       r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
-      r.querySelector(".who").append(h("span", { class: "cup", "aria-label": "Leader", title: "Leader" }, "🏆"));
       rungs.set(p.id, r);
     }
     return r;

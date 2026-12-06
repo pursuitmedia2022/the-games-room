@@ -33,7 +33,7 @@ export default async function play(root, game) {
   const grade = (order, truth) => order.filter((ev, k) => truth[k] === ev).length;
 
   for (let r = 0; r < ROUNDS && life.alive; r++) {
-    ui.hud("Round", `${r + 1}/${ROUNDS}`);
+    ui.hud("Round", `${r + 1} of ${ROUNDS}`);
     if (pool.length < 4) pool = shuffle(EVENTS);
     const four = drawFour(pool);
     pool = pool.filter((e) => !four.includes(e));

@@ -23,7 +23,7 @@ export default async function play(root, game) {
 
   for (let i = 0; i < deck.length && life.alive; i++) {
     const set = deck[i];
-    ui.hud("Round", `${i + 1}/${deck.length}`);
+    ui.hud("Round", `${i + 1} of ${deck.length}`);
     const bar = timerBar();
     const stage = h("div");
     const panel = h("div", { class: "panel" }, bar.el, stage);

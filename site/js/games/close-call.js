@@ -30,7 +30,7 @@ export default async function play(root, game) {
 
   for (let i = 0; i < deck.length && life.alive; i++) {
     const q = deck[i];
-    ui.hud("Round", `${i + 1}/${deck.length}`);
+    ui.hud("Round", `${i + 1} of ${deck.length}`);
     const start = q.min + Math.round(((q.max - q.min) / 2) / q.step) * q.step;
     const fb = h("div", { class: "feedback" });
     const guesses = new Map();

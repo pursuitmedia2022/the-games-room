@@ -3,7 +3,8 @@
 import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 
-const COLS = ["var(--game-1)", "var(--game-2)", "var(--game-7)", "var(--game-5)"];
+import { answerChip, ANSWER_COLORS } from "../lib/chips.js";
+const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
 
 /* ---------- Right / wrong flash after each round ---------- */
@@ -43,7 +44,7 @@ function tiles(m, ctx, { cls = "" } = {}) {
       const b = e.currentTarget; b.classList.add("hit");
       b.parentNode.classList.add("locked");
       lockAfter(ctx, m, o, 260);
-    } }, h("span", { class: "k" }, "ABCDEFGH"[i]), h("span", { class: "t" }, o))));
+    } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
 }
 function rapid(m, ctx) {
   const inner = h("div", { class: "pk-streak" }, streak > 1 ? h("b", {}, `×${Math.min(streak, 9)}`) : h("b", {}, "GO"), h("small", {}, streak > 1 ? "streak" : ""));
