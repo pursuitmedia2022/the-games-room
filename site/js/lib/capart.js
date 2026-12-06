@@ -145,16 +145,15 @@ function endBand(x, y, w, h, side, col, t = 15, r = 5) {
   return `<path d="M${X + W - t} ${Y} v${H} h${t - r} a${r} ${r} 0 0 0 ${r} ${-r} v${-(H - 2 * r)} a${r} ${r} 0 0 0 ${-r} ${-r}z" fill="${col}"/>`;
 }
 
-/** Where a piece stands for space i (on the inner edge of the road), as % of the board, nudged per player slot k. */
+/** Where a piece stands for space i: ON the tile (Kevin), in the middle of the part that isn't the colour band, as % of
+ * the board. Players sharing a tile sit side by side, three to a row. */
 export function spot(i, k = 0, n = 1) {
-  const [x, y, w, h, side] = RECTS[i];
-  const off = (k - (n - 1) / 2) * 26;
-  let px, py;
-  if (side === "top") { px = x + w / 2 + off; py = y + h + 24; }
-  else if (side === "bottom") { px = x + w / 2 + off; py = y - 24; }
-  else if (side === "right") { px = x - 24; py = y + h / 2 + off; }
-  else if (side === "left") { px = x + w + 24; py = y + h / 2 + off; }
-  else { const right = x > 0, bottom = y > 0; px = right ? x - 24 - Math.max(0, off) : x + w + 24 + Math.max(0, off); py = bottom ? y - 24 - Math.max(0, -off) : y + h + 24 + Math.max(0, -off); }
+  const [x, y, w, h, side] = RECTS[i], band = 15;
+  let cx = x + w / 2, cy = y + h / 2;
+  if (side === "top") cy = y + (h - band) / 2; else if (side === "bottom") cy = y + band + (h - band) / 2;
+  else if (side === "right") cx = x + band + (w - band) / 2; else if (side === "left") cx = x + (w - band) / 2;
+  const rows = Math.ceil(n / 3), r = Math.floor(k / 3), inRow = r < rows - 1 ? 3 : n - 3 * (rows - 1), c = k % 3;
+  const px = cx + (c - (inRow - 1) / 2) * 30, py = cy + (r - (rows - 1) / 2) * 30;
   return { left: ((px + 8) / (BW + 16)) * 100, top: ((py + 8) / (BH + 16)) * 100 };
 }
 
