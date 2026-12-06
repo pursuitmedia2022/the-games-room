@@ -68,7 +68,8 @@ const soloStep = {
     await clickAny((await atk.count()) && Math.random() < .8 ? atk : tv.locator(".rf-cell.dest"));
   },
   capitalism: async () => {
-    const b = tv.locator("main .tg-actions button:not([disabled])");
+    if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
+    const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden)");
     const n = await b.count(); if (!n) return;
     const labels = await b.allTextContents();
     const ok = labels.map((t, k) => k).filter((k) => !/empire/i.test(labels[k]) || Math.random() < .15);
@@ -132,6 +133,7 @@ async function phoneTurn(ph, i) {
   if (await pad(".rfp-duel").count()) await snap("rfidle");
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
+    if (Math.random() < .1 && await pad(".cap-pwallet.can").count()) { await snap("cap-wallet"); return pad(".cap-pwallet.can").click({ timeout: 800 }).catch(() => {}); }
     return clickAny(pad(".cap-pbtns .c3p-btn:not([disabled])"));
   }
   if (await pad(".ws-p").count()) {

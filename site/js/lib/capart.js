@@ -97,8 +97,10 @@ export const DEFS = `<defs><linearGradient id="capgd" x1="0" y1="0" x2="0" y2="1
  <filter id="capglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 
 /* ---------- board geometry ---------- */
-export const BW = 1090, BH = 736, CW = 124, CH = 112;
-export const RECTS = (() => {
+export const BW = 1090, CW = 124, CH = 112;
+// The board's height follows the screen's shape (Kevin: taller screens like a Surface): setBoardShape(w/h).
+export let BH = 736, RECTS = [];
+function layout() {
   const tw = (BW - 2 * CW) / 8, sh = (BH - 2 * CH) / 6, r = [];
   r.push([0, 0, CW, CH, "c"]);
   for (let i = 0; i < 8; i++) r.push([CW + i * tw, 0, tw, CH, "top"]);
@@ -108,8 +110,17 @@ export const RECTS = (() => {
   for (let i = 0; i < 8; i++) r.push([BW - CW - (i + 1) * tw, BH - CH, tw, CH, "bottom"]);
   r.push([0, BH - CH, CW, CH, "c"]);
   for (let i = 0; i < 6; i++) r.push([0, BH - CH - (i + 1) * sh, CW, sh, "left"]);
-  return r;
-})();
+  RECTS = r;
+}
+layout();
+/** Reshape the board to width/height ratio (clamped 1.15 to 1.75). Returns the ratio of the whole SVG. */
+export function setBoardShape(ratio) {
+  const r = Math.min(1.75, Math.max(1.15, ratio || 1.47));
+  BH = Math.round((BW + 16) / r - 16);
+  layout();
+  return (BW + 16) / (BH + 16);
+}
+
 /** Where a piece stands for space i (on the inner edge of the road), as % of the board, nudged per player slot k. */
 export function spot(i, k = 0, n = 1) {
   const [x, y, w, h, side] = RECTS[i];

@@ -30,7 +30,8 @@ export function cap(m, ctx) {
   felt();
   let done = false;
   const send = (v) => { if (done) return; done = true; feel.thunk(); ctx.answer(m.id, v); };
-  const buttons = (m.buttons || []).map((b) => { const x = btn(b.label, () => send(b.id), /\balt\b/.test(b.style || "") ? "line big" : "gold big"); if (b.disabled) x.disabled = true; return x; });
+  const manage = (m.buttons || []).find((b) => /cap-hidden/.test(b.style || ""));
+  const buttons = (m.buttons || []).filter((b) => b !== manage).map((b) => { const x = btn(b.label, () => send(b.id), /\balt\b/.test(b.style || "") ? "line big" : "gold big"); if (b.disabled) x.disabled = true; return x; });
   let top = [];
   if (m.step === "buy") { feel.tick(); top = [title(m.q), svg(deedSvg(m.i), "cap-pdeed")]; }
   else if (m.step === "bid") {
@@ -41,5 +42,7 @@ export function cap(m, ctx) {
   else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free luxury floor appears. Don't ask.")];
   else top = [title(m.q || "Your turn")];
   const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" ? " list" : "") }, buttons);
-  ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, wallet(m)));
+  const w = wallet(m);
+  if (manage) { w.classList.add("can"); w.append(h("div", { class: "cap-ptap" }, "Tap here to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
+  ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
 }

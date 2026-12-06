@@ -10,13 +10,13 @@ import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
-import { badge, chipEl } from "../../lib/players.js";
+import { chipEl } from "../../lib/players.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
-  START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot,
+  START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot, setBoardShape,
 } from "../../lib/capart.js";
 
 const CPU_NAMES = ["Tiffany Trustfund", "Rex Leverage", "Hedge Fund Harry", "Chip Offshore", "Duchess Dividend"];
@@ -67,15 +67,30 @@ export default async function play(root, game) {
   const center = h("div", { class: "cap-center" });
   const pieces = h("div", { class: "cap-pieces" });
   const boardEl = h("div", { class: "cap-board" }, bsvg, center, pieces);
-  const lapL = h("span", { class: "cap-cap" }), ring = h("span", { class: "cap-ring" });
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
   const worthEl = h("div", { class: "cap-worth" });
   const note = h("div", { class: "cap-note", "aria-live": "polite" });
   const side = h("div", { class: "cap-side" },
-    h("div", { class: "cap-turn" }, h("div", { class: "cap-row" }, lapL, ring), h("div", { class: "cap-row" }, rolled, diceEl)),
+    h("div", { class: "cap-turn" }, rolled, diceEl),
     acts, h("div", { class: "cap-lbl" }, "Net worth"), worthEl, note);
-  ui.body.replaceChildren(h("div", { class: "cap-wrap" }, boardEl, side));
+  const wrapEl = h("div", { class: "cap-wrap" }, boardEl, side);
+  ui.body.replaceChildren(wrapEl);
+  // Fit the board to the screen's shape: as wide as the room beside the side column allows, as tall as the screen
+  // allows with the same padding at the bottom as on the left; the tiles stretch to the shape (setBoardShape).
+  function fit() {
+    if (!wrapEl.isConnected || window.innerWidth <= 1100) { wrapEl.style.removeProperty("--bh"); boardEl.style.removeProperty("aspect-ratio"); setBoardShape(1.47); return; }
+    const r = wrapEl.getBoundingClientRect(), pad = Math.max(24, r.left);
+    const w = Math.min(r.width, window.innerWidth - 2 * pad) - 360 - 36, hh = window.innerHeight - boardEl.getBoundingClientRect().top - pad;
+    const ar = setBoardShape(w / hh);
+    const bh = Math.min(hh, w / ar);
+    wrapEl.style.setProperty("--bh", bh + "px"); boardEl.style.aspectRatio = String(ar);
+  }
+  let fitT = 0;
+  const onResize = () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); drawBoard(); drawPieces(); }, 120); };
+  window.addEventListener("resize", onResize);
+  window.addEventListener("gamesroom:leave", () => window.removeEventListener("resize", onResize), { once: true });
+  window.addEventListener("hashchange", () => window.removeEventListener("resize", onResize), { once: true });
   const chips = new Map(players.map((p) => { const c = h("span", { class: "cap-piece", title: p.name }, chipEl(p)); pieces.append(c); return [p.id, c]; }));
 
   let hot = -1, pick = null;
@@ -91,20 +106,15 @@ export default async function play(root, game) {
       c.classList.toggle("lead", p === lead); c.classList.toggle("jail", !!P(p).jail);
     });
   }
-  function drawLap(p) {
-    lapL.textContent = `LAP ${Math.min(S.lap, S.laps)}`;
-    const left = S.laps >= 999 ? null : Math.max(0, S.laps - S.lap + 1);
-    ring.innerHTML = left == null ? "" : `<svg width="64" height="64" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${201 * left / S.laps} 201" transform="rotate(-90 38 38)"/><text x="38" y="46" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f">${left}</text></svg>`;
-    ring.title = left == null ? "" : `${left} laps left`;
-    void p;
-  }
+  // the turn box: "KELSI'S TURN" until they roll, then "KELSI ROLLED" + the dice
+  function drawLap(p) { if (!p) return; rolled.textContent = p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`; diceEl.replaceChildren(); }
   function drawWorth(cur = null) {
     worthEl.replaceChildren(...players.map((p) => {
       const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
       const dots = h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
-      const b = badge(p, P(p).out ? "bad" : "", P(p).out ? "BUST" : money(P(p).cash));
-      b.classList.toggle("cap-on", p === cur);
-      return h("div", { class: "cap-pl" + (P(p).out ? " out" : "") }, b, dots);
+      return h("div", { class: "cap-pl" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : ""), style: { "--c": `var(${p.color})` }, "data-pid": p.id,
+          onclick: () => { const b = acts.querySelector(".cap-hidden"); if (p === cur && b) b.click(); } },
+        chipEl(p), h("div", { class: "cap-plt" }, h("div", { class: "cap-plr" }, h("b", {}, p.name), h("span", {}, P(p).out ? "BUST" : money(P(p).cash))), dots));
     }));
   }
   const short = (p) => p.name.split(" ")[0].toUpperCase();
@@ -117,7 +127,7 @@ export default async function play(root, game) {
   const showCards = (cards, cap = "") => {
     center.replaceChildren(h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, "Welcome to Greedwich"), h("div", { class: "cap-pop" }, "POPULATION: FALLING · RENTS: RISING")),
       h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
-      cap ? h("div", { class: "cap-caption" }, cap) : null);
+      ...(cap ? [h("div", { class: "cap-caption" }, cap)] : []));
   };
   function setDice(a, b, who) { rolled.textContent = `${who} ROLLED`; diceEl.innerHTML = dieSvg(a) + dieSvg(b); }
   async function rollAnim(who) {
@@ -393,8 +403,8 @@ export default async function play(root, game) {
     st.turns++;
     drawLap(p); redraw(p);
     hot = st.pos; drawBoard();
-    showCards([], `${poss(p)} turn`);
-    say(`${B(poss(p))} turn${st.jail ? ` (${B("under investigation")})` : ""}.`);
+    showCards([], "");
+    if (st.jail) say(`${B(p.name)} is still ${B("under investigation")}.`);
     idleAll(`${p.name}'s turn.`);
     // under investigation?
     if (st.jail) {
@@ -423,8 +433,10 @@ export default async function play(root, game) {
       else {
         for (let n = 0; n < 30 && life.alive; n++) {
           const opts = manageOptions(p);
-          const r = await ask(p, `${p.name}, your turn`, [{ id: "roll", label: "Roll the dice" }, ...(opts.length ? [{ id: "manage", label: "My empire…", style: "alt" }] : [])], { step: "turn", canManage: opts.length > 0 });
+          worthEl.querySelector(`[data-pid="${p.id}"]`)?.classList.toggle("can", opts.length > 0 && !p.remote);
+          const r = await ask(p, `${p.name}, your turn`, [{ id: "roll", label: "Roll the dice" }, ...(opts.length ? [{ id: "manage", label: "My empire", style: "cap-hidden" }] : [])], { step: "turn", canManage: opts.length > 0 });
           if (!life.alive) return;
+          worthEl.querySelectorAll(".can").forEach((x) => x.classList.remove("can"));
           if (r !== "manage") break;
           for (let k = 0; k < 20 && life.alive; k++) {
             const o2 = manageOptions(p);
@@ -449,7 +461,8 @@ export default async function play(root, game) {
   }
 
   /* ---------- the game ---------- */
-  drawLap(); redraw(); showCards([], "");
+  fit(); drawLap(players[S.turn % players.length]); redraw(); showCards([], "");
+  requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
   await wait(1200);
   while (life.alive && alive().length > 1 && alive().some((p) => !p.cpu) && S.lap <= S.laps) {
@@ -469,7 +482,7 @@ export default async function play(root, game) {
   const winner = ranked[0];
   players.forEach((p) => { p.score = Math.max(0, Math.round(worth(p))); });
   sfx("capWin");
-  drawLap(); redraw(winner);
+  rolled.textContent = `${short(winner)} WINS`; diceEl.replaceChildren(); redraw(winner);
   showCards([], `${winner.name} wins Greedwich`);
   say(`${B(winner.name)} is the richest tycoon in Greedwich with ${B(money(worth(winner)))}.`);
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (winner.cpu ? "bad" : "good") }, `${winner.name}${winner.cpu ? " (computer)" : ""} wins with ${money(worth(winner))}!`));

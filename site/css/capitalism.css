@@ -7,6 +7,7 @@ body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="mone
 
 .cap-wrap { --bh: min(calc(100vh - 158px), calc((100vw - 480px) / 1.4707)); display: grid; grid-template-columns: auto 360px; gap: 36px; justify-content: center; align-items: start; padding: 4px 0 0; }
 .cap-board { position: relative; height: var(--bh); aspect-ratio: 1106 / 752; }
+.cap-bsvg svg { overflow: visible; }
 .cap-bsvg, .cap-bsvg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cap-center { position: absolute; left: 13.5%; right: 13.5%; top: 17%; bottom: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; pointer-events: none; text-align: center; }
 .cap-welcome { display: grid; justify-items: center; gap: calc(var(--bh) * .022); }
@@ -26,29 +27,37 @@ body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="mone
 .cap-piece.jail { opacity: .8; }
 .cap-piece.jail::after { content: ""; position: absolute; inset: -10%; border-radius: 50%; background: repeating-linear-gradient(90deg, transparent 0 22%, rgba(20,20,20,.8) 22% 30%); }
 
-.cap-side { display: flex; flex-direction: column; gap: 16px; height: var(--bh); min-height: 0; }
-.cap-turn { border: 1.5px solid rgba(226,192,127,.7); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; }
+.cap-side { min-width: 0; display: flex; flex-direction: column; gap: 16px; height: var(--bh); min-height: 0; }
+.cap-turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 0 4px; }
+.cap-turn .cap-cap { font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
 .cap-row > .cap-cap { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cap-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
 .cap-lbl { text-transform: uppercase; }
 .cap-cap, .cap-lbl { font: 700 14px "Open Sans", sans-serif; letter-spacing: .32em; color: #e2c07f; white-space: nowrap; }
 .cap-ring svg { display: block; }
 .cap-dice { display: flex; gap: 8px; }
-.cap-dice svg { width: 46px; height: 46px; }
+.cap-dice svg { width: 54px; height: 54px; }
 .cap-acts { min-height: 0; gap: 10px; }
 .cap-acts .tg-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-height: 42vh; overflow: auto; padding: 4px; }
 .cap-acts .tg-btn { width: 100%; font-size: 17px; padding: 12px 16px; }
 .cap-acts .mq.alt { opacity: .75; }
 .cap-acts .tg-q, .cap-acts .q { font-size: 16px; }
-.cap-worth { display: grid; gap: 8px; }
-.cap-pl { display: grid; gap: 4px; }
-.cap-pl .badge, .cap-pl > :first-child { max-width: 100%; }
+.cap-worth { display: grid; }
+.cap-worth { gap: 12px; }
+.cap-pl { --c: #e2c07f; display: flex; align-items: center; gap: 14px; padding: 8px 20px 8px 8px; border: 2px solid rgba(226,192,127,.8); border-radius: 99px; background: rgba(14,14,16,.5); transition: box-shadow .3s; }
+.cap-pl > .pchip { width: 72px; height: 72px; flex: none; }
+.cap-pl > .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-plt { min-width: 0; overflow: hidden; flex: 1; display: grid; gap: 7px; }
+.cap-plr { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cap-plr b { font: 700 23px "Open Sans", sans-serif; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-plr span { font: 700 22px "Open Sans", sans-serif; color: #f6dc9c; white-space: nowrap; }
 .cap-pl.out { opacity: .45; }
-.cap-on { box-shadow: 0 0 0 2px #e2c07f, 0 0 16px rgba(226,192,127,.45); }
-.cap-dots { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 10px; align-items: center; min-height: 10px; }
-.cap-dots .st { width: 14px; height: 9px; border-radius: 2px; }
-.cap-dots .big { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #e2c07f; }
-.cap-dots .tipn { margin-left: 6px; font: 700 11px "Open Sans", sans-serif; letter-spacing: .14em; color: #e2c07f; }
+.cap-pl.out .cap-plr span { color: #ff8d8d; letter-spacing: .2em; }
+.cap-on { box-shadow: 0 0 0 2px #f6dc9c, 0 0 20px rgba(226,192,127,.5); border-color: #f6dc9c; }
+.cap-dots { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 12px; }
+.cap-dots .st { width: 18px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.cap-dots .big { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #e2c07f; }
+.cap-dots .tipn { margin-left: 6px; font: 700 12px "Open Sans", sans-serif; letter-spacing: .14em; color: #e2c07f; }
 .cap-note { margin-top: auto; border: 1px solid rgba(226,192,127,.35); border-radius: 12px; padding: 14px 16px; font: 400 16px/1.45 "Open Sans", sans-serif; color: #f2ead8; min-height: 96px; }
 .cap-note b { color: #f6dc9c; font-weight: 700; }
 .cap-due { display: inline-block; margin-top: 6px; color: #ff9d9d; }
@@ -78,3 +87,18 @@ body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="mone
 .cap-pst i { font-style: normal; color: #e2c07f; }
 .cap-ptiprow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .cap-ptipcard svg { width: 96px; height: auto; display: block; }
+.cap-acts .cap-hidden { display: none !important; }
+.cap-worth { grid-template-columns: minmax(0, 1fr); }
+.cap-pl { min-width: 0; box-sizing: border-box; }
+.cap-pl.can { cursor: pointer; animation: capCan 2.4s ease-in-out infinite; }
+.cap-pl.can:hover { filter: brightness(1.15); }
+.cap-pl.can::after { content: "TAP TO MANAGE"; position: absolute; right: 22px; bottom: 9px; font: 700 10px "Open Sans", sans-serif; letter-spacing: .26em; color: rgba(226,192,127,.75); }
+.cap-pl { position: relative; }
+@keyframes capCan { 0%, 100% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 14px rgba(226,192,127,.35); } 50% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 28px rgba(226,192,127,.7); } }
+.cap-pwallet.can { cursor: pointer; border: 1.5px solid rgba(226,192,127,.6); border-radius: 16px; padding: 12px; }
+.cap-ptap { text-align: center; font: 700 11px "Open Sans", sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #e2c07f; }
+body:has(.cap-wrap) main { max-width: none !important; }
+.cap-wrap { max-width: none !important; }
+.cap-plr b { min-width: 0; flex: 1 1 auto; } .cap-plr span { flex: none; }
+.cap-plt { grid-template-columns: minmax(0, 1fr); }
+.cap-turn .cap-cap { font-size: 16px; letter-spacing: .24em; }
