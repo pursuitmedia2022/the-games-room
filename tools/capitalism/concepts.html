@@ -229,9 +229,9 @@ function tipCard(x, y, w, h, title, body, s = 1) {
 
 const WF = { yellowtail: ["Yellowtail", 44], grandhotel: ["Grand Hotel", 48], damion: ["Damion", 44], dafoe: ["Mr Dafoe", 54], yesteryear: ["Yesteryear", 48], kaushan: ["Kaushan Script", 44], norican: ["Norican", 48], arizonia: ["Arizonia", 54], rouge: ["Rouge Script", 54] };
 function welcome() {
-  const k = Q.get("f"); if (!k) return T(605, 268, "WELCOME TO GREEDWICH", { s: 15, w: 700, c: GOLD, ls: ".42em" }) + T(605, 296, "Population: falling. Rents: rising.", { s: 15, w: 400, op: .55 });
+  const k = Q.get("f") || "dafoe"; if (k === "plain") return T(605, 268, "WELCOME TO GREEDWICH", { s: 15, w: 700, c: GOLD, ls: ".42em" }) + T(605, 296, "Population: falling. Rents: rising.", { s: 15, w: 400, op: .55 });
   const [f, sz] = WF[k];
-  const ang = Q.get("a") ?? -4, line = Q.get("line") !== "0";
+  const ang = Q.get("a") ?? -1.5, line = Q.get("line") === "1";
   return `<g transform="rotate(${ang} 605 262)"><text x="605" y="${line ? 262 : 258}" text-anchor="middle" font-family="${f}" font-size="${sz}" fill="url(#gd)" style="filter:drop-shadow(0 2px 2px #0009)">Welcome to Greedwich</text>
    ${line ? `<path d="M600 ${280 + (k === "dafoe" ? 4 : 0)} q90 -6 170 -16" fill="none" stroke="url(#gd)" stroke-width="2.2" stroke-linecap="round"/>` : ""}</g>
    ${T(605, 300, "POPULATION: FALLING · RENTS: RISING", { s: 11, w: 700, c: GOLD, ls: ".32em", op: .7 })}`;
