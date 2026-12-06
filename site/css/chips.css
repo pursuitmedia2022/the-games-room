@@ -295,3 +295,12 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 @keyframes clue-flip { from { transform: rotateY(90deg); opacity: .3; } }
 @media (max-width: 700px) { .clue-cards { grid-template-columns: 1fr; } .clue-cards li.clue-card { min-height: 0; } .clue-card.down p { font-size: 1.4rem; } }
 .panel.sc-who .sc-worth { margin-bottom: 30px; }
+/* Kevin 2026-12-06: Cashier on the left two-thirds, high scores a narrow column against the right wall */
+@media (min-width: 761px) {
+  body:has(.cashier.has-side) main { max-width: none; padding-left: 0; padding-right: 0; }
+  .cashier.has-side { display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: start; justify-items: center; row-gap: calc(34px * var(--k)); column-gap: 0; }
+  .cashier.has-side > .cs-head, .cashier.has-side > .cs-mid, .cashier.has-side > .cs-foot { grid-column: 1; }
+  .cashier.has-side .cs-rule { width: 54vw; }
+  .cashier.has-side > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; width: min(24vw, 380px); margin-right: 3.5vw; padding-left: 28px; border-left: 1px solid rgba(212,176,122,.35); }
+  .cashier.has-side .cs-side td { font-size: .95rem; }
+}
