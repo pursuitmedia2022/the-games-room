@@ -1008,6 +1008,147 @@ const D = {
   chariot: (o, ln, C) => `<g transform="translate(-30 30)"><circle r="56" ${ln(10)}/><circle r="56" fill="none" stroke="${C.brown}" stroke-width="5"/>${[0, 30, 60, 90, 120, 150].map((a) => `<path d="M0 -56 L0 56" transform="rotate(${a})" ${ln(4, C.brown)}/>`).join("")}<circle r="12" ${o(C.grey, 4)}/></g>
     <g transform="translate(60 0) rotate(20)"><path d="M0 100 L0 -110" ${ln(6, C.brown)}/><path d="M-12 -110 L0 -136 L12 -110 Z" ${o(C.grey, 3)}/></g>
     <path d="M-100 -50 A50 40 0 1 1 -20 -50" fill="none" stroke="${C.dark}" stroke-width="16" stroke-linecap="round"/><path d="M-100 -50 A50 40 0 1 1 -20 -50" fill="none" stroke="${C.gold}" stroke-width="10" stroke-linecap="round"/><circle cx="-100" cy="-46" r="11" ${o(C.gold, 4)}/><circle cx="-20" cy="-46" r="11" ${o(C.gold, 4)}/>`,
+  /* ---------- batch 6: science, geography (new) ---------- */
+  saltshake: (o, ln, C) => `<g transform="translate(-50 10)"><path d="M-36 90 L-30 -30 L30 -30 L36 90 Z" ${o(C.white)}/><path d="M-30 -30 Q-30 -70 0 -70 Q30 -70 30 -30 Z" ${o(C.grey)}/>${[[-10, -56], [6, -60], [-2, -46], [14, -48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.dark}"/>`).join("")}<path d="M-26 40 L26 40" ${ln(3, C.sky)}/></g>
+    ${[[30, -80], [44, -60], [24, -44]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8" ${o(C.white, 2)}/>`).join("")}
+    <rect x="40" y="-10" width="80" height="90" rx="6" ${o(C.cream)}/>${T(80, 60, 56, C.dark, "?")}<path d="M48 0 L64 0" ${ln(3, C.grey)}/>`,
+  silverware: (o, ln, C) => `<g transform="translate(-80 0) rotate(-10)"><rect x="-6" y="-10" width="12" height="110" rx="6" ${o(C.grey)}/><path d="M-22 -100 L-22 -50 Q-22 -16 0 -10 Q22 -16 22 -50 L22 -100" ${o(C.grey)}/><path d="M-8 -100 L-8 -56 M8 -100 L8 -56" ${ln(4)}/></g>
+    <g transform="translate(-20 0) rotate(8)"><rect x="-6" y="-10" width="12" height="110" rx="6" ${o(C.grey)}/><ellipse cy="-56" rx="24" ry="44" ${o(C.grey)}/><path d="M-8 -80 Q-14 -56 -8 -34" ${ln(3, C.white)}/></g>
+    <rect x="40" y="-60" width="80" height="90" rx="6" ${o(C.cream)}/>${T(80, 10, 56, C.dark, "?")}<path d="M48 -50 L64 -50" ${ln(3, C.grey)}/>${[[-110, -100], [10, -110]].map(([x, y]) => `<path d="${twinkle(x, y, 10)}" ${ln(4, C.white)}/>`).join("")}`,
+  orbits: (o, ln, C) => `<circle cx="-40" cy="0" r="28" ${o(C.yellow)}/>${[46, 68, 90, 112].map((r) => `<ellipse cx="-40" rx="${r}" ry="${r * .6}" fill="none" stroke="${C.white}" stroke-width="3" stroke-dasharray="8 8"/>`).join("")}
+    <circle cx="-4" cy="-17" r="9" ${o(C.orange, 3)}/><circle cx="-20" cy="40" r="12" ${o(C.blue, 3)}/><circle cx="34" cy="-46" r="11" ${o(C.red, 3)}/>${T(110, -70, 50, C.white, "?")}`,
+  scope2: (o, ln, C) => `${[[-100, -90], [-30, -110], [40, -80], [110, -100], [-80, -30], [90, -20]].map(([x, y], i) => `<path d="${star(x, y, i % 2 ? 6 : 9)}" fill="${C.white}"/>`).join("")}
+    <circle cx="70" cy="-60" r="26" fill="none" stroke="${C.white}" stroke-width="4" stroke-dasharray="6 6"/>${T(70, -46, 36, C.white, "?")}
+    <g transform="translate(-30 40) rotate(-35)"><rect x="-70" y="-16" width="120" height="32" rx="6" ${o(C.blue)}/><rect x="50" y="-22" width="20" height="44" rx="4" ${o(C.gold)}/><rect x="-90" y="-10" width="24" height="20" rx="3" ${o(C.dark)}/></g>
+    <path d="M-30 50 L-70 110 M-30 50 L-30 110 M-30 50 L10 110" ${ln(6)}/>`,
+  bodyoutline: (o, ln, C) => `<circle cy="-86" r="24" ${o(C.cream)}/><path d="M-30 -56 L30 -56 L40 20 L24 20 L20 100 L4 100 L0 30 L-4 100 L-20 100 L-24 20 L-40 20 Z" ${o(C.cream)}/><path d="M-30 -56 L-60 20 M30 -56 L60 20" ${ln(14)}/><path d="M-30 -56 L-60 20 M30 -56 L60 20" ${ln(8, C.cream)}/>
+    <g transform="translate(70 -20)"><circle r="30" ${o(C.sky, 5)}/><path d="M22 22 L50 50" ${ln(12, C.brown)}/><path d="M-12 -12 Q-4 -18 6 -14" ${ln(3, C.white)}/></g>`,
+  tinybone: (o, ln, C) => `<g transform="translate(-20 -10)"><circle r="70" ${o(C.sky)}/><g transform="scale(1.6)"><path d="M-14 16 L-8 -14 L8 -14 L14 16" fill="none" stroke="${C.dark}" stroke-width="7" stroke-linejoin="round"/><path d="M-14 16 L-8 -14 L8 -14 L14 16" fill="none" stroke="${C.cream}" stroke-width="4" stroke-linejoin="round"/><ellipse cy="-18" rx="12" ry="6" ${o(C.cream, 3)}/><rect x="-20" y="14" width="40" height="8" rx="3" ${o(C.cream, 3)}/></g><path d="M-30 -40 Q-16 -54 4 -50" ${ln(4, C.white)}/></g><path d="M30 40 L100 110" ${ln(18, C.brown)}/>`,
+  bonetape: (o, ln, C) => `<g transform="rotate(-20)"><path d="M-90 -14 L90 -14 M-90 14 L90 14" ${ln(10)}/><rect x="-90" y="-12" width="180" height="24" fill="${C.cream}"/>${[[-96, -14], [-96, 14], [96, -14], [96, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" ${o(C.cream)}/>`).join("")}<rect x="-80" y="-12" width="160" height="24" fill="${C.cream}"/></g>
+    <rect x="-120" y="60" width="240" height="30" ${o(C.yellow)}/>${Array.from({ length: 12 }, (_, i) => `<path d="M${-110 + i * 20} 60 L${-110 + i * 20} ${i % 2 ? 70 : 78}" ${ln(3)}/>`).join("")}`,
+  icethermo: (o, ln, C) => `<g transform="translate(-50 0)"><rect x="-16" y="-110" width="32" height="170" rx="16" ${o(C.white)}/><circle cy="74" r="30" ${o(C.red)}/><rect x="-6" y="-40" width="12" height="100" fill="${C.red}"/>${[-90, -70, -50, -30, -10, 10, 30].map((y) => `<path d="M16 ${y} L28 ${y}" ${ln(3)}/>`).join("")}</g>
+    ${[[50, 40, 0], [90, 10, 15], [60, -30, -10]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-26" y="-26" width="52" height="52" rx="8" ${o(C.sky)}/><path d="M-14 -14 L0 -14" ${ln(4, C.white)}/></g>`).join("")}`,
+  orbitarrows: (o, ln, C) => `<circle r="40" ${o(C.yellow)}/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M0 -50 L0 -62" transform="rotate(${a})" ${ln(5, C.yellow)}/>`).join("")}
+    <ellipse rx="116" ry="80" fill="none" stroke="${C.white}" stroke-width="3" stroke-dasharray="8 8"/><circle cx="82" cy="-56" r="18" ${o(C.blue)}/>
+    <path d="M66 -44 L30 -20" ${ln(5, C.red)}/><path d="M30 -20 L46 -22 L40 -34 Z" ${o(C.red, 3)}/><path d="M96 -70 L118 -100" ${ln(5, C.green)}/><path d="M118 -100 L104 -96 L114 -86 Z" ${o(C.green, 3)}/>`,
+  lifetree: (o, ln, C) => `<path d="M0 100 L0 20 M0 20 L-60 -30 M0 20 L60 -30 M-60 -30 L-90 -80 M-60 -30 L-30 -80 M60 -30 L30 -80 M60 -30 L100 -80 M0 20 L0 -40" ${ln(8, C.brown)}/>
+    ${[[-90, -92, C.orange], [-30, -92, C.green], [30, -92, C.blue], [100, -92, C.pink], [0, -54, C.yellow]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="18" ${o(c)}/>`).join("")}
+    <g transform="translate(-30 -94) scale(.6)"><path d="M-12 0 L12 0 M0 -12 L0 12" ${ln(4, C.white)}/></g><path d="M-130 100 L130 100" ${ln(5)}/>`,
+  appletree: (o, ln, C) => `<path d="M-60 100 L-50 -10" ${ln(18, C.brown)}/><circle cx="-60" cy="-60" r="60" ${o(C.green)}/><circle cx="-100" cy="-20" r="36" ${o(C.green)}/><circle cx="-10" cy="-26" r="40" ${o(C.green)}/>
+    ${[[-80, -70], [-40, -40], [-20, -80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" ${o(C.red, 3)}/>`).join("")}
+    <g transform="translate(60 0)"><circle r="18" ${o(C.red)}/><path d="M0 -18 L4 -28" ${ln(4, C.brown)}/>${leaf(o, C, 4, -26, -30, .8)}</g><path d="M60 -30 L60 -60 M44 -28 L40 -50 M76 -28 L80 -50" ${ln(3, C.white)}/><path d="M60 26 L60 70" ${ln(4, C.white)} stroke-dasharray="6 6"/><path d="M-130 100 L130 100" ${ln(5)}/>`,
+  beeflower: (o, ln, C) => `<path d="M-60 100 L-60 10" ${ln(6, C.green)}/>${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="-60" cy="-14" rx="14" ry="28" transform="rotate(${a} -60 10)" ${o(C.pink, 4)}/>`).join("")}<circle cx="-60" cy="10" r="16" ${o(C.yellow, 4)}/>
+    <g transform="translate(40 -40)"><ellipse cx="-8" cy="-22" rx="16" ry="22" ${o(C.white, 3)} opacity=".9"/><ellipse cx="12" cy="-22" rx="16" ry="22" ${o(C.white, 3)} opacity=".9"/><ellipse rx="34" ry="22" ${o(C.yellow)}/><path d="M-10 -20 L-10 20 M8 -20 L8 20" ${ln(8)}/><circle cx="34" cy="-4" r="12" ${o(C.dark, 3)}/></g>
+    <path d="M-40 -40 Q-20 -70 10 -60" fill="none" stroke="${C.white}" stroke-width="3" stroke-dasharray="6 6"/>
+    <g transform="translate(70 60)"><rect x="-26" y="-20" width="52" height="50" rx="10" ${o(C.orange)}/><rect x="-30" y="-30" width="60" height="14" rx="4" ${o(C.yellow, 4)}/></g>`,
+  sizecompare: (o, ln, C) => `<path d="M-130 90 L130 90" ${ln(5)}/><g transform="translate(-100 50)"><circle cy="-22" r="9" ${o(C.cream, 3)}/><path d="M0 -12 L0 14 M0 14 L-8 38 M0 14 L8 38 M-12 -2 L12 -2" ${ln(5)}/></g>
+    <rect x="-80" y="30" width="70" height="56" rx="8" ${o(C.red)}/><rect x="-72" y="40" width="22" height="18" ${o(C.sky, 3)}/><rect x="-44" y="40" width="22" height="18" ${o(C.sky, 3)}/><circle cx="-64" cy="88" r="9" ${o(C.dark, 3)}/><circle cx="-24" cy="88" r="9" ${o(C.dark, 3)}/>
+    <path d="M0 90 Q-6 -40 70 -100 Q140 -40 130 90 Z" fill="none" stroke="${C.white}" stroke-width="5" stroke-dasharray="12 10"/>${T(66, 30, 90, C.white, "?")}`,
+  speedlines: (o, ln, C) => `<path d="M-130 70 L130 70" ${ln(5)}/>${[[-30, 50, 50], [-60, 30, 70], [-20, 10, 40], [-80, -10, 50]].map(([x, y, l]) => `<path d="M${x} ${y} L${x - l} ${y}" ${ln(5, C.white)}/>`).join("")}
+    ${[[-10, 56, 22], [16, 50, 16], [-30, 60, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${o(C.cream, 3)}/>`).join("")}
+    <g transform="translate(70 -30)"><circle r="50" ${o(C.white)}/><rect x="-10" y="-70" width="20" height="16" rx="4" ${o(C.grey, 3)}/><path d="M0 0 L0 -36 M0 0 L26 14" ${ln(5)}/><path d="M0 0 L30 -30" ${ln(4, C.red)}/><circle r="5" fill="${C.dark}"/></g>`,
+  bugcount: (o, ln, C) => `${leaf(o, C, -110, 60, -20, 4)}<g transform="translate(-30 20)"><ellipse rx="54" ry="60" ${o(C.red)}/><path d="M0 -60 L0 60" ${ln(4)}/><circle cy="-62" r="22" ${o(C.dark)}/>${[[-24, -20], [24, -20], [-28, 20], [28, 20], [-14, 42], [14, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${C.dark}"/>`).join("")}<path d="M-10 -82 Q-20 -100 -30 -100 M10 -82 Q20 -100 30 -100" ${ln(4)}/></g>
+    <g transform="translate(70 -50)"><circle r="34" ${o(C.sky, 5)}/>${T(0, 16, 44, C.dark, "?")}<path d="M24 24 L54 54" ${ln(12, C.brown)}/></g>`,
+  lilypad: (o, ln, C) => oval("lily", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.blue}"/><path d="M-100 60 A60 30 0 1 0 -40 50 L-70 60 Z" ${o(C.green)}/><path d="M40 70 A50 24 0 1 0 90 60 L60 70 Z" ${o(C.green)}/>
+    <g transform="translate(0 0)"><ellipse rx="60" ry="40" ${o(C.green)}/><circle cx="-26" cy="-40" r="18" ${o(C.green)}/><circle cx="26" cy="-40" r="18" ${o(C.green)}/><circle cx="-26" cy="-42" r="8" ${o(C.white, 3)}/><circle cx="26" cy="-42" r="8" ${o(C.white, 3)}/><circle cx="-26" cy="-42" r="4" fill="#000"/><circle cx="26" cy="-42" r="4" fill="#000"/><path d="M-30 -6 Q0 14 30 -6" ${ln(4)}/></g>
+    <path d="M-110 -60 q20 -10 40 0 M70 -70 q20 -10 40 0" ${ln(3, C.white)}/>`),
+  sandship: (o, ln, C) => `<circle cx="80" cy="-70" r="26" ${o(C.yellow)}/><path d="M-140 60 Q-80 20 -20 50 Q40 80 140 30 L140 110 L-140 110 Z" ${o(C.orange)}/><path d="M-140 80 Q-60 60 0 86 Q80 110 140 70" ${ln(4, C.yellow)}/>
+    <path d="M-80 40 L40 40 Q30 60 0 64 L-60 64 Q-80 60 -80 40 Z" ${o(C.brown)}/><path d="M-20 40 L-20 -80" ${ln(5)}/><path d="M-18 -78 L50 20 L-18 20 Z" ${o(C.white)}/><path d="M-22 -70 L-70 20 L-22 20 Z" ${o(C.cream)}/>`,
+  tracks: (o, ln, C) => oval("trk", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.yellow}"/>${[[-90, 70, -20], [-40, 30, -10], [10, -10, -20], [60, -50, -10]].map(([x, y, r], i) => `<g transform="translate(${x + (i % 2) * 24} ${y}) rotate(${r})"><ellipse rx="14" ry="18" ${o(C.brown, 3)}/>${[-14, -5, 5, 14].map((dx) => `<path d="M${dx} -14 L${dx * 1.4} -34" ${ln(5)}/>`).join("")}</g>`).join("")}
+    <path d="M-140 110 Q-100 80 -80 110" ${ln(8, C.green)}/>${T(100, -60, 60, C.dark, "?")}`),
+  nestegg: (o, ln, C) => `<ellipse cy="60" rx="110" ry="36" ${o(C.brown)}/>${Array.from({ length: 10 }, (_, i) => `<path d="M${-100 + i * 20} ${50 + (i % 2) * 10} Q${-90 + i * 20} ${36} ${-80 + i * 20} ${56}" ${ln(3, C.yellow)}/>`).join("")}
+    <ellipse cx="-10" cy="-10" rx="56" ry="74" ${o(C.cream)}/><circle cx="-20" cy="-30" r="5" fill="${C.grey}"/><circle cx="6" cy="0" r="4" fill="${C.grey}"/><ellipse cx="70" cy="34" rx="16" ry="20" ${o(C.sky, 4)}/><path d="M-36 -60 Q-28 -70 -16 -70" ${ln(4, C.white)}/>`,
+  crystals: (o, ln, C) => `<path d="M-120 90 Q-80 20 0 20 Q80 20 120 90 Z" ${o(C.white)}/>${[[-40, -30, 40], [20, -60, 46], [70, -10, 30], [-80, 10, 26]].map(([x, y, s]) => `<g transform="translate(${x} ${y})"><path d="M0 ${-s / 2} L${s * .8} ${-s} L${s * .8} 0 L0 ${s / 2} Z" ${o(C.grey, 3)}/><path d="M0 ${-s / 2} L${-s * .8} ${-s} L${-s * .8} 0 L0 ${s / 2} Z" ${o(C.sky, 3)}/><path d="M0 ${-s / 2} L${s * .8} ${-s} L0 ${-s * 1.5} L${-s * .8} ${-s} Z" ${o(C.white, 3)}/></g>`).join("")}`,
+  phstrip: (o, ln, C) => `<path d="M-90 -60 L-10 -60 L-16 100 L-84 100 Z" ${o(C.white)}/><path d="M-88 -20 L-12 -20 L-16 100 L-84 100 Z" ${o(C.sky, 4)}/><path d="M-60 -100 L-60 40" ${ln(14)}/><path d="M-60 -100 L-60 40" ${ln(8, C.cream)}/>
+    ${[C.red, C.orange, C.yellow, C.green, C.teal, C.blue, C.purple].map((c, i) => `<rect x="20" y="${-100 + i * 28}" width="80" height="28" fill="${c}" stroke="${C.dark}" stroke-width="3"/>`).join("")}<path d="M10 -100 L10 96" ${ln(3)}/>`,
+  twoplanets: (o, ln, C) => `${[[-100, -90], [10, -110], [110, 80], [-120, 80]].map(([x, y]) => `<path d="${star(x, y, 7)}" fill="${C.white}"/>`).join("")}
+    <circle cx="-56" r="52" ${o(C.blue)}/><path d="M-80 -30 Q-56 -46 -40 -20 Q-56 0 -76 -6 Z M-40 20 Q-20 10 -10 30 Q-30 44 -44 34 Z" ${o(C.green, 3)}/>
+    <circle cx="66" r="52" fill="none" stroke="${C.white}" stroke-width="5" stroke-dasharray="10 8"/>${T(66, 24, 64, C.white, "?")}`,
+  spiral: (o, ln, C) => `${[0, 120, 240].map((a) => `<path d="M0 0 Q60 -10 80 40 Q90 90 30 110" transform="rotate(${a}) scale(.9 .6)" fill="none" stroke="${C.purple}" stroke-width="24" stroke-linecap="round" opacity=".9"/><path d="M0 0 Q60 -10 80 40 Q90 90 30 110" transform="rotate(${a}) scale(.9 .6)" fill="none" stroke="${C.white}" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`).join("")}<circle r="26" ${o(C.yellow)}/>
+    <g transform="translate(50 -46)"><path d="M0 30 Q-20 4 -20 -10 A20 20 0 1 1 20 -10 Q20 4 0 30 Z" ${o(C.red, 4)}/><circle cy="-10" r="7" fill="${C.white}"/></g>`,
+  sunclock: (o, ln, C) => `<circle cx="-90" cy="-20" r="40" ${o(C.yellow)}/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M0 -50 L0 -64" transform="translate(-90 -20) rotate(${a})" ${ln(5, C.yellow)}/>`).join("")}
+    <path d="M-40 -20 L60 -20" ${ln(4, C.white)} stroke-dasharray="10 8"/><path d="M60 -20 L46 -30 L46 -10 Z" ${o(C.white, 3)}/><circle cx="96" cy="-20" r="24" ${o(C.blue)}/><path d="M86 -34 Q96 -40 104 -28 Q96 -20 88 -24 Z" ${o(C.green, 3)}/>
+    <g transform="translate(0 60)"><circle r="34" ${o(C.white)}/><rect x="-8" y="-48" width="16" height="12" rx="3" ${o(C.grey, 3)}/><path d="M0 0 L0 -22 M0 0 L16 8" ${ln(4)}/></g>`,
+  cosmosatom: (o, ln, C) => `${Array.from({ length: 14 }, (_, i) => { const x = Math.cos(i * 2.4) * (60 + i * 5), y = Math.sin(i * 2.4) * (50 + i * 4); return `<path d="${star(Math.round(x), Math.round(y), i % 3 ? 5 : 8)}" fill="${C.white}"/>`; }).join("")}
+    ${[0, 60, 120].map((a) => `<ellipse rx="70" ry="24" transform="rotate(${a})" fill="none" stroke="${C.sky}" stroke-width="4"/>`).join("")}<circle r="24" ${o(C.red)}/>${T(0, 10, 28, C.white, "?")}`,
+  eyelight: (o, ln, C) => `<path d="M-120 0 Q0 -90 120 0 Q0 90 -120 0 Z" ${o(C.white)}/><circle r="46" ${o(C.teal)}/><circle r="18" fill="${C.dark}"/><circle cx="12" cy="-14" r="7" fill="${C.white}"/>
+    ${[-50, -30, -10].map((y, i) => `<path d="M${130 - i * 6} ${-110 + i * 6} L${60 - i * 10} ${y}" ${ln(4, C.yellow)}/>`).join("")}<path d="M-120 0 Q0 -90 120 0" ${ln(6)}/>`,
+  filter: (o, ln, C) => `<path d="M-90 -80 L90 -80 L20 10 L20 60 L-20 60 L-20 10 Z" ${o(C.grey)}/>${[[-50, -110], [-10, -100], [30, -114], [64, -102]].map(([x, y]) => `<path d="M${x} ${y - 14} Q${x + 10} ${y} ${x} ${y + 8} Q${x - 10} ${y} ${x} ${y - 14} Z" ${o(C.red, 3)}/>`).join("")}
+    <path d="M-70 -60 L70 -60" ${ln(4, C.white)} stroke-dasharray="4 6"/><path d="M0 70 L0 84 M0 96 L0 104" ${ln(6, C.yellow)}/><path d="M-60 110 L60 110" ${ln(4)}/>`,
+  toughtest: (o, ln, C) => `<g transform="translate(40 -40) rotate(-35)"><rect x="-8" y="0" width="16" height="110" rx="6" ${o(C.brown)}/><rect x="-44" y="-26" width="88" height="34" rx="6" ${o(C.grey)}/></g>
+    <path d="M-110 90 L-60 20 L20 30 L50 90 Z" ${o(C.grey)}/><path d="M-30 26 L-40 50 L-20 60 L-34 86" ${ln(4)}/>${[[-80, -10], [10, -20], [-50, -30]].map(([x, y]) => `<path d="${twinkle(x, y, 10)}" ${ln(4, C.yellow)}/>`).join("")}${T(-100, -60, 50, C.white, "?")}`,
+  heartbeat: (o, ln, C) => `<path d="M0 30 Q-90 -20 -60 -80 Q-30 -110 0 -70 Q30 -110 60 -80 Q90 -20 0 30 Z" ${o(C.red)}/><path d="M-40 -70 Q-30 -84 -16 -80" ${ln(4, C.white)}/>
+    <path d="M-130 80 L-50 80 L-36 50 L-20 110 L-4 30 L10 80 L130 80" fill="none" stroke="${C.dark}" stroke-width="9" stroke-linejoin="round"/><path d="M-130 80 L-50 80 L-36 50 L-20 110 L-4 30 L10 80 L130 80" fill="none" stroke="${C.green}" stroke-width="5" stroke-linejoin="round"/>`,
+  citrus: (o, ln, C) => `${[[-50, 0, C.orange, 58], [56, 20, C.yellow, 48]].map(([x, y, c, r]) => `<g transform="translate(${x} ${y})"><circle r="${r}" ${o(c)}/><circle r="${r - 10}" fill="${C.cream}" stroke="${C.dark}" stroke-width="2"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M0 0 L${r - 14} -10 L${r - 14} 10 Z" transform="rotate(${a})" fill="${c}"/>`).join("")}<circle r="5" fill="${C.cream}"/></g>`).join("")}
+    ${leaf(o, C, -40, -70, -60, 1.6)}<path d="M100 -60 L80 -90" ${ln(4, C.brown)}/>`,
+  lavaflow: (o, ln, C) => `<path d="M-130 100 L-40 -60 L40 -60 L130 100 Z" ${o(C.brown)}/><path d="M-40 -60 Q0 -40 40 -60 L30 -40 Q20 0 40 40 Q50 80 20 100 L-10 100 Q10 60 -10 20 Q-30 -20 -40 -60 Z" ${o(C.orange)}/><path d="M-6 -50 Q6 0 0 60" ${ln(5, C.yellow)}/>
+    ${[[-20, -90, 10], [20, -110, 14], [0, -130, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${o(C.grey, 3)}/>`).join("")}<path d="M-120 100 L-80 80 L-60 100 Z M70 100 L90 70 L120 100 Z" ${o(C.dark, 3)}/>`,
+  atomzoom: (o, ln, C) => `${[0, 60, 120].map((a) => `<ellipse rx="100" ry="34" transform="rotate(${a})" fill="none" stroke="${C.sky}" stroke-width="4"/>`).join("")}${[[100, 0], [-50, 87], [-50, -87]].map(([x, y]) => `<circle cx="${(x * .9).toFixed(0)}" cy="${(y * .36).toFixed(0)}" r="9" ${o(C.yellow, 3)}/>`).join("")}
+    <circle r="34" ${o(C.white, 5)}/>${T(0, 16, 44, C.dark, "?")}<path d="M24 24 L60 60" ${ln(10, C.brown)}/>`,
+  vaccine: (o, ln, C) => `<g transform="rotate(-40)"><rect x="-90" y="-16" width="130" height="32" rx="4" ${o(C.white)}/><rect x="-60" y="-12" width="90" height="24" fill="${C.sky}"/>${[-70, -50, -30, -10, 10].map((x) => `<path d="M${x} -16 L${x} -6" ${ln(3)}/>`).join("")}<path d="M40 0 L110 0" ${ln(4)}/><rect x="-110" y="-22" width="20" height="44" rx="3" ${o(C.grey)}/><path d="M-130 0 L-110 0" ${ln(6)}/></g>
+    <g transform="translate(80 60)"><rect x="-24" y="-30" width="48" height="60" rx="8" ${o(C.white)}/><rect x="-24" y="-44" width="48" height="16" rx="4" ${o(C.red)}/><rect x="-24" y="-4" width="48" height="20" fill="${C.yellow}"/></g>`,
+  cow: (o, ln, C) => `<g transform="translate(-10 10)"><rect x="-80" y="-30" width="140" height="70" rx="30" ${o(C.white)}/><path d="M-40 -30 Q-20 0 -50 30 Q-70 10 -60 -24 Z M20 -20 Q40 0 20 30 Q0 10 10 -20 Z" fill="${C.dark}"/><path d="M-60 40 L-60 80 M-30 40 L-30 80 M20 40 L20 80 M44 40 L44 80" ${ln(10)}/><path d="M-80 0 Q-100 10 -96 40" ${ln(4)}/>
+    <g transform="translate(76 -30)"><ellipse rx="30" ry="36" ${o(C.white)}/><ellipse cy="26" rx="26" ry="16" ${o(C.pink)}/><circle cx="-10" cy="-6" r="4" fill="#000"/><circle cx="10" cy="-6" r="4" fill="#000"/><path d="M-24 -30 L-40 -50 M24 -30 L40 -50" ${ln(6, C.cream)}/></g><ellipse cx="0" cy="44" rx="16" ry="10" ${o(C.pink, 3)}/></g>
+    <g transform="translate(-100 70)"><path d="M-20 -20 L20 -20 L16 24 L-16 24 Z" ${o(C.grey)}/><path d="M-20 -20 Q0 -46 20 -20" ${ln(3)}/></g>`,
+  metalblobs: (o, ln, C) => `<ellipse cy="60" rx="120" ry="30" ${o(C.white)}/>${[[-40, 46, 34, 16], [30, 50, 24, 12], [70, 40, 14, 8], [-80, 56, 10, 6], [0, 36, 10, 6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${o(C.grey, 3)}/><ellipse cx="${x - rx / 3}" cy="${y - ry / 3}" rx="${rx / 3}" ry="${ry / 4}" fill="${C.white}"/>`).join("")}
+    <g transform="translate(0 -50)"><path d="M-14 -50 L-14 -10 Q-40 30 0 30 Q40 30 14 -10 L14 -50 Z" ${o(C.grey)}/><path d="M0 30 L0 70" fill="none" stroke="${C.grey}" stroke-width="6" stroke-dasharray="4 8"/></g>`,
+  giraffe: (o, ln, C) => `<path d="M60 100 L60 -20" ${ln(14, C.brown)}/><ellipse cx="60" cy="-60" rx="70" ry="30" ${o(C.green)}/><ellipse cx="100" cy="-40" rx="40" ry="22" ${o(C.green)}/>
+    <g transform="translate(-60 0)"><ellipse cy="50" rx="50" ry="30" ${o(C.yellow)}/><path d="M20 40 L60 -60" ${ln(24)}/><path d="M20 40 L60 -60" ${ln(16, C.yellow)}/><ellipse cx="70" cy="-70" rx="26" ry="14" transform="rotate(20 70 -70)" ${o(C.yellow)}/><path d="M56 -82 L54 -98 M66 -84 L66 -100" ${ln(4)}/><circle cx="66" cy="-74" r="3" fill="#000"/>
+    ${[[-20, 44], [10, 56], [-30, 60], [30, 0], [44, -30], [0, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${C.brown}"/>`).join("")}<path d="M-30 74 L-30 100 M30 74 L30 100" ${ln(8)}/></g>${leaf(o, C, 20, -80, 160, 1.2)}`,
+  ringmoons: (o, ln, C) => `<g transform="translate(-30 0) rotate(-15)"><ellipse rx="110" ry="26" fill="none" stroke="${C.dark}" stroke-width="16"/><ellipse rx="110" ry="26" fill="none" stroke="${C.cream}" stroke-width="9"/><circle r="56" ${o(C.yellow)}/><path d="M-110 0 A110 26 0 0 0 110 0" fill="none" stroke="${C.dark}" stroke-width="16"/><path d="M-110 0 A110 26 0 0 0 110 0" fill="none" stroke="${C.cream}" stroke-width="9"/></g>
+    <circle cx="100" cy="-80" r="10" ${o(C.grey, 3)}/><circle cx="-120" cy="80" r="8" ${o(C.grey, 3)}/><circle cx="90" cy="70" r="26" ${o(C.orange)}/>${T(90, 82, 30, C.white, "?")}`,
+  diver: (o, ln, C) => oval("dvr", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.blue}"/><path d="M-140 -20 Q-40 -80 60 -40 Q120 -20 140 -60 L140 60 Q60 100 -40 60 Q-100 40 -140 70 Z" fill="${C.dark}" opacity=".55"/>
+    <g transform="translate(-60 60) rotate(-15)"><rect x="-30" y="-10" width="60" height="20" rx="10" ${o(C.orange)}/><circle cx="36" r="12" ${o(C.yellow, 3)}/><path d="M-30 -4 L-60 -14 M-30 4 L-60 14" ${ln(8)}/><rect x="-14" y="-24" width="20" height="14" rx="4" ${o(C.grey, 3)}/></g>
+    ${[[0, 20], [10, -10], [20, -40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${4 + i * 2}" fill="none" stroke="${C.white}" stroke-width="2"/>`).join("")}`),
+  rockpool: (o, ln, C) => `<path d="M-130 30 Q-120 -40 -50 -30 Q0 -60 60 -30 Q130 -40 130 30 Q120 90 0 96 Q-120 90 -130 30 Z" ${o(C.grey)}/><path d="M-100 30 Q-90 -14 -40 -10 Q0 -30 50 -10 Q100 -14 100 30 Q90 70 0 74 Q-90 70 -100 30 Z" ${o(C.teal)}/>
+    <g transform="translate(-50 30)"><path d="M-14 10 Q0 -30 14 10 Z" ${o(C.pink, 3)}/></g><g transform="translate(46 40) rotate(20)"><path d="M0 0 Q-20 -10 -16 -26 Q0 -34 16 -26 Q20 -10 0 0 Z" ${o(C.cream, 3)}/></g>${leaf(o, C, -10, 50, -60, 1.5)}${T(10, 30, 50, C.white, "?")}`,
+  vessels: (o, ln, C) => `<path d="M0 10 Q-60 -20 -40 -60 Q-20 -80 0 -56 Q20 -80 40 -60 Q60 -20 0 10 Z" ${o(C.red)}/>
+    <path d="M30 -60 Q60 -110 110 -90" ${ln(16)}/><path d="M30 -60 Q60 -110 110 -90" ${ln(10, C.red)}/><path d="M10 0 Q40 60 110 70" ${ln(16)}/><path d="M10 0 Q40 60 110 70" ${ln(10, C.red)}/>
+    <path d="M-20 -60 Q-60 -110 -110 -90" ${ln(16)}/><path d="M-20 -60 Q-60 -110 -110 -90" ${ln(10, C.blue)}/><path d="M-10 0 Q-40 60 -110 70" ${ln(16)}/><path d="M-10 0 Q-40 60 -110 70" ${ln(10, C.blue)}/>
+    ${[[96, -110, 20], [100, 90, -20]].map(([x, y, r]) => `<path d="M0 0 L-16 -8 L-16 8 Z" transform="translate(${x} ${y}) rotate(${r})" ${o(C.white, 3)}/>`).join("")}`,
+  soundwave: (o, ln, C) => `<rect x="-120" y="-80" width="240" height="160" rx="16" ${o(C.dark)}/><rect x="-104" y="-64" width="208" height="128" rx="6" fill="${C.teal}" opacity=".4" stroke="${C.dark}" stroke-width="3"/>
+    <path d="M-104 0 L104 0 M0 -64 L0 64" ${ln(1.5, C.white)}/><path d="${Array.from({ length: 53 }, (_, i) => `${i ? "L" : "M"}${-104 + i * 4} ${(Math.sin(i * .5) * 44).toFixed(1)}`).join(" ")}" fill="none" stroke="${C.green}" stroke-width="5"/>
+    <circle cx="-90" cy="96" r="10" ${o(C.grey, 3)}/><circle cx="-60" cy="96" r="10" ${o(C.grey, 3)}/>`,
+  coldglass: (o, ln, C) => `<path d="M-60 -90 L60 -90 L48 100 L-48 100 Z" ${o(C.white)}/><path d="M-56 -50 L56 -50 L48 100 L-48 100 Z" ${o(C.sky, 4)}/>${[[-20, -20, 10], [16, 10, -10], [-10, 50, 20]].map(([x, y, r]) => `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="6" transform="rotate(${r} ${x} ${y})" ${o(C.white, 3)}/>`).join("")}
+    ${[[-64, -20], [-70, 20], [-60, 60], [64, -30], [70, 30], [58, 70], [0, -70]].map(([x, y]) => `<path d="M${x} ${y - 10} Q${x + 7} ${y} ${x} ${y + 6} Q${x - 7} ${y} ${x} ${y - 10} Z" ${o(C.sky, 2)}/>`).join("")}<path d="M-100 100 L100 100" ${ln(5)}/>`,
+  burrow: (o, ln, C) => oval("brw", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.green}"/><path d="M-140 -10 Q0 -40 140 -10 L140 120 L-140 120 Z" fill="${C.brown}"/><path d="M-140 40 Q0 10 140 50 L140 120 L-140 120 Z" fill="${C.blue}"/>
+    <ellipse cx="-40" cy="10" rx="26" ry="18" fill="${C.dark}"/><path d="M-120 70 q20 -10 40 0 M40 80 q20 -10 40 0 M-20 96 q20 -10 40 0" ${ln(3, C.white)}/>${T(60, -50, 60, C.white, "?")}
+    <path d="M80 30 l0 -40 M96 30 l4 -50" ${ln(5, C.green)}/>`),
+  digsite: (o, ln, C) => `<path d="M-130 -10 L130 -10 L130 100 L-130 100 Z" ${o(C.orange)}/><path d="M-130 30 L130 30 M-130 66 L130 66" ${ln(2, C.brown)}/>
+    ${[[-60, 20, 40], [0, 14, 26], [40, 30, 34]].map(([x, y, l]) => `<g transform="translate(${x} ${y}) rotate(${l / 3})"><rect x="${-l / 2}" y="-5" width="${l}" height="10" fill="${C.cream}" stroke="${C.dark}" stroke-width="3"/><circle cx="${-l / 2}" cy="-5" r="7" ${o(C.cream, 3)}/><circle cx="${-l / 2}" cy="5" r="7" ${o(C.cream, 3)}/><circle cx="${l / 2}" cy="-5" r="7" ${o(C.cream, 3)}/><circle cx="${l / 2}" cy="5" r="7" ${o(C.cream, 3)}/></g>`).join("")}
+    <g transform="translate(70 -60) rotate(30)"><rect x="-6" y="-60" width="12" height="70" rx="4" ${o(C.brown)}/><rect x="-14" y="10" width="28" height="30" rx="4" ${o(C.yellow)}/></g><path d="M-110 -10 L-110 -80 L-60 -80" ${ln(4)}/><path d="M-60 -80 L-60 -10" ${ln(3)} stroke-dasharray="6 6"/>`,
+  earthlayers: (o, ln, C) => `<circle r="100" ${o(C.blue)}/><path d="M-60 -60 Q-20 -90 20 -70 Q10 -30 -40 -20 Z M-80 30 Q-60 10 -40 40 Q-60 70 -80 50 Z" ${o(C.green, 3)}/>
+    <path d="M0 0 L100 0 A100 100 0 0 1 0 100 Z" ${o(C.brown)}/><path d="M0 0 L84 0 A84 84 0 0 1 0 84 Z" ${o(C.orange, 3)}/><path d="M0 0 L54 0 A54 54 0 0 1 0 54 Z" ${o(C.yellow, 3)}/><path d="M0 0 L26 0 A26 26 0 0 1 0 26 Z" ${o(C.red, 3)}/>`,
+  baguette: (o, ln, C) => `<g transform="rotate(-30)"><rect x="-120" y="-20" width="240" height="40" rx="20" ${o(C.orange)}/>${[-80, -40, 0, 40, 80].map((x) => `<path d="M${x - 10} -12 L${x + 10} 12" ${ln(4, C.yellow)}/>`).join("")}</g>
+    <g transform="translate(40 60)"><ellipse rx="70" ry="22" ${o(C.dark)}/><path d="M-60 -6 Q-50 -50 0 -50 Q50 -50 60 -6 Z" ${o(C.dark)}/><path d="M0 -50 L4 -66" ${ln(5)}/></g>
+    <g transform="translate(-70 -60)"><path d="M0 -40 Q24 -10 0 30 Q-24 -10 0 -40 Z" ${o(C.purple)}/><path d="M0 30 L0 70" ${ln(4, C.green)}/></g>`,
+  pasta: (o, ln, C) => `<ellipse cy="40" rx="120" ry="44" ${o(C.white)}/><ellipse cy="36" rx="84" ry="28" ${o(C.cream, 3)}/>
+    ${Array.from({ length: 7 }, (_, i) => `<path d="M${-70 + i * 20} 40 Q${-50 + i * 20} ${i % 2 ? 10 : 60} ${-30 + i * 20} 30" ${ln(5, C.yellow)}/>`).join("")}<ellipse cy="20" rx="34" ry="14" ${o(C.red, 3)}/>${leaf(o, C, -10, 14, -20, .8)}${leaf(o, C, 10, 16, 200, .8)}
+    <g transform="translate(70 -40) rotate(20)"><path d="M0 -70 L0 30" ${ln(6, C.grey)}/><path d="M-12 -70 L-12 -40 Q0 -30 12 -40 L12 -70 M0 -70 L0 -40" ${ln(4, C.grey)}/></g><path d="M50 10 Q70 0 66 -14" ${ln(5, C.yellow)}/>`,
+  flamenco: (o, ln, C) => `${Array.from({ length: 9 }, (_, i) => { const a = -80 + i * 20; return `<path d="M0 60 L${(Math.sin(a * Math.PI / 180) * 120).toFixed(1)} ${(60 - Math.cos(a * Math.PI / 180) * 120).toFixed(1)}" ${ln(4, C.brown)}/>`; }).join("")}
+    <path d="M-118 39 A120 120 0 0 1 118 39 L60 52 A62 62 0 0 0 -60 52 Z" ${o(C.red)}/>${[-60, -20, 20, 60].map((a) => `<circle cx="${(Math.sin(a * Math.PI / 180) * 92).toFixed(1)}" cy="${(60 - Math.cos(a * Math.PI / 180) * 92).toFixed(1)}" r="8" ${o(C.white, 2)}/>`).join("")}<circle cy="60" r="10" ${o(C.gold, 3)}/>
+    <g transform="translate(-80 80)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="0" cy="-12" r="12" transform="rotate(${a})" ${o(C.red, 3)}/>`).join("")}<circle r="8" ${o(C.red, 3)}/></g>`,
+  pretzel: (o, ln, C) => `<path d="M-50 70 Q-110 40 -100 -20 Q-90 -80 -30 -70 Q20 -60 20 0 Q20 60 60 60 M50 70 Q110 40 100 -20 Q90 -80 30 -70 Q-20 -60 -20 0 Q-20 60 -60 60" fill="none" stroke="${C.dark}" stroke-width="36" stroke-linecap="round"/>
+    <path d="M-50 70 Q-110 40 -100 -20 Q-90 -80 -30 -70 Q20 -60 20 0 Q20 60 60 60 M50 70 Q110 40 100 -20 Q90 -80 30 -70 Q-20 -60 -20 0 Q-20 60 -60 60" fill="none" stroke="${C.brown}" stroke-width="28" stroke-linecap="round"/>
+    ${[[-80, -40], [-40, -60], [60, -50], [90, 0], [-90, 20], [0, 40]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="6" fill="${C.white}"/>`).join("")}`,
+  felucca: (o, ln, C) => oval("fel", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.orange}"/><circle cx="60" cy="-30" r="36" fill="${C.yellow}"/><rect x="-140" y="40" width="280" height="80" fill="${C.blue}"/>
+    <path d="M-120 40 L-110 20 L-90 30 L-70 10 L-50 30 L-130 40 Z M90 40 L100 0 L120 30 L140 40 Z" fill="${C.green}"/><path d="M-60 40 L40 40 L30 56 L-50 56 Z" ${o(C.brown)}/><path d="M-10 40 L-10 -60" ${ln(4)}/><path d="M-60 -10 L40 -90 L20 30 Z" ${o(C.white)}/>
+    <path d="M-100 76 q20 -8 40 0 M40 90 q20 -8 40 0" ${ln(3, C.white)}/>`),
+  matecup: (o, ln, C) => `<path d="M-50 -30 Q-80 40 -40 90 L40 90 Q80 40 50 -30 Z" ${o(C.brown)}/><ellipse cy="-30" rx="50" ry="14" ${o(C.gold)}/><ellipse cy="-30" rx="40" ry="9" ${o(C.green, 3)}/><path d="M-50 20 Q0 30 50 20" ${ln(5, C.gold)}/>
+    <path d="M10 -30 L60 -120" ${ln(10, C.dark)}/><path d="M10 -30 L60 -120" ${ln(6, C.grey)}/><rect x="52" y="-130" width="20" height="10" rx="4" transform="rotate(30 62 -125)" ${o(C.grey, 3)}/>
+    <path d="M-20 -50 q-10 -20 0 -40" ${ln(4, C.white)}/>`,
+  bibimbap: (o, ln, C) => `<path d="M-110 -10 L110 -10 Q100 80 0 86 Q-100 80 -110 -10 Z" ${o(C.dark)}/><ellipse cy="-10" rx="110" ry="30" ${o(C.white)}/>
+    ${[[-60, -12, C.green], [-20, -26, C.orange], [24, -26, C.red], [62, -10, C.brown], [-20, 6, C.purple], [24, 6, C.yellow]].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="24" ry="10" fill="${c}" stroke="${C.dark}" stroke-width="2"/>`).join("")}<circle cx="2" cy="-10" r="18" ${o(C.white, 3)}/><circle cx="2" cy="-10" r="9" fill="${C.yellow}"/>
+    <path d="M60 -60 L130 -110 M70 -50 L140 -96" ${ln(6, C.grey)}/>`,
+  tuktuk: (o, ln, C) => `<path d="M-100 50 L-100 -40 Q-100 -70 -60 -70 L60 -70 Q90 -70 90 -40 L110 20 L110 50 Z" ${o(C.green)}/><path d="M-100 -70 L90 -70 L96 -84 L-104 -84 Z" ${o(C.yellow)}/>
+    <rect x="-80" y="-50" width="70" height="56" rx="6" ${o(C.sky, 4)}/><path d="M10 -50 L70 -50 L86 6 L10 6 Z" ${o(C.sky, 4)}/><path d="M-110 26 L120 26" ${ln(5, C.yellow)}/>
+    ${[-60, 80].map((x) => `<circle cx="${x}" cy="56" r="24" ${o(C.dark)}/><circle cx="${x}" cy="56" r="9" ${o(C.grey, 3)}/>`).join("")}<circle cx="110" cy="0" r="8" ${o(C.yellow, 3)}/>`,
+  acacia: (o, ln, C) => oval("aca", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.orange}"/><circle cx="0" cy="40" r="70" fill="${C.yellow}"/><rect x="-140" y="60" width="280" height="60" fill="${C.brown}"/>
+    <path d="M-20 70 L-20 0 M-20 10 L-60 -30 M-20 0 L20 -40" ${ln(8)}/><path d="M-110 -40 Q-60 -70 0 -60 Q60 -70 90 -40 Q40 -26 -20 -30 Q-80 -26 -110 -40 Z" fill="${C.dark}"/>
+    <g fill="${C.dark}"><ellipse cx="80" cy="54" rx="22" ry="10"/><path d="M96 50 L110 30 L114 34 L104 54 Z"/><path d="M66 60 L66 72 M90 60 L90 72" stroke="${C.dark}" stroke-width="4"/></g>`),
+  fjord: (o, ln, C) => oval("fjd", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.sky}"/><path d="M-140 -40 L-90 -110 L-40 -20 L-40 120 L-140 120 Z M140 -60 L100 -100 L40 -10 L50 120 L140 120 Z" fill="${C.green}"/><path d="M-90 -110 L-74 -80 L-100 -90 Z M100 -100 L86 -80 L112 -86 Z" fill="${C.white}"/>
+    <path d="M-40 20 L40 0 L50 120 L-40 120 Z" fill="${C.blue}"/><path d="M-30 60 L30 60 Q24 76 0 76 Q-24 76 -30 60 Z" ${o(C.brown, 3)}/><path d="M0 60 L0 20" ${ln(3)}/><path d="M-14 26 L14 26 L14 52 L-14 52 Z" ${o(C.red, 3)}/>
+    <path d="M-30 96 q15 -6 30 0 M10 108 q15 -6 30 0" ${ln(2, C.white)}/>`),
 };
 
 /** Which drawing each question gets: the exact text the game passes to the picture code -> drawing id. */
@@ -1282,6 +1423,62 @@ export const QPICS = {
   "Which ancient city was said to have the Hanging Gardens, one of the Seven Wonders?": "gardens",
   "Which of the Seven Wonders of the Ancient World still stands today?": "hourglass",
   "Which queen of the Iceni led a revolt against the Romans in Britain?": "chariot",
+  // batch 6: science, geography (new)
+  "What is the chemical symbol for sodium?": "saltshake",
+  "What is the chemical symbol for silver?": "silverware",
+  "How many planets are in our solar system?": "orbits",
+  "Which planet is famous for its bright, wide rings?": "scope2",
+  "What is the largest organ of the human body?": "bodyoutline",
+  "What is the smallest bone in the human body?": "tinybone",
+  "What is the longest bone in the human body?": "bonetape",
+  "At what temperature does water freeze on the Fahrenheit scale?": "icethermo",
+  "Which force keeps the planets in orbit around the Sun?": "orbitarrows",
+  "Who developed the theory of evolution by natural selection?": "lifetree",
+  "Which scientist, famous for a story about a falling apple, described the law of gravity?": "appletree",
+  "What do bees collect from flowers to make honey?": "beeflower",
+  "What is the largest animal ever known to have lived?": "sizecompare",
+  "What is the fastest land animal?": "speedlines",
+  "How many legs does an insect have?": "bugcount",
+  "What is a baby frog called?": "lilypad",
+  "Which animal is known as 'the ship of the desert'?": "sandship",
+  "What kind of animal is a Komodo dragon?": "tracks",
+  "What is the largest bird in the world?": "nestegg",
+  "What is the chemical formula for table salt?": "crystals",
+  "What is the pH of pure water at 25\u00b0C?": "phstrip",
+  "Which planet is closest in size to Earth?": "twoplanets",
+  "What is the name of the galaxy we live in?": "spiral",
+  "Roughly how long does sunlight take to reach Earth?": "sunclock",
+  "What is the most common element in the universe?": "cosmosatom",
+  "Which part of the eye controls how much light gets in?": "eyelight",
+  "Which organs filter the blood and make urine?": "filter",
+  "What is the hardest substance in the human body?": "toughtest",
+  "How many chambers does the human heart have?": "heartbeat",
+  "Which vitamin are oranges and lemons famous for?": "citrus",
+  "What type of rock forms when lava or magma cools?": "lavaflow",
+  "What is the centre of an atom called?": "atomzoom",
+  "Who developed the first widely used polio vaccine, announced in 1955?": "vaccine",
+  "Who created the first vaccine, against smallpox?": "cow",
+  "Which metal is liquid at room temperature?": "metalblobs",
+  "What are animals that eat only plants called?": "giraffe",
+  "What is the largest moon of Saturn?": "ringmoons",
+  "What is the largest species of fish?": "diver",
+  "How many arms does a typical starfish have?": "rockpool",
+  "Which blood vessels carry blood away from the heart?": "vessels",
+  "What unit is frequency measured in?": "soundwave",
+  "What is it called when water vapour turns back into liquid?": "coldglass",
+  "Which egg-laying Australian mammal has a duck-like bill?": "burrow",
+  "Which dinosaur's name means 'tyrant lizard king'?": "digsite",
+  "What is the outermost layer of the Earth called?": "earthlayers",
+  "What is the capital of France?": "baguette",
+  "What is the capital of Italy?": "pasta",
+  "What is the capital of Spain?": "flamenco",
+  "What is the capital of Germany?": "pretzel",
+  "What is the capital of Egypt?": "felucca",
+  "What is the capital of Argentina?": "matecup",
+  "What is the capital of South Korea?": "bibimbap",
+  "What is the capital of Thailand?": "tuktuk",
+  "What is the capital of Kenya?": "acacia",
+  "What is the capital of Norway?": "fjord",
   // science, geography, sport, music (examples Kevin saw)
   "What is the chemical symbol for gold?": "goldbars",
   "Which scientist proposed the theory of general relativity?": "warp",
