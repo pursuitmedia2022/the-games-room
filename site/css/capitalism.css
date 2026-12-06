@@ -343,3 +343,24 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-worth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
 .cap-stack .cap-pln { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
 .cap-stack .cap-plr span { font-size: 10.5px; }
+/* Kevin: no NET WORTH label above the players, on any screen. */
+.cap-side > .cap-lbl { display: none; }
+/* Kevin: on phones the property card is centred on the sale / auction / rent pages; badge under it, sign below. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evgrid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mid" "deed" "right"; justify-items: center; row-gap: calc(12 * var(--s)); }
+  .cap-evdeed { width: calc(250 * var(--s)); }
+  .cap-evright { width: min(100%, calc(380 * var(--s))); justify-items: stretch; }
+  .cap-evgo { justify-content: center; min-height: 0; }
+  .cap-evright > .cap-lbl { text-align: center; }
+  .cap-evlist { grid-template-columns: repeat(auto-fit, minmax(calc(180 * var(--s)), 1fr)); gap: calc(8 * var(--s)); }
+  .cap-evarrow { display: none; }
+  .cap-lpsale { left: calc(50% - 316 * var(--s)); bottom: 52px; scale: .58; }
+  .cap-lpbill { left: calc(50% - 200 * var(--s)); bottom: 40px; scale: .55; }
+  .cap-pad { left: calc(50% - 212 * var(--s)); bottom: 30px; scale: .58; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evdeed { width: calc(230 * var(--s)); }
+  .cap-lpsale { bottom: 22px; scale: .56; }
+  .cap-pad { bottom: 14px; scale: .56; }
+  .cap-lpbill { bottom: 20px; scale: .52; }
+}
