@@ -19,9 +19,9 @@ export const FACTS = {{
 
 /** The facts for a question (by its exact text), falling back to its `why`. */
 export function factsFor(key, why) {{
-  const f = key && FACTS[key];
-  if (f && f.length) return f;
-  return why ? [why] : [];
+  const f = (key && FACTS[key]) || [];
+  // The question's own one-line explanation goes first, then the extra facts (three at most).
+  return (why && !f.includes(why) ? [why, ...f] : f).slice(0, 3);
 }}
 ''')
 print(len(facts), "questions with facts")
