@@ -107,3 +107,100 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-plr { justify-content: flex-start; align-items: center; gap: 12px; }
 .cap-plr span { font: 700 18px "Open Sans", sans-serif; color: #f6dc9c; }
 .cap-plr .cap-dots { flex: 1; min-width: 0; }
+
+/* Street logos on the board (Kevin): the logo fades in where the welcome sign sits, deed under it. */
+.cap-logo { height: calc(var(--bh) * .17); width: 80%; display: flex; justify-content: center; animation: capLogoIn .6s ease-out both; }
+.cap-logo svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.cap-center.has-logo .cap-cardbox { height: calc(var(--bh) * .31); }
+.cap-welcome { animation: capLogoIn .6s ease-out both; }
+@keyframes capLogoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Bidding war screen: one stage px = --s (1600 x 900 stage). */
+.cap-ev { --s: min(calc(100vh / 900), calc(100vw / 1600)); --top: 0px; position: fixed; inset: var(--top) 0 0; z-index: 60; overflow: hidden; background: radial-gradient(ellipse 90% 80% at 50% 42%, rgba(29,110,71,.94) 0%, rgba(14,68,41,.96) 45%, rgba(3,27,15,.98) 100%); backdrop-filter: blur(6px); animation: capLogoIn .4s ease-out both; }
+.cap-ev.bye { opacity: 0; transition: opacity .35s; }
+.cap-evgrid { position: absolute; inset: max(0px, calc(104 * var(--s) - var(--top))) calc(60 * var(--s)) calc(40 * var(--s)); display: grid; grid-template-columns: calc(360 * var(--s)) 1fr calc(420 * var(--s)); gap: calc(40 * var(--s)); align-items: start; }
+.cap-evdeed { margin-top: calc(110 * var(--s)); }
+.cap-evdeed svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
+.cap-evmid { min-width: 0; display: flex; justify-content: center; }
+.cap-evlogo { height: calc(172 * var(--s)); width: 100%; margin-top: calc(56 * var(--s)); display: flex; justify-content: center; }
+.cap-evlogo svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.cap-evname { font: 800 calc(48 * var(--s)) "Open Sans", sans-serif; letter-spacing: .08em; color: #f4ecd8; text-transform: uppercase; align-self: center; }
+.cap-evright { margin-top: calc(110 * var(--s)); display: grid; gap: calc(14 * var(--s)); align-content: start; min-width: 0; }
+.cap-evgo { display: flex; align-items: center; gap: calc(18 * var(--s)); min-height: calc(84 * var(--s)); margin-bottom: calc(6 * var(--s)); }
+.cap-evst { font: 800 calc(26 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-evring svg { width: calc(84 * var(--s)); height: calc(84 * var(--s)); display: block; }
+.cap-evlist { display: grid; gap: calc(12 * var(--s)); }
+.cap-evp { display: flex; align-items: center; gap: calc(14 * var(--s)); padding: calc(7 * var(--s)) calc(24 * var(--s)) calc(7 * var(--s)) calc(7 * var(--s)); border: 2px solid rgba(226,192,127,.8); border-radius: 99px; background: rgba(14,14,16,.5); min-width: 0; }
+.cap-evp > .pchip { width: calc(58 * var(--s)); height: calc(58 * var(--s)); flex: none; } .cap-evp > .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-evp b { display: block; font: 700 calc(21 * var(--s)) "Open Sans", sans-serif; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-evp small { display: block; font: 700 calc(17 * var(--s)) "Open Sans", sans-serif; color: #f6dc9c; }
+.cap-evp > div { min-width: 0; }
+.cap-evp.on { box-shadow: 0 0 0 2px #f6dc9c, 0 0 26px rgba(226,192,127,.55); border-color: #f6dc9c; }
+.cap-evp.ask { border-style: dashed; }
+.cap-evp.out { opacity: .4; }
+.cap-evright .cap-acts { margin-top: calc(10 * var(--s)); }
+.cap-pad { position: absolute; left: calc(50% - 22 * var(--s) - 190 * var(--s)); width: calc(380 * var(--s)); height: calc(470 * var(--s)); bottom: 0; transform-origin: 50% 100%; rotate: -7deg; }
+.cap-padsway { position: absolute; inset: 0; transform-origin: 50% 100%; animation: capSway 2.6s ease-in-out infinite; }
+@keyframes capSway { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.4deg; } }
+.cap-padsvg, .cap-padsvg svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cap-padsvg svg { filter: drop-shadow(0 22px 30px rgba(0,0,0,.5)); }
+.cap-padin { position: absolute; left: calc(46 * var(--s)); right: calc(46 * var(--s)); top: calc(44 * var(--s)); height: calc(242 * var(--s)); display: grid; align-content: center; justify-items: center; gap: 2px; }
+.cap-padlbl { font: 700 calc(17 * var(--s)) "Open Sans", sans-serif; letter-spacing: .34em; padding-left: .34em; color: #a8802f; }
+.cap-padamt { font: 400 calc(112 * var(--s))/1 "Oranienbaum", serif; color: #1a130a; white-space: nowrap; }
+.cap-padchip { width: calc(84 * var(--s)); height: calc(84 * var(--s)); filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.cap-padchip .pchip, .cap-padchip svg { width: 100%; height: 100%; display: block; }
+.cap-padsold { position: absolute; left: 50%; top: calc(150 * var(--s)); translate: -50% -50%; rotate: -14deg; padding: calc(6 * var(--s)) calc(26 * var(--s)); border: calc(6 * var(--s)) solid #c8243a; border-radius: calc(12 * var(--s)); font: 800 calc(64 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #c8243a; background: rgba(251,245,230,.6); opacity: 0; scale: 2.4; pointer-events: none; }
+.cap-padsold.on { opacity: .92; scale: 1; transition: scale .22s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
+
+/* Trade screen (Kevin): "Ann gives" / "Bea gives" with each street's logo, cash under, timer + answer buttons below. */
+.cap-trgrid { position: absolute; inset: max(0px, calc(100 * var(--s) - var(--top))) calc(60 * var(--s)) calc(30 * var(--s)); display: grid; grid-template-rows: auto 1fr auto; gap: calc(10 * var(--s)); }
+.cap-trhead { text-align: center; }
+.cap-trnames { font: 800 calc(40 * var(--s)) "Open Sans", sans-serif; letter-spacing: .06em; color: #f7f3ea; margin-top: calc(4 * var(--s)); }
+.cap-trbody { display: grid; grid-template-columns: 1fr calc(90 * var(--s)) 1fr; align-items: start; min-height: 0; }
+.cap-trx { text-align: center; font: 300 calc(70 * var(--s)) "Open Sans", sans-serif; color: #e2c07f; align-self: center; }
+.cap-trcol { display: grid; justify-items: center; gap: calc(12 * var(--s)); align-content: start; min-width: 0; }
+.cap-trcol > .cap-evp { max-width: 100%; }
+.cap-tritems { display: grid; justify-items: center; gap: calc(14 * var(--s)); }
+.cap-trlogo { height: calc(100 * var(--s)); width: calc(520 * var(--s)); display: flex; justify-content: center; animation: capLogoIn .4s ease-out both; }
+.cap-trlogo svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.cap-trlogo b { font: 800 calc(30 * var(--s)) "Open Sans", sans-serif; color: #f4ecd8; align-self: center; }
+.cap-trcash { font: 800 calc(44 * var(--s)) "Open Sans", sans-serif; color: #f6dc9c; }
+.cap-trmore { font: 600 calc(16 * var(--s)) "Open Sans", sans-serif; color: #f2ead8; max-width: calc(520 * var(--s)); text-align: center; }
+.cap-trnone { font: 600 calc(20 * var(--s)) "Open Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(247,243,234,.5); margin-top: calc(30 * var(--s)); }
+.cap-trfoot { display: flex; justify-content: flex-end; align-items: center; gap: calc(24 * var(--s)); border-top: 1px solid rgba(226,192,127,.3); padding-top: calc(12 * var(--s)); }
+.cap-trfoot .cap-evgo { min-height: calc(70 * var(--s)); margin: 0; }
+.cap-trfoot .cap-evring svg { width: calc(64 * var(--s)); height: calc(64 * var(--s)); }
+.cap-trfoot .cap-evst { font-size: calc(20 * var(--s)); }
+.cap-trfoot .cap-acts .tg-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-height: calc(200 * var(--s)); max-width: calc(900 * var(--s)); width: auto; }
+.cap-trfoot .cap-acts .tg-btn { width: auto; font-size: calc(15 * var(--s)); padding: calc(10 * var(--s)) calc(18 * var(--s)); }
+.cap-trstamp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -10deg; padding: calc(8 * var(--s)) calc(36 * var(--s)); border: calc(7 * var(--s)) solid #2fae80; border-radius: calc(14 * var(--s)); font: 800 calc(90 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #2fae80; background: rgba(3,27,15,.7); animation: capStamp .25s cubic-bezier(.3,1.6,.5,1) both; }
+.cap-trstamp.no { border-color: #e0455a; color: #e0455a; }
+@keyframes capStamp { from { scale: 2.4; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* Landing pages (Kevin): For Sale sign on a post / Rent Due bill, springing up from the bottom like the paddle. */
+.cap-evarrow { font: 300 calc(40 * var(--s)) "Open Sans", sans-serif; color: #e2c07f; text-align: center; margin: calc(-4 * var(--s)) 0; }
+.cap-lpsale { position: absolute; left: calc(50% - 316 * var(--s)); bottom: 0; width: calc(520 * var(--s)); height: calc(520 * var(--s)); transform-origin: 57% 100%; scale: .95; }
+.cap-lpsway { position: absolute; inset: 0; }
+.cap-lppost { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.cap-lphang { position: absolute; left: calc(96 * var(--s)); top: calc(58 * var(--s)); width: calc(400 * var(--s)); transform-origin: 50% 0; animation: capSwing 3.2s ease-in-out infinite; }
+@keyframes capSwing { 0%, 100% { rotate: -2.4deg; } 50% { rotate: 2.4deg; } }
+.cap-lphooks { position: absolute; left: 0; top: 0; width: 100%; height: calc(40 * var(--s)); overflow: visible; }
+.cap-lpboard { position: absolute; left: 0; top: calc(34 * var(--s)); width: calc(400 * var(--s)); height: calc(300 * var(--s)); border-radius: calc(14 * var(--s)); background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); box-shadow: 0 22px 30px rgba(0,0,0,.45); overflow: hidden; display: grid; grid-template-rows: calc(96 * var(--s)) 1fr; justify-items: center; }
+.cap-lpband { width: 100%; display: grid; place-items: center; font: 800 calc(54 * var(--s)) "Open Sans", sans-serif; letter-spacing: .14em; padding-left: .14em; color: #140f08; }
+.cap-lpin { display: grid; justify-items: center; align-content: start; gap: calc(6 * var(--s)); padding-top: calc(12 * var(--s)); }
+.cap-lpamt { font: 400 calc(104 * var(--s))/1 "Oranienbaum", serif; color: #1a130a; white-space: nowrap; }
+.cap-lpagent { font: 700 calc(16 * var(--s))/1.45 "Open Sans", sans-serif; letter-spacing: .3em; padding-left: .3em; color: #a8802f; text-align: center; }
+.cap-lpbill { position: absolute; left: calc(50% - 210 * var(--s)); bottom: 0; width: calc(400 * var(--s)); height: calc(470 * var(--s)); transform-origin: 50% 100%; rotate: -5deg; }
+.cap-lpbsway { position: absolute; inset: 0; transform-origin: 50% 100%; animation: capSway 2.8s ease-in-out infinite; }
+.cap-lpslip { position: absolute; inset: 0 0 calc(-40 * var(--s)); background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); border-radius: calc(14 * var(--s)) calc(14 * var(--s)) 0 0; box-shadow: 0 22px 30px rgba(0,0,0,.45); display: grid; justify-items: center; align-content: start; padding: calc(34 * var(--s)) calc(36 * var(--s)) 0; gap: calc(8 * var(--s)); }
+.cap-lphd { font: 800 calc(34 * var(--s)) "Open Sans", sans-serif; letter-spacing: .26em; padding-left: .26em; color: #c8243a; }
+.cap-lprule { width: 100%; border-top: 2px dashed rgba(26,19,10,.25); margin: calc(6 * var(--s)) 0; }
+.cap-lpwho { display: flex; align-items: center; gap: calc(14 * var(--s)); }
+.cap-lpwho .pchip { width: calc(64 * var(--s)); height: calc(64 * var(--s)); } .cap-lpwho .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-lpwho span { font: 300 calc(34 * var(--s)) "Open Sans", sans-serif; color: #a8802f; }
+.cap-lpsmall { font: 600 calc(13 * var(--s)) "Open Sans", sans-serif; letter-spacing: .2em; color: #8a7350; text-transform: uppercase; text-align: center; }
+.cap-lpstamp { position: absolute; left: 50%; top: 55%; translate: -50% -50%; rotate: -14deg; padding: calc(6 * var(--s)) calc(26 * var(--s)); border: calc(6 * var(--s)) solid #c8243a; border-radius: calc(12 * var(--s)); font: 800 calc(60 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #c8243a; background: rgba(251,245,230,.6); opacity: 0; scale: 2.4; pointer-events: none; white-space: nowrap; }
+.cap-lpbill .cap-lpstamp { top: calc(220 * var(--s)); }
+.cap-lpstamp.on { opacity: .92; scale: 1; transition: scale .22s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
+.cap-lpstamp.green { border-color: #1f8a5e; color: #1f8a5e; }
+.cap-lpstamp.blue { border-color: #2f6fd6; color: #2f6fd6; }
