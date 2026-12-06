@@ -241,7 +241,7 @@ export default async function play(root, game) {
       await wait(1700);
     } else await wait(ship ? 1500 : 1200);
     if (!life.alive) return;
-    const back = keep(); if (back) { back.style.transform = ""; await fx.pushIn(back, here, false); back.getAnimations().forEach((a) => a.cancel()); }
+    const back = keep(); if (back) { back.style.transform = ""; fx.pushIn(back, here, false); await wait(500); }
     if (!afloat(t)) winner = p;
     turn++;
   }

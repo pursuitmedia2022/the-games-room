@@ -28,7 +28,8 @@ watch(tv, "TV");
 const rnd = (n) => Math.floor(Math.random() * n);
 const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.nth(rnd(n)).click({ timeout: 800 }).catch(() => {}); return n; };
 
-async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) {
+// Broadside plays a cannonball, fire and smoke on every shot (Kevin 2026-12-06), so it gets longer.
+async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "broadside" ? 420_000 : 240_000))) {
   await tv.goto(`${base}/#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const t0 = Date.now();
