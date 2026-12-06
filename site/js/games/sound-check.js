@@ -102,7 +102,7 @@ export default async function play(root, game) {
     const slots = ar.clues.map((_, k) => h("li", { class: "clue-card down" }, h("span", { class: "clue-no" }, `Fact ${k + 1}`), h("p", {}, "?")));
     const list = h("ol", { class: "clues clue-cards" }, slots);
     const stage = h("div");
-    const worth = h("div", { class: "meta" });
+    const worth = h("div", { class: "meta sc-worth" });
     const bar = timerBar();
     const panel = h("div", { class: "panel sc-who" }, bar.el, worth, list, stage);
     ui.body.replaceChildren(panel);
@@ -124,7 +124,7 @@ export default async function play(root, game) {
       while (step < s) { step++; showClue(); }
     }, () => endRound()));
     const cluesAt = new Map();
-    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: false, life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
+    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: "music", artText: "mystery singer on stage at the microphone", life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
       phone: () => ({ look: "buzzer", steps: [60, 40, 20], every: CLUE_MS, ms: total }) });
     t.stop();
     if (!life.alive) return;
