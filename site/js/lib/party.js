@@ -1,6 +1,7 @@
 // Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
-import { h, countdown, timerBar, getPref, setPref } from "./util.js";
+import { h, countdown, timerBar, getPref, setPref, clock } from "./util.js";
+import { setSound, soundOn } from "./fx.js";
 import { badge, iconFor, nameChipEl } from "./players.js";
 import { railOn } from "./rail.js";
 
@@ -69,6 +70,7 @@ export const party = {
     if (this.room) return this.room;
     this.room = new HostRoom();
     await this.room.open(getPref("room", "") || undefined);
+    this.room.addEventListener("from", onMenu);
     return this.room;
   },
   stop() { if (this.room) this.room.close(); this.room = null; window.dispatchEvent(new Event("party:change")); },
@@ -270,3 +272,27 @@ export const ladder = (() => {
   window.addEventListener("gamesroom:leave", hide);
   return { show, hide };
 })();
+
+/* ---------- The phone menu (Kevin 2026-12-06): any phone can pause the game or mute the TV ---------- */
+let veil = null;
+export function setPaused(on, by = "") {
+  clock.paused = !!on;
+  veil?.remove(); veil = null;
+  if (on) {
+    veil = h("div", { class: "pause-veil", role: "dialog", "aria-label": "Game paused" },
+      h("div", { class: "pv-in" }, h("div", { class: "pv-lbl" }, "Paused"), by ? h("p", {}, `${by} paused the game`) : null,
+        h("button", { class: "btn mq", onclick: () => setPaused(false) }, "Resume")));
+    document.body.append(veil);
+    veil.querySelector("button").focus({ preventScroll: true });
+  }
+  if (party.room) party.room.all({ t: "paused", on: !!on }, false);
+}
+function onMenu(e) {
+  const { pid, msg } = e.detail || {};
+  if (!msg) return;
+  const who = party.room?.roster.find((p) => p.pid === pid);
+  if (msg.t === "pause") setPaused(msg.on, who ? who.name : "");
+  if (msg.t === "tvsound") { setSound(!!msg.on); party.room?.to(pid, { t: "tvsound", on: soundOn() }, false); }
+  if (msg.t === "menu") party.room?.to(pid, { t: "menu-state", paused: clock.paused, sound: soundOn() }, false);
+}
+window.addEventListener("gamesroom:leave", () => { if (clock.paused) setPaused(false); });

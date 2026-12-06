@@ -80,19 +80,42 @@ function editProfile() {
 }
 function paintMe() {
   meChip.hidden = false;
-  // Just your character on one solid circle in the top-right corner; tap it to change your name or character.
-  // Your poker chip (your colour + character), the same chip the TV shows for you.
-  const mine = () => playerChipEl({ color: me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", icon: me.icon || getPref("icon", "") });
-  meChip.replaceChildren(mine());
+  // Kevin 2026-12-06: the top-right button is a menu (pause the game, sound, change your name or character).
+  // Your poker chip (your colour + character) shows inside the menu and on the waiting screen.
   const pulse = document.querySelector(".pulse");
-  if (pulse) pulse.replaceChildren(mine());
+  if (pulse) pulse.replaceChildren(myChip());
   meChip.title = `${me.name} · room ${code}`;
-  meChip.setAttribute("aria-label", `${me.name}. Change your name or character`);
 }
+const myChip = () => playerChipEl({ color: me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", icon: (me && me.icon) || getPref("icon", "") });
+meChip.classList.add("menu-btn");
+meChip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 meChip.setAttribute("role", "button");
 meChip.setAttribute("tabindex", "0");
-meChip.setAttribute("aria-label", "Change your name or character");
-meChip.addEventListener("click", editProfile);
+meChip.setAttribute("aria-label", "Menu");
+meChip.addEventListener("click", openMenu);
+const menuState = { paused: false, sound: true };
+const phoneSoundOn = () => getPref("phone-sound", "1") !== "0";
+function openMenu() {
+  if (!me || document.querySelector(".menu-sheet")) return;
+  send({ t: "menu" }); // the TV answers with whether it's paused and its sound is on
+  const close = () => sheet.remove();
+  const item = (label, sub, on) => h("button", { class: "menu-item", type: "button", onclick: on }, h("span", {}, label), sub ? h("small", {}, sub) : null);
+  const list = h("div", { class: "menu-list" });
+  const paint = () => list.replaceChildren(
+    item(menuState.paused ? "Resume the game" : "Pause the game", menuState.paused ? "Everyone's waiting on you" : "Stops the clock on the TV", () => { menuState.paused = !menuState.paused; send({ t: "pause", on: menuState.paused }); paint(); }),
+    item(`TV sound: ${menuState.sound ? "On" : "Off"}`, "Music and effects on the TV", () => { menuState.sound = !menuState.sound; send({ t: "tvsound", on: menuState.sound }); paint(); }),
+    item(`Phone sounds: ${phoneSoundOn() ? "On" : "Off"}`, "Clicks and buzzes on this phone", () => { setPref("phone-sound", phoneSoundOn() ? "0" : "1"); paint(); }),
+    item("Change name or character", null, () => { close(); editProfile(); }));
+  paint();
+  menuPaint = paint;
+  const sheet = h("div", { class: "menu-sheet", role: "dialog", "aria-label": "Menu", onclick: (e) => { if (e.target === sheet) close(); } },
+    h("div", { class: "menu-card" },
+      h("div", { class: "menu-me" }, myChip(), h("div", {}, h("b", {}, me.name), h("small", {}, `Room ${code}`))),
+      list,
+      h("button", { class: "btn secondary", type: "button", onclick: close }, "Close")));
+  document.body.append(sheet);
+}
+let menuPaint = null;
 
 function joinScreen(error = "") {
   const params = new URLSearchParams(location.search);
@@ -174,6 +197,12 @@ function handle(m) {
     case "result": showResult(m, ctx); break;
     case "reveal": reveal(m, ctx); break;
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
+    case "menu-state": menuState.paused = !!m.paused; menuState.sound = !!m.sound; menuPaint && document.querySelector(".menu-sheet") && menuPaint(); break;
+    case "tvsound": menuState.sound = !!m.on; menuPaint && document.querySelector(".menu-sheet") && menuPaint(); break;
+    case "paused":
+      menuState.paused = !!m.on; menuPaint && document.querySelector(".menu-sheet") && menuPaint();
+      document.body.classList.toggle("tv-paused", !!m.on);
+      break;
     case "ask": ask(m); break;
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.

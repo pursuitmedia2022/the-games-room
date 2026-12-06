@@ -606,13 +606,13 @@ body.ingame main .panel:not(.intro):not(.result):not(.side) { background: none; 
 .rung.first .cup { display: inline; }
 
 /* Casino question pictures (lib/qcasino.js, Kevin's pick 2026-12-06): no box; gold foil, poker chip and black card take turns.
-   Drawn at 64% of the picture column. Motion: foil = shine, twinkling sparkles, glow pulse; chip = tossed in spinning, bounces,
+   Drawn at 70.4% (Kevin: 10% larger) of the picture column. Motion: foil = shine, twinkling sparkles, glow pulse; chip = tossed in spinning, bounces,
    then shines; card = dealt face down, flips over, then shines. Never animate opacity on the 3D-flipped elements. */
 .q-art[data-style="casino"], .fr-comic .q-art:has(.cz) { aspect-ratio: auto; border-radius: 0; overflow: visible; box-shadow: none; transform: none; animation: none;
-  width: 64%; justify-self: center; align-self: center; margin-inline: auto; perspective: 1200px; }
-.ladder-layout .has-art > .q-art[data-style="casino"] { width: min(64%, 336px, calc(28vh * 9 / 7)); }
-@media (max-width: 899px), (orientation: portrait) { .has-art > .q-art[data-style="casino"] { width: min(64%, 290px, calc(26vh * 9 / 7)); } }
-.fr-media.fr-comic .q-art:has(.cz) { width: 64%; height: auto; left: 18%; top: 50%; transform: translateY(-50%); }
+  width: 70.4%; justify-self: center; align-self: center; margin-inline: auto; perspective: 1200px; }
+.ladder-layout .has-art > .q-art[data-style="casino"] { width: min(70.4%, 370px, calc(30.8vh * 9 / 7)); }
+@media (max-width: 899px), (orientation: portrait) { .has-art > .q-art[data-style="casino"] { width: min(70.4%, 319px, calc(28.6vh * 9 / 7)); } }
+.fr-media.fr-comic .q-art:has(.cz) { width: 70.4%; height: auto; left: 14.8%; top: 50%; transform: translateY(-50%); }
 .cz svg { display: block; width: 100%; height: auto; overflow: visible; }
 .cz .tw { animation: czTw 1.6s ease-in-out infinite; transform-box: fill-box; }
 .cz .tw:nth-of-type(2n) { animation-delay: .5s; } .cz .tw:nth-of-type(3n) { animation-delay: 1s; }
