@@ -1,5 +1,6 @@
 // Close Call: 8 number questions. Slide to your guess. Spot on = 100, falling away to 0 at the question's tolerance.
-import { h, shuffle, lifecycle, tens, timerBar } from "../lib/util.js";
+import { h, lifecycle, tens, timerBar } from "../lib/util.js";
+import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
@@ -25,7 +26,7 @@ export default async function play(root, game) {
   const party = isParty(players);
   const MS = 30_000;
   players.forEach((p) => (p.bulls = 0));
-  const deck = shuffle(ESTIMATES).slice(0, ROUNDS);
+  const deck = deal("close", ESTIMATES, ROUNDS);
   scoreHud(ui, players);
 
   for (let i = 0; i < deck.length && life.alive; i++) {

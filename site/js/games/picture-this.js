@@ -1,6 +1,7 @@
 // Picture This: a picture sits under 16 tiles that clear one by one. Answer early for more points (up to 160 a round).
 // Party: everyone locks in on their phone; your points depend on how many tiles were left when you locked in.
 import { h, shuffle, countdown, lifecycle, tens } from "../lib/util.js";
+import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
@@ -19,7 +20,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   const players = gamePlayers();
   const party = isParty(players);
-  const deck = shuffle(PICTURES).slice(0, ROUNDS);
+  const deck = deal("pic", PICTURES, ROUNDS, (x) => x.a);
   scoreHud(ui, players);
 
   for (let i = 0; i < deck.length && life.alive; i++) {

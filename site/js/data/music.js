@@ -1,3 +1,4 @@
+// Every question here needs its own drawing in lib/qpics.js (keyed by its exact text); tests/pictures.mjs checks it.
 // Sound Check extras. Multiple-choice music questions come from questions.js (subject "music").
 
 // Name the Decade: song or music moment -> decade it came out.

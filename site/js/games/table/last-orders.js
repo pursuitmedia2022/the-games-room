@@ -1,6 +1,7 @@
 // Last Orders: a pub quiz with pub rules. Four rounds of five questions; get one wrong, take a sip.
 // Right answers score 10 plus up to 20 for speed.
-import { h, lifecycle, shuffle, timerBar, tens } from "../../lib/util.js";
+import { h, lifecycle, timerBar, tens } from "../../lib/util.js";
+import { deal } from "../../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../../lib/party.js";
 import { choiceRound } from "../../lib/rounds.js";
@@ -27,7 +28,7 @@ export default async function play(root, game) {
     ui.body.replaceChildren(h("div", { class: "panel tg-center" }, h("div", { class: "tg-lbl" }, `Round ${r + 1} of ${ROUNDS.length}`), h("p", { class: "tg-big" }, subjectName(sub))));
     phoneWait(`Round ${r + 1}: ${subjectName(sub)}`);
     await wait(2200);
-    const qs = shuffle(bank(sub)).slice(0, PER);
+    const qs = deal("q", bank(sub), PER);
     for (let i = 0; i < qs.length && life.alive; i++) {
       ui.hud("Round", `${r + 1} · Q${i + 1}`);
       const bar = timerBar();
