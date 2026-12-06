@@ -95,7 +95,26 @@ const checkers = [
  card("J","d", `<svg width="150" height="120" viewBox="0 0 150 120"><circle cx="52" cy="66" r="44" fill="#1b1a1c" stroke="url(#gd)" stroke-width="3.5"/><circle cx="98" cy="54" r="44" fill="#c8102e" stroke="url(#gd)" stroke-width="3.5"/><path d="M78 66 l-4 -24 l13 11 l11 -17 l11 17 l13 -11 l-4 24 z" fill="none" stroke="url(#gd)" stroke-width="3.2" stroke-linejoin="round"/></svg><div class="gold" style="font-family:Bungee, sans-serif;font-size:48px;letter-spacing:.04em;margin-top:6px">CHECKERS</div>`, "Checkers J", "Bungee: blocky arcade sign."),
  card("K","c", `<svg width="150" height="120" viewBox="0 0 150 120"><circle cx="52" cy="66" r="44" fill="#1b1a1c" stroke="url(#gd)" stroke-width="3.5"/><circle cx="98" cy="54" r="44" fill="#c8102e" stroke="url(#gd)" stroke-width="3.5"/><path d="M78 66 l-4 -24 l13 11 l11 -17 l11 17 l13 -11 l-4 24 z" fill="none" stroke="url(#gd)" stroke-width="3.2" stroke-linejoin="round"/></svg><div class="gold" style="font-family:Oswald, sans-serif;font-weight:700;font-size:64px;letter-spacing:.1em;margin-top:6px">CHECKERS</div>`, "Checkers K", "Oswald Bold: tall and condensed."),
 ];
-const sheets = { checkers: ["Checkers", "Same icon, more lettering ideas", checkers],  classic: ["Classic Games", "Gold serif family to match the Classic hub logo", classic], casino: ["Casino Games", "Black, gold and red Vegas family to match the new Casino sign", casino], drinking: ["Drinking Games", "Neon bar-sign family to match the Drinking hub logo", drinking] };
+
+const PIPS = [[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
+const die = (x, y, n, size, rot, face, pip, extra="") => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" rx="${size*.2}" fill="${face}" ${extra}/>${PIPS[n].map(([a,b])=>`<circle cx="${a*size*.25}" cy="${b*size*.25}" r="${size*.1}" fill="${typeof pip==="function"?pip(a,b):pip}"/>`).join("")}</g>`;
+const ROW = `<svg width="250" height="70" viewBox="0 0 250 70">${[0,1,2,3,4].map(i=>die(28+i*48, i%2?36:28, i+1, 40, (i-2)*6, "#f6efe0", i===4?"#c8102e":"#111")).join("")}</svg>`;
+const ONE = `<svg width="130" height="130" viewBox="0 0 130 130">${die(65,65,5,96,-8,"#f6efe0",(a,b)=>a===0&&b===0?"#c8102e":"#111")}</svg>`;
+const TWO = `<svg width="180" height="120" viewBox="0 0 180 120">${die(62,66,5,74,-14,"#f6efe0","#111")}${die(122,52,5,74,12,"#c8102e","#fff", 'stroke="url(#gd)" stroke-width="3"')}</svg>`;
+const GOLD = `<svg width="130" height="130" viewBox="0 0 130 130"><g transform="translate(65 65) rotate(-8)"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="none" stroke="url(#gd)" stroke-width="4"/>${PIPS[5].map(([a,b])=>`<circle cx="${a*24}" cy="${b*24}" r="8" fill="none" stroke="url(#gd)" stroke-width="3.5"/>`).join("")}</g></svg>`;
+const PYR = `<svg width="190" height="130" viewBox="0 0 190 130">${die(45,95,4,50,-6,"#f6efe0","#111")}${die(95,97,5,50,3,"#f6efe0","#111")}${die(145,95,6,50,8,"#f6efe0","#111")}${die(70,48,2,50,-4,"#f6efe0","#111")}${die(120,46,5,50,6,"#c8102e","#fff")}</svg>`;
+const FD = (font, size, ls) => `<div class="gold" style="font-family:${font};font-size:${size}px;letter-spacing:${ls};margin-top:8px">FIVE DICE</div>`;
+const fivedice = [
+ card("L","h", ROW + FD("Righteous, sans-serif",56,".06em"), "Five Dice L", "Same dice, Righteous lettering (matches Checkers)."),
+ card("M","s", ROW + FD("'Archivo Black', sans-serif",48,".06em"), "Five Dice M", "Same dice, Archivo Black."),
+ card("N","d", ROW + FD("'Alfa Slab One', serif",50,".04em"), "Five Dice N", "Same dice, Alfa Slab One."),
+ card("O","c", ROW + FD("'Lilita One', sans-serif",58,".05em"), "Five Dice O", "Same dice, Lilita One."),
+ card("P","h", ONE + FD("Righteous, sans-serif",56,".06em"), "Five Dice P", "One big die showing five, red centre pip."),
+ card("Q","s", TWO + FD("Righteous, sans-serif",56,".06em"), "Five Dice Q", "Two tumbling dice, ivory and red."),
+ card("R","d", GOLD + FD("Fraunces, serif;font-weight:900",54,".04em"), "Five Dice R", "Thin gold outline die, like the Chess pieces."),
+ card("S","c", PYR + FD("Bungee, sans-serif",44,".04em"), "Five Dice S", "Five dice stacked in a little pyramid."),
+];
+const sheets = { fivedice: ["Five Dice", "New lettering, and a few new dice ideas", fivedice],  checkers: ["Checkers", "Same icon, more lettering ideas", checkers],  classic: ["Classic Games", "Gold serif family to match the Classic hub logo", classic], casino: ["Casino Games", "Black, gold and red Vegas family to match the new Casino sign", casino], drinking: ["Drinking Games", "Neon bar-sign family to match the Drinking hub logo", drinking] };
 const k = new URLSearchParams(location.search).get("s") || "classic";
 const [t, s, cards] = sheets[k];
 if (new URLSearchParams(location.search).has("export")) document.body.classList.add("export");
