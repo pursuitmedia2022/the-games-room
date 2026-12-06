@@ -1,6 +1,7 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
 import { answerChip } from "./chips.js";
+import { railHud } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
@@ -25,6 +26,7 @@ export function shell(root, game) {
       h("h2", {}, game.name),
       hud),
     body);
+  railHud(hud); // wide screens: Round / Score sit on the table rail along the bottom
   const pills = {};
   return {
     body,

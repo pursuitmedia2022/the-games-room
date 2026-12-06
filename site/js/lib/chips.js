@@ -18,7 +18,8 @@ export function playerChipSvg(color, icon) {
   return chipSvg(fill, t);
 }
 
-/* Answer chips: A spade (black), B heart (red), C diamond (blue), D club (green) - a four-colour deck. */
+/* Answer chips: A black, B red, C blue, D green (four-colour deck). Kevin 2026-12-06: letter only, no suit pip,
+   in the same Open Sans 700 as the rail captions (37/100 of the chip = 26px on a 70px chip). */
 export const ANSWER_COLORS = ["#1c1c22", "#e0262f", "#1f6fe5", "#18a04a"];
 const PIPS = [
   '<path d="M50 22 C42 34 28 40 28 52 C28 61 36 66 44 62 C43 68 40 72 37 75 L63 75 C60 72 57 68 56 62 C64 66 72 61 72 52 C72 40 58 34 50 22Z"/>',
@@ -30,7 +31,7 @@ export const SUITS = ["spade", "heart", "diamond", "club"];
 /** The chip for answer i (0 = A). Past D the colours and suits repeat with the next letters. */
 export function answerChipSvg(i) {
   const k = i % 4, L = "ABCDEFGH"[i] || "";
-  return chipSvg(ANSWER_COLORS[k], `<text x="50" y="45" text-anchor="middle" dominant-baseline="central" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="32" fill="#fff">${L}</text><g transform="translate(50 68) scale(.24) translate(-50 -49)" fill="#fff">${PIPS[k]}</g>`);
+  return chipSvg(ANSWER_COLORS[k], `<text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="'Open Sans', Arial, sans-serif" font-weight="700" font-size="37" fill="#fff">${L}</text>`);
 }
 /** Answer chip as an element (span.achip), for answer buttons on the TV and phones. */
 export function answerChip(i, cls = "achip") {

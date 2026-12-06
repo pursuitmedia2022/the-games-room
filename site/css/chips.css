@@ -70,3 +70,34 @@ html.tv .pill b { font-size: 1.3rem; } html.tv .pill small { font-size: .7rem; }
 /* Every phone sits on the felt now, trivia included (one phone look). */
 body.phone { background: radial-gradient(ellipse 120% 80% at 50% 35%, #17663f, #0b3b25 60%, #062417) fixed; background-color: #0b3a24; }
 body.phone .phone-top { border-bottom-color: rgba(255,255,255,.12); }
+
+/* ---- the table rail (lib/rail.js, Kevin 2026-12-06, Motive's style): one gold line curving down into the bottom corners;
+   round/score left, the subject printed on the felt in the middle, the timer ring right, all in the same gold lettering ---- */
+:root { --rail-font: 700 clamp(15px, 1.36vw, 26px)/1 "Open Sans", Arial, sans-serif; --rail-h: clamp(130px, 21vh, 240px); }
+.grail { position: fixed; left: 0; right: 0; bottom: 0; height: var(--rail-h); z-index: 30; pointer-events: none; }
+.grail-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grail-l, .grail-m, .grail-r { position: absolute; bottom: 28%; display: flex; align-items: center; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.grail-l { left: 7.5vw; gap: 2.4em; }
+.grail-m { left: 0; right: 0; justify-content: center; gap: .7em; }
+.grail-icon { margin: -.3em 0; }
+.grail-icon svg { width: 1.6em; height: 1.6em; display: block; }
+.grail-r { right: 7.5vw; width: 3.2em; height: 3.2em; justify-content: center; transform: translateY(1.1em); opacity: 0; transition: opacity .3s; }
+.grail-r.on { opacity: 1; }
+.grail-r svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grail-r b { position: relative; letter-spacing: 0; font-weight: 700; }
+.grail-r.low .arc { stroke: #f08a7a; } .grail-r.low b { color: #f08a7a; }
+.grail .hud { flex-wrap: nowrap; gap: 2.4em; }
+.grail .pill { letter-spacing: inherit; display: inline-flex; flex-direction: row; align-items: baseline; gap: .7em; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; font: inherit; }
+.grail .pill small, .grail .pill b, html.tv .grail .pill small, html.tv .grail .pill b { font: inherit; letter-spacing: inherit; text-transform: uppercase; color: #e2c07f; }
+.grail .pill.hot b { text-shadow: 0 0 12px rgba(240,217,168,.7); }
+body.has-rail main { padding-bottom: calc(var(--rail-h) * .72); }
+body.has-rail .hdr-badge { display: none; }
+body.has-rail.hdr-badged main .meta .cat-badge { display: none; }
+body.has-rail main .timer { display: none; }
+body.has-rail .ladder { bottom: calc(var(--rail-h) * .7); }
+body.globby .grail, body:not(.ingame) .grail { display: none; }
+/* the question line and the leaderboard heading use the rail's lettering */
+body.has-rail main .meta, body.has-rail .ladder::before { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+/* card and casino tables are taller, so their rail is a slimmer strip along the very bottom */
+body.tablegame { --rail-h: clamp(100px, 13vh, 150px); }
+body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bottom: 22%; }
