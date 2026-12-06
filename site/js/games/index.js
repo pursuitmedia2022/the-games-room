@@ -39,7 +39,6 @@ const T = (id, name, hub, kind, players, blurb) => ({ id, name, hub, kind, playe
 GAMES.push(
   T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · solo or party", "1–6", "Roll five dice three times a turn and fill your score card."),
-  T("crazy-eights", "Crazy Eights", "classic", "Card game · solo or party", "1–6", "Match the suit or the number, eights are wild, and empty your hand first."),
   T("broadside", "Broadside", "classic", "Sea battle · solo or two players", "1–2", "Hide your fleet, then take turns firing. First to sink the other fleet wins."),
   T("motive", "Motive", "classic", "Murder mystery · solo or party", "1–6", "A murder at the Grand Hotel. Work out who did it, with what, and where."),
   T("wordsmith", "Wordsmith", "classic", "Word game · solo or party", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
