@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Capitalism landing pages (concept)</title>
+<!-- Concept (Kevin 2026-12-07): landing on a street opens its own full page. ?s=sale|rent &st=<street> &anim=1
+     Copy into site/ as cap-landing.html to view (needs /js/lib/*). -->
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Oranienbaum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{--s:1px;width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-serif;color:#f7f3ea;background:radial-gradient(ellipse 90% 80% at 50% 42%,#1d6e47 0%,#0e4429 45%,#031b0f 100%)}
+.top{position:absolute;left:40px;top:28px;display:flex;align-items:center;gap:22px;font:300 26px "Open Sans";letter-spacing:.24em}
+.top b{font-weight:700;color:#d9b673}.top i{font-style:normal;border-left:1px solid rgba(226,192,127,.35);padding-left:22px;font-weight:700;color:#fff}
+.lbl{font:700 14px "Open Sans";letter-spacing:.32em;color:#e2c07f;text-transform:uppercase}
+.grid{position:absolute;inset:104px 60px 40px;display:grid;grid-template-columns:360px 1fr 420px;gap:40px;align-items:start}
+.deed{margin-top:110px}.deed svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+.logo{height:172px;margin-top:56px;display:flex;justify-content:center}.logo svg{height:100%;width:auto;max-width:100%}
+.right{margin-top:110px;display:grid;gap:14px;align-content:start}
+.cap{display:flex;align-items:center;gap:14px;padding:7px 24px 7px 7px;border:2px solid rgba(226,192,127,.8);border-radius:99px;background:rgba(14,14,16,.5)}
+.cap .pchip{width:58px;height:58px}.cap .pchip svg{width:100%;height:100%;display:block}
+.cap b{display:block;font:700 21px "Open Sans"}.cap small{display:block;font:700 17px "Open Sans";color:#f6dc9c}
+.cap.on{box-shadow:0 0 0 2px #f6dc9c,0 0 26px rgba(226,192,127,.55);border-color:#f6dc9c}
+.btn{display:block;text-align:center;padding:12px;border-radius:99px;border:2px solid #d9b673;background:linear-gradient(#6b7a3f,#3f4f26);font:700 17px "Open Sans";letter-spacing:.3em;color:#fff3d6}
+.btn.alt{opacity:.75;background:rgba(0,0,0,.2)}
+.big{font:800 26px "Open Sans";letter-spacing:.3em;color:#f7f3ea}
+.arrow{font:300 40px "Open Sans";color:#e2c07f;text-align:center;margin:-4px 0}
+/* the For Sale sign: post + arm, board hangs on two hooks and swings */
+#rise{position:absolute;left:560px;bottom:0;width:520px;height:520px;transform-origin:50% 100%}
+.sway{position:absolute;inset:0;transform-origin:18% 100%}
+.hang{position:absolute;left:96px;top:58px;width:400px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite}
+@keyframes swing{0%,100%{rotate:-2.4deg}50%{rotate:2.4deg}}
+.board{position:absolute;left:0;top:34px;width:400px;height:300px;border-radius:14px;background:linear-gradient(135deg,#fbf5e6,#f1e6cb 60%,#e4d5b2);box-shadow:0 22px 30px rgba(0,0,0,.45);overflow:hidden;display:grid;grid-template-rows:96px 1fr;justify-items:center}
+.band{width:100%;background:#c8243a;display:grid;place-items:center;font:800 54px "Open Sans";letter-spacing:.14em;color:#fbf5e6;padding-left:.14em}
+.inner{display:grid;justify-items:center;align-content:center;gap:2px;padding-bottom:8px}
+.amt{font:400 104px/1 "Oranienbaum";color:#1a130a}
+.agent{font:700 13px "Open Sans";letter-spacing:.3em;color:#a8802f}
+/* rent: an ivory bill slides up, tilted, then PAID stamp */
+#bill{position:absolute;left:590px;bottom:0;width:400px;height:470px;transform-origin:50% 100%;rotate:-5deg}
+.billsway{position:absolute;inset:0;transform-origin:50% 100%;animation:sway2 2.8s ease-in-out infinite}
+@keyframes sway2{0%,100%{rotate:-1deg}50%{rotate:1.2deg}}
+.slip{position:absolute;inset:0 0 -40px;background:linear-gradient(135deg,#fbf5e6,#f1e6cb 60%,#e4d5b2);border-radius:14px 14px 0 0;box-shadow:0 22px 30px rgba(0,0,0,.45);display:grid;justify-items:center;align-content:start;padding:34px 36px 0;gap:8px}
+.slip .hd{font:800 34px "Open Sans";letter-spacing:.26em;color:#c8243a;padding-left:.26em}
+.slip .rule{width:100%;border-top:2px dashed rgba(26,19,10,.25);margin:6px 0}
+.who{display:flex;align-items:center;gap:14px;font:700 15px "Open Sans";letter-spacing:.16em;color:#5b4a2e}
+.who .pchip{width:64px;height:64px}.who .pchip svg{width:100%;height:100%;display:block}
+.who span{font:300 34px "Open Sans";color:#a8802f}
+.small{font:600 13px "Open Sans";letter-spacing:.2em;color:#8a7350;text-transform:uppercase;text-align:center}
+.stamp{position:absolute;left:50%;top:205px;translate:-50% -50%;rotate:-14deg;padding:6px 26px;border:6px solid #1f8a5e;border-radius:12px;font:800 64px "Open Sans";letter-spacing:.12em;color:#1f8a5e;background:rgba(251,245,230,.6);opacity:0;scale:2.4}
+.stamp.on{opacity:.92;scale:1;transition:scale .22s cubic-bezier(.3,1.6,.5,1),opacity .12s}
+.stamp.red{border-color:#c8243a;color:#c8243a}
+</style></head><body>
+<script type="module">
+import { SPACES, deedSvg, rents, money } from "/js/lib/capart.js";
+import { chipEl, ICONS } from "/js/lib/players.js";
+import { loadLogos, streetLogo } from "/js/lib/caplogos.js";
+await loadLogos(); await document.fonts.load("40px Oranienbaum");
+const q = new URLSearchParams(location.search), v = q.get("s") || "sale", N = q.get("st") || "Velvet Rope Row", anim = q.get("anim") === "1";
+const i = SPACES.findIndex((s) => s.name === N), S = SPACES[i];
+const P = [["Ann", "--p1", 3], ["Bea", "--p2", 9]].map(([name, color, k], j) => ({ id: "p" + j, name, color, icon: ICONS[k].id }));
+const cap = (p, sub, cls = "") => `<div class="cap ${cls}">${chipEl(p).outerHTML}<div><b>${p.name}</b><small>${sub}</small></div></div>`;
+let html = `<div class="top"><span>THE <b>GAMES ROOM</b></span><i>CAPITALISM</i></div>`;
+if (v === "sale") {
+  html += `<div class="grid"><div class="deed">${deedSvg(i)}</div><div class="logo">${streetLogo(N)}</div>
+    <div class="right"><div class="big" style="margin-bottom:18px">ANN LANDED</div>${cap(P[0], "$1,320K", "on")}<div style="height:12px"></div>
+      <span class="btn">BUY IT · ${money(S.price)}</span><span class="btn alt">AUCTION IT</span></div></div>
+  <div id="rise"><div class="sway"><svg viewBox="0 0 520 520" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))">
+      <rect x="78" y="20" width="18" height="520" rx="4" fill="#e2c07f"/><rect x="78" y="40" width="440" height="16" rx="4" fill="#e2c07f"/><circle cx="87" cy="20" r="14" fill="#e2c07f"/></svg>
+    <div class="hang"><svg viewBox="0 0 400 40" style="position:absolute;left:0;top:0;width:400px;height:40px;overflow:visible"><path d="M70 0 V36 M330 0 V36" stroke="#cfc4a8" stroke-width="4" stroke-dasharray="6 4"/></svg>
+      <div class="board"><div class="band">FOR SALE</div><div class="inner"><div class="amt">${money(S.price)}</div><div class="agent">GREEDWICH REALTY · NO TIMEWASTERS</div></div></div></div></div></div>`;
+} else {
+  const due = rents(S.price)[0] * 2;
+  html += `<div class="grid"><div class="deed">${deedSvg(i, { rentOn: 0 })}</div><div class="logo">${streetLogo(N)}</div>
+    <div class="right"><div class="big" style="margin-bottom:18px">RENT DAY</div>${cap(P[0], "$1,320K → pays")}<div class="arrow">↓</div>${cap(P[1], "Owner · whole district", "on")}</div></div>
+  <div id="bill"><div class="billsway"><div class="slip"><div class="hd">RENT DUE</div><div class="small">${N} · whole district, rent doubled</div><div class="rule"></div>
+    <div class="amt">${money(due)}</div><div class="rule"></div>
+    <div class="who">${chipEl(P[0]).outerHTML}<span>→</span>${chipEl(P[1]).outerHTML}</div><div class="small">Payable immediately. No excuses.</div></div>
+    <div class="stamp" id="stamp">PAID</div></div></div>`;
+}
+document.body.insertAdjacentHTML("beforeend", html);
+const el = document.getElementById(v === "sale" ? "rise" : "bill");
+const up = () => el.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 760, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
+if (anim) { el.style.transform = "translateY(110%)"; setTimeout(up, 500); if (v === "rent") setTimeout(() => document.getElementById("stamp").classList.add("on"), 3200); }
+else if (v === "rent" && q.get("paid") === "1") document.getElementById("stamp").classList.add("on");
+document.body.dataset.ready = 1;
+</script></body></html>
