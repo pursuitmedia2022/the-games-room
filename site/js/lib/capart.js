@@ -125,7 +125,7 @@ export function setBoardShape(ratio) {
 // "tint" = "end" plus the whole tile washed with the colour at 15%.
 export let TILE = "tint"; // Kevin picked B (2026-12-06)
 export const setTile = (t) => { TILE = t; };
-export let FRAME = true; // the gold line round the whole board
+export let FRAME = false; // the gold line round the whole board (Kevin: off)
 export const setFrame = (on) => { FRAME = on; };
 // a band across one end of a tile, its outer corners rounded to match the tile
 function endBand(x, y, w, h, side, col, t = 15, r = 5) {
