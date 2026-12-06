@@ -121,6 +121,19 @@ export function setBoardShape(ratio) {
   return (BW + 16) / (BH + 16);
 }
 
+// Tile colour style (concepts for Kevin): "inset" bar (live), "end" = the colour fills the end of the tile edge to edge,
+// "tint" = "end" plus the whole tile washed with the colour at 15%.
+export let TILE = "inset";
+export const setTile = (t) => { TILE = t; };
+// a band across one end of a tile, its outer corners rounded to match the tile
+function endBand(x, y, w, h, side, col, t = 15, r = 5) {
+  const X = x + 2, Y = y + 2, W = w - 4, H = h - 4;
+  if (side === "top") return `<path d="M${X} ${Y + H - t} h${W} v${t - r} a${r} ${r} 0 0 1 ${-r} ${r} h${-(W - 2 * r)} a${r} ${r} 0 0 1 ${-r} ${-r}z" fill="${col}"/>`;
+  if (side === "bottom") return `<path d="M${X} ${Y + t} h${W} v${-(t - r)} a${r} ${r} 0 0 0 ${-r} ${-r} h${-(W - 2 * r)} a${r} ${r} 0 0 0 ${-r} ${r}z" fill="${col}"/>`;
+  if (side === "right") return `<path d="M${X + t} ${Y} v${H} h${-(t - r)} a${r} ${r} 0 0 1 ${-r} ${-r} v${-(H - 2 * r)} a${r} ${r} 0 0 1 ${r} ${-r}z" fill="${col}"/>`;
+  return `<path d="M${X + W - t} ${Y} v${H} h${t - r} a${r} ${r} 0 0 0 ${r} ${-r} v${-(H - 2 * r)} a${r} ${r} 0 0 0 ${-r} ${-r}z" fill="${col}"/>`;
+}
+
 /** Where a piece stands for space i (on the inner edge of the road), as % of the board, nudged per player slot k. */
 export function spot(i, k = 0, n = 1) {
   const [x, y, w, h, side] = RECTS[i];
@@ -156,10 +169,13 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   }
   if (k === "st") {
     const col = DISTRICTS[s.d].c;
+    if (TILE !== "inset") { if (TILE === "tint") g += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="5" fill="${col}" fill-opacity=".15"/>`; g += endBand(x, y, w, h, side, col); }
+    else {
     if (side === "top") g += `<rect x="${x + 6}" y="${y + h - 16}" width="${w - 12}" height="9" rx="2" fill="${col}"/>`;
     if (side === "bottom") g += `<rect x="${x + 6}" y="${y + 7}" width="${w - 12}" height="9" rx="2" fill="${col}"/>`;
     if (side === "right") g += `<rect x="${x + 7}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
     if (side === "left") g += `<rect x="${x + w - 15}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
+    }
     const tx = side === "right" ? x + 22 + (w - 30) / 2 - 4 : side === "left" ? x + (w - 20) / 2 : cx;
     const lines = wrap(s.name, sideways ? 14 : 11);
     const ty = side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4;
