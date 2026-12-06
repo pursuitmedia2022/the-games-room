@@ -195,12 +195,13 @@ function phones() {
 }
 
 function logos2() {
-  const v = (dial, gap, jy = 0) => `<div style="display:grid;justify-items:center"><div style="font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div><div class="gold-t" style="font:900 82px/1 'Big Shoulders Display';letter-spacing:.06em;padding-left:.06em;margin-top:8px">INSIDE</div><div style="display:flex;align-items:center;margin-top:${(dial - 96) / -4 + 2}px"><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-right:${gap}px">J</span><svg width="${dial}" height="${dial}" viewBox="0 0 100 100" fill="none" stroke="url(#gd)" stroke-width="${5.5 * 74 / dial + .4}" stroke-linecap="round">${IC.vault}</svg><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-left:${gap}px">B</span></div></div>`;
+  const v = logos2.v = (dial, gap, jy = 0) => `<div style="display:grid;justify-items:center"><div style="font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div><div class="gold-t" style="font:900 82px/1 'Big Shoulders Display';letter-spacing:.06em;padding-left:.06em;margin-top:8px">INSIDE</div><div style="display:flex;align-items:center;margin-top:${(dial - 96) / -4 + 2 + jy}px"><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-right:${gap}px">J</span><svg width="${dial}" height="${dial}" viewBox="0 0 100 100" fill="none" stroke="url(#gd)" stroke-width="${5.5 * 74 / dial + .4}" stroke-linecap="round">${IC.vault}</svg><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-left:${gap}px">B</span></div></div>`;
   return `<div class="felt mob sheet"><h1>The Inside Job · logo 1B, bigger dial</h1><p class="sub">The safe dial is bigger and J and B are pulled in to it. Three sizes.</p>
   <div style="display:flex;gap:44px;margin-top:10px">${lcard(v(74, 6), "Before", "Last round's 1B")}${lcard(v(100, 0), "A · Bigger", "Dial a little taller than the letters", false)}${lcard(v(118, -4), "B · Bigger still", "Dial well above the letters, J and B tucked in", true)}${lcard(v(136, -10), "C · Biggest", "Dial dominates, letters just touch the ring")}</div></div>`;
 }
 
-const R = { logos, logos2, tv, phones, "ph-role": phRole, "ph-vote": phVote, "ph-boss": phBoss, "ph-dealer": phDealer, "ph-power": phPower };
+function logoFinal() { return `<div class="felt mob sheet" style="width:900px"><h1>The Inside Job · logo</h1><p class="sub">Dial B, with JOB moved up a little closer to INSIDE.</p><div style="display:flex;gap:44px;margin-top:10px">${lcard(logos2.v(118, -4), "Before", "Dial B as last shown")}${lcard(logos2.v(118, -4, -9), "Now", "JOB raised a little", true)}</div></div>`; }
+const R = { logos, logos2, final: () => (logos2(), logoFinal()), tv, phones, "ph-role": phRole, "ph-vote": phVote, "ph-boss": phBoss, "ph-dealer": phDealer, "ph-power": phPower };
 document.getElementById("out").innerHTML = defs + R[V]();
 document.fonts.ready.then(() => document.body.dataset.ready = 1);
 </script></body></html>
