@@ -34,6 +34,13 @@ export default {
       url.hostname = "www.thegamesroom.online";
       return Response.redirect(url.toString(), 301);
     }
+    // Old address: send web browsers (e.g. The Collection's Games button, ?from=collection kept) to the
+    // new domain. The API and the older TV/Windows apps (their own user agents) keep using it as before.
+    if (url.hostname === "the-games-room.thecollection.workers.dev" && req.method === "GET" && !p.startsWith("/api/")
+        && !/TheGamesRoom(TV|Desktop)/.test(req.headers.get("user-agent") || "")) {
+      url.hostname = "www.thegamesroom.online";
+      return Response.redirect(url.toString(), 302);
+    }
 
     if (p === "/api/health") return json({ ok: true });
 
