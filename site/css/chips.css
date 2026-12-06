@@ -5,15 +5,15 @@
 /* ---- player chip + plate ---- */
 /* Kevin 2026-12-06 picked "one capsule": the plate is as tall as the chip and one gold line wraps chip and name together. */
 .who { --ring: var(--gold); position: relative; display: inline-flex; align-items: center; gap: .55em; height: 2.6em; padding: 0 1.15em 0 .22em;
-  border-radius: 99px; background: rgba(14,14,16,.5); color: var(--text); border: 2px solid var(--ring);
+  border-radius: 99px; background: rgba(0,0,0,.18); color: var(--text); border: 2px solid var(--ring);
   font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
 .who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; }
 .who .pchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
 .who .pts { font-weight: 800; color: var(--gold-2); }
-.who.in { --ring: #f0d9a8; background: rgba(14,14,16,.5); color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
-.who.good { --ring: #2fbf7a; background: rgba(14,14,16,.5); color: var(--text); }
-.who.bad { --ring: #e0505f; background: rgba(14,14,16,.5); color: rgba(255,255,255,.6); }
+.who.in { --ring: #f0d9a8; background: rgba(0,0,0,.18); color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
+.who.good { --ring: #2fbf7a; background: rgba(0,0,0,.18); color: var(--text); }
+.who.bad { --ring: #e0505f; background: rgba(0,0,0,.18); color: rgba(255,255,255,.6); }
 .who.bad .pchip svg { filter: grayscale(.7) brightness(.8); }
 .who.away { opacity: .45; } .who.away .pchip svg { filter: grayscale(1); }
 .who .mark { display: grid; place-items: center; width: 1.45em; height: 1.45em; margin-left: auto; margin-right: -.6em; border-radius: 50%; font-size: .95em; color: #fff; }
@@ -162,3 +162,26 @@ body.tablegame .grail-next { bottom: 22%; }
 body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
 body.has-rail .rung .sc { letter-spacing: .08em; }
 body.has-rail main .round-line { margin-bottom: 4px; }
+/* Kevin 2026-12-06: games with their own table rail (Broadside, Motive, Wordsmith, The Inside Job) show ONE rail line, not two */
+body:has(.c3-rail) .c3-rail .c3-line { display: none; } /* keep the shared rail's line (the top one) */
+body:has(.c3-rail) .grail > :not(.grail-line) { display: none; } /* the game's own rail keeps its captions */
+/* ---- phone menu (play.js openMenu) and the TV's pause veil (party.js setPaused), Kevin 2026-12-06 ---- */
+.me-chip.menu-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(14,14,16,.5) !important; box-shadow: none; border: 2px solid #d4b07a; color: #e2c07f; max-width: none; }
+.me-chip.menu-btn svg { width: 26px; height: 26px; }
+.menu-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; animation: mfade .2s both; }
+@keyframes mfade { from { opacity: 0; } }
+.menu-card { width: min(520px, 100%); background: #0b2a1c; border-top: 2px solid #d4b07a; border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 14px; animation: mup .25s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes mup { from { transform: translateY(100%); } }
+.menu-me { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(212,176,122,.25); }
+.menu-me .pchip { width: 56px; height: 56px; display: block; } .menu-me .pchip svg { width: 100%; height: 100%; display: block; }
+.menu-me b { display: block; font-size: 1.25rem; color: #f3ead6; } .menu-me small { font: 700 .75rem "Open Sans"; letter-spacing: .24em; text-transform: uppercase; color: #d4b07a; }
+.menu-list { display: grid; gap: 10px; }
+.menu-item { display: grid; gap: 3px; text-align: left; padding: 15px 18px; border-radius: 14px; border: 1.5px solid rgba(212,176,122,.45); background: rgba(0,0,0,.18); color: #f3ead6; font: 700 1.05rem "Open Sans", sans-serif; }
+.menu-item small { font-weight: 600; font-size: .8rem; color: rgba(243,234,214,.6); }
+.menu-item:active { background: rgba(212,176,122,.15); }
+.menu-card > .btn { justify-self: stretch; }
+body.tv-paused #pad::before { content: "Game paused"; display: block; text-align: center; padding: 10px; margin-bottom: 8px; font: 700 .85rem "Open Sans"; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; border-bottom: 1px solid rgba(212,176,122,.4); }
+.pause-veil { position: fixed; inset: 0; z-index: 500; background: rgba(4,14,9,.82); display: grid; place-items: center; animation: mfade .25s both; }
+.pv-in { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.pv-lbl { font: 800 clamp(48px, 7vw, 120px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em; }
+.pv-in p { margin: 0; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: rgba(243,234,214,.8); }

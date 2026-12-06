@@ -34,15 +34,18 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const tens = (n) => Math.max(0, Math.round(n / 10) * 10);
 
 /** Shared clock for the table rail's timer ring: the latest countdown's time left, and a hook timer bars report to. */
-export const clock = { left: 0, onBar: null };
+export const clock = { left: 0, onBar: null, paused: false }; // paused: a phone paused the game (party.js)
 
 /** Countdown that calls onTick(remainingMs) and onDone(). Returns { stop, add(ms), left() }. */
 export function countdown(ms, onTick, onDone) {
   let end = performance.now() + ms;
   let stopped = false;
-  let raf;
+  let raf, last = performance.now();
   const loop = () => {
     if (stopped) return;
+    const now = performance.now();
+    if (clock.paused) end += now - last; // the clock stands still while the game is paused
+    last = now;
     const left = Math.max(0, end - performance.now());
     clock.left = left;
     onTick && onTick(left);

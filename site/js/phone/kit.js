@@ -1,6 +1,6 @@
 // Phone controller toolkit: haptics, little sounds, drag gestures and the ring clock.
 // Animations here always play (Kevin wants them even with reduced motion switched on).
-import { h, countdown } from "../lib/util.js";
+import { h, countdown, getPref } from "../lib/util.js";
 
 /* ---------- Feel: buzz + click ---------- */
 let ac = null;
@@ -12,6 +12,7 @@ const audio = () => {
 window.addEventListener("pointerdown", () => audio(), { once: true, capture: true });
 
 function tone(freq, dur = 0.06, { type = "sine", vol = 0.18, slide = 0, delay = 0 } = {}) {
+  if (getPref("phone-sound", "1") === "0") return; // phone menu: Phone sounds Off
   const a = audio(); if (!a) return;
   const t = a.currentTime + delay;
   const o = a.createOscillator(), g = a.createGain();
