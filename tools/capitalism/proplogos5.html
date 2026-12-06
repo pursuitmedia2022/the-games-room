@@ -30,6 +30,7 @@ body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-seri
 .side{position:absolute;left:1210px;right:40px;top:100px;display:grid;gap:18px}
 .fade{opacity:.35}
 .fadein{animation:none}
+@keyframes padUp{from{transform:translateY(110%)}to{transform:none}}
 </style></head><body>
 <script type="module">
 import { SPACES, DISTRICTS, rents, money, floorCost, FLOOR_LABEL, boardSvg, setTile, setFrame, setBoardShape } from "/js/lib/capart.js";
@@ -132,12 +133,18 @@ if (v === "sheet") {
   <div class="side"><div class="lbl" style="font-size:18px">${land ? "ANN ROLLED" : "ANN'S TURN"}</div>
   <div class="hint" style="margin-top:40px">${land ? "When Ann lands on a street, its logo fades in where the welcome sign sits, with the deed under it. It fades back to the welcome sign when the turn ends." : "Normal turn: the welcome sign in the middle of the board."}</div></div>`;
 } else if (v === "auction") {
-  html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:center;padding:0 20px">
-    <div class="deed">${deed(N)}</div>
-    <div style="text-align:center;min-width:0"><div class="lg" style="height:215px;width:100%;margin:0 auto 22px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
-      <div style="font:700 96px/1 'Open Sans';color:#f6dc9c;margin:12px 0 20px">$240K</div>${cap(P[1], "", "on")}
-      <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px">${ring(8)}<span style="font:800 28px 'Open Sans';letter-spacing:.32em">GOING ONCE…</span></div></div>
-    <div style="display:grid;gap:14px"><div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>`;
+  /* Kevin: top bid + leader's badge on an auction paddle that rises from the bottom; going once sits above the bidder list. */
+  const paddle = `<div style="position:absolute;left:592px;width:360px;top:440px;bottom:0;display:grid;justify-items:center;align-content:start;animation:padUp .6s cubic-bezier(.2,1.3,.4,1) both">
+      <div style="width:360px;height:360px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fbf4e2,#efe3c6 70%,#e2d2ad);box-shadow:0 0 0 7px #e2c07f,0 0 0 9px #7a5520,0 24px 40px rgba(0,0,0,.55);display:grid;align-content:center;justify-items:center;gap:6px;position:relative;z-index:1">
+        <div style="font:800 26px 'Open Sans';letter-spacing:.3em;color:#7a5520;padding-left:.3em">TOP BID</div>
+        <div style="font:800 104px/1 'Open Sans';color:#140f08;letter-spacing:-.01em">$240K</div>
+        <div style="margin-top:10px">${cap(P[1], "", "on").replace('class="cap on"', 'class="cap on" style="background:#14110c"')}</div></div>
+      <div style="width:46px;flex:1;height:200px;margin-top:-6px;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#3b2a12,#6b4a22 40%,#4a3416);box-shadow:inset 0 0 0 2px rgba(226,192,127,.55)"></div></div>`;
+  html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:start;padding:0 20px">
+    <div class="deed" style="margin-top:110px">${deed(N)}</div>
+    <div style="text-align:center;min-width:0"><div class="lg" style="height:215px;width:100%;margin:40px auto 0">${logo(N)}</div></div>
+    <div style="display:grid;gap:14px;margin-top:110px"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px">${ring(8)}<span style="font:800 26px 'Open Sans';letter-spacing:.3em">GOING ONCE…</span></div>
+      <div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>${paddle}`;
 } else if (v === "trade") {
   const A = "Pawnshop Parade", Bn = "Velvet Rope Row";
   html += `${ghost}<div style="position:absolute;inset:100px 50px 36px;display:grid;grid-template-rows:auto 1fr auto;gap:8px">
