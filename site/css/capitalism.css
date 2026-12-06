@@ -376,3 +376,4 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-pop > i { display: none; }
 .cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .02)); line-height: 2; }
 .cap-stack .cap-pop { line-height: 0; }
+.cap-acts .tg-actions { overflow-x: hidden; }
