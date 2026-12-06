@@ -77,7 +77,7 @@ function babble(a, o, t, len = 10, voices = 16, level = 1) {
         const g = a.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(.05, at + .025); g.gain.setValueAtTime(.05, at + d * .6); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
         [[F1, 6, 1], [F2, 9, .5]].forEach(([f, q, m]) => { const b = filt(a, "bandpass", f * (female ? 1.12 : 1), q); const bg = a.createGain(); bg.gain.value = m * 4; x.connect(b); b.connect(bg); bg.connect(g); });
         g.connect(vg); x.start(at); x.stop(at + d + .02);
-        if (Math.random() < .45) burst(a, vg, at - .01, { type: "bandpass", f: 2500 + Math.random() * 3000, q: 1.2, peak: .025, atk: .003, dur: .04 + Math.random() * .03 });
+        if (Math.random() < .45) burst(a, vg, Math.max(0, at - .01), { type: "bandpass", f: 2500 + Math.random() * 3000, q: 1.2, peak: .025, atk: .003, dur: .04 + Math.random() * .03 });
         at += d + Math.random() * .03;
       }
       at += .15 + Math.random() * (Math.random() < .3 ? 1.6 : .5);
@@ -162,7 +162,10 @@ export const SOUNDS = {
     applause(a, o, s + .3, 3.6, 1.8); cheers(a, o, s + .35, 8, 2.8); } },
   // Capitalism
   capDice: { game: "Capitalism", vol: 3, label: "Dice rattle and roll", len: .8, play(a, o, t) { for (let i = 0; i < 8; i++) burst(a, o, t + i * .06 + Math.random() * .03, { type: "bandpass", f: 2600 + Math.random() * 1400, q: 4, peak: .45 - i * .04, atk: .001, dur: .04 }); } },
-  capStep: { game: "Capitalism", vol: 2, label: "Piece steps", len: .2, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 1500, q: 5, peak: .25, atk: .001, dur: .03 }); } },
+  // a wooden piece landing on a board: a hard click with a hollow body knock under it (Kevin)
+  capStep: { game: "Capitalism", vol: 2.2, label: "Piece lands on the board", len: .2, play(a, o, t) { const v = .85 + Math.random() * .3;
+    burst(a, o, t, { type: "bandpass", f: 2600 * v, q: 3, peak: .32, atk: .0008, dur: .028 }); burst(a, o, t, { type: "bandpass", f: 900 * v, q: 6, peak: .22, atk: .001, dur: .06 });
+    tone(a, o, t, { type: "triangle", f: 210 * v, f2: 150 * v, peak: .16, atk: .001, dur: .09 }); } },
   capKaching: { game: "Capitalism", vol: 2.4, label: "Ka-ching (money in)", len: 1.4, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 1200, q: 2, peak: .5, atk: .001, dur: .08 }); bell(a, o, 2093, t + .09, .14, 1.2); bell(a, o, 2637, t + .14, .1, 1); } },
   capCoins: { game: "Capitalism", vol: 2.5, label: "Coins paid out", len: 1, play(a, o, t) { for (let i = 0; i < 6; i++) bell(a, o, 2400 + Math.random() * 1600, t + i * .07 + Math.random() * .03, .05, .3); } },
   capStamp: { game: "Capitalism", vol: 3, label: "Deed stamped (bought)", len: .7, play(a, o, t) { burst(a, o, t, { f: 300, peak: .7, atk: .001, dur: .18 }); burst(a, o, t, { type: "bandpass", f: 1800, q: 1.5, peak: .25, atk: .001, dur: .06 }); } },
