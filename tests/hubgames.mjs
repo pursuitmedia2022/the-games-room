@@ -30,7 +30,7 @@ await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
-async function playOn(id, label, step, limit = 150_000) {
+async function playOn(id, label, step, limit = /^(chess|checkers)$/.test(id) ? 360_000 : 150_000) {
   await tv.goto(`${base}/#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
@@ -133,7 +133,7 @@ for (const id of GAMES) {
     await Promise.all(phones.map(phoneTurn));
     const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
-  }, id === "chess" ? 360_000 : undefined); // random chess can run to the 300-move draw, and each move now animates on the TV
+  }); // random chess and checkers get longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
 }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }

@@ -1,12 +1,13 @@
 // Checkers: move diagonally forward, jump to capture (captures are compulsory, keep jumping if you can),
 // reach the far side to crown a king that moves both ways. Take all their pieces or leave them stuck to win.
 // Solo: red against the computer. Party: the first two phones play red and black (the computer joins if you're alone);
-// phones list the legal moves, the TV also takes clicks or the remote.
+// on the TV it uses the same tilted 3D board as Chess (Kevin 2026-12-06), turning to face whoever moves when two people play.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
+import { chessBoard3d } from "../../lib/chess3d.js";
 
 // Board: 64 cells, row 0 at the top. Pieces: "r" / "b" men, "R" / "B" kings. Red starts at the bottom and moves up.
 const side = (p) => (p ? p.toLowerCase() : "");
@@ -99,6 +100,9 @@ export function cpuMove(b, who, depth = 5) {
 }
 const sq = (i) => "abcdefgh"[i % 8] + (8 - Math.floor(i / 8));
 const moveName = (m) => [m.from, ...m.path].map(sq).join(m.caps.length ? " × " : " → ");
+const CROWN = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 28 l-3 -16 l9 7 l5 -11 l5 11 l9 -7 l-3 16 z" fill="none" stroke="#f6dc9c" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+/** A checker as a short stack of discs that lies flat on the 3D board; kings get a gold crown on top. */
+export const discHtml = (p) => `<div class="kd ${side(p)}${king(p) ? " king" : ""}"><i></i><i></i><i></i><i></i><b>${king(p) ? CROWN : ""}</b></div>`;
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -114,34 +118,19 @@ export default async function play(root, game) {
   const seats = { r: red, b: black };
   [red, black].forEach((p) => (p.score = 0));
   let b = start(), who = "r", last = null, plies = 0, quiet = 0;
-  const boardEl = h("div", { class: "ck-board", role: "grid", "aria-label": "Checkers board" });
+  const board = chessBoard3d({ label: "Checkers board", flat: true, pieceHtml: discHtml, pieceName: (p) => (side(p) === "r" ? "red" : "black") + (king(p) ? " king" : "") });
+  const twoHumans = !red.cpu && !black.cpu;
+  const taken = { r: 0, b: 0 };
   const info = h("div", { class: "tg-table" });
   const acts = h("div", { class: "tg-actbar" });
-  ui.body.replaceChildren(h("div", { class: "panel ck-wrap" }, boardEl, h("div", {}, info, acts)));
+  ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts)));
+  board.setPieces(b);
   const count = (s) => b.filter((p) => side(p) === s).length;
-  function drawBoard(pick, legal = []) {
-    let from = null;
-    const paint = () => {
-      boardEl.replaceChildren(...b.map((p, i) => {
-        const dark = (Math.floor(i / 8) + i) % 2 === 1;
-        const fromHere = legal.filter((m) => m.from === i);
-        const dests = from != null ? legal.filter((m) => m.from === from && m.to === i) : [];
-        const active = pick && (fromHere.length || dests.length);
-        const cell = h(active ? "button" : "div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.length ? " dest" : ""}${fromHere.length && pick ? " can" : ""}${last && (last.from === i || last.to === i) ? " last" : ""}`,
-          "aria-label": `${sq(i)}${p ? (side(p) === "r" ? " red" : " black") + (king(p) ? " king" : "") : ""}`, type: active ? "button" : null,
-          onclick: active ? () => { if (dests.length) pick(dests[0]); else { from = i; paint(); boardEl.querySelector(".dest")?.focus(); } } : null },
-          i % 8 === 0 || i >= 56 ? h("span", { class: "ck-coord" }, sq(i)) : null,
-          p ? h("span", { class: `ck-pc ${side(p)}` }, king(p) ? "♛" : "") : null);
-        return cell;
-      }));
-    };
-    paint();
-    if (pick) boardEl.querySelector("button.ck-sq")?.focus({ preventScroll: true });
-  }
-  const drawInfo = (note = "") => info.replaceChildren(
-    h("div", { class: "seat" + (who === "r" ? " turn" : "") }, badge(red), h("div", { class: "seat-sub" }, h("span", { class: "ck-pc r", style: { width: "22px", height: "22px" } }), `${count("r")} pieces`)),
-    h("div", { class: "seat" + (who === "b" ? " turn" : "") }, badge(black), h("div", { class: "seat-sub" }, h("span", { class: "ck-pc b", style: { width: "22px", height: "22px" } }), `${count("b")} pieces`)),
-    note ? h("p", { class: "tg-sub" }, note) : null);
+  const drawBoard = (pick, legal = []) => board.paint({ b, pick, ms: legal, last });
+  const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (who === col ? " turn" : "") },
+    h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="kd-mini ${col}"></span> ${col === "r" ? "Red" : "Black"}` })),
+    h("div", { class: "c3-taken", html: Array.from({ length: taken[col] }, () => `<span class="kd-mini ${col === "r" ? "b" : "r"}"></span>`).join("") }));
+  const drawInfo = (note = "") => info.replaceChildren(seatBox(red, "r"), seatBox(black, "b"), note ? h("p", { class: "tg-sub" }, note) : null);
 
   let winner = null;
   while (life.alive) {
@@ -149,7 +138,7 @@ export default async function play(root, game) {
     const p = seats[who];
     if (!legal.length) { winner = who === "r" ? "b" : "r"; break; }
     if (plies >= 200 || quiet >= 60) break;
-    drawInfo(legal[0].caps.length ? `${p.name} must capture!` : `${p.name} to move`);
+    drawInfo(legal[0].caps.length ? `${p.name} must capture!` : "");
     acts.replaceChildren();
     let m;
     if (p.cpu) { drawBoard(null); await wait(500); m = cpuMove(b, who, 5); }
@@ -163,11 +152,15 @@ export default async function play(root, game) {
       m = await new Promise((resolve) => { drawBoard(resolve, legal); window.addEventListener("gamesroom:leave", () => resolve(null), { once: true }); });
     }
     if (!life.alive || !m) return;
+    const mover = who;
     b = apply(b, m); last = m; plies++;
     quiet = m.caps.length ? 0 : quiet + 1;
     if (m.caps.length) seats[who].score += 50 * m.caps.length;
     who = who === "r" ? "b" : "r";
     drawBoard(null);
+    await board.jump(m.from, m.path, m.caps, b);
+    if (m.caps.length) { taken[mover] += m.caps.length; drawInfo(); info.querySelectorAll(`.c3-seat:nth-child(${mover === "r" ? 1 : 2}) .kd-mini`).forEach((x, k, all) => k >= all.length - m.caps.length && x.classList.add("new")); }
+    if (twoHumans) board.face(who === "r" ? "w" : "b");
     await wait(200);
   }
   if (!life.alive) return;
