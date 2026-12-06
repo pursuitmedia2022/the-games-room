@@ -315,3 +315,41 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
   .cs-foot .name-input { width: 170px; }
 }
 .cashier .cs-foot { margin-top: clamp(16px, 4vh, 48px); }
+
+/* ---- The answer reveal (lib/reveal.js, Kevin 2026-12-06): the question + answers make way for the answer and
+   "Did you know?" facts in the same spot, same fonts and sizes as the question page; the picture stays put. ---- */
+.rv-on > :not(.q-art):not(.rv) { display: none !important; }
+.rv-src.rv-shown .round-line, .rv-src.rv-shown > .explain { display: none !important; }
+.rv { min-width: 0; }
+.has-art > .rv { grid-column: 2; }
+.rv .rv-head { min-height: 1em; }
+.rv .rv-ok { display: inline-flex; align-items: center; gap: .55em; }
+.rv .rv-ok.good { color: #7fe0ad; } .rv .rv-ok.bad { color: #f19aa8; }
+.rv .rv-ok b { color: #e2c07f; font-weight: 700; margin-left: .2em; }
+.rv .rv-mark { width: 1.25em; height: 1.25em; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+.rv .rv-mark.good { background: #1f9a5c; } .rv .rv-mark.bad { background: #c23a48; }
+.rv .rv-mark svg { width: .9em; height: .9em; }
+.rv .rv-a { margin-bottom: 0; }
+.rv .rv-q { font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: rgba(244,241,234,.6); margin: 8px 0 0; }
+.rv .rv-rule { height: 2px; background: linear-gradient(90deg, rgba(212,176,122,.75), rgba(212,176,122,0)); margin: 26px 0 24px; transform-origin: left; }
+.rv .rv-facts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.rv .rv-facts li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: #f4f1ea; }
+.rv .rv-facts li::before { content: ""; width: 11px; height: 11px; margin-top: .62em; background: #d4b07a; transform: rotate(45deg); }
+.rv .rv-notes { margin-top: 20px; } .rv .rv-notes .explain { margin: 0; }
+.rv > .btn-row { margin-top: 26px; }
+/* Animations always play: the answer rises with a gold shine, the rule draws, the facts deal in one by one. */
+@keyframes rvUp { from { opacity: 0; transform: translateY(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rvPop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.1); } 100% { transform: none; } }
+@keyframes rvRule { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes rvDeal { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: none; } }
+@keyframes rvShine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes rvPic { 0% { transform: none; } 40% { transform: scale(1.06) rotate(-2deg); } 100% { transform: none; } }
+.rv-on > .q-art { animation: rvPic .9s .1s ease-in-out both; }
+.rv .rv-head { animation: rvPop .5s .2s both; transform-origin: left center; }
+.rv .rv-a { animation: rvUp .6s .4s both, rvShine 1.3s 1.1s ease-in-out both; background: linear-gradient(100deg, #f4f1ea 42%, #ffe9a8 50%, #f4f1ea 58%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rv .rv-q { animation: rvUp .5s .7s both; }
+.rv .rv-rule { animation: rvRule .7s 1s both; }
+.rv .rv-dyk { animation: rvUp .5s 1.4s both; }
+.rv .rv-facts li { animation: rvDeal .5s cubic-bezier(.2,.9,.3,1) both; }
+.rv .rv-facts li:nth-child(1) { animation-delay: 1.8s; } .rv .rv-facts li:nth-child(2) { animation-delay: 2.3s; } .rv .rv-facts li:nth-child(3) { animation-delay: 2.8s; }
+.rv .rv-notes { animation: rvUp .5s 1.2s both; }

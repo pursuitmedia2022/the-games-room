@@ -225,7 +225,7 @@ async function houseDraws(ui, players, life, wanted) {
     const t = life.track(countdown(DRAW + 8000, null, () => endRound()));
     const at = new Map();
     const res = await choiceRound(players, stage, { q: "What's The House drawing?", a: dd.w, w: others }, {
-      art: false, life, until, onAnswer: (pid) => at.has(pid) || at.set(pid, drawn),
+      art: false, reveal: false, life, until, onAnswer: (pid) => at.has(pid) || at.set(pid, drawn),
     });
     t.stop();
     stopped = true;

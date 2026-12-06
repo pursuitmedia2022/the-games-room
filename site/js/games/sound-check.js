@@ -124,7 +124,7 @@ export default async function play(root, game) {
       while (step < s) { step++; showClue(); }
     }, () => endRound()));
     const cluesAt = new Map();
-    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: "music", artText: "mystery singer on stage at the microphone", life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
+    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: "music", artText: "mystery singer on stage at the microphone", reveal: false, life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
       phone: () => ({ look: "buzzer", steps: [60, 40, 20], every: CLUE_MS, ms: total }) });
     t.stop();
     if (!life.alive) return;

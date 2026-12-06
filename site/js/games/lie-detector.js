@@ -8,6 +8,7 @@ import { binaryRound, statusRow } from "../lib/rounds.js";
 import { statements } from "../data/truefalse.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 import { addArt } from "../lib/comic.js";
+import { revealFor } from "../lib/reveal.js";
 
 const LIVES = 3;
 const MS = 15_000;
@@ -48,6 +49,7 @@ export default async function play(root, game) {
       party ? status : null,
       fb);
     addArt(panel, st.s, st.sub);
+    revealFor(panel, { answer: st.t ? "It's the truth" : "It's a lie", question: st.s, why: st.why });
     ui.body.replaceChildren(panel);
     const playing = alive();
     const res = await binaryRound(playing, { kind: "tf", left: yes, right: no, ms: MS, bar, life, status, q: st.s });

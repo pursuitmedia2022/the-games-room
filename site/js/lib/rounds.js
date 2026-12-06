@@ -6,6 +6,7 @@ import { answerChip } from "./chips.js";
 import { askChoice } from "./ui.js";
 import { collect, isParty } from "./party.js";
 import { addArt, addAnswerIcons } from "./comic.js";
+import { revealFor } from "./reveal.js";
 
 // On a wide screen the row moves onto the table rail, where each player is their named chip sitting on the line.
 const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": "Who has answered" }); queueMicrotask(() => railWho(el)); return el; };
@@ -15,8 +16,10 @@ const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": 
  * Solo uses the clickable answers; party shows the answers on the TV and takes picks from phones.
  * art: the comic picture's subject (defaults to q.s), or false for no picture. artText: words to pick the picture from (defaults to q.q).
  */
-export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone } = {}) {
+export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone, reveal = true } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
+  // The answer reveal (lib/reveal.js) takes over this spot once the game calls nextOrAuto.
+  if (reveal) revealFor(container, { answer: q.a, question: q.q, why: q.why, key: q.key });
   const out = new Map();
   const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); };
   if (!isParty(players)) {

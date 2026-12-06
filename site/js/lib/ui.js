@@ -2,6 +2,7 @@
 import { h, shuffle, recordScore, getPref, setPref, clock } from "./util.js";
 import { answerChip } from "./chips.js";
 import { railHud, railNext } from "./rail.js";
+import { applyReveal } from "./reveal.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
@@ -267,6 +268,15 @@ export function nextButton(container, label = "Next") {
   return new Promise((resolve) => {
     const b = h("button", { class: "btn", onclick: () => resolve() }, label);
     const row = h("div", { class: "btn-row" }, b);
+    // On the answer reveal the Next button sits at the right end of the rail (or under the facts on a narrow screen).
+    const rv = container.querySelector(".rv");
+    if (rv) {
+      const done = () => { if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); };
+      b.onclick = done;
+      if (!railNext(row)) rv.append(row);
+      b.focus({ preventScroll: true });
+      return;
+    }
     // Kevin 2026-12-06: Next sits with the answers, on the same line as the "Correct!" note, not stranded below the picture.
     const fbs = container.querySelectorAll(".feedback"), fb = fbs[fbs.length - 1];
     if (fb && fb.parentElement) { const line = h("div", { class: "fb-next" }); fb.before(line); line.append(fb, row); }
@@ -280,6 +290,7 @@ export function nextButton(container, label = "Next") {
  * Solo: wait for Next (OK on the remote). Party: move on by itself after at least 12 seconds (Next skips the wait).
  */
 export function nextOrAuto(container, players, label = "Next", ms = 12000) {
+  applyReveal(container);
   if (!isParty(players)) return nextButton(container, label);
   ms = Math.max(ms, 12000);
   return new Promise((resolve) => {

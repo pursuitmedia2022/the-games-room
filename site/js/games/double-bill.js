@@ -3,6 +3,7 @@ import { h, timerBar, lifecycle, tens } from "../lib/util.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
+import { revealFor } from "../lib/reveal.js";
 import { pairs } from "../data/doublebill.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
@@ -36,6 +37,7 @@ export default async function play(root, game) {
       h("div", { class: "versus" }, L, h("span", { class: "vs", "aria-hidden": "true" }, "or"), R),
       party ? status : null,
       fb);
+    revealFor(panel, { answer: p.a == null ? `Both: ${p.l} and ${p.r}` : p.a === "l" ? p.l : p.r, question: p.q, why: p.why });
     ui.body.replaceChildren(panel);
 
     const res = await binaryRound(players, { kind: "lr", left: L, right: R, labels: [p.l, p.r], ms: MS, bar, life, status, q: p.q });

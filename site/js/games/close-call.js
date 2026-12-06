@@ -2,6 +2,7 @@
 import { h, lifecycle, tens, timerBar } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { revealFor } from "../lib/reveal.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
 import { ESTIMATES } from "../data/closecall.js";
@@ -73,6 +74,8 @@ export default async function play(root, game) {
       guesses.set(players[0].id, Number(range.value));
     }
     if (!life.alive) return;
+    revealFor(panel, { answer: fmt(q.a, q), question: q.q, why: q.why,
+      verdict: party ? null : () => { const g = guesses.get(players[0].id), pts = players[0].last; return { good: pts >= 70, word: `You said ${fmt(g, q)}`, pts: "+" + pts }; } });
     const ptsFor = (g) => g == null ? 0 : tens(100 * Math.max(0, 1 - Math.abs(g - q.a) / q.tol));
     for (const p of players) {
       const pts = ptsFor(guesses.get(p.id));
