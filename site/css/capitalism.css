@@ -107,3 +107,47 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-plr { justify-content: flex-start; align-items: center; gap: 12px; }
 .cap-plr span { font: 700 18px "Open Sans", sans-serif; color: #f6dc9c; }
 .cap-plr .cap-dots { flex: 1; min-width: 0; }
+
+/* Street logos on the board (Kevin): the logo fades in where the welcome sign sits, deed under it. */
+.cap-logo { height: calc(var(--bh) * .17); width: 80%; display: flex; justify-content: center; animation: capLogoIn .6s ease-out both; }
+.cap-logo svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.cap-center.has-logo .cap-cardbox { height: calc(var(--bh) * .31); }
+.cap-welcome { animation: capLogoIn .6s ease-out both; }
+@keyframes capLogoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Bidding war screen: one stage px = --s (1600 x 900 stage). */
+.cap-ev { --s: min(calc(100vh / 900), calc(100vw / 1600)); --top: 0px; position: fixed; inset: var(--top) 0 0; z-index: 60; overflow: hidden; background: radial-gradient(ellipse 90% 80% at 50% 42%, rgba(29,110,71,.94) 0%, rgba(14,68,41,.96) 45%, rgba(3,27,15,.98) 100%); backdrop-filter: blur(6px); animation: capLogoIn .4s ease-out both; }
+.cap-ev.bye { opacity: 0; transition: opacity .35s; }
+.cap-evgrid { position: absolute; inset: max(0px, calc(104 * var(--s) - var(--top))) calc(60 * var(--s)) calc(40 * var(--s)); display: grid; grid-template-columns: calc(360 * var(--s)) 1fr calc(420 * var(--s)); gap: calc(40 * var(--s)); align-items: start; }
+.cap-evdeed { margin-top: calc(110 * var(--s)); }
+.cap-evdeed svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
+.cap-evmid { min-width: 0; display: flex; justify-content: center; }
+.cap-evlogo { height: calc(172 * var(--s)); width: 100%; margin-top: calc(56 * var(--s)); display: flex; justify-content: center; }
+.cap-evlogo svg { height: 100%; width: auto; max-width: 100%; display: block; }
+.cap-evname { font: 800 calc(48 * var(--s)) "Open Sans", sans-serif; letter-spacing: .08em; color: #f4ecd8; text-transform: uppercase; align-self: center; }
+.cap-evright { margin-top: calc(110 * var(--s)); display: grid; gap: calc(14 * var(--s)); align-content: start; min-width: 0; }
+.cap-evgo { display: flex; align-items: center; gap: calc(18 * var(--s)); min-height: calc(84 * var(--s)); margin-bottom: calc(6 * var(--s)); }
+.cap-evst { font: 800 calc(26 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-evring svg { width: calc(84 * var(--s)); height: calc(84 * var(--s)); display: block; }
+.cap-evlist { display: grid; gap: calc(12 * var(--s)); }
+.cap-evp { display: flex; align-items: center; gap: calc(14 * var(--s)); padding: calc(7 * var(--s)) calc(24 * var(--s)) calc(7 * var(--s)) calc(7 * var(--s)); border: 2px solid rgba(226,192,127,.8); border-radius: 99px; background: rgba(14,14,16,.5); min-width: 0; }
+.cap-evp > .pchip { width: calc(58 * var(--s)); height: calc(58 * var(--s)); flex: none; } .cap-evp > .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-evp b { display: block; font: 700 calc(21 * var(--s)) "Open Sans", sans-serif; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-evp small { display: block; font: 700 calc(17 * var(--s)) "Open Sans", sans-serif; color: #f6dc9c; }
+.cap-evp > div { min-width: 0; }
+.cap-evp.on { box-shadow: 0 0 0 2px #f6dc9c, 0 0 26px rgba(226,192,127,.55); border-color: #f6dc9c; }
+.cap-evp.ask { border-style: dashed; }
+.cap-evp.out { opacity: .4; }
+.cap-evright .cap-acts { margin-top: calc(10 * var(--s)); }
+.cap-pad { position: absolute; left: calc(50% - 22 * var(--s) - 190 * var(--s)); width: calc(380 * var(--s)); height: calc(470 * var(--s)); bottom: 0; transform-origin: 50% 100%; rotate: -7deg; }
+.cap-padsway { position: absolute; inset: 0; transform-origin: 50% 100%; animation: capSway 2.6s ease-in-out infinite; }
+@keyframes capSway { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.4deg; } }
+.cap-padsvg, .cap-padsvg svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cap-padsvg svg { filter: drop-shadow(0 22px 30px rgba(0,0,0,.5)); }
+.cap-padin { position: absolute; left: calc(46 * var(--s)); right: calc(46 * var(--s)); top: calc(44 * var(--s)); height: calc(242 * var(--s)); display: grid; align-content: center; justify-items: center; gap: 2px; }
+.cap-padlbl { font: 700 calc(17 * var(--s)) "Open Sans", sans-serif; letter-spacing: .34em; padding-left: .34em; color: #a8802f; }
+.cap-padamt { font: 400 calc(112 * var(--s))/1 "Oranienbaum", serif; color: #1a130a; white-space: nowrap; }
+.cap-padchip { width: calc(84 * var(--s)); height: calc(84 * var(--s)); filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.cap-padchip .pchip, .cap-padchip svg { width: 100%; height: 100%; display: block; }
+.cap-padsold { position: absolute; left: 50%; top: calc(150 * var(--s)); translate: -50% -50%; rotate: -14deg; padding: calc(6 * var(--s)) calc(26 * var(--s)); border: calc(6 * var(--s)) solid #c8243a; border-radius: calc(12 * var(--s)); font: 800 calc(64 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #c8243a; background: rgba(251,245,230,.6); opacity: 0; scale: 2.4; pointer-events: none; }
+.cap-padsold.on { opacity: .92; scale: 1; transition: scale .22s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
