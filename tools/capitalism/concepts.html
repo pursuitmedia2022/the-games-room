@@ -83,7 +83,7 @@ const D = {
   fin: { n: "The Square Mile", c: "#2fae80" }, old: { n: "Old Money Hill", c: "#4a7de0" }, bill: { n: "Billionaires' Row", c: "#e8c372" } };
 // 32 spaces, clockwise from top-left. kinds: corner, st (street), big (Big Industry), scandal, tip, tax
 const S = [
-  ["corner", "PAYDAY", "Collect $200K", "pay"],
+  ["corner", "PAYDAY", "Collect $200K", "pay2"],
   ["st", "Pawnshop Parade", 60, "skid"], ["scandal"], ["st", "Payday Loan Lane", 60, "skid"], ["st", "Bin Fire Alley", 80, "skid"],
   ["big", "Big Tobacco", 200, "smoke"], ["st", "Vape Street", 100, "cool"], ["tax", "Stealth Tax", "Pay $100K"], ["st", "Artisan Toast Yard", 100, "cool"],
   ["corner", "TAX HAVEN", "Hide your cash here", "palm"],
@@ -205,7 +205,7 @@ const TYS = {
   federo: { n: "Deco · Federo", note: "The Ego Spire lettering, for a matching art-deco set.", mast: { f: "Federo", w: 400, s: 32, ls: ".16em" }, head: { f: "Federo", w: 400, s: 30, lh: 36 }, deed: { f: "Federo", w: 400, s: 21, ls: ".04em" } },
   dmserif: { n: "Magazine · DM Serif", note: "Smart finance-magazine serif, softer than the current one.", mast: { f: "DM Serif Display", w: 400, s: 34, ls: ".04em" }, head: { f: "DM Serif Display", w: 400, s: 31, lh: 36 }, deed: { f: "DM Serif Display", w: 400, s: 22 } },
 };
-let TY = TYS[Q.get("ty") || "orig"];
+let TY = TYS[Q.get("ty") || "house"];
 // a street deed card (also used on phones)
 function deed(x, y, w, i, { rentOn = -1, s = 1 } = {}) {
   const st = S[i], d = D[st[3]], p = st[2];
@@ -491,7 +491,7 @@ function typeSheet() {
   const keys = ["house", "tabloid", "bebas", "script", "federo", "dmserif"];
   const cells = keys.map((k) => { TY = TYS[k]; const g = `<svg width="470" height="270" viewBox="0 0 560 320">${scandal(10, 0, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .94)}${deed(290, 0, 250, 14, { rentOn: 2, s: .94 })}</svg>`;
     return `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.3);border-radius:16px;background:rgba(0,0,0,.25)">${g}<div class="nm ${k === "house" ? "rec" : ""}">${String.fromCharCode(65 + keys.indexOf(k))} · ${TYS[k].n}${k === "house" ? " · rec" : ""}</div><div class="nt" style="max-width:480px">${TYS[k].note}</div></div>`; });
-  TY = TYS.orig;
+  TY = TYS.house;
   const pays = [["pay", "1 · Banknote", true], ["pay2", "2 · Pile of notes"], ["pay3", "3 · Payslip"], ["pay4", "4 · Gold coin"]];
   const tile = (k) => `<svg width="140" height="126" viewBox="0 0 140 126"><rect x="2" y="2" width="136" height="122" rx="6" fill="rgba(0,0,0,.34)" stroke="${GOLD}" stroke-opacity=".5" stroke-width="1.2"/>${icon(k, 70, 38, 1.25, 1.8)}${T(70, 80, "PAYDAY", { w: 800, s: 13, c: GOLD, ls: ".14em" })}${T(70, 98, "Collect $200K", { s: 11, w: 400, op: .65 })}</svg>`;
   return `<div class="felt money sheet"><h1>Capitalism · card lettering</h1><div class="sub">Scandal card and street deed header in 6 lettering styles, then 4 new Payday icons.</div>
