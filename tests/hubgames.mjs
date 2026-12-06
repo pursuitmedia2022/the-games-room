@@ -50,7 +50,7 @@ async function playOn(id, label, step, limit = /^(chess|checkers)$/.test(id) ? 3
 for (const id of GAMES) {
   await playOn(id, "solo", async () => {
     // Roulette's table has dozens of spots, so press Spin some of the time or it never gets there.
-    const go = tv.locator("main button:not([disabled]):visible").filter({ hasText: /^(Spin|Next spin|See scores)/ });
+    const go = tv.locator("main button:not([disabled]):visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
     if (Math.random() < 0.3 && await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
     const c = tv.locator("main button:not([disabled]):visible");
     const n = await c.count();
@@ -131,7 +131,7 @@ async function phoneTurn(ph, i) {
 for (const id of GAMES) {
   await playOn(id, "party", async () => {
     await Promise.all(phones.map(phoneTurn));
-    const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
   }); // random chess and checkers get longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
 }

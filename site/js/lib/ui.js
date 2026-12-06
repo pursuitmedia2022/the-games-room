@@ -1,5 +1,5 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
-import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
+import { h, shuffle, recordScore, getPref, setPref, clock } from "./util.js";
 import { answerChip } from "./chips.js";
 import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
@@ -263,7 +263,7 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
     const row = h("div", { class: "btn-row" }, b);
     if (!railNext(row)) container.append(row);
     b.focus({ preventScroll: true });
-    const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
+    const iv = setInterval(() => { if (clock.paused) return; left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
     function done() { clearInterval(iv); if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); }
   });

@@ -82,7 +82,7 @@ for (const id of GAMES) {
     }
     await Promise.all(phones.map(phoneTurn));
     // The host skips the talk-it-over pause after each reveal with Next.
-    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     // The TV only needs to press things the phones can't (e.g. Bank in solo); in party it mostly waits.
     await tv.waitForTimeout(80);
@@ -118,7 +118,7 @@ if (!ONLY || ONLY.includes("final-reel")) {
     }
     await Promise.all(phones.map(phoneTurn));
     // The host skips the talk-it-over pause after each reveal with Next.
-    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores)/ });
+    const next = tv.locator("main .btn-row button").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     await tv.waitForTimeout(80);
   }
