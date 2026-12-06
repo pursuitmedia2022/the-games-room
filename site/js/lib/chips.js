@@ -1,6 +1,6 @@
 // Poker chips used across the whole app (Kevin 2026-12-06): strong solid colours, white edge spots, no white centres.
 // Players are chips in their colour with their character in the middle; answers A-D are chips from a four-colour deck.
-import { TOKEN_BY_ID, TOKENS } from "../data/reel.js";
+import { avatarSvg } from "../data/avatars.js";
 
 const SPOTS = '<circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="13.66 9.1"/>';
 const INLAY = '<circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>';
@@ -14,14 +14,14 @@ export function chipSvg(fill, inner = "", shade) {
 /** A player's chip: their colour (a CSS var name like "--p1", or a colour) and their character piece. */
 export function playerChipSvg(color, icon) {
   const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = (TOKEN_BY_ID[icon] || TOKENS[0]).s.replace(/^<svg[^>]*>/, '<svg x="17" y="16" width="66" height="66" viewBox="0 0 64 64">');
+  const t = avatarSvg(icon, ' x="19" y="19" width="62" height="62"');
   return chipSvg(fill, t);
 }
 
 /** A player's chip with their character small at the top and their short name (3 letters) underneath, inside the chip. */
 export function namedChipSvg(color, icon, name) {
   const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = (TOKEN_BY_ID[icon] || TOKENS[0]).s.replace(/^<svg[^>]*>/, '<svg x="29" y="17" width="42" height="42" viewBox="0 0 64 64">');
+  const t = avatarSvg(icon, ' x="29" y="17" width="42" height="42"');
   const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
   return chipSvg(fill, t + `<text x="50" y="74" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text>`);
 }

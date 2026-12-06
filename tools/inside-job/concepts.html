@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Concept mocks for three new Classic hub games: sea battle, hotel murder mystery, crossword tiles.
+     Open with ?v=logos | sea-tv | sea-phone | mys-tv | mys-phone | word-tv | word-phone. Shots: node tools/classic3/shoot.cjs -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Josefin+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700;800&family=Playball&family=Noto+Sans+Symbols+2&family=Poiret+One&family=Limelight&family=Bodoni+Moda:ital,wght@0,600;1,600&family=Abril+Fatface&family=Italiana&family=Cinzel+Decorative:wght@700&family=Stardos+Stencil:wght@700&family=Rye&family=Federo&family=Bebas+Neue&family=DM+Serif+Display&family=Playfair+Display+SC:wght@700;900&family=Big+Shoulders+Display:wght@700;900&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+* { box-sizing: border-box; }
+body { margin: 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; background: #111; }
+.felt { position: relative; overflow: hidden; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--noise), radial-gradient(ellipse 90% 80% at 50% 42%, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%); }
+.green { --f1: #1d8350; --f2: #0f5a36; --f3: #05291a; }
+.navy { --f1: #1f5a93; --f2: #123c66; --f3: #061a30; }
+.wine { --f1: #8a2236; --f2: #5a1222; --f3: #24050c; }
+.tv { width: 1600px; height: 900px; }
+.phone { width: 390px; height: 844px; border-radius: 0; }
+.hdr { position: absolute; left: 30px; top: 26px; display: flex; align-items: center; gap: 18px; font: 700 15px "Open Sans"; letter-spacing: .32em; color: var(--gold); }
+.hdr i { width: 1px; height: 26px; background: rgba(226,192,127,.5); }
+.menu { position: absolute; right: 30px; top: 18px; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; color: var(--gold); font-size: 20px; }
+.print { font: 700 13px "Open Sans"; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; }
+.cap { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px 0 4px; border: 2px solid rgba(226,192,127,.75); border-radius: 99px; font: 700 21px "Open Sans"; background: rgba(0,0,0,.25); }
+.cap.on { border-color: #f6dc9c; box-shadow: 0 0 0 3px rgba(246,220,156,.18), 0 0 18px rgba(246,220,156,.35); }
+.cap.sm { height: 44px; font-size: 17px; gap: 9px; padding-right: 16px; }
+.cap .sc { margin-left: auto; padding-left: 18px; color: var(--gold); font-weight: 800; }
+.neon-pink { color: #fff; text-shadow: 0 0 4px #fff, 0 0 10px #ff4fa3, 0 0 22px #ff2d8a; }
+.neon-gold { color: #fff3d6; text-shadow: 0 0 4px #fff, 0 0 10px #ffb53a, 0 0 24px #ff8a00; }
+.neon-teal { color: #fff; text-shadow: 0 0 4px #fff, 0 0 10px #22e3d0, 0 0 22px #12b5a8; }
+.rail { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; pointer-events: none; }
+.note { position: absolute; right: 28px; bottom: 18px; max-width: 330px; font-size: 13.5px; line-height: 1.45; color: rgba(247,243,234,.7); }
+.note b { color: var(--gold); }
+.btn { display: inline-grid; place-items: center; height: 50px; padding: 0 26px; border-radius: 99px; font: 800 16px "Open Sans"; letter-spacing: .14em; text-transform: uppercase; }
+.btn.gold { background: linear-gradient(180deg, #f6dc9c, #d4b07a 55%, #b38a45); color: #1a1408; }
+.btn.line { border: 1.5px solid var(--gold); color: var(--gold); }
+.gold-t { background: linear-gradient(180deg, #fbe7b4 0%, #e2c07f 45%, #a87a35 55%, #f2d58e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* logo sheet */
+.sheet { width: 1600px; padding: 40px 50px 30px; }
+.sheet h1 { margin: 0 0 4px; font: 700 30px "Josefin Sans"; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+.sheet .sub { margin: 0 0 26px; font-size: 18px; color: rgba(247,243,234,.65); }
+.row { display: grid; grid-template-columns: 250px repeat(3, 1fr); gap: 30px; align-items: start; margin-bottom: 34px; }
+.row .lab { padding-top: 40px; }
+.row .lab b { display: block; font: 400 34px Marcellus; color: var(--gold); }
+.row .lab span { display: block; margin-top: 10px; font-size: 15px; line-height: 1.5; color: rgba(247,243,234,.65); }
+.cell { display: grid; gap: 10px; justify-items: center; }
+.card { position: relative; width: 300px; height: 420px; border-radius: 20px; padding: 6px; background: linear-gradient(160deg, #f6dc9c, #a8803f 40%, #f2d58e 60%, #9b7434); box-shadow: 0 18px 30px rgba(0,0,0,.5); }
+.face { position: relative; width: 100%; height: 100%; border-radius: 15px; background: radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c); overflow: hidden; display: grid; place-items: center; }
+.idx { position: absolute; font: 800 30px/1 Montserrat; color: var(--gold); text-align: center; }
+.idx i { display: block; font-style: normal; font-size: 22px; margin-top: 4px; font-family: "Noto Sans Symbols 2", serif; }
+.idx.tl { top: 14px; left: 16px; } .idx.br { bottom: 14px; right: 16px; transform: rotate(180deg); }
+.logo { width: 250px; display: grid; justify-items: center; text-align: center; }
+.rule { white-space: nowrap; font: 700 15px "Josefin Sans"; letter-spacing: .3em; color: #e2c07f; margin-top: 6px; }
+.nm { font: 700 15px "Josefin Sans"; letter-spacing: .22em; text-transform: uppercase; color: rgba(247,243,234,.85); }
+.nt { font-size: 14px; color: rgba(247,243,234,.55); text-align: center; max-width: 300px; line-height: 1.4; }
+.rec { color: #f6dc9c; }
+.marc { font-family: Marcellus, serif; } .cinz { font-family: Cinzel, serif; font-weight: 800; }
+.plum { --f1: #6a3aa0; --f2: #3d1f62; --f3: #150824; }
+.mob { --f1: #1f6a48; --f2: #0f4029; --f3: #031a0f; }
+.teal { --f1: #136a6a; --f2: #0b4646; --f3: #031c1c; }
+.slot { width: 104px; height: 146px; border-radius: 12px; border: 2px dashed rgba(226,192,127,.35); display: grid; place-items: center; position: relative; flex: none; }
+.slot .pw { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font: 700 9.5px "Open Sans"; letter-spacing: .22em; color: rgba(226,192,127,.75); }
+.tag { display: inline-block; white-space: nowrap; padding: 3px 10px; border: 1.5px solid var(--gold); border-radius: 99px; font: 800 10.5px "Open Sans"; letter-spacing: .22em; color: var(--gold); }
+.tag.red { border-color: #ff6b6b; color: #ff8d8d; }
+</style></head><body><div id="out"></div>
+<script>
+const Q = new URLSearchParams(location.search), V = Q.get("v") || "logos";
+const GOLD = "#e2c07f";
+const defs = `<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="latt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#8a0d1a"/><path d="M0 0 V12 M0 0 H12" stroke="rgba(232,201,138,.3)" stroke-width="2"/></pattern>
+</defs></svg>`;
+
+/* player chips + capsules (house style) */
+const COL = { red: "#d42a2a", blue: "#2563d4", green: "#16a34a", yellow: "#eab308", purple: "#7c3aed", orange: "#ea7a0c", teal: "#0fa3a3", pink: "#e2489a" };
+const chip = (c, g, s = 48) => `<svg width="${s}" height="${s}" viewBox="-50 -50 100 100" style="flex:none;filter:drop-shadow(0 2px 2px #0007)"><circle r="49" fill="${COL[c] || c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-6" y="-49" width="12" height="15" rx="2" fill="#fff" transform="rotate(${i * 45 + 22.5})"/>`).join("")}<circle r="31" fill="${COL[c] || c}" stroke="rgba(255,255,255,.85)" stroke-width="2.5" stroke-dasharray="5 4"/><text y="13" text-anchor="middle" font-family="Noto Sans Symbols 2" font-size="38" fill="#fff">${g}</text></svg>`;
+const P = { Ann: ["red", "♛"], Bea: ["teal", "★"], Cal: ["yellow", "☾"], Dev: ["blue", "⚓"], Eve: ["purple", "♣"], Finn: ["orange", "✿"], Gus: ["green", "♞"] };
+const cap = (n, x = "", cls = "") => `<div class="cap ${cls}">${chip(P[n][0], P[n][1], cls.includes("sm") ? 38 : 48)}<span>${n}</span>${x}</div>`;
+const hdr = (game) => `<div class="hdr"><span>THE GAMES ROOM</span><i></i><span>${game}</span></div><div class="menu">≡</div>`;
+// house rail: ONE gold line arching down to the bottom corners, small gold spaced Open Sans captions underneath
+const railCap = (t) => `<span style="font:700 22px 'Open Sans';letter-spacing:.32em;color:var(--gold)">${t}</span>`;
+const rail = (l, m, r) => `<svg class="rail" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="M26 196 Q26 72 150 64 H1450 Q1574 72 1574 196" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5"/></svg>
+ <div style="position:absolute;left:120px;bottom:56px">${railCap(l)}</div>
+ <div style="position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:center;align-items:center;gap:16px">${m}</div>
+ <div style="position:absolute;right:120px;bottom:30.5px">${r}</div>`;
+const timer = (n) => `<svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="35" cy="35" r="30" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${188 * .6} 188" transform="rotate(-90 35 35)"/><text x="35" y="43.5" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f">${n}</text></svg>`;
+
+/* gold outline icons (100x100) */
+const IC = {
+  vault: `<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="6"/>${Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180, r1 = 34, r2 = i % 2 ? 37 : 39; return `<path d="M${50 + r1 * Math.sin(a)} ${50 - r1 * Math.cos(a)} L${50 + r2 * Math.sin(a)} ${50 - r2 * Math.cos(a)}"/>`; }).join("")}<path d="M50 44 V28 M56 50 H72 M50 56 V72 M44 50 H28"/>`,
+  shield: `<path d="M50 10 L84 22 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V22 Z"/><path d="M50 26 L54 40 H68 L57 49 L61 63 L50 55 L39 63 L43 49 L32 40 H46 Z"/>`,
+  mask: `<path d="M10 42 C20 34 38 34 50 42 C62 34 80 34 90 42 C90 58 80 66 68 64 C60 62 54 56 50 56 C46 56 40 62 32 64 C20 66 10 58 10 42 Z"/><ellipse cx="31" cy="48" rx="9" ry="5"/><ellipse cx="69" cy="48" rx="9" ry="5"/>`,
+  boss: `<path d="M20 44 H80 M28 44 C28 26 36 18 50 18 C64 18 72 26 72 44 M36 30 C44 26 56 26 64 30"/><path d="M14 44 C14 50 86 50 86 44"/><path d="M30 60 C36 55 46 55 50 60 C54 55 64 55 70 60 C70 68 62 72 56 70 L50 66 L44 70 C38 72 30 68 30 60 Z"/><path d="M34 76 C40 86 60 86 66 76"/>`,
+  camera: `<path d="M18 36 L66 26 L72 46 L24 56 Z"/><path d="M72 46 L84 44 V30 L68 33"/><path d="M38 52 L42 70 H26 M26 64 V78"/><circle cx="30" cy="44" r="3"/>`,
+  file: `<path d="M16 26 H40 L46 32 H84 V78 H16 Z"/><path d="M16 40 H84"/><path d="M30 56 H70 M30 66 H58"/>`,
+  door: `<path d="M26 88 V14 H74 V88 M14 88 H86"/><circle cx="64" cy="52" r="3"/><path d="M38 30 H62 V40 H38 Z"/>`,
+  point: `<path d="M50 14 L59 38 H84 L64 54 L72 80 L50 64 L28 80 L36 54 L16 38 H41 Z"/>`,
+  fold: `<rect x="18" y="22" width="40" height="58" rx="5" transform="rotate(-12 38 51)"/><rect x="42" y="20" width="40" height="58" rx="5" transform="rotate(10 62 49)"/><path d="M50 40 L74 64 M74 40 L50 64" transform="rotate(10 62 52)"/>`,
+  bottle: `<path d="M42 10 H58 V30 C58 36 70 40 70 54 V86 C70 90 66 92 62 92 H38 C34 92 30 90 30 86 V54 C30 40 42 36 42 30 Z"/><path d="M30 56 H70 V76 H30 Z"/><path d="M40 66 H60"/>`,
+  peep: `<rect x="18" y="10" width="64" height="82" rx="4"/><rect x="34" y="28" width="32" height="12" rx="2"/><path d="M40 34 H60"/><circle cx="70" cy="58" r="3"/><path d="M18 76 H82"/>`,
+  fan: `<path d="M50 84 L14 40 C30 22 70 22 86 40 Z"/><path d="M50 84 L30 30 M50 84 L50 26 M50 84 L70 30"/><circle cx="50" cy="84" r="4"/>`,
+  key: `<circle cx="30" cy="50" r="16"/><circle cx="30" cy="50" r="6"/><path d="M46 50 H88 M78 50 V62 M68 50 V60"/>`,
+  rose: `<path d="M50 50 C36 50 30 40 34 30 C38 22 46 22 50 26 C54 22 62 22 66 30 C70 40 64 50 50 50 Z"/><path d="M42 32 C46 38 54 38 58 32 M50 26 V36"/><path d="M50 50 V90 M50 68 C40 60 30 62 26 70 C36 74 44 72 50 68 M50 78 C58 72 68 72 72 78"/>`,
+  reel: `<circle cx="28" cy="38" r="18"/><circle cx="72" cy="38" r="18"/><circle cx="28" cy="38" r="5"/><circle cx="72" cy="38" r="5"/><path d="M28 20 V26 M28 50 V56 M10 38 H16 M40 38 H46 M72 20 V26 M72 50 V56 M54 38 H60 M84 38 H90"/><path d="M14 50 L34 74 H66 L86 50"/><rect x="12" y="74" width="76" height="12" rx="3"/>`,
+  badge: `<path d="M50 10 L59 28 L79 26 L71 44 L84 60 L64 64 L58 84 L50 72 L42 84 L36 64 L16 60 L29 44 L21 26 L41 28 Z"/><circle cx="50" cy="48" r="11"/>`,
+  insider: `<path d="M20 40 H80 M28 40 C28 22 36 14 50 14 C64 14 72 22 72 40 M36 26 C44 22 56 22 64 26"/><path d="M12 40 C12 47 88 47 88 40"/><path d="M50 54 L55 62 L64 61 L60 69 L66 76 L56 77 L50 86 L44 77 L34 76 L40 69 L36 61 L45 62 Z"/>`,
+  binoc: `<circle cx="30" cy="62" r="16"/><circle cx="70" cy="62" r="16"/><path d="M18 52 L28 24 H42 L46 52 M82 52 L72 24 H58 L54 52 M42 40 H58"/>`,
+  ledger: `<path d="M20 16 H74 C78 16 80 18 80 22 V86 H26 C22 86 20 84 20 80 Z"/><path d="M30 16 V86 M40 32 H70 M40 44 H70 M40 56 H62"/>`,
+  car: `<path d="M8 66 V54 L22 50 L34 32 H64 L76 50 L92 54 V66 Z"/><circle cx="28" cy="68" r="9"/><circle cx="72" cy="68" r="9"/><path d="M40 34 V50 M56 32 V50 M22 50 H76"/>`,
+};
+const icon = (k, sz = 40, sw = 3.5, col = GOLD) => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+
+/* deal cards: black face, gold border; Lockdown = blue tint + shield, Breach = red tint + vault dial */
+const KIND = { lock: ["BUSINESS", "rose", "#ff6b6b", "rgba(212,42,42,.3)"], breach: ["EVIDENCE", "reel", "#5aa8ff", "rgba(37,99,212,.3)"] };
+const dcard = (k, w = 104, { lit = false, dim = false, burn = false } = {}) => { const [t, ic, c, bg] = KIND[k]; return `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .1}px;padding:${w * .03}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 10px 18px #0008${lit ? ",0 0 0 3px #f6dc9c,0 0 24px #f6dc9c99" : ""};flex:none;${dim ? "opacity:.35;" : ""}position:relative${burn ? ";transform:rotate(-8deg) translateY(10px)" : ""}">
+ <div style="width:100%;height:100%;border-radius:${w * .075}px;background:radial-gradient(120% 90% at 50% 35%, ${bg}, transparent 70%), radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c);display:grid;place-items:center;align-content:center;gap:${w * .07}px">${icon(ic, w * .5, 3.2, c)}<div style="font:800 ${w * .095}px 'Open Sans';letter-spacing:.2em;color:${c};padding-left:.2em">${t}</div></div>
+ ${burn ? `<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="tag red" style="background:#1a0608;font-size:${w * .1}px">BURN</div></div>` : ""}</div>`; };
+const backCard = (w = 104, txt = "") => `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .1}px;padding:${w * .03}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 10px 18px #0008;flex:none"><svg width="100%" height="100%" style="display:block;border-radius:${w * .075}px"><rect width="100%" height="100%" fill="url(#latt)"/><g transform="translate(${w * .47 - w * .2} ${w * .66 - w * .2}) scale(${w * .004})" fill="none" stroke="#f6dc9c" stroke-width="5">${IC.vault}</g></svg></div>`;
+
+/* ================= LOGOS ================= */
+const lcard = (logo, name, note, rec) => `<div class="cell"><div class="card"><div class="face"><div class="logo" style="width:270px">${logo}</div></div></div><div class="nm ${rec ? "rec" : ""}">${name}</div><div class="nt">${note}</div></div>`;
+function logos() {
+  const ij1 = `<div style="display:grid;justify-items:center">${icon("vault", 118, 3)}<div style="margin-top:14px;font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div><div class="gold-t" style="font:400 50px/1 'DM Serif Display';letter-spacing:.04em;margin-top:6px">INSIDE</div><div class="gold-t" style="font:400 76px/.95 'DM Serif Display';letter-spacing:.12em;padding-left:.12em">JOB</div></div>`;
+  const ij2 = `<div style="display:grid;justify-items:center"><div style="font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div><div class="gold-t" style="font:900 82px/1 'Big Shoulders Display';letter-spacing:.06em;padding-left:.06em;margin-top:8px">INSIDE</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display'">J</span><svg width="74" height="74" viewBox="0 0 100 100" fill="none" stroke="url(#gd)" stroke-width="5.5" stroke-linecap="round">${IC.vault}</svg><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display'">B</span></div></div>`;
+  const bl = `<div style="display:grid;justify-items:center">${icon("peep", 104, 3)}<div class="gold-t" style="margin-top:16px;font:400 56px/1 Limelight;letter-spacing:.02em">Bootleg</div><div style="margin-top:12px;font:700 13px 'Open Sans';letter-spacing:.46em;color:${GOLD};padding-left:.46em">KNOCK TWICE</div></div>`;
+  const mq = `<div style="display:grid;justify-items:center">${icon("mask", 150, 2.6)}<div class="gold-t" style="margin-top:4px;font:400 36px/1 'Poiret One';letter-spacing:.1em;padding-left:.1em;font-weight:700">MASQUERADE</div><div style="margin-top:14px;font:700 12px 'Open Sans';letter-spacing:.46em;color:${GOLD};padding-left:.46em">THE VELVET HAND</div></div>`;
+  return `<div class="felt plum sheet"><h1>Hidden-role party game · logo ideas</h1><p class="sub">Three original themes, same secret-teams game underneath. Shown on the black hub card.</p>
+  <div style="display:flex;gap:44px;margin-top:10px">${lcard(ij1, "1A · The Inside Job", "Casino heist. Loyal staff vs a crew of crooks with a secret Mastermind. Gold safe dial, DM Serif.", true)}${lcard(ij2, "1B · The Inside Job", "Same theme. Tall Big Shoulders lettering, the safe dial is the O.")}${lcard(bl, "2 · Bootleg", "1920s speakeasy. Club regulars vs the mob, with a secret Kingpin. Peephole door, Limelight.")}${lcard(mq, "3 · Masquerade", "Masked ball. Club committee vs a secret society, the Velvet Hand. Poiret One capitals.")}</div>
+  </div>`;
+}
+
+/* ================= TV BOARD ================= */
+function tv() {
+  const players = ["Ann", "Bea", "Cal", "Dev", "Eve", "Finn", "Gus"];
+  const votes = { Ann: "y", Bea: "y", Cal: "n", Dev: "y", Eve: "n", Finn: "y", Gus: "" };
+  const lockPw = ["", "", "", "", ""], brPw = [["", ""], ["", ""], ["binoc", "STAKEOUT"], ["ledger", "CHECK THE<br>BOOKS"], ["car", "TAKE A<br>RIDE"], ["badge", "RAIDED"]];
+  const track = (title, sub, n, filled, kind, pw) => `<div style="display:flex;align-items:center;gap:22px"><div style="width:150px"><div class="print" style="color:${KIND[kind][2]}">${title}</div><div style="margin-top:6px;font-size:13px;color:rgba(247,243,234,.6);line-height:1.35">${sub}</div></div>
+   <div style="display:flex;gap:14px">${Array.from({ length: n }, (_, i) => i < filled ? dcard(kind, 104, { lit: kind === "breach" && i === filled - 1 }) : `<div class="slot">${pw[i] && pw[i][0] ? icon(pw[i][0], 44, 3, "rgba(226,192,127,.6)") + `<div class="pw">${pw[i][1]}</div>` : `<span style="font:700 26px Montserrat;color:rgba(226,192,127,.25)">${i + 1}</span>`}</div>`).join("")}</div></div>`;
+  const left = `<div style="position:absolute;left:70px;top:150px">
+   ${track("BUSINESS", "5 jobs pulled off. The Family wins.", 5, 2, "lock", lockPw.map(() => null))}
+   <div style="height:40px"></div>
+   ${track("EVIDENCE", "6 and the Feds raid the club. The Rats win.", 6, 3, "breach", brPw)}
+   <div style="display:flex;align-items:center;gap:22px;margin-top:30px"><div style="width:150px" class="print">NO TRUST</div>
+    <div style="display:flex;align-items:center;gap:18px">${[1, 2, 3].map((i) => `<div style="width:40px;height:40px;border-radius:50%;border:2px solid ${i === 1 ? "#f6dc9c" : "rgba(226,192,127,.4)"};background:${i === 1 ? "radial-gradient(#f6dc9c,#a8803f)" : "transparent"}"></div>`).join("")}<span style="font-size:14px;color:rgba(247,243,234,.6);margin-left:6px">3 failed votes in a row and the top card plays itself</span></div></div>
+   <div style="margin-top:22px;margin-left:172px;font-size:14px;color:#8dc4ff;display:flex;gap:10px;align-items:center">${icon("insider", 26, 4, "#8dc4ff")} Three Evidence cards are down. If the Inside Man is made Right Hand, the Rats win.</div></div>`;
+  const deck = `<div style="position:absolute;left:1000px;top:150px;display:flex;gap:30px;align-items:flex-end">
+   <div style="text-align:center"><div style="position:relative;width:88px;height:123px">${[2, 1, 0].map((i) => `<div style="position:absolute;left:${i * 4}px;top:${-i * 4}px">${backCard(80)}</div>`).join("")}</div><div class="print" style="margin-top:12px;font-size:11px">DECK · 9</div></div>
+   <div style="text-align:center"><div style="width:84px;height:118px;border:2px dashed rgba(226,192,127,.35);border-radius:9px;display:grid;place-items:center;color:rgba(226,192,127,.5);font:700 22px Montserrat">4</div><div class="print" style="margin-top:12px;font-size:11px">BURNED</div></div></div>`;
+  const seat = (n) => { const v = votes[n]; const role = n === "Ann" ? `<span class="tag" style="margin-left:8px">BOSS</span>` : n === "Dev" ? `<span class="tag" style="margin-left:8px">RIGHT HAND?</span>` : ""; const vv = v ? `<span style="margin-left:auto;padding-left:14px;font:800 20px 'Open Sans';color:var(--gold)">✓</span>` : `<span style="margin-left:auto;padding-left:14px;font-size:13px;color:rgba(247,243,234,.45)">voting…</span>`; return cap(n, role + vv, "sm" + (n === "Ann" || n === "Dev" ? " on" : "")); };
+  const right = `<div style="position:absolute;left:1000px;top:400px;width:560px"><div class="print" style="margin-bottom:12px">THE TABLE</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">${players.map((n) => `<div style="display:flex">${seat(n).replace('class="cap sm', 'style="width:100%" class="cap sm')}</div>`).join("")}</div></div>`;
+  return `<div class="felt mob tv">${hdr("INSIDE JOB")}${left}${deck}${right}
+   ${rail("ROUND 6", `${railCap("ANN PICKED DEV · VOTE NOW")}`, timer(12))}</div>`;
+}
+
+/* ================= PHONES ================= */
+const ph = (body, title = "INSIDE JOB") => `<div class="felt mob phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">${title}</div>${body}</div>`;
+const roleCard = (ic, t, c, w = 230) => `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .08}px;padding:${w * .025}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 14px 26px #000a"><div style="width:100%;height:100%;border-radius:${w * .06}px;background:radial-gradient(120% 90% at 50% 35%, ${c}44, transparent 70%), radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c);display:grid;place-items:center;align-content:center;gap:18px"><div style="font:700 11px 'Open Sans';letter-spacing:.4em;color:${GOLD};padding-left:.4em">YOU ARE</div>${icon(ic, w * .48, 2.6, c)}<div style="font:400 30px Marcellus;color:#f6dc9c;text-align:center;line-height:1.1">${t}</div></div></div>`;
+function phRole() {
+  return ph(`<div style="position:absolute;left:0;right:0;top:64px;display:flex;justify-content:center">${roleCard("insider", "The<br>Inside Man", "#5aa8ff")}</div>
+   <div style="position:absolute;left:28px;right:28px;top:450px;text-align:center;font-size:15px;line-height:1.45;color:rgba(247,243,234,.8)">You're an undercover cop. Get made <b style="color:#8dc4ff">Right Hand</b> once three Evidence cards are down, or get six on the table.</div>
+   <div style="position:absolute;left:28px;right:28px;top:540px"><div class="print" style="font-size:11px;text-align:center;margin-bottom:10px">YOUR FELLOW RATS</div><div style="display:flex;justify-content:center;gap:10px">${cap("Cal", "", "sm")}${cap("Finn", "", "sm")}</div></div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn line" style="width:100%;height:56px;font-size:15px">Hold to peek</div></div>`);
+}
+function phVote() {
+  const big = (t, c, sub, on) => `<div style="flex:1;height:250px;border-radius:24px;border:2px solid ${on ? "#f6dc9c" : "rgba(226,192,127,.6)"};${on ? "box-shadow:0 0 0 3px rgba(246,220,156,.2),0 0 22px rgba(246,220,156,.35);" : ""}background:rgba(14,14,16,.5);display:grid;place-items:center;align-content:center;gap:14px">${`<svg width="96" height="96" viewBox="-50 -50 100 100"><circle r="49" fill="${c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-6" y="-49" width="12" height="15" rx="2" fill="#fff" transform="rotate(${i * 45 + 22.5})"/>`).join("")}<circle r="31" fill="${c}" stroke="rgba(255,255,255,.85)" stroke-width="2.5" stroke-dasharray="5 4"/><text y="13" text-anchor="middle" font-family="Noto Sans Symbols 2" font-size="36" fill="#fff">${sub}</text></svg>`}<div style="font:800 17px 'Open Sans';letter-spacing:.2em;color:#fff">${t}</div></div>`;
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:70px;text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${cap("Ann", `<span class="tag" style="margin-left:6px">BOSS</span>`, "sm")}</div>
+    <div style="margin:18px 0 14px;font:400 26px/1.25 Marcellus" class="gold-t">wants Dev as Right Hand</div>${cap("Dev", "", "")}</div>
+   <div style="position:absolute;left:24px;right:24px;top:330px;display:flex;gap:14px">${big("TRUST", "#16a34a", "✓", true)}${big("NO TRUST", "#d42a2a", "✗", false)}</div>
+   <div style="position:absolute;left:24px;right:24px;top:612px;text-align:center;font-size:14px;color:rgba(247,243,234,.65);line-height:1.45">Votes flip over on the TV together. Change your mind until the timer runs out.</div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Lock in Trust</div></div>`);
+}
+function phBoss() {
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE BOSS</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Burn one card.<br>Pass two to Dev.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Only you see these three.</div></div>
+   <div style="position:absolute;left:0;right:0;top:268px;display:flex;justify-content:center;gap:18px;align-items:flex-start;padding-left:10px">${dcard("lock", 104, { burn: true })}${dcard("breach", 104, { lit: true })}${dcard("breach", 104, { lit: true })}</div>
+   <div style="position:absolute;left:24px;right:24px;top:470px;text-align:center;font-size:14px;color:rgba(247,243,234,.65)">Tap a card to burn it. Swipe up on the pair to pass.</div>
+   <div style="position:absolute;left:24px;right:24px;top:540px;display:flex;justify-content:center">${cap("Dev", `<span class="tag" style="margin-left:6px">RIGHT HAND</span>`, "")}</div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Pass two to Dev</div></div>`);
+}
+function phDealer() {
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE RIGHT HAND</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Play one card<br>onto the table.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Ann passed you these. The other is burned.</div></div>
+   <div style="position:absolute;left:0;right:0;top:262px;display:flex;justify-content:center;gap:22px">${dcard("lock", 140, { lit: true })}${dcard("breach", 140)}</div>
+   <div style="position:absolute;left:24px;right:24px;top:500px;text-align:center;font-size:14px;color:rgba(247,243,234,.65)">Drag a card up to play it.</div>
+   <div style="position:absolute;left:24px;right:24px;top:560px;padding:14px 16px;border:1.5px solid rgba(226,192,127,.5);border-radius:18px;display:flex;gap:14px;align-items:center">${icon("fold", 44, 3.5)}<div style="font-size:13.5px;line-height:1.4;color:rgba(247,243,234,.8)"><b style="color:#f6dc9c">Walk Away</b> unlocks after five Evidence cards. Ask the Boss to bin both.</div></div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px;display:flex;gap:10px"><div class="btn line" style="flex:1;height:58px;font-size:12px;letter-spacing:.08em;white-space:nowrap;opacity:.4">Walk away</div><div class="btn gold" style="flex:2;height:58px;font-size:15px">Play Business</div></div>`);
+}
+function phPower() {
+  const seats = ["Bea", "Cal", "Eve", "Finn", "Gus"];
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><div style="display:flex;justify-content:center">${icon("ledger", 70, 3)}</div><div class="print" style="margin-top:10px">CHECK THE BOOKS</div><div style="margin-top:14px;font:400 24px/1.25 Marcellus" class="gold-t">Pick one player.<br>See which side they're on.</div></div>
+   <div style="position:absolute;left:24px;right:24px;top:300px;display:grid;gap:10px">${seats.map((n) => cap(n, "", n === "Eve" ? "on" : "").replace('class="cap', 'style="width:100%" class="cap')).join("")}</div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Check Eve</div></div>`);
+}
+function phones() {
+  const lab = (t, s) => `<div style="margin-top:14px;text-align:center"><div class="nm">${t}</div><div class="nt" style="margin:6px auto 0;max-width:330px">${s}</div></div>`;
+  const frame = (h, t, s) => `<div><div style="border-radius:34px;overflow:hidden;border:3px solid #2a2530;box-shadow:0 20px 40px #000a">${h}</div>${lab(t, s)}</div>`;
+  return `<div class="felt mob" style="width:2200px;padding:40px 50px 40px"><div class="sheet" style="width:auto;padding:0 0 24px"><h1>Inside Job · phone screens</h1><p class="sub">Everything secret lives on the phone. The TV only ever shows what everyone is allowed to see.</p></div>
+   <div style="display:flex;gap:36px">${frame(phRole(), "1 · Secret role", "Hold to peek so nobody sees over your shoulder. The Rats know each other.")}${frame(phVote(), "2 · Vote", "Everyone votes Trust or No Trust on the Boss's pick.")}${frame(phBoss(), "3 · Boss", "Sees three cards, burns one, passes two.")}${frame(phDealer(), "4 · Right Hand", "Plays one of the two. Walk Away comes in late.")}${frame(phPower(), "5 · Powers", "Evidence cards unlock powers for the Boss.")}</div></div>`;
+}
+
+function logos2() {
+  const v = logos2.v = (dial, gap, jy = 0, the = true) => `<div style="display:grid;justify-items:center">${the ? `<div style="font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div>` : ""}<div class="gold-t" style="font:900 82px/1 'Big Shoulders Display';letter-spacing:.06em;padding-left:.06em;margin-top:${the ? 8 : 0}px">INSIDE</div><div style="display:flex;align-items:center;margin-top:${(dial - 96) / -4 + 2 + jy}px"><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-right:${gap}px">J</span><svg width="${dial}" height="${dial}" viewBox="0 0 100 100" fill="none" stroke="url(#gd)" stroke-width="${5.5 * 74 / dial + .4}" stroke-linecap="round">${IC.vault}</svg><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-left:${gap}px">B</span></div></div>`;
+  return `<div class="felt mob sheet"><h1>The Inside Job · logo 1B, bigger dial</h1><p class="sub">The safe dial is bigger and J and B are pulled in to it. Three sizes.</p>
+  <div style="display:flex;gap:44px;margin-top:10px">${lcard(v(74, 6), "Before", "Last round's 1B")}${lcard(v(100, 0), "A · Bigger", "Dial a little taller than the letters", false)}${lcard(v(118, -4), "B · Bigger still", "Dial well above the letters, J and B tucked in", true)}${lcard(v(136, -10), "C · Biggest", "Dial dominates, letters just touch the ring")}</div></div>`;
+}
+
+function logoFinal() { return `<div class="felt mob sheet" style="width:520px"><h1>Inside Job</h1><p class="sub">Final: dial B, JOB raised, no THE.</p><div style="display:flex;gap:44px;margin-top:10px">${lcard(logos2.v(118, -4, -9, false), "Inside Job", "Final logo", true)}</div></div>`; }
+const R = { logos, logos2, final: () => (logos2(), logoFinal()), tv, phones, "ph-role": phRole, "ph-vote": phVote, "ph-boss": phBoss, "ph-dealer": phDealer, "ph-power": phPower };
+document.getElementById("out").innerHTML = defs + R[V]();
+document.fonts.ready.then(() => document.body.dataset.ready = 1);
+</script></body></html>
