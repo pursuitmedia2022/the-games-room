@@ -110,7 +110,6 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 @media (min-width: 901px) {
   body.has-rail .ladder { width: auto; right: 0; padding: 0 3.2vw 0 0; align-items: flex-start; }
   body.has-rail .ladder::before { content: "Leaders"; margin: 0 0 18px; }
-  body.has-rail.has-ladder main { margin-right: clamp(220px, 15vw, 300px); }
   body.has-rail .ladder-rungs { gap: 16px; }
   body.has-rail .rung { display: flex; align-items: center; gap: 1.1em; }
   body.has-rail .rung .who { display: none; }
