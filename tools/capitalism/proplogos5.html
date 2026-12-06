@@ -134,7 +134,7 @@ if (v === "sheet") {
 } else if (v === "auction") {
   html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:center;padding:0 20px">
     <div class="deed">${deed(N)}</div>
-    <div style="text-align:center"><div class="lg" style="height:215px;width:760px;margin:0 auto 22px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
+    <div style="text-align:center;min-width:0"><div class="lg" style="height:215px;width:100%;margin:0 auto 22px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
       <div style="font:700 96px/1 'Open Sans';color:#f6dc9c;margin:12px 0 20px">$240K</div>${cap(P[1], "", "on")}
       <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px">${ring(8)}<span style="font:800 28px 'Open Sans';letter-spacing:.32em">GOING ONCE…</span></div></div>
     <div style="display:grid;gap:14px"><div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>`;
