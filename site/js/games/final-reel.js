@@ -13,6 +13,7 @@ import { fx, soundOn as globalSound } from "../lib/fx.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
+import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg } from "../lib/chips.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
@@ -277,7 +278,7 @@ export default function play(root, game) {
       "Answer right on a piece space to win that subject's piece.",
       "Win every piece, then answer the final question to win."];
     let h = '<div class="intro-grid globby fr-setup fr-lobby">';
-    h += `<div class="lbox lhead"><img class="intro-logo" src="${esc(game.logo)}" alt="${esc(game.name)}">` +
+    h += `<div class="lbox lhead">${lobbyLogo(game.logo, game.name)}` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
       `<p class="lead">${esc(game.blurb)}</p></div>`;
     h += '<div class="lbox lsub"><div class="lbl">Game options</div>';
