@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Concept mocks for Rank & File (Classic hub hidden-rank capture-the-banner game). Serve the repo root over http
+     (python3 -m http.server) and open /tools/rankfile/concepts.html?v=logos | icons | tv | battle | phones -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;700;800;900&family=Cinzel+Decorative:wght@700;900&family=Open+Sans:wght@400;600;700;800&family=Bebas+Neue&family=Oswald:wght@500;600;700&family=Federo&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root { --gold: #e2c07f; --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+* { box-sizing: border-box; }
+body { margin: 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; background: #111; }
+.felt { position: relative; overflow: hidden; background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), var(--noise), radial-gradient(ellipse 90% 80% at 50% 42%, #56636f 0%, #333d47 45%, #10151a 100%); }
+.tv { width: 1600px; height: 900px; }
+.gtext { background: linear-gradient(180deg, #fbe7b4 0%, #e2c07f 45%, #a87a35 55%, #f2d58e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.print { font: 700 13px "Open Sans"; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; }
+/* logos */
+.logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding: 40px; width: 1600px; }
+.lg { position: relative; height: 470px; border: 1px solid rgba(226,192,127,.35); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.lg .tag { position: absolute; left: 18px; top: 14px; font: 800 14px "Open Sans"; letter-spacing: .2em; color: var(--gold); }
+.lg .tag b { color: #fff; margin-right: 8px; }
+.lg .rec { position: absolute; right: 16px; top: 12px; font: 800 11px "Open Sans"; letter-spacing: .2em; color: #1a1408; background: var(--gold); padding: 4px 10px; border-radius: 99px; }
+.lg .note { position: absolute; bottom: 14px; font: 600 13px "Open Sans"; opacity: .6; }
+.sheet-title { padding: 34px 40px 0; display: flex; align-items: baseline; gap: 18px; }
+.sheet-title h1 { margin: 0; font: 400 40px Marcellus; }
+/* icons */
+.icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; padding: 30px 40px 40px; width: 1600px; }
+.ic { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border: 1px solid rgba(226,192,127,.3); border-radius: 12px; }
+.ic .row { display: flex; gap: 10px; }
+.ic b { font: 400 22px Marcellus; } .ic small { font: 600 12px "Open Sans"; opacity: .7; text-align: center; max-width: 200px; }
+/* tv */
+.hdr { position: absolute; left: 30px; top: 26px; display: flex; align-items: center; gap: 18px; font: 700 15px "Open Sans"; letter-spacing: .32em; color: var(--gold); }
+.hdr i { width: 1px; height: 26px; background: rgba(226,192,127,.5); }
+.menu { position: absolute; right: 30px; top: 18px; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; color: var(--gold); font-size: 20px; }
+.rail { position: absolute; left: 26px; right: 26px; bottom: 0; height: 104px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 94px 0; }
+.rail svg.line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap { position: relative; font: 700 22px/1.2 "Open Sans"; letter-spacing: .32em; color: var(--gold); text-transform: uppercase; display: flex; align-items: center; gap: 16px; }
+.cap.m { justify-content: center; } .cap.r { justify-content: flex-end; }
+.ring { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--gold); display: grid; place-items: center; font: 700 22px "Open Sans"; letter-spacing: 0; }
+.stage { z-index: 0; isolation: isolate; position: absolute; left: 0; right: 0; top: 70px; bottom: 104px; perspective: 1500px; }
+.board { position: absolute; left: 50%; top: 52%; transform-style: preserve-3d; }
+.cell { position: absolute; }
+.pc { position: absolute; transform-origin: 50% 100%; filter: drop-shadow(0 10px 8px rgba(0,0,0,.5)); }
+.pc svg { display: block; }
+.side { position: absolute; top: 120px; width: 300px; display: flex; flex-direction: column; gap: 14px; }
+.capsule { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 22px 0 4px; border: 2px solid rgba(226,192,127,.75); border-radius: 99px; font: 700 22px "Open Sans"; background: rgba(14,14,16,.5); }
+.capsule.on { border-color: #f6dc9c; box-shadow: 0 0 0 3px rgba(246,220,156,.25), 0 0 24px rgba(246,220,156,.25); }
+.capsule .army { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 700 12px "Open Sans"; letter-spacing: .24em; color: var(--gold); }
+.chip { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 0 8px; }
+.tl { display: flex; align-items: center; gap: 8px; font: 600 14px "Open Sans"; }
+.tl.gone { opacity: .35; text-decoration: line-through; }
+.tl em { font-style: normal; margin-left: auto; color: var(--gold); font-weight: 800; }
+.lbl { font: 700 11px "Open Sans"; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; padding: 0 8px; }
+/* battle */
+.duel { z-index: 20; flex-wrap: wrap; justify-content: center; position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 46px; padding: 28px 54px 30px; background: #161b20; border: 2px solid var(--gold); border-radius: 8px; box-shadow: 0 0 0 6px rgba(16,20,24,.92), 0 0 0 7px rgba(226,192,127,.55), 0 30px 60px rgba(0,0,0,.6); }
+.duel .vs { font: 400 44px Marcellus; color: var(--gold); }
+.duel .f { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.duel .f b { font: 400 30px Marcellus; } .duel .f small { font: 700 12px "Open Sans"; letter-spacing: .3em; color: var(--gold); }
+.duel .f.lose { opacity: .5; filter: grayscale(.6); }
+.duel .f.lose svg { transform: rotate(-8deg); }
+.verdict { flex-basis: 100%; text-align: center; white-space: nowrap; font: 400 40px Marcellus; margin-top: 4px; }
+/* phones */
+.phones { display: flex; gap: 40px; padding: 40px; width: 1690px; }
+.phone { width: 390px; height: 844px; flex: none; border-radius: 44px; border: 10px solid #000; outline: 1px solid #444; background: radial-gradient(ellipse 120% 80% at 50% 35%, #3e4852, #262d34 60%, #0e1216); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 50px 14px 20px; gap: 10px; }
+.phone h2 { margin: 6px 0 0; font: 400 26px Marcellus; }
+.phone p { margin: 0; font-size: 14px; opacity: .8; text-align: center; }
+.pboard { position: relative; display: grid; gap: 3px; }
+.pcell { width: 33px; height: 38px; border-radius: 4px; background: rgba(0,0,0,.25); outline: 1px solid rgba(226,192,127,.25); display: grid; place-items: center; }
+.pcell.t { background: rgba(8,10,12,.55); outline: none; }
+.pcell.mv { background: rgba(246,220,156,.18); outline: 2px solid #f6dc9c; }
+.pbtn { height: 50px; border-radius: 99px; font: 800 14px "Open Sans"; letter-spacing: .14em; text-transform: uppercase; display: grid; place-items: center; padding: 0 18px; flex: 1; }
+.pbtn.gold { background: linear-gradient(180deg, #f6dc9c, #d4b07a 55%, #b38a45); color: #1a1408; }
+.pbtn.line { border: 1.5px solid var(--gold); color: var(--gold); }
+.prow { display: flex; gap: 10px; width: 100%; }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.caption { display: none; position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font: 700 12px "Open Sans"; letter-spacing: .26em; color: var(--gold); }
+</style></head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { UNITS, BY, SIDES, ICONS, iconSvg, pieceSvg, COLS, ROWS, TOWERS, ARMY } from "../../site/js/lib/rankart.js";
+const v = new URLSearchParams(location.search).get("v") || "logos";
+const root = document.getElementById("root");
+const H = (html) => { root.insertAdjacentHTML("beforeend", html); };
+const gold = (t, css) => `<div class="gtext" style="${css}">${t}</div>`;
+const gIcon = (id, size, extra = "") => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" ${extra}><defs><linearGradient id="g${id}${size}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient></defs><g style="color:url(#g${id}${size})">${ICONS[id].replaceAll("currentColor", `url(#g${id}${size})`)}</g></svg>`;
+
+if (v === "logos") {
+  document.body.className = "felt";
+  H(`<div class="sheet-title"><h1 class="gtext">Name + logo ideas</h1><span class="print">hidden-rank capture-the-banner · classic hub</span></div><div class="logos">
+  <div class="lg"><span class="tag"><b>A</b>RANK &amp; FILE</span><span class="rec">RECOMMENDED</span>
+    <div style="display:flex;gap:10px;align-items:flex-end">${pieceSvg(1, null, 74, { gid: "a1" })}${pieceSvg(0, "knight", 92, { gid: "a2" })}${pieceSvg(1, null, 74, { gid: "a3" })}</div>
+    ${gold("RANK &amp; FILE", "font:700 64px Cinzel;letter-spacing:.03em;margin-top:8px;white-space:nowrap")}
+    <span class="note">Cinzel · a face-up Knight between two hidden pieces</span></div>
+  <div class="lg"><span class="tag"><b>B</b>RANK &amp; FILE</span>
+    ${gIcon("banner", 110)}
+    ${gold("RANK", "font:400 92px/0.9 Marcellus;letter-spacing:.14em")}
+    ${gold("&amp; FILE", "font:400 60px/1 Marcellus;letter-spacing:.2em")}
+    <span class="note">Marcellus · gold banner on a pole</span></div>
+  <div class="lg"><span class="tag"><b>C</b>RANK &amp; FILE</span>
+    <div style="display:flex;gap:14px;align-items:center">${gIcon("sun", 84)}${gIcon("swordsman", 92)}${gIcon("moon", 84)}</div>
+    ${gold("Rank&amp;File", "font:900 60px 'Cinzel Decorative';letter-spacing:.01em;white-space:nowrap")}
+    <span class="note">Cinzel Decorative · Sun and Moon armies</span></div>
+  <div class="lg"><span class="tag"><b>D</b>OUTRANK</span>
+    <svg viewBox="0 0 120 100" width="130" height="108"><g fill="none" stroke="#e2c07f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M20 40 L60 14 L100 40"/><path d="M20 64 L60 38 L100 64"/><path d="M20 88 L60 62 L100 88"/></g></svg>
+    ${gold("OUTRANK", "font:400 112px/1 'Bebas Neue';letter-spacing:.08em")}
+    <span class="note">Bebas Neue · three rank chevrons</span></div>
+  <div class="lg"><span class="tag"><b>E</b>OUTRANK</span>
+    <div style="display:flex;gap:12px;align-items:flex-end">${pieceSvg(1, null, 74, { gid: "e1" })}<div style="font:400 90px Marcellus;line-height:1" class="gtext">?</div>${pieceSvg(0, "warlord", 74, { gid: "e2" })}</div>
+    ${gold("OUTRANK", "font:400 84px Federo;letter-spacing:.1em")}
+    <span class="note">Federo · hidden piece vs revealed Warlord</span></div>
+  <div class="lg"><span class="tag"><b>F</b>TAKE THE BANNER</span>
+    ${gIcon("banner", 96)}
+    ${gold("TAKE THE", "font:700 34px Cinzel;letter-spacing:.42em")}
+    ${gold("BANNER", "font:800 88px/1 Cinzel;letter-spacing:.06em")}
+    <span class="note">Cinzel · plain and descriptive</span></div>
+  </div>`);
+}
+
+if (v === "icons") {
+  document.body.className = "felt";
+  H(`<div class="sheet-title"><h1 class="gtext">The two armies · 30 pieces each</h1><span class="print">your side sees ranks · the other side sees the emblem</span></div><div class="icons">${UNITS.map((u, k) =>
+    `<div class="ic"><div class="row">${pieceSvg(0, u.id, 64, { gid: "i" + k })}${pieceSvg(1, u.id, 64, { gid: "j" + k })}</div><b>${u.rank ? u.rank + " · " : ""}${u.name} ×${u.n}</b><small>${u.tip || (u.rank ? "Beats any lower rank. Equal ranks both fall." : "")}</small></div>`).join("")}
+    <div class="ic"><div class="row">${pieceSvg(0, null, 64, { gid: "k1" })}${pieceSvg(1, null, 64, { gid: "k2" })}</div><b>Hidden</b><small>What the other side sees: the Sun or the Moon.</small></div></div>`);
+}
+
+/* a sample game position */
+function position() {
+  const at = new Map(); // idx -> [side, unit, known]
+  const sun = ["trap","banner","trap","guard","sapper","rider","guard","knight","rider","sapper","rider","swordsman","trap","assassin","warlord","lancer","rider","swordsman","guard","rider","swordsman","champion","rider","sapper","knight","trap","guard","lancer","sapper","swordsman"];
+  const moonU = [...ARMY].sort(() => .5 - Math.random());
+  sun.forEach((u, k) => at.set((ROWS - 1 - Math.floor(k / 10)) * COLS + (k % 10), [0, u, false]));
+  moonU.forEach((u, k) => at.set(Math.floor(k / 10) * COLS + (k % 10), [1, u, false]));
+  const mv = (a, b) => { at.set(b, at.get(a)); at.delete(a); };
+  mv(52, 42); mv(51, 31); mv(20, 30); mv(23, 33); mv(56, 46); mv(28, 38); mv(59, 49); mv(26, 36);
+  at.get(30)[2] = true; at.get(42)[2] = true; at.get(38)[2] = true;
+  at.delete(21); at.delete(55); at.delete(27);
+  return at;
+}
+function tvBoard(sel, moves, faceSide) {
+  const cw = 96, ch = 84, W = COLS * cw, Hh = ROWS * ch;
+  let g = `<svg width="${W + 40}" height="${Hh + 40}" style="position:absolute;left:-20px;top:-20px"><rect x="20" y="20" width="${W}" height="${Hh}" fill="rgba(0,0,0,.22)" stroke="#e2c07f" stroke-width="3"/>`;
+  for (let i = 1; i < COLS; i++) g += `<path d="M${20 + i * cw} 20 V${20 + Hh}" stroke="#e2c07f" stroke-opacity=".28"/>`;
+  for (let i = 1; i < ROWS; i++) g += `<path d="M20 ${20 + i * ch} H${20 + W}" stroke="#e2c07f" stroke-opacity="${i === 3 || i === 5 ? .6 : .28}"/>`;
+  for (const t of TOWERS) { const r = Math.floor(t / COLS), c = t % COLS; g += `<rect x="${20 + c * cw + 3}" y="${20 + r * ch + 3}" width="${cw - 6}" height="${ch - 6}" fill="rgba(10,12,14,.55)"/>`; }
+  for (const [r, c, w] of [[3, 2, 1], [3, 4, 2], [3, 7, 1]]) g += `<svg x="${20 + c * cw + (w * cw - 90) / 2}" y="${20 + r * ch + (2 * ch - 90) / 2}" width="90" height="90" viewBox="0 0 100 100" style="color:#e2c07f;opacity:.75">${ICONS.tower}</svg>`;
+  for (const m of moves || []) { const r = Math.floor(m / COLS), c = m % COLS; g += `<rect x="${20 + c * cw + 4}" y="${20 + r * ch + 4}" width="${cw - 8}" height="${ch - 8}" rx="6" fill="rgba(246,220,156,.16)" stroke="#f6dc9c" stroke-width="2.5"/>`; }
+  g += "</svg>";
+  const at = position();
+  let pcs = "";
+  [...at.entries()].sort((a, b) => a[0] - b[0]).forEach(([i, [s, u, k]], n) => {
+    const r = Math.floor(i / COLS), c = i % COLS, w = 58, show = s === faceSide || k;
+    pcs += `<div class="pc" style="left:${c * cw + (cw - w) / 2}px;top:${r * ch + ch - w * 1.15 - 8}px;transform:rotateX(-38deg)">${pieceSvg(s, show ? u : null, w, { known: k, sel: i === sel, gid: "b" + n })}</div>`;
+  });
+  return `<div class="board" style="width:${W}px;height:${Hh}px;transform:translate(-50%,-50%) rotateX(38deg)">${g}${pcs}</div>`;
+}
+function chrome(left, mid, right) {
+  return `<div class="hdr">THE GAMES ROOM<i></i>RANK &amp; FILE</div><div class="menu">≡</div>
+  <div class="rail"><svg class="line" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M2 100 Q2 18 70 14 H930 Q998 18 998 100" fill="none" stroke="#d4b07a" stroke-opacity=".75" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <div class="cap l">${left}</div><div class="cap m">${mid}</div><div class="cap r">${right}</div></div>`;
+}
+const chipEl = (c, icon) => `<div class="chip" style="background:radial-gradient(circle,${c} 58%,transparent 59%),repeating-conic-gradient(${c} 0 20deg,#fff 20deg 30deg);border:3px solid ${c}">${iconSvg(icon, 30, "#fff")}</div>`;
+function sidePanel(s, name, on, gone) {
+  const S = SIDES[s];
+  return `<div class="capsule${on ? " on" : ""}">${chipEl(s ? "#2a5bd7" : "#d23a3a", s ? "moon" : "sun")}${name}<span class="army">${iconSvg(S.id, 22)}${S.name.toUpperCase()}</span></div>
+  <div class="lbl">${s ? "Moon" : "Sun"} army left</div>
+  <div class="tally">${UNITS.map((u) => { const left = u.n - (gone[u.id] || 0); return `<div class="tl${left ? "" : " gone"}">${iconSvg(u.id, 22)}${u.name}<em>${left}</em></div>`; }).join("")}</div>`;
+}
+if (v === "tv" || v === "battle") {
+  document.body.className = "";
+  H(`<div class="felt tv"><div class="stage">${tvBoard(v === "tv" ? 42 : null, v === "tv" ? [41, 43, 52] : [], -1)}</div>
+    <div class="side" style="left:40px">${sidePanel(0, "Bea", v === "tv", { rider: 1, guard: 1 })}</div>
+    <div class="side" style="right:40px">${sidePanel(1, "Dev", false, { rider: 2, swordsman: 1, sapper: 1 })}</div>
+    ${v === "battle" ? `<div class="duel"><div class="f">${pieceSvg(0, "knight", 150, { gid: "d1" })}<b>Knight</b><small>BEA ATTACKS</small></div><div class="vs">vs</div><div class="f lose">${pieceSvg(1, "lancer", 150, { gid: "d2" })}<b>Lancer</b><small>DEV DEFENDS</small></div><div class="verdict gtext">The Knight wins the fight</div></div>` : ""}
+    ${chrome("MOVE 23", v === "tv" ? "BEA TO MOVE" : "BEA ATTACKS D3", `<span class="ring">${v === "tv" ? 18 : 9}</span>`)}</div>`);
+}
+if (v === "phones") {
+  document.body.className = "felt";
+  const lay = ["trap","banner","trap","guard","sapper","rider","guard","knight","rider","sapper","rider","swordsman","trap","assassin","warlord","lancer","rider","swordsman","guard","rider","swordsman","champion","rider","sapper","knight","trap","guard","lancer","sapper","swordsman"];
+  const setupRows = [2, 1, 0].map((rr) => lay.slice(rr * 10, rr * 10 + 10).map((u, c) => `<div class="pcell${rr === 1 && c === 4 ? " mv" : ""}">${pieceSvg(0, u, 30, { gid: `p${rr}${c}`, sel: rr === 1 && c === 4 })}</div>`).join("")).join("");
+  // move screen: whole board from Bea's side, her ranks visible, enemy hidden
+  const at = position();
+  let cells = "";
+  for (let i = 0; i < COLS * ROWS; i++) {
+    const p = at.get(i), tw = TOWERS.has(i);
+    cells += `<div class="pcell${tw ? " t" : ""}${[41, 43, 52].includes(i) ? " mv" : ""}">${tw ? iconSvg("tower", 24, "#e2c07f88") : p ? pieceSvg(p[0], p[0] === 0 || p[2] ? p[1] : null, 28, { gid: "q" + i, sel: i === 42, known: p[2] }) : ""}</div>`;
+  }
+  H(`<div class="phones">
+  <div class="phone"><h2 class="gtext">Set up your army</h2><p>Drag one piece onto another to swap them.<br>Your Banner and Traps never move.</p>
+    <div class="pboard" style="grid-template-columns:repeat(10,33px);margin-top:16px">${setupRows}</div>
+    <div class="print" style="margin-top:8px">Your side of the field</div>
+    <div class="prow" style="margin-top:10px"><div class="pbtn line">Shuffle</div><div class="pbtn line">Formations</div></div>
+    <div style="margin-top:6px;width:100%;padding:12px;border:1px solid rgba(226,192,127,.35);border-radius:12px;display:flex;gap:12px;align-items:center">${pieceSvg(0, "sapper", 44, { gid: "z1" })}<div style="font-size:14px"><b style="font:400 20px Marcellus">3 · Sapper</b><br><span style="opacity:.8">The only piece that can clear a Trap.</span></div></div>
+    <div class="prow" style="margin-top:auto"><div class="pbtn gold">Ready</div></div><div class="caption" style="bottom:6px">1 · SETUP</div></div>
+  <div class="phone"><h2 class="gtext">Your move</h2><p>Tap a piece, then where it goes.</p>
+    <div class="pboard" style="grid-template-columns:repeat(10,33px);grid-auto-rows:38px;gap:2px;margin-top:8px">${cells}</div>
+    <div style="width:100%;padding:10px 12px;border:1px solid rgba(226,192,127,.35);border-radius:12px;display:flex;gap:12px;align-items:center">${pieceSvg(0, "knight", 40, { gid: "z2" })}<div style="font-size:14px"><b style="font:400 20px Marcellus">7 · Knight</b><br><span style="opacity:.8">D3 is hidden: attack to find out.</span></div></div>
+    <div class="prow" style="margin-top:auto"><div class="pbtn line">Cancel</div><div class="pbtn gold">Attack D3</div></div><div class="caption" style="bottom:6px">2 · MOVE / ATTACK</div></div>
+  <div class="phone" style="justify-content:center"><h2 class="gtext">Your Rider was lost</h2>
+    <div style="display:flex;align-items:center;gap:20px;margin:24px 0">${pieceSvg(0, "rider", 100, { gid: "z3" })}<span style="font:400 30px Marcellus;color:#e2c07f">vs</span>${pieceSvg(1, "guard", 100, { gid: "z4" })}</div>
+    <p style="font-size:16px">Dev's Guard (4) beat your Rider (2).<br>That Guard is now known to you both.</p>
+    <div class="print" style="margin-top:20px">Dev to move · watch the TV</div><div class="caption" style="bottom:6px">3 · BATTLE RESULT</div></div>
+  <div class="phone" style="justify-content:flex-start"><h2 class="gtext">Moon army left</h2><p>What you still have to beat.</p>
+    <div class="tally" style="width:100%;margin-top:16px;gap:12px 10px">${UNITS.map((u) => { const g = { rider: 2, swordsman: 1, sapper: 1 }[u.id] || 0, left = u.n - g; return `<div class="tl${left ? "" : " gone"}">${iconSvg(u.id, 26)}${u.name}<em>${left}/${u.n}</em></div>`; }).join("")}</div>
+    <div class="prow" style="margin-top:auto"><div class="pbtn line">Back to the field</div></div><div class="caption" style="bottom:6px">4 · ARMY TALLY</div></div>
+  </div>`);
+}
+document.fonts.ready.then(() => document.body.dataset.ready = 1);
+</script></body></html>
