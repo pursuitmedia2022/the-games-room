@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Broadside shot concepts (realistic)</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@700;800&family=Marcellus&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/table.css" />
+<link rel="stylesheet" href="/css/games.css" />
+<link rel="stylesheet" href="/css/classic3.css" />
+<link rel="stylesheet" href="/css/chips.css" />
+<style>
+  .mk-top { display: flex; align-items: center; gap: 22px; padding: 30px 32px 0; font: 700 22px "Open Sans", sans-serif; letter-spacing: .3em; color: #fff; }
+  .mk-top b { color: #e2c07f; } .mk-top span { border-left: 1px solid rgba(226,192,127,.4); padding-left: 22px; font-weight: 800; }
+  .mk-tag { position: fixed; top: 26px; right: 32px; font: 700 14px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; text-transform: uppercase; border: 1.5px solid #e2c07f; padding: 8px 16px; border-radius: 99px; z-index: 80; }
+  #mk-ctl { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 90; }
+  #mk-ctl button { font: 700 12px "Open Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #e2c07f; background: rgba(6,22,42,.9); border: 1.5px solid #e2c07f; border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .bs-wrap { padding-top: 34px; }
+</style>
+</head>
+<body class="ingame" data-felt="navy">
+<div class="mk-top"><span style="border:0;padding:0">THE <b>GAMES ROOM</b></span><span>BROADSIDE</span></div>
+<main id="app"></main>
+<script type="module">
+import { h } from "/js/lib/util.js";
+import { rail, FLEET, chartSvg, fleetRow, coord, shipSvg } from "/js/lib/classic3.js";
+import { badge } from "/js/lib/players.js";
+import * as rx from "/js/lib/bsfx2.js";
+
+const q = new URLSearchParams(location.search), demo = q.get("v") || "menu", fast = q.has("rec");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const cellsOf = (start, len, vert) => Array.from({ length: len }, (_, k) => (vert ? start + k * 10 : start + k));
+const mkFleet = (lay) => lay.map(([st, v], i) => ({ name: FLEET[i][0], len: FLEET[i][1], vert: !!v, cells: cellsOf(st, FLEET[i][1], !!v), hits: 0 }));
+const A = { name: "You", color: "--p1", icon: null, slot: 0 }, B = { name: "The Computer", color: "--p3", slot: 2 };
+A.fleet = mkFleet([[1, 0], [20, 1], [22, 1], [71, 0], [38, 1]]);
+B.fleet = mkFleet([[13, 0], [45, 1], [80, 0], [9, 1], [66, 0]]);
+// shots already fired: A's shots land on B's chart
+A.shots = new Map([[26, "m"], [84, "m"], [19, "h"], [9, "h"], [3, "m"]]);
+B.shots = new Map([[38, "h"], [44, "m"], [77, "m"]]);
+B.fleet[3].hits = 2; A.fleet[4].hits = 1;
+const players = [A, B], opp = (p) => (p === A ? B : A);
+const S = Math.max(26, Math.min(Math.floor(innerHeight * 0.047), Math.floor(innerWidth * 0.03))), PAD = 26;
+const LOOK = q.get("look") || "column";
+
+const R = rail();
+const boards = h("div", { class: "bs-boards" });
+document.getElementById("app").append(h("div", { class: "bs-wrap" }, boards), R.el);
+document.body.append(R.el);
+const afloat = (p) => p.fleet.filter((s) => !s.sunk).length;
+function draw(aimAt, aim) {
+  boards.replaceChildren(...players.map((p) => {
+    const target = aimAt === p;
+    const ships = p.fleet.filter((x) => x.sunk || p === A).map((x) => ({ ...x, style: x.sunk ? null : { fill: "rgba(246,220,156,.16)" } }));
+    let svg = chartSvg(S, { marks: opp(p).shots, ships, cross: target ? aim : null }).svg;
+    const chart = h("div", { class: "bs-chart" + (target ? " target" : "") }); chart.innerHTML = svg;
+    return h("div", { class: "bs-side" + (target ? " aimed" : "") },
+      h("div", { class: "bs-head" }, badge(p), h("span", { class: "bs-afloat" }, `${afloat(p)} SHIPS AFLOAT`)),
+      fleetRow(p.fleet.map((x, i) => (x.sunk ? i : -1)).filter((i) => i >= 0)),
+      chart, h("div", { class: "bs-print" }, p === A ? "Your waters" : "The Computer's waters"));
+  }));
+}
+const side = (p) => boards.querySelectorAll(".bs-side")[players.indexOf(p)];
+const chartOf = (p) => side(p).querySelector(".bs-chart");
+let shotNo = 14, streak = 0;
+
+const pt = (p, i) => rx.cellPage(chartOf(p), i, S, PAD);
+/** One shot, realistic effects. */
+async function shoot(p, i, o = {}) {
+  const t = opp(p);
+  shotNo++;
+  R.set(`SHOT ${shotNo}`, `${p === A ? "YOU" : p.name.toUpperCase()} TO FIRE`, "");
+  draw(t, i); await wait(o.aimMs ?? 900);
+  R.set(null, `${p === A ? "YOU FIRE" : p.name.toUpperCase() + " FIRES"} AT ${coord(i)}`, null);
+  const sd = side(t);
+  const tgt0 = pt(t, i);
+  if (o.push !== false) rx.pushIn(sd, tgt0, true);
+  if (o.arc !== false) {
+    const from = chartOf(p).getBoundingClientRect(), right = from.left < chartOf(t).getBoundingClientRect().left;
+    await rx.fire({ x: right ? from.right - 6 : from.left + 6, y: from.top + from.height * .55 }, pt(t, i), S, 1400);
+  } else await wait(1400);
+  const ship = t.fleet.find((x) => x.cells.includes(i));
+  p.shots.set(i, ship ? "h" : "m");
+  let msg = "MISS";
+  if (ship) { ship.hits++; msg = ship.hits === ship.len ? `SANK THE ${ship.name.toUpperCase()}!` : "HIT!"; streak++; } else streak = 0;
+  const sunkNow = ship && ship.hits === ship.len;
+  const here = pt(t, i);
+  if (ship) { rx.hit(here.x, here.y, here.s, LOOK); rx.shake(boards, sunkNow ? 2 : 1.2); } else rx.miss(here.x, here.y, here.s, LOOK);
+  await wait(ship ? 200 : 350);
+  R.set(null, msg, null);
+  const origin = sd.style.transformOrigin;
+  draw(null, null);
+  const sd2 = side(t);
+  if (o.push !== false) { sd2.style.transformOrigin = origin; sd2.style.transform = "scale(1.12)"; }
+  if (sunkNow) {
+    ship.sunk = false;
+    await wait(500);
+    const ch = chartOf(t), r0 = Math.floor(ship.cells[0] / 10), c0 = ship.cells[0] % 10;
+    const hull = document.createElement("div");
+    const w = ship.vert ? S : S * ship.len, hh = ship.vert ? S * ship.len : S;
+    Object.assign(hull.style, { position: "absolute", left: PAD + c0 * S + "px", top: PAD + r0 * S + "px", width: w + "px", height: hh + "px", zIndex: 5 });
+    hull.innerHTML = `<svg width="${w}" height="${hh}" style="overflow:visible">${shipSvg(ship.len, S, { vert: ship.vert, stroke: "#c9a46a", fill: "rgba(30,18,10,.85)" })}</svg>`;
+    ch.append(hull);
+    rx.burn(ship.cells.map((ci) => pt(t, ci)), here.s, LOOK);
+    hull.animate([{ opacity: 1, transform: "rotate(0deg) scale(1)", filter: "brightness(1)" }, { opacity: 1, transform: `rotate(${ship.vert ? -4 : 4}deg) scale(.97)`, filter: "brightness(.6)", offset: .45 }, { opacity: 0, transform: `rotate(${ship.vert ? -9 : 9}deg) scale(.86)`, filter: "brightness(.3)" }], { duration: 2600, delay: 400, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
+    if (o.call !== false) setTimeout(() => rx.call(boards, `${ship.name} sunk!`, { sub: `${p === A ? "You" : p.name} · ${afloat(t) - 1} ships left`, kind: "sunk", ms: 2200 }), 900);
+    await wait(3400); ship.sunk = true; draw(null, null);
+  } else if (ship && o.call !== false && streak >= 2) {
+    await wait(350);
+    rx.call(boards, streak === 2 ? "Two in a row" : `${streak} in a row`, { sub: o.again ? "Fire again!" : "", ms: 1400 });
+    await wait(1700);
+  } else await wait(ship ? 1500 : 1200);
+  if (o.push !== false) { const s3 = side(t); s3.style.transformOrigin = origin; s3.style.transform = ""; await rx.pushIn(s3, here, false); }
+}
+
+draw(null, null);
+R.set("SHOT 14", "YOU TO FIRE", "");
+if (demo === "menu") {
+  const ctl = h("div", { id: "mk-ctl" },
+    ...[["Hit", () => shoot(A, 55)], ["Miss", () => shoot(A, 33)], ["Sink", () => shoot(A, 29)], ["Streak", async () => { await shoot(A, 13, { again: true }); await shoot(A, 14, { again: true }); }]]
+      .map(([l, f]) => h("button", { onclick: f }, l)));
+  document.body.append(ctl);
+}
+const tag = (t) => document.body.append(h("div", { class: "mk-tag" }, t));
+await document.fonts.ready; await wait(fast ? 600 : 300);
+const NAME = { column: "A · Fire column + black smoke", powder: "B · Black powder gunsmoke", above: "C · Seen from above" }[LOOK];
+if (demo === "hit") { tag(NAME + " · hit"); await shoot(A, 55, { arc: false, push: false }); }
+if (demo === "miss") { tag(NAME + " · miss"); await shoot(A, 33, { arc: false, push: false }); }
+if (demo === "sink") { tag(NAME + " · sinking"); await shoot(A, 29); }
+if (demo === "full") { tag(NAME); await shoot(A, 33); await shoot(B, 58); await shoot(A, 55); await shoot(A, 65, { again: true }); await shoot(A, 29); }
+await wait(600);
+document.body.dataset.done = "1";
+</script>
+</body>
+</html>

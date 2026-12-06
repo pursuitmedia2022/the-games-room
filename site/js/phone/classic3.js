@@ -3,7 +3,7 @@ import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
 import { chartSvg, FLEET, coord, shipSvg } from "../lib/classic3.js";
 import { SUSPECTS, WEAPONS, ROOMS, BY, clueCard, artEl } from "../lib/motiveart.js";
-import { N as WN, VAL, BONUS, SUIT, readMove } from "../lib/wordsmith.js";
+import { N as WN, VAL, BONUS, bonusSvg, readMove } from "../lib/wordsmith.js";
 
 const felt = (name) => { document.body.classList.add("on-felt"); document.body.dataset.felt = name; };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
@@ -160,7 +160,7 @@ function wsrack(m, ctx) {
     boardEl.replaceChildren(...m.board.map((l, i) => {
       const k = pend.get(i), b = BONUS[i];
       return h("div", { class: "ws-sq" + (b && !l ? " b-" + b : ""), "data-i": i },
-        l ? tile(l, last.has(i) ? "last" : "") : k != null ? tile(rack[k], "pend") : b === "star" ? h("span", { class: "ws-star" }) : b ? h("span", { class: `ws-bonus ${b}` }, h("i", {}, SUIT[b])) : null);
+        l ? tile(l, last.has(i) ? "last" : "") : k != null ? tile(rack[k], "pend") : b === "star" ? h("span", { class: "ws-star" }) : b ? (() => { const el = h("span", { class: `ws-bonus ${b}` }); el.innerHTML = bonusSvg(b); return el; })() : null);
     }));
     const used = new Set(pend.values());
     rackEl.replaceChildren(...rack.map((l, k) => used.has(k) ? h("span", { class: "ws-slot" }) : (() => { const t = tile(l, "big" + (sel === k ? " sel" : "")); t.dataset.k = k; return t; })()));

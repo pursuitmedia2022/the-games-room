@@ -16,6 +16,7 @@ import { mobileNav } from "./lib/mobile-nav.js";
 import { railSubject } from "./lib/rail.js";
 import { marquees } from "./lib/marquee.js";
 import { ageGate } from "./lib/drinks.js";
+import { collectionButton, forgetCollection } from "./lib/collection-link.js";
 
 const app = document.getElementById("app");
 
@@ -150,7 +151,10 @@ const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
 // Log out (home page only, Kevin 2026-12-05): clears the login cookie and goes back to the login screen.
 const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", title: "Log out", "aria-label": "Log out" });
 logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span class="lbl">Log out</span>';
-logoutBtn.onclick = async () => { try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+logoutBtn.onclick = async () => { forgetCollection(); try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+// Back to The Collection: only for visitors who came from The Collection's Games button (lib/collection-link.js).
+const backToCollection = collectionButton();
+if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
 document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
 watch(app);
