@@ -125,6 +125,8 @@ export function setBoardShape(ratio) {
 // "tint" = "end" plus the whole tile washed with the colour at 15%.
 export let TILE = "tint"; // Kevin picked B (2026-12-06)
 export const setTile = (t) => { TILE = t; };
+export let FRAME = true; // the gold line round the whole board
+export const setFrame = (on) => { FRAME = on; };
 // a band across one end of a tile, its outer corners rounded to match the tile
 function endBand(x, y, w, h, side, col, t = 15, r = 5) {
   const X = x + 2, Y = y + 2, W = w - 4, H = h - 4;
@@ -151,7 +153,7 @@ export function spot(i, k = 0, n = 1) {
  * The ring road as SVG. own: { [i]: { by, floors, pledged } }, colorOf(pid) -> CSS colour, hot: highlighted space.
  */
 export function boardSvg({ own = {}, colorOf = () => GOLD, hot = -1, pick = null } = {}) {
-  let g = `<rect x="2" y="2" width="${BW + 12}" height="${BH + 12}" rx="14" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="2"/>`;
+  let g = !FRAME ? "" : `<rect x="2" y="2" width="${BW + 12}" height="${BH + 12}" rx="14" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="2"/>`;
   RECTS.forEach((r, i) => { g += space(i, r, own[i], colorOf, i === hot, pick && pick.includes(i)); });
   return `<svg class="cap-boardsvg" viewBox="0 0 ${BW + 16} ${BH + 16}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DEFS}${g}</svg>`;
 }
