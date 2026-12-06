@@ -223,12 +223,12 @@ function mysTV() {
    <div style="display:flex;gap:16px;margin-top:20px">${clue("SUSPECT", bust("henri", 72), "Henri Batiste")}${clue("WEAPON", icon("hatpin", 66), "Hatpin")}${clue("ROOM", icon("cellar", 66), "Wine Cellar")}</div>
    <div style="display:flex;align-items:center;gap:18px;margin-top:26px">${backCard(78)}<div style="font-size:20px;line-height:1.4">${chip(P.Dev[0], P.Dev[1], 30)} <b>Dev</b> showed Ann a card.<div style="font-size:15px;color:rgba(247,243,234,.6)">Only Ann sees which one. Cal had nothing.</div></div></div>
    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:26px">${pc("Bea", "", "sm")}${pc("Cal", `<span style="color:#ff7a7a;margin-left:6px">✗</span>`, "sm")}${pc("Dev", `<span style="color:#7dffa0;margin-left:6px">✓</span>`, "sm")}</div></div>`;
-  return `<div class="felt wine tv">${hdr("CHECK OUT")}${sign}${h}${right}
+  return `<div class="felt wine tv">${hdr("MOTIVE")}${sign}${h}${right}
    ${rail("TURN 9", `<span style="font:700 22px 'Open Sans';letter-spacing:.32em;color:var(--gold)">ANN ROLLED</span><svg width="52" height="52" viewBox="0 0 52 52"><rect x="3" y="3" width="46" height="46" rx="10" fill="#f6efe0"/>${[[15, 15], [37, 15], [15, 37], [37, 37]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#111"/>`).join("")}</svg>`, timer(14).replace(/#22e3d0/g, "#e2c07f").replace("rgba(34,227,208,.25)", "rgba(226,192,127,.25)").replace(' filter="url(#glow)"', "").replace('font-family="Montserrat" font-weight="800" font-size="30" fill="#fff"', 'font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f"').replace('y="46"', 'y="43.5"'), true)}</div>`;
 }
 function mysPhone(mode) {
   if (mode === "show") {
-    return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">CHECK OUT</div>
+    return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">MOTIVE</div>
      <div style="position:absolute;left:24px;right:24px;top:58px;text-align:center;font:400 26px/1.25 Marcellus" class="gold-t">Ann thinks it was Henri, with the Hatpin, in the Wine Cellar</div>
      <div style="position:absolute;left:24px;right:24px;top:160px;text-align:center;font-size:15px;color:rgba(247,243,234,.75)">You hold two of those. Pick one to show Ann. Nobody else will see it.</div>
      <div style="position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:14px">${clue("WEAPON", icon("hatpin", 60), "Hatpin", 150, true)}${clue("ROOM", icon("cellar", 60), "Wine Cellar", 150)}</div>
@@ -238,7 +238,7 @@ function mysPhone(mode) {
   }
   const players = ["Bea", "Ann", "Cal", "Dev"];
   const grid = (title, items, marks) => `<div class="print" style="font-size:11px;margin:12px 0 4px">${title}</div>` + items.map(([k, n], i) => `<div style="display:grid;grid-template-columns:1fr repeat(4,38px);align-items:center;height:26.5px;border-bottom:1px solid rgba(226,192,127,.15);font-size:14px"><span style="display:flex;align-items:center;gap:8px;${marks[i] === "x" ? "text-decoration:line-through;opacity:.45" : ""}">${n}</span>${players.map((p, j) => { const m = (marks[i] || "")[j] || ""; return `<span style="text-align:center;font-weight:800;color:${m === "✓" ? "#7dffa0" : m === "✗" ? "#ff7a7a" : "#f6dc9c"}">${m === "x" ? "" : m}</span>`; }).join("")}</div>`).join("");
-  return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">CHECK OUT · NOTEBOOK</div>
+  return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">MOTIVE · NOTEBOOK</div>
    <div style="position:absolute;left:20px;right:20px;top:54px;display:flex;gap:8px"><div class="btn gold" style="flex:1;height:40px;font-size:13px">Notebook</div><div class="btn line" style="flex:1;height:40px;font-size:13px">My cards</div></div>
    <div style="position:absolute;left:20px;right:20px;top:108px">
     <div style="display:grid;grid-template-columns:1fr repeat(4,38px);justify-items:center">${"<span></span>" + players.map((p) => chip(P[p][0], P[p][1], 30)).join("")}</div>
@@ -414,7 +414,18 @@ function logos3() {
    ${row("Motive · Poiret One", "thin deco, three simple keys", mot.slice(0, 3))}${row("Motive · Limelight", "bold deco, same keys", mot.slice(3))}</div>`;
 }
 
-const VIEWS = { logos, logos2, logos3, "sea-tv": seaTV, "sea-phone": () => seaPhone("place"), "sea-phone2": () => seaPhone("fire"), "mys-tv": mysTV, "mys-phone": () => mysPhone("notes"), "mys-phone2": () => mysPhone("show"), "word-tv": wordTV, "word-phone": wordPhone };
+// final picks (Kevin 2026-12-06): Broadside A, Wordsmith (Cinzel Decorative), Motive Limelight + diamond key. ?v=final[&export=1]
+function finals() {
+  const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const c = [
+    card("A", "s", `${WAVES(150)}<div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em">SIDE</div>`, "Broadside", ""),
+    card("K", "h", `${SKEY(2, 180)}<div class="gold-t" style="font:400 58px/1 'Limelight';letter-spacing:.08em;margin-top:22px">MOTIVE</div>`, "Motive", ""),
+    card("Q", "d", `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div><div class="gold-t" style="font:700 54px/1.1 'Cinzel Decorative';letter-spacing:.06em;margin-top:10px">SMITH</div>`, "Wordsmith", ""),
+  ];
+  if (Q.has("export")) document.body.classList.add("export");
+  return `<style>body.export{background:transparent!important}.export .felt{background:none!important}.export .card{background:none;box-shadow:none}.export .face{background:none;overflow:visible}.export .idx,.export .nm,.export .nt,.export h1{display:none}.export .logo{padding:26px;box-sizing:content-box}</style><div class="felt green sheet"><h1>Final logos</h1><div style="display:flex;gap:40px">${c.join("")}</div></div>`;
+}
+const VIEWS = { final: finals, logos, logos2, logos3, "sea-tv": seaTV, "sea-phone": () => seaPhone("place"), "sea-phone2": () => seaPhone("fire"), "mys-tv": mysTV, "mys-phone": () => mysPhone("notes"), "mys-phone2": () => mysPhone("show"), "word-tv": wordTV, "word-phone": wordPhone };
 document.getElementById("out").innerHTML = defs + VIEWS[V]();
 document.fonts.ready.then(() => { document.querySelectorAll(".logo > div").forEach((d) => { let fs = parseFloat(getComputedStyle(d).fontSize), n = 0; d.style.whiteSpace = "nowrap"; while (d.scrollWidth > 245 && n++ < 60) { fs *= .95; d.style.fontSize = fs + "px"; } }); }).then(() => setTimeout(() => document.body.dataset.ready = "1", 300));
 </script></body></html>
