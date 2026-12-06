@@ -5,15 +5,15 @@
 /* ---- player chip + plate ---- */
 /* Kevin 2026-12-06 picked "one capsule": the plate is as tall as the chip and one gold line wraps chip and name together. */
 .who { --ring: var(--gold); position: relative; display: inline-flex; align-items: center; gap: .55em; height: 2.6em; padding: 0 1.15em 0 .22em;
-  border-radius: 99px; background: #0e0e10; color: var(--text); border: 2px solid var(--ring);
+  border-radius: 99px; background: rgba(14,14,16,.5); color: var(--text); border: 2px solid var(--ring);
   font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
 .who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; }
 .who .pchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
 .who .pts { font-weight: 800; color: var(--gold-2); }
-.who.in { --ring: #f0d9a8; background: #0e0e10; color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
-.who.good { --ring: #2fbf7a; background: #0e0e10; color: var(--text); }
-.who.bad { --ring: #e0505f; background: #0e0e10; color: rgba(255,255,255,.6); }
+.who.in { --ring: #f0d9a8; background: rgba(14,14,16,.5); color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
+.who.good { --ring: #2fbf7a; background: rgba(14,14,16,.5); color: var(--text); }
+.who.bad { --ring: #e0505f; background: rgba(14,14,16,.5); color: rgba(255,255,255,.6); }
 .who.bad .pchip svg { filter: grayscale(.7) brightness(.8); }
 .who.away { opacity: .45; } .who.away .pchip svg { filter: grayscale(1); }
 .who .mark { display: grid; place-items: center; width: 1.45em; height: 1.45em; margin-left: auto; margin-right: -.6em; border-radius: 50%; font-size: .95em; color: #fff; }
@@ -25,7 +25,7 @@ html.tv .who { font-size: 1.3rem; }
 .answer .key, .answer .achip { --k: none; flex: none; width: 2.7em; height: 2.7em; margin: -.55em 0 -.55em -.75em; border-radius: 50%; background: none; box-shadow: none;
   display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); transition: transform .12s ease; }
 .answer .key svg { width: 100%; height: 100%; display: block; }
-.answer { border-radius: 99px; border: 2px solid rgba(212,176,122,.75); background: #0e0e10; }
+.answer { border-radius: 99px; border: 2px solid rgba(212,176,122,.75); background: rgba(14,14,16,.5); }
 .answer:not(:disabled):hover, .answer:focus-visible { border-color: var(--gold); background: #18181c; }
 html.tv .answer .key { font-size: 1.25rem; }
 
@@ -39,7 +39,7 @@ html.tv .pill b { font-size: 1.3rem; } html.tv .pill small { font-size: .7rem; }
 
 /* ---- the chip ladder (in-game leaderboard) ---- */
 .rung .rk { display: none; }
-.rung .who { flex: 1; min-width: 0; font-size: 1.05rem; background: #0e0e10; color: var(--text); }
+.rung .who { flex: 1; min-width: 0; font-size: 1.05rem; background: rgba(14,14,16,.5); color: var(--text); }
 .rung .sc { position: absolute; right: 1.1em; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--gold-2); }
 .rung .who { padding-right: 4.5em; }
 .rung.first .who { background: linear-gradient(90deg, #e2c07f, #b8904f); color: #111; border-color: #f0d9a8; }
@@ -58,7 +58,7 @@ html.tv .pill b { font-size: 1.3rem; } html.tv .pill small { font-size: .7rem; }
 .hiscores tr.me td { color: var(--gold-2); }
 
 /* ---- phones: answer buttons carry the same chips ---- */
-.pk-tile { background: #0e0e10; color: var(--text); border: 2px solid rgba(212,176,122,.75); box-shadow: 0 6px 0 #050506; align-items: center; justify-content: center; text-align: center; }
+.pk-tile { background: rgba(14,14,16,.5); color: var(--text); border: 2px solid rgba(212,176,122,.75); box-shadow: 0 6px 0 #050506; align-items: center; justify-content: center; text-align: center; }
 .pk-tile .k { width: 64px; height: 64px; border-radius: 50%; background: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
 .pk-tile .k svg { width: 100%; height: 100%; display: block; }
 .pk-tiles.many .pk-tile { flex-direction: row; justify-content: flex-start; text-align: left; } .pk-tiles.many .pk-tile .k { width: 44px; height: 44px; }
