@@ -1,0 +1,172 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Capitalism: big-event screens + trading</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Mr+Dafoe&family=Federo&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-serif;color:#f7f3ea;
+background:radial-gradient(ellipse 90% 80% at 50% 42%,#1d6e47 0%,#0e4429 45%,#031b0f 100%);}
+body.ph{background:#0b1f15}
+.top{position:absolute;left:40px;top:28px;right:40px;display:flex;align-items:center;gap:22px;font:300 26px "Open Sans";letter-spacing:.24em;z-index:3}
+.top b{font-weight:700;color:#d9b673}.top i{font-style:normal;border-left:1px solid rgba(226,192,127,.35);padding-left:22px;font-weight:700;color:#fff;letter-spacing:.24em}
+.ghost{position:absolute;left:40px;top:104px;width:1124px;height:756px;opacity:.10;filter:blur(1px)}
+.ghost svg{width:100%;height:100%}
+.stage{position:absolute;inset:104px 40px 40px;display:grid;}
+.lbl{font:700 15px "Open Sans";letter-spacing:.34em;color:#e2c07f;text-transform:uppercase}
+.big{font:800 64px/1.05 "Open Sans";letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.gold{color:#f6dc9c}
+.rule{height:1px;background:linear-gradient(90deg,rgba(226,192,127,.7),rgba(226,192,127,0));margin:18px 0}
+.cap{--c:#e2c07f;display:inline-flex;align-items:center;gap:14px;padding:7px 24px 7px 7px;border:2px solid rgba(226,192,127,.8);border-radius:99px;background:rgba(14,14,16,.5)}
+.cap .pchip{width:58px;height:58px;display:block}.cap .pchip svg{width:100%;height:100%}
+.cap b{font:700 21px "Open Sans"}.cap small{display:block;font:700 17px "Open Sans";color:#f6dc9c}
+.cap.on{box-shadow:0 0 0 2px #f6dc9c,0 0 26px rgba(226,192,127,.55);border-color:#f6dc9c}
+.cap.out{opacity:.4}
+.deed svg{display:block;height:100%;width:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.row{display:flex;justify-content:space-between;align-items:baseline;font:600 22px "Open Sans";padding:10px 0;border-bottom:1px solid rgba(226,192,127,.18)}
+.row b{font-weight:800;color:#f6dc9c}
+.ring{width:84px;height:84px}
+.hint{font:400 19px/1.45 "Open Sans";color:rgba(247,243,234,.8)}
+.wait{display:flex;align-items:center;gap:18px}
+.pill{display:inline-block;padding:10px 26px;border:1.5px solid rgba(226,192,127,.6);border-radius:99px;font:700 15px "Open Sans";letter-spacing:.3em;color:#e2c07f}
+.pill.lit{background:linear-gradient(180deg,rgba(246,220,156,.35),rgba(140,100,40,.35));color:#fff6dd;border-color:#f6dc9c}
+.stamp{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-12deg);border:5px solid #f6dc9c;border-radius:14px;padding:10px 34px 14px;text-align:center;color:#f6dc9c;background:rgba(13,12,13,.94);box-shadow:0 0 0 8px rgba(13,12,13,.6),0 20px 50px rgba(0,0,0,.7)}
+.stamp b{display:block;font:800 74px/1 "Open Sans";letter-spacing:.16em}.stamp small{font:700 16px "Open Sans";letter-spacing:.34em}
+.mini{display:flex;gap:14px}.mini .deed{height:340px}
+.cashchip{display:flex;flex-direction:column;align-items:center;justify-content:center;width:220px;height:340px;border:2px dashed rgba(226,192,127,.55);border-radius:14px}
+.cashchip b{font:800 40px "Open Sans";color:#f6dc9c}.cashchip small{font:700 13px "Open Sans";letter-spacing:.3em;color:#e2c07f;margin-top:6px}
+/* phones */
+.phones{position:absolute;inset:0 0 50px;display:flex;justify-content:center;align-items:center;gap:56px}
+.phone{width:380px;height:760px;border-radius:52px;border:10px solid #0a0a0a;box-shadow:0 0 0 2px #2a2a2a,0 30px 60px rgba(0,0,0,.6);overflow:hidden;position:relative;
+background:radial-gradient(ellipse 120% 80% at 50% 35%,#1a5f3d,#0e3b25 60%,#04190e)}
+.phone .hd{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 12px;font:300 15px "Open Sans";letter-spacing:.22em;border-bottom:1px solid rgba(226,192,127,.2)}
+.phone .hd b{color:#d9b673;font-weight:700}
+.pb{padding:16px 20px;display:grid;gap:12px}
+.pt{font:400 30px "Federo";color:#e2c07f;text-align:center}
+.who{display:flex;gap:10px;justify-content:center}
+.who .w{display:grid;justify-items:center;gap:4px;font:700 12px "Open Sans";letter-spacing:.1em;opacity:.55}
+.who .w.on{opacity:1}.who .w .pchip{width:50px;height:50px;display:block;border-radius:50%}.who .w.on .pchip{box-shadow:0 0 0 3px #f6dc9c}
+.who .w .pchip svg{width:100%;height:100%}
+.sec{font:700 11px "Open Sans";letter-spacing:.3em;color:#e2c07f;margin-top:4px}
+.st{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.28);border-left:6px solid var(--c);font:600 15px "Open Sans"}
+.st .bx{margin-left:auto;width:22px;height:22px;border-radius:6px;border:2px solid rgba(226,192,127,.7);display:grid;place-items:center;font:800 14px "Open Sans";color:#140f08}
+.st.sel{background:rgba(246,220,156,.12);box-shadow:inset 0 0 0 1.5px rgba(246,220,156,.6)}.st.sel .bx{background:#f6dc9c;border-color:#f6dc9c}
+.st small{color:#e2c07f;font-weight:700}
+.step{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-radius:12px;background:rgba(0,0,0,.28)}
+.step b{font:800 22px "Open Sans";color:#f6dc9c}.step span{display:flex;gap:6px}.step i{font-style:normal;width:40px;height:40px;border-radius:10px;border:1.5px solid rgba(226,192,127,.6);display:grid;place-items:center;font:700 22px "Open Sans";color:#e2c07f}
+.btn{display:grid;place-items:center;height:58px;border-radius:99px;font:700 17px "Open Sans";letter-spacing:.24em;color:#140f08;background:linear-gradient(180deg,#f6dc9c,#c9a05a 60%,#b08540)}
+.btn.line{background:none;border:2px solid rgba(226,192,127,.7);color:#e2c07f}
+.cap2{font:700 13px "Open Sans";letter-spacing:.28em;color:#e2c07f;text-align:center}
+.tag{position:absolute;bottom:-46px;left:0;right:0;text-align:center;font:700 14px "Open Sans";letter-spacing:.3em;color:#e2c07f}
+.phwrap{position:relative}
+.paper{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.2deg);width:1040px;height:700px;background:#0d0c0d;border:3px solid #c9a05a;border-radius:16px;box-shadow:0 40px 80px rgba(0,0,0,.65);padding:30px 46px;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}
+.mast{text-align:center;font:800 46px "Open Sans";letter-spacing:.3em;color:#e2c07f;padding-left:.3em;white-space:nowrap}
+.mrule{border-top:2px solid #c9a05a;border-bottom:1px solid #c9a05a;height:6px;opacity:.8}
+.mline{display:flex;justify-content:space-between;font:700 13px "Open Sans";letter-spacing:.26em;color:rgba(226,192,127,.8)}
+.head{font:800 92px/1 "Open Sans";letter-spacing:.02em;text-transform:uppercase;color:#fff}
+</style></head><body>
+<script type="module">
+import { SPACES, DISTRICTS, deedSvg, boardSvg, money, setTile, setFrame } from "/js/lib/capart.js";
+import { chipEl, ICONS } from "/js/lib/players.js";
+setTile("tint"); setFrame(false);
+const q = new URLSearchParams(location.search), v = q.get("s") || "buy";
+const P = [["Ann", "--p1", 3], ["Bea", "--p2", 9], ["Tiffany Trustfund", "--p6", 1], ["Rex Leverage", "--p7", 5]].map(([name, color, k], i) => ({ id: "p" + i, name, color, icon: ICONS[k].id }));
+const chip = (p) => chipEl(p).outerHTML;
+const cap = (p, sub = "", cls = "") => `<span class="cap ${cls}">${chip(p)}<span><b>${p.name}</b>${sub ? `<small>${sub}</small>` : ""}</span></span>`;
+const ring = (n, of = 20) => `<svg class="ring" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${201 * n / of} 201" transform="rotate(-90 38 38)"/><text x="38" y="46" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f">${n}</text></svg>`;
+const own = { 1: { by: "p1" }, 4: { by: "p0" }, 5: { by: "p2" }, 13: { by: "p1" }, 15: { by: "p0" }, 20: { by: "p2" }, 22: { by: "p0" }, 28: { by: "p3" } };
+const colorOf = (id) => `var(${P.find((p) => p.id === id).color})`;
+const top = `<div class="top"><span>THE <b>GAMES ROOM</b></span><i>CAPITALISM</i></div>`;
+const ghost = `<div class="ghost">${boardSvg({ own, colorOf })}</div>`;
+const I = SPACES.findIndex((s) => s.name === "Bonus Plaza");
+const strip = SPACES.findIndex((s) => s.name === "Velvet Rope Row"), strip2 = SPACES.findIndex((s) => s.name === "Hangover Square"), walk = SPACES.findIndex((s) => s.name === "Walk of Shame");
+const d = (i) => DISTRICTS[SPACES[i].d];
+let html = "";
+if (v === "buy" || v === "sold") {
+  html = `${top}${ghost}<div class="stage" style="grid-template-columns:520px 1fr;gap:80px;align-items:center;padding:0 60px">
+    <div style="position:relative;height:690px;display:grid;place-items:center"><div class="deed" style="height:690px">${deedSvg(I)}</div>
+    ${v === "sold" ? `<div class="stamp"><b>SOLD</b><small>TO ANN · $180K</small></div>` : ""}</div>
+    <div>
+      <div class="lbl">${v === "sold" ? "Signed, sealed, gentrified" : "For sale · nobody owns it yet"}</div>
+      <div class="big" style="margin:14px 0 8px">Bonus Plaza</div>
+      <div class="lbl" style="color:${d(I).c}">${d(I).n} · Bea owns 1 of 3</div>
+      <div class="rule"></div>
+      <div style="margin-bottom:22px">${cap(P[0], v === "sold" ? "$1,060K" : "$1,240K", "on")}</div>
+      ${v === "sold" ? "" : '<div class="row"><span>Price</span><b>$180K</b></div>'}
+      <div class="row"><span>${v === "sold" ? "Ann paid" : "Ann's cash after"}</span><b>${v === "sold" ? "$180K" : "$1,060K"}</b></div>
+      <div class="row"><span>Rent, bare land</span><b>$18K</b></div>
+      <div style="margin-top:34px" class="wait">${v === "sold"
+        ? `<span class="hint">Ann now owns 2 of 3 in <b class="gold">The Square Mile</b>. One more and the rent doubles.</span>`
+        : `${ring(14)}<div><div class="lbl">Ann is deciding</div><div style="margin-top:12px;display:flex;gap:12px"><span class="pill lit">BUY IT · $180K</span><span class="pill">AUCTION IT</span></div></div>`}</div>
+    </div></div>`;
+} else if (v === "auction") {
+  html = `${top}${ghost}<div class="stage" style="grid-template-columns:400px 1fr 440px;gap:60px;align-items:center;padding:0 30px">
+    <div class="deed" style="height:530px">${deedSvg(I)}</div>
+    <div style="text-align:center">
+      <div class="lbl">Bidding war · Bonus Plaza</div>
+      <div style="font:700 150px/1 'Open Sans';color:#f6dc9c;margin:20px 0 10px;letter-spacing:-.01em">$240K</div>
+      <div class="lbl" style="margin-bottom:22px">Top bid</div>
+      ${cap(P[1], "", "on")}
+      <div class="rule" style="margin:34px auto;width:70%;background:linear-gradient(90deg,transparent,rgba(226,192,127,.6),transparent)"></div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:22px">${ring(8, 20)}<span style="font:800 30px 'Open Sans';letter-spacing:.32em;color:#fff">GOING ONCE…</span></div>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="lbl">Still bidding</div>
+      ${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}
+      <div class="rule"></div>
+      <div class="lbl">Last bids</div>
+      <div class="hint">Bea <b class="gold">$240K</b> · Ann <b class="gold">$230K</b> · Bea <b class="gold">$180K</b> · Rex <b class="gold">$150K</b></div>
+    </div></div>`;
+} else if (v === "scandal") {
+  html = `${top}<div class="paper">
+    <div><div class="mline"><span>VOL. CXIII · NO. 47</span><span>PRICE: MORE THAN YOU CAN AFFORD</span><span>LATE FINAL</span></div>
+    <div class="mast" style="margin:10px 0 8px">THE GREEDWICH GAZETTE</div><div class="mrule"></div></div>
+    <div class="lbl" style="text-align:center;margin-top:8px;color:#ff8d8d">Scandal · Exclusive</div>
+    <div style="display:grid;grid-template-columns:1fr 250px;gap:44px;align-items:center">
+      <div><div class="head">Tycoon’s yacht sinks</div>
+      <div class="hint" style="font-size:26px;margin-top:22px">Uninsured, obviously. Ann was seen waving from the lifeboat, holding a briefcase.</div></div>
+      <div style="display:grid;justify-items:center;gap:12px"><div style="width:220px;height:220px;border:2px solid #c9a05a;border-radius:8px;display:grid;place-items:center;background:rgba(226,192,127,.06)"><span style="width:150px;height:150px;display:block">${chip(P[0]).replace('class="pchip"', 'class="pchip" style="width:150px;height:150px;display:block"')}</span></div><span class="lbl" style="font-size:11px">Ann, earlier today</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(201,160,90,.5);padding-top:16px">
+      <span style="font:800 26px 'Open Sans';letter-spacing:.2em;color:#f6dc9c">ANN PAYS $150K</span><span class="lbl">Into the Tax Haven pot</span></div>
+  </div>`;
+} else if (v === "trade") {
+  const mini = (i) => `<div class="deed">${deedSvg(i, { w: 250 })}</div>`;
+  html = `${top}${ghost}<div class="stage" style="grid-template-rows:auto 1fr auto;gap:26px;padding:0 50px">
+    <div style="text-align:center"><div class="lbl">Trade offer</div><div class="big" style="font-size:52px;margin-top:10px">Ann ⇄ Bea</div></div>
+    <div style="display:grid;grid-template-columns:auto 140px auto;justify-content:center;align-items:center">
+      <div style="display:grid;justify-items:center;gap:18px">${cap(P[0], "", "on")}<div class="lbl">Ann gives</div><div class="mini">${mini(I)}<div class="cashchip"><b>$100K</b><small>CASH</small></div></div></div>
+      <div style="text-align:center;font:300 70px 'Open Sans';color:#e2c07f">⇄</div>
+      <div style="display:grid;justify-items:center;gap:18px">${cap(P[1])}<div class="lbl">Bea gives</div><div class="mini">${mini(walk)}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(226,192,127,.3);padding-top:20px">
+      <span class="hint">That gives Ann all of <b style="color:${d(walk).c}">The Strip</b>. Rents double.</span>
+      <div class="wait">${ring(16, 30)}<div><div class="lbl">Bea is deciding</div><div style="margin-top:10px;display:flex;gap:10px"><span class="pill">ACCEPT</span><span class="pill">COUNTER</span><span class="pill">DECLINE</span></div></div></div>
+    </div></div>`;
+} else if (v === "phones") {
+  document.body.classList.add("ph");
+  const st = (i, sel, extra = "") => `<div class="st${sel ? " sel" : ""}" style="--c:${SPACES[i].kind === "st" ? d(i).c : "#e2c07f"}">${SPACES[i].name}${extra}<span class="bx">${sel ? "✓" : ""}</span></div>`;
+  const hd = `<div class="hd"><span>THE <b>GAMES ROOM</b></span><span style="font-size:22px;color:#e2c07f">≡</span></div>`;
+  const who = (on) => `<div class="who">${P.slice(1).map((p) => `<div class="w${p === on ? " on" : ""}">${chip(p)}<span>${p.name.split(" ")[0].toUpperCase()}</span></div>`).join("")}</div>`;
+  html = `<div class="phones">
+   <div class="phwrap"><div class="phone">${hd}<div class="pb">
+     <div class="pt">Make a trade</div><div class="sec">TRADE WITH</div>${who(P[1])}
+     <div class="sec">YOU GIVE</div>${st(I, true)}${st(SPACES.findIndex((s) => s.name === "Bin Fire Alley"), false)}${st(SPACES.findIndex((s) => s.name === "Loophole Quay"), false)}
+     <div class="step"><span style="font:700 12px 'Open Sans';letter-spacing:.24em;color:#e2c07f">+ CASH</span><b>$100K</b><span><i>−</i><i>+</i></span></div>
+     <div class="sec">YOU WANT FROM BEA</div>${st(walk, true)}${st(1, false)}
+     <div class="btn" style="margin-top:6px">SEND OFFER</div></div></div><div class="tag">1 · ANN BUILDS AN OFFER</div></div>
+   <div class="phwrap"><div class="phone">${hd}<div class="pb">
+     <div class="pt">Ann wants a deal</div>
+     <div class="sec">YOU GET</div>${st(I, false, " <small>· $180K</small>").replace('<span class="bx"></span>', "")}
+     <div class="step"><span style="font:700 12px 'Open Sans';letter-spacing:.24em;color:#e2c07f">CASH</span><b>+$100K</b><span></span></div>
+     <div class="sec">YOU GIVE</div>${st(walk, false, " <small>· $160K</small>").replace('<span class="bx"></span>', "")}
+     <p class="hint" style="font-size:14px;text-align:center;margin:6px 0">Careful: that hands Ann all of The Strip.</p>
+     <div class="btn">ACCEPT</div><div class="btn line">COUNTER</div><div class="btn line">DECLINE</div></div></div><div class="tag">2 · BEA ANSWERS IN PRIVATE</div></div>
+   <div class="phwrap"><div class="phone">${hd}<div class="pb">
+     <div class="pt">Bidding war</div><div style="height:260px;display:grid;place-items:center"><div class="deed" style="height:250px">${deedSvg(I)}</div></div>
+     <div class="cap2">TOP BID · BEA</div><div style="text-align:center;font:800 54px 'Open Sans';color:#f6dc9c;line-height:1">$240K</div>
+     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="btn" style="letter-spacing:.06em">+$10K</div><div class="btn" style="letter-spacing:.06em">+$50K</div><div class="btn" style="letter-spacing:.06em">+$100K</div></div>
+     <div class="btn line">I'M OUT</div></div></div><div class="tag">3 · BIDDING ON YOUR PHONE</div></div>
+  </div>`;
+}
+document.body.insertAdjacentHTML("beforeend", html);
+</script></body></html>
