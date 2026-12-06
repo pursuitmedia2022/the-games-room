@@ -19,12 +19,12 @@ def text(txt, size, cx, y, track=0.0):
     for c in txt: out.append(glyph(c, size, x, y)); x += adv(c, size) + track * size
     return " ".join(out), w
 CX = 320
-S1, S2, D = 118, 140, 160          # INSIDE size, J/B size, dial diameter (concept: 82 / 96 / 118)
-y1 = 136                            # INSIDE baseline
+S1, S2, D = 130, 154, 176          # INSIDE size, J/B size, dial diameter (concept: 82 / 96 / 118)
+y1 = 132                            # INSIDE baseline
 cap2 = S2 * 0.70                    # approx cap height of J/B
 yd = y1 + 14 + D / 2                # dial centre
 y2 = yd + cap2 / 2                  # J/B baseline, centred on the dial
-gap = 3
+gap = 3.3
 inside, wi = text("INSIDE", S1, CX, y1, 0.06)
 jw, bw = adv("J", S2), adv("B", S2)
 tot = jw + gap + D + gap + bw
