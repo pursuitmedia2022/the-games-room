@@ -12,7 +12,7 @@ body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-seri
 .ghost{position:absolute;left:40px;top:104px;width:1124px;height:756px;opacity:.10;filter:blur(1px)}.ghost svg{width:100%;height:100%}
 .sheet{position:absolute;left:50px;right:50px;top:140px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 .tile{height:220px;border-radius:16px;background:#0d0c0d;border:1.5px solid rgba(226,192,127,.45);display:grid;place-items:center;padding:10px 40px}
-.tile svg{width:100%;height:100%}
+.lg{display:flex;justify-content:center;align-items:center}.lg svg{height:100%;width:auto;max-width:100%}
 .cards{position:absolute;left:60px;right:60px;top:170px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
 .cards svg,.deed svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
 .cap{display:inline-flex;align-items:center;gap:14px;padding:7px 24px 7px 7px;border:2px solid rgba(226,192,127,.8);border-radius:99px;background:rgba(14,14,16,.5)}
@@ -68,7 +68,7 @@ const LOGOS = {
       <text x="65" y="106" text-anchor="middle" font-family="Monoton" font-size="80" fill="#ffd0e6">$</text>` },
 };
 const NAMES = Object.keys(LOGOS);
-const W = 286;
+const W = 286, GAP = 16;
 function logo(n) {
   const L = LOGOS[n], st = L.style || "normal", wt = L.weight || 400;
   cvs.font = `${st} ${wt} 100px "${L.font}"`;
@@ -83,7 +83,15 @@ function logo(n) {
   const tag = `<text x="151" y="${tagY.toFixed(1)}" font-family="Open Sans" font-weight="700" font-size="11" letter-spacing="3" fill="${L.tagc}"${tw > W ? ` textLength="${W}" lengthAdjust="spacingAndGlyphs"` : ""}>${L.tag}</text>`;
   const glow = L.neon ? `<defs><filter id="${id}" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` : "";
   const f = L.neon ? ` filter="url(#${id})"` : "";
-  return `<svg viewBox="0 0 440 170">${glow}<g transform="translate(0 4)"${f}>${L.icon}</g><g${f}>${lines}</g>${tag}</svg>`;
+  // icon spans exactly from the cap top of the first name line to the tagline baseline, ending 14 units before the words
+  cvs.font = `${st} ${wt} ${s}px "${L.font}"`;
+  const top = y0 - cvs.measureText(L.lines[0].replace(/[a-z]/g, "")).actualBoundingBoxAscent, bot = tagY;
+  const tm = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tm.style.cssText = "position:absolute;left:-9999px"; tm.innerHTML = `<g>${L.icon}</g>`; document.body.append(tm);
+  const bb = tm.firstChild.getBBox(); tm.remove();
+  const k = (bot - top) / bb.height, iw = bb.width * k, ix = 150 - GAP - iw;
+  const textW = Math.max(...L.lines.map((t) => { cvs.font = `${st} ${wt} ${s}px "${L.font}"`; return cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * s * L.wordgap : 0); }), Math.min(tw, W));
+  const pad = 6, vx = ix - pad, vw = 150 + textW - vx + pad, vy = top - pad, vh = bot - top + pad * 2;
+  return `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" style="overflow:visible">${glow}<g transform="translate(${(ix - bb.x * k).toFixed(2)} ${(top - bb.y * k).toFixed(2)}) scale(${k.toFixed(4)})"${f}>${L.icon}</g><g${f}>${lines}</g>${tag}</svg>`;
 }
 const SP = (n) => SPACES.find((x) => x.name === n);
 /* Deed (Kevin's pick): colour fills the top inside the gold border, plain street name lettering like the live game. */
@@ -108,7 +116,7 @@ let html = top;
 const N = q.get("st") || "Velvet Rope Row";
 if (v === "sheet") {
   html += `<div style="position:absolute;left:52px;top:100px" class="lbl">Street logos v5 · flat, own colours, one text size per logo</div>
-  <div class="sheet">${NAMES.map((n) => `<div class="tile">${logo(n)}</div>`).join("")}
+  <div class="sheet">${NAMES.map((n) => `<div class="tile"><div class="lg" style="height:150px;width:100%">${logo(n)}</div></div>`).join("")}
   <div class="tile" style="place-items:center start"><div><div class="lbl" style="margin-bottom:10px">Where they go</div><div class="hint">Middle of the board when you land on a street, and above the money on the bidding war and trade screens. Deeds keep the plain name.</div></div></div></div>`;
 } else if (v === "deeds") {
   html += `<div style="position:absolute;left:60px;top:100px" class="lbl">Deeds · colour across the top inside the gold border, plain street names</div>
@@ -118,7 +126,7 @@ if (v === "sheet") {
   const i = SPACES.findIndex((s) => s.name === N);
   const land = v === "land";
   const cen = land
-    ? `<div style="width:460px">${logo(N)}</div><div style="height:270px">${deed(N, { rentOn: 0 }).replace("<svg ", '<svg style="height:100%;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))" ')}</div><div class="lbl" style="color:#f7efdc;letter-spacing:.24em;font-size:15px">Ann landed on ${N}</div>`
+    ? `<div class="lg" style="height:130px;width:520px">${logo(N)}</div><div style="height:270px">${deed(N, { rentOn: 0 }).replace("<svg ", '<svg style="height:100%;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))" ')}</div><div class="lbl" style="color:#f7efdc;letter-spacing:.24em;font-size:15px">Ann landed on ${N}</div>`
     : `<div class="script">Welcome to Greedwich</div><div class="pop">POPULATION: FALLING · RENTS: RISING</div>`;
   html += `<div class="bwrap">${boardSvg({ own: {}, hot: land ? i : -1 })}<div class="bcen">${cen}</div></div>
   <div class="side"><div class="lbl" style="font-size:18px">${land ? "ANN ROLLED" : "ANN'S TURN"}</div>
@@ -126,7 +134,7 @@ if (v === "sheet") {
 } else if (v === "auction") {
   html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:center;padding:0 20px">
     <div class="deed">${deed(N)}</div>
-    <div style="text-align:center"><div style="width:600px;margin:0 auto 10px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
+    <div style="text-align:center"><div class="lg" style="height:160px;width:640px;margin:0 auto 18px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
       <div style="font:700 140px/1 'Open Sans';color:#f6dc9c;margin:10px 0 18px">$240K</div>${cap(P[1], "", "on")}
       <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px">${ring(8)}<span style="font:800 28px 'Open Sans';letter-spacing:.32em">GOING ONCE…</span></div></div>
     <div style="display:grid;gap:14px"><div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>`;
@@ -135,10 +143,10 @@ if (v === "sheet") {
   html += `${ghost}<div style="position:absolute;inset:100px 50px 36px;display:grid;grid-template-rows:auto 1fr auto;gap:8px">
     <div style="text-align:center"><div class="lbl">Trade offer</div><div style="font:800 40px 'Open Sans';letter-spacing:.06em;margin-top:4px">ANN ⇄ BEA</div></div>
     <div style="display:grid;grid-template-columns:1fr 90px 1fr;align-items:center">
-      <div style="display:grid;justify-items:center;gap:12px">${cap(P[0], "", "on")}<div class="lbl">Ann gives</div><div style="width:440px">${logo(A)}</div>
+      <div style="display:grid;justify-items:center;gap:12px">${cap(P[0], "", "on")}<div class="lbl">Ann gives</div><div class="lg" style="height:118px;width:460px">${logo(A)}</div>
         <div style="display:flex;gap:16px;align-items:center"><div class="deed" style="width:210px">${deed(A)}</div><div style="text-align:center"><div style="font:800 44px 'Open Sans';color:#f6dc9c">+ $100K</div><div class="lbl" style="font-size:12px;margin-top:6px">Cash</div></div></div></div>
       <div style="text-align:center;font:300 70px 'Open Sans';color:#e2c07f">⇄</div>
-      <div style="display:grid;justify-items:center;gap:12px">${cap(P[1])}<div class="lbl">Bea gives</div><div style="width:440px">${logo(Bn)}</div><div class="deed" style="width:210px">${deed(Bn)}</div></div></div>
+      <div style="display:grid;justify-items:center;gap:12px">${cap(P[1])}<div class="lbl">Bea gives</div><div class="lg" style="height:118px;width:460px">${logo(Bn)}</div><div class="deed" style="width:210px">${deed(Bn)}</div></div></div>
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:18px;border-top:1px solid rgba(226,192,127,.3);padding-top:12px">${ring(16, 30)}<div><div class="lbl">Bea is deciding</div><div style="margin-top:10px;display:flex;gap:10px"><span class="pill">ACCEPT</span><span class="pill">COUNTER</span><span class="pill">DECLINE</span></div></div></div></div>`;
 }
 document.body.insertAdjacentHTML("beforeend", html);
