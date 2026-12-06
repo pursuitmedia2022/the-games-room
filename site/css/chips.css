@@ -163,8 +163,8 @@ body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
 body.has-rail .rung .sc { letter-spacing: .08em; }
 body.has-rail main .round-line { margin-bottom: 4px; }
 /* Kevin 2026-12-06: games with their own table rail (Broadside, Motive, Wordsmith, The Inside Job) show ONE rail line, not two */
-body:has(.c3-rail) .c3-rail .c3-line { display: none; } /* keep the shared rail's line (the top one) */
-body:has(.c3-rail) .grail > :not(.grail-line) { display: none; } /* the game's own rail keeps its captions */
+/* Kevin 2026-12-06: games with their own rail keep THEIR line (the deeper curve); the shared rail is hidden there */
+body:has(.c3-rail) .grail { display: none; }
 /* ---- phone menu (play.js openMenu) and the TV's pause veil (party.js setPaused), Kevin 2026-12-06 ---- */
 .me-chip.menu-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(14,14,16,.5) !important; box-shadow: none; border: 2px solid #d4b07a; color: #e2c07f; max-width: none; }
 .me-chip.menu-btn svg { width: 26px; height: 26px; }
