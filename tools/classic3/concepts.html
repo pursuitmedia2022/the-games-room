@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for three new Classic hub games: sea battle, hotel murder mystery, crossword tiles.
      Open with ?v=logos | sea-tv | sea-phone | mys-tv | mys-phone | word-tv | word-phone. Shots: node tools/classic3/shoot.cjs -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Josefin+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700;800&family=Playball&family=Noto+Sans+Symbols+2&family=Poiret+One&family=Limelight&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Josefin+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700;800&family=Playball&family=Noto+Sans+Symbols+2&family=Poiret+One&family=Limelight&family=Bodoni+Moda:ital,wght@0,600;1,600&family=Abril+Fatface&family=Italiana&family=Cinzel+Decorative:wght@700&family=Stardos+Stencil:wght@700&family=Rye&family=Federo&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -344,7 +344,55 @@ function logos() {
    <div class="row"><div class="lab"><b>Word tiles</b><span>Build crossing words from your rack of letter tiles on a suit-marked board.</span></div>${word.join("")}</div></div>`;
 }
 
-const VIEWS = { logos, "sea-tv": seaTV, "sea-phone": () => seaPhone("place"), "sea-phone2": () => seaPhone("fire"), "mys-tv": mysTV, "mys-phone": () => mysPhone("notes"), "mys-phone2": () => mysPhone("show"), "word-tv": wordTV, "word-phone": wordPhone };
+
+/* ================= LOGOS ROUND 2 (Kevin 2026-12-06) ================= */
+// art-deco hotel key: quatrefoil bow, long shaft, stepped bit, diamond fob "13" with a drop of red
+const KEY = (w = 230) => `<svg width="${w}" height="${w * .6}" viewBox="0 0 230 138" fill="none" stroke="url(#gd)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <g transform="rotate(-10 115 46)">
+  <path d="M46 16 L76 46 L46 76 L16 46 Z" fill="rgba(226,192,127,.1)"/><path d="M46 26 L66 46 L46 66 L26 46 Z" stroke-width="1.6"/><circle cx="46" cy="46" r="8"/>
+  <path d="M76 46 H200 M88 39 V53 M96 39 V53" />
+  <path d="M200 46 V70 H192 V60 H184 V74 H176 V60 H168 V54" />
+ </g>
+ <circle cx="46" cy="88" r="6" stroke-width="2.2"/>
+ <g transform="translate(46 94)"><path d="M0 0 L18 12 L0 42 L-18 12 Z" fill="rgba(226,192,127,.12)"/><text y="22" text-anchor="middle" font-family="Marcellus" font-size="14" fill="#f6dc9c" stroke="none">13</text></g>
+ <path d="M46 138 q5 -8 0 -12 q-5 4 0 12z" fill="url(#rd)" stroke="none" transform="translate(0 4)"/>
+</svg>`;
+function logos2() {
+  const sea = [
+    card("A", "s", `<svg width="230" height="150" viewBox="0 0 230 150" fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M30 96 L200 96 L186 120 Q115 128 44 120 Z" fill="rgba(226,192,127,.12)"/><path d="M36 104 H194" stroke-width="1.5"/>
+      ${[60, 92, 124, 156].map((x) => `<rect x="${x}" y="99" width="8" height="5" fill="#f6dc9c" stroke="none"/>`).join("")}
+      <path d="M78 96 V18 M122 96 V10 M164 96 V28 M30 96 L22 80 M200 96 L218 84"/>
+      <path d="M62 30 Q78 24 94 30 L92 54 Q78 50 64 54 Z M60 60 Q78 54 96 60 L94 86 Q78 82 62 86 Z M104 22 Q122 16 140 22 L138 48 Q122 44 106 48 Z M102 54 Q122 48 142 54 L140 84 Q122 80 104 84 Z M148 38 Q164 33 180 38 L178 60 Q164 56 150 60 Z M150 64 Q164 60 178 64 L176 86 Q164 83 152 86 Z" fill="rgba(246,239,224,.08)"/>
+      <path d="M122 10 l14 4 l-14 4"/>
+      ${[56, 88, 120, 152].map((x, i) => `<g stroke="none"><circle cx="${x + 2}" cy="134" r="${6 + i % 2 * 2}" fill="#f6efe0" fill-opacity=".35"/><circle cx="${x + 12}" cy="138" r="5" fill="#f6efe0" fill-opacity=".25"/><path d="M${x + 4} 106 l-3 12 l7 -6z" fill="#ffb53a"/></g>`).join("")}
+      <path d="M8 128 q12 -6 24 0 t24 0 M180 130 q12 -6 24 0 t24 0" stroke="#5aa9ff" stroke-width="2"/></svg>
+      <div class="marc gold-t" style="font-size:54px;letter-spacing:.06em;margin-top:2px">BROADSIDE</div>`, "Broadside · side view", "The galleon side-on, sails up, every cannon firing at once. Gold Marcellus to match Chess."),
+    card("K", "c", `<svg width="190" height="190" viewBox="-95 -95 190 190" fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linecap="round">
+      <circle r="78"/><circle r="70" stroke-width="5" stroke-dasharray="2 5"/><circle r="56" stroke-width="1.5"/>
+      <g transform="rotate(-35)"><rect x="-70" y="-7" width="96" height="14" rx="6" fill="#0b0b0c"/><circle cx="-62" cy="0" r="9" fill="#0b0b0c"/><circle cx="26" cy="0" r="5"/></g>
+      <g transform="rotate(35)"><rect x="-26" y="-7" width="96" height="14" rx="6" fill="#0b0b0c"/><circle cx="62" cy="0" r="9" fill="#0b0b0c"/><circle cx="-26" cy="0" r="5"/></g>
+      <path d="M0 -40 V40 M-14 -30 H14 M-30 22 Q0 52 30 22 M-30 22 l-6 -8 M30 22 l6 -8" stroke-width="3.5"/><circle cx="0" cy="-46" r="7" stroke-width="3"/>
+      ${[0, 1, 2].map((i) => `<circle cx="${-14 + i * 14}" cy="66" r="5" fill="url(#gd)" stroke="none"/>`).join("")}</svg>
+      <div class="cinz gold-t" style="font-size:44px;letter-spacing:.1em;margin-top:2px">MAN O' WAR</div>`, "Man o' War", "A naval crest: rope ring, crossed cannons behind an anchor, three cannonballs. New name idea."),
+    card("Q", "d", `<svg width="200" height="140" viewBox="0 0 200 140"><g stroke="#e2c07f" stroke-opacity=".5" stroke-width="1">${Array.from({ length: 6 }, (_, i) => `<path d="M${20 + i * 32} 40 V136 M20 ${40 + i * 19.2} H180"/>`).join("")}</g>
+      <path d="M8 120 Q60 -20 150 70" fill="none" stroke="#f6dc9c" stroke-width="2.2" stroke-dasharray="3 7" stroke-linecap="round"/>
+      <circle cx="148" cy="70" r="11" fill="url(#hit)"/><g fill="#9fd0ff" opacity=".9"><path d="M134 66 l-8 -12 l12 6z M162 66 l8 -12 l-12 6z M148 56 l0 -14 l5 12z"/></g>
+      <circle cx="68" cy="98" r="7" fill="none" stroke="#f6efe0" stroke-width="2"/><circle cx="68" cy="98" r="3" fill="#f6efe0"/></svg>
+      <div style="font:700 74px/1 'Stardos Stencil';letter-spacing:.06em" class="gold-t">SALVO</div>`, "Salvo · stencil", "A cannonball arcing over the sea chart onto a red hit. Stencilled like a ship's crate."),
+  ];
+  const mot = [["Poiret One", "400", ".14em", 64, "Thin 1920s deco, very hotel lobby."], ["Limelight", "400", ".08em", 58, "Bold deco poster lettering, old cinema."], ["Bodoni Moda", "600", ".12em", 60, "High-contrast fashion serif, sharp and classy."], ["Italiana", "400", ".16em", 64, "Tall elegant serif, light and refined."]]
+    .map(([f, w, ls, fs, note], i) => card(["A", "K", "Q", "J"][i], ["h", "s", "c", "d"][i], `${KEY(220)}<div class="gold-t" style="font:${w} ${fs}px/1 '${f}';letter-spacing:${ls};margin-top:6px">MOTIVE</div>`, f, note));
+  const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const WT = `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div>`;
+  const smith = [["Abril Fatface", "400", ".06em", 66, "Chunky poster serif, feels stamped."], ["Cinzel Decorative", "700", ".06em", 54, "Engraved capitals with flourishes."], ["Playball", "400", "0", 78, "Lounge script, like Gin Rummy.", "Smith"], ["Rye", "400", ".04em", 58, "Blacksmith's forge, old-west iron."]]
+    .map(([f, w, ls, fs, note, txt], i) => card(["A", "K", "Q", "J"][i], ["d", "h", "s", "c"][i], `${WT}<div class="gold-t" style="font:${w} ${fs}px/1.1 '${f}';letter-spacing:${ls};margin-top:10px">${txt || "SMITH"}</div>`, f, note));
+  const row = (t, sub, cards) => `<div style="margin-bottom:34px"><div style="display:flex;align-items:baseline;gap:18px;margin-bottom:16px"><b style="font:400 32px Marcellus;color:var(--gold)">${t}</b><span style="font-size:16px;color:rgba(247,243,234,.65)">${sub}</span></div><div style="display:flex;gap:40px">${cards.join("")}</div></div>`;
+  return `<div class="felt green sheet">${defs}<h1>Logo ideas · round 2</h1><p class="sub">Three new sea battle looks, Motive with a new key in four fonts, and Wordsmith with no tagline in four fonts for SMITH.</p>
+   ${row("Sea battle", "three new concepts", sea)}${row("Motive", "new art-deco room key, four title fonts", mot)}${row("Wordsmith", "no tagline, four fonts for SMITH", smith)}</div>`;
+}
+
+const VIEWS = { logos, logos2, "sea-tv": seaTV, "sea-phone": () => seaPhone("place"), "sea-phone2": () => seaPhone("fire"), "mys-tv": mysTV, "mys-phone": () => mysPhone("notes"), "mys-phone2": () => mysPhone("show"), "word-tv": wordTV, "word-phone": wordPhone };
 document.getElementById("out").innerHTML = defs + VIEWS[V]();
 document.fonts.ready.then(() => { document.querySelectorAll(".logo > div").forEach((d) => { let fs = parseFloat(getComputedStyle(d).fontSize), n = 0; d.style.whiteSpace = "nowrap"; while (d.scrollWidth > 245 && n++ < 60) { fs *= .95; d.style.fontSize = fs + "px"; } }); }).then(() => setTimeout(() => document.body.dataset.ready = "1", 300));
 </script></body></html>
