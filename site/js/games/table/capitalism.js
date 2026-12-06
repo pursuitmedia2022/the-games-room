@@ -588,9 +588,11 @@ export default async function play(root, game) {
     say(`${B(p.name)} is ${B("Under Investigation")}. Lawyer up or roll a double to get out.`);
     drawPieces(p); await wait(1600);
   }
+  // Kevin: pieces bounce tile to tile, with a wooden clack as they land
+  const hop = (p) => chips.get(p.id)?.firstChild?.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-75%) scale(1.12)", offset: .45, easing: "ease-in" }, { transform: "translateY(0) scale(1.06, .92)", offset: .9 }, { transform: "translateY(0) scale(1)" }], { duration: 290, easing: "ease-out" });
   async function moveTo(p, dest) {
     const st = P(p);
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); sfx("capStep"); await wait(150); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); hop(p); await wait(250); sfx("capStep"); await wait(50); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under investigation.
   async function land(p, roll) {
