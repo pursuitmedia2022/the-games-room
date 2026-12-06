@@ -208,6 +208,8 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
 /* Log out button: top right next to sound, on the home page only. */
 .logout-btn { display: none; }
 body.home:not(.hubpage) .logout-btn { display: inline-flex; }
+.collection-btn { display: none; text-decoration: none; }
+body.home:not(.hubpage) .collection-btn { display: inline-flex; }
 
 /* Header icon buttons (Kevin 2026-12-05): icon only at rest, like The Collection's menu; the label folds out
    when the button is focused or hovered, in capitals in the light wordmark font. */

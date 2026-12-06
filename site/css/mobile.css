@@ -28,6 +28,7 @@
   .top-actions .room-btn.live .lbl { display: none; }
   .top-actions .icon-btn:not(.live), .top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 14px; gap: 14px; }
   body:not(.home) .top-actions .logout-btn, body.hubpage .top-actions .logout-btn { display: none; }
+  body:not(.home) .top-actions .collection-btn, body.hubpage .top-actions .collection-btn { display: none; }
   .top-actions .icon-btn svg, .top-actions .hdr-close svg { flex: none; width: 20px; height: 20px; color: var(--gold); }
   .top-actions .icon-btn:hover, .top-actions .icon-btn:focus-visible, .top-actions .hdr-close:hover, .top-actions .hdr-close:focus-visible,
   .top-actions .icon-btn:active, .top-actions .hdr-close:active { background: rgba(212,176,122,.12); color: var(--gold-2); outline: none; }
