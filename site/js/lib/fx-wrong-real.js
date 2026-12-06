@@ -145,7 +145,7 @@ function drawSeal(R) {
   x.strokeStyle = "rgba(255,150,140,.45)"; x.beginPath(); x.arc(C + R * 0.015, C + R * 0.015, W, -Math.PI * 0.2, Math.PI * 0.8); x.stroke(); x.filter = "none";
   // ring of text round the well
   x.font = `700 ${R * 0.085}px "Open Sans", Arial, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
-  const txt = "THE GAMES ROOM  ·  NOT THIS TIME  ·  ", tr = W * 0.84; let ang = -Math.PI / 2 - 1.0;
+  const txt = "THE GAMES ROOM  \u00b7  NOT THIS TIME  \u00b7  ", tr = W * 0.84; let ang = -Math.PI / 2 - 1.0;
   const tot = [...txt].reduce((a, ch) => a + x.measureText(ch).width, 0), gap = (6.283 * tr - tot) / txt.length;
   for (const ch of txt) { const cw = x.measureText(ch).width + gap; ang += cw / tr / 2; x.save(); x.translate(C + Math.cos(ang) * tr, C + Math.sin(ang) * tr); x.rotate(ang + Math.PI / 2);
     x.fillStyle = "rgba(30,0,4,.6)"; x.fillText(ch, -1, -1); x.fillStyle = "rgba(255,170,160,.35)"; x.fillText(ch, 1, 1); x.fillStyle = "#7a1019"; x.fillText(ch, 0, 0); x.restore(); ang += cw / tr / 2; }
