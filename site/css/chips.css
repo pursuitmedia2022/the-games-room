@@ -146,6 +146,13 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 .mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); filter: brightness(1.12); }
 .mq:disabled { opacity: .4; } .mq:disabled::after { animation: none; }
 .btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
+/* Kevin 2026-12-06: a saved single-player game shows RESUME on the gold bar, with this round restart icon beside it */
+.lobby-restart { font: var(--rail-font); width: 2.95em; height: 2.95em; flex: none; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer;
+  border: 2px solid rgba(212,176,122,.75); background: rgba(0,0,0,.22); color: #e2c07f; transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.lobby-restart svg { width: 46%; height: 46%; display: block; }
+.lobby-restart:hover, .lobby-restart:focus-visible { outline: none; transform: scale(1.08) rotate(-25deg); background: rgba(226,192,127,.14); box-shadow: 0 0 26px rgba(226,192,127,.4); color: #fff1d0; }
+.lobby-restart:disabled { opacity: .4; }
+.btn-row:has(.lobby-restart) { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
 /* reveal on the rail (Kevin 2026-12-06): the players' chips stay on the rail with a tick or cross on the top corner, the
    Leaders column updates, and the Next button sits at the right end of the rail where the timer was */
 .grail-who .who .mark { position: absolute; top: -4px; right: -6px; width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;

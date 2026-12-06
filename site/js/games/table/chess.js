@@ -11,6 +11,7 @@ import { badge } from "../../lib/players.js";
 
 import { pieceSvg } from "../../lib/chesspieces.js";
 import { chessBoard3d } from "../../lib/chess3d.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -139,21 +140,23 @@ export default async function game_(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
-  await intro(ui.body, game, { extra: level,
+  const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White moves first."] });
   if (!life.alive) return;
-  const depth = Number(level.value());
+  const depth = saved ? saved.depth : Number(level.value());
   const humans = gamePlayers();
   const party = isParty(humans);
   const W = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
   const seats = { w: W, b: B };
   [W, B].forEach((p) => (p.score = 0));
   let s = startPos(), last = null, plies = 0;
+  const store = saver(game, !party);
   // Kevin 2026-12-06: a tilted 3D board that turns round to face whoever's move it is (when two people play;
   // against the computer it stays facing you). Felt player boxes collect the pieces each player has taken.
   const board = chessBoard3d();
   const twoHumans = !W.cpu && !B.cpu;
   const taken = { w: [], b: [] };
+  if (saved) { ({ s, last, plies } = saved); Object.assign(taken, saved.taken); }
   const info = h("div", { class: "tg-table" }), acts = h("div", { class: "tg-actbar" });
   ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts)));
   board.setPieces(s.b);
@@ -165,6 +168,7 @@ export default async function game_(root, game) {
 
   let result = "";
   while (life.alive) {
+    store.save({ s, last, plies, taken, depth });
     const ms = legal(s);
     const p = seats[s.turn];
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }
@@ -193,6 +197,7 @@ export default async function game_(root, game) {
     await wait(250);
   }
   if (!life.alive) return;
+  store.done();
   drawBoard(null);
   const w = result === "w" ? W : result === "b" ? B : null;
   W.score = Math.round((result === "w" ? 1000 + material(s.b, "w") / 10 : result === "draw" ? 300 : (3900 - material(s.b, "b")) / 10) / 10) * 10;

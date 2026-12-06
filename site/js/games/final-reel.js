@@ -16,6 +16,7 @@ import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg } from "../lib/chips.js";
+import { RESTART_SVG } from "../lib/ui.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -292,7 +293,9 @@ export default function play(root, game) {
     const dia = '<i aria-hidden="true">◆</i>';
     h += '<div class="btn-row">';
     if (resumable) h += `<button type="button" class="lobby-start" data-f data-a="resume">${dia}Resume${dia}</button>`;
-    h += `<button type="button" class="lobby-start${resumable ? " ghost" : ""}" data-f data-a="start">${dia}${resumable ? "New game" : "Start"}${dia}</button></div></div></div>`;
+    // Kevin 2026-12-06: a saved game reads RESUME, with a round restart icon (no word) beside it for a new game
+    h += resumable ? `<button type="button" class="lobby-restart" data-f data-a="start" aria-label="Start a new game" title="Start a new game">${RESTART_SVG}</button></div></div></div>`
+      : `<button type="button" class="lobby-start" data-f data-a="start">${dia}Start${dia}</button></div></div></div>`;
     // Players sit in the side box as capsule chips, the same as every other lobby (Kevin 2026-12-06). Tap one to edit it.
     let pl = '<div class="who-row fr-lwho">';
     S.players.forEach((p, i) => {

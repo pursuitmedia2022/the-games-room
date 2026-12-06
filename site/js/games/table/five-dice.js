@@ -7,6 +7,7 @@ import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { dieEl, roll, DIE_FACE } from "../../lib/cards.js";
 import { badge } from "../../lib/players.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -32,7 +33,7 @@ export const total = (card) => Object.values(card).reduce((a, b) => a + b, 0) + 
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  await intro(ui.body, game, {
+  const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus."],
   });
   if (!life.alive) return;
@@ -40,6 +41,11 @@ export default async function play(root, game) {
   const party = isParty(players);
   players.forEach((p) => { p.card = {}; p.score = 0; });
   let dice = [1, 2, 3, 4, 5], held = [false, false, false, false, false], rolls = 0, cur = null, rolled = new Set();
+  // solo games save as they go: the card, the turn, and the dice mid-turn (so leaving can't buy a fresh roll)
+  const store = saver(game, !party);
+  let firstTurn = 0, mid = null;
+  if (saved) { players[0].card = saved.card; players[0].score = total(saved.card); firstTurn = saved.turn; mid = saved.mid; }
+  const keep = (turn) => store.save({ card: players[0].card, turn, mid: rolls ? { dice, held, rolls } : null });
 
   const sheet = h("div");
   const diceBox = h("div", { class: "dice-row" });
@@ -84,10 +90,12 @@ export default async function play(root, game) {
     });
   }
 
-  for (let turn = 0; turn < CATS.length && life.alive; turn++) {
+  for (let turn = firstTurn; turn < CATS.length && life.alive; turn++) {
     for (const p of players) {
       if (!life.alive) return;
       cur = p; rolls = 0; held = held.map(() => false); rolled = new Set();
+      if (mid) { ({ dice, held, rolls } = mid); mid = null; }
+      keep(turn);
       ui.hud("Turn", `${turn + 1} of ${CATS.length}`);
       head.replaceChildren(players.length > 1 ? badge(p) : h("span"), h("span", {}, players.length > 1 ? "to roll" : "Your roll"));
       if (party) phoneWait(`${p.name} is rolling…`);
@@ -102,11 +110,12 @@ export default async function play(root, game) {
         if (rolls === 3) break;
         const a = await act(p, btns, can, rolls ? "Hold dice, roll again or score" : "Roll");
         if (!life.alive || a == null) return;
-        if (a.startsWith("d")) { const i = Number(a.slice(1)); held[i] = !held[i]; rolled = new Set(); continue; }
+        if (a.startsWith("d")) { const i = Number(a.slice(1)); held[i] = !held[i]; rolled = new Set(); keep(turn); continue; }
         if (a === "score") break;
         rolled = new Set();
         dice = dice.map((n, i) => (held[i] && rolls ? n : (rolled.add(i), roll())));
         rolls++;
+        keep(turn);
         drawDice(null); drawSheet();
         rolled = new Set();
         await wait(450);
@@ -121,6 +130,7 @@ export default async function play(root, game) {
       const pts = c.score(dice);
       p.card[c.id] = pts;
       p.score = total(p.card);
+      rolls = 0; keep(turn + 1);
       drawSheet();
       acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (pts >= 25 ? "good" : "") }, pts ? `${c.name}: ${pts} points ${dice.map((n) => DIE_FACE[n]).join("")}` : `${c.name}: scratched for 0.`));
       if (party) ladder.show(players);
@@ -128,6 +138,7 @@ export default async function play(root, game) {
     }
   }
   if (!life.alive) return;
+  store.done();
   acts.replaceChildren();
   await nextOrAuto(acts, players, "Final scores", 4000);
   finish(ui.body, game, players, { lines: players.length > 1 ? ["Thirteen turns each."] : [topSum(players[0].card) >= 63 ? "You earned the 35 point top bonus!" : `Top half: ${topSum(players[0].card)} of 63 for the bonus.`], onAgain: () => play(root, game) });
