@@ -8,6 +8,7 @@ import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
 import { chessBoard3d } from "../../lib/chess3d.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 // Board: 64 cells, row 0 at the top. Pieces: "r" / "b" men, "R" / "B" kings. Red starts at the bottom and moves up.
 const side = (p) => (p ? p.toLowerCase() : "");
@@ -107,7 +108,7 @@ export const discHtml = (p) => `<div class="kd ${side(p)}${king(p) ? " king" : "
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  await intro(ui.body, game, {
+  const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Move one piece diagonally forward onto an empty dark square.", "Jump over an opponent's piece to capture it. Captures are compulsory, and you keep jumping if you can.", "Reach the far row to crown a king, which moves both ways. Win by taking every piece or leaving them stuck."],
   });
   if (!life.alive) return;
@@ -118,9 +119,11 @@ export default async function play(root, game) {
   const seats = { r: red, b: black };
   [red, black].forEach((p) => (p.score = 0));
   let b = start(), who = "r", last = null, plies = 0, quiet = 0;
+  const store = saver(game, !party);
   const board = chessBoard3d({ label: "Checkers board", flat: true, pieceHtml: discHtml, pieceName: (p) => (side(p) === "r" ? "red" : "black") + (king(p) ? " king" : "") });
   const twoHumans = !red.cpu && !black.cpu;
   const taken = { r: 0, b: 0 };
+  if (saved) { ({ b, who, last, plies, quiet } = saved); Object.assign(taken, saved.taken); red.score = saved.scores[0]; black.score = saved.scores[1]; }
   const info = h("div", { class: "tg-table" });
   const acts = h("div", { class: "tg-actbar" });
   ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts)));
@@ -134,6 +137,7 @@ export default async function play(root, game) {
 
   let winner = null;
   while (life.alive) {
+    store.save({ b, who, last, plies, quiet, taken, scores: [red.score, black.score] });
     const legal = moves(b, who);
     const p = seats[who];
     if (!legal.length) { winner = who === "r" ? "b" : "r"; break; }
@@ -164,6 +168,7 @@ export default async function play(root, game) {
     await wait(200);
   }
   if (!life.alive) return;
+  store.done();
   drawBoard(null);
   const w = winner && seats[winner];
   if (w) w.score += 500 + 50 * count(winner);
