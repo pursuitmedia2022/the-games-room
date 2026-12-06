@@ -1,3 +1,4 @@
+// Every question here needs its own drawing in lib/qpics.js (keyed by its exact text); tests/pictures.mjs checks it.
 // Multiple-choice bank. a = right answer, w = three wrong answers, d = difficulty 1 (easy) to 3 (hard).
 // Add questions freely; every game that uses this bank picks them up.
 export const QUESTIONS = {

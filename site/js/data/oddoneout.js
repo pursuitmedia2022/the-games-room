@@ -1,3 +1,4 @@
+// Every question here needs its own drawing in lib/qpics.js (keyed by its exact text); tests/pictures.mjs checks it.
 // Odd One Out: items = four options, odd = the one that doesn't belong, why = the link the other three share.
 export const SETS = [
   { items: ["Mercury", "Venus", "Pluto", "Mars"], odd: "Pluto", why: "The rest are planets; Pluto is a dwarf planet.", s: "science" },

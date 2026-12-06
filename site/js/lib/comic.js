@@ -4,6 +4,8 @@
 // All drawings are original, simple shapes with thick black outlines.
 
 import { paperArt, sceneFor } from "./paperart.js";
+import { casinoArt } from "./qcasino.js";
+import { qpic } from "./qpics.js";
 
 // INK and W (line weight) are swapped by the anime style, which draws the same pictures with thin coloured lines.
 let INK = "#111", W = 1;
@@ -275,16 +277,19 @@ export function pickMotif(text = "", subject = "mixed", answer = "", wrong = [])
 
 const NOFLIP = new Set(["compass", "clapper", "horse", "pool", "cards", "question", "staff", "piano"]);
 let uid = 0;
-/* Kevin (2026-12-05) first picked comic ink / anime / risograph in turns, then switched to a cut-paper
-   mid-century poster look (lib/paperart.js). The older styles stay available through the style argument. */
-export const STYLES = ["paper"];
-const ALL_STYLES = ["paper", "comic", "anime", "riso"];
+/* Kevin (2026-12-05) first picked comic ink / anime / risograph in turns, then a cut-paper poster look (lib/paperart.js),
+   then (2026-12-06) the casino look (lib/qcasino.js: gold foil, poker chip, black card in turns) with one drawing per
+   question (lib/qpics.js; questions not drawn yet fall back to the shared motifs). Older styles stay available through
+   the style argument. */
+export const STYLES = ["casino"];
+const ALL_STYLES = ["casino", "paper", "comic", "anime", "riso"];
 let turn = 0;
 /** A question picture (SVG, 4:3). style: "paper" | "comic" | "anime" | "riso"; left out, STYLES take turns. */
 export function comicArt(text = "", subject = "mixed", force, answer, wrong, style) {
   const st = ALL_STYLES.includes(style) ? style : STYLES[turn++ % STYLES.length];
   const sub = THEME[subject] ? subject : "mixed";
   const motif = force || pickMotif(text, sub, answer, wrong);
+  if (st === "casino") return casinoArt(qpic(text) || ((o) => motifSvg(motif, o)), sub);
   if (st === "paper") return paperArt(sceneFor(motif, sub, hash(text)));
   if (st === "anime") return animePanel(text, sub, motif);
   if (st === "riso") return risoPanel(text, sub, motif);
@@ -374,7 +379,7 @@ export function addArt(el, text, subject, answer, wrong) {
   const art = document.createElement("div");
   art.className = "q-art";
   art.innerHTML = comicArt(text, subject, null, answer, wrong);
-  art.dataset.style = art.firstElementChild?.classList.contains("paper-svg") ? "paper" : art.firstElementChild?.classList.contains("anime") ? "anime" : art.firstElementChild?.classList.contains("riso") ? "riso" : "comic";
+  art.dataset.style = art.firstElementChild?.classList.contains("cz") ? "casino" : art.firstElementChild?.classList.contains("paper-svg") ? "paper" : art.firstElementChild?.classList.contains("anime") ? "anime" : art.firstElementChild?.classList.contains("riso") ? "riso" : "comic";
   el.classList.add("has-art");
   el.prepend(art);
 }
@@ -426,6 +431,7 @@ export function answerIcon(text = "") {
 /** Cut-paper icons in the answer tiles, only when every answer has its own different one (a half-illustrated grid looks broken). */
 export function addAnswerIcons(el) {
   const labels = [...(el?.querySelectorAll(".answer .label") || [])];
+  if (STYLES[0] === "casino") return; // the casino look has no answer-tile icons
   if (labels.length < 2 || el.querySelector(".a-icon")) return;
   const motifs = labels.map((l) => ANSWERS.find(([, re]) => re.test(l.textContent.trim().toLowerCase()))?.[0]);
   if (motifs.some((m) => !m) || new Set(motifs).size < motifs.length) return; // every answer needs its own, different picture
