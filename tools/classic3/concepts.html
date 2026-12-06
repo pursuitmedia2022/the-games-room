@@ -74,8 +74,8 @@ const P = { Bea: ["teal", "★"], Ann: ["red", "♛"], Cal: ["yellow", "☾"], D
 const pc = (n, x = "", cls = "") => cap(P[n][0], P[n][1], n, x, cls);
 const hdr = (game) => `<div class="hdr"><span>THE GAMES ROOM</span><i></i><span>${game}</span></div><div class="menu">≡</div>`;
 // table rail: a felt/gold line that curves up at both ends, neon captions sit on it
-const rail = (l, m, r) => `<svg class="rail" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="M26 10 Q26 150 150 158 H1450 Q1574 150 1574 10" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5"/></svg>
- <div style="position:absolute;left:120px;bottom:52px;font:700 34px Montserrat;letter-spacing:.06em" class="neon-pink">${l}</div>
+const rail = (l, m, r, flip) => `<svg class="rail" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="${flip ? "M26 196 Q26 72 150 64 H1450 Q1574 72 1574 196" : "M26 10 Q26 150 150 158 H1450 Q1574 150 1574 10"}" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5"/></svg>
+ <div style="position:absolute;left:120px;bottom:52px;${flip ? "font:700 22px 'Open Sans';letter-spacing:.32em;color:var(--gold)" : "font:700 34px Montserrat;letter-spacing:.06em"}" class="${flip ? "" : "neon-pink"}">${l}</div>
  <div style="position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;align-items:center;gap:16px">${m}</div>
  <div style="position:absolute;right:120px;bottom:40px">${r}</div>`;
 const timer = (n) => `<svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="rgba(0,0,0,.25)" stroke="rgba(34,227,208,.25)" stroke-width="4"/><circle cx="35" cy="35" r="30" fill="none" stroke="#22e3d0" stroke-width="4" stroke-dasharray="${188 * .6} 188" transform="rotate(-90 35 35)" filter="url(#glow)"/><text x="35" y="46" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">${n}</text></svg>`;
@@ -224,7 +224,7 @@ function mysTV() {
    <div style="display:flex;align-items:center;gap:18px;margin-top:26px">${backCard(78)}<div style="font-size:20px;line-height:1.4">${chip(P.Dev[0], P.Dev[1], 30)} <b>Dev</b> showed Ann a card.<div style="font-size:15px;color:rgba(247,243,234,.6)">Only Ann sees which one. Cal had nothing.</div></div></div>
    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:26px">${pc("Bea", "", "sm")}${pc("Cal", `<span style="color:#ff7a7a;margin-left:6px">✗</span>`, "sm")}${pc("Dev", `<span style="color:#7dffa0;margin-left:6px">✓</span>`, "sm")}</div></div>`;
   return `<div class="felt wine tv">${hdr("CHECK OUT")}${sign}${h}${right}
-   ${rail("TURN 9", `<span style="font:800 36px Montserrat;letter-spacing:.08em" class="neon-gold">ANN ROLLED</span><svg width="52" height="52" viewBox="0 0 52 52"><rect x="3" y="3" width="46" height="46" rx="10" fill="#f6efe0"/>${[[15, 15], [37, 15], [15, 37], [37, 37]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#111"/>`).join("")}</svg>`, timer(14))}</div>`;
+   ${rail("TURN 9", `<span style="font:700 26px 'Open Sans';letter-spacing:.32em;color:var(--gold)">ANN ROLLED</span><svg width="52" height="52" viewBox="0 0 52 52"><rect x="3" y="3" width="46" height="46" rx="10" fill="#f6efe0"/>${[[15, 15], [37, 15], [15, 37], [37, 37]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#111"/>`).join("")}</svg>`, timer(14).replace(/#22e3d0/g, "#e2c07f").replace("rgba(34,227,208,.25)", "rgba(226,192,127,.25)").replace(' filter="url(#glow)"', ""), true)}</div>`;
 }
 function mysPhone(mode) {
   if (mode === "show") {
