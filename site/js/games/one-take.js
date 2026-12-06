@@ -1,7 +1,8 @@
 // One Take: rapid-fire questions against the clock. One wrong answer (or running out of time) ends your run.
 // 10 seconds per question. Points: 10 + a speed bonus up to 20, and the run multiplier grows every 5 in a row.
 // Party: everyone answers on their phone; a wrong answer knocks you out. Last one standing wins the run.
-import { h, shuffle, timerBar, lifecycle, sleep, tens } from "../lib/util.js";
+import { h, timerBar, lifecycle, sleep, tens } from "../lib/util.js";
+import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, scoreHud, nextOrAuto } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
@@ -23,13 +24,14 @@ export default async function play(root, game) {
   players.forEach((p) => { p.run = 0; p.out = false; });
   const inRun = () => players.filter((p) => !p.out);
   // Easy first, then harder as the run goes on.
-  const all = shuffle(bank(subject));
+  const all = fresh("q", bank(subject));
   const deck = [1, 2, 3].flatMap((d) => all.filter((q) => q.d === d));
   let n = 0;
   scoreHud(ui, players);
 
   while (deck.length && inRun().length && life.alive) {
     const q = deck.shift();
+    markSeen("q", q);
     n++;
     const playing = inRun();
     const mult = 1 + Math.floor((n - 1) / 5);

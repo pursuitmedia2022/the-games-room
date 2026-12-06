@@ -1,5 +1,6 @@
 // Odd One Out: 10 sets of four, 20 seconds each. Right answers score 20 to 50 depending on speed.
 import { h, shuffle, timerBar, lifecycle, tens } from "../lib/util.js";
+import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
@@ -18,7 +19,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   const players = gamePlayers();
   const party = isParty(players);
-  const deck = shuffle(SETS).slice(0, ROUNDS);
+  const deck = deal("odd", SETS, ROUNDS);
   scoreHud(ui, players);
 
   for (let i = 0; i < deck.length && life.alive; i++) {

@@ -1,6 +1,7 @@
 // Double Bill: two options, pick left or right. a = "l" or "r".
 import { EVENTS } from "./timeline.js";
 import { shuffle } from "../lib/util.js";
+import { fresh, markSeen } from "../lib/fresh.js";
 
 export const PAIRS = [
   { q: "Which is bigger?", l: "The Moon", r: "Australia (width)", a: "r", why: "Australia is about 4,000 km across; the Moon is about 3,475 km.", s: "science" },
@@ -47,7 +48,7 @@ export function pairs(n) {
     made.push({ q: "Which came first?", l: x.e, r: y.e, a: x.y < y.y ? "l" : "r", s: x.s,
       why: `${x.e}: ${x.y < 0 ? -x.y + " BC" : x.y}. ${y.e}: ${y.y < 0 ? -y.y + " BC" : y.y}.` });
   }
-  const hand = shuffle(PAIRS);
+  const hand = fresh("pair", PAIRS, (p) => p.q + p.l + p.r).reverse(); // pop() takes from the end: freshest first
   // Roughly two hand-written for every generated one.
   const out = [];
   while (out.length < n && (hand.length || made.length)) {
@@ -55,5 +56,6 @@ export function pairs(n) {
     if (out.length < n && hand.length) out.push(hand.pop());
     if (out.length < n && made.length) out.push(made.pop());
   }
+  markSeen("pair", out.filter((p) => PAIRS.includes(p)), (p) => p.q + p.l + p.r);
   return out;
 }
