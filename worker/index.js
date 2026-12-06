@@ -9,7 +9,7 @@ import { authGate } from "./auth.js";
 const GAMES = new Set(["final-reel", "one-take", "picture-this", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
   // Classic, Casino and Drinking hubs
-  "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "inside-job", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
+  "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "inside-job", "doodle-duel", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
