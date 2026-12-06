@@ -36,6 +36,23 @@ export const PAIRS = [
   { q: "Which is more?", l: "A baker's dozen", r: "A score", a: "r", why: "13 against 20.", s: "general" },
   { q: "Which is bigger?", l: "A gigabyte", r: "A megabyte", a: "l", s: "general" },
   { q: "Which has more sides?", l: "Hexagon", r: "Octagon", a: "r", s: "general" },
+  { q: "Which is closer to the Sun?", l: "Earth", r: "Mars", a: "l", s: "science" },
+  { q: "Which is heavier?", l: "An African elephant", r: "A blue whale", a: "r", why: "A blue whale can weigh over 20 times as much.", s: "science" },
+  { q: "Which is longer?", l: "The Amazon", r: "The Murray", a: "l", s: "geography" },
+  { q: "Which city is further south?", l: "Melbourne", r: "Hobart", a: "r", s: "geography" },
+  { q: "Which country is bigger?", l: "Australia", r: "Brazil", a: "r", why: "Brazil is about 8.5 million km²; Australia about 7.7 million.", s: "geography" },
+  { q: "Which country has more people?", l: "Canada", r: "Australia", a: "l", why: "About 41 million against about 27 million.", s: "geography" },
+  { q: "Which band is Australian?", l: "INXS", r: "U2", a: "l", why: "U2 are Irish.", s: "music" },
+  { q: "Which has more strings?", l: "Violin", r: "Guitar", a: "r", why: "Six against four.", s: "music" },
+  { q: "Which is a woodwind instrument?", l: "Clarinet", r: "Trumpet", a: "l", s: "music" },
+  { q: "Which ball is bigger?", l: "Tennis ball", r: "Cricket ball", a: "r", s: "sport" },
+  { q: "Which is longer?", l: "A cricket pitch", r: "A tennis court", a: "r", why: "About 20.1 m against about 23.8 m.", s: "sport" },
+  { q: "Which has more players on the field per team?", l: "AFL", r: "Rugby union", a: "l", why: "18 against 15.", s: "sport" },
+  { q: "Who lived first?", l: "Julius Caesar", r: "Napoleon", a: "l", s: "history" },
+  { q: "Which lasted longer?", l: "World War I", r: "World War II", a: "r", why: "About four years against about six.", s: "history" },
+  { q: "Which film came out first?", l: "Jaws", r: "Star Wars", a: "l", why: "1975 against 1977.", s: "screen" },
+  { q: "Who has played James Bond?", l: "Daniel Craig", r: "Hugh Jackman", a: "l", s: "screen" },
+  { q: "Which film is by Pixar?", l: "Up", r: "Shrek", a: "l", why: "Shrek is DreamWorks.", s: "screen" },
 ];
 
 /** A round of pairs: hand-written plus some "Which came first?" pairs built from the timeline. */
