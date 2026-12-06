@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -226,6 +226,14 @@ function tipCard(x, y, w, h, title, body, s = 1) {
   ${body.map((l, j) => T(w / 2, h - 34 + j * 14, l, { s: 10.5, w: 400, op: .65 })).join("")}</g>`;
 }
 
+const WF = { yellowtail: ["Yellowtail", 44], grandhotel: ["Grand Hotel", 48], damion: ["Damion", 44], dafoe: ["Mr Dafoe", 52] };
+function welcome() {
+  const k = Q.get("f"); if (!k) return T(605, 268, "WELCOME TO GREEDWICH", { s: 15, w: 700, c: GOLD, ls: ".42em" }) + T(605, 296, "Population: falling. Rents: rising.", { s: 15, w: 400, op: .55 });
+  const [f, sz] = WF[k];
+  return `<g transform="rotate(-4 605 262)"><text x="605" y="262" text-anchor="middle" font-family="${f}" font-size="${sz}" fill="url(#gd)" style="filter:drop-shadow(0 2px 2px #0009)">Welcome to Greedwich</text>
+   <path d="M600 ${280 + (k === "dafoe" ? 4 : 0)} q90 -6 170 -16" fill="none" stroke="url(#gd)" stroke-width="2.2" stroke-linecap="round"/></g>
+   ${T(605, 300, "POPULATION: FALLING · RENTS: RISING", { s: 11, w: 700, c: GOLD, ls: ".32em", op: .7 })}`;
+}
 function tv() {
   const players = [["Ann", "$740K", "on"], ["Bea", "$1,310K", ""], ["Cal", "$95K", ""], ["Dev", "$2,060K", ""]];
   const owned = { Ann: ["strip", "fin", "fin", "bill"], Bea: ["skid", "skid", "skid"], Cal: ["cool", "fin"], Dev: ["strip", "strip", "old", "big"] };
@@ -233,8 +241,7 @@ function tv() {
   return `<div class="felt money tv">${hdr("CAPITALISM")}
   <svg width="1600" height="900" style="position:absolute;inset:0">
     ${skyline(260, 610, 690)}
-    ${T(605, 268, "WELCOME TO GREEDWICH", { s: 15, w: 700, c: GOLD, ls: ".42em" })}
-    ${T(605, 296, "Population: falling. Rents: rising.", { s: 15, w: 400, op: .55 })}
+    ${welcome()}
     ${board(14)}
     ${deed(338, 312, 250, 14, { rentOn: 2, s: .84 })}
     ${scandal(640, 312, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .84)}
