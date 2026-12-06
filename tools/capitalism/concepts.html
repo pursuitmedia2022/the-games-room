@@ -335,8 +335,92 @@ function logos() {
   <div class="cells">${L.map(([k, r, s, n, t, rec]) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${r}<i>${s}</i></div><div class="idx br">${r}<i>${s}</i></div>${LOGOS[k]()}</div></div><div class="nm ${rec ? "rec" : ""}">${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+/* ================= LOGOS v2: Federo lettering, $ for the S, gold bars / bank ================= */
+const fword = (y, s = 40, len = 256) => `<text x="0" y="${y}" text-anchor="middle" font-family="Federo" font-size="${s}" fill="url(#gd)" textLength="${len}" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`;
+// one gold bar, seen from the front and a little above. (x,y) = bottom-left of the front face
+function bar(x, y, W = 70, h = 22, d = 11, line = false) {
+  const i = W * .1, j = W * .08;
+  const front = `M${x} ${y} L${x + W} ${y} L${x + W - i} ${y - h} L${x + i} ${y - h}Z`;
+  const top = `M${x + i} ${y - h} L${x + W - i} ${y - h} L${x + W - i - j} ${y - h - d} L${x + i + j} ${y - h - d}Z`;
+  if (line) return `<g fill="#0d0c0d" stroke="url(#gd)" stroke-width="2.2" stroke-linejoin="round"><path d="${front}"/><path d="${top}"/></g>`;
+  return `<path d="${front}" fill="url(#barF)"/><path d="${top}" fill="url(#barT)"/>
+   <path d="${front}" fill="none" stroke="#6b4a1c" stroke-width=".8" opacity=".6"/>
+   <rect x="${x + W * .3}" y="${y - h * .68}" width="${W * .4}" height="${h * .36}" rx="1.5" fill="none" stroke="#7a5521" stroke-width=".9" opacity=".7"/>`;
+}
+// stack: rows from bottom, each row = number of bars, centred
+function stack(rows, W, h, d, baseY, line = false, gap = 2) {
+  let g = ""; rows.forEach((n, r) => { const y = baseY - r * (h + d * .0 + gap) ; const off = r * 0; const total = n * W + (n - 1) * gap;
+    for (let k = 0; k < n; k++) g += bar(-total / 2 + k * (W + gap), y - r * d * .0, W, h, d, line); });
+  return g;
+}
+// a pyramid where each upper row sits on the back half of the row below (reads as a real stack)
+function pyramid(rows, W, h, d, baseY, line = false, gap = 3) {
+  let g = ""; rows.forEach((n, r) => { const total = n * W + (n - 1) * gap; const y = baseY - r * h;
+    for (let k = 0; k < n; k++) g += bar(-total / 2 + k * (W + gap), y, W, h, d, line); });
+  return g;
+}
+const barDefs = `<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="barF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d38a"/><stop offset=".5" stop-color="#d1a654"/><stop offset="1" stop-color="#9c7230"/></linearGradient>
+ <linearGradient id="barT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#e6c37c"/></linearGradient>
+</defs></svg>`;
+// refined bank: pediment with $ in it, entablature, fluted columns, three steps, all solid gold
+function bank(w = 200, line = false) {
+  const x0 = -w / 2; let g = "";
+  const F = line ? `fill="none" stroke="url(#gd)" stroke-width="2.4" stroke-linejoin="round"` : `fill="url(#gd)"`;
+  g += `<path d="M${x0} -46 L0 -96 L${-x0} -46Z" ${F}/>`;
+  if (!line) g += `<path d="M${x0 + 26} -53 L0 -83 L${-x0 - 26} -53Z" fill="#0d0c0d"/>`;
+  g += `<text x="0" y="-55" text-anchor="middle" font-family="Federo" font-size="26" fill="url(#gd)">$</text>`;
+  g += `<rect x="${x0}" y="-42" width="${w}" height="14" ${F}/>`;
+  g += `<rect x="${x0 + 8}" y="-24" width="${w - 16}" height="5" ${F}/>`;
+  const n = 6, cw = 16, span = w - 40;
+  for (let k = 0; k < n; k++) { const cx = x0 + 20 + k * span / (n - 1);
+    g += `<rect x="${cx - cw / 2}" y="-16" width="${cw}" height="62" ${F}/>`;
+    if (!line) g += `<path d="M${cx - 3.5} -12 V42 M${cx + 3.5} -12 V42" stroke="#0d0c0d" stroke-width="1.6"/>`; }
+  [[0, 50], [8, 59], [16, 68]].forEach(([inset, y], k) => g += `<rect x="${x0 - 10 + inset * -1}" y="${y}" width="${w + 20 + inset * 2}" height="6" ${F}/>`);
+  return g;
+}
+// art-deco bank: stepped top, tall slots, sunburst over the door
+function decoBank() {
+  let g = `<g fill="url(#gd)">`;
+  g += `<rect x="-90" y="-30" width="180" height="96"/><rect x="-70" y="-52" width="140" height="24"/><rect x="-46" y="-72" width="92" height="22"/><rect x="-22" y="-90" width="44" height="20"/><path d="M-2 -126 L2 -126 L4 -90 L-4 -90Z"/>`;
+  g += `<rect x="-104" y="66" width="208" height="7"/><rect x="-114" y="77" width="228" height="7"/></g>`;
+  g += `<g fill="#0d0c0d">${[-74, -58, -42, 42, 58, 74].map((x) => `<rect x="${x - 4}" y="-20" width="8" height="74" rx="1"/>`).join("")}
+   <path d="M-24 66 V20 A24 24 0 0 1 24 20 V66Z"/>${[-60, -40, -20, 0, 20, 40, 60].map((x) => `<rect x="${x / 1.4 - 2}" y="-46" width="4" height="12"/>`).join("")}</g>`;
+  g += `<g stroke="url(#gd)" stroke-width="2">${Array.from({ length: 7 }, (_, k) => { const a = Math.PI * (k + 1) / 8; return `<path d="M0 20 L${-Math.cos(a) * 20} ${20 - Math.sin(a) * 20}"/>`; }).join("")}</g>`;
+  g += `<text x="0" y="56" text-anchor="middle" font-family="Federo" font-size="24" fill="url(#gd)">$</text>`;
+  return g;
+}
+const LOGOS2 = {
+  pyramid: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 30)">${pyramid([3, 2, 1], 74, 26, 12, 0)}</g>${fword(140)}</svg>`,
+  pyramidLine: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 30)">${pyramid([3, 2, 1], 74, 26, 12, 0, true)}</g>${fword(140)}</svg>`,
+  tower: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 50) rotate(0)">${[0, 1, 2, 3, 4, 5, 6].map((r) => `<g transform="rotate(${[0, 1.5, -1, 2.5, -2, 3, 5][r]} ${[0, 6, -5, 9, 2, -8, 10][r]} ${-r * 24})">${bar(-42 + [0, 6, -5, 9, 2, -8, 10][r], -r * 24, 84, 24, 10)}</g>`).join("")}</g>${fword(140)}</svg>`,
+  ingot: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 0)">
+    <path d="M-118 40 L118 40 L94 -50 L-94 -50Z" fill="url(#barF)"/><path d="M-94 -50 L94 -50 L80 -84 L-80 -84Z" fill="url(#barT)"/>
+    <rect x="-86" y="-38" width="172" height="66" rx="4" fill="none" stroke="#6b4a1c" stroke-width="1.6" opacity=".75"/>
+    <text x="0" y="-14" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="9" letter-spacing="3" fill="#5a3d14" opacity=".85">FINE GREED · 999.9</text>
+    <text x="0" y="16" text-anchor="middle" font-family="Federo" font-size="27" fill="#4a3210" opacity=".85" textLength="150" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text></g>
+    ${fword(130)}</svg>`,
+  bank: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 -12)">${bank(200)}</g>${fword(140)}</svg>`,
+  decoBank: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 -6)">${decoBank()}</g>${fword(140)}</svg>`,
+  bankBars: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 -22) scale(.86)">${bank(200)}</g><g transform="translate(0 76) scale(.5)">${pyramid([3, 2, 1], 74, 26, 12, 0)}</g>${fword(140)}</svg>`,
+  bankLine: () => `<svg width="280" height="320" viewBox="-140 -150 280 320"><g transform="translate(0 -12)">${bank(200, true)}</g>${fword(140)}</svg>`,
+};
+function logos2() {
+  const L = [["pyramid", "A", "♦", "Bar pyramid", "Six solid gold bars stacked 3-2-1, each with a stamped panel.", true],
+    ["pyramidLine", "K", "♠", "Bar pyramid, outline", "The same stack drawn as a single gold line, like the Classic card emblems.", false],
+    ["tower", "Q", "♥", "Wobbly stack", "Seven bars stacked a bit too high and slightly off. Greed, but make it precarious.", false],
+    ["ingot", "J", "♣", "The ingot", "One big bar stamped FINE GREED 999.9 with the name pressed into it.", false],
+    ["bank", "A", "♥", "The bank", "Cleaner, heavier bank: solid gold pediment with a $ in it, fluted columns, three steps.", false],
+    ["bankLine", "K", "♦", "The bank, outline", "Same bank as a gold line drawing.", false],
+    ["decoBank", "Q", "♠", "Deco bank", "1920s stepped bank tower with a spire, tall windows and a sunburst over the door.", false],
+    ["bankBars", "J", "♥", "Bank + bars", "The bank with a small pile of bars on its steps.", false]];
+  return `${barDefs}<div class="felt money sheet"><h1>Capitalism · logo options v2</h1><div class="sub">Federo lettering (from Ego Spire) with a $ for the S. New gold bar and bank icons.</div>
+  <div class="cells">${L.map(([k, r, s, n, t, rec]) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${r}<i>${s}</i></div><div class="idx br">${r}<i>${s}</i></div>${LOGOS2[k]()}</div></div><div class="nm ${rec ? "rec" : ""}">${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
+if (V === "logos2") html += logos2();
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
