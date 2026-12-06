@@ -36,7 +36,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
   let shot = 0;
   while (Date.now() - t0 < limit) {
     if (await tv.locator(".result").count()) break;
-    if (shots && shot < 2 && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
+    if (shots && shot < +(process.env.SHOTS || 2) && Date.now() - t0 > 3000 + shot * +(process.env.EVERY || 15000)) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
     await step();
     const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
