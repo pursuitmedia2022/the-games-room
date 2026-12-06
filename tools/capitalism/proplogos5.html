@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Capitalism street logos v5 + where they go</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&family=Oranienbaum&family=Instrument+Serif&family=Playfair:opsz,wdth,wght@5..1200,87.5,700&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Six+Caps&family=Antonio:wght@700&family=Big+Shoulders+Display:wght@800&family=League+Gothic&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@1&family=Italiana&family=Abril+Fatface&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&family=Oranienbaum&family=Instrument+Serif&family=Playfair:opsz,wdth,wght@5..1200,87.5,700&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Six+Caps&family=Antonio:wght@700&family=Big+Shoulders+Display:wght@800&family=League+Gothic&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@1&family=Italiana&family=Abril+Fatface&family=Cormorant+Garamond:wght@500&family=Marcellus&family=Tenor+Sans&family=Josefin+Sans:wght@300&family=Gilda+Display&family=Forum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -49,7 +49,7 @@ const tagline = (t, x, y, w) => `<text x="${x}" y="${y}" font-family="Open Sans"
 /* v4 lockups, 440 x 200. Icon in x 0-150, words in x 166-436. g = gold fill id. */
 /* v5 (Kevin: simpler, flat, not all gold, ONE text size per logo). 440 x 170: flat icon in a 130 box on the left,
    name lines all the same size from x 150 (fitted to 286 wide), one small tagline under them. */
-const FONTS = ["Limelight", "Bodoni Moda", "Alfa Slab One", "Cinzel", "Monoton", "Open Sans", "Six Caps", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Italiana", "Abril Fatface"];
+const FONTS = ["Limelight", "Bodoni Moda", "Alfa Slab One", "Cinzel", "Monoton", "Open Sans", "Six Caps", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Italiana", "Abril Fatface", "Marcellus", "Tenor Sans", "Gilda Display", "Forum"]; await Promise.all(["500 40px 'Cormorant Garamond'", "300 40px 'Josefin Sans'", "500 40px 'Bodoni Moda'"].map((f) => document.fonts.load(f)));
 await Promise.all(FONTS.map((f) => document.fonts.load(`40px "${f}"`))); await Promise.all(["italic 700 40px 'Playfair Display'", "italic 600 40px 'Cormorant Garamond'", "italic 400 40px 'DM Serif Display'", "700 40px 'Antonio'", "800 40px 'Big Shoulders Display'", "40px 'League Gothic'", "40px 'Oranienbaum'"].map((f) => document.fonts.load(f))); await document.fonts.ready;
 const cvs = document.createElement("canvas").getContext("2d");
 const CREAM = "#f4ecd8", GOLDF = "#e2c07f";
@@ -76,11 +76,11 @@ const W = 286, GAP = 16;
 function logo(n, over = null) {
   const L = over ? { ...LOGOS[n], ...over } : LOGOS[n], st = L.style || "normal", wt = L.weight || 400;
   cvs.font = `${st} ${wt} 100px "${L.font}"`;
-  const widest = Math.max(...L.lines.map((t) => cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * 100 * L.wordgap : 0)));
+  const widest = Math.max(...L.lines.map((t) => cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * 100 * L.wordgap : 0) + (L.ls || 0) * 100 * (t.length - 1)));
   const s = Math.min(L.max, W / widest * 100), gap = s * 1.06, n2 = L.lines.length;
   const blockH = s * .74 + (n2 - 1) * gap + 30, y0 = 85 - blockH / 2 + s * .74;
   const id = "n" + (++uid);
-  const lines = L.lines.map((t, j) => `<text x="150" y="${(y0 + j * gap).toFixed(1)}" font-family="${L.font}" font-style="${st}" font-weight="${wt}" font-size="${s.toFixed(1)}" fill="${L.colors ? L.colors[j] : L.ink}"${L.strokes ? ` stroke="${L.strokes[j]}" stroke-width="1"` : ""}>${L.wordgap ? t.split(" ").map((w, k) => k ? `<tspan dx="${(s * L.wordgap).toFixed(1)}">${w}</tspan>` : w).join("") : t}</text>`).join("");
+  const lines = L.lines.map((t, j) => `<text x="150" y="${(y0 + j * gap).toFixed(1)}" font-family="${L.font}" font-style="${st}" font-weight="${wt}" font-size="${s.toFixed(1)}"${L.ls ? ` letter-spacing="${(L.ls * s).toFixed(2)}"` : ""} fill="${L.colors ? L.colors[j] : L.ink}"${L.strokes ? ` stroke="${L.strokes[j]}" stroke-width="1"` : ""}>${L.wordgap ? t.split(" ").map((w, k) => k ? `<tspan dx="${(s * L.wordgap).toFixed(1)}">${w}</tspan>` : w).join("") : t}</text>`).join("");
   const tagY = y0 + (n2 - 1) * gap + 28;
   cvs.font = `700 11px "Open Sans"`;
   const tw = cvs.measureText(L.tag).width + L.tag.length * 3;
@@ -93,7 +93,7 @@ function logo(n, over = null) {
   const tm = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tm.style.cssText = "position:absolute;left:-9999px"; tm.innerHTML = `<g>${L.icon}</g>`; document.body.append(tm);
   const bb = tm.firstChild.getBBox(); tm.remove();
   const k = (bot - top) / bb.height, iw = bb.width * k, ix = 150 - GAP - iw;
-  const textW = Math.max(...L.lines.map((t) => { cvs.font = `${st} ${wt} ${s}px "${L.font}"`; return cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * s * L.wordgap : 0); }), Math.min(tw, W));
+  const textW = Math.max(...L.lines.map((t) => { cvs.font = `${st} ${wt} ${s}px "${L.font}"`; return cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * s * L.wordgap : 0) + (L.ls || 0) * s * (t.length - 1); }), Math.min(tw, W));
   const pad = 6, vx = ix - pad, vw = 150 + textW - vx + pad, vy = top - pad, vh = bot - top + pad * 2;
   return `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" style="overflow:visible">${glow}<g transform="translate(${(ix - bb.x * k).toFixed(2)} ${(top - bb.y * k).toFixed(2)}) scale(${k.toFixed(4)})"${f}>${L.icon}</g><g${f}>${lines}</g>${tag}</svg>`;
 }
@@ -136,9 +136,7 @@ if (v === "sheet") {
   <div class="side"><div class="lbl" style="font-size:18px">${land ? "ANN ROLLED" : "ANN'S TURN"}</div>
   <div class="hint" style="margin-top:40px">${land ? "When Ann lands on a street, its logo fades in where the welcome sign sits, with the deed under it. It fades back to the welcome sign when the turn ends." : "Normal turn: the welcome sign in the middle of the board."}</div></div>`;
 } else if (v === "velvet") {
-  const OPT = [["A  Six Caps (like Briqusion)", { font: "Six Caps", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"], max: 70 }], ["B  Playfair Display italic", { font: "Playfair Display", style: "italic", weight: 700 }],
-    ["C  Cormorant Garamond italic", { font: "Cormorant Garamond", style: "italic", weight: 600 }], ["D  DM Serif Display italic", { font: "DM Serif Display", style: "italic", weight: 400 }],
-    ["E  Italiana", { font: "Italiana", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"] }], ["F  Abril Fatface", { font: "Abril Fatface", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"] }]];
+  const OPT = [["A  Cormorant Garamond", { font: "Cormorant Garamond", style: "normal", weight: 500, lines: ["VELVET ROPE", "ROW"], ls: 0.12 }], ["B  Marcellus", { font: "Marcellus", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"], ls: 0.14 }], ["C  Tenor Sans", { font: "Tenor Sans", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"], ls: 0.16 }], ["D  Bodoni Moda", { font: "Bodoni Moda", style: "normal", weight: 500, lines: ["VELVET ROPE", "ROW"], ls: 0.1 }], ["E  Josefin Sans Light", { font: "Josefin Sans", style: "normal", weight: 300, lines: ["VELVET ROPE", "ROW"], ls: 0.2 }], ["F  Gilda Display", { font: "Gilda Display", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"], ls: 0.12 }]];
   html += `<div style="position:absolute;left:52px;top:100px" class="lbl">Velvet Rope Row · lettering options</div>
   <div class="sheet" style="grid-template-columns:repeat(3,1fr);top:140px">${OPT.map(([l, o]) => `<div class="tile" style="height:340px;display:grid;grid-template-rows:auto 1fr;padding:22px 26px"><div class="lbl" style="font-size:12px">${l}</div><div class="lg" style="height:150px;width:100%;align-self:center">${logo("Velvet Rope Row", o)}</div></div>`).join("")}</div>`;
 } else if (v === "auction") {
