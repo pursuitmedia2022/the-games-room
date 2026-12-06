@@ -61,6 +61,7 @@ const defs = `<svg width="0" height="0" style="position:absolute"><defs>
  <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
  <radialGradient id="rd"><stop offset="0" stop-color="#e0263a"/><stop offset="1" stop-color="#8a0c18"/></radialGradient>
  <radialGradient id="hit"><stop offset="0" stop-color="#ffd0a0"/><stop offset=".35" stop-color="#ff4a2a"/><stop offset="1" stop-color="#9a0f12"/></radialGradient>
+ <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff0ff"/><stop offset=".45" stop-color="#7fb4ea"/><stop offset=".55" stop-color="#2a5d9e"/><stop offset="1" stop-color="#a9d2f7"/></linearGradient>
  <linearGradient id="ivo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient>
  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <pattern id="latt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#8a0d1a"/><path d="M0 0 V12 M0 0 H12" stroke="rgba(232,201,138,.3)" stroke-width="2"/></pattern>
@@ -393,7 +394,7 @@ function logos2() {
 }
 
 /* ================= LOGOS ROUND 3 (Kevin 2026-12-06) ================= */
-const WAVES = (w = 150, gap = 16) => `<svg width="${w}" height="${gap * 2 + 14}" viewBox="0 0 ${w} ${gap * 2 + 14}" fill="none" stroke="url(#gd)" stroke-width="3" stroke-linecap="round">${[0, 1, 2].map((i) => { const x0 = 6 + (i % 2) * 10, n = Math.floor((w - 20) / 26); return `<path d="M${x0} ${7 + i * gap} ${Array.from({ length: n }, () => "q6.5 -6 13 0 t13 0").join(" ")}"/>`; }).join("")}</svg>`;
+const WAVES = (w = 150, gap = 16, col = "gd") => `<svg width="${w}" height="${gap * 2 + 14}" viewBox="0 0 ${w} ${gap * 2 + 14}" fill="none" stroke="url(#${col})" stroke-width="3" stroke-linecap="round">${[0, 1, 2].map((i) => { const x0 = 6 + (i % 2) * 10, n = Math.floor((w - 20) / 26); return `<path d="M${x0} ${7 + i * gap} ${Array.from({ length: n }, () => "q6.5 -6 13 0 t13 0").join(" ")}"/>`; }).join("")}</svg>`;
 // simple keys: round bow, straight shaft, two plain teeth
 const SKEY = (v, w = 190) => {
   const bow = v === 2 ? `<path d="M34 10 L58 34 L34 58 L10 34 Z"/><circle cx="34" cy="34" r="7"/>` : `<circle cx="34" cy="34" r="22"/><circle cx="34" cy="34" r="${v === 3 ? 0 : 8}"/>`;
@@ -418,7 +419,7 @@ function logos3() {
 function finals() {
   const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
   const c = [
-    card("A", "s", `${WAVES(150)}<div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em">SIDE</div>`, "Broadside", ""),
+    card("A", "s", `${WAVES(150, 16, "bl")}<div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em">SIDE</div>`, "Broadside", ""),
     card("K", "h", `${SKEY(2, 180)}<div class="gold-t" style="font:400 58px/1 'Limelight';letter-spacing:.08em;margin-top:22px">MOTIVE</div>`, "Motive", ""),
     card("Q", "d", `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div><div class="gold-t" style="font:700 54px/1.1 'Cinzel Decorative';letter-spacing:.06em;margin-top:10px">SMITH</div>`, "Wordsmith", ""),
   ];
