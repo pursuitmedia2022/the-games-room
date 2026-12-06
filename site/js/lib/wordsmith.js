@@ -19,10 +19,11 @@ const SUIT_PATH = {
   s: "M50,4 C88,36 98,58 82,72 C70,82 58,77 54,71 L61,96 H39 L46,71 C42,77 30,82 18,72 C2,58 12,36 50,4Z",
   c: "M50,5 a21,21 0 1,1 -0.1,0Z M24,40 a21,21 0 1,1 -0.1,0Z M76,40 a21,21 0 1,1 -0.1,0Z M50,36 a17,17 0 1,1 -0.1,0Z M45,66 L38,96 H62 L55,66Z",
 };
-const SUIT_FILL = { s: "#15130f", h: "#c8102e", c: "#16743c", d: "#2160c4" };
+// Three soft shades per suit (Kevin 2026-12-06): light square, mid icon (no border), dark code.
+export const SUIT_TINT = { s: { bg: "#d9d8dc", ic: "#8a8a94", tx: "#2b2b33" }, h: { bg: "#f3d3d5", ic: "#de8790", tx: "#7c2430" }, c: { bg: "#d2e6d7", ic: "#7fb38e", tx: "#24553a" }, d: { bg: "#d3dff0", ic: "#7f9fd0", tx: "#24406f" } };
 const CODE_Y = { s: 62, h: 58, c: 65, d: 61 };
 /** A bonus square's suit with its code (2W, 3L...) written inside, as an SVG string. */
-export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="#e2c07f" stroke="#e2c07f" stroke-width="7" stroke-linejoin="round"/><path d="${SUIT_PATH[b]}" fill="${SUIT_FILL[b]}"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="#f6dc9c">${BONUS_CODE[b]}</text></svg>`;
+export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="${SUIT_TINT[b].ic}"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="${SUIT_TINT[b].tx}">${BONUS_CODE[b]}</text></svg>`;
 
 export function bonusAt(i) {
   const r = Math.floor(i / N), c = i % N, dr = Math.abs(r - 7), dc = Math.abs(c - 7), d = dr + dc;
