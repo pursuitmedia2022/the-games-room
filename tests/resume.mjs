@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = { chess: ["plies", 7], checkers: ["plies", 7], "five-dice": ["turn", 5], broadside: ["shotNo", 9], motive: ["t", 4], wordsmith: ["turnNo", 2] };
+const ALL = { chess: ["plies", 7], checkers: ["plies", 7], "five-dice": ["turn", 5], broadside: ["shotNo", 9], motive: ["t", 4], wordsmith: ["turnNo", 2], outrank: ["moveNo", 6] };
 const GAMES = process.argv[4] ? Object.fromEntries(process.argv[4].split(",").map((k) => [k, ALL[k]])) : ALL;
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
@@ -24,6 +24,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   if (await page.locator(".lobby-restart").count()) fail(`${id}: restart icon showed with no save`);
   const e0 = errors.length;
   await page.getByRole("button", { name: "Start" }).click();
+  if (id === "outrank") await page.locator("main .tg-actions button", { hasText: /^Ready/ }).click({ timeout: 15000 });
   if (id === "broadside") await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 15000 }); // saves start once the fleet sails
   const s0 = await until(() => read(id));
   if (!s0) { fail(`${id}: nothing saved`); continue; }
@@ -42,6 +43,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   await leave();
   await open(id);
   await page.locator(".lobby-restart").click();
+  if (id === "outrank") await page.locator("main .tg-actions button", { hasText: /^Ready/ }).click({ timeout: 15000 });
   if (id === "broadside") await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 15000 });
   await page.waitForTimeout(3500);
   const s2 = await read(id);

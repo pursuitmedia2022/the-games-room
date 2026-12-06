@@ -1,4 +1,4 @@
-// Rank & File art and rules data (Classic hub hidden-rank capture-the-banner game, Kevin 2026-12-06).
+// Outrank art and rules data (Classic hub hidden-rank capture-the-banner game, Kevin 2026-12-06).
 // All original: two armies (Sun = crimson, Moon = blue), eleven kinds of piece drawn as thin gold-outline icons in the
 // same style as the Classic chess pieces, a 10x8 field with three stone towers in the middle you can't cross.
 export const COLS = 10, ROWS = 8, SETUP_ROWS = 3;

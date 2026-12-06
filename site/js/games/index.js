@@ -44,6 +44,7 @@ GAMES.push(
   T("motive", "Motive", "classic", "Murder mystery · solo or party", "1–6", "A murder at the Grand Hotel. Work out who did it, with what, and where."),
   T("wordsmith", "Wordsmith", "classic", "Word game · solo or party", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Capitalism", "classic", "Property trading · solo or party", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
+  T("outrank", "Outrank", "classic", "Strategy · solo or two players", "1–2", "Hide your ranks, march on the enemy and capture their Banner. Higher rank wins every fight."),
   T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),
   T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "Beat the dealer to 21 without going bust. Play chips only."),
   T("three-card-poker", "Three Card Poker", "casino", "Poker · solo or party", "1–8", "Three cards each against the dealer. Play or fold. Play chips only."),

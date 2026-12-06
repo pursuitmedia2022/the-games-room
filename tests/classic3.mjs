@@ -60,6 +60,13 @@ const soloStep = {
     const pass = tv.locator(".ws-acts button", { hasText: /^Pass$/ });
     if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
   },
+  outrank: async () => {
+    const ready = tv.locator("main .tg-actions button", { hasText: /^Ready/ });
+    if (await ready.count()) return ready.click({ timeout: 800 }).catch(() => {});
+    if (!(await clickAny(tv.locator(".rf-cell.can")))) return;
+    const atk = tv.locator(".rf-cell.dest.attack");
+    await clickAny((await atk.count()) && Math.random() < .8 ? atk : tv.locator(".rf-cell.dest"));
+  },
   capitalism: async () => {
     const b = tv.locator("main .tg-actions button:not([disabled])");
     const n = await b.count(); if (!n) return;
@@ -113,6 +120,16 @@ async function phoneTurn(ph, i) {
     const cards = pad(".mo-step button.mo-card"); if (await cards.count()) await clickAny(cards);
     return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {});
   }
+  if (await pad(".rfp-set").count()) { await snap("rfsetup"); return pad(".c3p-btn.gold").click({ timeout: 800 }).catch(() => {}); }
+  if (await pad(".rfp-field").count() && await pad(".c3p-title", { hasText: "Your move" }).count()) {
+    const can = pad(".rfp-field .rfp-cell"); const n = await can.count();
+    for (let k = 0; k < 30 && !(await pad(".c3p-btn.gold:not([disabled])").count()); k++) {
+      if (await pad(".rfp-cell.dest").count()) { const atk = pad(".rfp-cell.dest:has(svg)"); await clickAny((await atk.count()) && Math.random() < .8 ? atk : pad(".rfp-cell.dest")); } else await can.nth(rnd(n)).click({ timeout: 500 }).catch(() => {});
+    }
+    await snap("rfmove");
+    return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});
+  }
+  if (await pad(".rfp-duel").count()) await snap("rfidle");
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
     return clickAny(pad(".cap-pbtns .c3p-btn:not([disabled])"));
