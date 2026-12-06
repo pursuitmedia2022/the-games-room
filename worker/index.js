@@ -6,7 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { authGate } from "./auth.js";
 
-const GAMES = new Set(["final-reel", "one-take", "picture-this", "lie-detector", "double-bill",
+const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
   // Classic, Casino and Drinking hubs
   "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
