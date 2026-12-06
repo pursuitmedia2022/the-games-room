@@ -59,6 +59,13 @@ const soloStep = {
     const pass = tv.locator(".ws-acts button", { hasText: /^Pass$/ });
     if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
   },
+  capitalism: async () => {
+    const b = tv.locator("main .tg-actions button:not([disabled])");
+    const n = await b.count(); if (!n) return;
+    const labels = await b.allTextContents();
+    const ok = labels.map((t, k) => k).filter((k) => !/empire/i.test(labels[k]) || Math.random() < .15);
+    await b.nth(ok[rnd(ok.length)] ?? 0).click({ timeout: 800 }).catch(() => {});
+  },
 };
 if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", soloStep[id]);
 
@@ -105,6 +112,10 @@ async function phoneTurn(ph, i) {
     const cards = pad(".mo-step button.mo-card"); if (await cards.count()) await clickAny(cards);
     return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {});
   }
+  if (await pad(".cap-pbtns").count()) {
+    await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
+    return clickAny(pad(".cap-pbtns .c3p-btn:not([disabled])"));
+  }
   if (await pad(".ws-p").count()) {
     await snap("wsrack");
     return pad(".c3p-btn", { hasText: /^Pass$/ }).click({ timeout: 800 }).catch((e) => process.env.DEBUG && console.log("pass", e.message.slice(0, 400)));
@@ -115,4 +126,4 @@ for (const id of GAMES) {
 }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
-console.log("Broadside, Motive and Wordsmith passed solo and with phones.");
+console.log(`${GAMES.join(", ")} passed solo and with phones.`);

@@ -98,6 +98,21 @@ export const SOUNDS = {
   highScore: { game: "Wordsmith", vol: 2, label: "New high score: cheering crowd", len: 5, play(a, o, t) { for (let i = 0; i < 18; i++) burst(a, o, t + i * .045, { type: "bandpass", f: 220, q: .8, peak: .06 + i * .006, atk: .003, dur: .07 });
     const s = t + .9; brass(a, o, [392, 493.9, 587.3], s, .14); brass(a, o, [392, 493.9, 587.3], s + .18, .14); brass(a, o, [523.3, 659.3, 784, 1046.5], s + .36, 1.4, .09); burst(a, o, s + .36, { type: "highpass", f: 6000, peak: .14, dur: 2.2 });
     applause(a, o, s + .3, 3.6, 1.8); cheers(a, o, s + .35, 8, 2.8); } },
+  // Capitalism
+  capDice: { game: "Capitalism", vol: 3, label: "Dice rattle and roll", len: .8, play(a, o, t) { for (let i = 0; i < 8; i++) burst(a, o, t + i * .06 + Math.random() * .03, { type: "bandpass", f: 2600 + Math.random() * 1400, q: 4, peak: .45 - i * .04, atk: .001, dur: .04 }); } },
+  capStep: { game: "Capitalism", vol: 2, label: "Piece steps", len: .2, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 1500, q: 5, peak: .25, atk: .001, dur: .03 }); } },
+  capKaching: { game: "Capitalism", vol: 2.4, label: "Ka-ching (money in)", len: 1.4, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 1200, q: 2, peak: .5, atk: .001, dur: .08 }); bell(a, o, 2093, t + .09, .14, 1.2); bell(a, o, 2637, t + .14, .1, 1); } },
+  capCoins: { game: "Capitalism", vol: 2.5, label: "Coins paid out", len: 1, play(a, o, t) { for (let i = 0; i < 6; i++) bell(a, o, 2400 + Math.random() * 1600, t + i * .07 + Math.random() * .03, .05, .3); } },
+  capStamp: { game: "Capitalism", vol: 3, label: "Deed stamped (bought)", len: .7, play(a, o, t) { burst(a, o, t, { f: 300, peak: .7, atk: .001, dur: .18 }); burst(a, o, t, { type: "bandpass", f: 1800, q: 1.5, peak: .25, atk: .001, dur: .06 }); } },
+  capGavel: { game: "Capitalism", vol: 2.5, label: "Auction gavel", len: .9, play(a, o, t) { [0, .22].forEach((d) => { burst(a, o, t + d, { type: "bandpass", f: 700, q: 2, peak: .7, atk: .001, dur: .1 }); tone(a, o, t + d, { f: 220, f2: 160, peak: .15, atk: .001, dur: .12 }); }); } },
+  capBid: { game: "Capitalism", vol: 2.5, label: "Bid placed", len: .5, play(a, o, t) { bell(a, o, 1318.5, t, .1, .5); } },
+  capSold: { game: "Capitalism", vol: 2.5, label: "Sold! (gavel + ka-ching)", len: 1.6, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 650, q: 2, peak: .9, atk: .001, dur: .14 }); bell(a, o, 2093, t + .2, .14, 1.2); bell(a, o, 2637, t + .26, .1, 1); } },
+  capTower: { game: "Capitalism", vol: 2, label: "Tower built", len: 2, play(a, o, t) { brass(a, o, [392, 493.9, 587.3], t, .18); brass(a, o, [523.3, 659.3, 784], t + .2, 1.1, .09); } },
+  capScandal: { game: "Capitalism", vol: 2.2, label: "Scandal: flashbulbs + sting", len: 2.2, play(a, o, t) { [0, .12, .3].forEach((d) => burst(a, o, t + d, { type: "highpass", f: 4000, peak: .35, atk: .001, dur: .12 })); brass(a, o, [233.1, 277.2, 329.6], t + .35, 1.2, .09, 1400); } },
+  capTip: { game: "Capitalism", vol: 2.5, label: "Insider tip (whisper chime)", len: 1.2, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 5000, q: 1, peak: .12, atk: .1, dur: .5 }); bell(a, o, 1760, t + .2, .08, .9); bell(a, o, 2217, t + .32, .06, .8); } },
+  capSiren: { game: "Capitalism", vol: 2, label: "Under investigation siren", len: 2, play(a, o, t) { for (let i = 0; i < 3; i++) { tone(a, o, t + i * .6, { type: "triangle", f: 700, f2: 1050, peak: .09, atk: .02, dur: .3 }); tone(a, o, t + i * .6 + .3, { type: "triangle", f: 1050, f2: 700, peak: .09, atk: .02, dur: .3 }); } } },
+  capBust: { game: "Capitalism", vol: 2.2, label: "Gone bust", len: 2.6, play(a, o, t) { [[233.1, 0], [220, .35], [207.7, .7], [196, 1.05]].forEach(([f, d]) => brass(a, o, [f, f / 2], t + d, d > 1 ? 1.2 : .3, .09, 1200)); } },
+  capWin: { game: "Capitalism", vol: 1.6, label: "Richest tycoon wins", len: 4.4, play(a, o, t) { brass(a, o, [392, 493.9, 587.3], t, .14); brass(a, o, [392, 493.9, 587.3], t + .18, .14); brass(a, o, [523.3, 659.3, 784, 1046.5], t + .36, 1.6, .1); for (let i = 0; i < 14; i++) bell(a, o, 2000 + Math.random() * 2000, t + .4 + i * .09, .05, .4); applause(a, o, t + .4, 3.4, 1.4); cheers(a, o, t + .5, 6, 2.6); } },
 };
 
 /** Play a sound by name (respects the app's sound on/off). */

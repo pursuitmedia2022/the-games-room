@@ -1,0 +1,230 @@
+// CAPITALISM (Classic hub, Kevin 2026-12-06): the city of Greedwich, its 32 spaces, the Scandal and Insider Tip
+// decks, and the drawings shared by the TV and the phones (board, deed card, tabloid card, tip card).
+// Everything here is our own: own city, streets, tones, cards and pieces (players use their poker chips).
+// Money is kept in thousands ($1,240K). Board coordinates are a 1090 x 736 ring road, read upright from the sofa.
+
+export const GOLD = "#e2c07f";
+export const START_CASH = 1500, PAYDAY = 200, LAWYER = 50, BRIBE = 50;
+
+/* ---------- the districts, cheapest first ---------- */
+export const DISTRICTS = {
+  skid: { n: "Skid Row", c: "#c27a4a" }, cool: { n: "Up & Coming", c: "#8fa6b2" }, strip: { n: "The Strip", c: "#d23a4c" },
+  fin: { n: "The Square Mile", c: "#2fae80" }, old: { n: "Old Money Hill", c: "#4a7de0" }, bill: { n: "Billionaires' Row", c: "#e8c372" },
+};
+
+/* ---------- the 32 spaces, clockwise from the top-left corner ---------- */
+const C = (name, sub, icon, what) => ({ kind: "corner", name, sub, icon, what });
+const St = (name, price, d) => ({ kind: "st", name, price, d });
+const Big = (name, icon) => ({ kind: "big", name, price: 200, icon });
+export const SPACES = [
+  C("Payday", "Collect $200K", "pay2", "payday"),
+  St("Pawnshop Parade", 60, "skid"), { kind: "scandal", name: "Scandal" }, St("Payday Loan Lane", 60, "skid"), St("Bin Fire Alley", 80, "skid"),
+  Big("Big Tobacco", "smoke"), St("Vape Street", 100, "cool"), { kind: "tax", name: "Stealth Tax", sub: "Pay $100K", amount: 100 }, St("Artisan Toast Yard", 100, "cool"),
+  C("Tax Haven", "Collect the pot", "palm", "haven"),
+  St("Gentrified Mews", 120, "cool"), { kind: "tip", name: "Insider Tip" }, St("Hangover Square", 140, "strip"), Big("Big Pharma", "pill"), St("Velvet Rope Row", 140, "strip"), St("Walk of Shame", 160, "strip"),
+  C("Bribe City Hall", "Pay $50K, free floor", "hall", "hall"),
+  St("Insider Lane", 180, "fin"), { kind: "scandal", name: "Scandal" }, St("Bonus Plaza", 180, "fin"), St("Golden Parachute Place", 200, "fin"), Big("Big Oil", "drop"), St("Trust Fund Terrace", 220, "old"), { kind: "tip", name: "Insider Tip" }, St("Polo Club Drive", 220, "old"),
+  C("Under Investigation", "Lawyer up or roll a double", "glass", "jail"),
+  St("Nepotism Close", 240, "old"), Big("Big Tech", "eye"), St("Loophole Quay", 280, "bill"), { kind: "tax", name: "Divorce Settlement", sub: "Lose 10%", pct: 10 }, St("Ivory Tower", 320, "bill"), St("Ego Spire", 400, "bill"),
+].map((s, i) => ({ ...s, i }));
+export const N = SPACES.length;
+export const JAIL = SPACES.findIndex((s) => s.what === "jail");
+export const BUYABLE = SPACES.filter((s) => s.kind === "st" || s.kind === "big").map((s) => s.i);
+export const inDistrict = (d) => SPACES.filter((s) => s.d === d).map((s) => s.i);
+export const BIGS = SPACES.filter((s) => s.kind === "big").map((s) => s.i);
+
+/** Rent table for a street: bare, 1, 2, 3 luxury floors, tower. */
+export const rents = (p) => [Math.round(p / 10), Math.round(p * .45 / 5) * 5, Math.round(p * 1.25 / 5) * 5, Math.round(p * 3.4 / 10) * 10, Math.round(p * 4.7 / 10) * 10];
+export const floorCost = (p) => Math.round(p / 2 / 10) * 10;
+export const BIG_RENT = [0, 40, 80, 150, 250];
+export const FLOOR_LABEL = ["Bare land", "1 luxury floor", "2 luxury floors", "3 luxury floors", "Tower"];
+
+/** "$1,240K" */
+export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US") + "K";
+
+/* ---------- decks ---------- */
+// Scandal: public, read out on the TV and binned. fx tells the game what to do.
+export const SCANDALS = [
+  { head: ["Tycoon’s", "yacht sinks"], body: ["Uninsured, obviously."], fx: { pay: 150 } },
+  { head: ["Caught on", "a hot mic"], body: ["Pay every player $50K", "for their silence."], fx: { payEach: 50 } },
+  { head: ["Bailed out", "by taxpayers"], body: ["Collect $150K. Everyone", "else chips in $20K."], fx: { get: 150, othersPay: 20 } },
+  { head: ["Crypto", "exchange vanishes"], body: ["Lose a quarter", "of your cash."], fx: { losePct: 25 } },
+  { head: ["Leaked", "emails"], body: ["Go straight to", "Under Investigation."], fx: { jail: true } },
+  { head: ["Apology video", "goes viral"], body: ["Sponsors love it.", "Collect $100K."], fx: { get: 100 } },
+  { head: ["Tenants", "unionise"], body: ["Pay $25K per luxury floor", "and $100K per tower."], fx: { repairs: [25, 100] } },
+  { head: ["Rich aunt", "remembers you"], body: ["The one you never visited.", "Collect $200K."], fx: { get: 200 } },
+  { head: ["Startup", "pivots to AI"], body: ["Investors throw money", "at it. Collect $120K."], fx: { get: 120 } },
+  { head: ["Golf buddy", "made a judge"], body: ["Keep a free", "Bribe the Judge tip."], fx: { tip: "judge" } },
+  { head: ["Shareholders", "revolt"], body: ["Buy them off.", "Pay $100K."], fx: { pay: 100 } },
+  { head: ["Ponzi scheme", "pays out"], body: ["For now. Collect $50K", "from every player."], fx: { getEach: 50 } },
+  { head: ["Private jet", "to the Spire"], body: ["Advance to Ego Spire.", "Pay up if it's owned."], fx: { goto: 31 } },
+  { head: ["Back to", "the day job"], body: ["Advance to Payday", "and collect $200K."], fx: { goto: 0 } },
+  { head: ["Surprise", "tax audit"], body: ["Pay 10% of your cash", "into the Tax Haven pot."], fx: { losePct: 10, toPot: true } },
+  { head: ["Influencer", "marriage ends"], body: ["Lawyers are expensive.", "Pay $80K."], fx: { pay: 80 } },
+];
+// Insider Tips: private, shown only on your phone (or the TV in solo). keep = held until it's useful.
+export const TIPS = {
+  judge: { title: "Bribe the Judge", body: ["Walk free from", "Under Investigation"], keep: true },
+  freeze: { title: "Rent Freeze", body: ["Skip the next rent", "you owe. Used for you."], keep: true },
+  permit: { title: "Planning Permission", body: ["One free luxury floor", "when you gentrify"], keep: true },
+  parachute: { title: "Golden Parachute", body: ["Go bust once and", "walk away with $200K"], keep: true },
+  loophole: { title: "Tax Loophole", body: ["Dodge the next tax", "or settlement"], keep: true },
+  takeover: { title: "Hostile Takeover", body: ["Buy a rival's bare street", "at +50%. No refusing"], keep: true },
+  trading: { title: "Insider Trading", body: ["Act fast.", "Collect $150K now."], get: 150 },
+  pump: { title: "Pump and Dump", body: ["Collect $40K from", "every other player"], getEach: 40 },
+};
+export const TIP_DECK = ["judge", "judge", "freeze", "freeze", "permit", "permit", "parachute", "loophole", "loophole", "takeover", "takeover", "trading", "trading", "pump"];
+
+/* ---------- drawing ---------- */
+const ICON = {
+  smoke: `<rect x="-14" y="-2" width="24" height="6" rx="1"/><path d="M10 -2 v6 M14 -6 q-3 -4 0 -8 q3 -4 0 -8"/>`,
+  pill: `<rect x="-14" y="-6" width="28" height="12" rx="6" transform="rotate(-30)"/><path d="M0 -6 v12" transform="rotate(-30)"/>`,
+  drop: `<path d="M0 -14 C-9 -2 -10 4 -10 6 a10 10 0 0 0 20 0 c0 -2 -1 -8 -10 -20z"/>`,
+  eye: `<path d="M-15 0 q15 -14 30 0 q-15 14 -30 0z"/><circle r="5"/>`,
+  paper: `<rect x="-12" y="-13" width="24" height="26" rx="1.5"/><path d="M-8 -7 h16 M-8 -2 h16 M-8 3 h10 M-8 8 h12"/>`,
+  tip: `<rect x="-14" y="-9" width="28" height="18" rx="1.5"/><path d="M-14 -9 l14 11 l14 -11"/>`,
+  tax: `<circle r="12"/><path d="M5 -6 q-2 -3 -5 -3 q-5 0 -5 3.5 q0 3 5 3.5 q5 .5 5 3.5 q0 3.5 -5 3.5 q-3.5 0 -5.5 -3 M0 -12 v24"/>`,
+  pay2: `<rect x="-15" y="-6" width="32" height="18" rx="2"/><path d="M-18 7 V-10 H12"/><circle cx="1" cy="3" r="4.5"/>`,
+  palm: `<path d="M0 16 q2 -14 -2 -24 M-2 -8 q-10 -6 -16 2 M-2 -8 q8 -8 16 -2 M-2 -8 q-4 -10 -12 -10 M-2 -8 q6 -10 12 -8"/><path d="M-14 16 h26"/>`,
+  hall: `<path d="M-16 -6 l16 -10 l16 10 z M-12 -4 v14 M-4 -4 v14 M4 -4 v14 M12 -4 v14 M-17 12 h34"/>`,
+  glass: `<circle cx="-3" cy="-3" r="10"/><path d="M4 4 l11 11"/>`,
+};
+export const icon = (k, x, y, s = 1, sw = 2) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${GOLD}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`;
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;");
+export const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-family="${o.f || "Open Sans, sans-serif"}" font-weight="${o.w || 600}" font-size="${o.s || 12}" fill="${o.c || "#f7f3ea"}"${o.ls ? ` letter-spacing="${o.ls}"` : ""}${o.op ? ` opacity="${o.op}"` : ""}>${esc(t)}</text>`;
+export const wrap = (s, n = 13) => { const out = [""]; String(s).split(" ").forEach((x) => { if ((out[out.length - 1] + " " + x).trim().length > n) out.push(x); else out[out.length - 1] = (out[out.length - 1] + " " + x).trim(); }); return out; };
+export const DEFS = `<defs><linearGradient id="capgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <filter id="capglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+
+/* ---------- board geometry ---------- */
+export const BW = 1090, BH = 736, CW = 124, CH = 112;
+export const RECTS = (() => {
+  const tw = (BW - 2 * CW) / 8, sh = (BH - 2 * CH) / 6, r = [];
+  r.push([0, 0, CW, CH, "c"]);
+  for (let i = 0; i < 8; i++) r.push([CW + i * tw, 0, tw, CH, "top"]);
+  r.push([BW - CW, 0, CW, CH, "c"]);
+  for (let i = 0; i < 6; i++) r.push([BW - CW, CH + i * sh, CW, sh, "right"]);
+  r.push([BW - CW, BH - CH, CW, CH, "c"]);
+  for (let i = 0; i < 8; i++) r.push([BW - CW - (i + 1) * tw, BH - CH, tw, CH, "bottom"]);
+  r.push([0, BH - CH, CW, CH, "c"]);
+  for (let i = 0; i < 6; i++) r.push([0, BH - CH - (i + 1) * sh, CW, sh, "left"]);
+  return r;
+})();
+/** Where a piece stands for space i (on the inner edge of the road), as % of the board, nudged per player slot k. */
+export function spot(i, k = 0, n = 1) {
+  const [x, y, w, h, side] = RECTS[i];
+  const off = (k - (n - 1) / 2) * 26;
+  let px, py;
+  if (side === "top") { px = x + w / 2 + off; py = y + h + 24; }
+  else if (side === "bottom") { px = x + w / 2 + off; py = y - 24; }
+  else if (side === "right") { px = x - 24; py = y + h / 2 + off; }
+  else if (side === "left") { px = x + w + 24; py = y + h / 2 + off; }
+  else { const right = x > 0, bottom = y > 0; px = right ? x - 24 - Math.max(0, off) : x + w + 24 + Math.max(0, off); py = bottom ? y - 24 - Math.max(0, -off) : y + h + 24 + Math.max(0, -off); }
+  return { left: ((px + 8) / (BW + 16)) * 100, top: ((py + 8) / (BH + 16)) * 100 };
+}
+
+/**
+ * The ring road as SVG. own: { [i]: { by, floors, pledged } }, colorOf(pid) -> CSS colour, hot: highlighted space.
+ */
+export function boardSvg({ own = {}, colorOf = () => GOLD, hot = -1, pick = null } = {}) {
+  let g = `<rect x="2" y="2" width="${BW + 12}" height="${BH + 12}" rx="14" fill="none" stroke="${GOLD}" stroke-opacity=".55" stroke-width="2"/>`;
+  RECTS.forEach((r, i) => { g += space(i, r, own[i], colorOf, i === hot, pick && pick.includes(i)); });
+  return `<svg class="cap-boardsvg" viewBox="0 0 ${BW + 16} ${BH + 16}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DEFS}${g}</svg>`;
+}
+function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
+  const x = x0 + 8, y = y0 + 8; // the frame sits 8px outside the tiles
+  const s = SPACES[i], k = s.kind;
+  let g = `<g class="cap-sp${can ? " can" : ""}" data-i="${i}"><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="5" fill="${on ? "rgba(246,220,156,.12)" : can ? "rgba(246,220,156,.07)" : "rgba(0,0,0,.34)"}" stroke="${on || can ? "#f6dc9c" : GOLD}" stroke-opacity="${on ? 1 : can ? .9 : .5}" stroke-width="${on ? 2.5 : can ? 2 : 1.2}"${on ? ' filter="url(#capglow)"' : ""}${can ? ' stroke-dasharray="6 4"' : ""}/>`;
+  const cx = x + w / 2, sideways = side === "left" || side === "right";
+  if (k === "corner") {
+    g += icon(s.icon, cx, y + 30, 1.05, 1.8);
+    const L = wrap(s.name.toUpperCase(), 11);
+    L.forEach((l, j) => g += T(cx, y + 64 + j * 15, l, { w: 800, s: 11.5, c: GOLD, ls: ".14em" }));
+    wrap(s.sub, 18).forEach((l, j) => g += T(cx, y + 66 + L.length * 15 + j * 12, l, { s: 9.5, w: 400, op: .65 }));
+    return g + "</g>";
+  }
+  if (k === "st") {
+    const col = DISTRICTS[s.d].c;
+    if (side === "top") g += `<rect x="${x + 6}" y="${y + h - 16}" width="${w - 12}" height="9" rx="2" fill="${col}"/>`;
+    if (side === "bottom") g += `<rect x="${x + 6}" y="${y + 7}" width="${w - 12}" height="9" rx="2" fill="${col}"/>`;
+    if (side === "right") g += `<rect x="${x + 7}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
+    if (side === "left") g += `<rect x="${x + w - 15}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
+    const tx = side === "right" ? x + 22 + (w - 30) / 2 - 4 : side === "left" ? x + (w - 20) / 2 : cx;
+    const lines = wrap(s.name, sideways ? 14 : 11);
+    const ty = side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4;
+    lines.forEach((l, j) => g += T(tx, ty + j * 14, l, { s: 11.5, w: 700 }));
+    const py = sideways ? ty + lines.length * 14 + 1 : side === "top" ? y + h - 26 : y + h - 12;
+    g += T(tx, py, o && o.pledged ? "PLEDGED" : money(s.price), { s: o && o.pledged ? 9.5 : 11, w: 700, c: o && o.pledged ? "#ff8d8d" : GOLD, ls: o && o.pledged ? ".12em" : "" });
+    const f = (o && o.floors) || 0;
+    if (f === 4) g += `<path d="M${tx - 5} ${sideways ? y + h - 7 : side === "top" ? y + 70 : y + 76} v-10 l3 -3 v-5 h4 v5 l3 3 v10z" fill="url(#capgd)"/>`;
+    else if (f) for (let q = 0; q < f; q++) g += sideways ? `<rect x="${tx - f * 5.5 + q * 11 + 1}" y="${y + h - 13}" width="8" height="5" rx="1" fill="url(#capgd)"/>` : `<rect x="${cx - f * 6 + q * 12 + 1}" y="${side === "top" ? y + 58 : y + 64}" width="9" height="6" rx="1" fill="url(#capgd)"/>`;
+  } else {
+    const ic = k === "big" ? s.icon : k === "scandal" ? "paper" : k === "tip" ? "tip" : "tax";
+    const label = k === "scandal" ? "SCANDAL" : k === "tip" ? "INSIDER TIP" : s.name;
+    const plain = k === "big" || k === "tax";
+    const sub = k === "big" ? (o && o.pledged ? "PLEDGED" : money(s.price)) : k === "tax" ? s.sub : "";
+    const subC = o && o.pledged ? "#ff8d8d" : GOLD;
+    if (sideways) {
+      g += icon(ic, x + 24, y + h / 2, .8, 2);
+      const ll = wrap(label, 11), ly = y + h / 2 - (sub ? 2 : -4) - (ll.length - 1) * 7;
+      ll.forEach((l, j) => g += T(x + 44, ly + j * 13, l, { a: "start", s: plain ? 11.5 : 10, w: 800, c: plain ? "#f7f3ea" : GOLD, ls: plain ? "" : ".1em" }));
+      if (sub) g += T(x + 44, ly + (ll.length - 1) * 13 + 15, sub, { a: "start", s: k === "tax" ? 9.5 : 11, w: 700, c: subC });
+    } else {
+      g += icon(ic, cx, y + (side === "top" ? 30 : 40), .95, 2);
+      wrap(label, 10).forEach((l, j) => g += T(cx, y + (side === "top" ? 62 : 72) + j * 13, l, { s: plain ? 11.5 : 10, w: 800, c: plain ? "#f7f3ea" : GOLD, ls: plain ? "" : ".1em" }));
+      if (sub) g += T(cx, y + h - 12, sub, { s: k === "tax" ? 9.5 : 11, w: 700, c: subC });
+    }
+  }
+  if (o && o.by != null) {
+    const ox = side === "left" ? x + 14 : x + w - 13, oy = side === "bottom" ? y + h - 13 : y + 13;
+    g += `<circle cx="${ox}" cy="${oy}" r="6.5" fill="${colorOf(o.by)}" stroke="#fff" stroke-width="1.6"/>`;
+  }
+  return g + "</g>";
+}
+
+/** A street or Big Industry deed card (250 x 330). rentOn: highlighted row. */
+export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
+  const st = SPACES[i];
+  let g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>`;
+  if (st.kind === "big") {
+    g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="none" stroke="${GOLD}" stroke-width="1.6"/>${icon(st.icon, 34, 39, .9, 2)}`;
+    g += T(w / 2 + 10, 34, "BIG INDUSTRY", { s: 11, w: 800, c: GOLD, ls: ".26em" }) + T(w / 2 + 10, 55, st.name.toUpperCase(), { s: 15, w: 800, ls: ".14em" });
+    ["Own 1", "Own 2", "Own 3", "Own all 4"].forEach((l, j) => { const yy = 100 + j * 32, on = j === rentOn;
+      if (on) g += `<rect x="12" y="${yy - 20}" width="${w - 24}" height="28" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
+      g += T(24, yy, l, { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(BIG_RENT[j + 1]), { a: "end", s: 13.5, w: 800, c: GOLD }); });
+    g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 274, "Rent grows with every Big you own", { s: 11.5, w: 600, op: .8 });
+  } else {
+    const d = DISTRICTS[st.d], r = rents(st.price);
+    g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + T(w / 2, 32, d.n.toUpperCase(), { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 13 : 15, w: 800, c: "#140f08", ls: ".14em" });
+    r.forEach((v, j) => { const yy = 96 + j * 30, on = j === rentOn;
+      if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
+      g += T(24, yy, FLOOR_LABEL[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(v), { a: "end", s: 13.5, w: 800, c: GOLD }); });
+    g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 272, `Gentrify: ${money(floorCost(st.price))} a floor`, { s: 12, w: 600, op: .8 }) + T(w / 2, 292, "Own the whole district and rent doubles", { s: 10.5, w: 400, op: .55 });
+  }
+  g += T(w / 2, 314, own && own.pledged ? "PLEDGED TO THE BANK" : `PRICE ${money(st.price)}`, { s: 11.5, w: 800, c: own && own.pledged ? "#ff8d8d" : GOLD, ls: ".2em" });
+  return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
+}
+/** The Scandal card: a tabloid front page in gold on black (250 x 330). */
+export function scandalSvg(c, w = 250) {
+  const g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>
+  ${T(w / 2, 38, "SCANDAL", { s: 22, w: 800, c: GOLD, ls: ".38em" })}<path d="M18 54 H${w - 18} M18 59 H${w - 18}" stroke="${GOLD}" stroke-opacity=".6"/>
+  ${T(w / 2, 76, "THE GREEDWICH GAZETTE · EXCLUSIVE", { s: 8.5, w: 700, c: GOLD, ls: ".18em", op: .8 })}
+  ${c.head.map((l, j) => T(w / 2, 122 + j * 32, l, { s: 25, w: 800 })).join("")}
+  ${c.body.map((l, j) => T(w / 2, 136 + c.head.length * 32 + j * 19, l, { s: 13.5, w: 400, op: .8 })).join("")}
+  <path d="M18 300 H${w - 18}" stroke="${GOLD}" stroke-opacity=".35"/>${T(w / 2, 318, "READ ALOUD, THEN BIN IT", { s: 9, w: 700, c: GOLD, ls: ".22em", op: .7 })}`;
+  return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
+}
+/** An Insider Tip card (250 x 330), or its back when hidden. */
+export function tipSvg(id, { hidden = false, w = 250 } = {}) {
+  const c = TIPS[id] || { title: "", body: [] };
+  let g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>${icon("tip", w / 2, 70, 2.2, 1.6)}${T(w / 2, 130, "INSIDER TIP", { s: 13, w: 800, c: GOLD, ls: ".3em" })}`;
+  if (hidden) g += T(w / 2, 190, "Top secret.", { s: 18, w: 700 }) + T(w / 2, 216, "Only they know what it says.", { s: 12.5, w: 400, op: .7 });
+  else { const L = wrap(c.title, 14); g += L.map((l, j) => T(w / 2, 180 + j * 28, l, { s: 23, w: 800 })).join("") + c.body.map((l, j) => T(w / 2, 200 + L.length * 28 + j * 18, l, { s: 13, w: 400, op: .75 })).join(""); }
+  g += `<path d="M18 300 H${w - 18}" stroke="${GOLD}" stroke-opacity=".35"/>${T(w / 2, 318, hidden ? "KEEP IT QUIET" : TIPS[id] && TIPS[id].keep ? "KEEP IT TILL YOU NEED IT" : "USED STRAIGHT AWAY", { s: 9, w: 700, c: GOLD, ls: ".22em", op: .7 })}`;
+  return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
+}
+/** A die face as SVG markup. */
+export function dieSvg(n, s = 46) {
+  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
+  return `<svg width="${s}" height="${s}" viewBox="-50 -50 100 100"><defs><linearGradient id="capivo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient></defs><rect x="-46" y="-46" width="92" height="92" rx="18" fill="url(#capivo)"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#15110a"/>`).join("")}</svg>`;
+}

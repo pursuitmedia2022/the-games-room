@@ -26,6 +26,8 @@
   animation: lgx-turn 9s linear infinite; }
 @keyframes lgx-turn { to { rotate: 360deg } }
 
+.a-kaching { animation: lgx-kaching 5.5s infinite; }
+@keyframes lgx-kaching { 0%, 62%, 100% { transform: none } 66% { transform: translateY(calc(var(--ky) * 10%)) scaleY(.95) } 72% { transform: translateY(calc(var(--ky) * -16%)) } 77% { transform: translateY(calc(var(--ky) * 4%)) } 81% { transform: translateY(calc(var(--ky) * -3%)) } 85% { transform: none } }
 .a-rear { animation: lgx-rear 6s infinite; }
 @keyframes lgx-rear { 0%, 66%, 100% { transform: none } 74% { transform: rotate(-10deg) translateY(calc(var(--ky) * -4%)) } 82% { transform: rotate(3deg) } 88% { transform: none } }
 .a-pop { animation: lgx-pop 5s infinite; }

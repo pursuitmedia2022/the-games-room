@@ -1,0 +1,481 @@
+// CAPITALISM (Classic hub, Kevin 2026-12-06): a cheeky, slightly dark property game set in the city of Greedwich.
+// Roll two dice round a 32-space ring road. Buy streets and Big Industries, or throw them to a live bidding war.
+// Own a whole district and its rent doubles; gentrify it with luxury floors and a tower. Scandal cards are read out
+// on the TV, Insider Tips stay secret on your phone. Taxes go into the Tax Haven pot. Land on Under Investigation
+// (or get caught) and you're stuck till you lawyer up or roll a double. Run out of money and you're bust.
+// The richest tycoon when the laps run out wins (or the last one standing). Solo: you against two computer tycoons.
+// TV (Kevin): no bottom rail; the board fills the screen with even padding, lap/dice/timer sit top right.
+// All the game lives in one plain object S, so it can be saved and resumed.
+import { h, lifecycle, shuffle } from "../../lib/util.js";
+import { shell, finish } from "../../lib/ui.js";
+import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
+import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
+import { badge, chipEl } from "../../lib/players.js";
+import { tableTheme } from "../../lib/classic3.js";
+import { sfx } from "../../lib/sfx-classic.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
+import {
+  SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
+  START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot,
+} from "../../lib/capart.js";
+
+const CPU_NAMES = ["Tiffany Trustfund", "Rex Leverage", "Hedge Fund Harry", "Chip Offshore", "Duchess Dividend"];
+const LENGTHS = { quick: 12, std: 20, long: 999 };
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  tableTheme("money");
+  const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
+  const saved = await lobbyWithSave(ui.body, game, {
+    extra: h("div", { class: "tg-opts" }, len),
+    rules: ["Roll round Greedwich. Buy what you land on, or throw it to a bidding war.", "Own a whole district and the rent doubles. Then gentrify: three luxury floors and a tower.", "Scandals hit everyone, Insider Tips stay secret. Go bust and you're out. Richest tycoon wins."],
+  });
+  if (!life.alive) return;
+  const humans = gamePlayers().slice(0, 6);
+  const party = isParty(humans);
+  const players = humans.map((p) => ({ ...p }));
+  let ci = 0;
+  while (players.length < 3) players.push(cpuPlayer(ci, CPU_NAMES[ci++]));
+  const me = party ? null : players[0];
+
+  /* ---------- the whole game state ---------- */
+  const S = {
+    laps: LENGTHS[len.value()] || 12, lap: 1, turn: 0, pot: 0,
+    own: {}, // space -> { by, floors, pledged }
+    scandals: shuffle(SCANDALS.map((_, i) => i)), tips: shuffle(TIP_DECK.slice()),
+    p: players.map((p) => ({ id: p.id, cash: START_CASH, pos: 0, out: false, jail: 0, tips: [], turns: 0, bust: 0 })),
+  };
+  if (saved && saved.p && saved.p.length === players.length) {
+    // the human may come back with a new id: re-point their streets at today's ids
+    const ids = new Map(saved.p.map((q, k) => [q.id, players[k].id]));
+    Object.assign(S, saved);
+    S.p.forEach((q, k) => { q.id = players[k].id; });
+    for (const o of Object.values(S.own)) o.by = ids.get(o.by) || o.by;
+  }
+  const store = saver(game, !party);
+  const P = (p) => S.p[players.indexOf(p)];
+  const byId = (id) => players.find((p) => p.id === id);
+  const alive = () => players.filter((p) => !P(p).out);
+  const owned = (p) => Object.keys(S.own).map(Number).filter((i) => S.own[i].by === p.id);
+  const hasSet = (p, d) => inDistrict(d).every((i) => S.own[i] && S.own[i].by === p.id);
+  const worth = (p) => P(p).cash + owned(p).reduce((t, i) => { const s = SPACES[i], o = S.own[i]; return t + (o.pledged ? s.price / 2 : s.price) + (s.kind === "st" ? o.floors * floorCost(s.price) : 0); }, 0);
+  const colorOf = (id) => `var(${byId(id)?.color || "--p4"})`;
+
+  /* ---------- the TV ---------- */
+  const bsvg = h("div", { class: "cap-bsvg" });
+  const center = h("div", { class: "cap-center" });
+  const pieces = h("div", { class: "cap-pieces" });
+  const boardEl = h("div", { class: "cap-board" }, bsvg, center, pieces);
+  const lapL = h("span", { class: "cap-cap" }), ring = h("span", { class: "cap-ring" });
+  const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
+  const acts = h("div", { class: "tg-actbar cap-acts" });
+  const worthEl = h("div", { class: "cap-worth" });
+  const note = h("div", { class: "cap-note", "aria-live": "polite" });
+  const side = h("div", { class: "cap-side" },
+    h("div", { class: "cap-turn" }, h("div", { class: "cap-row" }, lapL, ring), h("div", { class: "cap-row" }, rolled, diceEl)),
+    acts, h("div", { class: "cap-lbl" }, "Net worth"), worthEl, note);
+  ui.body.replaceChildren(h("div", { class: "cap-wrap" }, boardEl, side));
+  const chips = new Map(players.map((p) => { const c = h("span", { class: "cap-piece", title: p.name }, chipEl(p)); pieces.append(c); return [p.id, c]; }));
+
+  let hot = -1, pick = null;
+  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); };
+  function drawPieces(lead = null) {
+    const at = {};
+    alive().forEach((p) => (at[P(p).pos] ||= []).push(p));
+    players.forEach((p) => {
+      const c = chips.get(p.id);
+      if (P(p).out) { c.hidden = true; return; }
+      const here = at[P(p).pos], k = here.indexOf(p), s = spot(P(p).pos, k, here.length);
+      c.hidden = false; c.style.left = s.left + "%"; c.style.top = s.top + "%";
+      c.classList.toggle("lead", p === lead); c.classList.toggle("jail", !!P(p).jail);
+    });
+  }
+  function drawLap(p) {
+    lapL.textContent = `LAP ${Math.min(S.lap, S.laps)}`;
+    const left = S.laps >= 999 ? null : Math.max(0, S.laps - S.lap + 1);
+    ring.innerHTML = left == null ? "" : `<svg width="64" height="64" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${201 * left / S.laps} 201" transform="rotate(-90 38 38)"/><text x="38" y="46" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f">${left}</text></svg>`;
+    ring.title = left == null ? "" : `${left} laps left`;
+    void p;
+  }
+  function drawWorth(cur = null) {
+    worthEl.replaceChildren(...players.map((p) => {
+      const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
+      const dots = h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
+      const b = badge(p, P(p).out ? "bad" : "", P(p).out ? "BUST" : money(P(p).cash));
+      b.classList.toggle("cap-on", p === cur);
+      return h("div", { class: "cap-pl" + (P(p).out ? " out" : "") }, b, dots);
+    }));
+  }
+  const short = (p) => p.name.split(" ")[0].toUpperCase();
+  const poss = (p) => (p.name === "You" ? "Your" : p.name + "'s");
+  // solo, the human is called "You": fix the verbs ("You is bust" -> "You are bust")
+  const VERB = { is: "are", pays: "pay", has: "have", gets: "get", walks: "walk", bids: "bid", stays: "stay", looks: "look", takes: "take", visits: "visit", buys: "buy" };
+  const you = (t) => t.replace(/<b>You<\/b> (\w+)/g, (m, v) => `<b>You</b> ${VERB[v] || v}`).replace(/<b>You<\/b>'s/g, "<b>Your</b>");
+  const say = (html) => { note.innerHTML = you(html); };
+  const B = (t) => `<b>${String(t).replace(/</g, "&lt;")}</b>`;
+  const showCards = (cards, cap = "") => {
+    center.replaceChildren(h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, "Welcome to Greedwich"), h("div", { class: "cap-pop" }, "POPULATION: FALLING · RENTS: RISING")),
+      h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
+      cap ? h("div", { class: "cap-caption" }, cap) : null);
+  };
+  function setDice(a, b, who) { rolled.textContent = `${who} ROLLED`; diceEl.innerHTML = dieSvg(a) + dieSvg(b); }
+  async function rollAnim(who) {
+    rolled.textContent = `${who} ROLLING`; sfx("capDice");
+    for (let k = 0; k < 7; k++) { diceEl.innerHTML = dieSvg(1 + Math.floor(Math.random() * 6)) + dieSvg(1 + Math.floor(Math.random() * 6)); await wait(70); }
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    setDice(a, b, who); return [a, b];
+  }
+  const redraw = (cur) => { drawBoard(); drawPieces(cur); drawWorth(cur); };
+
+  /* ---------- phones ---------- */
+  const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged }));
+  const phoneState = (p) => ({ look: "cap", cash: P(p).cash, empire: empire(p), tips: P(p).tips.slice(), pos: P(p).pos });
+  const idle = (p, text) => { if (p.remote) phoneTell(p.id, { t: "cap", text, ...phoneState(p) }); };
+  const idleAll = (text) => { if (party) players.forEach((p) => idle(p, text)); };
+  async function ask(p, q, buttons, extra = {}, ms = 0) {
+    if (p.cpu) return null;
+    const r = await choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
+    acts.replaceChildren();
+    return r.get(p.id);
+  }
+
+  /* ---------- money ---------- */
+  // Raise cash by selling floors (half back) then pledging (half price), cheapest first. Returns true if covered.
+  function raise(p, need) {
+    const st = P(p);
+    if (st.cash >= need) return true;
+    const mine = owned(p).sort((a, b) => SPACES[a].price - SPACES[b].price);
+    for (const i of mine) { const o = S.own[i], s = SPACES[i]; while (o.floors > 0 && st.cash < need) { o.floors--; st.cash += floorCost(s.price) / 2; } }
+    for (const i of mine) { const o = S.own[i], s = SPACES[i]; if (st.cash >= need) break; const dev = s.kind === "st" && inDistrict(s.d).some((j) => S.own[j] && S.own[j].floors); if (!o.pledged && !dev) { o.pledged = true; st.cash += s.price / 2; } }
+    return st.cash >= need;
+  }
+  // p pays amount to a player, "pot" or the bank (null). Returns false if p went bust.
+  async function pay(p, amount, to = null, why = "") {
+    if (amount <= 0) return true;
+    const st = P(p), before = st.cash;
+    const ok = raise(p, amount);
+    if (st.cash !== before + 0 && st.cash > before) say(`${B(p.name)} sold floors and pledged streets to raise cash.`);
+    if (ok) {
+      st.cash -= amount;
+      if (to === "pot") S.pot += amount; else if (to) P(to).cash += amount;
+      sfx("capCoins");
+      return true;
+    }
+    // can't pay
+    const got = Math.max(0, st.cash);
+    if (to === "pot") S.pot += got; else if (to) P(to).cash += got;
+    const pi = st.tips.indexOf("parachute");
+    if (pi >= 0) {
+      st.tips.splice(pi, 1); st.cash = 200; sfx("capKaching");
+      say(`${B(p.name)} couldn't pay${why ? " " + why : ""}, but pulled the ${B("Golden Parachute")}. Walks away with $200K.`);
+      showCards([tipSvg("parachute")], `${p.name} floats away on a Golden Parachute`);
+      await wait(2600); return true;
+    }
+    st.cash = 0; st.out = true; st.bust = S.turn; st.jail = 0;
+    for (const i of owned(p)) { if (to && to !== "pot") S.own[i] = { ...S.own[i], by: to.id, floors: 0 }; else delete S.own[i]; }
+    sfx("capBust");
+    say(`${B(p.name)} is ${B("bust")}! ${to && to !== "pot" ? `${B(to.name)} takes the lot.` : "The bank takes the lot."}`);
+    showCards([], `${p.name} has gone bust`);
+    idle(p, "You've gone bust. Watch the others fight over the scraps.");
+    redraw(); await wait(2800);
+    return false;
+  }
+  const gain = (p, amount) => { P(p).cash += amount; sfx("capKaching"); };
+
+  /* ---------- what a player can do before rolling ---------- */
+  function manageOptions(p) {
+    const st = P(p), out = [];
+    for (const d of Object.keys(DISTRICTS)) {
+      if (!hasSet(p, d)) continue;
+      const set = inDistrict(d);
+      if (set.some((i) => S.own[i].pledged)) continue;
+      for (const i of set) { const o = S.own[i], c = floorCost(SPACES[i].price); if (o.floors < 4) out.push({ id: `up:${i}`, label: `${o.floors === 3 ? "Tower on" : "Floor on"} ${SPACES[i].name} · ${money(c)}`, cost: c, i, kind: "up", disabled: st.cash < c }); }
+    }
+    for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; if (o.pledged) { const c = Math.round(s.price * .55); out.push({ id: `back:${i}`, label: `Buy back ${s.name} · ${money(c)}`, cost: c, i, kind: "back", disabled: st.cash < c }); } }
+    for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; const dev = s.kind === "st" && inDistrict(s.d).some((j) => S.own[j] && S.own[j].floors); if (!o.pledged && !dev) out.push({ id: `pledge:${i}`, label: `Pledge ${s.name} · +${money(s.price / 2)}`, i, kind: "pledge" }); }
+    if (st.tips.includes("takeover")) for (const i of Object.keys(S.own).map(Number)) { const o = S.own[i], s = SPACES[i]; if (o.by !== p.id && s.kind === "st" && !o.floors && !o.pledged && !P(byId(o.by)).out) { const c = Math.round(s.price * 1.5); out.push({ id: `take:${i}`, label: `Take over ${s.name} from ${byId(o.by).name} · ${money(c)}`, cost: c, i, kind: "take", disabled: st.cash < c }); } }
+    return out;
+  }
+  async function doManage(p, id) {
+    const [k, v] = id.split(":"), i = Number(v), s = SPACES[i], st = P(p), o = S.own[i];
+    if (k === "up" && o && o.by === p.id && o.floors < 4) {
+      const free = st.tips.indexOf("permit");
+      if (free >= 0) { st.tips.splice(free, 1); say(`${B(p.name)} used ${B("Planning Permission")}: a free floor on ${B(s.name)}.`); }
+      else { const c = floorCost(s.price); if (st.cash < c) return; st.cash -= c; say(`${B(p.name)} gentrified ${B(s.name)}. The tenants are thrilled.`); }
+      o.floors++; sfx(o.floors === 4 ? "capTower" : "capStamp");
+      showCards([deedSvg(i, { rentOn: o.floors, own: o })], o.floors === 4 ? `A tower rises on ${s.name}` : `${s.name} now has ${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`);
+    } else if (k === "back" && o && o.pledged) { const c = Math.round(s.price * .55); if (st.cash < c) return; st.cash -= c; o.pledged = false; sfx("capStamp"); say(`${B(p.name)} bought back ${B(s.name)} from the bank.`); }
+    else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
+    else if (k === "take" && o && o.by !== p.id) {
+      const c = Math.round(s.price * 1.5), from = byId(o.by); if (st.cash < c) return;
+      st.tips.splice(st.tips.indexOf("takeover"), 1); st.cash -= c; P(from).cash += c; o.by = p.id; sfx("capGavel");
+      say(`${B("Hostile takeover!")} ${B(p.name)} buys ${B(s.name)} off ${B(from.name)} for ${money(c)}. No refusing.`);
+      showCards([tipSvg("takeover"), deedSvg(i)], `${p.name} takes ${s.name}`);
+    }
+    redraw(p); await wait(900);
+  }
+  // CPU housekeeping before rolling: buy back, gentrify, take over.
+  async function cpuManage(p) {
+    for (let n = 0; n < 8; n++) {
+      const st = P(p), opts = manageOptions(p).filter((o) => !o.disabled);
+      const take = opts.find((o) => o.kind === "take" && hasSetIf(p, o.i));
+      const back = opts.filter((o) => o.kind === "back" && st.cash > o.cost + 300)[0];
+      const up = opts.filter((o) => o.kind === "up" && (st.cash > o.cost + 260 || st.tips.includes("permit"))).sort((a, b) => S.own[a.i].floors - S.own[b.i].floors || a.cost - b.cost)[0];
+      const go = take || back || up;
+      if (!go) return;
+      await doManage(p, go.id);
+    }
+  }
+  const hasSetIf = (p, i) => { const d = SPACES[i].d; return inDistrict(d).every((j) => j === i || (S.own[j] && S.own[j].by === p.id)); };
+
+  /* ---------- landing ---------- */
+  async function auction(i, from) {
+    const s = SPACES[i];
+    let top = 0, lead = null;
+    const inn = new Set(alive());
+    const order = alive(); const start = order.indexOf(from);
+    const ring = order.slice(start + 1).concat(order.slice(0, start + 1));
+    const cap = (p) => P(p).cash;
+    const want = (p) => { const d = s.kind === "st" ? s.d : null; const mineIn = d ? inDistrict(d).filter((j) => S.own[j] && S.own[j].by === p.id).length : BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length; const v = s.price * (hasSetIf(p, i) && d ? 1.6 : mineIn ? 1.2 : .85) * (.85 + Math.random() * .3); return Math.min(v, cap(p) - 60); };
+    const limits = new Map(players.map((p) => [p.id, want(p)]));
+    sfx("capGavel");
+    const view = (msg) => { showCards([deedSvg(i)], `Bidding war · top bid ${top ? money(top) + " · " + lead.name : "none yet"}`); say(msg); };
+    view(`${B(s.name)} goes to a ${B("bidding war")}. Start your bids.`);
+    idleAll(`Bidding war for ${s.name}! Watch your phone.`);
+    for (let guard = 0; guard < 80 && inn.size && !(lead && inn.size === 1); guard++) {
+      for (const q of ring) {
+        if (!life.alive) return;
+        if (!inn.has(q) || q === lead) continue;
+        if (lead && inn.size === 1) break;
+        const incs = [10, 50, 100].filter((x) => top + x <= cap(q));
+        let r;
+        if (q.cpu) { await wait(500); r = incs.length && top + 10 <= limits.get(q.id) ? (top + 50 <= limits.get(q.id) && Math.random() < .35 ? "50" : "10") : "out"; }
+        else {
+          r = await ask(q, `Bidding war: ${s.name}. Top bid ${top ? money(top) : "none"}`, [...incs.map((x) => ({ id: String(x), label: `Bid ${money(top + x)}` })), { id: "out", label: "I'm out", style: "alt" }],
+            { step: "bid", i, top, lead: lead ? lead.name : "", incs }, 20000);
+          if (!r || !incs.includes(Number(r))) r = "out";
+        }
+        if (r === "out") { inn.delete(q); view(`${B(q.name)} is out.`); }
+        else { top += Number(r); lead = q; sfx("capBid"); view(`${B(q.name)} bids ${B(money(top))}.`); drawPieces(lead); }
+      }
+    }
+    if (!lead) { say(`Nobody wanted ${B(s.name)}. It stays with the bank.`); await wait(1400); return; }
+    P(lead).cash -= top; S.own[i] = { by: lead.id, floors: 0, pledged: false };
+    sfx("capSold"); redraw(lead);
+    showCards([deedSvg(i)], `SOLD to ${lead.name} for ${money(top)}`);
+    say(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
+    await wait(2200);
+  }
+  async function buyOrAuction(p, i) {
+    const s = SPACES[i], st = P(p);
+    showCards([deedSvg(i)], `${s.name} is for sale`);
+    say(`${B(p.name)} landed on ${B(s.name)}. Nobody owns it yet.`);
+    let buy = false;
+    if (st.cash >= s.price) {
+      if (p.cpu) { await wait(900); const ownsSome = s.kind === "st" ? inDistrict(s.d).some((j) => S.own[j] && S.own[j].by === p.id) : true; buy = st.cash - s.price >= 120 || (ownsSome && st.cash - s.price >= 0 && hasSetIf(p, i)); }
+      else buy = (await ask(p, `${s.name} is for sale`, [{ id: "buy", label: `Buy it · ${money(s.price)}` }, { id: "auction", label: "Auction it", style: "alt" }], { step: "buy", i })) === "buy";
+    }
+    if (!life.alive) return;
+    if (buy) {
+      st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false }; sfx("capStamp");
+      say(`${B(p.name)} bought ${B(s.name)} for ${B(money(s.price))}.${s.kind === "st" && hasSet(p, s.d) ? ` That's all of ${B(DISTRICTS[s.d].n)}. Rents double!` : ""}`);
+      redraw(p); await wait(1500);
+    } else await auction(i, p);
+  }
+  function rentDue(i, roll) {
+    const s = SPACES[i], o = S.own[i];
+    if (s.kind === "big") return BIG_RENT[BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length];
+    const r = rents(s.price)[o.floors];
+    return o.floors === 0 && hasSet(byId(o.by), s.d) ? r * 2 : r;
+    void roll;
+  }
+  async function scandal(p) {
+    if (!S.scandals.length) S.scandals = shuffle(SCANDALS.map((_, i) => i));
+    const c = SCANDALS[S.scandals.pop()], fx = c.fx, st = P(p);
+    sfx("capScandal");
+    showCards([scandalSvg(c)], `${p.name} is in the papers`);
+    say(`${B("SCANDAL!")} ${B(p.name)}: ${c.head.join(" ")}. ${c.body.join(" ")}`);
+    idleAll(`Scandal for ${p.name}: ${c.head.join(" ")}!`);
+    await wait(3200);
+    if (fx.pay) return pay(p, fx.pay, "pot", "the bill");
+    if (fx.get) { gain(p, fx.get); if (fx.othersPay) for (const q of alive()) if (q !== p) await pay(q, fx.othersPay, "pot"); return true; }
+    if (fx.payEach) { for (const q of alive()) if (q !== p) { if (!(await pay(p, fx.payEach, q))) return false; } return true; }
+    if (fx.getEach) { for (const q of alive()) if (q !== p) await pay(q, fx.getEach, p); return true; }
+    if (fx.losePct) { const amt = Math.round(st.cash * fx.losePct / 100 / 10) * 10; if (amt) { st.cash -= amt; if (fx.toPot) S.pot += amt; sfx("capCoins"); } return true; }
+    if (fx.jail) { await toJail(p); return "jail"; }
+    if (fx.tip) { st.tips.push(fx.tip); return true; }
+    if (fx.repairs) { const [f, t] = fx.repairs; const bill = owned(p).reduce((a, i) => a + (S.own[i].floors === 4 ? t : S.own[i].floors * f), 0); return bill ? pay(p, bill, "pot", "the union") : true; }
+    if (fx.goto != null) { await moveTo(p, fx.goto); return land(p, 0); }
+    return true;
+  }
+  async function insiderTip(p) {
+    if (!S.tips.length) S.tips = shuffle(TIP_DECK.slice());
+    const id = S.tips.pop(), t = TIPS[id], st = P(p);
+    sfx("capTip");
+    const secret = party && t.keep;
+    showCards([tipSvg(id, { hidden: secret })], secret ? `${p.name} got an Insider Tip` : `${p.name}: ${t.title}`);
+    say(secret ? `${B(p.name)} picked up an ${B("Insider Tip")}. Only they know what it says.` : `${B("Insider Tip")} for ${B(p.name)}: ${B(t.title)}.`);
+    if (p.remote) idle(p, `Insider Tip: ${t.title}. ${t.body.join(" ")}`);
+    await wait(2600);
+    if (t.get) gain(p, t.get);
+    else if (t.getEach) { for (const q of alive()) if (q !== p) await pay(q, t.getEach, p); }
+    else st.tips.push(id);
+    return true;
+  }
+  async function toJail(p) {
+    const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren");
+    say(`${B(p.name)} is ${B("Under Investigation")}. Lawyer up or roll a double to get out.`);
+    drawPieces(p); await wait(1600);
+  }
+  async function moveTo(p, dest) {
+    const st = P(p);
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); sfx("capStep"); await wait(150); }
+  }
+  // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under investigation.
+  async function land(p, roll) {
+    const st = P(p), i = st.pos, s = SPACES[i];
+    hot = i; drawBoard();
+    if (s.kind === "st" || s.kind === "big") {
+      const o = S.own[i];
+      if (!o) { await buyOrAuction(p, i); return true; }
+      if (o.by === p.id) { showCards([deedSvg(i, { rentOn: s.kind === "st" ? o.floors : -1, own: o })], `${s.name}: home sweet home`); say(`${B(p.name)} is home on ${B(s.name)}.`); await wait(1200); return true; }
+      const owner = byId(o.by);
+      if (o.pledged || P(owner).out) { showCards([deedSvg(i, { own: o })], `${s.name} is pledged. No rent.`); say(`${B(s.name)} is pledged to the bank. No rent today.`); await wait(1400); return true; }
+      if (P(owner).jail) { /* still collects: crime pays */ }
+      const due = rentDue(i, roll);
+      const row = s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
+      showCards([deedSvg(i, { rentOn: row, own: o })], `${p.name} pays ${owner.name} ${money(due)}`);
+      const fz = st.tips.indexOf("freeze");
+      if (fz >= 0) { st.tips.splice(fz, 1); sfx("capTip"); say(`${B(p.name)} landed on ${B(owner.name)}'s ${B(s.name)} but used a ${B("Rent Freeze")}. Pays nothing!`); await wait(2200); return true; }
+      say(`${B(p.name)} landed on ${B(s.name)}.${s.kind === "st" && o.floors ? ` ${B(owner.name)}'s got ${o.floors === 4 ? "a tower" : `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`} on it.` : ""}<br><span class="cap-due">${B(p.name)} pays ${B(owner.name)} ${money(due)}</span>`);
+      await wait(1300);
+      const ok = await pay(p, due, owner, `${owner.name}'s rent`);
+      redraw(p); await wait(1200); return ok;
+    }
+    if (s.kind === "tax") {
+      const amt = s.pct ? Math.round(st.cash * s.pct / 100 / 10) * 10 : s.amount;
+      const lh = st.tips.indexOf("loophole");
+      if (lh >= 0) { st.tips.splice(lh, 1); sfx("capTip"); showCards([tipSvg("loophole")], `${p.name} found a loophole`); say(`${B(s.name)}? ${B(p.name)} found a ${B("Tax Loophole")}. Pays nothing.`); await wait(2200); return true; }
+      showCards([], `${s.name}: ${money(amt)} into the Tax Haven pot`);
+      say(`${B(s.name)}! ${B(p.name)} pays ${B(money(amt))} into the Tax Haven pot.`);
+      await wait(1200); const ok = await pay(p, amt, "pot", s.name); redraw(p); await wait(900); return ok;
+    }
+    if (s.kind === "scandal") { const r = await scandal(p); redraw(p); return r; }
+    if (s.kind === "tip") { await insiderTip(p); redraw(p); return true; }
+    if (s.what === "haven") {
+      if (S.pot > 0) { const got = S.pot; S.pot = 0; gain(p, got); showCards([], `${p.name} empties the Tax Haven: ${money(got)}`); say(`${B(p.name)} found the ${B("Tax Haven")} and helped themselves to ${B(money(got))}.`); }
+      else { showCards([], "The Tax Haven is empty"); say(`${B(p.name)} reached the ${B("Tax Haven")}. Somebody already emptied it.`); }
+      redraw(p); await wait(1800); return true;
+    }
+    if (s.what === "hall") {
+      const opts = manageOptions(p).filter((o) => o.kind === "up");
+      if (!opts.length || st.cash < BRIBE) { showCards([], "City Hall: nothing to bribe for"); say(`${B(p.name)} visits ${B("City Hall")}. Nothing worth bribing for yet.`); await wait(1500); return true; }
+      let pickI = null;
+      if (p.cpu) { await wait(800); pickI = opts.sort((a, b) => b.cost - a.cost)[0].i; }
+      else { const r = await ask(p, `Bribe City Hall: ${money(BRIBE)} for a free floor?`, [...opts.map((o) => ({ id: String(o.i), label: `Floor on ${SPACES[o.i].name}` })), { id: "no", label: "No thanks", style: "alt" }], { step: "hall", opts: opts.map((o) => o.i) }); if (r && r !== "no") pickI = Number(r); }
+      if (pickI != null && S.own[pickI] && S.own[pickI].floors < 4) {
+        st.cash -= BRIBE; S.pot += BRIBE; S.own[pickI].floors++; sfx("capStamp");
+        say(`${B(p.name)} slipped City Hall ${money(BRIBE)}. A free floor appears on ${B(SPACES[pickI].name)}.`);
+        showCards([deedSvg(pickI, { rentOn: S.own[pickI].floors, own: S.own[pickI] })], "Planning approved. Don't ask.");
+        redraw(p); await wait(1800);
+      }
+      return true;
+    }
+    if (s.what === "jail") { await toJail(p); return "jail"; }
+    if (s.what === "payday") { showCards([], `${p.name} is on Payday`); await wait(800); return true; }
+    return true;
+  }
+
+  /* ---------- one player's turn ---------- */
+  async function turnOf(p) {
+    const st = P(p);
+    st.turns++;
+    drawLap(p); redraw(p);
+    hot = st.pos; drawBoard();
+    showCards([], `${poss(p)} turn`);
+    say(`${B(poss(p))} turn${st.jail ? ` (${B("under investigation")})` : ""}.`);
+    idleAll(`${p.name}'s turn.`);
+    // under investigation?
+    if (st.jail) {
+      let how;
+      const judge = st.tips.includes("judge");
+      if (p.cpu) { await wait(700); how = judge ? "judge" : (st.cash > 350 && S.lap < 8) || st.jail >= 3 ? "pay" : "roll"; }
+      else {
+        const b = [{ id: "roll", label: st.jail >= 3 ? "Last try: roll for a double" : "Roll for a double" }, { id: "pay", label: `Lawyer up · ${money(LAWYER)}`, disabled: st.cash < LAWYER }];
+        if (judge) b.unshift({ id: "judge", label: "Use Bribe the Judge" });
+        how = await ask(p, "You're under investigation", b, { step: "jail", judge, tries: st.jail });
+      }
+      if (!life.alive) return;
+      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); await wait(1800); }
+      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); await wait(1200); }
+      else {
+        const [a, b] = await rollAnim(short(p));
+        if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); await wait(900); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
+        if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
+        st.jail++; say(`No double. ${B(p.name)} stays under investigation.`); await wait(1400); return;
+      }
+    }
+    let doubles = 0;
+    for (let go = 0; go < 3 && life.alive && !st.out; go++) {
+      // before rolling: gentrify, pledge, buy back, takeovers
+      if (p.cpu) await cpuManage(p);
+      else {
+        for (let n = 0; n < 30 && life.alive; n++) {
+          const opts = manageOptions(p);
+          const r = await ask(p, `${p.name}, your turn`, [{ id: "roll", label: "Roll the dice" }, ...(opts.length ? [{ id: "manage", label: "My empire…", style: "alt" }] : [])], { step: "turn", canManage: opts.length > 0 });
+          if (!life.alive) return;
+          if (r !== "manage") break;
+          for (let k = 0; k < 20 && life.alive; k++) {
+            const o2 = manageOptions(p);
+            const pickM = await ask(p, "Your empire", [...o2.map((o) => ({ id: o.id, label: o.label, disabled: o.disabled })), { id: "done", label: "Done", style: "alt" }], { step: "manage", opts: o2.map(({ id, label, disabled, kind, i, cost }) => ({ id, label, disabled: !!disabled, kind, i, cost })) });
+            if (!pickM || pickM === "done") break;
+            await doManage(p, pickM);
+          }
+        }
+      }
+      if (!life.alive) return;
+      const [a, b] = await rollAnim(short(p));
+      if (a === b) doubles++;
+      if (doubles === 3) { say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000); await toJail(p); break; }
+      await wait(400);
+      await moveTo(p, (st.pos + a + b) % N);
+      const r = await land(p, a + b);
+      redraw(p);
+      if (!r || r === "jail" || st.out || st.jail) break;
+      if (a !== b) break;
+      say(`${B(p.name)} rolled a double. Go again!`); await wait(1000);
+    }
+  }
+
+  /* ---------- the game ---------- */
+  drawLap(); redraw(); showCards([], "");
+  say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
+  await wait(1200);
+  while (life.alive && alive().length > 1 && alive().some((p) => !p.cpu) && S.lap <= S.laps) {
+    const p = players[S.turn % players.length];
+    store.save(S);
+    if (!P(p).out) await turnOf(p);
+    if (!life.alive) return;
+    S.turn++;
+    if (S.turn % players.length === 0) S.lap++;
+    hot = -1;
+  }
+  if (!life.alive) return;
+  store.done();
+
+  /* ---------- the end ---------- */
+  const ranked = players.slice().sort((a, b) => (P(a).out ? -1e9 + P(a).bust : worth(a)) < (P(b).out ? -1e9 + P(b).bust : worth(b)) ? 1 : -1);
+  const winner = ranked[0];
+  players.forEach((p) => { p.score = Math.max(0, Math.round(worth(p))); });
+  sfx("capWin");
+  drawLap(); redraw(winner);
+  showCards([], `${winner.name} wins Greedwich`);
+  say(`${B(winner.name)} is the richest tycoon in Greedwich with ${B(money(worth(winner)))}.`);
+  acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (winner.cpu ? "bad" : "good") }, `${winner.name}${winner.cpu ? " (computer)" : ""} wins with ${money(worth(winner))}!`));
+  phoneWait(`${winner.name} wins Greedwich with ${money(worth(winner))}.`);
+  await wait(5000);
+  if (!life.alive) return;
+  const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; return hp; });
+  finish(ui.body, game, scored, { lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });
+}
