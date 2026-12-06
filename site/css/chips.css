@@ -287,3 +287,4 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .clue-card.up { animation: clue-flip .5s cubic-bezier(.3,1.3,.5,1) both; }
 @keyframes clue-flip { from { transform: rotateY(90deg); opacity: .3; } }
 @media (max-width: 700px) { .clue-cards { grid-template-columns: 1fr; } .clue-cards li.clue-card { min-height: 0; } .clue-card.down p { font-size: 1.4rem; } }
+.panel.sc-who .sc-worth { margin-bottom: 30px; }
