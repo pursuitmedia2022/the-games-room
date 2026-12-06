@@ -46,7 +46,7 @@ export default async function play(root, game) {
       h("p", {}, fourth ? `${p.name} finishes the King's Cup${softMode() ? " (soft drinks only!)" : ""}. Game over!` : text));
     kingRow.replaceChildren(...Array.from({ length: 4 }, (_, i) => cardEl(i < kings ? { r: 13, s: ["♠", "♥", "♦", "♣"][i] } : null, { down: i >= kings })));
     acts.replaceChildren();
-    await nextOrAuto(acts, players, fourth ? "See scores" : "Next player", 9000);
+    await nextOrAuto(acts, players, fourth ? "Final scores" : "Next player", 9000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: ["10 points for every card you drew.", SAFE], onAgain: () => play(root, game) });

@@ -264,7 +264,7 @@ export default async function play(root, game) {
     settle(table, acts, wins, partyMode ? "" : mw > 0 ? `${n} ${colour(n)}! ${hits.join(", ")} won. You're up ${mw.toLocaleString()} chips!` : mw < 0 ? `${n} ${colour(n)}.${hits.length ? ` ${hits.join(", ")} won, but` : ""} You're down ${(-mw).toLocaleString()} chips.` : `${n} ${colour(n)}. You broke even.`);
     casinoHud(ui, players, round);
     seats.replaceChildren();
-    await nextOrAuto(acts, players, round < ROUNDS ? "Next spin" : "See scores", 7000);
+    await nextOrAuto(acts, players, round < ROUNDS ? "Next spin" : "Final scores", 7000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });

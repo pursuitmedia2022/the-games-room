@@ -200,6 +200,6 @@ export default async function game_(root, game) {
   drawInfo();
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (!party ? (result === "w" ? "good" : result === "b" ? "bad" : "") : w && !w.cpu ? "good" : "") },
     w ? `Checkmate! ${w.name} wins.` : "It's a draw."));
-  await nextOrAuto(acts, humans, "See scores", 5000);
+  await nextOrAuto(acts, humans, "Final scores", 5000);
   finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
 }

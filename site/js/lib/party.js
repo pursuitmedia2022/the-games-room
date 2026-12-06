@@ -2,6 +2,7 @@
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
 import { h, countdown, timerBar, getPref, setPref } from "./util.js";
 import { badge, iconFor, nameChipEl } from "./players.js";
+import { railOn } from "./rail.js";
 
 // Player colours: eight strong solids for the player chips (theme.css --p1..--p8).
 export const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
@@ -118,6 +119,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
   if (status) {
     status.replaceChildren(...remote.map((p) => {
       const c = badge(p);
+      c.dataset.pid = p.id;
       c.append(nameChipEl(p)); // shown instead of the plate when the row sits on the table rail
       chips.set(p.id, c);
       return c;
@@ -176,7 +178,18 @@ export function roundLine(players, results, { phone = true } = {}) {
     b.style.setProperty("--d", (n++ * 0.12) + "s");
     return b;
   });
-  return h("div", { class: "round-line" + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+  // On the table rail the players' chips stay put and get a tick or a cross on their top corner instead of a second row.
+  const onRail = railOn() && document.querySelector(".grail-who .who[data-pid]");
+  if (onRail) for (const p of shown) {
+    const c = document.querySelector(`.grail-who .who[data-pid="${CSS.escape(String(p.id))}"]`);
+    if (!c) continue;
+    const ok = results.get(p.id).ok;
+    c.classList.remove("in");
+    c.classList.add(ok ? "good" : "bad");
+    c.querySelector(".mark")?.remove();
+    c.append(h("span", { class: "mark", "aria-label": ok ? "right" : "wrong" }, ok ? "✓" : "✗"));
+  }
+  return h("div", { class: "round-line" + (onRail ? " on-rail" : "") + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
     head ? h("div", { class: "verdict" }, head) : null,
     h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
 }

@@ -170,6 +170,6 @@ export default async function play(root, game) {
   const mine = !party ? (winner === "r" ? "good" : winner ? "bad" : "") : w && !w.cpu ? "good" : "";
   drawInfo();
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, w ? `${w.name} wins!` : "It's a draw."));
-  await nextOrAuto(acts, humans, "See scores", 5000);
+  await nextOrAuto(acts, humans, "Final scores", 5000);
   finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "50 points a capture, 500 for the win plus 50 for every piece left."], onAgain: () => play(root, game) });
 }

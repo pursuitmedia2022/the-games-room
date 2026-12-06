@@ -67,7 +67,7 @@ export default async function play(root, game) {
     else if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
     scoreHud(ui, players);
     phoneWait("Next picture coming up…");
-    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "See scores", 4000, 1500);
+    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "Final scores", 4000, 1500);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { onAgain: () => play(root, game) });

@@ -81,7 +81,7 @@ export default async function play(root, game) {
     if (party) acts.append(h("p", { class: "tg-sub" }, head));
     settle(table, acts, wins, party ? "" : mw > 0 ? `${head} You win ${mw} chips!` : mw < 0 ? `${head} You lose ${-mw} chips.` : `${head} Your bet comes back.`);
     casinoHud(ui, players, round);
-    await nextOrAuto(acts, players, round < ROUNDS ? "Next coup" : "See scores", 6000);
+    await nextOrAuto(acts, players, round < ROUNDS ? "Next coup" : "Final scores", 6000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });

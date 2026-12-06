@@ -98,6 +98,8 @@ body.menu main { max-width: none; padding: 0; }
 body.globby .felt-deco { display: block; }
 body.globby .felt-deco .tname, body.globby .felt-deco .tprint, body.globby .felt-deco .pchip.topleft, body.globby .felt-deco .pchip.botleft, body.globby .felt-deco .pchip.edge { display: none; }
 body.globby .topbar { position: relative; z-index: 3; }
+/* Kevin 2026-12-06: the lobby chips sit on top of the printed felt lines and boxes, not under them */
+body.globby .felt-deco { z-index: 4; }
 
 body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; }
 .intro-grid.globby { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 2.4vh 2vw; align-items: start;
@@ -259,3 +261,19 @@ body.globby .felt-deco .pc-row { display: none; }
   .table-home .deal { padding-top: 69px; }
   .table-hub .deal { margin-top: 13px; }
 }
+/* Final Reel lobby = the same lobby as every other game (Kevin 2026-12-06): the app's own top bar (room code, full screen,
+   sound, close) and the players as capsule chips in the side box; tap a chip to change its name or piece. */
+html.fr-open body.globby .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
+.fr.fr-onfelt .fr-bar { visibility: hidden; }
+.fr-lobby .fr-lwho { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 2px 0 6px; }
+.fr-lobby .fr-lwho .who { cursor: pointer; }
+.fr-lobby .fr-lwho .who.on, .fr-lobby .fr-lwho .who:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fr-lobby .fr-padd { opacity: .8; border-style: dashed; }
+.fr-lobby .fr-padd .plus { width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed rgba(212,176,122,.7); color: var(--gold); font-size: 1.2em; margin-left: -.2em; }
+.fr-lobby .lside .fr-plist { grid-template-columns: 1fr; margin: 4px 0; }
+.fr-lobby .lsub .fr-opts { margin-top: 6px; }
+html.fr-open body.globby .felt-deco { z-index: 185; }
+.fr-lobby .lside .fr-prow.editing { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fr-lobby .lside .fr-prow.editing .ped { display: grid; gap: 8px; flex: 1 1 0; min-width: 0; }
+.fr-lobby .lside .fr-prow.editing .fr-name { width: 100%; min-width: 0; }
+.fr-lobby .lside .fr-prow.editing .acts { display: flex; gap: 8px; }

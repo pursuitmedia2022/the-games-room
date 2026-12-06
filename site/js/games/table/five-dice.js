@@ -129,6 +129,6 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   acts.replaceChildren();
-  await nextOrAuto(acts, players, "See scores", 4000);
+  await nextOrAuto(acts, players, "Final scores", 4000);
   finish(ui.body, game, players, { lines: players.length > 1 ? ["Thirteen turns each."] : [topSum(players[0].card) >= 63 ? "You earned the 35 point top bonus!" : `Top half: ${topSum(players[0].card)} of 63 for the bonus.`], onAgain: () => play(root, game) });
 }

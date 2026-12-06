@@ -35,7 +35,7 @@ export default async function play(root, game) {
     acts.append(sipLine(have, 1, party ? "Nobody has! Saints, the lot of you." : "Never? Good for you. No sip."));
     scoreHud(ui, players);
     phoneWait("Next one coming up…");
-    await nextOrAuto(acts, players, i + 1 < deck.length ? "Next" : "See scores", 4000);
+    await nextOrAuto(acts, players, i + 1 < deck.length ? "Next" : "Final scores", 4000);
   }
   if (!life.alive) return;
   const top = players.slice().sort((a, b) => b.score - a.score)[0];

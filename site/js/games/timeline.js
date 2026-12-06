@@ -109,7 +109,7 @@ export default async function play(root, game) {
     }
     scoreHud(ui, players);
     phoneWait("Next round coming up…");
-    await nextOrAuto(panel, players, r + 1 < ROUNDS ? "Next round" : "See scores", 6000);
+    await nextOrAuto(panel, players, r + 1 < ROUNDS ? "Next round" : "Final scores", 6000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, {

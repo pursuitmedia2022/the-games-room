@@ -1,7 +1,7 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
 import { answerChip } from "./chips.js";
-import { railHud } from "./rail.js";
+import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
@@ -260,11 +260,12 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
   return new Promise((resolve) => {
     let left = Math.round(ms / 1000);
     const b = h("button", { class: "btn secondary next", onclick: () => done() }, `${label} (${left})`);
-    container.append(h("div", { class: "btn-row" }, b));
+    const row = h("div", { class: "btn-row" }, b);
+    if (!railNext(row)) container.append(row);
     b.focus({ preventScroll: true });
     const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
-    function done() { clearInterval(iv); resolve(); }
+    function done() { clearInterval(iv); if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); }
   });
 }
 

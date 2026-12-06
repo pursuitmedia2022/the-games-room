@@ -121,7 +121,7 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   acts.replaceChildren();
-  await nextOrAuto(acts, players, "See scores", 4000);
+  await nextOrAuto(acts, players, "Final scores", 4000);
   finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });
 }
 export { START };

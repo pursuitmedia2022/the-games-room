@@ -71,7 +71,7 @@ export default async function play(root, game) {
     if (party) stage.append(roundLine(up, line));
     const still = climbing();
     if (i === RUNGS.length - 1) { still.forEach((p) => { p.score = p.held; p.state = "top"; p.note = "reached the top!"; }); break; }
-    if (!still.length) { await nextOrAuto(stage, players, "See scores"); break; }
+    if (!still.length) { await nextOrAuto(stage, players, "Final scores"); break; }
     if (!party) {
       ui.hud("Holding", players[0].held);
       const choice = await new Promise((res2) => {

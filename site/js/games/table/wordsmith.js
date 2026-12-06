@@ -215,6 +215,6 @@ export default async function play(root, game) {
   const mine = party ? (best.cpu ? "" : "good") : best === players[0] ? "good" : "bad";
   put(acts, h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
   phoneWait(`${best.name} wins with ${best.score}!`);
-  await nextOrAuto(acts, humans, "See scores", 7000);
+  await nextOrAuto(acts, humans, "Final scores", 7000);
   finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game) });
 }

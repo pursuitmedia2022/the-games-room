@@ -133,18 +133,32 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 .grail-who .who.in .nchip { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.8)); }
 .grail-who .who.good .nchip { filter: drop-shadow(0 0 12px #2fbf7a); } .grail-who .who.bad .nchip { filter: drop-shadow(0 0 12px #e0505f); }
 
-/* ---- marquee buttons (lib/marquee.js, Kevin 2026-12-06): gold pill outline, bulbs on stems all round, gold word ---- */
-.mq, .lobby-start.mq { position: relative; overflow: visible; background: none !important; border: 2px solid #d4b07a !important; color: #e2c07f !important;
-  border-radius: 99px; box-shadow: none !important; margin: 18px; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; }
+/* ---- gold-bar buttons (lib/marquee.js, Kevin 2026-12-06): smoked see-through gold bar, cream word, slow shine ---- */
+.mq, .lobby-start.mq { position: relative; overflow: hidden; isolation: isolate; border: 2px solid #d4b07a !important; border-radius: 99px;
+  background: linear-gradient(180deg, rgba(246,226,170,.42) 0%, rgba(201,160,88,.30) 46%, rgba(160,120,52,.30) 54%, rgba(226,192,127,.38) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,244,210,.5), inset 0 -1px 0 rgba(0,0,0,.25) !important; color: #fff1d0 !important; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; }
 .mq > i { display: none; }
-.mq .mq-bulbs { position: absolute; left: -20px; top: -20px; pointer-events: none; overflow: visible; }
-.mqb { fill: #ffe3a3; filter: drop-shadow(0 0 3px #ffcf6a); animation: mqb 1s steps(1) infinite; }
-.mqb.b1 { fill: #ff6b5e; filter: drop-shadow(0 0 3px #ff3b2e); animation-delay: -.5s; }
-@keyframes mqb { 50% { fill: #5a4520; filter: none; } }
-.mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); background: rgba(226,192,127,.08) !important; }
-.mq:disabled { opacity: .4; } .mq:disabled .mqb { animation: none; fill: #5a4520; filter: none; }
+.mq::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,246,220,.55) 48%, rgba(255,246,220,0) 60%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0; animation: mqshine 3.6s ease-in-out infinite; }
+@keyframes mqshine { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -40% 0; } }
+.mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); filter: brightness(1.12); }
+.mq:disabled { opacity: .4; } .mq:disabled::after { animation: none; }
 .btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
-/* once the answer is revealed the verdict shows everyone, so the rail chips step aside for the Next button */
-body:has(main .round-line) .grail-who { opacity: 0; transition: opacity .3s; }
+/* reveal on the rail (Kevin 2026-12-06): the players' chips stay on the rail with a tick or cross on the top corner, the
+   Leaders column updates, and the Next button sits at the right end of the rail where the timer was */
+.grail-who .who .mark { position: absolute; top: -4px; right: -6px; width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; font: 800 clamp(13px,1.1vw,20px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
+.grail-who .who { position: relative; }
+.grail-who .who.good .mark { background: #23a565; } .grail-who .who.bad .mark { background: #d23c4c; }
+@keyframes mkpop { from { transform: scale(0); } 70% { transform: scale(1.2); } }
+body.has-rail main .round-line.on-rail { background: none; border: 0; padding: 0; }
+body.has-rail main .round-line.on-rail .verdict { margin: 0; font: var(--rail-font); letter-spacing: .32em; }
+body.has-rail main .round-line.on-rail .verdict-row { display: none; }
+.grail-next { pointer-events: auto; z-index: 2; position: absolute; right: 5.5vw; bottom: 28%; transform: translateY(40%); }
+body.tablegame .grail-next { bottom: 22%; }
+.grail-next .btn-row { margin: 0; } .grail-next .btn-row .btn { font-size: clamp(12px,1vw,18px); padding: .8em 1.8em; white-space: nowrap; }
+body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
 body.has-rail .rung .sc { letter-spacing: .08em; }
 body.has-rail main .round-line { margin-bottom: 4px; }

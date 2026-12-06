@@ -33,7 +33,7 @@ export default async function play(root, game) {
     acts.replaceChildren();
     if (res.get(p.id) === "sip") acts.append(sipLine([p], 1));
     else { p.score += 10; acts.append(h("div", { class: "feedback tg-verdict good" }, `${p.name} tells the truth! +10`)); }
-    await nextOrAuto(acts, players, t + 1 < turns ? "Next turn" : "See scores", 8000);
+    await nextOrAuto(acts, players, t + 1 < turns ? "Next turn" : "Final scores", 8000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: ["10 points for every truth told.", SAFE], onAgain: () => play(root, game) });

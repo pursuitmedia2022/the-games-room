@@ -62,7 +62,7 @@ export default async function play(root, game) {
     if (p.why) fb.append(h("div", { class: "explain" }, p.why));
     scoreHud(ui, players);
     phoneWait("Next face-off coming up…");
-    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "See scores", p.why ? 5000 : 3000, p.why ? 0 : 1100);
+    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "Final scores", p.why ? 5000 : 3000, p.why ? 0 : 1100);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { onAgain: () => play(root, game) });

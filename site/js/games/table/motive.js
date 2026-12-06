@@ -223,6 +223,6 @@ export default async function play(root, game) {
   const mine = winner ? (party ? (winner.cpu ? "" : "good") : winner === me ? "good" : "bad") : "bad";
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, winner ? `${winner.name} cracked the case in ${winner.turns} turns!` : "Nobody cracked the case."));
   phoneWait(winner ? `${winner.name} solved it! It was ${BY[sol.s].name}, with the ${BY[sol.w].name}, in the ${BY[sol.r].name}.` : `It was ${BY[sol.s].name}, with the ${BY[sol.w].name}, in the ${BY[sol.r].name}.`);
-  await nextOrAuto(acts, humans, "See scores", 8000);
+  await nextOrAuto(acts, humans, "Final scores", 8000);
   finish(ui.body, game, humans.slice(0, 6), { lines: [winner ? `${winner.name}${winner.cpu ? " (computer)" : ""} solved it in ${winner.turns} turns.` : "Nobody solved it.", "500 for solving the case, plus a bonus for solving it quickly."], onAgain: () => play(root, game) });
 }

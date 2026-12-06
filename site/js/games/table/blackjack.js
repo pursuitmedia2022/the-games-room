@@ -120,7 +120,7 @@ export default async function play(root, game) {
       : mw === 0 ? "Push. Your bet comes back." : `Dealer wins with ${d}. You lose ${me.bet.toLocaleString()} chips.`);
     casinoHud(ui, players, round);
     phoneWait("Watch the TV…");
-    await nextOrAuto(acts, players, round < ROUNDS && inPlay(players).length ? "Next hand" : "See scores", 6000);
+    await nextOrAuto(acts, players, round < ROUNDS && inPlay(players).length ? "Next hand" : "Final scores", 6000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });

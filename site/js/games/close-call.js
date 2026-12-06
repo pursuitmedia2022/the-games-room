@@ -97,7 +97,7 @@ export default async function play(root, game) {
     }
     scoreHud(ui, players);
     phoneWait("Next question coming up…");
-    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "See scores", 6000);
+    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "Final scores", 6000);
   }
   if (!life.alive) return;
   const b = players[0].bulls;

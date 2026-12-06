@@ -54,10 +54,10 @@ export default async function play(root, game) {
       const out = playing.filter((p) => p.out);
       if (out.length) stage.append(h("p", { class: "explain" }, `Out: ${out.map((p) => p.name).join(", ")}.`));
       phoneWait(inRun().length ? "Next question…" : "That's the end of the run!");
-      await nextOrAuto(stage, players, inRun().length ? "Next" : "See scores");
+      await nextOrAuto(stage, players, inRun().length ? "Next" : "Final scores");
     } else {
       if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
-      await nextOrAuto(stage, players, players[0].out ? "See scores" : "Next");
+      await nextOrAuto(stage, players, players[0].out ? "Final scores" : "Next");
     }
   }
   if (!life.alive) return;

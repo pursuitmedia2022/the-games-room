@@ -50,7 +50,7 @@ export default async function play(root, game) {
     }
     acts.append(sipLine(picked, 1));
     phoneWait("Next one coming up…");
-    await nextOrAuto(acts, players, i + 1 < deck.length ? "Next" : "See scores", 5000);
+    await nextOrAuto(acts, players, i + 1 < deck.length ? "Next" : "Final scores", 5000);
   }
   if (!life.alive) return;
   finish(ui.body, game, players, { lines: [party ? "10 points every time you voted with the room." : "10 points every time the room picked you.", SAFE], onAgain: () => play(root, game) });

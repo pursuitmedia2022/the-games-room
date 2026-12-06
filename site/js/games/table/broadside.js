@@ -214,6 +214,6 @@ export default async function play(root, game) {
   const mine = party ? (winner.cpu ? "" : "good") : winner === A ? "good" : "bad";
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, `${winner.name} sank the whole fleet in ${shotNo} shots!`));
   phoneWait(`${winner.name} wins!`);
-  await nextOrAuto(acts, humans, "See scores", 6000);
+  await nextOrAuto(acts, humans, "Final scores", 6000);
   finish(ui.body, game, humans.slice(0, 2), { lines: [`${winner.name} wins${winner.cpu ? " (computer)" : ""} with ${afloat(winner)} ship${afloat(winner) === 1 ? "" : "s"} still afloat.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: () => play(root, game) });
 }

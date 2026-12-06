@@ -78,7 +78,7 @@ export default async function play(root, game) {
     if (st.why) fb.append(h("div", { class: "explain" }, st.why));
     scoreHud(ui, players);
     phoneWait(alive().length ? "Next claim coming up…" : "Game over!");
-    await nextOrAuto(panel, players, alive().length && i + 1 < deck.length ? "Next" : "See scores", st.why ? 6000 : 3500, st.why ? 0 : 1100);
+    await nextOrAuto(panel, players, alive().length && i + 1 < deck.length ? "Next" : "Final scores", st.why ? 6000 : 3500, st.why ? 0 : 1100);
   }
   if (!life.alive) return;
   const lines = party ? [`${claims} claims.`]
