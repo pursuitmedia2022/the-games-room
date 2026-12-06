@@ -1,0 +1,325 @@
+// Inside Job (Party hub, Kevin 2026-12-06): a mafia hidden-role game. Most players are the Family; a few are Rats,
+// secretly led by the Inside Man, an undercover cop. Each round the Boss picks a Right Hand and everyone votes Trust
+// or No Trust. If the pair is trusted, the Boss draws three cards, burns one and slides two across; the Right Hand
+// plays one onto the table. Five Business cards and the Family wins. Six Evidence cards and the Feds raid the club.
+// Once three Evidence cards are down, making the Inside Man Right Hand also wins it for the Rats; taking the Inside
+// Man for a ride wins it for the Family. Evidence cards give the Boss powers: Stakeout (3), Check the Books (4),
+// Take a Ride (5, and Walk Away unlocks). Three failed votes in a row and the top card plays itself.
+// Party: roles and every secret choice live on the phones, the TV only shows what everyone may see.
+// Solo: you and four computer players, your secrets shown on the TV. Sounds: lib/sfx-insidejob.js.
+import { h, lifecycle, shuffle } from "../../lib/util.js";
+import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { gamePlayers, isParty, phoneTell } from "../../lib/party.js";
+import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
+import { badge, iconFor } from "../../lib/players.js";
+import { tableTheme, rail } from "../../lib/classic3.js";
+import { icon, card, back, roleCard, ROLE, KIND, POWERS } from "../../lib/ijart.js";
+import { sfx } from "../../lib/sfx-insidejob.js";
+
+const CPU_NAMES = ["Big Sal", "Lucky Tony", "Vera", "Mickey", "Dolores", "Fingers", "Rosa"];
+export const WIN_B = 5, WIN_E = 6;
+/** Rats (not counting the Inside Man) for n players. */
+export const ratsFor = (n) => (n <= 6 ? 1 : 2);
+/** What happens when the n-th Evidence card goes down. */
+export const powerAt = (n) => ({ 3: "peek", 4: "check", 5: "ride" }[n] || null);
+/** Deal roles to n players: one Inside Man, some Rats, the rest Family. */
+export function dealRoles(n) { return shuffle(["I", ...Array(ratsFor(n)).fill("R"), ...Array(n - 1 - ratsFor(n)).fill("F")]); }
+export const newDeck = () => shuffle([..."BBBBBB", ..."EEEEEEEEEEE"]);
+const bad = (p) => p.role !== "F";
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  tableTheme("mob");
+  await intro(ui.body, game, {
+    rules: ["Most of you are the Family. A few are Rats, led in secret by the Inside Man, an undercover cop. Your role is on your phone.",
+      "Each round the Boss picks a Right Hand and everyone votes. Trusted? The Boss burns one of three cards and passes two; the Right Hand plays one.",
+      "Five Business cards and the Family wins. Six Evidence cards, or the Inside Man made Right Hand after three, and the Rats win."],
+  });
+  if (!life.alive) return;
+  const humans = gamePlayers();
+  const party = isParty(humans);
+  const players = humans.slice(0, 8);
+  let ci = 0;
+  while (players.length < 5) players.push(cpuPlayer(ci, CPU_NAMES[ci++]));
+  const roles = dealRoles(players.length);
+  players.forEach((p, i) => { p.score = 0; p.role = roles[i]; p.alive = true; p.sus = new Map(); p.knows = new Map(); });
+  const insideMan = players.find((p) => p.role === "I");
+  // who knows whom: Rats know each other and the Inside Man; the Inside Man knows the Rats only in small games
+  for (const p of players) for (const q of players) if (p !== q && bad(p) && bad(q) && (p.role === "R" || players.length <= 6)) p.knows.set(q.id, q.role);
+  const me = party ? null : players[0];
+
+  /* ---------- the table ---------- */
+  const R = rail();
+  const trackB = h("div", { class: "ij-track" }), trackE = h("div", { class: "ij-track" });
+  const tracker = h("div", { class: "ij-tracker" }), warn = h("div", { class: "ij-warn" });
+  const stage = h("div", { class: "ij-stage", "aria-live": "polite" });
+  const pile = h("div", { class: "ij-pile" });
+  const seats = h("div", { class: "ij-seats" });
+  const acts = h("div", { class: "tg-actbar ij-acts" });
+  ui.body.replaceChildren(h("div", { class: "ij-wrap" },
+    h("div", { class: "ij-left" },
+      h("div", { class: "ij-row" }, h("div", { class: "ij-lab b" }, h("b", {}, "BUSINESS"), h("small", {}, `${WIN_B} jobs pulled off. The Family wins.`)), trackB),
+      h("div", { class: "ij-row" }, h("div", { class: "ij-lab e" }, h("b", {}, "EVIDENCE"), h("small", {}, `${WIN_E} and the Feds raid the club. The Rats win.`)), trackE),
+      h("div", { class: "ij-row t" }, h("div", { class: "ij-lab" }, h("b", {}, "NO TRUST")), tracker), warn, stage),
+    h("div", { class: "ij-right" }, pile, h("div", { class: "ij-lbl" }, "THE TABLE"), seats, acts)), R.el);
+
+  let B = 0, E = 0, fails = 0, deck = newDeck(), burned = [], walkAway = false, winner = null, why = "", round = 0;
+  let lastBoss = null, lastRH = null, boss = null, rh = null;
+  const marks = {};
+  const alive = () => players.filter((p) => p.alive);
+
+  function drawTracks(lit = null) {
+    trackB.replaceChildren(...Array.from({ length: WIN_B }, (_, i) => (i < B ? card("B", { size: 92, lit: lit === "B" && i === B - 1 }) : h("div", { class: "ij-slot" }, h("span", { class: "n" }, String(i + 1))))));
+    trackE.replaceChildren(...Array.from({ length: WIN_E }, (_, i) => {
+      if (i < E) return card("E", { size: 92, lit: lit === "E" && i === E - 1 });
+      const pw = powerAt(i + 1);
+      return h("div", { class: "ij-slot" }, pw ? [icon(POWERS[pw][0], 40, 3, "rgba(226,192,127,.6)"), h("small", {}, POWERS[pw][1] + (pw === "ride" ? " + Walk Away" : ""))] : i + 1 === WIN_E ? [icon("badge", 40, 3, "rgba(226,192,127,.6)"), h("small", {}, "Raided")] : h("span", { class: "n" }, String(i + 1)));
+    }));
+    tracker.replaceChildren(...[1, 2, 3].map((i) => h("span", { class: "ij-dot" + (i <= fails ? " on" : "") })), h("small", {}, "3 failed votes in a row and the top card plays itself"));
+    warn.replaceChildren(...(E >= 3 ? [icon("insider", 26, 4, "#8dc4ff"), h("span", {}, "Three Evidence cards are down. If the Inside Man is made Right Hand, the Rats win.")] : []));
+    pile.replaceChildren(h("div", { class: "ij-deck" }, h("div", { class: "ij-stack" }, back(74)), h("small", {}, `DECK · ${deck.length}`)), h("div", { class: "ij-deck" }, h("div", { class: "ij-slot sm" }, h("span", { class: "n" }, String(burned.length))), h("small", {}, "BURNED")));
+  }
+  function drawSeats() {
+    seats.replaceChildren(...players.map((p) => {
+      const tag = !p.alive ? "TAKEN FOR A RIDE" : p === boss ? "BOSS" : p === rh ? "RIGHT HAND" : "";
+      const mine = me && (p === me || me.knows.has(p.id)) ? ` · ${ROLE[p === me ? me.role : me.knows.get(p.id)].short}` : "";
+      return h("span", { class: "ij-seat" + (p.alive ? "" : " out") + (p === boss || p === rh ? " on" : "") }, badge(p, marks[p.id] || "", tag + mine));
+    }));
+  }
+  const say = (...kids) => stage.replaceChildren(...kids);
+  const line = (t, cls = "") => h("p", { class: "ij-say " + cls }, t);
+  const people = (list) => list.map((q) => ({ id: q.id, name: q.name, icon: q.icon || iconFor(q), color: q.color }));
+  // Each phone keeps a waiting screen with its secret role behind a hold-to-peek card.
+  const secret = (p) => ({ role: p.role, team: [...p.knows].map(([id, r]) => ({ name: players.find((q) => q.id === id).name, role: r })), alive: p.alive });
+  const tellAll = (text) => { if (party) for (const p of players) if (p.remote) phoneTell(p.id, { t: "ij", text, b: B, e: E, ...secret(p) }); };
+  const show = (state, mid, right = "") => { R.set(`ROUND ${round}`, mid, right); drawSeats(); };
+
+  /* ---------- asking someone ---------- */
+  async function ask(p, { q, buttons, step, extra = {}, tv = null }) {
+    if (p.remote) return (await choose([p], acts, { q, buttons, phone: () => ({ look: "ij", step, ...secret(p), b: B, e: E, ...extra }) })).get(p.id);
+    if (tv) say(...tv);
+    return (await choose([p], acts, { buttons })).get(p.id);
+  }
+
+  /* ---------- the computer players ---------- */
+  const susOf = (p, q) => (p.knows.has(q.id) ? (p.role === "F" ? (p.knows.get(q.id) === "F" ? -9 : 9) : 0) : p.sus.get(q.id) || 0);
+  const leastSus = (p, list) => shuffle(list).sort((a, b) => susOf(p, a) - susOf(p, b))[0];
+  const mostSus = (p, list) => shuffle(list).sort((a, b) => susOf(p, b) - susOf(p, a))[0];
+  const teammate = (p, q) => p.knows.has(q.id) && bad(p);
+  function cpuNominate(p, list) {
+    if (bad(p)) {
+      if (E >= 3 && list.includes(insideMan) && p !== insideMan) return insideMan;
+      const mates = list.filter((q) => teammate(p, q));
+      if (mates.length && Math.random() < .5) return shuffle(mates)[0];
+    }
+    return leastSus(p, list.filter((q) => !teammate(p, q))) || shuffle(list)[0];
+  }
+  function cpuVote(p) {
+    if (bad(p)) { if (E >= 3 && rh === insideMan) return true; if (teammate(p, boss) || teammate(p, rh) || p === boss || p === rh) return true; return Math.random() < .5; }
+    if (p === boss || p === rh) return true;
+    if (fails === 2) return true;
+    return susOf(p, boss) + susOf(p, rh) * 1.3 < 1.6 + Math.random() * .6;
+  }
+  const cpuBurn = (p, three) => { const want = bad(p) ? "B" : "E"; const i = three.indexOf(want); return i >= 0 ? i : 0; };
+  function cpuPlay(p, two) {
+    if (bad(p)) { const sneaky = (p === insideMan ? E < 3 && Math.random() < .6 : E < 2 && Math.random() < .3); const want = sneaky ? "B" : "E"; return two.includes(want) ? two.indexOf(want) : 0; }
+    return two.includes("B") ? two.indexOf("B") : 0;
+  }
+  function learn(c, b0, r0) {
+    for (const p of players) if (p.cpu && p.role === "F") for (const q of [b0, r0]) if (q && q !== p) p.sus.set(q.id, (p.sus.get(q.id) || 0) + (c === "E" ? (q === r0 ? 1.5 : 1) : -0.5));
+  }
+
+  /* ---------- playing a card onto the table ---------- */
+  async function enact(c, { chaos = false } = {}) {
+    if (c === "B") B++; else E++;
+    fails = 0;
+    sfx(c === "B" ? "business" : "evidence");
+    drawTracks(c);
+    say(h("div", { class: "ij-cards" }, card(c, { size: 150, lit: true })), line(chaos ? `The top card plays itself: ${KIND[c].name}.` : `${rh.name} played ${KIND[c].name}.`, c === "B" ? "b" : "e"));
+    tellAll(`${KIND[c].name} played. Business ${B} of ${WIN_B}, Evidence ${E} of ${WIN_E}.`);
+    show(null, c === "B" ? "BUSINESS PLAYED" : "EVIDENCE PLAYED");
+    await wait(2600);
+    if (B >= WIN_B) { winner = "F"; why = "Five jobs pulled off. The Family wins!"; return; }
+    if (E >= WIN_E) { winner = "R"; why = "Six pieces of evidence. The Feds raid the club and the Rats win!"; return; }
+    if (E === 3 && c === "E") { sfx("tension"); await wait(1200); }
+    if (!chaos && c === "E") await power(powerAt(E));
+  }
+
+  async function power(pw) {
+    if (!pw || !life.alive) return;
+    if (pw === "ride") walkAway = true;
+    const [ic, name] = POWERS[pw];
+    sfx("power");
+    say(icon(ic, 90, 3), line(`${name}! ${boss.name} ${pw === "peek" ? "looks at the next three cards" : pw === "check" ? "checks one player's side" : "takes someone for a ride"}.`));
+    show(null, name.toUpperCase());
+    tellAll(`${boss.name}: ${name}.`);
+    await wait(1600);
+    while (deck.length < 3) { deck = shuffle([...deck, ...burned]); burned = []; }
+    if (pw === "peek") {
+      const top = deck.slice(0, 3);
+      if (boss.remote) await ask(boss, { q: "Stakeout: the next three cards", buttons: [{ id: "ok", label: "Got it" }], step: "peek", extra: { cards: top } });
+      else if (boss === me) { say(line("Stakeout: the next three cards, top first."), h("div", { class: "ij-cards" }, top.map((c) => card(c, { size: 110 })))); await choose([me], acts, { buttons: [{ id: "ok", label: "Got it" }] }); }
+      else await wait(1200);
+      return;
+    }
+    const list = alive().filter((q) => q !== boss);
+    let who;
+    const q = pw === "check" ? "Check the Books: whose side do you want to see?" : "Take a Ride: who goes?";
+    if (boss.cpu) { await wait(1400); who = pw === "check" ? mostSus(boss, list.filter((x) => !boss.knows.has(x.id))) || shuffle(list)[0] : bad(boss) ? shuffle(list.filter((x) => !teammate(boss, x)))[0] || shuffle(list)[0] : mostSus(boss, list); }
+    else { const id = await ask(boss, { q, buttons: list.map((x) => ({ id: x.id, label: x.name })), step: "pick", extra: { q, people: people(list), ic } , tv: [line(q)] }); who = list.find((x) => x.id === id) || list[0]; }
+    if (!life.alive) return;
+    if (pw === "check") {
+      const side = who.role === "F" ? "F" : "R";
+      boss.knows.set(who.id, side);
+      if (boss.remote) await ask(boss, { q: `${who.name} is ${side === "F" ? "Family" : "a Rat"}`, buttons: [{ id: "ok", label: "Got it" }], step: "checked", extra: { who: people([who])[0], side } });
+      else if (boss === me) { say(line(`${who.name} is ${side === "F" ? "Family" : "with the Rats"}.`, side === "F" ? "b" : "e")); await choose([me], acts, { buttons: [{ id: "ok", label: "Got it" }] }); }
+      say(line(`${boss.name} checked the books on ${who.name}.`)); await wait(1600);
+    } else {
+      who.alive = false;
+      sfx("ride");
+      say(icon("car", 90, 3), line(`${who.name} has been taken for a ride.`));
+      show(null, `${who.name} TAKEN FOR A RIDE`);
+      if (who.remote) phoneTell(who.id, { t: "ij", text: "You've been taken for a ride. You're out, so no talking!", b: B, e: E, ...secret(who) });
+      await wait(3400);
+      if (who === insideMan) { winner = "F"; why = `${who.name} was the Inside Man! The Family wins.`; }
+    }
+  }
+
+  /* ---------- the rounds ---------- */
+  drawTracks(); drawSeats();
+  // everyone looks at their role
+  sfx("role");
+  say(line("Everyone, check your phone for your secret role."));
+  R.set("ROUND 0", "CHECK YOUR ROLE", "");
+  for (const p of players) if (p.remote) phoneTell(p.id, { t: "ij", text: "", b: 0, e: 0, ...secret(p) });
+  const roleJobs = players.filter((p) => p.remote).map((p) => choose([p], null, { q: "Your secret role", buttons: [{ id: "ok", label: "Got it" }], phone: () => ({ look: "ij", step: "role", ...secret(p), b: 0, e: 0 }) }));
+  if (me) {
+    const team = [...me.knows].map(([id, r]) => `${players.find((q) => q.id === id).name} (${ROLE[r].short})`);
+    say(h("div", { class: "ij-cards" }, roleCard(me.role, 200)), line(me.role === "F" ? "You're Family. Find the Rats and keep the evidence off the table." : me.role === "I" ? "You're the Inside Man, an undercover cop. Get made Right Hand once three Evidence cards are down, or get six down." : "You're a Rat. Help the Inside Man: get Evidence on the table, or get the Inside Man made Right Hand after three."),
+      team.length ? line(`On your side: ${team.join(", ")}.`, "e") : null);
+    roleJobs.push(choose([me], acts, { buttons: [{ id: "ok", label: "Got it" }] }));
+  }
+  await Promise.all(roleJobs);
+  if (!life.alive) return;
+  let bi = Math.floor(Math.random() * players.length);
+  for (let guard = 0; guard < 80 && !winner && life.alive; guard++) {
+    round++;
+    while (!players[bi % players.length].alive) bi++;
+    boss = players[bi++ % players.length]; rh = null;
+    for (const k in marks) delete marks[k];
+    drawTracks();
+    const live = alive();
+    const eligible = live.filter((q) => q !== boss && q !== lastRH && !(live.length > 5 && q === lastBoss));
+    show(null, `${boss.name} IS THE BOSS`, `DECK ${deck.length}`);
+    say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, boss === me ? "You're the Boss. Pick your Right Hand." : "is the Boss, picking a Right Hand…")));
+    tellAll(`${boss.name} is the Boss, picking a Right Hand…`);
+    let pick;
+    if (boss.cpu) { await wait(1600); pick = cpuNominate(boss, eligible); }
+    else { const id = await ask(boss, { q: "Pick your Right Hand", buttons: eligible.map((x) => ({ id: x.id, label: x.name })), step: "pick", extra: { q: "Pick your Right Hand", people: people(eligible), ic: "fedora" }, tv: [h("div", { class: "ij-who" }, badge(boss), h("span", {}, "You're the Boss. Pick your Right Hand."))] }); pick = eligible.find((x) => x.id === id) || eligible[0]; }
+    if (!life.alive) return;
+    rh = pick;
+    sfx("nominate");
+    show(null, `${boss.name} PICKED ${rh.name} · VOTE NOW`);
+    say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, "wants"), badge(rh), h("span", {}, "as Right Hand.")), line("Everyone votes: Trust or No Trust?"));
+    tellAll(`${boss.name} wants ${rh.name} as Right Hand.`);
+
+    // vote: phones all at once, the TV player, then the computers
+    const voters = live.filter((p) => !p.cpu);
+    const res = voters.length ? await choose(voters, acts, { q: `${boss.name} wants ${rh.name} as Right Hand`, ms: party ? 60000 : 0, buttons: [{ id: "yes", label: "Trust" }, { id: "no", label: "No Trust", style: "alt" }],
+      phone: (p) => ({ look: "ij", step: "vote", ...secret(p), b: B, e: E, boss: people([boss])[0], rh: people([rh])[0] }) }) : new Map();
+    if (!life.alive) return;
+    sfx("vote");
+    const votes = new Map(live.map((p) => [p.id, p.cpu ? cpuVote(p) : res.get(p.id) !== "no"]));
+    await wait(500);
+    sfx("reveal");
+    for (const p of live) marks[p.id] = votes.get(p.id) ? "good" : "bad";
+    const yes = [...votes.values()].filter(Boolean).length, no = live.length - yes;
+    const passed = yes > live.length / 2;
+    show(null, passed ? `TRUSTED · ${yes} TO ${no}` : `NO TRUST · ${yes} TO ${no}`);
+    say(line(passed ? `Trusted, ${yes} to ${no}.` : `No trust, ${yes} to ${no}.`, passed ? "b" : "e"), h("div", { class: "ij-votes" }, live.map((p) => h("span", { class: "ij-v " + (votes.get(p.id) ? "y" : "n") }, p.name, h("b", {}, votes.get(p.id) ? "TRUST" : "NO TRUST")))));
+    await wait(900);
+    sfx(passed ? "trust" : "noTrust");
+    // the Family's computers remember who backed a bad pair, loosely
+    await wait(2200);
+    if (!passed) {
+      fails++; drawTracks();
+      if (fails >= 3) {
+        sfx("chaos");
+        while (deck.length < 1) { deck = shuffle([...burned]); burned = []; }
+        const c = deck.shift(); lastBoss = lastRH = null;
+        await enact(c, { chaos: true }); fails = 0; drawTracks();
+      }
+      continue;
+    }
+    if (E >= 3 && rh === insideMan) { winner = "R"; why = `${rh.name} was the Inside Man, now the Right Hand. The Rats win!`; break; }
+    lastBoss = boss; lastRH = rh; fails = 0; drawTracks();
+
+    // the Boss draws three and burns one
+    while (deck.length < 3) { deck = shuffle([...deck, ...burned]); burned = []; }
+    const three = deck.splice(0, 3);
+    sfx("draw"); drawTracks();
+    show(null, `${boss.name} IS BURNING A CARD`);
+    tellAll(`${boss.name} is looking at three cards…`);
+    say(h("div", { class: "ij-cards" }, three.map(() => back(96))), line(`${boss.name} looks at three cards, burns one and passes two to ${rh.name}.`));
+    let bIdx;
+    if (boss.cpu) { await wait(1800); bIdx = cpuBurn(boss, three); }
+    else if (boss.remote) { const v = await ask(boss, { q: "Burn one card", buttons: three.map((c, i) => ({ id: "c" + i, label: `Burn ${KIND[c].name}` })), step: "burn", extra: { cards: three, to: rh.name } }); bIdx = Math.max(0, Math.min(2, Number(String(v || "c0").slice(1)) || 0)); }
+    else { say(line(`Your three cards. Burn one, the other two go to ${rh.name}.`), h("div", { class: "ij-cards" }, three.map((c) => card(c, { size: 120 })))); const v = (await choose([boss], acts, { buttons: three.map((c, i) => ({ id: "c" + i, label: `Burn ${KIND[c].name}` })) })).get(boss.id); bIdx = Number(String(v || "c0").slice(1)) || 0; }
+    if (!life.alive) return;
+    burned.push(three[bIdx]);
+    const two = three.filter((_, i) => i !== bIdx);
+    sfx("burn"); drawTracks();
+    say(h("div", { class: "ij-cards" }, back(96), back(96)), line(`One card burned. Two slide across to ${rh.name}.`));
+    await wait(1400); sfx("pass");
+    show(null, `${rh.name} IS PLAYING A CARD`);
+    tellAll(`${rh.name} is choosing a card to play…`);
+
+    // the Right Hand plays one (or asks to walk away)
+    let pick2;
+    const walkBtn = walkAway ? [{ id: "walk", label: "Walk away", style: "alt" }] : [];
+    if (rh.cpu) { await wait(1800); pick2 = rh.role === "F" && walkAway && two.every((c) => c === "E") ? "walk" : cpuPlay(rh, two); }
+    else if (rh.remote) { const v = await ask(rh, { q: "Play one card", buttons: [...two.map((c, i) => ({ id: "c" + i, label: `Play ${KIND[c].name}` })), ...walkBtn], step: "play", extra: { cards: two, from: boss.name, walk: walkAway } }); pick2 = v === "walk" ? "walk" : Number(String(v || "c0").slice(1)) || 0; }
+    else { say(line(`${boss.name} passed you these. Play one.`), h("div", { class: "ij-cards" }, two.map((c) => card(c, { size: 130 })))); const v = (await choose([rh], acts, { buttons: [...two.map((c, i) => ({ id: "c" + i, label: `Play ${KIND[c].name}` })), ...walkBtn] })).get(rh.id); pick2 = v === "walk" ? "walk" : Number(String(v || "c0").slice(1)) || 0; }
+    if (!life.alive) return;
+    if (pick2 === "walk") {
+      say(line(`${rh.name} wants to walk away from both cards. ${boss.name}, agree?`));
+      show(null, `${rh.name} WANTS TO WALK AWAY`);
+      let ok;
+      if (boss.cpu) { await wait(1400); ok = boss.role === "F" && two.every((c) => c === "E"); }
+      else ok = (await ask(boss, { q: `${rh.name} wants to walk away from both cards`, buttons: [{ id: "yes", label: "Agree, bin both" }, { id: "no", label: "No, play one", style: "alt" }], step: "agree", extra: { rh: rh.name }, tv: [line(`${rh.name} wants to walk away from both cards. Agree?`)] })) === "yes";
+      if (!life.alive) return;
+      if (ok) {
+        burned.push(...two); fails++; sfx("burn"); drawTracks();
+        say(line("Both cards binned. Nothing played.")); await wait(1800);
+        if (fails >= 3) { sfx("chaos"); while (deck.length < 1) { deck = shuffle([...burned]); burned = []; } const c = deck.shift(); lastBoss = lastRH = null; await enact(c, { chaos: true }); fails = 0; drawTracks(); }
+        continue;
+      }
+      say(line(`${boss.name} said no. ${rh.name} has to play one.`));
+      if (rh.cpu) pick2 = cpuPlay(rh, two);
+      else { const v = await ask(rh, { q: "Play one card", buttons: two.map((c, i) => ({ id: "c" + i, label: `Play ${KIND[c].name}` })), step: "play", extra: { cards: two, from: boss.name, walk: false } }); pick2 = Number(String(v || "c0").slice(1)) || 0; }
+      if (!life.alive) return;
+    }
+    const c = two[pick2] || two[0];
+    burned.push(two.find((_, i) => i !== pick2) ?? two[1]);
+    learn(c, boss, rh);
+    await enact(c);
+  }
+  if (!life.alive) return;
+
+  /* ---------- the end: everyone's role revealed ---------- */
+  sfx(winner === "R" ? "ratsWin" : "familyWin");
+  const won = (p) => (winner === "R" ? bad(p) : p.role === "F");
+  for (const p of players) if (won(p)) p.score += 500 + (p.alive ? 100 : 0);
+  R.set(`ROUND ${round}`, winner === "R" ? "THE RATS WIN" : "THE FAMILY WINS", "");
+  boss = rh = null;
+  for (const p of players) marks[p.id] = won(p) ? "good" : "bad";
+  seats.replaceChildren(...players.map((p) => h("span", { class: "ij-seat" + (p.alive ? "" : " out") }, badge(p, marks[p.id], ROLE[p.role].short))));
+  say(icon(winner === "R" ? "badge" : "rose", 100, 3, winner === "R" ? "#5aa8ff" : "#ff6b6b"), line(why || (winner === "R" ? "The Rats win." : "The Family wins."), winner === "R" ? "e" : "b"),
+    line(`The Inside Man was ${insideMan.name}. ${players.filter((p) => p.role === "R").map((p) => p.name).join(" and ")} ${ratsFor(players.length) > 1 ? "were the Rats" : "was the Rat"}.`));
+  const mine = me ? (won(me) ? "good" : "bad") : "";
+  acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, winner === "R" ? "The Feds win this one." : "The Family stays in business."));
+  tellAll(`${why} The Inside Man was ${insideMan.name}.`);
+  await nextOrAuto(acts, humans, "See scores", 9000);
+  finish(ui.body, game, humans.slice(0, 8), { lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
+}

@@ -8,6 +8,7 @@ import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 import { pieceSvg } from "./lib/chesspieces.js";
 import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
+import { ijIdle } from "./phone/insidejob.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -172,6 +173,8 @@ function handle(m) {
     case "profile": me = { ...me, name: m.name, icon: m.icon }; paintMe(); break;
     case "ask": ask(m); break;
     // Your private hand (cards or dice) while you wait for your turn.
+    // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
+    case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
