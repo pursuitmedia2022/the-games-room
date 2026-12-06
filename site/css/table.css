@@ -277,3 +277,10 @@ html.fr-open body.globby .felt-deco { z-index: 185; }
 .fr-lobby .lside .fr-prow.editing .ped { display: grid; gap: 8px; flex: 1 1 0; min-width: 0; }
 .fr-lobby .lside .fr-prow.editing .fr-name { width: 100%; min-width: 0; }
 .fr-lobby .lside .fr-prow.editing .acts { display: flex; gap: 8px; }
+/* Kevin 2026-12-06: all eight subject chips on one line in the lobby on a TV or computer */
+@media (min-width: 901px) {
+  .globby .subject-row { flex-wrap: nowrap; gap: 0; justify-content: space-between; }
+  .globby .subj-pick { width: auto; flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
+  .globby .subj-pick .schip-art svg { width: clamp(58px, 4.6vw, 70px); height: clamp(58px, 4.6vw, 70px); }
+  .globby .schip-name { font-size: clamp(.66rem, .7vw, .78rem); letter-spacing: .05em; }
+}
