@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Capitalism street logos v5 + where they go</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&family=Oranienbaum&family=Instrument+Serif&family=Playfair:opsz,wdth,wght@5..1200,87.5,700&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&family=Oranienbaum&family=Instrument+Serif&family=Playfair:opsz,wdth,wght@5..1200,87.5,700&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Six+Caps&family=Antonio:wght@700&family=Big+Shoulders+Display:wght@800&family=League+Gothic&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@1&family=Italiana&family=Abril+Fatface&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -49,8 +49,8 @@ const tagline = (t, x, y, w) => `<text x="${x}" y="${y}" font-family="Open Sans"
 /* v4 lockups, 440 x 200. Icon in x 0-150, words in x 166-436. g = gold fill id. */
 /* v5 (Kevin: simpler, flat, not all gold, ONE text size per logo). 440 x 170: flat icon in a 130 box on the left,
    name lines all the same size from x 150 (fitted to 286 wide), one small tagline under them. */
-const FONTS = ["Limelight", "Bodoni Moda", "Alfa Slab One", "Cinzel", "Monoton", "Open Sans"];
-await Promise.all(FONTS.map((f) => document.fonts.load(`40px "${f}"`))); await document.fonts.ready;
+const FONTS = ["Limelight", "Bodoni Moda", "Alfa Slab One", "Cinzel", "Monoton", "Open Sans", "Six Caps", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Italiana", "Abril Fatface"];
+await Promise.all(FONTS.map((f) => document.fonts.load(`40px "${f}"`))); await Promise.all(["italic 700 40px 'Playfair Display'", "italic 600 40px 'Cormorant Garamond'", "italic 400 40px 'DM Serif Display'", "700 40px 'Antonio'", "800 40px 'Big Shoulders Display'", "40px 'League Gothic'", "40px 'Oranienbaum'"].map((f) => document.fonts.load(f))); await document.fonts.ready;
 const cvs = document.createElement("canvas").getContext("2d");
 const CREAM = "#f4ecd8", GOLDF = "#e2c07f";
 const LOGOS = {
@@ -73,8 +73,8 @@ const LOGOS = {
 };
 const NAMES = Object.keys(LOGOS);
 const W = 286, GAP = 16;
-function logo(n) {
-  const L = LOGOS[n], st = L.style || "normal", wt = L.weight || 400;
+function logo(n, over = null) {
+  const L = over ? { ...LOGOS[n], ...over } : LOGOS[n], st = L.style || "normal", wt = L.weight || 400;
   cvs.font = `${st} ${wt} 100px "${L.font}"`;
   const widest = Math.max(...L.lines.map((t) => cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * 100 * L.wordgap : 0)));
   const s = Math.min(L.max, W / widest * 100), gap = s * 1.06, n2 = L.lines.length;
@@ -135,21 +135,27 @@ if (v === "sheet") {
   html += `<div class="bwrap">${boardSvg({ own: {}, hot: land ? i : -1 })}<div class="bcen">${cen}</div></div>
   <div class="side"><div class="lbl" style="font-size:18px">${land ? "ANN ROLLED" : "ANN'S TURN"}</div>
   <div class="hint" style="margin-top:40px">${land ? "When Ann lands on a street, its logo fades in where the welcome sign sits, with the deed under it. It fades back to the welcome sign when the turn ends." : "Normal turn: the welcome sign in the middle of the board."}</div></div>`;
+} else if (v === "velvet") {
+  const OPT = [["A  Six Caps (like Briqusion)", { font: "Six Caps", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"], max: 70 }], ["B  Playfair Display italic", { font: "Playfair Display", style: "italic", weight: 700 }],
+    ["C  Cormorant Garamond italic", { font: "Cormorant Garamond", style: "italic", weight: 600 }], ["D  DM Serif Display italic", { font: "DM Serif Display", style: "italic", weight: 400 }],
+    ["E  Italiana", { font: "Italiana", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"] }], ["F  Abril Fatface", { font: "Abril Fatface", style: "normal", weight: 400, lines: ["VELVET ROPE", "ROW"] }]];
+  html += `<div style="position:absolute;left:52px;top:100px" class="lbl">Velvet Rope Row · lettering options</div>
+  <div class="sheet" style="grid-template-columns:repeat(3,1fr);top:140px">${OPT.map(([l, o]) => `<div class="tile" style="height:340px;display:grid;grid-template-rows:auto 1fr;padding:22px 26px"><div class="lbl" style="font-size:12px">${l}</div><div class="lg" style="height:150px;width:100%;align-self:center">${logo("Velvet Rope Row", o)}</div></div>`).join("")}</div>`;
 } else if (v === "auction") {
   /* Kevin: top bid + leader's badge on an auction paddle that rises from the bottom; going once sits above the bidder list. */
-  const PF = { bodoni: "font:700 90px/1.02 'Bodoni Moda';font-variation-settings:'opsz' 20", oran: "font:400 136px/1 'Oranienbaum'", instr: "font:400 136px/1 'Instrument Serif'", playfair: "font:700 116px/1 'Playfair';font-stretch:87.5%;font-variation-settings:'wdth' 87.5,'opsz' 40", corm: "font:700 128px/1 'Cormorant Garamond'" };
+  const PF = { bodoni: "font:700 90px/1.02 'Bodoni Moda';font-variation-settings:'opsz' 20", oran: "font:400 112px/1 'Oranienbaum'", sixcaps: "font:400 150px/.92 'Six Caps'", antonio: "font:700 100px/1 'Antonio'", bigsh: "font:800 108px/1 'Big Shoulders Display'", league: "font:400 124px/1 'League Gothic'", instr: "font:400 136px/1 'Instrument Serif'", playfair: "font:700 116px/1 'Playfair';font-stretch:87.5%;font-variation-settings:'wdth' 87.5,'opsz' 40", corm: "font:700 128px/1 'Cormorant Garamond'" };
   const PW = 380, PH = 470, HH = 330, R = 28, NW = 58;
   const shape = `M${R} 0 H${PW - R} Q${PW} 0 ${PW} ${R} V${HH - R} Q${PW} ${HH} ${PW - R} ${HH} H${PW / 2 + NW / 2 + 34} Q${PW / 2 + NW / 2} ${HH} ${PW / 2 + NW / 2} ${HH + 40} V${PH + 40} H${PW / 2 - NW / 2} V${HH + 40} Q${PW / 2 - NW / 2} ${HH} ${PW / 2 - NW / 2 - 34} ${HH} H${R} Q0 ${HH} 0 ${HH - R} V${R} Q0 0 ${R} 0 Z`;
   const paddle = `<div style="position:absolute;left:${780 - PW / 2 + 2}px;width:${PW}px;top:${900 - PH}px;height:${PH}px;transform-origin:50% 100%;rotate:-7deg" id="pad"><div id="padSway" style="position:absolute;inset:0;transform-origin:50% 100%">
       <svg viewBox="0 0 ${PW} ${PH}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 30px rgba(0,0,0,.5))"><defs><linearGradient id="ivp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset=".6" stop-color="#f1e6cb"/><stop offset="1" stop-color="#e4d5b2"/></linearGradient></defs><path d="${shape}" fill="url(#ivp)"/></svg>
-      <div style="position:absolute;left:0;right:0;top:0;height:${HH}px;display:grid;align-content:center;justify-items:center;gap:4px">
-        <div style="font:600 24px 'Bodoni Moda';font-variation-settings:'opsz' 20;letter-spacing:.32em;padding-left:.32em;color:#6b4a1c">TOP BID</div>
+      <div style="position:absolute;left:46px;right:46px;top:44px;height:${HH - 88}px;display:grid;align-content:center;justify-items:center;gap:2px">
+        <div style="font:700 17px 'Open Sans';letter-spacing:.34em;padding-left:.34em;color:#a8802f;margin-bottom:2px">TOP BID</div>
         <div id="padAmt" style="${PF[q.get("pf") || "oran"]};color:#1a130a">$240K</div>
-        <div id="padChip" style="width:96px;height:96px;margin-top:10px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))">${chipEl(P[1]).outerHTML}</div></div></div></div>`;
+        <div id="padChip" style="width:84px;height:84px;margin-top:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))">${chipEl(P[1]).outerHTML}</div></div></div></div>`;
   html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:start;padding:0 20px">
     <div class="deed" style="margin-top:110px">${deed(N)}</div>
-    <div style="text-align:center;min-width:0"><div class="lg" style="height:215px;width:100%;margin:40px auto 0">${logo(N)}</div></div>
-    <div style="display:grid;gap:14px;margin-top:110px"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px">${ring(8)}<span style="font:800 26px 'Open Sans';letter-spacing:.3em">GOING ONCE…</span></div>
+    <div style="text-align:center;min-width:0"><div class="lg" style="height:172px;width:100%;margin:56px auto 0">${logo(N)}</div></div>
+    <div style="display:grid;gap:14px;margin-top:110px"><div style="display:flex;align-items:center;gap:18px;margin-bottom:14px"><span style="font:800 26px 'Open Sans';letter-spacing:.3em">GOING ONCE…</span>${ring(8)}</div>
       <div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>${paddle}`;
 } else if (v === "trade") {
   const A = "Pawnshop Parade", Bn = "Velvet Rope Row";
