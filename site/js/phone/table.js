@@ -6,6 +6,7 @@ import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 import { iconEl } from "../lib/players.js";
 import { C3_LOOKS } from "./classic3.js";
 import { ij } from "./insidejob.js";
+import { pn } from "./phony.js";
 import { cap } from "./capitalism.js";
 
 const felt = (on) => { document.body.classList.toggle("on-felt", on); delete document.body.dataset.felt; };
@@ -437,6 +438,6 @@ function tos(m, ctx) {
     note("Swipe the card up to answer, or tip the glass to drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ij, cap };
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ij, cap, pn };
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); } : null; }
 export { felt };

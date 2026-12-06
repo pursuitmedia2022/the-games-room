@@ -1,0 +1,88 @@
+// Phony: plays it pass-the-remote on the TV (3 to 8 players), then with a TV and three phones
+// through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
+// Usage: node tests/phony.mjs http://127.0.0.1:8787 [shots-dir] [rounds]
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+const base = process.argv[2] || "http://127.0.0.1:8787";
+const shots = process.argv[3];
+
+const RUNS = +(process.argv[4] || 2);
+const SPEED = 5;
+const browser = await chromium.launch();
+const errors = [];
+const setup = (ctx) => ctx.addInitScript((speed) => {
+  const realNow = performance.now.bind(performance), start = realNow();
+  performance.now = () => start + (realNow() - start) * speed;
+  const st = window.setTimeout, si = window.setInterval;
+  window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
+  window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
+}, SPEED);
+const watch = (page, who) => {
+  page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`));
+  page.on("console", (m) => { if (/^PN /.test(m.text()) && process.env.DEBUG) console.log(who, m.text()); }); page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`));
+};
+const tvCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+await setup(tvCtx);
+const tv = await tvCtx.newPage();
+watch(tv, "TV");
+const rnd = (n) => Math.floor(Math.random() * n);
+const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.nth(rnd(n)).click({ timeout: 800 }).catch(() => {}); return n; };
+
+async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) {
+  await tv.goto(`${base}/`); await tv.goto(`${base}/#/${id}`);
+  await tv.getByRole("button", { name: "Start" }).click();
+  const t0 = Date.now();
+  let shot = 0;
+  while (Date.now() - t0 < limit) {
+    if (await tv.locator(".result").count()) break;
+    if (shots && shot < +(process.env.SHOTS || 2) && Date.now() - t0 > 3000 + shot * +(process.env.EVERY || 15000)) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
+    await step();
+    const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores|Final scores)/ });
+    if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
+    await tv.waitForTimeout(60);
+  }
+  const done = await tv.locator(".result").count();
+  console.log(`${label.padEnd(6)} ${id.padEnd(10)} ${done ? "finished" : "DID NOT FINISH"} in ${Math.round((Date.now() - t0) / 1000)}s`);
+  if (!done) { errors.push(`${label} ${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/${label}-${id}-stuck.png` }); }
+}
+
+// Solo on the TV: click any button the game offers.
+const soloStep = async () => { await clickAny(tv.locator("main .tg-actions button:not([disabled]), main .lobby-start")); };
+if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("phony", "solo", soloStep);
+
+// Party: a TV and two phones.
+await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
+await tv.getByRole("button", { name: /Open a room/ }).click();
+const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
+const phones = [];
+for (const name of ["Ann", "Bea", "Cal"]) {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  await setup(ctx);
+  const ph = await ctx.newPage();
+  watch(ph, name);
+  await ph.goto(`${base}/play?code=${code}`);
+  await ph.locator(".name-input").fill(name);
+  await ph.getByRole("button", { name: "Join" }).click();
+  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  phones.push(ph);
+}
+await tv.keyboard.press("Escape");
+const phoneShot = {};
+async function phoneTurn(ph, i) {
+  const pad = (s) => ph.locator("#pad " + s);
+  const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
+  if (!(await pad(".pn-p").count())) return;
+  if (!(await pad(".c3p-btn, .pn-pword").count())) { if (i === 0) await snap("idle"); return; }
+  const kind = (await pad(".ij-plist").count()) ? "vote" : (await pad(".pn-pword").count()) ? "guess" : (await pad(".pn-card.phony").count()) ? "phony" : (await pad(".pn-card").count()) ? "card" : "other";
+  await snap(kind + "-" + ((await pad(".c3p-btn").first().textContent().catch(() => "")) || "").replace(/\W+/g, "-"));
+  if (kind === "vote") await clickAny(pad(".ij-pick"));
+  if (kind === "guess") return clickAny(pad(".pn-pword"));
+  const go = pad(".c3p-btn.gold:not([disabled])");
+  if (await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
+}
+for (let r = 0; r < RUNS; r++) await playOn("phony", "party", async () => { await Promise.all(phones.map(phoneTurn)); });
+await browser.close();
+if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
+console.log("Phony passed pass-the-remote and with phones.");

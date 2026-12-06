@@ -3,7 +3,7 @@
 export const HUBS = [
   { id: "party", players: "1–8", name: "Party Games", rank: "K", suit: "♥", logo: "/brand/hubs/party-games.svg", emblem: "party",
     blurb: "Quick-fire trivia and game-show fun for friends and family.",
-    games: ["final-reel", "one-take", "picture-this", "lie-detector", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder", "inside-job", "doodle-duel"] },
+    games: ["final-reel", "one-take", "picture-this", "lie-detector", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder", "inside-job", "phony", "doodle-duel"] },
   { id: "classic", players: "1–6", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
     blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
     games: ["chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "capitalism"],
