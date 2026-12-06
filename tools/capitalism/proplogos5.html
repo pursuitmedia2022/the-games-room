@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Capitalism street logos v5 + where they go</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500;1,6..96,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&family=Oranienbaum&family=Instrument+Serif&family=Playfair:opsz,wdth,wght@5..1200,87.5,700&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/theme.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -31,6 +31,9 @@ body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-seri
 .fade{opacity:.35}
 .fadein{animation:none}
 @keyframes padUp{from{transform:translateY(110%)}to{transform:none}}
+@keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.4deg}}
+#padChip .pchip,#padChip svg{width:100%;height:100%;display:block}
+#padSway{animation:sway 2.6s ease-in-out infinite}
 </style></head><body>
 <script type="module">
 import { SPACES, DISTRICTS, rents, money, floorCost, FLOOR_LABEL, boardSvg, setTile, setFrame, setBoardShape } from "/js/lib/capart.js";
@@ -134,14 +137,15 @@ if (v === "sheet") {
   <div class="hint" style="margin-top:40px">${land ? "When Ann lands on a street, its logo fades in where the welcome sign sits, with the deed under it. It fades back to the welcome sign when the turn ends." : "Normal turn: the welcome sign in the middle of the board."}</div></div>`;
 } else if (v === "auction") {
   /* Kevin: top bid + leader's badge on an auction paddle that rises from the bottom; going once sits above the bidder list. */
+  const PF = { bodoni: "font:700 90px/1.02 'Bodoni Moda';font-variation-settings:'opsz' 20", oran: "font:400 136px/1 'Oranienbaum'", instr: "font:400 136px/1 'Instrument Serif'", playfair: "font:700 116px/1 'Playfair';font-stretch:87.5%;font-variation-settings:'wdth' 87.5,'opsz' 40", corm: "font:700 128px/1 'Cormorant Garamond'" };
   const PW = 380, PH = 470, HH = 330, R = 28, NW = 58;
   const shape = `M${R} 0 H${PW - R} Q${PW} 0 ${PW} ${R} V${HH - R} Q${PW} ${HH} ${PW - R} ${HH} H${PW / 2 + NW / 2 + 34} Q${PW / 2 + NW / 2} ${HH} ${PW / 2 + NW / 2} ${HH + 40} V${PH + 40} H${PW / 2 - NW / 2} V${HH + 40} Q${PW / 2 - NW / 2} ${HH} ${PW / 2 - NW / 2 - 34} ${HH} H${R} Q0 ${HH} 0 ${HH - R} V${R} Q0 0 ${R} 0 Z`;
-  const paddle = `<div style="position:absolute;left:${780 - PW / 2 + 2}px;width:${PW}px;top:${900 - PH}px;height:${PH}px;rotate:-7deg;transform-origin:50% 100%;animation:padUp .6s cubic-bezier(.2,1.3,.4,1) both">
+  const paddle = `<div style="position:absolute;left:${780 - PW / 2 + 2}px;width:${PW}px;top:${900 - PH}px;height:${PH}px;transform-origin:50% 100%;rotate:-7deg" id="pad"><div id="padSway" style="position:absolute;inset:0;transform-origin:50% 100%">
       <svg viewBox="0 0 ${PW} ${PH}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 30px rgba(0,0,0,.5))"><defs><linearGradient id="ivp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset=".6" stop-color="#f1e6cb"/><stop offset="1" stop-color="#e4d5b2"/></linearGradient></defs><path d="${shape}" fill="url(#ivp)"/></svg>
       <div style="position:absolute;left:0;right:0;top:0;height:${HH}px;display:grid;align-content:center;justify-items:center;gap:4px">
         <div style="font:600 24px 'Bodoni Moda';font-variation-settings:'opsz' 20;letter-spacing:.32em;padding-left:.32em;color:#6b4a1c">TOP BID</div>
-        <div style="font:700 90px/1.02 'Bodoni Moda';font-variation-settings:'opsz' 20;color:#1a130a">$240K</div>
-        <div style="margin-top:12px">${cap(P[1], "", "on").replace('class="cap on"', 'class="cap on" style="background:#14110c"')}</div></div></div>`;
+        <div id="padAmt" style="${PF[q.get("pf") || "oran"]};color:#1a130a">$240K</div>
+        <div id="padChip" style="width:96px;height:96px;margin-top:10px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))">${chipEl(P[1]).outerHTML}</div></div></div></div>`;
   html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:start;padding:0 20px">
     <div class="deed" style="margin-top:110px">${deed(N)}</div>
     <div style="text-align:center;min-width:0"><div class="lg" style="height:215px;width:100%;margin:40px auto 0">${logo(N)}</div></div>
@@ -159,4 +163,20 @@ if (v === "sheet") {
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:18px;border-top:1px solid rgba(226,192,127,.3);padding-top:12px">${ring(16, 30)}<div><div class="lbl">Bea is deciding</div><div style="margin-top:10px;display:flex;gap:10px"><span class="pill">ACCEPT</span><span class="pill">COUNTER</span><span class="pill">DECLINE</span></div></div></div></div>`;
 }
 document.body.insertAdjacentHTML("beforeend", html);
+/* Paddle animation: springs up, sways gently; each new top bid drops it, swaps amount + chip, springs back up. */
+const pad = document.getElementById("pad");
+if (pad) {
+  const up = () => pad.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 720, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
+  const down = () => pad.animate([{ transform: "none" }, { transform: "translateY(-3%)", offset: .25 }, { transform: "translateY(110%)" }], { duration: 300, easing: "ease-in", fill: "both" }).finished;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rows = [...document.querySelectorAll(".cap")].filter((c) => c.closest("#pad") == null && c.querySelector("small"));
+  const setRow = (who, amt) => rows.forEach((r) => { const n = r.querySelector("b").textContent, sm = r.querySelector("small");
+    if (n === "Tiffany Trustfund") return;
+    if (n === who.name) { sm.textContent = `${amt} · leading`; r.classList.add("on"); } else { r.classList.remove("on"); sm.textContent = sm.textContent.replace(" · leading", ""); } });
+  const bid = async (p, amt) => { await down(); document.getElementById("padAmt").textContent = amt; document.getElementById("padChip").innerHTML = chipEl(p).outerHTML; setRow(p, amt); up(); };
+  pad.style.transform = "translateY(110%)";
+  (async () => { if (q.get("anim") !== "1") { pad.style.transform = ""; return; }
+    document.getElementById("padAmt").textContent = "$230K"; document.getElementById("padChip").innerHTML = chipEl(P[0]).outerHTML; setRow(P[0], "$230K");
+    await sleep(600); up(); await sleep(2600); await bid(P[1], "$240K"); await sleep(2400); await bid(P[3], "$260K"); await sleep(2400); await bid(P[1], "$280K"); })();
+}
 </script></body></html>
