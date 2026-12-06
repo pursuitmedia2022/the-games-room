@@ -88,7 +88,16 @@ const ICON = {
   palm: `<path d="M0 16 q2 -14 -2 -24 M-2 -8 q-10 -6 -16 2 M-2 -8 q8 -8 16 -2 M-2 -8 q-4 -10 -12 -10 M-2 -8 q6 -10 12 -8"/><path d="M-14 16 h26"/>`,
   hall: `<path d="M-16 -6 l16 -10 l16 10 z M-12 -4 v14 M-4 -4 v14 M4 -4 v14 M12 -4 v14 M-17 12 h34"/>`,
   glass: `<circle cx="-3" cy="-3" r="10"/><path d="M4 4 l11 11"/>`,
+  // street logos (concept 2026-12-06)
+  pawn: `<path d="M-15 -17 h30 M0 -17 v6 M-9 -11 h18 M-9 -11 v5 M9 -11 v5 M0 -11 v15"/><circle cx="-9" cy="-1" r="5"/><circle cx="9" cy="-1" r="5"/><circle cx="0" cy="10" r="5"/>`,
+  vape: `<g transform="rotate(-35)"><rect x="-16" y="-3.5" width="22" height="7" rx="3.5"/><path d="M6 -2 h5 v4 h-5"/></g><path d="M6 -12 q1 -5 6 -4 q3 -4 7 -1 q5 0 3 5 z"/>`,
+  rope: `<path d="M-12 -10 V14 M12 -10 V14 M-17 14 h10 M7 14 h10 M-12 -6 q12 14 24 0"/><circle cx="-12" cy="-13" r="3"/><circle cx="12" cy="-13" r="3"/>`,
+  chute: `<path d="M-17 -5 q17 -22 34 0 q-4.25 -4 -8.5 0 q-4.25 -4 -8.5 0 q-4.25 -4 -8.5 0 q-4.25 -4 -8.5 0 M-17 -5 l11 15 M17 -5 l-11 15 M0 -5 v15"/><rect x="-7" y="10" width="14" height="9" rx="1.5"/><path d="M-2.5 10 v-2.5 h5 v2.5"/>`,
+  spire: `<path d="M0 -19 l3.5 8 v27 h-7 v-27 z M-3.5 -3 h7 M-3.5 5 h7 M-12 16 v-13 h6 v13 M6 16 v-9 h7 v9 M-16 16 h32"/>`,
 };
+export const STREET_LOGO = { "Pawnshop Parade": "pawn", "Vape Street": "vape", "Velvet Rope Row": "rope", "Golden Parachute Place": "chute", "Ego Spire": "spire" };
+export let LOGOS = false; // street logos on tiles and deeds (concept)
+export const setLogos = (on) => { LOGOS = on; };
 export const icon = (k, x, y, s = 1, sw = 2) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${GOLD}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;");
 export const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-family="${o.f || "Open Sans, sans-serif"}" font-weight="${o.w || 600}" font-size="${o.s || 12}" fill="${o.c || "#f7f3ea"}"${o.ls ? ` letter-spacing="${o.ls}"` : ""}${o.op ? ` opacity="${o.op}"` : ""}>${esc(t)}</text>`;
@@ -180,9 +189,11 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
     }
     const tx = side === "right" ? x + 22 + (w - 30) / 2 - 4 : side === "left" ? x + (w - 20) / 2 : cx;
     const lines = wrap(s.name, sideways ? 14 : 11);
-    const ty = side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4;
+    const lg = LOGOS && STREET_LOGO[s.name];
+    const ty = (side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4) + (lg && sideways ? 14 : 0);
     lines.forEach((l, j) => g += T(tx, ty + j * 14, l, { s: 11.5, w: 700 }));
     const py = sideways ? ty + lines.length * 14 + 1 : side === "top" ? y + h - 26 : y + h - 12;
+    if (lg) g += sideways ? icon(lg, tx, ty - 30, .6, 2.6) : icon(lg, cx, (ty + (lines.length - 1) * 14 + 4 + py - 11) / 2, lines.length > 2 ? .42 : .6, 2.6);
     g += T(tx, py, o && o.pledged ? "PLEDGED" : money(s.price), { s: o && o.pledged ? 9.5 : 11, w: 700, c: o && o.pledged ? "#ff8d8d" : GOLD, ls: o && o.pledged ? ".12em" : "" });
     const f = (o && o.floors) || 0;
     if (f === 4) g += `<path d="M${tx - 5} ${sideways ? y + h - 7 : side === "top" ? y + 70 : y + 76} v-10 l3 -3 v-5 h4 v5 l3 3 v10z" fill="url(#capgd)"/>`;
@@ -224,7 +235,9 @@ export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
     g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 274, "Rent grows with every Big you own", { s: 11.5, w: 600, op: .8 });
   } else {
     const d = DISTRICTS[st.d], r = rents(st.price);
-    g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + T(w / 2, 32, d.n.toUpperCase(), { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 13 : 15, w: 800, c: "#140f08", ls: ".14em" });
+    const lg = LOGOS && STREET_LOGO[st.name];
+    if (lg) { g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + icon(lg, 38, 39, .78, 2.4).replace(`stroke="${GOLD}"`, 'stroke="#140f08"') + T(w / 2 + 14, 32, d.n.toUpperCase(), { s: 10, w: 800, c: "#140f08", ls: ".22em" }) + T(w / 2 + 16, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 10 : st.name.length > 14 ? 12 : 14, w: 800, c: "#140f08", ls: st.name.length > 18 ? ".04em" : ".1em" }); }
+    else g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + T(w / 2, 32, d.n.toUpperCase(), { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 13 : 15, w: 800, c: "#140f08", ls: ".14em" });
     r.forEach((v, j) => { const yy = 96 + j * 30, on = j === rentOn;
       if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
       g += T(24, yy, FLOOR_LABEL[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(v), { a: "end", s: 13.5, w: 800, c: GOLD }); });

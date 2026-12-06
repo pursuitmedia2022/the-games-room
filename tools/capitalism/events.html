@@ -65,10 +65,11 @@ background:radial-gradient(ellipse 120% 80% at 50% 35%,#1a5f3d,#0e3b25 60%,#0419
 .head{font:800 92px/1 "Open Sans";letter-spacing:.02em;text-transform:uppercase;color:#fff}
 </style></head><body>
 <script type="module">
-import { SPACES, DISTRICTS, deedSvg, boardSvg, money, setTile, setFrame } from "/js/lib/capart.js";
+import { SPACES, DISTRICTS, deedSvg, boardSvg, money, setTile, setFrame, setLogos, icon, STREET_LOGO } from "/js/lib/capart.js";
 import { chipEl, ICONS } from "/js/lib/players.js";
 setTile("tint"); setFrame(false);
 const q = new URLSearchParams(location.search), v = q.get("s") || "buy";
+if (q.get("logos")) setLogos(true);
 const P = [["Ann", "--p1", 3], ["Bea", "--p2", 9], ["Tiffany Trustfund", "--p6", 1], ["Rex Leverage", "--p7", 5]].map(([name, color, k], i) => ({ id: "p" + i, name, color, icon: ICONS[k].id }));
 const chip = (p) => chipEl(p).outerHTML;
 const cap = (p, sub = "", cls = "") => `<span class="cap ${cls}">${chip(p)}<span><b>${p.name}</b>${sub ? `<small>${sub}</small>` : ""}</span></span>`;
@@ -77,32 +78,34 @@ const own = { 1: { by: "p1" }, 4: { by: "p0" }, 5: { by: "p2" }, 13: { by: "p1" 
 const colorOf = (id) => `var(${P.find((p) => p.id === id).color})`;
 const top = `<div class="top"><span>THE <b>GAMES ROOM</b></span><i>CAPITALISM</i></div>`;
 const ghost = `<div class="ghost">${boardSvg({ own, colorOf })}</div>`;
-const I = SPACES.findIndex((s) => s.name === "Bonus Plaza");
+const I = SPACES.findIndex((s) => s.name === (q.get("st") || "Bonus Plaza"));
+const NM = SPACES[I].name, PR = money(SPACES[I].price);
+const bigLogo = (k, sz = 120, col = "#e2c07f", sw = 2) => `<svg width="${sz}" height="${sz}" viewBox="-24 -24 48 48">${icon(k, 0, 0, 1, sw).replace('stroke="#e2c07f"', `stroke="${col}"`)}</svg>`;
 const strip = SPACES.findIndex((s) => s.name === "Velvet Rope Row"), strip2 = SPACES.findIndex((s) => s.name === "Hangover Square"), walk = SPACES.findIndex((s) => s.name === "Walk of Shame");
 const d = (i) => DISTRICTS[SPACES[i].d];
 let html = "";
 if (v === "buy" || v === "sold") {
   html = `${top}${ghost}<div class="stage" style="grid-template-columns:520px 1fr;gap:80px;align-items:center;padding:0 60px">
     <div style="position:relative;height:690px;display:grid;place-items:center"><div class="deed" style="height:690px">${deedSvg(I)}</div>
-    ${v === "sold" ? `<div class="stamp"><b>SOLD</b><small>TO ANN · $180K</small></div>` : ""}</div>
+    ${v === "sold" ? `<div class="stamp"><b>SOLD</b><small>TO ANN · ${PR}</small></div>` : ""}</div>
     <div>
       <div class="lbl">${v === "sold" ? "Signed, sealed, gentrified" : "For sale · nobody owns it yet"}</div>
-      <div class="big" style="margin:14px 0 8px">Bonus Plaza</div>
-      <div class="lbl" style="color:${d(I).c}">${d(I).n} · Bea owns 1 of 3</div>
+      <div style="display:flex;align-items:center;gap:26px;margin:14px 0 8px">${STREET_LOGO[NM] && q.get("logos") ? bigLogo(STREET_LOGO[NM], 96, "#f6dc9c", 1.8) : ""}<div class="big">${NM}</div></div>
+      <div class="lbl" style="color:${d(I).c}">${d(I).n} · Bea owns 1 of ${SPACES.filter((x) => x.d === SPACES[I].d).length}</div>
       <div class="rule"></div>
-      <div style="margin-bottom:22px">${cap(P[0], v === "sold" ? "$1,060K" : "$1,240K", "on")}</div>
-      ${v === "sold" ? "" : '<div class="row"><span>Price</span><b>$180K</b></div>'}
-      <div class="row"><span>${v === "sold" ? "Ann paid" : "Ann's cash after"}</span><b>${v === "sold" ? "$180K" : "$1,060K"}</b></div>
-      <div class="row"><span>Rent, bare land</span><b>$18K</b></div>
+      <div style="margin-bottom:22px">${cap(P[0], v === "sold" ? money(1240 - SPACES[I].price) : "$1,240K", "on")}</div>
+      ${v === "sold" ? "" : `<div class="row"><span>Price</span><b>${PR}</b></div>`}
+      <div class="row"><span>${v === "sold" ? "Ann paid" : "Ann's cash after"}</span><b>${v === "sold" ? PR : money(1240 - SPACES[I].price)}</b></div>
+      <div class="row"><span>Rent, bare land</span><b>${money(SPACES[I].price / 10)}</b></div>
       <div style="margin-top:34px" class="wait">${v === "sold"
-        ? `<span class="hint">Ann now owns 2 of 3 in <b class="gold">The Square Mile</b>. One more and the rent doubles.</span>`
-        : `${ring(14)}<div><div class="lbl">Ann is deciding</div><div style="margin-top:12px;display:flex;gap:12px"><span class="pill lit">BUY IT · $180K</span><span class="pill">AUCTION IT</span></div></div>`}</div>
+        ? `<span class="hint">Ann now owns 2 of 3 in <b class="gold">${d(I).n}</b>. One more and the rent doubles.</span>`
+        : `${ring(14)}<div><div class="lbl">Ann is deciding</div><div style="margin-top:12px;display:flex;gap:12px"><span class="pill lit">BUY IT · ${PR}</span><span class="pill">AUCTION IT</span></div></div>`}</div>
     </div></div>`;
 } else if (v === "auction") {
   html = `${top}${ghost}<div class="stage" style="grid-template-columns:400px 1fr 440px;gap:60px;align-items:center;padding:0 30px">
     <div class="deed" style="height:530px">${deedSvg(I)}</div>
     <div style="text-align:center">
-      <div class="lbl">Bidding war · Bonus Plaza</div>
+      <div class="lbl">Bidding war · ${NM}</div>
       <div style="font:700 150px/1 'Open Sans';color:#f6dc9c;margin:20px 0 10px;letter-spacing:-.01em">$240K</div>
       <div class="lbl" style="margin-bottom:22px">Top bid</div>
       ${cap(P[1], "", "on")}
@@ -142,6 +145,14 @@ if (v === "buy" || v === "sold") {
       <span class="hint">That gives Ann all of <b style="color:${d(walk).c}">The Strip</b>. Rents double.</span>
       <div class="wait">${ring(16, 30)}<div><div class="lbl">Bea is deciding</div><div style="margin-top:10px;display:flex;gap:10px"><span class="pill">ACCEPT</span><span class="pill">COUNTER</span><span class="pill">DECLINE</span></div></div></div>
     </div></div>`;
+} else if (v === "sheet") {
+  const items = Object.entries(STREET_LOGO).map(([n, k]) => { const i = SPACES.findIndex((x) => x.name === n), c = d(i).c;
+    return `<div style="display:grid;justify-items:center;gap:18px">
+      <div style="width:210px;height:210px;border-radius:22px;background:#0d0c0d;border:2px solid rgba(226,192,127,.6);display:grid;place-items:center">${bigLogo(k, 150, "#e2c07f", 1.6)}</div>
+      <div style="width:210px;height:96px;border-radius:14px;background:${c};display:flex;align-items:center;gap:12px;padding:0 16px">${bigLogo(k, 62, "#140f08", 2.4)}<span style="font:800 13px 'Open Sans';letter-spacing:.14em;color:#140f08;text-transform:uppercase;line-height:1.3">${n}</span></div>
+      <div class="lbl" style="font-size:12px;color:${c}">${d(i).n}</div></div>`; }).join("");
+  html = `${top}<div class="stage" style="grid-template-rows:auto 1fr;gap:30px;justify-items:center;padding-top:20px"><div style="text-align:center"><div class="lbl">Street logos · first five</div><div class="hint" style="margin-top:10px">Thin gold line, same weight as the board's corner icons. Top: on black. Bottom: printed on the district colour.</div></div>
+    <div style="display:flex;gap:44px;align-items:start">${items}</div></div>`;
 } else if (v === "phones") {
   document.body.classList.add("ph");
   const st = (i, sel, extra = "") => `<div class="st${sel ? " sel" : ""}" style="--c:${SPACES[i].kind === "st" ? d(i).c : "#e2c07f"}">${SPACES[i].name}${extra}<span class="bx">${sel ? "✓" : ""}</span></div>`;
