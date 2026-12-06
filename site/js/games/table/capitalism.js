@@ -146,7 +146,7 @@ export default async function play(root, game) {
   const logoEl = (name) => { const d = h("div", { class: "cap-logo" }); d.innerHTML = streetLogo(name); return d; };
   const showCards = (cards, cap = "", logo = null) => {
     center.classList.toggle("has-logo", !!(logo && hasLogo(logo)));
-    center.replaceChildren(logo && hasLogo(logo) ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, "Welcome to Greedwich"), h("div", { class: "cap-pop" }, "POPULATION: FALLING · RENTS: RISING")),
+    center.replaceChildren(logo && hasLogo(logo) ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, h("span", {}, "Welcome to"), " ", h("span", {}, "Greedwich")), h("div", { class: "cap-pop" }, h("span", {}, "POPULATION: FALLING"), h("i", {}, " · "), h("span", {}, "RENTS: RISING"))),
       h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
       ...(cap ? [h("div", { class: "cap-caption" }, cap)] : []));
   };

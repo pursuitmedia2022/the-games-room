@@ -366,3 +366,13 @@ body:has(.cap-wrap) main { max-width: none !important; }
 }
 .cap-stack .cap-worth { margin-top: 14px; }
 .cap-acts .mq:not(:disabled):hover { transform: none; }
+/* Kevin: on a phone held upright the welcome sign is two lines, same size, and the tagline two lines under it (A). */
+.cap-pop i { font-style: normal; }
+.cap-stack .cap-script > span, .cap-stack .cap-pop > span { display: block; }
+.cap-stack .cap-pop > i, .cap-stack .cap-script { font-size: 0; }
+.cap-stack .cap-script > span { font-size: min(calc(var(--bh) * .12), calc(var(--bw) * .09)); line-height: .95; }
+.cap-stack .cap-pop { line-height: 1.9; margin-top: .4em; }
+.cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .022)); }
+.cap-stack .cap-pop > i { display: none; }
+.cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .02)); line-height: 2; }
+.cap-stack .cap-pop { line-height: 0; }
