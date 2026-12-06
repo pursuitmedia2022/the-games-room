@@ -9,6 +9,20 @@ export const VAL = { A: 1, E: 1, I: 1, O: 1, N: 1, R: 1, S: 1, T: 1, L: 2, U: 2,
 export const COUNT = { E: 13, A: 9, I: 9, O: 8, N: 6, R: 6, T: 6, S: 5, L: 4, U: 4, D: 4, G: 3, C: 2, M: 2, H: 2, P: 2, B: 2, F: 2, Y: 2, W: 2, V: 2, K: 1, X: 1, J: 1, Q: 1, Z: 1 };
 export const SUIT = { s: "♠", h: "♥", c: "♣", d: "♦" };
 export const BONUS_LABEL = { s: "3× WORD", h: "2× WORD", c: "3× LETTER", d: "2× LETTER" };
+// Short code written inside each suit on the board (Kevin 2026-12-06), and the legend wording.
+export const BONUS_CODE = { s: "3W", h: "2W", c: "3L", d: "2L" };
+export const BONUS_NAME = { s: "Triple word", h: "Double word", c: "Triple letter", d: "Double letter" };
+export const BONUS_ORDER = ["s", "h", "c", "d"];
+const SUIT_PATH = {
+  h: "M50,94 C8,64 2,38 18,22 C32,9 46,15 50,28 C54,15 68,9 82,22 C98,38 92,64 50,94Z",
+  d: "M50,3 Q67,32 94,50 Q67,68 50,97 Q33,68 6,50 Q33,32 50,3Z",
+  s: "M50,4 C88,36 98,58 82,72 C70,82 58,77 54,71 L61,96 H39 L46,71 C42,77 30,82 18,72 C2,58 12,36 50,4Z",
+  c: "M50,5 a21,21 0 1,1 -0.1,0Z M24,40 a21,21 0 1,1 -0.1,0Z M76,40 a21,21 0 1,1 -0.1,0Z M50,36 a17,17 0 1,1 -0.1,0Z M45,66 L38,96 H62 L55,66Z",
+};
+const SUIT_FILL = { s: "#15130f", h: "#c8102e", c: "#16743c", d: "#2160c4" };
+const CODE_Y = { s: 62, h: 58, c: 65, d: 61 };
+/** A bonus square's suit with its code (2W, 3L...) written inside, as an SVG string. */
+export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="#e2c07f" stroke="#e2c07f" stroke-width="7" stroke-linejoin="round"/><path d="${SUIT_PATH[b]}" fill="${SUIT_FILL[b]}"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="#f6dc9c">${BONUS_CODE[b]}</text></svg>`;
 
 export function bonusAt(i) {
   const r = Math.floor(i / N), c = i % N, dr = Math.abs(r - 7), dc = Math.abs(c - 7), d = dr + dc;

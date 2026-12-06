@@ -133,11 +133,8 @@ body.ingame[data-felt] main { padding-bottom: 0; }
 .ws-sq { width: var(--s); height: var(--s); padding: 0; margin: 0; border: 0; border-right: 1px solid rgba(226,192,127,.18); border-bottom: 1px solid rgba(226,192,127,.18); background: transparent; display: grid; place-items: center; color: inherit; font: inherit; position: relative; }
 button.ws-sq { cursor: pointer; }
 button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inset 0 0 0 2.5px #f6dc9c; background: rgba(246,220,156,.14); z-index: 1; }
-.ws-sq.b-s { background: rgba(0,0,0,.45); } .ws-sq.b-h { background: rgba(200,16,46,.27); } .ws-sq.b-c { background: rgba(22,116,60,.27); } .ws-sq.b-d { background: rgba(33,96,196,.27); }
-.ws-bonus { display: grid; place-items: center; line-height: 1; }
-.ws-bonus i { font: normal calc(var(--s, 40px) * .44)/1 "Noto Sans Symbols 2", "Segoe UI Symbol", sans-serif; }
-.ws-bonus small { font: 700 calc(var(--s, 40px) * .13) "Open Sans", sans-serif; letter-spacing: .04em; color: rgba(247,243,234,.75); margin-top: 1px; white-space: nowrap; }
-.ws-bonus.s i { color: #f6efe0; } .ws-bonus.h i { color: #ff6b78; } .ws-bonus.c i { color: #5be08a; } .ws-bonus.d i { color: #7fb0ff; }
+.ws-bonus { display: block; width: 84%; height: 84%; line-height: 0; }
+.ws-bonus .ws-suit { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
 .ws-star { width: 60%; height: 60%; border: 2px solid #e2c07f; border-radius: 22%; transform: rotate(12deg); background: radial-gradient(circle at 30% 30%, #e2c07f 0 8%, transparent 9%), radial-gradient(circle, #e2c07f 0 8%, transparent 9%), radial-gradient(circle at 70% 70%, #e2c07f 0 8%, transparent 9%); }
 .ws-tile { --t: calc(var(--s, 44px) - 4px); position: relative; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: calc(var(--t) * .14); background: linear-gradient(180deg, #fbf6ea, #e4d8bd); box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 3px 4px #0006; font: 800 calc(var(--t) * .56)/1 Montserrat, "Open Sans", sans-serif; color: #1b1610; border: 0; padding: 0; }
 .ws-tile small { position: absolute; right: calc(var(--t) * .1); bottom: calc(var(--t) * .07); font: 700 calc(var(--t) * .21)/1 Montserrat, "Open Sans", sans-serif; color: #8a6a2a; }
@@ -156,10 +153,11 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-lastrow { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .ws-lastword { font: 800 24px Montserrat, sans-serif; letter-spacing: .1em; color: #f6efe0; }
 .ws-lastrow b { font: 800 24px Montserrat, sans-serif; color: #f6dc9c; }
-.ws-key { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 14px; max-width: 380px; }
-.ws-key span { display: flex; align-items: center; gap: 8px; }
-.ws-key .ws-bonus { width: 26px; height: 26px; border-radius: 5px; --s: 46px; }
-.ws-key .ws-bonus.s { background: rgba(0,0,0,.45); } .ws-key .ws-bonus.h { background: rgba(200,16,46,.27); } .ws-key .ws-bonus.c { background: rgba(22,116,60,.27); } .ws-key .ws-bonus.d { background: rgba(33,96,196,.27); }
+.ws-keybox { display: flex; flex-direction: column; gap: 10px; max-width: 380px; padding-top: 14px; border-top: 1px solid rgba(226,192,127,.3); }
+.ws-key { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+.ws-keyrow { display: flex; align-items: center; gap: 10px; }
+.ws-keyrow .ws-bonus { width: 34px; height: 34px; flex: none; }
+.ws-keyrow em { font: 700 12px "Open Sans", sans-serif; font-style: normal; letter-spacing: .22em; text-transform: uppercase; color: #e2c07f; white-space: nowrap; }
 .ws-rack { display: flex; gap: 6px; margin-top: 8px; padding-bottom: 8px; border-bottom: 2px solid rgba(226,192,127,.7); width: max-content; }
 .ws-slot { width: 56px; height: 56px; border-radius: 8px; border: 1.5px dashed rgba(226,192,127,.45); }
 .ws-err { color: #ff9a9a; font-size: 17px; margin: 0 0 6px; } .ws-err.soft { color: rgba(247,243,234,.6); }
@@ -180,7 +178,7 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-zoom button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #e2c07f; background: rgba(8,30,18,.85); color: #f6dc9c; font: 700 22px/1 "Open Sans", sans-serif; cursor: pointer; }
 .ws-zoom:not(.in) button:last-child { display: none; }
 .ws-ghost { position: fixed; z-index: 50; --t: 46px; transform: translate(-50%, -50%) scale(1.1); pointer-events: none; box-shadow: 0 10px 22px rgba(0,0,0,.5); }
-.ws-pboard .ws-bonus i { font-size: calc(var(--s) * .55); }
+.ws-pboard .ws-bonus { width: 90%; height: 90%; }
 .ws-pboard .ws-tile { --t: calc(var(--s) - 2px); border-radius: 3px; }
 .ws-prack { display: flex; gap: 5px; padding-bottom: 6px; border-bottom: 2px solid rgba(226,192,127,.7); touch-action: none; }
 .ws-prack .ws-tile.big { --t: min(46px, calc((100vw - 60px) / 7)); position: relative; }
