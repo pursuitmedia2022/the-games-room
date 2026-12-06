@@ -116,7 +116,7 @@ const wrap = (s, n = 13) => { const w = s.split(" "), out = [""]; w.forEach((x) 
 
 // board geometry: ring road of 32 spaces, everything reads upright for the room
 const B = { x: 60, y: 104, w: 1090, h: 636, cw: 124, ch: 112 };
-const NR = Q.get("rail") === "0"; if (NR) B.h = 766;
+const NR = Q.get("rail") === "0"; if (NR) B.h = 736;
 function spaceRects() {
   const tw = (B.w - 2 * B.cw) / 8, sh = (B.h - 2 * B.ch) / 6, r = [];
   r.push([B.x, B.y, B.cw, B.ch, "c"]);
@@ -257,9 +257,9 @@ function tv() {
   const dots = (n) => owned[n].map((d) => d === "big" ? `<span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold)"></span>` : `<span style="width:22px;height:14px;border-radius:3px;background:${D[d].c}"></span>`).join("");
   return `<div class="felt money tv">${hdr("CAPITALISM")}
   <svg width="1600" height="900" style="position:absolute;inset:0">
-    <g transform="translate(0 ${NR ? 65 : 0})">${skyline(260, 610, 690)}
+    <g transform="translate(0 ${NR ? 50 : 0})">${skyline(260, 610, 690)}
     ${welcome()}</g>
-    ${board(14)}<g transform="translate(0 ${NR ? 65 : 0})">
+    ${board(14)}<g transform="translate(0 ${NR ? 50 : 0})">
     ${deed(338, 312, 250, 14, { rentOn: 2, s: .84 })}
     ${scandal(640, 312, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .84)}</g>
   </svg>
