@@ -114,9 +114,9 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
 .globby .lsub { grid-column: 1; }
 .globby .lside { grid-column: 2; grid-row: 1 / 4; align-self: stretch; }
 .globby .subject-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
-.globby .subj-pick { display: grid; justify-items: center; gap: 10px; width: 100px; padding: 8px 0 0; border: 0; border-radius: 12px; background: none; box-shadow: none; opacity: 1; transform: none; }
+.globby .subj-pick { display: grid; justify-items: center; gap: 10px; width: 116px; padding: 8px 0 0; border: 0; border-radius: 12px; background: none; box-shadow: none; opacity: 1; transform: none; }
 .globby .subj-pick .schip-art svg { display: block; width: 70px; height: 70px; filter: drop-shadow(0 6px 5px rgba(0,0,0,.45)); transition: transform .25s ease; }
-.globby .schip-name { font: 700 .78rem/1.15 "Open Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(247,243,234,.7); text-align: center; }
+.globby .schip-name { font: 700 .78rem/1.15 "Open Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(247,243,234,.7); text-align: center; }
 .globby .subj-pick:hover, .globby .subj-pick:focus-visible { box-shadow: none; outline: none; }
 .globby .subj-pick:hover .schip-art svg, .globby .subj-pick:focus-visible .schip-art svg { transform: scale(1.08); }
 .globby .subj-pick:focus-visible .schip-name { color: #f7f3ea; }

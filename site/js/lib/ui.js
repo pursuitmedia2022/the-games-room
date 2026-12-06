@@ -1,6 +1,6 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
-import { SUBJECTS, subjectBadge } from "../data/subjects.js";
+import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
 import { playersBadge } from "./badges.js";
@@ -39,10 +39,8 @@ export function shell(root, game) {
 /** Intro panel. subjects: true to show the subject picker. Resolves with the chosen subject id. */
 // A subject as a poker chip: the subject's colour, white edge spots, its icon in the middle.
 function subjectChip(id) {
-  const b = subjectBadge(id), c = b.style.getPropertyValue("--c");
-  const art = b.querySelector("svg").innerHTML;
   const el = h("span", { class: "schip-art", "aria-hidden": "true" });
-  el.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${art}</g></svg>`;
+  el.innerHTML = subjectChipSvg(id);
   return el;
 }
 
