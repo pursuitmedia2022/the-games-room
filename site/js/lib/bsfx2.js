@@ -317,4 +317,27 @@ export function pushIn(el, pt, on = true) {
   return el.animate(on ? [{ transform: "scale(1)" }, { transform: "scale(1.12)" }] : [{ transform: "scale(1.12)" }, { transform: "scale(1)" }],
     { duration: on ? 1300 : 500, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished;
 }
+/**
+ * A big gold call stamped over the table: "Two in a row", "Galleon sunk!". kind "sunk" is red-edged.
+ * Sits centred over host (an element) for ms, then lifts away.
+ */
+export function call(host, text, { sub = "", ms = 1500, kind = "" } = {}) {
+  const r = host.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "bsfx-call" + (kind ? " " + kind : "");
+  Object.assign(el.style, { left: r.left + r.width / 2 + "px", top: r.top + r.height / 2 + "px" });
+  el.innerHTML = `<i></i><b></b>${sub ? "<small></small>" : ""}<i></i>`;
+  el.querySelector("b").textContent = text;
+  if (sub) el.querySelector("small").textContent = sub;
+  document.body.append(el);
+  const a = el.animate([
+    { transform: "translate(-50%,-50%) scale(1.6) rotate(-3deg)", opacity: 0 },
+    { transform: "translate(-50%,-50%) scale(.96) rotate(-1.5deg)", opacity: 1, offset: .12 },
+    { transform: "translate(-50%,-50%) scale(1) rotate(-1.5deg)", opacity: 1, offset: .2 },
+    { transform: "translate(-50%,-50%) scale(1) rotate(-1.5deg)", opacity: 1, offset: .85 },
+    { transform: "translate(-50%,-62%) scale(1.02) rotate(-1.5deg)", opacity: 0 },
+  ], { duration: ms + 450, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+  return a.finished.then(() => el.remove());
+}
+
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
