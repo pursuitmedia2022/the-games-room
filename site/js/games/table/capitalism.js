@@ -482,18 +482,63 @@ export default async function play(root, game) {
     await wait(2400);
     }
   }
+
+  /* ---------- landing pages (Kevin 2026-12-07): a street that's for sale or costs rent gets its own full screen. Deed on
+     the left, logo in the middle, a For Sale sign (strip in the district colour) or a Rent Due bill springs up from the
+     bottom like the auction paddle; the player (and owner) down the right with the buttons. ---------- */
+  function evPage(i, kind, { who, owner = null, amount = 0, rentOn = -1, own = null, note = "" } = {}) {
+    const s = SPACES[i];
+    const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = deedSvg(i, { rentOn, own });
+    const lg = h("div", { class: "cap-evlogo" }); lg.innerHTML = hasLogo(s.name) ? streetLogo(s.name) : `<div class="cap-evname">${s.name}</div>`;
+    const capP = (p, sub, on) => h("div", { class: "cap-evp" + (on ? " on" : "") }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, sub)));
+    const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, kind === "sale" ? `${short(who)} LANDED` : "RENT DAY")),
+      capP(who, kind === "sale" ? money(P(who).cash) : `${money(P(who).cash)} → pays`, kind === "sale"),
+      ...(owner ? [h("div", { class: "cap-evarrow" }, "↓"), capP(owner, "Owner", true)] : []));
+    const stamp = h("div", { class: "cap-lpstamp" });
+    let prop;
+    if (kind === "sale") {
+      const band = s.kind === "st" ? DISTRICTS[s.d].c : "#e2c07f";
+      prop = h("div", { class: "cap-lpsale" }, h("div", { class: "cap-lpsway" }));
+      prop.firstChild.innerHTML = `<svg viewBox="0 0 520 520" class="cap-lppost"><rect x="78" y="20" width="18" height="520" rx="4" fill="#e2c07f"/><rect x="78" y="40" width="440" height="16" rx="4" fill="#e2c07f"/><circle cx="87" cy="20" r="14" fill="#e2c07f"/></svg>
+        <div class="cap-lphang"><svg viewBox="0 0 400 40" class="cap-lphooks"><path d="M70 0 V36 M330 0 V36" stroke="#cfc4a8" stroke-width="4" stroke-dasharray="6 4"/></svg>
+        <div class="cap-lpboard"><div class="cap-lpband" style="background:${band}">FOR SALE</div><div class="cap-lpin"><div class="cap-lpamt">${money(s.price)}</div><div class="cap-lpagent">GREEDWICH REALTY<br>NO TIMEWASTERS</div></div></div></div>`;
+      prop.querySelector(".cap-lpboard").append(stamp);
+    } else {
+      prop = h("div", { class: "cap-lpbill" }, h("div", { class: "cap-lpbsway" }, h("div", { class: "cap-lpslip" },
+        h("div", { class: "cap-lphd" }, "RENT DUE"), h("div", { class: "cap-lpsmall" }, note || s.name), h("div", { class: "cap-lprule" }),
+        h("div", { class: "cap-lpamt" }, money(amount)), h("div", { class: "cap-lprule" }),
+        h("div", { class: "cap-lpwho" }, chipEl(who), h("span", {}, "→"), chipEl(owner)), h("div", { class: "cap-lpsmall" }, "Payable immediately. No excuses.")), stamp));
+    }
+    const el = h("div", { class: "cap-ev" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    el.style.setProperty("--top", top + "px");
+    document.body.append(el);
+    right.append(acts);
+    prop.style.transform = "translateY(110%)";
+    prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 760, delay: 250, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
+    return {
+      async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500); },
+      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+    };
+  }
   async function buyOrAuction(p, i) {
     const s = SPACES[i], st = P(p);
     showCards([deedSvg(i)], `${s.name} is for sale`, s.name);
     say(`${B(p.name)} landed on ${B(s.name)}. Nobody owns it yet.`);
+    const pg = evPage(i, "sale", { who: p });
     let buy = false;
+    try {
+    await wait(700);
     if (st.cash >= s.price) {
       if (p.cpu) { await wait(900); const ownsSome = s.kind === "st" ? inDistrict(s.d).some((j) => S.own[j] && S.own[j].by === p.id) : true; buy = st.cash - s.price >= 120 || (ownsSome && st.cash - s.price >= 0 && hasSetIf(p, i)); }
       else buy = (await ask(p, `${s.name} is for sale`, [{ id: "buy", label: `Buy it · ${money(s.price)}` }, { id: "auction", label: "Auction it", style: "alt" }], { step: "buy", i })) === "buy";
     }
     if (!life.alive) return;
+    if (buy) { sfx("capStamp"); await pg.stamp("SOLD"); }
+    else await wait(st.cash >= s.price ? 200 : 1400);
+    } finally { pg.close(); }
     if (buy) {
-      st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false }; sfx("capStamp");
+      st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false };
       say(`${B(p.name)} bought ${B(s.name)} for ${B(money(s.price))}.${s.kind === "st" && hasSet(p, s.d) ? ` That's all of ${B(DISTRICTS[s.d].n)}. Rents double!` : ""}`);
       redraw(p); await wait(1500);
     } else await auction(i, p);
@@ -561,12 +606,18 @@ export default async function play(root, game) {
       const due = rentDue(i, roll);
       const row = s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
       showCards([deedSvg(i, { rentOn: row, own: o })], `${p.name} pays ${owner.name} ${money(due)}`, s.name);
-      const fz = st.tips.indexOf("freeze");
-      if (fz >= 0) { st.tips.splice(fz, 1); sfx("capTip"); say(`${B(p.name)} landed on ${B(owner.name)}'s ${B(s.name)} but used a ${B("Rent Freeze")}. Pays nothing!`); await wait(2200); return true; }
-      say(`${B(p.name)} landed on ${B(s.name)}.${s.kind === "st" && o.floors ? ` ${B(owner.name)}'s got ${o.floors === 4 ? "a tower" : `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`} on it.` : ""}<br><span class="cap-due">${B(p.name)} pays ${B(owner.name)} ${money(due)}</span>`);
-      await wait(1300);
-      const ok = await pay(p, due, owner, `${owner.name}'s rent`);
-      redraw(p); await wait(1200); return ok;
+      const why = s.kind === "big" ? `${BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length} of the Bigs owned` : o.floors === 4 ? "with a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : hasSet(owner, s.d) ? "whole district: rent doubled" : "bare land";
+      const pg = evPage(i, "rent", { who: p, owner, amount: due, rentOn: row, own: o, note: `${s.name} · ${why}` });
+      try {
+        await wait(1300);
+        const fz = st.tips.indexOf("freeze");
+        if (fz >= 0) { st.tips.splice(fz, 1); sfx("capTip"); say(`${B(p.name)} landed on ${B(owner.name)}'s ${B(s.name)} but used a ${B("Rent Freeze")}. Pays nothing!`); await pg.stamp("FROZEN", "blue"); return true; }
+        say(`${B(p.name)} landed on ${B(s.name)}.${s.kind === "st" && o.floors ? ` ${B(owner.name)}'s got ${o.floors === 4 ? "a tower" : `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`} on it.` : ""}<br><span class="cap-due">${B(p.name)} pays ${B(owner.name)} ${money(due)}</span>`);
+        await wait(900);
+        const ok = await pay(p, due, owner, `${owner.name}'s rent`);
+        await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : "");
+        redraw(p); return ok;
+      } finally { pg.close(); }
     }
     if (s.kind === "tax") {
       const amt = s.pct ? Math.round(st.cash * s.pct / 100 / 10) * 10 : s.amount;

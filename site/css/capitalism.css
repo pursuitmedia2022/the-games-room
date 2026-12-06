@@ -176,3 +176,31 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-trstamp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -10deg; padding: calc(8 * var(--s)) calc(36 * var(--s)); border: calc(7 * var(--s)) solid #2fae80; border-radius: calc(14 * var(--s)); font: 800 calc(90 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #2fae80; background: rgba(3,27,15,.7); animation: capStamp .25s cubic-bezier(.3,1.6,.5,1) both; }
 .cap-trstamp.no { border-color: #e0455a; color: #e0455a; }
 @keyframes capStamp { from { scale: 2.4; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* Landing pages (Kevin): For Sale sign on a post / Rent Due bill, springing up from the bottom like the paddle. */
+.cap-evarrow { font: 300 calc(40 * var(--s)) "Open Sans", sans-serif; color: #e2c07f; text-align: center; margin: calc(-4 * var(--s)) 0; }
+.cap-lpsale { position: absolute; left: calc(50% - 316 * var(--s)); bottom: 0; width: calc(520 * var(--s)); height: calc(520 * var(--s)); transform-origin: 57% 100%; scale: .95; }
+.cap-lpsway { position: absolute; inset: 0; }
+.cap-lppost { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.cap-lphang { position: absolute; left: calc(96 * var(--s)); top: calc(58 * var(--s)); width: calc(400 * var(--s)); transform-origin: 50% 0; animation: capSwing 3.2s ease-in-out infinite; }
+@keyframes capSwing { 0%, 100% { rotate: -2.4deg; } 50% { rotate: 2.4deg; } }
+.cap-lphooks { position: absolute; left: 0; top: 0; width: 100%; height: calc(40 * var(--s)); overflow: visible; }
+.cap-lpboard { position: absolute; left: 0; top: calc(34 * var(--s)); width: calc(400 * var(--s)); height: calc(300 * var(--s)); border-radius: calc(14 * var(--s)); background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); box-shadow: 0 22px 30px rgba(0,0,0,.45); overflow: hidden; display: grid; grid-template-rows: calc(96 * var(--s)) 1fr; justify-items: center; }
+.cap-lpband { width: 100%; display: grid; place-items: center; font: 800 calc(54 * var(--s)) "Open Sans", sans-serif; letter-spacing: .14em; padding-left: .14em; color: #140f08; }
+.cap-lpin { display: grid; justify-items: center; align-content: start; gap: calc(6 * var(--s)); padding-top: calc(12 * var(--s)); }
+.cap-lpamt { font: 400 calc(104 * var(--s))/1 "Oranienbaum", serif; color: #1a130a; white-space: nowrap; }
+.cap-lpagent { font: 700 calc(16 * var(--s))/1.45 "Open Sans", sans-serif; letter-spacing: .3em; padding-left: .3em; color: #a8802f; text-align: center; }
+.cap-lpbill { position: absolute; left: calc(50% - 210 * var(--s)); bottom: 0; width: calc(400 * var(--s)); height: calc(470 * var(--s)); transform-origin: 50% 100%; rotate: -5deg; }
+.cap-lpbsway { position: absolute; inset: 0; transform-origin: 50% 100%; animation: capSway 2.8s ease-in-out infinite; }
+.cap-lpslip { position: absolute; inset: 0 0 calc(-40 * var(--s)); background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); border-radius: calc(14 * var(--s)) calc(14 * var(--s)) 0 0; box-shadow: 0 22px 30px rgba(0,0,0,.45); display: grid; justify-items: center; align-content: start; padding: calc(34 * var(--s)) calc(36 * var(--s)) 0; gap: calc(8 * var(--s)); }
+.cap-lphd { font: 800 calc(34 * var(--s)) "Open Sans", sans-serif; letter-spacing: .26em; padding-left: .26em; color: #c8243a; }
+.cap-lprule { width: 100%; border-top: 2px dashed rgba(26,19,10,.25); margin: calc(6 * var(--s)) 0; }
+.cap-lpwho { display: flex; align-items: center; gap: calc(14 * var(--s)); }
+.cap-lpwho .pchip { width: calc(64 * var(--s)); height: calc(64 * var(--s)); } .cap-lpwho .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-lpwho span { font: 300 calc(34 * var(--s)) "Open Sans", sans-serif; color: #a8802f; }
+.cap-lpsmall { font: 600 calc(13 * var(--s)) "Open Sans", sans-serif; letter-spacing: .2em; color: #8a7350; text-transform: uppercase; text-align: center; }
+.cap-lpstamp { position: absolute; left: 50%; top: 55%; translate: -50% -50%; rotate: -14deg; padding: calc(6 * var(--s)) calc(26 * var(--s)); border: calc(6 * var(--s)) solid #c8243a; border-radius: calc(12 * var(--s)); font: 800 calc(60 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; color: #c8243a; background: rgba(251,245,230,.6); opacity: 0; scale: 2.4; pointer-events: none; white-space: nowrap; }
+.cap-lpbill .cap-lpstamp { top: calc(220 * var(--s)); }
+.cap-lpstamp.on { opacity: .92; scale: 1; transition: scale .22s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
+.cap-lpstamp.green { border-color: #1f8a5e; color: #1f8a5e; }
+.cap-lpstamp.blue { border-color: #2f6fd6; color: #2f6fd6; }
