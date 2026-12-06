@@ -116,7 +116,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 @keyframes capLogoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 
 /* Bidding war screen: one stage px = --s (1600 x 900 stage). */
-.cap-ev { --s: min(calc(100vh / 900), calc(100vw / 1600)); --top: 0px; position: fixed; inset: var(--top) 0 0; z-index: 60; overflow: hidden; background: radial-gradient(ellipse 90% 80% at 50% 42%, rgba(29,110,71,.94) 0%, rgba(14,68,41,.96) 45%, rgba(3,27,15,.98) 100%); backdrop-filter: blur(6px); animation: capLogoIn .4s ease-out both; }
+.cap-ev { --s: min(calc(100vh / 900), calc(100vw / 1600)); --top: 0px; position: fixed; inset: var(--top) 0 0; z-index: 60; overflow: hidden; background: linear-gradient(rgba(0,0,0,var(--felt-dim, .45)), rgba(0,0,0,var(--felt-dim, .45))), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d6e47 0%, #0e4429 45%, #031b0f 100%); background-color: #06301b; backdrop-filter: blur(6px); animation: capLogoIn .4s ease-out both; }
 .cap-ev.bye { opacity: 0; transition: opacity .35s; }
 .cap-evgrid { position: absolute; inset: max(0px, calc(104 * var(--s) - var(--top))) calc(60 * var(--s)) calc(40 * var(--s)); display: grid; grid-template-columns: calc(360 * var(--s)) 1fr calc(420 * var(--s)); gap: calc(40 * var(--s)); align-items: start; }
 .cap-evdeed { margin-top: calc(110 * var(--s)); }
@@ -281,3 +281,25 @@ body:has(.cap-wrap) main { max-width: none !important; }
   .cap-trfoot .cap-acts .tg-btn { flex: 1 1 40%; }
   .cap-trcol > .cap-evp b { font-size: calc(22 * var(--s)); }
 }
+
+/* Kevin 2026-12-07 (phone): logo 20% smaller, bigger property card, player badge UNDER the card, the sign / paddle / bill
+   rising on the right beside them. Background matches the board (same felt + dim, see .cap-ev). */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evgrid { grid-template-columns: calc(300 * var(--s)) minmax(0, 1fr); grid-template-areas: "mid mid" "deed ." "right ."; row-gap: calc(14 * var(--s)); }
+  .cap-evlogo { height: calc(120 * var(--s)); }
+  .cap-evright { gap: calc(10 * var(--s)); }
+  .cap-evgo { min-height: calc(44 * var(--s)); margin: 0; }
+  .cap-evst { font-size: calc(22 * var(--s)); }
+  .cap-ev .cap-lbl { font-size: 10px; }
+  .cap-lpsale { left: calc(176 * var(--s)); bottom: 54px; scale: .64; }
+  .cap-lpbill { left: calc(300 * var(--s)); bottom: 40px; scale: .66; transform-origin: 50% 100%; }
+  .cap-pad { left: calc(312 * var(--s)); bottom: 30px; scale: .7; }
+}
+
+/* Phone camera: the board zooms in on the moving piece (Kevin 2026-12-07). */
+.cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .45s cubic-bezier(.3,.7,.3,1); }
+.cap-stack .cap-board, .cap-land .cap-board { overflow: hidden; border-radius: 8px; }
+.cap-center { transition: opacity .3s; }
+.cap-board.zoomed .cap-center { opacity: 0; }
+.cap-stack .cap-side { max-height: var(--sideh, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+.cap-stack .cap-acts .tg-actions { overflow: visible; }
