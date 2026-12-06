@@ -1,6 +1,7 @@
 // Lie Detector: call each claim truth or lie before your three lives run out. 8 seconds each; faster right answers score more.
 // Party: everyone answers on their phone; each player has their own three lives. Last ones standing keep scoring.
-import { h, shuffle, timerBar, lifecycle, tens } from "../lib/util.js";
+import { h, timerBar, lifecycle, tens } from "../lib/util.js";
+import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
@@ -24,13 +25,14 @@ export default async function play(root, game) {
   players.forEach((p) => (p.lives = LIVES));
   const alive = () => players.filter((p) => p.lives > 0);
   const hearts = (n) => "❤️".repeat(n) + "🖤".repeat(LIVES - n);
-  const deck = shuffle(statements(subject));
+  const deck = fresh("tf", statements(subject));
   let claims = 0;
   scoreHud(ui, players);
   if (!party) ui.hud("Lives", hearts(LIVES));
 
   for (let i = 0; i < deck.length && alive().length && life.alive; i++) {
     const st = deck[i];
+    markSeen("tf", st);
     claims++;
     ui.hud("Claim", claims);
     const bar = timerBar();
