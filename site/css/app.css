@@ -604,3 +604,30 @@ body.ingame main .panel:not(.intro):not(.result):not(.side) { background: none; 
 .answer .a-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .rung .cup { display: none; margin-left: auto; font-size: 1.1em; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 .rung.first .cup { display: inline; }
+
+/* Casino question pictures (lib/qcasino.js, Kevin's pick 2026-12-06): no box; gold foil, poker chip and black card take turns.
+   Drawn at 64% of the picture column. Motion: foil = shine, twinkling sparkles, glow pulse; chip = tossed in spinning, bounces,
+   then shines; card = dealt face down, flips over, then shines. Never animate opacity on the 3D-flipped elements. */
+.q-art[data-style="casino"], .fr-comic .q-art:has(.cz) { aspect-ratio: auto; border-radius: 0; overflow: visible; box-shadow: none; transform: none; animation: none;
+  width: 64%; justify-self: center; align-self: center; margin-inline: auto; perspective: 1200px; }
+.ladder-layout .has-art > .q-art[data-style="casino"] { width: min(64%, 336px, calc(28vh * 9 / 7)); }
+@media (max-width: 899px), (orientation: portrait) { .has-art > .q-art[data-style="casino"] { width: min(64%, 290px, calc(26vh * 9 / 7)); } }
+.fr-media.fr-comic .q-art:has(.cz) { width: 64%; height: auto; left: 18%; top: 50%; transform: translateY(-50%); }
+.cz svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cz .tw { animation: czTw 1.6s ease-in-out infinite; transform-box: fill-box; }
+.cz .tw:nth-of-type(2n) { animation-delay: .5s; } .cz .tw:nth-of-type(3n) { animation-delay: 1s; }
+@keyframes czTw { 0%, 100% { opacity: .25; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.15); } }
+.cz-foil { animation: czIn .6s cubic-bezier(.2,1.3,.4,1) both, czPulse 4s ease-in-out .6s infinite; }
+@keyframes czIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes czPulse { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255,215,120,0)); } 50% { filter: drop-shadow(0 0 18px rgba(255,215,120,.45)); } }
+.cz-chip { animation: czFade .35s linear both; }
+.cz-chip .cz-in { transform-style: preserve-3d; animation: czToss 1.5s cubic-bezier(.25,.8,.3,1) both; }
+@keyframes czToss { 0% { transform: translateY(-120px) rotateY(0) scale(.6); } 72% { transform: translateY(0) rotateY(1080deg) scale(1); }
+  84% { transform: translateY(-14px) rotateY(1080deg) scale(1); } 100% { transform: translateY(0) rotateY(1080deg) scale(1); } }
+.cz-card { animation: czFade .3s linear both; }
+.cz-card .cz-in { position: relative; transform-style: preserve-3d; animation: czDeal 1.6s cubic-bezier(.3,.8,.3,1) both; }
+.cz-card .cz-face, .cz-card .cz-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cz-card .cz-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+@keyframes czDeal { 0% { transform: translate(260px,-200px) rotate(30deg) rotateY(180deg); } 55% { transform: translate(0,0) rotate(0) rotateY(180deg); }
+  70% { transform: translate(0,0) rotate(0) rotateY(180deg); } 100% { transform: translate(0,0) rotate(0) rotateY(0); } }
+@keyframes czFade { from { opacity: 0; } to { opacity: 1; } }

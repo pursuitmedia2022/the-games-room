@@ -48,6 +48,7 @@
   .answer .key { width: 2.3em; height: 2.3em; font-size: .92rem; }
   .has-art > .q-art { width: min(100%, 300px, calc(30vh * 4 / 3)); margin: 2px auto 12px; }
   .has-art > .q-art[data-style="paper"], .ladder-layout .has-art > .q-art[data-style="paper"] { width: min(70%, 260px, calc(26vh * 4 / 3)); }
+  .has-art > .q-art[data-style="casino"], .ladder-layout .has-art > .q-art[data-style="casino"] { width: min(56%, 220px, calc(22vh * 9 / 7)); }
 
   /* ---------- felt: phones don't do fixed backgrounds, so the felt sits on a fixed layer behind the page ---------- */
   body { background: #0b3a24; }

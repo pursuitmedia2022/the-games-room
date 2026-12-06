@@ -1,3 +1,4 @@
+// Every question here needs its own drawing in lib/qpics.js (keyed by its exact text); tests/pictures.mjs checks it.
 // True or False statements. t = true/false, why = the short explanation shown after answering.
 export const STATEMENTS = {
   general: [
