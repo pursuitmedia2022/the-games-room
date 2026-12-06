@@ -533,7 +533,7 @@ const word6 = (y = 98) => `<text x="0" y="${y}" text-anchor="middle" font-family
 const L6 = {
   ivory: ["Ivory ticket", "Straight off the register: ivory tab, heavy black $.", true, () => tabT("$", IVO, "#15110a", { s: 1.25, y: -30 })],
   gold: ["Gold ticket", "Same tab in flat gold with the $ cut out in black.", false, () => tabT("$", GF, DK, { s: 1.25, y: -30 })],
-  outline: ["Outline ticket", "Gold line drawing of the tab with a gold $. The lightest one.", false, () => tabT("$", "none", "url(#gd)", { s: 1.25, y: -30, stroke: "url(#gd)", sw: 2.4 })],
+  outline: ["Outline ticket", "Gold line drawing of the tab with a gold $. The lightest one.", false, () => tabT("$", "none", "url(#gd)", { s: 1.25, y: -30, stroke: "url(#gd)", sw: 2.4, ty: 13 })],
   window: ["In the window", "The tab popped up in the register's glass window: two posts and a glass bar.", false, () => `<g transform="translate(0 -26)"><rect x="-74" y="-64" width="148" height="10" rx="2" fill="${GF}"/><rect x="-74" y="-54" width="14" height="104" fill="${GF}"/><rect x="60" y="-54" width="14" height="104" fill="${GF}"/><rect x="-60" y="-50" width="120" height="3" fill="${GF}" opacity=".45"/><rect x="-80" y="50" width="160" height="10" rx="2" fill="${GF}"/>${tabT("$", IVO, "#15110a", { s: .95, y: 6 })}</g>`],
   row: ["Ticket pops up", "One $ ticket raised above a row of others, just like a sale ringing up.", false, () => `<g transform="translate(0 -22)">${[-60, -30, 30, 60].map((x) => tabT("", IVO, "", { x, y: 30, s: .55, stroke: DK, sw: 4 })).join("")}${tabT("", IVO, "", { x: 0, y: 30, s: .55, stroke: DK, sw: 4 })}${tabT("$", IVO, "#15110a", { s: 1, y: -14, stroke: DK, sw: 3 })}<rect x="-86" y="44" width="172" height="8" rx="2" fill="${GF}"/></g>`],
   pair: ["$ + No Sale", "Two tabs: the $ and a cheeky orange NO SALE, like the register in your photo.", false, () => `<g transform="translate(0 -28)">${tabT("$", IVO, "#15110a", { x: -40, s: 1.05 })}${tabT("NO", "#d8692e", "#15110a", { x: 42, y: 10, s: .82, fs: 30, ty: 8, f: "Archivo Black" })}<text x="42" y="30" text-anchor="middle" font-family="Archivo Black" font-size="13" fill="#15110a">SALE</text></g>`],
@@ -544,6 +544,13 @@ function logos6() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L6).map(([k, [n, t, rec, art]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="300" viewBox="-140 -150 280 300">${art()}${word6()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+/* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
+function finalLogo() {
+  const art = `<svg width="280" height="300" viewBox="-140 -150 280 300">${L6.outline[3]()}${word6()}</svg>`;
+  if (Q.get("export")) return `<div class="logo" style="width:560px;height:600px;display:grid;place-items:center"><div style="transform:scale(2)">${art}</div></div>`;
+  return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face"><div class="idx tl">Q<i>♥</i></div><div class="idx br">Q<i>♥</i></div>${art}</div></div><div style="background:#0d0c0d;border-radius:16px;padding:20px">${art}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -552,6 +559,7 @@ if (V === "logos4") html += logos4();
 if (V === "type") html += typeSheet();
 if (V === "logos5") html += logos5();
 if (V === "logos6") html += logos6();
+if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
