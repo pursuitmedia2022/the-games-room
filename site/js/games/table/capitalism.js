@@ -606,14 +606,17 @@ export default async function play(root, game) {
   }
   // Kevin: pieces bounce tile to tile, with a wooden clack as they land
   const hop = (p) => chips.get(p.id)?.firstChild?.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-75%) scale(1.12)", offset: .45, easing: "ease-in" }, { transform: "translateY(0) scale(1.06, .92)", offset: .9 }, { transform: "translateY(0) scale(1)" }], { duration: 290, easing: "ease-out" });
-  const phoneCam = () => window.innerWidth <= 1100;
-  function zoomOn(p, z = 2.1) {
+  // Kevin: the camera runs on every screen; phones zoom in closer.
+  const phoneCam = () => true;
+  let camT = 0;
+  function zoomOn(p, z = window.innerWidth <= 1100 ? 2.1 : 1.8) {
+    clearTimeout(camT); boardEl.classList.add("cam-on");
     if (!phoneCam()) return;
     const s = spot(P(p).pos), cl = (v) => Math.min(4, Math.max((1 - z) * 100 - 4, v));
     cam.style.transform = `translate(${cl(50 - s.left * z)}%, ${cl(50 - s.top * z)}%) scale(${z})`;
     boardEl.classList.add("zoomed");
   }
-  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); }
+  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); camT = setTimeout(() => boardEl.classList.remove("cam-on"), 500); }
   async function moveTo(p, dest) {
     const st = P(p);
     if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350); }
