@@ -1,6 +1,7 @@
 // The home "card table": felt, chips, corner lines and the table print, plus the court cards the hubs and
 // games are dealt as. Cards are dealt face down and flip over one after another.
 import { SUIT, EMBLEM } from "./emblems.js";
+import { fxLogo } from "./logofx.js";
 
 const GOLD = "#e2c07f";
 const suitSvg = (s, size, col = GOLD) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${SUIT[s]}" fill="${col}"/></svg>`;
@@ -21,7 +22,7 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   for (const [k, v] of Object.entries(data)) a.dataset[k] = v;
   const idx = (pos) => `<span class="ix ${pos}"><b>${rank}</b>${suitSvg(suit, 22)}</span>`;
   const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
-  const mid = logo ? `<img src="${logo}" alt="">${tag}` : `<span class="ttl">${title}</span>${tag}`;
+  const mid = logo ? `${fxLogo(logo) || `<img src="${logo}" alt="">`}${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
     <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(EMBLEM[emblem + "-bot"] ? emblem + "-bot" : emblem)}</span>`}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
