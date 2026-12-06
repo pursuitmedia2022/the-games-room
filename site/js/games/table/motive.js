@@ -13,6 +13,7 @@ import { badge, iconEl, iconFor } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { SUSPECTS, WEAPONS, ROOMS, BY, LEVEL, steps, artEl, clueCard } from "../../lib/motiveart.js";
 import { sfx } from "../../lib/sfx-classic.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 const CPU_NAMES = ["Inspector Hale", "Miss Prentiss", "Sergeant Doyle", "Madame Roux"];
 const die = (n) => { const el = h("span", { class: "c3-die", "aria-label": `rolled ${n}` }); const P = { 1: [[20, 20]], 2: [[12, 12], [28, 28]], 3: [[11, 11], [20, 20], [29, 29]], 4: [[12, 12], [28, 12], [12, 28], [28, 28]], 5: [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], 6: [[12, 10], [28, 10], [12, 20], [28, 20], [12, 30], [28, 30]] }[n];
@@ -28,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("wine");
-  await intro(ui.body, game, {
+  const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Someone has been murdered at the Grand Hotel. Work out who did it, with what, and in which room.", "Roll, move through the hotel, then suggest a suspect and a weapon in the room you're in. The next player who holds one of those cards shows you one, in secret.", "Your notebook crosses off everything you've seen. Accuse when you're sure: right and you win, wrong and you're out."],
   });
   if (!life.alive) return;
@@ -41,10 +42,15 @@ export default async function play(root, game) {
   const me = party ? null : players[0];
 
   // the sealed envelope, and the deal
-  const sol = { s: shuffle(SUSPECTS)[0].id, w: shuffle(WEAPONS)[0].id, r: shuffle(ROOMS)[0].id };
-  const rest = shuffle([...SUSPECTS, ...WEAPONS, ...ROOMS].map((x) => x.id).filter((id) => id !== sol.s && id !== sol.w && id !== sol.r));
-  rest.forEach((id, i) => players[i % players.length].hand.push(id));
-  players.forEach((p) => p.hand.forEach((id) => p.known.set(id, "you")));
+  const sol = saved ? saved.sol : { s: shuffle(SUSPECTS)[0].id, w: shuffle(WEAPONS)[0].id, r: shuffle(ROOMS)[0].id };
+  if (saved) players.forEach((p, k) => { const q = saved.players[k]; Object.assign(p, { hand: q.hand, known: new Map(q.known), room: q.room, out: q.out, turns: q.turns, score: q.score }); });
+  else {
+    const rest = shuffle([...SUSPECTS, ...WEAPONS, ...ROOMS].map((x) => x.id).filter((id) => id !== sol.s && id !== sol.w && id !== sol.r));
+    rest.forEach((id, i) => players[i % players.length].hand.push(id));
+    players.forEach((p) => p.hand.forEach((id) => p.known.set(id, "you")));
+  }
+  // solo games save at the start of every turn (lib/save.js)
+  const store = saver(game, !party);
 
   const R = rail();
   const hotel = h("div", { class: "mo-hotel" });
@@ -83,10 +89,11 @@ export default async function play(root, game) {
   const phoneState = (p) => ({ look: "motive", hand: p.hand, known: [...p.known], room: p.room });
   const tellAll = (text) => { if (party) for (const p of players) if (p.remote) phoneWait(text, p.id); };
 
-  let turn = 0, winner = null, shown = 0;
+  let turn = saved ? saved.turn : 0, winner = null, shown = saved ? saved.shown : 0;
   drawHotel(); drawSeats(); drawNotes();
   caseBox.replaceChildren(h("div", { class: "lbl" }, "The case"), h("p", { class: "mo-say" }, "Three cards are sealed in the hotel ledger. Find them."));
-  for (let t = 0; t < 60 * players.length && life.alive && !winner; t++) {
+  for (let t = saved ? saved.t : 0; t < 60 * players.length && life.alive && !winner; t++) {
+    store.save({ sol, t, turn, shown, players: players.map((p) => ({ hand: p.hand, known: [...p.known], room: p.room, out: p.out, turns: p.turns, score: p.score })) });
     const live = players.filter((p) => !p.out);
     if (!live.length) break;
     const p = players[turn++ % players.length];
@@ -214,6 +221,7 @@ export default async function play(root, game) {
     acts.replaceChildren();
   }
   if (!life.alive) return;
+  store.done();
   // the reveal
   if (winner) winner.score += 500 + Math.max(0, 300 - 20 * winner.turns);
   R.set("", winner ? `${winner.name} SOLVED IT` : "THE CASE GOES COLD", "");

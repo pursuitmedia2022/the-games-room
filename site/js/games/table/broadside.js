@@ -11,6 +11,7 @@ import { badge } from "../../lib/players.js";
 import { tableTheme, rail, FLEET, chartSvg, fleetRow, coord, shipSvg } from "../../lib/classic3.js";
 import * as fx from "../../lib/bsfx2.js";
 import { sfx } from "../../lib/sfx-classic.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 const N = 10, PAD = 26; // PAD = chartSvg label pad
 /** A ship's cells from its first square and direction, or null if it doesn't fit. */
@@ -79,7 +80,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("navy");
-  await intro(ui.body, game, {
+  const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Hide your five ships on the sea chart: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square on the other fleet's chart. White is a miss, red is a hit.", "Hit every square of a ship to sink it. Sink the whole fleet to win."],
   });
   if (!life.alive) return;
@@ -99,8 +100,11 @@ export default async function play(root, game) {
   ui.body.replaceChildren(h("div", { class: "bs-wrap" }, boards, acts), R.el);
 
   /* ---------- placing the fleets ---------- */
-  R.set("PLACE YOUR SHIPS", "", "");
-  const jobs = players.map(async (p) => {
+  // solo games save after every shot (lib/save.js); a resumed game skips straight to the battle
+  const store = saver(game, !party);
+  if (saved) players.forEach((p, k) => { const q = saved.players[k]; p.fleet = q.fleet.map((x) => ({ ...x, sunk: x.sunk || x.hits >= x.len })); p.shots = new Map(q.shots); p.score = q.score; p.streak = q.streak; });
+  if (!saved) R.set("PLACE YOUR SHIPS", "", "");
+  const jobs = saved ? [] : players.map(async (p) => {
     if (p.cpu) { p.fleet = fleetFrom(randomLayout()); return; }
     if (p.remote) {
       const start = randomLayout();
@@ -129,7 +133,7 @@ export default async function play(root, game) {
     box.lastChild.innerHTML = c.svg;
     boards.replaceChildren(box);
   }
-  if (party) boards.replaceChildren(h("p", { class: "question center bs-waitq" }, "Captains, place your ships on your phones."));
+  if (party && !saved) boards.replaceChildren(h("p", { class: "question center bs-waitq" }, "Captains, place your ships on your phones."));
   await Promise.all(jobs);
   if (!life.alive) return;
 
@@ -164,8 +168,10 @@ export default async function play(root, game) {
     if (pick) boards.querySelector(".bs-cell")?.focus({ preventScroll: true });
   }
 
-  let turn = 0, shotNo = 0, winner = null;
+  let turn = saved ? saved.turn : 0, shotNo = saved ? saved.shotNo : 0, winner = null;
+  const saveNow = () => store.save({ turn, shotNo, players: players.map((p) => ({ fleet: p.fleet.map(({ sinking, ...x }) => x), shots: [...p.shots], score: p.score, streak: p.streak || 0 })) });
   while (life.alive && !winner) {
+    saveNow();
     const p = players[turn % 2], t = opp(p);
     shotNo++;
     R.set(`SHOT ${shotNo}`, `${p.name.toUpperCase()} TO FIRE`, "");
@@ -240,6 +246,7 @@ export default async function play(root, game) {
     turn++;
   }
   if (!life.alive) return;
+  store.done();
   winner.score += 500 + 50 * afloat(winner);
   sfx("fleetWin");
   R.set("", `${winner.name.toUpperCase()} WINS THE BATTLE`, "");

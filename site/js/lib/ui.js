@@ -5,7 +5,7 @@ import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
-import { cashierPage } from "./cashier.js";
+import { cashierPage, AGAIN_ICON } from "./cashier.js";
 import { payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
@@ -56,7 +56,7 @@ function subjectChip(id) {
  * The game lobby (Kevin 2026-12-05, "printed boxes" on the felt): the logo with the one-line summary and
  * how to play beside it, the subject chips and Start below, high scores and players on the right.
  */
-export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?" } = {}) {
+export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?", resume = null } = {}) {
   return new Promise((resolve) => {
     let chosen = getPref("subject:" + game.id, "mixed");
     if (!SUBJECTS.some((s) => s.id === chosen)) chosen = "mixed";
@@ -81,8 +81,11 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
         ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
         : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
-    const start = h("button", { class: "lobby-start", autofocus: true, onclick: (e) => {
-      e.currentTarget.disabled = true;
+    // resume(yes): a single-player game is saved (lib/save.js). Kevin 2026-12-06: the gold bar then reads RESUME and a
+    // small round restart icon beside it starts a new game.
+    const go = (e, again) => {
+      body.querySelectorAll(".lobby-start, .lobby-restart").forEach((b) => (b.disabled = true));
+      if (resume) resume(!again);
       if (subjects) setPref("subject:" + game.id, chosen);
       curtain({
         show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
@@ -90,7 +93,10 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
         hold: 1800,
         during: () => resolve(chosen),
       });
-    } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
+    };
+    const start = h("button", { class: "lobby-start", autofocus: true, onclick: (e) => go(e, false) },
+      h("i", { "aria-hidden": "true" }, "◆"), resume ? "Resume" : "Start", h("i", { "aria-hidden": "true" }, "◆"));
+    const restart = resume ? restartButton(() => go(null, true)) : null;
     body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects || extra ? "" : " nosubj") },
       h("div", { class: "lbox lhead" },
         game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name),
@@ -100,9 +106,17 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
         extra && !subjects ? null : h("div", { class: "lbl" }, subjects ? "Pick a subject" : ready),
         chips,
         extra,
-        h("div", { class: "btn-row" }, start)),
+        h("div", { class: "btn-row" }, start, restart)),
       aside));
   });
+}
+
+/** The small round "start a new game" icon button that sits beside RESUME in a lobby (no word, just the arrow). */
+export const RESTART_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v5h5"/></svg>';
+export function restartButton(onclick) {
+  const b = h("button", { type: "button", class: "lobby-restart", "aria-label": "Start a new game", title: "Start a new game", onclick });
+  b.innerHTML = RESTART_SVG;
+  return b;
 }
 
 /** Result panel. Records the score and offers Play again. */
@@ -134,7 +148,7 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   // Kevin 2026-12-06: the Cashier end page (lib/cashier.js) for every game; all-time high scores printed on the right.
   const note = h("div", { class: "cs-note" });
   const btns = h("div", { class: "cs-btns" },
-    h("button", { class: "btn", onclick: onAgain }, "Play again"),
+    h("button", { class: "btn cs-again", onclick: onAgain, "aria-label": "Play again", title: "Play again", html: AGAIN_ICON }),
     h("a", { class: "btn secondary", href: "#/" }, "All games"));
   const side = h("aside", { class: "cs-side" }, h("div", { class: "cs-lbl" }, "High scores"), boardBox);
   const page = cashierPage(party_ ? ranked : [players[0]], { side, foot: [note, nameBox, btns] });

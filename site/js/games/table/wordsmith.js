@@ -11,6 +11,7 @@ import { badge } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
+import { lobbyWithSave, saver } from "../../lib/save.js";
 
 let DICT = null;
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
@@ -79,7 +80,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("green");
   const dictP = loadWords();
-  await intro(ui.body, game, {
+  const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Suit squares boost your score: ♦ 2x letter, ♣ 3x letter, ♥ 2x word, ♠ 3x word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
   });
   if (!life.alive) return;
@@ -91,6 +92,9 @@ export default async function play(root, game) {
   let bag = newBag();
   const board = Array(N * N).fill("");
   players.forEach((p) => { p.score = 0; p.rack = bag.splice(0, RACK); });
+  // solo games save at the start of every turn (lib/save.js)
+  const store = saver(game, !party);
+  if (saved) { bag = saved.bag; saved.board.forEach((l, i) => (board[i] = l)); players.forEach((p, k) => { p.rack = saved.racks[k]; p.score = saved.scores[k]; }); }
   for (const p of humans.slice(4)) if (p.remote) phoneWait("Four's the limit for Wordsmith. Watch the TV!", p.id);
 
   const R = rail();
@@ -102,6 +106,7 @@ export default async function play(root, game) {
 
   const bonusEl = (b) => { const el = h("span", { class: `ws-bonus ${b}`, title: BONUS_LABEL[b] }); el.innerHTML = bonusSvg(b); return el; };
   let last = new Set(), lastPlay = null, turnNo = 0, scoreless = 0;
+  if (saved) { last = new Set(saved.last); turnNo = saved.turnNo; scoreless = saved.scoreless; lastPlay = saved.lastPlay && { ...saved.lastPlay, p: players[saved.lastPlay.p] }; }
   function drawBoard(pend = new Map(), onCell = null) {
     boardEl.replaceChildren(...board.map((l, i) => {
       const b = BONUS[i], p = pend.get(i);
@@ -150,6 +155,8 @@ export default async function play(root, game) {
   let finisher = null;
   drawBoard(); drawSide(null);
   while (life.alive) {
+    store.save({ bag, board, racks: players.map((q) => q.rack), scores: players.map((q) => q.score), last: [...last], turnNo, scoreless,
+      lastPlay: lastPlay && { ...lastPlay, p: players.indexOf(lastPlay.p) } });
     const p = players[turnNo % players.length];
     turnNo++;
     R.set(`ROUND ${Math.ceil(turnNo / players.length)}`, p.name === "You" ? "YOUR TURN" : `${p.name}'S TURN`, bagLine());
@@ -206,6 +213,7 @@ export default async function play(root, game) {
     if (scoreless >= players.length * 2) break;
   }
   if (!life.alive) return;
+  store.done();
   // leftover tiles count against you; whoever went out collects them
   let bonus = 0;
   for (const p of players) { const v = p.rack.reduce((t, l) => t + VAL[l], 0); p.score -= v; bonus += v; }

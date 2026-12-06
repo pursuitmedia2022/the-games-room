@@ -146,6 +146,13 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 .mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); filter: brightness(1.12); }
 .mq:disabled { opacity: .4; } .mq:disabled::after { animation: none; }
 .btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
+/* Kevin 2026-12-06: a saved single-player game shows RESUME on the gold bar, with this round restart icon beside it */
+.lobby-restart { font: var(--rail-font); width: 2.95em; height: 2.95em; flex: none; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer;
+  border: 2px solid rgba(212,176,122,.75); background: rgba(0,0,0,.22); color: #e2c07f; transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.lobby-restart svg { width: 46%; height: 46%; display: block; }
+.lobby-restart:hover, .lobby-restart:focus-visible { outline: none; transform: scale(1.08) rotate(-25deg); background: rgba(226,192,127,.14); box-shadow: 0 0 26px rgba(226,192,127,.4); color: #fff1d0; }
+.lobby-restart:disabled { opacity: .4; }
+.btn-row:has(.lobby-restart) { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
 /* reveal on the rail (Kevin 2026-12-06): the players' chips stay on the rail with a tick or cross on the top corner, the
    Leaders column updates, and the Next button sits at the right end of the rail where the timer was */
 .grail-who .who .mark { position: absolute; top: -4px; right: -6px; width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
@@ -279,12 +286,32 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 /* Sound Check "Who's That?" (Kevin 2026-12-06): capped to 2/3 of a big screen; the clues are three fact cards side by side */
 @media (min-width: 901px) { .panel.sc-who { max-width: 66vw; margin-left: auto; margin-right: auto; } }
 .clue-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 10px 0 26px; }
-.clue-cards li.clue-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 9.5em; padding: 18px 20px 20px; border: 1.5px solid rgba(212,176,122,.6); border-left-width: 1.5px; border-radius: 14px; background: rgba(0,0,0,.18); }
+.clue-cards li.clue-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px 18px 16px; border: 1.5px solid rgba(212,176,122,.6); border-left-width: 1.5px; border-radius: 14px; background: rgba(0,0,0,.18); }
 .clue-card .clue-no { font: 700 .78rem/1 "Open Sans"; letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
 .clue-card p { margin: 0; font-size: clamp(1rem, 1.15vw, 1.3rem); line-height: 1.4; color: #f0e8d6; }
 .clue-card.down { border-style: dashed; border-color: rgba(212,176,122,.3); background: none; }
-.clue-card.down p { display: grid; place-items: center; flex: 1; font: 300 2.6rem/1 "Open Sans"; color: rgba(212,176,122,.35); }
+.clue-card.down p { display: grid; place-items: center; flex: 1; font: 300 1.6rem/1 "Open Sans"; color: rgba(212,176,122,.35); }
 .clue-card.up { animation: clue-flip .5s cubic-bezier(.3,1.3,.5,1) both; }
 @keyframes clue-flip { from { transform: rotateY(90deg); opacity: .3; } }
 @media (max-width: 700px) { .clue-cards { grid-template-columns: 1fr; } .clue-cards li.clue-card { min-height: 0; } .clue-card.down p { font-size: 1.4rem; } }
 .panel.sc-who .sc-worth { margin-bottom: 30px; }
+/* Kevin 2026-12-06: Cashier on the left two-thirds, high scores a narrow column against the right wall */
+@media (min-width: 761px) {
+  body:has(.cashier.has-side) main { max-width: none; padding-left: 0; padding-right: 0; }
+  .cashier.has-side { display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: start; justify-items: center; row-gap: calc(34px * var(--k)); column-gap: 0; }
+  .cashier.has-side > .cs-head, .cashier.has-side > .cs-mid, .cashier.has-side > .cs-foot { grid-column: 1; }
+  .cashier.has-side .cs-rule { width: 54vw; }
+  .cashier.has-side > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; width: min(24vw, 380px); margin-right: 3.5vw; padding-left: 28px; border-left: 1px solid rgba(212,176,122,.35); }
+  .cashier.has-side .cs-side td { font-size: .95rem; }
+}
+/* Kevin 2026-12-06: the end-page buttons sit in one row; Play again is a round replay icon */
+.cs-btns .btn.cs-again { width: 72px; height: 72px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.cs-btns .btn.cs-again svg { width: 30px; height: 30px; display: block; }
+.cs-btns { flex-wrap: nowrap; align-items: center; }
+@media (min-width: 761px) {
+  .cs-foot { flex-wrap: nowrap; gap: 36px; }
+  .cs-foot .name-form { display: flex; align-items: center; gap: 14px; }
+  .cs-foot .name-form .meta { margin: 0; max-width: 11em; line-height: 1.5; }
+  .cs-foot .name-input { width: 170px; }
+}
+.cashier .cs-foot { margin-top: clamp(16px, 4vh, 48px); }

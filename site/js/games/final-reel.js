@@ -10,12 +10,13 @@ import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
-import { cashierPage } from "../lib/cashier.js";
+import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg } from "../lib/chips.js";
+import { RESTART_SVG } from "../lib/ui.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -292,7 +293,9 @@ export default function play(root, game) {
     const dia = '<i aria-hidden="true">◆</i>';
     h += '<div class="btn-row">';
     if (resumable) h += `<button type="button" class="lobby-start" data-f data-a="resume">${dia}Resume${dia}</button>`;
-    h += `<button type="button" class="lobby-start${resumable ? " ghost" : ""}" data-f data-a="start">${dia}${resumable ? "New game" : "Start"}${dia}</button></div></div></div>`;
+    // Kevin 2026-12-06: a saved game reads RESUME, with a round restart icon (no word) beside it for a new game
+    h += resumable ? `<button type="button" class="lobby-restart" data-f data-a="start" aria-label="Start a new game" title="Start a new game">${RESTART_SVG}</button></div></div></div>`
+      : `<button type="button" class="lobby-start" data-f data-a="start">${dia}Start${dia}</button></div></div></div>`;
     // Players sit in the side box as capsule chips, the same as every other lobby (Kevin 2026-12-06). Tap one to edit it.
     let pl = '<div class="who-row fr-lwho">';
     S.players.forEach((p, i) => {
@@ -598,7 +601,7 @@ export default function play(root, game) {
     const note = document.createElement("div"); note.className = "cs-note";
     note.innerHTML = `<span>Winner</span><b>${esc(w.name)} · ${countPieces(w)} of ${needed()} pieces</b>`;
     const btns = document.createElement("div"); btns.className = "cs-btns";
-    btns.innerHTML = '<button type="button" class="btn" data-f data-a="again" id="fr-again">Play again</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
+    btns.innerHTML = '<button type="button" class="btn cs-again" data-f data-a="again" id="fr-again" aria-label="Play again" title="Play again">' + AGAIN_ICON + '</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
     const side = document.createElement("aside"); side.className = "cs-side";
     side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
     $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));
