@@ -1,6 +1,8 @@
-// The game show moments: 10 for a right answer and 10 for a wrong one. Each has its own sound, lights and
+// The game show moments: 10 for a right answer and 12 for a wrong one. Each has its own sound, lights and
 // on-screen gag. fx.js picks one at random (never the same one twice in a row) and passes in its toolkit K.
 // Every effect gets o = { word, sub, big, sound, target, calm } and must clean up after itself.
+
+import { CONCEPTS as REAL } from "./fx-wrong-real.js";
 
 const PARTY = ["#d4b07a", "#f0d9a8", "#4fb39a", "#c8475b", "#9b7be0", "#4f9fd8", "#e07fb3", "#e08a4a"];
 const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
@@ -326,22 +328,14 @@ export const WRONG = [
     K.banner("bad gs-boing", o.word, o.sub, 1800);
   } },
 
-  /* 10. Rain cloud: thunder, a lightning flash, and a little grey cloud rains on the screen. */
-  { id: "raincloud", word: "Unlucky!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); noiseBurst(K, t + 0.05, 0.12, "highpass", 1500, 0, 0.4); noiseBurst(K, t + 0.1, 2.0, "lowpass", 400, 60, 0.5); sweep(K, "sine", 70, 30, t + 0.1, 1.6, 0.3);
-      noiseBurst(K, t + 0.3, 2.0, "highpass", 5000, 0, 0.05); K.aww(t + 0.6); }
-    K.add("gs-flash white", "", 300);
-    if (!o.calm) K.canvas(2.4, (x, t, s) => {
-      if (!s.d) { s.cx = s.w / 2; s.cy = s.h * 0.14; s.d = Array.from({ length: 120 }, () => ({ x: s.cx + rnd(-s.w * 0.28, s.w * 0.28), y: s.cy + rnd(0, s.h), v: rnd(700, 1100) })); }
-      const al = Math.min(1, t / 0.25, (2.4 - t) / 0.4); x.globalAlpha = al;
-      x.strokeStyle = "rgba(150,180,220,.6)"; x.lineWidth = 2;
-      for (const d of s.d) { const y = s.cy + 40 + ((d.y - s.cy + d.v * t) % (s.h - s.cy)); x.beginPath(); x.moveTo(d.x, y); x.lineTo(d.x - 3, y + 18); x.stroke(); }
-      x.fillStyle = "#4a4d55"; for (const [dx, dy, r] of [[-0.2, 0.02, 0.09], [0, -0.03, 0.12], [0.18, 0.01, 0.1], [-0.08, 0.05, 0.1], [0.08, 0.05, 0.1]]) { x.beginPath(); x.arc(s.cx + dx * s.w * 0.9, s.cy + dy * s.h, r * Math.min(s.w, s.h), 0, 6.283); x.fill(); }
-      if ((t > 0.05 && t < 0.15) || (t > 0.3 && t < 0.36)) { x.strokeStyle = "#fff6c8"; x.lineWidth = 5; x.shadowColor = "#fff"; x.shadowBlur = 20; x.beginPath(); let X = s.cx + 30, Y = s.cy + 50; x.moveTo(X, Y);
-        for (let i = 0; i < 6; i++) { X += rnd(-40, 40); Y += s.h * 0.06; x.lineTo(X, Y); } x.stroke(); x.shadowBlur = 0; }
-    });
-    K.banner("bad gs-blue", o.word, o.sub, 2000);
-  } },
+  /* 10-12. The realistic ones (fx-wrong-real.js): a wax seal stamped with a gold X, the house lights going down
+     to a red light through stage haze, and the film burning through in the projector. */
+  ...["waxseal", "houselights", "filmburn"].map((id) => ({ id, word: "", run(K, o) {
+    const C = REAL[id], el = o.target, prev = el ? [el.style.transform, el.style.filter] : null;
+    if (o.sound) C.sound(K.a, K.out, K.a.currentTime + 0.02 + (o.lead || 0));
+    K.canvas(C.T, (x, t, s) => { if (!s.init) { s.init = 1; s.sub = o.sub; s.target = el; s.T = C.T; } C.frame.call(C, x, t, s); });
+    if (el) setTimeout(() => { el.style.transform = prev[0]; el.style.filter = prev[1]; }, C.T * 1000 + 80);
+  } })),
 ];
 
 export function setEscape(fn) { K_esc = fn; }
