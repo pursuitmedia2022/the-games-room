@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -102,7 +102,10 @@ const ICON = {
   paper: `<rect x="-12" y="-13" width="24" height="26" rx="1.5"/><path d="M-8 -7 h16 M-8 -2 h16 M-8 3 h10 M-8 8 h12"/>`,
   tip: `<rect x="-14" y="-9" width="28" height="18" rx="1.5"/><path d="M-14 -9 l14 11 l14 -11"/>`,
   tax: `<circle r="12"/><path d="M5 -6 q-2 -3 -5 -3 q-5 0 -5 3.5 q0 3 5 3.5 q5 .5 5 3.5 q0 3.5 -5 3.5 q-3.5 0 -5.5 -3 M0 -12 v24"/>`,
-  pay: `<path d="M-16 4 h26 M4 -4 l8 8 l-8 8"/><path d="M-16 -8 h20"/>`,
+  pay: `<rect x="-18" y="-11" width="36" height="22" rx="2"/><circle r="6"/><path d="M-13 -6 v0 M13 6 v0" stroke-width="3"/>`,
+  pay2: `<rect x="-15" y="-6" width="32" height="18" rx="2"/><path d="M-18 7 V-10 H12"/><circle cx="1" cy="3" r="4.5"/>`,
+  pay3: `<rect x="-14" y="-15" width="28" height="30" rx="2"/><path d="M-8 -8 h16 M-8 -3 h10 M-8 7 h6"/><text x="6" y="11" font-family="Federo" font-size="12" stroke="none" fill="${GOLD}" text-anchor="middle">$</text>`,
+  pay4: `<circle r="15"/><text x="0" y="7" font-family="Federo" font-size="20" stroke="none" fill="${GOLD}" text-anchor="middle">$</text>`,
   palm: `<path d="M0 16 q2 -14 -2 -24 M-2 -8 q-10 -6 -16 2 M-2 -8 q8 -8 16 -2 M-2 -8 q-4 -10 -12 -10 M-2 -8 q6 -10 12 -8"/><path d="M-14 16 h26"/>`,
   hall: `<path d="M-16 -6 l16 -10 l16 10 z M-12 -4 v14 M-4 -4 v14 M4 -4 v14 M12 -4 v14 M-17 12 h34"/>`,
   glass: `<circle cx="-3" cy="-3" r="10"/><path d="M4 4 l11 11"/>`,
@@ -192,6 +195,17 @@ function skyline(x0, base, w, op = .22) {
     for (let yy = base - hh + 14; yy < base - 8; yy += 16) p += `<path d="M${x + 6} ${yy} h${ww - 12}" stroke-dasharray="3 5" opacity=".7"/>`; });
   return `<g fill="none" stroke="${GOLD}" stroke-width="1.4" opacity="${op}">${p}<path d="M${x0 - 20} ${base} H${x0 + w + 20}"/></g>`;
 }
+// type styles for cards/headers (Kevin is choosing; ?ty=key on any view)
+const TYS = {
+  orig: { n: "Current", mast: { f: "Playfair Display", w: 900, s: 30, ls: ".06em" }, head: { f: "Playfair Display", w: 900, s: 29, lh: 34 }, deed: { f: "Marcellus", w: 400, s: 21 } },
+  house: { n: "House style · Open Sans", note: "Same letter-spaced Open Sans as the rest of The Games Room. Calm and clean.", mast: { f: "Open Sans", w: 800, s: 22, ls: ".38em", dy: -2 }, head: { f: "Open Sans", w: 800, s: 25, lh: 32 }, deed: { f: "Open Sans", w: 800, s: 15, ls: ".14em", caps: 1, dy: -2 } },
+  tabloid: { n: "Tabloid · Anton", note: "Heavy condensed capitals like a real red-top front page.", mast: { f: "Anton", w: 400, s: 34, ls: ".04em", dy: 2 }, head: { f: "Anton", w: 400, s: 32, lh: 38, caps: 1 }, deed: { f: "Anton", w: 400, s: 21, ls: ".04em", caps: 1 } },
+  bebas: { n: "Poster · Bebas Neue", note: "Tall clean poster capitals. Pairs with the Bebas logo option.", mast: { f: "Bebas Neue", w: 400, s: 38, ls: ".12em", dy: 2 }, head: { f: "Bebas Neue", w: 400, s: 38, lh: 38, ls: ".02em" }, deed: { f: "Bebas Neue", w: 400, s: 25, ls: ".06em", dy: 1 } },
+  script: { n: "Script + sans", note: "Mr Dafoe from the welcome sign for the big words, Open Sans for everything else.", mast: { f: "Mr Dafoe", w: 400, s: 46, t: "Scandal!", dy: 4 }, head: { f: "Open Sans", w: 800, s: 24, lh: 31 }, deed: { f: "Mr Dafoe", w: 400, s: 30, dy: 3 } },
+  federo: { n: "Deco · Federo", note: "The Ego Spire lettering, for a matching art-deco set.", mast: { f: "Federo", w: 400, s: 32, ls: ".16em" }, head: { f: "Federo", w: 400, s: 30, lh: 36 }, deed: { f: "Federo", w: 400, s: 21, ls: ".04em" } },
+  dmserif: { n: "Magazine · DM Serif", note: "Smart finance-magazine serif, softer than the current one.", mast: { f: "DM Serif Display", w: 400, s: 34, ls: ".04em" }, head: { f: "DM Serif Display", w: 400, s: 31, lh: 36 }, deed: { f: "DM Serif Display", w: 400, s: 22 } },
+};
+let TY = TYS[Q.get("ty") || "orig"];
 // a street deed card (also used on phones)
 function deed(x, y, w, i, { rentOn = -1, s = 1 } = {}) {
   const st = S[i], d = D[st[3]], p = st[2];
@@ -200,7 +214,7 @@ function deed(x, y, w, i, { rentOn = -1, s = 1 } = {}) {
   const h = 330;
   let g = `<g transform="translate(${x} ${y}) scale(${s})"><rect width="${w}" height="${h}" rx="14" fill="#0d0c0d" stroke="url(#gd)" stroke-width="3"/>
   <rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>
-  ${T(w / 2, 34, d.n.toUpperCase(), { s: 11, w: 800, c: "#140f08", ls: ".26em" })}${T(w / 2, 56, st[1], { f: "Marcellus", w: 400, s: 21, c: "#140f08" })}`;
+  ${T(w / 2, 34, d.n.toUpperCase(), { s: 11, w: 800, c: "#140f08", ls: ".26em" })}${T(w / 2, 56 + (TY.deed.dy || 0), TY.deed.caps ? st[1].toUpperCase() : st[1], { f: TY.deed.f, w: TY.deed.w, s: TY.deed.s, c: "#140f08", ls: TY.deed.ls })}`;
   rents.forEach((r, j) => { const yy = 96 + j * 30; const on = j === rentOn;
     if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
     g += T(24, yy, lab[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, "$" + r + "K", { a: "end", s: 13.5, w: 800, c: GOLD }); });
@@ -213,11 +227,11 @@ function deed(x, y, w, i, { rentOn = -1, s = 1 } = {}) {
 // Scandal card, printed like a tabloid front page, brand gold on black
 function scandal(x, y, w, head, body, s = 1) {
   return `<g transform="translate(${x} ${y}) scale(${s})"><rect width="${w}" height="330" rx="14" fill="#0d0c0d" stroke="url(#gd)" stroke-width="3"/>
-  ${T(w / 2, 40, "SCANDAL", { f: "Playfair Display", w: 900, s: 30, c: GOLD, ls: ".06em" })}
+  ${T(w / 2, 40 + (TY.mast.dy || 0), TY.mast.t || "SCANDAL", { f: TY.mast.f, w: TY.mast.w, s: TY.mast.s, c: GOLD, ls: TY.mast.ls })}
   <path d="M18 54 H${w - 18} M18 59 H${w - 18}" stroke="${GOLD}" stroke-opacity=".6"/>
   ${T(w / 2, 76, "THE GREEDWICH GAZETTE · EXCLUSIVE", { s: 8.5, w: 700, c: GOLD, ls: ".18em", op: .8 })}
-  ${head.map((l, j) => T(w / 2, 122 + j * 34, l, { f: "Playfair Display", w: 900, s: 29 })).join("")}
-  ${body.map((l, j) => T(w / 2, 136 + head.length * 34 + j * 19, l, { s: 13.5, w: 400, op: .8 })).join("")}
+  ${head.map((l, j) => T(w / 2, 122 + j * TY.head.lh, TY.head.caps ? l.toUpperCase() : l, { f: TY.head.f, w: TY.head.w, s: TY.head.s, ls: TY.head.ls })).join("")}
+  ${body.map((l, j) => T(w / 2, 136 + head.length * TY.head.lh + j * 19, l, { s: 13.5, w: 400, op: .8 })).join("")}
   <path d="M18 300 H${w - 18}" stroke="${GOLD}" stroke-opacity=".35"/>${T(w / 2, 318, "READ ALOUD, THEN BIN IT", { s: 9, w: 700, c: GOLD, ls: ".22em", op: .7 })}</g>`;
 }
 function tipCard(x, y, w, h, title, body, s = 1) {
@@ -472,11 +486,26 @@ function logos4() {
   <div class="cells">${F.map(([f, o, n, t, rec], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div><div class="idx br">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div>${logo4(f, o)}</div></div><div class="nm ${rec ? "rec" : ""}">${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+/* ================= TYPE + PAYDAY ICON SHEET ================= */
+function typeSheet() {
+  const keys = ["house", "tabloid", "bebas", "script", "federo", "dmserif"];
+  const cells = keys.map((k) => { TY = TYS[k]; const g = `<svg width="470" height="270" viewBox="0 0 560 320">${scandal(10, 0, 250, ["Tycoon’s", "yacht sinks"], ["Uninsured, obviously.", "Dev pays $150K to the bank"], .94)}${deed(290, 0, 250, 14, { rentOn: 2, s: .94 })}</svg>`;
+    return `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.3);border-radius:16px;background:rgba(0,0,0,.25)">${g}<div class="nm ${k === "house" ? "rec" : ""}">${String.fromCharCode(65 + keys.indexOf(k))} · ${TYS[k].n}${k === "house" ? " · rec" : ""}</div><div class="nt" style="max-width:480px">${TYS[k].note}</div></div>`; });
+  TY = TYS.orig;
+  const pays = [["pay", "1 · Banknote", true], ["pay2", "2 · Pile of notes"], ["pay3", "3 · Payslip"], ["pay4", "4 · Gold coin"]];
+  const tile = (k) => `<svg width="140" height="126" viewBox="0 0 140 126"><rect x="2" y="2" width="136" height="122" rx="6" fill="rgba(0,0,0,.34)" stroke="${GOLD}" stroke-opacity=".5" stroke-width="1.2"/>${icon(k, 70, 38, 1.25, 1.8)}${T(70, 80, "PAYDAY", { w: 800, s: 13, c: GOLD, ls: ".14em" })}${T(70, 98, "Collect $200K", { s: 11, w: 400, op: .65 })}</svg>`;
+  return `<div class="felt money sheet"><h1>Capitalism · card lettering</h1><div class="sub">Scandal card and street deed header in 6 lettering styles, then 4 new Payday icons.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${cells.join("")}</div>
+  <div class="print" style="margin:36px 0 16px">Payday corner icon</div>
+  <div style="display:flex;gap:34px">${pays.map(([k, n, r]) => `<div class="cell">${tile(k)}<div class="nm ${r ? "rec" : ""}" style="font-size:13px">${n}${r ? " · rec" : ""}</div></div>`).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
 if (V === "logos3") html += logos3();
 if (V === "logos4") html += logos4();
+if (V === "type") html += typeSheet();
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
