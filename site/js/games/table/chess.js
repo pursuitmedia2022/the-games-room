@@ -10,6 +10,7 @@ import { wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
 
 import { pieceSvg } from "../../lib/chesspieces.js";
+import { chessBoard3d } from "../../lib/chess3d.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -148,31 +149,19 @@ export default async function game_(root, game) {
   const seats = { w: W, b: B };
   [W, B].forEach((p) => (p.score = 0));
   let s = startPos(), last = null, plies = 0;
-  const boardEl = h("div", { class: "ck-board ch-board", role: "grid", "aria-label": "Chess board" });
+  // Kevin 2026-12-06: a tilted 3D board that turns round to face whoever's move it is (when two people play;
+  // against the computer it stays facing you). Felt player boxes collect the pieces each player has taken.
+  const board = chessBoard3d();
+  const twoHumans = !W.cpu && !B.cpu;
+  const taken = { w: [], b: [] };
   const info = h("div", { class: "tg-table" }), acts = h("div", { class: "tg-actbar" });
-  ui.body.replaceChildren(h("div", { class: "panel ck-wrap" }, boardEl, h("div", {}, info, acts)));
-  function drawBoard(pick, ms = []) {
-    let from = null;
-    const checkSq = inCheck(s) ? kingAt(s.b, s.turn) : -1;
-    const paint = () => {
-      boardEl.replaceChildren(...s.b.map((p, i) => {
-        const dark = ((i >> 3) + (i & 7)) % 2 === 1;
-        const mine = ms.filter((m) => m.from === i);
-        const dests = from != null ? ms.filter((m) => m.from === from && m.to === i) : [];
-        const active = pick && (mine.length || dests.length);
-        return h(active ? "button" : "div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.length ? " dest" : ""}${mine.length && pick ? " can" : ""}${last && (last.from === i || last.to === i) ? " last" : ""}${i === checkSq ? " check" : ""}`,
-          type: active ? "button" : null, "aria-label": `${sqName(i)}${p ? ` ${white(p) ? "white" : "black"} ${NAME[p.toLowerCase()].toLowerCase()}` : ""}`,
-          onclick: active ? () => { if (dests.length) pick(dests[0]); else { from = i; paint(); boardEl.querySelector(".dest")?.focus(); } } : null, html: p ? pieceSvg(p) : null },
-          (i & 7) === 0 || i >= 56 ? h("span", { class: "ck-coord" }, sqName(i)) : null);
-      }));
-    };
-    paint();
-    if (pick) boardEl.querySelector("button.ck-sq")?.focus({ preventScroll: true });
-  }
-  const drawInfo = (note = "") => info.replaceChildren(
-    h("div", { class: "seat" + (s.turn === "w" ? " turn" : "") }, badge(W), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg("K")}</span> White` })),
-    h("div", { class: "seat" + (s.turn === "b" ? " turn" : "") }, badge(B), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg("k")}</span> Black` })),
-    note ? h("p", { class: "tg-sub" }, note) : null);
+  ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts)));
+  board.setPieces(s.b);
+  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
+  const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (s.turn === col ? " turn" : "") },
+    h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg(col === "w" ? "K" : "k")}</span> ${col === "w" ? "White" : "Black"}` })),
+    h("div", { class: "c3-taken", html: taken[col].map((x) => `<span class="c3-tp">${pieceSvg(x)}</span>`).join("") }));
+  const drawInfo = (note = "") => info.replaceChildren(seatBox(W, "w"), seatBox(B, "b"), note ? h("p", { class: "tg-sub" }, note) : null);
 
   let result = "";
   while (life.alive) {
@@ -195,9 +184,13 @@ export default async function game_(root, game) {
       m = ms[Number(a && a.value)] || ms[0];
     } else m = await new Promise((resolve) => { drawBoard(resolve, ms); window.addEventListener("gamesroom:leave", () => resolve(null), { once: true }); });
     if (!life.alive || !m) return;
+    const mover = s.turn, before = s.b;
     s = play(s, m); last = m; plies++;
     drawBoard(null);
-    await wait(150);
+    const got = await board.move(before, s.b, m);
+    if (got) { taken[mover].push(got); drawInfo(); info.querySelector(`.c3-seat:nth-child(${mover === "w" ? 1 : 2}) .c3-tp:last-child`)?.classList.add("new"); }
+    if (twoHumans) board.face(s.turn);
+    await wait(250);
   }
   if (!life.alive) return;
   drawBoard(null);
