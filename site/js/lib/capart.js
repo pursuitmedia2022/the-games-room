@@ -123,7 +123,7 @@ export function setBoardShape(ratio) {
 
 // Tile colour style (concepts for Kevin): "inset" bar (live), "end" = the colour fills the end of the tile edge to edge,
 // "tint" = "end" plus the whole tile washed with the colour at 15%.
-export let TILE = "inset";
+export let TILE = "tint"; // Kevin picked B (2026-12-06)
 export const setTile = (t) => { TILE = t; };
 // a band across one end of a tile, its outer corners rounded to match the tile
 function endBand(x, y, w, h, side, col, t = 15, r = 5) {

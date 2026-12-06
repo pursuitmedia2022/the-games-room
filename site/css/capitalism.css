@@ -92,7 +92,6 @@ body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="mone
 .cap-pl { min-width: 0; box-sizing: border-box; }
 .cap-pl.can { cursor: pointer; animation: capCan 2.4s ease-in-out infinite; }
 .cap-pl.can:hover { filter: brightness(1.15); }
-.cap-pl.can .cap-dots::after { content: "TAP TO MANAGE"; margin-left: auto; padding-left: 8px; font: 700 10px "Open Sans", sans-serif; letter-spacing: .22em; color: rgba(226,192,127,.8); white-space: nowrap; }
 .cap-pl { position: relative; }
 @keyframes capCan { 0%, 100% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 14px rgba(226,192,127,.35); } 50% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 28px rgba(226,192,127,.7); } }
 .cap-pwallet.can { cursor: pointer; border: 1.5px solid rgba(226,192,127,.6); border-radius: 16px; padding: 12px; }
