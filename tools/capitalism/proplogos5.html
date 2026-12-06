@@ -230,6 +230,7 @@ const ANIM = {
   "Bin Fire Alley": (L) => tag(L.icon, [['<path d="M50 76', "a-fl1"], ['<path d="M60 76', "a-fl2"]]) + `<circle class="a-emb" cx="58" cy="44" r="4" fill="#ffd35a"/><circle class="a-emb2" cx="70" cy="40" r="3.2" fill="#ff7a2f"/>`,
   "Hangover Square": (L) => `<g class="a-tipsy">${tag(L.icon, [['<circle cx="70" cy="36" r="10"', "a-olive"], ['<circle cx="70" cy="36" r="4"', "a-olive"], ['<path d="M86 6 L58 58"', "a-olive"]])}</g>`,
   "Vape Street": (L) => L.icon,
+  "Loophole Quay": (L) => `<g class="a-anchor">${L.icon}</g>`,
   "Nepotism Close": (L) => L.icon.replace('<rect x="26" y="12"', '<rect x="26" y="12" width="78" height="134" fill="#ffd35a"/><g class="a-door"><rect x="26" y="12"') + "</g>",
   "Polo Club Drive": (L) => tag(L.icon.replace('<g transform="translate(0 148) scale(1 -1)">', '<g class="a-mallets"><g transform="translate(0 148) scale(1 -1)">').replace("</g>\n      <circle", "</g></g>\n      <circle"), [['<circle cx="65" cy="140" r="10"', "a-ball"]]),
   "Trust Fund Terrace": (L) => `<g class="a-spoon">${L.icon}</g><path class="a-spark" d="M76 6 L78 14 L86 16 L78 18 L76 26 L74 18 L66 16 L74 14 Z" fill="#fff"/>`,
@@ -287,6 +288,8 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 @keyframes aBall{0%,36%,100%{transform:none}52%{transform:translateX(34px) rotate(200deg)}66%{transform:translateX(34px) rotate(200deg)}86%{transform:none}}
 .a-door{transform-box:fill-box;transform-origin:0% 50%;animation:aDoor 4s ease-in-out infinite}
 @keyframes aDoor{0%,30%,85%,100%{transform:none}45%,68%{transform:perspective(300px) rotateY(-38deg)}}
+.a-anchor{transform-box:fill-box;transform-origin:50% 0%;animation:aAnchor 4s ease-in-out infinite}
+@keyframes aAnchor{0%,100%{transform:rotate(0)}25%{transform:rotate(7deg)}75%{transform:rotate(-7deg)}}
 .a-rope{animation:aRope 4s ease-in-out infinite}
 @keyframes aRope{0%,100%{d:path("M26 64 Q65 124 104 64")}25%{d:path("M26 64 Q48 118 104 64")}50%{d:path("M26 64 Q65 128 104 64")}75%{d:path("M26 64 Q84 118 104 64")}}
 </style>`);
