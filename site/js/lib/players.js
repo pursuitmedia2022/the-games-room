@@ -2,7 +2,7 @@
 // on a solid pill in their colour. Used everywhere a player is shown on the TV and on phones.
 import { h } from "./util.js";
 import { TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
-import { playerChipSvg } from "./chips.js";
+import { playerChipSvg, namedChipSvg } from "./chips.js";
 
 export const ICONS = TOKENS.map((t) => ({ id: t.id, name: t.n }));
 let defs = false;
@@ -30,6 +30,13 @@ export function chipEl(p, cls = "pchip") {
   ensureDefs();
   const el = h("span", { class: cls, "aria-hidden": "true" });
   el.innerHTML = playerChipSvg(p.color || "--p4", p.icon || iconFor(p));
+  return el;
+}
+/** The player's named chip (character + short name inside), used by the Leaders column. */
+export function nameChipEl(p, cls = "nchip") {
+  ensureDefs();
+  const el = h("span", { class: cls, "aria-hidden": "true" });
+  el.innerHTML = namedChipSvg(p.color || "--p4", p.icon || iconFor(p), p.name);
   return el;
 }
 export function badge(p, state = "", extra = "") {

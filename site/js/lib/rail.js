@@ -13,7 +13,7 @@ export const railOn = () => matchMedia(WIDE).matches && !document.documentElemen
 function build() {
   el = h("div", { class: "grail" });
   el.innerHTML = '<svg class="grail-line" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M26 196 Q26 72 150 64 H1450 Q1574 72 1574 196" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>'
-    + '<div class="grail-l"></div><div class="grail-m"></div>'
+    + '<div class="grail-who" aria-label="Who has answered"></div><div class="grail-l"></div><div class="grail-m"></div>'
     + '<div class="grail-r" role="timer" aria-label="Time left"><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="30" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/>'
     + '<circle class="arc" cx="35" cy="35" r="30" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="188.5 188.5" transform="rotate(-90 35 35)"/></svg><b></b></div>';
   document.body.append(el);
@@ -44,6 +44,15 @@ export function railHud(hud) {
   const r = rail();
   if (!r) return false;
   r.querySelector(".grail-l").replaceChildren(hud);
+  return true;
+}
+
+/** Moves a "who has answered" row onto the rail line (the players' named chips sit on it). */
+export function railWho(row) {
+  const r = rail();
+  if (!r || !row) return false;
+  row.classList.add("on-rail");
+  r.querySelector(".grail-who").replaceChildren(row);
   return true;
 }
 

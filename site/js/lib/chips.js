@@ -18,6 +18,14 @@ export function playerChipSvg(color, icon) {
   return chipSvg(fill, t);
 }
 
+/** A player's chip with their character small at the top and their short name (3 letters) underneath, inside the chip. */
+export function namedChipSvg(color, icon, name) {
+  const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
+  const t = (TOKEN_BY_ID[icon] || TOKENS[0]).s.replace(/^<svg[^>]*>/, '<svg x="29" y="17" width="42" height="42" viewBox="0 0 64 64">');
+  const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
+  return chipSvg(fill, t + `<text x="50" y="74" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text>`);
+}
+
 /* Answer chips: A black, B red, C blue, D green (four-colour deck). Kevin 2026-12-06: letter only, no suit pip,
    in the same Open Sans 700 as the rail captions (37/100 of the chip = 26px on a 70px chip). */
 export const ANSWER_COLORS = ["#1c1c22", "#e0262f", "#1f6fe5", "#18a04a"];

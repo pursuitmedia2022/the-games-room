@@ -1,7 +1,7 @@
 // Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
 import { h, countdown, timerBar, getPref, setPref } from "./util.js";
-import { badge, iconFor } from "./players.js";
+import { badge, iconFor, nameChipEl } from "./players.js";
 
 // Player colours: eight strong solids for the player chips (theme.css --p1..--p8).
 export const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
@@ -118,6 +118,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
   if (status) {
     status.replaceChildren(...remote.map((p) => {
       const c = badge(p);
+      c.append(nameChipEl(p)); // shown instead of the plate when the row sits on the table rail
       chips.set(p.id, c);
       return c;
     }));
@@ -207,7 +208,7 @@ export const ladder = (() => {
   function rung(p) {
     let r = rungs.get(p.id);
     if (!r) {
-      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
+      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), nameChipEl(p), h("span", { class: "sc" }));
       rungs.set(p.id, r);
     }
     return r;
