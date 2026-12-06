@@ -238,7 +238,7 @@ export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
     const lg = LOGOS && STREET_LOGO[st.name];
     if (lg) { g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + icon(lg, 38, 39, .78, 2.4).replace(`stroke="${GOLD}"`, 'stroke="#140f08"') + T(w / 2 + 14, 32, d.n.toUpperCase(), { s: 10, w: 800, c: "#140f08", ls: ".22em" }) + T(w / 2 + 16, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 10 : st.name.length > 14 ? 12 : 14, w: 800, c: "#140f08", ls: st.name.length > 18 ? ".04em" : ".1em" }); }
     else g += `<path d="M3 80 V16 Q3 3 16 3 H${w - 16} Q${w - 3} 3 ${w - 3} 16 V80 Z" fill="${d.c}"/><rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="none" stroke="url(#capgd)" stroke-width="3"/>` + T(w / 2, 34, d.n.toUpperCase(), { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 58, st.name.toUpperCase(), { s: st.name.length > 18 ? 13 : 15, w: 800, c: "#140f08", ls: ".14em" });
-    r.forEach((v, j) => { const yy = (lg ? 96 : 109) + j * 29, on = j === rentOn;
+    r.forEach((v, j) => { const yy = (lg ? 96 : 115) + j * 28.5, on = j === rentOn;
       if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
       g += T(24, yy, FLOOR_LABEL[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(v), { a: "end", s: 13.5, w: 800, c: GOLD }); });
     g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 272, `Gentrify: ${money(floorCost(st.price))} a floor`, { s: 12, w: 600, op: .8 }) + T(w / 2, 292, "Own the whole district and rent doubles", { s: 10.5, w: 400, op: .55 });
