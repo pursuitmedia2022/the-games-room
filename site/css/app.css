@@ -34,7 +34,7 @@ h1, h2, h3 { font-weight: 600; }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
 body.home .topbar .brand .wordmark { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
 /* In a game: The Games Room logo stays top left (Kevin 2026-12-05), the game's name follows it after a divider, and the subject badge sits after that. */
-body.ingame .brand .crumb { display: inline; color: var(--gold); font-weight: 700; }
+body.ingame .brand .crumb { display: inline; color: #fff; font-weight: 700; }
 .hdr-badge { display: flex; align-items: center; margin: 0 auto 0 22px; min-width: 0; }
 .hdr-badge:empty { display: none; }
 body.ingame.hdr-badged main .meta .cat-badge { display: none; }

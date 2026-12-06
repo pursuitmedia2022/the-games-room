@@ -168,10 +168,18 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-acts .tg-actions { flex-wrap: wrap; justify-content: flex-start; }
 @media (max-width: 1000px) { .ws-wrap { grid-template-columns: 1fr; justify-items: center; } .ws-board { --s: min(6vw, 40px); } }
 /* Wordsmith phones */
-.ws-p { gap: 10px; }
+.ws-p { gap: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ws-pscores { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 13px; opacity: .85; }
 .ws-pscores b { color: #f6dc9c; }
-.ws-pboard { --s: calc((min(100vw, 400px, 100dvh - 340px) - 22px) / 15); display: grid; grid-template-columns: repeat(15, var(--s)); border: 2px solid #e2c07f; border-radius: 5px; background: rgba(0,30,15,.35); touch-action: manipulation; }
+.ws-pframe { --v: min(100vw - 16px, 460px, 100dvh - 330px); position: relative; }
+.ws-pview { width: var(--v); height: var(--v); overflow: auto; border: 2px solid #e2c07f; border-radius: 5px; background: rgba(0,30,15,.35); touch-action: pan-x pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+.ws-pview::-webkit-scrollbar { display: none; }
+.ws-pboard { --z: 1; --s: calc((var(--v) - 4px) * var(--z) / 15); display: grid; grid-template-columns: repeat(15, var(--s)); width: max-content; }
+.ws-pboard .ws-tile.pend { touch-action: none; cursor: grab; }
+.ws-zoom { position: absolute; right: 6px; bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
+.ws-zoom button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #e2c07f; background: rgba(8,30,18,.85); color: #f6dc9c; font: 700 22px/1 "Open Sans", sans-serif; cursor: pointer; }
+.ws-zoom:not(.in) button:last-child { display: none; }
+.ws-ghost { position: fixed; z-index: 50; --t: 46px; transform: translate(-50%, -50%) scale(1.1); pointer-events: none; box-shadow: 0 10px 22px rgba(0,0,0,.5); }
 .ws-pboard .ws-bonus i { font-size: calc(var(--s) * .55); }
 .ws-pboard .ws-tile { --t: calc(var(--s) - 2px); border-radius: 3px; }
 .ws-prack { display: flex; gap: 5px; padding-bottom: 6px; border-bottom: 2px solid rgba(226,192,127,.7); touch-action: none; }
@@ -180,3 +188,6 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-pinfo { min-height: 26px; text-align: center; }
 .ws-pinfo p { margin: 0; font-size: 15px; }
 .ws-p .ws-preview { font-size: 17px; }
+.ws-p .c3p-row { gap: 6px; flex-wrap: nowrap; width: 100%; max-width: 460px; }
+.ws-p .c3p-row .c3p-btn { flex: 1 1 0; padding: 0 6px; letter-spacing: .08em; min-width: 0; }
+.ws-p .c3p-row .c3p-btn.gold { flex-grow: 1.4; }
