@@ -69,7 +69,9 @@ export default async function play(root, game) {
   const bsvg = h("div", { class: "cap-bsvg" });
   const center = h("div", { class: "cap-center" });
   const pieces = h("div", { class: "cap-pieces" });
-  const boardEl = h("div", { class: "cap-board" }, bsvg, center, pieces);
+  // Phones (Kevin): the board stays in the top half, so a camera zooms in on the moving piece (cap-cam) and back out.
+  const cam = h("div", { class: "cap-cam" }, bsvg, pieces);
+  const boardEl = h("div", { class: "cap-board" }, cam, center);
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
   const worthEl = h("div", { class: "cap-worth" });
@@ -89,9 +91,11 @@ export default async function play(root, game) {
     wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-land", !stack && W <= 1100);
     if (!wrapEl.isConnected) return;
     if (stack) {
-      const w = wrapEl.getBoundingClientRect().width - 16, hh = H - boardEl.getBoundingClientRect().top - 150;
+      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H * .52 - boardEl.getBoundingClientRect().top - window.scrollY);
       const ar = setBoardShape(Math.max(w / hh, .8), .8), bh = w / ar;
       wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", w + "px"); boardEl.style.aspectRatio = String(ar);
+      // the rest of the screen holds the turn box, buttons and net worth, scrolling on its own so the board never moves
+      wrapEl.style.setProperty("--sideh", Math.max(180, H - (boardEl.getBoundingClientRect().top + window.scrollY) - bh - 20) + "px");
       return;
     }
     const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
@@ -162,6 +166,7 @@ export default async function play(root, game) {
   const idleAll = (text) => { if (party) players.forEach((p) => idle(p, text)); };
   async function ask(p, q, buttons, extra = {}, ms = 0) {
     if (p.cpu) return null;
+    if (!acts.closest(".cap-ev")) side.scrollTop = 0; // phones: show the question, not the net worth list
     const r = await choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
     acts.replaceChildren();
     return r.get(p.id);
@@ -601,9 +606,19 @@ export default async function play(root, game) {
   }
   // Kevin: pieces bounce tile to tile, with a wooden clack as they land
   const hop = (p) => chips.get(p.id)?.firstChild?.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-75%) scale(1.12)", offset: .45, easing: "ease-in" }, { transform: "translateY(0) scale(1.06, .92)", offset: .9 }, { transform: "translateY(0) scale(1)" }], { duration: 290, easing: "ease-out" });
+  const phoneCam = () => window.innerWidth <= 1100;
+  function zoomOn(p, z = 2.1) {
+    if (!phoneCam()) return;
+    const s = spot(P(p).pos), cl = (v) => Math.min(4, Math.max((1 - z) * 100 - 4, v));
+    cam.style.transform = `translate(${cl(50 - s.left * z)}%, ${cl(50 - s.top * z)}%) scale(${z})`;
+    boardEl.classList.add("zoomed");
+  }
+  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); }
   async function moveTo(p, dest) {
     const st = P(p);
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); hop(p); await wait(250); sfx("capStep"); await wait(50); }
+    if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); zoomOn(p); hop(p); await wait(250); sfx("capStep"); await wait(50); }
+    if (phoneCam()) { await wait(650); zoomOut(); await wait(300); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under investigation.
   async function land(p, roll) {
