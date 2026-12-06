@@ -2,15 +2,17 @@
 // Solo: you against the computer (your fleet shows on your own chart). Party: the first two phones play each other
 // (a computer joins if you're alone). Ships are placed and aimed on the phones, so the TV only ever shows shots,
 // hits and the ships that have gone down. Sounds: cannon, whistle, splash, explosion, a ship going down, victory.
+// Shot effects (cannonball, fire, smoke, spray, sinking, gold calls): lib/bsfx2.js, mock site/_broadside-fx.html.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
-import { tableTheme, rail, FLEET, chartSvg, fleetRow, coord } from "../../lib/classic3.js";
+import { tableTheme, rail, FLEET, chartSvg, fleetRow, coord, shipSvg } from "../../lib/classic3.js";
+import * as fx from "../../lib/bsfx2.js";
 import { sfx } from "../../lib/sfx-classic.js";
 
-const N = 10;
+const N = 10, PAD = 26; // PAD = chartSvg label pad
 /** A ship's cells from its first square and direction, or null if it doesn't fit. */
 export function cellsOf(start, len, vert) {
   const r = Math.floor(start / N), c = start % N;
@@ -138,7 +140,7 @@ export default async function play(root, game) {
     const s = chartCell();
     boards.replaceChildren(...players.map((p) => {
       const target = shooter && opp(shooter) === p; // this chart is being fired at
-      const ships = p.fleet.filter((x) => x.sunk || showOwn(p)).map((x) => ({ ...x, style: x.sunk ? null : { fill: "rgba(246,220,156,.16)" } }));
+      const ships = p.fleet.filter((x) => !x.sinking && (x.sunk || showOwn(p))).map((x) => ({ ...x, style: x.sunk ? null : { fill: "rgba(246,220,156,.16)" } }));
       const c = chartSvg(s, { marks: opp(p).shots, ships, cross: target ? aim : null });
       const chart = h("div", { class: "bs-chart" + (target ? " target" : "") });
       chart.innerHTML = c.svg;
@@ -182,25 +184,59 @@ export default async function play(root, game) {
       i = await new Promise((resolve) => { draw(p, null, resolve); window.addEventListener("gamesroom:leave", () => resolve(null), { once: true }); });
     }
     if (!life.alive || i == null) return;
-    // fire!
-    R.set(null, `${p.name.toUpperCase()} FIRES AT ${coord(i)}`, null);
+    // fire! (Kevin 2026-12-06: realistic effects, lib/bsfx2.js) The cannon fires from the shooter's chart with a cloud
+    // of gunsmoke, the ball arcs across the table while the camera pushes in on the target square, then a fireball
+    // and black smoke rise out of a hit, or a water plume out of a miss. A sinking burns along the hull and goes under.
+    R.set(null, `${p.name === "You" ? "YOU FIRE" : p.name.toUpperCase() + " FIRES"} AT ${coord(i)}`, null);
+    acts.replaceChildren();
     draw(null, i);
-    boards.querySelectorAll(".bs-side")[players.indexOf(t)]?.classList.add("aimed");
-    sfx("cannon"); await wait(650); sfx("incoming"); await wait(950);
+    const sideOf = (x) => boards.querySelectorAll(".bs-side")[players.indexOf(x)], chartOf = (x) => sideOf(x)?.querySelector(".bs-chart");
+    sideOf(t)?.classList.add("aimed");
+    const s = chartCell(), here = fx.cellPage(chartOf(t), i, s, PAD);
+    const fromBox = chartOf(p).getBoundingClientRect(), right = fromBox.left < chartOf(t).getBoundingClientRect().left;
+    const origin = (() => { const b = sideOf(t).getBoundingClientRect(); return `${here.x - b.left}px ${here.y - b.top}px`; })();
+    fx.pushIn(sideOf(t), here, true);
+    sfx("cannon"); setTimeout(() => life.alive && sfx("incoming"), 650);
+    await fx.fire({ x: right ? fromBox.right - 6 : fromBox.left + 6, y: fromBox.top + fromBox.height * .55 }, fx.cellPage(chartOf(t), i, s, PAD), s, 1500);
+    if (!life.alive) return;
     const ship = t.fleet.find((x) => x.cells.includes(i));
     p.shots.set(i, ship ? "h" : "m");
+    const sunkNow = !!ship && ship.hits + 1 === ship.len;
+    const at = fx.cellPage(chartOf(t), i, s, PAD);
     let msg;
     if (ship) {
-      ship.hits++; p.score += 10;
-      if (ship.hits === ship.len) { ship.sunk = true; p.score += 50; msg = `SANK THE ${ship.name.toUpperCase()}!`; sfx("sunk"); }
-      else { msg = "HIT!"; sfx("hit"); }
-    } else { msg = "MISS"; sfx("splash"); }
+      ship.hits++; p.score += 10; p.streak = (p.streak || 0) + 1;
+      fx.hit(at.x, at.y, at.s, "column"); fx.shake(boards, sunkNow ? 2 : 1.2);
+      if (sunkNow) { p.score += 50; msg = `SANK THE ${ship.name.toUpperCase()}!`; sfx("sunk"); } else { msg = "HIT!"; sfx("hit"); }
+    } else { p.streak = 0; msg = "MISS"; sfx("splash"); fx.miss(at.x, at.y, at.s, "column"); }
+    await wait(ship ? 200 : 350);
     R.set(null, msg, null);
-    draw(null, null);
-    const side = boards.querySelectorAll(".bs-side")[players.indexOf(t)];
-    side?.classList.add(ship ? "shake" : "ripple");
+    draw(null, null); // marks go down under the smoke; keep the camera pushed in on the new chart
+    const keep = () => { const el = sideOf(t); if (el) { el.style.transformOrigin = origin; el.style.transform = "scale(1.12)"; } return el; };
+    keep();
+    if (sunkNow) {
+      // the hull shows, catches fire along its length, lists and slips under; then the sunk outline stays as before
+      await wait(450);
+      ship.sinking = true; draw(null, null); keep();
+      const ch = chartOf(t), r0 = Math.floor(ship.cells[0] / 10), c0 = ship.cells[0] % 10, w = ship.vert ? s : s * ship.len, hh = ship.vert ? s * ship.len : s;
+      const hull = h("div", { class: "bs-hull", style: { left: PAD + c0 * s + "px", top: PAD + r0 * s + "px", width: w + "px", height: hh + "px" } });
+      hull.innerHTML = `<svg width="${w}" height="${hh}" style="overflow:visible">${shipSvg(ship.len, s, { vert: ship.vert, stroke: "#c9a46a", fill: "rgba(30,18,10,.85)" })}</svg>`;
+      ch?.append(hull);
+      fx.burn(ship.cells.map((ci) => fx.cellPage(ch, ci, s, PAD)), at.s, "column");
+      hull.animate([{ opacity: 1, transform: "rotate(0deg) scale(1)", filter: "brightness(1)" }, { opacity: 1, transform: `rotate(${ship.vert ? -4 : 4}deg) scale(.97)`, filter: "brightness(.6)", offset: .45 },
+        { opacity: 0, transform: `rotate(${ship.vert ? -9 : 9}deg) scale(.86)`, filter: "brightness(.3)" }], { duration: 2600, delay: 400, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
+      setTimeout(() => life.alive && fx.call(boards, `${ship.name} sunk!`, { sub: `${afloat(t) - 1 > 0 ? `${afloat(t) - 1} ship${afloat(t) - 1 === 1 ? "" : "s"} left` : "the fleet is gone"}`, kind: "sunk", ms: 2200 }), 900);
+      await wait(3400);
+      ship.sunk = true; ship.sinking = false;
+      draw(null, null); keep();
+    } else if (ship && p.streak >= 2) {
+      await wait(350);
+      fx.call(boards, p.streak === 2 ? "Two in a row" : p.streak === 3 ? "Three in a row" : `${p.streak} in a row`, { sub: p.name === "You" ? "" : p.name, ms: 1400 });
+      await wait(1700);
+    } else await wait(ship ? 1500 : 1200);
+    if (!life.alive) return;
+    const back = keep(); if (back) { back.style.transform = ""; await fx.pushIn(back, here, false); back.getAnimations().forEach((a) => a.cancel()); }
     if (!afloat(t)) winner = p;
-    await wait(ship && ship.sunk ? 2200 : ship ? 1400 : 1000);
     turn++;
   }
   if (!life.alive) return;
