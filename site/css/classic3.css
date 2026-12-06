@@ -224,7 +224,15 @@ button.ij-card { cursor: pointer; }
 .ij-role b { font: 400 calc(var(--w) * .13)/1.1 Marcellus, serif; color: #f6dc9c; text-align: center; padding: 0 10px; }
 
 /* TV */
-.ij-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; padding: 14px 10px 120px; align-items: start; }
+.ij-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 540px); gap: 40px; padding: 6px 10px 120px; align-items: start; }
+.ij-main { min-height: calc(100vh - 250px); display: grid; align-content: center; }
+.ij-board { display: flex; flex-direction: column; gap: 18px; }
+.ij-board.in, .ij-stage.in { animation: ijView .45s ease-out both; }
+@keyframes ijView { from { opacity: 0; transform: translateY(12px); } }
+.ij-bnote { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.ij-row .ij-pile { margin-left: auto; }
+.ij-board[hidden], .ij-stage[hidden] { display: none !important; }
+.ij-acts .mq.alt { opacity: .75; }
 .ij-left, .ij-right { display: flex; flex-direction: column; gap: 18px; }
 .ij-row { display: flex; align-items: center; gap: 20px; }
 .ij-lab { width: 150px; flex: none; display: grid; gap: 6px; }
@@ -241,9 +249,9 @@ button.ij-card { cursor: pointer; }
 .ij-dot.on { border-color: #f6dc9c; background: radial-gradient(#f6dc9c, #a8803f); }
 .ij-tracker small { font-size: 14px; color: rgba(247,243,234,.6); margin-left: 6px; }
 .ij-warn { display: flex; gap: 10px; align-items: center; min-height: 26px; margin-left: 170px; font-size: 15px; color: #8dc4ff; }
-.ij-stage { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.ij-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .ij-cards { display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
-.ij-say { margin: 0; font: 400 26px/1.3 Marcellus, serif; color: #f6dc9c; max-width: 760px; }
+.ij-say { margin: 0; font: 400 26px/1.3 Marcellus, serif; color: #f6dc9c; max-width: 820px; }
 .ij-say.b { color: #ff8d8d; } .ij-say.e { color: #8dc4ff; }
 .ij-who { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; font: 400 24px Marcellus, serif; color: #f6dc9c; }
 .ij-votes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -261,7 +269,7 @@ button.ij-card { cursor: pointer; }
 .ij-seat.on .who { box-shadow: 0 0 0 3px rgba(246,220,156,.18), 0 0 18px rgba(246,220,156,.35); border-color: #f6dc9c; }
 .ij-seat.out { opacity: .4; }
 .ij-acts { min-height: 60px; }
-@media (max-width: 1100px) { .ij-wrap { grid-template-columns: 1fr; } .ij-slot, .ij-track .ij-card { --w: 64px; width: 64px; height: 90px; } .ij-lab { width: 110px; } .ij-warn { margin-left: 0; } }
+@media (max-width: 1100px) { .ij-wrap { grid-template-columns: 1fr; } .ij-main { min-height: 0; } .ij-slot, .ij-track .ij-card { --w: 64px; width: 64px; height: 90px; } .ij-lab { width: 110px; } .ij-warn { margin-left: 0; } }
 
 /* phones */
 .ij-p { gap: 12px; }

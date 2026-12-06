@@ -10,7 +10,9 @@
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneTell } from "../../lib/party.js";
-import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
+import { choose as chooseT, wait, cpuPlayer } from "../../lib/tablegame.js";
+// TV buttons are the gold-bar buttons (lib/marquee.js look, class "mq")
+const choose = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
 import { badge, iconFor } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { icon, card, back, roleCard, ROLE, KIND, POWERS } from "../../lib/ijart.js";
@@ -57,12 +59,17 @@ export default async function play(root, game) {
   const pile = h("div", { class: "ij-pile" });
   const seats = h("div", { class: "ij-seats" });
   const acts = h("div", { class: "tg-actbar ij-acts" });
+  // Two screens take turns on the left (Kevin): the BOARD (tracks, no-trust dots, deck) and a full SCENE (roles,
+  // picking and voting on the crew, burning and playing cards, powers). The players stay stacked down the right.
+  const boardNote = h("div", { class: "ij-bnote", "aria-live": "polite" });
+  const board = h("div", { class: "ij-board" },
+    h("div", { class: "ij-row" }, h("div", { class: "ij-lab b" }, h("b", {}, "BUSINESS"), h("small", {}, `${WIN_B} jobs pulled off. The Family wins.`)), trackB, pile),
+    h("div", { class: "ij-row" }, h("div", { class: "ij-lab e" }, h("b", {}, "EVIDENCE"), h("small", {}, `${WIN_E} and the Feds raid the club. The Rats win.`)), trackE),
+    h("div", { class: "ij-row t" }, h("div", { class: "ij-lab" }, h("b", {}, "NO TRUST")), tracker), warn, boardNote);
   ui.body.replaceChildren(h("div", { class: "ij-wrap" },
-    h("div", { class: "ij-left" },
-      h("div", { class: "ij-row" }, h("div", { class: "ij-lab b" }, h("b", {}, "BUSINESS"), h("small", {}, `${WIN_B} jobs pulled off. The Family wins.`)), trackB),
-      h("div", { class: "ij-row" }, h("div", { class: "ij-lab e" }, h("b", {}, "EVIDENCE"), h("small", {}, `${WIN_E} and the Feds raid the club. The Rats win.`)), trackE),
-      h("div", { class: "ij-row t" }, h("div", { class: "ij-lab" }, h("b", {}, "NO TRUST")), tracker), warn, stage),
-    h("div", { class: "ij-right" }, pile, h("div", { class: "ij-lbl" }, "THE TABLE"), seats, acts)), R.el);
+    h("div", { class: "ij-main" }, board, stage),
+    h("div", { class: "ij-right" }, h("div", { class: "ij-lbl" }, "THE TABLE"), seats, acts)), R.el);
+  stage.hidden = true;
 
   let B = 0, E = 0, fails = 0, deck = newDeck(), burned = [], walkAway = false, winner = null, why = "", round = 0;
   let lastBoss = null, lastRH = null, boss = null, rh = null;
@@ -87,7 +94,11 @@ export default async function play(root, game) {
       return h("span", { class: "ij-seat" + (p.alive ? "" : " out") + (p === boss || p === rh ? " on" : "") }, badge(p, marks[p.id] || "", tag + mine));
     }));
   }
-  const say = (...kids) => stage.replaceChildren(...kids);
+  const clean = (kids) => kids.flat().filter((k) => k != null && k !== false && k !== "");
+  // a scene: the board steps aside
+  const say = (...kids) => { stage.replaceChildren(...clean(kids)); if (stage.hidden) { stage.hidden = false; board.hidden = true; stage.classList.remove("in"); void stage.offsetWidth; stage.classList.add("in"); } };
+  // back to the board, with a line under it
+  const boardView = (...kids) => { boardNote.replaceChildren(...clean(kids)); if (board.hidden) { board.hidden = false; stage.hidden = true; board.classList.remove("in"); void board.offsetWidth; board.classList.add("in"); } };
   const line = (t, cls = "") => h("p", { class: "ij-say " + cls }, t);
   const people = (list) => list.map((q) => ({ id: q.id, name: q.name, icon: q.icon || iconFor(q), color: q.color }));
   // Each phone keeps a waiting screen with its secret role behind a hold-to-peek card.
@@ -136,7 +147,7 @@ export default async function play(root, game) {
     fails = 0;
     sfx(c === "B" ? "business" : "evidence");
     drawTracks(c);
-    say(h("div", { class: "ij-cards" }, card(c, { size: 150, lit: true })), line(chaos ? `The top card plays itself: ${KIND[c].name}.` : `${rh.name} played ${KIND[c].name}.`, c === "B" ? "b" : "e"));
+    boardView(line(chaos ? `The top card plays itself: ${KIND[c].name}.` : `${rh.name} played ${KIND[c].name}.`, c === "B" ? "b" : "e"));
     tellAll(`${KIND[c].name} played. Business ${B} of ${WIN_B}, Evidence ${E} of ${WIN_E}.`);
     show(null, c === "B" ? "BUSINESS PLAYED" : "EVIDENCE PLAYED");
     await wait(2600);
@@ -191,7 +202,7 @@ export default async function play(root, game) {
   // everyone looks at their role
   sfx("role");
   say(line("Everyone, check your phone for your secret role."));
-  R.set("ROUND 0", "CHECK YOUR ROLE", "");
+  R.set("", "CHECK YOUR ROLE", "");
   for (const p of players) if (p.remote) phoneTell(p.id, { t: "ij", text: "", b: 0, e: 0, ...secret(p) });
   const roleJobs = players.filter((p) => p.remote).map((p) => choose([p], null, { q: "Your secret role", buttons: [{ id: "ok", label: "Got it" }], phone: () => ({ look: "ij", step: "role", ...secret(p), b: 0, e: 0 }) }));
   if (me) {
@@ -212,7 +223,7 @@ export default async function play(root, game) {
     const live = alive();
     const eligible = live.filter((q) => q !== boss && q !== lastRH && !(live.length > 5 && q === lastBoss));
     show(null, `${boss.name} IS THE BOSS`, `DECK ${deck.length}`);
-    say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, boss === me ? "You're the Boss. Pick your Right Hand." : "is the Boss, picking a Right Hand…")));
+    boardView(h("div", { class: "ij-who" }, badge(boss), h("span", {}, boss === me ? "You're the Boss. Pick your Right Hand." : "is the Boss, picking a Right Hand…")));
     tellAll(`${boss.name} is the Boss, picking a Right Hand…`);
     let pick;
     if (boss.cpu) { await wait(1600); pick = cpuNominate(boss, eligible); }
@@ -244,6 +255,8 @@ export default async function play(root, game) {
     await wait(2200);
     if (!passed) {
       fails++; drawTracks();
+      boardView(line(fails >= 3 ? "Three failed votes. The top card plays itself!" : `No trust. ${fails} of 3 failed votes.`, "e"));
+      await wait(1800);
       if (fails >= 3) {
         sfx("chaos");
         while (deck.length < 1) { deck = shuffle([...burned]); burned = []; }
@@ -291,7 +304,7 @@ export default async function play(root, game) {
       if (!life.alive) return;
       if (ok) {
         burned.push(...two); fails++; sfx("burn"); drawTracks();
-        say(line("Both cards binned. Nothing played.")); await wait(1800);
+        boardView(line("Both cards binned. Nothing played.")); await wait(1800);
         if (fails >= 3) { sfx("chaos"); while (deck.length < 1) { deck = shuffle([...burned]); burned = []; } const c = deck.shift(); lastBoss = lastRH = null; await enact(c, { chaos: true }); fails = 0; drawTracks(); }
         continue;
       }
