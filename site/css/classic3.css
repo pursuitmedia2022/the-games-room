@@ -15,7 +15,7 @@ body.phone.on-felt[data-felt="wine"] { background: radial-gradient(ellipse 120% 
 @media (max-width: 900px) { .c3-rail { height: 70px; padding: 14px 40px 0; } .c3-cap { font-size: 13px; letter-spacing: .2em; } }
 
 /* ---------- Broadside TV ---------- */
-.bs-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: 110px; }
+.bs-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 10px; padding-bottom: 110px; } /* Kevin: 10px lower */
 .bs-boards { display: flex; justify-content: center; align-items: flex-start; gap: clamp(30px, 8vw, 150px); }
 .bs-side { display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .3s, filter .3s; }
 .bs-head { display: flex; align-items: center; gap: 14px; }
