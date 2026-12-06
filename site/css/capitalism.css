@@ -364,3 +364,4 @@ body:has(.cap-wrap) main { max-width: none !important; }
   .cap-pad { bottom: 14px; scale: .56; }
   .cap-lpbill { bottom: 20px; scale: .52; }
 }
+.cap-stack .cap-worth { margin-top: 14px; }
