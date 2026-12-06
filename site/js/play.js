@@ -10,8 +10,10 @@ import { pieceSvg } from "./lib/chesspieces.js";
 import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
+import { pnIdle } from "./phone/phony.js";
 import { capIdle } from "./phone/capitalism.js";
 import { rfIdle } from "./phone/rankfile.js";
+import { doodle } from "./phone/doodle.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -209,8 +211,11 @@ function handle(m) {
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
+    case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
     case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, screen), hold); else capIdle(m, screen); break; }
     case "rf": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => rfIdle(m, screen), hold); else rfIdle(m, screen); break; }
+    // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
+    case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
