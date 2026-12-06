@@ -123,8 +123,8 @@ function layout() {
 }
 layout();
 /** Reshape the board to width/height ratio (clamped 1.15 to 1.75). Returns the ratio of the whole SVG. */
-export function setBoardShape(ratio) {
-  const r = Math.min(1.75, Math.max(1.15, ratio || 1.47));
+export function setBoardShape(ratio, min = 1.15) {
+  const r = Math.min(1.75, Math.max(min, ratio || 1.47));
   BH = Math.round((BW + 16) / r - 16);
   layout();
   return (BW + 16) / (BH + 16);
