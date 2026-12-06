@@ -1,8 +1,9 @@
 // Phone controller: join a TV's room with its code, then show whatever the TV asks for.
 import { BRAND, wordmark } from "./brand.js";
+import { answerChip } from "./lib/chips.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
-import { ICONS, iconEl } from "./lib/players.js";
+import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 import { pieceSvg } from "./lib/chesspieces.js";
@@ -80,9 +81,11 @@ function editProfile() {
 function paintMe() {
   meChip.hidden = false;
   // Just your character on one solid circle in the top-right corner; tap it to change your name or character.
-  meChip.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  // Your poker chip (your colour + character), the same chip the TV shows for you.
+  const mine = () => playerChipEl({ color: me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", icon: me.icon || getPref("icon", "") });
+  meChip.replaceChildren(mine());
   const pulse = document.querySelector(".pulse");
-  if (pulse) pulse.replaceChildren(iconEl(me.icon || getPref("icon", ""), "pico"));
+  if (pulse) pulse.replaceChildren(mine());
   meChip.title = `${me.name} · room ${code}`;
   meChip.setAttribute("aria-label", `${me.name}. Change your name or character`);
 }
@@ -121,7 +124,7 @@ function joinScreen(error = "") {
 function waiting(text, sub = "") {
   // The breathing circle shows your character once you've joined.
   const pulse = h("div", { class: "pulse", "aria-hidden": "true" });
-  if (me) pulse.append(iconEl(me.icon || getPref("icon", ""), "pico"));
+  if (me) pulse.append(playerChipEl({ color: me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", icon: me.icon || getPref("icon", "") }));
   screen(h("div", { class: "wait" }, pulse, h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
 }
 
@@ -211,7 +214,7 @@ function ask(m) {
   if (m.kind === "choice") {
     screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
       m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },
-        m.big ? null : h("span", { class: "key" }, "ABCD"[i]), h("span", {}, o)))));
+        m.big ? null : answerChip(i, "key"), h("span", {}, o)))));
   } else if (m.kind === "tf") {
     screen(bar(), q, h("div", { class: "pad-two" },
       h("button", { class: "pad-btn truth", onclick: () => answer(m.id, true) }, "✓ Truth"),

@@ -25,7 +25,7 @@ export default async function play(root, game) {
 
   for (let i = 0; i < deck.length && life.alive; i++) {
     const pic = deck[i];
-    ui.hud("Round", `${i + 1}/${deck.length}`);
+    ui.hud("Round", `${i + 1} of ${deck.length}`);
     const tiles = Array.from({ length: TILES }, () => h("div", { class: "tile" }));
     const order = shuffle(tiles.map((_, k) => k));
     const stage = h("div");

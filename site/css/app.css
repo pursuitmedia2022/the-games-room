@@ -34,7 +34,7 @@ h1, h2, h3 { font-weight: 600; }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
 body.home .topbar .brand .wordmark { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
 /* In a game: The Games Room logo stays top left (Kevin 2026-12-05), the game's name follows it after a divider, and the subject badge sits after that. */
-body.ingame .brand .crumb { display: inline; color: var(--gold); font-weight: 700; }
+body.ingame .brand .crumb { display: inline; color: #fff; font-weight: 700; }
 .hdr-badge { display: flex; align-items: center; margin: 0 auto 0 22px; min-width: 0; }
 .hdr-badge:empty { display: none; }
 body.ingame.hdr-badged main .meta .cat-badge { display: none; }
@@ -459,7 +459,7 @@ body.home .lobby { margin-top: 18px; }
 /* Category badges, like The Collection's */
 .meta:has(.cat-badge) { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 /* Subject badge = a poker chip in the subject's colour with the name on a dark gold-edged plate (Kevin 2026-12-05). */
-.cat-badge { display: inline-flex; align-items: center; gap: .7em; padding: 0 1.15em 0 0; height: 2.2em; border-radius: 99px; background: #0e0e10; color: var(--cream);
+.cat-badge { display: inline-flex; align-items: center; gap: .7em; padding: 0 1.15em 0 0; height: 2.2em; border-radius: 99px; background: rgba(14,14,16,.5); color: var(--cream);
   border: 1px solid rgba(212,176,122,.45); font-weight: 700; font-size: clamp(.9rem, 1.2vw, 1.1rem); letter-spacing: .18em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
 .cat-badge svg { width: 2.75em; height: 2.75em; margin-left: -.3em; flex: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
 .meta-extra { color: var(--gold); }

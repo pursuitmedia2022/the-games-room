@@ -33,6 +33,9 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Scores are always whole tens (matches The Collection's score rules).
 export const tens = (n) => Math.max(0, Math.round(n / 10) * 10);
 
+/** Shared clock for the table rail's timer ring: the latest countdown's time left, and a hook timer bars report to. */
+export const clock = { left: 0, onBar: null };
+
 /** Countdown that calls onTick(remainingMs) and onDone(). Returns { stop, add(ms), left() }. */
 export function countdown(ms, onTick, onDone) {
   let end = performance.now() + ms;
@@ -41,6 +44,7 @@ export function countdown(ms, onTick, onDone) {
   const loop = () => {
     if (stopped) return;
     const left = Math.max(0, end - performance.now());
+    clock.left = left;
     onTick && onTick(left);
     if (left <= 0) { stopped = true; onDone && onDone(); return; }
     raf = requestAnimationFrame(loop);
@@ -72,6 +76,7 @@ export function timerBar() {
     set(frac) {
       fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + "%";
       bar.classList.toggle("low", frac < 0.25);
+      if (clock.onBar && bar.isConnected) clock.onBar(frac, clock.left);
     },
   };
 }

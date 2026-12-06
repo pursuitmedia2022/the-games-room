@@ -153,7 +153,7 @@ function wsrack(m, ctx) {
   const boardEl = h("div", { class: "ws-pboard" });
   const rackEl = h("div", { class: "ws-prack" });
   const info = h("div", { class: "ws-pinfo" });
-  const playBtn = bigBtn("Play", () => { if (done) return; const place = [...pend].map(([i, k]) => [i, rack[k]]); done = true; feel.thunk(); ctx.answer(m.id, "play|" + JSON.stringify(place)); }, "gold");
+  const playBtn = bigBtn("Play", () => { if (done) return; const place = [...pend].map(([i, k]) => [i, rack[k]]); done = true; feel.thunk(); ctx.answer(m.id, "play|" + JSON.stringify(place)); }, "gold small");
   const tile = (l, cls = "") => h("span", { class: "ws-tile " + cls }, l, h("small", {}, String(VAL[l])));
   const placeAt = (i, k) => { if (m.board[i] || pend.has(i)) return false; for (const [j, kk] of pend) if (kk === k) pend.delete(j); pend.set(i, k); feel.tick(); return true; };
   const paint = () => {
@@ -166,40 +166,68 @@ function wsrack(m, ctx) {
     rackEl.replaceChildren(...rack.map((l, k) => used.has(k) ? h("span", { class: "ws-slot" }) : (() => { const t = tile(l, "big" + (sel === k ? " sel" : "")); t.dataset.k = k; return t; })()));
     const r = pend.size ? readMove(m.board, [...pend].map(([i, k]) => [i, rack[k]])) : null;
     playBtn.disabled = !(r && r.ok);
-    playBtn.textContent = r && r.ok ? `Play  +${r.score}` : "Play";
+    playBtn.textContent = r && r.ok ? `Play +${r.score}` : "Play";
     info.replaceChildren(...[m.err ? h("p", { class: "ws-err" }, m.err) : null, r && !r.ok ? h("p", { class: "ws-err soft" }, r.error) : null, r && r.ok ? h("p", { class: "ws-preview" }, r.words.map((w) => w.word).join(", ")) : null].filter(Boolean));
   };
   const sqAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".ws-pboard .ws-sq");
+  // Zoom: pinch with two fingers, or the + / − buttons. The board scrolls inside its frame when zoomed.
+  const view = h("div", { class: "ws-pview" }, boardEl);
+  let z = 1;
+  const setZoom = (nz, cx, cy) => {
+    nz = Math.max(1, Math.min(2.6, nz)); if (Math.abs(nz - z) < 0.01) return;
+    const vr = view.getBoundingClientRect(); const px = (cx ?? vr.left + vr.width / 2) - vr.left, py = (cy ?? vr.top + vr.height / 2) - vr.top;
+    const fx = (view.scrollLeft + px) / z, fy = (view.scrollTop + py) / z;
+    z = nz; boardEl.style.setProperty("--z", z);
+    view.scrollLeft = fx * z - px; view.scrollTop = fy * z - py;
+    zoomBtns.classList.toggle("in", z > 1);
+  };
+  const zoomBtns = h("div", { class: "ws-zoom" },
+    h("button", { type: "button", "aria-label": "Zoom in", onclick: () => { feel.tap(); setZoom(z < 1.5 ? 1.8 : 2.6); } }, "+"),
+    h("button", { type: "button", "aria-label": "Zoom out", onclick: () => { feel.tap(); setZoom(z > 2 ? 1.8 : 1); } }, "−"));
+  const touches = new Map(); let pinch = null;
+  view.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch") return; touches.set(e.pointerId, e); if (touches.size === 2) { const [p1, p2] = [...touches.values()]; pinch = { d: Math.hypot(p1.clientX - p2.clientX, p1.clientY - p2.clientY), z }; drag = null; ghost?.remove(); ghost = null; } });
+  view.addEventListener("pointermove", (e) => {
+    if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, e);
+    if (pinch && touches.size === 2) { const [p1, p2] = [...touches.values()]; const d = Math.hypot(p1.clientX - p2.clientX, p1.clientY - p2.clientY); setZoom(pinch.z * d / pinch.d, (p1.clientX + p2.clientX) / 2, (p1.clientY + p2.clientY) / 2); }
+  });
+  const lift = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+  view.addEventListener("pointerup", lift); view.addEventListener("pointercancel", lift);
+  // Tap a rack tile then a square; tap a tile you've put down to pick it up again (then tap another square, or the rack to put it back).
   boardEl.addEventListener("click", (e) => {
-    const sq = e.target.closest(".ws-sq"); if (!sq || done) return; const i = Number(sq.dataset.i);
-    if (pend.has(i)) { pend.delete(i); feel.tap(); paint(); return; }
+    if (done || pinch || justDragged) return;
+    const sq = e.target.closest(".ws-sq"); if (!sq) return; const i = Number(sq.dataset.i);
+    if (pend.has(i)) { sel = pend.get(i); pend.delete(i); feel.tap(); paint(); return; }
     if (sel != null && placeAt(i, sel)) { sel = null; paint(); }
   });
-  let d = null;
-  rackEl.addEventListener("pointerdown", (e) => {
-    const t = e.target.closest(".ws-tile"); if (!t || done) return;
-    d = { k: Number(t.dataset.k), t, x0: e.clientX, y0: e.clientY, moved: false }; rackEl.setPointerCapture(e.pointerId);
-  });
-  rackEl.addEventListener("pointermove", (e) => {
-    if (!d) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
-    d.moved = true; d.t.style.pointerEvents = "none"; d.t.style.transform = `translate(${e.clientX - d.x0}px, ${e.clientY - d.y0 - 30}px) scale(1.1)`; d.t.style.zIndex = 5;
-  });
-  rackEl.addEventListener("pointerup", (e) => {
-    if (!d) return; const x = d; d = null;
-    if (!x.moved) { sel = sel === x.k ? null : x.k; feel.tick(); paint(); return; }
-    const sq = sqAt(e.clientX, e.clientY - 30);
-    if (sq) placeAt(Number(sq.dataset.i), x.k);
-    paint();
-  });
-  rackEl.addEventListener("pointercancel", () => { d = null; paint(); });
+  // Drag a tile from the rack, or one already on the board, to any empty square (or back to the rack).
+  let drag = null, ghost = null, justDragged = false;
+  const startDrag = (e, k, from) => { if (done || pinch) return; drag = { k, from, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId }; };
+  rackEl.addEventListener("pointerdown", (e) => { const t = e.target.closest(".ws-tile"); if (t) startDrag(e, Number(t.dataset.k), null); });
+  boardEl.addEventListener("pointerdown", (e) => { const t = e.target.closest(".ws-tile.pend"); if (!t) return; const i = Number(t.parentNode.dataset.i); startDrag(e, pend.get(i), i); });
+  const ac = new AbortController(), sig = { signal: ac.signal };
+  window.addEventListener("pointermove", (e) => {
+    if (!boardEl.isConnected) { ac.abort(); return; }
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.moved = true; ghost = tile(rack[drag.k], "ws-ghost"); document.body.append(ghost); if (drag.from != null) { pend.delete(drag.from); paint(); } }
+    e.preventDefault();
+    ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY - 40 + "px";
+  }, { passive: false, signal: ac.signal });
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return; const x = drag; drag = null;
+    if (!x.moved) { if (x.from == null) { sel = sel === x.k ? null : x.k; feel.tick(); paint(); } return; }
+    ghost?.remove(); ghost = null; justDragged = true; setTimeout(() => (justDragged = false), 50);
+    const sq = e.type === "pointerup" && sqAt(e.clientX, e.clientY - 40);
+    if (!(sq && placeAt(Number(sq.dataset.i), x.k)) && x.from != null && e.type !== "pointerup") pend.set(x.from, x.k);
+    sel = null; paint();
+  };
+  window.addEventListener("pointerup", endDrag, sig); window.addEventListener("pointercancel", endDrag, sig);
+  rackEl.addEventListener("click", (e) => { if (e.target.closest(".ws-tile") || sel == null || done) return; sel = null; feel.tap(); paint(); });
   paint();
   const scores = h("div", { class: "ws-pscores" }, (m.scores || []).map(([n, sc]) => h("span", {}, n + " ", h("b", {}, String(sc)))));
-  ctx.screen(h("div", { class: "c3p ws-p" }, scores, boardEl, info, rackEl,
+  ctx.screen(h("div", { class: "c3p ws-p" }, scores, h("div", { class: "ws-pframe" }, view, zoomBtns), info, rackEl,
     h("div", { class: "c3p-row" }, bigBtn("Shuffle", () => { pend.clear(); sel = null; rack = rack.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); feel.tap(); paint(); }, "line small"),
       bigBtn(pend.size ? "Take back" : "Swap", () => { if (pend.size) { pend.clear(); paint(); return; } if (done || m.bag < 7) { feel.bad(); return; } done = true; ctx.answer(m.id, "swap"); }, "line small"),
-      bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "line small")),
-    playBtn));
+      bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "line small"), playBtn)));
 }
 
 export const C3_LOOKS = { bsfleet, bsfire, motive, wsrack };

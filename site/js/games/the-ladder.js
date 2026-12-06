@@ -52,7 +52,7 @@ export default async function play(root, game) {
     paint(i);
     const up = climbing();
     if (party) ui.hud("Climbing", up.length); else ui.hud("Holding", players[0].held);
-    ui.hud("Rung", `${i + 1}/10`);
+    ui.hud("Rung", `${i + 1} of 10`);
     const bar = timerBar();
     const stage = h("div");
     ui.body.replaceChildren(h("div", { class: "ladder-layout" },

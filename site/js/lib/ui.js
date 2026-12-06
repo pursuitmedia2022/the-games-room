@@ -1,5 +1,7 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
 import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
+import { answerChip } from "./chips.js";
+import { railHud } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
@@ -24,12 +26,13 @@ export function shell(root, game) {
       h("h2", {}, game.name),
       hud),
     body);
+  railHud(hud); // wide screens: Round / Score sit on the table rail along the bottom
   const pills = {};
   return {
     body,
     hud(name, value, hot = false) {
       if (!pills[name]) { pills[name] = h("span", { class: "pill" }); hud.append(pills[name]); }
-      pills[name].textContent = `${name} ${value}`;
+      pills[name].replaceChildren(h("small", {}, name), h("b", {}, String(value)));
       pills[name].classList.toggle("hot", hot);
     },
     clearHud() { hud.replaceChildren(); for (const k in pills) delete pills[k]; },
@@ -190,7 +193,7 @@ export function askChoice(container, q, { meta = "", big = false, options } = {}
   const opts = options || shuffle([q.a, ...q.w]);
   const fb = h("div", { class: "feedback" });
   const buttons = opts.map((o, i) => {
-    const b = h("button", { class: "answer", onclick: () => choose(o) }, big ? null : h("span", { class: "key", "aria-hidden": "true" }, "ABCD"[i] || ""), h("span", { class: "label" }, o));
+    const b = h("button", { class: "answer", onclick: () => choose(o) }, big ? null : answerChip(i, "key"), h("span", { class: "label" }, o));
     b.dataset.value = o;
     return b;
   });

@@ -57,7 +57,7 @@ export default async function play(root, game) {
   if (!(await banner(ui.body, life, "Round 1", "Music Trivia"))) return;
   const trivia = deal("q", QUESTIONS.music, 5);
   for (let i = 0; i < trivia.length && life.alive; i++) {
-    ui.hud("Round", `1 · ${i + 1}/5`);
+    ui.hud("Round", `1 · ${i + 1} of 5`);
     const bar = timerBar(), stage = h("div");
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
@@ -72,7 +72,7 @@ export default async function play(root, game) {
   if (!(await banner(ui.body, life, "Round 2", "Name the Decade"))) return;
   const songs = deal("decade", DECADES, 6);
   for (let i = 0; i < songs.length && life.alive; i++) {
-    ui.hud("Round", `2 · ${i + 1}/6`);
+    ui.hud("Round", `2 · ${i + 1} of 6`);
     const s = songs[i];
     const right = Math.floor(s.y / 10) * 10;
     // Offer four neighbouring decades that include the right one.
@@ -96,7 +96,7 @@ export default async function play(root, game) {
   const artists = deal("artist", ARTISTS, 3, (x) => x.a);
   const CLUE_MS = 8_000;
   for (let i = 0; i < artists.length && life.alive; i++) {
-    ui.hud("Round", `3 · ${i + 1}/3`);
+    ui.hud("Round", `3 · ${i + 1} of 3`);
     const ar = artists[i];
     const list = h("ol", { class: "clues" });
     const stage = h("div");

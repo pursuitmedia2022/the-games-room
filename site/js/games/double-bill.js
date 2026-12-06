@@ -23,7 +23,7 @@ export default async function play(root, game) {
 
   for (let i = 0; i < deck.length && life.alive; i++) {
     const p = deck[i];
-    ui.hud("Round", `${i + 1}/${deck.length}`);
+    ui.hud("Round", `${i + 1} of ${deck.length}`);
     const bar = timerBar();
     const fb = h("div", { class: "feedback" });
     const L = h("button", { class: "answer side left" }, h("span", { class: "arrow", "aria-hidden": "true" }, "←"), h("span", { class: "label" }, p.l));
