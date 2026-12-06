@@ -1,25 +1,21 @@
-// Player badges: each player's character icon (Final Reel's pieces, from The Collection) and name,
+// Player badges: each player's avatar (line art in data/avatars.js) and name,
 // on a solid pill in their colour. Used everywhere a player is shown on the TV and on phones.
 import { h } from "./util.js";
-import { TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
+import { AVATARS, AVATAR_BY_ID, avatarSvg } from "../data/avatars.js";
 import { playerChipSvg, namedChipSvg } from "./chips.js";
 
-export const ICONS = TOKENS.map((t) => ({ id: t.id, name: t.n }));
-let defs = false;
-function ensureDefs() {
-  if (defs || typeof document === "undefined") return;
-  defs = true;
-  document.body.insertAdjacentHTML("afterbegin", TOKEN_DEFS);
-}
+export const ICONS = AVATARS.map((t) => ({ id: t.id, name: t.n }));
+// Kevin 2026-12-06: line-art avatars need no shared gradient defs any more.
+function ensureDefs() {}
 /** A character icon as an element. */
 export function iconEl(id, cls = "pico") {
   ensureDefs();
   const el = h("span", { class: cls, "aria-hidden": "true" });
-  el.innerHTML = (TOKEN_BY_ID[id] || TOKENS[0]).s;
+  el.innerHTML = avatarSvg(id);
   return el;
 }
 /** The default icon for a seat in the room, so everyone has one even on an old phone page. */
-export const iconFor = (p, i = 0) => (p.icon && TOKEN_BY_ID[p.icon] ? p.icon : TOKENS[(p.slot ?? i) % TOKENS.length].id);
+export const iconFor = (p, i = 0) => (p.icon && AVATAR_BY_ID[p.icon] ? p.icon : AVATARS[(p.slot ?? i) % AVATARS.length].id);
 
 /**
  * A player's badge. state: "" (waiting), "in" (answered), "good" / "bad" (right / wrong), "away".
