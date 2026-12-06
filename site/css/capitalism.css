@@ -101,3 +101,9 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-plr b { min-width: 0; flex: 1 1 auto; } .cap-plr span { flex: none; }
 .cap-plt { grid-template-columns: minmax(0, 1fr); }
 .cap-turn .cap-cap { font-size: 16px; letter-spacing: .24em; }
+/* Kevin: name on top, cash underneath with the property colours to its right; text 1-2 sizes smaller */
+.cap-plt { gap: 4px; }
+.cap-pln { font: 700 20px "Open Sans", sans-serif; color: #f7f3ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cap-plr { justify-content: flex-start; align-items: center; gap: 12px; }
+.cap-plr span { font: 700 18px "Open Sans", sans-serif; color: #f6dc9c; }
+.cap-plr .cap-dots { flex: 1; min-width: 0; }

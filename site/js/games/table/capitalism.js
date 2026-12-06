@@ -114,7 +114,7 @@ export default async function play(root, game) {
       const dots = h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
       return h("div", { class: "cap-pl" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : ""), style: { "--c": `var(${p.color})` }, "data-pid": p.id,
           onclick: () => { const b = acts.querySelector(".cap-hidden"); if (p === cur && b) b.click(); } },
-        chipEl(p), h("div", { class: "cap-plt" }, h("div", { class: "cap-plr" }, h("b", {}, p.name), h("span", {}, P(p).out ? "BUST" : money(P(p).cash))), dots));
+        chipEl(p), h("div", { class: "cap-plt" }, h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, h("span", {}, P(p).out ? "BUST" : money(P(p).cash)), dots)));
     }));
   }
   const short = (p) => p.name.split(" ")[0].toUpperCase();
