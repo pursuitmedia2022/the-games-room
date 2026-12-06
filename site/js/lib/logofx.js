@@ -1,0 +1,27 @@
+// Animated hub game logos: the still logo is split (tools/logofx/build.py) into a base plus moving parts,
+// and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
+import { LOGOFX } from "./logofx-data.js";
+
+const DIR = "/brand/hubs/games/fx/";
+const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
+// Layers are full-size images (so they line up exactly with the base); the part's own box sets the pivot and
+// --kx/--ky scale moves to the part's size.
+const origin = (l) => { const [ox, oy] = l.o.split(" ").map(parseFloat); return `${(l.x + ox * l.w / 100).toFixed(2)}% ${(l.y + oy * l.h / 100).toFixed(2)}%`; };
+const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100).toFixed(4)}`;
+
+/** HTML for an animated logo, or "" when the logo has no effects. */
+export function fxLogo(src) {
+  const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
+  const d = m && LOGOFX[m[1]];
+  if (!d) return "";
+  const layer = (l) => l.clip
+    ? `<span class="lgx-l" style="clip-path:inset(${l.y}% ${(100 - l.x - l.w).toFixed(3)}% ${(100 - l.y - l.h).toFixed(3)}% ${l.x}%)"><img class="a-${l.anim}" style="${vars(l)}" src="${DIR + l.src}" alt=""></span>`
+    : `<span class="lgx-l a-${l.anim}" style="${vars(l)};transform-origin:${origin(l)}"><img src="${DIR + l.src}" alt=""></span>`;
+  const behind = d.layers.filter((l) => l.behind).map(layer).join("");
+  const front = d.layers.filter((l) => !l.behind).map(layer).join("");
+  const chase = d.chase ? `<span class="lgx-chase" style="${box(d.chase)};-webkit-mask-image:url(${DIR + d.chase.src});mask-image:url(${DIR + d.chase.src})"><i></i></span>` : "";
+  const shine = d.fx === "shine" ? `<span class="lgx-shine" style="-webkit-mask-image:url(${src});mask-image:url(${src})"><i></i></span>` : "";
+  // a random start point so cards side by side don't move in step
+  const delay = -(Math.random() * 6).toFixed(2);
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${chase}${shine}</span></span>`;
+}

@@ -1,4 +1,4 @@
-// node tools/inside-job/export.cjs — writes the final Inside Job logo to site/brand/hubs/games/inside-job.webp (transparent)
+// node tools/inside-job/export.cjs — static PNG/WebP of the logo (the live hub card uses the animated site/brand/games/inside-job.svg from logo-svg.py)
 const { chromium } = require("playwright"); const path = require("path"); const { execFileSync } = require("child_process");
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 900, height: 700 }, deviceScaleFactor: 2 });
