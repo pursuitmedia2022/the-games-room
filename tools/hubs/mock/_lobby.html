@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" class="tv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/table.css" />
+<style>
+  body { overflow: hidden; height: 100vh; }
+  .L { position: fixed; inset: 0; z-index: 1; }
+  .btns { position: fixed; top: 36px; right: 40px; display: flex; gap: 12px; z-index: 5; }
+  .btns span { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); display: grid; place-items: center; color: #fff; font-size: 18px; }
+  .brandtl { position: fixed; top: 40px; left: 60px; z-index: 5; display: flex; align-items: center; gap: 18px; font: 300 1.4rem "Open Sans"; letter-spacing: .3em; color: #f7f3ea; }
+  .brandtl b { color: var(--gold); font-weight: 700; }
+  .brandtl .sep { width: 1px; height: 26px; background: rgba(255,255,255,.18); }
+  .gold { color: var(--gold); }
+  .kind { display: flex; align-items: center; gap: 16px; font: 700 1.6rem/1 "Open Sans"; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .9rem; letter-spacing: .04em; font-weight: 700; }
+  .pbadge svg { height: 1.05em; fill: currentColor; }
+  .blurb { font-size: 1.5rem; line-height: 1.45; color: rgba(247,243,234,.92); }
+  .rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: r; }
+  .rules li { counter-increment: r; display: flex; gap: 14px; align-items: baseline; font-size: 1.2rem; color: rgba(247,243,234,.85); }
+  .rules li::before { content: counter(r); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(212,176,122,.15); border: 1.5px solid rgba(212,176,122,.7); color: var(--gold); font: 800 .9rem Montserrat; transform: translateY(4px); }
+  .lbl { font: 700 1rem/1 "Open Sans"; letter-spacing: .24em; text-transform: uppercase; color: rgba(212,176,122,.9); }
+  .start { display: inline-flex; align-items: center; gap: 14px; padding: 18px 46px; border-radius: 99px; background: linear-gradient(180deg, #f6dc9c, #c99d55); color: #140d03; font: 800 1.35rem Montserrat; letter-spacing: .16em; text-transform: uppercase; box-shadow: 0 14px 30px rgba(0,0,0,.5); transform: translateY(-4px) scale(1.04); }
+  .chips { display: flex; gap: 18px; }
+  .schip { display: grid; justify-items: center; gap: 10px; width: 92px; }
+  .schip svg { width: 84px; height: 84px; filter: drop-shadow(0 6px 5px rgba(0,0,0,.45)); transition: transform .3s; }
+  .schip span { font: 700 .78rem/1.15 "Open Sans"; letter-spacing: .12em; text-transform: uppercase; color: rgba(247,243,234,.7); text-align: center; }
+  .schip.on svg { transform: translateY(-12px) scale(1.16); }
+  .schip.on span { color: var(--gold); }
+  .scores { display: grid; gap: 10px; font-size: 1.1rem; }
+  .scores div { display: flex; justify-content: space-between; gap: 30px; border-bottom: 1px solid rgba(212,176,122,.2); padding-bottom: 8px; color: rgba(247,243,234,.85); }
+  .scores i { font-style: normal; color: var(--gold); font-weight: 700; }
+  .box { border: 1.5px solid rgba(212,176,122,.45); border-radius: 16px; padding: 22px 26px; }
+  .note { font-size: 1.05rem; color: rgba(247,243,234,.6); line-height: 1.5; }
+
+  /* A */
+  .A .chips { gap: 2px; } .A .schip { width: 94px; } .A .schip svg { width: 76px; height: 76px; } .A .schip span { font-size: .7rem; }
+  .A .gcard { position: absolute; left: 7vw; top: 16vh; --cw: 19vw; }
+  .A .under { position: absolute; left: 7vw; width: 19vw; top: calc(16vh + 19vw * 1.4 + 3vh); display: grid; gap: 12px; justify-items: center; text-align: center; }
+  .A .main { position: absolute; left: 31vw; top: 15vh; width: 47vw; display: grid; gap: 22px; }
+  .A .side { position: absolute; right: 3.5vw; top: 15vh; width: 15vw; display: grid; gap: 14px; }
+
+  /* B */
+  .B .logo { position: absolute; left: 50%; top: 9vh; transform: translateX(-50%); width: 34vw; }
+  .B .kind { position: absolute; left: 0; right: 0; top: 37vh; justify-content: center; }
+  .B .blurb { position: absolute; left: 25vw; right: 25vw; top: 43vh; text-align: center; font-size: 1.35rem; }
+  .B .pick { position: absolute; left: 0; right: 0; top: 54vh; display: grid; justify-items: center; gap: 22px; }
+  .B .go { position: absolute; left: 0; right: 0; top: 79vh; display: flex; justify-content: center; align-items: center; gap: 30px; }
+  .B .lbox { position: absolute; left: 4vw; top: 16vh; width: 18vw; display: grid; gap: 12px; }
+  .B .rbox { position: absolute; right: 4vw; top: 16vh; width: 18vw; display: grid; gap: 12px; }
+
+  /* C */
+  .C .grid { position: absolute; left: 3vw; right: 3vw; top: 15vh; bottom: calc(5vh + 10px); display: grid; grid-template-columns: 2.5fr 1fr; grid-template-rows: auto 1fr; gap: 2.4vh 2vw; }
+  .C .box { display: grid; align-content: start; gap: 18px; }
+  .C .head { grid-column: 1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: 18px 40px; align-items: start; }
+  .C .head img { grid-row: 1 / 3; align-self: center; }
+  .C .head .htp { grid-column: 2; display: grid; gap: 12px; }
+  .C .head img { width: 22vw; }
+  .C .sub { grid-column: 1; }
+  .C .right { grid-column: 2; grid-row: 1 / 3; }
+  .C .chips { gap: 6px; } .C .schip { width: 100px; } .C .schip svg { width: 70px; height: 70px; } .C .rules li { font-size: 1.1rem; } .C .head img { width: 20vw; }
+  body .felt-deco .tname, body .felt-deco .tprint { display: none; }
+  /* lobbies: keep the top-left corner clear for the logo */
+  .felt-deco svg:nth-of-type(7), .felt-deco svg:nth-of-type(8) { display: none; }
+.st { display: inline-flex; align-items: center; gap: 18px; text-transform: uppercase; }
+  .st1 { padding: 16px 44px; border-radius: 99px; border: 1.5px solid #e2c07f; box-shadow: 0 0 28px rgba(226,192,127,.22); color: #f2d58e; font: 700 1.15rem Montserrat; letter-spacing: .34em; background: rgba(0,0,0,.25); }
+  .st1 i { font-style: normal; font-size: .7em; color: #e2c07f; }
+  .st2 { padding: 14px 6px; border-top: 1.5px solid #e2c07f; border-bottom: 1.5px solid #e2c07f; color: #f2d58e; font: 700 1.2rem Montserrat; letter-spacing: .4em; }
+  .st2 i { font-style: normal; font-size: .75em; }
+  .st3 { padding: 0 34px 0 0; height: 62px; border-radius: 99px; border: 1.5px solid rgba(226,192,127,.8); color: #f2d58e; font: 700 1.1rem Montserrat; letter-spacing: .3em; background: linear-gradient(90deg, rgba(226,192,127,.18), rgba(0,0,0,.2)); }
+  .st3 b { width: 62px; height: 62px; margin: -1.5px 0 -1.5px -1.5px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #f6dc9c, #b8893f); color: #1a1207; font-size: 1.2rem; }
+</style>
+</head>
+<body class="home menu hubpage">
+<div class="brandtl"><svg width="44" height="40" viewBox="0 0 60 56"><g stroke="#d4b07a" stroke-width="3.4" fill="none" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#0d2418"/></g></g></svg><span>THE <b>GAMES ROOM</b></span><span class="sep"></span><b style="letter-spacing:.3em">ONE TAKE</b></div>
+<div class="btns"><span>📱</span><span>⛶</span><span>🔊</span><span>✕</span></div>
+<main id="stage"></main>
+<script type="module">
+import { GAMES } from "/js/games/index.js";
+import { courtCard, tableDeco } from "/js/lib/table.js";
+import { SUBJECTS, subjectBadge } from "/js/data/subjects.js";
+const q = new URLSearchParams(location.search);
+const v = q.get("v") || "A";
+document.body.classList.add("mock" + v);
+tableDeco();
+const g = GAMES.find((x) => x.id === (q.get("game") || "one-take"));
+const rules = ["Rapid questions, 10 seconds each.", "One wrong answer ends your run. So does the clock.", "Faster answers score more, and every 5 in a row raises your multiplier."];
+const COL = { general: "#d4b07a", history: "#c8475b", geography: "#4f9fd8", music: "#9b7be0", science: "#4fb39a", sport: "#e08a4a", screen: "#e07fb3", mixed: "#e7c46b" };
+const MANY = '<svg viewBox="0 0 30 24"><circle cx="20.5" cy="7" r="3.4" opacity=".75"/><path d="M14 20.5c.3-3.9 3-6.6 6.5-6.6s6.5 2.7 6.8 6.6z" opacity=".75"/><circle cx="11" cy="7.8" r="4"/><path d="M3 21.5c0-4.4 3.6-7.6 8-7.6s8 3.2 8 7.6z"/></svg>';
+const badge = `<span class="pbadge">${MANY}1–8</span>`;
+const chip = (s, on) => {
+  const c = COL[s.id], art = subjectBadge(s.id).querySelector("svg").innerHTML;
+  return `<div class="schip${on ? " on" : ""}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${art}</g></svg><span>${s.name}</span></div>`;
+};
+const chips = `<div class="chips">${SUBJECTS.map((s, i) => chip(s, i === 0)).join("")}</div>`;
+const rl = `<ol class="rules">${rules.map((r) => `<li>${r}</li>`).join("")}</ol>`;
+const scores = `<div class="scores"><div>1. Mia <i>4,250</i></div><div>2. Kev <i>3,980</i></div><div>3. Sam <i>2,710</i></div><div>4. Jo <i>2,040</i></div><div>5. Ari <i>1,880</i></div></div>`;
+const kind = `<div class="kind">${g.kind.split(" · ")[0]} ${badge}</div>`;
+const BTNS = { 1: `<span class="st st1"><i>◆</i>Start<i>◆</i></span>`, 2: `<span class="st st2"><i>◆</i>Start game<i>◆</i></span>`, 3: `<span class="st st3"><b>▶</b>Start</span>` };
+const BTN = BTNS[q.get("btn") || "1"];
+const S = document.getElementById("stage");
+const el = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
+if (v === "A") {
+  const root = el(`<div class="L A"><div class="gcard"></div>
+    <div class="under"><div class="lbl">Single player</div><div class="note">Want to play together? Open a room and join on your phones.</div></div>
+    <div class="main">${kind}<div class="blurb">${g.blurb}</div>${rl}<div class="lbl" style="margin-top:8px">Pick a subject</div>${chips}<div><span class="start">▶ Start</span></div></div>
+    <div class="side"><div class="lbl">🏆 High scores</div>${scores}</div></div>`);
+  S.append(root);
+  const c = courtCard({ href: "#", rank: "K", suit: "♦", emblem: g.id, logo: g.logo, label: g.name, down: false, plain: true });
+  root.querySelector(".gcard").append(c);
+} else if (v === "B") {
+  S.append(el(`<div class="L B"><img class="logo" src="${g.logo}">${kind}<div class="blurb">${g.blurb}</div>
+    <div class="pick"><div class="lbl">Pick a subject</div>${chips}</div>
+    <div class="go"><span class="start">▶ Start</span></div>
+    <div class="lbox box"><div class="lbl">How to play</div><ol class="rules" style="gap:12px">${rules.map((r) => `<li style="font-size:1.05rem">${r}</li>`).join("")}</ol></div>
+    <div class="rbox box"><div class="lbl">🏆 High scores</div>${scores}<div class="note" style="margin-top:6px">Single player · open a room to play on phones.</div></div></div>`));
+} else {
+  S.append(el(`<div class="L C"><div class="grid">
+    <div class="box head"><img src="${g.logo}"><div class="blurb" style="font-size:1.4rem">${g.blurb}</div><div class="htp"><div class="lbl">How to play</div>${rl}</div></div>
+    <div class="box sub"><div class="lbl">Pick a subject</div>${chips}<div style="margin-top:10px">${BTN}</div></div>
+    <div class="box right"><div class="lbl">🏆 High scores</div>${scores}<div class="lbl" style="margin-top:22px;display:flex;align-items:center;gap:14px">Players ${badge}</div><div class="note">Single player. Open a room from the top bar and join on your phones to play together.</div></div>
+  </div></div>`));
+}
+</script>
+</body>
+</html>

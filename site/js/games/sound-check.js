@@ -1,0 +1,137 @@
+// Sound Check: an all-music game in three rounds.
+//  1. Music Trivia: 5 questions, 15 s each, 20 points.
+//  2. Name the Decade: 6 songs, pick the decade, 20 points.
+//  3. Who's That?: 3 artists, a new clue every 8 seconds. 60 / 40 / 20 points depending on how many clues you needed.
+// Party: everyone answers every question on their phone.
+import { h, countdown, timerBar, lifecycle, sleep } from "../lib/util.js";
+import { deal } from "../lib/fresh.js";
+import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
+import { choiceRound } from "../lib/rounds.js";
+import { QUESTIONS } from "../data/questions.js";
+import { DECADES, ARTISTS } from "../data/music.js";
+
+const decadeOf = (y) => Math.floor(y / 10) * 10 + "s";
+
+async function banner(body, life, title, text) {
+  body.replaceChildren(h("div", { class: "panel round-banner" }, h("h3", {}, title), h("p", {}, text)));
+  await sleep(1800);
+  return life.alive;
+}
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  await intro(ui.body, game, {
+    rules: [
+      "Round 1, Music Trivia: 5 questions from across music history.",
+      "Round 2, Name the Decade: when did this song come out?",
+      "Round 3, Who's That?: guess the artist. A new clue appears every 8 seconds; answer early for more points.",
+    ],
+  });
+  if (!life.alive) return;
+  const players = gamePlayers();
+  const party = isParty(players);
+  players.forEach((p) => (p.tally = [0, 0, 0]));
+  scoreHud(ui, players);
+  const award = (res, round, ptsFor) => {
+    const line = new Map();
+    for (const p of players) {
+      const r = res.get(p.id);
+      const pts = r.ok ? ptsFor(p) : 0;
+      p.score += pts; p.tally[round] += pts;
+      line.set(p.id, { ok: r.ok, pts });
+    }
+    scoreHud(ui, players);
+    return line;
+  };
+  const after = async (stage, panel, res, line, soloMs) => {
+    if (party) stage.append(roundLine(players, line));
+    else if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
+    phoneWait("Next one coming up…");
+    await nextOrAuto(panel, players, "Next", 4000, soloMs);
+  };
+
+  // Round 1
+  phoneWait("Round 1: Music Trivia");
+  if (!(await banner(ui.body, life, "Round 1", "Music Trivia"))) return;
+  const trivia = deal("q", QUESTIONS.music, 5);
+  for (let i = 0; i < trivia.length && life.alive; i++) {
+    ui.hud("Round", `1 · ${i + 1}/5`);
+    const bar = timerBar(), stage = h("div");
+    const panel = h("div", { class: "panel" }, bar.el, stage);
+    ui.body.replaceChildren(panel);
+    const res = await choiceRound(players, stage, trivia[i], { meta: "Music Trivia", ms: 20_000, bar, life, art: "music", phone: { look: "jukebox" } });
+    if (!life.alive) return;
+    await after(stage, panel, res, award(res, 0, () => 20), 1200);
+  }
+  if (!life.alive) return;
+
+  // Round 2
+  phoneWait("Round 2: Name the Decade");
+  if (!(await banner(ui.body, life, "Round 2", "Name the Decade"))) return;
+  const songs = deal("decade", DECADES, 6);
+  for (let i = 0; i < songs.length && life.alive; i++) {
+    ui.hud("Round", `2 · ${i + 1}/6`);
+    const s = songs[i];
+    const right = Math.floor(s.y / 10) * 10;
+    // Offer four neighbouring decades that include the right one.
+    let lo = right - 10 * Math.floor(Math.random() * 4);
+    lo = Math.max(1950, Math.min(lo, 2020 - 30));
+    const opts = [lo, lo + 10, lo + 20, lo + 30].map((d) => d + "s");
+    if (!opts.includes(decadeOf(s.y))) opts[0] = decadeOf(s.y);
+    const bar = timerBar(), stage = h("div");
+    const panel = h("div", { class: "panel" }, bar.el, stage);
+    ui.body.replaceChildren(panel);
+    const res = await choiceRound(players, stage, { q: s.q, a: decadeOf(s.y), w: [], why: `Released in ${s.y}.` },
+      { meta: "Name the Decade", big: true, options: opts.sort(), ms: 18_000, bar, life, art: "music", artText: "record " + s.q, phone: { look: "dial", sub: s.q } });
+    if (!life.alive) return;
+    await after(stage, panel, res, award(res, 1, () => 20), 1500);
+  }
+  if (!life.alive) return;
+
+  // Round 3
+  phoneWait("Round 3: Who's That?");
+  if (!(await banner(ui.body, life, "Round 3", "Who's That?"))) return;
+  const artists = deal("artist", ARTISTS, 3, (x) => x.a);
+  const CLUE_MS = 8_000;
+  for (let i = 0; i < artists.length && life.alive; i++) {
+    ui.hud("Round", `3 · ${i + 1}/3`);
+    const ar = artists[i];
+    const list = h("ol", { class: "clues" });
+    const stage = h("div");
+    const worth = h("div", { class: "meta" });
+    const bar = timerBar();
+    const panel = h("div", { class: "panel" }, bar.el, worth, list, stage);
+    ui.body.replaceChildren(panel);
+    let shown = 0;
+    const showClue = () => {
+      if (shown >= ar.clues.length) return;
+      list.append(h("li", {}, ar.clues[shown++]));
+      worth.textContent = `Who's That? · worth ${[60, 40, 20][shown - 1]}`;
+    };
+    showClue();
+    let endRound;
+    const until = new Promise((r) => (endRound = r));
+    const total = CLUE_MS * ar.clues.length;
+    let step = 0;
+    const t = life.track(countdown(total, (left) => {
+      bar.set(left / total);
+      const s = Math.floor((total - left) / CLUE_MS);
+      while (step < s) { step++; showClue(); }
+    }, () => endRound()));
+    const cluesAt = new Map();
+    const res = await choiceRound(players, stage, { q: "Who is it?", a: ar.a, w: ar.w }, { art: false, life, until, onBuzz: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown), onAnswer: (pid) => cluesAt.has(pid) || cluesAt.set(pid, shown),
+      phone: () => ({ look: "buzzer", steps: [60, 40, 20], every: CLUE_MS, ms: total }) });
+    t.stop();
+    if (!life.alive) return;
+    // Reveal any clues they didn't need so they learn something.
+    while (shown < ar.clues.length) list.append(h("li", {}, ar.clues[shown++]));
+    await after(stage, panel, res, award(res, 2, (p) => [60, 40, 20][(cluesAt.get(p.id) || 3) - 1]), 2200);
+  }
+  if (!life.alive) return;
+  finish(ui.body, game, players, {
+    lines: party ? [] : [`Music Trivia ${players[0].tally[0]} · Name the Decade ${players[0].tally[1]} · Who's That? ${players[0].tally[2]}`],
+    onAgain: () => play(root, game),
+  });
+}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone controls rethink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* VOICE: The Games Room itself, a premium night in, gold on near-black, a little playful.
+   IDEA: a row of phones laid on the games table, each one already mid-game.
+   PICTURE: every phone is a live mock of its new control, a ghost thumb acting out the gesture.
+   COLOUR and TYPE: near-black #070708, gold #d4b07a, felt green for table games; Open Sans + Marcellus.
+   LAYOUT: short intro, then one band per hub, a grid of phone cards with "now" vs "new" under each. */
+:root{color-scheme:dark;--bg:#070708;--ink:#f4f1ea;--mute:#9a958c;--gold:#d4b07a;--gold2:#f0d9a8;--good:#4fb39a;--bad:#c8475b;--line:rgba(255,255,255,.09);--surf:#161618;
+--g1:#d4b07a;--g2:#4fb39a;--g3:#c8475b;--g4:#9b7be0;--g5:#4f9fd8;--g6:#e0b84a;--g7:#e07fb3;--g8:#7fbf6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);color:var(--gold2)}
+h2{font-size:clamp(28px,3.4vw,38px);color:var(--gold)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{max-width:68ch;color:#d9d4ca;font-size:17px}
+.felt{background:radial-gradient(ellipse 90% 80% at 50% 30%,#155c39 0%,#0c4128 50%,#05241a 100%)}
+.felt .card{background:rgba(5,20,13,.72)}
+.hub-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:22px}
+.hub-head p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:20px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font-size:13px;font-weight:600;color:var(--bg);background:var(--gold);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.now{font-size:14px;color:var(--mute);margin:0}
+.now b{color:#cfc8bb;font-weight:600}
+.new{font-size:15px;margin:0}
+.new b{color:var(--gold2)}
+.done-note{border:1px dashed rgba(212,176,122,.5);border-radius:16px;padding:14px 16px;color:#d9d4ca;margin-top:22px}
+/* phone */
+.ph{width:236px;height:430px;margin:4px auto 16px;border-radius:34px;padding:9px;background:#000;border:2px solid #2a2a2e;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px #3a3a3e;position:relative}
+.scr{position:absolute;inset:9px;border-radius:26px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.scr.fe{background:radial-gradient(ellipse 120% 80% at 50% 35%,#17663f,#0b3b25 60%,#062417)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 8px;font-size:8.5px;letter-spacing:.2em;font-weight:300;color:#cfc8bb;flex:none}
+.top i{width:16px;height:16px;border-radius:50%;background:var(--g2);display:block}
+.body{flex:1;position:relative;padding:6px 12px 14px;display:flex;flex-direction:column;gap:8px}
+.q{font-size:12.5px;font-weight:600;line-height:1.3}
+.sm{font-size:10px;color:var(--mute)}
+.ctr{text-align:center}
+.f{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.08);pointer-events:none;z-index:9;animation:var(--a) 2.6s ease-in-out infinite}
+.tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-size:9.5px;font-weight:700;letter-spacing:.06em;background:rgba(0,0,0,.7);border:1px solid rgba(212,176,122,.6);color:var(--gold2);padding:3px 9px;border-radius:99px;white-space:nowrap;z-index:10}
+/* parts */
+.tile{border-radius:12px;padding:10px 8px;font-size:11px;font-weight:700;color:#14110f;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tile .k{width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.5);display:grid;place-items:center;font-size:9px;flex:none}
+.g2x2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto}
+.g2x2 .tile{min-height:62px;align-items:flex-start;flex-direction:column;justify-content:space-between}
+.pc{width:34px;height:48px;border-radius:5px;background:#fbf8f1;color:#151515;font:800 13px/1 "Open Sans";display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,.4);flex:none}
+.pc.r{color:#c8102e}.pc.big{width:52px;height:74px;font-size:18px}
+.pc.back{background:repeating-linear-gradient(45deg,#8e1b22 0 4px,#a8262e 4px 8px);border:3px solid #fbf8f1;color:transparent}
+.chip{width:30px;height:30px;border-radius:50%;border:4px dashed rgba(255,255,255,.9);display:grid;place-items:center;font:800 9px "Open Sans";color:#fff;box-shadow:0 3px 4px rgba(0,0,0,.5);flex:none}
+.die{width:34px;height:34px;border-radius:8px;background:#fbf8f1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;box-shadow:0 3px 0 #b9b2a3;flex:none}
+.die b{width:6px;height:6px;border-radius:50%;background:#151515;place-self:center}
+.die.h{outline:3px solid var(--gold);outline-offset:2px}
+.ring{border-radius:50%;display:grid;place-items:center}
+.btnp{border-radius:99px;background:var(--gold);color:#111;font-size:11px;font-weight:800;text-align:center;padding:9px}
+.btnp.ghost{background:transparent;border:1px solid rgba(212,176,122,.6);color:var(--gold2)}
+/* gestures */
+@keyframes tap{0%,30%{transform:scale(1);opacity:0}40%{opacity:1;transform:scale(1)}50%{transform:scale(.75)}60%,85%{transform:scale(1);opacity:1}100%{opacity:0}}
+@keyframes swR{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(90px,-8px);opacity:1}85%,100%{transform:translate(90px,-8px);opacity:0}}
+@keyframes cardR{0%,15%{transform:none;opacity:1}70%{transform:translate(120px,-6px) rotate(18deg);opacity:1}71%,100%{transform:translate(120px,-6px) rotate(18deg);opacity:0}}
+@keyframes swU2{0%{transform:none;opacity:0}15%{opacity:1}70%{transform:translate(0,-70px);opacity:1}85%,100%{opacity:0;transform:translate(0,-70px)}}
+@keyframes cardU2{0%,15%{transform:none}70%,100%{transform:translate(0,-70px) rotate(-4deg)}}
+@keyframes swU{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(0,-150px);opacity:1}85%,100%{opacity:0;transform:translate(0,-150px)}}
+@keyframes cardU{0%,15%{transform:none}70%,100%{transform:translate(0,-150px) rotate(-6deg)}}
+@keyframes hold{0%{opacity:0;transform:scale(1)}12%{opacity:1}20%,80%{transform:scale(.82);opacity:1}95%,100%{opacity:0}}
+@keyframes fill{0%,20%{stroke-dashoffset:176}80%,100%{stroke-dashoffset:0}}
+@keyframes lever{0%,10%{transform:none}50%{transform:translateY(120px)}65%,100%{transform:none}}
+@keyframes leverF{0%{opacity:0;transform:none}10%{opacity:1;transform:none}50%{transform:translateY(120px);opacity:1}60%,100%{opacity:0;transform:translateY(120px)}}
+@keyframes spin{to{transform:translateY(-80%)}}
+@keyframes shake{0%,100%{transform:rotate(0)}10%,30%,50%,70%{transform:rotate(-9deg) translateX(-4px)}20%,40%,60%,80%{transform:rotate(9deg) translateX(4px)}}
+@keyframes buzz{0%,35%,100%{transform:scale(1)}45%{transform:scale(.9)}55%{transform:scale(1)}}
+@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:300}}
+@keyframes dragT{0%{transform:translate(0,0);opacity:0}15%{opacity:1;transform:translate(0,0)}70%{transform:translate(70px,-118px);opacity:1}85%,100%{opacity:0;transform:translate(70px,-118px)}}
+@keyframes cardT{0%,15%{transform:none}70%,100%{transform:translate(70px,-118px)}}
+@keyframes flickOut{0%,15%{transform:none;opacity:1}60%{transform:translate(160px,-60px) rotate(40deg);opacity:0}100%{opacity:0;transform:translate(160px,-60px)}}
+@keyframes chipGo{0%,15%{transform:none}70%,100%{transform:translate(var(--dx),var(--dy))}}
+@keyframes fingerGo{0%{transform:none;opacity:0}15%{opacity:1;transform:none}70%{transform:translate(var(--dx),var(--dy));opacity:1}85%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes dial{0%,15%{transform:rotate(-60deg)}70%,100%{transform:rotate(30deg)}}
+@keyframes dialF{0%{opacity:0;transform:rotate(-60deg)}15%{opacity:1}70%{transform:rotate(30deg);opacity:1}85%,100%{opacity:0;transform:rotate(30deg)}}
+@keyframes reel{0%,15%{transform:translateY(0)}70%,100%{transform:translateY(-40px)}}
+@keyframes peek{0%,15%{transform:none}55%,75%{transform:translateY(-34px) rotate(-4deg)}95%,100%{transform:none}}
+@keyframes tilt{0%,15%{transform:none}70%,100%{transform:rotate(-55deg) translate(-6px,4px)}}
+@keyframes pulseG{50%{box-shadow:0 0 0 6px rgba(212,176,122,.35)}}
+.shared{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.shared div{border-top:2px solid var(--gold);padding-top:10px}
+.shared b{display:block;color:var(--gold2);margin-bottom:2px}
+.shared p{margin:0;color:#d9d4ca;font-size:15px}
+ol.batches{margin:16px 0 0;padding-left:1.2em;color:#d9d4ca;max-width:80ch}
+ol.batches li{margin:6px 0}
+ol.batches b{color:var(--gold2)}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Your phone, rethought for every game</h1>
+<p class="lead">Right now most games send your phone the same coloured buttons. Below is a proper control for each game, built around what you'd do with the real thing: pull a lever, flick a card, shake the dice, slam a buzzer. Every phone is a moving mock of the new control, and the ghost thumb shows the gesture. Every gesture also works with a plain tap, so nobody gets stuck.</p>
+<div class="shared">
+  <div><b>Your turn feels like your turn</b><p>A short buzz plus a click sound on every grab, drop and lock-in. (Android buzzes; iPhones don't allow it in a browser, so they get the sound.)</p></div>
+  <div><b>Right or wrong on your phone too</b><p>After each question your phone flashes green "+450" or red "Not quite", with your streak, instead of a plain "Locked in".</p></div>
+  <div><b>Dressed for the hub</b><p>Party games stay near-black and gold. Classic, Casino and Drinking phones sit on the same green felt as the TV.</p></div>
+  <div><b>Animations always on</b><p>Nothing switches off when Windows or a phone has reduced motion turned on.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="background:#0d0d0f"><div class="wrap">
+<div class="hub-head"><h2>Party Games</h2><p>The 10 trivia games</p></div>
+<div class="grid" id="party"></div>
+</div></section>
+
+<section class="band felt"><div class="wrap">
+<div class="hub-head"><h2>Classic Games</h2><p>Board, card and dice classics</p></div>
+<div class="grid" id="classic"></div>
+<p class="done-note"><b>Chess</b> already has drag-and-drop on a board on your phone, built in the other thread, so it's left as it is. Checkers below gets the same treatment.</p>
+</div></section>
+
+<section class="band felt" style="background:radial-gradient(ellipse 90% 80% at 50% 30%,#13573a,#0a3a25 55%,#04201a)"><div class="wrap">
+<div class="hub-head"><h2>Casino Games</h2><p>Play chips only</p></div>
+<div class="grid" id="casino"></div>
+<p class="done-note"><b>Roulette</b> already has chip stacks you drag onto the betting layout. Blackjack, Three Card Poker and Baccarat reuse that same chip tray for betting.</p>
+</div></section>
+
+<section class="band" style="background:#0f0b10"><div class="wrap">
+<div class="hub-head"><h2>Drinking Games</h2><p>18+, sips not shots</p></div>
+<div class="grid" id="drinking"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How I'd build it</h2>
+<ol class="batches">
+<li><b>Batch 1, quick wins:</b> One Take, Last Orders, Lie Detector, Double Bill, Odd One Out, Picture This buzzer, plus the right/wrong flash and buzz on every phone.</li>
+<li><b>Batch 2, the drag-and-dial games:</b> Timeline, Close Call, The Ladder, Sound Check, Final Reel dice.</li>
+<li><b>Batch 3, cards and chips:</b> Crazy Eights, Blackjack, Three Card Poker, Baccarat, Ride the Bus, Kings Cup.</li>
+<li><b>Batch 4, the rest:</b> Checkers, Five Dice, Slots, Never Have I Ever, Most Likely To, Truth or Sip.</li>
+</ol>
+<p class="lead">Each batch goes live when it's done and tested with real phones. Tell me which ideas to change or drop, or just say go.</p>
+</div></section>
+
+<script>
+{
+const P = (body, {tag = "", felt = false} = {}) => `<div class="ph"><div class="scr${felt ? " fe" : ""}"><div class="top">THE GAMES ROOM<i></i></div><div class="body">${body}</div></div>${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
+const F = (x, y, a, extra = "") => `<span class="f" style="left:${x}px;top:${y}px;--a:${a};${extra}"></span>`;
+const tile = (k, t, c) => `<div class="tile" style="background:var(--${c})"><span class="k">${k}</span>${t}</div>`;
+const pc = (r, s, cls = "") => `<div class="pc ${"♥♦".includes(s) ? "r" : ""} ${cls}"><span>${r}</span><span>${s}</span></div>`;
+const chip = (v, c, st = "") => `<div class="chip" style="background:${c};${st}">${v}</div>`;
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die = (n, h = false, st = "") => `<div class="die${h ? " h" : ""}" style="${st}">${Array.from({length:9},(_, i)=>PIPS[n].includes(i)?"<b></b>":"<span></span>").join("")}</div>`;
+const ring = (pct, size, inner, col = "var(--gold)") => `<div class="ring" style="width:${size}px;height:${size}px;background:conic-gradient(${col} ${pct}%,rgba(255,255,255,.1) 0)"><div class="ring" style="width:${size-10}px;height:${size-10}px;background:var(--bg)">${inner}</div></div>`;
+
+const games = {
+party: [
+ { n: "One Take", g: "Tap fast", now: "Four plain buttons in a list.",
+   new: "<b>Rapid-fire pad.</b> Four chunky answer tiles in your thumb zone, the question up top, and a ring clock around your streak (×3 and climbing). Tap and the tile punches in.",
+   m: P(`<div style="display:flex;justify-content:space-between;align-items:center">${ring(62, 46, `<b style="font-size:13px;color:var(--gold2)">×3</b>`)}<span class="sm">Question 7 · Science</span></div><div class="q">Which planet has the shortest day?</div><div class="g2x2">${tile("A","Mars","g1")}${tile("B","Jupiter","g2")}${tile("C","Venus","g7")}${tile("D","Saturn","g5")}</div>${F(150,300,"tap")}`, {tag:"TAP"}) },
+ { n: "Picture This", g: "Buzz in", now: "Four buttons while the picture slowly appears.",
+   new: "<b>A real buzzer.</b> A big gold button with your points draining around it. Slam it to lock in what it's worth now, then pick the answer from four tiles in five seconds.",
+   m: P(`<div class="sm ctr">Worth right now</div><div class="ctr" style="font:800 34px 'Open Sans';color:var(--gold2)">740</div><div style="flex:1;display:grid;place-items:center"><div style="position:relative;width:150px;height:150px"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="50" cy="50" r="47" fill="none" stroke="#d4b07a" stroke-width="4" stroke-dasharray="300" style="animation:drain 8s linear infinite"/></svg><div class="ring" style="position:absolute;inset:14px;background:radial-gradient(circle at 40% 35%,#f7e3a8,#d4b07a 45%,#8a6a2c);box-shadow:0 8px 0 #5a4520,0 14px 24px rgba(0,0,0,.6);font:800 16px 'Open Sans';color:#2a1f0c;letter-spacing:.1em;animation:buzz 2.6s infinite">BUZZ</div></div></div>${F(100,160,"tap")}`, {tag:"SLAM IT"}) },
+ { n: "Lie Detector", g: "Swipe", now: "Two big Truth and Lie buttons.",
+   new: "<b>Swipe the statement.</b> It sits on a card with a polygraph needle scribbling across it. Swipe right for Truth, left for Lie, and it gets stamped. Your three lives are bulbs at the top.",
+   m: P(`<div style="display:flex;gap:6px;justify-content:center">${"<span style='width:12px;height:12px;border-radius:50%;background:#f0d9a8;box-shadow:0 0 8px #f0d9a8'></span>".repeat(2)}<span style="width:12px;height:12px;border-radius:50%;background:#333"></span></div><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-top:6px"><span style="color:var(--bad)">← LIE</span><span style="color:var(--good)">TRUTH →</span></div><div style="flex:1;display:grid;place-items:center"><div style="width:170px;height:200px;border-radius:16px;background:#f4f1ea;color:#1a1a1a;padding:14px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.5);animation:cardR 2.6s ease-in-out infinite"><div style="font-weight:700;font-size:13px;line-height:1.35">Octopuses have three hearts.</div><svg viewBox="0 0 140 40" style="position:absolute;left:14px;right:14px;bottom:30px;width:140px"><path d="M0 20 L15 20 L20 8 L26 32 L32 14 L38 24 L50 20 L60 20 L64 4 L70 36 L76 18 L90 20 L100 12 L106 28 L112 20 L140 20" fill="none" stroke="#c8475b" stroke-width="1.6"/></svg><div style="position:absolute;right:10px;top:70px;transform:rotate(-14deg);border:3px solid var(--good);color:var(--good);font-weight:800;font-size:15px;padding:2px 8px;border-radius:6px;opacity:.9">TRUTH</div></div></div>${F(70,200,"swR")}`, {tag:"SWIPE"}) },
+ { n: "Double Bill", g: "Flick", now: "A left button and a right button.",
+   new: "<b>Pick a side.</b> The screen splits into two ticket stubs. Flick your character chip into the one you back. It drops in with a thunk, and you can see the clock burning down the middle.",
+   m: P(`<div class="q ctr">Which is taller?</div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative"><div style="border-radius:12px;background:linear-gradient(#e08a4a,#b9672e);display:flex;align-items:flex-end;justify-content:center;padding:10px;font-weight:800;font-size:12px;color:#1a120a;text-align:center">Eiffel<br>Tower</div><div style="border-radius:12px;background:linear-gradient(#4f9fd8,#2e6fa3);display:flex;align-items:flex-end;justify-content:center;padding:10px;font-weight:800;font-size:12px;color:#0a1420;text-align:center">Statue of<br>Liberty</div><div style="position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:linear-gradient(var(--gold) 60%,rgba(255,255,255,.1) 0);border-radius:2px"></div><div class="ring" style="position:absolute;left:50%;top:45%;width:44px;height:44px;margin-left:-22px;background:var(--g2);border:3px solid #fff;animation:chipGo 2.6s ease-in-out infinite;--dx:-50px;--dy:40px"><b style="font-size:16px">🎩</b></div></div>${F(92,200,"fingerGo","--dx:-50px;--dy:40px")}`, {tag:"FLICK"}) },
+ { n: "Sound Check", g: "Turn the dial", now: "Four buttons for every round.",
+   new: "<b>A radio for each round.</b> Name the Decade is a tuner dial you spin until the needle lands on the 70s. Trivia answers are chunky jukebox keys. The clue round uses the Picture This buzzer.",
+   m: P(`<div class="q ctr">Name the decade</div><div class="sm ctr">"Dancing Queen"</div><div style="margin:8px auto 0;width:190px;height:44px;border-radius:8px;background:#1b130b;border:2px solid #6a4a22;position:relative;overflow:hidden;font-size:10px;font-weight:700;color:#e9c98a"><div style="position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center"><span>50s</span><span>60s</span><span>70s</span><span>80s</span><span>90s</span></div><div style="position:absolute;top:0;bottom:0;left:95px;width:2px;background:#ff5a4a;box-shadow:0 0 6px #ff5a4a"></div></div><div style="flex:1;display:grid;place-items:center"><div style="position:relative;width:130px;height:130px"><div class="ring" style="position:absolute;inset:0;background:radial-gradient(circle at 40% 35%,#3a3a3e,#151517);border:3px solid #6a4a22;box-shadow:0 10px 20px rgba(0,0,0,.6);animation:dial 2.6s ease-in-out infinite"><span style="position:absolute;top:8px;left:50%;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--gold)"></span></div><span class="f" style="left:48px;top:-6px;--a:dialF;transform-origin:17px 71px"></span></div></div>`, {tag:"TURN"}) },
+ { n: "Timeline", g: "Drag to place", now: "Tap events in order to number them.",
+   new: "<b>Build the timeline.</b> A gold line runs down the screen. Drag each event card onto it and the others slide out of the way. Drag again to reorder before you lock it in.",
+   m: P(`<div class="q">Oldest at the top</div><div style="flex:1;display:grid;grid-template-columns:20px 1fr;gap:6px"><div style="position:relative"><div style="position:absolute;left:8px;top:4px;bottom:4px;width:3px;background:var(--gold);border-radius:2px"></div>${[10,62,114].map(t=>`<span style="position:absolute;left:3px;top:${t+14}px;width:13px;height:13px;border-radius:50%;background:var(--gold)"></span>`).join("")}</div><div style="display:grid;gap:8px;align-content:start">${["Moon landing","Berlin Wall falls"].map(t=>`<div style="border-radius:10px;background:#f4f1ea;color:#1a1a1a;font-size:11px;font-weight:700;padding:12px 10px">${t}</div>`).join("")}<div style="border-radius:10px;border:2px dashed rgba(212,176,122,.6);height:40px"></div></div></div><div style="position:absolute;left:38px;right:12px;top:290px;border-radius:10px;background:#9b7be0;color:#14101f;font-size:11px;font-weight:700;padding:12px 10px;animation:chipGo 2.6s ease-in-out infinite;--dx:0px;--dy:-150px;box-shadow:0 8px 16px rgba(0,0,0,.5);z-index:3">First iPhone</div>${F(110,292,"fingerGo","--dx:0px;--dy:-150px")}`, {tag:"DRAG"}) },
+ { n: "Odd One Out", g: "Flick it away", now: "Four buttons.",
+   new: "<b>Kick it out.</b> Four tiles; flick the odd one off the side of the screen and it spins away while the other three close ranks. Tap it then tap Lock if you prefer.",
+   m: P(`<div class="q">Which one doesn't belong?</div><div class="g2x2" style="margin-top:12px">${tile("","Mercury","g1")}${tile("","Venus","g2")}${tile("","Pluto","g7").replace('class="tile"','class="tile" style="animation:flickOut 2.6s ease-in-out infinite;background:var(--g7)"')}${tile("","Mars","g5")}</div><div style="flex:1"></div>${F(40,250,"fingerGo","--dx:150px;--dy:-60px")}`, {tag:"FLICK OUT"}) },
+ { n: "Close Call", g: "Roll the digits", now: "A slider with plus and minus buttons.",
+   new: "<b>Combination lock.</b> Each digit is a reel you swipe up or down, with a satisfying click per number. Years get four reels; big numbers get a units label. Fast and precise.",
+   m: P(`<div class="q">How tall is Mount Everest?</div><div style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px">${[8,8,4,9].map((d,i)=>`<div style="width:40px;height:84px;border-radius:9px;background:#1d1d20;border:2px solid #3a3226;overflow:hidden;position:relative;box-shadow:inset 0 14px 12px -6px #000,inset 0 -14px 12px -6px #000"><div style="position:absolute;left:0;right:0;top:-18px;${i===2?"animation:reel 2.6s ease-in-out infinite;":""}display:grid;justify-items:center;font:800 30px/40px 'Open Sans';color:var(--gold2)">${[9,0,1,2].map(k=>`<span style="opacity:${k===1?1:.35}">${(d+k)%10}</span>`).join("")}</div></div>`).join("")}<span style="font-weight:700;color:var(--mute);font-size:13px;margin-left:4px">m</span></div><div class="btnp">Lock it in</div>${F(122,190,"fingerGo","--dx:0px;--dy:-40px")}`, {tag:"SWIPE DIGITS"}) },
+ { n: "The Ladder", g: "Climb or hold", now: "Two buttons: Climb or Bank.",
+   new: "<b>Your own ladder.</b> Swipe up to climb a rung. To bank, press and hold the vault button until its ring fills, so nobody banks by accident in the heat of it.",
+   m: P(`<div style="flex:1;display:grid;grid-template-columns:1fr 92px;gap:8px"><div style="display:flex;flex-direction:column-reverse;gap:4px">${[100,250,500,1000,2500,5000,10000].map((v,i)=>`<div style="border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;${i===3?"background:var(--gold);color:#111;":i<3?"background:rgba(212,176,122,.2);color:var(--gold2);":"background:#1a1a1d;color:#888;"}">${v.toLocaleString()}</div>`).join("")}</div><div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px"><div class="sm ctr">Hold to bank</div><div style="position:relative;width:76px;height:76px"><svg viewBox="0 0 64 64" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle cx="32" cy="32" r="28" fill="none" stroke="#4fb39a" stroke-width="5" stroke-dasharray="176" style="animation:fill 2.6s ease-in-out infinite"/></svg><div class="ring" style="position:absolute;inset:9px;background:#1d1d20;border:2px solid #555;font-size:10px;font-weight:800;color:var(--gold2)">1,000</div></div></div></div>${F(158,288,"hold")}`, {tag:"HOLD TO BANK"}) },
+ { n: "Final Reel", g: "Flick the dice", now: "\"Roll the dice\" button, then direction buttons.",
+   new: "<b>Throw the dice.</b> Flick them up the screen (or shake the phone) and they tumble. Then swipe your piece left or right along a little arc of the reel to choose which way to go.",
+   m: P(`<div class="q ctr">Your turn, throw!</div><div style="flex:1;position:relative"><div style="position:absolute;left:50%;top:40%;transform:translateX(-50%);width:150px;height:60px;border-radius:50%;border:2px dashed rgba(212,176,122,.4)"></div><div style="position:absolute;left:66px;bottom:20px;display:flex;gap:10px;animation:cardU 2.6s ease-in-out infinite">${die(5,false,"transform:rotate(-12deg)")}${die(3,false,"transform:rotate(10deg)")}</div></div>${F(90,310,"swU")}`, {tag:"FLICK UP"}) },
+],
+classic: [
+ { n: "Checkers", g: "Drag pieces", now: "A list of up to 30 move names like \"c3 to d4\".",
+   new: "<b>The board on your phone,</b> just like Chess. Drag your piece to a glowing square; for double jumps it hops square to square as you drag.",
+   m: P(`<div class="q ctr">You're red, moving up</div><div style="margin:auto;width:196px;height:196px;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border:3px solid #6a4a22;border-radius:4px">${Array.from({length:64},(_, i)=>{const r=i>>3,c=i&7,d=(r+c)%2;const red=d&&r>4&&!(r===5&&c===2),blk=d&&r<3&&!(r===2&&c===3);const dest=(r===4&&c===3);return `<div style="background:${d?(dest?"#3d7a52":"#2b4a35"):"#e9dcc0"};display:grid;place-items:center;position:relative">${red?'<span style="width:78%;height:78%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0505a,#a01822);box-shadow:0 2px 0 #5a0d12"></span>':""}${blk?'<span style="width:78%;height:78%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#444,#111);box-shadow:0 2px 0 #000"></span>':""}${dest?'<span style="width:30%;height:30%;border-radius:50%;background:var(--gold)"></span>':""}${r===5&&c===2?'<span style="position:absolute;width:78%;height:78%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0505a,#a01822);box-shadow:0 6px 10px rgba(0,0,0,.6);animation:chipGo 2.6s ease-in-out infinite;--dx:24px;--dy:-24px;z-index:2"></span>':""}</div>`}).join("")}</div><div style="flex:1"></div>${F(52,225,"fingerGo","--dx:24px;--dy:-24px")}`, {tag:"DRAG", felt:true}) },
+ { n: "Crazy Eights", g: "Flick a card", now: "Small cards in a row plus Draw and Pass buttons.",
+   new: "<b>Hold your hand.</b> Your cards fan out in an arc at the bottom; cards you can't play sink and dim. Flick one up onto the discard pile. Tap the deck to draw. Play an eight and a suit wheel pops up.",
+   m: P(`<div style="display:flex;justify-content:center;gap:18px;margin-top:10px">${pc("","","back big")}${pc("7","♥","big")}</div><div class="sm ctr">Top card 7♥ · Ana's next</div><div style="flex:1;position:relative">${[["3","♣"],["7","♠"],["Q","♥"],["8","♦"],["2","♠"]].map(([r,s],i)=>`<div style="position:absolute;left:${32+i*28}px;bottom:${16-Math.abs(i-2)*4}px;transform:rotate(${(i-2)*10}deg);transform-origin:50% 120%;${i===2?"":(i===1||i===3)?"":"filter:brightness(.55);"}"><div style="${i===2?"animation:chipGo 2.6s ease-in-out infinite;--dx:27px;--dy:-232px;position:relative;z-index:3":""}">${pc(r,s,"big")}</div></div>`).join("")}</div>${F(98,320,"fingerGo","--dx:27px;--dy:-232px")}`, {tag:"FLICK UP", felt:true}) },
+ { n: "Five Dice", g: "Shake to roll", now: "Tap dice to hold, plus Roll and Score buttons.",
+   new: "<b>Shake the cup.</b> Shake the phone (or swipe the cup) to roll. Tap a die to slide it up into the keep rail. Scoring is a proper score sheet with the points each box would give, tap a line to score it.",
+   m: P(`<div class="sm">Keep</div><div style="display:flex;gap:6px;padding:6px;border-radius:10px;background:rgba(0,0,0,.25);min-height:46px">${die(6,true)}${die(6,true)}</div><div style="flex:1;display:grid;place-items:center"><div style="width:120px;height:110px;border-radius:14px 14px 40px 40px;background:linear-gradient(#5a3a1e,#2c1a0c);border:3px solid #8a6a3c;display:flex;align-items:center;justify-content:center;gap:4px;animation:shake 1.3s ease-in-out infinite">${die(2)}${die(4)}${die(1)}</div></div><div style="font-size:10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:#f4f1ea;color:#222;border-radius:8px;padding:6px 8px"><span>Three of a kind</span><b>19</b><span>Full house</span><b>25</b></div>`, {tag:"SHAKE", felt:true}) },
+],
+casino: [
+ { n: "Blackjack", g: "Table signals", now: "Bet number buttons, then Hit, Stand, Double buttons.",
+   new: "<b>Play like you're at the table.</b> Drag chips onto your betting circle. Your two cards sit big with your total. Tap the felt twice to Hit, swipe sideways to Stand, drag a second stack beside your bet to Double. Labelled buttons stay underneath too.",
+   m: P(`<div class="sm ctr">Dealer shows</div><div style="display:flex;justify-content:center;gap:4px">${pc("K","♠")}${pc("","","back")}</div><div style="flex:1;display:grid;place-items:center;position:relative"><div style="display:flex;gap:6px">${pc("9","♥","big")}${pc("7","♣","big")}</div><div style="position:absolute;bottom:4px;font-weight:800;color:var(--gold2)">16</div></div><div style="display:flex;justify-content:center"><div class="ring" style="width:56px;height:56px;border:2px solid rgba(240,217,168,.7)">${chip(25,"#2a8a4a")}</div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px"><div class="btnp">Hit</div><div class="btnp ghost">Stand</div><div class="btnp ghost">Double</div></div>${F(100,180,"tap")}`, {tag:"TAP TWICE = HIT", felt:true}) },
+ { n: "Three Card Poker", g: "Peek and push", now: "Bet buttons, then Play or Fold buttons.",
+   new: "<b>Squeeze your cards.</b> Chips go into the Ante circle; your three cards land face down and you drag each one up to peek. Push a stack into Play, or flick your cards away to fold.",
+   m: P(`<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;position:relative">${pc("","","back big")}<div style="position:relative">${pc("Q","♦","big")}<div style="position:absolute;inset:0;animation:peek 2.6s ease-in-out infinite">${pc("","","back big")}</div></div>${pc("","","back big")}</div><div style="display:flex;justify-content:center;gap:18px"><div class="ctr"><div class="ring" style="width:56px;height:56px;border:2px solid rgba(240,217,168,.7)">${chip(50,"#1d5fbf")}</div><div class="sm">Ante</div></div><div class="ctr"><div class="ring" style="width:56px;height:56px;border:2px dashed rgba(240,217,168,.7)"></div><div class="sm">Play</div></div></div><div class="btnp ghost">Fold</div>${F(100,150,"fingerGo","--dx:0px;--dy:-34px")}`, {tag:"DRAG TO PEEK", felt:true}) },
+ { n: "Baccarat", g: "Drag chips", now: "Player, Banker and Tie buttons.",
+   new: "<b>A real baccarat layout.</b> Player, Banker and Tie boxes in their colours; drag chips from your tray onto the side you back. The pays (1 to 1, 0.95 to 1, 8 to 1) are printed on the felt.",
+   m: P(`<div style="flex:1;display:grid;gap:8px;align-content:center">${[["TIE","8 to 1","#1d7a43"],["BANKER","0.95 to 1","#a01822"],["PLAYER","1 to 1","#1d4f9f"]].map(([n,p,c])=>`<div style="border:2px solid rgba(240,217,168,.8);border-radius:40px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:${c}33"><b style="font-size:12px;letter-spacing:.1em;color:#fff">${n}</b><span class="sm" style="color:#e9dcc0">${p}</span></div>`).join("")}</div><div style="display:flex;justify-content:center;gap:8px;padding:6px;border-radius:12px;background:rgba(0,0,0,.3)">${chip(10,"#c8102e")}${chip(25,"#2a8a4a","animation:chipGo 2.6s ease-in-out infinite;--dx:-24px;--dy:-108px")}${chip(50,"#1d5fbf")}${chip(100,"#111")}</div>${F(96,350,"fingerGo","--dx:-24px;--dy:-108px")}`, {tag:"DRAG CHIPS", felt:true}) },
+ { n: "Slots", g: "Pull the lever", now: "\"Spin 10\", \"Spin 25\" buttons.",
+   new: "<b>Pull the handle.</b> A mini machine on your phone: tap the coin slot to drop in your stake, then drag the lever's red ball down and let go. It springs back with a clunk as the reels start on the TV.",
+   m: P(`<div style="flex:1;display:flex;gap:6px;align-items:center;justify-content:center"><div style="width:150px;border-radius:16px;background:linear-gradient(#3a2a12,#1a1208);border:3px solid var(--gold);padding:10px"><div style="display:flex;gap:4px;background:#f4f1ea;border-radius:6px;padding:6px;height:56px;overflow:hidden">${["7","★","♦"].map((s,i)=>`<div style="flex:1;overflow:hidden;position:relative;border-left:${i?"1px solid #ddd":"0"}"><div style="font:800 24px/44px 'Open Sans';text-align:center;color:#a01822;animation:spin ${.5+i*.15}s linear infinite">${[s,"♣","7","★",s].map(x=>`<div style="height:44px">${x}</div>`).join("")}</div></div>`).join("")}</div><div style="margin-top:10px;display:flex;align-items:center;gap:8px;justify-content:center"><span style="width:36px;height:6px;border-radius:3px;background:#000;box-shadow:inset 0 1px 2px #000"></span><span class="sm" style="color:var(--gold2)">Stake 25</span></div></div><div style="position:relative;width:24px;height:200px"><span style="position:absolute;left:9px;top:30px;width:6px;height:150px;border-radius:3px;background:linear-gradient(90deg,#999,#eee,#999)"></span><span style="position:absolute;left:0;top:14px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6a6a,#b0101c);box-shadow:0 3px 6px rgba(0,0,0,.6);animation:lever 2.6s ease-in-out infinite"></span><span class="f" style="left:-5px;top:9px;--a:leverF"></span></div></div>`, {tag:"PULL", felt:true}) },
+],
+drinking: [
+ { n: "Kings Cup", g: "Draw from the ring", now: "One \"Draw a card\" button.",
+   new: "<b>The ring of cards.</b> Face-down cards circle the cup on your phone. Drag one out and it flips in your hand with its rule, at the same moment it flips on the TV. Break the ring and everyone hears it.",
+   m: P(`<div style="flex:1;position:relative">${Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return `<div style="position:absolute;left:${94+Math.cos(a)*72}px;top:${130+Math.sin(a)*72}px;transform:translate(-50%,-50%) rotate(${a*180/Math.PI+90}deg)${i===3?"":""}"><div style="${i===3?"animation:chipGo 2.6s ease-in-out infinite;--dx:0px;--dy:-56px;":""}">${pc("","","back")}</div></div>`}).join("")}<div class="ring" style="position:absolute;left:68px;top:104px;width:52px;height:52px;background:radial-gradient(circle,#e0b84a,#8a5a14);border:3px solid #f4f1ea;font-size:9px;font-weight:800;color:#2a1a04">CUP</div></div>${F(77,186,"fingerGo","--dx:0px;--dy:56px")}`, {tag:"DRAG ONE OUT"}) },
+ { n: "Ride the Bus", g: "Swipe the card", now: "Buttons for each step.",
+   new: "<b>Each step is a gesture on a face-down card.</b> Red or black: swipe it left or right. Higher or lower: swipe up or down. Inside or outside: drag it between your cards or out past them. Suit: drop it on one of four suits. Then it flips on your phone.",
+   m: P(`<div class="q ctr">Higher or lower than 9♣?</div><div style="display:flex;justify-content:center">${pc("9","♣","big")}</div><div style="flex:1;display:grid;place-items:center;position:relative"><div style="position:absolute;top:2px;font-size:10px;font-weight:800;color:var(--gold2)">▲ HIGHER</div><div style="animation:cardU2 2.6s ease-in-out infinite">${pc("","","back big")}</div><div style="position:absolute;bottom:2px;font-size:10px;font-weight:800;color:var(--gold2)">▼ LOWER</div></div>${F(92,280,"swU2")}`, {tag:"SWIPE UP OR DOWN"}) },
+ { n: "Never Have I Ever", g: "Raise a glass", now: "\"I have\" and \"Never\" buttons.",
+   new: "<b>Raise your glass or keep it down.</b> Swipe the glass up to say you have (it clinks), or swipe it down to keep it on the table. Your phone shows how many \"I haves\" you've racked up.",
+   m: P(`<div class="q">Never have I ever… sung karaoke sober.</div><div style="flex:1;display:grid;place-items:center;position:relative"><div style="position:absolute;top:6px;font-size:10px;font-weight:800;color:var(--gold2)">▲ I HAVE</div><div style="animation:cardU2 2.6s ease-in-out infinite;width:64px;height:90px;border-radius:6px 6px 18px 18px;background:linear-gradient(transparent 30%,rgba(240,190,80,.85) 30%);border:3px solid rgba(255,255,255,.8);box-shadow:0 0 18px rgba(240,190,80,.35)"></div><div style="position:absolute;bottom:4px;font-size:10px;font-weight:800;color:var(--mute)">▼ NEVER</div></div><div class="sm ctr">You've had 3 so far</div>${F(100,300,"swU2")}`, {tag:"SWIPE UP"}) },
+ { n: "Most Likely To", g: "Point at someone", now: "A list of name buttons.",
+   new: "<b>Point the finger.</b> Everyone's character sits round a circle in their colours. Spin the pointer with your thumb until it lands on your pick, or just tap their face. Votes stay hidden until the reveal.",
+   m: P(`<div class="q ctr">Most likely to miss their own flight</div><div style="flex:1;position:relative">${["g1","g2","g7","g5","g4","g8"].map((c,i)=>{const a=i/6*Math.PI*2-Math.PI/2;return `<div class="ring" style="position:absolute;left:${96+Math.cos(a)*74-20}px;top:${120+Math.sin(a)*74-20}px;width:40px;height:40px;background:var(--${c});border:2px solid #fff;font-size:9px;font-weight:800;color:#111">${["Kev","Ana","Sam","Jo","Mo","Lu"][i]}</div>`}).join("")}<div style="position:absolute;left:96px;top:120px;width:0;height:0"><div style="position:absolute;left:-4px;top:-56px;width:8px;height:60px;border-radius:4px;background:var(--gold);transform-origin:4px 56px;animation:dial 2.6s ease-in-out infinite"></div><span style="position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--gold2)"></span></div></div>`, {tag:"SPIN OR TAP"}) },
+ { n: "Truth or Sip", g: "Choose your fate", now: "\"I'll answer\" and \"Sip instead\" buttons.",
+   new: "<b>Your question arrives as a sealed card.</b> Swipe it up to take it on, or tip the glass beside it to drink instead. The TV only finds out which once you've chosen.",
+   m: P(`<div style="flex:1;display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center"><div style="border-radius:12px;background:#f4f1ea;color:#1a1a1a;padding:12px;font-size:11px;font-weight:700;height:150px;display:flex;align-items:center;animation:cardU2 2.6s ease-in-out infinite">What's the worst gift you've ever been given?</div><div style="display:grid;justify-items:center;gap:6px"><div style="width:44px;height:64px;border-radius:4px 4px 14px 14px;background:linear-gradient(transparent 35%,rgba(240,190,80,.85) 35%);border:3px solid rgba(255,255,255,.8);transform-origin:50% 100%"></div><span class="sm">Tip to sip</span></div></div><div class="sm ctr">▲ Swipe up to answer</div>${F(56,240,"swU2")}`, {tag:"SWIPE OR TIP"}) },
+ { n: "Last Orders", g: "Tap a beer mat", now: "Four buttons.",
+   new: "<b>Answers on beer mats.</b> Four round coasters scattered on the bar, each a little tilted. Tap one and it flips to show your pick locked in. The sip count for the round sits on a chalkboard at the top.",
+   m: P(`<div style="background:#1e2a22;border:3px solid #5a3e22;border-radius:6px;padding:6px;font-size:10px;color:#e8e4d8;font-family:Marcellus,serif" class="ctr">Round 2 · History · 1 sip so far</div><div class="q">Which empire built Machu Picchu?</div><div style="flex:1;position:relative">${[["Aztec",20,10,-8,"#c8475b"],["Inca",110,30,6,"#4fb39a"],["Maya",28,120,5,"#4f9fd8"],["Olmec",116,136,-10,"#e0b84a"]].map(([t,x,y,r,c])=>`<div class="ring" style="position:absolute;left:${x}px;top:${y}px;width:78px;height:78px;background:${c};border:4px solid #f4f1ea;box-shadow:0 5px 10px rgba(0,0,0,.5);transform:rotate(${r}deg);font-size:12px;font-weight:800;color:#111">${t}</div>`).join("")}</div>${F(138,248,"tap")}`, {tag:"TAP"}) },
+],
+};
+for (const [hub, list] of Object.entries(games)) {
+  document.getElementById(hub).innerHTML = list.map((g) => `<article class="card">${g.m}<h3>${g.n}<small>${g.g}</small></h3><p class="now"><b>Now:</b> ${g.now}</p><p class="new">${g.new}</p></article>`).join("");
+}
+}
+</script>
+</body>
+</html>

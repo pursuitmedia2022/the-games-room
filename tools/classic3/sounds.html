@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Classic sounds</title>
+<!-- Preview the Broadside / Motive / Wordsmith sounds. Serve the repo root (python3 -m http.server) and open /tools/classic3/sounds.html.
+     window.renderWav(name) returns a base64 WAV (used by render-sounds.cjs). -->
+<style>body{font:16px "Open Sans",sans-serif;background:#0b3a24;color:#f7f3ea;padding:30px}button{margin:4px;padding:8px 14px;border-radius:99px;border:1px solid #e2c07f;background:none;color:#e2c07f;cursor:pointer}h2{color:#e2c07f;font-weight:400}</style>
+</head><body><div id="out"></div>
+<script type="module">
+import { SOUNDS } from "../../site/js/lib/sfx-classic.js";
+const games = {};
+for (const [k, s] of Object.entries(SOUNDS)) (games[s.game] ||= []).push([k, s]);
+document.getElementById("out").innerHTML = Object.entries(games).map(([g, l]) => `<h2>${g}</h2>` + l.map(([k, s]) => `<button data-k="${k}">${s.label}</button>`).join("")).join("");
+let AC;
+document.addEventListener("click", (e) => { const k = e.target.dataset?.k; if (!k) return; AC ||= new AudioContext(); const g = AC.createGain(); g.gain.value = .8 * (SOUNDS[k].vol || 1); g.connect(AC.destination); SOUNDS[k].play(AC, g, AC.currentTime + .03); });
+window.renderWav = async (k) => {
+  const s = SOUNDS[k], sr = 44100, a = new OfflineAudioContext(2, Math.ceil((s.len + .4) * sr), sr);
+  const c = a.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; const g = a.createGain(); g.gain.value = .8 * (s.vol || 1); g.connect(c); c.connect(a.destination);
+  s.play(a, g, 0.05); const buf = await a.startRendering();
+  const n = buf.length, dv = new DataView(new ArrayBuffer(44 + n * 4)); const w = (o, str) => [...str].forEach((ch, i) => dv.setUint8(o + i, ch.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); w(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 4, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  let bin = ""; const u = new Uint8Array(dv.buffer); for (let i = 0; i < u.length; i += 32768) bin += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(bin);
+};
+window.soundList = () => Object.entries(SOUNDS).map(([k, s]) => [k, s.game, s.label]);
+document.body.dataset.ready = "1";
+</script></body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="tv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/table.css" />
+<style>
+  body { overflow: hidden; height: 100vh; }
+  .A, .B, .C { position: fixed; inset: 0; z-index: 1; }
+  .btns { position: fixed; top: 26px; right: 40px; display: flex; gap: 12px; z-index: 5; }
+  .btns span { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); display: grid; place-items: center; color: #fff; font-size: 18px; }
+  .gold { color: var(--gold); }
+  .kind { font: 700 .85rem/1 "Open Sans"; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+  .blurb { font-size: 1.25rem; line-height: 1.5; color: rgba(247,243,234,.9); }
+  .meta { display: flex; gap: 26px; font-size: .95rem; color: rgba(247,243,234,.6); }
+  .meta b { color: #f7f3ea; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 14px 30px; border-radius: 99px; font: 700 .95rem "Open Sans"; letter-spacing: .14em; text-transform: uppercase; }
+  .pill.main { background: #f3ead6; color: #111; box-shadow: 0 0 0 3px rgba(212,176,122,.5); }
+  .pill.alt { border: 1.5px solid rgba(212,176,122,.7); color: var(--gold); }
+  .scores { display: grid; gap: 8px; font-size: 1rem; }
+  .scores div { display: flex; justify-content: space-between; gap: 30px; border-bottom: 1px solid rgba(212,176,122,.18); padding-bottom: 6px; color: rgba(247,243,234,.85); }
+  .scores i { font-style: normal; color: var(--gold); font-weight: 700; }
+  .lbl { font: 700 .75rem/1 "Open Sans"; letter-spacing: .24em; text-transform: uppercase; color: rgba(212,176,122,.8); margin-bottom: 10px; }
+
+  /* A: the hand */
+  .A .logo { position: absolute; left: 6vw; top: 6vh; width: 24vw; }
+  .A .info { position: absolute; left: 44vw; top: 6vh; width: 46vw; display: grid; gap: 16px; }
+  .A .info .glogo { width: 26vw; margin: -2vh 0 -1vh -1vw; }
+  .A .hand { position: absolute; left: 50%; top: 60vh; width: 0; height: 0; --cw: 10.6vw; }
+  .A .hand .pcard { position: absolute; left: calc(var(--cw) / -2); top: 0; transform-origin: 50% 320%; }
+  .A .hand .pcard.sel { z-index: 20; }
+  .A .tip { position: absolute; left: 6vw; top: 36vh; width: 34vw; font-size: .95rem; color: rgba(247,243,234,.55); line-height: 1.6; }
+
+  /* B: the spotlight */
+  .B .logo { position: absolute; left: 50%; transform: translateX(-50%); top: 2.5vh; width: 17vw; }
+  .B .big { position: absolute; left: 13vw; top: 19vh; --cw: 19vw; }
+  .B .big .pcard { transform: rotate(-4deg) !important; }
+  .B .big .pcard .front { box-shadow: 0 0 0 3px #f2d58e, 0 0 80px rgba(212,176,122,.45), 0 40px 60px rgba(0,0,0,.7); }
+  .B .info { position: absolute; left: 41vw; top: 22vh; width: 44vw; display: grid; gap: 18px; }
+  .B .info .glogo { width: 24vw; margin: -1vh 0 0 -1vw; }
+  .B .strip { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 1.1vw; --cw: 5.6vw; }
+  .B .strip .pcard.sel { transform: translateY(-14px) scale(1.08) !important; }
+  .B .strip .pcard .side { box-shadow: 0 8px 14px rgba(0,0,0,.6); }
+  .B .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 6px; }
+
+  /* C: the betting layout */
+  .C .logo { position: absolute; left: 50%; transform: translateX(-50%); top: 3vh; width: 20vw; }
+  .C .grid { position: absolute; left: 50%; top: 21vh; transform: translateX(-50%); display: grid; grid-template-columns: repeat(5, auto); gap: 2.4vh 2.2vw; --cw: 7.4vw; }
+  .C .box { border: 1.5px solid rgba(212,176,122,.45); border-radius: 14px; padding: 1.3vw 1.3vw .8vw; display: grid; justify-items: center; gap: 1vh; }
+  .C .box.on { border-color: rgba(242,213,142,.95); box-shadow: inset 0 0 40px rgba(212,176,122,.12); }
+  .C .box .nm { font: 700 .72rem/1 "Open Sans"; letter-spacing: .26em; text-transform: uppercase; color: rgba(212,176,122,.85); white-space: nowrap; }
+  .C .box .pcard.sel { transform: translateY(-10px) scale(1.05) !important; }
+  .C .cap { position: absolute; left: 0; right: 0; bottom: 4.5vh; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .C .cap .meta { justify-content: center; }
+  body.mockC .felt-deco .tname, body.mockC .felt-deco .tprint, body.mockB .felt-deco .tname, body.mockB .felt-deco .tprint, body.mockA .felt-deco .tname, body.mockA .felt-deco .tprint { display: none; }
+  body .felt-deco .pchip.edge { display: none; }
+</style>
+</head>
+<body class="home menu hubpage">
+<div class="btns"><span>⛶</span><span>🔊</span><span>✕</span></div>
+<main id="stage"></main>
+<script type="module">
+import { GAMES } from "/js/games/index.js";
+import { HUBS, RANKS } from "/js/games/hubs.js";
+import { courtCard, tableDeco } from "/js/lib/table.js";
+const v = new URLSearchParams(location.search).get("v") || "A";
+const hubId = new URLSearchParams(location.search).get("hub") || "party";
+document.body.classList.add("mock" + v);
+tableDeco();
+const hub = HUBS.find((x) => x.id === hubId);
+const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
+const suitAt = (i) => (i % 2 ? pair[hub.suit] : hub.suit);
+const items = hub.games ? hub.games.map((id) => GAMES.find((g) => g.id === id)) : hub.soon.map((s) => ({ ...s, soon: true }));
+const SEL = +(new URLSearchParams(location.search).get("sel") || 0);
+const card = (g, i) => courtCard({ href: "#", rank: RANKS[i], suit: suitAt(i), emblem: g.soon ? hub.emblem : g.id, logo: g.logo, title: g.name, soon: g.soon, label: g.name, down: false });
+const g = items[SEL];
+const kind = g.soon ? `${g.kind} · ${g.players}` : g.kind;
+const glogo = g.logo ? `<img class="glogo" src="${g.logo}" alt="">` : `<div style="font:800 3.2rem Montserrat;color:#f3ead6">${g.name}</div>`;
+const btns = g.soon ? `<div><span class="pill alt">Coming soon</span></div>` : `<div style="display:flex;gap:14px"><span class="pill main">▶ Play</span><span class="pill alt">Play with phones</span></div>`;
+const scores = `<div><div class="lbl">Top scores</div><div class="scores"><div>1. Mia <i>4,250</i></div><div>2. Kev <i>3,980</i></div><div>3. Sam <i>2,710</i></div></div></div>`;
+const S = document.getElementById("stage");
+const el = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
+if (v === "A") {
+  const root = el(`<div class="A"><img class="logo" src="${hub.logo}"><div class="info">${glogo}<div class="kind">${kind}</div><div class="blurb">${g.blurb}</div>${g.soon ? "" : `<div class="meta"><span>Your best <b>2,140</b></span><span>World best <b>4,250</b></span></div>`}${btns}</div><div class="hand"></div></div>`);
+  S.append(root);
+  const hand = root.querySelector(".hand"), n = items.length;
+  items.forEach((it, i) => { const c = card(it, i); const a = (i - (n - 1) / 2) * 5.2; c.style.transform = `rotate(${a}deg)` + (i === SEL ? " translateY(-5vh) scale(1.1)" : ""); c.style.zIndex = i; if (i === SEL) c.classList.add("sel"); hand.append(c); });
+  hand.querySelectorAll(".pcard.sel").forEach((c) => c.style.setProperty("transform", c.style.transform, "important"));
+} else if (v === "B") {
+  const root = el(`<div class="B"><img class="logo" src="${hub.logo}"><div class="big"></div><div class="info">${glogo}<div class="kind">${kind}</div><div class="blurb">${g.blurb}</div><div class="twocol">${g.soon ? `<div><div class="lbl">Players</div><div class="blurb" style="font-size:1rem">${g.players}</div></div>` : `<div><div class="lbl">Your best</div><div style="font:800 2.2rem Montserrat;color:var(--gold)">2,140</div></div>` + scores}</div>${btns}</div><div class="strip"></div></div>`);
+  S.append(root);
+  root.querySelector(".big").append(card(g, SEL));
+  items.forEach((it, i) => { const c = card(it, i); if (i === SEL) c.classList.add("sel"); root.querySelector(".strip").append(c); });
+} else {
+  const root = el(`<div class="C"><img class="logo" src="${hub.logo}"><div class="grid"></div><div class="cap"><div class="kind">${g.name} · ${kind}</div><div class="blurb" style="max-width:60vw">${g.blurb}</div>${g.soon ? "" : `<div class="meta"><span>Your best <b>2,140</b></span><span>World best <b>4,250</b></span></div>`}</div></div>`);
+  S.append(root);
+  items.forEach((it, i) => { const b = el(`<div class="box${i === SEL ? " on" : ""}"></div>`); const c = card(it, i); if (i === SEL) c.classList.add("sel"); b.append(c, el(`<div class="nm">${it.name}</div>`)); root.querySelector(".grid").append(b); });
+}
+</script>
+</body>
+</html>

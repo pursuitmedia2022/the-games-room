@@ -1,0 +1,91 @@
+/* Playing straight on a phone (Kevin 2026-12-05). Everything here is inside a phone-width media query,
+   so the TV (laid out 1600px wide) and desktop never change. Header: logo top left, hamburger top right,
+   and the header buttons (join room, full screen, sound, back) drop down from the hamburger with labels. */
+.menu-btn { display: none; }
+
+@media (max-width: 640px) {
+  /* ---------- header ---------- */
+  .topbar, body.home .topbar, body.ingame .topbar, body.has-ladder .topbar { position: relative; z-index: 3; flex-wrap: wrap; align-items: center; padding: 12px 14px 0; min-height: 60px; }
+  body.menu .topbar .brand { visibility: visible; }
+  .topbar .brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  body.home .topbar .brand .wordmark, .brand .wordmark { font-size: .98rem; letter-spacing: .14em; }
+  .brand .wordmark-icon { width: 1.6em; height: 1.5em; margin-right: .5em; }
+  body.ingame .brand .crumb { overflow: hidden; text-overflow: ellipsis; margin-left: 2px; }
+  .menu-btn { display: grid; flex: none; order: 2; width: 44px; height: 44px; margin-left: 10px; }
+  .menu-btn svg { width: 22px; height: 22px; }
+  body.nav-open .menu-btn { border-color: rgba(212,176,122,.6); color: var(--gold-2); }
+  .hdr-badge { order: 3; }
+
+  .top-actions { display: none; position: absolute; top: calc(100% + 8px); right: 14px; z-index: 130; flex-direction: column; align-items: stretch; gap: 2px;
+    width: min(270px, calc(100vw - 28px)); padding: 8px; border-radius: 18px; background: #121214; border: 1px solid rgba(212,176,122,.35); box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+  body.nav-open .top-actions { display: flex; animation: mnav-in .18s ease-out; }
+  .top-actions .room-menu { width: 100%; }
+  .top-actions .icon-btn:not([hidden]), body.ingame .top-actions .hdr-close, body.hubpage .top-actions .hdr-close {
+    display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: 50px; padding: 0 14px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--text); font: 600 1rem/1 "Open Sans", sans-serif; letter-spacing: .02em; text-align: left; }
+  .top-actions .icon-btn:not(:has(.lbl))::after, .top-actions .hdr-close::after, .top-actions .room-btn.live::after { content: attr(data-label); }
+  .top-actions .icon-btn .lbl { max-width: none; opacity: 1; margin-left: 0; font: inherit; letter-spacing: inherit; text-transform: none; }
+  .top-actions .room-btn.live .lbl { display: none; }
+  .top-actions .icon-btn:not(.live), .top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 14px; gap: 14px; }
+  body:not(.home) .top-actions .logout-btn, body.hubpage .top-actions .logout-btn { display: none; }
+  .top-actions .icon-btn svg, .top-actions .hdr-close svg { flex: none; width: 20px; height: 20px; color: var(--gold); }
+  .top-actions .icon-btn:hover, .top-actions .icon-btn:focus-visible, .top-actions .hdr-close:hover, .top-actions .hdr-close:focus-visible,
+  .top-actions .icon-btn:active, .top-actions .hdr-close:active { background: rgba(212,176,122,.12); color: var(--gold-2); outline: none; }
+  .top-actions .sound-btn[aria-pressed="false"] { color: var(--muted); }
+  /* The live room button shows its code in the label instead. */
+  .top-actions .room-btn.live { width: 100%; padding: 0 14px; border-color: transparent; }
+  .top-actions .room-btn .code, .top-actions .room-btn .n { display: none; }
+  .room-pop { position: fixed; left: 14px; right: 14px; top: 68px; width: auto; max-height: calc(100vh - 90px); }
+
+  /* Final Reel draws its own full-screen bar (logo, menu, X), so the shared header steps aside. */
+  html.fr-open .topbar { visibility: hidden; }
+
+  /* ---------- in game ---------- */
+  /* One answer per row so long names never break mid-word; true/false and either/or pairs stay side by side. */
+  .answers:not(.big), .has-art > .answers:not(.big) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .answers.big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .answer { min-width: 0; min-height: 50px; padding: 9px 14px; font-size: 1.02rem; }
+  .answer .key { width: 2.3em; height: 2.3em; font-size: .92rem; }
+  .has-art > .q-art { width: min(100%, 300px, calc(30vh * 4 / 3)); margin: 2px auto 12px; }
+  .has-art > .q-art[data-style="paper"], .ladder-layout .has-art > .q-art[data-style="paper"] { width: min(70%, 260px, calc(26vh * 4 / 3)); }
+  .has-art > .q-art[data-style="casino"], .ladder-layout .has-art > .q-art[data-style="casino"] { width: min(56%, 220px, calc(22vh * 9 / 7)); }
+
+  /* ---------- felt: phones don't do fixed backgrounds, so the felt sits on a fixed layer behind the page ---------- */
+  body { background: #0b3a24; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(0,0,0,var(--felt-dim)), rgba(0,0,0,var(--felt-dim))), var(--felt-noise),
+                radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%); }
+
+  /* ---------- home and hub pages (Kevin 2026-12-05) ----------
+     The welcome sign (or the hub's logo) moves up into the header row, centred, with the hamburger on its right.
+     The cards run along one row that swipes sideways, and the badges sit under the title beneath the cards. */
+  body.menu .topbar .brand { display: none; }
+  body.menu .menu-btn { margin-left: auto; }
+  body.menu .topbar { min-height: 0; padding-bottom: 0; }
+  .table-home .home-sign, .table-hub .hub-logo { position: relative; z-index: 1; width: min(58vw, 300px); margin: -54px auto 0; }
+  .table-home, .table-hub { --cw: min(52vw, 40vh); min-height: 0; }
+  .table-home .deal, .table-hub .deal { flex-wrap: nowrap; justify-content: safe center; gap: 16px; max-width: 100vw; overflow-x: auto; overflow-y: hidden;
+    margin: 0 !important; padding: 26px 9vw 26px !important; scroll-padding: 0 9vw; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .table-home .deal::-webkit-scrollbar { display: none; }
+  .table-home .pcard, .table-hub .pcard { scroll-snap-align: center; }
+  .tcap { margin-top: 6px; padding: 0 18px 24px; min-height: 0; }
+  .tcap .c { flex-wrap: wrap; gap: 10px 8px; font-size: 1.15rem; letter-spacing: .12em; }
+  .tcap .c .t { flex: 0 0 100%; }
+  .tcap .pbadge { font-size: .78rem; white-space: nowrap; }
+  .tcap .d { font-size: 1.05rem; line-height: 1.45; margin-top: 12px; }
+  .tcap .hint { font-size: .9rem; }
+  .table-home .tcap .hint { display: none; }
+
+  /* ---------- game lobby ---------- */
+  body.globby .game-head:has(.hud:empty) { display: none; }
+  .intro-grid.globby, .intro-grid.globby.nosubj { margin: 10px 14px 24px; gap: 14px; }
+  .globby .lbox { padding: 22px 20px; border-radius: 14px; }
+  .globby .lhead .intro-logo, .globby .lhead .intro-title { width: min(280px, 76vw); justify-self: center; }
+  .globby .rules li, .globby .lhead .lead { font-size: 1rem; }
+  .globby .lbl { font-size: .85rem; letter-spacing: .2em; }
+  .globby .subject-row { justify-content: center; gap: 4px; }
+  .globby .subj-pick { width: calc((100% - 8px) / 3); }
+  .globby .btn-row { display: flex; justify-content: center; }
+  .lobby-start { padding: 15px 34px; font-size: 1rem; letter-spacing: .28em; }
+}
+@keyframes mnav-in { from { opacity: 0; transform: translateY(-6px); } }

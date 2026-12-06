@@ -1,0 +1,134 @@
+// Five Dice: roll five dice up to three times a turn, holding the ones you like, then score them in one box
+// of your card. Thirteen turns fill the card. 35 bonus points for 63 or more in the top half.
+// Party: players take turns; the player whose turn it is holds and rolls on their phone.
+import { h, lifecycle } from "../../lib/util.js";
+import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
+import { choose, wait } from "../../lib/tablegame.js";
+import { dieEl, roll, DIE_FACE } from "../../lib/cards.js";
+import { badge } from "../../lib/players.js";
+
+const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
+const sum = (d) => d.reduce((a, b) => a + b, 0);
+const run = (d, n) => { const s = new Set(d); for (let a = 1; a <= 7 - n; a++) { let ok = true; for (let k = 0; k < n; k++) if (!s.has(a + k)) ok = false; if (ok) return true; } return false; };
+export const CATS = [
+  { id: "1", name: "Ones", top: true, score: (d) => count(d)[1] * 1 },
+  { id: "2", name: "Twos", top: true, score: (d) => count(d)[2] * 2 },
+  { id: "3", name: "Threes", top: true, score: (d) => count(d)[3] * 3 },
+  { id: "4", name: "Fours", top: true, score: (d) => count(d)[4] * 4 },
+  { id: "5", name: "Fives", top: true, score: (d) => count(d)[5] * 5 },
+  { id: "6", name: "Sixes", top: true, score: (d) => count(d)[6] * 6 },
+  { id: "3k", name: "Three of a kind", score: (d) => (Math.max(...count(d)) >= 3 ? sum(d) : 0) },
+  { id: "4k", name: "Four of a kind", score: (d) => (Math.max(...count(d)) >= 4 ? sum(d) : 0) },
+  { id: "fh", name: "Full house", score: (d) => { const c = count(d).filter(Boolean).sort(); return c.length === 2 && c[0] === 2 ? 25 : 0; } },
+  { id: "ss", name: "Small straight", score: (d) => (run(d, 4) ? 30 : 0) },
+  { id: "ls", name: "Large straight", score: (d) => (run(d, 5) ? 40 : 0) },
+  { id: "5k", name: "Five of a kind", score: (d) => (Math.max(...count(d)) === 5 ? 50 : 0) },
+  { id: "ch", name: "Chance", score: (d) => sum(d) },
+];
+const topSum = (card) => CATS.filter((c) => c.top).reduce((t, c) => t + (card[c.id] || 0), 0);
+export const total = (card) => Object.values(card).reduce((a, b) => a + b, 0) + (topSum(card) >= 63 ? 35 : 0);
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  await intro(ui.body, game, {
+    rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus."],
+  });
+  if (!life.alive) return;
+  const players = gamePlayers();
+  const party = isParty(players);
+  players.forEach((p) => { p.card = {}; p.score = 0; });
+  let dice = [1, 2, 3, 4, 5], held = [false, false, false, false, false], rolls = 0, cur = null, rolled = new Set();
+
+  const sheet = h("div");
+  const diceBox = h("div", { class: "dice-row" });
+  const acts = h("div", { class: "tg-actbar" });
+  const head = h("div", { class: "tg-sub" });
+  ui.body.replaceChildren(h("div", { class: "panel fd-wrap" }, h("div", { class: "tg-table" }, head, diceBox, acts), h("div", {}, sheet)));
+
+  const drawSheet = () => sheet.replaceChildren(h("table", { class: "fd-card" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Score card"), players.map((p) => h("th", {}, players.length > 1 ? p.name.slice(0, 8) : "Points")))),
+    h("tbody", {}, [
+      ...CATS.slice(0, 6).map((c) => row(c)),
+      h("tr", { class: "sum" }, h("td", {}, "Top bonus (63+)"), players.map((p) => h("td", {}, topSum(p.card) >= 63 ? "35" : `${topSum(p.card)}/63`))),
+      ...CATS.slice(6).map((c) => row(c)),
+      h("tr", { class: "sum" }, h("td", {}, "Total"), players.map((p) => h("td", {}, total(p.card)))),
+    ])));
+  function row(c) {
+    return h("tr", {}, h("td", {}, c.name), players.map((p) => {
+      if (p.card[c.id] != null) return h("td", { class: p === cur ? "me" : "" }, p.card[c.id]);
+      return h("td", { class: "pot" }, p === cur && rolls ? c.score(dice) : "");
+    }));
+  }
+  const drawDice = (pick) => diceBox.replaceChildren(...dice.map((n, i) => dieEl(n, { held: held[i], roll: rolled.has(i),
+    onPick: pick ? () => pick("d" + i) : null, label: rolls ? `Die ${i + 1} showing ${n}${held[i] ? ", held" : ""}` : "Die, not rolled yet" })));
+
+  /** One action from the player whose turn it is: a die to hold, Roll, or a score box. */
+  function act(p, buttons, canHold, q) {
+    if (p.remote) {
+      drawDice(null);
+      // Score boxes carry a little points element on the TV; the phone gets plain text plus a score sheet.
+      const plain = buttons.map((b) => ({ ...b, label: [].concat(b.label).map((x) => (typeof x === "string" ? x : x.textContent)).join(" ") }));
+      const sheet = buttons.some((b) => Array.isArray(b.label)) ? CATS.filter((c) => buttons.some((b) => b.id === c.id)).map((c) => ({ id: c.id, name: c.name, pts: c.score(dice) })) : null;
+      return choose([p], acts, { q, buttons: plain, phone: () => ({ look: "dice5", dice, held, rolls, sheet, tapDice: canHold, text: canHold ? "Tap a die to keep it." : "" }) }).then((m) => m.get(p.id));
+    }
+    return new Promise((resolve) => {
+      const done = (v) => { row.remove(); resolve(v); };
+      drawDice(canHold ? done : null);
+      const row = h("div", { class: "tg-actions" + (buttons.length > 4 ? " fd-cats" : ""), role: "group", "aria-label": q },
+        buttons.map((b) => h("button", { class: "btn tg-btn" + (b.style ? " " + b.style : ""), onclick: () => done(b.id) }, ...[].concat(b.label))));
+      acts.append(row);
+      row.querySelector("button").focus({ preventScroll: true });
+      window.addEventListener("gamesroom:leave", () => resolve(null), { once: true });
+    });
+  }
+
+  for (let turn = 0; turn < CATS.length && life.alive; turn++) {
+    for (const p of players) {
+      if (!life.alive) return;
+      cur = p; rolls = 0; held = held.map(() => false); rolled = new Set();
+      ui.hud("Turn", `${turn + 1} of ${CATS.length}`);
+      head.replaceChildren(players.length > 1 ? badge(p) : h("span"), h("span", {}, players.length > 1 ? "to roll" : "Your roll"));
+      if (party) phoneWait(`${p.name} is rolling…`);
+      drawSheet();
+      acts.replaceChildren();
+      // Roll, hold, roll again...
+      for (;;) {
+        const can = rolls > 0 && rolls < 3;
+        const btns = rolls === 0 ? [{ id: "roll", label: "Roll the dice" }]
+          : rolls < 3 ? [{ id: "roll", label: `Roll again (${3 - rolls} left)` }, { id: "score", label: "Score it", style: "alt" }]
+          : [{ id: "score", label: "Score it" }];
+        if (rolls === 3) break;
+        const a = await act(p, btns, can, rolls ? "Hold dice, roll again or score" : "Roll");
+        if (!life.alive || a == null) return;
+        if (a.startsWith("d")) { const i = Number(a.slice(1)); held[i] = !held[i]; rolled = new Set(); continue; }
+        if (a === "score") break;
+        rolled = new Set();
+        dice = dice.map((n, i) => (held[i] && rolls ? n : (rolled.add(i), roll())));
+        rolls++;
+        drawDice(null); drawSheet();
+        rolled = new Set();
+        await wait(450);
+      }
+      // Pick a box.
+      rolled = new Set();
+      drawSheet();
+      const open = CATS.filter((c) => p.card[c.id] == null);
+      const pickBox = await act(p, open.map((c) => ({ id: c.id, label: [c.name, h("b", {}, String(c.score(dice)))] })), false, "Pick a box to score");
+      if (!life.alive || pickBox == null) return;
+      const c = CATS.find((x) => x.id === pickBox) || open[0];
+      const pts = c.score(dice);
+      p.card[c.id] = pts;
+      p.score = total(p.card);
+      drawSheet();
+      acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (pts >= 25 ? "good" : "") }, pts ? `${c.name}: ${pts} points ${dice.map((n) => DIE_FACE[n]).join("")}` : `${c.name}: scratched for 0.`));
+      if (party) ladder.show(players);
+      await wait(pts >= 25 ? 1800 : 1100);
+    }
+  }
+  if (!life.alive) return;
+  acts.replaceChildren();
+  await nextOrAuto(acts, players, "See scores", 4000);
+  finish(ui.body, game, players, { lines: players.length > 1 ? ["Thirteen turns each."] : [topSum(players[0].card) >= 63 ? "You earned the 35 point top bonus!" : `Top half: ${topSum(players[0].card)} of 63 for the bonus.`], onAgain: () => play(root, game) });
+}

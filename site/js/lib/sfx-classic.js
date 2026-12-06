@@ -1,0 +1,107 @@
+// Sound effects for the three new Classic games (Kevin 2026-12-06): Broadside (cannons, splashes, explosions,
+// a ship going down), Motive (crowd gasps, the dun-dun-duuun sting, ticking tension, the big reveal) and
+// Wordsmith (tile clacks, a chime per word that grows with the score, applause and cheering for big words and
+// high scores). All made with Web Audio like the rest of the app, no sound files.
+// Use: import { sfx } from "./sfx-classic.js"; sfx("hit");   Preview/render: tools/classic3/sounds.html
+import { audioOut, soundOn } from "./fx.js";
+
+/* ---------- building blocks: each takes (a = AudioContext, o = output node) ---------- */
+let NB = null;
+function noise(a) {
+  if (!NB || NB.sampleRate !== a.sampleRate) { const n = a.sampleRate * 2; NB = a.createBuffer(1, n, a.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(); s.buffer = NB; s.loop = true; return s;
+}
+const ramp = (p, t, pts) => { p.setValueAtTime(pts[0][1], t); for (const [dt, v] of pts.slice(1)) p.exponentialRampToValueAtTime(Math.max(v, 0.0001), t + dt); };
+function gain(a, o, t, pts) { const g = a.createGain(); ramp(g.gain, t, pts); g.connect(o); return g; }
+function filt(a, type, f, q = 1) { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
+function burst(a, o, t, { type = "lowpass", f = 800, f2 = null, q = 0.7, peak = 0.5, atk = 0.005, dur = 0.6, off = Math.random() } = {}) {
+  const s = noise(a), b = filt(a, type, f, q); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = gain(a, o, t, [[0, 0.0001], [atk, peak], [dur, 0.0001]]);
+  s.connect(b); b.connect(g); s.start(t, off); s.stop(t + dur + 0.05);
+}
+function tone(a, o, t, { type = "sine", f = 440, f2 = null, peak = 0.2, atk = 0.01, dur = 0.5, detune = 0 } = {}) {
+  const x = a.createOscillator(); x.type = type; x.frequency.setValueAtTime(f, t); x.detune.value = detune;
+  if (f2) x.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  x.connect(gain(a, o, t, [[0, 0.0001], [atk, peak], [dur, 0.0001]])); x.start(t); x.stop(t + dur + 0.05); return x;
+}
+// a big low thump (kick + noise) for cannons and explosions
+function boom(a, o, t, size = 1) {
+  tone(a, o, t, { f: 120 * (1.2 - size * .3), f2: 32, peak: 0.9 * size, atk: 0.004, dur: 0.9 + size * .5 });
+  burst(a, o, t, { f: 1800, f2: 120, peak: 0.6 * size, dur: 0.7 + size * .6 });
+}
+function bell(a, o, f, t, peak = 0.12, dur = 1.2) { [[1, 1], [2.76, .4], [5.4, .18]].forEach(([m, v]) => tone(a, o, t, { f: f * m, peak: peak * v, atk: 0.003, dur: dur / Math.sqrt(m) })); }
+function brass(a, o, notes, t, dur, peak = 0.08, bright = 2600) {
+  const b = filt(a, "lowpass", 400, 2); b.frequency.setValueAtTime(400, t); b.frequency.exponentialRampToValueAtTime(bright, t + 0.07); b.frequency.exponentialRampToValueAtTime(bright * .45, t + dur); b.connect(o);
+  for (const n of notes) for (const d of [-7, 7]) tone(a, b, t, { type: "sawtooth", f: n, peak, atk: 0.025, dur, detune: d });
+}
+function timpani(a, o, f, t, peak = 0.5) { tone(a, o, t, { f, f2: f * .94, peak, atk: 0.003, dur: 1.6 }); tone(a, o, t, { f: f * 1.5, peak: peak * .3, atk: 0.003, dur: .6 }); burst(a, o, t, { f: 300, peak: peak * .4, dur: .25 }); }
+// a crowd of voices on one vowel: noise through formant filters, plus breath
+function crowdVowel(a, o, t, { from = [600, 1100], to = [800, 1300], peak = 0.25, atk = 0.06, dur = 0.8, breath = 0.3 } = {}) {
+  const s = noise(a), g = gain(a, o, t, [[0, 0.0001], [atk, peak], [dur * .5, peak * .7], [dur, 0.0001]]);
+  from.forEach((f0, i) => { const b = filt(a, "bandpass", f0, 7); b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(to[i], t + dur * .6); s.connect(b); b.connect(g); });
+  const h = filt(a, "highpass", 2500, .5), hg = gain(a, o, t, [[0, 0.0001], [atk, peak * breath], [dur, 0.0001]]); s.connect(h); h.connect(hg);
+  s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function applause(a, o, t, len = 2.4, level = 1) {
+  burst(a, o, t, { type: "bandpass", f: 1700, q: .6, peak: 0.08 * level, atk: 0.25, dur: len });
+  for (let i = 0; i < 160 * level; i++) { const at = t + Math.pow(Math.random(), 1.3) * len * .85; burst(a, o, at, { type: "bandpass", f: 900 + Math.random() * 2600, q: 1.4, peak: 0.07 + Math.random() * .08, atk: 0.002, dur: 0.04 + Math.random() * .03 }); }
+}
+function cheers(a, o, t, n = 4, len = 1.6) {
+  for (let i = 0; i < n; i++) { const at = t + Math.random() * len * .5, f0 = 1300 + Math.random() * 800; tone(a, o, at, { f: f0, peak: 0.025, atk: 0.05, dur: 0.55 }).frequency.exponentialRampToValueAtTime(f0 * 1.45, at + 0.2); }
+  for (let i = 0; i < n; i++) crowdVowel(a, o, t + Math.random() * .4, { from: [700 + Math.random() * 200, 1150], to: [900, 1500 + Math.random() * 300], peak: 0.12, dur: len * (.6 + Math.random() * .4), breath: .15 });
+}
+
+/* ---------- the sounds ---------- */
+export const SOUNDS = {
+  // BROADSIDE
+  cannon: { game: "Broadside", label: "Cannon fires", len: 1.6, play(a, o, t) { boom(a, o, t, .8); burst(a, o, t + .02, { type: "highpass", f: 3000, peak: .25, dur: .25 }); burst(a, o, t + .15, { type: "bandpass", f: 500, q: .5, peak: .08, atk: .2, dur: 1.3 }); } },
+  incoming: { game: "Broadside", vol: 4, label: "Shot whistles in", len: 1.2, play(a, o, t) { tone(a, o, t, { f: 2200, f2: 500, peak: .07, atk: .2, dur: 1.1 }); tone(a, o, t, { f: 2230, f2: 505, peak: .04, atk: .2, dur: 1.1 }); } },
+  splash: { game: "Broadside", vol: 3.5, label: "Miss: splash", len: 1.6, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 2500, f2: 600, q: .7, peak: .5, atk: .01, dur: .9 }); burst(a, o, t, { f: 400, peak: .3, dur: .3 });
+    for (let i = 0; i < 14; i++) { const at = t + .25 + Math.random() * .9, f = 900 + Math.random() * 1500; tone(a, o, at, { f, f2: f * 1.6, peak: .05, atk: .002, dur: .06 }); } } },
+  hit: { game: "Broadside", label: "Hit: explosion", len: 2.6, play(a, o, t) { boom(a, o, t, 1.3); burst(a, o, t, { f: 6000, f2: 300, peak: .7, atk: .002, dur: 1.6 });
+    for (let i = 0; i < 26; i++) { const at = t + .1 + Math.pow(Math.random(), 1.5) * 1.8; burst(a, o, at, { type: "highpass", f: 2000 + Math.random() * 3000, peak: .12 + Math.random() * .12, atk: .001, dur: .02 + Math.random() * .03 }); }
+    boom(a, o, t + .45, .5); } },
+  sunk: { game: "Broadside", label: "Ship sunk: groan and bubbles", len: 4.2, play(a, o, t) { boom(a, o, t, 1.2); burst(a, o, t, { f: 5000, f2: 200, peak: .5, dur: 1.4 });
+    // the hull creaks and groans as it goes down
+    const c = a.createOscillator(); c.type = "sawtooth"; c.frequency.setValueAtTime(95, t + .6); c.frequency.linearRampToValueAtTime(70, t + 1.4); c.frequency.linearRampToValueAtTime(88, t + 2); c.frequency.linearRampToValueAtTime(52, t + 3);
+    const lf = filt(a, "lowpass", 600, 6); c.connect(lf); lf.connect(gain(a, o, t + .6, [[0, .0001], [.3, .12], [1.6, .08], [2.6, .0001]])); c.start(t + .6); c.stop(t + 3.4);
+    for (let i = 0; i < 28; i++) { const at = t + 1.2 + Math.random() * 2.6, f = 250 + Math.random() * 500; tone(a, o, at, { f, f2: f * 2.2, peak: .07, atk: .004, dur: .08 + Math.random() * .06 }); } } },
+  fleetWin: { game: "Broadside", label: "Whole fleet sunk: victory", len: 4.6, play(a, o, t) { [0, .25, .5].forEach((d) => boom(a, o, t + d, .7));
+    const s = t + .9; brass(a, o, [392, 493.9, 587.3], s, .16); brass(a, o, [392, 493.9, 587.3], s + .2, .16); brass(a, o, [523.3, 659.3, 784, 1046.5], s + .4, 1.6, .09);
+    applause(a, o, s + .4, 3.2, 1.4); cheers(a, o, s + .5, 5, 2.2); } },
+
+  // MOTIVE
+  dunDun: { game: "Motive", label: "Dun dun duuun", len: 3.6, play(a, o, t) { const n = [[293.7, 146.8], [311.1, 155.6], [261.6, 130.8]];
+    brass(a, o, n[0], t, .38, .1, 1800); timpani(a, o, 73.4, t, .5); brass(a, o, n[1], t + .45, .38, .1, 1800); timpani(a, o, 77.8, t + .45, .5);
+    brass(a, o, [...n[2], 207.7, 98], t + .95, 2.4, .09, 1500); timpani(a, o, 65.4, t + .95, .7); timpani(a, o, 65.4, t + 1.05, .35); burst(a, o, t + .95, { type: "highpass", f: 5000, peak: .12, dur: 2.2 }); } },
+  gasp: { game: "Motive", vol: 1.8, label: "Crowd gasps", len: 1.6, play(a, o, t) { for (let i = 0; i < 9; i++) crowdVowel(a, o, t + Math.random() * .08, { from: [500 + Math.random() * 300, 1000 + Math.random() * 400], to: [900 + Math.random() * 200, 1700 + Math.random() * 300], peak: .14, atk: .04, dur: .45 + Math.random() * .3, breath: 1.2 });
+    crowdVowel(a, o, t + .5, { from: [700, 1150], to: [450, 900], peak: .1, atk: .1, dur: 1, breath: .4 }); } },
+  ooh: { game: "Motive", vol: 5, label: "Crowd \"ooooh\" (a card is shown)", len: 2, play(a, o, t) { for (let i = 0; i < 7; i++) crowdVowel(a, o, t + Math.random() * .15, { from: [380 + Math.random() * 60, 800], to: [450 + Math.random() * 60, 700], peak: .12, atk: .25, dur: 1.6, breath: .2 }); } },
+  tension: { game: "Motive", vol: 4.5, label: "Tension (waiting for a card)", len: 4.2, play(a, o, t) { // tremolo low strings + a clock ticking
+    const lf = filt(a, "lowpass", 900, 1); lf.connect(o); const trem = a.createGain(); trem.gain.value = .5; trem.connect(lf);
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 9; lg.gain.value = .5; lfo.connect(lg); lg.connect(trem.gain); lfo.start(t); lfo.stop(t + 4.2);
+    [[73.4, 0], [77.8, 2]].forEach(([f, d]) => [-8, 8].forEach((dt) => tone(a, trem, t + d, { type: "sawtooth", f, peak: .09, atk: .4, dur: d ? 2.2 : 2.2, detune: dt })));
+    for (let i = 0; i < 8; i++) burst(a, o, t + i * .5, { type: "bandpass", f: i % 2 ? 2600 : 3200, q: 8, peak: .35, atk: .001, dur: .04 }); } },
+  cardShown: { game: "Motive", vol: 5, label: "Card slides across", len: 1, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 900, f2: 3500, q: 1.5, peak: .18, atk: .08, dur: .3 }); burst(a, o, t + .3, { type: "bandpass", f: 2400, q: 2, peak: .3, atk: .001, dur: .05 }); bell(a, o, 1568, t + .32, .05, .6); } },
+  accuse: { game: "Motive", label: "Accusation: drum roll", len: 2.4, play(a, o, t) { for (let i = 0; i < 40; i++) burst(a, o, t + i * .05, { type: "bandpass", f: 200, q: .8, peak: .08 + i * .006, atk: .002, dur: .07 }); timpani(a, o, 65.4, t + 2, .8); } },
+  solved: { game: "Motive", vol: 1.3, label: "Case solved", len: 4.2, play(a, o, t) { timpani(a, o, 65.4, t, .6); brass(a, o, [261.6, 329.6, 392], t, .3, .09); brass(a, o, [349.2, 440, 523.3], t + .32, .3, .09); brass(a, o, [392, 493.9, 587.3, 784], t + .64, 1.8, .1);
+    bell(a, o, 1568, t + .64, .1, 2); applause(a, o, t + .6, 3, 1.2); cheers(a, o, t + .7, 4); } },
+  wrongAccuse: { game: "Motive", vol: 2.5, label: "Wrong accusation", len: 2.6, play(a, o, t) { [[233.1, .0], [220, .35], [207.7, .7]].forEach(([f, d]) => brass(a, o, [f, f / 2], t + d, .32, .09, 1200)); const x = tone(a, o, t + 1.05, { type: "sawtooth", f: 196, peak: .09, atk: .03, dur: 1.4 });
+    const v = a.createOscillator(), vg = a.createGain(); v.frequency.value = 6; vg.gain.value = 9; v.connect(vg); vg.connect(x.frequency); v.start(t + 1.05); v.stop(t + 2.5); crowdVowel(a, o, t + 1.2, { from: [750, 1150], to: [380, 820], peak: .1, atk: .15, dur: 1.3 }); } },
+
+  // WORDSMITH
+  tile: { game: "Wordsmith", vol: 3, label: "Tile placed", len: .5, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 2200, q: 3, peak: .6, atk: .001, dur: .05 }); tone(a, o, t, { f: 900, f2: 600, peak: .12, atk: .001, dur: .07 }); } },
+  shuffle: { game: "Wordsmith", vol: 3, label: "Rack shuffled", len: 1, play(a, o, t) { for (let i = 0; i < 7; i++) burst(a, o, t + i * .07 + Math.random() * .03, { type: "bandpass", f: 1800 + Math.random() * 900, q: 3, peak: .35, atk: .001, dur: .045 }); } },
+  word: { game: "Wordsmith", vol: 2.5, label: "Word played (small)", len: 1.6, play(a, o, t) { [784, 988, 1175].forEach((f, i) => bell(a, o, f, t + i * .08, .1, 1.1)); } },
+  bigWord: { game: "Wordsmith", vol: 2, label: "Big word (30+): chime and applause", len: 3.4, play(a, o, t) { [784, 988, 1175, 1568, 1976].forEach((f, i) => bell(a, o, f, t + i * .07, .11, 1.4)); applause(a, o, t + .35, 2.6, 1); cheers(a, o, t + .5, 2, 1.4); } },
+  bonus: { game: "Wordsmith", vol: 3, label: "Triple word sparkle", len: 1.4, play(a, o, t) { for (let i = 0; i < 10; i++) bell(a, o, 1568 * Math.pow(2, (i % 5) / 5), t + i * .045, .05, .5); burst(a, o, t, { type: "highpass", f: 7000, peak: .1, dur: 1 }); } },
+  highScore: { game: "Wordsmith", vol: 2, label: "New high score: cheering crowd", len: 5, play(a, o, t) { for (let i = 0; i < 18; i++) burst(a, o, t + i * .045, { type: "bandpass", f: 220, q: .8, peak: .06 + i * .006, atk: .003, dur: .07 });
+    const s = t + .9; brass(a, o, [392, 493.9, 587.3], s, .14); brass(a, o, [392, 493.9, 587.3], s + .18, .14); brass(a, o, [523.3, 659.3, 784, 1046.5], s + .36, 1.4, .09); burst(a, o, s + .36, { type: "highpass", f: 6000, peak: .14, dur: 2.2 });
+    applause(a, o, s + .3, 3.6, 1.8); cheers(a, o, s + .35, 8, 2.8); } },
+};
+
+/** Play a sound by name (respects the app's sound on/off). */
+export function sfx(name) {
+  if (!soundOn()) return; const x = audioOut(), s = SOUNDS[name]; if (!x || !s) return;
+  const g = x.a.createGain(); g.gain.value = 0.8 * (s.vol || 1); g.connect(x.out); s.play(x.a, g, x.a.currentTime + 0.03);
+}

@@ -1,0 +1,258 @@
+// Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
+// Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
+import { h, countdown, timerBar, getPref, setPref } from "./util.js";
+import { badge, iconFor } from "./players.js";
+
+export const COLORS = ["--game-1", "--game-2", "--game-7", "--game-5", "--game-3", "--game-8", "--game-4", "--game-10"];
+
+/* ---------------- Room connection (TV side) ---------------- */
+class HostRoom extends EventTarget {
+  constructor() {
+    super();
+    this.code = null;
+    this.roster = [];
+    this.ws = null;
+    this.closed = false;
+  }
+  async open(code) {
+    if (!code) {
+      const r = await fetch("/api/rooms", { method: "POST" }).then((x) => x.json());
+      if (!r.ok) throw new Error(r.error || "Couldn't open a room");
+      code = r.code;
+    }
+    this.code = code;
+    setPref("room", code);
+    this.connect();
+    return code;
+  }
+  connect() {
+    if (this.closed) return;
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${proto}://${location.host}/api/rooms/${this.code}/ws?role=host`);
+    this.ws = ws;
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "roster") { this.roster = m.players; this.emit("roster", m.players); }
+      else if (m.t === "from") this.emit("from", m);
+    };
+    ws.onclose = (e) => {
+      if (this.ws !== ws) return;
+      this.emit("status", "offline");
+      if (e.code !== 4000 && !this.closed) setTimeout(() => this.connect(), 1500);
+    };
+    ws.onopen = () => this.emit("status", "online");
+    clearInterval(this.ping);
+    this.ping = setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 25_000);
+  }
+  emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
+  send(obj) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); }
+  to(pid, msg, keep = true) { this.send({ t: "to", pid, msg, keep }); }
+  all(msg, keep = true) { this.to("*", msg, keep); }
+  kick(pid) { this.send({ t: "kick", pid }); }
+  close() {
+    this.closed = true;
+    this.send({ t: "close" });
+    clearInterval(this.ping);
+    try { this.ws.close(); } catch {}
+    setPref("room", "");
+  }
+}
+
+export const party = {
+  room: null,
+  /** Players in the room who are connected right now. */
+  online() { return this.room ? this.room.roster.filter((p) => p.online) : []; },
+  get active() { return !!this.room && this.online().length > 0; },
+  async start() {
+    if (this.room) return this.room;
+    this.room = new HostRoom();
+    await this.room.open(getPref("room", "") || undefined);
+    return this.room;
+  },
+  stop() { if (this.room) this.room.close(); this.room = null; window.dispatchEvent(new Event("party:change")); },
+  joinUrl() { return `${location.origin}/play?code=${this.room ? this.room.code : ""}`; },
+};
+
+/** Is the server there? (It isn't when the site is served as plain static files.) */
+let serverCheck;
+export function serverAvailable() {
+  serverCheck ||= fetch("/api/health").then((r) => r.ok).catch(() => false);
+  return serverCheck;
+}
+
+/* ---------------- Players for a game ---------------- */
+/**
+ * The players for this game. Party: everyone connected (each { id, name, color, remote: true }).
+ * Solo: one local player called whatever name they last used.
+ */
+export function gamePlayers() {
+  if (party.active) {
+    return party.online().map((p) => ({ id: p.pid, name: p.name, icon: iconFor(p), color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
+  }
+  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--accent", remote: false, score: 0 }];
+}
+export const isParty = (players) => players.some((p) => p.remote);
+
+/** Tell every phone (or one) to show a waiting screen. */
+export function phoneWait(text, pid = "*") {
+  if (party.room) party.room.to(pid, { t: "wait", text });
+}
+export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
+
+/* ---------------- Collecting answers ---------------- */
+/**
+ * Ask a set of remote players for an answer at the same time.
+ * prompt: what the phone shows, e.g. { kind: "choice", q, options } | { kind: "tf" } | { kind: "lr", l, r } |
+ *         { kind: "order", items } | { kind: "number", min, max, step, value, unit } | { kind: "buttons", q, buttons: [{ id, label }] }
+ * Resolves with Map(pid -> { value, left }) once everyone has answered or the time runs out.
+ * opts.status: an element on the TV where "who has answered" chips are drawn.
+ * opts.ms: time limit (0 = none). opts.onAnswer(pid, value, left) fires as answers arrive (e.g. to lock in Picture This scores).
+ */
+export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz, until } = {}) {
+  const remote = players.filter((p) => p.remote);
+  if (remote.length) ladder.show(players);
+  const id = Math.random().toString(36).slice(2, 9);
+  const answers = new Map();
+  const chips = new Map();
+  if (status) {
+    status.replaceChildren(...remote.map((p) => {
+      const c = badge(p);
+      chips.set(p.id, c);
+      return c;
+    }));
+  }
+  return new Promise((resolve) => {
+    let timer = null;
+    const finish = () => {
+      if (timer) timer.stop();
+      party.room && party.room.removeEventListener("from", onMsg);
+      for (const p of remote) if (!answers.has(p.id)) party.room && party.room.to(p.id, { t: "wait", text: "Time's up!" });
+      resolve(answers);
+    };
+    const onMsg = (e) => {
+      const { pid, msg } = e.detail;
+      // Buzz-in games (Picture This, Who's That?): the phone buzzes first, then picks an answer.
+      if (msg && msg.t === "buzz" && msg.id === id && !answers.has(pid)) { chips.get(pid)?.classList.add("buzzed"); onBuzz && onBuzz(pid); return; }
+      if (!msg || msg.t !== "answer" || msg.id !== id || answers.has(pid)) return;
+      const p = remote.find((x) => x.id === pid);
+      if (!p) return;
+      const left = timer ? timer.left() : 0;
+      answers.set(pid, { value: msg.value, left });
+      chips.get(pid)?.classList.add("in");
+      party.room.to(pid, { t: "wait", text: "Locked in! Eyes on the screen." });
+      onAnswer && onAnswer(pid, msg.value, left);
+      if (answers.size >= remote.length) finish();
+    };
+    party.room.addEventListener("from", onMsg);
+    for (const p of remote) party.room.to(p.id, { t: "ask", id, ...prompt, ...(ms ? { ms } : {}) });
+    if (ms) timer = countdown(ms, (l) => bar && bar.set(l / ms), finish);
+    if (until) until.then(finish);
+    if (!remote.length) finish();
+  });
+}
+
+/**
+ * How each player did this round, big on the TV: everyone's badge with a tick or a cross, right answers first,
+ * and a headline ("Everyone got it!", "Nobody got it!", "2 right, 1 wrong").
+ */
+export function roundLine(players, results, { phone = true } = {}) {
+  // Each phone flashes its own result too (right/wrong, points, running score).
+  if (phone && party.room) for (const p of players) {
+    const r = results.get(p.id);
+    if (p.remote && r) party.room.to(p.id, { t: "result", ok: !!r.ok, pts: r.pts || 0, score: p.score }, false);
+  }
+  const shown = players.filter((p) => results.get(p.id));
+  const good = shown.filter((p) => results.get(p.id).ok), bad = shown.filter((p) => !results.get(p.id).ok);
+  const head = shown.length < 2 ? null
+    : !bad.length ? "Everyone got it!" : !good.length ? "Nobody got it!"
+    : `${good.length} right · ${bad.length} wrong`;
+  ladder.show(players, results);
+  let n = 0;
+  const row = (list, ok) => list.map((p) => {
+    const r = results.get(p.id);
+    const b = badge(p, ok ? "good" : "bad", r.pts ? "+" + r.pts : "");
+    b.style.setProperty("--d", (n++ * 0.12) + "s");
+    return b;
+  });
+  return h("div", { class: "round-line" + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+    head ? h("div", { class: "verdict" }, head) : null,
+    h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
+}
+
+/** Standings table for party games. */
+export function standings(players) {
+  ladder.hide();
+  const sorted = players.slice().sort((a, b) => b.score - a.score);
+  return h("table", { class: "scoreboard" }, sorted.map((p, i) =>
+    h("tr", {}, h("td", {}, `${i + 1}.`), h("td", {}, badge(p)), h("td", {}, p.score))));
+}
+
+export { timerBar };
+
+/* ---------------- Live scoreboard: the players' ladder ---------------- */
+/**
+ * During a party game everyone's badge and score sit on a ladder up the right side of the TV (along the bottom on a
+ * narrow screen), first place at the top. After each question the ladder re-sorts and the badges slide to their new rungs.
+ */
+export const ladder = (() => {
+  const seen = new Map(); // id -> player object (the games keep score on these objects)
+  let el = null;
+  const rungs = new Map(); // id -> rung element
+  function build() {
+    el = h("aside", { class: "ladder", "aria-label": "Scores" }, h("ol", { class: "ladder-rungs" }));
+    document.body.append(el);
+    document.body.classList.add("has-ladder");
+  }
+  function rung(p) {
+    let r = rungs.get(p.id);
+    if (!r) {
+      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), h("span", { class: "sc" }));
+      r.querySelector(".who").append(h("span", { class: "cup", "aria-label": "Leader", title: "Leader" }, "🏆"));
+      rungs.set(p.id, r);
+    }
+    return r;
+  }
+  function show(players, results) {
+    if (!players.some((p) => p.remote)) return;
+    for (const p of players) seen.set(p.id, p);
+    if (!el || !el.isConnected) build();
+    // On a wide screen the game's Score / Round chips sit at the top of the ladder column.
+    const hud = document.querySelector("main .game-head .hud");
+    if (hud && matchMedia("(min-width: 901px)").matches) { el.prepend(hud); document.body.classList.add("hud-in-ladder"); }
+    const list = el.querySelector(".ladder-rungs");
+    const all = [...seen.values()];
+    // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
+    const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
+    all.sort((a, b) => (b.score || 0) - (a.score || 0));
+    let rank = 0, last = null;
+    all.forEach((p, i) => {
+      if (p.score !== last) { rank = i + 1; last = p.score; }
+      const r = rung(p);
+      r.querySelector(".rk").textContent = rank;
+      r.querySelector(".sc").textContent = (p.score || 0).toLocaleString();
+      r.classList.toggle("first", rank === 1 && (p.score || 0) > 0);
+      r.classList.toggle("out", !!(p.out || p.lives === 0));
+      const res = results && results.get(p.id);
+      r.classList.toggle("good", !!(res && res.ok));
+      r.classList.toggle("bad", !!(res && !res.ok));
+      list.append(r);
+    });
+    for (const [id, r] of rungs) {
+      const a = before.get(id); if (!a || !r.animate) continue;
+      const b = r.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) r.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.3,1.3,.5,1)" });
+    }
+  }
+  function hide() {
+    const hud = el && el.querySelector(".hud");
+    const head = document.querySelector("main .game-head");
+    if (hud && head) head.append(hud);
+    document.body.classList.remove("hud-in-ladder");
+    if (el) el.remove();
+    el = null; seen.clear(); rungs.clear();
+    document.body.classList.remove("has-ladder");
+  }
+  window.addEventListener("gamesroom:leave", hide);
+  return { show, hide };
+})();

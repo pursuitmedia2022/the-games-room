@@ -1,0 +1,73 @@
+<!doctype html><html lang="en" class="tv"><head><style>html.felt-dim body::after{display:none!important}</style><meta charset="utf-8"><meta name="viewport" content="width=1600">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" /><link rel="stylesheet" href="/css/app.css" /><link rel="stylesheet" href="/_felt.css" />
+<style>
+html,body{height:900px;overflow:hidden}
+.flip{perspective:1400px;flex:none;transition:transform .3s}
+.flip .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.flip.down .inner{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:6.5%/4.6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 16px 28px rgba(0,0,0,.6)}
+.cback{transform:rotateY(180deg);background:linear-gradient(135deg,#f7e3a8,#d4b07a 40%,#a8822f 60%,#f2d58e);padding:2.4%}
+.lattice{width:100%;height:100%;border-radius:4%/3%;display:grid;place-items:center;
+ background:repeating-linear-gradient(45deg,rgba(232,201,138,.16) 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,rgba(232,201,138,.16) 0 2px,transparent 2px 14px),radial-gradient(circle,#a3111f,#6a0a15);border:0}
+.lattice .dice{width:50%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.front{background:linear-gradient(135deg,#f7e3a8,#d4b07a 40%,#a8822f 60%,#f2d58e)}.front::after{content:"";position:absolute;inset:2.4%;border-radius:5%/3.6%;background:radial-gradient(ellipse at 50% 40%,#1a1718,#0b0a0b)}.front>*{z-index:2}
+.court .ix{position:absolute;display:flex;flex-direction:column;align-items:center;font:800 1em/1 "Montserrat","Open Sans";gap:5px;z-index:2}
+.court .ix b{font-size:calc(var(--rk) * 1.15)}
+.court .ix.tl{top:4.2%;left:5.5%}.court .ix.br{bottom:4.2%;right:5.5%;transform:rotate(180deg)}
+.court .top,.court .bot{position:absolute;left:24%;right:24%;height:22%;display:flex;align-items:center;justify-content:center}
+.court .top{top:8%}.court .bot{bottom:8%;transform:rotate(180deg)}
+.court .half{width:100%;height:100%}
+.court .mid{position:absolute;left:2%;right:2%;top:50%;transform:translateY(-50%);height:38%;display:grid;place-items:center;z-index:3}
+.court .mid img{width:100%;height:100%;object-fit:contain}
+.flip.focus{transform:translateY(-24px) scale(1.06)!important}
+.flip.focus .side.front{box-shadow:0 0 0 3px #f2d58e,0 0 46px rgba(212,176,122,.6),0 30px 50px rgba(0,0,0,.6)}
+.print{position:fixed;inset:0;pointer-events:none;z-index:0}.deco{position:fixed;z-index:1;pointer-events:none}.deco.tl{top:10px;left:10px}.deco.tr{top:10px;right:10px}.deco.bl{bottom:10px;left:10px}.deco.br{bottom:10px;right:10px}.topbar{position:relative;z-index:5}.pchip{position:fixed;z-index:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.4))}.table{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:56px;height:470px;padding-top:0;margin-top:34px}
+.cap{text-align:center;color:#f7f3ea;font-family:"Open Sans";margin:0}
+.cap .c{font:700 .8rem "Open Sans";letter-spacing:.2em;text-transform:uppercase;color:#d4b07a}
+.cap .d{font-size:1.15rem;color:rgba(247,243,234,.85);margin-top:8px}
+.foot{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:400 .85rem "Open Sans";color:rgba(247,243,234,.55)}
+.hlogo{display:block;margin:-10px auto 0;width:400px}
+.fan{position:relative;z-index:2;display:flex;gap:22px;padding:30px 60px 0;justify-content:flex-start}
+.gcap{margin:26px 60px 0;color:#f7f3ea;font-family:"Open Sans"}
+.gcap b{display:block;font:700 .78rem "Open Sans";letter-spacing:.2em;text-transform:uppercase;color:#d4b07a;margin-bottom:6px}
+</style></head><body class="home">
+<header class="topbar"><a class="brand" id="brand"></a><div class="top-actions" id="acts"></div></header>
+<main id="app"></main>
+<script type="module">
+import { wordmark } from "/js/brand.js";
+import { GAMES } from "/js/games/index.js";
+import { courtCard } from "/_court.js";
+const q = new URLSearchParams(location.search), view = q.get("view") || "home";
+const dim = q.get("dim") || ".35"; if (dim) { document.documentElement.classList.add("felt-dim"); document.documentElement.style.setProperty("--dim", dim); } else document.documentElement.classList.add("felt-green");
+document.getElementById("brand").append(wordmark()); document.getElementById("brand").style.visibility = "hidden";
+document.getElementById("acts").innerHTML = `<button class="icon-btn">⛶</button><button class="icon-btn">🔊</button>` + (view==="home" ? "" : `<button class="icon-btn">✕</button>`);
+const app = document.getElementById("app");
+const anim = q.get("anim") === "1";
+const diceG = (c, bg) => `<g stroke="${c}" stroke-width="3.4" stroke-linejoin="round" fill="none"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="${c}" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="${bg}"/><g fill="${c}" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g>`;
+const chip = (x, y, c, rot, s = 1, edge = "#fff") => `<svg class="pchip" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" width="110" height="110"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge === "#111" ? "#111" : edge, c)}</g></svg>`;
+const chips = () => [chip(-52,330,"#c8102e",-12,1.3), chip(-30,420,"#1d5fbf",24,1.2), chip(40,600,"#111",8,1.25,"#d4b07a"), chip(-56,660,"#2a8a4a",40,1.2),
+  chip(250,820,"#1d5fbf",18,1.25), chip(330,850,"#c8102e",-25,1.15),
+  chip(1545,300,"#111",30,1.3,"#d4b07a"), chip(1470,380,"#c8102e",-8,1.2), chip(1550,470,"#d4b07a",60,1.15,"#111"),
+  chip(1250,830,"#2a8a4a",14,1.3), chip(1170,858,"#111",-30,1.15,"#d4b07a"),
+  chip(150,-48,"#2a8a4a",-20,1.2), chip(560,-40,"#c8102e",70,1.2), chip(960,-52,"#1d5fbf",-40,1.15)].join("");
+const deco = () => [["tl",""],["tr","scale(-1,1)"],["bl","scale(1,-1)"],["br","scale(-1,-1)"]].map(([k,t])=>`<svg class="deco ${k}" viewBox="0 0 160 160" width="120" height="120" style="transform:${t||"none"}"><g fill="none" stroke="#d4b07a" stroke-width="2.4" opacity=".75"><path d="M14,150 V14 H150"/></g></svg>`).join("");
+const tilt = (i, n) => `transform:rotate(${((i - (n-1)/2) * 2).toFixed(1)}deg) translateY(${Math.abs(i-(n-1)/2)*6}px)`;
+if (view === "home") {
+  const H = [["K","♥","party","/brand/hubs/party-games.svg"],["Q","♠","classic","/brand/hubs/classic-games.svg"],["A","♦","casino","/brand/hubs/casino-games.svg"],["J","♣","drinking","/brand/hubs/drinking-games.svg"]];
+  app.innerHTML = `<div class="print"><svg viewBox="0 0 1600 900" width="1600" height="900"><path id="arc" d="M400,772 Q800,882 1200,772" fill="none"/><path d="M120,690 Q800,1030 1480,690" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4"/><path d="M150,90 Q800,-210 1450,90" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3"/><text font-family="Open Sans" font-weight="700" font-size="38" letter-spacing="16" fill="#d4b07a" opacity=".85"><textPath href="#arc" startOffset="50%" text-anchor="middle"><tspan font-weight="300" fill="#f7f3ea">THE </tspan><tspan font-weight="700" fill="#d4b07a">GAMES ROOM</tspan></textPath></text><image href="/brand/dice.svg" x="446" y="758" width="50" height="47" opacity=".75" transform="rotate(16 471 781)"/><image href="/brand/dice.svg" x="1104" y="758" width="50" height="47" opacity=".75" transform="rotate(-16 1129 781)"/></svg></div>${chips()}${deco()}<div class="table">${H.map(([r,s,e,l],i)=>courtCard({rank:r,s,emblem:e,logo:l,w:270,h:378,cls:(anim?"down ":"")+(i===0&&!anim?"focus":""),style:`--rk:30px;font-size:15px;${tilt(i,4)}`})).join("")}</div>
+  <div class="cap" style="position:relative;z-index:2;margin-top:0"><div class="c">Party Games · 10 games</div><div class="d">Quick-fire trivia and game-show fun for friends and family.</div><div style="font-size:.8rem;color:rgba(247,243,234,.5);margin-top:8px">◀ ▶ to pick a hub · OK to open · Phones join with the room code or QR</div></div>
+  `;
+} else {
+  const sel = GAMES.slice(0, 6), R = ["A","K","Q","J","10","9"];
+  app.innerHTML = `<img class="hlogo" src="/brand/hubs/party-games.svg"><div class="fan">${sel.map((g,i)=>courtCard({rank:R[i],s:i%2?"♦":"♥",emblem:g.id,logo:g.logo,w:226,h:316,cls:(anim?"down ":"")+(i===0&&!anim?"focus":""),style:`--rk:26px;font-size:13px;${tilt(i,6)}`})).join("")}</div>
+  <div class="gcap"><b>Final Reel · Board game · 1 to 8 players</b>Roll the dice, race round the reel and win a piece in every subject.   Your best: 0</div>`;
+}
+if (anim) {
+  const cards = [...document.querySelectorAll(".flip")];
+  setTimeout(() => cards.forEach((c, i) => setTimeout(() => c.classList.remove("down"), i * 260)), 700);
+  setTimeout(() => cards[0].classList.add("focus"), 700 + cards.length * 260 + 500);
+  setTimeout(() => { cards[0].classList.remove("focus"); cards[1].classList.add("focus"); }, 700 + cards.length * 260 + 1600);
+  setTimeout(() => { cards[1].classList.remove("focus"); cards[2].classList.add("focus"); }, 700 + cards.length * 260 + 2600);
+}
+</script></body></html>

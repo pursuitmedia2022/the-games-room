@@ -1,0 +1,30 @@
+name = "the-games-room"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+
+# The site in ./site is served as-is (no build step). /api/* goes to the Worker first.
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = true # every request, so the app pages can check the login (worker/auth.js)
+
+# One Room per room code (TV + phones), one Leaderboard per game.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "BOARDS"
+class_name = "Leaderboard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Leaderboard"]
+
+[vars]
+SETUP_TOKEN_HASH = "1b353137781b610ab5d1346100fc4c223f96e13a692430e6a720cbbcb18a02d1" # SHA-256 of the admin setup token (token kept outside the repo)
+
+# Login accounts (worker/auth.js): hashed passwords only, never in the repo.
+[[kv_namespaces]]
+binding = "USERS"
+id = "4c6fc7b5a5a342dbbf2dbf04480a8058"

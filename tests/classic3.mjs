@@ -1,0 +1,118 @@
+// Broadside, Motive and Wordsmith: plays each solo on the TV, then with a TV and two phones through the real
+// Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
+// Usage: node tests/classic3.mjs http://127.0.0.1:8787 [shots-dir] [game ids, comma separated]
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+const base = process.argv[2] || "http://127.0.0.1:8787";
+const shots = process.argv[3];
+const GAMES = process.argv[4] ? process.argv[4].split(",") : ["broadside", "motive", "wordsmith"];
+const SPEED = 5;
+const browser = await chromium.launch();
+const errors = [];
+const setup = (ctx) => ctx.addInitScript((speed) => {
+  const realNow = performance.now.bind(performance), start = realNow();
+  performance.now = () => start + (realNow() - start) * speed;
+  const st = window.setTimeout, si = window.setInterval;
+  window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
+  window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
+}, SPEED);
+const watch = (page, who) => {
+  page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`));
+};
+const tvCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+await setup(tvCtx);
+const tv = await tvCtx.newPage();
+watch(tv, "TV");
+const rnd = (n) => Math.floor(Math.random() * n);
+const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.nth(rnd(n)).click({ timeout: 800 }).catch(() => {}); return n; };
+
+async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) {
+  await tv.goto(`${base}/#/${id}`);
+  await tv.getByRole("button", { name: "Start" }).click();
+  const t0 = Date.now();
+  let shot = 0;
+  while (Date.now() - t0 < limit) {
+    if (await tv.locator(".result").count()) break;
+    if (shots && shot < 2 && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
+    await step();
+    const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores)/ });
+    if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
+    await tv.waitForTimeout(60);
+  }
+  const done = await tv.locator(".result").count();
+  console.log(`${label.padEnd(6)} ${id.padEnd(10)} ${done ? "finished" : "DID NOT FINISH"} in ${Math.round((Date.now() - t0) / 1000)}s`);
+  if (!done) { errors.push(`${label} ${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/${label}-${id}-stuck.png` }); }
+}
+
+// Solo on the TV.
+const soloStep = {
+  broadside: async () => { if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
+  motive: async () => {
+    if (await clickAny(tv.locator("button.mo-room"))) return;
+    const acc = tv.locator("main .tg-actions button").filter({ hasText: /^Not yet/ });
+    if (await acc.count()) return acc.first().click({ timeout: 800 }).catch(() => {});
+    await clickAny(tv.locator("main .tg-actions button:not([disabled])"));
+  },
+  wordsmith: async () => {
+    const pass = tv.locator(".ws-acts button", { hasText: /^Pass$/ });
+    if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
+  },
+};
+if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", soloStep[id]);
+
+// Party: a TV and two phones.
+await tv.goto(base + "/");
+await tv.getByRole("button", { name: "Play together on phones" }).click();
+await tv.getByRole("button", { name: /Open a room/ }).click();
+const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
+const phones = [];
+for (const name of ["Ann", "Bea"]) {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  await setup(ctx);
+  const ph = await ctx.newPage();
+  watch(ph, name);
+  await ph.goto(`${base}/play?code=${code}`);
+  await ph.locator(".name-input").fill(name);
+  await ph.getByRole("button", { name: "Join" }).click();
+  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  phones.push(ph);
+}
+await tv.keyboard.press("Escape");
+const phoneShot = {};
+async function phoneTurn(ph, i) {
+  const pad = (s, o) => ph.locator("#pad " + s, o);
+  const snap = async (k) => { if (shots && i === 0 && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
+  if (await pad(".c3p-legend").count()) { await snap("bsfleet"); return pad(".c3p-btn.gold").click({ timeout: 800 }).catch(() => {}); }
+  if (await pad(".c3p-minerow").count()) {
+    const svg = pad(".c3p-chartwrap svg"); const b = await svg.boundingBox(); if (!b) return;
+    for (let k = 0; k < 25 && !(await pad(".c3p-btn.gold:not([disabled])").count()); k++)
+      await ph.mouse.click(b.x + b.width * (0.15 + Math.random() * 0.8), b.y + b.height * (0.15 + Math.random() * 0.8));
+    await snap("bsfire");
+    return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});
+  }
+  if (await pad(".mo-p").count()) {
+    const step = pad(".mo-step");
+    if (!(await step.count())) return;
+    const lists = pad(".mo-step .mo-plist");
+    const nl = await lists.count();
+    if (nl === 1) { await snap("mo-move"); return clickAny(lists.first().locator(".mo-pitem")); }
+    if (nl >= 2) { for (let k = 0; k < nl; k++) await clickAny(lists.nth(k).locator(".mo-pitem")); await snap("mo-suggest"); return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {}); }
+    const notYet = pad(".mo-step .c3p-btn", { hasText: "Not yet" });
+    if (await notYet.count()) return notYet.click({ timeout: 800 }).catch(() => {});
+    await snap("mo-step");
+    const cards = pad(".mo-step button.mo-card"); if (await cards.count()) await clickAny(cards);
+    return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {});
+  }
+  if (await pad(".ws-p").count()) {
+    await snap("wsrack");
+    return pad(".c3p-btn", { hasText: /^Pass$/ }).click({ timeout: 800 }).catch((e) => process.env.DEBUG && console.log("pass", e.message.slice(0, 400)));
+  }
+}
+for (const id of GAMES) {
+  await playOn(id, "party", async () => { await Promise.all(phones.map(phoneTurn)); });
+}
+await browser.close();
+if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
+console.log("Broadside, Motive and Wordsmith passed solo and with phones.");

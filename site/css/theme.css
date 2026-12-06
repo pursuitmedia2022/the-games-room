@@ -1,0 +1,42 @@
+/* Brand tokens. Rebranding The Games Room should only need edits in this file and js/brand.js.
+   The look matches The Collection: near-black, warm gold, Open Sans throughout. */
+:root {
+  --font-display: "Open Sans", "Segoe UI", Arial, sans-serif;
+  --font-body: "Open Sans", "Segoe UI", Arial, sans-serif;
+
+  --bg: #070708;
+  --bg-raised: #121214;
+  --bg-sunken: #0b0b0c;
+  --surface: #1a1a1d;
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #f4f1ea;
+  --text-muted: #9a958c;
+  --muted: #9a958c;
+
+  --accent: #d4b07a;        /* gold */
+  --accent-ink: #111111;    /* text on gold or cream */
+  --accent-2: #f0d9a8;      /* light gold */
+  --gold: #d4b07a;
+  --gold-2: #f0d9a8;
+  --cream: #f4f1ea;
+
+  --good: #4fb39a;
+  --bad: #c8475b;
+
+  /* One colour per game, from The Collection's palette. */
+  --game-1: #d4b07a;
+  --game-2: #4fb39a;
+  --game-3: #c8475b;
+  --game-4: #9b7be0;
+  --game-5: #4f9fd8;
+  --game-6: #e0b84a;
+  --game-7: #e07fb3;
+  --game-8: #7fbf6a;
+  --game-9: #e7c46b;  /* Final Reel */
+  --game-10: #e08a4a; /* Double Bill */
+
+  --radius: 18px;
+  --radius-sm: 14px;
+  --shadow: none;
+  color-scheme: dark;
+}

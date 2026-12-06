@@ -1,0 +1,272 @@
+// Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
+import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
+import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
+import { curtain } from "./curtain.js";
+import { badge } from "./players.js";
+import { playersBadge } from "./badges.js";
+import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
+import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
+
+/** Round X button back to all games, like The Collection's. */
+export function backButton() {
+  const a = h("a", { class: "back", href: "#/", "aria-label": "All games", title: "All games" });
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  return a;
+}
+
+/** Builds the game frame. Returns { body, hud(name, value, hot) , clearHud() }. */
+export function shell(root, game) {
+  root.replaceChildren();
+  const hud = h("div", { class: "hud" });
+  const body = h("div");
+  root.append(
+    h("div", { class: "game-head" },
+      h("h2", {}, game.name),
+      hud),
+    body);
+  const pills = {};
+  return {
+    body,
+    hud(name, value, hot = false) {
+      if (!pills[name]) { pills[name] = h("span", { class: "pill" }); hud.append(pills[name]); }
+      pills[name].textContent = `${name} ${value}`;
+      pills[name].classList.toggle("hot", hot);
+    },
+    clearHud() { hud.replaceChildren(); for (const k in pills) delete pills[k]; },
+  };
+}
+
+/** Intro panel. subjects: true to show the subject picker. Resolves with the chosen subject id. */
+// A subject as a poker chip: the subject's colour, white edge spots, its icon in the middle.
+function subjectChip(id) {
+  const el = h("span", { class: "schip-art", "aria-hidden": "true" });
+  el.innerHTML = subjectChipSvg(id);
+  return el;
+}
+
+/**
+ * The game lobby (Kevin 2026-12-05, "printed boxes" on the felt): the logo with the one-line summary and
+ * how to play beside it, the subject chips and Start below, high scores and players on the right.
+ */
+export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?" } = {}) {
+  return new Promise((resolve) => {
+    let chosen = getPref("subject:" + game.id, "mixed");
+    if (!SUBJECTS.some((s) => s.id === chosen)) chosen = "mixed";
+    const chips = subjects
+      ? h("div", { class: "subject-row", role: "group", "aria-label": "Subject" },
+          SUBJECTS.map((s) => {
+            const b = h("button", { class: "subj-pick", "aria-pressed": String(s.id === chosen), "aria-label": s.name, onclick: () => {
+              chosen = s.id;
+              chips.querySelectorAll(".subj-pick").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+            } }, subjectChip(s.id), h("span", { class: "schip-name", "aria-hidden": "true" }, s.name));
+            return b;
+          }))
+      : null;
+    const board = h("div", { class: "explain" }, "Loading high scores…");
+    getBoard(game.id).then((b) => board.replaceWith(boardTable(b, { limit: 5 })));
+    const who = gamePlayers();
+    const aside = h("aside", { class: "lbox lside" },
+      h("div", { class: "lbl" }, "🏆 High scores"),
+      board,
+      h("div", { class: "lbl lplayers" }, "Players", playersBadge(game.players || "1–8")),
+      isParty(who)
+        ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
+        : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
+    if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
+    const start = h("button", { class: "lobby-start", autofocus: true, onclick: (e) => {
+      e.currentTarget.disabled = true;
+      if (subjects) setPref("subject:" + game.id, chosen);
+      curtain({
+        show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
+          subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
+        hold: 1800,
+        during: () => resolve(chosen),
+      });
+    } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
+    body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects || extra ? "" : " nosubj") },
+      h("div", { class: "lbox lhead" },
+        game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
+        rules.length ? h("div", { class: "htp" }, h("div", { class: "lbl" }, "How to play"), h("ol", { class: "rules" }, rules.map((r) => h("li", {}, r)))) : null,
+        h("p", { class: "lead" }, game.blurb)),
+      h("div", { class: "lbox lsub" },
+        extra && !subjects ? null : h("div", { class: "lbl" }, subjects ? "Pick a subject" : ready),
+        chips,
+        extra,
+        h("div", { class: "btn-row" }, start)),
+      aside));
+  });
+}
+
+/** Result panel. Records the score and offers Play again. */
+export function confetti() {
+  const colors = ["--game-1", "--game-2", "--game-3", "--game-4", "--game-5", "--game-7"];
+  const box = h("div", { class: "confetti", "aria-hidden": "true" },
+    Array.from({ length: 80 }, () => h("i", { style: {
+      left: Math.random() * 100 + "vw",
+      background: `var(${colors[Math.floor(Math.random() * colors.length)]})`,
+      animationDuration: 1.6 + Math.random() * 1.6 + "s",
+      animationDelay: Math.random() * 0.4 + "s",
+    } })));
+  document.body.append(box);
+  setTimeout(() => box.remove(), 4000);
+}
+
+/**
+ * End-of-game screen for any number of players. Adds scores to the game's high score board:
+ * party players go on automatically under their phone names; a solo player types a name if the score makes the board.
+ */
+export function finish(body, game, players, { lines = [], onAgain } = {}) {
+  const party_ = players.length > 1 || isParty(players);
+  const top = Math.max(0, ...players.map((p) => p.score));
+  const rec = recordScore(game.id, party_ ? top : players[0].score);
+  const boardBox = h("div", {}, h("p", { class: "explain" }, "Loading high scores…"));
+  const nameBox = h("div");
+  const ranked = players.slice().sort((a, b) => b.score - a.score);
+
+  body.replaceChildren(h("div", { class: "result-grid" },
+    h("div", { class: "panel result" },
+      h("div", { class: "meta" }, party_ ? `${ranked[0].name} wins!` : "Final score"),
+      h("div", { class: "big-score" }, party_ ? ranked[0].score : players[0].score),
+      party_ ? standings(players) : rec.newBest && rec.games > 1 ? h("p", { class: "new-best" }, "New personal best!") : null,
+      lines.map((l) => h("p", { class: "explain" }, l)),
+      nameBox,
+      h("div", { class: "btn-row", style: { justifyContent: "center" } },
+        h("button", { class: "btn", onclick: onAgain }, "Play again"),
+        h("a", { class: "btn secondary", href: "#/", style: { textDecoration: "none" } }, "All games"))),
+    h("aside", { class: "panel side" }, h("div", { class: "meta" }, "🏆 High scores"), boardBox)));
+  body.querySelector(".btn").focus({ preventScroll: true });
+
+  const show = (b, highlight) => boardBox.replaceChildren(
+    boardTable(b, { limit: 10, highlight }),
+    h("p", { class: "explain small" }, b.online ? "Everyone who plays The Games Room." : "Saved on this device (offline)."));
+
+  (async () => {
+    if (party_) {
+      let last;
+      for (const p of players) {
+        if (p.score > 0) last = await submitScore(game.id, p.name, p.score, "party");
+        if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: ranked.indexOf(p) + 1, of: players.length });
+      }
+      if (ranked[0].score > 0 && rec.newBest) confetti();
+      show(last || (await getBoard(game.id)), last ? { name: ranked[0].name, score: ranked[0].score } : null);
+      return;
+    }
+    const me = players[0];
+    const board = await getBoard(game.id);
+    show(board);
+    if (!qualifies(board, me.score)) return;
+    confetti();
+    const input = h("input", { class: "name-input", maxlength: 16, value: lastName(), placeholder: "Your name", "aria-label": "Your name for the high score board" });
+    const save = h("button", { class: "btn" }, "Save my score");
+    const form = h("form", { class: "name-form", onsubmit: async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name) { input.focus(); return; }
+      save.disabled = true;
+      rememberName(name);
+      const r = await submitScore(game.id, name, me.score, "solo");
+      nameBox.replaceChildren(h("p", { class: "new-best" }, r.rank <= 10 ? `You're number ${r.rank} on the board!` : `Saved. You're number ${r.rank}.`));
+      show(r, { name, score: me.score });
+    } }, h("div", { class: "meta" }, "You made the high score board!"), h("div", { class: "name-row" }, input, save));
+    nameBox.replaceChildren(form);
+    input.focus({ preventScroll: true });
+  })();
+}
+
+/** Single-player shorthand used by games that track one score. */
+export function results(body, game, score, opts = {}) {
+  const p = gamePlayers().find((x) => !x.remote) || { id: "me", name: lastName() || "You", score: 0 };
+  p.score = score;
+  finish(body, game, [p], opts);
+}
+
+/**
+ * Shows one multiple-choice question. q = { q, a, w: [...], why? }.
+ * Resolves with { correct, picked } after the player answers, or { correct:false, timeout:true } if stop() is called.
+ */
+export function askChoice(container, q, { meta = "", big = false, options } = {}) {
+  let done = false;
+  let resolveFn;
+  const opts = options || shuffle([q.a, ...q.w]);
+  const fb = h("div", { class: "feedback" });
+  const buttons = opts.map((o, i) => {
+    const b = h("button", { class: "answer", onclick: () => choose(o) }, big ? null : h("span", { class: "key", "aria-hidden": "true" }, "ABCD"[i] || ""), h("span", { class: "label" }, o));
+    b.dataset.value = o;
+    return b;
+  });
+  // Keyboard: 1-4 or A-D picks an answer.
+  const onKey = (e) => {
+    if (done || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const i = "1234".includes(k) && k ? Number(k) - 1 : "abcd".includes(k) && k ? "abcd".indexOf(k) : -1;
+    if (i >= 0 && buttons[i]) { e.preventDefault(); choose(opts[i]); }
+  };
+  window.addEventListener("keydown", onKey);
+  if (meta) container.append(h("div", { class: "meta" }, meta));
+  container.append(
+    h("p", { class: "question" }, q.q),
+    h("div", { class: "answers" + (big ? " big" : "") }, buttons),
+    fb);
+  function reveal(picked) {
+    window.removeEventListener("keydown", onKey);
+    buttons.forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.value === q.a) b.classList.add("correct");
+      else if (b.dataset.value === picked) b.classList.add("wrong");
+    });
+  }
+  function choose(o) {
+    if (done) return;
+    done = true;
+    const correct = o === q.a;
+    reveal(o);
+    fb.className = "feedback " + (correct ? "good" : "bad");
+    fb.textContent = correct ? "Correct!" : `The answer is ${q.a}.`;
+    if (q.why) fb.append(h("div", { class: "explain" }, q.why));
+    resolveFn({ correct, picked: o });
+  }
+  const promise = new Promise((r) => (resolveFn = r));
+  promise.stop = () => {
+    if (done) return;
+    done = true;
+    reveal(null);
+    fb.className = "feedback bad";
+    fb.textContent = `Time's up. The answer is ${q.a}.`;
+    if (q.why) fb.append(h("div", { class: "explain" }, q.why));
+    resolveFn({ correct: false, timeout: true });
+  };
+  return promise;
+}
+
+/** Waits for a "Next" click (or Enter). */
+export function nextButton(container, label = "Next") {
+  return new Promise((resolve) => {
+    const b = h("button", { class: "btn", onclick: () => resolve() }, label);
+    container.append(h("div", { class: "btn-row" }, b));
+    b.focus({ preventScroll: true });
+  });
+}
+
+/**
+ * After each answer: hold on the reveal so the room can talk about it.
+ * Solo: wait for Next (OK on the remote). Party: move on by itself after at least 12 seconds (Next skips the wait).
+ */
+export function nextOrAuto(container, players, label = "Next", ms = 12000) {
+  if (!isParty(players)) return nextButton(container, label);
+  ms = Math.max(ms, 12000);
+  return new Promise((resolve) => {
+    let left = Math.round(ms / 1000);
+    const b = h("button", { class: "btn secondary", onclick: () => done() }, `${label} (${left})`);
+    container.append(h("div", { class: "btn-row" }, b));
+    b.focus({ preventScroll: true });
+    const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
+    window.addEventListener("gamesroom:leave", () => done(), { once: true });
+    function done() { clearInterval(iv); resolve(); }
+  });
+}
+
+/** Score pill(s) for the HUD: your score solo, the leader in party mode. */
+export function scoreHud(ui, players) {
+  if (!isParty(players)) { ui.hud("Score", players[0].score); return; }
+  // In party mode the leaderboard shows who's ahead (trophy on first place), so no Leader chip.
+}
