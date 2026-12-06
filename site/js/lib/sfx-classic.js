@@ -51,6 +51,68 @@ function cheers(a, o, t, n = 4, len = 1.6) {
   for (let i = 0; i < n; i++) crowdVowel(a, o, t + Math.random() * .4, { from: [700 + Math.random() * 200, 1150], to: [900, 1500 + Math.random() * 300], peak: 0.12, dur: len * (.6 + Math.random() * .4), breath: .15 });
 }
 
+// Capitalism auction room (Kevin 2026-12-06): a crowd of people chatting in the background, and the gavel.
+// babble(): lots of synthetic voices, each talking in little phrases of syllables (a buzzy voice through two vowel
+// formants that jump around, a soft consonant at the start of some syllables), washed through a small room.
+const VOWELS = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [440, 1020], [300, 870], [660, 1720], [490, 1350]];
+function room(a, o, secs = 1.4, wet = .5) {
+  const n = Math.floor(a.sampleRate * secs), ir = a.createBuffer(2, n, a.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  const cv = a.createConvolver(); cv.buffer = ir; const wg = a.createGain(); wg.gain.value = wet; cv.connect(wg); wg.connect(o);
+  const dry = a.createGain(); dry.gain.value = 1 - wet * .5; dry.connect(o);
+  const inp = a.createGain(); inp.connect(cv); inp.connect(dry); return inp;
+}
+function babble(a, o, t, len = 10, voices = 16, level = 1) {
+  const bus = a.createGain(); bus.gain.value = 2.6 * level; const lp = filt(a, "lowpass", 2600, .5); bus.connect(lp); lp.connect(room(a, o, 1.3, .55));
+  for (let v = 0; v < voices; v++) {
+    const female = Math.random() < .45, base = female ? 175 + Math.random() * 60 : 95 + Math.random() * 45;
+    const pan = a.createStereoPanner ? a.createStereoPanner() : null; const vg = a.createGain(); vg.gain.value = .35 + Math.random() * .65;
+    if (pan) { pan.pan.value = Math.random() * 1.6 - .8; vg.connect(pan); pan.connect(bus); } else vg.connect(bus);
+    let at = t + Math.random() * 1.2;
+    while (at < t + len) {
+      const syl = 2 + Math.floor(Math.random() * 7);
+      for (let k = 0; k < syl && at < t + len; k++) {
+        const d = .09 + Math.random() * .16, f0 = base * (1 + (Math.random() - .4) * .25), [F1, F2] = VOWELS[Math.floor(Math.random() * VOWELS.length)];
+        const x = a.createOscillator(); x.type = "sawtooth"; x.frequency.setValueAtTime(f0, at); x.frequency.linearRampToValueAtTime(f0 * (.9 + Math.random() * .2), at + d);
+        const g = a.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(.05, at + .025); g.gain.setValueAtTime(.05, at + d * .6); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+        [[F1, 6, 1], [F2, 9, .5]].forEach(([f, q, m]) => { const b = filt(a, "bandpass", f * (female ? 1.12 : 1), q); const bg = a.createGain(); bg.gain.value = m * 4; x.connect(b); b.connect(bg); bg.connect(g); });
+        g.connect(vg); x.start(at); x.stop(at + d + .02);
+        if (Math.random() < .45) burst(a, vg, at - .01, { type: "bandpass", f: 2500 + Math.random() * 3000, q: 1.2, peak: .025, atk: .003, dur: .04 + Math.random() * .03 });
+        at += d + Math.random() * .03;
+      }
+      at += .15 + Math.random() * (Math.random() < .3 ? 1.6 : .5);
+    }
+  }
+  burst(a, bus, t, { type: "lowpass", f: 500, peak: .03, atk: .5, dur: len });
+}
+// one strike of a wooden gavel on its block: a hard click, the knock of the block and a short thud
+function gavelHit(a, o, t, p = 1) {
+  burst(a, o, t, { type: "highpass", f: 2200, peak: .55 * p, atk: .0008, dur: .025 });
+  burst(a, o, t, { type: "bandpass", f: 1150, q: 5, peak: .9 * p, atk: .0008, dur: .11 });
+  burst(a, o, t, { type: "bandpass", f: 520, q: 6, peak: .7 * p, atk: .001, dur: .16 });
+  tone(a, o, t, { f: 170, f2: 85, peak: .55 * p, atk: .001, dur: .2 });
+  tone(a, o, t, { type: "triangle", f: 760, f2: 700, peak: .12 * p, atk: .001, dur: .07 });
+}
+let CROWD = null;
+/** Start the auction-room chatter (loops until the returned stop() is called). */
+export function crowdStart(level = 1) {
+  if (!soundOn()) return () => {}; const x = audioOut(); if (!x) return () => {};
+  const a = x.a, g = a.createGain(); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.9 * level, a.currentTime + 1.2); g.connect(x.out);
+  let src = null, live = true;
+  const go = (buf) => { if (!live) return; src = a.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); src.start(); };
+  if (CROWD && CROWD.sampleRate === a.sampleRate) go(CROWD);
+  else {
+    const L = 14, X = 2, sr = a.sampleRate, off = new OfflineAudioContext(2, Math.ceil(sr * (L + X)), sr);
+    babble(off, off.destination, 0, L + X - .4, 18, 1);
+    off.startRendering().then((r) => { // fold the tail over the head so the loop has no seam
+      const n = Math.floor(sr * L), xn = Math.floor(sr * X), b = a.createBuffer(2, n, sr);
+      for (let c = 0; c < 2; c++) { const s = r.getChannelData(c), d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = s[i]; for (let i = 0; i < xn; i++) { const k = i / xn; d[i] = s[i] * k + s[n + i] * (1 - k); } }
+      CROWD = b; go(b);
+    });
+  }
+  return () => { live = false; const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); if (src) src.stop(t + 1.3); };
+}
+
 /* ---------- the sounds ---------- */
 export const SOUNDS = {
   // BROADSIDE
@@ -106,6 +168,8 @@ export const SOUNDS = {
   capStamp: { game: "Capitalism", vol: 3, label: "Deed stamped (bought)", len: .7, play(a, o, t) { burst(a, o, t, { f: 300, peak: .7, atk: .001, dur: .18 }); burst(a, o, t, { type: "bandpass", f: 1800, q: 1.5, peak: .25, atk: .001, dur: .06 }); } },
   capGavel: { game: "Capitalism", vol: 2.5, label: "Auction gavel", len: .9, play(a, o, t) { [0, .22].forEach((d) => { burst(a, o, t + d, { type: "bandpass", f: 700, q: 2, peak: .7, atk: .001, dur: .1 }); tone(a, o, t + d, { f: 220, f2: 160, peak: .15, atk: .001, dur: .12 }); }); } },
   capBid: { game: "Capitalism", vol: 2.5, label: "Bid placed", len: .5, play(a, o, t) { bell(a, o, 1318.5, t, .1, .5); } },
+  capCrowd: { game: "Capitalism", vol: 1, label: "Auction room chatter (loops in the game)", len: 8, play(a, o, t) { babble(a, o, t, 7.5, 18, 1); } },
+  capHammer: { game: "Capitalism", vol: .75, label: "Gavel: bang, bang, BANG (sold)", len: 2.4, play(a, o, t) { gavelHit(a, o, t, .8); gavelHit(a, o, t + .45, .85); gavelHit(a, o, t + .95, 1.1); } },
   capSold: { game: "Capitalism", vol: 2.5, label: "Sold! (gavel + ka-ching)", len: 1.6, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 650, q: 2, peak: .9, atk: .001, dur: .14 }); bell(a, o, 2093, t + .2, .14, 1.2); bell(a, o, 2637, t + .26, .1, 1); } },
   capTower: { game: "Capitalism", vol: 2, label: "Tower built", len: 2, play(a, o, t) { brass(a, o, [392, 493.9, 587.3], t, .18); brass(a, o, [523.3, 659.3, 784], t + .2, 1.1, .09); } },
   capScandal: { game: "Capitalism", vol: 2.2, label: "Scandal: flashbulbs + sting", len: 2.2, play(a, o, t) { [0, .12, .3].forEach((d) => burst(a, o, t + d, { type: "highpass", f: 4000, peak: .35, atk: .001, dur: .12 })); brass(a, o, [233.1, 277.2, 329.6], t + .35, 1.2, .09, 1400); } },

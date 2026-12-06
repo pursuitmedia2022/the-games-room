@@ -12,7 +12,7 @@ import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme } from "../../lib/classic3.js";
-import { sfx } from "../../lib/sfx-classic.js";
+import { sfx, crowdStart } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
@@ -250,6 +250,9 @@ export default async function play(root, game) {
     const want = (p) => { const d = s.kind === "st" ? s.d : null; const mineIn = d ? inDistrict(d).filter((j) => S.own[j] && S.own[j].by === p.id).length : BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length; const v = s.price * (hasSetIf(p, i) && d ? 1.6 : mineIn ? 1.2 : .85) * (.85 + Math.random() * .3); return Math.min(v, cap(p) - 60); };
     const limits = new Map(players.map((p) => [p.id, want(p)]));
     sfx("capGavel");
+    const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
+    try { return await bidding(); } finally { hush(); }
+    async function bidding() {
     const view = (msg) => { showCards([deedSvg(i)], `Bidding war · top bid ${top ? money(top) + " · " + lead.name : "none yet"}`); say(msg); };
     view(`${B(s.name)} goes to a ${B("bidding war")}. Start your bids.`);
     idleAll(`Bidding war for ${s.name}! Watch your phone.`);
@@ -272,10 +275,11 @@ export default async function play(root, game) {
     }
     if (!lead) { say(`Nobody wanted ${B(s.name)}. It stays with the bank.`); await wait(1400); return; }
     P(lead).cash -= top; S.own[i] = { by: lead.id, floors: 0, pledged: false };
-    sfx("capSold"); redraw(lead);
+    sfx("capHammer"); redraw(lead); // bang, bang, BANG
     showCards([deedSvg(i)], `SOLD to ${lead.name} for ${money(top)}`);
     say(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
-    await wait(2200);
+    await wait(2400);
+    }
   }
   async function buyOrAuction(p, i) {
     const s = SPACES[i], st = P(p);
