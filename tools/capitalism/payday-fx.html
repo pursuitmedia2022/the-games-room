@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Oranienbaum&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<style>*{margin:0}body{width:1600px;height:900px;overflow:hidden;background:#000}canvas{position:absolute;inset:0}</style></head><body>
+<canvas id="c" width="1600" height="900"></canvas>
+<script>
+// Payday pass effect concepts (Kevin 2026-12-07). ?fx=rain|fill|badge|ticket|fountain ; window.render(t seconds) draws one frame.
+const fx = new URLSearchParams(location.search).get("fx") || "rain";
+const cv = document.getElementById("c"), x = cv.getContext("2d");
+const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const NOTE = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 240 112"><rect x="2" y="2" width="236" height="108" rx="8" fill="#cfe5c4"/><rect x="10" y="10" width="220" height="92" rx="5" fill="none" stroke="#2f7d55" stroke-width="3"/><ellipse cx="120" cy="56" rx="34" ry="36" fill="#2f7d55"/><text x="120" y="74" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="52" fill="#cfe5c4">$</text><text x="22" y="40" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><text x="218" y="92" text-anchor="end" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><path d="M30 84 h50 M160 28 h50" stroke="#2f7d55" stroke-width="3" opacity=".5"/></svg>`;
+let rng = 7; const R = () => ((rng = (rng * 16807) % 2147483647) / 2147483647);
+const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const back = (t) => { t = Math.min(1, Math.max(0, t)); const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+let bg, bg2, note;
+const IN = { x: 176, y: 229, w: 853, h: 508 }; // board inside
+function drawNote(px, py, w, rot, flip = 1, a = 1) { x.save(); x.globalAlpha = a; x.translate(px, py); x.rotate(rot); x.scale(1, flip); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 8; x.shadowOffsetY = 4; x.drawImage(note, -w / 2, -w * .233, w, w * .467); x.restore(); }
+function welcome(a = 1) { x.save(); x.globalAlpha = a; x.translate(602, 470); x.rotate(-1.5 * Math.PI / 180); x.fillStyle = "#d9b673"; x.font = '92px "Mr Dafoe"'; x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 14; x.fillText("Welcome to Greedwich", 0, 0); x.restore();
+  x.save(); x.globalAlpha = a; x.fillStyle = "#d9b673"; x.font = '600 13px "Open Sans"'; x.letterSpacing = "4px"; x.textAlign = "center"; x.fillText("POPULATION: FALLING · RENTS: RISING", 602, 522); x.restore(); }
+function bigText(t0, t, txt = "+$200K", cx = 602, cy = 470, sub = "PAYDAY") {
+  const k = t - t0; if (k < 0 || t > 3.2) return; const s = back(k / .45), a = Math.min(1, k / .2) * Math.min(1, (3.2 - t) / .25);
+  x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(s, s); x.textAlign = "center"; x.shadowColor = "rgba(0,0,0,.7)"; x.shadowBlur = 24;
+  x.fillStyle = "#f6dc9c"; x.font = '800 22px "Open Sans"'; x.letterSpacing = "9px"; x.fillText(sub, 0, -78); x.letterSpacing = "0px";
+  x.font = '150px "Oranienbaum"'; x.fillStyle = "#f4ecd8"; x.fillText(txt, 0, 40); x.restore(); }
+// fixed particle sets
+const rain = Array.from({ length: 90 }, () => ({ x: R() * 1700 - 50, d: R() * 2.2, v: 260 + R() * 220, w: 70 + R() * 60, sw: R() * 6, sp: 1 + R() * 2, r0: R() * 6, fl: 3 + R() * 5 }));
+const pile = Array.from({ length: 260 }, (_, i) => ({ x: IN.x + R() * IN.w, row: i, r: (R() - .5) * .5, w: 90 + R() * 40 }));
+const burst = Array.from({ length: 26 }, (_, i) => ({ d: i * .055, a: -1.2 + R() * 1.4, sp: 300 + R() * 300, r: R() * 6, w: 60 + R() * 20 }));
+const fount = Array.from({ length: 60 }, () => ({ d: R() * 1.2, vx: (R() - .2) * 420, vy: -(380 + R() * 300), w: 60 + R() * 40, r0: R() * 6, vr: (R() - .5) * 8, fl: 4 + R() * 6 }));
+function frame(t) {
+  x.clearRect(0, 0, 1600, 900);
+  x.drawImage(fx === "badge" ? bg : bg2, 0, 0);
+  if (fx === "rain" || fx === "fountain") { const t0 = fx === "rain" ? .3 : .9; welcome(t < t0 ? 1 : t < 3.0 ? Math.max(0, 1 - (t - t0) / .2) : Math.min(1, (t - 3.0) / .4)); }
+  if (fx === "rain") {
+    x.fillStyle = `rgba(0,0,0,${.25 * Math.min(1, t / .4) * (t > 3.4 ? Math.max(0, 1 - (t - 3.4) / .6) : 1)})`; x.fillRect(0, 0, 1600, 900);
+    for (const n of rain) { const k = t - n.d; if (k < 0) continue; const y = -80 + k * n.v; if (y > 980) continue; drawNote(n.x + Math.sin(k * n.sp + n.sw) * 40, y, n.w, n.r0 + Math.sin(k * n.sp) * .6, Math.cos(k * n.fl)); }
+    bigText(.3, t); if (t > 3.6) { /* fade handled by notes leaving */ }
+  }
+  if (fx === "fill") {
+    // the inside of the board fills with cash behind the welcome sign, then drains away
+    const lvl = t < 2.6 ? ease(t / 2.6) * .78 : t < 3.6 ? .78 : .78 * (1 - ease((t - 3.6) / 1.2));
+    x.save(); x.beginPath(); x.rect(IN.x, IN.y, IN.w, IN.h); x.clip();
+    const top = IN.y + IN.h * (1 - lvl), rowH = 16;
+    for (const n of pile) { const per = 9, rr = Math.floor(n.row / per); const y = IN.y + IN.h - 10 - rr * rowH; if (y < top) continue; drawNote(n.x, y, n.w, n.r, .55); }
+    if (t < 3.6) for (let i = 0; i < 28; i++) { const k = (t * 1.4 + i / 28) % 1, nx = IN.x + ((i * 97) % IN.w); const y = IN.y - 40 + k * (top - IN.y + 40); drawNote(nx, y, 80, i + t * 2, Math.cos(t * 6 + i)); }
+    x.restore();
+    welcome(1);
+    if (t > 1.2 && t < 4.4) { const a = Math.min(1, (t - 1.2) / .3) * Math.min(1, (4.4 - t) / .3); x.save(); x.globalAlpha = a; x.textAlign = "center"; x.fillStyle = "#f6dc9c"; x.font = '800 24px "Open Sans"'; x.letterSpacing = "8px"; x.shadowColor = "#000"; x.shadowBlur = 16; x.fillText("PAYDAY  +$200K", 602, 300); x.restore(); }
+  }
+  if (fx === "badge") {
+    // notes burst out of the Payday corner and fly into your badge; the cash ticks up
+    const from = { x: 111, y: 169 }, to = { x: 1245, y: 300 };
+    for (const n of burst) { const k = (t - .2 - n.d) / 1.1; if (k < 0 || k > 1) continue; const e = ease(k);
+      const cx = from.x + Math.cos(n.a) * n.sp * .6, cy = from.y + Math.sin(n.a) * n.sp * .6 + 260;
+      const px = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * cx + e * e * to.x, py = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * cy + e * e * to.y;
+      drawNote(px, py, n.w * (1 - .5 * e), n.r + k * 8, Math.cos(k * 14), k > .9 ? (1 - k) * 10 : 1); }
+    const arrived = Math.max(0, Math.min(1, (t - 1.3) / 1.4)), cash = 1500 + Math.round(ease(arrived) * 200);
+    x.save(); x.fillStyle = "#0c0c0e"; x.fillRect(1292, 300, 160, 34); x.fillStyle = arrived > 0 && arrived < 1 ? "#f6dc9c" : "#f4ecd8"; x.font = '700 21px "Open Sans"'; x.fillText(`$${cash.toLocaleString("en-US")}K`, 1296, 324); x.restore();
+    if (t > 1.3) { const g = Math.max(0, 1 - (t - 1.3) / 2); x.save(); x.strokeStyle = `rgba(246,220,156,${g})`; x.lineWidth = 6; x.shadowColor = "#f6dc9c"; x.shadowBlur = 30 * g; x.beginPath(); x.roundRect(1203, 254, 354, 90, 45); x.stroke(); x.restore(); }
+    if (t > 1.4) { const k = t - 1.4, a = Math.max(0, 1 - Math.max(0, k - 1.4) / .6); x.save(); x.globalAlpha = a; x.fillStyle = "#6fe3a1"; x.font = '56px "Oranienbaum"'; x.textAlign = "center"; x.font = '40px "Oranienbaum"'; x.fillText("+$200K", 1480, 318 - ease(k / .8) * 14); x.restore(); }
+    // the Payday corner flashes
+    if (t < 1.2) { x.save(); x.strokeStyle = `rgba(111,227,161,${1 - t / 1.2})`; x.lineWidth = 5; x.shadowColor = "#6fe3a1"; x.shadowBlur = 30; x.strokeRect(52, 116, 118, 106); x.restore(); }
+  }
+  if (fx === "ticket") {
+    // the cash-register price ticket from the CAPITALISM logo pops up in the middle of the board: $200K. Ka-ching.
+    const up = t < 2.9 ? back((t - .25) / .5) : 1 - ease((t - 2.9) / .4);
+    welcome(t < 2.9 ? Math.max(.12, 1 - t / .3) : Math.min(1, .12 + (t - 3.1) / .4));
+    x.save(); x.beginPath(); x.rect(IN.x, IN.y, IN.w, IN.h); x.clip();
+    const cy = IN.y + IN.h + 40 - up * 420; x.translate(602, cy); x.rotate(Math.sin(t * 3) * .025);
+    x.fillStyle = "#b08a45"; x.fillRect(-14, 150, 28, 400); // stem
+    x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 30; x.shadowOffsetY = 14; x.fillStyle = "#f4ecd8"; x.beginPath(); x.roundRect(-230, -110, 460, 270, 18); x.fill(); x.shadowColor = "transparent";
+    x.strokeStyle = "#d9b673"; x.lineWidth = 6; x.beginPath(); x.roundRect(-214, -94, 428, 238, 10); x.stroke();
+    x.fillStyle = "#1a130a"; x.textAlign = "center"; x.font = '800 20px "Open Sans"'; x.letterSpacing = "9px"; x.fillText("PAYDAY", 0, -50); x.letterSpacing = "0px";
+    x.font = '150px "Oranienbaum"'; x.fillText("$200K", 0, 96); x.restore();
+    if (t > .7 && t < 2.9) for (let i = 0; i < 14; i++) { const k = ((t - .7) * .9 + i / 14) % 1, a = i / 14 * 6.28; x.save(); x.globalAlpha = 1 - k; x.fillStyle = "#f6dc9c"; x.beginPath(); x.arc(602 + Math.cos(a) * (250 + k * 120), 470 + Math.sin(a) * (150 + k * 80), 4 * (1 - k) + 1, 0, 7); x.fill(); x.restore(); }
+  }
+  if (fx === "fountain") {
+    // a fountain of notes sprays out of your chip on the Payday corner and rains down over the board
+    const o = { x: 92, y: 168 };
+    if (t < 1.4) { x.save(); x.globalAlpha = 1 - t / 1.4; x.fillStyle = "#f6dc9c"; x.shadowColor = "#f6dc9c"; x.shadowBlur = 40; x.beginPath(); x.arc(o.x, o.y, 30 + t * 40, 0, 7); x.globalAlpha *= .35; x.fill(); x.restore(); }
+    for (const n of fount) { const k = t - n.d; if (k < 0) continue; const px = o.x + n.vx * k + 160 * k, py = o.y + n.vy * k + 520 * k * k; if (py > 960) continue; drawNote(px, py, n.w, n.r0 + n.vr * k, Math.cos(k * n.fl)); }
+    bigText(.9, t, "+$200K", 602, 470);
+  }
+}
+window.render = frame;
+(async () => { [bg, bg2, note] = await Promise.all([load("board.png"), load("board-nowelcome.png"), load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(NOTE))]);
+  await document.fonts.load('92px "Mr Dafoe"'); await document.fonts.load('150px "Oranienbaum"'); await document.fonts.load('800 20px "Open Sans"'); await document.fonts.load('600 13px "Open Sans"'); await document.fonts.load('700 21px "Open Sans"');
+  frame(0); document.body.dataset.ready = 1; })();
+</script></body></html>

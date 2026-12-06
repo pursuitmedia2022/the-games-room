@@ -435,7 +435,9 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-ed-scandal .cap-lpstamp { top: 70%; }
 /* Phones: same as the sign / bill, the prop sits smaller under the card + badge */
 @media (max-width: 700px) and (orientation: portrait) {
-  .cap-evx .cap-evlogo { height: calc(96 * var(--s)); }
+  .cap-evx .cap-evlogo { height: calc(77 * var(--s)); } /* Kevin: logo 20% smaller on phones */
+  .cap-evx .cap-evdeed { width: calc(288 * var(--s)); } /* card 25% larger */
+  .cap-evx .cap-evright { margin-top: calc(18 * var(--s)); } /* more room above the badge */
   .cap-eddoc { left: calc(50% - var(--w) / 2 * var(--s)); bottom: 20px; scale: .7; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
