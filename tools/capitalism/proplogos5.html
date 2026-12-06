@@ -57,7 +57,7 @@ const LOGOS = {
   "Ego Spire": { font: "Limelight", lines: ["EGO", "SPIRE"], max: 46, ink: CREAM, tagc: GOLDF, tag: "THE VIEW IS PRIVATE",
     icon: `<path d="M65 6 L69 30 H61 Z M59 30 H71 V48 H59 Z M53 48 H77 V72 H53 Z M45 72 H85 V160 H45 Z" fill="${GOLDF}"/>
       <path d="M56 84 V152 M65 84 V152 M74 84 V152 M62 58 V68 M68 58 V68" stroke="#0d0c0d" stroke-width="3"/>` },
-  "Velvet Rope Row": { font: "Josefin Sans", weight: 600, ls: .16, lines: ["VELVET ROPE", "ROW"], tagBeside: ["STRICTLY", "NO POOR PEOPLE"], max: 44, ink: CREAM, tagc: "#e0455a", tag: "STRICTLY NO POOR PEOPLE",
+  "Velvet Rope Row": { font: "Josefin Sans", weight: 600, ls: .16, lines: ["VELVET ROPE", "ROW"], tagBeside: ["STRICTLY NO", "POOR PEOPLE"], max: 44, ink: CREAM, tagc: "#e0455a", tag: "STRICTLY NO POOR PEOPLE",
     icon: `${[22, 108].map((x) => `<circle cx="${x}" cy="50" r="8" fill="${GOLDF}"/><rect x="${x - 4}" y="56" width="8" height="90" fill="${GOLDF}"/><rect x="${x - 16}" y="144" width="32" height="8" rx="4" fill="${GOLDF}"/>`).join("")}
       <path d="M26 64 Q65 124 104 64" fill="none" stroke="#c8243a" stroke-width="11" stroke-linecap="round"/>` },
   "Pawnshop Parade": { font: "Alfa Slab One", lines: ["PAWNSHOP", "PARADE"], max: 44, ink: CREAM, tagc: GOLDF, tag: "WE BUY GOLD · NO QUESTIONS",
@@ -88,7 +88,7 @@ function logo(n, over = null) {
   let bot = tagY, sideW = 0;
   if (L.tagBeside) { // tagline in two lines beside the last name line, spanning exactly its cap height (Kevin)
     const last = L.lines[n2 - 1], base = y0 + (n2 - 1) * gap; cvs.font = `${st} ${wt} ${s}px "${L.font}"`;
-    const capH = cvs.measureText(last).actualBoundingBoxAscent, lw = cvs.measureText(last).width + (L.ls || 0) * s * last.length, tx = 150 + lw + s * .18, ts = capH * .42, tls = ts * .26;
+    const capH = cvs.measureText(last).actualBoundingBoxAscent, lw = cvs.measureText(last).width + (L.ls || 0) * s * last.length, tx = 150 + lw + s * .18, ts = capH * .47, tls = ts * .24;
     cvs.font = `700 ${ts}px "Open Sans"`; sideW = lw + s * .18 + Math.max(...L.tagBeside.map((t) => cvs.measureText(t).width + tls * t.length));
     tag = L.tagBeside.map((t, j) => `<text x="${tx.toFixed(1)}" y="${(j ? base : base - capH + ts * .72).toFixed(1)}" font-family="Open Sans" font-weight="700" font-size="${ts.toFixed(2)}" letter-spacing="${tls.toFixed(2)}" fill="${L.tagc}">${t}</text>`).join("");
     bot = base;
