@@ -9,7 +9,8 @@ import { BRAND, DICE } from "../brand.js";
 import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
-import { fx, soundOn as globalSound } from "../lib/fx.js";
+import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
+import { cashierPage } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
@@ -237,7 +238,7 @@ export default function play(root, game) {
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup"); }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -591,16 +592,17 @@ export default function play(root, game) {
     lsSet(LS_KEY, null);
     const w = G.players[G.winner];
     const order = G.players.slice().sort((a, b) => (a === w ? -1 : b === w ? 1 : countPieces(b) - countPieces(a) || (b.score || 0) - (a.score || 0)));
-    let h = `<div class="fr-win"><div class="fr-eyebrow">And the winner is</div><div class="fr-ring">${ringSvg(w.pieces)}</div><div class="who" style="color:${COLORS[w.color % COLORS.length].c}">${esc(w.name)}</div>`;
-    h += '<div class="fr-rank">';
-    for (const p of order) {
-      h += `<div class="fr-srow${p === w ? " turn" : ""}">${avatar(p)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="pts">` +
-        (p === w ? "Winner" : `${countPieces(p)} of ${needed()} pieces`) + ` · ${p.score || 0} points</div></div><div class="fr-ring">${ringSvg(p.pieces)}</div></div>`;
-    }
-    h += '<div class="fr-hs"><div class="fr-eyebrow" style="margin-bottom:4px">High scores · everyone who plays</div><div id="fr-hs"><p class="explain">Saving scores…</p></div></div>';
-    h += `</div><div class="fr-acts"><button type="button" class="fr-btn" data-f data-a="again" id="fr-again">${ICON.spin}Play again</button>` +
-      '<button type="button" class="fr-btn ghost" data-f data-a="setup">Change players</button><button type="button" class="fr-btn ghost" data-f data-a="close">All games</button></div></div>';
-    paint(shell(game.name, h));
+    // Kevin 2026-12-06: the same Cashier end page as every other game.
+    paint(shell(game.name, '<div class="fr-cash fr-win"></div>'));
+    const cp = order.map((p) => ({ name: p.name, color: COLORS[p.color % COLORS.length].c, icon: tokenAt(p), score: p.score || 0, src: p }));
+    const note = document.createElement("div"); note.className = "cs-note";
+    note.innerHTML = `<span>Winner</span><b>${esc(w.name)} · ${countPieces(w)} of ${needed()} pieces</b>`;
+    const btns = document.createElement("div"); btns.className = "cs-btns";
+    btns.innerHTML = '<button type="button" class="btn" data-f data-a="again" id="fr-again">Play again</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
+    const side = document.createElement("aside"); side.className = "cs-side";
+    side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
+    $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));
+    payoutSound($(".fr-cash .cashier"));
     focusFirst("#fr-again");
     // Scores go on the online board (computer players don't count).
     const humans = G.players.filter((p) => !p.cpu);
@@ -613,7 +615,7 @@ export default function play(root, game) {
       for (const p of humans) if (p.remote && phonesOn()) party.room.to(p.id, { t: "done", game: game.name, score: p.score || 0, place: order.indexOf(p) + 1, of: order.length });
       const b = last || (await getBoard(game.id));
       const box = $("#fr-hs");
-      if (box) box.replaceChildren(boardTable(b, { limit: 5, highlight: { name: w.cpu ? humans[0].name : w.name, score: w.cpu ? humans[0].score : w.score } }));
+      if (box) box.replaceChildren(boardTable(b, { limit: 10, highlight: { name: w.cpu ? humans[0].name : w.name, score: w.cpu ? humans[0].score : w.score } }));
     })();
   }
 

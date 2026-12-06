@@ -5,7 +5,7 @@ import { h } from "./util.js";
 import { nameChipEl } from "./players.js";
 
 let uid = 0;
-const colourOf = (p) => getComputedStyle(document.documentElement).getPropertyValue(p.color || "--p4").trim() || "#c8475b";
+const colourOf = (p) => (p.color && !String(p.color).startsWith("--") ? p.color : getComputedStyle(document.documentElement).getPropertyValue(p.color || "--p4").trim() || "#c8475b");
 
 /** A stack of n edge-on chips; each chip is its own element so it can drop in on its own delay. */
 function stack(n, colours, d0, W = 76) {
@@ -48,7 +48,7 @@ const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden=
  * foot = elements for the bottom row (high score note, name form, buttons). side = optional element shown to the right
  * of the windows (the high score board in a solo game).
  */
-export function cashierPage(ranked, { foot = [], side = null, label = null } = {}) {
+export function cashierPage(ranked, { foot = [], side = null, label = null, value = (p) => String(p.score) } = {}) {
   const n = ranked.length;
   // winner in the middle-left, then 3rd, 4th… to the right, 2nd on the left
   const order = n > 1 ? [ranked[1], ranked[0], ...ranked.slice(2)] : [ranked[0]];
@@ -58,7 +58,7 @@ export function cashierPage(ranked, { foot = [], side = null, label = null } = {
       h("div", { class: "cs-glass" }, h("div", { class: "cs-glow" }), nameChipEl(p, "cs-nchip"), el("cs-bars", BARS), el("cs-arch", ARCH),
         n > 2 && i === n - 1 ? h("div", { class: "cs-closed" }, "Closed") : null,
         i === 0 ? pile(p) : null),
-      h("div", { class: "cs-cap" }, h("span", {}, label || (n > 1 ? ORD(i) : "Final score")), h("em", { class: n === 1 ? "big-score" : null }, String(p.score))));
+      h("div", { class: "cs-cap" }, h("span", {}, label || (n > 1 ? ORD(i) : "Final score")), h("em", { class: n === 1 ? "big-score" : null }, value(p))));
   };
   const root = h("div", { class: "cashier result", style: { "--n": n } },
     h("div", { class: "cs-head" }, h("div", { class: "cs-word", "aria-label": "Cashier" }, ..."CASHIER".split("").map((c, i) => h("span", { style: { "--i": i }, "aria-hidden": "true" }, c))), h("div", { class: "cs-rule" })),
