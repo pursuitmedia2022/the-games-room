@@ -223,6 +223,8 @@ Object.assign(LOGOS["Nepotism Close"], { icon: OPTS["Nepotism Close"].icons[1], 
 Object.assign(LOGOS["Ego Spire"], { font: "Federo", weight: 400, style: "normal", ls: 0.06 }); // Kevin pick 1B
 Object.assign(LOGOS["Big Tobacco"], { icon: OPTS["Big Tobacco"].icons[2] }); // Kevin pick 3A (leaf, Oswald)
 Object.assign(LOGOS["Big Pharma"], { font: "Outfit", weight: 700, style: "normal", ls: 0.04 }); // Kevin pick 1C
+Object.assign(LOGOS["Big Oil"], { icon: OPTS["Big Oil"].icons[1], font: "Bowlby One", weight: 400, style: "normal", ls: 0.02 }); // Kevin pick 2B
+Object.assign(LOGOS["Big Tech"], { font: "Krona One", weight: 400, style: "normal", ls: 0.02 }); // Kevin pick 1C
 Object.assign(LOGOS["Pawnshop Parade"], { icon: OPTS["Pawnshop Parade"].icons[1], font: "Zilla Slab", weight: 700, ls: .03 }); // Kevin pick 2C
 /* ---- Motion (Kevin: street logos are DYNAMIC like the hub logos). Each logo's aicon is its icon with parts tagged
    for CSS animation (same geometry, so the static icon still sizes the lockup). 4s loops, gentle, one "beat" per loop. ---- */
@@ -233,6 +235,8 @@ const ANIM = {
   "Bin Fire Alley": (L) => tag(L.icon, [['<path d="M50 76', "a-fl1"], ['<path d="M60 76', "a-fl2"]]) + `<circle class="a-emb" cx="58" cy="44" r="4" fill="#ffd35a"/><circle class="a-emb2" cx="70" cy="40" r="3.2" fill="#ff7a2f"/>`,
   "Hangover Square": (L) => `<g class="a-tipsy">${tag(L.icon, [['<circle cx="70" cy="36" r="10"', "a-olive"], ['<circle cx="70" cy="36" r="4"', "a-olive"], ['<path d="M86 6 L58 58"', "a-olive"]])}</g>`,
   "Vape Street": (L) => L.icon,
+  "Big Tech": (L) => tag(L.icon.replace('<path d="M24 69', '<g class="a-eye"><path d="M24 69') + "</g>", [['<circle cx="65" cy="69" r="17"', "a-pupil"], ['<circle cx="65" cy="69" r="7"', "a-pupil"]]),
+  "Big Oil": (L) => `<g class="a-drop">${L.icon}</g><path class="a-drip" d="M65 150 C65 150 59 158 59 162 A6 6 0 0 0 71 162 C71 158 65 150 65 150 Z" fill="#f0b429"/>`,
   "Big Pharma": (L) => `<g class="a-pill">${L.icon}</g>`,
   "Big Tobacco": (L) => `<g class="a-leaf">${L.icon}</g>`,
   "Ego Spire": (L) => `<circle class="a-beam" cx="65" cy="6" r="18" fill="none" stroke="#ff5a5a" stroke-width="2.5"/>${L.icon}<circle class="a-beacon" cx="65" cy="6" r="4" fill="#ff5a5a"/>`,
@@ -308,6 +312,14 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 @keyframes aLeaf{0%,100%{transform:rotate(0) skewX(0)}30%{transform:rotate(5deg) skewX(-3deg)}65%{transform:rotate(-4deg) skewX(2deg)}}
 .a-pill{transform-box:fill-box;transform-origin:50% 50%;animation:aPill 4s cubic-bezier(.5,0,.3,1.4) infinite}
 @keyframes aPill{0%,25%{transform:rotate(0)}40%,70%{transform:rotate(180deg)}85%,100%{transform:rotate(360deg)}}
+.a-drop{transform-box:fill-box;transform-origin:50% 100%;animation:aDrop 4s ease-in-out infinite}
+@keyframes aDrop{0%,100%{transform:none}35%{transform:scale(1.04,.95)}50%{transform:scale(.97,1.05)}62%{transform:none}}
+.a-drip{transform-box:fill-box;animation:aDrip 4s ease-in infinite}
+@keyframes aDrip{0%,45%{transform:translateY(-14px) scale(.2);opacity:0}55%{transform:translateY(-8px) scale(.8);opacity:1}85%{transform:translateY(30px);opacity:1}90%,100%{transform:translateY(34px);opacity:0}}
+.a-eye{transform-box:fill-box;transform-origin:50% 50%;animation:aBlink 4s ease-in-out infinite}
+@keyframes aBlink{0%,40%,48%,100%{transform:none}44%{transform:scaleY(.08)}}
+.a-pupil{animation:aLook 4s ease-in-out infinite}
+@keyframes aLook{0%,10%,100%{transform:none}20%,35%{transform:translateX(-12px)}55%,75%{transform:translateX(12px)}85%{transform:none}}
 .a-rope{animation:aRope 4s ease-in-out infinite}
 @keyframes aRope{0%,100%{d:path("M26 64 Q65 124 104 64")}25%{d:path("M26 64 Q48 118 104 64")}50%{d:path("M26 64 Q65 128 104 64")}75%{d:path("M26 64 Q84 118 104 64")}}
 </style>`);
@@ -322,6 +334,7 @@ const INSIDER2 = [ // Kevin: first three Insider Lane icons were bad; new ideas,
 ];
 OPTS["Insider Lane"] = { icons: INSIDER2, fonts: [["Special Elite", {}]], labels: ["Shh", "The tipster", "Psst (whisper bubble)", "The phone call", "Ticker tape", "Napkin tip"] };
 Object.assign(LOGOS["Insider Lane"], { font: "Special Elite", weight: 400, style: "normal", ls: 0.02 }); // Kevin font pick C
+window.CAPLOGO_EXPORT = () => Object.fromEntries(Object.entries(LOGOS).map(([n, L]) => { const o = { ...L }; if (ANIM[n]) o.aicon = ANIM[n](L); if (LINE_CLS[n]) o.lineCls = LINE_CLS[n]; return [n, o]; }));
 const W = 286, GAP = 16;
 function logo(n, over = null) {
   const L = over ? { ...LOGOS[n], ...over } : LOGOS[n], st = L.style || "normal", wt = L.weight || 400;
