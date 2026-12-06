@@ -23,15 +23,15 @@ body{--s:1px;width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",s
 .big{font:800 26px "Open Sans";letter-spacing:.3em;color:#f7f3ea}
 .arrow{font:300 40px "Open Sans";color:#e2c07f;text-align:center;margin:-4px 0}
 /* the For Sale sign: post + arm, board hangs on two hooks and swings */
-#rise{position:absolute;left:560px;bottom:0;width:520px;height:520px;transform-origin:50% 100%}
+#rise{position:absolute;left:484px;bottom:0;width:520px;height:520px;transform-origin:57% 100%;scale:.95}
 .sway{position:absolute;inset:0;transform-origin:18% 100%}
 .hang{position:absolute;left:96px;top:58px;width:400px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite}
 @keyframes swing{0%,100%{rotate:-2.4deg}50%{rotate:2.4deg}}
 .board{position:absolute;left:0;top:34px;width:400px;height:300px;border-radius:14px;background:linear-gradient(135deg,#fbf5e6,#f1e6cb 60%,#e4d5b2);box-shadow:0 22px 30px rgba(0,0,0,.45);overflow:hidden;display:grid;grid-template-rows:96px 1fr;justify-items:center}
 .band{width:100%;background:#c8243a;display:grid;place-items:center;font:800 54px "Open Sans";letter-spacing:.14em;color:#fbf5e6;padding-left:.14em}
-.inner{display:grid;justify-items:center;align-content:center;gap:2px;padding-bottom:8px}
+.inner{display:grid;justify-items:center;align-content:start;gap:6px;padding-top:12px}
 .amt{font:400 104px/1 "Oranienbaum";color:#1a130a}
-.agent{font:700 13px "Open Sans";letter-spacing:.3em;color:#a8802f}
+.agent{font:700 16px/1.45 "Open Sans";letter-spacing:.3em;padding-left:.3em;color:#a8802f;text-align:center}
 /* rent: an ivory bill slides up, tilted, then PAID stamp */
 #bill{position:absolute;left:590px;bottom:0;width:400px;height:470px;transform-origin:50% 100%;rotate:-5deg}
 .billsway{position:absolute;inset:0;transform-origin:50% 100%;animation:sway2 2.8s ease-in-out infinite}
@@ -64,7 +64,7 @@ if (v === "sale") {
   <div id="rise"><div class="sway"><svg viewBox="0 0 520 520" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))">
       <rect x="78" y="20" width="18" height="520" rx="4" fill="#e2c07f"/><rect x="78" y="40" width="440" height="16" rx="4" fill="#e2c07f"/><circle cx="87" cy="20" r="14" fill="#e2c07f"/></svg>
     <div class="hang"><svg viewBox="0 0 400 40" style="position:absolute;left:0;top:0;width:400px;height:40px;overflow:visible"><path d="M70 0 V36 M330 0 V36" stroke="#cfc4a8" stroke-width="4" stroke-dasharray="6 4"/></svg>
-      <div class="board"><div class="band">FOR SALE</div><div class="inner"><div class="amt">${money(S.price)}</div><div class="agent">GREEDWICH REALTY · NO TIMEWASTERS</div></div></div></div></div></div>`;
+      <div class="board"><div class="band">FOR SALE</div><div class="inner"><div class="amt">${money(S.price)}</div><div class="agent">GREEDWICH REALTY<br>NO TIMEWASTERS</div></div></div></div></div></div>`;
 } else {
   const due = rents(S.price)[0] * 2;
   html += `<div class="grid"><div class="deed">${deedSvg(i, { rentOn: 0 })}</div><div class="logo">${streetLogo(N)}</div>
