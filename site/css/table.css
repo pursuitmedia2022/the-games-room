@@ -212,8 +212,8 @@ body.home:not(.hubpage) .logout-btn { display: inline-flex; }
 .top-actions .icon-btn .lbl { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; margin-left: 0;
   font-weight: 300; font-size: .82rem; letter-spacing: .2em; text-transform: uppercase;
   transition: max-width .35s cubic-bezier(.3,.9,.3,1), opacity .25s, margin-left .35s; }
-.top-actions .icon-btn:hover .lbl, .top-actions .icon-btn:focus-visible .lbl { max-width: 14em; opacity: 1; margin-left: 10px; }
-.top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 16px 0 12px; }
+.top-actions .icon-btn:hover .lbl, .top-actions .icon-btn:focus-visible .lbl { max-width: 0; opacity: 0; margin-left: 0; } /* Kevin 2026-12-06: no fold-out labels, they moved things around */
+.top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 11px; }
 
 /* Curtains (Kevin 2026-12-05): the logo fades back out on the closed curtains, the dark stage clears behind them,
    then the panels open straight onto the new page (no black gap). Panel movement is in curtain.js. */

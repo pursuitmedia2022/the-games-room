@@ -259,7 +259,7 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
   ms = Math.max(ms, 12000);
   return new Promise((resolve) => {
     let left = Math.round(ms / 1000);
-    const b = h("button", { class: "btn secondary", onclick: () => done() }, `${label} (${left})`);
+    const b = h("button", { class: "btn secondary next", onclick: () => done() }, `${label} (${left})`);
     container.append(h("div", { class: "btn-row" }, b));
     b.focus({ preventScroll: true });
     const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);

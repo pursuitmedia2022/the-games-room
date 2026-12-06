@@ -132,3 +132,19 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 .grail-who .who.in, .grail-who .who.good, .grail-who .who.bad { opacity: 1; translate: 0 -10px; }
 .grail-who .who.in .nchip { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.8)); }
 .grail-who .who.good .nchip { filter: drop-shadow(0 0 12px #2fbf7a); } .grail-who .who.bad .nchip { filter: drop-shadow(0 0 12px #e0505f); }
+
+/* ---- marquee buttons (lib/marquee.js, Kevin 2026-12-06): gold pill outline, bulbs on stems all round, gold word ---- */
+.mq, .lobby-start.mq { position: relative; overflow: visible; background: none !important; border: 2px solid #d4b07a !important; color: #e2c07f !important;
+  border-radius: 99px; box-shadow: none !important; margin: 18px; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; }
+.mq > i { display: none; }
+.mq .mq-bulbs { position: absolute; left: -20px; top: -20px; pointer-events: none; overflow: visible; }
+.mqb { fill: #ffe3a3; filter: drop-shadow(0 0 3px #ffcf6a); animation: mqb 1s steps(1) infinite; }
+.mqb.b1 { fill: #ff6b5e; filter: drop-shadow(0 0 3px #ff3b2e); animation-delay: -.5s; }
+@keyframes mqb { 50% { fill: #5a4520; filter: none; } }
+.mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); background: rgba(226,192,127,.08) !important; }
+.mq:disabled { opacity: .4; } .mq:disabled .mqb { animation: none; fill: #5a4520; filter: none; }
+.btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
+/* once the answer is revealed the verdict shows everyone, so the rail chips step aside for the Next button */
+body:has(main .round-line) .grail-who { opacity: 0; transition: opacity .3s; }
+body.has-rail .rung .sc { letter-spacing: .08em; }
+body.has-rail main .round-line { margin-bottom: 4px; }

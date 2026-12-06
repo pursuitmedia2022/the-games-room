@@ -14,6 +14,7 @@ import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
 import { mobileNav } from "./lib/mobile-nav.js";
 import { railSubject } from "./lib/rail.js";
+import { marquees } from "./lib/marquee.js";
 import { ageGate } from "./lib/drinks.js";
 
 const app = document.getElementById("app");
@@ -36,6 +37,7 @@ function syncBadge() {
   hdrBadge.replaceChildren(src.cloneNode(true));
 }
 new MutationObserver(syncBadge).observe(app, { childList: true, subtree: true });
+marquees();
 
 function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.textContent = t; }
 
