@@ -9,7 +9,7 @@ import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
-import { N, CENTER, RACK, VAL, BONUS, SUIT, BONUS_LABEL, newBag, readMove } from "../../lib/wordsmith.js";
+import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
 
 let DICT = null;
@@ -100,11 +100,12 @@ export default async function play(root, game) {
   const acts = h("div", { class: "tg-actbar ws-acts" });
   ui.body.replaceChildren(h("div", { class: "ws-wrap" }, boardEl, h("div", { class: "ws-right" }, side, rackRow, acts)), R.el);
 
+  const bonusEl = (b) => { const el = h("span", { class: `ws-bonus ${b}`, title: BONUS_LABEL[b] }); el.innerHTML = bonusSvg(b); return el; };
   let last = new Set(), lastPlay = null, turnNo = 0, scoreless = 0;
   function drawBoard(pend = new Map(), onCell = null) {
     boardEl.replaceChildren(...board.map((l, i) => {
       const b = BONUS[i], p = pend.get(i);
-      const inner = l ? tileEl(l, { last: last.has(i) }) : p ? tileEl(p.l, { pend: true }) : b === "star" ? h("span", { class: "ws-star", "aria-hidden": "true" }) : b ? h("span", { class: `ws-bonus ${b}` }, h("i", {}, SUIT[b]), h("small", {}, BONUS_LABEL[b])) : null;
+      const inner = l ? tileEl(l, { last: last.has(i) }) : p ? tileEl(p.l, { pend: true }) : b === "star" ? h("span", { class: "ws-star", "aria-hidden": "true" }) : b ? bonusEl(b) : null;
       const can = onCell && !l;
       return h(can ? "button" : "div", { class: "ws-sq" + (b && !l ? " b-" + b : ""), type: can ? "button" : null, "data-i": i, onclick: can ? () => onCell(i) : null, "aria-label": can ? `row ${Math.floor(i / N) + 1}, column ${i % N + 1}` : null }, inner);
     }));
@@ -114,7 +115,8 @@ export default async function play(root, game) {
       h("div", { class: "lbl" }, "Scores"),
       h("div", { class: "ws-scores" }, players.map((p) => h("div", { class: "ws-score" + (p === cur ? " on" : "") }, badge(p), h("b", {}, String(p.score))))),
       lastPlay ? h("div", { class: "ws-last" }, h("div", { class: "lbl" }, "Last word"), h("div", { class: "ws-lastrow" }, badge(lastPlay.p), h("span", { class: "ws-lastword" }, lastPlay.word), h("b", {}, `+${lastPlay.score}`))) : null,
-      h("div", { class: "ws-key" }, Object.entries(BONUS_LABEL).map(([k, v]) => h("span", {}, h("i", { class: `ws-bonus ${k}` }, SUIT[k]), v))));
+      h("div", { class: "ws-keybox" }, h("div", { class: "lbl" }, "Bonus squares"),
+        h("div", { class: "ws-key" }, BONUS_ORDER.map((k) => h("span", { class: "ws-keyrow" }, bonusEl(k), h("em", {}, BONUS_NAME[k]))))));
   }
   const bagLine = () => `${bag.length} TILE${bag.length === 1 ? "" : "S"} LEFT`;
   const draw = (p) => { while (p.rack.length < RACK && bag.length) p.rack.push(bag.pop()); };

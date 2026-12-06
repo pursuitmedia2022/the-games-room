@@ -25,3 +25,17 @@ export function fxLogo(src) {
   const delay = -(Math.random() * 6).toFixed(2);
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${chase}${shine}</span></span>`;
 }
+
+/**
+ * A game's logo for its lobby (Kevin 2026-12-06: lobby logos move too). Hub logos with effects use the same
+ * moving parts as their hub cards; any other logo gets the gold shine sweep, masked to the logo's own shape.
+ */
+export function lobbyLogo(src, alt = "", cls = "intro-logo") {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
+  const d = m && LOGOFX[m[1]];
+  const delay = -(Math.random() * 6).toFixed(2);
+  if (d) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
+  return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
+    `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
+}

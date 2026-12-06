@@ -1,13 +1,16 @@
 // Shared screens used by every game: header/HUD, intro with subject picker, results, multiple choice.
-import { h, shuffle, recordScore, getPref, setPref } from "./util.js";
+import { h, shuffle, recordScore, getPref, setPref, clock } from "./util.js";
 import { answerChip } from "./chips.js";
 import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
 import { playersBadge } from "./badges.js";
+import { lobbyLogo } from "./logofx.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
+
+const htmlEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
 
 /** Round X button back to all games, like The Collection's. */
 export function backButton() {
@@ -88,7 +91,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
     body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects || extra ? "" : " nosubj") },
       h("div", { class: "lbox lhead" },
-        game.logo ? h("img", { class: "intro-logo", src: game.logo, alt: game.name }) : h("h2", { class: "intro-title" }, game.name),
+        game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name),
         rules.length ? h("div", { class: "htp" }, h("div", { class: "lbl" }, "How to play"), h("ol", { class: "rules" }, rules.map((r) => h("li", {}, r)))) : null,
         h("p", { class: "lead" }, game.blurb)),
       h("div", { class: "lbox lsub" },
@@ -263,7 +266,7 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
     const row = h("div", { class: "btn-row" }, b);
     if (!railNext(row)) container.append(row);
     b.focus({ preventScroll: true });
-    const iv = setInterval(() => { left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
+    const iv = setInterval(() => { if (clock.paused) return; left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
     function done() { clearInterval(iv); if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); }
   });
