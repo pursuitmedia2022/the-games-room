@@ -35,6 +35,9 @@
   --game-9: #e7c46b;  /* Final Reel */
   --game-10: #e08a4a; /* Double Bill */
 
+  /* Player chip colours (Kevin 2026-12-06: strong, solid, easy to tell apart). */
+  --p1: #e0262f; --p2: #1f6fe5; --p3: #18a04a; --p4: #f6b80f; --p5: #8a3fe0; --p6: #f26b12; --p7: #ec3c96; --p8: #0fb5b0;
+
   --radius: 18px;
   --radius-sm: 14px;
   --shadow: none;

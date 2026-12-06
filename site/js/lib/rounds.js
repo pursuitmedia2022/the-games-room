@@ -1,11 +1,14 @@
 // One round of input for every player, solo (TV controls) or party (phones), with the same result shape:
 // Map(playerId -> { value, left, ok }), where left = ms remaining on the clock when they answered.
 import { h, shuffle, countdown, lifecycle } from "./util.js";
+import { railWho } from "./rail.js";
+import { answerChip } from "./chips.js";
 import { askChoice } from "./ui.js";
 import { collect, isParty } from "./party.js";
 import { addArt, addAnswerIcons } from "./comic.js";
 
-const statusRow = () => h("div", { class: "who-row", "aria-label": "Who has answered" });
+// On a wide screen the row moves onto the table rail, where each player is their named chip sitting on the line.
+const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": "Who has answered" }); queueMicrotask(() => railWho(el)); return el; };
 
 /**
  * Multiple choice. q = { q, a, w, why }. Options are shuffled unless given.
@@ -32,7 +35,7 @@ export async function choiceRound(players, container, q, { meta = "", ms = 0, ba
   // Party
   if (meta) container.append(h("div", { class: "meta" }, meta));
   const buttons = opts.map((o, i) => {
-    const b = h("div", { class: "answer static" }, big ? null : h("span", { class: "key" }, "ABCD"[i]), h("span", { class: "label" }, o));
+    const b = h("div", { class: "answer static" }, big ? null : answerChip(i, "key"), h("span", { class: "label" }, o));
     b.dataset.value = o;
     return b;
   });

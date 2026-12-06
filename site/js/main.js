@@ -13,6 +13,7 @@ import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
 import { mobileNav } from "./lib/mobile-nav.js";
+import { railSubject } from "./lib/rail.js";
 import { ageGate } from "./lib/drinks.js";
 
 const app = document.getElementById("app");
@@ -28,6 +29,7 @@ function syncBadge() {
   const all = document.body.classList.contains("ingame") ? app.querySelectorAll(".meta .cat-badge") : [];
   const src = all[all.length - 1];
   document.body.classList.toggle("hdr-badged", !!src);
+  railSubject(src ? src.dataset.subject : "");
   const cur = hdrBadge.firstElementChild;
   if (!src) { if (cur) hdrBadge.replaceChildren(); return; }
   if (cur && cur.outerHTML === src.outerHTML) return;
@@ -207,6 +209,7 @@ async function route() {
     if (mine !== session) return;
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
+    document.body.classList.toggle("tablegame", !!(hubOf(game.id) && hubOf(game.id).id !== "party"));
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);

@@ -29,11 +29,18 @@ export function subjectChipSvg(id) {
   const art = EXTRA[icon] ? EXTRA[icon]("#111", c) : catIcon(icon, "#111", c);
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${art}</g></svg>`;
 }
+/** The subject's icon alone, in one colour, as if printed on the felt (the table rail, Kevin 2026-12-06). */
+export function subjectIconSvg(id, ink = "#e2c07f", felt = "#0b2a1c") {
+  const [, icon] = BADGE[id] || BADGE.mixed;
+  const art = EXTRA[icon] ? EXTRA[icon](ink, felt) : catIcon(icon, ink, felt);
+  return `<svg viewBox="-34 -34 68 68" aria-hidden="true"><g transform="scale(.78)">${art}</g></svg>`;
+}
 /** The subject badge used in game headers, question lines and the curtain: the chip, then the name on a dark plate. */
 export function subjectBadge(id) {
   const [color] = BADGE[id] || BADGE.mixed;
   const el = document.createElement("span");
   el.className = "cat-badge";
+  el.dataset.subject = id;
   el.style.setProperty("--c", color);
   el.innerHTML = subjectChipSvg(id);
   el.append(document.createTextNode(subjectName(id)));

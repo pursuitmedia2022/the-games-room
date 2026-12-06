@@ -1,0 +1,134 @@
+/* The shared poker-chip kit (Kevin 2026-12-06). Loaded after app.css so it wins.
+   Players: a solid chip in a gold ring that flows into a dark, gold-edged name plate.
+   Answers: A-D chips from a four-colour deck. HUD: gold plaques. Leaderboard: the chip ladder. */
+
+/* ---- player chip + plate ---- */
+/* Kevin 2026-12-06 picked "one capsule": the plate is as tall as the chip and one gold line wraps chip and name together. */
+.who { --ring: var(--gold); position: relative; display: inline-flex; align-items: center; gap: .55em; height: 2.6em; padding: 0 1.15em 0 .22em;
+  border-radius: 99px; background: rgba(14,14,16,.5); color: var(--text); border: 2px solid var(--ring);
+  font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
+.who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; }
+.who .pchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.who .pts { font-weight: 800; color: var(--gold-2); }
+.who.in { --ring: #f0d9a8; background: rgba(14,14,16,.5); color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
+.who.good { --ring: #2fbf7a; background: rgba(14,14,16,.5); color: var(--text); }
+.who.bad { --ring: #e0505f; background: rgba(14,14,16,.5); color: rgba(255,255,255,.6); }
+.who.bad .pchip svg { filter: grayscale(.7) brightness(.8); }
+.who.away { opacity: .45; } .who.away .pchip svg { filter: grayscale(1); }
+.who .mark { display: grid; place-items: center; width: 1.45em; height: 1.45em; margin-left: auto; margin-right: -.6em; border-radius: 50%; font-size: .95em; color: #fff; }
+.who.good .mark { background: #2fbf7a; } .who.bad .mark { background: #e0505f; }
+.who-row { gap: 14px 18px; }
+html.tv .who { font-size: 1.3rem; }
+
+/* ---- answer chips ---- */
+.answer .key, .answer .achip { --k: none; flex: none; width: 2.35em; height: 2.35em; margin: -.38em 0 -.38em -.5em; border-radius: 50%; background: none; box-shadow: none;
+  display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); transition: transform .12s ease; }
+.answer .key svg { width: 100%; height: 100%; display: block; }
+.answer { border-radius: 99px; border: 2px solid rgba(212,176,122,.75); background: rgba(14,14,16,.5); }
+.answer:not(:disabled):hover, .answer:focus-visible { border-color: var(--gold); background: #18181c; }
+html.tv .answer .key { font-size: 1.25rem; }
+
+/* ---- HUD plaques: label on top, value below, always gold-edged ---- */
+.pill { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 5.2em; padding: 5px 14px 6px;
+  border-radius: 10px; background: #0e0e10; border: 1px solid rgba(212,176,122,.55); line-height: 1.1; }
+.pill small { font-size: .62rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.pill b { font-size: 1.05rem; font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill.hot { border-color: var(--gold); box-shadow: 0 0 14px rgba(212,176,122,.4); }
+html.tv .pill b { font-size: 1.3rem; } html.tv .pill small { font-size: .7rem; }
+
+/* ---- the chip ladder (in-game leaderboard) ---- */
+.rung .rk { display: none; }
+.rung .who { flex: 1; min-width: 0; font-size: 1.05rem; background: rgba(14,14,16,.5); color: var(--text); }
+.rung .sc { position: absolute; right: 1.1em; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--gold-2); }
+.rung .who { padding-right: 4.5em; }
+.rung.first .who { background: linear-gradient(90deg, #e2c07f, #b8904f); color: #111; border-color: #f0d9a8; }
+.rung.first .sc { color: #111; }
+.rung.good .who { --ring: #2fbf7a; } .rung.bad .who { --ring: #e0505f; }
+.ladder-rungs::before { display: none; }
+.ladder { padding-left: 22px; }
+@media (max-width: 900px) { .rung .who { font-size: .8rem; padding-right: 3.6em; } .rung .sc { font-size: .9rem; } }
+
+/* ---- end-of-game standings and high score tables: chip-ladder rows ---- */
+.scoreboard { border-collapse: separate; border-spacing: 0 8px; }
+.scoreboard td { border-bottom: 0; padding: 4px 6px; }
+.hiscores { border-collapse: collapse; border-spacing: 0; }
+.hiscores td { border-bottom: 1px solid rgba(255,255,255,.07); padding: 8px 6px; }
+.hiscores td.rank { color: var(--gold); font-weight: 800; }
+.hiscores tr.me td { color: var(--gold-2); }
+
+/* ---- phones: answer buttons carry the same chips ---- */
+.pk-tile { background: rgba(14,14,16,.5); color: var(--text); border: 2px solid rgba(212,176,122,.75); box-shadow: 0 6px 0 #050506; align-items: center; justify-content: center; text-align: center; }
+.pk-tile .k { width: 64px; height: 64px; border-radius: 50%; background: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
+.pk-tile .k svg { width: 100%; height: 100%; display: block; }
+.pk-tiles.many .pk-tile { flex-direction: row; justify-content: flex-start; text-align: left; } .pk-tiles.many .pk-tile .k { width: 44px; height: 44px; }
+.pk-tile:active { box-shadow: 0 1px 0 #050506; }
+.me-chip { background: #0e0e10 !important; box-shadow: 0 0 0 2px var(--gold); }
+.me-chip .pchip, .pulse .pchip { width: 100%; height: 100%; display: grid; place-items: center; }
+.me-chip .pchip svg, .pulse .pchip svg { width: 92%; height: 92%; display: block; }
+
+/* Every phone sits on the felt now, trivia included (one phone look). */
+body.phone { background: radial-gradient(ellipse 120% 80% at 50% 35%, #17663f, #0b3b25 60%, #062417) fixed; background-color: #0b3a24; }
+body.phone .phone-top { border-bottom-color: rgba(255,255,255,.12); }
+
+/* ---- the table rail (lib/rail.js, Kevin 2026-12-06, Motive's style): one gold line curving down into the bottom corners;
+   round/score left, the subject printed on the felt in the middle, the timer ring right, all in the same gold lettering ---- */
+:root { --rail-font: 700 clamp(15px, 1.36vw, 26px)/1 "Open Sans", Arial, sans-serif; --rail-h: clamp(130px, 21vh, 240px); }
+.grail { position: fixed; left: 0; right: 0; bottom: 0; height: var(--rail-h); z-index: 30; pointer-events: none; }
+.grail-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grail-l, .grail-m, .grail-r { position: absolute; bottom: 28%; display: flex; align-items: center; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.grail-l { left: 7.5vw; gap: 2.4em; }
+.grail-m { left: 0; right: 0; justify-content: center; gap: .7em; }
+.grail-icon { margin: -.3em 0; }
+.grail-icon svg { width: 1.6em; height: 1.6em; display: block; }
+.grail-r { right: 7.5vw; width: 3.2em; height: 3.2em; justify-content: center; transform: translateY(1.1em); opacity: 0; transition: opacity .3s; }
+.grail-r.on { opacity: 1; }
+.grail-r svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grail-r b { position: relative; letter-spacing: 0; font-weight: 700; }
+.grail-r.low .arc { stroke: #f08a7a; } .grail-r.low b { color: #f08a7a; }
+.grail .hud { flex-wrap: nowrap; gap: 2.4em; }
+.grail .pill { letter-spacing: inherit; display: inline-flex; flex-direction: row; align-items: baseline; gap: .7em; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; font: inherit; }
+.grail .pill small, .grail .pill b, html.tv .grail .pill small, html.tv .grail .pill b { font: inherit; letter-spacing: inherit; text-transform: uppercase; color: #e2c07f; }
+.grail .pill.hot b { text-shadow: 0 0 12px rgba(240,217,168,.7); }
+body.has-rail main { padding-bottom: calc(var(--rail-h) * .72); }
+body.has-rail .hdr-badge { display: none; }
+body.has-rail.hdr-badged main .meta .cat-badge { display: none; }
+body.has-rail main .timer { display: none; }
+body.has-rail .ladder { bottom: calc(var(--rail-h) * .7); }
+body.globby .grail, body:not(.ingame) .grail { display: none; }
+/* the question line and the leaderboard heading use the rail's lettering */
+body.has-rail main .meta, body.has-rail .ladder::before { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+/* card and casino tables are taller, so their rail is a slimmer strip along the very bottom */
+body.tablegame { --rail-h: clamp(100px, 13vh, 150px); }
+body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bottom: 22%; }
+/* Kevin 2026-12-06: with the round/score on the rail, the leaderboard sits vertically centred on the right */
+@media (min-width: 901px) { body.has-rail .ladder { justify-content: center; } }
+
+/* Kevin 2026-12-06: "LEADERS" down the right edge: each player's named chip (character + short name inside) with the score
+   beside it in the rail lettering, no plates. Narrow screens keep the capsule row along the bottom. */
+.rung .nchip { display: none; }
+@media (min-width: 901px) {
+  body.has-rail .ladder { width: auto; right: 0; padding: 0 3.2vw 0 0; align-items: flex-start; }
+  body.has-rail .ladder::before { content: "Leaders"; margin: 0 0 18px; }
+  body.has-rail .ladder-rungs { gap: 16px; }
+  body.has-rail .rung { display: flex; align-items: center; gap: 1.1em; }
+  body.has-rail .rung .who { display: none; }
+  body.has-rail .rung .nchip { display: block; width: clamp(60px, 4.6vw, 88px); height: clamp(60px, 4.6vw, 88px); filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)); transition: filter .3s; }
+  body.has-rail .rung .nchip svg { width: 100%; height: 100%; display: block; }
+  body.has-rail .rung .sc { position: static; transform: none; font: var(--rail-font); letter-spacing: .32em; color: #e2c07f; }
+  body.has-rail .rung.first .sc { color: #f0d9a8; }
+  body.has-rail .rung.first .nchip { filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.7)); }
+  body.has-rail .rung.good .nchip { filter: drop-shadow(0 0 10px #2fbf7a); } body.has-rail .rung.bad .nchip { filter: drop-shadow(0 0 10px #e0505f); opacity: .8; }
+}
+/* Kevin 2026-12-06: who has answered = the players' named chips sitting ON the rail line, dim until they answer */
+.who .nchip { display: none; }
+.grail-who { position: absolute; left: 0; right: 0; top: calc(32% - clamp(44px, 3.4vw, 64px)); display: flex; justify-content: center; }
+.grail-who .who-row { display: flex; gap: clamp(14px, 1.4vw, 26px); margin: 0; }
+.grail-who .who { all: unset; position: relative; display: block; transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .3s, filter .3s; opacity: .55; }
+.grail-who .who > :not(.nchip) { display: none; }
+.grail-who .who .nchip { display: block; width: clamp(60px, 4.6vw, 88px); height: clamp(60px, 4.6vw, 88px); filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+.grail-who .who .nchip svg { width: 100%; height: 100%; display: block; }
+.grail-who .who:nth-child(3n+1) { transform: rotate(-7deg); } .grail-who .who:nth-child(3n+2) { transform: rotate(5deg); } .grail-who .who:nth-child(3n) { transform: rotate(-3deg); }
+.grail-who .who.in, .grail-who .who.good, .grail-who .who.bad { opacity: 1; translate: 0 -10px; }
+.grail-who .who.in .nchip { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.8)); }
+.grail-who .who.good .nchip { filter: drop-shadow(0 0 12px #2fbf7a); } .grail-who .who.bad .nchip { filter: drop-shadow(0 0 12px #e0505f); }
