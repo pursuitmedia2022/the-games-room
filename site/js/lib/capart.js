@@ -241,7 +241,7 @@ export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
     r.forEach((v, j) => { const yy = (lg ? 96 : 115) + j * 28.5, on = j === rentOn;
       if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
       g += T(24, yy, FLOOR_LABEL[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(v), { a: "end", s: 13.5, w: 800, c: GOLD }); });
-    g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 272, `Gentrify: ${money(floorCost(st.price))} a floor`, { s: 12, w: 600, op: .8 }) + T(w / 2, 292, "Own the whole district and rent doubles", { s: 10.5, w: 400, op: .55 });
+    g += `<path d="M20 251 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 272, `Gentrify: ${money(floorCost(st.price))} a floor`, { s: 12, w: 600, op: .8 }) + T(w / 2, 292, "Own the whole district and rent doubles", { s: 10.5, w: 400, op: .55 });
   }
   g += T(w / 2, 314, own && own.pledged ? "PLEDGED TO THE BANK" : `PRICE ${money(st.price)}`, { s: 11.5, w: 800, c: own && own.pledged ? "#ff8d8d" : GOLD, ls: ".2em" });
   return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
