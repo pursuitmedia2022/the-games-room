@@ -217,6 +217,7 @@ Object.assign(LOGOS["Bin Fire Alley"], { icon: OPTS["Bin Fire Alley"].icons[2].r
 Object.assign(LOGOS["Vape Street"], { font: "Unbounded", weight: 700, style: "normal", ls: .02 }); // Kevin pick 1C, cloud redrawn
 Object.assign(LOGOS["Payday Loan Lane"], { font: "Righteous", weight: 400, wordgap: 0, ls: .04 }); // Kevin pick 1B
 Object.assign(LOGOS["Gentrified Mews"], { icon: OPTS["Gentrified Mews"].icons[1], font: "Jost", weight: 600, style: "normal", ls: 0.14 }); // Kevin pick 2B
+Object.assign(LOGOS["Bonus Plaza"], { font: "Bowlby One", weight: 400, style: "normal", ls: 0.02 }); // Kevin pick 1C
 Object.assign(LOGOS["Pawnshop Parade"], { icon: OPTS["Pawnshop Parade"].icons[1], font: "Zilla Slab", weight: 700, ls: .03 }); // Kevin pick 2C
 /* ---- Motion (Kevin: street logos are DYNAMIC like the hub logos). Each logo's aicon is its icon with parts tagged
    for CSS animation (same geometry, so the static icon still sizes the lockup). 4s loops, gentle, one "beat" per loop. ---- */
@@ -227,6 +228,8 @@ const ANIM = {
   "Bin Fire Alley": (L) => tag(L.icon, [['<path d="M50 76', "a-fl1"], ['<path d="M60 76', "a-fl2"]]) + `<circle class="a-emb" cx="58" cy="44" r="4" fill="#ffd35a"/><circle class="a-emb2" cx="70" cy="40" r="3.2" fill="#ff7a2f"/>`,
   "Hangover Square": (L) => `<g class="a-tipsy">${tag(L.icon, [['<circle cx="70" cy="36" r="10"', "a-olive"], ['<circle cx="70" cy="36" r="4"', "a-olive"], ['<path d="M86 6 L58 58"', "a-olive"]])}</g>`,
   "Vape Street": (L) => L.icon,
+  "Golden Parachute Place": (L) => `<g class="a-chute">${L.icon}</g>`,
+  "Bonus Plaza": () => [0, 1, 2].map((k) => `<g class="a-cash${k}"><rect x="${12 + k * 6}" y="${102 - k * 34}" width="106" height="40" rx="5" fill="#2fae80" stroke="#0d0c0d" stroke-width="3"/><rect x="${55 + k * 6}" y="${102 - k * 34}" width="20" height="40" fill="${GOLDF}"/></g>`).join(""),
   "Walk of Shame": (L) => `<g class="a-step">${L.icon}</g>`,
   "Artisan Toast Yard": (L) => `<g class="a-pop">${L.icon}</g>`,
   "Gentrified Mews": (L) => `<g class="a-cup">${L.icon}</g><g fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"><path class="a-steam" d="M54 -4 C46 -14 62 -20 54 -32"/><path class="a-steam2" d="M76 -4 C68 -14 84 -20 76 -32"/></g>`,
@@ -265,6 +268,12 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 @keyframes aSteam{0%{transform:translateY(8px);opacity:0}40%{opacity:.75}100%{transform:translateY(-10px);opacity:0}}
 .a-step{transform-box:fill-box;transform-origin:90% 100%;animation:aStep 4s cubic-bezier(.4,0,.3,1) infinite}
 @keyframes aStep{0%,100%{transform:none}18%{transform:translateY(-10px) rotate(-8deg)}30%{transform:translateY(0) rotate(0)}34%{transform:scale(1.03,.97)}40%{transform:none}62%{transform:rotate(4deg)}70%{transform:rotate(-3deg)}78%{transform:none}}
+.a-cash0,.a-cash1,.a-cash2{transform-box:fill-box;transform-origin:50% 100%}
+.a-cash2{animation:aCash 4s cubic-bezier(.3,.6,.4,1) infinite}.a-cash1{animation:aSquash 4s ease-out infinite}
+@keyframes aCash{0%,40%,100%{transform:none;opacity:1}48%{transform:translateY(-70px);opacity:0}54%{transform:translateY(-70px);opacity:0}66%{transform:translateY(0);opacity:1}71%{transform:translateY(-8px)}76%{transform:none}}
+@keyframes aSquash{0%,65%,74%,100%{transform:none}68%{transform:scale(1.02,.9)}}
+.a-chute{transform-box:fill-box;transform-origin:50% 0%;animation:aChute 4s ease-in-out infinite}
+@keyframes aChute{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(5deg)}50%{transform:translateY(2px) rotate(0)}75%{transform:translateY(-4px) rotate(-5deg)}}
 .a-rope{animation:aRope 4s ease-in-out infinite}
 @keyframes aRope{0%,100%{d:path("M26 64 Q65 124 104 64")}25%{d:path("M26 64 Q48 118 104 64")}50%{d:path("M26 64 Q65 128 104 64")}75%{d:path("M26 64 Q84 118 104 64")}}
 </style>`);
