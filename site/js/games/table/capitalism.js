@@ -211,10 +211,12 @@ export default async function play(root, game) {
     for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; if (o.pledged) { const c = Math.round(s.price * .55); out.push({ id: `back:${i}`, label: `Buy back ${s.name} · ${money(c)}`, cost: c, i, kind: "back", disabled: st.cash < c }); } }
     for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; const dev = s.kind === "st" && inDistrict(s.d).some((j) => S.own[j] && S.own[j].floors); if (!o.pledged && !dev) out.push({ id: `pledge:${i}`, label: `Pledge ${s.name} · +${money(s.price / 2)}`, i, kind: "pledge" }); }
     if (st.tips.includes("takeover")) for (const i of Object.keys(S.own).map(Number)) { const o = S.own[i], s = SPACES[i]; if (o.by !== p.id && s.kind === "st" && !o.floors && !o.pledged && !P(byId(o.by)).out) { const c = Math.round(s.price * 1.5); out.push({ id: `take:${i}`, label: `Take over ${s.name} from ${byId(o.by).name} · ${money(c)}`, cost: c, i, kind: "take", disabled: st.cash < c }); } }
+    if (alive().some((q) => q !== p && (tradable(q).length || tradable(p).length))) out.unshift({ id: "trade:0", label: "Make a trade ⇄", kind: "trade" });
     return out;
   }
   async function doManage(p, id) {
     const [k, v] = id.split(":"), i = Number(v), s = SPACES[i], st = P(p), o = S.own[i];
+    if (k === "trade") { await runTrade(p); redraw(p); return; }
     if (k === "up" && o && o.by === p.id && o.floors < 4) {
       const free = st.tips.indexOf("permit");
       if (free >= 0) { st.tips.splice(free, 1); say(`${B(p.name)} used ${B("Planning Permission")}: a free floor on ${B(s.name)}.`); }
@@ -233,6 +235,7 @@ export default async function play(root, game) {
   }
   // CPU housekeeping before rolling: buy back, gentrify, take over.
   async function cpuManage(p) {
+    await cpuTrade(p);
     for (let n = 0; n < 8; n++) {
       const st = P(p), opts = manageOptions(p).filter((o) => !o.disabled);
       const take = opts.find((o) => o.kind === "take" && hasSetIf(p, o.i));
@@ -241,6 +244,143 @@ export default async function play(root, game) {
       const go = take || back || up;
       if (!go) return;
       await doManage(p, go.id);
+    }
+  }
+
+  /* ---------- trading (Kevin 2026-12-06): before rolling, from your badge (TV) or wallet (phone). Pick who, what you
+     give (streets with no floors in their district, plus cash) and what you want. They accept, counter once, or decline.
+     The TV shows the offer full screen: "Ann gives" / "Bea gives" with each street's logo. ---------- */
+  const tradable = (p) => owned(p).filter((i) => { const s = SPACES[i]; return !(s.kind === "st" && inDistrict(s.d).some((j) => S.own[j] && S.own[j].floors)); }).sort((a, b) => a - b);
+  const CASH_STEPS = [0, 20, 50, 100, 200, 300, 500];
+  const emptyOffer = (from, to) => ({ from, to, give: [], giveCash: 0, get: [], getCash: 0 });
+  function evTrade(o) {
+    const status = h("span", { class: "cap-evst" }, ""), ringEl = h("span", { class: "cap-evring" });
+    const col = (p) => h("div", { class: "cap-trcol" });
+    const L = col(), R = col();
+    const head = h("div", { class: "cap-trhead" }, h("div", { class: "cap-lbl" }, "Trade offer"), h("div", { class: "cap-trnames" }));
+    const foot = h("div", { class: "cap-trfoot" }, h("div", { class: "cap-evgo" }, ringEl, status), acts);
+    const el = h("div", { class: "cap-ev cap-tr" }, h("div", { class: "cap-trgrid" }, head, h("div", { class: "cap-trbody" }, L, h("div", { class: "cap-trx" }, "⇄"), R), foot));
+    const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    el.style.setProperty("--top", top + "px");
+    document.body.append(el);
+    let ringT = 0;
+    const ringSvg = (f) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${(201 * f).toFixed(1)} 201" transform="rotate(-90 38 38)"/></svg>`;
+    const side = (p, streets, cash, other) => {
+      const items = streets.slice(0, 3).map((i) => { const d = h("div", { class: "cap-trlogo" }); d.innerHTML = hasLogo(SPACES[i].name) ? streetLogo(SPACES[i].name) : `<b>${SPACES[i].name}</b>`; return d; });
+      const more = streets.length > 3 ? h("div", { class: "cap-trmore" }, `+ ${streets.slice(3).map((i) => SPACES[i].name).join(", ")}`) : null;
+      return [h("div", { class: "cap-evp" + (p === o.from ? " on" : "") }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, money(P(p).cash)))),
+        h("div", { class: "cap-lbl" }, `${p.name === "You" ? "You give" : p.name + " gives"}`),
+        h("div", { class: "cap-tritems" }, ...items, more, cash ? h("div", { class: "cap-trcash" }, `${streets.length ? "+ " : ""}${money(cash)}`) : null,
+          !streets.length && !cash ? h("div", { class: "cap-trnone" }, "Nothing yet") : null)];
+    };
+    const api = {
+      draw(msg = "") {
+        head.lastChild.textContent = `${short(o.from)} ⇄ ${o.to ? short(o.to) : "?"}`;
+        L.replaceChildren(...side(o.from, o.give, o.giveCash, o.to));
+        R.replaceChildren(...(o.to ? side(o.to, o.get, o.getCash, o.from) : [h("div", { class: "cap-trnone" }, "Who with?")]));
+        status.textContent = msg;
+      },
+      ring(ms) {
+        clearInterval(ringT); ringEl.innerHTML = ""; if (!ms) return;
+        const t0 = Date.now(); ringEl.innerHTML = ringSvg(1);
+        ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
+      },
+      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600); },
+      close() { clearInterval(ringT); el.remove(); side0.insertBefore(acts, side0.children[1]); },
+    };
+    api.draw();
+    return api;
+  }
+  const side0 = side;
+  // who builds the offer: their picks show live on the TV
+  async function buildOffer(from, to, ev, o) {
+    const ex = { step: "trade" };
+    if (!to) {
+      const others = alive().filter((q) => q !== from);
+      const r = await ask(from, "Trade with who?", [...others.map((q) => ({ id: q.id, label: q.name })), { id: "cancel", label: "Cancel", style: "alt" }], ex);
+      if (!r || r === "cancel") return null;
+      o.to = to = byId(r); ev.draw(`${short(from)} ${from.name === "You" ? "ARE" : "IS"} DEALING`);
+    }
+    const pickSet = async (q, pool, key) => {
+      for (let k = 0; k < 40 && life.alive; k++) {
+        const sel = o[key];
+        const r = await ask(from, q, [...pool.map((i) => ({ id: String(i), label: `${sel.includes(i) ? "✓ " : ""}${SPACES[i].name}`, style: sel.includes(i) ? "" : "alt" })), { id: "next", label: "Next" }, { id: "cancel", label: "Cancel", style: "alt" }], ex);
+        if (!r || r === "cancel") return false;
+        if (r === "next") return true;
+        const i = Number(r); o[key] = sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i].sort((a, b) => a - b); ev.draw(`${short(from)} ${from.name === "You" ? "ARE" : "IS"} DEALING`);
+      }
+      return true;
+    };
+    const pickCash = async (q, max, key) => {
+      const r = await ask(from, q, [...CASH_STEPS.filter((c) => c <= max).map((c) => ({ id: String(c), label: c ? money(c) : "No cash" })), { id: "cancel", label: "Cancel", style: "alt" }], ex);
+      if (!r || r === "cancel") return false;
+      o[key] = Number(r); ev.draw(`${short(from)} ${from.name === "You" ? "ARE" : "IS"} DEALING`); return true;
+    };
+    if (tradable(from).length && !(await pickSet("What will you give?", tradable(from), "give"))) return null;
+    if (!(await pickCash("Add some cash?", P(from).cash, "giveCash"))) return null;
+    if (tradable(to).length && !(await pickSet(`What do you want from ${to.name}?`, tradable(to), "get"))) return null;
+    if (!(await pickCash(`Ask ${to.name} for cash?`, P(to).cash, "getCash"))) return null;
+    if (!o.give.length && !o.get.length && !o.giveCash && !o.getCash) return null;
+    const go = await ask(from, `Send this offer to ${to.name}?`, [{ id: "send", label: "Send the offer" }, { id: "cancel", label: "Cancel", style: "alt" }], ex);
+    return go === "send" ? o : null;
+  }
+  // how much p would gain from an offer (CPU judgement): completing a district is worth a lot, breaking one costs a lot
+  function tradeValue(p, gets, gives, cashIn) {
+    const val = (i, mine) => { const s = SPACES[i]; if (s.kind === "big") return s.price * (1 + .25 * BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length);
+      const have = inDistrict(s.d).filter((j) => S.own[j] && S.own[j].by === p.id && j !== i).length, all = inDistrict(s.d).length - 1;
+      return s.price * (have === all ? 2.2 : have ? 1.3 : 1) * (mine ? 1 : 1); };
+    return gets.reduce((t, i) => t + val(i, false), 0) - gives.reduce((t, i) => t + val(i, true), 0) + cashIn;
+  }
+  async function answerTrade(o, ev, canCounter = true) {
+    const { from, to } = o;
+    let r;
+    if (to.cpu) { ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} THINKING`); await wait(1400); r = tradeValue(to, o.give, o.get, o.giveCash - o.getCash) > 30 ? "yes" : "no"; }
+    else {
+      ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} DECIDING`); ev.ring(30000);
+      const list = (ii, c) => [...ii.map((i) => SPACES[i].name), ...(c ? [money(c)] : [])].join(", ") || "nothing";
+      const sum = `${from.name} gives: ${list(o.give, o.giveCash)}. You give: ${list(o.get, o.getCash)}.`;
+      r = await ask(to, `${from.name} offers you a trade`, [{ id: "yes", label: "Accept" }, ...(canCounter ? [{ id: "counter", label: "Counter" }] : []), { id: "no", label: "Decline", style: "alt" }], { step: "trade", sum }, 30000);
+      ev.ring(0);
+    }
+    if (r === "counter") {
+      Object.assign(o, { from: to, to: from, give: [], giveCash: 0, get: [], getCash: 0 });
+      ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} COUNTERING`);
+      const back = await buildOffer(to, from, ev, o);
+      if (!back) { await ev.stamp(false); say(`${B(to.name)} walked away from the deal.`); return false; }
+      return answerTrade(o, ev, false);
+    }
+    if (r !== "yes") { await ev.stamp(false); say(`${B(to.name)} said no to ${B(from.name)}'s deal.`); return false; }
+    // still valid? (cash and streets can't have changed mid-offer, but be safe)
+    if (P(from).cash < o.giveCash || P(to).cash < o.getCash || o.give.some((i) => S.own[i]?.by !== from.id) || o.get.some((i) => S.own[i]?.by !== to.id)) { await ev.stamp(false); return false; }
+    P(from).cash += o.getCash - o.giveCash; P(to).cash += o.giveCash - o.getCash;
+    o.give.forEach((i) => { S.own[i].by = to.id; }); o.get.forEach((i) => { S.own[i].by = from.id; });
+    sfx("capHammer"); await ev.stamp(true);
+    say(`${B("Deal!")} ${B(from.name)} and ${B(to.name)} shook on it.`);
+    return true;
+  }
+  async function runTrade(p, preset = null) {
+    const o = preset || emptyOffer(p, null);
+    const ev = evTrade(o);
+    try {
+      ev.draw(preset ? "" : `${short(p)} ${p.name === "You" ? "ARE" : "IS"} DEALING`);
+      const offer = preset || (await buildOffer(p, null, ev, o));
+      if (!offer || !life.alive) return;
+      await answerTrade(offer, ev);
+    } finally { ev.close(); }
+  }
+  // CPUs sometimes try to buy the last street they need for a district (one try per turn)
+  async function cpuTrade(p) {
+    if (Math.random() > .4) return;
+    for (const d of Object.keys(DISTRICTS)) {
+      const set = inDistrict(d), mine = set.filter((j) => S.own[j] && S.own[j].by === p.id);
+      if (mine.length !== set.length - 1) continue;
+      const need = set.find((j) => !mine.includes(j)), o = S.own[need];
+      if (!o || o.floors || P(byId(o.by)).out || o.by === p.id) continue;
+      const q = byId(o.by), cash = Math.round(SPACES[need].price * 1.6 / 10) * 10;
+      if (P(p).cash < cash + 150 || q.cpu && Math.random() < .5) continue;
+      const offer = { ...emptyOffer(p, q), giveCash: cash, get: [need] };
+      say(`${B(p.name)} wants to make ${B(q.name)} an offer.`);
+      await runTrade(p, offer); return;
     }
   }
   const hasSetIf = (p, i) => { const d = SPACES[i].d; return inDistrict(d).every((j) => j === i || (S.own[j] && S.own[j].by === p.id)); };

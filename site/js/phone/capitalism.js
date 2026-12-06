@@ -39,9 +39,10 @@ export function cap(m, ctx) {
     top = [title(SPACES[m.i].name, "small"), svg(deedSvg(m.i), "cap-pdeed sm"), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
   } else if (m.step === "jail") top = [title("Under Investigation"), note(m.tries > 1 ? `Try ${m.tries} of 3. Roll a double, lawyer up, or wait it out.` : "Roll a double to walk free, or pay a lawyer.")];
   else if (m.step === "manage") top = [title("Your empire"), note("Gentrify full districts, pledge streets for cash, or buy them back.")];
+  else if (m.step === "trade") top = [title(m.q, "small"), note(m.sum)];
   else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free luxury floor appears. Don't ask.")];
   else top = [title(m.q || "Your turn")];
-  const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" ? " list" : "") }, buttons);
+  const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" ? " list" : "") }, buttons);
   const w = wallet(m);
   if (manage) { w.classList.add("can"); w.append(h("div", { class: "cap-ptap" }, "Tap here to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
   ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
