@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -437,7 +437,7 @@ const FB = {
   one: () => fbar(0, 0, 96, 34) + `<text x="0" y="-8" text-anchor="middle" font-family="Federo" font-size="24" fill="#0d0c0d">$</text>`,
   two1line: () => FB.two1(true),
 };
-const word3 = (f, o = {}) => `<text x="0" y="${o.y || 70}" text-anchor="middle" font-family="${f}" font-weight="${o.w || 400}" font-size="${o.s || 40}" fill="url(#gd)" textLength="${o.len || 250}" lengthAdjust="spacingAndGlyphs">${o.t || "CAPITALI$M"}</text>`;
+const word3 = (f, o = {}) => `<text x="0" y="${o.y || 70}" text-anchor="middle" font-family="${f}" font-weight="${o.w || 400}" font-size="${o.s || 40}" fill="url(#gd)" ${o.nolen ? "" : `textLength="${o.len || 250}" lengthAdjust="spacingAndGlyphs"`}>${o.t || "CAPITALI$M"}</text>`;
 function logo3(f, o = {}, icon = "two1") { return `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 ${o.iy || -14}) scale(${o.is || 1.45})">${FB[icon]()}</g>${word3(f, o)}</svg>`; }
 function logos3() {
   const F = [["Federo", {}, "Federo", "The Ego Spire font, as before.", true], ["Cinzel", { w: 600, s: 38 }, "Cinzel", "Roman capitals, like money and stone banks."],
@@ -451,10 +451,32 @@ function logos3() {
   <div class="cells">${F.map(([f, o, n, t, rec], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div><div class="idx br">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div>${logo3(f, o)}</div></div><div class="nm ${rec ? "rec" : ""}">${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+/* ================= LOGOS v4: flat money bag, new fonts ================= */
+function bag(style = "solid") {
+  const body = "M-15 -38 C-52 -20 -60 30 -42 50 Q0 64 42 50 C60 30 52 -20 15 -38 Z";
+  const top = "M-15 -38 L-26 -62 Q-12 -55 0 -62 Q12 -55 26 -62 L15 -38 Z";
+  if (style === "line") return `<g fill="none" stroke="url(#flat)" stroke-width="3.2" stroke-linejoin="round"><path d="${body}"/><path d="${top}"/><rect x="-19" y="-44" width="38" height="8" rx="4" fill="#0d0c0d"/></g><text x="0" y="30" text-anchor="middle" font-family="Federo" font-size="46" fill="url(#flat)">$</text>`;
+  return `<path d="${body}" fill="url(#flat)"/><path d="${top}" fill="url(#flat)"/><rect x="-20" y="-45" width="40" height="8" rx="4" fill="#0d0c0d"/><rect x="-17" y="-43.5" width="34" height="5" rx="2.5" fill="url(#flat)"/>
+   <text x="0" y="31" text-anchor="middle" font-family="${style === "solid" ? "Federo" : style}" font-size="48" fill="#0d0c0d">$</text>`;
+}
+function logo4(f, o = {}) { return `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 -28) scale(${o.is || 1.05})">${bag(o.bag || "solid")}</g>${word3(f, { y: 98, ...o })}</svg>`; }
+function logos4() {
+  const F = [["Federo", {}, "Federo", "The Ego Spire font, for comparison."], ["Ultra", { s: 25, y: 94, nolen: 1 }, "Ultra", "Heavy old-west wanted-poster serif. Bank robber energy."],
+    ["Abril Fatface", { s: 40 }, "Abril Fatface", "Fat Victorian newspaper headline."], ["Bebas Neue", { s: 56, y: 104 }, "Bebas Neue", "Tall clean poster capitals. Simple and reads well on TV.", true],
+    ["Archivo Black", { s: 34, y: 96 }, "Archivo Black", "Heavy modern sans, blunt and loud."], ["DM Serif Display", { s: 40 }, "DM Serif", "Smart editorial serif, like a finance magazine."],
+    ["Syncopate", { w: 700, s: 26, y: 92 }, "Syncopate", "Very wide, spaced-out tech capitals."], ["Gloock", { s: 40 }, "Gloock", "Sharp, chunky serif with a bit of attitude."]];
+  const R = ["A", "K", "Q", "J"], SU = ["♦", "♠", "♥", "♣"];
+  const icons = [["solid", "1 · Solid bag, $ cut out"], ["line", "2 · Outline bag"]];
+  return `<div class="felt money sheet"><h1>Capitalism · logo options v4</h1><div class="sub">A simple flat money bag, then the name in 8 fonts: Federo for comparison plus 7 new ones.</div>
+  <div style="display:flex;gap:24px;margin-bottom:34px">${icons.map(([k, n]) => `<div style="flex:1;display:grid;justify-items:center;gap:8px;padding:20px 0 16px;border:1.5px solid rgba(226,192,127,.4);border-radius:14px;background:#0d0c0d"><svg width="220" height="140" viewBox="-110 -72 220 140">${bag(k)}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div>
+  <div class="cells">${F.map(([f, o, n, t, rec], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div><div class="idx br">${R[i % 4]}<i>${SU[(i + (i > 3 ? 1 : 0)) % 4]}</i></div>${logo4(f, o)}</div></div><div class="nm ${rec ? "rec" : ""}">${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
 if (V === "logos3") html += logos3();
+if (V === "logos4") html += logos4();
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
