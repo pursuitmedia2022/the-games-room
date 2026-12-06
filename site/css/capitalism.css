@@ -204,3 +204,80 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-lpstamp.on { opacity: .92; scale: 1; transition: scale .22s cubic-bezier(.3,1.6,.5,1), opacity .12s; }
 .cap-lpstamp.green { border-color: #1f8a5e; color: #1f8a5e; }
 .cap-lpstamp.blue { border-color: #2f6fd6; color: #2f6fd6; }
+
+/* ---------- Phones (Kevin: "the mobile view on this game is shockingly bad") ----------
+   Portrait (.cap-stack): a tall board across the full width, then the turn box, actions and net worth.
+   Landscape (.cap-land): board fills the screen height, a slim column beside it. */
+.cap-wrap.cap-stack { grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; padding: 0 8px; }
+.cap-stack .cap-board { height: var(--bh); width: var(--bw); }
+.cap-stack .cap-side { height: auto; width: 100%; gap: 10px; }
+.cap-stack .cap-turn { min-height: 48px; }
+.cap-stack .cap-dice svg { width: 40px; height: 40px; }
+.cap-stack .cap-acts .tg-actions { max-height: none; }
+.cap-stack .cap-acts .tg-btn, .cap-land .cap-acts .tg-btn { font-size: 14px; padding: 10px 12px; }
+.cap-stack .cap-pl > .pchip, .cap-land .cap-pl > .pchip { width: 48px; height: 48px; }
+.cap-stack .cap-pln, .cap-land .cap-pln { font-size: 16px; }
+.cap-stack .cap-plr span, .cap-land .cap-plr span { font-size: 15px; }
+.cap-stack .cap-note { min-height: 0; font-size: 14px; }
+.cap-stack .cap-center, .cap-land .cap-center { left: 9%; right: 9%; top: 11%; bottom: 11%; }
+.cap-stack .cap-script, .cap-land .cap-script { font-size: min(calc(var(--bh) * .085), calc(var(--bw) * .068)); }
+.cap-stack .cap-pop, .cap-land .cap-pop { font-size: max(7px, calc(var(--bw) * .016)); }
+.cap-stack .cap-caption, .cap-land .cap-caption { font-size: max(9px, calc(var(--bw) * .026)); letter-spacing: .14em; }
+.cap-stack .cap-piece { width: calc(var(--bw) * .06); height: calc(var(--bw) * .06); }
+.cap-stack .cap-cardbox { height: min(calc(var(--bh) * .3), calc(var(--bw) * .42)); }
+.cap-stack .cap-logo { height: min(calc(var(--bh) * .14), calc(var(--bw) * .2)); width: 96%; }
+.cap-wrap.cap-land { grid-template-columns: auto 250px; gap: 16px; padding: 0; }
+.cap-land .cap-side { height: var(--bh); gap: 8px; overflow: auto; }
+.cap-land .cap-turn { min-height: 40px; }
+.cap-land .cap-turn .cap-cap, .cap-land .cap-lbl { font-size: 11px; }
+.cap-land .cap-dice svg { width: 32px; height: 32px; }
+.cap-land .cap-acts .tg-actions { max-height: none; overflow: visible; }
+.cap-land .cap-worth { gap: 6px; }
+.cap-land .cap-pl { padding: 4px 12px 4px 4px; gap: 8px; }
+.cap-land .cap-pl > .pchip { width: 36px; height: 36px; }
+.cap-land .cap-note { display: none; }
+
+/* Event screens on a portrait phone: logo on top, deed + status side by side, the sign / paddle / bill rising from the
+   bottom, the buttons in one row along the bottom edge. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev { --s: calc(100vw / 620); }
+  .cap-evgrid { position: absolute; inset: calc(18 * var(--s)) calc(24 * var(--s)) 0; grid-template-columns: calc(210 * var(--s)) minmax(0, 1fr); grid-template-areas: "mid mid" "deed right"; gap: calc(22 * var(--s)); align-content: start; z-index: 2; pointer-events: none; }
+  .cap-evgrid > * { pointer-events: auto; }
+  .cap-evmid { grid-area: mid; } .cap-evdeed { grid-area: deed; margin-top: 0; } .cap-evright { grid-area: right; margin-top: 0; gap: calc(12 * var(--s)); }
+  .cap-evlogo { height: calc(150 * var(--s)); margin-top: 0; }
+  .cap-evgo { min-height: calc(60 * var(--s)); }
+  .cap-evst { font-size: calc(24 * var(--s)); letter-spacing: .2em; }
+  .cap-evring svg { width: calc(64 * var(--s)); height: calc(64 * var(--s)); }
+  .cap-evp { padding: calc(6 * var(--s)) calc(18 * var(--s)) calc(6 * var(--s)) calc(6 * var(--s)); }
+  .cap-evp > .pchip { width: calc(64 * var(--s)); height: calc(64 * var(--s)); }
+  .cap-evp b { font-size: calc(25 * var(--s)); } .cap-evp small { font-size: calc(21 * var(--s)); }
+  .cap-ev .cap-acts { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; z-index: 3; }
+  .cap-ev .cap-acts .tg-actions { flex-direction: row; flex-wrap: wrap; gap: 8px; max-height: none; overflow: visible; padding: 0; }
+  .cap-ev .cap-acts .tg-btn { flex: 1 1 40%; width: auto; font-size: 13px; letter-spacing: .12em; padding: 12px 8px; }
+  .cap-ev .cap-lbl { font-size: 11px; }
+  .cap-pad { bottom: 0; scale: .9; transform-origin: 50% 100%; }
+  .cap-lpsale { scale: .82; transform-origin: 57% 100%; }
+  .cap-lpbill { scale: .85; }
+  .cap-evarrow { font-size: calc(30 * var(--s)); }
+  /* trade */
+  .cap-trgrid { inset: calc(18 * var(--s)) calc(20 * var(--s)) calc(20 * var(--s)); }
+  .cap-trnames { font-size: calc(34 * var(--s)); }
+  .cap-trbody { grid-template-columns: minmax(0, 1fr) calc(50 * var(--s)) minmax(0, 1fr); overflow: auto; }
+  .cap-trlogo { width: 100%; height: calc(80 * var(--s)); }
+  .cap-trcash { font-size: calc(40 * var(--s)); }
+  .cap-trmore { font-size: calc(20 * var(--s)); max-width: 100%; }
+  .cap-trfoot { flex-direction: column; align-items: stretch; gap: 8px; }
+  .cap-trfoot .cap-acts { position: static; }
+  .cap-trfoot .cap-acts .tg-actions { max-width: none; justify-content: stretch; }
+  .cap-trfoot .cap-acts .tg-btn { font-size: 13px; padding: 12px 8px; }
+  .cap-trfoot .cap-evst { font-size: calc(22 * var(--s)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cap-ev .cap-acts .tg-btn { font-size: 12px; letter-spacing: .1em; padding: 9px 10px; white-space: nowrap; }
+  .cap-ev .cap-acts .tg-actions { gap: 6px; }
+}
+@media (max-width: 700px) {
+  .cap-stack .cap-acts .tg-btn, .cap-ev .cap-acts .tg-btn { letter-spacing: .1em; }
+  .cap-trfoot .cap-acts .tg-btn { flex: 1 1 40%; }
+  .cap-trcol > .cap-evp b { font-size: calc(22 * var(--s)); }
+}

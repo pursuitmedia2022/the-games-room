@@ -82,12 +82,23 @@ export default async function play(root, game) {
   // Fit the board to the screen's shape: as wide as the room beside the side column allows, as tall as the screen
   // allows with the same padding at the bottom as on the left; the tiles stretch to the shape (setBoardShape).
   function fit() {
-    if (!wrapEl.isConnected || window.innerWidth <= 1100) { wrapEl.style.removeProperty("--bh"); boardEl.style.removeProperty("aspect-ratio"); setBoardShape(1.47); return; }
-    const r = wrapEl.getBoundingClientRect(), pad = Math.max(24, r.left);
-    const w = Math.min(r.width, window.innerWidth - 2 * pad) - 360 - 36, hh = window.innerHeight - boardEl.getBoundingClientRect().top - pad;
+    const W = window.innerWidth, H = window.innerHeight;
+    // Phones (Kevin: "shockingly bad"): portrait stacks a TALL board over the turn box; landscape puts a slim side column
+    // beside a board that fits the screen height.
+    const stack = W <= 1100 && W < H * 1.15, sideW = W > 1100 ? 360 : 250, gap = W > 1100 ? 36 : 16;
+    wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-land", !stack && W <= 1100);
+    if (!wrapEl.isConnected) return;
+    if (stack) {
+      const w = wrapEl.getBoundingClientRect().width - 16, hh = H - boardEl.getBoundingClientRect().top - 150;
+      const ar = setBoardShape(Math.max(w / hh, .8), .8), bh = w / ar;
+      wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", w + "px"); boardEl.style.aspectRatio = String(ar);
+      return;
+    }
+    const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
+    const w = Math.min(r.width, W - 2 * pad) - sideW - gap, hh = H - boardEl.getBoundingClientRect().top - (W > 1100 ? pad : 8);
     const ar = setBoardShape(w / hh);
     const bh = Math.min(hh, w / ar);
-    wrapEl.style.setProperty("--bh", bh + "px"); boardEl.style.aspectRatio = String(ar);
+    wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", bh * ar + "px"); boardEl.style.aspectRatio = String(ar);
   }
   let fitT = 0;
   const onResize = () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); drawBoard(); drawPieces(); }, 120); };
