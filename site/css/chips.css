@@ -166,8 +166,8 @@ body.has-rail main .round-line { margin-bottom: 4px; }
 /* Kevin 2026-12-06: games with their own rail keep THEIR line (the deeper curve); the shared rail is hidden there */
 body:has(.c3-rail) .grail { display: none; }
 /* ---- phone menu (play.js openMenu) and the TV's pause veil (party.js setPaused), Kevin 2026-12-06 ---- */
-.me-chip.menu-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(14,14,16,.5) !important; box-shadow: none; border: 2px solid #d4b07a; color: #e2c07f; max-width: none; }
-.me-chip.menu-btn svg { width: 26px; height: 26px; }
+.me-chip.menu-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: none !important; box-shadow: none !important; border: 0 !important; outline: 0; color: #e2c07f; max-width: none; } /* Kevin: just the hamburger icon */
+.me-chip.menu-btn svg { width: 30px; height: 30px; }
 .menu-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; animation: mfade .2s both; }
 @keyframes mfade { from { opacity: 0; } }
 .menu-card { width: min(520px, 100%); background: #0b2a1c; border-top: 2px solid #d4b07a; border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 14px; animation: mup .25s cubic-bezier(.2,.9,.3,1) both; }
