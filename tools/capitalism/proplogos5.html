@@ -57,7 +57,7 @@ const LOGOS = {
   "Ego Spire": { font: "Limelight", lines: ["EGO", "SPIRE"], max: 46, ink: CREAM, tagc: GOLDF, tag: "THE VIEW IS PRIVATE",
     icon: `<path d="M65 6 L69 30 H61 Z M59 30 H71 V48 H59 Z M53 48 H77 V72 H53 Z M45 72 H85 V160 H45 Z" fill="${GOLDF}"/>
       <path d="M56 84 V152 M65 84 V152 M74 84 V152 M62 58 V68 M68 58 V68" stroke="#0d0c0d" stroke-width="3"/>` },
-  "Velvet Rope Row": { font: "Bodoni Moda", style: "italic", weight: 700, lines: ["Velvet Rope", "Row"], max: 44, ink: CREAM, tagc: "#e0455a", tag: "STRICTLY NO POOR PEOPLE",
+  "Velvet Rope Row": { font: "Josefin Sans", weight: 600, ls: .16, lines: ["VELVET ROPE", "ROW"], tagBeside: ["STRICTLY", "NO POOR PEOPLE"], max: 44, ink: CREAM, tagc: "#e0455a", tag: "STRICTLY NO POOR PEOPLE",
     icon: `${[22, 108].map((x) => `<circle cx="${x}" cy="50" r="8" fill="${GOLDF}"/><rect x="${x - 4}" y="56" width="8" height="90" fill="${GOLDF}"/><rect x="${x - 16}" y="144" width="32" height="8" rx="4" fill="${GOLDF}"/>`).join("")}
       <path d="M26 64 Q65 124 104 64" fill="none" stroke="#c8243a" stroke-width="11" stroke-linecap="round"/>` },
   "Pawnshop Parade": { font: "Alfa Slab One", lines: ["PAWNSHOP", "PARADE"], max: 44, ink: CREAM, tagc: GOLDF, tag: "WE BUY GOLD · NO QUESTIONS",
@@ -78,22 +78,30 @@ function logo(n, over = null) {
   cvs.font = `${st} ${wt} 100px "${L.font}"`;
   const widest = Math.max(...L.lines.map((t) => cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * 100 * L.wordgap : 0) + (L.ls || 0) * 100 * (t.length - 1)));
   const s = Math.min(L.max, W / widest * 100), gap = s * 1.06, n2 = L.lines.length;
-  const blockH = s * .74 + (n2 - 1) * gap + 30, y0 = 85 - blockH / 2 + s * .74;
+  const blockH = s * .74 + (n2 - 1) * gap + (L.tagBeside ? 0 : 30), y0 = 85 - blockH / 2 + s * .74;
   const id = "n" + (++uid);
   const lines = L.lines.map((t, j) => `<text x="150" y="${(y0 + j * gap).toFixed(1)}" font-family="${L.font}" font-style="${st}" font-weight="${wt}" font-size="${s.toFixed(1)}"${L.ls ? ` letter-spacing="${(L.ls * s).toFixed(2)}"` : ""} fill="${L.colors ? L.colors[j] : L.ink}"${L.strokes ? ` stroke="${L.strokes[j]}" stroke-width="1"` : ""}>${L.wordgap ? t.split(" ").map((w, k) => k ? `<tspan dx="${(s * L.wordgap).toFixed(1)}">${w}</tspan>` : w).join("") : t}</text>`).join("");
   const tagY = y0 + (n2 - 1) * gap + 28;
   cvs.font = `700 11px "Open Sans"`;
   const tw = cvs.measureText(L.tag).width + L.tag.length * 3;
-  const tag = `<text x="151" y="${tagY.toFixed(1)}" font-family="Open Sans" font-weight="700" font-size="11" letter-spacing="3" fill="${L.tagc}"${tw > W ? ` textLength="${W}" lengthAdjust="spacingAndGlyphs"` : ""}>${L.tag}</text>`;
+  let tag = `<text x="151" y="${tagY.toFixed(1)}" font-family="Open Sans" font-weight="700" font-size="11" letter-spacing="3" fill="${L.tagc}"${tw > W ? ` textLength="${W}" lengthAdjust="spacingAndGlyphs"` : ""}>${L.tag}</text>`;
+  let bot = tagY, sideW = 0;
+  if (L.tagBeside) { // tagline in two lines beside the last name line, spanning exactly its cap height (Kevin)
+    const last = L.lines[n2 - 1], base = y0 + (n2 - 1) * gap; cvs.font = `${st} ${wt} ${s}px "${L.font}"`;
+    const capH = cvs.measureText(last).actualBoundingBoxAscent, lw = cvs.measureText(last).width + (L.ls || 0) * s * last.length, tx = 150 + lw + s * .18, ts = capH * .42, tls = ts * .26;
+    cvs.font = `700 ${ts}px "Open Sans"`; sideW = lw + s * .18 + Math.max(...L.tagBeside.map((t) => cvs.measureText(t).width + tls * t.length));
+    tag = L.tagBeside.map((t, j) => `<text x="${tx.toFixed(1)}" y="${(j ? base : base - capH + ts * .72).toFixed(1)}" font-family="Open Sans" font-weight="700" font-size="${ts.toFixed(2)}" letter-spacing="${tls.toFixed(2)}" fill="${L.tagc}">${t}</text>`).join("");
+    bot = base;
+  }
   const glow = L.neon ? `<defs><filter id="${id}" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` : "";
   const f = L.neon ? ` filter="url(#${id})"` : "";
   // icon spans exactly from the cap top of the first name line to the tagline baseline, ending 14 units before the words
   cvs.font = `${st} ${wt} ${s}px "${L.font}"`;
-  const top = y0 - cvs.measureText(L.lines[0].replace(/[a-z]/g, "")).actualBoundingBoxAscent, bot = tagY;
+  const top = y0 - cvs.measureText(L.lines[0].replace(/[a-z]/g, "")).actualBoundingBoxAscent;
   const tm = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tm.style.cssText = "position:absolute;left:-9999px"; tm.innerHTML = `<g>${L.icon}</g>`; document.body.append(tm);
   const bb = tm.firstChild.getBBox(); tm.remove();
   const k = (bot - top) / bb.height, iw = bb.width * k, ix = 150 - GAP - iw;
-  const textW = Math.max(...L.lines.map((t) => { cvs.font = `${st} ${wt} ${s}px "${L.font}"`; return cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * s * L.wordgap : 0) + (L.ls || 0) * s * (t.length - 1); }), Math.min(tw, W));
+  const textW = Math.max(...L.lines.map((t) => { cvs.font = `${st} ${wt} ${s}px "${L.font}"`; return cvs.measureText(t).width + (L.wordgap ? (t.split(" ").length - 1) * s * L.wordgap : 0) + (L.ls || 0) * s * (t.length - 1); }), L.tagBeside ? sideW : Math.min(tw, W));
   const pad = 6, vx = ix - pad, vw = 150 + textW - vx + pad, vy = top - pad, vh = bot - top + pad * 2;
   return `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" style="overflow:visible">${glow}<g transform="translate(${(ix - bb.x * k).toFixed(2)} ${(top - bb.y * k).toFixed(2)}) scale(${k.toFixed(4)})"${f}>${L.icon}</g><g${f}>${lines}</g>${tag}</svg>`;
 }
