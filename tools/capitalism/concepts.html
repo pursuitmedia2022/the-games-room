@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Cormorant+Garamond:wght@600;700&family=Prata&family=Tenor+Sans&family=Raleway:wght@300;800&family=League+Gothic&family=Michroma&family=Rozha+One&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -504,12 +504,34 @@ function typeSheet() {
   <div style="display:flex;gap:34px">${pays.map(([k, n, r]) => `<div class="cell">${tile(k)}<div class="nm ${r ? "rec" : ""}" style="font-size:13px">${n}${r ? " · rec" : ""}</div></div>`).join("")}</div></div>`;
 }
 
+/* ================= LOGOS v5: new flat icons + font list ================= */
+const DK = "#0d0c0d", GF = "url(#flat)";
+const IC5 = {
+  diamond: ["Diamond", "Cut gem, the classic luxury symbol.", `<path d="M-40 -14 L-24 -36 H24 L40 -14 L0 40Z" fill="${GF}"/><path d="M-40 -14 H40 M-24 -36 L-11 -14 L0 -36 L11 -14 L24 -36 M-11 -14 L0 40 L11 -14" fill="none" stroke="${DK}" stroke-width="2.6" stroke-linejoin="round"/>`],
+  crown: ["Crown", "King of the board. Bold and simple.", `<path d="M-42 22 V-18 L-21 4 L0 -32 L21 4 L42 -18 V22Z" fill="${GF}"/><rect x="-42" y="28" width="84" height="10" rx="2" fill="${GF}"/><circle cx="-42" cy="-22" r="5" fill="${GF}"/><circle cx="0" cy="-36" r="5" fill="${GF}"/><circle cx="42" cy="-22" r="5" fill="${GF}"/><text x="0" y="16" text-anchor="middle" font-family="Federo" font-size="26" fill="${DK}">$</text>`],
+  cigar: ["Fat cigar", "Smouldering tycoon cigar with a curl of smoke.", `<g transform="rotate(-18)"><rect x="-46" y="-8" width="90" height="16" rx="8" fill="${GF}"/><rect x="18" y="-9" width="11" height="18" fill="${DK}"/><rect x="20" y="-7" width="7" height="14" fill="${GF}"/><path d="M-46 -8 h6 v16 h-6" fill="#8a6a3a"/></g><path d="M-38 -10 q-10 -12 0 -22 q10 -10 0 -22" fill="none" stroke="${GF}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`],
+  key: ["House key", "A key whose bow is a little house. Property, simply.", `<path d="M-46 -6 L-26 -26 L-6 -6 V22 H-46Z" fill="${GF}"/><text x="-26" y="14" text-anchor="middle" font-family="Federo" font-size="22" fill="${DK}">$</text><rect x="-6" y="4" width="54" height="9" fill="${GF}"/><rect x="30" y="13" width="7" height="12" fill="${GF}"/><rect x="41" y="13" width="7" height="8" fill="${GF}"/>`],
+  yacht: ["Superyacht", "Side-on superyacht silhouette. Pure excess.", `<path d="M-50 4 H50 L36 24 H-38Z" fill="${GF}"/><path d="M-30 4 V-8 H18 L30 4Z" fill="${GF}"/><path d="M-18 -8 V-20 H8 L14 -8Z" fill="${GF}"/><path d="M-20 -1 h6 m4 0 h6 m4 0 h6 m4 0 h6" stroke="${DK}" stroke-width="3"/><path d="M-50 34 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="${GF}" stroke-width="2.4" stroke-linecap="round"/>`],
+  pie: ["The 1%", "Pie chart where one giant slice has been taken. Dark joke, very simple.", `<path d="M0 0 L0 -36 A36 36 0 1 1 -34.2 -11.1Z" fill="${GF}" transform="translate(6 4)"/><path d="M0 0 L-34.2 -11.1 A36 36 0 0 1 0 -36Z" fill="none" stroke="${GF}" stroke-width="2.4" stroke-dasharray="4 4" transform="translate(-4 -6)"/>`],
+  skyline: ["Three towers", "Three flat skyscrapers, the tallest with a spire.", `<rect x="-44" y="-10" width="24" height="46" fill="${GF}"/><rect x="-14" y="-34" width="28" height="70" fill="${GF}"/><path d="M-1.5 -56 h3 v22 h-3z" fill="${GF}"/><rect x="20" y="-20" width="24" height="56" fill="${GF}"/>${[-26, -16, -6, 4, 14, 24].map((y) => `<path d="M-8 ${y} h16" stroke="${DK}" stroke-width="2.4"/>`).join("")}`],
+  tie: ["Power tie", "A banker's tie with a $ on it. Corporate and cheeky.", `<path d="M-10 -40 H10 L6 -28 H-6Z" fill="${GF}"/><path d="M-6 -26 H6 L18 26 L0 42 L-18 26Z" fill="${GF}"/><text x="0" y="20" text-anchor="middle" font-family="Federo" font-size="24" fill="${DK}">$</text>`],
+};
+const FONTS5 = [["Federo", 400, 64, "Federo (Ego Spire, for comparison)"], ["Cormorant Garamond", 700, 66, "Cormorant Garamond"], ["Prata", 400, 58, "Prata"], ["Tenor Sans", 400, 60, "Tenor Sans"],
+  ["Montserrat", 800, 56, "Montserrat ExtraBold"], ["Raleway", 300, 62, "Raleway Light"], ["League Gothic", 400, 84, "League Gothic"], ["Michroma", 400, 40, "Michroma"], ["Rozha One", 400, 62, "Rozha One"]];
+function logos5() {
+  return `<div class="felt money sheet"><h1>Capitalism · icons and fonts v5</h1><div class="sub">8 new flat icon ideas, then CAPITALI$M on its own in 9 fonts so the lettering can be judged by itself.</div>
+  <div class="cells">${Object.entries(IC5).map(([k, [n, t]], i) => `<div class="cell" style="padding:24px 0 16px;border:1.5px solid rgba(226,192,127,.4);border-radius:16px;background:${DK}"><svg width="220" height="130" viewBox="-110 -62 220 124">${IC5[k][2]}</svg><div class="nm ${k === "crown" ? "rec" : ""}">${i + 1} · ${n}${k === "crown" ? " · rec" : ""}</div><div class="nt" style="max-width:300px">${t}</div></div>`).join("")}</div>
+  <div class="print" style="margin:40px 0 18px">Fonts</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">${FONTS5.map(([f, w, sz, n], i) => `<div class="cell" style="padding:26px 0 16px;border:1.5px solid rgba(226,192,127,.4);border-radius:16px;background:${DK}"><svg width="440" height="90" viewBox="-220 -60 440 90"><text x="0" y="${sz > 70 ? 6 : 0}" text-anchor="middle" font-family="${f}" font-weight="${w}" font-size="${sz}" fill="url(#gd)" textLength="400" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text></svg><div class="nm ${f === "Tenor Sans" ? "rec" : ""}" style="font-size:13px">${String.fromCharCode(65 + i)} · ${n}${f === "Tenor Sans" ? " · rec" : ""}</div></div>`).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
 if (V === "logos3") html += logos3();
 if (V === "logos4") html += logos4();
 if (V === "type") html += typeSheet();
+if (V === "logos5") html += logos5();
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
