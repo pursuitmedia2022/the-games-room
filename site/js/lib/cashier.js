@@ -76,10 +76,13 @@ function fit(root) {
     const side = root.querySelector(".cs-side") && window.innerWidth > 760 ? 0.36 : 0;
     const wAvail = window.innerWidth * (0.9 - side);
     const want = 270 * (n - 1) + 340 + 70 * (n - 1);
-    const k = Math.max(0.42, Math.min(1, wAvail / want, (window.innerHeight * 0.4) / 420));
+    const k = Math.max(0.42, Math.min(1, wAvail / want, (window.innerHeight * 0.34) / 420));
     root.style.setProperty("--k", k.toFixed(3));
   };
   set();
   const ro = () => { if (!root.isConnected) return window.removeEventListener("resize", ro); set(); };
   window.addEventListener("resize", ro);
 }
+
+/** Play again as a round replay icon (Kevin 2026-12-06). */
+export const AGAIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

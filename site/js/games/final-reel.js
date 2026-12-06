@@ -10,7 +10,7 @@ import { party } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
-import { cashierPage } from "../lib/cashier.js";
+import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
@@ -601,7 +601,7 @@ export default function play(root, game) {
     const note = document.createElement("div"); note.className = "cs-note";
     note.innerHTML = `<span>Winner</span><b>${esc(w.name)} · ${countPieces(w)} of ${needed()} pieces</b>`;
     const btns = document.createElement("div"); btns.className = "cs-btns";
-    btns.innerHTML = '<button type="button" class="btn" data-f data-a="again" id="fr-again">Play again</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
+    btns.innerHTML = '<button type="button" class="btn cs-again" data-f data-a="again" id="fr-again" aria-label="Play again" title="Play again">' + AGAIN_ICON + '</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
     const side = document.createElement("aside"); side.className = "cs-side";
     side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
     $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));

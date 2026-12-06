@@ -304,3 +304,13 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
   .cashier.has-side > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; width: min(24vw, 380px); margin-right: 3.5vw; padding-left: 28px; border-left: 1px solid rgba(212,176,122,.35); }
   .cashier.has-side .cs-side td { font-size: .95rem; }
 }
+/* Kevin 2026-12-06: the end-page buttons sit in one row; Play again is a round replay icon */
+.cs-btns .btn.cs-again { width: 72px; height: 72px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.cs-btns .btn.cs-again svg { width: 30px; height: 30px; display: block; }
+.cs-btns { flex-wrap: nowrap; align-items: center; }
+@media (min-width: 761px) {
+  .cs-foot { flex-wrap: nowrap; gap: 36px; }
+  .cs-foot .name-form { display: flex; align-items: center; gap: 14px; }
+  .cs-foot .name-form .meta { margin: 0; max-width: 11em; line-height: 1.5; }
+  .cs-foot .name-input { width: 170px; }
+}

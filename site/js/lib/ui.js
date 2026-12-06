@@ -5,7 +5,7 @@ import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
-import { cashierPage } from "./cashier.js";
+import { cashierPage, AGAIN_ICON } from "./cashier.js";
 import { payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
@@ -148,7 +148,7 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   // Kevin 2026-12-06: the Cashier end page (lib/cashier.js) for every game; all-time high scores printed on the right.
   const note = h("div", { class: "cs-note" });
   const btns = h("div", { class: "cs-btns" },
-    h("button", { class: "btn", onclick: onAgain }, "Play again"),
+    h("button", { class: "btn cs-again", onclick: onAgain, "aria-label": "Play again", title: "Play again", html: AGAIN_ICON }),
     h("a", { class: "btn secondary", href: "#/" }, "All games"));
   const side = h("aside", { class: "cs-side" }, h("div", { class: "cs-lbl" }, "High scores"), boardBox);
   const page = cashierPage(party_ ? ranked : [players[0]], { side, foot: [note, nameBox, btns] });
