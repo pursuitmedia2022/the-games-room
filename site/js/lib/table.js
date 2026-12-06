@@ -44,7 +44,7 @@ const CHIPS = [
   [1545, 300, "#111", 30, 1.3, "#d4b07a"], [1470, 380, "#c8102e", -8, 1.2], [1550, 470, "#d4b07a", 60, 1.15, "#111"],
   [1395, 830, "#2a8a4a", 14, 1.3], [1310, 862, "#111", -30, 1.15, "#d4b07a"],
 ];
-const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${x < 100 || x > 1400 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
+const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${x < 100 || x > 1400 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
 const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M120,690 Q800,1030 1480,690" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4" vector-effect="non-scaling-stroke"/><path d="M150,90 Q800,-210 1450,90" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3" vector-effect="non-scaling-stroke"/></svg>`; // THE GAMES ROOM felt print + dice removed (Kevin 2026-12-05)
 
 let decoEl = null;
@@ -77,7 +77,7 @@ export function playerChips({ party, iconEl, iconFor }) {
       let el = pcRow.querySelector(`.pkc[data-pid="${CSS.escape(p.pid)}"]:not(.gone)`);
       if (!el) {
         el = h2("div", "pkc drop"); el.dataset.pid = p.pid;
-        el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/></svg>`;
+        el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/></svg>`;
         el.append(iconEl(iconFor(p), "pc-ico"), h2("span", "pc-nm"));
         el.addEventListener("animationend", () => el.classList.remove("drop"), { once: true });
       }

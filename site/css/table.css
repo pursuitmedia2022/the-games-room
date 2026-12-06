@@ -222,7 +222,7 @@ body.home:not(.hubpage) .logout-btn { display: inline-flex; }
 .curtain.closed .show { opacity: 0; transform: scale(.96); transition: opacity .5s ease, transform .5s ease; }
 
 /* ---------- Player chips: one per phone in the room, dropped onto the felt (menus only) ---------- */
-.felt-deco .pc-row { position: absolute; left: 0; right: 0; bottom: 6vh; display: flex; justify-content: center; gap: .6vw; }
+.felt-deco .pc-row { position: absolute; left: 0; right: 0; bottom: 3vh; display: flex; justify-content: center; gap: .6vw; }
 .felt-deco .pkc { position: relative; width: 8.3vw; height: 8.3vw; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 5px 4px rgba(0,0,0,.45)); transition: opacity .4s, transform .4s; }
 .felt-deco .pkc > svg { position: absolute; inset: 0; width: 100%; height: 100%; }

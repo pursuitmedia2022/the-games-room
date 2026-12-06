@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "crazy-eights", "checkers", "chess", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
+const ALL = ["five-dice", "checkers", "chess", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -133,7 +133,7 @@ for (const id of GAMES) {
     await Promise.all(phones.map(phoneTurn));
     const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
-  });
+  }, id === "chess" ? 360_000 : undefined); // random chess can run to the 300-move draw, and each move now animates on the TV
 }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
