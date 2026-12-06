@@ -227,9 +227,10 @@ export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
   const st = SPACES[i];
   let g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>`;
   if (st.kind === "big") {
-    g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="none" stroke="${GOLD}" stroke-width="1.6"/>${icon(st.icon, 34, 39, .9, 2)}`;
-    g += T(w / 2 + 10, 34, "BIG INDUSTRY", { s: 11, w: 800, c: GOLD, ls: ".26em" }) + T(w / 2 + 10, 55, st.name.toUpperCase(), { s: 15, w: 800, ls: ".14em" });
-    ["Own 1", "Own 2", "Own 3", "Own all 4"].forEach((l, j) => { const yy = 100 + j * 32, on = j === rentOn;
+    // Kevin: the Bigs get the same full-width colour strip as the streets, in gold (they're one set of four)
+    g += `<path d="M3 80 V16 Q3 3 16 3 H${w - 16} Q${w - 3} 3 ${w - 3} 16 V80 Z" fill="${GOLD}"/><rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="none" stroke="url(#capgd)" stroke-width="3"/>`;
+    g += T(w / 2, 34, "BIG INDUSTRY", { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 58, st.name.toUpperCase(), { s: 15, w: 800, c: "#140f08", ls: ".14em" });
+    ["Own 1", "Own 2", "Own 3", "Own all 4"].forEach((l, j) => { const yy = 115 + j * 30, on = j === rentOn;
       if (on) g += `<rect x="12" y="${yy - 20}" width="${w - 24}" height="28" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
       g += T(24, yy, l, { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(BIG_RENT[j + 1]), { a: "end", s: 13.5, w: 800, c: GOLD }); });
     g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 274, "Rent grows with every Big you own", { s: 11.5, w: 600, op: .8 });
