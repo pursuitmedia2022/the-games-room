@@ -1,0 +1,220 @@
+// Wordsmith: build crossing words from your rack of seven letter tiles. Our own board (card-suit bonus squares in
+// a diamond), our own letter values and tile counts. Use all seven tiles in one go for 50 extra.
+// Solo: you against the computer, tiles placed with the remote or mouse (pick a tile, then a square).
+// Party: up to four phones, each rack private on its phone, words built by dragging tiles onto the board there.
+// Sounds: tile clacks, a chime per word, applause for big words, a sparkle on 3x word, cheering for the winner.
+import { h, lifecycle, shuffle } from "../../lib/util.js";
+import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
+import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
+import { badge } from "../../lib/players.js";
+import { tableTheme, rail } from "../../lib/classic3.js";
+import { N, CENTER, RACK, VAL, BONUS, SUIT, BONUS_LABEL, newBag, readMove } from "../../lib/wordsmith.js";
+import { sfx } from "../../lib/sfx-classic.js";
+
+let DICT = null;
+const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
+export async function loadWords() {
+  if (DICT) return DICT;
+  const txt = await (await fetch("/data/words.txt")).text();
+  DICT = new Set(txt.split("\n").filter(Boolean).map((w) => w.toUpperCase()));
+  return DICT;
+}
+
+/** Checks a move against the word list. Returns readMove's result with ok false and an error if a word isn't real. */
+export function judge(board, place, dict) {
+  const m = readMove(board, place);
+  if (!m.ok) return m;
+  const bad = m.words.filter((w) => !dict.has(w.word));
+  if (bad.length) return { ok: false, error: `${bad.map((w) => w.word).join(", ")} ${bad.length === 1 ? "isn't" : "aren't"} in our word list.` };
+  return m;
+}
+
+/** The computer's move: every word it can make from its rack through one letter on the board (or through the middle). */
+export function cpuMoves(board, rack, dict, limit = 4000) {
+  const have = {}; for (const l of rack) have[l] = (have[l] || 0) + 1;
+  const first = board.every((x) => !x);
+  const anchors = first ? [[CENTER, null]] : board.map((l, i) => [i, l]).filter(([, l]) => l);
+  const out = [];
+  const fits = (w, extra) => { const need = {}; for (const ch of w) need[ch] = (need[ch] || 0) + 1; if (extra) need[extra] = (need[extra] || 0) - 1; for (const k in need) if (need[k] > (have[k] || 0)) return false; return true; };
+  const byLetter = {};
+  for (const w of dict) {
+    if (w.length > RACK + 1 || w.length < 2) continue;
+    if (first) { if (w.length <= RACK && fits(w, null)) (byLetter[""] ||= []).push(w); continue; }
+    for (const L of new Set(w)) if (fits(w, L)) (byLetter[L] ||= []).push(w);
+  }
+  for (const [at, L] of anchors) {
+    const list = byLetter[L || ""] || [];
+    const r = Math.floor(at / N), c = at % N;
+    for (const w of list) {
+      for (let k = 0; k < w.length; k++) {
+        if (L && w[k] !== L) continue;
+        for (const across of [true, false]) {
+          const start = across ? at - k : at - k * N;
+          const sr = Math.floor(start / N), sc = start % N;
+          if (across ? sc < 0 || c - k < 0 || c - k + w.length > N : r - k < 0 || r - k + w.length > N) continue;
+          if (across && sr !== r) continue;
+          const step = across ? 1 : N;
+          const before = start - step, after = start + w.length * step;
+          if (across ? (c - k > 0 && board[before]) || (c - k + w.length < N && board[after]) : (r - k > 0 && board[before]) || (r - k + w.length < N && board[after])) continue;
+          const place = []; let clash = false;
+          for (let j = 0; j < w.length; j++) { const i = start + j * step; if (board[i]) { if (board[i] !== w[j]) { clash = true; break; } } else place.push([i, w[j]]); }
+          if (clash || !place.length || place.length > rack.length) continue;
+          if (!first && place.length === w.length) continue;
+          const m = judge(board, place, dict);
+          if (m.ok) out.push({ place, score: m.score, words: m.words });
+          if (out.length >= limit) return out;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+const tileEl = (l, { pend = false, last = false, sel = false, onclick = null, size = "" } = {}) =>
+  h(onclick ? "button" : "span", { class: `ws-tile${pend ? " pend" : ""}${last ? " last" : ""}${sel ? " sel" : ""}${size ? " " + size : ""}`, type: onclick ? "button" : null, onclick, "aria-label": `${l}, ${VAL[l]} point${VAL[l] === 1 ? "" : "s"}` }, l, h("small", {}, String(VAL[l])));
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  tableTheme("green");
+  const dictP = loadWords();
+  await intro(ui.body, game, {
+    rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Suit squares boost your score: ♦ 2x letter, ♣ 3x letter, ♥ 2x word, ♠ 3x word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
+  });
+  if (!life.alive) return;
+  const dict = await dictP;
+  const humans = gamePlayers();
+  const party = isParty(humans);
+  const players = humans.slice(0, 4);
+  if (players.length < 2) players.push(cpuPlayer(0, "The Computer"));
+  let bag = newBag();
+  const board = Array(N * N).fill("");
+  players.forEach((p) => { p.score = 0; p.rack = bag.splice(0, RACK); });
+  for (const p of humans.slice(4)) if (p.remote) phoneWait("Four's the limit for Wordsmith. Watch the TV!", p.id);
+
+  const R = rail();
+  const boardEl = h("div", { class: "ws-board", role: "grid", "aria-label": "Wordsmith board" });
+  const side = h("div", { class: "ws-side" });
+  const rackRow = h("div", { class: "ws-rackrow" });
+  const acts = h("div", { class: "tg-actbar ws-acts" });
+  ui.body.replaceChildren(h("div", { class: "ws-wrap" }, boardEl, h("div", { class: "ws-right" }, side, rackRow, acts)), R.el);
+
+  let last = new Set(), lastPlay = null, turnNo = 0, scoreless = 0;
+  function drawBoard(pend = new Map(), onCell = null) {
+    boardEl.replaceChildren(...board.map((l, i) => {
+      const b = BONUS[i], p = pend.get(i);
+      const inner = l ? tileEl(l, { last: last.has(i) }) : p ? tileEl(p.l, { pend: true }) : b === "star" ? h("span", { class: "ws-star", "aria-hidden": "true" }) : b ? h("span", { class: `ws-bonus ${b}` }, h("i", {}, SUIT[b]), h("small", {}, BONUS_LABEL[b])) : null;
+      const can = onCell && !l;
+      return h(can ? "button" : "div", { class: "ws-sq" + (b && !l ? " b-" + b : ""), type: can ? "button" : null, "data-i": i, onclick: can ? () => onCell(i) : null, "aria-label": can ? `row ${Math.floor(i / N) + 1}, column ${i % N + 1}` : null }, inner);
+    }));
+  }
+  function drawSide(cur) {
+    put(side, 
+      h("div", { class: "lbl" }, "Scores"),
+      h("div", { class: "ws-scores" }, players.map((p) => h("div", { class: "ws-score" + (p === cur ? " on" : "") }, badge(p), h("b", {}, String(p.score))))),
+      lastPlay ? h("div", { class: "ws-last" }, h("div", { class: "lbl" }, "Last word"), h("div", { class: "ws-lastrow" }, badge(lastPlay.p), h("span", { class: "ws-lastword" }, lastPlay.word), h("b", {}, `+${lastPlay.score}`))) : null,
+      h("div", { class: "ws-key" }, Object.entries(BONUS_LABEL).map(([k, v]) => h("span", {}, h("i", { class: `ws-bonus ${k}` }, SUIT[k]), v))));
+  }
+  const bagLine = () => `${bag.length} TILE${bag.length === 1 ? "" : "S"} LEFT`;
+  const draw = (p) => { while (p.rack.length < RACK && bag.length) p.rack.push(bag.pop()); };
+
+  /** A local player's turn on the TV: pick a tile, then a square. Resolves { kind: "play", place } | { kind: "swap" } | { kind: "pass" }. */
+  function tvTurn(p, err = "") {
+    return new Promise((resolve) => {
+      const pend = new Map(); let sel = null;
+      const used = () => new Set([...pend.values()].map((x) => x.k));
+      const paint = () => {
+        drawBoard(pend, (i) => { if (sel == null) return; pend.set(i, { l: p.rack[sel], k: sel }); sfx("tile"); sel = null; paint(); boardEl.querySelector(`[data-i="${i}"]`)?.focus({ preventScroll: true }); });
+        // tapping your own pending tile takes it back
+        boardEl.querySelectorAll(".ws-tile.pend").forEach((t) => { const sq = t.parentNode; const i = Number(sq.dataset.i); const b = h("button", { type: "button", class: "ws-sq", "data-i": i, onclick: () => { pend.delete(i); paint(); } }, t); sq.replaceWith(b); });
+        const u = used();
+        rackRow.replaceChildren(h("div", { class: "lbl" }, "Your tiles"), h("div", { class: "ws-rack" }, p.rack.map((l, k) => u.has(k) ? h("span", { class: "ws-slot" }) : tileEl(l, { sel: sel === k, size: "big", onclick: () => { sel = sel === k ? null : k; paint(); boardEl.querySelector("button.ws-sq")?.focus({ preventScroll: true }); } }))));
+        const m = pend.size ? judge(board, [...pend].map(([i, x]) => [i, x.l]), dict) : null;
+        put(acts, err ? h("p", { class: "ws-err" }, err) : null, m && m.ok ? h("p", { class: "ws-preview" }, `${m.words.map((w) => w.word).join(", ")}  +${m.score}`) : m ? h("p", { class: "ws-err soft" }, m.error) : null,
+          h("div", { class: "tg-actions" },
+            h("button", { class: "btn tg-btn", disabled: !(m && m.ok) || null, onclick: () => resolve({ kind: "play", place: [...pend].map(([i, x]) => [i, x.l]) }) }, "Play word"),
+            pend.size ? h("button", { class: "btn tg-btn alt", onclick: () => { pend.clear(); paint(); } }, "Take back") : h("button", { class: "btn tg-btn alt", onclick: () => { p.rack = shuffle(p.rack); sfx("shuffle"); paint(); } }, "Shuffle"),
+            h("button", { class: "btn tg-btn alt", disabled: bag.length < RACK || null, onclick: () => resolve({ kind: "swap" }) }, "Swap tiles"),
+            h("button", { class: "btn tg-btn alt", onclick: () => resolve({ kind: "pass" }) }, "Pass")));
+        if (sel == null && !pend.size) rackRow.querySelector("button.ws-tile")?.focus({ preventScroll: true });
+      };
+      err = err || "";
+      paint();
+      window.addEventListener("gamesroom:leave", () => resolve(null), { once: true });
+    });
+  }
+
+  let finisher = null;
+  drawBoard(); drawSide(null);
+  while (life.alive) {
+    const p = players[turnNo % players.length];
+    turnNo++;
+    R.set(`ROUND ${Math.ceil(turnNo / players.length)}`, p.name === "You" ? "YOUR TURN" : `${p.name}'S TURN`, bagLine());
+    drawSide(p); drawBoard(); rackRow.replaceChildren(); put(acts, );
+    if (party) for (const q of players) if (q.remote && q !== p) phoneWait(`${p.name} is making a word…`, q.id);
+    let move = null, err = "";
+    for (let tries = 0; tries < 6 && life.alive; tries++) {
+      if (p.cpu) {
+        await wait(900);
+        const opts = cpuMoves(board, p.rack, dict).sort((a, b) => b.score - a.score);
+        const pick = opts.length ? opts[Math.min(opts.length - 1, Math.floor(Math.random() * 3))] : null;
+        move = pick ? { kind: "play", place: pick.place } : bag.length >= RACK ? { kind: "swap" } : { kind: "pass" };
+      } else if (p.remote) {
+        rackRow.replaceChildren(h("p", { class: "ws-wait" }, `${p.name} is building a word on their phone…`));
+        const r = await choose([p], acts, { q: "Your turn", buttons: [{ id: "pass", label: "Pass" }],
+          phone: () => ({ look: "wsrack", board, rack: p.rack, err, bag: bag.length, scores: players.map((q) => [q.name, q.score]), last: [...last] }) });
+        const v = String(r.get(p.id) || "pass");
+        if (v.startsWith("play|")) { let place = null; try { place = JSON.parse(v.slice(5)); } catch {} move = { kind: "play", place: Array.isArray(place) ? place : [] }; }
+        else if (v === "swap" && bag.length >= RACK) move = { kind: "swap" };
+        else move = { kind: "pass" };
+      } else move = await tvTurn(p, err);
+      if (!life.alive || !move) return;
+      if (move.kind !== "play") break;
+      // the tiles must come from the rack
+      const left = p.rack.slice();
+      const fromRack = move.place.every(([, l]) => { const k = left.indexOf(l); if (k < 0) return false; left.splice(k, 1); return true; });
+      const m = fromRack ? judge(board, move.place, dict) : { ok: false, error: "Those tiles aren't on your rack." };
+      if (m.ok) { move.result = m; move.left = left; break; }
+      err = m.error; move = null;
+      if (!p.remote && !p.cpu) sfx("wrongAccuse");
+    }
+    if (!move) move = { kind: "pass" };
+    if (move.kind === "play") {
+      const m = move.result;
+      move.place.forEach(([i, l]) => (board[i] = l));
+      last = new Set(move.place.map(([i]) => i));
+      p.rack = move.left; draw(p);
+      p.score += m.score; scoreless = 0;
+      const main = m.words.slice().sort((a, b) => b.word.length - a.word.length)[0];
+      lastPlay = { p, word: main.word, score: m.score };
+      drawBoard(); drawSide(p);
+      for (let k = 0; k < move.place.length; k++) setTimeout(() => sfx("tile"), k * 90);
+      setTimeout(() => { if (m.triple) sfx("bonus"); sfx(m.score >= 30 || m.full ? "bigWord" : "word"); }, move.place.length * 90 + 150);
+      R.set(null, `${p.name} PLAYED ${main.word}  +${m.score}`, bagLine());
+      put(acts, m.full ? h("div", { class: "feedback tg-verdict good" }, `All seven tiles! +${m.score}`) : null);
+      if (!p.rack.length && !bag.length) { finisher = p; await wait(1800); break; }
+      await wait(p.cpu ? 2200 : 1800);
+    } else if (move.kind === "swap") {
+      bag.push(...p.rack); bag = shuffle(bag); p.rack = bag.splice(0, RACK); scoreless++;
+      sfx("shuffle"); R.set(null, `${p.name} SWAPPED TILES`, bagLine()); await wait(1400);
+    } else {
+      scoreless++; R.set(null, `${p.name} PASSED`, bagLine()); await wait(1200);
+    }
+    if (scoreless >= players.length * 2) break;
+  }
+  if (!life.alive) return;
+  // leftover tiles count against you; whoever went out collects them
+  let bonus = 0;
+  for (const p of players) { const v = p.rack.reduce((t, l) => t + VAL[l], 0); p.score -= v; bonus += v; }
+  if (finisher) finisher.score += bonus;
+  const best = players.slice().sort((a, b) => b.score - a.score)[0];
+  drawSide(null); drawBoard(); rackRow.replaceChildren();
+  R.set("", `${best.name} WINS WITH ${best.score}`, "");
+  sfx("highScore");
+  const mine = party ? (best.cpu ? "" : "good") : best === players[0] ? "good" : "bad";
+  put(acts, h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
+  phoneWait(`${best.name} wins with ${best.score}!`);
+  await nextOrAuto(acts, humans, "See scores", 7000);
+  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game) });
+}

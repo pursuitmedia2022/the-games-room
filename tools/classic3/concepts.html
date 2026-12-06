@@ -1,0 +1,431 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Concept mocks for three new Classic hub games: sea battle, hotel murder mystery, crossword tiles.
+     Open with ?v=logos | sea-tv | sea-phone | mys-tv | mys-phone | word-tv | word-phone. Shots: node tools/classic3/shoot.cjs -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Josefin+Sans:wght@600;700&family=Open+Sans:wght@300;400;600;700;800&family=Playball&family=Noto+Sans+Symbols+2&family=Poiret+One&family=Limelight&family=Bodoni+Moda:ital,wght@0,600;1,600&family=Abril+Fatface&family=Italiana&family=Cinzel+Decorative:wght@700&family=Stardos+Stencil:wght@700&family=Rye&family=Federo&display=swap" rel="stylesheet">
+<style>
+:root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+* { box-sizing: border-box; }
+body { margin: 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; background: #111; }
+.felt { position: relative; overflow: hidden; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--noise), radial-gradient(ellipse 90% 80% at 50% 42%, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%); }
+.green { --f1: #1d8350; --f2: #0f5a36; --f3: #05291a; }
+.navy { --f1: #1f5a93; --f2: #123c66; --f3: #061a30; }
+.wine { --f1: #8a2236; --f2: #5a1222; --f3: #24050c; }
+.tv { width: 1600px; height: 900px; }
+.phone { width: 390px; height: 844px; border-radius: 0; }
+.hdr { position: absolute; left: 30px; top: 26px; display: flex; align-items: center; gap: 18px; font: 700 15px "Open Sans"; letter-spacing: .32em; color: var(--gold); }
+.hdr i { width: 1px; height: 26px; background: rgba(226,192,127,.5); }
+.menu { position: absolute; right: 30px; top: 18px; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; color: var(--gold); font-size: 20px; }
+.print { font: 700 13px "Open Sans"; letter-spacing: .34em; color: var(--gold); text-transform: uppercase; }
+.cap { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px 0 4px; border: 2px solid rgba(226,192,127,.75); border-radius: 99px; font: 700 21px "Open Sans"; background: rgba(0,0,0,.25); }
+.cap.on { border-color: #f6dc9c; box-shadow: 0 0 0 3px rgba(246,220,156,.18), 0 0 18px rgba(246,220,156,.35); }
+.cap.sm { height: 44px; font-size: 17px; gap: 9px; padding-right: 16px; }
+.cap .sc { margin-left: auto; padding-left: 18px; color: var(--gold); font-weight: 800; }
+.neon-pink { color: #fff; text-shadow: 0 0 4px #fff, 0 0 10px #ff4fa3, 0 0 22px #ff2d8a; }
+.neon-gold { color: #fff3d6; text-shadow: 0 0 4px #fff, 0 0 10px #ffb53a, 0 0 24px #ff8a00; }
+.neon-teal { color: #fff; text-shadow: 0 0 4px #fff, 0 0 10px #22e3d0, 0 0 22px #12b5a8; }
+.rail { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; pointer-events: none; }
+.note { position: absolute; right: 28px; bottom: 18px; max-width: 330px; font-size: 13.5px; line-height: 1.45; color: rgba(247,243,234,.7); }
+.note b { color: var(--gold); }
+.btn { display: inline-grid; place-items: center; height: 50px; padding: 0 26px; border-radius: 99px; font: 800 16px "Open Sans"; letter-spacing: .14em; text-transform: uppercase; }
+.btn.gold { background: linear-gradient(180deg, #f6dc9c, #d4b07a 55%, #b38a45); color: #1a1408; }
+.btn.line { border: 1.5px solid var(--gold); color: var(--gold); }
+.gold-t { background: linear-gradient(180deg, #fbe7b4 0%, #e2c07f 45%, #a87a35 55%, #f2d58e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* logo sheet */
+.sheet { width: 1600px; padding: 40px 50px 30px; }
+.sheet h1 { margin: 0 0 4px; font: 700 30px "Josefin Sans"; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+.sheet .sub { margin: 0 0 26px; font-size: 18px; color: rgba(247,243,234,.65); }
+.row { display: grid; grid-template-columns: 250px repeat(3, 1fr); gap: 30px; align-items: start; margin-bottom: 34px; }
+.row .lab { padding-top: 40px; }
+.row .lab b { display: block; font: 400 34px Marcellus; color: var(--gold); }
+.row .lab span { display: block; margin-top: 10px; font-size: 15px; line-height: 1.5; color: rgba(247,243,234,.65); }
+.cell { display: grid; gap: 10px; justify-items: center; }
+.card { position: relative; width: 300px; height: 420px; border-radius: 20px; padding: 6px; background: linear-gradient(160deg, #f6dc9c, #a8803f 40%, #f2d58e 60%, #9b7434); box-shadow: 0 18px 30px rgba(0,0,0,.5); }
+.face { position: relative; width: 100%; height: 100%; border-radius: 15px; background: radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c); overflow: hidden; display: grid; place-items: center; }
+.idx { position: absolute; font: 800 30px/1 Montserrat; color: var(--gold); text-align: center; }
+.idx i { display: block; font-style: normal; font-size: 22px; margin-top: 4px; font-family: "Noto Sans Symbols 2", serif; }
+.idx.tl { top: 14px; left: 16px; } .idx.br { bottom: 14px; right: 16px; transform: rotate(180deg); }
+.logo { width: 250px; display: grid; justify-items: center; text-align: center; }
+.rule { white-space: nowrap; font: 700 15px "Josefin Sans"; letter-spacing: .3em; color: #e2c07f; margin-top: 6px; }
+.nm { font: 700 15px "Josefin Sans"; letter-spacing: .22em; text-transform: uppercase; color: rgba(247,243,234,.85); }
+.nt { font-size: 14px; color: rgba(247,243,234,.55); text-align: center; max-width: 300px; line-height: 1.4; }
+.rec { color: #f6dc9c; }
+.marc { font-family: Marcellus, serif; } .cinz { font-family: Cinzel, serif; font-weight: 800; }
+</style></head><body><div id="out"></div>
+<script>
+const Q = new URLSearchParams(location.search), V = Q.get("v") || "logos";
+const SUIT = { s: "♠", h: "♥", d: "♦", c: "♣" };
+const GOLD = "#e2c07f";
+const defs = `<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <radialGradient id="rd"><stop offset="0" stop-color="#e0263a"/><stop offset="1" stop-color="#8a0c18"/></radialGradient>
+ <radialGradient id="hit"><stop offset="0" stop-color="#ffd0a0"/><stop offset=".35" stop-color="#ff4a2a"/><stop offset="1" stop-color="#9a0f12"/></radialGradient>
+ <linearGradient id="ivo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="latt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#8a0d1a"/><path d="M0 0 V12 M0 0 H12" stroke="rgba(232,201,138,.3)" stroke-width="2"/></pattern>
+</defs></svg>`;
+
+/* ---------- player chips: solid colour, white edge spots, avatar in the middle; capsule = one gold line round chip + name ---------- */
+const COL = { red: "#d42a2a", blue: "#2563d4", green: "#16a34a", yellow: "#eab308", purple: "#7c3aed", orange: "#ea7a0c", teal: "#0fa3a3", pink: "#e2489a" };
+const chip = (c, g, s = 48) => `<svg width="${s}" height="${s}" viewBox="-50 -50 100 100" style="flex:none;filter:drop-shadow(0 2px 2px #0007)"><circle r="49" fill="${COL[c] || c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-6" y="-49" width="12" height="15" rx="2" fill="#fff" transform="rotate(${i * 45 + 22.5})"/>`).join("")}<circle r="31" fill="${COL[c] || c}" stroke="rgba(255,255,255,.85)" stroke-width="2.5" stroke-dasharray="5 4"/><text y="13" text-anchor="middle" font-family="Noto Sans Symbols 2" font-size="38" fill="#fff">${g}</text></svg>`;
+const cap = (c, g, name, x = "", cls = "") => `<div class="cap ${cls}">${chip(c, g, cls.includes("sm") ? 38 : 48)}<span>${name}</span>${x}</div>`;
+const P = { Bea: ["teal", "★"], Ann: ["red", "♛"], Cal: ["yellow", "☾"], Dev: ["blue", "⚓"] };
+const pc = (n, x = "", cls = "") => cap(P[n][0], P[n][1], n, x, cls);
+const hdr = (game) => `<div class="hdr"><span>THE GAMES ROOM</span><i></i><span>${game}</span></div><div class="menu">≡</div>`;
+// table rail: a felt/gold line that curves up at both ends, neon captions sit on it
+const rail = (l, m, r, flip) => `<svg class="rail" viewBox="0 0 1600 200" preserveAspectRatio="none"><path d="${flip ? "M26 196 Q26 72 150 64 H1450 Q1574 72 1574 196" : "M26 10 Q26 150 150 158 H1450 Q1574 150 1574 10"}" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5"/></svg>
+ <div style="position:absolute;left:120px;bottom:${flip ? 56 : 52}px;${flip ? "font:700 22px 'Open Sans';letter-spacing:.32em;color:var(--gold)" : "font:700 34px Montserrat;letter-spacing:.06em"}" class="${flip ? "" : "neon-pink"}">${l}</div>
+ <div style="position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;align-items:center;gap:16px">${m}</div>
+ <div style="position:absolute;right:120px;bottom:${flip ? 30.5 : 40}px">${r}</div>`;
+const timer = (n) => `<svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="rgba(0,0,0,.25)" stroke="rgba(34,227,208,.25)" stroke-width="4"/><circle cx="35" cy="35" r="30" fill="none" stroke="#22e3d0" stroke-width="4" stroke-dasharray="${188 * .6} 188" transform="rotate(-90 35 35)" filter="url(#glow)"/><text x="35" y="46" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">${n}</text></svg>`;
+const card = (rank, suit, logo, name, note) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${rank}<i>${SUIT[suit]}</i></div><div class="idx br">${rank}<i>${SUIT[suit]}</i></div><div class="logo">${logo}</div></div></div><div class="nm">${name}</div><div class="nt">${note}</div></div>`;
+
+/* ================= SEA BATTLE ================= */
+// top-down sailing ship hull for n cells, gold outline; masts as yards across the deck
+function ship(n, s, { fill = "rgba(0,0,0,.35)", stroke = GOLD, sw = 2.2, vert = false, x = 0, y = 0, sunk = false } = {}) {
+  const w = n * s, h = s, t = s * .15;
+  const hull = `M${s * .1} ${t + 2} Q${s * .03} ${h / 2} ${s * .1} ${h - t - 2} L${w - s * .9} ${h - t} Q${w - s * .25} ${h - t} ${w - s * .03} ${h / 2} Q${w - s * .25} ${t} ${w - s * .9} ${t} Z`;
+  const yards = Array.from({ length: Math.max(1, n - 1) }, (_, i) => { const cx = s * (i + .75 + (n > 2 ? .1 : .25)); return `<path d="M${cx} ${t - s * .06} V${h - t + s * .06}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="${cx}" cy="${h / 2}" r="${s * .07}" fill="${stroke}"/>`; }).join("");
+  const ports = Array.from({ length: n * 2 }, (_, i) => `<rect x="${s * (.45 + i * .45)}" y="${t + 1}" width="${s * .12}" height="${s * .06}" fill="${stroke}" opacity=".7"/><rect x="${s * (.45 + i * .45)}" y="${h - t - s * .06 - 1}" width="${s * .12}" height="${s * .06}" fill="${stroke}" opacity=".7"/>`).filter((_, i) => s * (.45 + i * .45) < w - s * .9).join("");
+  const tr = vert ? `translate(${x + s} ${y}) rotate(90)` : `translate(${x} ${y})`;
+  return `<g transform="${tr}" ${sunk ? 'opacity=".95"' : ""}><path d="${hull}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>${ports}${yards}</g>`;
+}
+const miss = (x, y, s) => `<g transform="translate(${x + s / 2} ${y + s / 2})"><circle r="${s * .3}" fill="none" stroke="#e8f4ff" stroke-opacity=".55" stroke-width="1.5"/><circle r="${s * .16}" fill="#e8f4ff" fill-opacity=".85"/></g>`;
+const hitm = (x, y, s) => `<g transform="translate(${x + s / 2} ${y + s / 2})"><circle r="${s * .36}" fill="#ff3b2a" opacity=".25" filter="url(#glow)"/><circle r="${s * .24}" fill="url(#hit)" stroke="#2a0505" stroke-width="1"/><circle cx="${-s * .07}" cy="${-s * .07}" r="${s * .06}" fill="#fff" opacity=".6"/></g>`;
+function chart(ox, oy, s, { title, marks = [], ships = [], cross = null, fleetShips = [], dim = false }) {
+  const L = "ABCDEFGHIJ"; let g = "";
+  g += `<rect x="${ox}" y="${oy}" width="${s * 10}" height="${s * 10}" fill="rgba(4,18,36,.35)" stroke="${GOLD}" stroke-width="2.5"/>`;
+  for (let i = 1; i < 10; i++) g += `<path d="M${ox + i * s} ${oy} V${oy + s * 10} M${ox} ${oy + i * s} H${ox + s * 10}" stroke="${GOLD}" stroke-opacity=".28" stroke-width="1"/>`;
+  for (let i = 0; i < 10; i++) g += `<text x="${ox + i * s + s / 2}" y="${oy - 12}" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="15" fill="${GOLD}">${i + 1}</text><text x="${ox - 16}" y="${oy + i * s + s / 2 + 5}" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="15" fill="${GOLD}">${L[i]}</text>`;
+  // printed wave lines in the corner, like a sea chart
+  g += `<path d="M${ox + s * 7.2} ${oy + s * 9.45} q${s * .2} -${s * .14} ${s * .4} 0 t${s * .4} 0 t${s * .4} 0 t${s * .4} 0" fill="none" stroke="${GOLD}" stroke-opacity=".22" stroke-width="1.5"/>`;
+  ships.forEach(([r, c, n, v, o]) => g += ship(n, s, { x: ox + c * s, y: oy + r * s, vert: v, ...(o || {}) }));
+  marks.forEach(([r, c, h]) => g += (h ? hitm : miss)(ox + c * s, oy + r * s, s));
+  if (cross) { const [r, c] = cross, cx = ox + c * s + s / 2, cy = oy + r * s + s / 2;
+    g += `<rect x="${ox}" y="${oy + r * s}" width="${s * 10}" height="${s}" fill="#f6dc9c" opacity=".07"/><rect x="${ox + c * s}" y="${oy}" width="${s}" height="${s * 10}" fill="#f6dc9c" opacity=".07"/>
+    <g filter="url(#glow)" stroke="#f6dc9c" stroke-width="2.5" fill="none"><circle cx="${cx}" cy="${cy}" r="${s * .42}"/><path d="M${cx - s * .62} ${cy} h${s * .32} M${cx + s * .3} ${cy} h${s * .32} M${cx} ${cy - s * .62} v${s * .32} M${cx} ${cy + s * .3} v${s * .32}"/></g>`; }
+  return g;
+}
+const FLEET = [["Galleon", 5], ["Frigate", 4], ["Brig", 3], ["Schooner", 3], ["Sloop", 2]];
+const fleetRow = (sunk = []) => `<svg width="300" height="26" viewBox="0 0 300 26">${(() => { let x = 0, o = ""; FLEET.forEach(([n, l], i) => { const isS = sunk.includes(i); o += ship(l, 13, { x, y: 0, stroke: isS ? "#ff5a4a" : GOLD, fill: isS ? "rgba(255,60,40,.2)" : "rgba(0,0,0,.3)", sw: 1.4 }); if (isS) o += `<path d="M${x + 3} 3 L${x + l * 13 - 3} 23" stroke="#ff5a4a" stroke-width="2"/>`; x += l * 13 + 8; }); return o; })()}</svg>`;
+
+function seaTV() {
+  const s = 50;
+  const left = chart(190, 236, s, { marks: [[1, 2, 0], [3, 3, 1], [3, 4, 1], [5, 7, 0], [7, 1, 0], [8, 8, 0], [2, 6, 0], [6, 4, 0]], ships: [] });
+  const right = chart(930, 236, s, { marks: [[0, 0, 0], [2, 2, 0], [4, 5, 1], [4, 6, 1], [4, 7, 1], [7, 7, 0], [1, 8, 0], [6, 1, 1], [7, 1, 1], [9, 4, 0], [5, 3, 0], [2, 6, 1]], ships: [[4, 5, 3, false, { stroke: "#ff8a6a", fill: "rgba(150,20,10,.35)", sunk: true }], [6, 1, 2, true, { stroke: "#ff8a6a", fill: "rgba(150,20,10,.35)", sunk: true }]], cross: [2, 7] });
+  // printed compass rose between the charts
+  const cr = `<g transform="translate(805 486)" stroke="${GOLD}" fill="none" stroke-opacity=".55"><circle r="58" stroke-width="1.5"/><circle r="46" stroke-width="1" stroke-dasharray="2 4"/><path d="M0 -78 L9 -9 L78 0 L9 9 L0 78 L-9 9 L-78 0 L-9 -9Z" stroke-width="1.8" fill="rgba(226,192,127,.08)"/><path d="M0 -78 L0 78 M-78 0 L78 0" stroke-width="1"/><text y="-88" text-anchor="middle" fill="${GOLD}" stroke="none" font-family="Marcellus" font-size="18" fill-opacity=".8">N</text></g>`;
+  return `<div class="felt navy tv">${hdr("BROADSIDE")}
+  <svg width="1600" height="900" style="position:absolute;inset:0">${left}${right}${cr}</svg>
+  <div style="position:absolute;left:190px;top:108px;width:500px;display:flex;flex-direction:column;gap:10px">
+    ${pc("Bea", `<span class="sc" style="font-size:15px;letter-spacing:.12em">5 SHIPS AFLOAT</span>`)}${fleetRow([])}</div>
+  <div style="position:absolute;left:930px;top:108px;width:500px;display:flex;flex-direction:column;gap:10px">
+    ${pc("Dev", `<span class="sc" style="font-size:15px;letter-spacing:.12em">3 SHIPS AFLOAT</span>`)}${fleetRow([2, 4])}</div>
+  <div style="position:absolute;left:190px;top:750px;width:500px;text-align:center" class="print">Bea's waters</div>
+  <div style="position:absolute;left:930px;top:750px;width:500px;text-align:center" class="print">Dev's waters · Bea aiming</div>
+  ${rail("SHOT 23", `<span style="font:800 40px Montserrat;letter-spacing:.08em" class="neon-gold">BEA FIRES AT C8</span>`, timer(9))}
+  </div>`;
+}
+function seaPhone(mode) {
+  const s = mode === "place" ? 34 : 32, ox = 30, oy = mode === "place" ? 170 : 160;
+  if (mode === "place") {
+    const ships = [[1, 1, 5, false, { fill: "rgba(246,220,156,.22)" }], [3, 7, 4, true, { fill: "rgba(246,220,156,.22)" }], [5, 2, 3, false, { fill: "rgba(246,220,156,.22)" }], [8, 5, 3, false, { fill: "rgba(246,220,156,.22)" }]];
+    return `<div class="felt navy phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">BROADSIDE</div>
+    <div style="position:absolute;left:0;right:0;top:56px;text-align:center;font:400 30px Marcellus" class="gold-t">Place your fleet</div>
+    <div style="position:absolute;left:0;right:0;top:104px;text-align:center;font-size:14px;color:rgba(247,243,234,.7)">Drag a ship to move it. Tap it to turn it.</div>
+    <svg width="390" height="844" style="position:absolute;inset:0">${chart(ox + 8, oy, s, { ships })}
+    <g transform="translate(${ox + 8 + 6 * s} ${oy + 1 * s})">${ship(2, s, { fill: "rgba(246,220,156,.5)", stroke: "#fff4d0", sw: 3 })}<rect x="-3" y="-3" width="${2 * s + 6}" height="${s + 6}" rx="6" fill="none" stroke="#f6dc9c" stroke-dasharray="5 4" stroke-width="1.5"/></g>
+    <g transform="translate(${ox + 8 + 7.4 * s} ${oy - 0.15 * s})"><circle r="13" fill="#f6dc9c"/><path d="M-5 -2 a6 6 0 1 1 1 6" fill="none" stroke="#1a1408" stroke-width="2.4"/><path d="M-8 -5 l3 4 l4 -3" fill="none" stroke="#1a1408" stroke-width="2.2"/></g></svg>
+    <div style="position:absolute;left:24px;right:24px;top:540px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:14px">${FLEET.map(([n, l]) => `<div style="display:flex;align-items:center;gap:8px;color:rgba(247,243,234,.8)"><svg width="${l * 14}" height="16">${ship(l, 14, { y: 1, sw: 1.3 })}</svg>${n}</div>`).join("")}</div>
+    <div style="position:absolute;left:24px;right:24px;bottom:40px;display:flex;gap:12px"><div class="btn line" style="flex:1">Shuffle</div><div class="btn gold" style="flex:1.3">Ready</div></div></div>`;
+  }
+  const fire = chart(ox + 8, oy, s, { marks: [[0, 0, 0], [2, 2, 0], [4, 5, 1], [4, 6, 1], [4, 7, 1], [7, 7, 0], [1, 8, 0], [6, 1, 1], [7, 1, 1], [9, 4, 0], [5, 3, 0], [2, 6, 1]], ships: [[4, 5, 3, false, { stroke: "#ff8a6a", fill: "rgba(150,20,10,.35)" }], [6, 1, 2, true, { stroke: "#ff8a6a", fill: "rgba(150,20,10,.35)" }]], cross: [2, 7] });
+  const ms = 13, mo = [40, 590];
+  const mine = chart(mo[0] + 14, mo[1] + 16, ms, { ships: [[1, 1, 5, false, { sw: 1 }], [3, 7, 4, true, { sw: 1 }], [5, 2, 3, false, { sw: 1 }], [8, 5, 3, false, { sw: 1 }], [1, 6, 2, false, { sw: 1 }]], marks: [[1, 2, 0], [3, 3, 0], [5, 3, 1], [5, 4, 1], [7, 1, 0], [8, 8, 0]] }).replace(/font-size="15"/g, 'font-size="0"');
+  return `<div class="felt navy phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">BROADSIDE · YOUR SHOT</div>
+    <div style="position:absolute;left:0;right:0;top:56px;text-align:center;font:400 30px Marcellus" class="gold-t">Aim at Dev's fleet</div>
+    <div style="position:absolute;left:0;right:0;top:102px;text-align:center;font-size:14px;color:rgba(247,243,234,.7)">Tap a square, then fire.</div>
+    <svg width="390" height="844" style="position:absolute;inset:0">${fire}${mine}</svg>
+    <div style="position:absolute;left:200px;top:610px;width:170px;font-size:13px;line-height:1.5;color:rgba(247,243,234,.75)"><div class="print" style="font-size:11px;letter-spacing:.28em">Your fleet</div>Dev has hit your Brig twice. Only you can see your ships.</div>
+    <div style="position:absolute;left:24px;right:24px;bottom:36px"><div class="btn gold" style="width:100%;height:58px;font-size:18px">Fire at C8</div></div></div>`;
+}
+
+/* ================= MURDER MYSTERY (hotel) ================= */
+// gold-outline line icons, 100x100 box
+const ICON = {
+  lobby: `<path d="M22 72 H78 M28 72 Q28 40 50 40 Q72 40 72 72 M50 40 V33 M44 33 H56" /><circle cx="50" cy="30" r="0"/>`,
+  bar: `<path d="M26 26 H74 L50 54 Z M50 54 V78 M36 80 H64 M60 18 L48 44" /><circle cx="47" cy="40" r="4"/>`,
+  cards: `<rect x="22" y="28" width="32" height="46" rx="4" transform="rotate(-12 38 51)"/><rect x="44" y="26" width="32" height="46" rx="4" transform="rotate(10 60 49)"/><path d="M60 44 l5 7 l-5 7 l-5 -7z"/>`,
+  kitchen: `<path d="M24 46 H76 V70 Q76 78 68 78 H32 Q24 78 24 70 Z M18 46 H24 M76 46 H82 M40 40 Q38 30 44 24 M52 40 Q50 30 56 24 M64 40 Q62 32 66 28"/>`,
+  cellar: `<ellipse cx="50" cy="50" rx="24" ry="28"/><path d="M27 38 H73 M27 62 H73 M50 22 V78"/><circle cx="50" cy="50" r="5"/>`,
+  pent: `<path d="M50 16 V30 M30 42 Q50 52 70 42 M30 42 V48 M70 42 V48 M50 30 L30 42 M50 30 L70 42 M50 30 V54 M24 60 Q50 72 76 60 M50 54 L24 60 M50 54 L76 60"/><circle cx="24" cy="66" r="3"/><circle cx="76" cy="66" r="3"/><circle cx="50" cy="74" r="3"/>`,
+  roof: `<path d="M50 82 Q46 60 52 38 M52 38 Q36 26 20 34 M52 38 Q40 18 54 14 M52 38 Q66 22 80 28 M52 38 Q70 38 76 52 M52 38 Q36 42 30 56 M36 84 H66"/>`,
+  bath: `<path d="M20 52 H80 V58 Q80 76 62 76 H38 Q20 76 20 58 Z M30 76 L26 84 M70 76 L74 84 M36 44 Q32 36 38 30 Q42 24 38 18 M50 44 Q46 36 52 30 Q56 24 52 18 M64 44 Q60 36 66 30 Q70 24 66 18"/>`,
+  film: `<circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="5"/><circle cx="50" cy="34" r="7"/><circle cx="50" cy="66" r="7"/><circle cx="34" cy="50" r="7"/><circle cx="66" cy="50" r="7"/>`,
+  // weapons
+  vial: `<path d="M42 18 H58 M44 18 V40 L30 70 Q28 80 38 80 H62 Q72 80 70 70 L56 40 V18 M34 62 H66"/><path d="M46 72 l4 -4 l4 4 M46 66 l8 0" />`,
+  hatpin: `<circle cx="34" cy="28" r="10"/><circle cx="31" cy="25" r="3"/><path d="M41 35 L80 82"/>`,
+  bottle: `<path d="M44 14 H56 V30 Q66 38 66 50 V82 Q66 86 62 86 H38 Q34 86 34 82 V50 Q34 38 44 30 Z M34 56 H66 M34 70 H66 M42 14 Q50 8 58 14"/>`,
+  scarf: `<path d="M24 30 Q50 18 76 30 Q66 44 58 42 L66 84 L56 84 L52 46 L48 84 L38 84 L44 42 Q34 44 24 30 Z"/>`,
+  opener: `<path d="M50 14 L56 24 L56 62 L50 86 L44 62 L44 24 Z M38 62 H62 M50 24 V60"/>`,
+  trophy: `<path d="M34 20 H66 V40 Q66 58 50 60 Q34 58 34 40 Z M34 26 Q20 26 22 38 Q24 48 36 48 M66 26 Q80 26 78 38 Q76 48 64 48 M50 60 V72 M38 72 H62 V82 H38 Z"/>`,
+};
+const icon = (k, sz = 40, sw = 3.5, col = GOLD) => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+// suspect portraits: one gold-outline bust, accessory per character
+const BUST = `<path d="M22 96 Q24 70 50 68 Q76 70 78 96" /><ellipse cx="50" cy="44" rx="15" ry="18"/>`;
+const SUS = {
+  duke: ["Duke Mercer", "The Bandleader", `<path d="M43 74 L50 78 L57 74 L57 82 L50 78 L43 82 Z"/><path d="M35 34 Q50 20 65 34"/><path d="M72 58 L90 40" />`],
+  lola: ["Lola Fairweather", "The Starlet", `<path d="M34 46 Q30 24 50 22 Q72 22 66 46 Q74 52 64 60 M34 46 Q26 54 36 60"/><path d="M38 76 Q50 84 62 76" stroke-dasharray="1 5"/>`],
+  celeste: ["Celeste Vane", "The Heiress", `<path d="M30 40 Q30 18 50 18 Q70 18 70 40 Z M26 40 H74"/><path d="M60 26 l10 -10"/>`],
+  felix: ["Felix Marlowe", "The Croupier", `<path d="M30 36 H70 L62 28 H38 Z" /><path d="M40 70 L50 84 L60 70"/>`],
+  henri: ["Henri Batiste", "The Chef", `<path d="M36 30 Q28 14 42 14 Q50 4 58 14 Q72 14 64 30 Z M36 30 H64"/><path d="M44 50 Q50 54 56 50"/>`],
+  billy: ["Billy Quinn", "The Bellhop", `<path d="M38 28 H62 V20 H38 Z M38 28 Q36 40 40 52 M62 28 Q64 40 60 52"/><circle cx="50" cy="80" r="2"/><circle cx="50" cy="88" r="2"/>`],
+};
+const bust = (k, sz = 70) => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${BUST}${SUS[k][2]}</svg>`;
+const WEAP = { vial: "Poison Vial", hatpin: "Hatpin", bottle: "Champagne Bottle", scarf: "Silk Scarf", opener: "Letter Opener", trophy: "Golf Trophy" };
+const ROOMS = { roof: "Roof Garden", pent: "Penthouse", film: "Picture House", cards: "Card Room", bath: "Turkish Bath", lobby: "Lobby", bar: "Cocktail Bar", kitchen: "Kitchen", cellar: "Wine Cellar" };
+// clue card: black front, gold edge, kind label
+const clue = (kind, art, name, w = 150, lit = false) => `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .08}px;padding:${w * .025}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 10px 18px #0008${lit ? ",0 0 0 3px #f6dc9c,0 0 22px #f6dc9c88" : ""};flex:none">
+  <div style="height:100%;border-radius:${w * .06}px;background:radial-gradient(120% 90% at 50% 40%,#1b1a1c,#0b0b0c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${w * .05}px;text-align:center;padding:0 6px">
+  <div style="font:700 ${w * .07}px 'Open Sans';letter-spacing:.3em;color:${GOLD};opacity:.8">${kind}</div>${art}<div style="font:400 ${w * .11}px/1.15 Marcellus;color:#f6dc9c">${name}</div></div></div>`;
+const backCard = (w = 150) => `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .08}px;padding:${w * .025}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 10px 18px #0008;flex:none"><svg width="100%" height="100%" style="display:block;border-radius:${w * .06}px"><rect width="100%" height="100%" fill="url(#latt)"/><text x="50%" y="56%" text-anchor="middle" font-family="Marcellus" font-size="${w * .3}" fill="#f6dc9c">?</text></svg></div>`;
+
+function mysTV() {
+  // hotel cut-away: roof garden on top, three floors, basement; lift shaft up the middle
+  const X = 70, W = 860, Y = 150, LH = 120, SH = 110, RW = (W - SH) / 2;
+  const levels = [["roof"], ["pent", "film"], ["cards", "bath"], ["lobby", "bar"], ["kitchen", "cellar"]];
+  const floorName = ["ROOF", "3", "2", "1", "B"];
+  const tokens = { pent: ["Cal"], bar: ["Bea"], cellar: ["Ann", "Dev"] };
+  let h = "";
+  levels.forEach((lv, i) => {
+    const y = Y + i * LH;
+    const rooms = lv.length === 1 ? [[X, W, lv[0]]] : [[X, RW, lv[0]], [X + RW + SH, RW, lv[1]]];
+    rooms.forEach(([x, w, k]) => {
+      const t = (tokens[k] || []).map((n) => chip(P[n][0], P[n][1], 38)).join("");
+      const hot = k === "cellar";
+      h += `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${LH - 14}px;border:2px solid ${hot ? "#f6dc9c" : "rgba(226,192,127,.75)"};border-radius:10px;background:rgba(10,4,6,.55);display:flex;align-items:center;gap:16px;padding:0 20px;${hot ? "box-shadow:0 0 22px rgba(246,220,156,.35)" : ""}">
+        ${icon(k, 58)}<div><div style="font:400 26px Marcellus;color:#f6dc9c">${ROOMS[k]}</div><div style="font:700 11px 'Open Sans';letter-spacing:.3em;color:${GOLD};opacity:.7;margin-top:4px">${i === 0 ? "ROOFTOP" : i === 4 ? "BASEMENT" : "FLOOR " + floorName[i]}</div></div>
+        <div style="margin-left:auto;display:flex;gap:4px">${t}</div></div>`;
+    });
+  });
+  // lift shaft + car (at floor 2), with floor dial
+  const carY = Y + 2 * LH;
+  h += `<div style="position:absolute;left:${X + RW + 14}px;top:${Y + LH}px;width:${SH - 28}px;height:${LH * 4 - 14}px;border-left:2px solid rgba(226,192,127,.5);border-right:2px solid rgba(226,192,127,.5);background:repeating-linear-gradient(45deg, rgba(226,192,127,.1) 0 2px, transparent 2px 14px)"></div>
+   <div style="position:absolute;left:${X + RW + 20}px;top:${carY + 6}px;width:${SH - 40}px;height:${LH - 26}px;border:2px solid #f6dc9c;border-radius:6px;background:rgba(20,8,10,.9);display:grid;place-items:center">
+   <svg width="44" height="66" viewBox="0 0 44 66" fill="none" stroke="${GOLD}" stroke-width="2"><path d="M4 4 H40 V62 H4 Z M22 4 V62 M10 4 V62 M16 4 V62 M28 4 V62 M34 4 V62" stroke-opacity=".6"/></svg>
+   <div style="position:absolute;top:-30px;font:700 12px 'Open Sans';letter-spacing:.3em;color:${GOLD}">LIFT</div></div>`;
+  // hotel sign on the roof line
+  const sign = `<div style="position:absolute;left:${X}px;width:${W}px;top:96px;display:flex;justify-content:center"><div style="padding:6px 26px;border:2px solid ${GOLD};border-radius:99px;font:400 24px Marcellus;letter-spacing:.3em" class="neon-gold">THE GRAND HOTEL</div></div>`;
+  const right = `<div style="position:absolute;left:1000px;top:108px;width:560px">
+   <div class="print">Suggestion</div>
+   <div style="margin-top:14px">${pc("Ann", `<span style="font-weight:400;font-size:18px;color:rgba(247,243,234,.8);margin-left:4px">thinks it was…</span>`, "on")}</div>
+   <div style="display:flex;gap:16px;margin-top:20px">${clue("SUSPECT", bust("henri", 72), "Henri Batiste")}${clue("WEAPON", icon("hatpin", 66), "Hatpin")}${clue("ROOM", icon("cellar", 66), "Wine Cellar")}</div>
+   <div style="display:flex;align-items:center;gap:18px;margin-top:26px">${backCard(78)}<div style="font-size:20px;line-height:1.4">${chip(P.Dev[0], P.Dev[1], 30)} <b>Dev</b> showed Ann a card.<div style="font-size:15px;color:rgba(247,243,234,.6)">Only Ann sees which one. Cal had nothing.</div></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:26px">${pc("Bea", "", "sm")}${pc("Cal", `<span style="color:#ff7a7a;margin-left:6px">✗</span>`, "sm")}${pc("Dev", `<span style="color:#7dffa0;margin-left:6px">✓</span>`, "sm")}</div></div>`;
+  return `<div class="felt wine tv">${hdr("MOTIVE")}${sign}${h}${right}
+   ${rail("TURN 9", `<span style="font:700 22px 'Open Sans';letter-spacing:.32em;color:var(--gold)">ANN ROLLED</span><svg width="52" height="52" viewBox="0 0 52 52"><rect x="3" y="3" width="46" height="46" rx="10" fill="#f6efe0"/>${[[15, 15], [37, 15], [15, 37], [37, 37]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#111"/>`).join("")}</svg>`, timer(14).replace(/#22e3d0/g, "#e2c07f").replace("rgba(34,227,208,.25)", "rgba(226,192,127,.25)").replace(' filter="url(#glow)"', "").replace('font-family="Montserrat" font-weight="800" font-size="30" fill="#fff"', 'font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f"').replace('y="46"', 'y="43.5"'), true)}</div>`;
+}
+function mysPhone(mode) {
+  if (mode === "show") {
+    return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">MOTIVE</div>
+     <div style="position:absolute;left:24px;right:24px;top:58px;text-align:center;font:400 26px/1.25 Marcellus" class="gold-t">Ann thinks it was Henri, with the Hatpin, in the Wine Cellar</div>
+     <div style="position:absolute;left:24px;right:24px;top:160px;text-align:center;font-size:15px;color:rgba(247,243,234,.75)">You hold two of those. Pick one to show Ann. Nobody else will see it.</div>
+     <div style="position:absolute;left:0;right:0;top:220px;display:flex;justify-content:center;gap:14px">${clue("WEAPON", icon("hatpin", 60), "Hatpin", 150, true)}${clue("ROOM", icon("cellar", 60), "Wine Cellar", 150)}</div>
+     <div style="position:absolute;left:24px;right:24px;top:460px" class="print">Your other cards</div>
+     <div style="position:absolute;left:24px;right:24px;top:490px;display:flex;gap:10px;opacity:.45">${clue("SUSPECT", bust("lola", 40), "Lola", 74)}${clue("ROOM", icon("bath", 34), "Turkish Bath", 74)}${clue("WEAPON", icon("trophy", 34), "Golf Trophy", 74)}${clue("SUSPECT", bust("duke", 40), "Duke", 74)}</div>
+     <div style="position:absolute;left:24px;right:24px;bottom:36px"><div class="btn gold" style="width:100%;height:58px;font-size:18px">Show the Hatpin</div></div></div>`;
+  }
+  const players = ["Bea", "Ann", "Cal", "Dev"];
+  const grid = (title, items, marks) => `<div class="print" style="font-size:11px;margin:12px 0 4px">${title}</div>` + items.map(([k, n], i) => `<div style="display:grid;grid-template-columns:1fr repeat(4,38px);align-items:center;height:26.5px;border-bottom:1px solid rgba(226,192,127,.15);font-size:14px"><span style="display:flex;align-items:center;gap:8px;${marks[i] === "x" ? "text-decoration:line-through;opacity:.45" : ""}">${n}</span>${players.map((p, j) => { const m = (marks[i] || "")[j] || ""; return `<span style="text-align:center;font-weight:800;color:${m === "✓" ? "#7dffa0" : m === "✗" ? "#ff7a7a" : "#f6dc9c"}">${m === "x" ? "" : m}</span>`; }).join("")}</div>`).join("");
+  return `<div class="felt wine phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">MOTIVE · NOTEBOOK</div>
+   <div style="position:absolute;left:20px;right:20px;top:54px;display:flex;gap:8px"><div class="btn gold" style="flex:1;height:40px;font-size:13px">Notebook</div><div class="btn line" style="flex:1;height:40px;font-size:13px">My cards</div></div>
+   <div style="position:absolute;left:20px;right:20px;top:108px">
+    <div style="display:grid;grid-template-columns:1fr repeat(4,38px);justify-items:center">${"<span></span>" + players.map((p) => chip(P[p][0], P[p][1], 30)).join("")}</div>
+    ${grid("Who", Object.entries(SUS).map(([k, v]) => [k, v[0]]), ["✗   ", "✓   ", "", " ✗ ?", "  ?✗", "   ✓"])}
+    ${grid("With what", Object.entries(WEAP), ["", "✓   ", " ✗  ", "   ✓", "", "✓   "])}
+    ${grid("Where", Object.entries(ROOMS).slice(0, 6), ["", "   ✓", "", "✓   ", " ✗  ", ""])}
+   </div>
+   <div style="position:absolute;left:20px;right:20px;bottom:30px;display:flex;gap:10px"><div class="btn line" style="flex:1;height:50px;font-size:13px">Suggest</div><div class="btn gold" style="flex:1;height:50px;font-size:13px">Accuse</div></div></div>`;
+}
+
+/* ================= WORD TILES ================= */
+const VAL = { A: 1, E: 1, I: 1, O: 1, N: 1, R: 1, S: 1, T: 1, L: 2, U: 2, D: 2, C: 3, M: 3, H: 3, G: 3, P: 3, B: 4, F: 4, Y: 4, W: 5, K: 5, V: 6, X: 8, J: 9, Q: 10, Z: 10 };
+// own bonus layout: a big card-suit diamond. ♠ 3x word, ♥ 2x word, ♣ 3x letter, ♦ 2x letter
+function bonus(r, c) {
+  const dr = Math.abs(r - 7), dc = Math.abs(c - 7), d = dr + dc;
+  if (d === 0) return "star";
+  if ((dr === 5 && dc === 5) || (d === 7 && (dr === 0 || dc === 0))) return "s";
+  if (d === 7 && dr % 2 === 1 && dr !== 7) return "h";
+  if (d === 3 && (dr === 0 || dc === 0)) return "c";
+  if ((dr === 6 && dc === 6) || (dr === 2 && dc === 2)) return "c";
+  if (d === 11 && dr % 2 === 0 && dr !== 0 && dc !== 0) return "d";
+  if (dr === 1 && dc === 1) return "d";
+  if (d === 5 && (dr === 1 || dc === 1)) return "h";
+  return "";
+}
+const BCOL = { s: "#1d1d1f", h: "#c8102e", c: "#16743c", d: "#2160c4" };
+const BL = { s: "3× WORD", h: "2× WORD", c: "3× LETTER", d: "2× LETTER" };
+const tile = (L, s, { pend = false, last = false } = {}) => `<div style="width:${s - 4}px;height:${s - 4}px;margin:2px;border-radius:${s * .14}px;background:linear-gradient(180deg,#fbf6ea,#e4d8bd);box-shadow:inset 0 -${s * .06}px 0 #c9b893, 0 3px 4px #0006${pend ? ",0 0 0 3px #f6dc9c,0 0 16px #f6dc9c" : last ? ",0 0 0 2px #e2c07f" : ""};position:relative;display:grid;place-items:center;font:800 ${s * .56}px/1 Montserrat;color:#1b1610">${L}<span style="position:absolute;right:${s * .1}px;bottom:${s * .08}px;font:700 ${s * .2}px/1 Montserrat;color:#8a6a2a">${VAL[L]}</span></div>`;
+const WORDS = [[7, 4, "PLANET", 0], [6, 6, "GAMES", 1], [3, 9, "QUARTZ", 1], [10, 6, "SPOKE", 0], [3, 9, "QUIZ", 0]];
+function boardCells() { const m = {}; WORDS.forEach(([r, c, w, d]) => [...w].forEach((ch, i) => m[(d ? r + i : r) + "," + (d ? c : c + i)] = ch)); return m; }
+function board(s, { win = [0, 0, 15, 15], pend = {}, lastWord = "3,9;3,10;3,11;3,12" } = {}) {
+  const m = boardCells(), last = new Set(lastWord.split(";"));
+  let h = `<div style="display:grid;grid-template-columns:repeat(${win[3] - win[1]},${s}px);border:2.5px solid ${GOLD};border-radius:6px;background:rgba(0,30,15,.35);box-shadow:0 10px 30px #0006">`;
+  for (let r = win[0]; r < win[2]; r++) for (let c = win[1]; c < win[3]; c++) {
+    const k = r + "," + c, b = bonus(r, c);
+    let inner = "";
+    if (m[k]) inner = tile(m[k], s, { last: last.has(k) });
+    else if (pend[k]) inner = tile(pend[k], s, { pend: true });
+    else if (b === "star") inner = `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="5" fill="none" stroke="${GOLD}" stroke-width="2" transform="rotate(12 20 20)"/><circle cx="16" cy="16" r="2" fill="${GOLD}"/><circle cx="24" cy="24" r="2" fill="${GOLD}"/><circle cx="20" cy="20" r="2" fill="${GOLD}"/></svg>`;
+    else if (b) inner = `<div style="width:100%;height:100%;display:grid;place-items:center;align-content:center;background:${b === "s" ? "rgba(0,0,0,.45)" : BCOL[b] + "44"};"><span style="font:${s * .44}px/1 'Noto Sans Symbols 2';color:${b === "s" ? "#f6efe0" : b === "h" ? "#ff6b78" : b === "c" ? "#5be08a" : "#7fb0ff"}">${SUIT[b]}</span>${s > 44 ? `<span style="font:700 ${s * .13}px 'Open Sans';letter-spacing:.06em;color:rgba(247,243,234,.75);margin-top:1px">${BL[b]}</span>` : ""}</div>`;
+    h += `<div style="width:${s}px;height:${s}px;border-right:1px solid rgba(226,192,127,.18);border-bottom:1px solid rgba(226,192,127,.18)">${inner}</div>`;
+  }
+  return h + "</div>";
+}
+function wordTV() {
+  const key = Object.entries(BL).map(([k, v]) => `<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:30px;height:30px;display:grid;place-items:center;border-radius:5px;background:${k === "s" ? "rgba(0,0,0,.45)" : BCOL[k] + "44"};font:20px 'Noto Sans Symbols 2';color:${k === "s" ? "#f6efe0" : k === "h" ? "#ff6b78" : k === "c" ? "#5be08a" : "#7fb0ff"}">${SUIT[k]}</span>${v}</div>`).join("");
+  return `<div class="felt green tv">${hdr("WORDSMITH")}
+   <div style="position:absolute;left:150px;top:92px">${board(50)}</div>
+   <div style="position:absolute;left:1010px;top:100px;width:540px">
+    <div class="print">Scores</div>
+    <div style="display:grid;gap:10px;margin-top:14px;width:380px">${[["Bea", 186, 1], ["Ann", 154], ["Cal", 140], ["Dev", 98]].map(([n, s, on]) => pc(n, `<span class="sc">${s}</span>`, on ? "on" : "")).join("")}</div>
+    <div class="print" style="margin-top:34px">Last word</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:12px">${chip(P.Dev[0], P.Dev[1], 40)}<div style="display:flex">${[..."QUIZ"].map((l) => tile(l, 48)).join("")}</div><span style="font:800 30px Montserrat" class="neon-gold">+44</span></div>
+    <div style="font-size:15px;color:rgba(247,243,234,.65);margin-top:8px">Dev crossed the Q of QUARTZ.</div>
+    <div style="display:flex;gap:40px;margin-top:30px"><div><div class="print">Key</div><div style="display:grid;gap:8px;margin-top:12px">${key}</div></div>
+     <div><div class="print">Tile bag</div><div style="display:flex;align-items:center;gap:12px;margin-top:12px"><svg width="56" height="64" viewBox="0 0 56 64" fill="none" stroke="${GOLD}" stroke-width="2.5"><path d="M18 14 Q28 22 38 14 M20 16 Q4 34 8 52 Q12 62 28 62 Q44 62 48 52 Q52 34 36 16"/><path d="M16 10 Q28 2 40 10" /></svg><span style="font:800 34px Montserrat;color:#f6dc9c">52</span><span style="color:rgba(247,243,234,.7)">left</span></div></div></div>
+   </div>
+   <div style="position:absolute;left:1010px;bottom:44px;display:flex;align-items:center;gap:18px"><span style="font:800 34px Montserrat;letter-spacing:.06em" class="neon-gold">BEA'S TURN</span>${timer(42)}</div></div>`;
+}
+function wordPhone() {
+  const pending = { "11,7": "U", "12,7": "N", "13,7": "Y" }; // P from SPOKE + U N Y = PUNY
+  const rack = ["R", "T", "A", "E"];
+  return `<div class="felt green phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">WORDSMITH · YOUR TURN</div>
+   <div style="position:absolute;left:0;right:0;top:52px;display:flex;justify-content:center;gap:20px;font-size:14px;color:rgba(247,243,234,.75)"><span>You <b style="color:#f6dc9c">186</b></span><span>Ann 154</span><span>Cal 140</span><span>Dev 98</span></div>
+   <div style="position:absolute;left:16px;top:90px">${board(44.5, { win: [5, 3, 14, 11], pend: pending })}</div>
+   <div style="position:absolute;left:0;right:0;top:512px;text-align:center;font-size:13px;color:rgba(247,243,234,.6)">Pinch to see the whole board</div>
+   <div style="position:absolute;left:0;right:0;top:548px;text-align:center"><span style="font:800 28px Montserrat" class="neon-gold">PUNY +10</span><div style="font-size:13px;color:rgba(247,243,234,.7);margin-top:2px">Drag tiles from your rack onto the board</div></div>
+   <div style="position:absolute;left:14px;right:14px;top:640px;display:flex;justify-content:center;padding-bottom:8px;border-bottom:2px solid rgba(226,192,127,.7)">${rack.map((l) => tile(l, 50)).join("")}${[0, 1, 2].map(() => `<div style="width:46px;height:46px;margin:2px;border-radius:7px;border:1.5px dashed rgba(226,192,127,.45)"></div>`).join("")}</div>
+   <div style="position:absolute;left:20px;right:20px;bottom:36px;display:flex;gap:10px"><div class="btn line" style="flex:.8;font-size:13px;padding:0 10px">Shuffle</div><div class="btn line" style="flex:.8;font-size:13px;padding:0 10px">Swap</div><div class="btn gold" style="flex:1.3;font-size:15px">Play</div></div></div>`;
+}
+
+/* ================= LOGOS ================= */
+function logos() {
+  const sea = [
+    card("A", "s", `<svg width="230" height="120" viewBox="0 0 230 120">${ship(5, 44, { x: 5, y: 34, stroke: "url(#gd)", fill: "rgba(226,192,127,.08)", sw: 3 })}
+      ${[30, 74, 118, 162].map((x, i) => { const up = i % 2, y = up ? 30 : 90, d = up ? -1 : 1; return `<g fill="#f6efe0" fill-opacity=".22" stroke="#f6dc9c" stroke-width="1.6"><circle cx="${x + 12}" cy="${y}" r="9"/><circle cx="${x + 24}" cy="${y + d * 8}" r="11"/><circle cx="${x + 2}" cy="${y + d * 9}" r="7"/></g><path d="M${x + 14} ${up ? 44 : 76} l3 ${d * -6} l3 ${d * 6}" fill="#ffb53a" stroke="none"/>`; }).join("")}</svg>
+      <div class="marc gold-t" style="font-size:54px;letter-spacing:.06em;margin-top:2px">BROADSIDE</div><div class="rule">AIM · FIRE · SINK</div>`, "Broadside", "<span class='rec'>Recommended.</span> A gold galleon seen from above, cannon smoke rolling off both sides. Already the planned name."),
+    card("K", "c", `<svg width="140" height="140" viewBox="-70 -70 140 140" fill="none" stroke="url(#gd)" stroke-width="3"><circle r="56"/><circle r="38" stroke-width="1.5"/><circle r="18" stroke-width="1.5"/><path d="M0 -68 V-30 M0 30 V68 M-68 0 H-30 M30 0 H68"/>${[[24, -30], [-34, 14], [10, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#f6efe0" stroke="none"/>`).join("")}<circle r="9" fill="url(#hit)" stroke="none"/></svg>
+      <div class="cinz gold-t" style="font-size:70px;letter-spacing:.14em;margin-top:6px">SALVO</div><div class="rule">FIVE SHIPS · ONE WINNER</div>`, "Salvo", "Brass gun-sight over the sea chart: white pegs for misses, one red hit dead centre."),
+    card("Q", "h", `<svg width="200" height="120" viewBox="0 0 200 120"><g transform="rotate(-18 100 70)">${ship(4, 40, { x: 20, y: 40, stroke: "url(#gd)", fill: "rgba(226,192,127,.08)", sw: 3 })}</g><path d="M10 92 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#5aa9ff" stroke-width="3"/><path d="M24 106 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#5aa9ff" stroke-opacity=".5" stroke-width="2.5"/><circle cx="150" cy="40" r="11" fill="url(#hit)"/></svg>
+      <div style="font:400 60px/1 Playball" class="gold-t">Sink the Fleet</div><div class="rule" style="margin-top:10px">ALL HANDS ON DECK</div>`, "Sink the Fleet", "A tilting ship going down in blue waves, lounge-script name like Gin Rummy."),
+  ];
+  const mys = [
+    card("A", "h", `<svg width="150" height="150" viewBox="0 0 150 150" fill="none" stroke="url(#gd)" stroke-width="3.2" stroke-linecap="round"><circle cx="40" cy="44" r="20"/><circle cx="40" cy="44" r="8"/><path d="M58 52 L112 76 M92 67 l-4 10 M102 72 l-4 10"/><path d="M110 70 l26 -4 l10 18 l-14 30 l-26 -4 z" fill="rgba(226,192,127,.12)"/><text x="122" y="102" text-anchor="middle" font-family="Marcellus" font-size="20" fill="#f6dc9c" stroke="none">13</text><path d="M128 120 q4 8 0 14 q-4 -6 0 -14z" fill="url(#rd)" stroke="none"/></svg>
+      <div class="marc gold-t" style="font-size:56px;letter-spacing:.08em;margin-top:-6px">CHECK OUT</div><div class="rule">MURDER AT THE GRAND</div>`, "Check Out", "<span class='rec'>Recommended.</span> Room 13's key, one drop of red off the tag. Set in a 1920s grand hotel."),
+    card("K", "s", `<svg width="160" height="140" viewBox="0 0 160 140" fill="none" stroke="url(#gd)" stroke-width="3.2" stroke-linecap="round"><circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="32" stroke-width="1.2"/><path d="M96 90 L136 130"/><path d="M50 56 q16 -22 32 0 M54 64 q12 -14 24 0 M58 72 q8 -8 16 0" stroke="url(#rd)" stroke-width="2.6"/></svg>
+      <div style="font:400 74px/1 Playball;margin-top:-4px" class="gold-t">Foul Play</div><div class="rule" style="margin-top:12px">WHO · WHAT · WHERE</div>`, "Foul Play", "A detective's magnifier finding a red fingerprint. Script name."),
+    card("Q", "c", `<svg width="120" height="150" viewBox="0 0 120 150"><path d="M60 8 a36 36 0 0 1 22 64 l12 70 h-68 l12 -70 a36 36 0 0 1 22 -64z" fill="none" stroke="url(#gd)" stroke-width="3.5"/><path d="M36 64 h48 l-6 -10 h-36z M44 54 q0 -18 16 -18 q16 0 16 18" fill="#0b0b0c" stroke="#f6dc9c" stroke-width="2.4"/><path d="M38 140 q22 -46 44 0" fill="#0b0b0c" stroke="#f6dc9c" stroke-width="2.4"/><circle cx="60" cy="88" r="3" fill="url(#rd)"/></svg>
+      <div class="cinz gold-t" style="font-size:64px;letter-spacing:.12em;margin-top:4px">MOTIVE</div><div class="rule">SOMEONE IS LYING</div>`, "Motive", "A figure in a trilby framed in a keyhole."),
+  ];
+  const T = (l, s = 40, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const word = [
+    card("A", "d", `<div style="display:flex;gap:0">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div>
+      <div class="marc gold-t" style="font-size:60px;letter-spacing:.1em;margin-top:8px">SMITH</div><div class="rule">FORGE · SPELL · SCORE</div>`, "Wordsmith", "<span class='rec'>Recommended.</span> Ivory WORD tiles stamped over a gold SMITH, as if just forged."),
+    card("K", "h", `<svg width="250" height="80" viewBox="-10 0 250 80" style="overflow:visible">${[..."SPELL"].map((l, i) => { const a = (i - 2) * 9; return `<g transform="rotate(${a} 115 260) translate(94 6)"><rect width="42" height="42" rx="6" fill="url(#ivo)"/><text x="21" y="31" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#1b1610">${l}</text><text x="35" y="38" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="9" fill="#8a6a2a">${VAL[l]}</text></g>`; }).join("")}</svg>
+      <div class="cinz gold-t" style="font-size:42px;letter-spacing:.12em;margin-top:8px">SPELLBOUND</div><div class="rule" style="color:#ff8a9a">♥ ♣ ♦ ♠</div>`, "Spellbound", "SPELL tiles fanned out like a hand of cards, four suits underneath (the bonus squares)."),
+    card("Q", "s", `<div style="display:grid;grid-template-columns:repeat(6,40px);grid-template-rows:repeat(4,40px)">${(() => { const g = {}; [..."LETTER"].forEach((l, i) => g[`1,${i}`] = l); [..."PERFECT"].slice(0, 4).forEach((l, i) => g[`${i},4`] = l); return Array.from({ length: 24 }, (_, i) => { const k = `${Math.floor(i / 6)},${i % 6}`; return g[k] ? tile(g[k], 40) : "<div></div>"; }).join(""); })()}</div>
+      <div style="font:400 52px/1 Playball;margin-top:12px" class="gold-t">Letter Perfect</div>`, "Letter Perfect", "LETTER and PERF crossing like a real board, script name below."),
+  ];
+  return `<div class="felt green sheet">${defs}<h1>Three new Classic games · logo ideas</h1><p class="sub">Each in the Classic family: gold serif or script on the black card. Names are all original. Pick one per game (or mix a name with another look).</p>
+   <div class="row"><div class="lab"><b>Sea battle</b><span>Hide five sailing ships, take turns firing at a grid, first to sink the other fleet wins.</span></div>${sea.join("")}</div>
+   <div class="row"><div class="lab"><b>Murder mystery</b><span>A murder at a 1920s grand hotel. Work out who, with what, and in which room.</span></div>${mys.join("")}</div>
+   <div class="row"><div class="lab"><b>Word tiles</b><span>Build crossing words from your rack of letter tiles on a suit-marked board.</span></div>${word.join("")}</div></div>`;
+}
+
+
+/* ================= LOGOS ROUND 2 (Kevin 2026-12-06) ================= */
+// art-deco hotel key: quatrefoil bow, long shaft, stepped bit, diamond fob "13" with a drop of red
+const KEY = (w = 230) => `<svg width="${w}" height="${w * .6}" viewBox="0 0 230 138" fill="none" stroke="url(#gd)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <g transform="rotate(-10 115 46)">
+  <path d="M46 16 L76 46 L46 76 L16 46 Z" fill="rgba(226,192,127,.1)"/><path d="M46 26 L66 46 L46 66 L26 46 Z" stroke-width="1.6"/><circle cx="46" cy="46" r="8"/>
+  <path d="M76 46 H200 M88 39 V53 M96 39 V53" />
+  <path d="M200 46 V70 H192 V60 H184 V74 H176 V60 H168 V54" />
+ </g>
+ <circle cx="46" cy="88" r="6" stroke-width="2.2"/>
+ <g transform="translate(46 94)"><path d="M0 0 L18 12 L0 42 L-18 12 Z" fill="rgba(226,192,127,.12)"/><text y="22" text-anchor="middle" font-family="Marcellus" font-size="14" fill="#f6dc9c" stroke="none">13</text></g>
+ <path d="M46 138 q5 -8 0 -12 q-5 4 0 12z" fill="url(#rd)" stroke="none" transform="translate(0 4)"/>
+</svg>`;
+function logos2() {
+  const sea = [
+    card("A", "s", `<svg width="230" height="150" viewBox="0 0 230 150" fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M30 96 L200 96 L186 120 Q115 128 44 120 Z" fill="rgba(226,192,127,.12)"/><path d="M36 104 H194" stroke-width="1.5"/>
+      ${[60, 92, 124, 156].map((x) => `<rect x="${x}" y="99" width="8" height="5" fill="#f6dc9c" stroke="none"/>`).join("")}
+      <path d="M78 96 V18 M122 96 V10 M164 96 V28 M30 96 L22 80 M200 96 L218 84"/>
+      <path d="M62 30 Q78 24 94 30 L92 54 Q78 50 64 54 Z M60 60 Q78 54 96 60 L94 86 Q78 82 62 86 Z M104 22 Q122 16 140 22 L138 48 Q122 44 106 48 Z M102 54 Q122 48 142 54 L140 84 Q122 80 104 84 Z M148 38 Q164 33 180 38 L178 60 Q164 56 150 60 Z M150 64 Q164 60 178 64 L176 86 Q164 83 152 86 Z" fill="rgba(246,239,224,.08)"/>
+      <path d="M122 10 l14 4 l-14 4"/>
+      ${[56, 88, 120, 152].map((x, i) => `<g stroke="none"><circle cx="${x + 2}" cy="134" r="${6 + i % 2 * 2}" fill="#f6efe0" fill-opacity=".35"/><circle cx="${x + 12}" cy="138" r="5" fill="#f6efe0" fill-opacity=".25"/><path d="M${x + 4} 106 l-3 12 l7 -6z" fill="#ffb53a"/></g>`).join("")}
+      <path d="M8 128 q12 -6 24 0 t24 0 M180 130 q12 -6 24 0 t24 0" stroke="#5aa9ff" stroke-width="2"/></svg>
+      <div class="marc gold-t" style="font-size:54px;letter-spacing:.06em;margin-top:2px">BROADSIDE</div>`, "Broadside · side view", "The galleon side-on, sails up, every cannon firing at once. Gold Marcellus to match Chess."),
+    card("K", "c", `<svg width="190" height="190" viewBox="-95 -95 190 190" fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linecap="round">
+      <circle r="78"/><circle r="70" stroke-width="5" stroke-dasharray="2 5"/><circle r="56" stroke-width="1.5"/>
+      <g transform="rotate(-35)"><rect x="-70" y="-7" width="96" height="14" rx="6" fill="#0b0b0c"/><circle cx="-62" cy="0" r="9" fill="#0b0b0c"/><circle cx="26" cy="0" r="5"/></g>
+      <g transform="rotate(35)"><rect x="-26" y="-7" width="96" height="14" rx="6" fill="#0b0b0c"/><circle cx="62" cy="0" r="9" fill="#0b0b0c"/><circle cx="-26" cy="0" r="5"/></g>
+      <path d="M0 -40 V40 M-14 -30 H14 M-30 22 Q0 52 30 22 M-30 22 l-6 -8 M30 22 l6 -8" stroke-width="3.5"/><circle cx="0" cy="-46" r="7" stroke-width="3"/>
+      ${[0, 1, 2].map((i) => `<circle cx="${-14 + i * 14}" cy="66" r="5" fill="url(#gd)" stroke="none"/>`).join("")}</svg>
+      <div class="cinz gold-t" style="font-size:44px;letter-spacing:.1em;margin-top:2px">MAN O' WAR</div>`, "Man o' War", "A naval crest: rope ring, crossed cannons behind an anchor, three cannonballs. New name idea."),
+    card("Q", "d", `<svg width="200" height="140" viewBox="0 0 200 140"><g stroke="#e2c07f" stroke-opacity=".5" stroke-width="1">${Array.from({ length: 6 }, (_, i) => `<path d="M${20 + i * 32} 40 V136 M20 ${40 + i * 19.2} H180"/>`).join("")}</g>
+      <path d="M8 120 Q60 -20 150 70" fill="none" stroke="#f6dc9c" stroke-width="2.2" stroke-dasharray="3 7" stroke-linecap="round"/>
+      <circle cx="148" cy="70" r="11" fill="url(#hit)"/><g fill="#9fd0ff" opacity=".9"><path d="M134 66 l-8 -12 l12 6z M162 66 l8 -12 l-12 6z M148 56 l0 -14 l5 12z"/></g>
+      <circle cx="68" cy="98" r="7" fill="none" stroke="#f6efe0" stroke-width="2"/><circle cx="68" cy="98" r="3" fill="#f6efe0"/></svg>
+      <div style="font:700 74px/1 'Stardos Stencil';letter-spacing:.06em" class="gold-t">SALVO</div>`, "Salvo · stencil", "A cannonball arcing over the sea chart onto a red hit. Stencilled like a ship's crate."),
+  ];
+  const mot = [["Poiret One", "400", ".14em", 64, "Thin 1920s deco, very hotel lobby."], ["Limelight", "400", ".08em", 58, "Bold deco poster lettering, old cinema."], ["Bodoni Moda", "600", ".12em", 60, "High-contrast fashion serif, sharp and classy."], ["Italiana", "400", ".16em", 64, "Tall elegant serif, light and refined."]]
+    .map(([f, w, ls, fs, note], i) => card(["A", "K", "Q", "J"][i], ["h", "s", "c", "d"][i], `${KEY(220)}<div class="gold-t" style="font:${w} ${fs}px/1 '${f}';letter-spacing:${ls};margin-top:6px">MOTIVE</div>`, f, note));
+  const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const WT = `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div>`;
+  const smith = [["Abril Fatface", "400", ".06em", 66, "Chunky poster serif, feels stamped."], ["Cinzel Decorative", "700", ".06em", 54, "Engraved capitals with flourishes."], ["Playball", "400", "0", 78, "Lounge script, like Gin Rummy.", "Smith"], ["Rye", "400", ".04em", 58, "Blacksmith's forge, old-west iron."]]
+    .map(([f, w, ls, fs, note, txt], i) => card(["A", "K", "Q", "J"][i], ["d", "h", "s", "c"][i], `${WT}<div class="gold-t" style="font:${w} ${fs}px/1.1 '${f}';letter-spacing:${ls};margin-top:10px">${txt || "SMITH"}</div>`, f, note));
+  const row = (t, sub, cards) => `<div style="margin-bottom:34px"><div style="display:flex;align-items:baseline;gap:18px;margin-bottom:16px"><b style="font:400 32px Marcellus;color:var(--gold)">${t}</b><span style="font-size:16px;color:rgba(247,243,234,.65)">${sub}</span></div><div style="display:flex;gap:40px">${cards.join("")}</div></div>`;
+  return `<div class="felt green sheet">${defs}<h1>Logo ideas · round 2</h1><p class="sub">Three new sea battle looks, Motive with a new key in four fonts, and Wordsmith with no tagline in four fonts for SMITH.</p>
+   ${row("Sea battle", "three new concepts", sea)}${row("Motive", "new art-deco room key, four title fonts", mot)}${row("Wordsmith", "no tagline, four fonts for SMITH", smith)}</div>`;
+}
+
+/* ================= LOGOS ROUND 3 (Kevin 2026-12-06) ================= */
+const WAVES = (w = 150, gap = 16) => `<svg width="${w}" height="${gap * 2 + 14}" viewBox="0 0 ${w} ${gap * 2 + 14}" fill="none" stroke="url(#gd)" stroke-width="3" stroke-linecap="round">${[0, 1, 2].map((i) => { const x0 = 6 + (i % 2) * 10, n = Math.floor((w - 20) / 26); return `<path d="M${x0} ${7 + i * gap} ${Array.from({ length: n }, () => "q6.5 -6 13 0 t13 0").join(" ")}"/>`; }).join("")}</svg>`;
+// simple keys: round bow, straight shaft, two plain teeth
+const SKEY = (v, w = 190) => {
+  const bow = v === 2 ? `<path d="M34 10 L58 34 L34 58 L10 34 Z"/><circle cx="34" cy="34" r="7"/>` : `<circle cx="34" cy="34" r="22"/><circle cx="34" cy="34" r="${v === 3 ? 0 : 8}"/>`;
+  return `<svg width="${w}" height="${w * .36}" viewBox="0 0 190 68" fill="none" stroke="url(#gd)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${v === 3 ? "" : ""}>${v === 3 ? `<circle cx="34" cy="34" r="22" fill="url(#gd)" stroke="none"/><circle cx="34" cy="34" r="8" fill="#0b0b0c" stroke="none"/>` : bow}<path d="M${v === 2 ? 58 : 56} 34 H178 V52 M160 34 V48 M144 34 V44"/></svg>`;
+};
+function logos3() {
+  const bs = [
+    card("A", "s", `${WAVES(150)}<div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em">SIDE</div>`, "Broadside A", "Three gentle waves, BROAD over SIDE."),
+    card("K", "c", `${WAVES(110, 13)}<div class="marc gold-t" style="font-size:78px;line-height:.95;letter-spacing:.06em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:78px;line-height:.95;letter-spacing:.34em;padding-left:.34em">SIDE</div>`, "Broadside B", "Smaller waves, SIDE spaced out to the width of BROAD."),
+  ];
+  const mot = [];
+  [["Poiret One", "400", ".14em", 64], ["Limelight", "400", ".08em", 58]].forEach(([f, w, ls, fs], fi) => [1, 2, 3].forEach((k) => mot.push(card(["A", "K", "Q"][k - 1], ["h", "s", "c"][k - 1] , `${SKEY(k, 180)}<div class="gold-t" style="font:${w} ${fs}px/1 '${f}';letter-spacing:${ls};margin-top:22px">MOTIVE</div>`, `${f} · key ${k}`, [ "Plain round key, outline.", "Diamond head, to echo the deco font.", "Solid gold round head."][k - 1]))));
+  const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const ws = card("A", "d", `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div><div class="gold-t" style="font:700 54px/1.1 'Cinzel Decorative';letter-spacing:.06em;margin-top:10px">SMITH</div>`, "Wordsmith", "Your pick: Cinzel Decorative, no tagline.");
+  const row = (t, sub, cards) => `<div style="margin-bottom:30px"><div style="display:flex;align-items:baseline;gap:18px;margin-bottom:16px"><b style="font:400 32px Marcellus;color:var(--gold)">${t}</b><span style="font-size:16px;color:rgba(247,243,234,.65)">${sub}</span></div><div style="display:flex;gap:40px;flex-wrap:wrap">${cards.join("")}</div></div>`;
+  return `<div class="felt green sheet">${defs}<h1>Logo ideas · round 3</h1><p class="sub">Broadside stacked under three small waves, Motive with much simpler keys in the two deco fonts, and the Wordsmith pick.</p>
+   <div style="display:flex;gap:40px">${row("Broadside", "stacked, three waves", bs)}${row("Wordsmith", "chosen", [ws])}</div>
+   ${row("Motive · Poiret One", "thin deco, three simple keys", mot.slice(0, 3))}${row("Motive · Limelight", "bold deco, same keys", mot.slice(3))}</div>`;
+}
+
+// final picks (Kevin 2026-12-06): Broadside A, Wordsmith (Cinzel Decorative), Motive Limelight + diamond key. ?v=final[&export=1]
+function finals() {
+  const T = (l, s = 50, r = 0, y = 0) => `<div style="transform:rotate(${r}deg) translateY(${y}px)">${tile(l, s)}</div>`;
+  const c = [
+    card("A", "s", `${WAVES(150)}<div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em;margin-top:14px">BROAD</div><div class="marc gold-t" style="font-size:76px;line-height:.95;letter-spacing:.08em">SIDE</div>`, "Broadside", ""),
+    card("K", "h", `${SKEY(2, 180)}<div class="gold-t" style="font:400 58px/1 'Limelight';letter-spacing:.08em;margin-top:22px">MOTIVE</div>`, "Motive", ""),
+    card("Q", "d", `<div style="display:flex">${[..."WORD"].map((l, i) => T(l, 50, [-6, 3, -3, 5][i], [4, -2, 3, -3][i])).join("")}</div><div class="gold-t" style="font:700 54px/1.1 'Cinzel Decorative';letter-spacing:.06em;margin-top:10px">SMITH</div>`, "Wordsmith", ""),
+  ];
+  if (Q.has("export")) document.body.classList.add("export");
+  return `<style>body.export{background:transparent!important}.export .felt{background:none!important}.export .card{background:none;box-shadow:none}.export .face{background:none;overflow:visible}.export .idx,.export .nm,.export .nt,.export h1{display:none}.export .logo{padding:26px;box-sizing:content-box}</style><div class="felt green sheet"><h1>Final logos</h1><div style="display:flex;gap:40px">${c.join("")}</div></div>`;
+}
+const VIEWS = { final: finals, logos, logos2, logos3, "sea-tv": seaTV, "sea-phone": () => seaPhone("place"), "sea-phone2": () => seaPhone("fire"), "mys-tv": mysTV, "mys-phone": () => mysPhone("notes"), "mys-phone2": () => mysPhone("show"), "word-tv": wordTV, "word-phone": wordPhone };
+document.getElementById("out").innerHTML = defs + VIEWS[V]();
+document.fonts.ready.then(() => { document.querySelectorAll(".logo > div").forEach((d) => { let fs = parseFloat(getComputedStyle(d).fontSize), n = 0; d.style.whiteSpace = "nowrap"; while (d.scrollWidth > 245 && n++ < 60) { fs *= .95; d.style.fontSize = fs + "px"; } }); }).then(() => setTimeout(() => document.body.dataset.ready = "1", 300));
+</script></body></html>
