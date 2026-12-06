@@ -252,7 +252,11 @@ export function askChoice(container, q, { meta = "", big = false, options } = {}
 export function nextButton(container, label = "Next") {
   return new Promise((resolve) => {
     const b = h("button", { class: "btn", onclick: () => resolve() }, label);
-    container.append(h("div", { class: "btn-row" }, b));
+    const row = h("div", { class: "btn-row" }, b);
+    // Kevin 2026-12-06: Next sits with the answers, on the same line as the "Correct!" note, not stranded below the picture.
+    const fbs = container.querySelectorAll(".feedback"), fb = fbs[fbs.length - 1];
+    if (fb && fb.parentElement) { const line = h("div", { class: "fb-next" }); fb.before(line); line.append(fb, row); }
+    else container.append(row);
     b.focus({ preventScroll: true });
   });
 }

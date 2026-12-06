@@ -98,18 +98,21 @@ export default async function play(root, game) {
   for (let i = 0; i < artists.length && life.alive; i++) {
     ui.hud("Round", `3 · ${i + 1} of 3`);
     const ar = artists[i];
-    const list = h("ol", { class: "clues" });
+    // Kevin 2026-12-06: the clues are three fact cards side by side, face down until they're revealed.
+    const slots = ar.clues.map((_, k) => h("li", { class: "clue-card down" }, h("span", { class: "clue-no" }, `Fact ${k + 1}`), h("p", {}, "?")));
+    const list = h("ol", { class: "clues clue-cards" }, slots);
     const stage = h("div");
     const worth = h("div", { class: "meta" });
     const bar = timerBar();
-    const panel = h("div", { class: "panel" }, bar.el, worth, list, stage);
+    const panel = h("div", { class: "panel sc-who" }, bar.el, worth, list, stage);
     ui.body.replaceChildren(panel);
     let shown = 0;
     const showClue = () => {
       if (shown >= ar.clues.length) return;
-      list.append(h("li", {}, ar.clues[shown++]));
+      reveal(shown++);
       worth.textContent = `Who's That? · worth ${[60, 40, 20][shown - 1]}`;
     };
+    function reveal(k) { const c = slots[k]; c.classList.remove("down"); c.classList.add("up"); c.querySelector("p").textContent = ar.clues[k]; }
     showClue();
     let endRound;
     const until = new Promise((r) => (endRound = r));
@@ -126,7 +129,7 @@ export default async function play(root, game) {
     t.stop();
     if (!life.alive) return;
     // Reveal any clues they didn't need so they learn something.
-    while (shown < ar.clues.length) list.append(h("li", {}, ar.clues[shown++]));
+    while (shown < ar.clues.length) reveal(shown++);
     await after(stage, panel, res, award(res, 2, (p) => [60, 40, 20][(cluesAt.get(p.id) || 3) - 1]), 2200);
   }
   if (!life.alive) return;
