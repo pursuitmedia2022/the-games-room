@@ -101,3 +101,5 @@ body.has-rail main .meta, body.has-rail .ladder::before { font: var(--rail-font)
 /* card and casino tables are taller, so their rail is a slimmer strip along the very bottom */
 body.tablegame { --rail-h: clamp(100px, 13vh, 150px); }
 body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bottom: 22%; }
+/* Kevin 2026-12-06: with the round/score on the rail, the leaderboard sits vertically centred on the right */
+@media (min-width: 901px) { body.has-rail .ladder { justify-content: center; } }
