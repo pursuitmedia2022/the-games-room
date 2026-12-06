@@ -23,7 +23,7 @@ const SUIT_PATH = {
 export const SUIT_TINT = { s: { bg: "#d9d8dc", ic: "#8a8a94", tx: "#2b2b33" }, h: { bg: "#f3d3d5", ic: "#de8790", tx: "#7c2430" }, c: { bg: "#d2e6d7", ic: "#7fb38e", tx: "#24553a" }, d: { bg: "#d3dff0", ic: "#7f9fd0", tx: "#24406f" } };
 const CODE_Y = { s: 62, h: 58, c: 65, d: 61 };
 /** A bonus square's suit with its code (2W, 3L...) written inside, as an SVG string. */
-export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="${SUIT_TINT[b].ic}"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="${SUIT_TINT[b].tx}">${BONUS_CODE[b]}</text></svg>`;
+export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="${SUIT_TINT[b].ic}" fill-opacity=".65"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="${SUIT_TINT[b].tx}">${BONUS_CODE[b]}</text></svg>`;
 
 export function bonusAt(i) {
   const r = Math.floor(i / N), c = i % N, dr = Math.abs(r - 7), dc = Math.abs(c - 7), d = dr + dc;
