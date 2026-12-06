@@ -53,6 +53,7 @@ body { margin: 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; backgrou
 .rec { color: #f6dc9c; }
 .marc { font-family: Marcellus, serif; } .cinz { font-family: Cinzel, serif; font-weight: 800; }
 .plum { --f1: #6a3aa0; --f2: #3d1f62; --f3: #150824; }
+.mob { --f1: #1f6a48; --f2: #0f4029; --f3: #031a0f; }
 .teal { --f1: #136a6a; --f2: #0b4646; --f3: #031c1c; }
 .slot { width: 104px; height: 146px; border-radius: 12px; border: 2px dashed rgba(226,192,127,.35); display: grid; place-items: center; position: relative; flex: none; }
 .slot .pw { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font: 700 9.5px "Open Sans"; letter-spacing: .22em; color: rgba(226,192,127,.75); }
@@ -97,11 +98,18 @@ const IC = {
   peep: `<rect x="18" y="10" width="64" height="82" rx="4"/><rect x="34" y="28" width="32" height="12" rx="2"/><path d="M40 34 H60"/><circle cx="70" cy="58" r="3"/><path d="M18 76 H82"/>`,
   fan: `<path d="M50 84 L14 40 C30 22 70 22 86 40 Z"/><path d="M50 84 L30 30 M50 84 L50 26 M50 84 L70 30"/><circle cx="50" cy="84" r="4"/>`,
   key: `<circle cx="30" cy="50" r="16"/><circle cx="30" cy="50" r="6"/><path d="M46 50 H88 M78 50 V62 M68 50 V60"/>`,
+  rose: `<path d="M50 50 C36 50 30 40 34 30 C38 22 46 22 50 26 C54 22 62 22 66 30 C70 40 64 50 50 50 Z"/><path d="M42 32 C46 38 54 38 58 32 M50 26 V36"/><path d="M50 50 V90 M50 68 C40 60 30 62 26 70 C36 74 44 72 50 68 M50 78 C58 72 68 72 72 78"/>`,
+  reel: `<circle cx="28" cy="38" r="18"/><circle cx="72" cy="38" r="18"/><circle cx="28" cy="38" r="5"/><circle cx="72" cy="38" r="5"/><path d="M28 20 V26 M28 50 V56 M10 38 H16 M40 38 H46 M72 20 V26 M72 50 V56 M54 38 H60 M84 38 H90"/><path d="M14 50 L34 74 H66 L86 50"/><rect x="12" y="74" width="76" height="12" rx="3"/>`,
+  badge: `<path d="M50 10 L59 28 L79 26 L71 44 L84 60 L64 64 L58 84 L50 72 L42 84 L36 64 L16 60 L29 44 L21 26 L41 28 Z"/><circle cx="50" cy="48" r="11"/>`,
+  insider: `<path d="M20 40 H80 M28 40 C28 22 36 14 50 14 C64 14 72 22 72 40 M36 26 C44 22 56 22 64 26"/><path d="M12 40 C12 47 88 47 88 40"/><path d="M50 54 L55 62 L64 61 L60 69 L66 76 L56 77 L50 86 L44 77 L34 76 L40 69 L36 61 L45 62 Z"/>`,
+  binoc: `<circle cx="30" cy="62" r="16"/><circle cx="70" cy="62" r="16"/><path d="M18 52 L28 24 H42 L46 52 M82 52 L72 24 H58 L54 52 M42 40 H58"/>`,
+  ledger: `<path d="M20 16 H74 C78 16 80 18 80 22 V86 H26 C22 86 20 84 20 80 Z"/><path d="M30 16 V86 M40 32 H70 M40 44 H70 M40 56 H62"/>`,
+  car: `<path d="M8 66 V54 L22 50 L34 32 H64 L76 50 L92 54 V66 Z"/><circle cx="28" cy="68" r="9"/><circle cx="72" cy="68" r="9"/><path d="M40 34 V50 M56 32 V50 M22 50 H76"/>`,
 };
 const icon = (k, sz = 40, sw = 3.5, col = GOLD) => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 
 /* deal cards: black face, gold border; Lockdown = blue tint + shield, Breach = red tint + vault dial */
-const KIND = { lock: ["LOCKDOWN", "shield", "#5aa8ff", "rgba(37,99,212,.28)"], breach: ["BREACH", "vault", "#ff6b6b", "rgba(212,42,42,.3)"] };
+const KIND = { lock: ["BUSINESS", "rose", "#ff6b6b", "rgba(212,42,42,.3)"], breach: ["EVIDENCE", "reel", "#5aa8ff", "rgba(37,99,212,.3)"] };
 const dcard = (k, w = 104, { lit = false, dim = false, burn = false } = {}) => { const [t, ic, c, bg] = KIND[k]; return `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .1}px;padding:${w * .03}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 10px 18px #0008${lit ? ",0 0 0 3px #f6dc9c,0 0 24px #f6dc9c99" : ""};flex:none;${dim ? "opacity:.35;" : ""}position:relative${burn ? ";transform:rotate(-8deg) translateY(10px)" : ""}">
  <div style="width:100%;height:100%;border-radius:${w * .075}px;background:radial-gradient(120% 90% at 50% 35%, ${bg}, transparent 70%), radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c);display:grid;place-items:center;align-content:center;gap:${w * .07}px">${icon(ic, w * .5, 3.2, c)}<div style="font:800 ${w * .095}px 'Open Sans';letter-spacing:.2em;color:${c};padding-left:.2em">${t}</div></div>
  ${burn ? `<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="tag red" style="background:#1a0608;font-size:${w * .1}px">BURN</div></div>` : ""}</div>`; };
@@ -123,70 +131,76 @@ function logos() {
 function tv() {
   const players = ["Ann", "Bea", "Cal", "Dev", "Eve", "Finn", "Gus"];
   const votes = { Ann: "y", Bea: "y", Cal: "n", Dev: "y", Eve: "n", Finn: "y", Gus: "" };
-  const lockPw = ["", "", "", "", ""], brPw = [["", ""], ["", ""], ["camera", "CAMERAS"], ["file", "BACKGROUND<br>CHECK"], ["door", "SHOW THE<br>DOOR"], ["vault", "VAULT<br>CRACKED"]];
+  const lockPw = ["", "", "", "", ""], brPw = [["", ""], ["", ""], ["binoc", "STAKEOUT"], ["ledger", "CHECK THE<br>BOOKS"], ["car", "TAKE A<br>RIDE"], ["badge", "RAIDED"]];
   const track = (title, sub, n, filled, kind, pw) => `<div style="display:flex;align-items:center;gap:22px"><div style="width:150px"><div class="print" style="color:${KIND[kind][2]}">${title}</div><div style="margin-top:6px;font-size:13px;color:rgba(247,243,234,.6);line-height:1.35">${sub}</div></div>
    <div style="display:flex;gap:14px">${Array.from({ length: n }, (_, i) => i < filled ? dcard(kind, 104, { lit: kind === "breach" && i === filled - 1 }) : `<div class="slot">${pw[i] && pw[i][0] ? icon(pw[i][0], 44, 3, "rgba(226,192,127,.6)") + `<div class="pw">${pw[i][1]}</div>` : `<span style="font:700 26px Montserrat;color:rgba(226,192,127,.25)">${i + 1}</span>`}</div>`).join("")}</div></div>`;
   const left = `<div style="position:absolute;left:70px;top:150px">
-   ${track("LOCKDOWN", "5 locks down the casino. House wins.", 5, 2, "lock", lockPw.map(() => null))}
+   ${track("BUSINESS", "5 jobs pulled off. The Family wins.", 5, 2, "lock", lockPw.map(() => null))}
    <div style="height:40px"></div>
-   ${track("BREACH", "6 cracks the vault. Crew wins.", 6, 3, "breach", brPw)}
-   <div style="display:flex;align-items:center;gap:22px;margin-top:30px"><div style="width:150px" class="print">NO DEAL</div>
-    <div style="display:flex;align-items:center;gap:18px">${[1, 2, 3].map((i) => `<div style="width:40px;height:40px;border-radius:50%;border:2px solid ${i === 1 ? "#f6dc9c" : "rgba(226,192,127,.4)"};background:${i === 1 ? "radial-gradient(#f6dc9c,#a8803f)" : "transparent"}"></div>`).join("")}<span style="font-size:14px;color:rgba(247,243,234,.6);margin-left:6px">3 failed deals in a row and the top card plays itself</span></div></div>
-   <div style="margin-top:22px;margin-left:172px;font-size:14px;color:#ff9a9a;display:flex;gap:10px;align-items:center">${icon("boss", 26, 4, "#ff9a9a")} Three Breach cards are down. If the Mastermind is now made Dealer, the Crew wins.</div></div>`;
+   ${track("EVIDENCE", "6 and the Feds raid the club. The Rats win.", 6, 3, "breach", brPw)}
+   <div style="display:flex;align-items:center;gap:22px;margin-top:30px"><div style="width:150px" class="print">NO TRUST</div>
+    <div style="display:flex;align-items:center;gap:18px">${[1, 2, 3].map((i) => `<div style="width:40px;height:40px;border-radius:50%;border:2px solid ${i === 1 ? "#f6dc9c" : "rgba(226,192,127,.4)"};background:${i === 1 ? "radial-gradient(#f6dc9c,#a8803f)" : "transparent"}"></div>`).join("")}<span style="font-size:14px;color:rgba(247,243,234,.6);margin-left:6px">3 failed votes in a row and the top card plays itself</span></div></div>
+   <div style="margin-top:22px;margin-left:172px;font-size:14px;color:#8dc4ff;display:flex;gap:10px;align-items:center">${icon("insider", 26, 4, "#8dc4ff")} Three Evidence cards are down. If the Inside Man is made Right Hand, the Rats win.</div></div>`;
   const deck = `<div style="position:absolute;left:1000px;top:150px;display:flex;gap:30px;align-items:flex-end">
-   <div style="text-align:center"><div style="position:relative;width:88px;height:123px">${[2, 1, 0].map((i) => `<div style="position:absolute;left:${i * 4}px;top:${-i * 4}px">${backCard(80)}</div>`).join("")}</div><div class="print" style="margin-top:12px;font-size:11px">SHOE · 9</div></div>
+   <div style="text-align:center"><div style="position:relative;width:88px;height:123px">${[2, 1, 0].map((i) => `<div style="position:absolute;left:${i * 4}px;top:${-i * 4}px">${backCard(80)}</div>`).join("")}</div><div class="print" style="margin-top:12px;font-size:11px">DECK · 9</div></div>
    <div style="text-align:center"><div style="width:84px;height:118px;border:2px dashed rgba(226,192,127,.35);border-radius:9px;display:grid;place-items:center;color:rgba(226,192,127,.5);font:700 22px Montserrat">4</div><div class="print" style="margin-top:12px;font-size:11px">BURNED</div></div></div>`;
-  const seat = (n) => { const v = votes[n]; const role = n === "Ann" ? `<span class="tag" style="margin-left:8px">PIT BOSS</span>` : n === "Dev" ? `<span class="tag" style="margin-left:8px">DEALER?</span>` : ""; const vv = v ? `<span style="margin-left:auto;padding-left:14px;font:800 20px 'Open Sans';color:var(--gold)">✓</span>` : `<span style="margin-left:auto;padding-left:14px;font-size:13px;color:rgba(247,243,234,.45)">voting…</span>`; return cap(n, role + vv, "sm" + (n === "Ann" || n === "Dev" ? " on" : "")); };
+  const seat = (n) => { const v = votes[n]; const role = n === "Ann" ? `<span class="tag" style="margin-left:8px">BOSS</span>` : n === "Dev" ? `<span class="tag" style="margin-left:8px">RIGHT HAND?</span>` : ""; const vv = v ? `<span style="margin-left:auto;padding-left:14px;font:800 20px 'Open Sans';color:var(--gold)">✓</span>` : `<span style="margin-left:auto;padding-left:14px;font-size:13px;color:rgba(247,243,234,.45)">voting…</span>`; return cap(n, role + vv, "sm" + (n === "Ann" || n === "Dev" ? " on" : "")); };
   const right = `<div style="position:absolute;left:1000px;top:400px;width:560px"><div class="print" style="margin-bottom:12px">THE TABLE</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">${players.map((n) => `<div style="display:flex">${seat(n).replace('class="cap sm', 'style="width:100%" class="cap sm')}</div>`).join("")}</div></div>`;
-  return `<div class="felt plum tv">${hdr("THE INSIDE JOB")}${left}${deck}${right}
+  return `<div class="felt mob tv">${hdr("THE INSIDE JOB")}${left}${deck}${right}
    ${rail("ROUND 6", `${railCap("ANN PICKED DEV · VOTE NOW")}`, timer(12))}</div>`;
 }
 
 /* ================= PHONES ================= */
-const ph = (body, title = "THE INSIDE JOB") => `<div class="felt plum phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">${title}</div>${body}</div>`;
+const ph = (body, title = "THE INSIDE JOB") => `<div class="felt mob phone"><div style="position:absolute;left:0;right:0;top:22px;text-align:center" class="print">${title}</div>${body}</div>`;
 const roleCard = (ic, t, c, w = 230) => `<div style="width:${w}px;height:${w * 1.4}px;border-radius:${w * .08}px;padding:${w * .025}px;background:linear-gradient(160deg,#f6dc9c,#a8803f 40%,#f2d58e 60%,#9b7434);box-shadow:0 14px 26px #000a"><div style="width:100%;height:100%;border-radius:${w * .06}px;background:radial-gradient(120% 90% at 50% 35%, ${c}44, transparent 70%), radial-gradient(120% 90% at 50% 40%, #1b1a1c, #0b0b0c);display:grid;place-items:center;align-content:center;gap:18px"><div style="font:700 11px 'Open Sans';letter-spacing:.4em;color:${GOLD};padding-left:.4em">YOU ARE</div>${icon(ic, w * .48, 2.6, c)}<div style="font:400 30px Marcellus;color:#f6dc9c;text-align:center;line-height:1.1">${t}</div></div></div>`;
 function phRole() {
-  return ph(`<div style="position:absolute;left:0;right:0;top:64px;display:flex;justify-content:center">${roleCard("boss", "The<br>Mastermind", "#ff6b6b")}</div>
-   <div style="position:absolute;left:28px;right:28px;top:450px;text-align:center;font-size:15px;line-height:1.45;color:rgba(247,243,234,.8)">You're on the <b style="color:#ff8d8d">Crew</b>. Get made Dealer once three Breach cards are down, or crack the vault with six.</div>
-   <div style="position:absolute;left:28px;right:28px;top:540px"><div class="print" style="font-size:11px;text-align:center;margin-bottom:10px">YOUR CREW</div><div style="display:flex;justify-content:center;gap:10px">${cap("Cal", "", "sm")}${cap("Finn", "", "sm")}</div></div>
+  return ph(`<div style="position:absolute;left:0;right:0;top:64px;display:flex;justify-content:center">${roleCard("insider", "The<br>Inside Man", "#5aa8ff")}</div>
+   <div style="position:absolute;left:28px;right:28px;top:450px;text-align:center;font-size:15px;line-height:1.45;color:rgba(247,243,234,.8)">You're an undercover cop. Get made <b style="color:#8dc4ff">Right Hand</b> once three Evidence cards are down, or get six on the table.</div>
+   <div style="position:absolute;left:28px;right:28px;top:540px"><div class="print" style="font-size:11px;text-align:center;margin-bottom:10px">YOUR FELLOW RATS</div><div style="display:flex;justify-content:center;gap:10px">${cap("Cal", "", "sm")}${cap("Finn", "", "sm")}</div></div>
    <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn line" style="width:100%;height:56px;font-size:15px">Hold to peek</div></div>`);
 }
 function phVote() {
   const big = (t, c, sub, on) => `<div style="flex:1;height:250px;border-radius:24px;border:2px solid ${on ? "#f6dc9c" : "rgba(226,192,127,.6)"};${on ? "box-shadow:0 0 0 3px rgba(246,220,156,.2),0 0 22px rgba(246,220,156,.35);" : ""}background:rgba(14,14,16,.5);display:grid;place-items:center;align-content:center;gap:14px">${`<svg width="96" height="96" viewBox="-50 -50 100 100"><circle r="49" fill="${c}"/>${Array.from({ length: 8 }, (_, i) => `<rect x="-6" y="-49" width="12" height="15" rx="2" fill="#fff" transform="rotate(${i * 45 + 22.5})"/>`).join("")}<circle r="31" fill="${c}" stroke="rgba(255,255,255,.85)" stroke-width="2.5" stroke-dasharray="5 4"/><text y="13" text-anchor="middle" font-family="Noto Sans Symbols 2" font-size="36" fill="#fff">${sub}</text></svg>`}<div style="font:800 17px 'Open Sans';letter-spacing:.2em;color:#fff">${t}</div></div>`;
-  return ph(`<div style="position:absolute;left:24px;right:24px;top:70px;text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${cap("Ann", `<span class="tag" style="margin-left:6px">PIT BOSS</span>`, "sm")}</div>
-    <div style="margin:18px 0 14px;font:400 26px/1.25 Marcellus" class="gold-t">wants Dev as Dealer</div>${cap("Dev", "", "")}</div>
-   <div style="position:absolute;left:24px;right:24px;top:330px;display:flex;gap:14px">${big("DEAL", "#16a34a", "✓", true)}${big("NO DEAL", "#d42a2a", "✗", false)}</div>
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:70px;text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:10px">${cap("Ann", `<span class="tag" style="margin-left:6px">BOSS</span>`, "sm")}</div>
+    <div style="margin:18px 0 14px;font:400 26px/1.25 Marcellus" class="gold-t">wants Dev as Right Hand</div>${cap("Dev", "", "")}</div>
+   <div style="position:absolute;left:24px;right:24px;top:330px;display:flex;gap:14px">${big("TRUST", "#16a34a", "✓", true)}${big("NO TRUST", "#d42a2a", "✗", false)}</div>
    <div style="position:absolute;left:24px;right:24px;top:612px;text-align:center;font-size:14px;color:rgba(247,243,234,.65);line-height:1.45">Votes flip over on the TV together. Change your mind until the timer runs out.</div>
-   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Lock in Deal</div></div>`);
+   <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Lock in Trust</div></div>`);
 }
 function phBoss() {
-  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE PIT BOSS</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Burn one card.<br>Pass two to Dev.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Only you see these three.</div></div>
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE BOSS</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Burn one card.<br>Pass two to Dev.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Only you see these three.</div></div>
    <div style="position:absolute;left:0;right:0;top:268px;display:flex;justify-content:center;gap:18px;align-items:flex-start;padding-left:10px">${dcard("lock", 104, { burn: true })}${dcard("breach", 104, { lit: true })}${dcard("breach", 104, { lit: true })}</div>
    <div style="position:absolute;left:24px;right:24px;top:470px;text-align:center;font-size:14px;color:rgba(247,243,234,.65)">Tap a card to burn it. Swipe up on the pair to pass.</div>
-   <div style="position:absolute;left:24px;right:24px;top:540px;display:flex;justify-content:center">${cap("Dev", `<span class="tag" style="margin-left:6px">DEALER</span>`, "")}</div>
+   <div style="position:absolute;left:24px;right:24px;top:540px;display:flex;justify-content:center">${cap("Dev", `<span class="tag" style="margin-left:6px">RIGHT HAND</span>`, "")}</div>
    <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Pass two to Dev</div></div>`);
 }
 function phDealer() {
-  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE DEALER</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Play one card<br>onto the table.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Ann passed you these. The other is burned.</div></div>
-   <div style="position:absolute;left:0;right:0;top:262px;display:flex;justify-content:center;gap:22px">${dcard("lock", 140)}${dcard("breach", 140, { lit: true })}</div>
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><span class="tag">YOU'RE THE RIGHT HAND</span><div style="margin-top:16px;font:400 26px/1.25 Marcellus" class="gold-t">Play one card<br>onto the table.</div><div style="margin-top:10px;font-size:14px;color:rgba(247,243,234,.65)">Ann passed you these. The other is burned.</div></div>
+   <div style="position:absolute;left:0;right:0;top:262px;display:flex;justify-content:center;gap:22px">${dcard("lock", 140, { lit: true })}${dcard("breach", 140)}</div>
    <div style="position:absolute;left:24px;right:24px;top:500px;text-align:center;font-size:14px;color:rgba(247,243,234,.65)">Drag a card up to play it.</div>
-   <div style="position:absolute;left:24px;right:24px;top:560px;padding:14px 16px;border:1.5px solid rgba(226,192,127,.5);border-radius:18px;display:flex;gap:14px;align-items:center">${icon("fold", 44, 3.5)}<div style="font-size:13.5px;line-height:1.4;color:rgba(247,243,234,.8)"><b style="color:#f6dc9c">Fold</b> unlocks after five Breach cards. Ask the Pit Boss to throw both away.</div></div>
-   <div style="position:absolute;left:24px;right:24px;bottom:34px;display:flex;gap:10px"><div class="btn line" style="flex:1;height:58px;font-size:14px;opacity:.4">Fold</div><div class="btn gold" style="flex:2;height:58px;font-size:15px">Play Breach</div></div>`);
+   <div style="position:absolute;left:24px;right:24px;top:560px;padding:14px 16px;border:1.5px solid rgba(226,192,127,.5);border-radius:18px;display:flex;gap:14px;align-items:center">${icon("fold", 44, 3.5)}<div style="font-size:13.5px;line-height:1.4;color:rgba(247,243,234,.8)"><b style="color:#f6dc9c">Walk Away</b> unlocks after five Evidence cards. Ask the Boss to bin both.</div></div>
+   <div style="position:absolute;left:24px;right:24px;bottom:34px;display:flex;gap:10px"><div class="btn line" style="flex:1;height:58px;font-size:12px;letter-spacing:.08em;white-space:nowrap;opacity:.4">Walk away</div><div class="btn gold" style="flex:2;height:58px;font-size:15px">Play Business</div></div>`);
 }
 function phPower() {
   const seats = ["Bea", "Cal", "Eve", "Finn", "Gus"];
-  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><div style="display:flex;justify-content:center">${icon("file", 70, 3)}</div><div class="print" style="margin-top:10px">BACKGROUND CHECK</div><div style="margin-top:14px;font:400 24px/1.25 Marcellus" class="gold-t">Pick one player.<br>See which side they're on.</div></div>
+  return ph(`<div style="position:absolute;left:24px;right:24px;top:62px;text-align:center"><div style="display:flex;justify-content:center">${icon("ledger", 70, 3)}</div><div class="print" style="margin-top:10px">CHECK THE BOOKS</div><div style="margin-top:14px;font:400 24px/1.25 Marcellus" class="gold-t">Pick one player.<br>See which side they're on.</div></div>
    <div style="position:absolute;left:24px;right:24px;top:300px;display:grid;gap:10px">${seats.map((n) => cap(n, "", n === "Eve" ? "on" : "").replace('class="cap', 'style="width:100%" class="cap')).join("")}</div>
    <div style="position:absolute;left:24px;right:24px;bottom:34px"><div class="btn gold" style="width:100%;height:58px;font-size:17px">Check Eve</div></div>`);
 }
 function phones() {
   const lab = (t, s) => `<div style="margin-top:14px;text-align:center"><div class="nm">${t}</div><div class="nt" style="margin:6px auto 0;max-width:330px">${s}</div></div>`;
   const frame = (h, t, s) => `<div><div style="border-radius:34px;overflow:hidden;border:3px solid #2a2530;box-shadow:0 20px 40px #000a">${h}</div>${lab(t, s)}</div>`;
-  return `<div class="felt plum" style="width:2200px;padding:40px 50px 40px"><div class="sheet" style="width:auto;padding:0 0 24px"><h1>The Inside Job · phone screens</h1><p class="sub">Everything secret lives on the phone. The TV only ever shows what everyone is allowed to see.</p></div>
-   <div style="display:flex;gap:36px">${frame(phRole(), "1 · Secret role", "Hold to peek so nobody sees over your shoulder. Crew see each other.")}${frame(phVote(), "2 · Vote", "Everyone votes Deal or No Deal on the Pit Boss's pick.")}${frame(phBoss(), "3 · Pit Boss", "Sees three cards, burns one, passes two.")}${frame(phDealer(), "4 · Dealer", "Plays one of the two. Fold comes in late game.")}${frame(phPower(), "5 · Powers", "Breach cards unlock powers for the Pit Boss.")}</div></div>`;
+  return `<div class="felt mob" style="width:2200px;padding:40px 50px 40px"><div class="sheet" style="width:auto;padding:0 0 24px"><h1>The Inside Job · phone screens</h1><p class="sub">Everything secret lives on the phone. The TV only ever shows what everyone is allowed to see.</p></div>
+   <div style="display:flex;gap:36px">${frame(phRole(), "1 · Secret role", "Hold to peek so nobody sees over your shoulder. The Rats know each other.")}${frame(phVote(), "2 · Vote", "Everyone votes Trust or No Trust on the Boss's pick.")}${frame(phBoss(), "3 · Boss", "Sees three cards, burns one, passes two.")}${frame(phDealer(), "4 · Right Hand", "Plays one of the two. Walk Away comes in late.")}${frame(phPower(), "5 · Powers", "Evidence cards unlock powers for the Boss.")}</div></div>`;
 }
 
-const R = { logos, tv, phones, "ph-role": phRole, "ph-vote": phVote, "ph-boss": phBoss, "ph-dealer": phDealer, "ph-power": phPower };
+function logos2() {
+  const v = (dial, gap, jy = 0) => `<div style="display:grid;justify-items:center"><div style="font:700 14px 'Open Sans';letter-spacing:.5em;color:${GOLD};padding-left:.5em">THE</div><div class="gold-t" style="font:900 82px/1 'Big Shoulders Display';letter-spacing:.06em;padding-left:.06em;margin-top:8px">INSIDE</div><div style="display:flex;align-items:center;margin-top:${(dial - 96) / -4 + 2}px"><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-right:${gap}px">J</span><svg width="${dial}" height="${dial}" viewBox="0 0 100 100" fill="none" stroke="url(#gd)" stroke-width="${5.5 * 74 / dial + .4}" stroke-linecap="round">${IC.vault}</svg><span class="gold-t" style="font:900 96px/1 'Big Shoulders Display';margin-left:${gap}px">B</span></div></div>`;
+  return `<div class="felt mob sheet"><h1>The Inside Job · logo 1B, bigger dial</h1><p class="sub">The safe dial is bigger and J and B are pulled in to it. Three sizes.</p>
+  <div style="display:flex;gap:44px;margin-top:10px">${lcard(v(74, 6), "Before", "Last round's 1B")}${lcard(v(100, 0), "A · Bigger", "Dial a little taller than the letters", false)}${lcard(v(118, -4), "B · Bigger still", "Dial well above the letters, J and B tucked in", true)}${lcard(v(136, -10), "C · Biggest", "Dial dominates, letters just touch the ring")}</div></div>`;
+}
+
+const R = { logos, logos2, tv, phones, "ph-role": phRole, "ph-vote": phVote, "ph-boss": phBoss, "ph-dealer": phDealer, "ph-power": phPower };
 document.getElementById("out").innerHTML = defs + R[V]();
 document.fonts.ready.then(() => document.body.dataset.ready = 1);
 </script></body></html>
