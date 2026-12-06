@@ -218,7 +218,7 @@ export const QUESTIONS = {
     { q: "Who co-founded Facebook in 2004?", a: "Mark Zuckerberg", w: ["Jeff Bezos", "Jack Dorsey", "Larry Page"], d: 1 },
     { q: "Which company was founded by Larry Page and Sergey Brin?", a: "Google", w: ["Yahoo", "Microsoft", "Apple"], d: 1 },
     { q: "Which Australian design website was co-founded by Melanie Perkins?", a: "Canva", w: ["Atlassian", "Afterpay", "Airtasker"], d: 1 },
-    { q: "Which Australian science agency developed a key part of Wi-Fi?", a: "CSIRO", w: ["ANSTO", "The Bureau of Meteorology", "Geoscience Australia"], d: 2 },
+    { q: "In Australian slang, what is a 'bludger'?", a: "Someone who avoids work", w: ["A heavy downpour", "A cricket bat", "A sheep shearer"], d: 1 },
     { q: "What is a sausage sizzle sausage traditionally served on?", a: "A slice of white bread", w: ["A bread roll", "A hot dog bun", "Damper"], d: 1 },
     { q: "On which day of the week are Australian federal elections held?", a: "Saturday", w: ["Sunday", "Monday", "Friday"], d: 1 },
     { q: "Who designed the Aboriginal flag?", a: "Harold Thomas", w: ["Bernard Namok", "Albert Namatjira", "Charles Perkins"], d: 2 },
