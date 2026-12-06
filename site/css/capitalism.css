@@ -303,3 +303,64 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-board.zoomed .cap-center { opacity: 0; }
 .cap-stack .cap-side { max-height: var(--sideh, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 .cap-stack .cap-acts .tg-actions { overflow: visible; }
+.cap-board.cam-on { overflow: hidden; border-radius: 8px; }
+
+/* Phone portrait, under the board (Kevin: "it's all crammed"): turn + dice on one line, buttons two to a row,
+   players as small capsules three to a row (no NET WORTH label), one compact news line. */
+.cap-stack .cap-side { gap: 8px; }
+.cap-stack .cap-side > .cap-lbl { display: none; }
+.cap-stack .cap-turn { min-height: 34px; padding: 0 2px; }
+.cap-stack .cap-turn .cap-cap { font-size: 12px; letter-spacing: .2em; }
+.cap-stack .cap-dice { gap: 6px; } .cap-stack .cap-dice svg { width: 30px; height: 30px; }
+.cap-stack .cap-acts .tg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
+.cap-stack .cap-acts .tg-actions > * { grid-column: 1 / -1; }
+.cap-stack .cap-acts .tg-actions:has(> .tg-btn:not(.cap-hidden) ~ .tg-btn:not(.cap-hidden)) > .tg-btn { grid-column: auto; }
+.cap-stack .cap-acts .tg-btn { font-size: 12px; padding: 11px 6px; letter-spacing: .08em; line-height: 1.25; }
+.cap-stack .cap-worth { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cap-stack .cap-pl { gap: 6px; padding: 4px 8px 4px 4px; border-width: 1.5px; }
+.cap-stack .cap-pl > .pchip { width: 30px; height: 30px; }
+.cap-stack .cap-plt { gap: 1px; }
+.cap-stack .cap-pln { font-size: 12px; }
+.cap-stack .cap-plr { gap: 5px; }
+.cap-stack .cap-plr span { font-size: 11px; }
+.cap-stack .cap-dots { gap: 2px; min-height: 0; flex-wrap: nowrap; overflow: hidden; }
+.cap-stack .cap-dots .st { width: 6px; height: 8px; border-radius: 2px; }
+.cap-stack .cap-dots .big { width: 7px; height: 7px; border-width: 1.5px; }
+.cap-stack .cap-dots .tipn { display: none; }
+.cap-stack .cap-note { margin-top: 0; padding: 8px 12px; font-size: 13px; line-height: 1.4; border-radius: 10px; }
+/* Kevin: on phones the players sit side by side, name + cash UNDER the chip, no capsule border. */
+.cap-stack .cap-worth { display: flex; justify-content: space-around; gap: 4px; }
+.cap-stack .cap-pl { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 2px 0; border: 0; background: none; border-radius: 0; box-shadow: none; animation: none; }
+.cap-stack .cap-pl > .pchip { width: 40px; height: 40px; border-radius: 50%; transition: box-shadow .3s; }
+.cap-stack .cap-pl.cap-on > .pchip { box-shadow: 0 0 0 2px #f6dc9c, 0 0 14px rgba(226,192,127,.75); }
+.cap-stack .cap-pl.can > .pchip { animation: capChipCan 2.4s ease-in-out infinite; }
+@keyframes capChipCan { 0%, 100% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 8px rgba(226,192,127,.35); } 50% { box-shadow: 0 0 0 2px #f6dc9c, 0 0 18px rgba(226,192,127,.85); } }
+.cap-stack .cap-plt { width: 100%; justify-items: center; text-align: center; }
+.cap-stack .cap-pln { font-size: 11px; max-width: 100%; }
+.cap-stack .cap-plr { flex-direction: column; gap: 3px; align-items: center; }
+.cap-stack .cap-plr span { font-size: 11px; }
+.cap-stack .cap-dots { justify-content: center; }
+.cap-stack .cap-worth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+.cap-stack .cap-pln { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+.cap-stack .cap-plr span { font-size: 10.5px; }
+/* Kevin: no NET WORTH label above the players, on any screen. */
+.cap-side > .cap-lbl { display: none; }
+/* Kevin: on phones the property card is centred on the sale / auction / rent pages; badge under it, sign below. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evgrid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mid" "deed" "right"; justify-items: center; row-gap: calc(12 * var(--s)); }
+  .cap-evdeed { width: calc(250 * var(--s)); }
+  .cap-evright { width: min(100%, calc(380 * var(--s))); justify-items: stretch; }
+  .cap-evgo { justify-content: center; min-height: 0; }
+  .cap-evright > .cap-lbl { text-align: center; }
+  .cap-evlist { grid-template-columns: repeat(auto-fit, minmax(calc(180 * var(--s)), 1fr)); gap: calc(8 * var(--s)); }
+  .cap-evarrow { display: none; }
+  .cap-lpsale { left: calc(50% - 316 * var(--s)); bottom: 52px; scale: .58; }
+  .cap-lpbill { left: calc(50% - 200 * var(--s)); bottom: 40px; scale: .55; }
+  .cap-pad { left: calc(50% - 212 * var(--s)); bottom: 30px; scale: .58; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evdeed { width: calc(230 * var(--s)); }
+  .cap-lpsale { bottom: 22px; scale: .56; }
+  .cap-pad { bottom: 14px; scale: .56; }
+  .cap-lpbill { bottom: 20px; scale: .52; }
+}
