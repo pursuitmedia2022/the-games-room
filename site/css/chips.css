@@ -143,7 +143,9 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
   background: linear-gradient(105deg, transparent 35%, rgba(255,246,220,.55) 48%, rgba(255,246,220,0) 60%) no-repeat;
   background-size: 250% 100%; background-position: 130% 0; animation: mqshine 3.6s ease-in-out infinite; }
 @keyframes mqshine { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -40% 0; } }
-.mq:not(:disabled):hover, .mq:focus-visible { outline: none; transform: scale(1.04); filter: brightness(1.12); }
+.mq:not(:disabled):hover { transform: scale(1.04); filter: brightness(1.12); }
+/* the first button is focused automatically, so focus only brightens it: a scaled-up button hung over its column (Kevin) */
+.mq:focus-visible { outline: none; filter: brightness(1.12); }
 .mq:disabled { opacity: .4; } .mq:disabled::after { animation: none; }
 .btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
 /* Kevin 2026-12-06: a saved single-player game shows RESUME on the gold bar, with this round restart icon beside it */
@@ -315,3 +317,4 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
   .cs-foot .name-input { width: 170px; }
 }
 .cashier .cs-foot { margin-top: clamp(16px, 4vh, 48px); }
+.mq:focus-visible:not(:hover) { transform: none; }

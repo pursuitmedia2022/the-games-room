@@ -365,3 +365,4 @@ body:has(.cap-wrap) main { max-width: none !important; }
   .cap-lpbill { bottom: 20px; scale: .52; }
 }
 .cap-stack .cap-worth { margin-top: 14px; }
+.cap-acts .mq:not(:disabled):hover { transform: none; }
