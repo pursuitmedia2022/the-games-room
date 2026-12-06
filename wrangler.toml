@@ -2,6 +2,15 @@ name = "the-games-room"
 main = "worker/index.js"
 compatibility_date = "2026-11-01"
 
+# Public address: www.thegamesroom.online (the bare domain redirects to www in worker/index.js).
+# The old the-games-room.thecollection.workers.dev address keeps working too (TV + Windows apps use it).
+workers_dev = true
+preview_urls = true
+routes = [
+  { pattern = "www.thegamesroom.online", custom_domain = true },
+  { pattern = "thegamesroom.online", custom_domain = true },
+]
+
 # The site in ./site is served as-is (no build step). /api/* goes to the Worker first.
 [assets]
 directory = "./site"

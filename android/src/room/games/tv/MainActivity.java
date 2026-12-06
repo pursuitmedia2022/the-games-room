@@ -21,8 +21,9 @@ import android.webkit.WebViewClient;
  * 1600px wide (TV mode); the WebView scales that page to fill the screen, and text zoom stays at 100%.
  */
 public class MainActivity extends Activity {
-    static final String HOME = "https://the-games-room.thecollection.workers.dev/";
-    static final String HOST = "the-games-room.thecollection.workers.dev";
+    static final String HOME = "https://www.thegamesroom.online/";
+    static final String HOST = "www.thegamesroom.online";
+    static final String OLD_HOST = "the-games-room.thecollection.workers.dev";
     private WebView web;
 
     @Override
@@ -52,7 +53,8 @@ public class MainActivity extends Activity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                return !HOST.equals(Uri.parse(url).getHost());   // stay on the games site; ignore links elsewhere
+                String h = Uri.parse(url).getHost();
+                return !(HOST.equals(h) || OLD_HOST.equals(h) || "thegamesroom.online".equals(h));   // stay on the games site; ignore links elsewhere
             }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {

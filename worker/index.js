@@ -29,6 +29,12 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
 
+    // The bare domain sends everyone to www (one address, one login cookie).
+    if (url.hostname === "thegamesroom.online") {
+      url.hostname = "www.thegamesroom.online";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (p === "/api/health") return json({ ok: true });
 
     const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)

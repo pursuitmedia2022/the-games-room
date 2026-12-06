@@ -1,6 +1,6 @@
 # The Games Room for Android TV
 
-A small full-screen WebView app that opens https://the-games-room.thecollection.workers.dev on the TV.
+A small full-screen WebView app that opens https://www.thegamesroom.online on the TV.
 
 TV sizing follows The Collection's TV app: the app adds `TheGamesRoomTV` to its user agent, the site then switches
 to TV mode (`html.tv`: layout 1600px wide, no mouse pointer, bright focus ring) and the WebView scales the page to fit
