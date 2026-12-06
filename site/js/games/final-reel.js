@@ -13,6 +13,7 @@ import { fx, soundOn as globalSound } from "../lib/fx.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
+import { playerChipSvg } from "../lib/chips.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -279,25 +280,7 @@ export default function play(root, game) {
     h += `<div class="lbox lhead"><img class="intro-logo" src="${esc(game.logo)}" alt="${esc(game.name)}">` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
       `<p class="lead">${esc(game.blurb)}</p></div>`;
-    h += '<div class="lbox lsub"><div class="lbl">Who\'s playing?</div>';
-    h += `<div class="fr-plist two">`;
-    S.players.forEach((p, i) => {
-      const kid = !!p.kid;
-      if (UI.edit === i) {
-        h += `<div class="fr-prow editing" data-row="${i}">` +
-          `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${tokenSvg(tokenAt(p))}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
-          `<div class="pn ped"><input class="fr-name" data-f data-i="${i}" maxlength="14" value="${esc(p.name)}" aria-label="Player ${i + 1} name" autocomplete="off" spellcheck="false"${S.phones ? " readonly" : ""}>` +
-          `<div class="fr-seg fr-kid" role="group"><button type="button" data-f data-a="kid" data-i="${i}" data-v="0" class="${kid ? "" : "on"}">Adult</button><button type="button" data-f data-a="kid" data-i="${i}" data-v="1" class="${kid ? "on" : ""}">Child</button></div></div>` +
-          `<div class="acts">${S.players.length > 1 && !S.phones ? `<button type="button" class="fr-ib rm" data-f data-a="rm" data-i="${i}" aria-label="Remove player" title="Remove player">${ICON.x}</button>` : ""}` +
-          `<button type="button" class="fr-ib ok" data-f data-a="pdone" data-i="${i}" aria-label="Done" title="Done">${ICON.ok}</button></div></div>`;
-      } else {
-        h += `<div class="fr-prow" role="button" tabindex="0" data-f data-a="pedit" data-i="${i}" data-row="${i}" aria-label="Edit ${esc(p.name)}">` +
-          `<span class="fr-picon">${tokenSvg(tokenAt(p))}</span>` +
-          `<div class="pn"><b>${esc(p.name)}</b><span class="tag${kid ? " kid" : ""}">${kid ? "Child" : "Adult"}</span></div><span class="ed">Edit</span></div>`;
-      }
-    });
-    if (S.players.length < MAX_PLAYERS && !S.phones) h += `<div class="fr-prow add" role="button" tabindex="0" data-f data-a="add"><span class="fr-picon plus">+</span><div class="pn"><b>Add player</b><span class="pc">${S.players.length} of ${MAX_PLAYERS}</span></div></div>`;
-    h += "</div>";
+    h += '<div class="lbox lsub"><div class="lbl">Game options</div>';
     h += '<div class="fr-opts">';
     h += `<div class="fr-opt"><span>Game length</span>${seg("len", [["quick", "Quick · 3"], ["classic", "Full · 6"]], S.opts.len)}</div>`;
     h += `<div class="fr-opt"><span>Answer timer</span>${seg("timer", [[0, "Off"], [20, "20s"], [30, "30s"]], S.opts.timer)}</div>`;
@@ -308,13 +291,30 @@ export default function play(root, game) {
     h += '<div class="btn-row">';
     if (resumable) h += `<button type="button" class="lobby-start" data-f data-a="resume">${dia}Resume${dia}</button>`;
     h += `<button type="button" class="lobby-start${resumable ? " ghost" : ""}" data-f data-a="start">${dia}${resumable ? "New game" : "Start"}${dia}</button></div></div></div>`;
+    // Players sit in the side box as capsule chips, the same as every other lobby (Kevin 2026-12-06). Tap one to edit it.
+    let pl = '<div class="who-row fr-lwho">';
+    S.players.forEach((p, i) => {
+      pl += `<span class="who in fr-pchip${UI.edit === i ? " on" : ""}" role="button" tabindex="0" data-f data-a="${UI.edit === i ? "pdone" : "pedit"}" data-i="${i}" style="--c:${COLORS[p.color % COLORS.length].c}" aria-label="Edit ${esc(p.name)}">` +
+        `<span class="pchip" aria-hidden="true">${playerChipSvg(COLORS[p.color % COLORS.length].c, tokenAt(p))}</span><span class="nm">${esc(p.name)}</span>${p.kid ? '<span class="pts">Child</span>' : ""}</span>`;
+    });
+    if (S.players.length < MAX_PLAYERS && !S.phones) pl += `<span class="who fr-padd" role="button" tabindex="0" data-f data-a="add" aria-label="Add player"><span class="plus" aria-hidden="true">+</span><span class="nm">Add player</span></span>`;
+    pl += "</div>";
+    if (UI.edit >= 0) {
+      const i = UI.edit, p = S.players[i], kid = !!p.kid;
+      pl += `<div class="fr-plist"><div class="fr-prow editing" data-row="${i}">` +
+        `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${tokenSvg(tokenAt(p))}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
+        `<div class="pn ped"><input class="fr-name" data-f data-i="${i}" maxlength="14" value="${esc(p.name)}" aria-label="Player ${i + 1} name" autocomplete="off" spellcheck="false"${S.phones ? " readonly" : ""}>` +
+        `<div class="fr-seg fr-kid" role="group"><button type="button" data-f data-a="kid" data-i="${i}" data-v="0" class="${kid ? "" : "on"}">Adult</button><button type="button" data-f data-a="kid" data-i="${i}" data-v="1" class="${kid ? "on" : ""}">Child</button></div></div>` +
+        `<div class="acts">${S.players.length > 1 && !S.phones ? `<button type="button" class="fr-ib rm" data-f data-a="rm" data-i="${i}" aria-label="Remove player" title="Remove player">${ICON.x}</button>` : ""}` +
+        `<button type="button" class="fr-ib ok" data-f data-a="pdone" data-i="${i}" aria-label="Done" title="Done">${ICON.ok}</button></div></div></div>`;
+    }
     let note;
     if (S.phones) note = "Everyone plays on their phone: roll, pick a way and answer on your turn.";
     else if (S.players.length === 1) note = "Playing on your own? A movie villain will join as a computer player.";
     else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(location.host)}/play and they'll show up here.`;
     else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
     h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +
-      `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${note}</p><p class="note">Children get the easier questions.</p></aside>`;
+      `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${S.players.length} playing</p>${pl}<p class="note">${note}</p><p class="note">Children get the easier questions. Tap a player to change their name or piece.</p></aside>`;
     h += "</div>";
     paint(shell(game.name, h));
     getBoard(game.id).then((b) => { const box = $("#fr-hs"); if (box) box.replaceChildren(boardTable(b, { limit: 5 })); });

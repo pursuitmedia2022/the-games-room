@@ -101,7 +101,7 @@ for (const id of GAMES) {
 if (!ONLY || ONLY.includes("final-reel")) {
   await tv.goto(`${base}/#/final-reel`);
   await tv.waitForSelector(".fr-setup");
-  const rows = await tv.locator(".fr-prow:not(.add)").count();
+  const rows = await tv.locator(".fr-lwho .fr-pchip").count();
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
