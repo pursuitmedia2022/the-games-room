@@ -280,6 +280,37 @@ function finale(opts = {}) {
     });
   }, 1050);
 }
+/* ---------------- the Cashier payout loop (Kevin 2026-12-06) ----------------
+ * Coins pouring out of a machine's hopper into a metal tray, looping quietly behind the end page.
+ * Made in Web Audio: each coin is a few bright inharmonic partials plus a tiny click; they arrive in uneven bursts. */
+function coin(a, t, dest, level = 1) {
+  const f = 2600 + Math.random() * 2600, v = (0.018 + Math.random() * 0.02) * level, d = 0.12 + Math.random() * 0.28;
+  for (const [m, k] of [[1, 1], [1.47, 0.6], [2.09, 0.45], [2.83, 0.25]]) {
+    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * m, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * k, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + d / Math.sqrt(m));
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.05);
+  }
+  const s = noise(a), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = "highpass"; bp.frequency.value = 5000;
+  env(a, g, t, 0.05 * level, 0.001, 0.025); s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + 0.04);
+}
+export function payoutSound(root) {
+  let a = null, bus = null, next = 0, timer = 0, startAt = 0;
+  const stop = () => { clearInterval(timer); if (bus && a) { const t = a.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.4); } window.removeEventListener("gamesroom:leave", stop); };
+  const tick = () => {
+    if (!root.isConnected) return stop();
+    if (!soundOn()) { next = 0; return; }
+    if (!a) { a = ac(); if (!a) return; bus = a.createGain(); bus.gain.value = 0.8; const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000; bus.connect(lp); lp.connect(MASTER); startAt = a.currentTime + 1.4; }
+    if (!next) next = Math.max(a.currentTime + 0.05, startAt);
+    // schedule ~0.5 s ahead: a burst of coins, then a short lull
+    while (next < a.currentTime + 0.5) {
+      const n = 6 + Math.floor(Math.random() * 18), rate = 0.035 + Math.random() * 0.03;
+      for (let i = 0; i < n; i++) coin(a, next + i * rate * (0.6 + Math.random() * 0.8), bus, 0.7 + Math.random() * 0.5);
+      next += n * rate + 0.15 + Math.random() * 0.9;
+    }
+  };
+  timer = setInterval(tick, 200); tick();
+  window.addEventListener("gamesroom:leave", stop);
+}
 export const fx = { right, wrong, finale, resetStreak, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
 
 /* ---------------- watching the games ----------------

@@ -5,6 +5,8 @@ import { railHud, railNext } from "./rail.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
+import { cashierPage } from "./cashier.js";
+import { payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
@@ -129,18 +131,19 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   const nameBox = h("div");
   const ranked = players.slice().sort((a, b) => b.score - a.score);
 
-  body.replaceChildren(h("div", { class: "result-grid" },
-    h("div", { class: "panel result" },
-      h("div", { class: "meta" }, party_ ? `${ranked[0].name} wins!` : "Final score"),
-      h("div", { class: "big-score" }, party_ ? ranked[0].score : players[0].score),
-      party_ ? standings(players) : rec.newBest && rec.games > 1 ? h("p", { class: "new-best" }, "New personal best!") : null,
-      lines.map((l) => h("p", { class: "explain" }, l)),
-      nameBox,
-      h("div", { class: "btn-row", style: { justifyContent: "center" } },
-        h("button", { class: "btn", onclick: onAgain }, "Play again"),
-        h("a", { class: "btn secondary", href: "#/", style: { textDecoration: "none" } }, "All games"))),
-    h("aside", { class: "panel side" }, h("div", { class: "meta" }, "🏆 High scores"), boardBox)));
-  body.querySelector(".btn").focus({ preventScroll: true });
+  // Kevin 2026-12-06: the Cashier end page (lib/cashier.js) for every game; all-time high scores printed on the right.
+  const note = h("div", { class: "cs-note" });
+  const btns = h("div", { class: "cs-btns" },
+    h("button", { class: "btn", onclick: onAgain }, "Play again"),
+    h("a", { class: "btn secondary", href: "#/" }, "All games"));
+  const side = h("aside", { class: "cs-side" }, h("div", { class: "cs-lbl" }, "High scores"), boardBox);
+  const page = cashierPage(party_ ? ranked : [players[0]], { side, foot: [note, nameBox, btns] });
+  if (party_) page.append(h("div", { class: "sr" }, standings(players)));
+  if (!party_ && rec.newBest && rec.games > 1) note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
+  if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
+  body.replaceChildren(page);
+  payoutSound(page);
+  btns.querySelector(".btn").focus({ preventScroll: true });
 
   const show = (b, highlight) => boardBox.replaceChildren(
     boardTable(b, { limit: 10, highlight }),
@@ -148,12 +151,13 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
 
   (async () => {
     if (party_) {
-      let last;
+      let last, winRes;
       for (const p of players) {
-        if (p.score > 0) last = await submitScore(game.id, p.name, p.score, "party");
+        if (p.score > 0) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === ranked[0]) winRes = last; }
         if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: ranked.indexOf(p) + 1, of: players.length });
       }
       if (ranked[0].score > 0 && rec.newBest) confetti();
+      if (winRes && winRes.rank && winRes.rank <= 10) note.replaceChildren(h("span", {}, "New high score"), h("b", {}, `${ranked[0].name} · #${winRes.rank} on the ${game.name} board`));
       show(last || (await getBoard(game.id)), last ? { name: ranked[0].name, score: ranked[0].score } : null);
       return;
     }
