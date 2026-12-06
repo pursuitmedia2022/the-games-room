@@ -150,8 +150,9 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-right .lbl { font: 700 13px "Open Sans", sans-serif; letter-spacing: .34em; color: #e2c07f; text-transform: uppercase; }
 .ws-side { display: flex; flex-direction: column; gap: 12px; }
 .ws-scores { display: grid; gap: 8px; max-width: 380px; }
-.ws-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 18px 4px 4px; border: 2px solid rgba(226,192,127,.55); border-radius: 99px; }
-.ws-score.on { border-color: #f6dc9c; box-shadow: 0 0 0 3px rgba(246,220,156,.16), 0 0 16px rgba(246,220,156,.3); }
+.ws-score { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0; }
+/* Kevin 2026-12-06: one capsule per player (no outline round the capsule); the player on turn glows */
+.ws-score.on .who { border-color: #f6dc9c; box-shadow: 0 0 0 3px rgba(246,220,156,.18), 0 0 18px rgba(246,220,156,.4); }
 .ws-score b { font: 800 22px Montserrat, sans-serif; color: #e2c07f; }
 .ws-lastrow { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .ws-lastword { font: 800 24px Montserrat, sans-serif; letter-spacing: .1em; color: #f6efe0; }
