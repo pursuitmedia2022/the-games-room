@@ -692,6 +692,169 @@ const D = {
     <path d="M60 60 L90 50 L84 80 Z M-70 70 L-50 60 L-56 86 Z M80 -40 L100 -50 L96 -28 Z" ${o(C.red, 3)}/><path d="${star(70, 20, 18, 6, .4)}" ${o(C.yellow, 3)}/><path d="M-90 -20 l-20 -10 M-86 0 l-24 4" ${ln(4, C.yellow)}/>`,
   choir: (o, ln, C) => `${[[-80, 10, C.red], [-27, 0, C.purple], [27, 0, C.blue], [80, 10, C.teal]].map(([x, y, c]) => `<g transform="translate(${x} ${y})"><path d="M-30 100 Q-30 30 0 30 Q30 30 30 100 Z" ${o(c, 5)}/><path d="M-10 30 L0 48 L10 30" ${o(C.white, 3)}/><circle cy="2" r="24" ${o(C.cream, 5)}/><ellipse cy="12" rx="6" ry="8" fill="${C.dark}"/><path d="M-10 -4 q4 -4 8 0 M2 -4 q4 -4 8 0" ${ln(2.5)}/></g>`).join("")}
     ${[[-60, -60], [0, -90], [60, -60]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="${C.yellow}"/><path d="M${x + 8} ${y} L${x + 8} ${y - 26}" ${ln(3, C.yellow)}/>`).join("")}`,
+  /* ---------- batch 4: film & TV ---------- */
+  reeliceberg: (o, ln, C) => `<path d="M10 40 L50 -60 L70 -40 L90 -90 L130 40 Z" ${o(C.white)}/><path d="M50 -60 L60 0 L70 -40 M90 -90 L96 -20" ${ln(3, C.sky)}/>
+    <g transform="translate(-50 -10)"><circle r="56" ${o(C.dark)}/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="0" cy="-32" r="12" transform="rotate(${a})" ${o(C.grey, 3)}/>`).join("")}<circle r="8" ${o(C.grey, 3)}/></g>
+    <path d="M-130 50 Q-110 38 -90 50 T-50 50 T-10 50 T30 50 T70 50 T110 50 T150 50 L150 100 L-130 100 Z" ${o(C.blue)}/>`,
+  director: (o, ln, C) => `<path d="M-60 -20 L60 -20 M-50 -20 L-50 -90 L50 -90 L50 -20" ${ln(8)}/><rect x="-50" y="-90" width="100" height="40" ${o(C.red)}/>${T(0, -62, 20, C.white, "DIRECTOR", 'letter-spacing="2"')}
+    <rect x="-60" y="-20" width="120" height="20" ${o(C.red)}/><path d="M-50 0 L50 100 M50 0 L-50 100" ${ln(8, C.brown)}/>
+    <g transform="translate(90 30) rotate(-20)"><path d="M-30 -10 L30 -30 L30 30 L-30 10 Z" ${o(C.white)}/><rect x="-44" y="-10" width="16" height="20" rx="4" ${o(C.dark, 4)}/></g>`,
+  couch: (o, ln, C) => `<rect x="-110" y="-40" width="220" height="70" rx="20" ${o(C.orange)}/><rect x="-130" y="-10" width="40" height="80" rx="14" ${o(C.orange)}/><rect x="90" y="-10" width="40" height="80" rx="14" ${o(C.orange)}/>
+    <rect x="-90" y="20" width="180" height="40" rx="10" ${o(C.orange)}/><path d="M0 20 L0 60" ${ln(4)}/><path d="M-110 70 L-110 90 M110 70 L110 90" ${ln(8)}/>
+    <g transform="translate(-20 -80)"><path d="M-16 -20 L16 -20 L12 20 L-12 20 Z" ${o(C.white, 4)}/><path d="M16 -10 Q30 -6 14 8" ${ln(4)}/><path d="M-6 -30 q-6 -10 0 -18 M6 -30 q-6 -10 0 -18" ${ln(3, C.white)}/></g>`,
+  wizardhat: (o, ln, C) => `<path d="M-90 60 Q0 40 90 60 Q0 90 -90 60 Z" ${o(C.purple)}/><path d="M-50 56 Q-20 -40 30 -110 Q20 -60 50 56 Z" ${o(C.purple)}/><path d="M-46 40 Q0 30 46 40 L48 54 Q0 44 -48 54 Z" ${o(C.gold, 4)}/>
+    ${[[-10, -20], [20, -60], [0, 20]].map(([x, y]) => `<path d="${star(x, y, 8)}" ${o(C.yellow, 2)}/>`).join("")}
+    <g transform="translate(80 -40) rotate(30)"><rect x="-5" y="-50" width="10" height="100" rx="4" ${o(C.brown, 4)}/></g><path d="${twinkle(100, -96, 12)}" ${ln(4, C.yellow)}/>`,
+  animtrophy: (o, ln, C) => `<g transform="translate(-50 0)"><path d="${star(0, -40, 50)}" ${o(C.gold)}/><rect x="-8" y="10" width="16" height="50" ${o(C.gold, 4)}/><rect x="-36" y="60" width="72" height="22" rx="4" ${o(C.dark)}/></g>
+    <g transform="translate(70 0) rotate(10)"><rect x="-34" y="-100" width="68" height="200" ${o(C.dark)}/>${[-90, -60, -30, 0, 30, 60].map((y) => `<rect x="-30" y="${y}" width="8" height="10" fill="${C.white}"/><rect x="22" y="${y}" width="8" height="10" fill="${C.white}"/>`).join("")}
+    ${[-60, 10].map((y) => `<rect x="-18" y="${y - 24}" width="36" height="48" ${o(C.cream, 3)}/><circle cx="0" cy="${y}" r="10" fill="none" stroke="${C.grey}" stroke-width="3"/>`).join("")}</g>`,
+  jestercard: (o, ln, C) => `<g transform="rotate(-8)"><rect x="-70" y="-100" width="140" height="196" rx="12" ${o(C.cream)}/><rect x="-58" y="-88" width="116" height="172" rx="6" fill="none" stroke="${C.purple}" stroke-width="3"/>
+    <path d="M-40 10 Q-50 -50 -10 -40 Q0 -80 10 -40 Q50 -50 40 10 Z" ${o(C.green)}/><path d="M-10 -40 Q0 -80 10 -40 Z" ${o(C.purple, 4)}/><circle cx="-50" cy="-50" r="8" ${o(C.yellow, 3)}/><circle cx="50" cy="-50" r="8" ${o(C.yellow, 3)}/><circle cy="-82" r="8" ${o(C.yellow, 3)}/>
+    <path d="M-36 10 L36 10 L30 50 L-30 50 Z" ${o(C.purple)}/>${T(-46, -64, 16, C.purple, "★")}${T(46, 80, 16, C.purple, "★")}</g>`,
+  pig: (o, ln, C) => `<ellipse cx="-20" cy="30" rx="80" ry="56" ${o(C.pink)}/><circle cx="50" cy="0" r="40" ${o(C.pink)}/><ellipse cx="80" cy="10" rx="16" ry="12" ${o(C.pink, 4)}/><circle cx="76" cy="10" r="3" fill="#000"/><circle cx="86" cy="10" r="3" fill="#000"/>
+    <circle cx="50" cy="-10" r="4" fill="#000"/><path d="M30 -36 L20 -60 L46 -40 Z M60 -40 L70 -64 L76 -36 Z" ${o(C.pink, 4)}/>
+    ${[-70, -40, 0, 30].map((x) => `<path d="M${x} 80 L${x} 100" ${ln(10)}/>`).join("")}<path d="M-100 20 q-20 -10 -10 -24 q14 0 6 12" ${ln(4)}/>
+    <path d="M60 -110 Q120 -110 120 -80 Q120 -56 80 -56 L70 -40 L66 -56 Q30 -60 30 -80 Q30 -110 60 -110 Z" ${o(C.white, 4)}/>${T(76, -72, 22, C.dark, "...")}`,
+  chalkflask: (o, ln, C) => `<rect x="-120" y="-100" width="170" height="120" rx="4" ${o(C.green)}/><rect x="-120" y="-100" width="170" height="120" rx="4" fill="none" stroke="${C.brown}" stroke-width="8"/>
+    <path d="M-100 -70 q10 -14 20 0 t20 0 M-100 -40 L-40 -40 M-30 -70 L20 -70 M-90 -10 L0 -10" ${ln(3, C.white)}/>${T(10, -26, 26, C.white, "?")}
+    <g transform="translate(80 40)"><path d="M-12 -70 L12 -70 L12 -20 L44 50 Q46 60 36 60 L-36 60 Q-46 60 -44 50 L-12 -20 Z" ${o(C.white)}/><path d="M-30 20 L30 20 L44 50 Q46 60 36 60 L-36 60 Q-46 60 -44 50 Z" ${o(C.blue, 4)}/>
+    <circle cx="-6" cy="0" r="5" ${o(C.sky, 2)}/><circle cx="8" cy="-16" r="4" ${o(C.sky, 2)}/></g>`,
+  crystal: (o, ln, C) => `<circle r="100" fill="${C.purple}" opacity=".25"/><path d="M0 -100 L40 -30 L20 80 L-20 80 L-40 -30 Z" ${o(C.purple)}/><path d="M0 -100 L0 80 M-40 -30 L40 -30" ${ln(3, C.pink)}/>
+    <path d="M-70 -10 L-50 -40 L-40 20 L-60 60 Z M70 -10 L50 -40 L40 20 L60 60 Z" ${o(C.purple, 4)}/>
+    <path d="M-110 90 L110 90" ${ln(6)}/><path d="${twinkle(-80, -70, 12)} ${twinkle(90, -60, 10)}" ${ln(4, C.white)}/>`,
+  floatmount: (o, ln, C) => `${[[-60, -30, 1], [70, -60, .7], [40, 60, .5]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L60 0 Q40 60 0 80 Q-40 60 -60 0 Z" ${o(C.grey)}/><path d="M-60 0 Q-40 -30 0 -20 Q40 -40 60 0 Z" ${o(C.green)}/>
+      <path d="M-20 0 L-20 60 M10 0 Q14 40 4 70" ${ln(3, C.teal)}/><path d="M-30 -20 Q-34 -50 -20 -60 M20 -24 Q30 -50 16 -60" ${ln(4, C.teal)}/></g>`).join("")}
+    ${[[-100, 70], [100, 30], [-20, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${C.teal}"/>`).join("")}`,
+  street: (o, ln, C) => `<path d="M-130 70 L130 70 L130 100 L-130 100 Z" ${o(C.grey)}/>
+    ${[[-90, C.cream], [0, C.yellow], [90, C.sky]].map(([x, c]) => `<path d="M${x - 36} 70 L${x - 36} 0 L${x} -36 L${x + 36} 0 L${x + 36} 70 Z" ${o(c, 5)}/><path d="M${x - 44} 6 L${x} -44 L${x + 44} 6" ${ln(8, C.red)}/><rect x="${x - 10}" y="36" width="20" height="34" ${o(C.brown, 3)}/><rect x="${x - 28}" y="12" width="16" height="16" ${o(C.white, 3)}/>`).join("")}
+    <path d="M-120 70 L-120 -60" ${ln(5)}/><rect x="-150" y="-90" width="70" height="26" rx="4" ${o(C.green, 4)}/><path d="M-140 -77 L-90 -77" ${ln(3, C.white)}/>`,
+  pulp: (o, ln, C) => `<g transform="rotate(-8) translate(-40 0)"><rect x="-56" y="-80" width="112" height="160" rx="4" ${o(C.yellow)}/><rect x="-46" y="-70" width="92" height="40" ${o(C.red, 4)}/>${T(0, -42, 20, C.white, "PULP")}<path d="M-40 0 L40 0 M-40 20 L30 20 M-40 40 L40 40" ${ln(4, C.dark)}/></g>
+    <g transform="translate(70 20) rotate(10)"><rect x="-40" y="-10" width="80" height="60" rx="4" ${o(C.dark)}/><path d="M-40 -10 L-40 -34 L40 -22 L40 -10 Z" ${o(C.white, 4)}/>${[-24, -4, 16].map((x) => `<path d="M${x} -30 L${x + 14} -14" ${ln(6)}/>`).join("")}</g>`,
+  ringvolcano: (o, ln, C) => `<path d="M-130 90 L-40 -30 L40 -30 L130 90 Z" ${o(C.dark)}/><path d="M-40 -30 Q-20 -10 -30 20 Q0 0 10 30 Q20 -6 40 -30 Z" ${o(C.orange, 4)}/><path d="M-20 -40 q-10 -20 6 -36 M20 -40 q10 -20 -6 -40" ${ln(4, C.grey)}/>
+    <g transform="translate(0 -80)"><ellipse rx="30" ry="12" fill="none" stroke="${C.dark}" stroke-width="12"/><ellipse rx="30" ry="12" fill="none" stroke="${C.gold}" stroke-width="7"/></g><path d="${twinkle(46, -100, 10)}" ${ln(4, C.yellow)}/>`,
+  wastelandcar: (o, ln, C) => `<circle cx="80" cy="-70" r="24" ${o(C.orange)}/><path d="M-130 40 L130 40 L130 100 L-130 100 Z" ${o(C.yellow)}/>
+    <path d="M-100 30 L-90 -10 L-40 -14 L-20 -40 L40 -40 L60 -10 L110 -6 L110 30 Z" ${o(C.dark)}/><rect x="-14" y="-34" width="24" height="20" ${o(C.sky, 3)}/>
+    <circle cx="-60" cy="34" r="20" ${o(C.grey)}/><circle cx="70" cy="34" r="20" ${o(C.grey)}/><path d="M110 -2 L130 4 L110 10 M110 14 L130 20 L110 26" ${o(C.grey, 3)}/>
+    <path d="M-110 10 q-14 -10 -28 -4 M-110 20 q-20 -4 -26 8" ${ln(4, C.brown)}/>`,
+  coderain: (o, ln, C) => `${Array.from({ length: 9 }, (_, i) => { const x = -112 + i * 28; return Array.from({ length: 6 }, (_, j) => `<text x="${x}" y="${-90 + j * 30 + (i % 3) * 10}" font-family="monospace" font-size="18" font-weight="700" fill="${C.green}" opacity="${(1 - j * .15).toFixed(2)}">${"01ア10イ"[(i + j) % 6]}</text>`).join(""); }).join("")}
+    <path d="M-80 0 Q-80 -24 -40 -24 L-10 -24 Q0 -10 10 -24 L40 -24 Q80 -24 80 0 Q80 30 40 30 Q10 30 4 4 L-4 4 Q-10 30 -40 30 Q-80 30 -80 0 Z" ${o(C.dark)}/><path d="M-60 -10 L-40 -10" ${ln(3, C.grey)}/>`,
+  dragon: (o, ln, C) => `<path d="M-20 0 Q-90 -100 -120 -40 Q-80 -60 -60 -20 Q-90 -30 -90 0 Q-60 -10 -30 20 Z" ${o(C.red)}/><path d="M20 0 Q90 -100 120 -40 Q80 -60 60 -20 Q90 -30 90 0 Q60 -10 30 20 Z" ${o(C.red)}/>
+    <path d="M-30 20 Q0 -20 30 20 Q40 70 0 90 Q-40 70 -30 20 Z" ${o(C.green)}/><path d="M0 90 Q20 110 60 100" ${ln(10)}/><path d="M0 90 Q20 110 60 100" fill="none" stroke="${C.green}" stroke-width="5"/>
+    <path d="M-16 4 Q0 -60 16 4" ${o(C.green)}/><circle cx="0" cy="-34" r="20" ${o(C.green)}/><path d="M-12 -50 L-18 -70 L-4 -54 M12 -50 L18 -70 L4 -54" ${o(C.yellow, 3)}/><circle cx="-7" cy="-36" r="3" fill="#000"/><circle cx="7" cy="-36" r="3" fill="#000"/>
+    <path d="M-6 -14 Q0 -2 6 -14" ${ln(3)}/><path d="M-6 -6 Q-10 20 0 30 Q10 20 6 -6" fill="${C.orange}" opacity=".0"/>`,
+  brickroad: (o, ln, C) => `<path d="M-30 -30 L30 -30 L120 100 L-120 100 Z" ${o(C.yellow)}/>${[0, 20, 44, 72].map((y, i) => `<path d="M${-34 - i * 22} ${y - 10} L${34 + i * 22} ${y - 10}" ${ln(3, C.orange)}/>`).join("")}
+    <path d="M-60 -40 Q-90 -60 -70 -80 Q-50 -100 -80 -120 M-60 -40 Q-40 -60 -50 -80" ${ln(5, C.grey)}/>
+    <path d="M60 -130 L110 -130 Q90 -110 100 -90 Q70 -80 86 -60 Q70 -50 76 -40" ${ln(6, C.grey)}/>
+    <path d="M-130 -30 Q-80 -50 -30 -30 M30 -30 Q80 -50 130 -30" ${ln(5, C.green)}/>`,
+  cowboyhat: (o, ln, C) => `<rect x="-90" y="20" width="180" height="80" rx="6" ${o(C.blue)}/><path d="M-90 40 L90 40" ${ln(4)}/>${[-60, -20, 20, 60].map((x, i) => `<circle cx="${x}" cy="70" r="12" ${o([C.yellow, C.red, C.green, C.white][i], 3)}/>`).join("")}
+    <path d="M-110 -10 Q-80 10 0 10 Q80 10 110 -10 Q90 20 0 26 Q-90 20 -110 -10 Z" ${o(C.brown)}/><path d="M-50 4 Q-50 -70 -20 -70 Q0 -56 20 -70 Q50 -70 50 4 Z" ${o(C.brown)}/><path d="M-48 -10 Q0 -2 48 -10" ${ln(6, C.dark)}/>`,
+  spintop: (o, ln, C) => `<path d="M0 90 L-50 0 Q0 -30 50 0 Z" ${o(C.grey)}/><ellipse cy="0" rx="50" ry="14" ${o(C.grey)}/><rect x="-6" y="-50" width="12" height="40" ${o(C.dark, 4)}/>
+    <path d="M-80 -10 Q-90 30 -60 50 M80 -10 Q90 30 60 50" ${ln(4, C.white)}/><path d="M-130 92 L130 92" ${ln(4)}/>
+    <g transform="translate(-90 -70)"><circle r="28" ${o(C.cream)}/><path d="M0 0 L0 -18 M0 0 L12 8" ${ln(4)}/></g><g transform="translate(90 -80) rotate(180)"><circle r="20" ${o(C.cream)}/><path d="M0 0 L0 -12 M0 0 L8 6" ${ln(3)}/></g>`,
+  ticketstars: (o, ln, C) => `${[[-100, -90], [90, -100], [110, 60], [-110, 70], [0, -120], [40, 100]].map(([x, y]) => `<path d="${star(x, y, 7, 4, .3)}" fill="${C.white}"/>`).join("")}
+    <g transform="rotate(-10)"><path d="M-90 -40 L90 -40 L90 -14 Q76 0 90 14 L90 40 L-90 40 L-90 14 Q-76 0 -90 -14 Z" ${o(C.red)}/><path d="M40 -40 L40 40" stroke="${C.cream}" stroke-width="3" stroke-dasharray="6 5"/>
+    ${T(-20, 10, 26, C.cream, "ADMIT")}${T(66, 12, 30, C.cream, "?")}</g>`,
+  projector: (o, ln, C) => `<path d="M60 -10 L130 -60 L130 60 Z" fill="${C.yellow}" opacity=".45"/>
+    <circle cx="-60" cy="-60" r="40" ${o(C.dark)}/><circle cx="20" cy="-60" r="40" ${o(C.dark)}/>${[[-60, -60], [20, -60]].map(([x, y]) => [0, 120, 240].map((a) => `<circle cx="${x}" cy="${y - 20}" r="9" transform="rotate(${a} ${x} ${y})" ${o(C.grey, 3)}/>`).join("")).join("")}
+    <rect x="-90" y="-20" width="140" height="70" rx="10" ${o(C.grey)}/><rect x="50" y="0" width="20" height="30" ${o(C.dark, 4)}/><path d="M-60 50 L-80 100 M20 50 L40 100 M-20 50 L-20 100" ${ln(6)}/>`,
+  mug: (o, ln, C) => `<path d="M-60 -40 L60 -40 L50 80 Q48 96 30 96 L-30 96 Q-48 96 -50 80 Z" ${o(C.white)}/><path d="M58 -10 Q110 -10 100 30 Q90 60 52 54" ${ln(14)}/><path d="M58 -10 Q110 -10 100 30 Q90 60 52 54" fill="none" stroke="${C.white}" stroke-width="7"/>
+    <ellipse cy="-40" rx="60" ry="12" ${o(C.brown, 4)}/><path d="M-50 20 L52 20" ${ln(8, C.red)}/>
+    <path d="M-20 -60 q-14 -20 0 -40 q14 -20 0 -40 M20 -60 q-14 -20 0 -40" ${ln(5, C.white)}/>`,
+  starawards: (o, ln, C) => `<path d="M-40 -130 L-130 100 L130 100 L40 -130 Z" fill="${C.yellow}" opacity=".25"/>
+    ${[-75, -25, 25, 75].map((x, i) => `<g transform="translate(${x} ${i % 3 ? 10 : 30})"><path d="${star(0, -40, 22)}" ${o(C.gold, 4)}/><rect x="-5" y="-18" width="10" height="56" ${o(C.gold, 3)}/><rect x="-18" y="38" width="36" height="14" rx="3" ${o(C.dark, 3)}/></g>`).join("")}`,
+  popcorn: (o, ln, C) => `<path d="M-130 20 Q-80 -50 -30 20 Z" ${o(C.red)}/><path d="M-80 -16 L-80 100" ${ln(5)}/><path d="M-130 100 Q-60 86 0 100" ${ln(4, C.yellow)}/>
+    <path d="M10 100 L-10 -10 L100 -10 L80 100 Z" ${o(C.white)}/>${[6, 36, 66].map((x) => `<path d="M${x} -10 L${x + 6} 100" ${ln(12, C.red)}/>`).join("")}<path d="M10 100 L-10 -10 L100 -10 L80 100 Z" ${ln(5)}/>
+    ${[[0, -24], [26, -30], [54, -26], [84, -20], [14, -48], [42, -52], [70, -46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" ${o(C.cream, 3)}/>`).join("")}`,
+  claws: (o, ln, C) => `${[-40, 0, 40].map((x) => `<path d="M${x - 40} -100 Q${x} 0 ${x + 30} 100 Q${x + 18} 0 ${x - 24} -100 Z" ${o(C.grey, 4)}/>`).join("")}
+    <path d="M-120 -40 L-80 -20 M110 20 L130 40" ${ln(4, C.yellow)}/><path d="${star(-90, 70, 14)}" ${o(C.white, 3)}/><path d="${star(100, -80, 10)}" ${o(C.white, 3)}/>`,
+
+  /* ---------- batch 4: general knowledge (new questions) ---------- */
+  weekclock: (o, ln, C) => `${Array.from({ length: 7 }, (_, i) => `<rect x="${-120 + i * 34}" y="20" width="30" height="40" rx="4" ${o(i === 6 ? C.red : C.cream, 3)}/>${T(-105 + i * 34, 48, 16, C.dark, "MTWTFSS"[i])}`).join("")}
+    <circle cy="-50" r="50" ${o(C.white)}/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 -42 L0 -36" transform="translate(0 -50) rotate(${i * 30})" ${ln(3)}/>`).join("")}<path d="M0 -50 L0 -82 M0 -50 L24 -40" ${ln(5)}/>
+    <path d="M60 -80 Q90 -50 60 -20 M66 -22 L58 -18 L56 -28" ${ln(4, C.white)}/>`,
+  peacesign: (o, ln, C) => `<circle r="80" ${ln(20)}/><circle r="80" fill="none" stroke="${C.white}" stroke-width="12"/><path d="M0 -80 L0 80 M0 10 L-56 57 M0 10 L56 57" ${ln(20)}/><path d="M0 -80 L0 80 M0 10 L-56 57 M0 10 L56 57" stroke="${C.white}" stroke-width="12"/>
+    <path d="M60 -96 Q100 -80 120 -40" ${ln(4, C.brown)}/>${leaf(o, C, 76, -92, 20, 1)}${leaf(o, C, 96, -76, 60, 1)}${leaf(o, C, 110, -56, 80, 1)}`,
+  compasstool: (o, ln, C) => `<circle cx="20" cy="30" r="70" fill="none" stroke="${C.white}" stroke-width="3" stroke-dasharray="8 6"/>
+    <g transform="translate(20 -60)"><circle r="12" ${o(C.gold, 4)}/><path d="M0 -12 L0 -30" ${ln(6)}/><path d="M-4 8 L-40 90 M4 8 L30 90" ${ln(10)}/><path d="M-4 8 L-40 90 M4 8 L30 90" fill="none" stroke="${C.grey}" stroke-width="5"/><path d="M30 90 L34 104 L24 96 Z" ${o(C.dark, 3)}/><path d="M-40 90 L-42 104" ${ln(3)}/></g>
+    <path d="${twinkle(-100, -80, 10)}" ${ln(4, C.yellow)}/>`,
+  hotcold: (o, ln, C) => `<g transform="translate(-60 0)"><path d="M0 60 Q-44 40 -30 -10 Q-20 -50 0 -80 Q8 -40 24 -40 Q44 0 30 40 Q20 60 0 60 Z" ${o(C.orange)}/><path d="M0 50 Q-20 30 -10 0 Q0 -20 6 -30 Q20 0 12 30 Z" fill="${C.yellow}"/></g>
+    <g transform="translate(70 -6)">${[0, 60, 120].map((a) => `<path d="M0 -50 L0 50 M-14 -36 L0 -24 L14 -36 M-14 36 L0 24 L14 36" transform="rotate(${a})" ${ln(6, C.sky)}/>`).join("")}</g>
+    <path d="M-30 90 L40 90 M-20 80 L-34 90 L-20 100 M30 80 L44 90 L30 100" ${ln(5, C.white)}/>`,
+  cake: (o, ln, C) => `<rect x="-90" y="10" width="180" height="80" rx="10" ${o(C.cream)}/><path d="M-90 30 Q-70 46 -50 30 T-10 30 T30 30 T70 30 T90 30" ${ln(6, C.pink)}/><rect x="-70" y="-40" width="140" height="50" rx="8" ${o(C.cream)}/><path d="M-70 -24 Q-50 -10 -30 -24 T10 -24 T50 -24 T70 -24" ${ln(6, C.pink)}/>
+    ${[-40, 0, 40].map((x) => `<rect x="${x - 5}" y="-80" width="10" height="40" ${o(C.white, 3)}/><path d="M${x} -82 Q${x - 8} -94 ${x} -106 Q${x + 8} -94 ${x} -82 Z" ${o(C.orange, 2)}/>`).join("")}
+    <rect x="-110" y="90" width="220" height="10" rx="4" ${o(C.grey, 3)}/>`,
+  toast: (o, ln, C) => `${[[-40, -16], [40, 16]].map(([x, r]) => `<g transform="translate(${x} 0) rotate(${r})"><path d="M-26 -90 L26 -90 L18 -10 Q0 4 -18 -10 Z" ${o(C.white)}/><path d="M-22 -60 L22 -60 L18 -10 Q0 4 -18 -10 Z" ${o(C.yellow, 4)}/><path d="M0 -2 L0 70 M-24 74 L24 74" ${ln(6)}/>
+      ${[[-6, -40], [6, -26], [-2, -16]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="${C.white}"/>`).join("")}</g>`).join("")}
+    <path d="M0 -110 L0 -130 M-20 -104 L-34 -120 M20 -104 L34 -120" ${ln(5, C.yellow)}/>`,
+  cardfan: (o, ln, C) => `<rect x="-120" y="50" width="240" height="50" rx="24" ${o(C.green)}/>
+    ${[-30, -15, 0, 15, 30].map((r, i) => `<g transform="translate(0 50) rotate(${r})"><rect x="-30" y="-130" width="60" height="86" rx="6" ${o(C.cream, 4)}/>${T(-16, -108, 16, i % 2 ? C.red : C.dark, "AKQJ10"[i] === "1" ? "10" : "AKQJT"[i])}</g>`).join("")}`,
+  column: (o, ln, C) => `<rect x="-60" y="-100" width="120" height="20" ${o(C.cream)}/><path d="M-70 -80 Q-80 -70 -66 -64 L66 -64 Q80 -70 70 -80 Z" ${o(C.cream)}/>
+    <rect x="-44" y="-64" width="88" height="150" ${o(C.cream)}/>${[-28, -10, 10, 28].map((x) => `<path d="M${x} -60 L${x} 82" ${ln(3, C.grey)}/>`).join("")}<rect x="-64" y="86" width="128" height="16" ${o(C.cream)}/>
+    <g transform="translate(86 20) rotate(10)"><rect x="-26" y="-40" width="52" height="70" ${o(C.cream, 4)}/>${T(0, 6, 30, C.dark, "?")}</g>`,
+  colosseum: (o, ln, C) => `<path d="M-120 90 L-120 -40 Q0 -80 120 -40 L120 90 Z" ${o(C.yellow)}/>
+    ${[-50, -10, 30, 70].map((y, r) => Array.from({ length: 6 }, (_, i) => `<path d="M${-100 + i * 36} ${y + 22} L${-100 + i * 36} ${y + 4} Q${-90 + i * 36} ${y - 8} ${-80 + i * 36} ${y + 4} L${-80 + i * 36} ${y + 22} Z" fill="#000" opacity="${r === 3 ? 1 : .8}"/>`).join("")).join("")}
+    <path d="M-120 -40 Q0 -80 120 -40" ${ln(6)}/><path d="M60 -60 L120 -40 L120 -10 Q90 -30 60 -20 Z" fill="${C.sky}" opacity=".0"/>`,
+  lion: (o, ln, C) => `<circle r="96" ${o(C.orange)}/>${Array.from({ length: 16 }, (_, i) => `<path d="M0 -96 Q16 -108 0 -120" transform="rotate(${i * 22.5})" ${o(C.orange, 4)}/>`).join("")}
+    <circle r="62" ${o(C.yellow)}/><circle cx="-22" cy="-14" r="6" fill="#000"/><circle cx="22" cy="-14" r="6" fill="#000"/><path d="M-12 10 L12 10 L0 24 Z" ${o(C.brown, 4)}/><path d="M0 24 L0 34 M0 34 Q-12 44 -22 36 M0 34 Q12 44 22 36" ${ln(4)}/>
+    <circle cx="-52" cy="-50" r="14" ${o(C.yellow, 4)}/><circle cx="52" cy="-50" r="14" ${o(C.yellow, 4)}/>`,
+  owl: (o, ln, C) => `<path d="M-130 80 Q0 60 130 86" ${ln(16)}/><path d="M-130 80 Q0 60 130 86" fill="none" stroke="${C.brown}" stroke-width="10"/>
+    <path d="M-50 70 Q-70 -20 -50 -60 L-40 -90 L-20 -66 Q0 -72 20 -66 L40 -90 L50 -60 Q70 -20 50 70 Z" ${o(C.brown)}/><ellipse cy="30" rx="34" ry="40" ${o(C.cream)}/>${[10, 30, 50].map((y) => `<path d="M-14 ${y} q6 6 12 0 M2 ${y} q6 6 12 0" ${ln(2.5, C.brown)}/>`).join("")}
+    <circle cx="-22" cy="-34" r="18" ${o(C.white)}/><circle cx="22" cy="-34" r="18" ${o(C.white)}/><circle cx="-22" cy="-34" r="9" fill="${C.yellow}"/><circle cx="22" cy="-34" r="9" fill="${C.yellow}"/><circle cx="-22" cy="-34" r="4" fill="#000"/><circle cx="22" cy="-34" r="4" fill="#000"/>
+    <path d="M-6 -16 L6 -16 L0 -4 Z" ${o(C.orange, 3)}/><path d="M60 -100 a20 20 0 1 0 16 32 a16 16 0 1 1 -16 -32 Z" ${o(C.cream, 3)}/>`,
+  tweezers: (o, ln, C) => `<path d="M-120 -80 L0 -96 L0 90 L-120 100 Z" ${o(C.blue)}/><path d="M0 -96 L120 -80 L120 100 L0 90 Z" ${o(C.blue)}/><path d="M-108 -66 L-12 -80 L-12 80 L-108 88 Z M12 -80 L108 -66 L108 88 L12 80 Z" ${o(C.cream, 3)}/>
+    ${[[-90, -50], [-50, -56], [-90, 0], [-50, -6], [30, -50], [70, -44], [30, 0]].map(([x, y]) => `<rect x="${x}" y="${y}" width="30" height="36" fill="none" stroke="${C.grey}" stroke-width="2" stroke-dasharray="4 3"/>`).join("")}
+    <g transform="translate(60 40) rotate(-30)"><path d="M-6 -70 L-2 40 M6 -70 L2 40" ${ln(10)}/><path d="M-6 -70 L-2 40 M6 -70 L2 40" fill="none" stroke="${C.grey}" stroke-width="5"/></g>`,
+  cabinet: (o, ln, C) => `<rect x="-90" y="-90" width="180" height="190" rx="8" ${o(C.brown)}/>
+    ${[-70, -20, 30].map((y) => [-70, 0].map((x) => `<rect x="${x}" y="${y}" width="60" height="40" rx="4" ${o(C.cream, 4)}/><circle cx="${x + 30}" cy="${y + 20}" r="5" ${o(C.gold, 2)}/>`).join("")).join("")}
+    <circle cx="96" cy="70" r="26" ${o(C.sky)}/><path d="M114 88 L134 110" ${ln(10)}/>`,
+  die: (o, ln, C) => `<g transform="rotate(-12)"><path d="M-60 -50 L-20 -90 L80 -90 L40 -50 Z" ${o(C.white)}/><path d="M40 -50 L80 -90 L80 10 L40 50 Z" ${o(C.grey)}/><rect x="-60" y="-50" width="100" height="100" rx="10" ${o(C.white)}/>
+    ${[[-35, -25], [15, 25], [-10, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${C.red}"/>`).join("")}<ellipse cx="30" cy="-70" rx="9" ry="5" fill="${C.dark}"/><ellipse cx="60" cy="-20" rx="5" ry="9" fill="${C.dark}"/><ellipse cx="60" cy="20" rx="5" ry="9" fill="${C.dark}"/></g>
+    ${T(90, 90, 46, C.white, "?")}`,
+  colourwheel: (o, ln, C) => { const cols = [C.red, C.orange, C.yellow, C.grey, C.blue, C.purple]; return cols.map((c, i) => { const a0 = (i * 60 - 120) * Math.PI / 180, a1 = ((i + 1) * 60 - 120) * Math.PI / 180;
+      return `<path d="M0 0 L${(Math.cos(a0) * 100).toFixed(1)} ${(Math.sin(a0) * 100).toFixed(1)} A100 100 0 0 1 ${(Math.cos(a1) * 100).toFixed(1)} ${(Math.sin(a1) * 100).toFixed(1)} Z" ${o(c, 5)}/>`; }).join("") + `<circle r="26" ${o(C.white, 4)}/>${T(0, 80, 40, C.dark, "?")}`; },
+  cliff: (o, ln, C) => `<path d="M-130 100 L-130 -80 L-20 -80 L-10 100 Z" ${o(C.grey)}/><path d="M-130 -80 L-20 -80" ${ln(6, C.green)}/><path d="M-10 100 Q60 90 130 100" ${ln(4, C.blue)}/>
+    <g transform="translate(-40 -110)"><circle cy="-10" r="10" ${o(C.cream, 4)}/><path d="M0 0 L0 22 M0 22 L-8 30 M0 22 L8 30 M0 8 L-14 0 M0 8 L14 0" ${ln(5)}/></g>
+    <path d="M10 -60 q20 -10 30 0 M20 -30 q20 -10 30 0" ${ln(3, C.white)}/>${T(70, -40, 60, C.white, "!")}`,
+  lift: (o, ln, C) => `<rect x="-70" y="-100" width="140" height="200" rx="6" ${o(C.grey)}/><rect x="-56" y="-70" width="112" height="170" ${o(C.dark, 4)}/><path d="M0 -70 L0 100" ${ln(4, C.grey)}/>
+    <rect x="-30" y="-96" width="60" height="20" rx="4" ${o(C.dark, 3)}/><path d="M-14 -80 L-8 -90 L-2 -80 Z M2 -90 L8 -80 L14 -90 Z" fill="${C.orange}"/>
+    <path d="M-110 -40 L-90 -30 M110 -40 L90 -30 M-110 0 L-90 0 M110 0 L90 0" ${ln(5, C.yellow)}/>`,
+  blackcat: (o, ln, C) => `<path d="M40 100 L60 -100 M100 100 L120 -100 M48 40 L108 40 M52 0 L112 0 M56 -40 L116 -40" ${ln(8, C.brown)}/>
+    <g transform="translate(-50 20)"><path d="M-40 80 Q-50 0 0 -10 Q50 0 40 80 Z" ${o(C.dark)}/><circle cy="-30" r="30" ${o(C.dark)}/><path d="M-26 -46 L-24 -76 L-6 -56 M26 -46 L24 -76 L6 -56" ${o(C.dark, 4)}/>
+    <ellipse cx="-12" cy="-32" rx="6" ry="8" fill="${C.yellow}"/><ellipse cx="12" cy="-32" rx="6" ry="8" fill="${C.yellow}"/><path d="M-12 -38 L-12 -26 M12 -38 L12 -26" ${ln(2)}/><path d="M40 70 Q80 60 70 20" ${ln(10)}/></g>`,
+  knightglobe: (o, ln, C) => `<circle cx="40" cy="20" r="70" ${o(C.blue)}/><path d="M0 -20 Q20 -40 50 -30 Q70 0 40 20 Q10 30 0 -20 Z M60 50 Q80 40 90 60 Q70 80 56 70 Z" ${o(C.green, 4)}/>
+    <g transform="translate(-60 0)"><path d="M-36 100 L36 100 L30 80 L-30 80 Z" ${o(C.cream)}/><path d="M-22 80 L-18 20 Q-46 0 -20 -50 Q10 -66 26 -30 L32 0 L14 -6 L20 80 Z" ${o(C.cream)}/><circle cx="2" cy="-32" r="3" fill="#000"/><path d="M-20 -50 L-14 -68 L-2 -54" ${o(C.cream, 4)}/></g>`,
+  door221: (o, ln, C) => `<rect x="-60" y="-100" width="120" height="200" rx="4" ${o(C.dark)}/><path d="M-60 -100 Q0 -150 60 -100" ${o(C.cream, 4)}/>${[-50, -30, -10, 10, 30, 50].map((x) => `<path d="M0 -100 L${x} -130" ${ln(2, C.grey)}/>`).join("")}
+    <rect x="-46" y="-80" width="40" height="70" ${ln(3, C.grey)}/><rect x="6" y="-80" width="40" height="70" ${ln(3, C.grey)}/><rect x="-46" y="10" width="40" height="70" ${ln(3, C.grey)}/><rect x="6" y="10" width="40" height="70" ${ln(3, C.grey)}/>
+    <circle cx="40" cy="0" r="6" ${o(C.gold, 3)}/><rect x="-26" y="-6" width="52" height="20" rx="3" ${o(C.gold, 3)}/>${T(0, 10, 16, C.dark, "221B")}
+    <g transform="translate(100 0)"><path d="M0 100 L0 -40" ${ln(6)}/><path d="M-14 -40 L14 -40 L10 -70 L-10 -70 Z" ${o(C.yellow, 4)}/></g>`,
+  balcony: (o, ln, C) => `<rect x="-90" y="-110" width="180" height="120" ${o(C.cream)}/><path d="M-40 10 L-40 -60 Q0 -100 40 -60 L40 10 Z" ${o(C.dark)}/>
+    <rect x="-100" y="10" width="200" height="16" ${o(C.grey)}/>${[-80, -50, -20, 10, 40, 70].map((x) => `<rect x="${x}" y="26" width="10" height="40" ${o(C.grey, 3)}/>`).join("")}<rect x="-100" y="66" width="200" height="12" ${o(C.grey)}/>
+    <path d="M-110 100 Q-90 60 -70 10 M-110 100 Q-70 70 -40 80" ${ln(4, C.green)}/>${leaf(o, C, -90, 50, -60, 1.2)}
+    <g transform="translate(70 90)"><circle r="14" ${o(C.red)}/><path d="M-6 -4 Q0 -10 6 -4" ${ln(2)}/><path d="M0 14 L-10 40" ${ln(4, C.green)}/></g>`,
+  bonnet: (o, ln, C) => `<path d="M-80 20 Q-90 -90 0 -96 Q80 -90 80 20 Q40 -20 0 -20 Q-40 -20 -80 20 Z" ${o(C.cream)}/><path d="M-80 20 Q-40 -20 0 -20 Q40 -20 80 20" ${ln(5, C.pink)}/><path d="M-70 20 Q-80 70 -50 100 M70 20 Q80 70 50 100" ${ln(8, C.pink)}/>
+    ${[[-40, -60], [-20, -76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" ${o(C.pink, 3)}/>`).join("")}
+    <g transform="translate(90 -40) rotate(30)"><path d="M0 60 Q-20 0 0 -60 Q20 0 0 60 Z" ${o(C.white)}/><path d="M0 60 L0 90" ${ln(4)}/></g>`,
+  moustache: (o, ln, C) => `<path d="M0 -10 Q-30 -40 -70 -20 Q-100 -10 -110 -40 Q-110 0 -70 10 Q-30 14 0 0 Q30 14 70 10 Q110 0 110 -40 Q100 -10 70 -20 Q30 -40 0 -10 Z" ${o(C.dark)}/>
+    <g transform="translate(-40 50)"><circle r="30" ${o(C.sky)}/><path d="M22 22 L60 60" ${ln(12)}/></g>
+    <g transform="translate(60 60)"><path d="M-30 -20 L30 -20 L24 20 Q0 30 -24 20 Z" ${o(C.white)}/><path d="M30 -10 Q50 -6 28 10" ${ln(4)}/><ellipse cy="30" rx="44" ry="8" ${o(C.white, 3)}/></g>`,
+  eye: (o, ln, C) => `<rect x="-120" y="-90" width="240" height="160" rx="16" ${o(C.dark)}/><rect x="-104" y="-76" width="208" height="132" rx="6" ${o(C.grey, 3)}/>
+    <path d="M-80 -10 Q0 -80 80 -10 Q0 60 -80 -10 Z" ${o(C.white)}/><circle cy="-10" r="30" ${o(C.blue)}/><circle cy="-10" r="12" fill="#000"/><circle cx="8" cy="-18" r="4" fill="${C.white}"/>
+    <path d="M-40 70 L-50 100 M40 70 L50 100 M-60 100 L60 100" ${ln(6)}/>`,
+  easel: (o, ln, C) => `<path d="M-60 100 L-10 -110 M60 100 L10 -110 M0 -110 L0 100" ${ln(8, C.brown)}/><rect x="-70" y="10" width="140" height="10" ${o(C.brown, 4)}/>
+    <rect x="-60" y="-90" width="120" height="100" ${o(C.gold)}/><rect x="-48" y="-78" width="96" height="76" ${o(C.green, 3)}/><path d="M-48 -30 Q-20 -50 0 -30 Q20 -50 48 -40 L48 -2 L-48 -2 Z" ${o(C.blue, 3)}/>${T(0, -26, 30, C.white, "?")}
+    <g transform="translate(-100 60)"><path d="M0 -20 Q30 -22 32 0 Q34 18 14 16 Q4 16 6 26 Q6 36 -6 34 Q-30 30 -28 4 Q-26 -18 0 -20 Z" ${o(C.cream, 3)}/><circle cx="-12" cy="0" r="4" fill="${C.red}"/><circle cx="4" cy="-6" r="4" fill="${C.blue}"/></g>`,
+  swirlsky: (o, ln, C) => `<circle r="110" fill="${C.blue}" stroke="none"/><path d="M-100 -30 Q-60 -70 -20 -40 Q20 -10 60 -40 Q90 -60 110 -30 M-110 10 Q-70 -20 -30 10 Q10 40 50 10" ${ln(6, C.sky)}/>
+    <path d="M-60 -60 a20 20 0 1 1 20 20 a10 10 0 1 0 -10 -10" ${ln(4, C.yellow)}/><circle cx="70" cy="-70" r="18" ${o(C.yellow, 4)}/>${[[0, -80], [-90, -10], [40, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" ${o(C.yellow, 3)}/>`).join("")}
+    <path d="M-60 100 Q-80 20 -60 -50 Q-40 20 -50 100 Z" ${o(C.dark)}/><path d="M-110 70 Q0 50 110 70 L110 100 L-110 100 Z" ${o(C.dark)}/>`,
+  cubes: (o, ln, C) => `<path d="M-60 -100 L40 -90 L60 0 L20 100 L-70 80 L-90 -10 Z" ${o(C.orange)}/><path d="M-60 -100 L-10 -20 L60 0 M-10 -20 L-70 80 M-10 -20 L20 100 M-90 -10 L-10 -20" ${ln(4)}/>
+    <path d="M-40 -60 L-20 -40 L-40 -30 Z" ${o(C.white, 3)}/><circle cx="20" cy="-40" r="12" ${o(C.white, 3)}/><circle cx="20" cy="-40" r="5" fill="#000"/><path d="M-30 30 L0 40 L-20 50" ${o(C.red, 3)}/>
+    <path d="M-60 -20 L-30 -50 L-20 0 Z" fill="${C.blue}" opacity=".7"/><path d="M10 20 L50 0 L30 60 Z" fill="${C.yellow}" opacity=".8"/>`,
+  banknote: (o, ln, C) => `<g transform="rotate(-6)"><rect x="-110" y="-60" width="220" height="120" rx="8" ${o(C.cream)}/><rect x="-96" y="-46" width="192" height="92" rx="4" fill="none" stroke="${C.green}" stroke-width="3"/>
+    <path d="M-80 30 L-40 -24 L0 30 Z" ${o(C.sky, 3)}/><path d="M-50 -10 L-40 -24 L-30 -10 Z" ${o(C.white, 2)}/><circle cx="50" cy="0" r="30" ${o(C.green, 4)}/>${T(50, 12, 32, C.white, "?")}</g>`,
+  moneybag: (o, ln, C) => `<path d="M-20 -70 Q-40 -100 -20 -110 L20 -110 Q40 -100 20 -70 Z" ${o(C.brown)}/><path d="M-20 -70 Q-100 -10 -80 60 Q-60 100 0 100 Q60 100 80 60 Q100 -10 20 -70 Z" ${o(C.brown)}/><path d="M-26 -70 L26 -70" ${ln(8, C.gold)}/>
+    ${T(0, 40, 70, C.gold, "$")}<path d="M-110 70 l20 0 M100 -20 l20 -6" ${ln(4, C.yellow)}/>`,
+  sqrt: (o, ln, C) => `<rect x="-120" y="-80" width="240" height="160" rx="6" ${o(C.green)}/><rect x="-120" y="-80" width="240" height="160" rx="6" fill="none" stroke="${C.brown}" stroke-width="8"/>
+    <path d="M-90 10 L-70 0 L-50 50 L-20 -40 L90 -40" ${ln(6, C.white)}/>${T(30, 20, 50, C.white, "144")}<path d="M60 60 L90 60" ${ln(4, C.white)}/>`,
 };
 
 /** Which drawing each question gets: the exact text the game passes to the picture code -> drawing id. */
@@ -854,6 +1017,62 @@ export const QPICS = {
   "Which Russian composer wrote the music for 'Swan Lake'?": "ballet",
   "Which grunge band was fronted by Kurt Cobain?": "smashedguitar",
   "What is a 'cappella' singing?": "choir",
+  // batch 4: film & TV, general knowledge (new)
+  "Which film features a ship that hits an iceberg and a love story between Jack and Rose?": "reeliceberg",
+  "Who directed 'Jaws' and 'E.T.'?": "director",
+  "In which city does the sitcom 'Friends' take place?": "couch",
+  "Which wizard school does Harry Potter attend?": "wizardhat",
+  "Which film won the first Academy Award for Best Animated Feature?": "animtrophy",
+  "Who played the Joker in 'The Dark Knight' (2008)?": "jestercard",
+  "Which Australian film features a talking pig?": "pig",
+  "Which TV series follows a chemistry teacher who turns to crime?": "chalkflask",
+  "What is the name of the fictional African country in 'Black Panther'?": "crystal",
+  "Which film is set mostly on the planet Pandora?": "floatmount",
+  "Which long-running Australian soap is set on Ramsay Street?": "street",
+  "Who directed 'Pulp Fiction'?": "pulp",
+  "How many Academy Awards did 'The Lord of the Rings: The Return of the King' win?": "ringvolcano",
+  "Which actor played Mad Max in the original 1979 film?": "wastelandcar",
+  "What colour is the pill Neo takes in 'The Matrix'?": "coderain",
+  "Which TV dragon-filled fantasy series was based on books by George R. R. Martin?": "dragon",
+  "In 'The Wizard of Oz', what colour are Dorothy's slippers in the film?": "brickroad",
+  "Who voiced Woody in 'Toy Story'?": "cowboyhat",
+  "Which director made 'Inception' and 'Oppenheimer'?": "spintop",
+  "In which decade was the first 'Star Wars' film released?": "ticketstars",
+  "What was Disney's first full-length animated feature film?": "projector",
+  "What is the name of the coffee shop in 'Friends'?": "mug",
+  "Which actress has won the most Academy Awards for acting?": "starawards",
+  "Which 1975 film was the first summer 'blockbuster'?": "popcorn",
+  "Which Australian actor played Wolverine in the X-Men films?": "claws",
+  "How many hours are there in a week?": "weekclock",
+  "Which bird is a symbol of peace?": "peacesign",
+  "How many sides does a pentagon have?": "compasstool",
+  "What is the word for a word that means the opposite of another, like 'hot' and 'cold'?": "hotcold",
+  "Which wedding anniversary is the 'silver' anniversary?": "cake",
+  "Which wedding anniversary is the 'diamond' anniversary?": "toast",
+  "How many players are needed for a game of bridge?": "cardfan",
+  "Which Roman numeral stands for 100?": "column",
+  "Which Roman numeral stands for 1,000?": "colosseum",
+  "What is a group of lions called?": "lion",
+  "What is a group of owls called?": "owl",
+  "What does a philatelist collect?": "tweezers",
+  "What does a numismatist collect?": "cabinet",
+  "How many dots are there in total on a standard six-sided die?": "die",
+  "On the traditional painter's colour wheel, which colour sits opposite red?": "colourwheel",
+  "What is the fear of heights called?": "cliff",
+  "What is the fear of enclosed spaces called?": "lift",
+  "Which number is thought of as unlucky in many Western countries?": "blackcat",
+  "Chess is generally believed to have begun in which country?": "knightglobe",
+  "Which famous detective lived at 221B Baker Street?": "door221",
+  "Who wrote 'Romeo and Juliet'?": "balcony",
+  "Who wrote 'Pride and Prejudice'?": "bonnet",
+  "Which author created the detective Hercule Poirot?": "moustache",
+  "Who wrote the novel '1984'?": "eye",
+  "Who painted the 'Mona Lisa'?": "easel",
+  "Which Dutch artist painted 'The Starry Night'?": "swirlsky",
+  "Which Spanish artist co-founded Cubism?": "cubes",
+  "What is the currency of Japan?": "banknote",
+  "How many zeros are there in one million?": "moneybag",
+  "What is the square root of 144?": "sqrt",
   // science, geography, sport, music (examples Kevin saw)
   "What is the chemical symbol for gold?": "goldbars",
   "Which scientist proposed the theory of general relativity?": "warp",
