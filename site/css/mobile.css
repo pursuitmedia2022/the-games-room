@@ -90,3 +90,9 @@
   .lobby-start { padding: 15px 34px; font-size: 1rem; letter-spacing: .28em; }
 }
 @keyframes mnav-in { from { opacity: 0; transform: translateY(-6px); } }
+/* Kevin 2026-12-07: header buttons on phones are just the icons, no circle around them */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .topbar .icon-btn { background: none; border-color: transparent; box-shadow: none; }
+  .topbar .icon-btn:hover, .topbar .icon-btn:focus-visible { border-color: transparent; }
+  .topbar .icon-btn svg { width: 22px; height: 22px; }
+}

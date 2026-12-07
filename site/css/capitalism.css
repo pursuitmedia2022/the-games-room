@@ -913,3 +913,38 @@ body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
 .cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: min(26px, 6vw) !important; height: min(26px, 6vw) !important; }
 .cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: min(17px, 4vw) !important; }
 .cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { font-size: min(10px, 2.6vw) !important; }
+/* Kevin 2026-12-07 (phone, upright): the card in front (whose turn it is) is 2/3 of the column; everyone else is lined up
+   BEHIND it to the right, each showing just its chip end, the last one running off the screen edge. Swipe or tap one to
+   bring it forward; tap the front card for that player's empire. */
+.cap-wrap.cap-stack .cap-worth { position: relative; display: block; height: 66px; padding: 0; overflow: clip; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek {
+  position: absolute; top: 4px; height: 58px; width: 66%; min-width: 0; padding: 6px 12px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; transition: left .35s cubic-bezier(.3,.8,.3,1); }
+.cap-wrap.cap-stack .cap-worth .cap-card.top { left: 0; z-index: 20 !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { left: calc(66% - 10px + (var(--k) - 1) * 52px); z-index: calc(1 + var(--k)) !important; cursor: pointer; padding-left: 18px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top.cap-on { border-color: #f6dc9c; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top:not(.cap-on) { border-color: rgba(226,192,127,.55); }
+.cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: 34px !important; height: 34px !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { font-size: 11px !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: 21px !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top::after { content: "EMPIRE ›"; position: absolute; right: 12px; top: 50%; translate: 0 -50%; font: 700 9px "Open Sans", sans-serif; letter-spacing: .18em; color: #e2c07f; opacity: .8; }
+/* Kevin 2026-12-07 (phone intro): calmer type, and the board behind is darker so it doesn't show through the words */
+.bk-stage.tall .bk-card h1 { font-size: 54px; }
+.bk-stage.tall .bk-card p { font-size: 28px; }
+@media (max-width: 700px) { .bk-intro .bk-dim { background: rgba(4,14,9,.95); } }
+/* Kevin 2026-12-07 (iPhone Safari): the intro's dark layer and the banker's slides showed from the very start. Safari
+   doesn't always hold the first frame of a delayed animation, so these start hidden and their fade-in brings them in. */
+.bk-intro .bk-dim, .bk-stage > .bk-bigbk, .bk-stage > .bk-card, .bk-stage > .bk-con { opacity: 0; }
+/* Kevin 2026-12-07 (phone): on the banker's pages he sits right under his words and the whole group is centred on the
+   screen (he still springs up into place). --sh = the tall stage's height. */
+.bk-stage.tall .bk-card { top: calc((var(--sh) - 860px) / 2); }
+.bk-stage.tall .bk-bigbk { top: calc((var(--sh) - 860px) / 2 + 480px); bottom: auto; }
+.bk-stage.tall .bk-paper { top: calc((var(--sh) - 1060px) / 2); }
+.bk-stage.tall .bk-conbk { top: calc((var(--sh) - 1060px) / 2 + 800px); bottom: auto; }
+/* Kevin: a little more room between the board and the roll button on phones */
+.cap-wrap.cap-stack .cap-side { padding-top: 8px; }
+/* Kevin 2026-12-07: on the card poking up from the bottom, cash sits next to the name, and the name is a bit bigger */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; min-width: 0; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > div::before { flex: 0 0 100%; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp b { font-size: 16px; }
+}

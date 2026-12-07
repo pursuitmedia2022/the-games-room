@@ -140,9 +140,15 @@ export default async function play(root, game) {
   function drawLap(p) { if (!p) return; rolled.textContent = p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`; diceEl.replaceChildren(); }
   // Player panel (Kevin picked "black cards"): every player is a black credit card. Whose turn it is sits on top of
   // the pile as a full card; everyone else peeks out behind, next up nearest the top. Same on TV and phones.
-  let topId = null;
+  let topId = null, viewId = null, lastCur = null;
   function drawWorth(cur = null) {
-    const top = cur && !P(cur).out ? cur : (alive()[0] || players[0]);
+    // upright phones (Kevin): one row; whose turn it is in front, the rest peek off the right edge. Swipe or tap a peeking
+    // card to bring it to the front; tap the front card to see that player's empire (your own on your turn = manage).
+    const row = wrapEl.classList.contains("cap-stack");
+    if (cur !== lastCur) viewId = null;
+    lastCur = cur;
+    const turnTop = cur && !P(cur).out ? cur : (alive()[0] || players[0]);
+    const top = row && viewId && byId(viewId) ? byId(viewId) : turnTop;
     const k = players.indexOf(top), n = players.length;
     // Kevin: the pile hangs DOWN from the top card. Under it, the same-shaped cards (a little smaller each time) peek out
     // the bottom showing their names: next up first, then the rest in turn order; bust players last.
@@ -157,7 +163,11 @@ export default async function play(root, game) {
     const card = (p, i) => {
       const isTop = p === top;
       const base = { "data-pid": p.id, style: { "--c": `var(${p.color})`, "--k": i, "z-index": 10 - i, "--tilt": isTop ? "0deg" : (i % 2 ? "-1deg" : "1deg") },
-        onclick: () => { const b = acts.querySelector(".cap-hidden"); if (p === cur && b) b.click(); } };
+        onclick: () => {
+          const b = acts.querySelector(".cap-hidden");
+          if (row && p !== top) { viewId = p.id; drawWorth(cur); return; }
+          if (p === cur && b) b.click(); else if (row) viewEmpire(p);
+        } };
       const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "");
       if (!isTop) return h("div", { ...base, class: cls + " peek" },
         h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, cash(p))));
@@ -170,6 +180,18 @@ export default async function play(root, game) {
     worthEl.replaceChildren(card(top, 0), ...behind.map((p, j) => card(p, j + 1)));
     topId = top.id;
   }
+  // swipe the phone card row to cycle through the players
+  let swX = null;
+  worthEl.addEventListener("touchstart", (e) => { swX = e.touches[0].clientX; }, { passive: true });
+  worthEl.addEventListener("touchend", (e) => {
+    if (swX == null || !wrapEl.classList.contains("cap-stack")) return;
+    const dx = e.changedTouches[0].clientX - swX; swX = null;
+    if (Math.abs(dx) < 40) return;
+    const list = players.filter((q) => !P(q).out), at = Math.max(0, list.findIndex((q) => q.id === (viewId || (lastCur && lastCur.id) || list[0].id)));
+    viewId = list[(at + (dx < 0 ? 1 : -1) + list.length) % list.length].id; drawWorth(lastCur);
+  });
+  // look at anyone's empire (read only)
+  function viewEmpire(p) { if (document.querySelector(".cap-emp")) return; const pg = empirePage(p, true); pg.pick().then(() => pg.close()); }
   const short = (p) => p.name.split(" ")[0].toUpperCase();
   const poss = (p) => (p.name === "You" ? "Your" : p.name + "'s");
   // solo, the human is called "You": fix the verbs ("You is bust" -> "You are bust")
@@ -366,7 +388,7 @@ export default async function play(root, game) {
      the Federo title + a vault whose handle turns, one line per property (floors, rent, value, buttons) and your black
      card with cash + net worth in the auction font. Phones: grouped by district on one flat see-through black. ---------- */
   const VAULT = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="17" y="17" width="66" height="66" rx="6" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/><rect x="2" y="26" width="6" height="14" rx="2" fill="currentColor"/><rect x="2" y="60" width="6" height="14" rx="2" fill="currentColor"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
-  function empirePage(p) {
+  function empirePage(p, view = false) {
     let done = null, tab = null;
     const pick = (id) => { if (done) { const d = done; done = null; d(id); } };
     const el = h("div", { class: "cap-ev cap-emp" });
@@ -385,9 +407,9 @@ export default async function play(root, game) {
     const btn = (o) => h("button", { class: "cap-ebtn" + (o.kind === "up" || o.kind === "back" ? " main" : ""), disabled: !!o.disabled || p.remote, onclick: () => pick(o.id) },
       SHORT[o.kind] ? SHORT[o.kind](o) : o.label, o.kind === "pledge" || o.kind === "down" ? h("span", {}, " · +" + money(o.kind === "down" ? floorCost(SPACES[o.i].price) / 2 : SPACES[o.i].price / 2)) : o.cost ? h("span", {}, " · " + money(o.cost)) : null);
     function draw() {
-      const opts = manageOptions(p), mine = owned(p).sort((a, b) => a - b), ph = el.classList.contains("ph");
+      const opts = view ? [] : manageOptions(p), mine = owned(p).sort((a, b) => a - b), ph = el.classList.contains("ph");
       const by = (i) => opts.filter((o) => o.i === i && o.kind !== "take");
-      const title = h("div", { class: "cap-etitle" }, h("div", { class: "cap-etw" }, h("span", { class: "cap-evh", html: VAULT }), h("span", {}, "MY EMPIRE")), h("div", { class: "cap-esub" }, "Statement · Bank of Greedwich"));
+      const title = h("div", { class: "cap-etitle" }, h("div", { class: "cap-etw" }, h("span", { class: "cap-evh", html: VAULT }), h("span", {}, view && p.name !== "You" ? `${short(p)}'S EMPIRE` : "MY EMPIRE")), h("div", { class: "cap-esub" }, "Statement · Bank of Greedwich"));
       const card = h("div", { class: "cap-ecard" }, h("div", { class: "cap-ecardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)), h("i", { class: "cap-emv" }),
         h("div", { class: "cap-ecash" }, h("div", {}, h("small", {}, "Cash"), h("b", {}, money(P(p).cash))), h("div", {}, h("small", {}, "Net worth"), h("b", { class: "nw" }, money(worth(p))))),
         h("div", { class: "cap-ecardnm" }, p.name));
@@ -398,6 +420,8 @@ export default async function play(root, game) {
       let list;
       if (!mine.length) list = h("div", { class: "cap-epanel cap-eempty" }, "No property yet. Buy something.");
       else if (!ph) list = h("div", { class: "cap-epanel" }, h("div", { class: "cap-ehead" }, h("span"), h("span", {}, "Property"), h("span", {}, "Floors"), h("span", {}, "Rent"), h("span", {}, "Value"), h("span")), mine.map(line));
+      else if (view) list = h("div", { class: "cap-egroups" }, h("div", { class: "cap-epanel" }, mine.map((i) => h("div", { class: "cap-eline" + (S.own[i].pledged ? " pl" : ""), style: { "--c": colr(i) } }, h("i", { class: "cap-estrip" }),
+        h("div", { class: "cap-ename" }, h("b", {}, SPACES[i].name), h("div", { class: "cap-emeta" }, pips(i), h("span", {}, "Rent ", h("b", {}, money(rentNow(i))))))))));
       else {
         // phones (Kevin picked layout 5): tabs, so you only see the buttons for what you want to do
         const TABS = [["build", "Build", ["up"]], ["cash", "Raise cash", ["down", "pledge"]], ["back", "Buy back", ["back"]]];
@@ -413,7 +437,7 @@ export default async function play(root, game) {
             h("div", { class: "cap-ebtns" }, opts.filter((o) => o.i === i && T[2].includes(o.kind)).map(btn)))) : h("div", { class: "cap-eempty" }, EMPTY[tab]))); }
       const extra = opts.filter((o) => o.kind === "take" || o.kind === "trade");
       const foot = h("div", { class: "cap-efoot" }, extra.map((o) => h("button", { class: "btn tg-btn mq", disabled: p.remote, onclick: () => pick(o.id) }, o.label)),
-        p.remote ? acts : h("button", { class: "btn tg-btn mq alt", onclick: () => pick("done") }, "Done"));
+        p.remote && !view ? acts : h("button", { class: "btn tg-btn mq alt", onclick: () => pick("done") }, view ? "Close" : "Done"));
       const totals = h("div", { class: "cap-etot" }, [["Cash", money(P(p).cash)], ["Property", money(worth(p) - P(p).cash)], ["Net worth", money(worth(p))]].map(([a, b]) => h("div", {}, h("span", {}, a), h("b", {}, b))));
       el.replaceChildren(h("div", { class: "cap-egrid" }, title, h("div", { class: "cap-eleft" }, list), h("div", { class: "cap-eright" }, card, ph ? null : totals, foot)));
     }
@@ -421,7 +445,7 @@ export default async function play(root, game) {
     return {
       draw,
       pick: () => new Promise((res) => { done = res; }),
-      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-emp")) side.insertBefore(acts, side.children[1]); },
+      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (!view && acts.closest(".cap-emp")) side.insertBefore(acts, side.children[1]); },
     };
   }
   // CPU housekeeping before rolling: buy back, gentrify, take over.
