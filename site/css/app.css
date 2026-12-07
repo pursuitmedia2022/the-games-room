@@ -631,3 +631,10 @@ body.ingame main .panel:not(.intro):not(.result):not(.side) { background: none; 
 @keyframes czDeal { 0% { transform: translate(260px,-200px) rotate(30deg) rotateY(180deg); } 55% { transform: translate(0,0) rotate(0) rotateY(180deg); }
   70% { transform: translate(0,0) rotate(0) rotateY(180deg); } 100% { transform: translate(0,0) rotate(0) rotateY(0); } }
 @keyframes czFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Cast to TV (lib/cast.js): hidden until a Chromecast / Google TV is found on the network. */
+.cast-btn[hidden] { display: none !important; }
+.cast-btn.live { border-color: rgba(212,176,122,.6); color: var(--gold-2); }
+.cast-toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); z-index: 400; padding: 12px 22px; border-radius: 99px;
+  background: #15161c; border: 1px solid rgba(212,176,122,.6); color: var(--gold-2); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.cast-toast.on { opacity: 1; transform: translate(-50%, 0); }

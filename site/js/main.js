@@ -6,6 +6,7 @@ import { curtain } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
+import { castButton } from "./lib/cast.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
@@ -157,7 +158,7 @@ logoutBtn.onclick = async () => { forgetCollection(); try { await fetch("/api/lo
 // Back to The Collection: only for visitors who came from The Collection's Games button (lib/collection-link.js).
 const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
-document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
+document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.

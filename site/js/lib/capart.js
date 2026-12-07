@@ -157,6 +157,108 @@ export function spot(i, k = 0, n = 1) {
   return { left: ((px + 8) / (BW + 16)) * 100, top: ((py + 8) / (BH + 16)) * 100 };
 }
 
+// Who owns a tile (Kevin 2026-12-07 concepts): "dot" (white-ringed dot in the corner, live), "line" (a strip of the owner's
+// colour across the end opposite the district colour), "stub" (a short tab of it sticking out of that end), "edge" (the
+// tile outlined in the owner's colour), "plot" (no dot: the buildings are in the owner's colour, a bare street shows a
+// little owner-colour plot where they'll go).
+export let OWNER = "edge"; // Kevin picked 4: the tile outlined in the owner's colour
+export const setOwner = (v) => { OWNER = v; };
+// Buildings on the side tiles: "below" the name (live) or "beside" it, on the side away from the colour strip.
+export let BSIDE = "beside";
+export const setBside = (v) => { BSIDE = v; };
+function ownerMark(o, oc, x, y, w, h, side, k) {
+  const X = x + 2, Y = y + 2, W = w - 4, H = h - 4;
+  if (OWNER === "line") { const t = 6;
+    if (side === "top") return `<path d="M${X} ${Y + t} v${-(t - 5)} a5 5 0 0 1 5 -5 h${W - 10} a5 5 0 0 1 5 5 v${t - 5}z" fill="${oc}"/>`;
+    if (side === "bottom") return `<path d="M${X} ${Y + H - t} v${t - 5} a5 5 0 0 0 5 5 h${W - 10} a5 5 0 0 0 5 -5 v${-(t - 5)}z" fill="${oc}"/>`;
+    if (side === "right") return `<path d="M${X + W - t} ${Y} h${t - 5} a5 5 0 0 1 5 5 v${H - 10} a5 5 0 0 1 -5 5 h${-(t - 5)}z" fill="${oc}"/>`;
+    return `<path d="M${X + t} ${Y} h${-(t - 5)} a5 5 0 0 0 -5 5 v${H - 10} a5 5 0 0 0 5 5 h${t - 5}z" fill="${oc}"/>`; }
+  if (OWNER === "stub") { const L = 34, T = 8, r = 3, st = `fill="${oc}" stroke="#f7f3ea" stroke-width="1.4"`;
+    if (side === "top") return `<rect x="${x + w / 2 - L / 2}" y="${Y - T / 2}" width="${L}" height="${T}" rx="${r}" ${st}/>`;
+    if (side === "bottom") return `<rect x="${x + w / 2 - L / 2}" y="${Y + H - T / 2}" width="${L}" height="${T}" rx="${r}" ${st}/>`;
+    if (side === "right") return `<rect x="${X + W - T / 2}" y="${y + h / 2 - L / 2}" width="${T}" height="${L}" rx="${r}" ${st}/>`;
+    return `<rect x="${X - T / 2}" y="${y + h / 2 - L / 2}" width="${T}" height="${L}" rx="${r}" ${st}/>`; }
+  if (OWNER === "edge") return `<rect x="${X + 1}" y="${Y + 1}" width="${W - 2}" height="${H - 2}" rx="5" fill="none" stroke="${oc}" stroke-width="3"/>`;
+  if (OWNER === "plot") {
+    if (o.floors) return "";
+    if (k === "big") { const ox = side === "left" ? x + 14 : x + w - 13, oy = side === "bottom" ? y + h - 13 : y + 13; return `<rect x="${ox - 7}" y="${oy - 3}" width="14" height="6" rx="2" fill="${oc}"/>`; }
+    return ""; // drawn by floorsMark's spot (see plotMark)
+  }
+  const ox = side === "left" ? x + 14 : x + w - 13, oy = side === "bottom" ? y + h - 13 : y + 13;
+  return `<circle cx="${ox}" cy="${oy}" r="6.5" fill="${oc}" stroke="#fff" stroke-width="1.6"/>`;
+}
+// Luxury floors + tower on a street tile. BUILD picks the style (Kevin 2026-12-07 asked for concepts; "bars" = the
+// original tiny gold bars + small tower that he said looked like a glass).
+export let BUILD = "owner"; // Kevin picked B: blocks of flats in the owner's colour, the spire for a tower
+export const setBuild = (v) => { BUILD = v; };
+const GD = "url(#capgd)";
+// one block of flats: base at (x, by), w wide, hh tall, with a grid of windows
+function flats(x, by, w, hh, fill = GD, line = "none", win = "#1a130a") {
+  let g = `<rect x="${x}" y="${by - hh}" width="${w}" height="${hh}" rx="1" fill="${fill}" stroke="${line}" stroke-width="${line === "none" ? 0 : 1.4}"/>`;
+  const cols = Math.max(1, Math.floor((w - 2) / 4)), rows = Math.max(1, Math.floor((hh - 3) / 5));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) g += `<rect x="${x + 2 + c * ((w - 4) / cols) + .4}" y="${by - hh + 2.5 + r * 5}" width="${Math.max(1.2, (w - 4) / cols - 1.6)}" height="2.2" fill="${win}" opacity=".75"/>`;
+  return g;
+}
+// the tower: stepped body, needle spire and two lower wings (echoes the game logo)
+function spire(cx, by, hh, fill = GD, line = "none", win = "#1a130a") {
+  const u = hh / 30, sw = line === "none" ? 0 : 1.4;
+  let g = `<g stroke="${line}" stroke-width="${sw}" stroke-linejoin="round">`;
+  g += `<rect x="${cx - 13 * u}" y="${by - 12 * u}" width="${7 * u}" height="${12 * u}" fill="${fill}"/><rect x="${cx + 6 * u}" y="${by - 16 * u}" width="${7 * u}" height="${16 * u}" fill="${fill}"/>`;
+  g += `<path d="M${cx - 5 * u} ${by} V${by - 20 * u} L${cx - 3 * u} ${by - 23 * u} H${cx + 3 * u} L${cx + 5 * u} ${by - 20 * u} V${by} Z" fill="${fill}"/><path d="M${cx - .8 * u} ${by - 23 * u} L${cx} ${by - 30 * u} L${cx + .8 * u} ${by - 23 * u} Z" fill="${fill}"/></g>`;
+  for (let r = 0; r < 4; r++) g += `<rect x="${cx - 2.6 * u}" y="${by - 18 * u + r * 4 * u}" width="${5.2 * u}" height="${1.6 * u}" fill="${win}" opacity=".75"/>`;
+  return g;
+}
+function floorsMark(f, { x, y, w, h, side, tx, cx, sideways, beside }, oc) {
+  const st = BUILD;
+  // where the mark sits: base line + how tall it may be (beside: on the side away from the colour strip, centred)
+  let X = sideways ? tx : cx, by = sideways ? y + h - 6 : side === "top" ? y + 73 : y + 87, mh = sideways ? 16 : 27;
+  if (beside) { X = side === "right" ? x + w - 28 : x + 27; by = y + h / 2 + 15; mh = 30; }
+  if (!f) { // a bare owned street (OWNER "plot"): the owner's plot of land
+    return `<rect x="${X - 17}" y="${by - 4}" width="34" height="5" rx="2" fill="${oc}"/><path d="M${X - 13} ${by - 4} v-5 M${X + 13} ${by - 4} v-5" stroke="${oc}" stroke-width="1.6"/>`; }
+  if (st === "bars") {
+    if (f === 4) return `<path d="M${tx - 5} ${sideways ? y + h - 7 : side === "top" ? y + 70 : y + 76} v-10 l3 -3 v-5 h4 v5 l3 3 v10z" fill="${GD}"/>`;
+    let g = ""; for (let q = 0; q < f; q++) g += sideways ? `<rect x="${tx - f * 5.5 + q * 11 + 1}" y="${y + h - 13}" width="8" height="5" rx="1" fill="${GD}"/>` : `<rect x="${cx - f * 6 + q * 12 + 1}" y="${side === "top" ? y + 58 : y + 64}" width="9" height="6" rx="1" fill="${GD}"/>`; return g;
+  }
+  if (st === "skyline" || st === "owner") {
+    // A: a little skyline, one block per floor (each taller); the tower replaces them with the spire.
+    // B: the same in the owner's colour with a gold outline
+    const fill = st === "owner" ? oc : GD, line = st === "owner" ? "#f6dc9c" : "none", win = st === "owner" ? "rgba(255,255,255,.55)" : "#1a130a";
+    if (f === 4) return spire(X, by, mh * 1.15, fill, line, win);
+    const bw = sideways ? 9 : 13, gap = 3, H = [.55, .75, .95], tot = f * bw + (f - 1) * gap;
+    let g = ""; for (let q = 0; q < f; q++) g += flats(X - tot / 2 + q * (bw + gap), by, bw, mh * H[q], fill, line, win); return g;
+  }
+  if (st === "stack") {
+    // C: ONE building that grows a storey with each floor; the tower tops it with the spire needle
+    const bw = sideways ? 18 : 24, fh = mh / 4.2;
+    let g = ""; const n = Math.min(f, 3);
+    for (let q = 0; q < n; q++) g += `<rect x="${X - bw / 2}" y="${by - (q + 1) * fh * 1.05}" width="${bw}" height="${fh}" rx="1" fill="${GD}"/>` + [0, 1, 2].map((c) => `<rect x="${X - bw / 2 + 2 + c * (bw - 4) / 3 + .5}" y="${by - (q + 1) * fh * 1.05 + fh * .3}" width="${(bw - 4) / 3 - 1.5}" height="${fh * .4}" fill="#1a130a" opacity=".75"/>`).join("");
+    if (f === 4) { const top = by - 3 * fh * 1.05; g += `<path d="M${X - bw / 2 + 3} ${top} L${X - 3} ${top - fh * 1.1} H${X + 3} L${X + bw / 2 - 3} ${top} Z" fill="${GD}"/><path d="M${X - 1} ${top - fh * 1.1} L${X} ${top - fh * 2.4} L${X + 1} ${top - fh * 1.1} Z" fill="${GD}"/>`; }
+    return g;
+  }
+  if (st === "badge") {
+    // D: a word label: "1 FLOOR" / "3 FLOORS" in a dark pill, the tower as a solid gold pill with a little spire
+    const lab = f === 4 ? "TOWER" : `${f} FLOOR${f > 1 ? "S" : ""}`, pw = f === 4 ? (sideways ? 50 : 58) : (sideways ? 54 : 64), ph = sideways ? 13 : 16, py = by - ph - (sideways ? 0 : 3);
+    const gold = f === 4;
+    return `<rect x="${X - pw / 2}" y="${py}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="${gold ? GD : "rgba(0,0,0,.55)"}" stroke="${GOLD}" stroke-width="1.2"/>` + (gold ? spire(X - pw / 2 + 9, py + ph - 2, ph - 3, "#1a130a", "none", GOLD) : "") +
+      `<text x="${X + (gold ? 6 : 0)}" y="${py + ph / 2 + (sideways ? 3.4 : 3.9)}" text-anchor="middle" font-family="Open Sans, sans-serif" font-weight="800" font-size="${sideways ? 8.5 : 9.5}" letter-spacing=".08em" fill="${gold ? "#1a130a" : "#f6dc9c"}">${lab}</text>`;
+  }
+  if (st === "meter") {
+    // E: a 3-step progress meter (how far along the street is); the tower turns it into a gold spire badge
+    if (f === 4) return `<circle cx="${X}" cy="${by - mh / 2}" r="${mh / 2 + 1}" fill="${GD}"/>` + spire(X, by - 3, mh - 5, "#1a130a", "none", GOLD);
+    const sw = sideways ? 12 : 16, sh = sideways ? 12 : 18, gap = 3, tot = 3 * sw + 2 * gap; let g = "";
+    for (let q = 0; q < 3; q++) { const on = q < f, bx = X - tot / 2 + q * (sw + gap), hh = sh * (.6 + q * .2); g += `<rect x="${bx}" y="${by - hh - 2}" width="${sw}" height="${hh}" rx="1.5" fill="${on ? GD : "none"}" stroke="${GOLD}" stroke-opacity="${on ? 0 : .55}" stroke-width="1.2"/>`; }
+    return g;
+  }
+  if (st === "ghost") {
+    // F: a big faint gold skyline rising behind the tile's words: higher with each floor, the whole spire for a tower
+    const top = sideways ? y + 6 : side === "top" ? y + 6 : y + 20, bot = sideways ? y + h - 4 : side === "top" ? y + h - 20 : y + h - 4, full = bot - top;
+    let g = `<g opacity=".3">`;
+    if (f === 4) g += spire(X, bot, full, GD);
+    else { const hs = [[.45, .3, .55], [.7, .5, .8], [.95, .75, 1]][f - 1], bw = sideways ? 22 : 24; [-1, 0, 1].forEach((d, q) => { g += flats(X + d * (bw + 2) - bw / 2, bot, bw, full * hs[q], GD); }); }
+    return g + "</g>";
+  }
+  return "";
+}
 /**
  * The ring road as SVG. own: { [i]: { by, floors, pledged } }, colorOf(pid) -> CSS colour, hot: highlighted space.
  */
@@ -186,17 +288,20 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
     if (side === "right") g += `<rect x="${x + 7}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
     if (side === "left") g += `<rect x="${x + w - 15}" y="${y + 6}" width="8" height="${h - 12}" rx="2" fill="${col}"/>`;
     }
-    const tx = side === "right" ? x + 22 + (w - 30) / 2 - 4 : side === "left" ? x + (w - 20) / 2 : cx;
-    const lines = wrap(s.name, sideways ? 14 : 11);
+    const fb = (o && o.floors) || 0, beside = sideways && BSIDE === "beside" && BUILD !== "bars" && BUILD !== "ghost" && (fb || (OWNER === "plot" && o));
+    const tx = beside ? (side === "right" ? x + 22 + (w - 30 - 36) / 2 - 2 : x + 40 + (w - 22 - 40) / 2) : side === "right" ? x + 22 + (w - 30) / 2 - 4 : side === "left" ? x + (w - 20) / 2 : cx;
+    const lines = wrap(s.name, beside ? 10 : sideways ? 14 : 11);
     const lg = LOGOS && STREET_LOGO[s.name];
-    const ty = (side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4) + (lg && sideways ? 14 : 0);
+    const f0 = (o && o.floors) || 0, lift = f0 && sideways && !beside && BUILD !== "bars" && BUILD !== "ghost" ? 9 : 0;
+    if (f0 && BUILD === "ghost") g += floorsMark(f0, { x, y, w, h, side, tx, cx, sideways }, o && colorOf(o.by));
+    const ty = (side === "bottom" ? y + 36 : side === "top" ? y + 26 : y + h / 2 - (lines.length - 1) * 7 - 4 - lift) + (lg && sideways ? 14 : 0);
     lines.forEach((l, j) => g += T(tx, ty + j * 14, l, { s: 11.5, w: 700 }));
     const py = sideways ? ty + lines.length * 14 + 1 : side === "top" ? y + h - 26 : y + h - 12;
     if (lg) g += sideways ? icon(lg, tx, ty - 30, .6, 2.6) : icon(lg, cx, (ty + (lines.length - 1) * 14 + 4 + py - 11) / 2, lines.length > 2 ? .42 : .6, 2.6);
     g += T(tx, py, o && o.pledged ? "PLEDGED" : money(s.price), { s: o && o.pledged ? 9.5 : 11, w: 700, c: o && o.pledged ? "#ff8d8d" : GOLD, ls: o && o.pledged ? ".12em" : "" });
     const f = (o && o.floors) || 0;
-    if (f === 4) g += `<path d="M${tx - 5} ${sideways ? y + h - 7 : side === "top" ? y + 70 : y + 76} v-10 l3 -3 v-5 h4 v5 l3 3 v10z" fill="url(#capgd)"/>`;
-    else if (f) for (let q = 0; q < f; q++) g += sideways ? `<rect x="${tx - f * 5.5 + q * 11 + 1}" y="${y + h - 13}" width="8" height="5" rx="1" fill="url(#capgd)"/>` : `<rect x="${cx - f * 6 + q * 12 + 1}" y="${side === "top" ? y + 58 : y + 64}" width="9" height="6" rx="1" fill="url(#capgd)"/>`;
+    if (f && BUILD !== "ghost") g += floorsMark(f, { x, y, w, h, side, tx, cx, sideways, beside }, o && colorOf(o.by));
+    else if (!f && o && OWNER === "plot") g += floorsMark(0, { x, y, w, h, side, tx, cx, sideways, beside }, colorOf(o.by));
   } else {
     const ic = k === "big" ? s.icon : k === "scandal" ? "paper" : k === "tip" ? "tip" : "tax";
     const label = k === "scandal" ? "SCANDAL" : k === "tip" ? "INSIDER TIP" : s.name;
@@ -214,10 +319,7 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
       if (sub) g += T(cx, y + h - 12, sub, { s: k === "tax" ? 9.5 : 11, w: 700, c: subC });
     }
   }
-  if (o && o.by != null) {
-    const ox = side === "left" ? x + 14 : x + w - 13, oy = side === "bottom" ? y + h - 13 : y + 13;
-    g += `<circle cx="${ox}" cy="${oy}" r="6.5" fill="${colorOf(o.by)}" stroke="#fff" stroke-width="1.6"/>`;
-  }
+  if (o && o.by != null) g += ownerMark(o, colorOf(o.by), x, y, w, h, side, k);
   return g + "</g>";
 }
 

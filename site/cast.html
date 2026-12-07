@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>The Games Room</title>
+  <!-- Chromecast receiver (Kevin 2026-12-07). Registered in the Google Cast console as the Custom Receiver URL
+       https://www.thegamesroom.online/cast.html. A phone or computer casts to it (site/js/lib/cast.js), sends a short-lived
+       login token over the Cast channel, and this page logs the TV in and shows the big-screen game in a frame below.
+       When the game opens its room, the room code goes back to every phone or computer that cast, and they join it. -->
+  <!-- The Cast receiver SDK (tests block this address and drive the page through window.grCastTest). -->
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #070708; overflow: hidden; color: #dcbd7a; font-family: "Open Sans", system-ui, sans-serif; }
+    #game { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #070708; visibility: hidden; }
+    #game.on { visibility: visible; }
+    #wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; }
+    #wait img { width: 14vw; }
+    #wait p { margin: 0; font-size: 2.4vw; letter-spacing: .04em; }
+    #wait.gone { display: none; }
+  </style>
+</head>
+<body>
+  <div id="wait"><img src="/brand/icon.svg" alt="The Games Room" onerror="this.remove()" /><p id="msg">Getting the table ready…</p></div>
+  <iframe id="game" title="The Games Room" allow="autoplay; fullscreen"></iframe>
+  <script>
+    (function () {
+      var NS = "urn:x-cast:online.thegamesroom";
+      var W = 1600; // the TV layout's width (html.tv, the same as the TV app's viewport)
+      var frame = document.getElementById("game"), wait = document.getElementById("wait"), msg = document.getElementById("msg");
+      var room = "", started = false, ctx = null;
+
+      function fit() {
+        var s = innerWidth / W;
+        frame.style.width = W + "px";
+        frame.style.height = Math.round(innerHeight / s) + "px";
+        frame.style.transform = "scale(" + s + ")";
+      }
+      addEventListener("resize", fit); fit();
+
+      function tell(data, to) {
+        if (!ctx) return;
+        try { ctx.sendCustomMessage(NS, to, data); } catch (e) { /* sender gone */ }
+      }
+      function startGame() {
+        if (started) return;
+        started = true;
+        frame.onload = function () { frame.classList.add("on"); wait.classList.add("gone"); };
+        frame.src = "/?tv=1&cast=1";
+      }
+      function hello(token, sender) {
+        if (room) tell({ t: "room", code: room }, sender);
+        if (started) return;
+        msg.textContent = "Logging in…";
+        fetch("/api/cast/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: token || "" }) })
+          .then(function (r) { return r.json(); }).catch(function () { return {}; })
+          .then(function (r) {
+            // Even without a good token, try the game: the TV may still be logged in from last time.
+            fetch("/api/me", { credentials: "same-origin" }).then(function (m) {
+              if (m.ok || m.status === 404) startGame(); // 404: login is switched off (local tests)
+              else { msg.textContent = (r && r.error) || "Couldn't log in. Cast again from your phone."; tell({ t: "error", text: msg.textContent }, sender); }
+            }).catch(startGame);
+          });
+      }
+      // The game (same origin, in the frame) posts its room code whenever it opens a room (site/js/lib/party.js).
+      addEventListener("message", function (e) {
+        if (e.origin !== location.origin || !e.data || e.data.t !== "gr:room") return;
+        room = e.data.code || "";
+        if (room) tell({ t: "room", code: room }); // every connected phone/computer
+      });
+      window.grCastTest = { hello: hello }; // tests/cast.mjs drives the page without a Chromecast
+
+      if (window.cast && cast.framework) {
+        ctx = cast.framework.CastReceiverContext.getInstance();
+        ctx.addCustomMessageListener(NS, function (ev) {
+          var d = ev.data || {};
+          if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+          if (d.t === "hello") hello(d.token, ev.senderId);
+        });
+        var opts = new cast.framework.CastReceiverOptions();
+        opts.disableIdleTimeout = true; // keep the game on the TV after the phone moves on to its controller page
+        opts.skipPlayersLoad = true;    // no video here
+        opts.statusText = "The Games Room";
+        ctx.start(opts);
+      }
+    })();
+  </script>
+</body>
+</html>
