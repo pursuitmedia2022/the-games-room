@@ -104,7 +104,7 @@ export function gamePlayers() {
   if (party.active) {
     return party.online().map((p) => ({ id: p.pid, name: p.name, icon: iconFor(p), color: COLORS[p.slot % COLORS.length], remote: true, score: 0 }));
   }
-  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: "--p4", remote: false, score: 0 }];
+  return [{ id: "me", name: getPref("name", "") || "You", icon: getPref("icon", "") || "fedora", color: getPref("color", "") || "--p4", remote: false, score: 0 }];
 }
 export const isParty = (players) => players.some((p) => p.remote);
 

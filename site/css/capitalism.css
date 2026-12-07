@@ -676,3 +676,20 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-opts .tg-opt { gap: 18px; }
 .cap-opts .tg-opt .chip { color: #f7f3ea; }
 .cap-opts .tg-opt .chip[aria-pressed="true"] { color: var(--gold-2); }
+/* Kevin: top card FIRST, the others hang below it as same-shaped cards (a little narrower each), names along the
+   bottom edge that pokes out. --ch = card height, --pk = how much of each card shows. */
+.cap-wrap .cap-worth { --ch: 214px; --pk: 54px; --step: 14px; }
+.cap-wrap .cap-worth .cap-card.top { height: var(--ch); margin-top: 0; align-content: space-between; }
+.cap-wrap .cap-worth .cap-card.peek, .cap-wrap.cap-stack .cap-worth .cap-card.peek, .cap-wrap.cap-land .cap-worth .cap-card.peek {
+  height: var(--ch); margin: calc(var(--pk) - var(--ch)) calc(var(--k) * var(--step)) 0; padding: 0 18px;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; transform-origin: 50% 0; transform: rotate(var(--tilt)); }
+.cap-peekbar { height: var(--pk); display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar > .pchip { width: var(--cs); height: var(--cs); flex: none; }
+.cap-wrap .cap-worth .cap-card.peek .cap-pln { line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-wrap .cap-worth .cap-card.peek .cap-plr { line-height: 1.2; }
+.cap-wrap.cap-land .cap-worth { --ch: 128px; --pk: 32px; --step: 8px; }
+.cap-wrap.cap-land .cap-worth .cap-card.peek { padding: 0 10px; }
+.cap-wrap.cap-land .cap-peekbar { gap: 6px; }
+.cap-wrap.cap-stack .cap-worth { --ch: 170px; --pk: 42px; --step: 10px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { padding: 0 14px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top { height: var(--ch); }

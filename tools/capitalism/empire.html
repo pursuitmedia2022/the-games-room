@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Oranienbaum&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<!-- My Empire page concepts (Kevin 2026-12-07). Copy into site/ as _cape.html. ?c=A|B|C &d=tv|phone -->
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Open Sans",sans-serif;color:#f7f3ea;background:radial-gradient(ellipse 90% 80% at 50% 35%,#155a3a 0%,#0b3a24 45%,#03170c 100%);overflow:hidden}
+body.phone{overflow:auto}
+.lbl{font:800 13px "Open Sans";letter-spacing:.32em;color:#e2c07f;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(226,192,127,.85);background:linear-gradient(#5d5a36,#3b3a22);color:#f7f3ea;font:700 13px "Open Sans";letter-spacing:.04em;white-space:nowrap}
+.btn.ghost{background:rgba(0,0,0,.25);border-color:rgba(226,192,127,.45);color:#f2ead8}
+.btn.red{border-color:rgba(255,141,141,.6);background:rgba(120,20,30,.35)}
+.btn.off{opacity:.35}
+.btn.big{height:56px;font-size:15px;letter-spacing:.2em;text-transform:uppercase;padding:0 26px}
+.amt{color:#f6dc9c}
+.card{position:relative;border-radius:18px;background:linear-gradient(135deg,#1d1d22,#0a0a0c 60%,#17171b);border:1.5px solid #f6dc9c;box-shadow:0 12px 28px rgba(0,0,0,.6),0 0 24px rgba(246,220,156,.25);padding:18px 22px}
+.card .brand{font:800 12px "Open Sans";letter-spacing:.3em;color:#e2c07f}
+.emv{width:46px;height:34px;border-radius:6px;background:linear-gradient(135deg,#f6dc9c,#b08a45);margin-top:6px}
+.cash{font:400 44px/1 Oranienbaum,serif;margin-top:12px}
+.nm{font:700 17px "Open Sans";letter-spacing:.12em;text-transform:uppercase}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pchip{display:block}
+.title{font:400 58px/1 "Mr Dafoe",cursive;color:#e2c07f;transform:rotate(-1.5deg)}
+.pips{display:flex;gap:4px;align-items:flex-end}.pips i{display:block;width:12px;height:14px;border-radius:2px;border:1.5px solid var(--c);}
+.pips i.on{background:var(--c)}.pips i.t{height:22px;width:9px;border-radius:4px 4px 2px 2px}
+.tag{font:700 11px "Open Sans";letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:5px;background:rgba(255,141,141,.15);color:#ff9d9d}
+.tag.g{background:rgba(246,220,156,.14);color:#f6dc9c}
+svg.cap-card{display:block;width:100%;height:auto}
+</style></head><body><div id="root"></div>
+<script type="module">
+import { chipEl } from "/js/lib/players.js";
+import { SPACES, DISTRICTS, deedSvg, boardSvg, setBoardShape, floorCost, rents, money, BIG_RENT } from "/js/lib/capart.js";
+const q = new URLSearchParams(location.search), C = q.get("c") || "A", PH = q.get("d") === "phone";
+if (PH) document.body.classList.add("phone");
+const me = { name: "Kelsi", color: "--p4", icon: "fedora", id: "me" };
+const chip = (s) => { const e = chipEl(me); e.style.width = e.style.height = s + "px"; return e.outerHTML; };
+const byName = (n) => SPACES.find((s) => s.name === n).i;
+// Kelsi's empire: Up & Coming complete and gentrified, Big Tobacco, Bin Fire Alley, Walk of Shame pledged
+const OWN = [["Vape Street", 2], ["Artisan Toast Yard", 2], ["Gentrified Mews", 1], ["Bin Fire Alley", 0], ["Big Tobacco", 0], ["Walk of Shame", 0, true]]
+  .map(([n, f, pl]) => ({ i: byName(n), s: SPACES[byName(n)], f, pl: !!pl }));
+const own = Object.fromEntries(OWN.map((o) => [o.i, { by: "me", floors: o.f, pledged: o.pl }]));
+const CASH = 640, worth = CASH + OWN.reduce((t, o) => t + (o.pl ? o.s.price / 2 : o.s.price) + (o.s.kind === "st" ? o.f * floorCost(o.s.price) : 0), 0);
+const set = (o) => o.s.kind === "st" && o.s.d === "cool";
+const rentNow = (o) => o.s.kind === "big" ? BIG_RENT[1] : (o.f === 0 && set(o) ? rents(o.s.price)[0] * 2 : rents(o.s.price)[o.f]);
+const colr = (o) => o.s.kind === "big" ? "#e2c07f" : DISTRICTS[o.s.d].c;
+// the actions for one property (same rules as the game: build on full districts, sell floors back for half, pledge for half, buy back +10%)
+const acts = (o, small = false) => {
+  const c = floorCost(o.s.price), out = [];
+  if (o.pl) return [`<span class="btn">Buy back · <span class="amt">${money(Math.round(o.s.price * .55))}</span></span>`];
+  if (set(o)) { out.push(`<span class="btn">${o.f === 3 ? "Tower" : "+ Floor"} · <span class="amt">${money(c)}</span></span>`); if (o.f) out.push(`<span class="btn ghost">Sell floor · <span class="amt">+${money(c / 2)}</span></span>`); }
+  if (!(o.s.kind === "st" && set(o) && OWN.some((x) => set(x) && x.f))) out.push(`<span class="btn ghost">Pledge · <span class="amt">+${money(o.s.price / 2)}</span></span>`);
+  return out;
+};
+const pips = (o) => o.s.kind === "big" ? `<span class="tag g">Big industry</span>` : `<span class="pips" style="--c:${colr(o)}">${[0, 1, 2].map((k) => `<i class="${k < o.f ? "on" : ""}"></i>`).join("")}<i class="t ${o.f === 4 ? "on" : ""}"></i></span>`;
+const blackCard = (w, big = true) => `<div class="card" style="width:${w}px">
+  <div class="row"><span class="brand">GREEDWICH BLACK</span>${chip(big ? 56 : 40)}</div><div class="emv"></div>
+  <div class="cash" style="${big ? "" : "font-size:34px"}">${money(CASH)}</div>
+  <div class="row" style="margin-top:10px"><span class="nm">${me.name}</span><span style="font:600 13px 'Open Sans';opacity:.8">Net worth <b class="amt">${money(worth)}</b></span></div></div>`;
+const head = (sub) => `<div><div class="title">My Empire</div><div class="lbl" style="margin-top:24px;font-size:12px;opacity:.85">${sub}</div></div>`;
+const R = document.getElementById("root");
+const groups = () => { const g = {}; OWN.forEach((o) => { const k = o.s.kind === "big" ? "big" : o.s.d; (g[k] ||= []).push(o); }); return g; };
+const gname = (k) => k === "big" ? "Big Industry" : DISTRICTS[k].n;
+
+if (C === "A") {
+  // A  The portfolio: your black card on the left, every deed you own laid out by district with its buttons under it
+  if (!PH) R.innerHTML = `<div style="display:grid;grid-template-columns:360px 1fr;gap:44px;padding:40px 48px;height:100vh">
+    <div style="display:flex;flex-direction:column;gap:22px">${head("Tap a button under any deed")}${blackCard(360)}
+      <div style="display:grid;gap:10px;margin-top:6px">${[["Cash", money(CASH)], ["Streets + Bigs", OWN.length], ["Total rent you charge", money(OWN.reduce((t, o) => t + (o.pl ? 0 : rentNow(o)), 0))]].map(([a, b]) => `<div class="row" style="border-bottom:1px solid rgba(226,192,127,.25);padding:8px 2px"><span style="font:600 15px 'Open Sans';opacity:.85">${a}</span><b class="amt" style="font-size:17px">${b}</b></div>`).join("")}</div>
+      <div style="margin-top:auto;display:grid;gap:12px"><span class="btn big">Make a trade ⇄</span><span class="btn big ghost">Done</span></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:26px 30px;align-content:flex-start">${Object.entries(groups()).map(([k, os]) => `<div><div class="lbl" style="color:${k === "big" ? "#e2c07f" : DISTRICTS[k].c};margin-bottom:10px">${gname(k)}${k === "cool" ? ` <span class="tag g" style="margin-left:8px">Whole district</span>` : ""}</div>
+      <div style="display:flex;gap:16px">${os.map((o) => `<div style="width:176px"><div style="${o.pl ? "opacity:.55" : ""}">${deedSvg(o.i, { rentOn: o.s.kind === "big" ? 0 : o.f, own: own[o.i] })}</div><div style="display:grid;gap:7px;margin-top:10px">${acts(o).map((b) => b.replace('class="btn', 'style="height:34px;font-size:12px;padding:0 10px" class="btn')).join("")}</div></div>`).join("")}</div></div>`).join("")}</div></div>`;
+  else R.innerHTML = `<div style="padding:18px 16px 30px;display:grid;gap:16px">${head("Tap a button under any deed")}${blackCard(358, false)}
+    ${Object.entries(groups()).map(([k, os]) => `<div><div class="lbl" style="color:${k === "big" ? "#e2c07f" : DISTRICTS[k].c};margin:6px 0 10px;font-size:11px">${gname(k)}</div>
+      <div style="display:flex;gap:12px;overflow:hidden">${os.map((o) => `<div style="width:150px;flex:none"><div style="${o.pl ? "opacity:.55" : ""}">${deedSvg(o.i, { rentOn: o.s.kind === "big" ? 0 : o.f, own: own[o.i] })}</div><div style="display:grid;gap:6px;margin-top:8px">${acts(o).map((b) => b.replace('class="btn', 'style="height:32px;font-size:11px;padding:0 8px" class="btn')).join("")}</div></div>`).join("")}</div></div>`).join("")}
+    <div style="display:grid;gap:10px"><span class="btn big" style="height:50px">Make a trade ⇄</span><span class="btn big ghost" style="height:50px">Done</span></div></div>`;
+}
+
+if (C === "B") {
+  // B  On the board: the board stays, your streets light up and everything else dims. Tap one of yours and its deed
+  //    comes up in the middle of the board with its buttons under it (like tapping a property today).
+  const sel = OWN[0];
+  if (!PH) {
+    setBoardShape(1090 / 736);
+    R.innerHTML = `<div style="display:grid;grid-template-columns:1fr 360px;gap:36px;padding:28px 36px;height:100vh">
+      <div style="position:relative;align-self:start"><div style="filter:none">${boardSvg({ own, colorOf: () => "#f6c443", pick: OWN.map((o) => o.i) })}</div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px">
+          <div style="width:210px">${deedSvg(sel.i, { rentOn: sel.f, own: own[sel.i] })}</div>
+          <div style="display:grid;gap:12px;width:230px"><div class="lbl" style="font-size:12px">${sel.s.name}</div><div style="font:600 14px/1.45 'Open Sans';opacity:.85">2 luxury floors · rent now <b class="amt">${money(rentNow(sel))}</b></div>${acts(sel).join("")}</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:20px">${head("Tap one of your lit-up streets")}${blackCard(360)}
+        <div style="display:grid;gap:8px">${OWN.map((o) => `<div class="row" style="padding:7px 12px;border-radius:8px;background:${o === sel ? "rgba(246,220,156,.14)" : "rgba(0,0,0,.25)"};border-left:5px solid ${colr(o)};${o === sel ? "box-shadow:inset 0 0 0 1.5px #f6dc9c" : ""}"><span style="font:700 14px 'Open Sans'">${o.s.name}</span>${o.pl ? `<span class="tag">Pledged</span>` : pips(o)}</div>`).join("")}</div>
+        <div style="margin-top:auto;display:grid;gap:12px"><span class="btn big">Make a trade ⇄</span><span class="btn big ghost">Done</span></div></div></div>`;
+  } else {
+    setBoardShape(.8, .8);
+    R.innerHTML = `<div style="padding:14px 12px 30px;display:grid;gap:14px"><div style="position:relative">${boardSvg({ own, colorOf: () => "#f6c443", pick: OWN.map((o) => o.i) })}
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:150px">${deedSvg(sel.i, { rentOn: sel.f, own: own[sel.i] })}</div></div></div>
+      <div class="row"><span class="lbl" style="font-size:11px">${sel.s.name}</span><span style="font:600 12px 'Open Sans'">Rent now <b class="amt">${money(rentNow(sel))}</b></span></div>
+      <div style="display:grid;gap:8px">${acts(sel).map((b) => b.replace('class="btn', 'style="height:46px;font-size:13px" class="btn')).join("")}</div>
+      <div style="font:600 12px 'Open Sans';opacity:.7;text-align:center">Tap any of your lit-up streets</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span class="btn" style="height:46px">Make a trade ⇄</span><span class="btn ghost" style="height:46px">Done</span></div></div>`;
+  }
+}
+
+if (C === "C") {
+  // C  The statement: a private-bank statement. One line per property with its floors, rent and value, and the
+  //    buttons on the right. Totals at the top beside your black card.
+  const line = (o) => `<div style="display:grid;grid-template-columns:${PH ? "1fr auto" : "8px 1.5fr 130px 110px 110px 1.9fr"};gap:${PH ? "8px 10px" : "18px"};align-items:center;padding:${PH ? "12px 12px 12px 16px" : "12px 18px"};border-bottom:1px solid rgba(226,192,127,.18);position:relative${o.pl ? ";opacity:.75" : ""}">
+    ${PH ? `<i style="position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:3px;background:${colr(o)}"></i>` : `<i style="display:block;width:8px;height:34px;border-radius:3px;background:${colr(o)}"></i>`}
+    <div><div style="font:700 ${PH ? 15 : 17}px 'Open Sans'">${o.s.name}</div><div style="font:600 12px 'Open Sans';opacity:.65;margin-top:2px">${o.s.kind === "big" ? "Big Industry" : DISTRICTS[o.s.d].n}</div></div>
+    ${PH ? `<div style="text-align:right">${o.pl ? `<span class="tag">Pledged</span>` : pips(o)}<div style="font:600 12px 'Open Sans';margin-top:5px">Rent <b class="amt">${o.pl ? "$0K" : money(rentNow(o))}</b></div></div>` : `<div>${o.pl ? `<span class="tag">Pledged</span>` : pips(o)}</div><div class="amt" style="font:700 17px 'Open Sans'">${o.pl ? "$0K" : money(rentNow(o))}</div><div style="font:700 17px 'Open Sans'">${money((o.pl ? o.s.price / 2 : o.s.price) + (o.s.kind === "st" ? o.f * floorCost(o.s.price) : 0))}</div>`}
+    <div style="display:flex;gap:8px;justify-content:${PH ? "flex-start" : "flex-end"};flex-wrap:wrap;${PH ? "grid-column:1/-1" : ""}">${acts(o).map((b) => b.replace('class="btn', `style="height:${PH ? 36 : 38}px;font-size:12px" class="btn`)).join("")}</div></div>`;
+  const tot = [["Cash", money(CASH)], ["Property", money(worth - CASH)], ["Net worth", money(worth)]];
+  if (!PH) R.innerHTML = `<div style="padding:34px 56px;height:100vh;display:flex;flex-direction:column;gap:22px">
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:end">${head("Statement · Bank of Greedwich · Private client")}<div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:40px;flex:1;min-height:0">
+      <div style="border:1.5px solid rgba(226,192,127,.55);border-radius:16px;background:rgba(6,8,7,.55);overflow:hidden;align-self:start">
+        <div style="display:grid;grid-template-columns:8px 1.5fr 130px 110px 110px 1.9fr;gap:18px;padding:12px 18px;border-bottom:1.5px solid rgba(226,192,127,.45)" class="lbl"><span></span><span style="font-size:11px">Property</span><span style="font-size:11px">Floors</span><span style="font-size:11px">Rent</span><span style="font-size:11px">Value</span><span style="font-size:11px;text-align:right">&nbsp;</span></div>
+        ${OWN.map(line).join("")}</div>
+      <div style="display:flex;flex-direction:column;gap:18px">${blackCard(360)}<div style="display:grid;gap:4px">${tot.map(([a, b], k) => `<div class="row" style="padding:9px 2px;border-bottom:1px solid rgba(226,192,127,.25)"><span style="font:${k === 2 ? 800 : 600} 15px 'Open Sans'">${a}</span><b class="amt" style="font-size:${k === 2 ? 22 : 17}px">${b}</b></div>`).join("")}</div>
+        <div style="margin-top:auto;display:grid;gap:12px"><span class="btn big">Make a trade ⇄</span><span class="btn big ghost">Done</span></div></div></div></div>`;
+  else R.innerHTML = `<div style="padding:18px 14px 30px;display:grid;gap:14px">${head("Statement · Bank of Greedwich")}${blackCard(362, false)}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">${tot.map(([a, b]) => `<div style="padding:8px 4px;border-radius:10px;background:rgba(0,0,0,.3)"><div style="font:700 10px 'Open Sans';letter-spacing:.16em;text-transform:uppercase;color:#e2c07f">${a}</div><b class="amt" style="font-size:15px">${b}</b></div>`).join("")}</div>
+    <div style="border:1.5px solid rgba(226,192,127,.5);border-radius:14px;background:rgba(6,8,7,.55);overflow:hidden">${OWN.map(line).join("")}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span class="btn" style="height:46px">Make a trade ⇄</span><span class="btn ghost" style="height:46px">Done</span></div></div>`;
+}
+await document.fonts.ready; document.body.dataset.ready = 1;
+</script></body></html>
