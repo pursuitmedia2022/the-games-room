@@ -600,3 +600,11 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-peekcol { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; }
 .cap-peekcol .cap-peekcard { height: 88%; }
 .cap-stack .cap-peekrow .cap-logo { display: none; } /* Kevin: phones just get the deed */
+/* Kevin: every gold button in the side column is the same height, tall enough for one or two lines; phones get one
+   button per row */
+.cap-side > .cap-acts .tg-btn { height: 66px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; padding-top: 0; padding-bottom: 0; }
+.cap-land .cap-side > .cap-acts .tg-btn { height: 54px; }
+.cap-stack .cap-side > .cap-acts .tg-actions { grid-template-columns: 1fr; }
+.cap-stack .cap-side > .cap-acts .tg-actions > .tg-btn { grid-column: 1 / -1; height: 54px; font-size: 13px; padding: 0 14px; }
+.cap-side > .cap-acts { flex-shrink: 0; } /* never squashed: the column scrolls (phones) or the list scrolls (TV), nothing overlaps */
+.cap-stack .cap-side > * { flex-shrink: 0; }
