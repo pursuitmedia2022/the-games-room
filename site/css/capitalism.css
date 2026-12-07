@@ -816,3 +816,39 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 /* Kevin 2026-12-07: smaller event-page logos at the top on phones (was 120). */
 @media (max-width: 700px) and (orientation: portrait) { .cap-evlogo { height: calc(84 * var(--s)); } .cap-evx .cap-evlogo { height: calc(56 * var(--s)); } }
 @media (max-height: 500px) and (orientation: landscape) { .cap-evlogo { height: calc(130 * var(--s)); } }
+
+/* Landscape phones (audit 2026-12-07): the full TV top bar ate a fifth of the screen, so it slims down and the board
+   gets the room. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body:has(.cap-wrap) .topbar { padding: 6px 20px 0; min-height: 48px; }
+  body:has(.cap-wrap) .topbar .brand img.mark { height: 24px; width: 24px; }
+  body:has(.cap-wrap) .topbar .brand .wordmark, body:has(.cap-wrap) .topbar .brand .crumb { font-size: 1rem; }
+  body:has(.cap-wrap) .topbar .top-actions > button { width: 40px; height: 40px; min-width: 0; padding: 0; }
+  body:has(.cap-wrap) main { padding-top: 6px; }
+}
+/* Portrait phones (Kevin 2026-12-07): the intro used the TV layout on the tall stage, so the words ran off the right
+   and sat over the black card. Words up top, the banker rising from the bottom edge of the screen, the contract above him. */
+.bk-stage.tall .bk-bigbk { left: 220px; top: auto; bottom: -30px; width: 460px; height: 526px; }
+.bk-stage.tall .bk-card { left: 70px; top: 110px; width: 760px; }
+.bk-stage.tall .bk-card h1 { font-size: 64px; }
+.bk-stage.tall .bk-card p { font-size: 30px; }
+.bk-stage.tall .bk-paper { left: 20px; top: 50px; width: 860px; height: 820px; padding: 56px 54px; }
+.bk-stage.tall .bk-paper h2 { font-size: 34px; letter-spacing: .2em; }
+.bk-stage.tall .bk-between { font-size: 20px; }
+.bk-stage.tall .bk-paper ol { font-size: 25px; }
+.bk-stage.tall .bk-fine { font-size: 16px; }
+.bk-stage.tall .bk-stamp { left: auto; right: 60px; top: 690px; }
+.bk-stage.tall .bk-conbk { left: 300px; top: auto; bottom: -30px; width: 300px; height: 343px; }
+/* Kevin 2026-12-07 (phone): at 2x the welcome sign is just giant clipped lettering while the camera follows a piece, so
+   on phones it fades out during the zoom and back in when the camera pulls out. TV keeps it showing. */
+.cap-stack .cap-board.zoomed .cap-center, .cap-land .cap-board.zoomed .cap-center { opacity: 0; }
+/* Portrait phones, bidding war (audit): with two rows of buttons the rail grows so the paddle still peeks out above them,
+   and three or fewer bidders sit one per row so their names aren't cut to "Tiffa...". */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:has(.cap-acts .tg-btn:nth-child(3))::after { height: 150px; }
+  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-pad { bottom: 78px; }
+  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-lpsale { bottom: 86px; }
+  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-lpbill { bottom: 84px; }
+  .cap-evlist:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .cap-evlist:not(:has(> :nth-child(4))) > .cap-evp { width: min(100%, calc(300 * var(--s))); }
+}

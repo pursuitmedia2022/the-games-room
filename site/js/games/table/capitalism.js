@@ -111,7 +111,7 @@ export default async function play(root, game) {
       return;
     }
     const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
-    const w = Math.min(r.width, W - 2 * pad) - sideW - gap, hh = H - boardEl.getBoundingClientRect().top - (W > 1100 ? pad : 8);
+    const w = Math.min(r.width, W - 2 * pad) - sideW - gap, hh = H - (boardEl.getBoundingClientRect().top + window.scrollY) - (W > 1100 ? pad : 8);
     const ar = setBoardShape(w / hh);
     const bh = Math.min(hh, w / ar);
     wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", bh * ar + "px"); boardEl.style.aspectRatio = String(ar);
@@ -1076,6 +1076,8 @@ export default async function play(root, game) {
   }
 
   /* ---------- the game ---------- */
+  // phones: the lobby's Start sits below the fold, so the game would open scrolled down (board cut off at the top)
+  window.scrollTo(0, 0);
   fit(); drawLap(players[S.turn % players.length]); redraw(); showCards([], "");
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);

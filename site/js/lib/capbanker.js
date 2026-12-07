@@ -55,7 +55,8 @@ function overlay(cls) {
   const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
   const el = h("div", { class: "bk-ov " + cls }); el.style.setProperty("--top", top + "px");
   const tall = window.innerWidth < window.innerHeight;
-  const SW = tall ? 900 : 1600, SH = tall ? 1500 : 900;
+  // portrait phones: the stage is as tall as the screen's shape, so the banker can rise from the very bottom edge (Kevin)
+  const SW = tall ? 900 : 1600, SH = tall ? Math.max(1300, Math.round(900 * (window.innerHeight - top) / window.innerWidth)) : 900;
   const stage = h("div", { class: "bk-stage" + (tall ? " tall" : "") });
   const place = () => { const W = window.innerWidth, H = window.innerHeight - top, s = Math.min(W / SW, H / SH); stage.style.transform = `translate(${(W - SW * s) / 2}px, ${(H - SH * s) / 2}px) scale(${s})`; return s; };
   stage.style.width = SW + "px"; stage.style.height = SH + "px";
@@ -66,9 +67,9 @@ function overlay(cls) {
 export function firstLanding(line, logoSvg) {
   const { el, stage, place, tall } = overlay("cap-ev bk-fl");
   stage.innerHTML = tall
-    ? `<div class="bk-flbk" style="left:298px;top:110px;width:304px;height:347px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
-       <div class="bk-fllogo" style="left:60px;right:60px;top:520px;height:220px;justify-content:center;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
-       <div class="bk-fltx" style="left:70px;right:70px;top:800px;text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>`
+    ? `<div class="bk-flbk" style="left:270px;bottom:-24px;width:360px;height:411px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
+       <div class="bk-fllogo" style="left:60px;right:60px;top:110px;height:240px;justify-content:center;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
+       <div class="bk-fltx" style="left:70px;right:70px;top:420px;text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>`
     : `<div class="bk-flbk" style="left:193px;top:calc(50% - 196px);width:344px;height:393px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
        <div class="bk-fllogo" style="left:660px;right:120px;top:150px;height:220px;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
        <div class="bk-fltx" style="left:660px;right:120px;top:420px"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div>`;
