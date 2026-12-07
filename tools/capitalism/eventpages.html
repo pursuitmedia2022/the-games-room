@@ -9,7 +9,7 @@
 <script type="module">
 import { h } from "/js/lib/util.js";
 import { chipEl } from "/js/lib/players.js";
-import { eventLogo, eventCard, eventDoc, eventStatus } from "/js/lib/capevents.js";
+import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "/js/lib/capevents.js";
 import { SCANDALS, TIPS, SPACES, money, scandalSvg, tipSvg } from "/js/lib/capart.js";
 const q = new URLSearchParams(location.search), key = q.get("k") || "payday";
 await document.fonts.load('800 64px "Open Sans"'); await document.fonts.load('400 64px "Oranienbaum"');
@@ -23,6 +23,7 @@ if (q.get("btn")) right.append(h("div",{class:"tg-actbar cap-acts"}, h("div",{cl
 const holder = h("div",{}); holder.innerHTML = eventDoc(key,{...c, chip: chipEl(who).outerHTML});
 const prop = holder.firstElementChild;
 document.body.append(h("div",{class:"cap-ev cap-evx cap-evx-"+key}, h("div",{class:"cap-evgrid"}, deed, h("div",{class:"cap-evmid"}, lg), right), prop));
+if (q.get("bg") !== "0") { const ev = document.querySelector(".cap-ev"); ev.insertAdjacentHTML("afterbegin", eventBg(key, c) + '<div class="cap-evdim"></div>'); if (q.get("dim")) { ev.style.setProperty("--bgdim1", q.get("dim")); ev.style.setProperty("--bgdim2", Math.min(.95, +q.get("dim") + .14)); } }
 const st = q.get("stamp"); if (st) { const s = prop.querySelector(".cap-lpstamp"); s.textContent = st; s.className = "cap-lpstamp on " + (q.get("cls")||""); }
 document.body.dataset.ready = 1;
 </script></body></html>

@@ -19,7 +19,7 @@ import {
   START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot, setBoardShape,
 } from "../../lib/capart.js";
 import { loadLogos, streetLogo, hasLogo } from "../../lib/caplogos.js";
-import { eventLogo, eventCard, eventDoc, eventStatus } from "../../lib/capevents.js";
+import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "../../lib/capevents.js";
 
 const CPU_NAMES = ["Tiffany Trustfund", "Rex Leverage", "Hedge Fund Harry", "Chip Offshore", "Duchess Dividend"];
 const LENGTHS = { quick: 12, std: 20, long: 999 };
@@ -540,6 +540,7 @@ export default async function play(root, game) {
   }
   /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Investigation, taxes, Scandal and
      Insider Tip each get a full screen like For Sale / Rent Due. What's on them lives in lib/capevents.js. ---------- */
+  const BGS = true; // themed backgrounds under the dim (concept)
   function evEvent(key, ctx = {}) {
     const c = { turn: S.turn, ...ctx }, who = c.who;
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = c.cardSvg || eventCard(key, c);
@@ -550,6 +551,7 @@ export default async function play(root, game) {
     const holder = h("div", {}); holder.innerHTML = eventDoc(key, { ...c, chip: chipEl(who).outerHTML });
     const prop = holder.firstElementChild, stamp = prop.querySelector(".cap-lpstamp");
     const el = h("div", { class: "cap-ev cap-evx cap-evx-" + key }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    if (BGS) el.insertAdjacentHTML("afterbegin", eventBg(key, c) + '<div class="cap-evdim"></div>');
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
     document.body.append(el);
