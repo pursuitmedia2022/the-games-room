@@ -127,11 +127,15 @@ export default async function play(root, game) {
   const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); requestAnimationFrame(alignCards); };
   // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
   function alignCards() {
-    if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = ""; return; }
+    if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = side.style.paddingBottom = ""; return; }
     if (/scale/.test(cam.style.transform || "")) return; // camera zoomed in: measure again later
-    let y = Infinity;
-    for (const r of bsvg.querySelectorAll("rect")) { if (r.closest("defs, clipPath, pattern, mask, symbol")) continue; const b = r.getBoundingClientRect(); if (b.width > 20 && b.height > 20 && b.top < y) y = b.top; }
+    let y = Infinity, yb = -Infinity;
+    for (const r of bsvg.querySelectorAll("rect")) { if (r.closest("defs, clipPath, pattern, mask, symbol")) continue; const b = r.getBoundingClientRect(); if (b.width > 20 && b.height > 20) { if (b.top < y) y = b.top; if (b.bottom > yb) yb = b.bottom; } }
     if (!isFinite(y)) return;
+    // ...and the bottom of the roll button lines up with the bottom of the board's tiles (Kevin)
+    side.style.paddingBottom = Math.max(0, Math.round(side.getBoundingClientRect().bottom - yb)) + "px";
+    const lastBtn = [...acts.querySelectorAll(".tg-btn")].pop();
+    if (lastBtn) { const d = Math.round(lastBtn.getBoundingClientRect().bottom - yb); if (d) side.style.paddingBottom = Math.max(0, (parseFloat(side.style.paddingBottom) || 0) + d) + "px"; }
     const cur = parseFloat(side.style.paddingTop) || 0;
     const cardTop = worthEl.getBoundingClientRect().top + parseFloat(getComputedStyle(worthEl).paddingTop) - cur;
     side.style.paddingTop = Math.max(0, Math.round(y - cardTop)) + "px";
@@ -305,7 +309,7 @@ export default async function play(root, game) {
       phoneRoll.classList.add("cap-rollbtn");
       phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("small", {}, p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`), h("span", {}, window.innerWidth > 1100 ? "Roll the dice" : "Roll dice")), h("span", { class: "cap-rolld" }));
       phoneRoll.lastChild.innerHTML = dieSvg(5) + dieSvg(6);
-      wrapEl.classList.add("cap-asking");
+      wrapEl.classList.add("cap-asking"); requestAnimationFrame(alignCards);
     }
     const r = await pr;
     wrapEl.classList.remove("cap-asking");
