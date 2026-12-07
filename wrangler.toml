@@ -4,6 +4,7 @@ compatibility_date = "2026-11-01"
 
 # Public address: www.thegamesroom.online (the bare domain redirects to www in worker/index.js).
 # The old the-games-room.thecollection.workers.dev address keeps working too (TV + Windows apps use it).
+# The join text + QR code always show www.thegamesroom.online, even on the old host (site/js/lib/party.js joinHost).
 workers_dev = true
 preview_urls = true
 routes = [
