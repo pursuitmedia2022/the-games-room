@@ -19,6 +19,7 @@ import { railSubject } from "./lib/rail.js";
 import { marquees } from "./lib/marquee.js";
 import { ageGate } from "./lib/drinks.js";
 import { collectionButton, forgetCollection } from "./lib/collection-link.js";
+import { settingsButton } from "./lib/settings.js";
 
 const app = document.getElementById("app");
 
@@ -162,11 +163,12 @@ const closeBtn = backButton(); closeBtn.classList.add("hdr-close");
 // Log out (home page only, Kevin 2026-12-05): clears the login cookie and goes back to the login screen.
 const logoutBtn = h("button", { type: "button", class: "icon-btn logout-btn", title: "Log out", "aria-label": "Log out" });
 logoutBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg><span class="lbl">Log out</span>';
-logoutBtn.onclick = async () => { forgetCollection(); try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+const logOut = async () => { forgetCollection(); try { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }); } catch { /* offline */ } location.replace("/login"); };
+logoutBtn.onclick = logOut;
 // Back to The Collection: only for visitors who came from The Collection's Games button (lib/collection-link.js).
 const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
-document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
+document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), settingsButton({ onLogout: logOut }), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
@@ -251,12 +253,13 @@ window.addEventListener("keydown", (e) => {
   const d = DIRS[e.key];
   if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const active = document.activeElement;
-  if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+  if (active && (active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && (d[0] || !active.classList.contains("set-field"))))) return; // up/down leave the Settings name box (TV remotes)
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.querySelector(".versus, .answers.big .answer:not(:disabled)")) return;
-  const items = [...document.querySelectorAll("a[href], button:not(:disabled)")].filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
+  const scope = document.querySelector(".set-sheet") || document; // an open Settings window keeps focus inside it
+  const items = [...scope.querySelectorAll("a[href], button:not(:disabled), input.set-field")].filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
   if (!items.length) return;
   e.preventDefault();
-  if (!active || !items.includes(active)) { items.find((el) => el.closest("main"))?.focus(); return; }
+  if (!active || !items.includes(active)) { (scope === document ? items.find((el) => el.closest("main")) : items[0])?.focus(); return; }
   const a = active.getBoundingClientRect();
   const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   let best = null, bestScore = Infinity;

@@ -152,6 +152,29 @@ async function castLogin(req, env) {
 }
 
 // Pages and paths anyone can open without logging in.
+/* Profile (Kevin 2026-12-07): each user's display name, character and favourite chip colour, kept in KV as
+   "profile:<user>" -> { name, icon, color, updated }. GET returns it (name defaults to the username); PUT saves it. */
+const titleCase = (u) => u.charAt(0).toUpperCase() + u.slice(1);
+async function apiProfile(req, env) {
+  const s = await readSession(req, env, true);
+  if (!s) return json({ ok: false }, 401);
+  const key = "profile:" + s.u;
+  const saved = JSON.parse((await env.USERS.get(key)) || "null") || {};
+  if (req.method === "GET") return json({ ok: true, user: s.u, name: saved.name || titleCase(s.u), icon: saved.icon || "", color: saved.color || "", saved: !!saved.updated });
+  if (req.method !== "PUT" && req.method !== "POST") return json({ ok: false }, 405);
+  let body = {};
+  try { body = await req.json(); } catch { /* empty */ }
+  const name = String(body.name ?? saved.name ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16);
+  const icon = String(body.icon ?? saved.icon ?? "");
+  const color = String(body.color ?? saved.color ?? "");
+  if (!name) return json({ ok: false, error: "Please enter a name." }, 400);
+  if (icon && !/^[a-z0-9-]{1,32}$/.test(icon)) return json({ ok: false, error: "Unknown character." }, 400);
+  if (color && !/^--p[1-8]$/.test(color)) return json({ ok: false, error: "Unknown colour." }, 400);
+  const rec = { name, icon, color, updated: Date.now() };
+  await env.USERS.put(key, JSON.stringify(rec));
+  return json({ ok: true, user: s.u, ...rec, saved: true });
+}
+
 const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html"]);
 const needsLogin = (p, req) => {
   if (OPEN_PAGES.has(p)) return false;
@@ -161,7 +184,10 @@ const needsLogin = (p, req) => {
 
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
-  if (!env.USERS || env.LOGIN === "off") return null; // no user store, or `npm run dev:nologin` for the game tests
+  if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
+    if (new URL(req.url).pathname === "/api/profile") return json({ ok: false, nologin: true });
+    return null;
+  } // no user store, or `npm run dev:nologin` for the game tests
   const url = new URL(req.url);
   const p = url.pathname;
   if (p === "/api/login" && req.method === "POST") return apiLogin(req, env);
@@ -169,6 +195,7 @@ export async function authGate(req, env) {
   if (p === "/api/admin/users") return adminUsers(req, env, url);
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
+  if (p === "/api/profile") return apiProfile(req, env);
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {
     if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);
