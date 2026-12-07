@@ -4,6 +4,9 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
 import { revealFor } from "../lib/reveal.js";
+import { addArt } from "../lib/comic.js";
+import { quizSide } from "../lib/qside.js";
+import { answerChip } from "../lib/chips.js";
 import { pairs } from "../data/doublebill.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
@@ -27,16 +30,18 @@ export default async function play(root, game) {
     ui.hud("Round", `${i + 1} of ${deck.length}`);
     const bar = timerBar();
     const fb = h("div", { class: "feedback" });
-    const L = h("button", { class: "answer side left" }, h("span", { class: "arrow", "aria-hidden": "true" }, "←"), h("span", { class: "label" }, p.l));
-    const R = h("button", { class: "answer side right" }, h("span", { class: "label" }, p.r), h("span", { class: "arrow", "aria-hidden": "true" }, "→"));
+    // Kevin 2026-12-08: the same A / B chip answers as the other quizzes (the ← / → keys still pick them).
+    const L = h("button", { class: "answer" }, answerChip(0, "key"), h("span", { class: "label" }, p.l));
+    const R = h("button", { class: "answer" }, answerChip(1, "key"), h("span", { class: "label" }, p.r));
     const status = statusRow();
     const panel = h("div", { class: "panel" },
       bar.el,
       h("div", { class: "meta" }, subjectMeta(p.s)),
-      h("p", { class: "question center" }, p.q),
-      h("div", { class: "versus" }, L, h("span", { class: "vs", "aria-hidden": "true" }, "or"), R),
+      h("p", { class: "question" }, p.q),
+      h("div", { class: "answers" }, L, R),
       party ? status : null,
       fb);
+    addArt(panel, p.q, p.s); quizSide(panel, players);
     revealFor(panel, { answer: p.a == null ? `Both: ${p.l} and ${p.r}` : p.a === "l" ? p.l : p.r, question: p.q, why: p.why });
     ui.body.replaceChildren(panel);
 

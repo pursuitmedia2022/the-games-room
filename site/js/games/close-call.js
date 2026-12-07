@@ -3,6 +3,8 @@ import { h, lifecycle, tens, timerBar } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { revealFor } from "../lib/reveal.js";
+import { addArt } from "../lib/comic.js";
+import { quizSide } from "../lib/qside.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
 import { ESTIMATES } from "../data/closecall.js";
@@ -45,6 +47,7 @@ export default async function play(root, game) {
         h("p", { class: "question" }, q.q),
         h("p", { class: "explain" }, `Somewhere between ${fmt(q.min, q)} and ${fmt(q.max, q)}. Dial it in on your phone.`),
         status, fb);
+      addArt(panel, q.q, q.s); quizSide(panel, players);
       ui.body.replaceChildren(panel);
       const ans = await collect(players, { kind: "number", q: q.q, min: q.min, max: q.max, step: q.step, value: start, unit: q.unit || "", year: !!q.year }, { ms: MS, status, bar });
       for (const p of players) { const a = ans.get(p.id); if (a && Number.isFinite(Number(a.value))) guesses.set(p.id, Number(a.value)); }
@@ -65,6 +68,7 @@ export default async function play(root, game) {
           h("div", { class: "nudge" }, nudges)),
         fb,
         h("div", { class: "btn-row" }, lock));
+      addArt(panel, q.q, q.s); quizSide(panel, players);
       ui.body.replaceChildren(panel);
       range.focus({ preventScroll: true });
       await new Promise((res) => (lock.onclick = res));

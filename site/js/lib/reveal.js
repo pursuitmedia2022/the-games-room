@@ -4,6 +4,7 @@
 // question; nextOrAuto() calls applyReveal() just before it waits, by which time the verdict text is final.
 import { h } from "./util.js";
 import { factsFor } from "../data/facts.js";
+import { refreshSide } from "./qside.js";
 
 const TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -33,6 +34,7 @@ export function applyReveal(container) {
   if (!container) return null;
   const src = container.classList?.contains("rv-src") ? container : container.closest?.(".rv-src") || container.querySelector?.(".rv-src");
   if (!src || !src._rv || src.querySelector(":scope .rv")) return null;
+  refreshSide(src); // the score has changed by now
   const info = src._rv;
   const qEl = src.querySelector(".question");
   const host = qEl ? qEl.parentElement : src;

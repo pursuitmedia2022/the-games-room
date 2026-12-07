@@ -55,11 +55,10 @@ export default async function play(root, game) {
     ui.hud("Rung", `${i + 1} of 10`);
     const bar = timerBar();
     const stage = h("div");
-    ui.body.replaceChildren(h("div", { class: "ladder-layout" },
-      h("div", { class: "panel" }, bar.el, stage),
-      h("div", { class: "panel" }, ladder)));
+    // Kevin 2026-12-08: picture | question | the ladder, side by side (lib/qside.js).
+    ui.body.replaceChildren(h("div", { class: "panel" }, bar.el, stage));
     const q = draw(difficultyFor(i));
-    const res = await choiceRound(up, stage, q, { meta: subjectMeta(q.s, `For ${RUNGS[i].toLocaleString()}`), ms: MS, bar, life });
+    const res = await choiceRound(up, stage, q, { meta: subjectMeta(q.s, `For ${RUNGS[i].toLocaleString()}`), ms: MS, bar, life, side: { el: ladder, label: "The ladder" } });
     if (!life.alive) return;
     const line = new Map();
     for (const p of up) {
@@ -77,7 +76,7 @@ export default async function play(root, game) {
       const choice = await new Promise((res2) => {
         stage.append(h("div", { class: "btn-row" },
           h("button", { class: "btn", onclick: () => res2("climb") }, `Climb for ${RUNGS[i + 1].toLocaleString()}`),
-          h("button", { class: "btn secondary", onclick: () => res2("bank") }, `Bank ${players[0].held.toLocaleString()}`)));
+          h("button", { class: "btn alt", onclick: () => res2("bank") }, `Bank ${players[0].held.toLocaleString()}`)));
       });
       if (!life.alive) return;
       if (choice === "bank") { const p = players[0]; p.score = p.held; p.state = "banked"; p.note = `banked on rung ${i + 1}`; }

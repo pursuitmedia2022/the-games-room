@@ -322,7 +322,7 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 
 /* ---- The answer reveal (lib/reveal.js, Kevin 2026-12-06): the question + answers make way for the answer and
    "Did you know?" facts in the same spot, same fonts and sizes as the question page; the picture stays put. ---- */
-.rv-on > :not(.q-art):not(.rv) { display: none !important; }
+.rv-on > :not(.q-art):not(.rv):not(.q-side) { display: none !important; }
 .rv-src.rv-shown .round-line, .rv-src.rv-shown > .explain { display: none !important; }
 .rv { min-width: 0; }
 .has-art > .rv { grid-column: 2; }

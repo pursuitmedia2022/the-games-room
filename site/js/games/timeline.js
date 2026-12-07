@@ -4,6 +4,9 @@ import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait, collect } from "../lib/party.js";
 import { statusRow } from "../lib/rounds.js";
+import { answerChip } from "../lib/chips.js";
+import { addArt } from "../lib/comic.js";
+import { quizSide } from "../lib/qside.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 
 const ROUNDS = 6;
@@ -42,10 +45,11 @@ export default async function play(root, game) {
     const truth = four.slice().sort((a, b) => a.y - b.y);
     const picked = [];
     const lock = h("button", { class: "btn", disabled: true }, "Lock it in");
-    const rows = four.map((ev) => {
+    // Kevin 2026-12-08: the events are chip answers like the other quizzes (A-D chip, gold order number on the right).
+    const rows = four.map((ev, n) => {
       const slot = h("span", { class: "slot" }, "");
       const yr = h("span", { class: "year" }, "");
-      const row = h(party ? "div" : "button", { class: "event" + (party ? " static" : "") }, slot, h("span", {}, ev.e), yr);
+      const row = h(party ? "div" : "button", { class: "answer tl-ev" + (party ? " static" : "") }, answerChip(n, "key"), h("span", { class: "label" }, ev.e), yr, slot);
       row.onclick = () => {
         if (party) return;
         const at = picked.indexOf(ev);
@@ -66,10 +70,11 @@ export default async function play(root, game) {
       party ? bar.el : null,
       h("div", { class: "meta" }, "Oldest first"),
       h("p", { class: "question" }, party ? "Put these in order on your phone" : "Put these in order"),
-      h("div", { class: "events" }, rows.map((x) => x.row)),
+      h("div", { class: "answers events tl-list" }, rows.map((x) => x.row)),
       party ? status : null,
       fb,
       party ? null : h("div", { class: "btn-row" }, lock));
+    addArt(panel, "timeline history clock " + four.map((e) => e.e).join(" "), "history"); quizSide(panel, players);
     ui.body.replaceChildren(panel);
 
     const orders = new Map();
