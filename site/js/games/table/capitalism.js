@@ -13,7 +13,10 @@ import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
-import { musicStart, musicDuck } from "../../lib/music.js";
+import { musicStart, pageMusic } from "../../lib/music.js";
+// each event page plays its own tune (Kevin 2026-12-07); the Bigs get theirs on their For Sale / Rent pages
+const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech" };
+const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
@@ -215,7 +218,7 @@ export default async function play(root, game) {
     say(`${B(p.name)} is ${B("bust")}! ${to && to !== "pot" ? `${B(to.name)} takes the lot.` : "The bank takes the lot."}`);
     showCards([], `${p.name} has gone bust`);
     idle(p, "You've gone bust. Watch the others fight over the scraps.");
-    redraw(); await wait(2800 * PACE);
+    const tune = pageMusic("bust"); redraw(); await wait(2800 * PACE); tune();
     return false;
   }
   const gain = (p, amount) => { P(p).cash += amount; sfx("capKaching"); };
@@ -284,6 +287,7 @@ export default async function play(root, game) {
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
     document.body.append(el);
+    const tune = pageMusic("trade");
     let ringT = 0;
     const ringSvg = (f) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${(201 * f).toFixed(1)} 201" transform="rotate(-90 38 38)"/></svg>`;
     const side = (p, streets, cash, other) => {
@@ -307,7 +311,7 @@ export default async function play(root, game) {
         ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
       },
       async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600 * PACE); },
-      close() { clearInterval(ringT); el.remove(); side0.insertBefore(acts, side0.children[1]); },
+      close() { clearInterval(ringT); tune(); el.remove(); side0.insertBefore(acts, side0.children[1]); },
     };
     api.draw();
     return api;
@@ -467,8 +471,8 @@ export default async function play(root, game) {
     const want = (p) => { const d = s.kind === "st" ? s.d : null; const mineIn = d ? inDistrict(d).filter((j) => S.own[j] && S.own[j].by === p.id).length : BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length; const v = s.price * (hasSetIf(p, i) && d ? 1.6 : mineIn ? 1.2 : .85) * (.85 + Math.random() * .3); return Math.min(v, cap(p) - 60); };
     const limits = new Map(players.map((p) => [p.id, want(p)]));
     sfx("capGavel");
-    musicDuck(true); const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
-    try { return await bidding(); } finally { hush(); musicDuck(false); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
+    const tune = pageMusic("bidding"); const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
+    try { return await bidding(); } finally { hush(); tune(); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
     async function bidding() {
     const ev = evAuction(i, alive());
     const view = (msg, q = null) => { ev.list(inn, lead, top, q); say(msg); };
@@ -531,6 +535,7 @@ export default async function play(root, game) {
         h("div", { class: "cap-lpwho" }, chipEl(who), h("span", {}, "→"), chipEl(owner)), h("div", { class: "cap-lpsmall" }, "Payable immediately. No excuses.")), stamp));
     }
     const el = h("div", { class: "cap-ev" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const tune = pageMusic(BIG_TUNE[s.name]);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
     document.body.append(el);
@@ -539,7 +544,7 @@ export default async function play(root, game) {
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     return {
       async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500 * PACE); },
-      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+      close() { tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
   /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Audit, taxes, Scandal and
@@ -563,12 +568,12 @@ export default async function play(root, game) {
     prop.style.transform = "translateY(110%)";
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     let open = true;
-    musicDuck(true); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
+    const tune = pageMusic(key === "tax" ? (c.space && c.space.pct ? "divorce" : "stealth") : PAGE_TUNE[key]); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     return {
       el, prop,
       cash() { sub.textContent = money(P(who).cash); },
       async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
-      close() { if (!open) return; open = false; hush(); musicDuck(false); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+      close() { if (!open) return; open = false; hush(); tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
   // a money change as a stamp: +$100K green, -$150K red
@@ -743,7 +748,7 @@ export default async function play(root, game) {
   async function moveTo(p, dest) {
     const st = P(p);
     if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350 * PACE); }
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(380); sfx("capStep"); await wait(120); if (st.pos === 0) await paydayFx(p); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(380); sfx("capStep"); await wait(120); if (st.pos === 0) { const tune = pageMusic("payday"); try { await paydayFx(p); } finally { tune(); } } }
     if (phoneCam()) { await wait(650 * PACE); zoomOut(); await wait(300 * PACE); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.
