@@ -908,3 +908,8 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .bk-ov.bk-intro { top: 0; }
 .bk-intro .bk-sign, .bk-intro .bk-stage { margin-top: var(--top, 0px); }
 body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
+/* Kevin's phone (360 wide): the cash ran past the card edge in the small player row, so chip + type scale with the width */
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { min-width: 0; padding: 6px 6px; grid-template-columns: min(26px, 6vw) minmax(0, 1fr); column-gap: 5px; overflow: hidden; }
+.cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: min(26px, 6vw) !important; height: min(26px, 6vw) !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: min(17px, 4vw) !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { font-size: min(10px, 2.6vw) !important; }
