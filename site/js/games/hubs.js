@@ -13,7 +13,8 @@ export const HUBS = [
     ] },
   { id: "casino", players: "1–8", name: "Casino Games", rank: "A", suit: "♦", logo: "/brand/hubs/casino-games.svg", emblem: "casino",
     blurb: "Hold'em, blackjack, roulette and more. Played for chips, never real money.",
-    games: ["blackjack", "three-card-poker", "baccarat", "roulette", "slots"],
+    // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
+    games: ["blackjack", "roulette", "slots"],
     soon: [
       { name: "Hold'em", kind: "Poker", blurb: "Texas Hold'em. Your two cards stay secret on your phone.", players: "2 to 8 players" },
       { name: "Craps", kind: "Dice game", blurb: "Take turns on the dice while everyone bets along.", players: "1 to 8 players" },
