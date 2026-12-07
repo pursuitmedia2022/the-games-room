@@ -4,6 +4,8 @@
 //  - Only the app pages need a login. Phones joining a room (play.html), the room/score APIs and static files stay open.
 //  - Admin: POST/GET/DELETE /api/admin/users with "Authorization: Bearer <setup token>"; the token's SHA-256 is SETUP_TOKEN_HASH.
 
+import { apiFeedback, listFeedback } from "./feedback.js";
+
 const PBKDF2_ITER = 100000;
 const COOKIE = "gr_s";
 const SESSION_DAYS = 30;
@@ -90,11 +92,13 @@ async function apiLogin(req, env) {
   return json({ ok: true, user: u }, 200, { "set-cookie": await makeCookie(env, req, u, rec) });
 }
 
-async function adminUsers(req, env, url) {
+async function isAdmin(req, env) {
   const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!env.SETUP_TOKEN_HASH || !t || !safeEq(hex(await crypto.subtle.digest("SHA-256", enc.encode(t))), env.SETUP_TOKEN_HASH)) {
-    return json({ ok: false, error: "Unauthorised" }, 401);
-  }
+  return !!(env.SETUP_TOKEN_HASH && t && safeEq(hex(await crypto.subtle.digest("SHA-256", enc.encode(t))), env.SETUP_TOKEN_HASH));
+}
+
+async function adminUsers(req, env, url) {
+  if (!(await isAdmin(req, env))) return json({ ok: false, error: "Unauthorised" }, 401);
   try {
     if (req.method === "GET") {
       const users = [];
@@ -186,6 +190,7 @@ const needsLogin = (p, req) => {
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
     if (new URL(req.url).pathname === "/api/profile") return json({ ok: false, nologin: true });
+    if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
   const url = new URL(req.url);
@@ -196,6 +201,11 @@ export async function authGate(req, env) {
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
   if (p === "/api/profile") return apiProfile(req, env);
+  if (p === "/api/feedback") { // Feedback button (worker/feedback.js): signed-in users only, emailed to Kevin
+    const s = await readSession(req, env, true);
+    return s ? apiFeedback(req, env, s.u) : json({ ok: false, error: "Please log in again." }, 401);
+  }
+  if (p === "/api/admin/feedback") return (await isAdmin(req, env)) ? json({ ok: true, feedback: await listFeedback(env) }) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {
     if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);

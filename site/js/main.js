@@ -20,6 +20,7 @@ import { marquees } from "./lib/marquee.js";
 import { ageGate } from "./lib/drinks.js";
 import { collectionButton, forgetCollection } from "./lib/collection-link.js";
 import { settingsButton } from "./lib/settings.js";
+import { feedbackButton } from "./lib/feedback.js";
 
 const app = document.getElementById("app");
 
@@ -168,7 +169,7 @@ logoutBtn.onclick = logOut;
 // Back to The Collection: only for visitors who came from The Collection's Games button (lib/collection-link.js).
 const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
-document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), settingsButton({ onLogout: logOut }), logoutBtn, closeBtn);
+document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), settingsButton({ onLogout: logOut }), feedbackButton(), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
