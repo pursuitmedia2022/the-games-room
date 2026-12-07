@@ -331,3 +331,51 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
   .globby .schip-name { font-size: clamp(.66rem, .72vw, .8rem); }
   .fr-lobby .fr-opts, html .fr .fr-lobby .fr-opts { grid-template-columns: 1fr; gap: 14px; }
 }
+
+/* ---------- Lobby v2 + How to Play page (Kevin 2026-12-07) ----------
+   Facts line on top, bigger logo, longer summary; round "?" beside Start opens the How to Play page (same three boxes);
+   players + join line along the bottom with the phone chips. Every box: 56px top/bottom so the headings line up. */
+.lfacts { display: flex; flex-wrap: wrap; justify-content: center; font: 700 1rem/1 "Open Sans", sans-serif; letter-spacing: .24em; text-transform: uppercase; color: rgba(212,176,122,.9); }
+.lfacts span { white-space: nowrap; }
+.lfacts span + span::before { content: "·"; margin: 0 .7em; color: rgba(212,176,122,.6); }
+.lobby-howto { flex: none; box-sizing: border-box; width: calc(2.8em + 4px); height: calc(2.8em + 4px); padding: 0; display: inline-grid; place-items: center; border-radius: 50%;
+  border: 2px solid #d4b07a; background: transparent; color: #fff1d0; text-shadow: 0 1px 2px rgba(0,0,0,.45); font: var(--rail-font); cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+.lobby-howto:hover, .lobby-howto:focus-visible { outline: none; background: rgba(226,192,127,.12); box-shadow: 0 0 30px rgba(226,192,127,.4); transform: scale(1.06); }
+.lobby-back { box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 99px; border: 2px solid rgba(212,176,122,.85); background: transparent; color: #f2d58e;
+  font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; cursor: pointer; white-space: nowrap; }
+.lobby-back:hover, .lobby-back:focus-visible { outline: none; background: rgba(226,192,127,.12); box-shadow: 0 0 30px rgba(226,192,127,.4); }
+.lobby3 .lhead { justify-items: center; text-align: center; }
+.lobby3 .lhead .lead { margin: 0; }
+.lobby3 .btn-row { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: nowrap; }
+.howto .rules li::before { flex: none; }
+.howto .hctl { display: grid; grid-template-columns: 34px 1fr; gap: 16px 18px; align-items: start; }
+.howto .hctl p { margin: 0; font-size: 1.1rem; line-height: 1.45; color: rgba(247,243,234,.88); }
+.howto .hico { display: block; width: 34px; height: 34px; color: rgba(212,176,122,.95); margin-top: 1px; }
+.howto .hico svg { display: block; width: 100%; height: 100%; }
+.howto .htips-l { margin-top: 18px; }
+.howto .htips { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
+.howto .htips li { font-size: 1.05rem; line-height: 1.45; color: rgba(247,243,234,.82); }
+@media (min-width: 901px) and (min-height: 561px) {
+  .lobby3 .lbox { padding: 56px 40px; }
+  .lobby3 .lhead { gap: 22px; }
+  .lobby3 .lhead .intro-logo, .lobby3 .lhead .intro-title { width: min(26vw, 38vh); margin: 0; }
+  .lobby3 .lhead .lead { font-size: 1.15rem; max-width: 36ch; }
+  .lobby3 .lhead .lbl + .lead { margin-top: -8px; }
+  .howto .lhead { display: flex; flex-direction: column; align-items: center; }
+  .howto .lhead .intro-logo { margin: 0 0 18px; }
+  .howto .lhead .btn-row { margin-top: auto; padding-top: 28px; }
+  .howto .lsub { display: grid; align-content: start; }
+  .howto .rules li { font-size: 1.1rem; }
+  /* phones that join drop in as chips along the bottom (the menu's chip row) */
+  body.globby:has(.lobby3) .felt-deco .pc-row { display: flex; bottom: 6.2vh; }
+  /* "Play together" in the rail lettering, left of the room button in the header */
+  body.globby:has(.lobby3) .room-menu { display: flex; align-items: center; gap: 20px; }
+  body.globby:has(.lobby3) .room-menu::before { content: "Play together"; font: var(--rail-font); font-size: clamp(13px, .9vw, 18px); letter-spacing: .32em; text-transform: uppercase; color: rgba(212,176,122,.9); white-space: nowrap; }
+  /* Kevin 2026-12-07: the blue top chip clears the header words; the bottom-left corner gets its chips back */
+  body.globby:has(.lobby3) .felt-deco .pchip[style*="left:63.13vw"] { display: none; }
+  body.globby:has(.lobby3) .felt-deco .pchip.botleft { display: block; }
+}
+.intro-grid[hidden] { display: none !important; }
+.lobby3 .lhead > *, .lobby3 .lhead .intro-logo, .lobby3 .lhead .lead { order: 0; }
+.howto .lhead .btn-row { align-self: stretch; }
+.howto .lhead .btn-row > button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; }

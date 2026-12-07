@@ -10,6 +10,7 @@ import { cashierPage, AGAIN_ICON } from "./cashier.js";
 import { payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
+import { HOWTO, CONTROLS } from "../data/howto.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
 
@@ -74,13 +75,10 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     const board = h("div", { class: "explain" }, "Loading high scores…");
     getBoard(game.id).then((b) => board.replaceWith(boardTable(b, { limit: 5 })));
     const who = gamePlayers();
-    const aside = h("aside", { class: "lbox lside" },
-      h("div", { class: "lbl" }, "🏆 High scores"),
-      board,
-      h("div", { class: "lbl lplayers" }, "Players", playersBadge(game.players || "1–8")),
-      isParty(who)
-        ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
-        : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${joinHost()}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
+    const info = HOWTO[game.id] || {};
+    // Kevin 2026-12-07: the high scores box holds only the scores. Phones that join drop in as chips along the bottom
+    // (the menu's chip row, lib/table.js playerChips), and "Play together" sits beside the room button in the header.
+    const aside = h("aside", { class: "lbox lside" }, h("div", { class: "lbl" }, "🏆 High scores"), board);
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
     // resume(yes): a single-player game is saved (lib/save.js). Kevin 2026-12-06: the gold bar then reads RESUME and a
     // small round restart icon beside it starts a new game.
@@ -95,21 +93,63 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
         during: () => resolve(chosen),
       });
     };
-    const start = h("button", { class: "lobby-start", autofocus: true, onclick: (e) => go(e, false) },
-      h("i", { "aria-hidden": "true" }, "◆"), resume ? "Resume" : "Start", h("i", { "aria-hidden": "true" }, "◆"));
+    const startBtn = (label) => h("button", { class: "lobby-start", onclick: (e) => go(e, false) },
+      h("i", { "aria-hidden": "true" }, "◆"), label, h("i", { "aria-hidden": "true" }, "◆"));
+    const start = startBtn(resume ? "Resume" : "Start");
+    start.autofocus = true;
     const restart = resume ? restartButton(() => go(null, true)) : null;
-    body.replaceChildren(h("div", { class: "intro-grid globby" + (subjects || extra ? "" : " nosubj") },
-      h("div", { class: "lbox lhead" },
-        game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name),
-        rules.length ? h("div", { class: "htp" }, h("div", { class: "lbl" }, "How to play"), h("ol", { class: "rules" }, rules.map((r) => h("li", {}, r)))) : null,
-        h("p", { class: "lead" }, game.blurb)),
+    const logo = () => (game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name));
+    const facts = () => lobbyFacts(game);
+    const grid = h("div", { class: "intro-grid globby lobby3" + (subjects || extra ? "" : " nosubj") },
+      h("div", { class: "lbox lhead" }, facts(), logo(), h("p", { class: "lead" }, info.about || game.blurb)),
       h("div", { class: "lbox lsub" },
         extra && !subjects ? null : h("div", { class: "lbl" }, subjects ? "Pick a subject" : ready),
         chips,
         extra,
-        h("div", { class: "btn-row" }, start, restart)),
-      aside));
+        h("div", { class: "btn-row" }, start, restart, howToButton(() => openHowTo()))),
+      aside);
+    // The How to Play page (Kevin 2026-12-07): three boxes like the lobby. Back returns to the lobby as it was left.
+    let page = null;
+    const openHowTo = () => {
+      const back = h("button", { class: "lobby-back", onclick: () => closeHowTo() }, "< Back");
+      page = howToPage(game, rules, info, { facts: facts(), logo: logo(), back, start: startBtn(resume ? "Resume" : "Start") });
+      grid.hidden = true;
+      grid.after(page);
+      page.querySelector(".lobby-start")?.focus();
+    };
+    const closeHowTo = () => { page?.remove(); page = null; grid.hidden = false; grid.querySelector(".lobby-howto")?.focus(); };
+    body.replaceChildren(grid);
   });
+}
+
+/** "BOARD GAME · 1–2 PLAYERS": the first part of the game's kind, then its player count. */
+function lobbyFacts(game) {
+  const kind = String(game.kind || "").split(" · ")[0];
+  const n = game.players || "1–8";
+  return h("div", { class: "lfacts" }, kind ? h("span", {}, kind) : null, h("span", {}, n === "1" ? "1 player" : `${n} players`));
+}
+
+/** The round "?" button beside Start: opens the How to Play page. */
+function howToButton(onclick) {
+  return h("button", { type: "button", class: "lobby-howto", "aria-label": "How to play", title: "How to play", onclick }, "?");
+}
+
+const ICON_TV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.8"/><path d="M8 21h8M12 17v4"/></svg>';
+const ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>';
+
+/** The How to Play page: logo + goal + Back/Start | numbered rules | controls + tips. */
+function howToPage(game, rules, info, { facts, logo, back, start }) {
+  const ctl = CONTROLS[info.ctl] || CONTROLS.turn;
+  const ico = (svg, label) => { const b = h("b", { class: "hico", role: "img", "aria-label": label }); b.innerHTML = svg; return b; };
+  return h("div", { class: "intro-grid globby lobby3 howto" },
+    h("div", { class: "lbox lhead" }, facts, logo,
+      info.goal ? [h("div", { class: "lbl" }, "The goal"), h("p", { class: "lead" }, info.goal)] : h("p", { class: "lead" }, game.blurb),
+      h("div", { class: "btn-row" }, back, start)),
+    h("div", { class: "lbox lsub" }, h("div", { class: "lbl" }, "How to play"),
+      h("ol", { class: "rules" }, (rules.length ? rules : [game.blurb]).map((r) => h("li", {}, r)))),
+    h("div", { class: "lbox lside" }, h("div", { class: "lbl" }, "Controls"),
+      h("div", { class: "hctl" }, ico(ICON_TV, "TV remote"), h("p", {}, ctl[0]), ico(ICON_PHONE, "Phone"), h("p", {}, ctl[1])),
+      info.tips?.length ? [h("div", { class: "lbl htips-l" }, "Tips"), h("ul", { class: "htips" }, info.tips.map((t) => h("li", {}, t)))] : null));
 }
 
 /** The small round "start a new game" icon button that sits beside RESUME in a lobby (no word, just the arrow). */
