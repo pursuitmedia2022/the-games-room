@@ -300,7 +300,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .cap-stack .cap-board, .cap-land .cap-board { overflow: hidden; border-radius: 8px; }
 .cap-center { transition: opacity .3s; }
-.cap-board.zoomed .cap-center { opacity: 0; }
 .cap-stack .cap-side { max-height: var(--sideh, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 .cap-stack .cap-acts .tg-actions { overflow: visible; }
 .cap-board.cam-on { overflow: hidden; border-radius: 8px; }
