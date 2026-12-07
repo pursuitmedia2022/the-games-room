@@ -13,6 +13,7 @@ import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
+import { musicStart, musicDuck } from "../../lib/music.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
@@ -38,6 +39,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   await loadLogos(); // street logo fonts + motion (Kevin 2026-12-06)
   if (!life.alive) return;
+  const music = musicStart("capitalism"); // Smug Lounge loops quietly under the game (Kevin 2026-12-07)
   const humans = gamePlayers().slice(0, 6);
   const party = isParty(humans);
   const players = humans.map((p) => ({ ...p }));
@@ -465,8 +467,8 @@ export default async function play(root, game) {
     const want = (p) => { const d = s.kind === "st" ? s.d : null; const mineIn = d ? inDistrict(d).filter((j) => S.own[j] && S.own[j].by === p.id).length : BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length; const v = s.price * (hasSetIf(p, i) && d ? 1.6 : mineIn ? 1.2 : .85) * (.85 + Math.random() * .3); return Math.min(v, cap(p) - 60); };
     const limits = new Map(players.map((p) => [p.id, want(p)]));
     sfx("capGavel");
-    const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
-    try { return await bidding(); } finally { hush(); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
+    musicDuck(true); const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
+    try { return await bidding(); } finally { hush(); musicDuck(false); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
     async function bidding() {
     const ev = evAuction(i, alive());
     const view = (msg, q = null) => { ev.list(inn, lead, top, q); say(msg); };
@@ -561,12 +563,12 @@ export default async function play(root, game) {
     prop.style.transform = "translateY(110%)";
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     let open = true;
-    const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
+    musicDuck(true); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     return {
       el, prop,
       cash() { sub.textContent = money(P(who).cash); },
       async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
-      close() { if (!open) return; open = false; hush(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+      close() { if (!open) return; open = false; hush(); musicDuck(false); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
   // a money change as a stamp: +$100K green, -$150K red
@@ -915,5 +917,6 @@ export default async function play(root, game) {
   await wait(5000);
   if (!life.alive) return;
   const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; return hp; });
+  music();
   finish(ui.body, game, scored, { lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });
 }
