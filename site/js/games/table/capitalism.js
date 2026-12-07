@@ -124,7 +124,19 @@ export default async function play(root, game) {
   const chips = new Map(players.map((p) => { const c = h("span", { class: "cap-piece", title: p.name }, chipEl(p)); pieces.append(c); return [p.id, c]; }));
 
   let hot = -1, pick = null;
-  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); };
+  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); requestAnimationFrame(alignCards); };
+  // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
+  function alignCards() {
+    if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = ""; return; }
+    if (/scale/.test(cam.style.transform || "")) return; // camera zoomed in: measure again later
+    let y = Infinity;
+    for (const r of bsvg.querySelectorAll("rect")) { if (r.closest("defs, clipPath, pattern, mask, symbol")) continue; const b = r.getBoundingClientRect(); if (b.width > 20 && b.height > 20 && b.top < y) y = b.top; }
+    if (!isFinite(y)) return;
+    const cur = parseFloat(side.style.paddingTop) || 0;
+    const cardTop = worthEl.getBoundingClientRect().top + parseFloat(getComputedStyle(worthEl).paddingTop) - cur;
+    side.style.paddingTop = Math.max(0, Math.round(y - cardTop)) + "px";
+  }
+
   function drawPieces(lead = null) {
     const at = {};
     alive().forEach((p) => (at[P(p).pos] ||= []).push(p));
@@ -620,7 +632,7 @@ export default async function play(root, game) {
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = deedSvg(i);
     const lg = h("div", { class: "cap-evlogo" }); lg.innerHTML = hasLogo(s.name) ? streetLogo(s.name) : `<div class="cap-evname">${s.name}</div>`;
     const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, status, ringEl), h("div", { class: "cap-lbl" }, "Still bidding"), listEl);
-    const el = h("div", { class: "cap-ev" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), pad);
+    const el = h("div", { class: "cap-ev cap-evauc" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), pad);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px"); // keep the top bar (quit, sound) visible over the bidding war
     document.body.append(el);
@@ -712,7 +724,7 @@ export default async function play(root, game) {
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = deedSvg(i, { rentOn, own });
     const lg = h("div", { class: "cap-evlogo" }); lg.innerHTML = hasLogo(s.name) ? streetLogo(s.name) : `<div class="cap-evname">${s.name}</div>`;
     const capP = (p, sub, on, cls = "") => h("div", { class: "cap-evp" + (on ? " on" : "") + cls }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, ...[].concat(sub))));
-    const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, kind === "sale" ? `${short(who)} LANDED` : "RENT DAY")),
+    const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, kind === "sale" ? "POTENTIAL INVESTOR" : "THE MARK")),
       capP(who, kind === "sale" ? money(P(who).cash) : [money(P(who).cash), h("span", { class: "cap-evpays" }, " → pays")], kind === "sale"),
       ...(owner ? [h("div", { class: "cap-evarrow" }, "↓"), capP(owner, "Owner", true, " own")] : []));
     const stamp = h("div", { class: "cap-lpstamp" });
@@ -730,7 +742,7 @@ export default async function play(root, game) {
         h("div", { class: "cap-lpamt" }, money(amount)), h("div", { class: "cap-lprule" }),
         h("div", { class: "cap-lpwho" }, chipEl(who), h("span", {}, "→"), chipEl(owner)), h("div", { class: "cap-lpsmall" }, "Payable immediately. No excuses.")), stamp));
     }
-    const el = h("div", { class: "cap-ev" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const el = h("div", { class: "cap-ev" + (kind === "rent" ? " cap-evpay" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
     const tune = pageMusic(BIG_TUNE[s.name]);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
@@ -746,16 +758,18 @@ export default async function play(root, game) {
   /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Audit, taxes, Scandal and
      Insider Tip each get a full screen like For Sale / Rent Due. What's on them lives in lib/capevents.js. ---------- */
   const BGS = true; // themed backgrounds under the dim (concept)
+  // Kevin: a cheeky title over the player's bank card on each page
+  const CARD_TITLE = { payday: "WAGE SLAVE", haven: "OFFSHORE GENIUS", hall: "THE DONOR", jail: "THE SUSPECT", scandal: "PUBLIC DISGRACE", tip: "THE INSIDER", tax: "EASY TARGET" };
   function evEvent(key, ctx = {}) {
     const c = { turn: S.turn, ...ctx }, who = c.who;
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = c.cardSvg || eventCard(key, c);
     const lg = h("div", { class: "cap-evlogo" }); lg.innerHTML = eventLogo(key, c);
     const sub = h("small", {}, money(P(who).cash));
-    const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, eventStatus(key, c))),
+    const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, CARD_TITLE[key] || eventStatus(key, c))),
       h("div", { class: "cap-evp on" }, chipEl(who), h("div", {}, h("b", {}, who.name), sub)));
     const holder = h("div", {}); holder.innerHTML = eventDoc(key, { ...c, chip: chipEl(who).outerHTML });
     const prop = holder.firstElementChild, stamp = prop.querySelector(".cap-lpstamp");
-    const el = h("div", { class: "cap-ev cap-evx cap-evx-" + key }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const el = h("div", { class: "cap-ev cap-evx cap-evx-" + key + (key === "tax" || key === "hall" ? " cap-evpay" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
     if (BGS) el.insertAdjacentHTML("afterbegin", eventBg(key, c) + '<div class="cap-evdim"></div>');
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");

@@ -1061,3 +1061,29 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
   .cap-ev .cap-evright > .cap-evp b { font-size: 14px !important; }
   .cap-ev .cap-evright > .cap-evgo + .cap-evp small { font-size: 20px; }
 }
+/* Kevin: on upright phones the event pages keep the SAME bottom card strip as the board (whose turn in the middle,
+   others peeking, colour tabs); only the paying pages (rent, taxes, City Hall) keep their own card */
+@media (max-width: 700px) and (orientation: portrait) {
+  body:has(> .cap-ev:not(.cap-evpay):not(.cap-evauc):not(.cap-tr):not(.cap-emp)) .cap-wrap.cap-stack .cap-worth { visibility: visible; z-index: 66; }
+  .cap-ev:not(.cap-evpay):not(.cap-evauc) .cap-evright > .cap-evgo + .cap-evp { display: none; }
+}
+/* Kevin (TV + computer + landscape phones): the player's capsule badge on the event pages becomes their GREEDWICH BLACK
+   card, the same card as on the board (owner too); no "KEVIN LANDED" line above it */
+@media (min-width: 701px), (orientation: landscape) {
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evgo:has(+ .cap-evp) { min-height: 0; margin-bottom: 0; }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand chip" "emv chip" "cash cash" "name name";
+    align-items: start; row-gap: calc(8 * var(--s)); width: min(100%, calc(440 * var(--s))); box-sizing: border-box;
+    padding: calc(22 * var(--s)) calc(26 * var(--s)) calc(22 * var(--s)); border-radius: calc(18 * var(--s));
+    border: max(1px, calc(2 * var(--s))) solid rgba(226,192,127,.6); background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b);
+    box-shadow: 0 calc(12 * var(--s)) calc(28 * var(--s)) rgba(0,0,0,.6); }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp.on { border-color: #f6dc9c; box-shadow: 0 calc(12 * var(--s)) calc(28 * var(--s)) rgba(0,0,0,.6), 0 0 calc(18 * var(--s)) rgba(246,220,156,.35); }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp > div { display: contents; }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp::before { content: "GREEDWICH BLACK"; grid-area: brand; font: 800 calc(13 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; white-space: nowrap; margin-top: calc(4 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp::after { content: ""; grid-area: emv; width: calc(50 * var(--s)); height: calc(36 * var(--s)); border-radius: calc(6 * var(--s)); background: linear-gradient(135deg, #f6dc9c, #b08a45); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); margin-top: calc(6 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp > .pchip { grid-area: chip; width: calc(72 * var(--s)); height: calc(72 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp small { grid-area: cash; font: 400 calc(46 * var(--s))/1 "Oranienbaum", serif; color: #f7f3ea; margin-top: calc(6 * var(--s)); white-space: nowrap; }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evp b { grid-area: name; font: 700 calc(19 * var(--s)) "Open Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #f7f3ea; }
+  .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evarrow + .cap-evp small { font: 800 calc(15 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; align-self: end; }
+  .cap-ev .cap-evpays { display: none; }
+}
