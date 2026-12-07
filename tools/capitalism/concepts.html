@@ -655,7 +655,7 @@ function logos11() {
 function fitTexts() { const cx = document.createElement("canvas").getContext("2d"); document.querySelectorAll("text.fit").forEach((t) => { const f = `${t.getAttribute("font-weight")} 100px "${t.getAttribute("font-family")}"`; cx.font = f; cx.letterSpacing = t.dataset.ls ? (parseFloat(t.dataset.ls) * 100) + "px" : "0px"; const m = cx.measureText(t.textContent), iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, ih = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
   const sz = 100 * Math.min(+t.dataset.w / iw, +t.dataset.h / ih); t.setAttribute("font-size", sz); t.setAttribute("y", +t.dataset.cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * sz / 100); }); }
 // a straight $ line all the way through the S (Kevin): drawn over the plain S, so the stroke crosses the full letter
-function dollarBars() { document.querySelectorAll("text.fit[data-bar]").forEach((t) => { const e = t.getExtentOfChar(8), sz = +t.getAttribute("font-size"), y = +t.getAttribute("y");
+function dollarBars() { document.querySelectorAll("text.fit[data-bar]").forEach((t) => { const e = t.getExtentOfChar(+(t.dataset.bi || 8)), sz = +t.getAttribute("font-size"), y = +t.getAttribute("y");
   const cx = document.createElement("canvas").getContext("2d"); cx.font = `400 ${sz}px "${t.getAttribute("font-family")}"`; const cap = cx.measureText("S").actualBoundingBoxAscent;
   const over = sz * (+t.dataset.bar), w = sz * .07, x = e.x + e.width / 2;
   const r = document.createElementNS("http://www.w3.org/2000/svg", "rect"); Object.entries({ x: x - w / 2, y: y - cap - over, width: w, height: cap + over * 2, fill: "url(#gdbar)" }).forEach(([k, v]) => r.setAttribute(k, v));
@@ -687,6 +687,29 @@ function centreSmall() { const cx = document.createElement("canvas").getContext(
     const ss = +top.getAttribute("font-size"); cx.font = `${top.getAttribute("font-weight")} ${ss}px "${top.getAttribute("font-family")}"`; const sc = cx.measureText("THE BANK OF GREEDWICH").actualBoundingBoxAscent;
     const inT = -47 + .6, inB = 47 - .6;
     top.setAttribute("y", (inT + (y - cap)) / 2 + sc / 2); bot.setAttribute("y", (y + inB) / 2 + sc / 2); }); }
+
+/* ================= LOGOS v14 (Kevin 2026-12-07): 10 fresh concepts, simple, clean, classy ================= */
+const W14 = (cy = 70, w = 214, h = 46, o = {}) => `<g transform="scale(${o.sx ?? .8} 1)"><text class="fit" data-w="${w / (o.sx ?? .8)}" data-h="${h}" data-cy="${cy}" ${o.nobar ? "" : `data-bar=".09"`} ${o.bi != null ? `data-bi="${o.bi}"` : ""} x="0" y="0" text-anchor="middle" font-family="Federo" font-weight="400" font-size="40" fill="url(#gd)">${o.t || "CAPITALISM"}</text></g>`;
+const LN = `fill="#000" stroke="url(#gd)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+const DL = (x, y, sz, o = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Federo" font-size="${sz}" fill="url(#gd)" ${o}>$</text>`;
+const leaf = (cx, cy, r, a, flip) => { const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a), d = a * 180 / Math.PI + (flip ? -90 : 90) + (flip ? -28 : 28); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="3.4" transform="rotate(${d.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#gd)"/>`; };
+const L14 = [
+  ["The seal", "A big $ inside a double gold ring, like a bank's wax seal.", true, () => `<circle cx="0" cy="-36" r="50" ${LN}/><circle cx="0" cy="-36" r="43" fill="none" stroke="#e2c07f" stroke-width="1"/><g transform="translate(0 -36) scale(.8 1)"><text class="fit" data-w="60" data-h="64" data-cy="0" data-bar=".09" data-bi="0" x="0" y="0" text-anchor="middle" font-family="Federo" font-weight="400" font-size="40" fill="url(#gd)">S</text></g>${W14()}`],
+  ["Wordmark only", "Just the name, with fine gold rules and EST. GREEDWICH. Like a private bank.", false, () => `<path d="M-110 -16h100M10 -16h100M-110 68h42M68 68h42" stroke="#e2c07f" stroke-width="1.2"/><path d="M0 -21l5 5-5 5-5-5z" fill="url(#gd)"/>${W14(24, 230, 56)}<text x="2" y="71.2" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="9" letter-spacing=".34em" fill="#e2c07f">EST. GREEDWICH</text>`],
+  ["Laurel", "A thin laurel wreath around a $. Old money.", false, () => { let l = ""; for (let i = 0; i < 7; i++) { const a = Math.PI * (0.62 + i * 0.105); l += leaf(0, -36, 46, a, false) + leaf(0, -36, 46, Math.PI - a, true); } return `<path d="M-30 6 A46 46 0 0 1 -38 -68M30 6 A46 46 0 0 0 38 -68" fill="none" stroke="#e2c07f" stroke-width="1.4"/>${l}${DL(0, -14, 64)}${W14()}`; }],
+  ["Top hat", "The tycoon's top hat, outlined in gold. The banker's hat.", false, () => `<path d="M-30 2 L-27 -70 Q0 -76 27 -70 L30 2Z" ${LN}/><path d="M-29.4 -14 H29.4 V-2 H-29.4Z" fill="url(#gd)"/><path d="M-58 6 Q0 -6 58 6 Q54 18 0 16 Q-54 18 -58 6Z" ${LN}/>${W14()}`],
+  ["Signet ring", "A gold signet ring with a $ on the face. Quiet wealth.", false, () => `<circle cx="0" cy="-20" r="34" fill="none" stroke="url(#gd)" stroke-width="2.6"/><circle cx="0" cy="-20" r="27" fill="none" stroke="#e2c07f" stroke-width="1.2"/><rect x="-26" y="-84" width="52" height="40" rx="10" ${LN}/><rect x="-20" y="-78" width="40" height="28" rx="6" fill="none" stroke="#e2c07f" stroke-width="1"/>${DL(0, -54, 26)}${W14()}`],
+  ["Champagne", "A champagne coupe with a few bubbles. Celebrating someone else's misery.", false, () => `<path d="M-42 -66 Q-38 -26 0 -24 Q38 -26 42 -66Z" ${LN}/><path d="M0 -24 V14" stroke="#e2c07f" stroke-width="2.6"/><path d="M-22 18 Q0 10 22 18" fill="none" stroke="#e2c07f" stroke-width="2.6" stroke-linecap="round"/>${[[-8, -78, 2.6], [6, -90, 2], [-2, -102, 1.6], [12, -76, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e2c07f" stroke-width="1.2"/>`).join("")}${W14()}`],
+  ["The label", "Name split over two lines in a fine double frame, like a whisky or cigar label.", false, () => `<rect x="-92" y="-98" width="184" height="190" ${LN} stroke-width="2"/><rect x="-84" y="-90" width="168" height="174" fill="none" stroke="#e2c07f" stroke-width="1"/>${W14(-34, 140, 60, { t: "CAPI", sx: .9, nobar: 1 })}${W14(36, 140, 60, { t: "TALISM", bi: 4, sx: .8 })}<text x="0" y="74" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="8" letter-spacing=".34em" fill="#e2c07f">GREEDWICH</text>`],
+  ["Crest", "A shield with a $, like a family coat of arms.", false, () => `<path d="M-38 -86 H38 V-40 Q38 -4 0 14 Q-38 -4 -38 -40Z" ${LN}/><path d="M-31 -79 H31 V-40 Q31 -9 0 6 Q-31 -9 -31 -40Z" fill="none" stroke="#e2c07f" stroke-width="1"/>${DL(0, -26, 52)}${W14()}`],
+  ["The 1%", "A medallion that just says 1%. Smug and simple.", false, () => `<circle cx="0" cy="-36" r="50" ${LN}/><circle cx="0" cy="-36" r="43" fill="none" stroke="#e2c07f" stroke-width="1"/><text x="0" y="-20" text-anchor="middle" font-family="Federo" font-size="46" fill="url(#gd)">1%</text>${W14()}`],
+  ["Briefcase", "A banker's briefcase in gold line. Business, ruthlessly.", false, () => `<path d="M-14 -58 V-70 Q-14 -76 -8 -76 H8 Q14 -76 14 -70 V-58" fill="none" stroke="url(#gd)" stroke-width="2.6"/><rect x="-50" y="-58" width="100" height="64" rx="6" ${LN}/><path d="M-50 -34 H-8 M8 -34 H50" stroke="#e2c07f" stroke-width="1.6"/><rect x="-8" y="-40" width="16" height="12" rx="2" fill="url(#gd)"/>${W14()}`],
+];
+function logos14() {
+  const R = ["A", "K", "Q", "J", "10", "A", "K", "Q", "J", "10"], SU = ["♠", "♥", "♦", "♣", "♠", "♥", "♦", "♣", "♠", "♥"];
+  return `<div class="felt money sheet" style="width:1820px"><h1>Capitalism · ten new logos</h1><div class="sub">Ten fresh ideas, kept simple and classy. Gold line, black inside, CAPITALI$M in narrowed Federo with the $ line you picked.</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:22px 18px;justify-items:center">${L14.map(([n, t, rec, art], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="300" viewBox="-140 -150 280 300">${art()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
 
 /* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
 function finalLogo() {
@@ -724,6 +747,7 @@ if (V === "logos10") html += logos10();
 if (V === "logos11") html += logos11();
 if (V === "logos12") html += logos12();
 if (V === "logos13") html += logos13();
+if (V === "logos14") html += logos14();
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final3") { html += finalLogo3(); if (Q.get("export")) document.body.style.background = "transparent"; }
