@@ -58,7 +58,15 @@ function menu(kind) {
   lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
   ensureRoom();
+  lobbyPhones();
 }
+// Back on the menu: reset every phone to its "You're in" screen. This also replaces what the room remembers for phones
+// that join later, so a friend who scans the plaque after a solo game doesn't land on that game's last screen.
+function lobbyPhones() { if (party.room && document.body.classList.contains("menu")) party.room.all({ t: "lobby" }); }
+window.addEventListener("party:change", () => {
+  const r = party.room;
+  if (r && !r._lobbyHook) { r._lobbyHook = true; r.addEventListener("status", (e) => { if (e.detail === "online") lobbyPhones(); }); }
+});
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
 // Gold badge with a fan of cards and how many games a hub holds.

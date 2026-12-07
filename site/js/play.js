@@ -191,6 +191,8 @@ function handle(m) {
       document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
+    // The TV is back on its menu: back to the "You're in" screen.
+    case "lobby": clearTimeout(queued); waiting(`You're in, ${me ? me.name : ""}!`, "Watch the TV. Pick a game there."); break;
     case "wait": {
       // Let the right/wrong flash finish before the next waiting screen.
       const hold = Math.max(resultHold(), tableHold());
