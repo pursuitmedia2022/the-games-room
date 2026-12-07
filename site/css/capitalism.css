@@ -1140,10 +1140,8 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 /* Bug (Kevin's mum, iPhone Safari): the board tiles under a moving piece vanished. Safari leaves holes when an element
    with a CSS filter slides over an SVG inside a zoomed (transformed) board with rounded overflow clipping. Pieces now
    cast a plain box-shadow instead of a filter, sit on their own layer, and the board clips with a mask Safari respects. */
-.cap-piece { filter: none; -webkit-transform-style: flat; will-change: left, top; }
+.cap-piece { filter: none; }
 .cap-piece > .pchip { border-radius: 50%; box-shadow: 0 3px 5px rgba(0,0,0,.55); }
-.cap-board.cam-on { border-radius: 0; isolation: isolate; }
-.cap-cam { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .cap-wrap:not(.cap-stack) .cap-side { box-sizing: border-box; }
 .cap-wrap.cap-land.cap-asking .cap-side > .cap-acts { margin-top: auto; }
 .cap-rolll > span { white-space: nowrap; } .cap-wrap.cap-land .cap-rolll > span, .cap-wrap.cap-stack .cap-rolll > span { letter-spacing: .1em; }
