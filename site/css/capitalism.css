@@ -470,12 +470,12 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Passing Payday (Kevin 2026-12-07): register ticket, flying notes, counting cash, spinning chip + evil laugh */
 .cap-pfx { position: absolute; overflow: hidden; pointer-events: none; z-index: 6; }
-.cap-tkt { position: absolute; left: 50%; bottom: 0; width: calc(420 * var(--u)); height: calc(430 * var(--u)); transform: translate(-50%, 110%); display: flex; flex-direction: column; align-items: center; padding-top: calc(74 * var(--u)); background: linear-gradient(#f7f2e6, #f7f2e6) 0 calc(70 * var(--u)) / 100% 100% no-repeat; filter: drop-shadow(0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45)); }
+.cap-tkt { position: absolute; left: 50%; bottom: 0; width: calc(420 * var(--u)); height: calc(430 * var(--u)); transform: translate(-50%, 110%); display: flex; flex-direction: column; align-items: center; padding-top: calc(66 * var(--u)); background: linear-gradient(#f7f2e6, #f7f2e6) 0 calc(70 * var(--u)) / 100% 100% no-repeat; filter: drop-shadow(0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45)); }
 .cap-tktt { position: absolute; left: 0; top: 0; width: 100%; height: calc(72 * var(--u)); background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 72' preserveAspectRatio='none'%3E%3Cpath d='M0 72V62Q0 30 42 28L182 24Q202 22 210 0Q218 22 238 24L378 28Q420 30 420 62V72Z' fill='%23f7f2e6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .cap-tkth { position: relative; color: #1a130a; font: 800 calc(20 * var(--u)) "Open Sans", sans-serif; letter-spacing: .5em; text-indent: .5em; margin-top: calc(14 * var(--u)); }
 .cap-tktb { position: relative; color: #1a130a; font: calc(140 * var(--u)) / 1 "Oranienbaum", serif; margin-top: calc(8 * var(--u)); white-space: nowrap; }
 .cap-tktd { position: absolute; pointer-events: none; left: 0; top: 0; width: 100%; height: calc(100% + 20 * var(--u)); overflow: visible; }
-.cap-tktl { position: relative; width: 80%; margin-top: calc(26 * var(--u)); display: grid; gap: calc(12 * var(--u)); color: #1a130a; font: 700 calc(15 * var(--u)) "Open Sans", sans-serif; letter-spacing: .12em; }
+.cap-tktl { position: relative; width: 80%; margin-top: calc(18 * var(--u)); display: grid; gap: calc(12 * var(--u)); color: #1a130a; font: 700 calc(15 * var(--u)) "Open Sans", sans-serif; letter-spacing: .12em; }
 .cap-tktl > div { display: flex; align-items: baseline; gap: calc(8 * var(--u)); white-space: nowrap; }
 .cap-tktl i { flex: 1; border-bottom: calc(3 * var(--u)) dotted #1a130a; transform: translateY(-.25em); }
 .cap-kach { position: absolute; left: 50%; top: 8%; opacity: 0; color: #f6dc9c; font: 800 calc(30 * var(--u)) "Open Sans", sans-serif; letter-spacing: .2em; text-shadow: 0 0 12px #000; white-space: nowrap; }
