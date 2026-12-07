@@ -51,6 +51,27 @@ function cheers(a, o, t, n = 4, len = 1.6) {
   for (let i = 0; i < n; i++) crowdVowel(a, o, t + Math.random() * .4, { from: [700 + Math.random() * 200, 1150], to: [900, 1500 + Math.random() * 300], peak: 0.12, dur: len * (.6 + Math.random() * .4), breath: .15 });
 }
 
+// Payday pass (Kevin): the chip's evil laugh, "mwah ha ha ha ha": a deep buzzy voice through "ah" formants, each
+// syllable starting with a breathy h, falling in pitch, in a big room.
+function evilLaugh(a, o, t, f0 = 92) {
+  const out = room(a, o, 1.8, .45), bus = a.createGain(); bus.gain.value = 1.4; bus.connect(out);
+  const syl = [[0, .46, 1.1, "m"], [.58, .2, 1.5], [.82, .2, 1.42], [1.06, .2, 1.34], [1.3, .22, 1.26], [1.56, .5, 1.12]];
+  for (const [d, len, up, m] of syl) {
+    const at = t + d, x = a.createOscillator(); x.type = "sawtooth";
+    x.frequency.setValueAtTime(f0 * up * 1.08, at); x.frequency.exponentialRampToValueAtTime(f0 * up * .82, at + len);
+    const vib = a.createOscillator(), vg = a.createGain(); vib.frequency.value = 6; vg.gain.value = 3; vib.connect(vg); vg.connect(x.frequency);
+    const env = a.createGain(), pk = m ? .5 : .42;
+    env.gain.setValueAtTime(.0001, at); env.gain.exponentialRampToValueAtTime(pk, at + (m ? .12 : .035)); env.gain.setValueAtTime(pk * .8, at + len * .6); env.gain.exponentialRampToValueAtTime(.0001, at + len);
+    const vow = a.createGain(); vow.connect(bus);
+    // "m" opens from a hum into the vowel
+    if (m) { const lp = filt(a, "lowpass", 300, 1); lp.frequency.setValueAtTime(300, at); lp.frequency.exponentialRampToValueAtTime(3200, at + .16); x.connect(lp); lp.connect(env); }
+    else x.connect(env);
+    [[730, 6, 1], [1090, 8, .55], [2440, 10, .25]].forEach(([f, q, v]) => { const b = filt(a, "bandpass", f, q), g = a.createGain(); g.gain.value = v * 4; env.connect(b); b.connect(g); g.connect(vow); });
+    x.start(at); x.stop(at + len + .05); vib.start(at); vib.stop(at + len + .05);
+    if (!m) burst(a, bus, at - .05, { type: "bandpass", f: 1300, q: 1.2, peak: .22, atk: .02, dur: .09 });
+  }
+}
+
 // Capitalism auction room (Kevin 2026-12-06): a crowd of people chatting in the background, and the gavel.
 // babble(): lots of synthetic voices, each talking in little phrases of syllables (a buzzy voice through two vowel
 // formants that jump around, a soft consonant at the start of some syllables), washed through a small room.
@@ -261,6 +282,8 @@ export const SOUNDS = {
     burst(a, o, t, { type: "bandpass", f: 2600 * v, q: 3, peak: .32, atk: .0008, dur: .028 }); burst(a, o, t, { type: "bandpass", f: 900 * v, q: 6, peak: .22, atk: .001, dur: .06 });
     tone(a, o, t, { type: "triangle", f: 210 * v, f2: 150 * v, peak: .16, atk: .001, dur: .09 }); } },
   capKaching: { game: "Capitalism", vol: 2.4, label: "Ka-ching (money in)", len: 1.4, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 1200, q: 2, peak: .5, atk: .001, dur: .08 }); bell(a, o, 2093, t + .09, .14, 1.2); bell(a, o, 2637, t + .14, .1, 1); } },
+  capLaugh: { game: "Capitalism", vol: 1.8, label: "Evil laugh (passing Payday)", len: 2.8, play(a, o, t) { evilLaugh(a, o, t); } },
+  capTicket: { game: "Capitalism", vol: 2.6, label: "Register ticket pops up", len: 1.6, play(a, o, t) { burst(a, o, t, { type: "bandpass", f: 900, q: 3, peak: .5, atk: .001, dur: .05 }); burst(a, o, t + .06, { type: "bandpass", f: 2400, q: 4, peak: .35, atk: .001, dur: .04 }); tone(a, o, t, { type: "triangle", f: 180, f2: 520, peak: .12, atk: .01, dur: .25 }); bell(a, o, 2093, t + .28, .16, 1.3); bell(a, o, 2637, t + .33, .12, 1.1); } },
   capCoins: { game: "Capitalism", vol: 2.5, label: "Coins paid out", len: 1, play(a, o, t) { for (let i = 0; i < 6; i++) bell(a, o, 2400 + Math.random() * 1600, t + i * .07 + Math.random() * .03, .05, .3); } },
   capStamp: { game: "Capitalism", vol: 3, label: "Deed stamped (bought)", len: .7, play(a, o, t) { burst(a, o, t, { f: 300, peak: .7, atk: .001, dur: .18 }); burst(a, o, t, { type: "bandpass", f: 1800, q: 1.5, peak: .25, atk: .001, dur: .06 }); } },
   capGavel: { game: "Capitalism", vol: 2.5, label: "Auction gavel", len: .9, play(a, o, t) { [0, .22].forEach((d) => { burst(a, o, t + d, { type: "bandpass", f: 700, q: 2, peak: .7, atk: .001, dur: .1 }); tone(a, o, t + d, { f: 220, f2: 160, peak: .15, atk: .001, dur: .12 }); }); } },

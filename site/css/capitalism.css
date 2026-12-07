@@ -468,3 +468,29 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .02)); line-height: 2; }
 .cap-stack .cap-pop { line-height: 0; }
 .cap-acts .tg-actions { overflow-x: hidden; }
+
+/* Passing Payday (Kevin 2026-12-07): register ticket, flying notes, counting cash, spinning chip + evil laugh */
+.cap-pfx { position: absolute; overflow: hidden; pointer-events: none; z-index: 6; }
+.cap-tkt { position: absolute; left: 50%; top: 50%; width: calc(500 * var(--u)); height: calc(250 * var(--u)); transform: translate(-50%, 200%); background: #f4ecd8; border-radius: calc(14 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; }
+.cap-tkth { width: 100%; height: calc(46 * var(--u)); background: #1a130a; border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; color: #f6dc9c; font: 800 calc(20 * var(--u)) "Open Sans", sans-serif; letter-spacing: .5em; text-indent: .5em; display: flex; align-items: center; justify-content: center; }
+.cap-tktb { position: relative; margin: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); align-self: stretch; flex: 1; border: calc(4 * var(--u)) solid #d9b673; border-radius: calc(8 * var(--u)); color: #1a130a; font: calc(150 * var(--u)) / 1 "Oranienbaum", serif; display: flex; align-items: center; justify-content: center; }
+.cap-tkts { position: absolute; left: 50%; top: 100%; width: calc(20 * var(--u)); height: 2000px; margin-left: calc(-10 * var(--u)); background: #8a6a30; z-index: -1; }
+.cap-kach { position: absolute; left: 50%; top: 8%; opacity: 0; color: #f6dc9c; font: 800 calc(30 * var(--u)) "Open Sans", sans-serif; letter-spacing: .2em; text-shadow: 0 0 12px #000; white-space: nowrap; }
+.cap-pflash { position: absolute; z-index: 6; pointer-events: none; box-sizing: border-box; border: 4px solid #6fe3a1; box-shadow: 0 0 30px #6fe3a1, inset 0 0 20px rgba(111,227,161,.5); animation: capPflash 1.2s ease-out forwards; }
+@keyframes capPflash { from { opacity: 1; } to { opacity: 0; } }
+.cap-notes { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.cap-notes img { position: absolute; left: 0; top: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); will-change: transform; }
+.cap-plr span.cap-up { color: #6fe3a1; }
+.cap-pl { position: relative; }
+.cap-plus { position: absolute; right: 18px; top: 50%; color: #6fe3a1; font: 40px/1 "Oranienbaum", serif; text-shadow: 0 0 10px #000; pointer-events: none; animation: capPlus 2.6s ease-out forwards; }
+@keyframes capPlus { 0% { opacity: 0; transform: translateY(-30%); } 10% { opacity: 1; } 75% { opacity: 1; transform: translateY(-90%); } 100% { opacity: 0; transform: translateY(-110%); } }
+.cap-ha { position: absolute; left: 60px; bottom: 100%; display: flex; gap: 10px; pointer-events: none; z-index: 5; }
+.cap-ha span { color: #e0455a; font: italic 800 24px "Open Sans", sans-serif; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: 0; animation: capHa 2.2s ease-out forwards; }
+.cap-ha span:nth-child(2n) { margin-top: -8px; }
+@keyframes capHa { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 12% { opacity: 1; transform: translateY(0) scale(1.1); } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+.cap-stack .cap-plus { font-size: 19px; right: auto; left: calc(50% + 30px); top: 34%; }
+.cap-stack .cap-ha { left: 4px; bottom: calc(100% - 6px); }
+.cap-stack .cap-ha span { font-size: 15px; }
+.cap-stack .cap-ha { gap: 4px; }
+.cap-stack .cap-plus { display: none; } /* phones: the green count-up is enough, there's no room beside the chip */
+.cap-board.pfx-on .cap-center { opacity: 0; }
