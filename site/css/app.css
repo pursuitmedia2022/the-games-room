@@ -533,6 +533,11 @@ html.tv, html.tv * { cursor: none !important; }
   .has-art.q3 { grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(0, 20fr); column-gap: 3vw; align-content: center;
     min-height: calc(100vh - var(--rail-h, 0px) - 200px); }
   body.has-ladder .has-art.q3:not(:has(> .q-side)) { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); }
+  /* party: room for the Leaders badges (14vw at 4vw from the edge) plus a wide gap before them */
+  body.has-ladder.has-rail main:has(.q3), html.tv body.has-ladder.has-rail main:has(.q3) { margin-right: calc(clamp(220px, 14vw, 300px) + 13vw); padding-right: 0; }
+  /* single player: no leaderboard, picture and question centred with 20% empty either side (Kevin 2026-12-08) */
+  body.ingame main:has(.q3.q-solo) { padding-left: 20vw; padding-right: 20vw; }
+  .has-art.q3.q-solo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .has-art.q3 > .q-art { align-self: center; margin-top: 0; }
   .has-art.q3 > .q-art[data-style="casino"] { width: 92%; }
   .has-art.q3 > .q-art[data-style="paper"] { width: 90%; }
