@@ -158,7 +158,14 @@ export function spot(i, k = 0, n = 1) {
 }
 
 // The Payday corner (Kevin 2026-12-07 wants it to stand out as where each lap starts). "plain" = as it was.
-export let PAYDAY_LOOK = "plain";
+export let PAYDAY_LOOK = "border"; // Kevin picked: a gold border with a shimmer running round it
+// the Payday corner's gold border, with a bright glint travelling round it and a soft pulse
+function paydayBorder(x, y, w, h) {
+  const X = x + 2.5, Y = y + 2.5, W = w - 5, H = h - 5, per = 2 * (W + H);
+  return `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="none" stroke="url(#capgd)" stroke-width="3.2"/>` +
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="none" stroke="#fff6da" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${per * .14} ${per * .86}" filter="url(#capglow)"><animate attributeName="stroke-dashoffset" from="${per}" to="0" dur="3.6s" repeatCount="indefinite"/></rect>` +
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="none" stroke="#f6dc9c" stroke-width="7" opacity=".0"><animate attributeName="opacity" values="0;.28;0" dur="3.6s" repeatCount="indefinite"/></rect>`;
+}
 export const setPaydayLook = (v) => { PAYDAY_LOOK = v; };
 const DK = "#1a130a";
 function paydayLook(x, y, w, h) {
@@ -299,12 +306,13 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   const s = SPACES[i], k = s.kind;
   let g = `<g class="cap-sp${can ? " can" : ""}" data-i="${i}"><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="5" fill="${on ? "rgba(246,220,156,.12)" : can ? "rgba(246,220,156,.07)" : "rgba(0,0,0,.34)"}" stroke="${on || can ? "#f6dc9c" : GOLD}" stroke-opacity="${on ? 1 : can ? .9 : .5}" stroke-width="${on ? 2.5 : can ? 2 : 1.2}"${on ? ' filter="url(#capglow)"' : ""}${can ? ' stroke-dasharray="6 4"' : ""}/>`;
   const cx = x + w / 2, sideways = side === "left" || side === "right";
-  if (k === "corner" && i === 0 && PAYDAY_LOOK !== "plain") return g + paydayLook(x, y, w, h) + "</g>";
+  if (k === "corner" && i === 0 && PAYDAY_LOOK !== "plain" && PAYDAY_LOOK !== "border") return g + paydayLook(x, y, w, h) + "</g>";
   if (k === "corner") {
     g += icon(s.icon, cx, y + 30, 1.05, 1.8);
     const L = wrap(s.name.toUpperCase(), 11);
     L.forEach((l, j) => g += T(cx, y + 64 + j * 15, l, { w: 800, s: 11.5, c: GOLD, ls: ".14em" }));
     wrap(s.sub, 18).forEach((l, j) => g += T(cx, y + 66 + L.length * 15 + j * 12, l, { s: 9.5, w: 400, op: .65 }));
+    if (i === 0 && PAYDAY_LOOK === "border") g += paydayBorder(x, y, w, h);
     return g + "</g>";
   }
   if (k === "st") {
