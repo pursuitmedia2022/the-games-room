@@ -78,8 +78,9 @@ export default async function play(root, game) {
   const center = h("div", { class: "cap-center" });
   const pieces = h("div", { class: "cap-pieces" });
   // Phones (Kevin): the board stays in the top half, so a camera zooms in on the moving piece (cap-cam) and back out.
-  const cam = h("div", { class: "cap-cam" }, bsvg, pieces);
-  const boardEl = h("div", { class: "cap-board" }, cam, center);
+  // Kevin: the welcome sign / logo in the middle zooms with the board (it's inside the camera, under the pieces)
+  const cam = h("div", { class: "cap-cam" }, bsvg, center, pieces);
+  const boardEl = h("div", { class: "cap-board" }, cam);
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
   const worthEl = h("div", { class: "cap-worth" });
@@ -784,12 +785,10 @@ export default async function play(root, game) {
     const pl = worthEl.querySelector(`.cap-pl[data-pid="${p.id}"]`), chip = pl?.querySelector(".pchip");
     if (pl) { const plus = h("div", { class: "cap-plus" }, "+" + money(PAYDAY)); pl.append(plus); setTimeout(() => plus.remove(), 2600); }
     if (chip && life.alive) {
-      sfx("capLaugh");
+      // Kevin: no laugh (sound or "mwah ha ha" text), the chip just spins
       chip.animate([{ transform: "perspective(400px) rotateY(0) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" },
         { transform: "perspective(400px) rotateY(360deg) scale(1.18) translateY(-6%)", filter: "drop-shadow(0 0 14px #f6dc9c)", offset: .5 },
         { transform: "perspective(400px) rotateY(720deg) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" }], { duration: 1400, easing: "cubic-bezier(.4,0,.2,1)" });
-      const ha = h("div", { class: "cap-ha" }, ...["MWAH", "HA", "HA", "HA!"].map((w, j) => h("span", { style: { animationDelay: j * .22 + "s" } }, w)));
-      pl.append(ha); setTimeout(() => ha.remove(), 2400);
     }
     await wait(1500);
     tkt.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(-50%, calc(-50% + ${rise}px))` }], { duration: 450, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
