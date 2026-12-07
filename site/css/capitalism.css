@@ -474,6 +474,10 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-tktt { position: absolute; left: 0; top: 0; width: 100%; height: calc(72 * var(--u)); background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 72' preserveAspectRatio='none'%3E%3Cpath d='M0 72V62Q0 30 42 28L182 24Q202 22 210 0Q218 22 238 24L378 28Q420 30 420 62V72Z' fill='%23f7f2e6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .cap-tkth { position: relative; color: #1a130a; font: 800 calc(20 * var(--u)) "Open Sans", sans-serif; letter-spacing: .5em; text-indent: .5em; margin-top: calc(14 * var(--u)); }
 .cap-tktb { position: relative; color: #1a130a; font: calc(140 * var(--u)) / 1 "Oranienbaum", serif; margin-top: calc(8 * var(--u)); white-space: nowrap; }
+.cap-tktd { position: absolute; pointer-events: none; left: 0; top: 0; width: 100%; height: calc(100% + 20 * var(--u)); overflow: visible; }
+.cap-tktl { position: relative; width: 80%; margin-top: calc(26 * var(--u)); display: grid; gap: calc(12 * var(--u)); color: #1a130a; font: 700 calc(15 * var(--u)) "Open Sans", sans-serif; letter-spacing: .12em; }
+.cap-tktl > div { display: flex; align-items: baseline; gap: calc(8 * var(--u)); white-space: nowrap; }
+.cap-tktl i { flex: 1; border-bottom: calc(3 * var(--u)) dotted #1a130a; transform: translateY(-.25em); }
 .cap-kach { position: absolute; left: 50%; top: 8%; opacity: 0; color: #f6dc9c; font: 800 calc(30 * var(--u)) "Open Sans", sans-serif; letter-spacing: .2em; text-shadow: 0 0 12px #000; white-space: nowrap; }
 .cap-pflash { position: absolute; z-index: 6; pointer-events: none; box-sizing: border-box; border: 4px solid #6fe3a1; box-shadow: 0 0 30px #6fe3a1, inset 0 0 20px rgba(111,227,161,.5); animation: capPflash 1.2s ease-out forwards; }
 @keyframes capPflash { from { opacity: 1; } to { opacity: 0; } }

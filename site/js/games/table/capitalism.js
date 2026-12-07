@@ -939,12 +939,14 @@ export default async function play(root, game) {
     const L = (c0[0] + c0[2] + 8) / W, T = (c0[1] + c0[3] + 8) / Hh, Bt = (cb[1] + 8) / Hh;
     const box = h("div", { class: "cap-pfx", style: { left: L * 100 + "%", right: L * 100 + "%", top: T * 100 + "%", bottom: (1 - Bt) * 100 + "%" } });
     // Kevin: an old cash-register tab (rounded shoulders, little point on top), rising straight out of the bottom tiles
-    const tkt = h("div", { class: "cap-tkt" }, h("div", { class: "cap-tktt" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)));
+    const tkt = h("div", { class: "cap-tkt" }, h("div", { class: "cap-tktt" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)), h("div", { class: "cap-tktl" }, ...[["SALARY", money(PAYDAY)], ["TAX", "$0"], ["CONSCIENCE", "NIL"]].map(([a, b]) => h("div", {}, h("span", {}, a), h("i"), h("span", {}, b)))));
     const kach = h("div", { class: "cap-kach" }, "KA-CHING!");
     box.append(tkt, kach); boardEl.append(box); boardEl.classList.add("pfx-on");
     const br = box.getBoundingClientRect(), tw = Math.min(br.width * .6, br.height * 1.1), u = tw / 500;
     tkt.style.setProperty("--u", u + "px"); kach.style.setProperty("--u", u + "px");
-    tkt.style.height = Math.min(430 * u, br.height * .8) + "px";
+    const tkH = Math.min(430 * u, br.height * .8), Hu = tkH / u + 20; tkt.style.height = tkH + "px";
+    // Kevin: a dotted line that follows the tab's shape just inside the edge
+    tkt.insertAdjacentHTML("beforeend", `<svg class="cap-tktd" viewBox="0 0 420 ${Hu}"><path d="M13 ${Hu}V65Q13 43 47 41L182 37Q200 35 210 15Q220 35 238 37L373 41Q407 43 407 65V${Hu}" fill="none" stroke="#1a130a" stroke-width="3" stroke-dasharray="0.1 9" stroke-linecap="round"/></svg>`);
     const down = "translate(-50%, 110%)", up = "translate(-50%, 0)";
     sfx("capTicket");
     tkt.animate([{ transform: down }, { transform: up }], { duration: 480, easing: "cubic-bezier(.3,1.4,.6,1)", fill: "forwards" });
