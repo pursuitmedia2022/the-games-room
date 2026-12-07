@@ -776,7 +776,7 @@ export default async function play(root, game) {
   const deltaStamp = (pg, d, bust = false) => pg.stamp(bust ? "BUST" : d > 0 ? `+${money(d)}` : d < 0 ? money(d) : "UNSCATHED", bust || d < 0 ? "" : "green");
   async function buyOrAuction(p, i) {
     const s = SPACES[i], st = P(p);
-    showCards([deedSvg(i)], `${s.name} is for sale`, s.name);
+    // Kevin: no flash of the logo + deed in the board's centre first; the banker / For Sale page shows it
     say(`${B(p.name)} landed on ${B(s.name)}. Nobody owns it yet.`);
     // first time anyone lands here: the banker introduces it, full screen, then it fades to the For Sale page (Kevin)
     let fl = null;
@@ -971,7 +971,6 @@ export default async function play(root, game) {
       if (P(owner).jail) { /* still collects: crime pays */ }
       const due = rentDue(i, roll);
       const row = s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
-      showCards([deedSvg(i, { rentOn: row, own: o })], `${p.name} pays ${owner.name} ${money(due)}`, s.name);
       const why = s.kind === "big" ? `${BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length} of the Bigs owned` : o.floors === 4 ? "with a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : hasSet(owner, s.d) ? "whole district: rent doubled" : "bare land";
       const pg = evPage(i, "rent", { who: p, owner, amount: due, rentOn: row, own: o, note: `${s.name} · ${why}` });
       try {
