@@ -97,6 +97,7 @@ export async function openFeedback() {
     if (!r.ok) { msg.textContent = r.error || "That didn't send. Please try again."; msg.classList.add("bad"); return; }
     // Thank-you state: the boxes make way for a short note, and the gold bar takes you back.
     nav.remove();
+    sheet.querySelector(".fb-win").classList.add("fb-sent");
     body.replaceChildren(h("div", { class: "set-list fb-done" }, h("h3", {}, "Thank you"),
       h("p", { class: "fb-thanks" }, "Your feedback is on its way to Kevin."),
       h("p", { class: "set-note" }, login ? `Sent as ${login}, about ${aboutLabel()}.` : `About ${aboutLabel()}.`)));
