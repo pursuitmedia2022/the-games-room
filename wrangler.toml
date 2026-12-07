@@ -38,3 +38,9 @@ SETUP_TOKEN_HASH = "1b353137781b610ab5d1346100fc4c223f96e13a692430e6a720cbbcb18a
 [[kv_namespaces]]
 binding = "USERS"
 id = "4c6fc7b5a5a342dbbf2dbf04480a8058"
+
+# Feedback emails (worker/feedback.js): Cloudflare Email Routing on thegamesroom.online, sent from feedback@thegamesroom.online.
+# This binding may only send to this verified destination address.
+[[send_email]]
+name = "FEEDBACK_EMAIL"
+destination_address = "kevin@pursuitmedia.com.au"
