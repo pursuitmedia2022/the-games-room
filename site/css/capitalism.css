@@ -423,15 +423,15 @@ body:has(.cap-wrap) main { max-width: none !important; }
 /* Scandal: the front page of the Greedwich Gazette */
 .cap-ed-scandal { --w: 470; --hh: 520; rotate: -5deg; }
 .cap-ed-paper { position: absolute; inset: 0 0 calc(-40 * var(--s)); padding: calc(22 * var(--s)) calc(28 * var(--s)) 0; display: grid; align-content: start; gap: calc(10 * var(--s)); background: linear-gradient(135deg, #f6f1e4, #e9e1cc 60%, #dcd2b8); }
-.cap-ed-mast { font: 800 calc(31 * var(--s)) "Open Sans", sans-serif; letter-spacing: .06em; text-align: center; border-bottom: 4px double #1a130a; padding-bottom: calc(6 * var(--s)); white-space: nowrap; }
+.cap-ed-mast { font: 400 calc(38 * var(--s))/1.1 "UnifrakturMaguntia", serif; letter-spacing: .01em; text-align: center; border-bottom: 4px double #1a130a; padding-bottom: calc(6 * var(--s)); white-space: nowrap; }
 .cap-ed-strap { display: flex; justify-content: space-between; font: 800 calc(12 * var(--s)) "Open Sans", sans-serif; letter-spacing: .24em; color: #5a4a30; }
 .cap-ed-strap span:first-child { background: #c8243a; color: #fff; padding: calc(2 * var(--s)) calc(10 * var(--s)); }
-.cap-ed-head { font: 800 calc(52 * var(--s))/1.02 "Open Sans", sans-serif; text-transform: uppercase; letter-spacing: -.01em; text-align: center; }
+.cap-ed-head { font: 700 calc(44 * var(--s))/1 "Old Standard TT", serif; text-transform: uppercase; letter-spacing: -.01em; text-align: center; }
 .cap-ed-story { display: grid; grid-template-columns: calc(120 * var(--s)) 1fr; gap: calc(16 * var(--s)); align-items: start; border-top: 2px solid #1a130a; padding-top: calc(12 * var(--s)); }
-.cap-ed-photo { aspect-ratio: 1; background: #2b2622; display: grid; place-items: center; filter: grayscale(.6) contrast(1.1); }
+.cap-ed-photo { aspect-ratio: 1; background: #cfc6b2; border: 2px solid #1a130a; display: grid; place-items: center; filter: grayscale(.6) contrast(1.1); }
 .cap-ed-photo .pchip { width: 78%; height: 78%; } .cap-ed-photo svg { width: 100%; height: 100%; display: block; }
-.cap-ed-story b { font: 800 calc(18 * var(--s)) "Open Sans", sans-serif; display: block; }
-.cap-ed-story p { margin: calc(4 * var(--s)) 0 0; font: 500 calc(16 * var(--s))/1.4 "Open Sans", sans-serif; color: #3a2f22; }
+.cap-ed-story b { font: 700 calc(20 * var(--s)) "Old Standard TT", serif; display: block; }
+.cap-ed-story p { margin: calc(4 * var(--s)) 0 0; font: italic 400 calc(18 * var(--s))/1.35 "Old Standard TT", serif; color: #3a2f22; }
 .cap-ed-scandal .cap-lpstamp { top: 70%; }
 /* Phones: same as the sign / bill, the prop sits smaller under the card + badge */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -446,4 +446,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Themed event backgrounds (concept): the picture, then the usual dark dim over it. */
 .cap-evbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cap-evdim { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 80% at 50% 42%, rgba(3,20,12,var(--bgdim1, .64)) 0%, rgba(2,14,8,var(--bgdim2, .82)) 100%); }
+/* the felt itself sits on a separate layer so the middle stays the normal board felt */
+.cap-evdim { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 55%, rgba(2,16,9,var(--bgdim1, .45)) 80%); }
+.cap-evx .cap-evbg { opacity: .9; }

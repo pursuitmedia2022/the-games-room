@@ -56,7 +56,7 @@ export const EVENTS = {
   scandal: {
     name: ["SCANDAL"], tag: "THE GREEDWICH GAZETTE", tone: "#f2c230", icon: "paper",
     status: (c) => `${NM(c)} MADE THE NEWS`,
-    doc: (c) => `<div class="cap-ed-paper"><div class="cap-ed-mast">THE GREEDWICH GAZETTE</div><div class="cap-ed-strap"><span>EXCLUSIVE</span><span>TODAY · ${money(1)}</span></div>
+    doc: (c) => `<div class="cap-ed-paper"><div class="cap-ed-mast">The Greedwich Gazette</div><div class="cap-ed-strap"><span>EXCLUSIVE</span><span>TODAY · ${money(1)}</span></div>
       <div class="cap-ed-head">${c.card.head.map(esc).join("<br>")}</div>
       <div class="cap-ed-story"><div class="cap-ed-photo">${c.chip || ""}</div><div><b>${esc(c.who.name)}</b><p>${c.card.body.map(esc).join(" ")}</p></div></div>{STAMP}</div>`,
   },
@@ -113,33 +113,59 @@ export function eventCard(key, c = {}) {
 }
 
 /* ---------- the prop: returns HTML; the stamp element replaces {STAMP} ---------- */
+// newspaper fonts for the Gazette (Kevin): blackletter masthead, old-style serif headline
+const PAPER_FONTS = "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap";
+function paperFonts() { try { if (!document.getElementById("capev-fonts")) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: PAPER_FONTS, id: "capev-fonts" })); } catch { /* no DOM */ } }
+paperFonts();
 export const eventDoc = (key, c = {}) => `<div class="cap-eddoc cap-ed-${key}"><div class="cap-edsway">${EVENTS[key].doc(c).replace("{STAMP}", '<div class="cap-lpstamp"></div>')}</div></div>`;
 export const eventStatus = (key, c = {}) => EVENTS[key].status(c);
 
-/* ---------- themed backgrounds (Kevin 2026-12-07 concept): a picture under the usual dark dim. One per event. ---------- */
+/* ---------- themed edges (Kevin 2026-12-07): the page keeps its green felt; things pile up round the EDGES only
+   (notes for Payday, sand + flip flops + sunglasses for Tax Haven, receipts for Under Audit...), fading out before
+   the middle, with the usual dark dim over them. One entry per event in EDGES. ---------- */
 const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
-const scatter = (n, sym, R, { w, h, sc = [1, 1], rot = 180 } = {}) => Array.from({ length: n }, () =>
-  `<use href="#${sym}" width="${w}" height="${h}" transform="translate(${(R() * 1760 - 80).toFixed(0)} ${(R() * 1060 - 80).toFixed(0)}) rotate(${((R() - .5) * rot).toFixed(0)}) scale(${(sc[0] + R() * (sc[1] - sc[0])).toFixed(2)}) translate(${-w / 2} ${-h / 2})"/>`).join("");
-const NOTE_SYM = `<symbol id="bgnote" viewBox="0 0 240 112" width="240" height="112"><rect x="2" y="2" width="236" height="108" rx="8" fill="#cfe5c4" stroke="#9fc49a" stroke-width="2"/><rect x="10" y="10" width="220" height="92" rx="5" fill="none" stroke="#2f7d55" stroke-width="3"/><ellipse cx="120" cy="56" rx="34" ry="36" fill="#2f7d55"/><text x="120" y="74" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="52" fill="#cfe5c4">$</text><text x="22" y="40" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><text x="218" y="92" text-anchor="end" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text></symbol>`;
+// n things round the edges: placed outside an ellipse round the middle, biggest in the corners
+function edge(n, sym, R, { w, h, sc = [1, 1], rot = 180, inner = 1 } = {}) {
+  let out = "", tries = 0;
+  while (n > 0 && tries++ < n * 40) {
+    const px = R() * 1720 - 60, py = R() * 1020 - 60, d = ((px - 800) / 690) ** 2 + ((py - 450) / 360) ** 2;
+    if (d < inner) continue;
+    const s = (sc[0] + R() * (sc[1] - sc[0])) * Math.min(1.25, .8 + (d - inner) * .25);
+    out += `<use href="#${sym}" width="${w}" height="${h}" transform="translate(${px.toFixed(0)} ${py.toFixed(0)}) rotate(${((R() - .5) * rot).toFixed(0)}) scale(${s.toFixed(2)}) translate(${-w / 2} ${-h / 2})"/>`;
+    n--;
+  }
+  return out;
+}
 const lines = (x, y0, n, gap, w, col, sw = 3) => Array.from({ length: n }, (_, j) => `<path d="M${x} ${y0 + j * gap} h${w * (j % 3 === 2 ? .6 : 1)}" stroke="${col}" stroke-width="${sw}"/>`).join("");
-export const BACKGROUNDS = {
-  payday: (R) => `<defs>${NOTE_SYM}</defs><rect width="1600" height="900" fill="#173a26"/>${scatter(230, "bgnote", R, { w: 240, h: 112, sc: [.8, 1.15], rot: 360 })}`,
-  haven: (R) => `<defs><linearGradient id="bgsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fc4c4"/><stop offset=".5" stop-color="#138a9e"/><stop offset="1" stop-color="#0b4f6e"/></linearGradient></defs><rect width="1600" height="900" fill="url(#bgsea)"/>
-    ${Array.from({ length: 70 }, (_, j) => { const y = (j * 13 + R() * 10).toFixed(0), a = 6 + R() * 10, o = R() * 200; let d = `M${-o} ${y}`; for (let x = -o; x < 1700; x += 80) d += ` q20 ${-a} 40 0 t40 0`; return `<path d="${d}" fill="none" stroke="#bff3ee" stroke-opacity="${(.12 + R() * .3).toFixed(2)}" stroke-width="${(2 + R() * 3).toFixed(1)}"/>`; }).join("")}
-    ${Array.from({ length: 90 }, () => `<ellipse cx="${(R() * 1600).toFixed(0)}" cy="${(R() * 900).toFixed(0)}" rx="${(4 + R() * 14).toFixed(0)}" ry="2" fill="#fff" opacity="${(.2 + R() * .5).toFixed(2)}"/>`).join("")}`,
-  jail: (R) => `<defs><symbol id="bgrc" viewBox="0 0 110 300" width="110" height="300"><path d="M0 0 H110 V290 l-9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -10 -10 Z" fill="#f6f3ea" stroke="#d8d2c0" stroke-width="1.5"/>
-    <rect x="22" y="16" width="66" height="8" fill="#888"/>${lines(12, 44, 14, 15, 86, "#b9b2a0", 4)}<path d="M12 262 h86" stroke="#555" stroke-width="5"/><path d="M60 278 h38" stroke="#555" stroke-width="5"/></symbol></defs>
-    <rect width="1600" height="900" fill="#e9e4d6"/>${scatter(170, "bgrc", R, { w: 110, h: 300, sc: [.75, 1.2], rot: 120 })}`,
-  hall: (R) => `<rect width="1600" height="900" fill="#1f4e86"/><g stroke="#cfe0f5" stroke-opacity=".18">${Array.from({ length: 41 }, (_, j) => `<path d="M${j * 40} 0 V900"/>`).join("")}${Array.from({ length: 23 }, (_, j) => `<path d="M0 ${j * 40} H1600"/>`).join("")}</g>
-    <g fill="none" stroke="#e8f1fb" stroke-opacity=".7" stroke-width="3">${Array.from({ length: 6 }, (_, k) => { const x = 60 + k * 270, w = 200 + R() * 40, hh = 260 + R() * 420, y = 860 - hh; return `<rect x="${x}" y="${y}" width="${w}" height="${hh}"/>${Array.from({ length: Math.floor(hh / 60) }, (_, r) => `<path d="M${x} ${y + 60 * r + 60} h${w}" stroke-opacity=".4"/>`).join("")}<path d="M${x + w / 2} ${y} v-40"/>${k % 2 ? `<path d="M${x - 10} ${y} l${w / 2 + 10} -50 l${w / 2 + 10} 50"/>` : ""}`; }).join("")}<path d="M0 860 H1600" stroke-width="4"/></g>
-    <text x="1540" y="80" text-anchor="end" font-family="Open Sans" font-weight="800" font-size="22" letter-spacing="6" fill="#e8f1fb" opacity=".6">PLANNING APPLICATION · APPROVED IN ADVANCE</text>`,
-  tax: (R) => `<defs><symbol id="bgtx" viewBox="0 0 210 297" width="210" height="297"><rect width="210" height="297" fill="#fbf8f0" stroke="#d6cfbd"/><rect x="18" y="18" width="110" height="14" fill="#c8243a"/><rect x="140" y="18" width="52" height="40" fill="none" stroke="#999" stroke-width="2"/>${lines(18, 80, 9, 18, 174, "#c9c1ad", 4)}<rect x="110" y="250" width="82" height="26" fill="none" stroke="#c8243a" stroke-width="3"/></symbol></defs>
-    <rect width="1600" height="900" fill="#ddd5c2"/>${scatter(70, "bgtx", R, { w: 210, h: 297, sc: [.8, 1.1], rot: 70 })}`,
-  scandal: (R) => `<defs><symbol id="bgnp" viewBox="0 0 300 400" width="300" height="400"><rect width="300" height="400" fill="#efe9da" stroke="#cfc6b0"/><rect x="16" y="14" width="268" height="26" fill="#2b2622"/><rect x="16" y="54" width="200" height="34" fill="#2b2622"/><rect x="16" y="96" width="150" height="34" fill="#2b2622"/><rect x="180" y="100" width="104" height="120" fill="#8d857a"/>
-    ${[16, 106].map((x) => lines(x, 150, 14, 14, 78, "#a8a090", 4)).join("")}${lines(180, 236, 10, 14, 104, "#a8a090", 4)}<rect x="16" y="350" width="268" height="6" fill="#c8243a"/></symbol></defs>
-    <rect width="1600" height="900" fill="#cfc8b6"/>${scatter(40, "bgnp", R, { w: 300, h: 400, sc: [.8, 1.2], rot: 80 })}`,
-  tip: (R) => `<defs><symbol id="bgen" viewBox="0 0 220 150" width="220" height="150"><rect width="220" height="150" rx="6" fill="#f3ecdc" stroke="#d6cbb3"/><path d="M0 0 L110 76 L220 0" fill="none" stroke="#cbbf9f" stroke-width="3"/><circle cx="110" cy="76" r="18" fill="#6f4fd0"/></symbol></defs>
-    <rect width="1600" height="900" fill="#241c38"/>${scatter(46, "bgen", R, { w: 220, h: 150, sc: [.7, 1.1], rot: 90 })}
-    <g fill="#000" opacity=".3">${Array.from({ length: 12 }, (_, j) => `<rect x="-200" y="${j * 90 + 50}" width="2200" height="40" transform="rotate(-18 800 450)"/>`).join("")}</g>`,
+const SYM = {
+  note: `<symbol id="e-note" viewBox="0 0 240 112"><rect x="2" y="2" width="236" height="108" rx="8" fill="#cfe5c4" stroke="#9fc49a" stroke-width="2"/><rect x="10" y="10" width="220" height="92" rx="5" fill="none" stroke="#2f7d55" stroke-width="3"/><ellipse cx="120" cy="56" rx="34" ry="36" fill="#2f7d55"/><text x="120" y="74" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="52" fill="#cfe5c4">$</text><text x="22" y="40" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><text x="218" y="92" text-anchor="end" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text></symbol>`,
+  sand: `<symbol id="e-sand" viewBox="0 0 400 260"><path d="M20 140 C40 40 160 10 230 40 C330 20 400 110 370 180 C350 250 200 260 120 240 C40 230 0 200 20 140Z" fill="#e7cf9a"/><g fill="#c9ad72">${Array.from({ length: 40 }, (_, i) => `<circle cx="${60 + (i * 53) % 290}" cy="${70 + (i * 37) % 150}" r="${1.5 + (i % 3)}"/>`).join("")}</g></symbol>`,
+  flop: `<symbol id="e-flop" viewBox="0 0 120 240"><path d="M60 6 C100 6 112 50 108 100 C104 150 96 170 96 200 C96 228 80 236 60 236 C40 236 24 228 24 200 C24 170 14 150 12 100 C8 50 20 6 60 6Z" fill="#f05a7e" stroke="#c23a5e" stroke-width="4"/><path d="M60 64 L20 120 M60 64 L100 120" stroke="#fff3d6" stroke-width="12" stroke-linecap="round"/><circle cx="60" cy="64" r="9" fill="#fff3d6"/></symbol>`,
+  flop2: `<symbol id="e-flop2" viewBox="0 0 120 240"><path d="M60 6 C100 6 112 50 108 100 C104 150 96 170 96 200 C96 228 80 236 60 236 C40 236 24 228 24 200 C24 170 14 150 12 100 C8 50 20 6 60 6Z" fill="#2fb7c9" stroke="#1d8796" stroke-width="4"/><path d="M60 64 L20 120 M60 64 L100 120" stroke="#ffd15c" stroke-width="12" stroke-linecap="round"/><circle cx="60" cy="64" r="9" fill="#ffd15c"/></symbol>`,
+  shades: `<symbol id="e-shades" viewBox="0 0 260 110"><path d="M10 30 H250" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/><path d="M18 30 h96 c0 40 -14 66 -48 66 c-34 0 -48 -26 -48 -66Z M146 30 h96 c0 40 -14 66 -48 66 c-34 0 -48 -26 -48 -66Z" fill="#1d1d24" stroke="#e2c07f" stroke-width="5"/><path d="M40 44 l24 -6 M168 44 l24 -6" stroke="#9ad7e8" stroke-width="6" stroke-linecap="round" opacity=".6"/></symbol>`,
+  star: `<symbol id="e-star" viewBox="0 0 120 120"><path d="M60 6 L74 44 L114 46 L82 70 L94 110 L60 86 L26 110 L38 70 L6 46 L46 44Z" fill="#f08a3c" stroke="#c96a22" stroke-width="4" stroke-linejoin="round"/></symbol>`,
+  drink: `<symbol id="e-drink" viewBox="0 0 140 220"><path d="M20 40 H120 L80 110 V180 H104 V194 H36 V180 H60 V110Z" fill="#bfeff0" fill-opacity=".85" stroke="#fff" stroke-width="4"/><path d="M34 56 H106 L80 100 H60Z" fill="#ff8a5c"/><path d="M96 40 L130 0" stroke="#7a4a20" stroke-width="5"/><path d="M98 6 q32 -12 46 14 q-24 -10 -46 -14Z" fill="#f05a7e"/></symbol>`,
+  rc: `<symbol id="e-rc" viewBox="0 0 110 300"><path d="M0 0 H110 V290 l-9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -9 -10 -9 10 -10 -10 Z" fill="#f6f3ea" stroke="#d8d2c0" stroke-width="1.5"/><rect x="22" y="16" width="66" height="8" fill="#888"/>${lines(12, 44, 14, 15, 86, "#b9b2a0", 4)}<path d="M12 262 h86" stroke="#555" stroke-width="5"/></symbol>`,
+  tx: `<symbol id="e-tx" viewBox="0 0 210 297"><rect width="210" height="297" fill="#fbf8f0" stroke="#d6cfbd"/><rect x="18" y="18" width="110" height="14" fill="#c8243a"/>${lines(18, 80, 9, 18, 174, "#c9c1ad", 4)}<rect x="110" y="250" width="82" height="26" fill="none" stroke="#c8243a" stroke-width="3"/></symbol>`,
+  np: `<symbol id="e-np" viewBox="0 0 300 400"><rect width="300" height="400" fill="#efe9da" stroke="#cfc6b0"/><rect x="16" y="14" width="268" height="26" fill="#2b2622"/><rect x="16" y="54" width="200" height="34" fill="#2b2622"/><rect x="16" y="96" width="150" height="34" fill="#2b2622"/><rect x="180" y="100" width="104" height="120" fill="#8d857a"/>${[16, 106].map((x) => lines(x, 150, 14, 14, 78, "#a8a090", 4)).join("")}<rect x="16" y="350" width="268" height="6" fill="#c8243a"/></symbol>`,
+  env: `<symbol id="e-env" viewBox="0 0 220 150"><rect width="220" height="150" rx="6" fill="#f3ecdc" stroke="#d6cbb3"/><path d="M0 0 L110 76 L220 0" fill="none" stroke="#cbbf9f" stroke-width="3"/><circle cx="110" cy="76" r="18" fill="#6f4fd0"/></symbol>`,
+  brown: `<symbol id="e-brown" viewBox="0 0 220 150"><rect width="220" height="150" rx="6" fill="#c69a5e" stroke="#9d7442"/><path d="M0 0 L110 76 L220 0" fill="none" stroke="#8a6434" stroke-width="3"/><text x="110" y="128" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#3a2410">$50K</text></symbol>`,
+  plan: `<symbol id="e-plan" viewBox="0 0 300 220"><rect width="300" height="220" fill="#2a64a8" stroke="#a9c8ef" stroke-width="3"/><g stroke="#cfe0f5" stroke-opacity=".3">${Array.from({ length: 14 }, (_, j) => `<path d="M${j * 22} 0 V220"/>`).join("")}${Array.from({ length: 10 }, (_, j) => `<path d="M0 ${j * 22} H300"/>`).join("")}</g><g fill="none" stroke="#eaf3ff" stroke-width="3"><rect x="40" y="70" width="70" height="130"/><rect x="130" y="30" width="60" height="170"/><rect x="210" y="100" width="56" height="100"/><path d="M130 30 l30 -24 l30 24"/></g></symbol>`,
+  stamp: `<symbol id="e-stamp" viewBox="0 0 140 140"><rect x="10" y="10" width="120" height="120" rx="12" fill="none" stroke="#c8243a" stroke-width="7"/><text x="70" y="82" text-anchor="middle" font-family="Open Sans,Arial" font-weight="800" font-size="24" fill="#c8243a" letter-spacing="2">PAID</text></symbol>`,
 };
-export const eventBg = (key, c = {}) => { const f = BACKGROUNDS[key]; return f ? `<svg class="cap-evbg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f(seed(key.length * 977 + 13))}</svg>` : ""; };
+export const EDGES = {
+  payday: (R) => [["note"], edge(150, "e-note", R, { w: 240, h: 112, sc: [.8, 1.1], rot: 360 })],
+  haven: (R) => [["sand", "flop", "flop2", "shades", "star", "drink"], edge(26, "e-sand", R, { w: 400, h: 260, sc: [1, 1.5], rot: 60, inner: 1.15 }) + edge(7, "e-flop", R, { w: 120, h: 240, sc: [.8, 1], rot: 360, inner: 1.2 }) + edge(5, "e-flop2", R, { w: 120, h: 240, sc: [.8, 1], rot: 360, inner: 1.2 }) + edge(6, "e-shades", R, { w: 260, h: 110, sc: [.7, .9], rot: 80, inner: 1.2 }) + edge(7, "e-star", R, { w: 120, h: 120, sc: [.6, .9], rot: 360, inner: 1.2 }) + edge(3, "e-drink", R, { w: 140, h: 220, sc: [.8, 1], rot: 30, inner: 1.3 })],
+  hall: (R) => [["plan", "brown"], edge(30, "e-plan", R, { w: 300, h: 220, sc: [.8, 1.1], rot: 70 }) + edge(34, "e-brown", R, { w: 220, h: 150, sc: [.8, 1.1], rot: 80, inner: 1.1 })],
+  jail: (R) => [["rc"], edge(200, "e-rc", R, { w: 110, h: 300, sc: [.75, 1.15], rot: 140 })],
+  tax: (R) => [["tx", "stamp"], edge(80, "e-tx", R, { w: 210, h: 297, sc: [.8, 1.1], rot: 80 }) + edge(10, "e-stamp", R, { w: 140, h: 140, sc: [.7, .9], rot: 60, inner: 1.2 })],
+  scandal: (R) => [["np"], edge(50, "e-np", R, { w: 300, h: 400, sc: [.8, 1.15], rot: 90 })],
+  tip: (R) => [["env"], edge(70, "e-env", R, { w: 220, h: 150, sc: [.7, 1.05], rot: 100 })],
+};
+export const eventBg = (key) => {
+  const f = EDGES[key]; if (!f) return "";
+  const [syms, body] = f(seed(key.length * 977 + 13));
+  return `<svg class="cap-evbg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${syms.map((s) => SYM[s]).join("")}
+    <radialGradient id="e-fade" cx="50%" cy="50%" r="62%"><stop offset=".55" stop-color="#000"/><stop offset=".8" stop-color="#fff"/></radialGradient><mask id="e-mask"><rect width="1600" height="900" fill="url(#e-fade)"/></mask></defs>
+    <g mask="url(#e-mask)">${body}</g></svg>`;
+};

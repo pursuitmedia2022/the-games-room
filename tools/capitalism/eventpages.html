@@ -12,7 +12,7 @@ import { chipEl } from "/js/lib/players.js";
 import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "/js/lib/capevents.js";
 import { SCANDALS, TIPS, SPACES, money, scandalSvg, tipSvg } from "/js/lib/capart.js";
 const q = new URLSearchParams(location.search), key = q.get("k") || "payday";
-await document.fonts.load('800 64px "Open Sans"'); await document.fonts.load('400 64px "Oranienbaum"');
+await document.fonts.load('800 64px "Open Sans"'); await document.fonts.load('400 64px "Oranienbaum"'); await new Promise(r => setTimeout(r, 300)); await document.fonts.load('400 40px "UnifrakturMaguntia"'); await document.fonts.load('700 56px "Old Standard TT"'); await document.fonts.load('italic 400 18px "Old Standard TT"');
 const who = { name: "Kelsi Morgan", color: "--p2", id: 1 };
 const c = { who, turn: 9, why: q.get("why") || "Leaked emails", amount: +(q.get("amt") || 340), card: SCANDALS[+(q.get("n")||0)], tip: TIPS[q.get("t")||"trading"], secret: q.get("sec")==="1", space: SPACES.find(s=>s.kind==="tax" && (q.get("tx")==="2" ? s.pct : !s.pct)) };
 if (key==="scandal") c.cardSvg = scandalSvg(c.card); if (key==="tip") c.cardSvg = tipSvg(q.get("t")||"trading", { hidden: c.secret });
