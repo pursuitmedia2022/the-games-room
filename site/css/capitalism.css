@@ -454,7 +454,5 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Tax Haven: the wave washes up the bottom edge and back, the wet sand fades in behind it */
 .cap-wave { animation: capWave 6s ease-in-out infinite; }
-.cap-wet { animation: capWet 6s ease-in-out infinite; }
-@keyframes capWave { 0%, 100% { transform: translateY(90px); } 45% { transform: translateY(0); } 60% { transform: translateY(8px); } }
-@keyframes capWet { 0%, 30% { opacity: .35; transform: translateY(40px); } 55% { opacity: 1; transform: translateY(0); } 100% { opacity: .35; transform: translateY(40px); } }
+@keyframes capWave { 0%, 100% { transform: translateY(110px); } 45% { transform: translateY(0); } 60% { transform: translateY(8px); } }
 .cap-evx-haven .cap-evdim { --bgdim1: .18; } /* let the sand read as sand */

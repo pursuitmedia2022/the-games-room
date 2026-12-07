@@ -102,5 +102,4 @@ if __name__ == "__main__":
         pile(760, 470, "tl", kind, 3).save(f"{OUT}/sand-{kind}-tl.webp", quality=82)
         pile(860, 520, "tr", kind, 8).save(f"{OUT}/sand-{kind}-tr.webp", quality=82)
     wave(1600, 240, 4).save(f"{OUT}/wave.webp", quality=82)
-    wet(1600, 240, 5).save(f"{OUT}/wet.webp", quality=82)
     print("ok")

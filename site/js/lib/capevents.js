@@ -178,7 +178,7 @@ function cornerSvg(key, W, H, which, sc0, cls) {
   return `<svg class="cap-evbg ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${cls === "ph" ? "xMidYMax" : "xMidYMid"} slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
 }
 // TV: a 1600x900 layer, all four corners. Phones: a tall layer, bottom corners only (CSS shows one or the other).
-export let HAVEN = 1; export const setHaven = (v) => { HAVEN = v; };
+export let HAVEN = 2; /* Kevin picked 2 (sand + beach things) */ export const setHaven = (v) => { HAVEN = v; };
 export const eventBg = (key) => key === "haven" ? havenScene(1600, 900, HAVEN) + havenScene(620, 1340, HAVEN, true) : cornerSvg(key, 1600, 900, ["tl", "tr", "bl", "br"], 1, "tv") + cornerSvg(key, 620, 1340, ["bl", "br"], .62, "ph");
 
 /* ---------- Tax Haven beach (Kevin 2026-12-07): real-looking sand piled in the top corners, thinning onto the felt,
@@ -189,9 +189,8 @@ export function havenScene(W, H, v = 1, phone = false) {
   const A = "/brand/capitalism/", kind = v === 3 ? "ripple" : "soft", id = "hv" + (phone ? "p" : "t") + v;
   let body = "";
   if (!phone) body += `<image href="${A}sand-${kind}-tl.webp" x="0" y="0" width="760" height="470"/><image href="${A}sand-${kind}-tr.webp" x="${W - 860}" y="0" width="860" height="520"/>`;
-  const wy = H - (phone ? 170 : 200), ww = phone ? 1000 : W;
-  body += `<g class="cap-wet"><image href="${A}wet.webp" x="${phone ? -190 : 0}" y="${wy - 40}" width="${ww}" height="240" preserveAspectRatio="none"/></g>
-    <g class="cap-wave"><image href="${A}wave.webp" x="${phone ? -190 : 0}" y="${wy}" width="${ww}" height="240" preserveAspectRatio="none"/></g>`;
+  const wy = H - (phone ? 220 : 270), ww = phone ? 1000 : W;
+  body += `<g class="cap-wave"><image href="${A}wave.webp" x="${phone ? -190 : 0}" y="${wy}" width="${ww}" height="400" preserveAspectRatio="none"/></g>`;
   if (v === 2 && !phone) body += `<defs>${SYM.flop}${SYM.flop2}${SYM.shades}${SYM.star}${SYM.drink}</defs>
     <use href="#e-flop" width="120" height="240" transform="translate(1440 110) rotate(118) scale(.75) translate(-60 -120)"/><use href="#e-flop2" width="120" height="240" transform="translate(1330 60) rotate(96) scale(.75) translate(-60 -120)"/>
     <use href="#e-shades" width="260" height="110" transform="translate(150 80) rotate(-14) scale(.8) translate(-130 -55)"/><use href="#e-star" width="120" height="120" transform="translate(330 50) rotate(20) scale(.5) translate(-60 -60)"/>
