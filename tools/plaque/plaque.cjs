@@ -53,7 +53,7 @@ async function centre(p, v, q, n) {
     document.querySelectorAll('.plq2,#plq2css,.plq2chip').forEach(e => e.remove());
     const s = document.createElement('style'); s.id = 'plq2css';
     s.textContent = `.plq2{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
-      .felt-deco .pc-row{align-items:flex-end;bottom:2.4vh}.felt-deco .pc-row .gap{flex:none;width:300px}`;
+      .felt-deco .pc-row{align-items:flex-end;bottom:2.4vh} body:not(.hubpage) .table-home{--cw:min(12.64vw,22.42vh)} @media (min-width:761px){body:not(.hubpage) .table-home .deal{padding-top:58px}} body:not(.hubpage) .table-home .tcap{margin-top:2.6vh}.felt-deco .pc-row .gap{flex:none;width:300px}`;
     document.head.append(s);
     const { party } = await import('/js/lib/party.js');
     const r = new EventTarget(); r.code = 'RVKT';
