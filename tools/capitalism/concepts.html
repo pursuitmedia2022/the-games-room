@@ -694,9 +694,9 @@ function finalLogo2() {
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
 }
 
-/* FINAL logo v3 (Kevin 2026-12-07): fanned notes, In Greed We Trust face, Federo narrowed, full $ line (.18). ?v=final3 (&export=1) */
+/* FINAL logo v3 (Kevin 2026-12-07): fanned notes, In Greed We Trust face, Federo narrowed, full $ line (.09, Kevin halved it). ?v=final3 (&export=1) */
 function finalLogo3() {
-  const art = `<svg width="320" height="182" viewBox="-160 -90 320 182">${fan12({ f: "Federo", sx: .8, bar: .18 })}</svg>`;
+  const art = `<svg width="320" height="182" viewBox="-160 -90 320 182">${fan12({ f: "Federo", sx: .8, bar: .09 })}</svg>`;
   if (Q.get("export")) return `<div class="logo" style="width:960px;height:546px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
 }
