@@ -578,3 +578,17 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-stage.tall .bk-card { left: 70px; top: 640px; width: 760px; }
 .bk-stage.tall .bk-paper { left: 20px; top: 260px; width: 860px; }
 .bk-stage.tall .bk-conbk { left: 600px; top: 1020px; }
+
+/* Tap / click a street or Big on the board: its deed, bigger, in the middle of the board (Kevin) */
+.cap-bsvg .cap-sp { cursor: pointer; }
+.cap-peek { position: absolute; left: 13.5%; right: 13.5%; top: 17%; bottom: 17%; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; border-radius: 12px; background: rgba(3,22,12,.97); box-shadow: 0 0 0 1px rgba(226,192,127,.35), 0 14px 40px rgba(0,0,0,.5); cursor: pointer; animation: capPeekIn .28s cubic-bezier(.3,1.4,.6,1) both; }
+.cap-peek.bye { animation: capPeekOut .25s ease-in both; }
+@keyframes capPeekIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes capPeekOut { to { opacity: 0; transform: scale(.92); } }
+.cap-peekcard { height: 76%; }
+.cap-peekcard svg { height: 100%; width: auto; display: block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+.cap-peekwho { display: flex; align-items: center; gap: 10px; font: 600 clamp(12px, calc(var(--bh) * .026), 20px) "Open Sans", sans-serif; color: #f7f3ea; }
+.cap-peekwho b { color: #f6dc9c; }
+.cap-peekwho .pchip { width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); min-width: 22px; min-height: 22px; }
+.cap-peekwho .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-stack .cap-peek, .cap-land .cap-peek { left: 9%; right: 9%; top: 11%; bottom: 11%; }

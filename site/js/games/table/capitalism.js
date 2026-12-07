@@ -194,6 +194,26 @@ export default async function play(root, game) {
     if (tok !== roastTok) return;
     r.remove(); center.classList.remove("roasting"); center.style.opacity = "1";
   }
+  /* ---------- tap or click any street / Big on the board to see its deed bigger, in the middle of the board (Kevin
+     2026-12-07: phones, touchscreens, mouse). It shows who owns it and what's built; tap again, tap the card or wait
+     to close it. */
+  let peekEl = null, peekT = 0, peekI = -1;
+  function closePeek() { clearTimeout(peekT); if (peekEl) { const e = peekEl; e.classList.add("bye"); setTimeout(() => e.remove(), 250); } peekEl = null; peekI = -1; }
+  function peek(i) {
+    const s = SPACES[i]; if (!s || (s.kind !== "st" && s.kind !== "big")) { closePeek(); return; }
+    if (peekI === i) { closePeek(); return; }
+    closePeek();
+    const o = S.own[i], owner = o && byId(o.by);
+    const row = !o ? -1 : s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
+    const card = h("div", { class: "cap-peekcard" }); card.innerHTML = deedSvg(i, { rentOn: row, own: o });
+    const who = !o ? h("div", { class: "cap-peekwho" }, "For sale · ", h("b", {}, money(s.price)))
+      : h("div", { class: "cap-peekwho", style: { "--c": colorOf(o.by) } }, chipEl(owner), h("span", {}, h("b", {}, owner.name), o.pledged ? " · pledged to the bank" : s.kind === "st" ? ` · ${o.floors === 4 ? "a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : "bare land"}` : ""));
+    peekEl = h("div", { class: "cap-peek", onclick: closePeek, role: "dialog", "aria-label": s.name }, card, who);
+    boardEl.append(peekEl); peekI = i;
+    peekT = setTimeout(closePeek, 9000);
+  }
+  bsvg.addEventListener("click", (e) => { const g = e.target.closest(".cap-sp"); if (g) peek(Number(g.dataset.i)); else closePeek(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closePeek(); });
   const cleanBanker = () => document.querySelectorAll(".bk-ov").forEach((e) => e.remove());
   window.addEventListener("gamesroom:leave", cleanBanker, { once: true });
   window.addEventListener("hashchange", cleanBanker, { once: true });
