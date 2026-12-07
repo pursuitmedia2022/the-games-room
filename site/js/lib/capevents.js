@@ -124,18 +124,6 @@ export const eventStatus = (key, c = {}) => EVENTS[key].status(c);
    (notes for Payday, sand + flip flops + sunglasses for Tax Haven, receipts for Under Audit...), fading out before
    the middle, with the usual dark dim over them. One entry per event in EDGES. ---------- */
 const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
-// n things round the edges: placed outside an ellipse round the middle, biggest in the corners
-function edge(n, sym, R, { w, h, sc = [1, 1], rot = 180, inner = 1 } = {}) {
-  let out = "", tries = 0;
-  while (n > 0 && tries++ < n * 40) {
-    const px = R() * 1720 - 60, py = R() * 1020 - 60, d = ((px - 800) / 690) ** 2 + ((py - 450) / 360) ** 2;
-    if (d < inner) continue;
-    const s = (sc[0] + R() * (sc[1] - sc[0])) * Math.min(1.25, .8 + (d - inner) * .25);
-    out += `<use href="#${sym}" width="${w}" height="${h}" transform="translate(${px.toFixed(0)} ${py.toFixed(0)}) rotate(${((R() - .5) * rot).toFixed(0)}) scale(${s.toFixed(2)}) translate(${-w / 2} ${-h / 2})"/>`;
-    n--;
-  }
-  return out;
-}
 const lines = (x, y0, n, gap, w, col, sw = 3) => Array.from({ length: n }, (_, j) => `<path d="M${x} ${y0 + j * gap} h${w * (j % 3 === 2 ? .6 : 1)}" stroke="${col}" stroke-width="${sw}"/>`).join("");
 const SYM = {
   note: `<symbol id="e-note" viewBox="0 0 240 112"><rect x="2" y="2" width="236" height="108" rx="8" fill="#cfe5c4" stroke="#9fc49a" stroke-width="2"/><rect x="10" y="10" width="220" height="92" rx="5" fill="none" stroke="#2f7d55" stroke-width="3"/><ellipse cx="120" cy="56" rx="34" ry="36" fill="#2f7d55"/><text x="120" y="74" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="52" fill="#cfe5c4">$</text><text x="22" y="40" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><text x="218" y="92" text-anchor="end" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text></symbol>`,
@@ -153,19 +141,41 @@ const SYM = {
   plan: `<symbol id="e-plan" viewBox="0 0 300 220"><rect width="300" height="220" fill="#2a64a8" stroke="#a9c8ef" stroke-width="3"/><g stroke="#cfe0f5" stroke-opacity=".3">${Array.from({ length: 14 }, (_, j) => `<path d="M${j * 22} 0 V220"/>`).join("")}${Array.from({ length: 10 }, (_, j) => `<path d="M0 ${j * 22} H300"/>`).join("")}</g><g fill="none" stroke="#eaf3ff" stroke-width="3"><rect x="40" y="70" width="70" height="130"/><rect x="130" y="30" width="60" height="170"/><rect x="210" y="100" width="56" height="100"/><path d="M130 30 l30 -24 l30 24"/></g></symbol>`,
   stamp: `<symbol id="e-stamp" viewBox="0 0 140 140"><rect x="10" y="10" width="120" height="120" rx="12" fill="none" stroke="#c8243a" stroke-width="7"/><text x="70" y="82" text-anchor="middle" font-family="Open Sans,Arial" font-weight="800" font-size="24" fill="#c8243a" letter-spacing="2">PAID</text></symbol>`,
 };
-export const EDGES = {
-  payday: (R) => [["note"], edge(150, "e-note", R, { w: 240, h: 112, sc: [.8, 1.1], rot: 360 })],
-  haven: (R) => [["sand", "flop", "flop2", "shades", "star", "drink"], edge(26, "e-sand", R, { w: 400, h: 260, sc: [1, 1.5], rot: 60, inner: 1.15 }) + edge(7, "e-flop", R, { w: 120, h: 240, sc: [.8, 1], rot: 360, inner: 1.2 }) + edge(5, "e-flop2", R, { w: 120, h: 240, sc: [.8, 1], rot: 360, inner: 1.2 }) + edge(6, "e-shades", R, { w: 260, h: 110, sc: [.7, .9], rot: 80, inner: 1.2 }) + edge(7, "e-star", R, { w: 120, h: 120, sc: [.6, .9], rot: 360, inner: 1.2 }) + edge(3, "e-drink", R, { w: 140, h: 220, sc: [.8, 1], rot: 30, inner: 1.3 })],
-  hall: (R) => [["plan", "brown"], edge(30, "e-plan", R, { w: 300, h: 220, sc: [.8, 1.1], rot: 70 }) + edge(34, "e-brown", R, { w: 220, h: 150, sc: [.8, 1.1], rot: 80, inner: 1.1 })],
-  jail: (R) => [["rc"], edge(200, "e-rc", R, { w: 110, h: 300, sc: [.75, 1.15], rot: 140 })],
-  tax: (R) => [["tx", "stamp"], edge(80, "e-tx", R, { w: 210, h: 297, sc: [.8, 1.1], rot: 80 }) + edge(10, "e-stamp", R, { w: 140, h: 140, sc: [.7, .9], rot: 60, inner: 1.2 })],
-  scandal: (R) => [["np"], edge(50, "e-np", R, { w: 300, h: 400, sc: [.8, 1.15], rot: 90 })],
-  tip: (R) => [["env"], edge(70, "e-env", R, { w: 220, h: 150, sc: [.7, 1.05], rot: 100 })],
+// Kevin: just a handful of things in the corners. [symbol, x in, y in, rotation, scale] measured from each corner
+// (x/y go INTO the page). TV uses all four corners; phones only the bottom two.
+const SIZE = { note: [240, 112], flop: [120, 240], flop2: [120, 240], shades: [260, 110], star: [120, 120], drink: [140, 220], rc: [110, 300], tx: [210, 297], np: [300, 400], env: [220, 150], brown: [220, 150], plan: [300, 220], stamp: [140, 140] };
+export const CORNERS = {
+  payday: { tl: [["note", 70, 40, -20, 1], ["note", 150, 10, 25, .9]], tr: [["note", 90, 50, 30, 1]], bl: [["note", 110, 50, 15, 1.1], ["note", 60, 110, -35, 1]], br: [["note", 120, 60, -12, 1.1], ["note", 200, 30, 20, 1], ["note", 70, 140, 60, 1]] },
+  haven: { tr: [["sand", 60, 30, 0, .7], ["star", 90, 70, 20, .6]], bl: [["sand", 120, 70, 0, 1.1], ["shades", 150, 90, -18, .9], ["star", 60, 190, -10, .55]], br: [["sand", 170, 90, 0, 1.4], ["flop", 120, 150, 24, .85], ["flop2", 220, 120, 8, .85], ["drink", 330, 110, -8, .85]] },
+  hall: { tl: [["plan", 60, 20, -14, .9]], tr: [["plan", 120, 40, 18, 1]], bl: [["brown", 110, 60, 12, 1], ["plan", 40, 150, -30, .9]], br: [["brown", 140, 80, -16, 1.05], ["brown", 230, 40, 8, .95], ["plan", 60, 170, 30, .9]] },
+  jail: { tr: [["rc", 80, 60, 24, .9], ["rc", 150, 30, -10, .85]], bl: [["rc", 70, 90, -20, .95], ["rc", 150, 60, 14, .9], ["rc", 40, 200, 70, .85]], br: [["rc", 80, 100, 18, 1], ["rc", 170, 70, -26, .95], ["rc", 250, 40, 6, .9]] },
+  tax: { tr: [["tx", 90, 60, 18, .8]], bl: [["tx", 90, 80, -14, .85], ["stamp", 210, 60, -20, .6]], br: [["tx", 110, 110, 12, .9], ["tx", 220, 70, -8, .85], ["stamp", 90, 260, 18, .65]] },
+  scandal: { tr: [["np", 100, 80, 20, .7]], bl: [["np", 100, 110, -16, .8], ["np", 50, 230, 40, .7]], br: [["np", 130, 130, 14, .8], ["np", 250, 60, -10, .7]] },
+  tip: { tr: [["env", 100, 50, 22, .85]], bl: [["env", 100, 70, -16, .9], ["env", 60, 170, 30, .8]], br: [["env", 120, 80, 14, .95], ["env", 230, 50, -12, .85], ["env", 80, 180, -34, .8]] },
 };
-export const eventBg = (key) => {
-  const f = EDGES[key]; if (!f) return "";
-  const [syms, body] = f(seed(key.length * 977 + 13));
-  return `<svg class="cap-evbg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${syms.map((s) => SYM[s]).join("")}
-    <radialGradient id="e-fade" cx="50%" cy="50%" r="62%"><stop offset=".55" stop-color="#000"/><stop offset=".8" stop-color="#fff"/></radialGradient><mask id="e-mask"><rect width="1600" height="900" fill="url(#e-fade)"/></mask></defs>
-    <g mask="url(#e-mask)">${body}</g></svg>`;
-};
+// realistic-ish sand: a grainy lit texture in a ragged blob that thins out onto the felt, with loose grains round it
+const SAND_DEFS = `<filter id="e-sandtex" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="90" xChannelSelector="R" yChannelSelector="G" result="rag"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="g"/><feDiffuseLighting in="g" lighting-color="#e2c993" surfaceScale="1.6" result="lit"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting>
+  <feComposite in="lit" in2="rag" operator="in"/></filter>
+  <radialGradient id="e-sandfade"><stop offset=".35" stop-color="#fff"/><stop offset=".75" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+function sand(x, y, sc, R, id) {
+  const rx = 330 * sc, ry = 220 * sc;
+  let g = `<mask id="e-sm${id}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#e-sandfade)"/></mask><g mask="url(#e-sm${id})"><ellipse cx="${x}" cy="${y}" rx="${rx * .92}" ry="${ry * .92}" fill="#000" filter="url(#e-sandtex)"/></g>`;
+  for (let i = 0; i < 140 * sc; i++) { const a = R() * 6.283, d = .75 + R() * .55; g += `<circle cx="${(x + Math.cos(a) * rx * d).toFixed(0)}" cy="${(y + Math.sin(a) * ry * d).toFixed(0)}" r="${(1 + R() * 2).toFixed(1)}" fill="#d9bf86" opacity="${(.9 - (d - .75) * 1.4).toFixed(2)}"/>`; }
+  return g;
+}
+function cornerSvg(key, W, H, which, sc0, cls) {
+  const c = CORNERS[key]; if (!c) return "";
+  const R = seed(key.length * 977 + W), used = new Set(), origin = { tl: [0, 0, 1, 1], tr: [W, 0, -1, 1], bl: [0, H, 1, -1], br: [W, H, -1, -1] };
+  let body = "", n = 0;
+  for (const k of which) for (const [sym, dx, dy, rot, sc] of c[k] || []) {
+    const [ox, oy, sx, sy] = origin[k], x = ox + sx * dx * sc0, y = oy + sy * dy * sc0, s = sc * sc0;
+    if (sym === "sand") { body = sand(x, y, s, R, cls + n++) + body; used.add("sand"); continue; } // sand goes underneath
+    used.add(sym); const [w, h] = SIZE[sym];
+    body += `<use href="#e-${sym}" width="${w}" height="${h}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${rot}) scale(${s.toFixed(2)}) translate(${-w / 2} ${-h / 2})"/>`;
+  }
+  const defs = [...used].map((u) => (u === "sand" ? SAND_DEFS : SYM[u])).join("");
+  return `<svg class="cap-evbg ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${cls === "ph" ? "xMidYMax" : "xMidYMid"} slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+}
+// TV: a 1600x900 layer, all four corners. Phones: a tall layer, bottom corners only (CSS shows one or the other).
+export const eventBg = (key) => cornerSvg(key, 1600, 900, ["tl", "tr", "bl", "br"], 1, "tv") + cornerSvg(key, 620, 1340, ["bl", "br"], .62, "ph");

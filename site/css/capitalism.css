@@ -428,7 +428,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-ed-strap span:first-child { background: #c8243a; color: #fff; padding: calc(2 * var(--s)) calc(10 * var(--s)); }
 .cap-ed-head { font: 700 calc(44 * var(--s))/1 "Old Standard TT", serif; text-transform: uppercase; letter-spacing: -.01em; text-align: center; }
 .cap-ed-story { display: grid; grid-template-columns: calc(120 * var(--s)) 1fr; gap: calc(16 * var(--s)); align-items: start; border-top: 2px solid #1a130a; padding-top: calc(12 * var(--s)); }
-.cap-ed-photo { aspect-ratio: 1; background: #cfc6b2; border: 2px solid #1a130a; display: grid; place-items: center; filter: grayscale(.6) contrast(1.1); }
+.cap-ed-photo { aspect-ratio: 1; background: #a89f8c; display: grid; place-items: center; filter: grayscale(.6) contrast(1.1); }
 .cap-ed-photo .pchip { width: 78%; height: 78%; } .cap-ed-photo svg { width: 100%; height: 100%; display: block; }
 .cap-ed-story b { font: 700 calc(20 * var(--s)) "Old Standard TT", serif; display: block; }
 .cap-ed-story p { margin: calc(4 * var(--s)) 0 0; font: italic 400 calc(18 * var(--s))/1.35 "Old Standard TT", serif; color: #3a2f22; }
@@ -446,6 +446,8 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Themed event backgrounds (concept): the picture, then the usual dark dim over it. */
 .cap-evbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cap-evbg.ph { display: none; }
+@media (max-width: 700px) and (orientation: portrait) { .cap-evbg.tv { display: none; } .cap-evbg.ph { display: block; } }
 /* the felt itself sits on a separate layer so the middle stays the normal board felt */
 .cap-evdim { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 55%, rgba(2,16,9,var(--bgdim1, .45)) 80%); }
 .cap-evx .cap-evbg { opacity: .9; }
