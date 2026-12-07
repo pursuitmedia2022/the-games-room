@@ -903,3 +903,8 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
   .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpsale, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpbill, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-eddoc { bottom: 52px; }
 }
 @keyframes capCardPoke { from { transform: translateY(100%); } to { transform: none; } }
+/* Kevin 2026-12-07 (phone): no dark band behind the header at game start. The intro runs the full height of the screen
+   with the header floating over it (like the event pages); its content stays below the header. */
+.bk-ov.bk-intro { top: 0; }
+.bk-intro .bk-sign, .bk-intro .bk-stage { margin-top: var(--top, 0px); }
+body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
