@@ -14,6 +14,7 @@ import { pnIdle } from "./phone/phony.js";
 import { capIdle } from "./phone/capitalism.js";
 import { rfIdle } from "./phone/rankfile.js";
 import { doodle } from "./phone/doodle.js";
+import { loadProfile } from "./lib/profile.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -457,4 +458,5 @@ function handOf(m, onPick) {
 const params0 = new URLSearchParams(location.search);
 const saved = (params0.get("code") || "").toUpperCase();
 if (saved && getPref("name", "") && (getPref("pid:" + saved, "") || params0.get("cast") === "1")) connect(saved, getPref("name", ""));
-else joinScreen();
+// A phone that is signed in to The Games Room starts with that login's profile (name, character); see lib/profile.js.
+else Promise.race([loadProfile(), new Promise((r) => setTimeout(r, 1500))]).finally(() => joinScreen());
