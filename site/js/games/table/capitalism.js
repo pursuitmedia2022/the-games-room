@@ -103,11 +103,11 @@ export default async function play(root, game) {
     wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-land", !stack && W <= 1100);
     if (!wrapEl.isConnected) return;
     if (stack) {
-      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H - 250 - boardEl.getBoundingClientRect().top - window.scrollY); // Kevin: player cards now one small row, so the board gets the room (the turn box + buttons + cards + note need ~250px)
+      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H - 270 - boardEl.getBoundingClientRect().top - window.scrollY); // Kevin: player cards now one small row, so the board gets the room (the turn box + buttons + cards + note need ~250px)
       const ar = setBoardShape(Math.max(w / hh, .8), .8), bh = w / ar;
       wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", w + "px"); boardEl.style.aspectRatio = String(ar);
       // the rest of the screen holds the turn box, buttons and net worth, scrolling on its own so the board never moves
-      wrapEl.style.setProperty("--sideh", Math.max(180, H - (boardEl.getBoundingClientRect().top + window.scrollY) - bh - 20) + "px");
+      wrapEl.style.setProperty("--sideh", Math.max(150, H - (boardEl.getBoundingClientRect().top + window.scrollY) - bh - 20 - 84) + "px"); // 84 = the player cards along the bottom edge
       return;
     }
     const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
@@ -154,7 +154,7 @@ export default async function play(root, game) {
     // the bottom showing their names: next up first, then the rest in turn order; bust players last.
     const behind = [];
     for (let j = 1; j < n; j++) behind.push(players[(k + j) % n]);
-    behind.sort((a, b) => (P(a).out ? 1 : 0) - (P(b).out ? 1 : 0));
+    if (!row) behind.sort((a, b) => (P(a).out ? 1 : 0) - (P(b).out ? 1 : 0));
     const dotsOf = (p) => {
       const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
       return h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
@@ -168,7 +168,9 @@ export default async function play(root, game) {
           if (row && p !== top) { viewId = p.id; drawWorth(cur); return; }
           if (p === cur && b) b.click(); else if (row) viewEmpire(p);
         } };
-      const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "");
+      // phone carousel: the next player peeks in on the right, the previous one on the left, anyone else waits off screen
+      const pos = isTop ? "" : i === 1 ? " nx" : i === n - 1 && n > 2 ? " pv" : " far";
+      const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "") + pos;
       if (!isTop) return h("div", { ...base, class: cls + " peek" },
         h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, cash(p))));
       return h("div", { ...base, class: cls + " top" + (topId !== p.id ? " flip" : "") },
@@ -387,7 +389,7 @@ export default async function play(root, game) {
   /* ---------- MY EMPIRE (Kevin 2026-12-07, concept C "statement"): tap your black card on your turn. A full page with
      the Federo title + a vault whose handle turns, one line per property (floors, rent, value, buttons) and your black
      card with cash + net worth in the auction font. Phones: grouped by district on one flat see-through black. ---------- */
-  const VAULT = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="17" y="17" width="66" height="66" rx="6" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/><rect x="2" y="26" width="6" height="14" rx="2" fill="currentColor"/><rect x="2" y="60" width="6" height="14" rx="2" fill="currentColor"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
+  const VAULT = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
   function empirePage(p, view = false) {
     let done = null, tab = null;
     const pick = (id) => { if (done) { const d = done; done = null; d(id); } };

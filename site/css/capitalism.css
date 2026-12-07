@@ -913,20 +913,6 @@ body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
 .cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: min(26px, 6vw) !important; height: min(26px, 6vw) !important; }
 .cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: min(17px, 4vw) !important; }
 .cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { font-size: min(10px, 2.6vw) !important; }
-/* Kevin 2026-12-07 (phone, upright): the card in front (whose turn it is) is 2/3 of the column; everyone else is lined up
-   BEHIND it to the right, each showing just its chip end, the last one running off the screen edge. Swipe or tap one to
-   bring it forward; tap the front card for that player's empire. */
-.cap-wrap.cap-stack .cap-worth { position: relative; display: block; height: 66px; padding: 0; overflow: clip; }
-.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek {
-  position: absolute; top: 4px; height: 58px; width: 66%; min-width: 0; padding: 6px 12px; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; transition: left .35s cubic-bezier(.3,.8,.3,1); }
-.cap-wrap.cap-stack .cap-worth .cap-card.top { left: 0; z-index: 20 !important; }
-.cap-wrap.cap-stack .cap-worth .cap-card.peek { left: calc(66% - 10px + (var(--k) - 1) * 52px); z-index: calc(1 + var(--k)) !important; cursor: pointer; padding-left: 18px; }
-.cap-wrap.cap-stack .cap-worth .cap-card.top.cap-on { border-color: #f6dc9c; }
-.cap-wrap.cap-stack .cap-worth .cap-card.top:not(.cap-on) { border-color: rgba(226,192,127,.55); }
-.cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: 34px !important; height: 34px !important; }
-.cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { font-size: 11px !important; }
-.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: 21px !important; }
-.cap-wrap.cap-stack .cap-worth .cap-card.top::after { content: "EMPIRE ›"; position: absolute; right: 12px; top: 50%; translate: 0 -50%; font: 700 9px "Open Sans", sans-serif; letter-spacing: .18em; color: #e2c07f; opacity: .8; }
 /* Kevin 2026-12-07 (phone intro): calmer type, and the board behind is darker so it doesn't show through the words */
 .bk-stage.tall .bk-card h1 { font-size: 54px; }
 .bk-stage.tall .bk-card p { font-size: 28px; }
@@ -948,3 +934,39 @@ body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
   .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > div::before { flex: 0 0 100%; }
   .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp b { font-size: 16px; }
 }
+
+/* Kevin 2026-12-07 (phone, upright): the player cards live at the BOTTOM EDGE of the screen, poking up like the card on
+   the sale pages. Whose turn it is sits in the middle; the next player peeks in from the right, the previous one from
+   the left. Swipe (or tap a side card) to slide between players; tap the middle card for that player's empire. */
+.cap-wrap.cap-stack .cap-worth { position: fixed; left: 0; right: 0; bottom: 0; height: 84px; margin: 0; padding: 0; overflow: clip; z-index: 5; display: block; touch-action: pan-y; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek {
+  position: absolute; top: 8px; left: 13%; width: 74%; height: 120px; margin: 0; box-sizing: border-box; transform: none; animation: none;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand brand chip" "name cash chip"; align-content: start; align-items: center; column-gap: 10px; row-gap: 4px;
+  padding: 12px 16px 0; border-radius: 16px; border: 1.5px solid rgba(226,192,127,.45); background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b);
+  box-shadow: 0 -6px 22px rgba(0,0,0,.6); transition: left .4s cubic-bezier(.3,.8,.3,1), opacity .3s; z-index: 2 !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top { z-index: 3 !important; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top.cap-on { border-color: #f6dc9c; box-shadow: 0 -6px 22px rgba(0,0,0,.6), 0 0 18px rgba(246,220,156,.25); }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { left: calc(87% + 10px); top: 16px; cursor: pointer; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek.pv { left: calc(-61% - 10px); }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek.far { opacity: 0; pointer-events: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-cardhd, .cap-wrap.cap-stack .cap-worth .cap-card .cap-cardft, .cap-wrap.cap-stack .cap-worth .cap-card .cap-peekbar { display: contents; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-brand, .cap-wrap.cap-stack .cap-worth .cap-card .cap-emv, .cap-wrap.cap-stack .cap-worth .cap-card .cap-dots { display: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card::before { content: "GREEDWICH BLACK"; grid-area: brand; font: 800 9px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top::after { content: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card .pchip { grid-area: chip; width: 44px !important; height: 44px !important; align-self: start; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { grid-area: name; font: 700 16px/1.2 "Open Sans", sans-serif !important; letter-spacing: .1em !important; text-transform: uppercase; color: #f7f3ea; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr { grid-area: cash; margin: 0 !important; min-width: 0; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font: 400 22px/1 "Oranienbaum", serif !important; color: #f7f3ea; white-space: nowrap; }
+.cap-wrap.cap-stack .cap-worth .cap-card.out .cap-plr span { font: 700 12px/1 "Open Sans", sans-serif !important; color: #ff8d8d; letter-spacing: .14em; }
+/* the event / empire pages bring their own card, so the board's one hides under them */
+body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
+/* Kevin 2026-12-07 (phone, upright): props 5% smaller, property card a little bigger */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-lpsale { scale: .57; } .cap-pad { scale: .59; } .cap-lpbill { scale: .55; } .cap-eddoc { scale: .59; }
+  .cap-evdeed { width: calc(262 * var(--s)); }
+}
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) auto; }
+/* Kevin 2026-12-07: the empire title in the Games Room lettering (Open Sans, wide gold caps) and the vault is just its
+   round door with the turning wheel */
+.cap-etw { font: 700 40px/1 "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.cap-emp.ph .cap-etw { font-size: 22px; letter-spacing: .14em; }
