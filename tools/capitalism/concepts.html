@@ -630,6 +630,13 @@ function finalLogo() {
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face"><div class="idx tl">Q<i>♥</i></div><div class="idx br">Q<i>♥</i></div>${art}</div></div><div style="background:#0d0c0d;border-radius:16px;padding:20px">${art}</div></div>`;
 }
 
+/* FINAL logo v2 (Kevin 2026-12-07): outline spire, two wings, shapes filled black, Federo CAPITALI$M. ?v=final2 (&export=1) */
+function finalLogo2() {
+  const art = `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 -2)"><path d="${spire9(1.35, .78, [[20, -46, -32], [18, -20, -8]])}" fill="#000" stroke="#e2c07f" stroke-width="2.4" stroke-linejoin="round"/></g>${word8(98)}</svg>`;
+  if (Q.get("export")) return `<div class="logo" style="width:840px;height:900px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
+  return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -642,6 +649,7 @@ if (V === "logos7") html += logos7();
 if (V === "logos8") html += logos8();
 if (V === "logos9") html += logos9();
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
+if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;

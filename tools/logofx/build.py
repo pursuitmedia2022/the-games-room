@@ -36,7 +36,7 @@ SPEC = {
     "checkers": {"fx": "shine", "layers": [{"box": [326, 110, 452, 205], "pred": "gold", "fill": "red", "anim": "pop"}]},
     "five-dice": {"fx": "shine", "layers": [{"box": b, "anim": "tumble", "i": i} for i, b in enumerate([[97, 60, 198, 160], [196, 77, 292, 174], [294, 64, 386, 156], [388, 77, 484, 175], [481, 60, 582, 160]])]},
     "broadside": {"fx": "shine", "layers": [{"box": b, "anim": "wave", "i": i} for i, b in enumerate([[155, 53, 433, 83], [175, 85, 453, 115], [155, 117, 433, 147]])]},
-    "capitalism": {"fx": "shine", "layers": [{"box": [208, 28, 396, 274], "anim": "kaching", "o": "50% 100%"}]},
+    "capitalism": {"fx": "shine", "layers": [{"box": [192, 28, 416, 274], "anim": "kaching", "o": "50% 100%"}]},
     "outrank": {"fx": "shine", "layers": [{"box": [238, 40, 362, 154], "anim": "rankup", "o": "50% 100%"}]},
     "motive": {"fx": "shine", "layers": [{"box": [130, 60, 470, 173], "anim": "key", "o": "12% 50%"}]},
     "wordsmith": {"fx": "shine", "layers": [{"box": b, "anim": "flip", "i": i} for i, b in enumerate([[100, 57, 204, 164], [203, 46, 304, 150], [303, 56, 403, 160], [402, 43, 505, 149]])]},
