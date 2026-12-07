@@ -798,14 +798,16 @@ export default async function play(root, game) {
     const W = BW + 16, Hh = BH + 16, c0 = RECTS[0], cb = RECTS.find((r) => r[4] === "bottom");
     const L = (c0[0] + c0[2] + 8) / W, T = (c0[1] + c0[3] + 8) / Hh, Bt = (cb[1] + 8) / Hh;
     const box = h("div", { class: "cap-pfx", style: { left: L * 100 + "%", right: L * 100 + "%", top: T * 100 + "%", bottom: (1 - Bt) * 100 + "%" } });
-    const tkt = h("div", { class: "cap-tkt" }, h("i", { class: "cap-tkts" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)));
+    // Kevin: an old cash-register tab (rounded shoulders, little point on top), rising straight out of the bottom tiles
+    const tkt = h("div", { class: "cap-tkt" }, h("div", { class: "cap-tktt" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)));
     const kach = h("div", { class: "cap-kach" }, "KA-CHING!");
     box.append(tkt, kach); boardEl.append(box); boardEl.classList.add("pfx-on");
-    const br = box.getBoundingClientRect(), tw = Math.min(br.width * .6, br.height * 1.1), th = tw / 2;
-    tkt.style.setProperty("--u", tw / 500 + "px"); kach.style.setProperty("--u", tw / 500 + "px");
-    const rise = br.height / 2 + th / 2 + 12;
+    const br = box.getBoundingClientRect(), tw = Math.min(br.width * .6, br.height * 1.1), u = tw / 500;
+    tkt.style.setProperty("--u", u + "px"); kach.style.setProperty("--u", u + "px");
+    tkt.style.height = Math.min(430 * u, br.height * .8) + "px";
+    const down = "translate(-50%, 110%)", up = "translate(-50%, 0)";
     sfx("capTicket");
-    tkt.animate([{ transform: `translate(-50%, calc(-50% + ${rise}px))` }, { transform: "translate(-50%, -50%)" }], { duration: 480, easing: "cubic-bezier(.3,1.55,.6,1)", fill: "forwards" });
+    tkt.animate([{ transform: down }, { transform: up }], { duration: 480, easing: "cubic-bezier(.3,1.4,.6,1)", fill: "forwards" });
     kach.animate([{ opacity: 0, transform: "translate(-50%, 0)" }, { opacity: 1, offset: .2 }, { opacity: 0, transform: "translate(-50%, -30px)" }], { duration: 900, delay: 350, fill: "both" });
     await wait(700);
     // the Payday tile flashes and the notes fly from it to the badge
@@ -843,7 +845,7 @@ export default async function play(root, game) {
         { transform: "perspective(400px) rotateY(720deg) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" }], { duration: 1400, easing: "cubic-bezier(.4,0,.2,1)" });
     }
     await wait(1500);
-    tkt.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(-50%, calc(-50% + ${rise}px))` }], { duration: 450, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+    tkt.animate([{ transform: up }, { transform: down }], { duration: 450, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     await wait(480); box.remove(); boardEl.classList.remove("pfx-on");
     if (life.alive) zoomOn(p);
   }
