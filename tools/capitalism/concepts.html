@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Cormorant+Garamond:wght@600;700&family=Prata&family=Tenor+Sans&family=Raleway:wght@300;800&family=League+Gothic&family=Michroma&family=Rozha+One&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400;600&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Cormorant+Garamond:wght@600;700&family=Prata&family=Tenor+Sans&family=Raleway:wght@300;800&family=League+Gothic&family=Michroma&family=Rozha+One&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -544,11 +544,97 @@ function logos6() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L6).map(([k, [n, t, rec, art]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="300" viewBox="-140 -150 280 300">${art()}${word6()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+
+/* ================= LOGOS v7 (Kevin 2026-12-07): gold buildings stacking up + CAPITALI$M ================= */
+// windows are cut out (evenodd) so the felt shows through, like the other flat hub logos
+const rr = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+function bld(x, top, w, base, o = {}) { // building: body + floor slits or window grid
+  let d = rr(x, top, w, base - top); const inset = o.inset ?? Math.max(6, w * .18), step = o.step ?? 12, gap = o.gap ?? 5;
+  if (o.cols) { const cw = (w - inset * 2 - (o.cols - 1) * 5) / o.cols; for (let y = top + (o.pad ?? 10); y + gap <= base - 8; y += step) for (let c = 0; c < o.cols; c++) d += rr(x + inset + c * (cw + 5), y, cw, gap); }
+  else if (!o.plain) for (let y = top + (o.pad ?? 10); y + 4 <= base - 8; y += step) d += rr(x + inset, y, w - inset * 2, 4);
+  return d; }
+const spire = (cx, top, h = 22) => `M${cx - 1.8} ${top - h}h3.6v${h}h-3.6Z`;
+const G7 = (d, f = "url(#gd)") => `<path d="${d}" fill="${f}" fill-rule="evenodd"/>`;
+const L7 = {
+  rise: ["Rising skyline", "Four towers climbing left to right like a profit chart, the last with a spire.", true, () => G7([[-86, 6], [-42, -22], [2, -52], [46, -84]].map(([x, t]) => bld(x, t, 38, 46)).join("") + spire(65, -84))],
+  stack: ["Stacked high", "Buildings piled on top of each other, each a bit off-centre. Teetering greed.", false, () => {
+    const B = [[-74, 148, 30, 6], [-50, 108, 30, 4], [-34, 74, 32, 3], [-20, 42, 32, 2]]; let y = 46, d = "";
+    B.forEach(([, w, h, cols], i) => { const x = -w / 2 + [0, 7, -5, 3][i]; d += bld(x, y - h, w, y, { cols, pad: 8, step: 11, gap: 5, inset: 8 }); y -= h + 4; }); return G7(d + spire(3, y + 4, 20)); }],
+  pyramid: ["Building pyramid", "Six little blocks stacked 3-2-1 like gold bars, with a tower on top.", false, () => {
+    let d = ""; const w = 52, h = 34, g = 6; [[3, 46], [2, 46 - h - g], [1, 46 - 2 * (h + g)]].forEach(([n, base], r) => { for (let i = 0; i < n; i++) { const x = -(n * w + (n - 1) * g) / 2 + i * (w + g); d += r === 2 ? bld(x + 8, base - h - 22, w - 16, base, { cols: 2, pad: 8, step: 10, inset: 7 }) : bld(x, base - h, w, base, { cols: 3, pad: 8, step: 11, inset: 7 }); } });
+    return G7(d + spire(0, 46 - 2 * (h + g) - h - 22, 18)); }],
+  dollar: ["$ on top", "Three towers, the tallest crowned with a $ instead of a spire.", false, () => G7(bld(-74, -8, 40, 46, { cols: 2 }) + bld(-26, -58, 52, 46, { cols: 3 }) + bld(34, -26, 40, 46, { cols: 2 })) + `<text x="0" y="-66" text-anchor="middle" font-family="Federo" font-size="46" fill="url(#gd)">$</text>`],
+  outline: ["Outline skyline", "The rising skyline as a gold line drawing, light like the current ticket.", false, () => `<g fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linejoin="round">${[[-86, 6], [-42, -22], [2, -52], [46, -84]].map(([x, t]) => `<path d="${rr(x, t, 38, 46 - t)}"/>${Array.from({ length: Math.floor((46 - t - 16) / 12) }, (_, k) => `<path d="M${x + 10} ${t + 12 + k * 12}h18" stroke="#e2c07f"/>`).join("")}`).join("")}<path d="M65 -84v-22" stroke="#e2c07f"/></g>`],
+  cluster: ["Skyline cluster", "Towers stacked in two layers, the back row in paler gold. Flat, no 3D.", false, () => G7(bld(-80, -30, 36, 46, { plain: 1 }) + bld(-30, -86, 34, 46, { plain: 1 }) + bld(30, -56, 40, 46, { plain: 1 }) + spire(-13, -86, 18), "#a8875a") + G7(bld(-100, 0, 44, 46, { cols: 2 }) + bld(-50, -40, 46, 46, { cols: 2 }) + bld(4, -18, 40, 46, { cols: 2 }) + bld(52, 8, 46, 46, { cols: 2 }))],
+};
+const word7 = (f = "Federo", o = {}) => `<text x="0" y="${o.y ?? 100}" text-anchor="middle" font-family="${f}" font-weight="${o.w || 400}" font-size="${o.s || 40}" fill="url(#gd)" ${o.ls ? `letter-spacing="${o.ls}"` : ""} textLength="${o.len || 252}" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`;
+const F7 = [["Federo", {}, "Federo (current)"], ["Tenor Sans", { s: 38 }, "Tenor Sans"], ["Josefin Sans", { w: 600, s: 38 }, "Josefin Sans"], ["Open Sans", { w: 600, s: 38 }, "Open Sans (house font)"]];
+function logos7() {
+  const R = ["A", "K", "Q", "J", "A", "K"], SU = ["♦", "♠", "♥", "♣", "♥", "♦"];
+  const ic = Q.get("ic") || "rise";
+  return `<div class="felt money sheet"><h1>Capitalism · gold buildings</h1><div class="sub">Six flat gold building icons with CAPITALI$M in Federo (the S is a $ again).</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L7).map(([k, [n, t, rec, art]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 -6)">${art()}</g>${word7()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div>
+</div></div>`;
+}
+
+/* ================= LOGOS v8 (Kevin 2026-12-07): spire tower with slanted side wings (his reference) ================= */
+const SPIRE = (k = 1, b = 46) => { const p = [[14, 38 + 46 - b], [10, -44], [10, -72], [6, -78], [6, -98], [3, -102], [3, -116], [1, -118], [1, -144]]; // [halfwidth, y] from base up
+  const R = [[14, b]].concat([[14, -66], [10, -73], [10, -96], [6, -102], [6, -116], [3, -120], [3, -128], [1, -130], [1, -152]]).map(([x, y]) => [x * k, y]);
+  return "M" + R.map(([x, y]) => `${-x} ${y}`).join(" L") + " L" + R.reverse().map(([x, y]) => `${x} ${y}`).join(" L") + "Z"; };
+const WING = (x0, w, hi, lo, b = 46, side = 1) => side < 0 ? `M${x0} ${b}V${lo}L${x0 + w} ${hi}V${b}Z` : `M${x0} ${b}V${hi}L${x0 + w} ${lo}V${b}Z`;
+const tower8 = (o = {}) => { const k = o.k || 1, g = o.gap ?? 6, w = o.ww ?? 17, sx = 14 * k + g;
+  return SPIRE(k) + WING(-sx - w, w, o.hi ?? -46, o.lo ?? -30, 46, -1) + WING(sx, w, o.hi ?? -46, o.lo ?? -30, 46, 1); };
+const word8 = (y = 104) => `<text x="0" y="${y}" text-anchor="middle" font-family="Federo" font-size="40" fill="url(#gd)" textLength="252" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`;
+const L8 = {
+  spire: ["The spire", "Your reference: tall stepped tower with a needle spire and two slanted wings.", true, () => `<path d="${tower8()}" fill="url(#gd)"/>`],
+  floors: ["Stacked floors", "Same tower cut into floors, so it looks built up level by level.", false, () => `<mask id="m8f" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400"><rect x="-200" y="-200" width="400" height="400" fill="#fff"/>${[32, 18, 4, -10, -24, -38, -52, -80, -108].map((y) => `<rect x="-60" y="${y}" width="120" height="3.2" fill="#000"/>`).join("")}</mask><path d="${tower8()}" fill="url(#gd)" mask="url(#m8f)"/>`],
+  cascade: ["Cascade", "Two wings each side, stepping up to the spire like a growing pile.", false, () => `<path d="${SPIRE() + WING(-37, 16, -46, -32, 46, -1) + WING(21, 16, -46, -32, 46, 1) + WING(-58, 15, -18, -6, 46, -1) + WING(43, 15, -18, -6, 46, 1)}" fill="url(#gd)"/>`],
+  chunky: ["Chunky", "Shorter and wider so it reads better small on the hub card.", false, () => `<g transform="translate(0 -6) scale(1.12 .92) translate(0 4)"><path d="${tower8({ k: 1.25, ww: 20, gap: 6 })}" fill="url(#gd)"/></g>`],
+  line: ["Outline", "The spire as a gold line drawing, light like the current ticket logo.", false, () => `<path d="${tower8()}" fill="none" stroke="#e2c07f" stroke-width="2.4" stroke-linejoin="round"/>`],
+  side: ["Side by side", "Spire to the left of the word, for a wide version (header, landing pages).", false, () => `<g transform="translate(-104 54) scale(.5)"><path d="${tower8()}" fill="url(#gd)"/></g><text x="22" y="44" text-anchor="middle" font-family="Federo" font-size="34" fill="url(#gd)" textLength="196" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`, true],
+};
+function logos8() {
+  const R = ["A", "K", "Q", "J", "A", "K"], SU = ["♦", "♠", "♥", "♣", "♥", "♦"];
+  return `<div class="felt money sheet"><h1>Capitalism · the spire</h1><div class="sub">Built from your sketch: one tall gold tower with slanted wings, CAPITALI$M in Federo.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L8).map(([k, [n, t, rec, art, noword]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="320" viewBox="-140 -160 280 320">${art()}${k === "side" ? "" : word8()}</svg></div></div><div class="nm ${rec && k !== "side" ? "rec" : ""}">${i + 1} · ${n}${rec && k !== "side" ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
+/* ================= LOGOS v9 (Kevin 2026-12-07): outline spire, wider, shorter middle tower ================= */
+// k = tower width scale, h = height scale (from the base), wings: list of [width, inner top, outer top] from the tower outwards
+function spire9(k, h, wings, gap = 6) {
+  const Y = (y) => 46 - (46 - y) * h;
+  const R = [[14, 46], [14, -66], [10, -73], [10, -96], [6, -102], [6, -116], [3, -120], [3, -128], [1, -130], [1, -152]].map(([x, y], i) => [i > 7 ? x : x * k, Y(y)]);
+  let d = "M" + R.map(([x, y]) => `${-x} ${y}`).join(" L") + " L" + R.slice().reverse().map(([x, y]) => `${x} ${y}`).join(" L") + "Z";
+  let x = 14 * k + gap; wings.forEach(([w, hi, lo]) => { d += WING(-x - w, w, Y(hi), Y(lo), 46, -1) + WING(x, w, Y(hi), Y(lo), 46, 1); x += w + gap; });
+  return d; }
+const L9 = [
+  ["Wider", "Tower a third wider and 20% shorter, wings wider to match.", true, () => spire9(1.35, .8, [[24, -46, -30]])],
+  ["Wider still", "Tower half as wide again and a quarter shorter, broad wings.", false, () => spire9(1.55, .74, [[28, -46, -28]])],
+  ["Widest", "Low and broad: short tower, big wings.", false, () => spire9(1.7, .64, [[34, -50, -28]], 7)],
+  ["Two wings", "Wider tower with two wings each side stepping down.", false, () => spire9(1.35, .78, [[20, -46, -32], [18, -20, -8]])],
+  ["Three wings", "Spreads out to the width of the word.", false, () => spire9(1.3, .74, [[17, -48, -36], [16, -26, -16], [15, -6, 4]], 5)],
+  ["Wide + windows", "Like 1, with a few floor lines in the wings so they read as buildings.", false, () => spire9(1.35, .8, [[24, -46, -30]]), true],
+];
+function logos9() {
+  const R = ["A", "K", "Q", "J", "A", "K"], SU = ["♦", "♠", "♥", "♣", "♥", "♦"];
+  const ln = (d) => `<path d="${d}" fill="none" stroke="#e2c07f" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const win = () => { const x0 = 14 * 1.35 + 6; let o = ""; for (let y = -12; y <= 34; y += 12) o += `<path d="M${-x0 - 18} ${y}h12M${x0 + 6} ${y}h12" stroke="#e2c07f" stroke-width="2.4"/>`; return o; };
+  return `<div class="felt money sheet"><h1>Capitalism · outline spire, wider</h1><div class="sub">The outline version, wider with a shorter middle tower. CAPITALI$M in Federo.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${L9.map(([n, t, rec, art, w], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="320" viewBox="-140 -160 280 320"><g transform="translate(0 8)">${ln(art())}${w ? win() : ""}</g>${word8()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
 /* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
 function finalLogo() {
   const art = `<svg width="280" height="300" viewBox="-140 -150 280 300">${L6.outline[3]()}${word6()}</svg>`;
   if (Q.get("export")) return `<div class="logo" style="width:560px;height:600px;display:grid;place-items:center"><div style="transform:scale(2)">${art}</div></div>`;
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face"><div class="idx tl">Q<i>♥</i></div><div class="idx br">Q<i>♥</i></div>${art}</div></div><div style="background:#0d0c0d;border-radius:16px;padding:20px">${art}</div></div>`;
+}
+
+/* FINAL logo v2 (Kevin 2026-12-07): outline spire, two wings, shapes filled black, Federo CAPITALI$M. ?v=final2 (&export=1) */
+function finalLogo2() {
+  const art = `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 66) scale(.76) translate(0 -66)"><path d="${spire9(1.35, .78, [[20, -46, -32], [18, -20, -8]])}" fill="#000" stroke="#e2c07f" stroke-width="3.4" stroke-linejoin="round"/></g>${word8(98)}</svg>`;
+  if (Q.get("export")) return `<div class="logo" style="width:840px;height:900px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
+  return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
 }
 
 let html = defs;
@@ -559,7 +645,11 @@ if (V === "logos4") html += logos4();
 if (V === "type") html += typeSheet();
 if (V === "logos5") html += logos5();
 if (V === "logos6") html += logos6();
+if (V === "logos7") html += logos7();
+if (V === "logos8") html += logos8();
+if (V === "logos9") html += logos9();
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
+if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
