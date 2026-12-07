@@ -49,7 +49,7 @@ const PEOPLE = ['Kevin','Sarah','Tom','Mia','Josh','Ella'];
 async function centre(p, v, q, n) {
   const k = n === 'home' ? 4 : 6;
   const mk = (svg, w) => `<svg viewBox="0 0 ${W} ${H + 8}" width="${w}" height="${(H + 8) * w / W}" style="overflow:visible">${svg}</svg>`;
-  await p.evaluate(async ({ top, k, people }) => {
+  await p.evaluate(async ({ top, under, k, people }) => {
     document.querySelectorAll('.plq2,#plq2css,.plq2chip').forEach(e => e.remove());
     const s = document.createElement('style'); s.id = 'plq2css';
     s.textContent = `.plq2{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
@@ -66,12 +66,17 @@ async function centre(p, v, q, n) {
     chips.forEach(c => c.classList.remove('drop'));
     const half = Math.ceil(chips.length / 2), cw = window.innerWidth * .083;
     chips.forEach((c, i) => { const right = i >= half, j = right ? i - half : half - 1 - i;
-      const x = right ? 800 + 168 + j * (cw + 14) : 800 - 168 - cw - j * (cw + 14);
+      const x = right ? 800 + 250 + j * (cw + 14) : 800 - 200 - cw - j * (cw + 14);
       Object.assign(c.style, { position: 'fixed', left: x + 'px', bottom: (18 + (j % 2) * 10) + 'px' }); });
+    // table chips along the bottom edge pushed further into the corners
+    document.querySelectorAll('.felt-deco .pchip').forEach(c => { const r = c.getBoundingClientRect(); if (r.top > 700) { const l = parseFloat(c.style.left); c.style.left = (r.left < 800 ? l - 5 : l + 5) + 'vw'; c.style.top = (parseFloat(c.style.top) + 2) + 'vh'; } });
+    const u = document.createElement('div'); u.className = 'plq2'; u.innerHTML = under; document.body.append(u);
+    const uw = u.getBoundingClientRect().width;
+    Object.assign(u.style, { left: (800 - uw / 2 + 70) + 'px', bottom: '-62px', transform: 'rotate(9deg)' });
     const d = document.createElement('div'); d.className = 'plq2'; d.innerHTML = top; document.body.append(d);
     const w = d.getBoundingClientRect().width;
     Object.assign(d.style, { left: (800 - w / 2) + 'px', bottom: '10px', transform: 'rotate(-2deg)' });
-  }, { top: mk(C[v].top(q), 266), k, people: PEOPLE });
+  }, { top: mk(C[v].top(q), 266), under: mk(C[v].under(), 266), k, people: PEOPLE });
   await p.waitForTimeout(500);
   await p.screenshot({ path: `/tmp/plq/out/centre-${v}-${n}.png` });
 }
