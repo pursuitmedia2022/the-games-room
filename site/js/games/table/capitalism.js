@@ -321,13 +321,15 @@ export default async function play(root, game) {
       if (set.some((i) => S.own[i].pledged)) continue;
       for (const i of set) { const o = S.own[i], c = floorCost(SPACES[i].price); if (o.floors < 4) out.push({ id: `up:${i}`, label: `${o.floors === 3 ? "Tower on" : "Floor on"} ${SPACES[i].name} · ${money(c)}`, cost: c, i, kind: "up", disabled: st.cash < c }); }
     }
+    // Kevin (My Empire): sell a floor back to the bank for half what it cost
+    for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; if (s.kind === "st" && o.floors > 0) out.push({ id: `down:${i}`, label: `Sell ${o.floors === 4 ? "the tower" : "a floor"} on ${s.name} · +${money(floorCost(s.price) / 2)}`, i, kind: "down" }); }
     for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; if (o.pledged) { const c = Math.round(s.price * .55); out.push({ id: `back:${i}`, label: `Buy back ${s.name} · ${money(c)}`, cost: c, i, kind: "back", disabled: st.cash < c }); } }
     for (const i of owned(p)) { const o = S.own[i], s = SPACES[i]; const dev = s.kind === "st" && inDistrict(s.d).some((j) => S.own[j] && S.own[j].floors); if (!o.pledged && !dev) out.push({ id: `pledge:${i}`, label: `Pledge ${s.name} · +${money(s.price / 2)}`, i, kind: "pledge" }); }
     if (st.tips.includes("takeover")) for (const i of Object.keys(S.own).map(Number)) { const o = S.own[i], s = SPACES[i]; if (o.by !== p.id && s.kind === "st" && !o.floors && !o.pledged && !P(byId(o.by)).out) { const c = Math.round(s.price * 1.5); out.push({ id: `take:${i}`, label: `Take over ${s.name} from ${byId(o.by).name} · ${money(c)}`, cost: c, i, kind: "take", disabled: st.cash < c }); } }
     if (alive().some((q) => q !== p && (tradable(q).length || tradable(p).length))) out.unshift({ id: "trade:0", label: "Make a trade ⇄", kind: "trade" });
     return out;
   }
-  async function doManage(p, id) {
+  async function doManage(p, id, quick = false) {
     const [k, v] = id.split(":"), i = Number(v), s = SPACES[i], st = P(p), o = S.own[i];
     if (k === "trade") { await runTrade(p); redraw(p); return; }
     if (k === "up" && o && o.by === p.id && o.floors < 4) {
@@ -336,7 +338,10 @@ export default async function play(root, game) {
       else { const c = floorCost(s.price); if (st.cash < c) return; st.cash -= c; say(`${B(p.name)} gentrified ${B(s.name)}. The tenants are thrilled.`); }
       roast("gentrify", p, { street: s.name }, .4, `${p.name} · ${o.floors === 3 ? "a tower" : "a luxury floor"} on ${s.name}`);
       o.floors++; sfx(o.floors === 4 ? "capTower" : "capStamp");
-      showCards([deedSvg(i, { rentOn: o.floors, own: o })], o.floors === 4 ? `A tower rises on ${s.name}` : `${s.name} now has ${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`, s.name);
+      if (!quick) showCards([deedSvg(i, { rentOn: o.floors, own: o })], o.floors === 4 ? `A tower rises on ${s.name}` : `${s.name} now has ${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`, s.name);
+    } else if (k === "down" && o && o.by === p.id && o.floors > 0) {
+      const back = floorCost(s.price) / 2; o.floors--; st.cash += back; sfx("capCoins");
+      say(`${B(p.name)} sold ${o.floors === 3 ? "the tower" : "a floor"} on ${B(s.name)} back to the bank for ${money(back)}.`);
     } else if (k === "back" && o && o.pledged) { const c = Math.round(s.price * .55); if (st.cash < c) return; st.cash -= c; o.pledged = false; sfx("capStamp"); say(`${B(p.name)} bought back ${B(s.name)} from the bank.`); }
     else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); roast("pledge", p, { street: s.name }, .6, `${p.name} · pledged ${s.name}`); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
     else if (k === "take" && o && o.by !== p.id) {
@@ -345,7 +350,69 @@ export default async function play(root, game) {
       say(`${B("Hostile takeover!")} ${B(p.name)} buys ${B(s.name)} off ${B(from.name)} for ${money(c)}. No refusing.`);
       showCards([tipSvg("takeover"), deedSvg(i)], `${p.name} takes ${s.name}`, s.name);
     }
-    redraw(p); await wait(900 * PACE);
+    redraw(p); await wait((quick ? 250 : 900) * PACE);
+  }
+  /* ---------- MY EMPIRE (Kevin 2026-12-07, concept C "statement"): tap your black card on your turn. A full page with
+     the Federo title + a vault whose handle turns, one line per property (floors, rent, value, buttons) and your black
+     card with cash + net worth in the auction font. Phones: grouped by district on one flat see-through black. ---------- */
+  const VAULT = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="17" y="17" width="66" height="66" rx="6" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/><rect x="2" y="26" width="6" height="14" rx="2" fill="currentColor"/><rect x="2" y="60" width="6" height="14" rx="2" fill="currentColor"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
+  function empirePage(p) {
+    let done = null, tab = null;
+    const pick = (id) => { if (done) { const d = done; done = null; d(id); } };
+    const el = h("div", { class: "cap-ev cap-emp" });
+    const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    el.style.setProperty("--top", top + "px");
+    el.classList.toggle("ph", window.innerWidth <= 1100);
+    const rentNow = (i) => { const o = S.own[i], s = SPACES[i]; if (o.pledged) return 0; if (s.kind === "big") return BIG_RENT[BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length]; const r = rents(s.price)[o.floors]; return o.floors === 0 && hasSet(p, s.d) ? r * 2 : r; };
+    const value = (i) => { const o = S.own[i], s = SPACES[i]; return (o.pledged ? s.price / 2 : s.price) + (s.kind === "st" ? o.floors * floorCost(s.price) : 0); };
+    const colr = (i) => SPACES[i].kind === "big" ? "#e2c07f" : DISTRICTS[SPACES[i].d].c;
+    const dname = (i) => SPACES[i].kind === "big" ? "Big Industry" : DISTRICTS[SPACES[i].d].n;
+    const pips = (i) => { const o = S.own[i];
+      if (o.pledged) return h("span", { class: "cap-etag red" }, "Pledged");
+      if (SPACES[i].kind === "big") return h("span", { class: "cap-etag" }, "Big");
+      return h("span", { class: "cap-pips", style: { "--c": colr(i) } }, [0, 1, 2].map((k) => h("i", { class: k < o.floors ? "on" : "" })), h("i", { class: "t" + (o.floors === 4 ? " on" : "") })); };
+    const SHORT = { up: (o) => (S.own[o.i].floors === 3 ? "Tower" : "+ Floor"), down: (o) => (S.own[o.i].floors === 4 ? "Sell tower" : "Sell floor"), pledge: () => "Pledge", back: () => "Buy back" };
+    const btn = (o) => h("button", { class: "cap-ebtn" + (o.kind === "up" || o.kind === "back" ? " main" : ""), disabled: !!o.disabled || p.remote, onclick: () => pick(o.id) },
+      SHORT[o.kind] ? SHORT[o.kind](o) : o.label, o.kind === "pledge" || o.kind === "down" ? h("span", {}, " · +" + money(o.kind === "down" ? floorCost(SPACES[o.i].price) / 2 : SPACES[o.i].price / 2)) : o.cost ? h("span", {}, " · " + money(o.cost)) : null);
+    function draw() {
+      const opts = manageOptions(p), mine = owned(p).sort((a, b) => a - b), ph = el.classList.contains("ph");
+      const by = (i) => opts.filter((o) => o.i === i && o.kind !== "take");
+      const title = h("div", { class: "cap-etitle" }, h("div", { class: "cap-etw" }, h("span", { class: "cap-evh", html: VAULT }), h("span", {}, "MY EMPIRE")), h("div", { class: "cap-esub" }, "Statement · Bank of Greedwich"));
+      const card = h("div", { class: "cap-ecard" }, h("div", { class: "cap-ecardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)), h("i", { class: "cap-emv" }),
+        h("div", { class: "cap-ecash" }, h("div", {}, h("small", {}, "Cash"), h("b", {}, money(P(p).cash))), h("div", {}, h("small", {}, "Net worth"), h("b", { class: "nw" }, money(worth(p))))),
+        h("div", { class: "cap-ecardnm" }, p.name));
+      const line = (i) => h("div", { class: "cap-eline" + (S.own[i].pledged ? " pl" : ""), style: { "--c": colr(i) } }, h("i", { class: "cap-estrip" }),
+        h("div", { class: "cap-ename" }, h("b", {}, SPACES[i].name), ph ? h("div", { class: "cap-emeta" }, pips(i), h("span", {}, "Rent ", h("b", {}, money(rentNow(i))))) : h("small", {}, dname(i))),
+        ...(ph ? [] : [h("div", {}, pips(i)), h("div", { class: "cap-eamt" }, money(rentNow(i))), h("div", { class: "cap-eval" }, money(value(i)))]),
+        h("div", { class: "cap-ebtns" }, by(i).map(btn)));
+      let list;
+      if (!mine.length) list = h("div", { class: "cap-epanel cap-eempty" }, "No property yet. Buy something.");
+      else if (!ph) list = h("div", { class: "cap-epanel" }, h("div", { class: "cap-ehead" }, h("span"), h("span", {}, "Property"), h("span", {}, "Floors"), h("span", {}, "Rent"), h("span", {}, "Value"), h("span")), mine.map(line));
+      else {
+        // phones (Kevin picked layout 5): tabs, so you only see the buttons for what you want to do
+        const TABS = [["build", "Build", ["up"]], ["cash", "Raise cash", ["down", "pledge"]], ["back", "Buy back", ["back"]]];
+        const has = (t) => opts.some((o) => t[2].includes(o.kind));
+        if (!tab || !has(TABS.find((t) => t[0] === tab))) tab = (TABS.find(has) || TABS[1])[0];
+        const T = TABS.find((t) => t[0] === tab);
+        const rows = mine.filter((i) => opts.some((o) => o.i === i && T[2].includes(o.kind)));
+        const EMPTY = { build: "Own a whole district (with nothing pledged) to build.", cash: "Nothing to sell or pledge.", back: "Nothing pledged." };
+        list = h("div", { class: "cap-egroups" },
+          h("div", { class: "cap-etabs" }, TABS.map((t) => h("button", { class: t[0] === tab ? "on" : "", disabled: !has(t), onclick: () => { tab = t[0]; draw(); } }, t[1]))),
+          h("div", { class: "cap-epanel" }, rows.length ? rows.map((i) => h("div", { class: "cap-eline" + (S.own[i].pledged ? " pl" : ""), style: { "--c": colr(i) } }, h("i", { class: "cap-estrip" }),
+            h("div", { class: "cap-ename" }, h("b", {}, SPACES[i].name), h("div", { class: "cap-emeta" }, pips(i), h("span", {}, "Rent ", h("b", {}, money(rentNow(i)))))),
+            h("div", { class: "cap-ebtns" }, opts.filter((o) => o.i === i && T[2].includes(o.kind)).map(btn)))) : h("div", { class: "cap-eempty" }, EMPTY[tab]))); }
+      const extra = opts.filter((o) => o.kind === "take" || o.kind === "trade");
+      const foot = h("div", { class: "cap-efoot" }, extra.map((o) => h("button", { class: "btn tg-btn mq", disabled: p.remote, onclick: () => pick(o.id) }, o.label)),
+        p.remote ? acts : h("button", { class: "btn tg-btn mq alt", onclick: () => pick("done") }, "Done"));
+      const totals = h("div", { class: "cap-etot" }, [["Cash", money(P(p).cash)], ["Property", money(worth(p) - P(p).cash)], ["Net worth", money(worth(p))]].map(([a, b]) => h("div", {}, h("span", {}, a), h("b", {}, b))));
+      el.replaceChildren(h("div", { class: "cap-egrid" }, title, h("div", { class: "cap-eleft" }, list), h("div", { class: "cap-eright" }, card, ph ? null : totals, foot)));
+    }
+    draw(); document.body.append(el);
+    return {
+      draw,
+      pick: () => new Promise((res) => { done = res; }),
+      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-emp")) side.insertBefore(acts, side.children[1]); },
+    };
   }
   // CPU housekeeping before rolling: buy back, gentrify, take over.
   async function cpuManage(p) {
@@ -976,12 +1043,18 @@ export default async function play(root, game) {
           if (!life.alive) return;
           worthEl.querySelectorAll(".can").forEach((x) => x.classList.remove("can"));
           if (r !== "manage") break;
-          for (let k = 0; k < 20 && life.alive; k++) {
-            const o2 = manageOptions(p);
-            const pickM = await ask(p, "Your empire", [...o2.map((o) => ({ id: o.id, label: o.label, disabled: o.disabled })), { id: "done", label: "Done", style: "alt" }], { step: "manage", opts: o2.map(({ id, label, disabled, kind, i, cost }) => ({ id, label, disabled: !!disabled, kind, i, cost })) });
-            if (!pickM || pickM === "done") break;
-            await doManage(p, pickM);
-          }
+          const pg = empirePage(p);
+          try {
+            for (let k = 0; k < 40 && life.alive; k++) {
+              pg.draw();
+              const o2 = manageOptions(p);
+              // phone players still pick on their phone; the TV shows the page. Local players tap the page itself.
+              const pickM = p.remote ? await ask(p, "Your empire", [...o2.map((o) => ({ id: o.id, label: o.label, disabled: o.disabled })), { id: "done", label: "Done", style: "alt" }], { step: "manage", opts: o2.map(({ id, label, disabled, kind, i, cost }) => ({ id, label, disabled: !!disabled, kind, i, cost })) }) : await pg.pick();
+              if (!pickM || pickM === "done") break;
+              if (pickM.startsWith("trade") || pickM.startsWith("take")) { pg.close(); await doManage(p, pickM); break; }
+              await doManage(p, pickM, true);
+            }
+          } finally { pg.close(); }
         }
       }
       if (!life.alive) return;
