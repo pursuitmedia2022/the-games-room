@@ -812,3 +812,4 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .cap-emp.ph .cap-egrid { padding-top: calc(var(--top) + 14px); }
 .cap-emp::after { display: none !important; }
 .cap-emp::before { position: fixed; }
+.cap-emp::before { height: var(--top); background: rgba(3,14,8,.86); }
