@@ -18,6 +18,8 @@ function labelFor(el) {
   return el.getAttribute("title") || el.getAttribute("aria-label") || "";
 }
 
+const phoneQ = matchMedia("(max-width: 640px)");
+
 export function mobileNav(topbar) {
   const actions = topbar.querySelector(".top-actions");
   const btn = h("button", { type: "button", class: "icon-btn menu-btn", "aria-label": "Menu", "aria-expanded": "false", "aria-controls": "top-actions" });
@@ -29,8 +31,20 @@ export function mobileNav(topbar) {
     btn.setAttribute("aria-expanded", String(open));
     btn.setAttribute("aria-label", open ? "Close menu" : "Menu");
   };
-  const set = (open) => { document.body.classList.toggle("nav-open", open); paint(); };
+  // The rows sit in one gold line box, so the first and last row on show get its rounded top and bottom.
+  const edges = () => {
+    const rows = [...actions.querySelectorAll(".icon-btn, .hdr-close")].filter((el) => el.getClientRects().length);
+    for (const el of actions.querySelectorAll(".mrow-first, .mrow-last")) el.classList.remove("mrow-first", "mrow-last");
+    rows[0]?.classList.add("mrow-first"); rows.at(-1)?.classList.add("mrow-last");
+  };
+  const set = (open) => { document.body.classList.toggle("nav-open", open); paint(); if (open) edges(); };
   btn.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
+  // The menu now covers the screen, so a row that does its job (full screen, cast, leave...) closes it.
+  // Sound flips in place and the room button opens its QR card, so those leave it open.
+  actions.addEventListener("click", (e) => {
+    const row = e.target.closest(".icon-btn, .hdr-close");
+    if (row && !row.matches(".sound-btn, .room-btn") && phoneQ.matches) set(false);
+  });
   // Close it on navigation, Escape, or a tap anywhere outside the header (the room's QR pop-up counts as inside).
   window.addEventListener("hashchange", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) set(false); });

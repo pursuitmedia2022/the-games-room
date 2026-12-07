@@ -13,28 +13,52 @@
   body.ingame .brand .crumb { overflow: hidden; text-overflow: ellipsis; margin-left: 2px; }
   .menu-btn { display: grid; flex: none; order: 2; width: 44px; height: 44px; margin-left: 10px; }
   .menu-btn svg { width: 22px; height: 22px; }
-  body.nav-open .menu-btn { border-color: rgba(212,176,122,.6); color: var(--gold-2); }
+  body.nav-open .menu-btn { color: var(--gold-2); }
   .hdr-badge { order: 3; }
 
-  .top-actions { display: none; position: absolute; top: calc(100% + 8px); right: 14px; z-index: 130; flex-direction: column; align-items: stretch; gap: 2px;
-    width: min(270px, calc(100vw - 28px)); padding: 8px; border-radius: 18px; background: #121214; border: 1px solid rgba(212,176,122,.35); box-shadow: 0 24px 60px rgba(0,0,0,.65); }
-  body.nav-open .top-actions { display: flex; animation: mnav-in .18s ease-out; }
+  /* Kevin 2026-12-07: the menu is the felt "printed" page like Settings, not a black drop-down. It covers the screen
+     with the table felt, MENU printed in wide gold lettering, and the buttons as rows in one gold line box, labels in
+     the rail lettering. The hamburger turns into the X in the same spot; the game name stays in the header. */
+  body.nav-open .topbar { z-index: 520; }
+  body.nav-open .menu-btn, body.nav-open .topbar .brand { position: relative; z-index: 2; }
+  .top-actions { display: none; position: fixed; inset: 0; z-index: 1; overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0;
+    width: auto; padding: 84px 16px calc(28px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none;
+    background: linear-gradient(rgba(0,0,0,var(--felt-dim)), rgba(0,0,0,var(--felt-dim))), var(--felt-noise),
+                radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; }
+  body.nav-open .top-actions { display: flex; animation: mfade .2s both; }
+  .top-actions::before { content: "Menu"; display: block; margin: 0 -.42em 18px 0; text-align: center; font: 700 24px/1 "Open Sans", sans-serif;
+    letter-spacing: .42em; text-transform: uppercase; color: #e2c07f; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .top-actions > * { flex: none; }
   .top-actions .room-menu { width: 100%; }
   .top-actions .icon-btn:not([hidden]), body.ingame .top-actions .hdr-close, body.hubpage .top-actions .hdr-close {
-    display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: 50px; padding: 0 14px; border: 0; border-radius: 12px;
-    background: transparent; color: var(--text); font: 600 1rem/1 "Open Sans", sans-serif; letter-spacing: .02em; text-align: left; }
+    display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; height: 62px; padding: 0 20px; border: 0; border-radius: 0;
+    border-bottom: 1px solid rgba(212,176,122,.25); background: none; box-shadow: none; color: #f3ead6;
+    font: 700 13px/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; text-align: left; }
+  /* The rows sit in one gold line box: the first row opens it, the last closes it. */
+  .top-actions { --box: 1.5px solid rgba(212,176,122,.55); }
+  body .top-actions .icon-btn:not([hidden]), body.ingame .top-actions .hdr-close, body.hubpage .top-actions .hdr-close { border-left: var(--box); border-right: var(--box); }
+  .top-actions .mrow-first { border-top: var(--box) !important; border-top-left-radius: 14px !important; border-top-right-radius: 14px !important; }
+  .top-actions .mrow-last { border-bottom: var(--box) !important; border-bottom-left-radius: 14px !important; border-bottom-right-radius: 14px !important; }
   .top-actions .icon-btn:not(:has(.lbl))::after, .top-actions .hdr-close::after, .top-actions .room-btn.live::after { content: attr(data-label); }
-  .top-actions .icon-btn .lbl { max-width: none; opacity: 1; margin-left: 0; font: inherit; letter-spacing: inherit; text-transform: none; }
+  /* Labels always show (on big screens they are hidden, and a tap left the phone "hovering" the sound row with no words). */
+  body .top-actions .icon-btn .lbl, body .top-actions .icon-btn:is(:hover, :focus-visible, :active) .lbl { display: inline; max-width: none; opacity: 1; margin-left: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; }
   .top-actions .room-btn.live .lbl { display: none; }
-  .top-actions .icon-btn:not(.live), .top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 14px; gap: 14px; }
+  .top-actions .icon-btn:not(.live), .top-actions .icon-btn:not(.live):hover, .top-actions .icon-btn:not(.live):focus-visible { padding: 0 20px; gap: 16px; }
   body:not(.home) .top-actions .logout-btn, body.hubpage .top-actions .logout-btn { display: none; }
   body:not(.home) .top-actions .collection-btn, body.hubpage .top-actions .collection-btn { display: none; }
-  .top-actions .icon-btn svg, .top-actions .hdr-close svg { flex: none; width: 20px; height: 20px; color: var(--gold); }
-  .top-actions .icon-btn:hover, .top-actions .icon-btn:focus-visible, .top-actions .hdr-close:hover, .top-actions .hdr-close:focus-visible,
-  .top-actions .icon-btn:active, .top-actions .hdr-close:active { background: rgba(212,176,122,.12); color: var(--gold-2); outline: none; }
-  .top-actions .sound-btn[aria-pressed="false"] { color: var(--muted); }
+  .top-actions .icon-btn svg, .top-actions .hdr-close svg { flex: none; width: 22px; height: 22px; color: #d4b07a; }
+  .top-actions .icon-btn:hover, .top-actions .hdr-close:hover { background: none; color: #f3ead6; box-shadow: none; }
+  .top-actions .icon-btn:focus-visible, .top-actions .hdr-close:focus-visible,
+  .top-actions .icon-btn:active, .top-actions .hdr-close:active { background: rgba(212,176,122,.10); color: #f6d27a; outline: none; box-shadow: none; }
+  /* Sound: the word SOUND with the Settings on/off switch at the end of the row. */
+  .top-actions .sound-btn .lbl { display: none !important; }
+  .top-actions .sound-btn::after { content: "Sound"; }
+  .top-actions .sound-btn::before { content: ""; order: 3; flex: none; margin-left: auto; width: 52px; height: 30px; border-radius: 15px;
+    background: radial-gradient(circle 11px at calc(100% - 15px) 50%, #14130f 98%, transparent 100%) #d4b07a; }
+  .top-actions .sound-btn[aria-pressed="false"] { color: rgba(243,234,214,.75); }
+  .top-actions .sound-btn[aria-pressed="false"]::before { background: radial-gradient(circle 11px at 15px 50%, #bbb 98%, transparent 100%) rgba(255,255,255,.18); }
   /* The live room button shows its code in the label instead. */
-  .top-actions .room-btn.live { width: 100%; padding: 0 14px; border-color: transparent; }
+  .top-actions .room-btn.live { width: 100%; padding: 0 20px; }
   .top-actions .room-btn .code, .top-actions .room-btn .n { display: none; }
   .room-pop { position: fixed; left: 14px; right: 14px; top: 68px; width: auto; max-height: calc(100vh - 90px); }
 
