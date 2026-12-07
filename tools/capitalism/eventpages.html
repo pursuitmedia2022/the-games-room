@@ -9,7 +9,8 @@
 <script type="module">
 import { h } from "/js/lib/util.js";
 import { chipEl } from "/js/lib/players.js";
-import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "/js/lib/capevents.js";
+import { eventLogo, eventCard, eventDoc, eventStatus, eventBg, setHaven } from "/js/lib/capevents.js";
+if (new URLSearchParams(location.search).get("hv")) setHaven(+new URLSearchParams(location.search).get("hv"));
 import { SCANDALS, TIPS, SPACES, money, scandalSvg, tipSvg } from "/js/lib/capart.js";
 const q = new URLSearchParams(location.search), key = q.get("k") || "payday";
 await document.fonts.load('800 64px "Open Sans"'); await document.fonts.load('400 64px "Oranienbaum"'); await new Promise(r => setTimeout(r, 300)); await document.fonts.load('400 40px "UnifrakturMaguntia"'); await document.fonts.load('700 56px "Old Standard TT"'); await document.fonts.load('italic 400 18px "Old Standard TT"');

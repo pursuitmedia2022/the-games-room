@@ -149,7 +149,7 @@ export const CORNERS = {
   haven: { tr: [["sand", 60, 30, 0, .7], ["star", 90, 70, 20, .6]], bl: [["sand", 120, 70, 0, 1.1], ["shades", 150, 90, -18, .9], ["star", 60, 190, -10, .55]], br: [["sand", 170, 90, 0, 1.4], ["flop", 120, 150, 24, .85], ["flop2", 220, 120, 8, .85], ["drink", 330, 110, -8, .85]] },
   hall: { tl: [["plan", 60, 20, -14, .9]], tr: [["plan", 120, 40, 18, 1]], bl: [["brown", 110, 60, 12, 1], ["plan", 40, 150, -30, .9]], br: [["brown", 140, 80, -16, 1.05], ["brown", 230, 40, 8, .95], ["plan", 60, 170, 30, .9]] },
   jail: { tr: [["rc", 80, 60, 24, .9], ["rc", 150, 30, -10, .85]], bl: [["rc", 70, 90, -20, .95], ["rc", 150, 60, 14, .9], ["rc", 40, 200, 70, .85]], br: [["rc", 80, 100, 18, 1], ["rc", 170, 70, -26, .95], ["rc", 250, 40, 6, .9]] },
-  tax: { tr: [["tx", 90, 60, 18, .8]], bl: [["tx", 90, 80, -14, .85], ["stamp", 210, 60, -20, .6]], br: [["tx", 110, 110, 12, .9], ["tx", 220, 70, -8, .85], ["stamp", 90, 260, 18, .65]] },
+  tax: { tr: [["tx", 90, 60, 18, .8]], bl: [["tx", 90, 80, -14, .85], ["stamp", 96, 92, -24, .5]], br: [["tx", 110, 110, 12, .9], ["tx", 220, 70, -8, .85], ["stamp", 216, 84, 14, .5]] }, // PAID stamps sit ON the letters (Kevin)
   scandal: { tr: [["np", 100, 80, 20, .7]], bl: [["np", 100, 110, -16, .8], ["np", 50, 230, 40, .7]], br: [["np", 130, 130, 14, .8], ["np", 250, 60, -10, .7]] },
   tip: { tr: [["env", 100, 50, 22, .85]], bl: [["env", 100, 70, -16, .9], ["env", 60, 170, 30, .8]], br: [["env", 120, 80, 14, .95], ["env", 230, 50, -12, .85], ["env", 80, 180, -34, .8]] },
 };
@@ -178,4 +178,25 @@ function cornerSvg(key, W, H, which, sc0, cls) {
   return `<svg class="cap-evbg ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${cls === "ph" ? "xMidYMax" : "xMidYMid"} slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
 }
 // TV: a 1600x900 layer, all four corners. Phones: a tall layer, bottom corners only (CSS shows one or the other).
-export const eventBg = (key) => cornerSvg(key, 1600, 900, ["tl", "tr", "bl", "br"], 1, "tv") + cornerSvg(key, 620, 1340, ["bl", "br"], .62, "ph");
+export let HAVEN = 1; export const setHaven = (v) => { HAVEN = v; };
+export const eventBg = (key) => key === "haven" ? havenScene(1600, 900, HAVEN) + havenScene(620, 1340, HAVEN, true) : cornerSvg(key, 1600, 900, ["tl", "tr", "bl", "br"], 1, "tv") + cornerSvg(key, 620, 1340, ["bl", "br"], .62, "ph");
+
+/* ---------- Tax Haven beach (Kevin 2026-12-07): real-looking sand piled in the top corners, thinning onto the felt,
+   and a wave washing up and back along the bottom edge. v: 1 = sand + wave, 2 = + beach things, 3 = rippled dunes.
+   Sand = lit fine grain + soft ripples (SVG turbulence); edge = ragged, blurred mask + loose grains. ---------- */
+export function havenScene(W, H, v = 1, phone = false) {
+  // v1 soft dry sand + wave, v2 + beach things, v3 rippled sand + wave. Art = tools/capitalism/beach.py (webp).
+  const A = "/brand/capitalism/", kind = v === 3 ? "ripple" : "soft", id = "hv" + (phone ? "p" : "t") + v;
+  let body = "";
+  if (!phone) body += `<image href="${A}sand-${kind}-tl.webp" x="0" y="0" width="760" height="470"/><image href="${A}sand-${kind}-tr.webp" x="${W - 860}" y="0" width="860" height="520"/>`;
+  const wy = H - (phone ? 170 : 200), ww = phone ? 1000 : W;
+  body += `<g class="cap-wet"><image href="${A}wet.webp" x="${phone ? -190 : 0}" y="${wy - 40}" width="${ww}" height="240" preserveAspectRatio="none"/></g>
+    <g class="cap-wave"><image href="${A}wave.webp" x="${phone ? -190 : 0}" y="${wy}" width="${ww}" height="240" preserveAspectRatio="none"/></g>`;
+  if (v === 2 && !phone) body += `<defs>${SYM.flop}${SYM.flop2}${SYM.shades}${SYM.star}${SYM.drink}</defs>
+    <use href="#e-flop" width="120" height="240" transform="translate(1440 110) rotate(118) scale(.75) translate(-60 -120)"/><use href="#e-flop2" width="120" height="240" transform="translate(1330 60) rotate(96) scale(.75) translate(-60 -120)"/>
+    <use href="#e-shades" width="260" height="110" transform="translate(150 80) rotate(-14) scale(.8) translate(-130 -55)"/><use href="#e-star" width="120" height="120" transform="translate(330 50) rotate(20) scale(.5) translate(-60 -60)"/>
+    <use href="#e-drink" width="140" height="220" transform="translate(1530 250) rotate(-10) scale(.6) translate(-70 -110)"/>`;
+  if (v === 2 && phone) body += `<defs>${SYM.flop}${SYM.star}</defs><use href="#e-flop" width="120" height="240" transform="translate(70 ${H - 230}) rotate(80) scale(.55) translate(-60 -120)"/><use href="#e-star" width="120" height="120" transform="translate(${W - 60} ${H - 220}) rotate(20) scale(.4) translate(-60 -60)"/>`;
+  void id;
+  return `<svg class="cap-evbg ${phone ? "ph" : "tv"}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${phone ? "xMidYMax" : "xMidYMid"} slice" aria-hidden="true">${body}</svg>`;
+}

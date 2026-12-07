@@ -451,3 +451,10 @@ body:has(.cap-wrap) main { max-width: none !important; }
 /* the felt itself sits on a separate layer so the middle stays the normal board felt */
 .cap-evdim { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 55%, rgba(2,16,9,var(--bgdim1, .45)) 80%); }
 .cap-evx .cap-evbg { opacity: .9; }
+
+/* Tax Haven: the wave washes up the bottom edge and back, the wet sand fades in behind it */
+.cap-wave { animation: capWave 6s ease-in-out infinite; }
+.cap-wet { animation: capWet 6s ease-in-out infinite; }
+@keyframes capWave { 0%, 100% { transform: translateY(90px); } 45% { transform: translateY(0); } 60% { transform: translateY(8px); } }
+@keyframes capWet { 0%, 30% { opacity: .35; transform: translateY(40px); } 55% { opacity: 1; transform: translateY(0); } 100% { opacity: .35; transform: translateY(40px); } }
+.cap-evx-haven .cap-evdim { --bgdim1: .18; } /* let the sand read as sand */
