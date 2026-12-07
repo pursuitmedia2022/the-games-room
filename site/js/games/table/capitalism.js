@@ -307,7 +307,7 @@ export default async function play(root, game) {
     const phoneRoll = extra.step === "turn" && [...acts.querySelectorAll(".tg-btn")].find((b) => b.textContent === "Roll the dice");
     if (phoneRoll) {
       phoneRoll.classList.add("cap-rollbtn");
-      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("small", {}, p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`), h("span", {}, window.innerWidth > 1100 ? "Roll the dice" : "Roll dice")), h("span", { class: "cap-rolld" }));
+      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("span", {}, "Roll the dice")), h("span", { class: "cap-rolld" }));
       phoneRoll.lastChild.innerHTML = dieSvg(5) + dieSvg(6);
       wrapEl.classList.add("cap-asking"); requestAnimationFrame(alignCards);
     }
