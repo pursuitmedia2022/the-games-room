@@ -1,15 +1,29 @@
-// Background music for a game (Kevin 2026-12-07: Capitalism plays "Smug Lounge"). The loops are original pieces made
-// in code (games-room/capitalism/music/src in project files, rendered with the MIT-licensed FluidR3 soundfont), so
-// they are safe to ship. Quiet, loops with no gap, follows the mute button, ducks under event-page sounds and
-// stops when the game is left. Use: const stop = musicStart("capitalism"); ... stop();
+// Background music for a game (Kevin 2026-12-07: Capitalism plays "Smug Lounge", and each event page has its own
+// tune). The loops are original pieces made in code (games-room/capitalism/music/src in project files, rendered with
+// the MIT-licensed FluidR3 soundfont), so they are safe to ship. Quiet, loop with no gap, follow the mute button,
+// and stop when the game is left.
+//   const stop = musicStart("capitalism"); ... stop();   the game's main loop
+//   const done = pageMusic("haven"); ... done();         a page's own tune: the main loop drops back while it plays
 import { audioOut, soundOn } from "./fx.js";
 
+// Kevin 2026-12-07: everything 5% quieter (Smug Lounge .55 -> .52, page tunes .6 -> .57)
+// len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
+const T = (file, beats, bpm, vol = .57) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
 const TRACKS = {
-  // len = the exact loop length in seconds (16 bars at 112 bpm), so encoder padding never adds a gap
-  capitalism: { file: "audio/capitalism-smug-lounge", len: 64 * 60 / 112, vol: 0.55 },
+  capitalism: T("capitalism-smug-lounge", 64, 112, .52),
+  // Capitalism event pages
+  haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
+  audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
+  stealth: T("cap-stealth-tax-tiptoe", 32, 112), divorce: T("cap-divorce-settlement-soap", 32, 64),
+  gazette: T("cap-scandal-gazette-newsreel", 32, 132), tip: T("cap-insider-tip-spy", 32, 132),
+  oil: T("cap-big-oil-hoedown", 32, 124), tobacco: T("cap-big-tobacco-cool-jazz", 32, 96),
+  pharma: T("cap-big-pharma-ask-your-doctor", 32, 104), tech: T("cap-big-tech-keynote", 32, 118),
+  bust: T("cap-bust-funeral-trombone", 16, 60), bidding: T("cap-bidding-war-tango", 32, 116),
+  trade: T("cap-trade-offer-minuet", 24, 116),
 };
 const BUF = {};
-let cur = null; // { a, g, src, level, live, key }
+let cur = null;  // the main loop: { key, level, duck, g, a, src }
+let page = null; // the page tune playing now (same shape)
 
 function load(key, a) {
   const t = TRACKS[key];
@@ -17,35 +31,51 @@ function load(key, a) {
   return (BUF[key + a.sampleRate] ||= fetch(`/${t.file}.${ext}`).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).catch(() => null));
 }
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }
-function target() { return cur ? TRACKS[cur.key].vol * cur.level * (cur.duck ? .3 : 1) : 0; }
-function begin() {
-  if (!cur || cur.src || !soundOn()) return; const x = audioOut(); if (!x) return;
-  const a = x.a, me = cur;
-  if (!me.g) { me.g = a.createGain(); me.g.gain.value = .0001; me.g.connect(x.out); }
-  me.a = a; me.src = "loading";
-  load(me.key, a).then((buf) => {
-    if (cur !== me || !buf) { if (cur === me) me.src = null; return; }
-    const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[me.key].len, buf.duration);
-    s.connect(me.g); s.start(); me.src = s; ramp(me.g, a, target(), 2);
+function level(p) {
+  if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
+  if (p === cur) { if (page) v *= .12; else if (p.duck) v *= .3; }
+  return v;
+}
+function begin(p, fadeIn = 2) {
+  if (!p || p.src || !soundOn()) return; const x = audioOut(); if (!x) return;
+  const a = x.a;
+  if (!p.g) { p.g = a.createGain(); p.g.gain.value = .0001; p.g.connect(x.out); }
+  p.a = a; p.src = "loading";
+  load(p.key, a).then((buf) => {
+    if (p.dead || !buf) { p.src = null; return; }
+    const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
+    s.connect(p.g); s.start(); p.src = s; ramp(p.g, a, level(p), fadeIn);
   });
 }
-function halt(fade = 1.2) {
-  if (!cur || !cur.src) return; const { a, g, src } = cur; cur.src = null;
+function halt(p, fade = 1.2) {
+  if (!p || !p.src) return; const { a, g, src } = p; p.src = null;
   if (src !== "loading") { ramp(g, a, .0001, fade); src.stop(a.currentTime + fade + .1); }
 }
+function relevel(p, s = .8) { if (p && p.g && p.src && p.src !== "loading") ramp(p.g, p.a, level(p), s); }
 
-/** Start a game's music (does nothing for unknown games). Returns stop(). */
-export function musicStart(key, level = 1) {
+/** Start a game's main music (does nothing for unknown games). Returns stop(). */
+export function musicStart(key, lvl = 1) {
   if (!TRACKS[key]) return () => {};
   if (cur && cur.key === key) return stop;
-  stop(); cur = { key, level, duck: false, src: null, g: null };
-  begin(); return stop;
+  stop(); cur = { key, level: lvl, duck: false, src: null, g: null };
+  begin(cur); return stop;
 }
-/** Turn the music down (true) while a page plays its own background sound, then back up (false). */
-export function musicDuck(on) { if (!cur || cur.duck === on) return; cur.duck = on; if (cur.g && cur.src && cur.src !== "loading") ramp(cur.g, cur.a, target(), .8); }
-function stop() { halt(); cur = null; }
+/** Turn the main music down (true) while a page plays its own background sound, then back up (false). */
+export function musicDuck(on) { if (!cur || cur.duck === on) return; cur.duck = on; relevel(cur); }
+/** Play a page's own tune over the main music (which drops right back). A new page tune replaces the last one.
+ *  Returns done(): fades the tune out and brings the main music back (does nothing if another tune took over). */
+export function pageMusic(key, lvl = 1) {
+  if (!TRACKS[key]) return () => {};
+  if (page) { page.dead = true; halt(page, .5); }
+  const me = page = { key, level: lvl, src: null, g: null };
+  begin(me, .4); relevel(cur, .5);
+  return () => { if (page !== me) return; me.dead = true; halt(me, .7); page = null; relevel(cur, 1.2); };
+}
+function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } cur = null; }
 
-window.addEventListener("gamesroom:sound", () => { if (!cur) return; if (soundOn()) begin(); else halt(.3); });
+window.addEventListener("gamesroom:sound", () => {
+  for (const p of [cur, page]) { if (!p) continue; if (soundOn()) begin(p); else halt(p, .3); }
+});
 window.addEventListener("gamesroom:leave", () => stop());
 // Browsers only allow sound after a tap: start it on the first one if it was asked for before that.
-for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => setTimeout(begin, 0), { capture: true });
+for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => setTimeout(() => { begin(cur); begin(page, .4); }, 0), { capture: true });

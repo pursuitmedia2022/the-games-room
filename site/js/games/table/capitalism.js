@@ -13,7 +13,10 @@ import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
-import { musicStart, musicDuck } from "../../lib/music.js";
+import { musicStart, pageMusic } from "../../lib/music.js";
+// each event page plays its own tune (Kevin 2026-12-07); the Bigs get theirs on their For Sale / Rent pages
+const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech" };
+const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
@@ -78,8 +81,9 @@ export default async function play(root, game) {
   const center = h("div", { class: "cap-center" });
   const pieces = h("div", { class: "cap-pieces" });
   // Phones (Kevin): the board stays in the top half, so a camera zooms in on the moving piece (cap-cam) and back out.
-  const cam = h("div", { class: "cap-cam" }, bsvg, pieces);
-  const boardEl = h("div", { class: "cap-board" }, cam, center);
+  // Kevin: the welcome sign / logo in the middle zooms with the board (it's inside the camera, under the pieces)
+  const cam = h("div", { class: "cap-cam" }, bsvg, center, pieces);
+  const boardEl = h("div", { class: "cap-board" }, cam);
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
   const worthEl = h("div", { class: "cap-worth" });
@@ -190,6 +194,30 @@ export default async function play(root, game) {
     if (tok !== roastTok) return;
     r.remove(); center.classList.remove("roasting"); center.style.opacity = "1";
   }
+  /* ---------- tap or click any street / Big on the board to see its deed bigger, in the middle of the board (Kevin
+     2026-12-07: phones, touchscreens, mouse). It shows who owns it and what's built; tap again, tap the card or wait
+     to close it. */
+  let peekEl = null, peekT = 0, peekI = -1;
+  const PEEK_WHO = new URLSearchParams(location.search).get("peekwho") === "1"; // concept: owner line under the deed
+  function closePeek() { clearTimeout(peekT); boardEl.classList.remove("peeking"); if (peekEl) { const e = peekEl; e.classList.add("bye"); setTimeout(() => e.remove(), 250); } peekEl = null; peekI = -1; }
+  function peek(i) {
+    const s = SPACES[i]; if (!s || (s.kind !== "st" && s.kind !== "big")) { closePeek(); return; }
+    if (peekI === i) { closePeek(); return; }
+    closePeek();
+    const o = S.own[i], owner = o && byId(o.by);
+    const row = !o ? -1 : s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
+    const card = h("div", { class: "cap-peekcard" }); card.innerHTML = deedSvg(i, { rentOn: row, own: o });
+    const who = !o ? h("div", { class: "cap-peekwho" }, "For sale · ", h("b", {}, money(s.price)))
+      : h("div", { class: "cap-peekwho", style: { "--c": colorOf(o.by) } }, chipEl(owner), h("span", {}, h("b", {}, owner.name), o.pledged ? " · pledged to the bank" : s.kind === "st" ? ` · ${o.floors === 4 ? "a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : "bare land"}` : ""));
+    // Kevin: the street's logo on the left, its deed beside it, in the board's middle square (the welcome sign steps aside)
+    const lg = hasLogo(s.name) ? logoEl(s.name) : null;
+    peekEl = h("div", { class: "cap-peek" + (boardEl.classList.contains("zoomed") ? " dim" : ""), onclick: closePeek, role: "dialog", "aria-label": s.name },
+      h("div", { class: "cap-peekrow" }, lg, h("div", { class: "cap-peekcol" }, card, PEEK_WHO ? who : null)));
+    boardEl.append(peekEl); boardEl.classList.add("peeking"); peekI = i;
+    peekT = setTimeout(closePeek, 9000);
+  }
+  bsvg.addEventListener("click", (e) => { const g = e.target.closest(".cap-sp"); if (g) peek(Number(g.dataset.i)); else closePeek(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closePeek(); });
   const cleanBanker = () => document.querySelectorAll(".bk-ov").forEach((e) => e.remove());
   window.addEventListener("gamesroom:leave", cleanBanker, { once: true });
   window.addEventListener("hashchange", cleanBanker, { once: true });
@@ -256,7 +284,7 @@ export default async function play(root, game) {
     showCards([], `${p.name} has gone bust`);
     idle(p, "You've gone bust. Watch the others fight over the scraps.");
     roast("bust", p, { owner: to && to !== "pot" ? to.name : "" }, 1, `${p.name} · gone bust`);
-    redraw(); await wait(2800 * PACE);
+    const tune = pageMusic("bust"); redraw(); await wait(2800 * PACE); tune();
     return false;
   }
   const gain = (p, amount) => { P(p).cash += amount; sfx("capKaching"); };
@@ -326,6 +354,7 @@ export default async function play(root, game) {
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
     document.body.append(el);
+    const tune = pageMusic("trade");
     let ringT = 0;
     const ringSvg = (f) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${(201 * f).toFixed(1)} 201" transform="rotate(-90 38 38)"/></svg>`;
     const side = (p, streets, cash, other) => {
@@ -349,7 +378,7 @@ export default async function play(root, game) {
         ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
       },
       async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600 * PACE); },
-      close() { clearInterval(ringT); el.remove(); side0.insertBefore(acts, side0.children[1]); },
+      close() { clearInterval(ringT); tune(); el.remove(); side0.insertBefore(acts, side0.children[1]); },
     };
     api.draw();
     return api;
@@ -510,8 +539,8 @@ export default async function play(root, game) {
     const want = (p) => { const d = s.kind === "st" ? s.d : null; const mineIn = d ? inDistrict(d).filter((j) => S.own[j] && S.own[j].by === p.id).length : BIGS.filter((j) => S.own[j] && S.own[j].by === p.id).length; const v = s.price * (hasSetIf(p, i) && d ? 1.6 : mineIn ? 1.2 : .85) * (.85 + Math.random() * .3); return Math.min(v, cap(p) - 60); };
     const limits = new Map(players.map((p) => [p.id, want(p)]));
     sfx("capGavel");
-    musicDuck(true); const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
-    try { return await bidding(); } finally { hush(); musicDuck(false); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
+    const tune = pageMusic("bidding"); const hush = crowdStart(); // the room chatters for the whole bidding war (Kevin)
+    try { return await bidding(); } finally { hush(); tune(); document.querySelector(".cap-ev")?.remove(); if (!acts.parentNode || acts.closest(".cap-ev") || !side.contains(acts)) side.insertBefore(acts, side.children[1]); }
     async function bidding() {
     const ev = evAuction(i, alive());
     const view = (msg, q = null) => { ev.list(inn, lead, top, q); say(msg); };
@@ -576,6 +605,7 @@ export default async function play(root, game) {
         h("div", { class: "cap-lpwho" }, chipEl(who), h("span", {}, "→"), chipEl(owner)), h("div", { class: "cap-lpsmall" }, "Payable immediately. No excuses.")), stamp));
     }
     const el = h("div", { class: "cap-ev" }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const tune = pageMusic(BIG_TUNE[s.name]);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
     document.body.append(el);
@@ -584,7 +614,7 @@ export default async function play(root, game) {
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     return {
       async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500 * PACE); },
-      close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+      close() { tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
   /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Audit, taxes, Scandal and
@@ -608,12 +638,12 @@ export default async function play(root, game) {
     prop.style.transform = "translateY(110%)";
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     let open = true;
-    musicDuck(true); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
+    const tune = pageMusic(key === "tax" ? (c.space && c.space.pct ? "divorce" : "stealth") : PAGE_TUNE[key]); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     return {
       el, prop,
       cash() { sub.textContent = money(P(who).cash); },
       async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
-      close() { if (!open) return; open = false; hush(); musicDuck(false); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
+      close() { if (!open) return; open = false; hush(); tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
   // a money change as a stamp: +$100K green, -$150K red
@@ -784,12 +814,10 @@ export default async function play(root, game) {
     const pl = worthEl.querySelector(`.cap-pl[data-pid="${p.id}"]`), chip = pl?.querySelector(".pchip");
     if (pl) { const plus = h("div", { class: "cap-plus" }, "+" + money(PAYDAY)); pl.append(plus); setTimeout(() => plus.remove(), 2600); }
     if (chip && life.alive) {
-      sfx("capLaugh");
+      // Kevin: no laugh (sound or "mwah ha ha" text), the chip just spins
       chip.animate([{ transform: "perspective(400px) rotateY(0) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" },
         { transform: "perspective(400px) rotateY(360deg) scale(1.18) translateY(-6%)", filter: "drop-shadow(0 0 14px #f6dc9c)", offset: .5 },
         { transform: "perspective(400px) rotateY(720deg) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" }], { duration: 1400, easing: "cubic-bezier(.4,0,.2,1)" });
-      const ha = h("div", { class: "cap-ha" }, ...["MWAH", "HA", "HA", "HA!"].map((w, j) => h("span", { style: { animationDelay: j * .22 + "s" } }, w)));
-      pl.append(ha); setTimeout(() => ha.remove(), 2400);
     }
     await wait(1500);
     tkt.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(-50%, calc(-50% + ${rise}px))` }], { duration: 450, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
@@ -799,7 +827,7 @@ export default async function play(root, game) {
   async function moveTo(p, dest) {
     const st = P(p);
     if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350 * PACE); }
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(380); sfx("capStep"); await wait(120); if (st.pos === 0) await paydayFx(p); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(380); sfx("capStep"); await wait(120); if (st.pos === 0) { const tune = pageMusic("payday"); try { await paydayFx(p); } finally { tune(); } } }
     if (phoneCam()) { await wait(650 * PACE); zoomOut(); await wait(300 * PACE); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.

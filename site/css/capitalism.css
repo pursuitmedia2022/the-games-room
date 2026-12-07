@@ -300,7 +300,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .cap-stack .cap-board, .cap-land .cap-board { overflow: hidden; border-radius: 8px; }
 .cap-center { transition: opacity .3s; }
-.cap-board.zoomed .cap-center { opacity: 0; }
 .cap-stack .cap-side { max-height: var(--sideh, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 .cap-stack .cap-acts .tg-actions { overflow: visible; }
 .cap-board.cam-on { overflow: hidden; border-radius: 8px; }
@@ -513,7 +512,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-rot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bk-rot .hat { transform-box: fill-box; transform-origin: 30% 100%; }
 .bw { display: inline-block; animation: bkUp .45s cubic-bezier(.2,.8,.2,1) both; }
-.bk-line { color: #f3ead8; font-weight: 800; line-height: 1.16; margin: 0 0 .3em; }
+.bk-line { color: #f3ead8; font-weight: 700; line-height: 1.16; margin: 0 0 .3em; }
 .bk-sig { font-family: "Mr Dafoe", cursive; color: #d4b07a; display: inline-block; padding-right: 10px; line-height: 1.1; align-self: flex-start; }
 .bk-ov { position: fixed; inset: var(--top, 0px) 0 0; z-index: 70; overflow: hidden; font-family: "Open Sans", sans-serif; }
 .bk-ov.bye { opacity: 0; transition: opacity .4s; }
@@ -541,7 +540,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-card { left: 670px; top: 190px; width: 800px; }
 .bk-kick { display: flex; align-items: center; gap: 18px; color: #d4b07a; letter-spacing: .35em; font-size: 26px; font-weight: 700; }
 .bk-dots { display: flex; gap: 8px; margin-left: auto; } .bk-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #d4b07a; } .bk-dots i.on { background: #d4b07a; }
-.bk-card h1 { color: #f3ead8; font-weight: 800; font-size: 58px; line-height: 1.12; margin: 22px 0; }
+.bk-card h1 { color: #f3ead8; font-weight: 700; font-size: 58px; line-height: 1.12; margin: 22px 0; }
 .bk-card p { color: #f3ead8; opacity: .7; font-size: 25px; margin: 0; }
 .bk-card .bk-sig { font-size: 56px; margin-top: 22px; }
 .bk-con, .bk-shk { position: absolute; inset: 0; }
@@ -579,3 +578,33 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-stage.tall .bk-card { left: 70px; top: 640px; width: 760px; }
 .bk-stage.tall .bk-paper { left: 20px; top: 260px; width: 860px; }
 .bk-stage.tall .bk-conbk { left: 600px; top: 1020px; }
+
+/* Tap / click a street or Big on the board: its deed, bigger, in the middle of the board (Kevin) */
+.cap-bsvg .cap-sp { cursor: pointer; }
+.cap-peek { position: absolute; left: 13.5%; right: 13.5%; top: 17%; bottom: 17%; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; border-radius: 12px; cursor: pointer; animation: capPeekIn .28s cubic-bezier(.3,1.4,.6,1) both; }
+.cap-peek.bye { animation: capPeekOut .25s ease-in both; }
+@keyframes capPeekIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes capPeekOut { to { opacity: 0; transform: scale(.92); } }
+.cap-peekcard { height: 76%; }
+.cap-peekcard svg { height: 100%; width: auto; display: block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+.cap-peekwho { display: flex; align-items: center; gap: 10px; font: 600 clamp(12px, calc(var(--bh) * .026), 20px) "Open Sans", sans-serif; color: #f7f3ea; }
+.cap-peekwho b { color: #f6dc9c; }
+.cap-peekwho .pchip { width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); min-width: 22px; min-height: 22px; }
+.cap-peekwho .pchip svg { width: 100%; height: 100%; display: block; }
+.cap-stack .cap-peek, .cap-land .cap-peek { left: 9%; right: 9%; top: 11%; bottom: 11%; }
+.cap-peek.dim { background: rgba(3,22,12,.95); box-shadow: 0 0 0 1px rgba(226,192,127,.35); }
+.cap-board.peeking .cap-center { opacity: 0 !important; }
+.cap-peekrow { display: flex; align-items: center; justify-content: center; gap: 5%; width: 94%; height: 86%; }
+.cap-peekrow .cap-logo { width: 48%; height: auto; max-height: 60%; animation: none; }
+.cap-peekrow .cap-logo svg { width: 100%; height: auto; max-height: 100%; }
+.cap-peekcol { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; }
+.cap-peekcol .cap-peekcard { height: 88%; }
+.cap-stack .cap-peekrow .cap-logo { display: none; } /* Kevin: phones just get the deed */
+/* Kevin: every gold button in the side column is the same height, tall enough for one or two lines; phones get one
+   button per row */
+.cap-side > .cap-acts .tg-btn { height: 66px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; padding-top: 0; padding-bottom: 0; }
+.cap-land .cap-side > .cap-acts .tg-btn { height: 54px; }
+.cap-stack .cap-side > .cap-acts .tg-actions { grid-template-columns: 1fr; }
+.cap-stack .cap-side > .cap-acts .tg-actions > .tg-btn { grid-column: 1 / -1; height: 54px; font-size: 13px; padding: 0 14px; }
+.cap-side > .cap-acts { flex-shrink: 0; } /* never squashed: the column scrolls (phones) or the list scrolls (TV), nothing overlaps */
+.cap-stack .cap-side > * { flex-shrink: 0; }

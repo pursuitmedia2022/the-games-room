@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Oranienbaum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<!-- Player panel concepts (Kevin 2026-12-07). Copy into site/ as _capp.html. ?c=1..6 one panel, none = sheet -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#04190e;font-family:"Open Sans",sans-serif;color:#f7f3ea}
+.sheet{display:grid;grid-template-columns:repeat(3,420px);gap:28px;padding:34px;background:radial-gradient(ellipse 90% 80% at 50% 30%,#1d6e47 0%,#0e4429 45%,#031b0f 100%);width:max-content}
+.cell h2{margin:0 0 4px;font:800 22px "Open Sans";color:#f6dc9c;letter-spacing:.02em}.cell p.d{margin:0 0 14px;font:600 14px "Open Sans";opacity:.75;min-height:38px}
+.pn{width:420px;height:640px;padding:22px 18px;border-radius:14px;background:rgba(0,0,0,.18);position:relative;overflow:hidden}
+.gold{color:#e2c07f}.lbl{font:800 15px "Open Sans";letter-spacing:.32em;color:#e2c07f}
+.chip{display:inline-block;flex:none}.chip svg{width:100%;height:100%;display:block}
+.cap{display:flex;align-items:center;gap:14px;padding:8px 20px 8px 8px;border:2px solid rgba(226,192,127,.8);border-radius:99px;background:rgba(14,14,16,.55)}
+.cap.on{border-color:#f6dc9c;box-shadow:0 0 22px rgba(246,220,156,.45)}
+.nm{font:700 22px "Open Sans";color:#f7f3ea;white-space:nowrap}.cash{font:700 20px "Open Sans";color:#f6dc9c}
+.dots{display:flex;gap:5px;align-items:center}.dots i{display:block;width:20px;height:11px;border-radius:3px}
+.dice{display:flex;gap:10px}.dice svg{display:block}
+.row{display:flex;align-items:center;justify-content:space-between}
+.sm .nm{font-size:18px}.sm .cash{font-size:16px}
+</style></head><body><div id="root"></div>
+<script type="module">
+import { chipEl } from "/js/lib/players.js";
+import { dieSvg, DISTRICTS } from "/js/lib/capart.js";
+const P = [
+  { name: "Kelsi", color: "--p4", icon: "fedora", cash: "$1,150K", own: [["cool", "Vape Street"], ["bill", "Ego Spire"]], worth: 1530 },
+  { name: "Tiffany Trustfund", color: "--p6", icon: "fedora", cash: "$1,400K", own: [["cool", "Gentrified Mews"], ["cool", "Artisan Toast Yard"]], worth: 1640 },
+  { name: "Rex Leverage", color: "--p7", icon: "hammer", cash: "$1,340K", own: [["strip", "Velvet Rope Row"]], worth: 1480 },
+];
+const cur = P[1], next = [P[2], P[0]];
+const chip = (p, s) => { const e = chipEl(p); e.className = "chip"; e.style.width = e.style.height = s + "px"; return e.outerHTML; };
+const dots = (p, w = 20) => `<span class="dots">${p.own.map(([d]) => `<i style="background:${DISTRICTS[d].c};width:${w}px"></i>`).join("")}</span>`;
+const dice = (s = 46) => `<span class="dice">${dieSvg(5, s)}${dieSvg(2, s)}</span>`;
+const capsule = (p, s = 72, on = false, cls = "") => `<div class="cap ${cls}${on ? " on" : ""}">${chip(p, s)}<div><div class="nm">${p.name}</div><div class="row" style="gap:10px;justify-content:flex-start"><span class="cash">${p.cash}</span>${dots(p)}</div></div></div>`;
+const C = {
+  1: ["1  Whose turn moves to the top", "Your idea: the player whose go it is slides up into a big card with the dice. Everyone else waits below in turn order.",
+    `<div style="border:2px solid #f6dc9c;border-radius:22px;padding:16px 18px;background:rgba(14,14,16,.6);box-shadow:0 0 26px rgba(246,220,156,.35)">
+      <div class="lbl" style="margin-bottom:12px">TIFFANY'S TURN</div>
+      <div style="display:flex;align-items:center;gap:16px">${chip(cur, 104)}<div><div class="nm" style="font-size:25px">${cur.name}</div><div class="cash" style="font-size:24px;margin:2px 0 8px">${cur.cash}</div>${dots(cur, 26)}</div></div>
+      <div class="row" style="margin-top:16px;border-top:1px solid rgba(226,192,127,.35);padding-top:14px"><span class="lbl" style="font-size:13px">ROLLED 7</span>${dice(44)}</div></div>
+     <div class="lbl" style="font-size:12px;margin:26px 0 12px;opacity:.8">UP NEXT</div>
+     <div style="display:grid;gap:12px">${next.map((p) => capsule(p, 56, false, "sm")).join("")}</div>`],
+  2: ["2  Spotlight", "Whose turn gets the spotlight, with their streets listed by name. Everyone else sits in a row of chips.",
+    `<div class="row"><span class="lbl">TIFFANY ROLLED</span>${dice(44)}</div>
+     <div style="margin-top:18px;border:2px solid #f6dc9c;border-radius:18px;padding:18px;background:rgba(14,14,16,.6)">
+      <div style="display:flex;align-items:center;gap:16px">${chip(cur, 92)}<div><div class="nm" style="font-size:24px">${cur.name}</div><div class="cash" style="font-size:24px">${cur.cash}</div></div></div>
+      <div style="display:grid;gap:7px;margin-top:16px">${cur.own.map(([d, n]) => `<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden"><i style="width:10px;height:30px;background:${DISTRICTS[d].c}"></i><span style="font:700 15px 'Open Sans'">${n}</span></div>`).join("")}</div></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px">${next.map((p) => `<div style="text-align:center">${chip(p, 64)}<div class="nm" style="font-size:16px;margin-top:6px">${p.name.split(" ")[0]}</div><div class="cash" style="font-size:15px">${p.cash}</div><div style="display:flex;justify-content:center;margin-top:5px">${dots(p, 16)}</div></div>`).join("")}</div>`],
+  3: ["3  Rich list", "Players ranked by net worth with a crown on the richest. Whose turn it is glows, with the dice inside their badge.",
+    `<div class="lbl" style="margin-bottom:16px">THE RICH LIST</div><div style="display:grid;gap:14px">${[...P].sort((a, b) => b.worth - a.worth).map((p, i) => `<div style="display:flex;align-items:center;gap:12px"><span style="font:34px Oranienbaum;color:#f6dc9c;width:26px;text-align:center">${i + 1}</span><div style="flex:1;position:relative">${i === 0 ? `<svg style="position:absolute;left:18px;top:-17px;z-index:2" width="34" height="22" viewBox="0 0 34 22"><path d="M2 20 L4 5 L11 12 L17 2 L23 12 L30 5 L32 20 Z" fill="#f6dc9c" stroke="#1a130a" stroke-width="1.5"/></svg>` : ""}${p === cur ? `<div class="cap on" style="flex-direction:column;align-items:stretch;border-radius:28px;padding:10px 14px 12px 10px"><div style="display:flex;gap:12px;align-items:center">${chip(p, 64)}<div><div class="nm" style="font-size:19px">${p.name}</div><div class="row" style="gap:8px;justify-content:flex-start"><span class="cash" style="font-size:17px">${p.cash}</span>${dots(p, 16)}</div></div></div><div class="row" style="margin:10px 0 0 6px"><span class="lbl" style="font-size:12px">ROLLED 7</span>${dice(34)}</div></div>` : `<div class="cap sm">${chip(p, 54)}<div><div class="nm">${p.name}</div><div class="row" style="gap:8px;justify-content:flex-start"><span class="cash">${p.cash}</span>${dots(p, 16)}</div></div></div>`}</div></div>`).join("")}</div>`],
+  4: ["4  Turn queue", "A row of chips shows the order of play, biggest first. Under it is a card for whoever is rolling.",
+    `<div class="lbl" style="font-size:12px;margin-bottom:12px">ORDER OF PLAY</div>
+     <div style="display:flex;align-items:center;gap:12px">${chip(cur, 96)}<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2 L13 9 L4 16" fill="none" stroke="#e2c07f" stroke-width="2.5"/></svg>${chip(P[2], 64)}<svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 2 L13 9 L4 16" fill="none" stroke="#e2c07f" stroke-width="2.5" opacity=".6"/></svg>${chip(P[0], 50)}</div>
+     <div style="margin-top:20px;border:2px solid #f6dc9c;border-radius:18px;padding:16px 18px;background:rgba(14,14,16,.6)"><div class="nm" style="font-size:25px">${cur.name}</div><div class="row" style="margin-top:4px"><span class="cash" style="font-size:24px">${cur.cash}</span>${dots(cur, 24)}</div><div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(226,192,127,.35)"><span class="lbl" style="font-size:13px">ROLLED 7</span>${dice(42)}</div></div>
+     <div style="display:grid;gap:10px;margin-top:24px">${next.map((p) => `<div class="row" style="padding:8px 4px;border-bottom:1px solid rgba(226,192,127,.25)"><span style="display:flex;align-items:center;gap:10px">${chip(p, 34)}<span class="nm" style="font-size:17px">${p.name}</span></span><span class="cash" style="font-size:16px">${p.cash}</span></div>`).join("")}</div>`],
+  5: ["5  Dice in the badge", "Today's badges, but whose turn it is moves to the top and the dice sit inside their badge. Nothing floats above.",
+    `<div style="display:grid;gap:14px">${[cur, ...next].map((p) => p === cur ? `<div class="cap on" style="border-radius:30px;flex-wrap:wrap;padding:10px 16px 12px 10px">${chip(p, 76)}<div style="flex:1"><div class="nm">${p.name}</div><div class="row" style="gap:10px;justify-content:flex-start"><span class="cash">${p.cash}</span>${dots(p)}</div></div><div class="row" style="width:100%;margin:8px 0 0 8px"><span class="lbl" style="font-size:13px">ROLLED 7</span>${dice(40)}</div></div>` : capsule(p, 72)).join("")}</div>`],
+  6: ["6  Black cards", "Each player is a black credit card. Whose turn it is sits on top of the pile, and the others peek out behind.",
+    `<div class="row"><span class="lbl">TIFFANY ROLLED</span>${dice(44)}</div>
+     <div style="position:relative;height:470px;margin-top:26px">${[P[0], P[2], cur].map((p, i) => { const top = i === 2; return `<div style="position:absolute;left:${top ? 0 : 14 - i * 0}px;right:${top ? 0 : 14}px;top:${top ? 120 : i * 56}px;height:236px;border-radius:18px;background:linear-gradient(135deg,#1b1b1f,#0a0a0c 60%,#16161a);border:1.5px solid ${top ? "#f6dc9c" : "rgba(226,192,127,.55)"};box-shadow:0 10px 26px rgba(0,0,0,.6)${top ? ",0 0 24px rgba(246,220,156,.3)" : ""};padding:16px 20px;transform:rotate(${top ? 0 : (i ? 2 : -2.5)}deg)">
+        ${top ? `<div class="row"><span style="font:800 12px 'Open Sans';letter-spacing:.3em;color:#e2c07f">GREEDWICH BLACK</span>${chip(p, 54)}</div>` : `<div class="row" style="margin-top:-4px"><span style="display:flex;align-items:center;gap:10px">${chip(p, 30)}<span style="font:700 14px 'Open Sans';letter-spacing:.1em;text-transform:uppercase">${p.name}</span></span><span class="cash" style="font-size:16px">${p.cash}</span></div>`}
+        ${top ? `<div style="width:46px;height:34px;border-radius:6px;background:linear-gradient(135deg,#f6dc9c,#b08a45);margin-top:12px"></div><div style="font:34px Oranienbaum;color:#f7f3ea;margin-top:12px">${p.cash}</div><div class="row" style="margin-top:8px"><span style="font:700 17px 'Open Sans';letter-spacing:.12em;text-transform:uppercase">${p.name}</span>${dots(p, 18)}</div>` : ""}</div>`; }).join("")}</div>`],
+};
+const one = new URLSearchParams(location.search).get("c");
+const keys = one ? [one] : Object.keys(C);
+document.getElementById("root").innerHTML = `<div class="sheet" style="${one ? "grid-template-columns:420px" : ""}">${keys.map((k) => `<div class="cell"><h2>${C[k][0]}</h2><p class="d">${C[k][1]}</p><div class="pn">${C[k][2]}</div></div>`).join("")}</div>`;
+await document.fonts.ready; document.body.dataset.ready = 1;
+</script></body></html>
