@@ -61,6 +61,15 @@ class HostRoom extends EventTarget {
   }
 }
 
+// The address phones should use to join. The TV and Windows apps (and anyone on the old workers.dev address)
+// still load the old host, but the join text and QR code always show the public domain. Rooms live in the same
+// worker either way, so a room opened on the old host is joinable from the new one. Local dev keeps its own host.
+export const PUBLIC_HOST = "www.thegamesroom.online";
+export function joinHost() {
+  return /(^|\.)workers\.dev$|^(www\.)?thegamesroom\.online$/.test(location.hostname) ? PUBLIC_HOST : location.host;
+}
+export const joinOrigin = () => (joinHost() === PUBLIC_HOST ? `https://${PUBLIC_HOST}` : location.origin);
+
 export const party = {
   room: null,
   /** Players in the room who are connected right now. */
@@ -74,7 +83,7 @@ export const party = {
     return this.room;
   },
   stop() { if (this.room) this.room.close(); this.room = null; window.dispatchEvent(new Event("party:change")); },
-  joinUrl() { return `${location.origin}/play?code=${this.room ? this.room.code : ""}`; },
+  joinUrl() { return `${joinOrigin()}/play?code=${this.room ? this.room.code : ""}`; },
 };
 
 /** Is the server there? (It isn't when the site is served as plain static files.) */
