@@ -180,6 +180,23 @@ if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
 const LOBBY = ".intro-grid, .fr-setup";
 let lobbyObs = null;
+// Kevin 2026-12-07: a lobby never scrolls on a TV or computer. Zoom the lobby down until its bottom sits above the screen edge.
+function fitLobby() {
+  const g = app.querySelector(".intro-grid.globby");
+  if (!g) return;
+  // Logos load after the lobby is drawn and change its height, so fit again once each one arrives.
+  for (const img of g.querySelectorAll("img")) if (!img.complete && !img._fit) { img._fit = 1; img.addEventListener("load", () => requestAnimationFrame(fitLobby), { once: true }); }
+  if (!g._fit) { g._fit = 1; document.fonts?.ready.then(() => requestAnimationFrame(fitLobby)); setTimeout(fitLobby, 900); }
+  g.style.zoom = "";
+  if (innerWidth < 901 || innerHeight < 561) return;
+  for (let i = 0; i < 3; i++) {
+    const z = parseFloat(g.style.zoom) || 1, r = g.getBoundingClientRect();
+    const room = innerHeight - 24 - r.top;
+    if (r.height <= room + 1) break;
+    g.style.zoom = Math.max(0.5, (z * room) / r.height).toFixed(3);
+  }
+}
+addEventListener("resize", () => requestAnimationFrame(fitLobby));
 function lobbySound() {
   lobbyObs?.disconnect();
   const check = () => {
@@ -188,6 +205,7 @@ function lobbySound() {
     // Lobbies sit on the felt too, with the chips and corner lines (not the table print).
     if (on) tableDeco();
     document.body.classList.toggle("globby", on);
+    if (on) requestAnimationFrame(fitLobby);
   };
   lobbyObs = new MutationObserver(check);
   lobbyObs.observe(app, { childList: true, subtree: true });

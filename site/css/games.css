@@ -95,7 +95,9 @@ button.die:focus-visible svg { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6
 .age-gate { min-height: calc(100vh - 140px); display: grid; place-items: center; padding: 20px; position: relative; z-index: 2; }
 .age-gate .lbox { max-width: 760px; display: grid; justify-items: center; text-align: center; gap: 16px; padding: 40px; border: 1.5px solid rgba(212,176,122,.45); border-radius: 16px; background: rgba(0,0,0,.35); }
 .age-gate h2 { margin: 0; font-size: 2rem; }
-.age-gate .age-logo { width: min(440px, 70vw); }
+.age-gate .age-logo { width: min(440px, 70vw, 42vh); }
+html body:has(.age-gate) main { padding-bottom: 0; }
+.age-gate { min-height: calc(100vh - 160px); }
 .age-gate .btn-row { justify-content: center; align-items: center; gap: 18px; }
 
 /* ---------------- phone hands ---------------- */
