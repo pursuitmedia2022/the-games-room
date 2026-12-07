@@ -167,7 +167,9 @@ body.has-rail main .round-line.on-rail .verdict { margin: 0; font: var(--rail-fo
 body.has-rail main .round-line.on-rail .verdict-row { display: none; }
 .grail-next { pointer-events: auto; z-index: 2; position: absolute; right: 5.5vw; bottom: 28%; transform: translateY(40%); }
 body.tablegame .grail-next { bottom: 22%; }
-.grail-next .btn-row { margin: 0; } .grail-next .btn-row .btn { font-size: clamp(12px,1vw,18px); padding: .8em 1.8em; white-space: nowrap; }
+.grail-next .btn-row { margin: 0; } .grail-next .btn-row .btn { white-space: nowrap; }
+/* Kevin 2026-12-07: Next / Final scores on the rail = the lobby Start gold bar (rail lettering, same height, width from its words). */
+.grail-next .btn-row .btn.mq { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; }
 body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
 body.has-rail .rung .sc { letter-spacing: .08em; }
 body.has-rail main .round-line { margin-bottom: 4px; }
