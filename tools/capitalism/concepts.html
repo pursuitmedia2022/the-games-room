@@ -797,6 +797,12 @@ function logos19() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${F.map(([n, o, b]) => `<div class="cell" style="padding:12px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="460" height="256" viewBox="-120 -18 240 134">${coinsSmall(.62, b)}${W14(58, 214, 46, { sx: 1, ...o })}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div></div>`;
 }
 
+/* FINAL logo v5 (Kevin 2026-12-07): small metallic wobbly coin stacks (.62) over Josefin Sans Bold CAPITALI$M, base 35 (a touch more gap). ?v=final5 (&export=1) */
+function finalLogo5() {
+  const art = `<svg width="240" height="134" viewBox="-120 -18 240 134">${coinsSmall(.62, 35)}${W14(58, 214, 46, { sx: 1, f: "Josefin Sans", wt: 700 })}</svg>`;
+  if (Q.get("export")) return `<div class="logo" style="width:840px;height:480px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
+  return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`; }
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -822,6 +828,7 @@ if (V === "final4") { html += finalLogo4(); if (Q.get("export")) document.body.s
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final3") { html += finalLogo3(); if (Q.get("export")) document.body.style.background = "transparent"; }
+if (V === "final5") { html += finalLogo5(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
