@@ -133,6 +133,9 @@ export function bankerIntro({ signers = [], target = null, onBanker = () => {} }
   const ox = wr.left + wr.width / 2 - sr.left, oy = wr.top + wr.height / 2 - (sr.top);
   sign.style.left = tcx - ox + "px"; sign.style.top = tcy - oy + "px"; sign.style.transformOrigin = `${ox}px ${oy}px`;
   if (target && target.tcy != null) { const r2 = st.getBoundingClientRect(); st.style.marginTop = (target.tcy - top) - (r2.top - top + r2.height / 2) - 0 + "px"; }
+  // Kevin (phones): the whole sign (two lines + tagline) is centred on the screen while it flies, not just its first word
+  let blockOff = 0;
+  if (target && target.wrap) { const s2 = sign.getBoundingClientRect(), w2 = sw.getBoundingClientRect(); blockOff = (s2.top + s2.height / 2) - (w2.top + w2.height / 2); }
   const vb = el.querySelector("#bkvb"), vf = el.querySelector("#bkvf");
   const NE = [...vb.children].map((e) => ({ el: e, hl: e.children[0], hr: e.children[1], sl: e.children[0].children[2], sr: e.children[1].children[2] }));
   const ns = Math.max(.55, Math.min(1.1, Math.min(W / 1600, H / 900) * 1.05));
@@ -160,7 +163,7 @@ export function bankerIntro({ signers = [], target = null, onBanker = () => {} }
       const want = z > -150 ? vf : vb; if (E.el.parentNode !== want) want.appendChild(E.el);
     });
     const a = ease((t - T.sign) / 2.6), b = io((t - T.land) / 1.3), big = Math.min(2.15, W * .9 / tw);
-    const sc = (0.35 + 0.65 * a) * big * (1 - b) + b, dx = (W / 2 - tcx) * (1 - b), dy = (H / 2 - tcy + 20) * (1 - b);
+    const sc = (0.35 + 0.65 * a) * big * (1 - b) + b, dx = (W / 2 - tcx) * (1 - b), dy = (H / 2 - tcy + (blockOff ? -blockOff * sc : 20)) * (1 - b);
     sign.style.transform = `translate(${dx}px,${dy}px) scale(${sc})`;
     sign.style.opacity = Math.min(1, Math.max(0, (t - T.sign) / .8)) * (t > 7.9 ? Math.max(0, 1 - (t - 7.9) / .3) : 1);
     if (t >= T.end) return finish();

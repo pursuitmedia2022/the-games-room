@@ -962,7 +962,7 @@ body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
 body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 /* Kevin 2026-12-07 (phone, upright): props 5% smaller, property card a little bigger */
 @media (max-width: 700px) and (orientation: portrait) {
-  .cap-lpsale { scale: .57; } .cap-pad { scale: .59; } .cap-lpbill { scale: .55; } .cap-eddoc { scale: .59; }
+  .cap-lpsale { scale: .513; } .cap-pad { scale: .531; } .cap-lpbill { scale: .495; } .cap-eddoc { scale: .531; } /* Kevin: 10% smaller again */
   .cap-evdeed { width: calc(262 * var(--s)); }
 }
 .cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) auto; }
@@ -1020,7 +1020,7 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 /* Kevin 2026-12-07 (phone): more room between the street logo and the property card; on the rent page the owner's card
    sits over the bottom of the property card instead of under it */
 @media (max-width: 700px) and (orientation: portrait) {
-  .cap-ev .cap-evdeed { margin-top: 28px; }
+  .cap-ev .cap-evdeed { margin-top: 14px; }
   .cap-ev .cap-evright > .cap-evarrow + .cap-evp { position: relative; z-index: 4; margin-top: -72px; box-shadow: 0 -6px 20px rgba(0,0,0,.65); }
 }
 /* Kevin: the cards sit in a fixed spot at the TOP of the column; whose turn, the dice and the buttons go to the bottom
@@ -1089,3 +1089,31 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 }
 /* Kevin: on the banker's first-landing pages he starts right off the bottom of the screen and rises into place */
 @keyframes bkSpringFar { 0% { transform: translateY(var(--sh, 900px)); } 60% { transform: translateY(-4%); } 80% { transform: translateY(1.5%); } 100% { transform: none; } }
+/* Kevin: on phones MY EMPIRE + its sub line are centred at the top, above the card */
+.cap-emp.ph .cap-etitle { text-align: center; }
+.cap-emp.ph .cap-etw { justify-content: center; }
+.cap-emp.ph .cap-esub { margin: 8px 0 0; text-align: center; }
+/* Kevin: no darker band behind the header on phones (event pages, My Empire): the header sits on the same felt as the board */
+@media (max-width: 700px), (max-height: 500px) {
+  .cap-ev::before, .cap-emp::before { display: none; }
+}
+/* Kevin picked concept B for the pay pages on phones: one TRANSFER card at the bottom (payer chip -> amount -> owner chip,
+   balances under each, updated when it's PAID); fonts as in the concept (Kevin). TV keeps the two bank cards. */
+.cap-xfer { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev.cap-evxf .cap-evright > .cap-evp, .cap-ev.cap-evxf .cap-evright > .cap-evarrow { display: none !important; }
+  .cap-ev.cap-evxf .cap-xfer { display: block; position: fixed; left: 4%; right: 4%; bottom: 0; z-index: 6; box-sizing: border-box; padding: 12px 16px 22px;
+    border: 1.5px solid #f6dc9c; border-bottom: 0; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b);
+    box-shadow: 0 -4px 12px rgba(0,0,0,.45), 0 0 8px rgba(246,220,156,.14); color: #f7f3ea; font-family: "Open Sans", sans-serif; }
+  .cap-xbr { font: 800 9px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; text-align: center; margin-bottom: 10px; }
+  .cap-xrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .cap-xwho { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .cap-xwho > .pchip { width: 40px; height: 40px; } .cap-xwho > .pchip svg { width: 100%; height: 100%; display: block; }
+  .cap-xnm { font: 700 13px "Open Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-xbal { font: 400 17px/1 "Oranienbaum", serif; color: #cfc6b2; }
+  .cap-xmid { text-align: center; }
+  .cap-xamt { font: 400 30px/1 "Oranienbaum", serif; color: #ff8d8d; }
+  .cap-xarr { color: #e2c07f; font-size: 22px; line-height: 1.1; }
+  .cap-xlbl { font: 700 8px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; }
+  .cap-ev.cap-evxf .cap-lpbill { bottom: 150px !important; }
+}

@@ -743,7 +743,16 @@ export default async function play(root, game) {
         h("div", { class: "cap-lpamt" }, money(amount)), h("div", { class: "cap-lprule" }),
         h("div", { class: "cap-lpwho" }, chipEl(who), h("span", {}, "→"), chipEl(owner)), h("div", { class: "cap-lpsmall" }, "Payable immediately. No excuses.")), stamp));
     }
-    const el = h("div", { class: "cap-ev" + (kind === "rent" ? " cap-evpay" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    // Kevin (phones, pay pages): concept B, one transfer card at the bottom: payer chip -> amount -> owner chip, new balances under
+    let xfer = null, xbal = null;
+    if (kind === "rent" && owner) {
+      const side2 = (p) => { const b = h("div", { class: "cap-xbal" }, money(P(p).cash)); return [h("div", { class: "cap-xwho" }, chipEl(p), h("div", { class: "cap-xnm" }, short(p)), b), b]; };
+      const [a, ab] = side2(who), [c, cb] = side2(owner);
+      xbal = () => { ab.textContent = P(who).out ? "BUST" : money(P(who).cash); cb.textContent = money(P(owner).cash); };
+      xfer = h("div", { class: "cap-xfer" }, h("div", { class: "cap-xbr" }, "GREEDWICH BLACK · TRANSFER"),
+        h("div", { class: "cap-xrow" }, a, h("div", { class: "cap-xmid" }, h("div", { class: "cap-xamt" }, money(amount)), h("div", { class: "cap-xarr" }, "⟶"), h("div", { class: "cap-xlbl" }, "RENT")), c));
+    }
+    const el = h("div", { class: "cap-ev" + (kind === "rent" ? " cap-evpay" : "") + (xfer ? " cap-evxf" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop, ...(xfer ? [xfer] : []));
     const tune = pageMusic(BIG_TUNE[s.name]);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
@@ -752,7 +761,7 @@ export default async function play(root, game) {
     prop.style.transform = "translateY(110%)";
     prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     return {
-      async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500 * PACE); },
+      async stamp(text, cls = "") { if (xbal) xbal(); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500 * PACE); },
       close() { tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
