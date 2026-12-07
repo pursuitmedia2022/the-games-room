@@ -365,6 +365,97 @@ body:has(.cap-wrap) main { max-width: none !important; }
   .cap-lpbill { bottom: 20px; scale: .52; }
 }
 .cap-stack .cap-worth { margin-top: 14px; }
+
+/* Event pages (Kevin 2026-12-06): Payday, Tax Haven, Bribe City Hall, Under Audit, the two taxes, Scandal and
+   Insider Tip. Content lives in js/lib/capevents.js; each prop is .cap-ed-<key>. All sizes are TV units (x --s). */
+.cap-edlogo { height: 100%; width: auto; max-width: 100%; display: block; overflow: visible; }
+.cap-evx .cap-evlogo { height: calc(150 * var(--s)); }
+.cap-eddoc { position: absolute; bottom: 0; transform-origin: 50% 100%; --w: 440; --hh: 470; left: calc(50% - var(--w) / 2 * var(--s) - 20 * var(--s)); width: calc(var(--w) * var(--s)); height: calc(var(--hh) * var(--s)); }
+.cap-edsway { position: absolute; inset: 0; transform-origin: 50% 100%; animation: capSway 3s ease-in-out infinite; }
+.cap-eddoc .cap-lpstamp { top: 50%; }
+.cap-evx .cap-evst { min-width: 0; }
+.cap-ed-slip .cap-lpstamp { top: 76%; }
+.cap-ed-paperish, .cap-ed-cheque, .cap-ed-slip, .cap-ed-file, .cap-ed-paper { background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); box-shadow: 0 22px 30px rgba(0,0,0,.45); color: #1a130a; }
+/* Payday: a cheque */
+.cap-ed-payday { --w: 560; --hh: 330; rotate: -4deg; }
+.cap-ed-cheque { position: absolute; inset: 0 0 calc(50 * var(--s)); border-radius: calc(12 * var(--s)); padding: calc(26 * var(--s)) calc(34 * var(--s)); display: grid; align-content: space-between; border: calc(10 * var(--s)) solid #fbf5e6; outline: 2px solid rgba(95,201,141,.6); outline-offset: calc(-18 * var(--s)); background-image: repeating-linear-gradient(135deg, rgba(95,201,141,.07) 0 6px, transparent 6px 12px), linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); }
+.cap-ed-row { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--s)); font: 700 calc(15 * var(--s)) "Open Sans", sans-serif; letter-spacing: .2em; color: #8a7350; }
+.cap-ed-row b { font-weight: 800; color: #1f8a5e; letter-spacing: .26em; }
+.cap-ed-pay { justify-content: flex-start; border-bottom: 2px dashed rgba(26,19,10,.25); padding-bottom: calc(6 * var(--s)); }
+.cap-ed-pay i { font: 400 calc(48 * var(--s))/1 "Oranienbaum", serif; letter-spacing: 0; color: #1a130a; font-style: normal; }
+.cap-ed-words { font: 600 calc(14 * var(--s))/1.4 "Open Sans", sans-serif; letter-spacing: .04em; max-width: calc(210 * var(--s)); }
+.cap-ed-cheque .cap-lpamt { font-size: calc(72 * var(--s)); }
+.cap-ed-sign { display: flex; justify-content: flex-end; align-items: center; gap: calc(12 * var(--s)); font: 700 calc(11 * var(--s)) "Open Sans", sans-serif; letter-spacing: .24em; color: #8a7350; }
+.cap-ed-sign svg { width: calc(150 * var(--s)); height: calc(38 * var(--s)); }
+/* Tax Haven + taxes: a slip like the Rent Due bill */
+.cap-ed-haven, .cap-ed-tax { --w: 400; --hh: 470; rotate: -4deg; }
+.cap-ed-slip { position: absolute; inset: 0 0 calc(-40 * var(--s)); border-radius: calc(14 * var(--s)) calc(14 * var(--s)) 0 0; display: grid; justify-items: center; align-content: start; padding: calc(34 * var(--s)) calc(36 * var(--s)) 0; gap: calc(8 * var(--s)); text-align: center; }
+.cap-ed-statement .cap-lphd { color: #1f8f93; font-size: calc(28 * var(--s)); }
+.cap-ed-statement::after { content: ""; position: absolute; right: calc(24 * var(--s)); bottom: calc(70 * var(--s)); width: calc(90 * var(--s)); height: calc(90 * var(--s)); border-radius: 50%; border: 3px solid rgba(31,143,147,.25); }
+.cap-ed-demand .cap-lphd { font-size: calc(32 * var(--s)); }
+/* Bribe City Hall: a brown envelope with the amount scrawled on it */
+.cap-ed-hall { --w: 460; --hh: 360; rotate: -6deg; }
+.cap-ed-envelope { position: absolute; inset: 0 0 calc(40 * var(--s)); border-radius: calc(10 * var(--s)); background: linear-gradient(135deg, #d2a76c, #b98b54 60%, #a3773f); box-shadow: 0 22px 30px rgba(0,0,0,.45); display: grid; place-items: center; align-content: center; gap: calc(10 * var(--s)); }
+.cap-ed-flap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap-ed-scrawl { font: 400 calc(110 * var(--s))/1 "Oranienbaum", serif; color: #2a1a08; rotate: -6deg; margin-top: calc(70 * var(--s)); }
+.cap-ed-to { font: 800 calc(14 * var(--s))/1.5 "Open Sans", sans-serif; letter-spacing: .26em; padding-left: .26em; color: rgba(42,26,8,.75); text-align: center; position: relative; }
+/* Insider Tip: a white envelope with a wax seal; the tip pokes out when it isn't secret */
+.cap-ed-tip { --w: 460; --hh: 500; rotate: 4deg; }
+.cap-ed-tip .cap-lpstamp { top: 62%; }
+.cap-ed-white { inset: 0; background: none; box-shadow: none; display: block; }
+.cap-ed-front { position: absolute; left: 0; right: 0; bottom: calc(40 * var(--s)); height: calc(280 * var(--s)); border-radius: calc(10 * var(--s)); background: linear-gradient(135deg, #fbf5e6, #f1e6cb 60%, #e4d5b2); box-shadow: 0 22px 30px rgba(0,0,0,.45); display: grid; place-items: center; align-content: end; padding-bottom: calc(34 * var(--s)); }
+.cap-ed-seal { position: absolute; left: 50%; top: calc(140 * var(--s)); translate: -50% -50%; width: calc(70 * var(--s)); height: calc(70 * var(--s)); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b89cff, #6f4fd0 70%, #4d33a0); display: grid; place-items: center; font: 800 calc(34 * var(--s)) "Open Sans", sans-serif; color: rgba(255,255,255,.85); box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+.cap-ed-white.open .cap-ed-seal { display: none; }
+.cap-ed-note { position: absolute; left: calc(40 * var(--s)); right: calc(40 * var(--s)); top: calc(20 * var(--s)); height: calc(260 * var(--s)); background: #fffdf6; border-radius: calc(6 * var(--s)); box-shadow: 0 6px 14px rgba(0,0,0,.3); padding: calc(22 * var(--s)) calc(24 * var(--s)); display: grid; align-content: start; gap: calc(8 * var(--s)); text-align: center; animation: capNoteUp .7s 1.1s cubic-bezier(.25,.9,.35,1) both; }
+.cap-ed-note b { font: 800 calc(30 * var(--s)) "Open Sans", sans-serif; color: #4d33a0; }
+.cap-ed-note span { font: 600 calc(16 * var(--s))/1.4 "Open Sans", sans-serif; color: #5a4a30; }
+@keyframes capNoteUp { from { translate: 0 calc(120 * var(--s)); } to { translate: 0 0; } }
+/* Under Audit: a manila case file */
+.cap-ed-jail { --w: 440; --hh: 450; rotate: -3deg; }
+.cap-ed-folder { position: absolute; inset: 0 0 calc(-40 * var(--s)); }
+.cap-ed-tab { position: absolute; left: calc(24 * var(--s)); top: 0; height: calc(44 * var(--s)); padding: 0 calc(26 * var(--s)); border-radius: calc(10 * var(--s)) calc(10 * var(--s)) 0 0; background: #d9b877; font: 800 calc(16 * var(--s))/calc(44 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; color: #5a3e12; }
+.cap-ed-file { position: absolute; inset: calc(40 * var(--s)) 0 0; border-radius: 0 calc(10 * var(--s)) 0 0; background: linear-gradient(135deg, #e6c98a, #d9b877 60%, #c9a35e); padding: calc(34 * var(--s)) calc(34 * var(--s)) 0; display: grid; align-content: start; gap: calc(14 * var(--s)); }
+.cap-ed-line { display: grid; grid-template-columns: calc(110 * var(--s)) 1fr; align-items: baseline; border-bottom: 2px solid rgba(90,62,18,.25); padding-bottom: calc(6 * var(--s)); }
+.cap-ed-line span { font: 800 calc(12 * var(--s)) "Open Sans", sans-serif; letter-spacing: .24em; color: #7a5a22; }
+.cap-ed-line b { font: 700 calc(21 * var(--s)) "Open Sans", sans-serif; color: #2a1a08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-ed-redact { height: calc(20 * var(--s)); background: #1a130a; width: 88%; } .cap-ed-redact.short { width: 56%; }
+.cap-ed-jail .cap-lpstamp { top: 62%; }
+/* Scandal: the front page of the Greedwich Gazette */
+.cap-ed-scandal { --w: 470; --hh: 520; rotate: -5deg; }
+.cap-ed-paper { position: absolute; inset: 0 0 calc(-40 * var(--s)); padding: calc(22 * var(--s)) calc(28 * var(--s)) 0; display: grid; align-content: start; gap: calc(10 * var(--s)); background: linear-gradient(135deg, #f6f1e4, #e9e1cc 60%, #dcd2b8); }
+.cap-ed-mast { font: 400 calc(38 * var(--s))/1.1 "UnifrakturMaguntia", serif; letter-spacing: .01em; text-align: center; border-bottom: 4px double #1a130a; padding-bottom: calc(6 * var(--s)); white-space: nowrap; }
+.cap-ed-strap { display: flex; justify-content: space-between; font: 800 calc(12 * var(--s)) "Open Sans", sans-serif; letter-spacing: .24em; color: #5a4a30; }
+.cap-ed-strap span:first-child { background: #c8243a; color: #fff; padding: calc(2 * var(--s)) calc(10 * var(--s)); }
+.cap-ed-head { font: 700 calc(44 * var(--s))/1 "Old Standard TT", serif; text-transform: uppercase; letter-spacing: -.01em; text-align: center; }
+.cap-ed-story { display: grid; grid-template-columns: calc(120 * var(--s)) 1fr; gap: calc(16 * var(--s)); align-items: start; border-top: 2px solid #1a130a; padding-top: calc(12 * var(--s)); }
+.cap-ed-photo { aspect-ratio: 1; background: #a89f8c; display: grid; place-items: center; filter: grayscale(.6) contrast(1.1); }
+.cap-ed-photo .pchip { width: 78%; height: 78%; } .cap-ed-photo svg { width: 100%; height: 100%; display: block; }
+.cap-ed-story b { font: 700 calc(20 * var(--s)) "Old Standard TT", serif; display: block; }
+.cap-ed-story p { margin: calc(4 * var(--s)) 0 0; font: italic 400 calc(18 * var(--s))/1.35 "Old Standard TT", serif; color: #3a2f22; }
+.cap-ed-scandal .cap-lpstamp { top: 70%; }
+/* Phones: same as the sign / bill, the prop sits smaller under the card + badge */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evx .cap-evlogo { height: calc(77 * var(--s)); } /* Kevin: logo 20% smaller on phones */
+  .cap-evx .cap-evdeed { width: calc(288 * var(--s)); } /* card 25% larger */
+  .cap-evx .cap-evright { margin-top: calc(18 * var(--s)); } /* more room above the badge */
+  .cap-eddoc { left: calc(50% - var(--w) / 2 * var(--s)); bottom: 20px; scale: .7; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .cap-eddoc { scale: .8; }
+}
+
+/* Themed event backgrounds (concept): the picture, then the usual dark dim over it. */
+.cap-evbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cap-evbg.ph { display: none; }
+@media (max-width: 700px) and (orientation: portrait) { .cap-evbg.tv { display: none; } .cap-evbg.ph { display: block; } }
+/* the felt itself sits on a separate layer so the middle stays the normal board felt */
+.cap-evdim { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 55%, rgba(2,16,9,var(--bgdim1, .45)) 80%); }
+.cap-evx .cap-evbg { opacity: .9; }
+
+/* Tax Haven: the wave washes up the bottom edge and back, the wet sand fades in behind it */
+.cap-wave { animation: capWave 6s ease-in-out infinite; }
+@keyframes capWave { 0%, 100% { transform: translateY(110px); } 45% { transform: translateY(0); } 60% { transform: translateY(8px); } }
+.cap-evx-haven .cap-evdim { --bgdim1: .18; } /* let the sand read as sand */
 .cap-acts .mq:not(:disabled):hover { transform: none; }
 /* Kevin: on a phone held upright the welcome sign is two lines, same size, and the tagline two lines under it (A). */
 .cap-pop i { font-style: normal; }

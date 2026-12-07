@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Concept viewer for the Capitalism event pages (Kevin 2026-12-07). Renders one page with the real lib/capevents.js
+     + css/capitalism.css. ?k=payday|haven|hall|jail|tax|scandal|tip &stamp=TEXT &cls=green|blue &n=<scandal #>
+     &t=<tip id> &sec=1 (secret tip) &tx=2 (Divorce Settlement) &btn=1 (show City Hall buttons).
+     Copy into site/ as cap-evtest.html to view (needs /js/lib/*). -->
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Oranienbaum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="/css/games.css"><link rel="stylesheet" href="/css/capitalism.css">
+<style>body{margin:0;background:#06301b}</style></head><body>
+<script type="module">
+import { h } from "/js/lib/util.js";
+import { chipEl } from "/js/lib/players.js";
+import { eventLogo, eventCard, eventDoc, eventStatus, eventBg, setHaven } from "/js/lib/capevents.js";
+if (new URLSearchParams(location.search).get("hv")) setHaven(+new URLSearchParams(location.search).get("hv"));
+import { SCANDALS, TIPS, SPACES, money, scandalSvg, tipSvg } from "/js/lib/capart.js";
+const q = new URLSearchParams(location.search), key = q.get("k") || "payday";
+await document.fonts.load('800 64px "Open Sans"'); await document.fonts.load('400 64px "Oranienbaum"'); await new Promise(r => setTimeout(r, 300)); await document.fonts.load('400 40px "UnifrakturMaguntia"'); await document.fonts.load('700 56px "Old Standard TT"'); await document.fonts.load('italic 400 18px "Old Standard TT"');
+const who = { name: "Kelsi Morgan", color: "--p2", id: 1 };
+const c = { who, turn: 9, why: q.get("why") || "Leaked emails", amount: +(q.get("amt") || 340), card: SCANDALS[+(q.get("n")||0)], tip: TIPS[q.get("t")||"trading"], secret: q.get("sec")==="1", space: SPACES.find(s=>s.kind==="tax" && (q.get("tx")==="2" ? s.pct : !s.pct)) };
+if (key==="scandal") c.cardSvg = scandalSvg(c.card); if (key==="tip") c.cardSvg = tipSvg(q.get("t")||"trading", { hidden: c.secret });
+const deed = h("div",{class:"cap-evdeed"}); deed.innerHTML = c.cardSvg || eventCard(key,c);
+const lg = h("div",{class:"cap-evlogo"}); lg.innerHTML = eventLogo(key,c);
+const right = h("div",{class:"cap-evright"}, h("div",{class:"cap-evgo"}, h("span",{class:"cap-evst"}, eventStatus(key,c))), h("div",{class:"cap-evp on"}, chipEl(who), h("div",{}, h("b",{},who.name), h("small",{}, money(1240)))));
+if (q.get("btn")) right.append(h("div",{class:"tg-actbar cap-acts"}, h("div",{class:"tg-actions"}, h("button",{class:"tg-btn mq"},"Floor on Vape Street"), h("button",{class:"tg-btn alt mq"},"No thanks"))));
+const holder = h("div",{}); holder.innerHTML = eventDoc(key,{...c, chip: chipEl(who).outerHTML});
+const prop = holder.firstElementChild;
+document.body.append(h("div",{class:"cap-ev cap-evx cap-evx-"+key}, h("div",{class:"cap-evgrid"}, deed, h("div",{class:"cap-evmid"}, lg), right), prop));
+if (q.get("bg") !== "0") { const ev = document.querySelector(".cap-ev"); ev.insertAdjacentHTML("afterbegin", eventBg(key, c) + '<div class="cap-evdim"></div>'); if (q.get("dim")) { ev.style.setProperty("--bgdim1", q.get("dim")); ev.style.setProperty("--bgdim2", Math.min(.95, +q.get("dim") + .14)); } }
+const st = q.get("stamp"); if (st) { const s = prop.querySelector(".cap-lpstamp"); s.textContent = st; s.className = "cap-lpstamp on " + (q.get("cls")||""); }
+document.body.dataset.ready = 1;
+</script></body></html>

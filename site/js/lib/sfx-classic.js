@@ -113,6 +113,100 @@ export function crowdStart(level = 1) {
   return () => { live = false; const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); if (src) src.stop(t + 1.3); };
 }
 
+/* ---------- event page beds (Kevin 2026-12-07): each Capitalism event page loops its own background sound while it's
+   open. Tax Haven = waves splashing, City Hall = a building site, Under Audit = people talking, Scandal = gasps,
+   taxes = typewriters, Insider Tip = late-night noir. Each is rendered once into a 12s loop. ---------- */
+function surf(a, o, t, dur, peak) { // one wave rolling in and breaking
+  const s = noise(a), lp = filt(a, "lowpass", 300, .7); lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(1800, t + dur * .45); lp.frequency.exponentialRampToValueAtTime(500, t + dur);
+  s.connect(lp); lp.connect(gain(a, o, t, [[0, .0001], [dur * .45, peak], [dur * .6, peak * .6], [dur, .0001]])); s.start(t, Math.random()); s.stop(t + dur + .05);
+  burst(a, o, t + dur * .42, { type: "highpass", f: 2500, peak: peak * .55, atk: .04, dur: dur * .4 }); // the hiss of the break
+  for (let i = 0; i < 10; i++) { const at = t + dur * (.45 + Math.random() * .3), f = 1200 + Math.random() * 2400; tone(a, o, at, { f, f2: f * 1.5, peak: .012, atk: .002, dur: .05 }); } // spray droplets
+}
+function gull(a, o, t) { for (let k = 0; k < 3; k++) { const at = t + k * .22, x = tone(a, o, at, { type: "triangle", f: 1500, f2: 900, peak: .025, atk: .02, dur: .2 }); void x; } }
+function clank(a, o, t, p = 1) { // a hammer on steel
+  burst(a, o, t, { type: "highpass", f: 3000, peak: .3 * p, atk: .001, dur: .03 });
+  [1830, 2710, 4100].forEach((f, i) => tone(a, o, t, { type: "triangle", f, peak: .07 * p / (i + 1), atk: .001, dur: .35 / (i + 1) }));
+  tone(a, o, t, { f: 220, f2: 120, peak: .2 * p, atk: .001, dur: .12 });
+}
+function gasp(a, o, t, p = 1) { // a sharp intake of breath, "huh!"
+  crowdVowel(a, o, t, { from: [320 + Math.random() * 80, 1500 + Math.random() * 300], to: [700, 1900], peak: .22 * p, atk: .04, dur: .45, breath: .9 });
+}
+function key(a, o, t, p = 1) { // a typewriter key
+  burst(a, o, t, { type: "highpass", f: 3200, peak: .22 * p, atk: .0008, dur: .018 });
+  burst(a, o, t, { type: "bandpass", f: 1400 + Math.random() * 400, q: 4, peak: .35 * p, atk: .001, dur: .06 });
+  tone(a, o, t + .004, { f: 140, f2: 90, peak: .12 * p, atk: .001, dur: .05 });
+}
+const AMB = {
+  haven(a, o, L) {
+    for (let t = .2; t < L; t += 3.6 + Math.random() * 1.6) surf(a, o, t, 4.2 + Math.random() * 1.2, .35 + Math.random() * .2);
+    burst(a, o, 0, { type: "bandpass", f: 900, q: .4, peak: .05, atk: 1, dur: L });
+    gull(a, o, 2.4); gull(a, o, 8.1);
+  },
+  hall(a, o, L) {
+    burst(a, o, 0, { type: "lowpass", f: 180, peak: .12, atk: 1, dur: L }); // site rumble
+    for (let t = .5; t < L - 1; t += 2.2 + Math.random() * 2) { const n = 3 + Math.floor(Math.random() * 4); for (let k = 0; k < n; k++) clank(a, o, t + k * (.32 + Math.random() * .08), .6 + Math.random() * .5); }
+    for (const t0 of [1.6, 7.2]) { for (let k = 0; k < 40; k++) burst(a, o, t0 + k * .04, { type: "bandpass", f: 700, q: 1, peak: .18, atk: .002, dur: .03 }); } // jackhammer
+    for (const t0 of [4.2, 10]) { const x = a.createOscillator(); x.type = "sawtooth"; x.frequency.setValueAtTime(160, t0); x.frequency.linearRampToValueAtTime(260, t0 + .5); x.frequency.setValueAtTime(260, t0 + 1.4); x.frequency.linearRampToValueAtTime(150, t0 + 1.8);
+      const b = filt(a, "bandpass", 1200, 2); x.connect(b); b.connect(gain(a, o, t0, [[0, .0001], [.2, .05], [1.6, .05], [1.9, .0001]])); x.start(t0); x.stop(t0 + 2); } // drill
+    for (let k = 0; k < 6; k++) tone(a, o, 5.6 + k * .7, { type: "square", f: 1040, peak: .012, atk: .005, dur: .35 }); // reversing truck, far off
+  },
+  jail(a, o, L) {
+    babble(a, o, 0, L, 10, .7);
+    for (let t = 1; t < L; t += 2 + Math.random() * 3) burst(a, o, t, { type: "bandpass", f: 3500, q: .8, peak: .05, atk: .05, dur: .4 }); // pages turning
+    for (const t of [5.5]) for (let k = 0; k < 2; k++) { tone(a, o, t + k * .5, { f: 1300, peak: .025, atk: .01, dur: .35 }); tone(a, o, t + k * .5, { f: 1650, peak: .02, atk: .01, dur: .35 }); } // a phone somewhere
+  },
+  scandal(a, o, L) {
+    babble(a, o, 0, L, 14, .9);
+    for (const t of [6.3, 9.8]) for (let k = 0; k < 3; k++) gasp(a, o, t + Math.random() * .2, .6);
+    for (let k = 0; k < 5; k++) burst(a, o, 2.5 + k * 1.9, { type: "highpass", f: 4500, peak: .1, atk: .001, dur: .1 }); // camera flashes
+  },
+  tax(a, o, L) {
+    babble(a, o, 0, L, 5, .35);
+    let t = .3;
+    while (t < L - .5) { const n = 6 + Math.floor(Math.random() * 18); for (let k = 0; k < n && t < L - .5; k++) { key(a, o, t, .6 + Math.random() * .5); t += .07 + Math.random() * .1; }
+      if (Math.random() < .5) { bell(a, o, 2600, t + .1, .05, .9); burst(a, o, t + .35, { type: "bandpass", f: 900, f2: 2400, q: 1.5, peak: .12, atk: .05, dur: .45 }); t += 1; } else t += .4 + Math.random() * .8; }
+  },
+  tip(a, o, L) {
+    burst(a, o, 0, { type: "highpass", f: 1800, peak: .04, atk: 1, dur: L }); // rain on the window
+    const bass = [55, 61.7, 65.4, 73.4, 82.4, 73.4, 65.4, 61.7], beat = .6;
+    for (let k = 0; k * beat < L - .3; k++) { const f = bass[k % bass.length]; tone(a, o, k * beat, { type: "triangle", f: f * 2, peak: .16, atk: .01, dur: .5 }); tone(a, o, k * beat, { f, peak: .12, atk: .01, dur: .55 });
+      burst(a, o, k * beat + beat / 2, { type: "bandpass", f: 5000, q: .6, peak: .05, atk: .06, dur: .25 }); } // brush on the off-beat
+    for (const t of [2.4, 7.2]) { const x = tone(a, o, t, { type: "sawtooth", f: 311.1, peak: .02, atk: .3, dur: 2.2 }); void x; tone(a, o, t, { type: "sine", f: 466.2, peak: .015, atk: .3, dur: 2.2 }); } // muted horn chord
+  },
+};
+// played once as the page opens, on top of the loop (the loop's first seconds are a crossfade)
+const INTRO = {
+  scandal(a, o, t) { for (let k = 0; k < 7; k++) gasp(a, o, t + Math.random() * .25, .8 + Math.random() * .4); // the room gasps
+    for (let k = 0; k < 5; k++) crowdVowel(a, o, t + .7 + Math.random() * .4, { from: [450, 850], to: [380, 720], peak: .09, atk: .15, dur: 1.4, breath: .2 }); }, // "ooooh"
+  haven(a, o, t) { surf(a, o, t, 3.2, .45); },
+  hall(a, o, t) { for (let k = 0; k < 3; k++) clank(a, o, t + k * .3, 1); },
+};
+const AMBUF = {};
+function renderBed(kind, sr, L = 12, X = 2) {
+  const off = new OfflineAudioContext(2, Math.ceil(sr * (L + X)), sr), g = off.createGain(); g.connect(off.destination);
+  AMB[kind](off, g, L + X - .3);
+  return off.startRendering().then((r) => { // fold the tail over the head so the loop has no seam
+    const n = Math.floor(sr * L), xn = Math.floor(sr * X), out = { n, ch: [] };
+    for (let c = 0; c < 2; c++) { const s = r.getChannelData(c), d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = s[i]; for (let i = 0; i < xn; i++) { const k = i / xn; d[i] = s[i] * k + s[n + i] * (1 - k); } out.ch.push(d); }
+    return out;
+  });
+}
+/** Raw 12s loop for an event bed (for previews and tests). Returns { n, ch: [Float32Array, Float32Array] }. */
+export const renderAmb = (kind, sr = 44100) => (AMB[kind] ? renderBed(kind, sr) : Promise.resolve(null));
+/** The intro one-shot rendered on its own (previews). */
+export function renderIntro(kind, sr = 44100) { if (!INTRO[kind]) return Promise.resolve(null); const off = new OfflineAudioContext(2, sr * 3, sr), g = off.createGain(); g.gain.value = .8; g.connect(off.destination); INTRO[kind](off, g, .05); return off.startRendering().then((r) => ({ n: r.length, ch: [r.getChannelData(0), r.getChannelData(1)] })); }
+/** Loop an event page's background sound until the returned stop() is called. Unknown kinds do nothing. */
+export function ambStart(kind, level = 1) {
+  if (!AMB[kind] || !soundOn()) return () => {}; const x = audioOut(); if (!x) return () => {};
+  const a = x.a, g = a.createGain(); g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.8 * level, a.currentTime + .6); g.connect(x.out);
+  let src = null, live = true;
+  const go = (raw) => { if (!live) return; const b = a.createBuffer(2, raw.n, a.sampleRate); raw.ch.forEach((d, c) => b.getChannelData(c).set(d)); src = a.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g); src.start(); };
+  if (INTRO[kind]) INTRO[kind](a, g, a.currentTime + .05);
+  const k = kind + a.sampleRate;
+  (AMBUF[k] ||= renderBed(kind, a.sampleRate)).then(go);
+  return () => { live = false; const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(0.0001, t + .8); if (src) src.stop(t + .9); };
+}
+
 /* ---------- the sounds ---------- */
 export const SOUNDS = {
   // BROADSIDE
