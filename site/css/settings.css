@@ -130,7 +130,7 @@ body.fb-open .top-actions .feedback-btn { color: var(--gold-2, #f6d27a); border-
 .fb-thanks { margin: 6px 0 0; font: 700 clamp(18px, 1.4vw, 26px) "Open Sans", sans-serif; }
 @media (min-width: 641px) {
   .fb-win .set-prof { grid-template-columns: minmax(380px, 34vw) minmax(280px, 22vw); }
-  .fb-nav { min-width: 250px; }
+  .fb-nav { min-width: 250px; padding-top: 26px; }
 }
 @media (max-width: 640px) {
   .fb-nav { display: none; }
