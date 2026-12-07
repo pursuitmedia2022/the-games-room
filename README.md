@@ -36,6 +36,7 @@ Every game has one online high score board for everyone who plays. Party players
 ## How it's built
 
 - `site/`: the whole front end, plain HTML, CSS and JavaScript modules with no build step. `site/play.html` is the phone controller.
+- Quiz screens on TV and computer use three columns (picture | question and answers | leaderboard), set up by `site/js/lib/qside.js` and the `.q3` rules in `site/css/app.css`.
 - `worker/index.js`: a Cloudflare Worker that serves `site/`, plus two Durable Objects:
   - `Room`, one per room code: holds the TV's and phones' WebSocket connections and passes messages between them.
   - `Leaderboard`, one per game: the high score table, in SQLite.
