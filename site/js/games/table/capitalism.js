@@ -144,10 +144,11 @@ export default async function play(root, game) {
   function drawWorth(cur = null) {
     const top = cur && !P(cur).out ? cur : (alive()[0] || players[0]);
     const k = players.indexOf(top), n = players.length;
-    // behind the top card: furthest from their go at the back, next up right behind the top card; bust players last
+    // Kevin: the pile hangs DOWN from the top card. Under it, the same-shaped cards (a little smaller each time) peek out
+    // the bottom showing their names: next up first, then the rest in turn order; bust players last.
     const behind = [];
-    for (let j = n - 1; j >= 1; j--) behind.push(players[(k + j) % n]);
-    behind.sort((a, b) => (P(b).out ? 1 : 0) - (P(a).out ? 1 : 0));
+    for (let j = 1; j < n; j++) behind.push(players[(k + j) % n]);
+    behind.sort((a, b) => (P(a).out ? 1 : 0) - (P(b).out ? 1 : 0));
     const dotsOf = (p) => {
       const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
       return h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
@@ -155,18 +156,18 @@ export default async function play(root, game) {
     const cash = (p) => h("span", {}, P(p).out ? "BUST" : money(P(p).cash));
     const card = (p, i) => {
       const isTop = p === top;
-      const base = { "data-pid": p.id, style: { "--c": `var(${p.color})`, "--tilt": isTop ? "0deg" : (i % 2 ? "1.6deg" : "-1.8deg") },
+      const base = { "data-pid": p.id, style: { "--c": `var(${p.color})`, "--k": i, "z-index": 10 - i, "--tilt": isTop ? "0deg" : (i % 2 ? "-1deg" : "1deg") },
         onclick: () => { const b = acts.querySelector(".cap-hidden"); if (p === cur && b) b.click(); } };
       const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "");
       if (!isTop) return h("div", { ...base, class: cls + " peek" },
-        chipEl(p), h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, cash(p)));
+        h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, cash(p))));
       return h("div", { ...base, class: cls + " top" + (topId !== p.id ? " flip" : "") },
         h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)),
         h("i", { class: "cap-emv" }),
         h("div", { class: "cap-plr" }, cash(p)),
         h("div", { class: "cap-cardft" }, h("b", { class: "cap-pln" }, p.name), dotsOf(p)));
     };
-    worthEl.replaceChildren(...behind.map(card), card(top, 0));
+    worthEl.replaceChildren(card(top, 0), ...behind.map((p, j) => card(p, j + 1)));
     topId = top.id;
   }
   const short = (p) => p.name.split(" ")[0].toUpperCase();
