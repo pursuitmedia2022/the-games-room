@@ -28,8 +28,10 @@ h1, h2, h3 { font-weight: 600; }
 .brand img.mark { height: 30px; width: 30px; }
 .brand .wordmark { font-weight: 300; font-size: 1.25rem; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; }
 .wordmark b { font-weight: 700; color: var(--gold); }
-.brand .crumb { margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.12); color: var(--muted); font-size: 1.25rem; font-weight: 600; letter-spacing: .22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+.brand .crumb { margin-left: 12px; padding-left: 22px; border-left: 1px solid rgba(226,192,127,.5); color: var(--muted); font-size: 1.25rem; font-weight: 600; letter-spacing: .22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
 .brand .crumb:empty { display: none; }
+/* Kevin 2026-12-07: even space either side of the divider; cancel the wordmark's trailing letter-spacing so the gap reads true. */
+.brand .wordmark:has(+ .crumb:not(:empty)) { margin-right: -.22em; }
 @media (max-width: 600px) { .brand .wordmark { font-size: 1rem; letter-spacing: .16em; } .brand .crumb { display: none; } }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
 body.home .topbar .brand .wordmark { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
