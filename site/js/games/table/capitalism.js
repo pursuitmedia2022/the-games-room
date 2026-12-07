@@ -401,7 +401,8 @@ export default async function play(root, game) {
   /* ---------- MY EMPIRE (Kevin 2026-12-07, concept C "statement"): tap your black card on your turn. A full page with
      the Federo title + a vault whose handle turns, one line per property (floors, rent, value, buttons) and your black
      card with cash + net worth in the auction font. Phones: grouped by district on one flat see-through black. ---------- */
-  const VAULT = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
+  // Kevin: no vault icon on the empire title any more
+  const VAULT_UNUSED = `<svg class="cap-vault" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"/><g class="cap-vwheel"><circle cx="50" cy="50" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 26v48M26 50h48M33 33l34 34M67 33L33 67" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>`;
   function empirePage(p, view = false) {
     let done = null, tab = null;
     const pick = (id) => { if (done) { const d = done; done = null; d(id); } };
@@ -423,7 +424,7 @@ export default async function play(root, game) {
     function draw() {
       const opts = view ? [] : manageOptions(p), mine = owned(p).sort((a, b) => a - b), ph = el.classList.contains("ph");
       const by = (i) => opts.filter((o) => o.i === i && o.kind !== "take");
-      const title = h("div", { class: "cap-etitle" }, h("div", { class: "cap-etw" }, h("span", { class: "cap-evh", html: VAULT }), h("span", {}, view && p.name !== "You" ? `${short(p)}'S EMPIRE` : "MY EMPIRE")), h("div", { class: "cap-esub" }, "Statement · Bank of Greedwich"));
+      const title = h("div", { class: "cap-etitle" }, h("div", { class: "cap-etw" }, h("span", {}, view && p.name !== "You" ? `${short(p)}'S EMPIRE` : "MY EMPIRE")), h("div", { class: "cap-esub" }, "Statement · Bank of Greedwich"));
       const card = h("div", { class: "cap-ecard" }, h("div", { class: "cap-ecardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)), h("i", { class: "cap-emv" }),
         h("div", { class: "cap-ecash" }, h("div", {}, h("small", {}, "Cash"), h("b", {}, money(P(p).cash))), h("div", {}, h("small", {}, "Net worth"), h("b", { class: "nw" }, money(worth(p))))),
         h("div", { class: "cap-ecardnm" }, p.name));
