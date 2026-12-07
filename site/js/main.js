@@ -100,7 +100,7 @@ function caption() {
 }
 function wire(cards, cap, pick) {
   const sel = (c) => { cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); };
-  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); }); });
+  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); if (document.activeElement !== c && document.activeElement?.classList?.contains("pcard")) c.focus({ preventScroll: true }); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
   cap.show(first);
   // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).

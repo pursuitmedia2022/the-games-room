@@ -490,9 +490,10 @@ body.home main { padding-bottom: 28px; }
 .curtain .left { left: 0; transform-origin: 0 0; transform: translate3d(-108%, -12%, 0) rotate(10deg); }
 .curtain .right { right: 0; transform-origin: 100% 0; transform: translate3d(108%, -12%, 0) rotate(-10deg); }
 .curtain .velvet { position: absolute; inset: 0; background: linear-gradient(rgba(255,214,170,.16) 0%, transparent 20%, rgba(0,0,0,.12) 62%, rgba(0,0,0,.48) 100%), repeating-linear-gradient(90deg, #24040a 0, #3f0812 8px, #6e101e 14px, #a3182e 20px, #c41e3a 24px, #8a1426 30px, #4a0a14 38px, #24040a 44px); }
-.curtain .edge { position: absolute; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 3px, #b8924e 3px, #b8924e 7px, #f6e7c2 7px, #f6e7c2 9px, #8a6a30 9px, #8a6a30 13px); }
-.curtain .left .edge { right: -2%; }
-.curtain .right .edge { left: -2%; }
+/* Gold trim sits ON the velvet's inner edge (no felt gap) and is 5px thick, half the old 10px (Kevin 2026-12-07). */
+.curtain .edge { position: absolute; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 1.5px, #b8924e 1.5px, #b8924e 3.5px, #f6e7c2 3.5px, #f6e7c2 4.5px, #8a6a30 4.5px, #8a6a30 6.5px); }
+.curtain .left .edge { right: 0; }
+.curtain .right .edge { left: 0; }
 .curtain.closing .left, .curtain.closed .left, .curtain.closing .right, .curtain.closed .right { transform: translate3d(0,0,0) rotate(0); transition: transform .98s cubic-bezier(.62,.02,.18,1); }
 .curtain.opening .left { transform: translate3d(-108%, -12%, 0) rotate(10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
 .curtain.opening .right { transform: translate3d(108%, -12%, 0) rotate(-10deg); transition: transform 1s cubic-bezier(.38,0,.22,1); }
