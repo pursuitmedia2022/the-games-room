@@ -577,6 +577,28 @@ function logos7() {
 </div></div>`;
 }
 
+/* ================= LOGOS v8 (Kevin 2026-12-07): spire tower with slanted side wings (his reference) ================= */
+const SPIRE = (k = 1, b = 46) => { const p = [[14, 38 + 46 - b], [10, -44], [10, -72], [6, -78], [6, -98], [3, -102], [3, -116], [1, -118], [1, -144]]; // [halfwidth, y] from base up
+  const R = [[14, b]].concat([[14, -66], [10, -73], [10, -96], [6, -102], [6, -116], [3, -120], [3, -128], [1, -130], [1, -152]]).map(([x, y]) => [x * k, y]);
+  return "M" + R.map(([x, y]) => `${-x} ${y}`).join(" L") + " L" + R.reverse().map(([x, y]) => `${x} ${y}`).join(" L") + "Z"; };
+const WING = (x0, w, hi, lo, b = 46, side = 1) => side < 0 ? `M${x0} ${b}V${lo}L${x0 + w} ${hi}V${b}Z` : `M${x0} ${b}V${hi}L${x0 + w} ${lo}V${b}Z`;
+const tower8 = (o = {}) => { const k = o.k || 1, g = o.gap ?? 6, w = o.ww ?? 17, sx = 14 * k + g;
+  return SPIRE(k) + WING(-sx - w, w, o.hi ?? -46, o.lo ?? -30, 46, -1) + WING(sx, w, o.hi ?? -46, o.lo ?? -30, 46, 1); };
+const word8 = (y = 104) => `<text x="0" y="${y}" text-anchor="middle" font-family="Federo" font-size="40" fill="url(#gd)" textLength="252" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`;
+const L8 = {
+  spire: ["The spire", "Your reference: tall stepped tower with a needle spire and two slanted wings.", true, () => `<path d="${tower8()}" fill="url(#gd)"/>`],
+  floors: ["Stacked floors", "Same tower cut into floors, so it looks built up level by level.", false, () => `<mask id="m8f" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400"><rect x="-200" y="-200" width="400" height="400" fill="#fff"/>${[32, 18, 4, -10, -24, -38, -52, -80, -108].map((y) => `<rect x="-60" y="${y}" width="120" height="3.2" fill="#000"/>`).join("")}</mask><path d="${tower8()}" fill="url(#gd)" mask="url(#m8f)"/>`],
+  cascade: ["Cascade", "Two wings each side, stepping up to the spire like a growing pile.", false, () => `<path d="${SPIRE() + WING(-37, 16, -46, -32, 46, -1) + WING(21, 16, -46, -32, 46, 1) + WING(-58, 15, -18, -6, 46, -1) + WING(43, 15, -18, -6, 46, 1)}" fill="url(#gd)"/>`],
+  chunky: ["Chunky", "Shorter and wider so it reads better small on the hub card.", false, () => `<g transform="translate(0 -6) scale(1.12 .92) translate(0 4)"><path d="${tower8({ k: 1.25, ww: 20, gap: 6 })}" fill="url(#gd)"/></g>`],
+  line: ["Outline", "The spire as a gold line drawing, light like the current ticket logo.", false, () => `<path d="${tower8()}" fill="none" stroke="#e2c07f" stroke-width="2.4" stroke-linejoin="round"/>`],
+  side: ["Side by side", "Spire to the left of the word, for a wide version (header, landing pages).", false, () => `<g transform="translate(-104 54) scale(.5)"><path d="${tower8()}" fill="url(#gd)"/></g><text x="22" y="44" text-anchor="middle" font-family="Federo" font-size="34" fill="url(#gd)" textLength="196" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`, true],
+};
+function logos8() {
+  const R = ["A", "K", "Q", "J", "A", "K"], SU = ["♦", "♠", "♥", "♣", "♥", "♦"];
+  return `<div class="felt money sheet"><h1>Capitalism · the spire</h1><div class="sub">Built from your sketch: one tall gold tower with slanted wings, CAPITALI$M in Federo.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L8).map(([k, [n, t, rec, art, noword]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="320" viewBox="-140 -160 280 320">${art()}${k === "side" ? "" : word8()}</svg></div></div><div class="nm ${rec && k !== "side" ? "rec" : ""}">${i + 1} · ${n}${rec && k !== "side" ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
 /* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
 function finalLogo() {
   const art = `<svg width="280" height="300" viewBox="-140 -150 280 300">${L6.outline[3]()}${word6()}</svg>`;
@@ -593,6 +615,7 @@ if (V === "type") html += typeSheet();
 if (V === "logos5") html += logos5();
 if (V === "logos6") html += logos6();
 if (V === "logos7") html += logos7();
+if (V === "logos8") html += logos8();
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
