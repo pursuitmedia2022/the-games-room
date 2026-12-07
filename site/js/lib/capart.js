@@ -24,7 +24,7 @@ export const SPACES = [
   St("Gentrified Mews", 120, "cool"), { kind: "tip", name: "Insider Tip" }, St("Hangover Square", 140, "strip"), Big("Big Pharma", "pill"), St("Velvet Rope Row", 140, "strip"), St("Walk of Shame", 160, "strip"),
   C("Bribe City Hall", "Pay $50K, free floor", "hall", "hall"),
   St("Insider Lane", 180, "fin"), { kind: "scandal", name: "Scandal" }, St("Bonus Plaza", 180, "fin"), St("Golden Parachute Place", 200, "fin"), Big("Big Oil", "drop"), St("Trust Fund Terrace", 220, "old"), { kind: "tip", name: "Insider Tip" }, St("Polo Club Drive", 220, "old"),
-  C("Under Investigation", "Lawyer up or roll a double", "glass", "jail"),
+  C("Under Audit", "Lawyer up or roll a double", "glass", "jail"),
   St("Nepotism Close", 240, "old"), Big("Big Tech", "eye"), St("Loophole Quay", 280, "bill"), { kind: "tax", name: "Divorce Settlement", sub: "Lose 10%", pct: 10 }, St("Ivory Tower", 320, "bill"), St("Ego Spire", 400, "bill"),
 ].map((s, i) => ({ ...s, i }));
 export const N = SPACES.length;
@@ -49,7 +49,7 @@ export const SCANDALS = [
   { head: ["Caught on", "a hot mic"], body: ["Pay every player $50K", "for their silence."], fx: { payEach: 50 } },
   { head: ["Bailed out", "by taxpayers"], body: ["Collect $150K. Everyone", "else chips in $20K."], fx: { get: 150, othersPay: 20 } },
   { head: ["Crypto", "exchange vanishes"], body: ["Lose a quarter", "of your cash."], fx: { losePct: 25 } },
-  { head: ["Leaked", "emails"], body: ["Go straight to", "Under Investigation."], fx: { jail: true } },
+  { head: ["Leaked", "emails"], body: ["Go straight to", "Under Audit."], fx: { jail: true } },
   { head: ["Apology video", "goes viral"], body: ["Sponsors love it.", "Collect $100K."], fx: { get: 100 } },
   { head: ["Tenants", "unionise"], body: ["Pay $25K per luxury floor", "and $100K per tower."], fx: { repairs: [25, 100] } },
   { head: ["Rich aunt", "remembers you"], body: ["The one you never visited.", "Collect $200K."], fx: { get: 200 } },
@@ -64,7 +64,7 @@ export const SCANDALS = [
 ];
 // Insider Tips: private, shown only on your phone (or the TV in solo). keep = held until it's useful.
 export const TIPS = {
-  judge: { title: "Bribe the Judge", body: ["Walk free from", "Under Investigation"], keep: true },
+  judge: { title: "Bribe the Judge", body: ["Walk free from", "Under Audit"], keep: true },
   freeze: { title: "Rent Freeze", body: ["Skip the next rent", "you owe. Used for you."], keep: true },
   permit: { title: "Planning Permission", body: ["One free luxury floor", "when you gentrify"], keep: true },
   parachute: { title: "Golden Parachute", body: ["Go bust once and", "walk away with $200K"], keep: true },

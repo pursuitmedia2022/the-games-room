@@ -366,7 +366,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 }
 .cap-stack .cap-worth { margin-top: 14px; }
 
-/* Event pages (Kevin 2026-12-06): Payday, Tax Haven, Bribe City Hall, Under Investigation, the two taxes, Scandal and
+/* Event pages (Kevin 2026-12-06): Payday, Tax Haven, Bribe City Hall, Under Audit, the two taxes, Scandal and
    Insider Tip. Content lives in js/lib/capevents.js; each prop is .cap-ed-<key>. All sizes are TV units (x --s). */
 .cap-edlogo { height: 100%; width: auto; max-width: 100%; display: block; overflow: visible; }
 .cap-evx .cap-evlogo { height: calc(150 * var(--s)); }
@@ -410,7 +410,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-ed-note b { font: 800 calc(30 * var(--s)) "Open Sans", sans-serif; color: #4d33a0; }
 .cap-ed-note span { font: 600 calc(16 * var(--s))/1.4 "Open Sans", sans-serif; color: #5a4a30; }
 @keyframes capNoteUp { from { translate: 0 calc(120 * var(--s)); } to { translate: 0 0; } }
-/* Under Investigation: a manila case file */
+/* Under Audit: a manila case file */
 .cap-ed-jail { --w: 440; --hh: 450; rotate: -3deg; }
 .cap-ed-folder { position: absolute; inset: 0 0 calc(-40 * var(--s)); }
 .cap-ed-tab { position: absolute; left: calc(24 * var(--s)); top: 0; height: calc(44 * var(--s)); padding: 0 calc(26 * var(--s)); border-radius: calc(10 * var(--s)) calc(10 * var(--s)) 0 0; background: #d9b877; font: 800 calc(16 * var(--s))/calc(44 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; color: #5a3e12; }
@@ -456,3 +456,15 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-wave { animation: capWave 6s ease-in-out infinite; }
 @keyframes capWave { 0%, 100% { transform: translateY(110px); } 45% { transform: translateY(0); } 60% { transform: translateY(8px); } }
 .cap-evx-haven .cap-evdim { --bgdim1: .18; } /* let the sand read as sand */
+.cap-acts .mq:not(:disabled):hover { transform: none; }
+/* Kevin: on a phone held upright the welcome sign is two lines, same size, and the tagline two lines under it (A). */
+.cap-pop i { font-style: normal; }
+.cap-stack .cap-script > span, .cap-stack .cap-pop > span { display: block; }
+.cap-stack .cap-pop > i, .cap-stack .cap-script { font-size: 0; }
+.cap-stack .cap-script > span { font-size: min(calc(var(--bh) * .12), calc(var(--bw) * .09)); line-height: .95; }
+.cap-stack .cap-pop { line-height: 1.9; margin-top: .4em; }
+.cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .022)); }
+.cap-stack .cap-pop > i { display: none; }
+.cap-stack .cap-pop > span { font-size: max(8px, calc(var(--bw) * .02)); line-height: 2; }
+.cap-stack .cap-pop { line-height: 0; }
+.cap-acts .tg-actions { overflow-x: hidden; }

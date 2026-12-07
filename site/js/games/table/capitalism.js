@@ -1,7 +1,7 @@
 // CAPITALISM (Classic hub, Kevin 2026-12-06): a cheeky, slightly dark property game set in the city of Greedwich.
 // Roll two dice round a 32-space ring road. Buy streets and Big Industries, or throw them to a live bidding war.
 // Own a whole district and its rent doubles; gentrify it with luxury floors and a tower. Scandal cards are read out
-// on the TV, Insider Tips stay secret on your phone. Taxes go into the Tax Haven pot. Land on Under Investigation
+// on the TV, Insider Tips stay secret on your phone. Taxes go into the Tax Haven pot. Land on Under Audit
 // (or get caught) and you're stuck till you lawyer up or roll a double. Run out of money and you're bust.
 // The richest tycoon when the laps run out wins (or the last one standing). Solo: you against two computer tycoons.
 // TV (Kevin): no bottom rail; the board fills the screen with even padding, lap/dice/timer sit top right.
@@ -147,7 +147,7 @@ export default async function play(root, game) {
   const logoEl = (name) => { const d = h("div", { class: "cap-logo" }); d.innerHTML = streetLogo(name); return d; };
   const showCards = (cards, cap = "", logo = null) => {
     center.classList.toggle("has-logo", !!(logo && hasLogo(logo)));
-    center.replaceChildren(logo && hasLogo(logo) ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, "Welcome to Greedwich"), h("div", { class: "cap-pop" }, "POPULATION: FALLING · RENTS: RISING")),
+    center.replaceChildren(logo && hasLogo(logo) ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, h("span", {}, "Welcome to"), " ", h("span", {}, "Greedwich")), h("div", { class: "cap-pop" }, h("span", {}, "POPULATION: FALLING"), h("i", {}, " · "), h("span", {}, "RENTS: RISING"))),
       h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
       ...(cap ? [h("div", { class: "cap-caption" }, cap)] : []));
   };
@@ -538,7 +538,7 @@ export default async function play(root, game) {
       close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
-  /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Investigation, taxes, Scandal and
+  /* ---------- event pages (Kevin 2026-12-06): Payday, Tax Haven, City Hall, Under Audit, taxes, Scandal and
      Insider Tip each get a full screen like For Sale / Rent Due. What's on them lives in lib/capevents.js. ---------- */
   const BGS = true; // themed backgrounds under the dim (concept)
   function evEvent(key, ctx = {}) {
@@ -648,7 +648,7 @@ export default async function play(root, game) {
   }
   async function toJail(p, why = "") {
     const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren");
-    say(`${B(p.name)} is ${B("Under Investigation")}. Lawyer up or roll a double to get out.`);
+    say(`${B(p.name)} is ${B("Under Audit")}. Lawyer up or roll a double to get out.`);
     drawPieces(p);
     const pg = evEvent("jail", { who: p, why: why || "Getting caught" });
     try { await wait(1500); await pg.stamp("AUDITED"); } finally { pg.close(); }
@@ -672,7 +672,7 @@ export default async function play(root, game) {
     while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); zoomOn(p); hop(p); await wait(250); sfx("capStep"); await wait(50); }
     if (phoneCam()) { await wait(650); zoomOut(); await wait(300); }
   }
-  // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under investigation.
+  // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.
   async function land(p, roll) {
     const st = P(p), i = st.pos, s = SPACES[i];
     hot = i; drawBoard();
@@ -744,9 +744,7 @@ export default async function play(root, game) {
     }
     if (s.what === "jail") { await toJail(p, "Wandered in. Bold."); return "jail"; }
     if (s.what === "payday") {
-      showCards([], `${p.name} is on Payday`);
-      const pg = evEvent("payday", { who: p });
-      try { await wait(1300); await pg.stamp("CASHED", "green"); } finally { pg.close(); }
+      showCards([], `${p.name} is on Payday`); // Kevin: no Payday page, the pass effect covers it
       return true;
     }
     return true;
@@ -759,9 +757,9 @@ export default async function play(root, game) {
     drawLap(p); redraw(p);
     hot = st.pos; drawBoard();
     showCards([], "");
-    if (st.jail) say(`${B(p.name)} is still ${B("under investigation")}.`);
+    if (st.jail) say(`${B(p.name)} is still ${B("under audit")}.`);
     idleAll(`${p.name}'s turn.`);
-    // under investigation?
+    // under audit?
     if (st.jail) {
       let how;
       const judge = st.tips.includes("judge");
@@ -769,7 +767,7 @@ export default async function play(root, game) {
       else {
         const b = [{ id: "roll", label: st.jail >= 3 ? "Last try: roll for a double" : "Roll for a double" }, { id: "pay", label: `Lawyer up · ${money(LAWYER)}`, disabled: st.cash < LAWYER }];
         if (judge) b.unshift({ id: "judge", label: "Use Bribe the Judge" });
-        how = await ask(p, "You're under investigation", b, { step: "jail", judge, tries: st.jail });
+        how = await ask(p, "You're under audit", b, { step: "jail", judge, tries: st.jail });
       }
       if (!life.alive) return;
       if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); await wait(1800); }
@@ -778,7 +776,7 @@ export default async function play(root, game) {
         const [a, b] = await rollAnim(short(p));
         if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); await wait(900); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
         if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
-        st.jail++; say(`No double. ${B(p.name)} stays under investigation.`); await wait(1400); return;
+        st.jail++; say(`No double. ${B(p.name)} stays under audit.`); await wait(1400); return;
       }
     }
     let doubles = 0;

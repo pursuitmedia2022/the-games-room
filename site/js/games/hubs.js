@@ -7,7 +7,7 @@ export const HUBS = [
     games: ["timeline", "sound-check", "the-ladder", "doodle-duel", "final-reel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call", "one-take"] },
   { id: "classic", players: "1–6", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
     blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
-    games: ["chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "capitalism", "outrank"],
+    games: ["capitalism", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"],
     soon: [
       { name: "Gin Rummy", kind: "Card game", blurb: "Build sets and runs, then knock. Your hand stays on your phone.", players: "2 players" },
     ] },

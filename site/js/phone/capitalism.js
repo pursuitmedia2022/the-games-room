@@ -1,5 +1,5 @@
 // Capitalism phone screens (Kevin 2026-12-06). cap(m, ctx) answers the TV's ask (roll, buy, bid, manage, bribe,
-// investigation); capIdle(m, screen) is the waiting screen (t: "cap"). Both show your cash, your streets and your
+// audit); capIdle(m, screen) is the waiting screen (t: "cap"). Both show your cash, your streets and your
 // secret Insider Tips, which only you can see.
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
@@ -37,7 +37,7 @@ export function cap(m, ctx) {
   else if (m.step === "bid") {
     feel.tick();
     top = [title(SPACES[m.i].name, "small"), svg(deedSvg(m.i), "cap-pdeed sm"), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
-  } else if (m.step === "jail") top = [title("Under Investigation"), note(m.tries > 1 ? `Try ${m.tries} of 3. Roll a double, lawyer up, or wait it out.` : "Roll a double to walk free, or pay a lawyer.")];
+  } else if (m.step === "jail") top = [title("Under Audit"), note(m.tries > 1 ? `Try ${m.tries} of 3. Roll a double, lawyer up, or wait it out.` : "Roll a double to walk free, or pay a lawyer.")];
   else if (m.step === "manage") top = [title("Your empire"), note("Gentrify full districts, pledge streets for cash, or buy them back.")];
   else if (m.step === "trade") top = [title(m.q, "small"), note(m.sum)];
   else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free luxury floor appears. Don't ask.")];
