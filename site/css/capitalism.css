@@ -1017,3 +1017,9 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
   .cap-ev:has(.cap-evarrow) .cap-evright { width: 100%; }
   .cap-ev .cap-evright > .cap-evarrow + .cap-evp { width: 100%; }
 }
+/* Kevin 2026-12-07 (phone): more room between the street logo and the property card; on the rent page the owner's card
+   sits over the bottom of the property card instead of under it */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev .cap-evdeed { margin-top: 28px; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp { position: relative; z-index: 4; margin-top: -72px; box-shadow: 0 -6px 20px rgba(0,0,0,.65); }
+}
