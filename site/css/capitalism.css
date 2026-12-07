@@ -717,3 +717,8 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 @media (max-width: 700px) and (orientation: portrait) { /* side by side here so the sign / bill rising behind stays visible */
   .cap-ev .cap-acts .tg-btn, .cap-trfoot .cap-acts .tg-btn { flex: 1 1 40%; width: auto; min-width: 0; padding: 0 8px; }
 }
+/* Kevin 2026-12-07: player badge outline scales with the page, so it isn't chunky on small screens (fixed 2px + 2px ring before). */
+.cap-evp { border-width: max(1px, calc(2 * var(--s))); }
+.cap-evp.on { box-shadow: 0 0 0 max(1px, calc(2 * var(--s))) #f6dc9c, 0 0 calc(26 * var(--s)) rgba(226,192,127,.55); }
+/* Kevin: buttons exactly as wide as the player badge above them (the list's 4px side padding made them narrower). */
+.cap-evright .cap-acts .tg-actions { padding-left: 0; padding-right: 0; }
