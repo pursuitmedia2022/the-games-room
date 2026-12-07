@@ -632,7 +632,7 @@ function finalLogo() {
 
 /* FINAL logo v2 (Kevin 2026-12-07): outline spire, two wings, shapes filled black, Federo CAPITALI$M. ?v=final2 (&export=1) */
 function finalLogo2() {
-  const art = `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 -2)"><path d="${spire9(1.35, .78, [[20, -46, -32], [18, -20, -8]])}" fill="#000" stroke="#e2c07f" stroke-width="2.4" stroke-linejoin="round"/></g>${word8(98)}</svg>`;
+  const art = `<svg width="280" height="300" viewBox="-140 -150 280 300"><g transform="translate(0 66) scale(.76) translate(0 -66)"><path d="${spire9(1.35, .78, [[20, -46, -32], [18, -20, -8]])}" fill="#000" stroke="#e2c07f" stroke-width="3.4" stroke-linejoin="round"/></g>${word8(98)}</svg>`;
   if (Q.get("export")) return `<div class="logo" style="width:840px;height:900px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
 }
