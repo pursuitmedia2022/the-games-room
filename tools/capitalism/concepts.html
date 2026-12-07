@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <!-- Concept mocks for CAPITALISM (Classic hub, 18+ property-trading satire). Fully original city, spaces, cards and pieces.
      Open with ?v=logos | tv | phones | spaces. Shots: node tools/capitalism/shoot.cjs <outdir> -->
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400;600&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Cormorant+Garamond:wght@600;700&family=Prata&family=Tenor+Sans&family=Raleway:wght@300;800&family=League+Gothic&family=Michroma&family=Rozha+One&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cinzel:wght@600;800&family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@300;400;600;700;800&family=Noto+Sans+Symbols+2&family=Federo&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Oswald:wght@500;600;700&family=Josefin+Sans:wght@300;400;600&family=Poiret+One&family=Italiana&family=Big+Shoulders+Display:wght@700;800&family=Ultra&family=Abril+Fatface&family=Bebas+Neue&family=Anton&family=Archivo+Black&family=DM+Serif+Display&family=Syncopate:wght@700&family=Gloock&family=Cormorant+Garamond:wght@600;700&family=Prata&family=Tenor+Sans&family=Raleway:wght@300;800&family=League+Gothic&family=Michroma&family=Rozha+One&family=Yellowtail&family=Grand+Hotel&family=Damion&family=Mr+Dafoe&family=Yesteryear&family=Kaushan+Script&family=Norican&family=Arizonia&family=Rouge+Script&family=Oranienbaum&family=Forum&family=Antonio:wght@500&family=Barlow+Condensed:wght@500&family=Saira+Extra+Condensed:wght@500&family=Pathway+Gothic+One&family=Fjalla+One&family=Big+Shoulders+Display:wght@600&family=Oswald:wght@400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root { --gold: #e2c07f; --gold2: #d4b07a; --ivory: #f6efe0;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -53,6 +53,7 @@ const Q = new URLSearchParams(location.search), V = Q.get("v") || "logos";
 const GOLD = "#e2c07f";
 const defs = `<svg width="0" height="0" style="position:absolute"><defs>
  <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+ <linearGradient id="gdbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".46" stop-color="#e2c07f"/><stop offset=".54" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
  <linearGradient id="ivo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient>
  <linearGradient id="flat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d995"/><stop offset="1" stop-color="#d1a95f"/></linearGradient>
  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -623,6 +624,62 @@ function logos9() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${L9.map(([n, t, rec, art, w], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="280" height="320" viewBox="-140 -160 280 320"><g transform="translate(0 8)">${ln(art())}${w ? win() : ""}</g>${word8()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
 }
 
+/* ================= LOGOS v10 (Kevin 2026-12-07): CAPITALI$M inside a gold-outline dollar bill ================= */
+const GL = "#e2c07f", K10 = "#000";
+const W10 = (y = 10, sz = 34, len = 210) => `<text x="0" y="${y}" text-anchor="middle" font-family="Federo" font-size="${sz}" fill="url(#gd)" textLength="${len}" lengthAdjust="spacingAndGlyphs">CAPITALI$M</text>`;
+const sm10 = (x, y, t, sz = 8, ls = ".3em", anchor = "middle") => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Open Sans" font-weight="700" font-size="${sz}" letter-spacing="${ls}" fill="${GL}">${t}</text>`;
+const note10 = (w = 280, h = 124, r = 6) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${r}" fill="${K10}" stroke="${GL}" stroke-width="2.6"/>`;
+const L10 = {
+  plain: ["Simple note", "A plain bill: double gold border, $ in each corner, the word in the middle.", true, () => `${note10()}<rect x="-132" y="-54" width="264" height="108" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${[[-118, -32], [118, -32], [-118, 44], [118, 44]].map(([x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Federo" font-size="20" fill="${GL}">$</text>`).join("")}${W10(12)}`],
+  rosette: ["Rosettes", "Like a real bill: a ringed $ seal on each end, the word between them.", false, () => { const ros = (cx) => `<circle cx="${cx}" cy="0" r="24" fill="none" stroke="${GL}" stroke-width="1.2" stroke-dasharray="2 2.6"/><circle cx="${cx}" cy="0" r="17" fill="none" stroke="${GL}" stroke-width="1.6"/><text x="${cx}" y="8" text-anchor="middle" font-family="Federo" font-size="22" fill="${GL}">$</text>`;
+    return `${note10(300)}<rect x="-142" y="-54" width="284" height="108" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${ros(-110)}${ros(110)}${W10(12, 30, 160)}`; }],
+  trust: ["In Greed We Trust", "Bill border with the word big in the centre, small lettering above and below.", false, () => `${note10()}<rect x="-132" y="-54" width="264" height="108" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${sm10(0, -30, "THE BANK OF GREEDWICH", 8)}${W10(13)}${sm10(0, 42, "IN GREED WE TRUST", 8)}${sm10(-120, -38, "100", 11, "0", "start")}${sm10(120, 48, "100", 11, "0", "end")}`],
+  oval: ["Centre oval", "The bill's portrait oval holds a big $, the word runs underneath it.", false, () => `${note10(280, 140)}<rect x="-132" y="-62" width="264" height="124" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/><ellipse cx="0" cy="-16" rx="30" ry="34" fill="none" stroke="${GL}" stroke-width="1.6"/><ellipse cx="0" cy="-16" rx="24" ry="28" fill="none" stroke="${GL}" stroke-width="1" stroke-dasharray="2 2.4"/><text x="0" y="-2" text-anchor="middle" font-family="Federo" font-size="40" fill="url(#gd)">$</text><path d="M-120 -16h82M38 -16h82" stroke="${GL}" stroke-width="1"/>${W10(46, 30, 200)}`],
+  fan: ["Fanned notes", "Three bills fanned out like a winning hand, the word on the front one.", false, () => `<g transform="rotate(-9) translate(-14 -10)">${note10(250, 110)}</g><g transform="rotate(-4.5) translate(-7 -5)">${note10(250, 110)}</g>${note10(250, 110)}<rect x="-117" y="-47" width="234" height="94" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${W10(12, 32, 196)}`],
+  wad: ["Wad of cash", "A stack of bills seen side on with a paper band round the middle, the word on the band.", false, () => `${[30, 20, 10].map((y) => `<rect x="-140" y="${-50 + y}" width="280" height="88" rx="5" fill="${K10}" stroke="${GL}" stroke-width="1.6"/>`).join("")}${note10(280, 88)}<rect x="-132" y="-36" width="264" height="72" rx="3" fill="none" stroke="${GL}" stroke-width="1"/><rect x="-118" y="-22" width="236" height="44" fill="${K10}" stroke="${GL}" stroke-width="2.2"/>${W10(12, 30, 196)}`],
+};
+function logos10() {
+  const R = ["A", "K", "Q", "J", "A", "K"], SU = ["♦", "♠", "♥", "♣", "♥", "♦"];
+  return `<div class="felt money sheet"><h1>Capitalism · dollar bill</h1><div class="sub">CAPITALI$M in Federo inside a gold-outline banknote, shown on the hub card. Flat, gold line, black inside.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center">${Object.entries(L10).map(([k, [n, t, rec, art]], i) => `<div class="cell"><div class="card"><div class="face"><div class="idx tl">${R[i]}<i>${SU[i]}</i></div><div class="idx br">${R[i]}<i>${SU[i]}</i></div><svg width="300" height="214" viewBox="-158 -100 316 200" style="margin-top:-12px">${art()}</svg></div></div><div class="nm ${rec ? "rec" : ""}">${i + 1} · ${n}${rec ? " · rec" : ""}</div><div class="nt">${t}</div></div>`).join("")}</div></div>`;
+}
+
+/* ================= LOGOS v11 (Kevin 2026-12-07): fanned notes (5) with the face of 3, narrower fonts ================= */
+const fan11 = (f, w = 400) => `<g transform="rotate(-9) translate(-14 -10)">${note10(250, 110)}</g><g transform="rotate(-4.5) translate(-7 -5)">${note10(250, 110)}</g>${note10(250, 110)}<rect x="-117" y="-47" width="234" height="94" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${sm10(0, -32.5, "THE BANK OF GREEDWICH", 7.5)}${sm10(0, 38.5, "IN GREED WE TRUST", 7.5)}${sm10(-109, -34, "100", 10, "0", "start")}${sm10(109, 41.5, "100", 10, "0", "end")}<text class="fit" data-w="190" data-h="40" data-cy="2" x="0" y="0" text-anchor="middle" font-family="${f}" font-weight="${w}" font-size="40" fill="url(#gd)">CAPITALI$M</text>`;
+const F11 = [["Federo", 400, "Federo (current)"], ["Oranienbaum", 400, "Oranienbaum (paddle font)"], ["Antonio", 500, "Antonio"], ["Oswald", 400, "Oswald"], ["Barlow Condensed", 500, "Barlow Condensed"], ["Saira Extra Condensed", 500, "Saira Extra Condensed"], ["Pathway Gothic One", 400, "Pathway Gothic"], ["Fjalla One", 400, "Fjalla One"], ["Big Shoulders Display", 600, "Big Shoulders"]];
+function logos11() {
+  return `<div class="felt money sheet"><h1>Capitalism · fanned notes, narrower fonts</h1><div class="sub">Fanned notes with the In Greed We Trust face. CAPITALI$M in Federo for comparison, then 8 narrower fonts.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${F11.map(([f, w, n], i) => `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="440" height="250" viewBox="-160 -90 320 182">${fan11(f, w)}</svg><div class="nm" style="font-size:13px">${String.fromCharCode(65 + i)} · ${n}</div></div>`).join("")}</div></div>`;
+}
+// shrink/grow each .fit text to fill data-w wide or data-h tall (whichever hits first), centred on data-cy
+function fitTexts() { const cx = document.createElement("canvas").getContext("2d"); document.querySelectorAll("text.fit").forEach((t) => { const f = `${t.getAttribute("font-weight")} 100px "${t.getAttribute("font-family")}"`; cx.font = f; cx.letterSpacing = t.dataset.ls ? (parseFloat(t.dataset.ls) * 100) + "px" : "0px"; const m = cx.measureText(t.textContent), iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, ih = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const sz = 100 * Math.min(+t.dataset.w / iw, +t.dataset.h / ih); t.setAttribute("font-size", sz); t.setAttribute("y", +t.dataset.cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * sz / 100); }); }
+// a straight $ line all the way through the S (Kevin): drawn over the plain S, so the stroke crosses the full letter
+function dollarBars() { document.querySelectorAll("text.fit[data-bar]").forEach((t) => { const e = t.getExtentOfChar(8), sz = +t.getAttribute("font-size"), y = +t.getAttribute("y");
+  const cx = document.createElement("canvas").getContext("2d"); cx.font = `400 ${sz}px "${t.getAttribute("font-family")}"`; const cap = cx.measureText("S").actualBoundingBoxAscent;
+  const over = sz * (+t.dataset.bar), w = sz * .07, x = e.x + e.width / 2;
+  const r = document.createElementNS("http://www.w3.org/2000/svg", "rect"); Object.entries({ x: x - w / 2, y: y - cap - over, width: w, height: cap + over * 2, fill: "url(#gdbar)" }).forEach(([k, v]) => r.setAttribute(k, v));
+  t.parentNode.appendChild(r); }); }
+
+/* ================= LOGOS v12 (Kevin 2026-12-07): variants of A Federo + B Oranienbaum on the fanned notes ================= */
+const fan12 = (o) => { const sf = o.small || "Open Sans", sw = o.small ? 400 : 700, ss = o.small ? 8.2 : 7.5, sl = o.small ? ".18em" : ".3em";
+  const sm = (x, y, t, sz, ls, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="${sf}" font-weight="${sw}" font-size="${sz}" letter-spacing="${ls}" fill="${GL}">${t}</text>`;
+  return `<g transform="rotate(-9) translate(-14 -10)">${note10(250, 110)}</g><g transform="rotate(-4.5) translate(-7 -5)">${note10(250, 110)}</g>${note10(250, 110)}<rect x="-117" y="-47" width="234" height="94" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${o.rules ? `<path d="M-108 2h22M86 2h22" stroke="${GL}" stroke-width="1.2"/><circle cx="-108" cy="2" r="1.8" fill="${GL}"/><circle cx="108" cy="2" r="1.8" fill="${GL}"/>` : ""}${sm(0, -32.5, "THE BANK OF GREEDWICH", ss, sl)}${sm(0, 38.5, "IN GREED WE TRUST", ss, sl)}${sm(-109, -34, "100", ss + 2.5, "0", "start")}${sm(109, 41.5, "100", ss + 2.5, "0", "end")}<g transform="scale(${o.sx || 1} 1)"><text class="fit" data-w="${(o.w || 190) / (o.sx || 1)}" data-h="${o.h || 40}" data-cy="2" ${o.ls ? `data-ls="${o.ls}" letter-spacing="${o.ls}"` : ""} x="0" y="0" text-anchor="middle" font-family="${o.f}" font-weight="400" font-size="40" fill="url(#gd)" ${o.bar ? `data-bar="${o.bar}"` : ""}>${o.bar ? "CAPITALISM" : "CAPITALI$M"}</text></g>`; };
+const V12 = [["A · Federo", { f: "Federo" }], ["A2 · Federo, narrowed", { f: "Federo", sx: .8 }], ["A3 · Federo, spaced out", { f: "Federo", ls: ".12em", w: 176 }], ["A4 · Federo, small lines in Federo too", { f: "Federo", small: "Federo" }],
+  ["B · Oranienbaum", { f: "Oranienbaum" }], ["B2 · Oranienbaum, spaced out", { f: "Oranienbaum", ls: ".1em", w: 186 }], ["B3 · Oranienbaum, small lines in Oranienbaum", { f: "Oranienbaum", small: "Oranienbaum" }], ["B4 · Oranienbaum, smaller with side rules", { f: "Oranienbaum", w: 160, h: 34, rules: 1 }],
+  ["C · Forum (a cousin of both)", { f: "Forum" }]];
+function logos12() {
+  return `<div class="felt money sheet"><h1>Capitalism · Federo and Oranienbaum variants</h1><div class="sub">Fanned notes with the In Greed We Trust face. Four takes on A (Federo), four on B (Oranienbaum), plus Forum, which sits between them.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${V12.map(([n, o]) => `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="440" height="250" viewBox="-160 -90 320 182">${fan12(o)}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div></div>`;
+}
+
+/* v13: A2 (Federo narrowed) with a $ line all the way through the S, in 3 line lengths. ?v=logos13 */
+function logos13() {
+  const V = [["1 · Line just past the letter", .1], ["2 · Line a bit longer", .18], ["3 · Line well past the letter", .26]];
+  return `<div class="felt money sheet"><h1>Capitalism · A2 with a full $ line</h1><div class="sub">Federo narrowed, the $ drawn as an S with one straight line right through it.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${V.map(([n, b]) => `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="440" height="250" viewBox="-160 -90 320 182">${fan12({ f: "Federo", sx: .8, bar: b })}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div></div>`;
+}
+
 /* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
 function finalLogo() {
   const art = `<svg width="280" height="300" viewBox="-140 -150 280 300">${L6.outline[3]()}${word6()}</svg>`;
@@ -637,6 +694,13 @@ function finalLogo2() {
   return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
 }
 
+/* FINAL logo v3 (Kevin 2026-12-07): fanned notes, In Greed We Trust face, Federo narrowed, full $ line (.18). ?v=final3 (&export=1) */
+function finalLogo3() {
+  const art = `<svg width="320" height="182" viewBox="-160 -90 320 182">${fan12({ f: "Federo", sx: .8, bar: .18 })}</svg>`;
+  if (Q.get("export")) return `<div class="logo" style="width:960px;height:546px;display:grid;place-items:center"><div style="transform:scale(3)">${art}</div></div>`;
+  return `<div class="felt money" style="width:900px;padding:40px;display:flex;gap:40px;align-items:center"><div class="card"><div class="face">${art}</div></div><div style="padding:20px">${art}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -648,10 +712,15 @@ if (V === "logos6") html += logos6();
 if (V === "logos7") html += logos7();
 if (V === "logos8") html += logos8();
 if (V === "logos9") html += logos9();
+if (V === "logos10") html += logos10();
+if (V === "logos11") html += logos11();
+if (V === "logos12") html += logos12();
+if (V === "logos13") html += logos13();
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
+if (V === "final3") { html += finalLogo3(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
-document.fonts.ready.then(() => document.body.dataset.ready = 1);
+document.fonts.ready.then(() => { fitTexts(); dollarBars(); document.body.dataset.ready = 1; });
 </script></body></html>

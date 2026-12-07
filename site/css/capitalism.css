@@ -608,3 +608,71 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-side > .cap-acts .tg-actions > .tg-btn { grid-column: 1 / -1; height: 54px; font-size: 13px; padding: 0 14px; }
 .cap-side > .cap-acts { flex-shrink: 0; } /* never squashed: the column scrolls (phones) or the list scrolls (TV), nothing overlaps */
 .cap-stack .cap-side > * { flex-shrink: 0; }
+
+/* Player panel = BLACK CARDS (Kevin picked concept 6, TV + phones): whose turn it is is a full black credit card on
+   top of the pile; everyone else peeks out behind it, slightly tilted, next up nearest the top. */
+.cap-wrap .cap-worth { display: flex; flex-direction: column; gap: 0; --pk: 58px; --ov: 14px; --cs: 34px; --tc: 56px; padding: 4px 6px 10px; }
+.cap-wrap .cap-worth .cap-card { position: relative; box-sizing: border-box; flex: none; width: auto; min-width: 0; border-radius: 16px; padding: 0 18px;
+  background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b); border: 1.5px solid rgba(226,192,127,.55);
+  box-shadow: 0 10px 24px rgba(0,0,0,.55); transform: rotate(var(--tilt, 0deg)); animation: none; color: #f7f3ea; }
+.cap-wrap .cap-worth .cap-card.peek { height: calc(var(--pk) + var(--ov)); margin: 0 12px calc(-1 * var(--ov)); display: flex; align-items: flex-start; gap: 10px; padding-top: 12px; flex-direction: row; }
+.cap-wrap .cap-worth .cap-card.peek > .pchip { width: var(--cs); height: var(--cs); flex: none; box-shadow: none; }
+.cap-wrap .cap-worth .cap-card.peek .cap-pln { flex: 1; min-width: 0; font: 700 15px "Open Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; line-height: var(--cs); color: #f7f3ea; }
+.cap-wrap .cap-worth .cap-card.peek .cap-plr { flex: none; display: block; line-height: var(--cs); }
+.cap-wrap .cap-worth .cap-card.peek .cap-plr span { font: 700 17px "Open Sans", sans-serif; color: #f6dc9c; }
+.cap-wrap .cap-worth .cap-card.top { z-index: 2; margin-top: 4px; padding: 16px 20px 18px; display: grid; gap: 0; border-color: #f6dc9c;
+  box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 24px rgba(246,220,156,.28); }
+.cap-wrap .cap-worth .cap-card.flip { animation: capCardUp .55s cubic-bezier(.25,.8,.3,1.15) both; }
+@keyframes capCardUp { from { transform: translateY(26px) rotate(1.5deg); opacity: .3; } to { transform: none; opacity: 1; } }
+.cap-wrap .cap-worth .cap-card.top.can { cursor: pointer; animation: capCardCan 2.4s ease-in-out infinite; }
+@keyframes capCardCan { 0%, 100% { box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 14px rgba(246,220,156,.25); } 50% { box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 34px rgba(246,220,156,.7); } }
+.cap-wrap .cap-worth .cap-card.top:hover { filter: brightness(1.12); }
+.cap-cardhd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cap-brand { font: 800 12px "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; white-space: nowrap; }
+.cap-wrap .cap-worth .cap-card.top .cap-cardhd > .pchip { width: var(--tc); height: var(--tc); flex: none; box-shadow: none; }
+.cap-emv { display: block; width: 46px; height: 34px; border-radius: 6px; margin-top: 2px; background: linear-gradient(135deg, #f6dc9c, #b08a45);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.cap-wrap .cap-worth .cap-card.top .cap-plr { display: block; margin-top: 10px; }
+.cap-wrap .cap-worth .cap-card.top .cap-plr span { font: 400 40px/1 "Oranienbaum", serif; color: #f7f3ea; letter-spacing: .01em; }
+.cap-cardft { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; min-width: 0; }
+.cap-wrap .cap-worth .cap-card.top .cap-pln { font: 700 17px "Open Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #f7f3ea; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-wrap .cap-worth .cap-card.top .cap-dots { flex: none; flex-wrap: nowrap; justify-content: flex-end; }
+.cap-wrap .cap-worth .cap-card.out { opacity: .45; }
+.cap-wrap .cap-worth .cap-card.out .cap-plr span { color: #ff8d8d; letter-spacing: .2em; font-family: "Open Sans", sans-serif; }
+.cap-wrap .cap-worth .cap-card .cap-plus { z-index: 5; }
+/* landscape phones (slim column) and portrait phones: the same pile, smaller */
+.cap-wrap.cap-land .cap-worth { --pk: 34px; --ov: 10px; --cs: 22px; --tc: 34px; padding: 2px 2px 6px; }
+.cap-wrap.cap-land .cap-worth .cap-card { padding: 0 10px; border-radius: 10px; }
+.cap-wrap.cap-land .cap-worth .cap-card.peek { margin: 0 8px calc(-1 * var(--ov)); padding-top: 6px; gap: 6px; }
+.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-pln { font-size: 10px; letter-spacing: .08em; }
+.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-plr span { font-size: 11px; }
+.cap-wrap.cap-land .cap-worth .cap-card.top { padding: 8px 10px 10px; }
+.cap-wrap.cap-land .cap-brand { font-size: 8px; letter-spacing: .22em; }
+.cap-wrap.cap-land .cap-emv { width: 26px; height: 19px; border-radius: 4px; }
+.cap-wrap.cap-land .cap-worth .cap-card.top .cap-plr { margin-top: 4px; }
+.cap-wrap.cap-land .cap-worth .cap-card.top .cap-plr span { font-size: 24px; }
+.cap-wrap.cap-land .cap-cardft { margin-top: 5px; gap: 6px; }
+.cap-wrap.cap-land .cap-worth .cap-card.top .cap-pln { font-size: 10px; letter-spacing: .08em; }
+.cap-wrap.cap-land .cap-dots .st { width: 9px; height: 7px; }
+.cap-wrap.cap-land .cap-dots .tipn { display: none; }
+.cap-wrap.cap-stack .cap-worth { display: flex; --pk: 40px; --ov: 10px; --cs: 26px; --tc: 40px; padding: 2px 4px 8px; }
+.cap-wrap.cap-stack .cap-worth .cap-card { flex: none; flex-direction: row; padding: 0 14px; border: 1.5px solid rgba(226,192,127,.55); border-radius: 12px;
+  background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b); box-shadow: 0 8px 18px rgba(0,0,0,.55); }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { margin: 0 10px calc(-1 * var(--ov)); padding-top: 7px; gap: 8px; align-items: flex-start; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek > .pchip { border-radius: 50%; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek .cap-pln { font-size: 12px; text-align: left; max-width: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek .cap-plr span { font-size: 13px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top { display: grid; padding: 10px 14px 12px; border-color: #f6dc9c; box-shadow: 0 10px 22px rgba(0,0,0,.6), 0 0 18px rgba(246,220,156,.25); }
+.cap-wrap.cap-stack .cap-worth .cap-card.top.can { animation: capCardCan 2.4s ease-in-out infinite; }
+.cap-wrap.cap-stack .cap-brand { font-size: 10px; letter-spacing: .26em; }
+.cap-wrap.cap-stack .cap-emv { width: 32px; height: 23px; border-radius: 5px; margin-top: -6px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top .cap-plr { margin-top: 6px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top .cap-plr span { font-size: 30px; }
+.cap-wrap.cap-stack .cap-cardft { margin-top: 7px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top .cap-pln { font-size: 13px; text-align: left; max-width: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top .cap-dots .st { width: 12px; height: 8px; }
+.cap-wrap.cap-stack .cap-worth .cap-card .pchip { box-shadow: none !important; animation: none !important; }
+/* Capitalism lobby (Kevin): unselected options in white, the picked one gold; more room under each heading */
+.cap-opts .tg-opt { gap: 18px; }
+.cap-opts .tg-opt .chip { color: #f7f3ea; }
+.cap-opts .tg-opt .chip[aria-pressed="true"] { color: var(--gold-2); }
