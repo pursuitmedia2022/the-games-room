@@ -706,3 +706,14 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
   .cap-evgrid { inset: calc(var(--top) + 18 * var(--s)) calc(24 * var(--s)) 0; }
   .cap-trgrid { inset: calc(var(--top) + 18 * var(--s)) calc(20 * var(--s)) calc(20 * var(--s)); }
 }
+/* Kevin 2026-12-07: event pages (sale, rent, bidding, trade, tax...) use the same buttons as the side column above:
+   66px on TV, 54px on landscape + phones, room for two lines (portrait phones: two across, see below). */
+.cap-ev .cap-acts .tg-btn { height: 66px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; padding: 0 16px; font-size: 17px; white-space: normal; }
+.cap-trfoot .cap-acts .tg-btn { width: calc(260 * var(--s)); min-width: 200px; }
+@media (max-height: 500px) and (orientation: landscape) { .cap-ev .cap-acts .tg-btn { height: 54px; font-size: 14px; padding: 0 12px; } }
+@media (max-width: 700px) {
+  .cap-ev .cap-acts .tg-btn { height: 54px; font-size: 13px; padding: 0 14px; }
+}
+@media (max-width: 700px) and (orientation: portrait) { /* side by side here so the sign / bill rising behind stays visible */
+  .cap-ev .cap-acts .tg-btn, .cap-trfoot .cap-acts .tg-btn { flex: 1 1 40%; width: auto; min-width: 0; padding: 0 8px; }
+}
