@@ -813,3 +813,6 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .cap-emp::after { display: none !important; }
 .cap-emp::before { position: fixed; }
 .cap-emp::before { height: var(--top); background: rgba(3,14,8,.86); }
+/* Kevin 2026-12-07: smaller event-page logos at the top on phones (was 120). */
+@media (max-width: 700px) and (orientation: portrait) { .cap-evlogo { height: calc(84 * var(--s)); } .cap-evx .cap-evlogo { height: calc(56 * var(--s)); } }
+@media (max-height: 500px) and (orientation: landscape) { .cap-evlogo { height: calc(130 * var(--s)); } }
