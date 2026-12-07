@@ -451,6 +451,8 @@ function handOf(m, onPick) {
 
 // Rejoin straight away only if this phone is already in that room; new players always see the join screen
 // (so they can set their name and pick a character).
-const saved = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
-if (saved && getPref("name", "") && getPref("pid:" + saved, "")) connect(saved, getPref("name", ""));
+// After casting to a TV (lib/cast.js, ?cast=1) a phone that already has a name goes straight in too.
+const params0 = new URLSearchParams(location.search);
+const saved = (params0.get("code") || "").toUpperCase();
+if (saved && getPref("name", "") && (getPref("pid:" + saved, "") || params0.get("cast") === "1")) connect(saved, getPref("name", ""));
 else joinScreen();
