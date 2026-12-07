@@ -41,11 +41,11 @@ const diceG = (c, bg) => `<g stroke="${c}" stroke-width="3.4" stroke-linejoin="r
 const CHIPS = [
   [150, -48, "#2a8a4a", -20, 1.2], [262, -30, "#c8102e", 70, 1.15], [1010, -52, "#1d5fbf", -40, 1.15],
   [-52, 330, "#c8102e", -12, 1.3], [-30, 420, "#1d5fbf", 24, 1.2], [40, 600, "#111", 8, 1.25, "#d4b07a"], [-56, 660, "#2a8a4a", 40, 1.2],
-  [120, 830, "#1d5fbf", 18, 1.25], [205, 862, "#c8102e", -25, 1.15],
+  [40, 832, "#1d5fbf", 18, 1.25], [125, 864, "#c8102e", -25, 1.15],
   [1545, 300, "#111", 30, 1.3, "#d4b07a"], [1470, 380, "#c8102e", -8, 1.2], [1550, 470, "#d4b07a", 60, 1.15, "#111"],
-  [1395, 830, "#2a8a4a", 14, 1.3], [1310, 862, "#111", -30, 1.15, "#d4b07a"],
+  [1475, 832, "#2a8a4a", 14, 1.3], [1390, 864, "#111", -30, 1.15, "#d4b07a"],
 ];
-const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${x < 100 || x > 1400 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
+const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${(x < 100 || x > 1400) && y < 800 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
 const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M120,690 Q800,1030 1480,690" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4" vector-effect="non-scaling-stroke"/><path d="M150,90 Q800,-210 1450,90" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3" vector-effect="non-scaling-stroke"/></svg>`; // THE GAMES ROOM felt print + dice removed (Kevin 2026-12-05)
 
 let decoEl = null;
@@ -89,6 +89,9 @@ export function playerChips({ party, iconEl, iconFor }) {
       el.setAttribute("aria-label", p.name);
       pcRow.append(el);
     });
+    const half = Math.ceil(ps.length / 2);
+    ps.forEach((p, i) => { const el = pcRow.querySelector(`.pkc[data-pid="${CSS.escape(p.pid)}"]:not(.gone)`); if (el) el.style.order = i < half ? i : 100 + i; });
+    if (!pcRow.querySelector(".pc-gap")) pcRow.append(h2("div", "pc-gap"));
     pcRow.setAttribute("aria-label", ps.length ? `Players: ${ps.map((p) => p.name).join(", ")}` : "");
   };
   const watch = () => {

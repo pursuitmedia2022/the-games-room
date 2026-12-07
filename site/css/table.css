@@ -293,3 +293,21 @@ html.fr-open body.globby .felt-deco { z-index: 185; }
   .globby .subj-pick .schip-art svg { width: clamp(58px, 4.6vw, 70px); height: clamp(58px, 4.6vw, 70px); }
   .globby .schip-name { font-size: clamp(.66rem, .7vw, .78rem); letter-spacing: .05em; }
 }
+/* ---------- Join plaque (Kevin 2026-12-07): bottom centre of the home and hub tables, red plaque peeking out from under ---------- */
+.felt-deco .jplaque { position: absolute; inset: 0; display: none; }
+body.menu:not(.globby) .felt-deco .jplaque:not([hidden]) { display: block; }
+.felt-deco .jplaque > div { position: absolute; width: 16.6vw; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); }
+.felt-deco .jplaque svg { display: block; width: 100%; height: auto; }
+.felt-deco .jp-top { left: 41.7vw; bottom: 1.1vh; transform: rotate(-2deg); }
+.felt-deco .jp-under { left: 46.1vw; bottom: -6.9vh; transform: rotate(9deg); }
+/* players' chips split left and right of the plaque */
+body.has-plaque:not(.globby) .felt-deco .pc-row { padding-left: 3vw; }
+.felt-deco .pc-row .pc-gap { display: none; }
+body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: none; width: 28.1vw; order: 50; }
+@media (max-width: 760px) { .felt-deco .jplaque { display: none !important; } }
+/* Home cards 5% smaller, cards and caption nudged up to make room for the plaque (Kevin 2026-12-07) */
+@media (min-width: 761px) {
+  .table-home { --cw: min(12.64vw, 22.42vh); }
+  .table-home .deal { padding-top: 58px; }
+  .table-home .tcap { margin-top: 2.6vh; }
+}

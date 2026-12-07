@@ -5,6 +5,7 @@ import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
+import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
@@ -55,6 +56,7 @@ function menu(kind) {
   tableDeco();
   lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
+  ensureRoom();
 }
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
@@ -160,6 +162,7 @@ mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 playerChips({ party, iconEl, iconFor });
+joinPlaque();
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
