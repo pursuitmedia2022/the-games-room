@@ -722,3 +722,11 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .cap-evp.on { box-shadow: 0 0 0 max(1px, calc(2 * var(--s))) #f6dc9c, 0 0 calc(26 * var(--s)) rgba(226,192,127,.55); }
 /* Kevin: buttons exactly as wide as the player badge above them (the list's 4px side padding made them narrower). */
 .cap-evright .cap-acts .tg-actions { padding-left: 0; padding-right: 0; }
+/* Kevin 2026-12-07: phones (upright) get a felt table rail along the bottom of event pages: the buttons sit on it and the
+   sign / bill / paddle slides down behind it. Same arched gold line as the Classic table rail. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 86px; z-index: 1; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M2 100 Q2 6 40 4 H960 Q998 6 998 100 Z' fill='%23041a0f'/%3E%3Cpath d='M2 100 Q2 6 40 4 H960 Q998 6 998 100' fill='none' stroke='%23d4b07a' stroke-opacity='.8' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 -6px 14px rgba(0,0,0,.45)); }
+  .cap-ev .cap-acts { left: 16px; right: 16px; bottom: 12px; }
+}
