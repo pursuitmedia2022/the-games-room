@@ -1087,3 +1087,5 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
   .cap-ev:not(.cap-tr):not(.cap-evauc) .cap-evright > .cap-evarrow + .cap-evp small { font: 800 calc(15 * var(--s)) "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; align-self: end; }
   .cap-ev .cap-evpays { display: none; }
 }
+/* Kevin: on the banker's first-landing pages he starts right off the bottom of the screen and rises into place */
+@keyframes bkSpringFar { 0% { transform: translateY(var(--sh, 900px)); } 60% { transform: translateY(-4%); } 80% { transform: translateY(1.5%); } 100% { transform: none; } }

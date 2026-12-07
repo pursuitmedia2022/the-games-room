@@ -67,7 +67,7 @@ function overlay(cls) {
 export function firstLanding(line, logoSvg) {
   const { el, stage, place, tall } = overlay("cap-ev bk-fl");
   // Kevin: the group (logo, words, banker) is centred on the screen, whatever the line's length
-  const BK = (w, h) => `<div class="bk-flbk" style="width:${w}px;height:${h}px;flex:none;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>`;
+  const BK = (w, h) => `<div class="bk-flbk" style="width:${w}px;height:${h}px;flex:none;${anim(A("bkSpringFar", .9, .5, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>`;
   const LOGO = (h, jc) => `<div class="bk-fllogo" style="height:${h}px;flex:none;justify-content:${jc};${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>`;
   stage.innerHTML = tall
     ? `<div class="bk-flcol" style="left:70px;right:70px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:44px">
