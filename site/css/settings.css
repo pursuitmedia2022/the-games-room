@@ -10,8 +10,10 @@ body.set-open .top-actions .settings-btn { color: var(--gold-2, #f6d27a); border
 body.set-open .set-close { display: inline-flex; }
 body.set-open .top-actions .hdr-close { display: none; }
 
-.set-sheet { position: fixed; inset: 0; z-index: 500; overflow-y: auto; font-family: "Open Sans", sans-serif; color: #f3ead6; animation: mfade .2s both;
-  background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), var(--felt-noise), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%); }
+.set-sheet { position: fixed; inset: 0; z-index: 500; overflow-y: auto; font-family: "Open Sans", sans-serif; color: #f3ead6; animation: mfade .2s both; background: transparent; }
+/* Kevin 2026-12-07: the table's printed curve lines and the chips stay on show around the page; only the cards and the join plaque go. */
+body.set-open #app, body.set-open .jplaque, body.set-open .felt-deco .tname { visibility: hidden; }
+body.set-open .felt-deco { display: block; }
 .set-win { width: min(1500px, 92vw); margin: 0 auto; padding: max(60px, 9vh) 0 48px; display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: start; }
 .set-title { grid-column: 1 / -1; margin: 0 0 1.2vh; text-align: center; font: 700 clamp(30px, 2.9vw, 56px)/1 "Open Sans", sans-serif; letter-spacing: .42em; margin-right: -.42em;
   text-transform: uppercase; color: #e2c07f; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
@@ -43,7 +45,9 @@ body.set-open .top-actions .hdr-close { display: none; }
 .set-side > * { max-width: 100%; box-sizing: border-box; }
 .set-who { font-size: clamp(22px, 1.6vw, 30px); background: rgba(14,14,16,.25); margin: 10px 0 4px; }
 .set-note { font: 600 clamp(14px, .95vw, 18px)/1.5 "Open Sans", sans-serif; color: rgba(243,234,214,.65); margin: 18px 0 0; }
-.set-save { margin-top: 28px; width: 100%; }
+.set-foot { grid-column: 1 / -1; display: grid; justify-items: center; margin-top: 22px; }
+.set-foot:empty { display: none; }
+.set-save { min-width: min(420px, 80vw); }
 .set-msg { min-height: 1.4em; margin: 14px 0 0; font: 700 clamp(14px, .95vw, 18px) "Open Sans", sans-serif; color: #8fe3b0; } .set-msg.bad { color: #ff8a8a; }
 .set-list { display: grid; gap: 4px; max-width: 760px; padding: 34px 38px; }
 .set-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; text-align: left; padding: 16px 4px; border: 0;
@@ -72,8 +76,28 @@ body.set-open .top-actions .hdr-close { display: none; }
   .set-side { display: contents; }
   .set-side h3, .set-side .set-note { display: none; }
   .set-who { order: -1; align-self: center; margin: 0; }
-  .set-save { order: 1; margin-top: 0; } .set-msg { order: 2; margin: 0; text-align: center; }
-  .set-fields, .set-list { padding: 20px 18px; gap: 22px; border-radius: 14px; }
+  .set-save { width: 100%; min-width: 0; } .set-msg { text-align: center; }
+  .set-fields, .set-list { padding: 20px 18px; gap: 32px; border-radius: 14px; }
   .set-icons { grid-template-columns: repeat(5, 1fr); gap: 9px; }
   .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } .set-col { width: 100%; height: auto; aspect-ratio: 1; }
+}
+
+/* Kevin 2026-12-07: boxes and lettering about 25% smaller and centred; character and colour circles stay the size they were;
+   the "How you'll look" badge much bigger. Big screens only. */
+@media (min-width: 641px) {
+  .set-sheet { display: grid; justify-items: center; align-items: center; }
+  .set-win { width: auto; max-width: 94vw; grid-template-columns: auto auto; justify-content: center; gap: 21px; padding: 84px 0 40px; --rail-font: 700 clamp(12px, 1.02vw, 20px)/1 "Open Sans", Arial, sans-serif; }
+  .set-title { font-size: clamp(23px, 2.2vw, 42px); }
+  .set-nav { padding: 16px 12px; }
+  .set-tab { padding: 10px 14px; }
+  .set-prof { grid-template-columns: auto minmax(300px, 24vw); gap: 21px; }
+  .set-fields { padding: 26px 28px; gap: 40px; }
+  .set-field { font-size: clamp(15px, 1.12vw, 21px); padding: 9px 12px; }
+  .set-icons { grid-template-columns: repeat(10, clamp(46px, 3.05vw, 62px)); gap: 10px; }
+  .set-side { padding: 26px 24px; }
+  .set-who { font-size: clamp(26px, 1.95vw, 38px); margin: 14px 0 6px; }
+  .set-note { font-size: clamp(12px, .8vw, 15px); }
+  .set-list { padding: 26px 28px; min-width: min(560px, 50vw); }
+  .set-row { font-size: clamp(14px, 1vw, 18px); }
+  .set-save { font-size: .8em; }
 }

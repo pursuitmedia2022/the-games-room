@@ -470,10 +470,10 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Passing Payday (Kevin 2026-12-07): register ticket, flying notes, counting cash, spinning chip + evil laugh */
 .cap-pfx { position: absolute; overflow: hidden; pointer-events: none; z-index: 6; }
-.cap-tkt { position: absolute; left: 50%; top: 50%; width: calc(500 * var(--u)); height: calc(250 * var(--u)); transform: translate(-50%, 200%); background: #f4ecd8; border-radius: calc(14 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; }
-.cap-tkth { width: 100%; height: calc(46 * var(--u)); background: #1a130a; border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; color: #f6dc9c; font: 800 calc(20 * var(--u)) "Open Sans", sans-serif; letter-spacing: .5em; text-indent: .5em; display: flex; align-items: center; justify-content: center; }
-.cap-tktb { position: relative; margin: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); align-self: stretch; flex: 1; border: calc(4 * var(--u)) solid #d9b673; border-radius: calc(8 * var(--u)); color: #1a130a; font: calc(150 * var(--u)) / 1 "Oranienbaum", serif; display: flex; align-items: center; justify-content: center; }
-.cap-tkts { position: absolute; left: 50%; top: 100%; width: calc(20 * var(--u)); height: 2000px; margin-left: calc(-10 * var(--u)); background: #8a6a30; z-index: -1; }
+.cap-tkt { position: absolute; left: 50%; bottom: 0; width: calc(420 * var(--u)); height: calc(430 * var(--u)); transform: translate(-50%, 110%); display: flex; flex-direction: column; align-items: center; padding-top: calc(74 * var(--u)); background: linear-gradient(#f7f2e6, #f7f2e6) 0 calc(70 * var(--u)) / 100% 100% no-repeat; filter: drop-shadow(0 calc(10 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45)); }
+.cap-tktt { position: absolute; left: 0; top: 0; width: 100%; height: calc(72 * var(--u)); background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 72' preserveAspectRatio='none'%3E%3Cpath d='M0 72V62Q0 30 42 28L182 24Q202 22 210 0Q218 22 238 24L378 28Q420 30 420 62V72Z' fill='%23f7f2e6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.cap-tkth { position: relative; color: #1a130a; font: 800 calc(20 * var(--u)) "Open Sans", sans-serif; letter-spacing: .5em; text-indent: .5em; margin-top: calc(14 * var(--u)); }
+.cap-tktb { position: relative; color: #1a130a; font: calc(140 * var(--u)) / 1 "Oranienbaum", serif; margin-top: calc(8 * var(--u)); white-space: nowrap; }
 .cap-kach { position: absolute; left: 50%; top: 8%; opacity: 0; color: #f6dc9c; font: 800 calc(30 * var(--u)) "Open Sans", sans-serif; letter-spacing: .2em; text-shadow: 0 0 12px #000; white-space: nowrap; }
 .cap-pflash { position: absolute; z-index: 6; pointer-events: none; box-sizing: border-box; border: 4px solid #6fe3a1; box-shadow: 0 0 30px #6fe3a1, inset 0 0 20px rgba(111,227,161,.5); animation: capPflash 1.2s ease-out forwards; }
 @keyframes capPflash { from { opacity: 1; } to { opacity: 0; } }
@@ -492,7 +492,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-ha span { font-size: 15px; }
 .cap-stack .cap-ha { gap: 4px; }
 .cap-stack .cap-plus { display: none; } /* phones: the green count-up is enough, there's no room beside the chip */
-.cap-board.pfx-on .cap-center { opacity: 0; }
+.cap-board.pfx-on .cap-center { opacity: 0; visibility: hidden; } /* the welcome sign's fade-in animation would otherwise keep it showing behind the ticket */
 
 /* ---------- the banker (Kevin 2026-12-07): game intro, roasts in the board's centre square, first-landing screens ---------- */
 @keyframes bkFade { from { opacity: 0; } to { opacity: 1; } }
@@ -771,3 +771,44 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-emp .cap-acts { position: static !important; }
 .cap-emp.ph .cap-egrid { align-content: start; min-height: 0; } .cap-emp .cap-egrid { align-content: start; } .cap-emp:not(.ph) .cap-eright { min-height: calc(100vh - var(--top) - 160px); }
 .cap-emp.ph .cap-efoot .tg-btn { min-width: 0; font-size: 12px; letter-spacing: .06em; padding: 0 8px; white-space: nowrap; }
+/* Kevin 2026-12-07: no black strip behind the header on event pages. The page (felt + its art) now runs the full height
+   of the screen, the header sits on top of it in the same spot, with a soft dark fade so its text still reads.
+   --top (set in JS) is still the header's bottom edge, so the page content keeps its place below the header. */
+.cap-ev { inset: 0; }
+.cap-ev::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) + 60px); z-index: 1; pointer-events: none; background: linear-gradient(rgba(3,14,8,.86), rgba(3,14,8,.72) 50%, rgba(3,14,8,.3) 78%, transparent); }
+.cap-evgrid { inset: max(var(--top), calc(104 * var(--s))) calc(60 * var(--s)) calc(40 * var(--s)); }
+.cap-trgrid { inset: max(var(--top), calc(100 * var(--s))) calc(60 * var(--s)) calc(30 * var(--s)); }
+body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evgrid { inset: calc(var(--top) + 18 * var(--s)) calc(24 * var(--s)) 0; }
+  .cap-trgrid { inset: calc(var(--top) + 18 * var(--s)) calc(20 * var(--s)) calc(20 * var(--s)); }
+}
+/* Kevin 2026-12-07: event pages (sale, rent, bidding, trade, tax...) use the same buttons as the side column above:
+   66px on TV, 54px on landscape + phones, room for two lines (portrait phones: two across, see below). */
+.cap-ev .cap-acts .tg-btn { height: 66px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; padding: 0 16px; font-size: 17px; white-space: normal; }
+.cap-trfoot .cap-acts .tg-btn { width: calc(260 * var(--s)); min-width: 200px; }
+@media (max-height: 500px) and (orientation: landscape) { .cap-ev .cap-acts .tg-btn { height: 54px; font-size: 14px; padding: 0 12px; } }
+@media (max-width: 700px) {
+  .cap-ev .cap-acts .tg-btn { height: 54px; font-size: 13px; padding: 0 14px; }
+}
+@media (max-width: 700px) and (orientation: portrait) { /* side by side here so the sign / bill rising behind stays visible */
+  .cap-ev .cap-acts .tg-btn, .cap-trfoot .cap-acts .tg-btn { flex: 1 1 40%; width: auto; min-width: 0; padding: 0 8px; }
+}
+/* Kevin 2026-12-07: player badge outline scales with the page, so it isn't chunky on small screens (fixed 2px + 2px ring before). */
+.cap-evp { border-width: max(1px, calc(2 * var(--s))); }
+.cap-evp.on { box-shadow: 0 0 0 max(1px, calc(2 * var(--s))) #f6dc9c, 0 0 calc(26 * var(--s)) rgba(226,192,127,.55); }
+/* Kevin: buttons exactly as wide as the player badge above them (the list's 4px side padding made them narrower). */
+.cap-evright .cap-acts .tg-actions { padding-left: 0; padding-right: 0; }
+/* Kevin 2026-12-07: phones (upright) get a felt table rail along the bottom of event pages: the buttons sit on it and the
+   sign / bill / paddle slides down behind it. Same arched gold line as the Classic table rail. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 86px; z-index: 1; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath d='M2 100 Q2 6 40 4 H960 Q998 6 998 100 Z' fill='%23041a0f'/%3E%3Cpath d='M2 100 Q2 6 40 4 H960 Q998 6 998 100' fill='none' stroke='%23d4b07a' stroke-opacity='.8' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 -6px 14px rgba(0,0,0,.45)); }
+  .cap-ev .cap-acts { left: 16px; right: 16px; bottom: 12px; }
+}
+/* My Empire under the full-height event-page background: keep its content below the header, no phone rail */
+.cap-emp .cap-egrid { padding-top: calc(var(--top) + 30px); }
+.cap-emp.ph .cap-egrid { padding-top: calc(var(--top) + 14px); }
+.cap-emp::after { display: none !important; }
+.cap-emp::before { position: fixed; }
