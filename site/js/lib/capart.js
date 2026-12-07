@@ -161,10 +161,10 @@ export function spot(i, k = 0, n = 1) {
 // colour across the end opposite the district colour), "stub" (a short tab of it sticking out of that end), "edge" (the
 // tile outlined in the owner's colour), "plot" (no dot: the buildings are in the owner's colour, a bare street shows a
 // little owner-colour plot where they'll go).
-export let OWNER = "dot";
+export let OWNER = "edge"; // Kevin picked 4: the tile outlined in the owner's colour
 export const setOwner = (v) => { OWNER = v; };
 // Buildings on the side tiles: "below" the name (live) or "beside" it, on the side away from the colour strip.
-export let BSIDE = "below";
+export let BSIDE = "beside";
 export const setBside = (v) => { BSIDE = v; };
 function ownerMark(o, oc, x, y, w, h, side, k) {
   const X = x + 2, Y = y + 2, W = w - 4, H = h - 4;
@@ -189,7 +189,7 @@ function ownerMark(o, oc, x, y, w, h, side, k) {
 }
 // Luxury floors + tower on a street tile. BUILD picks the style (Kevin 2026-12-07 asked for concepts; "bars" = the
 // original tiny gold bars + small tower that he said looked like a glass).
-export let BUILD = "bars";
+export let BUILD = "owner"; // Kevin picked B: blocks of flats in the owner's colour, the spire for a tower
 export const setBuild = (v) => { BUILD = v; };
 const GD = "url(#capgd)";
 // one block of flats: base at (x, by), w wide, hh tall, with a grid of windows
