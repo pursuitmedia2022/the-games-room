@@ -1,7 +1,7 @@
 // node tools/capitalism/shoot.cjs <outdir> [views...] — screenshots concept views (DSF=2 for final shots)
 const { chromium } = require("playwright"); const path = require("path");
 const out = process.argv[2] || "/tmp/cap"; const only = process.argv.slice(3);
-const V = { logos: [1600, 700], logos2: [1600, 1262], logos3: [1600, 1432], logos4: [1600, 1464], type: [1600, 1100], logos5: [1600, 1322], logos6: [1600, 1268], logos7: [1600, 1270], logos8: [1600, 1270], logos9: [1600, 1270], tv: [1600, 900], phones: [1690, 888] };
+const V = { logos: [1600, 700], logos2: [1600, 1262], logos3: [1600, 1432], logos4: [1600, 1464], type: [1600, 1100], logos5: [1600, 1322], logos6: [1600, 1268], logos7: [1600, 1270], logos8: [1600, 1270], logos9: [1600, 1270], logos10: [1600, 1270], tv: [1600, 900], phones: [1690, 888] };
 (async () => { const b = await chromium.launch();
   for (const [v, [w, h]] of Object.entries(V)) { if (only.length && !only.includes(v)) continue;
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.DSF || 1) });
