@@ -1134,3 +1134,6 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 .cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolll > span { font-size: 19px; letter-spacing: .14em; white-space: nowrap; }
 .cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolld { gap: 8px; }
 .cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolld svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+/* Kevin: dice were too far right; same padding on the right as on the left */
+.cap-acts .tg-btn.cap-rollbtn { padding-right: 26px !important; }
+.cap-wrap:not(.cap-stack):not(.cap-land) .cap-acts .tg-btn.cap-rollbtn { padding-right: 42px !important; }
