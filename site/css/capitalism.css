@@ -1142,7 +1142,7 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
    cast a plain box-shadow instead of a filter, sit on their own layer, and the board clips with a mask Safari respects. */
 .cap-piece { filter: none; -webkit-transform-style: flat; will-change: left, top; }
 .cap-piece > .pchip { border-radius: 50%; box-shadow: 0 3px 5px rgba(0,0,0,.55); }
-.cap-board.cam-on { -webkit-mask-image: -webkit-radial-gradient(white, black); isolation: isolate; }
+.cap-board.cam-on { border-radius: 0; isolation: isolate; }
 .cap-cam { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .cap-wrap:not(.cap-stack) .cap-side { box-sizing: border-box; }
 .cap-wrap.cap-land.cap-asking .cap-side > .cap-acts { margin-top: auto; }
