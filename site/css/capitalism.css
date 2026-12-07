@@ -970,3 +970,50 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
    round door with the turning wheel */
 .cap-etw { font: 700 40px/1 "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
 .cap-emp.ph .cap-etw { font-size: 22px; letter-spacing: .14em; }
+/* Kevin 2026-12-07: names need the room. Cash right-aligned next to the chip, same size as the name. */
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { grid-template-columns: minmax(0, 1fr) auto auto; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr { justify-self: end; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font-size: 19px !important; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > div { flex: 1; flex-wrap: wrap; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp small { font-size: 19px; text-align: right; }
+}
+/* Kevin 2026-12-07 (phone): property card 5% bigger with more room under the logo */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evdeed { width: calc(275 * var(--s)); margin-top: calc(14 * var(--s)); }
+}
+/* Kevin 2026-12-07 (phone, upright): pages with no buttons centre their sign / bill / papers */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:not(.cap-tr):not(:has(.cap-acts .tg-btn)) .cap-lpsale { left: calc(50% - 296 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(:has(.cap-acts .tg-btn)) .cap-lpbill { left: calc(50% - 200 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(:has(.cap-acts .tg-btn)) .cap-eddoc { left: calc(50% - var(--w) / 2 * var(--s)); }
+  .cap-ev:not(.cap-tr):not(:has(.cap-acts .tg-btn)) .cap-pad { left: calc(50% - 190 * var(--s)); }
+}
+/* Kevin: a bit more room above the black card on My Empire (phones) */
+.cap-emp.ph .cap-ecard { margin-top: 18px; }
+/* Kevin: the cards' glow was cut off at the top of their strip. Taller strip (same visible card height) and a much softer glow. */
+.cap-wrap.cap-stack .cap-worth { height: 108px; pointer-events: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card { pointer-events: auto; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { top: 32px; box-shadow: 0 -4px 12px rgba(0,0,0,.45); }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { top: 40px; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top.cap-on { box-shadow: 0 -4px 12px rgba(0,0,0,.45), 0 0 8px rgba(246,220,156,.14); }
+/* Kevin 2026-12-07: rent page in the same style. The owner is a black card too (under the deed): brand, name, "Owner"
+   on the right, chip at the end. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp {
+    display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; width: min(100%, calc(440 * var(--s)));
+    padding: 12px 16px; box-sizing: border-box; border: 1.5px solid #f6dc9c; border-radius: 16px; background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b);
+    box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp > .pchip { width: 40px; height: 40px; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp > div::before { content: "GREEDWICH BLACK"; flex: 0 0 100%; font: 800 9px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; margin-bottom: 6px; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp b { flex: 1; min-width: 0; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp small { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #e2c07f; }
+}
+/* Kevin: props sit higher above the player's card; owner card full width so the name fits */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpsale, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpbill, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-eddoc { bottom: 78px; }
+  .cap-ev:has(.cap-evarrow) .cap-evright { width: 100%; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp { width: 100%; }
+}
