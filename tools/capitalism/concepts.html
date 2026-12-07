@@ -779,6 +779,16 @@ function logos17() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${W17.map(([n, o], i) => `<div class="cell" style="padding:12px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="460" height="326" viewBox="-120 -66 240 170">${coins15(ST16, { wob: 1.6, metal: 1, ...L16[0][1] })}${W14(58, 214, 46, { sx: 1, ...o })}</svg><div class="nm ${i === 2 ? "rec" : ""}" style="font-size:13px">${n}${i === 2 ? " · rec" : ""}</div></div>`).join("")}</div></div>`;
 }
 
+/* v18 (Kevin): fonts A Federo / E Josefin Sans Bold / F Limelight x coins full size / half size. ?v=logos18 */
+function logos18() {
+  const F = [["A · Federo", {}], ["E · Josefin Sans Bold", { f: "Josefin Sans", wt: 700 }], ["F · Limelight", { f: "Limelight" }]];
+  const coins = (k) => `<g transform="translate(0 24) scale(${k}) translate(0 -24)">${coins15(ST16, { wob: 1.6, metal: 1, ...L16[0][1] })}</g>`;
+  const cell = (n, o, k) => { const vb = k < 1 ? "-120 -28 240 136" : "-120 -66 240 170", hh = k < 1 ? 261 : 326;
+    return `<div class="cell" style="padding:12px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d;align-content:center"><svg width="460" height="${hh}" viewBox="${vb}">${coins(k)}${W14(58, 214, 46, { sx: 1, ...o })}</svg><div class="nm" style="font-size:13px">${n}</div></div>`; };
+  return `<div class="felt money sheet"><h1>Capitalism · coin size</h1><div class="sub">Top row: coins the size they are now. Bottom row: coins half the size, so the logo is much shorter.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${F.map(([n, o]) => cell(n + " · full coins", o, 1)).join("")}${F.map(([n, o]) => cell(n + " · half coins", o, .5)).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -798,6 +808,7 @@ if (V === "logos14") html += logos14();
 if (V === "logos15") html += logos15();
 if (V === "logos16") html += logos16();
 if (V === "logos17") html += logos17();
+if (V === "logos18") html += logos18();
 if (V === "final4") { html += finalLogo4(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
