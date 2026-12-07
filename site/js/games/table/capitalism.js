@@ -299,11 +299,11 @@ export default async function play(root, game) {
     if (!acts.closest(".cap-ev")) side.scrollTop = 0; // phones: show the question, not the net worth list
     const slow = extra.step === "turn" ? setTimeout(() => { if (life.alive && !document.querySelector(".cap-ev")) roastShow("slow", p, {}, `${p.name} · still thinking`); }, 25000) : 0;
     const pr = choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
-    // phones (Kevin): "KEVIN'S TURN" moves into the roll button, label on the left, dice on the right
-    const phoneRoll = extra.step === "turn" && window.innerWidth <= 1100 && [...acts.querySelectorAll(".tg-btn")].find((b) => b.textContent === "Roll the dice");
+    // phones + TV (Kevin picked A): "KEVIN'S TURN" moves into the roll button, label on the left, dice on the right
+    const phoneRoll = extra.step === "turn" && [...acts.querySelectorAll(".tg-btn")].find((b) => b.textContent === "Roll the dice");
     if (phoneRoll) {
       phoneRoll.classList.add("cap-rollbtn");
-      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("small", {}, p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`), h("span", {}, "Roll dice")), h("span", { class: "cap-rolld" }));
+      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("small", {}, p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`), h("span", {}, window.innerWidth > 1100 ? "Roll the dice" : "Roll dice")), h("span", { class: "cap-rolld" }));
       phoneRoll.lastChild.innerHTML = dieSvg(5) + dieSvg(6);
       wrapEl.classList.add("cap-asking");
     }
@@ -622,7 +622,7 @@ export default async function play(root, game) {
      from the bottom and drops + pops back with each new top bid, bidders down the right with a timer ring. ---------- */
   function evAuction(i, bidders) {
     const s = SPACES[i];
-    const ringEl = h("span", { class: "cap-evring" }), status = h("span", { class: "cap-evst" }, "BIDDING WAR");
+    const ringEl = h("span", { class: "cap-evring" }), status = h("span", { class: "cap-evst" }, "HIGHEST BIDDER");
     const listEl = h("div", { class: "cap-evlist" });
     const amt = h("div", { class: "cap-padamt" }, "$0"), chip = h("div", { class: "cap-padchip" });
     const stamp = h("div", { class: "cap-padsold" }, "SOLD");
@@ -645,7 +645,7 @@ export default async function play(root, game) {
     const ringSvg = (f) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${(201 * f).toFixed(1)} 201" transform="rotate(-90 38 38)"/></svg>`;
     return {
       list(inn, lead, top, q) {
-        status.textContent = q ? `${short(q)} TO BID` : "BIDDING WAR";
+        status.textContent = q ? `${short(q)} TO BID` : "HIGHEST BIDDER";
         listEl.replaceChildren(...bidders.map((p) => h("div", { class: "cap-evp" + (p === lead ? " on" : "") + (!inn.has(p) ? " out" : "") + (p === q ? " ask" : "") },
           chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, !inn.has(p) ? "Out" : p === lead ? `${money(top)} · leading` : p === q ? "Deciding…" : "In")))));
       },
