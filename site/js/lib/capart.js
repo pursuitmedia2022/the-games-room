@@ -98,7 +98,7 @@ const ICON = {
 export const STREET_LOGO = { "Pawnshop Parade": "pawn", "Vape Street": "vape", "Velvet Rope Row": "rope", "Golden Parachute Place": "chute", "Ego Spire": "spire" };
 export let LOGOS = false; // street logos on tiles and deeds (concept)
 export const setLogos = (on) => { LOGOS = on; };
-export const icon = (k, x, y, s = 1, sw = 2) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${GOLD}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`;
+export const icon = (k, x, y, s = 1, sw = 2, col = GOLD) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;");
 export const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-family="${o.f || "Open Sans, sans-serif"}" font-weight="${o.w || 600}" font-size="${o.s || 12}" fill="${o.c || "#f7f3ea"}"${o.ls ? ` letter-spacing="${o.ls}"` : ""}${o.op ? ` opacity="${o.op}"` : ""}>${esc(t)}</text>`;
 export const wrap = (s, n = 13) => { const out = [""]; String(s).split(" ").forEach((x) => { if ((out[out.length - 1] + " " + x).trim().length > n) out.push(x); else out[out.length - 1] = (out[out.length - 1] + " " + x).trim(); }); return out; };
@@ -157,6 +157,33 @@ export function spot(i, k = 0, n = 1) {
   return { left: ((px + 8) / (BW + 16)) * 100, top: ((py + 8) / (BH + 16)) * 100 };
 }
 
+// The Payday corner (Kevin 2026-12-07 wants it to stand out as where each lap starts). "plain" = as it was.
+export let PAYDAY_LOOK = "plain";
+export const setPaydayLook = (v) => { PAYDAY_LOOK = v; };
+const DK = "#1a130a";
+function paydayLook(x, y, w, h) {
+  const X = x + 2, Y = y + 2, W = w - 4, H = h - 4, cx = x + w / 2, v = PAYDAY_LOOK;
+  const goldDefs = `<defs><linearGradient id="pdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".6" stop-color="#b8893f"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
+    <linearGradient id="pdsh" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="pdclip"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5"/></clipPath></defs>`;
+  const sheen = (op = 1) => `<g clip-path="url(#pdclip)" opacity="${op}"><rect x="${X - 60}" y="${Y - 20}" width="44" height="${H + 40}" fill="url(#pdsh)" transform="skewX(-20)"><animate attributeName="x" values="${X - 90};${X + W + 60};${X + W + 60}" keyTimes="0;.45;1" dur="3.2s" repeatCount="indefinite"/></rect></g>`;
+  const arrow = (col, yy) => `<path d="M${cx - 26} ${yy} h44 m-8 -7 l8 7 l-8 7" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const label = (col, sub, subCol = col, top = 64) => T(cx, y + top, "PAYDAY", { w: 800, s: 12.5, c: col, ls: ".16em" }) + T(cx, y + top + 15, sub, { s: 9.5, w: 700, c: subCol, op: .85 });
+  if (v === "gold") return goldDefs + `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="url(#pdg)"/>` + icon("pay2", cx, y + 30, 1.05, 2.2, DK) + label(DK, "Collect $200K");
+  if (v === "sheen") return goldDefs + `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="url(#pdg)"/>` + sheen() + `<rect x="${X + 4}" y="${Y + 4}" width="${W - 8}" height="${H - 8}" rx="3" fill="none" stroke="${DK}" stroke-opacity=".35" stroke-width="1.2"/>` + icon("pay2", cx, y + 30, 1.05, 2.2, DK) + label(DK, "Collect $200K");
+  if (v === "start") return goldDefs + `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="rgba(0,0,0,.34)" stroke="url(#pdg)" stroke-width="3"/>` +
+    `<g clip-path="url(#pdclip)">${Array.from({ length: 12 }, (_, k) => `<rect x="${X + W - 12}" y="${Y + k * 9.5}" width="6" height="4.75" fill="#f7f3ea"/><rect x="${X + W - 6}" y="${Y + k * 9.5 + 4.75}" width="6" height="4.75" fill="#f7f3ea"/>`).join("")}</g>` +
+    icon("pay2", cx - 6, y + 26, .9, 2) + T(cx - 6, y + 56, "PAYDAY", { w: 800, s: 12.5, c: GOLD, ls: ".16em" }) + T(cx - 6, y + 70, "+$200K a lap", { s: 9.5, w: 700, op: .8 }) + arrow("#f6dc9c", y + 88) + T(cx - 6, y + 104, "START", { s: 9, w: 800, c: "#f6dc9c", ls: ".3em" });
+  if (v === "note") return `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="#cfe5c4"/><rect x="${X + 5}" y="${Y + 5}" width="${W - 10}" height="${H - 10}" rx="3" fill="none" stroke="#2f7d55" stroke-width="2"/><rect x="${X + 8}" y="${Y + 8}" width="${W - 16}" height="${H - 16}" rx="2" fill="none" stroke="#2f7d55" stroke-width=".8" stroke-dasharray="2 2"/>` +
+    `<ellipse cx="${cx}" cy="${y + 38}" rx="20" ry="21" fill="#2f7d55"/><text x="${cx}" y="${y + 47}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#cfe5c4">$</text>` +
+    T(x + 18, y + 22, "200", { s: 10, w: 800, c: "#2f7d55", a: "start" }) + T(x + w - 18, y + 22, "200", { s: 10, w: 800, c: "#2f7d55", a: "end" }) + label("#1f5a3c", "Collect $200K", "#1f5a3c", 76);
+  if (v === "goldstart") return goldDefs + `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="url(#pdg)"/>` + sheen(.8) + icon("pay2", cx, y + 24, .9, 2.2, DK) + T(cx, y + 54, "PAYDAY", { w: 800, s: 12.5, c: DK, ls: ".16em" }) + T(cx, y + 67, "+$200K", { s: 9.5, w: 800, c: DK, op: .8 }) +
+    `<rect x="${cx - 38}" y="${y + 76}" width="76" height="22" rx="11" fill="${DK}"/>` + T(cx - 6, y + 91, "START", { s: 9, w: 800, c: "#f6dc9c", ls: ".25em" }) + `<path d="M${cx + 22} ${y + 82} l7 5 l-7 5" fill="none" stroke="#f6dc9c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (v === "neon") return `<defs><filter id="pdneon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="5" fill="#07130c" stroke="#f6dc9c" stroke-width="2" filter="url(#pdneon)"><animate attributeName="stroke-opacity" values="1;1;.35;1;1;.6;1" dur="4s" repeatCount="indefinite"/></rect>` +
+    `<g filter="url(#pdneon)">${icon("pay2", cx, y + 30, 1.05, 2, "#f6dc9c")}${T(cx, y + 66, "PAYDAY", { w: 800, s: 14, c: "#fff2cc", ls: ".16em" })}</g>` + T(cx, y + 84, "Collect $200K", { s: 9.5, w: 700, c: "#f6dc9c", op: .85 });
+  return "";
+}
 // Who owns a tile (Kevin 2026-12-07 concepts): "dot" (white-ringed dot in the corner, live), "line" (a strip of the owner's
 // colour across the end opposite the district colour), "stub" (a short tab of it sticking out of that end), "edge" (the
 // tile outlined in the owner's colour), "plot" (no dot: the buildings are in the owner's colour, a bare street shows a
@@ -272,6 +299,7 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   const s = SPACES[i], k = s.kind;
   let g = `<g class="cap-sp${can ? " can" : ""}" data-i="${i}"><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="5" fill="${on ? "rgba(246,220,156,.12)" : can ? "rgba(246,220,156,.07)" : "rgba(0,0,0,.34)"}" stroke="${on || can ? "#f6dc9c" : GOLD}" stroke-opacity="${on ? 1 : can ? .9 : .5}" stroke-width="${on ? 2.5 : can ? 2 : 1.2}"${on ? ' filter="url(#capglow)"' : ""}${can ? ' stroke-dasharray="6 4"' : ""}/>`;
   const cx = x + w / 2, sideways = side === "left" || side === "right";
+  if (k === "corner" && i === 0 && PAYDAY_LOOK !== "plain") return g + paydayLook(x, y, w, h) + "</g>";
   if (k === "corner") {
     g += icon(s.icon, cx, y + 30, 1.05, 1.8);
     const L = wrap(s.name.toUpperCase(), 11);
