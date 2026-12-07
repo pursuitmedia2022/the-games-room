@@ -26,6 +26,8 @@ const LENGTHS = { quick: 12, std: 20, long: 999 };
 
 export default async function play(root, game) {
   const life = lifecycle();
+  // Kevin 2026-12-07: the game moved too briskly, so every pause on the pages, auction and landings is stretched by PACE.
+  const PACE = 1.5;
   const ui = shell(root, game);
   tableTheme("money");
   const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
@@ -154,7 +156,7 @@ export default async function play(root, game) {
   function setDice(a, b, who) { rolled.textContent = `${who} ROLLED`; diceEl.innerHTML = dieSvg(a) + dieSvg(b); }
   async function rollAnim(who) {
     rolled.textContent = `${who} ROLLING`; sfx("capDice");
-    for (let k = 0; k < 7; k++) { diceEl.innerHTML = dieSvg(1 + Math.floor(Math.random() * 6)) + dieSvg(1 + Math.floor(Math.random() * 6)); await wait(70); }
+    for (let k = 0; k < 10; k++) { diceEl.innerHTML = dieSvg(1 + Math.floor(Math.random() * 6)) + dieSvg(1 + Math.floor(Math.random() * 6)); await wait(85); }
     const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
     setDice(a, b, who); return [a, b];
   }
@@ -203,7 +205,7 @@ export default async function play(root, game) {
       st.tips.splice(pi, 1); st.cash = 200; sfx("capKaching");
       say(`${B(p.name)} couldn't pay${why ? " " + why : ""}, but pulled the ${B("Golden Parachute")}. Walks away with $200K.`);
       showCards([tipSvg("parachute")], `${p.name} floats away on a Golden Parachute`);
-      await wait(2600); return true;
+      await wait(2600 * PACE); return true;
     }
     st.cash = 0; st.out = true; st.bust = S.turn; st.jail = 0;
     for (const i of owned(p)) { if (to && to !== "pot") S.own[i] = { ...S.own[i], by: to.id, floors: 0 }; else delete S.own[i]; }
@@ -211,7 +213,7 @@ export default async function play(root, game) {
     say(`${B(p.name)} is ${B("bust")}! ${to && to !== "pot" ? `${B(to.name)} takes the lot.` : "The bank takes the lot."}`);
     showCards([], `${p.name} has gone bust`);
     idle(p, "You've gone bust. Watch the others fight over the scraps.");
-    redraw(); await wait(2800);
+    redraw(); await wait(2800 * PACE);
     return false;
   }
   const gain = (p, amount) => { P(p).cash += amount; sfx("capKaching"); };
@@ -248,7 +250,7 @@ export default async function play(root, game) {
       say(`${B("Hostile takeover!")} ${B(p.name)} buys ${B(s.name)} off ${B(from.name)} for ${money(c)}. No refusing.`);
       showCards([tipSvg("takeover"), deedSvg(i)], `${p.name} takes ${s.name}`, s.name);
     }
-    redraw(p); await wait(900);
+    redraw(p); await wait(900 * PACE);
   }
   // CPU housekeeping before rolling: buy back, gentrify, take over.
   async function cpuManage(p) {
@@ -302,7 +304,7 @@ export default async function play(root, game) {
         const t0 = Date.now(); ringEl.innerHTML = ringSvg(1);
         ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
       },
-      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600); },
+      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600 * PACE); },
       close() { clearInterval(ringT); el.remove(); side0.insertBefore(acts, side0.children[1]); },
     };
     api.draw();
@@ -351,7 +353,7 @@ export default async function play(root, game) {
   async function answerTrade(o, ev, canCounter = true) {
     const { from, to } = o;
     let r;
-    if (to.cpu) { ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} THINKING`); await wait(1400); r = tradeValue(to, o.give, o.get, o.giveCash - o.getCash) > 30 ? "yes" : "no"; }
+    if (to.cpu) { ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} THINKING`); await wait(1400 * PACE); r = tradeValue(to, o.give, o.get, o.giveCash - o.getCash) > 30 ? "yes" : "no"; }
     else {
       ev.draw(`${short(to)} ${to.name === "You" ? "ARE" : "IS"} DECIDING`); ev.ring(30000);
       const list = (ii, c) => [...ii.map((i) => SPACES[i].name), ...(c ? [money(c)] : [])].join(", ") || "nothing";
@@ -424,7 +426,7 @@ export default async function play(root, game) {
     document.body.append(el);
     right.append(acts);
     let up = false, ringT = 0;
-    const spring = () => pad.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 720, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" }).finished;
+    const spring = () => pad.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" }).finished;
     const drop = () => pad.animate([{ transform: "none" }, { transform: "translateY(-3%)", offset: .25 }, { transform: "translateY(110%)" }], { duration: 300, easing: "ease-in", fill: "both" }).finished;
     pad.style.transform = "translateY(110%)";
     const ringSvg = (f) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${(201 * f).toFixed(1)} 201" transform="rotate(-90 38 38)"/></svg>`;
@@ -447,8 +449,8 @@ export default async function play(root, game) {
       },
       async sold() {
         clearInterval(ringT); ringEl.innerHTML = "";
-        for (const w of ["GOING ONCE…", "GOING TWICE…", "SOLD!"]) { status.textContent = w; await wait(480); }
-        stamp.classList.add("on"); await wait(1700);
+        for (const w of ["GOING ONCE…", "GOING TWICE…", "SOLD!"]) { status.textContent = w; await wait(480 * PACE); }
+        stamp.classList.add("on"); await wait(1700 * PACE);
       },
       close() { clearInterval(ringT); el.classList.add("bye"); setTimeout(() => el.remove(), 400); side.insertBefore(acts, side.children[1]); },
     };
@@ -478,7 +480,7 @@ export default async function play(root, game) {
         const incs = [10, 50, 100].filter((x) => top + x <= cap(q));
         let r;
         view(`${B(q.name)} to bid.`, q); ev.ring(q.cpu ? 0 : 20000);
-        if (q.cpu) { await wait(500); r = incs.length && top + 10 <= limits.get(q.id) ? (top + 50 <= limits.get(q.id) && Math.random() < .35 ? "50" : "10") : "out"; }
+        if (q.cpu) { await wait(500 * PACE); r = incs.length && top + 10 <= limits.get(q.id) ? (top + 50 <= limits.get(q.id) && Math.random() < .35 ? "50" : "10") : "out"; }
         else {
           r = await ask(q, `Bidding war: ${s.name}. Top bid ${top ? money(top) : "none"}`, [...incs.map((x) => ({ id: String(x), label: `Bid ${money(top + x)}` })), { id: "out", label: "I'm out", style: "alt" }],
             { step: "bid", i, top, lead: lead ? lead.name : "", incs }, 20000);
@@ -489,14 +491,14 @@ export default async function play(root, game) {
         else { top += Number(r); lead = q; sfx("capBid"); view(`${B(q.name)} bids ${B(money(top))}.`); await ev.bid(q, top); drawPieces(lead); }
       }
     }
-    if (!lead) { say(`Nobody wanted ${B(s.name)}. It stays with the bank.`); await wait(1400); ev.close(); return; }
+    if (!lead) { say(`Nobody wanted ${B(s.name)}. It stays with the bank.`); await wait(1400 * PACE); ev.close(); return; }
     P(lead).cash -= top; S.own[i] = { by: lead.id, floors: 0, pledged: false };
     sfx("capHammer"); redraw(lead); // bang, bang, BANG
     view(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
     await ev.sold(); ev.close();
     showCards([deedSvg(i)], `SOLD to ${lead.name} for ${money(top)}`, s.name);
     say(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
-    await wait(2400);
+    await wait(2400 * PACE);
     }
   }
 
@@ -532,9 +534,9 @@ export default async function play(root, game) {
     document.body.append(el);
     right.append(acts);
     prop.style.transform = "translateY(110%)";
-    prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 760, delay: 250, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
+    prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     return {
-      async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500); },
+      async stamp(text, cls = "") { stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; await wait(1500 * PACE); },
       close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
@@ -557,13 +559,13 @@ export default async function play(root, game) {
     document.body.append(el);
     right.append(acts);
     prop.style.transform = "translateY(110%)";
-    prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 760, delay: 250, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
+    prop.animate([{ transform: "translateY(110%)" }, { transform: "translateY(-5%)", offset: .7 }, { transform: "translateY(1.5%)", offset: .87 }, { transform: "none" }], { duration: 950, delay: 400, easing: "cubic-bezier(.25,.9,.35,1)", fill: "both" });
     let open = true;
     const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     return {
       el, prop,
       cash() { sub.textContent = money(P(who).cash); },
-      async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500); },
+      async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
       close() { if (!open) return; open = false; hush(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
@@ -576,9 +578,9 @@ export default async function play(root, game) {
     const pg = evPage(i, "sale", { who: p });
     let buy = false;
     try {
-    await wait(700);
+    await wait(700 * PACE);
     if (st.cash >= s.price) {
-      if (p.cpu) { await wait(900); const ownsSome = s.kind === "st" ? inDistrict(s.d).some((j) => S.own[j] && S.own[j].by === p.id) : true; buy = st.cash - s.price >= 120 || (ownsSome && st.cash - s.price >= 0 && hasSetIf(p, i)); }
+      if (p.cpu) { await wait(900 * PACE); const ownsSome = s.kind === "st" ? inDistrict(s.d).some((j) => S.own[j] && S.own[j].by === p.id) : true; buy = st.cash - s.price >= 120 || (ownsSome && st.cash - s.price >= 0 && hasSetIf(p, i)); }
       else buy = (await ask(p, `${s.name} is for sale`, [{ id: "buy", label: `Buy it · ${money(s.price)}` }, { id: "auction", label: "Auction it", style: "alt" }], { step: "buy", i })) === "buy";
     }
     if (!life.alive) return;
@@ -588,7 +590,7 @@ export default async function play(root, game) {
     if (buy) {
       st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false };
       say(`${B(p.name)} bought ${B(s.name)} for ${B(money(s.price))}.${s.kind === "st" && hasSet(p, s.d) ? ` That's all of ${B(DISTRICTS[s.d].n)}. Rents double!` : ""}`);
-      redraw(p); await wait(1500);
+      redraw(p); await wait(1500 * PACE);
     } else await auction(i, p);
   }
   function rentDue(i, roll) {
@@ -607,8 +609,8 @@ export default async function play(root, game) {
     idleAll(`Scandal for ${p.name}: ${c.head.join(" ")}!`);
     const pg = evEvent("scandal", { who: p, card: c, cardSvg: scandalSvg(c) });
     try {
-      await wait(3400);
-      if (fx.jail || fx.goto != null) { pg.close(); await wait(350); return await scandalFx(p, c); }
+      await wait(3400 * PACE);
+      if (fx.jail || fx.goto != null) { pg.close(); await wait(350 * PACE); return await scandalFx(p, c); }
       const before = st.cash, r = await scandalFx(p, c);
       if (fx.tip) await pg.stamp("KEEP IT", "blue"); else await deltaStamp(pg, P(p).cash - before, r === false);
       return r;
@@ -637,7 +639,7 @@ export default async function play(root, game) {
     if (p.remote) idle(p, `Insider Tip: ${t.title}. ${t.body.join(" ")}`);
     const pg = evEvent("tip", { who: p, tip: t, secret, cardSvg: tipSvg(id, { hidden: secret }) });
     try {
-      await wait(2800);
+      await wait(2800 * PACE);
       const before = st.cash;
       if (t.get) gain(p, t.get);
       else if (t.getEach) { for (const q of alive()) if (q !== p) await pay(q, t.getEach, p); }
@@ -651,10 +653,10 @@ export default async function play(root, game) {
     say(`${B(p.name)} is ${B("Under Audit")}. Lawyer up or roll a double to get out.`);
     drawPieces(p);
     const pg = evEvent("jail", { who: p, why: why || "Getting caught" });
-    try { await wait(1500); await pg.stamp("AUDITED"); } finally { pg.close(); }
+    try { await wait(1500 * PACE); await pg.stamp("AUDITED"); } finally { pg.close(); }
   }
   // Kevin: pieces bounce tile to tile, with a wooden clack as they land
-  const hop = (p) => chips.get(p.id)?.firstChild?.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-75%) scale(1.12)", offset: .45, easing: "ease-in" }, { transform: "translateY(0) scale(1.06, .92)", offset: .9 }, { transform: "translateY(0) scale(1)" }], { duration: 290, easing: "ease-out" });
+  const hop = (p) => chips.get(p.id)?.firstChild?.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(-75%) scale(1.12)", offset: .45, easing: "ease-in" }, { transform: "translateY(0) scale(1.06, .92)", offset: .9 }, { transform: "translateY(0) scale(1)" }], { duration: 400, easing: "ease-out" });
   // Kevin: the camera runs on every screen; phones zoom in closer.
   const phoneCam = () => true;
   let camT = 0;
@@ -738,9 +740,9 @@ export default async function play(root, game) {
   }
   async function moveTo(p, dest) {
     const st = P(p);
-    if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350); }
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(250); sfx("capStep"); await wait(50); if (st.pos === 0) await paydayFx(p); }
-    if (phoneCam()) { await wait(650); zoomOut(); await wait(300); }
+    if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350 * PACE); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(380); sfx("capStep"); await wait(120); if (st.pos === 0) await paydayFx(p); }
+    if (phoneCam()) { await wait(650 * PACE); zoomOut(); await wait(300 * PACE); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.
   async function land(p, roll) {
@@ -749,9 +751,9 @@ export default async function play(root, game) {
     if (s.kind === "st" || s.kind === "big") {
       const o = S.own[i];
       if (!o) { await buyOrAuction(p, i); return true; }
-      if (o.by === p.id) { showCards([deedSvg(i, { rentOn: s.kind === "st" ? o.floors : -1, own: o })], `${s.name}: home sweet home`, s.name); say(`${B(p.name)} is home on ${B(s.name)}.`); await wait(1200); return true; }
+      if (o.by === p.id) { showCards([deedSvg(i, { rentOn: s.kind === "st" ? o.floors : -1, own: o })], `${s.name}: home sweet home`, s.name); say(`${B(p.name)} is home on ${B(s.name)}.`); await wait(1200 * PACE); return true; }
       const owner = byId(o.by);
-      if (o.pledged || P(owner).out) { showCards([deedSvg(i, { own: o })], `${s.name} is pledged. No rent.`, s.name); say(`${B(s.name)} is pledged to the bank. No rent today.`); await wait(1400); return true; }
+      if (o.pledged || P(owner).out) { showCards([deedSvg(i, { own: o })], `${s.name} is pledged. No rent.`, s.name); say(`${B(s.name)} is pledged to the bank. No rent today.`); await wait(1400 * PACE); return true; }
       if (P(owner).jail) { /* still collects: crime pays */ }
       const due = rentDue(i, roll);
       const row = s.kind === "st" ? o.floors : BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length - 1;
@@ -759,11 +761,11 @@ export default async function play(root, game) {
       const why = s.kind === "big" ? `${BIGS.filter((j) => S.own[j] && S.own[j].by === o.by && !S.own[j].pledged).length} of the Bigs owned` : o.floors === 4 ? "with a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : hasSet(owner, s.d) ? "whole district: rent doubled" : "bare land";
       const pg = evPage(i, "rent", { who: p, owner, amount: due, rentOn: row, own: o, note: `${s.name} · ${why}` });
       try {
-        await wait(1300);
+        await wait(1300 * PACE);
         const fz = st.tips.indexOf("freeze");
         if (fz >= 0) { st.tips.splice(fz, 1); sfx("capTip"); say(`${B(p.name)} landed on ${B(owner.name)}'s ${B(s.name)} but used a ${B("Rent Freeze")}. Pays nothing!`); await pg.stamp("FROZEN", "blue"); return true; }
         say(`${B(p.name)} landed on ${B(s.name)}.${s.kind === "st" && o.floors ? ` ${B(owner.name)}'s got ${o.floors === 4 ? "a tower" : `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`} on it.` : ""}<br><span class="cap-due">${B(p.name)} pays ${B(owner.name)} ${money(due)}</span>`);
-        await wait(900);
+        await wait(900 * PACE);
         const ok = await pay(p, due, owner, `${owner.name}'s rent`);
         await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : "");
         redraw(p); return ok;
@@ -774,10 +776,10 @@ export default async function play(root, game) {
       const lh = st.tips.indexOf("loophole");
       const pg = evEvent("tax", { who: p, space: s, amount: amt });
       try {
-        if (lh >= 0) { st.tips.splice(lh, 1); sfx("capTip"); showCards([tipSvg("loophole")], `${p.name} found a loophole`); say(`${B(s.name)}? ${B(p.name)} found a ${B("Tax Loophole")}. Pays nothing.`); await wait(1400); await pg.stamp("LOOPHOLE", "blue"); return true; }
+        if (lh >= 0) { st.tips.splice(lh, 1); sfx("capTip"); showCards([tipSvg("loophole")], `${p.name} found a loophole`); say(`${B(s.name)}? ${B(p.name)} found a ${B("Tax Loophole")}. Pays nothing.`); await wait(1400 * PACE); await pg.stamp("LOOPHOLE", "blue"); return true; }
         showCards([], `${s.name}: ${money(amt)} into the Tax Haven pot`);
         say(`${B(s.name)}! ${B(p.name)} pays ${B(money(amt))} into the Tax Haven pot.`);
-        await wait(1300); const ok = await pay(p, amt, "pot", s.name); redraw(p); await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : ""); return ok;
+        await wait(1300 * PACE); const ok = await pay(p, amt, "pot", s.name); redraw(p); await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : ""); return ok;
       } finally { pg.close(); }
     }
     if (s.kind === "scandal") { const r = await scandal(p); redraw(p); return r; }
@@ -786,7 +788,7 @@ export default async function play(root, game) {
       const got = S.pot;
       const pg = evEvent("haven", { who: p, amount: got });
       try {
-        await wait(1400);
+        await wait(1400 * PACE);
         if (got > 0) { S.pot = 0; gain(p, got); showCards([], `${p.name} empties the Tax Haven: ${money(got)}`); say(`${B(p.name)} found the ${B("Tax Haven")} and helped themselves to ${B(money(got))}.`); }
         else { showCards([], "The Tax Haven is empty"); say(`${B(p.name)} reached the ${B("Tax Haven")}. Somebody already emptied it.`); }
         redraw(p); await pg.stamp(got > 0 ? "EMPTIED" : "EMPTY", got > 0 ? "green" : "");
@@ -799,10 +801,10 @@ export default async function play(root, game) {
       try { return await hall(pg, opts); } finally { pg.close(); }
     }
     async function hall(pg, opts) {
-      await wait(900);
-      if (!opts.length || st.cash < BRIBE) { showCards([], "City Hall: nothing to bribe for"); say(`${B(p.name)} visits ${B("City Hall")}. Nothing worth bribing for yet.`); await wait(600); await pg.stamp("NO DEAL"); return true; }
+      await wait(900 * PACE);
+      if (!opts.length || st.cash < BRIBE) { showCards([], "City Hall: nothing to bribe for"); say(`${B(p.name)} visits ${B("City Hall")}. Nothing worth bribing for yet.`); await wait(600 * PACE); await pg.stamp("NO DEAL"); return true; }
       let pickI = null;
-      if (p.cpu) { await wait(800); pickI = opts.sort((a, b) => b.cost - a.cost)[0].i; }
+      if (p.cpu) { await wait(800 * PACE); pickI = opts.sort((a, b) => b.cost - a.cost)[0].i; }
       else { const r = await ask(p, `Bribe City Hall: ${money(BRIBE)} for a free floor?`, [...opts.map((o) => ({ id: String(o.i), label: `Floor on ${SPACES[o.i].name}` })), { id: "no", label: "No thanks", style: "alt" }], { step: "hall", opts: opts.map((o) => o.i) }); if (r && r !== "no") pickI = Number(r); }
       if (pickI != null && S.own[pickI] && S.own[pickI].floors < 4) {
         st.cash -= BRIBE; S.pot += BRIBE; S.own[pickI].floors++; sfx("capStamp");
@@ -833,20 +835,20 @@ export default async function play(root, game) {
     if (st.jail) {
       let how;
       const judge = st.tips.includes("judge");
-      if (p.cpu) { await wait(700); how = judge ? "judge" : (st.cash > 350 && S.lap < 8) || st.jail >= 3 ? "pay" : "roll"; }
+      if (p.cpu) { await wait(700 * PACE); how = judge ? "judge" : (st.cash > 350 && S.lap < 8) || st.jail >= 3 ? "pay" : "roll"; }
       else {
         const b = [{ id: "roll", label: st.jail >= 3 ? "Last try: roll for a double" : "Roll for a double" }, { id: "pay", label: `Lawyer up · ${money(LAWYER)}`, disabled: st.cash < LAWYER }];
         if (judge) b.unshift({ id: "judge", label: "Use Bribe the Judge" });
         how = await ask(p, "You're under audit", b, { step: "jail", judge, tries: st.jail });
       }
       if (!life.alive) return;
-      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); await wait(1800); }
-      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); await wait(1200); }
+      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); await wait(1800 * PACE); }
+      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); await wait(1200 * PACE); }
       else {
         const [a, b] = await rollAnim(short(p));
-        if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); await wait(900); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
-        if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
-        st.jail++; say(`No double. ${B(p.name)} stays under audit.`); await wait(1400); return;
+        if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); await wait(900 * PACE); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
+        if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900 * PACE); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
+        st.jail++; say(`No double. ${B(p.name)} stays under audit.`); await wait(1400 * PACE); return;
       }
     }
     let doubles = 0;
@@ -872,14 +874,14 @@ export default async function play(root, game) {
       if (!life.alive) return;
       const [a, b] = await rollAnim(short(p));
       if (a === b) doubles++;
-      if (doubles === 3) { say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000); await toJail(p, "Suspiciously lucky dice"); break; }
-      await wait(400);
+      if (doubles === 3) { say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000 * PACE); await toJail(p, "Suspiciously lucky dice"); break; }
+      await wait(400 * PACE);
       await moveTo(p, (st.pos + a + b) % N);
       const r = await land(p, a + b);
       redraw(p);
       if (!r || r === "jail" || st.out || st.jail) break;
       if (a !== b) break;
-      say(`${B(p.name)} rolled a double. Go again!`); await wait(1000);
+      say(`${B(p.name)} rolled a double. Go again!`); await wait(1000 * PACE);
     }
   }
 

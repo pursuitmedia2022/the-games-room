@@ -21,7 +21,7 @@ body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="mone
 @keyframes capIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 
 .cap-pieces { position: absolute; inset: 0; pointer-events: none; }
-.cap-piece { position: absolute; width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); transform: translate(-50%, -50%); transition: left .25s ease-in-out, top .25s ease-in-out; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.cap-piece { position: absolute; width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); transform: translate(-50%, -50%); transition: left .38s ease-in-out, top .38s ease-in-out; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
 .cap-piece .pchip, .cap-piece svg { width: 100%; height: 100%; display: block; }
 .cap-piece.lead { z-index: 2; transform: translate(-50%, -50%) scale(1.25); }
 .cap-piece.jail { opacity: .8; }
@@ -297,7 +297,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 }
 
 /* Phone camera: the board zooms in on the moving piece (Kevin 2026-12-07). */
-.cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .45s cubic-bezier(.3,.7,.3,1); }
+.cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
 .cap-stack .cap-board, .cap-land .cap-board { overflow: hidden; border-radius: 8px; }
 .cap-center { transition: opacity .3s; }
 .cap-board.zoomed .cap-center { opacity: 0; }
