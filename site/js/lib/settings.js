@@ -25,6 +25,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   const p = await loadProfile();
   const st = { name: p.name || "", icon: ICONS.some((x) => x.id === p.icon) ? p.icon : "fedora", color: COLORS.includes(p.color) ? p.color : "--p4" };
   const body = h("div", { class: "set-body" });
+  const foot = h("div", { class: "set-foot" }); // Kevin 2026-12-07: Save sits centred under all the boxes
   const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"]];
   const nav = h("nav", { class: "set-nav", "aria-label": "Settings sections" },
     tabs.map(([id, label, i]) => h("button", { type: "button", class: "set-tab", "data-tab": id, onclick: () => show(id) }, h("i", { "aria-hidden": "true" }, i), label)));
@@ -41,10 +42,11 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   };
   document.addEventListener("keydown", onKey, true);
   const sheet = h("div", { class: "set-sheet", role: "dialog", "aria-modal": "true", "aria-label": "Settings", onclick: (e) => { if (e.target === sheet) close(); } },
-    h("div", { class: "set-win" }, h("h1", { class: "set-title" }, "Settings"), nav, body));
+    h("div", { class: "set-win" }, h("h1", { class: "set-title" }, "Settings"), nav, body, foot));
 
   function show(id) {
     nav.querySelectorAll(".set-tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
+    foot.replaceChildren();
     body.replaceChildren(id === "profile" ? profileTab() : id === "sound" ? soundTab() : accountTab());
     body.scrollTop = 0;
   }
@@ -76,6 +78,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
       msg.classList.toggle("bad", !r.ok);
     } }, "Save");
     paint();
+    foot.replaceChildren(save, msg);
     return h("div", { class: "set-prof" },
       h("div", { class: "set-fields" },
         h("div", {}, h("h3", {}, "Display name"), nameIn),
@@ -83,8 +86,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
         h("div", {}, h("h3", {}, "Favourite chip colour"), cols)),
       h("div", { class: "set-side" },
         h("h3", {}, "How you'll look"), who,
-        h("p", { class: "set-note" }, "Used in single player, on high scores, and as your name when you join from a phone signed in as you."),
-        save, msg));
+        h("p", { class: "set-note" }, "Used in single player, on high scores, and as your name when you join from a phone signed in as you.")));
   }
 
   function toggleRow(label, sub, get, set) {

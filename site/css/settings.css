@@ -45,7 +45,9 @@ body.set-open .felt-deco { display: block; }
 .set-side > * { max-width: 100%; box-sizing: border-box; }
 .set-who { font-size: clamp(22px, 1.6vw, 30px); background: rgba(14,14,16,.25); margin: 10px 0 4px; }
 .set-note { font: 600 clamp(14px, .95vw, 18px)/1.5 "Open Sans", sans-serif; color: rgba(243,234,214,.65); margin: 18px 0 0; }
-.set-save { margin-top: 28px; width: 100%; }
+.set-foot { grid-column: 1 / -1; display: grid; justify-items: center; }
+.set-foot:empty { display: none; }
+.set-save { min-width: min(420px, 80vw); }
 .set-msg { min-height: 1.4em; margin: 14px 0 0; font: 700 clamp(14px, .95vw, 18px) "Open Sans", sans-serif; color: #8fe3b0; } .set-msg.bad { color: #ff8a8a; }
 .set-list { display: grid; gap: 4px; max-width: 760px; padding: 34px 38px; }
 .set-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; text-align: left; padding: 16px 4px; border: 0;
@@ -74,7 +76,7 @@ body.set-open .felt-deco { display: block; }
   .set-side { display: contents; }
   .set-side h3, .set-side .set-note { display: none; }
   .set-who { order: -1; align-self: center; margin: 0; }
-  .set-save { order: 1; margin-top: 0; } .set-msg { order: 2; margin: 0; text-align: center; }
+  .set-save { width: 100%; min-width: 0; } .set-msg { text-align: center; }
   .set-fields, .set-list { padding: 20px 18px; gap: 22px; border-radius: 14px; }
   .set-icons { grid-template-columns: repeat(5, 1fr); gap: 9px; }
   .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } .set-col { width: 100%; height: auto; aspect-ratio: 1; }
@@ -83,8 +85,8 @@ body.set-open .felt-deco { display: block; }
 /* Kevin 2026-12-07: boxes and lettering about 25% smaller and centred; character and colour circles stay the size they were;
    the "How you'll look" badge much bigger. Big screens only. */
 @media (min-width: 641px) {
-  .set-sheet { display: grid; place-items: center; }
-  .set-win { width: auto; max-width: 94vw; grid-template-columns: auto auto; justify-content: center; gap: 21px; padding: 40px 0; --rail-font: 700 clamp(12px, 1.02vw, 20px)/1 "Open Sans", Arial, sans-serif; }
+  .set-sheet { display: grid; justify-items: center; align-items: start; }
+  .set-win { width: auto; max-width: 94vw; grid-template-columns: auto auto; justify-content: center; gap: 21px; padding: max(84px, 9vh) 0 40px; --rail-font: 700 clamp(12px, 1.02vw, 20px)/1 "Open Sans", Arial, sans-serif; }
   .set-title { font-size: clamp(23px, 2.2vw, 42px); }
   .set-nav { padding: 16px 12px; }
   .set-tab { padding: 10px 14px; }
