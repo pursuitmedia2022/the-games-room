@@ -536,7 +536,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-sign .t { font-weight: 700; letter-spacing: .34em; color: rgba(226,192,127,.75); }
 .bk-dim { position: absolute; inset: 0; z-index: 5; background: rgba(4,14,9,.9); }
 .bk-skip { position: absolute; right: 18px; bottom: 14px; z-index: 8; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,234,216,.4); }
-.bk-bigbk { left: 210px; top: 240px; width: 420px; height: 480px; }
+.bk-bigbk { left: 270px; top: 300px; width: 300px; height: 343px; }
 .bk-card { left: 670px; top: 190px; width: 800px; }
 .bk-kick { display: flex; align-items: center; gap: 18px; color: #d4b07a; letter-spacing: .35em; font-size: 26px; font-weight: 700; }
 .bk-dots { display: flex; gap: 8px; margin-left: auto; } .bk-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #d4b07a; } .bk-dots i.on { background: #d4b07a; }
@@ -558,14 +558,14 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-sl em { position: absolute; left: 6px; bottom: 8px; font-style: normal; font-size: 14px; opacity: .55; }
 .bk-sigs.many { gap: 16px; } .bk-sigs.many .bk-sl i { font-size: 36px; } .bk-sigs.many .bk-sl span { font-size: 12px; }
 .bk-stamp { position: absolute; left: 90px; top: 630px; border: 5px solid #b3141c; color: #b3141c; font-weight: 800; font-size: 32px; letter-spacing: .18em; padding: 6px 18px; border-radius: 6px; }
-.bk-conbk { position: absolute; left: 1230px; top: 560px; width: 260px; height: 297px; }
+.bk-conbk { position: absolute; left: 1250px; top: 620px; width: 200px; height: 228px; }
 /* first landing (Kevin: full screen, banker left, logo + line right, then fades to the For Sale page) */
 .bk-ov.bk-fl { z-index: 60; }
 .bk-fllogo { display: flex; justify-content: flex-start; transform-origin: 50% 50%; }
 .bk-fllogo svg { height: 100%; width: auto; max-width: 100%; }
 /* roasts inside the board's centre square */
 .cap-center .bk-roast { position: absolute; inset: 0; display: flex; align-items: center; gap: 4%; padding: 0 5% 0 4%; text-align: left; animation: bkFade .35s ease-out both; }
-.bk-rbk { flex: 0 0 auto; height: 62%; aspect-ratio: 210 / 240; }
+.bk-rbk { flex: 0 0 auto; height: 44%; aspect-ratio: 210 / 240; }
 .bk-rtx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .bk-roast .bk-line { font-size: min(calc(var(--bh) * .046), calc(var(--bw) * .03)); }
 .bk-row { display: flex; align-items: center; gap: .55em; color: #d4b07a; font-weight: 600; font-size: min(calc(var(--bh) * .024), calc(var(--bw) * .017)); }
@@ -828,7 +828,7 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 }
 /* Portrait phones (Kevin 2026-12-07): the intro used the TV layout on the tall stage, so the words ran off the right
    and sat over the black card. Words up top, the banker rising from the bottom edge of the screen, the contract above him. */
-.bk-stage.tall .bk-bigbk { left: 220px; top: auto; bottom: -30px; width: 460px; height: 526px; }
+.bk-stage.tall .bk-bigbk { left: 285px; top: auto; bottom: -24px; width: 330px; height: 377px; }
 .bk-stage.tall .bk-card { left: 70px; top: 110px; width: 760px; }
 .bk-stage.tall .bk-card h1 { font-size: 64px; }
 .bk-stage.tall .bk-card p { font-size: 30px; }
@@ -838,17 +838,68 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .bk-stage.tall .bk-paper ol { font-size: 25px; }
 .bk-stage.tall .bk-fine { font-size: 16px; }
 .bk-stage.tall .bk-stamp { left: auto; right: 60px; top: 690px; }
-.bk-stage.tall .bk-conbk { left: 300px; top: auto; bottom: -30px; width: 300px; height: 343px; }
+.bk-stage.tall .bk-conbk { left: 340px; top: auto; bottom: -20px; width: 220px; height: 251px; }
 /* Kevin 2026-12-07 (phone): at 2x the welcome sign is just giant clipped lettering while the camera follows a piece, so
    on phones it fades out during the zoom and back in when the camera pulls out. TV keeps it showing. */
 .cap-stack .cap-board.zoomed .cap-center, .cap-land .cap-board.zoomed .cap-center { opacity: 0; }
-/* Portrait phones, bidding war (audit): with two rows of buttons the rail grows so the paddle still peeks out above them,
-   and three or fewer bidders sit one per row so their names aren't cut to "Tiffa...". */
+/* Portrait phones, bidding war (audit): three or fewer bidders sit one per row so their names aren't cut to "Tiffa...". */
 @media (max-width: 700px) and (orientation: portrait) {
-  .cap-ev:has(.cap-acts .tg-btn:nth-child(3))::after { height: 150px; }
-  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-pad { bottom: 78px; }
-  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-lpsale { bottom: 86px; }
-  .cap-ev:has(.cap-acts .tg-btn:nth-child(3)) .cap-lpbill { bottom: 84px; }
   .cap-evlist:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .cap-evlist:not(:has(> :nth-child(4))) > .cap-evp { width: min(100%, calc(300 * var(--s))); }
 }
+
+/* Kevin 2026-12-07 (phone, upright): no bottom rail. The sign / paddle / bill / envelope rises on the LEFT, and the
+   buttons stack one per row to its RIGHT. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev::after { display: none; }
+  .cap-ev .cap-acts { left: 54%; right: 12px; bottom: 18px; }
+  .cap-ev .cap-acts .tg-actions { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  .cap-ev .cap-acts .tg-btn, .cap-trfoot .cap-ev .cap-acts .tg-btn { flex: none; width: 100%; height: 50px; padding: 0 8px; font-size: 12px; letter-spacing: .08em; }
+  .cap-lpsale { left: calc(27% - 296 * var(--s)); bottom: 0; scale: .6; }
+  .cap-pad { left: calc(27% - 190 * var(--s)); bottom: 0; scale: .62; }
+  .cap-lpbill { left: calc(27% - 200 * var(--s)); bottom: 0; scale: .58; }
+  .cap-eddoc { left: calc(27% - var(--w) / 2 * var(--s)); bottom: 0; scale: .62; }
+}
+/* Kevin 2026-12-07 (phone, upright): the black cards go small and sit side by side in ONE row instead of a pile. Whose
+   turn it is comes first with the gold edge; each card = chip, name, cash. Tap your own card = My Empire as before. */
+.cap-wrap.cap-stack .cap-worth { flex-direction: row; gap: 6px; padding: 4px 2px 6px; overflow-x: auto; scrollbar-width: none; }
+.cap-wrap.cap-stack .cap-worth::-webkit-scrollbar { display: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek {
+  flex: 1 1 0; min-width: 92px; height: 54px; margin: 0; padding: 6px 8px; transform: none; border-radius: 10px;
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "chip name" "chip cash"; column-gap: 7px; row-gap: 1px; align-content: center; align-items: center; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek { border-color: rgba(226,192,127,.35); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.cap-wrap.cap-stack .cap-worth .cap-card.flip { animation: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-cardhd, .cap-wrap.cap-stack .cap-worth .cap-card .cap-cardft, .cap-wrap.cap-stack .cap-worth .cap-card .cap-peekbar { display: contents; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-brand, .cap-wrap.cap-stack .cap-worth .cap-card .cap-emv, .cap-wrap.cap-stack .cap-worth .cap-card .cap-dots { display: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card .pchip { grid-area: chip; width: 26px !important; height: 26px !important; border-radius: 50%; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-pln { grid-area: name; font: 700 10px/1.2 "Open Sans", sans-serif !important; letter-spacing: .06em !important; text-transform: uppercase; color: #f7f3ea; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr { grid-area: cash; margin: 0 !important; line-height: 1 !important; min-width: 0; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-plr span { font: 400 17px/1 "Oranienbaum", serif !important; color: #f6dc9c; white-space: nowrap; }
+.cap-wrap.cap-stack .cap-worth .cap-card.top .cap-plr span { color: #f7f3ea; }
+.cap-wrap.cap-stack .cap-worth .cap-card.out .cap-plr span { font: 700 10px/1 "Open Sans", sans-serif !important; color: #ff8d8d; letter-spacing: .14em; }
+/* Kevin 2026-12-07 (phones): the "KEVIN'S TURN" line is merged into the roll button: words on the left, dice on the right. */
+.cap-wrap.cap-asking .cap-turn { display: none; }
+.cap-acts .tg-btn.cap-rollbtn { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 0 10px 0 18px !important; }
+.cap-rolll { display: grid; gap: 2px; min-width: 0; line-height: 1.1; }
+.cap-rolll small { font-size: 10px; letter-spacing: .2em; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-rolll > span { font-size: 15px; letter-spacing: .12em; }
+.cap-rolld { display: flex; gap: 5px; flex: none; }
+.cap-rolld svg { width: 30px; height: 30px; display: block; }
+/* Kevin 2026-12-07 (phone, upright): the player's badge becomes the top edge of their black card, poking up from the
+   bottom of the screen (brand, name and cash on the left, chip at the other end). The sign / bill / papers rise out
+   from behind it on the left, the buttons sit to the right above it. No "KEVIN LANDED" line. Bidding war unchanged. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evgo { display: none; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp {
+    position: absolute; left: 0; right: 0; bottom: -40px; height: 126px; box-sizing: border-box; z-index: 3; pointer-events: auto;
+    display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 18px 0;
+    border: 1.5px solid #f6dc9c; border-radius: 16px; background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b);
+    box-shadow: 0 -8px 26px rgba(0,0,0,.6), 0 0 18px rgba(246,220,156,.22); animation: capCardPoke .6s cubic-bezier(.25,.8,.3,1.1) both; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > .pchip { width: 46px; height: 46px; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp > div::before { content: "GREEDWICH BLACK"; display: block; font: 800 9px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; margin-bottom: 6px; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp b { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-evright > .cap-evgo + .cap-evp small { font: 400 22px/1.1 "Oranienbaum", serif; color: #f7f3ea; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-acts { bottom: 100px; }
+  .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpsale, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-lpbill, .cap-ev:not(.cap-tr):not(:has(.cap-pad)) .cap-eddoc { bottom: 52px; }
+}
+@keyframes capCardPoke { from { transform: translateY(100%); } to { transform: none; } }

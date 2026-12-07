@@ -67,10 +67,10 @@ function overlay(cls) {
 export function firstLanding(line, logoSvg) {
   const { el, stage, place, tall } = overlay("cap-ev bk-fl");
   stage.innerHTML = tall
-    ? `<div class="bk-flbk" style="left:270px;bottom:-24px;width:360px;height:411px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
+    ? `<div class="bk-flbk" style="left:320px;bottom:-20px;width:260px;height:297px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
        <div class="bk-fllogo" style="left:60px;right:60px;top:110px;height:240px;justify-content:center;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
        <div class="bk-fltx" style="left:70px;right:70px;top:420px;text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>`
-    : `<div class="bk-flbk" style="left:193px;top:calc(50% - 196px);width:344px;height:393px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
+    : `<div class="bk-flbk" style="left:250px;top:calc(50% - 140px);width:245px;height:280px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
        <div class="bk-fllogo" style="left:660px;right:120px;top:150px;height:220px;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
        <div class="bk-fltx" style="left:660px;right:120px;top:420px"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div>`;
   place(); document.body.append(el);
@@ -121,6 +121,8 @@ export function bankerIntro({ signers = [], target = null, onBanker = () => {} }
   place(); document.body.append(el);
   // the sign: sized and placed to land exactly on the board's own welcome sign
   const sign = el.querySelector(".bk-sign"), sw = sign.querySelector(".w"), st = sign.querySelector(".t");
+  // Kevin (phone): the board's sign wraps to two lines upright, so the flying sign does too, or the tagline lands far below it
+  if (target && target.wrap) { sw.innerHTML = "Welcome to<br>Greedwich"; sw.style.lineHeight = ".95"; st.innerHTML = "POPULATION: FALLING<br>RENTS: RISING"; st.style.lineHeight = "1.9"; }
   const tw = target ? target.w : W * .42, tcx = target ? target.cx : W / 2, tcy = target ? target.cy - top : H / 2;
   sw.style.fontSize = "60px"; sw.style.fontSize = 60 * tw / sw.getBoundingClientRect().width + "px";
   st.style.fontSize = "12px"; st.style.fontSize = 12 * (target ? target.tw : tw * .7) / st.getBoundingClientRect().width + "px";

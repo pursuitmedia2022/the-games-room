@@ -103,7 +103,7 @@ export default async function play(root, game) {
     wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-land", !stack && W <= 1100);
     if (!wrapEl.isConnected) return;
     if (stack) {
-      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H * .52 - boardEl.getBoundingClientRect().top - window.scrollY);
+      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H - 250 - boardEl.getBoundingClientRect().top - window.scrollY); // Kevin: player cards now one small row, so the board gets the room (the turn box + buttons + cards + note need ~250px)
       const ar = setBoardShape(Math.max(w / hh, .8), .8), bh = w / ar;
       wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", w + "px"); boardEl.style.aspectRatio = String(ar);
       // the rest of the screen holds the turn box, buttons and net worth, scrolling on its own so the board never moves
@@ -262,7 +262,17 @@ export default async function play(root, game) {
     if (p.cpu) return null;
     if (!acts.closest(".cap-ev")) side.scrollTop = 0; // phones: show the question, not the net worth list
     const slow = extra.step === "turn" ? setTimeout(() => { if (life.alive && !document.querySelector(".cap-ev")) roastShow("slow", p, {}, `${p.name} · still thinking`); }, 25000) : 0;
-    const r = await choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
+    const pr = choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
+    // phones (Kevin): "KEVIN'S TURN" moves into the roll button, label on the left, dice on the right
+    const phoneRoll = extra.step === "turn" && window.innerWidth <= 1100 && [...acts.querySelectorAll(".tg-btn")].find((b) => b.textContent === "Roll the dice");
+    if (phoneRoll) {
+      phoneRoll.classList.add("cap-rollbtn");
+      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("small", {}, p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`), h("span", {}, "Roll dice")), h("span", { class: "cap-rolld" }));
+      phoneRoll.lastChild.innerHTML = dieSvg(5) + dieSvg(6);
+      wrapEl.classList.add("cap-asking");
+    }
+    const r = await pr;
+    wrapEl.classList.remove("cap-asking");
     clearTimeout(slow);
     acts.replaceChildren();
     return r.get(p.id);
@@ -1088,7 +1098,7 @@ export default async function play(root, game) {
     idleAll("The Bank is explaining the game on the TV.");
     const sc = center.querySelector(".cap-script"), pop = center.querySelector(".cap-pop");
     const r1 = sc && sc.getBoundingClientRect(), r2 = pop && pop.getBoundingClientRect();
-    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null } : null;
+    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null, wrap: wrapEl.classList.contains("cap-stack") } : null; // upright phones: the board's sign is on two lines
     const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), target, onBanker: () => bankerJingle() });
     const stopIntro = () => intro.stop();
     window.addEventListener("gamesroom:leave", stopIntro, { once: true });
