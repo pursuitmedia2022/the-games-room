@@ -20,6 +20,7 @@ import {
 } from "../../lib/capart.js";
 import { loadLogos, streetLogo, hasLogo } from "../../lib/caplogos.js";
 import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "../../lib/capevents.js";
+import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl, firstLanding } from "../../lib/capbanker.js";
 
 const CPU_NAMES = ["Tiffany Trustfund", "Rex Leverage", "Hedge Fund Harry", "Chip Offshore", "Duchess Dividend"];
 const LENGTHS = { quick: 12, std: 20, long: 999 };
@@ -49,6 +50,7 @@ export default async function play(root, game) {
   const S = {
     laps: LENGTHS[len.value()] || 12, lap: 1, turn: 0, pot: 0,
     own: {}, // space -> { by, floors, pledged }
+    seen: {}, // streets the banker has already introduced (first landing)
     scandals: shuffle(SCANDALS.map((_, i) => i)), tips: shuffle(TIP_DECK.slice()),
     p: players.map((p) => ({ id: p.id, cash: START_CASH, pos: 0, out: false, jail: 0, tips: [], turns: 0, bust: 0 })),
   };
@@ -58,6 +60,7 @@ export default async function play(root, game) {
     Object.assign(S, saved);
     S.p.forEach((q, k) => { q.id = players[k].id; });
     for (const o of Object.values(S.own)) o.by = ids.get(o.by) || o.by;
+    S.seen ||= {};
   }
   const store = saver(game, !party);
   const P = (p) => S.p[players.indexOf(p)];
@@ -148,11 +151,46 @@ export default async function play(root, game) {
   // Landing on a street or Big industry: its logo fades in where the welcome sign sits, deed under it (Kevin).
   const logoEl = (name) => { const d = h("div", { class: "cap-logo" }); d.innerHTML = streetLogo(name); return d; };
   const showCards = (cards, cap = "", logo = null) => {
+    if (center.classList.contains("roasting")) { roastTok++; center.classList.remove("roasting"); center.style.opacity = "1"; }
     center.classList.toggle("has-logo", !!(logo && hasLogo(logo)));
     center.replaceChildren(logo && hasLogo(logo) ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, h("span", {}, "Welcome to"), " ", h("span", {}, "Greedwich")), h("div", { class: "cap-pop" }, h("span", {}, "POPULATION: FALLING"), h("i", {}, " · "), h("span", {}, "RENTS: RISING"))),
       h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
       ...(cap ? [h("div", { class: "cap-caption" }, cap)] : []));
   };
+  /* ---------- the banker (Kevin 2026-12-07): roasts pop up inside the board's centre square (the welcome sign fades,
+     he has his say, it fades back). Moments queue a roast with a chance; the best one shows at the next quiet moment,
+     at most one per turn unless it's big news (bust, audit, three doubles, the win). ---------- */
+  const PRI = { win: 9, bust: 8, audit: 7, doubles: 7, district: 6, trade_yes: 5, trade_no: 5, auction_win: 5, cpu: 5, rent_pay: 4, rent_collect: 4, audit_out: 3, haven: 3, bribe: 3, tax: 3, pledge: 3, gentrify: 3 };
+  const YOU = { is: "are", has: "have", wins: "win", owns: "own", pays: "pay", gets: "get", needs: "need", looks: "look", does: "do", was: "were", "isn't": "aren't", "doesn't": "don't", "hasn't": "haven't" };
+  let roastQ = null, roastTurn = -1, roastTok = 0;
+  function roast(key, p, ctx = {}, chance = 1, sub = "") {
+    if (Math.random() > chance || !hasLines(key)) return;
+    const pr = PRI[key] || 2;
+    if (!roastQ || pr > roastQ.pr) roastQ = { key, p, ctx, pr, sub };
+  }
+  async function flushRoast() {
+    const q = roastQ; roastQ = null;
+    if (!q || !life.alive || (roastTurn === S.turn && q.pr < 7)) return;
+    roastTurn = S.turn;
+    await roastShow(q.key, q.p, q.ctx, q.sub);
+  }
+  async function roastShow(key, p, ctx = {}, sub = "", ms = 5400) {
+    let line = bankLine(key, { name: p ? p.name : "", ...ctx }); if (!line) return;
+    if (p && p.name === "You") line = line.replace(/\bYou (\S+)/g, (m, v) => `You ${YOU[v] || v}`).replace(/\bYou's\b/g, "Your");
+    const tok = ++roastTok;
+    center.style.opacity = "0"; await wait(300);
+    if (tok !== roastTok || !life.alive) return;
+    const r = roastEl(line, { chip: p ? chipEl(p).outerHTML : "", sub });
+    center.classList.add("roasting"); center.append(r); center.style.opacity = "1"; bankerJingle();
+    await wait(ms);
+    if (tok !== roastTok) return;
+    center.style.opacity = "0"; await wait(300);
+    if (tok !== roastTok) return;
+    r.remove(); center.classList.remove("roasting"); center.style.opacity = "1";
+  }
+  const cleanBanker = () => document.querySelectorAll(".bk-ov").forEach((e) => e.remove());
+  window.addEventListener("gamesroom:leave", cleanBanker, { once: true });
+  window.addEventListener("hashchange", cleanBanker, { once: true });
   function setDice(a, b, who) { rolled.textContent = `${who} ROLLED`; diceEl.innerHTML = dieSvg(a) + dieSvg(b); }
   async function rollAnim(who) {
     rolled.textContent = `${who} ROLLING`; sfx("capDice");
@@ -170,7 +208,9 @@ export default async function play(root, game) {
   async function ask(p, q, buttons, extra = {}, ms = 0) {
     if (p.cpu) return null;
     if (!acts.closest(".cap-ev")) side.scrollTop = 0; // phones: show the question, not the net worth list
+    const slow = extra.step === "turn" ? setTimeout(() => { if (life.alive && !document.querySelector(".cap-ev")) roastShow("slow", p, {}, `${p.name} · still thinking`); }, 25000) : 0;
     const r = await choose([p], acts, { q, buttons: buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })), ms, phone: () => ({ ...phoneState(p), ...extra }) });
+    clearTimeout(slow);
     acts.replaceChildren();
     return r.get(p.id);
   }
@@ -213,6 +253,7 @@ export default async function play(root, game) {
     say(`${B(p.name)} is ${B("bust")}! ${to && to !== "pot" ? `${B(to.name)} takes the lot.` : "The bank takes the lot."}`);
     showCards([], `${p.name} has gone bust`);
     idle(p, "You've gone bust. Watch the others fight over the scraps.");
+    roast("bust", p, { owner: to && to !== "pot" ? to.name : "" }, 1, `${p.name} · gone bust`);
     redraw(); await wait(2800 * PACE);
     return false;
   }
@@ -240,10 +281,11 @@ export default async function play(root, game) {
       const free = st.tips.indexOf("permit");
       if (free >= 0) { st.tips.splice(free, 1); say(`${B(p.name)} used ${B("Planning Permission")}: a free floor on ${B(s.name)}.`); }
       else { const c = floorCost(s.price); if (st.cash < c) return; st.cash -= c; say(`${B(p.name)} gentrified ${B(s.name)}. The tenants are thrilled.`); }
+      roast("gentrify", p, { street: s.name }, .4, `${p.name} · ${o.floors === 3 ? "a tower" : "a luxury floor"} on ${s.name}`);
       o.floors++; sfx(o.floors === 4 ? "capTower" : "capStamp");
       showCards([deedSvg(i, { rentOn: o.floors, own: o })], o.floors === 4 ? `A tower rises on ${s.name}` : `${s.name} now has ${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`, s.name);
     } else if (k === "back" && o && o.pledged) { const c = Math.round(s.price * .55); if (st.cash < c) return; st.cash -= c; o.pledged = false; sfx("capStamp"); say(`${B(p.name)} bought back ${B(s.name)} from the bank.`); }
-    else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
+    else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); roast("pledge", p, { street: s.name }, .6, `${p.name} · pledged ${s.name}`); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
     else if (k === "take" && o && o.by !== p.id) {
       const c = Math.round(s.price * 1.5), from = byId(o.by); if (st.cash < c) return;
       st.tips.splice(st.tips.indexOf("takeover"), 1); st.cash -= c; P(from).cash += c; o.by = p.id; sfx("capGavel");
@@ -368,13 +410,14 @@ export default async function play(root, game) {
       if (!back) { await ev.stamp(false); say(`${B(to.name)} walked away from the deal.`); return false; }
       return answerTrade(o, ev, false);
     }
-    if (r !== "yes") { await ev.stamp(false); say(`${B(to.name)} said no to ${B(from.name)}'s deal.`); return false; }
+    if (r !== "yes") { await ev.stamp(false); say(`${B(to.name)} said no to ${B(from.name)}'s deal.`); roast("trade_no", to, { other: from.name }, .8, `${to.name} · said no to ${from.name}`); return false; }
     // still valid? (cash and streets can't have changed mid-offer, but be safe)
     if (P(from).cash < o.giveCash || P(to).cash < o.getCash || o.give.some((i) => S.own[i]?.by !== from.id) || o.get.some((i) => S.own[i]?.by !== to.id)) { await ev.stamp(false); return false; }
     P(from).cash += o.getCash - o.giveCash; P(to).cash += o.giveCash - o.getCash;
     o.give.forEach((i) => { S.own[i].by = to.id; }); o.get.forEach((i) => { S.own[i].by = from.id; });
     sfx("capHammer"); await ev.stamp(true);
     say(`${B("Deal!")} ${B(from.name)} and ${B(to.name)} shook on it.`);
+    roast("trade_yes", from, { other: to.name }, .8, `${from.name} · deal done with ${to.name}`);
     return true;
   }
   async function runTrade(p, preset = null) {
@@ -497,6 +540,8 @@ export default async function play(root, game) {
     view(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
     await ev.sold(); ev.close();
     showCards([deedSvg(i)], `SOLD to ${lead.name} for ${money(top)}`, s.name);
+    if (lead.cpu && Math.random() < .4) roast("cpu", lead, {}, 1, `${lead.name} · won ${s.name} for ${money(top)}`);
+    else roast("auction_win", lead, { street: s.name, amount: money(top) }, .6, `${lead.name} · won ${s.name} for ${money(top)}`);
     say(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
     await wait(2400 * PACE);
     }
@@ -575,7 +620,15 @@ export default async function play(root, game) {
     const s = SPACES[i], st = P(p);
     showCards([deedSvg(i)], `${s.name} is for sale`, s.name);
     say(`${B(p.name)} landed on ${B(s.name)}. Nobody owns it yet.`);
+    // first time anyone lands here: the banker introduces it, full screen, then it fades to the For Sale page (Kevin)
+    let fl = null;
+    if (!S.seen[i] && hasLines(s.name)) {
+      S.seen[i] = 1;
+      const line = bankLine(s.name, { name: p.name });
+      if (line) { fl = firstLanding(line, hasLogo(s.name) ? streetLogo(s.name) : ""); bankerJingle(); await wait(5600); if (!life.alive) { fl.close(); return; } fl.hideContent(); }
+    }
     const pg = evPage(i, "sale", { who: p });
+    if (fl) setTimeout(() => fl.close(), 600);
     let buy = false;
     try {
     await wait(700 * PACE);
@@ -590,8 +643,10 @@ export default async function play(root, game) {
     if (buy) {
       st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false };
       say(`${B(p.name)} bought ${B(s.name)} for ${B(money(s.price))}.${s.kind === "st" && hasSet(p, s.d) ? ` That's all of ${B(DISTRICTS[s.d].n)}. Rents double!` : ""}`);
+      if (s.kind === "st" && hasSet(p, s.d)) roast("district", p, { district: DISTRICTS[s.d].n }, 1, `${p.name} · owns all of ${DISTRICTS[s.d].n}`);
+      else roast("buy", p, { street: s.name }, .35, `${p.name} · bought ${s.name} for ${money(s.price)}`);
       redraw(p); await wait(1500 * PACE);
-    } else await auction(i, p);
+    } else { roast("pass_buy", p, { street: s.name }, .4, `${p.name} · passed on ${s.name}`); await auction(i, p); }
   }
   function rentDue(i, roll) {
     const s = SPACES[i], o = S.own[i];
@@ -603,7 +658,7 @@ export default async function play(root, game) {
   async function scandal(p) {
     if (!S.scandals.length) S.scandals = shuffle(SCANDALS.map((_, i) => i));
     const c = SCANDALS[S.scandals.pop()], fx = c.fx, st = P(p);
-    sfx("capScandal");
+    sfx("capScandal"); roast("scandal", p, {}, .4, `${p.name} · in the papers`);
     showCards([scandalSvg(c)], `${p.name} is in the papers`);
     say(`${B("SCANDAL!")} ${B(p.name)}: ${c.head.join(" ")}. ${c.body.join(" ")}`);
     idleAll(`Scandal for ${p.name}: ${c.head.join(" ")}!`);
@@ -632,7 +687,7 @@ export default async function play(root, game) {
   async function insiderTip(p) {
     if (!S.tips.length) S.tips = shuffle(TIP_DECK.slice());
     const id = S.tips.pop(), t = TIPS[id], st = P(p);
-    sfx("capTip");
+    sfx("capTip"); roast("tip", p, {}, .4, `${p.name} · Insider Tip`);
     const secret = party && t.keep;
     showCards([tipSvg(id, { hidden: secret })], secret ? `${p.name} got an Insider Tip` : `${p.name}: ${t.title}`);
     say(secret ? `${B(p.name)} picked up an ${B("Insider Tip")}. Only they know what it says.` : `${B("Insider Tip")} for ${B(p.name)}: ${B(t.title)}.`);
@@ -649,7 +704,7 @@ export default async function play(root, game) {
     return true;
   }
   async function toJail(p, why = "") {
-    const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren");
+    const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren"); roast("audit", p, {}, 1, `${p.name} · Under Audit`);
     say(`${B(p.name)} is ${B("Under Audit")}. Lawyer up or roll a double to get out.`);
     drawPieces(p);
     const pg = evEvent("jail", { who: p, why: why || "Getting caught" });
@@ -675,6 +730,7 @@ export default async function play(root, game) {
   const easeOut = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
   const frames = (ms, fn) => new Promise((done) => { const t0 = performance.now(); const tick = () => { const k = (performance.now() - t0) / ms; fn(Math.min(1, k)); if (k < 1 && life.alive) requestAnimationFrame(tick); else done(); }; requestAnimationFrame(tick); });
   async function paydayFx(p) {
+    roast("payday", p, {}, .3, `${p.name} · passed Payday`);
     const st = P(p), before = st.cash;
     st.cash += PAYDAY; say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`);
     drawWorth(p);
@@ -751,7 +807,7 @@ export default async function play(root, game) {
     if (s.kind === "st" || s.kind === "big") {
       const o = S.own[i];
       if (!o) { await buyOrAuction(p, i); return true; }
-      if (o.by === p.id) { showCards([deedSvg(i, { rentOn: s.kind === "st" ? o.floors : -1, own: o })], `${s.name}: home sweet home`, s.name); say(`${B(p.name)} is home on ${B(s.name)}.`); await wait(1200 * PACE); return true; }
+      if (o.by === p.id) { showCards([deedSvg(i, { rentOn: s.kind === "st" ? o.floors : -1, own: o })], `${s.name}: home sweet home`, s.name); say(`${B(p.name)} is home on ${B(s.name)}.`); roast("land_own", p, { street: s.name }, .5, `${p.name} · home on ${s.name}`); await wait(1200 * PACE); return true; }
       const owner = byId(o.by);
       if (o.pledged || P(owner).out) { showCards([deedSvg(i, { own: o })], `${s.name} is pledged. No rent.`, s.name); say(`${B(s.name)} is pledged to the bank. No rent today.`); await wait(1400 * PACE); return true; }
       if (P(owner).jail) { /* still collects: crime pays */ }
@@ -767,6 +823,8 @@ export default async function play(root, game) {
         say(`${B(p.name)} landed on ${B(s.name)}.${s.kind === "st" && o.floors ? ` ${B(owner.name)}'s got ${o.floors === 4 ? "a tower" : `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}`} on it.` : ""}<br><span class="cap-due">${B(p.name)} pays ${B(owner.name)} ${money(due)}</span>`);
         await wait(900 * PACE);
         const ok = await pay(p, due, owner, `${owner.name}'s rent`);
+        if (ok) { const big = due >= 100, k = Math.random() < .55 ? "rent_pay" : "rent_collect", who = k === "rent_pay" ? p : owner;
+          roast(k, who, { owner: owner.name, other: p.name, street: s.name, amount: money(due) }, big ? .75 : .2, `${p.name} paid ${owner.name} ${money(due)} for ${s.name}`); }
         await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : "");
         redraw(p); return ok;
       } finally { pg.close(); }
@@ -779,6 +837,7 @@ export default async function play(root, game) {
         if (lh >= 0) { st.tips.splice(lh, 1); sfx("capTip"); showCards([tipSvg("loophole")], `${p.name} found a loophole`); say(`${B(s.name)}? ${B(p.name)} found a ${B("Tax Loophole")}. Pays nothing.`); await wait(1400 * PACE); await pg.stamp("LOOPHOLE", "blue"); return true; }
         showCards([], `${s.name}: ${money(amt)} into the Tax Haven pot`);
         say(`${B(s.name)}! ${B(p.name)} pays ${B(money(amt))} into the Tax Haven pot.`);
+        roast("tax", p, { amount: money(amt) }, .55, `${p.name} · ${s.name} · ${money(amt)}`);
         await wait(1300 * PACE); const ok = await pay(p, amt, "pot", s.name); redraw(p); await pg.stamp(ok ? "PAID" : "BUST", ok ? "green" : ""); return ok;
       } finally { pg.close(); }
     }
@@ -786,7 +845,7 @@ export default async function play(root, game) {
     if (s.kind === "tip") { await insiderTip(p); redraw(p); return true; }
     if (s.what === "haven") {
       const got = S.pot;
-      const pg = evEvent("haven", { who: p, amount: got });
+      const pg = evEvent("haven", { who: p, amount: got }); roast("haven", p, { amount: money(got) }, .55, `${p.name} · Tax Haven`);
       try {
         await wait(1400 * PACE);
         if (got > 0) { S.pot = 0; gain(p, got); showCards([], `${p.name} empties the Tax Haven: ${money(got)}`); say(`${B(p.name)} found the ${B("Tax Haven")} and helped themselves to ${B(money(got))}.`); }
@@ -797,7 +856,7 @@ export default async function play(root, game) {
     }
     if (s.what === "hall") {
       const opts = manageOptions(p).filter((o) => o.kind === "up");
-      const pg = evEvent("hall", { who: p });
+      const pg = evEvent("hall", { who: p }); roast("bribe", p, {}, .5, `${p.name} · City Hall`);
       try { return await hall(pg, opts); } finally { pg.close(); }
     }
     async function hall(pg, opts) {
@@ -831,6 +890,7 @@ export default async function play(root, game) {
     showCards([], "");
     if (st.jail) say(`${B(p.name)} is still ${B("under audit")}.`);
     idleAll(`${p.name}'s turn.`);
+    if (!p.cpu && !st.jail && Math.random() < .06 && roastTurn !== S.turn) { roastTurn = S.turn; await roastShow("start_lap", null); }
     // under audit?
     if (st.jail) {
       let how;
@@ -842,12 +902,12 @@ export default async function play(root, game) {
         how = await ask(p, "You're under audit", b, { step: "jail", judge, tries: st.jail });
       }
       if (!life.alive) return;
-      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); await wait(1800 * PACE); }
-      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); await wait(1200 * PACE); }
+      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); showCards([tipSvg("judge")], `${p.name} walks free`); say(`${B(p.name)} bribed the judge. Case dismissed!`); roast("audit_out", p, {}, .6, `${p.name} · free to go`); await wait(1800 * PACE); }
+      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); roast("audit_out", p, {}, .6, `${p.name} · lawyered up`); await wait(1200 * PACE); }
       else {
         const [a, b] = await rollAnim(short(p));
-        if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); await wait(900 * PACE); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
-        if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900 * PACE); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); return; }
+        if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); roast("audit_out", p, {}, .5, `${p.name} · rolled a double`); await wait(900 * PACE); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); await flushRoast(); return; }
+        if (st.jail >= 3) { say(`No double. ${B(p.name)} has to pay the lawyer.`); await wait(900 * PACE); if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); await flushRoast(); return; }
         st.jail++; say(`No double. ${B(p.name)} stays under audit.`); await wait(1400 * PACE); return;
       }
     }
@@ -872,13 +932,15 @@ export default async function play(root, game) {
         }
       }
       if (!life.alive) return;
+      await flushRoast(); // trades, pledges, floors before the roll
       const [a, b] = await rollAnim(short(p));
       if (a === b) doubles++;
-      if (doubles === 3) { say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000 * PACE); await toJail(p, "Suspiciously lucky dice"); break; }
+      if (doubles === 3) { roast("doubles", p, {}, 1, `${p.name} · three doubles`); say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000 * PACE); await toJail(p, "Suspiciously lucky dice"); break; }
       await wait(400 * PACE);
       await moveTo(p, (st.pos + a + b) % N);
       const r = await land(p, a + b);
       redraw(p);
+      await flushRoast();
       if (!r || r === "jail" || st.out || st.jail) break;
       if (a !== b) break;
       say(`${B(p.name)} rolled a double. Go again!`); await wait(1000 * PACE);
@@ -889,14 +951,38 @@ export default async function play(root, game) {
   fit(); drawLap(players[S.turn % players.length]); redraw(); showCards([], "");
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
+  bankerPreload();
+  // a new game opens with the banker's intro (Kevin): money rain, Welcome to Greedwich, his cards, the contract
+  if (!saved) {
+    await wait(800); if (!life.alive) return;
+    idleAll("The Bank is explaining the game on the TV.");
+    const sc = center.querySelector(".cap-script"), pop = center.querySelector(".cap-pop");
+    const r1 = sc && sc.getBoundingClientRect(), r2 = pop && pop.getBoundingClientRect();
+    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null } : null;
+    const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), target, onBanker: () => bankerJingle() });
+    const stopIntro = () => intro.stop();
+    window.addEventListener("gamesroom:leave", stopIntro, { once: true });
+    await intro.done;
+    window.removeEventListener("gamesroom:leave", stopIntro);
+    if (!life.alive) return;
+  }
   await wait(1200);
   while (life.alive && alive().length > 1 && alive().some((p) => !p.cpu) && S.lap <= S.laps) {
     const p = players[S.turn % players.length];
     store.save(S);
     if (!P(p).out) await turnOf(p);
     if (!life.alive) return;
+    await flushRoast();
     S.turn++;
-    if (S.turn % players.length === 0) S.lap++;
+    if (S.turn % players.length === 0) {
+      S.lap++;
+      // every 4 laps the banker has a word with the poorest (or richest) player
+      if (S.lap > 1 && S.lap % 4 === 1 && S.lap <= S.laps && alive().length > 1) {
+        const rk = alive().sort((a, b) => worth(a) - worth(b)), low = Math.floor(S.lap / 4) % 2 === 1, q = low ? rk[0] : rk[rk.length - 1];
+        roastTurn = S.turn; await roastShow(low ? "poorest" : "richest", q, { amount: money(worth(q)) }, `${q.name} · ${low ? "last place" : "top of the pile"} · ${money(worth(q))}`);
+        if (!life.alive) return;
+      }
+    }
     hot = -1;
   }
   if (!life.alive) return;
@@ -912,7 +998,7 @@ export default async function play(root, game) {
   say(`${B(winner.name)} is the richest tycoon in Greedwich with ${B(money(worth(winner)))}.`);
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (winner.cpu ? "bad" : "good") }, `${winner.name}${winner.cpu ? " (computer)" : ""} wins with ${money(worth(winner))}!`));
   phoneWait(`${winner.name} wins Greedwich with ${money(worth(winner))}.`);
-  await wait(5000);
+  await roastShow("win", winner, { amount: money(worth(winner)) }, `${winner.name} · wins with ${money(worth(winner))}`, 5000);
   if (!life.alive) return;
   const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; return hp; });
   finish(ui.body, game, scored, { lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });

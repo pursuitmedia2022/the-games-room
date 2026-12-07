@@ -494,3 +494,88 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-stack .cap-ha { gap: 4px; }
 .cap-stack .cap-plus { display: none; } /* phones: the green count-up is enough, there's no room beside the chip */
 .cap-board.pfx-on .cap-center { opacity: 0; }
+
+/* ---------- the banker (Kevin 2026-12-07): game intro, roasts in the board's centre square, first-landing screens ---------- */
+@keyframes bkFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bkFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bkUp { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes bkUpOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-34px); } }
+@keyframes bkSpring { 0% { transform: translateY(130%); } 55% { transform: translateY(-7%); } 75% { transform: translateY(2.5%); } 100% { transform: none; } }
+@keyframes bkDrop { from { transform: none; } to { transform: translateY(140%); } }
+@keyframes bkTip { 0% { transform: none; } 30% { transform: rotate(-16deg) translateY(-14%); } 60% { transform: rotate(-16deg) translateY(-14%); } 100% { transform: none; } }
+@keyframes bkBob { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(3deg); } }
+@keyframes bkShake { 0%, 100% { transform: none; } 15% { transform: translate(-14px, 6px); } 30% { transform: translate(12px, -8px); } 45% { transform: translate(-9px, 4px); } 60% { transform: translate(7px, -3px); } 80% { transform: translate(-3px, 2px); } }
+@keyframes bkSlam { 0% { opacity: 0; transform: scale(3) rotate(-8deg); } 70% { opacity: 1; transform: scale(.92) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+@keyframes bkWipe { from { clip-path: inset(-60% 121% -60% -20%); } to { clip-path: inset(-60% -20% -60% -20%); } }
+@keyframes bkLogoIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.bk-rot, .bk-bob { width: 100%; height: 100%; }
+.bk-rot { transform: rotate(-8deg); }
+.bk-rot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bk-rot .hat { transform-box: fill-box; transform-origin: 30% 100%; }
+.bw { display: inline-block; animation: bkUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.bk-line { color: #f3ead8; font-weight: 800; line-height: 1.16; margin: 0 0 .3em; }
+.bk-sig { font-family: "Mr Dafoe", cursive; color: #d4b07a; display: inline-block; padding-right: 10px; line-height: 1.1; align-self: flex-start; }
+.bk-ov { position: fixed; inset: var(--top, 0px) 0 0; z-index: 70; overflow: hidden; font-family: "Open Sans", sans-serif; }
+.bk-ov.bye { opacity: 0; transition: opacity .4s; }
+.bk-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; z-index: 6; }
+.bk-stage > * { position: absolute; }
+.bk-stage.bk-out > * { opacity: 0 !important; transition: opacity .35s; }
+.bk-stage .bk-sig { font-size: 60px; }
+/* the intro */
+.bk-intro { cursor: pointer; }
+.bk-sky { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #1d5a3a 0%, #0b2d1d 50%, #040d08 100%); }
+.bk-vx { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; transform-style: preserve-3d; overflow: hidden; pointer-events: none; }
+.bk-nt { position: absolute; left: calc(50% - 120px); top: calc(50% - 52px); width: 240px; height: 104px; transform-style: preserve-3d; will-change: transform; }
+.bk-h { position: absolute; top: 0; width: 120px; height: 104px; transform-style: preserve-3d; }
+.bk-h.l { left: 0; transform-origin: 100% 50%; } .bk-h.r { left: 120px; transform-origin: 0 50%; }
+.bk-fc { position: absolute; inset: 0; backface-visibility: hidden; background-size: 240px 104px; }
+.bk-fc.fr { background-image: url(/brand/capitalism/note-front.webp); } .bk-fc.bf { background-image: url(/brand/capitalism/note-back.webp); transform: rotateY(180deg); }
+.l .bk-fc.fr { background-position: 0 0; } .r .bk-fc.fr { background-position: -120px 0; } .l .bk-fc.bf { background-position: -120px 0; } .r .bk-fc.bf { background-position: 0 0; }
+.bk-sh { position: absolute; inset: 0; background: #06170f; pointer-events: none; transform: translateZ(.5px); }
+.bk-sign { position: absolute; left: 0; top: 0; z-index: 4; text-align: center; white-space: nowrap; pointer-events: none; opacity: 0; }
+.bk-sign .w { font-family: "Mr Dafoe", cursive; color: #e2c07f; line-height: 1; transform: rotate(-1.5deg); text-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.bk-sign .t { font-weight: 700; letter-spacing: .34em; color: rgba(226,192,127,.75); }
+.bk-dim { position: absolute; inset: 0; z-index: 5; background: rgba(4,14,9,.9); }
+.bk-skip { position: absolute; right: 18px; bottom: 14px; z-index: 8; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,234,216,.4); }
+.bk-bigbk { left: 210px; top: 240px; width: 420px; height: 480px; }
+.bk-card { left: 670px; top: 190px; width: 800px; }
+.bk-kick { display: flex; align-items: center; gap: 18px; color: #d4b07a; letter-spacing: .35em; font-size: 26px; font-weight: 700; }
+.bk-dots { display: flex; gap: 8px; margin-left: auto; } .bk-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #d4b07a; } .bk-dots i.on { background: #d4b07a; }
+.bk-card h1 { color: #f3ead8; font-weight: 800; font-size: 58px; line-height: 1.12; margin: 22px 0; }
+.bk-card p { color: #f3ead8; opacity: .7; font-size: 25px; margin: 0; }
+.bk-card .bk-sig { font-size: 56px; margin-top: 22px; }
+.bk-con, .bk-shk { position: absolute; inset: 0; }
+.bk-paper { position: absolute; left: 330px; top: 70px; width: 900px; height: 730px; rotate: -1.2deg; background: #f3ead8; padding: 46px 64px; color: #17130d; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+.bk-paper h2 { margin: 0; text-align: center; letter-spacing: .32em; font-weight: 700; font-size: 30px; }
+.bk-between { text-align: center; font-size: 16px; margin: 10px 0 26px; opacity: .75; }
+.bk-paper ol { margin: 0; padding-left: 26px; font-size: 21px; line-height: 1.38; } .bk-paper li { margin-bottom: 9px; } .bk-paper li b { font-weight: 800; }
+.bk-fine { font-size: 12.5px; opacity: .6; margin-top: 14px; line-height: 1.35; }
+.bk-sigs { display: flex; gap: 34px; margin-top: 24px; }
+.bk-sl { flex: 1; min-width: 0; border-bottom: 2px solid #17130d; height: 64px; position: relative; }
+.bk-sl .c { width: 34px; height: 34px; position: absolute; left: 0; bottom: -46px; }
+.bk-sl .c > * { width: 100% !important; height: 100% !important; }
+.bk-sl span { position: absolute; left: 44px; bottom: -40px; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 44px); }
+.bk-sl i { position: absolute; left: 8px; bottom: 2px; font-family: "Mr Dafoe", cursive; font-style: normal; font-size: 52px; line-height: 1; padding-right: 12px; white-space: nowrap; }
+.bk-sl em { position: absolute; left: 6px; bottom: 8px; font-style: normal; font-size: 14px; opacity: .55; }
+.bk-sigs.many { gap: 16px; } .bk-sigs.many .bk-sl i { font-size: 36px; } .bk-sigs.many .bk-sl span { font-size: 12px; }
+.bk-stamp { position: absolute; left: 90px; top: 630px; border: 5px solid #b3141c; color: #b3141c; font-weight: 800; font-size: 32px; letter-spacing: .18em; padding: 6px 18px; border-radius: 6px; }
+.bk-conbk { position: absolute; left: 1230px; top: 560px; width: 260px; height: 297px; }
+/* first landing (Kevin: full screen, banker left, logo + line right, then fades to the For Sale page) */
+.bk-ov.bk-fl { z-index: 60; }
+.bk-fllogo { display: flex; justify-content: flex-start; transform-origin: 50% 50%; }
+.bk-fllogo svg { height: 100%; width: auto; max-width: 100%; }
+/* roasts inside the board's centre square */
+.cap-center .bk-roast { position: absolute; inset: 0; display: flex; align-items: center; gap: 4%; padding: 0 5% 0 4%; text-align: left; animation: bkFade .35s ease-out both; }
+.bk-rbk { flex: 0 0 auto; height: 62%; aspect-ratio: 210 / 240; }
+.bk-rtx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.bk-roast .bk-line { font-size: min(calc(var(--bh) * .046), calc(var(--bw) * .03)); }
+.bk-row { display: flex; align-items: center; gap: .55em; color: #d4b07a; font-weight: 600; font-size: min(calc(var(--bh) * .024), calc(var(--bw) * .017)); }
+.bk-chip { width: 1.9em; height: 1.9em; flex: 0 0 auto; display: inline-flex; }
+.bk-chip > * { width: 100% !important; height: 100% !important; }
+.bk-roast .bk-sig { font-size: min(calc(var(--bh) * .06), calc(var(--bw) * .04)); margin-top: .15em; }
+.cap-center.roasting > :not(.bk-roast) { display: none; }
+/* portrait phones: the intro stacks (banker on top, words under it), the contract fills the width */
+.bk-stage.tall .bk-bigbk { left: 270px; top: 120px; width: 360px; height: 411px; }
+.bk-stage.tall .bk-card { left: 70px; top: 640px; width: 760px; }
+.bk-stage.tall .bk-paper { left: 20px; top: 260px; width: 860px; }
+.bk-stage.tall .bk-conbk { left: 600px; top: 1020px; }
