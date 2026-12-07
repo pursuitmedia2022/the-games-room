@@ -77,7 +77,7 @@ body.set-open .felt-deco { display: block; }
   .set-side h3, .set-side .set-note { display: none; }
   .set-who { order: -1; align-self: center; margin: 0; }
   .set-save { width: 100%; min-width: 0; } .set-msg { text-align: center; }
-  .set-fields, .set-list { padding: 20px 18px; gap: 22px; border-radius: 14px; }
+  .set-fields, .set-list { padding: 20px 18px; gap: 32px; border-radius: 14px; }
   .set-icons { grid-template-columns: repeat(5, 1fr); gap: 9px; }
   .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } .set-col { width: 100%; height: auto; aspect-ratio: 1; }
 }
@@ -91,7 +91,7 @@ body.set-open .felt-deco { display: block; }
   .set-nav { padding: 16px 12px; }
   .set-tab { padding: 10px 14px; }
   .set-prof { grid-template-columns: auto minmax(300px, 24vw); gap: 21px; }
-  .set-fields { padding: 26px 28px; gap: 22px; }
+  .set-fields { padding: 26px 28px; gap: 40px; }
   .set-field { font-size: clamp(15px, 1.12vw, 21px); padding: 9px 12px; }
   .set-icons { grid-template-columns: repeat(10, clamp(46px, 3.05vw, 62px)); gap: 10px; }
   .set-side { padding: 26px 24px; }
