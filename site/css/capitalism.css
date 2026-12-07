@@ -693,3 +693,16 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-wrap.cap-stack .cap-worth { --ch: 170px; --pk: 42px; --step: 10px; }
 .cap-wrap.cap-stack .cap-worth .cap-card.peek { padding: 0 14px; }
 .cap-wrap.cap-stack .cap-worth .cap-card.top { height: var(--ch); }
+
+/* Kevin 2026-12-07: no black strip behind the header on event pages. The page (felt + its art) now runs the full height
+   of the screen, the header sits on top of it in the same spot, with a soft dark fade so its text still reads.
+   --top (set in JS) is still the header's bottom edge, so the page content keeps its place below the header. */
+.cap-ev { inset: 0; }
+.cap-ev::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) + 60px); z-index: 1; pointer-events: none; background: linear-gradient(rgba(3,14,8,.86), rgba(3,14,8,.72) 50%, rgba(3,14,8,.3) 78%, transparent); }
+.cap-evgrid { inset: max(var(--top), calc(104 * var(--s))) calc(60 * var(--s)) calc(40 * var(--s)); }
+.cap-trgrid { inset: max(var(--top), calc(100 * var(--s))) calc(60 * var(--s)) calc(30 * var(--s)); }
+body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-evgrid { inset: calc(var(--top) + 18 * var(--s)) calc(24 * var(--s)) 0; }
+  .cap-trgrid { inset: calc(var(--top) + 18 * var(--s)) calc(20 * var(--s)) calc(20 * var(--s)); }
+}
