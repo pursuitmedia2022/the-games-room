@@ -404,7 +404,9 @@ export function tipSvg(id, { hidden = false, w = 250 } = {}) {
   return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
 }
 /** A die face as SVG markup. */
+let dieN = 0; // each die gets its own gradient id: a hidden die's gradient can't paint a visible one (Kevin saw pips with no die)
 export function dieSvg(n, s = 46) {
+  const gid = "capivo" + (++dieN);
   const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
-  return `<svg width="${s}" height="${s}" viewBox="-50 -50 100 100"><defs><linearGradient id="capivo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient></defs><rect x="-46" y="-46" width="92" height="92" rx="18" fill="url(#capivo)"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#15110a"/>`).join("")}</svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="-50 -50 100 100"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6dcc4"/></linearGradient></defs><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#f1e9d6"/><rect x="-46" y="-46" width="92" height="92" rx="18" fill="url(#${gid})"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#15110a"/>`).join("")}</svg>`;
 }

@@ -70,13 +70,15 @@ export function firstLanding(line, logoSvg) {
   const BK = (w, h) => `<div class="bk-flbk" style="width:${w}px;height:${h}px;flex:none;${anim(A("bkSpringFar", .9, .5, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>`;
   const LOGO = (h, jc) => `<div class="bk-fllogo" style="height:${h}px;flex:none;justify-content:${jc};${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>`;
   stage.innerHTML = tall
-    ? `<div class="bk-flcol" style="left:70px;right:70px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:44px">
-        ${LOGO(240, "center")}<div class="bk-fltx" style="text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>
+    ? `<div class="bk-flcol" style="left:70px;right:70px;top:0;bottom:170px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:24px">
+        ${LOGO(216, "center")}<div class="bk-fltx" style="text-align:center;margin-top:36px"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>
         <div style="display:flex;justify-content:center">${BK(260, 297)}</div></div>`
     : `<div style="left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:110px;padding:0 120px 0 190px">
         ${BK(245, 280)}<div class="bk-flcol" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:50px">
         ${LOGO(220, "flex-start")}<div class="bk-fltx"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div></div></div>`;
   place(); document.body.append(el);
+  // trim the logo's viewBox to its drawing, so a logo with empty space on its right still sits truly centred (Kevin)
+  if (tall) { const lsvg = stage.querySelector(".bk-fllogo svg"); try { const bb = lsvg && lsvg.getBBox(); if (bb && bb.width > 10) lsvg.setAttribute("viewBox", `${bb.x - 4} ${bb.y - 4} ${bb.width + 8} ${bb.height + 8}`); } catch {} }
   const onR = () => place(); window.addEventListener("resize", onR);
   return {
     hideContent() { stage.classList.add("bk-out"); },

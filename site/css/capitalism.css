@@ -1117,3 +1117,9 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
   .cap-xlbl { font: 700 8px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; }
   .cap-ev.cap-evxf .cap-lpbill { bottom: 150px !important; }
 }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-xwho > .cap-xdisc svg { width: 100%; height: 100%; display: block; }
+  .cap-ev.cap-evxf .cap-eddoc { bottom: 150px !important; }
+}
+/* the first-landing overlay is a full-height event page, so its stage starts under the header (it sat 1 header too high) */
+.bk-ov.bk-fl .bk-stage { margin-top: var(--top, 0px); }

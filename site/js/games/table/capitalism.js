@@ -720,6 +720,22 @@ export default async function play(root, game) {
   /* ---------- landing pages (Kevin 2026-12-07): a street that's for sale or costs rent gets its own full screen. Deed on
      the left, logo in the middle, a For Sale sign (strip in the district colour) or a Rent Due bill springs up from the
      bottom like the auction paddle; the player (and owner) down the right with the buttons. ---------- */
+  // Kevin (phones, pay pages): ONE transfer card at the bottom: payer chip -> amount -> who gets it, balances under each.
+  // to = a player, or { name, icon (svg), bal: () => text }
+  function xferCard(who, amount, label, to) {
+    const side2 = (chip, name) => { const b = h("div", { class: "cap-xbal" }); return [h("div", { class: "cap-xwho" }, chip, h("div", { class: "cap-xnm" }, name), b), b]; };
+    const [a, ab] = side2(chipEl(who), short(who));
+    const isP = !!to.id;
+    const disc = isP ? chipEl(to) : h("div", { class: "pchip cap-xdisc", html: to.icon });
+    const [c, cb] = side2(disc, isP ? short(to) : to.name);
+    const bal = () => { ab.textContent = P(who).out ? "BUST" : money(P(who).cash); cb.textContent = isP ? money(P(to).cash) : to.bal ? to.bal() : ""; };
+    bal();
+    const el = h("div", { class: "cap-xfer" }, h("div", { class: "cap-xbr" }, "GREEDWICH BLACK · TRANSFER"),
+      h("div", { class: "cap-xrow" }, a, h("div", { class: "cap-xmid" }, h("div", { class: "cap-xamt" }, money(amount)), h("div", { class: "cap-xarr" }, "⟶"), h("div", { class: "cap-xlbl" }, label)), c));
+    return { el, bal };
+  }
+  const POT_ICON = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#0b0b0d" stroke="#e2c07f" stroke-width="2"/><path d="M20 30V17M20 17c-2-4-6-5-9-4M20 17c2-4 6-5 9-4M20 17c-3-1-7 1-8 4M20 17c3-1 7 1 8 4" fill="none" stroke="#e2c07f" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  const HALL_ICON = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#0b0b0d" stroke="#e2c07f" stroke-width="2"/><path d="M11 16h18l-9-5zM13 18v8M18 18v8M22 18v8M27 18v8M10 28h20" fill="none" stroke="#e2c07f" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
   function evPage(i, kind, { who, owner = null, amount = 0, rentOn = -1, own = null, note = "" } = {}) {
     const s = SPACES[i];
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = deedSvg(i, { rentOn, own });
@@ -745,13 +761,7 @@ export default async function play(root, game) {
     }
     // Kevin (phones, pay pages): concept B, one transfer card at the bottom: payer chip -> amount -> owner chip, new balances under
     let xfer = null, xbal = null;
-    if (kind === "rent" && owner) {
-      const side2 = (p) => { const b = h("div", { class: "cap-xbal" }, money(P(p).cash)); return [h("div", { class: "cap-xwho" }, chipEl(p), h("div", { class: "cap-xnm" }, short(p)), b), b]; };
-      const [a, ab] = side2(who), [c, cb] = side2(owner);
-      xbal = () => { ab.textContent = P(who).out ? "BUST" : money(P(who).cash); cb.textContent = money(P(owner).cash); };
-      xfer = h("div", { class: "cap-xfer" }, h("div", { class: "cap-xbr" }, "GREEDWICH BLACK · TRANSFER"),
-        h("div", { class: "cap-xrow" }, a, h("div", { class: "cap-xmid" }, h("div", { class: "cap-xamt" }, money(amount)), h("div", { class: "cap-xarr" }, "⟶"), h("div", { class: "cap-xlbl" }, "RENT")), c));
-    }
+    if (kind === "rent" && owner) { const x = xferCard(who, amount, "RENT", owner); xfer = x.el; xbal = x.bal; }
     const el = h("div", { class: "cap-ev" + (kind === "rent" ? " cap-evpay" : "") + (xfer ? " cap-evxf" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop, ...(xfer ? [xfer] : []));
     const tune = pageMusic(BIG_TUNE[s.name]);
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
@@ -779,7 +789,10 @@ export default async function play(root, game) {
       h("div", { class: "cap-evp on" }, chipEl(who), h("div", {}, h("b", {}, who.name), sub)));
     const holder = h("div", {}); holder.innerHTML = eventDoc(key, { ...c, chip: chipEl(who).outerHTML });
     const prop = holder.firstElementChild, stamp = prop.querySelector(".cap-lpstamp");
-    const el = h("div", { class: "cap-ev cap-evx cap-evx-" + key + (key === "tax" || key === "hall" ? " cap-evpay" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop);
+    const payPg = key === "tax" || key === "hall";
+    const x = key === "tax" ? xferCard(who, c.amount || 0, "TAX", { name: "THE POT", icon: POT_ICON, bal: () => money(S.pot) })
+      : key === "hall" ? xferCard(who, BRIBE, "BRIBE", { name: "CITY HALL", icon: HALL_ICON }) : null;
+    const el = h("div", { class: "cap-ev cap-evx cap-evx-" + key + (payPg ? " cap-evpay" : "") + (x ? " cap-evxf" : "") }, h("div", { class: "cap-evgrid" }, deedBox, h("div", { class: "cap-evmid" }, lg), right), prop, ...(x ? [x.el] : []));
     if (BGS) el.insertAdjacentHTML("afterbegin", eventBg(key, c) + '<div class="cap-evdim"></div>');
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px");
@@ -791,8 +804,8 @@ export default async function play(root, game) {
     const tune = pageMusic(key === "tax" ? (c.space && c.space.pct ? "divorce" : "stealth") : PAGE_TUNE[key]); const hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     return {
       el, prop,
-      cash() { sub.textContent = money(P(who).cash); },
-      async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
+      cash() { sub.textContent = money(P(who).cash); if (x) x.bal(); },
+      async stamp(text, cls = "") { if (!open || !stamp) return; sub.textContent = money(P(who).cash); if (x) x.bal(); stamp.textContent = text; stamp.className = "cap-lpstamp on " + cls; sfx("capStamp"); await wait(1500 * PACE); },
       close() { if (!open) return; open = false; hush(); tune(); el.classList.add("bye"); setTimeout(() => el.remove(), 380); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); },
     };
   }
