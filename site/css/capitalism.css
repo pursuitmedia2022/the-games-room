@@ -581,7 +581,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Tap / click a street or Big on the board: its deed, bigger, in the middle of the board (Kevin) */
 .cap-bsvg .cap-sp { cursor: pointer; }
-.cap-peek { position: absolute; left: 13.5%; right: 13.5%; top: 17%; bottom: 17%; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; border-radius: 12px; background: rgba(3,22,12,.97); box-shadow: 0 0 0 1px rgba(226,192,127,.35), 0 14px 40px rgba(0,0,0,.5); cursor: pointer; animation: capPeekIn .28s cubic-bezier(.3,1.4,.6,1) both; }
+.cap-peek { position: absolute; left: 13.5%; right: 13.5%; top: 17%; bottom: 17%; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; border-radius: 12px; cursor: pointer; animation: capPeekIn .28s cubic-bezier(.3,1.4,.6,1) both; }
 .cap-peek.bye { animation: capPeekOut .25s ease-in both; }
 @keyframes capPeekIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes capPeekOut { to { opacity: 0; transform: scale(.92); } }
@@ -592,3 +592,11 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-peekwho .pchip { width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); min-width: 22px; min-height: 22px; }
 .cap-peekwho .pchip svg { width: 100%; height: 100%; display: block; }
 .cap-stack .cap-peek, .cap-land .cap-peek { left: 9%; right: 9%; top: 11%; bottom: 11%; }
+.cap-peek.dim { background: rgba(3,22,12,.95); box-shadow: 0 0 0 1px rgba(226,192,127,.35); }
+.cap-board.peeking .cap-center { opacity: 0 !important; }
+.cap-peekrow { display: flex; align-items: center; justify-content: center; gap: 5%; width: 94%; height: 86%; }
+.cap-peekrow .cap-logo { width: 48%; height: auto; max-height: 60%; animation: none; }
+.cap-peekrow .cap-logo svg { width: 100%; height: auto; max-height: 100%; }
+.cap-peekcol { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; }
+.cap-peekcol .cap-peekcard { height: 88%; }
+.cap-stack .cap-peekrow .cap-logo { display: none; } /* Kevin: phones just get the deed */

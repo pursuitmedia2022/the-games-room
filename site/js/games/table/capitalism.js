@@ -198,7 +198,8 @@ export default async function play(root, game) {
      2026-12-07: phones, touchscreens, mouse). It shows who owns it and what's built; tap again, tap the card or wait
      to close it. */
   let peekEl = null, peekT = 0, peekI = -1;
-  function closePeek() { clearTimeout(peekT); if (peekEl) { const e = peekEl; e.classList.add("bye"); setTimeout(() => e.remove(), 250); } peekEl = null; peekI = -1; }
+  const PEEK_WHO = new URLSearchParams(location.search).get("peekwho") === "1"; // concept: owner line under the deed
+  function closePeek() { clearTimeout(peekT); boardEl.classList.remove("peeking"); if (peekEl) { const e = peekEl; e.classList.add("bye"); setTimeout(() => e.remove(), 250); } peekEl = null; peekI = -1; }
   function peek(i) {
     const s = SPACES[i]; if (!s || (s.kind !== "st" && s.kind !== "big")) { closePeek(); return; }
     if (peekI === i) { closePeek(); return; }
@@ -208,8 +209,11 @@ export default async function play(root, game) {
     const card = h("div", { class: "cap-peekcard" }); card.innerHTML = deedSvg(i, { rentOn: row, own: o });
     const who = !o ? h("div", { class: "cap-peekwho" }, "For sale · ", h("b", {}, money(s.price)))
       : h("div", { class: "cap-peekwho", style: { "--c": colorOf(o.by) } }, chipEl(owner), h("span", {}, h("b", {}, owner.name), o.pledged ? " · pledged to the bank" : s.kind === "st" ? ` · ${o.floors === 4 ? "a tower" : o.floors ? `${o.floors} luxury floor${o.floors > 1 ? "s" : ""}` : "bare land"}` : ""));
-    peekEl = h("div", { class: "cap-peek", onclick: closePeek, role: "dialog", "aria-label": s.name }, card, who);
-    boardEl.append(peekEl); peekI = i;
+    // Kevin: the street's logo on the left, its deed beside it, in the board's middle square (the welcome sign steps aside)
+    const lg = hasLogo(s.name) ? logoEl(s.name) : null;
+    peekEl = h("div", { class: "cap-peek" + (boardEl.classList.contains("zoomed") ? " dim" : ""), onclick: closePeek, role: "dialog", "aria-label": s.name },
+      h("div", { class: "cap-peekrow" }, lg, h("div", { class: "cap-peekcol" }, card, PEEK_WHO ? who : null)));
+    boardEl.append(peekEl); boardEl.classList.add("peeking"); peekI = i;
     peekT = setTimeout(closePeek, 9000);
   }
   bsvg.addEventListener("click", (e) => { const g = e.target.closest(".cap-sp"); if (g) peek(Number(g.dataset.i)); else closePeek(); });
