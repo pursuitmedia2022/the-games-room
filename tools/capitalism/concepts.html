@@ -664,7 +664,7 @@ function dollarBars() { document.querySelectorAll("text.fit[data-bar]").forEach(
 /* ================= LOGOS v12 (Kevin 2026-12-07): variants of A Federo + B Oranienbaum on the fanned notes ================= */
 const fan12 = (o) => { const sf = o.small || "Open Sans", sw = o.small ? 400 : 700, ss = o.small ? 8.2 : 7.5, sl = o.small ? ".18em" : ".3em";
   const sm = (x, y, t, sz, ls, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="${sf}" font-weight="${sw}" font-size="${sz}" letter-spacing="${ls}" fill="${GL}">${t}</text>`;
-  return `<g transform="rotate(-9) translate(-14 -10)">${note10(250, 110)}</g><g transform="rotate(-4.5) translate(-7 -5)">${note10(250, 110)}</g>${note10(250, 110)}<rect x="-117" y="-47" width="234" height="94" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${o.rules ? `<path d="M-108 2h22M86 2h22" stroke="${GL}" stroke-width="1.2"/><circle cx="-108" cy="2" r="1.8" fill="${GL}"/><circle cx="108" cy="2" r="1.8" fill="${GL}"/>` : ""}${sm(0, -32.5, "THE BANK OF GREEDWICH", ss, sl)}${sm(0, 38.5, "IN GREED WE TRUST", ss, sl)}${sm(-109, -34, "100", ss + 2.5, "0", "start")}${sm(109, 41.5, "100", ss + 2.5, "0", "end")}<g transform="scale(${o.sx || 1} 1)"><text class="fit" data-w="${(o.w || 190) / (o.sx || 1)}" data-h="${o.h || 40}" data-cy="2" ${o.ls ? `data-ls="${o.ls}" letter-spacing="${o.ls}"` : ""} x="0" y="0" text-anchor="middle" font-family="${o.f}" font-weight="400" font-size="40" fill="url(#gd)" ${o.bar ? `data-bar="${o.bar}"` : ""}>${o.bar ? "CAPITALISM" : "CAPITALI$M"}</text></g>`; };
+  return `<g transform="rotate(-9) translate(-14 -10)">${note10(250, 110)}</g><g transform="rotate(-4.5) translate(-7 -5)">${note10(250, 110)}</g>${note10(250, 110)}<rect x="-117" y="-47" width="234" height="94" rx="3" fill="none" stroke="${GL}" stroke-width="1.2"/>${o.rules ? `<path d="M-108 2h22M86 2h22" stroke="${GL}" stroke-width="1.2"/><circle cx="-108" cy="2" r="1.8" fill="${GL}"/><circle cx="108" cy="2" r="1.8" fill="${GL}"/>` : ""}<g class="midtop">${sm(0, -32.5, "THE BANK OF GREEDWICH", ss, sl)}</g><g class="midbot">${sm(0, 38.5, "IN GREED WE TRUST", ss, sl)}</g>${sm(-109, -34, "100", ss + 2.5, "0", "start")}${sm(109, 41.5, "100", ss + 2.5, "0", "end")}<g transform="scale(${o.sx || 1} 1)"><text class="fit" data-w="${(o.w || 190) / (o.sx || 1)}" data-h="${o.h || 40}" data-cy="2" ${o.ls ? `data-ls="${o.ls}" letter-spacing="${o.ls}"` : ""} x="0" y="0" text-anchor="middle" font-family="${o.f}" font-weight="400" font-size="40" fill="url(#gd)" ${o.bar ? `data-bar="${o.bar}"` : ""}>${o.bar ? "CAPITALISM" : "CAPITALI$M"}</text></g>`; };
 const V12 = [["A · Federo", { f: "Federo" }], ["A2 · Federo, narrowed", { f: "Federo", sx: .8 }], ["A3 · Federo, spaced out", { f: "Federo", ls: ".12em", w: 176 }], ["A4 · Federo, small lines in Federo too", { f: "Federo", small: "Federo" }],
   ["B · Oranienbaum", { f: "Oranienbaum" }], ["B2 · Oranienbaum, spaced out", { f: "Oranienbaum", ls: ".1em", w: 186 }], ["B3 · Oranienbaum, small lines in Oranienbaum", { f: "Oranienbaum", small: "Oranienbaum" }], ["B4 · Oranienbaum, smaller with side rules", { f: "Oranienbaum", w: 160, h: 34, rules: 1 }],
   ["C · Forum (a cousin of both)", { f: "Forum" }]];
@@ -679,6 +679,14 @@ function logos13() {
   return `<div class="felt money sheet"><h1>Capitalism · A2 with a full $ line</h1><div class="sub">Federo narrowed, the $ drawn as an S with one straight line right through it.</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${V.map(([n, b]) => `<div class="cell" style="padding:18px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="440" height="250" viewBox="-160 -90 320 182">${fan12({ f: "Federo", sx: .8, bar: b })}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div></div>`;
 }
+
+// centre THE BANK OF GREEDWICH / IN GREED WE TRUST exactly between the inner border (±47, 1.2 stroke) and the word's cap top / baseline (Kevin)
+function centreSmall() { const cx = document.createElement("canvas").getContext("2d");
+  document.querySelectorAll("text.fit").forEach((t) => { const svg = t.closest("svg"), top = svg.querySelector(".midtop text"), bot = svg.querySelector(".midbot text"); if (!top || !bot) return;
+    const sz = +t.getAttribute("font-size"), y = +t.getAttribute("y"); cx.font = `400 ${sz}px "${t.getAttribute("font-family")}"`; const cap = cx.measureText("CAPITALIM").actualBoundingBoxAscent;
+    const ss = +top.getAttribute("font-size"); cx.font = `${top.getAttribute("font-weight")} ${ss}px "${top.getAttribute("font-family")}"`; const sc = cx.measureText("THE BANK OF GREEDWICH").actualBoundingBoxAscent;
+    const inT = -47 + .6, inB = 47 - .6;
+    top.setAttribute("y", (inT + (y - cap)) / 2 + sc / 2); bot.setAttribute("y", (y + inB) / 2 + sc / 2); }); }
 
 /* FINAL logo (Kevin 2026-12-06): outline register ticket, $ raised, Federo CAPITALISM. ?v=final (&export=1 = transparent logo only) */
 function finalLogo() {
@@ -722,5 +730,5 @@ if (V === "final3") { html += finalLogo3(); if (Q.get("export")) document.body.s
 if (V === "tv") html += tv();
 if (V === "phones") html += `<div class="strip">${phRoll()}${phBuy()}${phAuction()}${phEmpire()}</div>`;
 document.getElementById("out").innerHTML = html;
-document.fonts.ready.then(() => { fitTexts(); dollarBars(); document.body.dataset.ready = 1; });
+document.fonts.ready.then(() => { fitTexts(); dollarBars(); centreSmall(); document.body.dataset.ready = 1; });
 </script></body></html>
