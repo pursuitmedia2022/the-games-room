@@ -1023,3 +1023,41 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
   .cap-ev .cap-evdeed { margin-top: 28px; }
   .cap-ev .cap-evright > .cap-evarrow + .cap-evp { position: relative; z-index: 4; margin-top: -72px; box-shadow: 0 -6px 20px rgba(0,0,0,.65); }
 }
+/* Kevin: the cards sit in a fixed spot at the TOP of the column; whose turn, the dice and the buttons go to the bottom
+   (TV, desktop, landscape phones; upright phones keep their cards along the bottom edge) */
+.cap-wrap:not(.cap-stack) .cap-side > .cap-lbl { order: 0; }
+.cap-wrap:not(.cap-stack) .cap-side > .cap-worth { order: 1; }
+.cap-wrap:not(.cap-stack) .cap-side > .cap-note { order: 2; margin-top: auto; }
+.cap-wrap:not(.cap-stack) .cap-side > .cap-turn { order: 3; }
+.cap-wrap:not(.cap-stack) .cap-side > .cap-acts { order: 4; }
+.cap-wrap.cap-land .cap-side > .cap-turn { margin-top: auto; }
+/* Kevin: the players' property colour tiles on the cards that peek out too (between the name and the cash) */
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-pln { flex: 0 1 auto; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; gap: 3px; margin-left: auto; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots .st { width: 10px; height: 10px; flex: none; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots .big { width: 9px; height: 9px; flex: none; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots .tipn { display: none; }
+.cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-plr { flex: none; }
+.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-peekbar .cap-dots .st { width: 6px; height: 6px; }
+/* Kevin: on upright phones the player's property colours bob up from the bottom edge of the screen on their card,
+   one little tab per street (gold ring tab for a Big), springing up one after another */
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-dots { display: flex !important; position: absolute; left: 16px; right: 70px; top: 62px; height: 16px;
+  gap: 3px; align-items: flex-end; justify-content: flex-start !important; overflow: hidden; pointer-events: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-dots .st, .cap-wrap.cap-stack .cap-worth .cap-card .cap-dots .big {
+  flex: none; width: 13px !important; height: 14px !important; border-radius: 4px 4px 0 0; border: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+}
+.cap-wrap.cap-stack .cap-worth .cap-card.top.flip .cap-dots > span { animation: capTabUp .7s cubic-bezier(.3,1.7,.5,1) both; animation-delay: calc(.25s + var(--j, 0) * 70ms); }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-dots .big { background: #e2c07f; }
+.cap-wrap.cap-stack .cap-worth .cap-card .cap-dots .tipn { display: none; }
+.cap-wrap.cap-stack .cap-worth .cap-card.peek .cap-dots { top: 54px; left: 14px; right: 14px; }
+@keyframes capTabUp { from { transform: translateY(100%); } 60% { transform: translateY(-3px); } to { transform: none; } }
+/* Kevin (rent page, small phones): names were cut off. No "→ pays" on the payer's card, tighter name lettering, smaller OWNER */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev .cap-evpays { display: none; }
+  .cap-ev .cap-evright > .cap-evp b { letter-spacing: .06em !important; }
+  .cap-ev .cap-evright > .cap-evarrow + .cap-evp small { font-size: 10px; letter-spacing: .14em; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .cap-ev .cap-evright > .cap-evp b { font-size: 14px !important; }
+  .cap-ev .cap-evright > .cap-evgo + .cap-evp small { font-size: 20px; }
+}

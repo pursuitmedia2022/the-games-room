@@ -157,7 +157,7 @@ export default async function play(root, game) {
     if (!row) behind.sort((a, b) => (P(a).out ? 1 : 0) - (P(b).out ? 1 : 0));
     const dotsOf = (p) => {
       const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
-      return h("div", { class: "cap-dots" }, ds.map((s) => h("span", { class: s.kind === "big" ? "big" : "st", style: s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
+      return h("div", { class: "cap-dots" }, ds.map((s, j) => h("span", { class: s.kind === "big" ? "big" : "st", style: { "--j": j, ...(s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}) }, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
     };
     const cash = (p) => h("span", {}, P(p).out ? "BUST" : money(P(p).cash));
     const card = (p, i) => {
@@ -172,7 +172,7 @@ export default async function play(root, game) {
       const pos = isTop ? "" : i === 1 ? " nx" : i === n - 1 && n > 2 ? " pv" : " far";
       const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "") + pos;
       if (!isTop) return h("div", { ...base, class: cls + " peek" },
-        h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), h("div", { class: "cap-plr" }, cash(p))));
+        h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), dotsOf(p), h("div", { class: "cap-plr" }, cash(p))));
       return h("div", { ...base, class: cls + " top" + (topId !== p.id ? " flip" : "") },
         h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)),
         h("i", { class: "cap-emv" }),
@@ -711,10 +711,10 @@ export default async function play(root, game) {
     const s = SPACES[i];
     const deedBox = h("div", { class: "cap-evdeed" }); deedBox.innerHTML = deedSvg(i, { rentOn, own });
     const lg = h("div", { class: "cap-evlogo" }); lg.innerHTML = hasLogo(s.name) ? streetLogo(s.name) : `<div class="cap-evname">${s.name}</div>`;
-    const capP = (p, sub, on) => h("div", { class: "cap-evp" + (on ? " on" : "") }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, sub)));
+    const capP = (p, sub, on, cls = "") => h("div", { class: "cap-evp" + (on ? " on" : "") + cls }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, ...[].concat(sub))));
     const right = h("div", { class: "cap-evright" }, h("div", { class: "cap-evgo" }, h("span", { class: "cap-evst" }, kind === "sale" ? `${short(who)} LANDED` : "RENT DAY")),
-      capP(who, kind === "sale" ? money(P(who).cash) : `${money(P(who).cash)} → pays`, kind === "sale"),
-      ...(owner ? [h("div", { class: "cap-evarrow" }, "↓"), capP(owner, "Owner", true)] : []));
+      capP(who, kind === "sale" ? money(P(who).cash) : [money(P(who).cash), h("span", { class: "cap-evpays" }, " → pays")], kind === "sale"),
+      ...(owner ? [h("div", { class: "cap-evarrow" }, "↓"), capP(owner, "Owner", true, " own")] : []));
     const stamp = h("div", { class: "cap-lpstamp" });
     let prop;
     if (kind === "sale") {

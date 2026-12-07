@@ -66,13 +66,16 @@ function overlay(cls) {
 /* ---------- first time anyone lands on a street or Big: full screen, banker left, logo + line right ---------- */
 export function firstLanding(line, logoSvg) {
   const { el, stage, place, tall } = overlay("cap-ev bk-fl");
+  // Kevin: the group (logo, words, banker) is centred on the screen, whatever the line's length
+  const BK = (w, h) => `<div class="bk-flbk" style="width:${w}px;height:${h}px;flex:none;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>`;
+  const LOGO = (h, jc) => `<div class="bk-fllogo" style="height:${h}px;flex:none;justify-content:${jc};${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>`;
   stage.innerHTML = tall
-    ? `<div class="bk-flbk" style="left:320px;top:calc((var(--sh) - 900px) / 2 + 610px);width:260px;height:297px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
-       <div class="bk-fllogo" style="left:60px;right:60px;top:calc((var(--sh) - 900px) / 2);height:240px;justify-content:center;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
-       <div class="bk-fltx" style="left:70px;right:70px;top:calc((var(--sh) - 900px) / 2 + 290px);text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>`
-    : `<div class="bk-flbk" style="left:250px;top:calc(50% - 140px);width:245px;height:280px;${anim(A("bkSpring", .7, .8, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>
-       <div class="bk-fllogo" style="left:660px;right:120px;top:150px;height:220px;${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>
-       <div class="bk-fltx" style="left:660px;right:120px;top:420px"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div>`;
+    ? `<div class="bk-flcol" style="left:70px;right:70px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:44px">
+        ${LOGO(240, "center")}<div class="bk-fltx" style="text-align:center"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>
+        <div style="display:flex;justify-content:center">${BK(260, 297)}</div></div>`
+    : `<div style="left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:110px;padding:0 120px 0 190px">
+        ${BK(245, 280)}<div class="bk-flcol" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:50px">
+        ${LOGO(220, "flex-start")}<div class="bk-fltx"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div></div></div>`;
   place(); document.body.append(el);
   const onR = () => place(); window.addEventListener("resize", onR);
   return {
