@@ -25,6 +25,8 @@ class HostRoom extends EventTarget {
     }
     this.code = code;
     setPref("room", code);
+    // On a Chromecast the game runs inside site/cast.html, which passes the code on to the phone that cast.
+    try { if (window.parent !== window) window.parent.postMessage({ t: "gr:room", code }, location.origin); } catch { /* not ours */ }
     this.connect();
     return code;
   }

@@ -122,8 +122,37 @@ async function adminUsers(req, env, url) {
   return json({ ok: false, error: "Method not allowed" }, 405);
 }
 
+/* Chromecast (Kevin 2026-12-07): a logged-in phone or computer asks for a short-lived cast token and sends it to the
+   TV's receiver page (site/cast.html) over the Cast channel; the receiver trades it for its own (TV-length) session.
+   The token is HMAC-signed with the session key, carries the user's password version and lasts 5 minutes. */
+const CAST_TTL = 5 * 60 * 1000;
+async function castToken(req, env) {
+  const s = await readSession(req, env, true);
+  if (!s) return json({ ok: false, error: "Log in first" }, 401);
+  const payload = b64u(enc.encode(JSON.stringify({ cast: 1, u: s.u, v: s.v, exp: Date.now() + CAST_TTL })));
+  const sig = b64u(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(payload)));
+  return json({ ok: true, token: `${payload}.${sig}` });
+}
+async function castLogin(req, env) {
+  let body = {};
+  try { body = await req.json(); } catch { /* empty */ }
+  const [payload, sig] = String(body.token || "").split(".");
+  try {
+    if (!payload || !sig || !(await crypto.subtle.verify("HMAC", await hmacKey(env), unb64u(sig), enc.encode(payload)))) throw 0;
+    const t = JSON.parse(dec.decode(unb64u(payload)));
+    if (t.cast !== 1 || !t.exp || t.exp < Date.now()) throw 0;
+    const rec = await getUser(env, t.u);
+    if (!rec || rec.v !== t.v) throw 0;
+    // The TV gets the long TV session, whatever its user agent says (Chromecast's is a plain Chrome/CrKey one).
+    const days = TV_SESSION_DAYS;
+    const sp = b64u(enc.encode(JSON.stringify({ u: t.u, v: rec.v, exp: Date.now() + days * 864e5 })));
+    const ss = b64u(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(sp)));
+    return json({ ok: true, user: t.u }, 200, { "set-cookie": `${COOKIE}=${sp}.${ss}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${days * 86400}` });
+  } catch { return json({ ok: false, error: "Cast link expired. Cast again from your phone." }, 401); }
+}
+
 // Pages and paths anyone can open without logging in.
-const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html"]);
+const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html"]);
 const needsLogin = (p, req) => {
   if (OPEN_PAGES.has(p)) return false;
   if (p === "/" || p.endsWith(".html")) return true;
@@ -138,6 +167,8 @@ export async function authGate(req, env) {
   if (p === "/api/login" && req.method === "POST") return apiLogin(req, env);
   if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": clearCookie });
   if (p === "/api/admin/users") return adminUsers(req, env, url);
+  if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
+  if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {
     if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);
