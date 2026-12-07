@@ -6,10 +6,11 @@
 //   const done = pageMusic("haven"); ... done();         a page's own tune: the main loop drops back while it plays
 import { audioOut, soundOn } from "./fx.js";
 
+// Kevin 2026-12-07: everything 5% quieter (Smug Lounge .55 -> .52, page tunes .6 -> .57)
 // len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
-const T = (file, beats, bpm, vol = .6) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
+const T = (file, beats, bpm, vol = .57) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
 const TRACKS = {
-  capitalism: T("capitalism-smug-lounge", 64, 112, .55),
+  capitalism: T("capitalism-smug-lounge", 64, 112, .52),
   // Capitalism event pages
   haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
   audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
