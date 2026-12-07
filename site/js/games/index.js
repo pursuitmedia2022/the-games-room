@@ -46,8 +46,6 @@ GAMES.push(
   T("outrank", "Outrank", "classic", "Strategy · solo or two players", "1–2", "Hide your ranks, march on the enemy and capture their Banner. Higher rank wins every fight."),
   T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),
   T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "Beat the dealer to 21 without going bust. Play chips only."),
-  T("three-card-poker", "Three Card Poker", "casino", "Poker · solo or party", "1–8", "Three cards each against the dealer. Play or fold. Play chips only."),
-  T("baccarat", "Baccarat", "casino", "Card game · solo or party", "1–8", "Back the Player, the Banker or a Tie and watch the cards fall. Play chips only."),
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("slots", "Slots", "casino", "Reels · solo or party", "1–8", "Our own reels and symbols. Pick your stake and spin. Play chips only."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
