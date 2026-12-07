@@ -16,7 +16,7 @@ import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
-  START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot, setBoardShape,
+  START_CASH, PAYDAY, LAWYER, BRIBE, boardSvg, deedSvg, scandalSvg, tipSvg, dieSvg, spot, setBoardShape, RECTS, BW, BH,
 } from "../../lib/capart.js";
 import { loadLogos, streetLogo, hasLogo } from "../../lib/caplogos.js";
 import { eventLogo, eventCard, eventDoc, eventStatus, eventBg } from "../../lib/capevents.js";
@@ -666,10 +666,80 @@ export default async function play(root, game) {
     boardEl.classList.add("zoomed");
   }
   function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); camT = setTimeout(() => boardEl.classList.remove("cam-on"), 500); }
+  /* ---------- passing Payday (Kevin 2026-12-07): a cash-register ticket pops up from the bottom row over the welcome
+     sign, big notes fly slowly from the Payday tile into the player's badge while the cash counts up, then the
+     player's chip spins twice with an evil laugh. The cash is added up front so nothing is lost if the game ends. */
+  const NOTE_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 240 112"><rect x="2" y="2" width="236" height="108" rx="8" fill="#cfe5c4"/><rect x="10" y="10" width="220" height="92" rx="5" fill="none" stroke="#2f7d55" stroke-width="3"/><ellipse cx="120" cy="56" rx="34" ry="36" fill="#2f7d55"/><text x="120" y="74" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="52" fill="#cfe5c4">$</text><text x="22" y="40" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><text x="218" y="92" text-anchor="end" font-family="Arial" font-weight="700" font-size="24" fill="#2f7d55">200</text><path d="M30 84 h50 M160 28 h50" stroke="#2f7d55" stroke-width="3" opacity=".5"/></svg>`);
+  const easeOut = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+  const frames = (ms, fn) => new Promise((done) => { const t0 = performance.now(); const tick = () => { const k = (performance.now() - t0) / ms; fn(Math.min(1, k)); if (k < 1 && life.alive) requestAnimationFrame(tick); else done(); }; requestAnimationFrame(tick); });
+  async function paydayFx(p) {
+    const st = P(p), before = st.cash;
+    st.cash += PAYDAY; say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`);
+    drawWorth(p);
+    const cashEl = () => worthEl.querySelector(`.cap-pl[data-pid="${p.id}"] .cap-plr > span`);
+    const show = (v, on) => { const c = cashEl(); if (c) { c.textContent = money(v); c.classList.toggle("cap-up", on); } };
+    show(before, false);
+    if (!life.alive) return;
+    zoomOut(); showCards([]); await wait(380);
+    // the inside of the board (between the rows of tiles), in % of the board
+    const W = BW + 16, Hh = BH + 16, c0 = RECTS[0], cb = RECTS.find((r) => r[4] === "bottom");
+    const L = (c0[0] + c0[2] + 8) / W, T = (c0[1] + c0[3] + 8) / Hh, Bt = (cb[1] + 8) / Hh;
+    const box = h("div", { class: "cap-pfx", style: { left: L * 100 + "%", right: L * 100 + "%", top: T * 100 + "%", bottom: (1 - Bt) * 100 + "%" } });
+    const tkt = h("div", { class: "cap-tkt" }, h("i", { class: "cap-tkts" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)));
+    const kach = h("div", { class: "cap-kach" }, "KA-CHING!");
+    box.append(tkt, kach); boardEl.append(box); boardEl.classList.add("pfx-on");
+    const br = box.getBoundingClientRect(), tw = Math.min(br.width * .6, br.height * 1.1), th = tw / 2;
+    tkt.style.setProperty("--u", tw / 500 + "px"); kach.style.setProperty("--u", tw / 500 + "px");
+    const rise = br.height / 2 + th / 2 + 12;
+    sfx("capTicket");
+    tkt.animate([{ transform: `translate(-50%, calc(-50% + ${rise}px))` }, { transform: "translate(-50%, -50%)" }], { duration: 480, easing: "cubic-bezier(.3,1.55,.6,1)", fill: "forwards" });
+    kach.animate([{ opacity: 0, transform: "translate(-50%, 0)" }, { opacity: 1, offset: .2 }, { opacity: 0, transform: "translate(-50%, -30px)" }], { duration: 900, delay: 350, fill: "both" });
+    await wait(700);
+    // the Payday tile flashes and the notes fly from it to the badge
+    const bb = boardEl.getBoundingClientRect(), s0 = spot(0);
+    const flash = h("div", { class: "cap-pflash", style: { left: (c0[0] + 8) / W * 100 + "%", top: (c0[1] + 8) / Hh * 100 + "%", width: c0[2] / W * 100 + "%", height: c0[3] / Hh * 100 + "%" } });
+    boardEl.append(flash); setTimeout(() => flash.remove(), 1300);
+    const badge = worthEl.querySelector(`.cap-pl[data-pid="${p.id}"] .pchip`);
+    const tr = badge ? badge.getBoundingClientRect() : { left: bb.right, top: bb.top, width: 0, height: 0 };
+    const from = { x: bb.left + bb.width * s0.left / 100, y: bb.top + bb.height * s0.top / 100 }, to = { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2 };
+    const layer = h("div", { class: "cap-notes" }); document.body.append(layer);
+    const nw = bb.width * .135, n = 16, dur = 1900, gap = 100;
+    const notes = Array.from({ length: n }, (_, i) => { const im = h("img", { src: NOTE_SVG, alt: "" }); im.style.width = nw + "px"; im.style.opacity = 0; layer.append(im);
+      const a = -.9 + ((i * 37) % 10) / 10 * 1.1; return { im, d: i * gap, cx: bb.left + bb.width * (.43 + Math.cos(a) * .15), cy: bb.top + bb.height * (.72 + ((i * 53) % 7) * .03), r0: (i % 5) * .7 }; });
+    sfx("capCoins");
+    let pinged = 0;
+    const flight = frames(dur + gap * (n - 1), (K) => {
+      const ms = K * (dur + gap * (n - 1));
+      for (const o of notes) { const k = (ms - o.d) / dur; if (k < 0) continue; if (k >= 1) { o.im.style.opacity = 0; continue; }
+        const e = easeOut(k * .9 + k * k * .1), u = 1 - e;
+        const x = u * u * from.x + 2 * u * e * o.cx + e * e * to.x, y = u * u * from.y + 2 * u * e * o.cy + e * e * to.y;
+        o.im.style.opacity = k > .93 ? (1 - k) * 14 : 1;
+        o.im.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${o.r0 + k * 4}rad) scale(${1 - .53 * e}, ${(1 - .53 * e) * Math.cos(k * 9)})`; }
+      // the cash counts up as the notes land
+      const got = Math.max(0, Math.min(1, (ms - dur * .93) / (gap * (n - 1) + dur * .07)));
+      if (got > 0) { show(before + Math.round(PAYDAY * easeOut(got)), got < 1); if (got * n > pinged + 3) { pinged += 4; sfx("capKaching"); } }
+    });
+    await flight; layer.remove(); show(st.cash, false);
+    // +$200K beside the badge, then the chip spins twice and laughs
+    const pl = worthEl.querySelector(`.cap-pl[data-pid="${p.id}"]`), chip = pl?.querySelector(".pchip");
+    if (pl) { const plus = h("div", { class: "cap-plus" }, "+" + money(PAYDAY)); pl.append(plus); setTimeout(() => plus.remove(), 2600); }
+    if (chip && life.alive) {
+      sfx("capLaugh");
+      chip.animate([{ transform: "perspective(400px) rotateY(0) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" },
+        { transform: "perspective(400px) rotateY(360deg) scale(1.18) translateY(-6%)", filter: "drop-shadow(0 0 14px #f6dc9c)", offset: .5 },
+        { transform: "perspective(400px) rotateY(720deg) scale(1)", filter: "drop-shadow(0 0 0 #f6dc9c)" }], { duration: 1400, easing: "cubic-bezier(.4,0,.2,1)" });
+      const ha = h("div", { class: "cap-ha" }, ...["MWAH", "HA", "HA", "HA!"].map((w, j) => h("span", { style: { animationDelay: j * .22 + "s" } }, w)));
+      pl.append(ha); setTimeout(() => ha.remove(), 2400);
+    }
+    await wait(1500);
+    tkt.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(-50%, calc(-50% + ${rise}px))` }], { duration: 450, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+    await wait(480); box.remove(); boardEl.classList.remove("pfx-on");
+    if (life.alive) zoomOn(p);
+  }
   async function moveTo(p, dest) {
     const st = P(p);
     if (phoneCam()) { side.scrollTop = 0; zoomOn(p); await wait(350); }
-    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; if (st.pos === 0) { st.cash += PAYDAY; sfx("capKaching"); say(`${B(p.name)} passed ${B("Payday")}: +${money(PAYDAY)}.`); drawWorth(p); } drawPieces(p); zoomOn(p); hop(p); await wait(250); sfx("capStep"); await wait(50); }
+    while (st.pos !== dest && life.alive) { st.pos = (st.pos + 1) % N; drawPieces(p); zoomOn(p); hop(p); await wait(250); sfx("capStep"); await wait(50); if (st.pos === 0) await paydayFx(p); }
     if (phoneCam()) { await wait(650); zoomOut(); await wait(300); }
   }
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.
