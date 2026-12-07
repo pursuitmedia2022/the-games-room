@@ -11,7 +11,7 @@ import { payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
-import { party, gamePlayers, isParty, phoneWait, phoneTell, standings } from "./party.js";
+import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
 
 const htmlEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
 
@@ -80,7 +80,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       h("div", { class: "lbl lplayers" }, "Players", playersBadge(game.players || "1–8")),
       isParty(who)
         ? [h("p", { class: "note" }, `${who.length} playing`), h("div", { class: "who-row" }, who.map((p) => badge(p, "in")))]
-        : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${location.host}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
+        : h("p", { class: "note" }, party.room ? `Waiting for phones. Join at ${joinHost()}/play with code ${party.room.code}.` : "Single player. Open a room from the top bar and join on your phones to play together."));
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
     // resume(yes): a single-player game is saved (lib/save.js). Kevin 2026-12-06: the gold bar then reads RESUME and a
     // small round restart icon beside it starts a new game.

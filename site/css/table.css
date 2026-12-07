@@ -58,9 +58,10 @@ body.hubpage .hdr-close { display: grid; width: 40px; height: 40px; }
 .pcard.plain .soon-tag { font-size: .8em; margin-top: 1em; }
 .pcard .ttl { color: #e2c07f; font: 700 1.55em/1.05 "Montserrat", "Open Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; padding: 0 10%; text-shadow: 0 2px 6px #000; }
 .pcard .soon-tag { margin-top: .7em; padding: .35em .8em; border-radius: 99px; background: #d4b07a; color: #111; font: 700 .62em/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-.pcard:hover, .pcard:focus-visible, .pcard.sel { transform: translateY(-26px) scale(1.1) !important; z-index: 2; }
+/* Only the selected card lifts; hover and focus both move .sel (main.js wire), so two cards never look chosen (Kevin 2026-12-07). */
+.pcard.sel { transform: translateY(-13px) scale(1.05) !important; z-index: 2; } /* half the old lift + grow (Kevin 2026-12-07) */
 /* The chosen card just lifts and grows (Kevin: no outline or glow). */
-.pcard:hover .front, .pcard:focus-visible .front, .pcard.sel .front { box-shadow: 0 20px 26px rgba(0,0,0,.5); }
+.pcard.sel .front { box-shadow: 0 20px 26px rgba(0,0,0,.5); }
 
 /* ---------- home table ---------- */
 body.menu main { max-width: none; padding: 0; }
@@ -90,7 +91,7 @@ body.menu main { max-width: none; padding: 0; }
   .table-hub { --cw: min(42vw, 34vh); }
   .table-hub .hub-logo { width: 70vw; margin-top: 0; }
   .table-hub .deal { gap: 14px; }
-  .pcard:hover, .pcard:focus-visible, .pcard.sel { transform: translateY(-8px) scale(1.03) !important; }
+  .pcard.sel { transform: translateY(-4px) scale(1.015) !important; }
   .tcap { min-height: 0; }
 }
 
@@ -292,4 +293,22 @@ html.fr-open body.globby .felt-deco { z-index: 185; }
   .globby .subj-pick { width: auto; flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
   .globby .subj-pick .schip-art svg { width: clamp(58px, 4.6vw, 70px); height: clamp(58px, 4.6vw, 70px); }
   .globby .schip-name { font-size: clamp(.66rem, .7vw, .78rem); letter-spacing: .05em; }
+}
+/* ---------- Join plaque (Kevin 2026-12-07): bottom centre of the home and hub tables, red plaque peeking out from under ---------- */
+.felt-deco .jplaque { position: absolute; inset: 0; display: none; }
+body.menu:not(.globby) .felt-deco .jplaque:not([hidden]) { display: block; }
+.felt-deco .jplaque > div { position: absolute; width: 16.6vw; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); }
+.felt-deco .jplaque svg { display: block; width: 100%; height: auto; }
+.felt-deco .jp-top { left: 41.7vw; bottom: 1.1vh; transform: rotate(-2deg); }
+.felt-deco .jp-under { left: 46.1vw; bottom: -6.9vh; transform: rotate(9deg); }
+/* players' chips split left and right of the plaque */
+body.has-plaque:not(.globby) .felt-deco .pc-row { padding-left: 3vw; }
+.felt-deco .pc-row .pc-gap { display: none; }
+body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: none; width: 28.1vw; order: 50; }
+@media (max-width: 760px) { .felt-deco .jplaque { display: none !important; } }
+/* Home cards 5% smaller, cards and caption nudged up to make room for the plaque (Kevin 2026-12-07) */
+@media (min-width: 761px) {
+  .table-home { --cw: min(12.64vw, 22.42vh); }
+  .table-home .deal { padding-top: 58px; }
+  .table-home .tcap { margin-top: 2.6vh; }
 }

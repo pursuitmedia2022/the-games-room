@@ -5,6 +5,8 @@ import { party } from "./lib/party.js";
 import { curtain } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
+import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
+import { castButton } from "./lib/cast.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
@@ -55,7 +57,16 @@ function menu(kind) {
   tableDeco();
   lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
+  ensureRoom();
+  lobbyPhones();
 }
+// Back on the menu: reset every phone to its "You're in" screen. This also replaces what the room remembers for phones
+// that join later, so a friend who scans the plaque after a solo game doesn't land on that game's last screen.
+function lobbyPhones() { if (party.room && document.body.classList.contains("menu")) party.room.all({ t: "lobby" }); }
+window.addEventListener("party:change", () => {
+  const r = party.room;
+  if (r && !r._lobbyHook) { r._lobbyHook = true; r.addEventListener("status", (e) => { if (e.detail === "online") lobbyPhones(); }); }
+});
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
 // Gold badge with a fan of cards and how many games a hub holds.
@@ -89,7 +100,7 @@ function caption() {
 }
 function wire(cards, cap, pick) {
   const sel = (c) => { cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); };
-  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); }); });
+  cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); if (document.activeElement !== c && document.activeElement?.classList?.contains("pcard")) c.focus({ preventScroll: true }); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
   cap.show(first);
   // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).
@@ -155,11 +166,12 @@ logoutBtn.onclick = async () => { forgetCollection(); try { await fetch("/api/lo
 // Back to The Collection: only for visitors who came from The Collection's Games button (lib/collection-link.js).
 const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
-document.querySelector(".top-actions").append(roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
+document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 playerChips({ party, iconEl, iconFor });
+joinPlaque();
 if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event("party:change"))).catch(() => setPref("room", ""));
 
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.

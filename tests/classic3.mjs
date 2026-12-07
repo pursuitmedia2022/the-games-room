@@ -80,7 +80,13 @@ if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", so
 
 // Party: a TV and two phones.
 await tv.goto(base + "/");
-await tv.getByRole("button", { name: "Play together on phones" }).click();
+// The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
+// fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
+await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
+await tv.locator(".room-btn").click();
+await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room" });
+if (await closeRoom.isVisible()) await closeRoom.click();
 await tv.getByRole("button", { name: /Open a room/ }).click();
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];

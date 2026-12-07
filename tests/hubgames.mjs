@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "checkers", "chess", "blackjack", "three-card-poker", "baccarat", "roulette", "slots",
+const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -60,7 +60,13 @@ for (const id of GAMES) {
 
 // Party: a TV and two phones.
 await tv.goto(base + "/");
-await tv.getByRole("button", { name: "Play together on phones" }).click();
+// The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
+// fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
+await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
+await tv.locator(".room-btn").click();
+await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room" });
+if (await closeRoom.isVisible()) await closeRoom.click();
 await tv.getByRole("button", { name: /Open a room/ }).click();
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];

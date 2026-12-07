@@ -6,7 +6,7 @@
 import { CATS, catIcon, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
 import { BRAND, DICE } from "../brand.js";
-import { party } from "../lib/party.js";
+import { party, joinHost } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
@@ -316,7 +316,7 @@ export default function play(root, game) {
     let note;
     if (S.phones) note = "Everyone plays on their phone: roll, pick a way and answer on your turn.";
     else if (S.players.length === 1) note = "Playing on your own? A movie villain will join as a computer player.";
-    else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(location.host)}/play and they'll show up here.`;
+    else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(joinHost())}/play and they'll show up here.`;
     else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
     h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +
       `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${S.players.length} playing</p>${pl}<p class="note">${note}</p><p class="note">Children get the easier questions. Tap a player to change their name or piece.</p></aside>`;

@@ -1,7 +1,7 @@
 // The "Play together" panel on the home screen and the small room badge in the top bar.
 import { badge, iconFor } from "./players.js";
 import { h } from "./util.js";
-import { party, serverAvailable, COLORS } from "./party.js";
+import { party, serverAvailable, COLORS, joinHost } from "./party.js";
 
 /* global qrcode */
 function qrSvg(text) {
@@ -50,7 +50,7 @@ export function roomButton() {
       btn.className = "icon-btn room-btn live";
       btn.innerHTML = PHONES_ICON + `<span class="code">${party.room.code}</span><span class="n">${n}</span>`;
       btn.setAttribute("aria-label", `Room ${party.room.code}, ${n} phone${n === 1 ? "" : "s"} connected. Show how to join`);
-      btn.title = `Room ${party.room.code}: join at ${location.host}/play`;
+      btn.title = `Room ${party.room.code}: join at ${joinHost()}/play`;
     } else {
       btn.className = "icon-btn room-btn";
       btn.innerHTML = PHONES_ICON + '<span class="lbl">Play on phones</span>';
@@ -83,7 +83,7 @@ export function roomButton() {
       h("div", { class: "pop-join" },
         h("div", { class: "meta" }, "Scan to join on your phone"),
         qrSvg(party.joinUrl()),
-        h("p", { class: "join-url" }, "or go to ", h("b", {}, `${location.host}/play`), " and enter"),
+        h("p", { class: "join-url" }, "or go to ", h("b", {}, `${joinHost()}/play`), " and enter"),
         h("div", { class: "room-code", "aria-label": "Room code " + room.code.split("").join(" ") }, room.code)),
       h("div", { class: "meta" }, "Players"),
       players,

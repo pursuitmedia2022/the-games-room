@@ -191,6 +191,8 @@ function handle(m) {
       document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
+    // The TV is back on its menu: back to the "You're in" screen.
+    case "lobby": clearTimeout(queued); waiting(`You're in, ${me ? me.name : ""}!`, "Watch the TV. Pick a game there."); break;
     case "wait": {
       // Let the right/wrong flash finish before the next waiting screen.
       const hold = Math.max(resultHold(), tableHold());
@@ -451,6 +453,8 @@ function handOf(m, onPick) {
 
 // Rejoin straight away only if this phone is already in that room; new players always see the join screen
 // (so they can set their name and pick a character).
-const saved = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
-if (saved && getPref("name", "") && getPref("pid:" + saved, "")) connect(saved, getPref("name", ""));
+// After casting to a TV (lib/cast.js, ?cast=1) a phone that already has a name goes straight in too.
+const params0 = new URLSearchParams(location.search);
+const saved = (params0.get("code") || "").toUpperCase();
+if (saved && getPref("name", "") && (getPref("pid:" + saved, "") || params0.get("cast") === "1")) connect(saved, getPref("name", ""));
 else joinScreen();
