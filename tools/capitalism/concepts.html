@@ -789,6 +789,14 @@ function logos18() {
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${F.map(([n, o]) => cell(n + " · full coins", o, 1)).join("")}${F.map(([n, o]) => cell(n + " · half coins", o, .5)).join("")}</div></div>`;
 }
 
+/* v19 (Kevin): small coins a bit bigger (.62) and closer to the word (stack base 5 units above the cap tops). ?v=logos19 */
+const coinsSmall = (k = .62, base = 31) => `<g transform="translate(0 ${base}) scale(${k}) translate(0 -24)">${coins15(ST16, { wob: 1.6, metal: 1, ...L16[0][1] })}</g>`;
+function logos19() {
+  const F = [["A · Federo", {}, 39], ["E · Josefin Sans Bold", { f: "Josefin Sans", wt: 700 }, 40], ["F · Limelight", { f: "Limelight" }, 42]];
+  return `<div class="felt money sheet"><h1>Capitalism · smaller coins, closer</h1><div class="sub">Coins about 60% of the full size, sitting just above the word.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px">${F.map(([n, o, b]) => `<div class="cell" style="padding:12px 0 14px;border:1.5px solid rgba(226,192,127,.35);border-radius:16px;background:#0d0c0d"><svg width="460" height="256" viewBox="-120 -18 240 134">${coinsSmall(.62, b)}${W14(58, 214, 46, { sx: 1, ...o })}</svg><div class="nm" style="font-size:13px">${n}</div></div>`).join("")}</div></div>`;
+}
+
 let html = defs;
 if (V === "logos") html += logos();
 if (V === "logos2") html += logos2();
@@ -809,6 +817,7 @@ if (V === "logos15") html += logos15();
 if (V === "logos16") html += logos16();
 if (V === "logos17") html += logos17();
 if (V === "logos18") html += logos18();
+if (V === "logos19") html += logos19();
 if (V === "final4") { html += finalLogo4(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final") { html += finalLogo(); if (Q.get("export")) document.body.style.background = "transparent"; }
 if (V === "final2") { html += finalLogo2(); if (Q.get("export")) document.body.style.background = "transparent"; }
