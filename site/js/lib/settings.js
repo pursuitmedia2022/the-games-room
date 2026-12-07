@@ -27,9 +27,12 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   const body = h("div", { class: "set-body" });
   const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"]];
   const nav = h("nav", { class: "set-nav", "aria-label": "Settings sections" },
-    h("h2", {}, "Settings"),
     tabs.map(([id, label, i]) => h("button", { type: "button", class: "set-tab", "data-tab": id, onclick: () => show(id) }, h("i", { "aria-hidden": "true" }, i), label)));
-  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey, true); back?.focus?.(); };
+  // Kevin 2026-12-07: the way out is an X up in the top bar (where a game's X sits), not inside the page.
+  const xBtn = h("button", { type: "button", class: "icon-btn set-close", title: "Close settings", "aria-label": "Close settings", onclick: () => close() });
+  xBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const close = () => { sheet.remove(); xBtn.remove(); document.body.classList.remove("set-open"); window.removeEventListener("hashchange", close); document.removeEventListener("keydown", onKey, true); back?.focus?.(); };
+  window.addEventListener("hashchange", close);
   const onKey = (e) => {
     if (e.key === "Escape" || e.key === "GoBack" || e.key === "BrowserBack") {
       if (document.activeElement?.tagName === "INPUT" && e.key !== "Escape") return;
@@ -38,8 +41,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   };
   document.addEventListener("keydown", onKey, true);
   const sheet = h("div", { class: "set-sheet", role: "dialog", "aria-modal": "true", "aria-label": "Settings", onclick: (e) => { if (e.target === sheet) close(); } },
-    h("div", { class: "set-win" }, nav, body,
-      h("button", { type: "button", class: "set-x", "aria-label": "Close settings", onclick: close }, "✕")));
+    h("div", { class: "set-win" }, h("h1", { class: "set-title" }, "Settings"), nav, body));
 
   function show(id) {
     nav.querySelectorAll(".set-tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
@@ -48,10 +50,8 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   }
 
   function profileTab() {
-    const big = h("div", { class: "set-big" });
     const who = h("span", { class: "who set-who" });
     const paint = () => {
-      big.replaceChildren(chipEl({ color: st.color, icon: st.icon }));
       who.style.setProperty("--c", `var(${st.color})`);
       who.replaceChildren(chipEl({ color: st.color, icon: st.icon }), h("span", { class: "nm" }, st.name.trim() || "Your name"));
     };
@@ -67,7 +67,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
     const icons = pick("set-icons", ICONS.map((x) => ({ id: x.id, label: x.name, cls: "set-ico", kid: iconEl(x.id) })), (x) => x.id === st.icon, (x) => { st.icon = x.id; }, "Your character");
     const cols = pick("set-cols", COLORS.map((c, i) => ({ id: c, label: COLOR_NAMES[i], cls: "set-col", style: { "--c": `var(${c})` } })), (x) => x.id === st.color, (x) => { st.color = x.id; }, "Favourite chip colour");
     const msg = h("p", { class: "set-msg", role: "status" });
-    const save = h("button", { type: "button", class: "set-btn gold", onclick: async () => {
+    const save = h("button", { type: "button", class: "btn mq set-save", onclick: async () => {
       if (!st.name.trim()) { nameIn.focus(); msg.textContent = "Please enter a name."; return; }
       save.disabled = true; msg.textContent = "Saving…";
       const r = await saveProfile(st);
@@ -82,9 +82,9 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
         h("div", {}, h("h3", {}, "Your character"), icons),
         h("div", {}, h("h3", {}, "Favourite chip colour"), cols)),
       h("div", { class: "set-side" },
-        h("h3", {}, "How you'll look"), big, who,
+        h("h3", {}, "How you'll look"), who,
         h("p", { class: "set-note" }, "Used in single player, on high scores, and as your name when you join from a phone signed in as you."),
-        h("div", { class: "set-acts" }, save, h("button", { type: "button", class: "set-btn ghost", onclick: close }, "Close")), msg));
+        save, msg));
   }
 
   function toggleRow(label, sub, get, set) {
@@ -107,6 +107,10 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   }
 
   document.body.append(sheet);
+  document.body.classList.add("set-open");
+  // TV/computer: last button in the top bar; phone: in place of the hamburger (the bar's buttons are folded into it there).
+  if (matchMedia("(max-width: 640px)").matches) document.querySelector(".topbar")?.append(xBtn);
+  else document.querySelector(".top-actions")?.append(xBtn);
   show(tab);
   (sheet.querySelector(".set-tab.on") || sheet.querySelector("button"))?.focus();
 }
