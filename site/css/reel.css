@@ -582,3 +582,45 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 .fr-btok.me { width: 10.4%; height: 10.4%; margin: -5.2% 0 0 -5.2%; }
 .fr-btok.me svg { filter: drop-shadow(0 0 6px rgba(244,241,234,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.85)); }
 .fr-pick .ti svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+
+/* ---------- Kevin 2026-12-08: in play, the app's own top bar + the table rail along the bottom (like Broadside) ---------- */
+html.fr-open.fr-play body .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
+.fr.fr-red .fr-bar { visibility: hidden; }
+.fr.fr-red .fr-in { padding-bottom: 120px; }
+.fr-rail { position: fixed; z-index: 185; }
+.fr-rail .c3-cap.r { pointer-events: auto; }
+.fr-rplayers { display: inline-flex; align-items: center; gap: 14px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.fr-rplayers .ring { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #d4b07a; display: grid; place-items: center; transition: transform .2s, box-shadow .2s, background .2s; }
+.fr-rplayers .ring svg { width: 22px; height: 22px; margin: 0; }
+.fr-rplayers:hover .ring, .fr-rplayers:focus-visible .ring { transform: scale(1.08); background: rgba(226,192,127,.14); box-shadow: 0 0 22px rgba(226,192,127,.4); }
+.fr-rplayers:focus-visible { outline: none; }
+.fr.fr-red .fr-board { min-height: calc(100vh - 200px); }
+/* question screen: subject chip badge, A-D answer chips in gold-edged capsules, gold-bar Next */
+.fr-qcat { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.fr-qcat .cat-badge { font-size: 1rem; }
+.fr-qfor { font: var(--rail-font); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; }
+.fr.fr-red .fr-ans { border-radius: 99px; border: 2px solid rgba(212,176,122,.75); background: rgba(14,14,16,.5); padding: 12px 22px 12px 12px; }
+.fr.fr-red .fr-ans .k { width: 2.3em; height: 2.3em; background: none; margin-right: 16px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.fr.fr-red .fr-ans .k svg { width: 100%; height: 100%; display: block; }
+.fr.fr-red .fr-ans:hover, .fr.fr-red .fr-ans:focus { border-color: var(--gold); background: #18181c; transform: none; }
+.fr.fr-red .fr-ans:hover .k, .fr.fr-red .fr-ans:focus .k { background: none; transform: scale(1.08); }
+.fr.fr-red .fr-ans.ok { border-color: #2fbf7a; background: rgba(47,191,122,.16); }
+.fr.fr-red .fr-ans.bad { border-color: #e0505f; background: rgba(224,80,95,.14); }
+.fr.fr-red .fr-ans.ok .k, .fr.fr-red .fr-ans.bad .k { background: none; }
+.fr.fr-red .fr-result { background: rgba(14,14,16,.5); border: 0; border-radius: 18px; }
+.fr #fr-next.mq { margin: 0; }
+.fr-qwho { display: none !important; }
+@media (max-width: 900px) { .fr.fr-red .fr-in { padding-bottom: 90px; } }
+@media (min-width: 901px) and (orientation: landscape) {
+  .fr.fr-red .fr-stage { flex-basis: calc(100vh - 250px); }
+  .fr.fr-red .fr-bwrap, html.tv .fr.fr-red .fr-bwrap { max-width: calc(100vh - 250px); }
+  .fr.fr-red .fr-board { min-height: calc(100vh - 230px); margin-top: 20px; }
+}
+.fr #fr-next.mq { font-size: 17px; padding: .85em 2em; }
+/* phones / short screens: the rail sits at the end of the page instead of over the board */
+@media (max-width: 900px), (max-height: 519px) {
+  .fr .fr-rail { position: relative; left: auto; right: auto; margin: 10px 16px 0; height: 70px; }
+  .fr.fr-red .fr-in { padding-bottom: 10px; }
+  .fr-rplayers .ring { width: 36px; height: 36px; }
+}
+@media (max-width: 600px) { .fr .fr-rail .c3-cap.m { display: none; } .fr .fr-rail { grid-template-columns: 1fr 1fr; } }

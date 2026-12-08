@@ -15,7 +15,7 @@ import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
-import { playerChipSvg } from "../lib/chips.js";
+import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
 import { RESTART_SVG } from "../lib/ui.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
@@ -48,6 +48,7 @@ const ICON = {
   die: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.2 5 2.4 5 5.8"/></svg>',
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
 };
 
@@ -237,12 +238,20 @@ export default function play(root, game) {
 
   /* ---------- rendering ---------- */
   function shell(crumb, inner) {
-    const showMenu = G && (UI.screen === "board" || UI.screen === "question");
+    const play = G && (UI.screen === "board" || UI.screen === "question");
+    // Kevin 2026-12-08: in play Final Reel uses the app's own top bar (back chevron, game name, your chip) and the table
+    // rail along the bottom like the other board games: round on the left, whose turn in the middle, Players on the right
+    const rail = play ? `<div class="c3-rail fr-rail"><svg class="c3-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 100 Q2 18 70 14 H930 Q998 18 998 100" fill="none" stroke="#d4b07a" stroke-opacity=".75" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` +
+      `<div class="c3-cap l">Round ${G.round}</div><div class="c3-cap m" id="fr-railm">${esc(railMid())}</div><div class="c3-cap r"><button type="button" class="fr-rplayers" data-a="menu" data-f aria-label="Players and options" title="Players and options"><span class="ring">${ICON.people}</span>Players</button></div></div>` : "";
     return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
-      (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
-      `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
+      `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>${rail}`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); }
+  function railMid() {
+    const p = G.players[G.turn];
+    if (UI.screen === "question" && UI.q) return UI.q.done ? `${p.name}'s turn` : isCpu(p) ? `${p.name} is thinking` : p.remote ? `${p.name} · answer on your phone` : `${p.name} answering`;
+    return `${p.name}'s turn`;
+  }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", UI.screen === "board" || UI.screen === "question"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -357,7 +366,7 @@ export default function play(root, game) {
   function scoreboard() {
     // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
     const two = G.players.length > 6;
-    let h = `<div class="fr-score${two ? " two" : ""}"><div class="fr-eyebrow">Round ${G.round}</div><div class="fr-plrs">`;
+    let h = `<div class="fr-score${two ? " two" : ""}"><div class="fr-plrs">`;
     G.players.forEach((p, i) => {
       const n = countPieces(p);
       h += `<div class="who fr-who${i === G.turn ? " in" : ""}"><span class="pchip" aria-hidden="true">${pieceChip(p)}</span>` +
@@ -504,13 +513,12 @@ export default function play(root, game) {
     const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
     const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
     let h = `<div class="fr-q${Q.done ? " fr-done" : ""}">${media}<div class="fr-col">`;
-    h += `<span class="fr-chip solid" style="background:${cat.color}"><span class="ic">${icon(cat.id, "#111", cat.color)}</span>${esc(cat.name)}${Q.fin ? " · Final question" : Q.piece ? " · For the piece" : ""}</span>`;
+    h += `<div class="fr-qcat">${catBadge(cat)}${Q.fin ? '<span class="fr-qfor">Final question</span>' : Q.piece ? '<span class="fr-qfor">For the piece</span>' : ""}</div>`;
     h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;
-    Q.answers.forEach((a, i) => { h += `<button type="button" class="fr-ans" data-f data-a="ans" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(a)}</span><span class="r"></span></button>`; });
+    Q.answers.forEach((a, i) => { h += `<button type="button" class="fr-ans" data-f data-a="ans" data-i="${i}"><span class="k" aria-label="${"ABCD"[i]}">${answerChipSvg(i)}</span><span>${esc(a)}</span><span class="r"></span></button>`; });
     h += '</div><div id="fr-after"></div>';
     if (G.opts.timer) h += '<div class="fr-timer" id="fr-timer"><i></i></div>';
-    h += `<div class="fr-foot"><div class="fr-who">${avatar(p)}${esc(p.name)}${isCpu(p) && !Q.done ? " is thinking…" : " answering"}</div><span id="fr-left"></span></div></div></div>`;
-    h += `<div class="fr-qwho"><span class="fr-picon">${pchipSvg(p.color, tokenAt(p))}</span><div><div class="fr-eyebrow">${isCpu(p) && !Q.done ? "Thinking…" : p.remote ? "Answer on your phone" : "Answering"}</div><b>${esc(p.name)}</b></div></div>`;
+    h += `<div class="fr-foot"><span id="fr-left"></span></div></div></div>`;
     paint(shell(game.name, h));
     phoneCancel();
     if (isCpu(p) && !Q.done) { $(".fr-q").classList.add("fr-cpu"); cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
@@ -570,11 +578,12 @@ export default function play(root, game) {
       nxt = "pass";
     }
     Q.next = nxt;
+    { const rm = $("#fr-railm"); if (rm) rm.textContent = railMid(); }
     const fact = Q.q.why ? `<div class="fact">${esc(Q.q.why)}</div>` : "";
     const nextLabel = nxt === "win" ? "See the results" : nxt === "again" ? "Roll again" : "Next player: " + G.players[(G.turn + 1) % G.players.length].name;
     const after = $("#fr-after");
     if (after) after.innerHTML = `<div class="fr-result"><b style="color:${right ? "#7fe0c6" : "#f19aa8"}">${esc(title)}</b>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}${fact}</div>` +
-      `<div class="fr-acts"><button type="button" class="fr-btn" data-f data-a="next" id="fr-next">${ICON.play}${esc(nextLabel)}</button></div>`;
+      `<div class="fr-acts"><button type="button" class="fr-btn mq" data-f data-a="next" id="fr-next">${esc(nextLabel)}</button></div>`;
     // the celebrations
     const loud = soundOn() && globalSound();
     if (right && Q.piece) { fx.right({ sound: false, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
@@ -791,7 +800,7 @@ export default function play(root, game) {
     timeouts.forEach(clearTimeout);
     if (party.room) party.room._frWatch = false;
     window.removeEventListener("party:change", watchRoom);
-    document.documentElement.classList.remove("fr-open");
+    document.documentElement.classList.remove("fr-open", "fr-play");
   }, { once: true });
 
   /* ---------- open ---------- */
