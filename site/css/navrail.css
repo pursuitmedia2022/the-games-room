@@ -1,0 +1,111 @@
+/* Top + bottom felt rails (Kevin 2026-12-08, concept "D, felt rails", no neon). Built by js/lib/navrail.js. */
+:root { --nr-top: clamp(64px, 7.8vh, 96px); --nr-bot: clamp(88px, 10.4vh, 124px); --nr-cap: 48px;
+  --nr-gold: #dcbd7a; --nr-dim: .5; }
+body.ingame { --nr-dim: .66; }
+
+/* ---------- backings ---------- */
+.nr-top, .nr-bot { position: fixed; left: 0; right: 0; z-index: 0; pointer-events: none; }
+body:not(.has-navrail) .nr-top, body:not(.has-navrail) .nr-bot { display: none; }
+/* Top: a dark felt fade into the table, no line (Kevin). */
+.nr-top { top: 0; height: calc(var(--nr-top) * 1.6);
+  background: linear-gradient(180deg, rgba(4,22,13,.96) 0%, rgba(4,22,13,.9) 45%, rgba(4,22,13,.55) 68%, rgba(4,22,13,0) 100%); }
+/* Bottom: opaque felt a shade darker than the table, gold felt line along the top edge (+ the plaque bump on menus). */
+.nr-bot { bottom: 0; height: calc(var(--nr-bot) + var(--nr-cap));
+  background: linear-gradient(rgba(0,0,0,var(--nr-dim)), rgba(0,0,0,var(--nr-dim))), var(--felt-noise), #0b3a24; }
+.nr-bot[hidden] { display: none; }
+.nr-line { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--nr-cap) + 4px); overflow: visible; }
+/* In games the rails stay under the page (main paints after them), so nothing on the page is ever covered;
+   the quiz games' score strip (lib/rail.js, z 30) sits on top of the bottom rail. */
+
+/* ---------- top rail contents ---------- */
+body.has-navrail .topbar, body.has-navrail.home .topbar { position: relative; z-index: 40; max-width: none; min-height: 0; height: var(--nr-top); box-sizing: border-box;
+  padding: 0 clamp(24px, 2.3vw, 44px); gap: clamp(16px, 1.5vw, 28px); justify-content: flex-start; }
+/* Back: a plain gold chevron and where it goes. No circle, no glow (Kevin). */
+body.has-navrail .topbar > .hdr-close { display: none; }
+body.has-navrail.ingame .topbar > .hdr-close, body.has-navrail.hubpage .topbar > .hdr-close { display: inline-flex; }
+body.has-navrail .topbar > .hdr-close { width: auto; height: auto; padding: 8px 4px; gap: 10px; align-items: center; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--nr-gold); font: 700 clamp(12px, .75vw, 15px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; flex: none; }
+body.has-navrail .topbar > .hdr-close svg { width: clamp(18px, 1.15vw, 22px); height: clamp(18px, 1.15vw, 22px); }
+body.has-navrail .topbar > .hdr-close:hover, body.has-navrail .topbar > .hdr-close:focus-visible { color: #f3d899; border: 0; outline: none; }
+body.has-navrail .topbar > .hdr-close:focus-visible .nr-back-t { text-decoration: underline; text-underline-offset: 6px; }
+body.has-navrail.ingame .topbar > .hdr-close { margin-right: clamp(6px, .8vw, 16px); }
+body.has-navrail .topbar > .top-actions { margin-left: auto; }
+/* On the menus your chip and totals live in the bottom rail, so the top right is empty. */
+body.has-navrail.nr-menu .wbar { display: none; }
+/* In games the top right keeps the room code, coins, chips and chip, in plain gold (no neon). */
+body.has-navrail .wb-coins, body.has-navrail .wb-chips { text-shadow: none; }
+body.has-navrail .wb-coins { color: #e9c46a; } body.has-navrail .wb-chips { color: #efe6cf; }
+body.has-navrail .wb-t svg { filter: none; }
+body.has-navrail .wb-me { width: clamp(44px, 3.1vw, 60px); height: clamp(44px, 3.1vw, 60px); }
+body.has-navrail .wb-me:focus-visible { box-shadow: 0 0 0 3px var(--nr-gold); }
+body.has-navrail .wbar .room-btn.live { color: var(--nr-gold); text-shadow: none; box-shadow: none; background: none; padding: .3em 0; font-weight: 800; }
+body.has-navrail .wbar .room-btn.live svg { filter: none; }
+body.has-navrail .wbar .room-btn.live .n { background: var(--nr-gold); color: #111; box-shadow: none; }
+body.has-navrail .wbar .room-btn.live:hover, body.has-navrail .wbar .room-btn.live:focus-visible { background: none; color: #f3d899; }
+
+/* ---------- bottom rail contents ---------- */
+.nbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--nr-bot); z-index: 470; display: none; align-items: center; gap: clamp(16px, 1.3vw, 26px);
+  padding: 0 clamp(24px, 2.3vw, 44px); box-sizing: border-box; font-family: "Open Sans", Arial, sans-serif; }
+body.nr-menu .nbar, body.nr-tab .nbar { display: flex; }
+body.set-open .nbar, body.wmenu-open.nr-tab .nbar { display: none; }
+.nb-me { all: unset; cursor: pointer; flex: none; width: clamp(44px, 3vw, 58px); height: clamp(44px, 3vw, 58px); border-radius: 50%; transition: transform .15s; }
+.nb-me svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+.nb-me:hover, .nb-me:focus-visible { transform: scale(1.08); }
+.nb-me:focus-visible { box-shadow: 0 0 0 3px var(--nr-gold); }
+.nb-tots { display: flex; align-items: center; gap: clamp(16px, 1.3vw, 26px); }
+.nb-tots[hidden] { display: none; }
+.nb-tot { display: inline-flex; align-items: center; gap: .4em; font-weight: 700; font-size: clamp(16px, 1.15vw, 22px); letter-spacing: .06em; white-space: nowrap; }
+.nb-tot svg { width: 1.25em; height: 1.25em; flex: none; }
+.nb-coins { color: #e9c46a; } .nb-chips { color: #efe6cf; }
+.nb-sp { flex: 1; }
+.nb-btns { display: flex; align-items: center; gap: clamp(20px, 1.8vw, 36px); }
+.nb-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 6px 4px; color: var(--nr-gold);
+  font: 700 clamp(10px, .6vw, 12px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+.nb-btn[hidden] { display: none; }
+.nb-ic { width: clamp(24px, 1.55vw, 30px); height: clamp(24px, 1.55vw, 30px); }
+.nb-ic svg { width: 100%; height: 100%; display: block; }
+.nb-btn .lbl { display: none; }
+.nb-btn.off { color: rgba(220,189,122,.6); }
+.nb-btn:hover, .nb-btn:focus-visible { color: #f3d899; outline: none; }
+.nb-btn:focus-visible .nb-l { text-decoration: underline; text-underline-offset: 5px; }
+.nb-ph { display: none; }
+
+/* ---------- menus (TV / computer): the table moves up clear of the bottom rail; plaques sit over the rail ---------- */
+body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: translateY(calc(-.62 * var(--nr-top))); }
+body.has-navrail .felt-deco .pchip.top, body.has-navrail .felt-deco .pchip.bot { display: none; }
+body.has-navrail .felt-deco .jp-top { bottom: 2.2vh; }
+body.has-navrail .felt-deco .jp-under { bottom: -5.4vh; }
+body.has-navrail .felt-deco .pc-row { bottom: calc(var(--nr-bot) + 1.4vh); align-items: flex-end; }
+body.has-navrail .felt-deco .pkc { width: 5.2vw; height: 5.2vw; }
+body.has-navrail .felt-deco .pkc .pc-nm { font-size: .75vw; }
+body.has-navrail.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { width: 33vw; }
+/* Settings / feedback pages sit above both rails */
+body.set-open .nr-top, body.set-open .nr-bot { display: none; }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  :root { --nr-top: 62px; --nr-bot: calc(80px + env(safe-area-inset-bottom)); }
+  body.has-navrail .topbar, body.has-navrail.home .topbar, body.has-navrail.ingame .topbar { padding: 0 14px; gap: 10px; flex-wrap: nowrap; }
+  body.has-navrail .topbar > .hdr-close .nr-back-t { display: none; }
+  body.has-navrail .topbar > .hdr-close { padding: 8px 6px 8px 0; margin-right: 0; }
+  /* The tab rail holds the chip and totals, so the header doesn't. Other games keep them top right. */
+  body.has-navrail.nr-tab .wbar { display: none; }
+  body.menu.has-wallet.has-navrail .table-home .home-sign, body.menu.has-wallet.has-navrail .table-hub .hub-logo { margin-left: auto; margin-right: auto; }
+  body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: none; }
+  body.nr-tab main { padding-bottom: calc(var(--nr-bot) + 16px); }
+  .nbar { gap: 0; padding: 0 6px env(safe-area-inset-bottom); justify-content: space-around; }
+  .nb-tv, .nb-sp { display: none; }
+  .nb-ph { display: contents; }
+  .nb-me { width: 40px; height: 40px; }
+  .nb-tots { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .nb-tot { font-size: 13px; }
+  .nb-btn { min-width: 56px; gap: 6px; font-size: 9.5px; letter-spacing: .16em; }
+  .nb-ic { width: 26px; height: 26px; }
+  .nr-top { height: calc(var(--nr-top) * 1.5); }
+  /* the phone felt sits on body::before at z -1, so the rails go just above it */
+  .nr-top, .nr-bot { z-index: 0; }
+}
+html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open .nbar { display: none !important; }
+/* main paints over the rail backings (same layer, later in the page) without making a new stacking context */
+body.has-navrail main { position: relative; }
+body.has-navrail .grail-line { display: none; } /* the old arched line into the corners: the felt rail replaces it */

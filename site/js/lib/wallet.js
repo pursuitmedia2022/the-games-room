@@ -129,7 +129,7 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     }
     if (actions.settings) row("wm-set", svgOf(actions.settings), "Settings", () => { close(false); openSettings({ tab: "sound", onLogout }); });
     row("wm-prof", PERSON, "Profile", () => { close(false); openSettings({ tab: "profile", onLogout }); });
-    if (actions.feedback) row("wm-fb", svgOf(actions.feedback), "Feedback", () => { close(false); actions.feedback.click(); });
+    // Kevin 2026-12-08: Feedback lives in Settings now, not in the menu.
     // Phones have no X in the header any more, so leaving a game or hub is a menu row there.
     const inside = document.body.classList.contains("ingame") || document.body.classList.contains("hubpage");
     if (short && actions.close && inside) row("wm-leave", CLOSE, document.body.classList.contains("hubpage") ? "Back to the table" : "Leave game", () => { close(false); actions.close.click(); });
@@ -201,3 +201,5 @@ export function chargeGoes(gameId) {
     change({ coins: -GO_COST });
   }, true);
 }
+
+export const COIN_ICON = NEON_COIN, CHIP_ICON = NEON_CHIP;

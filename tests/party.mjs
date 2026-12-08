@@ -34,11 +34,12 @@ await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
-await tv.locator(".room-btn").click();
-await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
-const closeRoom = tv.getByRole("button", { name: "Close room" });
-if (await closeRoom.isVisible()) await closeRoom.click();
-await tv.getByRole("button", { name: /Open a room/ }).click();
+// On the menus the room pill is tucked away (the plaque shows the code, 2026-12-08 felt rails), so press it from script.
+await tv.locator(".room-btn").evaluate((b) => b.click());
+await tv.locator(".room-pop button").first().waitFor({ state: "attached", timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room", includeHidden: true });
+if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
+await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 console.log("Room", code);
 
@@ -54,7 +55,7 @@ for (const name of NAMES) {
   await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
   phones.push(ph);
 }
-await tv.locator(".who.in").nth(NAMES.length - 1).waitFor({ timeout: 10_000 });
+await tv.locator(".who.in").nth(NAMES.length - 1).waitFor({ state: "attached", timeout: 10_000 });
 console.log("All phones joined");
 if (shots) {
   await tv.screenshot({ path: `${shots}/party-lobby.png` });

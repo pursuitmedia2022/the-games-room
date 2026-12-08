@@ -22,6 +22,7 @@ import { collectionButton, forgetCollection } from "./lib/collection-link.js";
 import { settingsButton } from "./lib/settings.js";
 import { feedbackButton } from "./lib/feedback.js";
 import { walletBar, chargeGoes } from "./lib/wallet.js";
+import { navRail } from "./lib/navrail.js";
 
 const app = document.getElementById("app");
 
@@ -178,6 +179,9 @@ mobileNav(document.querySelector(".topbar"));
   const ta = document.querySelector(".top-actions"), q = (s) => ta.querySelector(s);
   walletBar(document.querySelector(".topbar"), { room: q(".room-menu"), cast: q(".cast-btn"), fs: q(".fs-btn"), sound: q(".sound-btn"),
     settings: q(".settings-btn"), feedback: q(".feedback-btn"), logout: logoutBtn, close: closeBtn }, { onLogout: logOut });
+  // Kevin 2026-12-08: top + bottom felt rails hold the back link, profile, totals and buttons (lib/navrail.js).
+  navRail({ topbar: document.querySelector(".topbar"), actions: { room: document.querySelector(".room-menu"), cast: q(".cast-btn"), fs: q(".fs-btn"), sound: q(".sound-btn"),
+    settings: q(".settings-btn"), logout: logoutBtn, close: closeBtn }, onLogout: logOut });
   chargeGoes(() => { const id = location.hash.replace(/^#\/?/, ""); return GAMES.some((g) => g.id === id) ? id : ""; });
 }
 watch(app);

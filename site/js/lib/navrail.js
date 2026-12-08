@@ -1,0 +1,138 @@
+// Top + bottom rails (Kevin 2026-12-08, header/nav concept "D, felt rails"). The header buttons were scattered and some
+// came and went, so every screen now has the same two rails:
+//  - Top rail: a dark felt fade into the table (no line). Left: the back link (plain gold chevron + where it goes, no
+//    circle), then the game name in games. Right, in games on a TV/computer: room code, coins, chips, your chip.
+//  - Bottom rail (menus, and under a game's score strip): opaque felt a shade darker than the table with the gold felt
+//    line along its top edge. On the menus it rises in a rounded bump where the deco QR plaques sit over it.
+//    TV/computer menus: your chip + coins/chips on the left, Sound / Cast / Full screen / Settings / Log out on the right.
+//    Phones (menus and the quiz games): a tab rail with your chip, coins/chips, Phones, Sound and Menu.
+// The old header buttons stay in the DOM (hidden) and do the work, as with lib/wallet.js.
+import { h } from "./util.js";
+import { playerChipSvg } from "./chips.js";
+import { profile, loadProfile } from "./profile.js";
+import { openSettings } from "./settings.js";
+import { tableDeco } from "./table.js";
+import { wallet, COIN_ICON, CHIP_ICON } from "./wallet.js";
+
+const phoneQ = matchMedia("(max-width: 640px)");
+// The quiz games keep the phone tab rail in play; board/card/party-table games have their own bottom layouts.
+const TRIVIA = new Set(["one-take", "lie-detector", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder", "picture-this"]);
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const svgOf = (b) => b?.querySelector("svg")?.outerHTML || "";
+
+export function navRail({ topbar, actions, onLogout }) {
+  const body = document.body;
+  body.classList.add("has-navrail");
+
+  /* ---------- the two rail backings, under the felt decorations so the plaques sit over the rail ---------- */
+  const top = h("div", { class: "nr-top", "aria-hidden": "true" });
+  const bot = h("div", { class: "nr-bot", "aria-hidden": "true" });
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  line.setAttribute("class", "nr-line");
+  bot.append(line);
+  tableDeco().before(top, bot);
+
+  /* ---------- back link: plain chevron + where it goes, at the left of the top rail ---------- */
+  const close = actions.close;
+  if (close) {
+    topbar.prepend(close);
+    const paintBack = () => {
+      const l = close.getAttribute("aria-label") || "";
+      const to = /^back to /i.test(l) ? l.replace(/^back to /i, "") : "The table";
+      const t = to.replace(/^the table$/i, "The table");
+      if (close.dataset.to === t) return;
+      close.dataset.to = t;
+      close.innerHTML = CHEV + `<span class="nr-back-t">${t}</span>`;
+    };
+    new MutationObserver(paintBack).observe(close, { attributes: true, attributeFilter: ["aria-label"] });
+    paintBack();
+  }
+
+  /* ---------- bottom rail contents ---------- */
+  const bar = h("div", { class: "nbar" });
+  const me = h("button", { type: "button", class: "nb-me", "aria-label": "Your profile" });
+  me.onclick = () => openSettings({ tab: "profile", onLogout });
+  const coins = h("span", { class: "nb-tot nb-coins", title: "Arcade coins" });
+  const chips = h("span", { class: "nb-tot nb-chips", title: "Poker chips" });
+  const tots = h("span", { class: "nb-tots" }, coins, chips);
+  const btn = (cls, label, icon, run) => {
+    const b = h("button", { type: "button", class: "nb-btn " + cls, "aria-label": label });
+    b.innerHTML = `<span class="nb-ic">${icon}</span><span class="nb-l">${label}</span>`;
+    b.onclick = (e) => { e.stopPropagation(); run(b); };
+    return b;
+  };
+  const sound = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); });
+  const paintSound = (b = sound) => { if (!b) return; b.querySelector(".nb-ic").innerHTML = svgOf(actions.sound); b.classList.toggle("off", actions.sound.getAttribute("aria-pressed") === "false"); };
+  // TV / computer buttons
+  const tvBtns = h("div", { class: "nb-btns nb-tv" });
+  if (sound) tvBtns.append(sound);
+  const cast = actions.cast && btn("nb-cast", "Cast", svgOf(actions.cast), () => actions.cast.click());
+  const fs = actions.fs && btn("nb-fs", "Full screen", svgOf(actions.fs), () => actions.fs.click());
+  const set = btn("nb-set", "Settings", svgOf(actions.settings), () => openSettings({ tab: "sound", onLogout }));
+  const out = actions.logout && btn("nb-out", "Log out", svgOf(actions.logout), () => actions.logout.click());
+  for (const b of [cast, fs, set, out]) if (b) tvBtns.append(b);
+  // phone tab rail buttons
+  const phBtns = h("div", { class: "nb-btns nb-ph" });
+  if (actions.room) phBtns.append(btn("nb-room", "Phones", svgOf(actions.room.querySelector(".room-btn")), () => actions.room.querySelector(".room-btn")?.click()));
+  const sound2 = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); paintSound(); });
+  if (sound2) phBtns.append(sound2);
+  phBtns.append(btn("nb-menu", "Menu", BURGER, () => document.querySelector(".wb-me")?.click()));
+  bar.append(me, tots, h("span", { class: "nb-sp" }), tvBtns, phBtns);
+  body.append(bar);
+
+  const paint = () => {
+    const w = wallet(), p = profile();
+    coins.innerHTML = COIN_ICON + `<b>${w.coins.toLocaleString()}</b>`;
+    chips.innerHTML = CHIP_ICON + `<b>${w.chips.toLocaleString()}</b>`;
+    coins.setAttribute("aria-label", `${w.coins} arcade coins`); chips.setAttribute("aria-label", `${w.chips} poker chips`);
+    tots.hidden = !w.live;
+    me.innerHTML = playerChipSvg(p.color || "--p2", p.icon || "fedora");
+    if (cast) cast.hidden = !!actions.cast.hidden;
+    if (fs) { fs.hidden = !!actions.fs.hidden; fs.querySelector(".nb-ic").innerHTML = svgOf(actions.fs); fs.querySelector(".nb-l").textContent = actions.fs.getAttribute("aria-label") || "Full screen"; fs.setAttribute("aria-label", fs.querySelector(".nb-l").textContent); }
+    paintSound(); paintSound(sound2);
+  };
+  window.addEventListener("gamesroom:wallet", paint);
+  window.addEventListener("gamesroom:profile", paint);
+  for (const b of [actions.sound, actions.fs, actions.cast]) if (b) new MutationObserver(paint).observe(b, { attributes: true, attributeFilter: ["aria-pressed", "aria-label", "hidden"] });
+  loadProfile().then(paint);
+  paint();
+
+  /* ---------- which rails show, and the bottom rail's shape ---------- */
+  let shape = "";
+  const layout = () => {
+    const c = body.classList, phone = phoneQ.matches;
+    const menu = c.contains("menu") && !c.contains("ingame") && !c.contains("globby");
+    const id = location.hash.replace(/^#\/?/, "");
+    const game = c.contains("ingame") && !c.contains("globby");
+    const trivia = TRIVIA.has(id);
+    c.toggle("nr-menu", menu);
+    c.toggle("nr-tab", phone && (menu || (c.contains("ingame") && trivia)));
+    // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
+    const under = !phone && game && c.contains("has-rail");
+    c.toggle("nr-under", under);
+    bot.hidden = !(menu || under || c.contains("nr-tab"));
+    // Shape: flat, or on TV menus a rounded bump where the plaques sit.
+    const W = innerWidth, R = 40, y0 = 48; // y0 = where the flat rail edge sits inside .nr-bot (see navrail.css)
+    const key = [W, menu && !phone].join();
+    if (key === shape) return;
+    shape = key;
+    let d = `M0 ${y0}`;
+    if (menu && !phone) {
+      const mid = W / 2, hw = Math.round(Math.min(250, W * .13));
+      const a = mid - hw, b2 = mid + hw;
+      const s = R * 1.6; // shoulder run: v3's was too tight, v2's too soft (Kevin 2026-12-08)
+      d += ` L${a - s} ${y0} C${a - s * .4} ${y0} ${a - s * .3} ${y0 - R} ${a + s * .3} ${y0 - R}`
+        + ` L${b2 - s * .3} ${y0 - R} C${b2 + s * .3} ${y0 - R} ${b2 + s * .4} ${y0} ${b2 + s} ${y0}`;
+    }
+    d += ` L${W} ${y0}`;
+    bot.style.clipPath = `path("${d} L${W} 4000 L0 4000 Z")`;
+    line.setAttribute("viewBox", `0 0 ${W} ${y0 + 4}`);
+    line.innerHTML = `<path d="${d}" fill="none" stroke="#d4b07a" stroke-width="2.5" stroke-opacity=".8"/>`;
+  };
+  new MutationObserver(layout).observe(body, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("hashchange", layout);
+  window.addEventListener("resize", () => { shape = ""; layout(); });
+  phoneQ.addEventListener?.("change", () => { shape = ""; layout(); });
+  layout();
+}

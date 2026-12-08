@@ -14,8 +14,7 @@ function build() {
   el = h("div", { class: "grail" });
   el.innerHTML = '<svg class="grail-line" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M26 196 Q26 72 150 64 H1450 Q1574 72 1574 196" fill="none" stroke="#d4b07a" stroke-opacity=".7" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>'
     + '<div class="grail-who" aria-label="Who has answered"></div><div class="grail-l"></div><div class="grail-m"></div>'
-    + '<div class="grail-next"></div><div class="grail-r" role="timer" aria-label="Time left"><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="30" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/>'
-    + '<circle class="arc" cx="35" cy="35" r="30" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="188.5 188.5" transform="rotate(-90 35 35)"/></svg><b></b></div>';
+    + '<div class="grail-next"></div><div class="grail-r" role="timer" aria-label="Time left"><span class="grail-bar" aria-hidden="true"><i></i></span><b></b></div>';
   document.body.append(el);
   document.body.classList.add("has-rail");
   clock.onBar = (frac, left) => {
@@ -23,7 +22,8 @@ function build() {
     if (!r) return;
     r.classList.add("on");
     r.classList.toggle("low", frac < 0.25);
-    r.querySelector(".arc").setAttribute("stroke-dasharray", `${(188.5 * Math.max(0, Math.min(1, frac))).toFixed(1)} 188.5`);
+    // Kevin 2026-12-08: a short line that shrinks, left of the number (was a ring round it).
+    r.querySelector(".grail-bar i").style.width = `${(100 * Math.max(0, Math.min(1, frac))).toFixed(1)}%`;
     const n = String(Math.ceil(left / 1000));
     const b = r.querySelector("b");
     if (b.textContent !== n) b.textContent = n;

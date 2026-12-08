@@ -26,9 +26,11 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   const st = { name: p.name || "", icon: ICONS.some((x) => x.id === p.icon) ? p.icon : "fedora", color: COLORS.includes(p.color) ? p.color : "--p4" };
   const body = h("div", { class: "set-body" });
   const foot = h("div", { class: "set-foot" }); // Kevin 2026-12-07: Save sits centred under all the boxes
-  const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"]];
+  const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"], ["feedback", "Feedback", "✎"]];
+  // Kevin 2026-12-08: Feedback moved off the rails into Settings; its tab opens the feedback page.
+  const goFeedback = () => { close(); import("./feedback.js").then((m) => m.openFeedback()); };
   const nav = h("nav", { class: "set-nav", "aria-label": "Settings sections" },
-    tabs.map(([id, label, i]) => h("button", { type: "button", class: "set-tab", "data-tab": id, onclick: () => show(id) }, h("i", { "aria-hidden": "true" }, i), label)));
+    tabs.map(([id, label, i]) => h("button", { type: "button", class: "set-tab", "data-tab": id, onclick: () => (id === "feedback" ? goFeedback() : show(id)) }, h("i", { "aria-hidden": "true" }, i), label)));
   // Kevin 2026-12-07: the way out is an X up in the top bar (where a game's X sits), not inside the page.
   const xBtn = h("button", { type: "button", class: "icon-btn set-close", title: "Close settings", "aria-label": "Close settings", onclick: () => close() });
   xBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
