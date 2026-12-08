@@ -379,3 +379,5 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
 .lobby3 .lhead > *, .lobby3 .lhead .intro-logo, .lobby3 .lhead .lead { order: 0; }
 .howto .lhead .btn-row { align-self: stretch; }
 .howto .lhead .btn-row > button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; }
+.howto .lhead .btn-row > .lobby-back-i { flex: none; width: calc(2.8em + 4px); }
+.howto .lhead .btn-row:has(.lobby-back-i) { justify-content: center; } .howto .lhead .btn-row:has(.lobby-back-i) > .lobby-start { flex: none; padding: .9em 2.2em; }

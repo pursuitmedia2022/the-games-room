@@ -111,7 +111,9 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     // The How to Play page (Kevin 2026-12-07): three boxes like the lobby. Back returns to the lobby as it was left.
     let page = null;
     const openHowTo = () => {
-      const back = h("button", { class: "lobby-back", onclick: () => closeHowTo() }, "< Back");
+      // Kevin 2026-12-08: a round arrow button like the "?" one, on the left of Start
+      const back = h("button", { class: "lobby-howto lobby-back-i", "aria-label": "Back", title: "Back", onclick: () => closeHowTo() });
+      back.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       page = howToPage(game, rules, info, { facts: facts(), logo: logo(), back, start: startBtn(resume ? "Resume" : "Start") });
       grid.hidden = true;
       grid.after(page);
