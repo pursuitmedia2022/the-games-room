@@ -9,6 +9,7 @@ import { h } from "./util.js";
 import { playerChipSvg } from "./chips.js";
 import { profile, loadProfile } from "./profile.js";
 import { openSettings } from "./settings.js";
+import { landQ } from "./landscape.js";
 
 export const GO_COST = 2;
 // Games that are free of coins: the card and casino games (they use poker chips instead).
@@ -103,7 +104,21 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     return { code: b.querySelector(".code")?.textContent || "", n: b.querySelector(".n")?.textContent || "0" };
   };
   const visible = (b) => b && !b.hidden;
+  // Kevin 2026-12-08: on a sideways phone the menu is not a neon pop-out; its rows are the Menu tab of the felt Settings page.
+  phoneMenu = (tab) => {
+    close(false);
+    const ri = roomInfo(), items = [];
+    if (actions.room) items.push({ label: ri ? `Room ${ri.code}` : "Play on phones", sub: ri ? `${ri.n} joined. Show the QR code and room code` : "Open a room so friends can join from their phones", run: () => actions.room.querySelector(".room-btn")?.click() });
+    if (visible(actions.cast)) items.push({ label: "Cast to TV", sub: "Show the game on a TV", run: () => actions.cast.click() });
+    if (visible(actions.fs)) items.push({ label: actions.fs.getAttribute("aria-label") || "Full screen", sub: "Hide the browser bars", run: () => actions.fs.click() });
+    if (actions.sound) items.push({ label: "Sound", sub: "Game show effects and music", get: () => actions.sound.getAttribute("aria-pressed") === "true", set: () => actions.sound.click() });
+    const b = document.body.classList;
+    if (actions.close && (b.contains("ingame") || b.contains("hubpage"))) items.push({ label: b.contains("hubpage") ? "Back to the table" : "Leave game", sub: b.contains("hubpage") ? "Back to the four tables" : "Back to the games", run: () => actions.close.click() });
+    if (actions.logout) items.push({ label: "Log out", sub: "Goes back to the login screen", run: () => actions.logout.click() });
+    openSettings({ tab, onLogout, menu: items });
+  };
   const open = () => {
+    if (landQ.matches) return phoneMenu("menu");
     if (menuEl) return close();
     const p = profile(), short = phoneQ.matches;
     const rows = [];
@@ -174,6 +189,10 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
   window.addEventListener("resize", () => close(false));
   return bar;
 }
+
+/** Sideways phones: opens the felt Settings page (Menu tab by default). Set up by walletBar. */
+let phoneMenu = null;
+export const openPhoneMenu = (tab = "menu") => phoneMenu?.(tab);
 
 /* ---------- charging a go ---------- */
 function toast(text) {

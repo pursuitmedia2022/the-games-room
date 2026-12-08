@@ -19,7 +19,7 @@ export function settingsButton({ onLogout } = {}) {
   return b;
 }
 
-export async function openSettings({ tab = "profile", onLogout } = {}) {
+export async function openSettings({ tab = "profile", onLogout, menu = null } = {}) {
   if (document.querySelector(".set-sheet")) return;
   const back = document.activeElement;
   const p = await loadProfile();
@@ -27,6 +27,9 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   const body = h("div", { class: "set-body" });
   const foot = h("div", { class: "set-foot" }); // Kevin 2026-12-07: Save sits centred under all the boxes
   const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"], ["feedback", "Feedback", "✎"]];
+  // Sideways phones (Kevin 2026-12-08): the old fold-out menu's rows live here as the first tab, on the felt.
+  if (menu) { tabs.unshift(["menu", "Menu", "≡"]); tabs.splice(tabs.findIndex((t) => t[0] === "sound"), 1); }
+  if (tab === "sound" && menu) tab = "menu";
   // Kevin 2026-12-08: Feedback moved off the rails into Settings; its tab opens the feedback page.
   const goFeedback = () => { close(); import("./feedback.js").then((m) => m.openFeedback()); };
   const nav = h("nav", { class: "set-nav", "aria-label": "Settings sections" },
@@ -49,7 +52,7 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
   function show(id) {
     nav.querySelectorAll(".set-tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
     foot.replaceChildren();
-    body.replaceChildren(id === "profile" ? profileTab() : id === "sound" ? soundTab() : accountTab());
+    body.replaceChildren(id === "menu" ? menuTab() : id === "profile" ? profileTab() : id === "sound" ? soundTab() : accountTab());
     body.scrollTop = 0;
   }
 
@@ -101,6 +104,11 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
     t.onclick = () => { set(!get()); paint(); };
     paint();
     return t;
+  }
+  function menuTab() {
+    return h("div", { class: "set-list set-menu" }, h("h3", {}, "Menu"),
+      menu.map((m) => m.get ? toggleRow(m.label, m.sub, m.get, m.set)
+        : h("button", { type: "button", class: "set-row", onclick: () => { close(); m.run(); } }, h("span", {}, m.label, h("small", {}, m.sub)), h("span", { class: "set-go", "aria-hidden": "true" }, "›"))));
   }
   function soundTab() {
     return h("div", { class: "set-list" }, h("h3", {}, "Sound"),

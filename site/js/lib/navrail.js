@@ -12,7 +12,7 @@ import { playerChipSvg } from "./chips.js";
 import { profile, loadProfile } from "./profile.js";
 import { openSettings } from "./settings.js";
 import { tableDeco } from "./table.js";
-import { wallet, COIN_ICON, CHIP_ICON } from "./wallet.js";
+import { wallet, COIN_ICON, CHIP_ICON, openPhoneMenu } from "./wallet.js";
 import { landQ } from "./landscape.js";
 
 const phoneQ = matchMedia("(max-width: 640px)");
@@ -56,7 +56,7 @@ export function navRail({ topbar, actions, onLogout }) {
   /* ---------- bottom rail contents ---------- */
   const bar = h("div", { class: "nbar" });
   const me = h("button", { type: "button", class: "nb-me", "aria-label": "Settings and profile", title: "Settings" });
-  me.onclick = () => openSettings({ tab: "profile", onLogout });
+  me.onclick = () => (landQ.matches ? openPhoneMenu("profile") : openSettings({ tab: "profile", onLogout }));
   const coins = h("span", { class: "nb-tot nb-coins", title: "Arcade coins" });
   const chips = h("span", { class: "nb-tot nb-chips", title: "Poker chips" });
   const tots = h("span", { class: "nb-tots" }, coins, chips);
@@ -81,10 +81,8 @@ export function navRail({ topbar, actions, onLogout }) {
   const sound2 = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); paintSound(); });
   if (sound2) phBtns.append(sound2);
   const menuBtn = btn("nb-menu", "Menu", BURGER, () => {
-    document.querySelector(".wb-me")?.click();
-    // Sideways phones: the fold-out menu opens beside the side rail, not under the (hidden) header chip.
-    const m = landQ.matches && document.querySelector(".wmenu.wm-drop");
-    if (m) { const r = menuBtn.getBoundingClientRect(); Object.assign(m.style, { left: `${Math.round(r.right + 12)}px`, right: "auto", top: "8px" }); }
+    // Sideways phones: the menu is the felt Settings page's Menu tab, not the neon fold-out.
+    if (landQ.matches) openPhoneMenu("menu"); else document.querySelector(".wb-me")?.click();
   });
   phBtns.append(menuBtn);
   // Sideways phones (concept B): the back link sits at the top of the side rail.
