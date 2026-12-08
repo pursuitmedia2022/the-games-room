@@ -672,3 +672,14 @@ html.fr-open.fr-play body .topbar { visibility: visible; position: fixed; top: 0
   .fr .fr-q3 .fr-media { max-width: 320px; margin: 0 auto 14px; }
   .fr.fr-red .fr-in { padding-bottom: 10px; }
 }
+/* Kevin 2026-12-08 (later): no bottom rail on Final Reel; timer line + Next bar sit in the question column */
+.fr.fr-red .fr-in { padding-bottom: 40px; }
+.fr .fr-q3 { min-height: calc(100vh - 170px); }
+.fr .fr-q3 .fr-rtimer { margin-top: 26px; }
+.fr .fr-q3 .fr-acts { margin-top: 26px; display: flex; }
+.fr .fr-q3 #fr-next.mq { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; }
+.fr.fr-red .fr-board { min-height: calc(100vh - 140px); }
+@media (min-width: 901px) and (orientation: landscape) {
+  .fr.fr-red .fr-stage { flex-basis: calc(100vh - 170px); }
+  .fr.fr-red .fr-bwrap, html.tv .fr.fr-red .fr-bwrap { max-width: calc(100vh - 170px); }
+}

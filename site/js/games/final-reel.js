@@ -241,7 +241,7 @@ export default function play(root, game) {
     const play = G && (UI.screen === "board" || UI.screen === "question");
     // Kevin 2026-12-08: in play Final Reel uses the app's own top bar (back chevron, game name, your chip) and the table
     // rail along the bottom like the other board games: round on the left, whose turn in the middle, Players on the right
-    const rail = play ? railHtml() : "";
+    const rail = ""; // Kevin 2026-12-08: no bottom rail; the top bar + chip menu (like Capitalism) is the menu
     return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>${rail}`;
   }
@@ -525,12 +525,12 @@ export default function play(root, game) {
     const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
     const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
     // Kevin 2026-12-08: the same layout as the other quiz games: picture | eyebrow, question, 2x2 chip answers
-    const eyebrow = Q.fin ? "Final question" : Q.piece ? `For the ${cat.short} piece` : `${p.name}${isCpu(p) && !Q.done ? " is thinking" : p.remote ? " · answer on your phone" : " answering"}`;
+    const eyebrow = (Q.fin ? "Final question" : Q.piece ? `${cat.short} piece` : cat.short) + ` · ${p.name}`;
     let h = `<div class="fr-q fr-q3${Q.done ? " fr-done" : ""}">${media}<div class="fr-col" id="fr-qcol">`;
     h += `<div class="fr-qey">${esc(eyebrow)}</div>`;
     h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;
     Q.answers.forEach((a, i) => { h += `<button type="button" class="fr-ans" data-f data-a="ans" data-i="${i}"><span class="k" aria-label="${"ABCD"[i]}">${answerChipSvg(i)}</span><span>${esc(a)}</span><span class="r"></span></button>`; });
-    h += '</div><div id="fr-after"></div></div></div>';
+    h += `</div>${G.opts.timer ? '<div class="fr-rtimer" id="fr-timer"><span class="bar"><i></i></span><b id="fr-left"></b></div>' : ""}<div id="fr-after"></div></div></div>`;
     paint(shell(game.name, h));
     phoneCancel();
     if (isCpu(p) && !Q.done) { $(".fr-q").classList.add("fr-cpu"); cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
@@ -591,16 +591,16 @@ export default function play(root, game) {
     Q.next = nxt;
     const fact = Q.q.why ? `<div class="fact">${esc(Q.q.why)}</div>` : "";
     const nextLabel = nxt === "win" ? "See the results" : nxt === "again" ? "Roll again" : "Next player: " + G.players[(G.turn + 1) % G.players.length].name;
+    const nextBtn = `<div class="fr-acts"><button type="button" class="fr-btn mq" data-f data-a="next" id="fr-next">${esc(nextLabel)}</button></div>`;
     // the answer reveal, like the quiz games: THE ANSWER WAS / what they said / Did you know?, Next on the rail
     const said = i < 0 ? "Time ran out" : right ? `${p.name} got it` : `${p.name} said ${Q.answers[i]}`;
     const reveal = `<div class="fr-rv"><div class="fr-qey">The answer was</div><div class="fr-rva">${esc(Q.answers[Q.correct])}</div>` +
       `<div class="fr-rvsaid ${right ? "ok" : "bad"}"><i>${right ? "✓" : "✕"}</i>${esc(said)}</div>` +
       `<div class="fr-rvq">${esc(Q.q.q)}</div>` +
       (right ? `<div class="fr-rvres"><b>${esc(title)}</b>${sub ? ` ${esc(sub)}` : ""}</div>` : '<div class="fr-rvres"></div>') +
-      (Q.q.why ? `<div class="fr-rvdyk"><div class="fr-qey">Did you know?</div><p>${esc(Q.q.why)}</p></div>` : "") + "</div>";
-    setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) col.innerHTML = reveal; }, 1300);
-    const rr = $("#fr-railr");
-    if (rr) rr.innerHTML = `<button type="button" class="fr-btn mq" data-f data-a="next" id="fr-next">${esc(nextLabel)}</button>`;
+      (Q.q.why ? `<div class="fr-rvdyk"><div class="fr-qey">Did you know?</div><p>${esc(Q.q.why)}</p></div>` : "") + nextBtn + "</div>";
+    setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) { const f = document.activeElement?.id === "fr-next"; col.innerHTML = reveal; if (f) focusFirst("#fr-next"); } }, 1300);
+    const after = $("#fr-after"); if (after) after.innerHTML = nextBtn;
     // the celebrations
     const loud = soundOn() && globalSound();
     if (right && Q.piece) { fx.right({ sound: false, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
