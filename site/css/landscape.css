@@ -239,3 +239,15 @@ html.lphone body.has-navrail.set-open .topbar .top-actions { position: fixed; to
 /* The curtain's game logo fits the short screen */
 html.lphone .curtain .show { gap: 12px; }
 html.lphone .curtain .show img.curtain-logo { width: auto; max-width: 36vw; height: auto; max-height: 30vh; }
+
+/* Menus, Kevin 2026-12-09: welcome sign / hub logo 10% larger and higher, cards lifted with clear felt under the logo,
+   caption line stays where it was (pinned to the bottom). The hub card row scrolls sideways, so it clips; its bottom padding
+   is deep enough for the chosen card's shadow (no hard shadow line), and a negative margin keeps the caption in place. */
+html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { justify-content: flex-start; box-sizing: border-box; height: 100vh; min-height: 0; }
+html.lphone body.has-navrail.nr-menu .table-home { padding-bottom: 9vh; }
+html.lphone body.has-navrail.nr-menu .table-hub { padding-bottom: 12vh; }
+html.lphone body.has-navrail.nr-menu .tcap { margin-top: auto; }
+html.lphone .table-home .home-sign { width: min(28.6vw, 29.7vh * 1.52); margin: 2.5vh auto 0; }
+html.lphone .table-home .deal { padding: calc(5vh + 10px) 0 6px; }
+html.lphone .table-hub .hub-logo { width: min(26.4vw, 37.4vh); margin: 3vh auto 0; }
+html.lphone .table-hub .deal { padding: calc(4vh + 16px) 3vw 52px; margin: 0 0 -40px; }
