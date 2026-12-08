@@ -204,9 +204,12 @@ export function roundLine(players, results, { phone = true } = {}) {
     c.querySelector(".mark")?.remove();
     c.append(h("span", { class: "mark", "aria-label": ok ? "right" : "wrong" }, ok ? "✓" : "✗"));
   }
-  return h("div", { class: "round-line" + (onRail ? " on-rail" : "") + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+  const line = h("div", { class: "round-line" + (onRail ? " on-rail" : "") + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
     head ? h("div", { class: "verdict" }, head) : null,
     h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
+  // The answer reveal (lib/reveal.js) shows these players as a row of named chips with ticks and crosses.
+  line._who = [...good.map((p) => ({ p, ok: true })), ...bad.map((p) => ({ p, ok: false }))];
+  return line;
 }
 
 /** Standings table for party games. */
