@@ -25,3 +25,27 @@ if __name__ == "__main__":
     for slug, label, pkg, f, size, tr, tilt in OPTS:
         open(os.path.join(out, f"party-{slug}.svg"), "w").write(H.party_logo(slug, size, tr, maxw=480, tilt=tilt, mid=mid))
     print("wrote", len(OPTS))
+
+# Round 2 (Kevin 2026-12-08 picked Permanent Marker): colour ideas in purples, pinks and blues, some metallic.
+def N(*cs): return [(round(i / (len(cs) - 1), 3), c, None) for i, c in enumerate(cs)]
+def METAL(light, mid, dark, band, low):  # chrome style: bright top, hard dark band at the middle, light bounce at the bottom
+    return [(0, light, None), (.3, mid, None), (.52, dark, None), (.53, band, None), (.78, mid, None), (1, low, None)]
+COLOURS = [  # slug, label, party_logo kwargs
+    ("ultraviolet", "Ultraviolet", dict(fill=N("#8b5cff", "#ff4fd8", "#4fd8ff"), glowc="#b05cff")),
+    ("cotton-candy", "Cotton Candy", dict(fill=N("#ff9ad5", "#c7a4ff", "#8fd9ff"), glowc="#ff8ad8")),
+    ("neon-violet", "Neon Violet", dict(fill=N("#fbe9ff", "#f4e2ff"), stroke="#b45cff", sw=7, glowc="#9b4dff")),
+    ("chrome-purple", "Purple Chrome", dict(fill=METAL("#fbf2ff", "#c79bff", "#7a3fd6", "#4e2399", "#e2c8ff"), vertical=True, glowc="#8b4dff")),
+    ("rose-foil", "Pink Foil", dict(fill=METAL("#fff2f8", "#ff9fd0", "#e0428f", "#a8205f", "#ffd0e6"), vertical=True, glowc="#ff4fa3")),
+    ("ice-chrome", "Blue Chrome", dict(fill=METAL("#f0fbff", "#8fd8ff", "#2f8fe0", "#164f99", "#c6ecff"), vertical=True, glowc="#3fa8ff")),
+    ("holo", "Holographic", dict(fill=N("#b77bff", "#ff7ad9", "#7ae2ff", "#c08bff"), gloss=True, glowc="#c86bff")),
+    ("twilight-metal", "Twilight Metal", dict(fill=METAL("#ffe6f6", "#ff7fd0", "#8b4dff", "#3a3aa8", "#7fd0ff"), vertical=True, glowc="#7f5cff")),
+]
+
+def colours(out):
+    os.makedirs(out, exist_ok=True)
+    lo, hi = H._bounds("unb9", "PARTY", 116, 0, 196, .02); mid = (lo + hi) / 2 - 8
+    slug, label, pkg, f, size, tr, tilt = OPTS[0]
+    for c, _, kw in COLOURS:
+        open(os.path.join(out, f"pm-{c}.svg"), "w").write(H.party_logo(slug, size, tr, maxw=480, tilt=tilt, mid=mid, **kw))
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "colours": colours(sys.argv[1] + "-colours")

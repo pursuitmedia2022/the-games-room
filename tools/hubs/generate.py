@@ -52,20 +52,28 @@ def _bounds(font, txt, size, x, y, track):
         if bp.bounds: lo = min(lo, y - bp.bounds[3] * s); hi = max(hi, y - bp.bounds[1] * s)
     return lo, hi
 
-def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title="Party Games"):
+CANDY = [(0, "#ff4fa3", None), (.5, "#ff7a3d", None), (1, "#ffd23d", None)]
+def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title="Party Games",
+               fill=CANDY, vertical=False, stroke="#fff", sw=3, glowc="#ff5a8a", gloss=False):
+    """fill = gradient stops, left to right (or top to bottom of the letters when vertical, for metallic looks).
+    gloss = a soft white highlight over the top half of each letter (metal sheen over a colour fill)."""
     g = "pg"
     word = "PARTY"
     if maxw and measure(font, word, size, tr) > maxw: size *= maxw / measure(font, word, size, tr)
     total = measure(font, word, size, tr); x = 320 - total / 2; base = 196
     if mid is not None:  # centre the letters' ink on y=mid (fonts differ a lot in cap height)
         lo, hi = _bounds(font, word, size, x, base, tr); base += mid - (lo + hi) / 2
+    lo, hi = _bounds(font, word, size, x, base, tr)
     letters = []
     for i, ch in enumerate(word):
         d, w, _ = text(font, ch, size, x, base)
-        letters.append(f'<path class="bob" style="animation-delay:{i*.12:.2f}s" d="{d}"/>'); x += L.adv(font, ch, size) + tr * size
+        sheen = f'<path d="{d}" fill="url(#{g}-gloss)" stroke="none"/>' if gloss else ""
+        letters.append(f'<g class="bob" style="animation-delay:{i*.12:.2f}s"><path d="{d}"/>{sheen}</g>' if gloss else
+                       f'<path class="bob" style="animation-delay:{i*.12:.2f}s" d="{d}"/>'); x += L.adv(font, ch, size) + tr * size
     d2, _, _ = text("out8", "GAMES", 62, 320, 284, track=.42, anchor="middle")
-    defs = lin(f"{g}-candy", [(0, "#ff4fa3", None), (.5, "#ff7a3d", None), (1, "#ffd23d", None)], 60, 0, 580, 0, True) + \
-        lin(f"{g}-gold", GOLD, 0, 236, 0, 286, True) + shadow(f"{g}-sh", 7, 6, .75) + glow(f"{g}-gl", 10, "#ff5a8a", 1)
+    defs = (lin(f"{g}-candy", fill, 0, lo, 0, hi, True) if vertical else lin(f"{g}-candy", fill, 60, 0, 580, 0, True)) + \
+        lin(f"{g}-gold", GOLD, 0, 236, 0, 286, True) + shadow(f"{g}-sh", 7, 6, .75) + glow(f"{g}-gl", 10, glowc, 1)
+    if gloss: defs += lin(f"{g}-gloss", [(0, "#fff", .85), (.42, "#fff", .25), (.5, "#fff", 0), (1, "#fff", 0)], 0, lo, 0, hi, True)
     rnd = random.Random(7); conf = []
     cols = ["#ff4fa3", "#4fd8ff", "#ffd23d", "#8dff7a", "#b98cff", "#ff7a3d", "#fff"]
     for i in range(46):
@@ -85,7 +93,7 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
 """
     o, c = (f'<g transform="rotate({tilt} 320 160)">', '</g>') if tilt else ("", "")
     body = f'''<g opacity=".95">{"".join(conf[:23])}</g>
-<g filter="url(#{g}-sh)">{o}<g fill="url(#{g}-candy)" stroke="#fff" stroke-width="3" paint-order="stroke" filter="url(#{g}-gl)">{"".join(letters)}</g>{c}
+<g filter="url(#{g}-sh)">{o}<g fill="url(#{g}-candy)" stroke="{stroke}" stroke-width="{sw}" paint-order="stroke" filter="url(#{g}-gl)">{"".join(letters)}</g>{c}
 <path d="{d2}" fill="url(#{g}-gold)"/></g>
 <g>{"".join(conf[23:])}</g>'''
     return svg(title, defs, css, body)
