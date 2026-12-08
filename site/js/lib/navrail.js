@@ -12,7 +12,7 @@ import { playerChipSvg } from "./chips.js";
 import { profile, loadProfile } from "./profile.js";
 import { openSettings } from "./settings.js";
 import { tableDeco } from "./table.js";
-import { wallet, COIN_ICON, CHIP_ICON } from "./wallet.js";
+import { wallet, COIN_ICON, CHIP_ICON, openPhoneMenu, openMenu } from "./wallet.js";
 import { landQ } from "./landscape.js";
 
 const phoneQ = matchMedia("(max-width: 640px)");
@@ -56,7 +56,7 @@ export function navRail({ topbar, actions, onLogout }) {
   /* ---------- bottom rail contents ---------- */
   const bar = h("div", { class: "nbar" });
   const me = h("button", { type: "button", class: "nb-me", "aria-label": "Settings and profile", title: "Settings" });
-  me.onclick = () => openSettings({ tab: "profile", onLogout });
+  me.onclick = () => (landQ.matches ? openPhoneMenu("profile") : openSettings({ tab: "profile", onLogout }));
   const coins = h("span", { class: "nb-tot nb-coins", title: "Arcade coins" });
   const chips = h("span", { class: "nb-tot nb-chips", title: "Poker chips" });
   const tots = h("span", { class: "nb-tots" }, coins, chips);
@@ -81,10 +81,8 @@ export function navRail({ topbar, actions, onLogout }) {
   const sound2 = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); paintSound(); });
   if (sound2) phBtns.append(sound2);
   const menuBtn = btn("nb-menu", "Menu", BURGER, () => {
-    document.querySelector(".wb-me")?.click();
-    // Sideways phones: the fold-out menu opens beside the side rail, not under the (hidden) header chip.
-    const m = landQ.matches && document.querySelector(".wmenu.wm-drop");
-    if (m) { const r = menuBtn.getBoundingClientRect(); Object.assign(m.style, { left: `${Math.round(r.right + 12)}px`, right: "auto", top: "8px" }); }
+    // Sideways phones (Kevin 2026-12-08): the tile menu pops out beside the rail.
+    if (landQ.matches) openMenu(); else document.querySelector(".wb-me")?.click();
   });
   phBtns.append(menuBtn);
   // Sideways phones (concept B): the back link sits at the top of the side rail.
@@ -134,6 +132,7 @@ export function navRail({ topbar, actions, onLogout }) {
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
     const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
     c.toggle("nr-under", under);
+    c.toggle("drinkgame", game && DRINKS.has(id));
     bot.hidden = side || !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.
     const W = innerWidth, R = 40, y0 = 48; // y0 = where the flat rail edge sits inside .nr-bot (see navrail.css)
@@ -153,9 +152,35 @@ export function navRail({ topbar, actions, onLogout }) {
     line.setAttribute("viewBox", `0 0 ${W} ${y0 + 4}`);
     line.innerHTML = `<path d="${d}" fill="none" stroke="#d4b07a" stroke-width="2.5" stroke-opacity=".8"/>`;
   };
-  new MutationObserver(layout).observe(body, { attributes: true, attributeFilter: ["class"] });
+  /* TV menus: the logo, cards and caption sit as one block, centred between the top of the
+     screen and the top of the rail's bump (Kevin 2026-12-08). Measured, since the block's height
+     changes with the hub (cards, logo, caption). */
+  const centre = () => {
+    const c = body.classList, t = document.querySelector("main > .table-home, main > .table-hub");
+    if (!t) return;
+    if (!c.contains("nr-menu") || phoneQ.matches || landQ.matches || bot.hidden) { t.style.transform = ""; return; }
+    t.style.transform = "none";
+    const vis = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
+    const logo = vis(t.querySelector(".home-sign, .hub-logo") || t);
+    const cards = [...t.querySelectorAll(".deal .pcard")].map(vis).filter(Boolean);
+    const cap = [...t.querySelectorAll(".tcap > *")].map(vis).filter(Boolean);
+    const tops = [logo, ...cards].filter(Boolean).map((r) => r.top), bots = [...cards, ...cap, logo].filter(Boolean).map((r) => r.bottom);
+    if (!tops.length) return;
+    const top = Math.min(...tops), bottom = Math.max(...bots);
+    // Kevin: centred to the bump sat too close to the QR plaque, so centre to the plaque's top instead
+    const hump = bot.getBoundingClientRect().top + 8; // y0 - R in the bump's path below
+    const pl = document.querySelector(".felt-deco .jp-top"), pr = pl && vis(pl);
+    const floor = Math.min(hump, pr && pr.top > innerHeight * .6 ? pr.top : hump - innerHeight * .075) - 12;
+    t.style.transform = `translateY(${Math.round(floor / 2 - (top + bottom) / 2)}px)`;
+  };
+  let cq = 0;
+  const centreSoon = () => { cancelAnimationFrame(cq); cq = requestAnimationFrame(centre); };
+  document.addEventListener("load", (e) => { if (e.target?.closest?.(".table-home, .table-hub")) centreSoon(); }, true);
+  new MutationObserver(centreSoon).observe(document.querySelector("main") || body, { childList: true });
+  window.addEventListener("hashchange", centreSoon);
+  new MutationObserver(() => { layout(); centreSoon(); }).observe(body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("hashchange", layout);
-  window.addEventListener("resize", () => { shape = ""; layout(); });
+  window.addEventListener("resize", () => { shape = ""; layout(); centreSoon(); });
   phoneQ.addEventListener?.("change", () => { shape = ""; layout(); });
   landQ.addEventListener?.("change", () => { shape = ""; layout(); });
   layout();

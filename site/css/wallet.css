@@ -33,32 +33,31 @@ body.has-wallet .menu-btn { display: none !important; }
 .wbar .room-btn.live .n { min-width: 1.2em; height: 1.2em; padding: 0 .3em; font-size: .7em; letter-spacing: 0; border-radius: 99px; background: var(--wb-pink); color: #1a0610; text-shadow: none; box-shadow: 0 0 10px 2px #ff2d8a; display: grid; place-items: center; }
 .wbar .room-btn.live:hover, .wbar .room-btn.live:focus-visible { background: rgba(255,45,138,.15); }
 
-/* The menu: a neon-tube box under the chip (TV / computer) */
+/* The menu (Kevin 2026-12-08, concept 4 "icon tiles"): a gold-line box like the Settings boxes holding felt tiles,
+   icon over label like the rail buttons. No neon, no name. TV: under the chip. Sideways phones: beside the side rail. */
 .wmenu { position: fixed; z-index: 600; font-family: "Open Sans", Arial, sans-serif; }
-.wm-drop { width: clamp(340px, 22vw, 440px); animation: wmin .18s ease-out both; }
 @keyframes wmin { from { opacity: 0; transform: translateY(-8px); } }
-.wm-box { padding: 14px 0; border-radius: 22px; background: rgba(6,8,10,.9); backdrop-filter: blur(4px);
-  box-shadow: 0 0 0 3px var(--wb-teal), 0 0 12px 3px #1de9d6, 0 0 34px 6px rgba(0,190,200,.45), inset 0 0 14px rgba(29,233,214,.4); }
-.wm-name { text-align: center; padding: 10px 14px 18px; margin: 0 26px 8px; border-bottom: 2px solid rgba(184,255,246,.35);
-  font: 800 clamp(26px, 1.8vw, 34px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .32em; text-indent: .32em; color: var(--wb-pink);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: wflick 4.5s infinite; }
-@keyframes wflick {
-  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; text-shadow: 0 0 4px #ff4fa3, 0 0 12px #ff2d8a, 0 0 26px #e0167a, 0 0 44px #e0167a; }
-  20%, 24%, 55% { opacity: .55; text-shadow: none; } }
-.wm-row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 18px; padding: 13px 26px; cursor: pointer;
-  font: 700 clamp(15px, 1vw, 19px)/1.1 "Open Sans", Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase;
-  color: var(--wb-teal); text-shadow: 0 0 6px #1de9d6; }
-.wm-row .wm-ic { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 0 5px #1de9d6); }
+.wm-drop { animation: wmin .18s ease-out both; }
+.wm-tiles { --t: clamp(118px, 7.4vw, 142px); display: grid; grid-template-columns: repeat(var(--wm-cols, 3), var(--t)); gap: 12px; padding: 18px 20px 20px;
+  background: #061a10; border: 1.5px solid rgba(212,176,122,.6); border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+.wm-cap { grid-column: 1 / -1; text-align: center; padding: 2px 0 6px; font: 700 12px/1 "Open Sans", Arial, sans-serif; letter-spacing: .42em; text-indent: .42em; color: #dcbd7a; text-transform: uppercase; }
+.wm-row { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  font: 700 11px/1.15 "Open Sans", Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-align: center; color: #efe6cf; }
+.wm-tiles .wm-row { aspect-ratio: 1; padding: 10px 6px; border: 1.5px solid rgba(212,176,122,.4); border-radius: 12px;
+  background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.66)), var(--felt-noise), #0b3a24; transition: border-color .15s, transform .15s; }
+.wm-row .wm-ic { width: 34px; height: 34px; flex: none; color: #dcbd7a; }
 .wm-row .wm-ic svg { width: 100%; height: 100%; display: block; }
-.wm-row:hover, .wm-row:focus-visible { color: var(--wb-pink); text-shadow: 0 0 4px #ff4fa3, 0 0 14px #ff2d8a; background: rgba(255,45,138,.08); }
-.wm-row:hover .wm-ic, .wm-row:focus-visible .wm-ic { filter: drop-shadow(0 0 6px #ff2d8a); }
-.wm-row.wm-out { color: var(--wb-amb); text-shadow: 0 0 6px #ff9d1a; } .wm-row.wm-out .wm-ic { filter: drop-shadow(0 0 5px #ff9d1a); }
-.wm-row.wm-out:hover, .wm-row.wm-out:focus-visible { color: #fff0c8; text-shadow: 0 0 4px #ffb43a, 0 0 14px #ff9d1a; background: rgba(255,157,26,.08); }
-.wm-sw { margin-left: auto; width: 46px; height: 26px; border-radius: 99px; border: 1.5px solid currentColor; position: relative; flex: none; opacity: .55; box-shadow: 0 0 6px rgba(29,233,214,.6); }
-.wm-sw i { position: absolute; top: 3.5px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: left .15s; }
-.wm-sw.on { opacity: 1; } .wm-sw.on i { left: 23px; }
-.wm-n { margin-left: auto; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; font: 800 14px/1 "Open Sans", sans-serif; letter-spacing: 0; color: #1a0610; text-shadow: none; background: var(--wb-pink); box-shadow: 0 0 10px 2px #ff2d8a; }
-.wm-room { color: var(--wb-pink); text-shadow: 0 0 4px #ff4fa3, 0 0 12px #ff2d8a; } .wm-room .wm-ic { filter: drop-shadow(0 0 6px #ff2d8a); }
+.wm-row:hover, .wm-row:focus-visible { outline: none; color: #fff4dc; }
+.wm-tiles .wm-row:hover, .wm-tiles .wm-row:focus-visible { border-color: #dcbd7a; transform: scale(1.04); }
+.wm-row.off .wm-ic { opacity: .55; }
+/* the room's phone count and the sound switch sit in the tile's top right corner */
+.wm-n { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; font: 800 12px/1 "Open Sans", sans-serif; letter-spacing: 0; color: #111; background: #dcbd7a; }
+.wm-sw { width: 36px; height: 20px; border-radius: 99px; border: 1.5px solid rgba(220,189,122,.7); position: relative; flex: none; box-sizing: border-box; }
+.wm-sw i { position: absolute; top: 2.5px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgba(220,189,122,.6); transition: left .15s; }
+.wm-sw.on { background: rgba(220,189,122,.18); } .wm-sw.on i { left: 18px; background: #dcbd7a; }
+.wm-tiles .wm-n, .wm-tiles .wm-sw { position: absolute; top: 8px; right: 8px; }
+/* the side rail's Menu button stays lit while its tiles are out */
+.nbar .nb-menu.on { color: #f3d899; background: rgba(212,176,122,.14); border-radius: 10px; }
 
 /* Not enough coins */
 .wtoast { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 700; padding: 16px 28px; border-radius: 16px; background: rgba(6,8,10,.92);
@@ -76,15 +75,18 @@ body.has-wallet .menu-btn { display: none !important; }
   .wb-me { width: 38px; height: 38px; }
   body.menu.has-wallet .table-home .home-sign, body.menu.has-wallet .table-hub .hub-logo { margin-left: 4px; margin-right: auto; width: min(56vw, 250px); }
   .wm-page { inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 24px; box-sizing: border-box; overflow-y: auto; background: rgba(4,6,8,.95); animation: wmin .18s both; }
-  .wm-x { all: unset; position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; color: var(--wb-teal); filter: drop-shadow(0 0 6px #1de9d6); cursor: pointer; }
+  .wm-x { all: unset; position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; color: #dcbd7a; cursor: pointer; }
   .wm-x svg { width: 100%; height: 100%; }
   .wm-me { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 4px 44px 0 4px; margin-bottom: 22px; }
   .wm-who { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .wm-page .wm-name { border: 0; margin: 0; padding: 0; text-align: left; text-indent: 0; font-size: 22px; letter-spacing: .26em; }
   .wm-me .wm-tots { display: flex; gap: 18px; } .wm-me .wb-t { font-size: 18px; }
   .wm-chip { flex: none; width: 76px; height: 76px; } .wm-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
-  .wm-page .wm-box { width: 100%; }
-  .wm-page .wm-row { padding: 16px 22px; font-size: 14px; }
+  .wm-page .wm-box { width: 100%; border: 1.5px solid rgba(212,176,122,.6); border-radius: 16px; padding: 6px 0; }
+  .wm-page .wm-name { color: #dcbd7a; }
+  .wm-page .wm-row { width: 100%; flex-direction: row; justify-content: flex-start; gap: 18px; padding: 16px 22px; font-size: 14px; letter-spacing: .24em; }
+  .wm-page .wm-row .wm-ic { width: 22px; height: 22px; }
+  .wm-page .wm-n, .wm-page .wm-sw { margin-left: auto; }
 }
 .wbar .room-menu::before { display: none !important; }
 body.has-wallet .topbar > .top-actions { margin-left: auto; }

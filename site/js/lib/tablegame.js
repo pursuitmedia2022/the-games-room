@@ -25,7 +25,8 @@ export async function choose(players, container, { q = "", text = "", buttons, p
   for (const p of local) {
     jobs.push(new Promise((resolve) => {
       const row = h("div", { class: "tg-actions " + cls, role: "group", "aria-label": tvLabel || q || "Your move" },
-        list(p).map((b) => h("button", { class: "btn tg-btn" + (b.style ? " " + b.style : ""), disabled: b.disabled || null, onclick: () => { row.remove(); out.set(p.id, b.id); resolve(); } }, b.label)));
+        // Kevin 2026-12-08: a lone action is the gold Start bar, a set of choices are gold outline pills (css/navrail.css)
+        list(p).map((b, i, all) => h("button", { class: "btn tg-btn" + (b.style ? " " + b.style : "") + (all.length === 1 && !container.closest?.(".cap-acts") ? " mq" : "") + (String(b.label).length <= 2 ? " tg-n" : ""), disabled: b.disabled || null, onclick: () => { row.remove(); out.set(p.id, b.id); resolve(); } }, b.label)));
       container.append(row);
       const first = row.querySelector("button:not(:disabled)");
       first && first.focus({ preventScroll: true });

@@ -73,6 +73,8 @@ body.set-open .nbar, body.wmenu-open.nr-tab .nbar { display: none; }
 
 /* ---------- menus (TV / computer): the table moves up clear of the bottom rail; plaques sit over the rail ---------- */
 body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: translateY(calc(-.62 * var(--nr-top))); }
+/* navrail.js centre() sets the real offset: the block sits midway between the top of the screen and the top of the bump */
+@media (min-width: 641px) { body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { min-height: 0; } }
 body.has-navrail .felt-deco .pchip.top, body.has-navrail .felt-deco .pchip.bot { display: none; }
 body.has-navrail .felt-deco .jp-top { bottom: 2.2vh; }
 body.has-navrail .felt-deco .jp-under { bottom: -5.4vh; }
@@ -181,8 +183,37 @@ body.nr-under .cashier .cs-btns .btn.cs-again::after { display: none; }
 body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: none; border: 2px solid rgba(212,176,122,.85); }
 /* 18+ check: sized to sit between the rails, clear of the join plaques (they covered Take me back) */
 body.has-navrail .age-gate { min-height: 0; height: calc(100vh - var(--nr-top) - var(--nr-bot) - 40px); box-sizing: border-box; padding: 0 20px; }
-body.has-navrail .age-gate .lbox { padding: 28px 48px; gap: 12px; max-width: min(980px, 86vw); box-sizing: border-box; }
+body.has-navrail .age-gate .lbox { padding: 36px 56px 44px; gap: 12px; max-width: min(980px, 86vw); box-sizing: border-box; }
 body.has-navrail .age-gate .age-logo { width: min(380px, 60vw, 26vh); }
 body.has-navrail .age-gate .btn-row { flex-wrap: nowrap; }
 body.has-navrail .age-gate .btn-row > * { white-space: nowrap; flex: none; }
 body.has-navrail .age-gate .btn-row a.btn { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+
+/* ---------- Game buttons in the new style everywhere (Kevin 2026-12-08: "no games using those white buttons") ----------
+   One action = the gold Start bar (.mq, added in lib/tablegame.js). A set of choices = gold outline pills in the rail
+   lettering; Red / Black / Green keep their colour inside a gold ring. Capitalism keeps its fixed button sizes. */
+main .tg-btn:not(.cap-acts *), main .tg-btn:not(.cap-acts *) { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; min-width: 0; border-radius: 99px; white-space: nowrap; }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green), main .btn:not(.mq):not(.secondary):not(.red):not(.black):not(.green):not(.cs-again):not(.lobby-start) { background: none; color: #e2c07f; border: 0; box-shadow: inset 0 0 0 2px rgba(212,176,122,.7); }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green):not(:disabled):hover, main .tg-btn:not(.mq):not(.red):not(.black):not(.green):focus-visible { background: rgba(226,192,127,.14); color: #f6e3b2; box-shadow: inset 0 0 0 2px #e2c07f, 0 0 24px rgba(226,192,127,.35); outline: none; }
+main .tg-btn.red, main .btn.red { background: #c8102e; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.black, main .btn.black { background: #111; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.green, main .btn.green { background: #1d7a43; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-actions:not(.cap-acts *) { gap: 16px; }
+main .tg-btn.tg-n:not(.cap-acts *) { padding-left: 0; padding-right: 0; width: 3.4em; letter-spacing: 0; }
+main .tg-btn:is(.red,.black,.green):not(:disabled):hover, main .tg-btn:is(.red,.black,.green):focus-visible { outline: none; filter: brightness(1.15); box-shadow: inset 0 0 0 2px #f6e3b2, 0 0 24px rgba(226,192,127,.4); }
+
+/* Kevin 2026-12-08: "a lot of buttons are too close to the content above them". Room above every
+   row of game buttons and between the buttons; tight spots (slots machine, Motive's side panel) get slimmer pills. */
+main .tg-actions:not(.cap-acts *) { gap: clamp(14px, 1.2vw, 22px); margin-top: clamp(16px, 2.4vh, 30px); }
+main .tg-actions.nums:not(.cap-acts *) { gap: 8px; }
+main .sl-deck .tg-actions { margin-top: 0; gap: 10px; width: 100%; }
+main .sl-deck .tg-btn:not(.cap-acts *) { flex: 1 1 0; padding: 1em .3em; letter-spacing: .06em; font-size: .9em; }
+main .mo-acts .tg-actions { margin-top: clamp(14px, 2vh, 24px); }
+main .mo-acts .tg-actions.mo-pick { gap: 10px; }
+main .mo-acts .tg-btn:not(.cap-acts *) { padding: .85em 1em; letter-spacing: .12em; white-space: normal; line-height: 1.2; }
+
+/* Kevin 2026-12-08: RESUME, restart and ? sit closer together, on one line in the lobby tile */
+.btn-row:has(.lobby-restart):has(.lobby-howto) { flex-wrap: nowrap; gap: 12px; justify-content: center; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) .lobby-start { padding-left: 1.7em; padding-right: 1.7em; letter-spacing: .26em; flex: 0 1 auto; min-width: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > * { flex-shrink: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > .lobby-start { flex-shrink: 1; }
