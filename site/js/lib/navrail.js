@@ -12,7 +12,7 @@ import { playerChipSvg } from "./chips.js";
 import { profile, loadProfile } from "./profile.js";
 import { openSettings } from "./settings.js";
 import { tableDeco } from "./table.js";
-import { wallet, COIN_ICON, CHIP_ICON, openPhoneMenu } from "./wallet.js";
+import { wallet, COIN_ICON, CHIP_ICON, openPhoneMenu, openMenu } from "./wallet.js";
 import { landQ } from "./landscape.js";
 
 const phoneQ = matchMedia("(max-width: 640px)");
@@ -81,8 +81,8 @@ export function navRail({ topbar, actions, onLogout }) {
   const sound2 = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); paintSound(); });
   if (sound2) phBtns.append(sound2);
   const menuBtn = btn("nb-menu", "Menu", BURGER, () => {
-    // Sideways phones: the menu is the felt Settings page's Menu tab, not the neon fold-out.
-    if (landQ.matches) openPhoneMenu("menu"); else document.querySelector(".wb-me")?.click();
+    // Sideways phones (Kevin 2026-12-08): the tile menu pops out beside the rail.
+    if (landQ.matches) openMenu(); else document.querySelector(".wb-me")?.click();
   });
   phBtns.append(menuBtn);
   // Sideways phones (concept B): the back link sits at the top of the side rail.

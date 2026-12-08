@@ -51,9 +51,14 @@ html.lphone body.has-navrail.set-open .topbar { height: auto; }
 html.lphone body.has-navrail.set-open .topbar > * { visibility: visible; }
 html.lphone .felt-deco .jplaque, html.lphone .felt-deco .pchip, html.lphone .felt-deco .pc-row { display: none !important; }
 /* The fold-out menu opens beside the rail (lib/navrail.js places it) and fits the short screen. */
-html.lphone .wm-drop { max-height: calc(100vh - 16px); overflow-y: auto; width: 300px; }
-html.lphone .wm-drop .wm-name { padding: 4px 14px 10px; }
-html.lphone .wm-drop .wm-row { padding: 10px 22px; }
+html.lphone .wm-drop { max-height: calc(100vh - 20px); overflow-y: auto; }
+html.lphone .wm-tiles { --t: min(92px, calc((100vh - 96px) / 2)); gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
+html.lphone .wm-tiles .wm-row { aspect-ratio: auto; height: calc(var(--t) * .92); gap: 8px; font-size: 9px; border-radius: 10px; }
+html.lphone .wm-row .wm-ic { width: 24px; height: 24px; }
+html.lphone .wm-cap { font-size: 10px; padding: 0 0 2px; }
+html.lphone .wm-tiles .wm-n, html.lphone .wm-tiles .wm-sw { top: 6px; right: 6px; }
+html.lphone .wm-tiles .wm-n { min-width: 18px; height: 18px; font-size: 11px; }
+html.lphone .wm-tiles .wm-sw { width: 30px; height: 17px; } html.lphone .wm-tiles .wm-sw i { width: 10px; height: 10px; top: 2px; left: 2px; } html.lphone .wm-tiles .wm-sw.on i { left: 15px; }
 
 /* Everything on the page sits to the right of the rail. */
 html.lphone body.has-navrail { padding-left: var(--side); }
@@ -227,12 +232,6 @@ html.lphone .fb-win .set-body h3 { margin-bottom: 8px; }
 html.lphone .fb-meta { font-size: 12px; margin-top: 8px; }
 
 /* ---------- Kevin's phone, 2026-12-08: menu, Settings header and curtain logo sized to a short screen ---------- */
-html.lphone .wm-drop { width: 270px; }
-html.lphone .wm-drop .wm-box { padding: 6px 0; border-radius: 16px; }
-html.lphone .wm-drop .wm-name { font-size: 18px; padding: 6px 10px 8px; margin: 0 18px 4px; }
-html.lphone .wm-drop .wm-row { padding: 8px 18px; gap: 12px; font-size: 12.5px; letter-spacing: .2em; min-height: 40px; }
-html.lphone .wm-drop .wm-row .wm-ic { width: 18px; height: 18px; }
-html.lphone .wm-drop .wm-sw { width: 38px; height: 22px; } html.lphone .wm-drop .wm-sw i { width: 13px; height: 13px; top: 3px; } html.lphone .wm-drop .wm-sw.on i { left: 19px; }
 html.lphone .wm-drop { scrollbar-width: none; } html.lphone .wm-drop::-webkit-scrollbar { display: none; }
 /* Settings: just the X, top right; no wordmark or totals squeezed into the header */
 html.lphone body.has-navrail.set-open .topbar > *:not(.top-actions), html.lphone body.has-navrail.set-open .topbar .wbar { visibility: hidden !important; }
