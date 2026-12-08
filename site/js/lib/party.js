@@ -126,6 +126,7 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
 export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz, until } = {}) {
   const remote = players.filter((p) => p.remote);
   if (remote.length) ladder.show(players);
+  document.querySelectorAll(".ladder .rung").forEach((r) => { r.classList.remove("in", "good", "bad"); r.querySelector(".mark")?.remove(); });
   const id = Math.random().toString(36).slice(2, 9);
   const answers = new Map();
   const chips = new Map();
@@ -156,6 +157,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
       const left = timer ? timer.left() : 0;
       answers.set(pid, { value: msg.value, left });
       chips.get(pid)?.classList.add("in");
+      document.querySelector(`.ladder .rung[data-pid="${CSS.escape(String(pid))}"]`)?.classList.add("in");
       party.room.to(pid, { t: "wait", text: "Locked in! Eyes on the screen." });
       onAnswer && onAnswer(pid, msg.value, left);
       if (answers.size >= remote.length) finish();
@@ -202,9 +204,12 @@ export function roundLine(players, results, { phone = true } = {}) {
     c.querySelector(".mark")?.remove();
     c.append(h("span", { class: "mark", "aria-label": ok ? "right" : "wrong" }, ok ? "✓" : "✗"));
   }
-  return h("div", { class: "round-line" + (onRail ? " on-rail" : "") + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
+  const line = h("div", { class: "round-line" + (onRail ? " on-rail" : "") + (!bad.length ? " all-good" : !good.length ? " all-bad" : "") },
     head ? h("div", { class: "verdict" }, head) : null,
     h("div", { class: "verdict-row" }, row(good, true), row(bad, false)));
+  // The answer reveal (lib/reveal.js) shows these players as a row of named chips with ticks and crosses.
+  line._who = [...good.map((p) => ({ p, ok: true })), ...bad.map((p) => ({ p, ok: false }))];
+  return line;
 }
 
 /** Standings table for party games. */
@@ -234,7 +239,7 @@ export const ladder = (() => {
   function rung(p) {
     let r = rungs.get(p.id);
     if (!r) {
-      r = h("li", { class: "rung" }, h("span", { class: "rk" }), badge(p), nameChipEl(p), h("span", { class: "sc" }));
+      r = h("li", { class: "rung", "data-pid": String(p.id) }, h("span", { class: "rk" }), badge(p), nameChipEl(p), h("span", { class: "sc" }));
       rungs.set(p.id, r);
     }
     return r;
@@ -262,6 +267,10 @@ export const ladder = (() => {
       const res = results && results.get(p.id);
       r.classList.toggle("good", !!(res && res.ok));
       r.classList.toggle("bad", !!(res && !res.ok));
+      // Kevin 2026-12-08: the tick / cross sits on the Leaders capsule (the rail no longer has player chips)
+      r.classList.remove("in");
+      r.querySelector(".mark")?.remove();
+      if (res) r.append(h("span", { class: "mark", "aria-label": res.ok ? "right" : "wrong" }, res.ok ? "✓" : "✗"));
       list.append(r);
     });
     for (const [id, r] of rungs) {
