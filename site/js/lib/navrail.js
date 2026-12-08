@@ -152,9 +152,32 @@ export function navRail({ topbar, actions, onLogout }) {
     line.setAttribute("viewBox", `0 0 ${W} ${y0 + 4}`);
     line.innerHTML = `<path d="${d}" fill="none" stroke="#d4b07a" stroke-width="2.5" stroke-opacity=".8"/>`;
   };
-  new MutationObserver(layout).observe(body, { attributes: true, attributeFilter: ["class"] });
+  /* TV menus: the logo, cards and caption sit as one block, centred between the top of the
+     screen and the top of the rail's bump (Kevin 2026-12-08). Measured, since the block's height
+     changes with the hub (cards, logo, caption). */
+  const centre = () => {
+    const c = body.classList, t = document.querySelector("main > .table-home, main > .table-hub");
+    if (!t) return;
+    if (!c.contains("nr-menu") || phoneQ.matches || landQ.matches || bot.hidden) { t.style.transform = ""; return; }
+    t.style.transform = "none";
+    const vis = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
+    const logo = vis(t.querySelector(".home-sign, .hub-logo") || t);
+    const cards = [...t.querySelectorAll(".deal .pcard")].map(vis).filter(Boolean);
+    const cap = [...t.querySelectorAll(".tcap > *")].map(vis).filter(Boolean);
+    const tops = [logo, ...cards].filter(Boolean).map((r) => r.top), bots = [...cards, ...cap, logo].filter(Boolean).map((r) => r.bottom);
+    if (!tops.length) return;
+    const top = Math.min(...tops), bottom = Math.max(...bots);
+    const hump = bot.getBoundingClientRect().top + 8; // y0 - R in the bump's path below
+    t.style.transform = `translateY(${Math.round(hump / 2 - (top + bottom) / 2)}px)`;
+  };
+  let cq = 0;
+  const centreSoon = () => { cancelAnimationFrame(cq); cq = requestAnimationFrame(centre); };
+  document.addEventListener("load", (e) => { if (e.target?.closest?.(".table-home, .table-hub")) centreSoon(); }, true);
+  new MutationObserver(centreSoon).observe(document.querySelector("main") || body, { childList: true });
+  window.addEventListener("hashchange", centreSoon);
+  new MutationObserver(() => { layout(); centreSoon(); }).observe(body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("hashchange", layout);
-  window.addEventListener("resize", () => { shape = ""; layout(); });
+  window.addEventListener("resize", () => { shape = ""; layout(); centreSoon(); });
   phoneQ.addEventListener?.("change", () => { shape = ""; layout(); });
   landQ.addEventListener?.("change", () => { shape = ""; layout(); });
   layout();

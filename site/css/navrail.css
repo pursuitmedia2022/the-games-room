@@ -73,6 +73,8 @@ body.set-open .nbar, body.wmenu-open.nr-tab .nbar { display: none; }
 
 /* ---------- menus (TV / computer): the table moves up clear of the bottom rail; plaques sit over the rail ---------- */
 body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: translateY(calc(-.62 * var(--nr-top))); }
+/* navrail.js centre() sets the real offset: the block sits midway between the top of the screen and the top of the bump */
+@media (min-width: 641px) { body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { min-height: 0; } }
 body.has-navrail .felt-deco .pchip.top, body.has-navrail .felt-deco .pchip.bot { display: none; }
 body.has-navrail .felt-deco .jp-top { bottom: 2.2vh; }
 body.has-navrail .felt-deco .jp-under { bottom: -5.4vh; }
