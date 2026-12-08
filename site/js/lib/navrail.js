@@ -57,7 +57,7 @@ export function navRail({ topbar, actions, onLogout }) {
   const chips = h("span", { class: "nb-tot nb-chips", title: "Poker chips" });
   const tots = h("span", { class: "nb-tots" }, coins, chips);
   const btn = (cls, label, icon, run) => {
-    const b = h("button", { type: "button", class: "nb-btn " + cls, "aria-label": label });
+    const b = h("button", { type: "button", class: "nb-btn " + cls, "aria-label": label, title: label });
     b.innerHTML = `<span class="nb-ic">${icon}</span><span class="nb-l">${label}</span>`;
     b.onclick = (e) => { e.stopPropagation(); run(b); };
     return b;
