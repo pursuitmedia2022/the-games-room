@@ -54,7 +54,7 @@ def _bounds(font, txt, size, x, y, track):
 
 CANDY = [(0, "#ff4fa3", None), (.5, "#ff7a3d", None), (1, "#ffd23d", None)]
 def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title="Party Games",
-               fill=CANDY, vertical=False, stroke="#fff", sw=3, glowc="#ff5a8a", gloss=False):
+               fill=CANDY, vertical=False, stroke="#fff", sw=3, glowc="#ff5a8a", gloss=False, letter_fills=None):
     """fill = gradient stops, left to right (or top to bottom of the letters when vertical, for metallic looks).
     gloss = a soft white highlight over the top half of each letter (metal sheen over a colour fill)."""
     g = "pg"
@@ -68,8 +68,9 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
     for i, ch in enumerate(word):
         d, w, _ = text(font, ch, size, x, base)
         sheen = f'<path d="{d}" fill="url(#{g}-gloss)" stroke="none"/>' if gloss else ""
-        letters.append(f'<g class="bob" style="animation-delay:{i*.12:.2f}s"><path d="{d}"/>{sheen}</g>' if gloss else
-                       f'<path class="bob" style="animation-delay:{i*.12:.2f}s" d="{d}"/>'); x += L.adv(font, ch, size) + tr * size
+        lf = f' fill="{letter_fills[i % len(letter_fills)]}"' if letter_fills else ""
+        letters.append(f'<g class="bob" style="animation-delay:{i*.12:.2f}s"><path d="{d}"{lf}/>{sheen}</g>' if gloss else
+                       f'<path class="bob" style="animation-delay:{i*.12:.2f}s" d="{d}"{lf}/>'); x += L.adv(font, ch, size) + tr * size
     d2, _, _ = text("out8", "GAMES", 62, 320, 284, track=.42, anchor="middle")
     defs = (lin(f"{g}-candy", fill, 0, lo, 0, hi, True) if vertical else lin(f"{g}-candy", fill, 60, 0, 580, 0, True)) + \
         lin(f"{g}-gold", GOLD, 0, 236, 0, 286, True) + shadow(f"{g}-sh", 7, 6, .75) + glow(f"{g}-gl", 10, glowc, 1)

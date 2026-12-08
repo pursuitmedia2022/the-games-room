@@ -41,11 +41,25 @@ COLOURS = [  # slug, label, party_logo kwargs
     ("twilight-metal", "Twilight Metal", dict(fill=METAL("#ffe6f6", "#ff7fd0", "#8b4dff", "#3a3aa8", "#7fd0ff"), vertical=True, glowc="#7f5cff")),
 ]
 
-def colours(out):
+# Round 3 (Kevin: "try some other colours"): beyond purple/pink/blue.
+COLOURS2 = [
+    ("gold-leaf", "Gold Leaf", dict(fill=METAL("#fff7d6", "#f7d77e", "#d9a640", "#9a6a18", "#f2c65e"), vertical=True, stroke="#fff3c4", glowc="#ffb340")),
+    ("silver", "Silver Chrome", dict(fill=METAL("#ffffff", "#dfe6ee", "#8e9aa8", "#4f5b69", "#e8eef5"), vertical=True, glowc="#9fc3ff")),
+    ("rose-gold", "Rose Gold", dict(fill=METAL("#fff0ea", "#f5b8a0", "#c97a62", "#8e4a3a", "#f3c9b8"), vertical=True, stroke="#ffe9e0", glowc="#ff8a6a")),
+    ("ruby", "Ruby Red", dict(fill=METAL("#ffe3e6", "#ff5a6e", "#c8102e", "#7a0a1c", "#ff9aa6"), vertical=True, glowc="#ff2a4a")),
+    ("balloons", "Balloon Mix", dict(letter_fills=["#e8668f", "#e9a93a", "#2f8a86", "#e8668f", "#e9a93a"], gloss=True, glowc="#ffffff")),
+    ("rainbow", "Rainbow Letters", dict(letter_fills=["#ff4fa3", "#ffd23d", "#4fd8ff", "#8dff7a", "#b98cff"], gloss=True, glowc="#ffffff")),
+    ("chalk-white", "Chalk White", dict(fill=N("#ffffff", "#ffffff"), stroke="#ffffff", sw=0, glowc="#ff4fa3")),
+    ("electric-lime", "Electric Lime", dict(fill=N("#d6ff3d", "#5dff9a", "#2fe0d0"), glowc="#4dff9a")),
+]
+
+def colours(out, LIST=None):
+    LIST = LIST or COLOURS
     os.makedirs(out, exist_ok=True)
     lo, hi = H._bounds("unb9", "PARTY", 116, 0, 196, .02); mid = (lo + hi) / 2 - 8
     slug, label, pkg, f, size, tr, tilt = OPTS[0]
-    for c, _, kw in COLOURS:
+    for c, _, kw in LIST:
         open(os.path.join(out, f"pm-{c}.svg"), "w").write(H.party_logo(slug, size, tr, maxw=480, tilt=tilt, mid=mid, **kw))
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "colours": colours(sys.argv[1] + "-colours")
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "colours2": colours(sys.argv[1] + "-colours2", COLOURS2)
