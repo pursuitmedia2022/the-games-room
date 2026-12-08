@@ -247,7 +247,7 @@ html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.n
 html.lphone body.has-navrail.nr-menu .table-home { padding-bottom: 9vh; }
 html.lphone body.has-navrail.nr-menu .table-hub { padding-bottom: 12vh; }
 html.lphone body.has-navrail.nr-menu .tcap { margin-top: auto; }
-html.lphone .table-home .home-sign { width: min(28.6vw, 29.7vh * 1.52); margin: 2.5vh auto 0; }
-html.lphone .table-home .deal { padding: calc(5vh + 10px) 0 6px; }
-html.lphone .table-hub .hub-logo { width: min(26.4vw, 37.4vh); margin: 3vh auto 0; }
+html.lphone .table-home .home-sign { width: min(28.6vw, 29.7vh * 1.52); margin: 0 auto 0; }
+html.lphone .table-home .deal { padding: calc(5vh - 2px) 0 6px; }
+html.lphone .table-hub .hub-logo { width: min(29vw, 41.1vh); margin: 1vh auto 0; }
 html.lphone .table-hub .deal { padding: calc(4vh + 16px) 3vw 52px; margin: 0 0 -40px; }

@@ -63,12 +63,12 @@ const phoneChip = ([x, y, c, rot, s, n = 1]) => {
 };
 export function fitPhoneChips() {
   if (!decoEl || !document.documentElement.classList.contains("lphone")) return;
-  const keep = [...document.querySelectorAll("main .pcard, main .home-sign, main .hub-logo, main .tcap .c")]
+  const keep = [...document.querySelectorAll("main .pcard, main .home-sign, main .hub-logo, main .tcap .c > *")]
     .map((e) => e.getBoundingClientRect()).filter((r) => r.width);
   decoEl.querySelectorAll(".lpchip").forEach((el) => {
     el.classList.remove("off");
     const r = el.getBoundingClientRect();
-    const hit = keep.some((k) => Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)) > r.width * r.height * .2);
+    const hit = keep.some((k) => Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)) > r.width * r.height * .04);
     el.classList.toggle("off", hit);
   });
 }
