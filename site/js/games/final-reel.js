@@ -402,11 +402,12 @@ export default function play(root, game) {
     renderCtrl();
   }
   function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
-  function dirButton(i, d) {
+  // Kevin 2026-12-08: no arrows; each way button starts with that space's subject poker chip, or an ivory die on Roll again
+  const wayChip = (c, id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(id, "#111", c)}</g></svg>`;
+  function dirButton(i) {
     const sp = SPACES[i], col = sp.t === "roll" ? "#f4f1ea" : CATS[sp.c].color;
-    const ic = sp.t === "piece" ? `<span class="ic">${icon(CATS[sp.c].id, "#111", col)}</span>` : "";
-    const lb = `<span class="lb">${esc(spaceLabel(i))}</span>`;
-    return `<button type="button" class="fr-btn ghost fr-dir fill" style="background:${col}" data-f data-a="go" data-i="${i}">` + (d < 0 ? dirIcon(-1) + ic + lb : ic + lb + dirIcon(1)) + "</button>";
+    const ic = `<span class="fr-wayi" aria-hidden="true">${sp.t === "roll" ? ivoryDie(5) : wayChip(col, CATS[sp.c].id)}</span>`;
+    return `<button type="button" class="fr-btn fr-dir fr-way" style="--c:${col}" data-f data-a="go" data-i="${i}">${ic}<span class="lb">${esc(spaceLabel(i))}</span></button>`;
   }
   function hl(i) { const e = $("#fr-sp-" + i); if (e) e.classList.add("hl"); }
   function clearHl() { el.querySelectorAll(".fr-bsvg .hl").forEach((e) => e.classList.remove("hl")); }

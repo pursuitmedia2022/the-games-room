@@ -566,3 +566,12 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 .fr-rolld svg { width: 2.1em; height: 2.1em; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); transform: rotate(-8deg); }
 .fr-left .fr-rolled { text-align: left; }
 @media (max-width: 900px) { .fr-left .fr-ctrl { margin: 14px 0 18px; justify-content: center; } }
+/* Kevin 2026-12-08 picked B: way buttons = pill in the space's colour, subject chip (or ivory die) at the front, no arrows */
+.fr .fr-ctrl .fr-way { display: inline-flex; align-items: center; gap: .7em; height: 3.4em; padding: 0 1.6em 0 .45em; max-width: none; border-radius: 99px;
+  background: var(--c); color: #111; box-shadow: none; font: 700 1.05em "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.fr .fr-way .fr-wayi { width: 2.5em; height: 2.5em; flex: none; display: grid; place-items: center; }
+.fr .fr-way .fr-wayi svg { width: 100%; height: 100%; margin: 0; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.fr .fr-way:hover, .fr .fr-way:focus-visible { outline: none; transform: scale(1.04); box-shadow: 0 0 0 3px rgba(240,217,168,.7); }
+@media (max-width: 900px) { .fr .fr-ctrl .fr-way { font-size: .85rem; } }
+.fr .fr-left .fr-ctrl { gap: 14px; }
+@media (max-width: 900px) { .fr .fr-score .fr-plrs { width: auto; } .fr-left { width: 100%; } }
