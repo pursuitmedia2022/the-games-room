@@ -17,6 +17,8 @@ import { wallet, COIN_ICON, CHIP_ICON } from "./wallet.js";
 const phoneQ = matchMedia("(max-width: 640px)");
 // The quiz games keep the phone tab rail in play; board/card/party-table games have their own bottom layouts.
 const TRIVIA = new Set(["one-take", "lie-detector", "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder", "picture-this"]);
+// Kevin 2026-12-08: the drinking games use the same in-game bottom rail as the quiz games
+const DRINKS = new Set(["kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"]);
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const svgOf = (b) => b?.querySelector("svg")?.outerHTML || "";
@@ -109,7 +111,7 @@ export function navRail({ topbar, actions, onLogout }) {
     c.toggle("nr-menu", menu);
     c.toggle("nr-tab", phone && (menu || (c.contains("ingame") && trivia)));
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
-    const under = !phone && game && c.contains("has-rail") && !c.contains("tablegame") && TRIVIA.has(id);
+    const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
     c.toggle("nr-under", under);
     bot.hidden = !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.
