@@ -4,10 +4,11 @@ export const HUBS = [
   { id: "party", players: "1–8", name: "Party Games", rank: "K", suit: "♥", logo: "/brand/hubs/party-games.svg", emblem: "party",
     blurb: "Quick-fire trivia and game-show fun for friends and family.",
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
-    games: ["timeline", "sound-check", "the-ladder", "doodle-duel", "final-reel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call", "one-take"] },
-  { id: "classic", players: "1–6", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
+    // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
+    games: ["timeline", "one-take", "sound-check", "the-ladder", "doodle-duel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call"] },
+  { id: "classic", players: "1–8", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
     blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
-    games: ["capitalism", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"],
+    games: ["capitalism", "final-reel", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"],
     soon: [
       { name: "Gin Rummy", kind: "Card game", blurb: "Build sets and runs, then knock. Your hand stays on your phone.", players: "2 players" },
     ] },
