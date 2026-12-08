@@ -575,3 +575,10 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 @media (max-width: 900px) { .fr .fr-ctrl .fr-way { font-size: .85rem; } }
 .fr .fr-left .fr-ctrl { gap: 14px; }
 @media (max-width: 900px) { .fr .fr-score .fr-plrs { width: auto; } .fr-left { width: 100%; } }
+/* Kevin 2026-12-08: the same player chips as every other game, on the board, badges, question card, lobby, picker and win screen */
+.fr-chipav svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.fr-btok { width: 8.6%; height: 8.6%; margin: -4.3% 0 0 -4.3%; }
+.fr-btok.sm { width: 7%; height: 7%; margin: -3.5% 0 0 -3.5%; }
+.fr-btok.me { width: 10.4%; height: 10.4%; margin: -5.2% 0 0 -5.2%; }
+.fr-btok.me svg { filter: drop-shadow(0 0 6px rgba(244,241,234,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.85)); }
+.fr-pick .ti svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
