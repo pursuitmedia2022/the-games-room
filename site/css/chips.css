@@ -104,21 +104,20 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 /* Kevin 2026-12-06: with the round/score on the rail, the leaderboard sits vertically centred on the right */
 @media (min-width: 901px) { body.has-rail .ladder { justify-content: center; } }
 
-/* Kevin 2026-12-06: "LEADERS" down the right edge: each player's named chip (character + short name inside) with the score
-   beside it in the rail lettering, no plates. Narrow screens keep the capsule row along the bottom. */
+/* Kevin 2026-12-08: "LEADERS" down the right edge as capsule badges again (chip + name + score in one gold-edged capsule),
+   an even gap all round the chip and more height top and bottom; the leader's badge is gold. Narrow screens keep the row
+   along the bottom. */
 .rung .nchip { display: none; }
 @media (min-width: 901px) {
-  body.has-rail .ladder { width: auto; right: 0; padding: 0 3.2vw 0 0; align-items: flex-start; }
+  body.has-rail .ladder, html.tv body.has-rail .ladder { width: clamp(220px, 14vw, 300px); right: 4vw; padding: 0; align-items: stretch; }
   body.has-rail .ladder::before { content: "Leaders"; margin: 0 0 18px; }
-  body.has-rail .ladder-rungs { gap: 16px; }
-  body.has-rail .rung { display: flex; align-items: center; gap: 1.1em; }
-  body.has-rail .rung .who { display: none; }
-  body.has-rail .rung .nchip { display: block; width: clamp(60px, 4.6vw, 88px); height: clamp(60px, 4.6vw, 88px); filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)); transition: filter .3s; }
-  body.has-rail .rung .nchip svg { width: 100%; height: 100%; display: block; }
-  body.has-rail .rung .sc { position: static; transform: none; font: var(--rail-font); letter-spacing: .32em; color: #e2c07f; }
-  body.has-rail .rung.first .sc { color: #f0d9a8; }
-  body.has-rail .rung.first .nchip { filter: drop-shadow(0 5px 5px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.7)); }
-  body.has-rail .rung.good .nchip { filter: drop-shadow(0 0 10px #2fbf7a); } body.has-rail .rung.bad .nchip { filter: drop-shadow(0 0 10px #e0505f); opacity: .8; }
+  body.has-rail .ladder-rungs { gap: 14px; }
+  body.has-rail .rung { display: flex; align-items: center; position: relative; }
+  body.has-rail .rung .who, html.tv body.has-rail .rung .who { flex: 1; min-width: 0; font-size: clamp(14px, 1vw, 20px); height: 3em; padding: 0 4em 0 .42em; gap: .6em; }
+  body.has-rail .rung .who .pchip { width: 2.16em; height: 2.16em; }
+  body.has-rail .rung .sc, html.tv body.has-rail .rung .sc { position: absolute; right: 1.2em; top: 50%; transform: translateY(-50%); min-width: 0;
+    font: 700 clamp(15px, 1.1vw, 22px) "Open Sans", sans-serif; letter-spacing: 0; color: var(--gold-2); }
+  body.has-rail .rung.first .sc { color: #111; }
 }
 /* Kevin 2026-12-06: who has answered = the players' named chips sitting ON the rail line, dim until they answer */
 .who .nchip { display: none; }

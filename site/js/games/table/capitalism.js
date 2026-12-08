@@ -124,11 +124,7 @@ export default async function play(root, game) {
   const chips = new Map(players.map((p) => { const c = h("span", { class: "cap-piece", title: p.name }, chipEl(p)); pieces.append(c); return [p.id, c]; }));
 
   let hot = -1, pick = null;
-  // Bug (Kevin, phones): while the camera is zoomed the board sometimes vanished under the piece. The Payday border's
-  // glint is an endless SVG animation, so the browser had to repaint the WHOLE zoomed board every frame and phones
-  // fell behind (blank patches). The board's own animations pause while zoomed.
-  const boardAnims = (on) => { const sv = bsvg.querySelector("svg"); try { if (sv) on ? sv.unpauseAnimations() : sv.pauseAnimations(); } catch {} };
-  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); if (boardEl.classList.contains("cam-on")) boardAnims(false); requestAnimationFrame(alignCards); };
+  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); requestAnimationFrame(alignCards); };
   // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
   function alignCards() {
     if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = side.style.paddingBottom = ""; return; }
@@ -919,13 +915,13 @@ export default async function play(root, game) {
   const phoneCam = () => true;
   let camT = 0;
   function zoomOn(p, z = window.innerWidth <= 1100 ? 2.1 : 1.8) {
-    clearTimeout(camT); boardEl.classList.add("cam-on"); boardAnims(false);
+    clearTimeout(camT); boardEl.classList.add("cam-on");
     if (!phoneCam()) return;
     const s = spot(P(p).pos), cl = (v) => Math.min(4, Math.max((1 - z) * 100 - 4, v));
     cam.style.transform = `translate(${cl(50 - s.left * z)}%, ${cl(50 - s.top * z)}%) scale(${z})`;
     boardEl.classList.add("zoomed");
   }
-  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); camT = setTimeout(() => { boardEl.classList.remove("cam-on"); boardAnims(true); }, 650); }
+  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); camT = setTimeout(() => boardEl.classList.remove("cam-on"), 500); }
   /* ---------- passing Payday (Kevin 2026-12-07): a cash-register ticket pops up from the bottom row over the welcome
      sign, big notes fly slowly from the Payday tile into the player's badge while the cash counts up, then the
      player's chip spins twice with an evil laugh. The cash is added up front so nothing is lost if the game ends. */

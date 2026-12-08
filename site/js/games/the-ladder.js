@@ -37,7 +37,8 @@ export default async function play(root, game) {
   };
 
   const ladder = h("ol", { class: "rungs", "aria-label": "The ladder" },
-    RUNGS.map((v, i) => h("li", { class: i === SAFE ? "safe" : "" }, h("span", {}, `${i + 1}`), h("span", {}, v.toLocaleString()))));
+    RUNGS.map((v, i) => h("li", { class: [i === SAFE ? "safe" : "", i === RUNGS.length - 1 ? "top" : ""].join(" ").trim() },
+      h("span", { class: "n" }, `${i + 1}`), h("span", { class: "v" }, v.toLocaleString()))));
   const paint = (at) => ladder.querySelectorAll("li").forEach((li, i) => {
     li.classList.toggle("done", i < at);
     li.classList.toggle("now", i === at);

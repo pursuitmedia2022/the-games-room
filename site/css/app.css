@@ -533,6 +533,11 @@ html.tv, html.tv * { cursor: none !important; }
   .has-art.q3 { grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(0, 20fr); column-gap: 3vw; align-content: center;
     min-height: calc(100vh - var(--rail-h, 0px) - 200px); }
   body.has-ladder .has-art.q3:not(:has(> .q-side)) { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); }
+  /* party: room for the Leaders badges (14vw at 4vw from the edge) plus a wide gap before them */
+  body.has-ladder.has-rail main:has(.q3), html.tv body.has-ladder.has-rail main:has(.q3) { margin-right: calc(clamp(220px, 14vw, 300px) + 13vw); padding-right: 0; }
+  /* single player: no leaderboard, picture and question centred with 20% empty either side (Kevin 2026-12-08) */
+  body.ingame main:has(.q3.q-solo) { padding-left: 20vw; padding-right: 20vw; }
+  .has-art.q3.q-solo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .has-art.q3 > .q-art { align-self: center; margin-top: 0; }
   .has-art.q3 > .q-art[data-style="casino"] { width: 92%; }
   .has-art.q3 > .q-art[data-style="paper"] { width: 90%; }
@@ -549,7 +554,28 @@ html.tv, html.tv * { cursor: none !important; }
 .q-lb li .pchip { width: 44px; height: 44px; flex: none; } .q-lb li .pchip svg { width: 100%; height: 100%; display: block; }
 .q-lb li.me { color: #fff1d0; }
 .q-lb li.gap { min-height: 0; justify-content: center; color: rgba(226,192,127,.5); }
-.q-side .rungs li { font-size: clamp(14px, 1.05vw, 20px); padding: 6px 12px; }
+/* The Ladder's rungs as prize capsules (Kevin 2026-12-08, concept C): numbered poker chip + value, climbed rungs gold-edged
+   with green chips, the current rung solid gold, the safe rung green-edged, a star on the top prize. Title centred over it. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .has-art.q3 > .q-side.q-own { width: clamp(180px, 11.5vw, 230px); }
+  .q-side.q-own .q-side-l { text-align: center; padding-left: .24em; }
+  .q-side .rungs { gap: clamp(6px, 1vh, 10px); }
+  .q-side .rungs li { position: relative; display: flex; align-items: center; gap: .7em; height: clamp(34px, 4.3vh, 46px); padding: 0 1.1em 0 .3em; border-radius: 99px;
+    border: 2px solid rgba(226,192,127,.28); background: rgba(14,14,16,.35); font: 800 clamp(14px, 1.05vw, 20px) "Open Sans", sans-serif; color: rgba(243,234,214,.45);
+    transition: background .4s, border-color .4s, color .4s, box-shadow .4s; }
+  .q-side .rungs li .n { flex: none; width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; font-size: .8em; color: rgba(243,234,214,.6);
+    background: radial-gradient(circle, #2a2a2e 52%, transparent 53%), repeating-conic-gradient(#3a3a40 0 20deg, #55555c 20deg 40deg); }
+  .q-side .rungs li .v { margin-left: auto; }
+  .q-side .rungs li.done { border-color: #c9a05e; color: #e2c07f; background: rgba(14,14,16,.5); }
+  .q-side .rungs li.done .n { color: #fff; background: radial-gradient(circle, #1f9a5a 52%, transparent 53%), repeating-conic-gradient(#1f9a5a 0 20deg, #f3ead6 20deg 40deg); }
+  .q-side .rungs li.now { border-color: #f0d9a8; color: #111; background: linear-gradient(90deg, #e2c07f, #b8904f); box-shadow: 0 0 0 4px rgba(240,217,168,.18), 0 0 26px rgba(240,217,168,.6); }
+  .q-side .rungs li.now .n { color: #fff; background: radial-gradient(circle, #e0505f 52%, transparent 53%), repeating-conic-gradient(#e0505f 0 20deg, #f3ead6 20deg 40deg); }
+  .q-side .rungs li.safe:not(.now) { border-color: rgba(47,191,122,.8); }
+  .q-side .rungs li.safe .v::before { content: "SAFE"; font-size: .6em; letter-spacing: .2em; color: #2fbf7a; margin-right: .8em; vertical-align: middle; }
+  .q-side .rungs li.now.safe .v::before { color: #0d5a33; }
+  .q-side .rungs li.top:not(.now) { border-color: #f0d9a8; color: #f0d9a8; }
+  .q-side .rungs li.top .v::before { content: "\2605  "; }
+}
 .q3 .mq.alt { opacity: .78; }
 @media (max-width: 899px), (orientation: portrait) { .q-side:not(.q-own) { display: none; } .q-side.q-own { margin-top: 18px; } }
 /* The Ladder already has its ladder on the right, so the picture sits above the question there. */
