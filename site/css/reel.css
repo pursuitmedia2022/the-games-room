@@ -519,3 +519,28 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 .fr-media.fr-comic { background: none; border: 0; overflow: visible; box-shadow: none; }
 .fr-media.fr-comic::before { padding-top: 75%; }
 .fr-media.fr-comic .q-art { margin: 0; }
+
+/* ---------- Kevin 2026-12-08: red felt behind the board + question screens (like Broadside's navy), board left alone ---------- */
+.fr.fr-red { --rf1: #a3202c; --rf2: #6e1019; --rf3: #2a0408; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)) fixed, var(--felt-noise), radial-gradient(ellipse 90% 80% at 50% 42%, var(--rf1) 0%, var(--rf2) 45%, var(--rf3) 100%) fixed; background-color: var(--rf3); }
+.fr.fr-red .fr-wash { display: none; }
+
+/* ---------- players as capsule badges (chip + name + pieces ring), vertically centred, 2 columns past 6 ---------- */
+.fr-red .fr-board { align-items: center; min-height: calc(100vh - 120px); }
+.fr-score { font-size: clamp(14px, 1vw, 19px); }
+.fr-score > .fr-eyebrow { margin-bottom: 18px; }
+.fr-plrs { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.fr-score.two { width: auto; }
+.fr-score.two .fr-plrs { grid-template-columns: repeat(2, minmax(0, 15.5em)); gap: 14px 16px; }
+.fr-score:not(.two) .fr-plrs { width: 19em; }
+.fr .fr-who { display: flex; width: auto; height: 3.6em; padding: 0 .45em 0 .42em; gap: .65em; font-size: 1em; background: rgba(14,14,16,.5); }
+.fr .fr-who .pchip { width: 2.7em; height: 2.7em; }
+.fr-wtx { display: flex; flex-direction: column; gap: .25em; min-width: 0; flex: 1; }
+.fr-wtx .nm { max-width: none; font-size: 1.08em; }
+.fr-wpts { font-size: .82em; font-weight: 600; letter-spacing: .02em; color: var(--muted, #b9b2a5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-who.in .fr-wpts { color: #f0d9a8; }
+.fr .fr-who .fr-ring { width: 2.6em; height: 2.6em; margin: 0; flex: none; }
+@media (max-width: 900px) {
+  .fr-red .fr-board { min-height: 0; }
+  .fr-score .fr-plrs, .fr-score.two .fr-plrs { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fr-score { display: block; }
+}

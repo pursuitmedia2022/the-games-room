@@ -15,7 +15,7 @@ import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
-import { playerChipSvg } from "../lib/chips.js";
+import { playerChipSvg, chipSvg } from "../lib/chips.js";
 import { RESTART_SVG } from "../lib/ui.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
@@ -239,7 +239,7 @@ export default function play(root, game) {
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -344,14 +344,19 @@ export default function play(root, game) {
   }
 
   /* Board */
+  // the player's colour chip with their actual board piece in the middle, so the badge matches the token on the board
+  const pieceChip = (p) => chipSvg(COLORS[p.color % COLORS.length].c, tokenSvg(tokenAt(p)).replace("<svg ", '<svg x="21" y="21" width="58" height="58" '));
   function scoreboard() {
-    let h = `<div class="fr-score"><div class="fr-eyebrow" style="margin-bottom:10px">Round ${G.round}</div>`;
+    // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
+    const two = G.players.length > 6;
+    let h = `<div class="fr-score${two ? " two" : ""}"><div class="fr-eyebrow">Round ${G.round}</div><div class="fr-plrs">`;
     G.players.forEach((p, i) => {
       const n = countPieces(p);
-      h += `<div class="fr-srow${i === G.turn ? " turn" : ""}">${avatar(p)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="pts">` +
-        (i === G.turn ? "Your turn · " : "") + (n >= needed() ? "Final question" : `${n} of ${needed()}`) + `</div></div><div class="fr-ring">${ringSvg(p.pieces)}</div></div>`;
+      h += `<div class="who fr-who${i === G.turn ? " in" : ""}"><span class="pchip" aria-hidden="true">${pieceChip(p)}</span>` +
+        `<span class="fr-wtx"><span class="nm">${esc(p.name)}</span><span class="fr-wpts">` +
+        (i === G.turn ? "Your turn · " : "") + (n >= needed() ? "Final question" : `${n} of ${needed()}`) + `</span></span><span class="fr-ring">${ringSvg(p.pieces)}</span></div>`;
     });
-    return h + "</div>";
+    return h + "</div></div>";
   }
   const missingNames = (p) => CATS.filter((c) => !p.pieces[c.id]).map((c) => c.short);
   function placeTokens(animIdx, animPos) {
