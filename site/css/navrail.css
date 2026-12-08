@@ -181,8 +181,21 @@ body.nr-under .cashier .cs-btns .btn.cs-again::after { display: none; }
 body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: none; border: 2px solid rgba(212,176,122,.85); }
 /* 18+ check: sized to sit between the rails, clear of the join plaques (they covered Take me back) */
 body.has-navrail .age-gate { min-height: 0; height: calc(100vh - var(--nr-top) - var(--nr-bot) - 40px); box-sizing: border-box; padding: 0 20px; }
-body.has-navrail .age-gate .lbox { padding: 28px 48px; gap: 12px; max-width: min(980px, 86vw); box-sizing: border-box; }
+body.has-navrail .age-gate .lbox { padding: 36px 56px 44px; gap: 12px; max-width: min(980px, 86vw); box-sizing: border-box; }
 body.has-navrail .age-gate .age-logo { width: min(380px, 60vw, 26vh); }
 body.has-navrail .age-gate .btn-row { flex-wrap: nowrap; }
 body.has-navrail .age-gate .btn-row > * { white-space: nowrap; flex: none; }
 body.has-navrail .age-gate .btn-row a.btn { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+
+/* ---------- Game buttons in the new style everywhere (Kevin 2026-12-08: "no games using those white buttons") ----------
+   One action = the gold Start bar (.mq, added in lib/tablegame.js). A set of choices = gold outline pills in the rail
+   lettering; Red / Black / Green keep their colour inside a gold ring. Capitalism keeps its fixed button sizes. */
+main .tg-btn:not(.cap-acts *), main .tg-btn:not(.cap-acts *) { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; min-width: 0; border-radius: 99px; white-space: nowrap; }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green), main .btn:not(.mq):not(.secondary):not(.red):not(.black):not(.green):not(.cs-again):not(.lobby-start) { background: none; color: #e2c07f; border: 0; box-shadow: inset 0 0 0 2px rgba(212,176,122,.7); }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green):not(:disabled):hover, main .tg-btn:not(.mq):not(.red):not(.black):not(.green):focus-visible { background: rgba(226,192,127,.14); color: #f6e3b2; box-shadow: inset 0 0 0 2px #e2c07f, 0 0 24px rgba(226,192,127,.35); outline: none; }
+main .tg-btn.red, main .btn.red { background: #c8102e; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.black, main .btn.black { background: #111; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.green, main .btn.green { background: #1d7a43; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-actions:not(.cap-acts *) { gap: 16px; }
+main .tg-btn.tg-n:not(.cap-acts *) { padding-left: 0; padding-right: 0; width: 3.4em; letter-spacing: 0; }
+main .tg-btn:is(.red,.black,.green):not(:disabled):hover, main .tg-btn:is(.red,.black,.green):focus-visible { outline: none; filter: brightness(1.15); box-shadow: inset 0 0 0 2px #f6e3b2, 0 0 24px rgba(226,192,127,.4); }

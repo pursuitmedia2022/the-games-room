@@ -113,6 +113,7 @@ export function navRail({ topbar, actions, onLogout }) {
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
     const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
     c.toggle("nr-under", under);
+    c.toggle("drinkgame", game && DRINKS.has(id));
     bot.hidden = !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.
     const W = innerWidth, R = 40, y0 = 48; // y0 = where the flat rail edge sits inside .nr-bot (see navrail.css)
