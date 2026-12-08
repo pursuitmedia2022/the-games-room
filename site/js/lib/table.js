@@ -48,13 +48,42 @@ const CHIPS = [
 const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${(x < 100 || x > 1400) && y < 800 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}${y < 0 ? " top" : ""}${y > 800 ? " bot" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
 const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M230,670 Q800,800 1370,670" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4" vector-effect="non-scaling-stroke"/><path d="M150,180 Q800,10 1450,180" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3" vector-effect="non-scaling-stroke"/></svg>`; // THE GAMES ROOM felt print + dice removed (Kevin 2026-12-05)
 
+/* Sideways phones (html.lphone, Kevin 2026-12-08): the TV chips are hidden there, so a smaller set is tossed loosely
+   round the welcome sign / hub logo, the cards and the caption. [x %, y % of the felt beside the rail, colour, turn, size vh, stack]
+   Any chip that would sit on a card, the sign/logo or the caption hides itself (fitPhoneChips). */
+const R = "#c8102e", B = "#1d5fbf", G = "#2a8a4a", K = "#111", Y = "#d4b07a";
+const PHONE_CHIPS = [[13, 6, R, -20, 12], [21, 17, G, 15, 11], [71, 4, B, 30, 12], [80, 13, K, -10, 12], [89, 4, Y, 40, 11],
+  [3, 44, Y, 50, 11], [6, 60, R, -8, 12], [91, 42, G, 20, 11], [88, 59, B, -35, 12],
+  [8, 83, K, 12, 12], [18, 89, B, -30, 11], [75, 86, R, 25, 12], [85, 80, G, -15, 11]];
+const chipFace = (c, edge) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
+const phoneChip = ([x, y, c, rot, s, n = 1]) => {
+  const edge = c === K ? Y : c === Y ? K : "#fff";
+  let faces = "";
+  for (let i = n - 1; i >= 0; i--) faces += chipFace(c, edge).replace("<svg ", `<svg${i ? ` class="under" style="top:${(i * s * .11).toFixed(2)}vh;left:${((i % 2 ? 1 : -1) * s * .03).toFixed(2)}vh;transform:rotate(${i * 31}deg)"` : ""} `);
+  return `<div class="lpchip" style="left:${x}%;top:${y}%;width:${s}vh;height:${s}vh;transform:rotate(${rot}deg)">${faces}</div>`;
+};
+export function fitPhoneChips() {
+  if (!decoEl || !document.documentElement.classList.contains("lphone")) return;
+  const keep = [...document.querySelectorAll("main .pcard, main .home-sign, main .hub-logo, main .tcap .c")]
+    .map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  decoEl.querySelectorAll(".lpchip").forEach((el) => {
+    el.classList.remove("off");
+    const r = el.getBoundingClientRect();
+    const hit = keep.some((k) => Math.max(0, Math.min(r.right, k.right) - Math.max(r.left, k.left)) * Math.max(0, Math.min(r.bottom, k.bottom) - Math.max(r.top, k.top)) > r.width * r.height * .2);
+    el.classList.toggle("off", hit);
+  });
+}
+let fitT = [];
+const refit = () => { fitT.forEach(clearTimeout); fitT = [60, 400, 1200, 2600].map((ms) => setTimeout(fitPhoneChips, ms)); };
+
 let decoEl = null;
 export function tableDeco() {
   if (decoEl) return decoEl;
   decoEl = document.createElement("div");
   decoEl.className = "felt-deco";
-  decoEl.innerHTML = PRINT + CHIPS.map(chip).join(""); // corner lines removed (Kevin 2026-12-05)
+  decoEl.innerHTML = PRINT + CHIPS.map(chip).join("") + PHONE_CHIPS.map(phoneChip).join(""); // corner lines removed (Kevin 2026-12-05)
   document.body.prepend(decoEl);
+  addEventListener("resize", refit); addEventListener("hashchange", refit); refit();
   return decoEl;
 }
 
