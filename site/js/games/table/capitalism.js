@@ -82,7 +82,11 @@ export default async function play(root, game) {
   const pieces = h("div", { class: "cap-pieces" });
   // Phones (Kevin): the board stays in the top half, so a camera zooms in on the moving piece (cap-cam) and back out.
   // Kevin: the welcome sign / logo in the middle zooms with the board (it's inside the camera, under the pieces)
-  const cam = h("div", { class: "cap-cam" }, bsvg, center, pieces);
+  // Bug (Kevin, phones): scaling the whole board as one layer made phones drop patches of it under the moving chip.
+  // Now the board zooms by changing its SVG viewBox (drawn sharp at every zoom, no giant layer), and only the light
+  // layer on top (welcome sign + pieces) is moved with a CSS transform.
+  const camTop = h("div", { class: "cap-camtop" }, center, pieces);
+  const cam = h("div", { class: "cap-cam" }, bsvg, camTop);
   const boardEl = h("div", { class: "cap-board" }, cam);
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
@@ -124,11 +128,31 @@ export default async function play(root, game) {
   const chips = new Map(players.map((p) => { const c = h("span", { class: "cap-piece", title: p.name }, chipEl(p)); pieces.append(c); return [p.id, c]; }));
 
   let hot = -1, pick = null;
-  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); requestAnimationFrame(alignCards); };
+  let camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0;
+  function applyCam(st) {
+    camTop.style.transform = st.z === 1 && !st.tx && !st.ty ? "" : `translate(${st.tx}%, ${st.ty}%) scale(${st.z})`;
+    const sv = bsvg.querySelector("svg"); if (!sv) return;
+    if (!sv.dataset.vb) sv.dataset.vb = sv.getAttribute("viewBox");
+    const [x, y, w, hh] = sv.dataset.vb.split(/[\s,]+/).map(Number);
+    sv.setAttribute("viewBox", st.z === 1 && !st.tx && !st.ty ? sv.dataset.vb : `${x - st.tx / st.z / 100 * w} ${y - st.ty / st.z / 100 * hh} ${w / st.z} ${hh / st.z}`);
+  }
+  function camTo(to, ms = 600) {
+    cancelAnimationFrame(camRaf);
+    const from = { ...camS }, t0 = performance.now(), ease = (k) => 1 - Math.pow(1 - k, 3);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms), e = ease(k);
+      camS = { tx: from.tx + (to.tx - from.tx) * e, ty: from.ty + (to.ty - from.ty) * e, z: from.z + (to.z - from.z) * e };
+      if (k >= 1) camS = { ...to };
+      applyCam(camS);
+      if (k < 1) camRaf = requestAnimationFrame(step);
+    };
+    camRaf = requestAnimationFrame(step);
+  }
+  const drawBoard = () => { bsvg.innerHTML = boardSvg({ own: S.own, colorOf, hot, pick }); applyCam(camS); requestAnimationFrame(alignCards); };
   // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
   function alignCards() {
     if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = side.style.paddingBottom = ""; return; }
-    if (/scale/.test(cam.style.transform || "")) return; // camera zoomed in: measure again later
+    if (camS.z > 1) return; // camera zoomed in: measure again later
     let y = Infinity, yb = -Infinity;
     for (const r of bsvg.querySelectorAll("rect")) { if (r.closest("defs, clipPath, pattern, mask, symbol")) continue; const b = r.getBoundingClientRect(); if (b.width > 20 && b.height > 20) { if (b.top < y) y = b.top; if (b.bottom > yb) yb = b.bottom; } }
     if (!isFinite(y)) return;
@@ -918,10 +942,10 @@ export default async function play(root, game) {
     clearTimeout(camT); boardEl.classList.add("cam-on");
     if (!phoneCam()) return;
     const s = spot(P(p).pos), cl = (v) => Math.min(4, Math.max((1 - z) * 100 - 4, v));
-    cam.style.transform = `translate(${cl(50 - s.left * z)}%, ${cl(50 - s.top * z)}%) scale(${z})`;
+    camTo({ tx: cl(50 - s.left * z), ty: cl(50 - s.top * z), z });
     boardEl.classList.add("zoomed");
   }
-  function zoomOut() { cam.style.transform = ""; boardEl.classList.remove("zoomed"); camT = setTimeout(() => boardEl.classList.remove("cam-on"), 500); }
+  function zoomOut() { camTo({ tx: 0, ty: 0, z: 1 }); boardEl.classList.remove("zoomed"); camT = setTimeout(() => boardEl.classList.remove("cam-on"), 500); }
   /* ---------- passing Payday (Kevin 2026-12-07): a cash-register ticket pops up from the bottom row over the welcome
      sign, big notes fly slowly from the Payday tile into the player's badge while the cash counts up, then the
      player's chip spins twice with an evil laugh. The cash is added up front so nothing is lost if the game ends. */

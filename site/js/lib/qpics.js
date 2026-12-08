@@ -6,6 +6,7 @@
 
 import { BASE, ring, star, twinkle, T, oval, leaf, crow } from "./qpics-kit.js";
 import { D2, Q2 } from "./qpics2.js";
+import { D3, Q3 } from "./qpics3.js";
 
 const D = {
   /* ---------- examples Kevin saw (2026-12-06) ---------- */
@@ -2672,6 +2673,7 @@ export const QPICS = {
   "Who composed 'The Four Seasons'?": "seasons",
 };
 Object.assign(D, D2); Object.assign(QPICS, Q2);
+Object.assign(D, D3); Object.assign(QPICS, Q3);
 export const DRAWINGS = Object.keys(D);
 
 /** The question's own drawing as a draw({ ink, w, colors }) function, or null when it hasn't been drawn yet. */

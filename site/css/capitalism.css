@@ -1146,3 +1146,6 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 .cap-wrap.cap-land.cap-asking .cap-side > .cap-acts { margin-top: auto; }
 .cap-rolll > span { white-space: nowrap; } .cap-wrap.cap-land .cap-rolll > span, .cap-wrap.cap-stack .cap-rolll > span { letter-spacing: .1em; }
 .cap-wrap.cap-land .cap-rolll > span { font-size: 13px; } .cap-wrap.cap-land .cap-rolld svg { width: 26px; height: 26px; } .cap-wrap.cap-land .cap-acts .tg-btn.cap-rollbtn { padding: 0 16px 0 16px !important; gap: 6px; }
+/* the camera: the SVG board zooms by viewBox; only this light layer (welcome sign + pieces) is transformed */
+.cap-cam { transform: none !important; transition: none; }
+.cap-camtop { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
