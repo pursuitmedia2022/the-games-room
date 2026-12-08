@@ -83,9 +83,9 @@ ${spark(150, -100, 14)}${spark(-150, 90, 10)}</svg></div><div class="cz-back">${
 }
 
 let turn = 0;
-/** The casino picture for one question; the three looks take turns. look: "foil" | "chip" | "card" forces one. */
+/** The casino picture for one question. Kevin 2026-12-08: trivia uses gold foil only; "chip" | "card" still work if forced. */
 export function casinoArt(draw, subject, look) {
   const i = turn++;
-  const L = ["foil", "chip", "card"].includes(look) ? look : ["foil", "chip", "card"][i % 3];
+  const L = ["foil", "chip", "card"].includes(look) ? look : "foil";
   return L === "foil" ? goldFoil(draw, subject) : L === "chip" ? pokerChip(draw, subject) : blackCard(draw, Math.floor(i / 3));
 }
