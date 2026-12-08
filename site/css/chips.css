@@ -216,7 +216,7 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .cs-glass::after { content: ""; position: absolute; left: calc(-40px * var(--k)); right: calc(-40px * var(--k)); bottom: 0; height: 1px; background: rgba(212,176,122,.75); }
 .cs-arch, .cs-bars, .cs-glow { position: absolute; inset: 0; pointer-events: none; }
 .cs-arch svg, .cs-bars svg { width: 100%; height: 100%; display: block; }
-.cs-bars { bottom: 34%; clip-path: inset(0 0 0 0 round 50% 50% 0 0 / 28% 28% 0 0); opacity: .9; }
+.cs-bars { opacity: .9; }
 .cs-glow { border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: radial-gradient(ellipse 80% 70% at 50% 80%, rgba(255,220,150,.07), transparent 70%); }
 .cs-tw.lit .cs-glow { background: radial-gradient(ellipse 75% 65% at 50% 72%, rgba(255,214,140,.28), rgba(255,214,140,.05) 60%, transparent 75%); animation: cs-on 1.4s .5s both; }
 @keyframes cs-on { 0% { opacity: 0; } 25% { opacity: 1; } 32% { opacity: .2; } 55%, 100% { opacity: 1; } }

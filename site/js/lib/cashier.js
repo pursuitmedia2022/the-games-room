@@ -41,7 +41,8 @@ function pile(p, d0 = 1.6) {
 
 const ORD = (i) => ["1st", "2nd", "3rd"][i] || `${i + 1}th`;
 const ARCH = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path d="M6 400 V120 Q6 6 150 6 Q294 6 294 120 V400" fill="none" stroke="#d4b07a" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M18 400 V124 Q18 18 150 18 Q282 18 282 124 V400" fill="none" stroke="#d4b07a" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
-const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 11 }, (_, i) => `<line x1="${30 + i * 24}" x2="${30 + i * 24}" y1="0" y2="400" stroke="#d4b07a" stroke-opacity=".45" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
+// Bars drawn in the arch's own 300x400 box and clipped to its inner curve, so they never poke above it (Kevin 2026-12-08).
+const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="cs-bars-clip"><path d="M22 400 V126 Q22 22 150 22 Q278 22 278 126 V400 Z"/></clipPath></defs><g clip-path="url(#cs-bars-clip)">${Array.from({ length: 11 }, (_, i) => `<line x1="${30 + i * 24}" x2="${30 + i * 24}" y1="0" y2="264" stroke="#d4b07a" stroke-opacity=".45" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
 
 /**
  * Builds the page. ranked = players best first. score(p) gives the number shown under each window.
