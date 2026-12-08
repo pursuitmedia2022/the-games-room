@@ -624,3 +624,51 @@ html.fr-open.fr-play body .topbar { visibility: visible; position: fixed; top: 0
   .fr-rplayers .ring { width: 36px; height: 36px; }
 }
 @media (max-width: 600px) { .fr .fr-rail .c3-cap.m { display: none; } .fr .fr-rail { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Kevin 2026-12-08: the quiz games' felt bottom rail (opaque, a shade darker than the felt, gold line on top) ---------- */
+.fr-nrail { --h: clamp(104px, 12.2vh, 140px); position: fixed; left: 0; right: 0; bottom: 0; height: var(--h); z-index: 185; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 4.2vw;
+  background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.66)), var(--felt-noise), #6e1019; border-top: 1.5px solid rgba(212,176,122,.8); color: #e2c07f; }
+.fr-nrl { display: flex; gap: 3vw; align-items: center; }
+.fr-rstat { display: flex; flex-direction: column; gap: .55em; }
+.fr-rstat small { font: 700 clamp(10px, .68vw, 14px)/1 "Open Sans", sans-serif; letter-spacing: .38em; text-transform: uppercase; color: rgba(226,192,127,.72); }
+.fr-rstat b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; letter-spacing: .04em; color: #f0d9a8; }
+.fr-rstat b i { font-style: normal; opacity: .55; font-size: .7em; margin-left: .1em; }
+.fr-nrm { display: flex; align-items: center; gap: .8em; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; white-space: nowrap; }
+.fr-ricon { width: 1.6em; height: 1.6em; display: grid; place-items: center; } .fr-ricon svg { width: 100%; height: 100%; display: block; }
+.fr-rchip { width: 2.2em; height: 2.2em; } .fr-rchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.fr-nrr { display: flex; justify-content: flex-end; align-items: center; }
+.fr-nrr .fr-rplayers { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.fr-rtimer { display: flex; align-items: center; gap: 18px; }
+.fr-rtimer .bar { width: clamp(100px, 7.8vw, 160px); height: 3px; background: rgba(226,192,127,.22); border-radius: 3px; overflow: hidden; }
+.fr-rtimer .bar i { display: block; height: 100%; width: 100%; background: #e2c07f; transition: width .1s linear; }
+.fr-rtimer b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; color: #f0d9a8; min-width: 1.4em; text-align: right; }
+.fr-rtimer.low .bar i { background: #f08a7a; } .fr-rtimer.low b { color: #f08a7a; }
+.fr-nrr #fr-next.mq { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; margin: 0; }
+.fr .fr-rail { display: none; }
+.fr.fr-red .fr-in { padding-bottom: calc(clamp(104px, 12.2vh, 140px) + 20px); }
+
+/* ---------- question + reveal: the quiz games' solo layout (picture | question), answers 2x2 ---------- */
+.fr .fr-q3 { display: grid; grid-template-columns: 2fr 3fr; gap: 4vw; align-items: center; padding: 0 10vw; min-height: calc(100vh - clamp(104px, 12.2vh, 140px) - 150px); margin: 0; }
+.fr .fr-q3 .fr-media { width: auto; margin: 0; background: none; border: 0; box-shadow: none; overflow: visible; }
+.fr .fr-q3 .fr-col { min-width: 0; }
+.fr-qey { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; margin-bottom: 14px; }
+.fr .fr-q3 .fr-qt { font-size: clamp(28px, 2.4vw, 48px); line-height: 1.2; font-weight: 600; margin: 0 0 26px; }
+.fr .fr-q3 .fr-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fr .fr-q3 .fr-ans { margin: 0; font-size: clamp(16px, 1.2vw, 24px); min-height: 3.2em; }
+.fr .fr-q3 .fr-ans .r { display: none; }
+.fr-rv .fr-rva { font-size: clamp(28px, 2.4vw, 48px); font-weight: 600; line-height: 1.2; margin-bottom: 14px; }
+.fr-rvsaid { display: flex; align-items: center; gap: 12px; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; margin-bottom: 12px; }
+.fr-rvsaid i { font-style: normal; width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: .8em; letter-spacing: 0; }
+.fr-rvsaid.ok { color: #7fe0c6; } .fr-rvsaid.ok i { background: #2fbf7a; }
+.fr-rvsaid.bad { color: #f19aa8; } .fr-rvsaid.bad i { background: #e0505f; }
+.fr-rvq { color: var(--muted, #b9b2a5); font-size: clamp(15px, 1.1vw, 22px); margin-bottom: 14px; }
+.fr-rvres { font-size: clamp(16px, 1.15vw, 22px); padding-bottom: 22px; border-bottom: 1.5px solid rgba(212,176,122,.4); margin-bottom: 26px; }
+.fr-rvres b { color: #f0d9a8; }
+.fr-rvdyk p { margin: 0; font-size: clamp(16px, 1.2vw, 24px); line-height: 1.5; }
+@media (max-width: 900px), (max-height: 519px) {
+  .fr-nrail { position: relative; height: auto; min-height: 70px; margin-top: 14px; padding: 10px 16px; grid-template-columns: 1fr auto; }
+  .fr-nrail .fr-nrm { display: none; }
+  .fr .fr-q3 { display: block; padding: 0 4vw; min-height: 0; }
+  .fr .fr-q3 .fr-media { max-width: 320px; margin: 0 auto 14px; }
+  .fr.fr-red .fr-in { padding-bottom: 10px; }
+}
