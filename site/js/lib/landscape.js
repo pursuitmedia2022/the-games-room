@@ -5,6 +5,9 @@
 // Only touch screens count, so a short desktop window or the tests' browsers never see either.
 import { SIGN } from "./welcome.js";
 
+// Kevin 2026-12-08: the upright phone layouts (css/mobile.css) are all still here. To roll back to playing upright,
+// set LANDSCAPE_ONLY to false: no "turn sideways" page, and upright phones get the old portrait layouts again.
+export const LANDSCAPE_ONLY = true;
 const LAND = "(orientation: landscape) and (max-height: 500px) and (max-width: 1000px) and (pointer: coarse)";
 const UPRIGHT = "(orientation: portrait) and (max-width: 640px) and (pointer: coarse)";
 export const landQ = matchMedia(LAND);
@@ -54,7 +57,7 @@ export function landscape() {
   const root = document.documentElement;
   const paint = () => {
     root.classList.toggle("lphone", landQ.matches);
-    const up = upQ.matches;
+    const up = LANDSCAPE_ONLY && upQ.matches;
     root.classList.toggle("turn-me", up);
     if (up) turnPage();
     // Installed as an app (or in full screen on Android) the browser can hold the phone sideways by itself.
