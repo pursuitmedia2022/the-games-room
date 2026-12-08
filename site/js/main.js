@@ -23,6 +23,7 @@ import { settingsButton } from "./lib/settings.js";
 import { feedbackButton } from "./lib/feedback.js";
 import { walletBar, chargeGoes } from "./lib/wallet.js";
 import { navRail } from "./lib/navrail.js";
+import { landscape, isLandPhone } from "./lib/landscape.js";
 
 const app = document.getElementById("app");
 
@@ -172,6 +173,7 @@ logoutBtn.onclick = logOut;
 const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
 document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), settingsButton({ onLogout: logOut }), feedbackButton(), logoutBtn, closeBtn);
+landscape();
 mobileNav(document.querySelector(".topbar"));
 // Kevin 2026-12-08: the header buttons fold into the profile menu behind the player chip at the top right, beside the
 // room code and the arcade coin / poker chip totals (lib/wallet.js). The buttons stay in the DOM and do the work.
@@ -201,11 +203,11 @@ function fitLobby() {
   for (const img of g.querySelectorAll("img")) if (!img.complete && !img._fit) { img._fit = 1; img.addEventListener("load", () => requestAnimationFrame(fitLobby), { once: true }); }
   if (!g._fit) { g._fit = 1; document.fonts?.ready.then(() => requestAnimationFrame(fitLobby)); setTimeout(fitLobby, 900); }
   g.style.zoom = "";
-  if (innerWidth < 901 || innerHeight < 561) return;
+  if ((innerWidth < 901 || innerHeight < 561) && !isLandPhone()) return;
   for (let i = 0; i < 3; i++) {
     const z = parseFloat(g.style.zoom) || 1, r = g.getBoundingClientRect();
     // Lobbies keep the bottom clear for the phone chips once a room is open.
-    const foot = g.classList.contains("lobby3") ? (party.room ? innerHeight * 0.062 + innerWidth * 0.083 + 12 : 24) : 24;
+    const foot = isLandPhone() ? 0 : g.classList.contains("lobby3") ? (party.room ? innerHeight * 0.062 + innerWidth * 0.083 + 12 : 24) : 24;
     const room = innerHeight - foot - r.top;
     if (r.height <= room + 1) break;
     g.style.zoom = Math.max(0.5, (z * room) / r.height).toFixed(3);

@@ -16,6 +16,7 @@ import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg } from "../lib/chips.js";
+import { AVATAR_BY_ID } from "../data/avatars.js";
 import { RESTART_SVG } from "../lib/ui.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
@@ -59,6 +60,8 @@ const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 const catById = (id) => CATS.find((c) => c.id === id) || CATS[0];
 const tokenAt = (p) => (TOKEN_BY_ID[p.tok] ? p.tok : TOKENS[p.color % TOKENS.length].id);
 const tokenSvg = (id) => (TOKEN_BY_ID[id] || TOKENS[0]).s;
+// Kevin 2026-12-08: Final Reel uses the same player chips as every other game (colour chip + party avatar; avatar ids = old token ids)
+const pchipSvg = (colorIdx, id) => playerChipSvg(COLORS[colorIdx % COLORS.length].c, id);
 const polar = (r, a) => { const t = (a - 90) * Math.PI / 180; return { x: 500 + r * Math.cos(t), y: 500 + r * Math.sin(t) }; };
 const icon = (id, fg, bg) => `<svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(id, fg, bg)}</svg>`;
 function arc(cx, cy, R, r, a0, a1) {
@@ -239,7 +242,7 @@ export default function play(root, game) {
       (showMenu ? `<button type="button" class="fr-x" data-a="menu" aria-label="Players and options" title="Players and options" data-f>${ICON.menu}</button>` : "") +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -250,7 +253,7 @@ export default function play(root, game) {
     t.innerHTML = html; t.className = "fr-toast on";
     clearTimeout(toastT); toastT = setTimeout(() => { t.className = "fr-toast"; }, 1800);
   }
-  const avatar = (p) => `<div class="fr-av fr-tokav" style="background:${COLORS[p.color % COLORS.length].c}">${tokenSvg(tokenAt(p))}</div>`;
+  const avatar = (p) => `<div class="fr-av fr-tokav fr-chipav">${pchipSvg(p.color, tokenAt(p))}</div>`;
   function seg(key, opts, cur) {
     return '<div class="fr-seg" role="group">' + opts.map(([v, label]) =>
       `<button type="button" data-f data-a="opt" data-k="${key}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${esc(label)}</button>`).join("") + "</div>";
@@ -308,7 +311,7 @@ export default function play(root, game) {
     if (UI.edit >= 0) {
       const i = UI.edit, p = S.players[i], kid = !!p.kid;
       pl += `<div class="fr-plist"><div class="fr-prow editing" data-row="${i}">` +
-        `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${tokenSvg(tokenAt(p))}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
+        `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${pchipSvg(p.color, tokenAt(p))}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
         `<div class="pn ped"><input class="fr-name" data-f data-i="${i}" maxlength="14" value="${esc(p.name)}" aria-label="Player ${i + 1} name" autocomplete="off" spellcheck="false"${S.phones ? " readonly" : ""}>` +
         `<div class="fr-seg fr-kid" role="group"><button type="button" data-f data-a="kid" data-i="${i}" data-v="0" class="${kid ? "" : "on"}">Adult</button><button type="button" data-f data-a="kid" data-i="${i}" data-v="1" class="${kid ? "on" : ""}">Child</button></div></div>` +
         `<div class="acts">${S.players.length > 1 && !S.phones ? `<button type="button" class="fr-ib rm" data-f data-a="rm" data-i="${i}" aria-label="Remove player" title="Remove player">${ICON.x}</button>` : ""}` +
@@ -335,7 +338,7 @@ export default function play(root, game) {
     for (const t of TOKENS) {
       const who = taken[t.id];
       h += `<button type="button" class="fr-pick${tokenAt(S.players[i]) === t.id ? " on" : ""}" data-f data-a="pickTok" data-i="${i}" data-t="${t.id}"${who ? " disabled" : ""}>` +
-        `<span class="ti">${t.s}</span><span class="tn">${esc(t.n)}</span>${t.f ? `<span class="tf">${esc(t.f)}</span>` : ""}${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
+        `<span class="ti">${pchipSvg(S.players[i].color, t.id)}</span><span class="tn">${esc((AVATAR_BY_ID[t.id] || t).n)}</span>${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
     }
     h += '</div><div style="margin-top:22px"><button type="button" class="fr-btn ghost" data-f data-a="pickBack">Back</button></div>';
     UI.screen = "picker";
@@ -344,14 +347,24 @@ export default function play(root, game) {
   }
 
   /* Board */
+  // the player's colour chip with their actual board piece in the middle, so the badge matches the token on the board
+  const pieceChip = (p) => pchipSvg(p.color, tokenAt(p));
+  // an ivory die for the right end of the Roll button (same face as Capitalism's roll button)
+  const ivoryDie = (n) => {
+    const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
+    return `<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#f1e9d6"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#000"/>`).join("")}</svg>`;
+  };
   function scoreboard() {
-    let h = `<div class="fr-score"><div class="fr-eyebrow" style="margin-bottom:10px">Round ${G.round}</div>`;
+    // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
+    const two = G.players.length > 6;
+    let h = `<div class="fr-score${two ? " two" : ""}"><div class="fr-eyebrow">Round ${G.round}</div><div class="fr-plrs">`;
     G.players.forEach((p, i) => {
       const n = countPieces(p);
-      h += `<div class="fr-srow${i === G.turn ? " turn" : ""}">${avatar(p)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="pts">` +
-        (i === G.turn ? "Your turn · " : "") + (n >= needed() ? "Final question" : `${n} of ${needed()}`) + `</div></div><div class="fr-ring">${ringSvg(p.pieces)}</div></div>`;
+      h += `<div class="who fr-who${i === G.turn ? " in" : ""}"><span class="pchip" aria-hidden="true">${pieceChip(p)}</span>` +
+        `<span class="fr-wtx"><span class="nm">${esc(p.name)}</span><span class="fr-wpts">` +
+        (i === G.turn ? "Your turn · " : "") + (n >= needed() ? "Final question" : `${n} of ${needed()}`) + `</span></span><span class="fr-ring">${ringSvg(p.pieces)}</span></div>`;
     });
-    return h + "</div>";
+    return h + "</div></div>";
   }
   const missingNames = (p) => CATS.filter((c) => !p.pieces[c.id]).map((c) => c.short);
   function placeTokens(animIdx, animPos) {
@@ -380,23 +393,24 @@ export default function play(root, game) {
     UI.screen = "board";
     UI.bstate = UI.bstate === "choose" && G.roll ? "choose" : "roll";
     const p = G.players[G.turn], full = countPieces(p) >= needed(), col = COLORS[p.color % COLORS.length].c;
-    const toks = G.players.map((q, i) => `<div class="fr-btok" id="fr-bt-${i}" title="${esc(q.name)}">${tokenSvg(tokenAt(q))}</div>`).join("");
-    let h = `<div class="fr-board">${scoreboard()}<div class="fr-stage">`;
+    const toks = G.players.map((q, i) => `<div class="fr-btok" id="fr-bt-${i}" title="${esc(q.name)}">${pchipSvg(q.color, tokenAt(q))}</div>`).join("");
+    let h = `<div class="fr-board"><div class="fr-left">${scoreboard()}<div class="fr-ctrl" id="fr-ctrl"></div></div><div class="fr-stage">`;
     h += `<div class="fr-bwrap"><div class="fr-bsq">${boardSvg()}<div class="fr-btoks" id="fr-btoks">${toks}</div>`;
     h += `<div class="fr-bhub"><div class="fr-eyebrow" style="color:${col}">${esc(p.name)}'s turn</div>${dieHtml(G.lastDie || 5)}<div class="fr-hubmsg" id="fr-hubmsg">` +
       (full ? "Reel full! Land on any big icon space for the final question" : (needed() < CATS.length ? `Need any ${needed() - countPieces(p)} of: ` : "Need: ") + esc(missingNames(p).join(" · "))) + "</div></div>";
-    h += '</div></div><div class="fr-ctrl" id="fr-ctrl"></div></div></div>';
+    h += '</div></div></div></div>';
     paint(shell(game.name, h));
     placeTokens(-1, 0);
     fillHoles();
     renderCtrl();
   }
   function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
-  function dirButton(i, d) {
+  // Kevin 2026-12-08: no arrows; each way button starts with that space's subject poker chip, or an ivory die on Roll again
+  const wayChip = (c, id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(id, "#111", c)}</g></svg>`;
+  function dirButton(i) {
     const sp = SPACES[i], col = sp.t === "roll" ? "#f4f1ea" : CATS[sp.c].color;
-    const ic = sp.t === "piece" ? `<span class="ic">${icon(CATS[sp.c].id, "#111", col)}</span>` : "";
-    const lb = `<span class="lb">${esc(spaceLabel(i))}</span>`;
-    return `<button type="button" class="fr-btn ghost fr-dir fill" style="background:${col}" data-f data-a="go" data-i="${i}">` + (d < 0 ? dirIcon(-1) + ic + lb : ic + lb + dirIcon(1)) + "</button>";
+    const ic = `<span class="fr-wayi" aria-hidden="true">${sp.t === "roll" ? ivoryDie(5) : wayChip(col, CATS[sp.c].id)}</span>`;
+    return `<button type="button" class="fr-btn fr-dir fr-way" style="--c:${col}" data-f data-a="go" data-i="${i}">${ic}<span class="lb">${esc(spaceLabel(i))}</span></button>`;
   }
   function hl(i) { const e = $("#fr-sp-" + i); if (e) e.classList.add("hl"); }
   function clearHl() { el.querySelectorAll(".fr-bsvg .hl").forEach((e) => e.classList.remove("hl")); }
@@ -418,7 +432,7 @@ export default function play(root, game) {
       }
     } else if (UI.bstate === "roll") {
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} is rolling…</div>`; cpuLater(roll, 1200); return; }
-      c.innerHTML = `<button type="button" class="fr-btn" data-f data-a="roll" id="fr-roll">${ICON.die}Roll the dice</button>` +
+      c.innerHTML = `<button type="button" class="fr-btn mq fr-rollbtn" data-f data-a="roll" id="fr-roll"><span>Roll the dice</span><span class="fr-rolld" aria-hidden="true">${ivoryDie(5)}</span></button>` +
         (p.remote ? `<div class="fr-phone">${esc(p.name)} can roll on their phone.</div>` : "");
       focusFirst("#fr-roll");
       if (p.remote) {
@@ -496,7 +510,7 @@ export default function play(root, game) {
     h += '</div><div id="fr-after"></div>';
     if (G.opts.timer) h += '<div class="fr-timer" id="fr-timer"><i></i></div>';
     h += `<div class="fr-foot"><div class="fr-who">${avatar(p)}${esc(p.name)}${isCpu(p) && !Q.done ? " is thinking…" : " answering"}</div><span id="fr-left"></span></div></div></div>`;
-    h += `<div class="fr-qwho"><span class="fr-picon">${tokenSvg(tokenAt(p))}</span><div><div class="fr-eyebrow">${isCpu(p) && !Q.done ? "Thinking…" : p.remote ? "Answer on your phone" : "Answering"}</div><b>${esc(p.name)}</b></div></div>`;
+    h += `<div class="fr-qwho"><span class="fr-picon">${pchipSvg(p.color, tokenAt(p))}</span><div><div class="fr-eyebrow">${isCpu(p) && !Q.done ? "Thinking…" : p.remote ? "Answer on your phone" : "Answering"}</div><b>${esc(p.name)}</b></div></div>`;
     paint(shell(game.name, h));
     phoneCancel();
     if (isCpu(p) && !Q.done) { $(".fr-q").classList.add("fr-cpu"); cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }

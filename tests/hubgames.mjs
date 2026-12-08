@@ -63,7 +63,7 @@ await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
-await tv.locator(".room-btn").click();
+await tv.locator(".room-btn").evaluate((b) => b.click()); // the header pill is hidden behind the felt rails now
 await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
 const closeRoom = tv.getByRole("button", { name: "Close room" });
 if (await closeRoom.isVisible()) await closeRoom.click();
