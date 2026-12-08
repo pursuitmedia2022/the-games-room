@@ -238,31 +238,11 @@ export default function play(root, game) {
 
   /* ---------- rendering ---------- */
   function shell(crumb, inner) {
-    const play = G && (UI.screen === "board" || UI.screen === "question");
     // Kevin 2026-12-08: in play Final Reel uses the app's own top bar (back chevron, game name, your chip) and the table
     // rail along the bottom like the other board games: round on the left, whose turn in the middle, Players on the right
-    const rail = ""; // Kevin 2026-12-08: no bottom rail; the top bar + chip menu (like Capitalism) is the menu
     return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
-      `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>${rail}`;
+      `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  // Kevin 2026-12-08: the same felt bottom rail as the quiz games: stats on the left (small label over a big number),
-  // whose turn / the subject in the middle, and on the right the Players button (board), the timer line or the Next bar
-  function railHtml() {
-    const p = G.players[G.turn], n = countPieces(p);
-    const stat = (k, v) => `<span class="fr-rstat"><small>${k}</small><b>${v}</b></span>`;
-    return `<div class="fr-nrail"><div class="fr-nrl">${stat("Round", G.round)}${stat("Pieces", `${n}<i>/${needed()}</i>`)}</div>` +
-      `<div class="fr-nrm" id="fr-railm">${railMidHtml()}</div><div class="fr-nrr" id="fr-railr">${railRightHtml()}</div></div>`;
-  }
-  function railMidHtml() {
-    const p = G.players[G.turn];
-    if (UI.screen === "question" && UI.q) { const cat = catById(UI.q.cat); return `<span class="fr-ricon">${icon(cat.id, "#e2c07f", "transparent")}</span>${esc(cat.name)}`; }
-    return `<span class="fr-rchip">${pchipSvg(p.color, tokenAt(p))}</span>${esc(p.name)}'s turn`;
-  }
-  function railRightHtml() {
-    if (UI.screen === "question") return G.opts.timer ? '<div class="fr-rtimer" id="fr-timer"><span class="bar"><i></i></span><b id="fr-left"></b></div>' : "";
-    return `<button type="button" class="fr-rplayers" data-a="menu" data-f aria-label="Players and options" title="Players and options"><span class="ring">${ICON.people}</span>Players</button>`;
-  }
-  function railMid() { const m = $("#fr-railm"); if (m) m.innerHTML = railMidHtml(); }
   function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", UI.screen === "board" || UI.screen === "question"); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
