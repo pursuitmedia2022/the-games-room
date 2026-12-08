@@ -346,6 +346,11 @@ export default function play(root, game) {
   /* Board */
   // the player's colour chip with their actual board piece in the middle, so the badge matches the token on the board
   const pieceChip = (p) => chipSvg(COLORS[p.color % COLORS.length].c, tokenSvg(tokenAt(p)).replace("<svg ", '<svg x="21" y="21" width="58" height="58" '));
+  // an ivory die for the right end of the Roll button (same face as Capitalism's roll button)
+  const ivoryDie = (n) => {
+    const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
+    return `<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#f1e9d6"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#000"/>`).join("")}</svg>`;
+  };
   function scoreboard() {
     // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
     const two = G.players.length > 6;
@@ -386,11 +391,11 @@ export default function play(root, game) {
     UI.bstate = UI.bstate === "choose" && G.roll ? "choose" : "roll";
     const p = G.players[G.turn], full = countPieces(p) >= needed(), col = COLORS[p.color % COLORS.length].c;
     const toks = G.players.map((q, i) => `<div class="fr-btok" id="fr-bt-${i}" title="${esc(q.name)}">${tokenSvg(tokenAt(q))}</div>`).join("");
-    let h = `<div class="fr-board">${scoreboard()}<div class="fr-stage">`;
+    let h = `<div class="fr-board"><div class="fr-left">${scoreboard()}<div class="fr-ctrl" id="fr-ctrl"></div></div><div class="fr-stage">`;
     h += `<div class="fr-bwrap"><div class="fr-bsq">${boardSvg()}<div class="fr-btoks" id="fr-btoks">${toks}</div>`;
     h += `<div class="fr-bhub"><div class="fr-eyebrow" style="color:${col}">${esc(p.name)}'s turn</div>${dieHtml(G.lastDie || 5)}<div class="fr-hubmsg" id="fr-hubmsg">` +
       (full ? "Reel full! Land on any big icon space for the final question" : (needed() < CATS.length ? `Need any ${needed() - countPieces(p)} of: ` : "Need: ") + esc(missingNames(p).join(" · "))) + "</div></div>";
-    h += '</div></div><div class="fr-ctrl" id="fr-ctrl"></div></div></div>';
+    h += '</div></div></div></div>';
     paint(shell(game.name, h));
     placeTokens(-1, 0);
     fillHoles();
@@ -423,7 +428,7 @@ export default function play(root, game) {
       }
     } else if (UI.bstate === "roll") {
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} is rolling…</div>`; cpuLater(roll, 1200); return; }
-      c.innerHTML = `<button type="button" class="fr-btn mq" data-f data-a="roll" id="fr-roll">Roll the dice</button>` +
+      c.innerHTML = `<button type="button" class="fr-btn mq fr-rollbtn" data-f data-a="roll" id="fr-roll"><span>Roll the dice</span><span class="fr-rolld" aria-hidden="true">${ivoryDie(5)}</span></button>` +
         (p.remote ? `<div class="fr-phone">${esc(p.name)} can roll on their phone.</div>` : "");
       focusFirst("#fr-roll");
       if (p.remote) {

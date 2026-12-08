@@ -548,6 +548,21 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 @media (min-width: 901px) and (orientation: landscape) {
   .fr.fr-red .fr-in { max-width: none; padding-left: 5vw; padding-right: 5vw; }
   .fr.fr-red .fr-score { margin-right: 4vw; }
-  .fr.fr-red .fr-stage { flex: 0 1 calc(100vh - 290px); margin-left: auto; }
+  .fr.fr-red .fr-stage { flex: 0 1 calc(100vh - 160px); margin-left: auto; }
+  .fr.fr-red .fr-bwrap, html.tv .fr.fr-red .fr-bwrap { max-width: calc(100vh - 160px); }
+  .fr.fr-red .fr-stage > .fr-ctrl:empty { display: none; }
 }
 .fr #fr-roll.mq { font-size: 1.05rem; }
+/* Kevin 2026-12-08: the Roll / which-way buttons sit under the player badges with room above them; the Roll bar has its
+   label on the left and a die on the right, like Capitalism's roll button */
+.fr-left { flex: 0 0 auto; display: flex; flex-direction: column; }
+.fr-left .fr-score { margin-right: 0; }
+.fr.fr-red .fr-left { margin-right: 4vw; }
+.fr-left .fr-ctrl { justify-content: flex-start; margin-top: 56px; min-height: 0; font-size: clamp(14px, 1vw, 19px); }
+.fr-left .fr-ctrl { gap: 12px; }
+.fr-left .fr-ctrl .fr-btn { margin: 0; }
+.fr #fr-roll.fr-rollbtn { width: 100%; max-width: 21em; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: .55em .7em .55em 2em; font-size: 1.05em; margin: 0; }
+.fr-rolld { display: flex; flex: none; }
+.fr-rolld svg { width: 2.1em; height: 2.1em; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); transform: rotate(-8deg); }
+.fr-left .fr-rolled { text-align: left; }
+@media (max-width: 900px) { .fr-left .fr-ctrl { margin: 14px 0 18px; justify-content: center; } }
