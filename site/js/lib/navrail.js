@@ -13,6 +13,7 @@ import { profile, loadProfile } from "./profile.js";
 import { openSettings } from "./settings.js";
 import { tableDeco } from "./table.js";
 import { wallet, COIN_ICON, CHIP_ICON } from "./wallet.js";
+import { landQ } from "./landscape.js";
 
 const phoneQ = matchMedia("(max-width: 640px)");
 // The quiz games keep the phone tab rail in play; board/card/party-table games have their own bottom layouts.
@@ -77,8 +78,16 @@ export function navRail({ topbar, actions, onLogout }) {
   if (actions.room) phBtns.append(btn("nb-room", "Phones", svgOf(actions.room.querySelector(".room-btn")), () => actions.room.querySelector(".room-btn")?.click()));
   const sound2 = actions.sound && btn("nb-sound", "Sound", svgOf(actions.sound), (b) => { actions.sound.click(); paintSound(b); paintSound(); });
   if (sound2) phBtns.append(sound2);
-  phBtns.append(btn("nb-menu", "Menu", BURGER, () => document.querySelector(".wb-me")?.click()));
-  bar.append(me, tots, h("span", { class: "nb-sp" }), tvBtns, phBtns);
+  const menuBtn = btn("nb-menu", "Menu", BURGER, () => {
+    document.querySelector(".wb-me")?.click();
+    // Sideways phones: the fold-out menu opens beside the side rail, not under the (hidden) header chip.
+    const m = landQ.matches && document.querySelector(".wmenu.wm-drop");
+    if (m) { const r = menuBtn.getBoundingClientRect(); Object.assign(m.style, { left: `${Math.round(r.right + 12)}px`, right: "auto", top: "8px" }); }
+  });
+  phBtns.append(menuBtn);
+  // Sideways phones (concept B): the back link sits at the top of the side rail.
+  const back = close && btn("nb-back", "Back", CHEV, () => close.click());
+  bar.append(...[back, me, tots, h("span", { class: "nb-sp" }), tvBtns, phBtns].filter(Boolean));
   body.append(bar);
 
   const paint = () => {
@@ -91,7 +100,15 @@ export function navRail({ topbar, actions, onLogout }) {
     if (cast) cast.hidden = !!actions.cast.hidden;
     if (fs) { fs.hidden = !!actions.fs.hidden; fs.querySelector(".nb-ic").innerHTML = svgOf(actions.fs); fs.querySelector(".nb-l").textContent = actions.fs.getAttribute("aria-label") || "Full screen"; fs.setAttribute("aria-label", fs.querySelector(".nb-l").textContent); }
     paintSound(); paintSound(sound2);
+    const rb = bar.querySelector(".nb-room");
+    if (rb) {
+      const code = actions.room.querySelector(".room-btn.live .code")?.textContent || "";
+      rb.classList.toggle("live", !!code);
+      rb.querySelector(".nb-l").textContent = code || "Phones";
+      rb.setAttribute("aria-label", code ? `Room ${code}` : "Play on phones");
+    }
   };
+  if (actions.room) new MutationObserver(paint).observe(actions.room, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
   window.addEventListener("gamesroom:wallet", paint);
   window.addEventListener("gamesroom:profile", paint);
   for (const b of [actions.sound, actions.fs, actions.cast]) if (b) new MutationObserver(paint).observe(b, { attributes: true, attributeFilter: ["aria-pressed", "aria-label", "hidden"] });
@@ -108,10 +125,14 @@ export function navRail({ topbar, actions, onLogout }) {
     const trivia = TRIVIA.has(id);
     c.toggle("nr-menu", menu);
     c.toggle("nr-tab", phone && (menu || (c.contains("ingame") && trivia)));
+    // Sideways phones: one side rail on every screen (css/landscape.css); no top or bottom rail.
+    const side = landQ.matches;
+    c.toggle("nr-side", side);
+    c.toggle("nr-in", side && (c.contains("ingame") || c.contains("hubpage")));
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
     const under = !phone && game && c.contains("has-rail") && !c.contains("tablegame") && TRIVIA.has(id);
     c.toggle("nr-under", under);
-    bot.hidden = !(menu || under || c.contains("nr-tab"));
+    bot.hidden = side || !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.
     const W = innerWidth, R = 40, y0 = 48; // y0 = where the flat rail edge sits inside .nr-bot (see navrail.css)
     const key = [W, menu && !phone].join();
@@ -134,5 +155,6 @@ export function navRail({ topbar, actions, onLogout }) {
   window.addEventListener("hashchange", layout);
   window.addEventListener("resize", () => { shape = ""; layout(); });
   phoneQ.addEventListener?.("change", () => { shape = ""; layout(); });
+  landQ.addEventListener?.("change", () => { shape = ""; layout(); });
   layout();
 }

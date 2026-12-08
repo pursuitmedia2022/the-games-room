@@ -1,0 +1,190 @@
+/* Phones play sideways (Kevin 2026-12-08, landscape concept "B, side rail"). js/lib/landscape.js sets html.lphone on a
+   sideways phone and html.turn-me on an upright one. Everything here hangs off those two classes. */
+:root { --side: calc(70px + env(safe-area-inset-left)); }
+
+/* ---------- held upright: "turn your phone sideways" ---------- */
+.turn-page { display: none; }
+html.turn-me .turn-page { display: grid; position: fixed; inset: 0; z-index: 2000; place-items: center; overflow-y: auto; padding: 28px 26px calc(28px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d6e47 0%, #0e4429 45%, #031b0f 100%); background-color: #06301b; }
+html.turn-me body { overflow: hidden; }
+.turn-in { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; max-width: 340px; }
+.turn-sign { width: min(68vw, 270px); margin-bottom: 4px; }
+.turn-ph { width: 150px; height: 150px; }
+.turn-ph .ghost { opacity: .3; }
+.turn-ph .spin { transform-origin: 100px 100px; animation: turn-spin 2.6s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes turn-spin { 0%, 18% { transform: rotate(0); } 55%, 82% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+.turn-t { margin: 0; font: 700 17px/1.6 "Open Sans", Arial, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; }
+.turn-p { margin: 0; font-size: 15px; line-height: 1.5; color: rgba(247,243,234,.86); }
+.turn-box { margin-top: 10px; padding: 16px 18px 18px; border-radius: 16px; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px rgba(226,192,127,.35);
+  font-size: 14px; line-height: 1.5; color: rgba(247,243,234,.86); }
+.turn-box b { color: #f3d899; }
+.turn-join { display: flex; width: max-content; margin: 14px auto 0; align-items: center; height: 46px; padding: 0 26px; border-radius: 99px; text-decoration: none;
+  background: linear-gradient(#55542f, #2b2b18); box-shadow: inset 0 0 0 2px #c9a35c, 0 4px 10px rgba(0,0,0,.5); color: #f4f1ea; font: 700 13px/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; }
+
+/* ---------- sideways: the side rail ---------- */
+html.lphone body.has-navrail .nbar { display: flex; top: 0; bottom: 0; left: 0; right: auto; width: var(--side); height: auto; flex-direction: column; align-items: center; gap: 0;
+  padding: 6px 0 calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--felt-noise), #0b3a24; box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 4px 0 14px rgba(0,0,0,.35); }
+html.lphone body.set-open .nbar, html.lphone.fr-open .nbar { display: none !important; }
+html.lphone .nr-top, html.lphone .nr-bot { display: none !important; }
+html.lphone .nbar .nb-tv { display: none; }
+html.lphone .nbar .nb-ph { display: contents; }
+html.lphone .nbar .nb-back { order: 0; display: none; }
+html.lphone body.nr-in .nbar .nb-back { display: flex; }
+html.lphone .nbar .nb-room { order: 1; } html.lphone .nbar .nb-sound { order: 2; } html.lphone .nbar .nb-menu { order: 3; }
+html.lphone .nbar .nb-sp { order: 4; display: block; flex: 1; }
+html.lphone .nbar .nb-tots { order: 5; flex-direction: column; align-items: center; gap: 3px; margin-bottom: 6px; }
+html.lphone .nbar .nb-me { order: 6; width: 42px; height: 42px; }
+html.lphone .nbar .nb-tot { font-size: 12px; letter-spacing: .02em; gap: 4px; }
+html.lphone .nbar .nb-tot svg { width: 15px; height: 15px; }
+html.lphone .nbar .nb-btn { min-width: 56px; min-height: 48px; padding: 4px 0; gap: 4px; justify-content: center; font-size: 9px; letter-spacing: .16em; }
+html.lphone .nbar .nb-ic { width: 22px; height: 22px; }
+html.lphone .nbar .nb-room.live .nb-l { font-size: 13px; letter-spacing: .14em; color: #f4f1ea; }
+/* In a game the room code and sound stay in the menu; the rail keeps Back, Menu, totals and your chip. */
+html.lphone body.ingame:not(.globby) .nbar .nb-room, html.lphone body.ingame:not(.globby) .nbar .nb-sound { display: none; }
+
+/* The header is out of sight (its buttons still work, and its room pop-up still shows); the felt plaques and chips go. */
+html.lphone body.has-navrail .topbar { position: fixed; top: 0; left: 0; right: 0; height: 0; min-height: 0; padding: 0; overflow: visible; z-index: 480; }
+html.lphone body.has-navrail .topbar > *, html.lphone body.has-navrail .topbar .top-actions > * { visibility: hidden; }
+html.lphone body.has-navrail .topbar .room-pop { visibility: visible; position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+html.lphone body.has-navrail.set-open .topbar { height: auto; }
+html.lphone body.has-navrail.set-open .topbar > * { visibility: visible; }
+html.lphone .felt-deco .jplaque, html.lphone .felt-deco .pchip, html.lphone .felt-deco .pc-row { display: none !important; }
+/* The fold-out menu opens beside the rail (lib/navrail.js places it) and fits the short screen. */
+html.lphone .wm-drop { max-height: calc(100vh - 16px); overflow-y: auto; width: 300px; }
+html.lphone .wm-drop .wm-name { padding: 4px 14px 10px; }
+html.lphone .wm-drop .wm-row { padding: 10px 22px; }
+
+/* Everything on the page sits to the right of the rail. */
+html.lphone body.has-navrail { padding-left: var(--side); }
+html.lphone body.has-navrail main { max-width: none; width: auto; }
+html.lphone body.has-navrail .felt-deco { left: var(--side); }
+
+/* ---------- menus: welcome sign / hub logo on top, one row of cards, caption under ---------- */
+html.lphone body.has-navrail.nr-menu main { padding: 0 0 0; }
+html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { transform: none; min-height: 100vh; justify-content: center; }
+html.lphone .table-home { --cw: min(13.5vw, 29vh); }
+html.lphone .table-home .home-sign { width: min(26vw, 27vh * 1.52); margin: 6px auto 0; }
+html.lphone .table-home .deal { flex-wrap: nowrap; gap: 3vw; margin: 0; padding: 14px 0 6px; max-width: none; overflow: visible; }
+html.lphone .table-hub { --cw: min(13vw, 28vh); }
+html.lphone .table-hub .hub-logo { width: min(24vw, 34vh); margin: 4px auto -10px; }
+html.lphone .table-hub .deal { gap: 2vw; padding: 26px 3vw 18px; margin: 0; }
+html.lphone .tcap { margin: 4px 0 0; padding: 0 12px; min-height: 0; }
+html.lphone .tcap .c { flex-wrap: nowrap; gap: 10px; font-size: 15px; letter-spacing: .26em; }
+html.lphone .tcap .c .t { flex: none; }
+html.lphone .tcap .pbadge { font-size: 12px; padding: 3px 9px; }
+html.lphone .tcap .d, html.lphone .tcap .hint { display: none; }
+html.lphone .felt-deco .tprint, html.lphone .felt-deco .tname { display: none; }
+
+/* ---------- lobbies: the TV's three equal columns, tightened to fit one short screen (main.js fitLobby zooms the rest) ---------- */
+html.lphone body.globby main { padding: 0; }
+html.lphone body.globby .game-head { display: none; }
+html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; align-items: stretch;
+  gap: 0 10px; min-height: 0; margin: 0; padding: 10px 12px 10px 12px; }
+html.lphone .globby .lbox, html.lphone .lobby3 .lbox { padding: 14px 14px 16px; gap: 10px; border-radius: 14px; }
+html.lphone .globby .lhead { grid-column: 1; grid-row: 1; grid-template-columns: 1fr; grid-template-rows: none; align-content: start; gap: 10px; }
+html.lphone .globby .lhead .intro-logo, html.lphone .globby .lhead .intro-title { grid-row: auto; justify-self: center; width: min(19vw, 30vh); max-width: none; order: 0; }
+html.lphone .globby .lhead .lead { grid-column: auto; order: 1; font-size: 13px; line-height: 1.45; }
+html.lphone .globby .lhead .htp { grid-column: auto; order: 2; }
+html.lphone .globby .lsub { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 10px; }
+html.lphone .globby .lsub .btn-row, html.lphone .globby .subject-row + .btn-row, html.lphone .globby .lsub .fr-opts + .btn-row { margin-top: auto; padding-top: 12px; display: flex; justify-content: center; gap: 12px; }
+html.lphone .globby .lside { grid-column: 3; grid-row: 1; align-self: stretch; }
+html.lphone .globby .subject-row { flex-wrap: wrap; justify-content: flex-start; gap: 6px 0; margin: 4px 0 0; }
+html.lphone .globby .subj-pick { flex: 0 0 25%; width: 25%; gap: 5px; padding-top: 4px; }
+html.lphone .globby .subj-pick .schip-art svg { width: 44px; height: 44px; }
+html.lphone .globby .subj-pick[aria-pressed="true"] .schip-art svg { transform: translateY(-3px) scale(1.12); }
+html.lphone .globby .schip-name { font-size: 9px; letter-spacing: .04em; }
+html.lphone .globby .lbl, html.lphone .lfacts { font-size: 11px; letter-spacing: .22em; }
+html.lphone .lobby-start { padding: 13px 26px; font-size: 13px; letter-spacing: .26em; }
+html.lphone .lobby-howto { font-size: 13px; }
+html.lphone .globby .chip, html.lphone .globby .opt { font-size: 13px; }
+html.lphone .fr-lobby .fr-opts { grid-template-columns: 1fr; gap: 10px; }
+html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { min-height: 100vh; box-sizing: border-box; }
+html.lphone .globby .lhead .intro-logo, html.lphone .globby .lhead .intro-title { width: min(22vw, 36vh); }
+html.lphone .globby .lside, html.lphone .globby .lside p, html.lphone .globby .hiscores { font-size: 13px; }
+
+/* ---------- quiz games: picture | question + answers 2x2 | leaders, on one screen ---------- */
+html.lphone body.ingame:not(.globby) main { padding: 8px 14px 8px 16px; }
+html.lphone body.ingame main:has(.q3) { max-width: none; }
+html.lphone .has-art.q3 { display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(0, 20fr); column-gap: 14px; align-content: center; align-items: center; min-height: calc(100vh - 70px); }
+html.lphone .has-art.q3.q-solo, html.lphone body.has-ladder .has-art.q3:not(:has(> .q-side)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+html.lphone .has-art.q3 > * { grid-column: 2; }
+html.lphone .has-art.q3.q-solo > *, html.lphone body.has-ladder .has-art.q3:not(:has(> .q-side)) > * { grid-column: 2; }
+html.lphone .has-art.q3 > .q-art { grid-column: 1; grid-row: 1 / span 40; align-self: center; width: 100%; margin: 0; }
+html.lphone .has-art.q3 > .q-side { grid-column: 3; grid-row: 1 / span 40; align-self: center; width: 100%; display: block; margin: 0; }
+html.lphone .has-art > .answers:not(.big) { grid-template-columns: 1fr 1fr; gap: 8px; }
+html.lphone .has-art .question { font-size: clamp(16px, 2.3vw, 20px); line-height: 1.25; margin: 0 0 12px; }
+html.lphone .has-art .meta { font-size: 10px; margin-bottom: 4px; }
+html.lphone .has-art .answer { min-height: 44px; padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
+
+/* Score pills sit in the side rail under Back and Menu (concept B); the timer is a thin gold line along the top edge. */
+html.lphone body.ingame .game-head { margin: 0; min-height: 0; height: 0; }
+html.lphone body.ingame .game-head h2 { display: none; }
+html.lphone body.ingame .game-head .hud { position: fixed; left: 0; top: 104px; width: var(--side); padding-left: env(safe-area-inset-left); z-index: 475;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+html.lphone body.ingame .game-head .hud .pill { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; width: 58px; padding: 4px 2px; border: 0; border-radius: 10px;
+  background: rgba(0,0,0,.25); box-shadow: none; }
+html.lphone body.ingame .game-head .hud .pill small { font-size: 8px; letter-spacing: .14em; }
+html.lphone body.ingame .game-head .hud .pill b { font-size: 13px; line-height: 1.15; text-align: center; }
+html.lphone body.ingame .panel > .timer, html.lphone body.ingame main .timer { position: fixed; top: 0; left: var(--side); right: 0; height: 3px; margin: 0; border-radius: 0; z-index: 6; }
+html.lphone .has-art.q3 { min-height: calc(100vh - 26px); }
+html.lphone body.ingame .panel { padding: 0; border: 0; background: none; box-shadow: none; }
+/* The Ladder's rungs column, squeezed to the short screen */
+html.lphone .q-side .q-side-l { font-size: 10px; margin: 0 0 6px; }
+html.lphone .q-side .rungs { gap: 3px; }
+html.lphone .q-side .rungs li { height: 27px; font-size: 12px; }
+html.lphone, html.lphone body { overflow-x: hidden; }
+/* The classic games' own bottom caption rail starts beside the side rail */
+html.lphone .c3-rail { left: var(--side); right: 0; height: 34px; padding: 0 18px; background: linear-gradient(rgba(4,22,13,0), rgba(4,22,13,.85) 45%); }
+html.lphone .c3-rail .c3-line { display: none; }
+html.lphone .c3-cap { font-size: 11px; letter-spacing: .2em; gap: 8px; }
+html.lphone .c3-cap .die { width: 22px; height: 22px; }
+
+/* ---------- board games: board on the left at full height, the panel beside it ---------- */
+html.lphone .ck-wrap { grid-template-columns: auto minmax(180px, 260px); gap: 18px; align-items: center; }
+html.lphone .ck-board { --sq: calc((100vh - 40px) / 8); }
+html.lphone .ws-wrap { grid-template-columns: auto minmax(0, 1fr); gap: 16px; justify-items: stretch; padding: 4px 6px 36px; }
+html.lphone .ws-board { --s: calc((100vh - 46px) / 15); }
+
+/* ---------- casino + dice: back to the TV's side-by-side layouts, sized to the short screen ---------- */
+html.lphone .fd-wrap { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 14px; align-items: start; }
+html.lphone .fd-wrap .die { width: 58px; height: 58px; }
+html.lphone .fd-wrap .dice-row { gap: 10px; }
+html.lphone .fd-card { font-size: 11.5px; }
+html.lphone .fd-card td, html.lphone .fd-card th { padding-top: 2px; padding-bottom: 2px; }
+html.lphone .sl-room { flex-direction: row; align-items: flex-start; gap: 18px; justify-content: center; }
+html.lphone .sl-logo { height: 54px; }
+html.lphone .sl-top { padding-top: 6px; padding-bottom: 6px; }
+html.lphone .sl-reel { width: 19vh; height: 27vh; }
+html.lphone .sl-strip span { height: 18vh; }
+html.lphone .sl-strip span svg { width: 13vh; height: 13vh; }
+html.lphone .sl-paytable { width: 210px; font-size: 11px; }
+html.lphone .sl-paytable li { height: auto; padding-top: 2px; padding-bottom: 2px; }
+html.lphone .rl-room { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); gap: 8px 16px; }
+html.lphone .rl-left { padding-top: 0; gap: 10px; }
+html.lphone .rl-right { gap: 8px; }
+html.lphone .rl-board { transform: none; }
+html.lphone .rl-board .rboard { grid-template-rows: repeat(3, 34px) 28px 28px; font-size: 11px; }
+html.lphone .rl-dicon { width: 40px; height: 40px; padding: 6px; }
+html.lphone .rl-bubble { padding: 6px 12px; }
+html.lphone .rl-call { font-size: 15px; } html.lphone .rl-bubble small { font-size: 11px; margin-top: 2px; } html.lphone .rl-lb { font-size: 9px; margin-bottom: 2px; }
+html.lphone .rl-clock { width: 56px; height: 56px; margin-bottom: 12px; } html.lphone .rl-clock b { font-size: 1.3rem; } html.lphone .rl-clock span { font-size: 8px; bottom: -14px; }
+html.lphone .rl-acts { margin-top: 0; gap: 6px; }
+html.lphone .rl-seats { padding: 0; gap: 8px; } html.lphone .rl-seat { padding: 4px 10px; }
+
+/* The fit-to-screen zoom (lib/landscape.js) shrinks the game, never the score pills in the rail. */
+html.lphone body.ingame main > :not(.game-head) { zoom: var(--fitz, 1); }
+html.lphone .rl-left .rl-bowl { zoom: .42; }
+html.lphone body.has-navrail .topbar .wbar { display: flex !important; } /* keeps the room pop-up (inside it) able to show */
+html.lphone body.has-navrail .topbar .room-pop { width: min(560px, calc(100vw - var(--side) - 24px)); padding: 16px 20px; }
+html.lphone .room-pop .pop-join { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; gap: 6px 18px; margin-bottom: 10px; }
+html.lphone .room-pop .pop-join > .qr { grid-column: 1; grid-row: 1 / span 4; }
+html.lphone .room-pop .pop-join > :not(.qr) { grid-column: 2; }
+html.lphone .room-pop .qr { width: 150px; min-width: 0; }
+
+/* ---------- Settings / Feedback on a sideways phone: one column of boxes beside the tab list, X top right ---------- */
+html.lphone body.has-navrail.set-open .topbar .top-actions > .set-close { visibility: visible; }
+html.lphone body.has-navrail.set-open .topbar { padding: 6px 14px 0; z-index: 510; }
+html.lphone .set-win { width: auto; max-width: none; margin: 0 14px; padding: 58px 0 24px; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; justify-content: stretch; }
+html.lphone .set-prof { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+html.lphone .set-icons { grid-template-columns: repeat(8, 1fr); gap: 8px; }
