@@ -99,8 +99,13 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
 <g>{"".join(conf[23:])}</g>'''
     return svg(title, defs, css, body)
 
+# Live since 2026-12-08 (Kevin picked font 1 + colour "Ultraviolet" from tools/hubs/party_fonts.py).
+L.FONTS["pmarker"] = L.F("permanent-marker", "permanent-marker-latin-400-normal.woff")
 @hub
-def party_games(): return party_logo()
+def party_games():
+    lo, hi = _bounds("unb9", "PARTY", 116, 0, 196, .02)
+    return party_logo("pmarker", 150, .02, maxw=480, tilt=-4, mid=(lo + hi) / 2 - 8,
+                      fill=[(0, "#8b5cff", None), (.5, "#ff4fd8", None), (1, "#4fd8ff", None)], glowc="#b05cff")
 
 # 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
 def classic_logo(font="marcellus", size=126, track=.05):
