@@ -73,10 +73,14 @@ export async function openSettings({ tab = "profile", onLogout } = {}) {
     const msg = h("p", { class: "set-msg", role: "status" });
     const save = h("button", { type: "button", class: "btn mq set-save", onclick: async () => {
       if (!st.name.trim()) { nameIn.focus(); msg.textContent = "Please enter a name."; return; }
-      save.disabled = true; msg.textContent = "Saving…";
+      save.disabled = true; msg.textContent = "";
       const r = await saveProfile(st);
       save.disabled = false;
-      msg.textContent = r.ok ? (r.localOnly ? "Saved on this device." : "Saved. You'll play as this everywhere you sign in.") : r.error;
+      // Kevin 2026-12-08: no "Saved" sentence, just a tick inside the Save bar (the words stay for screen readers).
+      save.classList.toggle("done", r.ok);
+      save.innerHTML = r.ok ? 'Save<svg class="set-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : "Save";
+      msg.textContent = r.ok ? "Saved" : r.error;
+      msg.classList.toggle("sr-only", r.ok);
       msg.classList.toggle("bad", !r.ok);
     } }, "Save");
     paint();

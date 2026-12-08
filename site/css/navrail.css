@@ -111,3 +111,6 @@ body.has-navrail main { position: relative; }
 body.has-navrail .grail-line { display: none; } /* the old arched line into the corners: the felt rail replaces it */
 /* Kevin 2026-12-08: no words under the TV/computer rail buttons, icons only (the phone tab rail keeps its labels). */
 @media (min-width: 641px) { .nb-tv .nb-l { display: none; } .nb-tv .nb-btn { padding: 8px; } .nb-tv .nb-ic { width: clamp(26px, 1.7vw, 32px); height: clamp(26px, 1.7vw, 32px); } }
+/* Settings / feedback: the top bar sits over the page so its X (the way out) shows; the back link steps aside. */
+body.has-navrail.set-open .topbar { z-index: 510; }
+body.has-navrail.set-open .topbar > .hdr-close { display: none !important; }

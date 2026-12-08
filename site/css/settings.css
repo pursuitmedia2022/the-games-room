@@ -142,3 +142,9 @@ body.fb-open .top-actions .feedback-btn { color: var(--gold-2, #f6d27a); border-
   body.fb-open .set-side .fb-meta { display: none; }
   .fb-text { min-height: 10em; font-size: 16px; }
 }
+/* Kevin 2026-12-08: saved = a tick inside the Save bar; the X is just the icon (no circle, no backing). */
+.set-save.done { display: inline-flex; align-items: center; justify-content: center; gap: .6em; }
+.set-save .set-tick { width: 1.15em; height: 1.15em; flex: none; margin-right: -.32em; }
+body.set-open .set-close, body.set-open .set-close:hover, body.set-open .set-close:focus-visible { border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--gold, #d4b07a); width: auto; height: auto; padding: 8px; }
+body.set-open .set-close svg { width: clamp(24px, 1.6vw, 32px); height: clamp(24px, 1.6vw, 32px); }
+body.set-open .set-close:hover, body.set-open .set-close:focus-visible { color: #f3d899; outline: none; }

@@ -1,7 +1,7 @@
 /* Profile badge + wallet + fold-out menu (Kevin 2026-12-08, concept D "neon"). Built by js/lib/wallet.js. */
 :root { --wb-amb: #ffd27a; --wb-teal: #b8fff6; --wb-pink: #ffd0e6; }
 /* The old header buttons now live in the menu. Only the X (back) and The Collection link stay in the bar. */
-body.has-wallet .top-actions > :not(.hdr-close):not(.collection-btn) { display: none !important; }
+body.has-wallet .top-actions > :not(.hdr-close):not(.collection-btn):not(.set-close) { display: none !important; }
 body.has-wallet .menu-btn { display: none !important; }
 
 .wbar { display: flex; align-items: center; gap: clamp(18px, 1.6vw, 30px); margin-left: clamp(14px, 1.2vw, 24px); flex: none; }
