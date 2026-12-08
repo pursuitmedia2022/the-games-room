@@ -4,7 +4,7 @@
 //    circle), then the game name in games. Right, in games on a TV/computer: room code, coins, chips, your chip.
 //  - Bottom rail (menus, and under a game's score strip): opaque felt a shade darker than the table with the gold felt
 //    line along its top edge. On the menus it rises in a rounded bump where the deco QR plaques sit over it.
-//    TV/computer menus: your chip + coins/chips on the left, Sound / Cast / Full screen / Settings / Log out on the right.
+//    TV/computer menus: your chip + coins/chips on the left, Sound / Cast / Full screen / Log out (your chip opens Settings) on the right.
 //    Phones (menus and the quiz games): a tab rail with your chip, coins/chips, Phones, Sound and Menu.
 // The old header buttons stay in the DOM (hidden) and do the work, as with lib/wallet.js.
 import { h } from "./util.js";
@@ -43,6 +43,7 @@ export function navRail({ topbar, actions, onLogout }) {
       const t = to.replace(/^the table$/i, "The table");
       if (close.dataset.to === t) return;
       close.dataset.to = t;
+      close.title = "Back to " + t;
       close.innerHTML = CHEV + `<span class="nr-back-t">${t}</span>`;
     };
     new MutationObserver(paintBack).observe(close, { attributes: true, attributeFilter: ["aria-label"] });
@@ -51,7 +52,7 @@ export function navRail({ topbar, actions, onLogout }) {
 
   /* ---------- bottom rail contents ---------- */
   const bar = h("div", { class: "nbar" });
-  const me = h("button", { type: "button", class: "nb-me", "aria-label": "Your profile" });
+  const me = h("button", { type: "button", class: "nb-me", "aria-label": "Settings and profile", title: "Settings" });
   me.onclick = () => openSettings({ tab: "profile", onLogout });
   const coins = h("span", { class: "nb-tot nb-coins", title: "Arcade coins" });
   const chips = h("span", { class: "nb-tot nb-chips", title: "Poker chips" });
@@ -69,9 +70,8 @@ export function navRail({ topbar, actions, onLogout }) {
   if (sound) tvBtns.append(sound);
   const cast = actions.cast && btn("nb-cast", "Cast", svgOf(actions.cast), () => actions.cast.click());
   const fs = actions.fs && btn("nb-fs", "Full screen", svgOf(actions.fs), () => actions.fs.click());
-  const set = btn("nb-set", "Settings", svgOf(actions.settings), () => openSettings({ tab: "sound", onLogout }));
   const out = actions.logout && btn("nb-out", "Log out", svgOf(actions.logout), () => actions.logout.click());
-  for (const b of [cast, fs, set, out]) if (b) tvBtns.append(b);
+  for (const b of [cast, fs, out]) if (b) tvBtns.append(b);
   // phone tab rail buttons
   const phBtns = h("div", { class: "nb-btns nb-ph" });
   if (actions.room) phBtns.append(btn("nb-room", "Phones", svgOf(actions.room.querySelector(".room-btn")), () => actions.room.querySelector(".room-btn")?.click()));
@@ -109,7 +109,7 @@ export function navRail({ topbar, actions, onLogout }) {
     c.toggle("nr-menu", menu);
     c.toggle("nr-tab", phone && (menu || (c.contains("ingame") && trivia)));
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
-    const under = !phone && game && c.contains("has-rail");
+    const under = !phone && game && c.contains("has-rail") && !c.contains("tablegame") && TRIVIA.has(id);
     c.toggle("nr-under", under);
     bot.hidden = !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.

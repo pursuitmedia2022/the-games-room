@@ -25,9 +25,10 @@ body.has-navrail .topbar > .hdr-close { display: none; }
 body.has-navrail.ingame .topbar > .hdr-close, body.has-navrail.hubpage .topbar > .hdr-close { display: inline-flex; }
 body.has-navrail .topbar > .hdr-close { width: auto; height: auto; padding: 8px 4px; gap: 10px; align-items: center; border: 0; border-radius: 0; background: none; box-shadow: none;
   color: var(--nr-gold); font: 700 clamp(12px, .75vw, 15px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; flex: none; }
-body.has-navrail .topbar > .hdr-close svg { width: clamp(18px, 1.15vw, 22px); height: clamp(18px, 1.15vw, 22px); }
+body.has-navrail .topbar > .hdr-close svg { width: clamp(22px, 1.5vw, 30px); height: clamp(22px, 1.5vw, 30px); }
+/* Just the arrow, no words (Kevin 2026-12-08); aria-label still says where it goes */
+body.has-navrail .topbar > .hdr-close .nr-back-t { display: none; }
 body.has-navrail .topbar > .hdr-close:hover, body.has-navrail .topbar > .hdr-close:focus-visible { color: #f3d899; border: 0; outline: none; }
-body.has-navrail .topbar > .hdr-close:focus-visible .nr-back-t { text-decoration: underline; text-underline-offset: 6px; }
 body.has-navrail.ingame .topbar > .hdr-close { margin-right: clamp(6px, .8vw, 16px); }
 body.has-navrail .topbar > .top-actions { margin-left: auto; }
 /* On the menus your chip and totals live in the bottom rail, so the top right is empty. */
@@ -114,3 +115,5 @@ body.has-navrail .grail-line { display: none; } /* the old arched line into the 
 /* Settings / feedback: the top bar sits over the page so its X (the way out) shows; the back link steps aside. */
 body.has-navrail.set-open .topbar { z-index: 510; }
 body.has-navrail.set-open .topbar > .hdr-close { display: none !important; }
+/* Settings is its own page: no joined-player chips on the felt behind it (Kevin 2026-12-08) */
+body.set-open .felt-deco .pkc { display: none; }
