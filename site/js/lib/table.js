@@ -52,7 +52,7 @@ const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="n
    off the left and right edges, three gathered round the top-right corner. [x %, y % of the felt beside the rail, colour, turn, size vh, stack]
    Any chip that would sit on a card, the sign/logo or the caption hides itself (fitPhoneChips). */
 const R = "#c8102e", B = "#1d5fbf", G = "#2a8a4a", K = "#111", Y = "#d4b07a";
-const PHONE_CHIPS = [[-4, 16, R, -12, 18], [-1, 33, B, 24, 17], [-5, 70, K, 8, 18], [1, 86, G, 40, 16],
+const PHONE_CHIPS = [[-4, 4, R, -12, 18], [-1, 21, B, 24, 17], [-5, 70, K, 8, 18], [1, 86, G, 40, 16],
   [83, -9, Y, 60, 16], [92, -3, K, 30, 18], [96, 14, R, -8, 17], [95, 78, G, 14, 18], [89, 90, K, -30, 16]];
 const chipFace = (c, edge) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
 const phoneChip = ([x, y, c, rot, s, n = 1]) => {
