@@ -4,9 +4,9 @@ body{margin:0;background:#0d2a1a;color:#ddd;font:13px Open Sans,sans-serif;paddi
 figure svg{width:100%;height:auto;display:block}figcaption{color:#222;font-size:10px;line-height:1.2;height:3.6em;overflow:hidden}
 .c{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:20px}.c>div{padding:10px}</style></head><body><div class="g" id="g"></div><div class="c" id="c"></div>
 <script type="module">
-import { pic } from "../js/lib/qpics.js"; import { Q2 } from "../js/lib/qpics2.js"; import { Q3 } from "../js/lib/qpics3.js"; import { casinoArt } from "../js/lib/qcasino.js";
+import { pic } from "../js/lib/qpics.js"; import { Q2 } from "../js/lib/qpics2.js"; import { Q3 } from "../js/lib/qpics3.js"; import { Q4 } from "../js/lib/qpics4.js"; import { casinoArt } from "../js/lib/qcasino.js";
 const p = new URLSearchParams(location.search), from = +(p.get("from") || 0), n = +(p.get("n") || 80);
-const ents = Object.entries(p.get("set") === "3" ? Q3 : Q2).slice(from, from + n);
+const ents = Object.entries(p.get("set") === "4" ? Q4 : p.get("set") === "3" ? Q3 : Q2).slice(from, from + n);
 document.getElementById("g").innerHTML = ents.map(([q, id]) => { let s; try { s = pic(id); } catch (e) { s = `<text fill="red">${e.message}</text>`; } return `<figure><svg viewBox="-130 -130 260 260">${s}</svg><figcaption>${id}: ${q}</figcaption></figure>`; }).join("");
 if (p.get("casino")) document.getElementById("c").innerHTML = ents.slice(0, 6).map(([q, id], i) => `<div>${casinoArt((o) => pic(id, o), ["general","history","science","geography","sport","music"][i])}</div>`).join("");
 </script></body></html>
