@@ -182,12 +182,49 @@ html.lphone .room-pop .pop-join > .qr { grid-column: 1; grid-row: 1 / span 4; }
 html.lphone .room-pop .pop-join > :not(.qr) { grid-column: 2; }
 html.lphone .room-pop .qr { width: 150px; min-width: 0; }
 
-/* ---------- Settings / Feedback on a sideways phone: one column of boxes beside the tab list, X top right ---------- */
+/* ---------- Settings / Feedback on a sideways phone (Kevin 2026-12-08: "not fitting") ----------
+   Left column: SETTINGS, the tabs (Menu first: the old fold-out menu's rows) and Save. Right: the tab's box, sized to the
+   short screen so the Profile tab fits without scrolling. X top right. */
 html.lphone body.has-navrail.set-open .topbar .top-actions > .set-close { visibility: visible; }
 html.lphone body.has-navrail.set-open .topbar { padding: 6px 14px 0; z-index: 510; }
-html.lphone .set-win { width: auto; max-width: none; margin: 0 14px; padding: 58px 0 24px; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; justify-content: stretch; }
-html.lphone .set-prof { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-html.lphone .set-icons { grid-template-columns: repeat(8, 1fr); gap: 8px; }
+html.lphone .set-sheet { display: block; }
+html.lphone .set-win { --rail-font: 700 11px/1 "Open Sans", Arial, sans-serif; width: 100%; max-width: none; box-sizing: border-box; min-height: 100%;
+  margin: 0; padding: 12px calc(58px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));
+  grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 10px 14px; align-items: start; justify-content: stretch; }
+html.lphone .set-title { grid-column: 1; grid-row: 1; font-size: 15px; letter-spacing: .32em; margin: 6px 0 2px; text-align: left; }
+html.lphone .set-nav { grid-column: 1; grid-row: 2; padding: 6px; gap: 2px; border-radius: 12px; }
+html.lphone .set-tab { padding: 9px 10px; gap: 10px; border-radius: 9px; letter-spacing: .2em; }
+html.lphone .set-body { grid-column: 2; grid-row: 1 / span 3; }
+html.lphone .set-foot { grid-column: 1; grid-row: 3; margin: 4px 0 0; justify-items: stretch; }
+html.lphone .set-save { width: 100%; min-width: 0; padding: 12px 8px; font: 700 13px/1 "Open Sans", Arial, sans-serif; letter-spacing: .28em; }
+html.lphone .set-msg { margin: 6px 0 0; font-size: 12px; text-align: center; }
+html.lphone .set-body h3 { margin: 0 0 7px; letter-spacing: .26em; }
+/* Profile: name, character and colour on the left; the badge on the right */
+html.lphone .set-prof { grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; }
+html.lphone .set-fields { padding: 12px 14px; gap: 12px; border-radius: 12px; }
+html.lphone .set-field { font-size: 15px; padding: 7px 10px; border-radius: 9px; }
+html.lphone .set-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+html.lphone .set-ico[aria-checked="true"] { border-width: 2px; box-shadow: 0 0 8px rgba(246,210,122,.7); }
+html.lphone .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } html.lphone .set-col { width: 100%; height: auto; aspect-ratio: 1; max-width: 30px; border-width: 2px; }
+html.lphone .set-side { padding: 12px 10px; border-radius: 12px; align-self: stretch; align-content: start; }
+html.lphone .set-side h3 { letter-spacing: .14em; }
+html.lphone .set-who { font-size: 15px; margin: 4px 0 0; }
+html.lphone .set-note { font-size: 11px; line-height: 1.4; margin: 10px 0 0; }
+/* Menu / Sound / Account lists */
+html.lphone .set-list { max-width: none; padding: 10px 16px; gap: 0; border-radius: 12px; }
+html.lphone .set-row { padding: 9px 2px; gap: 14px; font-size: 15px; }
+html.lphone .set-row small { font-size: 11.5px; margin-top: 1px; }
+@media (max-width: 720px) { html.lphone .set-prof, html.lphone .fb-win .set-prof { grid-template-columns: minmax(0, 1fr) 128px; } html.lphone .set-who { font-size: 13px; } html.lphone .set-icons { gap: 4px; } }
+html.lphone .set-tog { width: 44px; height: 26px; } html.lphone .set-tog::after { width: 18px; height: 18px; }
+/* Feedback: topic list as the left box, comments + From on the right */
+html.lphone .fb-win .set-prof { grid-template-columns: minmax(0, 1fr) 150px; }
+html.lphone .fb-nav { min-width: 0; max-height: calc(100vh - 120px); padding: 8px 4px; }
+html.lphone .fb-navh { margin: 2px 0 8px; padding: 0 8px; }
+html.lphone .fb-hub { margin: 10px 0 2px; padding: 0 8px; font-size: 9.5px; }
+html.lphone .fb-topic { padding: 7px 8px; letter-spacing: .1em; font-size: 10.5px; }
+html.lphone .fb-text { min-height: 5.5em; font-size: 14px; }
+html.lphone .fb-win .set-body h3 { margin-bottom: 8px; }
+html.lphone .fb-meta { font-size: 12px; margin-top: 8px; }
 
 /* ---------- Kevin's phone, 2026-12-08: menu, Settings header and curtain logo sized to a short screen ---------- */
 html.lphone .wm-drop { width: 270px; }
@@ -203,5 +240,3 @@ html.lphone body.has-navrail.set-open .topbar .top-actions { position: fixed; to
 /* The curtain's game logo fits the short screen */
 html.lphone .curtain .show { gap: 12px; }
 html.lphone .curtain .show img.curtain-logo { width: auto; max-width: 36vw; height: auto; max-height: 30vh; }
-html.lphone .set-win { padding-top: 14px; }
-html.lphone .set-title { font-size: 20px; margin: 0 0 2px; }
