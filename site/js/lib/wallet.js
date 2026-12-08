@@ -51,6 +51,8 @@ const NEON_CHIP = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" st
 const PHONES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="9" height="16" rx="2"/><path d="M6.5 17h2"/><path d="M15 7.5h4a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-4"/><path d="M17 17h1"/></svg>';
 const CAST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><path d="M2 20h.01"/></svg>';
 const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
 const phoneQ = matchMedia("(max-width: 640px)");
@@ -95,6 +97,7 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     if (!menuEl) return;
     menuEl.remove(); menuEl = null;
     document.body.classList.remove("wmenu-open");
+    document.querySelector(".nbar .nb-menu.on")?.classList.remove("on");
     me.setAttribute("aria-expanded", "false");
     if (refocus) me.focus({ preventScroll: true });
   };
@@ -117,42 +120,51 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     if (actions.logout) items.push({ label: "Log out", sub: "Goes back to the login screen", run: () => actions.logout.click() });
     openSettings({ tab, onLogout, menu: items });
   };
+  // Kevin 2026-12-08 (concept 4 "icon tiles"): the menu is a gold-line box of felt tiles, icon over label, like the
+  // rail buttons; no neon, no name. TV: under the chip. Sideways phones: beside the side rail (its Menu button), with
+  // Cast and Leave game as tiles too. Upright phones (only if LANDSCAPE_ONLY is off) keep the full-screen page.
   const open = () => {
-    if (landQ.matches) return phoneMenu("menu");
     if (menuEl) return close();
-    const p = profile(), short = phoneQ.matches;
+    const p = profile(), short = phoneQ.matches && !landQ.matches, side = landQ.matches;
     const rows = [];
     const row = (cls, icon, label, run, extra = null) => {
-      const b = h("button", { type: "button", class: "wm-row " + cls, role: "menuitem" });
+      const b = h("button", { type: "button", class: "wm-row " + cls, role: "menuitem", "aria-label": label });
       b.innerHTML = `<span class="wm-ic">${icon}</span><span class="wm-t">${label}</span>`;
       if (extra) b.append(extra);
       b.onclick = (e) => { e.stopPropagation(); run(b); };
       rows.push(b);
     };
     const ri = roomInfo();
+    const inside = document.body.classList.contains("ingame") || document.body.classList.contains("hubpage");
+    const hub = document.body.classList.contains("hubpage");
     if (actions.room) {
       const n = ri ? h("span", { class: "wm-n" }, ri.n) : null;
-      row("wm-room", PHONES, ri ? `Room ${ri.code}` : "Play on phones", () => { close(false); actions.room.querySelector(".room-btn")?.click(); }, n);
+      row("wm-room", PHONES, ri ? `Room ${ri.code}` : (short ? "Play on phones" : "Phones"), () => { close(false); actions.room.querySelector(".room-btn")?.click(); }, n);
     }
-    if (visible(actions.cast)) row("wm-cast", CAST, "Cast to TV", () => { close(false); actions.cast.click(); });
     if (visible(actions.fs)) row("wm-fs", svgOf(actions.fs), actions.fs.getAttribute("aria-label") || "Full screen", () => { close(false); actions.fs.click(); });
     if (actions.sound) {
       const sw = h("span", { class: "wm-sw" }, h("i"));
-      const paintSw = () => sw.classList.toggle("on", actions.sound.getAttribute("aria-pressed") === "true");
-      paintSw();
-      row("wm-sound", svgOf(actions.sound), "Sound", (b) => { actions.sound.click(); paintSw(); b.querySelector(".wm-ic").innerHTML = svgOf(actions.sound); }, sw);
+      const paintSw = (b) => { const on = actions.sound.getAttribute("aria-pressed") === "true"; sw.classList.toggle("on", on); b?.classList.toggle("off", !on); };
+      row("wm-sound", svgOf(actions.sound), "Sound", (b) => { actions.sound.click(); paintSw(b); b.querySelector(".wm-ic").innerHTML = svgOf(actions.sound); }, sw);
+      paintSw(rows[rows.length - 1]);
     }
-    if (actions.settings) row("wm-set", svgOf(actions.settings), "Settings", () => { close(false); openSettings({ tab: "sound", onLogout }); });
-    row("wm-prof", PERSON, "Profile", () => { close(false); openSettings({ tab: "profile", onLogout }); });
+    if (visible(actions.cast)) row("wm-cast", CAST, short ? "Cast to TV" : "Cast", () => { close(false); actions.cast.click(); });
+    if (side) {
+      // sideways phones have no Sound tab in Settings, so Settings opens on Account
+      row("wm-set", svgOf(actions.settings) || GEAR, "Settings", () => { close(false); phoneMenu("account"); });
+      row("wm-prof", PERSON, "Profile", () => { close(false); phoneMenu("profile"); });
+    } else {
+      if (actions.settings || !short) row("wm-set", svgOf(actions.settings) || GEAR, "Settings", () => { close(false); openSettings({ tab: "sound", onLogout }); });
+      row("wm-prof", PERSON, "Profile", () => { close(false); openSettings({ tab: "profile", onLogout }); });
+    }
     // Kevin 2026-12-08: Feedback lives in Settings now, not in the menu.
-    // Phones have no X in the header any more, so leaving a game or hub is a menu row there.
-    const inside = document.body.classList.contains("ingame") || document.body.classList.contains("hubpage");
-    if (short && actions.close && inside) row("wm-leave", CLOSE, document.body.classList.contains("hubpage") ? "Back to the table" : "Leave game", () => { close(false); actions.close.click(); });
+    // Phones have no X in the header, so leaving a game or hub is a menu tile there.
+    if ((short || side) && actions.close && inside) row("wm-leave", short ? CLOSE : BACK, hub ? (short ? "Back to the table" : "The table") : "Leave game", () => { close(false); actions.close.click(); });
     if (actions.logout) row("wm-out", svgOf(actions.logout), "Log out", () => { close(false); actions.logout.click(); });
 
-    const name = h("div", { class: "wm-name" }, (p.name || "Player").toUpperCase());
-    const box = h("div", { class: "wm-box", role: "menu" }, short ? null : name, rows);
     if (short) {
+      const name = h("div", { class: "wm-name" }, (p.name || "Player").toUpperCase());
+      const box = h("div", { class: "wm-box", role: "menu" }, rows);
       const x = h("button", { type: "button", class: "wm-x", "aria-label": "Close menu", onclick: () => close() });
       x.innerHTML = CLOSE;
       const chip = h("span", { class: "wm-chip" }); chip.innerHTML = playerChipSvg(p.color || "--p2", p.icon || "fedora");
@@ -161,28 +173,39 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
       if (!state.live) big.hidden = true;
       menuEl = h("div", { class: "wmenu wm-page" }, x, h("div", { class: "wm-me" }, chip, h("div", { class: "wm-who" }, name, big)), box);
     } else {
-      menuEl = h("div", { class: "wmenu wm-drop" }, box);
+      const cols = rows.length > 6 ? 4 : 3;
+      const box = h("div", { class: "wm-box wm-tiles", role: "menu", style: `--wm-cols:${cols}` }, h("div", { class: "wm-cap", "aria-hidden": "true" }, "Menu"), rows);
+      menuEl = h("div", { class: "wmenu wm-drop" + (side ? " wm-side" : "") }, box);
     }
     document.body.append(menuEl);
     document.body.classList.add("wmenu-open");
     me.setAttribute("aria-expanded", "true");
-    if (!short) {
+    if (side) {
+      // beside the side rail, level with the bottom of the screen
+      const rail = document.querySelector(".nbar")?.getBoundingClientRect();
+      menuEl.style.left = `${Math.round((rail?.right || 70) + 10)}px`;
+      menuEl.style.bottom = "10px";
+      document.querySelector(".nbar .nb-menu")?.classList.add("on");
+    } else if (!short) {
       const r = me.getBoundingClientRect();
       menuEl.style.top = `${Math.round(r.bottom + 18)}px`;
       menuEl.style.right = `${Math.round(innerWidth - r.right)}px`;
     }
     rows[0]?.focus({ preventScroll: true });
   };
+  toggleMenu = open;
   me.addEventListener("click", (e) => { e.stopPropagation(); open(); });
-  document.addEventListener("pointerdown", (e) => { if (menuEl && !menuEl.contains(e.target) && !me.contains(e.target)) close(false); });
+  document.addEventListener("pointerdown", (e) => { if (menuEl && !menuEl.contains(e.target) && !me.contains(e.target) && !e.target.closest?.(".nb-menu")) close(false); });
   document.addEventListener("keydown", (e) => {
     if (!menuEl) return;
     if (e.key === "Escape" || e.key === "Backspace" || e.key === "GoBack") { e.preventDefault(); close(); return; }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { // up/down walk the rows (TV remotes); stay inside the menu
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step) { // arrows walk the tiles (TV remotes); up/down jump a row in the grid; stay inside the menu
       const rs = [...menuEl.querySelectorAll(".wm-row")];
-      const i = rs.indexOf(document.activeElement);
+      const cols = menuEl.classList.contains("wm-drop") && /Arrow(Up|Down)/.test(e.key) ? +(getComputedStyle(menuEl.querySelector(".wm-box")).getPropertyValue("--wm-cols") || 1) : 1;
+      const i = Math.max(0, rs.indexOf(document.activeElement));
       e.preventDefault(); e.stopImmediatePropagation();
-      rs[(i + (e.key === "ArrowDown" ? 1 : rs.length - 1)) % rs.length]?.focus();
+      rs[((i + step * cols) % rs.length + rs.length) % rs.length]?.focus();
     }
   }, true);
   window.addEventListener("hashchange", () => close(false));
@@ -193,6 +216,9 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
 /** Sideways phones: opens the felt Settings page (Menu tab by default). Set up by walletBar. */
 let phoneMenu = null;
 export const openPhoneMenu = (tab = "menu") => phoneMenu?.(tab);
+/** Opens / closes the tile menu (the side rail's Menu button on sideways phones). Set up by walletBar. */
+let toggleMenu = null;
+export const openMenu = () => toggleMenu?.();
 
 /* ---------- charging a go ---------- */
 function toast(text) {
