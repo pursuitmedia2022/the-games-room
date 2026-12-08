@@ -115,7 +115,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 import { namedChipSvg } from "../js/lib/chips.js";
 const NAMES = [["Kevin","--p1","fedora",1],["Sarah","--p2","vader",0],["Tom","--p3","t800",1],["Mia","--p4","specs",0],["Jack","--p5","ring",1],["Olivia","--p6","saber",1],["Liam","--p7","flux",0],["Zoe","--p8","fin",1]];
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
-.cxC .cx-row { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0 6px; }
+.cxC .cx-row { display:flex; flex-wrap:wrap; gap:12px; margin:26px 0 22px; }
 .cxC .cx-row .cxp { position:relative; width:62px; height:62px; }
 .cxC .cx-row .cxp svg { width:100%; height:100%; display:block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
 .cxC .cx-row .cxp.bad > svg { filter: grayscale(.7) brightness(.62) drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
