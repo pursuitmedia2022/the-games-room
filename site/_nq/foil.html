@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/app.css"><style>body{margin:0;background:#0d2a1a;padding:16px;color:#eee;font:11px sans-serif}.c{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.c>div{padding:4px}.c p{margin:2px 0 0;height:2.6em;overflow:hidden}</style></head><body><div class="c" id="c"></div>
+<script type="module">
+/* Preview of question drawings in the in-game casino looks (Kevin wants previews in the game look). ?set=3|4&from=&n=&subject=&look= */
+import { pic } from "../js/lib/qpics.js"; import { Q3 } from "../js/lib/qpics3.js"; import { Q4 } from "../js/lib/qpics4.js"; import { casinoArt } from "../js/lib/qcasino.js";
+const p = new URLSearchParams(location.search), from = +(p.get("from") || 0), n = +(p.get("n") || 36);
+const E = Object.entries(p.get("set") === "3" ? Q3 : Q4).slice(from, from + n);
+document.getElementById("c").innerHTML = E.map(([q, id]) => `<div>${casinoArt((o) => pic(id, o), p.get("subject") || "general", p.get("look") || undefined)}<p>${q}</p></div>`).join("");
+</script></body></html>
