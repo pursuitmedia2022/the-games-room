@@ -6,6 +6,7 @@
 // The richest tycoon when the laps run out wins (or the last one standing). Solo: you against two computer tycoons.
 // TV (Kevin): no bottom rail; the board fills the screen with even padding, lap/dice/timer sit top right.
 // All the game lives in one plain object S, so it can be saved and resumed.
+import { isLandPhone } from "../../lib/landscape.js";
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
@@ -115,7 +116,8 @@ export default async function play(root, game) {
       return;
     }
     const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
-    const w = Math.min(r.width, W - 2 * pad) - sideW - gap, hh = H - (boardEl.getBoundingClientRect().top + window.scrollY) - (W > 1100 ? pad : 8);
+    // Sideways phones: the side rail already takes the left edge, so the board runs from the rail to the side column.
+    const w = (isLandPhone() ? r.width - 12 : Math.min(r.width, W - 2 * pad)) - sideW - gap, hh = H - (boardEl.getBoundingClientRect().top + window.scrollY) - (W > 1100 ? pad : 8);
     const ar = setBoardShape(w / hh);
     const bh = Math.min(hh, w / ar);
     wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", bh * ar + "px"); boardEl.style.aspectRatio = String(ar);

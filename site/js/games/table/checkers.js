@@ -133,7 +133,7 @@ export default async function play(root, game) {
   const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (who === col ? " turn" : "") },
     h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="kd-mini ${col}"></span> ${col === "r" ? "Red" : "Black"}` })),
     h("div", { class: "c3-taken", html: Array.from({ length: taken[col] }, () => `<span class="kd-mini ${col === "r" ? "b" : "r"}"></span>`).join("") }));
-  const drawInfo = (note = "") => info.replaceChildren(seatBox(red, "r"), seatBox(black, "b"), note ? h("p", { class: "tg-sub" }, note) : null);
+  const drawInfo = (note = "") => info.replaceChildren(seatBox(red, "r"), seatBox(black, "b"), ...(note ? [h("p", { class: "tg-sub" }, note)] : []));
 
   let winner = null;
   while (life.alive) {
