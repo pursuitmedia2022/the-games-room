@@ -5,6 +5,7 @@
 //  - Admin: POST/GET/DELETE /api/admin/users with "Authorization: Bearer <setup token>"; the token's SHA-256 is SETUP_TOKEN_HASH.
 
 import { apiFeedback, listFeedback } from "./feedback.js";
+import { apiWallet, adminWallet } from "./wallet.js";
 
 const PBKDF2_ITER = 100000;
 const COOKIE = "gr_s";
@@ -189,7 +190,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (new URL(req.url).pathname === "/api/profile") return json({ ok: false, nologin: true });
+    if (new URL(req.url).pathname === "/api/profile" || new URL(req.url).pathname === "/api/wallet") return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -201,10 +202,15 @@ export async function authGate(req, env) {
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
   if (p === "/api/profile") return apiProfile(req, env);
+  if (p === "/api/wallet") { // arcade coins + poker chips (worker/wallet.js)
+    const s = await readSession(req, env, true);
+    return s ? apiWallet(req, env, s.u) : json({ ok: false }, 401);
+  }
   if (p === "/api/feedback") { // Feedback button (worker/feedback.js): signed-in users only, emailed to Kevin
     const s = await readSession(req, env, true);
     return s ? apiFeedback(req, env, s.u) : json({ ok: false, error: "Please log in again." }, 401);
   }
+  if (p === "/api/admin/wallet") return (await isAdmin(req, env)) ? adminWallet(req, env) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/admin/feedback") return (await isAdmin(req, env)) ? json({ ok: true, feedback: await listFeedback(env) }) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {

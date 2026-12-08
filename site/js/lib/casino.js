@@ -5,14 +5,22 @@ import { choose } from "./tablegame.js";
 import { badge } from "./players.js";
 import { stackEl } from "./cards.js";
 import { isParty, roundLine } from "./party.js";
+import { wallet, change } from "./wallet.js";
 
 export const START = 1000;
 export const ROUNDS = 10;
 export const BETS = [10, 25, 50, 100, 250];
 export const FREE = "Play chips only. No real money, ever.";
 
-/** Everyone sits down with START chips. A player's score IS their chip count. */
-export function sitDown(players) { players.forEach((p) => { p.score = START; p.bet = 0; }); }
+/** Everyone sits down with START chips. A player's score IS their chip count.
+ *  Solo with a login (Kevin 2026-12-08): you sit down with your own poker chips from your wallet (lib/wallet.js), and every
+ *  win or loss is paid into or out of it as it happens. Party games keep the table's own START chips for everyone. */
+let walletSeat = null;
+export function sitDown(players) {
+  const w = wallet();
+  walletSeat = !isParty(players) && w.live ? players[0] : null;
+  players.forEach((p) => { p.score = p === walletSeat ? w.chips : START; p.start = p.score; p.bet = 0; });
+}
 export const inPlay = (players, min = BETS[0]) => players.filter((p) => p.score >= min);
 
 /**
@@ -51,7 +59,9 @@ export function settle(players, panel, wins, soloText, { quiet = false } = {}) {
   for (const p of players) {
     if (!wins.has(p.id)) continue;
     const w = Math.round(wins.get(p.id));
+    const was = p.score;
     p.score = Math.max(0, p.score + w);
+    if (p === walletSeat && p.score !== was) change({ chips: p.score - was });
     line.set(p.id, { ok: w > 0, pts: w > 0 ? w : 0 });
   }
   if (isParty(players)) {
@@ -68,6 +78,6 @@ export function settle(players, panel, wins, soloText, { quiet = false } = {}) {
 export function casinoLines(players, rounds) {
   const party = isParty(players);
   if (party) return [`${rounds} rounds. Everyone started with ${START.toLocaleString()} chips. ${FREE}`];
-  const d = players[0].score - START;
+  const d = players[0].score - (players[0].start ?? START);
   return [d > 0 ? `You walk away ${d.toLocaleString()} chips up after ${rounds} rounds.` : d < 0 ? `You walk away ${(-d).toLocaleString()} chips down after ${rounds} rounds.` : `You broke even after ${rounds} rounds.`, FREE];
 }

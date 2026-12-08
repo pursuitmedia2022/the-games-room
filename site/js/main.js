@@ -21,6 +21,7 @@ import { ageGate } from "./lib/drinks.js";
 import { collectionButton, forgetCollection } from "./lib/collection-link.js";
 import { settingsButton } from "./lib/settings.js";
 import { feedbackButton } from "./lib/feedback.js";
+import { walletBar, chargeGoes } from "./lib/wallet.js";
 
 const app = document.getElementById("app");
 
@@ -171,6 +172,14 @@ const backToCollection = collectionButton();
 if (backToCollection) document.querySelector(".top-actions").append(backToCollection);
 document.querySelector(".top-actions").append(castButton(), roomButton(), fullscreenButton(), soundButton(), settingsButton({ onLogout: logOut }), feedbackButton(), logoutBtn, closeBtn);
 mobileNav(document.querySelector(".topbar"));
+// Kevin 2026-12-08: the header buttons fold into the profile menu behind the player chip at the top right, beside the
+// room code and the arcade coin / poker chip totals (lib/wallet.js). The buttons stay in the DOM and do the work.
+{
+  const ta = document.querySelector(".top-actions"), q = (s) => ta.querySelector(s);
+  walletBar(document.querySelector(".topbar"), { room: q(".room-menu"), cast: q(".cast-btn"), fs: q(".fs-btn"), sound: q(".sound-btn"),
+    settings: q(".settings-btn"), feedback: q(".feedback-btn"), logout: logoutBtn, close: closeBtn }, { onLogout: logOut });
+  chargeGoes(() => { const id = location.hash.replace(/^#\/?/, ""); return GAMES.some((g) => g.id === id) ? id : ""; });
+}
 watch(app);
 // Reopen the room after a reload so phones stay connected.
 playerChips({ party, iconEl, iconFor });
