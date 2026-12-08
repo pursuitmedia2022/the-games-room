@@ -188,3 +188,20 @@ html.lphone body.has-navrail.set-open .topbar { padding: 6px 14px 0; z-index: 51
 html.lphone .set-win { width: auto; max-width: none; margin: 0 14px; padding: 58px 0 24px; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; justify-content: stretch; }
 html.lphone .set-prof { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 html.lphone .set-icons { grid-template-columns: repeat(8, 1fr); gap: 8px; }
+
+/* ---------- Kevin's phone, 2026-12-08: menu, Settings header and curtain logo sized to a short screen ---------- */
+html.lphone .wm-drop { width: 270px; }
+html.lphone .wm-drop .wm-box { padding: 6px 0; border-radius: 16px; }
+html.lphone .wm-drop .wm-name { font-size: 18px; padding: 6px 10px 8px; margin: 0 18px 4px; }
+html.lphone .wm-drop .wm-row { padding: 8px 18px; gap: 12px; font-size: 12.5px; letter-spacing: .2em; min-height: 40px; }
+html.lphone .wm-drop .wm-row .wm-ic { width: 18px; height: 18px; }
+html.lphone .wm-drop .wm-sw { width: 38px; height: 22px; } html.lphone .wm-drop .wm-sw i { width: 13px; height: 13px; top: 3px; } html.lphone .wm-drop .wm-sw.on i { left: 19px; }
+html.lphone .wm-drop { scrollbar-width: none; } html.lphone .wm-drop::-webkit-scrollbar { display: none; }
+/* Settings: just the X, top right; no wordmark or totals squeezed into the header */
+html.lphone body.has-navrail.set-open .topbar > *:not(.top-actions), html.lphone body.has-navrail.set-open .topbar .wbar { visibility: hidden !important; }
+html.lphone body.has-navrail.set-open .topbar .top-actions { position: fixed; top: 6px; right: 10px; }
+/* The curtain's game logo fits the short screen */
+html.lphone .curtain .show { gap: 12px; }
+html.lphone .curtain .show img.curtain-logo { width: auto; max-width: 36vw; height: auto; max-height: 30vh; }
+html.lphone .set-win { padding-top: 14px; }
+html.lphone .set-title { font-size: 20px; margin: 0 0 2px; }
