@@ -46,7 +46,7 @@ const CHIPS = [
   [1475, 832, "#2a8a4a", 14, 1.3], [1390, 864, "#111", -30, 1.15, "#d4b07a"],
 ];
 const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${(x < 100 || x > 1400) && y < 800 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}${y < 0 ? " top" : ""}${y > 800 ? " bot" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
-const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M120,690 Q800,880 1480,690" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4" vector-effect="non-scaling-stroke"/><path d="M150,180 Q800,10 1450,180" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3" vector-effect="non-scaling-stroke"/></svg>`; // THE GAMES ROOM felt print + dice removed (Kevin 2026-12-05)
+const PRINT = `<svg class="tprint" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M230,670 Q800,800 1370,670" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".4" vector-effect="non-scaling-stroke"/><path d="M150,180 Q800,10 1450,180" fill="none" stroke="#d4b07a" stroke-width="3" opacity=".3" vector-effect="non-scaling-stroke"/></svg>`; // THE GAMES ROOM felt print + dice removed (Kevin 2026-12-05)
 
 let decoEl = null;
 export function tableDeco() {
