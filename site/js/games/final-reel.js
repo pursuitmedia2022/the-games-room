@@ -423,7 +423,7 @@ export default function play(root, game) {
       }
     } else if (UI.bstate === "roll") {
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} is rolling…</div>`; cpuLater(roll, 1200); return; }
-      c.innerHTML = `<button type="button" class="fr-btn" data-f data-a="roll" id="fr-roll">${ICON.die}Roll the dice</button>` +
+      c.innerHTML = `<button type="button" class="fr-btn mq" data-f data-a="roll" id="fr-roll">Roll the dice</button>` +
         (p.remote ? `<div class="fr-phone">${esc(p.name)} can roll on their phone.</div>` : "");
       focusFirst("#fr-roll");
       if (p.remote) {

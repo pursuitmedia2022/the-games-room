@@ -544,3 +544,10 @@ html.fr-open { font-size: 16px; overflow: hidden; }
   .fr-score .fr-plrs, .fr-score.two .fr-plrs { width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .fr-score { display: block; }
 }
+/* Kevin 2026-12-08: on landscape/TV the badges and the board move OUT toward the edges, with more room between them */
+@media (min-width: 901px) and (orientation: landscape) {
+  .fr.fr-red .fr-in { max-width: none; padding-left: 5vw; padding-right: 5vw; }
+  .fr.fr-red .fr-score { margin-right: 4vw; }
+  .fr.fr-red .fr-stage { flex: 0 1 calc(100vh - 290px); margin-left: auto; }
+}
+.fr #fr-roll.mq { font-size: 1.05rem; }
