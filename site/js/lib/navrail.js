@@ -167,8 +167,11 @@ export function navRail({ topbar, actions, onLogout }) {
     const tops = [logo, ...cards].filter(Boolean).map((r) => r.top), bots = [...cards, ...cap, logo].filter(Boolean).map((r) => r.bottom);
     if (!tops.length) return;
     const top = Math.min(...tops), bottom = Math.max(...bots);
+    // Kevin: centred to the bump sat too close to the QR plaque, so centre to the plaque's top instead
     const hump = bot.getBoundingClientRect().top + 8; // y0 - R in the bump's path below
-    t.style.transform = `translateY(${Math.round(hump / 2 - (top + bottom) / 2)}px)`;
+    const pl = document.querySelector(".felt-deco .jp-top"), pr = pl && vis(pl);
+    const floor = Math.min(hump, pr && pr.top > innerHeight * .6 ? pr.top : hump - innerHeight * .075) - 12;
+    t.style.transform = `translateY(${Math.round(floor / 2 - (top + bottom) / 2)}px)`;
   };
   let cq = 0;
   const centreSoon = () => { cancelAnimationFrame(cq); cq = requestAnimationFrame(centre); };
