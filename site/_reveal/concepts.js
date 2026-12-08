@@ -103,3 +103,11 @@ export function concept(v, mode, d) {
     lis.forEach((li, i) => li.prepend(el(`<i>${IC[d.icons[i]] || IC.bulb}</i>`)));
   }
 }
+// v5 (Kevin 2026-12-08): more air around the rule and under Did you know; icons without rings.
+document.head.append(Object.assign(document.createElement("style"), { textContent: `
+.cxC .rv-rule { margin: 40px 0 38px !important; }
+.cxC .rv-facts { margin-top: 26px !important; gap: 18px !important; }
+.cxC .rv-facts li { grid-template-columns: 34px 1fr !important; gap: 14px !important; align-items: start !important; }
+.cxC .rv-facts li i { width: 34px !important; height: 34px !important; border: 0 !important; margin-top: .05em; }
+.cxC .rv-facts li i svg { width: 34px !important; height: 34px !important; }
+` }));
