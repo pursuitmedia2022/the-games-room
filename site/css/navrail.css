@@ -162,3 +162,20 @@ body.nr-under .cashier .cs-btns { flex-wrap: nowrap; align-items: center; margin
 body.nr-under .cashier .cs-foot .name-form .meta { white-space: nowrap; }
 body.nr-under .cashier .cs-foot > div:nth-child(2) { margin: 0 auto; }
 body.nr-under .cashier .cs-foot .name-row .name-input { height: 2.9em; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+/* Kevin 2026-12-08: no line above the name box; every control in the rail one height, on one centre line */
+body.nr-under .cashier { --cs-h: clamp(48px, 3.4vw, 64px); }
+body.nr-under .cashier .cs-foot .name-form .meta { display: none; }
+body.nr-under .cashier .cs-foot .name-form { display: block; }
+body.nr-under .cashier .cs-foot .name-row { display: flex; align-items: center; gap: 14px; }
+body.nr-under .cashier .cs-foot .name-row .name-input { height: var(--cs-h); width: clamp(160px, 11vw, 220px); max-width: none; flex: none; padding: 0 1.2em; margin: 0;
+  border: 2px solid rgba(212,176,122,.6); font: 600 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; }
+body.nr-under .cashier .cs-foot .btn, body.nr-under .cashier .cs-foot .name-row .btn { box-sizing: border-box; height: var(--cs-h); padding: 0 2em; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; font: var(--rail-font); letter-spacing: .32em; line-height: 1; }
+body.nr-under .cashier .cs-btns { gap: 14px; }
+body.nr-under .cashier .cs-btns .btn.cs-again { width: var(--cs-h); height: var(--cs-h); padding: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); color: #e2c07f; }
+body.nr-under .cashier .cs-btns .btn.cs-again svg { width: 48%; height: 48%; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+body.nr-under .cashier .cs-foot .name-form { margin: 0; }
+body.nr-under .cashier .cs-btns .btn.cs-again { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none; filter: none; }
+body.nr-under .cashier .cs-btns .btn.cs-again::after { display: none; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: none; border: 2px solid rgba(212,176,122,.85); }
