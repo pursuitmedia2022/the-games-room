@@ -73,7 +73,7 @@ body.menu main { max-width: none; padding: 0; }
 .tcap .pbadge svg { height: .95em; width: auto; fill: currentColor; }
 .tcap .d { display: none; }
 .tcap .hint { font-size: 1.15rem; color: #f7f3ea; margin-top: 8px; }
-.tcap .adult { display: inline-block; padding: 1px 8px; border: 1px solid var(--gold); border-radius: 99px; font-size: .7rem; letter-spacing: .08em; }
+.tcap .adult { display: inline-flex; align-items: center; box-sizing: border-box; padding: 3px 11px; border: 1.5px solid var(--gold); border-radius: 99px; font-size: .9rem; letter-spacing: .04em; } /* same size as the other caption badges (Kevin 2026-12-08) */
 
 /* ---------- hub page ---------- */
 .table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }

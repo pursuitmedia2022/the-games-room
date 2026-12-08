@@ -327,7 +327,8 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .rv-src.rv-shown .round-line, .rv-src.rv-shown > .explain { display: none !important; }
 .rv { min-width: 0; }
 .has-art > .rv { grid-column: 2; }
-.rv .rv-head { min-height: 1em; }
+.rv .rv-head { min-height: 1em; color: #e2c07f; }
+.rv .rv-how { margin-top: 12px; }
 .rv .rv-ok { display: inline-flex; align-items: center; gap: .55em; }
 .rv .rv-ok.good { color: #7fe0ad; } .rv .rv-ok.bad { color: #f19aa8; }
 .rv .rv-ok b { color: #e2c07f; font-weight: 700; margin-left: .2em; }
@@ -336,10 +337,20 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .rv .rv-mark svg { width: .9em; height: .9em; }
 .rv .rv-a { margin-bottom: 0; }
 .rv .rv-q { font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: rgba(244,241,234,.6); margin: 8px 0 0; }
-.rv .rv-rule { height: 2px; background: linear-gradient(90deg, rgba(212,176,122,.75), rgba(212,176,122,0)); margin: 26px 0 24px; transform-origin: left; }
-.rv .rv-facts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
-.rv .rv-facts li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: #f4f1ea; }
-.rv .rv-facts li::before { content: ""; width: 11px; height: 11px; margin-top: .62em; background: #d4b07a; transform: rotate(45deg); }
+.rv .rv-rule { height: 2px; background: linear-gradient(90deg, rgba(212,176,122,.75), rgba(212,176,122,0)); margin: 40px 0 38px; transform-origin: left; }
+.rv .rv-facts { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; }
+.rv .rv-facts li { display: grid; grid-template-columns: 1.9em 1fr; gap: .8em; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: #f4f1ea; }
+.rv .rv-ico { width: 1.9em; height: 1.9em; display: block; margin-top: -.1em; }
+.rv .rv-ico svg { width: 100%; height: 100%; display: block; }
+/* Party: the players' named chips with a tick or a cross (Kevin 2026-12-08) */
+.rv .rv-who { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 22px; }
+.rv .rv-pc { position: relative; width: 62px; height: 62px; flex: none; animation: rvPop .45s var(--d, .6s) both; }
+.rv .rv-pc > svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.rv .rv-pc.bad > svg { filter: grayscale(.7) brightness(.62) drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.rv .rv-pc > i { position: absolute; right: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #0b2016; }
+.rv .rv-pc > i svg { width: 15px; height: 15px; } .rv .rv-pc.good > i { background: #1f9a5c; } .rv .rv-pc.bad > i { background: #c23a48; }
+.rv .rv-who + .rv-q { margin-top: 0; }
+@media (max-width: 700px) { .rv .rv-pc { width: 48px; height: 48px; } }
 .rv .rv-notes { margin-top: 20px; } .rv .rv-notes .explain { margin: 0; }
 .rv > .btn-row { margin-top: 26px; }
 /* Animations always play: the answer rises with a gold shine, the rule draws, the facts deal in one by one. */
@@ -353,6 +364,7 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .rv .rv-head { animation: rvPop .5s .2s both; transform-origin: left center; }
 .rv .rv-a { animation: rvUp .6s .4s both, rvShine 1.3s 1.1s ease-in-out both; background: linear-gradient(100deg, #f4f1ea 42%, #ffe9a8 50%, #f4f1ea 58%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rv .rv-q { animation: rvUp .5s .7s both; }
+.rv .rv-how { animation: rvUp .5s .55s both; }
 .rv .rv-rule { animation: rvRule .7s 1s both; }
 .rv .rv-dyk { animation: rvUp .5s 1.4s both; }
 .rv .rv-facts li { animation: rvDeal .5s cubic-bezier(.2,.9,.3,1) both; }

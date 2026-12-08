@@ -119,3 +119,63 @@ body.has-navrail.set-open .topbar > .hdr-close { display: none !important; }
 body.set-open .felt-deco .pkc { display: none; }
 /* The curtain (z 190) closes over everything, rail buttons included (Kevin 2026-12-08) */
 body:has(.curtain.on:not(.opening)) .nbar { visibility: hidden; }
+
+/* ---------- Quiz games on TV: everything lives inside the bottom felt rail (Kevin 2026-12-08, concept A) ----------
+   Left: the game's stats as small labels over big numbers. Middle: the subject. Right: the timer line + number, or the
+   Next button. Party players are NOT on the rail: they're the Leaders capsules on the right (ticks/crosses there).
+   The Cashier's name box, Save, replay and All games sit inside the rail too. */
+body.nr-under { --nr-bot: clamp(104px, 12.2vh, 140px); }
+body.nr-under .grail { height: var(--nr-bot); }
+body.nr-under .grail-l, body.nr-under .grail-m, body.nr-under .grail-r { top: 0; bottom: 0; }
+body.nr-under .grail-l { left: 4.2vw; gap: 3vw; }
+body.nr-under .grail-r { right: 4.2vw; gap: 18px; }
+body.nr-under .grail .hud { gap: 3vw; align-items: center; }
+body.nr-under .grail .pill { flex-direction: column; align-items: flex-start; gap: .55em; }
+body.nr-under .grail .pill small, html.tv body.nr-under .grail .pill small { font: 700 clamp(10px, .68vw, 14px)/1 "Open Sans", sans-serif; letter-spacing: .38em; color: rgba(226,192,127,.72); }
+body.nr-under .grail .pill b, html.tv body.nr-under .grail .pill b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; letter-spacing: .04em; text-transform: none; color: #f0d9a8; }
+body.nr-under .grail-bar { width: clamp(100px, 7.8vw, 160px); }
+body.nr-under .grail-r b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .grail-r.low b { color: #f08a7a; }
+body.nr-under .grail-next { right: 4.2vw; top: 50%; bottom: auto; transform: translateY(-50%); }
+body.nr-under main { padding-bottom: calc(var(--nr-bot) + 28px); }
+body.nr-under .ladder { bottom: calc(var(--nr-bot) + 24px); }
+/* party: the Leaders capsules carry who has answered, so the rail shows no player chips */
+body.nr-under.has-ladder .grail-who { display: none; }
+body.has-ladder .rung.in .who { --ring: #f0d9a8; box-shadow: 0 0 16px rgba(240,217,168,.45); }
+body.has-ladder .rung .mark { position: absolute; left: calc(2.16em * .78); top: -6px; width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  color: #fff; font: 800 clamp(11px, .8vw, 16px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
+body.has-ladder .rung.good .mark { background: #23a565; } body.has-ladder .rung.bad .mark { background: #d23c4c; }
+/* Cashier: the foot row becomes the rail's contents */
+body.nr-under:has(.cashier) main { padding-bottom: calc(var(--nr-bot) + 24px); }
+body.nr-under .cashier .cs-foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--nr-bot); z-index: 31; margin: 0; padding: 0 4.2vw; box-sizing: border-box;
+  display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 2vw; }
+body.nr-under .cashier .cs-foot > div:empty { display: none; }
+body.nr-under .cashier .cs-note { text-align: left; gap: 8px; }
+body.nr-under .cashier .cs-note span, body.nr-under .cashier .cs-foot .name-form .meta { font: 700 clamp(10px, .68vw, 14px)/1 "Open Sans", sans-serif; letter-spacing: .38em; color: rgba(226,192,127,.72); margin: 0; }
+body.nr-under .cashier .cs-note b { font: 700 clamp(18px, 1.35vw, 28px)/1 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-note p { margin: 0; font: 700 clamp(18px, 1.35vw, 28px)/1.15 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-foot .name-form { display: grid; gap: 10px; }
+body.nr-under .cashier .cs-foot .name-row { align-items: center; }
+body.nr-under .cashier .cs-foot .name-row .btn, body.nr-under .cashier .cs-btns .btn { padding-top: .75em; padding-bottom: .75em; }
+body.nr-under .cashier .cs-foot .new-best { margin: 0; font: 700 clamp(15px, 1.1vw, 22px)/1.2 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-btns { flex-wrap: nowrap; align-items: center; margin-left: auto; }
+body.nr-under .cashier .cs-foot .name-form .meta { white-space: nowrap; }
+body.nr-under .cashier .cs-foot > div:nth-child(2) { margin: 0 auto; }
+body.nr-under .cashier .cs-foot .name-row .name-input { height: 2.9em; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+/* Kevin 2026-12-08: no line above the name box; every control in the rail one height, on one centre line */
+body.nr-under .cashier { --cs-h: clamp(48px, 3.4vw, 64px); }
+body.nr-under .cashier .cs-foot .name-form .meta { display: none; }
+body.nr-under .cashier .cs-foot .name-form { display: block; }
+body.nr-under .cashier .cs-foot .name-row { display: flex; align-items: center; gap: 14px; }
+body.nr-under .cashier .cs-foot .name-row .name-input { height: var(--cs-h); width: clamp(160px, 11vw, 220px); max-width: none; flex: none; padding: 0 1.2em; margin: 0;
+  border: 2px solid rgba(212,176,122,.6); font: 600 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; }
+body.nr-under .cashier .cs-foot .btn, body.nr-under .cashier .cs-foot .name-row .btn { box-sizing: border-box; height: var(--cs-h); padding: 0 2em; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; font: var(--rail-font); letter-spacing: .32em; line-height: 1; }
+body.nr-under .cashier .cs-btns { gap: 14px; }
+body.nr-under .cashier .cs-btns .btn.cs-again { width: var(--cs-h); height: var(--cs-h); padding: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); color: #e2c07f; }
+body.nr-under .cashier .cs-btns .btn.cs-again svg { width: 48%; height: 48%; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+body.nr-under .cashier .cs-foot .name-form { margin: 0; }
+body.nr-under .cashier .cs-btns .btn.cs-again { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none; filter: none; }
+body.nr-under .cashier .cs-btns .btn.cs-again::after { display: none; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: none; border: 2px solid rgba(212,176,122,.85); }

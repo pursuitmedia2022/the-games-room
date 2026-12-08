@@ -4,7 +4,7 @@ export const BASE = { red: "#e0402f", yellow: "#ffd23f", blue: "#3d7fd1", sky: "
 export const ring = (cx, cy, r) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
 export const star = (cx, cy, r, k = 5, inner = .45) => "M" + Array.from({ length: k * 2 }, (_, i) => { const a = Math.PI * i / k - Math.PI / 2, rr = i % 2 ? r * inner : r; return `${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`; }).join(" L") + " Z";
 export const twinkle = (x, y, k) => `M${x} ${y - k} l0 ${2 * k} M${x - k} ${y} l${2 * k} 0`;
-export const T = (x, y, s, fill, txt, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${s}" fill="${fill}" ${extra}>${txt}</text>`;
+export const T = (x, y, s, fill, txt, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Open Sans','Segoe UI',Arial,sans-serif" font-weight="700" font-size="${s}" fill="${fill}" ${extra}>${txt}</text>`;
 
 /* Scenes that fill a rectangle get cut to a soft oval instead (Kevin: no square edges). */
 export const oval = (id, ln, body, rx = 128, ry = 106) => `<clipPath id="qo-${id}"><ellipse rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#qo-${id})">${body}</g><ellipse rx="${rx}" ry="${ry}" ${ln(6)}/>`;

@@ -74,7 +74,7 @@ function cardBack() {
 
 export function blackCard(draw, i = 0) {
   const id = "ck" + ++n, [rank, suit] = RS[i % RS.length], ink = `url(#${id}A)`;
-  const pip = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="${ink}">${rank}</text><g transform="translate(0 18) scale(.9)">${SUIT[suit](ink)}</g></g>`;
+  const pip = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><text x="0" y="0" text-anchor="middle" font-family="'Open Sans','Segoe UI',Arial,sans-serif" font-weight="700" font-size="28" fill="${ink}">${rank}</text><g transform="translate(0 18) scale(.9)">${SUIT[suit](ink)}</g></g>`;
   return `<div class="cz cz-card"><div class="cz-in"><div class="cz-face"><svg ${VB}><defs>${defs(id)}<filter id="${id}d"><feDropShadow dx="6" dy="14" stdDeviation="10" flood-opacity=".65"/></filter><clipPath id="${id}k"><rect x="-98" y="-138" width="196" height="276" rx="10"/></clipPath></defs>
 <g transform="scale(.84)"><g transform="rotate(-6)"><g filter="url(#${id}d)"><rect x="-108" y="-148" width="216" height="296" rx="16" fill="#121214"/></g>
 <rect x="-98" y="-138" width="196" height="276" rx="10" fill="none" stroke="${ink}" stroke-width="4"/>${pip(-80, -106)}${pip(80, 106, 180)}
