@@ -211,3 +211,9 @@ main .sl-deck .tg-btn:not(.cap-acts *) { flex: 1 1 0; padding: 1em .3em; letter-
 main .mo-acts .tg-actions { margin-top: clamp(14px, 2vh, 24px); }
 main .mo-acts .tg-actions.mo-pick { gap: 10px; }
 main .mo-acts .tg-btn:not(.cap-acts *) { padding: .85em 1em; letter-spacing: .12em; white-space: normal; line-height: 1.2; }
+
+/* Kevin 2026-12-08: RESUME, restart and ? sit closer together, on one line in the lobby tile */
+.btn-row:has(.lobby-restart):has(.lobby-howto) { flex-wrap: nowrap; gap: 12px; justify-content: center; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) .lobby-start { padding-left: 1.7em; padding-right: 1.7em; letter-spacing: .26em; flex: 0 1 auto; min-width: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > * { flex-shrink: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > .lobby-start { flex-shrink: 1; }
