@@ -111,3 +111,21 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .cxC .rv-facts li i { width: 34px !important; height: 34px !important; border: 0 !important; margin-top: .05em; }
 .cxC .rv-facts li i svg { width: 34px !important; height: 34px !important; }
 ` }));
+// v6 (Kevin 2026-12-08): party chips carry the 3-letter name (namedChipSvg); 4 and 8 players, chips on their own row.
+import { namedChipSvg } from "../js/lib/chips.js";
+const NAMES = [["Kevin","--p1","fedora",1],["Sarah","--p2","vader",0],["Tom","--p3","t800",1],["Mia","--p4","specs",0],["Jack","--p5","ring",1],["Olivia","--p6","saber",1],["Liam","--p7","flux",0],["Zoe","--p8","fin",1]];
+document.head.append(Object.assign(document.createElement("style"), { textContent: `
+.cxC .cx-row { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0 6px; }
+.cxC .cx-row .cxp { position:relative; width:62px; height:62px; }
+.cxC .cx-row .cxp svg { width:100%; height:100%; display:block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.cxC .cx-row .cxp.bad > svg { filter: grayscale(.7) brightness(.62) drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.cxC .cx-row .cxp i { position:absolute; right:-4px; top:-4px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 0 2px #0b2016; }
+.cxC .cx-row .cxp i svg { width:15px; height:15px; filter:none; } .cxC .cx-row .cxp.good i { background:#1f9a5c; } .cxC .cx-row .cxp.bad i { background:#c23a48; }
+` }));
+export function partyNamed(n, only) {
+  const rv = document.querySelector(".rv"); const ps = NAMES.slice(0, n);
+  const under = rv.querySelector(".cx-under"); const got = ps.filter(p => p[3]).length;
+  under.innerHTML = `<span class="cx-good" style="display:inline-flex;align-items:center;gap:.55em"><i class="cx-dot good">${TICK}</i>${got} of ${n} got it</span>`;
+  const sorted = [...ps.filter(p => p[3]), ...ps.filter(p => !p[3])];
+  const row = el(`<div class="cx-row">${sorted.map(p => `<span class="cxp ${p[3] ? "good" : "bad"}">${namedChipSvg(p[1], p[2], p[0])}<i>${p[3] ? TICK : CROSS}</i></span>`).join("")}</div>`); if (only) under.replaceWith(row); else under.after(row);
+}
