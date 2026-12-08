@@ -42,13 +42,26 @@ def club(x, y, r):
                      f"M{fmt(x)},{fmt(y-r*.1)} L{fmt(x-r*.32)},{fmt(y+r)} L{fmt(x+r*.32)},{fmt(y+r)}Z"])
 
 # 1. Party Games: bouncing candy-gradient PARTY, gold GAMES, falling confetti.
-@hub
-def party_games():
-    g = "pg"; size = 116; font = "unb9"
-    word = "PARTY"; tr = .02
-    total = measure(font, word, size, tr); x = 320 - total / 2; letters = []
+# party_logo(font, ...) lets the PARTY lettering be swapped (font options for Kevin, 2026-12-08).
+def _bounds(font, txt, size, x, y, track):
+    from fontTools.pens.boundsPen import BoundsPen
+    f = L.FONTS[font]; gs = f.getGlyphSet(); s = size / f["head"].unitsPerEm; cm = f.getBestCmap()
+    lo, hi = 1e9, -1e9
+    for ch in txt:
+        bp = BoundsPen(gs); gs[cm[ord(ch)]].draw(bp)
+        if bp.bounds: lo = min(lo, y - bp.bounds[3] * s); hi = max(hi, y - bp.bounds[1] * s)
+    return lo, hi
+
+def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title="Party Games"):
+    g = "pg"
+    word = "PARTY"
+    if maxw and measure(font, word, size, tr) > maxw: size *= maxw / measure(font, word, size, tr)
+    total = measure(font, word, size, tr); x = 320 - total / 2; base = 196
+    if mid is not None:  # centre the letters' ink on y=mid (fonts differ a lot in cap height)
+        lo, hi = _bounds(font, word, size, x, base, tr); base += mid - (lo + hi) / 2
+    letters = []
     for i, ch in enumerate(word):
-        d, w, _ = text(font, ch, size, x, 196)
+        d, w, _ = text(font, ch, size, x, base)
         letters.append(f'<path class="bob" style="animation-delay:{i*.12:.2f}s" d="{d}"/>'); x += L.adv(font, ch, size) + tr * size
     d2, _, _ = text("out8", "GAMES", 62, 320, 284, track=.42, anchor="middle")
     defs = lin(f"{g}-candy", [(0, "#ff4fa3", None), (.5, "#ff7a3d", None), (1, "#ffd23d", None)], 60, 0, 580, 0, True) + \
@@ -70,11 +83,15 @@ def party_games():
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 """
+    o, c = (f'<g transform="rotate({tilt} 320 160)">', '</g>') if tilt else ("", "")
     body = f'''<g opacity=".95">{"".join(conf[:23])}</g>
-<g filter="url(#{g}-sh)"><g fill="url(#{g}-candy)" stroke="#fff" stroke-width="3" paint-order="stroke" filter="url(#{g}-gl)">{"".join(letters)}</g>
+<g filter="url(#{g}-sh)">{o}<g fill="url(#{g}-candy)" stroke="#fff" stroke-width="3" paint-order="stroke" filter="url(#{g}-gl)">{"".join(letters)}</g>{c}
 <path d="{d2}" fill="url(#{g}-gold)"/></g>
 <g>{"".join(conf[23:])}</g>'''
-    return svg("Party Games", defs, css, body)
+    return svg(title, defs, css, body)
+
+@hub
+def party_games(): return party_logo()
 
 # 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
 def classic_logo(font="marcellus", size=126, track=.05):
