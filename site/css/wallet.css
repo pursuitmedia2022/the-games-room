@@ -78,10 +78,11 @@ body.has-wallet .menu-btn { display: none !important; }
   .wm-page { inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 24px; box-sizing: border-box; overflow-y: auto; background: rgba(4,6,8,.95); animation: wmin .18s both; }
   .wm-x { all: unset; position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; color: var(--wb-teal); filter: drop-shadow(0 0 6px #1de9d6); cursor: pointer; }
   .wm-x svg { width: 100%; height: 100%; }
-  .wm-page .wm-name { border: 0; margin: 6px 0 16px; padding: 0 40px; max-width: 100%; box-sizing: border-box; font-size: 34px; }
-  .wm-me { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
-  .wm-chip { width: 76px; height: 76px; } .wm-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
-  .wm-me .wm-tots { display: flex; flex-direction: column; gap: 10px; } .wm-me .wb-t { font-size: 22px; }
+  .wm-me { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 4px 44px 0 4px; margin-bottom: 22px; }
+  .wm-who { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .wm-page .wm-name { border: 0; margin: 0; padding: 0; text-align: left; text-indent: 0; font-size: 22px; letter-spacing: .26em; }
+  .wm-me .wm-tots { display: flex; gap: 18px; } .wm-me .wb-t { font-size: 18px; }
+  .wm-chip { flex: none; width: 76px; height: 76px; } .wm-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
   .wm-page .wm-box { width: 100%; }
   .wm-page .wm-row { padding: 16px 22px; font-size: 14px; }
 }

@@ -144,7 +144,7 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
       const big = h("span", { class: "wm-tots" });
       big.innerHTML = `<span class="wb-t wb-coins">${NEON_COIN}<b>${state.coins.toLocaleString()}</b></span><span class="wb-t wb-chips">${NEON_CHIP}<b>${state.chips.toLocaleString()}</b></span>`;
       if (!state.live) big.hidden = true;
-      menuEl = h("div", { class: "wmenu wm-page" }, x, name, h("div", { class: "wm-me" }, chip, big), box);
+      menuEl = h("div", { class: "wmenu wm-page" }, x, h("div", { class: "wm-me" }, chip, h("div", { class: "wm-who" }, name, big)), box);
     } else {
       menuEl = h("div", { class: "wmenu wm-drop" }, box);
     }
