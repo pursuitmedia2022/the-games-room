@@ -129,6 +129,8 @@ export function navRail({ topbar, actions, onLogout }) {
     const side = landQ.matches;
     c.toggle("nr-side", side);
     c.toggle("nr-in", side && (c.contains("ingame") || c.contains("hubpage")));
+    // Kevin: Back lives top left on TV/computer (none on home); only sideways phones, which have no top bar, keep it in the rail
+    if (back) back.hidden = !(side && (c.contains("ingame") || c.contains("hubpage")));
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
     const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
     c.toggle("nr-under", under);
