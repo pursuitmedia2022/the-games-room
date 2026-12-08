@@ -117,3 +117,5 @@ body.has-navrail.set-open .topbar { z-index: 510; }
 body.has-navrail.set-open .topbar > .hdr-close { display: none !important; }
 /* Settings is its own page: no joined-player chips on the felt behind it (Kevin 2026-12-08) */
 body.set-open .felt-deco .pkc { display: none; }
+/* The curtain (z 190) closes over everything, rail buttons included (Kevin 2026-12-08) */
+body:has(.curtain.on:not(.opening)) .nbar { visibility: hidden; }
