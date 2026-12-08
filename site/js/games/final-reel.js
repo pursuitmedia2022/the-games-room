@@ -278,7 +278,8 @@ export default function play(root, game) {
     // Same "printed boxes" lobby as every other game (ui.js intro + table.css .globby), on the felt.
     const rules = ["Roll the dice and move round the reel, answering as you go.",
       "Answer right on a piece space to win that subject's piece.",
-      "Win every piece, then answer the final question to win."];
+      "Win every piece, then answer the final question to win.",
+      "Children get the easier questions. Tap a player to change their name or piece."];
     let h = '<div class="intro-grid globby fr-setup fr-lobby">';
     h += `<div class="lbox lhead">${lobbyLogo(game.logo, game.name)}` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
@@ -319,7 +320,7 @@ export default function play(root, game) {
     else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(joinHost())}/play and they'll show up here.`;
     else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
     h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +
-      `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${S.players.length} playing</p>${pl}<p class="note">${note}</p><p class="note">Children get the easier questions. Tap a player to change their name or piece.</p></aside>`;
+      `<div class="lbl lplayers">Players${playersBadge("1–8").outerHTML}</div><p class="note">${S.players.length} playing</p>${pl}<p class="note">${note}</p></aside>`;
     h += "</div>";
     paint(shell(game.name, h));
     getBoard(game.id).then((b) => { const box = $("#fr-hs"); if (box) box.replaceChildren(boardTable(b, { limit: 5 })); });
