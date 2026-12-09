@@ -280,7 +280,11 @@ async function route() {
 window.addEventListener("hashchange", route);
 route();
 // First visit this session on the table: the curtains close on the welcome sign, then open on the home table.
-if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search)) welcome();
+if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search)) {
+  const signed = welcome();
+  // First login on this account (Kevin 2026-12-09): the Banker's intro, once the welcome curtains have opened.
+  import("./lib/intro.js").then((m) => m.maybeIntro(signed)).catch(() => {});
+}
 
 /* Remote / arrow-key navigation: arrows move focus to the nearest control in that direction.
    Games that use ← and → themselves (Double Bill, Lie Detector) handle those keys first. */

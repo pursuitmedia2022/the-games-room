@@ -119,6 +119,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
     const pr = profile();
     return h("div", { class: "set-list" }, h("h3", {}, "Account"),
       h("div", { class: "set-row static" }, h("span", {}, "Signed in as", h("small", {}, pr.user ? pr.user : "Not signed in on this device"))),
+      h("button", { type: "button", class: "set-row", onclick: () => { close(); import("./intro.js").then((m) => m.showIntro()); } }, h("span", {}, "Watch the intro again", h("small", {}, "The Banker's welcome tour of The Games Room")), h("span", { class: "set-go", "aria-hidden": "true" }, "›")),
       onLogout ? h("button", { type: "button", class: "set-row", onclick: () => { close(); onLogout(); } }, h("span", {}, "Log out", h("small", {}, "Goes back to the login screen")), h("span", { class: "set-go", "aria-hidden": "true" }, "›")) : null);
   }
 

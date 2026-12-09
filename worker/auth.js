@@ -190,7 +190,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (new URL(req.url).pathname === "/api/profile" || new URL(req.url).pathname === "/api/wallet") return json({ ok: false, nologin: true });
+    if (["/api/profile", "/api/wallet", "/api/intro"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -212,6 +212,12 @@ export async function authGate(req, env) {
   }
   if (p === "/api/admin/wallet") return (await isAdmin(req, env)) ? adminWallet(req, env) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/admin/feedback") return (await isAdmin(req, env)) ? json({ ok: true, feedback: await listFeedback(env) }) : json({ ok: false, error: "Unauthorised" }, 401);
+  if (p === "/api/intro") { // first-login Banker intro (site/js/lib/intro.js): GET {seen}, POST marks it seen
+    const s = await readSession(req, env, true);
+    if (!s) return json({ ok: false }, 401);
+    if (req.method === "POST") { await env.USERS.put("intro:" + s.u, String(Date.now())); return json({ ok: true, seen: true }); }
+    return json({ ok: true, seen: !!(await env.USERS.get("intro:" + s.u)) });
+  }
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {
     if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);
