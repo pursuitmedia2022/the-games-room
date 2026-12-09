@@ -48,7 +48,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
 }
 
 // Solo on the TV: click any button the game offers.
-const soloStep = { "inside-job": async () => { await clickAny(tv.locator("main .tg-actions button:not([disabled])")); } };
+const soloStep = { "inside-job": async () => { if (await tv.locator(".ijc-full").count()) await tv.locator(".ijc-full").first().click({ timeout: 500 }).catch(() => {}); await clickAny(tv.locator("main .tg-actions button:not([disabled]), main .ij-hand button")); } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
 // Party: a TV and two phones.
@@ -56,11 +56,11 @@ await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
-await tv.locator(".room-btn").click();
-await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
-const closeRoom = tv.getByRole("button", { name: "Close room" });
-if (await closeRoom.isVisible()) await closeRoom.click();
-await tv.getByRole("button", { name: /Open a room/ }).click();
+await tv.locator(".room-btn").evaluate((b) => b.click()); // the room pill is tucked away on the menus now (as in tests/party.mjs)
+await tv.locator(".room-pop button").first().waitFor({ state: "attached", timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room", includeHidden: true });
+if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
+await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
 for (const name of ["Ann", "Bea", "Cal"]) {

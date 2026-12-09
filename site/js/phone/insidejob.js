@@ -4,7 +4,7 @@
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
 import { iconEl } from "../lib/players.js";
-import { icon, card, back, roleCard, ROLE, KIND } from "../lib/ijart.js";
+import { icon, card, back, voteCard, roleCard, ROLE, KIND } from "../lib/ijart.js";
 
 const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "mob"; };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
@@ -50,8 +50,9 @@ export function ij(m, ctx) {
   } else if (m.step === "vote") {
     let v = null;
     const go = btn("Trust or No Trust?", () => v && send(v)); go.disabled = true;
-    const big = (id, label, col, mark) => { const b = h("button", { type: "button", class: "ij-vbtn", onclick: () => { v = id; feel.tick(); row.querySelectorAll(".ij-vbtn").forEach((x) => x.classList.toggle("on", x === b)); go.disabled = false; go.textContent = `Lock in ${label}`; } }, h("span", { class: "ij-vchip", style: { "--c": col } }, mark), h("b", {}, label.toUpperCase())); return b; };
-    const row = h("div", { class: "ij-vrow" }, big("yes", "Trust", "#16a34a", "✓"), big("no", "No Trust", "#d42a2a", "✗"));
+    // Kevin 2026-12-09: votes are thumbs up / thumbs down cards, the same cards that flip over on the TV
+    const big = (id, label) => { const b = voteCard(id === "yes", { size: 140, onPick: () => { v = id; feel.tick(); row.querySelectorAll(".ij-vote").forEach((x) => x.classList.toggle("lit", x === b)); go.disabled = false; go.textContent = `Lock in ${label}`; } }); return b; };
+    const row = h("div", { class: "ij-pcards" }, big("yes", "Trust"), big("no", "No Trust"));
     body = [h("div", { class: "center" }, cap(m.boss, tag("BOSS"))), title(`wants ${m.rh.name} as Right Hand`, "small"), h("div", { class: "center" }, cap(m.rh)), row, note("Votes flip over on the TV together."), go];
   } else if (m.step === "burn") {
     let sel = null;
