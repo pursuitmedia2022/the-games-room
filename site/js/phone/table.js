@@ -9,6 +9,7 @@ import { RF_LOOKS } from "./rankfile.js";
 import { ij } from "./insidejob.js";
 import { pn } from "./phony.js";
 import { cap } from "./capitalism.js";
+import { bp, bppick, bpthrow } from "./ballsdeep.js";
 
 const felt = (on) => { document.body.classList.toggle("on-felt", on); delete document.body.dataset.felt; };
 let holdUntil = 0;
@@ -439,6 +440,6 @@ function tos(m, ctx) {
     note("Swipe the card up to answer, or tip the glass to drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn };
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); } : null; }
 export { felt };

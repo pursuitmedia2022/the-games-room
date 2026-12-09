@@ -7,7 +7,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots",
-  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"];
+  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
 const browser = await chromium.launch();
@@ -30,7 +30,7 @@ await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
-async function playOn(id, label, step, limit = /^(chess|checkers)$/.test(id) ? 360_000 : 150_000) {
+async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.test(id) ? 360_000 : 150_000) {
   await tv.goto(`${base}/#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
@@ -64,10 +64,10 @@ await tv.goto(base + "/");
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
 await tv.locator(".room-btn").evaluate((b) => b.click()); // the header pill is hidden behind the felt rails now
-await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
-const closeRoom = tv.getByRole("button", { name: "Close room" });
-if (await closeRoom.isVisible()) await closeRoom.click();
-await tv.getByRole("button", { name: /Open a room/ }).click();
+await tv.locator(".room-pop button").first().waitFor({ state: "attached", timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room", includeHidden: true });
+if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
+await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
 for (const name of ["Ann", "Bea", "Cal"]) {
@@ -122,14 +122,14 @@ async function phoneTurn(ph, i) {
     await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
     return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
   }
-  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face");
+  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
   const n = await opts.count();
   if (!n) return;
   if (shots && i === 0 && phoneShots < 30 && Math.random() < 0.15) await ph.screenshot({ path: `${shots}/phone-${phoneShots++}.png` }).catch(() => {});
   // Prefer a playable card or a real choice over toggling dice forever.
   const cards = ph.locator("#pad button.pc");
   if (await cards.count() && Math.random() < 0.8) return cards.nth(Math.floor(Math.random() * (await cards.count()))).click({ timeout: 500 }).catch(() => {});
-  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face");
+  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
   const k = await pads.count();
   if (k) return pads.nth(Math.floor(Math.random() * k)).click({ timeout: 500 }).catch(() => {});
   await opts.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});
