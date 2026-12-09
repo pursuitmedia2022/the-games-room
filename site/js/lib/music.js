@@ -10,9 +10,9 @@ import { audioOut, soundOn } from "./fx.js";
 // len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
 const T = (file, beats, bpm, vol = .51) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
 const TRACKS = {
-  // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33)
-  capitalism: T("capitalism-smug-lounge", 64, 112, .33),
-  menu: T("capitalism-smug-lounge", 64, 112, .33),
+  // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26)
+  capitalism: T("capitalism-smug-lounge", 64, 112, .26),
+  menu: T("capitalism-smug-lounge", 64, 112, .26),
   // Capitalism event pages
   haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
   audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
@@ -28,11 +28,14 @@ let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
 let menu = null; // the menu lounge music (home, hubs, game lobbies), kept apart from a game's own music
 
+const RAW = {}; // the downloaded files, shared by tracks that use the same one
+const EXT = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
+const bytes = (key) => (RAW[TRACKS[key].file] ||= fetch(`/${TRACKS[key].file}.${EXT}`).then((r) => r.arrayBuffer()).catch(() => null));
 function load(key, a) {
-  const t = TRACKS[key];
-  const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
-  return (BUF[key + a.sampleRate] ||= fetch(`/${t.file}.${ext}`).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).catch(() => null));
+  return (BUF[TRACKS[key].file + a.sampleRate] ||= bytes(key).then((d) => d && a.decodeAudioData(d.slice(0))).catch(() => null));
 }
+// Kevin 2026-12-09: the menu music starts with the app, so download it straight away rather than on the first menu.
+bytes("menu");
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }
 function level(p) {
   if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
@@ -80,7 +83,7 @@ export function pageMusic(key, lvl = 1) {
  *  menuMusic(true) on a menu or lobby, menuMusic(false) once play starts. */
 export function menuMusic(want) {
   if (want === !!menu) return;
-  if (want) { menu = { key: "menu", level: 1, src: null, g: null }; begin(menu, 2.5); }
+  if (want) { menu = { key: "menu", level: 1, src: null, g: null }; begin(menu, 1.2); }
   else { menu.dead = true; halt(menu, 1); menu = null; }
 }
 function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } cur = null; }
@@ -90,4 +93,4 @@ window.addEventListener("gamesroom:sound", () => {
 });
 window.addEventListener("gamesroom:leave", () => stop());
 // Browsers only allow sound after a tap: start it on the first one if it was asked for before that.
-for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => setTimeout(() => { begin(cur); begin(page, .4); begin(menu, 2.5); }, 0), { capture: true });
+for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => setTimeout(() => { begin(cur); begin(page, .4); begin(menu, 1.2); }, 0), { capture: true });
