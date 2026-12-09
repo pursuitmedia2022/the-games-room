@@ -10,9 +10,9 @@ import { audioOut, soundOn } from "./fx.js";
 // len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
 const T = (file, beats, bpm, vol = .51) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
 const TRACKS = {
-  // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40)
-  capitalism: T("capitalism-smug-lounge", 64, 112, .40),
-  menu: T("capitalism-smug-lounge", 64, 112, .40),
+  // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33)
+  capitalism: T("capitalism-smug-lounge", 64, 112, .33),
+  menu: T("capitalism-smug-lounge", 64, 112, .33),
   // Capitalism event pages
   haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
   audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
