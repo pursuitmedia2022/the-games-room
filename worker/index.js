@@ -10,7 +10,7 @@ const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
   // Classic, Casino and Drinking hubs
   "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "blackjack", "roulette", "slots",
-  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"]);
+  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_PLAYERS = 8;

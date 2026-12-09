@@ -69,7 +69,7 @@ export function railSubject(id) {
   const r = el && el.isConnected ? el : null;
   if (!r) return;
   const m = r.querySelector(".grail-m");
-  if (!id) { m.replaceChildren(); m.dataset.subject = ""; return; }
+  if (!id) { if (m.dataset.own) return; m.replaceChildren(); m.dataset.subject = ""; return; } // own: a game writes its own line here (Balls Deep)
   if (m.dataset.subject === id) return;
   m.dataset.subject = id;
   const icon = h("span", { class: "grail-icon" });
