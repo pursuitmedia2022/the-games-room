@@ -11,8 +11,8 @@ const STYLE = `<style>.cc-a{transform-box:fill-box}
 @keyframes ccHoop{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .cc-spark{animation:ccSpark 1.6s ease-in-out infinite;transform-origin:50% 50%}.cc-spark.d2{animation-delay:-.8s}
 @keyframes ccSpark{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
-.cc-horns{animation:ccHorns .7s ease-in-out infinite alternate;transform-origin:50% 100%}
-@keyframes ccHorns{from{transform:rotate(-10deg)}to{transform:rotate(8deg) translateY(-2px)}}
+.cc-guitar{animation:ccGuitar .45s ease-in-out infinite alternate;transform-origin:20% 50%}
+@keyframes ccGuitar{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateX(1.5px)}}
 .cc-mega{animation:ccMega 1.2s ease-in-out infinite;transform-origin:0% 50%}
 @keyframes ccMega{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) scale(1.06)}40%{transform:rotate(3deg)}}
 .cc-wave path{animation:ccWave 1.2s ease-out infinite;opacity:0}
@@ -55,7 +55,7 @@ export const CAST = [
       <circle cx="62" cy="56" r="1.4" fill="#2a0612"/>
       <g class="cc-a cc-hoop"><circle cx="90" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/></g><g class="cc-a cc-hoop d2"><circle cx="10" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/></g>
       <g class="cc-a cc-spark">${star(86, 24, .45, "#fff3c4")}</g><g class="cc-a cc-spark d2">${star(14, 92, .3, "#fff3c4")}</g>`) },
-  { id: "rocker", game: "sound-check", name: "Old Rocker", role: "Was at every gig since 1969 (he thinks). Bandana, long grey hair. Runs the Name the Decade round.",
+  { id: "rocker", game: "sound-check", name: "Old Rocker", role: "Was at every gig since 1969 (he thinks). Bandana, long grey hair, guitar. Runs the Name the Decade round.",
     svg: wrap(`${F("M18 12 Q-6 40 -2 100 Q6 104 10 96 Q4 70 14 40 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1.2"`)}${F("M82 12 Q106 40 102 100 Q94 104 90 96 Q96 70 86 40 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1.2"`)}
       ${chip("#284a7e", "#eae3d0", "#0f2140")}
       ${F("M17 18 Q50 -2 83 18 L83 24 Q50 8 17 24 Z", "#c4202f", `stroke="#5a0c12" stroke-width="1.2"`)}
@@ -65,7 +65,12 @@ export const CAST = [
       <circle cx="39" cy="46" r="7.5" fill="#a0632a" stroke="#eae3d0" stroke-width="1.8" opacity=".95"/><circle cx="61" cy="46" r="7.5" fill="#a0632a" stroke="#eae3d0" stroke-width="1.8" opacity=".95"/>${L("M46.5 46 H53.5", "#eae3d0", 1.8)}
       ${L("M35 43 L38 41 M57 43 L60 41", "rgba(255,240,200,.7)", 1.4)}
       ${L("M38 62 Q50 68 62 60", "#eae3d0", 3)}${F("M43 70 Q50 84 57 70 Q50 74 43 70 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1"`)}
-      <g transform="translate(90 80) rotate(-14)"><g class="cc-a cc-horns"><rect x="-8" y="-6" width="16" height="15" rx="5" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/><rect x="-8" y="-24" width="4.6" height="21" rx="2.3" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/><rect x="3.4" y="-22" width="4.6" height="19" rx="2.3" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/>${L("M-3 -4 Q0 -1 3 -4 M-6 2 Q-10 4 -11 0", "#5c3a1a", 1.2)}</g></g>`) },
+      <g transform="translate(80 88) rotate(-64)"><g class="cc-a cc-guitar">
+        <rect x="8" y="-2.2" width="36" height="4.4" rx="1" fill="#c99a5b" stroke="#5c3a1a" stroke-width="1"/>${L("M16 -2.2 V2.2 M23 -2.2 V2.2 M30 -2.2 V2.2 M37 -2.2 V2.2", "#f2e6c8", .8)}
+        ${F("M43 -4.5 L55 -6 Q57 0 55 6 L43 4.5 Z", "#17171a", `stroke="#d4b07a" stroke-width="1"`)}<circle cx="47" cy="-6.5" r="1.6" fill="#d4b07a"/><circle cx="52" cy="-7.4" r="1.6" fill="#d4b07a"/><circle cx="47" cy="6.5" r="1.6" fill="#d4b07a"/><circle cx="52" cy="7.4" r="1.6" fill="#d4b07a"/>
+        ${F("M-16 -3 Q-18 -14 -8 -14 Q-2 -14 2 -9 Q6 -12 10 -9 Q12 -5 9 -3 L9 3 Q12 5 10 9 Q6 12 2 9 Q-2 14 -8 14 Q-18 14 -16 3 Z", "#c4202f", `stroke="#5a0c12" stroke-width="1.4" stroke-linejoin="round"`)}
+        ${F("M-10 -9 Q-4 -10 0 -6 L2 0 L-2 7 Q-8 9 -11 5 Z", "#f3ead6")}<rect x="-6" y="-5" width="3" height="10" rx="1" fill="#17171a"/><rect x="1" y="-4" width="3" height="8" rx="1" fill="#17171a"/>
+        ${L("M-12 -1.2 L55 -1.2 M-12 0 L55 0 M-12 1.2 L55 1.2", "rgba(240,240,240,.75)", .4)}</g></g>`) },
 
   // ---------- Final Reel ----------
   { id: "director", game: "final-reel", name: "The Director", role: "Runs the board. Beret, pencil moustache, megaphone. Shouts Action on the roll and Cut on a wrong answer.",
