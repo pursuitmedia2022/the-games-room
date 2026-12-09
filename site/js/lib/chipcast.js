@@ -49,8 +49,7 @@ export const CAST = [
       ${F("M28 12 L32 -6 L39 6 L44 -12 L50 4 L56 -12 L61 6 L68 -6 L72 12 Q50 6 28 12 Z", "#f6d36b", `stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"`)}
       <circle cx="50" cy="-12" r="3.6" fill="#ff7bb0" stroke="#7a5a12" stroke-width="1"/><circle cx="32" cy="-6" r="2.2" fill="#8fe3ff"/><circle cx="68" cy="-6" r="2.2" fill="#8fe3ff"/>
       ${L("M31 35 Q38 29 46 34", "#2a0612", 2.6)}${L("M55 37 Q62 34 69 37", "#2a0612", 2.6)}
-      ${F("M33 45 Q40 40 47 45 Q40 47 33 45 Z", "#fff3f7")}${F("M54 45 Q61 40 68 45 Q61 47 54 45 Z", "#fff3f7")}
-      ${L("M33 45 Q40 41 47 45 M54 45 Q61 41 68 45", "#2a0612", 2.6)}${L("M34 44 L31 40 M37 42.5 L35 38 M41 42 L40 37.5 M67 44 L70 40 M64 42.5 L66 38 M60 42 L61 37.5", "#2a0612", 1.4)}
+      <circle cx="40" cy="44.5" r="3.2" fill="#2a0612"/><circle cx="61" cy="44.5" r="3.2" fill="#2a0612"/>${L("M35.5 42 L33 39.5 M65.5 42 L68 39.5", "#2a0612", 1.4)}
       ${F("M40 63 Q45 58 50 61 Q55 58 60 63 Q55 70 50 70 Q45 70 40 63 Z", "#e8183a", `stroke="#5a0614" stroke-width="1"`)}${L("M41 63 Q50 65 59 63", "#5a0614", 1.2)}
       <circle cx="62" cy="56" r="1.4" fill="#2a0612"/>
       <g class="cc-a cc-hoop"><circle cx="90" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/></g><g class="cc-a cc-hoop d2"><circle cx="10" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/></g>
@@ -94,7 +93,7 @@ export const CAST = [
     svg: wrap(`${chip("#8b1e2a", "#f2d58e", "#3d0a10")}
       <g transform="rotate(-8 50 6)"><rect x="32" y="-6" width="36" height="20" rx="3" fill="#a3212f" stroke="#f2d58e" stroke-width="1.6"/><rect x="32" y="8" width="36" height="5" fill="#f2d58e"/><rect x="32" y="-6" width="36" height="4" fill="#f2d58e"/><circle cx="50" cy="3" r="2.4" fill="#f2d58e"/></g>
       ${L("M33 36 Q39 32 45 35 M55 35 Q61 32 67 36", "#f6e7c6", 2.6)}
-      <ellipse cx="40" cy="45" rx="4" ry="5" fill="#f6e7c6"/><ellipse cx="60" cy="45" rx="4" ry="5" fill="#f6e7c6"/><circle cx="41" cy="46" r="2" fill="#3d0a10"/><circle cx="61" cy="46" r="2" fill="#3d0a10"/>
+      <circle cx="40" cy="45" r="3.4" fill="#f6e7c6"/><circle cx="60" cy="45" r="3.4" fill="#f6e7c6"/>
       ${L("M41 61 Q50 68 59 61", "#f6e7c6", 2.8)}
       ${F("M38 85 L50 90 L38 95 Z M62 85 L50 90 L62 95 Z", "#17171a", `stroke="#f2d58e" stroke-width="1.2" stroke-linejoin="round"`)}<circle cx="50" cy="90" r="2.6" fill="#f2d58e"/>
       <defs><linearGradient id="ccbeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
