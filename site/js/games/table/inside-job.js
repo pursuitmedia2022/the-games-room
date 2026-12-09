@@ -70,10 +70,10 @@ export default async function play(root, game) {
   const board = h("div", { class: "ij-board" },
     h("div", { class: "ij-row" }, h("div", { class: "ij-lab b" }, h("b", {}, "BUSINESS"), h("small", {}, `${WIN_B} and the Family wins`)), trackB, pile),
     h("div", { class: "ij-row" }, h("div", { class: "ij-lab e" }, h("b", {}, "EVIDENCE"), h("small", {}, `${WIN_E} and the Feds raid the club`)), trackE),
-    h("div", { class: "ij-row t" }, h("div", { class: "ij-lab" }), tracker), warn);
-  ui.body.replaceChildren(h("div", { class: "ij-wrap" }, board, h("div", { class: "ij-mid" }, h("div", { class: "ij-scene" }, eye, stage, acts), talk), seats));
+    h("div", { class: "ij-row t" }, h("div", { class: "ij-lab" }), tracker, warn));
+  ui.body.replaceChildren(h("div", { class: "ij-wrap" }, board, h("div", { class: "ij-mid" }, h("div", { class: "ij-scene" }, stage), talk), seats));
   // the old rail's three captions now read as one gold eyebrow line above the scene
-  const R = { set(l, m) { eye.textContent = [l, m].filter(Boolean).join(" · "); } };
+  const R = { set(l, m) { eye.textContent = [l, m].filter(Boolean).join(" · ").replace(/\bYou IS\b/gi, "You're").replace(/\bYou HAS\b/gi, "You have"); } };
 
   let B = 0, E = 0, fails = 0, deck = newDeck(), burned = [], walkAway = false, winner = null, why = "", round = 0;
   let lastBoss = null, lastRH = null, boss = null, rh = null;
@@ -133,9 +133,16 @@ export default async function play(root, game) {
   const say2 = (k, v) => comment(talk, eventLine(k, v || vars()));
   const clean = (kids) => kids.flat().filter((k) => k != null && k !== false && k !== "");
   // the scene in the middle of the table (the board stays up all the time now)
-  const say = (...kids) => { stage.replaceChildren(...clean(kids)); stage.classList.remove("in"); void stage.offsetWidth; stage.classList.add("in"); };
+  // Two columns (Kevin 2026-12-09, "a bit crowded"): words and buttons on the left, cards and icons on the right.
+  const VIS = /\b(ij-cards|ij-ic|ij-role|ij-card)\b/;
+  const say = (...kids) => {
+    const all = clean(kids), vis = all.filter((k) => k.nodeType === 1 && VIS.test(k.className)), txt = all.filter((k) => !vis.includes(k));
+    stage.classList.toggle("solo", !vis.length);
+    stage.replaceChildren(...[h("div", { class: "ij-tcol" }, eye, ...txt, acts), vis.length ? h("div", { class: "ij-vcol" }, ...vis) : null].filter(Boolean));
+    stage.classList.remove("in"); void stage.offsetWidth; stage.classList.add("in");
+  };
   const boardView = say;
-  const line = (t, cls = "") => h("p", { class: "ij-say " + cls }, t);
+  const line = (t, cls = "") => h("p", { class: "ij-say " + cls }, String(t).replace(/\b(to|with|on) You\b/g, "$1 you"));
   const people = (list) => list.map((q) => ({ id: q.id, name: q.name, icon: q.icon || iconFor(q), color: q.color }));
   // Each phone keeps a waiting screen with its secret role behind a hold-to-peek card.
   const secret = (p) => ({ role: p.role, team: [...p.knows].map(([id, r]) => ({ name: players.find((q) => q.id === id).name, role: r })), alive: p.alive });
@@ -262,16 +269,16 @@ export default async function play(root, game) {
     const live = alive();
     const eligible = live.filter((q) => q !== boss && q !== lastRH && !(live.length > 5 && q === lastBoss));
     show(null, `${boss.name} IS THE BOSS`, `DECK ${deck.length}`);
-    boardView(h("div", { class: "ij-who" }, badge(boss), h("span", {}, boss === me ? "You're the Boss. Pick your Right Hand." : "is the Boss, picking a Right Hand…")));
+    boardView(h("div", { class: "ij-head" }, boss === me ? "You're the Boss. Pick your Right Hand." : `${boss.name} is the Boss, picking a Right Hand…`));
     tellAll(`${boss.name} is the Boss, picking a Right Hand…`);
     let pick;
     if (boss.cpu) { if (round > 1 && Math.random() < .45) await comment(talk, randomLine(vars())); else await wait(1600); pick = cpuNominate(boss, eligible); }
-    else { const id = await ask(boss, { q: "Pick your Right Hand", buttons: eligible.map((x) => ({ id: x.id, label: x.name })), step: "pick", extra: { q: "Pick your Right Hand", people: people(eligible), ic: "fedora" }, tv: [h("div", { class: "ij-who" }, badge(boss), h("span", {}, "You're the Boss. Pick your Right Hand."))] }); pick = eligible.find((x) => x.id === id) || eligible[0]; }
+    else { const id = await ask(boss, { q: "Pick your Right Hand", buttons: eligible.map((x) => ({ id: x.id, label: x.name })), step: "pick", extra: { q: "Pick your Right Hand", people: people(eligible), ic: "fedora" }, tv: [h("div", { class: "ij-head" }, "You're the Boss. Pick your Right Hand.")] }); pick = eligible.find((x) => x.id === id) || eligible[0]; }
     if (!life.alive) return;
     rh = pick;
     sfx("nominate");
     show(null, `${boss.name} PICKED ${rh.name} · VOTE NOW`);
-    say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, "wants"), badge(rh), h("span", {}, "as Right Hand.")), line("Everyone votes: Trust or No Trust?"));
+    say(h("div", { class: "ij-head" }, `${boss === me ? "You want" : boss.name + " wants"} ${rh === me ? "you" : rh.name} as Right Hand.`), line("Everyone votes: Trust or No Trust?"));
     tellAll(`${boss.name} wants ${rh.name} as Right Hand.`);
 
     // vote: phones all at once; a player at the TV taps the Trust or No Trust card
@@ -283,9 +290,9 @@ export default async function play(root, game) {
       phone: (p) => ({ look: "ij", step: "vote", ...secret(p), b: B, e: E, boss: people([boss])[0], rh: people([rh])[0] }) }).then((m) => m.forEach((v, k) => res.set(k, v))));
     if (localV.length) jobs.push((async () => { for (const p of localV) {
       const y = voteCard(true, { size: 112, onPick: () => {} }), n = voteCard(false, { size: 112, onPick: () => {} });
-      say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, "wants"), badge(rh), h("span", {}, "as Right Hand.")), line(localV.length > 1 ? `${p.name}, your vote. Tap a card.` : "Your vote. Tap a card."), hand([y, n]));
+      say(h("div", { class: "ij-head" }, `${boss === me ? "You want" : boss.name + " wants"} ${rh === me ? "you" : rh.name} as Right Hand.`), line(localV.length > 1 ? `${p.name}, your vote. Tap a card.` : "Your vote. Tap a card."), hand([y, n]));
       res.set(p.id, await tapPick([["yes", y], ["no", n]]));
-      say(h("div", { class: "ij-who" }, badge(boss), h("span", {}, "wants"), badge(rh), h("span", {}, "as Right Hand.")), line("Everyone votes: Trust or No Trust?"));
+      say(h("div", { class: "ij-head" }, `${boss === me ? "You want" : boss.name + " wants"} ${rh === me ? "you" : rh.name} as Right Hand.`), line("Everyone votes: Trust or No Trust?"));
     } })());
     await Promise.all(jobs);
     if (!life.alive) return;

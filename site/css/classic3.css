@@ -360,3 +360,17 @@ body.ij-on main { max-width: none !important; }
 .ij-p .c3p-title { font: 700 22px/1.25 "Open Sans", sans-serif; background: none; -webkit-text-fill-color: #f6dc9c; color: #f6dc9c; }
 .ij-wrap { min-height: calc(100vh - var(--top)); }
 .ij-hand .ij-card { --w: clamp(84px, calc(var(--cw) * 1.08), 132px) !important; }
+/* two columns under the board (Kevin 2026-12-09): words left, cards right; words-only moments stay centred */
+.ij-mid { padding: 18px 0 10px; }
+.ij-scene { max-width: 1400px; width: 100%; }
+.ij-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 70px; width: 100%; }
+.ij-stage.solo { grid-template-columns: 1fr; justify-items: center; }
+.ij-tcol { display: grid; gap: 14px; justify-items: start; text-align: left; }
+.ij-stage.solo .ij-tcol { justify-items: center; text-align: center; }
+.ij-vcol { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ij-tcol .ij-head { font-size: clamp(30px, 2.4vw, 46px); }
+.ij-tcol .ij-say { font-size: clamp(18px, 1.25vw, 24px); }
+.ij-tcol .ij-acts .tg-actions { justify-content: flex-start; }
+.ij-stage.solo .ij-acts .tg-actions { justify-content: center; }
+.ij-warn { margin-left: 34px; font-size: 15px; }
+.ij-stage { width: auto; grid-template-columns: minmax(0, 760px) auto; justify-content: center; gap: 80px; }
