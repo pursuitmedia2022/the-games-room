@@ -18,6 +18,7 @@ import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
 import { RESTART_SVG } from "../lib/ui.js";
+import { say, big, line, hubSay } from "../lib/chipcast.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -172,7 +173,16 @@ function catBadge(cat, sub) {
 export default function play(root, game) {
   let G = lsGet(LS_KEY);                                  // the game in progress (saved, so it can be resumed)
   if (G && (!G.players || G.winner != null)) G = null;
-  const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null };
+  const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, hubOff: null, talkUntil: 0, after: null };
+  // Kevin 2026-12-09: the chip cast (lib/chipcast.js). The Director, the Critic and the Usher talk from the centre of the
+  // board; the Usher also nudges slow answers, and the Director takes the full screen for a full reel and the win.
+  function hubTalk(who, text, sub, ms = 4800) {
+    const hub = $(".fr-bhub"); if (!hub || !text) return;
+    if (UI.hubOff) UI.hubOff();
+    UI.hubOff = hubSay(hub, who, text, { sub, ms });
+    UI.talkUntil = Date.now() + ms;
+  }
+  const hush = () => { if (UI.hubOff) { UI.hubOff(); UI.hubOff = null; } UI.talkUntil = 0; };
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
 
   const el = document.createElement("div");
@@ -403,6 +413,8 @@ export default function play(root, game) {
     paint(shell(game.name, h));
     placeTokens(-1, 0);
     fillHoles();
+    UI.hubOff = null;
+    if (UI.after) { const a = UI.after; UI.after = null; UI.talkUntil = Date.now() + 5200; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, 350); }
     renderCtrl();
   }
   function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
@@ -444,6 +456,9 @@ export default function play(root, game) {
   }
   function roll() {
     if (UI.bstate !== "roll" || UI.screen !== "board") return;
+    // a computer player lets the character finish talking before it rolls
+    if (cpuNow() && UI.talkUntil > Date.now()) { const g = G, who = G.turn; later(() => { if (G === g && G.turn === who && cpuNow()) roll(); }, UI.talkUntil - Date.now() + 300); return; }
+    hush();
     UI.bstate = "rolling";
     renderCtrl();
     const v = 1 + Math.floor(Math.random() * 6), r = FACE_ROT[v];
@@ -481,6 +496,7 @@ export default function play(root, game) {
       tone([523, 784], 0.12, "triangle", 0.1);
       if (msg) msg.innerHTML = "<b>Roll again!</b>";
       toast(ICON.die + " Roll again!");
+      if (Math.random() < 0.4) hubTalk("director", line("director", "rollAgain", { name: p.name }), null, 3400);
       UI.bstate = "roll"; renderCtrl(); return;
     }
     const full = countPieces(p) >= needed();
@@ -488,7 +504,11 @@ export default function play(root, game) {
     const cat = CATS[sp.c];
     toast(`<i class="fr-dot" style="background:${cat.color}"></i>${esc(cat.name)}${G.landing.fin ? " · Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? " · Piece question" : ""}`);
     const sub = G.landing.fin ? "Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? "For the piece" : "";
-    later(() => curtain({ show: catBadge(cat, sub), hold: 1100, during: () => { if (UI.alive) { UI.bstate = "roll"; ask(cat.id); } } }), 500);
+    let wait = 500;
+    if (G.landing.fin || (sp.t === "piece" && !p.pieces[cat.id] && Math.random() < 0.55)) {
+      hubTalk("director", line("director", G.landing.fin ? "final" : "landing", { name: p.name }), null, 2900); wait = 3000;
+    }
+    later(() => curtain({ show: catBadge(cat, sub), hold: 1100, during: () => { if (UI.alive) { UI.bstate = "roll"; ask(cat.id); } } }), wait);
   }
 
   /* Question */
@@ -532,7 +552,10 @@ export default function play(root, game) {
       const bar = $("#fr-timer i"), lbl = $("#fr-left");
       if (bar) bar.style.width = (left / total) * 100 + "%";
       const secs = Math.ceil(left / 1000);
-      if (secs !== last) { last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { sndTick(); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); } }
+      if (secs !== last) {
+        if (secs === 10 && total >= 15000 && UI.q && !UI.q.done && !cpuNow() && Math.random() < 0.6) say("usher", line("usher", "tenLeft", { name: G.players[G.turn].name }), { ms: 4000 });
+        last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { sndTick(); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
+      }
       if (left <= 0) { stopTimer(); answer(-1); }
     }, 100);
   }
@@ -569,6 +592,12 @@ export default function play(root, game) {
       nxt = "pass";
     }
     Q.next = nxt;
+    p.miss = right ? 0 : (p.miss || 0) + 1;
+    document.querySelectorAll(".cc-host").forEach((e) => e.remove());
+    UI.after = null;
+    if (!right && (p.miss === 3 || Math.random() < 0.7)) UI.after = { who: "critic", text: line("critic", p.miss === 3 ? "streak" : i < 0 ? "timeout" : "wrong", { name: p.name, answer: Q.answers[Q.correct] }), sub: `${p.name} missed ${cat.name}` };
+    else if (right && Q.piece && countPieces(p) < needed()) UI.after = { who: "usher", text: line("usher", "piece", { name: p.name }), sub: `${p.name} · ${countPieces(p)} of ${needed()} pieces` };
+    Q.fullReel = right && Q.piece && countPieces(p) >= needed();
     const fact = Q.q.why ? `<div class="fact">${esc(Q.q.why)}</div>` : "";
     const nextLabel = nxt === "win" ? "See the results" : nxt === "again" ? "Roll again" : "Next player: " + G.players[(G.turn + 1) % G.players.length].name;
     const nextBtn = `<div class="fr-acts"><button type="button" class="fr-btn mq" data-f data-a="next" id="fr-next">${esc(nextLabel)}</button></div>`;
@@ -600,7 +629,17 @@ export default function play(root, game) {
     const Q = UI.q;
     phoneCancel();
     if (!Q) return renderBoard();
-    if (Q.next === "win") { renderWin(); return; }
+    if (Q.next === "win") {
+      if (Q.bigDone) return;
+      Q.bigDone = true;
+      big("director", line("director", "win", { name: G.players[G.turn].name }), { eye: "THAT'S A WRAP" }).then(() => { if (UI.alive && UI.q === Q) renderWin(); });
+      return;
+    }
+    if (Q.fullReel && !Q.bigDone) {
+      Q.bigDone = true;
+      big("director", line("director", "full", { name: G.players[G.turn].name }), { eye: "FULL REEL" }).then(() => { if (UI.alive && UI.q === Q) next(); });
+      return;
+    }
     if (Q.next === "pass") {
       G.turn = (G.turn + 1) % G.players.length;
       if (G.turn === 0) G.round++;
@@ -685,7 +724,7 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) renderBoard(); } });
+    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); UI.talkUntil = Date.now() + 6000; later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.

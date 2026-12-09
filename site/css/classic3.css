@@ -347,7 +347,21 @@ body.ij-on main { max-width: none !important; }
 @keyframes ijcUp { from { opacity: 0; transform: translateY(18px); } }
 .ijc-full .ijc-line { font-size: clamp(32px, 3vw, 58px); line-height: 1.14; }
 .ijc-full .ijc-sub { font-size: clamp(17px, 1.25vw, 24px); }
-.ijc-sig { margin-top: 6px; font: 700 15px "Open Sans", sans-serif; letter-spacing: .34em; color: #e2c07f; }
+/* Kevin 2026-12-09: the name under a full-screen comment is a hand-written signature (Patrick Hand SC, option C) */
+.ijc-sig { margin-top: 4px; font: 400 clamp(20px, 1.5vw, 28px) "Patrick Hand SC", "Open Sans", sans-serif; letter-spacing: .02em; color: #e2c07f; transform: rotate(-2deg); transform-origin: left center; }
+/* Sound Check + Final Reel cast (lib/chipcast.js): comment box low in the middle, over every game layer */
+.cc-host { position: fixed; left: 0; right: 0; bottom: 120px; z-index: 400; display: grid; place-items: center; pointer-events: none; }
+.cc-host .ijc-box { width: min(1180px, 84vw); }
+html.fr-play .cc-host { bottom: 56px; }
+.cc-full { z-index: 400; background: radial-gradient(70% 70% at 50% 50%, rgba(4,20,12,.96), rgba(0,0,0,.985)); }
+.fr-bhub.cc-talking > :not(.cc-hubtalk) { visibility: hidden; }
+.cc-hubtalk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; animation: ijcUp .45s ease both; }
+.cc-hubtalk.out { animation: ijcFadeOut .3s ease both; }
+.cc-hubtalk .ijc-char { width: 38%; aspect-ratio: 128 / 146; margin-top: -8%; animation: ijcPeek .6s .1s cubic-bezier(.2,1.5,.4,1) both; }
+.cc-hubtalk .ijc-eye { font-size: clamp(10px, .8vw, 15px); }
+.cc-hubtalk .ijc-line { font-size: clamp(15px, 1.35vw, 27px); line-height: 1.2; max-width: 92%; }
+.cc-hubtalk .ijc-sub { font-size: clamp(11px, .85vw, 16px); }
+@media (max-width: 1100px) { .cc-host { bottom: 70px; } }
 @media (max-width: 1100px) { .ij-lab { width: 120px; } .ij-slot, .ij-track .ij-card { --w: 64px !important; } .ij-warn { margin-left: 0; } .ij-seats { flex-wrap: wrap; } .ijc-box { padding-left: 150px; } .ijc-box .ijc-char { width: 110px; height: 126px; } .ijc-line { font-size: 24px; } }
 @keyframes ijView { from { opacity: 0; transform: translateY(10px); } }
 /* fit the whole table on one screen: card width from the screen height */

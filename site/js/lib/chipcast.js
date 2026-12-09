@@ -1,5 +1,7 @@
 // Chip characters for Sound Check and Final Reel (Kevin 2026-12-09), drawn the same way as the Inside Job cast
-// (lib/ijcast.js) and the Capitalism banker: a poker chip with a face, a hat and one prop.
+// (lib/ijcast.js) and the Capitalism banker: a poker chip with a face, a hat and one prop. Dot eyes, no hands.
+import { h, shuffle } from "./util.js";
+import { LINES } from "../data/castlines.js";
 const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
 // Kevin 2026-12-09: the props move a little. fill-box origins so each part turns about its own handle/hinge.
 const STYLE = `<style>.cc-a{transform-box:fill-box}
@@ -100,3 +102,58 @@ export const CAST = [
       <g transform="translate(82 70) rotate(-30)"><g class="cc-a cc-torch"><g class="cc-beam">${F("M12 -6 L28 -13 L28 14 L12 7 Z", "url(#ccbeam)")}</g><rect x="-14" y="-4" width="20" height="9" rx="2" fill="#2a2a2e" stroke="#f2d58e" stroke-width="1.2"/>${F("M6 -6 L12 -8 L12 9 L6 7 Z", "#d4b07a")}<ellipse cx="12" cy="0.5" rx="1.6" ry="8.5" fill="#fff6d6"/></g></g>`) },
 ];
 export const castSvg = (id) => CAST.find((c) => c.id === id).svg;
+
+// ---------- how they talk (same look as the Inside Job cast: css "the characters" block in classic3.css) ----------
+const WHO = { dj: "DJ SPIN", diva: "THE DIVA", rocker: "OLD ROCKER", director: "THE DIRECTOR", critic: "THE CRITIC", usher: "THE USHER" };
+const SIG = { dj: "DJ Spin", diva: "The Diva", rocker: "Old Rocker", director: "The Director", critic: "The Critic", usher: "The Usher" };
+const decks = new Map();
+const fill = (t, v = {}) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "someone");
+/** A line for that character and moment, dealt so nothing repeats until the deck runs out. */
+export function line(who, key, v) {
+  const list = LINES[who]?.[key]; if (!list) return "";
+  const k = who + ":" + key; let d = decks.get(k);
+  if (!d || !d.length) { d = shuffle(list.map((_, i) => i)); decks.set(k, d); }
+  return fill(list[d.pop()], v);
+}
+const chipEl = (who) => { const s = h("span", { class: "ijc-char" }); s.innerHTML = castSvg(who); return s; };
+let leaving = false;
+window.addEventListener("gamesroom:leave", () => { leaving = true; document.querySelectorAll(".cc-host, .cc-full").forEach((e) => e.remove()); setTimeout(() => (leaving = false), 50); });
+const wait = (ms) => new Promise((res) => { const t = setTimeout(res, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); res(); }, { once: true }); });
+
+/** Small moment: a comment box low in the middle of the screen. Doesn't hold the game up. */
+export async function say(who, text, { eye = "", sub = null, ms = 4600, cls = "" } = {}) {
+  if (!text || leaving) return;
+  document.querySelectorAll(".cc-host").forEach((e) => e.remove());
+  const box = h("div", { class: "ijc-box", role: "status" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye || WHO[who]), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null));
+  const host = h("div", { class: "cc-host " + cls }, box);
+  document.body.append(host);
+  await wait(ms);
+  box.classList.add("out"); await wait(380);
+  host.remove();
+}
+/** Big moment: full screen, tap to skip. Resolves when it has gone. */
+export async function big(who, text, { eye = "", sub = null, ms = 4800 } = {}) {
+  if (!text || leaving) return;
+  let done;
+  const el = h("div", { class: "ijc-full cc-full", role: "dialog", "aria-label": eye || WHO[who], onclick: () => done && done() },
+    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, eye ? h("div", { class: "ijc-eye" }, eye) : null, h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig" }, "— " + SIG[who]))));
+  const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done && done(); } };
+  window.addEventListener("keydown", key, true);
+  document.body.append(el);
+  await Promise.race([wait(ms), new Promise((r) => (done = r))]);
+  window.removeEventListener("keydown", key, true);
+  el.classList.add("out"); await wait(450); el.remove();
+}
+/** Final Reel: the character takes over the centre of the board for a moment. Returns a cancel function. */
+export function hubSay(hub, who, text, { sub = null, ms = 4800 } = {}) {
+  if (!hub || !text || leaving) return () => {};
+  hub.querySelector(".cc-hubtalk")?.remove();
+  const talk = h("div", { class: "cc-hubtalk", role: "status" }, chipEl(who), h("div", { class: "ijc-eye" }, WHO[who]), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null);
+  hub.classList.add("cc-talking"); hub.append(talk);
+  let gone = false;
+  const cancel = () => { if (gone) return; gone = true; talk.classList.add("out"); setTimeout(() => { talk.remove(); if (!hub.querySelector(".cc-hubtalk")) hub.classList.remove("cc-talking"); }, 300); };
+  setTimeout(cancel, ms);
+  return cancel;
+}
+/** Take any comment box off the screen (a new question is starting). */
+export function quiet() { document.querySelectorAll(".cc-host").forEach((e) => e.remove()); }
