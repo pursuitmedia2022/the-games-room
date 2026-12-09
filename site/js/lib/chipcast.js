@@ -120,9 +120,12 @@ let leaving = false;
 window.addEventListener("gamesroom:leave", () => { leaving = true; document.querySelectorAll(".cc-host, .cc-full").forEach((e) => e.remove()); setTimeout(() => (leaving = false), 50); });
 const wait = (ms) => new Promise((res) => { const t = setTimeout(res, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); res(); }, { once: true }); });
 
-/** Small moment: a comment box low in the middle of the screen. Doesn't hold the game up. */
-export async function say(who, text, { eye = "", sub = null, ms = 4600, cls = "" } = {}) {
+/** Small moment: the character and its line loose on the screen (no box, Kevin), low in the middle. Doesn't hold the game up. */
+let gen = 0;
+export async function say(who, text, { eye = "", sub = null, ms = 4600, cls = "", delay = 0 } = {}) {
   if (!text || leaving) return;
+  // a short delay lets the right/wrong effect play first; skipped if the game has moved on meanwhile (quiet())
+  if (delay) { const g = gen; await wait(delay); if (g !== gen || leaving) return; }
   document.querySelectorAll(".cc-host").forEach((e) => e.remove());
   const box = h("div", { class: "ijc-box", role: "status" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye || WHO[who]), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null));
   const host = h("div", { class: "cc-host " + cls }, box);
@@ -144,16 +147,5 @@ export async function big(who, text, { eye = "", sub = null, ms = 4800 } = {}) {
   window.removeEventListener("keydown", key, true);
   el.classList.add("out"); await wait(450); el.remove();
 }
-/** Final Reel: the character takes over the centre of the board for a moment. Returns a cancel function. */
-export function hubSay(hub, who, text, { sub = null, ms = 4800 } = {}) {
-  if (!hub || !text || leaving) return () => {};
-  hub.querySelector(".cc-hubtalk")?.remove();
-  const talk = h("div", { class: "cc-hubtalk", role: "status" }, chipEl(who), h("div", { class: "ijc-eye" }, WHO[who]), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null);
-  hub.classList.add("cc-talking"); hub.append(talk);
-  let gone = false;
-  const cancel = () => { if (gone) return; gone = true; talk.classList.add("out"); setTimeout(() => { talk.remove(); if (!hub.querySelector(".cc-hubtalk")) hub.classList.remove("cc-talking"); }, 300); };
-  setTimeout(cancel, ms);
-  return cancel;
-}
 /** Take any comment box off the screen (a new question is starting). */
-export function quiet() { document.querySelectorAll(".cc-host").forEach((e) => e.remove()); }
+export function quiet() { gen++; document.querySelectorAll(".cc-host").forEach((e) => e.remove()); }

@@ -18,7 +18,7 @@ import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
 import { RESTART_SVG } from "../lib/ui.js";
-import { say, big, line, hubSay } from "../lib/chipcast.js";
+import { say, big, line, quiet } from "../lib/chipcast.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -173,16 +173,11 @@ function catBadge(cat, sub) {
 export default function play(root, game) {
   let G = lsGet(LS_KEY);                                  // the game in progress (saved, so it can be resumed)
   if (G && (!G.players || G.winner != null)) G = null;
-  const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, hubOff: null, talkUntil: 0, after: null };
-  // Kevin 2026-12-09: the chip cast (lib/chipcast.js). The Director, the Critic and the Usher talk from the centre of the
-  // board; the Usher also nudges slow answers, and the Director takes the full screen for a full reel and the win.
-  function hubTalk(who, text, sub, ms = 4800) {
-    const hub = $(".fr-bhub"); if (!hub || !text) return;
-    if (UI.hubOff) UI.hubOff();
-    UI.hubOff = hubSay(hub, who, text, { sub, ms });
-    UI.talkUntil = Date.now() + ms;
-  }
-  const hush = () => { if (UI.hubOff) { UI.hubOff(); UI.hubOff = null; } UI.talkUntil = 0; };
+  const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, after: null };
+  // Kevin 2026-12-09: the chip cast (lib/chipcast.js). The Director, the Critic and the Usher talk loose on the screen
+  // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
+  // takes the full screen for a full reel and the win.
+  function hubTalk(who, text, sub, ms = 4800) { if (text) say(who, text, { sub, ms, cls: "cc-board" }); }
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
 
   const el = document.createElement("div");
@@ -413,8 +408,7 @@ export default function play(root, game) {
     paint(shell(game.name, h));
     placeTokens(-1, 0);
     fillHoles();
-    UI.hubOff = null;
-    if (UI.after) { const a = UI.after; UI.after = null; UI.talkUntil = Date.now() + 5200; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, 350); }
+    if (UI.after) { const a = UI.after; UI.after = null; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, 350); }
     renderCtrl();
   }
   function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
@@ -456,9 +450,6 @@ export default function play(root, game) {
   }
   function roll() {
     if (UI.bstate !== "roll" || UI.screen !== "board") return;
-    // a computer player lets the character finish talking before it rolls
-    if (cpuNow() && UI.talkUntil > Date.now()) { const g = G, who = G.turn; later(() => { if (G === g && G.turn === who && cpuNow()) roll(); }, UI.talkUntil - Date.now() + 300); return; }
-    hush();
     UI.bstate = "rolling";
     renderCtrl();
     const v = 1 + Math.floor(Math.random() * 6), r = FACE_ROT[v];
@@ -513,6 +504,7 @@ export default function play(root, game) {
 
   /* Question */
   function ask(catId) {
+    quiet();
     const p = G.players[G.turn], L = G.landing || {}, fin = !!L.fin;
     const q = pickQuestion(catId);
     if (!q) { toast("No questions left in that category"); renderBoard(); return; }
@@ -724,7 +716,7 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); UI.talkUntil = Date.now() + 6000; later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
+    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.

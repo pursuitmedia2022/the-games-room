@@ -10,7 +10,7 @@ import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { QUESTIONS } from "../data/questions.js";
 import { DECADES, ARTISTS } from "../data/music.js";
-import { say, big, line, quiet } from "../lib/chipcast.js";
+import { say as sayNow, big, line, quiet } from "../lib/chipcast.js";
 
 const decadeOf = (y) => Math.floor(y / 10) * 10 + "s";
 
@@ -43,6 +43,7 @@ export default async function play(root, game) {
   // returns true when a character spoke, so a solo game holds the answer screen long enough to read it
   const react = (round, res, extra) => { const r = react1(round, res, extra); return !!r; };
   const react1 = (round, res, { answer, decade } = {}) => {
+    const say = (who, text, o) => sayNow(who, text, { delay: 1300, ...o });
     const rights = players.filter((p) => res.get(p.id)?.ok), wrongs = players.filter((p) => !res.get(p.id)?.ok);
     if (!party && rights.length) roundRight[round]++;
     for (const p of players) p.streak = res.get(p.id)?.ok ? p.streak + 1 : 0;
@@ -66,7 +67,7 @@ export default async function play(root, game) {
     const close = party && rights.find((p) => { const l = res.get(p.id).left; return l > 0 && l < 2000; });
     if (close && Math.random() < 0.4) return say("diva", line("diva", "lastSecond", { ...v, name: close.name }), { eye: "JUST IN TIME" });
   };
-  const perfect = (round, n) => { if (!party && roundRight[round] === n) say("dj", line("dj", "perfect"), { eye: "PERFECT ROUND" }); };
+  const perfect = (round, n) => { if (!party && roundRight[round] === n) sayNow("dj", line("dj", "perfect"), { eye: "PERFECT ROUND" }); };
   scoreHud(ui, players);
   const award = (res, round, ptsFor) => {
     const line = new Map();
@@ -122,7 +123,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     quiet();
     ui.body.replaceChildren(panel);
-    if (s.y < 1980 && Math.random() < 0.35) say("rocker", line("rocker", "old"), { eye: "OLD ROCKER", ms: 3600 });
+    if (s.y < 1980 && Math.random() < 0.35) sayNow("rocker", line("rocker", "old"), { eye: "OLD ROCKER", ms: 3600 });
     const res = await choiceRound(players, stage, { q: s.q, a: decadeOf(s.y), w: [], why: `Released in ${s.y}.` },
       { meta: "Name the Decade", big: true, options: opts.sort(), ms: 18_000, bar, life, art: "music", artText: "record " + s.q, phone: { look: "dial", sub: s.q } });
     if (!life.alive) return;

@@ -354,14 +354,17 @@ body.ij-on main { max-width: none !important; }
 .cc-host .ijc-box { width: min(1180px, 84vw); }
 html.fr-play .cc-host { bottom: 56px; }
 .cc-full { z-index: 400; background: radial-gradient(70% 70% at 50% 50%, rgba(4,20,12,.96), rgba(0,0,0,.985)); }
-.fr-bhub.cc-talking > :not(.cc-hubtalk) { visibility: hidden; }
-.cc-hubtalk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; animation: ijcUp .45s ease both; }
-.cc-hubtalk.out { animation: ijcFadeOut .3s ease both; }
-.cc-hubtalk .ijc-char { width: 38%; aspect-ratio: 128 / 146; margin-top: -8%; animation: ijcPeek .6s .1s cubic-bezier(.2,1.5,.4,1) both; }
-.cc-hubtalk .ijc-eye { font-size: clamp(10px, .8vw, 15px); }
-.cc-hubtalk .ijc-line { font-size: clamp(15px, 1.35vw, 27px); line-height: 1.2; max-width: 92%; }
-.cc-hubtalk .ijc-sub { font-size: clamp(11px, .85vw, 16px); }
-@media (max-width: 1100px) { .cc-host { bottom: 70px; } }
+/* Kevin 2026-12-09: no box, just the character and the words on the screen, chip centred on the text */
+.cc-host .ijc-box { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; min-height: 0; gap: 28px; width: auto; max-width: min(1180px, 84vw); }
+.cc-host .ijc-box .ijc-char { position: static; flex: none; width: 150px; height: 171px; margin-bottom: 40px; }
+.cc-host .ijc-line { text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+.cc-host .ijc-eye, .cc-host .ijc-sub { text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+/* Final Reel board: bottom left, in the empty space under the badges and the Roll button */
+.cc-host.cc-board, html.fr-play .cc-host.cc-board { left: 5vw; right: auto; bottom: 6vh; justify-items: start; }
+.cc-host.cc-board .ijc-box { max-width: min(760px, 40vw); gap: 20px; }
+.cc-host.cc-board .ijc-char { width: 140px; height: 160px; margin-bottom: 37px; }
+.cc-host.cc-board .ijc-line { font-size: clamp(18px, 1.55vw, 30px); }
+@media (max-width: 1100px) { .cc-host { bottom: 70px; } .cc-host .ijc-box .ijc-char { width: 96px; height: 110px; margin-bottom: 26px; } .cc-host.cc-board .ijc-box { max-width: 90vw; } }
 @media (max-width: 1100px) { .ij-lab { width: 120px; } .ij-slot, .ij-track .ij-card { --w: 64px !important; } .ij-warn { margin-left: 0; } .ij-seats { flex-wrap: wrap; } .ijc-box { padding-left: 150px; } .ijc-box .ijc-char { width: 110px; height: 126px; } .ijc-line { font-size: 24px; } }
 @keyframes ijView { from { opacity: 0; transform: translateY(10px); } }
 /* fit the whole table on one screen: card width from the screen height */
