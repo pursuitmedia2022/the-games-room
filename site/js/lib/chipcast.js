@@ -1,0 +1,73 @@
+// Chip characters for Sound Check and Final Reel (Kevin 2026-12-09), drawn the same way as the Inside Job cast
+// (lib/ijcast.js) and the Capitalism banker: a poker chip with a face, a hat and one prop.
+const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
+const wrap = (inner) => `<svg viewBox="-14 -40 128 146" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const L = (d, c, w = 2.8) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const F = (d, c, extra = "") => `<path d="${d}" fill="${c}" ${extra}/>`;
+const note = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${F("M0 0 L0 -14 L9 -17 L9 -3", "none", `stroke="${c}" stroke-width="2.2" stroke-linejoin="round"`)}<ellipse cx="-2.4" cy="0.5" rx="3.4" ry="2.6" fill="${c}"/><ellipse cx="6.6" cy="-2.5" rx="3.4" ry="2.6" fill="${c}"/></g>`;
+const star = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.9 -3.1 L9.5 -3.1 L4.2 1.2 L6.2 8 L0 4 L-6.2 8 L-4.2 1.2 L-9.5 -3.1 L-2.9 -3.1 Z" fill="${c}"/>`;
+
+export const CAST = [
+  // ---------- Sound Check ----------
+  { id: "dj", game: "sound-check", name: "DJ Spin", role: "The host. Big headphones, shades, never stops talking. Opens every round and hypes up streaks.",
+    svg: wrap(`${chip("#3b1d66", "#45e0d0", "#1a0b33")}
+      ${L("M4 44 Q2 -18 50 -18 Q98 -18 96 44", "#16161a", 8)}${L("M8 30 Q10 -12 50 -13", "#45e0d0", 1.6)}
+      <rect x="-6" y="32" width="20" height="32" rx="8" fill="#16161a" stroke="#45e0d0" stroke-width="1.8"/><rect x="-2" y="38" width="6" height="20" rx="3" fill="#45e0d0" opacity=".85"/>
+      <rect x="86" y="32" width="20" height="32" rx="8" fill="#16161a" stroke="#45e0d0" stroke-width="1.8"/><rect x="96" y="38" width="6" height="20" rx="3" fill="#45e0d0" opacity=".85"/>
+      ${F("M27 38 H48 L47 48 Q38 52 29 48 Z", "#0d0d10")}${F("M52 38 H73 L71 48 Q62 52 53 48 Z", "#0d0d10")}${L("M48 40 H52", "#0d0d10", 2.4)}
+      ${L("M31 41 L37 41 M56 41 L62 41", "rgba(69,224,208,.8)", 1.6)}
+      ${F("M35 60 Q50 58 65 60 Q62 75 50 75 Q38 75 35 60 Z", "#14081f")}${F("M38 61 H62 L61 64 H39 Z", "#f7f3ea")}${F("M42 71 Q50 67 58 71 Q54 74 50 74 Q46 74 42 71 Z", "#e35d8a")}
+      ${note(84, 86, 1, "#45e0d0")}${note(4, 90, .75, "#f2d58e")}`) },
+  { id: "diva", game: "sound-check", name: "The Diva", role: "Five octaves, zero patience. Tiara, lashes, giant hoops. Turns up when everyone gets it wrong.",
+    svg: wrap(`${chip("#b0164f", "#f6d36b", "#4d0620")}
+      ${F("M28 12 L32 -6 L39 6 L44 -12 L50 4 L56 -12 L61 6 L68 -6 L72 12 Q50 6 28 12 Z", "#f6d36b", `stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"`)}
+      <circle cx="50" cy="-12" r="3.6" fill="#ff7bb0" stroke="#7a5a12" stroke-width="1"/><circle cx="32" cy="-6" r="2.2" fill="#8fe3ff"/><circle cx="68" cy="-6" r="2.2" fill="#8fe3ff"/>
+      ${L("M31 35 Q38 29 46 34", "#2a0612", 2.6)}${L("M55 37 Q62 34 69 37", "#2a0612", 2.6)}
+      ${F("M33 45 Q40 40 47 45 Q40 47 33 45 Z", "#fff3f7")}${F("M54 45 Q61 40 68 45 Q61 47 54 45 Z", "#fff3f7")}
+      ${L("M33 45 Q40 41 47 45 M54 45 Q61 41 68 45", "#2a0612", 2.6)}${L("M34 44 L31 40 M37 42.5 L35 38 M41 42 L40 37.5 M67 44 L70 40 M64 42.5 L66 38 M60 42 L61 37.5", "#2a0612", 1.4)}
+      ${F("M40 63 Q45 58 50 61 Q55 58 60 63 Q55 70 50 70 Q45 70 40 63 Z", "#e8183a", `stroke="#5a0614" stroke-width="1"`)}${L("M41 63 Q50 65 59 63", "#5a0614", 1.2)}
+      <circle cx="62" cy="56" r="1.4" fill="#2a0612"/>
+      <circle cx="90" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/><circle cx="10" cy="64" r="9" fill="none" stroke="#f6d36b" stroke-width="2.6"/>
+      ${star(86, 24, .45, "#fff3c4")}${star(14, 92, .3, "#fff3c4")}`) },
+  { id: "rocker", game: "sound-check", name: "Old Rocker", role: "Was at every gig since 1969 (he thinks). Bandana, long grey hair. Runs the Name the Decade round.",
+    svg: wrap(`${F("M18 12 Q-6 40 -2 100 Q6 104 10 96 Q4 70 14 40 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1.2"`)}${F("M82 12 Q106 40 102 100 Q94 104 90 96 Q96 70 86 40 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1.2"`)}
+      ${chip("#284a7e", "#eae3d0", "#0f2140")}
+      ${F("M17 18 Q50 -2 83 18 L83 24 Q50 8 17 24 Z", "#c4202f", `stroke="#5a0c12" stroke-width="1.2"`)}
+      <circle cx="30" cy="16" r="1.3" fill="#fff"/><circle cx="44" cy="11" r="1.3" fill="#fff"/><circle cx="58" cy="11" r="1.3" fill="#fff"/><circle cx="72" cy="16" r="1.3" fill="#fff"/>
+      ${F("M83 20 L97 12 L95 22 Z M83 22 L98 28 L90 32 Z", "#c4202f", `stroke="#5a0c12" stroke-width="1"`)}
+      ${L("M32 36 Q38 33 45 36 M55 36 Q62 33 68 36", "#eae3d0", 2.6)}
+      <circle cx="39" cy="46" r="7.5" fill="#a0632a" stroke="#eae3d0" stroke-width="1.8" opacity=".95"/><circle cx="61" cy="46" r="7.5" fill="#a0632a" stroke="#eae3d0" stroke-width="1.8" opacity=".95"/>${L("M46.5 46 H53.5", "#eae3d0", 1.8)}
+      ${L("M35 43 L38 41 M57 43 L60 41", "rgba(255,240,200,.7)", 1.4)}
+      ${L("M38 62 Q50 68 62 60", "#eae3d0", 3)}${F("M43 70 Q50 84 57 70 Q50 74 43 70 Z", "#c9c6c0", `stroke="#5c5a55" stroke-width="1"`)}
+      <g transform="translate(90 80) rotate(-14)"><rect x="-8" y="-6" width="16" height="15" rx="5" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/><rect x="-8" y="-24" width="4.6" height="21" rx="2.3" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/><rect x="3.4" y="-22" width="4.6" height="19" rx="2.3" fill="#f0d9a8" stroke="#5c3a1a" stroke-width="1.2"/>${L("M-3 -4 Q0 -1 3 -4 M-6 2 Q-10 4 -11 0", "#5c3a1a", 1.2)}</g>`) },
+
+  // ---------- Final Reel ----------
+  { id: "director", game: "final-reel", name: "The Director", role: "Runs the board. Beret, pencil moustache, megaphone. Shouts Action on the roll and Cut on a wrong answer.",
+    svg: wrap(`${chip("#ece1c6", "#8b1e2a", "#5a3a1a")}
+      ${F("M22 12 Q20 -6 48 -9 Q80 -10 82 6 Q82 14 70 14 L28 15 Q22 15 22 12 Z", "#17171a", `stroke="#d4b07a" stroke-width="1.4"`)}${L("M50 -9 L52 -16", "#17171a", 3)}
+      ${L("M33 34 L46 37", "#2a1a10", 3)}${L("M55 36 Q62 31 68 35", "#2a1a10", 3)}
+      ${L("M35 45 H45", "#2a1a10", 3.2)}<circle cx="61" cy="45" r="4.2" fill="#2a1a10"/><circle cx="62.3" cy="43.6" r="1.3" fill="#fff"/>
+      ${F("M38 58 Q44 55 50 58 Q56 55 62 58 Q56 59.5 50 59 Q44 59.5 38 58 Z", "#2a1a10", `stroke="#2a1a10" stroke-width="1.6" stroke-linejoin="round"`)}
+      ${L("M42 66 Q50 70 58 65", "#2a1a10", 2.6)}
+      <g transform="translate(84 70) rotate(-24)">${F("M-10 -5 L14 -15 L14 15 L-10 5 Z", "#d4b07a", `stroke="#5a3a1a" stroke-width="1.4" stroke-linejoin="round"`)}<rect x="-16" y="-5" width="7" height="10" rx="2" fill="#17171a"/><ellipse cx="14" cy="0" rx="3" ry="15" fill="#f2d58e" stroke="#5a3a1a" stroke-width="1.2"/>${L("M-12 5 L-10 14", "#17171a", 3)}</g>
+      ${L("M104 54 L112 48 M106 62 L114 62 M104 70 L112 76", "#f2d58e", 2)}`) },
+  { id: "critic", game: "final-reel", name: "The Critic", role: "Has seen every film and liked none of them. Half-moon glasses, notepad. Rates every wrong answer out of five.",
+    svg: wrap(`${chip("#2b2f3a", "#f2d58e", "#0f1218")}
+      ${F("M22 18 Q26 -2 52 -4 Q78 -2 80 16 Q64 4 40 10 Q30 12 22 18 Z", "#c9c2b0", `stroke="#5c5649" stroke-width="1.2"`)}
+      ${L("M32 35 Q39 33 46 36", "#eae4d4", 2.6)}${L("M54 31 Q61 24 69 29", "#eae4d4", 2.6)}
+      <circle cx="40" cy="42" r="2.8" fill="#eae4d4"/><circle cx="61" cy="41" r="2.8" fill="#eae4d4"/>
+      ${F("M31 50 H47 Q46 57 39 57 Q32 57 31 50 Z", "rgba(242,213,142,.18)", `stroke="#f2d58e" stroke-width="2"`)}${F("M53 50 H69 Q68 57 61 57 Q54 57 53 50 Z", "rgba(242,213,142,.18)", `stroke="#f2d58e" stroke-width="2"`)}${L("M47 51 Q50 49 53 51", "#f2d58e", 1.8)}
+      ${L("M42 68 Q50 65 58 67", "#eae4d4", 2.6)}
+      <g transform="translate(86 74) rotate(12)"><rect x="-10" y="-14" width="20" height="26" rx="2" fill="#f7f3ea" stroke="#5c5649" stroke-width="1.2"/>${L("M-10 -14 H10", "#8b1e2a", 3)}${star(-4, -3, .32, "#d4a23a")}${star(4, -3, .32, "#d4a23a")}${star(-4, 6, .32, "#c9c2b0")}${star(4, 6, .32, "#c9c2b0")}</g>
+      <g transform="translate(74 92) rotate(-40)"><rect x="-2" y="-16" width="4" height="26" fill="#d4a23a"/>${F("M-2 10 L0 15 L2 10 Z", "#2a1a10")}</g>`) },
+  { id: "usher", game: "final-reel", name: "The Usher", role: "Torch, pillbox hat, bow tie. Shows players to their seats, shushes slow answers, punches the ticket when a piece is won.",
+    svg: wrap(`${chip("#8b1e2a", "#f2d58e", "#3d0a10")}
+      <g transform="rotate(-8 50 6)"><rect x="32" y="-6" width="36" height="20" rx="3" fill="#a3212f" stroke="#f2d58e" stroke-width="1.6"/><rect x="32" y="8" width="36" height="5" fill="#f2d58e"/><rect x="32" y="-6" width="36" height="4" fill="#f2d58e"/><circle cx="50" cy="3" r="2.4" fill="#f2d58e"/></g>
+      ${L("M33 36 Q39 32 45 35 M55 35 Q61 32 67 36", "#f6e7c6", 2.6)}
+      <ellipse cx="40" cy="45" rx="4" ry="5" fill="#f6e7c6"/><ellipse cx="60" cy="45" rx="4" ry="5" fill="#f6e7c6"/><circle cx="41" cy="46" r="2" fill="#3d0a10"/><circle cx="61" cy="46" r="2" fill="#3d0a10"/>
+      ${L("M41 61 Q50 68 59 61", "#f6e7c6", 2.8)}
+      ${F("M38 85 L50 90 L38 95 Z M62 85 L50 90 L62 95 Z", "#17171a", `stroke="#f2d58e" stroke-width="1.2" stroke-linejoin="round"`)}<circle cx="50" cy="90" r="2.6" fill="#f2d58e"/>
+      ${F("M98 56 L130 38 L130 86 Z", "rgba(255,236,170,.22)")}
+      <g transform="translate(90 66) rotate(-30)"><rect x="-14" y="-4" width="20" height="9" rx="2" fill="#2a2a2e" stroke="#f2d58e" stroke-width="1.2"/>${F("M6 -6 L12 -8 L12 9 L6 7 Z", "#d4b07a")}<ellipse cx="12" cy="0.5" rx="1.6" ry="8.5" fill="#fff6d6"/></g>`) },
+];
+export const castSvg = (id) => CAST.find((c) => c.id === id).svg;
