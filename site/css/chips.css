@@ -1,3 +1,6 @@
+/* Kevin 2026-12-09: no black screens. Every full-screen moment sits on the green felt with a .42 black layer,
+   the same felt as the first-login Banker intro (css/intro.css). Use var(--felt-bg) for any new full-screen layer. */
+:root { --felt-bg: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,.42)), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; }
 /* The shared poker-chip kit (Kevin 2026-12-06). Loaded after app.css so it wins.
    Players: a solid chip in a gold ring that flows into a dark, gold-edged name plate.
    Answers: A-D chips from a four-colour deck. HUD: gold plaques. Leaderboard: the chip ladder. */
@@ -193,7 +196,7 @@ body:has(.c3-rail) .grail { display: none; }
 .menu-item:active { background: rgba(212,176,122,.15); }
 .menu-card > .btn { justify-self: stretch; }
 body.tv-paused #pad::before { content: "Game paused"; display: block; text-align: center; padding: 10px; margin-bottom: 8px; font: 700 .85rem "Open Sans"; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; border-bottom: 1px solid rgba(212,176,122,.4); }
-.pause-veil { position: fixed; inset: 0; z-index: 500; background: rgba(4,14,9,.82); display: grid; place-items: center; animation: mfade .25s both; }
+.pause-veil { position: fixed; inset: 0; z-index: 500; background: var(--felt-bg); display: grid; place-items: center; animation: mfade .25s both; }
 .pv-in { display: grid; justify-items: center; gap: 18px; text-align: center; }
 .pv-lbl { font: 800 clamp(48px, 7vw, 120px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em; }
 .pv-in p { margin: 0; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: rgba(243,234,214,.8); }

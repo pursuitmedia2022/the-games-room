@@ -526,7 +526,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-stage .bk-sig { font-size: 60px; }
 /* the intro */
 .bk-intro { cursor: pointer; }
-.bk-sky { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #1d5a3a 0%, #0b2d1d 50%, #040d08 100%); }
+.bk-sky { position: absolute; inset: 0; background: var(--felt-bg); }
 .bk-vx { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; transform-style: preserve-3d; overflow: hidden; pointer-events: none; }
 .bk-nt { position: absolute; left: calc(50% - 120px); top: calc(50% - 52px); width: 240px; height: 104px; transform-style: preserve-3d; will-change: transform; }
 .bk-h { position: absolute; top: 0; width: 120px; height: 104px; transform-style: preserve-3d; }
@@ -538,7 +538,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-sign { position: absolute; left: 0; top: 0; z-index: 4; text-align: center; white-space: nowrap; pointer-events: none; opacity: 0; }
 .bk-sign .w { font-family: "Mr Dafoe", cursive; color: #e2c07f; line-height: 1; transform: rotate(-1.5deg); text-shadow: 0 4px 18px rgba(0,0,0,.45); }
 .bk-sign .t { font-weight: 700; letter-spacing: .34em; color: rgba(226,192,127,.75); }
-.bk-dim { position: absolute; inset: 0; z-index: 5; background: rgba(4,14,9,.9); }
+.bk-dim { position: absolute; inset: 0; z-index: 5; background: var(--felt-bg); }
 .bk-skip { position: absolute; right: 18px; bottom: 14px; z-index: 8; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,234,216,.4); }
 .bk-bigbk { left: 270px; top: 300px; width: 300px; height: 343px; }
 .bk-card { left: 670px; top: 190px; width: 800px; }

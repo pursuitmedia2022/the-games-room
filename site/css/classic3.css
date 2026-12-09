@@ -337,7 +337,7 @@ body.ij-on main { max-width: none !important; }
 .ijc-eye { font: 700 16px "Open Sans", sans-serif; letter-spacing: .34em; color: #e2c07f; }
 .ijc-line { font: 700 36px/1.18 "Open Sans", sans-serif; color: #f7f3ea; }
 .ijc-sub { font: 400 19px "Open Sans", sans-serif; color: rgba(247,243,234,.72); }
-.ijc-full { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; cursor: pointer; background: radial-gradient(70% 70% at 50% 50%, rgba(4,20,12,.88), rgba(0,0,0,.95)); animation: ijcFade .45s ease both; }
+.ijc-full { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; cursor: pointer; background: var(--felt-bg); animation: ijcFade .45s ease both; }
 .ijc-full.out { animation: ijcFadeOut .45s ease both; }
 @keyframes ijcFade { from { opacity: 0; } } @keyframes ijcFadeOut { to { opacity: 0; } }
 .ijc-fbox { display: flex; align-items: center; gap: 56px; max-width: min(1400px, 90vw); }
@@ -353,7 +353,7 @@ body.ij-on main { max-width: none !important; }
 .cc-host { position: fixed; left: 0; right: 0; bottom: 120px; z-index: 400; display: grid; place-items: center; pointer-events: none; }
 .cc-host .ijc-box { width: min(1180px, 84vw); }
 html.fr-play .cc-host { bottom: 56px; }
-.cc-full { z-index: 400; background: radial-gradient(70% 70% at 50% 50%, rgba(4,20,12,.96), rgba(0,0,0,.985)); }
+.cc-full { z-index: 400; background: var(--felt-bg); }
 /* Kevin 2026-12-09: no box, just the character and the words on the screen, chip centred on the text */
 .cc-host .ijc-box { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; min-height: 0; gap: 28px; width: auto; max-width: min(1180px, 84vw); }
 .cc-host .ijc-box .ijc-char { position: static; flex: none; width: 150px; height: 171px; margin-bottom: 40px; }

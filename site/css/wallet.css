@@ -74,7 +74,7 @@ body.has-wallet .menu-btn { display: none !important; }
   .wbar .room-pop { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; z-index: 610; }
   .wb-me { width: 38px; height: 38px; }
   body.menu.has-wallet .table-home .home-sign, body.menu.has-wallet .table-hub .hub-logo { margin-left: 4px; margin-right: auto; width: min(56vw, 250px); }
-  .wm-page { inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 24px; box-sizing: border-box; overflow-y: auto; background: rgba(4,6,8,.95); animation: wmin .18s both; }
+  .wm-page { inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 24px; box-sizing: border-box; overflow-y: auto; background: var(--felt-bg); animation: wmin .18s both; }
   .wm-x { all: unset; position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; color: #dcbd7a; cursor: pointer; }
   .wm-x svg { width: 100%; height: 100%; }
   .wm-me { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 4px 44px 0 4px; margin-bottom: 22px; }

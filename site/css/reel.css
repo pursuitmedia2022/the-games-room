@@ -1,5 +1,5 @@
 /* Final Reel, styled to match Final Reel in The Collection. Full-screen board game. */
-.fr { position: fixed; inset: 0px; z-index: 180; background: rgb(7, 7, 8); color: var(--text,#f4f1ea); overflow: hidden auto; display: block; font-family: "Open Sans", "Segoe UI", Arial, sans-serif; }
+.fr { position: fixed; inset: 0px; z-index: 180; background: var(--felt-bg); color: var(--text,#f4f1ea); overflow: hidden auto; display: block; font-family: "Open Sans", "Segoe UI", Arial, sans-serif; }
 .fr.open { display: block; }
 .fr * { box-sizing: border-box; }
 .fr button { font-family: inherit; cursor: pointer; }
