@@ -75,7 +75,7 @@
 @keyframes bpFadeOut { to { opacity: 0; } }
 
 /* SUNK! (inside the top bar and the bottom rail) */
-.bp-sunk { position: absolute; left: 0; right: 0; top: 100px; bottom: 132px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.bp-sunk { position: absolute; left: -400px; right: -400px; top: -300px; bottom: -300px; z-index: 5; /* Kevin: the dark goes over the header too (its buttons stay on top) */ display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 6px; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.85)); animation: bpFadeIn 0.25s ease-out both; }
 .bp-sunk.out { animation: bpFadeOut 0.35s ease-in both; }
 .bp-sunk h2 { margin: 0; font: 400 230px/0.85 "Bebas Neue", "Open Sans", sans-serif; letter-spacing: 0.04em; color: #fff3f6;
