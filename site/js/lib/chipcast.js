@@ -67,7 +67,7 @@ export const CAST = [
       <ellipse cx="40" cy="45" rx="4" ry="5" fill="#f6e7c6"/><ellipse cx="60" cy="45" rx="4" ry="5" fill="#f6e7c6"/><circle cx="41" cy="46" r="2" fill="#3d0a10"/><circle cx="61" cy="46" r="2" fill="#3d0a10"/>
       ${L("M41 61 Q50 68 59 61", "#f6e7c6", 2.8)}
       ${F("M38 85 L50 90 L38 95 Z M62 85 L50 90 L62 95 Z", "#17171a", `stroke="#f2d58e" stroke-width="1.2" stroke-linejoin="round"`)}<circle cx="50" cy="90" r="2.6" fill="#f2d58e"/>
-      ${F("M98 56 L130 38 L130 86 Z", "rgba(255,236,170,.22)")}
-      <g transform="translate(90 66) rotate(-30)"><rect x="-14" y="-4" width="20" height="9" rx="2" fill="#2a2a2e" stroke="#f2d58e" stroke-width="1.2"/>${F("M6 -6 L12 -8 L12 9 L6 7 Z", "#d4b07a")}<ellipse cx="12" cy="0.5" rx="1.6" ry="8.5" fill="#fff6d6"/></g>`) },
+      <defs><linearGradient id="ccbeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
+      <g transform="translate(82 70) rotate(-30)">${F("M12 -6 L28 -13 L28 14 L12 7 Z", "url(#ccbeam)")}<rect x="-14" y="-4" width="20" height="9" rx="2" fill="#2a2a2e" stroke="#f2d58e" stroke-width="1.2"/>${F("M6 -6 L12 -8 L12 9 L6 7 Z", "#d4b07a")}<ellipse cx="12" cy="0.5" rx="1.6" ry="8.5" fill="#fff6d6"/></g>`) },
 ];
 export const castSvg = (id) => CAST.find((c) => c.id === id).svg;
