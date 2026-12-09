@@ -2,6 +2,7 @@
 // far-off cheer, card shuffles, and a little snap as each card is dealt. All made with Web Audio, no files. Very quiet,
 // stops the moment a game opens, and follows the mute button.
 import { soundOn, audioOut } from "./fx.js";
+import { menuMusic } from "./music.js";
 
 let on = false, bed = null, timers = [];
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -109,15 +110,20 @@ function loop(fn, min, max) {
 }
 
 function sync() {
-  const o = on && soundOn() && audioOut();
+  const o = FLOOR && on && soundOn() && audioOut();
   if (o && !bed) bed = startBed(o);
   if (!o && bed) { bed.stop(); bed = null; }
 }
 
 /** Turn the menu ambience on (home and hubs) or off (games). */
+// Kevin 2026-12-09: the casino-floor sounds "sound odd", so menus and lobbies now play lounge music instead
+// (menuMusic in music.js). The floor sounds above are kept, switched off, in case they come back.
+const FLOOR = false;
 export function ambience(want) {
   if (want === on) return;
   on = want;
+  menuMusic(on);
+  if (!FLOOR) return;
   timers.forEach(clearTimeout); timers = [];
   if (on) { loop(chips, 1500, 4500); loop(shuffle, 9000, 18000); loop(slots, 2500, 7000); loop(roulette, 12000, 24000); loop(cheer, 18000, 40000); }
   sync();
