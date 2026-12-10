@@ -12,7 +12,7 @@ import { backButton } from "./lib/ui.js";
 import { HUBS, RANKS } from "./games/hubs.js";
 import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
 import { iconEl, iconFor } from "./lib/players.js";
-import { ambience, cardSnap } from "./lib/ambience.js";
+import { ambience, cardSnap, cardFlick } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
 import { mobileNav } from "./lib/mobile-nav.js";
 import { railSubject } from "./lib/rail.js";
@@ -104,14 +104,17 @@ function caption() {
   return { el, show };
 }
 function wire(cards, cap, pick) {
-  const sel = (c) => { cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); };
+  // Kevin 2026-12-10: a card flick when a card is chosen (hover, or the remote's arrows) and a firmer one when it's picked.
+  let dealt = false;
+  const sel = (c) => { const was = c.classList.contains("sel"); cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); if (dealt && !was) cardFlick("hover"); };
+  cards.forEach((c) => c.addEventListener("click", () => cardFlick("click")));
   cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); if (document.activeElement !== c && document.activeElement?.classList?.contains("pcard")) c.focus({ preventScroll: true }); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
   cap.show(first);
   // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).
   const imgs = cards.flatMap((c) => [...c.querySelectorAll("img")]);
   const ready = Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
-  ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); }, 450); } }); });
+  ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); dealt = true; }, 450); } }); });
 }
 
 // The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
