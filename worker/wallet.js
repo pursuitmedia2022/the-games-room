@@ -11,9 +11,31 @@ const MAX = { coins: 1e6, chips: 1e9 };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const clean = (w) => ({ coins: Math.max(0, Math.trunc(w.coins)), chips: Math.max(0, Math.trunc(w.chips)) });
 
+// One-off manual grants Kevin asked for (applied once per user, remembered in KV as "grant:<id>:<user>").
+// Not a top-up rule: each entry is a single hand adjustment, used when the admin API can't be reached.
+const GRANTS = [
+  { id: "2026-12-10-kevin-coins", users: ["kevin"], coins: 200 },
+];
+
+async function applyGrants(env, user, w) {
+  let changed = false;
+  for (const g of GRANTS) {
+    if (!g.users.includes(user)) continue;
+    const key = "grant:" + g.id + ":" + user;
+    if (await env.USERS.get(key)) continue;
+    for (const k of ["coins", "chips"]) if (g[k]) w[k] = Math.min(MAX[k], w[k] + g[k]);
+    await env.USERS.put("wallet:" + user, JSON.stringify(clean(w)));
+    await env.USERS.put(key, new Date().toISOString());
+    changed = true;
+  }
+  return changed;
+}
+
 async function load(env, user) {
-  const w = JSON.parse((await env.USERS.get("wallet:" + user)) || "null");
-  return w ? clean(w) : { ...START };
+  const raw = JSON.parse((await env.USERS.get("wallet:" + user)) || "null");
+  const w = raw ? clean(raw) : { ...START };
+  await applyGrants(env, user, w);
+  return w;
 }
 const save = (env, user, w) => env.USERS.put("wallet:" + user, JSON.stringify(clean(w)));
 
