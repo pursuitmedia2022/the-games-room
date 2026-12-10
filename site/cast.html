@@ -9,18 +9,25 @@
        When the game opens its room, the room code goes back to every phone or computer that cast, and they join it. -->
   <!-- The Cast receiver SDK (tests block this address and drive the page through window.grCastTest). -->
   <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <!-- Kevin 2026-12-10: the waiting screen shows our welcome sign logo (same as the home page), not the app tile icon -->
+  <script type="module">import { SIGN } from "/js/lib/welcome.js"; document.getElementById("sign").innerHTML = SIGN;</script>
   <style>
-    html, body { margin: 0; height: 100%; background: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,.42)), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; overflow: hidden; color: #dcbd7a; font-family: "Open Sans", system-ui, sans-serif; }
+    html, body { margin: 0; height: 100%; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; overflow: hidden; color: #dcbd7a; font-family: "Open Sans", system-ui, sans-serif; }
     #game { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #0b3a24; visibility: hidden; }
     #game.on { visibility: visible; }
     #wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; }
-    #wait img { width: 14vw; }
+    #wait .wsign { width: min(46vw, 70vh); }
+    #wait .wsign svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .wsign .bulb.g { fill: #ffe08a; } .wsign .bulb.r { fill: #ff4d5e; }
+    .wsign .bulbs { animation: ws-chase .9s steps(1) infinite; } .wsign .bulbs.r { animation-delay: -.45s; }
+    @keyframes ws-chase { 0% { opacity: 1 } 50% { opacity: .3 } }
     #wait p { margin: 0; font-size: 2.4vw; letter-spacing: .04em; }
     #wait.gone { display: none; }
   </style>
 </head>
 <body>
-  <div id="wait"><img src="/brand/icon.svg" alt="The Games Room" onerror="this.remove()" /><p id="msg">Getting the table ready…</p></div>
+  <div id="wait"><div class="wsign" id="sign" role="img" aria-label="The Games Room"></div><p id="msg">Getting the table ready…</p></div>
   <iframe id="game" title="The Games Room" allow="autoplay; fullscreen"></iframe>
   <script>
     (function () {

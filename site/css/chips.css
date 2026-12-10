@@ -1,6 +1,6 @@
-/* Kevin 2026-12-09: no black screens. Every full-screen moment sits on the green felt with a .42 black layer,
+/* Kevin 2026-12-09: no black screens. Every full-screen moment sits on the green felt with a .55 black layer (Kevin 2026-12-10: a shade darker than the intro's .42),
    the same felt as the first-login Banker intro (css/intro.css). Use var(--felt-bg) for any new full-screen layer. */
-:root { --felt-bg: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,.42)), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; }
+:root { --felt-bg: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; }
 /* The shared poker-chip kit (Kevin 2026-12-06). Loaded after app.css so it wins.
    Players: a solid chip in a gold ring that flows into a dark, gold-edged name plate.
    Answers: A-D chips from a four-colour deck. HUD: gold plaques. Leaderboard: the chip ladder. */
@@ -197,9 +197,22 @@ body:has(.c3-rail) .grail { display: none; }
 .menu-card > .btn { justify-self: stretch; }
 body.tv-paused #pad::before { content: "Game paused"; display: block; text-align: center; padding: 10px; margin-bottom: 8px; font: 700 .85rem "Open Sans"; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; border-bottom: 1px solid rgba(212,176,122,.4); }
 .pause-veil { position: fixed; inset: 0; z-index: 500; background: var(--felt-bg); display: grid; place-items: center; animation: mfade .25s both; }
-.pv-in { display: grid; justify-items: center; gap: 18px; text-align: center; }
-.pv-lbl { font: 800 clamp(48px, 7vw, 120px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em; }
+.pv-in { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.pv-dice { width: clamp(84px, 8vw, 150px); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: pvTumble 3.2s ease-in-out infinite; }
+@keyframes pvTumble { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-8px); } }
+.pv-head { display: flex; align-items: center; gap: clamp(18px, 2vw, 36px); }
+.pv-rule { width: clamp(60px, 9vw, 180px); height: 2px; background: linear-gradient(90deg, transparent, #e2c07f); }
+.pv-rule:last-child { background: linear-gradient(270deg, transparent, #e2c07f); }
+.pv-lbl { font: 800 clamp(48px, 6.4vw, 116px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em;
+  background: linear-gradient(135deg, #f7e3a8, #d4b07a 40%, #a8822f 60%, #f2d58e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
 .pv-in p { margin: 0; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: rgba(243,234,214,.8); }
+.pv-in .btn { margin-top: 10px; }
+.pv-corner { position: absolute; width: clamp(48px, 5vw, 90px); height: clamp(48px, 5vw, 90px); border: 0 solid #d4b07a; opacity: .85; }
+.pv-corner.tl { top: 26px; left: 26px; border-top-width: 2px; border-left-width: 2px; }
+.pv-corner.tr { top: 26px; right: 26px; border-top-width: 2px; border-right-width: 2px; }
+.pv-corner.bl { bottom: 26px; left: 26px; border-bottom-width: 2px; border-left-width: 2px; }
+.pv-corner.br { bottom: 26px; right: 26px; border-bottom-width: 2px; border-right-width: 2px; }
+.pv-print { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; font: 800 clamp(14px, 1.3vw, 24px) "Open Sans", sans-serif; letter-spacing: .6em; text-transform: uppercase; color: rgba(226,192,127,.22); }
 
 /* ---- the Cashier end page (Kevin 2026-12-06) ---- */
 body:has(.cashier) .grail, body:has(.cashier) .ladder { display: none !important; }

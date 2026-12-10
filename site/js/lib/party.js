@@ -300,8 +300,14 @@ export function setPaused(on, by = "") {
   veil?.remove(); veil = null;
   if (on) {
     veil = h("div", { class: "pause-veil", role: "dialog", "aria-label": "Game paused" },
-      h("div", { class: "pv-in" }, h("div", { class: "pv-lbl" }, "Paused"), by ? h("p", {}, `${by} paused the game`) : null,
-        h("button", { class: "btn mq", onclick: () => setPaused(false) }, "Resume")));
+      // Kevin 2026-12-10: a nicer pause screen on the felt: gold corners, our dice icon, PAUSED between gold rules, felt print below
+      ["tl", "tr", "bl", "br"].map((c) => h("i", { class: "pv-corner " + c })),
+      h("div", { class: "pv-in" },
+        h("img", { class: "pv-dice", src: "/brand/dice.svg", alt: "" }),
+        h("div", { class: "pv-head" }, h("span", { class: "pv-rule" }), h("div", { class: "pv-lbl" }, "Paused"), h("span", { class: "pv-rule" })),
+        h("p", {}, by ? `${by} paused the game` : "Take a breather"),
+        h("button", { class: "btn mq", onclick: () => setPaused(false) }, "Resume")),
+      h("div", { class: "pv-print" }, "The Games Room"));
     document.body.append(veil);
     veil.querySelector("button").focus({ preventScroll: true });
   }
