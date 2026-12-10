@@ -351,8 +351,9 @@ body.ij-on main { max-width: none !important; }
 .ijc-full .ijc-line { font-size: clamp(32px, 3vw, 58px); line-height: 1.14; }
 .ijc-full .ijc-sub { font-size: clamp(17px, 1.25vw, 24px); }
 /* Kevin 2026-12-09: the name under a full-screen comment is a hand-written signature (Patrick Hand SC, option C) */
-/* Kevin 2026-12-10: Patrick Hand looked cheap; signatures now use the same script as The Bank's signature (Mr Dafoe) */
-.ijc-sig { margin-top: 10px; font: 400 clamp(40px, 3.3vw, 64px)/1 "Mr Dafoe", cursive; letter-spacing: 0; color: #e2c07f; transform: rotate(-3deg); transform-origin: left center; text-shadow: 0 3px 10px rgba(0,0,0,.45); }
+/* Kevin 2026-12-09: the name under a full-screen comment is a hand-written signature (Patrick Hand SC, option C).
+   Kevin 2026-12-10: Patrick Hand "not great" -> Satisfy script (not The Bank's Mr Dafoe), about the size of The Bank's signature */
+.ijc-sig { margin-top: 8px; font: 400 clamp(36px, 3vw, 58px)/1.1 "Satisfy", cursive; letter-spacing: 0; color: #e2c07f; transform: rotate(-2deg); transform-origin: left center; }
 /* Sound Check + Final Reel cast (lib/chipcast.js): comment box low in the middle, over every game layer */
 .cc-host { position: fixed; left: 0; right: 0; bottom: 120px; z-index: 400; display: grid; place-items: center; pointer-events: none; }
 .cc-host .ijc-box { width: min(1180px, 84vw); }
