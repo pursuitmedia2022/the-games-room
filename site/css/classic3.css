@@ -327,11 +327,14 @@ body.ij-on main { max-width: none !important; }
 .ijc-char { display: block; } .ijc-char svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 12px rgba(0,0,0,.6)); animation: ijcBob 1.6s ease-in-out 1s infinite alternate; transform-origin: 50% 80%; }
 @keyframes ijcBob { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-5px); } }
 .ij-talk { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.ijc-box { position: relative; width: min(1240px, 92%); display: flex; align-items: center; gap: 30px; padding: 22px 44px 24px 250px; min-height: 150px; box-sizing: border-box; background: rgba(8,10,9,.94); border: 2px solid #d4b07a; border-radius: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.65); animation: ijcBan .55s cubic-bezier(.2,1.2,.4,1) both; }
+/* Kevin 2026-12-10: no box, just the character and the words floating on the felt, chip centred on the text */
+.ijc-box { position: relative; width: auto; max-width: min(1240px, 92%); display: flex; align-items: center; justify-content: center; gap: 30px; padding: 0; box-sizing: border-box; animation: ijcBan .55s cubic-bezier(.2,1.2,.4,1) both; }
+.ijc-box .ijc-line { text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+.ijc-box .ijc-eye, .ijc-box .ijc-sub { text-shadow: 0 1px 8px rgba(0,0,0,.95); }
 .ijc-box.out { animation: ijcBanOut .38s ease-in both; }
 @keyframes ijcBan { from { transform: translateY(80px); opacity: 0; } }
 @keyframes ijcBanOut { to { transform: translateY(60px); opacity: 0; } }
-.ijc-box .ijc-char { position: absolute; left: 30px; bottom: 14px; width: 190px; height: 216px; animation: ijcPeek .6s .15s cubic-bezier(.2,1.5,.4,1) both; }
+.ijc-box .ijc-char { position: static; flex: none; width: 170px; height: 194px; margin-bottom: 60px; animation: ijcPeek .6s .15s cubic-bezier(.2,1.5,.4,1) both; }
 @keyframes ijcPeek { from { transform: translateY(50px) scale(.7); opacity: 0; } }
 .ijc-txt { display: grid; gap: 10px; text-align: left; }
 .ijc-eye { font: 700 16px "Open Sans", sans-serif; letter-spacing: .34em; color: #e2c07f; }
@@ -365,7 +368,7 @@ html.fr-play .cc-host { bottom: 56px; }
 .cc-host.cc-board .ijc-char { width: 140px; height: 160px; margin-bottom: 37px; }
 .cc-host.cc-board .ijc-line { font-size: clamp(18px, 1.55vw, 30px); }
 @media (max-width: 1100px) { .cc-host { bottom: 70px; } .cc-host .ijc-box .ijc-char { width: 96px; height: 110px; margin-bottom: 26px; } .cc-host.cc-board .ijc-box { max-width: 90vw; } }
-@media (max-width: 1100px) { .ij-lab { width: 120px; } .ij-slot, .ij-track .ij-card { --w: 64px !important; } .ij-warn { margin-left: 0; } .ij-seats { flex-wrap: wrap; } .ijc-box { padding-left: 150px; } .ijc-box .ijc-char { width: 110px; height: 126px; } .ijc-line { font-size: 24px; } }
+@media (max-width: 1100px) { .ijc-box .ijc-char { margin-bottom: 40px; } .ij-lab { width: 120px; } .ij-slot, .ij-track .ij-card { --w: 64px !important; } .ij-warn { margin-left: 0; } .ij-seats { flex-wrap: wrap; } .ijc-box .ijc-char { width: 110px; height: 126px; } .ijc-line { font-size: 24px; } }
 @keyframes ijView { from { opacity: 0; transform: translateY(10px); } }
 /* fit the whole table on one screen: card width from the screen height */
 .ij-wrap { --cw: clamp(60px, calc((100vh - 570px) / 2.8), 118px); }
