@@ -198,12 +198,12 @@ body:has(.c3-rail) .grail { display: none; }
 body.tv-paused #pad::before { content: "Game paused"; display: block; text-align: center; padding: 10px; margin-bottom: 8px; font: 700 .85rem "Open Sans"; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; border-bottom: 1px solid rgba(212,176,122,.4); }
 .pause-veil { position: fixed; inset: 0; z-index: 500; background: var(--felt-bg); display: grid; place-items: center; animation: mfade .25s both; }
 .pv-in { display: grid; justify-items: center; gap: 22px; text-align: center; }
-.pv-dice { width: clamp(84px, 8vw, 150px); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: pvTumble 3.2s ease-in-out infinite; }
+.pv-dice { width: clamp(67px, 6.4vw, 120px); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: pvTumble 3.2s ease-in-out infinite; }
 @keyframes pvTumble { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-8px); } }
 .pv-head { display: flex; align-items: center; gap: clamp(18px, 2vw, 36px); }
 .pv-rule { width: clamp(60px, 9vw, 180px); height: 2px; background: linear-gradient(90deg, transparent, #e2c07f); }
 .pv-rule:last-child { background: linear-gradient(270deg, transparent, #e2c07f); }
-.pv-lbl { font: 800 clamp(48px, 6.4vw, 116px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em;
+.pv-lbl { font: 800 clamp(38px, 5.1vw, 93px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em;
   background: linear-gradient(135deg, #f7e3a8, #d4b07a 40%, #a8822f 60%, #f2d58e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
 .pv-in p { margin: 0; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: rgba(243,234,214,.8); }
 .pv-in .btn { margin-top: 10px; }
