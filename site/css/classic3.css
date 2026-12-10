@@ -357,6 +357,7 @@ body.ij-on main { max-width: none !important; }
 /* Kevin 2026-12-10: each character signs in their own hand (picked from signature-fonts.png); others default to Satisfy */
 .ijc-sig[data-who="don"] { font-family: "Herr Von Muellerhoff", cursive; font-size: clamp(48px, 4vw, 76px); }
 .ijc-sig[data-who="insideman"] { font-family: "Kaushan Script", cursive; }
+.ijc-sig[data-who="diva"] { font-family: "Alex Brush", cursive; font-size: clamp(42px, 3.4vw, 66px); }
 /* Sound Check + Final Reel cast (lib/chipcast.js): comment box low in the middle, over every game layer */
 .cc-host { position: fixed; left: 0; right: 0; bottom: 120px; z-index: 400; display: grid; place-items: center; pointer-events: none; }
 .cc-host .ijc-box { width: min(1180px, 84vw); }
