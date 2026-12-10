@@ -75,6 +75,7 @@ export const CHARS = [
 ];
 export const charSvg = (id) => CHARS.find((c) => c.id === id).svg;
 
+const SIG = { don: "The Don", consigliere: "The Consigliere", muscle: "The Muscle", rat: "The Rat", insideman: "The Inside Man", fed: "The Fed" };
 const WHO = { don: "THE DON", consigliere: "THE CONSIGLIERE", muscle: "THE MUSCLE", rat: "THE RAT", insideman: "THE INSIDE MAN", fed: "THE FED" };
 // lines are dealt from shuffled decks so nothing repeats until a deck runs out
 const decks = new Map();
@@ -103,7 +104,7 @@ export async function comment(host, [who, line], { eye = "", sub = null, ms = 42
 export async function bigEvent([who, line], { eye = "", sub = null, ms = 5200 } = {}) {
   let done;
   const el = h("div", { class: "ijc-full", role: "dialog", "aria-label": eye, onclick: () => done && done() },
-    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig" }, "— " + WHO[who]))));
+    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig" }, SIG[who]))));
   document.body.append(el);
   await Promise.race([leave(ms), new Promise((r) => (done = r))]);
   el.classList.add("out"); await leave(450); el.remove();
