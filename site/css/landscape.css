@@ -1,6 +1,6 @@
 /* Phones play sideways (Kevin 2026-12-08, landscape concept "B, side rail"). js/lib/landscape.js sets html.lphone on a
    sideways phone and html.turn-me on an upright one. Everything here hangs off those two classes. */
-:root { --side: calc(70px + env(safe-area-inset-left)); }
+:root { --railw: calc(70px + env(safe-area-inset-left)); --side: var(--railw); }
 
 /* ---------- held upright: "turn your phone sideways" ---------- */
 .turn-page { display: none; }
@@ -22,7 +22,7 @@ html.turn-me body { overflow: hidden; }
   background: linear-gradient(#55542f, #2b2b18); box-shadow: inset 0 0 0 2px #c9a35c, 0 4px 10px rgba(0,0,0,.5); color: #f4f1ea; font: 700 13px/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; }
 
 /* ---------- sideways: the side rail ---------- */
-html.lphone body.has-navrail .nbar { display: flex; top: 0; bottom: 0; left: 0; right: auto; width: var(--side); height: auto; flex-direction: column; align-items: center; gap: 0;
+html.lphone body.has-navrail .nbar { display: flex; top: 0; bottom: 0; left: 0; right: auto; width: var(--railw); height: auto; flex-direction: column; align-items: center; gap: 0;
   padding: 6px 0 calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
   background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--felt-noise), #0b3a24; box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 4px 0 14px rgba(0,0,0,.35); }
 html.lphone body.set-open .nbar, html.lphone.fr-open .nbar { display: none !important; }
@@ -125,7 +125,7 @@ html.lphone .has-art .answer { min-height: 44px; padding-top: 6px; padding-botto
 /* Score pills sit in the side rail under Back and Menu (concept B); the timer is a thin gold line along the top edge. */
 html.lphone body.ingame .game-head { margin: 0; min-height: 0; height: 0; }
 html.lphone body.ingame .game-head h2 { display: none; }
-html.lphone body.ingame .game-head .hud { position: fixed; left: 0; top: 104px; width: var(--side); padding-left: env(safe-area-inset-left); z-index: 475;
+html.lphone body.ingame .game-head .hud { position: fixed; left: 0; top: 104px; width: var(--railw); padding-left: env(safe-area-inset-left); z-index: 475;
   display: flex; flex-direction: column; align-items: center; gap: 8px; }
 html.lphone body.ingame .game-head .hud .pill { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; width: 58px; padding: 4px 2px; border: 0; border-radius: 10px;
   background: rgba(0,0,0,.25); box-shadow: none; }
@@ -251,3 +251,25 @@ html.lphone .table-home .home-sign { width: min(28.6vw, 29.7vh * 1.52); margin: 
 html.lphone .table-home .deal { padding: calc(5vh - 2px) 0 6px; }
 html.lphone .table-hub .hub-logo { width: min(29vw, 41.1vh); margin: 1vh auto 0; }
 html.lphone .table-hub .deal { padding: calc(4vh + 16px) 3vw 52px; margin: 0 0 -40px; }
+
+/* ---------- in a game: the rail tucks away behind a half-exposed chip (Kevin 2026-12-10, concept A, no arrow) ----------
+   lib/navrail.js sets body.nr-tuck (sideways phone, in a game, not its lobby) and body.nr-open while the rail is out.
+   Tucked, the game gets the whole width (--side drops to the safe area); out, the rail slides OVER the game and dims it. */
+.nr-chip, .nr-shade { display: none; }
+html.lphone body.nr-tuck { --side: env(safe-area-inset-left); }
+html.lphone body.nr-tuck .nbar, html.lphone body.nr-tuck.ingame .game-head .hud { transition: transform .45s cubic-bezier(.3,.7,.2,1), box-shadow .45s; }
+html.lphone body.nr-tuck .nbar { z-index: 600; }
+html.lphone body.nr-tuck.ingame .game-head .hud { z-index: 601; }
+html.lphone body.nr-tuck:not(.nr-open) .nbar, html.lphone body.nr-tuck:not(.nr-open).ingame .game-head .hud { transform: translateX(calc(-100% - 20px)); box-shadow: none; }
+html.lphone body.nr-tuck.nr-open .nbar { box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 10px 0 30px rgba(0,0,0,.6); }
+html.lphone body.nr-tuck .nr-shade { display: block; position: fixed; inset: 0; z-index: 590; background: rgba(0,0,0,.42); opacity: 0; pointer-events: none; transition: opacity .45s; }
+html.lphone body.nr-tuck.nr-open .nr-shade { opacity: 1; pointer-events: auto; }
+html.lphone body.nr-tuck .nr-chip { display: block; position: fixed; z-index: 610; top: calc(50% - 30px); left: calc(env(safe-area-inset-left) - 30px); width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(2px 3px 5px rgba(0,0,0,.6));
+  transition: left .45s cubic-bezier(.3,.7,.2,1), transform .45s cubic-bezier(.3,.7,.2,1); }
+html.lphone body.nr-tuck.nr-open .nr-chip { left: calc(var(--railw) - 30px); transform: rotate(-180deg); }
+html.lphone body.nr-tuck .nr-chip svg { width: 100%; height: 100%; display: block; }
+html.lphone body.nr-tuck .nr-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px #e2c07f; }
+html.lphone body.set-open .nr-chip, html.lphone.fr-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
+/* the rail is hidden while the curtain is down, so the chip and the dimming go with it */
+html.lphone body:has(.curtain.on:not(.opening)) .nr-chip, html.lphone body:has(.curtain.on:not(.opening)) .nr-shade { visibility: hidden; }

@@ -22,6 +22,12 @@ const TRIVIA = new Set(["one-take", "lie-detector", "double-bill", "sound-check"
 const DRINKS = new Set(["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"]);
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+// The tuck chip: black and gold poker chip with the brand dice in the middle.
+const TUCK_CHIP = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="nr-chip-g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4a4a50"/><stop offset=".55" stop-color="#141416"/><stop offset="1" stop-color="#08080a"/></radialGradient></defs>
+<circle cx="50" cy="50" r="48" fill="url(#nr-chip-g)"/><circle cx="50" cy="50" r="47" fill="none" stroke="#c9a35c" stroke-width="2"/>
+<circle cx="50" cy="50" r="42" fill="none" stroke="#e2c07f" stroke-width="8" stroke-dasharray="12.2 9.8"/>
+<circle cx="50" cy="50" r="31" fill="#141416" stroke="#c9a35c" stroke-width="1.6"/><circle cx="50" cy="50" r="27" fill="none" stroke="#c9a35c" stroke-width="1" stroke-dasharray="2 2.4" opacity=".8"/>
+<g transform="translate(29 30) scale(.66)" fill="none"><g stroke="#e2c07f" stroke-width="3.6" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5" fill="rgba(0,0,0,.25)"/><g fill="#e2c07f" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#141416"/><g fill="#e2c07f" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></g></svg>`;
 const svgOf = (b) => b?.querySelector("svg")?.outerHTML || "";
 
 export function navRail({ topbar, actions, onLogout }) {
@@ -90,6 +96,22 @@ export function navRail({ topbar, actions, onLogout }) {
   bar.append(...[back, me, tots, h("span", { class: "nb-sp" }), tvBtns, phBtns].filter(Boolean));
   body.append(bar);
 
+  /* ---------- sideways phones in a game: the rail tucks away behind a half-exposed chip (Kevin 2026-12-10, concept A,
+     no arrow). The game gets the whole width; a tap on the chip slides the rail over the game and dims it, the chip rides
+     out on the rail's edge and flips; a tap on the chip or the dimmed game tucks it away again. ---------- */
+  const tuckChip = h("button", { type: "button", class: "nr-chip", "aria-label": "Show menu", "aria-expanded": "false", title: "Menu" });
+  tuckChip.innerHTML = TUCK_CHIP;
+  const shade = h("div", { class: "nr-shade", "aria-hidden": "true" });
+  const setOpen = (on) => {
+    body.classList.toggle("nr-open", on);
+    tuckChip.setAttribute("aria-expanded", String(on));
+    tuckChip.setAttribute("aria-label", on ? "Hide menu" : "Show menu");
+  };
+  tuckChip.onclick = (e) => { e.stopPropagation(); setOpen(!body.classList.contains("nr-open")); };
+  shade.onclick = () => setOpen(false);
+  body.append(shade, tuckChip);
+  let tuckKey = "";
+
   const paint = () => {
     const w = wallet(), p = profile();
     coins.innerHTML = COIN_ICON + `<b>${w.coins.toLocaleString()}</b>`;
@@ -131,6 +153,11 @@ export function navRail({ topbar, actions, onLogout }) {
     c.toggle("nr-in", side && (c.contains("ingame") || c.contains("hubpage")));
     // Kevin: Back lives top left on TV/computer (none on home); only sideways phones, which have no top bar, keep it in the rail
     if (back) back.hidden = !(side && (c.contains("ingame") || c.contains("hubpage")));
+    // In a game (not its lobby) the side rail tucks away behind the chip; each new screen starts tucked.
+    const tuck = side && game;
+    if (c.contains("nr-tuck") !== tuck) { c.toggle("nr-tuck", tuck); requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }
+    const tk = tuck ? id : "";
+    if (tk !== tuckKey) { tuckKey = tk; if (c.contains("nr-open")) setOpen(false); }
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
     const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
     c.toggle("nr-under", under);
