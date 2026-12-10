@@ -104,7 +104,7 @@ export async function comment(host, [who, line], { eye = "", sub = null, ms = 42
 export async function bigEvent([who, line], { eye = "", sub = null, ms = 5200 } = {}) {
   let done;
   const el = h("div", { class: "ijc-full", role: "dialog", "aria-label": eye, onclick: () => done && done() },
-    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig" }, SIG[who]))));
+    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig", "data-who": who }, SIG[who]))));
   document.body.append(el);
   await Promise.race([leave(ms), new Promise((r) => (done = r))]);
   el.classList.add("out"); await leave(450); el.remove();

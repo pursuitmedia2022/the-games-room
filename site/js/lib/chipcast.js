@@ -139,7 +139,7 @@ export async function big(who, text, { eye = "", sub = null, ms = 4800 } = {}) {
   if (!text || leaving) return;
   let done;
   const el = h("div", { class: "ijc-full cc-full", role: "dialog", "aria-label": eye || WHO[who], onclick: () => done && done() },
-    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, eye ? h("div", { class: "ijc-eye" }, eye) : null, h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig" }, SIG[who]))));
+    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, eye ? h("div", { class: "ijc-eye" }, eye) : null, h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig", "data-who": who }, SIG[who]))));
   const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done && done(); } };
   window.addEventListener("keydown", key, true);
   document.body.append(el);
