@@ -135,6 +135,31 @@ export function cardSnap() {
   const t = o.a.currentTime + 0.01;
   burst(o, t, 0.05, 0.05, 1800); burst(o, t + 0.035, 0.03, 0.03, 3500);
 }
+/** A playing card being flicked (Kevin 2026-12-10): "hover" = a light flick as a menu card is chosen,
+ *  "click" = a firmer flick and snap as it is picked. Quiet under the menu music; rapid hovers are spaced out. */
+let lastFlick = 0;
+function flickNoise(o, t, { f, f2, q = 1.1, vol, atk = 0.002, dur }) {
+  const { a, out } = o, s = o.noise(), bp = a.createBiquadFilter(), g = a.createGain();
+  bp.type = "bandpass"; bp.Q.value = q; bp.frequency.setValueAtTime(f, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(bp); bp.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+}
+export function cardFlick(kind = "hover") {
+  const o = soundOn() && audioOut();
+  if (!o) return;
+  const now = performance.now();
+  if (kind === "hover" && now - lastFlick < 90) return;
+  lastFlick = now;
+  const t = o.a.currentTime + 0.005, r = rand(0.92, 1.08);
+  if (kind === "click") {
+    flickNoise(o, t, { f: 1500 * r, f2: 4200 * r, vol: 0.05, atk: 0.012, dur: 0.06 });      // thumb runs off the edge
+    flickNoise(o, t + 0.055, { f: 3200 * r, f2: 1400 * r, q: 0.9, vol: 0.11, dur: 0.05 }); // the card snaps
+    flickNoise(o, t + 0.06, { f: 420, f2: 260, q: 0.8, vol: 0.05, dur: 0.07 });           // a little body
+  } else {
+    flickNoise(o, t, { f: 2200 * r, f2: 4800 * r, vol: 0.03, atk: 0.006, dur: 0.035 });
+    flickNoise(o, t + 0.03, { f: 3600 * r, f2: 1800 * r, q: 0.9, vol: 0.055, dur: 0.035 });
+  }
+}
 window.addEventListener("gamesroom:sound", sync);
 // Browsers start audio only after a click or key press: start the room tone on the first one.
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => setTimeout(sync, 0), { capture: true });
