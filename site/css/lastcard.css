@@ -76,7 +76,31 @@
 .lc-hc.ok .lc-card { box-shadow: 0 0 0 4px #ffe14d, 0 0 30px 6px rgba(255,225,77,.55), 0 8px 16px rgba(0,0,0,.55); }
 .lc-hc.ok:hover, .lc-hc.ok:focus-visible { margin-top: -78px; outline: none; z-index: 60 !important; }
 .lc-hc.ok:focus-visible .lc-card { box-shadow: 0 0 0 6px #fff, 0 0 36px 10px rgba(255,255,255,.6), 0 8px 16px rgba(0,0,0,.55); }
-.lc-acts { position: absolute; right: 40px; bottom: 40px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+.lc-acts { position: absolute; right: 40px; bottom: 30px; display: flex; gap: 34px; align-items: flex-end; }
+.lc-acts .lc-btn.red { position: absolute; right: 0; bottom: 250px; white-space: nowrap; }
+.lc-kwb { font-family: Bangers, sans-serif; letter-spacing: .03em; -webkit-text-stroke: 4px #111; paint-order: stroke fill; color: #fff; text-shadow: 3px 3px 0 #111, 5px 5px 0 #111; }
+/* big red arcade button */
+.lc-dome { position: relative; width: 200px; height: 200px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.lc-dome .base { position: absolute; inset: 26px 8px 0; border-radius: 50%; background: #1a1a1a; border: 5px solid #111; box-shadow: 0 12px 0 #000; }
+.lc-dome .top { position: absolute; inset: 0 24px 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a8a 0 12%, #ff3b2f 30%, #c4140c 75%); border: 6px solid #111; box-shadow: inset 0 -12px 0 rgba(0,0,0,.25), 0 16px 0 #8a0d07, 0 16px 0 6px #111; transition: transform .08s, box-shadow .08s; }
+.lc-dome .top::after { content: ""; position: absolute; left: 18%; top: 12%; width: 32%; height: 20%; border-radius: 50%; background: rgba(255,255,255,.65); transform: rotate(-25deg); }
+.lc-dome .t { position: relative; margin-top: -40px; font: 400 40px/.9 Bangers, sans-serif; letter-spacing: .03em; color: #fff; -webkit-text-stroke: 4px #111; paint-order: stroke fill; text-shadow: 3px 3px 0 #111; transform: rotate(-6deg); transition: transform .08s; }
+.lc-dome:not(:disabled) { animation: lcWob 1.1s ease-in-out infinite; }
+.lc-dome:not(:disabled) .top { box-shadow: inset 0 -12px 0 rgba(0,0,0,.25), 0 16px 0 #8a0d07, 0 16px 0 6px #111, 0 0 50px 14px rgba(255,70,40,.55); }
+.lc-dome:active:not(:disabled) .top, .lc-dome.called .top { transform: translateY(12px); box-shadow: inset 0 -6px 0 rgba(0,0,0,.25), 0 4px 0 #8a0d07, 0 4px 0 6px #111; }
+.lc-dome:active:not(:disabled) .t, .lc-dome.called .t { transform: translateY(12px) rotate(-6deg); }
+.lc-dome.called .top { background: radial-gradient(circle at 35% 30%, #fff3a0 0 12%, #ffd21f 30%, #d99a00 75%); }
+.lc-dome:disabled { cursor: default; filter: grayscale(.85) brightness(.5); }
+.lc-dome.called:disabled { filter: none; }
+.lc-dome:focus-visible { outline: none; } .lc-dome:focus-visible .base { box-shadow: 0 12px 0 #000, 0 0 0 6px #fff; }
+@keyframes lcWob { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-4deg) scale(1.04); } 75% { transform: rotate(4deg) scale(1.04); } }
+/* a face-down card to grab */
+.lc-grab { position: relative; width: 130px; height: 182px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(6deg); transition: transform .15s; margin-bottom: 10px; }
+.lc-grab .cd { position: absolute; inset: 0; border-radius: 16px; background: #2a2433 radial-gradient(#4a4058 1.6px, transparent 1.7px) 0 0 / 11px 11px; border: 7px solid #f6eedb; outline: 4px solid #111; box-shadow: 9px 9px 0 #111; }
+.lc-grab .t { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); font: 400 50px/.9 Bangers, sans-serif; letter-spacing: .03em; color: #ffe14d; -webkit-text-stroke: 4px #111; paint-order: stroke fill; text-shadow: 3px 3px 0 #111, 5px 5px 0 #111; white-space: nowrap; text-align: center; }
+.lc-grab.keep .t { color: #6fd12a; font-size: 44px; }
+.lc-grab:hover, .lc-grab:focus-visible { transform: rotate(0) translateY(-14px) scale(1.06); outline: none; }
+.lc-grab:focus-visible .cd { box-shadow: 9px 9px 0 #111, 0 0 0 6px #fff; }
 .lc-btn { border-radius: 60px; font: 800 22px "Open Sans", sans-serif; letter-spacing: .14em; padding: 15px 30px; cursor: pointer; border: 2px solid #e2c07f; background: none; color: #e2c07f; }
 .lc-btn.gold { background: linear-gradient(#f3d79a, #c9a24a); color: #1a1206; border-color: #c9a24a; box-shadow: 0 4px 0 #7a5a1c; }
 .lc-btn.gold:disabled { opacity: .35; cursor: default; }

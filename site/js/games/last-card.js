@@ -214,7 +214,7 @@ async function playHand(G) {
     }
     const mine = st.turn === seats.indexOf(local) && !st.over;
     const hand = local.hand, n = hand.length;
-    const cw = 128, gap = Math.min(cw * 0.74, (1080 - cw) / Math.max(1, n - 1));
+    const cw = 128, gap = Math.min(cw * 0.74, (Math.min(1080, T.sw - 830) - cw) / Math.max(1, n - 1)); // keep clear of YOUR GO! and the buttons
     const btns = [];
     hand.forEach((c, i) => {
       const ok = mine && (st.drawn >= 0 ? i === st.drawn : canPlay(c, st.top, st.colour)) && !G.choosing;
@@ -223,10 +223,11 @@ async function playHand(G) {
     });
     const canCall = (mine && n === 2 && !local.called) || (st.catchOn === local);
     const catchBtn = st.catchOn && st.catchOn !== local ? `<button type="button" class="lc-btn red" data-act="catch">CATCH ${esc(st.catchOn.name.toUpperCase())}!</button>` : "";
+    // Kevin 2026-12-13: big red arcade LAST CARD! button + a face-down card to grab for DRAW (concepts L1 + D4).
     // Kevin 2026-12-13: comic-book style: a burst with YOUR GO! when it's your turn, and the card count as comic lettering
     T.bottom.innerHTML = `<div class="lc-mine${mine ? " go" : ""}">${mine ? `<div class="lc-minebg">${burst(300, "#ffd21f", "#ff4a2e", 14)}</div>` : ""}<div class="lc-minew">${word(mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO!") : "YOU", mine ? (st.drawn >= 0 ? 34 : 52) : 40, "#fff", -6)}</div><div class="lc-minec">${word(`${n} ${n === 1 ? "CARD" : "CARDS"}`, 34, "#ffe14d", -3)}</div></div>
       <div class="lc-hand">${btns.join("")}</div>
-      <div class="lc-acts">${catchBtn}${mine && st.drawn >= 0 ? `<button type="button" class="lc-btn line" data-act="keep">KEEP IT</button>` : mine ? `<button type="button" class="lc-btn line" data-act="draw">DRAW</button>` : ""}<button type="button" class="lc-btn gold${local.called && n <= 2 ? " called" : ""}" data-act="call" ${canCall ? "" : "disabled"}>LAST CARD!</button></div>`;
+      <div class="lc-acts">${catchBtn}${mine ? `<button type="button" class="lc-grab${st.drawn >= 0 ? " keep" : ""}" data-act="${st.drawn >= 0 ? "keep" : "draw"}"><span class="cd"></span><span class="t">${st.drawn >= 0 ? "KEEP<br>IT!" : "DRAW!"}</span></button>` : ""}<button type="button" class="lc-dome${local.called && n <= 2 ? " called" : ""}" data-act="call" aria-label="Last card!" ${canCall ? "" : "disabled"}><span class="base"></span><span class="top"></span><span class="t">LAST<br>CARD!</span></button></div>`;
   };
   const pushPhones = () => {
     for (const s of seats) {
