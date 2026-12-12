@@ -187,6 +187,15 @@ export class Room extends DurableObject {
     const name = cleanName(url.searchParams.get("name")) || "Player";
     const icon = (url.searchParams.get("icon") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16);
     if (!pid || !this.players.has(pid)) {
+      // The TV keeps the same room code for days, so phones from earlier nights pile up here. When the room is
+      // full, let a newcomer take the seat of whoever has been gone longest; only refuse when 8 are really here.
+      if (this.players.size >= MAX_PLAYERS) {
+        const gone = [...this.players.values()].filter((p) => !this.online(p.pid)).sort((a, b) => (a.seen || 0) - (b.seen || 0))[0];
+        if (gone) {
+          this.players.delete(gone.pid);
+          await this.ctx.storage.delete("kept:" + gone.pid);
+        }
+      }
       if (this.players.size >= MAX_PLAYERS) {
         this.ctx.acceptWebSocket(server, ["full"]);
         server.send(JSON.stringify({ t: "full" }));
@@ -278,6 +287,9 @@ export class Room extends DurableObject {
         for (const s of this.ctx.getWebSockets("player")) try { s.send('{"t":"host-away"}'); } catch {}
       }
     } else if (who.role === "player") {
+      await this.load();
+      const p = this.players.get(who.pid);
+      if (p && !this.ctx.getWebSockets("p:" + who.pid).some((s) => s !== ws)) { p.seen = Date.now(); await this.save(); }
       await this.sendRoster();
     }
   }
