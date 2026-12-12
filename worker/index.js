@@ -5,6 +5,7 @@
 //  - /api/rooms/:code/ws    WebSocket. ?role=host for the TV, ?role=player&name=..&pid=.. for phones. (Room Durable Object)
 import { DurableObject } from "cloudflare:workers";
 import { authGate } from "./auth.js";
+import { rudeName } from "./names.js";
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
@@ -58,6 +59,7 @@ export default {
         const name = cleanName(body.name);
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
+        if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
         if (!Number.isInteger(score) || score < 0 || score > 100000 || score % 10) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
@@ -295,4 +297,31 @@ export class Room extends DurableObject {
   }
 
   async webSocketError(ws) { return this.webSocketClose(ws); }
+}
+
+/* ---------------- TvLink: sign a TV in by scanning its QR code with a signed-in phone (worker/accounts.js) ---------------- */
+// One per 6-letter code, lives 10 minutes. The TV holds a secret so only it can collect the login.
+export class TvLink extends DurableObject {
+  async create(secret) {
+    const cur = await this.ctx.storage.get("s");
+    if (cur && cur.exp > Date.now()) return false;
+    await this.ctx.storage.put("s", { secret, status: "pending", user: "", exp: Date.now() + 10 * 60e3 });
+    await this.ctx.storage.setAlarm(Date.now() + 11 * 60e3);
+    return true;
+  }
+  async approve(user) {
+    const s = await this.ctx.storage.get("s");
+    if (!s || s.exp < Date.now() || s.status !== "pending") return { ok: false };
+    s.status = "approved"; s.user = user;
+    await this.ctx.storage.put("s", s);
+    return { ok: true };
+  }
+  async poll(secret) {
+    const s = await this.ctx.storage.get("s");
+    if (!s || s.exp < Date.now() || s.secret !== secret) return { status: "expired" };
+    if (s.status !== "approved") return { status: "pending" };
+    await this.ctx.storage.deleteAll(); // one use
+    return { status: "approved", user: s.user };
+  }
+  async alarm() { await this.ctx.storage.deleteAll(); }
 }

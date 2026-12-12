@@ -9,6 +9,8 @@
     "dev:static": "npx --yes serve@14.2.4 site -l 8787",
     "test": "node tests/pictures.mjs && node tests/facts.mjs && node tests/smoke.mjs http://127.0.0.1:8787 && node tests/party.mjs http://127.0.0.1:8787 && node tests/hubgames.mjs http://127.0.0.1:8787",
     "test:login": "node tests/login.mjs http://127.0.0.1:8787",
+    "dev:signup": "wrangler dev --port 8787 --var GOOGLE_CLIENT_ID:test-client --var GOOGLE_CLIENT_SECRET:x --var GOOGLE_TOKEN_URL:http://127.0.0.1:8799/token --var SIGNUPS_PER_HOUR:1000",
+    "test:signup": "node tests/signup.mjs http://127.0.0.1:8787",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

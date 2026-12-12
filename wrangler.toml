@@ -27,11 +27,25 @@ class_name = "Room"
 name = "BOARDS"
 class_name = "Leaderboard"
 
+# TV sign-in with a phone (worker/accounts.js): one per 6-letter code shown on the TV.
+[[durable_objects.bindings]]
+name = "TVLINKS"
+class_name = "TvLink"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Leaderboard"]
 
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TvLink"]
+
 [vars]
+# Sign in with Google + sign-up bot check (worker/accounts.js). Client ID and Turnstile site key are public; their
+# secrets (GOOGLE_CLIENT_SECRET, TURNSTILE_SECRET) are Worker secrets set in the Cloudflare dashboard, never here.
+# Empty = that part stays switched off (no Google button / no robot box).
+GOOGLE_CLIENT_ID = ""
+TURNSTILE_SITE_KEY = ""
 SETUP_TOKEN_HASH = "1b353137781b610ab5d1346100fc4c223f96e13a692430e6a720cbbcb18a02d1" # SHA-256 of the admin setup token (token kept outside the repo)
 
 # Login accounts (worker/auth.js): hashed passwords only, never in the repo.

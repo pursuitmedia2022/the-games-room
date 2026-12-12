@@ -51,7 +51,7 @@
     @keyframes shake { 0%,100% { transform: none } 20% { transform: translateX(-10px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-6px) } 80% { transform: translateX(4px) } }
     form { display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 14px); }
     label { display: flex; flex-direction: column; gap: 7px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-    input[type="text"], input[type="password"] {
+    input[type="text"], input[type="password"], input[type="email"] {
       background: #1c1c20; border: 1px solid var(--line); color: var(--text); border-radius: 12px;
       padding: 12px 14px; font-size: 1rem; outline: none; width: 100%; height: 46px; text-transform: none;
     }
@@ -61,6 +61,38 @@
     /* Log in = the app's gold-bar (marquee) button, .mq in chips.css */
     .btn { cursor: pointer; width: 100%; margin-top: 8px; font-size: 1rem; padding: 1.05em 2em; transition: transform .15s, filter .15s; }
     .btn:disabled { cursor: default; }
+    /* Sign-up (Kevin 2026-12-12): extra views in the same box. Taller views shrink the sign so it all still fits. */
+    .view[hidden] { display: none; }
+    body.tall .wsign { --w: max(180px, min(330px, 88vw, 34vh - 40px)); }
+    .vh { margin: 0 0 4px; text-align: center; font: 800 1.05rem/1.2 "Open Sans", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+    .vsub { margin: -4px 0 2px; text-align: center; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+    input[type="email"] { background: #1c1c20; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 1rem; outline: none; width: 100%; height: 46px; text-transform: none; }
+    label.tick { flex-direction: row; align-items: flex-start; gap: 10px; text-transform: none; letter-spacing: 0; font-size: .88rem; font-weight: 600; color: var(--text); line-height: 1.4; cursor: pointer; }
+    label.tick input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--gold); flex: none; }
+    label.tick a, .fine a { color: var(--gold); }
+    .lrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .hint { text-align: right; font-size: .78rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); min-height: 1em; }
+    .hint.bad { color: var(--red-hot); } .hint.good { color: #8fe3b0; }
+    .or { display: flex; align-items: center; gap: 12px; margin: clamp(10px, 1.8vh, 16px) 0 clamp(8px, 1.4vh, 12px); color: var(--muted); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+    .or::before, .or::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.16); }
+    .gbtn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 46px; border-radius: 999px; border: 1px solid #dadce0;
+      background: #fff; color: #1f1f1f; font: 600 .98rem "Open Sans", sans-serif; cursor: pointer; text-decoration: none; }
+    .gbtn:hover { background: #f2f2f2; } .gbtn svg { width: 20px; height: 20px; }
+    .swap { margin: clamp(10px, 1.6vh, 14px) 0 0; text-align: center; font-size: .92rem; color: var(--muted); }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--gold); font-family: inherit; font-weight: 700; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .fine { margin: 2px 0 0; text-align: center; font-size: .76rem; color: var(--muted); }
+    #ts:empty { display: none; }
+    /* TV + Windows app: sign in with a phone (QR + code) beside the password box. */
+    .login-card .btn { padding-left: .8em; padding-right: .8em; }
+    .login-row { display: flex; gap: 28px; align-items: center; justify-content: center; flex: none; }
+    .tv-card { width: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+    .tv-card[hidden] { display: none; }
+    .tv-card .qr { background: #fff; padding: 12px; border-radius: 14px; width: 196px; height: 196px; }
+    .tv-card .qr img, .tv-card .qr canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+    .tv-card .code { font: 800 2.1rem/1 "Open Sans", sans-serif; letter-spacing: .22em; color: var(--gold); }
+    .tv-card p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.45; } .tv-card b { color: var(--text); }
+    .tv .tv-card { width: 400px; } .tv .tv-card .qr { width: 230px; height: 230px; } .tv .tv-card p { font-size: 1.1rem; }
+    .tv .gbtn, .tv input[type="email"] { height: 56px; font-size: 1.15rem; }
     .tv .wsign { --w: min(560px, 62vh - 60px); }
     .tv .login-card { width: 480px; padding: 38px 40px 36px; }
     .tv input[type="text"], .tv input[type="password"] { height: 56px; font-size: 1.2rem; }
@@ -73,6 +105,8 @@
       .wsign { --w: min(320px, 80vw); }
       .login-card { padding: 24px 22px 22px; }
       form { gap: 10px; }
+      .login-row { flex-direction: column; }
+      body.tall .wsign { --w: min(240px, 60vw); }
     }
     @media (max-width: 480px) { .login-card input { font-size: 16px; } }
   </style>
@@ -80,17 +114,64 @@
 <body class="menu">
   <main class="stage">
     <div class="wsign" id="sign"></div>
+    <div class="login-row">
     <div class="login-card" id="card">
-      <form id="form" method="post" action="/login" autocomplete="on">
-        <label>Username
-          <input type="text" id="user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus />
-        </label>
-        <label>Password
-          <input type="password" id="pass" name="password" autocomplete="current-password" />
-        </label>
-        <p class="error" id="error" hidden>That username or password isn’t right.</p>
-        <button class="btn mq" type="submit" id="submit">Log in</button>
-      </form>
+      <div class="view" id="v-login">
+        <form id="form" method="post" action="/login" autocomplete="on">
+          <label>Username or email
+            <input type="text" id="user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus />
+          </label>
+          <label>Password
+            <input type="password" id="pass" name="password" autocomplete="current-password" />
+          </label>
+          <p class="error" id="error" hidden>That username or password isn’t right.</p>
+          <button class="btn mq" type="submit" id="submit">Log in</button>
+        </form>
+        <div class="gwrap" hidden><div class="or">or</div><a class="gbtn" href="/api/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></a></div>
+        <p class="swap">New here? <button type="button" class="linkbtn" data-go="signup">Create an account</button></p>
+      </div>
+
+      <div class="view" id="v-signup" hidden>
+        <form id="sform" autocomplete="on" novalidate>
+          <h1 class="vh">Create an account</h1>
+          <label><span class="lrow">Username <span class="hint" id="s-uhint">Shown on scores and in rooms</span></span>
+            <input type="text" id="s-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" />
+          </label>
+          <label>Email
+            <input type="email" id="s-email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" />
+          </label>
+          <label><span class="lrow">Password <span class="hint">At least 8 characters</span></span>
+            <input type="password" id="s-pass" name="password" autocomplete="new-password" minlength="8" />
+          </label>
+          <label class="tick"><input type="checkbox" id="s-adult" /> <span>I’m 18 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
+          <div id="ts"></div>
+          <p class="error" id="s-error" hidden></p>
+          <button class="btn mq" type="submit" id="s-submit">Create account</button>
+        </form>
+        <div class="gwrap" hidden><div class="or">or</div><a class="gbtn" href="/api/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign up with Google</span></a></div>
+        <p class="swap">Already have an account? <button type="button" class="linkbtn" data-go="login">Log in</button></p>
+      </div>
+
+      <div class="view" id="v-gname" hidden>
+        <form id="gform" novalidate>
+          <h1 class="vh">Nearly there</h1>
+          <p class="vsub">Pick a username. It’s shown on scores and in rooms.</p>
+          <label><span class="lrow">Username <span class="hint" id="g-uhint"></span></span>
+            <input type="text" id="g-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" />
+          </label>
+          <label class="tick"><input type="checkbox" id="g-adult" /> <span>I’m 18 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
+          <p class="error" id="g-error" hidden></p>
+          <button class="btn mq" type="submit" id="g-submit">Start playing</button>
+        </form>
+        <p class="swap"><button type="button" class="linkbtn" data-go="login">Back to log in</button></p>
+      </div>
+    </div>
+    <div class="login-card tv-card" id="tvcard" hidden>
+      <h1 class="vh">Sign in with your phone</h1>
+      <div class="qr" id="tvqr"></div>
+      <p>Scan with your phone, or go to<br /><b>thegamesroom.online/link</b> and enter</p>
+      <div class="code" id="tvcode">······</div>
+    </div>
     </div>
   </main>
   <script type="module">
@@ -99,26 +180,121 @@
     const $ = (id) => document.getElementById(id);
     $("sign").innerHTML = SIGN;
     try { tableDeco(); } catch { /* felt print is decoration only */ }
-    if (new URLSearchParams(location.search).get("error")) { $("error").hidden = false; }
+    const qs = new URLSearchParams(location.search);
+    const next = qs.get("next") || "/";
+    const go = (n) => { try { sessionStorage.removeItem("welcomed"); } catch {} location.replace(/^\/(?![\/\\])/.test(n || "") ? n : "/"); };
+    const shake = () => { $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake"); };
+    const post = async (url, body) => {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body) });
+        return { status: r.status, ...(await r.json().catch(() => ({}))) };
+      } catch { return { ok: false, error: "Couldn’t reach the server. Try again." }; }
+    };
+    const showErr = (id, msg) => { $(id).textContent = msg; $(id).hidden = !msg; if (msg) shake(); };
+    // The TV and the Windows app can't use Google (Google blocks sign-in inside apps), so they get the phone QR instead.
+    const isApp = document.documentElement.classList.contains("tv") || /TheGamesRoom(TV|Desktop)/.test(navigator.userAgent) || qs.get("tvlink") === "1";
+    let cfg = { google: false, turnstile: null, tvlink: false };
+
+    function view(name) {
+      for (const v of ["login", "signup", "gname"]) $("v-" + v).hidden = v !== name;
+      document.body.classList.toggle("tall", name !== "login");
+      if (name === "signup") { loadTurnstile(); $("s-user").focus(); }
+      if (name === "gname") $("g-user").focus();
+      if (name === "login") $("user").focus();
+    }
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => view(b.dataset.go)));
+
+    if (qs.get("error")) $("error").hidden = false;
+    const GERR = { off: "Google sign-in isn’t switched on yet.", cancelled: "Google sign-in was cancelled.", expired: "Google sign-in took too long. Try again.",
+      failed: "Google sign-in didn’t work. Try again.", "email-used": "That Google email already has an account here. Log in with your password, then link Google in Settings." };
+    if (GERR[qs.get("gerr")]) showErr("error", GERR[qs.get("gerr")]);
+
+    fetch("/api/auth/config", { credentials: "same-origin" }).then((r) => r.json()).then((c) => {
+      cfg = c || cfg;
+      const g = "/api/auth/google?next=" + encodeURIComponent(next);
+      document.querySelectorAll(".gwrap").forEach((w) => { w.hidden = !cfg.google || isApp; w.querySelector("a").href = g; });
+      if (isApp && cfg.tvlink) startTvLink();
+    }).catch(() => {});
+    if (qs.get("google") === "new") view("gname");
+    else if (qs.get("signup") === "1") view("signup");
+
     $("form").addEventListener("submit", async (e) => {
       e.preventDefault();
       $("submit").disabled = true; $("error").hidden = true;
-      try {
-        const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin",
-          body: JSON.stringify({ username: $("user").value, password: $("pass").value }) });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.ok) {
-          try { sessionStorage.removeItem("welcomed"); } catch {} // the welcome sign plays on the curtains after every sign-in
-          const next = new URLSearchParams(location.search).get("next") || "/";
-          location.replace(/^\/(?![\/\\])/.test(next) ? next : "/"); // only paths on this site
-          return;
-        }
-        $("error").textContent = d.error || "That username or password isn’t right.";
-      } catch { $("error").textContent = "Couldn’t reach the server. Try again."; }
-      $("error").hidden = false; $("submit").disabled = false;
-      $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
-      $("pass").select();
+      const d = await post("/api/login", { username: $("user").value, password: $("pass").value });
+      if (d.ok) return go(next);
+      showErr("error", d.error || "That username or password isn’t right.");
+      $("submit").disabled = false; $("pass").select();
     });
+
+    // Live username check while typing (sign-up and the Google "pick a username" step).
+    function nameCheck(input, hint, idle) {
+      let t = 0;
+      input.addEventListener("input", () => {
+        clearTimeout(t);
+        const v = input.value.trim().toLowerCase();
+        if (!v) { hint.textContent = idle; hint.className = "hint"; return; }
+        t = setTimeout(async () => {
+          const d = await fetch("/api/signup/check?username=" + encodeURIComponent(v)).then((r) => r.json()).catch(() => null);
+          if (!d || input.value.trim().toLowerCase() !== v) return;
+          hint.textContent = d.ok ? "Available" : d.error; hint.className = "hint " + (d.ok ? "good" : "bad");
+        }, 350);
+      });
+    }
+    nameCheck($("s-user"), $("s-uhint"), "Shown on scores and in rooms");
+    nameCheck($("g-user"), $("g-uhint"), "");
+
+    let tsToken = "", tsLoaded = false;
+    function loadTurnstile() {
+      if (!cfg.turnstile || tsLoaded) return;
+      tsLoaded = true;
+      window.onTsLoad = () => window.turnstile.render("#ts", { sitekey: cfg.turnstile, theme: "dark", callback: (t) => { tsToken = t; }, "expired-callback": () => { tsToken = ""; } });
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTsLoad&render=explicit"; sc.async = true;
+      document.head.append(sc);
+    }
+
+    $("sform").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!$("s-adult").checked) return showErr("s-error", "You need to be 18 or over to join The Games Room.");
+      $("s-submit").disabled = true; $("s-error").hidden = true;
+      const d = await post("/api/signup", { username: $("s-user").value, email: $("s-email").value, password: $("s-pass").value, adult: true, turnstile: tsToken });
+      if (d.ok) return go(next);
+      showErr("s-error", d.error || "Something went wrong. Try again.");
+      $("s-submit").disabled = false;
+      if (window.turnstile && cfg.turnstile) { try { window.turnstile.reset("#ts"); tsToken = ""; } catch {} }
+      ({ username: $("s-user"), email: $("s-email"), password: $("s-pass"), adult: $("s-adult") })[d.field]?.focus();
+    });
+
+    $("gform").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!$("g-adult").checked) return showErr("g-error", "You need to be 18 or over to join The Games Room.");
+      $("g-submit").disabled = true; $("g-error").hidden = true;
+      const d = await post("/api/signup/google", { username: $("g-user").value, adult: true });
+      if (d.ok) return go(d.next || next);
+      showErr("g-error", d.error || "Something went wrong. Try again.");
+      $("g-submit").disabled = false; $("g-user").focus();
+    });
+
+    // TV / Windows app: show a code + QR; a signed-in phone approves it at /link and this screen logs in.
+    async function startTvLink() {
+      const d = await post("/api/tvlink/start", {});
+      if (!d.ok) return;
+      $("tvcard").hidden = false;
+      $("tvcode").textContent = d.code;
+      const url = "https://www.thegamesroom.online/link?code=" + d.code;
+      if (typeof qrcode !== "function") await new Promise((res) => { const sc = document.createElement("script"); sc.src = "/vendor/qrcode.js"; sc.onload = res; sc.onerror = res; document.head.append(sc); });
+      if (typeof qrcode === "function") { const q = qrcode(0, "M"); q.addData(url); q.make(); $("tvqr").innerHTML = q.createImgTag(8, 0); }
+      const until = Date.now() + (d.ttl || 600) * 1000 - 5000;
+      const tick = async () => {
+        if (Date.now() > until) return startTvLink(); // fresh code every 10 minutes
+        const r = await post("/api/tvlink/poll", { code: d.code, secret: d.secret });
+        if (r.status === "approved") return go(next);
+        if (r.status === "expired") return startTvLink();
+        setTimeout(tick, 2500);
+      };
+      setTimeout(tick, 2500);
+    }
   </script>
 </body>
 </html>

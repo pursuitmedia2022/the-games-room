@@ -16,8 +16,21 @@ export function settingsButton({ onLogout } = {}) {
   b.innerHTML = GEAR + '<span class="lbl">Settings</span>';
   b.onclick = () => { document.body.classList.remove("nav-open"); openSettings({ onLogout }); };
   loadProfile(); // warm it up so the window opens filled in
+  // Back from "Link Google account": open Settings on the Account tab with the result.
+  const q = new URLSearchParams(location.search);
+  const m = ACCOUNT_MSG[q.get("account")];
+  if (m) {
+    q.delete("account");
+    history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    flash = { text: m[0], bad: !!m[1] };
+    setTimeout(() => openSettings({ tab: "account", onLogout }), 300);
+  }
   return b;
 }
+
+let flash = null; // one-off message for the Account tab (after linking Google, saving a password)
+const ACCOUNT_MSG = { "google-linked": ["Google account linked."], "google-taken": ["That Google account is already linked to another username.", 1],
+  cancelled: ["Google linking was cancelled.", 1], expired: ["That took too long. Try again.", 1], failed: ["Google linking didn't work. Try again.", 1] };
 
 export async function openSettings({ tab = "profile", onLogout, menu = null } = {}) {
   if (document.querySelector(".set-sheet")) return;
@@ -115,12 +128,80 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
       toggleRow("Sound and music", "Game show effects, casino background and music on this screen", soundOn, (v) => setSound(v)),
       h("p", { class: "set-note" }, "Phones have their own sound switch in their menu."));
   }
+  // Account (Kevin 2026-12-12, sign-up): email, Google link, password, delete. Each row opens a small form under it.
   function accountTab() {
     const pr = profile();
-    return h("div", { class: "set-list" }, h("h3", {}, "Account"),
-      h("div", { class: "set-row static" }, h("span", {}, "Signed in as", h("small", {}, pr.user ? pr.user : "Not signed in on this device"))),
-      h("button", { type: "button", class: "set-row", onclick: () => { close(); import("./intro.js").then((m) => m.showIntro()); } }, h("span", {}, "Watch the intro again", h("small", {}, "The Banker's welcome tour of The Games Room")), h("span", { class: "set-go", "aria-hidden": "true" }, "›")),
-      onLogout ? h("button", { type: "button", class: "set-row", onclick: () => { close(); onLogout(); } }, h("span", {}, "Log out", h("small", {}, "Goes back to the login screen")), h("span", { class: "set-go", "aria-hidden": "true" }, "›")) : null);
+    const list = h("div", { class: "set-list set-acct" }, h("h3", {}, "Account"),
+      h("div", { class: "set-row static" }, h("span", {}, "Signed in as", h("small", {}, pr.user ? pr.user : "Not signed in on this device"))));
+    const rowGo = (label, sub, run) => h("button", { type: "button", class: "set-row", onclick: run }, h("span", {}, label, h("small", {}, sub)), h("span", { class: "set-go", "aria-hidden": "true" }, "›"));
+    const tail = [
+      rowGo("Watch the intro again", "The Banker's welcome tour of The Games Room", () => { close(); import("./intro.js").then((m) => m.showIntro()); }),
+      onLogout ? rowGo("Log out", "Goes back to the login screen", () => { close(); onLogout(); }) : null,
+    ];
+    const slot = h("div", { class: "set-acct-rows" });
+    list.append(slot, ...tail.filter(Boolean));
+    if (flash) { list.append(h("p", { class: "set-msg" + (flash.bad ? " bad" : ""), role: "status" }, flash.text)); flash = null; }
+    const api = async (path, body) => {
+      try {
+        const r = await fetch(path, body ? { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : { credentials: "same-origin" });
+        return await r.json();
+      } catch { return { ok: false, error: "Couldn't reach the server. Try again." }; }
+    };
+    // One open form at a time, shown under its row.
+    const field = (type, label, auto) => h("input", { class: "set-field", type, "aria-label": label, placeholder: label, autocomplete: auto, spellcheck: "false", autocapitalize: "off" });
+    function formUnder(row, inputs, btnLabel, submit) {
+      slot.querySelectorAll(".set-acct-form").forEach((f) => f.remove());
+      const msg = h("p", { class: "set-msg bad", role: "status" });
+      const btn = h("button", { type: "submit", class: "btn mq set-save set-acct-btn" }, btnLabel);
+      const f = h("form", { class: "set-acct-form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault(); btn.disabled = true; msg.textContent = "";
+        const err = await submit(inputs.map((i) => i.value));
+        btn.disabled = false;
+        if (err) msg.textContent = err;
+      } }, ...inputs, btn, msg);
+      row.after(f);
+      inputs[0]?.focus();
+    }
+    async function paint() {
+      const a = await api("/api/account");
+      if (!a.ok) { slot.replaceChildren(); return; }
+      const rows = [];
+      const emailRow = rowGo("Email", a.email || "Add an email so you can reset your password later", () => {
+        const e = field("email", "Email address", "email"); e.value = a.email;
+        formUnder(emailRow, [e], "Save email", async ([v]) => { const r = await api("/api/account/email", { email: v }); if (!r.ok) return r.error; paint(); });
+      });
+      rows.push(emailRow);
+      if (a.google) {
+        rows.push(a.hasPassword
+          ? rowGo("Google", "Linked to " + (a.google.email || "your Google account") + ". Tap to unlink", async () => {
+            const r = await api("/api/account/unlink-google", {}); if (r.ok) paint(); })
+          : h("div", { class: "set-row static" }, h("span", {}, "Google", h("small", {}, "You sign in with " + (a.google.email || "Google")))));
+      } else {
+        rows.push(rowGo("Link Google account", "Sign in with Google next time instead of a password", () => { location.href = "/api/auth/google?mode=link"; }));
+      }
+      const passRow = rowGo(a.hasPassword ? "Change password" : "Set a password", a.hasPassword ? "Logs you out on your other devices" : "So you can also log in with your username", () => {
+        const cur = field("password", "Current password", "current-password");
+        const np = field("password", "New password (8 or more characters)", "new-password");
+        formUnder(passRow, a.hasPassword ? [cur, np] : [np], "Save password", async (vals) => {
+          const [c, n] = a.hasPassword ? vals : ["", vals[0]];
+          const r = await api("/api/account/password", { current: c, password: n }); if (!r.ok) return r.error;
+          flash = { text: "Password saved." }; show("account");
+        });
+      });
+      rows.push(passRow);
+      const delRow = rowGo("Delete my account", "Removes your login, coins, chips and profile for good", () => {
+        const c = field("text", "Type your username to confirm", "off");
+        const pw = field("password", "Your password", "current-password");
+        formUnder(delRow, a.hasPassword ? [c, pw] : [c], "Delete for good", async ([cv, pv]) => {
+          const r = await api("/api/account/delete", { confirm: cv, password: pv || "" }); if (!r.ok) return r.error;
+          location.replace("/login");
+        });
+      });
+      rows.push(delRow);
+      slot.replaceChildren(...rows);
+    }
+    paint();
+    return list;
   }
 
   document.body.append(sheet);

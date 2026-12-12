@@ -148,3 +148,9 @@ body.fb-open .top-actions .feedback-btn { color: var(--gold-2, #f6d27a); border-
 body.set-open .set-close, body.set-open .set-close:hover, body.set-open .set-close:focus-visible { border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--gold, #d4b07a); width: auto; height: auto; padding: 8px; }
 body.set-open .set-close svg { width: clamp(24px, 1.6vw, 32px); height: clamp(24px, 1.6vw, 32px); }
 body.set-open .set-close:hover, body.set-open .set-close:focus-visible { color: #f3d899; outline: none; }
+
+/* Account tab forms (Kevin 2026-12-12, sign-up): a small form opens under the row you tapped. */
+.set-acct-form { display: grid; gap: 12px; padding: 6px 4px 18px; border-bottom: 1px solid rgba(212,176,122,.25); }
+.set-acct-form .set-acct-btn { justify-self: start; margin: 4px 0 0; }
+.set-acct-form .set-msg { margin: 0; min-height: 0; }
+.set-acct-form .set-msg:empty { display: none; }
