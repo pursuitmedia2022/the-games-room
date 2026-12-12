@@ -120,20 +120,27 @@ function table(ui, seats, party) {
   stage.append(seatsEl, piles, side, say, bottom, fly, overlay);
   ui.body.replaceChildren(wrap);
   ui.body.classList.add("lc-body");
-  let scale = 1;
+  // Kevin 2026-12-13: the table fills the whole window under the header (no scrolling), and on wide screens the
+  // table gets wider rather than leaving empty sides, so the side columns sit near the screen edges.
+  wrap.classList.add("full");
+  let scale = 1, sw = W;
   const fit = () => {
-    const r = wrap.getBoundingClientRect();
-    const rail = document.querySelector(".grail");
-    const availH = Math.max(320, window.innerHeight - r.top - (rail && rail.offsetParent ? rail.offsetHeight : 0) - 8);
-    scale = Math.min(r.width / W, availH / H);
+    const hd = document.querySelector("header"), rail = document.querySelector(".grail");
+    const top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    const bot = rail && rail.offsetParent ? rail.offsetHeight : 0;
+    wrap.style.top = top + "px"; wrap.style.bottom = bot + "px";
+    const aw = window.innerWidth, ah = Math.max(300, window.innerHeight - top - bot);
+    scale = Math.min(aw / W, ah / H);
+    sw = Math.min(Math.max(W, aw / scale), W * 1.5);
+    stage.style.width = sw + "px"; stage.style.marginLeft = -sw / 2 + "px";
+    stage.style.top = Math.max(0, (ah - H * scale) / 2) + "px";
     stage.style.transform = `scale(${scale})`;
-    wrap.style.height = H * scale + "px";
   };
   fit();
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   window.addEventListener("resize", fit);
   setTimeout(fit, 300);
-  return { stage, wrap, seatsEl, piles, side, say, bottom, overlay, fly, get scale() { return scale; },
+  return { stage, wrap, seatsEl, piles, side, say, bottom, overlay, fly, get scale() { return scale; }, get sw() { return sw; },
     stop() { ro.disconnect(); window.removeEventListener("resize", fit); } };
 }
 const portrait = (s, w = 120) => {
@@ -216,7 +223,8 @@ async function playHand(G) {
     });
     const canCall = (mine && n === 2 && !local.called) || (st.catchOn === local);
     const catchBtn = st.catchOn && st.catchOn !== local ? `<button type="button" class="lc-btn red" data-act="catch">CATCH ${esc(st.catchOn.name.toUpperCase())}!</button>` : "";
-    T.bottom.innerHTML = `<div class="lc-mine"><div class="lbl">${mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO") : "YOU"}</div><div class="lc-big">${n} ${n === 1 ? "card" : "cards"}</div></div>
+    // Kevin 2026-12-13: comic-book style: a burst with YOUR GO! when it's your turn, and the card count as comic lettering
+    T.bottom.innerHTML = `<div class="lc-mine${mine ? " go" : ""}">${mine ? `<div class="lc-minebg">${burst(300, "#ffd21f", "#ff4a2e", 14)}</div>` : ""}<div class="lc-minew">${word(mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO!") : "YOU", mine ? (st.drawn >= 0 ? 34 : 52) : 40, "#fff", -6)}</div><div class="lc-minec">${word(`${n} ${n === 1 ? "CARD" : "CARDS"}`, 34, "#ffe14d", -3)}</div></div>
       <div class="lc-hand">${btns.join("")}</div>
       <div class="lc-acts">${catchBtn}${mine && st.drawn >= 0 ? `<button type="button" class="lc-btn line" data-act="keep">KEEP IT</button>` : mine ? `<button type="button" class="lc-btn line" data-act="draw">DRAW</button>` : ""}<button type="button" class="lc-btn gold${local.called && n <= 2 ? " called" : ""}" data-act="call" ${canCall ? "" : "disabled"}>LAST CARD!</button></div>`;
   };
@@ -313,8 +321,8 @@ async function playHand(G) {
   function fxHost(bg = "") {
     const sr = T.stage.getBoundingClientRect(), sc = T.scale;
     const layer = h("div", { class: "lc-fx " + bg }), inner = h("div", { class: "lc-fxin" });
-    inner.style.left = sr.left + "px"; inner.style.top = sr.top + "px"; inner.style.transform = `scale(${sc})`;
-    const cx = sr.left + 800 * sc, cy = sr.top + 440 * sc;
+    inner.style.left = sr.left + (T.sw - W) / 2 * sc + "px"; inner.style.top = sr.top + "px"; inner.style.transform = `scale(${sc})`;
+    const cx = sr.left + T.sw / 2 * sc, cy = sr.top + 440 * sc;
     layer.style.setProperty("--cx", cx + "px"); layer.style.setProperty("--cy", cy + "px");
     layer.append(inner); document.body.append(layer);
     return { layer, inner, lines(c = "rgba(255,255,255,.45)", n = 56) { const d = h("div", { class: "lc-vlines" }); d.innerHTML = rays(innerWidth, innerHeight, cx, cy, Math.min(innerWidth, innerHeight) * 0.22, c, n); layer.prepend(d); },

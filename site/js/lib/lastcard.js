@@ -112,8 +112,8 @@ function tone(a, out, { f = 440, to = null, dur = 0.2, type = "square", vol = 0.
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
 }
-// Kevin 2026-12-13 picked these hit + jingle sounds (made in code: tools/last-card/sound/lcsfx2.py, A brass / B cartoon / C funky)
-const FILE = { deal: "whoosh-b", pow: "pow-a", plus2: "biff-c", plus4: "kaboom-c", block: "block-a", boomerang: "boomerang-b",
+// Kevin 2026-12-13 picked these hit + jingle sounds, and 3 slide-and-tap for a card going down (lccard.py) (made in code: tools/last-card/sound/lcsfx2.py, A brass / B cartoon / C funky)
+const FILE = { card: "card", deal: "whoosh-b", pow: "pow-a", plus2: "biff-c", plus4: "kaboom-c", block: "block-a", boomerang: "boomerang-b",
   wild: "zing-c", switch: "swap-b", last: "lastcard-b", busted: "busted-b", win: "win-b" };
 const EXT = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
 const RAW = {}, BUF = {};

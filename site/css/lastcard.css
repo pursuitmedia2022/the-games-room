@@ -24,9 +24,10 @@
 /* the TV table */
 .lc-body { padding: 0 !important; }
 .lc-wrap { position: relative; width: 100%; overflow: hidden; }
+.lc-wrap.full { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; }
 .lc-stage { position: absolute; left: 50%; top: 0; width: 1600px; height: 900px; margin-left: -800px; transform-origin: 50% 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; }
 .lc-stage .lbl { font: 700 15px "Open Sans", sans-serif; letter-spacing: .32em; color: #e2c07f; }
-.lc-seats { --k: 1; position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; align-items: flex-start; gap: calc(26px * var(--k)); }
+.lc-seats { --k: 1; position: absolute; left: 0; right: 0; top: 7px; display: flex; justify-content: center; align-items: flex-start; gap: calc(26px * var(--k)); }
 .lc-seat { position: relative; display: flex; align-items: center; gap: calc(12px * var(--k)); padding: calc(10px * var(--k)) calc(22px * var(--k)) calc(10px * var(--k)) calc(10px * var(--k)); border-radius: calc(26px * var(--k)); background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.26)); border: 2px solid rgba(226,192,127,.7); transition: transform .3s, background .3s, box-shadow .3s; }
 .lc-seat .lc-char { flex: none; }
 .lc-info { display: grid; gap: calc(4px * var(--k)); justify-items: start; min-width: calc(150px * var(--k)); }
@@ -43,26 +44,31 @@
 .lc-seat.on { background: linear-gradient(180deg, rgba(226,192,127,.38), rgba(226,192,127,.2)); box-shadow: 0 0 30px rgba(255,225,77,.6); border-color: #ffe14d; transform: translateY(4px) scale(1.04); }
 .lc-mysc { color: #e2c07f; font-weight: 700; }
 
-.lc-piles { position: absolute; left: 800px; top: 290px; }
+.lc-piles { position: absolute; left: 50%; top: 280px; }
 .lc-arc { position: absolute; top: 46px; pointer-events: none; }
 .lc-arc.l { left: -330px; } .lc-arc.r { left: 250px; }
 .lc-deck { position: absolute; left: -240px; top: 0; width: 150px; height: 210px; }
 .lc-left { position: absolute; left: 0; right: 0; top: 222px; text-align: center; font: 700 14px "Open Sans", sans-serif; letter-spacing: .2em; color: rgba(226,192,127,.8); }
 .lc-disc { position: absolute; left: 70px; top: 0; width: 150px; height: 210px; }
-.lc-side { position: absolute; left: 60px; top: 320px; width: 260px; }
+.lc-side { position: absolute; left: 40px; top: 310px; width: 260px; }
 .lc-colour { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 800 30px "Open Sans", sans-serif; letter-spacing: .14em; }
 .lc-dir { font: 700 22px "Open Sans", sans-serif; margin-top: 6px; }
-.lc-say { position: absolute; left: 1150px; top: 300px; width: 420px; display: flex; gap: 16px; align-items: center; opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .4s; pointer-events: none; }
+.lc-say { position: absolute; right: 30px; top: 300px; width: 420px; display: flex; gap: 16px; align-items: center; opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .4s; pointer-events: none; }
 .lc-say.show { opacity: 1; transform: none; }
 .lc-say .ln { font: 700 27px/1.22 "Open Sans", sans-serif; text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 3px #000; }
 .lc-say .sig { font: 400 22px "Patrick Hand SC", cursive; color: #e2c07f; margin-top: 6px; text-shadow: 0 1px 6px #000; }
 .lc-say .lc-char { flex: none; }
 
 .lc-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; }
-.lc-mine { position: absolute; left: 40px; bottom: 50px; width: 230px; }
+.lc-mine { position: absolute; left: 30px; bottom: 40px; width: 320px; height: 220px; display: grid; place-content: center; justify-items: center; gap: 2px; }
+.lc-minebg { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%, -50%); animation: lcSpinIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+.lc-minebg svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
+.lc-minew, .lc-minec { position: relative; }
+.lc-mine.go .lc-minew { animation: lcPop .45s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes lcSpinIn { from { transform: translate(-50%, -50%) scale(.2) rotate(-40deg); opacity: 0; } to { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } }
 .lc-big { font: 800 30px "Open Sans", sans-serif; margin-top: 4px; }
 .lc-sc { font: 700 18px "Open Sans", sans-serif; color: #ffe14d; margin-top: 4px; }
-.lc-hand { position: absolute; left: 800px; top: 74px; width: 0; height: 0; }
+.lc-hand { position: absolute; left: 50%; top: 74px; width: 0; height: 0; }
 .lc-hc { position: absolute; top: 0; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .2s, filter .2s, margin .2s; border-radius: 14px; }
 .lc-hc.no, .lc-hc:disabled { cursor: default; }
 .lc-hc.no { filter: brightness(.5) saturate(.6); }
@@ -138,7 +144,7 @@
 .lc-tgt b { font: 800 22px "Open Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .lc-tgt small { font-size: 17px; opacity: .75; }
 .lc-standbg { position: absolute; inset: 0; background: rgba(4,20,12,.72); animation: lcUp .3s both; }
-.lc-stand { position: absolute; left: 50%; top: 170px; transform: translateX(-50%); width: 760px; padding: 30px 40px; border-radius: 30px; background: rgba(6,26,16,.9); border: 2px solid #e2c07f; box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; animation: lcUp .4s both; }
+.lc-stand { position: absolute; left: 0; right: 0; margin: 0 auto; top: 170px; width: 760px; padding: 30px 40px; border-radius: 30px; background: rgba(6,26,16,.9); border: 2px solid #e2c07f; box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; animation: lcUp .4s both; }
 .lc-sthead { margin: 10px 0 20px; display: flex; justify-content: center; }
 .lc-strows { display: grid; gap: 8px; }
 .lc-strow { display: grid; grid-template-columns: auto 1fr auto 90px; align-items: center; gap: 14px; border: 1.5px solid rgba(226,192,127,.45); border-radius: 60px; padding: 2px 22px 2px 10px; background: rgba(14,14,16,.5); text-align: left; }
