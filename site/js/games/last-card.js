@@ -184,7 +184,12 @@ async function playHand(G) {
   const paintPiles = () => {
     const col = isWild(st.top) && !COL[st.colour] ? "#ffd21f" : COL[st.colour][0];
     const rx = 270, ry = 165;
-    T.piles.innerHTML = `<svg class="lc-ring" width="${2 * rx + 50}" height="${2 * ry + 50}" viewBox="${-rx - 25} ${-ry - 25} ${2 * rx + 50} ${2 * ry + 50}"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="64 30"><animate attributeName="stroke-dashoffset" from="0" to="${st.dir > 0 ? -94 : 94}" dur="1.6s" repeatCount="indefinite"/></ellipse>${[30, 150, 210, 330].map((a) => { const r = a * Math.PI / 180, x = Math.sin(r) * rx, y = -Math.cos(r) * ry, t = Math.atan2(Math.sin(r) * ry, Math.cos(r) * rx) * 180 / Math.PI; return `<g transform="translate(${x} ${y}) rotate(${t})"><path d="${st.dir > 0 ? "M-12 -16 L12 0 L-12 16Z" : "M12 -16 L-12 0 L12 16Z"}" fill="${col}" stroke="#111" stroke-width="3"/></g>`; }).join("")}</svg>
+    // Kevin 2026-12-13: no ring round the piles, just a curved arrow on each side showing which way play goes
+    const cw = st.dir > 0;
+    const arc = (side) => { const L = side === "l", d = L ? (cw ? "M40 230 Q-30 120 40 10" : "M40 10 Q-30 120 40 230") : (cw ? "M10 10 Q80 120 10 230" : "M10 230 Q80 120 10 10");
+      return `<svg class="lc-arc ${side}" width="50" height="240" viewBox="0 0 50 240" overflow="visible" aria-hidden="true"><defs><marker id="lc-ah-${side}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${col}" stroke="#111" stroke-width="1.2"/></marker></defs>
+        <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 14" marker-end="url(#lc-ah-${side})"><animate attributeName="stroke-dashoffset" from="40" to="0" dur="1s" repeatCount="indefinite"/></path></svg>`; };
+    T.piles.innerHTML = `${arc("l")}${arc("r")}
       <div class="lc-deck">${[4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("")}</div>
       <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;
     T.side.innerHTML = `<div class="lbl">COLOUR</div><div class="lc-colour" style="color:${col}">${icon(st.colour, 54)}<span>${COL[st.colour][2]}</span></div>
@@ -300,28 +305,43 @@ async function playHand(G) {
 
   /* ---- the comic moments ---- */
   const shake = () => { T.stage.classList.remove("lc-shake"); void T.stage.offsetWidth; T.stage.classList.add("lc-shake"); };
+  // Kevin 2026-12-13: effects use the whole screen, not a square inside the table. A fixed layer over the viewport holds
+  // the backdrop and speed lines (out to the screen edges); `inner` sits exactly over the table so effects keep its layout.
+  function fxHost(bg = "") {
+    const sr = T.stage.getBoundingClientRect(), sc = T.scale;
+    const layer = h("div", { class: "lc-fx " + bg }), inner = h("div", { class: "lc-fxin" });
+    inner.style.left = sr.left + "px"; inner.style.top = sr.top + "px"; inner.style.transform = `scale(${sc})`;
+    const cx = sr.left + 800 * sc, cy = sr.top + 440 * sc;
+    layer.style.setProperty("--cx", cx + "px"); layer.style.setProperty("--cy", cy + "px");
+    layer.append(inner); document.body.append(layer);
+    return { layer, inner, lines(c = "rgba(255,255,255,.45)", n = 56) { const d = h("div", { class: "lc-vlines" }); d.innerHTML = rays(innerWidth, innerHeight, cx, cy, Math.min(innerWidth, innerHeight) * 0.22, c, n); layer.prepend(d); },
+      async close(ms = 300) { layer.classList.add("out"); await nap(ms); layer.remove(); } };
+  }
   async function slam(text, sub, fill = "#ffd21f", rim = "#ff4a2e", ms = 1500, size = 440) {
+    const fx = fxHost(); fx.lines();
     const el = h("div", { class: "lc-slam" });
-    el.innerHTML = `<div class="lc-lines">${speed(size * 1.9, size * 1.9)}</div><div class="lc-burst">${burst(size, fill, rim, 15)}</div><div class="lc-word">${word(text, size * (text.length > 7 ? 0.22 : 0.3), "#fff", -6)}</div>${sub ? `<div class="lc-sub">${esc(sub)}</div>` : ""}`;
+    el.innerHTML = `<div class="lc-burst">${burst(size, fill, rim, 15)}</div><div class="lc-word">${word(text, size * (text.length > 7 ? 0.22 : 0.3), "#fff", -6)}</div>${sub ? `<div class="lc-sub">${esc(sub)}</div>` : ""}`;
     el.style.setProperty("--sz", size + "px");
-    T.overlay.append(el); shake();
+    fx.inner.append(el); shake();
     await nap(ms);
-    el.classList.add("out"); await nap(300); el.remove();
+    el.classList.add("out"); await fx.close();
   }
   async function panels(att, vic, lineA, lineB, sub) {
+    const fx = fxHost("dimbg");
     const el = h("div", { class: "lc-panels" });
     el.innerHTML = `<div class="pp a" style="background:#8e44c9"><div class="ht"></div><div class="pw">${portrait(att, 300)}</div><div class="ln">${esc(lineA)}</div></div>
       <div class="pp b" style="background:#ff4a2e"><div class="sp">${speed(720, 840, "rgba(255,230,120,.55)")}</div><div class="bu">${burst(560, "#ffd21f", "#fff", 16)}</div><div class="wd">${word("KABOOM!", 140, "#fff", -8)}</div><div class="sub">${esc(sub)}</div></div>
       <div class="pp c" style="background:#1fa8ff"><div class="ht"></div><div class="pw">${portrait(vic, 300)}</div><div class="ln">${esc(lineB)}</div></div>`;
-    T.overlay.append(el);
+    fx.inner.append(el);
     await nap(40); el.classList.add("in"); await nap(520); shake();
-    await nap(2600); el.classList.remove("in"); el.classList.add("out"); await nap(380); el.remove();
+    await nap(2600); el.classList.remove("in"); el.classList.add("out"); await nap(380); fx.layer.remove();
   }
   async function flash(s) {
+    const fx = fxHost("flashbg"); fx.lines("rgba(255,255,255,.4)", 70);
     const el = h("div", { class: "lc-flash" });
-    el.innerHTML = `<div class="ht"></div><div class="lc-lines">${speed(W, H, "rgba(255,255,255,.4)", 60)}</div><div class="wd">${word("LAST CARD!", 230, "#fff", -6)}</div><div class="pw">${portrait(s, 120)}<span>${esc(s.name)} IS ON ONE</span></div>`;
-    T.overlay.append(el); shake(); sfx("last");
-    await nap(2100); el.classList.add("out"); await nap(380); el.remove();
+    el.innerHTML = `<div class="wd">${word("LAST CARD!", 230, "#fff", -6)}</div><div class="pw">${portrait(s, 120)}<span>${esc(s.name)} IS ON ONE</span></div>`;
+    fx.inner.append(el); shake(); sfx("last");
+    await nap(2100); await fx.close(380);
   }
   let sayT = null;
   function say(who, text, sig) {
@@ -468,12 +488,13 @@ async function playHand(G) {
     st.over = true; paint();
     sfx("win");
     if (winner.cpu) say(winner.cpu, lineOf(winner.cpu, "win")); else react("win", winner);
+    const fx = fxHost("dimbg"); fx.lines();
     const el = h("div", { class: "lc-win" });
-    el.innerHTML = `<div class="lc-lines">${speed(1400, 1400)}</div><div class="lc-burst">${burst(620, "#ffd21f", "#ff4a2e", 16)}</div><div class="lc-word">${word("KAPOW!", 170, "#fff", -6)}</div><div class="lc-sub">${esc(winner.name)} wins the hand · +${pts}</div>`;
-    T.overlay.append(el); shake();
+    el.innerHTML = `<div class="lc-burst">${burst(620, "#ffd21f", "#ff4a2e", 16)}</div><div class="lc-word">${word("KAPOW!", 170, "#fff", -6)}</div><div class="lc-sub">${esc(winner.name)} wins the hand · +${pts}</div>`;
+    fx.inner.append(el); shake();
     for (const s of seats) if (s.kind === "phone") phoneTell(s.id, { t: "lc", step: "res", won: s === winner, winner: winner.name, pts: s === winner ? pts : 0, score: s.score, hand: G.handNo + 1, of: G.hands });
     await nap(2600);
-    el.remove();
+    await fx.close();
     T.overlay.append(h("div", { class: "lc-standbg" }), standingsBox(seats, winner, pts, G));
   } finally {
     P.room && P.room.removeEventListener("from", onFrom);
@@ -530,5 +551,14 @@ function cpuMove(s, seats, st, next) {
   return { type: "play", i: best, colour: isWild(card) ? bestColour(rest, s.cpu) : null, target: card.v === "switch" ? switchTarget(s, seats) : null };
 }
 
+/** Speed lines from (cx, cy) out past the screen's edges, w x h px. */
+function rays(w, hh, cx, cy, r1, c, n) {
+  const far = Math.hypot(w, hh) * 1.1;
+  let s = `<svg width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" aria-hidden="true">`;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (i % 3) * 0.03, da = 0.01 + (i % 4) * 0.006, r = r1 * (1 + (i % 5) * 0.12);
+    s += `<polygon points="${cx + Math.cos(a) * r},${cy + Math.sin(a) * r} ${cx + Math.cos(a - da) * far},${cy + Math.sin(a - da) * far} ${cx + Math.cos(a + da) * far},${cy + Math.sin(a + da) * far}" fill="${c}"/>`; }
+  return s + "</svg>";
+}
+window.addEventListener("gamesroom:leave", () => document.querySelectorAll(".lc-fx").forEach((e) => e.remove()));
 const cardLabel = (c) => (isWild(c) ? (c.v === "plus4" ? "KABOOM plus 4" : "Wildcard") : isNumber(c) ? `${COL[c.c][2]} ${c.v}` : `${COL[c.c][2]} ${c.v === "plus2" ? "Double Trouble" : c.v === "switch" ? "Switcheroo" : c.v}`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
