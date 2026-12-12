@@ -7,7 +7,7 @@
 // DOUBLE TROUBLE, WILDCARD, SWITCHEROO, BUSTED!), B the screen splits into comic panels (KABOOM +4), C a full-screen
 // halftone flash (LAST CARD!). Cards and art: lib/lastcard.js. Lines: data/lclines.js.
 import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
-import { shell, intro, finish, nextOrAuto, scoreHud, confetti } from "../lib/ui.js";
+import { shell, intro, finish, nextOrAuto, confetti } from "../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { CAST } from "../lib/chipcast.js";
@@ -17,6 +17,7 @@ import { CHARS as BP } from "../lib/bpcast.js";
 import { BANKER } from "../lib/capbanker.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
+import { musicStart } from "../lib/music.js";
 
 const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
 const TURN_MS = 45_000, CATCH_MS = 3600;
@@ -76,6 +77,7 @@ export default async function play(root, game) {
     extra: h("div", {}, h("div", { class: "lbl" }, "Who's at the table? (up to 3)"), castRow, h("div", { class: "lbl" }, "How many hands?"), handRow),
   });
   if (!life.alive) return;
+  const music = musicStart("lastcard"); // Kevin 2026-12-13 picked Funky Felony, same level as Smug Lounge
   const people = gamePlayers();
   const party = isParty(people);
   let cpus = picks.slice(0, 3);
@@ -85,21 +87,18 @@ export default async function play(root, game) {
   const seats = [...people.map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", hand: [], score: 0 })),
     ...cpus.map((id) => ({ id: "cpu:" + id, cpu: id, name: CPUS[id].name, kind: "cpu", hand: [], score: 0 }))];
   if (party) shuffleSeats(seats);
-  scoreHud(ui, people);
   const T = table(ui, seats, party);
   const G = { T, seats, party, life, hands, handNo: 0 };
   for (let n = 0; n < hands && life.alive; n++) {
     G.handNo = n;
-    ui.hud("Hand", `${n + 1} of ${hands}`);
     await playHand(G);
     if (!life.alive) return;
     for (const s of seats) if (s.p) s.p.score = s.score;
-    scoreHud(ui, people);
     await nextOrAuto(T.overlay.querySelector(".lc-stand") || T.wrap, people, n + 1 < hands ? "Next hand" : "Final scores", 9000);
     T.overlay.replaceChildren();
   }
   if (!life.alive) return;
-  T.stop();
+  T.stop(); music();
   const top = seats.slice().sort((a, b) => b.score - a.score)[0];
   if (!party && top.kind === "local" && top.score > 0) confetti();
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`] });
@@ -141,7 +140,7 @@ const portrait = (s, w = 120) => {
   const c = chipEl(s.p, "lc-pchip"); c.style.width = c.style.height = w * 0.8 + "px";
   return `<div class="lc-char" style="width:${w}px;height:${w * 1.14}px;display:grid;place-items:end center">${c.outerHTML}</div>`;
 };
-const fanBacks = (n, w) => { const k = Math.min(n, 9); let s = ""; for (let i = 0; i < k; i++) { const t = i - (k - 1) / 2; s += `<div class="lc-fb" style="left:${t * w * 0.26}px;transform:translateX(-50%) rotate(${t * 26 / Math.max(1, k / 2)}deg)">${cardHTML(null, w, { back: true })}</div>`; } return s; };
+const fanBacks = (n, w) => { const k = Math.min(n, 9); let s = ""; for (let i = 0; i < k; i++) { const t = i - (k - 1) / 2; s += `<div class="lc-fb" style="left:calc(50% + ${t * w * 0.34}px);transform:translateX(-50%) rotate(${t * 18 / Math.max(1, k / 2)}deg)">${cardHTML(null, w, { back: true })}</div>`; } return s; };
 
 /* ---------------- One hand ---------------- */
 async function playHand(G) {
@@ -172,13 +171,15 @@ async function playHand(G) {
   /* ---- drawing the table ---- */
   const paintSeats = () => {
     const others = seats.filter((s) => s.kind !== "local");
-    const n = others.length, sw = Math.min(300, (W - 80) / Math.max(1, n));
+    // Kevin 2026-12-13 picked seat plate C: one plate per player holding chip, name, mini cards and count
+    const n = others.length, k = n <= 3 ? 1 : n <= 4 ? .9 : n <= 5 ? .78 : n <= 6 ? .66 : .58;
+    T.seatsEl.style.setProperty("--k", k);
     T.seatsEl.innerHTML = others.map((s) => {
-      const i = seats.indexOf(s), on = i === st.turn && !st.over;
-      const cw = Math.min(56, sw * 0.22);
-      return `<div class="lc-seat${on ? " on" : ""}" data-seat="${i}" style="width:${sw}px"><div class="lc-fan" style="height:${cw * 1.6}px">${fanBacks(s.hand.length, cw)}</div>
-        <div class="lc-who">${portrait(s, Math.min(116, sw * 0.42))}${s.hand.length === 1 ? `<div class="lc-onone">${word("LAST CARD!", 30, "#ffe14d", -10)}</div>` : ""}</div>
-        <div class="lc-plaque"><span class="nm">${esc(s.name)}</span><b>${s.hand.length} ${s.hand.length === 1 ? "CARD" : "CARDS"}</b>${G.party || G.hands > 1 ? `<i>${s.score}</i>` : ""}</div></div>`;
+      const i = seats.indexOf(s), on = i === st.turn && !st.over, c = s.hand.length;
+      return `<div class="lc-seat${on ? " on" : ""}" data-seat="${i}">${portrait(s, 112 * k)}
+        <div class="lc-info"><span class="nm">${esc(s.name)}</span><div class="lc-fan" style="height:${66 * k}px">${fanBacks(c, 44 * k)}</div>
+        <div class="lc-cnt"><b>${c}</b> ${c === 1 ? "CARD" : "CARDS"}${G.party || G.hands > 1 ? `<i>${s.score} pts</i>` : ""}</div></div>
+        ${c === 1 ? `<div class="lc-onone">${word("LAST CARD!", 34 * k, "#ffe14d", -10)}</div>` : ""}</div>`;
     }).join("");
   };
   const paintPiles = () => {
@@ -193,7 +194,8 @@ async function playHand(G) {
       <div class="lc-deck">${[4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("")}</div>
       <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;
     T.side.innerHTML = `<div class="lbl">COLOUR</div><div class="lc-colour" style="color:${col}">${icon(st.colour, 54)}<span>${COL[st.colour][2]}</span></div>
-      <div class="lbl" style="margin-top:22px">DIRECTION</div><div class="lc-dir">${st.dir > 0 ? "Clockwise ↻" : "Anticlockwise ↺"}</div>`;
+      <div class="lbl" style="margin-top:22px">DIRECTION</div><div class="lc-dir">${st.dir > 0 ? "Clockwise ↻" : "Anticlockwise ↺"}</div>
+      ${G.hands > 1 ? `<div class="lbl" style="margin-top:22px">HAND</div><div class="lc-dir">${G.handNo + 1} of ${G.hands}${seats.some((x) => x.kind === "local") ? ` <span class="lc-mysc">· you ${seats.find((x) => x.kind === "local").score} pts</span>` : ""}</div>` : ""}`;
   };
   const local = seats.find((s) => s.kind === "local");
   const paintBottom = () => {

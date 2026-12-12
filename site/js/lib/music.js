@@ -13,6 +13,8 @@ const TRACKS = {
   // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26), then halved (.13): Kevin heard no change from the small steps
   capitalism: T("capitalism-smug-lounge", 64, 112, .13),
   menu: T("capitalism-smug-lounge", 64, 112, .13),
+  // LAST CARD! (Kevin 2026-12-13): Funky Felony, mastered to the same loudness as Smug Lounge and played at the same level
+  lastcard: T("lc-funky-felony", 64, 104, .13),
   // Capitalism event pages
   haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
   audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
