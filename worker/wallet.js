@@ -15,6 +15,8 @@ const clean = (w) => ({ coins: Math.max(0, Math.trunc(w.coins)), chips: Math.max
 // Not a top-up rule: each entry is a single hand adjustment, used when the admin API can't be reached.
 const GRANTS = [
   { id: "2026-12-10-kevin-coins", users: ["kevin"], coins: 200 },
+  // Kevin 2026-12-12: "Kelsi is out of coins. Reset her balance and double it" -> coins set to 2x the 50 start.
+  { id: "2026-12-12-kelsi-coins", users: ["kelsi"], set: { coins: START.coins * 2 } },
 ];
 
 async function applyGrants(env, user, w) {
@@ -23,7 +25,10 @@ async function applyGrants(env, user, w) {
     if (!g.users.includes(user)) continue;
     const key = "grant:" + g.id + ":" + user;
     if (await env.USERS.get(key)) continue;
-    for (const k of ["coins", "chips"]) if (g[k]) w[k] = Math.min(MAX[k], w[k] + g[k]);
+    for (const k of ["coins", "chips"]) {
+      if (g.set && g.set[k] != null) w[k] = Math.min(MAX[k], g.set[k]);
+      else if (g[k]) w[k] = Math.min(MAX[k], w[k] + g[k]);
+    }
     await env.USERS.put("wallet:" + user, JSON.stringify(clean(w)));
     await env.USERS.put(key, new Date().toISOString());
     changed = true;
