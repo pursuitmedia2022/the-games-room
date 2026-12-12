@@ -1,0 +1,534 @@
+// LAST CARD! (Classic hub, Kevin 2026-12-12): our own shedding card game with comic-book effects and the chip cast.
+// Match the colour or the number, play action cards, shout LAST CARD! when you're down to one. First to empty their
+// hand wins the hand and scores the cards left in everyone else's (numbers face value, actions 20, wilds 50).
+//  - Solo: you on the TV against 1–3 characters picked in the lobby.
+//  - Party: every phone holds its own secret hand (phone/lastcard.js); characters can fill seats too.
+// Comic moments (Kevin liked all three styles in the concept clip): A a burst slams onto the table (BLOCK, BOOMERANG,
+// DOUBLE TROUBLE, WILDCARD, SWITCHEROO, BUSTED!), B the screen splits into comic panels (KABOOM +4), C a full-screen
+// halftone flash (LAST CARD!). Cards and art: lib/lastcard.js. Lines: data/lclines.js.
+import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
+import { shell, intro, finish, nextOrAuto, scoreHud, confetti } from "../lib/ui.js";
+import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
+import { chipEl } from "../lib/players.js";
+import { CAST } from "../lib/chipcast.js";
+import "../lib/spcast.js";
+import { CHARS as IJ } from "../lib/ijcast.js";
+import { CHARS as BP } from "../lib/bpcast.js";
+import { BANKER } from "../lib/capbanker.js";
+import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
+import { LCLINES, LCROOM } from "../data/lclines.js";
+
+const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
+const TURN_MS = 45_000, CATCH_MS = 3600;
+const SV = {};
+for (const c of CAST) SV[c.id] = c.svg;
+for (const c of IJ) SV[c.id] = c.svg;
+for (const c of BP) SV[c.id] = c.svg;
+SV.smug = BANKER;
+// The characters at the table and how they play.
+export const CPUS = {
+  smug: { name: "The Smug One", from: "Capitalism", fav: null, think: 1300, forget: 0.08, catch: 0.75, style: "hoard" },
+  don: { name: "The Don", from: "Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
+  diva: { name: "The Diva", from: "Sound Check", fav: "boom", think: 1500, forget: 0.15, catch: 0.5, style: "diva" },
+  nikki: { name: "Neon Nikki", from: "Spectrum", think: 700, forget: 0, catch: 0.9, style: "fast" },
+  beige: { name: "Mr Beige", from: "Spectrum", think: 1700, forget: 0.3, catch: 0.3, style: "safe" },
+  dj: { name: "DJ Spin", from: "Sound Check", think: 1100, forget: 0.12, catch: 0.6, style: "boomerang" },
+  tina: { name: "Tequila Tina", from: "Beer Pong", think: 1200, forget: 0.25, catch: 0.55, style: "chaos" },
+  swatch: { name: "Madame Swatch", from: "Spectrum", think: 1400, forget: 0.1, catch: 0.6, style: "colour" },
+};
+const CPU_IDS = Object.keys(CPUS);
+const rand = (a) => a[Math.floor(Math.random() * a.length)];
+const decks = new Map();
+/** A line for who/key, dealt from a shuffled deck so it doesn't repeat until they've all been said. */
+function lineOf(who, key, v = {}) {
+  const src = who === "room" ? LCROOM[key] : LCLINES[who] && LCLINES[who][key];
+  if (!src || !src.length) return "";
+  const id = who + ":" + key;
+  let d = decks.get(id);
+  if (!d || !d.length) { d = shuffle(src.slice()); decks.set(id, d); }
+  return d.pop().replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+}
+const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); r(); }, { once: true }); });
+
+export default async function play(root, game) {
+  const life = lifecycle();
+  const ui = shell(root, game);
+  let picks = (getPref("lc-cpus", "smug,diva,nikki") || "").split(",").filter((x) => CPUS[x]);
+  let hands = +getPref("lc-hands", "3") || 3;
+  const castRow = h("div", { class: "lc-castpick", role: "group", "aria-label": "Characters at the table" });
+  const paintCast = () => castRow.replaceChildren(...CPU_IDS.map((id) => {
+    const b = h("button", { type: "button", class: "lc-cpick", "aria-pressed": String(picks.includes(id)), "aria-label": CPUS[id].name, title: CPUS[id].name,
+      onclick: () => { picks = picks.includes(id) ? picks.filter((x) => x !== id) : [...picks, id].slice(-3); setPref("lc-cpus", picks.join(",")); paintCast(); } });
+    b.innerHTML = SV[id]; b.append(h("small", {}, CPUS[id].name.replace(/^The /, "")));
+    return b;
+  }));
+  paintCast();
+  const handRow = h("div", { class: "dd-mode lc-hands", role: "group", "aria-label": "How many hands?" });
+  const paintHands = () => handRow.replaceChildren(...[[1, "1 hand", "Quick game"], [3, "3 hands", "The usual"], [5, "5 hands", "Long night"]].map(([n, t, s]) =>
+    h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(hands === n), onclick: () => { hands = n; setPref("lc-hands", String(n)); paintHands(); } }, h("b", {}, t), h("small", {}, s))));
+  paintHands();
+  await intro(ui.body, game, {
+    rules: ["Match the top card's colour or number, or play a wild. Can't go? Draw one.",
+      "BLOCK skips the next player. BOOMERANG flips the direction. DOUBLE TROUBLE: next player draws 2. KABOOM +4: pick a colour, next player draws 4.",
+      "SWITCHEROO swaps your hand with anyone's. WILDCARD picks the colour.",
+      "Down to one card? Press LAST CARD! before anyone catches you, or it's BUSTED! and you draw 2.",
+      "Empty your hand to win the hand and score everyone else's cards: numbers face value, actions 20, wilds 50."],
+    extra: h("div", {}, h("div", { class: "lbl" }, "Who's at the table? (up to 3)"), castRow, h("div", { class: "lbl" }, "How many hands?"), handRow),
+  });
+  if (!life.alive) return;
+  const people = gamePlayers();
+  const party = isParty(people);
+  let cpus = picks.slice(0, 3);
+  if (!party && !cpus.length) cpus = ["diva"];
+  if (party && people.length + cpus.length < 2) cpus = ["nikki"];
+  cpus = cpus.slice(0, Math.max(0, 8 - people.length));
+  const seats = [...people.map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", hand: [], score: 0 })),
+    ...cpus.map((id) => ({ id: "cpu:" + id, cpu: id, name: CPUS[id].name, kind: "cpu", hand: [], score: 0 }))];
+  if (party) shuffleSeats(seats);
+  scoreHud(ui, people);
+  const T = table(ui, seats, party);
+  const G = { T, seats, party, life, hands, handNo: 0 };
+  for (let n = 0; n < hands && life.alive; n++) {
+    G.handNo = n;
+    ui.hud("Hand", `${n + 1} of ${hands}`);
+    await playHand(G);
+    if (!life.alive) return;
+    for (const s of seats) if (s.p) s.p.score = s.score;
+    scoreHud(ui, people);
+    await nextOrAuto(T.overlay.querySelector(".lc-stand") || T.wrap, people, n + 1 < hands ? "Next hand" : "Final scores", 9000);
+    T.overlay.replaceChildren();
+  }
+  if (!life.alive) return;
+  T.stop();
+  const top = seats.slice().sort((a, b) => b.score - a.score)[0];
+  if (!party && top.kind === "local" && top.score > 0) confetti();
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`] });
+}
+function shuffleSeats(seats) { const s = shuffle(seats.slice()); seats.splice(0, seats.length, ...s); }
+
+/* ---------------- The table ---------------- */
+function table(ui, seats, party) {
+  const stage = h("div", { class: "lc-stage" });
+  const wrap = h("div", { class: "lc-wrap" }, stage);
+  const seatsEl = h("div", { class: "lc-seats" });
+  const piles = h("div", { class: "lc-piles" });
+  const side = h("div", { class: "lc-side" });
+  const say = h("div", { class: "lc-say", "aria-live": "polite" });
+  const bottom = h("div", { class: "lc-bottom" });
+  const overlay = h("div", { class: "lc-ov" });
+  const fly = h("div", { class: "lc-fly" });
+  stage.append(seatsEl, piles, side, say, bottom, fly, overlay);
+  ui.body.replaceChildren(wrap);
+  ui.body.classList.add("lc-body");
+  let scale = 1;
+  const fit = () => {
+    const r = wrap.getBoundingClientRect();
+    const rail = document.querySelector(".grail");
+    const availH = Math.max(320, window.innerHeight - r.top - (rail && rail.offsetParent ? rail.offsetHeight : 0) - 8);
+    scale = Math.min(r.width / W, availH / H);
+    stage.style.transform = `scale(${scale})`;
+    wrap.style.height = H * scale + "px";
+  };
+  fit();
+  const ro = new ResizeObserver(fit); ro.observe(wrap);
+  window.addEventListener("resize", fit);
+  setTimeout(fit, 300);
+  return { stage, wrap, seatsEl, piles, side, say, bottom, overlay, fly, get scale() { return scale; },
+    stop() { ro.disconnect(); window.removeEventListener("resize", fit); } };
+}
+const portrait = (s, w = 120) => {
+  if (s.cpu) return `<div class="lc-char" style="width:${w}px;height:${w * 1.14}px">${SV[s.cpu]}</div>`;
+  const c = chipEl(s.p, "lc-pchip"); c.style.width = c.style.height = w * 0.8 + "px";
+  return `<div class="lc-char" style="width:${w}px;height:${w * 1.14}px;display:grid;place-items:end center">${c.outerHTML}</div>`;
+};
+const fanBacks = (n, w) => { const k = Math.min(n, 9); let s = ""; for (let i = 0; i < k; i++) { const t = i - (k - 1) / 2; s += `<div class="lc-fb" style="left:${t * w * 0.26}px;transform:translateX(-50%) rotate(${t * 26 / Math.max(1, k / 2)}deg)">${cardHTML(null, w, { back: true })}</div>`; } return s; };
+
+/* ---------------- One hand ---------------- */
+async function playHand(G) {
+  const { T, seats, life } = G;
+  let deck = newDeck();
+  const discard = [];
+  for (const s of seats) { s.hand = []; s.called = false; }
+  const draw = (s, n) => {
+    const got = [];
+    for (let i = 0; i < n; i++) {
+      if (!deck.length) { const top = discard.pop(); deck = shuffle(discard.splice(0)); discard.push(top); if (!deck.length) break; }
+      got.push(deck.pop());
+    }
+    s.hand = sortHand(s.hand.concat(got));
+    if (s.hand.length > 1) s.called = false;
+    return got;
+  };
+  for (const s of seats) draw(s, 7);
+  // the first card is always a number
+  let first;
+  while (true) { first = deck.pop(); if (isNumber(first)) break; deck.unshift(first); }
+  discard.push(first);
+  const st = { top: first, colour: first.c, dir: 1, turn: G.handNo % seats.length, turnId: "", drawn: -1, catchOn: null, over: false, msg: "" };
+  const next = (from = st.turn, k = 1) => ((from + st.dir * k) % seats.length + seats.length) % seats.length;
+  let pendingLocal = null; // resolves the TV player's action
+  let catchHit = null; // resolves the open catch window: { by } or { self }
+
+  /* ---- drawing the table ---- */
+  const paintSeats = () => {
+    const others = seats.filter((s) => s.kind !== "local");
+    const n = others.length, sw = Math.min(300, (W - 80) / Math.max(1, n));
+    T.seatsEl.innerHTML = others.map((s) => {
+      const i = seats.indexOf(s), on = i === st.turn && !st.over;
+      const cw = Math.min(56, sw * 0.22);
+      return `<div class="lc-seat${on ? " on" : ""}" data-seat="${i}" style="width:${sw}px"><div class="lc-fan" style="height:${cw * 1.6}px">${fanBacks(s.hand.length, cw)}</div>
+        <div class="lc-who">${portrait(s, Math.min(116, sw * 0.42))}${s.hand.length === 1 ? `<div class="lc-onone">${word("LAST CARD!", 30, "#ffe14d", -10)}</div>` : ""}</div>
+        <div class="lc-plaque"><span class="nm">${esc(s.name)}</span><b>${s.hand.length} ${s.hand.length === 1 ? "CARD" : "CARDS"}</b>${G.party || G.hands > 1 ? `<i>${s.score}</i>` : ""}</div></div>`;
+    }).join("");
+  };
+  const paintPiles = () => {
+    const col = isWild(st.top) && !COL[st.colour] ? "#ffd21f" : COL[st.colour][0];
+    const rx = 270, ry = 165;
+    T.piles.innerHTML = `<svg class="lc-ring" width="${2 * rx + 50}" height="${2 * ry + 50}" viewBox="${-rx - 25} ${-ry - 25} ${2 * rx + 50} ${2 * ry + 50}"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="64 30"><animate attributeName="stroke-dashoffset" from="0" to="${st.dir > 0 ? -94 : 94}" dur="1.6s" repeatCount="indefinite"/></ellipse>${[30, 150, 210, 330].map((a) => { const r = a * Math.PI / 180, x = Math.sin(r) * rx, y = -Math.cos(r) * ry, t = Math.atan2(Math.sin(r) * ry, Math.cos(r) * rx) * 180 / Math.PI; return `<g transform="translate(${x} ${y}) rotate(${t})"><path d="${st.dir > 0 ? "M-12 -16 L12 0 L-12 16Z" : "M12 -16 L-12 0 L12 16Z"}" fill="${col}" stroke="#111" stroke-width="3"/></g>`; }).join("")}</svg>
+      <div class="lc-deck">${[4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("")}</div>
+      <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;
+    T.side.innerHTML = `<div class="lbl">COLOUR</div><div class="lc-colour" style="color:${col}">${icon(st.colour, 54)}<span>${COL[st.colour][2]}</span></div>
+      <div class="lbl" style="margin-top:22px">DIRECTION</div><div class="lc-dir">${st.dir > 0 ? "Clockwise ↻" : "Anticlockwise ↺"}</div>`;
+  };
+  const local = seats.find((s) => s.kind === "local");
+  const paintBottom = () => {
+    const cur = seats[st.turn];
+    if (!local) {
+      T.bottom.innerHTML = st.over ? "" : `<div class="lc-turnline">${portrait(cur, 92)}<div><div class="lbl">${cur.kind === "phone" ? "PLAYING ON THEIR PHONE" : "THINKING…"}</div><div class="lc-big">${esc(cur.name)}'s go</div></div><div class="lc-tbar"><i></i></div></div>`;
+      return;
+    }
+    const mine = st.turn === seats.indexOf(local) && !st.over;
+    const hand = local.hand, n = hand.length;
+    const cw = 128, gap = Math.min(cw * 0.74, (1080 - cw) / Math.max(1, n - 1));
+    const btns = [];
+    hand.forEach((c, i) => {
+      const ok = mine && (st.drawn >= 0 ? i === st.drawn : canPlay(c, st.top, st.colour)) && !G.choosing;
+      const t = i - (n - 1) / 2;
+      btns.push(`<button type="button" class="lc-hc${ok ? " ok" : mine ? " no" : ""}" data-i="${i}" ${ok ? "" : "disabled"} aria-label="${esc(cardLabel(c))}" style="left:${t * gap}px;top:${t * t * 1.6}px;transform:translateX(-50%) rotate(${t * Math.min(3, 26 / n)}deg);z-index:${i + 1}">${cardHTML(c, cw)}</button>`);
+    });
+    const canCall = (mine && n === 2 && !local.called) || (st.catchOn === local);
+    const catchBtn = st.catchOn && st.catchOn !== local ? `<button type="button" class="lc-btn red" data-act="catch">CATCH ${esc(st.catchOn.name.toUpperCase())}!</button>` : "";
+    T.bottom.innerHTML = `<div class="lc-mine"><div class="lbl">${mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO") : "YOU"}</div><div class="lc-big">${n} ${n === 1 ? "card" : "cards"}</div>${G.hands > 1 || G.party ? `<div class="lc-sc">Score ${local.score}</div>` : ""}</div>
+      <div class="lc-hand">${btns.join("")}</div>
+      <div class="lc-acts">${catchBtn}${mine && st.drawn >= 0 ? `<button type="button" class="lc-btn line" data-act="keep">KEEP IT</button>` : mine ? `<button type="button" class="lc-btn line" data-act="draw">DRAW</button>` : ""}<button type="button" class="lc-btn gold${local.called && n <= 2 ? " called" : ""}" data-act="call" ${canCall ? "" : "disabled"}>LAST CARD!</button></div>`;
+  };
+  const pushPhones = () => {
+    for (const s of seats) {
+      if (s.kind !== "phone") continue;
+      const mine = seats[st.turn] === s && !st.over;
+      phoneTell(s.id, { t: "lc", step: "hand", id: mine ? st.turnId : "", turn: mine, hand: s.hand, top: st.top, colour: st.colour,
+        can: mine ? s.hand.map((c, i) => (st.drawn >= 0 ? i === st.drawn : canPlay(c, st.top, st.colour))) : [], drawn: mine ? st.drawn : -1,
+        call: (mine && s.hand.length === 2 && !s.called) || st.catchOn === s, called: !!s.called, catchName: st.catchOn && st.catchOn !== s ? st.catchOn.name : "",
+        others: seats.filter((o) => o !== s).map((o) => ({ id: o.id, name: o.name, n: o.hand.length })), who: seats[st.turn].name, ms: mine && !G.noClock ? TURN_MS : 0, score: s.score });
+    }
+  };
+  const paint = () => { paintSeats(); paintPiles(); paintBottom(); pushPhones(); };
+  const focusHand = () => { const b = T.bottom.querySelector(".lc-hc.ok") || T.bottom.querySelector("[data-act=draw],[data-act=keep]"); b && b.focus({ preventScroll: true }); };
+
+  /* ---- input from the TV player ---- */
+  const onClick = async (e) => {
+    const b = e.target.closest("button"); if (!b || !T.bottom.contains(b)) return;
+    if (b.dataset.act === "call") return callLast(local);
+    if (b.dataset.act === "catch") return doCatch(local);
+    if (!pendingLocal || seats[st.turn] !== local) return;
+    if (b.dataset.act === "draw") return pendingLocal({ type: "draw" });
+    if (b.dataset.act === "keep") return pendingLocal({ type: "keep" });
+    if (b.dataset.i != null) {
+      const i = +b.dataset.i, c = local.hand[i];
+      const act = { type: "play", i };
+      G.choosing = true;
+      if (isWild(c)) act.colour = await chooseColour();
+      if (c.v === "switch") act.target = await chooseTarget(local);
+      G.choosing = false;
+      pendingLocal && pendingLocal(act);
+    }
+  };
+  T.bottom.onclick = onClick;
+  const chooseColour = () => new Promise((res) => {
+    const box = h("div", { class: "lc-choose" }, h("div", { class: "lbl" }, "PICK THE NEW COLOUR"),
+      h("div", { class: "lc-cols" }, COLOURS.map((c) => { const b = h("button", { type: "button", class: "lc-colbtn", style: { background: COL[c][0] }, onclick: () => { box.remove(); res(c); } }); b.innerHTML = icon(c, 90) + `<span class="lc-kw" style="font-size:34px;color:#fff;-webkit-text-stroke:5px #111">${COL[c][2]}</span>`; return b; })));
+    T.overlay.append(box); box.querySelector("button").focus();
+  });
+  const chooseTarget = (me) => new Promise((res) => {
+    const box = h("div", { class: "lc-choose" }, h("div", { class: "lbl" }, "SWAP HANDS WITH…"),
+      h("div", { class: "lc-cols" }, seats.filter((s) => s !== me).map((s) => { const b = h("button", { type: "button", class: "lc-tgt", onclick: () => { box.remove(); res(s.id); } }); b.innerHTML = portrait(s, 110) + `<b>${esc(s.name)}</b><small>${s.hand.length} cards</small>`; return b; })));
+    T.overlay.append(box); box.querySelector("button").focus();
+  });
+
+  /* ---- input from phones ---- */
+  let phoneAct = null;
+  const onFrom = (e) => {
+    const { pid, msg } = e.detail; if (!msg) return;
+    const s = seats.find((x) => x.id === pid); if (!s) return;
+    if (msg.t === "lcl") return callLast(s);
+    if (msg.t === "lcc") return doCatch(s);
+    if (seats[st.turn] !== s || msg.id !== st.turnId || !phoneAct) return;
+    if (msg.t === "lcd") phoneAct({ type: "draw" });
+    else if (msg.t === "lck") phoneAct({ type: msg.play ? "play" : "keep", i: st.drawn, colour: COL[msg.c] ? msg.c : null, target: msg.target });
+    else if (msg.t === "lcp") phoneAct({ type: "play", i: msg.i | 0, colour: COL[msg.c] ? msg.c : null, target: msg.target });
+  };
+  P.room && P.room.addEventListener("from", onFrom);
+
+  /* ---- LAST CARD! calls and catches ---- */
+  function callLast(s) {
+    if (st.over) return;
+    if (st.catchOn === s) { catchHit && catchHit({ self: true }); return; }
+    if (seats[st.turn] === s && s.hand.length === 2 && !s.called) { s.called = true; sfx("card"); paint(); }
+  }
+  function doCatch(s) { if (st.catchOn && st.catchOn !== s && catchHit) catchHit({ by: s }); }
+
+  /* ---- getting a move ---- */
+  async function getMove(s) {
+    st.turnId = Math.random().toString(36).slice(2, 8);
+    if (s.kind === "cpu") { paint(); await nap(CPUS[s.cpu].think * (0.8 + Math.random() * 0.5)); return cpuMove(s, seats, st, next); }
+    if (s.kind === "local") {
+      paint(); focusHand();
+      return new Promise((res) => { pendingLocal = (a) => { pendingLocal = null; res(a); }; window.addEventListener("gamesroom:leave", () => res({ type: "draw" }), { once: true }); });
+    }
+    paint();
+    // that phone has left the room: play its cards for it so the table doesn't wait
+    if (P.room && !P.online().some((x) => x.pid === s.id)) { await nap(900); return cpuMove(s, seats, st, next); }
+    return new Promise((res) => {
+      let fin = false;
+      const bar = T.bottom.querySelector(".lc-tbar i");
+      const t = life.track(countdown(TURN_MS, (l) => { if (bar) bar.style.width = (l / TURN_MS) * 100 + "%"; }, () => done(st.drawn >= 0 ? { type: "keep" } : { type: "draw", timeout: true })));
+      phoneAct = (a) => done(a);
+      window.addEventListener("gamesroom:leave", () => done({ type: "draw" }), { once: true });
+      function done(a) { if (fin) return; fin = true; t.stop(); phoneAct = null; res(a); }
+    });
+  }
+
+  /* ---- the comic moments ---- */
+  const shake = () => { T.stage.classList.remove("lc-shake"); void T.stage.offsetWidth; T.stage.classList.add("lc-shake"); };
+  async function slam(text, sub, fill = "#ffd21f", rim = "#ff4a2e", ms = 1500, size = 440) {
+    const el = h("div", { class: "lc-slam" });
+    el.innerHTML = `<div class="lc-lines">${speed(size * 1.9, size * 1.9)}</div><div class="lc-burst">${burst(size, fill, rim, 15)}</div><div class="lc-word">${word(text, size * (text.length > 7 ? 0.22 : 0.3), "#fff", -6)}</div>${sub ? `<div class="lc-sub">${esc(sub)}</div>` : ""}`;
+    el.style.setProperty("--sz", size + "px");
+    T.overlay.append(el); shake();
+    await nap(ms);
+    el.classList.add("out"); await nap(300); el.remove();
+  }
+  async function panels(att, vic, lineA, lineB, sub) {
+    const el = h("div", { class: "lc-panels" });
+    el.innerHTML = `<div class="pp a" style="background:#8e44c9"><div class="ht"></div><div class="pw">${portrait(att, 300)}</div><div class="ln">${esc(lineA)}</div></div>
+      <div class="pp b" style="background:#ff4a2e"><div class="sp">${speed(720, 840, "rgba(255,230,120,.55)")}</div><div class="bu">${burst(560, "#ffd21f", "#fff", 16)}</div><div class="wd">${word("KABOOM!", 140, "#fff", -8)}</div><div class="sub">${esc(sub)}</div></div>
+      <div class="pp c" style="background:#1fa8ff"><div class="ht"></div><div class="pw">${portrait(vic, 300)}</div><div class="ln">${esc(lineB)}</div></div>`;
+    T.overlay.append(el);
+    await nap(40); el.classList.add("in"); await nap(520); shake();
+    await nap(2600); el.classList.remove("in"); el.classList.add("out"); await nap(380); el.remove();
+  }
+  async function flash(s) {
+    const el = h("div", { class: "lc-flash" });
+    el.innerHTML = `<div class="ht"></div><div class="lc-lines">${speed(W, H, "rgba(255,255,255,.4)", 60)}</div><div class="wd">${word("LAST CARD!", 230, "#fff", -6)}</div><div class="pw">${portrait(s, 120)}<span>${esc(s.name)} IS ON ONE</span></div>`;
+    T.overlay.append(el); shake(); sfx("last");
+    await nap(2100); el.classList.add("out"); await nap(380); el.remove();
+  }
+  let sayT = null;
+  function say(who, text, sig) {
+    if (!text) return;
+    clearTimeout(sayT);
+    T.say.innerHTML = `${portrait(who === "room" ? { cpu: rand(CPU_IDS) } : { cpu: who }, 104)}<div><div class="ln">${esc(text)}</div><div class="sig">${esc(sig || (CPUS[who] && CPUS[who].name) || "")}</div></div>`;
+    T.say.classList.remove("show"); void T.say.offsetWidth; T.say.classList.add("show");
+    sayT = setTimeout(() => T.say.classList.remove("show"), 4600);
+  }
+  // Somebody comments on a moment: the CPU involved, or a character from the cast when it's all people.
+  function react(key, s, victim, v = {}) {
+    const name = s.name, vname = victim ? victim.name : "";
+    if (s.cpu && Math.random() < 0.85) return say(s.cpu, lineOf(s.cpu, key, { name: vname, ...v }));
+    if (victim && victim.cpu && key === "hit") return say(victim.cpu, lineOf(victim.cpu, "ouch", { name }));
+    const cpuSeat = seats.filter((x) => x.cpu && x !== s);
+    if (cpuSeat.length && Math.random() < 0.6) {
+      const c = rand(cpuSeat).cpu;
+      const k = { hit: "other", colour: "other", last: "other", busted: "other", win: "other" }[key] || "other";
+      return say(c, lineOf(c, k, { name, colour: v.colour || "" }));
+    }
+    const rk = { hit: "hit", last: "last", busted: "busted", win: "win", colour: "colour" }[key];
+    if (rk) { const c = rand(CPU_IDS); say(c, lineOf("room", rk, { name, victim: vname, ...v })); }
+  }
+
+  /* ---- play it ---- */
+  async function flyToPile(fromEl, card) {
+    const tgt = T.piles.querySelector(".lc-topc");
+    if (!fromEl || !tgt) return;
+    const sc = T.scale, sr = T.stage.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = tgt.getBoundingClientRect();
+    const el = h("div", { class: "lc-flying" }); el.innerHTML = cardHTML(card, 150);
+    el.style.left = (a.left - sr.left) / sc + "px"; el.style.top = (a.top - sr.top) / sc + "px"; el.style.transform = "rotate(-18deg) scale(.8)";
+    T.fly.append(el); await nap(20);
+    el.style.left = (b.left - sr.left) / sc + "px"; el.style.top = (b.top - sr.top) / sc + "px"; el.style.transform = "rotate(4deg)";
+    await nap(470); el.remove();
+  }
+  async function doPlay(s, act) {
+    const card = s.hand[act.i];
+    if (!card || !canPlay(card, st.top, st.colour)) return false;
+    const srcEl = s.kind === "local" ? T.bottom.querySelector(`.lc-hc[data-i="${act.i}"]`) : T.seatsEl.querySelector(`[data-seat="${seats.indexOf(s)}"] .lc-fan`) || T.bottom.querySelector(".lc-turnline");
+    s.hand.splice(act.i, 1);
+    st.drawn = -1;
+    paintSeats(); if (s.kind === "local") paintBottom();
+    await flyToPile(srcEl, card);
+    discard.push(card); st.top = card;
+    st.colour = isWild(card) ? (COL[act.colour] ? act.colour : bestColour(s.hand, s.cpu)) : card.c;
+    sfx("card");
+    paint();
+    const nx = seats[next()];
+    let skip = false;
+    const v = card.v;
+    if (v === "block" || (v === "boomerang" && seats.length === 2)) {
+      sfx("block"); say_(s, "hit", nx); await slam(SOUND.block, `${nx.name} misses a go`, "#ffe14d", "#ff4a2e"); skip = true;
+    } else if (v === "boomerang") {
+      st.dir *= -1; paint(); sfx("boomerang"); say_(s, "hit", seats[next()]); await slam(SOUND.boomerang, "Direction flips", "#a9e1ff", "#1fa8ff");
+    } else if (v === "plus2") {
+      sfx("plus2"); say_(s, "hit", nx); const sl = slam(SOUND.plus2, `${nx.name} draws 2`, "#ffe14d", "#6fd12a");
+      await nap(600); draw(nx, 2); sfx("draw"); paint(); await sl; skip = true;
+    } else if (v === "plus4") {
+      sfx("plus4");
+      const la = s.cpu ? lineOf(s.cpu, "hit", { name: nx.name }) : `Four more, ${nx.name}!`;
+      const lb = nx.cpu ? lineOf(nx.cpu, "ouch", { name: s.name }) : lineOf("room", "hit", { name: s.name, victim: nx.name });
+      await panels(s, nx, la, lb, `${nx.name} draws 4 · colour now ${COL[st.colour][2]}`);
+      draw(nx, 4); sfx("draw"); paint(); skip = true;
+    } else if (v === "wild") {
+      sfx("wild"); if (Math.random() < 0.7) react("colour", s, null, { colour: COL[st.colour][2] });
+      await slam(SOUND.wild, `Colour now ${COL[st.colour][2]}`, COL[st.colour][1], "#8e44c9", 1300, 400);
+    } else if (v === "switch") {
+      const tg = seats.find((x) => x.id === act.target && x !== s) || seats.filter((x) => x !== s).sort((a, b) => a.hand.length - b.hand.length)[0];
+      sfx("switch");
+      const mine = s.hand; s.hand = sortHand(tg.hand); tg.hand = sortHand(mine);
+      s.called = s.hand.length <= 1; tg.called = tg.hand.length <= 1; // nobody gets busted by a swap
+      paint();
+      if (s.cpu) say(s.cpu, lineOf(s.cpu, "swap", { name: tg.name })); else react("hit", s, tg);
+      await slam(SOUND.switch, `${s.name} swaps hands with ${tg.name}`, "#fff1a6", "#ffd21f", 1500, 420);
+    }
+    if (!life.alive) return true;
+    // down to one?
+    if (s.hand.length === 1) await lastCardMoment(s);
+    if (s.hand.length === 0) st.over = true;
+    st.turn = next(st.turn, skip ? 2 : 1);
+    return true;
+  }
+  const say_ = (s, key, victim) => { if (Math.random() < 0.75) react(key, s, victim); };
+  async function lastCardMoment(s) {
+    if (s.called) { react("last", s); await flash(s); return; }
+    // not called: a short window where they can still say it, or anyone can catch them
+    st.catchOn = s; paint();
+    T.bottom.querySelector("[data-act=catch],[data-act=call]:not(:disabled)")?.focus({ preventScroll: true });
+    const timers = [];
+    const res = await new Promise((resolve) => {
+      catchHit = (r) => { catchHit = null; resolve(r); };
+      if (s.cpu) { if (Math.random() < 0.35) timers.push(setTimeout(() => catchHit && catchHit({ self: true }), 300 + Math.random() * 500)); }
+      for (const o of seats) if (o.cpu && o !== s && Math.random() < CPUS[o.cpu].catch) timers.push(setTimeout(() => catchHit && catchHit({ by: o }), 1200 + Math.random() * 2000));
+      timers.push(setTimeout(() => catchHit && catchHit({}), CATCH_MS));
+      window.addEventListener("gamesroom:leave", () => catchHit && catchHit({}), { once: true });
+    });
+    timers.forEach(clearTimeout);
+    st.catchOn = null;
+    if (res.self) { s.called = true; react("last", s); paint(); await flash(s); return; }
+    if (res.by) {
+      sfx("busted");
+      if (res.by.cpu && Math.random() < 0.7) say(res.by.cpu, lineOf(res.by.cpu, "catch", { name: s.name }));
+      else if (s.cpu) say(s.cpu, lineOf(s.cpu, "busted", {}));
+      else react("busted", s);
+      const sl = slam("BUSTED!", `${res.by.name} caught ${s.name} · draw 2`, "#fff", "#c8321f", 1700);
+      await nap(600); draw(s, 2); sfx("draw"); paint(); await sl;
+      return;
+    }
+    paint(); // got away with it
+  }
+
+  /* ---- the turn loop ---- */
+  try {
+    paint();
+    await nap(700);
+    while (!st.over && life.alive) {
+      const s = seats[st.turn];
+      if (s.hand.length !== 1) s.called = false;
+      let act = await getMove(s);
+      if (!life.alive) return;
+      if (act.type === "play" && s.hand[act.i] && canPlay(s.hand[act.i], st.top, st.colour)) { await doPlay(s, act); continue; }
+      // draw one; if it can go, they may play it straight away
+      const [got] = draw(s, 1);
+      sfx("draw");
+      if (s.cpu && Math.random() < 0.25) say(s.cpu, lineOf(s.cpu, "draw"));
+      if (got && canPlay(got, st.top, st.colour)) {
+        st.drawn = s.hand.indexOf(got);
+        if (s.kind === "cpu") { paint(); await nap(700); act = { type: "play", i: st.drawn, colour: bestColour(s.hand.filter((c) => c !== got), s.cpu), target: switchTarget(s, seats) }; }
+        else if (act.timeout) act = { type: "keep" };
+        else act = await getMove(s);
+        if (!life.alive) return;
+        if (act.type === "play") { const i = act.i == null || act.i < 0 ? st.drawn : act.i; if (s.hand[i] === got) { await doPlay(s, { ...act, i }); continue; } }
+      }
+      st.drawn = -1;
+      st.turn = next();
+      paint();
+      await nap(250);
+    }
+    if (!life.alive) return;
+    /* ---- the hand is over ---- */
+    const winner = seats.find((s) => !s.hand.length);
+    const pts = seats.reduce((t, s) => t + s.hand.reduce((a, c) => a + points(c), 0), 0);
+    winner.score += pts;
+    st.over = true; paint();
+    sfx("win");
+    if (winner.cpu) say(winner.cpu, lineOf(winner.cpu, "win")); else react("win", winner);
+    const el = h("div", { class: "lc-win" });
+    el.innerHTML = `<div class="lc-lines">${speed(1400, 1400)}</div><div class="lc-burst">${burst(620, "#ffd21f", "#ff4a2e", 16)}</div><div class="lc-word">${word("KAPOW!", 170, "#fff", -6)}</div><div class="lc-sub">${esc(winner.name)} wins the hand · +${pts}</div>`;
+    T.overlay.append(el); shake();
+    for (const s of seats) if (s.kind === "phone") phoneTell(s.id, { t: "lc", step: "res", won: s === winner, winner: winner.name, pts: s === winner ? pts : 0, score: s.score, hand: G.handNo + 1, of: G.hands });
+    await nap(2600);
+    el.remove();
+    T.overlay.append(h("div", { class: "lc-standbg" }), standingsBox(seats, winner, pts, G));
+  } finally {
+    P.room && P.room.removeEventListener("from", onFrom);
+    T.bottom.onclick = null;
+  }
+}
+
+function standingsBox(seats, winner, pts, G) {
+  const rows = seats.slice().sort((a, b) => b.score - a.score);
+  const box = h("div", { class: "lc-stand" });
+  box.innerHTML = `<div class="lbl">HAND ${G.handNo + 1} OF ${G.hands}</div><div class="lc-sthead">${word(`${esc(winner.name)} wins!`, 64, "#ffe14d", -3)}</div>
+    <div class="lc-strows">${rows.map((s) => `<div class="lc-strow${s === winner ? " won" : ""}">${portrait(s, 64)}<span class="nm">${esc(s.name)}</span><small>${s === winner ? `+${pts}` : `${s.hand.length} left`}</small><b>${s.score}</b></div>`).join("")}</div>`;
+  return box;
+}
+
+/* ---------------- The characters' brains ---------------- */
+function bestColour(hand, cpu) {
+  if (cpu === "diva" && Math.random() < 0.7) return CPUS.diva.fav;
+  const n = {}; for (const c of hand) if (!isWild(c)) n[c.c] = (n[c.c] || 0) + 1;
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : rand(COLOURS);
+}
+function switchTarget(s, seats) { return seats.filter((x) => x !== s).sort((a, b) => a.hand.length - b.hand.length)[0].id; }
+function cpuMove(s, seats, st, next) {
+  const cpu = CPUS[s.cpu] || { forget: 0, style: "plain" }, style = cpu.style;
+  const nx = seats[next()];
+  const others = seats.filter((x) => x !== s);
+  const fewest = Math.min(...others.map((x) => x.hand.length));
+  const leaderNext = nx.hand.length === fewest;
+  const counts = {}; for (const c of s.hand) if (!isWild(c)) counts[c.c] = (counts[c.c] || 0) + 1;
+  let best = null, bestScore = -Infinity;
+  s.hand.forEach((c, i) => {
+    if (!canPlay(c, st.top, st.colour)) return;
+    let sc;
+    if (isNumber(c)) sc = 10 + c.v;
+    else if (c.v === "wild") sc = 2;
+    else if (c.v === "plus4") sc = 1 + (nx.hand.length <= 2 ? 50 : 0);
+    else if (c.v === "switch") sc = fewest < s.hand.length - 1 ? 45 : -40;
+    else sc = 14 + (nx.hand.length <= 3 ? 20 : 0);
+    if (!isWild(c)) sc += (counts[c.c] || 0) * (style === "colour" ? 3 : 1);
+    if (style === "hoard" && c.v === "plus4") sc += nx.hand.length <= 3 ? 30 : -10;
+    if (style === "leader" && leaderNext && (c.v === "block" || c.v === "plus2")) sc += 25;
+    if (style === "safe" && !isNumber(c)) sc -= 15;
+    if (style === "boomerang" && c.v === "boomerang") sc += 20;
+    if (style === "chaos") { sc += Math.random() * 30; if (c.v === "switch" && fewest < s.hand.length) sc += 20; }
+    if (style === "fast") sc += Math.random() * 6;
+    if (sc > bestScore) { bestScore = sc; best = i; }
+  });
+  if (best == null) return { type: "draw" };
+  const card = s.hand[best];
+  const rest = s.hand.filter((_, i) => i !== best);
+  // about to go down to one: most of them remember to say it
+  if (s.hand.length === 2 && Math.random() > cpu.forget) s.called = true;
+  return { type: "play", i: best, colour: isWild(card) ? bestColour(rest, s.cpu) : null, target: card.v === "switch" ? switchTarget(s, seats) : null };
+}
+
+const cardLabel = (c) => (isWild(c) ? (c.v === "plus4" ? "KABOOM plus 4" : "Wildcard") : isNumber(c) ? `${COL[c.c][2]} ${c.v}` : `${COL[c.c][2]} ${c.v === "plus2" ? "Double Trouble" : c.v === "switch" ? "Switcheroo" : c.v}`);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

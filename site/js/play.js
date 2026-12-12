@@ -15,6 +15,7 @@ import { capIdle } from "./phone/capitalism.js";
 import { rfIdle } from "./phone/rankfile.js";
 import { doodle } from "./phone/doodle.js";
 import { spectrum } from "./phone/spectrum.js";
+import { lastcard } from "./phone/lastcard.js";
 import { loadProfile } from "./lib/profile.js";
 
 const pad = document.getElementById("pad");
@@ -222,6 +223,8 @@ function handle(m) {
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
+    // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
+    case "lc": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => lastcard(m, ctx), hold); break; } } lastcard(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
