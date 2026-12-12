@@ -84,3 +84,4 @@ body.has-ladder .cc-host.sp-say { right: calc(2.5vw + 260px); }
 body.sp-placing #pad { padding-top: 4px; }
 /* sideways phone while placing: drop the brand bar so the board gets the height */
 @media (orientation: landscape) and (max-height: 520px) { body.sp-placing .phone-top { display: none; } }
+.sp-pbtns { display: grid; gap: 10px; width: min(100%, 360px); }

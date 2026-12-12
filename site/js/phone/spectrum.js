@@ -59,8 +59,8 @@ function clue(m, ctx) {
     m.second ? h("p", { class: "explain center" }, `Your first clue was "${m.first}". Look at the chips on the TV, then help them in up to three words.`) : null,
     input, err,
     h("p", { class: "explain small" }, "No plain colour names (red, blue…), nothing in the room, no letters or numbers."),
-    h("div", { class: "btn-row" }, h("button", { class: "btn", type: "submit" }, "Give clue"),
-      m.second ? h("button", { class: "btn secondary", type: "button", onclick: () => go("") }, "No second clue") : null)));
+    h("div", { class: "sp-pbtns" }, h("button", { class: "c3p-btn gold big", type: "submit" }, "Give clue"),
+      m.second ? h("button", { class: "c3p-btn line", type: "button", onclick: () => go("") }, "No second clue") : null)));
   setTimeout(() => input.focus(), 60);
 }
 
@@ -73,8 +73,8 @@ function place(m, ctx) {
   const ghost = prev ? h("span", { class: "sp-mychip ghost" }) : null;
   if (prev) b.chip("ghost", prev[0], prev[1], ghost);
   const loupe = h("div", { class: "sp-loupe", hidden: true });
-  const lockBtn = h("button", { class: "btn sp-lock", disabled: !cur, onclick: () => send(false) }, prev ? "Move here" : "Lock in");
-  const keepBtn = prev ? h("button", { class: "btn secondary sp-lock", onclick: () => send(true) }, "Keep it · ×2") : null;
+  const lockBtn = h("button", { type: "button", class: "c3p-btn gold sp-lock", disabled: !cur, onclick: () => send(false) }, prev ? "Move here" : "Lock in");
+  const keepBtn = prev ? h("button", { type: "button", class: "c3p-btn line sp-lock", onclick: () => send(true) }, "Keep it · ×2") : null;
   const where = h("div", { class: "sp-where" }, cur ? label(...cur) : "Tap a square");
   const show = (rc) => {
     cur = rc; b.chip("me", rc[0], rc[1], me);
