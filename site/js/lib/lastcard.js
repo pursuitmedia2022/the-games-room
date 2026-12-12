@@ -112,10 +112,26 @@ function tone(a, out, { f = 440, to = null, dur = 0.2, type = "square", vol = 0.
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
 }
+// Kevin 2026-12-13 picked these hit + jingle sounds (made in code: tools/last-card/sound/lcsfx2.py, A brass / B cartoon / C funky)
+const FILE = { deal: "whoosh-b", pow: "pow-a", plus2: "biff-c", plus4: "kaboom-c", block: "block-a", boomerang: "boomerang-b",
+  wild: "zing-c", switch: "swap-b", last: "lastcard-b", busted: "busted-b", win: "win-b" };
+const EXT = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
+const RAW = {}, BUF = {};
+const raw = (f) => (RAW[f] ||= fetch(`/audio/lc/${f}.${EXT}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+/** Download the game's sounds ahead of time (call when the game starts). */
+export function sfxLoad() { Object.values(FILE).forEach(raw); }
+function playFile(kind, a, out) {
+  const f = FILE[kind], key = f + a.sampleRate;
+  (BUF[key] ||= raw(f).then((d) => d && a.decodeAudioData(d.slice(0))).catch(() => null)).then((buf) => {
+    if (!buf || !soundOn()) return;
+    const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 0.8; s.buffer = buf; s.connect(g); g.connect(out); s.start();
+  });
+}
 export function sfx(kind) {
   if (!soundOn()) return;
   const o = audioOut(); if (!o) return;
   const { a, out } = o;
+  if (FILE[kind]) { playFile(kind, a, out); return; }
   const thump = (d = 0, v = 0.9) => tone(a, out, { f: 150, to: 40, dur: 0.25, type: "sine", vol: v, delay: d });
   switch (kind) {
     case "card": noiseHit(a, out, { dur: 0.08, from: 5000, to: 1500, type: "bandpass", q: 0.8, vol: 0.35 }); break;
