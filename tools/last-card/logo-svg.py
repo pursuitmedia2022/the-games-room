@@ -27,7 +27,7 @@ l1 = text("LAST", 118, 312, 168); l2 = text("CARD!", 132, 330, 286)
 def word(d, fill):
     sh = "".join(f'<path d="{d}" transform="translate({i} {i})" fill="#0c3a66"/>' for i in range(1, 10))
     return f'{sh}<path d="{d}" fill="{fill}" stroke="#111" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill"/>'
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Last Card!">
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 16 468 332" role="img" aria-label="Last Card!">
 <title>Last Card!</title>
 <style>.lc-b{{transform-box:fill-box;transform-origin:center;animation:lc-p 2.6s ease-in-out infinite}}@keyframes lc-p{{0%,70%,100%{{transform:none}}80%{{transform:scale(1.06) rotate(-2deg)}}}}</style>
 <defs><pattern id="lc-d" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="rgba(0,0,0,.16)"/></pattern>
