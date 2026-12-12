@@ -184,11 +184,11 @@ async function playHand(G) {
   const paintPiles = () => {
     const col = isWild(st.top) && !COL[st.colour] ? "#ffd21f" : COL[st.colour][0];
     const rx = 270, ry = 165;
-    // Kevin 2026-12-13: no ring round the piles, just a curved arrow on each side showing which way play goes
+    // Kevin 2026-12-13: no ring round the piles, just a curved arrow on each side showing which way play goes (half height)
     const cw = st.dir > 0;
-    const arc = (side) => { const L = side === "l", d = L ? (cw ? "M40 230 Q-30 120 40 10" : "M40 10 Q-30 120 40 230") : (cw ? "M10 10 Q80 120 10 230" : "M10 230 Q80 120 10 10");
-      return `<svg class="lc-arc ${side}" width="50" height="240" viewBox="0 0 50 240" overflow="visible" aria-hidden="true"><defs><marker id="lc-ah-${side}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${col}" stroke="#111" stroke-width="1.2"/></marker></defs>
-        <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 14" marker-end="url(#lc-ah-${side})"><animate attributeName="stroke-dashoffset" from="40" to="0" dur="1s" repeatCount="indefinite"/></path></svg>`; };
+    const arc = (side) => { const L = side === "l", d = L ? (cw ? "M40 110 Q-10 60 40 10" : "M40 10 Q-10 60 40 110") : (cw ? "M10 10 Q60 60 10 110" : "M10 110 Q60 60 10 10");
+      return `<svg class="lc-arc ${side}" width="50" height="120" viewBox="0 0 50 120" overflow="visible" aria-hidden="true"><defs><marker id="lc-ah-${side}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${col}" stroke="#111" stroke-width="1.2"/></marker></defs>
+        <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 10" marker-end="url(#lc-ah-${side})"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1s" repeatCount="indefinite"/></path></svg>`; };
     T.piles.innerHTML = `${arc("l")}${arc("r")}
       <div class="lc-deck">${[4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("")}</div>
       <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;
@@ -213,7 +213,7 @@ async function playHand(G) {
     });
     const canCall = (mine && n === 2 && !local.called) || (st.catchOn === local);
     const catchBtn = st.catchOn && st.catchOn !== local ? `<button type="button" class="lc-btn red" data-act="catch">CATCH ${esc(st.catchOn.name.toUpperCase())}!</button>` : "";
-    T.bottom.innerHTML = `<div class="lc-mine"><div class="lbl">${mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO") : "YOU"}</div><div class="lc-big">${n} ${n === 1 ? "card" : "cards"}</div>${G.hands > 1 || G.party ? `<div class="lc-sc">Score ${local.score}</div>` : ""}</div>
+    T.bottom.innerHTML = `<div class="lc-mine"><div class="lbl">${mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO") : "YOU"}</div><div class="lc-big">${n} ${n === 1 ? "card" : "cards"}</div></div>
       <div class="lc-hand">${btns.join("")}</div>
       <div class="lc-acts">${catchBtn}${mine && st.drawn >= 0 ? `<button type="button" class="lc-btn line" data-act="keep">KEEP IT</button>` : mine ? `<button type="button" class="lc-btn line" data-act="draw">DRAW</button>` : ""}<button type="button" class="lc-btn gold${local.called && n <= 2 ? " called" : ""}" data-act="call" ${canCall ? "" : "disabled"}>LAST CARD!</button></div>`;
   };

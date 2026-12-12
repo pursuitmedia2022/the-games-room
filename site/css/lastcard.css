@@ -43,7 +43,7 @@
 .lc-seat.on { transform: translateY(4px) scale(1.04); }
 
 .lc-piles { position: absolute; left: 800px; top: 330px; }
-.lc-arc { position: absolute; top: -14px; pointer-events: none; }
+.lc-arc { position: absolute; top: 46px; pointer-events: none; }
 .lc-arc.l { left: -330px; } .lc-arc.r { left: 250px; }
 .lc-deck { position: absolute; left: -240px; top: 0; width: 150px; height: 210px; }
 .lc-left { position: absolute; left: 0; right: 0; top: 222px; text-align: center; font: 700 14px "Open Sans", sans-serif; letter-spacing: .2em; color: rgba(226,192,127,.8); }
@@ -58,7 +58,7 @@
 .lc-say .lc-char { flex: none; }
 
 .lc-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; }
-.lc-mine { position: absolute; left: 40px; bottom: 40px; width: 230px; }
+.lc-mine { position: absolute; left: 40px; bottom: 90px; width: 230px; }
 .lc-big { font: 800 30px "Open Sans", sans-serif; margin-top: 4px; }
 .lc-sc { font: 700 18px "Open Sans", sans-serif; color: #ffe14d; margin-top: 4px; }
 .lc-hand { position: absolute; left: 800px; top: 74px; width: 0; height: 0; }
