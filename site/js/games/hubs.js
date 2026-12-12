@@ -5,7 +5,7 @@ export const HUBS = [
     blurb: "Quick-fire trivia and game-show fun for friends and family.",
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
     // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
-    games: ["timeline", "one-take", "sound-check", "the-ladder", "doodle-duel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call"] },
+    games: ["timeline", "one-take", "sound-check", "the-ladder", "doodle-duel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call", "spectrum"] },
   { id: "classic", players: "1–8", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
     blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
     games: ["capitalism", "final-reel", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"],

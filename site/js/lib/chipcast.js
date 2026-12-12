@@ -127,7 +127,7 @@ export async function say(who, text, { eye = "", sub = null, ms = 4600, cls = ""
   // a short delay lets the right/wrong effect play first; skipped if the game has moved on meanwhile (quiet())
   if (delay) { const g = gen; await wait(delay); if (g !== gen || leaving) return; }
   document.querySelectorAll(".cc-host").forEach((e) => e.remove());
-  const box = h("div", { class: "ijc-box", role: "status" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye || WHO[who]), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null));
+  const box = h("div", { class: "ijc-box", role: "status" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye || WHO[who] || (CAST.find((c) => c.id === who)?.name || "").toUpperCase()), h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null));
   const host = h("div", { class: "cc-host " + cls }, box);
   document.body.append(host);
   await wait(ms);
@@ -138,8 +138,8 @@ export async function say(who, text, { eye = "", sub = null, ms = 4600, cls = ""
 export async function big(who, text, { eye = "", sub = null, ms = 4800 } = {}) {
   if (!text || leaving) return;
   let done;
-  const el = h("div", { class: "ijc-full cc-full", role: "dialog", "aria-label": eye || WHO[who], onclick: () => done && done() },
-    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, eye ? h("div", { class: "ijc-eye" }, eye) : null, h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig", "data-who": who }, SIG[who]))));
+  const el = h("div", { class: "ijc-full cc-full", role: "dialog", "aria-label": eye || WHO[who] || CAST.find((c) => c.id === who)?.name, onclick: () => done && done() },
+    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, eye ? h("div", { class: "ijc-eye" }, eye) : null, h("div", { class: "ijc-line" }, text), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig", "data-who": who }, SIG[who] || CAST.find((c) => c.id === who)?.name))));
   const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done && done(); } };
   window.addEventListener("keydown", key, true);
   document.body.append(el);

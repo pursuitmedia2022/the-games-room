@@ -35,6 +35,7 @@ const L = (id) => `/brand/hubs/games/${id}.webp`;
 const T = (id, name, hub, kind, players, blurb) => ({ id, name, hub, kind, players, blurb, logo: L(id), emoji: "", color: "--game-1", load: () => import(`./table/${id}.js`) });
 GAMES.push(
   { ...T("doodle-duel", "Doodle Duel", "party", "Drawing · solo or party", "1–8", "One draws on their phone, everyone else guesses. Or let The House doodle."), logo: "/brand/games/doodle-duel.svg", load: () => import("./doodle-duel.js") },
+  { ...T("spectrum", "Spectrum", "party", "Colour clues · solo or party", "1–8", "One word, one secret colour. Put your chip on the square you think it is."), logo: "/brand/games/spectrum.svg", load: () => import("./spectrum.js") },
   { ...T("inside-job", "Inside Job", "party", "Hidden roles · 5 to 8 players", "1–8", "The Family against the Rats and a secret Inside Man. Vote, deal, and trust nobody."), logo: "/brand/games/inside-job.svg" },
   { ...T("phony", "Phony", "party", "Secret word · 3 to 8 players", "3–8", "Everyone knows the secret word except the Phony. Give a clue, then find the faker."), logo: "/brand/games/phony.svg" },
   T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
