@@ -109,7 +109,7 @@ function place(m, ctx) {
   const fit = () => {
     // fit the board between its own top and the lock button row, and inside the screen's width (1px gaps)
     const top = b.el.getBoundingClientRect().top;
-    const w = Math.min(innerWidth, document.documentElement.clientWidth) - 28, hh = innerHeight - top - 64;
+    const w = Math.min(innerWidth, document.documentElement.clientWidth) - 28, hh = innerHeight - top - 84;
     const cs = Math.max(8, Math.floor(Math.min((w - (COLS - 1)) / COLS, (hh - (ROWS - 1)) / ROWS)));
     b.el.style.setProperty("--cs", cs + "px");
   };
