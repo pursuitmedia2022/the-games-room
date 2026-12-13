@@ -24,6 +24,11 @@
 /* the TV table */
 .lc-body { padding: 0 !important; }
 .lc-wrap { position: relative; width: 100%; overflow: hidden; }
+.lc-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lc-tint { position: absolute; inset: 0; transition: background 1.4s; }
+.lc-splat { position: absolute; width: 900px; height: 900px; margin: -450px 0 0 -450px; animation: lcSplat 1.4s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes lcSplat { 0% { transform: scale(0) rotate(-20deg); opacity: 1; } 35% { transform: scale(1.4) rotate(0); opacity: .95; } 100% { transform: scale(2.6) rotate(8deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lc-splat { display: none; } }
 .lc-wrap.full { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; }
 .lc-stage { position: absolute; left: 50%; top: 0; width: 1600px; height: 900px; margin-left: -800px; transform-origin: 50% 0; color: #f7f3ea; font-family: "Open Sans", sans-serif; }
 .lc-stage .lbl { font: 700 15px "Open Sans", sans-serif; letter-spacing: .32em; color: #e2c07f; }
@@ -217,3 +222,72 @@
 .lc-p.land .lc-phand { padding-top: 16px; }
 .lc-pflash { position: relative; border-radius: 24px; overflow: hidden; padding: 40px 10px; text-align: center; background: radial-gradient(circle, #ffd21f 0, #ff8a1f 60%, #c8321f 100%); }
 @media (orientation: landscape) and (max-height: 520px) { body.lc-playing .phone-top { display: none; } body.lc-playing #pad { max-width: none; padding-top: 6px; } .lc-phand { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 6px; } }
+
+/* Kevin 2026-12-13 picked comic panels (option 1): seats are halftone comic panels with a caption name and a speech-bubble count */
+.lc-seats { gap: calc(34px * var(--k)); top: calc(16px * var(--k)); }
+.lc-seat { border-radius: 0; border: 5px solid #111; outline: 4px solid #f6eedb; box-shadow: 9px 9px 0 #000; padding: calc(28px * var(--k)) calc(24px * var(--k)) calc(12px * var(--k)) calc(12px * var(--k)); background: var(--pc) radial-gradient(rgba(0,0,0,.22) 2px, transparent 2.2px) 0 0 / 12px 12px; transform: rotate(var(--r)); }
+.lc-seat:nth-child(7n+1) { --pc: #e8392b; --r: -1.5deg; } .lc-seat:nth-child(7n+2) { --pc: #1f8fe0; --r: 1deg; } .lc-seat:nth-child(7n+3) { --pc: #3fae2a; --r: -1deg; }
+.lc-seat:nth-child(7n+4) { --pc: #e0a200; --r: 1.5deg; } .lc-seat:nth-child(7n+5) { --pc: #9b4dd6; --r: -1deg; } .lc-seat:nth-child(7n+6) { --pc: #e8662b; --r: 1deg; } .lc-seat:nth-child(7n+7) { --pc: #d63f8c; --r: -1.5deg; }
+.lc-seat.on { background-color: #ffd21f; border-color: #111; box-shadow: 9px 9px 0 #000, 0 0 40px 10px rgba(255,225,77,.6); transform: rotate(var(--r)) translateY(4px) scale(1.05); }
+.lc-info { position: static; min-width: calc(150px * var(--k)); }
+.lc-info .nm { position: absolute; left: -14px; top: calc(-22px * var(--k)); background: #ffe14d; color: #111; border: 4px solid #111; padding: 2px calc(12px * var(--k)); font: 400 calc(26px * var(--k)) Bangers, sans-serif; letter-spacing: .05em; box-shadow: 4px 4px 0 #111; transform: rotate(-2deg); z-index: 2; }
+.lc-cnt { position: relative; background: #fff; color: #111; border: 4px solid #111; border-radius: 40px; padding: 1px calc(14px * var(--k)); font: 400 calc(24px * var(--k)) Bangers, sans-serif; letter-spacing: .05em; margin-left: 10px; }
+.lc-cnt b { color: #e8392b; font-size: calc(28px * var(--k)); } .lc-cnt i { color: #111; border-left-color: #111; }
+.lc-cnt::before { content: ""; position: absolute; left: -16px; top: calc(50% - 9px); border: 9px solid transparent; border-right: 14px solid #111; border-left: 0; }
+/* side info as tilted comic caption boxes */
+.lc-side { top: 255px; }
+.lc-cbx { background: #ffe14d; color: #111; border: 5px solid #111; box-shadow: 7px 7px 0 #000; padding: 6px 16px 8px; margin-bottom: 16px; width: 250px; transform: rotate(-2deg); }
+.lc-cbx.w { background: #fff; transform: rotate(1.5deg); } .lc-cbx:nth-child(3) { transform: rotate(-1deg); }
+.lc-cbx .lbl { font: 400 22px Bangers, sans-serif !important; letter-spacing: .08em !important; color: #111 !important; }
+.lc-cbx .lc-colour { font: 400 46px Bangers, sans-serif; letter-spacing: .04em; -webkit-text-stroke: 3px #111; paint-order: stroke fill; text-shadow: 3px 3px 0 #111; margin-top: 0; }
+.lc-cbx .lc-dir { font: 400 30px Bangers, sans-serif; letter-spacing: .04em; color: #111; margin-top: 0; }
+.lc-cbx .lc-mysc { color: #c8321f; }
+/* the draw pile is the DRAW / KEEP IT button on your go */
+.lc-deckbtn { padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.lc-dtop { position: absolute; left: 0; top: 0; width: 150px; height: 210px; display: grid; place-items: center; border-radius: 12px; background: #2a2433 radial-gradient(#4a4058 1.6px, transparent 1.7px) 0 0 / 11px 11px; border: 7px solid #f6eedb; box-sizing: border-box; animation: lcGlow 1s ease-in-out infinite alternate; }
+.lc-dtop .w { font: 400 54px/.9 Bangers, sans-serif; letter-spacing: .03em; color: #ffe14d; -webkit-text-stroke: 5px #111; paint-order: stroke fill; text-shadow: 4px 4px 0 #111, 7px 7px 0 #111; transform: rotate(-12deg); text-align: center; }
+.lc-deckbtn.keep .lc-dtop .w { color: #6fd12a; font-size: 50px; }
+.lc-deckbtn:hover .lc-dtop, .lc-deckbtn:focus-visible .lc-dtop { transform: translateY(-10px); }
+.lc-deckbtn:focus-visible { outline: none; } .lc-deckbtn:focus-visible .lc-dtop { border-color: #fff; }
+@keyframes lcGlow { from { box-shadow: 0 0 0 4px #111, 0 0 0 9px #ffe14d, 0 0 24px 6px rgba(255,225,77,.45); } to { box-shadow: 0 0 0 4px #111, 0 0 0 9px #ffe14d, 0 0 46px 16px rgba(255,225,77,.75); } }
+
+/* the phone, comic look to match the TV (Kevin 2026-12-13) */
+.lc-p.comic { position: relative; z-index: 0; gap: 12px; }
+.lc-ptint { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: background .6s; }
+.lc-p.comic .lc-ptop { flex-wrap: nowrap; align-items: center; gap: 8px; }
+.lc-pstat { flex: none; }
+.lc-pgo { position: relative; width: 150px; height: 104px; display: grid; place-items: center; }
+.lc-pgobg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); animation: lcSpinIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+.lc-pgobg svg { display: block; filter: drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
+.lc-pgow { position: relative; text-align: center; animation: lcPop .45s cubic-bezier(.2,1.8,.4,1) both; }
+.lc-pcap { display: inline-block; background: #ffe14d; color: #111; border: 4px solid #111; box-shadow: 5px 5px 0 #000; padding: 4px 12px 2px; font: 400 24px/1 Bangers, sans-serif; letter-spacing: .05em; transform: rotate(-2deg); white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+.lc-pseats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 6px 8px 2px; margin-left: auto; scrollbar-width: none; }
+.lc-pseats::-webkit-scrollbar { display: none; }
+.lc-pseat { flex: none; display: grid; justify-items: center; gap: 2px; padding: 5px 7px 4px; min-width: 44px; background: var(--pc) radial-gradient(rgba(0,0,0,.18) 1.3px, transparent 1.5px) 0 0 / 7px 7px; border: 3px solid #111; box-shadow: 4px 4px 0 #000; }
+.lc-pseat b { font: 400 13px/1 Bangers, sans-serif; letter-spacing: .05em; color: #111; background: #ffe14d; border: 2px solid #111; padding: 1px 4px 0; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-pseat i { font: 400 20px/1 Bangers, sans-serif; font-style: normal; color: #111; background: #fff; border: 2px solid #111; border-radius: 12px; padding: 1px 8px 0; }
+.lc-pseat.on { outline: 3px solid #ffe14d; outline-offset: 2px; box-shadow: 4px 4px 0 #000, 0 0 16px 4px rgba(255,225,77,.6); }
+.lc-ptable { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 6px; padding: 4px 0; }
+.lc-pdeck, .lc-pdome { zoom: var(--k); }
+.lc-pdeck .lc-grab { margin: 0; }
+.lc-grab.off { cursor: default; transform: rotate(6deg); opacity: .8; }
+.lc-grab.glow .cd { animation: lcGlow 1s ease-in-out infinite alternate; }
+.lc-ppile { display: grid; justify-items: center; gap: 8px; }
+.lc-ptopcard { filter: drop-shadow(5px 5px 0 rgba(0,0,0,.55)); }
+.lc-pcbx { zoom: .62; width: auto; margin: 0; padding: 4px 14px 6px; }
+.lc-pcbx .lc-colour { font-size: 40px; display: flex; align-items: center; gap: 8px; }
+.lc-pcatch { justify-self: center; font: 400 30px/1 Bangers, sans-serif; letter-spacing: .05em; color: #fff; -webkit-text-stroke: 3px #111; paint-order: stroke fill; text-shadow: 3px 3px 0 #111; background: #ff3b2f radial-gradient(rgba(0,0,0,.18) 1.4px, transparent 1.6px) 0 0 / 8px 8px; border: 4px solid #111; box-shadow: 6px 6px 0 #000; padding: 10px 22px 8px; transform: rotate(-2deg); animation: lcPulse .5s ease-in-out infinite alternate; }
+.lc-p.comic .lc-phand { padding-top: 22px; }
+.lc-phead { text-align: center; padding: 8px 0 4px; }
+.lc-p.comic .lc-pcols .lc-colbtn { border-radius: 0; border: 5px solid #111; box-shadow: 7px 7px 0 #000; background-image: radial-gradient(rgba(0,0,0,.2) 1.6px, transparent 1.8px) !important; background-size: 9px 9px !important; }
+.lc-p.comic .lc-pcols .lc-colbtn:nth-child(odd) { transform: rotate(-1.5deg); } .lc-p.comic .lc-pcols .lc-colbtn:nth-child(even) { transform: rotate(1.5deg); }
+.lc-p.comic .lc-ptgts button { border-radius: 0; border: 4px solid #111; background: #fff; color: #111; box-shadow: 6px 6px 0 #000; font: 400 26px/1 Bangers, sans-serif; letter-spacing: .05em; padding: 12px 16px 10px; }
+.lc-p.comic .lc-ptgts button small { font: 400 18px/1 Bangers, sans-serif; background: #ffe14d; border: 2px solid #111; padding: 3px 8px 1px; }
+.lc-pback { justify-self: center; background: #ffe14d; color: #111; border: 4px solid #111; box-shadow: 5px 5px 0 #000; font: 400 24px/1 Bangers, sans-serif; letter-spacing: .06em; padding: 8px 26px 6px; transform: rotate(-1deg); }
+.lc-p.comic.land { gap: 4px; }
+.lc-p.comic.land .lc-ptop { position: absolute; left: 0; top: 0; }
+.lc-p.comic.land .lc-ptable { grid-template-columns: auto auto auto; justify-content: end; padding-left: 0; }
+.lc-p.comic.land .lc-pgo { width: 120px; height: 80px; }
+@media (prefers-reduced-motion: reduce) { .lc-pgobg, .lc-pgow, .lc-pcatch, .lc-grab.glow .cd { animation: none; } }
+.lc-p.comic { grid-template-columns: minmax(0, 1fr); }
+.lc-p.comic .lc-ptop > * { min-width: 0; } .lc-pstat { flex: none; min-width: auto !important; }
