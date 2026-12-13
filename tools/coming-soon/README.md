@@ -9,3 +9,5 @@ Mock for Hold'em/Craps/Gin Rummy concepts. To render, copy mock.html + cast.js i
 
 Deploy note (2026-12-13): Cloudflare builds every pushed branch. The work branch's preview builds fail, and a commit
 that already failed there doesn't get a fresh production build. Push to the production branch first (or only).
+
+The concept mock (mock.html + cast.js) now lives only in the project files (games-room/coming-soon/src/).
