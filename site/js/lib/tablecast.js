@@ -66,4 +66,13 @@ export const CAST = {
       <g transform="translate(94 32)">${F("M-8 -6 Q4 -12 12 -2 Q4 8 -8 4 Z", "#5aa432", `stroke="#2f6a14" stroke-width="1.2"`)}<circle cx="3" cy="-3" r="1.6" fill="#000"/>${L("M12 -2 L19 -2 M19 -2 L22 -5 M19 -2 L22 1", "#c8102e", 1.4)}</g>
       ${L("M32 40 L45 43", "#c9e8b0", 2.6)}${L("M55 43 L68 40", "#c9e8b0", 2.6)}${eyes("#c9e8b0", 48, 3.6)}
       ${L("M40 66 Q50 60 60 66", "#c9e8b0", 2.8)}`) },
+  // ---------------- Blackjack ----------------
+  // Kevin 2026-12-13 (concepts games-room/blackjack): black chip, see-through green dealer's visor, red bow tie. No props.
+  bjdealer: { game: "blackjack", name: "The Dealer", role: "Black chip, green dealer's visor, red bow tie. Deals, calls the totals and never stops smiling.",
+    lines: ["Place your bets.", "Blackjack! Pays three to two."],
+    svg: wrap(`${chip("#141416", "#f3ead6", "#000")}
+      ${F("M10 22 Q50 -4 90 22 L83 30 Q50 14 17 30 Z", "rgba(60,200,120,.72)", `stroke="#06301b" stroke-width="1.8"`)}${L("M10 22 Q50 2 90 22", "#06301b", 1.3)}${L("M18 30 Q50 14 82 30", "#000", 1.2)}
+      ${L("M32 39 Q39 36 45 39", "#f3ead6", 2.4)}${L("M55 39 Q61 36 68 39", "#f3ead6", 2.4)}${eyes("#f3ead6", 47)}
+      ${L("M40 63 Q50 69 60 63", "#f3ead6", 2.6)}
+      ${F("M36 83 L50 89 L36 95 Z M64 83 L50 89 L64 95 Z", "#c8102e", `stroke="#2a0408" stroke-width="1.2"`)}<circle cx="50" cy="89" r="3" fill="#c8102e" stroke="#2a0408" stroke-width="1"/>`) },
 };
