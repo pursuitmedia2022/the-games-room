@@ -87,7 +87,7 @@ export default async function play(root, game) {
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
   for (const p of people.slice(MAX_SEATS)) phoneWait("The table's full (6 seats). Watch this one on the TV!", p.id);
-  const want = party ? 5 : 5;
+  const want = 5; // characters fill the table up to five seats
   const cpus = Object.keys(CPUS).slice(0, Math.max(0, Math.min(4, want - sitting.length)));
   const seats = [
     ...sitting.map((p, i) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : i === 0 ? "local" : "phone", chips: Math.min(p.score, START) })),
