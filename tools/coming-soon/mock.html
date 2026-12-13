@@ -105,8 +105,8 @@ const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 +
 const DICE = `<svg viewBox="0 0 64 60" fill="none"><g stroke="#d4b07a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="42" cy="20" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="50" cy="28" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="14" cy="30" r="2.6"/><circle cx="30" cy="46" r="2.6"/><circle cx="22" cy="38" r="2.6"/></g></g></g></svg>`;
 const OX = 190, OY = 168, OW = 1220, OH = 456, R = OH / 2;
 const ovalPath = (inset = 0) => { const x0 = OX + inset, x1 = OX + OW - inset, y0 = OY + inset, y1 = OY + OH - inset, r = R - inset;
-  const bw = 150 + inset * .5, bh = 78 + inset, cx = 800, sh = 34; // dealer bay: the edge curves down and round under the dealer
-  return `M${x0 + r} ${y0} H${cx - bw - sh} C${cx - bw} ${y0} ${cx - bw} ${y0 + bh} ${cx} ${y0 + bh} C${cx + bw} ${y0 + bh} ${cx + bw} ${y0} ${cx + bw + sh} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
+  const bw = 132 + inset, bh = 76, cx = 800, k = 30, c = Math.max(8, 34 - inset * .6); // dealer bay: a squared-off notch with rounded corners
+  return `M${x0 + r} ${y0} H${cx - bw - k} Q${cx - bw} ${y0} ${cx - bw} ${y0 + k} V${y0 + bh - c} Q${cx - bw} ${y0 + bh} ${cx - bw + c} ${y0 + bh} H${cx + bw - c} Q${cx + bw} ${y0 + bh} ${cx + bw} ${y0 + bh - c} V${y0 + k} Q${cx + bw} ${y0} ${cx + bw + k} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
 const RAILS = {
   A: () => `<div class="hrail ra"><div class="hr-l"><div class="hr-tx"><span>Your go</span><b>80 to call</b></div></div>
      <div class="hr-c"><span class="mq rb">Fold</span><span class="mq rb">Call 80</span><span class="mq rb">Raise</span><span class="mq rb">All in</span></div>
@@ -162,7 +162,7 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
    .hrail .hr-l{display:flex;align-items:center;gap:14px;flex:1}.hrail .hr-l .row{gap:6px}.hrail .pc.sm{--cw:62px}
    .hr-tx{white-space:nowrap}.hr-tx b{display:block;font-size:30px;color:#f3e3bd}.hr-tx span{font-size:14px;color:#e2c07f;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
    .hr-c{display:flex;gap:16px;align-items:center;margin-left:auto}.hr-r{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-left:10px}
-   .mq.rb{height:58px;padding:0 34px;font-size:18px}
+   .mq.rb{height:58px;padding:0 30px;font-size:18px;white-space:nowrap}.rc .raisebox .lbl{white-space:nowrap}
    .tline{width:120px;height:4px;background:rgba(220,189,122,.25);border-radius:2px}.tline i{display:block;width:55%;height:100%;background:#dcbd7a;border-radius:2px}
    .hr-r b{font-size:40px;color:#f3e3bd}
    .tag{bottom:140px}
