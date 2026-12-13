@@ -72,9 +72,11 @@ const arcPath = (bottom) => { const r = bottom - ACY; const hw = Math.min(r - 1,
 const DICE = `<svg viewBox="0 0 64 60" fill="none" aria-hidden="true"><g stroke="#d4b07a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="42" cy="20" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="50" cy="28" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="14" cy="30" r="2.6"/><circle cx="30" cy="46" r="2.6"/><circle cx="22" cy="38" r="2.6"/></g></g></g></svg>`;
 const CHIPC = { 5: "#d4b07a", 10: "#c8102e", 25: "#2a8a4a", 50: "#1d5fbf", 100: "#141416", 500: "#6b2fa0" };
 
+// A stretch of a circle concentric with the gold line, passing through y = bottom under the middle (for the printed text).
+const conc = (bottom, hw) => { const r = bottom - ACY; const yy = ACY + Math.sqrt(r * r - hw * hw); return `M${800 - hw} ${yy} A${r} ${r} 0 0 0 ${800 + hw} ${yy}`; };
 function printSvg(used) {
   const ink = "#c9a466";
-  let s = `<svg class="bj-print" viewBox="0 0 1600 900" aria-hidden="true"><defs><path id="bjt1" d="M460 176 A340 270 0 0 0 1140 176"/><path id="bjt2" d="M428 176 A372 292 0 0 0 1172 176"/></defs>`;
+  let s = `<svg class="bj-print" viewBox="0 0 1600 900" aria-hidden="true"><defs><path id="bjt1" d="${conc(424, 560)}"/><path id="bjt2" d="${conc(452, 560)}"/></defs>`;
   s += `<path d="${arcPath(676 - 182)}" fill="none" stroke="${ink}" stroke-width="3"/>`;
   s += `<text font-family="Open Sans, sans-serif" font-weight="800" font-size="27" letter-spacing="8" fill="${ink}" opacity=".85"><textPath href="#bjt1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>`;
   s += `<text font-family="Open Sans, sans-serif" font-weight="600" font-size="17" letter-spacing="6" fill="${ink}" opacity=".7"><textPath href="#bjt2" startOffset="50%" text-anchor="middle">DEALER STANDS ON ALL 17s</textPath></text>`;
