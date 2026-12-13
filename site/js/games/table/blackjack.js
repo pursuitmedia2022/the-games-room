@@ -80,8 +80,7 @@ function printSvg(used) {
   s += `<path d="${arcPath(676 - 182)}" fill="none" stroke="${ink}" stroke-width="3"/>`;
   s += `<text font-family="Open Sans, sans-serif" font-weight="800" font-size="27" letter-spacing="8" fill="${ink}" opacity=".85"><textPath href="#bjt1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>`;
   s += `<text font-family="Open Sans, sans-serif" font-weight="600" font-size="17" letter-spacing="6" fill="${ink}" opacity=".7"><textPath href="#bjt2" startOffset="50%" text-anchor="middle">DEALER STANDS ON ALL 17s</textPath></text>`;
-  s += `<rect x="610" y="204" width="380" height="38" rx="8" fill="rgba(0,0,0,.25)" stroke="${ink}" stroke-width="2"/>`;
-  [500, 100, 100, 50, 50, 25, 25, 10, 10, 5].forEach((c, i) => { s += `<rect x="${622 + i * 36.4}" y="211" width="30" height="24" rx="4" fill="${CHIPC[c]}"/><rect x="${622 + i * 36.4}" y="211" width="30" height="24" rx="4" fill="none" stroke="${c === 5 ? "#111" : "#fff"}" stroke-width="2" stroke-dasharray="3 4"/>`; });
+  // (chip tray removed, Kevin 2026-12-13)
   SPOTS.forEach((p, i) => { const on = used.includes(i); s += `<circle cx="${p.x}" cy="${p.y}" r="46" fill="none" stroke="${ink}" stroke-width="2.5" opacity="${on ? 1 : 0.45}"/><circle cx="${p.x}" cy="${p.y}" r="38" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 4" opacity="${on ? 0.7 : 0.3}"/>`; });
   return s + `</svg>`;
 }
