@@ -63,11 +63,11 @@ await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
-await tv.locator(".room-btn").click();
-await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
-const closeRoom = tv.getByRole("button", { name: "Close room" });
-if (await closeRoom.isVisible()) await closeRoom.click();
-await tv.getByRole("button", { name: /Open a room/ }).click();
+await tv.locator(".room-btn").evaluate((b) => b.click()); // the room pill is tucked away on the menus (as in tests/party.mjs)
+await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000, state: "attached" });
+const closeRoom = tv.getByRole("button", { name: "Close room", includeHidden: true });
+if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
+await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
 for (const name of ["Ann", "Bea", "Cal"]) {
@@ -112,7 +112,7 @@ async function phoneTurn(ph, i) {
   }
 }
 await run("party", "Players draw", async () => {
-  if (await tv.locator(".dd-reveal").count()) { if (drew) { rounds++; if (rounds === 1) await snap(tv, "tv-reveal"); } drew = 0; word = ""; }
+  if (await tv.locator(".dd-reveal").count()) { if (drew) { rounds++; if (rounds === 1) { await tv.waitForTimeout(1200); await snap(tv, "tv-reveal"); } } drew = 0; word = ""; }
   await Promise.all(phones.map(phoneTurn));
 });
 await browser.close();

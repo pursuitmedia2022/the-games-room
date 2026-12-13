@@ -14,7 +14,13 @@ import { badge, chipEl } from "../lib/players.js";
 import { fx } from "../lib/fx.js";
 import { DOODLES } from "../data/doodles.js";
 import { WORDS, PTS } from "../data/words.js";
-import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, PAPER } from "../lib/doodle.js";
+import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, PAPER, crayonEl, spiralEl, ringTimer, waxMask } from "../lib/doodle.js";
+import { say as castSay, big, line, quiet } from "../lib/chipcast.js";
+import "../lib/ddcast.js"; // adds Scribbles, the host chip, and his lines
+
+// Scribbles comments loose on the felt, bottom right (Kevin 2026-12-13 sketch pad look)
+const talk = (key, v, opts = {}) => { const t = line("scribbles", key, v); if (t) castSay("scribbles", t, { cls: "dd-say", ms: 4800, ...opts }); };
+const LVL = { e: "Easy", m: "Medium", h: "Hard" };
 
 const DRAW_MS = 80_000, PICK_MS = 15_000, HOUSE_ROUNDS = 10;
 
@@ -39,16 +45,36 @@ export default async function play(root, game) {
   if (mode === "players" && phones.length >= 2) await playersDraw(ui, players, life);
   else await houseDraws(ui, players, life, mode === "players");
   if (!life.alive) return;
+  quiet();
+  const top = [...players].sort((a, b) => b.score - a.score)[0];
+  if (top && top.score > 0) await big("scribbles", line("scribbles", isParty(players) ? "win" : "soloWin", { name: top.name }), { eye: "DOODLE DUEL", ms: 5000 });
+  if (!life.alive) return;
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }
 
 /* ---------------- The paper on the TV ---------------- */
-function paper() {
+// A top-bound spiral sketch pad on the felt: a line of handwriting at the top, the crayon ring timer top right, the drawing below.
+function paper(note = "") {
   const cv = h("canvas", { class: "dd-canvas", "aria-label": "The drawing" });
+  waxMask(cv);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 1000 750"); svg.setAttribute("class", "dd-svg");
-  const el = h("div", { class: "dd-paper", style: { background: PAPER } }, cv, svg);
-  return { el, cv, svg };
+  const ring = ringTimer();
+  const noteEl = h("div", { class: "dd-padnote" }, note);
+  const el = h("div", { class: "dd-pad" }, spiralEl(), h("div", { class: "dd-padtop" }, noteEl, ring.el),
+    h("div", { class: "dd-paper", style: { background: PAPER } }, cv, svg));
+  return { el, cv, svg, ring, noteEl };
+}
+// The word on a torn paper strip above the pad.
+const strip = (text) => h("div", { class: "dd-strip", "aria-label": "The word" }, text);
+// A few crayons lying on the felt (decoration only).
+const desk = () => h("div", { class: "dd-deco", "aria-hidden": "true" },
+  crayonEl("#f08a24", 220, 30, { label: "DOODLE", cls: "c1" }), crayonEl("#2f7de1", 200, 30, { label: "DOODLE", cls: "c2" }), crayonEl("#e23b3b", 190, 30, { label: "DOODLE", cls: "c3" }));
+// A guess as a sticky note in the player's colour.
+function note(q, text, cls = "", sub = "") {
+  return h("li", { class: "dd-note " + cls, style: { "--c": `var(${q.color})`, "--r": `${(Math.random() * 6 - 3).toFixed(1)}deg` } },
+    h("div", { class: "dd-nwho" }, chipEl(q), h("span", {}, q.name)), h("div", { class: "dd-ntxt" }, h("span", {}, text)), sub ? h("div", { class: "dd-nsub" }, sub) : null,
+    cls.includes("good") ? h("div", { class: "dd-ntick", "aria-hidden": "true" }, "✓") : null);
 }
 
 /* ---------------- Players draw ---------------- */
@@ -73,6 +99,8 @@ async function playersDraw(ui, players, life) {
     ui.body.replaceChildren(h("div", { class: "dd-pick" },
       h("div", { class: "dd-artist" }, badge(artist), h("span", {}, "is picking a word to draw")),
       h("p", { class: "dd-sub" }, "Everyone else, get ready to guess on your phone."), pickBar.el));
+    quiet();
+    talk("turn", { artist: artist.name });
     for (const g of guessers) phoneTell(g.id, { t: "dd", step: "wait", text: `${artist.name} is picking a word…` });
     const pickId = Math.random().toString(36).slice(2, 8);
     phoneTell(artist.id, { t: "dd", step: "pick", id: pickId, words: words.map(([k, w]) => ({ k, w: shown(w), pts: PTS[k] })), ms: PICK_MS });
@@ -89,16 +117,14 @@ async function playersDraw(ui, players, life) {
     const base = PTS[level];
 
     /* --- drawing and guessing --- */
-    const pp = paper();
+    const pp = paper([`${artist.name} is drawing · `, h("b", {}, `${LVL[level].toLowerCase()}, ${base}`)]);
     const open = new Set();
-    const maskEl = h("div", { class: "dd-mask", "aria-label": "The word" }, mask(word, open));
-    const bar = timerBar();
-    const feed = h("ol", { class: "dd-feed", "aria-live": "polite" });
+    const maskEl = strip(mask(word, open));
+    const bar = { set: (frac) => pp.ring.set(frac, frac * DRAW_MS) };
+    const feed = h("ol", { class: "dd-notes", "aria-live": "polite" });
     const got = new Map(); // pid -> pts
-    const head = h("div", { class: "dd-head" }, h("div", { class: "dd-artist" }, badge(artist), h("span", {}, "is drawing")), maskEl,
-      h("div", { class: "dd-lvl" }, ({ e: "Easy", m: "Medium", h: "Hard" })[level] + ` · ${base}`));
-    const side = h("aside", { class: "dd-side" }, h("div", { class: "lbl" }, "GUESSES"), feed);
-    const stage = h("div", { class: "dd-stage" }, head, h("div", { class: "dd-board" }, pp.el, side), bar.el);
+    const side = h("aside", { class: "dd-side" }, feed);
+    const stage = h("div", { class: "dd-stage" }, h("div", { class: "dd-desk" }, desk(), h("div", { class: "dd-left" }, maskEl, pp.el), side));
     ui.body.replaceChildren(stage);
     ladder.show(players);
 
@@ -122,7 +148,8 @@ async function playersDraw(ui, players, life) {
         while (hintAt.length && used >= hintAt[0]) { hintAt.shift(); open.add(letters[open.size]); maskEl.textContent = mask(word, open); tellMask(); }
       }, () => end()));
       clockLeft = () => t.left();
-      const say = (q, text, cls = "") => { feed.prepend(h("li", { class: "dd-g " + cls, style: { "--c": `var(${q.color})` } }, chipEl(q), h("b", {}, q.name), h("span", {}, text))); while (feed.children.length > 14) feed.lastChild.remove(); };
+      const say = (q, text, cls = "", sub = "") => { feed.prepend(note(q, text, cls, sub)); while (feed.children.length > 6) feed.lastChild.remove(); };
+      let closeSaid = false;
       const on = (e) => {
         const { pid, msg } = e.detail;
         if (!msg) return;
@@ -146,20 +173,22 @@ async function playersDraw(ui, players, life) {
             got.set(pid, pts);
             q.score += pts; artist.score += tens(base / 2);
             say(q, `got it! +${pts}`, "good");
+            if (got.size === 1) talk("first", { name: q.name }, { delay: 900 });
             fx.resetStreak(); fx.right();
             phoneTell(pid, { t: "dd", step: "got", word: shown(word), pts, score: q.score });
             P.room.to(artist.id, { t: "dd", step: "fb", text: `${q.name} got it!` }, false);
             ladder.show(players);
             if (got.size >= guessers.length) end();
           } else {
-            say(q, v === "close" ? "is close!" : text, v === "close" ? "close" : "");
+            if (v === "close") say(q, text, "close", "so close!"); else say(q, text, "no");
+            if (v === "close" && !closeSaid && Math.random() < 0.5) { closeSaid = true; talk("close", { name: q.name }); }
             P.room.to(pid, { t: "dd", step: "fb", close: v === "close", text }, false);
           }
         }
       };
       P.room.addEventListener("from", on);
       window.addEventListener("gamesroom:leave", () => end(), { once: true });
-      function end() { if (fin) return; fin = true; t.stop(); ro.disconnect(); P.room && P.room.removeEventListener("from", on); resolve(); }
+      function end() { if (fin) return; fin = true; t.stop(); P.room && P.room.removeEventListener("from", on); resolve(); }
     });
     phoneTell(artist.id, { t: "dd", step: "draw", word: shown(word), ms: DRAW_MS });
     tellMask();
@@ -167,7 +196,7 @@ async function playersDraw(ui, players, life) {
     if (!life.alive) return;
 
     /* --- the reveal --- */
-    bar.el.remove();
+    pp.ring.el.remove();
     maskEl.textContent = shown(word).toUpperCase();
     maskEl.classList.add("open");
     const line = new Map();
@@ -175,12 +204,14 @@ async function playersDraw(ui, players, life) {
     line.set(artist.id, { ok: got.size > 0, pts: got.size * tens(base / 2) });
     for (const q of guessers) if (!got.has(q.id)) phoneTell(q.id, { t: "dd", step: "wait", text: `It was ${shown(word)}.` });
     phoneTell(artist.id, { t: "dd", step: "wait", text: got.size ? `${got.size} got it. +${got.size * tens(base / 2)}` : "Nobody got it this time." });
-    const reveal = h("div", { class: "dd-reveal" }, h("div", { class: "dd-was" }, h("small", {}, "IT WAS"), h("b", {}, shown(word))),
-      roundLine(players.filter((p) => line.has(p.id)), line, { phone: false }));
-    side.replaceChildren(reveal);
-    if (!got.size) fx.wrong();
+    const winners = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([pid, pts]) => note(guessers.find((x) => x.id === pid), `+${pts}`, "good"));
+    if (got.size) winners.push(note(artist, `+${got.size * tens(base / 2)}`, "good artist", "the artist"));
+    side.replaceChildren(h("div", { class: "dd-reveal" }, h("div", { class: "dd-was" }, got.size ? "Who got it…" : "Nobody got it!"), h("ol", { class: "dd-notes" }, winners)));
+    if (!got.size) { fx.wrong(); talk("nobody", { word: shown(word) }, { delay: 1300 }); }
+    else if (got.size >= guessers.length && guessers.length > 1) talk("all", { artist: artist.name }, { delay: 900 });
     ladder.show(players, line);
     await nextOrAuto(stage, players, r + 1 < order.length ? "Next artist" : "Final scores", 8000);
+    ro.disconnect();
   }
 }
 
@@ -193,7 +224,7 @@ async function houseDraws(ui, players, life, wanted) {
   for (let i = 0; i < deck.length && life.alive; i++) {
     const dd = deck[i];
     ui.hud("Round", `${i + 1} of ${deck.length}`);
-    const pp = paper();
+    const pp = paper([`The House is drawing · `, h("b", {}, `round ${i + 1}`)]);
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("transform", "translate(140 10) scale(7.2)");
     g.setAttribute("fill", "none"); g.setAttribute("stroke-linecap", "round"); g.setAttribute("stroke-linejoin", "round");
@@ -206,7 +237,8 @@ async function houseDraws(ui, players, life, wanted) {
     const DRAW = 14_000;
     paths.forEach((p, k) => { p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k]; p.style.strokeWidth = "1.1"; });
     const stage = h("div");
-    const panel = h("div", { class: "dd-house" }, h("div", { class: "dd-hpaper" }, pp.el, h("div", { class: "dd-pen", "aria-hidden": "true" }, "✎")), stage);
+    const panel = h("div", { class: "dd-house" }, desk(), h("div", { class: "dd-hpaper" }, pp.el), stage);
+    if (i === 0) talk("houseIntro", {});
     ui.body.replaceChildren(panel);
     // the pen
     const start = performance.now();
@@ -217,7 +249,9 @@ async function houseDraws(ui, players, life, wanted) {
       let left = done * total;
       paths.forEach((p, k) => { const v = Math.max(0, Math.min(lens[k], left)); p.style.strokeDashoffset = lens[k] - v; left -= lens[k]; });
       drawn = done;
-      if (done < 1) requestAnimationFrame(tick);
+      const l = Math.max(0, DRAW + 8000 - (performance.now() - start));
+      pp.ring.set(l / (DRAW + 8000), l);
+      if (done < 1 || l > 0) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
     const others = shuffle(DOODLES.filter((x) => x.w !== dd.w)).slice(0, 3).map((x) => x.w);
@@ -238,6 +272,7 @@ async function houseDraws(ui, players, life, wanted) {
       p.score += pts;
       line.set(p.id, { ok: r.ok, pts });
     }
+    if (!isParty(players)) talk(res.get(players[0].id).ok ? "houseRight" : "houseWrong", { word: dd.w.toLowerCase() }, { delay: 1300 });
     if (isParty(players)) stage.append(roundLine(players, line));
     else if (res.get(players[0].id).ok) { const fb = stage.querySelector(".feedback"); if (fb && fb.firstChild) fb.firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`; }
     scoreHud(ui, players);
