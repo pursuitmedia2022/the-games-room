@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots",
+const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots", "holdem",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -112,6 +112,13 @@ async function phoneTurn(ph, i) {
     const d = ph.locator("#pad .pk-ck .ck-sq.dest");
     if (await d.count()) await d.first().click({ timeout: 500 }).catch(() => {});
     return;
+  }
+  // Hold'em: Fold / Call / Raise on your go (mostly call so hands reach a showdown); on the raise screen pick Raise.
+  const he = ph.locator("#pad .he-pbtn");
+  if (await he.count()) {
+    if (shots && phoneShots < 30 && Math.random() < 0.3) await ph.screenshot({ path: `${shots}/phone-he-${phoneShots++}.png` }).catch(() => {});
+    const k = await he.count(), r = Math.random();
+    return he.nth(k > 3 ? k - 1 : r < 0.1 ? 0 : r < 0.85 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
   }
   // Three Card Poker: peek at the cards first.
   const covers = ph.locator("#pad .pk-cover:not(.off)");

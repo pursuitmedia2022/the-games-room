@@ -129,7 +129,8 @@ const ovalPath = (inset = 0) => { const x0 = OX + inset, x1 = OX + OW - inset, y
 
 function table(ui) {
   const stage = h("div", { class: "he-stage" });
-  const wrap = h("div", { class: "he-wrap" }, stage);
+  const band = h("div", { class: "he-band" }); // the rail runs the full width of the screen
+  const wrap = h("div", { class: "he-wrap" }, band, stage);
   stage.innerHTML = `<svg class="he-oval" viewBox="0 0 1600 900" aria-hidden="true"><path d="${ovalPath(0)}" fill="rgba(0,0,0,.07)" stroke="#c9a466" stroke-width="3"/><path d="${ovalPath(20)}" fill="none" stroke="rgba(226,192,127,.45)" stroke-width="1.5" stroke-dasharray="6 6"/></svg>
     <div class="he-dealer" aria-hidden="true">${CAST.dealer.svg}</div><div class="he-shoe" aria-hidden="true"></div>`;
   const bets = h("div", { class: "he-bets" });
@@ -148,8 +149,10 @@ function table(ui) {
     wrap.style.top = top + "px";
     const aw = window.innerWidth, ah = Math.max(300, window.innerHeight - top);
     scale = Math.min(aw / W, ah / H);
-    stage.style.top = Math.max(0, (ah - H * scale) / 2) + "px";
+    const y = Math.max(0, (ah - H * scale) / 2);
+    stage.style.top = y + "px";
     stage.style.transform = `scale(${scale})`;
+    band.style.top = y + 800 * scale + "px"; band.style.height = 100 * scale + "px";
   };
   fit();
   const ro = new ResizeObserver(fit); ro.observe(wrap);
@@ -285,6 +288,7 @@ async function playHand(G) {
     if (!s) { left.append(h("div", { class: "he-tx" }, h("span", {}, G.limit === 999 ? `Hand ${G.hand + 1}` : `Hand ${G.hand + 1} of ${G.limit}`), h("b", {}, `Blinds ${G.bb / 2} / ${G.bb}`))); right.replaceChildren(); T.rail.append(left, right); return; }
     if (!v) {
       left.append(h("div", { class: "he-tx" }, h("span", {}, s.kind === "phone" ? "On their phone" : "Thinking"), h("b", {}, `${s.name}'s go`)));
+      if (s.kind === "cpu") right.replaceChildren(); // the characters don't go on the clock
       T.rail.append(left, h("div", { class: "he-rc" }), right);
       return;
     }

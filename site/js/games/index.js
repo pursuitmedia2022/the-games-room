@@ -49,6 +49,7 @@ GAMES.push(
   T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),
   T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "Beat the dealer to 21 without going bust. Play chips only."),
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
+  T("holdem", "Hold'em", "casino", "Poker · solo or party", "1–6", "Texas Hold'em against The Shark, Lucky Lou and Tex. Your two cards stay secret on your phone."),
   T("slots", "Slots", "casino", "Reels · solo or party", "1–8", "Our own reels and symbols. Pick your stake and spin. Play chips only."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
