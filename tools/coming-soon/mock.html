@@ -92,6 +92,7 @@ const board = [C(12, "♥"), C(9, "♠"), C(9, "♦")];
 const pAv = (p, sz = 54) => p.id ? `<span class="av" style="width:${sz}px;height:${sz}px"><span style="display:block;width:100%;height:100%;transform:scale(1.3)">${CAST[p.id].svg}</span></span>` : pchip(p.k, p.ic);
 // A stack of flat chips seen at the table's angle (drawn in screen space so it never stretches). vals = chip values, bottom first.
 const CHIPC = { 5: "#d4b07a", 10: "#c8102e", 25: "#2a8a4a", 50: "#1d5fbf", 100: "#141416", 500: "#6b2fa0" };
+const W = () => q.get("w") || "4";
 const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 + t * vals.length + 4;
   let g = "";
   vals.forEach((v, i) => { const c = CHIPC[v], y = H - ry - 2 - t * i, edge = v === 5 ? "#111" : "#fff";
@@ -283,10 +284,10 @@ scenes["craps-b"] = () => tv("CRAPS", "B · Simple: four big bets", `
    .tile .chips{display:flex;gap:6px;margin:auto 0}.tile em{font-style:normal;font-weight:700;color:#e2c07f;font-size:16px;letter-spacing:.08em}
    .tile.pass{background:rgba(243,220,168,.1)}.tile.win{box-shadow:0 0 0 3px #f3dca8,0 0 34px rgba(243,220,168,.6)}`);
 
-scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Back wall 2 · Diamond bumpers", 3: "Back wall 3 · Low gold-name rail", 4: "Back wall 4 · No wall, glowing edge" })[q.get("w")] || "C · 3D table, dice hit the back wall", `
+scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Back wall 2 · Diamond bumpers", 3: "Back wall 3 · Low gold-name rail", 4: "C · Glowing gold edge (picked)" })[W()], `
   <div class="persp"><div class="tbl">
-    <div class="wall w${q.get("w") || 0}">${q.get("w") === "3" ? "<span>THE GAMES ROOM</span>" : ""}</div>
-    <div class="fl ${q.get("w") === "4" ? "glowback" : ""}">
+    <div class="wall w${W() || 0}">${W() === "3" ? "<span>THE GAMES ROOM</span>" : ""}</div>
+    <div class="fl ${W() === "4" ? "glowback" : ""}">
       <div class="nums">${[4, 5, 6, 8, 9, 10].map((n) => `<div>${n}</div>`).join("")}</div>
       <div class="zone field">FIELD <small>2 3 4 9 10 11 12</small></div>
       <div class="zone dp">DON'T PASS</div>
@@ -294,17 +295,17 @@ scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Ba
     </div>
   </div></div>
   <div class="pk">${puck(1)}</div>
-  <div class="bet" style="left:520px;top:700px">${pile([25, 25, 50], "100")}</div>
-  <div class="bet" style="left:1090px;top:700px">${pile([10, 25], "35")}</div>
-  <div class="bet" style="left:1130px;top:600px">${pile([10], "10")}</div>
-  <div class="bet" style="left:888px;top:432px">${pile([10, 10, 10], "30")}</div>
-  ${q.get("w") === "4" ? '<div class="w4spark"></div>' : ""}<div class="dice3">${die(5, 70)}${die(2, 70)}</div>
+  <div class="bet" style="left:520px;top:650px">${pile([25, 25, 50], "100")}</div>
+  <div class="bet" style="left:1090px;top:650px">${pile([10, 25], "35")}</div>
+  <div class="bet" style="left:1130px;top:550px">${pile([10], "10")}</div>
+  <div class="bet" style="left:888px;top:398px">${pile([10, 10, 10], "30")}</div>
+  ${W() === "4" ? '<div class="w4spark"></div>' : ""}<div class="dice3">${die(5, 70)}${die(2, 70)}</div>
   <div class="shooterC">${pchip("#1f6fe5", "S").replace('class="pchip"', 'class="pchip" style="width:84px;height:84px"')}<div><span class="lbl">Shooter</span><b>Sam</b><i>Point is 6 · rolling for it</i></div></div>
   ${say("snake", "Seven. Ssssseven out. Ssssorry.", "right:40px;top:96px;max-width:420px")}
-  <div class="seatrow">${CP.map((p, i) => `<div class="plate ${i === 1 ? "act" : ""}">${pchip(p.k, p.ic)}<div><b>${p.n}</b><span>${[1150, 940, 1025, 990][i].toLocaleString()}</span></div></div>`).join("")}</div>`,
+  <div class="seatrow" style="bottom:58px">${CP.map((p, i) => `<div class="plate ${i === 1 ? "act" : ""}">${pchip(p.k, p.ic)}<div><b>${p.n}</b><span>${[1150, 940, 1025, 990][i].toLocaleString()}</span></div></div>`).join("")}</div>`,
   crapsCss + `.persp{position:absolute;left:0;right:0;top:0;height:900px;perspective:1500px;perspective-origin:50% 0%}
-   .tbl{position:absolute;left:50%;top:318px;width:1120px;height:400px;margin-left:-560px;transform:rotateX(38deg);transform-origin:50% 0%;transform-style:preserve-3d}
-   .fl{position:absolute;inset:0;border-radius:36px;background:radial-gradient(ellipse at 50% 30%,#22935b,#0d5232 70%,#08371f);box-shadow:inset 0 0 0 20px #3a2412,inset 0 0 0 24px #c9a466,0 30px 50px rgba(0,0,0,.55);padding:32px 48px;display:grid;grid-template-rows:96px 76px 56px 1fr;gap:10px;color:#f3ead6;font-weight:800;letter-spacing:.16em}
+   .tbl{position:absolute;left:50%;top:268px;width:1120px;height:400px;margin-left:-560px;transform:rotateX(38deg);transform-origin:50% 0%;transform-style:preserve-3d}
+   .fl{position:absolute;inset:0;border-radius:36px;background:radial-gradient(ellipse at 50% 30%,#22935b,#0d5232 70%,#08371f);box-shadow:inset 0 0 0 20px #3a2412,inset 0 0 0 24px #c9a466,0 30px 50px rgba(0,0,0,.55);padding:40px;display:grid;grid-template-rows:96px 76px 56px 1fr;gap:12px;color:#f3ead6;font-weight:800;letter-spacing:.16em}
    .wall{position:absolute;left:0;right:0;top:0;height:76px;transform:rotateX(90deg);transform-origin:50% 0%;background:repeating-linear-gradient(45deg,#3a2412 0 18px,#4a3018 18px 36px);border-bottom:5px solid #c9a466;border-radius:36px 36px 0 0}
    .zone{border:2px solid rgba(243,234,214,.75);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:20px;font-size:38px}
    .zone small{font-size:22px;letter-spacing:.2em;color:#f2d58e}
@@ -315,13 +316,13 @@ scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Ba
    .wall.w3{height:90px;background:linear-gradient(#070708,#1d1d21);border-top:2px solid #c9a466;border-bottom:5px solid #e2c07f;display:flex;align-items:center;justify-content:center}
    .wall.w3 span{transform:scaleY(-1);font-weight:700;letter-spacing:.7em;font-size:30px;color:#e2c07f;text-shadow:0 0 8px rgba(226,192,127,.5)}
    .wall.w4{display:none}
-   .fl.glowback{box-shadow:inset 0 0 0 20px rgba(0,0,0,.18),inset 0 0 0 24px #c9a466,0 -6px 24px rgba(243,220,168,.75),0 30px 50px rgba(0,0,0,.55)}
-   .fl.glowback:before{content:"";position:absolute;left:30px;right:30px;top:-4px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,#f3dca8 20%,#fff6dc 50%,#f3dca8 80%,transparent);box-shadow:0 0 24px 6px rgba(243,220,168,.6)}
-   .w4spark{position:absolute;left:1095px;top:300px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95),rgba(243,220,168,.4) 40%,transparent 70%)}
-   .pk{position:absolute;left:740px;top:350px;transform:scale(.75)}
+   .fl.glowback{border-style:solid;border-color:#c9a466;border-width:30px 20px 16px;padding:24px 30px 22px;grid-template-rows:86px 68px 52px 1fr!important;gap:10px!important;box-shadow:0 -6px 24px rgba(243,220,168,.75),0 30px 50px rgba(0,0,0,.55),inset 0 0 0 2px rgba(0,0,0,.25)}
+   .fl.glowback:before{content:"";position:absolute;left:10px;right:10px;top:-34px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,#f3dca8 20%,#fff6dc 50%,#f3dca8 80%,transparent);box-shadow:0 0 24px 6px rgba(243,220,168,.6)}
+   .w4spark{position:absolute;left:1095px;top:250px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95),rgba(243,220,168,.4) 40%,transparent 70%)}
+   .pk{position:absolute;left:740px;top:300px;transform:scale(.75)}
    .bet{position:absolute;transform:translate(-50%,-100%)}.pile{display:flex;flex-direction:column;align-items:center}.pile svg{display:block;transform:scale(1.3);transform-origin:50% 100%;margin-top:10px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
    .pile b{font-size:15px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 4px rgba(0,0,0,.8);margin-top:-2px}
-   .dice3{position:absolute;left:1000px;top:300px;display:flex;gap:10px}.dice3 .die:first-child{transform:rotate(-24deg)}.dice3 .die:last-child{transform:rotate(30deg) translate(8px,22px)}
+   .dice3{position:absolute;left:1000px;top:250px;display:flex;gap:10px}.dice3 .die:first-child{transform:rotate(-24deg)}.dice3 .die:last-child{transform:rotate(30deg) translate(8px,22px)}
    .trail{position:absolute;left:700px;top:372px;width:300px;height:3px;background:linear-gradient(90deg,transparent,rgba(243,220,168,.8));transform:rotate(-14deg);border-radius:2px}
    .shooterC{position:absolute;left:60px;top:110px;display:flex;align-items:center;gap:12px}.shooterC b{display:block;font-size:30px}.shooterC i{color:#e2c07f;font-size:16px}`);
 
