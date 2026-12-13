@@ -1,0 +1,275 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Satisfy&family=Caveat:wght@600;700&family=Marcellus&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-serif;color:#f3ead6;position:relative;
+ background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),radial-gradient(ellipse 90% 80% at 50% 42%,#1d8350 0%,#0f5a36 45%,#05291a 100%) #0b3a24}
+.abs{position:absolute}
+.hdr{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;gap:22px;padding:0 48px;font-weight:700;letter-spacing:.32em;font-size:22px}
+.hdr .b{color:#e2c07f}.hdr .sep{width:1px;height:28px;background:rgba(226,192,127,.4)}.hdr .g{color:#fff}
+.lbl{font-weight:700;letter-spacing:.32em;color:#e2c07f;font-size:15px;text-transform:uppercase}
+.pc{display:inline-block;border-radius:50%;flex:none}
+.say{position:absolute;display:flex;align-items:center;gap:14px}
+.say .t{font:700 26px/1.25 "Open Sans";color:#fff;text-shadow:0 2px 8px #000,0 0 2px #000;width:max-content;max-width:330px}
+.say .sig{font:400 30px/1 Satisfy;color:#e2c07f;margin-top:6px;text-shadow:0 2px 6px #000}
+.say.ink .t{color:#2b2b30;text-shadow:none;font:700 34px/1.1 Caveat}.say.ink .sig{text-shadow:none;color:#b7791f}
+.tag{position:absolute;left:24px;bottom:18px;font:800 14px "Open Sans";letter-spacing:.3em;color:rgba(255,255,255,.55)}
+.btn{height:46px;padding:0 18px;border-radius:99px;font:800 13px "Open Sans";letter-spacing:.14em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center}
+.btn.gold{background:linear-gradient(180deg,#f6dc9c,#d4b07a 55%,#b38a45);color:#1a1408}
+.btn.line{border:1.5px solid #e2c07f;color:#e2c07f}
+.phone{position:absolute;width:390px;height:780px;border-radius:46px;background:#000;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;
+ background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),radial-gradient(ellipse 90% 80% at 50% 42%,#1d8350 0%,#0f5a36 45%,#05291a 100%) #0b3a24}
+.cap{position:absolute;font:800 16px "Open Sans";letter-spacing:.3em;color:#e2c07f;text-align:center}
+.paper{background:#fbf8ef}
+.linen{background-color:#f7f2e4;background-image:repeating-linear-gradient(0deg,rgba(120,100,60,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,100,60,.06) 0 1px,transparent 1px 3px)}
+.sketch{background-color:#fdfbf4;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.2px);background-size:5px 5px}
+.marker{font-family:"Permanent Marker",cursive}
+.hand{font-family:Caveat,cursive}
+</style></head><body>
+<script type="module">
+import { HOSTS } from "./cast.js";
+const q = new URLSearchParams(location.search).get("s") || "a-tv";
+const B = document.body;
+const P = [
+  { n: "Ann", c: "#e23b3b" }, { n: "Bea", c: "#2f7de1" }, { n: "Cal", c: "#2fa84f" }, { n: "Dan", c: "#9b4de0" }, { n: "Eve", c: "#f08a24" }];
+const pchip = (p, s = 40) => `<svg class="pc" width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${p.c}"/><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="13 9"/><circle cx="50" cy="50" r="31" fill="${p.c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><text x="50" y="62" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="34" fill="#fff">${p.n[0]}</text></svg>`;
+const host = (id, s = 150) => `<div style="width:${s}px;flex:none">${HOSTS[id].svg}</div>`;
+// The artist's drawing: a lighthouse in the 1000 x 750 box. part = how much is drawn (1 = all).
+const S = [
+  ["#2f7de1", 12, "M90 640 q45 -28 90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0"],
+  ["#2f7de1", 10, "M150 700 q40 -22 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0"],
+  ["#8a5a34", 12, "M360 640 Q380 590 430 600 L580 600 Q630 585 650 640"],
+  ["#1d1d22", 12, "M438 600 L462 262 L538 262 L562 600"],
+  ["#e23b3b", 30, "M455 500 L545 500"], ["#e23b3b", 30, "M461 390 L539 390"],
+  ["#1d1d22", 10, "M484 600 V548 Q500 530 516 548 V600"],
+  ["#1d1d22", 12, "M448 262 V200 H552 V262"], ["#1d1d22", 12, "M436 200 L500 148 L564 200"],
+  ["#f0c419", 22, "M468 230 H532"],
+  ["#f0c419", 12, "M565 222 L770 160"], ["#f0c419", 12, "M565 240 L770 300"],
+  ["#f0c419", 12, "M435 222 L230 160"], ["#f0c419", 12, "M435 240 L230 300"],
+  ["#1d1d22", 6, "M760 96 q14 -14 28 0 q14 -14 28 0"], ["#1d1d22", 6, "M820 140 q10 -10 20 0 q10 -10 20 0"],
+];
+const draw = (part = 1, extra = "") => { const n = Math.round(S.length * part);
+  const pen = part < 1 ? `<circle cx="230" cy="160" r="16" fill="none" stroke="#e2c07f" stroke-width="5" opacity=".9"/><circle cx="230" cy="160" r="7" fill="#f0c419"/>` : "";
+  return `<svg viewBox="0 0 1000 750" style="position:absolute;inset:0;width:100%;height:100%">${S.slice(0, n).map(([c, w, d]) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}${pen}${extra}</svg>`; };
+const hdr = () => `<div class="hdr"><span style="color:#e2c07f;font-size:28px;letter-spacing:0">‹</span><span><span style="font-weight:400">THE </span><span class="b">GAMES ROOM</span></span><span class="sep"></span><span class="g">DOODLE DUEL</span><span style="flex:1"></span><span class="b" style="font-size:16px">ROUND 3 OF 8</span></div>`;
+const MASK = "_ _ _ _ _ H _ _ _ E";
+const GUESS = [[1, "boat", ""], [2, "tower", "close"], [3, "candle", ""], [4, "lightouse", "close"], [1, "castle", ""]];
+const add = (h) => B.insertAdjacentHTML("beforeend", h);
+const say = (id, text, x, y, s = 120, flip = false, ink = false) => `<div class="say${ink ? " ink" : ""}" style="left:${x}px;top:${y}px;${flip ? "flex-direction:row-reverse;text-align:right" : ""}">${host(id, s)}<div><div class="t">“${text}”</div><div class="sig">${HOSTS[id].name}</div></div></div>`;
+const tag = (t) => add(`<div class="tag">${t}</div>`);
+
+/* ================= A · THE STUDIO (easel, palette, pencil timer) ================= */
+const easel = (x, y, w) => { const h = w * .75; return `
+  <svg class="abs" style="left:${x - w * .2}px;top:${y - 60}px" width="${w * 1.4}" height="${h + 260}" viewBox="0 0 ${w * 1.4} ${h + 260}">
+   <defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#8a5a2c"/><stop offset=".5" stop-color="#b9824a"/><stop offset="1" stop-color="#7a4c22"/></linearGradient></defs>
+   <rect x="${w * .7 - 10}" y="0" width="20" height="${h + 250}" rx="6" fill="url(#wd)"/>
+   <path d="M${w * .7 - 18} 30 L${w * .1} ${h + 250}" stroke="url(#wd)" stroke-width="22" stroke-linecap="round"/>
+   <path d="M${w * .7 + 18} 30 L${w * 1.3} ${h + 250}" stroke="url(#wd)" stroke-width="22" stroke-linecap="round"/>
+   <rect x="${w * .1}" y="${h + 64}" width="${w * 1.2}" height="26" rx="6" fill="url(#wd)"/>
+   <rect x="${w * .1}" y="${h + 60}" width="${w * 1.2}" height="8" rx="4" fill="#d9a668"/>
+  </svg>`; };
+const tubes = () => ["#e23b3b", "#f0c419", "#2f7de1"].map((c, i) => `<g transform="translate(${i * 46} ${i % 2 * 6}) rotate(${-8 + i * 7})"><rect x="0" y="0" width="38" height="14" rx="3" fill="#ddd"/><rect x="6" y="0" width="22" height="14" fill="${c}"/><rect x="38" y="3" width="8" height="8" fill="#888"/></g>`).join("");
+const pencil = (x, y, len, left) => `<svg class="abs" style="left:${x}px;top:${y}px" width="${len + 60}" height="60" viewBox="0 0 ${len + 60} 60">
+  <rect x="34" y="18" width="${left * len}" height="24" fill="#f0b429"/><rect x="34" y="18" width="${left * len}" height="8" fill="#f7cf63"/>
+  <rect x="${34 + left * len}" y="18" width="18" height="24" fill="#c0c0c8"/><rect x="${52 + left * len}" y="18" width="16" height="24" rx="4" fill="#e8a0b0"/>
+  <path d="M34 18 L4 30 L34 42 Z" fill="#f3d9b0"/><path d="M12 27 L4 30 L12 33 Z" fill="#2b2b30"/>
+  ${[0, 1, 2, 3].map((i) => `<path d="M${40 + left * len + 60 + i * 26} ${48 - (i % 2) * 6} q8 -10 16 0" stroke="#d6b27a" stroke-width="3" fill="none"/>`).join("")}</svg>`;
+const swatch = (p, text, st) => `<div style="display:flex;align-items:stretch;border-radius:6px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4);background:#fbf8ef;color:#222;height:52px">
+  <div style="width:14px;background:${p.c}"></div><div style="display:flex;align-items:center;gap:10px;padding:0 14px;flex:1">${pchip(p, 30)}<b style="font-size:17px">${p.n}</b>
+  <span style="font:${st === "good" ? "800" : "600"} 19px 'Open Sans';${st === "close" ? "color:#b7791f" : st === "good" ? "color:#1f7a37" : "color:#555"};flex:1;text-align:right">${text}${st === "close" ? " · close!" : ""}</span></div></div>`;
+const tiles = (mask, open, k = 1) => `<div style="display:flex;gap:${9 * k}px;justify-content:center">${mask.split(" ").map((ch, i) => `<div style="width:${52 * k}px;height:${62 * k}px;border-radius:6px;background:${ch === "_" ? "rgba(0,0,0,.35)" : "#fbf8ef"};border:2px ${ch === "_" ? "dashed rgba(226,192,127,.5)" : "solid #e2c07f"};display:grid;place-items:center;font:400 ${38 * k}px 'Permanent Marker';color:${open ? "#d4572a" : "#222"};transform:rotate(${(i % 3 - 1) * 2}deg)">${ch === "_" ? "" : ch}</div>`).join("")}</div>`;
+
+function aTV(reveal) {
+  add(hdr());
+  const x = 330, y = 190, w = 620;
+  add(easel(x, y, w));
+  add(`<div class="abs linen" style="left:${x}px;top:${y}px;width:${w}px;height:${w * .75}px;box-shadow:0 0 0 8px #f1ead6,0 0 0 10px #c9b48f,0 20px 40px rgba(0,0,0,.6)">${draw(reveal ? 1 : .8)}</div>`);
+  add(`<div class="abs" style="left:${x - 40}px;top:92px;width:${w + 80}px">${tiles(reveal ? "L I G H T H O U S E" : MASK, reveal)}</div>`);
+  // artist block
+  add(`<div class="abs" style="left:56px;top:200px;width:220px"><div class="lbl">On the easel</div><div style="display:flex;align-items:center;gap:12px;margin-top:12px">${pchip(P[0], 56)}<div><div style="font:800 24px 'Open Sans'">Ann</div><div style="color:#e2c07f;font-weight:700;letter-spacing:.2em;font-size:13px">HARD · 200</div></div></div>
+    <svg width="200" height="60" viewBox="0 0 150 30" style="margin-top:26px">${tubes()}</svg></div>`);
+  if (!reveal) {
+    add(`<div class="abs lbl" style="left:56px;top:400px">Time left</div>`); add(pencil(40, 430, 170, .62)); add(`<div class="abs" style="left:56px;top:490px;font:400 44px 'Permanent Marker';color:#fff">0:31</div>`);
+    add(`<div class="abs" style="left:1130px;top:112px;width:410px"><div class="lbl" style="margin-bottom:14px">Guesses</div><div style="display:flex;flex-direction:column;gap:10px">${GUESS.map(([i, t, s]) => swatch(P[i], t, s)).join("")}${swatch(P[4], "Got it! +170", "good")}</div></div>`);
+    add(say("bristle", "Ooh, bold use of yellow.", 1100, 650, 140));
+  } else {
+    add(`<div class="abs" style="left:1100px;top:150px;width:440px"><div class="lbl">Who got it</div><div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${swatch(P[4], "+170", "good")}${swatch(P[2], "+120", "good")}${swatch(P[0], "Artist +200", "good")}</div></div>`);
+    add(say("bristle", "Magnifique! Two of you saw my genius.", 1080, 560, 150));
+    add(`<div class="abs" style="left:1100px;top:810px;display:flex;gap:12px"><span class="btn gold">Next artist</span></div>`);
+  }
+}
+function aPhones() {
+  add(`<div class="abs" style="left:80px;top:60px;width:520px"><div style="font:400 64px/1 'Permanent Marker';color:#fff;transform:rotate(-3deg)">A · The Studio</div>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85);margin-top:30px">Your phone is the canvas on the easel. Inks are blobs on a wooden palette, brush sizes are three real brushes, and the time left is a pencil that wears down.</p>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85)">Guessers type on a paint-swatch card. A close guess turns the swatch amber.</p>
+   <div style="display:flex;align-items:center;gap:16px;margin-top:30px">${host("bristle", 150)}<div><div class="sig" style="font:400 40px Satisfy;color:#e2c07f">Bristle</div><div style="color:rgba(243,234,214,.8);font-size:17px">Studio painter, beret, floating palette</div></div></div></div>`);
+  // artist phone
+  add(`<div class="phone" style="left:680px;top:60px"><div class="scr">
+   <div style="text-align:center;margin-top:44px" class="lbl">YOU'RE DRAWING</div>
+   <div style="text-align:center;font:400 36px 'Permanent Marker';color:#fff;margin-top:6px">Lighthouse</div>
+   ${pencil(26, 104, 250, .62).replace("abs", "abs")}
+   <div class="abs linen" style="left:22px;top:170px;width:322px;height:300px;box-shadow:0 0 0 6px #f1ead6,0 0 0 8px #c9b48f">${draw(.8)}
+     <div style="position:absolute;left:-8px;top:-8px;width:50px;height:18px;background:rgba(240,225,180,.85);transform:rotate(-30deg)"></div><div style="position:absolute;right:-8px;top:-8px;width:50px;height:18px;background:rgba(240,225,180,.85);transform:rotate(30deg)"></div></div>
+   <svg class="abs" style="left:18px;top:494px" width="330" height="130" viewBox="0 0 330 130">
+    <path d="M12 60 Q4 10 90 6 Q250 -4 316 40 Q334 70 300 92 Q260 104 230 92 Q206 84 196 104 Q180 128 130 124 Q30 120 12 60 Z" fill="#c99a5b" stroke="#8a6230" stroke-width="2"/>
+    <ellipse cx="236" cy="62" rx="16" ry="12" fill="#5e3f1c"/>
+    ${[["#1d1d22", 50, 40], ["#e23b3b", 92, 26], ["#f08a24", 136, 22], ["#f0c419", 180, 22], ["#2fa84f", 222, 28], ["#2f7de1", 270, 44], ["#9b4de0", 60, 84], ["#8a5a34", 104, 96], ["#f48fb1", 150, 98]].map(([c, cx, cy], i) => `<path d="M${cx - 15} ${cy} q2 -14 15 -14 q15 0 15 14 q0 12 -15 13 q-17 1 -15 -13z" fill="${c}"/>${i === 3 ? `<circle cx="${cx}" cy="${cy}" r="21" fill="none" stroke="#fff" stroke-width="3"/>` : ""}`).join("")}
+   </svg>
+   <div class="abs" style="left:20px;top:640px;display:flex;gap:8px;align-items:flex-end">
+    ${[6, 11, 18].map((s, i) => `<div style="width:54px;height:54px;border-radius:12px;display:grid;place-items:center;border:2px solid ${i === 1 ? "#e2c07f" : "rgba(226,192,127,.3)"};background:rgba(0,0,0,.3)"><svg width="20" height="44" viewBox="0 0 20 44"><rect x="8" y="16" width="4" height="28" rx="2" fill="#a0703a"/><rect x="6" y="12" width="8" height="6" fill="#c0c0c8"/><path d="M${10 - s / 2} 12 Q10 ${10 - s * 1.2} ${10 + s / 2} 12 Z" fill="#f0c419"/></svg></div>`).join("")}
+    <span class="btn line" style="height:54px;padding:0 12px;font-size:12px">Undo</span><span class="btn line" style="height:54px;padding:0 10px;font-size:12px">Rub</span></div>
+   </div></div><div class="cap" style="left:680px;top:852px;width:390px">ARTIST</div>`);
+  // guesser phone
+  add(`<div class="phone" style="left:1140px;top:60px"><div class="scr">
+   <div style="text-align:center;margin-top:44px" class="lbl">ANN IS DRAWING</div>
+   <div style="margin:22px 0 0">${tiles(MASK, false, .55)}</div>
+   <div class="abs" style="left:24px;top:190px;right:24px;display:flex;flex-direction:column;gap:8px;opacity:.9">${swatch(P[1], "boat", "")}${swatch(P[1], "lightouse", "close")}</div>
+   <div class="abs" style="left:24px;top:360px;right:24px;border-radius:8px;overflow:hidden;background:#fbf8ef;height:64px;display:flex;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.4)"><div style="width:16px;height:100%;background:#2f7de1"></div><span style="font:600 22px 'Open Sans';color:#999;padding:0 16px">Type a guess…</span></div>
+   <div class="abs" style="left:24px;right:24px;top:440px;display:flex;justify-content:center"><span class="btn gold" style="width:100%;height:56px;font-size:16px">Guess</span></div>
+   <div class="abs" style="left:24px;right:24px;top:530px;text-align:center;color:#f0c419;font-weight:800;font-size:18px">So close! Check the spelling.</div>
+   ${pencil(40, 600, 230, .62)}
+   </div></div><div class="cap" style="left:1140px;top:852px;width:390px">GUESSER</div>`);
+}
+
+/* ================= B · THE GALLERY (gilt frame, picture light, auction bids) ================= */
+const gilt = (x, y, w, inner) => `<div class="abs" style="left:${x - 34}px;top:${y - 34}px;width:${w + 68}px;height:${w * .75 + 68}px;border-radius:4px;padding:34px;
+  background:linear-gradient(135deg,#7a5a1e,#f6dc9c 20%,#b8893a 40%,#f3d58e 60%,#8a6424 80%,#e9c77a);box-shadow:0 26px 50px rgba(0,0,0,.7),inset 0 0 0 4px rgba(0,0,0,.25),inset 0 0 0 10px rgba(255,240,200,.25)">
+  <div style="position:relative;width:100%;height:100%;box-shadow:inset 0 0 0 10px #efe6d0,inset 0 4px 14px rgba(0,0,0,.35)" class="paper">${inner}</div></div>`;
+const lamp = (cx, y, w) => `<div class="abs" style="left:${cx - w / 2}px;top:${y}px;width:${w}px;height:470px;background:radial-gradient(ellipse 50% 100% at 50% 0%,rgba(255,230,160,.22),transparent 70%);pointer-events:none"></div>
+  <div class="abs" style="left:${cx - 120}px;top:${y - 18}px;width:240px;height:22px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#f3d58e,#9a7230)"></div>
+  <div class="abs" style="left:${cx - 4}px;top:${y - 42}px;width:8px;height:26px;background:#9a7230"></div>`;
+const plaque = (p, text, st, w = 400) => `<div style="width:${w}px;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:6px;background:linear-gradient(180deg,#f3d58e,#c99a4a 60%,#9a7230);color:#2a1d08;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.4)">
+  ${pchip(p, 34)}<div style="flex:1;font:400 14px Marcellus;letter-spacing:.2em;text-transform:uppercase">${p.n} ${st === "good" ? "wins the lot" : "bids"}</div><div style="font:${st === "good" ? 800 : 600} 20px 'Open Sans';font-style:${st === "good" ? "normal" : "italic"};color:${st === "close" ? "#8a2b0e" : "#2a1d08"}">${st === "good" ? text : "“" + text + "”"}${st === "close" ? " · warm" : ""}</div></div>`;
+const label = (x, y, reveal) => `<div class="abs" style="left:${x}px;top:${y}px;width:250px;background:#fbf8ef;color:#2a2a2a;padding:18px 20px;box-shadow:0 8px 20px rgba(0,0,0,.5);font-family:Marcellus">
+  <div style="font-size:22px;line-height:1.2">${reveal ? "Lighthouse" : "Untitled No. 3"}</div><div style="font-size:15px;margin-top:8px;color:#555">Ann (b. Tonight)</div>
+  <div style="font-size:14px;color:#777;margin-top:4px;font-style:italic;font-family:'Open Sans'">Felt-tip on phone, 2026</div>
+  <div style="height:1px;background:#ccc;margin:12px 0"></div><div style="font-size:13px;letter-spacing:.2em;color:#8a6424">GUIDE PRICE 200 PTS</div>
+  ${reveal ? `<div style="position:absolute;right:14px;top:14px;width:26px;height:26px;border-radius:50%;background:#d0202a;box-shadow:0 1px 3px rgba(0,0,0,.5)"></div>` : ""}</div>`;
+const rope = (y) => `<svg class="abs" style="left:0;top:${y}px" width="1600" height="120"><path d="M140 30 Q470 110 800 30 Q1130 110 1460 30" stroke="#8c1b2b" stroke-width="12" fill="none"/><path d="M140 30 Q470 110 800 30 Q1130 110 1460 30" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none" transform="translate(0 -3)"/>${[140, 800, 1460].map((x) => `<rect x="${x - 7}" y="24" width="14" height="96" fill="#c99a4a"/><circle cx="${x}" cy="22" r="13" fill="#f3d58e"/>`).join("")}</svg>`;
+function bTV(reveal) {
+  // gallery wall: deeper felt panel + dado rail
+  add(`<div class="abs" style="left:0;right:0;top:70px;height:720px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 160px)"></div>
+   <div class="abs" style="left:0;right:0;top:770px;height:14px;background:linear-gradient(180deg,#c99a4a,#7a5a1e)"></div>`);
+  add(hdr());
+  const x = 380, y = 170, w = 600;
+  add(lamp(x + w / 2, 112, 760));
+  add(gilt(x, y, w, draw(reveal ? 1 : .8)));
+  add(label(90, 300, reveal));
+  if (reveal) add(`<div class="abs" style="left:${x + w - 60}px;top:${y + w * .75 - 70}px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a5f,#c0141e 70%);display:grid;place-items:center;font:800 26px 'Open Sans';letter-spacing:.12em;color:#fff;transform:rotate(-14deg);box-shadow:0 8px 20px rgba(0,0,0,.6)">SOLD</div>`);
+  add(`<div class="abs" style="left:${x - 34}px;top:${y + w * .75 + 56}px;width:${w + 68}px;display:flex;justify-content:center"><div style="padding:10px 34px;border-radius:4px;background:linear-gradient(180deg,#f3d58e,#c99a4a 60%,#9a7230);color:#2a1d08;font:400 40px Marcellus;letter-spacing:.3em;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.5)">${reveal ? "LIGHTHOUSE" : "_ _ _ _ _ H _ _ _ E"}</div></div>`);
+  if (!reveal) {
+    add(`<div class="abs" style="left:1100px;top:116px"><div class="lbl" style="margin-bottom:14px">Bids on the floor</div><div style="display:flex;flex-direction:column;gap:10px">${GUESS.map(([i, t, s]) => plaque(P[i], t, s)).join("")}${plaque(P[4], "+170", "good")}</div></div>`);
+    add(`<div class="abs" style="left:1100px;top:560px;width:400px"><div class="lbl">Gallery closes in</div><div style="font:400 54px Marcellus;color:#fff;margin-top:4px">0:31</div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:8px"><div style="width:62%;height:100%;border-radius:3px;background:linear-gradient(90deg,#f3d58e,#c99a4a)"></div></div></div>`);
+    add(say("curator", "Do not touch the art. Guess it.", 1090, 700, 110));
+  } else {
+    add(`<div class="abs" style="left:1100px;top:150px"><div class="lbl" style="margin-bottom:14px">Sold to</div><div style="display:flex;flex-direction:column;gap:10px">${plaque(P[4], "+170", "good")}${plaque(P[2], "+120", "good")}${plaque(P[0], "Artist +200", "good")}</div></div>`);
+    add(say("curator", "Sold, to the lady in the front row.", 1090, 470, 150));
+    add(`<div class="abs" style="left:1100px;top:700px"><span class="btn gold">Next artist</span></div>`);
+  }
+  add(rope(800));
+}
+function bPhones() {
+  add(rope(800));
+  add(`<div class="abs" style="left:80px;top:60px;width:520px"><div style="font:400 60px/1 Marcellus;color:#fff;letter-spacing:.06em">B · The Gallery</div>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85);margin-top:30px">Every drawing is hung in a gilt frame under a picture light, with a museum label. Guesses are bids on brass plaques, the right answer gets a red SOLD sticker.</p>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85)">The artist's phone is a framed canvas with paint tubes. Guessers place a bid.</p>
+   <div style="display:flex;align-items:center;gap:16px;margin-top:24px">${host("curator", 150)}<div><div style="font:400 40px Satisfy;color:#e2c07f">The Curator</div><div style="color:rgba(243,234,214,.8);font-size:17px">Half-moon specs, bow tie, tapping gavel</div></div></div></div>`);
+  const tube = (c, on) => `<svg width="32" height="70" viewBox="0 0 32 70"><rect x="4" y="12" width="24" height="44" rx="3" fill="#e8e8ec"/><rect x="4" y="22" width="24" height="24" fill="${c}"/><path d="M4 56 L28 56 L26 64 L6 64 Z" fill="#cfcfd6"/><rect x="10" y="2" width="12" height="11" rx="2" fill="#444"/>${on ? `<rect x="1" y="0" width="30" height="68" rx="6" fill="none" stroke="#f3d58e" stroke-width="3"/>` : ""}</svg>`;
+  add(`<div class="phone" style="left:680px;top:40px"><div class="scr">
+   <div style="text-align:center;margin-top:44px;font:400 14px Marcellus;letter-spacing:.3em;color:#e2c07f">YOUR COMMISSION</div>
+   <div style="text-align:center;font:400 34px Marcellus;color:#fff;margin-top:6px">Lighthouse</div>
+   <div style="position:absolute;left:0;right:0;top:118px;text-align:center;font:400 22px Marcellus;color:#fff">0:31 <span style="font-size:13px;letter-spacing:.2em;color:#e2c07f">LEFT</span></div>
+   <div style="position:absolute;left:14px;top:150px;width:338px;height:280px;padding:16px;border-radius:3px;background:linear-gradient(135deg,#7a5a1e,#f6dc9c 20%,#b8893a 40%,#f3d58e 60%,#8a6424 80%,#e9c77a)"><div class="paper" style="position:relative;width:100%;height:100%;box-shadow:inset 0 0 0 5px #efe6d0">${draw(.8)}</div></div>
+   <div class="abs" style="left:14px;right:14px;top:452px;display:flex;justify-content:space-between">${["#1d1d22", "#e23b3b", "#f08a24", "#f0c419", "#2fa84f", "#2f7de1", "#9b4de0", "#8a5a34", "#f48fb1"].map((c, i) => tube(c, i === 3)).join("")}</div>
+   <div class="abs" style="left:24px;right:24px;top:548px;display:flex;gap:10px;justify-content:center">${[8, 16, 28].map((s, i) => `<div style="width:62px;height:62px;border-radius:50%;display:grid;place-items:center;border:2px solid ${i === 1 ? "#f3d58e" : "rgba(226,192,127,.3)"};background:rgba(0,0,0,.3)"><i style="width:${s}px;height:${s}px;border-radius:50%;background:#fff;display:block"></i></div>`).join("")}</div>
+   <div class="abs" style="left:24px;right:24px;top:636px;display:flex;gap:10px"><span class="btn line" style="flex:1">Undo</span><span class="btn line" style="flex:1">Rubber</span><span class="btn line" style="flex:1">Clear</span></div>
+   </div></div><div class="cap" style="left:680px;top:832px;width:390px">ARTIST</div>`);
+  add(`<div class="phone" style="left:1140px;top:40px"><div class="scr">
+   <div style="text-align:center;margin-top:44px;font:400 14px Marcellus;letter-spacing:.3em;color:#e2c07f">LOT 3 · BY ANN</div>
+   <div style="margin:26px auto 0;width:max-content;padding:10px 20px;border-radius:4px;background:linear-gradient(180deg,#f3d58e,#c99a4a 60%,#9a7230);color:#2a1d08;font:400 21px Marcellus;letter-spacing:.14em;white-space:nowrap">_ _ _ _ _ H _ _ _ E</div>
+   <div class="abs" style="left:16px;top:176px;display:flex;flex-direction:column;gap:8px">${plaque(P[1], "boat", "", 342)}${plaque(P[1], "lightouse", "close", 342)}</div>
+   <div class="abs" style="left:24px;right:24px;top:330px;height:64px;border-radius:6px;background:#fbf8ef;display:flex;align-items:center;padding:0 18px;font:italic 400 22px Marcellus;color:#999">Your bid…</div>
+   <div class="abs" style="left:24px;right:24px;top:414px"><span class="btn gold" style="width:100%;height:58px;font-size:16px">Place bid</span></div>
+   <div class="abs" style="left:24px;right:24px;top:500px;text-align:center;color:#f3d58e;font:400 20px Marcellus">Warm. Very warm.</div>
+   <div class="abs" style="left:24px;right:24px;top:560px;text-align:center"><div class="lbl">Gallery closes in</div><div style="font:400 44px Marcellus;color:#fff">0:31</div></div>
+   </div></div><div class="cap" style="left:1140px;top:832px;width:390px">GUESSER</div>`);
+}
+
+/* ================= C · THE SKETCHBOOK (open spiral book on the felt, crayons, splats) ================= */
+const splat = (x, y, s, c, r = 0) => `<svg class="abs" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)" width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 18 C60 4 70 24 78 20 C92 14 86 36 92 44 C100 56 80 60 84 72 C88 88 66 80 58 90 C48 100 44 82 32 86 C16 92 22 72 12 66 C0 58 18 50 12 38 C6 22 28 30 32 20 C36 8 44 26 50 18 Z" fill="${c}" opacity=".85"/><circle cx="96" cy="20" r="4" fill="${c}"/><circle cx="8" cy="88" r="5" fill="${c}"/><circle cx="104" cy="70" r="3" fill="${c}"/></svg>`;
+const crayon = (x, y, c, r, l = 150) => `<svg class="abs" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)" width="${l + 30}" height="30"><rect x="22" y="4" width="${l}" height="22" rx="4" fill="${c}"/><path d="M22 4 L2 15 L22 26 Z" fill="${c}"/><rect x="40" y="4" width="${l * .55}" height="22" fill="rgba(0,0,0,.18)"/><text x="${40 + l * .27}" y="20" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="11" fill="rgba(255,255,255,.8)">CRAYON</text></svg>`;
+const tape = (x, y, r, w = 110) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:30px;background:rgba(244,232,190,.82);transform:rotate(${r}deg);box-shadow:0 1px 3px rgba(0,0,0,.2)"></div>`;
+const rings = (x, y, h, n = 14) => `<svg class="abs" style="left:${x - 22}px;top:${y}px" width="44" height="${h}">${Array.from({ length: n }, (_, i) => `<ellipse cx="22" cy="${18 + i * (h - 36) / (n - 1)}" rx="18" ry="7" fill="none" stroke="#9aa0a8" stroke-width="5"/><ellipse cx="22" cy="${16 + i * (h - 36) / (n - 1)}" rx="18" ry="7" fill="none" stroke="#e6e9ee" stroke-width="2"/>`).join("")}</svg>`;
+const handGuess = (p, t, st, sz = 34) => `<div style="display:flex;align-items:center;gap:10px;line-height:1">${pchip(p, sz * .9)}<span class="hand" style="font-size:${sz * .7}px;color:#777">${p.n}:</span>
+  <span class="marker" style="font-size:${sz}px;color:${st === "good" ? "#1f7a37" : st === "close" ? "#d97706" : p.c};position:relative">${t}${st === "" ? `<svg style="position:absolute;left:-6px;right:-6px;top:45%;width:calc(100% + 12px);height:14px" viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 9 Q25 2 50 8 T100 5" stroke="#333" stroke-width="3" fill="none"/></svg>` : ""}</span>
+  ${st === "close" ? `<span class="hand" style="font-size:${sz * .7}px;color:#d97706">← close!</span>` : st === "good" ? `<svg width="44" height="34" viewBox="0 0 44 34"><path d="M4 18 L16 30 L40 4" stroke="#1f7a37" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}</div>`;
+function cTV(reveal) {
+  add(splat(40, 640, 190, "#e23b3b", 20) + splat(1420, 90, 150, "#2f7de1", -30) + splat(1380, 690, 120, "#f0c419", 60) + splat(60, 110, 90, "#2fa84f", 0));
+  add(crayon(100, 790, "#2f7de1", -8) + crayon(1290, 820, "#e23b3b", 6, 130));
+  add(hdr());
+  const bx = 150, by = 100, pw = 640, ph = 660;
+  add(`<div class="abs" style="left:${bx}px;top:${by}px;width:${pw * 2}px;height:${ph}px;transform:rotate(-1.2deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))">
+    <div class="abs" style="left:-10px;top:8px;width:${pw * 2 + 20}px;height:${ph}px;background:#2b2b30;border-radius:8px"></div>
+    <div class="abs sketch" style="left:0;top:0;width:${pw}px;height:${ph}px;border-radius:6px 0 0 6px;background-color:#fdfbf4"></div>
+    <div class="abs sketch" style="left:${pw}px;top:0;width:${pw}px;height:${ph}px;border-radius:0 6px 6px 0;background-color:#fdfbf4;box-shadow:inset 18px 0 22px -16px rgba(0,0,0,.35)"></div>
+    <div class="abs" style="left:${pw - 30}px;top:0;width:30px;height:${ph}px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.18))"></div>
+    ${rings(pw, 10, ph - 20, 16)}
+    <div class="abs" style="left:40px;top:110px;width:${pw - 80}px;height:${(pw - 80) * .75}px">${draw(reveal ? 1 : .8)}</div>
+    <div class="abs hand" style="left:44px;top:26px;font-size:30px;color:#888">Ann's page · <span style="color:#e23b3b">hard, 200 pts</span></div>
+    <div class="abs" style="left:44px;top:${ph - 90}px;display:flex;gap:14px">${(reveal ? "LIGHTHOUSE" : "_____H___E").split("").map((ch) => `<div style="width:38px;text-align:center"><div class="marker" style="font-size:40px;height:46px;color:${reveal ? "#1f7a37" : "#2b2b30"}">${ch === "_" ? "" : ch}</div><svg width="38" height="8"><path d="M2 5 Q19 1 36 5" stroke="#2b2b30" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></div>`).join("")}</div>
+    ${reveal ? "" : `<svg class="abs" style="left:${pw - 140}px;top:16px" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 A40 40 0 1 1 49 10" stroke="#ccc" stroke-width="7" fill="none"/><path d="M50 10 A40 40 0 1 1 15 70" stroke="#e23b3b" stroke-width="7" fill="none" stroke-linecap="round"/><text x="50" y="62" text-anchor="middle" font-family="Permanent Marker" font-size="30" fill="#2b2b30">31</text></svg>`}
+    <div class="abs" style="left:${pw + 60}px;top:30px;right:40px">
+      <div class="hand" style="font-size:34px;color:#888;margin-bottom:16px">${reveal ? "Who got it…" : "Guesses…"}</div>
+      <div style="display:flex;flex-direction:column;gap:${reveal ? 24 : 18}px">${reveal ? [handGuess(P[4], "+170", "good", 46), handGuess(P[2], "+120", "good", 46), handGuess(P[0], "+200 (artist)", "good", 40)].join("") : [...GUESS.map(([i, t, s]) => handGuess(P[i], t, s)), handGuess(P[4], "got it!", "good")].join("")}</div>
+    </div>
+    ${tape(-20, -6, -22) + tape(pw * 2 - 90, -8, 18) + tape(pw * 2 - 100, ph - 22, -14)}
+  </div>`);
+  if (!reveal) add(say("scribbles", "Is it a horse? It's a horse. It's not a horse.", 900, 600, 130, false, true));
+  else { add(say("scribbles", "Stick figures count as art. I checked.", 870, 470, 150, false, true)); add(`<div class="abs" style="left:1100px;top:800px"><span class="btn gold">Next artist</span></div>`); }
+}
+function cPhones() {
+  add(splat(40, 680, 170, "#e23b3b", 20) + splat(560, 60, 110, "#2f7de1", -30) + crayon(80, 820, "#f0c419", -6));
+  add(`<div class="abs" style="left:80px;top:60px;width:520px"><div class="marker" style="font-size:64px;color:#fff;transform:rotate(-3deg)">C · Sketchbook</div>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85);margin-top:30px">The TV is an open spiral sketchbook on the felt, with crayons and paint splats around it. Guesses are scribbled on the right-hand page in each player's colour, wrong ones crossed out.</p>
+   <p style="font-size:21px;line-height:1.5;color:rgba(243,234,214,.85)">Phones are sketchbook pages with a crayon box.</p>
+   <div style="display:flex;align-items:center;gap:16px;margin-top:14px">${host("scribbles", 150)}<div><div style="font:400 40px Satisfy;color:#e2c07f">Scribbles</div><div style="color:rgba(243,234,214,.8);font-size:17px">Scribbled hair, pencil on top, wiggling crayon</div></div></div></div>`);
+  const cr = (c, on) => `<svg width="30" height="${on ? 92 : 78}" viewBox="0 0 30 ${on ? 92 : 78}" style="align-self:flex-end"><path d="M4 18 L15 2 L26 18 Z" fill="${c}"/><rect x="4" y="18" width="22" height="${on ? 74 : 60}" rx="2" fill="${c}"/><rect x="4" y="30" width="22" height="20" fill="rgba(0,0,0,.2)"/></svg>`;
+  add(`<div class="phone" style="left:680px;top:40px"><div class="scr">
+   <div class="abs sketch" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:10px"></div>
+   <svg class="abs" style="left:24px;top:40px" width="320" height="30">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${16 + i * 32}" cy="16" rx="7" ry="13" fill="none" stroke="#9aa0a8" stroke-width="4"/>`).join("")}</svg>
+   <div class="abs hand" style="left:34px;top:76px;font-size:24px;color:#888">Draw this:</div>
+   <div class="abs marker" style="left:34px;top:102px;font-size:38px;color:#2b2b30">Lighthouse</div>
+   <svg class="abs" style="left:280px;top:80px" width="64" height="64" viewBox="0 0 100 100"><path d="M50 10 A40 40 0 1 1 49 10" stroke="#ddd" stroke-width="9" fill="none"/><path d="M50 10 A40 40 0 1 1 15 70" stroke="#e23b3b" stroke-width="9" fill="none" stroke-linecap="round"/><text x="50" y="64" text-anchor="middle" font-family="Permanent Marker" font-size="34" fill="#2b2b30">31</text></svg>
+   <div class="abs" style="left:28px;top:166px;width:310px;height:300px;border:3px dashed rgba(0,0,0,.15);border-radius:8px">${draw(.8)}</div>
+   <div class="abs" style="left:30px;right:30px;top:484px;height:110px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px;border-bottom:26px solid #f0b429;border-radius:0 0 6px 6px">${["#1d1d22", "#e23b3b", "#f08a24", "#f0c419", "#2fa84f", "#2f7de1", "#9b4de0", "#8a5a34", "#f48fb1"].map((c, i) => cr(c, i === 3)).join("")}</div>
+   <div class="abs marker" style="left:30px;right:30px;top:600px;text-align:center;font-size:12px;color:#7a4d06;letter-spacing:.2em;margin-top:-22px">9 CRAYONS</div>
+   <div class="abs" style="left:30px;right:30px;top:636px;display:flex;gap:10px;align-items:center">
+    ${[8, 15, 24].map((s, i) => `<div style="width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:3px solid ${i === 1 ? "#2b2b30" : "rgba(0,0,0,.12)"}"><i style="width:${s}px;height:${s}px;border-radius:50%;background:#2b2b30;display:block"></i></div>`).join("")}
+    <span class="marker" style="flex:1;text-align:center;font-size:18px;color:#2b2b30;border:3px solid #2b2b30;border-radius:14px 10px 16px 9px;padding:9px 0">undo</span><span class="marker" style="font-size:18px;color:#e23b3b;border:3px solid #e23b3b;border-radius:10px 16px 9px 14px;padding:9px 10px">rub</span></div>
+   </div></div><div class="cap" style="left:680px;top:832px;width:390px">ARTIST</div>`);
+  add(`<div class="phone" style="left:1140px;top:40px"><div class="scr">
+   <div class="abs sketch" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:10px"></div>
+   <svg class="abs" style="left:24px;top:40px" width="320" height="30">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${16 + i * 32}" cy="16" rx="7" ry="13" fill="none" stroke="#9aa0a8" stroke-width="4"/>`).join("")}</svg>
+   <div class="abs hand" style="left:34px;top:80px;font-size:26px;color:#888">Ann is drawing…</div>
+   <div class="abs" style="left:30px;top:130px;display:flex;gap:6px">${"_____H___E".split("").map((ch) => `<div style="width:26px;text-align:center"><div class="marker" style="font-size:26px;height:30px;color:#2b2b30">${ch === "_" ? "" : ch}</div><svg width="26" height="6"><path d="M2 4 Q13 1 24 4" stroke="#2b2b30" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>`).join("")}</div>
+   <div class="abs" style="left:34px;top:206px;display:flex;flex-direction:column;gap:14px">${handGuess(P[1], "boat", "", 30)}${handGuess(P[1], "lightouse", "close", 30)}</div>
+   <div class="abs" style="left:30px;right:30px;top:350px;height:64px;border-bottom:4px solid #2b2b30;display:flex;align-items:flex-end;padding-bottom:8px"><span class="hand" style="font-size:30px;color:#bbb">write your guess…</span></div>
+   <div class="abs" style="left:30px;right:30px;top:446px"><span class="btn gold" style="width:100%;height:58px;font-size:16px">Guess</span></div>
+   <div class="abs" style="left:110px;top:560px;transform:scale(.8);transform-origin:left top">${host("scribbles", 120)}</div>
+   <div class="abs hand" style="left:210px;top:590px;width:140px;font-size:28px;color:#2b2b30;line-height:1">Scribble faster!</div>
+   </div></div><div class="cap" style="left:1140px;top:832px;width:390px">GUESSER</div>`);
+}
+
+function cast() {
+  add(`<div class="abs" style="left:0;right:0;top:50px;text-align:center"><div class="lbl" style="font-size:18px">Doodle Duel · art hosts</div><div style="font:400 26px 'Open Sans';color:rgba(243,234,214,.75);margin-top:8px">One host per concept. Dot eyes, no hands, props move on their own.</div></div>`);
+  ["bristle", "curator", "scribbles"].forEach((id, i) => { const h = HOSTS[id];
+    add(`<div class="abs" style="left:${80 + i * 490}px;top:170px;width:460px;text-align:center"><div style="width:280px;margin:0 auto">${h.svg}</div>
+      <div style="font:400 50px Satisfy;color:#e2c07f;margin-top:4px">${h.name}</div><div class="lbl" style="margin:6px 0 14px">Concept ${h.concept}</div>
+      <div style="font-size:18px;line-height:1.45;color:rgba(243,234,214,.85)">${h.role}</div>
+      <div style="margin-top:16px;font:italic 600 18px/1.6 'Open Sans';color:#fff">${h.lines.map((l) => `“${l}”`).join("<br>")}</div></div>`); });
+}
+({ "a-tv": () => aTV(false), "a-reveal": () => aTV(true), "a-phones": aPhones, "b-tv": () => bTV(false), "b-reveal": () => bTV(true), "b-phones": bPhones,
+   "c-tv": () => cTV(false), "c-reveal": () => cTV(true), "c-phones": cPhones, cast }[q])();
+document.fonts.ready.then(() => document.body.dataset.ready = 1);
+</script></body></html>
