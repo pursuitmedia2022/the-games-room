@@ -206,8 +206,6 @@ main .tg-btn:is(.red,.black,.green):not(:disabled):hover, main .tg-btn:is(.red,.
    row of game buttons and between the buttons; tight spots (slots machine, Motive's side panel) get slimmer pills. */
 main .tg-actions:not(.cap-acts *) { gap: clamp(14px, 1.2vw, 22px); margin-top: clamp(16px, 2.4vh, 30px); }
 main .tg-actions.nums:not(.cap-acts *) { gap: 8px; }
-main .sl-deck .tg-actions { margin-top: 0; gap: 10px; width: 100%; }
-main .sl-deck .tg-btn:not(.cap-acts *) { flex: 1 1 0; padding: 1em .3em; letter-spacing: .06em; font-size: .9em; }
 main .mo-acts .tg-actions { margin-top: clamp(14px, 2vh, 24px); }
 main .mo-acts .tg-actions.mo-pick { gap: 10px; }
 main .mo-acts .tg-btn:not(.cap-acts *) { padding: .85em 1em; letter-spacing: .12em; white-space: normal; line-height: 1.2; }
