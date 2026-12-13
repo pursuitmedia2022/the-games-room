@@ -90,19 +90,30 @@ const H_PLAYERS = [
 ];
 const board = [C(12, "♥"), C(9, "♠"), C(9, "♦")];
 const pAv = (p, sz = 54) => p.id ? `<span class="av" style="width:${sz}px;height:${sz}px"><span style="display:block;width:100%;height:100%;transform:scale(1.3)">${CAST[p.id].svg}</span></span>` : pchip(p.k, p.ic);
+// A stack of flat chips seen at the table's angle (drawn in screen space so it never stretches). vals = chip values, bottom first.
+const CHIPC = { 5: "#d4b07a", 10: "#c8102e", 25: "#2a8a4a", 50: "#1d5fbf", 100: "#141416", 500: "#6b2fa0" };
+const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 + t * vals.length + 4;
+  let g = "";
+  vals.forEach((v, i) => { const c = CHIPC[v], y = H - ry - 2 - t * i, edge = v === 5 ? "#111" : "#fff";
+    g += `<path d="M${30 - rx} ${y - t} V${y} A${rx} ${ry} 0 0 0 ${30 + rx} ${y} V${y - t} Z" fill="${c}" style="filter:brightness(.72)"/>`;
+    g += `<path d="M${30 - rx} ${y} A${rx} ${ry} 0 0 0 ${30 + rx} ${y}" fill="none" stroke="${edge}" stroke-width="${t}" stroke-dasharray="6 7" transform="translate(0 ${-t / 2})" opacity=".9"/>`;
+    g += `<ellipse cx="30" cy="${y - t}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="30" cy="${y - t}" rx="${rx - 3}" ry="${ry - 1.5}" fill="none" stroke="${edge}" stroke-width="3.4" stroke-dasharray="5 6"/><ellipse cx="30" cy="${y - t}" rx="${rx * .62}" ry="${ry * .62}" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
+    if (i === vals.length - 1) g += `<text x="30" y="${y - t + 3.6}" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="10" fill="${edge}" transform="translate(30 ${y - t}) scale(1 .62) translate(-30 ${-(y - t)})">${v}</text>`; });
+  return `<span class="pile"><svg width="60" height="${H}" viewBox="0 0 60 ${H}"><ellipse cx="30" cy="${H - ry + 2}" rx="${rx + 3}" ry="${ry + 1}" fill="rgba(0,0,0,.35)"/>${g}</svg>${label ? `<b>${label}</b>` : ""}</span>`; };
 scenes["holdem-a"] = () => tv("HOLD'EM", "A · Table printed on the felt", `
   <div class="oval"><div class="in"></div></div>
   <div class="dealerTop">${av("dealer")}<div class="shoe"></div><span class="lbl">The Dealer</span></div>
   <div class="bub lf" style="left:880px;top:216px">Here comes the turn.</div>
+  ${[[0, 400, 300], [2, 1200, 300], [4, 380, 650]].map(([i, x, y]) => `<div class="tb" style="left:${x}px;top:${y}px">${pile(H_PLAYERS[i].bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${H_PLAYERS[i].bet}</b></div>`).join("")}
   <div class="mid">
-    <div class="pot"><span class="lbl">Pot</span>${stack(340)}</div>
+    <div class="pot"><span class="lbl">Pot</span>${pile([100, 100, 50, 50, 25, 10])}<b class="pv">340</b></div>
     <div class="row">${board.map((c) => card(c, { size: "lg" })).join("")}<span class="slot lgs"></span><span class="slot lgs"></span></div>
     <div class="lbl" style="letter-spacing:.4em;margin-top:6px">The flop</div>
   </div>
   ${H_PLAYERS.map((p, i) => `<div class="tile2 s${i} ${p.act ? "act" : ""} ${p.out ? "out" : ""}">
      ${pAv(p, 58)}<div class="nm"><b>${p.n}</b><span>${p.st.toLocaleString()}</span></div>
      <div class="hc">${p.out ? "" : back("tiny") + back("tiny")}</div>
-     <div class="ac"><i>${p.note}</i>${p.bet ? stack(p.bet) : ""}</div>
+     <div class="ac"><i>${p.note.replace(/ \d+$/, "")}</i></div>
      ${i === 3 ? `<div class="dbtn">D</div>` : ""}</div>`).join("")}
   <div class="bub up" style="left:310px;top:190px">I smell chips.</div>
   <div class="bub dn" style="left:800px;top:718px"><b>Kevin</b> is thinking… 80 to call</div>
@@ -111,7 +122,7 @@ scenes["holdem-a"] = () => tv("HOLD'EM", "A · Table printed on the felt", `
    .oval .in{position:absolute;inset:20px;border-radius:245px;border:1.5px dashed rgba(226,192,127,.45)}
    .oval .print{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-weight:700;letter-spacing:.6em;font-size:18px;color:rgba(226,192,127,.22)}
    .mid{position:absolute;left:800px;top:430px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px}
-   .slot.lgs{width:124px}.pot{display:flex;align-items:center;gap:14px}.pot .stack b{font-size:24px}
+   .slot.lgs{width:124px}.pot{display:flex;align-items:center;gap:14px}.pot .pv{font-size:28px;color:#f3e3bd}
    .bub{position:absolute;transform:translate(-50%,0);padding:10px 18px;border-radius:16px;background:#f6efd9;color:#1d1d22;font-weight:700;font-size:19px;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.45)}
    .bub:after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
    .bub.up{margin-top:16px}.bub.up:after{top:-17px;border-bottom-color:#f6efd9}
@@ -121,10 +132,13 @@ scenes["holdem-a"] = () => tv("HOLD'EM", "A · Table printed on the felt", `
    .dealerTop{position:absolute;left:800px;top:62px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
    .dealerTop .av{width:150px;height:170px}.dealerTop .lbl{margin-top:-14px}
    .dealerTop .shoe{position:absolute;left:-74px;top:96px;width:58px;height:40px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -18px 0 0 #8e1022}
+   .tb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px}
+   .tb .pile svg{transform:scale(1.15);transform-origin:50% 100%}
+   .tb>b{font-size:24px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 6px rgba(0,0,0,.7)}
    .tile2{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;height:80px;padding:0 18px 0 10px;border:2px solid #c9a466;border-radius:44px;background:rgba(0,0,0,.32);white-space:nowrap}
    .tile2 .nm b{display:block;font-size:20px}.tile2 .nm span{font-size:15px;color:#e2c07f;font-weight:700}
    .tile2 .hc{display:flex;gap:3px;padding-left:6px}
-   .tile2 .ac{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid rgba(201,164,102,.4);height:50px;min-width:96px}
+   .tile2 .ac{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid rgba(201,164,102,.4);height:50px;min-width:70px}
    .tile2 .ac i{font-size:15px;color:#e2c07f;font-weight:700;font-style:normal}
    .tile2.act{box-shadow:0 0 0 3px #f3dca8,0 0 28px rgba(243,220,168,.55)}.tile2.out{opacity:.4}
    .tile2 .dbtn{position:absolute;right:-18px;top:-16px;width:34px;height:34px;font-size:15px}
@@ -269,16 +283,6 @@ scenes["craps-b"] = () => tv("CRAPS", "B · Simple: four big bets", `
    .tile .chips{display:flex;gap:6px;margin:auto 0}.tile em{font-style:normal;font-weight:700;color:#e2c07f;font-size:16px;letter-spacing:.08em}
    .tile.pass{background:rgba(243,220,168,.1)}.tile.win{box-shadow:0 0 0 3px #f3dca8,0 0 34px rgba(243,220,168,.6)}`);
 
-// A stack of flat chips seen at the table's angle (drawn in screen space so it never stretches). vals = chip values, bottom first.
-const CHIPC = { 5: "#d4b07a", 10: "#c8102e", 25: "#2a8a4a", 50: "#1d5fbf", 100: "#141416", 500: "#6b2fa0" };
-const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 + t * vals.length + 4;
-  let g = "";
-  vals.forEach((v, i) => { const c = CHIPC[v], y = H - ry - 2 - t * i, edge = v === 5 ? "#111" : "#fff";
-    g += `<path d="M${30 - rx} ${y - t} V${y} A${rx} ${ry} 0 0 0 ${30 + rx} ${y} V${y - t} Z" fill="${c}" style="filter:brightness(.72)"/>`;
-    g += `<path d="M${30 - rx} ${y} A${rx} ${ry} 0 0 0 ${30 + rx} ${y}" fill="none" stroke="${edge}" stroke-width="${t}" stroke-dasharray="6 7" transform="translate(0 ${-t / 2})" opacity=".9"/>`;
-    g += `<ellipse cx="30" cy="${y - t}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="30" cy="${y - t}" rx="${rx - 3}" ry="${ry - 1.5}" fill="none" stroke="${edge}" stroke-width="3.4" stroke-dasharray="5 6"/><ellipse cx="30" cy="${y - t}" rx="${rx * .62}" ry="${ry * .62}" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
-    if (i === vals.length - 1) g += `<text x="30" y="${y - t + 3.6}" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="10" fill="${edge}" transform="translate(30 ${y - t}) scale(1 .62) translate(-30 ${-(y - t)})">${v}</text>`; });
-  return `<span class="pile"><svg width="60" height="${H}" viewBox="0 0 60 ${H}"><ellipse cx="30" cy="${H - ry + 2}" rx="${rx + 3}" ry="${ry + 1}" fill="rgba(0,0,0,.35)"/>${g}</svg>${label ? `<b>${label}</b>` : ""}</span>`; };
 scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Back wall 2 · Diamond bumpers", 3: "Back wall 3 · Low gold-name rail", 4: "Back wall 4 · No wall, glowing edge" })[q.get("w")] || "C · 3D table, dice hit the back wall", `
   <div class="persp"><div class="tbl">
     <div class="wall w${q.get("w") || 0}">${q.get("w") === "3" ? "<span>THE GAMES ROOM</span>" : ""}</div>
