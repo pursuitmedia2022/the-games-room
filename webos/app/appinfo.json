@@ -1,0 +1,14 @@
+{
+  "id": "online.thegamesroom.tv",
+  "version": "1.0.0",
+  "vendor": "The Games Room",
+  "type": "web",
+  "main": "index.html",
+  "title": "The Games Room",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "splashBackground": "splash.png",
+  "bgColor": "#0b0a09",
+  "iconColor": "#0b0a09",
+  "resolution": "1920x1080"
+}

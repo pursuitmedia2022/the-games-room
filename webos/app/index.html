@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Games Room</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a09 url(splash.png) center / cover no-repeat; color: #f4f1ea; font-family: sans-serif; }
+  #off { display: none; position: absolute; left: 0; right: 0; bottom: 140px; text-align: center; }
+  #off p { font-size: 36px; margin: 0 0 30px; }
+  #off button { font-size: 32px; padding: 20px 56px; border-radius: 99px; border: 4px solid #d4b07a; background: #f4ecdc; color: #111; font-weight: 700; }
+  #off button:focus { outline: none; box-shadow: 0 0 0 6px #d4b07a; }
+</style>
+</head>
+<body>
+<div id="off"><p>Can't reach the internet right now.</p><button id="retry">TRY AGAIN</button></div>
+<script>
+  // The Games Room for LG webOS: a hosted web app. It opens the live site in TV mode (?tv=1 makes the page
+  // lay out 1600px wide like the Android TV app); location.replace keeps this page out of the Back history.
+  var SITE = "https://www.thegamesroom.online/?tv=1";
+  function go() {
+    document.getElementById("off").style.display = "none";
+    var img = new Image(), done = false;
+    var t = setTimeout(function () { if (!done) { done = true; offline(); } }, 12000);
+    img.onload = function () { if (done) return; done = true; clearTimeout(t); location.replace(SITE); };
+    img.onerror = function () { if (done) return; done = true; clearTimeout(t); offline(); };
+    img.src = "https://www.thegamesroom.online/brand/dice.svg?ping=" + Date.now();
+  }
+  function offline() {
+    document.getElementById("off").style.display = "block";
+    document.getElementById("retry").focus();
+  }
+  document.getElementById("retry").onclick = go;
+  go();
+</script>
+</body>
+</html>
