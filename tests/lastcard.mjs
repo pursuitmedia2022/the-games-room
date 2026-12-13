@@ -59,7 +59,7 @@ await run("solo", async () => {
   if (await tv.locator(".lc-stand").count()) await once("stand", tv, "tv-hand-over", 100);
   if (await tv.locator(".lc-choose button").count()) { await once("choose", tv, "tv-choose"); await tv.locator(".lc-choose button").nth(rnd(2)).click().catch(() => {}); return; }
   const call = tv.locator(".lc-acts [data-act=call]:not([disabled])");
-  if (await call.count()) { if (rnd(3)) await call.click().catch(() => {}); return; }
+  if (await call.count()) { if (rnd(3)) await call.click({ timeout: 800, force: true }).catch(() => {}); return; }
   const ok = tv.locator(".lc-hc.ok");
   if (await ok.count()) {
     await once("turn", tv, "tv-solo-your-go", 300);
@@ -67,8 +67,8 @@ await run("solo", async () => {
     else await ok.nth(rnd(await ok.count())).click({ timeout: 800 }).catch(() => {});
     return;
   }
-  const keep = tv.locator(".lc-acts [data-act=keep], .lc-acts [data-act=draw]");
-  if (await keep.count()) await keep.first().click({ timeout: 800 }).catch(() => {});
+  const keep = tv.locator("[data-act=keep], [data-act=draw]");
+  if (await keep.count()) await keep.first().click({ timeout: 800, force: true }).catch(() => {});
 });
 
 // Party: TV + three phones (one sideways) and a character.
@@ -97,13 +97,13 @@ await tv.evaluate(() => localStorage.setItem("gamesroom:lc-cpus", "tina"));
 async function phoneTurn(ph, i) {
   const pad = (s) => ph.locator("#pad " + s);
   try {
-    if (await pad(".lc-btn.red").count()) { if (rnd(2)) await pad(".lc-btn.red").click({ timeout: 500 }); return; }
-    if (await pad(".lc-btn.gold:not([disabled])").count()) { await once("pcall" + i, ph, `phone-${i}-last-card`); if (rnd(4)) await pad(".lc-btn.gold").click({ timeout: 500 }); return; }
+    if (await pad(".lc-pcatch").count()) { if (rnd(2)) await pad(".lc-pcatch").click({ timeout: 500 }); return; }
+    if (await pad(".lc-dome:not([disabled])").count()) { await once("pcall" + i, ph, `phone-${i}-last-card`); if (rnd(4)) await pad(".lc-dome").click({ timeout: 500, force: true }); return; }
     if (await pad(".lc-pcols .lc-colbtn").count()) { await once("pcol", ph, "phone-colour"); await pad(".lc-pcols .lc-colbtn").nth(rnd(4)).click({ timeout: 500 }); return; }
     if (await pad(".lc-ptgts button").count()) { await once("ptgt", ph, "phone-swap"); await pad(".lc-ptgts button").first().click({ timeout: 500 }); return; }
     const ok = pad(".lc-phc.ok");
     if (await ok.count()) { await once("pturn" + i, ph, `phone-${i}-your-go`); await ok.nth(rnd(await ok.count())).click({ timeout: 500 }); return; }
-    const d = pad(".lc-pbtns .lc-btn.line");
+    const d = pad(".lc-grab.glow");
     if (await d.count()) await d.first().click({ timeout: 500 });
     else await once("pwait" + i, ph, `phone-${i}-waiting`);
   } catch {}

@@ -111,13 +111,31 @@ function table(ui, seats, party) {
   const stage = h("div", { class: "lc-stage" });
   const wrap = h("div", { class: "lc-wrap" }, stage);
   const seatsEl = h("div", { class: "lc-seats" });
+  const seatsB = h("div", { class: "lc-seats lc-seatsb" });
   const piles = h("div", { class: "lc-piles" });
   const side = h("div", { class: "lc-side" });
   const say = h("div", { class: "lc-say", "aria-live": "polite" });
   const bottom = h("div", { class: "lc-bottom" });
   const overlay = h("div", { class: "lc-ov" });
   const fly = h("div", { class: "lc-fly" });
-  stage.append(seatsEl, piles, side, say, bottom, fly, overlay);
+  stage.append(seatsEl, seatsB, piles, side, say, bottom, fly, overlay);
+  // Kevin 2026-12-13 picked the paint splat: a new colour splats out from the pile, then tints the felt
+  const bg = h("div", { class: "lc-bg" }), tint = h("div", { class: "lc-tint" }); bg.append(tint); wrap.prepend(bg);
+  let lastCol = "";
+  const splash = (col) => {
+    if (col === lastCol) return; const first = !lastCol; lastCol = col;
+    const top = piles.querySelector(".lc-topc"), w = wrap.getBoundingClientRect(), r = top ? top.getBoundingClientRect() : w;
+    const x = r.left + r.width / 2 - w.left, y = r.top + r.height / 2 - w.top;
+    const n = parseInt(col.slice(1), 16), dark = `rgb(${[16, 8, 0].map((s) => Math.round(((n >> s) & 255) * 0.2)).join(",")})`;
+    tint.style.background = `radial-gradient(circle at ${x}px ${y}px, ${col}55 0, ${dark} 55%, #071a11 100%)`;
+    if (first) return;
+    let p = "", drops = ""; const k = 26, sd = Math.random() * 9;
+    for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2, rr = (i % 2 ? 0.55 : 0.85) + Math.sin(i * 7.3 + sd) * 0.12; p += `${450 + Math.cos(a) * 420 * rr},${450 + Math.sin(a) * 420 * rr} `; }
+    for (let i = 0; i < 9; i++) { const a = i * 0.7 + sd, d = 330 + (i % 3) * 50; drops += `<circle cx="${450 + Math.cos(a) * d}" cy="${450 + Math.sin(a) * d}" r="${18 + (i % 4) * 9}" fill="${col}"/>`; }
+    const s = h("div", { class: "lc-splat" }); s.style.left = x + "px"; s.style.top = y + "px";
+    s.innerHTML = `<svg viewBox="0 0 900 900" width="900" height="900" aria-hidden="true"><polygon points="${p}" fill="${col}" stroke="#111" stroke-width="10" stroke-linejoin="round"/>${drops}</svg>`;
+    bg.append(s); setTimeout(() => s.remove(), 1500);
+  };
   ui.body.replaceChildren(wrap);
   ui.body.classList.add("lc-body");
   // Kevin 2026-12-13: the table fills the whole window under the header (no scrolling), and on wide screens the
@@ -140,7 +158,7 @@ function table(ui, seats, party) {
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   window.addEventListener("resize", fit);
   setTimeout(fit, 300);
-  return { stage, wrap, seatsEl, piles, side, say, bottom, overlay, fly, get scale() { return scale; }, get sw() { return sw; },
+  return { stage, wrap, seatsEl, seatsB, piles, side, say, bottom, overlay, fly, get scale() { return scale; }, get sw() { return sw; }, splash,
     stop() { ro.disconnect(); window.removeEventListener("resize", fit); } };
 }
 const portrait = (s, w = 120) => {
@@ -179,16 +197,31 @@ async function playHand(G) {
   /* ---- drawing the table ---- */
   const paintSeats = () => {
     const others = seats.filter((s) => s.kind !== "local");
-    // Kevin 2026-12-13 picked seat plate C: one plate per player holding chip, name, mini cards and count
-    const n = others.length, k = n <= 3 ? 1 : n <= 4 ? .9 : n <= 5 ? .78 : n <= 6 ? .66 : .58;
-    T.seatsEl.style.setProperty("--k", k);
-    T.seatsEl.innerHTML = others.map((s) => {
+    // Kevin 2026-12-13: comic panels; with more than 4 players on phones (no TV hand) they go 4 along the top, the rest
+    // along the bottom. The player whose go it is gets a comic GO! burst on their panel (no separate "Mike's go" line).
+    const split = !seats.some((s) => s.kind === "local") && others.length > 4;
+    const rowMax = split ? 4 : others.length, n = rowMax, k = n <= 3 ? 1 : n <= 4 ? .9 : n <= 5 ? .78 : n <= 6 ? .66 : .58;
+    const seat = (s, j) => {
       const i = seats.indexOf(s), on = i === st.turn && !st.over, c = s.hand.length;
-      return `<div class="lc-seat${on ? " on" : ""}" data-seat="${i}">${portrait(s, 112 * k)}
+      return `<div class="lc-seat${on ? " on" : ""}" data-seat="${i}" data-c="${j % 7}">${portrait(s, 112 * k)}
         <div class="lc-info"><span class="nm">${esc(s.name)}</span><div class="lc-fan" style="height:${66 * k}px">${fanBacks(c, 44 * k)}</div>
         <div class="lc-cnt"><b>${c}</b> ${c === 1 ? "CARD" : "CARDS"}${G.party || G.hands > 1 ? `<i>${s.score} pts</i>` : ""}</div></div>
-        ${c === 1 ? `<div class="lc-onone">${word("LAST CARD!", 34 * k, "#ffe14d", -10)}</div>` : ""}</div>`;
-    }).join("");
+        ${c === 1 ? `<div class="lc-onone">${word("LAST CARD!", 34 * k, "#ffe14d", -10)}</div>` : ""}
+        ${on ? `<div class="lc-gotag"><div class="bg">${burst(150 * k, "#ffd21f", "#ff4a2e", 12)}</div><div class="w">${word("GO!", 46 * k, "#fff", -10)}</div></div>${s.kind === "phone" ? `<div class="lc-stbar"><i></i></div>` : ""}` : ""}</div>`;
+    };
+    T.seatsEl.style.setProperty("--k", k);
+    T.seatsEl.innerHTML = others.slice(0, rowMax).map(seat).join("");
+    T.seatsB.style.setProperty("--k", k);
+    T.seatsB.innerHTML = split ? others.slice(rowMax).map((s, j) => seat(s, j + rowMax)).join("") : "";
+  };
+  // Kevin 2026-12-13: the draw pile is the DRAW button (it was duplicated by a card in the corner). On your go the top
+  // card glows with DRAW!, and after drawing it says KEEP IT! (keep the drawn card instead of playing it).
+  const deckHTML = () => {
+    const me = seats.find((s) => s.kind === "local"), mine = me && st.turn === seats.indexOf(me) && !st.over && !G.choosing;
+    const stack = [4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("");
+    if (!mine) return `<div class="lc-deck">${stack}</div>`;
+    const keep = st.drawn >= 0;
+    return `<button type="button" class="lc-deck lc-deckbtn${keep ? " keep" : ""}" data-act="${keep ? "keep" : "draw"}" aria-label="${keep ? "Keep it" : "Draw a card"}">${stack}<span class="lc-dtop"><span class="w">${keep ? "KEEP<br>IT!" : "DRAW!"}</span></span></button>`;
   };
   const paintPiles = () => {
     const col = isWild(st.top) && !COL[st.colour] ? "#ffd21f" : COL[st.colour][0];
@@ -199,17 +232,18 @@ async function playHand(G) {
       return `<svg class="lc-arc ${side}" width="50" height="120" viewBox="0 0 50 120" overflow="visible" aria-hidden="true"><defs><marker id="lc-ah-${side}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${col}" stroke="#111" stroke-width="1.2"/></marker></defs>
         <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 10" marker-end="url(#lc-ah-${side})"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1s" repeatCount="indefinite"/></path></svg>`; };
     T.piles.innerHTML = `${arc("l")}${arc("r")}
-      <div class="lc-deck">${[4, 3, 2, 1, 0].map((i) => `<div style="position:absolute;left:${-i * 2}px;top:${-i * 3}px">${cardHTML(null, 150, { back: true })}</div>`).join("")}</div>
+      ${deckHTML()}
       <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;
-    T.side.innerHTML = `<div class="lbl">COLOUR</div><div class="lc-colour" style="color:${col}">${icon(st.colour, 54)}<span>${COL[st.colour][2]}</span></div>
-      <div class="lbl" style="margin-top:22px">DIRECTION</div><div class="lc-dir">${st.dir > 0 ? "Clockwise ↻" : "Anticlockwise ↺"}</div>
-      ${G.hands > 1 ? `<div class="lbl" style="margin-top:22px">HAND</div><div class="lc-dir">${G.handNo + 1} of ${G.hands}${seats.some((x) => x.kind === "local") ? ` <span class="lc-mysc">· you ${seats.find((x) => x.kind === "local").score} pts</span>` : ""}</div>` : ""}`;
+    T.splash(col);
+    // Kevin 2026-12-13: comic caption boxes (option 1)
+    T.side.innerHTML = `<div class="lc-cbx tint" style="background:${COL[st.colour] ? COL[st.colour][1] : "#ffe14d"}"><div class="lbl">COLOUR</div><div class="lc-colour" style="color:${col}">${icon(st.colour, 50)}<span>${COL[st.colour][2]}</span></div></div>
+      <div class="lc-cbx w"><div class="lbl">DIRECTION</div><div class="lc-dir">${st.dir > 0 ? "Clockwise ↻" : "Anticlockwise ↺"}</div></div>
+      ${G.hands > 1 ? `<div class="lc-cbx"><div class="lbl">HAND</div><div class="lc-dir">${G.handNo + 1} of ${G.hands}${seats.some((x) => x.kind === "local") ? ` <span class="lc-mysc">· you ${seats.find((x) => x.kind === "local").score} pts</span>` : ""}</div></div>` : ""}`;
   };
   const local = seats.find((s) => s.kind === "local");
   const paintBottom = () => {
-    const cur = seats[st.turn];
     if (!local) {
-      T.bottom.innerHTML = st.over ? "" : `<div class="lc-turnline">${portrait(cur, 92)}<div><div class="lbl">${cur.kind === "phone" ? "PLAYING ON THEIR PHONE" : "THINKING…"}</div><div class="lc-big">${esc(cur.name)}'s go</div></div><div class="lc-tbar"><i></i></div></div>`;
+      T.bottom.innerHTML = "";
       return;
     }
     const mine = st.turn === seats.indexOf(local) && !st.over;
@@ -227,7 +261,7 @@ async function playHand(G) {
     // Kevin 2026-12-13: comic-book style: a burst with YOUR GO! when it's your turn, and the card count as comic lettering
     T.bottom.innerHTML = `<div class="lc-mine${mine ? " go" : ""}">${mine ? `<div class="lc-minebg">${burst(300, "#ffd21f", "#ff4a2e", 14)}</div>` : ""}<div class="lc-minew">${word(mine ? (st.drawn >= 0 ? "PLAY IT OR KEEP IT?" : "YOUR GO!") : "YOU", mine ? (st.drawn >= 0 ? 34 : 52) : 40, "#fff", -6)}</div><div class="lc-minec">${word(`${n} ${n === 1 ? "CARD" : "CARDS"}`, 34, "#ffe14d", -3)}</div></div>
       <div class="lc-hand">${btns.join("")}</div>
-      <div class="lc-acts">${catchBtn}${mine ? `<button type="button" class="lc-grab${st.drawn >= 0 ? " keep" : ""}" data-act="${st.drawn >= 0 ? "keep" : "draw"}"><span class="cd"></span><span class="t">${st.drawn >= 0 ? "KEEP<br>IT!" : "DRAW!"}</span></button>` : ""}<button type="button" class="lc-dome${local.called && n <= 2 ? " called" : ""}" data-act="call" aria-label="Last card!" ${canCall ? "" : "disabled"}><span class="base"></span><span class="top"></span><span class="t">LAST<br>CARD!</span></button></div>`;
+      <div class="lc-acts">${catchBtn}<button type="button" class="lc-dome${local.called && n <= 2 ? " called" : ""}" data-act="call" aria-label="Last card!" ${canCall ? "" : "disabled"}><span class="base"></span><span class="top"></span><span class="t">LAST<br>CARD!</span></button></div>`;
   };
   const pushPhones = () => {
     for (const s of seats) {
@@ -240,11 +274,11 @@ async function playHand(G) {
     }
   };
   const paint = () => { paintSeats(); paintPiles(); paintBottom(); pushPhones(); };
-  const focusHand = () => { const b = T.bottom.querySelector(".lc-hc.ok") || T.bottom.querySelector("[data-act=draw],[data-act=keep]"); b && b.focus({ preventScroll: true }); };
+  const focusHand = () => { const b = T.bottom.querySelector(".lc-hc.ok") || T.piles.querySelector("[data-act=draw],[data-act=keep]"); b && b.focus({ preventScroll: true }); };
 
   /* ---- input from the TV player ---- */
   const onClick = async (e) => {
-    const b = e.target.closest("button"); if (!b || !T.bottom.contains(b)) return;
+    const b = e.target.closest("button"); if (!b || !(T.bottom.contains(b) || T.piles.contains(b))) return;
     if (b.dataset.act === "call") return callLast(local);
     if (b.dataset.act === "catch") return doCatch(local);
     if (!pendingLocal || seats[st.turn] !== local) return;
@@ -260,7 +294,7 @@ async function playHand(G) {
       pendingLocal && pendingLocal(act);
     }
   };
-  T.bottom.onclick = onClick;
+  T.bottom.onclick = onClick; T.piles.onclick = onClick;
   const chooseColour = () => new Promise((res) => {
     const box = h("div", { class: "lc-choose" }, h("div", { class: "lbl" }, "PICK THE NEW COLOUR"),
       h("div", { class: "lc-cols" }, COLOURS.map((c) => { const b = h("button", { type: "button", class: "lc-colbtn", style: { background: COL[c][0] }, onclick: () => { box.remove(); res(c); } }); b.innerHTML = icon(c, 90) + `<span class="lc-kw" style="font-size:34px;color:#fff;-webkit-text-stroke:5px #111">${COL[c][2]}</span>`; return b; })));
@@ -307,7 +341,7 @@ async function playHand(G) {
     if (P.room && !P.online().some((x) => x.pid === s.id)) { await nap(900); return cpuMove(s, seats, st, next); }
     return new Promise((res) => {
       let fin = false;
-      const bar = T.bottom.querySelector(".lc-tbar i");
+      const bar = T.stage.querySelector(".lc-seat.on .lc-stbar i");
       const t = life.track(countdown(TURN_MS, (l) => { if (bar) bar.style.width = (l / TURN_MS) * 100 + "%"; }, () => done(st.drawn >= 0 ? { type: "keep" } : { type: "draw", timeout: true })));
       phoneAct = (a) => done(a);
       window.addEventListener("gamesroom:leave", () => done({ type: "draw" }), { once: true });
@@ -392,7 +426,7 @@ async function playHand(G) {
   async function doPlay(s, act) {
     const card = s.hand[act.i];
     if (!card || !canPlay(card, st.top, st.colour)) return false;
-    const srcEl = s.kind === "local" ? T.bottom.querySelector(`.lc-hc[data-i="${act.i}"]`) : T.seatsEl.querySelector(`[data-seat="${seats.indexOf(s)}"] .lc-fan`) || T.bottom.querySelector(".lc-turnline");
+    const srcEl = s.kind === "local" ? T.bottom.querySelector(`.lc-hc[data-i="${act.i}"]`) : T.stage.querySelector(`[data-seat="${seats.indexOf(s)}"] .lc-fan`);
     s.hand.splice(act.i, 1);
     st.drawn = -1;
     paintSeats(); if (s.kind === "local") paintBottom();
