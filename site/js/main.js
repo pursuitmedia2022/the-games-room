@@ -328,7 +328,7 @@ function fullscreenButton() {
   const b = h("button", { class: "icon-btn fs-btn", type: "button" });
   const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   const paint = () => { const on = isOn(); b.innerHTML = (on ? ICON_OFF : ICON_ON) + `<span class="lbl">${on ? "Exit full screen" : "Full screen"}</span>`; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
-  if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
+  if (!req || /TheGamesRoomTV|Web0S|webOS/.test(navigator.userAgent)) { b.hidden = true; return b; }
   b.addEventListener("click", () => {
     if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     else Promise.resolve(req.call(el)).catch(() => {});

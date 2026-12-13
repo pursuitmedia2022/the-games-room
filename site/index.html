@@ -8,7 +8,18 @@
     // TV mode, the same way The Collection does it: the TV app adds "TheGamesRoomTV" to its user agent
     // (or add ?tv=1 to test in a browser). The page lays out 1600px wide and the TV scales it to fit the screen.
     (function () {
-      var tv = /TheGamesRoomTV|TheCollectionTV/i.test(navigator.userAgent);
+      var tv = /TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(navigator.userAgent);
+      // LG webOS remotes can send arrow presses with key "Unidentified" (only keyCode 37-40 is reliable), so the
+      // menus and games never saw left/right. Re-send those presses with the proper key name.
+      if (/Web0S|webOS/i.test(navigator.userAgent)) {
+        var ARROWS = { 37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown" };
+        window.addEventListener("keydown", function (e) {
+          var k = ARROWS[e.keyCode || e.which];
+          if (!k || e.key === k || !e.isTrusted) return;
+          e.stopImmediatePropagation(); e.preventDefault();
+          (e.target || document).dispatchEvent(new KeyboardEvent("keydown", { key: k, code: k, bubbles: true, cancelable: true, composed: true }));
+        }, true);
+      }
       try {
         var q = new URLSearchParams(location.search);
         if (q.get("tv") === "1") { tv = true; localStorage.setItem("grTV", "1"); }
