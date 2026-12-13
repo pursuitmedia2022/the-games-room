@@ -102,14 +102,19 @@ scenes["holdem-a"] = () => tv("HOLD'EM", "A · Table printed on the felt", `
      <div class="hc">${p.out ? "" : back("tiny") + back("tiny")}</div>
      <div class="ac"><i>${p.note}</i>${p.bet ? stack(p.bet) : ""}</div>
      ${i === 3 ? `<div class="dbtn">D</div>` : ""}</div>`).join("")}
-  ${say("dealer", "Pair of nines on the board. Somebody's smiling.", "left:800px;top:612px;transform:translate(-50%,-50%);max-width:700px").replace('class="av"', 'class="av" style="width:84px;height:96px"')}
+  <div class="bub up" style="left:310px;top:190px">I smell chips.</div>
+  <div class="bub dn" style="left:1050px;top:716px"><b>Kevin</b> is thinking… 80 to call</div>
   <div class="hud" style="bottom:22px"><span>Blinds 10 / 20</span><span>Hand 4</span></div>`,
   `.oval{position:absolute;left:190px;top:188px;width:1220px;height:530px;border-radius:265px;border:3px solid #c9a466;box-shadow:0 0 0 1px rgba(201,164,102,.25),inset 0 0 80px rgba(0,0,0,.25)}
    .oval .in{position:absolute;inset:20px;border-radius:245px;border:1.5px dashed rgba(226,192,127,.45)}
    .oval .print{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-weight:700;letter-spacing:.6em;font-size:18px;color:rgba(226,192,127,.22)}
    .mid{position:absolute;left:800px;top:400px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px}
    .slot.lgs{width:124px}.pot{display:flex;align-items:center;gap:14px}.pot .stack b{font-size:24px}
-   .say p{font-size:24px}.say p small{font-size:30px}
+   .bub{position:absolute;transform:translate(-50%,0);padding:10px 18px;border-radius:16px;background:#f6efd9;color:#1d1d22;font-weight:700;font-size:19px;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+   .bub:after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
+   .bub.up{margin-top:16px}.bub.up:after{top:-17px;border-bottom-color:#f6efd9}
+   .bub.dn{transform:translate(-50%,-100%);margin-top:-14px;background:rgba(0,0,0,.55);color:#f3e3bd;border:2px solid #c9a466;font-weight:600}.bub.dn:after{bottom:-19px;border-top-color:#c9a466}
+   .bub.dn b{color:#fff}
    .tile2{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;height:80px;padding:0 18px 0 10px;border:2px solid #c9a466;border-radius:44px;background:rgba(0,0,0,.32);white-space:nowrap}
    .tile2 .nm b{display:block;font-size:20px}.tile2 .nm span{font-size:15px;color:#e2c07f;font-weight:700}
    .tile2 .hc{display:flex;gap:3px;padding-left:6px}
@@ -268,10 +273,10 @@ const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 +
     g += `<ellipse cx="30" cy="${y - t}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="30" cy="${y - t}" rx="${rx - 3}" ry="${ry - 1.5}" fill="none" stroke="${edge}" stroke-width="3.4" stroke-dasharray="5 6"/><ellipse cx="30" cy="${y - t}" rx="${rx * .62}" ry="${ry * .62}" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>`;
     if (i === vals.length - 1) g += `<text x="30" y="${y - t + 3.6}" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="10" fill="${edge}" transform="translate(30 ${y - t}) scale(1 .62) translate(-30 ${-(y - t)})">${v}</text>`; });
   return `<span class="pile"><svg width="60" height="${H}" viewBox="0 0 60 ${H}"><ellipse cx="30" cy="${H - ry + 2}" rx="${rx + 3}" ry="${ry + 1}" fill="rgba(0,0,0,.35)"/>${g}</svg>${label ? `<b>${label}</b>` : ""}</span>`; };
-scenes["craps-c"] = () => tv("CRAPS", "C · 3D table, dice hit the back wall", `
+scenes["craps-c"] = () => tv("CRAPS", ({ 1: "Back wall 1 · Padded felt", 2: "Back wall 2 · Diamond bumpers", 3: "Back wall 3 · Low gold-name rail", 4: "Back wall 4 · No wall, glowing edge" })[q.get("w")] || "C · 3D table, dice hit the back wall", `
   <div class="persp"><div class="tbl">
-    <div class="wall"></div>
-    <div class="fl">
+    <div class="wall w${q.get("w") || 0}">${q.get("w") === "3" ? "<span>THE GAMES ROOM</span>" : ""}</div>
+    <div class="fl ${q.get("w") === "4" ? "glowback" : ""}">
       <div class="nums">${[4, 5, 6, 8, 9, 10].map((n) => `<div>${n}</div>`).join("")}</div>
       <div class="zone field">FIELD <small>2 3 4 9 10 11 12</small></div>
       <div class="zone dp">DON'T PASS</div>
@@ -283,7 +288,7 @@ scenes["craps-c"] = () => tv("CRAPS", "C · 3D table, dice hit the back wall", `
   <div class="bet" style="left:1090px;top:700px">${pile([10, 25], "35")}</div>
   <div class="bet" style="left:1130px;top:600px">${pile([10], "10")}</div>
   <div class="bet" style="left:888px;top:432px">${pile([10, 10, 10], "30")}</div>
-  <div class="dice3">${die(5, 70)}${die(2, 70)}</div>
+  ${q.get("w") === "4" ? '<div class="w4spark"></div>' : ""}<div class="dice3">${die(5, 70)}${die(2, 70)}</div>
   <div class="shooterC">${pchip("#1f6fe5", "S").replace('class="pchip"', 'class="pchip" style="width:84px;height:84px"')}<div><span class="lbl">Shooter</span><b>Sam</b><i>Point is 6 · rolling for it</i></div></div>
   ${say("snake", "Seven. Ssssseven out. Ssssorry.", "right:40px;top:96px;max-width:420px")}
   <div class="seatrow">${CP.map((p, i) => `<div class="plate ${i === 1 ? "act" : ""}">${pchip(p.k, p.ic)}<div><b>${p.n}</b><span>${[1150, 940, 1025, 990][i].toLocaleString()}</span></div></div>`).join("")}</div>`,
@@ -295,6 +300,14 @@ scenes["craps-c"] = () => tv("CRAPS", "C · 3D table, dice hit the back wall", `
    .zone small{font-size:22px;letter-spacing:.2em;color:#f2d58e}
    .field{color:#f2d58e}.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.nums>div{border:2px solid rgba(243,234,214,.75);border-radius:14px;display:grid;place-items:center;font-size:44px}
    .dp{font-size:28px}
+   .wall.w1{height:130px;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.45) 0 3px,transparent 4px) 0 0/56px 42px,linear-gradient(#0b4429,#1a7347 85%,#2a9a62);border-top:3px solid #c9a466;border-bottom:6px solid #e2c07f;box-shadow:inset 0 16px 20px rgba(0,0,0,.5)}
+   .wall.w2{height:120px;background:conic-gradient(from 45deg at 50% 50%,#2a1d0c 0 25%,#6e5326 0 50%,#3b2a12 0 75%,#a9874a 0 100%) 0 0/28px 28px;border-top:3px solid #c9a466;border-bottom:6px solid #e2c07f;box-shadow:inset 0 16px 20px rgba(0,0,0,.55)}
+   .wall.w3{height:90px;background:linear-gradient(#070708,#1d1d21);border-top:2px solid #c9a466;border-bottom:5px solid #e2c07f;display:flex;align-items:center;justify-content:center}
+   .wall.w3 span{transform:scaleY(-1);font-weight:700;letter-spacing:.7em;font-size:30px;color:#e2c07f;text-shadow:0 0 8px rgba(226,192,127,.5)}
+   .wall.w4{display:none}
+   .fl.glowback{box-shadow:inset 0 0 0 20px rgba(0,0,0,.18),inset 0 0 0 24px #c9a466,0 -6px 24px rgba(243,220,168,.75),0 30px 50px rgba(0,0,0,.55)}
+   .fl.glowback:before{content:"";position:absolute;left:30px;right:30px;top:-4px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,#f3dca8 20%,#fff6dc 50%,#f3dca8 80%,transparent);box-shadow:0 0 24px 6px rgba(243,220,168,.6)}
+   .w4spark{position:absolute;left:1095px;top:300px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95),rgba(243,220,168,.4) 40%,transparent 70%)}
    .pk{position:absolute;left:740px;top:350px;transform:scale(.75)}
    .bet{position:absolute;transform:translate(-50%,-100%)}.pile{display:flex;flex-direction:column;align-items:center}.pile svg{display:block;transform:scale(1.3);transform-origin:50% 100%;margin-top:10px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
    .pile b{font-size:15px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 4px rgba(0,0,0,.8);margin-top:-2px}
