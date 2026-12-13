@@ -8,7 +8,7 @@ import { cardHTML, icon, word, burst, COL, COLOURS, isWild } from "../lib/lastca
 let lastTurn = "";
 const cardW = () => {
   const land = innerWidth > innerHeight;
-  return Math.round(land ? Math.min(92, innerHeight * 0.24) : Math.min(96, (innerWidth - 40) / 4.3));
+  return Math.round(land ? Math.min(92, innerHeight * 0.24) : Math.min(118, (innerWidth - 40) / 3.2));
 };
 const html = (s, cls = "") => { const el = h("div", { class: cls }); el.innerHTML = s; return el; };
 
@@ -55,6 +55,7 @@ function hand(m, ctx) {
   deckBtn.innerHTML = `<span class="cd"></span>${m.turn ? `<span class="t">${m.drawn >= 0 ? "KEEP<br>IT!" : "DRAW!"}</span>` : ""}`;
   const topCard = html(cardHTML(m.top, Math.round(w * (land ? 0.62 : 0.8)), { paint: isWild(m.top) ? m.colour : null }), "lc-ptopcard");
   const colBox = html(`<div class="lbl">COLOUR</div><div class="lc-colour" style="color:${COL[m.colour][0]}">${icon(m.colour, land ? 22 : 28)}${COL[m.colour][2]}</div>`, "lc-cbx lc-pcbx");
+  colBox.style.background = COL[m.colour][1];
   const dome = h("button", { type: "button", class: "lc-dome" + (m.called ? " called" : ""), "aria-label": "Last card!", disabled: !m.call, onclick: () => { feel.good(); ctx.send({ t: "lcl" }); } });
   dome.innerHTML = `<span class="base"></span><span class="top"></span><span class="t">LAST<br>CARD!</span>`;
   const catchBtn = m.catchName ? h("button", { type: "button", class: "lc-pcatch", onclick: () => { feel.buzz(); ctx.send({ t: "lcc" }); } }, `CATCH ${m.catchName.toUpperCase()}!`) : null;
@@ -69,7 +70,10 @@ function hand(m, ctx) {
     h("div", { class: "lc-ptop" }, status, others),
     catchBtn,
     h("div", { class: "lc-ptable" }, h("div", { class: "lc-pdeck" }, deckBtn), h("div", { class: "lc-ppile" }, topCard, colBox), h("div", { class: "lc-pdome" }, dome)),
-    h("div", { class: "lc-phand" }, cards)));
+    h("div", { class: "lc-phand row", style: { "--cw": w + "px" } }, cards)));
+  // one overlapping row you swipe sideways (Kevin 2026-12-13): bring the first playable card into view
+  const first = cards.find((b) => b.classList.contains("ok"));
+  if (first) requestAnimationFrame(() => first.scrollIntoView({ inline: "center", block: "nearest" }));
 }
 const SEATC = ["#ff4a2e", "#1fa8ff", "#6fd12a", "#ffb31f", "#9b5cff", "#ffd21f", "#ff5fa8"];
 const dark = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.2).toString(16).padStart(2, "0")).join("");

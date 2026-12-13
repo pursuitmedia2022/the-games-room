@@ -59,7 +59,7 @@ await run("solo", async () => {
   if (await tv.locator(".lc-stand").count()) await once("stand", tv, "tv-hand-over", 100);
   if (await tv.locator(".lc-choose button").count()) { await once("choose", tv, "tv-choose"); await tv.locator(".lc-choose button").nth(rnd(2)).click().catch(() => {}); return; }
   const call = tv.locator(".lc-acts [data-act=call]:not([disabled])");
-  if (await call.count()) { if (rnd(3)) await call.click().catch(() => {}); return; }
+  if (await call.count()) { if (rnd(3)) await call.click({ timeout: 800, force: true }).catch(() => {}); return; }
   const ok = tv.locator(".lc-hc.ok");
   if (await ok.count()) {
     await once("turn", tv, "tv-solo-your-go", 300);
