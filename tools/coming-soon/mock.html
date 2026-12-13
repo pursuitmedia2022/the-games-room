@@ -103,47 +103,47 @@ const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 +
   return `<span class="pile"><svg width="60" height="${H}" viewBox="0 0 60 ${H}"><ellipse cx="30" cy="${H - ry + 2}" rx="${rx + 3}" ry="${ry + 1}" fill="rgba(0,0,0,.35)"/>${g}</svg>${label ? `<b>${label}</b>` : ""}</span>`; };
 // Hold'em A v3 (Kevin 2026-12-13): logo printed on the felt, dealer bay in the oval, bottom rail for your buttons. ?r=A|B|C
 const DICE = `<svg viewBox="0 0 64 60" fill="none"><g stroke="#d4b07a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="42" cy="20" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="50" cy="28" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="14" cy="30" r="2.6"/><circle cx="30" cy="46" r="2.6"/><circle cx="22" cy="38" r="2.6"/></g></g></g></svg>`;
-const OX = 190, OY = 176, OW = 1220, OH = 446, R = OH / 2;
+const OX = 190, OY = 168, OW = 1220, OH = 456, R = OH / 2;
 const ovalPath = (inset = 0) => { const x0 = OX + inset, x1 = OX + OW - inset, y0 = OY + inset, y1 = OY + OH - inset, r = R - inset;
-  const bw = 150 - inset * .4, bh = 92 - inset * .9, cx = 800, sh = 34; // dealer bay: a soft bump up out of the top edge
-  return `M${x0 + r} ${y0} H${cx - bw - sh} C${cx - bw} ${y0} ${cx - bw} ${y0 - bh} ${cx} ${y0 - bh} C${cx + bw} ${y0 - bh} ${cx + bw} ${y0} ${cx + bw + sh} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
+  const bw = 150 + inset * .5, bh = 78 + inset, cx = 800, sh = 34; // dealer bay: the edge curves down and round under the dealer
+  return `M${x0 + r} ${y0} H${cx - bw - sh} C${cx - bw} ${y0} ${cx - bw} ${y0 + bh} ${cx} ${y0 + bh} C${cx + bw} ${y0 + bh} ${cx + bw} ${y0} ${cx + bw + sh} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
 const RAILS = {
-  A: () => `<div class="hrail ra"><div class="hr-l"><span class="lbl">Your hand</span><div class="row">${card(C(9, "♥"), { size: "sm" })}${card(C(10, "♣"), { size: "sm" })}</div><div class="hr-tx"><b>Three 9s</b><span>Chips 1,210</span></div></div>
+  A: () => `<div class="hrail ra"><div class="hr-l"><div class="hr-tx"><span>Your go</span><b>80 to call</b></div></div>
      <div class="hr-c"><span class="mq rb">Fold</span><span class="mq rb">Call 80</span><span class="mq rb">Raise</span><span class="mq rb">All in</span></div>
      <div class="hr-r"><div class="tline"><i></i></div><b>18</b></div></div>`,
-  B: () => `<div class="hrail rb2"><div class="hr-l"><div class="row">${card(C(9, "♥"), { size: "sm" })}${card(C(10, "♣"), { size: "sm" })}</div><div class="hr-tx"><b>Three 9s</b><span>Chips 1,210</span></div></div>
+  B: () => `<div class="hrail rb2"><div class="hr-l"><div class="hr-tx"><span>Your go</span><b>80 to call</b></div></div>
      <div class="hr-c">${[["Fold", "#c8102e"], ["Call 80", "#2a8a4a"], ["Raise", "#1d5fbf"], ["All in", "#141416"]].map(([t, c]) => `<span class="cbtn" style="--c:${c}"><i>${t}</i></span>`).join("")}</div>
-     <div class="hr-r"><span class="lbl">To call</span><b>80</b></div></div>`,
-  C: () => `<div class="hrail rc"><div class="hr-l"><div class="row">${card(C(9, "♥"), { size: "sm" })}${card(C(10, "♣"), { size: "sm" })}</div><div class="hr-tx"><b>Three 9s</b><span>Chips 1,210</span></div></div>
+     <div class="hr-r"><div class="tline"><i></i></div><b>18</b></div></div>`,
+  C: () => `<div class="hrail rc"><div class="hr-l"><div class="hr-tx"><span>Your go</span><b>80 to call</b></div></div>
      <div class="hr-c"><span class="mq rb">Fold</span><span class="mq rb">Call 80</span>
-       <div class="raisebox"><span class="lbl">Raise to</span><div class="sl"><i></i><b></b></div><span class="rv">320</span><span class="mq rb on">Raise</span></div></div>
-     <div class="hr-r"><span class="mq rb">All in</span></div></div>`,
+       <div class="raisebox"><span class="lbl">Raise to</span><div class="sl"><i></i><b></b></div><span class="rv">320</span><span class="mq rb on">Raise</span></div>
+     <span class="mq rb">All in</span></div><div class="hr-r"><div class="tline"><i></i></div><b>18</b></div></div>`,
 };
 scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); return tv("HOLD'EM", { A: "Rail A · Felt rail, gold pills", B: "Rail B · Poker-chip buttons", C: "Rail C · Raise slider in the rail" }[R2], `
   <svg class="tbl2" viewBox="0 0 1600 900"><path d="${ovalPath(0)}" fill="rgba(0,0,0,.07)" stroke="#c9a466" stroke-width="3"/><path d="${ovalPath(20)}" fill="none" stroke="rgba(226,192,127,.45)" stroke-width="1.5" stroke-dasharray="6 6"/>
-    <path d="M${800 - 150} ${OY} C${800 - 116} ${OY} ${800 - 116} ${OY - 92} 800 ${OY - 92} C${800 + 116} ${OY - 92} ${800 + 116} ${OY} ${800 + 150} ${OY} Z" fill="rgba(0,0,0,.16)"/></svg>
+</svg>
   <div class="dealer3">${av("dealer")}</div><div class="shoe3"></div>
-  <div class="bub lf" style="left:880px;top:196px">Here comes the turn.</div>
+  <div class="bub lf" style="left:880px;top:164px">Here comes the turn.</div>
   <div class="logoprint"><span class="d">${DICE}</span><span class="w"><i>THE</i> GAMES ROOM</span></div>
-  ${[[0, 420, 280], [2, 1180, 280], [4, 420, 560]].map(([i, x, y]) => `<div class="tb" style="left:${x}px;top:${y}px">${pile(H_PLAYERS[i].bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${H_PLAYERS[i].bet}</b></div>`).join("")}
+  ${[[0, 420, 280], [2, 1180, 280], [4, 400, 470]].map(([i, x, y]) => `<div class="tb" style="left:${x}px;top:${y}px">${pile(H_PLAYERS[i].bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${H_PLAYERS[i].bet}</b></div>`).join("")}
   <div class="mid3">
-    <div class="pot"><span class="lbl">Pot</span>${pile([100, 100, 50, 50, 25, 10])}<b class="pv">340</b></div>
+    <div class="pot"><span class="lbl">Pot</span><b class="pv">340</b></div>
     <div class="row">${board.map((c) => card(c)).join("")}<span class="slot"></span><span class="slot"></span></div>
   </div>
   ${H_PLAYERS.map((p, i) => `<div class="tile2 s${i} ${p.act ? "act" : ""} ${p.out ? "out" : ""}">
      ${pAv(p, 52)}<div class="nm"><b>${p.n}</b><span>${p.st.toLocaleString()}</span></div>
-     <div class="hc">${p.out ? "" : back("tiny") + back("tiny")}</div>
-     <div class="ac"><i>${p.note.replace(/ \d+$/, "")}</i></div>
+     <div class="hc">${p.out ? "" : i === 3 ? card(C(9, "♥"), { size: "tiny up" }) + card(C(10, "♣"), { size: "tiny up" }) : back("tiny") + back("tiny")}</div>
+     <div class="ac"><i>${i === 3 ? "Three 9s" : p.note.replace(/ \d+$/, "")}</i></div>
      ${i === 3 ? `<div class="dbtn">D</div>` : ""}</div>`).join("")}
   <div class="bub up" style="left:330px;top:172px">I smell chips.</div>
   ${RAILS[R2]()}`,
   `.tbl2{position:absolute;inset:0;width:1600px;height:900px}
-   .dealer3{position:absolute;left:800px;top:70px;transform:translateX(-50%);width:118px;height:134px}.dealer3 .av{width:100%;height:100%}
-   .shoe3{position:absolute;left:690px;top:122px;width:50px;height:34px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -15px 0 0 #8e1022;transform:rotate(-8deg)}
-   .logoprint{position:absolute;left:800px;top:556px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;opacity:.5}
-   .logoprint .d{width:46px;height:43px}.logoprint .d svg{width:100%;height:100%}
-   .logoprint .w{font-weight:800;letter-spacing:.36em;font-size:24px;color:#d4b07a}.logoprint .w i{font-style:normal;font-weight:300;color:#f3ead6}
-   .mid3{position:absolute;left:800px;top:378px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+   .dealer3{position:absolute;left:800px;top:96px;transform:translateX(-50%);width:118px;height:134px}.dealer3 .av{width:100%;height:100%}
+   .shoe3{position:absolute;left:676px;top:150px;width:50px;height:34px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -15px 0 0 #8e1022;transform:rotate(-8deg)}
+   .logoprint{position:absolute;left:800px;top:560px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:20px;opacity:.55}
+   .logoprint .d{width:70px;height:66px}.logoprint .d svg{width:100%;height:100%}
+   .logoprint .w{font-weight:800;letter-spacing:.32em;font-size:34px;color:#d4b07a}.logoprint .w i{font-style:normal;font-weight:300;color:#f3ead6}
+   .mid3{position:absolute;left:800px;top:388px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
    .mid3 .slot{width:96px}.pot{display:flex;align-items:center;gap:14px}.pot .pv{font-size:26px;color:#f3e3bd}
    .tb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px}.tb>b{font-size:22px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 6px rgba(0,0,0,.7)}
    .bub{position:absolute;transform:translate(-50%,0);padding:9px 16px;border-radius:16px;background:#f6efd9;color:#1d1d22;font-weight:700;font-size:18px;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.45)}
@@ -152,7 +152,7 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
    .bub.lf{transform:none}.bub.lf:after{left:-17px;top:50%;margin:-9px 0 0;border-right-color:#f6efd9}
    .tile2{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;height:72px;padding:0 16px 0 9px;border:2px solid #c9a466;border-radius:40px;background:rgba(0,0,0,.32);white-space:nowrap}
    .tile2 .nm b{display:block;font-size:19px}.tile2 .nm span{font-size:14px;color:#e2c07f;font-weight:700}
-   .tile2 .hc{display:flex;gap:3px;padding-left:4px}.tile2 .pc.tiny{--cw:40px}
+   .tile2 .hc{display:flex;gap:3px;padding-left:4px}.tile2 .pc.tiny{--cw:40px}.tile2 .pc.tiny.up{--cw:50px;margin:-14px 0}
    .tile2 .ac{display:flex;align-items:center;padding-left:12px;border-left:1px solid rgba(201,164,102,.4);height:44px;min-width:64px}
    .tile2 .ac i{font-size:15px;color:#e2c07f;font-weight:700;font-style:normal}
    .tile2.act{box-shadow:0 0 0 3px #f3dca8,0 0 28px rgba(243,220,168,.55)}.tile2.out{opacity:.4}
@@ -160,8 +160,8 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
    .s0{left:330px;top:128px}.s2{left:1270px;top:128px}.s1{left:1310px;top:680px}.s3{left:800px;top:680px}.s4{left:290px;top:680px}
    .hrail{position:absolute;left:0;right:0;bottom:0;height:130px;display:flex;align-items:center;gap:30px;padding:0 44px;background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.66)),#0b3a24;box-shadow:inset 0 2px 0 #dcbd7a}
    .hrail .hr-l{display:flex;align-items:center;gap:14px;flex:1}.hrail .hr-l .row{gap:6px}.hrail .pc.sm{--cw:62px}
-   .hr-tx b{display:block;font-size:20px}.hr-tx span{font-size:14px;color:#e2c07f;font-weight:700;letter-spacing:.08em}
-   .hr-c{display:flex;gap:16px;align-items:center}.hr-r{flex:1;display:flex;justify-content:flex-end;align-items:center;gap:14px}
+   .hr-tx{white-space:nowrap}.hr-tx b{display:block;font-size:30px;color:#f3e3bd}.hr-tx span{font-size:14px;color:#e2c07f;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+   .hr-c{display:flex;gap:16px;align-items:center;margin-left:auto}.hr-r{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-left:10px}
    .mq.rb{height:58px;padding:0 34px;font-size:18px}
    .tline{width:120px;height:4px;background:rgba(220,189,122,.25);border-radius:2px}.tline i{display:block;width:55%;height:100%;background:#dcbd7a;border-radius:2px}
    .hr-r b{font-size:40px;color:#f3e3bd}
