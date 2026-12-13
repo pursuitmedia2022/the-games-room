@@ -89,6 +89,14 @@ const H_PLAYERS = [
   { k: "#1f6fe5", ic: "S", n: "Sam", st: 890, bet: 20, note: "Big blind 20" },
 ];
 const board = [C(12, "♥"), C(9, "♠"), C(9, "♦")];
+// Seats round the oval (Kevin 2026-12-13, Monopoly Poker style): avatar on the table edge, compact plate, move badge; cards + bet on the felt.
+const SEATS = [
+  { i: 0, x: 300, y: 250, tx: 445, ty: 345, cards: 1, bet: 80, badge: "RAISE" },
+  { i: 2, x: 1300, y: 250, tx: 1155, ty: 345, cards: 1, bet: 80, badge: "CALL", flip: 1 },
+  { i: 4, x: 300, y: 610, tx: 445, ty: 525, cards: 1, bet: 20, badge: "BB" },
+  { i: 1, x: 1300, y: 610, tx: 1155, ty: 525, badge: "FOLD", flip: 1 },
+  { i: 3, x: 690, y: 690, badge: "" },
+];
 const pAv = (p, sz = 54) => p.id ? `<span class="av" style="width:${sz}px;height:${sz}px"><span style="display:block;width:100%;height:100%;transform:scale(1.3)">${CAST[p.id].svg}</span></span>` : pchip(p.k, p.ic);
 // A stack of flat chips seen at the table's angle (drawn in screen space so it never stretches). vals = chip values, bottom first.
 const CHIPC = { 5: "#d4b07a", 10: "#c8102e", 25: "#2a8a4a", 50: "#1d5fbf", 100: "#141416", 500: "#6b2fa0" };
@@ -123,25 +131,26 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
 </svg>
   <div class="dealer3">${av("dealer")}</div><div class="shoe3"></div>
   <div class="bub lf" style="left:866px;top:222px">Here comes the turn.</div>
-  ${[[0, 420, 320], [2, 1180, 320], [4, 420, 560]].map(([i, x, y]) => `<div class="tb" style="left:${x}px;top:${y}px">${pile(H_PLAYERS[i].bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${H_PLAYERS[i].bet}</b></div>`).join("")}
+  ${SEATS.filter((z) => z.cards || z.bet).map((z) => `<div class="tb3" style="left:${z.tx}px;top:${z.ty}px;flex-direction:${z.flip ? "row-reverse" : "row"}">${z.cards ? `<span class="cb">${back("mini")}${back("mini")}</span>` : ""}${z.bet ? `<span class="bt">${pile(z.bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${z.bet}</b></span>` : ""}</div>`).join("")}
   <div class="mid3">
     <div class="pot"><span class="lbl">Pot</span><b class="pv">340</b></div>
     <div class="row">${board.map((c) => card(c)).join("")}<span class="slot"></span><span class="slot"></span></div>
     <div class="logoprint"><span class="d">${DICE}</span><span class="w"><i>THE</i> GAMES ROOM</span></div>
   </div>
-  ${H_PLAYERS.map((p, i) => `<div class="tile2 s${i} ${p.act ? "act" : ""} ${p.out ? "out" : ""}">
-     ${pAv(p, 52)}<div class="nm"><b>${p.n}</b><span>${p.st.toLocaleString()}</span></div>
-     <div class="hc">${p.out ? "" : i === 3 ? card(C(9, "♥"), { size: "tiny up" }) + card(C(10, "♣"), { size: "tiny up" }) : back("tiny") + back("tiny")}</div>
-     <div class="ac"><i>${i === 3 ? "Three 9s" : p.note.replace(/ \d+$/, "")}</i></div>
-     ${i === 3 ? `<div class="dbtn">D</div>` : ""}</div>`).join("")}
-  <div class="bub up" style="left:330px;top:206px">I smell chips.</div>
+  ${SEATS.map((z) => { const p = H_PLAYERS[z.i]; return `<div class="seat3 ${p.act ? "act" : ""} ${p.out ? "out" : ""}" style="left:${z.x}px;top:${z.y}px">
+     <div class="ring">${p.id ? `<span class="av"><span>${CAST[p.id].svg}</span></span>` : `<span class="pc3">${pchip(p.k, p.ic)}</span>`}</div>
+     ${z.badge ? `<span class="mv ${z.badge.toLowerCase().replace(/ /g, "")}">${z.badge}</span>` : ""}
+     <div class="plate3"><b>${p.n}</b><span>${p.st.toLocaleString()}</span></div>
+     ${z.i === 3 ? `<span class="dbtn">D</span><span class="tsec">12</span>` : ""}</div>`; }).join("")}
+  <div class="mine">${card(C(9, "♥"))}${card(C(10, "♣"))}<span class="hn">Three 9s</span></div>
+  <div class="bub lf" style="left:400px;top:150px">I smell chips.</div>
   ${RAILS[R2]()}`,
   `.tbl2{position:absolute;inset:0;width:1600px;height:900px}
    .dealer3{position:absolute;left:800px;top:96px;transform:translateX(-50%);width:118px;height:134px}.dealer3 .av{width:100%;height:100%}
    .shoe3{position:absolute;left:686px;top:156px;width:50px;height:34px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -15px 0 0 #8e1022;transform:rotate(-8deg)}
    .logoprint{margin-top:26px;display:flex;align-items:center;gap:20px;opacity:.55}
-   .logoprint .d{width:70px;height:66px}.logoprint .d svg{width:100%;height:100%}
-   .logoprint .w{font-weight:800;letter-spacing:.32em;font-size:34px;color:#d4b07a}.logoprint .w i{font-style:normal;font-weight:300;color:#f3ead6}
+   .logoprint .d{width:58px;height:54px}.logoprint .d svg{width:100%;height:100%}
+   .logoprint .w{font-weight:800;letter-spacing:.3em;font-size:28px;color:#d4b07a}.logoprint .w i{font-style:normal;font-weight:300;color:#f3ead6}
    .mid3{position:absolute;left:800px;top:${OY + OH / 2}px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px}
    .mid3 .slot{width:96px}.pot{display:flex;align-items:center;gap:14px}.pot .pv{font-size:26px;color:#f3e3bd}
    .tb{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px}.tb>b{font-size:22px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 6px rgba(0,0,0,.7)}
@@ -149,6 +158,24 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
    .bub:after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
    .bub.up{margin-top:14px}.bub.up:after{top:-17px;border-bottom-color:#f6efd9}
    .bub.lf{transform:none}.bub.lf:after{left:-17px;top:50%;margin:-9px 0 0;border-right-color:#f6efd9}
+   .seat3{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+   .seat3 .ring{width:112px;height:112px;border-radius:50%;border:3px solid #c9a466;background:radial-gradient(circle at 50% 40%,#1d7a4b,#0a3a23);box-shadow:0 8px 20px rgba(0,0,0,.5);display:grid;place-items:center;position:relative}
+   .seat3 .ring .av{position:absolute;width:150px;height:170px;left:-21px;top:-51px;display:block}.seat3 .ring .av>span{display:block;width:100%;height:100%}
+   .seat3 .ring .pc3 .pchip{width:96px;height:96px}
+   .seat3.act .ring{border-color:#f3dca8;box-shadow:0 0 0 4px rgba(243,220,168,.35),0 0 30px rgba(243,220,168,.6)}
+   .seat3.act .ring:before{content:"";position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#f3dca8 0 62%,rgba(243,220,168,.12) 62% 100%);-webkit-mask:radial-gradient(circle,transparent 61px,#000 62px);mask:radial-gradient(circle,transparent 61px,#000 62px);filter:drop-shadow(0 0 6px rgba(243,220,168,.8))}
+   .seat3.act .tsec{position:absolute;left:-34px;top:40px;font-size:22px;font-weight:800;color:#f3dca8;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+   .seat3.out{opacity:.45}
+   .plate3{margin-top:-14px;min-width:150px;padding:16px 16px 6px;border:2px solid #c9a466;border-radius:14px;background:rgba(6,20,13,.92);text-align:center;line-height:1.15}
+   .plate3 b{display:block;font-size:17px}.plate3 span{font-size:18px;font-weight:800;color:#f3e3bd}
+   .mv{position:absolute;left:50%;top:-12px;transform:translateX(-50%);z-index:2;padding:3px 10px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:.12em;background:#c9a466;color:#1d1408;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+   .mv.fold{background:#5a5a5e;color:#e8e8ea}.mv.bb{background:#f4f1ea;color:#111}.mv.raise{background:#e0465c;color:#fff}.mv.call{background:#2a8a4a;color:#fff}
+   .seat3 .dbtn{position:absolute;right:-12px;bottom:46px;width:32px;height:32px;font-size:14px}
+   .tb3{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px}.tb3 .cb{display:flex}.tb3 .cb .pc+.pc{margin-left:-30px;transform:rotate(8deg)}.tb3 .pc.mini{--cw:52px}
+   .tb3 .bt{display:flex;align-items:center;gap:6px}.tb3 .pile svg{transform:scale(.95);transform-origin:50% 100%}.tb3 .bt b{font-size:22px;font-weight:800;color:#f3e3bd;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+   .mine{position:absolute;left:790px;top:640px;display:flex;gap:10px;z-index:2}.mine .pc{--cw:128px}.mine .pc:first-child{transform:rotate(-6deg)}.mine .pc:nth-child(2){transform:rotate(5deg) translateY(4px)}
+   .mine .hn{position:absolute;left:100%;top:22px;margin-left:16px;white-space:nowrap;padding:4px 12px;border-radius:10px;background:rgba(6,20,13,.92);border:2px solid #c9a466;font-weight:800;font-size:16px;letter-spacing:.12em;color:#f3e3bd}
+   .hrail{z-index:5}
    .tile2{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;height:72px;padding:0 16px 0 9px;border:2px solid #c9a466;border-radius:40px;background:rgba(0,0,0,.32);white-space:nowrap}
    .tile2 .nm b{display:block;font-size:19px}.tile2 .nm span{font-size:14px;color:#e2c07f;font-weight:700}
    .tile2 .hc{display:flex;gap:3px;padding-left:4px}.tile2 .pc.tiny{--cw:40px}.tile2 .pc.tiny.up{--cw:50px;margin:-14px 0}
@@ -171,7 +198,7 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
    .rb2 .cbtn i{position:relative;z-index:1;font-style:normal;font-weight:800;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-align:center;width:56px;line-height:1.1}
    .rb2 .cbtn:nth-child(3){box-shadow:0 0 0 4px #f3dca8,0 0 26px rgba(243,220,168,.7)}
    .rb2 .hr-c{gap:24px}.rb2 .hr-r b{font-size:40px}.rb2 .hr-r .lbl{margin-right:4px}
-   .rc .raisebox{display:flex;align-items:center;gap:14px;padding:8px 10px 8px 22px;border:2px solid #c9a466;border-radius:40px;background:rgba(0,0,0,.25)}
+   .rc .raisebox{display:flex;align-items:center;gap:14px;padding:0 0 0 8px}
    .rc .sl{position:relative;width:220px;height:10px;border-radius:5px;background:rgba(255,255,255,.15)}.rc .sl i{position:absolute;inset:0 62% 0 0;background:linear-gradient(90deg,#c49a55,#f3dca8);border-radius:5px}
    .rc .sl b{position:absolute;left:38%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#1d5fbf;border:5px dashed #fff;box-shadow:0 0 0 2px #c9a466}
    .rc .rv{font-size:30px;font-weight:800;color:#f3e3bd;min-width:62px}`); };
