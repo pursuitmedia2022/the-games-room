@@ -47,7 +47,7 @@ GAMES.push(
   T("capitalism", "Capitalism", "classic", "Property trading · solo or party", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · solo or two players", "1–2", "Hide your ranks, march on the enemy and capture their Banner. Higher rank wins every fight."),
   T("checkers", "Checkers", "classic", "Board game · solo or two players", "1–2", "Jump, capture and crown your pieces against the computer or a friend."),
-  T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "Beat the dealer to 21 without going bust. Play chips only."),
+  T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–5", "Beat the dealer to 21 without going bust. Hit, stand, double or split. Play chips only."),
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Hold'em", "casino", "Poker · solo or party", "1–6", "Texas Hold'em against The Shark, Lucky Lou and Tex. Your two cards stay secret on your phone."),
   T("craps", "Craps", "casino", "Dice game · solo or party", "1–8", "Take turns on the dice while everyone bets along. Pass, Don't Pass, Field and the numbers."),

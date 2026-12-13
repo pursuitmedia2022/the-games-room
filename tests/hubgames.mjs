@@ -120,6 +120,19 @@ async function phoneTurn(ph, i) {
     const k = await he.count(), r = Math.random();
     return he.nth(k > 3 ? k - 1 : r < 0.1 ? 0 : r < 0.85 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
   }
+  // Blackjack: chips then Deal me in; on your go mostly Hit / Stand, sometimes Double or Split.
+  const bjChips = ph.locator("#pad .bj-p .bj-prack button:not([disabled])");
+  if (await bjChips.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
+    if (Math.random() < 0.5) return bjChips.nth(Math.floor(Math.random() * Math.min(3, await bjChips.count()))).click({ timeout: 500 }).catch(() => {});
+    return ph.locator("#pad .bj-p .bj-pbtn.on:not([disabled])").click({ timeout: 500 }).catch(() => {});
+  }
+  const bjAct = ph.locator("#pad .bj-p .bj-grid .bj-pbtn:not([disabled])");
+  if (await bjAct.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
+    const k = await bjAct.count(), r = Math.random();
+    return bjAct.nth(r < 0.45 ? 0 : r < 0.85 || k < 3 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
+  }
   // Craps: shooter throws; bettors tap a bet or two then Done.
   const crThrow = ph.locator("#pad .cr-p .cr-pbtn.on").filter({ hasText: "Throw" });
   if (await crThrow.count()) return crThrow.click({ timeout: 500 }).catch(() => {});
