@@ -1,0 +1,237 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Satisfy&family=Permanent+Marker&family=Gloria+Hallelujah&family=Kalam:wght@400;700&family=Architects+Daughter&family=Gochi+Hand&family=Caveat+Brush&family=Rock+Salt&family=Amatic+SC:wght@700&family=Shadows+Into+Light&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-serif;color:#f3ead6;position:relative;
+ background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),radial-gradient(ellipse 90% 80% at 50% 42%,#1d8350 0%,#0f5a36 45%,#05291a 100%) #0b3a24}
+.abs{position:absolute}
+.hdr{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;gap:22px;padding:0 48px;font-weight:700;letter-spacing:.32em;font-size:22px;z-index:5}
+.hdr .b{color:#e2c07f}.hdr .sep{width:1px;height:28px;background:rgba(226,192,127,.4)}.hdr .g{color:#fff}
+.lbl{font-weight:700;letter-spacing:.32em;color:#e2c07f;font-size:15px;text-transform:uppercase}
+.btn{height:46px;padding:0 18px;border-radius:99px;font:800 13px "Open Sans";letter-spacing:.14em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center}
+.btn.gold{background:linear-gradient(180deg,#f6dc9c,#d4b07a 55%,#b38a45);color:#1a1408}
+.phone{position:absolute;width:390px;height:780px;border-radius:46px;background:#000;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;
+ background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),radial-gradient(ellipse 90% 80% at 50% 42%,#1d8350 0%,#0f5a36 45%,#05291a 100%) #0b3a24}
+.cap{position:absolute;font:800 16px "Open Sans";letter-spacing:.3em;color:#e2c07f;text-align:center}
+.sketch{background-color:#fdfbf4;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.2px);background-size:5px 5px}
+.ruled{background-color:#fdfcf7;background-image:linear-gradient(90deg,transparent 78px,#e6787a 78px,#e6787a 80px,transparent 80px),repeating-linear-gradient(180deg,transparent 0 47px,#a9c4e6 47px 49px);background-position:0 0,0 22px}
+.say{position:absolute;display:flex;align-items:center;gap:14px}
+.say .t{color:#2b2b30;width:max-content;max-width:330px}
+.say .sig{font:400 30px/1 Satisfy;color:#b7791f;margin-top:4px}
+.say.felt .t{color:#fff;text-shadow:0 2px 8px #000}.say.felt .sig{color:#e2c07f;text-shadow:0 2px 6px #000}
+</style></head><body>
+<script type="module">
+import { HOSTS } from "./cast.js";
+import { P, INKS, pchip, crayon, crayonAt, crayonUp, draw, MASK, GUESS, splat, shade } from "./common.js";
+const q = new URLSearchParams(location.search).get("s") || "v1-tv";
+const add = (x) => document.body.insertAdjacentHTML("beforeend", x);
+const host = (id, s) => `<div style="width:${s}px;flex:none">${HOSTS[id].svg}</div>`;
+const say = (text, x, y, s, font, size, felt = false) => `<div class="say${felt ? " felt" : ""}" style="left:${x}px;top:${y}px">${host("scribbles", s)}<div><div class="t" style="font:400 ${size}px/1.15 ${font}">“${text}”</div><div class="sig">Scribbles</div></div></div>`;
+const hdr = () => `<div class="hdr"><span style="color:#e2c07f;font-size:28px;letter-spacing:0">‹</span><span><span style="font-weight:400">THE </span><span class="b">GAMES ROOM</span></span><span class="sep"></span><span class="g">DOODLE DUEL</span><span style="flex:1"></span><span class="b" style="font-size:16px">ROUND 3 OF 8</span></div>`;
+const cross = `<svg style="position:absolute;left:-6px;top:42%;width:calc(100% + 12px);height:14px" viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 9 Q25 2 50 8 T100 5" stroke="#333" stroke-width="3" fill="none"/></svg>`;
+const tick = (c = "#1f7a37", s = 40) => `<svg width="${s}" height="${s * .78}" viewBox="0 0 44 34" style="flex:none"><path d="M4 18 L16 30 L40 4" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ring = (sec, frac, s = 100, font = "Permanent Marker") => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="#ddd" stroke-width="7" fill="none"/><path d="M50 10 A40 40 0 ${frac > .5 ? 1 : 0} 1 ${50 + 40 * Math.sin(frac * 6.283)} ${50 - 40 * Math.cos(frac * 6.283)}" stroke="#e23b3b" stroke-width="7" fill="none" stroke-linecap="round"/><text x="50" y="62" text-anchor="middle" font-family="${font}" font-size="32" fill="#2b2b30">${sec}</text></svg>`;
+// box of crayons (front of the box + crayons sticking up)
+const crayonBox = (w, sel = 3, L = 120, cw = 26) => { const gap = (w - 24 - INKS.length * cw) / (INKS.length - 1);
+  return `<div style="position:relative;width:${w}px;height:${L * .78 + 70}px">
+   <div style="position:absolute;left:12px;right:12px;bottom:40px;display:flex;gap:${gap}px;align-items:flex-end">${INKS.map((c, i) => `<div style="transform:translateY(${i === sel ? -22 : (i % 3) * 6}px)">${crayonUp(c, L, cw, i === sel)}</div>`).join("")}</div>
+   <div style="position:absolute;left:0;right:0;bottom:0;height:78px;border-radius:6px 6px 10px 10px;background:radial-gradient(ellipse at 50% 30%,#1d8350,#0f5a36 70%,#0b3a24);box-shadow:0 8px 16px rgba(0,0,0,.4),inset 0 0 0 3px #e2c07f;display:grid;place-items:center">
+     <div style="position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(180deg,#f6dc9c,#b38a45);border-radius:6px 6px 0 0"></div>
+     <div style="margin-top:10px;font:400 22px 'Permanent Marker';color:#fff;letter-spacing:.06em">DOODLE DUEL <span style="font:800 11px 'Open Sans';letter-spacing:.2em;vertical-align:middle;color:#e2c07f">· 9 CRAYONS</span></div></div></div>`; };
+
+/* ================= V1 · Spiral sketchbook (Gloria Hallelujah) ================= */
+const F1 = "'Gloria Hallelujah'";
+const rings = (x, y, h, n = 16) => `<svg class="abs" style="left:${x - 22}px;top:${y}px" width="44" height="${h}">${Array.from({ length: n }, (_, i) => `<ellipse cx="22" cy="${18 + i * (h - 36) / (n - 1)}" rx="18" ry="7" fill="none" stroke="#8d939b" stroke-width="5"/><ellipse cx="22" cy="${16 + i * (h - 36) / (n - 1)}" rx="18" ry="7" fill="none" stroke="#eef0f3" stroke-width="2"/>`).join("")}</svg>`;
+const blanks = (word, font, sz, col = "#2b2b30") => `<div style="display:flex;gap:${sz * .32}px">${word.split("").map((ch) => `<div style="width:${sz * .95}px;text-align:center"><div style="font:400 ${sz}px/1.1 ${font};height:${sz * 1.15}px;color:${col}">${ch === "_" ? "" : ch}</div><svg width="${sz * .95}" height="8"><path d="M2 5 Q${sz * .47} 1 ${sz * .95 - 2} 5" stroke="#2b2b30" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></div>`).join("")}</div>`;
+const g1 = (p, t, st, sz = 34) => `<div style="display:flex;align-items:center;gap:12px;line-height:1">${pchip(p, sz * .95)}<span style="font:400 ${sz * .62}px ${F1};color:#888">${p.n}</span>
+  <span style="font:400 ${sz}px/1 ${F1};color:${st === "good" ? "#1f7a37" : st === "close" ? "#d97706" : p.c};position:relative">${t}${st === "" ? cross : ""}</span>${st === "close" ? `<span style="font:400 ${sz * .6}px ${F1};color:#d97706">← close!</span>` : st === "good" ? tick() : ""}</div>`;
+function v1TV(rev) {
+  add(splat(30, 690, 170, "#e23b3b", 20) + splat(1440, 110, 130, "#2f7de1", -30) + splat(1450, 700, 110, "#f0c419", 60));
+  add(crayonAt(90, 812, "#2f7de1", -10) + crayonAt(1330, 840, "#e23b3b", 7, 180) + crayonAt(1250, 812, "#2fa84f", -4, 170));
+  add(hdr());
+  const bx = 150, by = 100, pw = 640, ph = 680;
+  add(`<div class="abs" style="left:${bx}px;top:${by}px;width:${pw * 2}px;height:${ph}px;transform:rotate(-1deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))">
+    <div class="abs" style="left:-12px;top:10px;width:${pw * 2 + 24}px;height:${ph}px;background:#25476b;border-radius:10px"></div>
+    <div class="abs sketch" style="left:0;top:0;width:${pw}px;height:${ph}px;border-radius:6px 0 0 6px"></div>
+    <div class="abs sketch" style="left:${pw}px;top:0;width:${pw}px;height:${ph}px;border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -16px rgba(0,0,0,.35)"></div>
+    <div class="abs" style="left:${pw - 30}px;top:0;width:30px;height:${ph}px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.16))"></div>
+    ${rings(pw, 10, ph - 20)}
+    <div class="abs" style="left:44px;top:22px;font:400 28px ${F1};color:#888">Ann's page · <span style="color:#e23b3b">hard, 200</span></div>
+    <div class="abs" style="left:40px;top:110px;width:${pw - 80}px;height:${(pw - 80) * .75}px">${draw(rev ? 1 : .8)}</div>
+    <div class="abs" style="left:44px;top:${ph - 100}px">${blanks(rev ? "LIGHTHOUSE" : MASK, F1, 38, rev ? "#1f7a37" : "#2b2b30")}</div>
+    ${rev ? "" : `<div class="abs" style="left:${pw - 140}px;top:16px">${ring(31, .62, 100, "Gloria Hallelujah")}</div>`}
+    <div class="abs" style="left:${pw + 60}px;top:28px;right:40px"><div style="font:400 34px ${F1};color:#888;margin-bottom:12px">${rev ? "Who got it…" : "Guesses…"}</div>
+      <div style="display:flex;flex-direction:column;gap:${rev ? 22 : 14}px">${rev ? [g1(P[4], "+170", "good", 44), g1(P[2], "+120", "good", 44), g1(P[0], "+200 artist", "good", 40)].join("") : [...GUESS.map(([i, t, s]) => g1(P[i], t, s)), g1(P[4], "got it!", "good")].join("")}</div></div>
+  </div>`);
+  add(say(rev ? "Stick figures count as art. I checked." : "Is it a horse? It's a horse. It's not a horse.", 880, rev ? 470 : 590, rev ? 150 : 130, F1, 28));
+  if (rev) add(`<div class="abs" style="left:1100px;top:810px"><span class="btn gold">Next artist</span></div>`);
+}
+function v1Phones() {
+  intro("V1 · Spiral sketchbook", F1, ["The same open spiral book as before, now with no sticky tape, a navy cover peeking out and proper wax crayons.", "Font: Gloria Hallelujah, a felt-tip handwriting that still reads from the sofa.", "The artist's colours are a box of crayons; the chosen one pops up."]);
+  phoneSketch(680, "spiral", F1); phoneGuess1(1140);
+}
+function phoneSketch(x, kind, font) {
+  const top = kind === "spiral" ? `<svg class="abs" style="left:24px;top:40px" width="320" height="30">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${16 + i * 32}" cy="16" rx="7" ry="13" fill="none" stroke="#8d939b" stroke-width="4"/>`).join("")}</svg>` : "";
+  add(`<div class="phone" style="left:${x}px;top:40px"><div class="scr">
+   <div class="abs sketch" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:10px"></div>${top}
+   <div class="abs" style="left:34px;top:74px;font:400 22px ${font};color:#888">Draw this:</div>
+   <div class="abs" style="left:34px;top:100px;font:400 36px/1.1 ${font};color:#2b2b30">Lighthouse</div>
+   <div class="abs" style="left:274px;top:76px">${ring(31, .62, 70, font.replace(/'/g, ""))}</div>
+   <div class="abs" style="left:28px;top:160px;width:310px;height:262px;border:3px dashed rgba(0,0,0,.14);border-radius:8px">${draw(.8)}</div>
+   <div class="abs" style="left:22px;top:436px">${crayonBox(322, 3, 116, 26)}</div>
+   <div class="abs" style="left:30px;right:30px;top:666px;display:flex;gap:10px;align-items:center">
+    ${[8, 15, 24].map((s, i) => `<div style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:3px solid ${i === 1 ? "#2b2b30" : "rgba(0,0,0,.12)"}"><i style="width:${s}px;height:${s}px;border-radius:50%;background:#2b2b30;display:block"></i></div>`).join("")}
+    <span style="flex:1;text-align:center;font:400 20px ${font};color:#2b2b30;border:3px solid #2b2b30;border-radius:14px 10px 16px 9px;padding:5px 0">undo</span><span style="font:400 20px ${font};color:#e23b3b;border:3px solid #e23b3b;border-radius:10px 16px 9px 14px;padding:5px 10px">rub</span></div>
+   </div></div><div class="cap" style="left:${x}px;top:832px;width:390px">ARTIST</div>`);
+}
+function phoneGuess1(x) {
+  add(`<div class="phone" style="left:${x}px;top:40px"><div class="scr">
+   <div class="abs sketch" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:10px"></div>
+   <svg class="abs" style="left:24px;top:40px" width="320" height="30">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${16 + i * 32}" cy="16" rx="7" ry="13" fill="none" stroke="#8d939b" stroke-width="4"/>`).join("")}</svg>
+   <div class="abs" style="left:34px;top:76px;font:400 24px ${F1};color:#888">Ann is drawing…</div>
+   <div class="abs" style="left:30px;top:126px">${blanks(MASK, F1, 24)}</div>
+   <div class="abs" style="left:34px;top:206px;display:flex;flex-direction:column;gap:14px">${g1(P[1], "boat", "", 28)}${g1(P[1], "lightouse", "close", 28)}</div>
+   <div class="abs" style="left:30px;right:30px;top:340px;height:64px;border-bottom:4px solid #2b2b30;display:flex;align-items:flex-end;padding-bottom:6px"><span style="font:400 28px ${F1};color:#bbb">write your guess…</span></div>
+   <div class="abs" style="left:30px;right:30px;top:436px"><span class="btn gold" style="width:100%;height:58px;font-size:16px">Guess</span></div>
+   <div class="abs" style="left:40px;top:560px;display:flex;align-items:center;gap:8px">${host("scribbles", 100)}<span style="font:400 26px/1.1 ${F1};color:#2b2b30;width:170px">Scribble faster!</span></div>
+   </div></div><div class="cap" style="left:${x}px;top:832px;width:390px">GUESSER</div>`);
+}
+function intro(title, font, ps) {
+  add(`<div class="abs" style="left:80px;top:60px;width:540px"><div style="font:400 52px/1.1 ${font};color:#fff">${title}</div>
+   ${ps.map((p) => `<p style="font-size:20px;line-height:1.5;color:rgba(243,234,214,.85);margin:22px 0 0">${p}</p>`).join("")}</div>`);
+  add(crayonAt(90, 790, "#e23b3b", -8, 230, 32) + crayonAt(150, 838, "#2f7de1", 4, 210, 32) + crayonAt(330, 760, "#f0c419", -22, 200, 32));
+}
+
+/* ================= V2 · Sketch pad + sticky notes (Kalam) ================= */
+const F2 = "Kalam";
+const NOTE = ["#fff27a", "#ffb3c7", "#a8dcff", "#b8f0a0", "#ffcf8a"];
+const sticky = (p, t, st, x, y, r, w = 200) => { const col = NOTE[P.indexOf(p)];
+  return `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${w * .8}px;background:linear-gradient(180deg,${shade(col, -.06)} 0 18%,${col} 18%);transform:rotate(${r}deg);box-shadow:0 10px 14px -6px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.2);padding:14px 16px;color:#2b2b30">
+   <div style="display:flex;align-items:center;gap:8px">${pchip(p, 30)}<span style="font:700 20px ${F2};color:#555">${p.n}</span></div>
+   <div style="font:700 ${st === "good" ? 32 : 34}px/1.1 ${F2};margin-top:10px;position:relative;width:max-content;max-width:100%;color:${st === "good" ? "#1f7a37" : st === "close" ? "#c2410c" : "#2b2b30"}">${t}${st === "" ? cross : ""}</div>
+   ${st === "close" ? `<div style="font:700 18px ${F2};color:#c2410c">so close!</div>` : ""}${st === "good" ? `<div class="abs" style="right:14px;bottom:12px">${tick("#1f7a37", 46)}</div>` : ""}</div>`; };
+const padTop = (w) => `<svg class="abs" style="left:0;top:-18px" width="${w}" height="40">${Array.from({ length: Math.floor(w / 30) }, (_, i) => `<ellipse cx="${20 + i * 30}" cy="20" rx="7" ry="15" fill="none" stroke="#8d939b" stroke-width="4.5"/><ellipse cx="${20 + i * 30}" cy="18" rx="7" ry="15" fill="none" stroke="#eef0f3" stroke-width="1.6"/>`).join("")}</svg>`;
+function v2TV(rev) {
+  add(splat(1440, 640, 130, "#9b4de0", 20) + splat(40, 120, 100, "#2fa84f", -10));
+  add(crayonAt(110, 800, "#f08a24", -6, 220, 30) + crayonAt(140, 846, "#2f7de1", 3, 200, 30) + crayonAt(800, 830, "#e23b3b", -2, 190, 30));
+  add(hdr());
+  const x = 120, y = 170, w = 820, ht = 620;
+  add(`<div class="abs" style="left:${x + 10}px;top:${y + 12}px;width:${w}px;height:${ht}px;background:#9c7a52;border-radius:6px;transform:rotate(-1.5deg);box-shadow:0 24px 40px rgba(0,0,0,.6)"></div>
+   <div class="abs sketch" style="left:${x}px;top:${y}px;width:${w}px;height:${ht}px;border-radius:4px;transform:rotate(-1.5deg);box-shadow:0 2px 0 #e9e4d6,0 4px 0 #ddd6c4">
+    ${padTop(w)}
+    <div class="abs" style="left:40px;top:28px;font:700 28px ${F2};color:#888">Ann is drawing · <span style="color:#e23b3b">hard, 200</span></div>
+    <div class="abs" style="left:${w - 130}px;top:16px">${ring(31, .62, 96, "Kalam")}</div>
+    <div class="abs" style="left:70px;top:110px;width:${w - 140}px;height:${(w - 140) * .75}px">${draw(rev ? 1 : .8)}</div>
+   </div>`);
+  // the word on a torn strip above the pad
+  add(`<div class="abs" style="left:${x + 120}px;top:76px;width:600px;height:60px;background:#fdfbf4;transform:rotate(1.5deg);clip-path:polygon(0 8%,4% 0,9% 10%,15% 2%,22% 9%,30% 0,38% 8%,46% 1%,55% 9%,63% 0,72% 8%,80% 1%,88% 9%,95% 0,100% 7%,100% 92%,95% 100%,88% 91%,80% 99%,72% 92%,63% 100%,55% 91%,46% 99%,38% 92%,30% 100%,22% 91%,15% 98%,9% 90%,4% 100%,0 92%);display:grid;place-items:center;box-shadow:0 6px 10px rgba(0,0,0,.4);font:700 32px ${F2};letter-spacing:.12em;white-space:nowrap;color:${rev ? "#1f7a37" : "#2b2b30"}">${rev ? "LIGHTHOUSE" : "_ _ _ _ _ H _ _ _ E"}</div>`);
+  if (!rev) {
+    const spots = [[1000, 120, -4], [1230, 110, 3], [1010, 330, 2], [1240, 320, -3], [1020, 540, -2], [1250, 530, 4]];
+    [...GUESS, [4, "lighthouse!", "good"]].forEach(([i, t, s], k) => add(sticky(P[i], t, s, ...spots[k], 210)));
+    add(say("Is it a horse? It's not a horse.", 1050, 760, 100, F2 + ";font-weight:700", 26, true));
+  } else {
+    [[4, "+170", 1010, 130, -3], [2, "+120", 1250, 140, 3], [0, "+200 artist", 1120, 340, -1]].forEach(([i, t, x2, y2, r]) => add(sticky(P[i], t, "good", x2, y2, r, 220)));
+    add(say("Stick figures count as art. I checked.", 1010, 590, 130, F2 + ";font-weight:700", 28, true));
+    add(`<div class="abs" style="left:1050px;top:810px"><span class="btn gold">Next artist</span></div>`);
+  }
+}
+function v2Phones() {
+  intro("V2 · Sketch pad + sticky notes", F2 + ";font-weight:700", ["One big top-bound sketch pad holds the drawing. Every guess lands as a sticky note in that player's colour; wrong ones crossed out, the winner gets a big tick.", "The word sits on a torn paper strip above the pad.", "Font: Kalam, a neat, friendly handwriting."]);
+  // artist: pad page + crayons laid in a row
+  add(`<div class="phone" style="left:680px;top:40px"><div class="scr">
+   <div class="abs sketch" style="left:14px;right:14px;top:60px;bottom:14px;border-radius:6px"></div><div class="abs" style="left:14px;top:30px">${padTop(362).replace("top:-18px", "top:16px")}</div>
+   <div class="abs" style="left:32px;top:88px;font:700 22px Kalam;color:#888">Draw this:</div>
+   <div class="abs" style="left:32px;top:112px;font:700 38px/1.1 Kalam;color:#2b2b30">Lighthouse</div>
+   <div class="abs" style="left:274px;top:84px">${ring(31, .62, 70, "Kalam")}</div>
+   <div class="abs" style="left:24px;top:170px;width:318px;height:250px">${draw(.8)}</div>
+   <div class="abs" style="left:20px;top:440px;width:326px;display:flex;flex-direction:column;gap:2px">${INKS.slice(0, 9).map((c, i) => `<div style="transform:translateX(${i === 3 ? -14 : (i % 2) * 10}px)"><svg width="300" height="${i === 3 ? 26 : 20}" viewBox="0 0 300 ${i === 3 ? 26 : 20}" style="overflow:visible;display:block">${crayon(c, 300, i === 3 ? 26 : 20, "")}</svg></div>`).join("")}</div>
+   <div class="abs" style="left:24px;right:24px;top:680px;display:flex;gap:8px">${["thin", "mid", "fat", "undo", "rub"].map((t, i) => `<span style="flex:1;text-align:center;font:700 19px Kalam;color:${i === 4 ? "#e23b3b" : "#2b2b30"};border:2.5px solid currentColor;border-radius:12px 9px 14px 10px;padding:4px 0;${i === 1 ? "background:#fff27a" : ""}">${t}</span>`).join("")}</div>
+   </div></div><div class="cap" style="left:680px;top:832px;width:390px">ARTIST</div>`);
+  add(`<div class="phone" style="left:1140px;top:40px"><div class="scr">
+   <div class="abs" style="left:0;right:0;top:56px;text-align:center" ><span class="lbl">ANN IS DRAWING</span></div>
+   <div class="abs" style="left:24px;right:24px;top:96px;height:56px;background:#fdfbf4;display:grid;place-items:center;font:700 22px Kalam;letter-spacing:.08em;white-space:nowrap;color:#2b2b30;transform:rotate(-1deg)">_ _ _ _ _ H _ _ _ E</div>
+   <div class="abs" style="left:40px;top:190px;width:290px;height:240px;background:linear-gradient(180deg,#9fd3f5 0 16%,#a8dcff 16%);transform:rotate(-2deg);box-shadow:0 12px 16px -6px rgba(0,0,0,.6);padding:18px">
+     <div style="display:flex;align-items:center;gap:8px">${pchip(P[1], 30)}<span style="font:700 20px Kalam;color:#555">Bea, your guess</span></div>
+     <div style="font:700 30px Kalam;color:#bbb;margin-top:22px;border-bottom:3px solid rgba(0,0,0,.25);padding-bottom:4px">write it here…</div>
+     <div style="font:700 20px Kalam;color:#c2410c;margin-top:16px">"lightouse" is so close!</div></div>
+   <div class="abs" style="left:30px;right:30px;top:470px"><span class="btn gold" style="width:100%;height:58px;font-size:16px">Stick it</span></div>
+   <div class="abs" style="left:30px;top:560px;display:flex;gap:10px">${["boat", "lightouse"].map((t, i) => `<div style="width:96px;height:80px;background:#a8dcff;transform:rotate(${i ? 3 : -4}deg);padding:10px;font:700 20px Kalam;color:#2b2b30;position:relative;box-shadow:0 6px 8px -4px rgba(0,0,0,.5)"><span style="position:relative">${t}${i ? "" : cross}</span></div>`).join("")}</div>
+   </div></div><div class="cap" style="left:1140px;top:832px;width:390px">GUESSER</div>`);
+}
+
+/* ================= V3 · School exercise book (Architects Daughter) ================= */
+const F3 = "'Architects Daughter'";
+const star = (s = 56) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))"><path d="M50 4 L62 36 L96 38 L69 59 L79 93 L50 73 L21 93 L31 59 L4 38 L38 36 Z" fill="#f2c230" stroke="#c99114" stroke-width="3"/><path d="M50 18 L58 40 L80 41" stroke="#fff3b0" stroke-width="4" fill="none" opacity=".7"/></svg>`;
+const ruler = (x, y, w, frac) => `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:56px;border-radius:4px;background:linear-gradient(180deg,#e9c88f,#d4a865);box-shadow:0 8px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.4)">
+  <svg width="${w}" height="56">${Array.from({ length: 81 }, (_, i) => `<path d="M${14 + i * (w - 28) / 80} 0 v${i % 10 === 0 ? 22 : i % 5 === 0 ? 15 : 9}" stroke="#3a2a14" stroke-width="1.6"/>${i % 10 === 0 ? `<text x="${14 + i * (w - 28) / 80}" y="38" text-anchor="middle" font-family="Architects Daughter" font-size="15" fill="#3a2a14">${80 - i}</text>` : ""}`).join("")}
+  <rect x="${14 + (1 - frac) * (w - 28) - 3}" y="0" width="6" height="56" fill="#e23b3b"/><circle cx="${14 + (1 - frac) * (w - 28)}" cy="50" r="7" fill="#e23b3b"/></svg>
+  <div class="abs" style="right:-120px;top:4px;font:400 40px ${F3};color:#fff">0:31</div></div>`;
+const g3 = (p, t, st, sz = 32) => `<div style="height:48px;display:flex;align-items:flex-end;padding-bottom:4px;gap:12px;position:relative"><div style="position:absolute;left:-66px;bottom:6px">${pchip(p, 34)}</div>
+  <span style="font:400 ${sz}px/1 ${F3};color:${p.c};position:relative">${t}${st === "" ? `<svg style="position:absolute;left:-6px;top:20%;width:calc(100% + 12px);height:70%" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 0 L100 40 M100 0 L0 40" stroke="#d0202a" stroke-width="4" opacity=".75"/></svg>` : ""}</span>
+  ${st === "close2" ? `<span style="font:400 ${sz}px ${F3};color:#d0202a">nearly!</span>` : st === "close" ? `<span style="font:400 ${sz * .75}px ${F3};color:#d0202a">nearly! check spelling</span>` : st === "good" ? star(46) : ""}<span style="font:400 18px ${F3};color:#aaa;margin-left:auto">${p.n}</span></div>`;
+function v3TV(rev) {
+  add(crayonAt(1330, 780, "#2fa84f", -8, 210, 30) + splat(1450, 100, 110, "#f08a24", 10));
+  add(hdr());
+  const bx = 140, by = 96, pw = 640, ph = 640;
+  add(`<div class="abs" style="left:${bx}px;top:${by}px;width:${pw * 2}px;height:${ph}px;transform:rotate(-.8deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))">
+    <div class="abs" style="left:-14px;top:-10px;width:${pw * 2 + 28}px;height:${ph + 22}px;background:#c0392b;border-radius:8px"></div>
+    <div class="abs ruled" style="left:0;top:0;width:${pw}px;height:${ph}px"></div>
+    <div class="abs ruled" style="left:${pw}px;top:0;width:${pw}px;height:${ph}px;box-shadow:inset 22px 0 24px -18px rgba(0,0,0,.35)"></div>
+    <div class="abs" style="left:${pw - 26}px;top:0;width:26px;height:${ph}px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.14))"></div>
+    <div class="abs" style="left:${pw - 1}px;top:${ph * .3}px;width:3px;height:14px;background:#999"></div><div class="abs" style="left:${pw - 1}px;top:${ph * .7}px;width:3px;height:14px;background:#999"></div>
+    <div class="abs" style="left:96px;top:24px;font:400 28px ${F3};color:#555">Ann · Round 3 · <span style="color:#d0202a">Hard (200)</span></div>
+    <div class="abs" style="left:60px;top:80px;width:${pw - 100}px;height:${(pw - 100) * .75}px">${draw(rev ? 1 : .8)}</div>
+    <div class="abs" style="left:96px;top:${ph - 82}px;display:flex;align-items:flex-end;gap:16px"><span style="font:400 30px ${F3};color:#555">Answer:</span>${(rev ? "LIGHTHOUSE" : MASK).split("").map((ch) => `<span style="display:inline-block;width:30px;border-bottom:3px solid #2b2b30;text-align:center;font:400 34px/1 ${F3};color:${rev ? "#1f7a37" : "#2b2b30"};height:40px">${ch === "_" ? "" : ch}</span>`).join("")}</div>
+    <div class="abs" style="left:${pw + 96}px;top:24px;right:40px"><div style="font:400 30px ${F3};color:#555;text-decoration:underline;text-decoration-color:#d0202a;text-underline-offset:6px">${rev ? "Marks" : "Guesses"}</div>
+      <div style="margin-top:6px">${rev ? [g3(P[4], "Eve +170", "good", 36), g3(P[2], "Cal +120", "good", 36), g3(P[0], "Ann +200 (artist)", "good", 36)].join("") : [...GUESS.map(([i, t, s]) => g3(P[i], t, s)), g3(P[4], "lighthouse +170", "good")].join("")}</div>
+      ${rev ? `<div style="position:absolute;right:30px;top:250px;transform:rotate(-8deg);font:400 64px ${F3};color:#d0202a;border:4px solid #d0202a;border-radius:50%;padding:10px 26px">A+</div>` : ""}</div>
+  </div>`);
+  if (!rev) { add(ruler(240, 790, 760, .39)); add(say("Is it a horse? It's not a horse.", 900, 560, 120, F3, 28)); }
+  else { add(say("Stick figures count as art. I checked.", 900, 520, 140, F3, 28)); add(`<div class="abs" style="left:1110px;top:790px"><span class="btn gold">Next artist</span></div>`); }
+}
+function v3Phones() {
+  intro("V3 · Exercise book", F3, ["A school exercise book: blue lines, red margin, a red cover. Guesses are written on the lines, wrong ones get a red cross, right ones a gold star, and the round ends with a teacher's mark.", "Time runs down a wooden ruler.", "Font: Architects Daughter, tidy print handwriting."]);
+  add(`<div class="phone" style="left:680px;top:40px"><div class="scr">
+   <div class="abs ruled" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:6px;background-position:0 0,0 14px"></div>
+   <div class="abs" style="left:100px;top:66px;font:400 22px ${F3};color:#555">Draw:</div>
+   <div class="abs" style="left:100px;top:96px;font:400 32px/1.1 ${F3};color:#2b2b30">Lighthouse</div>
+   <div class="abs" style="left:278px;top:70px">${ring(31, .62, 66, "Architects Daughter")}</div>
+   <div class="abs" style="left:24px;top:160px;width:318px;height:250px">${draw(.8)}</div>
+   <div class="abs" style="left:22px;top:430px;width:322px;height:210px;border-radius:26px;background:linear-gradient(180deg,#2f4f7f,#223a5e);box-shadow:0 8px 16px rgba(0,0,0,.5);overflow:hidden">
+     <div style="position:absolute;left:0;right:0;top:0;height:20px;background:repeating-linear-gradient(90deg,#c9ced6 0 5px,#8d939b 5px 8px)"></div>
+     <div style="position:absolute;left:18px;right:18px;top:34px;display:flex;flex-direction:column;gap:3px">${INKS.map((c, i) => `<div style="transform:translateX(${i === 3 ? -10 : 0}px)"><svg width="286" height="16" viewBox="0 0 286 16" style="overflow:visible;display:block">${crayon(c, 286, i === 3 ? 18 : 16, "")}</svg></div>`).join("")}</div></div>
+   <div class="abs" style="left:24px;right:24px;top:664px;display:flex;gap:8px">${["thin", "mid", "fat", "undo", "rub"].map((t, i) => `<span style="flex:1;text-align:center;font:400 19px ${F3};color:${i === 4 ? "#d0202a" : "#2b2b30"};border:2px solid currentColor;border-radius:8px;padding:5px 0;${i === 1 ? "background:#f2c230" : ""}">${t}</span>`).join("")}</div>
+   </div></div><div class="cap" style="left:680px;top:832px;width:390px">ARTIST</div>`);
+  add(`<div class="phone" style="left:1140px;top:40px"><div class="scr">
+   <div class="abs ruled" style="left:14px;right:14px;top:52px;bottom:14px;border-radius:6px;background-position:0 0,0 14px"></div>
+   <div class="abs" style="left:100px;top:72px;font:400 24px ${F3};color:#555">Ann is drawing…</div>
+   <div class="abs" style="left:100px;top:118px;display:flex;gap:6px">${MASK.split("").map((ch) => `<span style="width:18px;border-bottom:2.5px solid #2b2b30;text-align:center;font:400 22px/1 ${F3};height:26px;color:#2b2b30">${ch === "_" ? "" : ch}</span>`).join("")}</div>
+   <div class="abs" style="left:100px;right:26px;top:166px">${g3(P[1], "boat", "", 26)}${g3(P[1], "lightouse", "close2", 22)}</div>
+   <div class="abs" style="left:100px;right:30px;top:310px;height:48px;border-bottom:3px solid #2b2b30;display:flex;align-items:flex-end;padding-bottom:4px"><span style="font:400 28px ${F3};color:#bbb">write your guess…</span></div>
+   <div class="abs" style="left:30px;right:30px;top:400px"><span class="btn gold" style="width:100%;height:58px;font-size:16px">Hand it in</span></div>
+   <div class="abs" style="left:40px;top:520px;display:flex;align-items:center;gap:8px">${host("scribbles", 100)}<span style="font:400 26px/1.1 ${F3};color:#2b2b30;width:180px">Neatly! I can't read that.</span></div>
+   </div></div><div class="cap" style="left:1140px;top:832px;width:390px">GUESSER</div>`);
+}
+
+/* ================= Crayons + fonts sheet ================= */
+function crayons() {
+  add(`<div class="abs" style="left:0;right:0;top:44px;text-align:center"><div class="lbl" style="font-size:18px">New crayons</div><div style="font-size:22px;color:rgba(243,234,214,.75);margin-top:6px">Worn wax tip, paper wrapper with wavy bands and a label, a soft wax shine. Drawings get a crayon edge too.</div></div>`);
+  INKS.forEach((c, i) => add(crayonAt(140 + (i % 2) * 40, 150 + i * 46, c, 0, 520, 34)));
+  add(`<div class="abs sketch" style="left:820px;top:150px;width:680px;height:510px;border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.5)">${draw(1)}</div>
+   <div class="abs" style="left:820px;top:676px;width:680px;text-align:center;font-size:18px;color:rgba(243,234,214,.75)">The drawing with the crayon edge (players' strokes too)</div>
+   <div class="abs" style="left:300px;top:610px">${crayonBox(420, 3, 150, 34)}</div>`);
+}
+function fonts() {
+  const list = [["Permanent Marker", "Permanent Marker", "now, the logo font"], ["Gloria Hallelujah", "Gloria Hallelujah", "V1"], ["Kalam", "Kalam;font-weight:700", "V2"], ["Architects Daughter", "Architects Daughter", "V3"], ["Gochi Hand", "Gochi Hand", ""], ["Caveat Brush", "Caveat Brush", ""], ["Patrick Hand", "Patrick Hand", ""], ["Shadows Into Light", "Shadows Into Light", ""], ["Amatic SC", "Amatic SC;font-weight:700", ""], ["Rock Salt", "Rock Salt;font-size:30px", ""]];
+  add(`<div class="abs" style="left:0;right:0;top:36px;text-align:center"><div class="lbl" style="font-size:18px">Handwriting fonts to pick from</div></div>`);
+  list.forEach(([n, f, tag], i) => { const x = 60 + (i % 2) * 750, y = 90 + Math.floor(i / 2) * 158;
+    add(`<div class="abs sketch" style="left:${x}px;top:${y}px;width:720px;height:144px;border-radius:6px;box-shadow:0 10px 20px rgba(0,0,0,.4);padding:14px 24px;color:#2b2b30">
+      <div style="font:800 13px 'Open Sans';letter-spacing:.24em;color:#8a6424">${i + 1}. ${n.toUpperCase()}${tag ? ` · ${tag.toUpperCase()}` : ""}</div>
+      <div style="display:flex;align-items:baseline;gap:22px;margin-top:6px"><span style="font:400 46px/1.25 '${f.split(";")[0]}';${f.split(";")[1] || ""};color:#2f7de1;position:relative">lightouse</span><span style="font:400 46px/1.25 '${f.split(";")[0]}';${f.split(";")[1] || ""};color:#1f7a37">LIGHTHOUSE ✓</span></div>
+      <div style="font:400 24px '${f.split(";")[0]}';${(f.split(";")[1] || "").replace(/30px/, '18px')};color:#666">Is it a horse? It's not a horse. 0:31</div></div>`); });
+}
+({ "v1-tv": () => v1TV(false), "v1-reveal": () => v1TV(true), "v1-phones": v1Phones, "v2-tv": () => v2TV(false), "v2-reveal": () => v2TV(true), "v2-phones": v2Phones,
+   "v3-tv": () => v3TV(false), "v3-reveal": () => v3TV(true), "v3-phones": v3Phones, crayons, fonts }[q])();
+document.fonts.ready.then(() => setTimeout(() => (document.body.dataset.ready = 1), 300));
+</script></body></html>
