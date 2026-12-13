@@ -157,14 +157,6 @@ html.lphone .fd-wrap .die { width: 58px; height: 58px; }
 html.lphone .fd-wrap .dice-row { gap: 10px; }
 html.lphone .fd-card { font-size: 11.5px; }
 html.lphone .fd-card td, html.lphone .fd-card th { padding-top: 2px; padding-bottom: 2px; }
-html.lphone .sl-room { flex-direction: row; align-items: flex-start; gap: 18px; justify-content: center; }
-html.lphone .sl-logo { height: 54px; }
-html.lphone .sl-top { padding-top: 6px; padding-bottom: 6px; }
-html.lphone .sl-reel { width: 19vh; height: 27vh; }
-html.lphone .sl-strip span { height: 18vh; }
-html.lphone .sl-strip span svg { width: 13vh; height: 13vh; }
-html.lphone .sl-paytable { width: 210px; font-size: 11px; }
-html.lphone .sl-paytable li { height: auto; padding-top: 2px; padding-bottom: 2px; }
 html.lphone .rl-room { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); gap: 8px 16px; }
 html.lphone .rl-left { padding-top: 0; gap: 10px; }
 html.lphone .rl-right { gap: 8px; }
