@@ -17,6 +17,7 @@ import { doodle } from "./phone/doodle.js";
 import { spectrum } from "./phone/spectrum.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
+import { craps } from "./phone/craps.js";
 import { loadProfile } from "./lib/profile.js";
 
 const pad = document.getElementById("pad");
@@ -228,6 +229,8 @@ function handle(m) {
     case "lc": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => lastcard(m, ctx), hold); break; } } lastcard(m, ctx); break; }
     // HOLD'EM: your two secret cards and your betting buttons (phone/holdem.js)
     case "he": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => holdem(m, ctx), hold); break; } } holdem(m, ctx); break; }
+    // CRAPS: bets, the shooter's flick, results (phone/craps.js)
+    case "cr": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => craps(m, ctx), hold); break; } } craps(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);

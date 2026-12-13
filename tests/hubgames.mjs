@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots", "holdem",
+const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -119,6 +119,15 @@ async function phoneTurn(ph, i) {
     if (shots && phoneShots < 30 && Math.random() < 0.3) await ph.screenshot({ path: `${shots}/phone-he-${phoneShots++}.png` }).catch(() => {});
     const k = await he.count(), r = Math.random();
     return he.nth(k > 3 ? k - 1 : r < 0.1 ? 0 : r < 0.85 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
+  }
+  // Craps: shooter throws; bettors tap a bet or two then Done.
+  const crThrow = ph.locator("#pad .cr-p .cr-pbtn.on").filter({ hasText: "Throw" });
+  if (await crThrow.count()) return crThrow.click({ timeout: 500 }).catch(() => {});
+  const crRows = ph.locator("#pad .cr-p .cr-row:not([disabled]), #pad .cr-p .cr-numsp button");
+  if (await crRows.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-cr-${phoneShots++}.png` }).catch(() => {});
+    if (Math.random() < 0.5) return crRows.nth(Math.floor(Math.random() * (await crRows.count()))).click({ timeout: 500 }).catch(() => {});
+    return ph.locator("#pad .cr-p .cr-pbtn.on").click({ timeout: 500 }).catch(() => {});
   }
   // Three Card Poker: peek at the cards first.
   const covers = ph.locator("#pad .pk-cover:not(.off)");

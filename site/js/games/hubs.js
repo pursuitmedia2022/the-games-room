@@ -13,11 +13,8 @@ export const HUBS = [
   { id: "casino", players: "1–8", name: "Casino Games", rank: "A", suit: "♦", logo: "/brand/hubs/casino-games.svg", emblem: "casino",
     blurb: "Hold'em, blackjack, roulette and more. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
-    // Hold'em built 2026-12-13 (Kevin picked layout A + rail C).
-    games: ["holdem", "blackjack", "roulette", "slots"],
-    soon: [
-      { name: "Craps", kind: "Dice game", blurb: "Take turns on the dice while everyone bets along.", players: "1 to 8 players" },
-    ] },
+    // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
+    games: ["holdem", "craps", "blackjack", "roulette", "slots"] },
   { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },

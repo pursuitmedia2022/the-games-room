@@ -1,0 +1,111 @@
+/* CRAPS (Casino hub, Kevin 2026-12-13): concept C with back wall 4 (no wall, glowing gold edge), even gold border. */
+.cr-body { padding: 0 !important; }
+body:has(.cr-body) .ladder { display: none !important; }
+.cr-wrap { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 5; overflow: hidden; background: var(--felt-bg); }
+.cr-stage { position: absolute; left: 50%; top: 0; width: 1600px; height: 900px; margin-left: -800px; transform-origin: 50% 0; color: #f3ead6; font-family: "Open Sans", sans-serif; }
+.cr-stage .lbl { font-weight: 700; letter-spacing: .28em; font-size: 15px; color: #d4b07a; text-transform: uppercase; }
+.cr-persp { position: absolute; left: 0; right: 0; top: 0; height: 900px; perspective: 1500px; perspective-origin: 50% 0%; }
+.cr-tbl { position: absolute; left: 50%; top: 268px; width: 1120px; height: 400px; margin-left: -560px; transform: rotateX(38deg); transform-origin: 50% 0%; transform-style: preserve-3d; }
+.cr-fl { position: absolute; inset: 0; border-radius: 36px; background: radial-gradient(ellipse at 50% 30%, #22935b, #0d5232 70%, #08371f); border: solid #c9a466; border-width: 30px 20px 16px; padding: 24px 30px 22px;
+  display: grid; grid-template-rows: 86px 68px 52px 1fr; gap: 10px; color: #f3ead6; font-weight: 800; letter-spacing: .16em;
+  box-shadow: 0 -6px 24px rgba(243,220,168,.75), 0 30px 50px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.25); }
+.cr-fl:before { content: ""; position: absolute; left: 10px; right: 10px; top: -34px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, transparent, #f3dca8 20%, #fff6dc 50%, #f3dca8 80%, transparent); box-shadow: 0 0 24px 6px rgba(243,220,168,.6); }
+.cr-z { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 2px solid rgba(243,234,214,.75); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 38px; cursor: pointer; transition: background .2s, opacity .2s; padding: 0; }
+.cr-z:hover, .cr-z:focus-visible { background: rgba(243,220,168,.12); outline: none; }
+.cr-z:focus-visible { box-shadow: 0 0 0 3px #fff; }
+.cr-z.locked { cursor: default; }
+.cr-z.locked:hover { background: none; }
+.cr-z small { font-size: 22px; letter-spacing: .2em; color: #f2d58e; }
+.cr-field { color: #f2d58e; }
+.cr-dp { font-size: 28px; }
+.cr-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.cr-num { font-size: 44px; justify-content: flex-start; padding-left: 22px; }
+
+.cr-chips { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cr-bet { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column-reverse; align-items: center; }
+.cr-bet .he-pile svg { display: block; transform: scale(1.6); transform-origin: 50% 100%; margin-top: 10px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.cr-bet > b { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; color: #f3e3bd; text-shadow: 0 2px 4px rgba(0,0,0,.8); }
+.cr-who .pchip { width: 22px; height: 22px; display: block; }
+.cr-who .pchip svg { width: 100%; height: 100%; display: block; }
+.cr-float { position: absolute; transform: translate(-50%, 0); font-weight: 800; font-size: 26px; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.85); animation: crFloat 1.8s ease-out forwards; }
+.cr-float.w { color: #ffe08a; } .cr-float.l { color: #ff8fa0; font-size: 20px; }
+@keyframes crFloat { from { opacity: 0; transform: translate(-50%, 10px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -60px); } }
+
+.cr-puck { position: absolute; transform: translate(-50%, -50%) scale(.75); display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; font-weight: 800; font-size: 17px; letter-spacing: .06em; background: #111; color: #f4f1ea; border: 4px solid #f4f1ea; box-shadow: 0 4px 10px rgba(0,0,0,.5); z-index: 3; transition: left .5s, top .5s, background .3s; }
+.cr-puck.on { background: #f4f1ea; color: #111; border-color: #111; }
+.cr-dice { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.cr-die { position: absolute; transform-origin: 50% 50%; }
+.cr-spark { position: absolute; top: 240px; width: 70px; height: 70px; margin-left: -35px; border-radius: 50%; background: radial-gradient(circle, rgba(255,246,220,.95), rgba(243,220,168,.4) 40%, transparent 70%); opacity: 0; pointer-events: none; z-index: 3; }
+.cr-spark.on { animation: crSpark .7s ease-out; }
+@keyframes crSpark { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.8); } }
+
+.cr-shooter { position: absolute; left: 60px; top: 100px; display: flex; align-items: center; gap: 14px; }
+.cr-sh-chip .pchip { width: 84px; height: 84px; display: block; } .cr-sh-chip svg { width: 100%; height: 100%; display: block; }
+.cr-shooter b { display: block; font-size: 30px; }
+.cr-shooter i { color: #e2c07f; font-size: 16px; }
+.cr-left { margin-left: 34px; padding-left: 24px; border-left: 1px solid rgba(201,164,102,.4); }
+.cr-left b { font-size: 30px; }
+/* comments float with no box (chip-cast rule), signature underneath */
+.cr-say { position: absolute; right: 40px; top: 86px; display: flex; align-items: center; gap: 16px; max-width: 520px; opacity: 0; }
+.cr-say.in { animation: crSay .4s ease-out forwards; }
+@keyframes crSay { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cr-sav { width: 120px; height: 136px; flex: none; display: block; }
+.cr-sav svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cr-say p { margin: 0; font-size: 27px; font-weight: 700; line-height: 1.25; text-shadow: 0 3px 12px rgba(0,0,0,.8); }
+.cr-say p small { display: block; font: 400 34px "Satisfy", cursive; color: #e2c07f; margin-top: 4px; }
+/* the call: a big total over the middle of the table, or the bet clock */
+.cr-call { position: absolute; left: 800px; top: 150px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 5; }
+.cr-call b { font-size: 22px; }
+.cr-call.big b { font-size: 76px; line-height: .9; color: #f3e3bd; text-shadow: 0 4px 18px rgba(0,0,0,.7); animation: crPop .4s cubic-bezier(.2,.9,.3,1.4); }
+.cr-call.big span { font-weight: 800; letter-spacing: .3em; font-size: 20px; color: #e2c07f; }
+.cr-call.big.out b { color: #ff8fa0; }
+@keyframes crPop { from { transform: scale(.4); opacity: 0; } }
+.cr-clock { width: 260px; height: 5px; background: rgba(220,189,122,.25); border-radius: 3px; }
+.cr-clock i { display: block; width: 100%; height: 100%; background: #dcbd7a; border-radius: 3px; }
+
+.cr-seatrow { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); display: flex; gap: 18px; }
+.cr-plate { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border: 2px solid #c9a466; border-radius: 40px; background: rgba(0,0,0,.28); white-space: nowrap; }
+.cr-plate .pchip { width: 54px; height: 54px; display: block; } .cr-plate .pchip svg { width: 100%; height: 100%; display: block; }
+.cr-plate b { font-size: 19px; } .cr-plate span { font-size: 14px; color: #e2c07f; display: block; font-weight: 700; }
+.cr-plate.act { box-shadow: 0 0 0 3px #f3dca8, 0 0 28px rgba(243,220,168,.55); }
+.cr-plate.done { opacity: .6; }
+.cr-dtag { position: absolute; top: -12px; right: 14px; padding: 2px 8px; border-radius: 8px; background: linear-gradient(#f1d79c, #c99c55); color: #2a1a05; font: 800 11px "Open Sans", sans-serif; letter-spacing: .14em; font-style: normal; }
+/* solo: your chips + Roll under the table, to the right of your tile */
+.cr-ctrl { position: absolute; right: 50px; bottom: 50px; display: flex; align-items: center; gap: 16px; }
+.cr-ctrl:empty { display: none; }
+.cr-hint { color: #d8cfbd; font-size: 16px; max-width: 150px; line-height: 1.3; text-align: right; }
+.cr-rack { display: flex; gap: 8px; }
+.cr-rk { background: none; border: 0; padding: 4px; border-radius: 12px; cursor: pointer; }
+.cr-rk .he-pile svg { display: block; transform: scale(1.2); }
+.cr-rk.sel { box-shadow: 0 0 0 3px #f3dca8, 0 0 18px rgba(243,220,168,.6); }
+.cr-rk:focus-visible { outline: 3px solid #fff; }
+.cr-btn.mq { height: 54px; padding: 0 30px; font-size: 17px; margin: 0; min-width: 0; }
+.cr-btn.mq.on { background: linear-gradient(#e7c88a, #c49a55) !important; color: #2a1a05 !important; text-shadow: none; }
+/* with a seat row and controls together, the row moves left */
+.cr-ctrl:not(:empty) ~ .cr-seatrow, .cr-stage:has(.cr-ctrl:not(:empty)) .cr-seatrow { left: 60px; transform: none; }
+
+/* ---------------- phone ---------------- */
+.cr-p { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto; padding: 8px 4px 20px; text-align: center; }
+.cr-p .cr-ttl { font-weight: 800; letter-spacing: .3em; color: #d4b07a; font-size: 18px; }
+.cr-p .cr-sub { font-weight: 700; letter-spacing: .2em; color: #e2c07f; font-size: 13px; text-transform: uppercase; }
+.cr-p .cr-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 2px solid #c9a466; border-radius: 16px; background: rgba(0,0,0,.25); color: #f3ead6; font-family: inherit; text-align: left; }
+.cr-p .cr-row b { display: block; letter-spacing: .16em; font-size: 16px; }
+.cr-p .cr-row small { font-size: 12px; color: #d8cfbd; }
+.cr-p .cr-row[disabled] { opacity: .4; }
+.cr-p .cr-row .amt { font-weight: 800; font-size: 18px; color: #ffe08a; }
+.cr-p .cr-numsp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; }
+.cr-p .cr-numsp button { height: 54px; border: 2px solid #c9a466; border-radius: 12px; background: rgba(0,0,0,.25); color: #f3ead6; font: 800 20px "Open Sans", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.cr-p .cr-numsp button i { font-style: normal; font-size: 11px; color: #ffe08a; margin-top: 3px; }
+.cr-p .cr-prack { display: flex; gap: 10px; justify-content: center; }
+.cr-p .cr-prack button { background: none; border: 0; border-radius: 50%; padding: 2px; }
+.cr-p .cr-prack button.sel { box-shadow: 0 0 0 3px #f3dca8, 0 0 14px rgba(243,220,168,.7); }
+.cr-p .cr-prack .chip-v { width: 52px; height: 52px; display: block; }
+.cr-p .cr-pbtn { width: 100%; height: 54px; border-radius: 30px; border: 2px solid #c9a466; font-weight: 800; letter-spacing: .2em; font-size: 16px; color: #f3e3bd; background: rgba(0,0,0,.2); text-transform: uppercase; font-family: inherit; }
+.cr-p .cr-pbtn.on { background: linear-gradient(#e7c88a, #c49a55); color: #2a1a05; }
+.cr-p .cr-pdice { display: flex; gap: 18px; justify-content: center; touch-action: none; }
+.cr-p .cr-pdice .die { --ds: 92px; }
+.cr-p .cr-flick { font-size: 34px; color: #e2c07f; animation: crUp 1s ease-in-out infinite; }
+@keyframes crUp { 50% { transform: translateY(-10px); } }
+.cr-p .cr-big { font-size: 40px; font-weight: 800; color: #f3e3bd; }
+.cr-p .cr-note { color: #d8cfbd; font-size: 15px; line-height: 1.4; margin: 0; }
+.cr-p .timer { width: 100%; }
