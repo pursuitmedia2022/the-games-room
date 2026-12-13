@@ -105,8 +105,7 @@ const pile = (vals, label = "") => { const rx = 26, ry = 12, t = 6, H = ry * 2 +
 const DICE = `<svg viewBox="0 0 64 60" fill="none"><g stroke="#d4b07a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="42" cy="20" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="50" cy="28" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5"/><g fill="#d4b07a" stroke="none"><circle cx="14" cy="30" r="2.6"/><circle cx="30" cy="46" r="2.6"/><circle cx="22" cy="38" r="2.6"/></g></g></g></svg>`;
 const OX = 190, OY = 168, OW = 1220, OH = 456, R = OH / 2;
 const ovalPath = (inset = 0) => { const x0 = OX + inset, x1 = OX + OW - inset, y0 = OY + inset, y1 = OY + OH - inset, r = R - inset;
-  const bw = 132 + inset, bh = 76, cx = 800, k = 30, c = Math.max(8, 34 - inset * .6); // dealer bay: a squared-off notch with rounded corners
-  return `M${x0 + r} ${y0} H${cx - bw - k} Q${cx - bw} ${y0} ${cx - bw} ${y0 + k} V${y0 + bh - c} Q${cx - bw} ${y0 + bh} ${cx - bw + c} ${y0 + bh} H${cx + bw - c} Q${cx + bw} ${y0 + bh} ${cx + bw} ${y0 + bh - c} V${y0 + k} Q${cx + bw} ${y0} ${cx + bw + k} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
+  return `M${x0 + r} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`; };
 const RAILS = {
   A: () => `<div class="hrail ra"><div class="hr-l"><div class="hr-tx"><span>Your go</span><b>80 to call</b></div></div>
      <div class="hr-c"><span class="mq rb">Fold</span><span class="mq rb">Call 80</span><span class="mq rb">Raise</span><span class="mq rb">All in</span></div>
@@ -123,7 +122,7 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
   <svg class="tbl2" viewBox="0 0 1600 900"><path d="${ovalPath(0)}" fill="rgba(0,0,0,.07)" stroke="#c9a466" stroke-width="3"/><path d="${ovalPath(20)}" fill="none" stroke="rgba(226,192,127,.45)" stroke-width="1.5" stroke-dasharray="6 6"/>
 </svg>
   <div class="dealer3">${av("dealer")}</div><div class="shoe3"></div>
-  <div class="bub lf" style="left:880px;top:164px">Here comes the turn.</div>
+  <div class="bub lf" style="left:866px;top:184px">Here comes the turn.</div>
   <div class="logoprint"><span class="d">${DICE}</span><span class="w"><i>THE</i> GAMES ROOM</span></div>
   ${[[0, 420, 280], [2, 1180, 280], [4, 400, 470]].map(([i, x, y]) => `<div class="tb" style="left:${x}px;top:${y}px">${pile(H_PLAYERS[i].bet === 80 ? [25, 25, 10, 10, 10] : [10, 10])}<b>${H_PLAYERS[i].bet}</b></div>`).join("")}
   <div class="mid3">
@@ -138,8 +137,8 @@ scenes["holdem-a"] = () => { const R2 = (q.get("r") || "A").toUpperCase(); retur
   <div class="bub up" style="left:330px;top:172px">I smell chips.</div>
   ${RAILS[R2]()}`,
   `.tbl2{position:absolute;inset:0;width:1600px;height:900px}
-   .dealer3{position:absolute;left:800px;top:96px;transform:translateX(-50%);width:118px;height:134px}.dealer3 .av{width:100%;height:100%}
-   .shoe3{position:absolute;left:676px;top:150px;width:50px;height:34px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -15px 0 0 #8e1022;transform:rotate(-8deg)}
+   .dealer3{position:absolute;left:800px;top:58px;transform:translateX(-50%);width:118px;height:134px}.dealer3 .av{width:100%;height:100%}
+   .shoe3{position:absolute;left:686px;top:118px;width:50px;height:34px;border-radius:6px;background:linear-gradient(#141416,#050506);border:2px solid #c9a466;box-shadow:inset -15px 0 0 #8e1022;transform:rotate(-8deg)}
    .logoprint{position:absolute;left:800px;top:560px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:20px;opacity:.55}
    .logoprint .d{width:70px;height:66px}.logoprint .d svg{width:100%;height:100%}
    .logoprint .w{font-weight:800;letter-spacing:.32em;font-size:34px;color:#d4b07a}.logoprint .w i{font-style:normal;font-weight:300;color:#f3ead6}
