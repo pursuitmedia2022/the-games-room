@@ -21,10 +21,11 @@
 @keyframes lgx-glow { from { filter: brightness(.94) } to { filter: brightness(1.14) } }
 
 /* slots: lights chase round the cabinet */
-.lgx-chase i { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%;
+.lgx-chase i { position: absolute; left: 50%; top: 50%; width: 160%; height: 0; padding-top: 160%; transform: translate(-50%, -50%);
   background: repeating-conic-gradient(rgba(255, 252, 230, 1) 0 7deg, transparent 9deg 24deg);
-  animation: lgx-turn 9s linear infinite; }
-@keyframes lgx-turn { to { rotate: 360deg } }
+  animation: lgx-chase-turn 9s linear infinite; }
+@keyframes lgx-chase-turn { to { transform: translate(-50%, -50%) rotate(360deg) } }
+@keyframes lgx-turn { to { transform: rotate(360deg) } } /* transform, not rotate:, so older TV browsers (Chrome 87) spin too */
 
 .a-kaching { animation: lgx-kaching 5.5s infinite; }
 @keyframes lgx-kaching { 0%, 62%, 100% { transform: none } 66% { transform: translateY(calc(var(--ky) * 10%)) scaleY(.95) } 72% { transform: translateY(calc(var(--ky) * -16%)) } 77% { transform: translateY(calc(var(--ky) * 4%)) } 81% { transform: translateY(calc(var(--ky) * -3%)) } 85% { transform: none } }
