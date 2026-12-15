@@ -1,6 +1,6 @@
 # Install The Games Room on your Surface (Windows 11, ARM64)
 
-Version 1.1.0: new app icon (black tile with the gold foil dice, styled to match The Collection's icon).
+Version 1.1.1: new app icon (black tile with the gold foil dice, styled to match The Collection's icon).
 
 1. Download **TheGamesRoom-Setup.exe** (about 0.6 MB) to the Surface and double-click it. You don't need to uninstall the old version first; this installs over it.
 2. Windows will warn you because the installer isn't code-signed:

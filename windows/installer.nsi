@@ -4,7 +4,7 @@ Unicode true
 
 !define APPNAME "The Games Room"
 !define EXE "TheGamesRoom.exe"
-!define VERSION "1.1.0"
+!define VERSION "1.1.1"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TheGamesRoom"
 !ifndef BUILD
   !define BUILD "bin\Release\net48"

@@ -9,7 +9,7 @@
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <LangVersion>latest</LangVersion>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>The Games Room</Product>
     <Company>The Collection</Company>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
