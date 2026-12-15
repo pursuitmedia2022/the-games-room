@@ -4,7 +4,7 @@ Unicode true
 
 !define APPNAME "The Games Room"
 !define EXE "TheGamesRoom.exe"
-!define VERSION "1.0.0"
+!define VERSION "1.1.0"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TheGamesRoom"
 !ifndef BUILD
   !define BUILD "bin\Release\net48"
@@ -48,8 +48,12 @@ Section "Install"
   File "${BUILD}\runtimes\win-x86\native\WebView2Loader.dll"
   SetOutPath "$INSTDIR"
 
-  CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}"
-  CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}"
+  Delete "$SMPROGRAMS\${APPNAME}.lnk"
+  Delete "$DESKTOP\${APPNAME}.lnk"
+  CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  ; tell Explorer the icons changed so an update shows the new icon
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME}"
