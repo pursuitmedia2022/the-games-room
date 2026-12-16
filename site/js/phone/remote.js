@@ -146,7 +146,7 @@ function lobbyView(m) {
     foot);
   return {
     el,
-    follow(id) { if (id && id !== sel) paint(id); else if (id) paint(id); },
+    follow(id) { paint(id || sel); },
     host() {
       el.classList.toggle("locked", !isHost());
       el.querySelector(".rm-back").hidden = !isHost();
