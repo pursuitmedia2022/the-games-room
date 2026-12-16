@@ -20,6 +20,7 @@ import { holdem } from "./phone/holdem.js";
 import { craps } from "./phone/craps.js";
 import { blackjack } from "./phone/blackjack.js";
 import { loadProfile } from "./lib/profile.js";
+import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -185,6 +186,7 @@ async function connect(c, name) {
 }
 setInterval(() => ws && ws.readyState === 1 && ws.send('{"t":"ping"}'), 25_000);
 const send = (obj) => ws && ws.readyState === 1 && ws.send(JSON.stringify(obj));
+remoteInit({ screen: (...k) => screen(...k), send, me: () => me, buzz: (ms) => buzz(ms) });
 const answer = (id, value) => { buzz(); send({ t: "answer", id, value }); waiting("Locked in!", "Eyes on the TV."); };
 
 function handle(m) {
@@ -198,12 +200,18 @@ function handle(m) {
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
     // The TV is back on its menu: back to the "You're in" screen.
+    // The TV's menus, mirrored; the host's phone drives them (phone/remote.js, Kevin 2026-12-16).
+    case "nav": clearTimeout(queued); navMsg(m); break;
+    case "navbar": navBar(m); break;
+    case "drv": navDriver(m); break;
     case "lobby": clearTimeout(queued); waiting(`You're in, ${me ? me.name : ""}!`, "Watch the TV. Pick a game there."); break;
     case "wait": {
       // Let the right/wrong flash finish before the next waiting screen.
       const hold = Math.max(resultHold(), tableHold());
-      if (hold) { clearTimeout(queued); queued = setTimeout(() => waiting(m.text || "Watch the TV."), hold); }
-      else waiting(m.text || "Watch the TV.");
+      // A game's own setup screen on the TV ("… is about to start!"): the host's phone gets the remote right there.
+      const show = () => { waiting(m.text || "Watch the TV."); if (/about to start/i.test(m.text || "")) hostPad(); };
+      if (hold) { clearTimeout(queued); queued = setTimeout(show, hold); }
+      else show();
       break;
     }
     case "result": showResult(m, ctx); break;

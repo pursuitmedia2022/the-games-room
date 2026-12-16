@@ -9,8 +9,10 @@ import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
 import { castButton } from "./lib/cast.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
-import { HUBS, RANKS } from "./games/hubs.js";
-import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
+import { HUBS } from "./games/hubs.js";
+import { deal, tableDeco, playerChips } from "./lib/table.js";
+import { homeCards, hubCards } from "./lib/menucards.js";
+import { navView, navSel } from "./lib/remote.js";
 import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap, cardFlick } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
@@ -63,14 +65,13 @@ function menu(kind) {
   lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
   ensureRoom();
-  lobbyPhones();
 }
-// Back on the menu: reset every phone to its "You're in" screen. This also replaces what the room remembers for phones
-// that join later, so a friend who scans the plaque after a solo game doesn't land on that game's last screen.
-function lobbyPhones() { if (party.room && document.body.classList.contains("menu")) party.room.all({ t: "lobby" }); }
-window.addEventListener("party:change", () => {
-  const r = party.room;
-  if (r && !r._lobbyHook) { r._lobbyHook = true; r.addEventListener("status", (e) => { if (e.detail === "online") lobbyPhones(); }); }
+// Back on the menu, every phone mirrors the table and the host's phone can pick from it (lib/remote.js, Kevin 2026-12-16).
+// Each view replaces what the room remembers for phones that join later, so nobody lands on a finished game's screen.
+const cardAct = (cards, extra = {}) => ({
+  sel: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)); if (c) c.focus({ preventScroll: true }); },
+  open: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)) || cards.find((x) => x.classList.contains("sel")); if (c && !c.classList.contains("soon")) c.click(); },
+  ...extra,
 });
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
@@ -88,11 +89,6 @@ function bestBadge(n) {
   b.innerHTML = TROPHY + `<b>${n}</b>`;
   return b;
 }
-function playersOf(text) {
-  const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text); if (m) return `${m[1]}–${m[2]}`;
-  const p = /(\d+)\+/.exec(text); if (p) return `${p[1]}+`;
-  const one = /(\d+) player/.exec(text); return one ? one[1] : "";
-}
 function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
@@ -106,7 +102,7 @@ function caption() {
 function wire(cards, cap, pick) {
   // Kevin 2026-12-10: a card flick when a card is chosen (hover, or the remote's arrows) and a firmer one when it's picked.
   let dealt = false;
-  const sel = (c) => { const was = c.classList.contains("sel"); cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); if (dealt && !was) cardFlick("hover"); };
+  const sel = (c) => { const was = c.classList.contains("sel"); cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); navSel(c.dataset.id); if (dealt && !was) cardFlick("hover"); };
   cards.forEach((c) => c.addEventListener("click", () => cardFlick("click")));
   cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); if (document.activeElement !== c && document.activeElement?.classList?.contains("pcard")) c.focus({ preventScroll: true }); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
@@ -126,42 +122,25 @@ function homeSign() {
 function home() {
   menu("home");
   const cap = caption();
-  const cards = HUBS.map((x) => {
-    const n = (x.games || []).length + (x.soon || []).length;
-    return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
-  });
+  const cards = homeCards();
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
-  wire(cards, cap, (hubOf(lastGame) || {}).id);
+  const pick = (hubOf(lastGame) || {}).id;
+  wire(cards, cap, pick);
+  navView({ v: "home", sel: (cards.find((c) => c.dataset.id === pick) || cards[0]).dataset.id }, cardAct(cards));
 }
 
-// Each coming-soon game's logo (exported from tools/hubs/mock/_gamelogos.html by tools/hubs/export_game_logos.cjs).
-const soonLogo = (name) => `/brand/hubs/games/${name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp`;
 function hubPage(x) {
   menu("hub");
   document.title = `${x.name} · ${BRAND.name}`;
   closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
   const cap = caption();
-  const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
-  const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
-  let cards = [];
-  if (x.games) {
-    cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
-      const best = getBest(g.id);
-      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
-        data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, best: (best ? best.best : 0).toLocaleString() } });
-    });
-  }
-  if (x.soon) {
-    const k = cards.length;
-    cards = cards.concat(x.soon.map((g, j) => { const i = k + j; return courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
-      data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }); }));
-  }
+  const cards = hubCards(x, (id) => { const b = getBest(id); return b ? b.best : 0; });
   const n = cards.length;
   app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
     h("img", { class: "hub-logo", src: x.logo, alt: x.name }),
     h("div", { class: "deal", role: "list", "aria-label": x.name }, cards), cap.el));
   wire(cards, cap, lastGame);
+  navView({ v: "hub", hub: x.id, sel: (cards.find((c) => c.dataset.id === lastGame) || cards[0]).dataset.id }, cardAct(cards, { back: () => { location.hash = "#/"; } }));
 }
 
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
@@ -239,6 +218,7 @@ async function gate(hb, mine) {
   if (isAdult()) return true;
   menu("hub");
   closeBtn.href = "#/";
+  navView({ v: "tv", title: "18+ check", sub: "Answer it on the TV, or use the remote below." });
   const ok = await ageGate(app);
   return ok && mine === session;
 }
@@ -260,6 +240,7 @@ async function route() {
   const back = hubOf(game.id);
   if (back && back.adult && !(await gate(back, mine))) return;
   lastGame = game.id;
+  navView({ v: "tv", game: game.id, title: game.name, sub: "Getting the table ready…" });
   closeBtn.href = back ? "#/hub/" + back.id : "#/";
   closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.

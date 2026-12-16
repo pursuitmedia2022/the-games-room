@@ -13,6 +13,8 @@ import { lobbyLogo } from "./logofx.js";
 import { HOWTO, CONTROLS } from "../data/howto.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
+import { navView, navSel, navBar } from "./remote.js";
+import { HUBS } from "../games/hubs.js";
 
 const htmlEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
 
@@ -67,6 +69,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
           SUBJECTS.map((s) => {
             const b = h("button", { class: "subj-pick", "aria-pressed": String(s.id === chosen), "aria-label": s.name, onclick: () => {
               chosen = s.id;
+              navSel(chosen);
               chips.querySelectorAll(".subj-pick").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
             } }, subjectChip(s.id), h("span", { class: "schip-name", "aria-hidden": "true" }, s.name));
             return b;
@@ -82,8 +85,12 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     if (party.room) phoneWait(`${game.emoji} ${game.name} is about to start!`);
     // resume(yes): a single-player game is saved (lib/save.js). Kevin 2026-12-06: the gold bar then reads RESUME and a
     // small round restart icon beside it starts a new game.
+    let went = false;
     const go = (e, again) => {
+      if (went) return;
+      went = true;
       body.querySelectorAll(".lobby-start, .lobby-restart").forEach((b) => (b.disabled = true));
+      navView({ v: "tv", game: game.id, title: game.name, sub: "Here we go!" });
       if (resume) resume(!again);
       if (subjects) setPref("subject:" + game.id, chosen);
       curtain({
@@ -121,6 +128,14 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     };
     const closeHowTo = () => { page?.remove(); page = null; grid.hidden = false; grid.querySelector(".lobby-howto")?.focus(); };
     body.replaceChildren(grid);
+    // The host's phone mirrors the lobby: subject chips, START (or RESUME + restart) and How to play (lib/remote.js).
+    navView({ v: "lobby", game: game.id, subjects: !!subjects, sel: chosen, resume: !!resume, extra: !!extra }, {
+      subj: (m) => { const b = chips && chips.querySelector(`.subj-pick[aria-label="${CSS.escape(SUBJECTS.find((x) => x.id === m.id)?.name || "")}"]`); if (b) b.click(); },
+      start: () => go(null, false),
+      restart: () => { if (resume) go(null, true); },
+      howto: () => (page ? closeHowTo() : openHowTo()),
+      back: () => document.querySelector("a.hdr-close")?.click(),
+    });
   });
 }
 
@@ -200,6 +215,13 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
   payoutSound(page);
+  // The host's phone gets PLAY AGAIN and OTHER GAMES (back to this game's hub).
+  const hub = HUBS.find((x) => (x.games || []).includes(game.id));
+  const offBar = navBar([{ id: "again", label: "Play again" }, { id: "games", label: "Other games" }], (id) => {
+    offBar();
+    if (id === "again") { if (onAgain) onAgain(); else btns.querySelector(".cs-again")?.click(); }
+    else location.hash = hub ? "#/hub/" + hub.id : "#/";
+  });
   btns.querySelector(".btn").focus({ preventScroll: true });
 
   const show = (b, highlight) => boardBox.replaceChildren(
@@ -307,7 +329,9 @@ export function askChoice(container, q, { meta = "", big = false, options } = {}
 
 /** Waits for a "Next" click (or Enter). */
 export function nextButton(container, label = "Next") {
-  return new Promise((resolve) => {
+  return new Promise((resolve_) => {
+    const off = navBar([{ id: "next", label }], () => b.click());
+    const resolve = () => { off(); resolve_(); };
     const b = h("button", { class: "btn", onclick: () => resolve() }, label);
     const row = h("div", { class: "btn-row" }, b);
     // On the answer reveal the Next button sits at the right end of the rail (or under the facts on a narrow screen).
@@ -338,12 +362,13 @@ export function nextOrAuto(container, players, label = "Next", ms = 12000) {
   return new Promise((resolve) => {
     let left = Math.round(ms / 1000);
     const b = h("button", { class: "btn secondary next", onclick: () => done() }, `${label} (${left})`);
+    const off = navBar([{ id: "next", label }], () => done());
     const row = h("div", { class: "btn-row" }, b);
     if (!railNext(row)) container.append(row);
     b.focus({ preventScroll: true });
     const iv = setInterval(() => { if (clock.paused) return; left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
-    function done() { clearInterval(iv); if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); }
+    function done() { off(); clearInterval(iv); if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); }
   });
 }
 

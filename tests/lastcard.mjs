@@ -89,7 +89,7 @@ for (const [i, name] of ["Ann", "Bea", "Cal"].entries()) {
   await ph.goto(`${base}/play?code=${code}`);
   await ph.locator(".name-input").fill(name);
   await ph.getByRole("button", { name: "Join" }).click();
-  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  await ph.locator(".rm-view, .wait-text:has-text(\"You're in\")").first().waitFor({ timeout: 10_000 });
   phones.push(ph);
 }
 await tv.keyboard.press("Escape");
