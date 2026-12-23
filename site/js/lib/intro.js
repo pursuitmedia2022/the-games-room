@@ -16,7 +16,7 @@ const STEPS = [
   [() => h("div", { class: "gi-sign", html: SIGN }), "Welcome",
     "Ah, {name}. Fresh money. Welcome to The Games Room. I don't own the building. I own the bank. Same thing, really.",
     "This takes a minute. My minutes cost more than yours, so pay attention."],
-  [() => pic("hubs-2.webp", "gi-hubs"), "Four floors",
+  [() => pic("hubs-3.webp", "gi-hubs"), "Four floors",
     "Four floors of assets. Trivia for the show-offs, Board for old money, Card for my favourite customers, and Drinking for writing off the evening."],
   [() => tvPic(), "TV + phones",
     "Put me on the big screen, where I belong. Your little friends scan the QR code or type the room code, and their phones become the controllers.",
