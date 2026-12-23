@@ -52,6 +52,8 @@ marquees();
 function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.textContent = t; }
 
 /* ---------- the card table: home (four hub cards) and hub pages (each hub's games as cards) ---------- */
+// Board Games that keep the quiz games' screen layout (they were Party games until 2026-12-23).
+const QUIZ_LAYOUT = new Set(["doodle-duel", "inside-job", "phony", "spectrum"]);
 const hubOf = (gameId) => HUBS.find((x) => (x.games || []).includes(gameId));
 let undeal = null, lastGame = "";
 function menu(kind) {
@@ -249,7 +251,7 @@ async function route() {
     if (mine !== session) return;
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
-    document.body.classList.toggle("tablegame", !!(hubOf(game.id) && hubOf(game.id).id !== "party"));
+    document.body.classList.toggle("tablegame", !!(back && back.id !== "party" && !QUIZ_LAYOUT.has(game.id)));
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);

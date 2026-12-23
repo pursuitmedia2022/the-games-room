@@ -101,16 +101,15 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
 
 # Live since 2026-12-08 (Kevin picked font 1 + colour "Ultraviolet" from tools/hubs/party_fonts.py).
 L.FONTS["pmarker"] = L.F("permanent-marker", "permanent-marker-latin-400-normal.woff")
-@hub
-def party_games():
+def party_games():  # retired 2026-12-23, see trivia_games()
     lo, hi = _bounds("unb9", "PARTY", 116, 0, 196, .02)
     return party_logo("pmarker", 150, .02, maxw=480, tilt=-4, mid=(lo + hi) / 2 - 8,
                       fill=[(0, "#8b5cff", None), (.5, "#ff4fd8", None), (1, "#4fd8ff", None)], glowc="#b05cff")
 
 # 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
-def classic_logo(font="marcellus", size=126, track=.05):
+def classic_logo(font="marcellus", size=126, track=.05, word="CLASSIC", title="Classic Games"):
     g = "cg"
-    d1, w1, _ = text(font, "CLASSIC", size, 320, 196, track=track, anchor="middle", maxw=560)
+    d1, w1, _ = text(font, word, size, 320, 196, track=track, anchor="middle", maxw=560)
     d2, w2, _ = text("out8", "GAMES", 40, 320, 268, track=.5, anchor="middle")
     r = 13; gap = 46
     left = [(spade, "#f7f3ea"), (heart, "#e0122f")]; right = [(club, "#f7f3ea"), (diamond, "#e0122f")]
@@ -127,10 +126,18 @@ def classic_logo(font="marcellus", size=126, track=.05):
 """
     body = f'''<g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-gold)"/><path d="{d2}" fill="#f7f3ea"/>{suit_svg}</g>
 <g clip-path="url(#{g}-clip)"><rect class="shine" x="0" y="80" width="70" height="140" fill="url(#{g}-shine)" opacity=".75"/></g>'''
-    return svg("Classic Games", defs, css, body)
+    return svg(title, defs, css, body)
 
 @hub
-def classic_games(): return classic_logo()
+def board_games(): return classic_logo(word="BOARD", title="Board Games")  # Kevin 2026-12-23: same logo, new word
+
+@hub
+def card_games(): return casino_games(word="CARD", title="Card Games", size=126)  # the Casino logo, new word
+
+@hub
+def trivia_games():  # concept H (marker lettering, floating question marks)
+    import section_logos2
+    return section_logos2.marker("trivia", title="Trivia Games")
 
 # 3. Drinking Games: neon tube capitals in the Picture This style (amber and teal), cocktail glass beside the S.
 @hub
@@ -287,11 +294,10 @@ def casino_games_neon():
 L.FONTS["vibes"] = L.F("great-vibes", "great-vibes-latin-400-normal.woff")
 L.FONTS["allura"] = L.F("allura", "allura-latin-400-normal.woff")
 L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
-@hub
-def casino_games(script=None):
+def casino_games(script=None, word="CASINO", title="Casino Games", size=150):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
-    d1, w1, fs = text("mont9", "CASINO", 150, 320, 218, track=.02, anchor="middle", maxw=560)
+    d1, w1, fs = text("mont9", word, size, 320, 218, track=.02, anchor="middle", maxw=560)
     d2, w2, _ = text("mont9", "GAMES", fs, 320, 322, track=.02, anchor="middle")
     step = 11.5
     def bulbs(id_, r, cells):
@@ -336,7 +342,7 @@ def casino_games(script=None):
             f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g filter="url(#{g}-gl)"><path class="fa" d="{d2}" fill="url(#{g}-p1)"/><path class="fb" d="{d2}" fill="url(#{g}-p2)"/></g>'
             f'<g clip-path="url(#{g}-clip2)"><g class="sweep" style="animation-delay:-1.7s"><rect x="0" y="180" width="70" height="200" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
             + stars)
-    return svg("Casino Games", defs, css, body)
+    return svg(title, defs, css, body)
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
