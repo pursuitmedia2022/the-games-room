@@ -5,6 +5,8 @@ import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 import { iconEl } from "../lib/players.js";
 import { kcFace, kcBack, chalice } from "../lib/kingscup.js";
+import { restSrc } from "../lib/rolldice.js";
+import { handName } from "../lib/fivestage.js";
 import { C3_LOOKS } from "./classic3.js";
 import { RF_LOOKS } from "./rankfile.js";
 import { ij } from "./insidejob.js";
@@ -317,32 +319,30 @@ function checkers(m, ctx) {
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const face = (n, cls = "") => h("div", { class: "pk-die " + cls }, Array.from({ length: 9 }, (_, i) => h(PIPS[n] && PIPS[n].includes(i) ? "b" : "span")));
 function dice5(m, ctx) {
-  felt(true);
   let done = false;
   const go = (id, delay = 0) => { if (done) return; done = true; setTimeout(() => ctx.answer(m.id, id), delay); };
+  const pic = (n, i) => h("img", { src: restSrc(n, i), alt: "" });
   if (m.sheet) {
     const best = Math.max(...m.sheet.map((r) => r.pts));
-    ctx.screen(h("div", { class: "pk-table" }, title("Pick a box to score"), h("div", { class: "pk-dice-row" }, m.dice.map((n) => face(n))),
-      h("div", { class: "pk-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r.pts === best && best ? " best" : "") + (r.pts ? "" : " zero"),
-        onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, r.pts ? String(r.pts) : "0"))))));
+    ctx.screen(h("div", { class: "pk-table" }, h("div", { class: "p5-row" }, m.dice.map(pic)), h("div", { class: "p5-say" }, h("b", {}, "Pick a box to score")),
+      h("div", { class: "p5-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r.pts === best && best ? " best" : "") + (r.pts ? "" : " zero"),
+        onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, String(r.pts || 0)))))));
     return;
   }
-  const canRoll = has(m, "roll"), rolled = (m.rolls || 0) > 0;
-  const keep = h("div", { class: "pk-keep" }, h("small", {}, "Keep"));
-  const cupDice = h("div", { class: "pk-cupdice" });
-  (m.dice || []).forEach((n, i) => {
-    const el = face(rolled ? n : 1 + (i % 6), m.held && m.held[i] ? "held" : "");
-    if (m.tapDice) { el.setAttribute("role", "button"); el.tabIndex = 0; el.addEventListener("click", () => { feel.tick(); el.classList.add("moving"); go("d" + i, 120); }); }
-    (m.held && m.held[i] ? keep : cupDice).append(el);
-  });
-  const cup = h("div", { class: "pk-cup5" + (rolled ? "" : " full") }, cupDice);
-  const roll = () => { if (done || !canRoll) return; feel.whoosh(); cup.classList.add("shaking"); setTimeout(() => feel.thunk(), 450); go("roll", 520); };
+  const canRoll = has(m, "roll"), rolled = (m.rolls || 0) > 0, left = 3 - (m.rolls || 0);
+  const kept = (i) => rolled && m.held && m.held[i];
+  const dice = h("div", { class: "p5-dice" }, (m.dice || []).map((n, i) => h("button", { type: "button", class: "p5-die" + (kept(i) ? " kept" : "") + (rolled ? "" : " dim"), "aria-label": rolled ? `${n}${kept(i) ? ", kept" : ""}` : "Not rolled yet",
+    onclick: () => { if (m.tapDice) { feel.tick(); go("d" + i, 60); } } }, pic(rolled ? n : 1 + (i % 6), i), kept(i) ? h("b", {}, "Keep") : null)));
+  const roll = () => { if (done || !canRoll) return; feel.whoosh(); dice.classList.add("shaking"); setTimeout(() => feel.thunk(), 450); go("roll", 520); };
   if (canRoll) {
-    drag(cup, { slop: 10, move: (dx, dy) => { cup.style.transform = `translate(${dx / 3}px, ${dy / 3}px) rotate(${dx / 10}deg)`; }, end: (dx, dy) => { cup.style.transform = ""; if (Math.hypot(dx, dy) > 60) roll(); }, tap: () => { if (!rolled) roll(); } });
+    // swipe across the dice to throw them; a tap still keeps one
+    let from = null;
+    dice.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; });
+    dice.addEventListener("pointerup", (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 60) roll(); from = null; });
     shake(roll);
   }
   const btns = m.buttons.map((b) => h("button", { type: "button", class: "pk-pill" + (b.style === "alt" ? " alt" : ""), onclick: () => (b.id === "roll" ? roll() : go(b.id)) }, b.label));
-  ctx.screen(h("div", { class: "pk-table" }, keep, cup, note(canRoll ? (rolled ? "Tap dice to keep them, then shake the phone or swipe the cup to roll the rest." : "Shake your phone or swipe the cup to roll.") : m.text), h("div", { class: "pk-backups" }, btns)));
+  ctx.screen(h("div", { class: "pk-table" }, h("div", { class: "p5-say" }, h("b", {}, rolled ? handName(m.dice) : "Your roll"), h("span", {}, !canRoll ? m.text : rolled ? `Tap the dice to keep. ${left === 1 ? "One roll" : "Two rolls"} left` : "Shake your phone, swipe or tap Roll")), dice, h("div", { class: "p5-btns" }, btns)));
 }
 let shakeOff = null;
 function shake(fn) {
@@ -444,6 +444,6 @@ function tos(m, ctx) {
 }
 
 export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
-const FELTS = { bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+const FELTS = { dice5: "lk-dice", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

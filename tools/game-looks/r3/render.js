@@ -37,35 +37,36 @@ const PEAKS = [[2.7, -.3, 4.5, 4.4], [-1.1, -.9, 2.7, 3.6], [5.1, -1.1, 2.9, 2.6
 const ground = (x, z) => { let m = 0; for (const [a, b, h, r] of PEAKS) { const d = Math.hypot(x - a, (z - b) * 1.15) / r; if (d < 1) m = Math.max(m, h * (1 - d) ** 1.18); } const edge = Math.min(1, Math.max(0, (1 - Math.hypot(x / 7.4, z / 3.9)) * 4)); return edge * (m * (.62 + .55 * ridged(x, z)) + .14 * ridged(x * 2, z * 2)); };
 
 /* ---- the Wordsmith board ---- */
-function wordBoard(after, city, jewels) {
+// other blues and greens for the 2-3 and 4-5 point tiles, with their letter colour (same list in scenes.js)
+const SHADES = { m: [0x196c86, 0x7d9c6c, "#fff"], n: [0x23389c, 0x12947f, "#fff"], o: [0x0f9fb4, 0x93a31c, "#fff"], p: [0x8fc0e6, 0xa9cf8e, "#1d2b45"] };
+function wordBoard(after, city, jewels, [blue, green, ink2] = [0x1f6bea, 0x0c9a5c, "#fff"]) {
   const s = new THREE.Group(), { board, hot } = position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
   const tint = city ? { s: "#7c5bd6", h: "#e2566a", c: "#2fae78", d: "#3f93e8" } : { s: "#e8c06a", h: "#c9474a", c: "#2f8f6a", d: "#3f74ba" };
-  const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
+  const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : jewels ? "#7f9cc6" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
     for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b] && jewels) { c.fillStyle = 'rgba(16,34,66,.66)'; c.fill(); c.strokeStyle = tint[b]; c.lineWidth = 7; c.strokeRect(x + 12, y + 12, px - 24, px - 24); } if (tint[b]) { c.fillStyle = jewels ? { s: "#ffd98a", h: "#ff9da6", c: "#86ecc0", d: "#a5cdff" }[b] : b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
-  const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial({ color: 0x15294a, roughness: .5, clearcoat: .3 });
-  s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), metal(GOLD), 0, .0, 0));
+  const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial(jewels === "silver" ? { color: 0xe9eff8, roughness: .3, clearcoat: .8, emissive: 0x9fb2cc, emissiveIntensity: .25 } : jewels === "gold" ? { color: 0xffcf4d, metalness: .45, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.3, emissive: 0xf0a81c, emissiveIntensity: .42 } : jewels ? { color: 0x2f74e6, roughness: .25, clearcoat: 1, emissive: 0x1546a8, emissiveIntensity: .4 } : { color: 0x15294a, roughness: .5, clearcoat: .3 });
+  s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), jewels ? new THREE.MeshStandardMaterial({ color: jewels !== "blue" ? 0x16294a : 0xf2f6ff, roughness: .5 }) : metal(GOLD), 0, .0, 0));
   const f = mesh(new THREE.PlaneGeometry(15.2, 15.2), new THREE.MeshStandardMaterial({ map: top, roughness: .85, envMapIntensity: .45 }), 0, .05, 0); f.rotation.x = -Math.PI / 2; s.add(f);
   board.forEach((l, i) => { if (!l) return; const [x0, z0] = at(i), x = x0 * 15.2 / 15, z = z0 * 15.2 / 15, on = hot(i), v = VAL[l], h = city ? .55 + v * .3 : .34, y = city || !on ? .05 : .3;
     const face = canvasTex(256, 256, (c) => { c.fillStyle = on ? "#ffd45e" : city ? "#f6f9ff" : "#fff6e2"; c.fillRect(0, 0, 256, 256); c.fillStyle = city ? "#14264a" : "#3a1a14"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = city ? "700 214px 'Barlow Condensed'" : "800 168px 'Open Sans'"; c.fillText(l, city ? 122 : 124, city ? 138 : 128); c.font = "800 50px 'Open Sans'"; c.fillText(v, 214, 212); });
     const roof = new THREE.MeshStandardMaterial({ map: face, roughness: .5, envMapIntensity: .55, emissive: 0xffffff, emissiveMap: face, emissiveIntensity: on ? .45 : .22 });
     if (city) { const rows = Math.max(1, Math.round(h / .3)), win = canvasTex(256, rows * 72, (c, w, hh) => { c.fillStyle = on ? "#b36f10" : "#3d5f98"; c.fillRect(0, 0, w, hh); for (let r = 0; r < rows; r++) for (let q = 0; q < 4; q++) { c.fillStyle = on || (i * 5 + r * 3 + q * 7) % 4 ? "#ffe49a" : "#2a4678"; c.fillRect(20 + q * 58, r * 72 + 18, 40, 38); } });
       const wall = new THREE.MeshStandardMaterial({ map: win, roughness: .5, emissive: 0xffffff, emissiveMap: win, emissiveIntensity: on ? .8 : .4 }); s.add(mesh(new THREE.BoxGeometry(.86, h, .86), [wall, wall, roof, wall, wall, wall], x, y + h / 2, z)); }
-    else if (jewels) { // 1-point letters are pearl; the more a letter is worth, the rarer its stone. A new word sits on glowing gold.
-      const [c, ink] = v < 2 ? [0xfff4e4, "#3b2430"] : v < 4 ? [0x2f7bf0, "#fff"] : v < 6 ? [0x10a566, "#fff"] : [0xe0203e, "#fff"], cut = (r1, r2, hh) => { const g = new THREE.CylinderGeometry(r1, r2, hh, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.computeVertexNormals(); return g; };
-      const gy = on ? .28 : .05, R2 = Math.SQRT1_2, stone = new THREE.MeshPhysicalMaterial({ color: c, roughness: .12, clearcoat: 1, flatShading: true, envMapIntensity: v < 2 ? .6 : 1.1, emissive: c, emissiveIntensity: v < 2 ? .1 : .16 });
-      s.add(mesh(new RoundedBoxGeometry(.97, .14, .97, 4, .06), on ? new THREE.MeshPhysicalMaterial({ color: 0xffd45e, emissive: 0xffb21e, emissiveIntensity: .95, roughness: .3 }) : metal(GOLD), x, gy + .07, z));
-      s.add(mesh(cut(.6 * R2, .86 * R2, .24), stone, x, gy + .26, z));
+    else if (jewels) { // solid, softly rounded tiles; the more a letter is worth, the bolder its colour. A new word stands up on gold.
+      const [c, ink] = v < 2 ? [0xfff3df, "#3b2430"] : v < 4 ? [blue, ink2] : v < 6 ? [green, ink2] : [0xd8162f, "#fff"], gy = on ? .3 : .05, hh = .42;
+      if (on) s.add(mesh(new RoundedBoxGeometry(1.0, .26, 1.0, 5, .1), new THREE.MeshPhysicalMaterial({ color: 0xffd45e, emissive: 0xffb21e, emissiveIntensity: .95, roughness: .3 }), x, .18, z));
+      s.add(mesh(new RoundedBoxGeometry(.95, hh, .95, 8, .13), new THREE.MeshPhysicalMaterial({ color: c, roughness: .28, clearcoat: .7, clearcoatRoughness: .12, envMapIntensity: .7, emissive: c, emissiveIntensity: v < 2 ? .12 : .22 }), x, gy + hh / 2, z));
       const let_ = canvasTex(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.fillStyle = ink; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 176px 'Open Sans'"; q.fillText(l, 118, 124); q.font = "800 62px 'Open Sans'"; q.fillText(v, 220, 208); });
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(.84, .84), new THREE.MeshBasicMaterial({ map: let_, transparent: true, toneMapped: false })); p.rotation.x = -Math.PI / 2; p.position.set(x, gy + .386, z); p.renderOrder = 3; s.add(p); }
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(.84, .84), new THREE.MeshBasicMaterial({ map: let_, transparent: true, toneMapped: false })); p.rotation.x = -Math.PI / 2; p.position.set(x, gy + hh + .006, z); p.renderOrder = 3; s.add(p); }
     else { s.add(mesh(new RoundedBoxGeometry(.94, h, .94, 5, .09), new THREE.MeshPhysicalMaterial({ color: on ? 0xf0b83c : 0xf7ead0, roughness: .35, clearcoat: .5, envMapIntensity: .6, emissive: on ? 0x6a4300 : 0, emissiveIntensity: .5 }), x, y + h / 2, z)); const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), roof); p.rotation.x = -Math.PI / 2; p.position.set(x, y + h + .004, z); p.receiveShadow = true; s.add(p); } });
   return { s, W: 1720, H: 1500, eye: city ? [0, 40, 30] : [0, 42, 25], at: [0, 0, .2], fov: 20.2, floor: .34, sun: [-7, 13, 5], reach: 12 };
 }
 
 /* ---- the scenes ---- */
 const scenes = {
-  // table_<0|1>, mix_<0|1> (jewels by letter value) and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
+  // table_<0|1>, mix_<0|1>_<silver|blue|gold> (tiles coloured by letter value, with that board edge) and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
   table([k]) { return wordBoard(k === "1", false); },
-  mix([k]) { return wordBoard(k === "1", false, true); },
+  mix([k, edge = "silver", pal]) { return wordBoard(k === "1", false, edge, SHADES[pal]); },
   city([k]) { return wordBoard(k === "1", true); },
   // champ_<poured>: ten coupes stacked four, three, two, one
   champ([k]) {
