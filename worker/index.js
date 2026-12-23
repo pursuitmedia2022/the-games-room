@@ -155,11 +155,12 @@ export class Room extends DurableObject {
     await this.ctx.storage.put("touched", Date.now());
   }
 
-  online(pid) { return this.ctx.getWebSockets("p:" + pid).length > 0; }
+  // A socket that is closing is still listed while webSocketClose runs, so only open ones count (and never `gone`).
+  online(pid, gone) { return this.ctx.getWebSockets("p:" + pid).some((s) => s !== gone && s.readyState === 1); }
 
-  async sendRoster() {
+  async sendRoster(gone) {
     await this.load();
-    const msg = JSON.stringify({ t: "roster", players: [...this.players.values()].map((p) => ({ ...p, online: this.online(p.pid) })) });
+    const msg = JSON.stringify({ t: "roster", players: [...this.players.values()].map((p) => ({ ...p, online: this.online(p.pid, gone) })) });
     for (const ws of this.ctx.getWebSockets("host")) try { ws.send(msg); } catch {}
   }
 
@@ -290,7 +291,7 @@ export class Room extends DurableObject {
       await this.load();
       const p = this.players.get(who.pid);
       if (p && !this.ctx.getWebSockets("p:" + who.pid).some((s) => s !== ws)) { p.seen = Date.now(); await this.save(); }
-      await this.sendRoster();
+      await this.sendRoster(ws);
     }
   }
 

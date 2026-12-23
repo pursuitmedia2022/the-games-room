@@ -56,11 +56,11 @@ await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
-await tv.locator(".room-btn").click();
-await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000 });
-const closeRoom = tv.getByRole("button", { name: "Close room" });
-if (await closeRoom.isVisible()) await closeRoom.click();
-await tv.getByRole("button", { name: /Open a room/ }).click();
+await tv.locator(".room-btn").evaluate((b) => b.click()); // the room pill is tucked away on the menus now (as in tests/party.mjs)
+await tv.locator(".room-pop button").first().waitFor({ state: "attached", timeout: 10_000 });
+const closeRoom = tv.getByRole("button", { name: "Close room", includeHidden: true });
+if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
+await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
 for (const name of ["Ann", "Bea", "Cal"]) {
@@ -89,6 +89,24 @@ async function phoneTurn(ph, i) {
   if (await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
 }
 for (let r = 0; r < RUNS; r++) await playOn("phony", "party", async () => { await Promise.all(phones.map(phoneTurn)); });
+
+// A fourth phone joins, then vanishes just after the cards are dealt: the round must carry on without it.
+const dee = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+await dee.goto(`${base}/play?code=${code}`);
+await dee.locator(".name-input").fill("Dee");
+await dee.getByRole("button", { name: "Join" }).click();
+await dee.locator(".rm-view, .wait-text").first().waitFor({ timeout: 10_000 });
+let dealt = 0;
+await playOn("phony", "drop", async () => {
+  if (!dealt && await dee.locator("#pad .pn-card").count()) { dealt = Date.now(); await dee.close(); }
+  await Promise.all(phones.map(phoneTurn));
+  if (dealt > 1 && await tv.locator(".pn-who").count()) {
+    const s = (Date.now() - dealt) / 1000; dealt = 1;
+    console.log(`       clues started ${s.toFixed(1)}s after a phone left`);
+    if (s > 9) errors.push(`waited ${s}s for a phone that had left`);
+  }
+});
+if (!dealt) errors.push("drop: Dee never got a card");
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Phony passed pass-the-remote and with phones.");
