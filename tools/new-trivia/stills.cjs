@@ -1,4 +1,4 @@
 // node stills.cjs <seq dir> <outdir>   Full House pictures for its sheet, taken from action.html
 const { chromium } = require("playwright"), fs = require("fs"); const [Q, out] = process.argv.slice(2);
 (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 }); await p.route("**/_q/*", (r) => r.fulfill({ body: fs.readFileSync(Q + "/" + r.request().url().split("/_q/")[1]), contentType: "image/png" })); await p.goto("http://localhost:8790/tools/new-trivia/action.html?s=bingo"); await p.waitForFunction("window.ready");
-  for (const [t, s, n] of [[14.2, "#tv", "1"], [31.6, "#tv", "2"], [21.9, "#p0", "phone"]]) { await p.evaluate((t) => frame(t), t); await p.locator(s).screenshot({ path: `${out}/bingo-${n}.png` }); } await b.close(); })();
+  for (const [t, s, n] of [[12.4, "#tv", "1"], [28, "#tv", "2"], [17.9, "#p0", "phone"]]) { await p.evaluate((t) => frame(t), t); await p.locator(s).screenshot({ path: `${out}/bingo-${n}.png` }); } await b.close(); })();

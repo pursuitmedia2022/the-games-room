@@ -14,12 +14,23 @@ def seq(notes, gap, **k):
 def knock(f, s=.09, v=.5): t = T(s); return v * np.sin(2 * np.pi * f * t * (1 - t * 2)) * np.exp(-t * 45)
 def boom():
     t = T(3); x = lp(ns(3), 420) * 9 * np.exp(-t * 1.7) + np.sin(2 * np.pi * (62 * t - 9 * t * t).clip(-99, 99)) * 1.1 * np.exp(-t * 2.4) + hp(ns(3), 1500) * .35 * np.exp(-t * 14); return np.tanh(x * 1.3) * .95
-def cage():
-    o = np.zeros(int(1.7 * R))
-    for a in np.sort(rng.uniform(.02, 1.4, 95)): k = knock(rng.uniform(1100, 2600), .04, rng.uniform(.04, .16)); i = int(a * R); o[i:i + len(k)] += k
-    return o
+def clack(f, v, tau=.0035):  # two hard hollow balls meeting: a few short, untuned modes and a snap, never a note
+    t = T(.035); x = sum(a * np.sin(2 * np.pi * f * m * t + rng.uniform(0, 6)) * np.exp(-t / (tau / m ** .5)) for m, a in ((1, 1), (1.58, .8), (2.31, .6), (3.17, .35))); x += rng.standard_normal(len(t)) * np.exp(-t / .0012) * .9; x[:12] *= np.linspace(0, 1, 12); return v * x
+def room(x, wet=.22, s=.28):  # a small room round it
+    n = int(s * R); h = lp(rng.standard_normal(n), 5000) * np.exp(-np.arange(n) / (n / 5)); h /= np.sqrt((h ** 2).sum()); m = len(x) + n; return np.pad(x, (0, n)) + wet * np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(h, m), m)
+def cage():  # a couple of dozen balls tumbling: hundreds of small clacks that thicken and thin with the turning, over a soft rolling rumble
+    o = np.zeros(int(1.75 * R)); t = np.arange(len(o)) / R; sp = np.clip(t / .25, 0, 1) * np.clip((1.45 - t) / .5, 0, 1)
+    for a in rng.uniform(0, 1.5, 620):
+        w = sp[int(a * R)]
+        if rng.random() < w: k = clack(rng.uniform(1500, 3400), min(.16, rng.lognormal(-3.7, .7)) * (.4 + .6 * w)); i = int(a * R); o[i:i + len(k)] += k[:len(o) - i]
+    roll = hp(lp(ns(1.75), 750), 140); o += roll / np.abs(roll).max() * .07 * sp * (1 + .35 * np.sin(2 * np.pi * 3.2 * t)); return room(o) * .8
+def drop():  # one ball landing in the brass cup and settling
+    o = np.zeros(int(.6 * R))
+    for a, v in ((0, .4), (.13, .2), (.215, .11), (.27, .06), (.305, .035)): k = clack(1250, v, .006); i = int(a * R); o[i:i + len(k)] += k
+    return room(o, .25)
+def dab(): t = T(.09); return lp(rng.standard_normal(len(t)), 700) * np.exp(-t * 55) * 1.6
 S = {"tap": lambda: knock(900, .05, .3), "right": lambda: seq([784, 1047], .1), "wrong": lambda: sum(.13 * np.sign(np.sin(2 * np.pi * f * T(.4))) * np.exp(-T(.4) * 5) for f in (155, 164)), "swish": lambda: hp(ns(.25), 1800) * np.sin(np.pi * T(.25) / .25) ** 2 * .07,
-     "throw": lambda: hp(lp(ns(.75), 2600), 500) * np.sin(np.pi * T(.75) / .75) ** 2 * .5, "thud": lambda: knock(120, .25, .9), "dab": lambda: knock(260, .12, .8), "drop": lambda: np.concatenate([knock(700, .16, .45), knock(760, .12, .25), knock(800, .1, .13)]), "deal": lambda: np.concatenate([np.r_[knock(500 + 40 * i, .06, .25), np.zeros(int(.05 * R))] for i in range(9)]),
+     "throw": lambda: hp(lp(ns(.75), 2600), 500) * np.sin(np.pi * T(.75) / .75) ** 2 * .5, "thud": lambda: knock(120, .25, .9), "dab": dab, "drop": drop, "deal": lambda: np.concatenate([np.r_[hp(ns(.035), 1500) * np.exp(-T(.035) * 90) * .12, np.zeros(int(.03 * R))] for i in range(16)]),
      "boom": boom, "cage": cage, "win": lambda: seq([523, 659, 784, (1047, 1319)], .13), "fanfare": lambda: seq([523, 523, 659, 784, (659, 1047), (784, 1319), (1047, 1568)], .15, s=1.2) }
 for t, n in d["ev"]:
     if n == "hiss":  # the fuse and a steady tick, until the bang
