@@ -1,8 +1,10 @@
 /* Phone controller. Big, thumb-friendly targets. */
 body.phone { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; -webkit-tap-highlight-color: transparent; font-size: 16px; }
 body.phone html { font-size: 16px; }
-.phone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.phone-top .wordmark { font-weight: 300; font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+.phone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 18px; border-bottom: 1px solid var(--line); }
+/* just the dice, no name, to keep the header light (Kevin 2026-12-23) */
+.phone-top .wordmark-text { display: none; }
+body.phone .phone-top .wordmark-icon { width: 46px; height: 44px; margin: 0; }
 .me-chip { padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: .85rem; background: color-mix(in srgb, var(--c, var(--accent)) 25%, var(--surface)); border: 1px solid var(--c, var(--accent)); max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pad { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
 #pad .question { font-size: 1.25rem; margin: 0; }
