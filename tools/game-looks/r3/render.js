@@ -49,10 +49,10 @@ const plank = ([hi, lo, pores], seed) => { const t = canvasTex(2048, 160, (c, w,
     for (let q = 0; q < 3; q++) d[i + q] = (hi[q] + (lo[q] - hi[q]) * m) * g; d[i + 3] = 255; } c.putImageData(im, 0, 0); }); return t; };
 // four planks, mitred at the corners and rounded over, with the grain running along each
 function woodFrame(kind) {
-  const g = new THREE.Group(), O = 8.3, W = .62, T = .62, B = .1;
-  for (let k = 0; k < 4; k++) { const sh = new THREE.Shape([[-O + B, -O + B], [O - B, -O + B], [O - W - B, -O + W + .0], [-O + W + B, -O + W + .0]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.Group(), O = 8.3, W = .72, T = .62, B = .1;
+  for (let k = 0; k < 4; k++) { const sh = new THREE.Shape([[-O + 2.414 * B, -O + B], [O - 2.414 * B, -O + B], [O - W - .414 * B, -O + W - B], [-O + W + .414 * B, -O + W - B]].map(([x, y]) => new THREE.Vector2(x, y)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: T - 2 * B, bevelEnabled: true, bevelSize: B, bevelThickness: B, bevelSegments: 6 }), p = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + O) / (2 * O), (p.getY(i) + O + p.getZ(i) * .8) / (W + T)); 
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + O) / (2 * O), (p.getY(i) + O + p.getZ(i) * .8) / (W + T));
     const m = plank(WOODS[kind], k * 7 + 3), bar = mesh(geo, new THREE.MeshPhysicalMaterial({ map: m, roughness: .42, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: .7, emissive: 0xffffff, emissiveMap: m, emissiveIntensity: .16 }), 0, 0, 0), turn = new THREE.Group();
     bar.rotation.x = -Math.PI / 2; bar.position.y = -.42; turn.rotation.y = k * Math.PI / 2; turn.add(bar); g.add(turn); }
   return g;
