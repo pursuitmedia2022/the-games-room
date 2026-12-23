@@ -148,24 +148,15 @@
 .pk-unit { margin-left: 6px; font-weight: 700; color: var(--text-muted); }
 .pk-reel-note { text-align: center; color: var(--text-muted); font-weight: 600; }
 
-/* The Ladder */
-.pk-ladder { flex: 1; display: flex; flex-direction: column; gap: 12px; }
-.pk-ladder-row { flex: 1; display: grid; grid-template-columns: 1fr 140px; gap: 14px; }
-.pk-rungs { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; transition: transform .35s; }
-.pk-rungs .rung { border-radius: 10px; padding: 8px 12px; font-weight: 700; background: #1a1a1d; color: #777; border: 1px solid var(--line); }
-.pk-rungs .past { background: rgba(212,176,122,.18); color: var(--accent-2); }
-.pk-rungs .now { background: var(--accent); color: #111; box-shadow: 0 0 18px rgba(212,176,122,.5); }
-.pk-rungs .next { border: 2px dashed var(--accent); color: var(--accent-2); }
-.pk-rungs.climbing { transform: translateY(46px); }
-.pk-ladder-side { display: flex; flex-direction: column; gap: 14px; justify-content: space-between; align-items: center; }
-.pk-climb { flex: 1; width: 100%; border: 0; border-radius: 22px; background: linear-gradient(var(--accent), #8a6a2c); color: #111; font: inherit; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; cursor: pointer; touch-action: none; box-shadow: 0 6px 0 #5a4520; }
-.pk-climb .arr { font-size: 2.4rem; animation: pk-rise 1.2s ease-in-out infinite; }
-@keyframes pk-rise { 50% { transform: translateY(-10px); } }
-.pk-bank { border: 0; background: none; padding: 0; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.pk-vault { width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3a3a3e, #151517); border: 3px solid #666; display: grid; place-content: center; line-height: 1.1; }
-.pk-vault small { font-size: .62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
-.pk-vault b { font-size: 1.15rem; color: var(--accent-2); }
-.pk-bank.banked .pk-vault { border-color: var(--good); box-shadow: 0 0 24px var(--good); }
+/* The Ladder (the champagne tower itself is in looks.css) */
+.pk-ladder { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 26px; }
+.pk-ladder .pk-bar { align-self: stretch; }
+.pk-ladder .tower { --tw: min(270px, 66vw, 40vh); }
+.pk-ladder-say { text-align: center; } #pad .pk-ladder-say .pk-q { margin: 0 0 4px; font-size: 1.3rem; } #pad .pk-ladder-say .explain { margin: 0; font-size: .95rem; color: #f3dcf6; }
+.pk-ladder-btns { display: flex; flex-direction: column; gap: 14px; width: min(100%, 270px); }
+.pk-climb, .pk-bank { position: relative; overflow: hidden; border: 0; border-radius: 99px; height: 58px; padding: 0 20px; font: 400 1.35rem/58px Anton, sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #3a1240; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; box-shadow: 0 8px 16px rgba(20,0,25,.35); transition: transform .35s, opacity .35s; }
+.pk-climb { background: #fff; } .pk-climb.go { transform: translateY(-30px); opacity: 0; }
+.pk-bank { background: #ffe08a; } .pk-bank i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #2fc27a; } .pk-bank span { position: relative; } .pk-bank small { font-size: 1em; }
 
 /* Final Reel: dice and way */
 .pk-throw, .pk-wayscreen { flex: 1; display: flex; flex-direction: column; gap: 12px; }

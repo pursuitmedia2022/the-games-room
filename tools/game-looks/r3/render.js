@@ -37,11 +37,11 @@ const PEAKS = [[2.7, -.3, 4.5, 4.4], [-1.1, -.9, 2.7, 3.6], [5.1, -1.1, 2.9, 2.6
 const ground = (x, z) => { let m = 0; for (const [a, b, h, r] of PEAKS) { const d = Math.hypot(x - a, (z - b) * 1.15) / r; if (d < 1) m = Math.max(m, h * (1 - d) ** 1.18); } const edge = Math.min(1, Math.max(0, (1 - Math.hypot(x / 7.4, z / 3.9)) * 4)); return edge * (m * (.62 + .55 * ridged(x, z)) + .14 * ridged(x * 2, z * 2)); };
 
 /* ---- the Wordsmith board ---- */
-function wordBoard(after, city) {
+function wordBoard(after, city, jewels) {
   const s = new THREE.Group(), { board, hot } = position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
   const tint = city ? { s: "#7c5bd6", h: "#e2566a", c: "#2fae78", d: "#3f93e8" } : { s: "#e8c06a", h: "#c9474a", c: "#2f8f6a", d: "#3f74ba" };
   const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
-    for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b]) { c.fillStyle = b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
+    for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b] && jewels) { c.fillStyle = 'rgba(16,34,66,.66)'; c.fill(); c.strokeStyle = tint[b]; c.lineWidth = 7; c.strokeRect(x + 12, y + 12, px - 24, px - 24); } if (tint[b]) { c.fillStyle = jewels ? { s: "#ffd98a", h: "#ff9da6", c: "#86ecc0", d: "#a5cdff" }[b] : b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
   const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial({ color: 0x15294a, roughness: .5, clearcoat: .3 });
   s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), metal(GOLD), 0, .0, 0));
   const f = mesh(new THREE.PlaneGeometry(15.2, 15.2), new THREE.MeshStandardMaterial({ map: top, roughness: .85, envMapIntensity: .45 }), 0, .05, 0); f.rotation.x = -Math.PI / 2; s.add(f);
@@ -50,14 +50,22 @@ function wordBoard(after, city) {
     const roof = new THREE.MeshStandardMaterial({ map: face, roughness: .5, envMapIntensity: .55, emissive: 0xffffff, emissiveMap: face, emissiveIntensity: on ? .45 : .22 });
     if (city) { const rows = Math.max(1, Math.round(h / .3)), win = canvasTex(256, rows * 72, (c, w, hh) => { c.fillStyle = on ? "#b36f10" : "#3d5f98"; c.fillRect(0, 0, w, hh); for (let r = 0; r < rows; r++) for (let q = 0; q < 4; q++) { c.fillStyle = on || (i * 5 + r * 3 + q * 7) % 4 ? "#ffe49a" : "#2a4678"; c.fillRect(20 + q * 58, r * 72 + 18, 40, 38); } });
       const wall = new THREE.MeshStandardMaterial({ map: win, roughness: .5, emissive: 0xffffff, emissiveMap: win, emissiveIntensity: on ? .8 : .4 }); s.add(mesh(new THREE.BoxGeometry(.86, h, .86), [wall, wall, roof, wall, wall, wall], x, y + h / 2, z)); }
+    else if (jewels) { // 1-point letters are pearl; the more a letter is worth, the rarer its stone. A new word sits on glowing gold.
+      const [c, ink] = v < 2 ? [0xfff4e4, "#3b2430"] : v < 4 ? [0x2f7bf0, "#fff"] : v < 6 ? [0x10a566, "#fff"] : [0xe0203e, "#fff"], cut = (r1, r2, hh) => { const g = new THREE.CylinderGeometry(r1, r2, hh, 4, 1).toNonIndexed(); g.rotateY(Math.PI / 4); g.computeVertexNormals(); return g; };
+      const gy = on ? .28 : .05, R2 = Math.SQRT1_2, stone = new THREE.MeshPhysicalMaterial({ color: c, roughness: .12, clearcoat: 1, flatShading: true, envMapIntensity: v < 2 ? .6 : 1.1, emissive: c, emissiveIntensity: v < 2 ? .1 : .16 });
+      s.add(mesh(new RoundedBoxGeometry(.97, .14, .97, 4, .06), on ? new THREE.MeshPhysicalMaterial({ color: 0xffd45e, emissive: 0xffb21e, emissiveIntensity: .95, roughness: .3 }) : metal(GOLD), x, gy + .07, z));
+      s.add(mesh(cut(.6 * R2, .86 * R2, .24), stone, x, gy + .26, z));
+      const let_ = canvasTex(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.fillStyle = ink; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 176px 'Open Sans'"; q.fillText(l, 118, 124); q.font = "800 62px 'Open Sans'"; q.fillText(v, 220, 208); });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(.84, .84), new THREE.MeshBasicMaterial({ map: let_, transparent: true, toneMapped: false })); p.rotation.x = -Math.PI / 2; p.position.set(x, gy + .386, z); p.renderOrder = 3; s.add(p); }
     else { s.add(mesh(new RoundedBoxGeometry(.94, h, .94, 5, .09), new THREE.MeshPhysicalMaterial({ color: on ? 0xf0b83c : 0xf7ead0, roughness: .35, clearcoat: .5, envMapIntensity: .6, emissive: on ? 0x6a4300 : 0, emissiveIntensity: .5 }), x, y + h / 2, z)); const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), roof); p.rotation.x = -Math.PI / 2; p.position.set(x, y + h + .004, z); p.receiveShadow = true; s.add(p); } });
   return { s, W: 1720, H: 1500, eye: city ? [0, 40, 30] : [0, 42, 25], at: [0, 0, .2], fov: 20.2, floor: .34, sun: [-7, 13, 5], reach: 12 };
 }
 
 /* ---- the scenes ---- */
 const scenes = {
-  // table_<0|1> and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
+  // table_<0|1>, mix_<0|1> (jewels by letter value) and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
   table([k]) { return wordBoard(k === "1", false); },
+  mix([k]) { return wordBoard(k === "1", false, true); },
   city([k]) { return wordBoard(k === "1", true); },
   // champ_<poured>: ten coupes stacked four, three, two, one
   champ([k]) {
@@ -68,6 +76,16 @@ const scenes = {
       if (i < +k) { g.add(liquid(inn, 1.95, "#ffd04a", "#c47a0c", .55)); for (let b = 0; b < 26; b++) { const a = b * 2.4, q = .93 * Math.sqrt((b + .5) / 26), m = new THREE.Mesh(new THREE.SphereGeometry(.022 + (b % 3) * .012, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfffbe6 })); m.position.set(Math.cos(a) * q, 1.965, Math.sin(a) * q); g.add(m); } }
       s.add(g); pts.push([g.position.x, g.position.y + .72, .4]); });
     return { s, W: 1060, H: 1040, eye: [0, 7.6, 34], at: [0, 4.15, 0], fov: 15.4, pts, floor: .3 };
+  },
+  // bottle_0: champagne bottle tipped to pour, mouth at the lower right (pts = the mouth)
+  bottle() {
+    const s = new THREE.Group(), b = new THREE.Group(), gold = metal(0xe9bd5a, { roughness: .32 });
+    b.add(lathe([[0, 0], [.95, 0], [1.08, .1], [1.1, .3], [1.1, 3.1], [1.02, 3.75], [.72, 4.5], [.46, 5.2], [.38, 5.9], [.36, 7.0], [.36, 7.02], [0, 7.02]], new THREE.MeshPhysicalMaterial({ color: 0x14603a, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1, emissive: 0x0b3a22, emissiveIntensity: .5 })));
+    b.add(lathe([[.5, 5.12], [.42, 5.75], [.405, 6.5], [.405, 6.62], [.47, 6.66], [.47, 6.86], [.41, 6.9], [.4, 7.06], [.32, 7.08], [.3, 6.9]], gold)); b.add(lathe([[1.13, .78], [1.15, .8], [1.15, .9], [1.13, .92]], gold, 128, 0));
+    const tx = canvasTex(1400, 560, (c) => { c.fillStyle = "#fff8e8"; c.fillRect(0, 0, 1400, 560); c.strokeStyle = "#c99a48"; c.lineWidth = 14; c.strokeRect(26, 26, 1348, 508); c.fillStyle = "#4d2352"; c.textAlign = "center"; c.font = "400 170px Anton"; c.fillText("THE GAMES ROOM", 700, 300); c.fillStyle = "#b5832c"; c.font = "800 78px 'Open Sans'"; c.fillText("GRAND RESERVE", 700, 430); });
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 1.75, 120, 1, true, -1.35, 2.7), new THREE.MeshStandardMaterial({ map: tx, roughness: .6, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .25 })); lab.position.y = 2.1; b.add(lab);
+    const a = -2.06; b.rotation.z = a; s.add(b); const m = [-Math.sin(a) * 7.05, Math.cos(a) * 7.05]; b.position.set(-m[0] / 2, -m[1] / 2, 0);
+    return { s, W: 1000, H: 760, eye: [0, 3, 34], at: [0, 0, 0], fov: 10.6, pts: [[m[0] / 2 - .1, m[1] / 2 - .32, 0]], floor: 0 };
   },
   // bell_<level>: the fairground tower, puck at that level (10 rings the bell)
   bell([k]) {

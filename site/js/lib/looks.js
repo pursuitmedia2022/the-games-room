@@ -14,6 +14,7 @@ import { goldFoil } from "./qcasino.js";
 import { qpic } from "./qpics.js";
 import { motifSvg, pickMotif } from "./comic.js";
 import { isParty } from "./party.js";
+import { tower } from "./tower.js";
 
 /** Colours the felt for a game: call before its lobby. */
 export const lookFelt = (id) => tableTheme("lk-" + id);
@@ -21,7 +22,7 @@ export const lookFelt = (id) => tableTheme("lk-" + id);
 const SIZE = 0.8; // Kevin 2026-12-23: smaller, with plenty of empty space round it
 const HOLD = 3200; // how long the answer moment stays before the facts
 // The middle of each stage, in its own units.
-const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "close-call": [677, 437], "last-orders": [655, 424] };
+const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "close-call": [677, 437], "last-orders": [655, 424], "the-ladder": [690, 426] };
 const FLOOR = 628; // where the line-up's floor starts, in stage units
 
 const el = (cls, inner = "", style = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = inner; if (style) d.style.cssText = style; return d; };
@@ -248,6 +249,28 @@ const BUILD = {
     fits.push(() => fit(qq, 54, 28));
     a.querySelectorAll(".answer").forEach((b) => { const lab = b.querySelector(".label"); fits.push(() => fit(lab, 34, 18)); });
     api.reveal = count;
+  },
+
+  /* The Ladder: a champagne tower. Every right answer pours the next glass; then the question makes way for the choice. */
+  "the-ladder"({ stage, take, q, panel, ctx, fits, api }) {
+    const { at, vals, safe } = ctx, t = tower(vals, { safe, level: at });
+    const col = el("tw-col"), kick = h("div", { class: "tw-kick" }, `Pour the ${vals[at].toLocaleString()} glass`);
+    t.el.classList.add("tw-main");
+    q(".q-own")?.remove(); // the tower replaces the column of rungs, on the facts page too
+    if (!isParty(ctx.players)) panel.classList.add("q-solo");
+    stage.append(t.el, kick, col);
+    const qq = take(q(".question"), col), a = take(q(".answers"));
+    fits.push(() => fit(qq, 54, 26));
+    a.querySelectorAll(".answer").forEach((b) => { const lab = b.querySelector(".label"); fits.push(() => fit(lab, 32, 15)); });
+    /** Swaps the question for a headline, a line and any buttons. */
+    api.say = (small, big, line, ...btns) => {
+      kick.textContent = small; stage.classList.add("said");
+      const row = btns.length ? h("div", { class: "tw-btns" }, btns) : null;
+      col.replaceChildren(...[h("div", { class: "tw-big" }, big), h("p", { class: "tw-line" }, line), row].filter(Boolean));
+    };
+    api.pour = () => { stage.classList.add("done"); return t.pour(at); };
+    api.drain = t.drain;
+    api.reveal = () => api.end?.();
   },
 
   /* Odd One Out: a line-up of poker chip suspects, each with a name board. */

@@ -1,5 +1,6 @@
 // Party game phone controls: each game gets a control shaped like the real thing instead of plain buttons.
 // ask(m, ctx) draws one prompt. ctx = { screen(...els), answer(id, value), send(obj), clock(t), icon() }.
+import { tower } from "../lib/tower.js";
 import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 
@@ -8,7 +9,7 @@ import { suspect } from "../lib/suspect.js";
 const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
 /** The felt a prompt wears on the phone, matching its game's own look on the TV (css/looks.css), or null for the plain screen. */
-export const skinOf = (m) => m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look === "tab" ? "lk-orders" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
+export const skinOf = (m) => m.skin ? m.skin : m.look === "ladder" ? "lk-ladder" : m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look === "tab" ? "lk-orders" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
 
 /* ---------- Right / wrong flash after each round ---------- */
 let holdUntil = 0;
@@ -393,28 +394,26 @@ function reels(m, ctx) {
     h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, snapped()); } }, "Lock it in")));
 }
 
-/* ---------- The Ladder: swipe up to climb, hold to bank ---------- */
+/* ---------- The Ladder: the champagne tower. Swipe up (or tap) to keep pouring, hold to bank ---------- */
 function ladder(m, ctx) {
   let done = false;
-  const list = h("div", { class: "pk-rungs" }, m.rungs.map((v, i) => h("div", { class: "rung " + (i === m.at ? "now" : i === m.at + 1 ? "next" : i < m.at ? "past" : "") }, v.toLocaleString())).reverse());
+  const t = tower(m.rungs, { safe: m.safe, level: m.at + 1, now: m.at + 1 });
   const climbBtn = m.buttons.find((b) => b.id === "climb"), bankBtn = m.buttons.find((b) => b.id === "bank");
   const go = (id) => { if (done) return; done = true; ctx.answer(m.id, id); };
-  const up = h("button", { type: "button", class: "pk-climb", onclick: () => { feel.whoosh(); list.classList.add("climbing"); setTimeout(() => go("climb"), 350); } },
-    h("span", { class: "arr" }, "▲"), h("span", {}, climbBtn ? climbBtn.label : "Climb"));
+  const up = h("button", { type: "button", class: "pk-climb", onclick: () => { feel.whoosh(); up.classList.add("go"); setTimeout(() => go("climb"), 350); } }, climbBtn ? climbBtn.label : "Keep pouring");
   drag(up, { end: (dx, dy, vx, vy) => { if (dy < -50 || vy < -0.6) up.click(); }, tap: () => up.click() });
-  const HOLD = 900;
-  const r = ring(118, h("div", { class: "pk-vault" }, h("small", {}, "Hold to bank"), h("b", {}, (m.rungs[m.at] || 0).toLocaleString())), { stroke: 7, col: "var(--good)" });
-  r.set(0);
+  const HOLD = 900, bar = h("i");
   let held = null;
-  const bank = h("button", { type: "button", class: "pk-bank", "aria-label": bankBtn ? bankBtn.label : "Bank" }, r.el);
-  const stop = () => { if (held) { held.stop(); held = null; if (!done) r.set(0); } };
+  const bank = h("button", { type: "button", class: "pk-bank", "aria-label": bankBtn ? bankBtn.label : "Bank" }, bar, h("span", {}, h("small", {}, "Hold to "), bankBtn ? bankBtn.label.toLowerCase() : "bank"));
+  const fill = (f) => { bar.style.width = f * 100 + "%"; };
+  const stop = () => { if (held) { held.stop(); held = null; if (!done) fill(0); } };
   bank.addEventListener("pointerdown", () => {
     if (done) return; feel.tick();
-    held = countdown(HOLD, (l) => r.set(1 - l / HOLD), () => { held = null; feel.good(); bank.classList.add("banked"); go("bank"); });
+    held = countdown(HOLD, (l) => fill(1 - l / HOLD), () => { held = null; fill(1); feel.good(); bank.classList.add("banked"); go("bank"); });
   });
   ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => bank.addEventListener(ev, stop));
   bank.addEventListener("keydown", (e) => { if (e.key === "Enter") go("bank"); });
-  ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), question(m), h("div", { class: "pk-ladder-row" }, list, h("div", { class: "pk-ladder-side" }, up, bank))));
+  ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), t.el, h("div", { class: "pk-ladder-say" }, question(m), m.risk ? h("p", { class: "explain" }, m.risk) : null), h("div", { class: "pk-ladder-btns" }, up, bank)));
 }
 
 /* ---------- Final Reel: throw the dice, then swipe your way ---------- */
