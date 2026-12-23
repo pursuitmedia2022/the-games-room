@@ -73,8 +73,8 @@ if (S === "odd-one-out") {
   name = "ODD ONE OUT"; felt = ["#f0b43c", "#dc9626", "#a9650f"]; rail = ["ROUND 5 OF 10", "SCIENCE & NATURE"]; okay = [1, 1, 1, 0]; answered = [3]; tnum = 14; time = 70;
   const xs = [194, 500, 806, 1112], names = ["Mercury", "Venus", "Pluto", "Mars"], hs = [340, 312, 372, 324], FL = 628;
   let w = ""; for (let i = 0; i < 9; i++) { const y = 196 + i * 48; w += `<path d="M0 ${y}H1310" stroke="#6b3a04" stroke-width="${i % 2 ? 1.5 : 3.5}" opacity="${i % 2 ? .28 : .45}"/>`; if (i % 2 === 0) w += `<text x="18" y="${y - 8}" font-family="Archivo Black" font-size="21" fill="#6b3a04" opacity=".75">${6 - i / 2}</text>`; }
-  body = svg(1600, 900, `<defs><linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3bd" stop-opacity=".25"/></linearGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a4c0b"/><stop offset="1" stop-color="#5f3206"/></linearGradient></defs>${w}<rect x="0" y="${FL}" width="1600" height="280" fill="url(#fl)"/>
-  ${(R ? [2] : [0, 1, 2, 3]).map((i) => `<path d="M${xs[i] - 26} 82 H${xs[i] + 26} L${xs[i] + 142} ${FL + 24} H${xs[i] - 142}Z" fill="url(#b)" opacity="${R ? .95 : .38}"/>`).join("")}
+  body = svg(1600, 900, `<defs><linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3bd" stop-opacity=".25"/></linearGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a4c0b"/><stop offset="1" stop-color="#5f3206"/></linearGradient></defs>${w}<rect x="0" y="${FL}" width="1600" height="280" fill="url(#fl)"/>`); window.WALL = body; body = svg(1600, 900, `
+  ${(R ? [2] : [0, 1, 2, 3]).map((i) => `<path d="M${xs[i] - 26} -260 H${xs[i] + 26} L${xs[i] + 142} ${FL + 24} H${xs[i] - 142}Z" fill="url(#b)" opacity="${R ? .95 : .38}"/>`).join("")}
   ${xs.map((x, i) => `<ellipse cx="${x}" cy="${FL + 26}" rx="112" ry="17" fill="#2b1500" opacity=".38"/>`).join("")}`);
   body += `<div class="abs" style="left:0;width:1310px;top:104px;text-align:center;font:400 50px/1 'Archivo Black';color:#331a02">${R ? "It was Pluto" : "Which one doesn’t belong?"}</div>`;
   const eye = [["M-14 -4", 0], [0, 0]];
@@ -100,6 +100,9 @@ if (S === "close-call") {
       body += `<div class="abs" style="left:${x - 33}px;top:${yy - 33}px;z-index:3">${pc(i, 66)}</div><div class="tagc" style="${i === 1 ? `right:${1600 - x + 26}px;padding-right:18px` : `left:${x + 26}px;padding-left:18px`};top:${yy - 18}px;z-index:2">${y}</div>`; });
   }
 }
+// Kevin 2026-12-23: the stage was crowding the screen, so it sits smaller with empty space round it. Leaders unchanged.
+const K = { timeline: [.82, 655, 452], "one-take": [.8, 681, 440], "lie-detector": [.8, 645, 432], "double-bill": [.8, 665, 440], "odd-one-out": [.8, 653, 628], "close-call": [.8, 677, 437] }[S];
+body = (S === "odd-one-out" ? window.WALL : "") + `<div class="abs" style="inset:0;transform-origin:${K[1]}px ${K[2]}px;transform:scale(${K[0]})">${body}</div>`;
 document.getElementById("tv").style.setProperty("--felt", `radial-gradient(ellipse 85% 80% at 44% 44%, ${felt[0]} 0%, ${felt[1]} 55%, ${felt[2]} 100%)`);
 document.getElementById("tv").innerHTML = `<svg class="grain"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 0 0 0 0"/></filter><rect width="1600" height="900" filter="url(#nz)" opacity=".5"/></svg>${body}
 <div class="abs" style="left:0;right:0;top:0;height:82px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,${S === "odd-one-out" ? ".5" : "0"}))"></div>
