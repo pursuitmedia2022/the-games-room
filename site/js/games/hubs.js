@@ -12,7 +12,7 @@ export const HUBS = [
     blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23).
-    games: ["capitalism", "spectrum", "broadside", "inside-job", "five-dice", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank", "checkers"] },
+    games: ["capitalism", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank", "checkers"] },
   { id: "casino", players: "1–8", name: "Card Games", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
     blurb: "Last Card, Hold'em, blackjack and the casino tables. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
