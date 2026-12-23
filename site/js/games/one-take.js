@@ -7,12 +7,14 @@ import { shell, intro, finish, scoreHud, nextOrAuto } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { bank } from "../data/questions.js";
+import { lookFelt } from "../lib/looks.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const MS = 20_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("onetake");
   const ui = shell(root, game);
   const subject = await intro(ui.body, game, {
     subjects: true,
@@ -39,7 +41,7 @@ export default async function play(root, game) {
     const bar = timerBar();
     const stage = h("div");
     ui.body.replaceChildren(h("div", { class: "panel" }, bar.el, stage));
-    const res = await choiceRound(playing, stage, q, { meta: subjectMeta(q.s, `Question ${n}${mult > 1 ? ` · ×${mult}` : ""}`), ms: MS, bar, life, phone: { look: "rapid", meta: `Question ${n}`, mult } });
+    const res = await choiceRound(playing, stage, q, { meta: subjectMeta(q.s, `Question ${n}${mult > 1 ? ` · ×${mult}` : ""}`), ms: MS, bar, life, look: { id: "one-take", scene: subjectName(q.s), n, mult }, phone: { look: "rapid", meta: `Question ${n}`, mult } });
     if (!life.alive) return;
     const line = new Map();
     for (const p of playing) {

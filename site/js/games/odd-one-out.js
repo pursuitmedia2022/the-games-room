@@ -5,6 +5,7 @@ import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { SETS } from "../data/oddoneout.js";
+import { lookFelt } from "../lib/looks.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
 const ROUNDS = 10;
@@ -12,6 +13,7 @@ const MS = 20_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("odd");
   const ui = shell(root, game);
   await intro(ui.body, game, {
     rules: ["10 sets of four, 20 seconds each.", "Three share a link. Find the one that doesn't.", "Faster answers score more, up to 50 points."],
@@ -30,7 +32,7 @@ export default async function play(root, game) {
     const panel = h("div", { class: "panel" }, bar.el, stage);
     ui.body.replaceChildren(panel);
     const q = { q: "Which one doesn't belong?", a: set.odd, w: set.items.filter((x) => x !== set.odd), why: set.why };
-    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life, art: set.s, artText: set.items.join(" "), phone: { look: "flick" } });
+    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life, art: set.s, artText: set.items.join(" "), look: { id: "odd-one-out", no: i }, phone: { look: "flick" } });
     if (!life.alive) return;
     const line = new Map();
     for (const p of players) {

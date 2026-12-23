@@ -3,6 +3,7 @@ import { h, shuffle, recordScore, getPref, setPref, clock } from "./util.js";
 import { answerChip } from "./chips.js";
 import { railHud, railNext } from "./rail.js";
 import { applyReveal } from "./reveal.js";
+import { lookOf } from "./looks.js";
 import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
@@ -41,7 +42,7 @@ export function shell(root, game) {
     body,
     hud(name, value, hot = false) {
       if (!pills[name]) { pills[name] = h("span", { class: "pill" }); hud.append(pills[name]); }
-      pills[name].replaceChildren(h("small", {}, name), h("b", {}, String(value)));
+      pills[name].replaceChildren(h("small", {}, name), h("b", {}, value instanceof Node ? value : String(value)));
       pills[name].classList.toggle("hot", hot);
     },
     clearHud() { hud.replaceChildren(); for (const k in pills) delete pills[k]; },
@@ -335,7 +336,7 @@ export function nextButton(container, label = "Next") {
     const b = h("button", { class: "btn", onclick: () => resolve() }, label);
     const row = h("div", { class: "btn-row" }, b);
     // On the answer reveal the Next button sits at the right end of the rail (or under the facts on a narrow screen).
-    const rv = container.querySelector(".rv");
+    const rv = container.querySelector(".rv") || (container.querySelector("#lk") && container);
     if (rv) {
       const done = () => { if (row.parentElement?.classList.contains("grail-next")) row.remove(); resolve(); };
       b.onclick = done;
@@ -355,7 +356,8 @@ export function nextButton(container, label = "Next") {
  * After each answer: hold on the reveal so the room can talk about it.
  * Solo: wait for Next (OK on the remote). Party: move on by itself after at least 12 seconds (Next skips the wait).
  */
-export function nextOrAuto(container, players, label = "Next", ms = 12000) {
+export async function nextOrAuto(container, players, label = "Next", ms = 12000) {
+  await lookOf(container)?.answer(); // a game with its own stage plays its answer moment there first
   applyReveal(container);
   if (!isParty(players)) return nextButton(container, label);
   ms = Math.max(ms, 12000);
