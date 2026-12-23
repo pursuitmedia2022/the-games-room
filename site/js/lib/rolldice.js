@@ -3,10 +3,10 @@
 // again on the spot ("up"). The strip turns the die; the page moves it. Sizes are in the stage's --u units.
 import { h, sleep } from "./util.js";
 
-const COLS = 6, N = 24, UNIT = 169, LEAN = 0.62; // a die is 169 units wide; LEAN = how much of its height the camera sees
+const COLS = 6, N = 24, UNIT = 169, LEAN = 0.62; // a die is 169 units wide at a picture size of 307 (the stage shows them smaller); LEAN = how much of its height the camera sees
 const SRC = "/brand/five-dice/", KINDS = ["in", "up"];
 const url = (kind, n, rest) => `url(${SRC}${kind}${n}${rest ? "-rest" : ""}.webp)`;
-const slot = (i) => 159 + 252 * i;
+const SPOT = [[99, 294, -3], [296, 277, 4], [486, 297, -2], [190, 489, 3], [399, 494, -4]]; // where each die lies: middle x, middle y, lean in degrees
 export const restSrc = (n, i = 0) => `${SRC}${KINDS[i % 2]}${n}-rest.webp`;
 
 const strips = new Map();
@@ -27,7 +27,7 @@ const hop = (u) => { let a = 0; for (const [len, k] of [[0.42, 1], [0.27, 0.34],
 export function diceRow() {
   const dice = [0, 1, 2, 3, 4].map((i) => {
     const shade = h("i", { class: "rd-shade" }), pic = h("i", { class: "rd-pic" }), keep = h("b", { class: "rd-keep" }, "Keep");
-    const el = h("button", { type: "button", class: "rd-die", style: { "--x": slot(i) } }, shade, pic, keep);
+    const el = h("button", { type: "button", class: "rd-die", style: { "--x": SPOT[i][0], "--y": SPOT[i][1], "--lean": `${SPOT[i][2]}deg` } }, shade, pic, keep);
     return { el, shade, pic, kind: "in", anims: [] };
   });
   const el = h("div", { class: "rd-row" }, dice.map((d) => d.el));

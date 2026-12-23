@@ -1,7 +1,7 @@
 // Five Dice: roll five dice up to three times a turn, holding the ones you like, then score them in one box
 // of your card. Thirteen turns fill the card. 35 bonus points for 63 or more in the top half.
 // Party: players take turns; the player whose turn it is holds and rolls on their phone.
-// A wide screen gets the casino dice and the lit score board (lib/fivestage.js); small screens keep the dice and score card.
+// A wide screen gets the casino dice and the paper score pad (lib/fivestage.js); small screens keep the dice and score card.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
@@ -62,7 +62,7 @@ export default async function play(root, game) {
   /** Sets the table: the big stage on a wide screen, the plain one elsewhere. Checked every turn, in case the window changed. */
   function setTable() {
     const wide = railOn() && !document.documentElement.classList.contains("lphone");
-    if (wide && !tv?.live()) { tv = fiveStage(ui.body, CATS); tv.off.append(acts); }
+    if (wide && !tv?.live()) { tv = fiveStage(ui.body, CATS, players, { bonus: topSum, total }); tv.off.append(acts); }
     if (!wide && (tv || !sheet.isConnected)) { tv = null; ui.body.replaceChildren(h("div", { class: "panel fd-wrap" }, h("div", { class: "tg-table" }, head, diceBox, acts), h("div", {}, sheet))); }
   }
   setTable();
@@ -70,7 +70,7 @@ export default async function play(root, game) {
   const headline = () => { const t = rolls ? handName(dice) : null; return !party ? t || "Your roll" : t ? `${t}, ${cur.name}` : `${cur.name}'s roll`; };
   const say = (sub) => tv.say(cur, headline(), sub);
 
-  const drawSheet = () => tv ? tv.board(cur.card, rolls ? dice : null) : sheet.replaceChildren(h("table", { class: "fd-card" },
+  const drawSheet = () => tv ? tv.board(cur, rolls ? dice : null, { zeros: rolls === 3 }) : sheet.replaceChildren(h("table", { class: "fd-card" },
     h("thead", {}, h("tr", {}, h("th", {}, "Score card"), players.map((p) => h("th", {}, players.length > 1 ? p.name.slice(0, 8) : "Points")))),
     h("tbody", {}, [
       ...CATS.slice(0, 6).map((c) => row(c)),
@@ -102,8 +102,8 @@ export default async function play(root, game) {
     if (tv) return new Promise((resolve) => {
       const go = (v) => { tv.clear(); resolve(v); };
       drawDice(canHold ? go : null);
-      if (rolls) tv.board(p.card, dice, { pick: (id) => go("box:" + id) }); // any box can be taken after any roll
-      else tv.board(p.card, null);
+      if (rolls) tv.board(p, dice, { zeros: rolls === 3, pick: (id) => go("box:" + id) }); // any box can be taken after any roll
+      else tv.board(p, null);
       const b = buttons.find((x) => x.id === "roll") && tv.button(rolls ? "Roll again" : "Roll the dice", rolls ? `${3 - rolls} left` : "", () => go("roll"));
       if (touched != null) tv.dice.focus(touched); else (b || document.querySelector(".fv-cell.best") || document.querySelector(".fv-cell.open"))?.focus({ preventScroll: true });
       window.addEventListener("gamesroom:leave", () => resolve(null), { once: true });
@@ -155,7 +155,7 @@ export default async function play(root, game) {
         if (tv) {
           const which = rolled.size ? rolled : [];
           tv.say(p, party ? `${p.name}'s roll` : "Rolling", ["First roll", "Second roll", "Last roll"][rolls - 1]);
-          tv.board(p.card, null);
+          tv.board(p, null);
           await tv.dice.roll(dice, which, { first: rolls === 1, slow: rolls === 3 && rolled.size === 1 });
           if (!life.alive) return;
           drawDice(null); drawSheet();
@@ -179,7 +179,7 @@ export default async function play(root, game) {
       const pts = c.score(dice);
       p.card[c.id] = pts;
       p.score = total(p.card);
-      if (tv) { tv.clear(); drawDice(null); tv.points(pts); tv.say(p, headline(), pts ? `${c.name} for ${pts}` : `${c.name}, scratched for nothing`); tv.board(p.card, null, { just: c.id }); }
+      if (tv) { tv.clear(); drawDice(null); tv.points(pts); tv.say(p, headline(), pts ? `${c.name} for ${pts}` : `${c.name}, scratched for nothing`); tv.board(p, null, { just: c.id }); }
       rolls = 0; keep(turn + 1);
       if (!tv) drawSheet();
       acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (pts >= 25 ? "good" : "") }, pts ? `${c.name}: ${pts} points ${dice.map((n) => DIE_FACE[n]).join("")}` : `${c.name}: scratched for 0.`));

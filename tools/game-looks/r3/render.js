@@ -38,14 +38,32 @@ const ground = (x, z) => { let m = 0; for (const [a, b, h, r] of PEAKS) { const 
 
 /* ---- the Wordsmith board ---- */
 // other blues and greens for the 2-3 and 4-5 point tiles, with their letter colour (same list in scenes.js)
-const SHADES = { m: [0x196c86, 0x7d9c6c, "#fff"], n: [0x23389c, 0x12947f, "#fff"], o: [0x0f9fb4, 0x93a31c, "#fff"], p: [0x8fc0e6, 0xa9cf8e, "#1d2b45"] };
+const SHADES = { m: [0x196c86, 0x7d9c6c, "#fff"], n: [0x23389c, 0x12947f, "#fff"], o: [0x0f9fb4, 0x93a31c, "#fff"], p: [0x8fc0e6, 0xa9cf8e, "#1d2b45"], q: [0x196c86, 0x93a31c, "#fff"] };
+// real wood for the board's frame: [pale grain, dark grain, pores]. The grain is a cut through a log (rings round a wandering core), so it arches like a plank.
+const WOODS = { oak: [[214, 160, 92], [168, 108, 48], .16], walnut: [[126, 82, 54], [66, 38, 24], .2], cherry: [[176, 78, 44], [112, 36, 20], .12], ash: [[236, 216, 184], [196, 166, 124], .14] };
+const plank = ([hi, lo, pores], seed) => { const t = canvasTex(2048, 160, (c, w, h) => { const im = c.createImageData(w, h), d = im.data;
+  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); }, sm = (v) => v * v * (3 - 2 * v);
+  const noise = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), u = sm(x - X), v = sm(y - Y), a = hash(X, Y), b = hash(X + 1, Y), e = hash(X, Y + 1), f = hash(X + 1, Y + 1); return a + (b - a) * u + (e - a) * v + (a - b - e + f) * u * v; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const L = x / w * 16, a = (y / h - .5) * 1.5 + (noise(L * .35, 3) - .5) * 1.1 + (noise(L * 1.6, 9) - .5) * .12, r = Math.hypot(a, .16 + .5 * noise(L * .22, 20)) * 11 + noise(L * 1.2, y / h * 5) * .5, k = r - Math.floor(r);
+    const ring = k < .8 ? k / .8 : (1 - k) / .2, streak = noise(L * 5, y * .9), pore = noise(L * 9 + 50, y * 1.7) > .8 ? pores : 0, m = Math.min(1, ring * .62 + streak * .3), i = (y * w + x) * 4, g = (.92 + noise(L * .5, 40) * .16) * (1 - pore);
+    for (let q = 0; q < 3; q++) d[i + q] = (hi[q] + (lo[q] - hi[q]) * m) * g; d[i + 3] = 255; } c.putImageData(im, 0, 0); }); return t; };
+// four planks, mitred at the corners and rounded over, with the grain running along each
+function woodFrame(kind) {
+  const g = new THREE.Group(), O = 8.3, W = .62, T = .62, B = .1;
+  for (let k = 0; k < 4; k++) { const sh = new THREE.Shape([[-O + B, -O + B], [O - B, -O + B], [O - W - B, -O + W + .0], [-O + W + B, -O + W + .0]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: T - 2 * B, bevelEnabled: true, bevelSize: B, bevelThickness: B, bevelSegments: 6 }), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + O) / (2 * O), (p.getY(i) + O + p.getZ(i) * .8) / (W + T)); 
+    const m = plank(WOODS[kind], k * 7 + 3), bar = mesh(geo, new THREE.MeshPhysicalMaterial({ map: m, roughness: .42, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: .7, emissive: 0xffffff, emissiveMap: m, emissiveIntensity: .16 }), 0, 0, 0), turn = new THREE.Group();
+    bar.rotation.x = -Math.PI / 2; bar.position.y = -.42; turn.rotation.y = k * Math.PI / 2; turn.add(bar); g.add(turn); }
+  return g;
+}
 function wordBoard(after, city, jewels, [blue, green, ink2] = [0x1f6bea, 0x0c9a5c, "#fff"]) {
   const s = new THREE.Group(), { board, hot } = position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
   const tint = city ? { s: "#7c5bd6", h: "#e2566a", c: "#2fae78", d: "#3f93e8" } : { s: "#e8c06a", h: "#c9474a", c: "#2f8f6a", d: "#3f74ba" };
   const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : jewels ? "#7f9cc6" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
     for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b] && jewels) { c.fillStyle = 'rgba(16,34,66,.66)'; c.fill(); c.strokeStyle = tint[b]; c.lineWidth = 7; c.strokeRect(x + 12, y + 12, px - 24, px - 24); } if (tint[b]) { c.fillStyle = jewels ? { s: "#ffd98a", h: "#ff9da6", c: "#86ecc0", d: "#a5cdff" }[b] : b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
   const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial(jewels === "silver" ? { color: 0xe9eff8, roughness: .3, clearcoat: .8, emissive: 0x9fb2cc, emissiveIntensity: .25 } : jewels === "gold" ? { color: 0xffcf4d, metalness: .45, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.3, emissive: 0xf0a81c, emissiveIntensity: .42 } : jewels ? { color: 0x2f74e6, roughness: .25, clearcoat: 1, emissive: 0x1546a8, emissiveIntensity: .4 } : { color: 0x15294a, roughness: .5, clearcoat: .3 });
-  s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), jewels ? new THREE.MeshStandardMaterial({ color: jewels !== "blue" ? 0x16294a : 0xf2f6ff, roughness: .5 }) : metal(GOLD), 0, .0, 0));
+  if (WOODS[jewels]) s.add(woodFrame(jewels)); else s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), jewels ? new THREE.MeshStandardMaterial({ color: jewels !== "blue" ? 0x16294a : 0xf2f6ff, roughness: .5 }) : metal(GOLD), 0, .0, 0));
   const f = mesh(new THREE.PlaneGeometry(15.2, 15.2), new THREE.MeshStandardMaterial({ map: top, roughness: .85, envMapIntensity: .45 }), 0, .05, 0); f.rotation.x = -Math.PI / 2; s.add(f);
   board.forEach((l, i) => { if (!l) return; const [x0, z0] = at(i), x = x0 * 15.2 / 15, z = z0 * 15.2 / 15, on = hot(i), v = VAL[l], h = city ? .55 + v * .3 : .34, y = city || !on ? .05 : .3;
     const face = canvasTex(256, 256, (c) => { c.fillStyle = on ? "#ffd45e" : city ? "#f6f9ff" : "#fff6e2"; c.fillRect(0, 0, 256, 256); c.fillStyle = city ? "#14264a" : "#3a1a14"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = city ? "700 214px 'Barlow Condensed'" : "800 168px 'Open Sans'"; c.fillText(l, city ? 122 : 124, city ? 138 : 128); c.font = "800 50px 'Open Sans'"; c.fillText(v, 214, 212); });

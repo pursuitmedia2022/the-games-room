@@ -324,8 +324,10 @@ function dice5(m, ctx) {
   const pic = (n, i) => h("img", { src: restSrc(n, i), alt: "" });
   if (m.sheet) {
     const best = Math.max(...m.sheet.map((r) => r.pts));
+    // one circle: the best box, with Chance as the last resort when several tie (as on the TV)
+    const ties = best ? m.sheet.filter((r) => r.pts === best) : [], crown = ties.filter((r) => r.id !== "ch").pop() || ties[0];
     ctx.screen(h("div", { class: "pk-table" }, h("div", { class: "p5-row" }, m.dice.map(pic)), h("div", { class: "p5-say" }, h("b", {}, "Pick a box to score")),
-      h("div", { class: "p5-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r.pts === best && best ? " best" : "") + (r.pts ? "" : " zero"),
+      h("div", { class: "p5-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r === crown ? " best" : "") + (r.pts ? "" : " zero"),
         onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, String(r.pts || 0)))))));
     return;
   }
