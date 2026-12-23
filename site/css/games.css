@@ -164,12 +164,6 @@ html body:has(.age-gate) main { padding-bottom: 0; }
 .mini-backs .pc + .pc { margin-left: -20px; }
 
 /* ---------------- kings cup / drinking ---------------- */
-.kc-wrap { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; }
-.kc-rule h3 { font-size: clamp(2rem, 4vw, 3.2rem); margin: 0 0 10px; color: var(--gold-2); }
-.kc-rule p { font-size: 1.35rem; line-height: 1.45; margin: 0; }
-.kc-kings { display: flex; gap: 8px; align-items: center; }
-.kc-kings .pc { --cw: 40px; }
-@media (max-width: 800px) { .kc-wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 .bus-cards { display: flex; gap: 18px; justify-content: center; }
 .vote-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 .vote-row .who .pts { font-weight: 800; }
@@ -181,8 +175,7 @@ html body:has(.age-gate) main { padding-bottom: 0; }
 .tg-btn.num.red { background: #c8102e; color: #fff; } .tg-btn.num.black { background: #111; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); } .tg-btn.num.green { background: #1d7a43; color: #fff; }
 .tg-opts { display: flex; flex-wrap: wrap; gap: 18px 48px; align-items: start; }
 .tg-opts .drink-note { flex-basis: 100%; margin: 0; }
-.kc-rule .tg-sub, .tg-sub { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.kc-rule .tg-sub { justify-content: flex-start; }
+.tg-sub { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .c8 { gap: 14px; }
 .c8 .seat { padding: 8px 14px; gap: 6px; }
 .c8 .opp-row .seat-sub { min-height: 0; }
