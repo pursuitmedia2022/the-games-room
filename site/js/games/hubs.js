@@ -1,20 +1,23 @@
-// The four hubs on the home table. Each is a court card; its games are dealt as cards inside it.
+// The four hubs on the home table. Kevin 2026-12-23: Party, Classic and Casino became Trivia, Board and Card Games.
+// Their ids stay "party", "classic" and "casino" so links and open rooms keep working.
+// Each is a court card; its games are dealt as cards inside it.
 // Games not built yet are listed under `soon` and show as "Coming soon" cards.
 export const HUBS = [
-  { id: "party", players: "1–8", name: "Party Games", rank: "K", suit: "♥", logo: "/brand/hubs/party-games.svg", emblem: "party",
-    blurb: "Quick-fire trivia and game-show fun for friends and family.",
+  { id: "party", players: "1–8", name: "Trivia Games", rank: "K", suit: "♥", logo: "/brand/hubs/trivia-games.svg", emblem: "party",
+    blurb: "Quick-fire quizzes and game-show fun for friends and family.",
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
     // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
-    games: ["timeline", "one-take", "sound-check", "the-ladder", "doodle-duel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call", "spectrum"] },
-  { id: "classic", players: "1–8", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
-    blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
+    games: ["timeline", "one-take", "sound-check", "the-ladder", "odd-one-out", "lie-detector", "double-bill", "close-call"] },
+  { id: "classic", players: "1–8", name: "Board Games", rank: "Q", suit: "♠", logo: "/brand/hubs/board-games.svg", emblem: "classic",
+    blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
-    games: ["capitalism", "final-reel", "last-card", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"] },
-  { id: "casino", players: "1–8", name: "Casino Games", rank: "A", suit: "♦", logo: "/brand/hubs/casino-games.svg", emblem: "casino",
-    blurb: "Hold'em, blackjack, roulette and more. Played for chips, never real money.",
+    games: ["capitalism", "final-reel", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank", "doodle-duel", "inside-job", "spectrum", "phony"] },
+  { id: "casino", players: "1–8", name: "Card Games", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
+    blurb: "Last Card, Hold'em, blackjack and the casino tables. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
     // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
-    games: ["holdem", "craps", "blackjack", "roulette", "slots"] },
+    // Roulette, Craps and Slots stay here with the card games (Kevin 2026-12-23).
+    games: ["last-card", "holdem", "blackjack", "roulette", "craps", "slots"] },
   { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },

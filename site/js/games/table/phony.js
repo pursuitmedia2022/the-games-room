@@ -67,7 +67,7 @@ export default async function play(root, game) {
     ui.body.replaceChildren(box);
     const r = (await choose([TV], box, { buttons: [{ id: "pass", label: "Pass the remote" }, { id: "back", label: "Back to games", style: "alt" }] })).get("tv");
     if (!life.alive) return;
-    if (r === "back") { location.hash = "#/hub/party"; return; }
+    if (r === "back") { location.hash = "#/hub/classic"; return; }
     party = false;
   }
   if (!party) players = await howMany(ui.body, { min: MIN, max: MAX, q: "How many are playing Phony?" });

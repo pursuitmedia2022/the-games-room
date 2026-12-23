@@ -101,7 +101,7 @@ def badge(k):
 <g filter="url(#{g}-s)"><path d="{rb}" fill="{INK}" stroke="url(#{g}-g)" stroke-width="6" stroke-linejoin="round"/><path d="{d}" fill="url(#{g}-w)"/></g>{sb}''')
 
 # H. Marker: the Party lettering Kevin picked, with a colour set for each section.
-def marker(k):
+def marker(k, title=None):
     g = "m" + k[0]; stops, gl, cols = {"trivia": (("#8b5cff", "#ff4fd8", "#4fd8ff"), "#b05cff", ("#ff4fd8", "#4fd8ff", "#ffd23d")),
         "board": (("#22e38a", "#2fd0ff", "#4a7bff"), "#22c8b0", ("#ffd23d", "#2fd0ff", "#22e38a")), "card": (("#ff3b5c", "#ff7a2e", "#ffd23d"), "#ff5a3a", ("#ff3b5c", "#ffd23d", "#fff"))}[k]
     s = 168; tr = .02; s *= min(1, 480 / measure("pmarker", WORDS[k], s, tr)); lo, hi = H._bounds("pmarker", WORDS[k], s, 0, 0, 0)
@@ -114,7 +114,7 @@ def marker(k):
 .fl { animation: fl 4.5s ease-in-out infinite; } @keyframes fl { 0%,100% { transform: none; } 50% { transform: translateY(-10px) rotate(14deg); } }
 """
     defs = lin(g+"-c", list(zip((0, .5, 1), stops, (None,)*3)), 70, 0, 570, 0, True) + shadow(g+"-s", 7, 6, .7) + glow(g+"-g", 10, gl, 1)
-    return svg(k, defs, css, f'{ic}<g filter="url(#{g}-s)"><g transform="rotate(-4 320 150)" fill="url(#{g}-c)" stroke="#fff" stroke-width="3" paint-order="stroke" filter="url(#{g}-g)">{out}</g><path d="{d2}" fill="#fff"/></g>')
+    return svg(title or k, defs, css, f'{ic}<g filter="url(#{g}-s)"><g transform="rotate(-4 320 150)" fill="url(#{g}-c)" stroke="#fff" stroke-width="3" paint-order="stroke" filter="url(#{g}-g)">{out}</g><path d="{d2}" fill="#fff"/></g>')
 
 STYLES = {"C-neon": neon, "D-roadside": roadside, "E-stripes": stripes, "F-blocks": blocks, "G-chip": badge, "H-marker": marker}
 if __name__ == "__main__":
