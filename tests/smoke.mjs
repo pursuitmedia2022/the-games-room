@@ -38,8 +38,8 @@ for (const id of GAMES) {
       await page.screenshot({ path: `${shots}/${id}.png` });
       shot = true;
     }
-    // Click whatever moves the game forward.
-    const clickable = page.locator(".answer:not([disabled]), .event:not([disabled]), .btn:not([disabled])");
+    // Click whatever moves the game forward (a placed Timeline card would only come back off the line).
+    const clickable = page.locator(".answer:not([disabled]):not(.placed), .event:not([disabled]), .btn:not([disabled])");
     const n = await clickable.count();
     if (n) {
       const el = clickable.nth(Math.floor(Math.random() * n));

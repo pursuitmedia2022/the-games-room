@@ -6,7 +6,8 @@
 import { h, sleep } from "./util.js";
 import { railOn } from "./rail.js";
 import { tableTheme } from "./classic3.js";
-import { chipSvg, playerChipSvg, ANSWER_COLORS } from "./chips.js";
+import { playerChipSvg } from "./chips.js";
+import { suspect } from "./suspect.js";
 import { posterPair } from "./posters.js";
 import { goldFoil } from "./qcasino.js";
 import { qpic } from "./qpics.js";
@@ -30,9 +31,12 @@ const colorOf = (p) => { const c = p.color || "--gold"; return c.startsWith("--"
 function fit(node, max, min = 14) {
   if (!node) return;
   let s = max;
-  node.style.fontSize = s + "px";
-  // tall-boned fonts spill a little past their own line box, so a third of a line over still counts as fitting
-  while (s > min && (node.scrollHeight > node.clientHeight + s * 0.42 || node.scrollWidth > node.clientWidth + 1)) node.style.fontSize = (s -= 2) + "px";
+  const st = node.style;
+  st.fontSize = s + "px";
+  st.alignContent = st.alignItems = "start"; // centred text spills out of the top too, which scrollHeight can't see
+  // tall-boned fonts poke a little out of their own line box, so a fifth of a line over still counts as fitting
+  while (s > min && (node.scrollHeight > node.clientHeight + s * 0.22 || node.scrollWidth > node.clientWidth + 1)) st.fontSize = (s -= 2) + "px";
+  st.alignContent = st.alignItems = "";
 }
 
 /** Puts a question on its game's stage. Returns null when the plain layout stays. */
@@ -228,8 +232,6 @@ const BUILD = {
   /* Odd One Out: a line-up of poker chip suspects, each with a name board. */
   "odd-one-out"({ stage, take, q, ctx, fits, api }) {
     const X = [194, 500, 806, 1112];
-    const MOOD = ["M32 34h13M55 34h13M42 60h16", "M32 31l12 5M68 31l-12 5M41 62q9 -7 18 0", "M33 35q6 -5 12 0M55 35q6 -5 12 0M40 56q10 9 20 0", "M32 34h12M56 30l12 -2M43 59q8 5 15 -2"];
-    const face = (i, mood) => chipSvg(ANSWER_COLORS[i], `<g fill="#fff"><circle cx="39" cy="43" r="4.6"/><circle cx="61" cy="43" r="4.6"/></g><path d="${MOOD[mood]}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>`);
     const title = h("div", { class: "oo-title" }), sub = h("div", { class: "oo-sub" });
     stage.append(svgEl("oo-beams", `<defs><linearGradient id="oob" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3bd" stop-opacity=".25"/></linearGradient></defs>${X.map((x) => `<path d="M${x - 26} -330 H${x + 26} L${x + 142} 652 H${x - 142}Z" fill="url(#oob)"/><ellipse cx="${x}" cy="654" rx="112" ry="17" fill="#2b1500" opacity=".38"/>`).join("")}`), title, sub);
     const beams = [...stage.querySelectorAll(".oo-beams path")];
@@ -237,7 +239,7 @@ const BUILD = {
     const a = take(q(".answers")), turn = ctx.no % 4, btn = [...a.querySelectorAll(".answer")];
     btn.forEach((b, i) => {
       b.style.left = X[i] - 118 + "px";
-      const f = el("face", face(i, (i * 3 + turn) % 4)), tag = h("small", {}, "Suspect " + "ABCD"[i]);
+      const f = el("face", suspect(i, (i * 3 + turn) % 4)), tag = h("small", {}, "Suspect " + "ABCD"[i]);
       b.prepend(f); b.append(tag); api.added.push(f, tag);
       const lab = b.querySelector(".label"); fits.push(() => fit(lab, 36, 17));
     });
@@ -245,7 +247,7 @@ const BUILD = {
       title.firstChild.classList.add("gone");
       title.append(h("p", { class: "question" }, "It was " + ctx.odd));
       sub.textContent = ctx.why || ""; fit(sub, 23, 16);
-      btn.forEach((b, i) => { const guilty = b.classList.contains("correct"); beams[i].style.opacity = guilty ? 1 : 0; b.classList.toggle("guilty", guilty); b.querySelector(".face").innerHTML = face(i, guilty ? 1 : 2); });
+      btn.forEach((b, i) => { const guilty = b.classList.contains("correct"); beams[i].style.opacity = guilty ? 1 : 0; b.classList.toggle("guilty", guilty); b.querySelector(".face").innerHTML = suspect(i, guilty ? 1 : 2); });
     };
   },
 

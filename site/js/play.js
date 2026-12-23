@@ -7,7 +7,7 @@ import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
 import { pieceSvg } from "./lib/chesspieces.js";
-import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
+import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
 import { pnIdle } from "./phone/phony.js";
@@ -274,7 +274,11 @@ function ask(m) {
   const table = tableControl(m);
   if (table) { table(m, ctx); return; }
   const custom = partyControl(m);
-  if (custom) { felt(false); custom(m, ctx); return; }
+  if (custom) {
+    const skin = skinOf(m); // the six quiz games with their own look
+    felt(!!skin); if (skin) document.body.dataset.felt = skin;
+    custom(m, ctx); return;
+  }
   if (m.kind === "choice") {
     screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
       m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },

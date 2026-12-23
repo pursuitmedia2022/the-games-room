@@ -8,7 +8,7 @@ const PICS = Object.fromEntries(("Australia (width)=kangaroo|Eiffel Tower=eiffel
 /** The drawing for an answer (a function taking { ink, w }), or null. */
 function drawing(t) {
   if (PICS[t] && DRAWINGS.includes(PICS[t])) return (o) => pic(PICS[t], o);
-  const m = PICS[t]?.startsWith("m:") ? PICS[t].slice(2) : namedMotif(t);
+  const m = PICS[t]?.startsWith("m:") ? PICS[t].slice(2) : /^(Mercury|Venus|Mars|Jupiter|Uranus|Neptune|Pluto)$/.test(t) ? null : namedMotif(t); // the planet drawing has Saturn's rings
   return qpic(t) || (m ? (o) => motifSvg(m, o) : null);
 }
 

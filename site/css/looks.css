@@ -6,7 +6,8 @@ body.ingame[data-felt="lk-bill"], body.phone.on-felt[data-felt="lk-bill"] { --lk
 body.ingame[data-felt="lk-odd"], body.phone.on-felt[data-felt="lk-odd"] { --lk1: #c67d21; --lk2: #925512; --lk3: #4f2a07; }
 body.ingame[data-felt="lk-close"], body.phone.on-felt[data-felt="lk-close"] { --lk1: #347bed; --lk2: #1a4fac; --lk3: #0c2a65; }
 body.ingame[data-felt^="lk-"] { background: var(--felt-noise), radial-gradient(ellipse 85% 80% at 44% 44%, var(--lk1) 0%, var(--lk2) 55%, var(--lk3) 100%) fixed; background-color: var(--lk2); }
-body.phone.on-felt[data-felt^="lk-"] { background: radial-gradient(ellipse 120% 80% at 50% 35%, var(--lk1), var(--lk2) 60%, var(--lk3)) fixed; background-color: var(--lk2); }
+body.phone.on-felt[data-felt^="lk-"]:not([data-felt="lk-odd"]) { --lk-dim: rgba(0,0,0,.16); }
+body.phone.on-felt[data-felt^="lk-"] { background: linear-gradient(var(--lk-dim, transparent), var(--lk-dim, transparent)) fixed, radial-gradient(ellipse 120% 80% at 50% 35%, var(--lk1), var(--lk2) 60%, var(--lk3)) fixed; background-color: var(--lk2); }
 .lamps { display: inline-flex; gap: .4em; vertical-align: middle; }
 .lamps i { width: .62em; height: 1.1em; border-radius: .35em .35em .22em .22em; background: #ffcf5e; box-shadow: 0 0 .6em #ffb52e; }
 .lamps i.off { background: #33474a; box-shadow: none; }
@@ -118,7 +119,7 @@ body.ingame main .panel:has(.lk-on), body.ingame main .panel.lk-on { animation: 
 .lk .marq { position: absolute; left: 170px; top: 104px; width: 990px; height: 176px; border-radius: 14px; background: #a3101f; box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 70px rgba(255,205,120,.2); }
 #lk .marq > svg { position: absolute; inset: 0; } .marq circle { fill: #ffcf66; animation: lk-bulb .8s steps(1) infinite; } .marq circle.b1 { animation-delay: -.4s; } @keyframes lk-bulb { 50% { fill: #fff8df; } }
 .marq .lb { position: absolute; inset: 30px; border-radius: 4px; background: linear-gradient(#fffbea, #fff6d8); box-shadow: inset 0 0 26px rgba(255,180,60,.55); }
-#lk .marq .question { width: 100%; height: 100%; box-sizing: border-box; padding: 6px 20px 0; display: grid; align-content: center; justify-items: center; text-align: center; color: #1b1412; font: 400 68px/1 "Bebas Neue", sans-serif; letter-spacing: .07em; overflow: hidden; }
+#lk .marq .question { width: 100%; height: 100%; box-sizing: border-box; padding: 14px 20px 8px; display: grid; align-content: center; justify-items: center; text-align: center; color: #1b1412; font: 400 68px/1 "Bebas Neue", sans-serif; letter-spacing: .07em; overflow: hidden; }
 #lk.lk-double-bill .answer { top: 318px; width: 418px; height: 430px; padding: 12px; background: linear-gradient(135deg, #f1d79c, #a87631 45%, #f4deaa 60%, #9a6928); border-radius: 5px; box-shadow: 0 22px 36px rgba(0,0,0,.55); transition: transform .35s cubic-bezier(.3,1.5,.5,1), filter .4s, box-shadow .4s; }
 #lk.lk-double-bill .answer:first-child { left: 170px; } #lk.lk-double-bill .answer:last-child { left: 742px; }
 .lk-double-bill .art { height: 100%; overflow: hidden; background: #111; }
@@ -169,3 +170,53 @@ body:has(.lk-wall) .rung:not(.first) .who { background: rgba(45,22,0,.78); }
 /* the remote's highlight, loud enough to see from the couch */
 #lk .answer:focus-visible, #lk .btn:focus-visible, #lk .nudge button:focus-visible { outline: 5px solid #ffe3a8; outline-offset: 4px; border-radius: 12px; }
 #lk.lk-one-take .answer:focus-visible { outline-offset: -8px; }
+
+/* ---------- the same looks on the phones (js/phone/party.js) ---------- */
+body.phone[data-felt^="lk-"] #pad .pk-q { color: #fff; }
+/* One Take: the slate */
+body.phone[data-felt="lk-onetake"] .pk-rapid { gap: 0; }
+body.phone[data-felt="lk-onetake"] .pk-rapid .pk-head { order: 0; margin-bottom: 12px; }
+body.phone[data-felt="lk-onetake"] #pad .pk-rapid .pk-q { position: relative; margin: 0; padding: 52px 18px 20px; font: 700 1.65rem/1.12 "Barlow Condensed", sans-serif; border-radius: 8px 8px 0 0; border: 3px solid #e9eef2; border-bottom: 0;
+  background: repeating-linear-gradient(115deg, #f5f7f8 0 34px, #20272e 34px 68px) top/100% 34px no-repeat, linear-gradient(160deg, #2b343d, #1e262e); }
+body.phone[data-felt="lk-onetake"] .pk-tiles { margin-top: 0; gap: 0; border: 3px solid #e9eef2; border-radius: 0 0 14px 14px; overflow: hidden; background: linear-gradient(160deg, #262f37, #1b2229); flex: 1; }
+body.phone[data-felt="lk-onetake"] .pk-tile { border-radius: 0; background: none; box-shadow: none; color: #fff; font: 400 1.3rem/1.15 "Permanent Marker", cursive; min-height: 128px; padding: 14px; justify-content: center; }
+body.phone[data-felt="lk-onetake"] .pk-tile:nth-child(-n+2) { border-bottom: 3px solid #e9eef2; } body.phone[data-felt="lk-onetake"] .pk-tile:nth-child(odd) { border-right: 3px solid #e9eef2; }
+body.phone[data-felt="lk-onetake"] .pk-tile.hit { background: rgba(255,210,87,.22); animation: none; box-shadow: inset 0 0 0 5px #ffd257; }
+/* Lie Detector: the statement on polygraph paper, two lamps to press */
+body.phone[data-felt="lk-lie"] .pk-claim { border-radius: 4px; background: linear-gradient(rgba(205,92,80,.16) 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg, rgba(205,92,80,.16) 1px, transparent 1px) 0 0/12px 12px, #f7f0dc; }
+body.phone[data-felt="lk-lie"] .pk-claim::before, body.phone[data-felt="lk-lie"] .pk-claim::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; background: radial-gradient(circle, #0f5a60 4px, transparent 4.6px) 0 0/26px 10px; }
+body.phone[data-felt="lk-lie"] .pk-claim::before { top: 5px; } body.phone[data-felt="lk-lie"] .pk-claim::after { bottom: 5px; }
+body.phone[data-felt="lk-lie"] .pk-claim p { font: 400 1.45rem/1.3 "Special Elite", monospace; margin-top: 8px; }
+body.phone[data-felt="lk-lie"] .pk-sides .lie { color: #ffaea8; } body.phone[data-felt="lk-lie"] .pk-sides .truth { color: #9df0bd; }
+body.phone[data-felt="lk-lie"] .pk-mini { border: 6px solid; border-color: #d5dede #a9b6b6 #7d8b8c; border-radius: 16px; padding: 18px 8px; font: 400 1.6rem/1 Anton, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.45); box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.3); }
+body.phone[data-felt="lk-lie"] .pk-mini.lie { background: linear-gradient(#ee4b50, #ad1420); } body.phone[data-felt="lk-lie"] .pk-mini.truth { background: linear-gradient(#37c871, #0d8a45); }
+/* Double Bill: the marquee and the two posters */
+body.phone[data-felt="lk-bill"] #pad .pk-db .pk-q { margin: 0; padding: 26px 20px 20px; text-align: center; color: #1b1412; font: 400 1.75rem/1.05 "Bebas Neue", sans-serif; letter-spacing: .05em; border: 12px solid #a3101f; border-radius: 12px; background: #fffbea; background-clip: padding-box; background-color: #fffbea; box-shadow: 0 0 0 2px #f1d79c, 0 12px 24px rgba(0,0,0,.45), inset 0 0 20px rgba(255,180,60,.5); }
+body.phone[data-felt="lk-bill"] .pk-stub { position: relative; overflow: hidden; border-radius: 5px; padding: 18px 12px; -webkit-mask: none; mask: none; background: linear-gradient(135deg, #f1d79c, #a87631 45%, #f4deaa 60%, #9a6928); box-shadow: 0 14px 24px rgba(0,0,0,.5); font-size: 1.5rem; }
+body.phone[data-felt="lk-bill"] .pk-stub .art { position: absolute; inset: 7px; overflow: hidden; } body.phone[data-felt="lk-bill"] .pk-stub .art svg { width: 100%; height: 100%; display: block; }
+body.phone[data-felt="lk-bill"] .pk-stub span { position: relative; z-index: 1; line-height: 1.08; }
+body.phone[data-felt="lk-bill"] .pk-stubs.locked .pk-stub.picked { box-shadow: 0 0 44px rgba(255,214,130,.85); }
+/* Odd One Out: the line-up */
+body.phone.on-felt[data-felt="lk-odd"] { --lk1: #f0b43c; --lk2: #d08a20; --lk3: #8a5010; }
+body.phone[data-felt="lk-odd"] #pad .pk-q { font: 400 1.5rem/1.15 "Archivo Black", sans-serif; color: #331a02; } body.phone[data-felt="lk-odd"] #pad .explain, body.phone[data-felt="lk-odd"] .pk-meta { color: #4a2703; }
+body.phone[data-felt="lk-odd"] .pk-tile { background: none; box-shadow: none; border: 0; min-height: 0; border-radius: 12px; padding: 0 4px; gap: 0; justify-content: flex-end; align-items: stretch; }
+body.phone[data-felt="lk-odd"] .pk-tile .sus { width: min(62%, 15vh); margin: 0 auto -6px; filter: drop-shadow(0 8px 8px rgba(60,30,0,.4)); } .pk-tile .sus svg { width: 100%; display: block; }
+.pk-tile .sus { display: none; } body.phone[data-felt="lk-odd"] .pk-tile .sus { display: block; }
+body.phone[data-felt="lk-odd"] .pk-tile .t { display: grid; place-items: center; min-height: 58px; padding: 6px 8px; border-radius: 6px; background: #1d1a17; box-shadow: inset 0 0 0 3px #f5ead0, 0 6px 12px rgba(60,30,0,.4); color: #fff8e6; font: 400 1.02rem/1.1 "Archivo Black", sans-serif; }
+body.phone[data-felt="lk-odd"] .pk-tile.lift { box-shadow: none; } body.phone[data-felt="lk-odd"] .pk-tile.sel { outline: 0; } body.phone[data-felt="lk-odd"] .pk-tile.sel .t { background: #c8202b; }
+/* Close Call: the target behind the dials */
+.pk-bull { display: none; } body.phone[data-felt="lk-close"] .pk-close { position: relative; } body.phone[data-felt="lk-close"] .pk-close .pk-q { padding-right: 88px; min-height: 76px; }
+body.phone[data-felt="lk-close"] .pk-bull { display: block; position: absolute; right: 2px; top: 20px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(closest-side, #ff3b30 0 8%, #ffcf3f 9% 20%, #d9252e 21% 40%, #2f86d8 41% 60%, #1b1f2b 61% 80%, #f7f4ea 81%); box-shadow: 0 8px 14px rgba(4,16,44,.5); }
+body.phone[data-felt="lk-close"] .pk-lock-box { background: linear-gradient(#0d2350, #081736); border-color: rgba(255,255,255,.25); }
+body.phone[data-felt="lk-close"] .pk-reel { background: #050d20; border-color: rgba(255,207,63,.45); } body.phone[data-felt="lk-close"] .pk-reel .strip span { font: 400 2.5rem/1 Anton, sans-serif; color: rgba(255,255,255,.25); } body.phone[data-felt="lk-close"] .pk-reel .strip span.on { color: #ffcf3f; }
+body.phone[data-felt="lk-close"] .pk-reel-note, body.phone[data-felt="lk-close"] .explain, body.phone[data-felt="lk-close"] .pk-unit { color: rgba(255,255,255,.88); }
+/* Timeline: cards on the glowing line */
+body.phone[data-felt="lk-time"] .pk-ev { background: linear-gradient(165deg, #f6f0ff, #dcd0f7); color: #23123f; box-shadow: 0 6px 14px rgba(8,0,30,.45); }
+body.phone[data-felt="lk-time"] .pk-ev .n { background: #ffd98a; color: #2a1759; }
+body.phone[data-felt="lk-time"] .pk-line::before { background: linear-gradient(#b79cff, #fff 80%, #ffd98a); box-shadow: 0 0 14px #a58bff; }
+body.phone[data-felt="lk-time"] .pk-line .pk-ev::before { background: #ffd98a; box-shadow: 0 0 0 4px #2a1759, 0 0 0 6px #fff; }
+body.phone[data-felt="lk-time"] .pk-line-end, body.phone[data-felt="lk-time"] .pk-gap { border-color: rgba(205,185,255,.6); color: #dccfff; }
+body.phone[data-felt="lk-time"] .pk-tray { background: rgba(20,8,50,.35); border-color: rgba(205,185,255,.25); }
+body.phone.on-felt[data-felt="lk-odd"] { --lk-dim: transparent; background: linear-gradient(rgba(60,30,0,.82) 0 64px, rgba(60,30,0,0) 110px) fixed, radial-gradient(ellipse 120% 80% at 50% 35%, var(--lk1), var(--lk2) 60%, var(--lk3)) fixed; }
+body.phone[data-felt="lk-odd"] .pk-rapid { gap: 8px; } body.phone[data-felt="lk-odd"] .pk-rapid :is(.pk-q, .explain) { margin: 0; } body.phone[data-felt="lk-odd"] .pk-five { color: #331a02; } body.phone[data-felt="lk-odd"] .pk-ring .arc { stroke: #331a02; }
+body.phone[data-felt="lk-odd"] :is(.wait-text, .explain) { color: #331a02; }
