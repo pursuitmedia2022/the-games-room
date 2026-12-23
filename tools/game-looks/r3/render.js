@@ -38,7 +38,7 @@ const ground = (x, z) => { let m = 0; for (const [a, b, h, r] of PEAKS) { const 
 
 /* ---- the Wordsmith board ---- */
 // other blues and greens for the 2-3 and 4-5 point tiles, with their letter colour (same list in scenes.js)
-const SHADES = { m: [0x196c86, 0x7d9c6c, "#fff"], n: [0x23389c, 0x12947f, "#fff"], o: [0x0f9fb4, 0x93a31c, "#fff"], p: [0x8fc0e6, 0xa9cf8e, "#1d2b45"], q: [0x196c86, 0x93a31c, "#fff"] };
+const SHADES = { m: [0x196c86, 0x7d9c6c, "#fff"], n: [0x23389c, 0x12947f, "#fff"], o: [0x0f9fb4, 0x93a31c, "#fff"], p: [0x8fc0e6, 0xa9cf8e, "#1d2b45"], q: [0x1c639e, 0x93a31c, "#fff"] };
 // real wood for the board's frame: [pale grain, dark grain, pores]. The grain is a cut through a log (rings round a wandering core), so it arches like a plank.
 const WOODS = { oak: [[214, 160, 92], [168, 108, 48], .16], walnut: [[126, 82, 54], [66, 38, 24], .2], cherry: [[176, 78, 44], [112, 36, 20], .12], ash: [[236, 216, 184], [196, 166, 124], .14] };
 const plank = ([hi, lo, pores], seed) => { const t = canvasTex(2048, 160, (c, w, h) => { const im = c.createImageData(w, h), d = im.data;
@@ -50,18 +50,27 @@ const plank = ([hi, lo, pores], seed) => { const t = canvasTex(2048, 160, (c, w,
 // four planks, mitred at the corners and rounded over, with the grain running along each
 function woodFrame(kind) {
   const g = new THREE.Group(), O = 8.3, W = .72, T = .62, B = .1;
-  for (let k = 0; k < 4; k++) { const sh = new THREE.Shape([[-O + 2.414 * B, -O + B], [O - 2.414 * B, -O + B], [O - W - .414 * B, -O + W - B], [-O + W + .414 * B, -O + W - B]].map(([x, y]) => new THREE.Vector2(x, y)));
+  for (let k = 0; k < 4; k++) { const sh = new THREE.Shape([[-O + 2.3 * B, -O + B], [O - 2.3 * B, -O + B], [O - W - .3 * B, -O + W - B], [-O + W + .3 * B, -O + W - B]].map(([x, y]) => new THREE.Vector2(x, y)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: T - 2 * B, bevelEnabled: true, bevelSize: B, bevelThickness: B, bevelSegments: 6 }), p = geo.attributes.position, uv = geo.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + O) / (2 * O), (p.getY(i) + O + p.getZ(i) * .8) / (W + T));
     const m = plank(WOODS[kind], k * 7 + 3), bar = mesh(geo, new THREE.MeshPhysicalMaterial({ map: m, roughness: .42, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: .7, emissive: 0xffffff, emissiveMap: m, emissiveIntensity: .16 }), 0, 0, 0), turn = new THREE.Group();
     bar.rotation.x = -Math.PI / 2; bar.position.y = -.42; turn.rotation.y = k * Math.PI / 2; turn.add(bar); g.add(turn); }
   return g;
 }
+// one solid, rounded letter tile standing on y = 0
+const TILE_H = .42;
+function letterTile(l, c, ink) {
+  const g = new THREE.Group(), v = VAL[l]; g.add(mesh(new RoundedBoxGeometry(.95, TILE_H, .95, 8, .13), new THREE.MeshPhysicalMaterial({ color: c, roughness: .28, clearcoat: .7, clearcoatRoughness: .12, envMapIntensity: .7, emissive: c, emissiveIntensity: v < 2 ? .12 : .22 }), 0, TILE_H / 2, 0));
+  const let_ = canvasTex(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.fillStyle = ink; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 176px 'Open Sans'"; q.fillText(l, 118, 124); q.font = "800 62px 'Open Sans'"; q.fillText(v, 220, 208); });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(.84, .84), new THREE.MeshBasicMaterial({ map: let_, transparent: true, toneMapped: false })); p.rotation.x = -Math.PI / 2; p.position.y = TILE_H + .006; p.renderOrder = 3; g.add(p); return g;
+}
+const VIEW = { W: 1720, H: 1500, eye: [0, 42, 25], at: [0, 0, .2], fov: 20.2, sun: [-7, 13, 5] }; // the camera over the table; site/js/lib/wordstage.js uses the same numbers
 function wordBoard(after, city, jewels, [blue, green, ink2] = [0x1f6bea, 0x0c9a5c, "#fff"]) {
-  const s = new THREE.Group(), { board, hot } = position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
+  const s = new THREE.Group(), { board, hot } = after === "empty" ? { board: Array(N * N).fill(""), hot: () => false } : position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
   const tint = city ? { s: "#7c5bd6", h: "#e2566a", c: "#2fae78", d: "#3f93e8" } : { s: "#e8c06a", h: "#c9474a", c: "#2f8f6a", d: "#3f74ba" };
   const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : jewels ? "#7f9cc6" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
-    for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b] && jewels) { c.fillStyle = 'rgba(16,34,66,.66)'; c.fill(); c.strokeStyle = tint[b]; c.lineWidth = 7; c.strokeRect(x + 12, y + 12, px - 24, px - 24); } if (tint[b]) { c.fillStyle = jewels ? { s: "#ffd98a", h: "#ff9da6", c: "#86ecc0", d: "#a5cdff" }[b] : b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
+    for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b] && jewels) { c.fillStyle = 'rgba(16,34,66,.66)'; c.fill(); c.strokeStyle = tint[b]; c.lineWidth = 7; c.strokeRect(x + 12, y + 12, px - 24, px - 24); } if (tint[b]) { c.fillStyle = jewels ? { s: "#ffd98a", h: "#ff9da6", c: "#86ecc0", d: "#a5cdff" }[b] : b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); }
+      if (b === "star" && after === "empty") { c.save(); c.translate(x + px / 2, y + px / 2); c.rotate(.2); c.strokeStyle = c.fillStyle = "#3a2405"; c.lineWidth = 6; c.beginPath(); c.roundRect(-34, -34, 68, 68, 15); c.stroke(); for (const q of [-17, 0, 17]) { c.beginPath(); c.arc(q, q, 7, 0, 7); c.fill(); } c.restore(); } } });
   const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial(jewels === "silver" ? { color: 0xe9eff8, roughness: .3, clearcoat: .8, emissive: 0x9fb2cc, emissiveIntensity: .25 } : jewels === "gold" ? { color: 0xffcf4d, metalness: .45, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.3, emissive: 0xf0a81c, emissiveIntensity: .42 } : jewels ? { color: 0x2f74e6, roughness: .25, clearcoat: 1, emissive: 0x1546a8, emissiveIntensity: .4 } : { color: 0x15294a, roughness: .5, clearcoat: .3 });
   if (WOODS[jewels]) s.add(woodFrame(jewels)); else s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), jewels ? new THREE.MeshStandardMaterial({ color: jewels !== "blue" ? 0x16294a : 0xf2f6ff, roughness: .5 }) : metal(GOLD), 0, .0, 0));
   const f = mesh(new THREE.PlaneGeometry(15.2, 15.2), new THREE.MeshStandardMaterial({ map: top, roughness: .85, envMapIntensity: .45 }), 0, .05, 0); f.rotation.x = -Math.PI / 2; s.add(f);
@@ -71,19 +80,22 @@ function wordBoard(after, city, jewels, [blue, green, ink2] = [0x1f6bea, 0x0c9a5
     if (city) { const rows = Math.max(1, Math.round(h / .3)), win = canvasTex(256, rows * 72, (c, w, hh) => { c.fillStyle = on ? "#b36f10" : "#3d5f98"; c.fillRect(0, 0, w, hh); for (let r = 0; r < rows; r++) for (let q = 0; q < 4; q++) { c.fillStyle = on || (i * 5 + r * 3 + q * 7) % 4 ? "#ffe49a" : "#2a4678"; c.fillRect(20 + q * 58, r * 72 + 18, 40, 38); } });
       const wall = new THREE.MeshStandardMaterial({ map: win, roughness: .5, emissive: 0xffffff, emissiveMap: win, emissiveIntensity: on ? .8 : .4 }); s.add(mesh(new THREE.BoxGeometry(.86, h, .86), [wall, wall, roof, wall, wall, wall], x, y + h / 2, z)); }
     else if (jewels) { // solid, softly rounded tiles; the more a letter is worth, the bolder its colour. A new word stands up on gold.
-      const [c, ink] = v < 2 ? [0xfff3df, "#3b2430"] : v < 4 ? [blue, ink2] : v < 6 ? [green, ink2] : [0xd8162f, "#fff"], gy = on ? .3 : .05, hh = .42;
+      const [c, ink] = v < 2 ? [0xfff3df, "#3b2430"] : v < 4 ? [blue, ink2] : v < 6 ? [green, ink2] : [0xd8162f, "#fff"], gy = on ? .3 : .05;
       if (on) s.add(mesh(new RoundedBoxGeometry(1.0, .26, 1.0, 5, .1), new THREE.MeshPhysicalMaterial({ color: 0xffd45e, emissive: 0xffb21e, emissiveIntensity: .95, roughness: .3 }), x, .18, z));
-      s.add(mesh(new RoundedBoxGeometry(.95, hh, .95, 8, .13), new THREE.MeshPhysicalMaterial({ color: c, roughness: .28, clearcoat: .7, clearcoatRoughness: .12, envMapIntensity: .7, emissive: c, emissiveIntensity: v < 2 ? .12 : .22 }), x, gy + hh / 2, z));
-      const let_ = canvasTex(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.fillStyle = ink; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 176px 'Open Sans'"; q.fillText(l, 118, 124); q.font = "800 62px 'Open Sans'"; q.fillText(v, 220, 208); });
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(.84, .84), new THREE.MeshBasicMaterial({ map: let_, transparent: true, toneMapped: false })); p.rotation.x = -Math.PI / 2; p.position.set(x, gy + hh + .006, z); p.renderOrder = 3; s.add(p); }
+      const t = letterTile(l, c, ink); t.position.set(x, gy, z); s.add(t); }
     else { s.add(mesh(new RoundedBoxGeometry(.94, h, .94, 5, .09), new THREE.MeshPhysicalMaterial({ color: on ? 0xf0b83c : 0xf7ead0, roughness: .35, clearcoat: .5, envMapIntensity: .6, emissive: on ? 0x6a4300 : 0, emissiveIntensity: .5 }), x, y + h / 2, z)); const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), roof); p.rotation.x = -Math.PI / 2; p.position.set(x, y + h + .004, z); p.receiveShadow = true; s.add(p); } });
-  return { s, W: 1720, H: 1500, eye: city ? [0, 40, 30] : [0, 42, 25], at: [0, 0, .2], fov: 20.2, floor: .34, sun: [-7, 13, 5], reach: 12 };
+  return { s, ...VIEW, ...(city ? { eye: [0, 40, 30] } : {}), floor: .34, reach: 12 };
 }
 
 /* ---- the scenes ---- */
 const scenes = {
   // table_<0|1>, mix_<0|1>_<silver|blue|gold> (tiles coloured by letter value, with that board edge) and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
   table([k]) { return wordBoard(k === "1", false); },
+  // what the game itself uses: the empty oak board, one letter tile, the gold a new word stands on, and a tile's shadow
+  wsboard() { return wordBoard("empty", false, "oak", SHADES.q); },
+  wstile([l]) { const s = new THREE.Group(), v = VAL[l], g = letterTile(l, ...(v < 2 ? [0xfff3df, "#3b2430"] : v < 4 ? [SHADES.q[0], "#fff"] : v < 6 ? [SHADES.q[1], "#fff"] : [0xd8162f, "#fff"])); g.position.y = .05; s.add(g); return { s, ...VIEW, crop: 140, pts: [[0, .05, 0]], reach: 2 }; },
+  wsgold() { const s = new THREE.Group(); s.add(mesh(new RoundedBoxGeometry(1.0, .26, 1.0, 5, .1), new THREE.MeshPhysicalMaterial({ color: 0xffd45e, emissive: 0xffb21e, emissiveIntensity: .95, roughness: .3 }), 0, .18, 0)); return { s, ...VIEW, crop: 140, pts: [[0, .05, 0]], reach: 2 }; },
+  wsshade() { const s = new THREE.Group(), m = mesh(new RoundedBoxGeometry(.95, .47, .95, 5, .13), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), 0, .24, 0); s.add(m); return { s, ...VIEW, crop: 140, pts: [[0, .05, 0]], floor: .5, reach: 2 }; },
   mix([k, edge = "silver", pal]) { return wordBoard(k === "1", false, edge, SHADES[pal]); },
   city([k]) { return wordBoard(k === "1", true); },
   // champ_<poured>: ten coupes stacked four, three, two, one
@@ -179,12 +191,16 @@ const scenes = {
 };
 window.shoot = async (name) => {
   await Promise.all(["400 40px Anton", "700 40px 'Barlow Condensed'", "800 40px 'Open Sans'"].map((f) => document.fonts.load(f).catch(() => {})));
-  const [kind, ...a] = name.split("_"), { s, W, H, eye, at, fov, pts = [], floor, sun = [-5, 13, 7], reach = 9 } = scenes[kind](a), sc = new THREE.Scene(); sc.environment = env; sc.add(s);
+  const [kind, ...a] = name.split("_"), { s, W, H, eye, at, fov, pts = [], floor, sun = [-5, 13, 7], reach = 9, crop } = scenes[kind](a), sc = new THREE.Scene(); sc.environment = env; sc.add(s);
   if (floor) { const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: floor })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; sc.add(f); }
   const d = new THREE.DirectionalLight(0xfff4e2, 2.2); d.position.set(...sun); d.castShadow = true; d.shadow.mapSize.set(4096, 4096); d.shadow.radius = 7; d.shadow.bias = -.0004; d.shadow.normalBias = .02; Object.assign(d.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sc.add(d);
   const cam = new THREE.PerspectiveCamera(fov, W / H, .1, 100); cam.position.set(...eye); cam.lookAt(...at); cam.updateMatrixWorld();
-  R.setPixelRatio(1); R.setSize(W, H); R.render(sc, cam);
+  R.setPixelRatio(1); R.setSize(W, H);
+  if (crop) { const v = new THREE.Vector3(...pts[0]).project(cam); cam.setViewOffset(W, H, (v.x + 1) / 2 * W - crop / 2, (1 - v.y) / 2 * H - crop / 2, crop, crop); R.setSize(576, 576); }
+  R.render(sc, cam);
   window.pts = pts.map((p) => { const v = new THREE.Vector3(...p).project(cam); return [+((v.x + 1) / 2).toFixed(4), +((1 - v.y) / 2).toFixed(4)]; });
   return R.domElement.toDataURL("image/png");
 };
+// the oak grain on its own, for the flat board on phones
+window.oak = () => { const c = document.createElement("canvas"); c.width = 1024; c.height = 40; c.getContext("2d").drawImage(plank(WOODS.oak, 3).image, 0, 40, 2048, 80, 0, 0, 1024, 40); return c.toDataURL(); };
 window.ready = true;

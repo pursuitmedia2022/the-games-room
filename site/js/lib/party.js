@@ -247,8 +247,9 @@ export const ladder = (() => {
     }
     return r;
   }
-  function show(players, results) {
-    if (!players.some((p) => p.remote)) return;
+  /** cpu: show it for one person against the computer too (Wordsmith). */
+  function show(players, results, { cpu = false } = {}) {
+    if (!players.some((p) => p.remote || (cpu && p.cpu))) return;
     for (const p of players) seen.set(p.id, p);
     if (!el || !el.isConnected) build();
     // On a wide screen the game's Score / Round chips sit at the top of the ladder column.

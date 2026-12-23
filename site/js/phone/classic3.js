@@ -1,4 +1,5 @@
 // Phone controls for Broadside, Motive and Wordsmith (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
+import { worth } from "../lib/wordstage.js";
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
 import { chartSvg, FLEET, coord, shipSvg } from "../lib/classic3.js";
@@ -146,7 +147,7 @@ function motive(m, ctx) {
 
 /* ---------- Wordsmith: your rack, the board; tap a tile then a square (or drag it there) ---------- */
 function wsrack(m, ctx) {
-  felt("green");
+  felt("lk-words");
   let rack = m.rack.slice(), sel = null, done = false;
   const pend = new Map(); // board idx -> rack index
   const last = new Set(m.last || []);
@@ -154,7 +155,7 @@ function wsrack(m, ctx) {
   const rackEl = h("div", { class: "ws-prack" });
   const info = h("div", { class: "ws-pinfo" });
   const playBtn = bigBtn("Play", () => { if (done) return; const place = [...pend].map(([i, k]) => [i, rack[k]]); done = true; feel.thunk(); ctx.answer(m.id, "play|" + JSON.stringify(place)); }, "gold small");
-  const tile = (l, cls = "") => h("span", { class: "ws-tile " + cls }, l, h("small", {}, String(VAL[l])));
+  const tile = (l, cls = "") => h("span", { class: `ws-tile v${worth(l)} ${cls}` }, l, h("small", {}, String(VAL[l])));
   const placeAt = (i, k) => { if (m.board[i] || pend.has(i)) return false; for (const [j, kk] of pend) if (kk === k) pend.delete(j); pend.set(i, k); feel.tick(); return true; };
   const paint = () => {
     boardEl.replaceChildren(...m.board.map((l, i) => {
