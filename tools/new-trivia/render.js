@@ -23,6 +23,7 @@ const chipMats = {}; const mats = (c) => chipMats[c] ||= (() => { const a = chip
 const chip = (c, x, y, z, a = 0) => { const m = mesh(new THREE.CylinderGeometry(.5, .5, .135, 64), mats(c), x, y, z); m.rotation.y = a; return m; };
 
 const scenes = {
+  bombf() { return { ...scenes.bomb(), floor: 0 }; },
   bomb() {
     const s = new THREE.Group();
     s.add(mesh(new THREE.SphereGeometry(2, 128, 96), new THREE.MeshPhysicalMaterial({ color: 0x23253c, roughness: .24, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .95 }), 0, 2, 0));
@@ -109,15 +110,15 @@ function iceBlock(w, h, d, wob) { const geo = new RoundedBoxGeometry(w, h, d, 14
   const g = new THREE.Group(), m = glass({ tint: "vec3(.72,.92,1.)", body: .26, bumpMap: bump, bumpScale: 9, side: THREE.FrontSide, roughness: .12 }), b = mesh(geo, m, 0, h / 2, 0); b.receiveShadow = false; g.add(b); const back = mesh(geo, glass({ tint: "vec3(.62,.88,1.)", body: .1, bumpMap: bump, bumpScale: 9, side: THREE.BackSide }), 0, h / 2, 0); back.renderOrder = -1; g.add(back); return g; }
 
 // a real volumetric fireball, ray-marched on a flat plane
-window.boom = () => { const W = 1300, H = 1100, sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), m = new THREE.ShaderMaterial({ transparent: true, blending: THREE.NoBlending, uniforms: { a: { value: W / H } }, vertexShader: "varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: `varying vec2 u;uniform float a;
+window.boom = (t = 1, W = 1300, H = 1100) => { const E = 1 - Math.pow(1 - Math.min(1, t * 1.25), 3),  sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), m = new THREE.ShaderMaterial({ transparent: true, blending: THREE.NoBlending, uniforms: { a: { value: W / H }, G: { value: t === 1 ? .98 : .4 + .66 * E }, C: { value: t === 1 ? 0 : Math.max(-.35, .5 - t * .75) }, F: { value: t === 1 ? 1 : 1 - Math.max(0, t - .45) / .55 }, S: { value: t === 1 ? 0 : t * .55 } }, vertexShader: "varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: `varying vec2 u;uniform float a,G,C,F,S;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
   const mat3 M=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);float fbm(vec3 p){p=M*p+3.3;float s=0.,k=.5;for(int i=0;i<6;i++){s+=k*abs(n(p)*2.-1.);p=M*p*2.03+7.1;k*=.52;}return s;}
   void main(){vec3 ro=vec3(u.x*a*1.62,u.y*1.62,3.),rd=vec3(0,0,-1);vec3 c=vec3(0);float T=1.;
-  for(int i=0;i<110;i++){vec3 p=ro+rd*(1.4+float(i)*.03);vec3 q=p*vec3(.92,1.,.92);float r=length(q);float f=fbm(q*1.25+q/r*.5);float d=.98-r+(f-.42)*1.35;if(d>0.){float dn=min(1.,d*3.4)*.30;float heat=clamp(d*1.15+(.95-r)*.35+.05,0.,1.);
+  for(int i=0;i<110;i++){vec3 p=ro+rd*(1.4+float(i)*.03);vec3 q=p*vec3(.92,1.,.92);float r=length(q);float f=fbm(q*1.25+q/r*(.5-S)-vec3(0.,S,0.));float d=G-r+(f-.42)*1.35;if(d>0.){float dn=min(1.,d*3.4)*.30;float heat=clamp(d*1.15+(G-.03-r)*.35+.05+C,0.,1.);
    vec3 k=mix(vec3(.10,.035,.03),vec3(.85,.13,.02),smoothstep(.05,.28,heat));k=mix(k,vec3(1.,.5,.06),smoothstep(.24,.5,heat));k=mix(k,vec3(1.,.88,.42),smoothstep(.45,.78,heat));k=mix(k,vec3(1.,.99,.88),smoothstep(.75,1.,heat));
    c+=T*dn*k*1.12;T*=1.-dn;if(T<.01)break;}}
-  float al=1.-T;gl_FragColor=vec4(al>0.?c/al:c,al);}` });
+  float al=1.-T;gl_FragColor=vec4(al>0.?c/al:c,al*F);}` });
   sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); R.setPixelRatio(1); R.setSize(W, H); R.toneMapping = THREE.NoToneMapping; const o = R.outputColorSpace; R.outputColorSpace = THREE.LinearSRGBColorSpace; R.render(sc, cam); const u = R.domElement.toDataURL(); R.outputColorSpace = o; R.toneMapping = THREE.NeutralToneMapping; return u; };
 
 window.shoot = async (name) => { if (name === "boom") return window.boom();
@@ -128,4 +129,19 @@ window.shoot = async (name) => { if (name === "boom") return window.boom();
   if (inside) { const l = new THREE.PointLight(0xffd27a, 60, 9); l.position.set(0, 4.4, .4); sc.add(l); }
   const cam = new THREE.PerspectiveCamera(fov, W / H, .1, 100); cam.position.set(...eye); cam.lookAt(...at); cam.updateMatrixWorld(); R.setPixelRatio(1); R.setSize(W, H); R.render(sc, cam);
   window.pts = pts.map((p) => { const v = V(...p.slice(0, 3)).project(cam); return [+((v.x + 1) / 2).toFixed(4), +((1 - v.y) / 2).toFixed(4), ...p.slice(3)]; }); return R.domElement.toDataURL("image/png"); };
+// the bingo cage turning: a small ball simulation, drawn at chosen steps. window.cageAt(i) -> data URL for frame i (24 a second, SPIN frames a turn)
+window.cageSetup = () => { const SPIN = 38, { s, W, H, eye, at, fov } = scenes.cage(), sc = new THREE.Scene(); sc.environment = env; sc.add(s);
+  const isBall = (m) => m.geometry?.type === "SphereGeometry" && m.material.map, balls = s.children.filter(isBall), out = balls.pop(); s.remove(out); const cage = s.children[0], cy = 3.7, lim = 2.5 - .5, b = balls.map((m) => ({ m, p: m.position.clone().sub(V(0, cy, 0)), v: V(0, 0), w: V(0, 0) })); let ang = 0, done = -1;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .4 })); f.rotation.x = -Math.PI / 2; f.position.y = -.24; f.receiveShadow = true; sc.add(f);
+  const d = new THREE.DirectionalLight(0xfff4e2, 2.2); d.position.set(-5, 13, 7); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.radius = 5; d.shadow.bias = -.0004; d.shadow.normalBias = .02; Object.assign(d.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sc.add(d);
+  const cam = new THREE.PerspectiveCamera(fov, W / H, .1, 100); cam.position.set(...eye); cam.lookAt(...at); const N = 6, dt = 1 / 24 / N, tmp = V(0, 0), crank = s.children.filter((m) => m.position.x > 3.3 && m.position.y > 2); crank.forEach((m) => { const g = new THREE.Group(); g.position.set(0, cy, 0); m.position.y -= cy; s.add(g); g.add(m); m.userData.g = g; });
+  const step = (i) => { const k = (i % SPIN) / 24, om = 7.5 * Math.min(1, k / .2) * Math.max(0, Math.min(1, (1.15 - k) / .35));
+    for (let n = 0; n < N; n++) { ang += om * dt; const pre = b.map((o) => o.p.clone()); for (const o of b) { o.v.y -= 16 * dt; o.v.multiplyScalar(1 - .5 * dt); o.p.addScaledVector(o.v, dt); }
+      for (let q = 0; q < 5; q++) { for (let x = 0; x < b.length; x++) for (let y = x + 1; y < b.length; y++) { tmp.copy(b[x].p).sub(b[y].p); const L = tmp.length(); if (L < .95 && L > 0) { tmp.multiplyScalar((.95 - L) / L / 2); b[x].p.add(tmp); b[y].p.sub(tmp); } } for (const o of b) { const L = o.p.length(); if (L > lim) o.p.multiplyScalar(lim / L); } }
+      b.forEach((o, j) => { o.v.copy(o.p).sub(pre[j]).multiplyScalar(1 / dt); const L = o.v.length(); if (L > 9) o.v.multiplyScalar(9 / L); if (o.p.length() > lim - .04) { const wall = V(0, -om * o.p.z, om * o.p.y); o.v.lerp(wall, Math.min(1, dt * (om > .3 ? 9 : 5))); } if (om < .05) o.v.multiplyScalar(1 - 3 * dt); o.w.lerp(V(om * .6 + o.v.z * .8, 0, -o.v.x), .1); const a = o.w.length() * dt; if (a > 1e-4) o.m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(o.w.clone().normalize(), a)); }); }
+    b.forEach((o) => o.m.position.copy(o.p).add(V(0, cy, 0))); cage.rotation.set(ang, 0, Math.PI / 2, "XYZ"); crank.forEach((m) => (m.userData.g.rotation.x = ang)); };
+  window.cageAt = (i, w = 860) => { while (done < i) step(++done); R.setPixelRatio(1); R.setSize(w, Math.round(w * H / W)); R.render(sc, cam); return R.domElement.toDataURL("image/png"); };
+  window.ballPts = (() => { cam.updateMatrixWorld(); return [[0, cy - 2.5, .6], [0, .86, 1.6]].map((p) => { const v = V(...p).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }); })(); };
+// one numbered ball, turned by a (radians)
+window.ballPic = (n, c) => { const s = new THREE.Scene(), t = tex(1024, 512, (q) => { q.fillStyle = c; q.fillRect(0, 0, 1024, 512); for (const X of [256, 768]) { q.fillStyle = "#fff"; q.beginPath(); q.arc(X, 256, 112, 0, 7); q.fill(); q.fillStyle = "#1c1c22"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 124px 'Open Sans'"; q.fillText(n, X, 262); } }); s.environment = env; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), new THREE.MeshPhysicalMaterial({ map: t, roughness: .18, clearcoat: 1, envMapIntensity: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); s.add(m); const d = new THREE.DirectionalLight(0xfff4e2, 2.2); d.position.set(-5, 13, 7); s.add(d); const cam = new THREE.PerspectiveCamera(12, 1, .1, 50); cam.position.set(0, 1.4, 9.8); cam.lookAt(0, 0, 0); R.setSize(300, 300); R.render(s, cam); return R.domElement.toDataURL("image/png"); };
 window.ready = true;
