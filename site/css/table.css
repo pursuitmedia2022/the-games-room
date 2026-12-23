@@ -207,7 +207,7 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
    so a stalled or interrupted animation can never leave them half see-through. */
 .wsign .disc { opacity: 1; }
 .curtain.showing .wsign .disc { animation: ws-on .32s steps(1, end) backwards; }
-@keyframes ws-on { 0% { opacity: .25 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
+@keyframes ws-on { 0% { opacity: 0 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
 /* Bulbs chase as two groups (2 animations, not 72), with gradient halos instead of a blur filter on every bulb. */
 .wsign .bulb.g { fill: #ffe08a; } .wsign .bulb.r { fill: #ff4d5e; }
 .wsign .bulbs { opacity: .35; }
