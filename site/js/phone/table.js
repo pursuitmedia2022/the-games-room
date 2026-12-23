@@ -410,7 +410,7 @@ function point(m, ctx) {
   const faces = people.map((p, i) => {
     const a = (i / n) * 360 - 90;
     const el = h("button", { type: "button", class: "pk-face", style: { "--a": a + "deg", "--c": p.color ? `var(${p.color})` : "var(--accent)" }, onclick: () => pick(i) },
-      h("span", { class: "ic" }, iconEl(p.icon || "", "pico")), h("small", {}, p.name));
+      h("span", { class: "ic" }, iconEl(p.icon || "", "pico", p.color)), h("small", {}, p.name));
     return el;
   });
   const wheel = h("div", { class: "pk-wheel" }, faces, arrow);

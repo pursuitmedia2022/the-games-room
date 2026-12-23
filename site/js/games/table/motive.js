@@ -60,7 +60,7 @@ export default async function play(root, game) {
   const notes = h("div", { class: "mo-notes" });
   ui.body.replaceChildren(h("div", { class: "mo-wrap" }, h("div", { class: "mo-left" }, h("div", { class: "mo-sign" }, "THE GRAND HOTEL"), hotel, notes), h("div", { class: "mo-right" }, caseBox, acts, seats)), R.el);
 
-  const chipOf = (p) => { const c = h("span", { class: "mo-token", style: { "--c": `var(${p.color})` }, title: p.name }); c.append(iconEl(p.icon || iconFor(p))); return c; };
+  const chipOf = (p) => { const c = h("span", { class: "mo-token", style: { "--c": `var(${p.color})` }, title: p.name }); c.append(iconEl(p.icon || iconFor(p), "pico", p.color)); return c; };
   function drawHotel(hot = null, choices = null, pick = null) {
     const roomEl = (r) => {
       const here = players.filter((p) => p.room === r.id && !p.out);

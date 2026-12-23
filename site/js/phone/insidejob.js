@@ -11,7 +11,7 @@ const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : 
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);
 const btn = (label, onclick, cls = "gold big") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
 const tag = (t) => h("span", { class: "ij-ptag" }, t);
-const cap = (p, extra = null, on = false) => h("span", { class: "ij-pcap" + (on ? " on" : ""), style: { "--c": `var(${p.color})` } }, h("span", { class: "ij-pchip" }, iconEl(p.icon)), h("b", {}, p.name), extra);
+const cap = (p, extra = null, on = false) => h("span", { class: "ij-pcap" + (on ? " on" : ""), style: { "--c": `var(${p.color})` } }, h("span", { class: "ij-pchip" }, iconEl(p.icon, "pico", p.color)), h("b", {}, p.name), extra);
 const teamLine = (m) => (m.team && m.team.length ? h("div", { class: "ij-pteam" }, h("div", { class: "c3p-lbl" }, m.role === "F" ? "YOU KNOW" : "ON YOUR SIDE"), h("div", { class: "ij-prow" }, m.team.map((t) => h("span", { class: "ij-pname" }, t.name, h("small", {}, ROLE[t.role].short))))) : null);
 const blurb = (r) => (r === "F" ? "You're Family. Keep the Evidence off the table and find the Rats." : r === "I" ? "You're an undercover cop. Get made Right Hand once three Evidence cards are down, or get six on the table." : "You're a Rat. Get Evidence on the table, or get the Inside Man made Right Hand after three.");
 const score = (m) => h("div", { class: "ij-pscore" }, h("span", { class: "b" }, `BUSINESS ${m.b || 0}/5`), h("span", { class: "e" }, `EVIDENCE ${m.e || 0}/6`));

@@ -244,10 +244,10 @@ body.home:not(.hubpage) .collection-btn { display: inline-flex; }
 .felt-deco .pkc { position: relative; width: 8.3vw; height: 8.3vw; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 5px 4px rgba(0,0,0,.45)); transition: opacity .4s, transform .4s; }
 .felt-deco .pkc > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.felt-deco .pkc .pc-ico { position: absolute; left: 31%; top: 22%; width: 38%; height: 38%; display: block; }
+.felt-deco .pkc .pc-ico { position: absolute; inset: 0; display: block; }
 .felt-deco .pkc .pc-ico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-.felt-deco .pkc .pc-nm { position: absolute; left: 0; right: 0; top: 61%; text-align: center; font: 800 1.15vw/1 "Open Sans", sans-serif;
-  letter-spacing: .14em; text-indent: .14em; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.felt-deco .pkc .pc-nm { position: absolute; left: 50%; bottom: -6%; transform: translateX(-50%); padding: .22em .55em .22em .69em; border: 1px solid #d4b07a; border-radius: 99px; background: #14100c; color: #fff;
+  font: 800 1.05vw/1 "Open Sans", sans-serif; letter-spacing: .14em; }
 .felt-deco .pkc.drop { animation: pc-drop .7s cubic-bezier(.3,.7,.4,1.25) both; }
 .felt-deco .pkc.gone { opacity: 0; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)) scale(.6); }
 @keyframes pc-drop {

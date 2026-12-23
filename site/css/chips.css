@@ -161,7 +161,7 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
 .btn-row:has(.lobby-restart) { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
 /* reveal on the rail (Kevin 2026-12-06): the players' chips stay on the rail with a tick or cross on the top corner, the
    Leaders column updates, and the Next button sits at the right end of the rail where the timer was */
-.grail-who .who .mark { position: absolute; top: -4px; right: -6px; width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+.grail-who .who .mark { position: absolute; bottom: 14%; right: -14%; width: 38%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   color: #fff; font: 800 clamp(13px,1.1vw,20px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
 .grail-who .who { position: relative; }
 .grail-who .who.good .mark { background: #23a565; } .grail-who .who.bad .mark { background: #d23c4c; }
@@ -244,7 +244,7 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .cs-tw:not(.lit) .cs-cap { opacity: .85; }
 .cs-tw.lit .cs-cap span, .cs-tw.lit .cs-cap em { font-size: 1.3em; }
 .cashier .cs-cap .big-score { font: inherit; margin: 0; color: #e2c07f; }
-.cs-closed { position: absolute; z-index: 2; top: 34%; left: 50%; padding: 7px 16px 6px; border: 1.5px solid rgba(212,176,122,.8); border-radius: 3px; background: #0d1a13;
+.cs-closed { position: absolute; z-index: 2; top: 22%; left: 50%; padding: 7px 16px 6px; border: 1.5px solid rgba(212,176,122,.8); border-radius: 3px; background: #0d1a13;
   font: 700 calc(.85rem * var(--k)) / 1 "Open Sans"; letter-spacing: .4em; text-transform: uppercase; color: #e2c07f; transform: translateX(-50%) rotate(-4deg); transform-origin: 50% -40px; animation: cs-swing 2.4s 1.4s ease-out both; }
 .cs-closed::before { content: ""; position: absolute; left: 50%; top: -38px; width: 44px; height: 38px; transform: translateX(-50%); border: 1px solid rgba(212,176,122,.6); border-bottom: 0; border-radius: 22px 22px 0 0 / 38px 38px 0 0; }
 @keyframes cs-swing { 0% { transform: translateX(-50%) rotate(14deg); } 30% { transform: translateX(-50%) rotate(-9deg); } 55% { transform: translateX(-50%) rotate(3deg); } 100% { transform: translateX(-50%) rotate(-4deg); } }
@@ -363,7 +363,7 @@ body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
 .rv .rv-pc { position: relative; width: 62px; height: 62px; flex: none; animation: rvPop .45s var(--d, .6s) both; }
 .rv .rv-pc > svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
 .rv .rv-pc.bad > svg { filter: grayscale(.7) brightness(.62) drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
-.rv .rv-pc > i { position: absolute; right: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #0b2016; }
+.rv .rv-pc > i { position: absolute; right: -8px; bottom: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #0b2016; }
 .rv .rv-pc > i svg { width: 15px; height: 15px; } .rv .rv-pc.good > i { background: #1f9a5c; } .rv .rv-pc.bad > i { background: #c23a48; }
 .rv .rv-who + .rv-q { margin-top: 0; }
 @media (max-width: 700px) { .rv .rv-pc { width: 48px; height: 48px; } }

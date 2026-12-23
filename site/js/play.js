@@ -49,7 +49,7 @@ const ctx = {
   answer: (id, value) => answer(id, value),
   send: (obj) => send(obj),
   clock: (t) => { if (t) nextClocks.push(t); return t; },
-  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico"),
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && me.color) || "--p4"),
 };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
@@ -59,7 +59,7 @@ function iconPicker(start, onPick) {
     ICONS.map((x) => {
       const b = h("button", { type: "button", class: "icon-opt", role: "radio", "aria-checked": String(x.id === icon), "aria-label": x.name, title: x.name,
         onclick: () => { icon = x.id; picker.querySelectorAll(".icon-opt").forEach((o) => o.setAttribute("aria-checked", String(o === b))); onPick && onPick(icon); } },
-        iconEl(x.id, "pico"));
+        iconEl(x.id, "pico", (me && me.color) || "--p4"));
       return b;
     }));
   picker.value = () => icon;
