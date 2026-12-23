@@ -9,8 +9,9 @@
 .fr-brand { font-weight: 300; font-size: 1.25rem; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
 .fr-brand span { font-weight: 700; }
 .fr-brand span { color: var(--gold,#d4b07a); }
-.fr-bar .fr-brand { margin-right: -.22em; } /* even gap either side of the divider (Kevin 2026-12-07) */
-.fr-bar .fr-crumb { margin-left: 22px; padding-left: 22px; border-left: 1px solid rgba(226,192,127,.5); color: var(--muted,#9a958c); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+/* Just the dice, then the game's name, like the app's own header (Kevin 2026-12-23) */
+.fr-bar .fr-brand .wordmark-icon { width: 1.925em; height: 1.815em; margin-right: 0; }
+.fr-bar .fr-crumb { margin-left: 14px; color: #fff; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
 .fr-bar .fr-sp { -webkit-box-flex: 1; flex: 1 1 0%; }
 .fr-x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1); background: rgb(26, 26, 29); color: var(--text,#f4f1ea); display: flex; align-items: center; justify-content: center; margin-left: 8px; flex: 0 0 auto; padding: 0px; }
 .fr-x svg { width: 20px; height: 20px; }
@@ -150,7 +151,7 @@ html.tv .fr-btn { font-size: 1.05rem; padding: 18px 38px; }
 .fr-in { padding: 12px 14px 36px; }
 .fr-bar { margin-bottom: 6px; }
 .fr-brand { font-size: 1rem; }
-.fr-bar .fr-crumb { display: none; }
+.fr-bar .fr-crumb { margin-left: 10px; font-size: 1rem; letter-spacing: .16em; }
 .fr-h1 { font-size: 2rem; letter-spacing: 0.12em; }
 .fr-pl { width: 50%; }
 .fr-plc { height: 150px; }
