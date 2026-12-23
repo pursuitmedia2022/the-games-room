@@ -5,7 +5,7 @@
 // everyone else looks away while each player peeks at their card. Sounds: lib/sfx-phony.js. Words: data/phony.js.
 import { h, lifecycle, shuffle, countdown } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
-import { gamePlayers, isParty, phoneTell, timerBar } from "../../lib/party.js";
+import { gamePlayers, isParty, party as P, phoneTell, timerBar } from "../../lib/party.js";
 import { choose as chooseT, wait, optionRow, howMany } from "../../lib/tablegame.js";
 import { badge, iconFor } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
@@ -14,7 +14,7 @@ import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
 
 // TV buttons are the gold-bar buttons (class "mq")
-const choose = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
+const chooseB = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
 const TV = { id: "tv", remote: false };
 
 export const MIN = 3, MAX = 8;
@@ -45,6 +45,23 @@ export function speakOrder(players, phony) {
 
 export default async function play(root, game) {
   const life = lifecycle();
+  // Phones that drop out (closed, flat, left the room) are skipped after a few seconds, so nobody waits out every clock.
+  // A phone that comes back simply joins in again at the next step.
+  let players = null;
+  const AWAY_MS = 6000, lost = new Map(), waiting = new Set();
+  const away = (p) => p.remote && lost.has(p.id) && Date.now() - lost.get(p.id) >= AWAY_MS;
+  const watch = setInterval(() => {
+    const on = new Set(P.online().map((o) => o.pid));
+    for (const p of players || []) if (p.remote) { if (on.has(p.id)) lost.delete(p.id); else if (!lost.has(p.id)) lost.set(p.id, Date.now()); }
+    for (const w of [...waiting]) if (!life.alive || away(w.p)) { waiting.delete(w); w.done(); }
+    if (!life.alive) clearInterval(watch);
+  }, 500);
+  const choose = async (pl, cont, o = {}) => {
+    const mine = [];
+    const r = await chooseB(pl, cont, { ...o, until: (p) => new Promise((done) => { const w = { p, done }; mine.push(w); waiting.add(w); }) });
+    mine.forEach((w) => waiting.delete(w));
+    return r;
+  };
   const ui = shell(root, game);
   tableTheme("phony");
   const optRounds = optionRow("Rounds", [{ id: "3", label: "3" }, { id: "5", label: "5" }, { id: "8", label: "8" }], "phony:rounds", "5");
@@ -59,7 +76,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   const ROUNDS = Number(optRounds.value()), LAPS = Number(optLaps.value()), HINT = optHint.value() !== "no";
 
-  let players = gamePlayers().slice(0, MAX);
+  players = gamePlayers().slice(0, MAX);
   let party = isParty(players);
   if (party && players.length < MIN) {
     const box = h("div", { class: "panel tg-center" }, h("p", { class: "question center" }, `Phony needs ${MIN} or more players`),
@@ -117,6 +134,8 @@ export default async function play(root, game) {
     word = shuffle(topic.words.slice())[0];
     if (!bag.length) bag.push(...shuffle(players.slice()));
     phony = bag.pop();
+    while (away(phony) && bag.length) phony = bag.pop(); // never deal the Phony to a phone that has left
+    if (away(phony)) phony = shuffle(players.filter((p) => !away(p)))[0] || phony;
     order = speakOrder(players, phony);
     cur = null; counts = null; reveal = false; gained = null;
     acts.replaceChildren();
@@ -148,6 +167,7 @@ export default async function play(root, game) {
     for (let lap = 1; lap <= LAPS && life.alive; lap++) {
       for (const p of order) {
         if (!life.alive) return;
+        if (away(p)) continue;
         cur = p; drawLineup();
         sfx("turn");
         R.set(`ROUND ${round} of ${ROUNDS}`, `${p.name.toUpperCase()}'S CLUE`, LAPS > 1 ? `CLUE ${lap} of ${LAPS}` : "");
@@ -189,8 +209,9 @@ export default async function play(root, game) {
       stop();
       votes = new Map([...res].filter(([, v]) => v));
     } else {
+      tc.style.setProperty("--w", "230px"); // room for up to eight names under it
       say(tc, line("Who does the room accuse?"), sub("Point on three, then pick the most-pointed-at player."));
-      const pick = (await choose([TV], acts, { buttons: players.map((q) => ({ id: q.id, label: q.name })) })).get("tv");
+      const pick = (await choose([TV], acts, { cls: "pn-guess", buttons: players.map((q) => ({ id: q.id, label: q.name })) })).get("tv");
       for (const p of players) if (p.id !== pick) votes.set(p.id, pick);
     }
     if (!life.alive) return;
@@ -218,6 +239,7 @@ export default async function play(root, game) {
       await wait(1800);
       const options = shuffle([word, ...shuffle(topic.words.filter((w) => w !== word)).slice(0, 7)]);
       let g;
+      if (!(party && phony.remote)) tc.style.setProperty("--w", "230px");
       if (party && phony.remote) {
         const stop = ticking(40000);
         g = (await choose([phony], acts, { q: "Guess the word", ms: 40000, buttons: options.map((w) => ({ id: w, label: w })), phone: () => ({ look: "pn", step: "guess", options, topic: topic.name }) })).get(phony.id);

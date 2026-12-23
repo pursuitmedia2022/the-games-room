@@ -141,8 +141,10 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
     }));
   }
   return new Promise((resolve) => {
-    let timer = null;
+    let timer = null, over = false;
     const finish = () => {
+      if (over) return; // a late `until` must not send "Time's up!" into the next question
+      over = true;
       if (timer) timer.stop();
       party.room && party.room.removeEventListener("from", onMsg);
       for (const p of remote) if (!answers.has(p.id)) party.room && party.room.to(p.id, { t: "wait", text: "Time's up!" });

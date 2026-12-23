@@ -46,6 +46,8 @@ function fitPlay() {
   const b = document.body.classList, on = landQ.matches && b.contains("ingame") && !b.contains("globby");
   const z = parseFloat(main.style.getPropertyValue("--fitz")) || 1;
   if (!on) { main.style.removeProperty("--fitz"); return; }
+  // Already shrunk and it fits: stop. (A page is never measured shorter than the screen, so this would shrink again on every redraw.)
+  if (z < 1 && document.documentElement.scrollHeight <= innerHeight + 1) return;
   const natural = document.documentElement.scrollHeight / z;
   const foot = document.querySelector(".c3-rail") ? 34 : 2; // the classic games' caption strip along the bottom
   const want = Math.max(0.55, Math.min(1, (innerHeight - foot) / natural));
