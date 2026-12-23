@@ -1,0 +1,4 @@
+// node sheets.cjs <shots dir> <outdir>
+const { chromium } = require("playwright"), fs = require("fs"); const [shots, out] = process.argv.slice(2);
+(async () => { const b = await chromium.launch(); await Promise.all(["fuse", "allin", "safe", "ice", "tug", "bingo", ""].map(async (s, i) => { const p = await b.newPage({ viewport: { width: 2400, height: 1000 } }); await p.route("**/_s/*", (r) => r.fulfill({ body: fs.readFileSync(shots + "/" + r.request().url().split("/_s/")[1]), contentType: "image/png" }));
+  await p.goto("http://localhost:8790/tools/new-trivia/sheet.html?s=" + s, { waitUntil: "networkidle" }); await p.evaluate(() => document.fonts.ready); await p.locator(s ? "#s" : "#o").screenshot({ path: `${out}/${s ? `${i + 1}-${{ fuse: "short-fuse", allin: "all-in", safe: "safe-crackers", ice: "icebreaker", tug: "tug-of-war", bingo: "full-house" }[s]}` : "all-six"}.jpg`, type: "jpeg", quality: 92 }); })); await b.close(); })();
