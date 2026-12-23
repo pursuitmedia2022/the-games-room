@@ -5,7 +5,7 @@
 import { shuffle } from "./util.js";
 
 const LS = "gamesroom:seen";
-const CAP = 6000; // remembered keys across all kinds
+const CAP = 9000; // remembered keys across all kinds
 
 function load() {
   try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; }
