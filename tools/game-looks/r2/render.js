@@ -4,16 +4,16 @@ const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const R = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
 R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = .82; R.setClearColor(0, 0); document.body.append(R.domElement);
 // A dark studio with soft boxes: crisp highlights on metal and glass.
-const env = (() => { const s = new THREE.Scene(), sg = new THREE.SphereGeometry(20, 64, 48), c = [], p = sg.attributes.position, stops = [[-1, 0xb89c88], [-.45, 0x76604f], [-.08, 0x2a211d], [0, 0x1c1614], [.3, 0x4a4340], [1, 0xb9aca0]].map(([y, h]) => [y, new THREE.Color(h)]);
+export const env = (() => { const s = new THREE.Scene(), sg = new THREE.SphereGeometry(20, 64, 48), c = [], p = sg.attributes.position, stops = [[-1, 0xb89c88], [-.45, 0x76604f], [-.08, 0x2a211d], [0, 0x1c1614], [.3, 0x4a4340], [1, 0xb9aca0]].map(([y, h]) => [y, new THREE.Color(h)]);
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 20; let k = 1; while (k < stops.length - 1 && stops[k][0] < y) k++; const [a, ca] = stops[k - 1], [b, cb] = stops[k], q = ca.clone().lerp(cb, Math.max(0, (y - a) / (b - a))); c.push(q.r, q.g, q.b); } sg.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
   s.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const box = (az, y, w, h, c, k) => { const a = az * Math.PI / 180, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(Math.sin(a) * 12, y, Math.cos(a) * 12); m.lookAt(0, 0, 0); s.add(m); };
   box(-58, 3, 6, 15, 0xfff3e0, 7); box(-20, 4, 2.2, 12, 0xffe6c4, 2); box(34, 3, 3, 13, 0xffffff, 3); box(78, 3, 1.6, 15, 0xffffff, 7); box(125, 3, 6, 11, 0xffd7a8, 3); box(-120, 3, 5, 12, 0xffe9d0, 3); box(180, 6, 9, 4, 0xffffff, 3);
   const t = new THREE.Mesh(new THREE.PlaneGeometry(11, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff4e6).multiplyScalar(3.5), side: THREE.DoubleSide })); t.position.set(0, 15, 2); t.lookAt(0, 0, 0); s.add(t);
   return new THREE.PMREMGenerator(R).fromScene(s, .02).texture; })();
-const metal = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: .2, clearcoat: .4, clearcoatRoughness: .1, side: THREE.DoubleSide, ...o });
+export const metal = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: .2, clearcoat: .4, clearcoatRoughness: .1, side: THREE.DoubleSide, ...o });
 const GOLD = 0xf0b64a, SILVER = 0xdfe3ea;
-const enamel = (c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: .1, roughness: .28, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide });
+export const enamel = (c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: .1, roughness: .28, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide });
 // Glass for a see-through picture: only its reflections and edges are drawn, the rest is clear.
 const glass = (o = {}) => { const { tint = "vec3(.93,.97,1.)", body = .07, ...rest } = o, m = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .03, ior: 1.6, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.5, ...rest });
   m.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace("#include <opaque_fragment>", `float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.4); float hi = clamp(max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), 0., 1.); float al = clamp(${body.toFixed(2)} + fr * .55 + hi * 1.25, 0., 1.);
@@ -83,3 +83,4 @@ window.shoot = async (name) => { await document.fonts.load("400 40px 'Alfa Slab 
   const cam = new THREE.PerspectiveCamera(20, W / H, .1, 100), y = kind === "bottle" ? 2.37 : kind === "rocks" ? .95 : 1.6, dist = kind === "bottle" ? 15.5 : cups[kind] ? 11.5 : kind === "rocks" ? 8 : 11.5, el = kind === "bottle" ? 0 : cups[kind] ? .3 : .2;
   cam.position.set(0, y + Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, y, 0); R.setPixelRatio(1); R.setSize(W, H); R.render(s, cam); return R.domElement.toDataURL("image/png"); };
 window.ready = true;
+export { THREE, R };
