@@ -83,4 +83,4 @@ window.shoot = async (name) => { await document.fonts.load("400 40px 'Alfa Slab 
   const cam = new THREE.PerspectiveCamera(20, W / H, .1, 100), y = kind === "bottle" ? 2.37 : kind === "rocks" ? .95 : 1.6, dist = kind === "bottle" ? 15.5 : cups[kind] ? 11.5 : kind === "rocks" ? 8 : 11.5, el = kind === "bottle" ? 0 : cups[kind] ? .3 : .2;
   cam.position.set(0, y + Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, y, 0); R.setPixelRatio(1); R.setSize(W, H); R.render(s, cam); return R.domElement.toDataURL("image/png"); };
 window.ready = true;
-export { THREE, R };
+export { THREE, R, V, glass, lathe, liquid };

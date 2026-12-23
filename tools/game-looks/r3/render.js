@@ -1,7 +1,9 @@
 // Renders the props for The Ladder and Five Dice (dice, tray, staircase, deposit boxes) to see-through pictures.
 // Same studio as ../r2/render.js, driven by the same kind of script: window.shoot(name) -> data URL, window.pts = spots in the picture.
-import { THREE, R, env, metal, enamel } from "../r2/render.js";
+import { THREE, R, V, env, metal, enamel, glass, lathe, liquid } from "../r2/render.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { N, VAL, BONUS, BONUS_CODE } from "/site/js/lib/wordsmith.js";
+import { position } from "./words.js";
 const GOLD = 0xf0b64a;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -12,7 +14,7 @@ const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]]
 // face value -> outward axis; opposite faces add up to seven
 const FACE = { 1: [0, 0, 1], 6: [0, 0, -1], 2: [1, 0, 0], 5: [-1, 0, 0], 3: [0, 1, 0], 4: [0, -1, 0] };
 const TOP = { 3: [0, 0], 4: [Math.PI, 0], 1: [-Math.PI / 2, 0], 6: [Math.PI / 2, 0], 2: [0, Math.PI / 2], 5: [0, -Math.PI / 2] };
-function die(style, n, yaw = 0) {
+export function die(style, n, yaw = 0) {
   const red = style === "cherry", g = new THREE.Group();
   const m = red ? new THREE.MeshPhysicalMaterial({ color: 0xd1061f, roughness: .05, clearcoat: 1, clearcoatRoughness: .02, emissive: 0x9c0014, emissiveIntensity: .45, envMapIntensity: 1.15 })
     : new THREE.MeshPhysicalMaterial({ color: 0xfff3da, roughness: .22, clearcoat: .8, clearcoatRoughness: .1, envMapIntensity: .75, emissive: 0xfff0d0, emissiveIntensity: .1 });
@@ -27,8 +29,72 @@ function die(style, n, yaw = 0) {
   const [rx, rz] = TOP[n], o = new THREE.Group(); g.rotation.set(rx, 0, rz); o.add(g); o.rotation.y = yaw; o.position.y = .5; return o;
 }
 
+/* ---- the mountain ---- */
+const rnd = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, z) => { const a = Math.floor(x), b = Math.floor(z), f = x - a, g = z - b, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (rnd(a, b) * (1 - u) + rnd(a + 1, b) * u) * (1 - v) + (rnd(a, b + 1) * (1 - u) + rnd(a + 1, b + 1) * u) * v; };
+const ridged = (x, z) => { let s = 0, k = .5, f = .55; for (let i = 0; i < 6; i++) { s += k * (1 - Math.abs(2 * noise(x * f + i * 7.3, z * f + i * 3.1) - 1)); k *= .5; f *= 2.05; } return s; };
+const PEAKS = [[2.7, -.3, 4.5, 4.4], [-1.1, -.9, 2.7, 3.6], [5.1, -1.1, 2.9, 2.6], [-4.0, -.5, 1.5, 2.8]];
+const ground = (x, z) => { let m = 0; for (const [a, b, h, r] of PEAKS) { const d = Math.hypot(x - a, (z - b) * 1.15) / r; if (d < 1) m = Math.max(m, h * (1 - d) ** 1.18); } const edge = Math.min(1, Math.max(0, (1 - Math.hypot(x / 7.4, z / 3.9)) * 4)); return edge * (m * (.62 + .55 * ridged(x, z)) + .14 * ridged(x * 2, z * 2)); };
+
+/* ---- the Wordsmith board ---- */
+function wordBoard(after, city) {
+  const s = new THREE.Group(), { board, hot } = position(after), px = 128, at = (i) => [(i % N) - 7, Math.floor(i / N) - 7];
+  const tint = city ? { s: "#7c5bd6", h: "#e2566a", c: "#2fae78", d: "#3f93e8" } : { s: "#e8c06a", h: "#c9474a", c: "#2f8f6a", d: "#3f74ba" };
+  const top = canvasTex(N * px, N * px, (c) => { c.fillStyle = city ? "#27406e" : "#c9a15a"; c.fillRect(0, 0, N * px, N * px); c.textAlign = "center"; c.textBaseline = "middle";
+    for (let i = 0; i < N * N; i++) { const x = (i % N) * px, y = Math.floor(i / N) * px, b = BONUS[i], m = city ? 9 : 3; c.fillStyle = tint[b] || (b === "star" ? "#ffd86b" : city ? ((i * 7) % 5 ? "#8fb7a0" : "#7aa892") : "#1d3a5c"); c.beginPath(); c.roundRect(x + m, y + m, px - 2 * m, px - 2 * m, city ? 16 : 4); c.fill(); if (tint[b]) { c.fillStyle = b === "s" && !city ? "#3a1a14" : "#fff"; c.font = "800 50px 'Open Sans'"; c.fillText(BONUS_CODE[b], x + px / 2, y + px / 2 + 3); } } });
+  const edge = city ? new THREE.MeshPhysicalMaterial({ color: 0x1b2f57, roughness: .5 }) : new THREE.MeshPhysicalMaterial({ color: 0x15294a, roughness: .5, clearcoat: .3 });
+  s.add(mesh(new RoundedBoxGeometry(16.4, .7, 16.4, 6, .28), edge, 0, -.36, 0)); if (!city) for (const w of [15.75]) s.add(mesh(new RoundedBoxGeometry(w, .06, w, 2, .02), metal(GOLD), 0, .0, 0));
+  const f = mesh(new THREE.PlaneGeometry(15.2, 15.2), new THREE.MeshStandardMaterial({ map: top, roughness: .85, envMapIntensity: .45 }), 0, .05, 0); f.rotation.x = -Math.PI / 2; s.add(f);
+  board.forEach((l, i) => { if (!l) return; const [x0, z0] = at(i), x = x0 * 15.2 / 15, z = z0 * 15.2 / 15, on = hot(i), v = VAL[l], h = city ? .55 + v * .3 : .34, y = city || !on ? .05 : .3;
+    const face = canvasTex(256, 256, (c) => { c.fillStyle = on ? "#ffd45e" : city ? "#f6f9ff" : "#fff6e2"; c.fillRect(0, 0, 256, 256); c.fillStyle = city ? "#14264a" : "#3a1a14"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = city ? "700 214px 'Barlow Condensed'" : "800 168px 'Open Sans'"; c.fillText(l, city ? 122 : 124, city ? 138 : 128); c.font = "800 50px 'Open Sans'"; c.fillText(v, 214, 212); });
+    const roof = new THREE.MeshStandardMaterial({ map: face, roughness: .5, envMapIntensity: .55, emissive: 0xffffff, emissiveMap: face, emissiveIntensity: on ? .45 : .22 });
+    if (city) { const rows = Math.max(1, Math.round(h / .3)), win = canvasTex(256, rows * 72, (c, w, hh) => { c.fillStyle = on ? "#b36f10" : "#3d5f98"; c.fillRect(0, 0, w, hh); for (let r = 0; r < rows; r++) for (let q = 0; q < 4; q++) { c.fillStyle = on || (i * 5 + r * 3 + q * 7) % 4 ? "#ffe49a" : "#2a4678"; c.fillRect(20 + q * 58, r * 72 + 18, 40, 38); } });
+      const wall = new THREE.MeshStandardMaterial({ map: win, roughness: .5, emissive: 0xffffff, emissiveMap: win, emissiveIntensity: on ? .8 : .4 }); s.add(mesh(new THREE.BoxGeometry(.86, h, .86), [wall, wall, roof, wall, wall, wall], x, y + h / 2, z)); }
+    else { s.add(mesh(new RoundedBoxGeometry(.94, h, .94, 5, .09), new THREE.MeshPhysicalMaterial({ color: on ? 0xf0b83c : 0xf7ead0, roughness: .35, clearcoat: .5, envMapIntensity: .6, emissive: on ? 0x6a4300 : 0, emissiveIntensity: .5 }), x, y + h / 2, z)); const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), roof); p.rotation.x = -Math.PI / 2; p.position.set(x, y + h + .004, z); p.receiveShadow = true; s.add(p); } });
+  return { s, W: 1720, H: 1500, eye: city ? [0, 40, 30] : [0, 42, 25], at: [0, 0, .2], fov: 20.2, floor: .34, sun: [-7, 13, 5], reach: 12 };
+}
+
 /* ---- the scenes ---- */
 const scenes = {
+  // table_<0|1> and city_<0|1>: the Wordsmith board for real, as ivory tiles on leather, or as a city with a tower per letter
+  table([k]) { return wordBoard(k === "1", false); },
+  city([k]) { return wordBoard(k === "1", true); },
+  // champ_<poured>: ten coupes stacked four, three, two, one
+  champ([k]) {
+    const s = new THREE.Group(), pts = [], order = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [3, 0]], inn = [[0, 1.42], [.5, 1.48], [.88, 1.7], [1.05, 2.05]];
+    order.forEach(([r, c], i) => { const g = new THREE.Group(), safe = i === 4; g.position.set((c - (3 - r) / 2) * 2.24, r * 2.1, 0);
+      g.add(lathe([[0, 0], [.72, 0], [.74, .03], [.3, .08], [.07, .22], [.055, .8], [.07, 1.25], [.3, 1.36], [.62, 1.46], [.95, 1.68], [1.1, 2.08], [1.06, 2.09], [.88, 1.7], [.5, 1.48], [0, 1.42]], glass()));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.085, safe ? .04 : .024, 14, 120), safe ? enamel(0x1fc47c) : metal(GOLD)); rim.rotation.x = Math.PI / 2; rim.position.y = 2.08; g.add(rim);
+      if (i < +k) { g.add(liquid(inn, 1.95, "#ffd04a", "#c47a0c", .55)); for (let b = 0; b < 26; b++) { const a = b * 2.4, q = .93 * Math.sqrt((b + .5) / 26), m = new THREE.Mesh(new THREE.SphereGeometry(.022 + (b % 3) * .012, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfffbe6 })); m.position.set(Math.cos(a) * q, 1.965, Math.sin(a) * q); g.add(m); } }
+      s.add(g); pts.push([g.position.x, g.position.y + .72, .4]); });
+    return { s, W: 1060, H: 1040, eye: [0, 7.6, 34], at: [0, 4.15, 0], fov: 15.4, pts, floor: .3 };
+  },
+  // bell_<level>: the fairground tower, puck at that level (10 rings the bell)
+  bell([k]) {
+    const s = new THREE.Group(), n = +k, V10 = [10, 20, 30, 50, 100, 150, 250, 400, 600, "1,000"], bh = .86, y0 = 1.35, pts = [], red = enamel(0xc4142c), g = metal(GOLD);
+    s.add(mesh(new RoundedBoxGeometry(5.2, .5, 3, 6, .16), red, 0, .25, .3)); s.add(mesh(new RoundedBoxGeometry(4.4, .42, 2.4, 6, .14), g, 0, .68, .2)); s.add(mesh(new RoundedBoxGeometry(3.5, 9.7, .7, 6, .2), red, 0, 5.6, 0)); s.add(mesh(new RoundedBoxGeometry(2.9, 8.98, .2, 4, .08), g, 0, y0 + 4.29, .32));
+    for (let i = 0; i < 10; i++) { const y = y0 + bh * (i + .5), on = i < n, col = ["#2fa8e0", "#2fa8e0", "#23b8a4", "#23b8a4", "#18a765", "#f4c22e", "#f4a62a", "#f28127", "#ec5527", "#e02b3a"][i];
+      const tx = canvasTex(640, 200, (c) => { c.fillStyle = col; c.fillRect(0, 0, 640, 200); if (!on) { c.fillStyle = "rgba(20,8,40,.5)"; c.fillRect(0, 0, 640, 200); } c.fillStyle = on ? "#fff" : "rgba(255,255,255,.72)"; c.font = "400 128px Anton"; c.textAlign = "left"; c.fillText(V10[i], 52, 148); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.72, bh - .06), new THREE.MeshPhysicalMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: on ? .55 : .12, roughness: .4, clearcoat: .6, envMapIntensity: .4 })); m.position.set(0, y, .43); s.add(m); pts.push([1.75, y, .4]);
+      for (const x of [-1.6, 1.6]) for (const d of [-.21, .21]) s.add(mesh(new THREE.SphereGeometry(.075, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xffefc0, emissive: 0xffc24a, emissiveIntensity: on ? 1.5 : .12, roughness: .2 }), x, y + d, .37)); }
+    s.add(mesh(new RoundedBoxGeometry(.2, 8.7, .1, 4, .04), new THREE.MeshPhysicalMaterial({ color: 0x3a2320, roughness: .5 }), .82, y0 + 4.3, .47));
+    const puck = mesh(new THREE.CylinderGeometry(.34, .34, .2, 60), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, clearcoat: 1, emissive: 0xffffff, emissiveIntensity: .35 }), .82, y0 + bh * (n - .5), .62); puck.rotation.x = Math.PI / 2; s.add(puck);
+    const bell = lathe([[0, 1.18], [.16, 1.16], [.3, 1.06], [.62, .95], [.8, .62], [.9, .22], [1.12, 0], [1.08, -.05], [.8, .2], [.5, .8], [0, 1.0]], g); bell.position.y = 10.72; bell.castShadow = true; s.add(bell); s.add(mesh(new THREE.SphereGeometry(.19, 30, 20), g, 0, 12.0, 0)); s.add(mesh(new THREE.SphereGeometry(.24, 30, 20), g, 0, 10.66, .1));
+    return { s, W: 700, H: 1360, eye: [3.2, 8.2, 34], at: [0, 6.02, 0], fov: 22.6, pts, floor: .3 };
+  },
+  // peak_<climbed>: a model mountain with the route up it
+  peak([k]) {
+    const s = new THREE.Group(), g = new THREE.PlaneGeometry(15, 8, 460, 250); g.rotateX(-Math.PI / 2); const p = g.attributes.position, c = [], col = (h) => new THREE.Color(h), snow = col(0xffffff), rock = col(0x7d6a8f), dark = col(0x4b3d63), grass = col(0x2f7d5a);
+    for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i))); g.computeVertexNormals(); const nn = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), up = nn.getY(i), j = noise(p.getX(i) * 3, p.getZ(i) * 3), q = dark.clone().lerp(rock, Math.min(1, up * 1.25)); q.lerp(grass, Math.min(1, Math.max(0, (1.0 - y + j * .7) * 1.3)) * Math.min(1, up * 1.2)); q.lerp(snow, Math.min(1, Math.max(0, (y - 2.0 + j * 1.0 + (up - .6) * 1.3) * 1.5))); c.push(q.r, q.g, q.b); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+    const ix = g.index.array, keep = [], inside = (v) => Math.hypot(p.getX(v) / 7.35, p.getZ(v) / 3.87) < 1; for (let i = 0; i < ix.length; i += 3) if (inside(ix[i]) && inside(ix[i + 1]) && inside(ix[i + 2])) keep.push(ix[i], ix[i + 1], ix[i + 2]); g.setIndex(keep); // a round island, not a square sheet
+    s.add(mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, envMapIntensity: .4 })));
+    const way = [[-6.0, 1.5], [-4.7, 1.0], [-3.5, 1.25], [-2.3, .55], [-1.1, .75], [.2, .95], [1.2, .35], [2.0, .85], [2.35, .25], [2.7, -.28]], at3 = ([x, z], o = .06) => V(x, ground(x, z) + o, z), path = [];
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) path.push(at3([0, 1].map((q) => way[i][q] + (way[i + 1][q] - way[i][q]) * j / 14))); path.push(at3(way[9]));
+    path.forEach((v, i) => { if (i % 3 === 0) { const on = i / 14 <= +k - 1 + .01, m = mesh(new THREE.SphereGeometry(on ? .07 : .055, 14, 10), new THREE.MeshStandardMaterial({ color: on ? 0xffc52e : 0x6a4a9a, emissive: on ? 0xffa800 : 0x2a1450, emissiveIntensity: .7 })); m.position.copy(v); s.add(m); } });
+    return { s, W: 1700, H: 900, eye: [0, 6.6, 21], at: [0, 1.75, 0], fov: 19.6, pts: way.map((w) => { const v = at3(w); return [v.x, v.y, v.z]; }), floor: .34, sun: [-7, 8, 6] };
+  },
   // die_<style>_<n>_<yaw degrees>: one die on its own
   die([style, n, yaw]) { const s = new THREE.Group(); s.add(die(style, +n, +yaw * Math.PI / 180)); return { s, W: 600, H: 600, eye: [0, 5.6, 4.6], at: [0, .42, 0], fov: 15.5, floor: .32 }; },
   // tray_<0|1>: a round leather tray, just rolled / five of a kind
@@ -75,10 +141,10 @@ const scenes = {
   },
 };
 window.shoot = async (name) => {
-  await document.fonts.load("400 40px Anton").catch(() => {});
-  const [kind, ...a] = name.split("_"), { s, W, H, eye, at, fov, pts = [], floor } = scenes[kind](a), sc = new THREE.Scene(); sc.environment = env; sc.add(s);
+  await Promise.all(["400 40px Anton", "700 40px 'Barlow Condensed'", "800 40px 'Open Sans'"].map((f) => document.fonts.load(f).catch(() => {})));
+  const [kind, ...a] = name.split("_"), { s, W, H, eye, at, fov, pts = [], floor, sun = [-5, 13, 7], reach = 9 } = scenes[kind](a), sc = new THREE.Scene(); sc.environment = env; sc.add(s);
   if (floor) { const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: floor })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; sc.add(f); }
-  const d = new THREE.DirectionalLight(0xfff4e2, 2.2); d.position.set(-5, 13, 7); d.castShadow = true; d.shadow.mapSize.set(4096, 4096); d.shadow.radius = 7; d.shadow.bias = -.0004; d.shadow.normalBias = .02; Object.assign(d.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); sc.add(d);
+  const d = new THREE.DirectionalLight(0xfff4e2, 2.2); d.position.set(...sun); d.castShadow = true; d.shadow.mapSize.set(4096, 4096); d.shadow.radius = 7; d.shadow.bias = -.0004; d.shadow.normalBias = .02; Object.assign(d.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach }); sc.add(d);
   const cam = new THREE.PerspectiveCamera(fov, W / H, .1, 100); cam.position.set(...eye); cam.lookAt(...at); cam.updateMatrixWorld();
   R.setPixelRatio(1); R.setSize(W, H); R.render(sc, cam);
   window.pts = pts.map((p) => { const v = new THREE.Vector3(...p).project(cam); return [+((v.x + 1) / 2).toFixed(4), +((1 - v.y) / 2).toFixed(4)]; });
