@@ -144,7 +144,7 @@ body.nr-under .ladder { bottom: calc(var(--nr-bot) + 24px); }
 /* party: the Leaders capsules carry who has answered, so the rail shows no player chips */
 body.nr-under.has-ladder .grail-who { display: none; }
 body.has-ladder .rung.in .who { --ring: #f0d9a8; box-shadow: 0 0 16px rgba(240,217,168,.45); }
-body.has-ladder .rung .mark { position: absolute; left: calc(2.16em * .78); top: -6px; width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+body.has-ladder .rung .mark { position: absolute; left: calc(2.16em * .84); bottom: -4px; width: 1.4em; height: 1.4em; border-radius: 50%; display: grid; place-items: center; z-index: 2;
   color: #fff; font: 800 clamp(11px, .8vw, 16px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
 body.has-ladder .rung.good .mark { background: #23a565; } body.has-ladder .rung.bad .mark { background: #d23c4c; }
 /* Cashier: the foot row becomes the rail's contents */

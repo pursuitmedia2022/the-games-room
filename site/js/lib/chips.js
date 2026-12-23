@@ -1,29 +1,29 @@
 // Poker chips used across the whole app (Kevin 2026-12-06): strong solid colours, white edge spots, no white centres.
 // Players are chips in their colour with their character in the middle; answers A-D are chips from a four-colour deck.
-import { avatarSvg } from "../data/avatars.js";
+import { avatarLayers } from "../data/avatars.js";
 
 const SPOTS = '<circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="13.66 9.1"/>';
 const INLAY = '<circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>';
 
 /** A chip in any colour (CSS colours or var()s allowed), with inner SVG markup in its middle. */
-export function chipSvg(fill, inner = "", shade) {
+export function chipSvg(fill, inner = "", shade, back = "") {
   const sh = shade || `color-mix(in srgb, ${fill} 62%, #000)`;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" style="fill:${fill}"/>${SPOTS}<circle cx="50" cy="50" r="33" style="fill:${fill};stroke:${sh}" stroke-width="2"/>${INLAY}${inner}</svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"${back || back === null ? ' overflow="visible" style="overflow:visible"' : ""}>${back || ""}<circle cx="50" cy="50" r="48" style="fill:${fill}"/>${SPOTS}<circle cx="50" cy="50" r="33" style="fill:${fill};stroke:${sh}" stroke-width="2"/>${INLAY}${inner}</svg>`;
 }
 
-/** A player's chip: their colour (a CSS var name like "--p1", or a colour) and their character piece. */
+/** A player's chip: their colour (a CSS var name like "--p1", or a colour) as a chip character. Hats and props stick out past the chip. */
 export function playerChipSvg(color, icon) {
-  const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = avatarSvg(icon, ' x="19" y="19" width="62" height="62"');
-  return chipSvg(fill, t);
+  const c = color || "--gold", fill = c.startsWith("--") ? `var(${c})` : c;
+  const { back, front } = avatarLayers(icon, c);
+  return chipSvg(fill, front, undefined, back || null);
 }
 
-/** A player's chip with their character small at the top and their short name (3 letters) underneath, inside the chip. */
+/** A player's chip character with their short name (3 letters) on a small plate across the bottom edge. */
 export function namedChipSvg(color, icon, name) {
-  const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = avatarSvg(icon, ' x="29" y="17" width="42" height="42"');
+  const c = color || "--gold", fill = c.startsWith("--") ? `var(${c})` : c;
+  const { back, front } = avatarLayers(icon, c);
   const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
-  return chipSvg(fill, t + `<text x="50" y="74" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text>`);
+  return chipSvg(fill, front + `<rect x="24" y="83" width="52" height="21" rx="10.5" fill="#14100c" stroke="#d4b07a" stroke-width="1.8"/><text x="51" y="98.6" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text>`, undefined, back || null);
 }
 
 /* Answer chips: A black, B red, C blue, D green (four-colour deck). Kevin 2026-12-06: letter only, no suit pip,

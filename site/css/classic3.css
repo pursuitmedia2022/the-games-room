@@ -75,8 +75,8 @@ button.mo-room:hover, button.mo-room:focus-visible { outline: none; border-style
 .mo-rname b { font: 400 clamp(17px, 1.6vw, 26px)/1.1 Marcellus, serif; color: #f6dc9c; }
 .mo-rname small { font: 700 10px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; opacity: .7; }
 .mo-here { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.mo-token { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c); border: 3px dashed rgba(255,255,255,.85); box-shadow: 0 2px 4px #0008; }
-.mo-token .pico { width: 24px; height: 24px; }
+.mo-token { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; box-shadow: 0 2px 4px #0008; }
+.mo-token .pico { width: 100%; height: 100%; }
 .mo-shaft { border-left: 2px solid rgba(226,192,127,.45); border-right: 2px solid rgba(226,192,127,.45); background: repeating-linear-gradient(45deg, rgba(226,192,127,.1) 0 2px, transparent 2px 14px); display: grid; place-items: center; }
 .mo-shaft small { font: 700 11px "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; }
 .mo-shaft.car { background: rgba(20,8,10,.9); border: 2px solid #f6dc9c; border-radius: 6px; }
@@ -236,8 +236,8 @@ button.ij-card { cursor: pointer; }
 .ij-pname small { margin-left: 8px; color: #8dc4ff; font-weight: 600; }
 .ij-pcap { --c: var(--accent); display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 4px; border: 2px solid rgba(226,192,127,.75); border-radius: 99px; background: rgba(14,14,16,.5); font-size: 18px; }
 .ij-pcap .ij-ptag { margin-left: 4px; }
-.ij-pchip { width: 44px; height: 44px; border-radius: 50%; background: var(--c); display: grid; place-items: center; box-shadow: inset 0 0 0 4px rgba(255,255,255,.85), inset 0 0 0 7px var(--c); }
-.ij-pchip .pico { width: 26px; height: 26px; }
+.ij-pchip { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+.ij-pchip .pico { width: 100%; height: 100%; }
 .ij-plist { display: grid; gap: 10px; width: 100%; max-width: 360px; }
 .ij-pick { background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
 .ij-pick .ij-pcap { width: 100%; }

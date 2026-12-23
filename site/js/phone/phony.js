@@ -11,7 +11,7 @@ const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : 
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);
 const btn = (label, onclick, cls = "gold big") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
 const head = (m) => h("div", { class: "c3p-lbl center" }, m.round ? `PHONY · ROUND ${m.round} OF ${m.rounds}` : "PHONY");
-const cap = (p) => h("span", { class: "ij-pcap", style: { "--c": `var(${p.color})` } }, h("span", { class: "ij-pchip" }, iconEl(p.icon)), h("b", {}, p.name));
+const cap = (p) => h("span", { class: "ij-pcap", style: { "--c": `var(${p.color})` } }, h("span", { class: "ij-pchip" }, iconEl(p.icon, "pico", p.color)), h("b", {}, p.name));
 
 /** A card back you hold down to see your card; let go and it hides again. */
 function peek(m, size = 170) {
