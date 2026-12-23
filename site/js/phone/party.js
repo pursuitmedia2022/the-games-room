@@ -8,7 +8,7 @@ import { suspect } from "../lib/suspect.js";
 const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
 /** The felt a prompt wears on the phone, matching its game's own look on the TV (css/looks.css), or null for the plain screen. */
-export const skinOf = (m) => m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
+export const skinOf = (m) => m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look === "tab" ? "lk-orders" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
 
 /* ---------- Right / wrong flash after each round ---------- */
 let holdUntil = 0;
@@ -54,21 +54,16 @@ function rapid(m, ctx) {
   ctx.screen(h("div", { class: "pk-rapid" }, header(m, clockRing(m, ctx, inner)), question(m), tiles(m, ctx)));
 }
 
-/* ---------- Last Orders: beer mats on the bar ---------- */
-function mats(m, ctx) {
-  const spots = [[2, 4, -8], [52, 12, 6], [6, 52, 5], [54, 58, -10]];
+/* ---------- Last Orders: the question on a bar bill ---------- */
+function tab(m, ctx) {
   let done = false;
-  const bar = h("div", { class: "pk-mats" }, m.options.map((o, i) => {
-    const [x, y, r] = spots[i % 4];
-    return h("button", { type: "button", class: "pk-mat", style: { left: x + "%", top: y + "%", "--r": r + "deg", "--bc": COLS[i % 4] }, onclick: (e) => {
-      if (done) return; done = true; feel.tap();
-      e.currentTarget.classList.add("flip"); bar.classList.add("locked");
-      lockAfter(ctx, m, o, 520);
-    } }, h("span", { class: "face" }, o), h("span", { class: "back" }, "Locked in"));
-  }));
-  ctx.screen(h("div", { class: "pk-pub" },
-    h("div", { class: "pk-chalk" }, [m.round ? `Round ${m.round}` : null, m.sub].filter(Boolean).join(" · ") || "Last Orders"),
-    clockBar(m, ctx), question(m), bar));
+  const items = h("div", {}, m.options.map((o, i) => h("button", { type: "button", class: "pk-item", onclick: (e) => {
+    if (done) return; done = true; feel.tap();
+    e.currentTarget.classList.add("on"); items.classList.add("locked");
+    lockAfter(ctx, m, o, 420);
+  } }, answerChip(i, "key"), h("span", {}, o))));
+  ctx.screen(h("div", { class: "pk-bill" }, clockBar(m, ctx),
+    h("div", { class: "lo-bill" }, h("small", {}, [m.round ? `Round ${m.round}` : null, m.sub].filter(Boolean).join(", ") || "Last Orders"), h("p", { class: "question pk-q" }, m.q), items)));
 }
 function clockBar(m, ctx) {
   if (!m.ms) return null;
@@ -477,7 +472,7 @@ function shakeToRoll(fn) {
   setTimeout(off, 60_000);
 }
 
-export const LOOKS = { rapid, mats, jukebox, dial, buzzer, flick, ladder, dice, way };
+export const LOOKS = { rapid, tab, jukebox, dial, buzzer, flick, ladder, dice, way };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

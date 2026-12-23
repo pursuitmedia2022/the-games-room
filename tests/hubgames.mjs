@@ -50,9 +50,9 @@ async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.t
 for (const id of GAMES) {
   await playOn(id, "solo", async () => {
     // Roulette's table has dozens of spots, so press Spin some of the time or it never gets there.
-    const go = tv.locator("main button:not([disabled]):visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
+    const go = tv.locator("main button:not([disabled]):visible, .grail-next button:visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
     if (Math.random() < 0.3 && await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
-    const c = tv.locator("main button:not([disabled]):visible");
+    const c = tv.locator("main button:not([disabled]):visible, .grail-next button:visible");
     const n = await c.count();
     if (n) await c.nth(Math.floor(Math.random() * n)).click({ timeout: 800 }).catch(() => {});
   });
@@ -151,14 +151,14 @@ async function phoneTurn(ph, i) {
     await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
     return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
   }
-  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
+  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-item, #pad .dk-btn, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-face, #pad .bp-tap");
   const n = await opts.count();
   if (!n) return;
   if (shots && i === 0 && phoneShots < 30 && Math.random() < 0.15) await ph.screenshot({ path: `${shots}/phone-${phoneShots++}.png` }).catch(() => {});
   // Prefer a playable card or a real choice over toggling dice forever.
   const cards = ph.locator("#pad button.pc");
   if (await cards.count() && Math.random() < 0.8) return cards.nth(Math.floor(Math.random() * (await cards.count()))).click({ timeout: 500 }).catch(() => {});
-  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
+  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-item, #pad .dk-btn, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-face, #pad .bp-tap");
   const k = await pads.count();
   if (k) return pads.nth(Math.floor(Math.random() * k)).click({ timeout: 500 }).catch(() => {});
   await opts.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});

@@ -164,9 +164,6 @@ html body:has(.age-gate) main { padding-bottom: 0; }
 .mini-backs .pc + .pc { margin-left: -20px; }
 
 /* ---------------- kings cup / drinking ---------------- */
-.bus-cards { display: flex; gap: 18px; justify-content: center; }
-.vote-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
-.vote-row .who .pts { font-weight: 800; }
 .pad-stack:has(.num) { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .pad-stack .pad-btn.num { padding: 12px 0; min-height: 0; font-weight: 800; }
 .pad-stack .pad-btn.num.red { background: #c8102e; color: #fff; }
