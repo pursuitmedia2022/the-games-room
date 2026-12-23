@@ -20,6 +20,8 @@ L.FONTS["jos7"] = L.F("josefin-sans", "josefin-sans-latin-700-normal.woff")
 L.FONTS["mont9"] = L.F("montserrat", "montserrat-latin-900-normal.woff")
 L.FONTS["mont8"] = L.F("montserrat", "montserrat-latin-800-normal.woff")
 
+L.FONTS["zilla7"] = L.F("zilla-slab", "zilla-slab-latin-700-normal.woff")
+
 HUBS = {}
 def hub(fn): HUBS[fn.__name__.replace("_", "-")] = fn; return fn
 
@@ -129,7 +131,27 @@ def classic_logo(font="marcellus", size=126, track=.05, word="CLASSIC", title="C
     return svg(title, defs, css, body)
 
 @hub
-def board_games(): return classic_logo(word="BOARD", title="Board Games")  # Kevin 2026-12-23: same logo, new word
+def board_games():
+    """Kevin 2026-12-23: BOARD in tossed white letter tiles, GAMES under it in gold Josefin Sans (white-tile concept B)."""
+    g, s = "bd", 114
+    points = {"B": 4, "O": 1, "A": 1, "R": 2, "D": 3}
+    tiles = []
+    for i, (ch, dy, rot) in enumerate(zip("BOARD", [8, -6, 10, -8, 6], [-5, 3, -2, 4, -4])):
+        letter = text("zilla7", ch, s * .8, s * .46, s * .76, anchor="middle")[0]
+        point = text("zilla7", str(points[ch]), s * .2, s * .85, s * .9, anchor="middle")[0]
+        tiles.append(f'''<g transform="translate({18 + i * 122} {66 + dy}) rotate({rot} {s / 2} {s / 2})"><g class="tile" style="animation-delay:{i * .14:.2f}s" filter="url(#{g}-sh)">
+<rect y="8.5" width="{s}" height="{s}" rx="13.7" fill="#a9a496"/><rect width="{s}" height="{s}" rx="13.7" fill="url(#{g}-face)"/>
+<rect x="1.5" y="1.5" width="{s - 3}" height="{s - 3}" rx="12" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/><path d="{letter} {point}" fill="#17130f"/></g></g>''')
+    word = text("jos7", "GAMES", 62, 320, 290, track=17 / 62, anchor="middle")[0]
+    defs = lin(f"{g}-face", [(0, "#ffffff", None), (1, "#ece8dd", None)], 0, 0, .2, 1) + \
+        lin(f"{g}-gold", [(0, "#fff3c8", None), (.35, "#f2cf76", None), (.6, "#d9a640", None), (1, "#efc562", None)]) + shadow(f"{g}-sh", 5, 4, .6)
+    css = """
+.tile { animation: hop 6s ease-in-out infinite; }
+@keyframes hop { 0%,10%,100% { transform: translateY(0); } 5% { transform: translateY(-9px); } }
+"""
+    body = f'''<g transform="translate(320 180) scale(.94) translate(-320 -180)">{"".join(tiles)}
+<path d="{word}" fill="url(#{g}-gold)" filter="url(#{g}-sh)"/></g>'''
+    return svg("Board Games", defs, css, body)
 
 @hub
 def card_games(): return casino_games(word="CARD", title="Card Games", size=126)  # the Casino logo, new word
