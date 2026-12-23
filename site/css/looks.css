@@ -220,3 +220,25 @@ body.phone[data-felt="lk-time"] .pk-tray { background: rgba(20,8,50,.35); border
 body.phone.on-felt[data-felt="lk-odd"] { --lk-dim: transparent; background: linear-gradient(rgba(60,30,0,.82) 0 64px, rgba(60,30,0,0) 110px) fixed, radial-gradient(ellipse 120% 80% at 50% 35%, var(--lk1), var(--lk2) 60%, var(--lk3)) fixed; }
 body.phone[data-felt="lk-odd"] .pk-rapid { gap: 8px; } body.phone[data-felt="lk-odd"] .pk-rapid :is(.pk-q, .explain) { margin: 0; } body.phone[data-felt="lk-odd"] .pk-five { color: #331a02; } body.phone[data-felt="lk-odd"] .pk-ring .arc { stroke: #331a02; }
 body.phone[data-felt="lk-odd"] :is(.wait-text, .explain) { color: #331a02; }
+
+/* Kevin 2026-12-23: the phone screens looked cramped, so the graphics float in the middle with clear space at every edge. */
+body.phone:is([data-felt="lk-time"], [data-felt="lk-onetake"], [data-felt="lk-lie"], [data-felt="lk-bill"], [data-felt="lk-odd"], [data-felt="lk-close"]) #pad:has(.pk-timeline, .pk-rapid, .pk-tf, .pk-db, .pk-close) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
+body.phone[data-felt^="lk-"] :is(.pk-timeline, .pk-rapid, .pk-tf, .pk-db, .pk-close) { position: relative; justify-content: center; }
+body.phone[data-felt^="lk-"] #pad :is(.pk-timeline, .pk-rapid, .pk-close) .btn.big { align-self: center; width: auto; min-height: 48px; margin: 0; padding: 12px 44px; font-size: .95rem; }
+body.phone[data-felt^="lk-"] :is(.pk-tiles, .pk-stubs) { margin: 0; }
+body.phone[data-felt="lk-onetake"] .pk-rapid .pk-head { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+body.phone[data-felt="lk-onetake"] #pad .pk-rapid .pk-q { font-size: 1.3rem; padding: 46px 16px 14px; margin-top: 66px; }
+body.phone[data-felt="lk-onetake"] .pk-tiles { flex: 0 0 auto; } body.phone[data-felt="lk-onetake"] .pk-tile { min-height: 116px; font-size: 1.02rem; padding: 12px; gap: 6px; }
+body.phone[data-felt="lk-lie"] .pk-tf { gap: 30px; padding-bottom: 20px; } body.phone[data-felt="lk-lie"] .pk-sides { display: none; } body.phone[data-felt="lk-lie"] .pk-claim-wrap { flex: 0 0 auto; min-height: 0; }
+body.phone[data-felt^="lk-"] :is(.pk-tf, .pk-close) > .pk-bar { position: absolute; left: 0; right: 0; top: 0; }
+body.phone[data-felt="lk-lie"] .pk-claim { width: 100%; box-sizing: border-box; min-height: 0; padding: 26px 22px 76px; } body.phone[data-felt="lk-lie"] .pk-claim p { font-size: 1.22rem; }
+body.phone[data-felt="lk-lie"] .pk-mini { font-size: 1.3rem; padding: 13px 6px; border-width: 5px; }
+body.phone[data-felt="lk-bill"] .pk-db { gap: 26px; } body.phone[data-felt="lk-bill"] .pk-stubs { flex: 0 0 262px; min-height: 0; gap: 22px; } body.phone[data-felt="lk-bill"] .pk-stub { font-size: 1.15rem; }
+body.phone[data-felt="lk-bill"] #pad .pk-db .pk-q { font-size: 1.35rem; padding: 14px 12px 10px; border-width: 8px; }
+body.phone[data-felt="lk-bill"] .pk-token { width: 58px; height: 58px; margin-left: -29px; bottom: -20px; border-width: 3px; }
+body.phone[data-felt="lk-odd"] .pk-rapid { gap: 24px; padding-top: 52px; } body.phone[data-felt="lk-odd"] .pk-rapid .pk-head { position: absolute; right: 0; top: 0; } body.phone[data-felt="lk-odd"] .pk-rapid .explain { display: none; }
+body.phone[data-felt="lk-odd"] #pad .pk-q { font-size: 1.2rem; text-align: center; } body.phone[data-felt="lk-odd"] .pk-tiles { gap: 20px 26px; } body.phone[data-felt="lk-odd"] .pk-tile .sus { width: 78px; } body.phone[data-felt="lk-odd"] .pk-tile .t { min-height: 44px; font-size: .88rem; }
+body.phone[data-felt="lk-close"] .pk-close { gap: 20px; } body.phone[data-felt="lk-close"] .pk-close .explain { display: none; } body.phone[data-felt="lk-close"] .pk-bull { position: static; order: -1; flex: none; align-self: center; margin-top: 22px; }
+body.phone[data-felt="lk-close"] .pk-close .pk-q { font-size: 1.12rem; text-align: center; padding: 0; min-height: 0; margin: 0; } body.phone[data-felt="lk-close"] .pk-lock-box { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+body.phone[data-felt="lk-time"] .pk-tray { margin: 0; padding: 0; gap: 9px; background: none; border: 0; } body.phone[data-felt="lk-time"] .pk-line { min-height: 64px; } body.phone[data-felt="lk-time"] .pk-ev { padding: 10px 13px; font-size: .86rem; } body.phone[data-felt="lk-time"] .pk-ev .n { width: 22px; height: 22px; font-size: .75rem; }
+body.phone[data-felt="lk-time"] #pad .pk-q { font-size: 1.1rem; }
