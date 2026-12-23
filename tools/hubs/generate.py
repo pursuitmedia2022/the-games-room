@@ -288,10 +288,10 @@ L.FONTS["vibes"] = L.F("great-vibes", "great-vibes-latin-400-normal.woff")
 L.FONTS["allura"] = L.F("allura", "allura-latin-400-normal.woff")
 L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
 @hub
-def casino_games(script=None):
+def casino_games(script=None, word="CASINO", title="Casino Games", size=150):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
-    d1, w1, fs = text("mont9", "CASINO", 150, 320, 218, track=.02, anchor="middle", maxw=560)
+    d1, w1, fs = text("mont9", word, size, 320, 218, track=.02, anchor="middle", maxw=560)
     d2, w2, _ = text("mont9", "GAMES", fs, 320, 322, track=.02, anchor="middle")
     step = 11.5
     def bulbs(id_, r, cells):
@@ -336,7 +336,7 @@ def casino_games(script=None):
             f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g filter="url(#{g}-gl)"><path class="fa" d="{d2}" fill="url(#{g}-p1)"/><path class="fb" d="{d2}" fill="url(#{g}-p2)"/></g>'
             f'<g clip-path="url(#{g}-clip2)"><g class="sweep" style="animation-delay:-1.7s"><rect x="0" y="180" width="70" height="200" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
             + stars)
-    return svg("Casino Games", defs, css, body)
+    return svg(title, defs, css, body)
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)

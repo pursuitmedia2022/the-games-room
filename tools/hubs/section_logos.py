@@ -282,6 +282,156 @@ def board_5_king_and_cards():
 <path d="{d}" fill="url(#b5-gt)"/><path d="{d2}" fill="{IVORY}"/></g>{sb}'''
     return svg("Board and Card Games", defs, css, body)
 
+# ---------------------------------------------------------------- Round 2 (Kevin 2026-12-23): Board and Card as two sections
+KING = "M68,146 H132 V139 Q132,132 124,131 H76 Q68,132 68,139 Z M78,131 H122 Q120,125 112,123 H88 Q80,125 78,131 Z M86,123 Q91,98 93,74 H107 Q109,98 114,123 Z M86,74 H114 Q114,68 108,66 H92 Q86,68 86,74 Z M92,66 Q85,54 89,44 H111 Q115,54 108,66 Z"
+PAWN = "M0,-46 a17,17 0 0,1 10,31 h6 q3,0 3,4 t-3,4 h-5 q2,20 14,28 q4,4 4,12 h-58 q0,-8 4,-12 q12,-8 14,-28 h-5 q-3,0 -3,-4 t3,-4 h6 a17,17 0 0,1 10,-31Z"
+HOP = """
+.hop { animation: hop 4.4s ease-in-out infinite; }
+@keyframes hop { 0%,18%,100% { transform: none; } 9% { transform: translateY(-14px); } }
+"""
+
+def gold_word(g, word, title, marks):
+    d, w, _ = text("marcellus", word, 158, 320, 196, track=.05, anchor="middle", maxw=540)
+    d2, w2, _ = text("out8", "GAMES", 46, 320, 280, track=.5, anchor="middle")
+    xs = [320 - w2/2 - 92, 320 - w2/2 - 46, 320 + w2/2 + 46, 320 + w2/2 + 92]
+    m = "".join(fn(x, i) for i, (fn, x) in enumerate(zip(marks, xs)))
+    sd, sb = shine(g, d)
+    defs = lin(f"{g}-g", GOLD, 0, 82, 0, 198, True) + shadow(f"{g}-sh", 5, 4, .6) + sd
+    return svg(title, defs, SHINE + POP, f'<g filter="url(#{g}-sh)"><path d="{d}" fill="url(#{g}-g)"/><path d="{d2}" fill="{IVORY}"/>{m}</g>{sb}')
+
+@logo
+def bd_1_gold():
+    """Classic look: gold Marcellus, pawns and checkers either side of GAMES."""
+    pawn = lambda c: lambda x, i: f'<g transform="translate({fmt(x)} 264) scale(.4)"><path class="suit" style="animation-delay:{i*.35:.2f}s" d="{PAWN}" fill="{c}"/></g>'
+    disc = lambda c: lambda x, i: f'<g class="suit" style="animation-delay:{i*.35:.2f}s"><circle cx="{fmt(x)}" cy="264" r="16" fill="{c}"/><circle cx="{fmt(x)}" cy="264" r="10.5" fill="none" stroke="#0d0c0d" stroke-opacity=".45" stroke-width="2"/></g>'
+    return gold_word("bd1", "BOARD", "Board Games", [pawn(IVORY), disc(SUITRED), disc(IVORY), pawn(SUITRED)])
+
+@logo
+def bd_2_squares():
+    """BOARD across a two-row checkerboard with a gold frame."""
+    q = 106; x0 = 320 - q * 2.5; y0 = 60; b = ""
+    for r in range(2):
+        for i in range(5):
+            dark = (i + r) % 2 == 0; h = q if r == 0 else 34
+            b += f'<rect x="{fmt(x0+i*q)}" y="{y0 + r*q}" width="{q}" height="{h}" fill="{"#b3122a" if dark else IVORY}"/>'
+    for i, ch in enumerate("BOARD"):
+        d, _, _ = mid("mont9", ch, 86, x0 + (i + .5) * q, y0 + q / 2)
+        b += f'<path class="hop" style="animation-delay:{i*.16:.2f}s" d="{d}" fill="{IVORY if i % 2 == 0 else "#17130f"}"/>'
+    for i, c in [(0, "#17130f"), (1, IVORY), (2, "#17130f"), (3, IVORY), (4, "#17130f")]:
+        b += f'<circle cx="{fmt(x0+(i+.5)*q)}" cy="{y0+q+17}" r="11" fill="{c}"/>'
+    d2, _ = games(292, 56)
+    defs = lin("bd2-g", GOLD) + lin("bd2-g2", GOLD, 0, 248, 0, 294, True) + shadow("bd2-sh", 5, 4, .7)
+    return svg("Board Games", defs, HOP, f'<g filter="url(#bd2-sh)">{b}<rect x="{x0-4}" y="{y0-4}" width="{q*5+8}" height="{q+42}" rx="6" fill="none" stroke="url(#bd2-g)" stroke-width="8"/><path d="{d2}" fill="url(#bd2-g2)"/></g>')
+
+def piece_word(g, word, swap, sw, title, draw, css):
+    """Chunky gold word (matches Trivia 'Bright idea') with one letter swapped for a game piece."""
+    f = "lilita"; s = 184; tr = .02
+    def widths(s): return [sw * s / 184 if i == swap else L.adv(f, c, s) for i, c in enumerate(word)]
+    tot = sum(widths(s)) + tr * s * (len(word) - 1); s *= min(1, 540 / tot)
+    ws = widths(s); tot = sum(ws) + tr * s * (len(word) - 1); x = 320 - tot / 2; y = 208; d = ""; px = 0
+    for i, c in enumerate(word):
+        if i == swap: px = x + ws[i] / 2
+        else: d += " " + text(f, c, s, x, y)[0]
+        x += ws[i] + tr * s
+    lo, hi = H._bounds(f, "D", s, 0, y, 0); cy = (lo + hi) / 2; k = (hi - lo) / 100
+    d2, _ = games(292, 54); sd, sb = shine(g, d)
+    defs = lin(f"{g}-g", GOLD, 0, lo, 0, hi, True) + lin(f"{g}-r", [(0, "#ec2a42", None), (1, "#9c0a20", None)]) + shadow(f"{g}-sh", 6, 5, .7) + sd
+    return svg(title, defs, SHINE + css, f'<g filter="url(#{g}-sh)"><path d="{d}" fill="url(#{g}-g)"/><g transform="translate({fmt(px)} {fmt(cy)}) scale({k:.3f})">{draw(g)}</g><path d="{d2}" fill="{IVORY}"/></g>{sb}')
+
+@logo
+def bd_3_checker():
+    """The O is a crowned checker that flips."""
+    def draw(g):
+        return (f'<g class="ck"><circle r="52" fill="url(#{g}-r)" stroke="{IVORY}" stroke-width="4"/><circle r="41" fill="none" stroke="{IVORY}" stroke-width="2.5" opacity=".7"/>'
+                f'<path d="M-25,17 L-29,-13 L-13,0 L0,-21 L13,0 L29,-13 L25,17Z" fill="{IVORY}" stroke="{IVORY}" stroke-width="3" stroke-linejoin="round"/></g>')
+    return piece_word("bd3", "BOARD", 1, 138, "Board Games", draw, """
+.ck { animation: flip 5s ease-in-out infinite; }
+@keyframes flip { 0%,16%,100% { transform: none; } 8% { transform: translateY(-14px) scaleX(.1); } }
+""")
+
+@logo
+def cd_3_ace():
+    """The A is the ace of spades."""
+    def draw(g):
+        al, _, _ = mid("mont9", "A", 50, 0, 3)
+        return f'<g class="sp">{suitp(H.spade, 0, 0, 56, IVORY)}<path d="{al}" fill="#17130f"/></g>'
+    return piece_word("cd3", "CARD", 1, 142, "Card Games", draw, """
+.sp { animation: nod 5s ease-in-out infinite 1.2s; transform-origin: 50% 100%; }
+@keyframes nod { 0%,20%,100% { transform: none; } 7% { transform: rotate(-9deg); } 14% { transform: rotate(7deg); } }
+""")
+
+def line_art(g, word, title, art, css):
+    d, w, _ = text("jos7", word, 150, 236, 206, track=.02, maxw=376)
+    d2, _, _ = text("out8", "GAMES", 50, 240, 276, track=.5, maxw=368)
+    sd, sb = shine(g, d)
+    defs = lin(f"{g}-g", GOLD, 0, 90, 0, 290, True) + lin(f"{g}-gt", GOLD, 0, 108, 0, 208, True) + shadow(f"{g}-sh", 5, 4, .7) + sd
+    return svg(title, defs, SHINE + css, f'<g filter="url(#{g}-sh)">{art}<path d="{d}" fill="url(#{g}-gt)"/><path d="{d2}" fill="{IVORY}"/></g>{sb}')
+
+@logo
+def bd_4_king():
+    """Gold line-drawn king and pawn beside the name."""
+    st = 'fill="#0d0c0d" stroke="#e2c07f" stroke-linejoin="round" stroke-linecap="round"'
+    art = (f'<g transform="translate(166 276) scale(1.02)"><path class="hop" transform="translate(0 -29)" d="{PAWN}" {st} stroke-width="4"/></g>'
+           f'<g transform="translate(88 280) scale(1.72) translate(-100 -146)"><path d="{KING}" {st} stroke-width="2.6"/><path d="M100,44 V22 M92,30 H108" {st} stroke-width="3.2"/><path d="M80,139 H120" {st} stroke-width="1.4" opacity=".55"/></g>')
+    return line_art("bd4", "BOARD", "Board Games", art, HOP)
+
+@logo
+def cd_4_pair():
+    """Gold line-drawn pair of cards beside the name."""
+    def card(rot, fn, col, cls):
+        return f'<g transform="rotate({rot} 118 340)"><g class="{cls}"><rect x="60" y="84" width="116" height="168" rx="13" fill="{INK}" stroke="url(#cd4-g)" stroke-width="4.5"/>{suitp(fn, 82, 112, 14, col)}{suitp(fn, 118, 172, 34, col)}</g></g>'
+    art = card(-12, H.heart, SUITRED, "c1") + card(10, H.spade, IVORY, "c2")
+    return line_art("cd4", "CARD", "Card Games", art, """
+.c1 { animation: fan 5s ease-in-out infinite; } .c2 { animation: fan 5s ease-in-out infinite -2.5s; }
+@keyframes fan { 0%,100% { transform: none; } 50% { transform: rotate(-3deg); } }
+""")
+
+@logo
+def bd_5_path():
+    """Letters on the coloured spaces of a winding board, a pawn hopping along them."""
+    cols = ["#c8102e", "#1c5fc4", "#1f8a4a", "#d9731a", "#6d35b5"]; ys = [168, 138, 168, 198, 168]; b = ""; pts = []
+    for i, ch in enumerate("BOARD"):
+        cx = 320 + (i - 2) * 112; pts.append((cx, ys[i])); d, _, _ = mid("mont9", ch, 82, cx, ys[i])
+        b += f'<rect x="{cx-52}" y="{ys[i]-52}" width="104" height="104" rx="16" fill="{cols[i]}" stroke="url(#bd5-g)" stroke-width="5"/><path d="{d}" fill="#fff"/>'
+    link = "M" + " L".join(f"{x},{y}" for x, y in pts)
+    kf = ""
+    for i, (x, y) in enumerate(pts):
+        a = i * 18; kf += f"{a}%,{a+9}% {{ transform: translate({x-pts[0][0]}px,{y-pts[0][1]}px); }} "
+        if i < 4: kf += f"{a+13.5}% {{ transform: translate({(x+pts[i+1][0])/2-pts[0][0]}px,{min(y,pts[i+1][1])-pts[0][1]-26}px); }} "
+    css = f".walk {{ animation: walk 7s ease-in-out infinite; }}\n@keyframes walk {{ {kf} 84% {{ opacity: 1; }} 88% {{ transform: translate({pts[4][0]-pts[0][0]}px,0); opacity: 0; }} 90% {{ transform: none; opacity: 0; }} 96%,100% {{ transform: none; opacity: 1; }} }}"
+    d2, _ = games(312, 50)
+    defs = lin("bd5-g", GOLD) + lin("bd5-g2", GOLD, 0, 272, 0, 314, True) + shadow("bd5-sh", 5, 4, .7)
+    pawn = f'<g transform="translate({pts[0][0]} {pts[0][1]-78}) scale(.86)"><path class="walk" d="{PAWN}" fill="{IVORY}" stroke="{INK}" stroke-width="4" paint-order="stroke"/></g>'
+    return svg("Board Games", defs, css, f'<g filter="url(#bd5-sh)"><path d="{link}" fill="none" stroke="url(#bd5-g)" stroke-width="20"/>{b}<path d="{d2}" fill="url(#bd5-g2)"/></g>{pawn}')
+
+@logo
+def cd_1_gold():
+    """Classic look: gold Marcellus with the four suits."""
+    s = lambda fn, c: lambda x, i: suitp(fn, x, 264, 16, c, "suit", f"animation-delay:{i*.35:.2f}s")
+    return gold_word("cd1", "CARD", "Card Games", [s(H.spade, IVORY), s(H.heart, SUITRED), s(H.club, IVORY), s(H.diamond, SUITRED)])
+
+@logo
+def cd_2_dealt():
+    """CARD on four dealt playing cards."""
+    c = ""; cw, chh = 122, 170
+    for i, ch in enumerate("CARD"):
+        cx = 320 + (i - 1.5) * 124; cy = 134 + (i - 1.5) ** 2 * 7; col = SUITRED if i % 2 else "#17130f"
+        d, _, _ = mid("mont9", ch, 98, 0, 8); fn = [H.spade, H.heart, H.club, H.diamond][i]
+        c += (f'<g transform="translate({fmt(cx)} {fmt(cy)}) rotate({fmt((i-1.5)*6)})"><g class="deal" style="animation-delay:{i*.16:.2f}s"><rect x="{-cw/2}" y="{-chh/2}" width="{cw}" height="{chh}" rx="14" fill="{IVORY}" stroke="url(#cd2-g)" stroke-width="5"/>'
+              f'{suitp(fn, -39, -61, 13, col)}{suitp(fn, 39, 61, 13, col)}<path d="{d}" fill="{col}"/></g></g>')
+    d2, _ = games(312, 54)
+    defs = lin("cd2-g", GOLD) + lin("cd2-g2", GOLD, 0, 268, 0, 314, True) + shadow("cd2-sh", 5, 4, .7)
+    css = """
+.deal { animation: deal 5s ease-in-out infinite; }
+@keyframes deal { 0%,22%,100% { transform: none; } 8% { transform: translateY(-16px) rotate(-5deg); } }
+"""
+    return svg("Card Games", defs, css, f'<g filter="url(#cd2-sh)">{c}<path d="{d2}" fill="url(#cd2-g2)"/></g>')
+
+@logo
+def cd_5_bulbs():
+    """The Casino logo's gold bulbs and red neon suits, now spelling CARD."""
+    return H.casino_games(word="CARD", title="Card Games", size=126)
+
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for n, fn in LOGOS.items(): open(os.path.join(out, n + ".svg"), "w").write(fn())
