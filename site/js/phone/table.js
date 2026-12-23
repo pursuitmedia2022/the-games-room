@@ -4,6 +4,7 @@ import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 import { iconEl } from "../lib/players.js";
+import { kcFace, kcBack, chalice } from "../lib/kingscup.js";
 import { C3_LOOKS } from "./classic3.js";
 import { RF_LOOKS } from "./rankfile.js";
 import { ij } from "./insidejob.js";
@@ -232,13 +233,12 @@ function bus(m, ctx) {
 
 /* ---------- Kings Cup: pull a card from the ring ---------- */
 function kingsRing(m, ctx) {
-  felt(true);
+  felt(true); document.body.dataset.felt = "lk-kings";
   let done = false;
-  const n = Math.max(6, Math.min(20, m.left || 16));
-  const ringEl = h("div", { class: "pk-kring" }, h("div", { class: "pk-cup" }, "CUP"));
+  const n = Math.max(6, Math.min(18, m.left || 16));
+  const ringEl = h("div", { class: "pk-kring" }, chalice(m.kings || 0));
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * 360;
-    const c = h("div", { class: "pk-kcard", style: { "--a": a + "deg" } }, cardEl(null, { down: true, size: "sm" }));
+    const c = h("div", { class: "pk-kcard", style: { "--a": (i / n) * 360 + "deg" } }, kcBack());
     drag(c, {
       move: (dx, dy) => { if (!done) c.style.translate = `${dx}px ${dy}px`; },
       end: (dx, dy) => { if (Math.hypot(dx, dy) > 50) pull(c); else c.style.translate = ""; },
@@ -247,15 +247,17 @@ function kingsRing(m, ctx) {
     ringEl.append(c);
   }
   function pull(c) { if (done) return; done = true; feel.whoosh(); c.classList.add("pulled"); setTimeout(() => ctx.answer(m.id, "draw"), 380); }
-  ctx.screen(h("div", { class: "pk-table" }, title("Your turn: pull a card"), ringEl, note("Drag any card out of the ring, or tap one.")));
+  ctx.screen(h("div", { class: "pk-table pk-kings" }, h("h2", { class: "pk-rule-name" }, "Your turn"), ringEl, note("Drag a card out of the ring, or tap one.")));
 }
 /** Kings Cup: the card you drew flips over on your phone with its rule. */
 export function reveal(m, ctx) {
   felt(true);
+  const kings = m.look === "kings";
+  if (kings) document.body.dataset.felt = "lk-kings";
   holdUntil = Date.now() + 4000;
   feel.good();
-  const c = cardEl(m.card, { size: "xl" }); c.classList.add("flipin");
-  ctx.screen(h("div", { class: "pk-table pk-reveal" }, c, h("h2", { class: "pk-rule-name" }, m.title || cardName(m.card)), m.text ? h("p", { class: "explain center" }, m.text) : null));
+  const c = kings ? kcFace(m.card) : cardEl(m.card, { size: "xl" }); c.classList.add("flipin");
+  ctx.screen(h("div", { class: "pk-table pk-reveal" + (kings ? " pk-kings" : "") }, c, h("h2", { class: "pk-rule-name" }, m.title || cardName(m.card)), m.text ? h("p", { class: "explain center" }, m.text) : null));
 }
 
 

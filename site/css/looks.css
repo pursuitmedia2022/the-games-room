@@ -5,6 +5,7 @@ body.ingame[data-felt="lk-lie"], body.phone.on-felt[data-felt="lk-lie"] { --lk1:
 body.ingame[data-felt="lk-bill"], body.phone.on-felt[data-felt="lk-bill"] { --lk1: #a52961; --lk2: #6a1540; --lk3: #360820; }
 body.ingame[data-felt="lk-odd"], body.phone.on-felt[data-felt="lk-odd"] { --lk1: #c67d21; --lk2: #925512; --lk3: #4f2a07; }
 body.ingame[data-felt="lk-close"], body.phone.on-felt[data-felt="lk-close"] { --lk1: #347bed; --lk2: #1a4fac; --lk3: #0c2a65; }
+body.ingame[data-felt="lk-kings"], body.phone.on-felt[data-felt="lk-kings"] { --lk1: #a32034; --lk2: #691022; --lk3: #30050e; }
 body.ingame[data-felt^="lk-"] { background: var(--felt-noise), radial-gradient(ellipse 85% 80% at 44% 44%, var(--lk1) 0%, var(--lk2) 55%, var(--lk3) 100%) fixed; background-color: var(--lk2); }
 body.phone.on-felt[data-felt^="lk-"]:not([data-felt="lk-odd"]) { --lk-dim: rgba(0,0,0,.16); }
 body.phone.on-felt[data-felt^="lk-"] { background: linear-gradient(var(--lk-dim, transparent), var(--lk-dim, transparent)) fixed, radial-gradient(ellipse 120% 80% at 50% 35%, var(--lk1), var(--lk2) 60%, var(--lk3)) fixed; background-color: var(--lk2); }

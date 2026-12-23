@@ -291,12 +291,6 @@ body.phone.on-felt .phone-top { border-bottom-color: rgba(255,255,255,.12); }
 .pk-zone.up::before { content: "▲ "; } .pk-zone.down::before { content: "▼ "; }
 
 /* Kings Cup ring */
-.pk-kring { position: relative; margin: auto; width: min(86vw, 340px); aspect-ratio: 1; }
-.pk-cup { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; font-weight: 800; letter-spacing: .1em; color: #2a1a04;
-  background: radial-gradient(circle at 40% 35%, #f7e3a8, #d4b07a 50%, #8a5a14); border: 4px solid #f4f1ea; box-shadow: 0 10px 24px rgba(0,0,0,.6); }
-.pk-kcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-118%); touch-action: none; cursor: grab; transition: translate .15s; }
-.pk-kcard .pc { --cw: 46px; }
-.pk-kcard.pulled { opacity: 0; transition: opacity .3s; }
 .pk-reveal { align-items: center; justify-content: center; text-align: center; }
 .pk-reveal .pc { --cw: min(52vw, 210px); }
 .pk-rule-name { margin: 8px 0 0; color: var(--accent-2); font-size: 1.8rem; }
