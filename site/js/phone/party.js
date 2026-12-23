@@ -4,8 +4,11 @@ import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 
 import { answerChip, ANSWER_COLORS } from "../lib/chips.js";
+import { suspect } from "../lib/suspect.js";
 const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
+/** The felt a prompt wears on the phone, matching its game's own look on the TV (css/looks.css), or null for the plain screen. */
+export const skinOf = (m) => m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
 
 /* ---------- Right / wrong flash after each round ---------- */
 let holdUntil = 0;
@@ -181,7 +184,7 @@ function flick(m, ctx) {
     flyOff(b, vx, vy, () => ctx.answer(m.id, b.dataset.v));
   };
   const grid = h("div", { class: "pk-tiles pk-odd" }, m.options.map((o, i) => {
-    const b = h("div", { class: "pk-tile", role: "button", tabindex: 0, style: { "--bc": COLS[i % 4] }, "data-v": o }, h("span", { class: "t" }, o));
+    const b = h("div", { class: "pk-tile", role: "button", tabindex: 0, style: { "--bc": COLS[i % 4] }, "data-v": o }, h("span", { class: "sus", html: suspect(i, i) }), h("span", { class: "t" }, o));
     drag(b, {
       move: (dx, dy) => { if (done) return; b.classList.add("lift"); b.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 12}deg)`; },
       end: (dx, dy, vx, vy, e, cancel) => {
@@ -243,6 +246,11 @@ function stubs(m, ctx) {
   let done = false;
   const L = h("button", { type: "button", class: "pk-stub l", onclick: () => pick("l") }, h("span", {}, m.l));
   const R = h("button", { type: "button", class: "pk-stub r", onclick: () => pick("r") }, h("span", {}, m.r));
+  // The same two posters as the TV, once their drawings have loaded (the names are there from the start).
+  import("../lib/posters.js").then(({ posterPair }) => posterPair(m.l, m.r).forEach((p, i) => {
+    const b = [L, R][i], art = h("i", { class: "art", html: p.html });
+    b.prepend(art); b.classList.add("poster"); b.lastChild.style.cssText = `color:${p.ink};font-family:${p.font}`;
+  })).catch(() => {});
   const fuse = h("i", { class: "pk-fuse" });
   const chip = h("div", { class: "pk-token", "aria-hidden": "true" }, ctx.icon());
   const field = h("div", { class: "pk-stubs" }, L, R, fuse, chip);
@@ -385,7 +393,7 @@ function reels(m, ctx) {
   }
   reelEls.forEach((el) => el.draw());
   update();
-  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("div", { class: "pk-lock-box" }, row), note,
+  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("i", { class: "pk-bull", "aria-hidden": "true" }), h("div", { class: "pk-lock-box" }, row), note,
     h("p", { class: "explain center" }, "Swipe each number up or down. Tap the top or bottom of a reel to nudge it."),
     h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, snapped()); } }, "Lock it in")));
 }

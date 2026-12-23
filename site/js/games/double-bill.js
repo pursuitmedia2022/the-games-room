@@ -7,6 +7,7 @@ import { revealFor } from "../lib/reveal.js";
 import { addArt } from "../lib/comic.js";
 import { quizSide } from "../lib/qside.js";
 import { answerChip } from "../lib/chips.js";
+import { dress, lookFelt } from "../lib/looks.js";
 import { pairs } from "../data/doublebill.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 
@@ -15,6 +16,7 @@ const MS = 15_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("bill");
   const ui = shell(root, game);
   await intro(ui.body, game, {
     rules: ["12 head-to-heads, 8 seconds each.", "Pick left or right. On a keyboard or remote, use the arrow keys.", "Quick right answers score up to 30."],
@@ -44,6 +46,7 @@ export default async function play(root, game) {
     addArt(panel, p.q, p.s); quizSide(panel, players);
     revealFor(panel, { answer: p.a == null ? `Both: ${p.l} and ${p.r}` : p.a === "l" ? p.l : p.r, question: p.q, why: p.why });
     ui.body.replaceChildren(panel);
+    dress(panel, "double-bill", { players, l: p.l, r: p.r });
 
     const res = await binaryRound(players, { kind: "lr", left: L, right: R, labels: [p.l, p.r], ms: MS, bar, life, status, q: p.q });
     if (!life.alive) return;

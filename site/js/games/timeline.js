@@ -7,6 +7,7 @@ import { statusRow } from "../lib/rounds.js";
 import { answerChip } from "../lib/chips.js";
 import { addArt } from "../lib/comic.js";
 import { quizSide } from "../lib/qside.js";
+import { dress, lookFelt } from "../lib/looks.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 
 const ROUNDS = 6;
@@ -23,6 +24,7 @@ function drawFour(pool) {
 
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("time");
   const ui = shell(root, game);
   await intro(ui.body, game, {
     rules: ["6 rounds of four events.", "Tap them in order, oldest first (on your phone in a party game). Tap a placed one again to take it back.", "20 points for each one in the right spot, plus 20 for a perfect round."],
@@ -44,6 +46,7 @@ export default async function play(root, game) {
     pool = pool.filter((e) => !four.includes(e));
     const truth = four.slice().sort((a, b) => a.y - b.y);
     const picked = [];
+    let look = null;
     const lock = h("button", { class: "btn", disabled: true }, "Lock it in");
     // Kevin 2026-12-08: the events are chip answers like the other quizzes (A-D chip, gold order number on the right).
     const rows = four.map((ev, n) => {
@@ -60,6 +63,7 @@ export default async function play(root, game) {
           x.slot.textContent = k >= 0 ? k + 1 : "";
         });
         lock.disabled = picked.length !== 4;
+        look?.place(picked);
       };
       return { ev, row, slot, yr };
     });
@@ -76,6 +80,7 @@ export default async function play(root, game) {
       party ? null : h("div", { class: "btn-row" }, lock));
     addArt(panel, "timeline history clock " + four.map((e) => e.e).join(" "), "history"); quizSide(panel, players);
     ui.body.replaceChildren(panel);
+    look = dress(panel, "timeline", { players, events: four, rows, party, fmtYear });
 
     const orders = new Map();
     if (party) {
@@ -93,7 +98,7 @@ export default async function play(root, game) {
     // Reveal: years, and the true order.
     rows.forEach((x) => { if (x.row.disabled !== undefined) x.row.disabled = true; x.yr.textContent = fmtYear(x.ev.y); });
     const box = panel.querySelector(".events");
-    truth.forEach((ev) => box.append(rows.find((x) => x.ev === ev).row));
+    if (!look?.stage.isConnected) truth.forEach((ev) => box.append(rows.find((x) => x.ev === ev).row));
     const line = new Map();
     for (const p of players) {
       const good = grade(orders.get(p.id), truth);

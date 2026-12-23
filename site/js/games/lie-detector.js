@@ -5,6 +5,8 @@ import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
 import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
 import { binaryRound, statusRow } from "../lib/rounds.js";
+import { dress, lookFelt } from "../lib/looks.js";
+import { livesEl } from "../lib/lives.js";
 import { statements } from "../data/truefalse.js";
 import { subjectName, subjectMeta } from "../data/subjects.js";
 import { addArt } from "../lib/comic.js";
@@ -16,6 +18,7 @@ const MS = 15_000;
 
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("lie");
   const ui = shell(root, game);
   const subject = await intro(ui.body, game, {
     subjects: true,
@@ -24,13 +27,12 @@ export default async function play(root, game) {
   if (!life.alive) return;
   const players = gamePlayers();
   const party = isParty(players);
-  players.forEach((p) => (p.lives = LIVES));
+  players.forEach((p) => { p.lives = LIVES; p.lamps = true; });
   const alive = () => players.filter((p) => p.lives > 0);
-  const hearts = (n) => "❤️".repeat(n) + "🖤".repeat(LIVES - n);
   const deck = fresh("tf", statements(subject));
   let claims = 0;
   scoreHud(ui, players);
-  if (!party) ui.hud("Lives", hearts(LIVES));
+  if (!party) ui.hud("Lives", livesEl(LIVES));
 
   for (let i = 0; i < deck.length && alive().length && life.alive; i++) {
     const st = deck[i];
@@ -54,6 +56,7 @@ export default async function play(root, game) {
     revealFor(panel, { answer: st.t ? "It's the truth" : "It's a lie", question: st.s, why: st.why });
     ui.body.replaceChildren(panel);
     const playing = alive();
+    dress(panel, "lie-detector", { players: playing, no: claims, truth: st.t, why: st.why });
     const res = await binaryRound(playing, { kind: "tf", left: yes, right: no, ms: MS, bar, life, status, q: st.s });
     if (!life.alive) return;
     [yes, no].forEach((b) => (b.disabled = true));
@@ -77,7 +80,7 @@ export default async function play(root, game) {
       if (!ok && r.value != null) (r.value ? yes : no).classList.add("wrong");
       fb.className = "feedback " + (ok ? "good" : "bad");
       fb.textContent = ok ? `Correct! +${line.get(me.id).pts}` : r.value == null ? `Time's up. That was ${st.t ? "the truth" : "a lie"}.` : `Wrong. That was ${st.t ? "the truth" : "a lie"}.`;
-      ui.hud("Lives", hearts(me.lives), !ok);
+      ui.hud("Lives", livesEl(me.lives), !ok);
     }
     if (st.why) fb.append(h("div", { class: "explain" }, st.why));
     scoreHud(ui, players);

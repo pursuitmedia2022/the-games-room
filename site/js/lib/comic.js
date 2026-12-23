@@ -275,6 +275,9 @@ export function pickMotif(text = "", subject = "mixed", answer = "", wrong = [])
   return f[hash(text) % f.length];
 }
 
+/** The drawing that clearly shows this thing ("Dolphin", "Piano"), or null when nothing fits. */
+export const namedMotif = (text = "") => { const t = String(text).trim().toLowerCase().replace(/^(a|an|the) /, ""); return (ANSWERS.find(([, re]) => re.test(t)) || [])[0] || null; };
+
 const NOFLIP = new Set(["compass", "clapper", "horse", "pool", "cards", "question", "staff", "piano"]);
 let uid = 0;
 /* Kevin (2026-12-05) first picked comic ink / anime / risograph in turns, then a cut-paper poster look (lib/paperart.js),
