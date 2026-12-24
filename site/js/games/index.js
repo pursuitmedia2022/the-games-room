@@ -31,6 +31,9 @@ export const GAMES = [
   { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.svg", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
     blurb: "Trivia meets bingo. Get the question right or your number doesn't count.",
     load: () => import("./full-house.js") },
+  { id: "take-your-pick", kind: "Music trivia · solo or party", logo: "/brand/games/take-your-pick.svg", name: "Take Your Pick", emoji: "🎸", group: "new", color: "--game-3",
+    blurb: "Choose the music you know best. The harder the question, the bigger the points.",
+    load: () => import("./take-your-pick.js") },
 ];
 
 // Classic, Casino and Drinking hub games (2026-12-05). Logos are the hub game logos in /brand/hubs/games/.
