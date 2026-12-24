@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
-const GAMES = ONLY || ["one-take", "lie-detector", // Final Reel: tests/reel-party below
+const GAMES = ONLY?.filter((g) => g !== "final-reel") || ["one-take", "lie-detector", // Final Reel: tests/reel-party below
   "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
@@ -63,7 +63,7 @@ if (shots) {
 }
 
 // Every kind of answer control a phone can show (plain buttons and the per-game controls in js/phone/).
-const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-item, .dk-btn, .pk-key, .pk-mini, .pk-stub, .pk-tray .pk-ev, .pk-climb, .pk-dice, .pk-way";
+const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-item, .dk-btn, .pk-key, .pk-mini, .pk-stub, .pk-tray .pk-ev, .pk-climb, .rp-roll:not(:disabled), .rp-way:not(:disabled), .rp-answers:not(.locked) .rp-ans, .rp-next:not(:disabled)";
 async function phoneTurn(ph) {
   // Tap whatever the phone offers: order items first, then lock / answer buttons.
   const events = ph.locator(".event:not(.placed)");

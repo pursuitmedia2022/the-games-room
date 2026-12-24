@@ -416,62 +416,7 @@ function ladder(m, ctx) {
   ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), t.el, h("div", { class: "pk-ladder-say" }, question(m), m.risk ? h("p", { class: "explain" }, m.risk) : null), h("div", { class: "pk-ladder-btns" }, up, bank)));
 }
 
-/* ---------- Final Reel: throw the dice, then swipe your way ---------- */
-const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const dieFace = (n) => h("div", { class: "pk-die" }, Array.from({ length: 9 }, (_, i) => h(PIPS[n].includes(i) ? "b" : "span")));
-function dice(m, ctx) {
-  let done = false;
-  const pair = h("div", { class: "pk-dice" }, dieFace(5), dieFace(3));
-  const throwIt = (vy = -1) => {
-    if (done) return; done = true;
-    feel.whoosh();
-    pair.classList.add("thrown");
-    let k = 0; const roll = setInterval(() => { pair.replaceChildren(dieFace(1 + Math.floor(Math.random() * 6)), dieFace(1 + Math.floor(Math.random() * 6))); if (++k > 6) { clearInterval(roll); feel.thunk(); } }, 70);
-    setTimeout(() => ctx.answer(m.id, "roll"), 650);
-    void vy;
-  };
-  drag(pair, {
-    move: (dx, dy) => { if (!done) pair.style.transform = `translate(${dx}px, ${Math.min(0, dy)}px) rotate(${dx / 6}deg)`; },
-    end: (dx, dy, vx, vy) => { if (dy < -60 || vy < -0.5) { pair.style.transform = ""; throwIt(vy); } else { pair.style.transition = "transform .2s"; pair.style.transform = ""; setTimeout(() => (pair.style.transition = ""), 220); } },
-    tap: () => throwIt(),
-  });
-  shakeToRoll(() => throwIt());
-  ctx.screen(h("div", { class: "pk-throw" }, h("p", { class: "question pk-q center" }, m.q || "Your turn!"), h("div", { class: "pk-felt" }, h("div", { class: "pk-target" }), pair),
-    h("p", { class: "explain center" }, "Flick the dice up the screen to throw (or give your phone a shake).")));
-}
-function way(m, ctx) {
-  let done = false;
-  const pick = (id) => { if (done) return; done = true; feel.thunk(); piece.classList.add(id === "ccw" ? "go-l" : "go-r"); setTimeout(() => ctx.answer(m.id, id), 350); };
-  const piece = h("div", { class: "pk-piece" }, ctx.icon());
-  const L = h("button", { type: "button", class: "pk-way l", onclick: () => pick("ccw") }, h("span", { class: "arr" }, "←"), h("span", {}, m.l || "Back"));
-  const R = h("button", { type: "button", class: "pk-way r", onclick: () => pick("cw") }, h("span", {}, m.r || "On"), h("span", { class: "arr" }, "→"));
-  drag(piece, {
-    move: (dx) => { if (!done) piece.style.transform = `translateX(${dx}px)`; },
-    end: (dx, dy, vx) => { if (Math.abs(dx) > 50 || Math.abs(vx) > 0.6) { piece.style.transform = ""; pick(dx < 0 ? "ccw" : "cw"); } else { piece.style.transform = ""; } },
-  });
-  ctx.screen(h("div", { class: "pk-wayscreen" }, h("div", { class: "pk-rolled" }, h("small", {}, "You rolled"), h("b", {}, m.rolled || "")),
-    h("p", { class: "question pk-q center" }, "Which way?"), h("div", { class: "pk-arc" }, L, piece, R), h("p", { class: "explain center" }, "Swipe your piece left or right, or tap a side.")));
-}
-let shakeOff = null;
-function shakeToRoll(fn) {
-  if (shakeOff) shakeOff();
-  let last = 0;
-  const on = (e) => {
-    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
-    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
-    if (g > 24 && Date.now() - last > 800) { last = Date.now(); off(); fn(); }
-  };
-  const off = () => { window.removeEventListener("devicemotion", on); shakeOff = null; };
-  // iPhones ask once for motion access; the first tap anywhere on the screen asks.
-  const D = window.DeviceMotionEvent;
-  if (D && typeof D.requestPermission === "function") {
-    document.addEventListener("pointerdown", () => D.requestPermission().then((s) => s === "granted" && window.addEventListener("devicemotion", on)).catch(() => {}), { once: true });
-  } else window.addEventListener("devicemotion", on);
-  shakeOff = off;
-  setTimeout(off, 60_000);
-}
-
-export const LOOKS = { rapid, tab, jukebox, dial, buzzer, flick, ladder, dice, way };
+export const LOOKS = { rapid, tab, jukebox, dial, buzzer, flick, ladder };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

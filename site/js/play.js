@@ -14,6 +14,7 @@ import { pnIdle } from "./phone/phony.js";
 import { capIdle } from "./phone/capitalism.js";
 import { rfIdle } from "./phone/rankfile.js";
 import { doodle } from "./phone/doodle.js";
+import { reel } from "./phone/reel.js";
 import { spectrum } from "./phone/spectrum.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
@@ -189,7 +190,10 @@ const send = (obj) => ws && ws.readyState === 1 && ws.send(JSON.stringify(obj));
 remoteInit({ screen: (...k) => screen(...k), send, me: () => me, buzz: (ms) => buzz(ms) });
 const answer = (id, value) => { buzz(); send({ t: "answer", id, value }); waiting("Locked in!", "Eyes on the TV."); };
 
+const NEW_SCREEN = new Set(["nav", "lobby", "wait", "ask", "hand", "done", "host-away", "host-gone", "kicked"]);
 function handle(m) {
+  // Final Reel's red felt stays for the whole game and comes off with the next screen that isn't its own.
+  if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
   switch (m.t) {
     case "welcome":
       me = m;
@@ -232,6 +236,8 @@ function handle(m) {
     case "rf": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => rfIdle(m, screen), hold); else rfIdle(m, screen); break; }
     // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
+    // Final Reel: the TV's board, buttons and questions (phone/reel.js)
+    case "fr": clearTimeout(queued); felt(true); document.body.dataset.felt = "lk-reel"; reel(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.

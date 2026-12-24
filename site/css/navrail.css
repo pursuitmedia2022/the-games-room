@@ -113,7 +113,7 @@ body.set-open .nr-top, body.set-open .nr-bot { display: none; }
   /* the phone felt sits on body::before at z -1, so the rails go just above it */
   .nr-top, .nr-bot { z-index: 0; }
 }
-html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open .nbar { display: none !important; }
+html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open:not(.lphone) .nbar { display: none !important; }
 /* main paints over the rail backings (same layer, later in the page) without making a new stacking context */
 body.has-navrail main { position: relative; }
 body.has-navrail .grail-line { display: none; } /* the old arched line into the corners: the felt rail replaces it */
