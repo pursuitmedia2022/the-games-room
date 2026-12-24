@@ -17,8 +17,14 @@ function ensure() {
 (window.requestIdleCallback || setTimeout)(() => ensure());
 
 let busy = Promise.resolve();
-export function curtain({ show, during, hold = 1200 } = {}) {
+/** Resolves once no curtain is closed, moving or waiting its turn (straight away if there is none). */
+export async function curtainsOpen() {
+  for (let was = null; was !== busy;) { was = busy; await was.catch(() => {}); }
+}
+// `before`: a promise to wait for (a font, say) before the curtains start to close.
+export function curtain({ show, during, hold = 1200, before } = {}) {
   const run = async () => {
+    await before;
     // Kevin wants the curtains every time, so they play even when the device asks for reduced motion.
     const el = ensure();
     const box = el.querySelector(".show");

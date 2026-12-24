@@ -35,5 +35,5 @@ export function welcome() {
   const el = document.createElement("div");
   el.className = "wsign";
   el.innerHTML = SIGN;
-  return document.fonts.load('48px "Pacifico"').catch(() => {}).then(() => curtain({ show: el, hold: 7600, during: lift })).finally(lift);
+  return curtain({ before: document.fonts.load('48px "Pacifico"').catch(() => {}), show: el, hold: 7600, during: lift }).finally(lift);
 }

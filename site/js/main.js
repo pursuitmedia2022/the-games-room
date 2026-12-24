@@ -2,7 +2,7 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
-import { curtain } from "./lib/curtain.js";
+import { curtain, curtainsOpen } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
@@ -112,7 +112,8 @@ function wire(cards, cap, pick) {
   // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).
   const imgs = cards.flatMap((c) => [...c.querySelectorAll("img")]);
   const ready = Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
-  ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); dealt = true; }, 450); } }); });
+  // Kevin 2026-12-24: the cards stay face down until the curtains are fully open, so they are seen and heard turning over.
+  ready.then(curtainsOpen).then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); dealt = true; }, 450); } }); });
 }
 
 // The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
