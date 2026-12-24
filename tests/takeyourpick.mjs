@@ -50,7 +50,7 @@ async function group() {
   while (Date.now() < end && !(await tv.locator(".result").count())) {
     const t = await tv.evaluate(() => ({ q: document.querySelector(".tp-text.on .question")?.textContent, done: !!document.querySelector(".tp-ans.correct"), n: document.querySelectorAll(".tp-board .tp-pk").length, up: !document.querySelector(".tp-board[hidden]") }));
     if (t.q && t.q !== lastQ) { lastQ = t.q; asked++; }
-    if (asked === 3 && t.q && !t.done) await shot(tv, "tv-question", 150); if (asked === 3 && t.done) await shot(tv, "tv-answer", 600); if (asked === 9 && t.up && t.n === 11) await shot(tv, "tv-board", 200);
+    if (asked === 3 && t.q && !t.done) await shot(tv, "tv-question", 150); if (asked === 3 && t.done) await shot(tv, "tv-answer", 600); if (asked === 9 && t.up && t.n === 11) await shot(tv, "tv-board", 700);
     await Promise.all(phones.map(async (ph) => {
       const s = await ph.evaluate(() => ({ q: document.querySelector(".pk-tiles:not(.locked)") && document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tile .t")].map((x) => x.textContent), picks: document.querySelectorAll(".tp-rows:not(.locked) .tp-pk").length, res: !!document.querySelector(".tp-pts"), no: !!document.querySelector(".tp-pts.no"), star: !!document.querySelector(".tp-star"), dbl: !!document.querySelector(".pk-sub") }));
       if (s.star) await shot(ph, "phone-wait"); if (s.res) await shot(ph, s.no ? "phone-miss" : "phone-right", 100);
