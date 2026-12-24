@@ -46,7 +46,6 @@ SPEC = {
     "three-card-poker": {"fx": "shine", "layers": [{"box": b, "anim": "bulb", "i": i} for i, b in enumerate([[122, 58, 210, 146], [210, 58, 298, 146], [298, 58, 386, 146], [386, 58, 474, 146], [474, 58, 562, 146]])]},
     "baccarat": {"fx": "shine", "layers": [{"box": [88, 224, 328, 294], "anim": "pill", "i": 0}, {"box": [348, 224, 596, 294], "anim": "pill", "i": 1}]},
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
-    "slots": {"fx": "shine", "chase": [110, 40, 575, 290], "reels": True},
     "holdem": {"fx": "shine", "layers": [{"box": [175, 50, 535, 354], "anim": "fan", "o": "50% 120%"}]},
     "craps": {"fx": "shine", "layers": [{"box": [74, 82, 412, 352], "pred": "redwhite", "above": 232, "anim": "rattle", "behind": True}]},
     "kings-cup": {"fx": "glow", "layers": [{"box": [234, 58, 450, 176], "anim": "flicker"}]},

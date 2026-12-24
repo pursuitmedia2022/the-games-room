@@ -11,7 +11,7 @@ const felt = () => { document.body.classList.add("on-felt"); document.body.datas
 const title = (t) => h("h2", { class: "c3p-title" }, t);
 const note = (t) => h("p", { class: "explain center c3p-note" }, t);
 const btn = (label, onclick, cls = "gold") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
-const cellW = () => Math.max(26, Math.min(40, Math.floor((Math.min(window.innerWidth, 440) - 28) / COLS) - 2));
+const cellW = () => Math.max(26, Math.min(40, Math.floor((Math.min(window.innerWidth, 440) - (window.innerHeight > window.innerWidth ? 52 : 28)) / COLS) - 2));
 let gid = 0;
 const tile = (s, u, w, o = {}) => pieceSvg(s, u, w, { ...o, gid: "p" + gid++ });
 const unitLine = (s, u, extra) => {
