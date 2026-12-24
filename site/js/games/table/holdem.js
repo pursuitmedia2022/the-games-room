@@ -18,7 +18,7 @@ import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { CAST } from "../../lib/tablecast.js";
 import { evaluate, handName, odds, pots, brain } from "../../lib/holdem.js";
-import { sfx } from "../../lib/lastcard.js";
+import { play as sound } from "../../lib/fx.js";
 
 const W = 1600, H = 900;
 export const TURN_MS = 20_000; // Kevin: "only get a limited amount of time to bet... keeps it swift"
@@ -199,7 +199,7 @@ async function playHand(G) {
   G.button = nextFrom(G.button < 0 ? Math.floor(Math.random() * n) - 1 + n : G.button);
   const live = seats.filter((s) => !s.out).length;
   const sbI = live === 2 ? G.button : nextFrom(G.button), bbI = nextFrom(sbI);
-  const pay = (s, amt) => { const p = Math.max(0, Math.min(amt, s.chips)); s.chips -= p; s.bet += p; s.total += p; if (s.chips === 0) s.allin = true; return p; };
+  const pay = (s, amt) => { const p = Math.max(0, Math.min(amt, s.chips)); s.chips -= p; s.bet += p; s.total += p; if (p) sound("chips"); if (s.chips === 0) s.allin = true; return p; };
   const potNow = () => seats.reduce((t, s) => t + s.total - s.bet, 0);
 
   /* ---- drawing ---- */
@@ -360,7 +360,7 @@ async function playHand(G) {
   const dealCard = async (s) => {
     const to = s === local ? { x: 860, y: 720 } : { x: s.spot.tx, y: s.spot.ty };
     fly(back(), { x: 690, y: 178 }, to, 260);
-    sfx("card");
+    sound("dealt", { vol: 2 });
     await nap(170);
   };
 
@@ -417,6 +417,7 @@ async function playHand(G) {
   /* ---- play the hand ---- */
   T.bubs.replaceChildren();
   rail(null);
+  sound("riffle");
   pay(seats[sbI], G.bb / 2); seats[sbI].badge = "SB";
   pay(seats[bbI], G.bb); seats[bbI].badge = "BB";
   paint();
@@ -437,7 +438,7 @@ async function playHand(G) {
     if (cards) {
       deck.pop(); // burn
       if (!closed) dealerSay(name);
-      for (let k = 0; k < cards; k++) { board.push(deck.pop()); sfx("card"); paint(); await nap(closed ? 900 : 260); }
+      for (let k = 0; k < cards; k++) { board.push(deck.pop()); sound("dealt", { vol: 2 }); paint(); await nap(closed ? 900 : 260); }
       if (closed && st.reveal) { st.odds = oddsMap(); paint(); await nap(1300); }
     }
     if (inHand().length <= 1) break;
@@ -484,6 +485,7 @@ async function playHand(G) {
       : `Split pot: ${ws.map((s) => s.name).join(" and ")}`;
   }
   for (const s of seats) { s.badge = s.out ? "OUT" : s.folded ? "FOLD" : st.win.has(seats.indexOf(s)) ? "WIN" : s.allin ? "ALL IN" : ""; }
+  if (seats.some((s) => s.won)) sound("rake");
   for (const s of seats) if (s.won) fly(pile(s.won), POT, { x: s.spot.x, y: s.spot.y }, 600);
   paint();
   bubble("dealer", summary + (summary.endsWith(".") ? "" : "."), "sum");

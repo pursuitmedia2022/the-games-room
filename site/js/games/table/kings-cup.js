@@ -10,6 +10,7 @@ import { deck, SUITS, RANK_NAME } from "../../lib/cards.js";
 import { drinkLobby, seated, softMode, SAFE } from "../../lib/drinks.js";
 import { chipEl } from "../../lib/players.js";
 import { KINGS } from "../../data/drinking.js";
+import { play as sound } from "../../lib/fx.js";
 
 /** The drawn card flies out of the ring and turns over as it lands. */
 function flyOut(slot, big) {
@@ -78,11 +79,11 @@ export default async function play(root, game) {
     side.className = "kc-side drawn";
     side.replaceChildren(big, h("div", { class: "kc-rule" }, h("h3", {}, fourth ? "The fourth King!" : name),
       h("p", {}, fourth ? `${p.name} finishes the King's Cup${softMode() ? " (soft drinks only!)" : ""}. Game over!` : text)), who(p, `drew the ${RANK_NAME[c.r] || c.r}`));
-    flyOut(slot, big);
+    flyOut(slot, big); sound("dealt", { vol: 2 }); sound("click", { delay: .45 });
     slot.classList.toggle("gone", cards.length % 2 === 0);
     await wait(750);
     if (!life.alive) return;
-    if (king) { cup.set(kings, true); drawPips(true); await wait(900); }
+    if (king) { sound("splash", { vol: .3 }); cup.set(kings, true); drawPips(true); await wait(900); }
     await nextOrAuto(acts, players, fourth ? "Final scores" : "Next player", 9000);
   }
   if (!life.alive) return;

@@ -1,7 +1,7 @@
 // Take Your Pick's pieces, shared by the TV (games/take-your-pick.js) and the phone (phone/takeyourpick.js): the five kinds of
-// music, the guitar picks, the swaying banners and the sounds (art and sounds made by tools/take-your-pick/).
+// music, the guitar picks, the swaying banners and the sounds (art made by tools/take-your-pick/).
 import { h } from "./util.js";
-import { audioOut, soundOn } from "./fx.js";
+import { soundSet } from "./fx.js";
 
 export const KINDS = [
   { id: "rock", name: "Rock", ink: "#c81f2a" }, { id: "pop", name: "Pop", ink: "#1a5fd0" }, { id: "soul", name: "Soul & Jazz", ink: "#5b2496" },
@@ -35,16 +35,4 @@ export function sway(name, w, hh) {
   return el;
 }
 
-const FILES = ["open", "drop", "pick", "fly", "ask", "lock", "right", "wrong", "end"];
-const EXT = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
-const RAW = {}, BUF = {};
-const raw = (f) => (RAW[f] ||= fetch(`/audio/typ/${f}.${EXT}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
-export const tpLoad = () => { FILES.forEach(raw); };
-export function tpSfx(f) {
-  if (!soundOn()) return;
-  const o = audioOut(); if (!o) return;
-  (BUF[f] ||= raw(f).then((d) => d && o.a.decodeAudioData(d.slice(0))).catch(() => null)).then((b) => {
-    if (!b || !soundOn()) return;
-    const s = o.a.createBufferSource(); s.buffer = b; s.connect(o.out); s.start();
-  });
-}
+export const tpSfx = soundSet({ open: "harp", drop: [["dealt", 0, 2.5]], pick: "click", fly: "swipe", ask: "slide", lock: "lockin", right: "right", wrong: "wrong" });

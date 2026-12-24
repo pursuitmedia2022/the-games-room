@@ -2,7 +2,7 @@
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
 import { livesEl } from "./lives.js";
 import { h, countdown, timerBar, getPref, setPref, clock } from "./util.js";
-import { setSound, soundOn } from "./fx.js";
+import { setSound, soundOn, play } from "./fx.js";
 import { badge, iconFor, nameChipEl } from "./players.js";
 import { railOn } from "./rail.js";
 
@@ -17,6 +17,13 @@ class HostRoom extends EventTarget {
     this.roster = [];
     this.ws = null;
     this.closed = false;
+  }
+  /** The desk bell when somebody new joins (not when a phone wakes up again, or for people here before the TV was). */
+  greet(list) {
+    const first = !this.met; this.met ||= new Set();
+    const fresh = list.filter((p) => p.online && !this.met.has(p.pid));
+    fresh.forEach((p) => this.met.add(p.pid));
+    if (fresh.length && !(first && fresh.length > 1)) play("join");
   }
   async open(code) {
     if (!code) {
@@ -38,7 +45,7 @@ class HostRoom extends EventTarget {
     this.ws = ws;
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (m.t === "roster") { this.roster = m.players; this.emit("roster", m.players); }
+      if (m.t === "roster") { this.greet(m.players); this.roster = m.players; this.emit("roster", m.players); }
       else if (m.t === "from") this.emit("from", m);
     };
     ws.onclose = (e) => {
@@ -259,7 +266,9 @@ export const ladder = (() => {
     const all = [...seen.values()];
     // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
     const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
+    const order = [...rungs.keys()].filter((id) => seen.has(id)).sort((a, b) => before.get(a).top - before.get(b).top || before.get(a).left - before.get(b).left);
     all.sort((a, b) => (b.score || 0) - (a.score || 0));
+    if (results && order.length === all.length && all.some((p, i) => p.id !== order[i])) play("climb", { delay: 1.4 }); // somebody overtook, once the answer's own sound has had its say
     let rank = 0, last = null;
     all.forEach((p, i) => {
       if (p.score !== last) { rank = i + 1; last = p.score; }

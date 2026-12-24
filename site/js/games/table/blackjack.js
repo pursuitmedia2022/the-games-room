@@ -16,7 +16,7 @@ import { shoe, cardEl, chipEl } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, FREE } from "../../lib/casino.js";
 import { CAST } from "../../lib/tablecast.js";
-import { sfx } from "../../lib/lastcard.js";
+import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
 export { pile };
 
@@ -273,7 +273,7 @@ async function playRound(G) {
     setTimeout(() => el.remove(), ms + 60);
   };
   const SHOE = { x: 955, y: 140 }, TRAY = { x: 800, y: 222 };
-  const deal = async (to) => { fly(cardEl(null, { down: true, size: "mini" }).outerHTML, SHOE, to, 240); sfx("card"); await nap(200); };
+  const deal = async (to) => { fly(cardEl(null, { down: true, size: "mini" }).outerHTML, SHOE, to, 240); sound("dealt", { vol: 2 }); await nap(200); };
   const draw = () => { const c = G.cards.draw(); return c; };
 
   /* ---- 1. bets ---- */
@@ -284,7 +284,7 @@ async function playRound(G) {
   T.bubs.replaceChildren(); T.dealer.innerHTML = "";
   say(line("bets"));
   paintRings(); paint();
-  const addBet = (s, v) => { v = Math.max(0, Math.min(v, s.p.score - s.bet)); if (!v) return false; s.bet += v; return true; };
+  const addBet = (s, v) => { v = Math.max(0, Math.min(v, s.p.score - s.bet)); if (!v) return false; s.bet += v; sound("chips"); return true; };
   await new Promise((res) => {
     let fin = false;
     const done = () => { if (fin) return; fin = true; t && t.stop(); onPhone = null; res(); };
@@ -317,6 +317,7 @@ async function playRound(G) {
   /* ---- 2. deal ---- */
   railInfo();
   say(line("deal"));
+  if (G.hand % 4 === 0) { sound("riffle"); await nap(900); } // a fresh shuffle every few hands
   for (let k = 0; k < 2; k++) {
     for (const s of inRound) { await deal({ x: s.spot.cx, y: s.spot.cy }); s.hands[0].cards.push(draw()); paint(); }
     await deal({ x: 800, y: 310 }); dealerCards.push(draw()); paint();
@@ -368,7 +369,7 @@ async function playRound(G) {
   }
   // chips move: losses to the tray, wins out of it
   for (const s of inRound) s.hands.forEach((hd) => { if (hd.net < 0) fly(pile(hd.bet), { x: s.spot.x, y: s.spot.y }, TRAY, 520); else if (hd.net > 0) fly(pile(hd.net), TRAY, { x: s.spot.x, y: s.spot.y }, 520); });
-  sfx("card");
+  sound(inRound.some((s) => s.net > 0) ? "rake" : "chips");
   settle(seats.map((s) => s.p), h("div"), wins, " ", { quiet: true });
   for (const s of inRound) s.bet = 0;
   paint();

@@ -1,6 +1,7 @@
 // Phone controller toolkit: haptics, little sounds, drag gestures and the ring clock.
 // Animations here always play (Kevin wants them even with reduced motion switched on).
 import { h, countdown, getPref } from "../lib/util.js";
+import { playOn, preload } from "../lib/samples.js";
 
 /* ---------- Feel: buzz + click ---------- */
 let ac = null;
@@ -11,26 +12,23 @@ const audio = () => {
 // iOS only lets sound start after a touch, so wake the audio on the first one.
 window.addEventListener("pointerdown", () => audio(), { once: true, capture: true });
 
-function tone(freq, dur = 0.06, { type = "sine", vol = 0.18, slide = 0, delay = 0 } = {}) {
+preload(["tick", "press", "lockin", "swipe", "turn", "right", "phonewrong"]);
+let ticked = 0;
+function snd(id) {
   if (getPref("phone-sound", "1") === "0") return; // phone menu: Phone sounds Off
-  const a = audio(); if (!a) return;
-  const t = a.currentTime + delay;
-  const o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  if (id === "tick") { const n = performance.now(); if (n - ticked < 45) return; ticked = n; } // a fast scroll
+  const a = audio(); if (a) playOn(a, a.destination, id);
 }
 const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
 export const feel = {
-  tick() { vib(8); tone(1800, 0.025, { type: "square", vol: 0.05 }); },
-  tap() { vib(18); tone(520, 0.07, { type: "triangle", vol: 0.2, slide: -200 }); },
-  thunk() { vib(35); tone(140, 0.12, { type: "sine", vol: 0.35, slide: -80 }); },
-  whoosh() { vib(25); tone(900, 0.16, { type: "sawtooth", vol: 0.05, slide: -700 }); },
-  buzz() { vib([60, 30, 60]); tone(180, 0.35, { type: "square", vol: 0.12 }); tone(240, 0.35, { type: "square", vol: 0.08 }); },
-  good() { vib([30, 40, 30]); [660, 880, 1320].forEach((f, i) => tone(f, 0.14, { type: "triangle", vol: 0.16, delay: i * 0.08 })); },
-  bad() { vib(160); tone(220, 0.32, { type: "sawtooth", vol: 0.1, slide: -110 }); },
+  tick() { vib(8); snd("tick"); },
+  tap() { vib(18); snd("press"); },
+  thunk() { vib(35); snd("lockin"); },
+  whoosh() { vib(25); snd("swipe"); },
+  buzz() { vib([60, 30, 60]); snd("turn"); },
+  good() { vib([30, 40, 30]); snd("right"); },
+  bad() { vib(160); snd("phonewrong"); },
 };
 
 /**

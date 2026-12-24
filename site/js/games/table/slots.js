@@ -19,6 +19,7 @@ import { wallet, change } from "../../lib/wallet.js";
 import { badge } from "../../lib/players.js";
 import { SPRITE, SYMS, THEMES, TIERS, WHEEL_SEGS, machine, crop, curIcon } from "../../lib/slotart.js";
 import { model, tune, spinGrid, evaluate, jackpotRoll, LINES, BETS } from "../../lib/slotmath.js";
+import { play as sound } from "../../lib/fx.js";
 
 const W = 1600, H = 900;
 // The row (Kevin: Lucky Chip first in the middle, everything else either side).
@@ -262,6 +263,7 @@ function panel(G, V) {
 async function spinReels(V, out) {
   const { reels, cellH, classic } = V;
   V.lineSvg.replaceChildren(); V.box.classList.remove("won");
+  const hush = sound("reels");
   await Promise.all(reels.map(async (r, c) => {
     const old = classic ? [V.grid[c][1]] : V.grid[c];
     const fin = classic ? [out[c][1]] : out[c];
@@ -273,10 +275,12 @@ async function spinReels(V, out) {
     const ms = 1100 + c * 320;
     const a = r.strip.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${cellH * 0.18}px)`, offset: 0.9 }, { transform: "translateY(0)" }], { duration: ms, easing: "cubic-bezier(.3,.05,.25,1)", fill: "forwards" });
     setTimeout(() => r.el.classList.remove("spinning"), ms * 0.72);
+    sound("reelstop", { delay: ms * .00088 });
     await a.finished.catch(() => {});
     r.strip.innerHTML = fin.map((k) => `<span style="height:${cellH}px">${symSvg(k)}</span>`).join("");
     a.cancel();
   }));
+  hush();
   V.grid = out;
 }
 
@@ -327,6 +331,7 @@ async function wheelBonus(G, V, bet) {
   const ov = h("div", { class: "sl-over dim" }, h("div", { class: "sl-wlbl" }, "BONUS WHEEL"), art, res);
   G.S.st.append(ov);
   await nap(500);
+  sound("reels"); sound("reelstop", { delay: 4 });
   const g = art.querySelector(".slw");
   if (g) { g.style.transition = "transform 4.2s cubic-bezier(.2,.7,.15,1)"; g.style.transform = `rotate(${-(360 * 5 + pick * 22.5)}deg)`; }
   await nap(4500);
@@ -377,6 +382,7 @@ async function doSpin(G, V, P, p, bet) {
     pay(G, p, { chips: wonC, coins: wonK });
     V.cur.won = coinsM ? wonK : wonC + (wonK ? 0 : 0);
     const big = wonC >= bet * 10;
+    sound(big ? "jackpot" : "paid");
     if (coinsM) showBanner(V, res.lines.length > 1 ? `${res.lines.length} LINES` : "WIN", `+${fmt(wonK)}`, "coins", big ? "big" : "");
     else if (wonC && wonK) showBanner(V, `+${wonK} ARCADE COINS TOO`, `+${fmt(wonC)}`, "chips", big ? "big" : "");
     else if (wonC) showBanner(V, res.lines.length > 1 ? `${res.lines.length} LINES` : res.lines.length ? "LINE WIN" : "BONUS", `+${fmt(wonC)}`, "chips", big ? "big" : "");
@@ -392,6 +398,7 @@ async function doSpin(G, V, P, p, bet) {
     V.cur.glow = T.k; V.render(); setTimeout(() => { V.cur.glow = ""; V.render(); }, 3500);
     if (payCur === "coins") pay(G, p, { coins: amt }); else pay(G, p, { chips: amt });
     V.cur.won += payCur === (coinsM ? "coins" : "chips") ? amt : 0;
+    sound("jackpot"); if (tier <= 1) sound("coins", { delay: 1.2, vol: 1.5 });
     if (tier <= 1) await takeover(G, T, amt, payCur, t.name);
     else showBanner(V, T.k + " JACKPOT", `+${fmt(amt)}`, payCur, "jp t" + tier);
   }

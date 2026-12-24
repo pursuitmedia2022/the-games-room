@@ -8,7 +8,7 @@ import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
 import { cashierPage, AGAIN_ICON } from "./cashier.js";
-import { payoutSound } from "./fx.js";
+import { play, payoutSound } from "./fx.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
 import { HOWTO, CONTROLS } from "../data/howto.js";
@@ -98,7 +98,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
         show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
           subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
         hold: 1800,
-        during: () => resolve(chosen),
+        during: () => { play("start"); resolve(chosen); },
       });
     };
     const startBtn = (label) => h("button", { class: "lobby-start", onclick: (e) => go(e, false) },

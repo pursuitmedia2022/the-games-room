@@ -9,29 +9,6 @@ const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-/* ---------- extra sound pieces ---------- */
-function pluck(K, f, t, v = 0.12, d = 0.6) { K.osc("triangle", f, t, d, v, null, 0.003); K.osc("sine", f * 2, t, d * 0.5, v * 0.3, null, 0.003); }
-function pings(K, t, n, lo, hi, len, v = 0.05) { for (let i = 0; i < n; i++) K.osc("sine", rnd(lo, hi), t + Math.random() * len, rnd(0.08, 0.3), v * rnd(0.4, 1), null, 0.002); }
-function noiseBurst(K, t, dur, type, f0, f1, peak, q = 0.8) {
-  const a = K.a, s = K.noise(), f = a.createBiquadFilter(), g = a.createGain();
-  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  K.env(g, t, peak, 0.004, dur); s.connect(f); f.connect(g); g.connect(K.out); s.start(t, Math.random()); s.stop(t + dur + 0.05);
-}
-function sweep(K, type, f0, f1, t, dur, v, dest) {
-  const a = K.a, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  K.env(g, t, v, 0.02, dur); o.connect(g); g.connect(dest || K.out); o.start(t); o.stop(t + dur + 0.05);
-  return o;
-}
-function thump(K, t, f = 90, v = 0.4) { sweep(K, "sine", f, 35, t, 0.35, v); noiseBurst(K, t, 0.12, "lowpass", 900, 200, 0.25); }
-function shutter(K, t) { noiseBurst(K, t, 0.025, "highpass", 3000, 0, 0.18); noiseBurst(K, t + 0.06, 0.03, "highpass", 2500, 0, 0.14); }
-/* A sung "aah": saws through vowel filters. */
-function choir(K, notes, t, dur, v = 0.035) {
-  const a = K.a, bus = a.createGain(); bus.gain.value = 1;
-  [[800, 6], [1150, 7], [2900, 9]].forEach(([f, q]) => { const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; bus.connect(bp); bp.connect(K.out); });
-  for (const n of notes) for (const d of [-9, 0, 9]) { const o = K.osc("sawtooth", n, t, dur, v, bus, 0.25); o.detune.value = d; }
-}
-
 /* ---------- extra visual pieces ---------- */
 function ink(word, cls) { return `<div class="gs-word${cls ? " " + cls : ""}">${K_esc(word)}</div>`; }
 let K_esc = (s) => s;
@@ -52,8 +29,7 @@ function textBulbs(word, w, h) {
 export const RIGHT = [
   /* 1. The marquee: chasing bulbs, sweeping spotlights, confetti cannons, bells and applause. */
   { id: "marquee", word: "Correct!", run(K, o) {
-    if (o.sound) { const a = K.a, t = a.currentTime + 0.02; K.whoosh(t); [1046.5, 1318.5, 1568].forEach((f, i) => K.bell(f, t + 0.02 + i * 0.1)); K.bell(2093, t + 0.32, 0.2, 1.6);
-      K.brass([523.25, 659.25, 783.99], t + 0.34, 0.12); K.brass([523.25, 659.25, 783.99, 1046.5], t + 0.5, 0.7); K.applause(t + 0.35, o.big ? 2.6 : 1.8, o.big ? 1.4 : 0.8); }
+    if (o.sound) K.play("right");
     K.add("gs-flash gold", "", 700);
     if (!o.calm) {
       K.add("gs-beam l", "", 1900); K.add("gs-beam r", "", 1900);
@@ -66,11 +42,7 @@ export const RIGHT = [
   /* 2. Jackpot: three slot reels spin and land on 7 7 7, then coins pour down. */
   { id: "jackpot", word: "Jackpot!", run(K, o) {
     const sym = ["7", "★", "◆", "♣", "♥", "★", "◆", "7"];
-    if (o.sound) { const t = K.a.currentTime + 0.02;
-      for (let i = 0; i < 18; i++) K.osc("square", 1900, t + i * (0.035 + i * 0.003), 0.02, 0.03);
-      [0.62, 0.78, 0.94].forEach((d) => thump(K, t + d, 160, 0.18));
-      for (let i = 0; i < 10; i++) K.bell(i % 2 ? 1568 : 2093, t + 1.0 + i * 0.09, 0.11, 0.5);
-      pings(K, t + 1.05, 70, 3200, 5200, 1.6, 0.04); K.applause(t + 1.1, 1.8, 0.9); }
+    if (o.sound) K.play("jackpot");
     const reel = (k) => `<span class="gs-reel"><span class="gs-strip" style="animation-delay:${k * 0.16}s;--land:${(sym.length - 1) * -1}em">${sym.map((s) => `<i>${s}</i>`).join("")}</span></span>`;
     K.add("gs-flash gold", "", 700);
     K.add("gs-banner good gs-slot", `<div class="gs-slots">${reel(0)}${reel(1)}${reel(2)}</div>${o.word ? ink(o.word) : ""}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 2400);
@@ -85,10 +57,7 @@ export const RIGHT = [
 
   /* 3. Cash register: KA-CHING, the drawer thumps open and a fountain of gold coins bursts up. */
   { id: "register", word: "Ka-ching!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02;
-      noiseBurst(K, t, 0.05, "bandpass", 2500, 0, 0.3, 2); noiseBurst(K, t + 0.07, 0.05, "bandpass", 1800, 0, 0.25, 2);
-      K.bell(2637, t + 0.16, 0.22, 1.8); K.bell(3520, t + 0.17, 0.1, 1.4); thump(K, t + 0.3, 110, 0.3);
-      pings(K, t + 0.35, 40, 2800, 4800, 0.9, 0.05); K.applause(t + 0.5, 1.6, 0.7); }
+    if (o.sound) K.play("register");
     K.add("gs-flash gold", "", 600);
     K.banner("good gs-cash", o.word, o.sub, 1800);
     if (!o.calm) K.canvas(2.4, (x, t, s) => {
@@ -104,10 +73,7 @@ export const RIGHT = [
   { id: "fireworks", word: "Brilliant!", run(K, o) {
     const n = o.big ? 7 : 5;
     const R = Array.from({ length: n }, (_, i) => ({ x: rnd(0.15, 0.85), y: rnd(0.15, 0.42), d: i * 0.28 + Math.random() * 0.15, c: pick(PARTY), c2: pick(PARTY) }));
-    if (o.sound) { const t = K.a.currentTime + 0.02;
-      for (const r of R) { sweep(K, "sine", 700, 2300, t + r.d, 0.55, 0.035); noiseBurst(K, t + r.d + 0.55, 0.6, "lowpass", 2400, 120, 0.42); sweep(K, "sine", 120, 40, t + r.d + 0.55, 0.5, 0.35);
-        for (let k = 0; k < 14; k++) noiseBurst(K, t + r.d + 0.75 + Math.random() * 0.6, 0.02, "highpass", 4000, 0, 0.06); }
-      K.applause(t + 0.8, 2.2, 0.8); }
+    if (o.sound) K.play("fireworks");
     K.banner("good", o.word, o.sub, 2000);
     if (!o.calm) K.canvas(3.0, (x, t, s) => {
       if (!s.r) s.r = R.map((r) => ({ ...r, p: Array.from({ length: 70 }, (_, k) => ({ a: (k / 70) * 6.283 + Math.random() * 0.1, v: rnd(0.6, 1) * Math.min(s.w, s.h) * 0.28 })) }));
@@ -127,9 +93,7 @@ export const RIGHT = [
   /* 5. The bulb board: a giant scoreboard of light bulbs spells YES!, column by column, ding by ding. */
   { id: "bulbboard", word: "YES!", run(K, o) {
     const W = innerWidth, H = innerHeight, tb = textBulbs(o.word.length <= 7 ? o.word : "YES!", W, H);
-    if (o.sound) { const t = K.a.currentTime + 0.02, notes = [784, 880, 988, 1046.5, 1174.7, 1318.5, 1568, 1760];
-      for (let i = 0; i < 10; i++) K.bell(notes[Math.min(notes.length - 1, i)], t + i * 0.07, 0.09, 0.4);
-      K.bell(2093, t + 0.8, 0.2, 1.4); K.brass([523.25, 659.25, 783.99, 1046.5], t + 0.8, 0.6); K.applause(t + 0.85, 1.7, 0.8); }
+    if (o.sound) K.play("bulbs");
     K.add("gs-board-bg", "", 2200);
     if (o.sub) K.add("gs-banner good gs-low", `<div class="gs-sub">${K_esc(o.sub)}</div>`, 2200);
     K.canvas(2.2, (x, t, s) => {
@@ -147,10 +111,7 @@ export const RIGHT = [
 
   /* 6. Balloon drop: a party horn, then balloons float up from the bottom of the screen. */
   { id: "balloons", word: "Spot on!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02, a = K.a, f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 1.5; f.connect(K.out);
-      const h = sweep(K, "sawtooth", 380, 520, t, 0.55, 0.14, f); h.frequency.setValueAtTime(380, t); h.frequency.linearRampToValueAtTime(520, t + 0.1);
-      for (let i = 0; i < 6; i++) noiseBurst(K, t + 0.9 + i * 0.22 + Math.random() * 0.1, 0.05, "highpass", 1500, 0, 0.22);
-      K.applause(t + 0.3, 2.2, 1); }
+    if (o.sound) K.play("horn");
     K.banner("good", o.word, o.sub, 1900);
     if (!o.calm) K.canvas(3.0, (x, t, s) => {
       if (!s.b) s.b = Array.from({ length: o.big ? 40 : 28 }, () => ({ x: Math.random() * s.w, v: rnd(0.35, 0.6) * s.h, r: rnd(26, 44), c: pick(PARTY), ph: Math.random() * 6, d: Math.random() * 0.6 }));
@@ -164,9 +125,7 @@ export const RIGHT = [
 
   /* 7. Streamers: a harp glissando and curly ribbons tumble down from the top. */
   { id: "streamers", word: "Nailed it!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02, sc = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
-      sc.forEach((f, i) => pluck(K, f, t + i * 0.045, 0.09));
-      K.brass([587.33, 739.99, 880], t + 0.55, 0.12); K.brass([783.99, 987.77, 1174.7], t + 0.72, 0.8); K.cymbal(t + 0.72, 1.4); K.applause(t + 0.75, 1.8, 0.8); }
+    if (o.sound) K.play("harp");
     K.add("gs-flash gold", "", 700);
     K.banner("good", o.word, o.sub, 1800);
     if (!o.calm) K.canvas(2.8, (x, t, s) => {
@@ -180,20 +139,13 @@ export const RIGHT = [
 
   /* 8. Neon: the sign buzzes, flickers and snaps on. */
   { id: "neon", word: "Genius!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02, a = K.a, f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 240; f.Q.value = 3; f.connect(K.out);
-      [0, 0.12, 0.2, 0.34].forEach((d, i) => K.osc("sawtooth", 120, t + d, i === 3 ? 1.6 : 0.06, 0.12, f, 0.005));
-      [0, 0.12, 0.2, 0.34].forEach((d) => noiseBurst(K, t + d, 0.02, "highpass", 3000, 0, 0.12));
-      const pad = a.createBiquadFilter(); pad.type = "lowpass"; pad.frequency.value = 2200; pad.connect(K.out);
-      for (const n of [261.63, 329.63, 392, 523.25]) for (const d of [-8, 8]) { const ob = K.osc("sawtooth", n, t + 0.36, 1.6, 0.035, pad, 0.08); ob.detune.value = d; }
-      K.bell(1568, t + 0.4, 0.12, 1.2); K.applause(t + 0.5, 1.6, 0.7); }
+    if (o.sound) K.play("neon");
     K.banner("good gs-neon", o.word, o.sub, 2000);
   } },
 
   /* 9. Superstar: a sunburst spins behind the banner, stars sparkle and a choir sings. */
   { id: "superstar", word: "Superstar!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02; pings(K, t, 26, 1800, 4200, 0.6, 0.06);
-      for (let i = 0; i < 12; i++) K.osc("sine", 1200 + i * 160, t + i * 0.04, 0.25, 0.04, null, 0.004);
-      choir(K, [523.25, 659.25, 783.99], t + 0.3, 1.6); K.bell(2093, t + 0.32, 0.16, 1.6); K.applause(t + 0.5, 1.8, 0.8); }
+    if (o.sound) K.play("choir");
     if (!o.calm) K.add("gs-sunburst", "", 2000);
     K.banner("good", o.word, o.sub, 1900);
     if (!o.calm) K.canvas(2.1, (x, t, s) => {
@@ -206,8 +158,7 @@ export const RIGHT = [
 
   /* 10. The applause sign: a studio APPLAUSE light glows, the crowd erupts and camera flashes pop. */
   { id: "applause", word: "Correct!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02; K.bell(1318.5, t, 0.14, 0.9); K.bell(1760, t + 0.1, 0.14, 1.1); K.applause(t + 0.1, 2.8, 1.6);
-      for (let i = 0; i < 7; i++) shutter(K, t + 0.3 + Math.random() * 1.6); }
+    if (o.sound) K.play("applause");
     K.add("gs-applause", "<span>Applause</span>", 2500);
     K.banner("good gs-low", o.word, o.sub, 2100);
     if (!o.calm) K.canvas(2.3, (x, t, s) => {
@@ -219,11 +170,13 @@ export const RIGHT = [
   } },
 ];
 
+const REAL_SOUND = { waxseal: "wax", houselights: "lights", filmburn: "film" };
+
 /* ======================= WRONG ======================= */
 export const WRONG = [
   /* 1. The buzzer: red X slams in, bulbs flash red, crowd groans. */
   { id: "buzzer", word: "Wrong!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); K.buzzer(t, 0.22); K.buzzer(t + 0.3, 0.7); K.aww(t + 0.55); }
+    if (o.sound) K.play("buzzer", { delay: o.lead });
     K.add("gs-flash red", "", 1000);
     if (!o.calm) { K.canvas(1.0, (x, t, s) => { if (!s.b) s.b = K.bulbs(s); K.drawBulbs(x, s, t, "red", 1); }); K.shake(o.target, 12); }
     K.add("gs-banner bad", `<svg class="gs-x" viewBox="0 0 100 100"><path d="M22 22 78 78M78 22 22 78"/></svg>${o.word ? ink(o.word) : ""}${o.sub ? `<div class="gs-sub">${K_esc(o.sub)}</div>` : ""}`, 1500);
@@ -231,24 +184,14 @@ export const WRONG = [
 
   /* 2. Sad trombone: wah, wah, wah, waaah. The colour drains out and the word droops. */
   { id: "trombone", word: "Oops!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0), a = K.a;
-      [[233.08, 0], [220, 0.38], [207.65, 0.76], [196, 1.14]].forEach(([f, d], i) => {
-        const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 6; lp.connect(K.out);
-        const st = t + d, dur = i === 3 ? 1.1 : 0.34;
-        lp.frequency.setValueAtTime(300, st); lp.frequency.exponentialRampToValueAtTime(1600, st + 0.12); lp.frequency.exponentialRampToValueAtTime(500, st + dur);
-        const ob = K.osc("sawtooth", f, st, dur, 0.16, lp, 0.04);
-        if (i === 3) { const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 6; lg.gain.value = 5; lfo.connect(lg); lg.connect(ob.frequency); lfo.start(st + 0.2); lfo.stop(st + dur); ob.frequency.setValueAtTime(f, st); ob.frequency.linearRampToValueAtTime(f * 0.94, st + dur); }
-      });
-      K.aww(t + 1.3); }
+    if (o.sound) K.play("wrong", { delay: o.lead });
     if (!o.calm) K.anim(o.target, [{ filter: "none" }, { filter: "grayscale(.9) brightness(.7)", offset: 0.15 }, { filter: "grayscale(.9) brightness(.7)", offset: 0.85 }, { filter: "none" }], 2400);
     K.banner("bad gs-droop gs-blue", o.word, o.sub, 2300);
   } },
 
   /* 3. Foghorn: a huge low honk and grey fog rolls across the screen. */
   { id: "foghorn", word: "Nope!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0), a = K.a, lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600; lp.connect(K.out);
-      for (const [f, v] of [[65.4, 0.3], [98, 0.22], [130.8, 0.1]]) K.osc("sawtooth", f, t, 1.5, v, lp, 0.12);
-      K.aww(t + 1.1); }
+    if (o.sound) K.play("foghorn", { delay: o.lead });
     if (!o.calm) { K.shake(o.target, 6); K.canvas(2.4, (x, t, s) => {
       if (!s.f) s.f = Array.from({ length: 22 }, (_, i) => ({ left: i % 2 === 0, y: Math.random() * s.h, r: rnd(160, 320), v: rnd(0.35, 0.6) * s.w }));
       for (const f of s.f) { const p = Math.min(1, t / 1.0), X = f.left ? -f.r + f.v * p : s.w + f.r - f.v * p, al = 0.5 * Math.min(1, t / 0.3) * Math.min(1, (2.4 - t) / 0.6);
@@ -259,8 +202,7 @@ export const WRONG = [
 
   /* 4. Glass crack: the screen cracks from the middle and shards fall. */
   { id: "glass", word: "Shattered!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); noiseBurst(K, t, 0.08, "highpass", 2000, 0, 0.5); thump(K, t, 120, 0.3);
-      pings(K, t + 0.05, 50, 3000, 8000, 0.9, 0.06); noiseBurst(K, t + 0.05, 0.9, "highpass", 6000, 0, 0.1); K.aww(t + 0.7); }
+    if (o.sound) K.play("glass", { delay: o.lead });
     K.add("gs-flash white", "", 300);
     if (!o.calm) { K.shake(o.target, 8); K.canvas(2.2, (x, t, s) => {
       if (!s.l) { const cx = s.w / 2 + rnd(-80, 80), cy = s.h * 0.45; s.l = []; s.cx = cx; s.cy = cy;
@@ -279,8 +221,7 @@ export const WRONG = [
 
   /* 5. Trapdoor: a clunk, a slide-whistle fall, and the whole screen drops away and bounces back. */
   { id: "trapdoor", word: "Down you go!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); thump(K, t, 140, 0.35); noiseBurst(K, t + 0.02, 0.18, "bandpass", 600, 300, 0.2, 3);
-      sweep(K, "sine", 1600, 180, t + 0.12, 0.9, 0.12); thump(K, t + 1.05, 70, 0.5); K.aww(t + 1.1); }
+    if (o.sound) K.play("trapdoor", { delay: o.lead });
     if (!o.calm) K.anim(o.target, [{ transform: "none" }, { transform: "perspective(900px) rotateX(-8deg) translateY(4px)", offset: 0.08 }, { transform: "perspective(900px) rotateX(30deg) translateY(85vh)", offset: 0.45, easing: "ease-in" },
       { transform: "translateY(-30vh)", offset: 0.46 }, { transform: "translateY(0)", offset: 0.7, easing: "ease-out" }, { transform: "translateY(-14px)", offset: 0.8 }, { transform: "none" }], 1900);
     K.banner("bad gs-fall", o.word, o.sub, 2000);
@@ -288,8 +229,7 @@ export const WRONG = [
 
   /* 6. Lights out: the power fails, bulbs pop off one by one and one spotlight is left on the answer. */
   { id: "lightsout", word: "Lights out!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); noiseBurst(K, t, 0.05, "bandpass", 1500, 0, 0.3, 2); sweep(K, "sawtooth", 420, 30, t + 0.05, 1.0, 0.12);
-      for (let i = 0; i < 6; i++) noiseBurst(K, t + 0.1 + i * 0.12, 0.03, "highpass", 3500, 0, 0.15); thump(K, t + 0.9, 60, 0.4); }
+    if (o.sound) K.play("power", { delay: o.lead });
     if (!o.calm) K.canvas(1.0, (x, t, s) => { if (!s.b) s.b = K.bulbs(s); const left = 1 - t / 0.8; x.globalAlpha = 1;
       for (const b of s.b) { const on = (b[2] * 0.618) % 1 < left; x.fillStyle = on ? "#fff4d6" : "rgba(80,70,60,.5)"; x.beginPath(); x.arc(b[0], b[1], 7, 0, 6.283); x.fill(); } });
     K.add("gs-dark", "", 2300);
@@ -298,8 +238,7 @@ export const WRONG = [
 
   /* 7. Klaxon: whooping alarm and spinning red police-style lights. */
   { id: "klaxon", word: "Wrong answer!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0), a = K.a, lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.connect(K.out);
-      for (let i = 0; i < 3; i++) { const ob = K.osc("square", 480, t + i * 0.5, 0.45, 0.07, lp, 0.02); ob.frequency.setValueAtTime(480, t + i * 0.5); ob.frequency.exponentialRampToValueAtTime(980, t + i * 0.5 + 0.42); } }
+    if (o.sound) K.play("klaxon", { delay: o.lead });
     K.add("gs-flash red", "", 1000);
     if (!o.calm) { K.add("gs-siren l", "", 1700); K.add("gs-siren r", "", 1700); }
     K.banner("bad gs-alarm", o.word, o.sub, 1700);
@@ -307,9 +246,7 @@ export const WRONG = [
 
   /* 8. Splat: a squelch, a boo, and tomatoes splatter across the screen and slide down. */
   { id: "splat", word: "Splat!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0); for (let i = 0; i < 3; i++) { const st = t + i * 0.18; noiseBurst(K, st, 0.25, "lowpass", 1800, 200, 0.45); sweep(K, "sine", 220, 60, st, 0.2, 0.25); }
-      const a = K.a, s = K.noise(), f = a.createBiquadFilter(), g = a.createGain(); f.type = "bandpass"; f.frequency.setValueAtTime(420, t + 0.5); f.frequency.linearRampToValueAtTime(300, t + 1.8); f.Q.value = 5;
-      K.env(g, t + 0.5, 0.18, 0.3, 1.4); s.connect(f); f.connect(g); g.connect(K.out); s.start(t + 0.5); s.stop(t + 2); }
+    if (o.sound) K.play("splat", { delay: o.lead });
     if (!o.calm) { K.shake(o.target, 7);
       const blob = (i) => { const col = pick(["#c8202f", "#d83a2a", "#b51a28"]), n = 11, r = rnd(60, 120), pts = Array.from({ length: n }, (_, k) => { const a = (k / n) * 6.283, rr = r * rnd(0.7, 1.25); return `${(150 + Math.cos(a) * rr).toFixed(0)},${(150 + Math.sin(a) * rr).toFixed(0)}`; }).join(" ");
         const drops = Array.from({ length: 7 }, () => { const a = Math.random() * 6.283, d = r * rnd(1.25, 1.6); return `<circle cx="${(150 + Math.cos(a) * d).toFixed(0)}" cy="${(150 + Math.sin(a) * d).toFixed(0)}" r="${rnd(6, 16).toFixed(0)}"/>`; }).join("");
@@ -320,10 +257,7 @@ export const WRONG = [
 
   /* 9. Boing: a cartoon spring sound and the whole screen wobbles like jelly. */
   { id: "boing", word: "Not quite!", run(K, o) {
-    if (o.sound) { const t = K.a.currentTime + 0.02 + (o.lead || 0), a = K.a, ob = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
-      ob.type = "triangle"; ob.frequency.setValueAtTime(160, t); ob.frequency.exponentialRampToValueAtTime(420, t + 0.1); ob.frequency.exponentialRampToValueAtTime(140, t + 0.9);
-      lfo.frequency.setValueAtTime(28, t); lfo.frequency.linearRampToValueAtTime(8, t + 0.9); lg.gain.value = 40; lfo.connect(lg); lg.connect(ob.frequency);
-      K.env(g, t, 0.25, 0.01, 0.95); ob.connect(g); g.connect(K.out); ob.start(t); ob.stop(t + 1); lfo.start(t); lfo.stop(t + 1); K.aww(t + 0.8); }
+    if (o.sound) K.play("boing", { delay: o.lead });
     if (!o.calm) K.anim(o.target, [{ transform: "none" }, { transform: "scale(1.06,.9)" }, { transform: "scale(.94,1.08)" }, { transform: "scale(1.04,.95)" }, { transform: "scale(.97,1.03)" }, { transform: "scale(1.01,.99)" }, { transform: "none" }], 1000);
     K.banner("bad gs-boing", o.word, o.sub, 1800);
   } },
@@ -332,7 +266,7 @@ export const WRONG = [
      to a red light through stage haze, and the film burning through in the projector. */
   ...["waxseal", "houselights", "filmburn"].map((id) => ({ id, word: "", run(K, o) {
     const C = REAL[id], el = o.target, prev = el ? [el.style.transform, el.style.filter] : null;
-    if (o.sound) C.sound(K.a, K.out, K.a.currentTime + 0.02 + (o.lead || 0));
+    if (o.sound) K.play(REAL_SOUND[id], { delay: o.lead });
     K.canvas(C.T, (x, t, s) => { if (!s.init) { s.init = 1; s.sub = o.sub; s.target = el; s.T = C.T; } C.frame.call(C, x, t, s); });
     if (el) setTimeout(() => { el.style.transform = prev[0]; el.style.filter = prev[1]; }, C.T * 1000 + 80);
   } })),

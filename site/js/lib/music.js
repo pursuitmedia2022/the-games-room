@@ -1,6 +1,6 @@
 // Background music for a game (Kevin 2026-12-07: Capitalism plays "Smug Lounge", and each event page has its own
-// tune). The loops are original pieces made in code (games-room/capitalism/music/src in project files, rendered with
-// the MIT-licensed FluidR3 soundfont), so they are safe to ship. Quiet, loop with no gap, follow the mute button,
+// tune). Smug Lounge and Big Tobacco are original pieces made in code (games-room/capitalism/music/src in project files,
+// MIT-licensed FluidR3 soundfont); the rest were made with ElevenLabs on a paid plan. All are safe to ship. Quiet, loop with no gap, follow the mute button,
 // and stop when the game is left.
 //   const stop = musicStart("capitalism"); ... stop();   the game's main loop
 //   const done = pageMusic("haven"); ... done();         a page's own tune: the main loop drops back while it plays
@@ -9,21 +9,19 @@ import { audioOut, soundOn } from "./fx.js";
 // Kevin 2026-12-07: 5% quieter (.55 -> .52, pages .6 -> .57); 2026-12-08: another 10% (Smug Lounge .47, pages .51)
 // len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
 const T = (file, beats, bpm, vol = .51) => ({ file: "audio/" + file, len: beats * 60 / bpm, vol });
+// Kevin 2026-12-24 picked new tunes for everything but Smug Lounge (made with ElevenLabs, looped by tools/sounds/build.py,
+// each at the loudness of the tune it replaced). N = one of those: the exact loop length in seconds.
+const N = (file, len, vol = .51) => ({ file: "audio/n-" + file, len, vol });
 const TRACKS = {
   // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26), then halved (.13): Kevin heard no change from the small steps
   capitalism: T("capitalism-smug-lounge", 64, 112, .13),
   menu: T("capitalism-smug-lounge", 64, 112, .13),
-  // LAST CARD! (Kevin 2026-12-13): Funky Felony, mastered to the same loudness as Smug Lounge and played at the same level
-  lastcard: T("lc-funky-felony", 64, 104, .13),
+  lastcard: N("felony", 22.84685, .13),
   // Capitalism event pages
-  haven: T("cap-tax-haven-calypso", 32, 118), hall: T("cap-bribe-city-hall-march", 32, 108),
-  audit: T("cap-under-audit-noir", 32, 80), payday: T("cap-payday-game-show", 32, 150),
-  stealth: T("cap-stealth-tax-tiptoe", 32, 112), divorce: T("cap-divorce-settlement-soap", 32, 64),
-  gazette: T("cap-scandal-gazette-newsreel", 32, 132), tip: T("cap-insider-tip-spy", 32, 132),
-  oil: T("cap-big-oil-hoedown", 32, 124), tobacco: T("cap-big-tobacco-cool-jazz", 32, 96),
-  pharma: T("cap-big-pharma-ask-your-doctor", 32, 104), tech: T("cap-big-tech-keynote", 32, 118),
-  bust: T("cap-bust-funeral-trombone", 16, 60), bidding: T("cap-bidding-war-tango", 32, 116),
-  trade: T("cap-trade-offer-minuet", 24, 116),
+  haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
+  stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
+  oil: N("oil", 16.89841), tobacco: T("cap-big-tobacco-cool-jazz", 32, 96), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
+  bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }

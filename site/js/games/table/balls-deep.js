@@ -14,6 +14,7 @@ import { DARES } from "../../data/bplines.js";
 import { CHALLENGES, challenge, runChallenge, cpuValue, resultText, hitCup, cpuThrow, aimRack, RACK } from "../../lib/bpgames.js";
 import { tableSvg, cupsSvg, flyBall } from "../../lib/bptable.js";
 import { say, line } from "../../lib/bpcast.js";
+import { play as sound } from "../../lib/fx.js";
 
 const ROUNDS = 10;
 const CUP_SIPS = { mild: 1, spicy: 2, wild: 3 };
@@ -219,7 +220,9 @@ export default async function play(root, game) {
     show();
     const { cup, at } = hitCup(shot.x, shot.p, target.left, 0.12);
     if (cup >= 0) { glow = { side: target.side, cup }; drawCups(); }
+    sound("swipe");
     await flyBall(svg, from.side, cup >= 0 ? RACK[cup] : at, cup >= 0);
+    sound("ball"); sound(cup >= 0 ? "applause" : "awww", { delay: .25 });
     glow = null;
     if (cup < 0) {
       drawCups();

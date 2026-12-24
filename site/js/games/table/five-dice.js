@@ -13,6 +13,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { fiveStage, handName } from "../../lib/fivestage.js";
 import { preloadDice } from "../../lib/rolldice.js";
+import { play as sound } from "../../lib/fx.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -152,6 +153,7 @@ export default async function play(root, game) {
         dice = dice.map((n, i) => (held[i] && rolls ? n : (rolled.add(i), roll())));
         rolls++;
         keep(turn);
+        if (rolled.size) sound("cup");
         if (tv) {
           const which = rolled.size ? rolled : [];
           tv.say(p, party ? `${p.name}'s roll` : "Rolling", ["First roll", "Second roll", "Last roll"][rolls - 1]);

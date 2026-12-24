@@ -34,7 +34,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const tens = (n) => Math.max(0, Math.round(n / 10) * 10);
 
 /** Shared clock for the table rail's timer ring: the latest countdown's time left, and a hook timer bars report to. */
-export const clock = { left: 0, onBar: null, paused: false }; // paused: a phone paused the game (party.js)
+export const clock = { left: 0, onBar: null, onSecond: null, paused: false }; // paused: a phone paused the game (party.js)
 
 /** Countdown that calls onTick(remainingMs) and onDone(). Returns { stop, add(ms), left() }. */
 export function countdown(ms, onTick, onDone) {
@@ -74,12 +74,15 @@ export function lifecycle() {
 export function timerBar() {
   const fill = h("div");
   const bar = h("div", { class: "timer", role: "progressbar", "aria-label": "Time left" }, fill);
+  let sec = 0;
   return {
     el: bar,
     set(frac) {
       fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + "%";
       bar.classList.toggle("low", frac < 0.25);
       if (clock.onBar && bar.isConnected) clock.onBar(frac, clock.left);
+      const s = frac < 0.6 ? Math.ceil(clock.left / 1000) : 9; // a tick for each of the last five seconds
+      if (s !== sec) { sec = s; if (s > 0 && s <= 5 && bar.isConnected) clock.onSecond?.(s); }
     },
   };
 }

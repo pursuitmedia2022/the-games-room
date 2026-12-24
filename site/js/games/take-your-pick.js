@@ -11,7 +11,7 @@ import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { QUESTIONS } from "../data/questions.js";
 import { PICKS } from "../data/takeyourpick.js";
-import { KINDS, pickEl, sway, artReady, tpLoad, tpSfx } from "../lib/typ.js";
+import { KINDS, pickEl, sway, artReady, tpSfx } from "../lib/typ.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000;
 const MID = 439, SCALE = 0.93; // the middle of the space between the header and the bottom rail, and the board's size
@@ -29,7 +29,6 @@ function deal() {
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("fest");
-  tpLoad();
   const loading = artReady();
   const ui = shell(root, game);
   await intro(ui.body, game, {
@@ -194,7 +193,6 @@ export default async function play(root, game) {
   if (!life.alive) return;
   window.removeEventListener("resize", place);
   lookFelt("fest");
-  tpSfx("end");
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top);
   finish(ui.body, game, players, {
     lines: solo ? [`${right} right out of ${20 - left.size}.`] : top ? [best.length > 1 ? `A tie on ${top.toLocaleString()} points!` : `${best[0].name} wins with ${top.toLocaleString()} points.`] : ["Nobody scored this time."],

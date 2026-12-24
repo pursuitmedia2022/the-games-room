@@ -4,6 +4,7 @@
 // Concept: tools/chess/mock.src.html.
 import { h } from "./util.js";
 import { pieceSvg } from "./chesspieces.js";
+import { play } from "./fx.js";
 
 const FILES = "abcdefgh";
 const sqName = (i) => FILES[i & 7] + (8 - (i >> 3));
@@ -71,6 +72,7 @@ export function chessBoard3d({ label = "Chess board", pieceHtml = pieceSvg, flat
     const slot = pieces.get(m.from);
     const takenAt = m.ep ? m.ep : b0[m.to] ? m.to : -1;
     const victim = takenAt >= 0 ? pieces.get(takenAt) : null;
+    play(victim ? "capture" : "chess", { delay: .5 }); // as it lands
     if (victim) { pieces.delete(takenAt); victim.classList.add("gone"); setTimeout(() => victim.remove(), 1200); }
     if (slot) {
       pieces.delete(m.from); pieces.set(m.to, slot);
@@ -96,6 +98,7 @@ export function chessBoard3d({ label = "Chess board", pieceHtml = pieceSvg, flat
       if (slot) { slot.classList.remove("moving"); void slot.offsetWidth; slot.classList.add("moving"); place(slot, path[k]); }
       const cap = caps[k];
       const victim = cap != null ? pieces.get(cap) : null;
+      play(victim ? "capture" : "checker", { delay: .5 });
       if (victim) { pieces.delete(cap); setTimeout(() => { victim.classList.add("gone"); setTimeout(() => victim.remove(), 1200); }, 380); }
       await new Promise((r) => setTimeout(r, 800));
     }

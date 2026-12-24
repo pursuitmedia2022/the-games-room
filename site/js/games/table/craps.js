@@ -15,6 +15,7 @@ import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { CAST } from "../../lib/tablecast.js";
 import { pile } from "./holdem.js";
+import { play as sound } from "../../lib/fx.js";
 
 const W = 1600, H = 900;
 export const BET_MS = 15_000, THROW_MS = 12_000;
@@ -228,7 +229,7 @@ async function game_(G) {
   const addBet = (s, spot, v) => {
     if (!SPOTS.includes(spot) || !canBet(spot, G.point)) return false;
     v = Math.min(v, s.stack); if (v <= 0) return false;
-    s.stack -= v; s.bets[spot] += v; return true;
+    s.stack -= v; s.bets[spot] += v; sound("chips"); return true;
   };
   for (const [spot, z] of Object.entries(T.zones)) z.addEventListener("click", () => { if (local && G.phase === "bet" && addBet(local, spot, chip)) paint(); });
 
@@ -256,7 +257,7 @@ async function game_(G) {
   /* ---- the dice ---- */
   const throwDice = async (power = 0.7) => {
     const a = roll(), b = roll();
-    G.dice = [a, b];
+    G.dice = [a, b]; sound("cup");
     T.dice.replaceChildren();
     const land = [[560 + Math.random() * 420, 425 + Math.random() * 25], [0, 0]];
     land[1] = [land[0][0] + 80 + Math.random() * 30, land[0][1] + 18 + Math.random() * 20];
@@ -345,6 +346,7 @@ async function game_(G) {
     else say("stickman", lineOf("stickman", "roll", { n: t, w: WORD[t].charAt(0) + WORD[t].slice(1).toLowerCase() }));
     // winnings float up off the table
     G.phase = "res";
+    if ([...results.values()].some((r) => r.lines.some((l) => l.amt > 0))) sound("rake", { delay: .5 });
     const floats = [];
     for (const [s, r] of results) for (const ln of r.lines) {
       if (!ln.amt) continue;

@@ -10,6 +10,7 @@ import { chipEl } from "../../lib/cards.js";
 import { badge } from "../../lib/players.js";
 import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, FREE } from "../../lib/casino.js";
 import { SPOT, SPOTS, boardEl, colour, spotName, DEALER } from "../../lib/rboard.js";
+import { play as sound } from "../../lib/fx.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
@@ -165,7 +166,7 @@ export default async function play(root, game) {
     };
     const place = (p, id) => {
       if (!SPOT[id] || staked(p) + p.chip > p.score) return false;
-      p.bets.set(id, (p.bets.get(id) || 0) + p.chip);
+      p.bets.set(id, (p.bets.get(id) || 0) + p.chip); sound("chips");
       return true;
     };
     const draw = (onSpot) => {
@@ -216,8 +217,10 @@ export default async function play(root, game) {
         const { pid, msg } = e.detail;
         const p = table.find((x) => x.id === pid);
         if (!p || !msg || msg.t !== "bets" || p.ready) return;
+        const had = staked(p);
         p.bets = new Map();
         for (const [id, amt] of Object.entries(msg.bets || {})) if (SPOT[id] && amt > 0 && staked(p) + amt <= p.score) p.bets.set(id, Math.round(amt));
+        if (staked(p) > had) sound("chips");
         draw(null);
       };
       party.room.addEventListener("from", onLive);
@@ -243,7 +246,9 @@ export default async function play(root, game) {
     acts.replaceChildren();
     phoneWait("No more bets! Watch the wheel…");
     const n = WHEEL[Math.floor(Math.random() * 37)];
+    const hush = sound("roulette"); sound("pocket", { delay: 6.1 });
     await bowl.spin(n);
+    hush();
     if (!life.alive) return;
     history.push(n);
     hist.replaceChildren(...history.slice(-8).reverse().map((x) => h("span", { class: colour(x) }, x)));
@@ -255,6 +260,7 @@ export default async function play(root, game) {
       for (const [id, amt] of p.bets) w += SPOT[id].hit(n) ? amt * SPOT[id].pays : -amt;
       if (p.bets.size) wins.set(p.id, w);
     }
+    if ([...wins.values()].some((w) => w > 0)) sound("rake", { delay: .4 });
     const name = n === 0 ? "Zero, green" : `${n}, ${colour(n)}`;
     const big = [...wins].filter(([, w]) => w > 0).sort((x, y) => y[1] - x[1])[0];
     dealer.say(`${name}!`, big ? `${table.find((p) => p.id === big[0]).name} collects ${(big[1]).toLocaleString()} chips.` : wins.size ? "The house takes this one." : "");

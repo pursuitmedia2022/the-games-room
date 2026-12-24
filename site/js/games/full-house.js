@@ -14,7 +14,7 @@ import { bank } from "../data/questions.js";
 import { subjectMeta } from "../data/subjects.js";
 import { ballCage, ballEl, cageReady, LAND } from "../lib/ballcage.js";
 import { newCard, NUMBERS, rowsDone, cardEl, miniCard } from "../lib/fhcard.js";
-import { fhLoad, fhSfx } from "../lib/fhsfx.js";
+import { fhSfx } from "../lib/fhsfx.js";
 
 const DAB = 10, LINE = 50, SHORT_WIN = 200;
 const houseFor = (questions) => Math.max(100, 800 - questions * 10); // quicker full cards are worth more
@@ -24,7 +24,6 @@ const names = (list) => (list.length < 2 ? list.map((p) => p.name).join("") : li
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("house");
-  fhLoad();
   const loading = cageReady();
   const ui = shell(root, game);
   let mode = getPref("fh-mode", "full") === "line" ? "line" : "full";

@@ -10,6 +10,7 @@ import { drinkLobby, SAFE } from "../../lib/drinks.js";
 import { chipEl } from "../../lib/players.js";
 import { lookFelt } from "../../lib/looks.js";
 import { dkStage, fitU, flipCard } from "../../lib/dkstage.js";
+import { play as sound } from "../../lib/fx.js";
 
 const ROUNDS = 4;
 const v = (c) => (c.r === 1 ? 14 : c.r);
@@ -57,6 +58,7 @@ export default async function play(root, game) {
     const dealt = [];
     const q = h("p", { class: "bt-q" });
     const flips = [0, 1, 2, 3].map(() => flipCard());
+    sound("riffle");
     const tickets = flips.map((f, i) => h("div", { class: "bt-ticket t" + i }, h("div", { class: "bt-paper" }, h("div", { class: "bt-head" }, NAMES[i]), f,
       h("div", { class: "bt-pts" }, h("b", {}, scoring ? String(10 * (i + 1)) : String(i + 1)), scoring ? "points" : `of 4 to get off`)), h("i", { class: "bt-hole" })));
     const acts = h("div", { class: "bt-foot" });
@@ -75,7 +77,7 @@ export default async function play(root, game) {
       }
       const res = await choose(who, party ? off : acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => acts.querySelector(`[data-pid="${CSS.escape(String(p.id))}"]`)?.classList.add("in") });
       if (!life.alive) return false;
-      flips[s].open(dealt[s]);
+      flips[s].open(dealt[s]); sound("click");
       await wait(650);
       q.textContent = told(s, dealt); fitU(q, 88, 40);
       tickets[s].classList.add("done"); tickets[s].classList.remove("now");

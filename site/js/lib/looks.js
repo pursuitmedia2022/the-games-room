@@ -15,6 +15,7 @@ import { qpic } from "./qpics.js";
 import { motifSvg, pickMotif } from "./comic.js";
 import { isParty } from "./party.js";
 import { tower } from "./tower.js";
+import { play } from "./fx.js";
 
 /** Colours the felt for a game: call before its lobby. */
 export const lookFelt = (id) => tableTheme("lk-" + id);
@@ -268,8 +269,8 @@ const BUILD = {
       const row = btns.length ? h("div", { class: "tw-btns" }, btns) : null;
       col.replaceChildren(...[h("div", { class: "tw-big" }, big), h("p", { class: "tw-line" }, line), row].filter(Boolean));
     };
-    api.pour = () => { stage.classList.add("done"); return t.pour(at); };
-    api.drain = t.drain;
+    api.pour = () => { stage.classList.add("done"); play("climb", { delay: .75, vol: 1.6 }); return t.pour(at); };
+    api.drain = (n) => { play("fall"); t.drain(n); };
     api.reveal = () => api.end?.();
   },
 

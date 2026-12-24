@@ -9,7 +9,7 @@ import { BRAND, dice } from "../brand.js";
 import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
-import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
+import { fx, play as sound, soundOn as globalSound, payoutSound } from "../lib/fx.js";
 import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
@@ -56,37 +56,9 @@ const tokenSvg = (id) => (TOKEN_BY_ID[id] || TOKENS[0]).s;
 const chipCol = (p) => p.seat || COLORS[p.color % COLORS.length].c;
 const cssCol = (p) => (p.seat ? `var(${p.seat})` : chipCol(p));
 const pchipSvg = (p, id = tokenAt(p)) => playerChipSvg(chipCol(p), id);
-/* ---------- sound: little Web Audio effects, no files ---------- */
-let AC = null;
-const actx = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch { return null; } };
+/* ---------- sound (lib/samples.js) ---------- */
+const snd = (id, opts) => { if (soundOn()) sound(id, opts); };
 let soundOn = () => true;
-function tone(freqs, dur, type, vol) {
-  if (!soundOn() || !globalSound()) return;
-  const ac = actx(); if (!ac) return;
-  const t0 = ac.currentTime;
-  freqs.forEach((f, i) => {
-    const o = ac.createOscillator(), g = ac.createGain(), st = t0 + i * dur * 0.8;
-    o.type = type || "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol || 0.12, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
-    o.connect(g); g.connect(ac.destination); o.start(st); o.stop(st + dur + 0.05);
-  });
-}
-const sndTick = () => tone([1200], 0.03, "square", 0.025);
-let NOISE = null;
-function noiseHit(ac, t, dur, type, f0, f1, peak) {
-  if (!NOISE) { const n = ac.sampleRate * 2; NOISE = ac.createBuffer(1, n, ac.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
-  const s = ac.createBufferSource(); s.buffer = NOISE; s.loop = true;
-  const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t, Math.random()); s.stop(t + dur + 0.05);
-}
-function sndFanfare() {
-  if (!soundOn() || !globalSound()) return; const ac = actx(); if (!ac) return;
-  tone([392, 392, 523, 659], 0.16, "sawtooth", 0.08);
-  setTimeout(() => tone([523, 659, 784, 1046], 0.35, "triangle", 0.12), 650);
-  const t = ac.currentTime + 0.05;
-  for (let i = 0; i < 260; i++) { const at = Math.pow(Math.random(), 1.35) * 3; noiseHit(ac, t + at, 0.04 + Math.random() * 0.03, "bandpass", 900 + Math.random() * 2200, 0, 0.03 + Math.random() * 0.04); }
-}
 
 /* ---------- celebrations ---------- */
 // Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
@@ -102,7 +74,7 @@ function cheerWord(txt, ms, sub, badge) {
 }
 function congrats(cat, name) {
   curtain({ during: () => {
-    sndFanfare();
+    snd("perfect");
     cheerWord("", 2600, `${name} piece won`, `<i class="fr-cbadge" style="background:${cat.color}">${icon(cat.id, "rgba(10,10,12,.85)", cat.color)}</i>`);
     return new Promise((r) => setTimeout(r, 2200));
   } });
@@ -379,11 +351,8 @@ export default function play(root, game) {
     UI.dieSpin = (UI.dieSpin || 0) + 3;
     if (box) { box.className = "fr-dicebox"; void box.offsetWidth; box.className = "fr-dicebox go"; }
     if (die) die.style.transform = `rotateX(${r[0] - 18 + 360 * UI.dieSpin}deg) rotateY(${r[1] + 24 + 360 * (UI.dieSpin - 1)}deg)`;
-    let n = 0;
-    const tk = setInterval(() => { if (++n > 9) clearInterval(tk); else sndTick(); }, 110);
+    snd("dice");
     later(() => {
-      clearInterval(tk);
-      tone([660], 0.08, "triangle", 0.1);
       G.roll = v; G.lastDie = v;
       UI.bstate = "choose";
       saveGame();
@@ -400,14 +369,14 @@ export default function play(root, game) {
     const t = setInterval(() => {
       if (!UI.alive) { clearInterval(t); return; }
       pos = (pos + dir + NSP) % NSP; steps++;
-      placeTokens(G.turn, pos); tone([420 + steps * 40], 0.05, "sine", 0.05);
+      placeTokens(G.turn, pos); snd("step");
       if (steps >= v) { clearInterval(t); p.pos = pos; G.roll = 0; saveGame(); later(() => land(pos), 380); }
     }, 230);
   }
   function land(i) {
     const sp = SPACES[i], p = G.players[G.turn], msg = $("#fr-hubmsg");
     if (sp.t === "roll") {
-      tone([523, 784], 0.12, "triangle", 0.1);
+      snd("bonus");
       if (msg) msg.innerHTML = "<b>Roll again!</b>";
       toast(ICON.die + " Roll again!");
       if (Math.random() < 0.4) hubTalk("director", line("director", "rollAgain", { name: p.name }), null, 3400);
@@ -467,7 +436,7 @@ export default function play(root, game) {
       const secs = Math.ceil(left / 1000);
       if (secs !== last) {
         if (secs === 10 && total >= 15000 && UI.q && !UI.q.done && !cpuNow() && Math.random() < 0.6) say("usher", line("usher", "tenLeft", { name: G.players[G.turn].name }), { ms: 4000 });
-        last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { sndTick(); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
+        last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { snd("clock"); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
       }
       if (left <= 0) { stopTimer(); answer(-1); }
     }, 100);
