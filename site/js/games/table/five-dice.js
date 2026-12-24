@@ -194,5 +194,5 @@ export default async function play(root, game) {
   acts.replaceChildren();
   if (tv && !party) await new Promise((r) => { tv.button("Final scores", "", r).focus({ preventScroll: true }); window.addEventListener("gamesroom:leave", r, { once: true }); });
   else await nextOrAuto(acts, players, "Final scores", 4000);
-  finish(ui.body, game, players, { lines: players.length > 1 ? ["Thirteen turns each."] : [topSum(players[0].card) >= 63 ? "You earned the 35 point top bonus!" : `Top bonus missed: ${topSum(players[0].card)} of the 63 needed.`], onAgain: () => play(root, game) });
+  finish(ui.body, game, players, { meter: players.length > 1 ? null : { label: "Top bonus", value: topSum(players[0].card), of: 63, won: "+35" }, onAgain: () => play(root, game) });
 }

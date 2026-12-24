@@ -195,8 +195,9 @@ export function confetti() {
 /**
  * End-of-game screen for any number of players. Adds scores to the game's high score board:
  * party players go on automatically under their phone names; a solo player types a name if the score makes the board.
+ * meter = { label, value, of }: a goal shown as a filling bar (Five Dice's top bonus).
  */
-export function finish(body, game, players, { lines = [], onAgain } = {}) {
+export function finish(body, game, players, { lines = [], meter = null, onAgain } = {}) {
   const party_ = players.length > 1 || isParty(players);
   const top = Math.max(0, ...players.map((p) => p.score));
   const rec = recordScore(game.id, party_ ? top : players[0].score);
@@ -213,7 +214,20 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   const page = cashierPage(party_ ? ranked : [players[0]], { side, foot: [note, nameBox, btns] });
   page.classList.add("cs-tidy"); // messages above, controls in one row below (css/navrail.css)
   if (party_) page.append(h("div", { class: "sr" }, standings(players)));
-  if (!party_ && rec.newBest && rec.games > 1) note.classList.add("pb"), note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
+  // Kevin 2026-12-24 (plain lines looked "a bit meh"): without a bottom rail the news is one gold plaque under the score, and a
+  // solo player's name is typed straight into their row on the high score board.
+  const plain = document.body.classList.contains("nr-under");
+  const news = h("div", { class: "cs-news" });
+  const plaque = (text) => news.replaceChildren(h("div", { class: "cs-plaque" }, h("i", { "aria-hidden": "true" }, "★"), h("b", {}, text), h("i", { "aria-hidden": "true" }, "★")));
+  const place = (rank) => (rank === 1 ? "New high score" : `Number ${rank} on the board`);
+  if (!plain) note.before(news);
+  if (!plain && !party_ && rec.newBest && rec.games > 1) plaque("New personal best");
+  if (plain && !party_ && rec.newBest && rec.games > 1) note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
+  if (meter) {
+    const part = Math.min(1, meter.value / meter.of);
+    note.append(h("div", { class: "cs-meter" + (part === 1 ? " full" : "") }, h("span", {}, meter.label),
+      h("div", { class: "cs-track", "aria-hidden": "true" }, h("i", { style: { "--part": part } })), h("b", {}, part === 1 ? meter.won : `${meter.value} / ${meter.of}`)));
+  }
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
   payoutSound(page);
@@ -226,8 +240,9 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
   });
   btns.querySelector(".btn").focus({ preventScroll: true });
 
-  const show = (b, highlight) => boardBox.replaceChildren(
-    boardTable(b, { limit: 10, highlight }),
+  const limit = document.documentElement.classList.contains("lphone") ? 6 : 10;
+  const show = (b, highlight, entry) => boardBox.replaceChildren(
+    entry ? boardEntry(b, limit, entry) : boardTable(b, { limit, highlight }),
     h("p", { class: "explain small" }, b.online ? "Everyone who plays The Games Room." : "Saved on this device (offline)."));
 
   (async () => {
@@ -238,7 +253,9 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
         if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: ranked.indexOf(p) + 1, of: players.length });
       }
       if (ranked[0].score > 0 && rec.newBest) confetti();
-      if (winRes && winRes.rank && winRes.rank <= 10) note.replaceChildren(h("span", {}, "New high score"), h("b", {}, `${ranked[0].name} · #${winRes.rank} on the ${game.name} board`));
+      const placed = winRes && winRes.rank && winRes.rank <= 10;
+      if (placed && !plain) plaque(`${ranked[0].name}: ${place(winRes.rank).toLowerCase()}`);
+      if (placed && plain) note.replaceChildren(h("span", {}, "New high score"), h("b", {}, `${ranked[0].name} · #${winRes.rank} on the ${game.name} board`));
       show(last || (await getBoard(game.id)), last ? { name: ranked[0].name, score: ranked[0].score } : null);
       return;
     }
@@ -256,12 +273,39 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
       save.disabled = true;
       rememberName(name);
       const r = await submitScore(game.id, name, me.score, "solo");
+      if (!plain) { // saved: the plaque says where, and the row stays lit on the board (or is added under it)
+        nameBox.replaceChildren();
+        plaque(place(r.rank));
+        show(r, { name, score: me.score });
+        boardBox.querySelectorAll("tr").forEach((tr, i) => tr.classList.toggle("me", i === r.rank - 1)); // someone may share the name and score
+        if (r.rank > limit) boardBox.querySelector("table")?.append(h("tr", { class: "me" }, h("td", { class: "rank" }, r.rank), h("td", {}, name), h("td", {}, me.score.toLocaleString())));
+        btns.querySelector(".btn").focus({ preventScroll: true });
+        return;
+      }
       nameBox.replaceChildren(h("p", { class: "new-best" }, r.rank <= 10 ? `You're number ${r.rank} on the board!` : `Saved. You're number ${r.rank}.`));
       show(r, { name, score: me.score });
     } }, h("div", { class: "meta" }, "You made the high score board!"), h("div", { class: "name-row" }, input, save));
-    nameBox.replaceChildren(form);
+    if (plain) nameBox.replaceChildren(form);
+    else {
+      form.id = "cs-entry"; form.replaceChildren(); nameBox.replaceChildren(form); // the box and button sit in the board and belong to this form
+      input.setAttribute("form", form.id); save.setAttribute("form", form.id);
+      const rank = board.scores.filter((x) => x.score >= me.score).length + 1;
+      plaque(rank === 1 ? "New high score" : "You made the board");
+      show(board, null, { rank, score: me.score, input, save });
+    }
     input.focus({ preventScroll: true });
   })();
+}
+
+/** The high score board with the player's own row opened up at their place: rank, name box, score, and Save under it. */
+function boardEntry(board, limit, { rank, score, input, save }) {
+  const t = board.scores.length ? boardTable(board, { limit }) : h("table", { class: "scoreboard hiscores" });
+  const rows = [...t.querySelectorAll("tr")];
+  const mine = h("tr", { class: "cs-mine" }, h("td", { colspan: 3 }, h("div", { class: "cs-slot" }, h("em", {}, rank), input, h("strong", {}, score.toLocaleString())), save));
+  if (rank <= rows.length) rows[rank - 1].before(mine); else t.append(mine);
+  rows.forEach((tr, i) => { if (i >= rank - 1) tr.querySelector(".rank").textContent = i + 2; });
+  if (rows.length >= limit && rank <= limit) rows[rows.length - 1].remove(); // the last one drops off
+  return t;
 }
 
 /** Single-player shorthand used by games that track one score. */
