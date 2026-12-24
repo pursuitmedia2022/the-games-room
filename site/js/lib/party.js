@@ -118,7 +118,7 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
 /* ---------------- Collecting answers ---------------- */
 /**
  * Ask a set of remote players for an answer at the same time.
- * prompt: what the phone shows, e.g. { kind: "choice", q, options } | { kind: "tf" } | { kind: "lr", l, r } |
+ * prompt: what the phone shows (or a function of the player, when each phone should say something different), e.g. { kind: "choice", q, options } | { kind: "tf" } | { kind: "lr", l, r } |
  *         { kind: "order", items } | { kind: "number", min, max, step, value, unit } | { kind: "buttons", q, buttons: [{ id, label }] }
  * Resolves with Map(pid -> { value, left }) once everyone has answered or the time runs out.
  * opts.status: an element on the TV where "who has answered" chips are drawn.
@@ -166,7 +166,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
       if (answers.size >= remote.length) finish();
     };
     party.room.addEventListener("from", onMsg);
-    for (const p of remote) party.room.to(p.id, { t: "ask", id, ...prompt, ...(ms ? { ms } : {}) });
+    for (const p of remote) party.room.to(p.id, { t: "ask", id, ...(typeof prompt === "function" ? prompt(p) : prompt), ...(ms ? { ms } : {}) });
     if (ms) timer = countdown(ms, (l) => bar && bar.set(l / ms), finish);
     if (until) until.then(finish);
     if (!remote.length) finish();

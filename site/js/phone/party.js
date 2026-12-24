@@ -52,7 +52,7 @@ function tiles(m, ctx, { cls = "" } = {}) {
 }
 function rapid(m, ctx) {
   const inner = h("div", { class: "pk-streak" }, streak > 1 ? h("b", {}, `×${Math.min(streak, 9)}`) : h("b", {}, "GO"), h("small", {}, streak > 1 ? "streak" : ""));
-  ctx.screen(h("div", { class: "pk-rapid" }, header(m, clockRing(m, ctx, inner)), question(m), tiles(m, ctx)));
+  ctx.screen(h("div", { class: "pk-rapid" }, header(m, clockRing(m, ctx, inner)), question(m), tiles(m, ctx), m.sub ? h("p", { class: "pk-sub" }, m.sub) : null));
 }
 
 /* ---------- Last Orders: the question on a bar bill ---------- */

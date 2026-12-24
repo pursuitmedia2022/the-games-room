@@ -21,6 +21,7 @@ import { holdem } from "./phone/holdem.js";
 import { craps } from "./phone/craps.js";
 import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
+import { takeyourpick } from "./phone/takeyourpick.js";
 import { loadProfile } from "./lib/profile.js";
 import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
 
@@ -241,6 +242,8 @@ function handle(m) {
     case "fr": clearTimeout(queued); felt(true); document.body.dataset.felt = "lk-reel"; reel(m, ctx); break;
     // Full House: your bingo card (phone/fullhouse.js)
     case "fh": clearTimeout(queued); fullhouse(m, ctx); break;
+    // Take Your Pick: choose a pick, or see what you scored (phone/takeyourpick.js)
+    case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
