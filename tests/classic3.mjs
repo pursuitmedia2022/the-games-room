@@ -131,7 +131,12 @@ async function phoneTurn(ph, i) {
   if (await pad(".rfp-field").count() && await pad(".c3p-title", { hasText: "Your move" }).count()) {
     const can = pad(".rfp-field .rfp-cell"); const n = await can.count();
     for (let k = 0; k < 30 && !(await pad(".c3p-btn.gold:not([disabled])").count()); k++) {
-      if (await pad(".rfp-cell.dest").count()) { const atk = pad(".rfp-cell.dest:has(svg)"); await clickAny((await atk.count()) && Math.random() < .8 ? atk : pad(".rfp-cell.dest")); } else await can.nth(rnd(n)).click({ timeout: 500 }).catch(() => {});
+      if (await pad(".rfp-cell.dest").count()) { const atk = pad(".rfp-cell.dest:has(svg)"), dest = pad(".rfp-cell.dest");
+        // attack when it can, otherwise march up the screen: two players wandering at random never finish in time
+        if ((await atk.count()) && Math.random() < .8) await clickAny(atk);
+        else if (Math.random() < .75) await dest.first().click({ timeout: 500 }).catch(() => {});
+        else await clickAny(dest);
+      } else await can.nth(rnd(n)).click({ timeout: 500 }).catch(() => {});
     }
     await snap("rfmove");
     return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});

@@ -1,5 +1,6 @@
 // Card table phone controls (Casino, Classic and Drinking hubs): chips you drag, cards you hold, flick and squeeze.
 // Same shape as party.js: control(m, ctx). The hub's green felt sits behind these screens.
+import { SPRITE, THEMES, crop, theme } from "../lib/slotart.js";
 import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
@@ -264,6 +265,7 @@ export function reveal(m, ctx) {
 
 
 /* ---------- Checkers: drag your piece on the board ---------- */
+const CROWN = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 28 l-3 -16 l9 7 l5 -11 l5 11 l9 -7 l-3 16 z" fill="none" stroke="#f6dc9c" stroke-width="2.6" stroke-linejoin="round"/></svg>'; // as on the TV
 function checkers(m, ctx) {
   felt(true);
   const files = "abcdefgh";
@@ -281,7 +283,8 @@ function checkers(m, ctx) {
       return h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${hops.includes(i) ? " hop" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}`,
         "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) },
         k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
-        p ? h("span", { class: `ck-pc ${p.toLowerCase()}` }, p === "R" || p === "B" ? "♛" : "") : null);
+        k >= 56 ? h("span", { class: "ck-coord file" }, files[i & 7]) : null,
+        p ? h("span", { class: `ck-pc ${p.toLowerCase()}`, html: p === "R" || p === "B" ? CROWN : null }) : null);
     }));
   };
   board.addEventListener("pointerdown", (e) => {
@@ -312,7 +315,8 @@ function checkers(m, ctx) {
   board.addEventListener("pointerup", (e) => end(e, true));
   board.addEventListener("pointercancel", (e) => end(e, false));
   paint();
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), board, note("Drag a piece to a glowing square, or tap it and then the square.")));
+  const plate = h("div", { class: "ck-plate" }, h("span", { class: "ck-me" }, ctx.chip()), h("i", { class: "kd-mini " + (m.flip ? "b" : "r") }), h("b", {}, m.q));
+  ctx.screen(topBar(m, ctx), h("div", { class: "ck-phone" }, plate, board, note("Drag a piece to a glowing square, or tap it and then the square.")));
 }
 
 /* ---------- Five Dice: shake the cup, keep dice, score on the sheet ---------- */
@@ -358,21 +362,28 @@ function shake(fn) {
   shakeOff = off; setTimeout(off, 60_000);
 }
 
-/* ---------- Slots: drop a coin in, pull the lever ---------- */
+/* ---------- Slots: the very cabinet that is on the TV, with your stake under it and a lever to pull ---------- */
 function slots(m, ctx) {
   felt(true);
   const stakes = m.buttons.map((b) => Number(b.id)).filter((v) => v > 0);
   let at = Math.min(1, stakes.length - 1), done = false;
+  const t = theme(m.theme) || THEMES[0], classic = t.shape === "classic";
+  if (!document.getElementById("sl-sprite")) document.body.insertAdjacentHTML("beforeend", SPRITE.replace("<svg ", '<svg id="sl-sprite" '));
+  const cab = h("div", { class: "pk-cab" });
+  const paint = (spin) => {
+    const s = crop(t, { id: "ph", grid: m.grid, credit: m.credit, bet: stakes[at].toLocaleString(), won: "0", jpv: m.jpv, spin: spin ? [0, 1, 2, 3, 4] : null }, classic ? 0 : 232, classic ? 600 : 736);
+    cab.innerHTML = classic ? s.replace(/viewBox="0 0 470 /, 'viewBox="26 0 368 ') : s; // Old Silver's own lever is swapped for the one you can pull
+    stakeEl.textContent = stakes[at].toLocaleString();
+    less.disabled = at === 0; more.disabled = at === stakes.length - 1;
+  };
+  const step = (d) => { const n = Math.max(0, Math.min(stakes.length - 1, at + d)); if (done || n === at) return; at = n; feel.tick(); paint(); };
   const stakeEl = h("b", {});
-  const coin = h("button", { type: "button", class: "pk-coinslot", "aria-label": "Change your stake" }, h("i"), h("span", {}, "Tap the slot to change stake"));
-  const paint = () => { stakeEl.textContent = stakes[at].toLocaleString(); };
-  coin.onclick = () => { if (done) return; at = (at + 1) % stakes.length; feel.tick(); coin.classList.remove("drop"); void coin.offsetWidth; coin.classList.add("drop"); paint(); };
-  const reels = h("div", { class: "pk-sreels" }, ["7", "★", "♦"].map((s) => h("div", { class: "r" }, h("div", { class: "strip" }, [s, "♣", "7", "★", "♦", s].map((x) => h("span", {}, x))))));
+  const less = h("button", { type: "button", "aria-label": "Smaller stake", onclick: () => step(-1) }, "−"), more = h("button", { type: "button", "aria-label": "Bigger stake", onclick: () => step(1) }, "+");
   const knob = h("div", { class: "pk-knob-ball", role: "button", tabindex: 0, "aria-label": "Pull the lever" });
-  const lever = h("div", { class: "pk-lever" }, h("i", { class: "rod" }), knob);
+  const lever = h("div", { class: "pk-lever" }, h("i", { class: "base" }), h("i", { class: "rod" }), knob);
   const pull = () => {
     if (done) return; done = true;
-    feel.thunk(); reels.classList.add("spin");
+    feel.thunk(); paint(true); cab.classList.add("spin");
     knob.style.transition = "transform .45s cubic-bezier(.3,1.6,.5,1)"; knob.style.transform = "";
     setTimeout(() => ctx.answer(m.id, String(stakes[at])), 600);
   };
@@ -385,8 +396,9 @@ function slots(m, ctx) {
   });
   knob.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pull(); });
   paint();
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), note(m.text),
-    h("div", { class: "pk-machine-row" }, h("div", { class: "pk-machine" }, h("div", { class: "pk-mtop" }, "SLOTS"), reels, h("div", { class: "pk-stake" }, h("small", {}, "Stake"), stakeEl), coin), lever),
+  ctx.screen(topBar(m, ctx), h("div", { class: "pk-slots", style: { "--a": t.accent } }, h("div", { class: "pk-kicker" }, t.name),
+    h("div", { class: "pk-machine-row" }, cab, lever),
+    h("div", { class: "pk-bet" }, less, h("span", {}, h("small", {}, "Bet"), stakeEl), more),
     note("Pull the red ball all the way down and let go.")));
 }
 

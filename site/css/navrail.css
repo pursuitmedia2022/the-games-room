@@ -9,6 +9,10 @@ body:not(.has-navrail) .nr-top, body:not(.has-navrail) .nr-bot { display: none; 
 /* Top: a dark felt fade into the table, no line (Kevin). */
 .nr-top { top: 0; height: calc(var(--nr-top) * 1.6);
   background: linear-gradient(180deg, rgba(4,22,13,.96) 0%, rgba(4,22,13,.9) 45%, rgba(4,22,13,.55) 68%, rgba(4,22,13,0) 100%); }
+/* In a game: a light, even shade of the game's own felt instead of the near-solid green (Kevin 2026-12-24: the fade was too strong). */
+body.ingame .nr-top { background: linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.33) 25%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.08) 75%, rgba(0,0,0,0) 100%); }
+/* Odd One Out's mustard needs a touch more for the gold dice and totals to read. */
+body.ingame[data-felt="lk-odd"] .nr-top { background: linear-gradient(180deg, rgba(20,9,0,.62) 0%, rgba(20,9,0,.52) 25%, rgba(20,9,0,.3) 50%, rgba(20,9,0,.11) 75%, rgba(20,9,0,0) 100%); }
 /* Bottom: opaque felt a shade darker than the table, gold felt line along the top edge (+ the plaque bump on menus). */
 .nr-bot { bottom: 0; height: calc(var(--nr-bot) + var(--nr-cap));
   background: linear-gradient(rgba(0,0,0,var(--nr-dim)), rgba(0,0,0,var(--nr-dim))), var(--felt-noise), #0b3a24; }
@@ -220,3 +224,68 @@ main .mo-acts .tg-btn:not(.cap-acts *) { padding: .85em 1em; letter-spacing: .12
 .btn-row:has(.lobby-restart):has(.lobby-howto) .lobby-start { padding-left: 1.7em; padding-right: 1.7em; letter-spacing: .26em; flex: 0 1 auto; min-width: 0; }
 .btn-row:has(.lobby-restart):has(.lobby-howto) > * { flex-shrink: 0; }
 .btn-row:has(.lobby-restart):has(.lobby-howto) > .lobby-start { flex-shrink: 1; }
+
+/* Kevin 2026-12-24 ("a mess"): the end page in every game without a bottom rail (board, card and drinking games, and
+   sideways phones). Everything is centred under the score, the buttons in one row, one height, one style. */
+body:not(.nr-under) .cs-tidy { --cs-h: 56px; --cs-font: 700 15px/1 "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%; margin-top: 0; }
+body:not(.nr-under) .cs-tidy .cs-foot > div:not([class]), body:not(.nr-under) .cs-tidy .cs-foot .name-form { display: contents; }
+body:not(.nr-under) .cs-tidy .cs-note { flex: 0 0 100%; max-width: none; margin: 0; text-align: center; }
+body:not(.nr-under) .cs-tidy .cs-note { order: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin-bottom: 20px; } body:not(.nr-under) .cs-tidy .cs-note:empty { display: none; }
+body:not(.nr-under) .cs-tidy .cs-note :is(span, b) { flex: 0 0 100%; }
+body:not(.nr-under) .cs-tidy .cs-note p { font: 600 17px/1.3 "Open Sans", sans-serif; color: rgba(240,217,168,.8); }
+body:not(.nr-under) .cs-tidy .cs-btns { order: 4; gap: 14px; margin: 0; }
+body:not(.nr-under) .cs-tidy .cs-foot .btn { box-sizing: border-box; flex: none; height: var(--cs-h); margin: 0; padding: 0 2em; display: inline-flex; align-items: center; justify-content: center; font: var(--cs-font); letter-spacing: .26em; white-space: nowrap; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none !important; color: #e2c07f !important; filter: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again { width: var(--cs-h); padding: 0; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again svg { width: 48%; height: 48%; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again::after { display: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn:is(:hover, :focus-visible) { transform: none; background: rgba(226,192,127,.16) !important; border-color: #f6e3b2 !important; color: #f6e3b2 !important; outline: none; }
+/* Kevin 2026-12-24 ("a bit meh"): the score is the big number, the news is one gold foil plaque with cut corners, a goal is a
+   filling bar, and the name box is the player's own row on the high score board. */
+body:not(.nr-under) .cs-tidy .cs-foot { gap: 0 14px; }
+body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap { gap: 6px; } body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap span { font-size: 1em; }
+body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap em { font: 800 calc(92px * var(--k) + 8px)/1 "Open Sans", sans-serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff3cf 0%, #f0cf86 45%, #b98a3c 54%, #ecca80 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+body:not(.nr-under) .cs-tidy .cs-news { flex: 0 0 100%; order: 0; display: flex; justify-content: center; } body:not(.nr-under) .cs-tidy .cs-news:empty { display: none; }
+body:not(.nr-under) .cs-tidy .cs-plaque { --c: 11px; position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; height: 54px; padding: 0 34px; margin-bottom: 20px; box-sizing: border-box; color: #2b1903;
+  background: linear-gradient(180deg, #fff0c4 0%, #ebc877 42%, #c9983f 58%, #e8c574 100%); font: 800 20px/1 "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+  -webkit-mask: radial-gradient(circle var(--c) at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  mask: radial-gradient(circle var(--c) at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  animation: cs-stamp .55s cubic-bezier(.25,1.6,.45,1) both; }
+body:not(.nr-under) .cs-tidy .cs-plaque :is(i, b) { position: relative; z-index: 1; } .cs-plaque i { font-style: normal; font-size: .9em; } body:not(.nr-under) .cs-tidy .cs-plaque b { font: inherit; margin-right: -.16em; }
+body:not(.nr-under) .cs-tidy .cs-plaque::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(105deg, transparent, rgba(255,255,255,.5), transparent); transform: translateX(-120%); animation: cs-glint 4.2s .9s ease-in-out infinite; }
+@keyframes cs-stamp { from { transform: scale(0) rotate(-5deg); } }
+@keyframes cs-glint { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(320%); } }
+body:not(.nr-under) .cs-tidy .cs-foot .cs-note:not(:empty) { margin: 0 0 24px; }
+body:not(.nr-under) .cs-tidy .cs-meter { flex: 0 0 100%; display: flex; justify-content: center; align-items: center; gap: 18px; color: #e2c07f; font: 700 15px/1 "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-meter span { flex: none; font: 700 14px/1 "Open Sans", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #e2c07f; } body:not(.nr-under) .cs-tidy .cs-meter b { flex: none; font: 700 18px/1 "Open Sans", sans-serif; color: #f6e3b2; font-variant-numeric: tabular-nums; }
+body:not(.nr-under) .cs-tidy .cs-track { width: 240px; height: 12px; border-radius: 99px; background: rgba(0,0,0,.38); box-shadow: inset 0 0 0 1.5px rgba(212,176,122,.55); overflow: hidden; }
+body:not(.nr-under) .cs-tidy .cs-track i { display: block; width: calc(100% * var(--part)); height: 100%; border-radius: 99px; background: linear-gradient(180deg, #ffeeb9, #d9a94e); animation: cs-fill 1.1s 3.6s cubic-bezier(.3,.8,.3,1) both; } @keyframes cs-fill { from { width: 0; } }
+body:not(.nr-under) .cs-tidy .cs-mine td { padding: 8px 0; border: 0; } body:not(.nr-under) .cs-tidy .hiscores .cs-mine td { text-align: left; }
+body:not(.nr-under) .cs-tidy .cs-mine td { display: table-cell; } body:not(.nr-under) .cs-tidy .cs-slot { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 58px; padding: 0 14px; border: 2px solid #ecca80; border-radius: 14px; background: linear-gradient(180deg, rgba(246,226,170,.26), rgba(201,160,88,.14)); animation: cs-lit 2.2s ease-in-out infinite; }
+@keyframes cs-lit { 50% { box-shadow: 0 0 22px rgba(255,214,130,.5); } }
+body:not(.nr-under) .cs-tidy .cs-slot em, body:not(.nr-under) .cs-tidy .cs-slot strong { flex: none; font: 800 20px/1 "Open Sans", sans-serif; color: #ffe3a0; font-variant-numeric: tabular-nums; }
+body:not(.nr-under) .cs-tidy .cs-slot .name-input { flex: 1; min-width: 0; width: 0; height: 40px; box-sizing: border-box; margin: 0; padding: 0 4px; border: 0; border-bottom: 2px solid rgba(255,227,160,.55); border-radius: 0; background: none; box-shadow: none; color: #fff; font: 700 20px/1 "Open Sans", sans-serif; text-align: left; } body:not(.nr-under) .cs-tidy .cs-slot .name-input:focus { outline: none; border-bottom-color: #ffe3a0; }
+body:not(.nr-under) .cs-tidy .cs-mine .btn { box-sizing: border-box; width: 100%; height: 50px; margin: 10px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; font: var(--cs-font); letter-spacing: .26em; white-space: nowrap; }
+body:not(.nr-under) .cs-tidy .hiscores tr.me td { color: #ffe3a0; font-weight: 800; background: rgba(246,226,170,.14); }
+@media (min-width: 761px) { /* centred between the header and the bottom edge, whatever box the game draws in */
+  body:not(.nr-under) .cs-tidy.has-side { position: fixed; inset: var(--nr-top) 0 0; box-sizing: border-box; align-content: center; padding: 0 0 3vh; overflow-y: auto; }
+  body.nr-side .cs-tidy.has-side { top: 0; padding: 0; }
+}
+@media (min-width: 1900px) { body:not(.nr-under) .cs-tidy { --cs-h: 64px; --cs-font: 700 18px/1 "Open Sans", sans-serif; } }
+@media (max-height: 520px) { /* sideways phones: the same page, everything on one short screen */
+  body:not(.nr-under) .cs-tidy.has-side { --k: .33 !important; position: fixed; inset: 0; box-sizing: border-box; padding: 0; display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; align-items: start; justify-items: center; gap: 7px 0; overflow-y: auto; }
+  body:not(.nr-under) .cs-tidy > :is(.cs-head, .cs-mid, .cs-foot) { grid-column: 1; }
+  body:not(.nr-under) .cs-tidy > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; box-sizing: border-box; width: 27vw; margin-right: 3.5vw; padding-left: 18px; border-left: 1px solid rgba(212,176,122,.35); }
+  body:not(.nr-under) .cs-tidy .cs-side :is(td, th) { font-size: 13px; padding-top: 3px; padding-bottom: 3px; } body:not(.nr-under) .cs-tidy .cs-side .cs-lbl { font-size: 11px; margin-bottom: 6px; } body:not(.nr-under) .cs-tidy .cs-side .explain { font-size: 11px; margin: 6px 0 0; }
+  body:not(.nr-under) .cs-tidy .cs-head { gap: 8px; } body:not(.nr-under) .cs-tidy .cs-word { font-size: 26px; } body:not(.nr-under) .cs-tidy .cs-rule { width: 54vw; }
+  body:not(.nr-under) .cs-tidy .cs-cap { gap: 5px; font-size: 11px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 9px; }
+  body:not(.nr-under) .cs-tidy { --cs-h: 38px; --cs-font: 700 11px/1 "Open Sans", sans-serif; }
+  body:not(.nr-under) .cs-tidy .cs-foot { gap: 8px; } body:not(.nr-under) .cs-tidy .cs-btns { gap: 8px; }
+  body:not(.nr-under) .cs-tidy .cs-foot .btn { letter-spacing: .16em; padding: 0 1.5em; }
+  body:not(.nr-under) .cs-tidy .cs-note { margin-bottom: 4px; gap: 3px 18px; } body:not(.nr-under) .cs-tidy .cs-note span { font-size: 10px; }  body:not(.nr-under) .cs-tidy .cs-note b { font-size: 15px; } body:not(.nr-under) .cs-tidy .cs-note p { font-size: 13px; }
+ body:not(.nr-under) .cs-tidy .cs-foot .cs-note:not(:empty) { margin-bottom: 9px; } body:not(.nr-under) .cs-tidy .cs-plaque { --c: 7px; height: 30px; padding: 0 20px; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  body:not(.nr-under) .cs-tidy .cs-meter { gap: 10px; } body:not(.nr-under) .cs-tidy .cs-meter span { font-size: 10px; } body:not(.nr-under) .cs-tidy .cs-meter b { font-size: 13px; } body:not(.nr-under) .cs-tidy .cs-track { width: 130px; height: 8px; }
+  body:not(.nr-under) .cs-tidy .cs-slot { height: 38px; padding: 0 10px; gap: 8px; border-radius: 10px; } body:not(.nr-under) .cs-tidy .cs-slot :is(em, strong) { font-size: 14px; } body:not(.nr-under) .cs-tidy .cs-slot .name-input { height: 28px; font-size: 16px; } body:not(.nr-under) .cs-tidy .cs-mine .btn { height: 32px; margin-top: 6px; } body:not(.nr-under) .cs-tidy .cs-mine td { padding: 4px 0; }
+  body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap { gap: 2px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 7px; }
+}
+/* the end page's fixed parts belong to the screen: a panel's leftover entrance move would trap them inside its own box */
+.panel:has(> .cashier) { animation: none; transform: none; }

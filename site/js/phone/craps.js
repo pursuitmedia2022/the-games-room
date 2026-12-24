@@ -1,5 +1,5 @@
 // CRAPS on the phone (Kevin 2026-12-13, concepts craps-phone):
-//  - Betting: pick a chip, tap a bet row (Pass, Don't Pass, Field) or a number to place it. Done locks you in.
+//  - Betting: the TV's table from above. Pick a chip, tap Pass Line, Don't Pass, Field or a number. Done locks you in.
 //  - Shooter: flick the dice up off the top of the phone (or tap Throw). Faster flick, harder throw.
 //  - Result: what each of your bets did, with a buzz on a win. The TV does the big moment.
 // The TV sends { t: "cr", step: "bet" | "throw" | "wait" | "res" } (games/table/craps.js); we answer
@@ -18,7 +18,7 @@ export function craps(m, ctx) {
   if (m.step === "res") return result(m, ctx);
   if (m.step === "throw") return shooter(m, ctx);
   if (m.step === "bet") return betting(m, ctx);
-  ctx.screen(h("div", { class: "cr-p" }, h("div", { class: "cr-ttl" }, "CRAPS"), h("div", { class: "cr-sub" }, `Chips ${fmt(m.stack)} · on table ${fmt(onTable(m.bets))}`),
+  ctx.screen(h("div", { class: "cr-p" }, purse(m), layout(m, null),
     h("p", { class: "cr-note" }, m.me ? "Bets are closing. Get ready to throw!" : `${m.shooter} has the dice. Watch the TV.`)));
 }
 const onTable = (b) => Object.values(b || {}).reduce((t, v) => t + (v || 0), 0);
@@ -31,29 +31,30 @@ function clock(ms) {
   return bar;
 }
 
-function betting(m, ctx) {
+const purse = (m) => h("div", { class: "cr-purse" }, h("span", {}, h("small", {}, "Chips"), h("b", {}, fmt(m.stack))), h("span", {}, h("small", {}, "On the table"), h("b", {}, fmt(onTable(m.bets)))));
+/** The table from the TV, seen from above: numbers, FIELD, DON'T PASS, PASS LINE, the puck and your chips.
+ *  add(spot) puts a chip down; null = just looking. */
+function layout(m, add) {
   const line = !!m.point; // line bets are locked once there's a point
+  const chips = (spot) => { const v = (m.bets || {})[spot]; return v ? h("i", { class: "cr-pch" }, chipEl([...CHIPS].reverse().find((c) => c <= v) || CHIPS[0]), h("em", {}, fmt(v))) : null; };
+  const row = (spot, name, sub, cls) => h("button", { type: "button", class: "cr-row " + cls, disabled: !add || (cls !== "f" && line) ? true : null, onclick: () => add(spot) }, h("span", {}, h("b", {}, name), sub ? h("small", {}, sub) : null), spot === "dp" && !line ? puck(false) : null, chips(spot));
+  const puck = (on) => h("i", { class: "cr-ppuck" + (on ? " on" : "") }, on ? "ON" : "OFF");
+  return h("div", { class: "cr-ptbl" + (add ? "" : " look") },
+    h("div", { class: "cr-numsp" }, NUMS.map((n) => h("button", { type: "button", "aria-label": `Place ${n}`, disabled: add ? null : true, onclick: () => add(String(n)) }, h("b", {}, String(n)), m.point === n ? puck(true) : null, chips(n)))),
+    row("field", "FIELD", "2 3 4 9 10 11 12", "f"),
+    row("dp", "DON'T PASS", line ? "Locked in" : "Shooter loses", "d"),
+    row("pass", "PASS LINE", line ? "Locked in" : "Shooter wins", "p"));
+}
+
+function betting(m, ctx) {
   const send = (o) => { feel.tap ? feel.tap() : null; ctx.send({ t: "crb", id: m.id, ...o }); };
-  const row = (spot, name, sub) => {
-    const v = (m.bets || {})[spot] || 0;
-    return h("button", { type: "button", class: "cr-row", disabled: (spot === "pass" || spot === "dp") && line ? true : null, onclick: () => send({ op: "add", spot, v: chip }) },
-      h("span", {}, h("b", {}, name), h("small", {}, sub)), v ? h("span", { class: "amt" }, fmt(v)) : null);
-  };
   const rack = h("div", { class: "cr-prack", role: "group", "aria-label": "Chip" });
   const paintRack = () => rack.replaceChildren(...CHIPS.map((v) => { const b = h("button", { type: "button", class: v === chip ? "sel" : "", "aria-label": `${v} chip`, "aria-pressed": String(v === chip), onclick: () => { chip = v; paintRack(); } }); b.append(chipEl(v)); return b; }));
   paintRack();
-  ctx.screen(h("div", { class: "cr-p" }, h("div", { class: "cr-ttl" }, "CRAPS"),
-    h("div", { class: "cr-sub" }, `Chips ${fmt(m.stack)} · on table ${fmt(onTable(m.bets))}`),
-    h("div", { class: "cr-sub" }, m.point ? `Point is ${m.point}` : "Coming out"),
-    clock(m.ms),
-    row("pass", "PASS", line ? "Locked in until the point or a 7" : "Shooter wins"),
-    row("dp", "DON'T PASS", line ? "Locked in until the point or a 7" : "Shooter loses"),
-    row("field", "FIELD", "One roll · 2 3 4 9 10 11 12"),
-    h("div", { class: "cr-sub" }, "Place a number"),
-    h("div", { class: "cr-numsp" }, NUMS.map((n) => { const v = (m.bets || {})[n] || 0; return h("button", { type: "button", "aria-label": `Place ${n}`, onclick: () => send({ op: "add", spot: String(n), v: chip }) }, String(n), v ? h("i", {}, fmt(v)) : null); })),
+  ctx.screen(clock(m.ms), h("div", { class: "cr-p" }, purse(m), layout(m, (spot) => send({ op: "add", spot, v: chip })),
     rack,
-    h("button", { type: "button", class: "cr-pbtn", onclick: () => send({ op: "clear" }) }, "Clear"),
-    h("button", { type: "button", class: "cr-pbtn on", onclick: () => send({ op: "done" }) }, "Done")));
+    h("div", { class: "cr-pbtns" }, h("button", { type: "button", class: "cr-pbtn", onclick: () => send({ op: "clear" }) }, "Clear"),
+      h("button", { type: "button", class: "cr-pbtn on", onclick: () => send({ op: "done" }) }, "Done"))));
 }
 
 function shooter(m, ctx) {
@@ -68,20 +69,16 @@ function shooter(m, ctx) {
     const dy = y0 - e.clientY, dt = Math.max(16, performance.now() - t0);
     if (dy > 40) go(Math.max(0.3, Math.min(1, dy / dt / 2)));
   });
-  ctx.screen(h("div", { class: "cr-p" }, h("div", { class: "cr-ttl" }, "CRAPS"), h("div", { class: "cr-sub" }, "You're the shooter"),
-    h("div", { class: "cr-big" }, m.point ? `Point is ${m.point}` : "Coming out"),
-    dice, h("div", { class: "cr-flick", "aria-hidden": "true" }, "↑"),
+  ctx.screen(clock(m.ms), h("div", { class: "cr-p" }, h("div", { class: "cr-sub" }, "You're the shooter"),
+    h("div", { class: "cr-ptbl dice" }, h("div", { class: "cr-flick", "aria-hidden": "true" }, "↑"), dice, h("div", { class: "cr-big" }, m.point ? `Point is ${m.point}` : "Coming out")),
     h("p", { class: "cr-note" }, "Flick the dice up to throw. Faster flick, harder throw."),
-    clock(m.ms),
     h("button", { type: "button", class: "cr-pbtn on", onclick: () => go(0.7) }, "Throw")));
 }
 
 function result(m, ctx) {
   if (m.net > 0) feel.good(); else if (m.net < 0) feel.thunk();
-  ctx.screen(h("div", { class: "cr-p" }, h("div", { class: "cr-ttl" }, "CRAPS"),
-    h("div", { class: "cr-pdice" }, (m.dice || []).map((n) => dieEl(n))),
-    h("div", { class: "cr-big" }, m.word || ""),
-    ...(m.lines || []).map((l) => h("div", { class: "cr-row" }, h("span", {}, h("b", {}, `${l.name.toUpperCase()} ${l.amt > 0 ? "+" + fmt(l.amt) : l.amt < 0 ? "−" + fmt(-l.amt) : "push"}`), h("small", {}, l.why)))),
+  ctx.screen(h("div", { class: "cr-p" }, h("div", { class: "cr-ptbl dice" }, h("div", { class: "cr-pdice" }, (m.dice || []).map((n) => dieEl(n))), h("div", { class: "cr-big" }, m.word || "")),
+    ...(m.lines || []).map((l) => h("div", { class: "cr-line" }, h("span", {}, h("b", {}, `${l.name.toUpperCase()} ${l.amt > 0 ? "+" + fmt(l.amt) : l.amt < 0 ? "−" + fmt(-l.amt) : "push"}`), h("small", {}, l.why)))),
     m.lines && m.lines.length ? h("div", { class: "cr-big" }, m.net > 0 ? `+${fmt(m.net)}` : m.net < 0 ? `−${fmt(-m.net)}` : "±0") : null,
     h("p", { class: "cr-note" }, m.text || ""),
     h("div", { class: "cr-sub" }, `Chips ${fmt(m.stack)}`)));

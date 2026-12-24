@@ -47,6 +47,6 @@ export function bpthrow(m, ctx) {
     tap: () => {},
   });
   aim.mark(null, null);
-  ctx.screen(h("div", { class: "bp-ph" }, head("Your throw", m.team ? `At ${m.team}'s cups` : ""), aim.el, zone,
+  ctx.screen(h("div", { class: "bp-ph" }, head("Your throw", m.team ? `At ${m.team}'s cups` : ""), h("div", { class: "bp-ptable" }, aim.el), zone,
     h("div", { class: "pk-backups" }, h("button", { type: "button", class: "pk-pill bp-tap", onclick: () => send((Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 0.6) }, "Just chuck it"))));
 }

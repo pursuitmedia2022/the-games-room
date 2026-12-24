@@ -80,7 +80,7 @@ function place(m, ctx) {
     cur = rc; b.chip("me", rc[0], rc[1], me);
     where.textContent = label(...rc); where.style.setProperty("--sw", css(...rc));
     lockBtn.disabled = false;
-    if (prev) lockBtn.textContent = rc[0] === prev[0] && rc[1] === prev[1] ? "Keep it · ×2" : "Move here";
+    if (prev) { const same = rc[0] === prev[0] && rc[1] === prev[1]; lockBtn.disabled = same; keepBtn.classList.toggle("gold", same); keepBtn.classList.toggle("line", !same); }
   };
   if (cur) show(cur);
   const touch = (e) => {

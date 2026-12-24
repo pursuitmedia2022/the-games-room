@@ -18,7 +18,9 @@ button.tp-pk { cursor: pointer; } button.tp-pk:disabled { cursor: default; }
 /* the board */
 .tp-board { position: absolute; left: 0; top: 114px; width: 1310px; height: 650px; transform: scale(.93); } .tp-board[hidden] { display: none; }
 body.ingame main .tp-title { position: absolute; left: 60px; right: 60px; top: 0; height: 58px; margin: 0; text-align: center; font: 800 44px/54px "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(50,10,70,.6); }
-.tp-flags { position: absolute; left: 50px; top: 80px; width: 1220px; } .tp-flags canvas { display: block; width: 100%; height: auto; }
+.tp-rig { position: relative; } .tp-rig :is(canvas, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* the picture has some room all round, so its shadows fade out instead of stopping */
+.tp-flags { position: absolute; left: 0.8px; top: 30.8px; } .tp-flags .tp-rig { width: 1318.4px; height: 678.9px; }
 .tp-kind { position: absolute; top: 174px; width: 210px; text-align: center; font: 800 21px/1.2 "Open Sans", sans-serif; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.4); } .tp-kind.long { font-size: 17px; line-height: 25px; }
 .tp-board .tp-pk { position: absolute; transition: transform .18s cubic-bezier(.3,1.7,.5,1), filter .18s; }
 .tp-board .tp-pk.hit, .tp-board .tp-pk:is(:hover, :focus-visible):not(:disabled):is(button) { transform: scale(1.16) rotate(-5deg); filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 5px #fff); z-index: 1; }
@@ -28,7 +30,7 @@ body.ingame main .tp-title { position: absolute; left: 60px; right: 60px; top: 0
 
 /* the question */
 .tp-ask { position: absolute; inset: 0; pointer-events: none; clip-path: inset(70px -400px 0 -400px); }
-.tp-banner { position: absolute; left: 660px; top: 158.5px; width: 570px; } .tp-banner canvas { display: block; width: 100%; height: auto; }
+.tp-banner { position: absolute; left: 624.4px; top: 122.9px; } .tp-banner .tp-rig { width: 641.2px; height: 632.3px; }
 .tp-pk.big { --w: 365px; position: absolute; left: 762.5px; top: 292.5px; transform: rotate(-6deg); animation: tp-hang 4s ease-in-out .9s infinite; } @keyframes tp-hang { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-3.4deg); } }
 .tp-text { position: absolute; left: 100px; top: 82px; width: 500px; height: 714px; display: flex; flex-direction: column; justify-content: center; opacity: 0; } .tp-text.on { opacity: 1; animation: tp-in .38s cubic-bezier(.2,.8,.3,1); }
 @keyframes tp-in { from { opacity: 0; transform: translateX(-50px); } }

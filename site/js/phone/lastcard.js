@@ -65,6 +65,8 @@ function hand(m, ctx) {
     b.innerHTML = cardHTML(c, w);
     return b;
   });
+  // the waiting and pick-a-colour screens keep the table's colour too (skins.js puts the felt back on)
+  document.body.style.setProperty("--lc1", COL[m.colour][0] + "55"); document.body.style.setProperty("--lc2", dark(COL[m.colour][0]));
   const tint = h("div", { class: "lc-ptint", style: { background: `radial-gradient(circle at 50% 30%, ${COL[m.colour][0]}55 0, ${dark(COL[m.colour][0])} 60%, #071a11 100%)` } });
   ctx.screen(h("div", { class: "lc-p comic" + (land ? " land" : ""), style: { "--k": k } }, tint, bar,
     h("div", { class: "lc-ptop" }, status, others),

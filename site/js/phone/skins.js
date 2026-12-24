@@ -1,0 +1,32 @@
+// Which felt each game wears on the phone, so every phone screen (the logo while the curtain opens, waiting, right or
+// wrong, the final score) stays in the same colours as that game on the TV. The TV stamps every message with the game
+// it is playing (`g`, lib/party.js). Games that aren't listed play on the green felt on both screens.
+// The colours themselves live in the css: body.phone.on-felt[data-felt="..."].
+import { felt } from "./table.js";
+
+const FELT = {
+  timeline: "lk-time", "one-take": "lk-onetake", "lie-detector": "lk-lie", "double-bill": "lk-bill", "odd-one-out": "lk-odd",
+  "close-call": "lk-close", "the-ladder": "lk-ladder", "full-house": "lk-house", "take-your-pick": "lk-fest",
+  "five-dice": "lk-dice", wordsmith: "lk-words", "final-reel": "lk-reel", phony: "phony", motive: "wine", outrank: "slate",
+  capitalism: "money", "inside-job": "mob", broadside: "navy", "last-card": "comic",
+  "kings-cup": "lk-kings", "ride-the-bus": "lk-bus", "truth-or-sip": "lk-truth", "most-likely-to": "lk-likely",
+  "never-have-i-ever": "lk-never", "last-orders": "lk-orders",
+};
+let game = null; // null until the TV says (an older TV page never does, and then each screen picks its own felt as before)
+
+/** Note the game a message belongs to. "" = the TV is on its menus. */
+export function setGame(m) {
+  const g = m.t === "nav" ? (m.v === "tv" && m.game) || "" : m.t === "lobby" ? "" : m.g;
+  if (g === undefined || g === game) return;
+  game = g;
+  document.body.dataset.game = g;
+  felt(false);
+  wearFelt();
+}
+/** Put the game's felt back on: a screen may have taken it off while it was being built. */
+export function wearFelt() {
+  const f = game && FELT[game];
+  if (!f) return;
+  document.body.classList.add("on-felt");
+  document.body.dataset.felt = f;
+}

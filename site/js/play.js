@@ -23,6 +23,8 @@ import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { loadProfile } from "./lib/profile.js";
+import { setGame, wearFelt } from "./phone/skins.js";
+import { cashier } from "./phone/cashier.js";
 import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
 
 const pad = document.getElementById("pad");
@@ -46,12 +48,15 @@ const screen = (...kids) => {
   clocks.forEach((t) => t && t.stop()); clocks = nextClocks; nextClocks = [];
   clearTimeout(queued);
   pad.replaceChildren(...kids.filter((k) => k != null));
+  wearFelt();
 };
 const ctx = {
   screen: (...kids) => screen(...kids),
   answer: (id, value) => answer(id, value),
   send: (obj) => send(obj),
   clock: (t) => { if (t) nextClocks.push(t); return t; },
+  name: () => (me && me.name) || "",
+  chip: () => myChip(),
   icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && me.color) || "--p4"),
 };
 
@@ -196,6 +201,7 @@ const NEW_SCREEN = new Set(["nav", "lobby", "wait", "ask", "hand", "done", "host
 function handle(m) {
   // Final Reel's red felt stays for the whole game and comes off with the next screen that isn't its own.
   if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
+  setGame(m);
   switch (m.t) {
     case "welcome":
       me = m;
@@ -234,7 +240,7 @@ function handle(m) {
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
-    case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, screen), hold); else capIdle(m, screen); break; }
+    case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
     case "rf": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => rfIdle(m, screen), hold); else rfIdle(m, screen); break; }
     // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
@@ -257,11 +263,7 @@ function handle(m) {
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
-      screen(h("div", { class: "wait" },
-        h("p", { class: "meta" }, m.game),
-        h("div", { class: "big-score" }, m.score),
-        h("p", { class: "wait-text" }, m.of > 1 ? `You came ${ordinal(m.place)} of ${m.of}` : "Final score"),
-        h("p", { class: "explain" }, "Your score is on the high score board. Next game on the TV!")));
+      screen(cashier(m, { chip: myChip(), color: me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", ordinal }));
       break;
     case "host-away": waiting("The TV dropped out", "Hang on, it'll reconnect."); break;
     case "host-gone": leaving = true; joinScreen("The TV closed the room. Thanks for playing!"); break;
@@ -418,7 +420,7 @@ function ask(m) {
     const files = "abcdefgh";
     const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
     const board = h("div", { class: "ck-board ch-board ch-phone", role: "grid", "aria-label": "Chess board" });
-    const note = h("p", { class: "explain" }, "Drag a piece to where it goes, or tap it then tap the square.");
+    const note = h("p", { class: "explain center" }, "Drag a piece to where it goes, or tap it then tap the square.");
     let from = null, drag = null;
     const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
     const go = (a, b) => { const hit = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (hit < 0) return false; buzz(); answer(m.id, hit); return true; };
@@ -429,7 +431,8 @@ function ask(m) {
         const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
         const sq = h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}${i === m.check ? " check" : ""}`,
           "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)), html: p ? pieceSvg(p) : null },
-          k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null);
+          k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
+          k >= 56 ? h("span", { class: "ck-coord file" }, files[i & 7]) : null);
         return sq;
       }));
     };
@@ -466,7 +469,8 @@ function ask(m) {
     };
     board.addEventListener("pointerup", (e) => end(e, true));
     board.addEventListener("pointercancel", (e) => end(e, false));
-    screen(bar(), q, board, note);
+    const plate = h("div", { class: "ck-plate" }, h("span", { class: "ck-me" }, ctx.chip()), h("span", { class: "ck-side", html: pieceSvg(m.flip ? "p" : "P") }), h("b", {}, m.q));
+    screen(bar(), h("div", { class: "ck-phone" }, plate, board, note));
     paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
