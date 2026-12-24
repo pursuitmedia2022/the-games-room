@@ -84,7 +84,7 @@ function bsfleet(m, ctx) {
 function bsfire(m, ctx) {
   felt("lk-sea");
   const side = m.side || "p", foe = side === "p" ? "n" : "p", shots = new Map(m.shots), ship = (sd) => ([a, l, v, k]) => ({ cells: cellsOf(a, l, !!v), len: l, vert: !!v, side: sd, wreck: !!k });
-  const sunk = (m.sunk || []).map(([a, l, v]) => ({ ...ship(foe)([a, l, v, 1]), alpha: .8 })), quiet = new Set(sunk.flatMap((s) => s.cells)), pad = chartPad(m.special ? 412 : 356);
+  const sunk = (m.sunk || []).map(([a, l, v]) => ({ ...ship(foe)([a, l, v, 1]), alpha: .8 })), quiet = new Set(sunk.flatMap((s) => s.cells)), pad = chartPad(m.special ? (innerHeight > 600 ? 436 : 412) : 356);
   let aim = null, done = false, kind = "";
   const fire = bigBtn("Tap a square", () => { if (aim == null || done) return; done = true; feel.thunk(); ctx.answer(m.id, (kind ? kind + ":" : "") + aim); }, "gold big");
   fire.disabled = true;
