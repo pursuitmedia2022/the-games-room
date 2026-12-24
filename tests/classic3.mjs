@@ -3,6 +3,7 @@
 // Usage: node tests/classic3.mjs http://127.0.0.1:8787 [shots-dir] [game ids, comma separated]
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
+import { ART } from "../site/js/data/broadsideart.js";
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
@@ -90,11 +91,16 @@ if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
 await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
+// Broadside: what each phone was last told, so the test players can aim. Two players firing at random need about
+// 190 shots at real speed and never finish in time.
+const told = [];
 for (const name of ["Ann", "Bea"]) {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   await setup(ctx);
   const ph = await ctx.newPage();
   watch(ph, name);
+  const me = phones.length;
+  ph.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => { if (!String(payload).includes('"bsfire"')) return; const find = (o) => (o && typeof o === "object" ? (o.look === "bsfire" ? o : Object.values(o).map(find).find(Boolean)) : null); told[me] = find(JSON.parse(payload)) || told[me]; }));
   await ph.goto(`${base}/play?code=${code}`);
   await ph.locator(".name-input").fill(name);
   await ph.getByRole("button", { name: "Join" }).click();
@@ -110,6 +116,11 @@ async function phoneTurn(ph, i) {
   if (await pad(".c3p-minerow").count()) {
     const svg = pad(".c3p-chartwrap"); const b = await svg.boundingBox(); if (!b) return;
     if (await pad(".b2p-specials").count()) { await pad(".b2p-specials button").nth(rnd(3)).click({ timeout: 800 }).catch(() => {}); await snap("bsspecial"); }
+    const foe = told[1 - i]?.mine, shot = new Map(told[i]?.shots || []);
+    if (foe && Math.random() < .8) {
+      const left = foe.flatMap(([a, len, v]) => Array.from({ length: len }, (_, k) => a + k * (v ? 10 : 1))).filter((c) => !shot.has(c));
+      if (left.length) { const c = left[rnd(left.length)], C = ART.chart, z = (b.width - 18) / C.w; await ph.mouse.click(b.x + 9 + (C.x + (c % 10 + .5) * C.s) * z, b.y + 9 + (C.y + (Math.floor(c / 10) + .5) * C.s) * z); }
+    }
     for (let k = 0; k < 25 && !(await pad(".c3p-btn.gold:not([disabled])").count()); k++)
       await ph.mouse.click(b.x + b.width * (0.15 + Math.random() * 0.8), b.y + b.height * (0.15 + Math.random() * 0.8));
     await snap("bsfire");
