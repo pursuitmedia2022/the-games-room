@@ -49,7 +49,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "b
 
 // Solo on the TV.
 const soloStep = {
-  broadside: async () => { if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
+  broadside: async () => { if (Math.random() < .5) await clickAny(tv.locator(".b2-special[aria-pressed=false]")); if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
   motive: async () => {
     if (await clickAny(tv.locator("button.mo-room"))) return;
     const acc = tv.locator("main .tg-actions button").filter({ hasText: /^Not yet/ });
@@ -108,7 +108,8 @@ async function phoneTurn(ph, i) {
   const snap = async (k) => { if (shots && i === 0 && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
   if (await pad(".c3p-legend").count()) { await snap("bsfleet"); return pad(".c3p-btn.gold").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".c3p-minerow").count()) {
-    const svg = pad(".c3p-chartwrap svg"); const b = await svg.boundingBox(); if (!b) return;
+    const svg = pad(".c3p-chartwrap"); const b = await svg.boundingBox(); if (!b) return;
+    if (await pad(".b2p-specials").count()) { await pad(".b2p-specials button").nth(rnd(3)).click({ timeout: 800 }).catch(() => {}); await snap("bsspecial"); }
     for (let k = 0; k < 25 && !(await pad(".c3p-btn.gold:not([disabled])").count()); k++)
       await ph.mouse.click(b.x + b.width * (0.15 + Math.random() * 0.8), b.y + b.height * (0.15 + Math.random() * 0.8));
     await snap("bsfire");

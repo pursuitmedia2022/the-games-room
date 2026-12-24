@@ -2,7 +2,9 @@
 import { worth } from "../lib/wordstage.js";
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { chartSvg, FLEET, coord, shipSvg } from "../lib/classic3.js";
+import { FLEET, coord } from "../lib/classic3.js";
+import { seaMap, flat } from "../lib/bsmap.js";
+import { ART } from "../data/broadsideart.js";
 import { SUSPECTS, WEAPONS, ROOMS, BY, clueCard, artEl } from "../lib/motiveart.js";
 import { N as WN, VAL, BONUS, bonusSvg, readMove } from "../lib/wordsmith.js";
 
@@ -12,36 +14,49 @@ const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null)
 const bigBtn = (label, onclick, cls = "") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
 const cellsOf = (st, len, v) => { const r = Math.floor(st / 10), c = st % 10; if (v ? r + len > 10 : c + len > 10) return null; return Array.from({ length: len }, (_, k) => (v ? st + k * 10 : st + k)); };
 
-/* ---------- Broadside: place your fleet (drag a ship to move it, tap it to turn it) ---------- */
+/* ---------- Broadside: the captain's map in your hand, with the same sea and ships as the TV ---------- */
+const AREAS = { "": [1, 1, 0, 0], b: [1, 4, 0, 1], c: [2, 2, 0, 0], s: [3, 3, 1, 1] }; // rows, columns, and how far up and left of the square you tap it starts
+const SPECIAL = { b: ["Broadside", "Four squares in a row"], c: ["Chain shot", "A block of four squares"], s: ["Spyglass", "Peek at nine squares, then fire"] };
+const areaOf = (i, k) => { const [hh, w, up, left] = AREAS[k], r = Math.max(0, Math.min(10 - hh, Math.floor(i / 10) - up)), c = Math.max(0, Math.min(10 - w, (i % 10) - left)); return Array.from({ length: hh * w }, (_, n) => (r + Math.floor(n / w)) * 10 + c + (n % w)); };
+/** The map with a canvas over it. paint(scene) draws it; square(e) is the square under a finger, or -1. */
+function chartPad(room) {
+  const C = ART.chart, w = Math.round(Math.min(innerWidth - 28, 420, (innerHeight - room) * C.w / C.h)), k = w / C.w, hh = Math.round(C.h * k), q = Math.min(3, devicePixelRatio || 1);
+  const canvas = h("canvas", { width: w * q, height: hh * q }), el = h("div", { class: "c3p-chartwrap b2p-map", style: { width: w + "px", height: hh + "px" } }, h("img", { src: "/brand/broadside/chart.webp", alt: "", draggable: "false" }), canvas);
+  const map = seaMap(flat(C.x * k, C.y * k, C.s * k)), c = canvas.getContext("2d"); let scene = {};
+  const draw = () => { c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, w, hh); map.draw(c, performance.now() / 1000, scene); };
+  const tick = setInterval(() => { if (!el.isConnected && scene.on) return clearInterval(tick); if (el.isConnected) scene.on = true; draw(); }, 90);
+  return { el, paint(s) { scene = { on: scene.on, ...s }; draw(); }, square(e) { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left - C.x * k) / (C.s * k)), y = Math.floor((e.clientY - b.top - C.y * k) / (C.s * k)); return x >= 0 && x < 10 && y >= 0 && y < 10 ? y * 10 + x : -1; } };
+}
+/** Your ships as little pictures. */
+function shipPics(side, sunk = []) {
+  return h("div", { class: "c3p-legend b2p-fleet" }, FLEET.map(([n, l], i) => { const [x, y, w, hh] = ART.ships[`${side}${l}h`], z = .19; return h("span", { class: "c3p-leg" + (sunk.includes(i) ? " down" : "") }, h("i", { style: { width: w * z + "px", height: hh * z + "px", background: `url(/brand/broadside/ships.webp) ${-x * z}px ${-y * z}px / ${1500 * z}px auto no-repeat` } }), n); }));
+}
+const bsScreen = (side, ...kids) => h("div", { class: `c3p b2p ${side}` }, ...kids);
+
+/* place your fleet: drag a ship to move it, tap it to turn it */
 function bsfleet(m, ctx) {
-  felt("navy");
-  let lay = m.layout.map((x) => x.slice()), sel = null, done = false;
-  const wrap = h("div", { class: "c3p-chartwrap" });
-  const s = Math.floor(Math.min(window.innerWidth - 40, 380, window.innerHeight - 300) / 10.8);
+  felt("lk-sea");
+  const side = m.side || "p", pad = chartPad(330);
+  let lay = m.layout.map((x) => x.slice()), sel = null, done = false, preview = null, d = null;
   const okAt = (k, st, v) => { const c = cellsOf(st, FLEET[k][1], v); if (!c) return false; const used = new Set(); lay.forEach(([a, vv], j) => { if (j !== k) cellsOf(a, FLEET[j][1], !!vv).forEach((x) => used.add(x)); }); return c.every((x) => !used.has(x)); };
   const shipAt = (i) => lay.findIndex(([a, v], k) => cellsOf(a, FLEET[k][1], !!v).includes(i));
-  let pad = 0, preview = null;
   const paint = () => {
-    const ships = lay.map(([a, v], k) => ({ cells: [preview && preview.k === k ? preview.st : a], len: FLEET[k][1], vert: preview && preview.k === k ? preview.v : !!v,
-      style: { fill: sel === k ? "rgba(246,220,156,.5)" : "rgba(246,220,156,.22)", stroke: sel === k ? "#fff4d0" : "#e2c07f", sw: sel === k ? 3 : 2 } }));
-    const c = chartSvg(s, { ships }); pad = c.pad;
-    wrap.innerHTML = c.svg;
+    const now = (k) => (preview && preview.k === k ? [preview.st, preview.v] : lay[k]);
+    pad.paint({ cross: false, aim: sel == null ? [] : cellsOf(now(sel)[0], FLEET[sel][1], !!now(sel)[1]), ships: lay.map((_, k) => { const [st, v] = now(k); return { cells: cellsOf(st, FLEET[k][1], !!v), len: FLEET[k][1], vert: !!v, side, lift: d?.moved && d.k === k ? 6 : 0 }; }) });
   };
-  const cellFromPoint = (x, y) => { const r = wrap.firstChild.getBoundingClientRect(), sc = r.width / (s * 10 + pad + 4); const cx = Math.floor(((x - r.left) / sc - pad) / s), cy = Math.floor(((y - r.top) / sc - pad) / s); return cx >= 0 && cx < 10 && cy >= 0 && cy < 10 ? cy * 10 + cx : -1; };
-  let d = null;
-  wrap.addEventListener("pointerdown", (e) => {
+  pad.el.addEventListener("pointerdown", (e) => {
     if (done) return;
-    const i = cellFromPoint(e.clientX, e.clientY), k = i >= 0 ? shipAt(i) : -1; if (k < 0) return;
+    const i = pad.square(e), k = i >= 0 ? shipAt(i) : -1; if (k < 0) return;
     sel = k; feel.tick();
     const [a, v] = lay[k];
     d = { k, x0: e.clientX, y0: e.clientY, moved: false, off: v ? Math.floor(i / 10) - Math.floor(a / 10) : (i % 10) - (a % 10), v: !!v };
-    wrap.setPointerCapture(e.pointerId); paint();
+    pad.el.setPointerCapture(e.pointerId); paint();
   });
-  wrap.addEventListener("pointermove", (e) => {
+  pad.el.addEventListener("pointermove", (e) => {
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
     d.moved = true;
-    const i = cellFromPoint(e.clientX, e.clientY); if (i < 0) return;
+    const i = pad.square(e); if (i < 0) return;
     const st = d.v ? i - d.off * 10 : i - d.off;
     if (st >= 0 && st < 100 && (d.v || Math.floor(st / 10) === Math.floor(i / 10)) && okAt(d.k, st, d.v)) { preview = { k: d.k, st, v: d.v }; paint(); }
   });
@@ -54,45 +69,45 @@ function bsfleet(m, ctx) {
     if (t != null) { lay[x.k] = [t, nv ? 1 : 0]; feel.tap(); } else feel.bad();
     paint();
   };
-  wrap.addEventListener("pointerup", () => up(false));
-  wrap.addEventListener("pointercancel", () => up(true));
+  pad.el.addEventListener("pointerup", () => up(false));
+  pad.el.addEventListener("pointercancel", () => up(true));
   const shuffle = () => { // keep the same ships, new spots
     for (let n = 0; n < 500; n++) { const k = Math.floor(Math.random() * 5), v = Math.random() < .5, st = Math.floor(Math.random() * 100); if (okAt(k, st, v)) lay[k] = [st, v ? 1 : 0]; }
     sel = null; feel.tap(); paint();
   };
   paint();
-  ctx.screen(h("div", { class: "c3p" }, title("Place your fleet"), note("Drag a ship to move it. Tap it to turn it."), wrap,
-    h("div", { class: "c3p-legend" }, FLEET.map(([n, l]) => { const sp = h("span"); sp.innerHTML = `<svg width="${l * 13}" height="14">${shipSvg(l, 13, { y: 0, sw: 1.2 })}</svg>`; return h("span", { class: "c3p-leg" }, sp, n); })),
-    h("div", { class: "c3p-row" }, bigBtn("Shuffle", shuffle, "line"), bigBtn("Ready", () => { if (done) return; done = true; feel.good(); ctx.answer(m.id, JSON.stringify(lay)); }, "gold"))));
+  ctx.screen(bsScreen(side, title(side === "p" ? "Hide yer ships, Captain" : "Deploy the fleet, General"), note("Drag a ship to move it. Tap it to turn it."), pad.el, shipPics(side),
+    h("div", { class: "c3p-row" }, bigBtn("Shuffle", shuffle, "line"), bigBtn("Set sail", () => { if (done) return; done = true; feel.good(); ctx.answer(m.id, JSON.stringify(lay)); }, "gold"))));
 }
 
-/* ---------- Broadside: aim and fire ---------- */
+/* aim and fire, with a special shot when one is loaded */
 function bsfire(m, ctx) {
-  felt("navy");
-  const shots = new Map(m.shots), sunk = (m.sunk || []).map(([a, l, v]) => ({ cells: [a], len: l, vert: !!v, sunk: true }));
-  let aim = null, done = false;
-  const s = Math.floor(Math.min(window.innerWidth - 40, 380, window.innerHeight - 300) / 10.8);
-  const wrap = h("div", { class: "c3p-chartwrap" });
-  const fire = bigBtn("Tap a square", () => { if (aim == null || done) return; done = true; feel.thunk(); ctx.answer(m.id, String(aim)); }, "gold big");
+  felt("lk-sea");
+  const side = m.side || "p", foe = side === "p" ? "n" : "p", shots = new Map(m.shots), ship = (sd) => ([a, l, v, k]) => ({ cells: cellsOf(a, l, !!v), len: l, vert: !!v, side: sd, wreck: !!k });
+  const sunk = (m.sunk || []).map(([a, l, v]) => ({ ...ship(foe)([a, l, v, 1]), alpha: .8 })), quiet = new Set(sunk.flatMap((s) => s.cells)), pad = chartPad(m.special ? 412 : 356);
+  let aim = null, done = false, kind = "";
+  const fire = bigBtn("Tap a square", () => { if (aim == null || done) return; done = true; feel.thunk(); ctx.answer(m.id, (kind ? kind + ":" : "") + aim); }, "gold big");
   fire.disabled = true;
-  let pad = 0;
-  const paint = () => { const c = chartSvg(s, { marks: shots, ships: sunk, cross: aim }); pad = c.pad; wrap.innerHTML = c.svg; };
-  wrap.addEventListener("click", (e) => {
+  const hint = note(m.special ? "Special shot ready! Choose one, or fire as usual." : "Tap a square, then fire.");
+  const paint = () => {
+    pad.paint({ marks: shots, ships: sunk, seen: m.seen || [], quiet, aim: aim == null ? [] : areaOf(aim, kind), cross: !kind });
+    if (aim != null) { fire.disabled = false; fire.textContent = kind === "s" ? "Look here" : kind ? `Fire the ${SPECIAL[kind][0].toLowerCase()}` : `Fire at ${coord(aim)}`; }
+  };
+  pad.el.addEventListener("click", (e) => {
     if (done) return;
-    const r = wrap.firstChild.getBoundingClientRect(), sc = r.width / (s * 10 + pad + 4);
-    const cx = Math.floor(((e.clientX - r.left) / sc - pad) / s), cy = Math.floor(((e.clientY - r.top) / sc - pad) / s);
-    if (cx < 0 || cx > 9 || cy < 0 || cy > 9) return;
-    const i = cy * 10 + cx; if (shots.has(i)) { feel.bad(); return; }
-    aim = i; feel.tick(); paint(); fire.disabled = false; fire.textContent = `Fire at ${coord(i)}`;
+    const i = pad.square(e); if (i < 0) return;
+    if (shots.has(i)) { feel.bad(); return; }
+    aim = i; feel.tick(); paint();
   });
+  const picks = m.special ? h("div", { class: "b2p-specials" }, Object.entries(SPECIAL).map(([id, [name, tip]]) => { const b = h("button", { type: "button", "aria-pressed": "false", onclick: () => { if (done) return; kind = kind === id ? "" : id; feel.tap(); picks.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b && kind === id))); hint.textContent = kind ? tip : "Special shot ready! Choose one, or fire as usual."; paint(); } }, name); return b; })) : null;
   paint();
   // your own fleet, small, with the enemy's shots on it
-  const mine = h("div", { class: "c3p-mine" });
-  const myShips = (m.mine || []).map(([a, l, v, k]) => ({ cells: [a], len: l, vert: !!v, sunk: !!k, style: { sw: 1, fill: "rgba(246,220,156,.2)" } }));
-  mine.innerHTML = chartSvg(11, { ships: myShips, marks: new Map(m.hitsOnMe || []), labels: false }).svg;
-  const hitsOnMe = (m.hitsOnMe || []).filter(([, k]) => k === "h").length;
-  ctx.screen(h("div", { class: "c3p" }, title(`Aim at ${m.foe || "their"}'s fleet`), note("Tap a square, then fire."), wrap, fire,
-    h("div", { class: "c3p-minerow" }, mine, h("div", {}, h("div", { class: "c3p-lbl" }, "Your fleet"), h("p", {}, hitsOnMe ? `${m.foe} has hit you ${hitsOnMe} time${hitsOnMe === 1 ? "" : "s"}.` : "Not a scratch yet."), h("p", { class: "dim" }, "Only you can see your ships.")))));
+  const small = h("canvas", { width: 330, height: 330 }), c = small.getContext("2d"), mine = seaMap(flat(5, 5, 32)); let seenOnce = false;
+  const drawMine = () => { c.clearRect(0, 0, 330, 330); c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(5 + i * 32, 5); c.lineTo(5 + i * 32, 325); c.moveTo(5, 5 + i * 32); c.lineTo(325, 5 + i * 32); c.stroke(); } mine.draw(c, 0, { ships: (m.mine || []).map(ship(side)), marks: new Map(m.hitsOnMe || []) }); };
+  const tick = setInterval(() => { if (!small.isConnected && seenOnce) return clearInterval(tick); seenOnce ||= small.isConnected; drawMine(); }, 700); drawMine();
+  const hits = (m.hitsOnMe || []).filter(([, k]) => k === "h").length, left = (m.mine || []).filter((x) => !x[3]).length;
+  ctx.screen(bsScreen(side, title(`Aim at ${m.foe || "their"}\u2019s fleet`), hint, pad.el, picks, fire,
+    h("div", { class: "c3p-minerow" }, h("div", { class: "c3p-mine" }, small), h("div", {}, h("b", {}, `${left} ship${left === 1 ? "" : "s"} afloat`), h("p", {}, hits ? `${m.foe} has hit you ${hits} time${hits === 1 ? "" : "s"}.` : "Not a scratch yet.")))));
 }
 
 
