@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Anton&display=block" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}body{font-family:"Open Sans";color:#fff;background:#0c2c22}
+#s{width:2400px;height:845px;padding:56px;position:relative}h1{font:800 66px "Open Sans"}h1 b{color:#efcf93;margin-right:22px}.pitch{font:600 32px/1.4 "Open Sans";color:#f1e6cf;margin-top:8px}
+.tv{position:absolute;top:242px;width:925px;height:520px;border-radius:14px}.ph{position:absolute;right:56px;top:50px;width:344px;height:745px;border-radius:44px;border:9px solid #06130e}
+.how{position:absolute;left:56px;top:778px;width:1824px;display:grid;grid-template-columns:1.2fr 1.1fr 1fr;gap:44px}.how h3{font:800 25px "Open Sans";color:#efcf93;margin-bottom:8px}.how p{font:400 27px/1.42 "Open Sans"}
+#o{width:2000px;padding:50px;display:grid;grid-template-columns:repeat(2,1fr);gap:44px 40px}#o img{width:100%;border-radius:12px;display:block}#o h2{font:800 40px "Open Sans";margin:14px 0 2px}#o h2 b{color:#efcf93;margin-right:14px}#o p{font:400 27px/1.35 "Open Sans";color:#f1e6cf}
+</style><script>
+const G={picks:["Pick Board","The one you liked, smaller and centred. Picks on a teal felt."],
+picksB:["Guitar Neck","The board is a guitar neck. Each string is a kind of music, and each fret is worth more."],
+picksC:["Velvet Case","A music shop’s display case. When a pick is taken, it leaves an empty spot in the velvet."],
+picksD:["Amp Wall","Five guitar amps, one for each kind of music. On your phone you turn the volume up for a harder question."],
+picksE:["Festival","Five banners at a sunset festival, with cream picks and coloured numbers."]};
+const p=new URLSearchParams(location.search).get("s"),K=Object.keys(G);
+document.write(p?(([n,t])=>`<div id="s"><h1><b>${"ABCDE"[K.indexOf(p)]}</b>${n}</h1><div class="pitch">${t}</div><img class="tv" style="left:56px" src="/_s/${p}-1.png"><img class="tv" style="left:1007px" src="/_s/${p}-2.png"><img class="ph" src="/_s/${p}-phone.png"></div>`)(G[p]):`<div id="o">${K.map((k,i)=>`<div><img src="/_s/${k}-1.png"><h2><b>${"ABCDE"[i]}</b>${G[k][0]}</h2><p>${G[k][1]}</p></div>`).join("")}</div>`);
+</script>
