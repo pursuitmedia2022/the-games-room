@@ -5,7 +5,7 @@
 import { ring, star, twinkle, T, oval, leaf } from "./qpics-kit.js";
 
 const N = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
-const kit = (o, ln, C) => {
+export const kit = (o, ln, C) => {
   const k = {
     /* basic shapes: x, y, size..., fill, line width */
     c: (x, y, r, f = C.white, w = 4) => `<circle cx="${x}" cy="${y}" r="${r}" ${o(f, w)}/>`,

@@ -91,6 +91,11 @@ body.set-open .nr-top, body.set-open .nr-bot { display: none; }
   body.has-navrail .topbar, body.has-navrail.home .topbar, body.has-navrail.ingame .topbar { padding: 0 14px; gap: 10px; flex-wrap: nowrap; }
   body.has-navrail .topbar > .hdr-close .nr-back-t { display: none; }
   body.has-navrail .topbar > .hdr-close { padding: 8px 6px 8px 0; margin-right: 0; }
+  /* The subject badge squeezed the dice and the game's name out of the header, so on phones it sits in the page,
+     on the QUESTION line (Kevin 2026-12-23). */
+  body.has-navrail.ingame .topbar > .hdr-badge { display: none; }
+  body.has-navrail.ingame.hdr-badged main .meta { flex-wrap: nowrap; justify-content: space-between; }
+  body.has-navrail.ingame.hdr-badged main .meta .cat-badge { display: inline-flex; font-size: .72rem; letter-spacing: .12em; }
   /* The tab rail holds the chip and totals, so the header doesn't. Other games keep them top right. */
   body.has-navrail.nr-tab .wbar { display: none; }
   body.menu.has-wallet.has-navrail .table-home .home-sign, body.menu.has-wallet.has-navrail .table-hub .hub-logo { margin-left: auto; margin-right: auto; }
@@ -108,7 +113,7 @@ body.set-open .nr-top, body.set-open .nr-bot { display: none; }
   /* the phone felt sits on body::before at z -1, so the rails go just above it */
   .nr-top, .nr-bot { z-index: 0; }
 }
-html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open .nbar { display: none !important; }
+html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open:not(.lphone) .nbar { display: none !important; }
 /* main paints over the rail backings (same layer, later in the page) without making a new stacking context */
 body.has-navrail main { position: relative; }
 body.has-navrail .grail-line { display: none; } /* the old arched line into the corners: the felt rail replaces it */

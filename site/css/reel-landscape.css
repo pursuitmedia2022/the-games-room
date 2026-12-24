@@ -1,0 +1,49 @@
+/* Final Reel played on a sideways phone (html.lphone, js/lib/landscape.js), Kevin 2026-12-23: the TV's layout in one screen
+   beside the side rail: badges + buttons | board, and picture | question. */
+html.lphone.fr-open body.has-navrail .felt-deco { display: none; }
+html.lphone body.has-navrail .fr { left: var(--side); }
+html.lphone .fr .fr-bar { display: none; }
+html.lphone .fr .fr-in { max-width: none; padding: 10px 18px; }
+html.lphone .fr.fr-red { overflow: hidden auto; }
+html.lphone .fr.fr-red .fr-in { padding: 8px 20px 8px 46px; } /* clear of the menu chip on the left edge */
+
+/* board */
+html.lphone .fr.fr-red .fr-board { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: center; min-height: calc(100vh - 16px); margin: 0; }
+html.lphone .fr.fr-red .fr-left { width: auto; min-width: 0; margin: 0; }
+html.lphone .fr .fr-score { width: auto; margin: 0; font-size: 12.5px; }
+html.lphone .fr .fr-score .fr-plrs { width: min(100%, 17em); grid-template-columns: 1fr; gap: 8px; }
+html.lphone .fr .fr-score:has(.fr-who:nth-child(4)) .fr-plrs { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.lphone .fr .fr-score .fr-who { height: 3.3em; } html.lphone .fr .fr-score:has(.fr-who:nth-child(4)) .fr-who { font-size: 11px; }
+html.lphone .fr .fr-score:has(.fr-who:nth-child(7)) .fr-plrs { gap: 6px; }
+html.lphone .fr .fr-left .fr-ctrl { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 9px; margin: 20px 0 0; min-height: 97px; font-size: 13px; }
+html.lphone .fr .fr-left .fr-ctrl .fr-rolled { flex: none; width: auto; margin: 0; font-size: 13px; }
+html.lphone .fr #fr-roll.fr-rollbtn { width: min(100%, 19em); font-size: 13px; letter-spacing: .2em; white-space: nowrap; padding: .5em .7em .5em 1.6em; }
+html.lphone .fr .fr-ctrl .fr-way { width: min(100%, 23em); height: 44px; justify-content: flex-start; font-size: 12px; letter-spacing: .09em; padding-right: 1.2em; }
+html.lphone .fr .fr-phone { margin: 0; font-size: 12px; }
+html.lphone .fr.fr-red .fr-stage { flex: none; width: calc(100vh - 34px); margin: 0; }
+html.lphone .fr.fr-red .fr-bwrap { max-width: none; min-width: 0; margin: 8px 0 0; }
+html.lphone .fr .fr-bhub .fr-eyebrow { max-width: 100%; font-size: 11px; letter-spacing: .16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.lphone .fr .fr-hubmsg { font-size: 10.5px; max-width: 100%; min-height: 0; }
+html.lphone .fr .fr-dicebox { width: 50px; height: 50px; margin: 9px auto 12px; }
+html.lphone .fr .fr-die .f { border-radius: 10px; }
+html.lphone .fr .fr-die .f1 { transform: rotateY(0deg) translateZ(25px); } html.lphone .fr .fr-die .f6 { transform: rotateY(180deg) translateZ(25px); }
+html.lphone .fr .fr-die .f2 { transform: rotateY(90deg) translateZ(25px); } html.lphone .fr .fr-die .f5 { transform: rotateY(-90deg) translateZ(25px); }
+html.lphone .fr .fr-die .f3 { transform: rotateX(90deg) translateZ(25px); } html.lphone .fr .fr-die .f4 { transform: rotateX(-90deg) translateZ(25px); }
+
+/* question + reveal */
+html.lphone .fr .fr-q3 { display: grid; grid-template-columns: 26fr 74fr; gap: 26px; align-items: center; min-height: calc(100vh - 16px); padding: 0 8px; }
+html.lphone .fr .fr-q3 .fr-media { max-width: none; margin: 0; }
+html.lphone .fr .fr-qey { font-size: 11px; letter-spacing: .24em; margin-bottom: 8px; }
+html.lphone .fr .fr-q3 .fr-qt { font-size: 20px; line-height: 1.25; margin: 0 0 16px; }
+html.lphone .fr .fr-q3 .fr-answers { gap: 10px; }
+html.lphone .fr .fr-q3 .fr-ans { font-size: 14px; line-height: 1.2; min-height: 50px; padding: 6px 14px 6px 7px; overflow-wrap: anywhere; }
+html.lphone .fr.fr-red .fr-ans .k { width: 34px; height: 34px; margin-right: 11px; }
+html.lphone .fr .fr-q3 .fr-rtimer { margin-top: 16px; } html.lphone .fr .fr-rtimer b { font-size: 20px; }
+html.lphone .fr .fr-q3 .fr-acts { margin-top: 14px; } html.lphone .fr .fr-q3 #fr-next.mq { font-size: 13px; letter-spacing: .22em; padding: .8em 1.8em; }
+html.lphone .fr .fr-rva { font-size: 24px; margin-bottom: 8px; } html.lphone .fr .fr-rvsaid { font-size: 11.5px; letter-spacing: .2em; margin-bottom: 8px; }
+html.lphone .fr .fr-rvq { font-size: 13px; margin-bottom: 8px; } html.lphone .fr .fr-rvres { font-size: 13.5px; padding-bottom: 12px; margin-bottom: 14px; } html.lphone .fr .fr-rvdyk p { font-size: 13.5px; line-height: 1.4; }
+/* the narrowest phones with a full table: names win over the pieces ring ("3 of 6" still says it) */
+@media (max-width: 740px) { html.lphone .fr .fr-score:has(.fr-who:nth-child(5)) .fr-ring { display: none; } }
+/* the Cashier at the end, shrunk so Play again is on the screen */
+html.lphone .fr .fr-cash { zoom: .74; padding-top: 26px; margin: 0; }
+html.lphone .fr .fr-cash .cs-note { display: none; } html.lphone .fr .fr-cash .cs-btns .btn { flex: none; white-space: nowrap; }

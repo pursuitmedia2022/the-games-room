@@ -10,6 +10,7 @@ import { D3, Q3 } from "./qpics3.js";
 import { D4, Q4 } from "./qpics4.js";
 import { D5, Q5 } from "./qpics5.js";
 import { D6, Q6 } from "./qpics6.js";
+import { D7, Q7 } from "./qpics7.js";
 
 const D = {
   /* ---------- examples Kevin saw (2026-12-06) ---------- */
@@ -2676,7 +2677,7 @@ export const QPICS = {
   "Who composed 'The Four Seasons'?": "seasons",
 };
 Object.assign(D, D2); Object.assign(QPICS, Q2);
-Object.assign(D, D3, D4, D5, D6); Object.assign(QPICS, Q3, Q4, Q5, Q6);
+Object.assign(D, D3, D4, D5, D6, D7); Object.assign(QPICS, Q3, Q4, Q5, Q6, Q7);
 export const DRAWINGS = Object.keys(D);
 
 /** The question's own drawing as a draw({ ink, w, colors }) function, or null when it hasn't been drawn yet. */

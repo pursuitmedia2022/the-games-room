@@ -169,7 +169,7 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
 .fr .fr-bar { width: calc(100vw - 60px); position: relative; left: 50%; transform: translateX(-50%); min-height: 52px; margin-top: 0; }
 html .fr .fr-in { padding-top: 22px; }
 @media (max-width: 600px) { html .fr .fr-in { padding-top: 12px; } }
-.fr .fr-bar .fr-crumb { color: var(--gold); font-weight: 700; }
+.fr .fr-bar .fr-crumb { color: #fff; font-weight: 700; }
 @media (max-width: 600px) { .fr .fr-bar { width: calc(100vw - 32px); } }
 /* Coming-soon game logos carry a soft glow margin, so give them the card's full width. */
 .pcard.plain.soon .mid:has(img) { left: -3%; right: -3%; height: 72%; }

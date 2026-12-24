@@ -35,15 +35,19 @@ h1, h2, h3 { font-weight: 600; }
 @media (max-width: 600px) { .brand .wordmark { font-size: 1rem; letter-spacing: .16em; } .brand .crumb { display: none; } }
 /* Home: the logo sits in the top-left corner and the games run left to right in one row. */
 body.home .topbar .brand .wordmark { font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
-/* In a game: The Games Room logo stays top left (Kevin 2026-12-05), the game's name follows it after a divider, and the subject badge sits after that. */
-body.ingame .brand .crumb { display: inline; color: #fff; font-weight: 700; }
+/* In a game: just the gold dice, 10% larger, then the game's name; no THE GAMES ROOM words or divider (Kevin 2026-12-23).
+   The subject badge sits after that. */
+body.ingame .brand .wordmark-text { display: none; }
+body.ingame .brand .wordmark { margin-right: 0; }
+body.ingame .brand .wordmark-icon { width: 1.925em; height: 1.815em; margin-right: 0; }
+body.ingame .brand .crumb { display: inline; margin-left: 4px; padding-left: 0; border: 0; color: #fff; font-weight: 700; }
 .hdr-badge { display: flex; align-items: center; margin: 0 auto 0 22px; min-width: 0; }
 .hdr-badge:empty { display: none; }
 body.ingame.hdr-badged main .meta .cat-badge { display: none; }
 @media (max-width: 600px) {
   .topbar { flex-wrap: wrap; }
-  body.ingame .brand .wordmark-text { display: none; }
-  body.ingame .brand .crumb { font-size: 1rem; letter-spacing: .16em; margin-left: 10px; padding-left: 0; border: 0; }
+  body.ingame .brand .wordmark-icon { width: 1.76em; height: 1.65em; }
+  body.ingame .brand .crumb { font-size: 1rem; letter-spacing: .16em; }
   .hdr-badge { order: 3; flex: 0 0 100%; justify-content: center; margin: 12px 0 0; }
 }
 .icon-btn {
