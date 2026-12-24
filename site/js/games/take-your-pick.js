@@ -11,7 +11,7 @@ import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { QUESTIONS } from "../data/questions.js";
 import { PICKS } from "../data/takeyourpick.js";
-import { KINDS, pickEl, sway, artReady, tpSfx } from "../lib/typ.js";
+import { KINDS, pickEl, rig, artReady, tpSfx } from "../lib/typ.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000;
 const MID = 439, SCALE = 0.93; // the middle of the space between the header and the bottom rail, and the board's size
@@ -48,8 +48,8 @@ export default async function play(root, game) {
   const order = shuffle(players), even = Math.floor(20 / players.length) * players.length;
 
   /* ---------- the stage ---------- */
-  const bar = timerBar(), title = h("h3", { class: "tp-title" }), flags = sway("banners", 1240, 590), picks = new Map();
-  const boardEl = h("div", { class: "tp-board" }, title, h("div", { class: "tp-flags" }, flags),
+  const bar = timerBar(), title = h("h3", { class: "tp-title" }), picks = new Map();
+  const boardEl = h("div", { class: "tp-board" }, title, h("div", { class: "tp-flags" }, rig()),
     KINDS.map((k, c) => h("div", { class: "tp-kind" + (k.name.length > 12 ? " long" : ""), style: { left: `${555 + (c - 2) * 236}px` } }, k.name)));
   for (const key of left) {
     const [c, v] = [+key[0], +key[1]], el = pickEl(c, v, solo ? "button" : "div"), [x, y] = at(c, v);
@@ -110,7 +110,7 @@ export default async function play(root, game) {
     await hold(380);
     if (!life.alive) return;
     const [bx, by] = at(c, v), sx = 655 + (bx - 655) * SCALE, sy = MID + (by - 325) * SCALE, k = (94 * SCALE * 1.14) / 365;
-    const flyer = pickEl(c, v), banner = h("div", { class: "tp-banner" }, sway(kind.id, 640, 630)), text = h("div", { class: "tp-text" });
+    const flyer = pickEl(c, v), banner = h("div", { class: "tp-banner" }, rig(c)), text = h("div", { class: "tp-text" });
     flyer.classList.add("big"); el.remove(); picks.delete(key); left.delete(key);
     ask.replaceChildren(banner, text, flyer);
     slide(boardEl, `translateY(0) scale(${SCALE})`, `translateY(-860px) scale(${SCALE})`, 620, "cubic-bezier(.6,0,.8,.4)");
