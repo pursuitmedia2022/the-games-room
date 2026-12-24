@@ -269,12 +269,10 @@ body:not(.nr-under) .cs-tidy .hiscores tr.me td { color: #ffe3a0; font-weight: 8
 @media (min-width: 761px) { /* centred between the header and the bottom edge, whatever box the game draws in */
   body:not(.nr-under) .cs-tidy.has-side { position: fixed; inset: var(--nr-top) 0 0; box-sizing: border-box; align-content: center; padding: 0 0 3vh; overflow-y: auto; }
   body.nr-side .cs-tidy.has-side { top: 0; padding: 0; }
-  body:not(.nr-under) .panel:has(> .cs-tidy) { animation: none; transform: none; } /* the game's entrance move would hold the page inside its box */
 }
 @media (min-width: 1900px) { body:not(.nr-under) .cs-tidy { --cs-h: 64px; --cs-font: 700 18px/1 "Open Sans", sans-serif; } }
 @media (max-height: 520px) { /* sideways phones: the same page, everything on one short screen */
   body:not(.nr-under) .cs-tidy.has-side { --k: .33 !important; position: fixed; inset: 0; box-sizing: border-box; padding: 0; display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; align-items: start; justify-items: center; gap: 7px 0; overflow-y: auto; }
-  body:not(.nr-under) .panel:has(> .cs-tidy) { animation: none; transform: none; }
   body:not(.nr-under) .cs-tidy > :is(.cs-head, .cs-mid, .cs-foot) { grid-column: 1; }
   body:not(.nr-under) .cs-tidy > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; box-sizing: border-box; width: 27vw; margin-right: 3.5vw; padding-left: 18px; border-left: 1px solid rgba(212,176,122,.35); }
   body:not(.nr-under) .cs-tidy .cs-side :is(td, th) { font-size: 13px; padding-top: 3px; padding-bottom: 3px; } body:not(.nr-under) .cs-tidy .cs-side .cs-lbl { font-size: 11px; margin-bottom: 6px; } body:not(.nr-under) .cs-tidy .cs-side .explain { font-size: 11px; margin: 6px 0 0; }
@@ -289,3 +287,5 @@ body:not(.nr-under) .cs-tidy .hiscores tr.me td { color: #ffe3a0; font-weight: 8
   body:not(.nr-under) .cs-tidy .cs-slot { height: 38px; padding: 0 10px; gap: 8px; border-radius: 10px; } body:not(.nr-under) .cs-tidy .cs-slot :is(em, strong) { font-size: 14px; } body:not(.nr-under) .cs-tidy .cs-slot .name-input { height: 28px; font-size: 16px; } body:not(.nr-under) .cs-tidy .cs-mine .btn { height: 32px; margin-top: 6px; } body:not(.nr-under) .cs-tidy .cs-mine td { padding: 4px 0; }
   body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap { gap: 2px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 7px; }
 }
+/* the end page's fixed parts belong to the screen: a panel's leftover entrance move would trap them inside its own box */
+.panel:has(> .cashier) { animation: none; transform: none; }
