@@ -15,7 +15,7 @@ import "../lib/spcast.js";
 import { CHARS as IJ } from "../lib/ijcast.js";
 import { CHARS as BP } from "../lib/bpcast.js";
 import { BANKER } from "../lib/capbanker.js";
-import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, sfxLoad, COL, COLOURS, SOUND } from "../lib/lastcard.js";
+import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
 import { musicStart } from "../lib/music.js";
 
@@ -77,7 +77,6 @@ export default async function play(root, game) {
     extra: h("div", {}, h("div", { class: "lbl" }, "Who's at the table? (up to 3)"), castRow, h("div", { class: "lbl" }, "How many hands?"), handRow),
   });
   if (!life.alive) return;
-  sfxLoad();
   const music = musicStart("lastcard"); // Kevin 2026-12-13 picked Funky Felony, same level as Smug Lounge
   const people = gamePlayers();
   const party = isParty(people);

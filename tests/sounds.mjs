@@ -11,8 +11,8 @@ for (const f of readdirSync(site + "audio/s")) if (!(f.replace(/\..*/, "") in VO
 const js = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? js(d + f.name + "/") : f.name.endsWith(".js") ? [d + f.name] : []));
 for (const f of js(site + "js/")) {
   const s = readFileSync(f, "utf8");
-  for (const m of s.matchAll(/(?:\bplay|\bsound|\bsnd|\bloop|K\.play)\("(\w+)"/g)) if (!(m[1] in VOL)) bad.push(`${f.replace(site, "")} plays "${m[1]}", which doesn't exist`);
-  for (const set of s.matchAll(/soundSet\(\{([\s\S]*?)\n?\}\);/g)) for (const m of set[1].replace(/\/\/.*/g, "").matchAll(/(?::\s*|\[)"(\w+)"/g)) if (!(m[1] in VOL)) bad.push(`${f.replace(site, "")} names "${m[1]}", which doesn't exist`);
+  for (const m of s.matchAll(/(?:\bplay|\bsound|\bsnd|\bloop|K\.play)\("([\w-]+)"/g)) if (!(m[1] in VOL)) bad.push(`${f.replace(site, "")} plays "${m[1]}", which doesn't exist`);
+  for (const set of s.matchAll(/soundSet\(\{([\s\S]*?)\n?\}\);/g)) for (const m of set[1].replace(/\/\/.*/g, "").matchAll(/(?::\s*|\[)"([\w-]+)"/g)) if (!(m[1] in VOL)) bad.push(`${f.replace(site, "")} names "${m[1]}", which doesn't exist`);
 }
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage(); page.on("pageerror", (e) => bad.push(e.message));

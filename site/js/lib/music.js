@@ -1,5 +1,5 @@
 // Background music for a game (Kevin 2026-12-07: Capitalism plays "Smug Lounge", and each event page has its own
-// tune). Smug Lounge and Big Tobacco are original pieces made in code (games-room/capitalism/music/src in project files,
+// tune). Smug Lounge is an original piece made in code (games-room/capitalism/music/src in project files,
 // MIT-licensed FluidR3 soundfont); the rest were made with ElevenLabs on a paid plan. All are safe to ship. Quiet, loop with no gap, follow the mute button,
 // and stop when the game is left.
 //   const stop = musicStart("capitalism"); ... stop();   the game's main loop
@@ -20,7 +20,7 @@ const TRACKS = {
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
-  oil: N("oil", 16.89841), tobacco: T("cap-big-tobacco-cool-jazz", 32, 96), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
+  oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 const BUF = {};

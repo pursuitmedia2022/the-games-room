@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from catalogue import C,LOOPS
 S="/mnt/project-files/sounds/";R=S+"full/";SITE="../../site/audio/"
 P=json.load(open("picks.json"));T=json.load(open(S+"takes.json"));SR=44100
+P2=json.load(open("picks2.json"));T2=json.load(open(S+"takes2.json"));T["m-tobacco"]=json.load(open(S+"takes3.json"))["m-tobacco"] # round two: these win over round one
 NOW={i:n for _,_,L in C for i,_,n,*_ in L}
 def rd(f,raw=False): return np.frombuffer(subprocess.run(["ffmpeg","-v","error",*(["-f","s16le","-ar","44100","-ac","2"] if raw else []),"-i",f,"-f","f32le","-ac","2","-ar","44100","-"],capture_output=True,check=True).stdout,"f4").reshape(-1,2).astype("f8")
 def loud(x,w=8820): # the loudest 200 ms
@@ -35,6 +36,10 @@ def tune(i):
     y=x[s:e].copy();n=11025;r=np.linspace(0,1,n)[:,None];y[-n:]=y[-n:]*np.cos(r*np.pi/2)+x[s-n:s]*np.sin(r*np.pi/2)
     old=rd(SITE+NOW[i][2:]+".ogg");q=np.sqrt((old**2).mean())/np.sqrt((y**2).mean());y*=min(q,.95/abs(y).max())
     wr(y,SITE+"n-"+i[2:],("4","128k"));return i,len(y)/SR,round(d,3),round(float(q),3)
+def fx2(i): # round two; Last Card! is mastered louder and soft limited, so it hits hard
+    x=rd(R+T2[i]["ABCDEF".index(P2[i])]+".mp3");m=abs(x).max(1);w=np.flatnonzero(m>m.max()*.03);x=x[max(0,w[0]-120):min(len(x),w[-1]+2205)].copy()
+    n=min(17000 if len(x)>SR else 1300,len(x));x[-n:]*=np.linspace(1,0,n)[:,None];big=i[:3]=="lc-";x*=(.24 if big else .16)/loud(x);x=np.tanh(x/.95)*.95 if big else x*min(1,.95/abs(x).max())
+    wr(x,SITE+"s/"+i,("4","112k"));return i,len(x)/SR,round(loud(x),3),"round 2"
 def fx(i):
     p=P.get(i,"A").lower();now=NOW[i];nf="/tmp/el/now/"+now+".s16" if now else ""
     tl=0
@@ -50,7 +55,9 @@ def fx(i):
     g=min(.16/loud(x),.95/abs(x).max());x*=g;wr(x,SITE+"s/"+i,("3","96k"));return i,len(x)/SR,round(loud(x),3),round(tl,3)
 os.makedirs(SITE+"s",exist_ok=True);want=sys.argv[1:]
 E_=[i for _,_,L in C for i,*_ in L if (not want or i in want) and i not in ("m-lounge","m-jingle") and not (C[11][0]=="Last Card!" and i in {r[0] for r in C[11][2]})]
+E_+=[i for i in P2 if i not in E_ and (not want or i in want)]
 def go(i):
+    if i in P2: return fx2(i)
     if i[:2]=="m-": return tune(i) if P.get(i,"A") not in("today","none") else (i,"kept")
     return fx(i)
 from concurrent.futures import ProcessPoolExecutor

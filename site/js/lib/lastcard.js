@@ -3,7 +3,7 @@
 // SPLASH (drop), SLIME. Concepts in project files games-room/kapow/. Shared by the TV (games/last-card.js) and the
 // phones (phone/lastcard.js): the deck, the rules, the card art, the comic bursts and their sounds.
 import { shuffle } from "./util.js";
-import { audioOut, soundOn } from "./fx.js";
+import { soundSet } from "./fx.js";
 
 export const COLOURS = ["boom", "zap", "splash", "slime"];
 export const COL = { boom: ["#ff4a2e", "#ffb199", "BOOM"], zap: ["#ffd21f", "#fff1a6", "ZAP"], splash: ["#1fa8ff", "#a9e1ff", "SPLASH"], slime: ["#6fd12a", "#cdf5a6", "SLIME"] };
@@ -97,51 +97,8 @@ export function cardHTML(card, w, { back = false, paint = null } = {}) {
 }
 
 /* ---------------- Comic sounds (synthesised, so nothing to download) ---------------- */
-function noiseHit(a, out, { dur = 0.3, from = 3000, to = 200, q = 1, vol = 0.6, type = "lowpass", delay = 0 }) {
-  const t = a.currentTime + delay;
-  const len = Math.ceil(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = a.createBufferSource(); src.buffer = buf;
-  const f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + dur);
-  const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(f).connect(g).connect(out); src.start(t); src.stop(t + dur + 0.02);
-}
-function tone(a, out, { f = 440, to = null, dur = 0.2, type = "square", vol = 0.2, delay = 0 }) {
-  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
-}
-// Kevin 2026-12-13 picked these hit + jingle sounds, and 3 slide-and-tap for a card going down (lccard.py) (made in code: tools/last-card/sound/lcsfx2.py, A brass / B cartoon / C funky)
-const FILE = { card: "card", deal: "whoosh-b", pow: "pow-a", plus2: "biff-c", plus4: "kaboom-c", block: "block-a", boomerang: "boomerang-b",
-  wild: "zing-c", switch: "swap-b", last: "lastcard-b", busted: "busted-b", win: "win-b" };
-const EXT = typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
-const RAW = {}, BUF = {};
-const raw = (f) => (RAW[f] ||= fetch(`/audio/lc/${f}.${EXT}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
-/** Download the game's sounds ahead of time (call when the game starts). */
-export function sfxLoad() { Object.values(FILE).forEach(raw); }
-function playFile(kind, a, out) {
-  const f = FILE[kind], key = f + a.sampleRate;
-  (BUF[key] ||= raw(f).then((d) => d && a.decodeAudioData(d.slice(0))).catch(() => null)).then((buf) => {
-    if (!buf || !soundOn()) return;
-    const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 0.8; s.buffer = buf; s.connect(g); g.connect(out); s.start();
-  });
-}
-export function sfx(kind) {
-  if (!soundOn()) return;
-  const o = audioOut(); if (!o) return;
-  const { a, out } = o;
-  if (FILE[kind]) { playFile(kind, a, out); return; }
-  const thump = (d = 0, v = 0.9) => tone(a, out, { f: 150, to: 40, dur: 0.25, type: "sine", vol: v, delay: d });
-  switch (kind) {
-    case "card": noiseHit(a, out, { dur: 0.08, from: 5000, to: 1500, type: "bandpass", q: 0.8, vol: 0.35 }); break;
-    case "draw": noiseHit(a, out, { dur: 0.12, from: 1800, to: 4200, type: "bandpass", q: 1, vol: 0.25 }); break;
-    case "block": case "plus2": thump(); noiseHit(a, out, { dur: 0.18, from: 2500, to: 300, vol: 0.5 }); tone(a, out, { f: 300, to: 120, dur: 0.15, vol: 0.12 }); break;
-    case "boomerang": noiseHit(a, out, { dur: 0.55, from: 400, to: 3500, type: "bandpass", q: 2, vol: 0.5 }); noiseHit(a, out, { dur: 0.4, from: 3500, to: 500, type: "bandpass", q: 2, vol: 0.35, delay: 0.5 }); break;
-    case "wild": case "switch": [660, 990, 1320].forEach((f, i) => tone(a, out, { f, to: f * 1.5, dur: 0.18, type: "triangle", vol: 0.14, delay: i * 0.06 })); break;
-    case "plus4": thump(0, 1); noiseHit(a, out, { dur: 1.2, from: 1200, to: 60, vol: 0.9 }); thump(0.12, 0.7); break;
-    case "last": [523, 659, 784, 1047].forEach((f, i) => tone(a, out, { f, dur: i === 3 ? 0.4 : 0.12, type: "square", vol: 0.1, delay: i * 0.1 })); break;
-    case "busted": [392, 330, 262, 196].forEach((f, i) => tone(a, out, { f, dur: 0.18, type: "sawtooth", vol: 0.09, delay: i * 0.12 })); thump(0.5); break;
-    case "win": thump(); noiseHit(a, out, { dur: 0.6, from: 3000, to: 200, vol: 0.6 }); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, out, { f, dur: 0.25, type: "triangle", vol: 0.15, delay: 0.15 + i * 0.09 })); break;
-  }
-}
+// Kevin 2026-12-24: "big dramatic sounds", "everything in last card needs to be over the top" (his picks, lib/samples.js)
+export const sfx = soundSet({
+  card: "lc-card", draw: "lc-draw", deal: "lc-deal", pow: "lc-pow", plus2: "lc-biff", plus4: "lc-kaboom", block: "lc-block", boomerang: "lc-boomerang",
+  wild: "lc-wild", switch: "lc-swap", last: "lc-last", busted: "lc-busted", win: "lc-win",
+});

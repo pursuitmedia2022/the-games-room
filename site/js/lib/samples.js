@@ -28,6 +28,8 @@ export const VOL = {
   role: 1, snap: 1, ripple: 1, envelope: 1, burn: 1, tape: 1, heart: .9, chaos: 1, ledger: 1, ride: .95, family: 1, rats: 1,
   // Phony
   sly: .55, bell: .55, metronome: .5, caught: 1, getaway: .8, steal: .7,
+  // Last Card!, big on purpose
+  "lc-deal": .9, "lc-card": .7, "lc-draw": .8, "lc-pow": 1, "lc-biff": 1, "lc-kaboom": 1, "lc-block": 1, "lc-boomerang": 1, "lc-wild": 1, "lc-swap": 1, "lc-last": 1, "lc-busted": 1, "lc-win": 1,
   // Full House
   cage: .35, ball: .75, dab: .7, line: .76, house: .84,
   // the casino and board tables

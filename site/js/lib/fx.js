@@ -33,7 +33,7 @@ for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => {
 export function audioOut() { const a = ac(); return a ? { a, out: MASTER } : null; }
 
 // A game that ends with its own big sound doesn't get the winner's fanfare on top of it.
-const ENDINGS = new Set(["finale", "solved", "tycoon", "victory", "family", "rats"]);
+const ENDINGS = new Set(["finale", "solved", "tycoon", "victory", "family", "rats", "lc-win"]);
 let endedAt = -1e9;
 
 /** Play a recorded sound (ids in lib/samples.js) through the TV's output. Follows the mute button. Returns stop(). */
