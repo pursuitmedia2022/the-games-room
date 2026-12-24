@@ -17,8 +17,8 @@ export const HUBS = [
     blurb: "Last Card, Hold'em, blackjack and the casino tables. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
     // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
-    // Roulette, Craps and Slots stay here with the card games (Kevin 2026-12-23).
-    games: ["last-card", "holdem", "blackjack", "roulette", "craps", "slots"] },
+    // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.
+    games: ["last-card", "holdem", "blackjack", "roulette", "craps"] },
   { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },

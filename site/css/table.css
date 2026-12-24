@@ -84,7 +84,7 @@ body.menu main { max-width: none; padding: 0; }
 /* ---------- hub page ---------- */
 .table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
 .table-hub .hub-logo { display: block; width: min(23vw, 40vh); margin: -56px auto -6px; }
-.table-hub .deal { display: flex; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 60px; margin-top: -22px; margin-bottom: -30px; scrollbar-width: none; scroll-padding: 0 4vw; }
+.table-hub .deal { display: flex; justify-content: safe center; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 60px; margin-top: -22px; margin-bottom: -30px; scrollbar-width: none; scroll-padding: 0 4vw; }
 .table-hub .deal::-webkit-scrollbar { display: none; }
 .table-hub .tcap { margin: 1.5vh 0 0; }
 

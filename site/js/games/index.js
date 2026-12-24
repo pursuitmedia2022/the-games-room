@@ -57,7 +57,6 @@ GAMES.push(
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Hold'em", "casino", "Poker · solo or party", "1–6", "Texas Hold'em against The Shark, Lucky Lou and Tex. Your two cards stay secret on your phone."),
   T("craps", "Craps", "casino", "Dice game · solo or party", "1–8", "Take turns on the dice while everyone bets along. Pass, Don't Pass, Field and the numbers."),
-  T("slots", "Slots", "casino", "Reels · solo or party", "1–8", "Our own reels and symbols. Pick your stake and spin. Play chips only."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),

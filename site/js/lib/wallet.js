@@ -13,7 +13,7 @@ import { landQ } from "./landscape.js";
 
 export const GO_COST = 2;
 // Games that are free of coins: the card and casino games (they use poker chips instead).
-const CARD_GAMES = new Set(["blackjack", "roulette", "slots", "holdem", "craps", "kings-cup", "ride-the-bus"]);
+const CARD_GAMES = new Set(["blackjack", "roulette", "holdem", "craps", "kings-cup", "ride-the-bus"]);
 export const isCardGame = (id) => CARD_GAMES.has(id);
 
 let state = { live: false, coins: 0, chips: 0 };

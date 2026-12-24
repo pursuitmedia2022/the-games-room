@@ -1,6 +1,5 @@
 // Card table phone controls (Casino, Classic and Drinking hubs): chips you drag, cards you hold, flick and squeeze.
 // Same shape as party.js: control(m, ctx). The hub's green felt sits behind these screens.
-import { SPRITE, THEMES, crop, theme } from "../lib/slotart.js";
 import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
@@ -362,46 +361,6 @@ function shake(fn) {
   shakeOff = off; setTimeout(off, 60_000);
 }
 
-/* ---------- Slots: the very cabinet that is on the TV, with your stake under it and a lever to pull ---------- */
-function slots(m, ctx) {
-  felt(true);
-  const stakes = m.buttons.map((b) => Number(b.id)).filter((v) => v > 0);
-  let at = Math.min(1, stakes.length - 1), done = false;
-  const t = theme(m.theme) || THEMES[0], classic = t.shape === "classic";
-  if (!document.getElementById("sl-sprite")) document.body.insertAdjacentHTML("beforeend", SPRITE.replace("<svg ", '<svg id="sl-sprite" '));
-  const cab = h("div", { class: "pk-cab" });
-  const paint = (spin) => {
-    const s = crop(t, { id: "ph", grid: m.grid, credit: m.credit, bet: stakes[at].toLocaleString(), won: "0", jpv: m.jpv, spin: spin ? [0, 1, 2, 3, 4] : null }, classic ? 0 : 232, classic ? 600 : 736);
-    cab.innerHTML = classic ? s.replace(/viewBox="0 0 470 /, 'viewBox="26 0 368 ') : s; // Old Silver's own lever is swapped for the one you can pull
-    stakeEl.textContent = stakes[at].toLocaleString();
-    less.disabled = at === 0; more.disabled = at === stakes.length - 1;
-  };
-  const step = (d) => { const n = Math.max(0, Math.min(stakes.length - 1, at + d)); if (done || n === at) return; at = n; feel.tick(); paint(); };
-  const stakeEl = h("b", {});
-  const less = h("button", { type: "button", "aria-label": "Smaller stake", onclick: () => step(-1) }, "−"), more = h("button", { type: "button", "aria-label": "Bigger stake", onclick: () => step(1) }, "+");
-  const knob = h("div", { class: "pk-knob-ball", role: "button", tabindex: 0, "aria-label": "Pull the lever" });
-  const lever = h("div", { class: "pk-lever" }, h("i", { class: "base" }), h("i", { class: "rod" }), knob);
-  const pull = () => {
-    if (done) return; done = true;
-    feel.thunk(); paint(true); cab.classList.add("spin");
-    knob.style.transition = "transform .45s cubic-bezier(.3,1.6,.5,1)"; knob.style.transform = "";
-    setTimeout(() => ctx.answer(m.id, String(stakes[at])), 600);
-  };
-  let travel = 0;
-  drag(knob, {
-    slop: 2,
-    move: (dx, dy) => { if (done) return; travel = Math.max(0, Math.min(170, dy)); knob.style.transition = "none"; knob.style.transform = `translateY(${travel}px)`; lever.querySelector(".rod").style.transform = `scaleY(${1 - travel / 260})`; if (travel > 150) feel.tick(); },
-    end: () => { lever.querySelector(".rod").style.transform = ""; if (travel > 110) pull(); else { knob.style.transition = "transform .3s"; knob.style.transform = ""; } travel = 0; },
-    tap: () => { knob.style.transform = "translateY(150px)"; setTimeout(pull, 180); },
-  });
-  knob.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pull(); });
-  paint();
-  ctx.screen(topBar(m, ctx), h("div", { class: "pk-slots", style: { "--a": t.accent } }, h("div", { class: "pk-kicker" }, t.name),
-    h("div", { class: "pk-machine-row" }, cab, lever),
-    h("div", { class: "pk-bet" }, less, h("span", {}, h("small", {}, "Bet"), stakeEl), more),
-    note("Pull the red ball all the way down and let go.")));
-}
-
 /* ---------- Never Have I Ever: raise your glass or keep it down ---------- */
 function glass(m, ctx) {
   let done = false;
@@ -457,7 +416,7 @@ function tos(m, ctx) {
     note("Say it out loud for 10 points, or drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
 const FELTS = { dice5: "lk-dice", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

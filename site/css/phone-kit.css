@@ -283,27 +283,6 @@ body.phone.on-felt .phone-top { border-bottom-color: rgba(255,255,255,.12); }
 .pk-line-row b { font-weight: 800; } .pk-line-row.zero { color: #9a958c; }
 .pk-line-row.best { background: #f3e2b5; } .pk-line-row.picked { background: var(--accent); }
 
-/* Slots */
-.pk-machine-row { margin: auto; display: flex; align-items: flex-start; gap: 10px; }
-.pk-machine { width: min(66vw, 250px); border-radius: 22px; padding: 14px; background: linear-gradient(#3a2a12, #1a1208); border: 4px solid var(--accent); box-shadow: 0 18px 30px rgba(0,0,0,.55); display: grid; gap: 12px; }
-.pk-mtop { text-align: center; font-weight: 800; letter-spacing: .3em; color: var(--accent-2); text-shadow: 0 0 10px rgba(240,217,168,.6); }
-.pk-sreels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f4f1ea; border-radius: 10px; padding: 6px; height: 84px; overflow: hidden; }
-.pk-sreels .r { overflow: hidden; position: relative; }
-.pk-sreels .strip { display: grid; }
-.pk-sreels .strip span { height: 72px; display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: #a01822; }
-.pk-sreels.spin .strip { animation: pk-sspin .35s linear infinite; }
-.pk-sreels.spin .r:nth-child(2) .strip { animation-duration: .45s; } .pk-sreels.spin .r:nth-child(3) .strip { animation-duration: .55s; }
-@keyframes pk-sspin { to { transform: translateY(-360px); } }
-.pk-stake { display: flex; justify-content: space-between; align-items: baseline; color: var(--accent-2); } .pk-stake small { color: rgba(240,217,168,.7); font-weight: 700; } .pk-stake b { font-size: 1.6rem; }
-.pk-coinslot { border: 0; background: none; color: rgba(240,217,168,.7); font: inherit; font-size: .75rem; display: grid; justify-items: center; gap: 6px; cursor: pointer; }
-.pk-coinslot i { width: 70px; height: 12px; border-radius: 6px; background: #000; box-shadow: inset 0 2px 3px #000, 0 0 0 2px #8a6a3c; position: relative; }
-.pk-coinslot.drop i::after { content: ""; position: absolute; left: 50%; top: -30px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff0c4, #d4b07a 50%, #8a6a2c); animation: pk-coin .35s ease-in forwards; }
-@keyframes pk-coin { to { transform: translateY(26px) scaleY(.2); opacity: 0; } }
-.pk-lever { position: relative; width: 44px; height: 290px; }
-.pk-lever .rod { position: absolute; left: 18px; top: 30px; width: 8px; height: 220px; border-radius: 4px; background: linear-gradient(90deg, #888, #eee, #888); transform-origin: 50% 100%; }
-.pk-knob-ball { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff7a7a, #b0101c); box-shadow: 0 6px 12px rgba(0,0,0,.6); touch-action: none; cursor: grab; animation: pk-nudge 1.8s ease-in-out infinite; }
-@keyframes pk-nudge { 50% { box-shadow: 0 6px 12px rgba(0,0,0,.6), 0 0 0 8px rgba(255,90,90,.2); } }
-
 /* Most Likely To: the pointer */
 .pk-wheel { position: relative; margin: auto; width: min(84vw, 330px); aspect-ratio: 1; touch-action: none; }
 .pk-face { position: absolute; left: 50%; top: 50%; width: 76px; margin: -38px; transform: rotate(var(--a)) translateX(calc(min(84vw, 330px) / 2 - 42px)) rotate(calc(-1 * var(--a))); display: grid; justify-items: center; gap: 4px; border: 0; background: none; color: #f4f1ea; font: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; }
