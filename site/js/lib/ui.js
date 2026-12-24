@@ -211,8 +211,9 @@ export function finish(body, game, players, { lines = [], onAgain } = {}) {
     h("a", { class: "btn secondary", href: "#/" }, "All games"));
   const side = h("aside", { class: "cs-side" }, h("div", { class: "cs-lbl" }, "High scores"), boardBox);
   const page = cashierPage(party_ ? ranked : [players[0]], { side, foot: [note, nameBox, btns] });
+  page.classList.add("cs-tidy"); // messages above, controls in one row below (css/navrail.css)
   if (party_) page.append(h("div", { class: "sr" }, standings(players)));
-  if (!party_ && rec.newBest && rec.games > 1) note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
+  if (!party_ && rec.newBest && rec.games > 1) note.classList.add("pb"), note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
   payoutSound(page);

@@ -224,3 +224,44 @@ main .mo-acts .tg-btn:not(.cap-acts *) { padding: .85em 1em; letter-spacing: .12
 .btn-row:has(.lobby-restart):has(.lobby-howto) .lobby-start { padding-left: 1.7em; padding-right: 1.7em; letter-spacing: .26em; flex: 0 1 auto; min-width: 0; }
 .btn-row:has(.lobby-restart):has(.lobby-howto) > * { flex-shrink: 0; }
 .btn-row:has(.lobby-restart):has(.lobby-howto) > .lobby-start { flex-shrink: 1; }
+
+/* Kevin 2026-12-24 ("a mess"): the end page in every game without a bottom rail (board, card and drinking games, and
+   sideways phones). Messages are centred lines; under them the name box and buttons are one row, one height, one style. */
+body:not(.nr-under) .cs-tidy { --cs-h: 56px; --cs-font: 700 15px/1 "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%; margin-top: 0; }
+body:not(.nr-under) .cs-tidy .cs-foot > div:not([class]), body:not(.nr-under) .cs-tidy .cs-foot .name-form { display: contents; }
+body:not(.nr-under) .cs-tidy :is(.cs-note, .new-best, .name-form .meta) { flex: 0 0 100%; max-width: none; margin: 0; text-align: center; }
+body:not(.nr-under) .cs-tidy :is(.new-best, .name-form .meta) { order: 1; font: 700 22px/1.2 "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #f0d9a8; }
+body:not(.nr-under) .cs-tidy .cs-note { order: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin-bottom: 20px; } body:not(.nr-under) .cs-tidy .cs-note:empty { display: none; }
+body:not(.nr-under) .cs-tidy .cs-note :is(span, b) { flex: 0 0 100%; }
+body:not(.nr-under) .cs-tidy .cs-note p { font: 600 17px/1.3 "Open Sans", sans-serif; color: rgba(240,217,168,.8); }
+body:not(.nr-under) .cs-tidy .name-row { order: 3; display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; margin: 0; }
+body:not(.nr-under) .cs-tidy .cs-btns { order: 4; gap: 14px; margin: 0; }
+body:not(.nr-under) .cs-tidy .name-row .name-input { box-sizing: border-box; flex: none; width: 200px; height: var(--cs-h); margin: 0; padding: 0 1.3em; border: 2px solid rgba(212,176,122,.85); font: 600 18px "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-foot .btn { box-sizing: border-box; flex: none; height: var(--cs-h); margin: 0; padding: 0 2em; display: inline-flex; align-items: center; justify-content: center; font: var(--cs-font); letter-spacing: .26em; white-space: nowrap; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none !important; color: #e2c07f !important; filter: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again { width: var(--cs-h); padding: 0; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again svg { width: 48%; height: 48%; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again::after { display: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn:is(:hover, :focus-visible) { transform: none; background: rgba(226,192,127,.16) !important; border-color: #f6e3b2 !important; color: #f6e3b2 !important; outline: none; }
+/* a new personal best is one more short line, without the points: the score is printed just above */
+body:not(.nr-under) .cs-tidy .cs-note.pb b { display: none; }
+body:not(.nr-under) .cs-tidy .cs-note.pb span { flex: none; font: 600 17px/1.3 "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #f0d9a8; }
+@media (min-width: 761px) { /* centred between the header and the bottom edge, whatever box the game draws in */
+  body:not(.nr-under) .cs-tidy.has-side { position: fixed; inset: var(--nr-top) 0 0; box-sizing: border-box; align-content: center; padding: 0 0 3vh; overflow-y: auto; }
+  body.nr-side .cs-tidy.has-side { top: 0; padding: 0; }
+  body:not(.nr-under) .panel:has(> .cs-tidy) { animation: none; transform: none; } /* the game's entrance move would hold the page inside its box */
+}
+@media (min-width: 1900px) { body:not(.nr-under) .cs-tidy { --cs-h: 64px; --cs-font: 700 18px/1 "Open Sans", sans-serif; } }
+@media (max-height: 520px) { /* sideways phones: the same page, everything on one short screen */
+  body:not(.nr-under) .cs-tidy.has-side { --k: .37 !important; position: fixed; inset: 0; box-sizing: border-box; padding: 0; display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; align-items: start; justify-items: center; gap: 9px 0; overflow-y: auto; }
+  body:not(.nr-under) .panel:has(> .cs-tidy) { animation: none; transform: none; }
+  body:not(.nr-under) .cs-tidy > :is(.cs-head, .cs-mid, .cs-foot) { grid-column: 1; }
+  body:not(.nr-under) .cs-tidy > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; box-sizing: border-box; width: 27vw; margin-right: 3.5vw; padding-left: 18px; border-left: 1px solid rgba(212,176,122,.35); }
+  body:not(.nr-under) .cs-tidy .cs-side :is(td, th) { font-size: 13px; padding-top: 3px; padding-bottom: 3px; } body:not(.nr-under) .cs-tidy .cs-side .cs-lbl { font-size: 11px; margin-bottom: 6px; } body:not(.nr-under) .cs-tidy .cs-side .explain { font-size: 11px; margin: 6px 0 0; }
+  body:not(.nr-under) .cs-tidy .cs-head { gap: 8px; } body:not(.nr-under) .cs-tidy .cs-word { font-size: 26px; } body:not(.nr-under) .cs-tidy .cs-rule { width: 54vw; }
+  body:not(.nr-under) .cs-tidy .cs-cap { gap: 5px; font-size: 11px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 9px; }
+  body:not(.nr-under) .cs-tidy { --cs-h: 38px; --cs-font: 700 11px/1 "Open Sans", sans-serif; }
+  body:not(.nr-under) .cs-tidy .cs-foot { gap: 8px; } body:not(.nr-under) .cs-tidy .name-row, body:not(.nr-under) .cs-tidy .cs-btns { gap: 8px; }
+  body:not(.nr-under) .cs-tidy .cs-foot .btn { letter-spacing: .16em; padding: 0 1.5em; }
+  body:not(.nr-under) .cs-tidy .name-row .name-input { width: 120px; font-size: 16px; padding: 0 1em; }
+  body:not(.nr-under) .cs-tidy :is(.new-best, .name-form .meta) { font-size: 15px; } body:not(.nr-under) .cs-tidy .cs-note { margin-bottom: 4px; gap: 3px 18px; } body:not(.nr-under) .cs-tidy .cs-note span { font-size: 10px; } body:not(.nr-under) .cs-tidy .cs-note.pb span { font-size: 13px; } body:not(.nr-under) .cs-tidy .cs-note b { font-size: 15px; } body:not(.nr-under) .cs-tidy .cs-note p { font-size: 13px; }
+}
