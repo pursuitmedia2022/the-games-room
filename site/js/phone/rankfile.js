@@ -54,7 +54,7 @@ function duelEl(m) {
 function rfsetup(m, ctx) {
   felt();
   let lay = m.setup.slice(), sel = -1, done = false;
-  const s = m.side, w = Math.min(cellW() + 2, 40);
+  const s = m.side, w = Math.min(cellW() - 2, 40);
   const grid = h("div", { class: "rfp-set", style: { gridTemplateColumns: `repeat(${COLS}, ${w}px)` } });
   const info = h("div", { class: "rfp-infobox" });
   const paint = () => {

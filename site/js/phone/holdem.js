@@ -60,8 +60,8 @@ function turn(m, ctx) {
     h("div", { class: "he-hole" }, (m.cards || []).map((c) => cardEl(c))), m.name ? h("div", { class: "he-hname" }, m.name) : null, board(m),
     h("div", { class: "he-call" }, m.toCall ? `${fmt(m.toCall)} to call` : "Your go"),
     bar,
-    h("button", { type: "button", class: "he-pbtn red", onclick: () => send("fold") }, "Fold"),
-    h("button", { type: "button", class: "he-pbtn on", onclick: () => send(m.toCall ? "call" : "check") }, m.toCall ? (m.toCall >= m.chips ? "Call all in" : `Call ${fmt(m.toCall)}`) : "Check"),
+    h("div", { class: "he-two" }, h("button", { type: "button", class: "he-pbtn red", onclick: () => send("fold") }, "Fold"),
+    h("button", { type: "button", class: "he-pbtn on", onclick: () => send(m.toCall ? "call" : "check") }, m.toCall ? (m.toCall >= m.chips ? "Call all in" : `Call ${fmt(m.toCall)}`) : "Check")),
     canRaise ? h("button", { type: "button", class: "he-pbtn", onclick: raise }, m.toCall ? "Raise" : "Bet")
       : m.chips > m.toCall ? h("button", { type: "button", class: "he-pbtn", onclick: () => send("raise", m.maxTo) }, `All in · ${fmt(m.chips + m.bet)}`) : null));
   function raise() {

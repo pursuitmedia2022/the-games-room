@@ -59,7 +59,8 @@ class HostRoom extends EventTarget {
   }
   emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
   send(obj) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); }
-  to(pid, msg, keep = true) { this.send({ t: "to", pid, msg, keep }); }
+  // Every message says which game the TV is on, so the phone can wear that game's colours (phone/skins.js).
+  to(pid, msg, keep = true) { this.send({ t: "to", pid, msg: { g: document.body.classList.contains("ingame") ? location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] : "", ...msg }, keep }); }
   all(msg, keep = true) { this.to("*", msg, keep); }
   kick(pid) { this.send({ t: "kick", pid }); }
   close() {

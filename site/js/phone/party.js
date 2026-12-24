@@ -74,7 +74,7 @@ function clockBar(m, ctx) {
   return el;
 }
 
-/* ---------- Sound Check trivia: jukebox keys ---------- */
+/* ---------- Sound Check trivia: the TV's black, gold-edged answers, pressed like jukebox keys ---------- */
 function jukebox(m, ctx) {
   let done = false;
   const keys = h("div", { class: "pk-juke" }, m.options.map((o, i) =>
@@ -82,8 +82,8 @@ function jukebox(m, ctx) {
       if (done) return; done = true; feel.thunk();
       e.currentTarget.classList.add("down"); keys.classList.add("locked");
       lockAfter(ctx, m, o, 300);
-    } }, h("span", { class: "code" }, "ABCD"[i] + "1"), h("span", { class: "t" }, o))));
-  ctx.screen(h("div", { class: "pk-jukebox" }, clockBar(m, ctx), h("div", { class: "pk-marquee" }, "Sound Check"), question(m), keys));
+    } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
+  ctx.screen(h("div", { class: "pk-jukebox" }, clockBar(m, ctx), h("div", { class: "pk-kicker" }, m.meta || "Music Trivia"), question(m), keys));
 }
 
 /* ---------- Name the Decade: a radio tuner ---------- */
@@ -124,8 +124,8 @@ function dial(m, ctx) {
   });
   knob.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") setAt(at - 1); if (e.key === "ArrowRight") setAt(at + 1); });
   setAt(at);
-  ctx.screen(h("div", { class: "pk-radio" }, clockBar(m, ctx), h("p", { class: "pk-meta center" }, "Name the decade"),
-    m.sub ? h("p", { class: "question pk-q center" }, `“${m.sub}”`) : question(m), band, knob, picked,
+  ctx.screen(h("div", { class: "pk-radio" }, clockBar(m, ctx), h("div", { class: "pk-kicker" }, "Name the decade"),
+    m.sub ? h("p", { class: "question pk-q center" }, m.sub) : question(m), band, knob, picked,
     h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, m.options[at]); } }, "Lock it in")));
 }
 
@@ -416,7 +416,18 @@ function ladder(m, ctx) {
   ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), t.el, h("div", { class: "pk-ladder-say" }, question(m), m.risk ? h("p", { class: "explain" }, m.risk) : null), h("div", { class: "pk-ladder-btns" }, up, bank)));
 }
 
-export const LOOKS = { rapid, tab, jukebox, dial, buzzer, flick, ladder };
+/* ---------- Doodle Duel, The House draws: a torn strip of the sketch pad and sticky notes ---------- */
+function sketch(m, ctx) {
+  let done = false;
+  const notes = h("div", { class: "dd-answers" }, m.options.map((o, i) => h("button", { type: "button", class: "pk-tile dd-ans", onclick: (e) => {
+    if (done) return; done = true; feel.tap();
+    e.currentTarget.classList.add("hit"); notes.classList.add("locked");
+    lockAfter(ctx, m, o, 260);
+  } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
+  ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
+}
+
+export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

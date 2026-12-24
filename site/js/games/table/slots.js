@@ -497,7 +497,7 @@ async function partyTurns(G) {
       if (p.remote) phoneWait(`${p.name} is spinning…`);
       const res = await choose([p], acts, { q: "Pick your stake and spin", ms: p.remote ? 30_000 : 0,
         buttons: BETS.filter((s) => s <= p.score).map((s) => ({ id: String(s), label: `Spin ${s}` })),
-        phone: () => ({ look: "slots", text: `${V.t.name} · you have ${fmt(p.score)} chips` }) });
+        phone: () => ({ look: "slots", theme: V.t.key, credit: fmt(p.score), jpv: jpv(V.t), grid: V.grid, text: `${V.t.name} · you have ${fmt(p.score)} chips` }) });
       if (!life.alive) return;
       acts.replaceChildren();
       const bet = Math.min(p.score, Number(res.get(p.id)) || BETS[0]);
