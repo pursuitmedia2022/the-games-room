@@ -20,7 +20,7 @@ export const VOL = {
   // Wordsmith
   tile: .8, shuffletiles: .55, word: .8, bonus: .7,
   // Capitalism
-  dice: .7, step: .4, laugh: 1, paid: .5, stamp: .7, gavel: .6, hammer: .7, crowd: .37, tower: .78, scandal: .9, tip: .65, siren: .4, bust: .77, tycoon: .89,
+  dice: .7, step: .4, coinstep: .4, laugh: 1, paid: .5, stamp: .7, gavel: .6, hammer: .7, crowd: .37, tower: .78, scandal: .9, tip: .65, siren: .4, bust: .77, tycoon: .89,
   haven: .7, hall: .3, jail: .25, press2: .38, typing: .47, rain: .34,
   // Outrank
   march: .3, gallop: .6, warhorn: .65, clash: 1, trap: 1, banner: .8, victory: 1,

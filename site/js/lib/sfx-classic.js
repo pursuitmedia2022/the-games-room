@@ -10,7 +10,7 @@ export const sfx = soundSet({
   // Wordsmith
   tile: "tile", shuffle: "shuffletiles", word: "word", bigWord: "applause", bonus: "bonus", highScore: "finale",
   // Capitalism
-  capDice: "dice", capStep: "step", capKaching: "register", capTicket: "register", capLaugh: "laugh", capCoins: "paid", capStamp: "stamp", capGavel: "gavel",
+  capDice: "dice", capStep: "coinstep", capKaching: "register", capTicket: "register", capLaugh: "laugh", capCoins: "paid", capStamp: "stamp", capGavel: "gavel",
   capBid: "join", capHammer: "hammer", capTower: "tower", capScandal: "scandal", capTip: "tip", capSiren: "siren", capBust: "bust", capWin: "tycoon",
   // Outrank
   rfTick: "chess", rfStep: "march", rfGallop: "gallop", rfCharge: "warhorn", rfReveal: "click", rfClash: "clash", rfTrap: "trap", rfBanner: "banner", rfVictory: "victory",

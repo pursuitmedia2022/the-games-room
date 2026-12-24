@@ -6,6 +6,7 @@ from catalogue import C,LOOPS
 S="/mnt/project-files/sounds/";R=S+"full/";SITE="../../site/audio/"
 P=json.load(open("picks.json"));T=json.load(open(S+"takes.json"));SR=44100
 P2=json.load(open("picks2.json"));T2=json.load(open(S+"takes2.json"));T["m-tobacco"]=json.load(open(S+"takes3.json"))["m-tobacco"] # round two: these win over round one
+P2["coinstep"]="B";T2["coinstep"]=json.load(open(S+"takes4.json"))["step"] # round four: moving spaces in Capitalism (music: Kevin kept Smug Lounge)
 NOW={i:n for _,_,L in C for i,_,n,*_ in L}
 def rd(f,raw=False): return np.frombuffer(subprocess.run(["ffmpeg","-v","error",*(["-f","s16le","-ar","44100","-ac","2"] if raw else []),"-i",f,"-f","f32le","-ac","2","-ar","44100","-"],capture_output=True,check=True).stdout,"f4").reshape(-1,2).astype("f8")
 def loud(x,w=8820): # the loudest 200 ms
