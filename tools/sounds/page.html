@@ -1,63 +1,67 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Sound check: old and new</title>
-<meta name="claude:search" content="A listening page for The Games Room app: play today's sound effects beside new ones and choose a favourite for each. Below that is the full list of every sound effect and tune in the app, each with a play button. Green felt look with gold buttons. Also a sound board, sound audition or sound effects list.">
+<meta name="claude:search" content="A listening page for The Games Room app: every sound effect and music tune, today's version beside new options A, B and C, with a button to pick a favourite for each. Green felt look with gold buttons. Also a sound board, sound audition or sound effects list.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0b4a2d;--deep:#083a23;--gold:#e9c987;--ink:#f7f3ea;--dim:#c5d6cb;--red:#c8382f}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 "Open Sans",Arial,sans-serif;overflow-x:clip}
-main{max-width:1120px;margin:auto;padding:32px 20px 64px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:700}
-h2{font-size:26px;line-height:1.2;margin:48px 0 6px}h3{font-size:18px;margin:0}
+main{max-width:1120px;margin:auto;padding:32px 20px 40px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 10px;font-weight:700}
+h2{font-size:26px;line-height:1.2;margin:52px 0 4px}h3{font-size:18px;line-height:1.3;margin:0}
 p{margin:0;max-width:66ch;color:var(--dim)}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
-button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.t{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #ffffff2e;align-items:center}
-.t:first-child{border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav a{color:var(--gold);text-decoration:none;border:1px solid #e9c98780;border-radius:99px;padding:9px 16px;font-size:15px;line-height:1.5}
+.r{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid #ffffff2e;align-items:center}
+h2+.r,h2+p+.r{border:0}
+.r small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}
 .set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .c{display:flex;flex-direction:column;gap:8px}
-.play{border:0;border-radius:12px;background:var(--deep);padding:12px 14px;text-align:left;flex:1;line-height:1.3}
-.play b{display:block;font-size:14px;color:var(--gold);font-weight:600}
-.new .play{background:var(--gold);color:#1d2a20}.new .play b{color:#4d3a10}
-.play.on{box-shadow:0 0 0 3px #fff}
-.pick{border:1px solid #ffffff70;border-radius:99px;background:none;font-size:14px;padding:0 14px}
+.play{border:0;border-radius:12px;background:var(--gold);color:#1d2a20;padding:8px 14px;text-align:left;font-weight:700;display:flex;align-items:center;gap:10px;min-height:52px}
+.play::before{content:"";flex:none;width:0;height:0;border:8px solid transparent;border-left:13px solid;border-right:0}
+.play.on::before{width:12px;height:14px;border:0;border-left:4px solid;border-right:4px solid}
+.play span{margin-left:auto;font-weight:400;font-size:14px;font-variant-numeric:tabular-nums}
+.old .play{background:var(--deep);color:var(--ink)}
+.play.on{box-shadow:0 0 0 3px #fff}.play.wait{opacity:.6}
+.silent{border:1px dashed #ffffff50;border-radius:12px;min-height:52px;display:flex;align-items:center;padding:8px 14px;color:var(--dim);font-size:15px}
+.pick{border:1px solid #ffffff70;border-radius:99px;background:none;font-size:14px;padding:0 8px}
 .pick[aria-pressed=true]{background:#fff;color:#0b3a24;border-color:#fff;font-weight:700}
-.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}
-.copy{border:0;border-radius:99px;background:var(--red);font-weight:700;padding:0 24px}
-details{border-top:1px solid #ffffff2e}summary{cursor:pointer;padding:14px 0;display:flex;gap:12px;align-items:baseline;justify-content:space-between;list-style:none}
-summary::-webkit-details-marker{display:none}summary span{color:var(--gold);font-size:14px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:4px 0 20px}
-.list .play{display:flex;align-items:center;font-size:15px;padding:8px 14px}
-.list .mute{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1px dashed #ffffff50;border-radius:12px;font-size:15px;color:var(--dim)}
-details p{padding-bottom:12px;font-size:15px}
-ul{columns:2 300px;margin:12px 0 0;padding-left:20px}li{margin-bottom:6px;break-inside:avoid}
-@media(max-width:760px){.t{grid-template-columns:1fr;gap:10px}.set{grid-template-columns:1fr 1fr}}
+.bar{position:sticky;bottom:0;background:var(--deep);border-top:1px solid #e9c98766}
+.bar div{max-width:1120px;margin:auto;padding:10px 20px;display:flex;gap:16px;align-items:center}
+.bar span{flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere;max-height:4.1em;overflow:auto}
+.copy{border:0;border-radius:99px;background:var(--red);font-weight:700;padding:0 24px;flex:none}
+.no .pick{padding:0 16px}.set{grid-row:span 2}.r{row-gap:10px}.no{align-self:start}.r>:first-child{align-self:end}
+@media(max-width:820px){.set{grid-row:auto}.r{grid-template-columns:1fr;gap:12px}}
+@media(max-width:520px){.set{grid-template-columns:1fr 1fr}.set.m{grid-template-columns:1fr 1fr}.copy{padding:0 18px}}
 </style></head><body><main>
-<h1>Hear the old sounds beside the new ones</h1>
-<p>Green buttons are what the app plays today. Gold buttons are new, made with ElevenLabs. All are evened out to about the same loudness so the comparison is fair.</p>
-<div id="t" style="margin-top:20px"></div>
-<div class="bar"><button class="copy" id="copy">Copy my picks</button><span id="said" role="status">Nothing picked yet</span></div>
-<h2>Everything on the list</h2>
-<p>{{SFX}} sound effects and {{MUS}} pieces of music. Open a group to hear how each one sounds today. A dashed box is in the app, but only plays inside a game.</p>
-<div id="g" style="margin-top:16px"></div>
-<h2>Places that are silent today</h2>
-<p>These have no sound of their own, so I would add one.</p>
-<ul id="gaps"></ul>
-</main><script>{
+<h1>Pick a new sound for everything</h1>
+<p>{{SFX}} sound effects and {{MUS}} tunes, each with new choices. Green is what the app plays today, gold is new. A is already picked for every one, so you only need to change the ones you don't like. Pick None and I'll make different ones.</p>
+<nav id="nav"></nav><div id="g"></div>
+</main><div class="bar"><div><span id="said" role="status"></span><button class="copy" id="copy">Copy my picks</button></div></div>
+<script>{
 /*DATA*/
-const $=i=>document.getElementById(i),au=new Audio();let on=null;
-let P={};try{P=JSON.parse(localStorage.getItem("picks"))||{}}catch{}
-const btn=(f,h)=>`<button class="play" data-f="${f}">${h}</button>`;
-$("t").innerHTML=T.map(([n,k,now,o])=>`<div class="t"><h3>${n}</h3><div class="set"><div class="c">${btn(now,"<b>Today</b>What plays now")}<button class="pick" data-k="${k}" data-v="Keep today's">Keep this</button></div>${o.map((d,i)=>`<div class="c new">${btn(`new-${k}-${"abc"[i]}`,`<b>New ${"ABC"[i]}</b>${d}`)}<button class="pick" data-k="${k}" data-v="${"ABC"[i]}">Pick ${"ABC"[i]}</button></div>`).join("")}</div></div>`).join("");
-$("g").innerHTML=G.map(([n,s,l])=>`<details><summary><h3>${n}</h3><span>${l.length}</span></summary>${s?`<p>${s}.</p>`:""}<div class="list">${l.map(([d,f])=>f?btn(f,d):`<div class="mute">${d}</div>`).join("")}</div></details>`).join("");
-$("gaps").innerHTML=GAPS.map(x=>`<li>${x}</li>`).join("");
-const text=()=>T.filter(t=>P[t[1]]).map(t=>`${t[0]}: ${P[t[1]]}`).join(", ");
-const paint=()=>{document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",P[b.dataset.k]===b.dataset.v));$("said").textContent=text()||"Nothing picked yet"};
-const stop=()=>{on?.classList.remove("on");on=null};au.onended=stop;
+const $=i=>document.getElementById(i),au=new Audio(),S={},L={};let on=null,P={};
+try{P=JSON.parse(localStorage.getItem("picks2"))||{}}catch{}
+const load=n=>L[n]||=fetch(`g${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{for(const[k,d]of a)S[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:"audio/mpeg"}))}).catch(e=>{L[n]=null;throw e});
+const secs=s=>s<.95?"short":s<60?Math.round(s)+"s":"1 min";
+const play=(n,f,t,s)=>`<button class="play" data-g="${n}" data-f="${f}">${t}<span>${secs(s)}</span></button>`;
+const pick=(k,v,t)=>`<button class="pick" data-k="${k}" data-v="${v}">${t}</button>`;
+const name={};
+$("nav").innerHTML=G.map(([t],n)=>`<a href="#s${n}">${t}</a>`).join("");
+$("g").innerHTML=G.map(([t,s,l],n)=>`<h2 id="s${n}">${t}</h2>${s?`<p>${s}</p>`:""}`+l.map(([k,lab,now,ns,d,also,c])=>{const f=k.startsWith("m-")?k:n;name[k]=(k.startsWith("m-")?"Music ":"")+lab;return`<div class="r"><div><h3>${lab}</h3><small>New: ${d}${also?`<br>Also: ${also}`:""}</small></div><div class="set"><div class="c old">${now?play(f,"now-"+k,"Today",ns):'<div class="silent">Silent today</div>'}${pick(k,"today",now?"Keep today":"Stay silent")}</div>${c.map((s,i)=>`<div class="c">${play(f,k+"-"+"abc"[i],"ABC"[i],s)}${pick(k,"ABC"[i],"Pick "+"ABC"[i])}</div>`).join("")}</div>${1?`<div class="no">${pick(k,"none","None of these")}</div>`:""}</div>`}).join("")).join("");
+const all=G.flatMap(g=>g[2].map(r=>[g[0],r[0]])),ch=()=>all.filter(([,k])=>P[k]&&P[k]!=="A");
+const text=()=>{const c=ch();return c.length?"A for everything, except "+c.map(([g,k])=>`${g} / ${name[k]}: ${P[k]}`).join("; "):"A for everything"};
+const paint=()=>{document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",(P[b.dataset.k]||"A")===b.dataset.v));const n=ch().length;$("said").textContent=n?`${n} changed, A for the other ${all.length-n}`:`A picked for all ${all.length}`};
+const stop=()=>{on?.classList.remove("on","wait");on=null};au.onended=stop;
+const start=b=>{b.classList.remove("wait");b.classList.add("on");au.src=S[b.dataset.f];au.play().catch(()=>{if(on===b)stop()})};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.f){const same=on===b;au.pause();stop();if(same)return;on=b;b.classList.add("on");au.src=`a/${b.dataset.f}.mp3`;au.play().catch(()=>{if(on===b)stop()})}
- else if(b.dataset.k){const k=b.dataset.k,v=b.dataset.v;if(P[k]===v)delete P[k];else P[k]=v;try{localStorage.setItem("picks",JSON.stringify(P))}catch{}paint()}
- else if(b.id==="copy"&&text())navigator.clipboard.writeText(text()).then(()=>$("said").textContent="Copied. Paste it into the thread.",()=>$("said").textContent=text())});
+ if(b.dataset.f){const same=on===b;au.pause();stop();if(same)return;on=b;if(S[b.dataset.f])return start(b);b.classList.add("wait");load(b.dataset.g).then(()=>{if(on===b)start(b)},()=>{if(on===b)stop();$("said").textContent="That sound did not load. Press it again."})}
+ else if(b.dataset.k){P[b.dataset.k]=b.dataset.v;try{localStorage.setItem("picks2",JSON.stringify(P))}catch{}paint()}
+ else if(b.id==="copy")navigator.clipboard.writeText(text()).then(()=>$("said").textContent="Copied. Paste it into the thread.",()=>$("said").textContent=text())});
 paint();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);G[e.target.id.slice(1)][0]!=="Music"&&load(e.target.id.slice(1)).catch(()=>{})}}),{rootMargin:"1200px"});document.querySelectorAll("h2").forEach(h=>io.observe(h));
 }</script></body></html>
