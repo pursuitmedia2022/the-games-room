@@ -28,6 +28,9 @@ export const GAMES = [
   { id: "the-ladder", kind: "Risk it all · solo or party", logo: "/brand/games/the-ladder.svg", name: "The Ladder", emoji: "🪜", group: "new", color: "--game-8",
     blurb: "Climb for bigger points, then bank them or risk them.",
     load: () => import("./the-ladder.js") },
+  { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.svg", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
+    blurb: "Trivia meets bingo. Get the question right or your number doesn't count.",
+    load: () => import("./full-house.js") },
 ];
 
 // Classic, Casino and Drinking hub games (2026-12-05). Logos are the hub game logos in /brand/hubs/games/.

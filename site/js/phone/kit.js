@@ -98,3 +98,25 @@ export function flyOff(el, vx, vy, after, spin = 0) {
   setTimeout(() => after && after(), 260);
   return r;
 }
+
+/* ---------- shake the phone ---------- */
+let shakeOff = null;
+/** Calls fn once when the phone is shaken. Returns a function that stops listening. */
+export function shakeToRoll(fn) {
+  if (shakeOff) shakeOff();
+  let last = 0;
+  const on = (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    if (g > 24 && Date.now() - last > 800) { last = Date.now(); off(); fn(); }
+  };
+  const off = () => { window.removeEventListener("devicemotion", on); shakeOff = null; };
+  // iPhones ask once for motion access; the first tap anywhere on the screen asks.
+  const D = window.DeviceMotionEvent;
+  if (D && typeof D.requestPermission === "function") {
+    document.addEventListener("pointerdown", () => D.requestPermission().then((s) => s === "granted" && window.addEventListener("devicemotion", on)).catch(() => {}), { once: true });
+  } else window.addEventListener("devicemotion", on);
+  shakeOff = off;
+  setTimeout(off, 60_000);
+  return off;
+}

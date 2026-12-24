@@ -30,7 +30,7 @@ const svgEl = (cls, inner, w = 1600, hh = 900) => el(cls, `<svg viewBox="0 0 ${w
 const colorOf = (p) => { const c = p.color || "--gold"; return c.startsWith("--") ? `var(${c})` : c; };
 
 /** Shrinks el's text until it fits its own box. */
-function fit(node, max, min = 14) {
+export function fit(node, max, min = 14) {
   if (!node) return;
   let s = max;
   const st = node.style;

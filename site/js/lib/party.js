@@ -267,6 +267,7 @@ export const ladder = (() => {
       r.querySelector(".rk").textContent = rank;
       const sc = r.querySelector(".sc");
       if (p.lamps) sc.replaceChildren(livesEl(p.lives)); // Lie Detector: three little lamps, one per life
+      else if (p.mini) sc.replaceChildren(p.mini()); // Full House: a tiny picture of the player's bingo card
       else sc.textContent = (p.score || 0).toLocaleString();
       r.classList.toggle("first", rank === 1 && (p.score || 0) > 0);
       r.classList.toggle("out", !!(p.out || p.lives === 0));
