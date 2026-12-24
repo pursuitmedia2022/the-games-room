@@ -145,8 +145,8 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
 }
 
 /* ---------- the floating spacing (Kevin 2026-12-23, asked again 2026-12-24) in every game ----------
-   Everything floats in the middle with clear space at every edge. The lk- games set their own in their css; Broadside is
-   being redesigned. Boards, card tables and hands get a little less so their squares stay easy to tap. */
+   Everything floats in the middle with clear space at every edge. The lk- games set their own in their css; Broadside
+   too, in broadside.css. Boards, card tables and hands get a little less so their squares stay easy to tap. */
 @media (orientation: portrait) {
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad:not(:has(.rm-view)) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
   body.phone[data-game]:is([data-game="chess"], [data-game="checkers"], [data-game="craps"], [data-game="spectrum"], [data-game="outrank"], [data-game="last-card"], [data-game="roulette"], [data-game="motive"]) #pad:not(:has(.rm-view, .wait, .pc-cashier)) { padding-inline: 26px; }

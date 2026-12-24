@@ -78,3 +78,9 @@ body[data-felt="lk-seaplay"] .bsfx-call small { font-size: clamp(15px, 1.7vw, 32
 html.lphone .b2-cap { top: 122px; } html.lphone .b2-cap.l { left: 82px; } html.lphone .b2-cap.r { right: 76px; }
 html.lphone .b2-acts { left: auto; right: 74px; top: 520px; } html.lphone .b2-acts .tg-actions, html.lphone .b2-specials { flex-direction: column; gap: 10px; } html.lphone .b2-special { text-align: center; }
 html.lphone .b2-ink { display: none; }
+/* the floating spacing every other phone screen has: clear space at the sides, buttons only as wide as they need */
+@media (orientation: portrait) {
+  .b2p .c3p-btn.big { width: auto; min-width: 210px; max-width: 280px; height: 52px; font-size: 17px; align-self: center; }
+  .b2p .c3p-row { width: auto; justify-content: center; } .b2p .c3p-row .c3p-btn { flex: none; width: auto; min-width: 128px; height: 50px; padding: 0 22px; font-size: 16px; }
+  .b2p .b2p-specials, .b2p .b2p-fleet { max-width: min(380px, calc(100vw - 52px)); } .b2p .c3p-minerow { max-width: calc(100vw - 88px); }
+}

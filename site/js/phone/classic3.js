@@ -20,7 +20,7 @@ const SPECIAL = { b: ["Broadside", "Four squares in a row"], c: ["Chain shot", "
 const areaOf = (i, k) => { const [hh, w, up, left] = AREAS[k], r = Math.max(0, Math.min(10 - hh, Math.floor(i / 10) - up)), c = Math.max(0, Math.min(10 - w, (i % 10) - left)); return Array.from({ length: hh * w }, (_, n) => (r + Math.floor(n / w)) * 10 + c + (n % w)); };
 /** The map with a canvas over it. paint(scene) draws it; square(e) is the square under a finger, or -1. */
 function chartPad(room) {
-  const C = ART.chart, w = Math.round(Math.min(innerWidth - 28, 420, (innerHeight - room) * C.w / C.h)), k = w / C.w, hh = Math.round(C.h * k), q = Math.min(3, devicePixelRatio || 1);
+  const C = ART.chart, w = Math.round(Math.min(innerWidth - (innerWidth < innerHeight ? 70 : 28), 420, (innerHeight - room) * C.w / C.h)), k = w / C.w, hh = Math.round(C.h * k), q = Math.min(3, devicePixelRatio || 1);
   const canvas = h("canvas", { width: w * q, height: hh * q }), el = h("div", { class: "c3p-chartwrap b2p-map", style: { width: w + "px", height: hh + "px" } }, h("img", { src: "/brand/broadside/chart.webp", alt: "", draggable: "false" }), canvas);
   const map = seaMap(flat(C.x * k, C.y * k, C.s * k)), c = canvas.getContext("2d"); let scene = {};
   const draw = () => { c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, w, hh); map.draw(c, performance.now() / 1000, scene); };
