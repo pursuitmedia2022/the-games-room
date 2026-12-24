@@ -16,7 +16,7 @@ def film(d):
         im = Image.open(f"{B}/{d}/0024.jpg").convert("RGB"); im.save(f"{OUT}/{d}.webp", quality=84, method=5)
     else:
         if n < 100: return print("skip", d, n)
-        vf = []; crf = "27"
+        vf = []; crf = "31" if "storm" in d else "28" # rain is hard to pack, and hides the difference
     subprocess.run(["ffmpeg", "-v", "error", "-y", *src, *vf, *X264, "-crf", crf, out], check=True); print(d, n, os.path.getsize(out) // 1024, "KB")
 
 def art():

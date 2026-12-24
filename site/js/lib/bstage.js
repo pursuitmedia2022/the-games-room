@@ -90,7 +90,7 @@ export function stage() {
   /** A captain fills the screen: kind = open, sank, lost, win or lose. Falls back to popping up from the corner of the map. */
   async function scene1(kind, side, moment, who) {
     const s = line(side, moment, who), id = `${kind}-${side}`, name = side === "p" ? "Captain Dregs" : "General Wigglesworth";
-    if (await film(["sank", "lost"].includes(kind) ? skyFilm(id) : id, h("div", { class: `b2-said ${side} ${kind}` }, h("p", { style: { fontSize: `${s.length > 70 ? 52 : s.length > 52 ? 58 : 66}px` } }, spoken(s, 2300, 420)), h("small", {}, name)), 4350)) return;
+    if (await film(["sank", "lost"].includes(kind) ? skyFilm(id) : id, h("div", { class: `b2-said ${side} ${kind}` }, h("p", { style: { fontSize: `${kind === "lose" ? 54 : s.length > 70 ? 52 : s.length > 52 ? 58 : 66}px` } }, spoken(s, 2300, 420)), h("small", {}, name)), 4350)) return;
     await say(side, moment, who, s);
   }
   /** Ships in action with a headline: kind = bs (a broadside) or sink. */

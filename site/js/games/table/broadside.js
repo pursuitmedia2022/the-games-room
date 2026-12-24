@@ -165,12 +165,6 @@ export default async function play(root, game) {
   await Promise.all(jobs);
   if (!life.alive) return;
   S.untitle();
-  if (!saved) { // each captain has a word before the first shot
-    players.forEach((p) => p.remote && phoneWait("Battle stations! Watch the TV.", p.id));
-    R.set("", `${poss(A)} captain`.toUpperCase(), ""); await S.scene("open", "p", "Before the battle", who(A)); if (!life.alive) return;
-    R.set("", `${poss(B)} captain`.toUpperCase(), ""); await S.scene("open", "n", "Before the battle", who(B)); if (!life.alive) return;
-  }
-
   /* ---------- battle ---------- */
   const gone = () => players.reduce((n, p) => n + p.fleet.filter((s) => s.sunk).length, 0), skyNow = () => (gone() >= 5 ? 2 : gone() >= 2 ? 1 : 0);
   /** What lies on the map while p fires: their shots in the other captain's waters. */
@@ -181,6 +175,12 @@ export default async function play(root, game) {
   S.weather(skyNow());
   const saveNow = () => store.save({ turn, shotNo, players: players.map((p) => ({ fleet: p.fleet.map(({ sink, side, wreck, alpha, ...x }) => x), shots: [...p.shots], score: p.score, streak: p.streak, special: p.special, seen: p.seen })) });
   const free = (p) => (i) => !p.shots.has(i);
+  saveNow();
+  if (!saved) { // each captain has a word before the first shot
+    players.forEach((p) => p.remote && phoneWait("Battle stations! Watch the TV.", p.id));
+    R.set("", `${poss(A)} captain`.toUpperCase(), ""); await S.scene("open", "p", "Before the battle", who(A)); if (!life.alive) return;
+    R.set("", `${poss(B)} captain`.toUpperCase(), ""); await S.scene("open", "n", "Before the battle", who(B)); if (!life.alive) return;
+  }
 
   /** Where p fires next: { i, kind }. kind "" is an ordinary shot. */
   async function aimFor(p, t) {

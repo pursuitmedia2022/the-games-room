@@ -24,7 +24,7 @@ function chartPad(room) {
   const canvas = h("canvas", { width: w * q, height: hh * q }), el = h("div", { class: "c3p-chartwrap b2p-map", style: { width: w + "px", height: hh + "px" } }, h("img", { src: "/brand/broadside/chart.webp", alt: "", draggable: "false" }), canvas);
   const map = seaMap(flat(C.x * k, C.y * k, C.s * k)), c = canvas.getContext("2d"); let scene = {};
   const draw = () => { c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, w, hh); map.draw(c, performance.now() / 1000, scene); };
-  const tick = setInterval(() => { if (!el.isConnected && scene.on) return clearInterval(tick); if (el.isConnected) scene.on = true; draw(); }, 90);
+  const tick = setInterval(() => { if (!el.isConnected && scene.on) return clearInterval(tick); if (el.isConnected) scene.on = true; draw(); }, 150);
   return { el, paint(s) { scene = { on: scene.on, ...s }; draw(); }, square(e) { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left - C.x * k) / (C.s * k)), y = Math.floor((e.clientY - b.top - C.y * k) / (C.s * k)); return x >= 0 && x < 10 && y >= 0 && y < 10 ? y * 10 + x : -1; } };
 }
 /** Your ships as little pictures. */
