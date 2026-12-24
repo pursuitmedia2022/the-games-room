@@ -779,7 +779,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
    of the screen, the header sits on top of it in the same spot, with a soft dark fade so its text still reads.
    --top (set in JS) is still the header's bottom edge, so the page content keeps its place below the header. */
 .cap-ev { inset: 0; }
-.cap-ev::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) + 60px); z-index: 1; pointer-events: none; background: linear-gradient(rgba(3,14,8,.86), rgba(3,14,8,.72) 50%, rgba(3,14,8,.3) 78%, transparent); }
+.cap-ev::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) + 60px); z-index: 1; pointer-events: none; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.36) 30%, rgba(0,0,0,.2) 55%, rgba(0,0,0,.07) 80%, transparent); }
 .cap-evgrid { inset: max(var(--top), calc(104 * var(--s))) calc(60 * var(--s)) calc(40 * var(--s)); }
 .cap-trgrid { inset: max(var(--top), calc(100 * var(--s))) calc(60 * var(--s)) calc(30 * var(--s)); }
 body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }

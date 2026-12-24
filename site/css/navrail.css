@@ -9,6 +9,10 @@ body:not(.has-navrail) .nr-top, body:not(.has-navrail) .nr-bot { display: none; 
 /* Top: a dark felt fade into the table, no line (Kevin). */
 .nr-top { top: 0; height: calc(var(--nr-top) * 1.6);
   background: linear-gradient(180deg, rgba(4,22,13,.96) 0%, rgba(4,22,13,.9) 45%, rgba(4,22,13,.55) 68%, rgba(4,22,13,0) 100%); }
+/* In a game: a light, even shade of the game's own felt instead of the near-solid green (Kevin 2026-12-24: the fade was too strong). */
+body.ingame .nr-top { background: linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.33) 25%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.08) 75%, rgba(0,0,0,0) 100%); }
+/* Odd One Out's mustard needs a touch more for the gold dice and totals to read. */
+body.ingame[data-felt="lk-odd"] .nr-top { background: linear-gradient(180deg, rgba(20,9,0,.62) 0%, rgba(20,9,0,.52) 25%, rgba(20,9,0,.3) 50%, rgba(20,9,0,.11) 75%, rgba(20,9,0,0) 100%); }
 /* Bottom: opaque felt a shade darker than the table, gold felt line along the top edge (+ the plaque bump on menus). */
 .nr-bot { bottom: 0; height: calc(var(--nr-bot) + var(--nr-cap));
   background: linear-gradient(rgba(0,0,0,var(--nr-dim)), rgba(0,0,0,var(--nr-dim))), var(--felt-noise), #0b3a24; }
