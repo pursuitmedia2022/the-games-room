@@ -1,0 +1,6 @@
+// node gen.cjs <outdir> : transparent logo-N.png (2x)
+const { chromium } = require("playwright"), fs = require("fs"), { L, svg } = require(process.argv[3] || "./logos.js"), out = process.argv[2];
+const f64 = (p) => fs.readFileSync(p).toString("base64"), FONT = `@font-face{font-family:"Open Sans";font-weight:700;src:url(data:font/woff2;base64,${f64("/tmp/f/x/fontsource-open-sans/files/open-sans-latin-700-normal.woff2")})}`;
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 604, height: 388 }, deviceScaleFactor: 2 });
+  for (let i = 0; i < L.length; i++) { await p.setContent(`<style>${FONT}body{margin:0;background:transparent}svg{display:block}</style>${svg(L[i][2])}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${out}/logo-${i + 1}.png`, omitBackground: true }); }
+  await p.setViewportSize({ width: 1240, height: 1200 }); await p.setContent(`<style>${FONT}body{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0f4a33}svg{display:block;background:#111}div:nth-child(4n+2) svg,div:nth-child(4n+3) svg{background:none}</style>${L.map((l) => `<div>${svg(l[2])}</div>`).join("")}`); await p.screenshot({ path: out + "/check.png" }); await b.close(); })();
