@@ -12,7 +12,7 @@ if (look === "table") {
   const sunk = r === 1; s = table({ w, h, cam: PH ? PCAM : { ...CAM, eye: [1.75, 12.4, 11.4], at: [1.75, 0, .95] }, aim: sunk ? null : AIM, misses: MISS, hits: sunk ? [33, 34, 35, 36] : HIT });
   if (!PH) { (sunk ? [5, 4] : [5, 4, 2]).forEach((l, i) => s.model(l, "blue", [8.6, 8.4, 8.2][i], [4.9, 2.9, 1.0][i], -.2)); }
   if (sunk) { const o = s.model(4, "red", 0, -1.5, 0); o.rotation.x = .1; for (let i = 0; i < 4; i++) blast(F, [-1.5 + i, .35, -1.5], 1.6 + i * .3, { k: 1.05, seed: i + 2 }); chips(s, [.5, .4, -1.5], .45, { k: 1.4 }); const l = new THREE.PointLight(0xff7a20, 90, 14, 1.6); l.position.set(0, 1.6, -1); s.S.add(l); }
-} else if (PH) { s = sea(look, { w, h, cam: PCAM }); s.u.sheen.value *= .1; drawChart(s, { aim: AIM, hits: HIT, a: .6 }); clearFoam(s); MISS.forEach((i) => float(s, i, t)); HIT.forEach((i, n) => { const [x, z] = cell(i); blast(F, [x, .05, z], 6 + n, { k: .5, seed: n + 3, smoke: .5 }); }); }
+} else if (PH) { s = sea(look, { w, h, cam: PCAM }); s.u.sheen.value = 0; if (look !== "storm") { s.su.mid.value.set(look === "sunset" ? 0x1c4a70 : 0x2a86b8); s.su.top.value.set(look === "sunset" ? 0x1c3a66 : 0x1f7fbc); s.su.low.value.set(look === "sunset" ? 0x3a5a78 : 0x4ab0d0); s.su.cover.value = 2; } drawChart(s, { aim: AIM, hits: HIT, a: .6 }); clearFoam(s); MISS.forEach((i) => float(s, i, t)); HIT.forEach((i, n) => { const [x, z] = cell(i); blast(F, [x, .05, z], 6 + n, { k: .5, seed: n + 3, smoke: .5 }); }); }
 else if (!r || look === "lagoon") {
   s = sea(look, { cam: CAM, bend: .03, bendZ: -5.7, horizon: .62 }); const sunk = r === 1;
   drawChart(s, { aim: sunk ? null : AIM, hits: sunk ? [] : HIT }); clearFoam(s); MISS.forEach((i) => float(s, i, t));
