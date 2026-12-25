@@ -17,13 +17,12 @@ export function pickEl(c, v, tag = "div") {
 
 const DIR = "/brand/take-your-pick/";
 const img = (n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `${DIR}${n}.webp`; });
-export const artReady = () => Promise.all(["rig5", "rig1", "pick"].map(img));
+export const artReady = () => Promise.all(["rig5", "pick", "field", "field-storm", "tower", "tower-storm", "sue"].map(img));
 
-/** The truss with its banners moving in the breeze (lib/cloth.js): all five, or one big one for a kind of music. */
-export function rig(kind) {
-  const five = kind === undefined;
-  return h("div", { class: "tp-rig" }, cloth(five ? { view: [13.4, 6.9], top: 2.2, w: 2.14, h: 4.75, at: [-4.8, -2.4, 0, 2.4, 4.8], colors: KINDS.map((k) => k.cloth) }
-    : { view: [7.2, 7.1], top: 2.3, w: 4.7, h: 5.2, at: [0], colors: [KINDS[kind].cloth] }), h("img", { src: `${DIR}${five ? "rig5" : "rig1"}.webp`, alt: "" }));
+/** The truss with its five banners moving in the breeze (lib/cloth.js). */
+export function rig() {
+  return h("div", { class: "tp-rig" }, cloth({ view: [13.4, 6.9], top: 2.2, w: 2.14, h: 4.75, at: [-4.8, -2.4, 0, 2.4, 4.8], colors: KINDS.map((k) => k.cloth) }), h("img", { src: `${DIR}rig5.webp`, alt: "" }));
 }
 
-export const tpSfx = soundSet({ open: "harp", drop: [["dealt", 0, 2.5]], pick: "click", fly: "swipe", ask: "slide", lock: "lockin", right: "right", wrong: "wrong" });
+export const tpSfx = soundSet({ open: "harp", drop: [["dealt", 0, 2.5]], pick: "click", fly: "swipe", ask: "slide", lock: "lockin", right: "right", wrong: "wrong",
+  climb: "climb", thunder: [["boom", 0, .7]], zap: [["power"], ["boom", 0.05]], fall: "fall", rain: "rain", cheer: "applause" });
