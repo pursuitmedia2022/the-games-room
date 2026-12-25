@@ -411,7 +411,7 @@ export async function nextOrAuto(container, players, label = "Next", ms = 12000)
     const b = h("button", { class: "btn secondary next", onclick: () => done() }, `${label} (${left})`);
     const off = navBar([{ id: "next", label }], () => done());
     const row = h("div", { class: "btn-row" }, b);
-    if (!railNext(row)) container.append(row);
+    if (container.dataset.own || !railNext(row)) container.append(row); // data-own: a stage with its own place for the button
     b.focus({ preventScroll: true });
     const iv = setInterval(() => { if (clock.paused) return; left--; b.textContent = `${label} (${left})`; if (left <= 0) done(); }, 1000);
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
