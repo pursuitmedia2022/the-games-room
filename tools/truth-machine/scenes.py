@@ -1,6 +1,7 @@
 # The Truth Machine's pictures (Lie Detector). python scenes.py <name> <scale%> <samples> <outdir>
 #   room, phone: the laboratory. tub, glass, goo, top, nozzle, cap, puddle: one tank's see-through parts, all in the same frame
 #   (3 units wide, 4 high, its middle at height 0), so the game can lay them over each other. Then pack.py.
+# For the music video: disco = the dance floor, dial = the dial close up, drip = a wall of gunge coming down, splat = one big splash.
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../trivia-stories"))
 from kit import *
@@ -59,6 +60,45 @@ if name in ("room", "phone"):
         camera((0, -43.0, 8.7), (0, 0, 3.2), 45); P["floor"] = (0, 0, -1.3); P["rail"] = (0, 1.2, 2.45)
         P = {k: v for k, v in P.items()}
     render(f"{out}/{name}.png", *((900, 1700) if ph else (2000, 1260)), scale, spp, .1, pts=P)
+elif name == "disco":
+    sky([(0, "#2a5a6a"), (1, "#17384a")], .5); wl = texmat(tex(lambda u, v: np.where((((u*4) % 1 < .035) | ((v*4) % 1 < .035))[..., None], col("#1f6472"), col("#3796a6"))), .7)
+    box(-60, 60, -30, 12, -1.6, -1.3, mat("#1f6a78", .3, coat=.6), 0); box(-60, 60, 9, 9.4, -1.3, 30, wl, 0, uv=3); box(-60, 60, 8.7, 9, -1.3, .6, mat("#1d5c68", .4, coat=.5), .05)
+    box(-12.4, 12.4, -9.4, 5.4, -1.3, -.72, en2, .12); box(-12, 12, -9, 5, -.74, -.6, mat("#124654", .2, coat=1), .04)    # the dance floor (the film lights its squares)
+    P.update({f"c{i}": q for i, q in enumerate([(-12, 5, -.6), (12, 5, -.6), (12, -9, -.6), (-12, -9, -.6)])})
+    for i in range(25): x = -12+i; ball((x, -9.42, -1.0), .16, mat("#fff0c8", .3, coat=1, emit=.9), n=14); P[f"b{i}"] = (x, -9.42, -1.0)
+    for q in (-1, 1):                                                                                                     # two vats, and a pipe between them
+        vx, vy = q*14.6, 6; lathe([(2.2, 0), (2.2, 8.2), (1.9, 8.9)], gl, loc=(vx, vy, .6)); cyl((vx, vy, .65), (vx, vy, 7.4), 2.06, goo); cyl((vx, vy, -1.3), (vx, vy, .6), 2.45, en2, b=.14); cyl((vx, vy, 9.4), (vx, vy, 10.1), 2.15, brass, b=.14); torus((vx, vy, .6), 2.35, .16, brass)
+        for i in range(34): a = R.uniform(pi, 2*pi); ball((vx+2.03*cos(a), vy+2.03*sin(a), R.uniform(1.0, 7.2)), R.uniform(.08, .27), gg, n=16)
+        cable([(vx, vy, 10), (vx, vy, 11.2), (vx-q*.6, vy, 11.7), (0, vy, 11.7)], .34, cop); light("AREA", (vx, 1, 4), (q*6, -2, 0), 420, "#9aff5a", 4)
+    for i in range(8): x = -9.8+i*2.8; cyl((x, 6, 11.7), (x, 6, 10.9), .22, brass); cyl((x, 6, 10.95), (x, 6, 10.4), .24, brass, .42); torus((x, 6, 11.6), .36, .08, brass); P[f"n{i}"] = (x, 6, 10.4)
+    light("AREA", (0, -14, 14), (0, 3, 2), 2600, "#fff0d8", 22, 5); light("AREA", (-16, -8, 9), (0, 4, 4), 800, "#a8e8ff", 7); light("AREA", (0, -6, 18), (0, 9, 8), 9000, "#d8f4ff", 60, 12)
+    light("AREA", (0, -4, 9), (0, 9, 7), 1500, "#9fe8ff", 20, 8); camera((0, -40, 11.5), (0, 0, 4.3), 45); render(f"{out}/{name}.png", 1920, 1080, scale, spp, .1, pts=P)
+elif name == "dial":
+    sky([(0, "#8ab4c0"), (1, "#dfeaf0")], .75)
+    lathe([(0, 0), (2.15, 0), (2.2, .1), (2.15, .3), (0, .3)], en2, loc=(0, 0, -.32)); lathe([(0, 0), (1.95, 0), (1.95, .1), (0, .11)], mat("#fff3da", .5)); torus((0, 0, .1), 2.02, .15, brass)
+    for a0, a1, c in ((.12, 1.45, "#e0303a"), (1.69, 3.02, "#1fa45a")):
+        k = 40; V = [(r*cos(a), r*sin(a), .13) for i in range(k+1) for a in (a0+(a1-a0)*i/k,) for r in (1.05, 1.7)]
+        me = bpy.data.meshes.new("a"); me.from_pydata(V, [], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(k)]); me.materials.append(mat(c, .4)); link(bpy.data.objects.new("a", me))
+    for i in range(25): a = .12+2.9*i/24; cyl((1.74*cos(a), 1.74*sin(a), .13), (1.84*cos(a), 1.84*sin(a), .13), .014, dark, n=8)
+    light("AREA", (-4, 4, 8), (0, 0, 0), 520, "#fff0d8", 5); light("AREA", (5, -3, 5), (0, 0, 0), 160, "#bff0ff", 4)
+    camera((0, 0, 20), (0, 0, 0), 50); c = bpy.context.scene.camera; c.rotation_euler = (0, 0, 0); c.data.type = "ORTHO"; c.data.ortho_scale = 4.8; bpy.context.scene.render.film_transparent = True; render(f"{out}/{name}.png", 900, 900, scale, spp, .1)
+elif name in ("drip", "splat"):
+    sky([(0, "#8ab4c0"), (1, "#dfeaf0")], .75); q = random.Random(11); B = []
+    if name == "drip":
+        for i in range(66): x = -8.4+i*.26; B += [((x, q.uniform(-.1, .1), z), .62) for z in (2.6, 2.1, 1.7)]
+        x = -8.1
+        while x < 8.2:
+            L, r = q.uniform(.5, 3.6), q.uniform(.24, .42); n = int(L/.14)+1
+            B += [((x+.03*math.sin(k*.5), -.12, 1.6-k*.14), r*(1-.28*k/n)) for k in range(n)]+[((x, -.16, 1.6-L-.08), r*1.18)]; x += q.uniform(.55, .95)
+    else:
+        for i in range(60): a, r = q.uniform(0, 2*pi), q.uniform(0, 1)**.6; B.append(((2.3*r*cos(a), 0, 1.25*r*sin(a)), .8))
+        for i in range(19):
+            a = 2*pi*i/19+q.uniform(-.1, .1); L = q.uniform(.7, 1.75); n = 9
+            B += [(((2.3+L*k/n)*cos(a), -.05, (1.25+L*.8*k/n)*sin(a)), .4-.2*k/n) for k in range(n+1)]+[(((2.35+L)*cos(a), -.1, (1.3+L*.8)*sin(a)), .36)]
+            if i % 2: B.append((((2.95+L)*cos(a), -.1, (1.75+L*.8)*sin(a)), q.uniform(.18, .3)))
+    blob(B, goo, .04); light("AREA", (-4, -8, 8), (0, 0, 0), 900, "#fff0d8", 6); light("AREA", (6, -6, 2), (0, 0, 0), 240, "#bff0ff", 5); light("AREA", (0, 5, 6), (0, 0, 0), 420, "#d8ffe8", 5)
+    camera((0, -20, 0), (0, 0, 0), 50); c = bpy.context.scene.camera.data; c.type = "ORTHO"; c.ortho_scale = 16 if name == "drip" else 9; bpy.context.scene.render.film_transparent = True
+    render(f"{out}/{name}.png", *((1600, 600) if name == "drip" else (1080, 760)), scale, spp, .1)
 else:
     sky([(0, "#8ab4c0"), (1, "#dfeaf0")], .75)
     if name in ("tub", "glass"):
