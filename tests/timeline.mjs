@@ -7,7 +7,7 @@ const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3]
 const check = (ok, what) => { if (!ok) errors.push(what); };
 const YEAR = new Map(EVENTS.map((e) => [e.e, e.y])), num = (t) => +(t || "").replace(/\D/g, "");
 const STOPS = ["2560 BC", "776 BC", "44 BC", "AD 79", "1066", "1215", "1492", "1666", "1789", "1912", "1969", "1989", "today"];
-const move = (at, got) => (got === 4 && at === 11 ? 12 : got ? Math.min(11, at + got) : Math.max(0, at - 1));
+const move = (at, got) => (got === 4 && at === 11 ? 12 : Math.max(0, Math.min(11, at + { 4: 2, 2: 1, 1: 0, 0: -1 }[got])));
 /** An order (indexes into items) with exactly `got` in the right place. */
 const orderFor = (items, got) => { const t = items.map((_, i) => i).sort((a, b) => YEAR.get(items[a]) - YEAR.get(items[b])), [a, b, c, d] = t; return { 4: t, 2: [b, a, c, d], 1: [a, c, d, b], 0: [b, c, d, a] }[got]; };
 const browser = await chromium.launch(), K = 2.5;
@@ -35,7 +35,7 @@ async function solo(name, gots, want) {
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
     if (s.ask && s.items.length === 4 && s.items.join() !== last) {
-      last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 10`), `${name}: ${s.kick}`);
+      last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 12`), `${name}: ${s.kick}`);
       const got = gots[Math.min(round, gots.length) - 1]; at = move(at, got || 0);
       if (got !== null) { const o = orderFor(s.items, got); await p.waitForTimeout(200); if (round === 2) await p.locator(".tl-tile").nth(o[0]).click(), await p.keyboard.press("abcd"[o[1]]), await p.keyboard.press(String(o[2] + 1)); else { await p.locator(".tl-tile").nth(o[1]).click(); await p.locator(".tl-tile").nth(o[1]).click(); for (const i of o.slice(0, 3)) await p.locator(".tl-tile").nth(i).click(); }
         await shot(p, `${name}-question${round}`, 200); await p.locator(".tl-lever").click(); }
@@ -45,7 +45,7 @@ async function solo(name, gots, want) {
     await p.waitForTimeout(40);
   }
   check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (10 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
+  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (12 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
   console.log(`${name}: ${round} rounds, ${STOPS[at]}, ${score}`); await ctx.close();
 }
 
@@ -60,12 +60,12 @@ async function group() {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
-  const T = `tv${N}-`, plan = [[4, 2, 2, 4, 2, 4], [4, 2, 2, 4, 1, 4], [1, 1, 0, 2, 2, 1], [1, 1, 1, 1, 1, 1], [2, 2, 1, 0, 4, 1], [1, 2, 1, 2, 2, 2], [0, 0, 1, 0, 1, 0], [2, null, 2, 1, 2, 2]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
+  const T = `tv${N}-`, plan = [[4, 4, 2, 4, 4, 4, 4], [4, 4, 4, 2, 4, 4, 4], [2, 1, 0, 2, 2, 1, 2], [1, 2, 1, 1, 2, 1, 1], [2, 4, 1, 0, 4, 1, 4], [1, 2, 4, 2, 2, 2, 4], [0, 0, 1, 0, 1, 0, 0], [2, null, 2, 1, 2, 2, 4]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} players behind the words in round ${round}`);
     if (t.ask && t.items.length === 4 && t.items.join() !== last) {
       last = t.items.join(); round++; settled = false; check([...new Set(at)].map((i) => STOPS[i]).sort().join() === t.on.slice().sort().join(), `round ${round}: TV shows ${t.on}, expected ${at.map((i) => STOPS[i])}`);
-      await shot(tv, `${T}round${round}`, round === 1 ? 1200 : 250); const got = phones.map((_, i) => plan[i][Math.min(round, 6) - 1]);
+      await shot(tv, `${T}round${round}`, round === 1 ? 1200 : 250); const got = phones.map((_, i) => plan[i][Math.min(round, 7) - 1]);
       await Promise.all(phones.map(async (ph, i) => {
         await ph.waitForFunction((q) => [...document.querySelectorAll(".tl-pad:not(.sent) .tl-card > span:nth-child(2)")].map((e) => e.textContent).join() === q, last, { timeout: 5000 });
         if (got[i] === null) return; const want = orderFor(t.items, got[i]), cards = ph.locator(".tl-card"); if (!i) await shot(ph, `phone-start${round === 1 ? "" : 2}`, 150);
@@ -83,8 +83,8 @@ async function group() {
     else if (t.said && settled) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(at.includes(12) && round === 6 || N < 2, `party: ${round} rounds, stops ${at}`); await shot(tv, `${T}result`, 1200);
-  const want = at.map((s) => (s === 12 ? 1000 + 100 * (10 - round) : s * 50)), done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(done.join() === want.join(), `phones finished on ${done}, expected ${want}`);
+  check((await state(tv)).over, "party did not finish"); check(at.includes(12) && round === 7 || N < 2, `party: ${round} rounds, stops ${at}`); await shot(tv, `${T}result`, 1200);
+  const want = at.map((s) => (s === 12 ? 1000 + 100 * (12 - round) : s * 50)), done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(done.join() === want.join(), `phones finished on ${done}, expected ${want}`);
   console.log(`party of ${N} (${code}): ${round} rounds, ${at.map((s) => STOPS[s]).join(", ")}; phone pages ${[...saw].join(" | ")}`);
 }
 /** The first question on other screen shapes. */
@@ -129,7 +129,7 @@ async function music(full) {
 }
 
 const run = (n) => !only || only === n;
-await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music(), run("film") && music(true)].filter(Boolean));
+await Promise.all([run("home") && solo("home", [4, 2, 4, 0, 1, 4], 12), run("lost") && solo("lost", [2, 0, 2, 4, 1, 4, 0, 2, 1, 2, 2, 1], 7), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music(), run("film") && music(true)].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Timeline: all good");
