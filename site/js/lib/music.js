@@ -16,7 +16,8 @@ const TRACKS = {
   // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26), then halved (.13): Kevin heard no change from the small steps
   capitalism: T("capitalism-smug-lounge", 64, 112, .13),
   menu: T("capitalism-smug-lounge", 64, 112, .13),
-  lastcard: N("felony", 22.84685, .13),
+  // Last Card (Kevin 2026-12-25): "Brand New Cape" is sung once on the start screen, then "Funky Felony" loops under the game
+  brandnewcape: N("brandnewcape", 33.71939, .26), lastcard: N("felony", 22.84685, .13),
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
@@ -63,7 +64,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul" };
+const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", "last-card": "brandnewcape" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

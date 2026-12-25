@@ -17,7 +17,7 @@ import { CHARS as BP } from "../lib/bpcast.js";
 import { BANKER } from "../lib/capbanker.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
-import { musicStart } from "../lib/music.js";
+import { musicStart, themeSong } from "../lib/music.js";
 
 const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
 const TURN_MS = 45_000, CATCH_MS = 3600;
@@ -54,6 +54,7 @@ const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); window.add
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
+  themeSong("brandnewcape", "lastcard");
   let picks = (getPref("lc-cpus", "smug,diva,nikki") || "").split(",").filter((x) => CPUS[x]);
   let hands = +getPref("lc-hands", "3") || 3;
   const castRow = h("div", { class: "lc-castpick", role: "group", "aria-label": "Characters at the table" });
