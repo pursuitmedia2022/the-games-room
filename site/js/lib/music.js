@@ -35,6 +35,7 @@ const TRACKS = {
   inaworld: N("inaworld", 64.83234, .26), finalreel: N("studiotour", 68.59624, .13),
   // Timeline: Stuck in the Past (Kevin 2026-12-25): the disco song "Back to Today" is sung once on the start screen, then "Inside the Clock" loops under the game
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
+  backtotodaycut: N("backtotodaycut", 37.98324, .26), // the song cut to 38 seconds for the intro film (lib/tlfilm.js)
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),

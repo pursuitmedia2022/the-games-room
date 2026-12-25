@@ -35,5 +35,6 @@ F.push(()=>swirl(640,360,736)+lit("TIMELINE",438,236,8));
 F.push(()=>swirl(640,360,736)+lit("TIME",350,270,8)+lit("LINE",594,270,8));
 F.push(()=>swirl(640,300,620)+lit("TIMELINE",650,236,8));
 F.push(()=>swirl(640,360,736)+lit("Timeline",446,290,2)); // 10: Kevin's pick (2026-12-25): "First but I need writing not capitalized". saved as site/brand/games/timeline.webp, quality 92
+F.push(()=>lit("Timeline",446,290,2)); // 11: its letters alone, for the intro film, where the vortex turns behind them
 F.forEach((f,i)=>o.insertAdjacentHTML("beforeend",`<div class="l" id="l${i+1}"><svg width="1280" height="720" viewBox="0 0 1280 720">${DEF}${f()}</svg></div>`));document.title="ready";
 </script>

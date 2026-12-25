@@ -1,21 +1,21 @@
-// Timeline's time tunnel (games/timeline.js, css/timeline.css): twelve years on a glowing line that runs into the light of today, and the couches
-// everyone rides home on. The pictures are made by tools/timeline-past (worlds.py, pack.py). Everything is in stage units, 1600 x 900.
+// Timeline's time tunnel (games/timeline.js, css/timeline.css): twelve years on a glowing line that runs into the light of today, and the players
+// flying along it (no couches: Kevin 2026-12-25 "lets get rid of the chairs"). The pictures are made by tools/timeline-past (worlds.py, pack.py). Everything is in stage units, 1600 x 900.
 import { h } from "./util.js";
 import { chipEl } from "./players.js";
 import { soundSet } from "./fx.js";
 
-const P = "/brand/timeline/", U = 62; // U = stage units to one unit of the couch's model, at the front of the line
+const P = "/brand/timeline/", U = 62; // U = the measure for a player, at the front of the line
 const load = (n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `${P}${n}.webp`; });
-export const tunnelReady = () => Promise.all(["tunnel", "ride"].map(load));
+export const tunnelReady = () => load("tunnel");
 
 /** The stops on the way home. The one after the last is today. */
 export const STOPS = ["2560 BC", "776 BC", "44 BC", "AD 79", "1066", "1215", "1492", "1666", "1789", "1912", "1969", "1989"], HOME = STOPS.length;
 const LIGHT = [775, 330];
 // where each stop is on the picture, and how far away it is (worlds.py prints these in tunnel.json)
 const NODE = [[271, 569, 18], [422, 605, 18], [573, 593, 18.4], [724, 605, 18.8], [876, 590, 19.3], [1028, 598, 19.8], [1177, 572, 20.6], [1319, 555, 21.4], [1364, 353, 28], [1234, 308, 29], [1099, 294, 30], [968, 289, 31.5]].map(([x, y, d]) => ({ x, y, k: 16.4 / d }));
-const W = 2.4 * U, H = 3 * U, HEAD = 1.9 * U, FOOT = 1.7 * U; // the room one couch needs: across, from row to row, above the chip's middle, below it
+const W = 2.4 * U, H = 3.1 * U, HEAD = 1.9 * U, FOOT = 1.7 * U; // the room one player needs, hat and name included: across, from row to row, above the chip's middle, below it
 
-/** Where everybody parks. n = how many couches are at each of the twelve stops. Returns for each stop [{ x, y, k }], front row last. Crowds make rows,
+/** Where everybody parks. n = how many players are at each of the twelve stops. Returns for each stop [{ x, y, k }], front row last. Crowds make rows,
  *  spread along the line past their neighbours if they must, and shrink only as much as they have to. */
 export function park(n) {
   const out = n.map(() => []);
@@ -55,7 +55,7 @@ export function tunnel(players, solo) {
       const busy = new Set(at.flatMap((l, i) => (l.length ? [i] : []))); let longest = 0;
       pills.forEach((e, i) => { const N = NODE[i], on = busy.has(i); e.classList.toggle("on", on); e.style.left = `${N.x}px`; e.style.top = `${N.y + (i > 7 ? 22 : 32)}px`; e.classList.toggle("small", i > 7); });
       const spots = new Map(), P = park(at.map((l) => l.length)); at.forEach((l, i) => { if (!l.length) return; const S = P[i]; l.forEach((p, j) => spots.set(p.id, S[j]));
-        const low = S[S.length - 1], mid = (Math.min(...S.map((s) => s.x)) + Math.max(...S.map((s) => s.x))) / 2; pills[i].style.left = `${mid}px`; pills[i].style.top = `${low.y + (solo ? .95 * U * low.k : Math.max(1.16 * U * low.k, .72 * U * low.k + 21))}px`;
+        const low = S[S.length - 1], mid = (Math.min(...S.map((s) => s.x)) + Math.max(...S.map((s) => s.x))) / 2; pills[i].style.left = `${mid}px`; pills[i].style.top = `${low.y + (solo ? 1.02 * U * low.k : Math.max(1.22 * U * low.k, .86 * U * low.k + 21))}px`;
         for (const [j, o] of pills.entries()) if (j !== i && !busy.has(j)) { const x = NODE[j].x, y = NODE[j].y; if (S.some((s) => Math.abs(x - s.x) < W * s.k / 2 + 30 && y > s.y - HEAD * s.k && y < s.y + FOOT * s.k + 40)) o.classList.add("hid"); } });
       pills.forEach((e, i) => { if (busy.has(i)) e.classList.remove("hid"); }); if (!from) pills.forEach((e) => e.classList.remove("wait"));
       players.forEach((p, n) => {
@@ -69,6 +69,8 @@ export function tunnel(players, solo) {
         way.slice(1).forEach((b, i) => { const c = way[i]; for (let t = 0; t < T; t++) { const f = t / T, e = f * f * (3 - 2 * f); F.push({ transform: css({ x: c.x + (b.x - c.x) * e, y: c.y + (b.y - c.y) * e - hop * Math.sin(f * Math.PI) * c.k, k: c.k + (b.k - c.k) * e }), opacity: 1 }); } });
         F.push({ transform: css(to), opacity: p.stop >= HOME ? 0 : 1 });
         const ms = (way.length - 1) * 420, delay = n * 90; r.ride.animate(F, { duration: ms, delay, fill: "backwards", easing: "linear" }); r.ride.style.zIndex = 1000 + n; setTimeout(() => { r.ride.style.zIndex = Math.round(to.y); }, ms + delay);
+        // a trail of light, left along the way and gone again a moment later
+        for (let i = 2; i < F.length; i += 2) { const s = h("i", { class: `tl-spark ${step < 0 ? "back" : ""}`, style: { transform: F[i].transform } }, h("i")); folk.append(s); s.firstChild.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: .95, transform: "scale(1)", offset: .08 }, { opacity: 0, transform: "scale(.15)" }], { duration: 900, delay: delay + (i / F.length) * ms, fill: "both", easing: "ease-out" }).onfinish = () => s.remove(); }
         for (let i = 0; i < way.length - 1; i++) if (n < 3) setTimeout(() => el.isConnected && tunnelSfx(step > 0 ? "hop" : "slip"), delay + i * 420); longest = Math.max(longest, ms + delay);
       });
       return longest;
