@@ -31,7 +31,7 @@ async function solo(name, gots, want) {
   await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); if (name === "home") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
   let round = 0, last = "", at = 0, seen = false; const end = Date.now() + 150_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a couch is behind the words in round ${round}`);
+    const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
     if (s.ask && s.items.length === 4 && s.items.join() !== last) {
       last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 10`), `${name}: ${s.kick}`);
       const got = gots[Math.min(round, gots.length) - 1]; at = move(at, got || 0);
@@ -60,7 +60,7 @@ async function group() {
   await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
   const T = `tv${N}-`, plan = [[4, 2, 2, 4, 2, 4], [4, 2, 2, 4, 1, 4], [1, 1, 0, 2, 2, 1], [1, 1, 1, 1, 1, 1], [2, 2, 1, 0, 4, 1], [1, 2, 1, 2, 2, 2], [0, 0, 1, 0, 1, 0], [2, null, 2, 1, 2, 2]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} couches behind the words in round ${round}`);
+    const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} players behind the words in round ${round}`);
     if (t.ask && t.items.length === 4 && t.items.join() !== last) {
       last = t.items.join(); round++; settled = false; check([...new Set(at)].map((i) => STOPS[i]).sort().join() === t.on.slice().sort().join(), `round ${round}: TV shows ${t.on}, expected ${at.map((i) => STOPS[i])}`);
       await shot(tv, `${T}round${round}`, round === 1 ? 1200 : 250); const got = phones.map((_, i) => plan[i][Math.min(round, 6) - 1]);
@@ -96,7 +96,7 @@ async function shapes() {
     await ctx.close();
   })); console.log("shapes looked at");
 }
-/** Every way 8 couches can bunch up: none may cover another, the question, or run off the stage. */
+/** Every way 8 players can bunch up: none may cover another, the question, or run off the stage. */
 async function crowd() {
   const p = await browser.newPage(); await p.goto(`${base}/?nowelcome`);
   const bad = await p.evaluate(async () => { const { park } = await import("/js/lib/tunnel.js"), out = []; let small = 9, worst = ""; const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647), r = seed(7);
@@ -105,7 +105,7 @@ async function crowd() {
       const R = S.map((s) => ({ i: s.i, l: s.x - 70 * s.k, r: s.x + 70 * s.k, t: s.y - 105 * s.k, b: s.y + 70 * s.k }));
       R.forEach((a, i) => { if (a.l < 40 || a.r > 1565 || a.t < 96 || a.b > 775 || (a.l < 612 && a.t < 392)) out.push(`${at} stop ${a.i} out of bounds ${[a.l, a.t, a.r, a.b].map(Math.round)}`); R.slice(i + 1).forEach((b) => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 6 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 12) out.push(`${at}: stops ${a.i} and ${b.i} overlap`); }); }); }
     return { n: out.length, some: out.slice(0, 6), small, worst }; });
-  check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest couch ${bad.small.toFixed(2)} at ${bad.worst}`); await p.close();
+  check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} at ${bad.worst}`); await p.close();
 }
 /** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
 async function music() {

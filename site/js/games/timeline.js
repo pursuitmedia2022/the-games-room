@@ -1,4 +1,4 @@
-// Timeline: Stuck in the Past (Kevin 2026-12-25). Everybody is on a flying couch in 2560 BC, twelve stops from home, and the light at the end of the
+// Timeline: Stuck in the Past (Kevin 2026-12-25). Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
 // tunnel is today. Each round: four moments from history, put them in order, oldest first. Every one in the right place jumps you a stop closer; none
 // right and you slip back one. The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after ten rounds, whoever is
 // closest. Solo: the same ten rounds to get home in. The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
@@ -35,7 +35,7 @@ export default async function play(root, game) {
   const loading = tunnelReady(), ui = shell(root, game);
   themeSong("backtotoday", "timeline");
   await intro(ui.body, game, {
-    rules: ["You’re stuck in 2560 BC on a flying couch, and home is twelve stops away.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
+    rules: ["You’re stuck in 2560 BC, and home is twelve stops away.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
       "Every one in the right place jumps you a stop closer to today. Get none right and you slip back one.", "The last jump, out of 1989, takes a perfect round.",
       "First one home wins. If nobody’s home after ten rounds, the closest wins.", "On your own, you have ten rounds to get home."],
   });

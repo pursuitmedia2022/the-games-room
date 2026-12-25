@@ -275,7 +275,7 @@ function handle(m) {
     case "cb": clearTimeout(queued); cannonball(m, ctx); break;
     // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
     case "op": clearTimeout(queued); opera(m, ctx); break;
-    // Timeline: where your couch got to (phone/timeline.js)
+    // Timeline: where you got to (phone/timeline.js)
     case "tl": clearTimeout(queued); timelinePage(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
