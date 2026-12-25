@@ -1,0 +1,294 @@
+{
+ "Which element has the chemical symbol Zn?": [
+  "Zinc is used to coat steel so it doesn't rust, a process called galvanising.",
+  "Zinc oxide is the white stuff in many sunscreens."
+ ],
+ "Which element has the chemical symbol Si?": [
+  "Silicon is the main material in computer chips.",
+  "After oxygen, it is the most common element in the Earth's crust."
+ ],
+ "Which element has the chemical symbol Cl?": [
+  "Chlorine is added to swimming pools to kill germs.",
+  "It is a pale yellow-green gas at room temperature."
+ ],
+ "At what temperature do the Celsius and Fahrenheit scales show the same number?": [
+  "So −40°C is exactly the same as −40°F.",
+  "Fahrenheit's scale came first, in 1724; Celsius's followed in 1742."
+ ],
+ "Which planet is the furthest from the Sun?": [
+  "Neptune takes about 165 Earth years to go once around the Sun.",
+  "It has the fastest winds measured anywhere in the solar system."
+ ],
+ "Roughly how long does the Moon take to orbit the Earth?": [
+  "A full cycle of Moon phases takes a little longer, about 29.5 days.",
+  "The same side of the Moon always faces the Earth."
+ ],
+ "What is the brightest star in the night sky?": [
+  "Sirius is also known as the Dog Star.",
+  "It is about 8.6 light-years from Earth."
+ ],
+ "Which famous comet comes back past Earth about every 76 years?": [
+  "It was last seen in 1986 and is due back in 2061.",
+  "Edmond Halley worked out that it returns regularly."
+ ],
+ "What is a huge star explosion at the end of its life called?": [
+  "A supernova can briefly outshine a whole galaxy.",
+  "Many of the elements in our bodies were made in exploding stars."
+ ],
+ "Who was the first woman to walk in space?": [
+  "She did it on 25 July 1984, outside the Salyut 7 space station.",
+  "Kathryn Sullivan became the first American woman to spacewalk later that year."
+ ],
+ "What does 'NASA' stand for?": [
+  "NASA was founded in 1958.",
+  "Its Apollo programme landed 12 people on the Moon."
+ ],
+ "In which part of the body is the humerus bone?": [
+  "It is the longest bone in the arm.",
+  "It joins the shoulder to the elbow."
+ ],
+ "Which bony structure protects the brain?": [
+  "The skull is made up of 22 bones.",
+  "A baby's skull has soft spots called fontanelles."
+ ],
+ "What is the common name for the clavicle?": [
+  "It is one of the most commonly broken bones.",
+  "It links the arm to the rest of the skeleton."
+ ],
+ "Which dome-shaped muscle under the lungs helps you breathe?": [
+  "Hiccups are sudden spasms of this muscle.",
+  "When it tightens and flattens, air is drawn into the lungs."
+ ],
+ "What is the largest muscle in the human body?": [
+  "It is the main muscle of the buttock.",
+  "It helps keep the body upright and powers climbing and running."
+ ],
+ "Which blood type is known as the 'universal donor'?": [
+  "It is used in emergencies when there's no time to test a patient's blood type.",
+  "People with O negative blood can only receive O negative blood."
+ ],
+ "What are the body's tiniest blood vessels called?": [
+  "Some capillaries are so narrow that red blood cells pass through in single file.",
+  "Oxygen passes from the blood to the body's cells through capillary walls."
+ ],
+ "The olfactory system gives us which sense?": [
+  "Smell plays a big part in what we think of as taste.",
+  "Humans can tell apart a huge range of different smells."
+ ],
+ "What is the light-sensitive layer at the back of the eye called?": [
+  "The retina has rods for dim light and cones for colour.",
+  "Images land on the retina upside down, and the brain flips them."
+ ],
+ "Which hormone causes the 'fight or flight' response?": [
+  "It is made by the adrenal glands, which sit on top of the kidneys.",
+  "It raises heart rate and sends more blood to the muscles."
+ ],
+ "How many pairs of chromosomes do humans normally have?": [
+  "That makes 46 chromosomes in total.",
+  "One of each pair comes from each parent."
+ ],
+ "Which French scientist developed a way of heating milk to kill germs?": [
+  "The process is called pasteurisation.",
+  "Pasteur also made early vaccines against rabies and anthrax."
+ ],
+ "Which German physicist is famous for the 'uncertainty principle'?": [
+  "It says you can't know both the exact position and speed of a particle at once.",
+  "He won the Nobel Prize in Physics in 1932."
+ ],
+ "Which British scientist took 'Photo 51', the X-ray image that revealed DNA's twisted shape?": [
+  "She took the image in 1952.",
+  "She died in 1958, before the Nobel Prize was awarded for the discovery."
+ ],
+ "Which Italian inventor sent the first radio signal across the Atlantic, in 1901?": [
+  "The message was the Morse code letter S: three dots.",
+  "He shared the 1909 Nobel Prize in Physics."
+ ],
+ "Which Scottish inventor first demonstrated a working television, in 1926?": [
+  "He showed moving pictures to scientists in London in January 1926.",
+  "He also showed early colour television in 1928."
+ ],
+ "Which Swedish chemist invented dynamite and left his fortune to found famous prizes?": [
+  "He patented dynamite in 1867.",
+  "The first Nobel Prizes were awarded in 1901."
+ ],
+ "Which gas is commonly called 'laughing gas'?": [
+  "It has long been used to ease pain at the dentist.",
+  "Its chemical formula is N₂O."
+ ],
+ "What is the chemical formula for ozone?": [
+  "Ozone is a form of oxygen with three atoms instead of two.",
+  "It has a sharp smell, often noticed after a thunderstorm."
+ ],
+ "Which volcanic rock is so full of air bubbles that it can float on water?": [
+  "It forms when frothy lava cools very quickly.",
+  "It is often used to scrub hard skin from feet."
+ ],
+ "What is molten rock called once it erupts onto the Earth's surface?": [
+  "Underground, molten rock is called magma.",
+  "Lava can be hotter than 1,000°C."
+ ],
+ "What are scientists who study volcanoes called?": [
+  "They often measure gases and ground swelling to predict eruptions.",
+  "The word comes from Vulcan, the Roman god of fire."
+ ],
+ "Which thick layer of the Earth lies between the crust and the core?": [
+  "The mantle makes up about 84% of the Earth's volume.",
+  "Slow movement in the mantle helps drive the tectonic plates."
+ ],
+ "What are tropical cyclones called in the North Atlantic?": [
+  "In the north-west Pacific they are called typhoons.",
+  "Around Australia they are simply called tropical cyclones."
+ ],
+ "Which instrument measures wind speed?": [
+  "The common type has spinning cups.",
+  "The word comes from 'anemos', Greek for wind."
+ ],
+ "What causes the sound of thunder?": [
+  "A lightning bolt can heat the air to about 30,000°C.",
+  "Count about three seconds between flash and rumble for every kilometre away."
+ ],
+ "What are high, wispy clouds made of ice crystals called?": [
+  "The name comes from the Latin for a curl of hair.",
+  "They are often seen high up in fine weather."
+ ],
+ "What is the largest species of penguin?": [
+  "It can stand more than a metre tall.",
+  "Males keep the egg warm on their feet through the dark Antarctic winter."
+ ],
+ "What is a male honeybee called?": [
+  "Drones don't have a sting.",
+  "Their main job is to mate with a queen from another hive."
+ ],
+ "Which Australian sea mammal, related to the manatee, grazes on seagrass?": [
+  "Dugongs can live for 70 years.",
+  "Shark Bay in Western Australia is home to one of the world's largest dugong populations."
+ ],
+ "What is the world's largest rodent?": [
+  "It lives near rivers and lakes in South America.",
+  "It can stay underwater for about five minutes."
+ ],
+ "Which insect spreads malaria?": [
+  "Only female mosquitoes bite.",
+  "Malaria is caused by a tiny parasite, not a virus."
+ ],
+ "Which Australian bird decorates its display area with blue objects to attract a mate?": [
+  "The male builds a 'bower' of sticks and decorates the area around it.",
+  "They often collect blue bottle tops, straws and pegs."
+ ],
+ "What is the world's largest living carnivorous marsupial?": [
+  "It has one of the strongest bites for its size of any mammal.",
+  "A contagious facial tumour disease has badly reduced its numbers."
+ ],
+ "By what other name was the thylacine known?": [
+  "The last known thylacine died at Hobart's zoo in 1936.",
+  "Despite its looks, it was a marsupial with a pouch."
+ ],
+ "Which shark is thought to live for around 400 years, the longest of any vertebrate?": [
+  "It grows only about a centimetre a year.",
+  "It lives in the icy waters of the North Atlantic and Arctic."
+ ],
+ "Which part of a plant takes in water from the soil?": [
+  "Tiny root hairs greatly increase the area that soaks up water.",
+  "Water travels up the plant through tubes called xylem."
+ ],
+ "What are trees that drop all their leaves each autumn called?": [
+  "Trees that keep their leaves all year are evergreen.",
+  "Most Australian native trees are evergreen."
+ ],
+ "Coffee beans are the seeds of what?": [
+  "Each coffee cherry usually holds two seeds.",
+  "Arabica and robusta are the two main coffee species."
+ ],
+ "Which plant has the world's largest single flower?": [
+  "Its flower can be about a metre across.",
+  "It smells like rotting meat to attract flies."
+ ],
+ "What are the three primary colours of light?": [
+  "Screens mix these three to make every colour you see.",
+  "All three together make white light."
+ ],
+ "Which colour of visible light has the shortest wavelength?": [
+  "Just beyond violet is ultraviolet, which we can't see.",
+  "The colours of the rainbow run red, orange, yellow, green, blue, indigo, violet."
+ ],
+ "What is the bending of light as it passes from one material into another called?": [
+  "It is why a straw looks bent in a glass of water.",
+  "Lenses in glasses and cameras work by refraction."
+ ],
+ "What is the SI unit of mass?": [
+  "Since 2019 it has been defined using a constant of nature, the Planck constant.",
+  "Before that, it was defined by a metal cylinder kept near Paris."
+ ],
+ "Which simple machine is basically a ramp?": [
+  "A longer, gentler ramp needs less force to push something up.",
+  "The six classic simple machines include the lever, pulley and wheel and axle."
+ ],
+ "What is the name for the change in pitch you hear as a siren passes by?": [
+  "Sound waves bunch up in front of a moving source and spread out behind.",
+  "Astronomers use the same effect with light to tell how fast stars are moving."
+ ],
+ "Which metal is the best conductor of electricity?": [
+  "Copper is used for wiring because it is much cheaper.",
+  "Gold is used on connectors because it doesn't corrode."
+ ],
+ "What is a metal made by mixing two or more metals, such as brass or bronze, called?": [
+  "Brass is mostly copper and zinc.",
+  "Stainless steel is an alloy of iron with chromium."
+ ],
+ "In computing, what does 'AI' stand for?": [
+  "The term was coined for a conference held in 1956.",
+  "Alan Turing proposed a test for machine intelligence in 1950."
+ ],
+ "What does 'RAM' stand for in a computer?": [
+  "RAM holds data while the computer is using it.",
+  "Anything in RAM is lost when the power goes off."
+ ],
+ "Which Australian scientist invented the 'black box' flight recorder?": [
+  "He developed it in Melbourne in the 1950s.",
+  "His own father had died in a plane crash in 1934."
+ ],
+ "What are animals that are most active at dawn and dusk called?": [
+  "Many kangaroos and wallabies are most active at dawn and dusk.",
+  "The word comes from the Latin for twilight."
+ ],
+ "What happens during a solar eclipse?": [
+  "In a lunar eclipse it's the other way round: the Earth's shadow falls on the Moon.",
+  "Never look straight at the Sun during an eclipse without special glasses."
+ ],
+ "What is the curved path a planet follows around the Sun called?": [
+  "Planet orbits are slightly oval, or elliptical.",
+  "Johannes Kepler worked out the laws of planetary orbits in the early 1600s."
+ ],
+ "What is the deep winter sleep some animals go into called?": [
+  "A hibernating animal's heart rate and body temperature drop sharply.",
+  "Some Australian pygmy possums hibernate in the alpine winter."
+ ],
+ "Which spider, found around Sydney, has fangs strong enough to pierce a fingernail?": [
+  "No one has died from a bite since an antivenom arrived in 1981.",
+  "The males are the most dangerous."
+ ],
+ "Apart from the platypus, which mammal lays eggs?": [
+  "These egg-laying mammals are called monotremes.",
+  "It catches ants and termites with a long, sticky tongue."
+ ],
+ "What does a herpetologist study?": [
+  "The word comes from the Greek for 'creeping thing'.",
+  "Australia has more than 1,000 species of reptile."
+ ],
+ "What is the scientific study of stars, planets and space called?": [
+  "Astrology, about star signs, is not a science.",
+  "Galileo was among the first to study the sky with a telescope, in 1609."
+ ],
+ "Which state of matter has a fixed volume but takes the shape of its container?": [
+  "A gas spreads out to fill its whole container.",
+  "A solid keeps both its shape and its volume."
+ ],
+ "Because it dissolves so many substances, water is often called what?": [
+  "Sugar and salt both dissolve easily in water.",
+  "Oil doesn't, which is why the two don't mix."
+ ],
+ "What kind of energy is stored in a stretched rubber band?": [
+  "When it is let go, it turns into kinetic energy, the energy of motion.",
+  "A ball held high above the ground also has potential energy."
+ ]
+}

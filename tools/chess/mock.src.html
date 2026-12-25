@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess: tilted board that turns to the player</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* Concept for Kevin (2026-12-06): the TV chess board sits on a slight 3D tilt (still mostly top-down)
+   and turns round to face whoever's move it is. Pieces stand up and stay upright as it turns. */
+@property --rot { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --tilt { syntax: "<angle>"; inherits: true; initial-value: 32deg; }
+:root { --gold: #d4b07a; --gold-2: #f0d9a8; --text: #f4f1ea; --muted: #9a958c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #04140c; overflow: hidden; }
+body { font-family: "Open Sans", "Segoe UI", Arial, sans-serif; color: var(--text); display: grid; place-items: center; }
+.tv { position: relative; width: 1600px; height: 900px; flex: none; transform-origin: 50% 50%;
+  background: radial-gradient(ellipse at 34% 55%, #0f4a2c 0%, #0a321e 45%, #061d12 100%); overflow: hidden; }
+.tv::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hdr { position: absolute; left: 34px; top: 30px; display: flex; align-items: center; gap: 30px; font-weight: 600; font-size: 1.35rem; letter-spacing: .3em; }
+.hdr b { color: var(--gold); font-weight: 800; }
+.hdr span { color: var(--gold); font-weight: 800; padding-left: 30px; border-left: 1px solid rgba(212,176,122,.35); }
+
+/* ---------- the 3D board ---------- */
+.scene { position: absolute; left: 40px; top: 80px; width: 860px; height: 790px; perspective: 1700px; perspective-origin: 50% 0%; }
+.table { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translateZ(-300px) rotateX(var(--tilt)) rotateZ(var(--rot));
+  transition: --rot 2s cubic-bezier(.62,0,.32,1), --tilt .8s ease; }
+.frame { position: absolute; width: 700px; height: 700px; left: -350px; top: -350px; transform-style: preserve-3d;
+  background: linear-gradient(135deg, #3c2414, #6b4423 30%, #4a2c16 60%, #2a170b);
+  border-radius: 6px; box-shadow: inset 0 0 0 2px #e2c07f, inset 0 0 0 4px #2a170b, inset 0 0 0 5px rgba(226,192,127,.5); }
+.frame .side { position: absolute; background: linear-gradient(#5a381c, #24140a); }
+.frame .side::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #c9a466; }
+.frame .s-front { left: 0; bottom: 0; width: 700px; height: 26px; transform-origin: 50% 100%; transform: rotateX(90deg); }
+.frame .s-back  { left: 0; top: 0; width: 700px; height: 26px; transform-origin: 50% 0; transform: rotateX(-90deg); }
+.frame .s-left  { left: 0; top: 0; width: 26px; height: 700px; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #5a381c, #24140a); }
+.frame .s-right { right: 0; top: 0; width: 26px; height: 700px; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(-90deg, #5a381c, #24140a); }
+.frame .s-left::after, .frame .s-right::after { display: none; }
+.drop { position: absolute; width: 760px; height: 760px; left: -380px; top: -380px; border-radius: 30px; background: rgba(0,0,0,.55); filter: blur(28px); transform: translateZ(-30px); }
+.squares { position: absolute; left: 30px; top: 30px; width: 640px; height: 640px; display: grid; grid-template-columns: repeat(8, 80px); box-shadow: 0 0 0 2px #c9a466; transform: translateZ(.5px); }
+.sq { background: #d9c9a3; position: relative; }
+.sq.dark { background: #1d3b2a; }
+.sq.from { box-shadow: inset 0 0 0 4px rgba(240,217,168,.7); }
+.sq.to { box-shadow: inset 0 0 0 4px #f0d9a8; background-image: radial-gradient(circle, rgba(240,217,168,.35), transparent 70%); }
+/* file/rank letters on the frame: they turn with the board but stay readable */
+.lbl { position: absolute; width: 30px; height: 30px; display: grid; place-items: center; font: 700 15px "Open Sans"; color: #e2c07f; transform: translateZ(1px) rotateZ(calc(-1 * var(--rot))); }
+
+/* pieces: a slot on the board (with a shadow), and a stand-up card that always faces the TV */
+.slot { position: absolute; width: 80px; height: 80px; transform-style: preserve-3d; transition: left .75s cubic-bezier(.45,0,.3,1), top .75s cubic-bezier(.45,0,.3,1); }
+.slot .sh { position: absolute; left: 14px; top: 26px; width: 52px; height: 30px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.6), transparent 70%); transform: translateZ(1px); }
+.slot .stand { position: absolute; left: 0; bottom: 40px; width: 80px; height: 104px; transform-origin: 50% 100%; transform-style: preserve-3d;
+  transform: translateZ(2px) rotateZ(calc(-1 * var(--rot))) rotateX(calc(-1 * var(--tilt))); }
+.slot .hop { position: absolute; inset: 0; }
+.slot.moving .hop { animation: hop .75s cubic-bezier(.45,0,.3,1); }
+@keyframes hop { 0% { transform: none; } 45% { transform: translateY(-46px) scale(1.06); } 100% { transform: none; } }
+.slot.gone { transition: opacity .5s .35s; opacity: 0; }
+.slot.gone .hop { animation: knock .8s ease forwards; }
+@keyframes knock { 30% { transform: rotate(-8deg); } 100% { transform: translate(-30px, 10px) rotate(-80deg) scale(.9); } }
+.cpiece { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+.cpiece .f { stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.cpiece .x { fill: none; stroke-width: 3.4; stroke-linecap: round; }
+.cpiece .d { fill: none; stroke-width: 1.4; opacity: .55; }
+.cpiece.bk .f { fill: #0d0c0a; stroke: #e2c07f; } .cpiece.bk .x, .cpiece.bk .d { stroke: #e2c07f; } .cpiece.bk .g { fill: #e2c07f; }
+.cpiece.w .f { fill: #f4ecd8; stroke: #a8823e; } .cpiece.w .x, .cpiece.w .d { stroke: #a8823e; } .cpiece.w .g { fill: #a8823e; }
+
+
+/* right-hand panel, as on the live TV screen */
+.side-panel { position: absolute; left: 960px; top: 130px; width: 360px; display: grid; gap: 22px; }
+.seat { position: relative; display: grid; justify-items: center; gap: 10px; padding: 16px 18px 14px; border-radius: 16px; border: 1.5px solid rgba(212,176,122,.45);
+  background: radial-gradient(ellipse at 50% 30%, #17643c, #0e4a2b 70%, #0b3d23); box-shadow: inset 0 2px 10px rgba(0,0,0,.45), inset 0 0 0 5px rgba(0,0,0,.08), 0 6px 16px rgba(0,0,0,.3); transition: border-color .4s, box-shadow .4s; overflow: hidden; }
+.seat::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .12; border-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='1.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.seat.turn { border-color: var(--gold-2); box-shadow: inset 0 2px 10px rgba(0,0,0,.45), 0 0 0 3px rgba(240,217,168,.3), 0 6px 16px rgba(0,0,0,.3); }
+.seat > * { position: relative; z-index: 1; }
+/* pieces you've taken, lined up in your box */
+.taken { display: flex; align-items: flex-end; justify-content: center; gap: 2px; min-height: 52px; width: 100%; padding: 4px 8px 0; }
+.taken:empty::before { content: "No pieces taken yet"; align-self: center; font-size: .85rem; color: rgba(240,217,168,.45); }
+.taken .tp { width: 34px; height: 46px; animation: tin .6s cubic-bezier(.3,1.4,.5,1); }
+.taken .tp .cpiece { filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); }
+@keyframes tin { from { transform: translateY(-30px) scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 999px; font-weight: 700; font-size: 1.1rem; }
+.pill.k { background: #8a6a52; } .pill.s { background: #2f7f6c; }
+.who { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.seat-sub { display: flex; gap: 10px; align-items: center; font-weight: 700; color: var(--gold-2); font-size: 1.1rem; }
+.seat-sub .mini { width: 24px; height: 32px; }
+.status { text-align: center; font-size: 1.25rem; color: var(--text); margin-top: 8px; }
+.note { position: absolute; right: 36px; bottom: 26px; width: 300px; font-size: .95rem; color: var(--muted); line-height: 1.45; }
+.note b { color: var(--gold-2); }
+
+/* concept controls (hidden in the recording) */
+.ctl { position: absolute; right: 36px; top: 30px; display: flex; gap: 10px; align-items: center; z-index: 9; }
+.ctl button { font: 700 .9rem "Open Sans"; color: var(--gold-2); background: rgba(0,0,0,.45); border: 1.5px solid rgba(212,176,122,.45); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.ctl button.on { background: var(--gold); color: #111; }
+.ctl .lab { font: 700 .75rem "Open Sans"; letter-spacing: .18em; color: var(--gold); margin-left: 8px; }
+body.rec .ctl { display: none; }
+</style></head>
+<body>
+<div class="tv" id="tv">
+  <div class="hdr">THE <b>GAMES ROOM</b><span>CHESS</span></div>
+  <div class="ctl">
+    <button id="play">Pause</button><button id="next">Next move</button>
+    <span class="lab">TILT</span><button data-t="22">Less</button><button data-t="32" class="on">Medium</button><button data-t="42">More</button>
+  </div>
+  <div class="scene"><div class="table" id="table">
+    <div class="drop"></div>
+    <div class="frame" id="frame">
+      <div class="side s-front"></div><div class="side s-back"></div><div class="side s-left"></div><div class="side s-right"></div>
+      <div class="squares" id="sq"></div>
+    </div>
+  </div></div>
+  <div class="side-panel">
+    <div class="seat turn" id="seat-w"><div class="who"><span class="pill k">Kevin</span><div class="seat-sub"><span class="mini" data-p="K"></span>White</div></div><div class="taken" id="taken-w"></div></div>
+    <div class="seat" id="seat-b"><div class="who"><span class="pill s">Sam</span><div class="seat-sub"><span class="mini" data-p="k"></span>Black</div></div><div class="taken" id="taken-b"></div></div>
+    <div class="status" id="status">Kevin to move</div>
+  </div>
+  <div class="note"><b>Concept.</b> The board leans back a little and turns round to face whoever's move it is. Pieces you take line up in your box.</div>
+</div>
+<script type="module">
+/*PIECES*/
+const rec = new URLSearchParams(location.search).has("rec");
+if (rec) document.body.classList.add("rec");
+const tv = document.getElementById("tv"), table = document.getElementById("table"), frame = document.getElementById("frame"), sqEl = document.getElementById("sq");
+const fit = () => { const s = Math.min(innerWidth / 1600, innerHeight / 900); tv.style.transform = `scale(${s})`; };
+addEventListener("resize", fit); fit();
+for (const m of document.querySelectorAll(".mini")) m.innerHTML = pieceSvg(m.dataset.p);
+
+// squares: index 0 = a8 (top-left from White's side)
+const sqs = [];
+for (let i = 0; i < 64; i++) { const d = document.createElement("div"); d.className = "sq" + (((i >> 3) + (i & 7)) % 2 ? " dark" : ""); sqEl.append(d); sqs.push(d); }
+const files = "abcdefgh";
+for (let i = 0; i < 8; i++) {
+  const add = (t, x, y) => { const l = document.createElement("div"); l.className = "lbl"; l.textContent = t; l.style.left = x + "px"; l.style.top = y + "px"; frame.append(l); };
+  add(files[i], 30 + i * 80 + 25, 670); add(files[i], 30 + i * 80 + 25, 0);
+  add(8 - i, 0, 30 + i * 80 + 25); add(8 - i, 670, 30 + i * 80 + 25);
+}
+const idx = (s) => (8 - +s[1]) * 8 + files.indexOf(s[0]);
+const at = new Map();
+const place = (el, i) => { el.style.left = 30 + (i & 7) * 80 + "px"; el.style.top = 30 + (i >> 3) * 80 + "px"; };
+const start = ["rnbqkbnr", "pppppppp", "", "", "", "", "PPPPPPPP", "RNBQKBNR"];
+function setup() {
+  for (const el of frame.querySelectorAll(".slot")) el.remove();
+  at.clear();
+  start.forEach((row, r) => [...row].forEach((p, c) => {
+    const i = r * 8 + c, el = document.createElement("div");
+    el.className = "slot"; el.dataset.p = p; el.innerHTML = `<div class="sh"></div><div class="stand"><div class="hop">${pieceSvg(p)}</div></div>`;
+    place(el, i); frame.append(el); at.set(i, el);
+  }));
+  sqs.forEach((s) => s.classList.remove("from", "to"));
+  for (const t of document.querySelectorAll(".taken")) t.replaceChildren();
+}
+
+const moves = [["e2", "e4"], ["e7", "e5"], ["g1", "f3"], ["b8", "c6"], ["f1", "c4"], ["g8", "f6"], ["f3", "g5"], ["d7", "d5"], ["e4", "d5"], ["f6", "d5"], ["g5", "f7"], ["e8", "f7"], ["c4", "d5"], ["d8", "d5"]];
+const P = { w: { name: "Kevin", col: "White", k: "K" }, b: { name: "Sam", col: "Black", k: "k" } };
+let n = 0, rot = 0, turn = "w", paused = false, busy = false;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const status = document.getElementById("status");
+function caption() {
+  status.textContent = `${P[turn].name} to move`;
+  document.getElementById("seat-w").classList.toggle("turn", turn === "w");
+  document.getElementById("seat-b").classList.toggle("turn", turn === "b");
+}
+async function step() {
+  if (busy) return; busy = true;
+  if (n >= moves.length) { await wait(600); n = 0; turn = "w"; rot = Math.ceil(rot / 360) * 360; table.style.setProperty("--rot", rot + "deg"); await wait(2100); setup(); caption(); await wait(1200); busy = false; return; }
+  const [a, b] = moves[n++], fi = idx(a), ti = idx(b), el = at.get(fi), victim = at.get(ti);
+  sqs.forEach((s) => s.classList.remove("from", "to"));
+  sqs[fi].classList.add("from");
+  el.classList.add("moving"); el.style.zIndex = 5; place(el, ti);
+  if (victim) victim.classList.add("gone");
+  await wait(760);
+  el.classList.remove("moving"); el.style.zIndex = "";
+  sqs[ti].classList.add("to");
+  at.delete(fi); at.set(ti, el);
+  if (victim) setTimeout(() => victim.remove(), 900);
+  if (victim) { const tp = document.createElement("span"); tp.className = "tp"; tp.innerHTML = pieceSvg(victim.dataset.p); document.getElementById("taken-" + turn).append(tp); }
+  await wait(550);
+  // hand over: the board turns round (always the same way) to face the next player
+  turn = turn === "w" ? "b" : "w";
+  rot += 180; table.style.setProperty("--rot", rot + "deg");
+  await wait(1250); caption();
+  await wait(950);
+  busy = false;
+}
+setup(); caption();
+(async function loop() { await wait(rec ? 900 : 1400); for (;;) { if (!paused) { await step(); await wait(rec ? 900 : 1400); } else await wait(200); } })();
+document.getElementById("play").onclick = (e) => { paused = !paused; e.target.textContent = paused ? "Play" : "Pause"; };
+document.getElementById("next").onclick = () => { paused = true; document.getElementById("play").textContent = "Play"; step(); };
+for (const b of document.querySelectorAll("[data-t]")) b.onclick = () => {
+  table.style.setProperty("--tilt", b.dataset.t + "deg");
+  document.querySelectorAll("[data-t]").forEach((x) => x.classList.toggle("on", x === b));
+};
+window.__ready = true;
+</script>
+</body></html>

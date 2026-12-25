@@ -1,0 +1,165 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Capitalism street logos v4 + where they go</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Limelight&family=Bodoni+Moda:ital,wght@1,500;1,700&family=Alfa+Slab+One&family=Cinzel:wght@600;700;900&family=Monoton&family=Bebas+Neue&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:900px;overflow:hidden;font-family:"Open Sans",sans-serif;color:#f7f3ea;background:radial-gradient(ellipse 90% 80% at 50% 42%,#1d6e47 0%,#0e4429 45%,#031b0f 100%)}
+.top{position:absolute;left:40px;top:28px;display:flex;align-items:center;gap:22px;font:300 26px "Open Sans";letter-spacing:.24em;z-index:3}
+.top b{font-weight:700;color:#d9b673}.top i{font-style:normal;border-left:1px solid rgba(226,192,127,.35);padding-left:22px;font-weight:700;color:#fff}
+.lbl{font:700 14px "Open Sans";letter-spacing:.32em;color:#e2c07f;text-transform:uppercase}
+.hint{font:400 19px/1.45 "Open Sans";color:rgba(247,243,234,.8)}
+.ghost{position:absolute;left:40px;top:104px;width:1124px;height:756px;opacity:.10;filter:blur(1px)}.ghost svg{width:100%;height:100%}
+.sheet{position:absolute;left:50px;right:50px;top:140px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.tile{height:236px;border-radius:16px;background:#0d0c0d;border:1.5px solid rgba(226,192,127,.45);display:grid;place-items:center;padding:10px 40px}
+.tile svg{width:100%;height:100%}
+.cards{position:absolute;left:60px;right:60px;top:170px;display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.cards svg,.deed svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+.cap{display:inline-flex;align-items:center;gap:14px;padding:7px 24px 7px 7px;border:2px solid rgba(226,192,127,.8);border-radius:99px;background:rgba(14,14,16,.5)}
+.cap .pchip{width:58px;height:58px;display:block}.cap .pchip svg{width:100%;height:100%}
+.cap b{font:700 21px "Open Sans"}.cap small{display:block;font:700 17px "Open Sans";color:#f6dc9c}
+.cap.on{box-shadow:0 0 0 2px #f6dc9c,0 0 26px rgba(226,192,127,.55);border-color:#f6dc9c}.cap.out{opacity:.4}
+.pill{display:inline-block;padding:10px 26px;border:1.5px solid rgba(226,192,127,.6);border-radius:99px;font:700 15px "Open Sans";letter-spacing:.3em;color:#e2c07f}
+.ring{width:84px;height:84px}
+/* board frames */
+.bwrap{position:absolute;left:40px;top:100px;height:770px;aspect-ratio:1106/752}
+.bwrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.bcen{position:absolute;left:13.5%;right:13.5%;top:17%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.script{font:400 66px/1 "Mr Dafoe";color:#e2c07f;transform:rotate(-1.5deg);text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.pop{font:700 12px "Open Sans";letter-spacing:.34em;color:rgba(226,192,127,.7)}
+.side{position:absolute;left:1210px;right:40px;top:100px;display:grid;gap:18px}
+.fade{opacity:.35}
+.fadein{animation:none}
+</style></head><body>
+<script type="module">
+import { SPACES, DISTRICTS, rents, money, floorCost, FLOOR_LABEL, boardSvg, setTile, setFrame, setBoardShape } from "/js/lib/capart.js";
+import { chipEl, ICONS } from "/js/lib/players.js";
+setTile("tint"); setFrame(false);
+const q = new URLSearchParams(location.search), v = q.get("s") || "sheet";
+let uid = 0;
+const GG = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf0c8"/><stop offset=".42" stop-color="#e8c77f"/><stop offset=".55" stop-color="#a87a35"/><stop offset=".7" stop-color="#d9b066"/><stop offset="1" stop-color="#f6dc9c"/></linearGradient>`;
+const DK = "#7a5520";        // dark gold for detail lines
+const BG = "#0d0c0d";
+const fit = (w) => `textLength="${w}" lengthAdjust="spacingAndGlyphs"`;
+const tagline = (t, x, y, w) => `<text x="${x}" y="${y}" font-family="Open Sans" font-weight="700" font-size="11" fill="#e2c07f" letter-spacing="3.4" ${fit(w)}>${t}</text>`;
+/* v4 lockups, 440 x 200. Icon in x 0-150, words in x 166-436. g = gold fill id. */
+const LOGOS = {
+  "Ego Spire": (g) => `
+    <g stroke="url(#${g})" stroke-width="1.4" opacity=".75">${Array.from({ length: 11 }, (_, i) => { const a = (-180 + i * 18) * Math.PI / 180; return `<path d="M${75 + Math.cos(a) * 34} ${150 + Math.sin(a) * 34} L${75 + Math.cos(a) * 74} ${150 + Math.sin(a) * 74}"/>`; }).join("")}</g>
+    
+    <path d="M75 4 L79 34 H71 Z M69 34 H81 V52 H69 Z M64 52 H86 V74 H64 Z M57 74 H93 V104 H57 Z M50 104 H100 V190 H50 Z" fill="url(#${g})"/>
+    <g stroke="${BG}" stroke-width="2" opacity=".75"><path d="M75 38 V50 M69 58 V72 M75 58 V72 M81 58 V72 M63 80 V102 M69 80 V102 M75 80 V102 M81 80 V102 M87 80 V102"/>${[57, 64, 71, 78, 86, 93].map((x) => `<path d="M${x} 112 V186"/>`).join("")}</g>
+    <path d="M40 190 H110" stroke="url(#${g})" stroke-width="4"/>
+    <text x="168" y="94" font-family="Limelight" font-size="80" fill="url(#${g})" ${fit(262)}>EGO</text>
+    <path d="M168 124 H214 M390 124 H436" stroke="url(#${g})" stroke-width="2"/>
+    <text x="302" y="133" text-anchor="middle" font-family="Limelight" font-size="26" fill="url(#${g})" letter-spacing="9">SPIRE</text>
+    <path d="M168 150 H436" stroke="url(#${g})" stroke-width=".8" opacity=".6"/>
+    ${tagline("THE VIEW IS PRIVATE · EST. AT YOUR EXPENSE", 170, 172, 264)}`,
+  "Velvet Rope Row": (g) => `
+    <defs><linearGradient id="rp${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#b3132b"/><stop offset="1" stop-color="#5e0614"/></linearGradient></defs>
+    
+    ${[22, 128].map((x) => `<g fill="url(#${g})"><circle cx="${x}" cy="62" r="9"/><rect x="${x - 5}" y="68" width="10" height="92" rx="3"/><rect x="${x - 4}" y="96" width="8" height="4" fill="${DK}"/><ellipse cx="${x}" cy="168" rx="20" ry="7"/><rect x="${x - 14}" y="158" width="28" height="8" rx="3"/></g>`).join("")}
+    <path d="M30 78 C55 140 95 140 120 78" fill="none" stroke="url(#rp${uid})" stroke-width="12" stroke-linecap="round"/>
+    <path d="M34 82 C58 132 92 132 116 82" fill="none" stroke="#ff9aa8" stroke-width="2" opacity=".5"/>
+    <text x="166" y="92" font-family="Bodoni Moda" font-style="italic" font-weight="700" font-size="64" fill="url(#${g})" ${fit(270)}>Velvet Rope</text>
+    <path d="M168 116 H262 M342 116 H436" stroke="url(#${g})" stroke-width="1.6"/>
+    <text x="302" y="124" text-anchor="middle" font-family="Bodoni Moda" font-style="italic" font-weight="500" font-size="26" fill="url(#${g})" letter-spacing="6">Row</text>
+    ${tagline("STRICTLY NO POOR PEOPLE", 168, 160, 268)}
+    <text x="168" y="182" font-family="Open Sans" font-weight="600" font-size="9" fill="#e2c07f" opacity=".6" letter-spacing="3" textLength="268" lengthAdjust="spacingAndGlyphs">MEMBERS · INFLUENCERS · NEPOTISM HIRES</text>`,
+  "Pawnshop Parade": (g) => `
+    <path d="M8 18 H138 M20 18 C20 40 40 40 40 40 M126 18 C126 40 106 40 106 40" fill="none" stroke="url(#${g})" stroke-width="5" stroke-linecap="round"/>
+    <path d="M73 18 V36 M40 40 H106 M44 40 V62 M102 40 V62 M73 40 V112" stroke="url(#${g})" stroke-width="4"/>
+    ${[[44, 84], [102, 84], [73, 136]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="url(#${g})"/><circle cx="${x - 8}" cy="${y - 9}" r="6" fill="#fff6dd" opacity=".55"/>`).join("")}
+    
+    <text x="172" y="86" font-family="Alfa Slab One" font-size="58" fill="${DK}" ${fit(262)}>PAWNSHOP</text>
+    <text x="168" y="82" font-family="Alfa Slab One" font-size="58" fill="url(#${g})" ${fit(262)}>PAWNSHOP</text>
+    <path d="M178 98 H426 L436 114 L426 130 H178 L168 114 Z" fill="url(#${g})"/>
+    <text x="302" y="122" text-anchor="middle" font-family="Alfa Slab One" font-size="22" fill="${BG}" letter-spacing="10">PARADE</text>
+    ${tagline("WE BUY GOLD · NO QUESTIONS ASKED", 170, 156, 264)}
+    <text x="168" y="178" font-family="Open Sans" font-weight="600" font-size="9" fill="#e2c07f" opacity=".6" letter-spacing="3" textLength="268" lengthAdjust="spacingAndGlyphs">WEDDING RINGS HALF PRICE AFTER 5PM</text>`,
+  "Golden Parachute Place": (g) => `
+    <path d="M6 70 Q75 -18 144 70 Q135 60 127 70 Q118 60 110 70 Q101 60 92 70 Q83 60 75 70 Q66 60 58 70 Q49 60 40 70 Q31 60 23 70 Q14 60 6 70 Z" fill="url(#${g})"/>
+    <path d="M23 70 Q40 10 75 5 M58 70 Q62 12 75 5 M92 70 Q88 12 75 5 M127 70 Q110 10 75 5" fill="none" stroke="${DK}" stroke-width="1.6"/>
+    <path d="M8 71 L60 136 M142 71 L90 136 M40 70 L64 136 M110 70 L86 136 M75 70 V136" stroke="url(#${g})" stroke-width="1.6"/>
+    <rect x="46" y="136" width="58" height="40" rx="5" fill="url(#${g})"/><path d="M62 136 v-8 h26 v8" fill="none" stroke="url(#${g})" stroke-width="4"/>
+    <path d="M46 150 H104" stroke="${DK}" stroke-width="1.5"/><rect x="69" y="146" width="12" height="9" rx="2" fill="${DK}"/>
+    <text x="75" y="172" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="15" fill="${BG}">$</text>
+    <text x="168" y="74" font-family="Cinzel" font-weight="900" font-size="50" fill="url(#${g})" ${fit(268)}>GOLDEN</text>
+    <text x="168" y="114" font-family="Cinzel" font-weight="700" font-size="34" fill="url(#${g})" ${fit(268)}>PARACHUTE</text>
+    <path d="M168 134 H262 M342 134 H436" stroke="url(#${g})" stroke-width="1.6"/>
+    <text x="302" y="141" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="18" fill="url(#${g})" letter-spacing="7">PLACE</text>
+    ${tagline("FAIL UPWARDS IN COMFORT", 170, 176, 264)}`,
+  "Payday Loan Lane": () => `
+    <defs><filter id="gl${uid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#gl${uid})">
+      <circle cx="75" cy="96" r="62" fill="none" stroke="#ff4f9a" stroke-width="4"/>
+      <circle cx="75" cy="96" r="52" fill="none" stroke="#ff4f9a" stroke-width="1.5" stroke-dasharray="3 7"/>
+      <text x="75" y="130" text-anchor="middle" font-family="Monoton" font-size="96" fill="#ffd6ea">$</text>
+      <path d="M128 30 l12 -8 M138 44 l14 -2 M118 20 l4 -13" stroke="#7ff7ff" stroke-width="3" stroke-linecap="round"/>
+      <text x="168" y="88" font-family="Monoton" font-size="66" fill="#ffd6ea" stroke="#ff4f9a" stroke-width="1" ${fit(268)}>PAYDAY</text>
+      <text x="170" y="128" font-family="Bebas Neue" font-size="38" fill="#c8fbff" stroke="#22e3f0" stroke-width=".6" letter-spacing="12" ${fit(266)}>LOAN LANE</text>
+      <rect x="170" y="142" width="106" height="26" rx="5" fill="none" stroke="#7ff7ff" stroke-width="2"/>
+      <text x="223" y="161" text-anchor="middle" font-family="Bebas Neue" font-size="19" fill="#c8fbff" letter-spacing="3">OPEN 24/7</text></g>
+    <text x="290" y="176" font-family="Open Sans" font-weight="600" font-size="9" fill="#e2c07f" opacity=".6" letter-spacing="2">*CASH IN MINUTES</text>
+    <text x="290" y="160" font-family="Open Sans" font-weight="700" font-size="11" fill="#e2c07f" letter-spacing="2" textLength="146" lengthAdjust="spacingAndGlyphs">APR 1,294%*</text>`,
+};
+const NAMES = Object.keys(LOGOS);
+const logo = (n) => { const id = "g" + (++uid); return `<svg viewBox="0 0 440 200"><defs>${GG(id)}</defs>${LOGOS[n](id)}</svg>`; };
+const SP = (n) => SPACES.find((x) => x.name === n);
+/* Deed (Kevin's pick): colour fills the top inside the gold border, plain street name lettering like the live game. */
+function deed(n, { rentOn = -1 } = {}) {
+  const st = SP(n), d = DISTRICTS[st.d], r = rents(st.price), w = 250, hh = 76, H = 300, id = "d" + (++uid);
+  let g = `<rect x="1.5" y="1.5" width="${w - 3}" height="${H - 3}" rx="14" fill="${BG}"/><path d="M3 ${hh} V16 Q3 3 16 3 H${w - 16} Q${w - 3} 3 ${w - 3} 16 V${hh} Z" fill="${d.c}"/><rect x="1.5" y="1.5" width="${w - 3}" height="${H - 3}" rx="14" fill="none" stroke="url(#${id})" stroke-width="3"/>`;
+  const fs = n.length > 18 ? 13 : 15, ls = n.length > 18 ? ".1em" : ".14em";
+  g += `<text x="${w / 2}" y="32" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="10.5" fill="#140f08" letter-spacing=".26em">${d.n.toUpperCase()}</text><text x="${w / 2}" y="56" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="${fs}" fill="#140f08" letter-spacing="${ls}">${n.toUpperCase()}</text>`;
+  r.forEach((v, j) => { const yy = hh + 30 + j * 29, on = j === rentOn;
+    if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
+    g += `<text x="24" y="${yy}" font-family="Open Sans" font-weight="${on ? 700 : 400}" font-size="13" fill="${on ? "#f6dc9c" : "#f7f3ea"}">${FLOOR_LABEL[j]}</text><text x="${w - 24}" y="${yy}" text-anchor="end" font-family="Open Sans" font-weight="800" font-size="13.5" fill="#e2c07f">${money(v)}</text>`; });
+  g += `<path d="M20 ${H - 62} H${w - 20}" stroke="#e2c07f" stroke-opacity=".35"/><text x="${w / 2}" y="${H - 40}" text-anchor="middle" font-family="Open Sans" font-weight="600" font-size="12" fill="#f7f3ea" opacity=".8">Gentrify: ${money(floorCost(st.price))} a floor</text>`;
+  g += `<text x="${w / 2}" y="${H - 16}" text-anchor="middle" font-family="Open Sans" font-weight="800" font-size="11.5" fill="#e2c07f" letter-spacing="2.3">PRICE ${money(st.price)}</text>`;
+  return `<svg viewBox="0 0 ${w} ${H}"><defs>${GG(id)}</defs>${g}</svg>`;
+}
+const P = [["Ann", "--p1", 3], ["Bea", "--p2", 9], ["Tiffany Trustfund", "--p6", 1], ["Rex Leverage", "--p7", 5]].map(([name, color, k], i) => ({ id: "p" + i, name, color, icon: ICONS[k].id }));
+const cap = (p, sub = "", cls = "") => `<span class="cap ${cls}">${chipEl(p).outerHTML}<span><b>${p.name}</b>${sub ? `<small>${sub}</small>` : ""}</span></span>`;
+const ring = (n, of = 20) => `<svg class="ring" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="rgba(0,0,0,.25)" stroke="rgba(226,192,127,.25)" stroke-width="4"/><circle cx="38" cy="38" r="32" fill="none" stroke="#e2c07f" stroke-width="4" stroke-dasharray="${201 * n / of} 201" transform="rotate(-90 38 38)"/><text x="38" y="46" text-anchor="middle" font-family="Open Sans" font-weight="700" font-size="22" fill="#e2c07f">${n}</text></svg>`;
+const top = `<div class="top"><span>THE <b>GAMES ROOM</b></span><i>CAPITALISM</i></div>`;
+const ghost = `<div class="ghost">${boardSvg({ own: {} })}</div>`;
+let html = top;
+const N = q.get("st") || "Velvet Rope Row";
+if (v === "sheet") {
+  html += `<div style="position:absolute;left:52px;top:100px" class="lbl">Street logos v4 · icon left, words right, full height</div>
+  <div class="sheet">${NAMES.map((n) => `<div class="tile">${logo(n)}</div>`).join("")}
+  <div class="tile" style="place-items:center start"><div><div class="lbl" style="margin-bottom:10px">Where they go</div><div class="hint">Middle of the board when you land on a street, and above the money on the bidding war and trade screens. Deeds keep the plain name.</div></div></div></div>`;
+} else if (v === "deeds") {
+  html += `<div style="position:absolute;left:60px;top:100px" class="lbl">Deeds · colour across the top inside the gold border, plain street names</div>
+  <div class="cards">${NAMES.map((n) => deed(n)).join("")}</div>`;
+} else if (v === "board" || v === "land") {
+  setBoardShape(1106 / 752);
+  const i = SPACES.findIndex((s) => s.name === N);
+  const land = v === "land";
+  const cen = land
+    ? `<div style="width:460px">${logo(N)}</div><div style="height:270px">${deed(N, { rentOn: 0 }).replace("<svg ", '<svg style="height:100%;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))" ')}</div><div class="lbl" style="color:#f7efdc;letter-spacing:.24em;font-size:15px">Ann landed on ${N}</div>`
+    : `<div class="script">Welcome to Greedwich</div><div class="pop">POPULATION: FALLING · RENTS: RISING</div>`;
+  html += `<div class="bwrap">${boardSvg({ own: {}, hot: land ? i : -1 })}<div class="bcen">${cen}</div></div>
+  <div class="side"><div class="lbl" style="font-size:18px">${land ? "ANN ROLLED" : "ANN'S TURN"}</div>
+  <div class="hint" style="margin-top:40px">${land ? "When Ann lands on a street, its logo fades in where the welcome sign sits, with the deed under it. It fades back to the welcome sign when the turn ends." : "Normal turn: the welcome sign in the middle of the board."}</div></div>`;
+} else if (v === "auction") {
+  html += `${ghost}<div style="position:absolute;inset:104px 40px 40px;display:grid;grid-template-columns:380px 1fr 420px;gap:40px;align-items:center;padding:0 20px">
+    <div class="deed">${deed(N)}</div>
+    <div style="text-align:center"><div style="width:600px;margin:0 auto 10px">${logo(N)}</div><div class="lbl">Bidding war · top bid</div>
+      <div style="font:700 140px/1 'Open Sans';color:#f6dc9c;margin:10px 0 18px">$240K</div>${cap(P[1], "", "on")}
+      <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px">${ring(8)}<span style="font:800 28px 'Open Sans';letter-spacing:.32em">GOING ONCE…</span></div></div>
+    <div style="display:grid;gap:14px"><div class="lbl">Still bidding</div>${cap(P[1], "$240K · leading", "on")}${cap(P[0], "$230K")}${cap(P[3], "$150K")}${cap(P[2], "Out", "out")}</div></div>`;
+} else if (v === "trade") {
+  const A = "Pawnshop Parade", Bn = "Velvet Rope Row";
+  html += `${ghost}<div style="position:absolute;inset:100px 50px 36px;display:grid;grid-template-rows:auto 1fr auto;gap:8px">
+    <div style="text-align:center"><div class="lbl">Trade offer</div><div style="font:800 40px 'Open Sans';letter-spacing:.06em;margin-top:4px">ANN ⇄ BEA</div></div>
+    <div style="display:grid;grid-template-columns:1fr 90px 1fr;align-items:center">
+      <div style="display:grid;justify-items:center;gap:12px">${cap(P[0], "", "on")}<div class="lbl">Ann gives</div><div style="width:440px">${logo(A)}</div>
+        <div style="display:flex;gap:16px;align-items:center"><div class="deed" style="width:210px">${deed(A)}</div><div style="text-align:center"><div style="font:800 44px 'Open Sans';color:#f6dc9c">+ $100K</div><div class="lbl" style="font-size:12px;margin-top:6px">Cash</div></div></div></div>
+      <div style="text-align:center;font:300 70px 'Open Sans';color:#e2c07f">⇄</div>
+      <div style="display:grid;justify-items:center;gap:12px">${cap(P[1])}<div class="lbl">Bea gives</div><div style="width:440px">${logo(Bn)}</div><div class="deed" style="width:210px">${deed(Bn)}</div></div></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:18px;border-top:1px solid rgba(226,192,127,.3);padding-top:12px">${ring(16, 30)}<div><div class="lbl">Bea is deciding</div><div style="margin-top:10px;display:flex;gap:10px"><span class="pill">ACCEPT</span><span class="pill">COUNTER</span><span class="pill">DECLINE</span></div></div></div></div>`;
+}
+document.body.insertAdjacentHTML("beforeend", html);
+</script></body></html>

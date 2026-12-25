@@ -1,0 +1,92 @@
+/* Profile badge + wallet + fold-out menu (Kevin 2026-12-08, concept D "neon"). Built by js/lib/wallet.js. */
+:root { --wb-amb: #ffd27a; --wb-teal: #b8fff6; --wb-pink: #ffd0e6; }
+/* The old header buttons now live in the menu. Only the X (back) and The Collection link stay in the bar. */
+body.has-wallet .top-actions > :not(.hdr-close):not(.collection-btn):not(.set-close) { display: none !important; }
+body.has-wallet .menu-btn { display: none !important; }
+
+.wbar { display: flex; align-items: center; gap: clamp(18px, 1.6vw, 30px); margin-left: clamp(14px, 1.2vw, 24px); flex: none; }
+.wb-tots { display: flex; align-items: center; gap: clamp(18px, 1.6vw, 30px); }
+.wb-tots[hidden] { display: none; }
+.wb-t { display: inline-flex; align-items: center; gap: .4em; font: 700 clamp(18px, 1.35vw, 26px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .06em; white-space: nowrap; }
+.wb-t svg { width: 1.3em; height: 1.3em; flex: none; }
+.wb-t b { font-weight: 700; }
+.wb-coins { color: var(--wb-amb); text-shadow: 0 0 4px #ffb43a, 0 0 12px #ff9d1a, 0 0 24px #ff8a00; }
+.wb-coins svg { filter: drop-shadow(0 0 4px #ff9d1a) drop-shadow(0 0 10px #ff8a00); }
+.wb-chips { color: var(--wb-teal); text-shadow: 0 0 4px #3ff, 0 0 12px #1de9d6, 0 0 24px #0bc; }
+.wb-chips svg { filter: drop-shadow(0 0 4px #1de9d6) drop-shadow(0 0 10px #0bc); }
+.wb-me { all: unset; cursor: pointer; width: clamp(54px, 4.1vw, 80px); height: clamp(54px, 4.1vw, 80px); border-radius: 50%; flex: none; transition: transform .15s; }
+.wb-me svg { width: 66%; height: 66%; margin: 36% auto 0; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+.wb-me:hover, .wb-me:focus-visible, .wb-me[aria-expanded="true"] { transform: scale(1.08); }
+.wb-me:focus-visible { box-shadow: 0 0 0 3px var(--wb-pink), 0 0 16px 4px #ff2d8a; }
+
+/* The open room: the room button becomes a pink neon pill (code + phones joined); with no room it takes no space,
+   but stays in place so its QR pop-up still opens from the menu. */
+.wbar .room-menu { position: relative; }
+.wbar .room-btn:not(.live) { width: 0 !important; min-width: 0; padding: 0 !important; margin: 0 0 0 calc(-1 * clamp(18px, 1.6vw, 30px)); border: 0 !important; opacity: 0; overflow: hidden; pointer-events: none; }
+.wbar .room-btn.live { display: inline-flex; align-items: center; gap: .55em; width: auto; height: auto; min-height: 0; padding: .42em .45em .42em .8em; border-radius: 99px; border: 0; background: rgba(10,6,10,.35);
+  font: 700 clamp(17px, 1.25vw, 24px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .2em; color: var(--wb-pink);
+  text-shadow: 0 0 4px #ff4fa3, 0 0 12px #ff2d8a, 0 0 26px #e0167a;
+  box-shadow: 0 0 0 2.5px var(--wb-pink), 0 0 8px 2px #ff2d8a, 0 0 22px 4px rgba(224,22,122,.55), inset 0 0 8px rgba(255,45,138,.5); }
+.wbar .room-btn.live svg { width: 1.1em; height: 1.1em; filter: drop-shadow(0 0 4px #ff2d8a); }
+.wbar .room-btn.live .lbl { display: none !important; }
+.wbar .room-btn.live .code { letter-spacing: .2em; }
+.wbar .room-btn.live .n { min-width: 1.2em; height: 1.2em; padding: 0 .3em; font-size: .7em; letter-spacing: 0; border-radius: 99px; background: var(--wb-pink); color: #1a0610; text-shadow: none; box-shadow: 0 0 10px 2px #ff2d8a; display: grid; place-items: center; }
+.wbar .room-btn.live:hover, .wbar .room-btn.live:focus-visible { background: rgba(255,45,138,.15); }
+
+/* The menu (Kevin 2026-12-08, concept 4 "icon tiles"): a gold-line box like the Settings boxes holding felt tiles,
+   icon over label like the rail buttons. No neon, no name. TV: under the chip. Sideways phones: beside the side rail. */
+.wmenu { position: fixed; z-index: 600; font-family: "Open Sans", Arial, sans-serif; }
+@keyframes wmin { from { opacity: 0; transform: translateY(-8px); } }
+.wm-drop { animation: wmin .18s ease-out both; }
+.wm-tiles { --t: clamp(118px, 7.4vw, 142px); display: grid; grid-template-columns: repeat(var(--wm-cols, 3), var(--t)); gap: 12px; padding: 18px 20px 20px;
+  background: #061a10; border: 1.5px solid rgba(212,176,122,.6); border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+.wm-cap { grid-column: 1 / -1; text-align: center; padding: 2px 0 6px; font: 700 12px/1 "Open Sans", Arial, sans-serif; letter-spacing: .42em; text-indent: .42em; color: #dcbd7a; text-transform: uppercase; }
+.wm-row { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  font: 700 11px/1.15 "Open Sans", Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-align: center; color: #efe6cf; }
+.wm-tiles .wm-row { aspect-ratio: 1; padding: 10px 6px; border: 1.5px solid rgba(212,176,122,.4); border-radius: 12px;
+  background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.66)), var(--felt-noise), #0b3a24; transition: border-color .15s, transform .15s; }
+.wm-row .wm-ic { width: 34px; height: 34px; flex: none; color: #dcbd7a; }
+.wm-row .wm-ic svg { width: 100%; height: 100%; display: block; }
+.wm-row:hover, .wm-row:focus-visible { outline: none; color: #fff4dc; }
+.wm-tiles .wm-row:hover, .wm-tiles .wm-row:focus-visible { border-color: #dcbd7a; transform: scale(1.04); }
+.wm-row.off .wm-ic { opacity: .55; }
+/* the room's phone count and the sound switch sit in the tile's top right corner */
+.wm-n { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; font: 800 12px/1 "Open Sans", sans-serif; letter-spacing: 0; color: #111; background: #dcbd7a; }
+.wm-sw { width: 36px; height: 20px; border-radius: 99px; border: 1.5px solid rgba(220,189,122,.7); position: relative; flex: none; box-sizing: border-box; }
+.wm-sw i { position: absolute; top: 2.5px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgba(220,189,122,.6); transition: left .15s; }
+.wm-sw.on { background: rgba(220,189,122,.18); } .wm-sw.on i { left: 18px; background: #dcbd7a; }
+.wm-tiles .wm-n, .wm-tiles .wm-sw { position: absolute; top: 8px; right: 8px; }
+/* the side rail's Menu button stays lit while its tiles are out */
+.nbar .nb-menu.on { color: #f3d899; background: rgba(212,176,122,.14); border-radius: 10px; }
+
+/* Not enough coins */
+.wtoast { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 700; padding: 16px 28px; border-radius: 16px; background: rgba(6,8,10,.92);
+  font: 700 clamp(15px, 1.1vw, 20px)/1.3 "Open Sans", sans-serif; color: var(--wb-amb); text-shadow: 0 0 6px #ff9d1a; text-align: center; max-width: 86vw;
+  box-shadow: 0 0 0 2.5px var(--wb-amb), 0 0 14px 3px #ff9d1a; animation: wmin .2s both; }
+
+/* Phones: totals stacked beside the chip, no room pill in the header (the room is the first menu row),
+   the menu is a full-screen page. */
+@media (max-width: 640px) {
+  .wbar { gap: 8px; margin-left: auto; order: 2; }
+  .wb-tots { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .wb-t { font-size: 11.5px; gap: 4px; }
+  .wbar .room-btn, .wbar .room-btn.live { width: 0 !important; padding: 0 !important; margin: 0 0 0 -10px; border: 0 !important; box-shadow: none !important; opacity: 0; overflow: hidden; pointer-events: none; }
+  .wbar .room-pop { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; z-index: 610; }
+  .wb-me { width: 38px; height: 38px; }
+  body.menu.has-wallet .table-home .home-sign, body.menu.has-wallet .table-hub .hub-logo { margin-left: 4px; margin-right: auto; width: min(56vw, 250px); }
+  .wm-page { inset: 0; display: flex; flex-direction: column; align-items: center; padding: 26px 18px 24px; box-sizing: border-box; overflow-y: auto; background: var(--felt-bg); animation: wmin .18s both; }
+  .wm-x { all: unset; position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; color: #dcbd7a; cursor: pointer; }
+  .wm-x svg { width: 100%; height: 100%; }
+  .wm-me { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 4px 44px 0 4px; margin-bottom: 22px; }
+  .wm-who { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .wm-page .wm-name { border: 0; margin: 0; padding: 0; text-align: left; text-indent: 0; font-size: 22px; letter-spacing: .26em; }
+  .wm-me .wm-tots { display: flex; gap: 18px; } .wm-me .wb-t { font-size: 18px; }
+  .wm-chip { flex: none; width: 76px; height: 76px; } .wm-chip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+  .wm-page .wm-box { width: 100%; border: 1.5px solid rgba(212,176,122,.6); border-radius: 16px; padding: 6px 0; }
+  .wm-page .wm-name { color: #dcbd7a; }
+  .wm-page .wm-row { width: 100%; flex-direction: row; justify-content: flex-start; gap: 18px; padding: 16px 22px; font-size: 14px; letter-spacing: .24em; }
+  .wm-page .wm-row .wm-ic { width: 22px; height: 22px; }
+  .wm-page .wm-n, .wm-page .wm-sw { margin-left: auto; }
+}
+.wbar .room-menu::before { display: none !important; }
+body.has-wallet .topbar > .top-actions { margin-left: auto; }

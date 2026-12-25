@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="tv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Montserrat:wght@600;800;900&family=Pacifico&family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/table.css" />
+<style>
+  body { overflow: hidden; height: 100vh; }
+  .wrap { position: fixed; inset: 0; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; padding: 7vh 4vw; }
+  .col { display: grid; justify-items: center; align-content: start; gap: 2.4vh; }
+  .col h3 { margin: 0; font: 700 1.1rem "Open Sans"; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+  .col .big { width: 100%; }
+  .col .cardwrap { --cw: 15vw; }
+  .felt-deco .pchip, .felt-deco .tname, .felt-deco .tprint { display: none; }
+  @keyframes tw { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+</style>
+</head>
+<body class="home menu">
+<div class="wrap" id="w"></div>
+<script type="module">
+import { courtCard, tableDeco } from "/js/lib/table.js";
+tableDeco();
+const W = 640, H = 480;
+// Sign body: flat-ish top, points out left and right, then sweeps down to a point.
+const BODY = "M92 150 Q320 128 548 150 L622 250 Q480 300 320 462 Q160 300 18 250 Z";
+const star = (cx, cy, r1, r2, fill, stroke) => {
+  let d = ""; for (let i = 0; i < 16; i++) { const r = i % 2 ? r2 : (i % 4 ? r1 * .62 : r1); const a = -Math.PI / 2 + i * Math.PI / 8; d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1); }
+  return `<path d="${d}Z" fill="${fill}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+};
+function bulbs(path, n, color, glow) {
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", path);
+  const L = p.getTotalLength(); let s = "";
+  for (let i = 0; i < n; i++) { const pt = p.getPointAtLength((i / n) * L); s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5.2" fill="${color}" style="filter:drop-shadow(0 0 4px ${glow});animation:tw 1.2s ${((i % 2) * .6).toFixed(1)}s infinite"/>`; }
+  return s;
+}
+const INNER = "M104 162 Q320 141 536 162 L600 251 Q470 296 320 446 Q170 296 40 251 Z";
+function sign(t) {
+  const xs = [0, 1, 2, 3, 4, 5].map((i) => 320 + (i - 2.5) * 82);
+  const discs = "CASINO".split("").map((ch, i) => `<g transform="translate(${xs[i]} 118)"><circle r="38" fill="${t.discRim}"/><circle r="31" fill="${t.disc}"/><text y="14" text-anchor="middle" font-family="Josefin Sans" font-weight="700" font-size="42" fill="${t.discInk}" ${t.discGlow ? `style="filter:drop-shadow(0 0 6px ${t.discGlow})"` : ""}>${ch}</text></g>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="gg${t.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6dc9c"/><stop offset="1" stop-color="#b8893f"/></linearGradient></defs>
+    ${star(320, 52, 50, 16, t.star, t.starEdge)}
+    <path d="${BODY}" fill="${t.rim}" ${t.rimGlow ? `style="filter:drop-shadow(0 0 10px ${t.rimGlow})"` : ""}/>
+    <path d="${INNER}" fill="${t.body}" stroke="${t.bodyEdge || "none"}" stroke-width="3"/>
+    ${bulbs(BODY.replace("Z", ""), 52, t.bulb, t.bulbGlow)}
+    ${discs}
+    <text x="320" y="218" text-anchor="middle" font-family="Pacifico" font-size="36" fill="${t.script}" ${t.scriptGlow ? `style="filter:drop-shadow(0 0 6px ${t.scriptGlow})"` : ""}>let's play</text>
+    <text x="320" y="304" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="84" letter-spacing="4" fill="${t.games}" ${t.gamesGlow ? `style="filter:drop-shadow(0 0 10px ${t.gamesGlow})"` : ""}>GAMES</text>
+    <text x="320" y="344" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="15" letter-spacing="4" fill="${t.small}">THE GAMES ROOM</text>
+  </svg>`;
+}
+const THEMES = [
+  { id: 1, name: "1 · Classic welcome sign", star: "#ffcf3a", starEdge: "#ff5a2a", rim: "#f2c84b", body: "#fffaf0", bulb: "#fff3b0", bulbGlow: "#ffd34d",
+    discRim: "#e8262f", disc: "#fff6e6", discInk: "#e8262f", script: "#1f6fd1", games: "#e3202b", small: "#1f6fd1" },
+  { id: 2, name: "2 · Neon night", star: "#ff3d6e", starEdge: "#ffd34d", rim: "#ff3d6e", rimGlow: "#ff3d6e", body: "#111427", bodyEdge: "#ff8fb0", bulb: "#ffe680", bulbGlow: "#ffcc33",
+    discRim: "#ff3d6e", disc: "#1a1030", discInk: "#ffd34d", discGlow: "#ffb800", script: "#4fd8ff", scriptGlow: "#4fd8ff", games: "#ff4a5e", gamesGlow: "#ff2340", small: "#4fd8ff" },
+  { id: 3, name: "3 · Black and gold", star: "url(#gg3)", starEdge: "#8a6526", rim: "url(#gg3)", body: "#0d0c0d", bulb: "#fff1c4", bulbGlow: "#ffd34d",
+    discRim: "url(#gg3)", disc: "#b3121f", discInk: "#f6dc9c", script: "#f6dc9c", games: "url(#gg3)", small: "#e2c07f" },
+];
+const w = document.getElementById("w");
+for (const t of THEMES) {
+  const svg = sign(t);
+  const col = document.createElement("div"); col.className = "col";
+  col.innerHTML = `<h3>${t.name}</h3><div class="big">${svg}</div><div class="cardwrap"></div>`;
+  w.append(col);
+  const url = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg.replace(/animation:[^;"]+;?/g, ""))));
+  const c = courtCard({ href: "#", rank: "A", suit: "♦", emblem: "casino", logo: url, label: "Casino", down: false });
+  col.querySelector(".cardwrap").append(c);
+  const mid = c.querySelector(".mid"); mid.innerHTML = svg.replace(/id="gg/g, 'id="cgg').replace(/url\(#gg/g, "url(#cgg"); mid.style.height = "46%"; mid.firstElementChild.style.width = "100%";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+// Spectrum: The House's clues (Kevin 2026-12-12). [first clue (one word), second clue (up to three words), the colour].
+// The colour is matched to the nearest square on the board when the game starts (lib/spectrum.js nearest()).
+// No plain colour names in the clues, the same rule the players follow.
+export const CLUES = [
+  ["Pistachio", "ice cream", "#b9d89a"], ["Flamingo", "standing on one leg", "#f49ac2"], ["Banana", "ripe skin", "#f4dc5a"],
+  ["Lime", "fresh cut", "#8fd14f"], ["Tomato", "ripe and juicy", "#e03a2a"], ["Lavender", "fields in France", "#b9a2e3"],
+  ["Ocean", "deep sea", "#1f4fa8"], ["Lagoon", "tropical shallows", "#34cfc6"], ["Mint", "toothpaste", "#a9ecd0"],
+  ["Pumpkin", "carved for Halloween", "#e2782a"], ["Plum", "ripe fruit", "#6b2a7a"], ["Cherry", "on top", "#c4153a"],
+  ["Sky", "summer afternoon", "#8cc6ef"], ["Midnight", "no moon", "#1e1e5a"], ["Grass", "freshly mown", "#4fb53c"],
+  ["Forest", "pine trees", "#1f6a3a"], ["Peach", "soft skin", "#f6b48c"], ["Salmon", "smoked", "#f08f78"],
+  ["Mustard", "hot dog topping", "#d2a92a"], ["Chocolate", "dark block", "#5a3018"], ["Coffee", "with milk", "#8a5a34"],
+  ["Sand", "beach", "#e9d39a"], ["Butter", "soft and creamy", "#f6e79a"], ["Lemon", "sour", "#f5e64a"],
+  ["Sunflower", "facing the sun", "#f2c21a"], ["Strawberry", "milkshake", "#f6a1b6"], ["Bubblegum", "blown big", "#f48bd0"],
+  ["Grape", "soda", "#7a3aa6"], ["Eggplant", "roasted", "#4a1e4a"], ["Avocado", "smashed on toast", "#9bbf4a"],
+  ["Olive", "martini", "#7d8a2a"], ["Moss", "on a rock", "#5d7a2a"], ["Jade", "carved ornament", "#2fa87a"],
+  ["Emerald", "city", "#1fa860"], ["Petrol", "deep and dark", "#1f6a7a"], ["Turquoise", "jewellery", "#3fd6c6"],
+  ["Denim", "old jeans", "#3a5f9a"], ["Navy", "sailor's uniform", "#1e2f6a"], ["Royal", "crown jewels", "#2f3fc4"],
+  ["Iceberg", "tip of", "#c6ecf4"], ["Glacier", "frozen river", "#a6dcec"], ["Storm", "clouds rolling in", "#4a5a6a"],
+  ["Brick", "old wall", "#a8442a"], ["Rust", "on an old car", "#a8541a"], ["Fire", "engine", "#d6201a"],
+  ["Ruby", "slippers", "#a8102a"], ["Wine", "a glass of", "#6a1a2a"], ["Rose", "petals", "#e8607a"],
+  ["Blush", "embarrassed cheeks", "#f2b8b8"], ["Coral", "reef", "#f2785a"], ["Apricot", "jam", "#f6a86a"],
+  ["Tangerine", "peeled", "#f48a1a"], ["Honey", "in a jar", "#e0a02a"], ["Gold", "medal", "#d6b02a"],
+  ["Canary", "singing bird", "#f6ea5a"], ["Pea", "frozen", "#7ac24a"], ["Frog", "on a lily pad", "#4aa83a"],
+  ["Kiwi", "sliced", "#8ac23a"], ["Seafoam", "on the waves", "#9ae6c6"], ["Peacock", "tail feathers", "#1a7a8a"],
+  ["Cornflower", "in a meadow", "#6a8ae6"], ["Periwinkle", "spring flower", "#a6aaee"], ["Amethyst", "gemstone", "#8a4ad6"],
+  ["Lilac", "bush in bloom", "#d2aaee"], ["Orchid", "exotic flower", "#d07ad6"], ["Magenta", "printer ink", "#d61ab0"],
+  ["Fuchsia", "bright flower", "#e43aa6"], ["Raspberry", "sorbet", "#d22a6a"], ["Beetroot", "pickled", "#8a1a4a"],
+  ["Mud", "puddle", "#6a5030"], ["Caramel", "melted", "#c27a2a"], ["Toffee", "chewy", "#a8682a"],
+  ["Cream", "fresh", "#f6efc6"], ["Champagne", "bubbles", "#f0dca0"], ["Mango", "smoothie", "#f6b42a"],
+  ["Watermelon", "inside", "#f05a6a"], ["Blueberry", "muffin", "#3a3a9a"], ["Pool", "swimming", "#3a9ad6"],
+  ["Jungle", "deep in the", "#1a5a2a"], ["Swamp", "murky", "#4a5a2a"], ["Ink", "fountain pen", "#1a1a4a"],
+];

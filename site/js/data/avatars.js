@@ -1,0 +1,47 @@
+// Player avatars (Kevin 2026-12-25: "Choose 20. These look great"): solid 3D poker chips with a face, a hat and props. No bodies, no hands.
+// Ready-made pictures, one per rim colour: /img/chips/<pic>-<1..9>.webp (the 8 player colours, then black).
+// Made by tools/profile-chips (pack.py writes the pictures and prints the lines below; live.json is the line-up).
+// The ids are still the old token ids, so everyone's saved pick keeps working.
+// box = x, y, width, height of the picture on the chip's own 100x100 square; hats stick out past it.
+export const AVATARS = [
+  { id: "fedora", n: "Ten-Gallon Ted", pic: "ted", box: [-25.4, -52.0, 147.0, 150.7] },
+  { id: "vader", n: "Funky Phil", pic: "phil", box: [-21.4, -51.9, 147.4, 150.6] },
+  { id: "t800", n: "Bony Tony", pic: "tony", box: [-20.1, -30.6, 141.4, 129.4] },
+  { id: "hover", n: "Olaf the Loud", pic: "olaf", box: [-22.2, -45.9, 148.2, 163.9] },
+  { id: "ring", n: "Flo Mingo", pic: "flo", box: [-4.0, -52.0, 120.9, 155.1] },
+  { id: "saber", n: "Sparkle Steve", pic: "steve", box: [-26.0, -47.7, 139.4, 160.4] },
+  { id: "flux", n: "El Nacho", pic: "nacho", box: [7.3, -52.0, 95.5, 150.7] },
+  { id: "fin", n: "Chum", pic: "chum", box: [-8.1, -52.0, 115.7, 150.6] },
+  { id: "specs", n: "Wizzo the Unwise", pic: "wizzo", box: [-26.0, -24.1, 131.7, 133.7] },
+  { id: "shield", n: "Dino Dave", pic: "dave", box: [-23.2, -49.2, 148.8, 163.1] },
+  { id: "hammer", n: "Captain Bubbles", pic: "bubbles", box: [-14.1, -52.0, 133.6, 159.5] },
+  { id: "batsig", n: "Fuzzbucket", pic: "fuzz", box: [-21.8, -52.0, 142.8, 170.0] },
+  { id: "slipper", n: "Queen Bea", pic: "bea", box: [-9.7, -52.0, 119.1, 150.6] },
+  { id: "moonbike", n: "Medusa Mabel", pic: "mabel", box: [-25.0, -41.5, 151.0, 140.2] },
+  { id: "ticket", n: "Betty Yeti", pic: "yeti", box: [-26.0, -39.7, 151.6, 157.7] },
+  { id: "gauntlet", n: "MC Nana", pic: "nana", box: [-8.9, -15.9, 134.9, 133.9] },
+  { id: "chocs", n: "Rita Rollers", pic: "rita", box: [-12.0, -27.9, 124.0, 126.7] },
+  { id: "tricorn", n: "Prince Ribbit", pic: "ribbit", box: [3.1, -40.7, 122.9, 139.5] },
+  { id: "top", n: "Prickly Pete", pic: "pete", box: [12.8, -52.0, 75.9, 150.6] },
+  { id: "pills", n: "Bamboo Lou", pic: "lou", box: [-2.2, 2.6, 128.2, 96.0] },
+];
+export const AVATAR_BY_ID = Object.fromEntries(AVATARS.map((t) => [t.id, t]));
+
+const RIMS = ["#e0262f", "#1f6fe5", "#18a04a", "#f6b80f", "#8a3fe0", "#f26b12", "#ec3c96", "#0fb5b0", "#2b2b33"];
+const rgb = (hex) => { const v = parseInt(hex.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
+/** Which rim picture (1-9) suits a colour: "--p1" to "--p8" are exact, any other colour gets the nearest one. */
+export function rimOf(color) {
+  const seat = /^--p([1-8])$/.exec(color || "");
+  if (seat) return +seat[1];
+  if (!/^#[0-9a-f]{6}$/i.test(color || "")) return 4;
+  const c = rgb(color), far = RIMS.map((r) => rgb(r).reduce((t, v, i) => t + (v - c[i]) ** 2, 0));
+  return far.indexOf(Math.min(...far)) + 1;
+}
+
+const kept = new Map(); // pictures stay loaded, so a redrawn chip never blinks
+/** A character's picture for a chip colour: { src, box }. */
+export function avatarPic(id, color) {
+  const t = AVATAR_BY_ID[id] || AVATARS[0], src = `/img/chips/${t.pic}-${rimOf(color)}.webp`;
+  if (!kept.has(src)) { const i = new Image(); i.src = src; kept.set(src, i); }
+  return { src, box: t.box };
+}

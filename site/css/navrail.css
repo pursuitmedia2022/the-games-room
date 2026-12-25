@@ -1,0 +1,288 @@
+/* Top + bottom felt rails (Kevin 2026-12-08, concept "D, felt rails", no neon). Built by js/lib/navrail.js. */
+:root { --nr-top: clamp(64px, 7.8vh, 96px); --nr-bot: clamp(88px, 10.4vh, 124px); --nr-cap: 48px;
+  --nr-gold: #dcbd7a; --nr-dim: .5; }
+body.ingame { --nr-dim: .66; }
+
+/* ---------- backings ---------- */
+.nr-top, .nr-bot { position: fixed; left: 0; right: 0; z-index: 0; pointer-events: none; }
+body:not(.has-navrail) .nr-top, body:not(.has-navrail) .nr-bot { display: none; }
+/* Top: a dark felt fade into the table, no line (Kevin). */
+.nr-top { top: 0; height: calc(var(--nr-top) * 1.6);
+  background: linear-gradient(180deg, rgba(4,22,13,.96) 0%, rgba(4,22,13,.9) 45%, rgba(4,22,13,.55) 68%, rgba(4,22,13,0) 100%); }
+/* In a game: a light, even shade of the game's own felt instead of the near-solid green (Kevin 2026-12-24: the fade was too strong). */
+body.ingame .nr-top { background: linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.33) 25%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.08) 75%, rgba(0,0,0,0) 100%); }
+/* Odd One Out's mustard needs a touch more for the gold dice and totals to read. */
+body.ingame[data-felt="lk-odd"] .nr-top { background: linear-gradient(180deg, rgba(20,9,0,.62) 0%, rgba(20,9,0,.52) 25%, rgba(20,9,0,.3) 50%, rgba(20,9,0,.11) 75%, rgba(20,9,0,0) 100%); }
+/* Bottom: opaque felt a shade darker than the table, gold felt line along the top edge (+ the plaque bump on menus). */
+.nr-bot { bottom: 0; height: calc(var(--nr-bot) + var(--nr-cap));
+  background: linear-gradient(rgba(0,0,0,var(--nr-dim)), rgba(0,0,0,var(--nr-dim))), var(--felt-noise), #0b3a24; }
+.nr-bot[hidden] { display: none; }
+.nr-line { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--nr-cap) + 4px); overflow: visible; }
+/* In games the rails stay under the page (main paints after them), so nothing on the page is ever covered;
+   the quiz games' score strip (lib/rail.js, z 30) sits on top of the bottom rail. */
+
+/* ---------- top rail contents ---------- */
+body.has-navrail .topbar, body.has-navrail.home .topbar { position: relative; z-index: 40; max-width: none; min-height: 0; height: var(--nr-top); box-sizing: border-box;
+  padding: 0 clamp(24px, 2.3vw, 44px); gap: clamp(16px, 1.5vw, 28px); justify-content: flex-start; }
+/* Back: a plain gold chevron and where it goes. No circle, no glow (Kevin). */
+body.has-navrail .topbar > .hdr-close { display: none; }
+body.has-navrail.ingame .topbar > .hdr-close, body.has-navrail.hubpage .topbar > .hdr-close { display: inline-flex; }
+body.has-navrail .topbar > .hdr-close { width: auto; height: auto; padding: 8px 4px; gap: 10px; align-items: center; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--nr-gold); font: 700 clamp(12px, .75vw, 15px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; flex: none; }
+body.has-navrail .topbar > .hdr-close svg { width: clamp(22px, 1.5vw, 30px); height: clamp(22px, 1.5vw, 30px); }
+/* Just the arrow, no words (Kevin 2026-12-08); aria-label still says where it goes */
+body.has-navrail .topbar > .hdr-close .nr-back-t { display: none; }
+body.has-navrail .topbar > .hdr-close:hover, body.has-navrail .topbar > .hdr-close:focus-visible { color: #f3d899; border: 0; outline: none; }
+body.has-navrail.ingame .topbar > .hdr-close { margin-right: clamp(6px, .8vw, 16px); }
+body.has-navrail .topbar > .top-actions { margin-left: auto; }
+/* On the menus your chip and totals live in the bottom rail, so the top right is empty. */
+body.has-navrail.nr-menu .wbar { display: none; }
+/* In games the top right keeps the room code, coins, chips and chip, in plain gold (no neon). */
+body.has-navrail .wb-coins, body.has-navrail .wb-chips { text-shadow: none; }
+body.has-navrail .wb-coins { color: #e9c46a; } body.has-navrail .wb-chips { color: #efe6cf; }
+body.has-navrail .wb-t svg { filter: none; }
+body.has-navrail .wb-me { width: clamp(44px, 3.1vw, 60px); height: clamp(44px, 3.1vw, 60px); }
+body.has-navrail .wb-me:focus-visible { box-shadow: 0 0 0 3px var(--nr-gold); }
+body.has-navrail .wbar .room-btn.live { color: var(--nr-gold); text-shadow: none; box-shadow: none; background: none; padding: .3em 0; font-weight: 800; }
+body.has-navrail .wbar .room-btn.live svg { filter: none; }
+body.has-navrail .wbar .room-btn.live .n { background: var(--nr-gold); color: #111; box-shadow: none; }
+body.has-navrail .wbar .room-btn.live:hover, body.has-navrail .wbar .room-btn.live:focus-visible { background: none; color: #f3d899; }
+
+/* ---------- bottom rail contents ---------- */
+.nbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--nr-bot); z-index: 470; display: none; align-items: center; gap: clamp(16px, 1.3vw, 26px);
+  padding: 0 clamp(24px, 2.3vw, 44px); box-sizing: border-box; font-family: "Open Sans", Arial, sans-serif; }
+body.nr-menu .nbar, body.nr-tab .nbar { display: flex; }
+body.set-open .nbar, body.wmenu-open.nr-tab .nbar { display: none; }
+.nb-me { all: unset; cursor: pointer; flex: none; width: clamp(44px, 3vw, 58px); height: clamp(44px, 3vw, 58px); border-radius: 50%; transition: transform .15s; }
+.nb-me svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+.nb-me:hover, .nb-me:focus-visible { transform: scale(1.08); }
+.nb-me:focus-visible { box-shadow: 0 0 0 3px var(--nr-gold); }
+.nb-tots { display: flex; align-items: center; gap: clamp(16px, 1.3vw, 26px); }
+.nb-tots[hidden] { display: none; }
+.nb-tot { display: inline-flex; align-items: center; gap: .4em; font-weight: 700; font-size: clamp(16px, 1.15vw, 22px); letter-spacing: .06em; white-space: nowrap; }
+.nb-tot svg { width: 1.25em; height: 1.25em; flex: none; }
+.nb-coins { color: #e9c46a; } .nb-chips { color: #efe6cf; }
+.nb-sp { flex: 1; }
+.nb-btns { display: flex; align-items: center; gap: clamp(20px, 1.8vw, 36px); }
+.nb-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 6px 4px; color: var(--nr-gold);
+  font: 700 clamp(10px, .6vw, 12px)/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+.nb-btn[hidden] { display: none; }
+.nb-ic { width: clamp(24px, 1.55vw, 30px); height: clamp(24px, 1.55vw, 30px); }
+.nb-ic svg { width: 100%; height: 100%; display: block; }
+.nb-btn .lbl { display: none; }
+.nb-btn.off { color: rgba(220,189,122,.6); }
+.nb-btn:hover, .nb-btn:focus-visible { color: #f3d899; outline: none; }
+.nb-btn:focus-visible .nb-l { text-decoration: underline; text-underline-offset: 5px; }
+.nb-ph { display: none; }
+
+/* ---------- menus (TV / computer): the table moves up clear of the bottom rail; plaques sit over the rail ---------- */
+body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: translateY(calc(-.62 * var(--nr-top))); }
+/* navrail.js centre() sets the real offset: the block sits midway between the top of the screen and the top of the bump */
+@media (min-width: 641px) { body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { min-height: 0; } }
+body.has-navrail .felt-deco .pchip.top, body.has-navrail .felt-deco .pchip.bot { display: none; }
+body.has-navrail .felt-deco .jp-top { bottom: 2.2vh; }
+body.has-navrail .felt-deco .jp-under { bottom: -5.4vh; }
+body.has-navrail .felt-deco .pc-row { bottom: calc(var(--nr-bot) + 1.4vh); align-items: flex-end; }
+body.has-navrail .felt-deco .pkc { width: 5.2vw; height: 5.2vw; }
+body.has-navrail .felt-deco .pkc .pc-nm { font-size: .75vw; }
+body.has-navrail.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { width: 33vw; }
+/* Settings / feedback pages sit above both rails */
+body.set-open .nr-top, body.set-open .nr-bot { display: none; }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  :root { --nr-top: 62px; --nr-bot: calc(80px + env(safe-area-inset-bottom)); }
+  body.has-navrail .topbar, body.has-navrail.home .topbar, body.has-navrail.ingame .topbar { padding: 0 14px; gap: 10px; flex-wrap: nowrap; }
+  body.has-navrail .topbar > .hdr-close .nr-back-t { display: none; }
+  body.has-navrail .topbar > .hdr-close { padding: 8px 6px 8px 0; margin-right: 0; }
+  /* The subject badge squeezed the dice and the game's name out of the header, so on phones it sits in the page,
+     on the QUESTION line (Kevin 2026-12-23). */
+  body.has-navrail.ingame .topbar > .hdr-badge { display: none; }
+  body.has-navrail.ingame.hdr-badged main .meta { flex-wrap: nowrap; justify-content: space-between; }
+  body.has-navrail.ingame.hdr-badged main .meta .cat-badge { display: inline-flex; font-size: .72rem; letter-spacing: .12em; }
+  /* The tab rail holds the chip and totals, so the header doesn't. Other games keep them top right. */
+  body.has-navrail.nr-tab .wbar { display: none; }
+  body.menu.has-wallet.has-navrail .table-home .home-sign, body.menu.has-wallet.has-navrail .table-hub .hub-logo { margin-left: auto; margin-right: auto; }
+  body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { transform: none; }
+  body.nr-tab main { padding-bottom: calc(var(--nr-bot) + 16px); }
+  .nbar { gap: 0; padding: 0 6px env(safe-area-inset-bottom); justify-content: space-around; }
+  .nb-tv, .nb-sp { display: none; }
+  .nb-ph { display: contents; }
+  .nb-me { width: 40px; height: 40px; }
+  .nb-tots { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .nb-tot { font-size: 13px; }
+  .nb-btn { min-width: 56px; gap: 6px; font-size: 9.5px; letter-spacing: .16em; }
+  .nb-ic { width: 26px; height: 26px; }
+  .nr-top { height: calc(var(--nr-top) * 1.5); }
+  /* the phone felt sits on body::before at z -1, so the rails go just above it */
+  .nr-top, .nr-bot { z-index: 0; }
+}
+html.fr-open .nr-top, html.fr-open .nr-bot, html.fr-open:not(.lphone) .nbar { display: none !important; }
+/* main paints over the rail backings (same layer, later in the page) without making a new stacking context */
+body.has-navrail main { position: relative; }
+body.has-navrail .grail-line { display: none; } /* the old arched line into the corners: the felt rail replaces it */
+/* Kevin 2026-12-08: no words under the TV/computer rail buttons, icons only (the phone tab rail keeps its labels). */
+@media (min-width: 641px) { .nb-tv .nb-l { display: none; } .nb-tv .nb-btn { padding: 8px; } .nb-tv .nb-ic { width: clamp(26px, 1.7vw, 32px); height: clamp(26px, 1.7vw, 32px); } }
+/* Settings / feedback: the top bar sits over the page so its X (the way out) shows; the back link steps aside. */
+body.has-navrail.set-open .topbar { z-index: 510; }
+body.has-navrail.set-open .topbar > .hdr-close { display: none !important; }
+/* Settings is its own page: no joined-player chips on the felt behind it (Kevin 2026-12-08) */
+body.set-open .felt-deco .pkc { display: none; }
+/* The curtain (z 190) closes over everything, rail buttons included (Kevin 2026-12-08) */
+body:has(.curtain.on:not(.opening)) .nbar { visibility: hidden; }
+
+/* ---------- Quiz games on TV: everything lives inside the bottom felt rail (Kevin 2026-12-08, concept A) ----------
+   Left: the game's stats as small labels over big numbers. Middle: the subject. Right: the timer line + number, or the
+   Next button. Party players are NOT on the rail: they're the Leaders capsules on the right (ticks/crosses there).
+   The Cashier's name box, Save, replay and All games sit inside the rail too. */
+body.nr-under { --nr-bot: clamp(104px, 12.2vh, 140px); }
+body.nr-under .grail { height: var(--nr-bot); }
+body.nr-under .grail-l, body.nr-under .grail-m, body.nr-under .grail-r { top: 0; bottom: 0; }
+body.nr-under .grail-l { left: 4.2vw; gap: 3vw; }
+body.nr-under .grail-r { right: 4.2vw; gap: 18px; }
+body.nr-under .grail .hud { gap: 3vw; align-items: center; }
+body.nr-under .grail .pill { flex-direction: column; align-items: flex-start; gap: .55em; }
+body.nr-under .grail .pill small, html.tv body.nr-under .grail .pill small { font: 700 clamp(10px, .68vw, 14px)/1 "Open Sans", sans-serif; letter-spacing: .38em; color: rgba(226,192,127,.72); }
+body.nr-under .grail .pill b, html.tv body.nr-under .grail .pill b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; letter-spacing: .04em; text-transform: none; color: #f0d9a8; }
+body.nr-under .grail-bar { width: clamp(100px, 7.8vw, 160px); }
+body.nr-under .grail-r b { font: 700 clamp(22px, 1.8vw, 36px)/1 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .grail-r.low b { color: #f08a7a; }
+body.nr-under .grail-next { right: 4.2vw; top: 50%; bottom: auto; transform: translateY(-50%); }
+body.nr-under main { padding-bottom: calc(var(--nr-bot) + 28px); }
+body.nr-under .ladder { bottom: calc(var(--nr-bot) + 24px); }
+/* party: the Leaders capsules carry who has answered, so the rail shows no player chips */
+body.nr-under.has-ladder .grail-who { display: none; }
+body.has-ladder .rung.in .who { --ring: #f0d9a8; box-shadow: 0 0 16px rgba(240,217,168,.45); }
+body.has-ladder .rung .mark { position: absolute; left: calc(2.16em * .84); bottom: -4px; width: 1.4em; height: 1.4em; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  color: #fff; font: 800 clamp(11px, .8vw, 16px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
+body.has-ladder .rung.good .mark { background: #23a565; } body.has-ladder .rung.bad .mark { background: #d23c4c; }
+/* Cashier: the foot row becomes the rail's contents */
+body.nr-under:has(.cashier) main { padding-bottom: calc(var(--nr-bot) + 24px); }
+body.nr-under .cashier .cs-foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--nr-bot); z-index: 31; margin: 0; padding: 0 4.2vw; box-sizing: border-box;
+  display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 2vw; }
+body.nr-under .cashier .cs-foot > div:empty { display: none; }
+body.nr-under .cashier .cs-note { text-align: left; gap: 8px; }
+body.nr-under .cashier .cs-note span, body.nr-under .cashier .cs-foot .name-form .meta { font: 700 clamp(10px, .68vw, 14px)/1 "Open Sans", sans-serif; letter-spacing: .38em; color: rgba(226,192,127,.72); margin: 0; }
+body.nr-under .cashier .cs-note b { font: 700 clamp(18px, 1.35vw, 28px)/1 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-note p { margin: 0; font: 700 clamp(18px, 1.35vw, 28px)/1.15 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-foot .name-form { display: grid; gap: 10px; }
+body.nr-under .cashier .cs-foot .name-row { align-items: center; }
+body.nr-under .cashier .cs-foot .name-row .btn, body.nr-under .cashier .cs-btns .btn { padding-top: .75em; padding-bottom: .75em; }
+body.nr-under .cashier .cs-foot .new-best { margin: 0; font: 700 clamp(15px, 1.1vw, 22px)/1.2 "Open Sans", sans-serif; color: #f0d9a8; }
+body.nr-under .cashier .cs-btns { flex-wrap: nowrap; align-items: center; margin-left: auto; }
+body.nr-under .cashier .cs-foot .name-form .meta { white-space: nowrap; }
+body.nr-under .cashier .cs-foot > div:nth-child(2) { margin: 0 auto; }
+body.nr-under .cashier .cs-foot .name-row .name-input { height: 2.9em; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+/* Kevin 2026-12-08: no line above the name box; every control in the rail one height, on one centre line */
+body.nr-under .cashier { --cs-h: clamp(48px, 3.4vw, 64px); }
+body.nr-under .cashier .cs-foot .name-form .meta { display: none; }
+body.nr-under .cashier .cs-foot .name-form { display: block; }
+body.nr-under .cashier .cs-foot .name-row { display: flex; align-items: center; gap: 14px; }
+body.nr-under .cashier .cs-foot .name-row .name-input { height: var(--cs-h); width: clamp(160px, 11vw, 220px); max-width: none; flex: none; padding: 0 1.2em; margin: 0;
+  border: 2px solid rgba(212,176,122,.6); font: 600 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; }
+body.nr-under .cashier .cs-foot .btn, body.nr-under .cashier .cs-foot .name-row .btn { box-sizing: border-box; height: var(--cs-h); padding: 0 2em; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; font: var(--rail-font); letter-spacing: .32em; line-height: 1; }
+body.nr-under .cashier .cs-btns { gap: 14px; }
+body.nr-under .cashier .cs-btns .btn.cs-again { width: var(--cs-h); height: var(--cs-h); padding: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); color: #e2c07f; }
+body.nr-under .cashier .cs-btns .btn.cs-again svg { width: 48%; height: 48%; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+body.nr-under .cashier .cs-foot .name-form { margin: 0; }
+body.nr-under .cashier .cs-btns .btn.cs-again { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none; filter: none; }
+body.nr-under .cashier .cs-btns .btn.cs-again::after { display: none; }
+body.nr-under .cashier .cs-btns .btn.secondary { box-shadow: none; border: 2px solid rgba(212,176,122,.85); }
+/* 18+ check: sized to sit between the rails, clear of the join plaques (they covered Take me back) */
+body.has-navrail .age-gate { min-height: 0; height: calc(100vh - var(--nr-top) - var(--nr-bot) - 40px); box-sizing: border-box; padding: 0 20px; }
+body.has-navrail .age-gate .lbox { padding: 36px 56px 44px; gap: 12px; max-width: min(980px, 86vw); box-sizing: border-box; }
+body.has-navrail .age-gate .age-logo { width: min(380px, 60vw, 26vh); }
+body.has-navrail .age-gate .btn-row { flex-wrap: nowrap; }
+body.has-navrail .age-gate .btn-row > * { white-space: nowrap; flex: none; }
+body.has-navrail .age-gate .btn-row a.btn { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); }
+
+/* ---------- Game buttons in the new style everywhere (Kevin 2026-12-08: "no games using those white buttons") ----------
+   One action = the gold Start bar (.mq, added in lib/tablegame.js). A set of choices = gold outline pills in the rail
+   lettering; Red / Black / Green keep their colour inside a gold ring. Capitalism keeps its fixed button sizes. */
+main .tg-btn:not(.cap-acts *), main .tg-btn:not(.cap-acts *) { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; min-width: 0; border-radius: 99px; white-space: nowrap; }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green), main .btn:not(.mq):not(.secondary):not(.red):not(.black):not(.green):not(.cs-again):not(.lobby-start) { background: none; color: #e2c07f; border: 0; box-shadow: inset 0 0 0 2px rgba(212,176,122,.7); }
+main .tg-btn:not(.mq):not(.red):not(.black):not(.green):not(:disabled):hover, main .tg-btn:not(.mq):not(.red):not(.black):not(.green):focus-visible { background: rgba(226,192,127,.14); color: #f6e3b2; box-shadow: inset 0 0 0 2px #e2c07f, 0 0 24px rgba(226,192,127,.35); outline: none; }
+main .tg-btn.red, main .btn.red { background: #c8102e; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.black, main .btn.black { background: #111; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-btn.green, main .btn.green { background: #1d7a43; color: #fff; box-shadow: inset 0 0 0 2px #e2c07f; }
+main .tg-actions:not(.cap-acts *) { gap: 16px; }
+main .tg-btn.tg-n:not(.cap-acts *) { padding-left: 0; padding-right: 0; width: 3.4em; letter-spacing: 0; }
+main .tg-btn:is(.red,.black,.green):not(:disabled):hover, main .tg-btn:is(.red,.black,.green):focus-visible { outline: none; filter: brightness(1.15); box-shadow: inset 0 0 0 2px #f6e3b2, 0 0 24px rgba(226,192,127,.4); }
+
+/* Kevin 2026-12-08: "a lot of buttons are too close to the content above them". Room above every
+   row of game buttons and between the buttons; tight spots (slots machine, Motive's side panel) get slimmer pills. */
+main .tg-actions:not(.cap-acts *) { gap: clamp(14px, 1.2vw, 22px); margin-top: clamp(16px, 2.4vh, 30px); }
+main .tg-actions.nums:not(.cap-acts *) { gap: 8px; }
+
+/* Kevin 2026-12-08: RESUME, restart and ? sit closer together, on one line in the lobby tile */
+.btn-row:has(.lobby-restart):has(.lobby-howto) { flex-wrap: nowrap; gap: 12px; justify-content: center; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) .lobby-start { padding-left: 1.7em; padding-right: 1.7em; letter-spacing: .26em; flex: 0 1 auto; min-width: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > * { flex-shrink: 0; }
+.btn-row:has(.lobby-restart):has(.lobby-howto) > .lobby-start { flex-shrink: 1; }
+
+/* Kevin 2026-12-24 ("a mess"): the end page in every game without a bottom rail (board, card and drinking games, and
+   sideways phones). Everything is centred under the score, the buttons in one row, one height, one style. */
+body:not(.nr-under) .cs-tidy { --cs-h: 56px; --cs-font: 700 15px/1 "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%; margin-top: 0; }
+body:not(.nr-under) .cs-tidy .cs-foot > div:not([class]), body:not(.nr-under) .cs-tidy .cs-foot .name-form { display: contents; }
+body:not(.nr-under) .cs-tidy .cs-note { flex: 0 0 100%; max-width: none; margin: 0; text-align: center; }
+body:not(.nr-under) .cs-tidy .cs-note { order: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin-bottom: 20px; } body:not(.nr-under) .cs-tidy .cs-note:empty { display: none; }
+body:not(.nr-under) .cs-tidy .cs-note :is(span, b) { flex: 0 0 100%; }
+body:not(.nr-under) .cs-tidy .cs-note p { font: 600 17px/1.3 "Open Sans", sans-serif; color: rgba(240,217,168,.8); }
+body:not(.nr-under) .cs-tidy .cs-btns { order: 4; gap: 14px; margin: 0; }
+body:not(.nr-under) .cs-tidy .cs-foot .btn { box-sizing: border-box; flex: none; height: var(--cs-h); margin: 0; padding: 0 2em; display: inline-flex; align-items: center; justify-content: center; font: var(--cs-font); letter-spacing: .26em; white-space: nowrap; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn { background: none !important; border: 2px solid rgba(212,176,122,.85) !important; box-shadow: none !important; color: #e2c07f !important; filter: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again { width: var(--cs-h); padding: 0; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again svg { width: 48%; height: 48%; } body:not(.nr-under) .cs-tidy .cs-btns .btn.cs-again::after { display: none; }
+body:not(.nr-under) .cs-tidy .cs-btns .btn:is(:hover, :focus-visible) { transform: none; background: rgba(226,192,127,.16) !important; border-color: #f6e3b2 !important; color: #f6e3b2 !important; outline: none; }
+/* Kevin 2026-12-24 ("a bit meh"): the score is the big number, the news is one gold foil plaque with cut corners, a goal is a
+   filling bar, and the name box is the player's own row on the high score board. */
+body:not(.nr-under) .cs-tidy .cs-foot { gap: 0 14px; }
+body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap { gap: 6px; } body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap span { font-size: 1em; }
+body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap em { font: 800 calc(92px * var(--k) + 8px)/1 "Open Sans", sans-serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff3cf 0%, #f0cf86 45%, #b98a3c 54%, #ecca80 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+body:not(.nr-under) .cs-tidy .cs-news { flex: 0 0 100%; order: 0; display: flex; justify-content: center; } body:not(.nr-under) .cs-tidy .cs-news:empty { display: none; }
+body:not(.nr-under) .cs-tidy .cs-plaque { --c: 11px; position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; height: 54px; padding: 0 34px; margin-bottom: 20px; box-sizing: border-box; color: #2b1903;
+  background: linear-gradient(180deg, #fff0c4 0%, #ebc877 42%, #c9983f 58%, #e8c574 100%); font: 800 20px/1 "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+  -webkit-mask: radial-gradient(circle var(--c) at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  mask: radial-gradient(circle var(--c) at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle var(--c) at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle var(--c) at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  animation: cs-stamp .55s cubic-bezier(.25,1.6,.45,1) both; }
+body:not(.nr-under) .cs-tidy .cs-plaque :is(i, b) { position: relative; z-index: 1; } .cs-plaque i { font-style: normal; font-size: .9em; } body:not(.nr-under) .cs-tidy .cs-plaque b { font: inherit; margin-right: -.16em; }
+body:not(.nr-under) .cs-tidy .cs-plaque::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(105deg, transparent, rgba(255,255,255,.5), transparent); transform: translateX(-120%); animation: cs-glint 4.2s .9s ease-in-out infinite; }
+@keyframes cs-stamp { from { transform: scale(0) rotate(-5deg); } }
+@keyframes cs-glint { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(320%); } }
+body:not(.nr-under) .cs-tidy .cs-foot .cs-note:not(:empty) { margin: 0 0 24px; }
+body:not(.nr-under) .cs-tidy .cs-meter { flex: 0 0 100%; display: flex; justify-content: center; align-items: center; gap: 18px; color: #e2c07f; font: 700 15px/1 "Open Sans", sans-serif; }
+body:not(.nr-under) .cs-tidy .cs-meter span { flex: none; font: 700 14px/1 "Open Sans", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #e2c07f; } body:not(.nr-under) .cs-tidy .cs-meter b { flex: none; font: 700 18px/1 "Open Sans", sans-serif; color: #f6e3b2; font-variant-numeric: tabular-nums; }
+body:not(.nr-under) .cs-tidy .cs-track { width: 240px; height: 12px; border-radius: 99px; background: rgba(0,0,0,.38); box-shadow: inset 0 0 0 1.5px rgba(212,176,122,.55); overflow: hidden; }
+body:not(.nr-under) .cs-tidy .cs-track i { display: block; width: calc(100% * var(--part)); height: 100%; border-radius: 99px; background: linear-gradient(180deg, #ffeeb9, #d9a94e); animation: cs-fill 1.1s 3.6s cubic-bezier(.3,.8,.3,1) both; } @keyframes cs-fill { from { width: 0; } }
+body:not(.nr-under) .cs-tidy .cs-mine td { padding: 8px 0; border: 0; } body:not(.nr-under) .cs-tidy .hiscores .cs-mine td { text-align: left; }
+body:not(.nr-under) .cs-tidy .cs-mine td { display: table-cell; } body:not(.nr-under) .cs-tidy .cs-slot { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 58px; padding: 0 14px; border: 2px solid #ecca80; border-radius: 14px; background: linear-gradient(180deg, rgba(246,226,170,.26), rgba(201,160,88,.14)); animation: cs-lit 2.2s ease-in-out infinite; }
+@keyframes cs-lit { 50% { box-shadow: 0 0 22px rgba(255,214,130,.5); } }
+body:not(.nr-under) .cs-tidy .cs-slot em, body:not(.nr-under) .cs-tidy .cs-slot strong { flex: none; font: 800 20px/1 "Open Sans", sans-serif; color: #ffe3a0; font-variant-numeric: tabular-nums; }
+body:not(.nr-under) .cs-tidy .cs-slot .name-input { flex: 1; min-width: 0; width: 0; height: 40px; box-sizing: border-box; margin: 0; padding: 0 4px; border: 0; border-bottom: 2px solid rgba(255,227,160,.55); border-radius: 0; background: none; box-shadow: none; color: #fff; font: 700 20px/1 "Open Sans", sans-serif; text-align: left; } body:not(.nr-under) .cs-tidy .cs-slot .name-input:focus { outline: none; border-bottom-color: #ffe3a0; }
+body:not(.nr-under) .cs-tidy .cs-mine .btn { box-sizing: border-box; width: 100%; height: 50px; margin: 10px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; font: var(--cs-font); letter-spacing: .26em; white-space: nowrap; }
+body:not(.nr-under) .cs-tidy .hiscores tr.me td { color: #ffe3a0; font-weight: 800; background: rgba(246,226,170,.14); }
+@media (min-width: 761px) { /* centred between the header and the bottom edge, whatever box the game draws in */
+  body:not(.nr-under) .cs-tidy.has-side { position: fixed; inset: var(--nr-top) 0 0; box-sizing: border-box; align-content: center; padding: 0 0 3vh; overflow-y: auto; }
+  body.nr-side .cs-tidy.has-side { top: 0; padding: 0; }
+}
+@media (min-width: 1900px) { body:not(.nr-under) .cs-tidy { --cs-h: 64px; --cs-font: 700 18px/1 "Open Sans", sans-serif; } }
+@media (max-height: 520px) { /* sideways phones: the same page, everything on one short screen */
+  body:not(.nr-under) .cs-tidy.has-side { --k: .33 !important; position: fixed; inset: 0; box-sizing: border-box; padding: 0; display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; align-items: start; justify-items: center; gap: 7px 0; overflow-y: auto; }
+  body:not(.nr-under) .cs-tidy > :is(.cs-head, .cs-mid, .cs-foot) { grid-column: 1; }
+  body:not(.nr-under) .cs-tidy > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; box-sizing: border-box; width: 27vw; margin-right: 3.5vw; padding-left: 18px; border-left: 1px solid rgba(212,176,122,.35); }
+  body:not(.nr-under) .cs-tidy .cs-side :is(td, th) { font-size: 13px; padding-top: 3px; padding-bottom: 3px; } body:not(.nr-under) .cs-tidy .cs-side .cs-lbl { font-size: 11px; margin-bottom: 6px; } body:not(.nr-under) .cs-tidy .cs-side .explain { font-size: 11px; margin: 6px 0 0; }
+  body:not(.nr-under) .cs-tidy .cs-head { gap: 8px; } body:not(.nr-under) .cs-tidy .cs-word { font-size: 26px; } body:not(.nr-under) .cs-tidy .cs-rule { width: 54vw; }
+  body:not(.nr-under) .cs-tidy .cs-cap { gap: 5px; font-size: 11px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 9px; }
+  body:not(.nr-under) .cs-tidy { --cs-h: 38px; --cs-font: 700 11px/1 "Open Sans", sans-serif; }
+  body:not(.nr-under) .cs-tidy .cs-foot { gap: 8px; } body:not(.nr-under) .cs-tidy .cs-btns { gap: 8px; }
+  body:not(.nr-under) .cs-tidy .cs-foot .btn { letter-spacing: .16em; padding: 0 1.5em; }
+  body:not(.nr-under) .cs-tidy .cs-note { margin-bottom: 4px; gap: 3px 18px; } body:not(.nr-under) .cs-tidy .cs-note span { font-size: 10px; }  body:not(.nr-under) .cs-tidy .cs-note b { font-size: 15px; } body:not(.nr-under) .cs-tidy .cs-note p { font-size: 13px; }
+ body:not(.nr-under) .cs-tidy .cs-foot .cs-note:not(:empty) { margin-bottom: 9px; } body:not(.nr-under) .cs-tidy .cs-plaque { --c: 7px; height: 30px; padding: 0 20px; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  body:not(.nr-under) .cs-tidy .cs-meter { gap: 10px; } body:not(.nr-under) .cs-tidy .cs-meter span { font-size: 10px; } body:not(.nr-under) .cs-tidy .cs-meter b { font-size: 13px; } body:not(.nr-under) .cs-tidy .cs-track { width: 130px; height: 8px; }
+  body:not(.nr-under) .cs-tidy .cs-slot { height: 38px; padding: 0 10px; gap: 8px; border-radius: 10px; } body:not(.nr-under) .cs-tidy .cs-slot :is(em, strong) { font-size: 14px; } body:not(.nr-under) .cs-tidy .cs-slot .name-input { height: 28px; font-size: 16px; } body:not(.nr-under) .cs-tidy .cs-mine .btn { height: 32px; margin-top: 6px; } body:not(.nr-under) .cs-tidy .cs-mine td { padding: 4px 0; }
+  body:not(.nr-under) .cs-tidy .cs-tw.lit .cs-cap { gap: 2px; } body:not(.nr-under) .cs-tidy .cs-tw { gap: 7px; }
+}
+/* the end page's fixed parts belong to the screen: a panel's leftover entrance move would trap them inside its own box */
+.panel:has(> .cashier) { animation: none; transform: none; }

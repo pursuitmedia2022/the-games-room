@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Timeline">
+<title>Timeline</title>
+<defs><linearGradient id="tl-steel" x1="0" y1="140" x2="0" y2="198" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#e9e2ff"/><stop offset="0.56" stop-color="#b7a6f2"/><stop offset="1" stop-color="#f1ecff"/></linearGradient><linearGradient id="tl-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a58bff" stop-opacity="0"/><stop offset="0.12" stop-color="#a58bff"/><stop offset="0.88" stop-color="#a58bff"/><stop offset="1" stop-color="#a58bff" stop-opacity="0"/></linearGradient><radialGradient id="tl-flare"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".25" stop-color="#ffe2a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient><filter id="tl-sh" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.7"/></filter><filter id="tl-gl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feFlood flood-color="#ffcf8a"/><feComposite in2="b" operator="in" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<style>
+[class] { transform-box: fill-box; transform-origin: center; }
+
+.mk { opacity: .25; animation: mk 4s ease-in-out infinite; }
+@keyframes mk { 0%,5% { opacity: .25; transform: scale(.7); } 12%,70% { opacity: 1; transform: scale(1.15); } 85%,100% { opacity: .25; transform: scale(.7); } }
+.flare { animation: flare 4s ease-in-out infinite; }
+@keyframes flare { 0% { transform: translateX(-260px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateX(260px); opacity: 0; } }
+
+
+</style>
+<rect x="40" y="248" width="560" height="4" rx="2" fill="url(#tl-line)"/>
+<g filter="url(#tl-gl)"><circle class="mk" style="animation-delay:0.0s" cx="110" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:0.5s" cx="250" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:1.0s" cx="390" cy="250" r="8" fill="#ffcf8a"/><circle class="mk" style="animation-delay:1.5s" cx="530" cy="250" r="8" fill="#ffcf8a"/></g>
+<g filter="url(#tl-sh)"><path d="M31.6 135.8H98.4V151.5H73.9V200H56.1V151.5H31.6Z M114.6 135.8H132.3V200H114.6Z M246.8 135.8V200H229.9V151.3L208.8 200H190.8L169.8 151.5V200H152.9V135.8H180.3L199.9 182.7L219.4 135.8Z M322.2 161.5V174.3H286.3L284.4 185.6H325.1V200H265.4L270.2 167.9L265.4 135.8H324.6V150.2H284.4L286.3 161.5Z M361.6 135.8V184.2H401.7V200H343.9V135.8Z M417.9 135.8H435.6V200H417.9Z M510.2 179.8V135.8H527.4V200H505.1L473.4 154.9V200H456.2V135.8H479.1Z M602.9 161.5V174.3H566.9L565 185.6H605.7V200H546L550.9 167.9L546 135.8H605.3V150.2H565L566.9 161.5Z" fill="url(#tl-steel)"/></g>
+<g class="flare"><ellipse cx="320" cy="132" rx="160" ry="5" fill="url(#tl-flare)"/><circle cx="320" cy="132" r="26" fill="url(#tl-flare)"/></g>
+</svg>
