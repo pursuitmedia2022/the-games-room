@@ -7,5 +7,5 @@ for n in ("lair", "crypt"): Image.open(R/f"{n}.png").convert("RGB").resize((1440
 Image.open(R/"front.png").save(O/"front.webp", quality=84, method=6)
 for n, w in (("curtain", 640), ("candle3", 260), ("chandelier", 800)):
     i = Image.open(R/f"{n}.png"); i = i.crop(i.getbbox()); i = i.resize((w, round(i.height*w/i.width)), Image.LANCZOS); i.save(O/f"{n}.webp", quality=84, method=6); print(n, i.size)
-for n, to in (("phantom", "phantom"), ("cross", "sing")): Image.open(Q/f"{n}.png").crop((270, 350, 930, 1200)).save(O/f"{to}.webp", quality=84, method=6)
+for n, to in (("phantom", "phantom"), ("sing", "sing"), ("ooh", "ooh")): Image.open(Q/f"{n}.png").crop((270, 350, 930, 1200)).save(O/f"{to}.webp", quality=84, method=6)
 print(sum(p.stat().st_size for p in O.glob("*.webp"))//1024, "KB")
