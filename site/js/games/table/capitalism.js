@@ -22,7 +22,7 @@ import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
   START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
 } from "../../lib/capart.js";
-import { TYCOONS, TYCOON, place, scenePic, namePic, gemPic } from "../../data/capcast.js";
+import { TYCOONS, TYCOON, place, scenePic, tyBig, namePic, gemPic } from "../../data/capcast.js";
 import { stagePage, tycoonPicker, tyEl, gem, preload, preloadCast } from "../../lib/capstage.js";
 import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
 
@@ -244,7 +244,7 @@ export default async function play(root, game) {
       const pos = isTop ? "" : i === 1 ? " nx" : i === n - 1 && n > 2 ? " pv" : " far";
       const cls = "cap-pl cap-card" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : "") + pos;
       if (!isTop) return h("div", { ...base, class: cls + " peek" },
-        h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.name), dotsOf(p), h("div", { class: "cap-plr" }, cash(p))));
+        h("div", { class: "cap-peekbar" }, chipEl(p), h("b", { class: "cap-pln" }, p.cpu ? TYCOON[p.ty].short : p.name), dotsOf(p), h("div", { class: "cap-plr" }, cash(p))));
       return h("div", { ...base, class: cls + " top" + (topId !== p.id ? " flip" : "") },
         h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), chipEl(p)),
         h("i", { class: "cap-emv" }),
@@ -266,7 +266,7 @@ export default async function play(root, game) {
   });
   // look at anyone's empire (read only)
   function viewEmpire(p) { if (document.querySelector(".cap-emp")) return; const pg = empirePage(p, true); pg.pick().then(() => pg.close()); }
-  const short = (p) => p.name.split(" ")[0].toUpperCase();
+  const short = (p) => (p.cpu && TYCOON[p.ty] ? TYCOON[p.ty].short : p.name.split(" ")[0]).toUpperCase(); // Crude Judy is JUDY, not CRUDE
   const poss = (p) => (p.name === "You" ? "Your" : p.name + "'s");
   // solo, the human is called "You": fix the verbs ("You is bust" -> "You are bust")
   const VERB = { is: "are", pays: "pay", has: "have", gets: "get", walks: "walk", bids: "bid", stays: "stay", looks: "look", takes: "take", visits: "visit", buys: "buy" };
@@ -559,10 +559,10 @@ export default async function play(root, game) {
     const side = (p, streets, cash, other) => {
       const items = streets.slice(0, 3).map((i) => { return h("div", { class: "cap-trlogo", style: { "--c": SPACES[i].kind === "st" ? DISTRICTS[SPACES[i].d].c : "#e2c07f" } }, h("i"), h("b", {}, SPACES[i].name), h("small", {}, money(SPACES[i].price))); });
       const more = streets.length > 3 ? h("div", { class: "cap-trmore" }, `+ ${streets.slice(3).map((i) => SPACES[i].name).join(", ")}`) : null;
-      return [h("div", { class: "cap-evp" + (p === o.from ? " on" : "") }, chipEl(p), h("div", {}, h("b", {}, p.name), h("small", {}, money(P(p).cash)))),
-        h("div", { class: "cap-lbl" }, `${p.name === "You" ? "You give" : p.name + " gives"}`),
+      return [h("img", { class: "cap-trbig", src: tyBig(p.ty), alt: "" }), h("div", { class: "cap-evp" + (p === o.from ? " on" : "") }, h("div", {}, h("b", {}, p.name), h("small", {}, money(P(p).cash)))),
+        h("div", { class: "cap-trside" }, h("div", { class: "cap-lbl" }, `${p.name === "You" ? "You give" : (p.cpu ? TYCOON[p.ty].short : p.name) + " gives"}`),
         h("div", { class: "cap-tritems" }, ...items, more, cash ? h("div", { class: "cap-trcash" }, `${streets.length ? "+ " : ""}${money(cash)}`) : null,
-          !streets.length && !cash ? h("div", { class: "cap-trnone" }, "Nothing yet") : null)];
+          !streets.length && !cash ? h("div", { class: "cap-trnone" }, "Nothing yet") : null))];
     };
     const api = {
       draw(msg = "") {
@@ -576,7 +576,7 @@ export default async function play(root, game) {
         const t0 = Date.now(); ringEl.innerHTML = ringSvg(1);
         ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
       },
-      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "cap-trstamp" + (ok ? "" : " no") }, ok ? "DEAL" : "NO DEAL"); el.append(st); await wait(1600 * PACE); },
+      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "st-stamp cap-trdeal" }, gem(ok ? "Deal" : "No deal", ok ? "fin" : "strip")); el.append(st); await wait(1600 * PACE); },
       close() { clearInterval(ringT); tune(); el.remove(); side0.insertBefore(acts, side0.children[1]); },
     };
     api.draw();
@@ -778,7 +778,7 @@ export default async function play(root, game) {
 
   /* ---------- the full screens (Kevin 2026-12-26: the big tile, things piled round it, a cut jewel for the label).
      evPage = a street or Big that's for sale or costs rent, evEvent = every other square. Look: lib/capstage.js. ---------- */
-  const first = (p) => (p.name === "You" ? "You" : p.name.split(" ")[0]), esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const first = (p) => (p.cpu && TYCOON[p.ty] ? TYCOON[p.ty].short : p.name.split(" ")[0]), esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const DROP = { green: "fin", blue: "old", "": "strip" };
   // who pays whom, with what each of them has left
   function payLine(who, to) {

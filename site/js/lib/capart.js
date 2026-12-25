@@ -393,7 +393,7 @@ function glassSpace(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   if (on) for (const [d, a] of [[13, .1], [9, .2], [5.5, .4], [2.5, 1]]) g += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="7" fill="none" stroke="#ffdf95" stroke-opacity="${a}" stroke-width="${d}"/>`;
   if (can) g += `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="7" fill="rgba(246,220,156,.1)" stroke="#ffdf95" stroke-width="2.5" stroke-dasharray="7 5"/>`;
   const nm = (a, b, t, room, sz = 14.2, more = {}) => fit(a, b, t, room, { s: sz, w: 800, c: WHITE, ...more }), pr = (a, b, t, more = {}) => T(a, b, t, { s: 13.6, w: 800, c: PRICE, ...more }).replace("<text ", '<text class="pr" ');
-  const cost = o && o.pledged ? "PLEDGED" : k === "tax" ? s.sub : big || k === "st" ? money(s.price) : "", red = o && o.pledged ? { c: "#ff8d8d", s: 10.5, ls: ".1em" } : {};
+  const cost = o && o.pledged ? "PLEDGED" : k === "tax" ? s.sub : f ? "" : big || k === "st" ? money(s.price) : "", red = o && o.pledged ? { c: "#ff8d8d", s: 10.5, ls: ".1em" } : {};
   if (k === "corner") {
     const L = wrap(s.name.toUpperCase(), 11), sub = i === 0 ? ["Collect $200K"] : i === 9 ? ["Collect the pot"] : i === 16 ? ["$50K, free floor"] : ["Lawyer up or", "roll a double"];
     L.forEach((l, j) => { g += nm(cx, y + 64 + j * 14.5, l, w - 16, 12.6, { c: GOLD, ls: ".12em" }); });

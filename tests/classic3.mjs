@@ -14,6 +14,8 @@ const errors = [];
 const setup = (ctx) => ctx.addInitScript((speed) => {
   const realNow = performance.now.bind(performance), start = realNow();
   performance.now = () => start + (realNow() - start) * speed;
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (fn) => raf(() => fn(performance.now())); // the same clock, or eased movement runs backwards
   const st = window.setTimeout, si = window.setInterval;
   window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
   window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
@@ -37,7 +39,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "b
   let shot = 0;
   while (Date.now() - t0 < limit) {
     if (await tv.locator(".result").count()) break;
-    if (shots && shot < 2 && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
+    if (shots && shot < +(process.env.SHOTS || 2) && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
     await step();
     const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
@@ -141,6 +143,8 @@ async function phoneTurn(ph, i) {
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
     if (Math.random() < .1 && await pad(".cap-pwallet.can").count()) { await snap("cap-wallet"); return pad(".cap-pwallet.can").click({ timeout: 800 }).catch(() => {}); }
+    // eight people bidding at random never get round the board, so most drop out early and most buy what they land on
+    if (process.env.FAST && Math.random() < .8) { const b = pad(".cap-pbtns .c3p-btn:not([disabled])"), out = b.filter({ hasText: /out/i }); return ((await out.count()) ? out : b).first().click({ timeout: 800 }).catch(() => {}); }
     return clickAny(pad(".cap-pbtns .c3p-btn:not([disabled])"));
   }
   if (await pad(".ws-p").count()) {
