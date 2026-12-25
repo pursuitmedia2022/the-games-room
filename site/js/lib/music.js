@@ -65,6 +65,8 @@ const TRACKS = {
   goosewar: N("goosewar", 58.35, .26), royalchair: N("royalchair", 25.9, .26), "royalchair-b": N("royalchair-b", 25.9, .26), onemightysquare: N("onemightysquare", 34.66633, .26), warcouncil: N("warcouncil", 69.47438, .13),
   // Roulette (Kevin 2026-12-26): the big band song "One More Time" is sung on the start screen, then the bossa nova "Riviera" loops under the game
   onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
+  // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
+  upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -72,7 +74,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
+const SONGS = { "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
