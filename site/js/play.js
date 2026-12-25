@@ -5,8 +5,7 @@ import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
-import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
-import { pieceSvg } from "./lib/chesspieces.js";
+import { boardEl, SPOT } from "./lib/rboard.js";
 import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
@@ -219,7 +218,7 @@ function handle(m) {
       setPref("pid:" + code, m.pid);
       paintMe();
       meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
-      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
+      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`); document.body.style.setProperty("--ink", COLORS[m.slot % COLORS.length].slice(3) - 1);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
     // The TV is back on its menu: back to the "You're in" screen.
@@ -385,7 +384,7 @@ function ask(m) {
       if (!SPOT[id] || !take(v)) { buzz(120); return; }
       buzz(); piles.set(v, piles.get(v) - 1); bets.set(id, (bets.get(id) || 0) + v); placed.push([id, v]); sendLive(); paint();
     };
-    const icon = h("span", { class: "rl-picon" }); icon.innerHTML = DEALER;
+    const icon = h("img", { class: "rl-picon", src: "/brand/roulette/gaston.webp", alt: "" }), face = (v) => h("span", { class: "rl-face", style: { "--v": { 10: 0, 25: 2, 50: 1, 100: 8 }[v] ?? 4 } }, h("i", {}, v));
     const callTxt = h("span", {}, "Place your bets"), clockTxt = h("em", {});
     const fill = h("i", {});
     const bal = h("div", { class: "rl-pbal" });
@@ -405,11 +404,11 @@ function ask(m) {
     const pileEl = (v) => {
       const n = piles.get(v);
       const st = h("span", { class: "st" });
-      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = chipEl(v); c.style.setProperty("--i", i); st.append(c); }
-      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `${v} × ${n}`));
+      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = face(v); c.style.setProperty("--i", i); st.append(c); }
+      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `× ${n}`));
       b.addEventListener("pointerdown", (e) => {
         chip = v; [...tray.children].forEach((x) => { x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-        const ghost = chipEl(v); ghost.classList.add("rl-ghost");
+        const ghost = face(v); ghost.classList.add("rl-ghost");
         drag = { v, ghost, x0: e.clientX, y0: e.clientY, moved: false };
         b.setPointerCapture(e.pointerId);
       });
@@ -448,11 +447,11 @@ function ask(m) {
       if (l <= 10_000) { callTxt.textContent = "Last bets, please!"; fill.parentNode.classList.add("low"); }
     }, () => {});
   } else if (m.kind === "chess") {
-    // Chess: your colour at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
+    // Chess, The King's Feast (css/feast.css): your army at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
     const files = "abcdefgh";
     const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
-    const board = h("div", { class: "ck-board ch-board ch-phone", role: "grid", "aria-label": "Chess board" });
-    const note = h("p", { class: "explain center" }, "Drag a piece to where it goes, or tap it then tap the square.");
+    const board = h("div", { class: `ck-board ch-board ch-phone fe-pb${m.flip ? " flip" : ""}`, role: "grid", "aria-label": "Chess board" });
+    const man = (p) => h("img", { class: "cpiece", src: `/brand/chess/${(p === p.toUpperCase() ? "w" : "b") + p.toUpperCase()}.webp`, alt: "", draggable: "false" });
     let from = null, drag = null;
     const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
     const go = (a, b) => { const hit = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (hit < 0) return false; buzz(); answer(m.id, hit); return true; };
@@ -462,7 +461,7 @@ function ask(m) {
       board.replaceChildren(...order.map((i, k) => {
         const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
         const sq = h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}${i === m.check ? " check" : ""}`,
-          "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)), html: p ? pieceSvg(p) : null },
+          "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) }, p ? man(p) : null,
           k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
           k >= 56 ? h("span", { class: "ck-coord file" }, files[i & 7]) : null);
         return sq;
@@ -501,8 +500,13 @@ function ask(m) {
     };
     board.addEventListener("pointerup", (e) => end(e, true));
     board.addEventListener("pointercancel", (e) => end(e, false));
-    const plate = h("div", { class: "ck-plate" }, h("span", { class: "ck-me" }, ctx.chip()), h("span", { class: "ck-side", html: pieceSvg(m.flip ? "p" : "P") }), h("b", {}, m.q));
-    screen(bar(), h("div", { class: "ck-phone" }, plate, board, note));
+    const checked = m.check >= 0, got = (m.got || []).slice().sort((x, y) => "qrbnp".indexOf(x.toLowerCase()) - "qrbnp".indexOf(y.toLowerCase()));
+    let sure = 0;
+    const quit = h("button", { type: "button", class: "fe-quit", onclick: () => { buzz(); if (sure) { clearTimeout(sure); answer(m.id, "surrender"); return; } quit.textContent = "Sure? Tap again"; sure = setTimeout(() => { sure = 0; quit.textContent = "Surrender"; }, 3000); } }, "Surrender");
+    screen(bar(), h("div", { class: "ck-phone fe-phone" },
+      h("div", { class: "fe-head" }, h("b", {}, checked ? "Check! Save your king" : "Ride out!"), h("span", {}, "Drag a piece, or tap it then its square")),
+      board,
+      h("div", { class: "fe-foot" }, h("div", { class: "fe-took" }, h("span", {}, got.length ? "You’ve taken" : m.flip ? "You lead the blue army" : "You lead the red army"), got.length ? h("div", {}, got.map(man)) : null), quit)));
     paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),

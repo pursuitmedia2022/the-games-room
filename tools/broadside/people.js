@@ -1,7 +1,7 @@
 // The captains: solid poker chips with a face, dressed in 3D. No hands, dot eyes (house rules for every chip character).
 // person(id) is about 2 wide, centred on the chip. userData.pose({ talk: 0..1, brow: -1..1, t }) moves the mouth, brows and dangling bits.
 import * as THREE from "three";
-import { ship } from "./ship.js";
+import { ship } from "./fleet.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 const RB = class { constructor(w, h) { return new RoundedBoxGeometry(w, h, .05, 3, .02); } };
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
