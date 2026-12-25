@@ -1,5 +1,5 @@
 // Timeline: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/timeline.mjs http://127.0.0.1:8787 [shots-dir] [home|lost|quiet|party|shapes|crowd] [phones, 2 to 8]
+// Usage: node tests/timeline.mjs http://127.0.0.1:8787 [shots-dir] [home|lost|quiet|party|shapes|crowd|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { EVENTS, fmtYear } from "../site/js/data/timeline.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -68,7 +68,7 @@ async function group() {
         await ph.waitForFunction((q) => [...document.querySelectorAll(".tl-pad:not(.sent) .tl-card > span:nth-child(2)")].map((e) => e.textContent).join() === q, last, { timeout: 5000 });
         if (got[i] === null) return; const want = orderFor(t.items, got[i]), cards = ph.locator(".tl-card"); if (!i) await shot(ph, `phone-start${round === 1 ? "" : 2}`, 150);
         if (i % 2) { let now = [0, 1, 2, 3]; for (let k = 0; k < 4; k++) if (now[k] !== want[k]) { const a = now[k], b = want[k]; await cards.nth(a).tap(); await cards.nth(b).tap(); const x = now.indexOf(b); now[k] = b; now[x] = a; } }
-        else for (let k = 0; k < 4; k++) { const from = await cards.nth(want[k]).boundingBox(), top = await ph.locator(".tl-cards").boundingBox(), y0 = from.y + 29, y1 = top.y + k * 67 + 29; if (Math.abs(y0 - y1) < 20) continue; await ph.mouse.move(195, y0); await ph.mouse.down(); await ph.mouse.move(195, (y0 + y1) / 2, { steps: 4 }); if (!i && round === 1 && k < 2) await shot(ph, "phone-drag"); await ph.mouse.move(195, y1, { steps: 4 }); await ph.mouse.up(); await ph.waitForTimeout(120); }
+        else for (let k = 0; k < 4; k++) { await ph.waitForFunction(() => [...document.querySelectorAll(".tl-card")].every((e) => !e.getAnimations().length)); const from = await cards.nth(want[k]).boundingBox(), top = await ph.locator(".tl-cards").boundingBox(), y0 = from.y + 29, y1 = top.y + k * 67 + 29; if (Math.abs(y0 - y1) < 20) continue; await ph.mouse.move(195, y0); await ph.mouse.down(); await ph.mouse.move(195, (y0 + y1) / 2, { steps: 4 }); if (!i && round === 1 && k < 2) await shot(ph, "phone-drag"); await ph.mouse.move(195, y1, { steps: 4 }); await ph.mouse.up(); await ph.waitForTimeout(120); }
         const L = await ph.locator(".tl-pull").boundingBox(); if (!i && round === 1) await shot(ph, "phone-ordered", 200);
         if (i % 3) await ph.locator(".tl-pull").tap(); else { await ph.mouse.move(195, L.y + 60); await ph.mouse.down(); await ph.mouse.move(195, L.y + 130, { steps: 4 }); if (!i) await shot(ph, "phone-lever"); await ph.mouse.move(195, L.y + 190, { steps: 4 }); await ph.mouse.up(); }
       })).catch((e) => errors.push(`round ${round}: ${e.message.split("\n").slice(0, 2).join(" ")}`));
@@ -107,8 +107,23 @@ async function crowd() {
     return { n: out.length, some: out.slice(0, 6), small, worst }; });
   check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest couch ${bad.small.toFixed(2)} at ${bad.worst}`); await p.close();
 }
+/** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "53.7", `music: the start screen should sing "53.7", was "${lobby}"`); // the lounge loop is there but silent
+  await p.locator(".lobby-start").click(); await is("48.2 loop", "the game"); await p.locator(".tl-in.ask").waitFor({ timeout: 20000 }); await is("48.2 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7/.test(await on()), "music: leaving should stop the tune");
+  await b.close(); console.log("music checked");
+}
+
 const run = (n) => !only || only === n;
-await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd()].filter(Boolean));
+await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Timeline: all good");

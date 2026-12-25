@@ -3,6 +3,7 @@
 // right and you slip back one. The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after ten rounds, whoever is
 // closest. Solo: the same ten rounds to get home in. The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
+import { musicStart, themeSong } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { gamePlayers, isParty, party, collect } from "../lib/party.js";
@@ -32,12 +33,14 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("time"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = tunnelReady(), ui = shell(root, game);
+  themeSong("backtotoday", "timeline");
   await intro(ui.body, game, {
     rules: ["You’re stuck in 2560 BC on a flying couch, and home is twelve stops away.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
       "Every one in the right place jumps you a stop closer to today. Get none right and you slip back one.", "The last jump, out of 1989, takes a perfect round.",
       "First one home wins. If nobody’s home after ten rounds, the closest wins.", "On your own, you have ten rounds to get home."],
   });
   if (!life.alive) return;
+  musicStart("timeline"); // the Cashier takes over from it at the end
   await loading;
   if (!life.alive) return;
   lookFelt("past");

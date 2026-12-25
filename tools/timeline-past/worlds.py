@@ -4,7 +4,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-GAME = name in ("tunnel", "ride", "tunnelp", "vortex") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
+GAME = name in ("tunnel", "ride", "tunnelp", "vortex", "swirl") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
 G, N = (name, "") if GAME else (name[:-1], name[-1]); cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
@@ -153,6 +153,23 @@ if name == "ride": # straight on, 4 units wide and 5 high, the chip's middle in 
 if name == "vortex": # the same tunnel and light without the line, for the logo (logo/)
     W, H = 1800, 1500; vortex(3, 4.2); ball(at(775, 330, 62), 5.0, mat("#ffe9bd", emit=2.6)); torus(at(775, 330, 61), 5.5, .28, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(775, 330, 60), 6.5, .14, mat("#ff8a5a", emit=3), (pi/2, 0, 0)); P["sun"] = at(775, 330, 62)
     lamps(); camera(CAM, AIM, 34*1600/1800)
+if name == "swirl": # the logo's vortex: the tunnel's colours wound into arms that spiral down into the light. Cut out, nothing behind it
+    W, H = 1600, 1600; bpy.context.scene.render.film_transparent = True; TURN = 1.15
+    def ramp(m, stops, emit, dim=1): # colour by distance from the middle
+        nt = m.node_tree; b = nt.nodes["Principled BSDF"]; g = nt.nodes.new("ShaderNodeNewGeometry"); s = nt.nodes.new("ShaderNodeSeparateXYZ"); c = nt.nodes.new("ShaderNodeCombineXYZ"); l = nt.nodes.new("ShaderNodeVectorMath"); l.operation = "LENGTH"; d = nt.nodes.new("ShaderNodeMath"); d.operation = "DIVIDE"; d.inputs[1].default_value = 10; r = nt.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements
+        while len(e) < len(stops): e.new(.5)
+        for q, (p, k) in zip(e, stops): q.position = p; q.color = (*[v*dim for v in lin(k)], 1)
+        L = nt.links.new; L(g.outputs["Position"], s.inputs[0]); L(s.outputs[0], c.inputs[0]); L(s.outputs[2], c.inputs[2]); L(c.outputs[0], l.inputs[0]); L(l.outputs["Value"], d.inputs[0]); L(d.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs["Base Color"]); L(r.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emit; return m
+    tones = [(0, "#fff0c0"), (.13, "#ffb84a"), (.26, "#f0702a"), (.4, "#e02a6a"), (.58, "#a01a98"), (.78, "#5a14a8"), (1, "#3a0f8a")]; cool = [(p, k) for p, k in zip((0, .1, .2, .3, .42, .6, 1), ("#ffe0a0", "#f0702a", "#e02a6a", "#a01a98", "#7a1ab0", "#4a18b0", "#2c1488"))]
+    def arm(a0, r0, fat, m, back=0, flat=1): # one arm: in along a log spiral, sinking away from us, thinning to a point at its outer end
+        c = bpy.data.curves.new("arm", "CURVE"); c.dimensions = "3D"; c.bevel_depth = 1; c.bevel_resolution = 6; s = c.splines.new("POLY"); n = 150; s.points.add(n)
+        for i in range(n+1): t = i/n; r = r0*math.exp(-2.35*t); a = a0-TURN*2*pi*t; s.points[i].co = (r*cos(a), 9*(1-r/10)**1.4 if r < 10 else 0, r*sin(a), 1); s.points[i].co[1] += back; s.points[i].radius = fat*r*min(1, (t/.3)**.8)
+        c.materials.append(m); return link(bpy.data.objects.new("arm", c))
+    A, B, D = ramp(mat(rough=.35), tones, .85), ramp(mat(rough=.35), cool, .7), ramp(mat(rough=.8), cool, .12, .22); K = 9
+    for k in range(K): a = 2*pi*k/K; arm(a, 10*(1, .93, .97)[k % 3], .105, A); arm(a+pi/K, 9.2*(1, 1.06, .95)[k % 3], .075, B, .25); arm(a+pi/K, 9.4, .24, D, 1.6)
+    for k in range(K*2): arm(2*pi*(k+.25)/(K*2), R.uniform(8.6, 10.6), .014, mat(R.choice(["#ffb84a", "#ff8a5a", "#ff7ad0", "#ffe0a0"]), emit=3), -.35)
+    ball((0, 8.2, 0), 1.25, mat("#ffe9bd", emit=2.6)); torus((0, 7.4, 0), 1.35, .1, mat("#ffb84a", emit=4), (pi/2, 0, 0))
+    lamps(); o = camera((0, -60, 0), (0, 0, 0), 35); o.data.type = "ORTHO"; o.data.ortho_scale = 21.4
 if name == "tunnelp":
     W, H = 780, 1688; vortex(0, 4.4); lamps(); camera((0, -15, 3.8), (0, 0, 3.4), 40)
 if name.startswith("lever"):
