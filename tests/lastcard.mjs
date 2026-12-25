@@ -1,11 +1,12 @@
 // LAST CARD!: solo on the TV against three characters (one hand), then a TV and three phones plus one character
 // (one hand), through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
-// Usage: node tests/lastcard.mjs http://127.0.0.1:8787 [shots-dir]
+// Then the same three phones with no characters, so that a player always wins and gets the winner's film.
+// Usage: node tests/lastcard.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|friends]   (all three without the last word)
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
-const shots = process.argv[3];
+const shots = process.argv[3], only = process.argv[4];
 const SPEED = +(process.env.SPEED || 5);
 const browser = await chromium.launch();
 const errors = [];
@@ -38,7 +39,10 @@ async function run(label, step, limit = 420_000) {
   if (label === "solo") { await tv.locator(".lc-cpick").filter({ hasText: "Don" }).click(); await snap(tv, "tv-lobby"); }
   await tv.getByRole("button", { name: "Start" }).click();
   const t0 = Date.now();
+  const films = [];
   while (Date.now() - t0 < limit) {
+    const film = tv.locator(".film:not(.out)");
+    if (await film.count()) { const which = await film.getAttribute("aria-label"); if (!films.includes(which)) { films.push(which); await tv.waitForTimeout(600); await snap(tv, `${label}-${/intro/.test(which) ? "intro" : "win"}-film`); } await film.locator(".film-skip").click({ timeout: 500 }).catch(() => {}); continue; }
     if (await tv.locator(".cs-btns").count()) break;
     await step(Date.now() - t0);
     const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/ });
@@ -46,13 +50,16 @@ async function run(label, step, limit = 420_000) {
     await tv.waitForTimeout(60);
   }
   const done = await tv.locator(".cs-btns").count();
+  if (!films.some((f) => /intro/.test(f))) errors.push(`${label}: no intro film`);
+  if (label === "friends" && !films.some((f) => /winner/.test(f))) errors.push(`${label}: no winner's film`);
+  console.log(`${label.padEnd(6)} films: ${films.join(", ") || "none"}`);
   console.log(`${label.padEnd(6)} ${done ? "finished" : "DID NOT FINISH"} in ${Math.round((Date.now() - t0) / 1000)}s`);
   if (!done) { errors.push(`${label} did not finish`); await snap(tv, `${label}-stuck`); }
   else await snap(tv, `${label}-end`);
 }
 
 // Solo: play the first glowing card (by keyboard now and then), else draw or keep; pick colours and swap targets.
-await run("solo", async () => {
+if (!only || only === "solo") await run("solo", async () => {
   if (await tv.locator(".lc-slam").count()) await once("slam", tv, "tv-slam", 150);
   if (await tv.locator(".lc-panels.in").count()) await once("panels", tv, "tv-kaboom-panels", 300);
   if (await tv.locator(".lc-flash").count()) await once("flash", tv, "tv-last-card-flash", 200);
@@ -108,11 +115,13 @@ async function phoneTurn(ph, i) {
     else await once("pwait" + i, ph, `phone-${i}-waiting`);
   } catch {}
 }
-await run("party", async () => {
+const everybody = async () => {
   if (await tv.locator(".lc-seat.on").count()) await once("ptv", tv, "tv-party", 200);
   if (await tv.locator(".lc-stand").count()) await once("pres", phones[1], "phone-res", 200);
   await Promise.all(phones.map(phoneTurn));
-});
+};
+if (!only || only === "party") await run("party", everybody);
+if (!only || only === "friends") { await tv.evaluate(() => localStorage.setItem("gamesroom:lc-cpus", "")); await run("friends", everybody); }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
 console.log("LAST CARD! passed solo and with phones.");
