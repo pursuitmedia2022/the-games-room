@@ -8,10 +8,11 @@ def light(loc,to,e,c,z):
     l=bpy.data.lights.new("L","AREA");l.energy=e;l.color=lin(c);l.size=z;o=bpy.data.objects.new("L",l);s.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat("-Z","Y").to_euler()
 w=bpy.data.worlds.new("W");s.world=w;w.use_nodes=True;b=w.node_tree.nodes["Background"];b.inputs[0].default_value=(.75,.85,1,1);b.inputs[1].default_value=.5
 c=bpy.data.cameras.new("C");o=bpy.data.objects.new("C",c);s.collection.objects.link(o);s.camera=o;c.type="ORTHO"
-if what=="hydra":
-    bpy.ops.import_scene.gltf(filepath="/tmp/w/glb/hydra.glb")
+if what.startswith("hydra"):
+    bpy.ops.import_scene.gltf(filepath="/tmp/w/glb/%s.glb"%what)
     light((-7,-14,12),(0,0,1.5),3200,"#fff1dc",7);light((10,-11,2),(0,0,1),800,"#cfe0ff",8);light((5,8,10),(0,0,2),2200,"#ffe2b0",6);light((-9,7,4),(0,0,1),1100,"#ffd0f0",6)
     o.location=(0,-30,1.2);o.rotation_euler=(math.pi/2,0,0);c.ortho_scale=12;R=(1500,1250)
+    if what[-1].isdigit(): o.location=(0,-30,.25);c.ortho_scale=3.6;R=(450,450) # one head on its own, at the same 125 pixels to the unit
 else:
     bpy.ops.mesh.primitive_cube_add(size=2);q=bpy.context.object;m=q.modifiers.new("b","BEVEL");m.width=.2;m.segments=8;bpy.ops.object.shade_smooth()
     M=bpy.data.materials.new("m");M.use_nodes=True;N=M.node_tree.nodes;L=M.node_tree.links;P=N["Principled BSDF"];P.inputs["Roughness"].default_value=.16;P.inputs["Coat Weight"].default_value=1
