@@ -31,6 +31,9 @@ export function director(X) {
   const court = (id, mood, ...a) => face(PICS["c-" + id], MOOD[mood], ...a);
   const chat = (T, i = 0) => (Math.sin(T * 24 + i * 2) > 0 ? "talk" : "calm");
   const shade = (x, y, w, a = .4) => { X.fillStyle = `rgba(10,2,8,${a})`; X.beginPath(); X.ellipse(x, y, w / 2, w * .09, 0, 0, 7); X.fill(); };
+  /** The king, dead on the carpet with the grape in his mouth, and the rest of the grapes round him for as long as he lies there (Kevin 2026-12-25). t = seconds since he landed. */
+  const floored = (t) => { shade(800, 812, 230); face(PICS.king, 3, 800, 735 - (t < .3 ? (.3 - t) * 900 : 0), 190, { turn: -.22 });
+    if (t > .3) [[690, 820], [880, 850], [945, 800], [650, 780], [735, 862], [905, 758]].forEach(([x, y], i) => { const k = clamp((t - .3) / .9); shade(x, y + 13, 26, .3); thing("grape", lerp(800, x, out3(k * 2)), y - Math.abs(Math.sin(k * 9)) * 70 * (1 - k), 26, i * 1.1); }); };
   const thing = (n, x, y, w, turn = 0) => { const i = PICS[n]; X.save(); X.translate(x, y); X.rotate(turn); X.drawImage(i, -w / 2, -w * i.height / i.width / 2, w, w * i.height / i.width); X.restore(); };
   function word(text, x, y, size, T, at, { fill = "#ffe9b0", edge = "#3a0a18", turn = 0, wide = 1440, from = 1.8 } = {}) {
     const t = T - at; if (t < 0) return; const k = lerp(from, 1, spring(t / .22));
@@ -55,10 +58,10 @@ export function director(X) {
       plate("table"); });
       if (T > 4.5 && T < 6.6) spot(800, 470, 420, .55 * bad); flash(T - 6.62, .14); }],
     // the band plays, and everybody has a look
-    [7.3, (T, t) => { cam(800, lerp(640, 430, ease((T - 8.3) / 2.2)), lerp(1.75, 1, ease((T - 8.3) / 2.2)), () => { plate("hall"); shade(800, 812, 230); face(PICS.king, 3, 800, 735 - (t < .3 ? (.3 - t) * 900 : 0), 190, { turn: -.22 });
+    [7.3, (T, t) => { cam(800, lerp(640, 430, ease((T - 8.3) / 2.2)), lerp(1.75, 1, ease((T - 8.3) / 2.2)), () => { plate("hall"); floored(t);
       IDS.forEach((id, i) => { const k = spring((T - 8.62 - i * B / 2) / .3), L = i % 2 ? 1 : -1, n = Math.floor(i / 2), x = 800 + L * [250, 430, 600, 740][n], y = [700, 560, 710, 555][n]; if (T > 8.62 + i * B / 2) court(id, "shock", x, lerp(H + 200, y, k), 175, { turn: -L * .1 }); }); }); }],
     // "The king is dead! Oh no! The king is dead! Hooray!"
-    [10.62, (T) => { const joy = T > 13.84, sad = T > 12.05 && T < 12.62; X.save(); if (joy) shake(T - 13.86, 12); cam(800, 455, 1.04 + (joy ? .03 * beat(T) : 0), () => { plate("hall"); shade(800, 812, 230); face(PICS.king, 3, 800, 735, 190, { turn: -.22 });
+    [10.62, (T) => { const joy = T > 13.84, sad = T > 12.05 && T < 12.62; X.save(); if (joy) shake(T - 13.86, 12); cam(800, 455, 1.04 + (joy ? .03 * beat(T) : 0), () => { plate("hall"); floored(9);
       IDS.forEach((id, i) => { const L = i % 2 ? 1 : -1, n = Math.floor(i / 2), x = 800 + L * [250, 430, 600, 740][n], y = [700, 560, 710, 555][n], hop = joy ? Math.abs(Math.sin((T - 13.84) * 9 + i)) * 110 : 0; court(id, joy ? "talk" : sad ? "shock" : T > 12.7 ? (Math.sin(T * 9 + i * 3) > .2 ? "calm" : "cross") : "shock", x, y - hop + (sad ? 14 : 0), 175, { turn: (joy ? Math.sin(T * 14 + i) * .2 : -L * .06) }); }); if (!joy) spot(800, 720, 330, T < 12.7 ? .72 : .5); });
       confetti(T - 13.84); X.restore(); if (!joy) { word("The king is dead!", 800, 250, 170, T, 10.86); if (sad || (T > 12.05 && T < 12.7)) word("Oh no!", 800, 430, 130, T, 12.1, { fill: "#cfe0ff" }); } else word("Hooray!", 800, 260, 250, T, 13.86, { fill: "#ffd257" }); flash(T - 13.84); }],
     // "Now there's an empty throne"

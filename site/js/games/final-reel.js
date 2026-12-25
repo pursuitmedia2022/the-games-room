@@ -12,6 +12,7 @@ import { recordScore } from "../lib/util.js";
 import { fx, play as sound, soundOn as globalSound, payoutSound } from "../lib/fx.js";
 import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
+import { themeSong, musicStart } from "../lib/music.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
@@ -95,6 +96,10 @@ export default function play(root, game) {
   // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
   // takes the full screen for a full reel and the win.
   function hubTalk(who, text, sub, ms = 4800) { if (text) say(who, text, { sub, ms, cls: "cc-board" }); }
+  // Kevin 2026-12-25: "In a World" on the start screen, then "Studio Tour" quietly under the whole game
+  let music = () => {};
+  const startSong = () => { music(); music = soundOn() ? themeSong("inaworld", "finalreel") : () => {}; };
+  const gameMusic = () => { if (!soundOn()) { music(); music = () => {}; } else music = musicStart("finalreel"); };
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
 
   const el = document.createElement("div");
@@ -606,13 +611,14 @@ export default function play(root, game) {
     if (players.length === 1) players.push(cpuPlayer(players));
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
-    saveGame();
+    saveGame(); gameMusic();
     curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.
     const live = new Set(online().map((o) => o.pid));
     for (const p of G.players) p.remote = !p.cpu && live.has(p.id);
+    gameMusic();
     if (UI.q && !UI.q.done) renderQuestion();
     else if (UI.q && UI.q.done) { const Q = UI.q; Q.done = false; renderQuestion(); answer(Q.picked); }
     else renderBoard();
@@ -642,7 +648,7 @@ export default function play(root, game) {
     else if (a === "opt") {
       const key = t.getAttribute("data-k"), v = t.getAttribute("data-v");
       S.opts[key] = key === "timer" ? +v : key === "sound" ? v === "1" : v;
-      lsSet(LS_SETUP, S); renderSetup(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
+      lsSet(LS_SETUP, S); renderSetup(); if (key === "sound" && !G) startSong(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
     }
     else if (a === "start") startGame();
     else if (a === "resume") resume();
@@ -658,7 +664,7 @@ export default function play(root, game) {
         opts: { ...G.opts } };
       startGame();
     }
-    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = defaultSetup(); renderSetup(); focusFirst('[data-a="start"]'); }
+    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = defaultSetup(); renderSetup(); startSong(); focusFirst('[data-a="start"]'); }
   }
   function visibleFocusables() {
     let r = el;
@@ -725,5 +731,6 @@ export default function play(root, game) {
   /* ---------- open ---------- */
   UI.setup = defaultSetup();
   renderSetup();
+  startSong();
   focusFirst(G ? '[data-a="resume"]' : '[data-a="start"]');
 }
