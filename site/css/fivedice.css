@@ -11,6 +11,8 @@ body.ingame[data-felt="lk-saloon"]:has(#fw) .hud .pill + .pill { display: none; 
 .fw-off { display: none; }
 .fw-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: var(--fw-ink); text-align: left; font: 700 19px/1.3 "Open Sans", sans-serif; }
 .fw-stage > * { position: absolute; }
+/* round the films on screens that aren't 16:9 */
+body[data-felt="lk-saloon"] > .film { background: #3a1c0c; }
 .fw-room { left: -215px; top: -180px; width: 2030px; height: 1260px; background: url(/brand/five-dice/saloon.webp) center / 100% 100%; }
 .fw-room::after { content: ""; position: absolute; inset: 0 -2px; background: linear-gradient(90deg, #140903, transparent 7%, transparent 93%, #140903), linear-gradient(rgba(12,5,2,.9) 14%, rgba(12,5,2,.35) 20%, transparent 25%); }
 .fw-lamp { left: -60px; top: 320px; width: 240px; height: 240px; background: radial-gradient(closest-side, rgba(255,190,90,.34), transparent); mix-blend-mode: screen; animation: fw-lamp 3.1s ease-in-out infinite; } .fw-lamp.two { left: 960px; top: 300px; width: 190px; height: 190px; animation: fw-lamp 2.3s -1s ease-in-out infinite; }
