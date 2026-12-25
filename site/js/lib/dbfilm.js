@@ -6,14 +6,14 @@
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, B = .476, IN = .446, at = (n) => IN + n * B; // at(n) = when beat n falls
-const FACE = "Berkshire Swash", DIR = "/brand/double-bill/film/", GAME = "/brand/double-bill/", PICS = {}; let loading = null;
+const FACE = "Sansita One", DIR = "/brand/double-bill/film/", GAME = "/brand/double-bill/", PICS = {}; let loading = null;
 const pic = (n, src) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 
 export const JUNGLE_FILM = {
   label: "Double Bill intro film", song: "geraldsgold", length: 31.1, video: DIR + "intro.mp4", busy: at(33),
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...["jungle", "swamp", "map", "leaves", "stonea", "stoneb", "hat"].map((n) => pic(n, `${DIR}${n}.webp`)),
-    ...["whole", "brokenl", "midl", "gerald", "geraldopen", "kernel"].map((n) => pic(n, `${GAME}${n}.webp`)), pic("logo", "/brand/games/double-bill.svg"),
+    ...["whole", "brokenl", "midl", "gerald", "geraldopen", "kernel"].map((n) => pic(n, `${GAME}${n}.webp`)), pic("logo", "/brand/games/double-bill.webp"),
     Promise.resolve(document.fonts?.load(`100px "${FACE}"`)).then(() => true, () => true)])
     .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }, () => { loading = null; return false; })),
   make: async (ctx, players) => director(ctx, await castOf(players), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
@@ -41,16 +41,18 @@ export function director(X, stars, hero) {
   const flash = (t, len = .25) => { if (t >= 0 && t < len) { X.fillStyle = `rgba(255,240,205,${.9 * (1 - t / len) ** 2})`; X.fillRect(0, 0, W, H); } };
   const dim = (a, c = "6,30,24") => { if (a > 0) { X.fillStyle = `rgba(${c},${a})`; X.fillRect(0, 0, W, H); } };
 
-  function word(text, x, y, size, T, from, { to = 1e9, wide = 1440, turn = 0 } = {}) {
+  // lettering like the logo's: capitals with a big first letter, leaning and climbing to the right, yellow to orange red, thick brown sides
+  function word(text, x, y, size, T, from, { to = 1e9, wide = 1330, turn = -.055 } = {}) {
     const t = T - from, out = clamp((to - T) / .14); if (t < 0 || out <= 0) return;
-    const k = lerp(1.35, 1, easeOut(t / .24));
-    X.save(); X.globalAlpha = clamp(t / .1) * out; X.translate(x, y); if (turn) X.rotate(turn); X.scale(k, k);
-    X.font = `${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "alphabetic"; X.lineJoin = "round";
-    const len = X.measureText(text).width; if (len > wide) X.scale(wide / len, wide / len);
-    X.strokeStyle = "rgba(22,14,4,.72)"; X.lineWidth = size * .17; X.strokeText(text, 0, size * .03);
-    X.fillStyle = "#8a4a12"; X.fillText(text, 0, size * .055);
-    const g = X.createLinearGradient(0, -size * .74, 0, size * .12); g.addColorStop(0, "#fffdf0"); g.addColorStop(.5, "#ffe9a8"); g.addColorStop(1, "#ffb63c");
-    X.fillStyle = g; X.fillText(text, 0, 0); X.restore();
+    const k = lerp(1.35, 1, easeOut(t / .24)), big = `${size * 1.16}px "${FACE}"`, small = `${size * .9}px "${FACE}"`, bits = []; let len = 0;
+    X.save(); X.textAlign = "left"; X.textBaseline = "alphabetic"; X.lineJoin = "round";
+    text.toUpperCase().split(" ").forEach((w, i) => { if (i) len += size * .3; for (const [f, s] of [[big, w[0]], [small, w.slice(1)]]) { X.font = f; bits.push([f, s, len]); len += X.measureText(s).width + size * .02; } });
+    const all = (dx, dy, how) => { for (const [f, s, at] of bits) { X.font = f; X[how](s, at - len / 2 + dx, dy); } }, fit = Math.min(1, wide / len);
+    X.globalAlpha = clamp(t / .1) * out; X.translate(x, y); X.rotate(turn); X.scale(k * fit, k * fit); X.transform(1, 0, -.1, 1, 0, 0);
+    X.strokeStyle = "#2a1208"; X.lineWidth = size * .15; for (let i = 6; i >= 0; i--) all(size * .014 * i, size * .02 * i, "strokeText");
+    X.fillStyle = "#6b2a10"; for (let i = 4; i > 0; i--) all(size * .011 * i, size * .015 * i, "fillText");
+    const g = X.createLinearGradient(0, -size * .82, 0, size * .02); g.addColorStop(0, "#ffee3a"); g.addColorStop(.4, "#ffc021"); g.addColorStop(1, "#f4431c");
+    X.fillStyle = g; all(0, 0, "fillText"); X.restore();
   }
 
   /* ---------- people and things ---------- */
@@ -103,7 +105,7 @@ export function director(X, stars, hero) {
     X.restore(); motes(T, 26);
     if (still || (T >= BACK && T < BACK + .2)) { const u = spring((T - LOST - .1) / .34) * (1 - easeIn((T - BACK) / .2)), r = spring((T - FLIP) / .5); dim(.35 * clamp(u)); if (u > 0) map(800, 370, 560 * u, { turn: Math.PI * (1 - clamp(r, 0, 1.2)) }); }
     const n = stars[hero].name || "Somebody"; word(`${n} has the map`, 800, 190, 116, T, WALK + .1, { to: LOST - .05, wide: 1300 });
-    word("Upside down", 800, 850, 128, T, LOST + .3, { to: BACK - .02 }); word("Other way!", 800, 190, 140, T, BACK + .04, { turn: -.03 });
+    word("Upside down", 800, 850, 128, T, LOST + .3, { to: BACK - .02 }); word("Other way!", 800, 190, 140, T, BACK + .04, { turn: -.08 });
     flash(T - WALK, .22);
   }
 
@@ -125,7 +127,7 @@ export function director(X, stars, hero) {
       const lift = n ? 0 : up * 330, scared = T > RISE ? Math.sin(T * 60 + n) * 4 : 0; stand(i, x + scared, TOP + (n ? 10 : 12 + dip), d, { up: high + lift, turn: j ? Math.sin(j * Math.PI) * .25 : 0, sq, a: n || !up ? .3 : 0 });
     });
     X.restore(); motes(T, 20, "210,255,200");
-    word("Mind the stepping stones", 800, 190, 108, T, SWAMP + .1, { to: HAT - .02 }); word("That one has a hat", 800, 190, 124, T, HAT + .16, { to: RISE - .02 }); word("Gerald!", 520, 250, 190, T, RISE + .04, { turn: -.05 });
+    word("Mind the stepping stones", 800, 190, 108, T, SWAMP + .1, { to: HAT - .02 }); word("That one has a hat", 800, 190, 124, T, HAT + .16, { to: RISE - .02 }); word("Gerald!", 520, 250, 190, T, RISE + .04, { turn: -.1 });
     flash(t, .2);
   }
 
@@ -148,7 +150,7 @@ export function director(X, stars, hero) {
     [left, right].forEach((g, side) => g.map((i, n) => [i, n]).sort((a, b) => SPOT[a[1]][1] - SPOT[b[1]][1]).forEach(([i, n]) => { const [x, foot] = SPOT[n], c = Math.floor((T - IN) / B), look = T > CHOOSE ? (c % 2 ? .2 : -.2) : 0; stand(i, side ? 1600 - x : x, foot, 142, { up: hop(T, 18, n % 2 ? .5 : 0), turn: look + sway(T, .04, n * .5) }); })); X.restore();
     if (u > 0) { dim(.45 * clamp(u)); const z = ease((T - at(40)) / .8), k = lerp(640, 1120, z), w = k * PICS.map.width / PICS.map.height; map(800 - (.775 - .5) * w * z, lerp(1200, 400, u) + (.5 - .46) * k * z, k, { fork: clamp((T - at(41)) / (B * 1.4)), turn: -.02 * (1 - z) }); }
     word("Two bridges...", 800, 850, 124, T, BRIDGES + .1, { to: at(41) - .02 }); word("The map doesn’t say which", 800, 850, 108, T, at(41), { to: CHOOSE - .02 });
-    word("One will hold", 800, 330, 128, T, CHOOSE, { to: at(45) - .02 }); word("One won’t", 800, 330, 150, T, at(45), { turn: -.03 }); flash(t, .2);
+    word("One will hold", 800, 330, 128, T, CHOOSE, { to: at(45) - .02 }); word("One won’t", 800, 330, 150, T, at(45), { turn: -.08 }); flash(t, .2);
   }
   function run(T) {
     const t = T - RUN, fall = T - SNAP; X.save(); shake(t, 10); shake(fall, 26); gorge(800, lerp(450, 400, ease(t / 3)), 1.01 + ease(t / 3) * .1, fall > 0); rays(T, .2);
@@ -158,7 +160,7 @@ export function director(X, stars, hero) {
       if (!side && fall > .12 + n * .05) { const v = fall - .12 - n * .05; chip(i, x + zig + (740 - x) * v * .5, y - d * .5 - 130 * v + 760 * v * v, d, { turn: v * 6 * (n % 2 ? 1 : -1) }); return; }
       stand(i, x + zig + wob, y, d, { up: !side && fall > 0 ? 0 : Math.abs(Math.sin((T * 2.6 + n * .37) * Math.PI)) * d * .32, turn: Math.sin((T * 2.6 + n * .37) * Math.PI) * .12 });
     })); X.restore();
-    word("Run!", 800, 330, 220, T, RUN, { to: at(49) - .02 }); word("First one there keeps it", 800, 850, 112, T, at(49), { to: SNAP - .04 }); word("Wrong bridge!", 800, 850, 136, T, SNAP + .1, { turn: -.03 }); flash(t, .2);
+    word("Run!", 800, 330, 220, T, RUN, { to: at(49) - .02 }); word("First one there keeps it", 800, 850, 112, T, at(49), { to: SNAP - .04 }); word("Wrong bridge!", 800, 850, 136, T, SNAP + .1, { turn: -.08 }); flash(t, .2);
   }
   function jaws(T) {
     const t = T - JAWS, k = ease(t / 1.9); X.save(); gorge(800, 690, lerp(2, 2.25, k)); X.restore(); dim(.12, "0,40,50");
