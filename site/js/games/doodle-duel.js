@@ -174,7 +174,7 @@ async function playersDraw(ui, players, life) {
             q.score += pts; artist.score += tens(base / 2);
             say(q, `got it! +${pts}`, "good");
             if (got.size === 1) talk("first", { name: q.name }, { delay: 900 });
-            fx.resetStreak(); fx.right();
+            fx.resetStreak(); fx.right({ quick: true }); // the others are still guessing
             phoneTell(pid, { t: "dd", step: "got", word: shown(word), pts, score: q.score });
             P.room.to(artist.id, { t: "dd", step: "fb", text: `${q.name} got it!` }, false);
             ladder.show(players);
@@ -207,7 +207,7 @@ async function playersDraw(ui, players, life) {
     const winners = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([pid, pts]) => note(guessers.find((x) => x.id === pid), `+${pts}`, "good"));
     if (got.size) winners.push(note(artist, `+${got.size * tens(base / 2)}`, "good artist", "the artist"));
     side.replaceChildren(h("div", { class: "dd-reveal" }, h("div", { class: "dd-was" }, got.size ? "Who got it…" : "Nobody got it!"), h("ol", { class: "dd-notes" }, winners)));
-    if (!got.size) { fx.wrong(); talk("nobody", { word: shown(word) }, { delay: 1300 }); }
+    if (!got.size) { fx.wrong({ lost: guessers, nobody: true }); talk("nobody", { word: shown(word) }, { delay: 1300 }); }
     else if (got.size >= guessers.length && guessers.length > 1) talk("all", { artist: artist.name }, { delay: 900 });
     ladder.show(players, line);
     await nextOrAuto(stage, players, r + 1 < order.length ? "Next artist" : "Final scores", 8000);

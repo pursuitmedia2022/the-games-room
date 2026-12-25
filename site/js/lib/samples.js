@@ -9,6 +9,8 @@ export const VOL = {
   right: .83, jackpot: .7, register: 1, fireworks: 1, bulbs: .77, horn: .5, harp: .6, neon: .6, choir: .7, applause: .7, perfect: .85,
   // wrong answers
   buzzer: .8, wrong: .6, foghorn: .75, glass: .7, trapdoor: .8, power: .8, klaxon: .45, splat: .7, boing: .6, wax: 1, lights: 1, film: 1, awww: .6, timeup: .8,
+  // the big right and wrong moments (moments.js)
+  "m-rocket": .9, "m-strike": .9, "m-dunk": .9, "m-vault": .85, "m-smash": 1, "m-piano": 1, "m-wreck": 1, "m-pie": .8, "m-kaboom": 1, "m-flush": .9, "m-glug": .9,
   // menus, lobbies, timers and endings
   hover: .13, click: .3, dealt: .25, curtain: .22, finale: .87, coins: .3, join: .4, start: .5, climb: .25, clock: .35,
   // phones

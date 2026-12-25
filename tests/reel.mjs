@@ -31,13 +31,13 @@ const end = Date.now() + 40_000;
 while (Date.now() < end) {
   if (await page.locator(".fr-win").count()) break;
   const dir = page.locator(".fr-dir");
-  if (await dir.count()) { if (shots && !shotDir) { await page.screenshot({ path: `${shots}/reel-dir.png` }); shotDir = true; } await dir.first().click().catch(() => {}); continue; }
+  if (await dir.count()) { if (shots && !shotDir) { await page.screenshot({ path: `${shots}/reel-dir.png` }); shotDir = true; } await dir.first().click({ timeout: 1500 }).catch(() => {}); continue; }
   const roll = page.locator("#fr-roll");
-  if (await roll.count()) { await roll.click().catch(() => {}); await page.waitForTimeout(150); continue; }
+  if (await roll.count()) { await roll.click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150); continue; }
   const ans = page.locator(".fr-q:not(.fr-done):not(.fr-cpu) .fr-ans");
-  if (await ans.count()) { if (shots && !shotQ) { await page.screenshot({ path: `${shots}/reel-question.png` }); shotQ = true; } await ans.nth(Math.floor(Math.random() * 4)).click().catch(() => {}); answered++; continue; }
+  if (await ans.count()) { if (shots && !shotQ) { await page.screenshot({ path: `${shots}/reel-question.png` }); shotQ = true; } await ans.nth(Math.floor(Math.random() * 4)).click({ timeout: 1500 }).catch(() => {}); answered++; continue; }
   const nx = page.locator("#fr-next");
-  if (await nx.count()) { await nx.click().catch(() => {}); continue; }
+  if (await nx.count()) { await nx.click({ timeout: 1500 }).catch(() => {}); continue; }
   await page.waitForTimeout(100);
 }
 console.log("answered", answered);
@@ -65,10 +65,10 @@ while (Date.now() < end2 && !won) {
     // prefer a piece space
     const labels = await dir.allTextContents();
     const k = labels.findIndex((t) => /piece/.test(t));
-    await dir.nth(k >= 0 ? k : 0).click().catch(() => {}); continue;
+    await dir.nth(k >= 0 ? k : 0).click({ timeout: 1500 }).catch(() => {}); continue;
   }
   const roll = page.locator("#fr-roll");
-  if (await roll.count()) { await roll.click().catch(() => {}); await page.waitForTimeout(150); continue; }
+  if (await roll.count()) { await roll.click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150); continue; }
   const ans = page.locator(".fr-q:not(.fr-done):not(.fr-cpu) .fr-ans");
   if (await ans.count()) {
     // answer right using the saved question
@@ -77,7 +77,7 @@ while (Date.now() < end2 && !won) {
     continue;
   }
   const nx = page.locator("#fr-next");
-  if (await nx.count()) { await nx.click().catch(() => {}); continue; }
+  if (await nx.count()) { await nx.click({ timeout: 1500 }).catch(() => {}); continue; }
   await page.waitForTimeout(100);
 }
 if (won) { await page.waitForTimeout(800); if (shots) await page.screenshot({ path: `${shots}/reel-win.png` }); }
