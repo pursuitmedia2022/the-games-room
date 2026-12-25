@@ -31,14 +31,14 @@ const ball = (c, x, y, r) => { const q = c.createRadialGradient(x - r * .35, y -
 function rays(c, x, y, t, a) { c.save(); c.translate(x, y); c.rotate(t * .12); const q = c.createRadialGradient(0, 0, 40, 0, 0, 900); q.addColorStop(0, `rgba(255,226,140,${.75 * a})`); q.addColorStop(1, "rgba(255,210,110,0)"); c.fillStyle = q; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); const b = i / 14 * 6.283; c.lineTo(Math.cos(b) * 1000, Math.sin(b) * 1000); c.lineTo(Math.cos(b + .2) * 1000, Math.sin(b + .2) * 1000); c.fill(); } c.restore(); }
 
 /* ---------- the captains, without their ships ---------- */
-/** Head and shoulders. (x, y) = the middle of the face, r = its radius. hat: false, or how far it has come off (0 = on). */
+/** The chip with its hat. (x, y) = the middle of the face, r = its radius. hat: false, or how far it has come off (0 = on). */
 function head(c, T, id, x, y, r, { m = 0, rot = 0, sx = 1, sy = 1, hat = 0, left = false } = {}) {
   const P = T.pics(id), B = ART.crew[id].bare, H = ART.crew[id].hat; if (!T.ready(P.bare)) return; const k = r / B.r;
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(left ? -sx : sx, sy); c.drawImage(P.bare, m * B.w, 0, B.w, B.h, -B.ax * k, -B.ay * k, B.w * k, B.h * k);
   if (hat === 0 && T.ready(P.hat)) { const q = r / H.r, up = id === "wigglesworth" ? .55 : .74; c.drawImage(P.hat, -H.ax * q, -up * r - H.ay * q, H.w * q, H.h * q); }
   c.restore();
 }
-/** Up to the chest in the sea, which is cut off at y = W with foam round it. */
+/** Bobbing in the sea (no body, just the chip), which is cut off at y = W with foam round it. */
 const W = 838;
 function wade(c, T, id, x, y, r, o, t) { c.save(); c.beginPath(); c.rect(-200, -400, 2000, W + 400); c.clip(); head(c, T, id, x, y, r, o); c.restore(); T.foamy(c, x, W, r * 1.7, t + x); }
 /** A hat on its own, spinning through the air. */
@@ -92,18 +92,18 @@ export const OPEN = 4.5, SWING = 8.4;
 /** When each loser is slapped, and how long it all takes. One loser gets a second one from the other side. */
 export const slaps = (n) => (n === 1 ? [[0, SWING, 1], [0, SWING + 1.25, -1]] : Array.from({ length: n }, (_, i) => [i, SWING + i * (n > 4 ? .52 : .8), 1])), lootMs = (n) => (slaps(n).at(-1)[1] + 2) * 1000;
 export function loot(T, id, losers) {
-  const n = losers.length, hits = slaps(n), r = n < 3 ? 140 : n < 5 ? 108 : 84, at = (i) => (n === 1 ? 1020 : 620 + i * 860 / (n - 1)), y0 = () => W - r * 1.3;
+  const n = losers.length, hits = slaps(n), r = n < 3 ? 140 : n < 5 ? 108 : 84, at = (i) => (n === 1 ? 1020 : 620 + i * 860 / (n - 1)), y0 = () => W - r * .86;
   return (c, t) => {
     if (t < SWING - .7) {
       near(c, T, t, 1.04); const rattle = t > OPEN - 1.1 && t < OPEN && Math.floor(t / .08) % 3, step = t < OPEN ? rattle || 0 : 4 + (t - OPEN) / .5 * 8, up = back((t - OPEN - .3) / .7), x = 1010, y = 742, k = .96;
       if (t > OPEN) rays(c, x - 14, y - 250, t, clamp((t - OPEN) / .5)); isle(c, T, x, y, k, step);
       if (t > OPEN + .3) { const A = ART.prop.isle; c.save(); c.beginPath(); c.rect(0, 0, 1600, y + (A.my - A.ay + 6) * k); c.clip(); glove(c, T, "limp", t * 9, x + (A.mx - A.ax) * k, y + (A.my - A.ay) * k + 150 - 205 * up, 1.05, false, .08 * Math.sin(t * 5)); c.restore(); }
-      const j = t > OPEN ? -Math.abs(Math.sin(t * 7)) * 26 * clamp(1 - (t - OPEN - 1.6)) : 0; wade(c, T, id, 300 - 700 * (1 - out(t / .5)), 640 + j, 150, { m: (t > .4 && t < 2.8) || (t > OPEN + .2 && t < OPEN + 2.6) ? laugh(t) : 0, rot: .05 * Math.sin(t * 2.4) }, t);
+      const j = t > OPEN ? -Math.abs(Math.sin(t * 7)) * 26 * clamp(1 - (t - OPEN - 1.6)) : 0; wade(c, T, id, 300 - 700 * (1 - out(t / .5)), 708 + j, 150, { m: (t > .4 && t < 2.8) || (t > OPEN + .2 && t < OPEN + 2.6) ? laugh(t) : 0, rot: .05 * Math.sin(t * 2.4) }, t);
       return;
     }
     const last = hits.findIndex(([, s]) => t < s + .32), [, s, dir] = hits[last < 0 ? hits.length - 1 : last], jolt = hits.reduce((v, [, q]) => { const a = t - q; return a > 0 && a < .35 ? v + (1 - a / .35) * 13 * Math.sin(a * 75) : v; }, 0);
     c.save(); c.translate(jolt, jolt * .5); near(c, T, t, 1.04);
-    wade(c, T, id, 230, n > 2 ? 672 : 640, n > 2 ? 126 : 150, { m: laugh(t), rot: .07 * Math.sin(t * 6) }, t);
+    wade(c, T, id, 230, n > 2 ? 730 : 708, n > 2 ? 126 : 150, { m: laugh(t), rot: .07 * Math.sin(t * 6) }, t);
     losers.forEach((b, i) => { const mine = hits.filter(([q]) => q === i), done = mine.filter(([, q]) => t >= q), x = at(i), y = y0(i); let rot = .03 * Math.sin(t * 9 + i), sx = 1, sy = 1, dx = 0, m = 0;
       if (done.length) { const [, q, d] = done.at(-1), a = t - q, w = Math.exp(-a * 3.2); rot += d * .75 * w * Math.cos(a * 15); sx = 1 - .3 * Math.exp(-a * 7); sy = 1 + .16 * Math.exp(-a * 7); dx = d * 90 * w * Math.cos(a * 9); m = a < .7 ? 3 : 1; } else m = 1; // worried
       wade(c, T, b, x + dx, y, r, { m, rot, sx, sy, hat: done.length ? 1 : 0 }, t);
