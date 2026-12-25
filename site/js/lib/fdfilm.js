@@ -43,7 +43,7 @@ function kit(X, stars) {
   const wall = (n) => X.drawImage(PICS[n], 0, 0, W, H);
   const saloon = () => X.drawImage(PICS.saloon, -215, -180, 2030, 1260);
   /** The Sheriff: 0 smug, 1 screaming, 2 furious, 3 overjoyed. x, y = the middle of the chip. tache: he has his moustache on. */
-  const sheriff = (mood, x, y, d, o = {}) => at(x, y, () => { const k = d / 418; X.drawImage(PICS[`sheriff${mood}`], -245 * k, -386 * k, 490 * k, 605 * k); if (o.tache) put("tache", 0, -14 * k, 400 * k); }, o);
+  const sheriff = (mood, x, y, d, o = {}) => at(x, y, () => { const k = d / 550; X.drawImage(PICS[`sheriff${mood}`], -405 * k, -561 * k, 810 * k, 850 * k); if (o.tache) put("tache", 0, 92 * k, 520 * k); }, o);
   const glow = (x, y, r, c = "255,206,120", a = 0.8) => { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.fillRect(x - r, y - r, r * 2, r * 2); };
   const rays = (x, y, T, a = 0.14, n = 14) => { X.fillStyle = `rgba(255,226,150,${a})`; for (let i = 0; i < n; i++) { const b = i / n * 2 * PI + T * 0.3; X.beginPath(); X.moveTo(x, y); X.lineTo(x + cos(b) * 1900, y + sin(b) * 1900); X.lineTo(x + cos(b + PI / n) * 1900, y + sin(b + PI / n) * 1900); X.fill(); } };
   // Smokum has no readable digits, so anything with a number in it is Open Sans
@@ -89,14 +89,14 @@ export function intro(X, stars) {
     const pull = clamp((T - 7.0) / 0.55), gone = T - 7.55, near = ease((T - 3.8) / 3); camera(lerp(800, 640, near), lerp(450, 440, near), lerp(1.02, 1.2, near)); wall("bed");
     const up = ease((T - 4.3) / 1.5), lean = ease((T - 6.2) / 0.7), off = easeIn((T - 7.7) / 0.7); X.save(); X.globalCompositeOperation = "screen"; glow(930, 300, 420, "88,128,214", 0.6 * up * (1 - off)); X.restore(); X.save(); X.beginPath(); X.moveTo(610, -100); X.lineTo(1190, -100); X.lineTo(1190, 610); X.lineTo(880, 590); X.lineTo(690, 520); X.lineTo(610, 380); X.clip(); X.globalAlpha = 0.8; at(lerp(1010, 830, lean) + off * 700, lerp(760, 330, up), () => X.drawImage(thief, -330, -280, 660, 558), { turn: -0.12 * lean + sin(T * 3) * 0.015 }); X.restore();
     if (T > 7.72 && T < 8.5) dust(1000 + (T - 7.7) * 400, 560, 60, 0.35, 4);
-    const snore = sin(T * 2.6), x = 487, y = 478; if (gone < 0) at(x + pull * 46, y - snore * 3 - pull * 10, () => put("tache", 0, 0, 236 * (1 + pull * 0.55), { sy: 1 + snore * 0.07 - pull * 0.2 }), { turn: -0.3 + sin(T * 40) * 0.03 * pull });
-    else at(lerp(533, 1250, easeOut(gone / 0.55)), lerp(468, 330, easeOut(gone / 0.4)), () => put("tache", 0, 0, 260), { turn: -0.3 + gone * 9 });
+    const snore = sin(T * 2.6), x = 484, y = 562; if (gone < 0) at(x + pull * 46, y - snore * 3 - pull * 10, () => put("tache", 0, 0, 212 * (1 + pull * 0.55), { sy: 1 + snore * 0.07 - pull * 0.2 }), { turn: -0.3 + sin(T * 40) * 0.03 * pull });
+    else at(lerp(530, 1250, easeOut(gone / 0.55)), lerp(552, 330, easeOut(gone / 0.4)), () => put("tache", 0, 0, 260), { turn: -0.3 + gone * 9 });
     for (let i = 0; i < 3; i++) { const u = (T * 0.32 + i / 3) % 1; X.globalAlpha = sin(u * PI) * 0.85; k.letters(X, 40 + u * 46); X.fillStyle = "#cfe0ff"; X.fillText("Z", 590 + u * 150 + sin(u * 9 + i) * 14, 330 - u * 190); } X.globalAlpha = 1;
     flat("Midnight, in the town of Dusty Gulch", 800, 820, 72, T, 0.5, 3.75); flat("Somebody stole the finest thing\nin the whole West", 800, 790, 72, T, 4.0, 7.45);
   }
   function mirror(T) { // 8.6 to 11.5: good morning, Sheriff
     const s = T - 9.75, cry = s > 0; camera(800, lerp(420, 380, easeOut(s / 0.2)), cry ? 1.22 : 1.03 + (T - 8.6) * 0.02); if (cry) shake(s % 0.44, 13); wall("mirror"); X.save(); X.beginPath(); X.ellipse(796, 328, 291, 291, 0, 0, 7); X.clip();
-    if (cry) sheriff(1, 796, 400, 440 + sin(s * 46) * 9, { sy: 1.03 + sin(s * 38) * 0.03 }); else sheriff(0, 796, lerp(760, 405, easeOut((T - 8.6) / 0.35)), 400, { turn: sin(T * 4.4) * 0.09 }); X.fillStyle = "rgba(255,240,214,.07)"; X.beginPath(); X.moveTo(560, 0); X.lineTo(690, 0); X.lineTo(560, 700); X.lineTo(430, 700); X.fill();
+    if (cry) sheriff(1, 796, 405, 390 + sin(s * 46) * 9, { sy: 1.03 + sin(s * 38) * 0.03 }); else sheriff(0, 796, lerp(760, 420, easeOut((T - 8.6) / 0.35)), 360, { turn: sin(T * 4.4) * 0.09 }); X.fillStyle = "rgba(255,240,214,.07)"; X.beginPath(); X.moveTo(560, 0); X.lineTo(690, 0); X.lineTo(560, 700); X.lineTo(430, 700); X.fill();
     const c = s - 0.75; if (c > 0) { X.strokeStyle = "rgba(255,250,240,.9)"; X.lineWidth = 3; for (let i = 0; i < 9; i++) { const a = i * 0.7 + noise(i), l = 300 * easeOut(c / 0.12); let x = 930, y = 190; X.beginPath(); X.moveTo(x, y); for (let j = 1; j < 5; j++) X.lineTo(x + cos(a + (noise(i * 5 + j) - 0.5) * 0.5) * l * j / 4, y + sin(a + (noise(i * 5 + j) - 0.5) * 0.5) * l * j / 4); X.stroke(); } } X.restore();
     flat("MY MOUSTACHE!", 800, 780, 170, T, 9.8, 11.5, { turn: sin(T * 50) * 0.01 });
   }
@@ -105,12 +105,12 @@ export function intro(X, stars) {
     all.forEach((i, n) => { const t = T - 11.75 - n * 0.27; if (t < 0) return; last = Math.min(last, t); const z = lerp(2.4, 1, easeIn(t / 0.12)); X.globalAlpha = clamp(t / 0.06); poster(i, 212 + (n % 4) * 160, 170 + (n > 3) * 186, 146, { sum: 2, turn: TILT[n] + exp(-t * 7) * sin(t * 34) * 0.06, sx: z, sy: z }); X.globalAlpha = 1; });
     all.forEach((i, n) => { const x = 150 + n * 118, hop = yell > 0 ? exp(-((yell * 1.2) % 1.3) * 4) * 46 : abs(sin(T * 5 + n)) * 6; shadow(x, 838, 50); chip(i, x, 775 - hop, 116, { turn: yell > 0 ? 0.13 : (n % 2 ? 0.1 : -0.1) + sin(T * 3 + n) * 0.03 }); });
     if (yell > 0) { shake(yell, 14); shadow(1330, 836, 150 * clamp(yell * 5)); const talk = (yell > 0.1 && yell < 1.25) || (yell > 1.4 && yell < 2.2); sheriff(2, 1330, lerp(1300, 660, spring(yell / 0.3)) - (talk ? abs(sin(T * 11)) * 24 : 0), 330, { turn: sin(T * 7) * 0.04 }); }
-    flat("By noon, everybody was a suspect", 800, 640, 74, T, 11.65, 14.1); flat("YOU’RE ALL WANTED!", 800, 600, 130, T, 14.3, 15.5); flat("$2 EACH!", 800, 600, 170, T, 15.6, 16.5, { fill: "#ffcf5a" });
+    flat("By noon, everybody was a suspect", 800, 640, 74, T, 11.65, 14.1); flat("YOU’RE ALL WANTED!", 560, 610, 112, T, 14.3, 15.5); flat("$2 EACH!", 560, 610, 170, T, 15.6, 16.5, { fill: "#ffcf5a" });
   }
   function insulted(T) { // 16.5 to the song: two dollars?!
     const line = T < 18.15 ? 0 : T < 19.9 ? 1 : T < 22.6 ? 2 : 3, t = T - [16.5, 18.15, 19.9, 22.6][line]; X.save();
     if (line === 0) { camera(800, 480, 1.04 + t * 0.02); saloon(); X.fillStyle = "rgba(24,9,2,.3)"; X.fillRect(-300, -300, 2300, 1600); all.forEach((i, n) => { const back = n % 2, x = 170 + n * 180, y = back ? 480 : 640; chip(i, x, y - abs(sin(T * 9 + n * 1.7)) * 30 + (1 - spring((t - n * 0.03) / 0.25)) * 300, back ? 190 : 220, { turn: sin(T * 13 + n) * 0.09 }); }); }
-    else if (line === 3) { camera(800, 450, 1.05); shake(t, 22); saloon(); X.fillStyle = "rgba(90,14,4,.4)"; X.fillRect(-300, -300, 2300, 1600); rays(800, 430, T, 0.1); sheriff(2, 800, 480, lerp(300, 520, spring(t / 0.25)) + (t < 1.45 ? abs(sin(T * 12)) * 26 : 0), { turn: sin(T * 9) * 0.03 }); }
+    else if (line === 3) { camera(800, 450, 1.05); shake(t, 22); saloon(); X.fillStyle = "rgba(90,14,4,.4)"; X.fillRect(-300, -300, 2300, 1600); rays(800, 430, T, 0.1); sheriff(2, 800, 520, lerp(260, 430, spring(t / 0.25)) + (t < 1.45 ? abs(sin(T * 12)) * 26 : 0), { turn: sin(T * 9) * 0.03 }); }
     else { camera(800, 450, 1.35); saloon(); X.fillStyle = "rgba(24,9,2,.42)"; X.fillRect(-300, -300, 2300, 1600); const who = all[line % all.length], others = all.filter((i) => i !== who);
       if (line === 2) others.slice(0, 6).forEach((i, n) => { const u = T - 20.9 - n * 0.16, left = n % 2 === 0; if (u > 0) chip(i, 800 + (left ? -1 : 1) * (230 + Math.floor(n / 2) * 105), 640 + (1 - spring(u / 0.25)) * 260 - abs(sin(T * 9 + n)) * 26, 130, { turn: (left ? 1 : -1) * 0.12 }); });
       chip(who, 800, 470 - abs(sin(T * (line === 2 ? 10 : 7))) * 24, lerp(180, 330, spring(t / 0.25)), { turn: sin(T * 6) * 0.08 }); }
@@ -140,7 +140,7 @@ export function intro(X, stars) {
     flat("NOW WE’RE TALKING!", 800, 838, 88, T, S + 13.1, S + 14.95, { fill: "#ffcf5a" }); }
   function slam(T, s, from, who, two) { // "Wanted! Wanted!"
     const t = s - from; X.save(); camera(800, 450, 1.1); wall("street"); X.restore(); X.fillStyle = "rgba(70,18,4,.55)"; X.fillRect(0, 0, W, H); rays(800, 450, T, 0.13); shake(t, 20); const z = lerp(2.2, 1, easeIn(t / 0.13));
-    if (who === "sheriff") sheriff(2, 800, 420, 440, { sx: z, sy: z, turn: sin(T * 10) * 0.05 }); else poster(who, 800, 390, 500, { sum: two ? 212 : 97, turn: two ? 0.06 : -0.06, sx: z, sy: z }); flat("WANTED!", 800, 790, 190, T, S + from + 0.05, S + from + 1.4, { fill: two ? "#ffcf5a" : "#fff3da", turn: two ? 0.02 : -0.02 }); }
+    if (who === "sheriff") sheriff(2, 800, 462, 390, { sx: z, sy: z, turn: sin(T * 10) * 0.05 }); else poster(who, 800, 390, 500, { sum: two ? 212 : 97, turn: two ? 0.06 : -0.06, sx: z, sy: z }); flat("WANTED!", 800, 790, 190, T, S + from + 0.05, S + from + 1.4, { fill: two ? "#ffcf5a" : "#fff3da", turn: two ? 0.02 : -0.02 }); }
   function hail(T, s) { // "let the five dice roll"
     const t = s - 17.15; camera(660, 480, 1.18); saloon(); all.forEach((i, n) => { const x = 130 + n * 152; chip(i, x, 560 - abs(sin(s * PI * 2 + n * 0.8)) * 60, 140, { turn: sin(T * 6 + n) * 0.12 }); }); X.save(); X.beginPath(); X.ellipse(430, 830, 690, 250, 0, 0, 7); X.clip(); saloon(); X.restore(); table(T, s, 17.15, 6); flat("FIVE SIXES!", 800, 130, 150, T, S + 18.35, S + 19.05, { fill: "#ffcf5a" }); }
   function culprit(T, s) { // "there's a price upon my soul"
@@ -169,7 +169,7 @@ export function ride(X, stars, winners, top) {
     flat("On the horse that did it", 800, 820, 84, T, 6.4, 7.65); }
   function outrage(T) { // 7.7 to 10.4: the Sheriff works it out
     const t = T - 7.7, big = T > 9.0; camera(800, 450, big ? 1.12 : 1); shake(T - 9.05, 20); saloon(); X.fillStyle = "rgba(60,16,4,.38)"; X.fillRect(-300, -300, 2300, 1600); town.slice(0, 7).forEach((i, n, l) => { const left = n < l.length / 2, x = left ? 190 + n * 128 : 1410 - (l.length - 1 - n) * 128; chip(i, x, 690 - abs(sin(T * 7 + n)) * 24, 140, { turn: left ? 0.16 : -0.16 }); });
-    sheriff(1, 800, 500, (big ? 480 : 400) + sin(T * 40) * 6, { turn: sin(T * 9) * 0.05 }); flat("THE HORSE!", 800, 120, 150, T, 7.8, 8.95); flat("IT WAS THE HORSE!", 800, 120, 170, T, 9.05, 10.38, { fill: "#ffcf5a" }); }
+    sheriff(1, 800, 600, (big ? 385 : 330) + sin(T * 40) * 6, { turn: sin(T * 9) * 0.05 }); flat("THE HORSE!", 800, 120, 150, T, 7.8, 8.95); flat("IT WAS THE HORSE!", 800, 120, 170, T, 9.05, 10.38, { fill: "#ffcf5a" }); }
   /** The desert going by. */
   const desert = (t, sky = 60, y = -60) => { const w = 2380, h = 1020, x = -((t * sky) % 700); X.drawImage(PICS.desert, x - 40, y, w, h); X.fillStyle = "rgba(255,206,130,.4)"; for (let i = 0; i < 16; i++) { const v = 1500 + noise(i) * 900, px = ((noise(i * 3) * 2200 - t * v) % 2200 + 2200) % 2200 - 300; X.fillRect(px, 690 + noise(i * 7) * 200, 90 + noise(i) * 190, 4); } };
   function flight(T) { // 10.4 to 14.2: hooves
@@ -190,7 +190,7 @@ export function ride(X, stars, winners, top) {
   function reunion(T) { // the moustache comes home by itself
     const t = T - C - 7.2, on = T > LAND, l = T - LAND; X.save(); camera(800, 470, lerp(1.03, 1.1, ease(l / 2))); if (on) shake(l, 10); wall("street"); X.fillStyle = "rgba(255,120,30,.2)"; X.fillRect(0, 0, W, H); if (on) { rays(800, 520, T, 0.16); }
     town.slice(0, 7).forEach((i, n, a) => { const left = n < a.length / 2, x = left ? 190 + n * 122 : 1410 - (a.length - 1 - n) * 122; shadow(x, 800, 56); chip(i, x, 735 - (on ? abs(sin(T * 8 + n)) * 56 : 0), 136, { turn: on ? sin(T * 8 + n) * 0.12 : left ? 0.1 : -0.1 }); }); shadow(800, 806, 190); const hop = on ? abs(sin(l * 6)) * 22 : 0, bump = on ? exp(-l * 7) * 0.16 : 0;
-    if (on) sheriff(3, 800, 590 - hop, 410, { tache: true, turn: sin(l * 4.5) * 0.07, sy: 1 - bump, sx: 1 + bump }); else { sheriff(2, 800, 590, 410, { turn: sin(T * 5) * 0.03 }); const v = clamp(t / 0.78); at(lerp(1500, 800, v), lerp(-160, 576, v * v) - sin(v * PI) * 60, () => put("tache", 0, 0, 392), { turn: (1 - v) * 9 }); } X.restore();
-    say("Oh, moustache!", 800, 150, 130, T, LAND + 0.4, LAND + 1.75); say("I missed you so much!", 800, 150, 130, T, LAND + 1.85, 1e9, { fill: "#ffcf5a" }); }
+    if (on) sheriff(3, 800, 612 - hop, 356, { tache: true, turn: sin(l * 4.5) * 0.07, sy: 1 - bump, sx: 1 + bump }); else { sheriff(2, 800, 612, 356, { turn: sin(T * 5) * 0.03 }); const v = clamp(t / 0.78); at(lerp(1500, 800, v), lerp(-160, 671, v * v) - sin(v * PI) * 60, () => put("tache", 0, 0, 337), { turn: (1 - v) * 9 }); } X.restore();
+    say("Oh, moustache!", 800, 118, 130, T, LAND + 0.4, LAND + 1.75); say("I missed you so much!", 800, 118, 130, T, LAND + 1.85, 1e9, { fill: "#ffcf5a" }); }
   return k.reel([[0, mostWanted], [4.25, atTheDoor], [7.7, outrage], [10.4, flight], [14.2, heap], [17.3, chase], [C, sunset], [C + 7.2, reunion]], C + 12.6);
 }
