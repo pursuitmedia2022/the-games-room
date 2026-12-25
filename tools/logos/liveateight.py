@@ -38,16 +38,27 @@ def telly():
 <g clip-path="url(#lb-m)"><rect x="106" y="78" width="350" height="222" fill="url(#lb-s)"/>{rays}<rect class="scan" x="106" y="78" width="350" height="26" fill="#fff" opacity=".08"/></g>
 <circle cx="502" cy="118" r="24" fill="url(#lb-k)" stroke="#8a5a14" stroke-width="3"/><path d="M502 102 v16" stroke="#5a3608" stroke-width="5" stroke-linecap="round"/><circle cx="502" cy="180" r="24" fill="url(#lb-k)" stroke="#8a5a14" stroke-width="3"/><path d="M502 180 l12 -10" stroke="#5a3608" stroke-width="5" stroke-linecap="round"/>
 <g class="rec">{rr(472, 242, 60, 34, 17, fill="#e8193c")}<path d="{L}" fill="#fff"/></g><g transform="rotate(-4 281 190)">{big(a, "#fff", w=11, dy=4)}{big(e, "url(#lb-g)", w=15)}</g>''')
-def clock():
-    a, _, _ = text("right", "LIVE", 150, 48, 172, .01, maxw=262); e, _, _ = text("right", "AT", 150, 128, 300, .01, maxw=180); x, y1, y2 = 452, 104, 244
+def bounds(d):
+    """left, top, right, bottom of a path"""
+    from fontTools.pens.boundsPen import BoundsPen
+    from fontTools.svgLib.path import parse_path
+    b = BoundsPen(None); parse_path(d, b); return b.bounds
+def clock(font="spart9"):
+    """Kevin's pick (2026-12-25): "move the 8 closer to the writing on the left. Maybe get a better font and remove the shadow from the writing and 8 as well." """
+    top, bot, rows = 22, 338, []  # the 8 is this tall, and the two words fill the same height less a little
+    for word, y in (("LIVE", 166), ("AT", 306)):
+        d, w, z = text(font, word, 160, 0, 0, .005); l, t, r, b = bounds(d); k = 112 / (b - t); rows.append((d, k, l, r, b, y))
+    wide = max((r - l) * k for _, k, l, r, _, _ in rows); gap, eight = 11, 202
+    left = (W - wide - gap - eight) / 2; right = left + wide; x, y1, y2 = right + gap + eight / 2, top + 84, bot - 101
+    words = "".join(f'<path d="{d}" transform="translate({fmt(right - r * k)} {fmt(y - b * k)}) scale({k:.4f})"/>' for d, k, l, r, b, y in rows)
     dots = lambda r, n, c, w: "".join(f'<circle cx="{fmt(x + r * math.sin(i * 2 * math.pi / n))}" cy="{fmt(y1 - r * math.cos(i * 2 * math.pi / n))}" r="{w}" fill="{c}"/>' for i in range(n))
-    defs = lin("lc-g", GOLDY, 0, 20, 0, 340, True) + lin("lc-w", [(0, "#ffffff", None), (1, "#ffd3ea", None)], 0, 60, 0, 310, True) + '<radialGradient id="lc-l" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".4" stop-color="#3b3fd0"/><stop offset="1" stop-color="#120a3c"/></radialGradient>' + shadow("lc-s", 8, 7, .55)
-    css = BULB + ".min { transform-box: view-box; transform-origin: 452px 104px; animation: mn 6s cubic-bezier(.5,0,.3,1) infinite; } @keyframes mn { 0% { transform: rotate(-360deg); } 30%, 100% { transform: rotate(0deg); } }\n.air { animation: air 1.4s steps(1) infinite; } @keyframes air { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .4; } }"
-    ring = [(x + 78 * math.cos(t), y1 + 78 * math.sin(t)) for t in (math.radians(140 + i * 26) for i in range(11))] + [(x + 92 * math.cos(t), y2 + 92 * math.sin(t)) for t in (math.radians(-40 + i * 21.7) for i in range(13))]
-    return svg(T, defs, css, f'''<g filter="url(#lc-s)"><circle cx="{x}" cy="{y1}" r="92" fill="#160a44"/><circle cx="{x}" cy="{y2}" r="107" fill="#160a44"/><circle cx="{x}" cy="{y1}" r="86" fill="url(#lc-g)"/><circle cx="{x}" cy="{y2}" r="101" fill="url(#lc-g)"/></g>
-<circle cx="{x}" cy="{y1}" r="56" fill="#fff8ea" stroke="#160a44" stroke-width="7"/>{dots(43, 12, "#4a2cb0", 3.4)}<path d="M{x} {y1} L{fmt(x + 27 * math.sin(math.radians(240)))} {fmt(y1 - 27 * math.cos(math.radians(240)))}" stroke="#e8193c" stroke-width="9" stroke-linecap="round"/><g class="min"><path d="M{x} {y1} V{y1 - 40}" stroke="#160a44" stroke-width="7" stroke-linecap="round"/></g><circle cx="{x}" cy="{y1}" r="7" fill="#160a44"/>
-<circle cx="{x}" cy="{y2}" r="64" fill="url(#lc-l)" stroke="#160a44" stroke-width="8"/><circle cx="{x}" cy="{y2}" r="40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5"/><circle class="air" cx="{x}" cy="{y2}" r="21" fill="#ff2f4f" stroke="#fff" stroke-width="4"/><ellipse cx="{x - 26}" cy="{y2 - 32}" rx="15" ry="9" fill="#fff" opacity=".7" transform="rotate(-38 {x - 26} {y2 - 32})"/>{bulbs(ring, 5.6)}
-<g filter="url(#lc-s)">{big(a, "url(#lc-w)", w=15)}{big(e, "url(#lc-w)", w=15)}</g>''')
+    defs = lin("lc-g", GOLDY, 0, 20, 0, 340, True) + '<radialGradient id="lc-l" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".4" stop-color="#3b3fd0"/><stop offset="1" stop-color="#120a3c"/></radialGradient>'
+    css = BULB.replace(" filter: drop-shadow(0 0 4px #ffc65c);", "") + ".min { transform-box: view-box; transform-origin: %spx %spx; animation: mn 6s cubic-bezier(.5,0,.3,1) infinite; } @keyframes mn { 0%% { transform: rotate(-360deg); } 30%%, 100%% { transform: rotate(0deg); } }\n.air { animation: air 1.4s steps(1) infinite; } @keyframes air { 0%%, 60%% { opacity: 1; } 61%%, 100%% { opacity: .4; } }" % (fmt(x), fmt(y1))
+    ring = [(x + 71 * math.cos(t), y1 + 71 * math.sin(t)) for t in (math.radians(140 + i * 26) for i in range(11))] + [(x + 84 * math.cos(t), y2 + 84 * math.sin(t)) for t in (math.radians(-40 + i * 21.7) for i in range(13))]
+    h = math.radians(240); X = fmt(x)
+    return svg(T, defs, css, f'''<g fill="#fff">{words}</g><g fill="url(#lc-g)"><circle cx="{X}" cy="{y1}" r="84"/><circle cx="{X}" cy="{y2}" r="101"/></g>
+<circle cx="{X}" cy="{y1}" r="56" fill="#fff8ea" stroke="#160a44" stroke-width="6"/>{dots(43, 12, "#4a2cb0", 3.4)}<path d="M{X} {y1} L{fmt(x + 27 * math.sin(h))} {fmt(y1 - 27 * math.cos(h))}" stroke="#e8193c" stroke-width="9" stroke-linecap="round"/><g class="min"><path d="M{X} {y1} V{y1 - 40}" stroke="#160a44" stroke-width="7" stroke-linecap="round"/></g><circle cx="{X}" cy="{y1}" r="7" fill="#160a44"/>
+<circle cx="{X}" cy="{y2}" r="65" fill="url(#lc-l)" stroke="#160a44" stroke-width="6"/><circle cx="{X}" cy="{y2}" r="40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5"/><circle class="air" cx="{X}" cy="{y2}" r="21" fill="#ff2f4f" stroke="#fff" stroke-width="4"/><ellipse cx="{fmt(x - 26)}" cy="{y2 - 32}" rx="15" ry="9" fill="#fff" opacity=".7" transform="rotate(-38 {fmt(x - 26)} {y2 - 32})"/>{bulbs(ring, 5.6)}''')
 def trapdoor():
     a, _, _ = text("titan", "LIVE AT", 92, 320, 122, .02, "middle"); size = 138; cx = 320 - measure("titan", "EIGHT", size, .02) / 2; y = 262; cols = ["#ff5a5f", "#ffc233", "#35d07f", "#3f8cff", "#ff5fb0"]; out = ""; tx = 0
     for i, ch in enumerate("EIGHT"):
@@ -64,4 +75,5 @@ def trapdoor():
 {door("dl", lx)}{door("dr", rx - 60)}<g>{out}</g><g clip-path="url(#ld-c)">{fall}</g>''')
 if __name__ == "__main__":
     os.makedirs(sys.argv[1], exist_ok=True)
+    open(f"{sys.argv[1]}/one-take.svg", "w").write(clock())  # the game's logo: site/brand/games/one-take.svg
     for n, f in (("a-sign", sign), ("b-telly", telly), ("c-clock", clock), ("d-trapdoor", trapdoor)): open(f"{sys.argv[1]}/{n}.svg", "w").write(f())

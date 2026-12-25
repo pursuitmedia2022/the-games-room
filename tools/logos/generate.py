@@ -30,7 +30,7 @@ FILES = {
     "bs9": ("big-shoulders-display", "big-shoulders-display-latin-900-normal.woff"),
     "right": ("righteous", "righteous-latin-400-normal.woff"),
     "titan": ("titan-one", "titan-one-latin-400-normal.woff"),
-    "lime": ("limelight", "limelight-latin-400-normal.woff"),
+    "spart9": ("league-spartan", "league-spartan-latin-900-normal.woff"),
     "shrik": ("shrikhand", "shrikhand-latin-400-normal.woff"),
 }
 FONTS = Fonts()
@@ -137,34 +137,7 @@ def final_reel():
 <g filter="url(#{g}-glow)">{stars_svg}</g>'''
     return svg("Final Reel", defs, css, body)
 
-# 2. One Take: chrome action-movie italic with a red swoosh that slashes in, plus a chrome glint.
-@logo
-def one_take():
-    g = "ot"
-    d, w, sz = text("anton", "ONE TAKE", 128, 320, 222, track=0.02, anchor="middle", skew=-14, maxw=540)
-    chrome = [(0, "#ffffff", None), (.38, "#e4e9f0", None), (.5, "#8a93a3", None), (.52, "#3a3f4a", None), (.7, "#9aa3b2", None), (1, "#f4f6fa", None)]
-    defs = lin(f"{g}-chrome", chrome, 0, 120, 0, 226, True) + shadow(f"{g}-sh", 6, 5, .8) + \
-        lin(f"{g}-red", [(0, "#ff2d2d", .2), (.1, "#ff2d2d", None), (.75, "#ff5a36", None), (1, "#ffb03d", .3)], 0, 0, 1, 0) + \
-        glow(f"{g}-rg", 5, "#ff3b30", 2) + \
-        lin(f"{g}-glint", [(0, "#fff", 0), (.5, "#fff", 1), (1, "#fff", 0)], 0, 0, 1, 0) + \
-        f'<clipPath id="{g}-clip"><path d="{d}"/></clipPath>'
-    x0 = 320 - w / 2
-    swoosh = f"M{fmt(x0-10)},258 C{fmt(x0+120)},240 {fmt(x0+w*0.6)},238 {fmt(x0+w+28)},230 L{fmt(x0+w+20)},246 C{fmt(x0+w*0.6)},254 {fmt(x0+140)},262 {fmt(x0-10)},272 Z"
-    css = """
-.sw { animation: sw 5s cubic-bezier(.2,.9,.2,1) infinite; }
-@keyframes sw { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 14%,88% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
-.gl { animation: gl 5s ease-in-out infinite; }
-@keyframes gl { 0%,18% { transform: translateX(-200px) skewX(-25deg); } 48%,100% { transform: translateX(760px) skewX(-25deg); } }
-.spark { animation: sp 5s ease-out infinite; opacity: 0; }
-@keyframes sp { 12% { opacity: 0; transform: scale(.2); } 16% { opacity: 1; transform: scale(1.2) rotate(30deg); } 26%,100% { opacity: 0; transform: scale(.4) rotate(60deg); } }
-"""
-    speed = "".join(f'<rect x="{x}" y="{y}" width="{l}" height="3" rx="1.5" fill="#fff" opacity="{o}"/>' for x, y, l, o in [(40, 150, 70, .25), (24, 176, 90, .18), (52, 202, 56, .22)])
-    body = f'''{speed}
-<g filter="url(#{g}-sh)"><path d="{d}" fill="url(#{g}-chrome)" stroke="#11141a" stroke-width="2.5" paint-order="stroke"/></g>
-<g clip-path="url(#{g}-clip)"><rect class="gl" x="0" y="100" width="60" height="140" fill="url(#{g}-glint)" opacity=".9"/></g>
-<g filter="url(#{g}-rg)"><path class="sw" d="{swoosh}" fill="url(#{g}-red)"/></g>
-<g class="spark">{star(x0 + w + 20, 240, 16, fill="#fff")}</g>'''
-    return svg("One Take", defs, css, body)
+# 2. Live at Eight (was One Take): liveateight.py
 
 # 3. Picture This: neon tube lettering, pink and ice blue, with a buzzing flicker.
 @logo

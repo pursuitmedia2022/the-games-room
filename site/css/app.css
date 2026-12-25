@@ -507,6 +507,7 @@ body.home main { padding-bottom: 28px; }
 .curtain.showing .show { opacity: 1; transform: none; }
 .curtain.opening .show { opacity: 0; transform: scale(1.05); transition-duration: .25s; }
 .curtain .show img.curtain-logo { width: min(560px, 70vw); height: auto; filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
+.curtain .show img.curtain-logo[src*="one-take"] { filter: none; } /* Live at Eight: no shadow (Kevin 2026-12-25) */
 .curtain .show .cat-badge { font-size: clamp(1.4rem, 3.4vw, 3rem); padding-right: 1.4em; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
 .curtain .show .curtain-sub { font-size: clamp(1.1rem, 2vw, 1.7rem); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #f6e7c2; text-shadow: 0 2px 12px rgba(0,0,0,.9); }
 
