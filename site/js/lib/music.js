@@ -22,6 +22,8 @@ const TRACKS = {
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
+  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen and its chorus again at the end; "Tiptoe" loops under the game
+  ratfamily: N("ratfamily", 48.43093, .26), ratchorus: N("ratchorus", 29.88803, .26), insidejob: N("tiptoe", 59.97805, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
