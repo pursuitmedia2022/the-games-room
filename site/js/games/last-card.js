@@ -14,7 +14,6 @@ import { CAST } from "../lib/chipcast.js";
 import "../lib/spcast.js";
 import { CHARS as IJ } from "../lib/ijcast.js";
 import { CHARS as BP } from "../lib/bpcast.js";
-import { BANKER } from "../lib/capbanker.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
 import { musicStart, themeSong } from "../lib/music.js";
@@ -28,10 +27,11 @@ let filmShown = false; // the intro film plays once each time the app is opened
 for (const c of CAST) SV[c.id] = c.svg;
 for (const c of IJ) SV[c.id] = c.svg;
 for (const c of BP) SV[c.id] = c.svg;
-SV.smug = BANKER;
+// The Baron, the villain of the two films (tools/last-card/smug.sh). His collar may stick out past the box.
+SV.smug = `<svg viewBox="155 240 890 1015" overflow="visible" aria-hidden="true"><image href="/brand/last-card/baron.webp" x="90" y="245" width="1020" height="1010"/></svg>`;
 // The characters at the table and how they play.
 export const CPUS = {
-  smug: { name: "The Smug One", from: "Capitalism", fav: null, think: 1300, forget: 0.08, catch: 0.75, style: "hoard" },
+  smug: { name: "The Baron", from: "The Last Cape", fav: null, think: 1300, forget: 0.08, catch: 0.75, style: "hoard" },
   don: { name: "The Don", from: "Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
   diva: { name: "The Diva", from: "Sound Check", fav: "boom", think: 1500, forget: 0.15, catch: 0.5, style: "diva" },
   nikki: { name: "Neon Nikki", from: "Spectrum", think: 700, forget: 0, catch: 0.9, style: "fast" },
