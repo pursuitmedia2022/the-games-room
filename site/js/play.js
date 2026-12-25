@@ -237,6 +237,7 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
+    case "ijcrew": dispatchEvent(new CustomEvent("ijcrew", { detail: m.taken })); break; // Inside Job: somebody else has taken a character
     case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.

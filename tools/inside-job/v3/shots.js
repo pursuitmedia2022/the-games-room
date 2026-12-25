@@ -1,6 +1,7 @@
 // Every still in the Inside Job redesign concepts: scene.html?s=<name>. meta = where names and lines go, in pixels.
 import { THREE, V, rng, mt, mob, CREW } from "./mob.js";
 import { vault, dinner, suds, lineup, street, car, cheese, gold, cash, flare } from "./sets.js";
+import { mansion, DON } from "./mansion.js";
 import { beam } from "./stage.js";
 import { faces, card } from "./cards.js";
 const FIN = ["linguine", "dolly", "nonna", "tiny", "vinnie", "norman", "bernie", "fingers"];
@@ -13,7 +14,12 @@ const put = (s, o, p, r = [0, 0, 0]) => { o.position.set(...p); o.rotation.set(.
 const votes = async (s, v, h = .92) => { const T = await faces(); for (const [id, k] of Object.entries(v)) { const w = s.who[id]; if (!w) continue; put(s, card(T, k, h, .4), [w.x, w.top + h * .56, w.z - .1], [-.05, -Math.sign(w.x) * .08, (w.x * 1.3 % 1) * .06]); } };
 const V8 = { linguine: "Y", nonna: "Y", tiny: "N", dolly: "Y", vinnie: "Y", bernie: "N", fingers: "Y", norman: "N" };
 const face = (id, set, { d = 5.2, dx = 0, dy = .1, o = {} } = {}) => { const w = set.who[id], c = set.cam; c.position.set(w.x + dx, w.y + .5, w.z + d); c.lookAt(w.x + dx, w.y + dy, w.z); c.updateMatrixWorld(); return set; };
+/** the Don in his big chair in the middle */
+export const don = (s, q = {}) => { const o = mob("don", q), k = .98; o.scale.setScalar(k); o.position.set(DON.p[0], DON.p[1] + 1.02 * k + (q.dy || 0), DON.p[2]); s.S.add(o); return s; };
 export const SHOTS = {
+  async man1() { const s = don(seat(mansion({ b: 2, e: 2 }), { vinnie: { talk: .5 }, dolly: { brow: 1 }, norman: { brow: 1 } }), { talk: .4, brow: -.5 }); return s; },
+  async man2() { const s = don(seat(mansion({ b: 3, e: 4 }), {}), { brow: -1 }); return s; },
+  async donface() { const s = mansion({ e: 0 }); don(s, { talk: 0 }); s.cam.position.set(0, 3.6, 8.2); s.cam.lookAt(0, 3.35, 0); s.cam.updateMatrixWorld(); return s; },
   // the vault
   async vote1() { const s = seat(vault({ b: 2, e: 2, cam: { fov: 33, at: [0, 3.35, -2] } }), { vinnie: { talk: .5 }, dolly: { brow: 1 } }); await votes(s, V8); return s; },
   async play1() { const s = seat(vault({ b: 2, e: 3 }), { linguine: { talk: .7, brow: -1 }, nonna: { talk: .3 }, tiny: { brow: 1 }, dolly: { talk: .8 }, vinnie: { brow: 1 }, norman: { talk: .5, brow: 1.5 } }), T = await faces(); put(s, card(T, "E", 2.7, .45), [0, 2.75, 4.2], [-.06, .16, -.05]); flare(s.S, [0, 2.75, 3.6], 3.3, 0x3f8cff, .55); s.point(0x3f8cff, 60, [0, 3, 5.4], 9); return s; },
