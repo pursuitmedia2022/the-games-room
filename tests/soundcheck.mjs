@@ -15,6 +15,8 @@ const fast = (ctx) => ctx.addInitScript((k) => {
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
+// the Phantom's intro film: it comes up after Start, and Skip goes straight to the first act
+const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, name + "-film", 4200); await p.locator(".film-skip").click(); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }); };
 const state = (p) => p.evaluate(() => ({ q: document.querySelector(".op-in .question, .op-clues li")?.textContent, who: !!document.querySelector(".op-clues"), live: !!document.querySelector("button.op-ans:not(:disabled)"), o: [...document.querySelectorAll(".op-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".op-ans.correct"),
   big: document.querySelector(".op-big")?.textContent || "", kick: document.querySelector(".op-k")?.textContent || "", title: !!document.querySelector(".op-in.title"), bow: !!document.querySelector(".op-in.bow"), over: !!document.querySelector(".result"),
   lit: document.querySelectorAll(".op-boxes .op-flame:not(.out)").length, ghosts: document.querySelectorAll(".op-seat.ghost").length, spill: [...document.querySelectorAll(".op-in")].some((e) => e.scrollHeight > e.clientHeight + 2) }));
@@ -22,7 +24,7 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".op-in .ques
 /** Solo: gets the questions numbered in `miss` wrong. */
 async function solo(name, miss, wantOver, wantScore) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, name);
   let last = "", asked = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
@@ -48,7 +50,7 @@ async function group(name, size, plan) {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(nm); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); phones.push(ph);
   }
-  await tv.goto(`${base}/?nowelcome#/sound-check`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/sound-check`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, name);
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), ghost: /haunt/.test(document.querySelector(".pk-meta")?.textContent || ""), seats: [...document.querySelectorAll(".oq-haunt .oq-seat:not(.hit)")].map((b) => +/(\d) candles/.exec(b.getAttribute("aria-label"))[1]), page: document.querySelector(".oq-page")?.textContent || "" }));
   let asked = 0, last = ""; const end = Date.now() + 200_000, T = `${name}${size}-`, saw = new Set(), bigs = new Set();
   while (Date.now() < end) {

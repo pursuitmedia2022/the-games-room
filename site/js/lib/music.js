@@ -38,6 +38,8 @@ const TRACKS = {
   backtotodaycut: N("backtotodaycut", 37.98324, .26), // the song cut to 38 seconds for the intro film (lib/tlfilm.js)
   // Lie Detector: The Truth Machine (Kevin 2026-12-25): "Here Comes the Gunge" is sung once on the start screen, then "Bubble and Tick" loops under the game
   gungesong: N("gunge", 33.22431, .26), liedetector: N("bubbleandtick", 64.60667, .13),
+  // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: "phantom of the opera intro... theme song explaining the game"): the song of the intro film (lib/opfilm.js)
+  phantomsong: N("phantomsong", 47.35420, .26),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
