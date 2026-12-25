@@ -29,7 +29,7 @@ F.push(()=>{const z=196,ls=2,a=adv("TIME",z,ls)-ls,b=adv("LINE",z,ls)-ls,R=100,g
 F.push(()=>vortex(640,300,292)+mid("Time-Line",634,268,0,{depth:13,sw:4}));
 // round 3 (Kevin: "Font from 1.... Logo from 3", "Make it more a vortex"): the spiral (swirl.webp = worlds.py swirl), d wide, middle at cx, cy. A soft shadow under the letters keeps them clear
 const swirl=(cx,cy,d,sx=1)=>`<image href="/__logo/swirl.webp" x="${cx-d*sx/2}" y="${cy-d/2}" width="${d*sx}" height="${d}" preserveAspectRatio="none"/>`;
-const shade=(s,x,y,z,ls)=>`<text x="${x}" y="${y}" font-family="Gilda Display" font-size="${z}" letter-spacing="${ls}" fill="#1a0540" stroke="#1a0540" stroke-width="34" stroke-linejoin="round" opacity=".8" style="filter:blur(13px)">${s}</text>`;
+const shade=(s,x,y,z,ls)=>`<text x="${x}" y="${y}" font-family="Gilda Display" font-size="${z}" letter-spacing="${ls}" fill="#4b1a9c" stroke="#4b1a9c" stroke-width="30" stroke-linejoin="round" style="filter:blur(12px);mix-blend-mode:multiply">${s}</text>`;
 const lit=(s,y,z,ls)=>{const w=adv(s,z,ls)-ls,x=640-w/2;return shade(s,x,y+4,z,ls)+word(s,x,y,z,{ls,depth:13,sw:4})};
 F.push(()=>swirl(640,360,736)+lit("TIMELINE",438,236,8));
 F.push(()=>swirl(640,360,736)+lit("TIME",350,270,8)+lit("LINE",594,270,8));
