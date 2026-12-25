@@ -114,9 +114,10 @@ export function rouletteTable(body, players, { party = false } = {}) {
     const n = table.length, back = n > 4 ? floor(n / 2) : 0, seat = (i) => { const row = i < back ? 0 : 1, k = row ? n - back : back, j = row ? i - back : i; return [party ? 800 + (j - (k - 1) / 2) * 305 - 122 : 238, row ? 811 : 83]; };
     plates.replaceChildren(...table.map((p, i) => { const b = staked(p), [x, y] = seat(i), e = plate(p, h("span", {}, h("em", {}, num(p.score - b)), b ? ` · bet ${num(b)}` : ""), p.ready ? "ready" : ""); e.style.left = `${x}px`; e.style.top = `${y}px`; return e; }));
   }
-  const strip = (box, list, line) => { const n = list.length, w = n > 6 ? 161 : 196, x0 = (party ? 690 : 800) - (n * w) / 2 + 6; box.replaceChildren(...list.map((p, i) => { const e = plate(p, line(p)); e.style.left = `${max(32, x0) + i * w}px`; e.style.width = `${w - 8}px`; return e; })); };
+  const strip = (box, list, line) => { const n = list.length, full = box === needs, w = full ? 192 : n > 6 ? 161 : 196, x0 = (party && !full ? 690 : 800) - (n * w) / 2 + 6; box.replaceChildren(...list.map((p, i) => { const e = plate(p, line(p)); e.style.left = `${max(32, x0) + i * w}px`; e.style.width = `${w - 8}px`; return e; })); };
   /** What a player is hoping for: "8 or 36". */
-  const hope = (p) => { const all = [...(p.bets?.keys() || [])].sort((a, b) => (b[0] === "n") - (a[0] === "n")).map((id) => (id[0] === "n" ? SPOT[id].label : id[0] === "c" ? spotName(id).replace(" column", "") + " row" : SPOT[id].label.toLowerCase())); return !all.length ? "" : all.length > 2 ? `${all[0]}, ${all[1]} +${all.length - 2}` : all.join(" or "); };
+  const SHORT = { low: "1–18", high: "19–36", c1: "2 to 1", c2: "2 to 1", c3: "2 to 1" };
+  const hope = (p) => { const all = [...(p.bets?.keys() || [])].sort((a, b) => (b[0] === "n") - (a[0] === "n")).map((id) => SHORT[id] || SPOT[id].label.toLowerCase()), two = all.slice(0, 2), more = all.length - 2; if (all.length < 2) return all.join(""); const t = more > 0 ? `${two.join(", ")} +${more}` : two.join(" or "); return t.length <= 12 ? t : `${all[0]} +${all.length - 1}`; };
 
   function show(v) {
     if (v === view) return; const was = view; view = v; stage.dataset.view = v; for (const [k, e] of [["bet", bet], ["spin", spin], ["win", win]]) { e.classList.toggle("on", k === v); e.inert = k !== v; e.setAttribute("aria-hidden", String(k !== v)); }

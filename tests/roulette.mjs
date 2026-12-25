@@ -21,6 +21,7 @@ const fits = async (p, who) => { await p.waitForFunction(() => document.querySel
   for (const e of seen) { const r = box(e); if (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`off the screen: ${say(e)}`); }
   for (const [i, a] of seen.entries()) for (const b of seen.slice(i + 1)) { if (a.contains(b) || b.contains(a)) continue; const r = box(a), q = box(b); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3) bad.push(`${say(a)} is over ${say(b)}`); }
   for (const e of document.querySelectorAll(`.rt-${view} .rt-p b`)) if (e.scrollWidth > e.clientWidth + 1 && !/Longn/.test(e.textContent)) bad.push(`cut off: ${e.textContent}`);
+  const plates = [...document.querySelectorAll(`.rt-${view} .rt-strip .rt-p`)]; for (const e of plates) if (e.firstChild.nextSibling.scrollWidth > e.clientWidth - 72) bad.push(`too long: ${e.textContent}`);
   return bad;
 }); check(!bad.length, `${who}: ${bad.join("; ")}`); };
 
