@@ -113,7 +113,7 @@ export default async function play(root, game) {
     window.addEventListener("gamesroom:leave", end);
     if (skip) setTimeout(() => { window.addEventListener("keydown", key); stage.addEventListener("click", end); }, 500);
   });
-  const sign = (big, small = "", cls = "") => { say.className = "ob-say " + cls; say.replaceChildren(h("div", { class: "ob-t" }, big), small ? h("p", {}, small) : ""); fit(say, cls === "ask" ? 50 : 44, 26); };
+  const sign = (big, small = "", cls = "") => { say.className = "ob-say " + cls; say.replaceChildren(h("div", { class: "ob-t" }, big), small ? h("p", {}, small) : ""); fit(say, cls === "ask" ? 42 : 44, 18); };
   const hud = () => { ui.hud("Round", `${Math.max(1, no)} of ${deck.length}`); if (solo) ui.hud("Best", `${me.score.toLocaleString()} m`); };
   /** What a player's tag says until the next note() (nothing = back to their height). */
   const note = (s, text = "", cls = "") => { s.note = text; s.cls = ""; if (text) { s.tag.textContent = text; s.tag.className = "ob-tag " + cls; } s.tagCls = null; };
