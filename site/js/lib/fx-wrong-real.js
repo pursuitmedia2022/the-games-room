@@ -138,7 +138,7 @@ CONCEPTS.waxseal = {
     const R = s.h * 0.2; if (!s.seal) s.seal = drawSeal(R * 1.5);
     const fade = 1 - clamp((t - this.T + 0.4) / 0.4), hit = 0.3;
     if (s.target) { const k = t > hit && t < hit + 0.3 ? Math.sin((t - hit) * 60) * 7 * (1 - (t - hit) / 0.3) : 0; s.target.style.transform = k ? `translate(${(k * 0.4).toFixed(1)}px,${k.toFixed(1)}px)` : ""; }
-    x.fillStyle = `rgba(0,0,0,${0.62 * clamp(t / 0.25) * fade})`; x.fillRect(0, 0, s.w, s.h);
+    if (!s.felt) { x.fillStyle = `rgba(0,0,0,${0.62 * clamp(t / 0.25) * fade})`; x.fillRect(0, 0, s.w, s.h); }
     const cx = s.w / 2, cy = s.h * 0.43;
     let sc, lift; if (t < hit) { const p = t / hit; sc = 1.9 - 0.9 * p * p; lift = 1 - p * p; } else { const p = t - hit; sc = 1 - 0.05 * Math.exp(-p * 14) * Math.cos(p * 40); lift = 0; }
     x.globalAlpha = fade * clamp(t / 0.1);
