@@ -24,6 +24,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { doublebill } from "./phone/doublebill.js";
 import { cannonball } from "./phone/cannon.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
@@ -59,6 +60,7 @@ const ctx = {
   send: (obj) => send(obj),
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
+  me: () => (me && me.pid) || "",
   chip: () => myChip(),
   color: () => (me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4"),
   icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
@@ -262,6 +264,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
+    case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
     // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
     case "cb": clearTimeout(queued); cannonball(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
