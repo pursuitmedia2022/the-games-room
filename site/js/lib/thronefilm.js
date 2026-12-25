@@ -51,12 +51,11 @@ export function director(X) {
       const g = (T - 2.5) / .72; if (g > 0 && g < 1) thing("grape", lerp(1062, 800, g), lerp(620, 590 - up, g) - Math.sin(g * Math.PI) * 300, 46, g * 8); }); }],
     // "It went the wrong way down his throat, and there was no escape"
     [3.55, (T, t) => { const bad = clamp((T - 4.5) / 1.6); cam(800, 520, 1.5 + t * .1, () => { plate("party");
-      const w = T < 6.6 ? Math.sin(T * 44) * .05 * (.4 + bad) : 0, fall = in2((T - 6.62) / .55); face(PICS.king, 2, 800 + Math.sin(T * 61) * 7 * bad, 520 + fall * 560, 330, { turn: w + fall * .9, sx: 1 + bad * .06 * Math.sin(T * 30), sy: 1 - bad * .05 * Math.sin(T * 30) });
-      const lump = clamp((T - 3.6) / .3); if (T < 6.62) { X.globalAlpha = bad * .42; X.fillStyle = "#4c9a3a"; X.globalCompositeOperation = "multiply"; X.beginPath(); X.arc(800, 535, 142, 0, 7); X.fill(); X.globalCompositeOperation = "source-over"; X.globalAlpha = 1; thing("grape", 800, 598 + Math.sin(T * 40) * 3, 44 + lump * 12, .2); } plate("table"); });
+      const w = T < 6.6 ? Math.sin(T * 44) * .05 * (.4 + bad) : 0, fall = in2((T - 6.62) / .55); for (const [mood, a] of [[2, 1], [4, ease(bad * 1.3)]]) { X.globalAlpha = a; face(PICS.king, mood, 800 + Math.sin(T * 61) * 7 * bad, 520 + fall * 560, 330, { turn: w + fall * .9, sx: 1 + bad * .06 * Math.sin(T * 30), sy: 1 - bad * .05 * Math.sin(T * 30) }); } X.globalAlpha = 1; // his chip goes red
+      plate("table"); });
       if (T > 4.5 && T < 6.6) spot(800, 470, 420, .55 * bad); flash(T - 6.62, .14); }],
     // the band plays, and everybody has a look
     [7.3, (T, t) => { cam(800, lerp(640, 430, ease((T - 8.3) / 2.2)), lerp(1.75, 1, ease((T - 8.3) / 2.2)), () => { plate("hall"); shade(800, 812, 230); face(PICS.king, 3, 800, 735 - (t < .3 ? (.3 - t) * 900 : 0), 190, { turn: -.22 });
-      [[690, 820], [880, 850], [945, 800], [650, 780]].forEach(([x, y], i) => t > .3 && thing("grape", x, y - Math.abs(Math.sin(clamp((t - .3) * 1.6) * 9)) * 70 * (1 - clamp((t - .3) / .9)), 26));
       IDS.forEach((id, i) => { const k = spring((T - 8.62 - i * B / 2) / .3), L = i % 2 ? 1 : -1, n = Math.floor(i / 2), x = 800 + L * [250, 430, 600, 740][n], y = [700, 560, 710, 555][n]; if (T > 8.62 + i * B / 2) court(id, "shock", x, lerp(H + 200, y, k), 175, { turn: -L * .1 }); }); }); }],
     // "The king is dead! Oh no! The king is dead! Hooray!"
     [10.62, (T) => { const joy = T > 13.84, sad = T > 12.05 && T < 12.62; X.save(); if (joy) shake(T - 13.86, 12); cam(800, 455, 1.04 + (joy ? .03 * beat(T) : 0), () => { plate("hall"); shade(800, 812, 230); face(PICS.king, 3, 800, 735, 190, { turn: -.22 });

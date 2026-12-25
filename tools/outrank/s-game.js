@@ -7,10 +7,14 @@ const studio = (k = 1) => [{ type: "area", pos: [-9, 10, 14], at: [0, 0, 0], siz
 const row = (list, h = 4.3, cell = 3.55, px = 200, mid = .55) => () => { const g = new THREE.Group(), n = list.length; list.forEach(([id, pose], i) => { const o = typeof id === "string" ? member(id, POSE[pose]) : id(); o.position.x = (i - (n - 1) / 2) * cell; g.add(o); }); return { g, size: [Math.round(n * cell * px), Math.round(h * px)], clear: 1, cam: { eye: [0, mid, 60], at: [0, mid, 0], fov: 2 * Math.atan(h / 2 / 60) * 180 / PI }, world: ["#dfe6f2", .6], exposure: .75, lights: studio() }; };
 const S = {};
 for (const p of Object.keys(POSE)) S["cast-" + p] = row(CAST.throne.map(([id]) => [id, p]));
-S["cast-king"] = row([["gerald", "calm"], ["gerald", "talk"], ["gerald", "shock"], ["king", "calm"]]);
+S["cast-king"] = row([["gerald", "calm"], ["gerald", "talk"], ["gerald", "shock"], ["king", "calm"], ["choke", "shock"]]);
 const solo = (fn) => () => { const K = set(); fn(K); return K.g; };
+// the red king again, standing exactly where the third king stands, so that the film can fade from one to the other. pack.py moves him to the fifth place
+S["cast-choke"] = row([0, 1, 2, 3, 4].map((i) => (i === 2 ? ["choke", "shock"] : [() => new THREE.Group()])));
 S.bits = row([[solo((K) => { K.ball(1, mt("#86c43a", { clearcoat: 1, roughness: .12 }), [0, 0, 0], [1, 1.12, 1]); K.tube([[0, 1.05, 0], [.08, 1.35, 0], [.3, 1.5, 0]], .07, mt("#7a5a2a")); })], [solo((K) => crownOn(K, K.g, [0, -.35, 0], [.28, .1, -.06], 1.5))],
   [solo((K) => { const au = gold(.3); K.lathe([[0, 1.5], [.35, 1.48], [.62, 1.25], [.78, .7], [.9, 0], [1.12, -.55], [1.34, -.8], [1.34, -.95], [1.2, -.95], [0, -.5]], au); K.torus(1.3, .08, au, [0, -.86, 0], [PI / 2, 0, 0]); K.torus(.82, .05, au, [0, .5, 0], [PI / 2, 0, 0]); K.ball(.27, steel(0x6a5030, .5), [0, -1.05, 0]); K.torus(.24, .09, au, [0, 1.62, 0]); })]], 3.9, 3.55, 200, .2);
+// for the menu logo: the throne on its own, and a big crown seen from the front
+S.logo = row([[solo((K) => { throne(K, K.grp([0, 0, 0], [.06, 0, 0]), 1); })], [solo((K) => crownOn(K, K.g, [0, 1.6, 0], [.3, 0, 0], 2.1))]], 6, 4.2, 200, 2.55);
 // one sheet of courtiers: a column for each colour, then the back and the five ranks going down
 S.pieces = () => { const K = set(); TINT.forEach((c, i) => [0, 1, 4, 6, 8, 9].forEach((n, j) => { const g = piece(K, c, n, [(i - 3.5) * 1.5, (2.5 - j) * 1.9 - .7, 0], 1); g.rotation.set(-.1, 0, 0); g.traverse((o) => { if (o.material?.map) { o.material.clearcoat = 0; o.material.roughness = .85; } }); K.g.add(g); })); return { g: K.g, size: [1920, 1824], clear: 1, cam: { eye: [0, 0, 60], at: [0, 0, 0], fov: 2 * Math.atan(5.7 / 60) * 180 / PI }, world: ["#e8e6f2", .45], exposure: .62, lights: [{ type: "area", pos: [0, 16, 30], at: [0, 0, 0], size: [26, 8], color: "#fff0dc", power: 5200 }, { type: "area", pos: [0, 12, -8], at: [0, 0, 0], size: [26, 3], color: "#ffffff", power: 1800 }] }; };
 /** The board, with nobody round it. The picture is 2000 x 1260 so it reaches past a 1600 x 900 screen on every side.

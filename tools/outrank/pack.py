@@ -12,7 +12,7 @@ def strip(l): s = Image.new("RGBA", (W * len(l), H)); [s.paste(c, (i * W, 0)) fo
 ids = ["mumsy", "timothy", "clank", "prunella", "backstab", "fumbles", "keith", "crumb"]
 rows = [cells(rd("cast-" + p), 8) for p in ("calm", "talk", "cross", "shock")]
 for i, k in enumerate(ids): save(strip([r[i] for r in rows]), "c-" + k)
-save(strip(cells(rd("cast-king"), 4)), "king")
+k = rd("cast-king"); w = k.width // 5; k.paste(rd("cast-choke").crop((2 * w, 0, 3 * w, k.height)), (4 * w, 0)); save(strip(cells(k, 5)), "king")
 b = rd("bits").convert("RGBA"); w = b.width // 3
 for i, n in enumerate(("grape", "crown", "bell")): c = b.crop((i * w, 0, (i + 1) * w, b.height)); c = c.crop(c.getbbox()); c.thumbnail((420, 420), Image.LANCZOS); save(c, n)
 save(rd("pieces").convert("RGBA").resize((1440, 1368), Image.LANCZOS), "pieces", 90)
