@@ -63,7 +63,7 @@
 @keyframes lgx-drive { 0%, 100% { transform: none } 30% { transform: translateY(calc(var(--ky) * -2.2%)) rotate(-.6deg) } 60% { transform: translateY(calc(var(--ky) * .4%)) } }
 .a-wave-hand { animation: lgx-hand 4s infinite; }
 @keyframes lgx-hand { 0%, 58%, 100% { transform: none } 64% { transform: rotate(-16deg) } 70% { transform: rotate(13deg) } 76% { transform: rotate(-11deg) } 82% { transform: rotate(7deg) } 88% { transform: none } }
-.a-hop { animation: lgx-hop 4s infinite; }
+.a-hop { animation: lgx-hop 4s infinite; animation-delay: calc(var(--d) + var(--i) * .12s) !important; }
 @keyframes lgx-hop { 0%, 62%, 100% { transform: none } 70% { transform: translateY(calc(var(--ky) * -16%)) } 77% { transform: translateY(0) scaleY(.9) } 82% { transform: none } }
 .a-sip { animation: lgx-sip 5s infinite; }
 @keyframes lgx-sip { 0%, 58%, 100% { transform: none } 68%, 80% { transform: translate(calc(var(--kx) * -6%), calc(var(--ky) * -8%)) rotate(-24deg) } 90% { transform: none } }
