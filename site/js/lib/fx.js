@@ -2,7 +2,9 @@
 // Games don't call this directly: main.js watches for answers being marked and fires the right effect.
 // Final Reel calls fx.right() / fx.wrong() itself.
 import { getPref, setPref, clock } from "./util.js";
-import { RIGHT, WRONG, setEscape } from "./fx-shows.js";
+import { RIGHT as QUICK, WRONG as PLAIN, setEscape } from "./fx-shows.js";
+import { RIGHT, WRONG, ready, stageOf } from "./moments.js";
+import { profile } from "./profile.js";
 import { playOn, loopOn, mumbleOn, preload } from "./samples.js";
 
 const PREF = "sound";
@@ -69,8 +71,7 @@ export function soundSet(map) {
   return (name) => { for (const [id, delay = 0, vol = 1] of list(map[name])) play(id, { delay, vol }); };
 }
 // The sounds every page and quiz uses, fetched once the page has settled.
-const COMMON = ["hover", "click", "dealt", "curtain", "press", "join", "start", "clock", "timeup", "climb", "right", "jackpot", "register", "fireworks", "bulbs", "horn", "harp", "neon", "choir", "applause",
-  "perfect", "buzzer", "wrong", "foghorn", "glass", "trapdoor", "power", "klaxon", "splat", "boing", "wax", "lights", "film", "awww", "finale", "coins"];
+const COMMON = ["hover", "click", "dealt", "curtain", "press", "join", "start", "clock", "timeup", "climb", "right", "applause", "perfect", "buzzer", "wax", "lights", "film", "awww", "finale", "coins"];
 /* ---------------- lights ---------------- */
 const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
 const PARTY = ["#d4b07a", "#f0d9a8", "#4fb39a", "#c8475b", "#9b7be0", "#4f9fd8", "#e07fb3", "#e08a4a"];
@@ -171,14 +172,13 @@ const STREAK_WORDS = { 3: "Hat trick!", 4: "On a roll!", 5: "On fire!", 6: "Unst
 
 /* The toolkit the shows in fx-shows.js use. */
 const K = {
+  wearGame,
   play,
   add, canvas, bulbs, drawBulbs, confetti, drawConfetti, shake,
   anim(el, frames, ms) { if (el && el.animate) el.animate(frames, { duration: ms, easing: "ease-in-out" }); },
   banner(cls, word, sub, ms) { return add("gs-banner " + cls + (word ? "" : " gs-quiet"), `${word ? `<div class="gs-word">${esc(word)}</div>` : ""}${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, ms); },
 };
 setEscape(esc);
-// Only the shows where the word is part of the gag (a sign, a machine, a bulb board) put a big word on screen.
-const WORDY = new Set(["jackpot", "register", "bulbboard", "neon", "applause"]);
 /* Shuffle bags: every show plays once before any repeats, and never the same one twice in a row. */
 function bag(list) {
   let q = [], last = null;
@@ -188,34 +188,94 @@ function bag(list) {
     return (last = q.shift());
   };
 }
-const nextRight = bag(RIGHT), nextWrong = bag(WRONG);
+const nextRight = bag(RIGHT), nextWrong = bag([...WRONG, ...PLAIN.slice(1)]); // PLAIN[0], the buzzer, only stands in
+const me = () => { const p = profile(); return { color: p.color || "--p2", icon: p.icon || "fedora" }; };
+
+/* ---------- the big moments (moments.js) ----------
+ * The next right and the next wrong one wait with their pictures and sounds already here, so they start the instant they're due. */
+const due = { right: null, wrong: null };
+function line_up(which, id) {
+  const m = (which === "right" ? nextRight : nextWrong)(id), other = due[which === "right" ? "wrong" : "right"]?.m;
+  const d = due[which] = { m, pics: null };
+  if (m.pics) { preload(m.sound.map((x) => x[0])); d.wait = ready(m, other?.pics ? [other] : []).then((p) => { d.pics = p; }).catch(() => {}); }
+}
+const prepare = () => { if (!due.right) line_up("right"); if (!due.wrong) line_up("wrong"); };
+let live = null;
+/** Resolves when no moment is filling the screen. */
+export const momentOver = () => (live ? live.over : Promise.resolve());
+/** The effect plays on the same background as the game it's in (Kevin 2026-12-25): the reel's red, the vault's green, whatever is showing. */
+function wearGame(el) {
+  const cs = getComputedStyle(document.querySelector(".fr") || document.body);
+  if (cs.backgroundImage !== "none") for (const p of ["Color", "Image", "Size", "Position", "Repeat", "Attachment", "Origin", "Clip"]) el.style["background" + p] = cs["background" + p];
+  return el;
+}
+/** Play one over everything. Any key, click or tap cuts it short. */
+async function moment(d, o) {
+  live?.stop();
+  let end, gone = false; const stops = [], run = { over: new Promise((r) => (end = r)) }; live = run;
+  const el = document.createElement("div"), cv = document.createElement("canvas"), t0 = performance.now();
+  const w = innerWidth, hh = innerHeight, cw = Math.min(1600, Math.round(w * Math.min(2, devicePixelRatio || 1)));
+  cv.width = cw; cv.height = Math.round(cw * hh / w); el.className = "gs-moment"; el.append(cv); stage().append(wearGame(el)); o = { ...o, small: Math.min(w, hh) < 520 };
+  const stop = run.stop = () => {
+    if (gone) return; gone = true;
+    for (const ev of ["keydown", "pointerdown"]) window.removeEventListener(ev, cut, true);
+    window.removeEventListener("gamesroom:leave", stop); stops.forEach((f) => f());
+    el.classList.add("out"); setTimeout(() => el.remove(), 320); if (live === run) live = null; end();
+  };
+  const cut = (e) => { if (performance.now() - t0 < 350 || (e.target?.closest?.(".top, .topbar, header, [role=dialog]"))) return; if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); stop();
+    if (e.type === "pointerdown") { const eat = (c) => { c.preventDefault(); c.stopPropagation(); }; window.addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener("click", eat, true), 500); } // the tap was for this, not for the button behind it
+  };
+  for (const ev of ["keydown", "pointerdown"]) window.addEventListener(ev, cut, true);
+  window.addEventListener("gamesroom:leave", stop);
+  if (o.sound) for (const [id, delay = 0, vol = 1] of d.m.sound) stops.push(play(id, { delay, vol }));
+  setTimeout(stop, d.m.T * 1000 + 400); // even if the picture has stalled
+  let paint; try { paint = await stageOf(d.m, cv.getContext("2d"), o, d.pics); } catch (e) { console.warn("moment", d.m.id, e); return stop(); }
+  let frames = 0;
+  const step = () => {
+    if (gone) return; const t = (performance.now() - t0) / 1000; if (t >= d.m.T) return stop();
+    if (++frames === 12 && t > .9 && cv.width > 900) { cv.width = Math.round(cv.width / 1.8); cv.height = Math.round(cv.height / 1.8); } // a slow TV gets a softer picture rather than a jerky one
+    try { paint(t); } catch (e) { console.warn("moment", d.m.id, e); return stop(); }
+    requestAnimationFrame(step);
+  };
+  step();
+}
+const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Use the one that's waiting (or the one asked for), and line up the next. False: its pictures aren't here yet. */
+function bigShow(which, id, o) {
+  if (id && due[which]?.m.id !== id) line_up(which, id);
+  const d = due[which]; if (!d?.m.pics || !d.pics) { if (!d) prepare(); return false; }
+  moment(d, o); momentOver().then(() => line_up(which)); return true;
+}
 const target = (opts) => opts.shakeEl || document.querySelector(".fr-in") || document.querySelector("main") || document.body;
 
 /**
- * Right answer. opts.title: banner word (default: the show's own word); opts.sub: a line under it (e.g. who got it);
- * opts.big: an extra-big moment (piece won, perfect round); opts.sound: false to stay quiet; opts.variant: a show id.
+ * Right answer: one of the big moments, starring opts.won (players: { color, icon }; the signed-in player if left out), with opts.lost getting
+ * the worst of it. opts.title: "Perfect..." changes the word; opts.sub: a line under it (e.g. who got it); opts.sound: false to stay quiet;
+ * opts.variant: a moment's id; opts.quick: only the marquee over the top, for when the game carries on underneath.
  */
 function right(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak++;
-  const show = nextRight(opts.variant);
   // A perfect round has its own tune, whichever show is on screen.
-  const perfect = /^Perfect/i.test(opts.title || "");
+  const perfect = /^Perfect/i.test(opts.title || ""), loud = opts.sound !== false;
   const streakLine = streak >= 3 ? `${STREAK_WORDS[Math.min(8, streak)] || STREAK_WORDS[Object.keys(STREAK_WORDS).filter((k) => k <= streak).pop()]} ${streak} in a row` : "";
   const sub = [opts.sub, streakLine].filter(Boolean).join(" · ");
-  const o = { word: WORDY.has(show.id) ? show.word : "", sub, big: !!opts.big || streak >= 3, sound: opts.sound !== false && !perfect && soundOn(), target: target(opts), calm: reduced() };
-  if (perfect && opts.sound !== false) play("perfect");
-  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
+  if (perfect && loud) play("perfect");
+  if (!opts.quick && bigShow("right", opts.variant, { won: opts.won || [me()], lost: opts.lost || [], sub, word: perfect ? "Perfect!" : undefined, sound: loud })) return;
+  const show = QUICK[0];
+  try { show.run(K, { word: "", sub, big: !!opts.big || streak >= 3, sound: loud && !perfect && soundOn(), target: target(opts), calm: reduced() }); } catch (e) { console.warn("fx", show.id, e); }
 }
-/** Wrong answer. opts.timeout: time ran out (a boxing ring bell first); opts.nobody: a whole room missed it (the crowd groans too). */
+/** Wrong answer, starring opts.lost. opts.timeout: time ran out (a boxing ring bell first); opts.nobody: a whole room missed it (the crowd groans too). */
 function wrong(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak = 0;
-  const show = nextWrong(opts.variant);
-  const snd = opts.sound !== false && soundOn();
-  if (snd && opts.timeout) play("timeup"); else if (snd && opts.nobody) play("awww", { delay: 0.6 });
-  const o = { word: "", sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.7 : 0, target: target(opts), calm: reduced() };
-  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
+  const loud = opts.sound !== false, snd = loud && soundOn();
+  if (!due.wrong) prepare();
+  const plain = PLAIN.find((x) => x.id === (opts.variant || due.wrong.m.id));
+  if (snd && opts.timeout) play("timeup"); else if (snd && opts.nobody) play("awww", { delay: plain ? 0.6 : 1.7 });
+  if (!plain && bigShow("wrong", opts.variant, { lost: opts.lost || [me()], sub: opts.sub || (opts.timeout ? "Time's up" : opts.nobody ? "Nobody got it" : ""), sound: loud })) return;
+  const show = plain || PLAIN[0]; if (plain) line_up("wrong");
+  try { show.run(K, { word: "", sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.7 : 0, target: target(opts), calm: reduced() }); } catch (e) { console.warn("fx", show.id, e); }
 }
 /** End of a game: drum roll, then lights and confetti on its last hit. */
 function finale(opts = {}) {
@@ -246,7 +306,7 @@ export function payoutSound(root, song = false) {
     clearInterval(timer); stop();
   }, 200);
 }
-export const fx = { right, wrong, finale, resetStreak, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
+export const fx = { right, wrong, finale, resetStreak, prepare, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
 
 /* ---------------- watching the games ----------------
  * Every game marks answers the same way: a .feedback line turns .good or .bad (solo), or a .round-line of
@@ -267,10 +327,11 @@ export function watch(root) {
   };
   const onRoundLine = (el) => {
     if (seen.has(el)) return; seen.add(el);
+    const who = el._who || [], won = who.filter((x) => x.ok).map((x) => x.p), lost = who.filter((x) => !x.ok).map((x) => x.p), cast = who.length ? { won, lost } : {}; // the players themselves (party.js roundLine)
     const winners = [...el.querySelectorAll(".who.good")].map((w) => (w.querySelector(".nm") || w).textContent.replace(/^✓\s*/, "").replace(/\s*\+\d+$/, ""));
     const all = el.querySelectorAll(".who").length;
-    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : all > 1 ? winners.join(" · ") : undefined, big: winners.length === all && all > 1 });
-    else wrong({ nobody: all > 1 });
+    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : all > 1 ? winners.join(" · ") : undefined, big: winners.length === all && all > 1, ...cast });
+    else wrong({ nobody: all > 1, ...cast });
   };
   const scan = (node) => {
     if (node.nodeType !== 1) return;
@@ -278,6 +339,7 @@ export function watch(root) {
     else if (node.matches(".feedback")) onFeedback(node);
     else if (node.matches(".result") || node.querySelector(".result")) finale();
     node.querySelectorAll(".round-line").forEach(onRoundLine);
+    if (!due.right && (node.matches(".answer, .feedback") || node.querySelector(".answer, .feedback"))) prepare(); // a quiz has started
   };
   new MutationObserver((list) => {
     for (const m of list) {

@@ -498,13 +498,13 @@ export default function play(root, game) {
     setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) { const f = document.activeElement?.id === "fr-next"; col.innerHTML = reveal; if (f) focusFirst("#fr-next"); } }, 1300);
     const after = $("#fr-after"); if (after) after.innerHTML = nextBtn;
     // the celebrations
-    const loud = soundOn() && globalSound();
-    if (right && Q.piece) { fx.right({ sound: false, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
-    else if (right && nxt !== "win") fx.right({ sound: loud, sub: isCpu(p) ? p.name : "" });
-    else if (!right) fx.wrong({ sound: loud, timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
+    const loud = soundOn() && globalSound(), star = { color: chipCol(p), icon: tokenAt(p) };
+    if (right && Q.piece) { fx.right({ sound: false, quick: true, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
+    else if (right && nxt !== "win") fx.right({ sound: loud, won: [star], sub: isCpu(p) ? p.name : "" });
+    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
-    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 3200);
+    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 4800);
     else phoneAsk(p, "res", { ok: right, ans: Q.answers[Q.correct], said, q: Q.q.q, title: right ? title : "", sub: right ? sub : "", next: nextLabel }, () => { if (UI.q === Q) next(); });
     phonesSee(said, null, p.remote ? p : null);
     setTimeout(() => {
