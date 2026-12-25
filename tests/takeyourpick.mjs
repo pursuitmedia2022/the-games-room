@@ -1,10 +1,10 @@
 // Take Your Pick: checks its question lists, then plays a solo game and a TV with three phones to the end through the real Worker
-// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party]
+// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 import { PICKS } from "../site/js/data/takeyourpick.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
-const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], errors = [];
+const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 3), errors = [];
 const check = (ok, what) => { if (!ok) errors.push(what); };
 const ANSWER = new Map(QUESTIONS.music.map((q) => [q.q, q.a])), once = new Set();
 for (const [kind, levels] of Object.entries(PICKS)) { check(levels.length === 4, `${kind} needs four levels`); levels.forEach((l, i) => { check(l.length >= 8, `${kind} ${i + 1}00 has only ${l.length} questions`); l.forEach((q) => { check(ANSWER.has(q), `not in questions.js: ${q}`); check(!once.has(q), `listed twice: ${q}`); once.add(q); }); }); }
@@ -23,14 +23,17 @@ async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4);
   const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400);
-  await p.locator(".lobby-start").click(); let last = "", asked = 0, picked = 0; const end = Date.now() + 150_000;
+  await p.locator(".lobby-start").click(); let last = "", asked = 0, picked = 0, climbs = 0; const news = new Set(); const end = Date.now() + 170_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
-    const s = await p.evaluate(() => { const q = document.querySelector(".tp-text.on .question"), b = [...document.querySelectorAll(".tp-ans")]; return { q: q?.textContent, live: b.some((x) => !x.disabled), o: b.map((x) => x.dataset.value), n: document.querySelectorAll(".tp-board button.tp-pk:not(:disabled)").length }; });
+    const s = await p.evaluate(() => { const q = document.querySelector(".tp-panel.on .question"), b = [...document.querySelectorAll(".tp-ans")]; return { q: q?.textContent, live: b.some((x) => !x.disabled), o: b.map((x) => x.dataset.value), n: document.querySelectorAll(".tp-board button.tp-pk:not(:disabled)").length, go: !!document.querySelector("button.tp-go"), news: document.querySelector(".tp-panel.news .tp-big")?.textContent, spill: [...document.querySelectorAll(".tp-panel")].some((e) => e.offsetHeight > 660) }; });
+    check(!s.spill, `solo: the panel is too tall: ${s.q}`);
+    if (s.news) { news.add(s.news); await shot(p, `solo-${/storm/.test(s.news) ? "storm" : /Zap/.test(s.news) ? "zap" : "headliner"}`, 250); }
+    if (s.go) { await shot(p, "solo-climb", 150); if (await p.locator(climbs % 4 === 3 ? "button.tp-go.hold" : "button.tp-go.up").click({ timeout: 2500 }).then(() => 1, () => 0)) climbs++; continue; }
     if (s.n) { check(s.n === 20 - picked, `${s.n} picks on the board after ${picked}`); if (!picked) await shot(p, "solo-board", 300); if (picked === 12) await shot(p, "solo-board-later", 200); const b = p.locator(".tp-board button.tp-pk:not(:disabled)"); if (await b.nth(Math.floor(Math.random() * s.n)).click({ timeout: 2500 }).then(() => 1, () => 0)) { picked++; if (picked === 3 && shots) for (let i = 0; i < 4; i++) await shot(p, `solo-fly-${i}`, 60); } }
     else if (s.q && s.live && s.q !== last) { last = s.q; asked++; if (asked === 2) await shot(p, "solo-question", 200); await p.locator(".tp-ans").nth(choose(s.q, s.o)).click({ timeout: 2500 }).catch(() => {}); if (asked === 2) await shot(p, "solo-answer", 120); }
     await p.waitForTimeout(25);
   }
-  check(await p.locator(".result").count(), "solo did not finish"); check(asked === 20, `solo asked ${asked} questions`); await shot(p, "solo-result", 700);
+  check(await p.locator(".result").count(), "solo did not finish"); check(asked === 20, `solo asked ${asked} questions`); check(climbs === 4, `solo chose to climb or hold ${climbs} times`); check([...news].some((x) => /storm/.test(x)), "no storm"); await shot(p, "solo-result", 700);
   console.log(`solo: ${asked} questions, score ${await p.locator(".big-score").first().textContent().catch(() => "?")}`); await ctx.close();
 }
 
@@ -40,26 +43,31 @@ async function group() {
   const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "");
   await tv.waitForFunction(() => /^[A-Z]{4}$/.test((Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "")), null, { timeout: 15_000 });
   const code = await tv.evaluate(saved);
-  const phones = await Promise.all(["Ann", "Bea", "Cal"].map(async (name) => {
+  const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 4); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/take-your-pick`); await tv.locator(".lobby-start").click();
-  let asked = 0, lastQ = "", chose = 0; const end = Date.now() + 170_000;
+  let asked = 0, lastQ = "", chose = 0, went = 0; const saw = new Set(), T = `tv${N}-`; const end = Date.now() + 170_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
-    const t = await tv.evaluate(() => ({ q: document.querySelector(".tp-text.on .question")?.textContent, done: !!document.querySelector(".tp-ans.correct"), n: document.querySelectorAll(".tp-board .tp-pk").length, up: !document.querySelector(".tp-board[hidden]") }));
+    const t = await tv.evaluate(() => ({ q: document.querySelector(".tp-panel.on .question")?.textContent, done: !!document.querySelector(".tp-ans.correct"), n: document.querySelectorAll(".tp-board .tp-pk").length, up: !document.querySelector(".tp-board[hidden]"), news: document.querySelector(".tp-panel.news .tp-big")?.textContent, go: !!document.querySelector(".tp-go"), rungs: [...document.querySelectorAll(".tp-man")].map((x) => x.dataset.level), spill: [...document.querySelectorAll(".tp-panel")].some((e) => e.offsetHeight > 660) }));
+    check(!t.spill, `TV: the panel is too tall: ${t.q || t.news}`); check(!t.rungs.length || (t.rungs.length === N && (new Set(t.rungs).size === N || /Zap/.test(t.news))), `two on one rung: ${t.rungs}`);
+    if (t.news) { const k = /storm/.test(t.news) ? "storm" : /Zap/.test(t.news) ? "zap" : "closing"; if (!saw.has(k)) { saw.add(k); if (k === "zap" && shots) for (let i = 0; i < 5; i++) await shot(tv, `${T}zap-${i}`, i ? 60 : 0); else await shot(tv, T + k, 300); } }
+    if (t.go) await shot(tv, T + "climb", 200); if (asked === 1 && t.up) await shot(tv, T + "climbing");
     if (t.q && t.q !== lastQ) { lastQ = t.q; asked++; }
-    if (asked === 3 && t.q && !t.done) await shot(tv, "tv-question", 150); if (asked === 3 && t.done) await shot(tv, "tv-answer", 600); if (asked === 9 && t.up && t.n === 11) await shot(tv, "tv-board", 700);
+    if (asked === 3 && t.q && !t.done) await shot(tv, T + "question", 150); if (asked === 3 && t.done) await shot(tv, T + "answer", 600); if (asked === 9 && t.up && t.n === 11) await shot(tv, T + "board", 700);
     await Promise.all(phones.map(async (ph) => {
-      const s = await ph.evaluate(() => ({ q: document.querySelector(".pk-tiles:not(.locked)") && document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tile .t")].map((x) => x.textContent), picks: document.querySelectorAll(".tp-rows:not(.locked) .tp-pk").length, res: !!document.querySelector(".tp-pts"), no: !!document.querySelector(".tp-pts.no"), star: !!document.querySelector(".tp-star"), dbl: !!document.querySelector(".pk-sub") }));
+      const s = await ph.evaluate(() => ({ q: document.querySelector(".pk-tiles:not(.locked)") && document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tile .t")].map((x) => x.textContent), picks: document.querySelectorAll(".tp-rows:not(.locked) .tp-pk").length, res: !!document.querySelector(".tp-pts"), no: !!document.querySelector(".tp-pts.no"), star: !!document.querySelector(".tp-star"), dbl: !!document.querySelector(".pk-sub"), climb: !!document.querySelector(".tp-climb:not(.up, .hold)"), wet: document.querySelector(".tp-phone.wet .tp-pts")?.textContent }));
+      if (s.wet) { await shot(ph, /Zap/.test(s.wet) ? "phone-zap" : "phone-storm", 100); }
+      if (s.climb) { await shot(ph, "phone-climb", 200); if (await ph.locator(Math.random() < 0.75 ? ".tp-choice.up" : ".tp-choice.hold").click({ timeout: 600 }).then(() => 1, () => 0)) went++; return; }
       if (s.star) await shot(ph, "phone-wait"); if (s.res) await shot(ph, s.no ? "phone-miss" : "phone-right", 100);
       if (s.picks) { if (asked > 4) await shot(ph, "phone-pick"); if (await ph.locator(".tp-rows .tp-pk").nth(Math.floor(Math.random() * s.picks)).click({ timeout: 600 }).then(() => 1, () => 0)) chose++; }
       else if (s.q) { if (s.dbl) await shot(ph, "phone-question"); await ph.locator(".pk-tile").nth(choose(s.q, s.o)).click({ timeout: 500 }).catch(() => {}); }
     }));
     await tv.waitForTimeout(25);
   }
-  check(await tv.locator(".result").count(), "party did not finish"); check(asked === 20, `party asked ${asked} questions`); check(chose >= 18, `phones chose only ${chose} picks`); await shot(tv, "tv-result", 700);
+  check(await tv.locator(".result").count(), "party did not finish"); check(asked === 20, `party asked ${asked} questions`); check(went >= 4 * N - 3, `phones chose to climb or hold only ${went} times`); check(saw.has("storm") && saw.has("closing"), `missing: ${[...saw]}`); check(chose >= 18, `phones chose only ${chose} picks`); await shot(tv, T + "result", 700);
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   console.log(`party (${code}): ${asked} questions, ${chose} chosen on phones, scores ${done.join(", ")}`);
 }
