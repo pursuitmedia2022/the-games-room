@@ -9,7 +9,7 @@ export const GAMES = [
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
   { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.svg", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
-    blurb: "Call each claim truth or lie before your three lives run out.",
+    blurb: "Truth or lie? Three wrong calls and you get gunged.",
     load: () => import("./lie-detector.js") },
   { id: "double-bill", kind: "Head to head · solo or party", logo: "/brand/games/double-bill.svg", name: "Double Bill", emoji: "⚖️", group: "classic", color: "--game-10",
     blurb: "Two choices and one right answer, so pick left or right, fast.",
