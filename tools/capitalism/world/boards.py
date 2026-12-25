@@ -1,35 +1,6 @@
 # Four boards for Capitalism: python boards.py <coin|mountain|island|room|city|sunset> <out.png> <scale%> <samples>
-from models import *
+from boardkit import *
 mode, out, scale, spp = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-reset(); PTS = {}
-S = bpy.context.scene; TAU = 2*math.pi
-def look(loc, to, lens, sx=0, sy=0): return camera(loc, to, lens, (sx, sy))
-def die(p, s, rot, top=5):
-    c = M("#f4ead2", .22, coat=.8); k = M("#17120f", .4); Q = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]}
-    def f():
-        b = box(-1, 1, -1, 1, -1, 1, c, .24); b.modifiers[0].segments = 6; b.data.polygons.foreach_set("use_smooth", [True]*6)
-        for n, ax, sg in ((top, 2, 1), (1 if top != 1 else 3, 1, -1), (4 if top != 4 else 2, 0, 1), (3, 0, -1)):
-            for u, v in Q[n]: q = [0, 0, 0]; q[ax] = sg; q[(ax+1) % 3] = u*.48; q[(ax+2) % 3] = v*.48; z = [.17]*3; z[ax] = .03; ball(q, 1, k, z, 18)
-    e = group(new(f), p, rot); e.scale = (s, s, s); return e
-def wedge(r0, r1, a0, a1, z0, z1, m, b=.03, k=5):
-    v = []; f = []
-    for i in range(k+1): a = a0+(a1-a0)*i/k; c, s = math.cos(a), math.sin(a); v += [(r0*c, r0*s, z0), (r1*c, r1*s, z0), (r1*c, r1*s, z1), (r0*c, r0*s, z1)]
-    for i in range(k): q = i*4; f += [(q+j, q+4+j, q+4+(j+1) % 4, q+(j+1) % 4) for j in range(4)]
-    f += [(0, 1, 2, 3), (k*4+3, k*4+2, k*4+1, k*4)]; me = bpy.data.meshes.new("w"); me.from_pydata(v, [], f); me.materials.append(m); o = link(bpy.data.objects.new("w", me)); import bmesh; q = bmesh.new(); q.from_mesh(me); bmesh.ops.recalc_face_normals(q, faces=q.faces); q.to_mesh(me); q.free(); return bev(o, b)
-def price(i, p, s=.2, c=None): 
-    if PRICE[i]: txt(f"${PRICE[i]}K", p, s*1.12, c or M("#fff8e6" if COLS[i] not in (DC["cool"], DC["bill"]) else "#1a1208", .5), rot=(0, 0, 0), ex=.004)
-def welcome(p, s, m, posts=True, rot=(math.pi/2-.25, 0, 0), ex=.035): return txt("Welcome to Greedwich", p, s, m, "MrDafoe", rot, ex, bev=.008)
-def who(id, p, s, turn=0): e = person(id, p, s, turn); PTS["who-"+id] = (p[0], p[1], p[2]); return e
-def tower(x, y, w, h, m, z=0): box(x-w/2, x+w/2, y-w*.4, y+w*.4, z, z+h, m, 0, uv=3)
-def wintex(seed, warm=True, base=(.012, .016, .03)):
-    q = np.random.default_rng(seed); a = np.zeros((192, 96, 3), np.float32); a[:] = base; C = np.array([lin("#ffc466"), lin("#ffe2a8"), lin("#9fd8ff"), lin("#ff9a50")])
-    for j in range(24):
-        for i in range(8):
-            if q.random() < .42: a[j*8+2:j*8+6, i*12+3:i*12+9] = C[q.choice(4, p=[.5, .3, .1, .1])]*q.uniform(.4, 1)
-    return texmat(a, .3, 2.2)
-def city(y0, y1, n, h0, h1, spread, seed=4, z=0):
-    q = random.Random(seed); T = [wintex(i) for i in range(6)]
-    for i in range(n): y = q.uniform(y0, y1); x = q.uniform(-spread, spread); h = q.uniform(h0, h1)*(1.25-.5*abs(x)/spread); w = q.uniform(1.5, 3); tower(x, y, w, h, T[i % 6], z); (q.random() < .4) and cyl((x, y, z+h), (x, y, z+h*1.18), .06, M("#333", .5), .01, 8); (q.random() < .25) and ball((x, y, z+h*1.18), .13, M("#ff3040", .5, emit=6), n=8)
 
 if mode == "city":
     LOOK = "AgX - Medium High Contrast"; sky([(0, "#4a2f6e"), (.12, "#2a2258"), (.4, "#0d1230"), (1, "#060814")], .8); city(24, 60, 90, 5, 19, 46); box(-90, 90, 10, 90, -.2, 0, M("#0b1020", .08, metal=.3), 0); ball((16, 150, 52), 7, M("#fff1cf", .9, emit=1.7), n=40)
@@ -93,12 +64,6 @@ if mode == "island":
     for i in range(32): pos.append((-hw+i*W, hd) if i <= 9 else (hw, hd-(i-9)*D) if i <= 16 else (hw-(i-16)*W, -hd) if i <= 25 else (-hw, -hd+(i-25)*D))
     pos[9] = (hw+.75, hd+.55); pos[21] = (pos[21][0], -hd-.75)
     sea = M("#0f8fbe", .08, bump=.22, nscale=3.2, c2="#1298c4", coat=.5); box(-60, 60, -30, 60, -.5, -.32, sea, 0)
-    def slab(x0, x1, y0, y1, r, z0, z1, m, wob=0, seed=1):
-        q = random.Random(seed); v = []; n = 64
-        for z in (z0, z1):
-            q.seed(seed)
-            for i in range(n): a = i*TAU/n; c, s = math.cos(a), math.sin(a); e = .28; w = 1+wob*(math.sin(a*5+1)*.5+math.sin(a*9)*.3); v.append(((x0+x1)/2+(x1-x0)/2*math.copysign(abs(c)**e, c)*w, (y0+y1)/2+(y1-y0)/2*math.copysign(abs(s)**e, s)*w, z))
-        me = bpy.data.meshes.new("i"); me.from_pydata(v, [], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]); me.materials.append(m); return link(bpy.data.objects.new("i", me))
     slab(-hw-1.55, hw+1.55, -hd-1.45, hd+1.45, 0, -.4, -.3, M("#8fe6ea", .15, coat=.5), .02); slab(-hw-1.28, hw+1.28, -hd-1.2, hd+1.2, 0, -.4, -.285, M("#f4feff", .6), .022, 2); slab(-hw-1.15, hw+1.15, -hd-1.08, hd+1.08, 0, -.4, -.12, M("#f2d79c", .9, noise=.12, nscale=9), .018, 3); slab(-hw-.72, hw+.72, -hd-.68, hd+.68, 0, -.2, -.04, M("#5fb04c", .9, noise=.2, nscale=6))
     for (x, y), r in ((pos[9], .95), ): cyl((x, y, -.4), (x, y, -.29), r+.3, M("#8fe6ea", .15), n=56); cyl((x, y, -.4), (x, y, -.28), r+.1, M("#f4feff", .6), n=56); cyl((x, y, -.4), (x, y, -.1), r, M("#f2d79c", .9, noise=.12, nscale=9), r*.9, 56)
     wd = M("#a8743e", .8); [box(hw+.02+k*.11, hw+.11+k*.11, hd+.0+k*.075, hd+.3+k*.075, -.06, -.02, wd, .005) for k in range(3)]; [box(pos[21][0]-.22, pos[21][0]+.22, -hd-.1-k*.12, -hd-.0-k*.12, -.06, -.02, wd, .004) for k in range(4)]; [cyl((pos[21][0]+a*.4, -hd-.75+b*.4, -.4), (pos[21][0]+a*.4, -hd-.75+b*.4, 0), .05, M("#444a52", .4, metal=.6), n=12) for a in (-1, 1) for b in (-1, 1)]
@@ -110,9 +75,6 @@ if mode == "island":
     ix, iy = hw-.62, hd-.6; rd = M("#3a3d46", .85); wl = M("#f4efe2", .7)
     for y in (iy-.26, -iy+.26): box(-ix, ix, y-.24, y+.24, -.05, -.015, rd, 0); [box(-ix+.3+k*.5, -ix+.52+k*.5, y-.015, y+.015, -.015, -.01, wl, 0) for k in range(int(2*ix/.5))]
     for x in (ix-.26, -ix+.26): box(x-.24, x+.24, -iy, iy, -.05, -.014, rd, 0); [box(x-.015, x+.015, -iy+.6+k*.5, -iy+.82+k*.5, -.014, -.01, wl, 0) for k in range(int(2*iy/.5)-2)]
-    def car(x, y, c, r=0):
-        def f(): m = M(c, .15, coat=1); box(-.17, .17, -.075, .075, .03, .1, m, .025); box(-.09, .08, -.065, .065, .1, .155, M("#1a2430", .08, coat=1), .025); [cyl((a, b-.012, .035), (a, b+.012, .035), .035, M("#111", .6), n=14) for a in (-.1, .1) for b in (-.07, .07)]
-        group(new(f), (x, y, -.012), (0, 0, r))
     for x, y, c, r in ((-2.5, iy-.36, "#e0182e", 0), (1.2, iy-.16, "#f0b93a", 0), (3.0, -iy+.16, "#fbfaf6", 0), (-1.2, -iy+.36, "#17171c", 0), (-3.1, -iy+.18, "#ff5fa8", 0), (ix-.36, .6, "#2488dc", 1.571), (-ix+.36, -1.0, "#1fae78", 1.571), (.2, -iy+.18, "#f0b93a", 0)): car(x, y, c, r)
     gr = M("#4fa845", .9, noise=.22, nscale=5); [ball((x, y, -.25), 1, gr, (a, b, h), 40) for x, y, a, b, h in ((-.2, .75, 2.9, 1.1, .95), (-1.7, .5, 1.5, .8, .6), (1.7, .45, 1.6, .8, .7))]; lk = M("#1a9ac0", .04, coat=1); slab(-3.2, -1.2, -1.75, -.75, 0, -.06, -.02, M("#f2d79c", .9), .05); slab(-3.1, -1.3, -1.68, -.82, 0, -.06, -.008, lk, .05)
     sg = welcome((0, .1, 1.12), .92, M("#fff8e8", .45), rot=(math.pi/2-.3, 0, 0), ex=.05); [cyl((x, .2, .3), (x, .18, 1.0), .03, M("#8a5a30", .8), n=8) for x in (-2, -1, 0, 1, 2)]
@@ -148,8 +110,6 @@ if mode == "room":
     for i in range(34): R = .75*math.sqrt(q.random()); a = q.uniform(0, TAU); wad(2.4+R*1.2*math.cos(a), -.35+R*.75*math.sin(a), .05+max(0, .75-R)*.55*q.random(), 1.5, q.uniform(0, 3))
     [coins(-2.6+.24*math.cos(i*1.3)*(.4+i*.13), -.2+.24*math.sin(i*1.3)*(.4+i*.13), .04, 4+(i*3) % 7, .12, i) for i in range(8)]
     # high-backed chairs with the tycoons, the Banker at the head
-    lea = M("#7a1420", .4, coat=.4)
-    def chair(x, y, r, tall=1): group(new(lambda: (extr([(-.95, 0), (.95, 0), (1.0, 2.2*tall), (.8, 2.75*tall), (0, 2.95*tall), (-.8, 2.75*tall), (-1.0, 2.2*tall)], 0, .28, lea if tall == 1 else M("#15151a", .3, coat=.6), .1), [ball((a*.42, -.01, .7+b*.55), .045, g, (1, .5, 1), 12) for a in (-1.2, 0, 1.2) for b in range(3)], tube([(-1.0, 0, 2.2*tall), (-.8, 0, 2.78*tall), (0, 0, 3.0*tall), (.8, 0, 2.78*tall), (1.0, 0, 2.2*tall)], .05, g))), (x, y, -.55), (0, 0, r))
     seats = [("tiffany", -6.75, 2.9, .8), ("rex", -4.45, 4.55, .42), ("harry", -2.15, 5.15, .18), ("banker", 0, 5.4, 0), ("chip", 2.15, 5.15, -.18), ("duchess", 4.45, 4.55, -.42), ("judy", 6.75, 2.9, -.8), ("max", -7.6, .4, 1.1), ("rhett", 7.6, .4, -1.1)]
     for id, x, y, r in seats: bk = id == "banker"; chair(x+math.sin(-r)*-.75*0+(.55*math.sin(-r)*-1 if r else 0)*-1, y+.75, r, 1.12 if bk else 1); who(id, (x, y, -.05 if not bk else .1), .86 if not bk else 1.0, r*.75)
     fl = M("#2a1c18", .5); box(-30, 30, -20, 14, -3.2, -3, fl, 0)
