@@ -57,18 +57,19 @@ CAM = Vector((0, -19, 4.9)); AIM = Vector((0, 0, 2.9))
 def at(px, py, d):
     """the point that lands on pixel px, py of the 1600 x 900 picture, d away along the lens axis"""
     f = (AIM-CAM).normalized(); r = f.cross(Vector((0, 0, 1))).normalized(); u = r.cross(f); k = d*36/34/1600; return CAM+f*d+r*(px-800)*k-u*(py-450)*k
+def inn(px, py, d): return at(800+(px-800)*.86, 425+(py-425)*.86, d/.86)   # pulled in from the edges, so the screen has room to breathe
 def lamps():
     light("AREA", (0, -10, 9), (0, 0, 0), 2300, "#ffe6d0", 12, 4); light("AREA", (0, 9, 3), (0, 0, 1), 900, "#ff9ad0", 14, 6)
 sky([(0, "#2a0f5a"), (1, "#14062e")], .7)
 if N == "1":
     vortex(0, 3.2); [clock(p, r, ro) for p, r, ro in (((-9.6, 5, 5.4), .9, (1.2, .2, .3)), ((9.9, 6, 5.2), 1.0, (1.7, -.3, .2)))]
-    for i, x in enumerate(XS): p = (x*1.03, -.9, [.55, .95, .45, .8, 1.0, .5, .9, .6][i]); armchair(p, .85, (0, R.uniform(-.05, .05), -x*.02)); P[f"p{i}"] = p
+    for i, x in enumerate(XS): p = (x*.88, -.9, [.75, 1.1, .65, .95, 1.15, .7, 1.05, .8][i]); armchair(p, .7, (0, R.uniform(-.05, .05), -x*.02)); P[f"p{i}"] = p
     lamps(); tvcam(4.9, 2.9)
 # the road home: 13 stops curling into the light, as pixels and distance
 ROAD = [(135, 610, 18), (325, 655, 18), (515, 640, 18.4), (705, 655, 18.8), (895, 635, 19.3), (1085, 645, 19.8), (1270, 612, 20.6), (1445, 590, 21.4), (1490, 340, 28), (1330, 285, 29), (1165, 268, 30), (1005, 262, 31.5), (800, 300, 60)]
 AT = [6, 11, 4, 1, 10, 8, 7, 3]                          # which stop each player has reached
 if N == "2":
-    vortex(3, 4.2); Q = [at(*q) for q in ROAD]; low = [q+Vector((0, 1.7, -.1)) for q in Q]
+    vortex(3, 4.2); Q = [inn(*q) for q in ROAD]; low = [q+Vector((0, 1.7, -.1)) for q in Q]
     c = bpy.data.curves.new("road", "CURVE"); c.dimensions = "3D"; c.bevel_depth = .07; s = c.splines.new("NURBS"); s.points.add(len(low)-1); s.order_u = 3; s.use_endpoint_u = True
     for a, b in zip(s.points, low): a.co = (*b, 1)
     c.materials.append(mat("#ffd98a", emit=5)); link(bpy.data.objects.new("road", c))
@@ -78,8 +79,8 @@ if N == "2":
     lamps(); light("AREA", at(1200, 100, 20), at(1300, 400, 27), 900, "#ffd8c0", 6); camera(CAM, AIM, 34)
 if N == "3":
     vortex(4.5, 3.4); ball(at(1080, 400, 60), 11.5, mat("#ffe9bd", emit=2.6)); torus(at(1080, 400, 58), 12.2, .5, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(1080, 400, 56), 14, .25, mat("#ff8a5a", emit=3), (pi/2, 0, 0))
-    w = at(1080, 560, 11.5); armchair(w, 1.0); P["win"] = w
-    for i, q in {4: (700, 600, 23), 5: (520, 645, 23), 6: (340, 600, 23), 0: (165, 640, 22), 2: (1445, 640, 24), 7: (1500, 440, 29), 3: (1380, 255, 34)}.items(): v = at(*q); armchair(v, .84, (0, .06*(-1)**i, 0)); P[f"p{i}"] = v
+    w = inn(1080, 560, 11.5); armchair(w, 1.0); P["win"] = w
+    for i, q in {4: (700, 600, 23), 5: (520, 645, 23), 6: (340, 600, 23), 0: (165, 640, 22), 2: (1445, 640, 24), 7: (1500, 440, 29), 3: (1380, 255, 34)}.items(): v = inn(*q); armchair(v, .84, (0, .06*(-1)**i, 0)); P[f"p{i}"] = v
     lamps(); light("AREA", (0, -16, 8), w, 260, "#fff0dc", 5); camera(CAM, AIM, 34)
 if PH:
     vortex(0, 4.4); lamps(); W, H = 780, 1688
