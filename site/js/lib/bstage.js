@@ -5,7 +5,7 @@
 // The game is laid out on a 1600 x 900 stage, scaled to fit; the pictures reach further out so they always cover the screen and run
 // behind both bars. Only one video ever plays at a time (many TVs can't play two): the map stands still while a captain has the screen.
 import { h, shuffle } from "./util.js";
-import { sing } from "./music.js";
+import { sing, musicDuck } from "./music.js";
 import { chipEl } from "./players.js";
 import { mumble, play as sound } from "./fx.js";
 import { veil } from "./bsfx2.js";
@@ -171,8 +171,8 @@ export function stage() {
   async function treasure(seat, moment, who) {
     props(); const me = seats[seat], losers = Object.values(seats).filter((x) => x !== me).map((x) => x.id), draw = loot(T, me.id, losers), s = line(seat, moment, who), late = [], at = (sec, f) => late.push(setTimeout(f, sec * 1000)); let t0 = 0;
     const said = h("div", { class: `b2-said b2-loot ${cls(seat)}`, style: { animationDelay: `0s, ${OPEN - .9}s` } }, h("p", { style: { "--z": `${s.length > 60 ? 52 : 60}px` } }, spoken(s, 2300, 420)), h("small", {}, cap(seat).name)), found = h("div", { class: "b2-loot b2-found", style: { animationDelay: `${OPEN + .9}s, ${OPEN + 3.1}s` } }, "The Slappin\u2019 Glove!");
-    const ok = await film("deck-sun", [said, found], lootMs(losers.length), { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now(); hum = mumble(cap(seat).mum, 2300, 420); at(OPEN - 1, () => sound("drum", { vol: .5 })); at(OPEN + .05, () => sound("choir")); for (const [, q] of slaps(losers.length)) { at(q - .3, () => sound("swipe")); at(q, () => sound("slap")); } } });
-    late.forEach(clearTimeout); return ok;
+    const ok = await film("deck-sun", [said, found], lootMs(losers.length), { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now(); musicDuck("silent"); hum = mumble(cap(seat).mum, 2300, 420); at(OPEN - 1, () => sound("drum", { vol: .5 })); at(OPEN + .05, () => sound("choir")); for (const [, q] of slaps(losers.length)) { at(q - .3, () => sound("swipe")); at(q, () => sound("slap")); } } });
+    late.forEach(clearTimeout); musicDuck(false); return ok;
   }
 
   /* ---------- choosing a captain ---------- */

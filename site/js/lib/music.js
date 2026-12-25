@@ -45,7 +45,7 @@ function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValu
 function level(p) {
   if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
   if (p === menu) return cur && cur.lobby ? 0 : v;
-  if (p === cur) { if (page) v *= page.once ? 0 : .12; else if (p.duck) v *= .3; }
+  if (p === cur) { if (page) v *= page.once ? 0 : .12; else if (p.duck) v *= p.duck === "silent" ? 0 : .3; }
   return v;
 }
 function begin(p, fadeIn = 2) {
@@ -88,7 +88,7 @@ export function filmSong(key, at) {
 }
 /** Fetch a song ahead of time. */
 export const loadSong = (key) => { const x = audioOut(); return x ? load(key, x.a) : bytes(key); };
-/** Turn the main music down (true) while a page plays its own background sound, then back up (false). */
+/** Turn the main music down (true) or right off ("silent") while a page plays its own sounds, then back up (false). */
 export function musicDuck(on) { if (!cur || cur.duck === on) return; cur.duck = on; relevel(cur); }
 /** Play a page's own tune over the main music (which drops right back). A new page tune replaces the last one.
  *  Returns done(): fades the tune out and brings the main music back (does nothing if another tune took over). */
