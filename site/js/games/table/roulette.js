@@ -15,6 +15,9 @@ import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { rouletteTable, tableReady, callOf } from "../../lib/roulettetable.js";
 import { play as sound } from "../../lib/fx.js";
+import { musicStart, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { HOME_FILM } from "../../lib/rlfilm.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
@@ -129,9 +132,12 @@ function clockEl() {
   return { el, set(left, total) { arc.setAttribute("stroke-dasharray", `${(C * Math.max(0, left)) / total} ${C}`); num.textContent = Math.max(0, Math.ceil(left / 1000)); el.classList.toggle("low", left <= LAST_MS); } };
 }
 
+let filmShown = false; // the intro film plays once per opening of the app
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = tableReady();
+  const film = !filmShown; if (film) HOME_FILM.load(); else themeSong("onemoretime", "riviera"); // the film has the song in it, and nothing else plays before it
   await intro(ui.body, game, {
     rules: ["Pick a chip, then put it on the table: a number, a column, a dozen, red or black, odd or even, high or low. Bet as many spots as you like.", "On phones, drag chips from your stacks onto the table before the dealer calls no more bets. Everyone's chips show on the TV in their colour.", "Numbers pay 35 to 1, columns and dozens 2 to 1, everything else evens. " + FREE],
   });
@@ -140,6 +146,8 @@ export default async function play(root, game) {
   if (!life.alive) return;
   lookFelt("roulette"); // the lobby keeps its usual look
   const players = gamePlayers();
+  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(HOME_FILM, players); if (!life.alive) return; }
+  musicStart("riviera");
   const partyMode = isParty(players);
   sitDown(players);
   const history = [];

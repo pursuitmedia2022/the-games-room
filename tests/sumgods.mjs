@@ -1,5 +1,5 @@
 // Sum of the Gods: plays it alone and with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/sumgods.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|shapes] [phones, 1 to 8]
+// Usage: node tests/sumgods.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|shapes|s43|wide|lphone] [phones, 1 to 8]
 import { createRequire } from "node:module";
 import { reach, work } from "../site/js/lib/sums.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -95,7 +95,8 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
 }
 if (!only || only === "solo") await solo();
 if (!only || only === "party") await group();
-if (only === "shapes") { await solo("s43", { width: 1024, height: 768 }); await solo("wide", { width: 2200, height: 900 }); await solo("lphone", { width: 844, height: 390 }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); }
+const SHAPES = { s43: [{ width: 1024, height: 768 }], wide: [{ width: 2200, height: 900 }], lphone: [{ width: 844, height: 390 }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }] };
+for (const k of Object.keys(SHAPES)) if (only === "shapes" || only === k) await solo(k, ...SHAPES[k]);
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].slice(0, 40).join("\n")); process.exit(1); }
 console.log("Sum of the Gods: all good");

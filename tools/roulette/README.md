@@ -8,3 +8,8 @@ Everything is rendered in Blender (`pip install bpy`) in a scratch folder, `/tmp
 4. `python3 pack.py px palace.png gaston.png` writes `site/brand/roulette/*.webp` and `site/js/data/rouletteart.js`.
 
 `site/js/lib/roulettetable.js` lays the wheel, chips and buttons on the pictures with those cameras. Test: `tests/roulette.mjs`.
+
+## The intro film, "One spin, then home"
+
+The scenes are `site/js/lib/rlfilm.js`. `python3 filmpack.py` makes its pictures (`site/brand/roulette/film/`) and `python3 ../sounds/roulettefilm.py` its soundtrack
+(`site/audio/n-straighthome`). After any change to the scenes, film the copy that slow TVs get: `film.mjs` (how to is at the top of it), with 4 players.
