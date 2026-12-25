@@ -4,7 +4,6 @@
 // They star the chips of whoever is playing. lib/film.js plays them. The voices, the effects and the song are one soundtrack each (tools/sounds/lastcardfilm.py).
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/last-card/film.mjs).
 import { castOf, svgPic } from "./film.js";
-import { BANKER } from "./capbanker.js";
 import { COL, icon } from "./lastcard.js";
 
 const W = 1600, H = 900, { sin, cos, abs, PI, exp, min, max } = Math;
@@ -14,7 +13,7 @@ const COLOURS = ["#e0262f", "#1f6fe5", "#18a04a", "#8a3fe0", "#f26b12", "#ec3c96
 const img = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
 /** Fetch everything both films need, while people are still in the lobby. */
 const load = () => (loading ||= (async () => {
-  const [cards, logo, smug, ...icons] = await Promise.all([img(DIR + "cards.webp"), img("/brand/games/last-card.svg"), svgPic(BANKER, 640, 730), ...Object.keys(COL).map((k) => svgPic(icon(k, 104), 520, 520)), document.fonts.load(`60px ${FACE}`)]);
+  const [cards, logo, smug, ...icons] = await Promise.all([img(DIR + "cards.webp"), img("/brand/games/last-card.svg"), img(DIR + "smug.webp"), ...Object.keys(COL).map((k) => svgPic(icon(k, 104), 520, 520)), document.fonts.load(`60px ${FACE}`)]);
   const [c, g] = sheet(1200, Math.round(1200 * logo.height / logo.width)); g.drawImage(logo, 0, 0, c.width, c.height);
   Object.assign(PICS, { cards, logo: c, smug }); Object.keys(COL).forEach((k, i) => { PICS[k] = icons[i]; }); return true;
 })().catch((e) => { console.warn("film", e); loading = null; return false; }));
@@ -40,6 +39,8 @@ function kit(X, stars) {
     const [ink, g] = sheet(720, 750), [c, x] = sheet(720, 750); g.drawImage(chip, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = INK; g.fillRect(0, 0, 720, 750);
     for (let i = 0; i < 20; i++) x.drawImage(ink, cos(i / 10 * PI) * 11, sin(i / 10 * PI) * 11); x.drawImage(chip, 0, 0); return c;
   });
+  // the Smug One, in 3D like the players (tools/last-card/smug.sh): his chip is 470 wide with its middle at 600, 850 on a 1200 x 1372 picture
+  const baron = (() => { const [o, g] = sheet(1200, 1372), [c, x] = sheet(1200, 1372); g.drawImage(PICS.smug, 0, 0, 1200, 1372); g.globalCompositeOperation = "source-in"; g.fillStyle = INK; g.fillRect(0, 0, 1200, 1372); for (let i = 0; i < 20; i++) x.drawImage(o, cos(i / 10 * PI) * 10, sin(i / 10 * PI) * 10); x.drawImage(PICS.smug, 0, 0, 1200, 1372); return c; })();
   const cloth = (fn, s = 40) => { const [c, g] = sheet(s, s); fn(g, s); return X.createPattern(c, "repeat"); };
   const flat = (c) => (g, s) => { g.fillStyle = c; g.fillRect(0, 0, s, s); };
   const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -98,7 +99,7 @@ function kit(X, stars) {
     for (const [i, x, y, d, o = {}] of list) at(x, y, () => { X.drawImage(cut[i], -d * 0.72, -d * 0.83, d * 1.44, d * 1.5); if (o.bare) return; X.fillStyle = o.gold ? GOLD : CLOTHS[i % 8]; for (const s of [-1, 1]) { X.beginPath(); X.moveTo(0, d * 0.47); X.lineTo(s * d * 0.15, d * 0.4); X.lineTo(s * d * 0.13, d * 0.56); X.closePath(); X.fill(); ink(max(3, d * 0.022)); } X.beginPath(); X.arc(0, d * 0.475, d * 0.042, 0, 7); X.fill(); ink(max(3, d * 0.022)); }, o);
   }
   /** The Smug One. */
-  const smug = (x, y, d, o) => at(x, y, () => { X.beginPath(); X.arc(0, 0, d * 0.555, 0, 7); X.fillStyle = "#ffd21f"; X.fill(); ink(max(5, d * 0.035)); X.drawImage(PICS.smug, -d * 0.6667, -d * 0.9375, d * 1.3333, d * 1.5208); }, o);
+  const smug = (x, y, d, o) => at(x, y, () => { const k = d / 470; X.drawImage(baron, -600 * k, -850 * k, 1200 * k, 1372 * k); }, o);
   /** The golden cape on its hanger. pull: how far it is stretched sideways. */
   const golden = (x, y, s, T, { pull = 0, turn = sin(T * 2.2) * 0.04 } = {}) => at(x, y, () => { const w = 1 + pull;
     X.beginPath(); X.moveTo(0, -150); X.bezierCurveTo(0, -178, 34, -176, 30, -200); X.bezierCurveTo(26, -226, -14, -218, -12, -196); ink(13);
@@ -144,12 +145,12 @@ export function intro(X, stars) {
   function tower(T, t) { // "Meanwhile... in the penthouse!"
     const z = ease((t - 0.5) / 2.6); camera(lerp(800, 1010, z), lerp(470, 262, z), lerp(1, 2.7, z * z)); wash("#4a2a8a", "#ff8a4a"); sun(430, 520, 150, T); city("plum", 960, 300); city("dusk", 1010, 700, 1.1);
     X.fillStyle = "#23113f"; X.fillRect(850, 130, 320, 900); X.beginPath(); X.rect(850, 130, 320, 900); ink(9); X.fillStyle = "#ffd21f"; for (let y = 400; y < 900; y += 78) for (let x = 890; x < 1130; x += 66) if (noise(x + y) > 0.4) X.fillRect(x, y, 34, 44);
-    X.fillStyle = "#d4a62a"; X.fillRect(826, 112, 368, 30); X.beginPath(); X.rect(826, 112, 368, 30); ink(9); X.fillStyle = "#ffdf9a"; X.fillRect(890, 180, 240, 150); X.beginPath(); X.rect(890, 180, 240, 150); ink(8); smug(1010, 288, 74); COLOURS.slice(0, 4).forEach((c, i) => { X.fillStyle = c; X.beginPath(); X.rect([890, 924, 1062, 1096][i], 180, 34, 150); X.fill(); ink(5); }); dots();
+    X.fillStyle = "#d4a62a"; X.fillRect(826, 112, 368, 30); X.beginPath(); X.rect(826, 112, 368, 30); ink(9); X.fillStyle = "#ffdf9a"; X.fillRect(890, 180, 240, 150); X.beginPath(); X.rect(890, 180, 240, 150); ink(8); smug(1010, 294, 62); COLOURS.slice(0, 4).forEach((c, i) => { X.fillStyle = c; X.beginPath(); X.rect([890, 924, 1062, 1096][i], 180, 34, 150); X.fill(); ink(5); }); dots();
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); caption("Meanwhile, in the penthouse...", 60, 770, 58, T, 0.3);
   }
   function curtains(T) { // "Every cape in town. They keep the sun out."
     const shut = ease((T - 6.35) / 0.75), hop = talk(T, [[3.7, 5.5], [6.05, 7.15]]); camera(800, 450, 1.03 + (T - INSIDE) * 0.008); room(T, shut); X.fillStyle = `rgba(30,8,50,${shut * 0.42})`; X.fillRect(-300, -300, 2200, 1500);
-    smug(800, 590 - hop * 16 + sin(T * 2) * 4, 330, { turn: sin(T * 2.4) * 0.04 + (T > 7.25 && T < 7.9 ? sin(T * 34) * 0.05 : 0) }); bubble("Every cape in town.", 800, 170, 800, 300, 72, T, 3.65, 5.9); bubble("They keep the sun out.", 800, 170, 800, 300, 72, T, 5.95);
+    smug(800, 625 - hop * 16 + sin(T * 2) * 4, 270, { turn: sin(T * 2.4) * 0.04 + (T > 7.25 && T < 7.9 ? sin(T * 34) * 0.05 : 0) }); bubble("Every cape in town.", 800, 160, 800, 292, 72, T, 3.65, 5.9); bubble("They keep the sun out.", 800, 160, 800, 292, 72, T, 5.95);
   }
   const rowX = (n) => 190 + n * 176, rowY = (n) => (n % 2 ? 690 : 520);
   function makingDo(T, t) { // the heroes, on the roof, in whatever they could find
@@ -203,9 +204,9 @@ export function intro(X, stars) {
   }
   function myCurtains(T, s) { // "I get you every single time"
     const crash = s - 27.25; shake(crash, 26); camera(800, 450, 1.03); room(T, 1, crash); if (crash < 0) { X.fillStyle = "rgba(30,8,50,.42)"; X.fillRect(-300, -300, 2200, 1500); } else { X.save(); X.globalAlpha = clamp(crash / 0.15); rays(800, 330, T, "rgba(255,250,205,.6)", 16, 0.3); X.restore(); }
-    smug(800, 610 - (crash > 0 ? exp(-crash * 3) * 110 * abs(sin(crash * 9)) : abs(sin(s * PI * 1.95)) * 14), 270, { turn: crash > 0 ? sin(s * 30) * 0.1 : 0 });
+    smug(800, 625 - (crash > 0 ? exp(-crash * 3) * 110 * abs(sin(crash * 9)) : abs(sin(s * PI * 1.95)) * 14), 240, { turn: crash > 0 ? sin(s * 30) * 0.1 : 0 });
     if (crash > -0.25) heroes(all.map((i, n) => { const u = clamp((crash + 0.25 - (n % 4) * 0.05) / 0.45), l = n % 2 === 0, x = l ? 150 + (n >> 1) * 135 : 1450 - (n >> 1) * 135; return [i, lerp(l ? 620 : 980, x, u), lerp(180, n % 4 < 2 ? 690 : 560, easeIn(u)) - sin(u * PI) * 130, lerp(40, 158, u), { turn: (1 - u) * 6 + sin(T * 6 + n) * 0.08, flow: l ? PI - 0.4 : 0.4, long: 1.1 }]; }), T);
-    if (crash > 0) bubble("My curtains!", 800, 215, 800, 410, 96, s, 27.55);
+    if (crash > 0) bubble("My curtains!", 800, 175, 800, 330, 96, s, 27.55);
   }
   function logo(T, s) { // "Last card!"
     const t = s - 29.0; wash("#ff4a2e", "#ff9a3d"); rays(800, 400, T, "#ffd21f", 18, 0.5); dots(); shake(t - 0.1, 30); if (t > 0) star(800, 380, lerp(900, 560, easeOut(t / 0.2)), "#fff6c4", "#ff4a2e", 9, 15); const z = lerp(2.6, 1, easeIn(t / 0.12)) * (1 + 0.02 * abs(sin(s * PI * 1.95))), w = 850, h = w * PICS.logo.height / PICS.logo.width;
@@ -242,7 +243,7 @@ export function win(X, stars, winners, named = true) {
   }
   function biff(T, s) { // "I get you every single time"
     const hit = s - 27.3, fly = max(0, hit - 0.05); wash("#8a3fe0", "#ec3c96"); rays(900, 450, T, "rgba(255,255,255,.18)", 20, 0.5); dots(); shake(hit, 30); const u = easeIn((s - 26.75) / 0.55);
-    smug(1110 + fly * 900, 470 - fly * 620 + fly * fly * 300, 280, { turn: fly * 13 }); heroes(gang(lerp(-300, 640, u), 500, 330, () => ({ turn: 0.22, flow: PI - 0.1, long: 1.5, wind: 1.5 })), T); if (hit > 0) { star(990, 440, 270 * spring(hit / 0.14) * (1 - easeIn((hit - 1.1) / 0.3)), "#fff", "#ff4a2e", 6); word("Biff!", 990, 440, 210, s, 27.3, 28.7, { fill: "#ffd21f", w: 400 }); }
+    smug(1110 + fly * 900, 470 - fly * 620 + fly * fly * 300, 240, { turn: fly * 13 }); heroes(gang(lerp(-300, 640, u), 500, 330, () => ({ turn: 0.22, flow: PI - 0.1, long: 1.5, wind: 1.5 })), T); if (hit > 0) { star(990, 440, 270 * spring(hit / 0.14) * (1 - easeIn((hit - 1.1) / 0.3)), "#fff", "#ff4a2e", 6); word("Biff!", 990, 440, 210, s, 27.3, 28.7, { fill: "#ffd21f", w: 400 }); }
   }
   function cheers(T, s) { // "Last card!" and the brass goes home
     const b = abs(sin(s * PI * 1.95)); wash("#ff4a2e", "#ffb347"); rays(800, 480, T, "#ffd21f", 18, 0.5); dots(); shake(s - 29.05, 22); star(800, 470, 430 + b * 20, "#fff6c4", "#ff4a2e", 9, 15);
@@ -253,9 +254,9 @@ export function win(X, stars, winners, named = true) {
   function refund(T) { // "Can I try it on?" "No." "I want a refund."
     const t = T - L, drop = max(0, t - 5.05), sway = sin(T * 2.1) * 0.1; wash("#ff7a3d", "#ffd98a"); sun(330, 640, 120, T); city("plum", 930, 260); dots(); shake(t - 5.65, 22);
     X.beginPath(); X.moveTo(1640, 250); X.lineTo(1130, 250 + (drop ? sin(drop * 40) * exp(-drop * 5) * 26 : 8)); ink(34); X.strokeStyle = "#c9ccd6"; X.lineWidth = 18; X.stroke(); X.beginPath(); X.arc(1126, 256, 24, 0, 7); X.fillStyle = "#ffd21f"; X.fill(); ink(8);
-    at(1290, 256, () => { if (!drop) { X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 130); ink(18); } X.translate(0, drop * drop * 2300); smug(0, 300, 250, { turn: PI }); COLOURS.slice(0, 3).forEach((c, i) => { const y = 176 + i * 42; X.beginPath(); X.moveTo(-134, y); X.quadraticCurveTo(0, y + 46, 134, y - 6); X.lineTo(134, y + 34); X.quadraticCurveTo(0, y + 88, -134, y + 40); X.closePath(); X.fillStyle = c; X.fill(); ink(8); }); }, { turn: sway * (drop ? 0.4 : 1) });
+    at(1290, 256, () => { if (!drop) { X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 170); ink(18); } X.translate(0, drop * drop * 2300); smug(0, 270, 205, { turn: PI }); COLOURS.slice(0, 2).forEach((c, i) => { const y = 146 + i * 36; X.beginPath(); X.moveTo(-118, y); X.quadraticCurveTo(0, y + 40, 118, y - 6); X.lineTo(118, y + 28); X.quadraticCurveTo(0, y + 76, -118, y + 34); X.closePath(); X.fillStyle = c; X.fill(); ink(8); }); }, { turn: sway * (drop ? 0.4 : 1) });
     heroes(gang(690, 420 + sin(T * 2) * 18, 300, () => ({ turn: t > 1.8 && t < 2.4 ? sin(t * 26) * 0.09 : 0.05, flow: PI - 0.5, long: 1.45 })), T); if (rest.length) heroes([[rest[0], 215, 640 + sin(T * 5) * 22, 190, { turn: sin(T * 19) * 0.14, flow: PI - 0.4, wind: 2.4, long: 1.05 }]], T);
-    if (rest.length) bubble("Can I try it on?", 330, 200, 235, 510, 66, t, 0.35, 1.75); bubble("No.", 910, 150, 770, 280, 100, t, 1.75, 3.0); bubble("I want a refund.", 960, 790, 1200, 650, 72, t, 3.0, 5.05); word("Splat!", 1290, 770, 170, t, 5.6, 1e9, { fill: "#ff4a2e", w: 420 });
+    if (rest.length) bubble("Can I try it on?", 330, 200, 235, 510, 66, t, 0.35, 1.75); bubble("No.", 910, 150, 770, 280, 100, t, 1.75, 3.0); bubble("I want a refund.", 930, 790, 1190, 640, 70, t, 3.0, 5.05); word("Splat!", 1290, 770, 170, t, 5.6, 1e9, { fill: "#ff4a2e", w: 420 });
   }
   const song = (fn) => (T) => fn(T, T - V + FROM);
   return reel([[0, saved], [V, hero], [V + 4.3, song(flying)], [V + 8.4, (T) => fourPanels(T, T - V + FROM, losers.slice(-4), [24.72, 25.38, 25.82, 26.2])], [V + 10.45, song(biff)], [V + 12.7, song(cheers)], [L, refund]], V + 23.8);
