@@ -50,7 +50,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "b
 
 // Solo on the TV.
 const soloStep = {
-  broadside: async () => { if (Math.random() < .5) await clickAny(tv.locator(".b2-special[aria-pressed=false]")); if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
+  broadside: async () => { if (await clickAny(tv.locator(".b2-card:not(.gone)[tabindex='0']"))) return; if (Math.random() < .5) await clickAny(tv.locator(".b2-special[aria-pressed=false]")); if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
   motive: async () => {
     if (await clickAny(tv.locator("button.mo-room"))) return;
     const acc = tv.locator("main .tg-actions button").filter({ hasText: /^Not yet/ });
@@ -78,6 +78,7 @@ const soloStep = {
   },
 };
 if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", soloStep[id]);
+if (process.env.SOLO_ONLY) { await browser.close(); if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); } console.log(`${GAMES.join(", ")} passed solo.`); process.exit(0); }
 
 // Party: a TV and two phones.
 await tv.goto(base + "/");
@@ -112,6 +113,7 @@ const phoneShot = {};
 async function phoneTurn(ph, i) {
   const pad = (s, o) => ph.locator("#pad " + s, o);
   const snap = async (k) => { if (shots && i === 0 && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
+  if (await pad(".b2p-choose").count()) { await snap("bscap"); return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".c3p-legend").count()) { await snap("bsfleet"); return pad(".c3p-btn.gold").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".c3p-minerow").count()) {
     const svg = pad(".c3p-chartwrap"); const b = await svg.boundingBox(); if (!b) return;
