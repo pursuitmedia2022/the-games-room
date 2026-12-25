@@ -62,11 +62,10 @@ const soloStep = {
     if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
   },
   outrank: async () => {
-    const ready = tv.locator("main .tg-actions button", { hasText: /^Ready/ });
-    if (await ready.count()) return ready.click({ timeout: 800 }).catch(() => {});
-    if (!(await clickAny(tv.locator(".rf-cell.can")))) return;
-    const atk = tv.locator(".rf-cell.dest.attack");
-    await clickAny((await atk.count()) && Math.random() < .8 ? atk : tv.locator(".rf-cell.dest"));
+    if (await tv.locator(".film-skip").count()) return tv.locator(".film-skip").click({ timeout: 800 }).catch(() => {});
+    if (await clickAny(tv.locator(".th-who:not(.gone)"))) return;
+    if (!(await clickAny(tv.locator(".th-hand .th-pick:not(:disabled)")))) return;
+    await clickAny(tv.locator(".th-hit.to"));
   },
   capitalism: async () => {
     if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});

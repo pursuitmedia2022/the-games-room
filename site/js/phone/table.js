@@ -8,7 +8,7 @@ import { kcFace, kcBack, chalice } from "../lib/kingscup.js";
 import { restSrc } from "../lib/rolldice.js";
 import { handName } from "../lib/fivestage.js";
 import { C3_LOOKS } from "./classic3.js";
-import { RF_LOOKS } from "./rankfile.js";
+import { THRONE_LOOKS } from "./throne.js";
 import { ij } from "./insidejob.js";
 import { pn } from "./phony.js";
 import { cap } from "./capitalism.js";
@@ -416,7 +416,7 @@ function tos(m, ctx) {
     note("Say it out loud for 10 points, or drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
 const FELTS = { dice5: "lk-dice", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };
