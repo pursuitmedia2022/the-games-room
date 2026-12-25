@@ -51,6 +51,8 @@ const TRACKS = {
   geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13),
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   cheapesttour: N("cheapesttour", 46.29998, .26), overthesidesong: N("overtheside", 22.34302, .26), oddoneout: N("lightbreeze", 47.99937, .13),
+  // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share
+  goldiesgone: N("goldiesgone", 47.59998, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -58,7 +60,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong" };
+const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
