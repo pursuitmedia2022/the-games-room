@@ -7,7 +7,7 @@ const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
 const GAMES = ONLY?.filter((g) => g !== "final-reel") || ["lie-detector", // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs
-  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
 

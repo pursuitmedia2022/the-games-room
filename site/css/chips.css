@@ -10,7 +10,7 @@
 .who { --ring: var(--gold); position: relative; display: inline-flex; align-items: center; gap: .55em; height: 2.6em; padding: 0 1.15em 0 .22em;
   border-radius: 99px; background: rgba(0,0,0,.18); color: var(--text); border: 2px solid var(--ring);
   font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
-.who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; }
+.who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; } /* the characters' hats and hair stick out sideways, so the name stands off a little */ .who .pchip + .nm { margin-left: .22em; }
 .who .pchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
 .who .pts { font-weight: 800; color: var(--gold-2); }

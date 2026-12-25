@@ -14,7 +14,7 @@ const DIR = "/brand/one-take/", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
 
 export const LIVE_FILM = {
-  label: "One Take intro film", song: "liveateightcut", length: 33.9, video: DIR + "film/intro.mp4", busy: 25.3,
+  label: "Live at Eight intro film", song: "liveateightcut", length: 33.9, video: DIR + "film/intro.mp4", busy: 25.3,
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...["stage", "traps", "lounge", "set", "cam", "logo"].map((n) => pic(n)),
     svgPic(TOMATO, 300, 288).then((c) => (PICS.tomato = c)), svgPic(SPLAT, 700, 700).then((c) => (PICS.splat = c)),
@@ -319,13 +319,13 @@ export function director(X, stars, winner) {
     flash(T - 29.05, .16);
   }
   function finale(T) {
-    const t = T - 30.41, logo = T - 31.51;
-    X.save(); camera(800, 450, lerp(1.12, 1, easeOut(t / 1.2))); studio(.12); back.forEach((i) => beam(xOf(i), stars[i].ink, .55, Math.sin(T * 3 + i) * 70));
+    const t = T - 30.41;
+    X.save(); camera(800, 450, lerp(1.12, 1, easeOut(t / 1.2))); studio(.12); screen(() => {}); back.forEach((i) => beam(xOf(i), stars[i].ink, .55, Math.sin(T * 3 + i) * 70));
     back.forEach((i) => { const u = T - 30.61 - Math.abs(SEAT[i] - 3.5) * .09, jump = u > 0 && u < .5; if (u < 0) return trap(i, true); if (!jump) return stand(i, T, { jump: i === winner ? 46 : 20 });
       trap(i, u < .25); X.save(); X.beginPath(); X.rect(xOf(i) - 150, -400, 300, 400 + FLOOR); X.ellipse(xOf(i), FLOOR, 80, 17, 0, 0, Math.PI); X.clip(); chip(i, xOf(i), FLOOR - 65 + lerp(200, 0, easeOut(u / .2)) - Math.sin(clamp((u - .06) / .44) * Math.PI) * 120, 112); X.restore(); });
     X.restore(); confetti(t + .9); heads(T, 860);
-    X.save(); shake(t, 22); sign(800, lerp(300, 200, ease((logo + .1) / .35)), lerp(1.9, lerp(1, .74, ease((logo + .1) / .35)), spring(t / .26)), T); X.restore();
-    if (logo > 0) { const k = lerp(1.8, 1, spring(logo / .24)), L = PICS.logo, w = 430 * k, h = w * L.naturalHeight / L.naturalWidth; X.save(); X.globalAlpha = clamp(logo / .06); put(L, 800 - w / 2, 426 - h / 2, w, h); X.restore(); }
+    const L = PICS.logo, h = 318 * lerp(1.9, 1, spring(t / .26)) * (1 + .012 * Math.sin(T * 8)), w = h * L.naturalWidth / L.naturalHeight; // the game's own logo
+    X.save(); shake(t, 22); X.globalAlpha = clamp(t / .05); put(L, 800 - w / 2, 320 - h / 2, w, h); X.restore();
     flash(t, .2);
   }
 

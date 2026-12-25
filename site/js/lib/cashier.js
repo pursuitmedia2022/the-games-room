@@ -49,7 +49,7 @@ export const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-
  * foot = elements for the bottom row (high score note, name form, buttons). side = optional element shown to the right
  * of the windows (the high score board in a solo game).
  */
-export function cashierPage(ranked, { foot = [], side = null, label = null, value = (p) => String(p.score) } = {}) {
+export function cashierPage(ranked, { foot = [], side = null, label = null, value = (p) => (typeof p.score === "number" ? p.score.toLocaleString() : String(p.score)) } = {}) {
   const n = ranked.length;
   // winner in the middle-left, then 3rd, 4th… to the right, 2nd on the left
   const order = n > 1 ? [ranked[1], ranked[0], ...ranked.slice(2)] : [ranked[0]];

@@ -1,6 +1,7 @@
 // Party game phone controls: each game gets a control shaped like the real thing instead of plain buttons.
 // ask(m, ctx) draws one prompt. ctx = { screen(...els), answer(id, value), send(obj), clock(t), icon() }.
 import { tower } from "../lib/tower.js";
+import { vault } from "./lastmillion.js";
 import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 
@@ -427,7 +428,7 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder };
+export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];
