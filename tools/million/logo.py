@@ -34,7 +34,7 @@ def burst(x, y, ang, delay, reach=26, spread=27):
     dx, dy = math.cos(math.radians(ang))*PUSH, math.sin(math.radians(ang))*PUSH
     return f'<g class="p" style="--x:{dx:.1f}px;--y:{dy:.1f}px;animation-delay:{delay}s">{"".join(o)}</g>'
 # Seven spots: (x, y, the way it bursts, delay, reach, spread). Three come out from behind the whole word...
-OUTER = [(94, 168, 238, 0), (548, 170, 300, -3.6), (332, 262, 96, -3)]
+OUTER = [(89, 198, 196, 0), (548, 170, 300, -3.6), (332, 262, 96, -3)]
 # ...and four push out of a letter's side and flop over the letter next door: the same, then the sideways limits (they start behind their letter).
 SIDE = {"M over I": ((146, 192, -27, -2.1, 24, 17), 156, 640), "L over L": ((242, 214, -12, -1.2, 37, 17), 242, 640), "O over I": ((432, 194, 207, -4.4, 15, 17), 0, 428), "N over O": ((520, 244, 166, -.5, 9, 17), 0, 517)}
 clips = "".join(f'<clipPath id="c{k}"><path d="M{a} 0H{b}V360H{a}z"/></clipPath>' for k, (_, a, b) in enumerate(SIDE.values()))
