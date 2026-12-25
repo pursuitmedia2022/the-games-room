@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
-const GAMES = ONLY?.filter((g) => g !== "final-reel") || ["lie-detector", // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs
+const GAMES = ONLY?.filter((g) => g !== "final-reel") || [ // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs; Lie Detector: tests/truthmachine.mjs
   "timeline", "odd-one-out"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
