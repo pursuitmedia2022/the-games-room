@@ -15,6 +15,7 @@ export const VOL = {
   tick: .3, press: .5, lockin: .9, swipe: .35, turn: .6, phonewrong: .4,
   // Broadside
   cannon: 1, incoming: .8, splash: .8, boom: 1, sunk: 1, "mum-p": .6, "mum-n": .6,
+  "mum-dregs": .6, "mum-wigglesworth": .6, "mum-gouda": .6, "mum-baguette": .6, "mum-buck": .6, "mum-churro": .6, "mum-olga": .6, "mum-fondue": .6,
   // Motive
   dun: 1, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
   // Wordsmith
@@ -58,7 +59,11 @@ export function playOn(a, out, id, { vol = 1, delay = 0, rate = 1 } = {}) {
   return () => { dead = true; if (src) { const t = a.currentTime; g.gain.setTargetAtTime(0, t, .05); try { src.stop(t + .3); } catch { /* already over */ } } };
 }
 // A captain's mumble is one long take with many places to start: where each burst of talk begins (seconds), and the length.
-const MUMBLE = { "mum-p": [10.36, 0, 2.913, 3.255, 4.758, 6.811], "mum-n": [9.64, 0, 1.483, 2.425, 2.868, 3.681, 4.413, 4.566, 6.579] };
+const MUMBLE = { "mum-p": [10.36, 0, 2.913, 3.255, 4.758, 6.811], "mum-n": [9.64, 0, 1.483, 2.425, 2.868, 3.681, 4.413, 4.566, 6.579],
+  "mum-dregs": [10.36, 0, 2.913, 3.255, 4.758, 6.811], "mum-wigglesworth": [9.64, 0, 1.483, 2.425, 2.868, 3.681, 4.413, 4.566, 6.579],
+  "mum-gouda": [10.24, 0, 1.733, 2.225, 2.818, 4.731, 4.913, 7.076], "mum-baguette": [8.68, 0, .903, 2.505, 2.748, 3.581, 3.693, 4.826],
+  "mum-buck": [7.3, 0, .523, 2.635, 3.278, 4.831], "mum-churro": [9.68, 0, 3.243, 4.615, 4.838, 6.621],
+  "mum-olga": [8.25, 0, .633, 2.125, 2.558, 3.791, 4.793, 5.416, 5.689], "mum-fondue": [11.55, 0, 1.243, 2.018, 2.803, 3.806, 4.269, 5.401, 5.844, 6.957, 7.672, 8.345, 8.887] };
 /** Mumble for ms while words come up, from a different place each time. delay: ms from now. Returns stop(). */
 export function mumbleOn(a, out, id, ms, delay = 0) {
   const from = a.currentTime + delay / 1000; let src = null, g = null, dead = false;
