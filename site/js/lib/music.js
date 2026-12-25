@@ -40,6 +40,8 @@ const TRACKS = {
   gungesong: N("gunge", 33.22431, .26), liedetector: N("bubbleandtick", 64.60667, .13),
   // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
   upupup: N("upupup", 32.4359, .26), takeyourpick: N("backstagepass", 79.98893, .13),
+  // Close Call: The Human Cannonballs (Kevin 2026-12-25): "Night on the Trapeze" loops under the game
+  cannonballs: N("trapeze", 57.11243, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),

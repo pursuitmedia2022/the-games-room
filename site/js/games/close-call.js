@@ -12,6 +12,7 @@ import { lookFelt, fit } from "../lib/looks.js";
 import { factsFor } from "../data/facts.js";
 import { ESTIMATES } from "../data/closecall.js";
 import { TARGETS, SHOTS, land } from "../lib/cannonrules.js";
+import { musicStart } from "../lib/music.js";
 import { circusReady, cannonEl, targetEl, picture, puffs, spread, cannonSfx as sfx } from "../lib/cannon.js";
 
 const MS = 30_000, SOLO_MS = 45_000;
@@ -39,6 +40,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("circus");
+  musicStart("cannonballs"); // the Cashier takes over from it at the end
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.splashes = 0; });
