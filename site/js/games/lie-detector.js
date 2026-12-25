@@ -6,32 +6,48 @@
 import { h, timerBar, lifecycle, countdown, tens } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { statements } from "../data/truefalse.js";
 import { subjectName } from "../data/subjects.js";
 import { factsFor } from "../data/facts.js";
 import { musicStart, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { GUNGE_FILM } from "../lib/tmfilm.js";
 import { tub, labReady, labSfx as sfx, FULL } from "../lib/truthlab.js";
 
 const TESTS = 12, MS = 15_000;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first test
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("lie");
   const loading = labReady(), ui = shell(root, game);
-  themeSong("gungesong", "liedetector");
+  const film = !filmShown;
+  if (film) GUNGE_FILM.load();
+  // When the music video is about to play, the start screen has the background tune and leaves the song to the video.
+  themeSong(film ? "liedetector" : "gungesong", "liedetector");
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["The machine makes a claim. Call it truth or lie before the clock runs out.", "A wrong call, or no call, pours gunge into your tank.",
       "Three of those and the tank’s full. The lot lands on your head.", "With friends, getting gunged costs you half your points. Highest score after twelve tests wins.", "On your own, see how many tests you pass before your tank is full.", "Quick right answers score up to 50."],
   });
   if (!life.alive) return;
+  // The lobby has to go before the video: the lounge music plays for as long as a lobby is on the page.
+  ui.body.querySelector(".lobby3")?.remove();
+  lookFelt("lab");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. Here comes the gunge!");
+    await playFilm(GUNGE_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   await loading;
   if (!life.alive) return;
-  lookFelt("lab"); musicStart("liedetector"); // the end page's song takes over from it
+  musicStart("liedetector"); // the end page's song takes over from it
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.wrong = 0; });
