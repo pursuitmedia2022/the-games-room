@@ -48,6 +48,7 @@ def parts(sheet, cols, least=.004):
         assert k not in out, (sheet, k); out[k] = Image.fromarray(p)
     assert len(out) == cols * 2, (sheet, sorted(out)); return [out[k] for k in sorted(out)]
 def save(p, name, tall):
+    """The sheets all look right; the blue army is turned round here to face the red one."""
     p = p.crop(p.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
     if name[-2] == "b": p = p.transpose(Image.FLIP_LEFT_RIGHT)   # the blue army looks left
     if p.height > tall: p = p.resize((round(p.width * tall / p.height), tall), Image.LANCZOS)
@@ -55,15 +56,35 @@ def save(p, name, tall):
     foot = np.array(p.getchannel("A"))[int(p.height * .9):]; xs = np.where(foot.max(0) > 100)[0]
     print(f'  "{name}": [{p.width / p.height:.3f}, {(xs[0] + xs[-1]) / 2 / p.width:.3f}, {(xs[-1] - xs[0]) / p.height:.3f}],')   # width, middle of the base, width of the base
 
+# The riders are rendered in Blender with the player characters' own parts (tools/profile-chips/chess.js, glb.cjs, draft.sh), one picture each in
+# <folder>/chips: w-king.png ... and w-king-x.png shouting. RIDE = where the middle of the chip sits on the empty piece and how wide it is, in parts of
+# the piece's width and height, and whether it stands behind the piece.
+RIDE = {"wP": (.46, .02, .48, 1), "wR": (.50, -.15, .56, 1), "wN": (.31, .17, .43, 0), "wB": (.53, .02, .43, 1), "wQ": (.63, -.11, .44, 0), "wK": (.60, .02, .42, 0)}
+RIDE |= {"b" + k[1]: v for k, v in RIDE.items()} | {"bQ": (.62, -.09, .44, 0), "bB": (.56, .06, .43, 1)}
+NAME = dict(zip("PRNBQK", ("pawn", "rook", "knight", "bishop", "queen", "king")))
+trim = lambda p: p.crop(p.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+def chip(army, k, shout=""):   # the picture, and the chip's middle and width in it
+    p = Image.open(f"{SRC}/chips/{army}-{NAME[k]}{shout}.png").convert("RGBA"); return p, p.width / 2, p.height * (.5 + .78 / 4.98), p.height * 2 / 4.98
+def empties(army):
+    """The six pieces with nobody on them, looking right."""
+    got = parts("knocked" if army == "w" else "knocked-b", 5); b = np.array(got[3]); hh, ww = b.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww]   # the mitre goes with the bishop's head
+    b[(xx > ww * .335) & (yy < hh * ((.37 - .107 * (xx / ww - .35)) if army == "w" else .378)), 3] = 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats((b[..., 3] > 40).astype(np.uint8)); b[lab != 1 + int(st[1:, 4].argmax()), 3] = 0; got[3] = Image.fromarray(b)
+    k = parts("riders" if army == "w" else "riders-b", 3)[5]; got[5:] = [k.crop((0, round(k.height * .305), k.width, k.height))]   # the king never loses his head: his body is cut from the old one, the new head covers what is left
+    return dict(zip("PRNBQK", map(trim, got)))
+
 def pieces():
-    for army, sheet in (("w", "riders"), ("b", "riders-b")):
-        for k, p in zip("PRNBQK", parts(sheet, 3)): save(p, army + k, 620)
+    for army in "wb":
+        for k, base in empties(army).items():
+            x, y, size, behind = RIDE[army + k]; c, cx, cy, wide = chip(army, k); z = base.height * size / wide; c = c.resize((round(c.width * z), round(c.height * z)), Image.LANCZOS); pad = base.height
+            im = Image.new("RGBA", (base.width + 2 * pad, base.height + pad)); spot = (round(pad + base.width * x - cx * z), round(pad + base.height * y - cy * z)); lay = Image.new("RGBA", im.size); lay.paste(c, spot); body = Image.new("RGBA", im.size); body.paste(base, (pad, pad))
+            if not behind:   # the chip's soft shadow on the piece
+                sh = blur(np.roll(np.array(lay.getchannel("A")), (pad // 40, -pad // 60), (0, 1)).astype(np.float32), pad / 60) * .5 / 255; q = np.array(body).astype(np.float32); q[..., :3] *= 1 - sh[..., None]; body = Image.fromarray(q.astype(np.uint8), "RGBA")
+            for q in ((lay, body) if behind else (body, lay)): im.alpha_composite(q)
+            save(im, army + k, 620)
 def clash():
     Image.fromarray(load("clash")).resize((1920, 1080), Image.LANCZOS).save(OUT + "clash.webp", quality=82, method=6)
-    for army, sheet in (("w", "knocked"), ("b", "knocked-b")):
-        got = parts(sheet, 5)
-        b = np.array(got[3]); hh, ww = b.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww]   # the mitre goes with the bishop's head
-        b[(xx > ww * .335) & (yy < hh * ((.37 - .107 * (xx / ww - .35)) if army == "w" else .378)), 3] = 0
-        n, lab, st, _ = cv2.connectedComponentsWithStats((b[..., 3] > 40).astype(np.uint8)); b[lab != 1 + int(st[1:, 4].argmax()), 3] = 0; got[3] = Image.fromarray(b)
-        for k, p, q in zip("PRNBQ", got[:5], got[5:]): save(p, f"x-{army}{k}", 560); save(q, f"h-{army}{k}", 420)
+    for army in "wb":
+        for k, p in empties(army).items():
+            if k != "K": save(p, f"x-{army}{k}", 560); save(chip(army, k, "-x")[0], f"h-{army}{k}", 420)
 for d in DO: globals()[d]()

@@ -185,3 +185,5 @@ const BUILD = {
     K.tube([[-.62, .4, .42], [-.7, .2, .44], [-.7, -.05, .44]], .025, glow("#fff", .7), h); K.eyes(.13, .26); lashes(K, .26, .13); K.brows(.36, .26, .14, H[1], .034, .22); cheeks(K, "#f58a7a", .5, -.12, .13); freckles(K, "#d8804a"); oh(K, -.36, .1, 1.15); return K; },
 };
 export function character(id, colour) { const p = CAST.find((x) => x.id === id), g = new THREE.Group(); g.add(BUILD[id](COLOURS[colour || p.c] || "#" + colour).g); return g; }
+
+export { cyl, cone, tor, cap, dome, gloss, two, shape, ext, smile, grin, oh, lens, freckles, nose, clump };
