@@ -5,13 +5,15 @@
 // The game is laid out on a 1600 x 900 stage, scaled to fit; the pictures reach further out so they always cover the screen and run
 // behind both bars. Only one video ever plays at a time (many TVs can't play two): the map stands still while a captain has the screen.
 import { h, shuffle } from "./util.js";
+import { sing } from "./music.js";
 import { chipEl } from "./players.js";
-import { mumble } from "./fx.js";
+import { mumble, play as sound } from "./fx.js";
 import { veil } from "./bsfx2.js";
 import { seaMap, tilted, mapPics } from "./bsmap.js";
 import { ART } from "../data/broadsideart.js";
 import { TAUNTS } from "../data/broadsidelines.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
+import { song, loot, slaps, lootMs, LINES, SONG_MS, FIRES, OPEN } from "./bsshow.js";
 
 const DIR = "/brand/broadside/", SKY = ["sun", "turn", "storm"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,7 +40,7 @@ export function stage() {
   const load = (id) => (pics[id] ||= { cut: image("cut-" + id), face: image("face-" + id) }), extras = (id) => Object.assign(load(id), { side: pics[id].side || image("side-" + id), bare: pics[id].bare || image("bare-" + id), hat: pics[id].hat || image("hat-" + id) });
   /** Everybody has a captain: { seat: { id, right } }. Puts their ships beside the map and starts fetching their films. */
   function cast(list) {
-    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids);
+    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props();
     edges.replaceChildren(...Object.values(list).map(({ id, right }) => { const E = ART.crew[id].edge[right ? "edgeR" : "edge"]; return h("i", { class: right ? "r" : "", style: { left: E[7] - E[3] + "px", top: E[8] - E[4] + "px", width: E[1] + "px", height: E[2] + "px", background: `url(${DIR}edge-${id}.webp) 0 ${-E[0]}px no-repeat` } }); }));
     if (!canPlay()) return;
     const all = (...names) => names.flatMap((n) => ids.map((id) => n.replace("*", id)));
@@ -64,7 +66,7 @@ export function stage() {
   const go = async () => { await Promise.all([0, 1].map(async () => { for (let id; !dead && (id = want.shift());) { const b = await fetch(DIR + id + ".mp4").then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (b && !dead) { films.set(id, URL.createObjectURL(b)); wake.get(id)?.(); if (id === "sea-" + SKY[sky]) startMap(); } } })); };
   go();
   /** Give a film a moment to arrive. */
-  const arrive = (id, ms) => films.has(id) ? true : want.length || ms ? Promise.race([new Promise((r) => wake.set(id, () => r(true))), sleep(ms).then(() => films.has(id))]) : false;
+  const arrive = async (id, ms) => films.has(id) ? true : want.length || ms ? Promise.race([new Promise((r) => wake.set(id, () => r(true))), sleep(ms).then(() => films.has(id))]) : false;
   function startMap() {
     const src = films.get("sea-" + SKY[sky]); if (!src || back.hidden || busy || dead) return;
     mapVid.classList.remove("on"); mapVid.src = src; mapVid.play?.().then(() => { if (!busy && !dead) mapVid.classList.add("on"); }).catch(() => {});
@@ -120,24 +122,24 @@ export function stage() {
   }
   /** Ships in action with a headline: kind = fire (this captain's ship fires everything) or down (one of theirs sinks). by: whose lettering the headline is in. */
   const action = (kind, seat, title, sub, by = seat) => film(skyFilm(`${kind}-${seats[seat].id}`), h("div", { class: `b2-head ${cls(by)}` }, h("b", {}, title), sub ? h("small", {}, sub) : null), kind === "fire" ? 2550 : 4100, { flip: seats[seat].right });
-  /** The two sides sail towards each other. */
-  const versus = (a, b, na, nb) => film(place3("wide"), h("div", { class: "b2-vs" }, h("div", { class: cls(a) }, h("b", {}, cap(a).crew), h("small", {}, na)), h("i", {}, "vs"), h("div", { class: cls(b) }, h("b", {}, cap(b).crew), h("small", {}, nb))), 4000, { draw: (c, t) => { const g = Math.min(1, t / 4.4), k = 1 - (1 - g) ** 2; sail(c, t, seats[a].id, -260 + 700 * k, 742, .62, false); sail(c, t + 1.7, seats[b].id, 1860 - 700 * k, 742, .62, true); } });
+  /** Who is fighting whom, for the end of the song. */
+  const versusTitle = (a, b, na, nb) => h("div", { class: "b2-vs" }, h("div", { class: cls(a) }, h("b", {}, cap(a).crew), h("small", {}, na)), h("i", {}, "vs"), h("div", { class: cls(b) }, h("b", {}, cap(b).crew), h("small", {}, nb)));
 
   /* ---------- cut-out captains, drawn over a film of the empty sea ---------- */
-  const foamy = (c, x, y, w, t) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(.6, "rgba(235,250,255,.4)"); g.addColorStop(1, "rgba(235,250,255,0)"); c.save(); c.translate(x, y + Math.sin(t * 1.9) * 2); c.scale(w, 13 + 2 * Math.sin(t * 2.3)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); };
+  const foamy = (c, x, y, w, t) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.72, "rgba(240,251,255,.7)"); g.addColorStop(1, "rgba(235,250,255,0)"); c.save(); c.translate(x, y + Math.sin(t * 1.9) * 2); c.scale(w, 13 + 2 * Math.sin(t * 2.3)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); };
   const MOUTHS = [1, 2, 3, 2, 0, 1, 3, 1];
   /** A ship from the side with its captain, x and y where it sits on the water, bow to the right unless left. */
   function sail(c, t, id, x, y, k, left) {
     const P = extras(id).side, S = ART.crew[id].side; if (!ready(P)) return;
     const put = () => { c.scale(left ? -k : k, k); c.rotate(Math.sin(t * 1.2) * .018); c.drawImage(P, -S.ax, -S.ay); };
     c.save(); c.globalAlpha = .2; c.beginPath(); c.rect(0, y, 1600, 900); c.clip(); c.translate(x, y); c.scale(1, -.8); put(); c.restore();
-    c.save(); c.translate(x, y + 6 + Math.sin(t * 1.5) * 4); put(); c.restore(); foamy(c, x, y + 5, S.w * k * .4, t);
+    c.save(); c.translate(x, y + 6 + Math.sin(t * 1.5) * 4); put(); c.restore(); foamy(c, x, y + 7, S.w * k * .43, t); foamy(c, x + (left ? -1 : 1) * S.w * k * .34, y + 5, S.w * k * .13, t + 1);
   }
   /** On deck, close up, with somebody else's hat on top. (x, y) = where the middle of the captain meets the water. */
-  function onDeck(c, t, id, x, y, k, { talk = false, left = false, hat = null } = {}) {
+  function onDeck(c, t, id, x, y, k, { talk = false, left = false, hat = null, m = talk ? MOUTHS[Math.floor(t / .085) % 8] : 0 } = {}) {
     const P = load(id), C = ART.crew[id].cut; if (!ready(P.cut)) return;
     c.save(); c.translate(x, y + Math.sin(t * 1.4) * 5); c.scale(left ? -k : k, k); c.rotate(Math.sin(t * 1.15) * .014); c.translate(-C.top[0], -Math.min(C.water, 900)); c.drawImage(P.cut, C.x, C.y);
-    if (talk && ready(P.face)) { const m = MOUTHS[Math.floor(t / .085) % 8]; c.drawImage(P.face, m * C.fw, 0, C.fw, C.fh, C.x + C.fx, C.y + C.fy, C.fw, C.fh); }
+    if (m && ready(P.face)) { c.drawImage(P.face, m * C.fw, 0, C.fw, C.fh, C.x + C.fx, C.y + C.fy, C.fw, C.fh); }
     if (hat && ready(extras(hat).hat)) { const H = ART.crew[hat].hat, q = C.r / H.r * .92; c.translate(C.top[0], C.top[1] + 16); c.rotate(.05 + Math.sin(t * 2.1) * .03); c.drawImage(pics[hat].hat, -H.ax * q, -H.ay * q, H.w * q, H.h * q); }
     c.restore();
   }
@@ -152,6 +154,25 @@ export function stage() {
   function winner(c, t, id, right, beaten, talk) {
     const C = ART.crew[id].cut, hat = beaten[0], H = ART.crew[hat].hat, y = Math.min(C.water, 900), k = Math.min(1, 700 / (y - C.top[1] + H.ay * C.r / H.r)), n = beaten.length;
     onDeck(c, t, id, right ? 1190 : 410, Math.min(y, 868), k, { talk, left: right, hat }); beaten.slice(0, 7).forEach((b, i) => { const at = 780 + (n > 1 ? i * 640 / (n - 1) : 330); bobbing(c, t + i, b, right ? 1600 - at : at, 800 + (i % 2) * 34, n > 4 ? 52 : n > 1 ? 66 : 84); });
+  }
+
+  /* ---------- the song before the battle and the treasure after it (lib/bsshow.js) ---------- */
+  const prop = {}, T = { ready, sail, foamy, prop, pics: extras, onDeck: (c, t, id, x, dy, k, o) => { const C = ART.crew[id].cut; onDeck(c, t, id, x, Math.min(C.water, 900) * k + 900 * (1 - k) + dy, k, o); } };
+  const props = () => { for (const n of ["isle", "chest", "limp", "slap"]) prop[n] ||= image(n); prop.deck ||= image("deck-sun"); };
+  /** The captains sing the chorus, 21 seconds. title: what it says at the end. */
+  async function theme(title) {
+    props(); const list = Object.values(seats).sort((a, b) => a.right - b.right).map((x) => x.id), draw = song(T, list), tune = await sing("bschorus"), late = []; const len = LINES.map((_, i) => (LINES[i + 1]?.[0][0] ?? 16.4) - .12); let t0 = 0;
+    if (dead) return;
+    const words = LINES.map((l, i) => h("p", { class: `b2-sung c-${[list[0], list[1], list[2 % list.length], list[0]][i]}`, style: { "--z": ["96px", "96px", "88px", "84px"][i], animationDelay: `${l[0][0] - .3}s, ${len[i]}s` } }, l.map(([at, w], k) => h("span", { style: { animationDelay: `${at}s`, animationDuration: `${(l[k + 1]?.[0] ?? at + .8) - at}s` } }, w + " ")))), oh = h("p", { class: `b2-sung c-${list[0]}`, style: { animationDelay: "18.25s, 19.7s" } }, "Oh. That."), end = h("div", { class: "b2-sung", style: { animationDelay: "19.86s, 60s" } }, title);
+    const ok = await film("wide-sun", [...words, oh, end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now() + (tune?.play() || 0); for (const s of FIRES) late.push(setTimeout(() => sound("cannon", { vol: .4 }), s * 1000)); late.push(setTimeout(() => sound("splash", { vol: .7 }), 6820)); } });
+    late.forEach(clearTimeout); tune?.stop(); return ok;
+  }
+  /** The winner finds the treasure, and everybody else finds out what it is for. */
+  async function treasure(seat, moment, who) {
+    props(); const me = seats[seat], losers = Object.values(seats).filter((x) => x !== me).map((x) => x.id), draw = loot(T, me.id, losers), s = line(seat, moment, who), late = [], at = (sec, f) => late.push(setTimeout(f, sec * 1000)); let t0 = 0;
+    const said = h("div", { class: `b2-said b2-loot ${cls(seat)}`, style: { animationDelay: `0s, ${OPEN - .9}s` } }, h("p", { style: { "--z": `${s.length > 60 ? 52 : 60}px` } }, spoken(s, 2300, 420)), h("small", {}, cap(seat).name)), found = h("div", { class: "b2-loot b2-found", style: { animationDelay: `${OPEN + .9}s, ${OPEN + 3.1}s` } }, "The Slappin\u2019 Glove!");
+    const ok = await film("deck-sun", [said, found], lootMs(losers.length), { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now(); hum = mumble(cap(seat).mum, 2300, 420); at(OPEN - 1, () => sound("drum", { vol: .5 })); at(OPEN + .05, () => sound("choir")); for (const [, q] of slaps(losers.length)) { at(q - .3, () => sound("swipe")); at(q, () => sound("slap")); } } });
+    late.forEach(clearTimeout); return ok;
   }
 
   /* ---------- choosing a captain ---------- */
@@ -170,7 +191,8 @@ export function stage() {
       cards.forEach((b) => b.classList.toggle("on", b.dataset.id === id)); words.className = `b2-hello c-${id}`; words.replaceChildren(h("p", {}, spoken(x.hello, 1700, 150)), h("small", {}, x.name));
     }
     busy = true; stopMap(); still.src = DIR + "deck-sun.webp"; still.hidden = play2d.hidden = false; el.classList.add("cut"); curtain.classList.add("on", "shade"); el.append(box);
-    const c = play2d.getContext("2d"), loop = setInterval(() => { if (document.hidden) return; const n = performance.now(), t = (n - t0) / 1000, a = (n - since) / 1000, K = cur && Math.min(1, 640 / (Math.min(ART.crew[cur].cut.water, 900) - ART.crew[cur].cut.y)); c.clearRect(0, 0, 1600, 900); if (cur) onDeck(c, t, cur, 340 - 700 * Math.max(0, 1 - a / .35) ** 3, Math.min(ART.crew[cur].cut.water, 900) * K + 900 * (1 - K), K, { talk: a > .15 && a < 1.85 }); }, 42);
+    const c = play2d.getContext("2d"), loop = setInterval(() => { if (document.hidden) return; const n = performance.now(), t = (n - t0) / 1000, a = (n - since) / 1000, C = cur && ART.crew[cur].cut, chin = cur && C.y + C.fy + C.fh + 55, K = cur && Math.min(1, 520 / (chin - C.y)); c.clearRect(0, 0, 1600, 900); if (cur) onDeck(c, t, cur, 350 - 700 * Math.max(0, 1 - a / .35) ** 3, 620 + (Math.min(C.water, 900) - chin) * K, K, // the chin stays above the words
+      { talk: a > .15 && a < 1.85 }); }, 42);
     arrive("deck-sun", 6000).then((ok) => { if (ok && !over && !dead) { cutVid.src = films.get("deck-sun"); cutVid.loop = true; cutVid.play().then(() => !over && cutVid.classList.add("on"), () => {}); } });
     return { show, say: (a, b) => { head.textContent = a; hint.textContent = b; },
       take(id, name) { taken[id] = name; const b = cards.find((x) => x.dataset.id === id); b.classList.add("gone"); b.append(h("span", {}, name)); },
@@ -229,7 +251,7 @@ export function stage() {
   addEventListener("gamesroom:leave", off, { once: true }); addEventListener("hashchange", off, { once: true });
 
   return {
-    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, film, action, versus, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
+    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, film, action, versusTitle, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
     get sky() { return sky; }, get alive() { return !dead; },
     /** Is the film of this action here yet? */
     can: (kind, seat) => films.has(skyFilm(`${kind}-${seats[seat].id}`)),

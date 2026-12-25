@@ -25,7 +25,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   const e0 = errors.length;
   await page.getByRole("button", { name: "Start" }).click();
   if (id === "outrank") await page.locator("main .tg-actions button", { hasText: /^Ready/ }).click({ timeout: 15000 });
-  if (id === "broadside") await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 15000 }); // saves start once the fleet sails
+  if (id === "broadside") { await page.locator(".b2-card").nth(2).click({ timeout: 20000 }); await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 40000 }); } // saves start once the fleet sails
   const s0 = await until(() => read(id));
   if (!s0) { fail(`${id}: nothing saved`); continue; }
   await leave();
@@ -44,7 +44,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   await open(id);
   await page.locator(".lobby-restart").click();
   if (id === "outrank") await page.locator("main .tg-actions button", { hasText: /^Ready/ }).click({ timeout: 15000 });
-  if (id === "broadside") await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 15000 });
+  if (id === "broadside") { await page.locator(".b2-card").nth(2).click({ timeout: 20000 }); await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 40000 }); }
   await page.waitForTimeout(3500);
   const s2 = await read(id);
   if (!s2 || s2[field] >= val) fail(`${id}: restart didn't start fresh (${field} ${s2 && s2[field]})`);

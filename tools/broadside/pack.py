@@ -23,7 +23,7 @@ def film(d):
 
 def art():
     J = lambda d: json.load(open(f"{B}/{d}/meta.json")); R = lambda v: round(v, 2)
-    m = J("map-sun"); old = json.loads(re.search(r"ART = (.*);", open(ROOT + "/js/data/broadsideart.js").read()).group(1)); A = {"crew": old.get("crew"), "corners": m["corners"], "guns": [[round(x) for x in g] for g in m["guns"]]}
+    m = J("map-sun"); old = json.loads(re.search(r"ART = (.*);", open(ROOT + "/js/data/broadsideart.js").read()).group(1)); A = {"crew": old.get("crew"), "prop": old.get("prop"), "corners": m["corners"], "guns": [[round(x) for x in g] for g in m["guns"]]}
     s0 = J("ship-p-4h"); A["cell"] = R(s0["cell"])
     (tl, tr, br, bl) = m["corners"]; W = (tr[0] - tl[0]) / (br[0] - bl[0]); y = lambda t: (tl[1] * (1 - t) + bl[1] * W * t) / (1 + (W - 1) * t); A["cellH"] = R(y(.55) - y(.45))
     # a square on fire: 26 steps that loop (the last 6 fade into the first 6)

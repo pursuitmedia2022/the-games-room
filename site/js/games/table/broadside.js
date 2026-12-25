@@ -137,8 +137,7 @@ export default async function play(root, game) {
     players.forEach((p) => p.remote && phoneWait(`${CAPTAIN[A.cap].crew} against ${CAPTAIN[B.cap].crew.replace("The", "the")}. Watch the TV!`, p.id));
     await S.arrive("wide-sun", 1500);
     if (!life.alive) return;
-    sound("horn", { vol: .7 });
-    await S.versus("p", "n", A.name, B.name);
+    await S.theme(S.versusTitle("p", "n", A.name, B.name));
     if (!life.alive) return;
   }
 
@@ -341,7 +340,7 @@ export default async function play(root, game) {
   phoneWait(`${winner.name} win${you(winner) ? "" : "s"}!`);
   caps(winner);
   R.set("GAME OVER", `${winner.name.toUpperCase()} WIN${you(winner) ? "" : "S"} THE BATTLE`, "");
-  await S.scene("win", winner.side, "I won", who(winner)); if (!life.alive) return end();
+  if (!(await S.treasure(winner.side, "I won", who(winner)))) await S.scene("win", winner.side, "I won", who(winner)); if (!life.alive) return end();
   await S.scene("lose", loser.side, "I lost", who(loser)); if (!life.alive) return end();
   end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
   themeSong("bschorus", "menu"); // the chorus once more for the winner, then the lounge music
