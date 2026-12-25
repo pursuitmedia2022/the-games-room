@@ -50,7 +50,7 @@ const TRACKS = {
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game
   geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13),
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
-  overthesidesong: N("overtheside", 22.34302, .26), oddoneout: N("lightbreeze", 47.99937, .13),
+  cheapesttour: N("cheapesttour", 46.29998, .26), overthesidesong: N("overtheside", 22.34302, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),

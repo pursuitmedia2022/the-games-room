@@ -130,6 +130,20 @@ if name == "shark":
 if name == "fin":
     W, H = 520, 460; V = [(-.95, 0), (-.7, .42), (-.35, .88), (.08, 1.3), (.5, 1.55), (.62, 1.5), (.5, 1.1), (.46, .7), (.55, .3), (.78, 0)]; V = smooth(V); n = len(V); me = bpy.data.meshes.new("f"); me.from_pydata([(a, s*.15*(1-.85*b/1.55), b) for s in (-1, 1) for a, b in V], [], [tuple(range(n)), tuple(range(2*n-1, n-1, -1))]+[(i, i+n, (i+1) % n+n, (i+1) % n) for i in range(n)]); me.materials.append(mat("#3d5a78", .25, coat=.8, noise=.15, bump=.1, nscale=6)); o = bev(link(bpy.data.objects.new("f", me)), .05, 4)
     sky([(0, "#4fc0c8"), (.5, "#ffd8b8"), (1, "#8fb4f0")], .75); light("AREA", (-4, -5, 6), (0, 0, .8), 320, "#ffe6c0", 2); ortho((0, -20, 1.4), (-.1, 0, .8), 1.9)
+if name == "chute":  # Bargain Barry's parachute: a patched canopy, its lines meeting at the bottom middle
+    W, H = 900, 1000; n = 12; m = 14; V = []; F = []; pk = []
+    for j in range(m+1):
+        t = j/m*pi*.5
+        for i in range(n*8+1):
+            a = 2*pi*i/(n*8); g = abs(sin(a*n/2)); r = 2.6*sin(t)*(1+.05*g*sin(t)); z = 1.75*cos(t)+.22*(1-g)*sin(t)**6*-1+.1*g*sin(t); V.append((r*cos(a), r*sin(a), z))
+    for j in range(m):
+        for i in range(n*8): k = j*(n*8+1)+i; F.append((k, k+1, k+n*8+2, k+n*8+1)); pk.append((i//8) % 2 if not (i//8 == 9 and 6 <= j < 10 and 1 <= i % 8 < 6) else 2)
+    me = bpy.data.meshes.new("c"); me.from_pydata(V, [], F); [me.materials.append(mat(c, .7, bump=.15, nscale=6)) for c in ("#e0342c", "#fff4e0", "#3f8fd0")]
+    for f, q in zip(me.polygons, pk): f.material_index = q; f.use_smooth = True
+    o = link(bpy.data.objects.new("c", me)); o.location = (0, 0, 2.2); o.modifiers.new("s", "SOLIDIFY").thickness = .03
+    rp = mat("#f3e6cb", .9)
+    for i in range(n): a = 2*pi*i/n; cable([(2.6*cos(a), 2.6*sin(a), 2.0), (.45*cos(a), .2*sin(a), -1.6)], .018, rp)
+    sky([(0, "#ffd8b8"), (.5, "#cfe4ff"), (1, "#8fb4f0")], .8); light("AREA", (-4, -7, 8), (0, 0, 2), 700, "#fff0d8", 3); light("AREA", (5, -4, -3), (0, 0, 2), 160, "#ffd0a8", 4); ortho((0, -20, -1), (0, 0, 1.2), 6.4)
 def wood(c):
     m = mat(c, .6, coat=.15, noise=.5, nscale=1, bump=.35); nt = m.node_tree; n = next(x for x in nt.nodes if x.type == "TEX_NOISE"); g = next(x for x in nt.nodes if x.type == "NEW_GEOMETRY"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.55, 1.5, 9); nt.links.new(g.outputs["Position"], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs["Vector"]); n.inputs["Distortion"].default_value = .6; return m
 if name in ("crate", "sign", "signl", "cratew"):
