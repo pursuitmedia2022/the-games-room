@@ -19,11 +19,11 @@ if __name__ == "__main__":
     # the jetty
     fx("foghorn", 0, .25, 1.6); fx("hammer", .42, .35); voice("barry-rollup", .15, 1.08)
     for k in range(4): fx("tape", 2.55 + k * .33, .5, .4)
-    fx("coins", 3.75, .35); fx("applause", 3.9, .3, 1.5)
+    fx("stamp", 3.78, .6); fx("applause", 3.9, .3, 1.5)
     # the small print
-    fx("envelope", 5.1, .5); voice("dave-print", 5.3, 1.15); fx("dun", 10.75, .4, 1.0); fx("coins", 11.3, .4); fx("ooh", 11.4, .7)
+    fx("envelope", 5.1, .5); voice("dave-print", 5.3, 1.15); fx("dun", 10.75, .4, 1.0); fx("ooh", 11.4, .7)
     # out of fuel
-    fx("reelstop", 13.25, .4); fx("trap", 13.65, .4, .8); voice("barry-fuel", 13.0); fx("gasp", 13.7, .25, .8); fx("clock", 16.6, .5, .9)
+    fx("reelstop", 13.25, .4); voice("barry-fuel", 13.0); fx("gasp", 13.7, .25, .8); fx("clock", 16.6, .5, .9)
     # off he goes
     voice("barry-stop", 17.5); fx("boing", 20.4, .6)
     song = f.rd("theme-a.mp3"); p = abs(song).max(1); a = max(0, np.flatnonzero(p > p.max() * .01)[0] - 1500); song = f.ends(song[a:np.flatnonzero(p > p.max() * .004)[-1] + 11025], .005, .3); song *= .16 / np.sqrt((song ** 2).mean()); put(song, S)
