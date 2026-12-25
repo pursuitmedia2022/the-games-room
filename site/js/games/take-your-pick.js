@@ -8,7 +8,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { QUESTIONS } from "../data/questions.js";
@@ -16,6 +16,9 @@ import { PICKS } from "../data/takeyourpick.js";
 import { KINDS, pickEl, rig, artReady, tpSfx } from "../lib/typ.js";
 import { climbTower, field, rain, sue, SLOTS } from "../lib/fest.js";
 import { loop } from "../lib/fx.js";
+import { musicStart, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { PICK_FILM } from "../lib/typfilm.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000, CLIMB_MS = 10_000, STORM = 4;
 const NEED = [0, 400, 900, 1500, 2200, 3000, 3800, 4600]; // on your own: the points each rung costs
@@ -31,11 +34,16 @@ function deal() {
   }));
 }
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the board
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("fest");
   const loading = artReady();
   const ui = shell(root, game);
+  const film = !filmShown;
+  if (film) PICK_FILM.load();
+  themeSong(film ? "takeyourpick" : "upupup", "takeyourpick"); // the film sings the song, so the start screen before it plays the background tune
   await intro(ui.body, game, {
     rules: ["Five kinds of music, with four guitar picks each. 100 is the easiest and 400 is the hardest.",
       "Take turns choosing a pick on your phone. Everybody answers the question.",
@@ -45,6 +53,14 @@ export default async function play(root, game) {
       "Lightning gets the highest climber with a wrong answer. They drop to the bottom, points and all. Top of the tower at the end wins."],
   });
   if (!life.alive) return;
+  if (film) {
+    filmShown = true;
+    ui.body.querySelector(".lobby3")?.remove(); // the lounge music plays for as long as a lobby is on the page
+    if (party.room) phoneWait("Eyes on the TV. The headliner’s in trouble!");
+    await playFilm(PICK_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
+  musicStart("takeyourpick"); // the Cashier takes over from it at the end
   await loading;
   if (!life.alive) return;
   lookFelt("festday");

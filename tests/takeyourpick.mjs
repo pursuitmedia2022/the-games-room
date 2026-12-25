@@ -1,5 +1,5 @@
-// Take Your Pick: checks its question lists, then plays a solo game and a TV with three phones to the end through the real Worker
-// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party] [phones, 2 to 8]
+// Take Your Pick: checks its question lists, then plays a solo game, a TV with three phones to the end and the music through the real Worker
+// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 import { PICKS } from "../site/js/data/takeyourpick.js";
@@ -23,7 +23,7 @@ async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4);
   const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400);
-  await p.locator(".lobby-start").click(); let last = "", asked = 0, picked = 0, climbs = 0; const news = new Set(); const end = Date.now() + 170_000;
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 2200); await p.locator(".film-skip").click({ timeout: 3000 }).catch(() => check(false, "the film ended by itself")); let last = "", asked = 0, picked = 0, climbs = 0; const news = new Set(); const end = Date.now() + 170_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
     const s = await p.evaluate(() => { const q = document.querySelector(".tp-panel.on .question"), b = [...document.querySelectorAll(".tp-ans")]; return { q: q?.textContent, live: b.some((x) => !x.disabled), o: b.map((x) => x.dataset.value), n: document.querySelectorAll(".tp-board button.tp-pk:not(:disabled)").length, go: !!document.querySelector("button.tp-go"), news: document.querySelector(".tp-panel.news .tp-big")?.textContent, spill: [...document.querySelectorAll(".tp-panel")].some((e) => e.offsetHeight > 660) }; });
     check(!s.spill, `solo: the panel is too tall: ${s.q}`);
@@ -48,7 +48,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/take-your-pick`); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/take-your-pick`); await tv.waitForTimeout(1200); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
   let asked = 0, lastQ = "", chose = 0, went = 0; const saw = new Set(), T = `tv${N}-`; const end = Date.now() + 170_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
     const t = await tv.evaluate(() => ({ q: document.querySelector(".tp-panel.on .question")?.textContent, done: !!document.querySelector(".tp-ans.correct"), n: document.querySelectorAll(".tp-board .tp-pk").length, up: !document.querySelector(".tp-board[hidden]"), news: document.querySelector(".tp-panel.news .tp-big")?.textContent, go: !!document.querySelector(".tp-go"), rungs: [...document.querySelectorAll(".tp-man")].map((x) => x.dataset.level), spill: [...document.querySelectorAll(".tp-panel")].some((e) => e.offsetHeight > 660) }));
@@ -71,7 +71,27 @@ async function group() {
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   console.log(`party (${code}): ${asked} questions, ${chose} chosen on phones, scores ${done.join(", ")}`);
 }
-await Promise.all([only !== "party" && solo(), only !== "solo" && group()].filter(Boolean));
+/** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = async () => (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); // the lounge loop is there but silent
+  let l = await lobby(); check(l === "80.0 loop", `music: the first start screen should play "80.0 loop", was "${l}"`);
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await is("32.4", "the film"); await p.locator(".film-skip").click(); await is("80.0 loop", "the game"); await p.locator("#tp").waitFor({ timeout: 20000 }); await is("80.0 loop", "the board");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(1500); await p.evaluate(() => { location.hash = "#/take-your-pick"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); // a second go: the start screen sings, and no film
+  l = await lobby(); check(l === "32.4", `music: the second start screen should sing "32.4", was "${l}"`);
+  await p.locator(".lobby-start").click(); await is("80.0 loop", "the second game"); check(!(await p.locator(".film").count()), "the film should play only once");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/80\.0|32\.4/.test(await on()), "music: leaving should stop the tune");
+  await b.close(); console.log("music checked");
+}
+
+const run = (n) => !only || only === n;
+await Promise.all([run("solo") && solo(), run("party") && group(), run("music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Take Your Pick: all good");

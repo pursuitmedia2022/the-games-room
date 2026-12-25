@@ -31,6 +31,7 @@ if (only !== "rules") {
 
   const solo = async () => {
     const ctx = await browser.newContext({ viewport: { width: W, height: H } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nowelcome#/close-call`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click();
+    await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 1500); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached" });
     let last = "", n = 0, want = 0; const end = Date.now() + 110_000;
     while (Date.now() < end) {
       const s = await state(p); if (s.over) break; check(!s.spill && s.boxLow < 0.84, `solo: a box does not fit (${s.head || s.q})`);
@@ -50,6 +51,7 @@ if (only !== "rules") {
     const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => { const d = devices["iPhone 13"], c = await browser.newContext(i === 1 ? { ...d, viewport: { width: 750, height: 342 } } : i === 2 ? { ...d, viewport: { width: 360, height: 560 } } : d); await fast(c); const ph = await c.newPage(); watch(ph, name);
       await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph; }));
     await tv.goto(`${base}/?nowelcome#/close-call`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+    await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 1500); await shot(phones[0], "phone-film"); check(/short of a star/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await tv.locator(".film-skip").click({ timeout: 3000 });
     const T = `tv${N}-${W}x${H}-`, score = Array(N).fill(0), offs = [0, 0.1, 0.3, 0.3, 0.45, 0.6, 0.02, 1.6]; let last = "", n = 0, done = 0; const end = Date.now() + 200_000;
     while (Date.now() < end) {
       const s = await state(tv); if (s.over) break; check(!s.spill && s.boxLow < 0.84, `TV: a box does not fit (${s.head || s.q})`);

@@ -6,12 +6,15 @@
 import { h, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { factsFor } from "../data/facts.js";
 import { ESTIMATES } from "../data/closecall.js";
 import { TARGETS, SHOTS, land } from "../lib/cannonrules.js";
+import { musicStart, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { STAR_FILM } from "../lib/ccfilm.js";
 import { circusReady, cannonEl, targetEl, picture, puffs, spread, cannonSfx as sfx } from "../lib/cannon.js";
 
 const MS = 30_000, SOLO_MS = 45_000;
@@ -26,19 +29,33 @@ const say = (n, q, unit = true) => {
 const far = (d, q) => (d < q.step / 2 ? "spot on" : `${q.year ? `${Math.round(d)} ${Math.round(d) === 1 ? "year" : "years"}` : say(d, q)} off`);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first question
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("close"); // the lobby keeps its usual look
   const loading = circusReady(), ui = shell(root, game);
+  const film = !filmShown;
+  if (film) STAR_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "cannonballs" : "lightthefuse", "cannonballs");
   await intro(ui.body, game, {
     rules: ["Eight questions, and every answer is a number. Your guess is how far you fly.", "The closer you land to the right number, the more you score, up to 100.",
       "Land in the target for 50 more. It starts as a paddling pool and shrinks to a bathtub, a bucket, then a teacup.", "The last two shots are at the teacup, and they’re worth triple.",
       "The worst shot each time goes out through the roof and scores nothing.", "On your own, see how many points eight shots can get you."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+  lookFelt("circus");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. The circus is short of a star!");
+    await playFilm(STAR_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   await loading;
   if (!life.alive) return;
-  lookFelt("circus");
+  musicStart("cannonballs"); // the Cashier takes over from it at the end
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.splashes = 0; });
