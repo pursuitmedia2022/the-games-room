@@ -147,7 +147,7 @@ export default async function play(root, game) {
     addEventListener("gamesroom:leave", stop, { once: true }); addEventListener("hashchange", stop, { once: true });
     R.set("NEW BATTLE", "CHOOSE YOUR CAPTAIN", "");
     if (!party) {
-      A.cap = await P.pick(); if (!life.alive) return; P.take(A.cap, A.name); sound("ding"); await S.hold(500);
+      A.cap = await P.pick(); if (!life.alive) return; P.take(A.cap, A.name); sound("join"); await S.hold(500);
       B.cap = spare([A.cap]); P.show(B.cap); P.take(B.cap, B.name); P.say(CAPTAIN[B.cap].name, `${B.name} will sail with ${CAPTAIN[B.cap].crew.replace("The", "the")}`); await S.hold(3200);
     } else {
       P.show(spare([]), false);
