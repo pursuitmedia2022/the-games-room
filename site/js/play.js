@@ -24,6 +24,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -260,6 +261,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
+    case "op": clearTimeout(queued); opera(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.

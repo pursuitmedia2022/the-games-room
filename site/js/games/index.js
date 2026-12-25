@@ -15,7 +15,7 @@ export const GAMES = [
     blurb: "Two choices and one right answer, so pick left or right, fast.",
     load: () => import("./double-bill.js") },
   { id: "sound-check", kind: "All music · solo or party", logo: "/brand/games/sound-check.svg", name: "Sound Check", emoji: "🎧", group: "new", color: "--game-7",
-    blurb: "Three rounds of music: trivia, name the decade and guess the artist from clues.",
+    blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
   { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.svg", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
     blurb: "Put four moments from history in the right order.",
