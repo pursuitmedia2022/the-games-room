@@ -1,5 +1,5 @@
 // Sound Check, The Phantom's Last Act: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/soundcheck.mjs http://127.0.0.1:8787 [shots-dir] [solo|lose|party|spare] [phones, 2 to 8]
+// Usage: node tests/soundcheck.mjs http://127.0.0.1:8787 [shots-dir] [solo|lose|music|party|spare] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 import { DECADES, ARTISTS } from "../site/js/data/music.js";
@@ -20,6 +20,24 @@ const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15
 const state = (p) => p.evaluate(() => ({ q: document.querySelector(".op-in .question, .op-clues li")?.textContent, who: !!document.querySelector(".op-clues"), live: !!document.querySelector("button.op-ans:not(:disabled)"), o: [...document.querySelectorAll(".op-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".op-ans.correct"),
   big: document.querySelector(".op-big")?.textContent || "", kick: document.querySelector(".op-k")?.textContent || "", title: !!document.querySelector(".op-in.title"), bow: !!document.querySelector(".op-in.bow"), over: !!document.querySelector(".result"),
   lit: document.querySelectorAll(".op-boxes .op-flame:not(.out)").length, ghosts: document.querySelectorAll(".op-seat.ghost").length, spill: [...document.querySelectorAll(".op-in")].some((e) => e.scrollHeight > e.clientHeight + 2) }));
+
+/** The right tune at the right time: Phantom Funk before the film and under the game, the Phantom's song in the film and on the start screen after that. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
+  await lobby("64.6", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("47.4", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  await p.locator(".film-skip").click();
+  await is("64.6 loop", "the game"); await p.locator("button.op-ans:not(:disabled)").first().waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|47\.4/.test(await on()), "music: leaving should stop the tune");
+  { await p.evaluate(() => { location.hash = "#/sound-check"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); await lobby("47.4", "the start screen the second time"); await p.locator(".lobby-start").click(); await p.locator(".op-in").first().waitFor({ timeout: 15_000 }); check(await p.locator(".film").count() === 0, "film: played a second time"); }
+  await b.close(); console.log("music checked");
+}
 
 /** Solo: gets the questions numbered in `miss` wrong. */
 async function solo(name, miss, wantOver, wantScore) {
@@ -74,6 +92,7 @@ async function group(name, size, plan) {
 const want = (n) => !only || only === n;
 await Promise.all([
   want("solo") && solo("solo", [2, 3], 15, 5 * 20 - 40 + 100 + 300 + 300), // two wrong early on; the candles come back, so all three are lit at the end
+  want("music") && music(),
   want("lose") && solo("lose", [1, 3, 4], 4, 20),
   want("party") && group("party", N, (i, n, ghost) => ghost || i === 0 || (i === 1 ? n % 3 !== 0 : n % 2 === 0 && i % 2 === 0)).then((r) => { check(r.bigs.some((b) => /haunts/.test(b)), "no ghost haunted anybody"); check(r.bigs.some((b) => /is back/.test(b)), "no ghost came back"); }),
   want("spare") && group("spare", 2, (i, n) => (n > 3 ? i === 0 : n === 3 ? null : false)).then((r) => { check(r.bigs.some((b) => /themselves/.test(b)), "the last candles did not light themselves"); check(r.asked === 4, `spare took ${r.asked} questions`); check(r.done[0] > r.done[1], "the last candle did not win"); }),
