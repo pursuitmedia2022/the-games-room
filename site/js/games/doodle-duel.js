@@ -124,7 +124,7 @@ async function playersDraw(ui, players, life) {
     const feed = h("ol", { class: "dd-notes", "aria-live": "polite" });
     const got = new Map(); // pid -> pts
     const side = h("aside", { class: "dd-side" }, feed);
-    const stage = h("div", { class: "dd-stage" }, h("div", { class: "dd-desk" }, desk(), h("div", { class: "dd-left" }, maskEl, pp.el), side));
+    const stage = h("div", { class: "dd-stage" }, h("div", { class: "dd-desk" }, h("div", { class: "dd-left" }, desk(), maskEl, pp.el), side));
     ui.body.replaceChildren(stage);
     ladder.show(players);
 
@@ -148,7 +148,7 @@ async function playersDraw(ui, players, life) {
         while (hintAt.length && used >= hintAt[0]) { hintAt.shift(); open.add(letters[open.size]); maskEl.textContent = mask(word, open); tellMask(); }
       }, () => end()));
       clockLeft = () => t.left();
-      const say = (q, text, cls = "", sub = "") => { feed.prepend(note(q, text, cls, sub)); while (feed.children.length > 6) feed.lastChild.remove(); };
+      const say = (q, text, cls = "", sub = "") => { feed.prepend(note(q, text, cls, sub)); while (feed.children.length > 4) feed.lastChild.remove(); }; // max 4: two rows, leaving room for Scribbles below
       let closeSaid = false;
       const on = (e) => {
         const { pid, msg } = e.detail;

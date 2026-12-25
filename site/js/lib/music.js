@@ -17,6 +17,18 @@ const TRACKS = {
   capitalism: T("capitalism-smug-lounge", 64, 112, .13),
   menu: T("capitalism-smug-lounge", 64, 112, .13),
   lastcard: N("felony", 22.84685, .13),
+  // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
+  splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
+  splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
+  // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
+  bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
+  // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
+  motivesong: N("itwasntme", 47.6, .26), motive: N("suspecttango", 71.08331, .13),
+  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen and its chorus again at the end; "Tiptoe" loops under the game
+  ratfamily: N("ratfamily", 48.43093, .26), ratchorus: N("ratchorus", 29.88803, .26), insidejob: N("tiptoe", 59.97805, .13),
+  // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
+  liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
+  liveateightcut: N("liveateightcut", 34.63478, .26), // the theme cut to 34 seconds for the intro film (lib/laefilm.js)
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -39,8 +51,8 @@ bytes("menu");
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }
 function level(p) {
   if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
-  if (p === menu) return v;
-  if (p === cur) { if (page) v *= .12; else if (p.duck) v *= .3; }
+  if (p === menu) return cur && (cur.lobby || cur.film) ? 0 : v;
+  if (p === cur) { if (page) v *= page.once ? 0 : .12; else if (p.duck) v *= p.duck === "silent" ? 0 : .3; }
   return v;
 }
 function begin(p, fadeIn = 2) {
@@ -51,8 +63,9 @@ function begin(p, fadeIn = 2) {
   load(p.key, a).then((buf) => {
     if (p.tok !== tok) return; // halted (mute, or left) while it was loading
     if (p.dead || !buf || !soundOn()) { p.src = null; return; }
-    const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
-    s.connect(p.g); s.start(); p.src = s; ramp(p.g, a, level(p), fadeIn);
+    const s = a.createBufferSource(); s.buffer = buf; s.loop = !p.then && !p.film; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
+    if (p.then) s.onended = () => { if (p === cur && p.src === s) { musicStart(p.then); cur.lobby = true; } }; // sung once, then the game's own loop
+    s.connect(p.g); s.start(0, p.film ? Math.max(0, p.film()) : 0); p.src = s; ramp(p.g, a, level(p), fadeIn);
   });
 }
 function halt(p, fade = 1.2) {
@@ -64,11 +77,27 @@ function relevel(p, s = .8) { if (p && p.g && p.src && p.src !== "loading") ramp
 /** Start a game's main music (does nothing for unknown games). Returns stop(). */
 export function musicStart(key, lvl = 1) {
   if (!TRACKS[key]) return () => {};
-  if (cur && cur.key === key) return stop;
+  if (cur && cur.key === key) { cur.lobby = false; return stop; }
   stop(); cur = { key, level: lvl, duck: false, src: null, g: null };
   begin(cur); return stop;
 }
-/** Turn the main music down (true) while a page plays its own background sound, then back up (false). */
+/** A game's theme song on its start screen: the menu music stays silent, the song plays once and then runs into the
+ *  game's loop (key). themeSong(key, key) just loops. The game's own musicStart(key) after Start takes over from either. Returns stop(). */
+export function themeSong(theme, key) {
+  stop(); cur = { key: theme, level: 1, duck: false, src: null, g: null, then: theme === key ? null : key, lobby: true };
+  begin(cur, .1); relevel(menu, .4); return stop;
+}
+/** The song under an intro film, played once. at() = how many seconds into the film we are, so a song that starts late (the
+ *  file was slow, or the sound came back on halfway) joins in at the right place. Returns stop(). */
+export function filmSong(key, at) {
+  stop(); cur = { key, level: 1, duck: false, src: null, g: null, film: at };
+  begin(cur, .05); relevel(menu, .2); return stop;
+}
+/** Fade out whatever the game has playing, such as the lobby's music while a film gets ready. */
+export const musicStop = () => stop();
+/** Fetch a song ahead of time. */
+export const loadSong = (key) => { const x = audioOut(); return x ? load(key, x.a) : bytes(key); };
+/** Turn the main music down (true) or right off ("silent") while a page plays its own sounds, then back up (false). */
 export function musicDuck(on) { if (!cur || cur.duck === on) return; cur.duck = on; relevel(cur); }
 /** Play a page's own tune over the main music (which drops right back). A new page tune replaces the last one.
  *  Returns done(): fades the tune out and brings the main music back (does nothing if another tune took over). */
@@ -79,6 +108,13 @@ export function pageMusic(key, lvl = 1) {
   begin(me, .4); relevel(cur, .5);
   return () => { if (page !== me) return; me.dead = true; halt(me, .7); page = null; relevel(cur, 1.2); };
 }
+/** A song that a scene is timed to: loads it first, then resolves { play(), stop() }. play() starts it now and returns how many
+ *  milliseconds until it is heard; the game's own music is silent until stop(). Muted, it just keeps quiet. */
+export async function sing(key) {
+  let buf = null, src = null, done = null; const x = audioOut(); if (x) buf = await Promise.race([load(key, x.a), new Promise((r) => setTimeout(() => r(null), 5000))]);
+  return { play() { if (!buf || !soundOn()) return 0; const { a, out } = x, g = a.createGain(); if (page) { page.dead = true; halt(page, .3); } const me = page = { key, level: 1, once: true, src: null, g }; g.gain.value = TRACKS[key].vol; g.connect(out); src = me.src = a.createBufferSource(); me.a = a; src.buffer = buf; src.connect(g); src.start(a.currentTime + .06); relevel(cur, .15);
+    done = () => { if (page !== me) return; me.dead = true; halt(me, .5); page = null; relevel(cur, 1.2); }; return 60 + (a.outputLatency || 0) * 1000; }, stop() { done?.(); } };
+}
 /** The lounge music under the menus and game lobbies (Kevin 2026-12-09, replaced the casino-floor sounds).
  *  menuMusic(true) on a menu or lobby, menuMusic(false) once play starts. */
 export function menuMusic(want) {
@@ -86,7 +122,7 @@ export function menuMusic(want) {
   if (want) { menu = { key: "menu", level: 1, src: null, g: null }; begin(menu, 1.2); }
   else { menu.dead = true; halt(menu, 1); menu = null; }
 }
-function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } cur = null; }
+function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } const back = cur && cur.lobby; cur = null; if (back) relevel(menu, 1.2); }
 
 window.addEventListener("gamesroom:sound", () => {
   for (const p of [cur, page, menu]) { if (!p) continue; if (soundOn()) begin(p); else halt(p, .3); }

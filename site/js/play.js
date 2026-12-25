@@ -22,6 +22,7 @@ import { craps } from "./phone/craps.js";
 import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
+import { liveateight } from "./phone/liveateight.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -57,7 +58,7 @@ const ctx = {
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
   chip: () => myChip(),
-  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && me.color) || "--p4"),
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
@@ -236,6 +237,7 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
+    case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
@@ -250,6 +252,8 @@ function handle(m) {
     case "fh": clearTimeout(queued); fullhouse(m, ctx); break;
     // Take Your Pick: choose a pick, or see what you scored (phone/takeyourpick.js)
     case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
+    // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
+    case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
