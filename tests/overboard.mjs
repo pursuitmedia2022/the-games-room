@@ -22,10 +22,13 @@ const state = (p) => p.evaluate(() => {
 });
 const fits = (s, who) => { check(!s.spill, `${who}: words do not fit: ${s.big} ${s.set}`); check(!s.low, `${who}: a name tag is under the bottom row`); };
 
+/** Barry's intro film comes up after Start, once each time the app is opened, and Skip goes straight to the game. */
+const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, name, 1500); await p.locator(".film-skip").click({ timeout: 5000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 8000 }); };
+
 /** Solo: right, then wrong until the water: it starts at 300 m. */
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-film");
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; fits(s, "solo");
@@ -47,7 +50,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Barry is selling/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
   let asked = 0, last = "", most = 0, back = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; fits(t, "TV"); most = Math.max(most, t.swim); back ||= /back in the air/.test(t.big);
@@ -85,8 +88,8 @@ async function music() {
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
-  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "22.3", `music: the start screen should sing "22.3", was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "48.0 loop", `music: the start screen should play "48.0 loop", was "${lobby}"`); // the lounge loop is there but silent. The film has the song
+  await p.locator(".lobby-start").click(); await is("46.3", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.0|22\.3/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }
