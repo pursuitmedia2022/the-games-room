@@ -29,12 +29,12 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 
 /* ---------- a tycoon in place of a player's chip, in lists and cards ---------- */
 .pchip.ty { display: grid; place-items: end center; border-radius: 0; background: none; box-shadow: none; animation: none; }
-.pchip.ty img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; }
+.pchip.ty { position: relative; } .pchip.ty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; }
 .cap-pl { background: rgba(10,10,13,.72); border-color: rgba(232,195,114,.55); border-radius: 20px; overflow: visible; }
 .cap-pl > .pchip.ty { width: 62px; height: 76px; margin: -8px 0 0 6px; }
 .cap-pl.cap-on { border-color: #ffdf95; }
 /* 6 to 8 players: a shorter pile, every name still readable */
-.cap-wrap:not(.cap-stack) .cap-worth:has(> :nth-child(6)) { --ch: 200px; --pk: 40px; --step: 4px; --cs: 38px; }
+.cap-wrap:not(.cap-stack) .cap-worth:has(> :nth-child(6)) { --ch: 200px; --pk: 40px; --step: 4px; --cs: 37px; }
 .cap-wrap.cap-land:not(.cap-stack) .cap-worth:has(> :nth-child(6)) { --ch: 108px; --pk: 22px; --step: 2px; --cs: 22px; }
 .cap-wrap:not(.cap-stack) .cap-worth:has(> :nth-child(6)) .cap-card.peek { --tilt: 0deg !important; }
 .cap-evp { border-radius: calc(18 * var(--s)); background: rgba(10,10,13,.72); }
@@ -114,7 +114,7 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .cap-trside { grid-area: 1 / 2 / 3 / 3; align-self: center; display: grid; gap: calc(14 * var(--s)); justify-items: center; width: 100%; } .cap-trcol > .cap-trnone { grid-column: 1 / -1; margin: 0; }
 .cap-trside .cap-lbl { font-size: calc(19 * var(--s)); letter-spacing: .04em; text-transform: none; color: #ffd98a; } .cap-tritems { width: 100%; } .cap-trlogo { width: 100%; } .cap-trnone { margin: 0; letter-spacing: .04em; text-transform: none; }
 .cap-trnames { font: 400 calc(46 * var(--s))/1.1 "Federo", sans-serif; color: #f0c263; }
-.cap-trdeal { --a: var(--s); --w: var(--s); left: 50%; top: 46%; }
+.cap-trdeal { --a: var(--s); --w: var(--s); left: 50%; top: 30%; } .cap-trdeal .st-gem { --gh: calc(108 * var(--s)); }
 .cap-logo b { font: 400 calc(var(--bh) * .05) "Federo", sans-serif; color: #f0c263; }
 
 /* ---------- the Banker's joke in the middle of the board ---------- */

@@ -685,9 +685,8 @@ export default async function play(root, game) {
     const ringEl = h("span", { class: "cap-evring" }), status = h("span", { class: "cap-evst" }, "HIGHEST BIDDER");
     const listEl = h("div", { class: "cap-evlist" });
     const amt = h("div", { class: "cap-padamt" }, "$0"), chip = h("div", { class: "cap-padchip" });
-    const stamp = h("div", { class: "cap-padsold" }, "SOLD");
     const pad = h("div", { class: "cap-pad" }, h("div", { class: "cap-padsway" },
-      h("div", { class: "cap-padsvg" }), h("div", { class: "cap-padin" }, h("div", { class: "cap-padlbl" }, "TOP BID"), amt, chip), stamp));
+      h("div", { class: "cap-padsvg" }), h("div", { class: "cap-padin" }, h("div", { class: "cap-padlbl" }, "TOP BID"), amt, chip)));
     const PW = 380, PH = 470, HH = 330, R = 28, NW = 58;
     pad.querySelector(".cap-padsvg").innerHTML = `<svg viewBox="0 0 ${PW} ${PH}"><defs><linearGradient id="capivp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset=".6" stop-color="#f1e6cb"/><stop offset="1" stop-color="#e4d5b2"/></linearGradient></defs><path d="M${R} 0 H${PW - R} Q${PW} 0 ${PW} ${R} V${HH - R} Q${PW} ${HH} ${PW - R} ${HH} H${PW / 2 + NW / 2 + 34} Q${PW / 2 + NW / 2} ${HH} ${PW / 2 + NW / 2} ${HH + 40} V${PH + 40} H${PW / 2 - NW / 2} V${HH + 40} Q${PW / 2 - NW / 2} ${HH} ${PW / 2 - NW / 2 - 34} ${HH} H${R} Q0 ${HH} 0 ${HH - R} V${R} Q0 0 ${R} 0 Z" fill="url(#capivp)"/></svg>`;
     const where = place(i), right = h("div", { class: "cap-evright" }, gem("Bidding war", where.gem), h("div", { class: "cap-evgo" }, status, ringEl), listEl);
@@ -722,7 +721,7 @@ export default async function play(root, game) {
       async sold() {
         clearInterval(ringT); ringEl.innerHTML = "";
         for (const w of ["GOING ONCE…", "GOING TWICE…", "SOLD!"]) { status.textContent = w; await wait(480 * PACE); }
-        stamp.classList.add("on"); await wait(1700 * PACE);
+        art.append(h("div", { class: "st-stamp" }, gem("Sold", "strip"))); await wait(1700 * PACE);
       },
       close() { clearInterval(ringT); el.classList.add("bye"); setTimeout(() => el.remove(), 400); side.insertBefore(acts, side.children[1]); },
     };
