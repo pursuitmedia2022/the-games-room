@@ -22,6 +22,7 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".tm-in .ques
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 1500); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }).catch(() => check(false, "Skip left the video on the screen"));
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `solo: words do not fit: ${s.big || s.q}`);
@@ -44,6 +45,7 @@ async function group() {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/lie-detector`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); check(/gunge/.test(await phones[0].locator("body").innerText()), "the phones do not say to watch the TV"); await tv.locator(".film-skip").click({ timeout: 3000 });
   let asked = 0, last = "", most = 0; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big || t.q}`); most = Math.max(most, t.gunged);
@@ -71,8 +73,9 @@ async function music() {
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
-  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "33.2", `music: the start screen should sing "33.2", was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await is("64.6 loop", "the game"); await p.locator(".tm-in.ask").waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(/^64\.6( loop)?$/.test(lobby), `music: the start screen should have the background tune, was "${lobby}"`); // the lounge loop is there but silent
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15000 }); await is("33.2", "the video"); await p.waitForTimeout(4000); await is("33.2", "the video, a little later");
+  await p.locator(".film").waitFor({ state: "detached", timeout: 60000 }); await is("64.6 loop", "the game"); // it ends by itself await p.locator(".tm-in.ask").waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|33\.2/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }
