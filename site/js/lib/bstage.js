@@ -40,10 +40,11 @@ export function stage() {
   const load = (id) => (pics[id] ||= { cut: image("cut-" + id), face: image("face-" + id) }), extras = (id) => Object.assign(load(id), { side: pics[id].side || image("side-" + id), bare: pics[id].bare || image("bare-" + id), hat: pics[id].hat || image("hat-" + id) });
   /** Everybody has a captain: { seat: { id, right } }. Puts their ships beside the map and starts fetching their films. */
   function cast(list) {
-    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props();
-    edges.replaceChildren(...Object.values(list).map(({ id, right }) => { const E = ART.crew[id].edge[right ? "edgeR" : "edge"]; return h("i", { class: right ? "r" : "", style: { left: E[7] - E[3] + "px", top: E[8] - E[4] + "px", width: E[1] + "px", height: E[2] + "px", background: `url(${DIR}edge-${id}.webp) 0 ${-E[0]}px no-repeat` } }); }));
+    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props(); const crowd = ids.length > 2; // more than two: no room for ships beside the map, and only the films a big battle uses
+    edges.replaceChildren(...(crowd ? [] : Object.values(list)).map(({ id, right }) => { const E = ART.crew[id].edge[right ? "edgeR" : "edge"]; return h("i", { class: right ? "r" : "", style: { left: E[7] - E[3] + "px", top: E[8] - E[4] + "px", width: E[1] + "px", height: E[2] + "px", background: `url(${DIR}edge-${id}.webp) 0 ${-E[0]}px no-repeat` } }); }));
     if (!canPlay()) return;
     const all = (...names) => names.flatMap((n) => ids.map((id) => n.replace("*", id)));
+    if (crowd) { want.push(...all("down-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm")]; return go(); }
     want.unshift(...all("open-*")); want.push(...all("down-*-sun", "sank-*-sun", "lost-*-sun", "fire-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm", "lost-*-storm", "sank-*-storm", "fire-*-storm", "lose-*")]; go();
   }
 
@@ -125,6 +126,8 @@ export function stage() {
   /** Who is fighting whom, for the end of the song. */
   const versusTitle = (a, b, na, nb) => h("div", { class: "b2-vs" }, h("div", { class: cls(a) }, h("b", {}, cap(a).crew), h("small", {}, na)), h("i", {}, "vs"), h("div", { class: cls(b) }, h("b", {}, cap(b).crew), h("small", {}, nb)));
 
+  const allTitle = (a, b) => h("div", { class: "b2-vs b2-all" }, h("div", {}, h("b", {}, a), h("small", {}, b)));
+
   /* ---------- cut-out captains, drawn over a film of the empty sea ---------- */
   const foamy = (c, x, y, w, t) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.72, "rgba(240,251,255,.7)"); g.addColorStop(1, "rgba(235,250,255,0)"); c.save(); c.translate(x, y + Math.sin(t * 1.9) * 2); c.scale(w, 13 + 2 * Math.sin(t * 2.3)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); };
   const MOUTHS = [1, 2, 3, 2, 0, 1, 3, 1];
@@ -164,7 +167,9 @@ export function stage() {
     props(); const list = Object.values(seats).sort((a, b) => a.right - b.right).map((x) => x.id), draw = song(T, list), tune = await sing("bschorus"), late = []; const len = LINES.map((_, i) => (LINES[i + 1]?.[0][0] ?? 16.4) - .12); let t0 = 0;
     if (dead) return;
     const words = LINES.map((l, i) => h("p", { class: `b2-sung c-${[list[0], list[1], list[2 % list.length], list[0]][i]}`, style: { "--z": ["96px", "96px", "88px", "84px"][i], animationDelay: `${l[0][0] - .3}s, ${len[i]}s` } }, l.map(([at, w], k) => h("span", { style: { animationDelay: `${at}s`, animationDuration: `${(l[k + 1]?.[0] ?? at + .8) - at}s` } }, w + " ")))), oh = h("p", { class: `b2-sung c-${list[0]}`, style: { animationDelay: "18.25s, 19.7s" } }, "Oh. That."), end = h("div", { class: "b2-sung", style: { animationDelay: "19.86s, 60s" } }, title);
-    const ok = await film("wide-sun", [...words, oh, end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now() + (tune?.play() || 0); for (const s of FIRES) late.push(setTimeout(() => sound("cannon", { vol: .4 }), s * 1000)); late.push(setTimeout(() => sound("splash", { vol: .7 }), 6820)); } });
+    const fit = () => { for (const p of words) { const w = [...p.children].reduce((n, x) => n + x.offsetWidth, 0), z = parseFloat(p.style.getPropertyValue("--z")); if (w > 1440) p.style.setProperty("--z", `${z * 1440 / w}px`); } }; // some captains' lettering is wider, and it may still be loading
+    const ok = await film("wide-sun", [...words, oh, end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { fit(); document.fonts?.ready.then(fit);
+      t0 = performance.now() + (tune?.play() || 0); for (const s of FIRES) late.push(setTimeout(() => sound("cannon", { vol: .4 }), s * 1000)); late.push(setTimeout(() => sound("splash", { vol: .7 }), 6820)); } });
     late.forEach(clearTimeout); tune?.stop(); return ok;
   }
   /** The winner finds the treasure, and everybody else finds out what it is for. */
@@ -229,6 +234,15 @@ export function stage() {
       h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, () => h("u")))))), loaded ? h("em", {}, "Special shot ready") : null)));
   }
 
+  /** Three or more captains, down both sides of the map. list: [{ p, side, ships, ready, out, loaded, note }] */
+  function crew(list) {
+    caps.replaceChildren(...list.map(({ p, side, ships, ready: set, out, loaded, note }, i) => { const { id, right } = seats[side], C = ART.crew[id].card, rows = Math.ceil(list.length / 2), z = .2;
+      return h("div", { class: `b2-crew ${right ? "r" : "l"} ${cls(side)}${set ? " live" : ""}${out ? " out" : ""}`, style: { top: crewTop(i, rows) + "px" } },
+        h("i", { class: "b2-face", style: { "--col": CAPTAIN[id].col } }, h("img", { alt: "", src: `${DIR}card-${id}.webp`, style: { width: C.w * z + "px", left: 54 - C.ax * z + "px" } })),
+        h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, (_, n) => h("u", { class: n < s.hits ? "hit" : "" }))))), h("small", {}, loaded && !set && !out ? "Special shot ready" : note || "\u00a0"))); }));
+  }
+  const crewTop = (i, rows) => 412 - rows * 73 + Math.floor(i / 2) * 146;
+
   /* ---------- aiming on the TV ---------- */
   /** Buttons over every free square. area(i): the squares a shot at i covers. Resolves with the square picked. */
   function pick({ free, area, label, start = 44 }) {
@@ -251,17 +265,19 @@ export function stage() {
   addEventListener("gamesroom:leave", off, { once: true }); addEventListener("hashchange", off, { once: true });
 
   return {
-    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, film, action, versusTitle, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
+    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, film, action, versusTitle, allTitle, crew, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
     get sky() { return sky; }, get alive() { return !dead; },
     /** Is the film of this action here yet? */
     can: (kind, seat) => films.has(skyFilm(`${kind}-${seats[seat].id}`)),
+    /** Where everybody is aiming: [{ cells, col }] */
+    pins(list) { scene.pins = list; paint(); },
     /** What lies on the map now. */
     show(s) { scene = { ...scene, ...s }; paint(); },
     aim(list, cross = true) { aim = list; scene.cross = cross; paint(); },
     clearCells() { cells.replaceChildren(); aim = []; paint(); },
     /** Where the middle of a square is on the screen, and how wide it is there. */
     at(i) { let [x, y] = project((i % 10) + .5, Math.floor(i / 10) + .5); if (near) { x = near[0] + (x - near[0]) * 1.14; y = near[1] + (y - near[1]) * 1.14; } return { x: ox + x * k, y: oy + y * k, s: sea.wide(Math.floor(i / 10) + .5) * k }; },
-    gun(seat) { const [x, y] = ART.guns[seats[seat].right ? 1 : 0]; return { x: ox + x * k, y: oy + y * k }; },
+    gun(seat) { const all = Object.keys(seats), many = all.length > 2, [x, y] = many ? [seats[seat].right ? 1262 : 338, crewTop(all.indexOf(seat), Math.ceil(all.length / 2)) + 60] : ART.guns[seats[seat].right ? 1 : 0]; return { x: ox + x * k, y: oy + y * k }; },
     /** Leans in on a square, or back out (null). */
     lean(i) { near = null; if (i == null) { zoom.style.transform = ""; return; } const [x, y] = project((i % 10) + .5, Math.floor(i / 10) + .5); near = [x, y]; zoom.style.transformOrigin = `${x}px ${y}px`; zoom.style.transform = "scale(1.14)"; },
     shake(p = 1) { cam.animate([0, 1, 2, 3, 4, 5, 6].map((n) => ({ translate: n === 6 ? "0 0" : `${(Math.random() - .5) * 22 * p * (1 - n / 6)}px ${(Math.random() - .5) * 16 * p * (1 - n / 6)}px` })), { duration: 420 + 160 * p }); },

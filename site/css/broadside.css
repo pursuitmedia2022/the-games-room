@@ -47,6 +47,13 @@ main .b2-stage .b2-acts .tg-actions .btn.tg-btn.tg-btn.alt { background: linear-
 .b2-specials { display: flex; gap: 14px; } .b2-special { all: unset; box-sizing: border-box; cursor: pointer; height: 54px; padding: 0 30px; border-radius: 28px; font: 800 20px/54px "Open Sans", sans-serif; color: #ffe9bd; background: linear-gradient(#4a3022, #26170f); box-shadow: inset 0 0 0 2px #e2c07f, 0 6px 12px rgba(0,0,0,.4); }
 .b2-special[aria-pressed="true"] { color: #2c1a08; background: linear-gradient(#f6dfa4, #cfa257); } .b2-special:is(:hover, :focus-visible), main .b2-stage .b2-acts .tg-actions .btn.tg-btn.tg-btn:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 
+/* three or more captains, down both sides of the map */
+.b2-crew { position: absolute; width: 296px; height: 128px; box-sizing: border-box; padding: 0 12px 0 122px; border-radius: 16px; display: flex; align-items: center; color: #fff1d6; background: linear-gradient(#3d2a20, #1f130d); box-shadow: 0 10px 18px rgba(0,0,0,.45), inset 0 0 0 2px rgba(226,192,127,.55); }
+.b2-crew.l { left: 20px; } .b2-crew.r { right: 20px; } .b2-crew.live { color: #2c1a08; background: linear-gradient(#f3dca0, #cfa257); box-shadow: 0 10px 18px rgba(0,0,0,.45), 0 0 26px rgba(255,214,120,.5), inset 0 0 0 2px #fff0c4; }
+.b2-face { position: absolute; left: 2px; top: 2px; bottom: 2px; width: 108px; border-radius: 14px 0 0 14px; overflow: hidden; background: linear-gradient(var(--col), color-mix(in srgb, var(--col) 55%, #140a06)); } .b2-face img { position: absolute; bottom: 0; max-width: none; }
+.b2-crew > div { min-width: 0; flex: 1; } .b2-crew b { display: block; font: var(--cs) var(--cw) calc(31px * var(--cz))/36px var(--cf); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .b2-crew small { display: block; margin-top: 9px; font: 700 16px/1.1 "Open Sans", sans-serif; color: #ffdf98; white-space: nowrap; } .b2-crew.live small { color: #4a2d10; }
+.b2-crew .b2-tally u { width: 11px; height: 14px; } .b2-crew.live .b2-tally u { background: #4a2d10; } .b2-crew .b2-tally u.hit, .b2-crew .b2-tally .down u { background: #d8202f; } .b2-crew.out .b2-face img { filter: grayscale(1) brightness(.75); } .b2-crew.out { color: #cbbfae; } .b2-all { grid-template-columns: 1fr; top: 150px; } .b2-all b { white-space: normal; } .b2-note.many { left: 460px; right: 460px; }
+
 /* what the captains say: loose words, turning up one at a time */
 .b2-said p { margin: 0; font: var(--cs) var(--cw) calc(var(--z, 44px) * var(--cz))/var(--cl) var(--cf); color: #fff3da; text-shadow: 0 3px 14px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.7); text-wrap: balance; }
 .b2-said span { opacity: 0; animation: b2-word .2s forwards; } @keyframes b2-word { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
@@ -91,7 +98,7 @@ body[data-felt="lk-seaplay"] .bsfx-call small { font-size: clamp(15px, 1.7vw, 32
 .b2-back[hidden] { display: none; }
 @media (max-width: 350px), (max-height: 560px) { .b2p { gap: 8px; } .b2p .c3p-title { font-size: calc(23px * var(--cz)); } .b2p .c3p-note { font-size: 14px; margin-top: -4px; } .b2p-fleet { display: none; } .b2p .c3p-btn, .b2p .c3p-btn.big { height: 48px; } .b2p-map { border-width: 6px; } .b2p-specials button { font-size: 13px; height: 42px; } }
 /* playing on a phone held sideways: the players come in from the edges and the buttons stand beside the map */
-html.lphone .b2-cap { top: 122px; } html.lphone .b2-cap.l { left: 82px; } html.lphone .b2-cap.r { right: 76px; }
+html.lphone .b2-crew.l { left: 82px; } html.lphone .b2-crew.r { right: 76px; } html.lphone .b2-cap { top: 122px; } html.lphone .b2-cap.l { left: 82px; } html.lphone .b2-cap.r { right: 76px; }
 html.lphone .b2-acts { left: auto; right: 74px; top: 520px; } html.lphone .b2-acts .tg-actions, html.lphone .b2-specials { flex-direction: column; gap: 10px; } html.lphone .b2-special { text-align: center; }
 html.lphone .b2-ink { display: none; }
 /* the floating spacing every other phone screen has: clear space at the sides, buttons only as wide as they need */
@@ -99,6 +106,11 @@ html.lphone .b2-ink { display: none; }
   .b2p .c3p-btn.big { width: auto; min-width: 210px; max-width: 280px; height: 52px; font-size: 17px; align-self: center; }
   .b2p .c3p-row { width: auto; justify-content: center; } .b2p .c3p-row .c3p-btn { flex: none; width: auto; min-width: 128px; height: 50px; padding: 0 22px; font-size: 16px; }
   .b2p .b2p-specials, .b2p .b2p-fleet { max-width: min(380px, calc(100vw - 52px)); } .b2p .c3p-minerow { max-width: calc(100vw - 88px); }
+}
+
+@media (orientation: landscape) {
+  .b2p:has(> .b2p-map) { display: grid; grid-template-columns: auto minmax(0, 262px); justify-content: center; align-content: center; align-items: center; justify-items: center; column-gap: min(44px, 4vw); row-gap: 10px; padding: 0; text-align: center; } .b2p > .b2p-map { grid-column: 1; grid-row: 1 / 7; } .b2p:has(> .b2p-map) > :not(.b2p-map) { grid-column: 2; width: auto; max-width: 100%; }
+  .b2p:has(> .b2p-map) .b2p-specials { width: 100%; gap: 6px; } .b2p:has(> .b2p-map) .b2p-specials button { font-size: 13px; } .b2p:has(> .b2p-map) .c3p-minerow { display: none; } .b2p:has(> .b2p-map) .c3p-btn.big { min-width: 210px; padding: 0 24px; } .b2p:has(> .b2p-map) .c3p-row .c3p-btn { flex: none; width: auto; padding: 0 22px; font-size: 16px; } .b2p:has(> .b2p-map) .c3p-title { font-size: calc(25px * var(--cz)); }
 }
 
 /* choosing a captain on a phone: one big card at a time, the next ones peeping in from the sides */

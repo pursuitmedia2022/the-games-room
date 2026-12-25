@@ -22,6 +22,13 @@ const TRACKS = {
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
+  // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
+  motivesong: N("itwasntme", 47.6, .26), motive: N("suspecttango", 71.08331, .13),
+  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen and its chorus again at the end; "Tiptoe" loops under the game
+  ratfamily: N("ratfamily", 48.43093, .26), ratchorus: N("ratchorus", 29.88803, .26), insidejob: N("tiptoe", 59.97805, .13),
+  // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
+  liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
+  liveateightcut: N("liveateightcut", 34.63478, .26), // the theme cut to 34 seconds for the intro film (lib/laefilm.js)
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
