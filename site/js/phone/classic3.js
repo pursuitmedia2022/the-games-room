@@ -5,6 +5,7 @@ import { feel } from "./kit.js";
 import { FLEET, coord } from "../lib/classic3.js";
 import { seaMap, flat } from "../lib/bsmap.js";
 import { ART } from "../data/broadsideart.js";
+import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
 import { SUSPECTS, WEAPONS, ROOMS, BY, clueCard, artEl } from "../lib/motiveart.js";
 import { N as WN, VAL, BONUS, bonusSvg, readMove } from "../lib/wordsmith.js";
 
@@ -20,7 +21,7 @@ const SPECIAL = { b: ["Broadside", "Four squares in a row"], c: ["Chain shot", "
 const areaOf = (i, k) => { const [hh, w, up, left] = AREAS[k], r = Math.max(0, Math.min(10 - hh, Math.floor(i / 10) - up)), c = Math.max(0, Math.min(10 - w, (i % 10) - left)); return Array.from({ length: hh * w }, (_, n) => (r + Math.floor(n / w)) * 10 + c + (n % w)); };
 /** The map with a canvas over it. paint(scene) draws it; square(e) is the square under a finger, or -1. */
 function chartPad(room) {
-  const C = ART.chart, w = Math.round(Math.min(innerWidth - (innerWidth < innerHeight ? 70 : 28), 420, (innerHeight - room) * C.w / C.h)), k = w / C.w, hh = Math.round(C.h * k), q = Math.min(3, devicePixelRatio || 1);
+  const C = ART.chart, side = innerWidth > innerHeight, w = Math.round(side ? Math.min(innerWidth * .5, 420, (innerHeight - 118) * C.w / C.h) : Math.min(innerWidth - 70, 420, (innerHeight - room) * C.w / C.h)) /* held sideways the words and buttons stand beside the map */, k = w / C.w, hh = Math.round(C.h * k), q = Math.min(3, devicePixelRatio || 1);
   const canvas = h("canvas", { width: w * q, height: hh * q }), el = h("div", { class: "c3p-chartwrap b2p-map", style: { width: w + "px", height: hh + "px" } }, h("img", { src: "/brand/broadside/chart.webp", alt: "", draggable: "false" }), canvas);
   const map = seaMap(flat(C.x * k, C.y * k, C.s * k)), c = canvas.getContext("2d"); let scene = {};
   const draw = () => { c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, w, hh); map.draw(c, performance.now() / 1000, scene); };
@@ -28,21 +29,37 @@ function chartPad(room) {
   return { el, paint(s) { scene = { on: scene.on, ...s }; draw(); }, square(e) { const b = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - b.left - C.x * k) / (C.s * k)), y = Math.floor((e.clientY - b.top - C.y * k) / (C.s * k)); return x >= 0 && x < 10 && y >= 0 && y < 10 ? y * 10 + x : -1; } };
 }
 /** Your ships as little pictures. */
-function shipPics(side, sunk = []) {
-  return h("div", { class: "c3p-legend b2p-fleet" }, FLEET.map(([n, l], i) => { const [x, y, w, hh] = ART.ships[`${side}${l}h`], z = .19; return h("span", { class: "c3p-leg" + (sunk.includes(i) ? " down" : "") }, h("i", { style: { width: w * z + "px", height: hh * z + "px", background: `url(/brand/broadside/ships.webp) ${-x * z}px ${-y * z}px / ${1500 * z}px auto no-repeat` } }), n); }));
+function shipPics(side, fleet = FLEET) {
+  const C = ART.crew[side]; return h("div", { class: "c3p-legend b2p-fleet" }, fleet.map(([n, l]) => { const [x, y, w, hh] = C.ships[`${l}h`], z = .19; return h("span", { class: "c3p-leg" }, h("i", { style: { width: w * z + "px", height: hh * z + "px", background: `url(/brand/broadside/ships-${side}.webp) ${-x * z}px ${-y * z}px / ${C.sheet * z}px auto no-repeat` } }), n); }));
 }
-const bsScreen = (side, ...kids) => h("div", { class: `c3p b2p ${side}` }, ...kids);
+const bsScreen = (side, ...kids) => h("div", { class: `c3p b2p c-${side}` }, ...kids);
 
+/* choose your captain: swipe through the eight cards. Somebody else's captain is dimmed with their name on it */
+function bscap(m, ctx) {
+  felt("lk-sea"); let taken = m.taken || {}, done = false;
+  const free = (id) => !taken[id], start = m.beaten && CAPTAIN[m.beaten] ? m.beaten : CAPTAINS.filter((x) => free(x.id))[Math.floor(Math.random() * CAPTAINS.filter((x) => free(x.id)).length)].id; let cur = CAPTAINS.findIndex((x) => x.id === start);
+  const cards = CAPTAINS.map((x, i) => h("div", { class: `b2p-card c-${x.id}`, style: { "--col": x.col }, onclick: () => go(i) }, h("div", { class: "b2p-pic" }, h("img", { alt: "", src: `/brand/broadside/card-${x.id}.webp`, draggable: "false", style: { width: ART.crew[x.id].card.w / 5.8 + "%", marginLeft: (ART.crew[x.id].card.w / 2 - ART.crew[x.id].card.ax) / 5.8 + "%" } }), h("span", {})), h("div", { class: "b2p-name" }, h("b", {}, x.name), h("small", {}, x.kind))));
+  const track = h("div", { class: "b2p-track" }, cards), dots = h("div", { class: "b2p-dots", "aria-hidden": "true" }, CAPTAINS.map(() => h("i"))), hello = h("p", { class: "b2p-hello" });
+  const sail = bigBtn("", () => { const x = CAPTAINS[cur]; if (done || !free(x.id)) return; done = true; feel.good(); off(); ctx.answer(m.id, x.id); }, "gold big");
+  const paint = () => { const x = CAPTAINS[cur]; cards.forEach((c, i) => { const id = CAPTAINS[i].id, d = i - cur; c.className = `b2p-card c-${id}${d ? "" : " on"}${free(id) ? "" : " gone"}`; c.style.transform = `translateX(${d * 108}%) scale(${d ? .84 : 1})`; c.querySelector("span").textContent = free(id) ? "" : `${taken[id]} got there first`; }); [...dots.children].forEach((d, i) => { d.className = i === cur ? "on" : ""; }); hello.className = `b2p-hello c-${x.id}`; hello.textContent = x.hello; sail.textContent = free(x.id) ? `Sail with ${x.short}` : "Taken"; sail.disabled = !free(x.id); };
+  const go = (i) => { i = Math.max(0, Math.min(7, i)); if (i === cur || done) return; cur = i; feel.tick(); paint(); };
+  let x0 = null; track.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); const up = (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 30) go(cur + (d < 0 ? 1 : -1)); }; addEventListener("pointerup", up);
+  let slide = 0; const away = () => { const near = CAPTAINS.map((x, i) => i).filter((i) => free(CAPTAINS[i].id)).sort((p, q) => Math.abs(p - cur) - Math.abs(q - cur))[0]; if (!free(CAPTAINS[cur].id) && near != null) go(near); }; // somebody was quicker: a moment to see who, then on to the nearest free captain
+  const news = (e) => { taken = e.detail || taken; paint(); clearTimeout(slide); if (!free(CAPTAINS[cur].id)) slide = setTimeout(away, 1600); }, key = (e) => { if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); }, off = () => { removeEventListener("pointerup", up); removeEventListener("bscaps", news); removeEventListener("keydown", key); }; addEventListener("bscaps", news); addEventListener("keydown", key);
+  paint(); ctx.screen(h("div", { class: "c3p b2p b2p-choose" }, title("Choose your captain"), track, hello, sail, dots));
+}
+
+const HIDE = { dregs: "Hide yer ships, Captain", wigglesworth: "Deploy the fleet, General", gouda: "Park the ships neatly", baguette: "Arrange them beautifully", buck: "MOVE THOSE BOATS, SON!", churro: "Tuck the ships in", olga: "HIDE THE BOATS! LOUDLY!", fondue: "Pop the ships away" };
 /* place your fleet: drag a ship to move it, tap it to turn it */
 function bsfleet(m, ctx) {
   felt("lk-sea");
-  const side = m.side || "p", pad = chartPad(330);
+  const side = m.side || "dregs", pad = chartPad(330), fleet = m.fleet || FLEET;
   let lay = m.layout.map((x) => x.slice()), sel = null, done = false, preview = null, d = null;
-  const okAt = (k, st, v) => { const c = cellsOf(st, FLEET[k][1], v); if (!c) return false; const used = new Set(); lay.forEach(([a, vv], j) => { if (j !== k) cellsOf(a, FLEET[j][1], !!vv).forEach((x) => used.add(x)); }); return c.every((x) => !used.has(x)); };
-  const shipAt = (i) => lay.findIndex(([a, v], k) => cellsOf(a, FLEET[k][1], !!v).includes(i));
+  const okAt = (k, st, v) => { const c = cellsOf(st, fleet[k][1], v); if (!c) return false; const used = new Set(); lay.forEach(([a, vv], j) => { if (j !== k) cellsOf(a, fleet[j][1], !!vv).forEach((x) => used.add(x)); }); return c.every((x) => !used.has(x)); };
+  const shipAt = (i) => lay.findIndex(([a, v], k) => cellsOf(a, fleet[k][1], !!v).includes(i));
   const paint = () => {
     const now = (k) => (preview && preview.k === k ? [preview.st, preview.v] : lay[k]);
-    pad.paint({ cross: false, aim: sel == null ? [] : cellsOf(now(sel)[0], FLEET[sel][1], !!now(sel)[1]), ships: lay.map((_, k) => { const [st, v] = now(k); return { cells: cellsOf(st, FLEET[k][1], !!v), len: FLEET[k][1], vert: !!v, side, lift: d?.moved && d.k === k ? 6 : 0 }; }) });
+    pad.paint({ cross: false, aim: sel == null ? [] : cellsOf(now(sel)[0], fleet[sel][1], !!now(sel)[1]), ships: lay.map((_, k) => { const [st, v] = now(k); return { cells: cellsOf(st, fleet[k][1], !!v), len: fleet[k][1], vert: !!v, side, lift: d?.moved && d.k === k ? 6 : 0 }; }) });
   };
   pad.el.addEventListener("pointerdown", (e) => {
     if (done) return;
@@ -72,18 +89,35 @@ function bsfleet(m, ctx) {
   pad.el.addEventListener("pointerup", () => up(false));
   pad.el.addEventListener("pointercancel", () => up(true));
   const shuffle = () => { // keep the same ships, new spots
-    for (let n = 0; n < 500; n++) { const k = Math.floor(Math.random() * 5), v = Math.random() < .5, st = Math.floor(Math.random() * 100); if (okAt(k, st, v)) lay[k] = [st, v ? 1 : 0]; }
+    for (let n = 0; n < 500; n++) { const k = Math.floor(Math.random() * fleet.length), v = Math.random() < .5, st = Math.floor(Math.random() * 100); if (okAt(k, st, v)) lay[k] = [st, v ? 1 : 0]; }
     sel = null; feel.tap(); paint();
   };
   paint();
-  ctx.screen(bsScreen(side, title(side === "p" ? "Hide yer ships, Captain" : "Deploy the fleet, General"), note("Drag a ship to move it. Tap it to turn it."), pad.el, shipPics(side),
+  ctx.screen(bsScreen(side, title(HIDE[side] || "Hide your ships"), note("Drag a ship to move it. Tap it to turn it."), pad.el, shipPics(side, fleet),
     h("div", { class: "c3p-row" }, bigBtn("Shuffle", shuffle, "line"), bigBtn("Set sail", () => { if (done) return; done = true; feel.good(); ctx.answer(m.id, JSON.stringify(lay)); }, "gold"))));
+}
+
+/* one big sea, three to eight captains: everybody aims at the same time on the same map, your own ships among them (Kevin 2026-12-25) */
+function bsvolley(m, ctx) {
+  felt("lk-sea");
+  const side = m.side || "dregs", marks = new Map(m.marks), mine = (m.mine || []).map(([a, len, v]) => ({ cells: cellsOf(a, len, !!v), len, vert: !!v, side })), sunk = (m.sunk || []).map(([a, len, v, cap]) => ({ cells: cellsOf(a, len, !!v), len, vert: !!v, side: cap, wreck: true, alpha: .8 }));
+  const own = new Set(mine.flatMap((s) => s.cells)), quiet = new Set(sunk.flatMap((s) => s.cells)), pad = chartPad(m.special ? (innerHeight > 600 ? 316 : 300) : 236), CHOICE = ["b", "c"]; let aim = null, done = false, kind = "";
+  const fire = bigBtn("Tap a square", () => { if (aim == null || done) return; done = true; feel.thunk(); ctx.answer(m.id, (kind ? kind + ":" : "") + aim); }, "gold big"); fire.disabled = true;
+  const say = () => (kind ? SPECIAL[kind][1] : m.special ? "Special shot ready! Choose one, or fire as usual." : m.ghost ? "Your ships are gone, but your ghost can still fire." : "Your ships are on the map. Hit somebody else\u2019s."), hint = note(say());
+  const paint = () => {
+    const area = aim == null ? [] : areaOf(aim, kind).filter((i) => !marks.has(i)), oops = area.some((i) => own.has(i));
+    pad.paint({ marks, ships: [...sunk, ...mine], quiet, aim: aim == null ? [] : areaOf(aim, kind), cross: !kind });
+    if (aim != null) { fire.disabled = false; fire.textContent = oops ? "Hit my own ship?" : kind ? `Fire the ${SPECIAL[kind][0].toLowerCase()}` : `Fire at ${coord(aim)}`; }
+  };
+  pad.el.addEventListener("click", (e) => { if (done) return; const i = pad.square(e); if (i < 0) return; if (marks.has(i)) { feel.bad(); return; } aim = i; feel.tick(); paint(); });
+  const picks = m.special ? h("div", { class: "b2p-specials" }, CHOICE.map((id) => { const b = h("button", { type: "button", "aria-pressed": "false", onclick: () => { if (done) return; kind = kind === id ? "" : id; feel.tap(); picks.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b && kind === id))); hint.textContent = say(); paint(); } }, SPECIAL[id][0]); return b; })) : null;
+  paint(); ctx.screen(h("div", { class: `c3p b2p b2p-volley c-${side}` }, title(m.ghost ? "Haunt the sea" : "Take aim"), hint, pad.el, picks, fire));
 }
 
 /* aim and fire, with a special shot when one is loaded */
 function bsfire(m, ctx) {
   felt("lk-sea");
-  const side = m.side || "p", foe = side === "p" ? "n" : "p", shots = new Map(m.shots), ship = (sd) => ([a, l, v, k]) => ({ cells: cellsOf(a, l, !!v), len: l, vert: !!v, side: sd, wreck: !!k });
+  const side = m.side || "dregs", foe = m.foeCap || "wigglesworth", shots = new Map(m.shots), ship = (sd) => ([a, l, v, k]) => ({ cells: cellsOf(a, l, !!v), len: l, vert: !!v, side: sd, wreck: !!k });
   const sunk = (m.sunk || []).map(([a, l, v]) => ({ ...ship(foe)([a, l, v, 1]), alpha: .8 })), quiet = new Set(sunk.flatMap((s) => s.cells)), pad = chartPad(m.special ? (innerHeight > 600 ? 436 : 412) : 356);
   let aim = null, done = false, kind = "";
   const fire = bigBtn("Tap a square", () => { if (aim == null || done) return; done = true; feel.thunk(); ctx.answer(m.id, (kind ? kind + ":" : "") + aim); }, "gold big");
@@ -246,4 +280,4 @@ function wsrack(m, ctx) {
       bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "line small"), playBtn)));
 }
 
-export const C3_LOOKS = { bsfleet, bsfire, motive, wsrack };
+export const C3_LOOKS = { bscap, bsfleet, bsfire, bsvolley, motive, wsrack };
