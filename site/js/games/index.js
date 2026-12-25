@@ -21,7 +21,7 @@ export const GAMES = [
     blurb: "You broke history. Put it back in order to get home to today.",
     load: () => import("./timeline.js") },
   { id: "odd-one-out", kind: "Brain teaser · solo or party", logo: "/brand/games/odd-one-out.svg", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
-    blurb: "Spot the one answer of four that doesn't belong with the rest.",
+    blurb: "Your balloon is sinking over a sea of sharks. Throw the odd one overboard to climb.",
     load: () => import("./odd-one-out.js") },
   { id: "close-call", kind: "Closest wins · solo or party", logo: "/brand/games/close-call.svg", name: "Close Call", emoji: "🎯", group: "new", color: "--game-6",
     blurb: "Guess the number, get fired out of a cannon and try to land in the pool.",
