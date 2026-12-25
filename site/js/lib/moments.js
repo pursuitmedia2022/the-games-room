@@ -38,7 +38,6 @@ export async function ready(m, keep = []) {
   return Object.fromEntries(m.pics.map((n, i) => [n, list[i]]));
 }
 
-/** The lettering of the big word. */
 /** Every effect's own lettering, by its id; "right" is for any without one. */
 export const LETTERS = {
   right: { font: '"Oleo Script Swash Caps"', size: 1.25, weight: 700, base: .32 },

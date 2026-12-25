@@ -359,7 +359,6 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 @keyframes gs-shudder { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
 
 @font-face { font-family: "Oleo Script Swash Caps"; font-weight: 700; src: url(/fonts/oleo-swash.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Permanent Marker"; font-weight: 400; src: url(/fonts/marker.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Stardos Stencil"; font-weight: 700; src: url(/fonts/stencil.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Racing Sans One"; font-weight: 400; src: url(/fonts/racing.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Bevan"; font-weight: 400; src: url(/fonts/bevan.woff2) format("woff2"); font-display: swap; }
