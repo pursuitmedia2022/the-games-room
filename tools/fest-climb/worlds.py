@@ -1,8 +1,9 @@
+# The game uses tback1/2 (the festival field, 2120 x 1260), trig1/2 (the tower cut out) and tphone2 (the tower on a phone); pack.py turns them into brand/take-your-pick/.
 # python worlds.py <surf|tower|crowd><1|2|p> <scale%> <samples> <outdir>   three takes on the festival climb for Take Your Pick (1 = question, 2 = the storm, p = phone)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-PH = name.endswith("p"); W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
+LIVE = name[:-1] if name[:-1] in ("tback", "trig", "tphone") else ""; PH = name.endswith("p") or LIVE == "tphone"; W, H = (780, 1688) if PH else (2120, 1260) if LIVE == "tback" else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
 G, N = name[:-1], name[-1]; cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
@@ -36,6 +37,7 @@ def stars(n, r=60, c="#ffffff", zmin=2):
     for _ in range(n): a = R.uniform(.12*pi, .88*pi); z = R.uniform(zmin, 40); dup(s, (r*cos(a), r*sin(a), z), s=R.choice((.05, .07, .07, .12)))
 
 # ============ Timeline: the time-travelling couch ============
+if LIVE: G = "tower"
 storm = N == "2"; CC = ["#e0262f", "#1f6fe5", "#18a04a", "#f2b01e", "#7a35c8", "#f27a16", "#ff5ab0", "#12a5a0"]
 sky([(0, "#ff8a3a"), (.1, "#ff4a6a"), (.3, "#a01aa8"), (1, "#2f0f8a")] if not storm else [(0, "#6a5f8a"), (.12, "#3c3568"), (.5, "#1c1840"), (1, "#0c0a22")], .9 if not storm else .75)
 tr = mat("#c9ced8", .3, .9); deck = mat("#5a357c", .6, noise=.2); white = mat("#f4ecff", .5); grass = mat("#a04a92" if not storm else "#39335a", .95, noise=.35, nscale=1)
@@ -141,11 +143,13 @@ if G == "surf":
 
 # ============ 2 The Tower: climb the lighting tower, but lightning likes whoever is highest ============
 if G == "tower":
-    hills(22); tents(34, 24, 50, 44, 0); [flag(-34+i*4.4, 17+(i % 3)*3, 8, CC[i % 8]) for i in range(16)]
+  if LIVE != "trig":
+    hills(22); tents(34 if LIVE != "tback" else 46, 24, 50, 44, 0); [flag(-34+i*4.4, 17+(i % 3)*3, 8, CC[i % 8]) for i in range(16)]
+  if LIVE != "tback":
     cx = 4.6 if not PH else 0; step = .80 if not PH else 2.5; z0 = -.96 if not PH else -2.0; wood = mat("#b9824c", .7, noise=.25, nscale=3); hw = 2.3 if not PH else 1.75
     lv = 8; top = z0+step*lv+.5
     for x in (-hw, hw):
-        for y in (0, 2.2): truss((cx+x, y, -2.4), (cx+x, y, top), .3, 40 if not PH else 26)
+        for y in (0, 2.2): truss((cx+x, y, -2.4 if LIVE != "trig" else -1.25), (cx+x, y, top), .3, 40 if not PH else 26)
     for i in range(8):
         z = z0+step*(i+.55); d = -1 if i % 2 else 1; a, b = (cx+d*hw-1.55, cx+d*hw+1.55) if not PH else (cx+d*1.05-1.35, cx+d*1.05+1.35)
         box(a, b, -1.25, 1.4, z-.1, z, wood, .03); box(a, b, -1.3, -1.24, z-.16, z+.03, mat("#ff9ad8" if not storm else "#7a9aff", emit=1.6), .01); P[f"p{i}"] = ((a+b)/2, -.7, z); P[f"r{i}"] = ((a+b)/2+1, -.7, z)
@@ -154,15 +158,20 @@ if G == "tower":
             for k in range(4 if not PH else 7): zz = z-step*.6+k*step/(4 if not PH else 7); cyl((cx-.32, .3, zz), (cx+.32, .3, zz), .035, gold, n=8)
     for d in (-1, 1): [cyl((cx+d*(.5+j*.75)*hw/2.3, -.2, top+.1), (cx+d*(.5+j*.75)*hw/2.3+d*.25, -.7, top+.55), .2, dark, .3) for j in range(3)]; [ball((cx+d*(.5+j*.75)*hw/2.3+d*.25, -.7, top+.55), .2, mat(["#ff5ab0", "#ffb04a", "#5ad0ff"][j], emit=8), n=12) for j in range(3)]
     truss((cx-hw-.3, 0, top), (cx+hw+.3, 0, top), .34, 14); P["top"] = (cx, 0, top+.5)
-    if not PH:
+    if LIVE == "trig": [box(cx+x-.42, cx+x+.42, y-.42, y+.42, -1.32, -1.2, tr, .03) for x in (-hw, hw) for y in (0, 2.2)]
+    if not PH and not LIVE:
         folk([(R.uniform(-15, 15), R.uniform(-5, -3)) for _ in range(90)], 1.05, -2.35)
         if storm:
             ltn = mat("#eef4ff", emit=60); q = random.Random(5); p = Vector((cx-3, 3, 16)); L = [p]; tgt = Vector(P["p7"])+Vector((.5, 1, 1.4))
             for k in range(1, 8): L.append(p.lerp(tgt, k/8)+Vector((q.uniform(-.55, .55), 0, 0)))
             L.append(tgt); cable(L, .09, ltn); light("POINT", tuple(tgt+Vector((0, -2, 1))), (0, 0, 0), 900, "#cfe0ff", .5); storms((-24,), 50)
+  if LIVE == "tback" and storm:
+    for i in range(16): smoke((-46+i*6, 52+(i % 3)*4, 17+(i % 4)*2.4), (8, 3, 3), 1.4, "#8a86b8", 1.4, i)
+  if True:
     light("AREA", (-3, -13, 9), (2, 0, 3), 1900 if not storm else 1300, "#ffe0d0" if not storm else "#b8c8ff", 12, 6); light("SUN", (6, 30, 8), (0, 0, 0), 1.6 if not storm else .5, "#ff9a6a" if not storm else "#8a9aff", 6); light("AREA", (8, 6, 12), (4, 0, 2), 900, "#ff7ac0" if not storm else "#7a8aff", 8)
     if PH: camera((0, -15, 7.6), (0, 0, 8.2), 40)
-    else: tvcam(4.4, 2.75, 34)
+    else: tvcam(4.4, 2.75, 34 if LIVE != "tback" else 34*1600/2120)
+  CUT = LIVE == "trig"
 
 # ============ 3 Pull a Crowd: eight little stages, and the fans go wherever the answers are right ============
 if G == "crowd":
@@ -186,4 +195,5 @@ if G == "crowd":
     light("AREA", (0, -13, 12), (0, 0, -1), 2300 if not storm else 1500, "#ffe6d8" if not storm else "#b8c8ff", 18, 6); light("AREA", (0, 9, 10), (0, 0, -1), 1200, "#ff7ac0" if not storm else "#7a8aff", 18, 3); light("SUN", (6, 30, 8), (0, 0, 0), 1.6 if not storm else .5, "#ff9a6a" if not storm else "#8a9aff", 6)
     if PH: camera((0, -14, 6), (0, 0, .4), 40)
     else: camera((0, -17, 5), (0, -17+cos(.3), 5-sin(.3)), 30)
+if CUT: bpy.context.scene.render.film_transparent = True
 render(f"{out}/{name}.png", W, H, scale, spp, EXPO, pts=P)
