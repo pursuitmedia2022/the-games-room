@@ -6,7 +6,7 @@
 // To drop it altogether, take the playFilm() call out of games/spectrum.js.
 import { h } from "./util.js";
 import { AVATARS } from "../data/avatars.js";
-import { playerChipSvg } from "./chips.js";
+import { playerChipCanvas } from "./chips.js";
 import { pic, got, loadPaint, paint, washBrushes } from "./sppaint.js";
 import { filmSong, loadSong, musicStop } from "./music.js";
 import { curtainsOpen } from "./curtain.js";
@@ -107,20 +107,8 @@ async function castOf(players) {
   const used = new Set(real.map((p) => p.color)), faces = new Set(real.map((p) => p.icon));
   const spare = AVATARS.filter((a) => !faces.has(a.id) && ["gauntlet", "shield", "chocs", "fin", "slipper", "hover", "tricorn", "flux"].includes(a.id)).concat(AVATARS.filter((a) => !faces.has(a.id)));
   for (const color of ORDER) if (real.length < 8 && !used.has(color)) { const a = spare.shift(); real.push({ color, icon: a.id, name: a.name || a.n, extra: true }); }
-  const css = getComputedStyle(document.documentElement);
   const stars = await Promise.all(real.map(async (p) => {
-    const t = document.createElement("template");
-    t.innerHTML = playerChipSvg(p.color, p.icon);
-    const s = t.content.firstElementChild;
-    s.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    s.setAttribute("viewBox", "-22 -33 144 150"); // room for the hats
-    s.setAttribute("width", 720); s.setAttribute("height", 750);
-    const src = s.outerHTML.replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim() || "#fff");
-    const img = new Image();
-    img.src = "data:image/svg+xml;charset=utf8," + encodeURIComponent(src);
-    await img.decode();
-    const c = document.createElement("canvas"); c.width = 720; c.height = 750;
-    c.getContext("2d").drawImage(img, 0, 0, 720, 750);
+    const c = await playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150]); // room for the hats
     return { chip: c, paint: PAINT_OF[p.color] || PINK, name: p.name.toUpperCase(), extra: !!p.extra };
   }));
   const n = players.length, duels = n >= 6 ? [[0, 1], [2, 3], [4, 5]] : n === 5 ? [[0, 1], [2, 3], [4, 0]] : n === 4 ? [[0, 1], [2, 3], [0, 2]] : n === 3 ? [[0, 1], [1, 2], [2, 0]] : n === 2 ? [[0, 1], [1, 0], [0, 1]] : [[0, 1], [0, 2], [0, 3]];
