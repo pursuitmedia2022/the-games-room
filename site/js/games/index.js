@@ -18,7 +18,7 @@ export const GAMES = [
     blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
   { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
-    blurb: "You’re stuck in the past. Put history in order to get back to today.",
+    blurb: "You broke history. Put it back in order to get home to today.",
     load: () => import("./timeline.js") },
   { id: "odd-one-out", kind: "Brain teaser · solo or party", logo: "/brand/games/odd-one-out.svg", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
     blurb: "Spot the one answer of four that doesn't belong with the rest.",
