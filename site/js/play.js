@@ -5,7 +5,7 @@ import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
-import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
+import { boardEl, SPOT } from "./lib/rboard.js";
 import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
@@ -218,7 +218,7 @@ function handle(m) {
       setPref("pid:" + code, m.pid);
       paintMe();
       meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
-      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
+      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`); document.body.style.setProperty("--ink", COLORS[m.slot % COLORS.length].slice(3) - 1);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
     // The TV is back on its menu: back to the "You're in" screen.
@@ -384,7 +384,7 @@ function ask(m) {
       if (!SPOT[id] || !take(v)) { buzz(120); return; }
       buzz(); piles.set(v, piles.get(v) - 1); bets.set(id, (bets.get(id) || 0) + v); placed.push([id, v]); sendLive(); paint();
     };
-    const icon = h("span", { class: "rl-picon" }); icon.innerHTML = DEALER;
+    const icon = h("img", { class: "rl-picon", src: "/brand/roulette/gaston.webp", alt: "" }), face = (v) => h("span", { class: "rl-face", style: { "--v": { 10: 0, 25: 2, 50: 1, 100: 8 }[v] ?? 4 } }, h("i", {}, v));
     const callTxt = h("span", {}, "Place your bets"), clockTxt = h("em", {});
     const fill = h("i", {});
     const bal = h("div", { class: "rl-pbal" });
@@ -404,11 +404,11 @@ function ask(m) {
     const pileEl = (v) => {
       const n = piles.get(v);
       const st = h("span", { class: "st" });
-      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = chipEl(v); c.style.setProperty("--i", i); st.append(c); }
-      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `${v} × ${n}`));
+      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = face(v); c.style.setProperty("--i", i); st.append(c); }
+      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `× ${n}`));
       b.addEventListener("pointerdown", (e) => {
         chip = v; [...tray.children].forEach((x) => { x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-        const ghost = chipEl(v); ghost.classList.add("rl-ghost");
+        const ghost = face(v); ghost.classList.add("rl-ghost");
         drag = { v, ghost, x0: e.clientX, y0: e.clientY, moved: false };
         b.setPointerCapture(e.pointerId);
       });

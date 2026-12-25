@@ -8,15 +8,15 @@ import { play as sound } from "./fx.js";
 const SRC = "/brand/chess/", NAME = { P: "Pawn", R: "Rook", N: "Knight", B: "Bishop", Q: "Queen", K: "King" };
 // The pictures: width for a height of 1, the middle of the base across the picture, and the width of the base (printed by tools/chess/medieval/paint.py).
 export const SIZE = {
-  wP: [.770, .659, .517], wR: [.712, .506, .671], wN: [1.066, .358, .344], wB: [.544, .619, .408], wQ: [.573, .627, .424], wK: [.508, .540, .465],
-  bP: [.800, .333, .533], bR: [.729, .490, .684], bN: [1.071, .639, .367], bB: [.557, .382, .426], bQ: [.601, .381, .455], bK: [.561, .440, .490],
+  wP: [.674, .693, .410], wR: [.553, .506, .534], wN: [.650, .400, .323], wB: [.502, .646, .352], wQ: [.563, .628, .415], wK: [.524, .538, .481],
+  bP: [.644, .351, .453], bR: [.592, .495, .566], bN: [.698, .602, .350], bB: [.490, .395, .387], bQ: [.616, .374, .423], bK: [.581, .440, .508],
 };
 const BARE = {
-  wP: [.840, .672, .546], wR: [.913, .511, .811], wN: [.835, .360, .441], wB: [.702, .647, .491], wQ: [.853, .628, .629],
-  bP: [.785, .385, .604], bR: [.975, .495, .848], bN: [.933, .619, .483], bB: [.670, .394, .480], bQ: [.923, .375, .634],
+  wP: [.840, .672, .546], wR: [.913, .511, .811], wN: [.835, .360, .441], wB: [.744, .647, .521], wQ: [.853, .628, .629],
+  bP: [.785, .385, .604], bR: [.975, .495, .848], bN: [.933, .619, .483], bB: [.706, .394, .557], bQ: [.923, .375, .634],
 };
-const HEAD = { wP: 1.073, wR: .864, wN: 1.237, wB: .786, wQ: .910, bP: 1.123, bR: .885, bN: 1.154, bB: .761, bQ: 1.066 };
-const TALL = { P: 370, R: 450, N: 520, B: 500, Q: 520, K: 540 }, HEADS = { P: 178, R: 215, N: 200, B: 262, Q: 224 };
+const HEAD = { wP: 1.212, wR: .764, wN: .783, wB: .707, wQ: .802, bP: 1.188, bR: .771, bN: .783, bB: .707, bQ: 1.007 };
+const TALL = { P: 370, R: 450, N: 520, B: 500, Q: 520, K: 540 }, HEADS = { P: 165, R: 235, N: 290, B: 240, Q: 245 };
 const FLOOR = 700, HIT = 1250, MS = 3150, CUP = { x: 1440, y: 379 }, ENDS = ["cup", "lens", "goose"];
 const pic = (n) => `${SRC}${n}.webp`;
 const got = new Map();
@@ -75,9 +75,9 @@ export function buildClash(by, vic, end = ENDS[Math.floor(Math.random() * ENDS.l
     go(e, Array.from({ length: 9 }, (_, j) => { const u = j / 8; return { opacity: j === 0 ? 0 : j === 8 ? 0 : 1, transform: `translate(${Math.cos(q) * r * u}px, ${-Math.sin(q) * r * u + fall * u * u}px) rotate(${u * 500}deg)` }; }), t, 820); } };
   let last = 0; const cues = [...SOUNDS[a], [CLANG[a], HIT - 30, 1], ["swipe", HIT + 130, .8]];
   if (end === "cup") {
-    const s = Math.min(.74, 118 / hw), land = H + 830; last = land;
+    const s = Math.min(.74, 118 / hw), land = H + 830, lift = .15 * ht * s; last = land;
     go(head, arc(hx, hy, CUP.x, CUP.y - 10, Math.min(250, (hy + CUP.y) / 2 - 135), 0, 720, 1.1, s).map((transform) => ({ transform })), H, 830);
-    then(head, [[60, 0], [-44, -9], [-20, 7], [-34, -4], [-28, 0]].map(([y, r]) => ({ transform: `translate(${CUP.x}px, ${CUP.y + y}px) rotate(${r}deg) scale(${s})`, easing: "ease-in-out" })), land, 1000);
+    then(head, [[60, 0], [-44, -9], [-20, 7], [-34, -4], [-28, 0]].map(([y, r]) => ({ transform: `translate(${CUP.x}px, ${CUP.y + y - (y < 0 ? lift : 0)}px) rotate(${r}deg) scale(${s})`, easing: "ease-in-out" })), land, 1000);
     burst(CUP.x, CUP.y, 18, "wine", land, 210, 300); cues.push(["splash", land - 40, .9], ["laugh", land + 330, .5]); over.classList.add("on");
   } else if (end === "lens") {
     const land = H + 520; last = land;
