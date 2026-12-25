@@ -29,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("bill"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = gorgeReady(), ui = shell(root, game);
-  themeSong("templeofpopcorn", "doublebill");
+  themeSong("geraldsgold", "doublebill");
   await intro(ui.body, game, {
     rules: ["Two rope bridges and one question. Run across the one with the right answer, because the other one falls down.",
       "Everyone can see which way you ran. Follow the crowd, or bluff and switch before the time is up.",
