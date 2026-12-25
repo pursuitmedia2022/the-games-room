@@ -16,6 +16,8 @@ const taken = new Set();
 /** The intro film before the first hand: it comes on, and Skip ends it. */
 const film = async (p, name) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Doghouse Poker intro film", `${name}: the wrong film`); await shot(p, `${name}-film`, 900); await f.locator(".film-skip").click(); await f.waitFor({ state: "detached" }); };
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); } };
+/** The winner's film, if one of the players beat the dogs: once, and only before the scores. */
+const walkies = async (p, name) => { const f = p.locator(".film:not(.out)"); if (!await f.count()) return false; check(await f.getAttribute("aria-label") === "The winner's film", `${name}: the wrong film at the end`); await shot(p, `${name}-win`, 900); await f.locator(".film-skip").click({ timeout: 2000 }).catch(() => {}); await f.waitFor({ state: "detached" }); console.log(`${name}: a player won, walkies`); return true; };
 /** Anything over the edge, under the bottom row, or on top of something it shouldn't cover. */
 const fits = async (p, who) => check(...await p.evaluate((who) => {
   const bad = [], bot = document.querySelector(".dh-band")?.getBoundingClientRect(); if (!bot) return [true, ""];
@@ -38,7 +40,7 @@ async function solo() {
   await p.getByText("Last one standing").click(); await p.locator(".lobby-start").click(); await film(p, "solo"); await p.locator(".dh-b").first().waitFor({ timeout: 15_000 });
   check(await p.locator(".dh-seat").count() === 5, "you and four dogs should sit down"); await shot(p, "solo-go", 100); let hands = 0; const end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
-    const b = p.locator(".dh-b"), n = await b.count(); await fits(p, "solo");
+    if (await walkies(p, "solo")) continue; const b = p.locator(".dh-b"), n = await b.count(); await fits(p, "solo");
     if (await p.locator(".dh-toss").count()) await shot(p, "solo-toss"); if (await p.locator(".dh-in").count()) await shot(p, "solo-kennel"); if (await p.locator(".dh-up").count()) await shot(p, "solo-reveal", 60); if (await p.locator(".dh-won").count()) await shot(p, "solo-won", 60);
     if (n) { if (await p.locator(".dh-board .pc").count() >= 3) await shot(p, "solo-flop"); const all = p.locator(".dh-b", { hasText: "All in" }); hands++; await (hands % 3 === 0 && await all.count() ? all.last() : b.nth(1)).click({ timeout: 600 }).catch(() => {}); }
     await p.waitForTimeout(50);
@@ -56,7 +58,7 @@ async function group(n) {
   await tv.goto(`${base}/?nowelcome#/holdem`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); if (n > 3) await tv.getByText("Last one standing").click(); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
   const T = `tv${n}-`, end = Date.now() + 150_000, seats = Math.max(5, n); let goes = 0, most = 0; await tv.locator(".dh-plate").nth(seats - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
-    await fits(tv, `TV of ${n}`); most = Math.max(most, await tv.locator(".dh-in").count());
+    if (await walkies(tv, `tv${n}`)) continue; await fits(tv, `TV of ${n}`); most = Math.max(most, await tv.locator(".dh-in").count());
     if (await tv.locator(".dh-up").count() > 2) await shot(tv, `${T}reveal`, 80); if (await tv.locator(".dh-in").count() > 3) await shot(tv, `${T}kennels`); if (await tv.locator(".dh-toss").count()) await shot(tv, `${T}toss`);
     if (await tv.locator(".dh-bet").count() > Math.min(4, n - 1)) { await shot(tv, `${T}bets`); if (await tv.locator(".dh-seat").count() === seats && !await tv.locator(".dh-won, .dh-fly").count()) check(await money(tv) === seats * 1000 || await tv.locator(".dh-fly, .dh-won, .dh-up").count(), `TV of ${n}: the chips don't add up`); }
     await Promise.all(phones.map(async (ph, i) => {

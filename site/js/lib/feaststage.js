@@ -13,7 +13,8 @@ const M = (() => { // from squares (0 to 8 each way) to the stage
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = Q, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, d = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / d, k = (dx1 * sy - sx * dy1) / d;
   return [x1 - x0 + g * x1, x3 - x0 + k * x3, x0, y1 - y0 + g * y1, y3 - y0 + k * y3, y0, g, k];
 })();
-const at = (u, v) => { const a = u / 8, b = v / 8, w = M[6] * a + M[7] * b + 1; return [(M[0] * a + M[1] * b + M[2]) / w, (M[3] * a + M[4] * b + M[5]) / w]; };
+/** From squares (0 to 8 each way) to the stage. */
+export const at = (u, v) => { const a = u / 8, b = v / 8, w = M[6] * a + M[7] * b + 1; return [(M[0] * a + M[1] * b + M[2]) / w, (M[3] * a + M[4] * b + M[5]) / w]; };
 const FILES = "abcdefgh", sqName = (i) => FILES[i & 7] + (8 - (i >> 3)), NAME = { p: "pawn", r: "rook", n: "knight", b: "bishop", q: "queen", k: "king" };
 const col = (i) => 7 - (i >> 3), row = (i) => i & 7; // across the table = the rank, towards you = the file
 const quad = (i, m = 0) => { const x = col(i), y = row(i); return [at(x + m, y + m), at(x + 1 - m, y + m), at(x + 1 - m, y + 1 - m), at(x + m, y + 1 - m)]; };

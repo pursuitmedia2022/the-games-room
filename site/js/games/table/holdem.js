@@ -17,7 +17,7 @@ import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
 import { musicStart, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
-import { GOOD_FILM } from "../../lib/dhfilm.js";
+import { GOOD_FILM, walkFilm } from "../../lib/dhfilm.js";
 import { evaluate, handName, odds, pots, brain } from "../../lib/holdem.js";
 import { play as sound } from "../../lib/fx.js";
 
@@ -126,11 +126,15 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   T.stop();
-  const top = seats.slice().sort((a, b) => b.chips - a.chips)[0];
+  const top = seats.slice().sort((a, b) => b.chips - a.chips || !!b.p - !!a.p)[0];
   if (top && top.kind === "local") confetti();
   const lines = casinoLines(people, G.hand);
   if (top) lines.unshift(top.chips > 0 ? `Biggest stack: ${top.name} with ${fmt(top.chips)} chips.` : "");
   if (local && local.chips <= 0) lines.unshift(`You went bust on hand ${G.hand}.`);
+  if (top && top.p && top.chips > 0) { // one of the players beat the dogs: walkies!
+    if (party) phoneWait("Eyes on the TV!");
+    await playFilm(walkFilm(seats.filter((s) => s.p && s.chips === top.chips).map((s) => s.p)), sitting); if (!life.alive) return;
+  }
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: lines.filter(Boolean) });
 }
 
