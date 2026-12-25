@@ -24,8 +24,11 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { truthmachine } from "./phone/truthlab.js";
 import { doublebill } from "./phone/doublebill.js";
+import { timelinePage } from "./phone/timeline.js";
 import { cannonball } from "./phone/cannon.js";
+import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -264,10 +267,16 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
+    case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
     // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
     case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
     // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
     case "cb": clearTimeout(queued); cannonball(m, ctx); break;
+    // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
+    case "op": clearTimeout(queued); opera(m, ctx); break;
+    // Timeline: where your couch got to (phone/timeline.js)
+    case "tl": clearTimeout(queued); timelinePage(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
