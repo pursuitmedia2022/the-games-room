@@ -6,8 +6,8 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
-const GAMES = ONLY?.filter((g) => g !== "final-reel") || ["lie-detector", // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs
-  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call"];
+const GAMES = ONLY?.filter((g) => g !== "final-reel") || [ // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs; Lie Detector: tests/truthmachine.mjs
+  "odd-one-out"];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
 
@@ -112,6 +112,7 @@ if (!ONLY || ONLY.includes("final-reel")) {
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
+  await tv.locator(".film-skip").click({ timeout: 8000 });
   await tv.waitForSelector(".fr-board");
   const seen = new Set();
   const end = Date.now() + 60_000;

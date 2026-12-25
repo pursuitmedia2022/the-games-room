@@ -7,7 +7,7 @@ Ten quick trivia and party games in one place, covering general knowledge, histo
 | 🎬 Final Reel | Classic | 1 to 8 players. Roll the die, race round the reel and win a piece in every subject. Hold all 7, then answer the Final Reel question to win. |
 | 📺 Live at Eight (id `one-take`) | Classic | A live TV quiz where everyone stands on a trapdoor. One wrong answer drops you through the floor. |
 | 🖼️ Picture This | Classic | A picture is hidden under 16 tiles that clear one by one. Answer early. Each tile still covering it is worth 10. |
-| 🕵️ Lie Detector | Classic | Truth or lie? Three lives. Faster right answers score up to 50. |
+| 🕵️ Lie Detector | Classic | The Truth Machine: truth or lie? Every wrong call pours gunge into your tank, and the third gunges you. Faster right answers score up to 50. With phones it is twelve tests, and a gunging costs half your points. |
 | ⚖️ Double Bill | Classic | Two options, one question. Pick left or right before the clock runs out. |
 | 🎧 Sound Check | New | All music. Round 1 music trivia, round 2 Name the Decade, round 3 Who's That? (guess the artist from clues). |
 | 🗓️ Timeline | New | Tap four events from oldest to newest. 6 rounds. |

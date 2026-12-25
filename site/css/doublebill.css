@@ -1,0 +1,94 @@
+/* Double Bill: The Golden Popcorn (games/double-bill.js, phone/doublebill.js, lib/gorge.js). Two rope bridges over a jungle river. The stage is
+   1600 x 900 units, scaled by the game; the scenery runs 200 units past each side and 180 past the top and bottom for other screen shapes. */
+body.ingame[data-felt="lk-gorge"], body.phone.on-felt[data-felt="lk-gorge"] { --lk1: #7a4d28; --lk2: #48301c; --lk3: #24160b; --db-gold: #ffd884; }
+body.ingame[data-felt="lk-gorge"] .nr-bot { background: linear-gradient(rgba(20,10,2,.3), rgba(20,10,2,.3)), var(--felt-noise), var(--lk2); }
+body.ingame[data-felt="lk-gorge"]:has(#db) { background: #1d2412; overflow: hidden; }
+body.ingame[data-felt="lk-gorge"]:has(#db) .nr-bot { background: linear-gradient(rgba(58,34,16,.9), rgba(33,18,8,.97)); border-top: 2px solid var(--db-gold); height: var(--nr-bot); z-index: 1; clip-path: none !important; }
+body.ingame[data-felt="lk-gorge"]:has(#db) :is(.nr-line, .ladder) { display: none; } /* the players and their popcorn are on the stage */
+
+.db-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: #fff; text-align: left; font: 700 19px/1.3 "Open Sans", sans-serif; }
+.db-stage > *, .db-world > * { position: absolute; } .db-layer { left: 0; top: 0; width: 0; height: 0; }
+.db-world { left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 800px 300px; transition: transform .4s, opacity .35s; }
+.db-whole { left: -215px; top: -180px; width: 2030px; height: 1260px; background: url(/brand/double-bill/whole.webp) center / 100% 100%; }
+.db-glow { left: 480px; top: -270px; width: 640px; height: 640px; opacity: 0; background: radial-gradient(closest-side, rgba(255,232,150,.42), rgba(255,210,110,.26) 45%, rgba(255,200,90,0)); mix-blend-mode: screen; transition: transform .6s, opacity .6s; }
+.db-broken { left: 130px; top: 220px; width: 615px; height: 580px; background: url(/brand/double-bill/brokenl.webp) center / 100% 100%; opacity: 0; } .db-broken.r { left: 855px; background-image: url(/brand/double-bill/brokenr.webp); } .db-broken.on { opacity: 1; }
+.db-world::after { content: ""; position: absolute; left: -217px; top: -180px; width: 2034px; height: 1260px; background: linear-gradient(90deg, #1d2412, transparent 7%, transparent 93%, #1d2412); pointer-events: none; } /* very wide screens: the jungle fades out instead of stopping */
+.db-falling { top: 285px; width: 410px; height: 325px; } .db-falling.l { left: 280px; } .db-falling.r { left: 910px; }
+.db-falling i { position: absolute; left: 0; width: 100%; background: url(/brand/double-bill/midl.webp) 0 0 / 410px 325px no-repeat; } .db-falling.r i { background-image: url(/brand/double-bill/midr.webp); }
+.db-shade { left: -400px; right: -400px; top: -180px; height: 290px; background: linear-gradient(rgba(30,16,6,.74) 62%, transparent); -webkit-mask: linear-gradient(90deg, #000 34%, transparent 46%, transparent 57%, #000 70%); mask: linear-gradient(90deg, #000 34%, transparent 46%, transparent 57%, #000 70%); pointer-events: none; } /* behind the game's name and the room code, not in front of the sun */
+.creak { animation: db-creak .13s linear infinite; } @keyframes db-creak { 25% { translate: -2px 1px; rotate: .12deg; } 75% { translate: 2px -1px; rotate: -.12deg; } }
+.jolt { animation: db-jolt .45s; } @keyframes db-jolt { 15% { translate: 0 12px; } 35% { translate: 0 -8px; } 60% { translate: 0 5px; } }
+.on-we-go .db-world { transform: scale(1.9); opacity: 0; } .home .db-world { transform: translateY(20px) scale(1.16); transform-origin: 800px 0; }
+
+/* the players. x, y = where they stand */
+.db-p { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; } .db-body { position: absolute; left: -50px; bottom: 0; width: 100px; height: 100px; }
+.db-p::before { content: ""; position: absolute; left: -52px; top: -13px; width: 104px; height: 24px; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,12,0,.6), transparent); }
+.db-chip svg, .db-mini svg, .db-hero svg { display: block; width: 100%; height: 100%; overflow: visible; } .db-chip { display: block; width: 100%; height: 100%; }
+.db-ring { position: absolute; left: -84px; top: -24px; width: 168px; height: 46px; box-sizing: border-box; border: 5px solid rgba(235,255,250,.75); border-radius: 50%; background: radial-gradient(closest-side, rgba(20,110,102,.75), rgba(20,120,110,.25)); opacity: 0; }
+.wet::before { display: none; } .wet > .db-ring { opacity: 1; animation: db-ring 2.2s ease-in-out infinite; } @keyframes db-ring { 50% { transform: scale(1.12, 1.08); } }
+.wet > .db-body { clip-path: inset(-120% -80% 0 -80%); } .wet .db-chip { animation: db-bob 1.9s ease-in-out infinite alternate; } @keyframes db-bob { from { transform: translateY(18px) rotate(-9deg); } to { transform: translateY(27px) rotate(8deg); } }
+.wet > .db-ring { z-index: -1; } .wet::after { content: ""; position: absolute; left: -56px; top: -9px; width: 112px; height: 22px; border-radius: 0 0 50% 50%; background: linear-gradient(rgba(190,240,228,.6), rgba(20,110,102,0)); }
+.db-n { position: absolute; left: 0; top: 0; width: 0; opacity: 0; transition: opacity .2s; } .db-n.on { opacity: 1; } .db-n.dry { visibility: hidden; }
+.db-n > b { position: absolute; left: -62px; width: 124px; top: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 700 16px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 3px #000, 0 0 7px #000, 0 0 3px #000; }
+.db-tag { position: absolute; left: 0; top: -34px; translate: -50% 0; padding: 3px 12px; border-radius: 16px; background: #fff; color: #12302d; font: 800 19px/1.3 "Open Sans", sans-serif; white-space: nowrap; opacity: 0; } .db-tag.on { opacity: 1; animation: db-pop .3s cubic-bezier(.3,1.6,.5,1); } @keyframes db-pop { from { transform: scale(.4); } }
+.db-tag.good { background: var(--db-gold); color: #3a2208; } .db-tag.bad { background: #8f1f2b; color: #fff; }
+
+/* the river: Gerald, splashes and flying popcorn */
+.db-gerald { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .3s; z-index: 900; } .db-gerald.on { opacity: 1; }
+.db-gin { position: absolute; left: -90px; bottom: -4px; width: 180px; height: 290px; overflow: hidden; } .db-gin img { position: absolute; left: 9px; top: 74px; width: 161px; animation: db-bob2 1.6s ease-in-out infinite alternate; } @keyframes db-bob2 { from { transform: translateY(2px) rotate(-3deg); } to { transform: translateY(12px) rotate(3deg); } }
+.db-gin img.open { visibility: hidden; } .chomp .db-gin img { animation: db-lunge .55s ease-in-out; } @keyframes db-lunge { 40%, 62% { transform: translateY(-78px) scale(1.08); } }
+.chomp .db-gin img.open { animation: db-lunge .55s ease-in-out, db-open .55s steps(1); } .chomp .db-gin img:first-child { animation: db-lunge .55s ease-in-out, db-shut .55s steps(1); }
+@keyframes db-open { 0% { visibility: hidden; } 14% { visibility: visible; } 66%, 100% { visibility: hidden; } } @keyframes db-shut { 0% { visibility: visible; } 14% { visibility: hidden; } 66%, 100% { visibility: visible; } }
+.db-gerald .db-ring { opacity: 1; z-index: -1; animation: db-ring 2s ease-in-out infinite; } .db-kernel { position: absolute; left: -13px; top: -13px; width: 26px; z-index: 2000; }
+.db-splash { position: absolute; width: 0; height: 0; transform: scale(var(--s)); z-index: 950; } .db-splash i { position: absolute; left: -90px; top: -26px; width: 180px; height: 52px; border: 6px solid rgba(240,255,252,.9); border-radius: 50%; animation: db-wave .9s ease-out both; } .db-splash i + i { animation-delay: .16s; } @keyframes db-wave { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.db-splash b { position: absolute; left: -8px; top: -10px; width: 16px; height: 20px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(#f2fffc, #8fe0d4); }
+
+/* the question and the news */
+.db-box { left: 96px; top: 112px; width: 556px; }
+.db-in { box-sizing: border-box; padding: 20px 28px 22px; border-radius: 20px; background: linear-gradient(165deg, rgba(24,62,58,.94), rgba(9,33,34,.96)); box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px var(--db-gold), inset 0 0 0 7px rgba(0,0,0,.18); animation: db-in .28s ease-out; } @keyframes db-in { from { opacity: 0; transform: translateY(10px); } }
+.db-k { font: 700 14.5px/1.3 "Open Sans", sans-serif; letter-spacing: .15em; text-transform: uppercase; color: var(--db-gold); }
+body.ingame main .db-in .question { margin: 6px 0 8px; max-width: none; max-height: 100px; text-align: left; text-wrap: balance; font: 800 36px/1.18 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; }
+body.ingame main .db-in p:not(.question) { margin: 0; max-width: none; font: 600 18.5px/1.38 "Open Sans", sans-serif; color: #fff; text-align: left; text-wrap: pretty; } body.ingame main .db-in p.db-why { margin-top: 8px; font-size: 16.5px; color: #c8e8df; }
+body.ingame main .rush .db-in.ask p:last-child { color: var(--db-gold); font-weight: 800; }
+.db-big { margin: 0 0 6px; font: 400 44px/1.1 "Berkshire Swash", "Open Sans", serif; color: var(--db-gold); text-wrap: balance; } .ask .db-big { margin: 4px 0 0; } .title .db-big { font-size: 52px; }
+.db-in.tight .db-big { font-size: 34px; } body.ingame main .db-in.tight p:not(.question) { font-size: 16.5px; } body.ingame main .db-in.tight p.db-why { font-size: 15px; margin-top: 5px; }
+
+/* everybody's popcorn, top right */
+.db-tally { left: 1088px; top: 112px; width: 416px; box-sizing: border-box; padding: 11px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 30px; border-radius: 20px; background: linear-gradient(165deg, rgba(24,62,58,.93), rgba(9,33,34,.95)); box-shadow: 0 18px 40px rgba(0,0,0,.4), inset 0 0 0 1.5px rgba(255,216,132,.5); transition: opacity .3s; } .db-tally.off { opacity: 0; }
+.db-cell { display: flex; align-items: center; gap: 9px; min-width: 0; height: 43px; font: 700 15.5px/1.2 "Open Sans", sans-serif; } .db-cell > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db-mini { flex: none; width: 29px; height: 29px; margin-top: 7px; opacity: .5; transition: opacity .2s; } .ran .db-mini { opacity: 1; }
+.db-cell > b { font: 800 21px/1 "Open Sans", sans-serif; font-variant-numeric: tabular-nums; } .lead > b { color: var(--db-gold); } .db-cell.up > b { animation: db-up .6s; } .db-cell.down > b { animation: db-down .8s; } @keyframes db-up { 40% { transform: scale(1.5); color: var(--db-gold); } } @keyframes db-down { 30% { transform: scale(.7); color: #ff7a6a; } }
+.db-tally.solo { left: 1234px; width: 270px; grid-template-columns: 1fr; padding: 12px 20px; } .solo .db-cell > b { font-size: 30px; }
+.db-lives { display: flex; align-items: center; gap: 8px; height: 46px; font: 700 15.5px/1.2 "Open Sans", sans-serif; } .db-lives > span:first-child { flex: 1; } .db-lives i { width: 32px; height: 40px; background: url(/brand/double-bill/gerald.webp) 50% 88% / 34px auto no-repeat; filter: grayscale(1) brightness(.55); opacity: .6; } .db-lives i.gone { filter: none; opacity: 1; animation: db-pop .4s; }
+
+/* the two signs, one beside each bridge */
+.db-signs { left: 0; top: 0; } .db-sign { all: unset; position: absolute; top: 322px; width: 292px; } .db-sign.l { left: 70px; } .db-sign.r { left: 1238px; } button.db-sign { cursor: pointer; } button.db-sign:disabled { cursor: default; }
+.db-board { box-sizing: border-box; width: 292px; height: 163px; padding: 32px 24px 8px 26px; display: flex; align-items: center; gap: 10px; background: url(/brand/double-bill/sign.webp) center / 100% 100%; filter: drop-shadow(0 10px 10px rgba(20,8,0,.45)); transform-origin: 14% 6%; animation: db-swing 3.6s ease-in-out infinite alternate; } .db-sign.r .db-board { transform-origin: 86% 6%; animation-delay: -1.4s; } @keyframes db-swing { from { rotate: -.7deg; } to { rotate: .7deg; } }
+.db-board .key { all: unset; flex: none; width: 44px; height: 44px; } .db-board .key svg { display: block; width: 100%; height: 100%; }
+.db-board .label { flex: 1; min-width: 0; max-height: 88px; text-wrap: balance; font: 800 28px/1.12 "Open Sans", sans-serif; text-shadow: 0 2px 3px rgba(50,20,0,.85), 0 0 10px rgba(50,20,0,.5); }
+button.db-sign:is(:hover, :focus-visible):not(:disabled) .db-board { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px var(--db-gold)); }
+.db-pay { margin-top: 5px; text-align: center; font: 800 16.5px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 3px #2a1204, 0 0 7px #2a1204, 0 0 3px #2a1204; }
+.db-sign.right .db-board { filter: drop-shadow(0 0 2px #eaffd8) drop-shadow(0 0 16px #8df07a); } .db-sign.wrong .db-board { animation: db-snap .7s cubic-bezier(.4,0,.4,1.5) forwards; filter: brightness(.62) drop-shadow(0 10px 10px rgba(20,8,0,.45)); } .db-sign:is(.right, .wrong) .db-pay { visibility: hidden; }
+@keyframes db-snap { to { rotate: 17deg; } } .db-sign.r.wrong .db-board { animation-name: db-snapr; } @keyframes db-snapr { to { rotate: -17deg; } }
+
+/* the end */
+.db-box.final { left: 430px; top: 418px; width: 740px; } .final .db-in { background: linear-gradient(165deg, #183e3a, #092122); padding: 20px 36px 26px; text-align: center; } .final .db-big { font-size: 58px; } body.ingame main .final .db-in p:not(.question) { font-size: 20px; text-align: center; }
+.db-heroes { display: flex; justify-content: center; align-items: flex-end; gap: 26px; margin: 62px 0 10px; } .db-hero { width: 108px; height: 108px; animation: db-hop .5s ease-in-out infinite alternate; } .db-hero:nth-child(2n) { animation-delay: -.25s; } @keyframes db-hop { to { translate: 0 -16px; } }
+.db-heroes:has(.db-hero:nth-child(5)) .db-hero { width: 66px; height: 66px; }
+.db-rain { inset: -120px -200px 0; pointer-events: none; overflow: hidden; } .db-rain img { position: absolute; top: -80px; animation: db-pour 3s linear infinite backwards; } @keyframes db-pour { to { transform: translateY(1150px) rotate(var(--turn)); } }
+@media (prefers-reduced-motion: reduce) { .creak, .jolt, .db-chip, .db-in, .db-board, .db-hero, .db-ring { animation: none !important; } .db-rain { display: none; } }
+
+/* ---------- the phone ---------- */
+body.phone.on-felt[data-felt="lk-gorge"][data-felt] { background: linear-gradient(rgba(44,22,30,.62), rgba(44,22,30,.42) 24%, rgba(44,22,20,0) 40%, rgba(30,16,6,.12) 52%, rgba(24,13,5,.88) 90%), url(/brand/double-bill/phone.webp) center 64px / cover no-repeat fixed; background-color: #48301c; }
+body.phone.on-felt[data-felt="lk-gorge"][data-felt]:not(:has(.db-pad)) { background: linear-gradient(rgba(40,22,24,.5), rgba(30,16,8,.66) 45%, rgba(24,13,5,.84)), url(/brand/double-bill/phone.webp) center 64px / cover no-repeat fixed; background-color: #48301c; }
+body.phone[data-felt="lk-gorge"] #pad { padding: 22px clamp(26px, 9vw, 40px) calc(30px + env(safe-area-inset-bottom)); }
+.db-pad { flex: 1; display: flex; flex-direction: column; gap: 14px; touch-action: none; user-select: none; -webkit-user-select: none; } .db-pad .pk-bar { flex: none; }
+body.phone[data-felt="lk-gorge"] #pad .db-pad .pk-q { margin: 0; text-align: center; font: 800 1.35rem/1.25 "Open Sans", sans-serif; color: #fff; text-shadow: 0 2px 9px rgba(40,14,10,.95); text-wrap: balance; } .db-pad .db-k { text-align: center; font-size: .8rem; text-shadow: 0 1px 6px rgba(40,14,10,.95); }
+.db-gap { flex: 1; min-height: 8px; } .db-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .db-side { all: unset; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-width: 0; }
+.db-crowd { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: 10px 4px; min-height: 76px; } .db-crowd .db-mini { opacity: 1; width: 32px; height: 32px; margin: 0; animation: db-pop .25s; } .db-crowd .me { width: 44px; height: 44px; }
+.db-plank { box-sizing: border-box; flex: 1 0 auto; min-height: 122px; padding: 0 3px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 20px solid transparent; border-image: url(/brand/double-bill/board.webp) 66 fill / 20px; filter: drop-shadow(0 8px 9px rgba(0,0,0,.5)); text-align: center; font: 800 1.06rem/1.15 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px #3a1a04, 0 0 8px #3a1a04; overflow-wrap: anywhere; } .db-plank.long { font-size: .93rem; }
+.db-plank .k { width: 36px; height: 36px; } .db-plank .k svg { display: block; width: 100%; height: 100%; } .db-side.on .db-plank { filter: drop-shadow(0 0 2px #fff3c4) drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 13px #ffd884); } .db-side:active .db-plank { transform: scale(.97); }
+.db-worth { text-align: center; font: 700 .9rem/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 5px #1c0d04; } body.phone[data-felt="lk-gorge"] .db-hint { margin: 0; min-height: 2.7em; text-align: center; font: 700 1rem/1.35 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 6px #1c0d04; text-wrap: balance; }
+.db-pad.held .db-side:not(.on) { opacity: .45; } .db-pad.held { pointer-events: none; }
+.db-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; text-align: center; } .db-page .db-big { font-size: 3rem; text-wrap: balance; } .db-page.cash .db-big { font-size: 4.4rem; } .db-page img { width: 210px; margin-top: -40px; } .db-page img.pop { width: 140px; margin-top: 0; }
+body.phone[data-felt="lk-gorge"] .db-page p { margin: 0; font: 700 1.1rem/1.4 "Open Sans", sans-serif; color: #fff; text-wrap: balance; } body.phone[data-felt="lk-gorge"] .db-page .db-sum { color: var(--db-gold); }
+@media (orientation: landscape) and (max-height: 520px) { .db-pad { gap: 8px; } .db-crowd { min-height: 46px; flex-wrap: nowrap; } .db-crowd .db-mini { width: 26px; height: 26px; } .db-crowd .me { width: 36px; height: 36px; } .db-plank { flex-direction: row; min-height: 62px; } .db-page img { width: 84px; } .db-page { gap: 6px; } .db-page.cash .db-big { font-size: 3rem; } body.phone[data-felt="lk-gorge"] .db-hint { min-height: 0; } }

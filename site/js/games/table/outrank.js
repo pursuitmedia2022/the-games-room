@@ -187,6 +187,7 @@ export default async function play(root, game) {
   await say(champ, "champ", ""); await say(lose, "beaten", name(champ)); if (!life.alive) return;
   end(); R.el.remove(); document.body.dataset.felt = "slate";
   finish(ui.body, game, humans, {
+    end: { winners: humans.filter((p) => p === seats[champ].p) },
     lines: [`${name(champ)} ${you ? "were" : "was"} on the throne at midnight.`.replace(/^(.*)$/, res.sat ? "$1" : `Nobody was on the throne at midnight, so ${name(champ)} took it on points.`), `${PTS.throne} points for every bell on the throne, ${PTS.dungeon} for every courtier sent to the dungeon, ${PTS.midnight} for midnight.`],
     onAgain: () => play(root, game),
   });
