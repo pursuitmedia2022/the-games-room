@@ -32,14 +32,14 @@ function chipPic(p) {
 export async function ready(m, keep = []) {
   const want = new Set([...m.pics, ...keep.flatMap((x) => x.pics)]);
   for (const n of Object.keys(PICS)) if (!want.has(n)) delete PICS[n];
-  document.fonts?.load(`80px ${LETTERS.font}`).catch(() => {});
+  document.fonts?.load(`${LETTERS.weight || 400} 80px ${LETTERS.font}`).catch(() => {});
   const list = await Promise.all(m.pics.map(pic));
   if (list.some((i) => !i)) return null;
   return Object.fromEntries(m.pics.map((n, i) => [n, list[i]]));
 }
 
 /** The lettering of the big word. */
-export const LETTERS = { font: '"Righteous"', size: 1, caps: true };
+export const LETTERS = { font: '"Grenze"', size: 1.22, caps: true, weight: 800 };
 /* ---------- the paintbox every moment gets ---------- */
 function paintbox(X, P, won, lost) {
   const k = { X, P, won, lost, all: [...won, ...lost] };
@@ -54,7 +54,7 @@ function paintbox(X, P, won, lost) {
   k.camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
   k.shake = (t, much = 26, len = .55) => { if (t >= 0 && t < len) { const q = much * (1 - t / len) ** 2; X.translate(Math.sin(t * 83) * q, Math.cos(t * 97) * q); } };
   k.glow = (x, y, r, colour, a = 1) => { if (a <= 0 || r <= 0) return; const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${colour},${a})`); g.addColorStop(.4, `rgba(${colour},${a * .4})`); g.addColorStop(1, `rgba(${colour},0)`); X.save(); X.globalCompositeOperation = "lighter"; X.fillStyle = g; X.fillRect(x - r, y - r, r * 2, r * 2); X.restore(); };
-  k.shade = (x, y, w, a = .45) => { X.fillStyle = `rgba(0,10,5,${a * 1.15})`; X.beginPath(); X.ellipse(x, y, w / 2, w * .11, 0, 0, TAU); X.fill(); };
+  k.shade = (x, y, w, a = .45) => { X.fillStyle = `rgba(0,0,0,${a})`; X.beginPath(); X.ellipse(x, y, w / 2, w * .11, 0, 0, TAU); X.fill(); };
   /** The ring of air a big hit throws out. */
   /** Bits thrown out of a point. names: props to pick from. up: how much of the throw goes upwards. */
   k.debris = (names, n, x, y, t, { power = 1100, up = 500, g = 1900, size = [40, 90], seed = 1, spread = 60, grow = 0 } = {}) => {
@@ -82,10 +82,10 @@ function paintbox(X, P, won, lost) {
     X.save(); X.font = `${L.weight || 400} ${size}px ${L.font}`; const len = X.measureText(text).width; if (len > wide) size *= wide / len;
     const q = t < .16 ? lerp(1.9, .96, (t / .16) ** 1.6) : 1 + .05 * Math.exp(-(t - .16) * 9) * -Math.cos((t - .16) * 30);
     X.translate(x, y); X.rotate(L.turn || 0); X.scale(q, q); X.font = `${L.weight || 400} ${size}px ${L.font}`; X.textAlign = "center"; X.textBaseline = "alphabetic"; X.lineJoin = "round";
-    const base = size * (L.base || .35), top = base - size * .74;
-    X.fillStyle = X.strokeStyle = "rgba(8,4,10,.3)"; for (const w of [.2, .13]) { X.lineWidth = size * w; X.strokeText(text, 0, base + size * .035); } // a soft shadow
-    X.lineWidth = size * .075; X.strokeStyle = good ? "#3a2206" : "#3b060e"; X.strokeText(text, 0, base);
-    const g = X.createLinearGradient(0, top, 0, base); (good ? [[0, "#fff6d6"], [.45, "#f1cf7c"], [1, "#cf9535"]] : [[0, "#fff1ea"], [.45, "#ff9a88"], [1, "#e2283c"]]).forEach((s) => g.addColorStop(...s));
+    const base = size * (L.base || .35), top = base - size * .68; // as on the Outrank logo: a thick dark edge with a drop below it, and a soft gradient inside
+    X.lineWidth = size * .17; X.strokeStyle = "rgba(20,2,8,.9)"; X.strokeText(text, 0, base + size * .06);
+    X.lineWidth = size * .15; X.strokeStyle = good ? "#4a0d22" : "#7d0f1f"; X.strokeText(text, 0, base);
+    const g = X.createLinearGradient(0, top, 0, base); (good ? [[0, "#fff3c4"], [.5, "#ffd257"], [1, "#d9962a"]] : [[0, "#fffaf0"], [1, "#ffdcae"]]).forEach((s) => g.addColorStop(...s));
     X.fillStyle = g; X.fillText(text, 0, base);
     X.restore();
   };
@@ -308,7 +308,7 @@ export const WRONG = [
 
 /** Where the action goes: about 60% of the screen, in the middle of the felt (an upright phone gets nearly its full width). */
 export const scaleFor = (cw, ch, small = false) => Math.min((ch > cw ? .94 : small ? .68 : .6) * cw / W, (small ? .66 : .6) * ch / H);
-/** Get a moment going. Returns paint(t): the picture t seconds in, on a see-through canvas the size of the screen (the felt is behind it). */
+/** Get a moment going. Returns paint(t): the picture t seconds in, on a see-through canvas the size of the screen (the game's own background is behind it). */
 export async function stageOf(m, X, { won = [], lost = [], sub = "", word = m.word, small = false }, pics) {
   const cast = async (list) => (await Promise.all(list.slice(0, 8).map(async (p) => ({ pic: await chipPic(p) })))).filter((c) => c.pic);
   const good = RIGHT.includes(m), k = paintbox(X, pics, await cast(won), await cast(lost)), draw = m.make(k);

@@ -172,6 +172,7 @@ const STREAK_WORDS = { 3: "Hat trick!", 4: "On a roll!", 5: "On fire!", 6: "Unst
 
 /* The toolkit the shows in fx-shows.js use. */
 const K = {
+  wearGame,
   play,
   add, canvas, bulbs, drawBulbs, confetti, drawConfetti, shake,
   anim(el, frames, ms) { if (el && el.animate) el.animate(frames, { duration: ms, easing: "ease-in-out" }); },
@@ -202,13 +203,19 @@ const prepare = () => { if (!due.right) line_up("right"); if (!due.wrong) line_u
 let live = null;
 /** Resolves when no moment is filling the screen. */
 export const momentOver = () => (live ? live.over : Promise.resolve());
+/** The effect plays on the same background as the game it's in (Kevin 2026-12-25): the reel's red, the vault's green, whatever is showing. */
+function wearGame(el) {
+  const cs = getComputedStyle(document.querySelector(".fr") || document.body);
+  if (cs.backgroundImage !== "none") for (const p of ["Color", "Image", "Size", "Position", "Repeat", "Attachment", "Origin", "Clip"]) el.style["background" + p] = cs["background" + p];
+  return el;
+}
 /** Play one over everything. Any key, click or tap cuts it short. */
 async function moment(d, o) {
   live?.stop();
   let end, gone = false; const stops = [], run = { over: new Promise((r) => (end = r)) }; live = run;
   const el = document.createElement("div"), cv = document.createElement("canvas"), t0 = performance.now();
   const w = innerWidth, hh = innerHeight, cw = Math.min(1600, Math.round(w * Math.min(2, devicePixelRatio || 1)));
-  cv.width = cw; cv.height = Math.round(cw * hh / w); el.className = "gs-moment"; el.append(cv); stage().append(el); o = { ...o, small: Math.min(w, hh) < 520 };
+  cv.width = cw; cv.height = Math.round(cw * hh / w); el.className = "gs-moment"; el.append(cv); stage().append(wearGame(el)); o = { ...o, small: Math.min(w, hh) < 520 };
   const stop = run.stop = () => {
     if (gone) return; gone = true;
     for (const ev of ["keydown", "pointerdown"]) window.removeEventListener(ev, cut, true);

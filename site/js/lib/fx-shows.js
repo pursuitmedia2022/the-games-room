@@ -32,7 +32,7 @@ const REAL_SOUND = { waxseal: "wax", houselights: "lights", filmburn: "film" };
 /** A realistic one on the felt, in the middle 60% of the screen: the seal straight on the cloth, the other two in a small gold frame. */
 function onFelt(K, id, sub) {
   const C = REAL[id], bare = id === "waxseal", tall = innerHeight > innerWidth, w = Math.round(bare ? innerWidth : innerWidth * (tall ? .92 : .6)), h = Math.round(bare ? innerHeight : tall ? w * .5625 : innerHeight * .6), r = Math.min(1.5, devicePixelRatio || 1);
-  const el = K.add("gs-moment", `<canvas width="${w * r}" height="${h * r}"${bare ? "" : ' class="gs-framed"'} style="width:${w}px;height:${h}px"></canvas>`, C.T * 1000 + 320), x = el.firstChild.getContext("2d"), s = { w, h, sub, T: C.T, felt: bare }, t0 = performance.now();
+  const el = K.add("gs-moment", `<canvas width="${w * r}" height="${h * r}"${bare ? "" : ' class="gs-framed"'} style="width:${w}px;height:${h}px"></canvas>`, C.T * 1000 + 320), x = K.wearGame(el).firstChild.getContext("2d"), s = { w, h, sub, T: C.T, felt: bare }, t0 = performance.now();
   const step = () => { const t = (performance.now() - t0) / 1000; if (!el.isConnected) return; if (t >= C.T) return el.classList.add("out"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); x.save(); C.frame.call(C, x, t, s); x.restore(); requestAnimationFrame(step); };
   step();
 }

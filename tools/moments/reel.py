@@ -1,4 +1,4 @@
-# Films of the moments with their sounds, one after another: python reel.py <site url> <out.mp4> <id>:<won>/<lost>[:sub line] ...
+# Films of the moments with their sounds, one after another: python reel.py <site url> <out.mp4> <id>[@<data-felt of a game>]:<won>/<lost>[:sub line] ...
 import sys, os, re, subprocess, tempfile, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); L = H + "/../../site/js/lib/"; url, out, jobs = sys.argv[1], sys.argv[2], [(*j.split(":"), "")[:3] for j in sys.argv[3:]]; SR = 44100
@@ -8,7 +8,7 @@ def info(i):
 def rd(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{H}/../../site/audio/s/{f}.ogg", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2)
 D = tempfile.mkdtemp()
 def film(j):
-    i, cast, sub = j; d = f"{D}/{i}"; subprocess.run(["node", H + "/film.mjs", url, d, i, cast, "all", sub], check=True, capture_output=True)
+    i, cast, sub = j; i, _, bg = i.partition("@"); d = f"{D}/{i}"; subprocess.run(["node", H + "/film.mjs", url, d, i, cast, "all", sub], env={**os.environ, "BG": bg}, check=True, capture_output=True)
     T, S = info(i); n = round(T*30); a = np.zeros((round(n/30*SR), 2))
     for f, at, v in ((*s, 0, 1)[:3] if len(s) == 1 else (*s, 1)[:3] for s in S): x = rd(f)*VOL.get(f, .6)*v*.9; p = int(at*SR); x = x[:max(0, len(a)-p)]; a[p:p+len(x)] += x
     k = int(.25*SR); a[-k:] *= np.linspace(1, 0, k)[:, None]; a = np.tanh(a/.98)*.98; a.astype("f4").tofile(d + ".f32")
