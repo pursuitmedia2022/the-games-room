@@ -8,7 +8,7 @@ import { h } from "./util.js";
 import { AVATARS } from "../data/avatars.js";
 import { playerChipSvg } from "./chips.js";
 import { pic, got, loadPaint, paint, washBrushes } from "./sppaint.js";
-import { filmSong, loadSong } from "./music.js";
+import { filmSong, loadSong, musicStop } from "./music.js";
 import { curtainsOpen } from "./curtain.js";
 import { navBar } from "./remote.js";
 
@@ -47,6 +47,7 @@ export async function playFilm(players) {
   document.body.append(el);
   skip.focus({ preventScroll: true });
   let stopSong = () => {};
+  musicStop(); // nothing plays under the film but its own song
 
   const ok = await Promise.race([loadFilm(), wait(5000), over]);
   let draw = null;
