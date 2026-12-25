@@ -104,7 +104,7 @@ export default async function play(root, game) {
     signs.replaceChildren(...["l", "r"].map((s, k) => { const b = h(remote ? "div" : "button", { class: `db-sign ${s}`, type: remote ? null : "button" }, h("div", { class: "db-board" }, answerChip(k, "key"), h("span", { class: "label" }, c[s])), solo ? null : h("div", { class: "db-pay" })); b.dataset.side = s; return b; }));
     const text = h("p", { class: "question" }, c.q);
     show("ask", kick(last ? "The last crossing" : `Crossing ${i + 1} of ${ROUNDS} · ${subjectName(c.s)}`), text, line(solo ? "Only one of these bridges will hold." : last ? "This one pays double. Only one bridge will hold." : "Fewer on the right bridge means more popcorn each."));
-    fit(text, 40, 24); signs.querySelectorAll(".label").forEach((l) => fit(l, 32, 17)); if (!solo) pays(last);
+    fit(text, 40, 24); signs.querySelectorAll(".label").forEach((l) => fit(l, 28, 15)); if (!solo) pays(last);
     sfx("ask"); box.classList.remove("rush");
     if (!remote) return await new Promise((done) => {
       const t = life.track(countdown(ms, (l) => bar.set(l / ms), () => end(null))), [L, R] = signs.children;
@@ -182,7 +182,7 @@ export default async function play(root, game) {
     const page = show("say", big(rotten), line(news), line(c.why, "db-why")); if (page.offsetHeight > 236) page.classList.add("tight");
     for (const s of all) tell(s.p, good.includes(s) ? { step: "safe", pts: each, score: s.p.score, alone: !solo && good.length === 1 && players.length > 1, trick } : { step: "fell", lost: eaten.get(s.p.id), score: s.p.score, idle: !s.side, a: trick ? "" : it(c.a) });
     if (bad.length) {
-      sfx("wrong"); const m = world.surface(lost || "r"); setTimeout(paint, 500); await hold(950); if (!life.alive) return;
+      sfx("wrong"); const m = world.surface(); setTimeout(paint, 500); await hold(950); if (!life.alive) return;
       for (let k = 0; k < Math.min(2, bad.length) + (ate || solo ? 1 : 0); k++) { world.chomp(); sfx("chomp"); if (ate) bad.forEach((s) => world.corn([s.pos[0], s.pos[1] - 40], m, 3)); await hold(620); if (!life.alive) return; }
       if (bad.length < 4) bad.forEach((s) => { const n = eaten.get(s.p.id); if (n) tag(s, `−${n}`, "bad"); s.name.classList.add("on"); }); // more than that and the names cover the swimmers
     } else setTimeout(paint, 500);
