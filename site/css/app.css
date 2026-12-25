@@ -359,6 +359,8 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 @keyframes gs-shudder { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
 
 @font-face { font-family: "Oleo Script Swash Caps"; font-weight: 700; src: url(/fonts/oleo-swash.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Permanent Marker"; font-weight: 400; src: url(/fonts/marker.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Stardos Stencil"; font-weight: 700; src: url(/fonts/stencil.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Grenze"; font-weight: 800; src: url(/fonts/grenze.woff2) format("woff2"); font-display: swap; }
 /* The big right and wrong answer moments (js/lib/moments.js): the game's own background over everything (fx.js wearGame; plain felt if it has none), with the action in the middle. */
 .gs-moment { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), var(--felt-noise, none), radial-gradient(ellipse 80% 80% at 50% 48%, #1d8350 0%, #0f5a36 50%, #06301e 100%) #0b3a24; animation: gs-in .2s ease-out; }

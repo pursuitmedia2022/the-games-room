@@ -32,14 +32,20 @@ function chipPic(p) {
 export async function ready(m, keep = []) {
   const want = new Set([...m.pics, ...keep.flatMap((x) => x.pics)]);
   for (const n of Object.keys(PICS)) if (!want.has(n)) delete PICS[n];
-  for (const L of Object.values(LETTERS)) document.fonts?.load(`${L.weight || 400} 80px ${L.font}`).catch(() => {});
+  { const L = lettersFor(m.id); document.fonts?.load(`${L.weight || 400} 80px ${L.font}`).catch(() => {}); }
   const list = await Promise.all(m.pics.map(pic));
   if (list.some((i) => !i)) return null;
   return Object.fromEntries(m.pics.map((n, i) => [n, list[i]]));
 }
 
 /** The lettering of the big word. */
-export const LETTERS = { good: { font: '"Oleo Script Swash Caps"', size: 1.25, weight: 700, base: .32 }, bad: { font: '"Grenze"', size: 1.22, weight: 800, caps: true } };
+/** Every effect's own lettering, by its id; "right" is for any without one. */
+export const LETTERS = {
+  right: { font: '"Oleo Script Swash Caps"', size: 1.25, weight: 700, base: .32 },
+  piano: { font: '"Permanent Marker"', size: 1.15, base: .32 },
+  wreckingball: { font: '"Stardos Stencil"', size: 1.2, weight: 700, caps: true },
+};
+export const lettersFor = (id) => LETTERS[id] || LETTERS.right;
 /* ---------- the paintbox every moment gets ---------- */
 function paintbox(X, P, won, lost) {
   const k = { X, P, won, lost, all: [...won, ...lost] };
@@ -77,8 +83,8 @@ function paintbox(X, P, won, lost) {
   /** Birds, or stars, going round a dizzy head. */
   k.dizzy = (x, y, d, t) => { for (let i = 0; i < 4; i++) { const q = t * 6 + i * TAU / 4, f = Math.sin(q); at(x + Math.cos(q) * d * .62, y - d * .5 + f * d * .13, () => { X.fillStyle = "#ffd83d"; X.strokeStyle = "#5a2a00"; X.lineWidth = 3; X.beginPath(); for (let j = 0; j < 10; j++) { const r = d * (j % 2 ? .05 : .115), z = j * Math.PI / 5 - Math.PI / 2; X.lineTo(Math.cos(z) * r, Math.sin(z) * r); } X.closePath(); X.stroke(); X.fill(); }, { a: f > -.35 ? 1 : .55, turn: Math.sin(t * 5 + i) * .4 }); } };
   /** The big word. It slams in at `from`, solid enough to stub a toe on. */
-  k.word = (text, x, y, size, t, { good = true, wide = 1480 } = {}) => {
-    if (t < 0) return; const L = LETTERS[good ? "good" : "bad"]; text = L.caps ? text.toUpperCase() : text; size *= L.size || 1;
+  k.word = (text, x, y, size, t, { good = true, wide = 1480, face = LETTERS.right } = {}) => {
+    if (t < 0) return; const L = face; text = L.caps ? text.toUpperCase() : text; size *= L.size || 1;
     X.save(); X.font = `${L.weight || 400} ${size}px ${L.font}`; const len = X.measureText(text).width; if (len > wide) size *= wide / len;
     const q = t < .16 ? lerp(1.9, .96, (t / .16) ** 1.6) : 1 + .05 * Math.exp(-(t - .16) * 9) * -Math.cos((t - .16) * 30);
     X.translate(x, y); X.rotate(L.turn || 0); X.scale(q, q); X.font = `${L.weight || 400} ${size}px ${L.font}`; X.textAlign = "center"; X.textBaseline = "alphabetic"; X.lineJoin = "round";
@@ -316,6 +322,6 @@ export async function stageOf(m, X, { won = [], lost = [], sub = "", word = m.wo
     const cw = X.canvas.width, ch = X.canvas.height, q = scaleFor(cw, ch, small);
     X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; X.clearRect(0, 0, cw, ch);
     X.setTransform(q, 0, 0, q, cw / 2 - W / 2 * q, ch / 2 - (H / 2 - 60) * q); X.save(); draw(t); X.restore();
-    k.word(word, W / 2, -70, 230, t - m.at, { good }); k.plate(sub, W / 2, 1010, t - m.at - .3);
+    k.word(word, W / 2, -70, 230, t - m.at, { good, face: lettersFor(m.id) }); k.plate(sub, W / 2, 1010, t - m.at - .3);
   };
 }
