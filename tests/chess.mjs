@@ -55,10 +55,10 @@ async function party(quit) {
   await tv.goto(`${base}/?nowelcome#/chess`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, "party-intro", INTRO); await tv.locator("#fe").waitFor();
   const end = Date.now() + 240_000; let turns = 0, won = false;
   while (Date.now() < end && !await tv.locator(".result").count()) {
-    if (await tv.locator(".film:not(.out)").count()) { won = true; await film(tv, quit ? "quit-win" : "party-win", WIN); await tv.locator(".result").waitFor({ timeout: 9000 }).catch(() => {}); continue; }
+    if (await tv.locator(".film:not(.out)").count()) { won = true; await film(tv, "party-win", WIN); await tv.locator(".result").waitFor({ timeout: 9000 }).catch(() => {}); continue; }
     for (const [i, ph] of phones.entries()) {
       const can = ph.locator(".fe-pb .ck-sq.can"); if (!await can.count()) { if (turns === 5) await shot(ph, "phone-waiting", 100); continue; }
-      if (quit && turns === 4) { await ph.evaluate(() => { const b = document.querySelector(".fe-quit"); b.click(); b.click(); }); turns++; await tv.locator(".fe-title", { hasText: "wins the battle" }).waitFor({ timeout: 6000 }); await shot(tv, "surrendered", 100); await tv.locator(".result").waitFor({ timeout: 9000 }); break; }
+      if (quit && turns === 4) { await ph.evaluate(() => { const b = document.querySelector(".fe-quit"); b.click(); b.click(); }); turns++; await tv.locator(".fe-title", { hasText: "wins the battle" }).waitFor({ timeout: 6000 }); await shot(tv, "surrendered", 100); await film(tv, "quit-win", WIN); won = true; await tv.locator(".result").waitFor({ timeout: 9000 }); break; }
       const take = ph.locator(".fe-pb .ck-sq.dest:has(.cpiece)"), dest = ph.locator(".fe-pb .ck-sq.dest");
       for (let k = 0; k < 6; k++) { await can.nth(Math.floor(Math.random() * await can.count())).tap({ timeout: 700 }).catch(() => {}); if (await take.count() || (k > 3 && await dest.count())) break; }
       if (turns > 11 && await take.count()) { await shot(ph, `phone-${i ? "blue" : "red"}`, 60); if (i) await fits(tv, "party"); }
