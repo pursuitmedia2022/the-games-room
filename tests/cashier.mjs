@@ -1,12 +1,13 @@
 // The Cashier (every game's end page): a game with a theme song plays it once and then the lounge music, any other game has the
 // lounge music, the coins pour once, and all of it stops when the page goes.
-// Usage: serve the site, then: node tests/cashier.mjs http://127.0.0.1:8787
+// Usage: serve the site, then: node tests/cashier.mjs http://127.0.0.1:8787 [game,game,...]
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", bad = [];
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
-const SONG = { broadside: 53.5, spectrum: 44.7, "one-take": 44.2, motive: 47.6, "inside-job": 48.4, outrank: 30.8, "final-reel": 64.8, timeline: 53.7, "lie-detector": 33.2, "full-house": 25.2 };
-await Promise.all([...Object.keys(SONG), "last-million"].map(async (id) => {
+const SONG = { broadside: 53.5, spectrum: 44.7, "one-take": 44.2, motive: 47.6, "inside-job": 48.4, outrank: 30.8, "final-reel": 64.8, timeline: 53.7, "lie-detector": 33.2, "take-your-pick": 32.4, "full-house": 25.2 };
+const only = process.argv[3]?.split(","); // to check just a few games
+await Promise.all([...Object.keys(SONG), "last-million"].filter((id) => !only || only.includes(id)).map(async (id) => {
   const page = await browser.newPage(); page.on("pageerror", (e) => bad.push(`${id}: ${e.message}`));
   // every sound that starts: its length, whether it loops, when it starts and when it is told to stop
   await page.addInitScript(() => {
