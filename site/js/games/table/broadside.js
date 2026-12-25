@@ -344,5 +344,5 @@ export default async function play(root, game) {
   if (!(await S.treasure(winner.side, "I won", who(winner)))) await S.scene("win", winner.side, "I won", who(winner)); if (!life.alive) return end();
   await S.scene("lose", loser.side, "I lost", who(loser)); if (!life.alive) return end();
   end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
-  finish(ui.body, game, humans.slice(0, 2), { lines: [`${winner.name} win${you(winner) ? "" : "s"} with ${afloat(winner)} ship${afloat(winner) === 1 ? "" : "s"} still afloat, in ${shotNo} shots.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans.slice(0, 2), { end: { winners: humans.filter((p) => p === winner) }, lines: [`${winner.name} win${you(winner) ? "" : "s"} with ${afloat(winner)} ship${afloat(winner) === 1 ? "" : "s"} still afloat, in ${shotNo} shots.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: () => play(root, game) });
 }

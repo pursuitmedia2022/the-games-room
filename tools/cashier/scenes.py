@@ -1,12 +1,13 @@
-# python scenes.py <game> <scale%> <samples> <outdir>    one themed end page per game; see lib.py for the framing
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# python scenes.py <game>-<which> <samples> <outdir>    one end-of-game set; see lib.py for the framing
+#   which = 0 to 8: the winner and that many others on the TV (0 is also the winner's phone) | l: one of the others by itself (their phone)
+#           w: the winner by themself on a phone, where the TV set is too wide (Broadside, Motive, Inside Job) | t1 to t8: Spectrum's tins, one a player colour
+import sys, os, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-name, scale, spp, d = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; reset(); EXPO = 0
-WIDE = name.endswith("-bleed"); g = name.replace("-bleed", "").replace("-", "_")
-PHONE = {"pw": (62, 9.4), "pl": (170, 4.2)}.get(name.split("-p")[-1] and "p"+name.split("-p")[-1]) if "-p" in name else None
-if PHONE: g = g.rsplit("_", 1)[0]
-exec(open(f"{HD}/s_{g}.py").read())
-P["w"] = P.get("w", (0, 0, 10)); [P.setdefault(f"s{i}", (x, 0, 4.6)) for i, x in enumerate(SEATS)]
-if PHONE: cam(W=780, H=1688, k=PHONE[0], cx=390, zc=PHONE[1], h=PHONE[1]+5.5 if PHONE[0] < 200 else 5.5); out(name, scale, spp, d, 780, 1688, EXPO)  # -pw: the winner's phone, -pl: everybody else's
-elif WIDE: cam(W=2100, H=1260, cx=CX+250); out(name, scale, spp, d, 2100, 1260, EXPO)  # -bleed: room to spare on every side, for screens of other shapes
-else: cam(); out(name, scale, spp, d, expo=EXPO)
+name, spp, d = sys.argv[1], int(sys.argv[2]), sys.argv[3]; reset(); EXPO = 0; g, which = re.fullmatch(r"(.+)-(\d|l|w|t\d)", name).groups()
+MIN = {"outrank": 6.4, "broadside": 10.6, "spectrum": 6.4, "one-take": 7.6, "last-million": 8.2, "phony": 6.4}  # half the narrowest set, so it never looks thinner than what stands on it
+N = int(which) if which.isdigit() else 1; TOP = which not in "l" and which[0] != "t"; ONLY = which == "l"  # TOP: the winner's part is there; ONLY: nothing else is
+if N < 8: SP = 2.96
+else: SP = 2.66
+SEATS = [(i-(N-1)/2)*SP for i in range(N)]; E = 1.95 if ONLY else max(MIN.get(g, 11.0), N*SP/2+.64)
+exec(open(f"{HD}/s_{g.replace('-', '_')}.py").read())
+cam(); out(name, 125 if which in "12345678" else 250 if which == "0" or name == "broadside-w" else 400, spp, d, expo=EXPO, box=(.12, .68, .16, .86) if which.isdigit() or name == "broadside-w" else (.29, .51, .3, .84))
