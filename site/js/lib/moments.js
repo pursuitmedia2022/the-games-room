@@ -3,8 +3,7 @@
 // Each one is { id, word, T, pics, sound, make(k) -> draw(t) }: a picture painted from the time alone, on a 1600 x 900 stage, so it
 // looks the same at any speed. The sets and props are 3D renders (tools/moments/props.py -> site/brand/moments/).
 // To see or film one: tools/moments/film.mjs.
-import { svgPic } from "./film.js";
-import { playerChipSvg } from "./chips.js";
+import { playerChipCanvas } from "./chips.js";
 
 const W = 1600, H = 900, TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -20,14 +19,13 @@ const PARTY = ["#ffcf3d", "#ff4fa0", "#35d8ff", "#7a5cff", "#4be08a", "#ff7a3a",
 const DIR = "/brand/moments/", PICS = {};
 const pic = (n) => (PICS[n] ||= new Promise((done) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}).then(() => done(i)) : done(i)); i.onerror = () => { delete PICS[n]; done(null); }; i.src = `${DIR}${n}.webp`; }));
 const CAST = new Map();
-/** A player's chip as a picture: 432 x 450, the chip itself 300 wide with its middle at 216, 249; the rest is room for the hats. */
+/** A player's chip as a picture: CW x CH, the chip itself 300 wide with its middle at 228, 306; the rest is room for the hats. */
+const CW = 456, CH = 513;
 function chipPic(p) {
   const key = `${p.color || "--p4"}|${p.icon}`;
   if (!CAST.has(key)) {
     if (CAST.size > 24) CAST.clear();
-    const t = document.createElement("template"); t.innerHTML = playerChipSvg(p.color || "--p4", p.icon);
-    t.content.firstElementChild.setAttribute("viewBox", "-22 -33 144 150");
-    CAST.set(key, svgPic(t.innerHTML, 432, 450).catch(() => null));
+    CAST.set(key, playerChipCanvas(p.color || "--p4", p.icon, CW, CH, [-26, -52, 152, 171]).catch(() => null));
   }
   return CAST.get(key);
 }
@@ -49,7 +47,7 @@ function paintbox(X, P, won, lost) {
   /** A prop, w wide, with the point (ax, ay) of its picture (0 to 1) at x, y. */
   k.prop = (n, x, y, w, { ax = .5, ay = .5, ...o } = {}) => { const i = typeof n === "string" ? P[n] : n, h = w * i.height / i.width; at(x, y, () => X.drawImage(i, -w * ax, -h * ay, w, h), o); };
   /** A chip d wide, its middle at x, y. */
-  k.chip = (c, x, y, d, o = {}) => at(x, y, () => X.drawImage(o.pic || c.pic, -d * .72, -d * .83, d * 1.44, d * 1.5), o);
+  k.chip = (c, x, y, d, o = {}) => at(x, y, () => X.drawImage(o.pic || c.pic, -d * .76, -d * 1.02, d * 1.52, d * 1.71), o);
   /** The set, seen by a camera: middle at x, y, zoomed in. It has 160 spare at the sides and 90 above and below. */
   k.set = (n) => X.drawImage(P[n], -160, -90, 1920, 1080);
   k.camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
@@ -116,7 +114,7 @@ function paintbox(X, P, won, lost) {
   /** Where n chips stand in a row: calls fn(chip, x, d, i). */
   k.row = (list, fn, { mid = W / 2, max = 230, wide = 1300, gap = 1.14 } = {}) => { const n = list.length, d = Math.min(max, wide / (n * gap)); list.forEach((c, i) => fn(c, mid + (i - (n - 1) / 2) * d * gap, d, i)); };
   /** A chip recoloured once: soot or whatever fn paints over it. */
-  k.painted = (c, name, fn) => (c[name] ||= (() => { const s = document.createElement("canvas"); s.width = 432; s.height = 450; const x = s.getContext("2d"); x.drawImage(c.pic, 0, 0); fn(x); return s; })());
+  k.painted = (c, name, fn) => (c[name] ||= (() => { const s = document.createElement("canvas"); s.width = CW; s.height = CH; const x = s.getContext("2d"); x.drawImage(c.pic, 0, 0); fn(x); return s; })());
   return k;
 }
 /** Height (0 to 1) of something dropped in at t = 0 that bounces twice and stays down. */
@@ -251,7 +249,7 @@ export const RIGHT = [
 ];
 
 /* ======================= WRONG ======================= */
-const soot = (x) => { x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(14,10,12,.86)"; x.fillRect(0, 0, 432, 450); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${i % 2 ? "70,60,60" : "0,0,0"},.4)`; x.beginPath(); x.arc(rnd(i) * 432, rnd(i + 50) * 450, between(i, 8, 40), 0, TAU); x.fill(); } };
+const soot = (x) => { x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(14,10,12,.86)"; x.fillRect(0, 0, CW, CH); for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${i % 2 ? "70,60,60" : "0,0,0"},.4)`; x.beginPath(); x.arc(rnd(i) * CW, rnd(i + 50) * CH, between(i, 8, 40), 0, TAU); x.fill(); } };
 export const WRONG = [
   { id: "piano", word: "B flat!", T: 3.4, pics: ["street", "piano", "wreckpiano", "key", "splinter", "puff0", "puff1", "puff2"], sound: [["incoming", 0, .8], ["m-piano", .84]],
     make(k) { const { X, lost } = k, HIT = .84, F = 720; // the pavement
