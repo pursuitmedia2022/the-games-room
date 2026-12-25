@@ -11,7 +11,6 @@ import { lookFelt } from "../../lib/looks.js";
 import * as fx from "../../lib/bsfx2.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { play as sound, loop } from "../../lib/fx.js";
-import { themeSong } from "../../lib/music.js";
 import { CAPTAIN } from "../../data/bscaptains.js";
 import { areaOf, validLayout, randomLayout, fleetFrom } from "./broadside.js";
 
@@ -127,7 +126,7 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
   R.set("GAME OVER", `${winner.name.toUpperCase()} WINS THE BATTLE`, "");
   if (!(await S.treasure(winner.side, "I won", who(winner)))) await S.scene("win", winner.side, "I won", who(winner));
   if (!life.alive) return end();
-  end(); stormy?.(); music(); R.el.remove(); lookFelt("sea"); themeSong("bschorus", "menu");
+  end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
   const n = afloat(winner);
   finish(ui.body, game, players, { lines: [`${winner.name} is the last captain afloat${n ? `, with ${n} ship${n === 1 ? "" : "s"} left` : ""}, after ${round} rounds.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: again });
 }

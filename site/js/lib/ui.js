@@ -8,7 +8,8 @@ import { SUBJECTS, subjectBadge, subjectChipSvg } from "../data/subjects.js";
 import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
 import { cashierPage, AGAIN_ICON } from "./cashier.js";
-import { play, payoutSound } from "./fx.js";
+import { play, payoutSound, momentOver } from "./fx.js";
+import { cashierMusic } from "./music.js";
 import { playersBadge } from "./badges.js";
 import { lobbyLogo } from "./logofx.js";
 import { HOWTO, CONTROLS } from "../data/howto.js";
@@ -230,7 +231,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain 
   }
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
-  payoutSound(page);
+  payoutSound(page, cashierMusic(game.id, page));
   // The host's phone gets PLAY AGAIN and OTHER GAMES (back to this game's hub).
   const hub = HUBS.find((x) => (x.games || []).includes(game.id));
   const offBar = navBar([{ id: "again", label: "Play again" }, { id: "games", label: "Other games" }], (id) => {
@@ -404,6 +405,7 @@ export function nextButton(container, label = "Next") {
 export async function nextOrAuto(container, players, label = "Next", ms = 12000) {
   await lookOf(container)?.answer(); // a game with its own stage plays its answer moment there first
   applyReveal(container);
+  await momentOver(); // the big right or wrong answer moment has the screen; the countdown to the next question starts after it
   if (!isParty(players)) return nextButton(container, label);
   ms = Math.max(ms, 12000);
   return new Promise((resolve) => {
