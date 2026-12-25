@@ -5,7 +5,7 @@ import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
-import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
+import { boardEl, SPOT } from "./lib/rboard.js";
 import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
