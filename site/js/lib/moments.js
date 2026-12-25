@@ -42,8 +42,15 @@ export async function ready(m, keep = []) {
 /** Every effect's own lettering, by its id; "right" is for any without one. */
 export const LETTERS = {
   right: { font: '"Oleo Script Swash Caps"', size: 1.25, weight: 700, base: .32 },
+  blastoff: { font: '"Racing Sans One"', size: 1.15, base: .32 },
+  strike: { font: '"Bevan"', size: 1.05, base: .32 },
+  slamdunk: { font: '"Racing Sans One"', size: 1.15, base: .32 },
+  smash: { font: '"Chango"', base: .32 },
   piano: { font: '"Permanent Marker"', size: 1.15, base: .32 },
   wreckingball: { font: '"Stardos Stencil"', size: 1.2, weight: 700, caps: true },
+  pie: { font: '"Chango"', base: .32 },
+  kaboom: { font: '"Rubik Dirt"', size: 1.12, base: .32, caps: true },
+  flushed: { font: '"Knewave"', size: 1.2, base: .32 },
 };
 export const lettersFor = (id) => LETTERS[id] || LETTERS.right;
 /* ---------- the paintbox every moment gets ---------- */
