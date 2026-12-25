@@ -1,5 +1,5 @@
 // Timeline: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/timeline.mjs http://127.0.0.1:8787 [shots-dir] [home|lost|quiet|party|shapes|crowd|music] [phones, 2 to 8]
+// Usage: node tests/timeline.mjs http://127.0.0.1:8787 [shots-dir] [home|lost|quiet|party|shapes|crowd|music|film] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { EVENTS, fmtYear } from "../site/js/data/timeline.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -17,6 +17,8 @@ const fast = (ctx) => ctx.addInitScript((k) => {
   Element.prototype.animate = function (f, o) { const a = an.call(this, f, o); a.playbackRate = k; return a; };
 }, K);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+/** Press Start, and skip the intro film. */
+const begin = async (p) => { await p.locator(".lobby-start").click(); await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await p.keyboard.press("Escape"); }; // by key: seven films at once are too much for a test machine to click through
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 const state = (p) => p.evaluate(() => { const T = (s) => [...document.querySelectorAll(s)], fits = (e) => e.scrollHeight <= e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 && e.scrollWidth <= e.clientWidth + 1;
@@ -28,7 +30,7 @@ const state = (p) => p.evaluate(() => { const T = (s) => [...document.querySelec
 /** Solo. gots: how many to get right in each round (repeats the last one); null = let the time run out. want: the stop to finish on. */
 async function solo(name, gots, want) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); if (name === "home") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); if (name === "home") await shot(p, "solo-lobby", 400); await begin(p);
   let round = 0, last = "", at = 0, seen = false; const end = Date.now() + 150_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
@@ -57,7 +59,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
   const T = `tv${N}-`, plan = [[4, 2, 2, 4, 2, 4], [4, 2, 2, 4, 1, 4], [1, 1, 0, 2, 2, 1], [1, 1, 1, 1, 1, 1], [2, 2, 1, 0, 4, 1], [1, 2, 1, 2, 2, 2], [0, 0, 1, 0, 1, 0], [2, null, 2, 1, 2, 2]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} players behind the words in round ${round}`);
@@ -89,7 +91,7 @@ async function group() {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390], [375, 760]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
+    await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
     const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-year:not(.hid), .tl-today")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > floor; }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
     check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`);
     if (width < 400) { for (const i of [0, 1, 2]) await p.locator("button.tl-tile").nth(i).click(); await shot(p, "tall-picked", 200); await p.locator(".tl-lever").click(); await shot(p, "tall-order", 700); await p.locator(".tl-in.say").waitFor(); await shot(p, "tall-news", 900); }
@@ -107,8 +109,9 @@ async function crowd() {
     return { n: out.length, some: out.slice(0, 6), small, worst }; });
   check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} at ${bad.worst}`); await p.close();
 }
-/** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
-async function music() {
+/** Before the intro film the start screen has the background tune; the film sings its own song with nothing else under it; the tune loops under the game;
+ *  the second time round there is no film and the start screen sings. full = watch the film to its end instead of skipping it. */
+async function music(full) {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
@@ -116,14 +119,17 @@ async function music() {
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
-  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "53.7", `music: the start screen should sing "53.7", was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await is("48.2 loop", "the game"); await p.locator(".tl-in.ask").waitFor({ timeout: 20000 }); await is("48.2 loop", "the first question");
-  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7/.test(await on()), "music: leaving should stop the tune");
-  await b.close(); console.log("music checked");
+  const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
+  await lobby("48.2", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("38.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 25_000, "film: over too soon"); } else await p.locator(".film-skip").click();
+  await is("48.2 loop", "the game"); await p.locator(".tl-in.ask").waitFor({ timeout: 20000 }); await is("48.2 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7|38\.0/.test(await on()), "music: leaving should stop the tune");
+  if (!full) { await p.evaluate(() => { location.hash = "#/timeline"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); await lobby("53.7", "the start screen the second time"); await p.locator(".lobby-start").click(); await p.locator(".tl-in").first().waitFor({ timeout: 15_000 }); check(await p.locator(".film").count() === 0, "film: played a second time"); }
+  await b.close(); console.log(full ? "film watched to the end" : "music checked");
 }
 
 const run = (n) => !only || only === n;
-await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music()].filter(Boolean));
+await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music(), run("film") && music(true)].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Timeline: all good");

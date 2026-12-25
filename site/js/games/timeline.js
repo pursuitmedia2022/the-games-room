@@ -1,4 +1,4 @@
-// Timeline: Stuck in the Past (Kevin 2026-12-25). Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
+// Timeline: You Broke History (Kevin 2026-12-25). Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
 // tunnel is today. Each round: four moments from history, put them in order, oldest first. Every one in the right place jumps you a stop closer; none
 // right and you slip back one. The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after ten rounds, whoever is
 // closest. Solo: the same ten rounds to get home in. The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
@@ -6,10 +6,12 @@ import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, party, collect } from "../lib/party.js";
+import { gamePlayers, isParty, party, collect, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
+import { playFilm } from "../lib/film.js";
+import { PAST_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
 
@@ -29,21 +31,33 @@ function drawFour(pool) {
   return shuffle(pool).slice(0, 4);
 }
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the pyramids
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("time"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = tunnelReady(), ui = shell(root, game);
-  themeSong("backtotoday", "timeline");
+  const film = !filmShown;
+  if (film) PAST_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
-    rules: ["You’re stuck in 2560 BC, and home is twelve stops away.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
+    rules: ["You broke history, and now you’re stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
       "Every one in the right place jumps you a stop closer to today. Get none right and you slip back one.", "The last jump, out of 1989, takes a perfect round.",
       "First one home wins. If nobody’s home after ten rounds, the closest wins.", "On your own, you have ten rounds to get home."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+  lookFelt("past");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV, and don’t touch anything.");
+    await playFilm(PAST_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   musicStart("timeline"); // the Cashier takes over from it at the end
   await loading;
   if (!life.alive) return;
-  lookFelt("past");
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.stop = 0; p.perfect = 0; });
@@ -107,7 +121,7 @@ export default async function play(root, game) {
 
   /* ---------- the game ---------- */
   world.seat(); ui.hud("Round", `1 of ${ROUNDS}`); sfx("start");
-  say("Stuck in the past", solo ? "It’s 2560 BC, the pyramid’s just been finished, and you left the oven on. Home is twelve stops away." : "It’s 2560 BC, and somebody left the oven on. First one back to today wins.");
+  say("You broke history", solo ? "It’s 2560 BC, and everything’s out of order. Put it back to get home, twelve stops away." : "It’s 2560 BC, and everything’s out of order. Put it back, and the first one home to today wins.");
   players.forEach((p) => tell(p, { step: "wait", big: "Hold on tight", text: "You’re stuck in 2560 BC, twelve stops from home." }));
   await hold(4600, true); // the curtain is still opening for the first second or so
 
@@ -161,7 +175,7 @@ export default async function play(root, game) {
   if (home.length) {
     world.home(); stage.classList.add("home"); sfx("home");
     stage.append(h("div", { class: `tl-heroes n${Math.min(home.length, 5)}` }, home.map((p) => h("div", { class: "tl-hero" }, chipEl(p, "tl-chip"), h("b", {}, solo ? "Today" : p.name)))));
-    say(solo ? "You’re home" : `${who} ${home.length > 1 ? "are" : "is"} home`, solo ? `Out of the past in ${COUNT[round]} rounds, and just in time for dinner.` : `Out of the past in ${COUNT[round]} rounds, and just in time for dinner. ${players.length > home.length ? "Everyone else is still back there." : "Nobody left behind."}`, "final");
+    say(solo ? "You’re home" : `${who} ${home.length > 1 ? "are" : "is"} home`, solo ? `Out of the past in ${COUNT[round]} rounds, with history back in one piece.` : `Out of the past in ${COUNT[round]} rounds, with history back in one piece. ${players.length > home.length ? "Everyone else is still back there." : "Nobody left behind."}`, "final");
   } else { sfx("stuck"); say(solo ? `Stuck in ${STOPS[me.stop]}` : won.length ? `${who} got closest` : "Stuck at the pyramids", solo ? "That’s ten rounds. You’ll have to make a life here." : won.length ? `Nobody made it all the way, but ${STOPS[best]} is the nearest to home.` : "Nobody got anywhere at all."); }
   players.forEach((p) => tell(p, { step: home.includes(p) ? "home" : won.includes(p) ? "closest" : "over", now: STOPS[p.stop] || "today", left: HOME - p.stop, who, many: won.length > 1, some: !!home.length }));
   await hold(home.length ? 6000 : 4600, true); if (!life.alive) return;

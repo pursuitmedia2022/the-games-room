@@ -38,6 +38,12 @@ const TRACKS = {
   backtotodaycut: N("backtotodaycut", 37.98324, .26), // the song cut to 38 seconds for the intro film (lib/tlfilm.js)
   // Lie Detector: The Truth Machine (Kevin 2026-12-25): "Here Comes the Gunge" is sung once on the start screen, then "Bubble and Tick" loops under the game
   gungesong: N("gunge", 33.22431, .26), liedetector: N("bubbleandtick", 64.60667, .13),
+  // Full House (Kevin 2026-12-25): the 1960s girl group song "One Number Away" is sung once on the start screen, then "Late Session" loops under the game
+  onenumberaway: N("onenumberaway", 25.16689, .26), fullhouse: N("latesession", 59.99537, .13),
+  // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
+  upupup: N("upupup", 32.4359, .26), takeyourpick: N("backstagepass", 79.98893, .13),
+  // Close Call: The Human Cannonballs (Kevin 2026-12-25): the waltz "Light the Fuse" is sung once on the start screen, then "Night on the Trapeze" loops under the game
+  lightthefuse: N("lightthefuse", 22.57034, .26), cannonballs: N("trapeze", 57.11243, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -45,7 +51,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "lie-detector": "gungesong" };
+const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "take-your-pick": "upupup", "full-house": "onenumberaway" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

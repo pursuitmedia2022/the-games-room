@@ -1,5 +1,5 @@
-// Take Your Pick: checks its question lists, then plays a solo game and a TV with three phones to the end through the real Worker
-// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party] [phones, 2 to 8]
+// Take Your Pick: checks its question lists, then plays a solo game, a TV with three phones to the end and the music through the real Worker
+// (run `npm run dev:nologin` first). Usage: node tests/takeyourpick.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 import { PICKS } from "../site/js/data/takeyourpick.js";
@@ -71,7 +71,23 @@ async function group() {
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   console.log(`party (${code}): ${asked} questions, ${chose} chosen on phones, scores ${done.join(", ")}`);
 }
-await Promise.all([only !== "party" && solo(), only !== "solo" && group()].filter(Boolean));
+/** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "32.4", `music: the start screen should sing "32.4", was "${lobby}"`); // the lounge loop is there but silent
+  await p.locator(".lobby-start").click(); await is("80.0 loop", "the game"); await p.locator("#tp").waitFor({ timeout: 20000 }); await is("80.0 loop", "the board");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/80\.0|32\.4/.test(await on()), "music: leaving should stop the tune");
+  await b.close(); console.log("music checked");
+}
+
+const run = (n) => !only || only === n;
+await Promise.all([run("solo") && solo(), run("party") && group(), run("music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Take Your Pick: all good");

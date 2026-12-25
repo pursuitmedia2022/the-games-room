@@ -18,6 +18,7 @@ import { ballCage, ballEl, cageReady, LAND } from "../lib/ballcage.js";
 import { newCard, NUMBERS, rowsDone, cardEl, miniCard } from "../lib/fhcard.js";
 import { hall, hallReady, hostEl, stageOf } from "../lib/hall.js";
 import { curtainsOpen } from "../lib/curtain.js";
+import { musicStart, themeSong } from "../lib/music.js";
 import { fhSfx } from "../lib/fhsfx.js";
 
 const DAB = 10, LINE = 50, SHORT_WIN = 200, STANDING = 20; // STANDING: solo, for every hit the hall could still have taken
@@ -41,6 +42,7 @@ export default async function play(root, game) {
   const paint = () => row.replaceChildren(...[["full", "Full house", "Fill your whole card"], ["line", "First line", "A shorter game"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("fh-mode", id); paint(); } }, h("b", {}, t), h("small", {}, s))));
   paint();
+  themeSong("onenumberaway", "fullhouse");
   await intro(ui.body, game, {
     extra: h("div", {}, h("div", { class: "lbl" }, "How long a game?"), row),
     rules: ["Everyone gets a bingo card with 16 of the numbers from 1 to 24.",
@@ -50,6 +52,7 @@ export default async function play(root, game) {
       "A full card wins the jackpot and saves the hall. If the hall comes down first, nobody gets it."],
   });
   if (!life.alive) return;
+  musicStart("fullhouse"); // the end page takes over from it
   await loading;
   if (!life.alive) return;
   const hold = (ms) => new Promise((r) => life.track(countdown(ms, null, r))); // waits, and stands still while the game is paused
