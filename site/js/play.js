@@ -25,6 +25,7 @@ import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { truthmachine } from "./phone/truthlab.js";
+import { doublebill } from "./phone/doublebill.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -59,6 +60,7 @@ const ctx = {
   send: (obj) => send(obj),
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
+  me: () => (me && me.pid) || "",
   chip: () => myChip(),
   icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
@@ -263,6 +265,8 @@ function handle(m) {
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
     case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
+    // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
+    case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
