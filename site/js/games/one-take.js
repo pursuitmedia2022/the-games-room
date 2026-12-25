@@ -25,7 +25,7 @@ const art = () => Promise.all(["stage", "traps"].map((n) => new Promise((done) =
 
 export default async function play(root, game) {
   const life = lifecycle();
-  lookFelt("live");
+  lookFelt("onetake"); // the lobby keeps its usual blue (Kevin 2026-12-25: a redesign leaves the lobby alone)
   const loading = art(), ui = shell(root, game);
   themeSong("liveateight", "houseband");
   const subject = await intro(ui.body, game, {
@@ -36,6 +36,7 @@ export default async function play(root, game) {
       "Last one standing wins the round. Three rounds, and the best score wins the show.", "On your own, it’s one run: your score is your biggest audience."],
   });
   if (!life.alive) return;
+  lookFelt("live"); // the studio starts here
   const music = musicStart("houseband");
   await loading;
   if (!life.alive) return;
