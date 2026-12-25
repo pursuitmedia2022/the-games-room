@@ -1,5 +1,5 @@
 /* Final Reel on the phones (js/phone/reel.js), Kevin 2026-12-23: the TV's red felt, board, capsules and gold bar, sized for a
-   phone with clear space at the edges. The board, chips and die themselves are styled in reel.css. */
+   phone with clear space at the edges. The board, chips and die themselves are styled in reel-stage.css. */
 body.phone.on-felt[data-felt="lk-reel"][data-felt] { --lk1: #a3202c; --lk2: #6e1019; --lk3: #2a0408; --lk-dim: rgba(0,0,0,.45);
   background: linear-gradient(var(--lk-dim), var(--lk-dim)) fixed, var(--felt-noise), radial-gradient(ellipse 130% 75% at 50% 42%, var(--lk1), var(--lk2) 45%, var(--lk3)) fixed; background-color: var(--lk3); }
 body.phone[data-felt="lk-reel"] #pad:has(.rp-play) { padding: 18px 26px calc(22px + env(safe-area-inset-bottom)); }
@@ -16,12 +16,7 @@ body.phone[data-felt="lk-reel"] #pad:has(.rp-play) { padding: 18px 26px calc(22p
 
 /* the board */
 .rp-board { width: min(100%, 100dvh - 390px, 440px); min-width: 230px; }
-.rp-board .fr-bsq > svg { filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
-.rp-board .fr-btok { width: 11%; height: 11%; margin: -5.5% 0 0 -5.5%; } .rp-board .fr-btok.sm { width: 9%; height: 9%; margin: -4.5% 0 0 -4.5%; } .rp-board .fr-btok.me { width: 14%; height: 14%; margin: -7% 0 0 -7%; }
-.rp-hub { position: absolute; inset: 31% 22% 29%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
 .rp-eye { max-width: 100%; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-hub .fr-dicebox { width: 50px; height: 50px; margin: 12px auto 10px; pointer-events: auto; cursor: grab; }
-.rp-hub .fr-dicebox::before { content: ""; position: absolute; inset: -18px; }
 .rp-msg:empty { display: none; } .rp-msg { max-width: 92%; margin-top: 4px; font-size: .68rem; line-height: 1.35; color: #b9b2a5; }
 
 /* what sits under the board keeps its height, so the board never jumps */
@@ -59,4 +54,4 @@ body.phone[data-felt="lk-reel"] #pad:has(.rp-play) { padding: 18px 26px calc(22p
 
 /* small phones */
 @media (max-height: 700px) { .rp-play { gap: 20px; } .rp-q { gap: 0; } .rp-board { width: min(100%, 100dvh - 337px); } .rp-qt { font-size: 1.2rem; margin-bottom: 18px; } .rp-ans { min-height: 52px; } .rp-time { margin-top: 18px; }
-  .rp-hub .fr-dicebox { width: 42px; height: 42px; margin: 6px auto 6px; } .rp-hub .fr-die .f1 { transform: rotateY(0deg) translateZ(21px); } .rp-hub .fr-die .f6 { transform: rotateY(180deg) translateZ(21px); } .rp-hub .fr-die .f2 { transform: rotateY(90deg) translateZ(21px); } .rp-hub .fr-die .f5 { transform: rotateY(-90deg) translateZ(21px); } .rp-hub .fr-die .f3 { transform: rotateX(90deg) translateZ(21px); } .rp-hub .fr-die .f4 { transform: rotateX(-90deg) translateZ(21px); } .rp-msg { font-size: .6rem; } .rp-eye { font-size: .66rem; } }
+}

@@ -5,13 +5,13 @@
 //   see (watching: text, or roll: 1-6 / ways / mv: { dir, n } / cat + sub while something is moving on the TV)
 import { h } from "../lib/util.js";
 import { CATS } from "../data/reel.js";
-import { SPACES, NSP, boardSvg, dieHtml, FACE_ROT, ivoryDie, wayChip, ringSvg, spaceLabel, placeChips, fillReel } from "../lib/reelboard.js";
+import { SPACES, NSP, ivoryDie, wayChip, ringSvg, spaceLabel } from "../lib/reelboard.js";
+import { stageHtml, stageBoard, loadStage } from "../lib/reelstage.js";
 import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { feel, drag, runClock, shakeToRoll } from "./kit.js";
 
-const cssCol = (c) => (c.startsWith("--") ? `var(${c})` : c);
 const has = (p, id) => p.pc.includes(id);
-let V = null;            // the board on screen: { el, key, toks, ctrl, eye, msg, box, die, spin, shown, throwIt }
+let V = null;            // the board on screen: { el, key, st (lib/reelstage.js), toks, ctrl, eye, msg, box, throwIt }
 let mover = null, stopShake = null;
 
 export function reel(m, ctx) {
@@ -33,51 +33,41 @@ function badge(m) {
 
 /* ---------- the board ---------- */
 function build(m, ctx) {
-  const sq = h("div", { class: "fr-bsq", html: boardSvg() + '<div class="fr-btoks"></div>' + `<div class="rp-hub"><div class="rp-eye"></div>${dieHtml(m.die)}<div class="rp-msg"></div></div>` });
-  const toks = m.pl.map((p) => h("div", { class: "fr-btok", html: playerChipSvg(p.c, p.k) }));
-  sq.querySelector(".fr-btoks").append(...toks);
+  loadStage();
+  const eye = h("div", { class: "rp-eye" }), msg = h("div", { class: "rp-msg" }), holder = h("div", { class: "rp-board", html: stageHtml(m.pl.map((p) => playerChipSvg(p.c, p.k)), m.die) });
   const top = h("div", { class: "rp-top" }), ctrl = h("div", { class: "rp-ctrl" });
-  const el = h("div", { class: "rp-play" }, top, h("div", { class: "rp-board" }, sq), ctrl);
-  V = { el, key: keyOf(m), sq, toks, top, ctrl, eye: sq.querySelector(".rp-eye"), msg: sq.querySelector(".rp-msg"), box: sq.querySelector(".fr-dicebox"), die: sq.querySelector(".fr-die"), spin: 0, shown: m.die };
+  const el = h("div", { class: "rp-play" }, top, holder, eye, msg, ctrl);
+  const st = stageBoard(holder);
+  V = { el, key: keyOf(m), st, sq: st.sq, toks: [...holder.querySelectorAll(".fr-btok")], top, ctrl, eye, msg, box: st.box };
   ctx.screen(el);
 }
 const keyOf = (m) => m.pl.map((p) => p.n + p.c + p.k).join("|");
-/** Turn the die to a face; throwing it tumbles and hops exactly like the TV's (same length, so both land together). */
-function face(v, thrown) {
-  if (!thrown && v === V.shown) return;
-  const r = FACE_ROT[v];
-  if (thrown) { V.spin += 3; V.box.className = "fr-dicebox"; void V.box.offsetWidth; V.box.className = "fr-dicebox go"; }
-  V.die.style.transform = `rotateX(${r[0] - 18 + 360 * V.spin}deg) rotateY(${r[1] + 24 + 360 * (thrown ? V.spin - 1 : V.spin)}deg)`;
-  V.shown = v;
-}
-
 function board(m, ctx, send) {
   if (!V || !V.el.isConnected || V.key !== keyOf(m)) build(m, ctx);
   const p = m.pl[m.turn], mine = m.turn === m.me;
   V.top.replaceChildren(badge(m));
-  V.eye.textContent = mine ? "Your turn" : `${p.n}'s turn`;
-  V.eye.style.color = cssCol(p.c);
-  // The holes show what's still missing, so the middle only speaks up for the final question.
+  V.eye.textContent = mine ? "" : `${p.n}'s turn`; // on your own turn the badge says it
+  // The rings show what's still missing, so this line only speaks up for the final question.
   V.msg.textContent = p.pc.length >= m.need ? "Reel full! Any big icon space" : "";
-  fillReel(V.sq, (id) => has(p, id));
-  const place = (pos) => placeChips(V.toks.map((el, i) => ({ el, pos: i === m.turn ? pos : m.pl[i].pos })), m.turn);
+  V.st.fill((id) => has(p, id));
+  const place = (pos, hop) => V.st.place(V.toks.map((el, i) => ({ el, pos: i === m.turn ? pos : m.pl[i].pos })), m.turn, hop);
   place(p.pos);
-  V.sq.querySelectorAll(".sp.hl").forEach((s) => s.classList.remove("hl"));
+  V.st.light();
   V.sq.onclick = null;
   if (m.roll) {
-    feel.whoosh(); face(m.roll, true);
+    feel.whoosh(); V.st.throw(m.roll);
     setTimeout(() => feel.thunk(), 1250);
     V.ctrl.replaceChildren();
     return;
   }
-  face(m.die);
-  (m.ways || []).forEach((i) => V.sq.querySelector(`.sp[data-i="${i}"]`).classList.add("hl"));
+  V.st.face(m.die);
+  V.st.light(...(m.ways || []));
 
   if (m.mv) {                       // the piece hops round one space at a time, in step with the TV
     let pos = p.pos, n = 0;
     V.ctrl.replaceChildren();
     mover = setInterval(() => {
-      pos = (pos + m.mv.dir + NSP) % NSP; place(pos); feel.tick();
+      pos = (pos + m.mv.dir + NSP) % NSP; place(pos, true); feel.tick();
       if (++n >= m.mv.n) { clearInterval(mover); mover = null; }
     }, 230);
     return;

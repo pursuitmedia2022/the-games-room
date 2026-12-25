@@ -22,13 +22,6 @@ html.lphone .fr .fr-ctrl .fr-way { width: min(100%, 23em); height: 44px; justify
 html.lphone .fr .fr-phone { margin: 0; font-size: 12px; }
 html.lphone .fr.fr-red .fr-stage { flex: none; width: calc(100vh - 34px); margin: 0; }
 html.lphone .fr.fr-red .fr-bwrap { max-width: none; min-width: 0; margin: 8px 0 0; }
-html.lphone .fr .fr-bhub .fr-eyebrow { max-width: 100%; font-size: 11px; letter-spacing: .16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.lphone .fr .fr-hubmsg { font-size: 10.5px; max-width: 100%; min-height: 0; }
-html.lphone .fr .fr-dicebox { width: 50px; height: 50px; margin: 9px auto 12px; }
-html.lphone .fr .fr-die .f { border-radius: 10px; }
-html.lphone .fr .fr-die .f1 { transform: rotateY(0deg) translateZ(25px); } html.lphone .fr .fr-die .f6 { transform: rotateY(180deg) translateZ(25px); }
-html.lphone .fr .fr-die .f2 { transform: rotateY(90deg) translateZ(25px); } html.lphone .fr .fr-die .f5 { transform: rotateY(-90deg) translateZ(25px); }
-html.lphone .fr .fr-die .f3 { transform: rotateX(90deg) translateZ(25px); } html.lphone .fr .fr-die .f4 { transform: rotateX(-90deg) translateZ(25px); }
 
 /* question + reveal */
 html.lphone .fr .fr-q3 { display: grid; grid-template-columns: 26fr 74fr; gap: 26px; align-items: center; min-height: calc(100vh - 16px); padding: 0 8px; }

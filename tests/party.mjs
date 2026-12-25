@@ -112,6 +112,7 @@ if (!ONLY || ONLY.includes("final-reel")) {
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
+  await tv.locator(".film-skip").click({ timeout: 8000 });
   await tv.waitForSelector(".fr-board");
   const seen = new Set();
   const end = Date.now() + 60_000;
