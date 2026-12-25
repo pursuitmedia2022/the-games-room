@@ -17,11 +17,13 @@ const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(nam
 const choose = (q, opts, skill = 0.85) => { const a = ANSWER.get(q), i = opts.indexOf(a); if (i < 0) errors.push(`no right answer on screen for: ${q}`); return Math.random() < skill ? i : (i + 1) % opts.length; };
 const check = (ok, what) => { if (!ok) errors.push(what); };
 
+const skipFilm = async (p) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await p.waitForTimeout(500); await shot(p, "film"); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }).catch(() => check(false, "Skip left the video on the screen")); };
+
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6);
   const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/full-house`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby");
-  await p.locator(".lobby-start").click(); let last = "", asked = 0, dabs = 0;
+  await p.locator(".lobby-start").click(); await skipFilm(p); let last = "", asked = 0, dabs = 0;
   const end = Date.now() + 240_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
     const s = await p.evaluate(() => { const q = document.querySelector(".fh-board.ask .question"), b = [...document.querySelectorAll(".fh-ans")]; return { q: q?.textContent, live: b.some((x) => !x.disabled && !x.classList.contains("off")), o: b.map((x) => x.dataset.value), dab: !!document.querySelector(".fh-mine .fh-cell:not(:disabled)"), n: document.querySelector(".fh-hole .fh-ball")?.dataset.n, said: !!document.querySelector(".said"), miss: !!document.querySelector(".fh-cell.miss"), smash: !!document.querySelector(".fh-board.smash"), talk: document.querySelector(".fh-board.talk .fh-host img")?.src || "" }; });
@@ -49,7 +51,7 @@ const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); phones.push(ph);
   }
-  await tv.goto(`${base}/?nowelcome#/full-house`); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/full-house`); await tv.locator(".lobby-start").click(); await skipFilm(tv);
   let asked = 0, lastQ = "", dabs = 0; const end = Date.now() + 280_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
     const t = await tv.evaluate(() => ({ q: document.querySelector(".fh-board.ask .question")?.textContent, ball: !!document.querySelector(".fh-hole .fh-ball"), said: !!document.querySelector(".said"), full: !!document.querySelector(".fh-bits"), smash: !!document.querySelector(".fh-board.smash"), sign: /pancake/.test(document.querySelector(".fh-board.smash")?.textContent || ""), loot: !!document.querySelector(".fh-loot"), swing: !!document.querySelector(".fh-gap.on"), hits: document.querySelector(".fh-room")?.dataset.at }));

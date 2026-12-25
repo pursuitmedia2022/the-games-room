@@ -1,6 +1,6 @@
 # Double Bill's pictures ("Golden Hour", Kevin's pick 2026-12-25): python paint.py <folder with the painted originals>  -> site/brand/double-bill/*.webp
 # The originals (ElevenLabs, gpt-image-2.5-sunburst) are in the project files, concepts/double-bill/new-look/src: gold = the scene, goldx = the same with
-# both bridges snapped, wide and tall = the scene carried on past its edges, phone, cut = Gerald shut and open, sign1, pop = bucket and kernel.
+# both bridges snapped, wide and tall = the scene carried on past its edges, phone, head and headopen = Gerald shut and open, sign1, pop = bucket and kernel.
 # Needs opencv-python-headless and pillow. wide and tall are lined up with gold by their details, then gold is laid on top, so the middle is always gold.
 # Everything is in stage units, 1600 x 900; the numbers under "places" are written into css/doublebill.css and lib/gorge.js too.
 import sys, os
@@ -49,10 +49,9 @@ for side in "lr":
     i = rgb(gold); i.putalpha(soft(m, 2)); save(i.crop([round(v * K) for v in box]), "mid" + side)
 
 p = Image.open(D + "phone.png").convert("RGB"); save(p.resize((900, 1600), Image.LANCZOS), "phone", 80)
-cut = Image.open(D + "cut.png").convert("RGBA")
-for n, box, mid in (("gerald", (60, 200, 1030, 1290), 542), ("geraldopen", (1070, 70, 2010, 1290), 1537)):  # both the same size, so the mouth opens without a jump
-    c = cut.crop(box); c = c.resize((round(c.width * .45), round(c.height * .45)), Image.LANCZOS); o = Image.new("RGBA", (450, 720)); o.alpha_composite(c, (max(0, round(225 - (mid - box[0]) * .45)), 638 - c.height)); save(o, n)
 solid = lambda i: i.crop(i.getchannel("A").point(lambda v: 255 if v > 30 else 0).getbbox())
+for n, src in (("gerald", "head"), ("geraldopen", "headopen")):  # the old river villain, only his head (Kevin's pick 2026-12-25). Both the same width with the chin in the same place, so the mouth opens without a jump
+    c = solid(Image.open(D + src + ".png").convert("RGBA")); c = c.resize((588, round(588 * c.height / c.width)), Image.LANCZOS); o = Image.new("RGBA", (600, 960)); o.alpha_composite(c, (6, 851 - c.height)); save(o, n)
 s = solid(Image.open(D + "sign1.png").convert("RGBA")); save(s.resize((760, 424), Image.LANCZOS), "sign", 88)
 board = s.crop((0, round(s.height * .135), s.width, s.height)); c = board.crop((round(s.width * .72), round(board.height * .3), s.width, board.height)).transpose(Image.FLIP_LEFT_RIGHT); board.paste(c, (0, board.height - c.height)); save(board.resize((760, round(760 * board.height / board.width)), Image.LANCZOS), "board", 88)  # the phone's answers: the sign without its ropes, and with a plain corner where the orchid was
 pop = Image.open(D + "pop.png").convert("RGBA")

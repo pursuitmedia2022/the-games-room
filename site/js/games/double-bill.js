@@ -6,7 +6,9 @@
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/doublebill.css); the scenery is lib/gorge.js.
 import { h, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, party } from "../lib/party.js";
+import { gamePlayers, isParty, party, phoneWait } from "../lib/party.js";
+import { playFilm } from "../lib/film.js";
+import { JUNGLE_FILM } from "../lib/dbfilm.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
@@ -25,11 +27,16 @@ const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
 const other = (s) => (s === "l" ? "r" : "l");
 const ASIDES = ["and that isn’t his hat", "and he’d like some butter with it", "and he says thank you, with his mouth full", "and he was meant to be on a diet", "and he prefers it salted", "and he’s asking what’s for dessert", "and he has given the bridge five stars"];
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the bridges
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("bill"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = gorgeReady(), ui = shell(root, game);
-  themeSong("geraldsgold", "doublebill");
+  const film = !filmShown;
+  if (film) JUNGLE_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the march to the film, so nobody hears it twice in a row.
+  themeSong(film ? "doublebill" : "geraldsgold", "doublebill");
   await intro(ui.body, game, {
     rules: ["Two rope bridges and one question. Run across the one with the right answer, because the other one falls down.",
       "Everyone can see which way you ran. Follow the crowd, or bluff and switch before the time is up.",
@@ -37,9 +44,17 @@ export default async function play(root, game) {
       "Twelve crossings to the temple, and the last one pays double. The most popcorn wins.", "On your own, you get less time at every bridge, and three falls ends it."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+  lookFelt("gorge");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. Somebody has a treasure map.");
+    await playFilm(JUNGLE_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   await loading;
   if (!life.alive) return;
-  lookFelt("gorge"); musicStart("doublebill"); // the end page's tune takes over from it
+  musicStart("doublebill"); // the end page's tune takes over from it
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], deck = pairs(ROUNDS);
   players.forEach((p) => { p.score = 0; });
