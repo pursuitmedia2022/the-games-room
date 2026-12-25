@@ -237,7 +237,7 @@ export function stage() {
     caps.replaceChildren(...list.map(({ p, side, ships, ready: set, out, loaded, note }, i) => { const { id, right } = seats[side], C = ART.crew[id].card, rows = Math.ceil(list.length / 2), z = .2;
       return h("div", { class: `b2-crew ${right ? "r" : "l"} ${cls(side)}${set ? " live" : ""}${out ? " out" : ""}`, style: { top: crewTop(i, rows) + "px" } },
         h("i", { class: "b2-face", style: { "--col": CAPTAIN[id].col } }, h("img", { alt: "", src: `${DIR}card-${id}.webp`, style: { width: C.w * z + "px", left: 54 - C.ax * z + "px" } })),
-        h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, (_, n) => h("u", { class: n < s.hits ? "hit" : "" }))))), h("small", {}, loaded && !set ? "Special shot ready" : note || "\u00a0"))); }));
+        h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, (_, n) => h("u", { class: n < s.hits ? "hit" : "" }))))), h("small", {}, loaded && !set && !out ? "Special shot ready" : note || "\u00a0"))); }));
   }
   const crewTop = (i, rows) => 412 - rows * 73 + Math.floor(i / 2) * 146;
 

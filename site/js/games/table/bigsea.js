@@ -81,7 +81,8 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
       if (struck.length) { fx.hit(at.x, at.y, at.s, "column", { scale: balls.length > 5 ? .62 : .8 }); S.shake(.7); sfx("hit"); } else { fx.miss(at.x, at.y, at.s, "column"); sfx("splash"); }
       S.show(seaNow()); if (struck.length) crew();
     };
-    await Promise.all(balls.map(async (b, n) => { await wait(n * gap); if (!life.alive) return; sound("cannon", { vol: .55 }); const at = S.at(b.c); await fx.fire(S.gun(b.s.p.side), at, at.s, 1150); if (life.alive) land(b); }));
+    // smaller puffs than in the duel, or the smoke of all those guns hides the map
+    await Promise.all(balls.map(async (b, n) => { await wait(n * gap); if (!life.alive) return; sound("cannon", { vol: .55 }); const at = S.at(b.c); await fx.fire(S.gun(b.s.p.side), at, at.s * (players.length > 4 ? .55 : .75), 1150); if (life.alive) land(b); }));
     S.pins([]); if (!life.alive) return end();
 
     // what came of it
