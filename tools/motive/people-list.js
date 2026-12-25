@@ -8,4 +8,5 @@ export const PEOPLE = [
   { id: "weeds", name: "Lady Wilhelmina Weeds", role: "Seven husbands. Seven funerals. One hat.", motive: "He proposed." },
   { id: "bags", name: "Barnaby Bags", role: "Carried it all upstairs. Never asked what was in the big one.", motive: "He never tipped." },
   { id: "dottie", name: "Miss Dottie Purl", role: "Sweet, a little deaf, and always one room away.", motive: "He sat on her knitting." },
-  { id: "hunch", name: "Inspector Hunch", role: "Always certain. Never right.", motive: "" }];
+  { id: "hunch", name: "Inspector Hunch", role: "Always certain. Never right.", motive: "" },
+  { id: "monty", name: "Sir Monty Grand", role: "Owned the hotel. Annoyed everyone in it.", motive: "" }];

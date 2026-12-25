@@ -135,7 +135,7 @@ def roof(x, z, e=1):
     box(x, x+W0, 0, D0, z-.12, z, texmat(paper("#d8c8a8", "#8a5a42", "check", 4), .5), 0, 1.6); w = M("#f0e4cc", .5)
     for i in range(13): u = x+.2+i*.466; cyl((u, 3.9, z), (u, 3.9, z+.75), .07, w, n=12)
     box(x, x+W0, 3.78, 4.02, z+.75, z+.88, w, .03); plant(x+.9, 2.6, z, 1.5, 1); plant(x+5.1, 2.6, z, 1.5, 2); cyl((x+3, 2.4, z), (x+3, 2.4, z+.4), .95, w, b=.05); cyl((x+3, 2.4, z+.38), (x+3, 2.4, z+.42), .82, M("#58c8e0", .05, emit=.4), n=48); cyl((x+3, 2.4, z+.3), (x+3, 2.4, z+1.1), .12, w); cyl((x+3, 2.4, z+1.05), (x+3, 2.4, z+1.2), .2, w, .45); ball((x+3, 2.4, z+1.35), .16, GOLD())
-    for i in range(17): t = i/16; ball((x+t*W0, 1.2, z+3.1-math.sin(t*math.pi*2 % math.pi)*.5), .065, M("#ffd08a", .4, emit=9), n=10)
+    for i in range(17): t = i/16; ball((x+t*W0, 1.2, z+3.1-math.sin(t*math.pi*2 % math.pi)*.5), .065, M("#ffb860", .4, emit=4), n=28)
     light("POINT", (x+1.6, 1.2, z+2.4), (0, 0, 0), 70*e, "#ffc27a", .5); light("POINT", (x+4.4, 1.2, z+2.4), (0, 0, 0), 70*e, "#ffc27a", .5)
 def salmon(x, y, z, s=1, rot=(0, 0, 0), ice=True):
     def go():

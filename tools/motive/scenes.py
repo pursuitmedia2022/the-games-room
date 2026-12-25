@@ -45,4 +45,5 @@ if name == "doll2":
 if name == "dollp":
     rooms.TALL[0] = 5.2; night(); bar(0, 0, 1.5); box(0, 6, -5, 0, -.12, 0, texmat(paper("#20253f", "#c9b27a", "check", 4), .2), 0, 1.6); light("AREA", (3, -4, 4.5), (3, 1, 1.5), 170, "#ffe2b8", 3); put("donna", 3.0, .5, .0, .62, 0, True); camera((3, -5.6, 1.75), (3, 1.5, .82), 43)
 exec(open(HD+"/scenes2.py").read()) if os.path.exists(HD+"/scenes2.py") else None
+exec(open(HD+"/scenes3.py").read())
 render(f"{out}/{name}.png", W, H, scale, spp, EXPO, pts=P)
