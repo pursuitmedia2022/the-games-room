@@ -13,14 +13,13 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const frames = (name) => [0, 1, 2, 3, 4, 5].map((i) => name + "-" + i);
 
 /** Keeps a 1600 x 900 stage scaled to the screen while it is on the page. span: the part a sideways phone must show. */
-export function scaled(el, span, { cover = false } = {}) {
+function scaled(el, span) {
   let shown = false;
   const place = () => {
     if (shown && !el.isConnected) { window.removeEventListener("resize", place); return; }
     const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     let k = Math.min(w / 1600, innerHeight / 900), cy = 450;
     if (lp) { k = Math.min(w / span[0], innerHeight / span[1]); cy = span[2]; }
-    else if (cover) k = Math.min(Math.max(w / 1600, innerHeight / 900), w / span[0], innerHeight / span[1]);
     const x = x0 + w / 2 - 800 * k, y = innerHeight / 2 - cy * k;
     el.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
     for (const [n, v] of [["x", x + "px"], ["y", y + "px"], ["k", k]]) document.body.style.setProperty("--sp-" + n, v); // the cast's comments follow the stage
@@ -34,38 +33,6 @@ export function scaled(el, span, { cover = false } = {}) {
 function fit(el, max, min) {
   let s = max; el.style.fontSize = s + "px";
   while (s > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + s * .3)) el.style.fontSize = (s -= 1) + "px";
-}
-
-/** The start screen: takes the lobby lib/ui.js built and lays its parts over the paint burst. seats(): who has joined. */
-export function startStage(lobby, seats, room) {
-  const [head, main, side] = lobby.children;
-  head.replaceChildren(h("p", {}, "One word. 392 colours. Put your chip on the right one."));
-  const row = main.querySelector(".btn-row");
-  const scores = h("button", { type: "button", class: "sp-hs", "aria-expanded": "false", onclick: () => {
-    const on = stage.classList.toggle("scores");
-    scores.setAttribute("aria-expanded", String(on));
-  } }, "🏆 High scores");
-  row.append(scores);
-  const crowd = h("div", { class: "sp-crowd", "aria-hidden": "true" });
-  const stage = h("div", { class: "sp-start" }, h("img", { class: "sp-start-art", src: "/brand/spectrum/start.webp", alt: "Spectrum" }), crowd, head, main, side);
-  // the cast waits either side of the buttons until players turn up and take their places
-  const crowdIn = () => {
-    const who = seats();
-    crowd.classList.toggle("full", who.length > 0);
-    crowd.replaceChildren(...(who.length ? who.slice(0, 8).map((p) => h("div", {}, chipEl(p, "c"), h("b", {}, p.name)))
-      : ["swatch", "tint", "smudge", "nikki", "ray", "vermilion"].map((id) => h("div", {}, h("span", { class: "c", html: castSvg(id) })))));
-  };
-  crowdIn();
-  room?.addEventListener("roster", crowdIn);
-  lobby.classList.add("sp-lobby");
-  lobby.append(scaled(stage, [1240, 700, 442], { cover: true }));
-  side.addEventListener("click", () => scores.click());
-  // Back or Escape shuts the scores before it leaves the game
-  const shut = (e) => {
-    if (!stage.isConnected) { window.removeEventListener("keydown", shut, true); return; }
-    if (stage.classList.contains("scores") && ["Escape", "Backspace", "GoBack", "BrowserBack"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); scores.click(); }
-  };
-  window.addEventListener("keydown", shut, true);
 }
 
 /** The table for one round. */

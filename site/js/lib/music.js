@@ -46,7 +46,7 @@ bytes("menu");
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }
 function level(p) {
   if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
-  if (p === menu) return cur && cur.lobby ? 0 : v;
+  if (p === menu) return cur && (cur.lobby || cur.film) ? 0 : v;
   if (p === cur) { if (page) v *= page.once ? 0 : .12; else if (p.duck) v *= p.duck === "silent" ? 0 : .3; }
   return v;
 }
@@ -86,8 +86,10 @@ export function themeSong(theme, key) {
  *  file was slow, or the sound came back on halfway) joins in at the right place. Returns stop(). */
 export function filmSong(key, at) {
   stop(); cur = { key, level: 1, duck: false, src: null, g: null, film: at };
-  begin(cur, .05); return stop;
+  begin(cur, .05); relevel(menu, .2); return stop;
 }
+/** Fade out whatever the game has playing, such as the lobby's music while a film gets ready. */
+export const musicStop = () => stop();
 /** Fetch a song ahead of time. */
 export const loadSong = (key) => { const x = audioOut(); return x ? load(key, x.a) : bytes(key); };
 /** Turn the main music down (true) or right off ("silent") while a page plays its own sounds, then back up (false). */
