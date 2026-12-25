@@ -87,4 +87,4 @@ body.phone[data-felt="lk-circus"] #pad .pcb-q { margin: 16px 0 0; text-align: ce
   body.phone[data-felt="lk-circus"] #pad .pcb-q { margin-top: 6px; font-size: 1rem; } .pcb-aim { padding: 0; } .pcb input[type=range] { height: 40px; } .pcb .cb-nudge { margin-top: 4px; } .pcb .cb-nudge button { height: 38px; line-height: 38px; } .pcb .cb-go { margin-top: 8px; height: 42px; line-height: 42px; }
   .pcb-page { gap: 6px; } .pcb-me { width: 70px; height: 70px; margin: 26px 0 2px; } .sand .pcb-me { margin: 0 0 22px; } .pcb-big { font-size: 1.9rem; } }
 /* round the intro film on screens that aren't 16:9 */
-body.lk-circus > .film { background: #4a0d14; }
+body[data-felt="lk-circus"] .film { background: #4a0d14; }
