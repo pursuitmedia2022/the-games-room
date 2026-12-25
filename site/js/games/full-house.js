@@ -23,7 +23,7 @@ import { fhSfx } from "../lib/fhsfx.js";
 const DAB = 10, LINE = 50, SHORT_WIN = 200, STANDING = 20; // STANDING: solo, for every hit the hall could still have taken
 // How many hits the hall can take, by number of players. Played out by computer so a room that gets about two in three right
 // saves the hall most of the time; an odd-sized room is outvoted more easily, so it gets more.
-const HITS = { full: [0, 16, 8, 15, 10, 14, 10, 12, 10], line: [0, 10, 5, 8, 5, 6, 5, 5, 5] };
+const HITS = { full: [0, 16, 7, 13, 7, 12, 7, 10, 7], line: [0, 10, 5, 8, 5, 6, 5, 5, 5] };
 // What Dotty shouts with each number.
 const CALLS = ["", "Kelly’s eye", "One little duck", "Cup of tea", "Knock at the door", "Man alive", "Half a dozen", "Lucky seven", "Garden gate", "Doctor’s orders", "Cock and hen", "Legs eleven", "One dozen", "Unlucky for some", "Valentine’s Day", "Young and keen", "Sweet sixteen", "Dancing queen", "Coming of age", "Goodbye teens", "One score", "Key of the door", "Two little ducks", "Thee and me", "Two dozen"];
 const CRASHES = ["There goes the wall", "Mind your heads", "That was holding the roof up", "He’s enjoying this", "That’s not a window", "Hard hats on, everyone", "Is that the moon?", "It’s getting draughty"];
@@ -212,13 +212,15 @@ export default async function play(root, game) {
     stage.classList.remove("crash"); reg.hidden = false; reg.className = "fh-reg in";
   }
 
-  /* ---------- a finished row lets you pinch a number: one you need, off a rival's unfinished row ---------- */
+  /* ---------- a finished row lets you pinch a number you need off a rival: best of all one they have dabbed (they lose it, unless its
+     row is finished), or else one they are still waiting for ---------- */
   async function pinch(lucky) {
     const canGo = (v, n) => { const i = v.card.indexOf(n); return i >= 0 && v.got.has(i) && !rowsDone(v.got).includes(i >> 2); };
+    const waiting = (v, n) => { const i = v.card.indexOf(n); return i >= 0 && !v.got.has(i); };
     const offers = new Map(); // thief id -> [{ from, n }], one from each rival, three at most
     for (const p of lucky) {
       const need = p.card.filter((n, i) => !p.got.has(i)), used = new Set(), list = [];
-      for (const v of shuffle(players.filter((x) => x !== p))) { const n = shuffle(need).find((x) => canGo(v, x) && !used.has(x)); if (n && list.length < 3) { used.add(n); list.push({ from: v.id, n }); } }
+      for (const v of shuffle(players.filter((x) => x !== p))) { const free = shuffle(need).filter((x) => !used.has(x)), n = free.find((x) => canGo(v, x)) || free.find((x) => waiting(v, x)); if (n && list.length < 3) { used.add(n); list.push({ from: v.id, n }); } }
       if (list.length) offers.set(p.id, list);
     }
     const thieves = lucky.filter((p) => offers.has(p.id)); if (!thieves.length) return;
@@ -234,15 +236,17 @@ export default async function play(root, game) {
     if (!life.alive) return;
     for (const p of thieves) {
       const o = picks.get(p.id), v = o && players.find((x) => x.id === o.from), at = o ? p.card.indexOf(o.n) : -1;
-      if (!o || p.got.has(at) || !canGo(v, o.n)) continue; // no pick, or somebody else got there first
-      p.got.add(at); v.got.delete(v.card.indexOf(o.n)); p.score += DAB; v.score = Math.max(0, v.score - DAB);
-      if (!inCage.has(o.n)) { inCage.add(o.n); cage.put(o.n); } // so the victim can win it back
-      left.replaceChildren(h("div", { class: "fh-duo" }, chipEl(p, "fh-thief")), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, "Pinched!"), h("p", { class: "fh-line" }, `${p.name} takes ${o.n} off ${v.name}.`)));
+      if (!o || p.got.has(at) || !(canGo(v, o.n) || waiting(v, o.n))) continue;
+      const lost = canGo(v, o.n); // no pick, or somebody else got there first
+      p.got.add(at); p.score += DAB;
+      if (lost) { v.got.delete(v.card.indexOf(o.n)); v.score = Math.max(0, v.score - DAB); }
+      if (lost && !inCage.has(o.n)) { inCage.add(o.n); cage.put(o.n); } // so the victim can win it back
+      left.replaceChildren(h("div", { class: "fh-duo" }, chipEl(p, "fh-thief")), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, "Pinched!"), h("p", { class: "fh-line" }, lost ? `${p.name} takes ${o.n} off ${v.name}.` : `${p.name} takes ${o.n} from under ${v.name}’s nose.`)));
       const a = seats.get(v.id).el.offsetLeft, b = seats.get(p.id).el.offsetLeft, fly = ballEl(o.n, "fh-loot"); fly.style.left = b - 35 + "px"; stage.append(fly);
       fly.animate([{ transform: `translate(${a - b}px, 0)` }, { transform: `translate(${(a - b) / 2}px, -170px) scale(1.5)` }, { transform: "none" }], { duration: 900, easing: "ease-in-out" });
       fhSfx("pinch"); await hold(900); fly.remove(); if (!life.alive) return;
       seated(); seats.get(v.id).el.className = "fh-seat jolt"; seats.get(p.id).el.className = "fh-seat hop";
-      tell(p, { step: "card", ok: true, n: o.n, head: "Got it!", note: `You pinched ${o.n} from ${v.name}.` }); tell(v, { step: "card", ok: false, n: o.n, miss: true, head: "Oi!", note: `${p.name} pinched your ${o.n}. It’s back in the cage.` });
+      tell(p, { step: "card", ok: true, n: o.n, head: "Got it!", note: `You pinched ${o.n} from ${v.name}.` }); tell(v, { step: "card", ok: false, n: o.n, miss: true, head: "Oi!", note: lost ? `${p.name} pinched your ${o.n}. It’s back in the cage.` : `${p.name} got to your ${o.n} first. You can still win it.` });
       await hold(1500); if (!life.alive) return;
     }
     marks_(() => "");
