@@ -81,9 +81,9 @@ def smoke(loc, size, dens=3, c="#ffffff", scale=2.0, seed=0, emit=0, ec="#ff7a20
     nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); o.data.materials.append(m); return o
 def camera(loc, to, lens=35, shift=(0, 0), roll=0):
     c = bpy.data.cameras.new("C"); o = link(bpy.data.objects.new("C", c)); bpy.context.scene.camera = o; o.location = loc; q = (Vector(to)-Vector(loc)).to_track_quat("-Z", "Y"); o.rotation_euler = q.to_euler(); o.rotation_euler.rotate_axis("Z", math.radians(roll)); c.lens = lens; c.shift_x, c.shift_y = shift; c.clip_end = 2000; return o
-def render(out, W, H, scale=100, spp=64, exposure=0, look="AgX - Medium High Contrast", pts=None):
+def render(out, W, H, scale=100, spp=64, exposure=0, look="AgX - Medium High Contrast", pts=None, view="AgX"):
     s = bpy.context.scene; s.render.engine = "CYCLES"; c = s.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .07; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.volume_bounces = 1; c.volume_step_rate = 3; c.volume_max_steps = 96; c.transparent_max_bounces = 48
-    s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = W, H, scale; s.view_settings.view_transform = "AgX"; s.view_settings.look = look; s.view_settings.exposure = exposure; s.render.image_settings.file_format = "PNG"; s.render.filepath = out
+    s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = W, H, scale; s.view_settings.view_transform = view; s.view_settings.look = look; s.view_settings.exposure = exposure; s.render.image_settings.file_format = "PNG"; s.render.filepath = out
     if pts:
         from bpy_extras.object_utils import world_to_camera_view as wc
         bpy.context.view_layer.update(); json.dump({k: [round(wc(s, s.camera, Vector(p)).x, 4), round(1-wc(s, s.camera, Vector(p)).y, 4)] for k, p in pts.items()}, open(out.replace(".png", ".json"), "w"))
