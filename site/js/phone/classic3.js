@@ -1,4 +1,4 @@
-// Phone controls for Broadside, Motive and Wordsmith (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
+// Phone controls for Broadside and Wordsmith (Motive: phone/motive.js) (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
 import { worth } from "../lib/wordstage.js";
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
@@ -6,7 +6,7 @@ import { FLEET, coord } from "../lib/classic3.js";
 import { seaMap, flat } from "../lib/bsmap.js";
 import { ART } from "../data/broadsideart.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
-import { SUSPECTS, WEAPONS, ROOMS, BY, clueCard, artEl } from "../lib/motiveart.js";
+import { motive } from "./motive.js";
 import { N as WN, VAL, BONUS, bonusSvg, readMove } from "../lib/wordsmith.js";
 
 const felt = (name) => { document.body.classList.add("on-felt"); document.body.dataset.felt = name; };
@@ -144,55 +144,6 @@ function bsfire(m, ctx) {
     h("div", { class: "c3p-minerow" }, h("div", { class: "c3p-mine" }, small), h("div", {}, h("b", {}, `${left} ship${left === 1 ? "" : "s"} afloat`), h("p", {}, hits ? `${m.foe} has hit you ${hits} time${hits === 1 ? "" : "s"}.` : "Not a scratch yet.")))));
 }
 
-
-/* ---------- Motive: notebook and cards always to hand; the step on top ---------- */
-function motive(m, ctx) {
-  felt("wine");
-  const known = new Map(m.known || []);
-  let done = false;
-  const send = (v) => { if (done) return; done = true; feel.thunk(); ctx.answer(m.id, v); };
-  let tab = "notes";
-  const body = h("div", { class: "mo-pbody" });
-  const tabs = h("div", { class: "c3p-row mo-tabs" });
-  const notebook = () => h("div", { class: "mo-pnotes" }, [["Who", SUSPECTS], ["With what", WEAPONS], ["Where", ROOMS]].map(([t, list]) => h("div", {},
-    h("div", { class: "c3p-lbl" }, t), list.map((x) => { const k = known.get(x.id); return h("div", { class: "mo-prow" + (k ? " x" : "") + (m.room === x.id ? " here" : "") }, artEl(x.id, 22, 5), h("span", {}, x.name), h("small", {}, k === "you" ? "yours" : k || "")); }))));
-  const hand = () => h("div", { class: "mo-phand" }, (m.hand || []).map((id) => clueCard(id, { size: 96 })));
-  const drawTabs = () => { tabs.replaceChildren(...[["notes", "Notebook"], ["cards", "My cards"]].map(([id, l]) => bigBtn(l, () => { tab = id; drawTabs(); body.replaceChildren(id === "notes" ? notebook() : hand()); }, tab === id ? "gold small" : "line small"))); };
-  drawTabs(); body.replaceChildren(notebook());
-  let top;
-  const pickList = (list, state, key, onChange) => h("div", { class: "mo-plist" }, list.map((x) => {
-    const b = h("button", { type: "button", class: "mo-pitem" + (known.has(x.id) ? " known" : ""), "aria-pressed": String(state[key] === x.id), onclick: () => { state[key] = x.id; feel.tick(); b.parentNode.querySelectorAll(".mo-pitem").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); onChange(); } }, artEl(x.id, 30, 4.5), h("span", {}, x.name));
-    return b;
-  }));
-  if (m.step === "move") {
-    top = h("div", { class: "mo-step" }, title(`You rolled ${m.roll}`), note("Pick a room to walk to."),
-      h("div", { class: "mo-plist" }, [...m.reach.map((id) => BY[id]), { id: "stay", name: `Stay in the ${BY[m.room].name}` }].map((x) =>
-        h("button", { type: "button", class: "mo-pitem" + (x.id !== "stay" && known.has(x.id) ? " known" : ""), onclick: () => send(x.id) }, x.id !== "stay" ? artEl(x.id, 30, 4.5) : null, h("span", {}, x.name)))));
-  } else if (m.step === "suggest") {
-    const st = {}; const go = bigBtn("Pick a suspect and a weapon", () => st.s && st.w && send(`${st.s}|${st.w}`), "gold big"); go.disabled = true;
-    const upd = () => { go.disabled = !(st.s && st.w); if (st.s && st.w) go.textContent = "Suggest it"; };
-    top = h("div", { class: "mo-step" }, title(`In the ${BY[m.room].name}…`), note("Who did it, and with what? Crossed-off ones are already cleared."),
-      h("div", { class: "c3p-lbl" }, "Who"), pickList(SUSPECTS, st, "s", upd), h("div", { class: "c3p-lbl" }, "With what"), pickList(WEAPONS, st, "w", upd), go);
-  } else if (m.step === "show") {
-    let pick = m.match.length === 1 ? m.match[0] : null;
-    const go = bigBtn(pick ? `Show the ${BY[pick].name}` : "Pick a card", () => pick && send(pick), "gold big"); go.disabled = !pick;
-    const row = h("div", { class: "mo-phand" }, m.match.map((id) => { const c = clueCard(id, { size: 120, lit: id === pick, onPick: () => { pick = id; feel.tick(); row.querySelectorAll(".mo-card").forEach((x) => x.classList.toggle("lit", x === c)); go.disabled = false; go.textContent = `Show the ${BY[id].name}`; } }); return c; }));
-    top = h("div", { class: "mo-step" }, title(`${m.to} thinks it was ${BY[m.trio[0]].name}, with the ${BY[m.trio[1]].name}, in the ${BY[m.trio[2]].name}`, "small"),
-      note(`You hold ${m.match.length === 1 ? "one" : m.match.length} of those. Show ${m.to} one. Nobody else will see it.`), row, go);
-  } else if (m.step === "seen") {
-    feel.good();
-    top = h("div", { class: "mo-step" }, title(`${m.from} showed you…`), h("div", { class: "mo-phand" }, clueCard(m.card, { size: 150, lit: true })), note("Crossed off your notebook."), bigBtn("Got it", () => send("ok"), "gold big"));
-  } else if (m.step === "accuse") {
-    const st = {}; let open = false;
-    const box = h("div");
-    const go = bigBtn("Accuse!", () => st.s && st.w && st.r && send(`acc|${st.s}|${st.w}|${st.r}`), "gold big"); go.disabled = true;
-    const upd = () => { go.disabled = !(st.s && st.w && st.r); };
-    if (m.seen) feel.good();
-    top = h("div", { class: "mo-step" }, ...(m.seen ? [title(`${m.from} showed you…`, "small"), h("div", { class: "mo-phand" }, clueCard(m.seen, { size: 130, lit: true })), note("Crossed off your notebook.")] : []), title("Make an accusation?"), note("Right and you win. Wrong and you're off the case."),
-      h("div", { class: "c3p-row" }, bigBtn("Not yet", () => send("no"), "gold"), bigBtn("Accuse…", () => { if (open) return; open = true; box.replaceChildren(h("div", { class: "c3p-lbl" }, "Who"), pickList(SUSPECTS, st, "s", upd), h("div", { class: "c3p-lbl" }, "With what"), pickList(WEAPONS, st, "w", upd), h("div", { class: "c3p-lbl" }, "Where"), pickList(ROOMS, st, "r", upd), go); }, "line")), box);
-  }
-  ctx.screen(h("div", { class: "c3p mo-p" }, top, tabs, body));
-}
 
 /* ---------- Wordsmith: your rack, the board; tap a tile then a square (or drag it there) ---------- */
 function wsrack(m, ctx) {

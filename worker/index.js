@@ -7,7 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import { authGate } from "./auth.js";
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
-  "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder", "full-house", "take-your-pick",
+  "sound-check", "timeline", "odd-one-out", "close-call", "last-million", "full-house", "take-your-pick",
   // Classic, Casino and Drinking hubs
   "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
@@ -58,7 +58,7 @@ export default {
         const name = cleanName(body.name);
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
-        if (!Number.isInteger(score) || score < 0 || score > 100000) return json({ ok: false, error: "Bad score" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
       }

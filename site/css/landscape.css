@@ -200,7 +200,7 @@ html.lphone .set-body h3 { margin: 0 0 7px; letter-spacing: .26em; }
 html.lphone .set-prof { grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; }
 html.lphone .set-fields { padding: 12px 14px; gap: 12px; border-radius: 12px; }
 html.lphone .set-field { font-size: 15px; padding: 7px 10px; border-radius: 9px; }
-html.lphone .set-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+html.lphone .set-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 16px 5px; }
 html.lphone .set-ico[aria-checked="true"] { border-width: 2px; box-shadow: 0 0 8px rgba(246,210,122,.7); }
 html.lphone .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } html.lphone .set-col { width: 100%; height: auto; aspect-ratio: 1; max-width: 30px; border-width: 2px; }
 html.lphone .set-side { padding: 12px 10px; border-radius: 12px; align-self: stretch; align-content: start; }
@@ -265,3 +265,8 @@ html.lphone body.nr-tuck .nr-chip:focus-visible { outline: none; box-shadow: 0 0
 html.lphone body.set-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
 /* the rail is hidden while the curtain is down, so the chip and the dimming go with it */
 html.lphone body:has(.curtain.on:not(.opening)) .nr-chip, html.lphone body:has(.curtain.on:not(.opening)) .nr-shade { visibility: hidden; }
+/* Settings / feedback on a sideways phone: the loose chips sat right behind the words, so they go while it's open. The name badge stays inside its box. */
+html.lphone body.set-open .felt-deco .lpchip { display: none; }
+html.lphone body.has-navrail.set-open .felt-deco { left: 0; }
+html.lphone .set-side { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+html.lphone .set-side .set-who { font-size: 13px; min-width: 0; } html.lphone .set-side .set-who .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,6 +1,7 @@
-// Inside Job: plays it solo on the TV (you + 4 computer players), then with a TV and three phones (+ 2 computers)
+// Inside Job: plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
 // through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
 // Usage: node tests/insidejob.mjs http://127.0.0.1:8787 [shots-dir] [rounds]
+// The phones flick, drag and slide as often as they tap, so both ways are tried.
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
@@ -47,11 +48,13 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
   if (!done) { errors.push(`${label} ${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/${label}-${id}-stuck.png` }); }
 }
 
-// Solo on the TV: click any button the game offers.
-const soloStep = { "inside-job": async () => { if (await tv.locator(".ijc-full").count()) await tv.locator(".ijc-full").first().click({ timeout: 500 }).catch(() => {}); await clickAny(tv.locator("main .tg-actions button:not([disabled]), main .ij-hand button")); } };
+// Solo on the TV: skip the film, then press whatever the game offers.
+const skipFilm = async () => { const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
+const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".mn-tap", ".mn-hand button", ".mn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
-// Party: a TV and two phones.
+// Party: a TV and the phones.
+if (process.env.SOLO) { await browser.close(); if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); } process.exit(0); }
 await tv.goto(base + "/");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
@@ -63,7 +66,7 @@ if (await closeRoom.count()) await closeRoom.evaluate((b) => b.click());
 await tv.getByRole("button", { name: /Open a room/, includeHidden: true }).evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
 const phones = [];
-for (const name of ["Ann", "Bea", "Cal"]) {
+for (const name of ["Ann", "Bea", "Cal", "Dee", "Eli", "Flo", "Gus", "Hal"].slice(0, +(process.env.PHONES || 3))) {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   await setup(ctx);
   const ph = await ctx.newPage();
@@ -76,21 +79,30 @@ for (const name of ["Ann", "Bea", "Cal"]) {
 }
 await tv.keyboard.press("Escape");
 const phoneShot = {};
+const drag = async (ph, from, dx, dy) => { const b = await from.boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; const x = b.x + b.width / 2, y = b.y + b.height / 2; await ph.mouse.move(x, y); await ph.mouse.down(); for (let k = 1; k <= 5; k++) await ph.mouse.move(x + dx * k / 5, y + dy * k / 5); await ph.mouse.up(); };
 async function phoneTurn(ph, i) {
-  const pad = (s) => ph.locator("#pad " + s);
-  const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
-  if (!(await pad(".ij-p").count())) return;
-  if (await pad(".ij-ppeek").count()) { if (i === 0 && shots && !phoneShot.idle) { await snap("idle"); const b = await pad(".ij-ppeek").boundingBox(); if (b) { await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(150); await snap("peek"); await ph.mouse.up(); } } return; }
-  const kind = (await pad(".ij-vrow").count()) ? "vote" : (await pad(".ij-plist").count()) ? "pick" : (await pad("button.ij-card").count()) ? "cards" : (await pad(".ij-role").count()) ? "role" : "other";
-  if (kind === "vote") await clickAny(pad(".ij-vbtn"));
-  if (kind === "pick") await clickAny(pad(".ij-pick"));
-  if (kind === "cards") await clickAny(pad("button.ij-card"));
-  await snap(kind + ((await pad(".ij-ptag").count()) ? await pad(".ij-ptag").first().textContent() : "").replace(/\W+/g, "-"));
-  const go = pad(".c3p-btn.gold:not([disabled])");
-  if (await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
-  await clickAny(pad(".c3p-btn"));
+  const pad = (s) => ph.locator("#pad " + s), has = async (s) => !!(await pad(s).count());
+  const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.waitForTimeout(350); await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
+  const go = pad(".go:not([disabled])"), press = async () => { if (await go.count()) await go.first().click({ timeout: 800 }).catch(() => {}); };
+  if (!(await has(".mnp"))) return;
+  if (await has(".mnp-track")) { await snap("crew"); if (rnd(2)) await drag(ph, pad(".mnp-track"), -120, 0); return press(); }
+  if (await has(".mnp-peek")) {
+    const idle = !(await has(".go")); if (idle && phoneShot.peek) return; await snap(idle ? "idle" : "role");
+    const b = await pad(".mnp-peek").boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(80); await snap(idle ? "peek" : "role-open"); await ph.mouse.up(); return press();
+  }
+  if (await has(".mnp-dark")) { await clickAny(pad(".mnp-who")); await drag(ph, pad(".mnp-dark"), 60, 40); await snap("torch"); return press(); }
+  if (await has(".mnp-who")) { await clickAny(pad(".mnp-who")); await snap("pick" + (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24)); return press(); }
+  const cards = pad(".mnp-cards button.ij-card"), n = await cards.count();
+  if (n) {
+    const burn = await has(".mnp-candle"), c = cards.nth(rnd(n)); await snap(burn ? "burn" : (await has(".mnp-pair")) ? "vote" : "play");
+    if (rnd(2)) { await c.click({ timeout: 800 }).catch(() => {}); return press(); }
+    if (!burn) return drag(ph, c, 0, -220);
+    const a = await c.boundingBox({ timeout: 500 }).catch(() => null), f = await pad(".mnp-candle").boundingBox({ timeout: 500 }).catch(() => null); if (a && f) await drag(ph, c, f.x + f.width / 2 - a.x - a.width / 2, f.y + f.height / 2 - a.y - a.height / 2); return;
+  }
+  if (await go.count()) await snap("other" + (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24));
+  const g = await go.count(); if (g) await go.nth(rnd(g)).click({ timeout: 800 }).catch(() => {});
 }
-for (let r = 0; r < RUNS; r++) await playOn("inside-job", "party", async () => { await Promise.all(phones.map(phoneTurn)); });
+for (let r = 0; r < RUNS; r++) await playOn("inside-job", "party", async () => { await skipFilm(); await Promise.all(phones.map(phoneTurn)); });
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Inside Job passed solo and with phones.");

@@ -5,8 +5,8 @@
 // TO CHANGE THE FILM: edit the scenes below, or put another video at that address and set DRAWN to false.
 // To drop it altogether, take the playFilm() call out of games/spectrum.js.
 import { h } from "./util.js";
-import { AVATARS } from "../data/avatars.js";
-import { playerChipSvg } from "./chips.js";
+import { AVATARS, AVATAR_BY_ID } from "../data/avatars.js";
+import { playerChipCanvas } from "./chips.js";
 import { pic, got, loadPaint, paint, washBrushes } from "./sppaint.js";
 import { filmSong, loadSong, musicStop } from "./music.js";
 import { curtainsOpen } from "./curtain.js";
@@ -18,6 +18,8 @@ const INK = "#231f33", YELLOW = "#ffc21a", PINK = "#ff3f9d", PURPLE = "#8b3dff",
 const RAINBOW = ["#ffc233", "#ff8c33", "#ff5c5c", "#f54094", "#c240c7", "#734de6", "#3380f2", "#1abdd1"];
 const PAINT_OF = { "--p1": RED, "--p2": BLUE, "--p3": "#17c07a", "--p4": YELLOW, "--p5": PURPLE, "--p6": ORANGE, "--p7": PINK, "--p8": TEAL };
 const ORDER = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the seats the stand-ins fill first
+// the character who stands in for an empty seat of each colour (their old saved ids): Captain Bubbles, Dino Dave, Queen Bea, Chum, MC Nana, Funky Phil, Prince Ribbit, Olaf the Loud
+const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2": "fin", "--p4": "gauntlet", "--p5": "vader", "--p8": "tricorn", "--p6": "hover" };
 const GROW = [0, 1, 2, 3, 4, 5]; // each splat and crown is six pictures, small to full size
 const SHAPES = [...[0, 1, 2, 3].flatMap((k) => GROW.map((f) => `splat${k}-${f}`)), ...GROW.map((f) => `crown-${f}`), "drip", "curtain", "balloon"];
 
@@ -92,6 +94,12 @@ export async function playFilm(players) {
   setTimeout(() => { video?.pause(); el.remove(); }, 450);
 }
 
+/** For tools/spectrum/film.mjs, which records the video: gives draw(seconds) for a canvas. */
+export async function filmDrawer(canvas, players) {
+  await loadFilm();
+  return director(canvas.getContext("2d"), await castOf(players));
+}
+
 /** Can this screen draw the busiest moments quickly enough? Reading a pixel back makes it finish each one. */
 function slow(canvas, draw) {
   const x = canvas.getContext("2d");
@@ -105,22 +113,13 @@ function slow(canvas, draw) {
 async function castOf(players) {
   const real = players.slice(0, 8).map((p) => ({ color: p.color || "--p4", icon: p.icon, name: p.name || "You" }));
   const used = new Set(real.map((p) => p.color)), faces = new Set(real.map((p) => p.icon));
-  const spare = AVATARS.filter((a) => !faces.has(a.id) && ["gauntlet", "shield", "chocs", "fin", "slipper", "hover", "tricorn", "flux"].includes(a.id)).concat(AVATARS.filter((a) => !faces.has(a.id)));
-  for (const color of ORDER) if (real.length < 8 && !used.has(color)) { const a = spare.shift(); real.push({ color, icon: a.id, name: a.name || a.n, extra: true }); }
-  const css = getComputedStyle(document.documentElement);
+  const spare = AVATARS.map((a) => a.id).filter((id) => !faces.has(id) && !Object.values(STAND_IN).includes(id));
+  for (const color of ORDER) if (real.length < 8 && !used.has(color)) {
+    const icon = faces.has(STAND_IN[color]) ? spare.shift() : STAND_IN[color];
+    real.push({ color, icon, name: AVATAR_BY_ID[icon].n, extra: true });
+  }
   const stars = await Promise.all(real.map(async (p) => {
-    const t = document.createElement("template");
-    t.innerHTML = playerChipSvg(p.color, p.icon);
-    const s = t.content.firstElementChild;
-    s.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    s.setAttribute("viewBox", "-22 -33 144 150"); // room for the hats
-    s.setAttribute("width", 720); s.setAttribute("height", 750);
-    const src = s.outerHTML.replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim() || "#fff");
-    const img = new Image();
-    img.src = "data:image/svg+xml;charset=utf8," + encodeURIComponent(src);
-    await img.decode();
-    const c = document.createElement("canvas"); c.width = 720; c.height = 750;
-    c.getContext("2d").drawImage(img, 0, 0, 720, 750);
+    const c = await playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150]); // room for the hats
     return { chip: c, paint: PAINT_OF[p.color] || PINK, name: p.name.toUpperCase(), extra: !!p.extra };
   }));
   const n = players.length, duels = n >= 6 ? [[0, 1], [2, 3], [4, 5]] : n === 5 ? [[0, 1], [2, 3], [4, 0]] : n === 4 ? [[0, 1], [2, 3], [0, 2]] : n === 3 ? [[0, 1], [1, 2], [2, 0]] : n === 2 ? [[0, 1], [1, 0], [0, 1]] : [[0, 1], [0, 2], [0, 3]];

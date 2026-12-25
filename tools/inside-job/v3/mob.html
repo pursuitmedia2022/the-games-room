@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Inside Job crew</title><style>*{margin:0}body{overflow:hidden}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+// mob.html?ids=linguine,nonna : a line-up.  ?cut=linguine&talk=.6 : one of them on a see-through background
+import { mob } from "./mob.js"; import { stage } from "./stage.js";
+const P = new URLSearchParams(location.search), cut = P.get("cut"), ids = cut ? [cut] : P.get("ids").split(","), n = ids.length, row = +P.get("row") || 4;
+const s = stage({ fov: 24, eye: cut ? [0, .7, 10.6] : [0, 1.6, 26], at: cut ? [0, .26, 0] : [0, 1.35, 0], bg: cut ? null : 0x2a3a48, envK: .9, exposure: .95, bloom: .12, env: [[-7, 6, 7, 6, 6, 0xffe2bd, 5], [8, 4, 5, 3, 8, 0xbfd8ff, 3], [0, 10, 2, 9, 5, 0xffffff, 2], [0, 3, -9, 12, 3, 0x88a8ff, 1.5]] });
+s.spot(0xfff1dc, 250, [-5, 9, 11], [0, 1, 0], .5); s.sun(0xcfe0ff, .7, [8, 4, 6]); s.sun(0xffffff, .9, [0, 3, -8]);
+ids.forEach((id, i) => { const o = mob(id, { talk: +(P.get("talk") ?? (i % 2 ? .5 : 0)), rat: P.has("rat"), hat: !P.has("nohat"), brow: +(P.get("brow") || 0) }); if (!cut) { const c = i % row, r = Math.floor(i / row); o.position.set((c - (row - 1) / 2) * 4, 4.1 - r * 5.1, 0); o.scale.setScalar(1); } else { o.scale.setScalar(+(P.get("s") || 1)); o.position.y = +(P.get("y") || 0); } o.rotation.y = +(P.get("ry") || 0); s.S.add(o); });
+s.render(); window.ready = 1;
+</script>

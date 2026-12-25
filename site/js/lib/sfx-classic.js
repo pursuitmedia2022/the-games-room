@@ -13,7 +13,7 @@ export const sfx = soundSet({
   capDice: "dice", capStep: "coinstep", capKaching: "register", capTicket: "register", capLaugh: "laugh", capCoins: "paid", capStamp: "stamp", capGavel: "gavel",
   capBid: "join", capHammer: "hammer", capTower: "tower", capScandal: "scandal", capTip: "tip", capSiren: "siren", capBust: "bust", capWin: "tycoon",
   // Outrank
-  rfTick: "chess", rfStep: "march", rfGallop: "gallop", rfCharge: "warhorn", rfReveal: "click", rfClash: "clash", rfTrap: "trap", rfBanner: "banner", rfVictory: "victory",
+  rfTick: "chess", rfStep: "march", rfCharge: "warhorn", rfReveal: "click", rfClash: "clash", rfBanner: "banner", rfVictory: "victory",
 });
 
 /** The room chattering, looping until the returned stop() is called. level 1 = under a bidding war. */

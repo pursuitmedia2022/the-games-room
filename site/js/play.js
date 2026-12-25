@@ -12,10 +12,10 @@ import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
 import { pnIdle } from "./phone/phony.js";
 import { capIdle } from "./phone/capitalism.js";
-import { rfIdle } from "./phone/rankfile.js";
 import { doodle } from "./phone/doodle.js";
 import { reel } from "./phone/reel.js";
 import { spectrum } from "./phone/spectrum.js";
+import { motive } from "./phone/motive.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { craps } from "./phone/craps.js";
@@ -23,6 +23,7 @@ import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
+import { lastmillion } from "./phone/lastmillion.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -237,13 +238,14 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
+    case "ijcrew": dispatchEvent(new CustomEvent("ijcrew", { detail: m.taken })); break; // Inside Job: somebody else has taken a character
     case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
+    case "thgone": dispatchEvent(new CustomEvent("thgone", { detail: m.taken })); break; // Outrank: somebody else has taken a character
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
     case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
-    case "rf": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => rfIdle(m, screen), hold); else rfIdle(m, screen); break; }
     // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
     // Final Reel: the TV's board, buttons and questions (phone/reel.js)
@@ -254,6 +256,10 @@ function handle(m) {
     case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
     // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
     case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
+    // Motive: your notebook, what you found out, and the torch (phone/motive.js)
+    case "mo": clearTimeout(queued); motive(m, ctx); break;
+    // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
+    case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
