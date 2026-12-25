@@ -1,4 +1,5 @@
-// Full House: bingo with trivia in between (Kevin 2026-12-24), on the last night at the bingo hall (2026-12-25).
+// Full House: bingo with trivia in between (Kevin 2026-12-24), on the last night at the bingo hall (2026-12-25),
+// which is done up as a 1960s jukebox to go with the theme song. Dotty sings lead in a girl group.
 // Everyone has a 4 x 4 card of numbers from 1 to 24. One multiple choice question from Dotty Dabber, then one number drops from the
 // cage. Only players who got the question right can dab it; a number somebody missed goes back in the cage. A row scores 50 and a full card wins.
 // Whenever more than half the room is wrong, Sir Reginald Wreckham swings his wrecking ball. Too many hits and the hall comes down with no jackpot.
@@ -16,7 +17,7 @@ import { bank } from "../data/questions.js";
 import { subjectMeta } from "../data/subjects.js";
 import { ballCage, ballEl, cageReady, LAND } from "../lib/ballcage.js";
 import { newCard, NUMBERS, rowsDone, cardEl, miniCard } from "../lib/fhcard.js";
-import { hall, hallReady, hostEl, stageOf } from "../lib/hall.js";
+import { hall, hallReady, hostEl, trioEl, stageOf } from "../lib/hall.js";
 import { curtainsOpen } from "../lib/curtain.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fhSfx } from "../lib/fhsfx.js";
@@ -35,7 +36,7 @@ const names = (list) => (list.length < 2 ? list.map((p) => p.name).join("") : li
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("house");
-  const loading = Promise.all([cageReady(), hallReady(), document.fonts?.load("800 60px Grenze").catch(() => {})]);
+  const loading = Promise.all([cageReady(), hallReady(), document.fonts?.load("400 60px Yesteryear").catch(() => {})]);
   const ui = shell(root, game);
   let mode = getPref("fh-mode", "full") === "line" ? "line" : "full";
   const row = h("div", { class: "dd-mode fh-mode", role: "group", "aria-label": "How long a game?" });
@@ -97,7 +98,7 @@ export default async function play(root, game) {
 
   /** Somebody says something, straight onto the wall. */
   async function say(who, title, line, ms) {
-    left.className = "fh-board talk"; left.replaceChildren(hostEl(who, "big"), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, title), h("p", { class: "fh-line" }, line)));
+    left.className = "fh-board talk" + (who === "dotty" ? " trio" : ""); left.replaceChildren(who === "dotty" ? trioEl() : hostEl(who, "big"), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, title), h("p", { class: "fh-line" }, line)));
     fhSfx(who); await hold(ms);
   }
 
@@ -258,7 +259,7 @@ export default async function play(root, game) {
   /* ---------- LINE! and FULL HOUSE! ---------- */
   async function celebrate(p, n, full, sub) {
     const big = cardEl(p.card, p.got, colorOf(p)); big.light(full ? [0, 1, 2, 3] : rowsDone(p.got));
-    const bits = full ? h("div", { class: "fh-bits", "aria-hidden": "true" }, Array.from({ length: 70 }, (_, i) => h("i", { style: { left: `${Math.random() * 100}%`, background: ["#ffe08a", "#fff", "#c79bff", "#ff8f8f"][i % 4], animationDelay: `${(Math.random() * 1.6).toFixed(2)}s`, animationDuration: `${(2.2 + Math.random() * 1.8).toFixed(2)}s` } }))) : null;
+    const bits = full ? h("div", { class: "fh-bits", "aria-hidden": "true" }, Array.from({ length: 70 }, (_, i) => h("i", { style: { left: `${Math.random() * 100}%`, background: ["#ffe08a", "#fff", "#2fd0c8", "#ff5a4a"][i % 4], animationDelay: `${(Math.random() * 1.6).toFixed(2)}s`, animationDuration: `${(2.2 + Math.random() * 1.8).toFixed(2)}s` } }))) : null;
     moment.replaceChildren(...[h("div", { class: "fh-say" }, h("div", { class: "fh-k" }, `Number ${n}`), h("div", { class: "fh-big" + (full ? " full" : "") }, full ? "Full house!" : "That’s a line!"), h("p", {}, sub)),
       h("div", { class: "fh-show" }, big.el, chipEl(p, "fh-star")), bits].filter(Boolean));
     stage.classList.add("said"); fhSfx(full ? "house" : "line");
@@ -306,7 +307,7 @@ export default async function play(root, game) {
       tellAll((p) => fresh_.includes(p) && { step: "card", hl: rowsDone(p.got), ok: true, head: "That’s a line!", note: `${LINE} points` });
       // the first line of the game gets the whole screen, later ones stay quick
       if (!lines) { await celebrate(fresh_[0], n, false, `${LINE} points${fresh_.length > 1 ? ` each to ${names(fresh_)}` : tail(fresh_[0])}`); }
-      else { left.className = "fh-board talk"; left.replaceChildren(hostEl("dotty", "big"), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, "That’s a line!"), h("p", { class: "fh-line" }, `${LINE} points${fresh_.length > 1 ? " each" : ""}${solo ? "" : ` to ${names(fresh_)}`}.`))); fhSfx("line"); await hold(1900); }
+      else { left.className = "fh-board talk trio"; left.replaceChildren(trioEl(), h("div", { class: "fh-says" }, h("div", { class: "fh-big" }, "That’s a line!"), h("p", { class: "fh-line" }, `${LINE} points${fresh_.length > 1 ? " each" : ""}${solo ? "" : ` to ${names(fresh_)}`}.`))); fhSfx("line"); await hold(1900); }
       lines += fresh_.length;
       if (!solo) {
         await pinch(fresh_); if (!life.alive) return;
