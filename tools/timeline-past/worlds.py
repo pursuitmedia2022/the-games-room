@@ -68,14 +68,67 @@ if N == "1":
 # the road home: 13 stops curling into the light, as pixels and distance
 ROAD = [(135, 610, 18), (325, 655, 18), (515, 640, 18.4), (705, 655, 18.8), (895, 635, 19.3), (1085, 645, 19.8), (1270, 612, 20.6), (1445, 590, 21.4), (1490, 340, 28), (1330, 285, 29), (1165, 268, 30), (1005, 262, 31.5), (800, 300, 60)]
 AT = [6, 11, 4, 1, 10, 8, 7, 3]                          # which stop each player has reached
+# ---- things to ride: python worlds.py race-<ride>2 ... ; each is about 2 wide, built round (0, 0, 0). RIDE gives the chip's middle and size, and where the name goes
+RIDE = {"chair": ((0, -1, .86), 1.32, -.0), "watch": ((0, -.2, .95), 1.4, -.55), "pod": ((0, -.2, .95), 1.32, -.3), "cart": ((0, -.2, .98), 1.36, -.25), "tub": ((0, -.2, .98), 1.36, -.2), "cuckoo": ((0, -.5, .75), 1.25, -.78), "cog": ((0, -.3, .78), 1.5, -.95)}
+def rim(o): return __import__("mathutils").Matrix.Translation(o) @ __import__("mathutils").Matrix.Rotation(pi/2, 4, "X")
+def fire(z, r=.28, y=.1): lathe([(r*.6, 0), (r*1.3, -.38), (r*1.15, -.38), (r*.5, 0)], brass, loc=(0, y, z)); cyl((0, y, z-.3), (0, y, z-1.35), r, jet, .02)
+def ride(kind):
+    enamel = mat("#fbf6ea", .18, coat=1); cream = mat("#fff4dc", .5); teal = mat("#17808a", .35, coat=.8); rubber = mat("#1a1b22", .5); wood = mat("#7a4322", .55, coat=.3, noise=.35, nscale=3); wood2 = mat("#4a2413", .55, coat=.3, noise=.3, nscale=3)
+    if kind == "watch":
+        lathe([(0, -.3), (1.05, -.26), (1.3, 0), (1.3, .12), (1.2, .2), (1.1, .16), (0, .16)], gold).matrix_world = rim((0, 0, .95)); lathe([(0, .17), (1.12, .17)], cream).matrix_world = rim((0, 0, .95)); torus((0, -.16, .95), 1.22, .09, gold, (pi/2, 0, 0))
+        for i in range(12): t = i*pi/6; k = .93; x = box(-.035, .035, -.11, .11, 0, .04, dark, 0); x.matrix_world = __import__("mathutils").Matrix.Translation((k*sin(t), -.2, .95+k*cos(t))) @ __import__("mathutils").Matrix.Rotation(t, 4, "Y") @ __import__("mathutils").Matrix.Rotation(pi/2, 4, "X")
+        cyl((0, 0, 2.2), (0, 0, 2.5), .14, gold, b=.03); cyl((0, 0, 2.45), (0, 0, 2.62), .22, brass, b=.04); torus((0, 0, 2.85), .3, .055, gold, (pi/2, 0, 0))
+    if kind == "pod":
+        lathe([(0, -.95), (.55, -.85), (.95, -.5), (1.12, 0), (1.14, .42), (1.02, .42), (.98, 0), (0, -.6)], brass); torus((0, 0, .42), 1.1, .09, gold); torus((0, 0, -.12), 1.12, .06, gold)
+        g = mat("#dff4ff", .05, alpha=.13); lathe([(1.06, .45), (1.1, 1.0), (.98, 1.6), (.7, 2.1), (.35, 2.36), (0, 2.42)], g, loc=(0, .25, 0)); torus((0, .25, 1.75), .92, .025, gold); cyl((0, .25, 2.42), (0, .25, 2.75), .04, steel); ball((0, .25, 2.82), .11, mat("#ff4a3a", emit=5))
+        for i in range(14): t = i*2*pi/14; ball((1.12*cos(t), 1.12*sin(t), .15), .05, gold, n=10)
+        for q in (-1, 1): box(q*1.12-.22, q*1.12+.22, -.06, .06, -1.0, -.05, red, .05, rot=(0, -q*.45, 0))
+        fire(-.9, .3, 0)
+    if kind == "cart":
+        me = bpy.data.meshes.new("c"); v = [(x*w, y*d, z) for z, w, d in ((-.55, .82, .6), (.5, 1.12, .8)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; me.from_pydata(v, [], [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]); me.materials.append(teal); o = link(bpy.data.objects.new("c", me)); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .09; bev(o, .03)
+        for y in (-.84, .84): cyl((-1.17, y, .5), (1.17, y, .5), .07, brass)
+        for x in (-1.16, 1.16): cyl((x, -.84, .5), (x, .84, .5), .07, brass)
+        for x in (-.62, .62): cyl((x, -.68, -.5), (x*1.32, -.87, .46), .05, brass)
+        box(-.95, .95, -.62, .62, -.7, -.52, dark, .04)
+        for x in (-.55, .55):
+            for y in (-.62, .62): cyl((x, y-.07, -.82), (x, y+.07, -.82), .27, steel, b=.03); cyl((x, y-.11, -.82), (x, y+.11, -.82), .09, brass)
+    if kind == "tub":
+        o = lathe([(0, -.55), (.62, -.5), (.88, -.25), (.98, .15), (1.02, .45), (1.1, .5), (1.08, .55), (.95, .5), (.9, .1), (0, -.35)], enamel); o.scale = (1.14, .85, 1); o = torus((0, 0, .5), 1.06, .07, enamel); o.scale = (1.14, .85, 1)
+        for x, y in ((-.7, -.5), (.7, -.5), (-.7, .5), (.7, .5)): cyl((x*.9, y*.9, -.42), (x*1.1, y*1.1, -.78), .09, gold, .05); ball((x*1.12, y*1.12, -.8), .1, gold, n=14)
+        for x in (.95, 1.2): cyl((x, .55, .5), (x, .55, 1.05), .05, gold); cyl((x-.12, .55, 1.08), (x+.12, .55, 1.08), .04, gold)
+        cyl((1.08, .55, .95), (.85, .2, .92), .055, gold); foam = mat("#ffffff", .25, coat=1)
+        for i in range(46): t = R.uniform(0, 2*pi); k = R.uniform(.55, 1.02); r = R.uniform(.09, .2); ball((1.1*k*cos(t), .8*k*sin(t), .5+R.uniform(0, .1)), r, foam, n=14)
+        fire(-.5, .27, 0)
+    if kind == "cuckoo":
+        box(-.92, .92, -.45, .5, -.5, 1.75, wood, .06); box(-1.02, 1.02, -.6, .55, -.62, -.42, wood2, .05)
+        me = bpy.data.meshes.new("gable"); me.from_pydata([(-.92, -.44, 1.74), (.92, -.44, 1.74), (0, -.44, 2.6), (-.92, .5, 1.74), (.92, .5, 1.74), (0, .5, 2.6)], [], [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2), (0, 3, 4, 1)]); me.materials.append(wood); link(bpy.data.objects.new("gable", me))
+        for q in (-1, 1): box(q*.62-.95, q*.62+.95, -.75, .65, 1.98, 2.16, wood2, .05, rot=(0, q*.75, 0)); cyl((q*.98, -.5, -.4), (q*.98, -.5, 1.5), .09, wood2)
+        for i in range(-2, 3): (i != 0) and ball((i*.3, -.72, 2.42-abs(i)*.29), .1, mat("#d1452b", .4, coat=.6), n=14)
+        lathe([(0, .02), (.76, .02)], dark).matrix_world = rim((0, -.46, .75)); torus((0, -.48, .75), .78, .07, brass, (pi/2, 0, 0))
+        for i in range(12): t = i*pi/6; ball((.78*sin(t), -.55, .75+.78*cos(t)), .055, cream, n=10)
+        cyl((0, -.1, -.6), (0, -.1, -1.5), .03, brass); cyl((0, -.16, -1.62), (0, -.06, -1.62), .22, gold, b=.02)
+        for x, z in ((-.5, -1.2), (.5, -1.45)): cyl((x, -.1, -.6), (x, -.1, z), .02, brass); lathe([(0, .3), (.13, .2), (.16, 0), (.08, -.25), (0, -.32)], wood2, 20, loc=(x, -.1, z-.2))
+    if kind == "cog":
+        def teeth(r, n, z, m, h=.2): lathe([(r*.42, 0), (r, 0), (r, h), (r*.42, h)], m, loc=(0, 0, z)); [box(r-.06, r+.2, -.11, .11, z+.01, z+h-.01, m, .03).__setattr__("rotation_euler", (0, 0, 0)) for _ in ()]; [setattr(box(-.13, .13, -.12, .12, z+.01, z+h-.01, m, .03), "matrix_world", __import__("mathutils").Matrix.Translation(((r+.08)*cos(i*2*pi/n), (r+.08)*sin(i*2*pi/n), z+h/2)) @ __import__("mathutils").Matrix.Rotation(i*2*pi/n, 4, "Z")) for i in range(n)]
+        teeth(1.05, 14, -.22, gold, .2); teeth(.72, 10, -.46, brass, .2); cyl((0, 0, -.7), (0, 0, -.02), .3, steel, b=.04); torus((0, 0, -.56), .95, .04, jet)
+def place(kind, loc, s, rot=(0, 0, 0)):
+    c, d, n = RIDE[kind]
+    if kind == "chair": armchair(loc, s, rot); o = Vector((loc[0], loc[1]+.95*s, loc[2]-.2*s))
+    else: o = Vector((loc[0], loc[1]+.95*s, loc[2]+.12*s)); e = group(new(ride, kind), o, (.0 if kind in ("watch", "cuckoo") else .12, rot[1], rot[2])); e.scale = (s, s, s)
+    q = lambda x, y, z: tuple(o+Vector((x*s, y*s, z*s))); return q(*c), q(c[0], c[1], c[2]+d), q(0, -1, n), q(0, *{"pod": (-1.1, .46), "tub": (-.9, .6)}.get(kind, (-.86, .56)))
 if N == "2":
-    vortex(3, 4.2); Q = [inn(*q) for q in ROAD]; low = [q+Vector((0, 1.7, -.1)) for q in Q]
-    c = bpy.data.curves.new("road", "CURVE"); c.dimensions = "3D"; c.bevel_depth = .07; s = c.splines.new("NURBS"); s.points.add(len(low)-1); s.order_u = 3; s.use_endpoint_u = True
-    for a, b in zip(s.points, low): a.co = (*b, 1)
-    c.materials.append(mat("#ffd98a", emit=5)); link(bpy.data.objects.new("road", c))
+    V = sys.argv[5] if len(sys.argv) > 5 else "chair"; name = f"race-{V}"
+    vortex(3, 4.2); Q = [inn(*q) for q in ROAD]; Q[-1] = at(800, 330, 62); low = [q+Vector((0, 1.7, -.1)) for q in Q]
+    ball(at(775, 330, 62), 5.0, mat("#ffe9bd", emit=2.6)); torus(at(775, 330, 61), 5.5, .28, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(775, 330, 60), 6.5, .14, mat("#ff8a5a", emit=3), (pi/2, 0, 0))
+    def road(pts, r=.07):
+        c = bpy.data.curves.new("road", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; s = c.splines.new("NURBS"); s.points.add(len(pts)-1); s.order_u = 3; s.use_endpoint_u = True
+        for a, b in zip(s.points, pts): a.co = (*b, 1)
+        c.materials.append(mat("#ffd98a", emit=5)); link(bpy.data.objects.new("road", c))
+    road(low)
     for i, q in enumerate(Q[:-1]): P[f"s{i}"] = q; (i not in AT) and (ball(low[i], .2, mat("#fff0c8", emit=7)), torus(low[i], .42, .05, brass, (pi/2, 0, 0)))
-    P["home"] = Q[-1]
-    for i, k in enumerate(AT): armchair(Q[k], .86, (0, [.05, -.12, .04, .1, -.06, -.05, .03, .04][i], (800-ROAD[k][0])/4000))
+    for i, k in enumerate(AT):
+        tilt = 0 if V in ("pod", "cart", "tub") else [.05, -.12, .04, .1, -.06, -.05, .03, .04][i]
+        for c, v in zip("abnk", place(V, Q[k], .86, (0, tilt, (800-ROAD[k][0])/4000 if V == "chair" else 0))): P[f"{c}{i}"] = v
     lamps(); light("AREA", at(1200, 100, 20), at(1300, 400, 27), 900, "#ffd8c0", 6); camera(CAM, AIM, 34)
 if N == "3":
     vortex(4.5, 3.4); ball(at(1080, 400, 60), 11.5, mat("#ffe9bd", emit=2.6)); torus(at(1080, 400, 58), 12.2, .5, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(1080, 400, 56), 14, .25, mat("#ff8a5a", emit=3), (pi/2, 0, 0))
