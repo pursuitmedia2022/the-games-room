@@ -49,7 +49,7 @@ GAMES.push(
   T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · solo or party", "1–6", "Roll five dice three times a turn and fill your score card."),
   T("broadside", "Broadside", "classic", "Sea battle · solo or party", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
-  T("motive", "Motive", "classic", "Murder mystery · solo or party", "1–6", "A murder at the Grand Hotel. Work out who did it, with what, and where."),
+  T("motive", "Motive", "classic", "Murder mystery · solo or party", "1–8", "A murder at the Grand Hotel. Question the suspects, search in the dark and catch the killer."),
   T("wordsmith", "Wordsmith", "classic", "Word game · solo or party", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Capitalism", "classic", "Property trading · solo or party", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · solo or two players", "1–2", "Hide your ranks, march on the enemy and capture their Banner. Higher rank wins every fight."),
