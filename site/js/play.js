@@ -22,6 +22,7 @@ import { craps } from "./phone/craps.js";
 import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
+import { liveateight } from "./phone/liveateight.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -250,6 +251,8 @@ function handle(m) {
     case "fh": clearTimeout(queued); fullhouse(m, ctx); break;
     // Take Your Pick: choose a pick, or see what you scored (phone/takeyourpick.js)
     case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
+    // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
+    case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.

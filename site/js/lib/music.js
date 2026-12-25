@@ -21,6 +21,8 @@ const TRACKS = {
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
+  // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
+  liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
