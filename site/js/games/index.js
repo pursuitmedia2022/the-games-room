@@ -1,7 +1,7 @@
 // Game registry. Each game's title-card logo lives in /brand/games/.
 // "classic" = rebuilt from The Collection, "new" = new for The Games Room.
 export const GAMES = [
-  { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.svg", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
+  { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.webp", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
     blurb: "Roll the dice, race round the reel and win a piece in every subject.",
     load: () => import("./final-reel.js") },
   // One Take until Kevin renamed it (2026-12-25). The id stays, because the high scores are kept under it.
