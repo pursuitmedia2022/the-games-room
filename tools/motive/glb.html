@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+// hands each character over as a .glb (glb.cjs saves them) for the Blender scenes
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js"; import { person, PEOPLE } from "./people.js";
+window.ids = PEOPLE.map((p) => p.id);
+window.glb = async (id, pose) => { const o = person(id); o.userData.pose(pose); o.traverse((m) => { m.userData = {}; }); const b = await new GLTFExporter().parseAsync(o, { binary: true }); const u = new Uint8Array(b); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+window.ready = 1;
+</script>

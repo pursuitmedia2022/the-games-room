@@ -35,7 +35,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
   const t0 = Date.now();
   let shot = 0;
   while (Date.now() - t0 < limit) {
-    if (await tv.locator(".result").count()) break;
+    if (errors.length || await tv.locator(".result").count()) break;
     if (shots && shot < +(process.env.SHOTS || 2) && Date.now() - t0 > 3000 + shot * +(process.env.EVERY || 15000)) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
     await step();
     const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores|Final scores)/ });
@@ -76,13 +76,20 @@ for (const name of ["Ann", "Bea", "Cal"]) {
 }
 await tv.keyboard.press("Escape");
 const phoneShot = {};
+let opened = 0;
 async function phoneTurn(ph, i) {
   const pad = (s) => ph.locator("#pad " + s);
   const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
   if (!(await pad(".pn-p").count())) return;
   if (!(await pad(".c3p-btn, .pn-pword").count())) { if (i === 0) await snap("idle"); return; }
-  const kind = (await pad(".ij-plist").count()) ? "vote" : (await pad(".pn-pword").count()) ? "guess" : (await pad(".pn-card.phony").count()) ? "phony" : (await pad(".pn-card").count()) ? "card" : "other";
-  await snap(kind + "-" + ((await pad(".c3p-btn").first().textContent().catch(() => "")) || "").replace(/\W+/g, "-"));
+  const kind = (await pad(".ij-plist").count()) ? "vote" : (await pad(".pn-pword").count()) ? "guess" : (await pad(".pn-card").count()) ? "card" : "other";
+  // hold to see the card, wherever there is one (it may be gone again by the time we press)
+  if (kind === "card" && await pad(".pn-ppeek:not(.open)").count()) {
+    const held = await pad(".pn-ppeek").first().dispatchEvent("pointerdown", {}, { timeout: 500 }).then(() => true, () => false);
+    if (held && await pad(".pn-ppeek.open").count() && !(await pad(".pn-card b").count())) errors.push("a phone's card opened without a word on it");
+    if (held) opened++;
+  }
+  await snap(kind + "-" + ((await pad(".c3p-btn").first().textContent({ timeout: 200 }).catch(() => "")) || "").replace(/\W+/g, "-"));
   if (kind === "vote") await clickAny(pad(".ij-pick"));
   if (kind === "guess") return clickAny(pad(".pn-pword"));
   const go = pad(".c3p-btn.gold:not([disabled])");
@@ -100,12 +107,13 @@ let dealt = 0;
 await playOn("phony", "drop", async () => {
   if (!dealt && await dee.locator("#pad .pn-card").count()) { dealt = Date.now(); await dee.close(); }
   await Promise.all(phones.map(phoneTurn));
-  if (dealt > 1 && await tv.locator(".pn-who").count()) {
+  if (dealt > 1 && await tv.locator(".pn-seat.on").count()) {
     const s = (Date.now() - dealt) / 1000; dealt = 1;
     console.log(`       clues started ${s.toFixed(1)}s after a phone left`);
     if (s > 9) errors.push(`waited ${s}s for a phone that had left`);
   }
 });
+if (!opened) errors.push("no phone could look at its card");
 if (!dealt) errors.push("drop: Dee never got a card");
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }

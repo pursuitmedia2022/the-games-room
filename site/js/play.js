@@ -15,6 +15,7 @@ import { capIdle } from "./phone/capitalism.js";
 import { doodle } from "./phone/doodle.js";
 import { reel } from "./phone/reel.js";
 import { spectrum } from "./phone/spectrum.js";
+import { motive } from "./phone/motive.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { craps } from "./phone/craps.js";
@@ -22,6 +23,7 @@ import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
+import { lastmillion } from "./phone/lastmillion.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -253,6 +255,10 @@ function handle(m) {
     case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
     // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
     case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
+    // Motive: your notebook, what you found out, and the torch (phone/motive.js)
+    case "mo": clearTimeout(queued); motive(m, ctx); break;
+    // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
+    case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.

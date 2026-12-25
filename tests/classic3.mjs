@@ -7,7 +7,7 @@ import { ART } from "../site/js/data/broadsideart.js";
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const GAMES = process.argv[4] ? process.argv[4].split(",") : ["broadside", "motive", "wordsmith"];
+const GAMES = process.argv[4] ? process.argv[4].split(",") : ["broadside", "wordsmith"];
 const SPEED = 5;
 const browser = await chromium.launch();
 const errors = [];
@@ -51,12 +51,6 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "b
 // Solo on the TV.
 const soloStep = {
   broadside: async () => { if (await clickAny(tv.locator(".b2-card:not(.gone)[tabindex='0']"))) return; if (Math.random() < .5) await clickAny(tv.locator(".b2-special[aria-pressed=false]")); if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
-  motive: async () => {
-    if (await clickAny(tv.locator("button.mo-room"))) return;
-    const acc = tv.locator("main .tg-actions button").filter({ hasText: /^Not yet/ });
-    if (await acc.count()) return acc.first().click({ timeout: 800 }).catch(() => {});
-    await clickAny(tv.locator("main .tg-actions button:not([disabled])"));
-  },
   wordsmith: async () => {
     const pass = tv.locator(".ws-acts button", { hasText: /^Pass$/ });
     if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
@@ -126,19 +120,6 @@ async function phoneTurn(ph, i) {
       await ph.mouse.click(b.x + b.width * (0.15 + Math.random() * 0.8), b.y + b.height * (0.15 + Math.random() * 0.8));
     await snap("bsfire");
     return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});
-  }
-  if (await pad(".mo-p").count()) {
-    const step = pad(".mo-step");
-    if (!(await step.count())) return;
-    const lists = pad(".mo-step .mo-plist");
-    const nl = await lists.count();
-    if (nl === 1) { await snap("mo-move"); return clickAny(lists.first().locator(".mo-pitem")); }
-    if (nl >= 2) { for (let k = 0; k < nl; k++) await clickAny(lists.nth(k).locator(".mo-pitem")); await snap("mo-suggest"); return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {}); }
-    const notYet = pad(".mo-step .c3p-btn", { hasText: "Not yet" });
-    if (await notYet.count()) return notYet.click({ timeout: 800 }).catch(() => {});
-    await snap("mo-step");
-    const cards = pad(".mo-step button.mo-card"); if (await cards.count()) await clickAny(cards);
-    return pad(".mo-step .c3p-btn.gold:not([disabled])").first().click({ timeout: 800 }).catch(() => {});
   }
   if (await pad(".rfp-set").count()) { await snap("rfsetup"); return pad(".c3p-btn.gold").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".rfp-field").count() && await pad(".c3p-title", { hasText: "Your move" }).count()) {
