@@ -95,11 +95,11 @@
 body.has-ladder .cc-host.dd-say { right: calc(clamp(340px, 28vw, 480px) + 1vw); }
 /* Kevin 2026-12-25: the bottom row (Round / Score on the felt rail) overlapped the pad and crayons, and it all felt crowded.
    On wide screens the game gets a box from the bottom of the header to just above the rail row (91.7vh is where the
-   rail's Round / Score line starts), the content is centred in it and sized to about three quarters of its height. */
+   rail's Round / Score line starts), the content is centred in it and sized to about 70% of its height. */
 @media (min-width: 901px) {
   body.has-rail:has(.dd-stage, .dd-house, .dd-pick) main { padding-top: 0; padding-bottom: 0; }
   body.has-rail:has(.dd-stage, .dd-house, .dd-pick) main .game-head { display: none; }
-  body.has-rail .dd-stage, body.has-rail .dd-house, body.has-rail .dd-pick { --dd-box: calc(91.7vh - max(64px, 7.78vh) - 2vh); --dd-fill: calc(var(--dd-box) * .76);
+  body.has-rail .dd-stage, body.has-rail .dd-house, body.has-rail .dd-pick { --dd-box: calc(91.7vh - max(64px, 7.78vh) - 2vh); --dd-fill: calc(var(--dd-box) * .7);
     height: var(--dd-box); box-sizing: border-box; }
   body.has-rail .dd-stage { display: grid; align-content: center; }
   body.has-rail .dd-house { align-content: center; padding-top: 0; }
