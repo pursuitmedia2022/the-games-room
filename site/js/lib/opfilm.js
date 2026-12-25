@@ -8,7 +8,7 @@ import { BOXES } from "../data/opera.js";
 
 const W = 1600, H = 900, B = 60 / 126, IN = .441, FACE = "Cinzel Decorative", CREAM = "#fff1d6", GOLD = "#ffcf6e";
 const DIR = "/brand/sound-check/", PICS = {}; let loading = null;
-const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing"].map((n) => "film/" + n)];
+const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "logo"].map((n) => "film/" + n)];
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.replace("film/", "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
 
 export const OPERA_FILM = {
@@ -107,6 +107,13 @@ export function director(X, stars, real = 8) {
     const t = T - from; if (t < 0 || T > to + .3) return;
     const k = lerp(1.35, 1, spring(t / .32)); X.save(); X.globalAlpha = clamp(t / .12) * clamp((to + .3 - T) / .3); X.translate(x, y); X.scale(k, k); engrave(text, 0, 0, size, { fill: gilt(0, size) }); X.restore();
   }
+  /** Small white words in the app's own lettering (Kevin 2026-12-25). */
+  function plain(text, x, y, size, from, T, to) { const a = clamp((T - from) / .2) * clamp((to + .3 - T) / .3); if (a <= 0) return; X.save(); X.globalAlpha = a; X.font = `600 ${size}px "Open Sans", sans-serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.shadowColor = "rgba(20,2,8,.7)"; X.shadowBlur = 8; X.shadowOffsetY = 2; X.fillStyle = "#fff"; X.fillText(text, x, y); X.restore(); }
+  /** The game's logo, as big as fits in w x h. It lands with the band and goes when the curtain does. */
+  function logo(x, y, w, h, from, T, to) {
+    const t = T - from, i = PICS.logo, k = Math.min(w / i.width, h / i.height) * lerp(1.25, 1, spring(t / .36)); if (t < 0 || T > to + .3) return;
+    lightUp(warm, x, y, w * 1.25, h * 1.3, .3 * clamp(t / .3) * clamp((to + .3 - T) / .3)); at(i, x, y, i.width * k, i.height * k, clamp(t / .12) * clamp((to + .3 - T) / .3));
+  }
   /** The words, the way an opera house shows them: each one turns gold as he sings it. */
   function surtitles(T, y = 797) {
     const l = WORDS.find(([to, ...w]) => T >= w[0][1] - .12 && T < to); if (!l) return;
@@ -148,8 +155,8 @@ export function director(X, stars, real = 8) {
     const open = ease((T - 5.68) / 1.35), rise = easeOut((T - 6.55) / .95);
     stage(T, "lair", open, () => lakeside(T, rise), { zoom: 1, over: () => {
       const s = ease((T - 5.5) / .5), x = T < 2.8 ? 800 + Math.sin((2.8 - T) * 1.9) * 330 * clamp((2.8 - T) / 1.2) : 800; if (s < 1) spot(x, 420, lerp(330, 520, ease((T - 2.2) / .6)), 1 - s);
-      title("The Games Room", 800, 370, 74, .45, T, 2.35); title("proudly presents", 800, 470, 50, 1.39, T, 2.35);
-      title("Sound Check", 800, 420, 148, 2.82, T, 5.35);
+      title("The Games Room", 800, 370, 74, .45, T, 2.35); plain("proudly presents", 800, 462, 38, 1.39, T, 2.35);
+      logo(800, 440, 960, 610, 2.82, T, 5.35);
     } });
   }
   function lakeside(T, rise = 1) {
@@ -247,9 +254,8 @@ export function director(X, stars, real = 8) {
     stage(T, "lair", 0, null, { over: () => {
       spot(800, 520, 420, clamp(t / .3));
       const y = lerp(-420, 62, ease(t / .6)) + (now > 0 ? 18 * Math.sin(now * 13) * Math.exp(-now * 3) : 0), turn = Math.sin(T * 2.4) * .035; X.save(); X.translate(800, y - 300); X.rotate(turn); lightUp(warm, 0, 300, 1100, 560, .4); X.drawImage(PICS.chandelier, -330, 20, 660, 502); X.restore();
-      phantom(T, 800, lerp(1150, 700, inn) + hop(T, 8), 246, { turn: now > 0 ? sway(T, .03) : sway(T, .08), sx: now > 0 ? 1.04 : 1, sy: now > 0 ? 1.04 : 1, open: mouth(T) || now > 0 });
-      title("The Phantom’s", 800, 296, 88, 43.78, T); title("Last Act", 800, 402, 120, 44.28, T);
-      if (T > 44.72) { title("starts right", 432, 660, 50, 44.72, T); title("now!", 1165, 660, 84, 45.74, T); }
+      phantom(T, 800, lerp(1150, 668, inn) + hop(T, 8), 285, { turn: now > 0 ? sway(T, .03) : sway(T, .08), sx: now > 0 ? 1.04 : 1, sy: now > 0 ? 1.04 : 1, open: mouth(T) || now > 0 });
+      title("The Phantom’s Last Act", 800, 345, 62, 43.78, T);
     } }); X.restore(); dim(end, "58,8,24");
   }
 
