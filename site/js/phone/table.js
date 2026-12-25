@@ -417,6 +417,6 @@ function tos(m, ctx) {
 }
 
 export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
-const FELTS = { dice5: "lk-dice", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };
