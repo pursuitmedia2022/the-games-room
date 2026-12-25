@@ -13,6 +13,8 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
+/** The intro film before the first hand: it comes on, and Skip ends it. */
+const film = async (p, name) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Doghouse Poker intro film", `${name}: the wrong film`); await shot(p, `${name}-film`, 900); await f.locator(".film-skip").click(); await f.waitFor({ state: "detached" }); };
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); } };
 /** Anything over the edge, under the bottom row, or on top of something it shouldn't cover. */
 const fits = async (p, who) => check(...await p.evaluate((who) => {
@@ -33,7 +35,7 @@ const money = (p) => p.evaluate(() => [...document.querySelectorAll(".dh-seat:no
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/holdem`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look");
-  await p.getByText("Last one standing").click(); await p.locator(".lobby-start").click(); await p.locator(".dh-b").first().waitFor({ timeout: 15_000 });
+  await p.getByText("Last one standing").click(); await p.locator(".lobby-start").click(); await film(p, "solo"); await p.locator(".dh-b").first().waitFor({ timeout: 15_000 });
   check(await p.locator(".dh-seat").count() === 5, "you and four dogs should sit down"); await shot(p, "solo-go", 100); let hands = 0; const end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     const b = p.locator(".dh-b"), n = await b.count(); await fits(p, "solo");
@@ -51,7 +53,7 @@ async function group(n) {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 7); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/holdem`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); if (n > 3) await tv.getByText("Last one standing").click(); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/holdem`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); if (n > 3) await tv.getByText("Last one standing").click(); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
   const T = `tv${n}-`, end = Date.now() + 150_000, seats = Math.max(5, n); let goes = 0, most = 0; await tv.locator(".dh-plate").nth(seats - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
     await fits(tv, `TV of ${n}`); most = Math.max(most, await tv.locator(".dh-in").count());
@@ -71,7 +73,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = height < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 4); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/holdem`); await p.locator(".lobby-start").click(); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }); if (!small) await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`, 100); await p.locator(".dh-b").nth(1).click({ timeout: 5_000 }); await p.waitForTimeout(700); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }).catch(() => {});
+    await p.goto(`${base}/?nowelcome#/holdem`); await p.locator(".lobby-start").click(); await film(p, `${width}x${height}`); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }); if (!small) await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`, 100); await p.locator(".dh-b").nth(1).click({ timeout: 5_000 }); await p.waitForTimeout(700); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }).catch(() => {});
     if (!small) await fits(p, `${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }

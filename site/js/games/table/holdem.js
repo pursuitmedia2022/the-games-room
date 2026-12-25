@@ -16,6 +16,8 @@ import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
 import { musicStart, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { GOOD_FILM } from "../../lib/dhfilm.js";
 import { evaluate, handName, odds, pots, brain } from "../../lib/holdem.js";
 import { play as sound } from "../../lib/fx.js";
 
@@ -71,12 +73,14 @@ const clubReady = () => Promise.race([Promise.all(["club", "brutus", ...Object.k
 const dog = (id) => `<img class="dh-dog" src="${ART}${id}.webp" alt="">`;
 const portrait = (s) => (s.cpu ? dog(s.cpu) : playerChip(s.p).outerHTML);
 
+let filmShown = false; // the intro film plays once per opening of the app
+
 export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = clubReady();
   const ui = shell(root, game);
-  themeSong("badbaddog", "membersonly");
+  const film = !filmShown; if (film) GOOD_FILM.load(); else themeSong("badbaddog", "membersonly"); // the film has the song in it, and nothing else plays before it
   const len = optionRow("How long?", [{ id: "10", label: "10 hands" }, { id: "20", label: "20 hands" }, { id: "all", label: "Last one standing" }], "he-len", "10");
   await intro(ui.body, game, {
     rules: ["Everyone gets two secret cards. Five shared cards come down in the middle: the flop (3), the turn and the river.",
@@ -90,8 +94,9 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("doghouse");
-  musicStart("membersonly");
   const people = gamePlayers();
+  if (film) { filmShown = true; if (isParty(people)) phoneWait("Eyes on the TV..."); await playFilm(GOOD_FILM, people); if (!life.alive) return; }
+  musicStart("membersonly");
   const party = isParty(people);
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
