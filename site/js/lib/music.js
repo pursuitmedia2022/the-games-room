@@ -19,6 +19,7 @@ const TRACKS = {
   lastcard: N("felony", 22.84685, .13),
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
+  splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
   // Capitalism event pages
@@ -55,9 +56,9 @@ function begin(p, fadeIn = 2) {
   load(p.key, a).then((buf) => {
     if (p.tok !== tok) return; // halted (mute, or left) while it was loading
     if (p.dead || !buf || !soundOn()) { p.src = null; return; }
-    const s = a.createBufferSource(); s.buffer = buf; s.loop = !p.then; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
+    const s = a.createBufferSource(); s.buffer = buf; s.loop = !p.then && !p.film; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
     if (p.then) s.onended = () => { if (p === cur && p.src === s) { musicStart(p.then); cur.lobby = true; } }; // sung once, then the game's own loop
-    s.connect(p.g); s.start(); p.src = s; ramp(p.g, a, level(p), fadeIn);
+    s.connect(p.g); s.start(0, p.film ? Math.max(0, p.film()) : 0); p.src = s; ramp(p.g, a, level(p), fadeIn);
   });
 }
 function halt(p, fade = 1.2) {
@@ -74,11 +75,19 @@ export function musicStart(key, lvl = 1) {
   begin(cur); return stop;
 }
 /** A game's theme song on its start screen: the menu music stays silent, the song plays once and then runs into the
- *  game's loop (key). The game's own musicStart(key) after Start takes over from either. Returns stop(). */
+ *  game's loop (key). themeSong(key, key) just loops. The game's own musicStart(key) after Start takes over from either. Returns stop(). */
 export function themeSong(theme, key) {
-  stop(); cur = { key: theme, level: 1, duck: false, src: null, g: null, then: key, lobby: true };
+  stop(); cur = { key: theme, level: 1, duck: false, src: null, g: null, then: theme === key ? null : key, lobby: true };
   begin(cur, .1); relevel(menu, .4); return stop;
 }
+/** The song under an intro film, played once. at() = how many seconds into the film we are, so a song that starts late (the
+ *  file was slow, or the sound came back on halfway) joins in at the right place. Returns stop(). */
+export function filmSong(key, at) {
+  stop(); cur = { key, level: 1, duck: false, src: null, g: null, film: at };
+  begin(cur, .05); return stop;
+}
+/** Fetch a song ahead of time. */
+export const loadSong = (key) => { const x = audioOut(); return x ? load(key, x.a) : bytes(key); };
 /** Turn the main music down (true) while a page plays its own background sound, then back up (false). */
 export function musicDuck(on) { if (!cur || cur.duck === on) return; cur.duck = on; relevel(cur); }
 /** Play a page's own tune over the main music (which drops right back). A new page tune replaces the last one.
