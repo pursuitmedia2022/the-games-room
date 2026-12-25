@@ -1,4 +1,4 @@
-# The Sound Check logo options, real 3D on a see-through background: python logos.py <pipes|mask|candles|phantom|chandelier|frame> <scale%> <samples> <outdir> <fonts dir> <hosts dir>
+# The Sound Check logo options, real 3D on a see-through background: python logos.py <pipes|pipes-gold|pipes-rim|pipes-leaf|mask|candles|phantom|chandelier|frame> <scale%> <samples> <outdir> <fonts dir> <hosts dir>
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 src = open(os.path.join(HERE, "opera.py")).read(); name, scale, spp, out, fonts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
 exec(src[src.index("from kit import *"):src.index("name, scale")]); exec(src[src.index("reset(); P"):src.index("if name in (")])
@@ -11,6 +11,18 @@ def words(s, x, z, size, face, font, y=0, deep=.16, edge=wine, fat=.045, space=1
         o = link(bpy.data.objects.new("t", c)); o.rotation_euler = (pi/2, 0, 0); o.location = (x, yy, z); c.materials.append(m); bpy.context.view_layer.update()
         if r is None: r = (x+o.bound_box[0][0], x+o.bound_box[6][0], z+o.bound_box[0][1], z+o.bound_box[6][1])
     return r
+def gilt(z0, z1, stops, rough=.2, metal=1.0, bump=0, lift=0):
+    """gold that changes colour up the letter: stops = (height 0 to 1, colour)"""
+    m = mat("#ffb92e", rough, metal, bump=bump, nscale=9); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; g = nt.nodes.new("ShaderNodeNewGeometry"); q = nt.nodes.new("ShaderNodeSeparateXYZ"); k = nt.nodes.new("ShaderNodeMapRange"); k.inputs[1].default_value = z0; k.inputs[2].default_value = z1; c = nt.nodes.new("ShaderNodeValToRGB"); e = c.color_ramp.elements
+    while len(e) < len(stops): e.new(.5)
+    for i, (p, h) in enumerate(stops): e[i].position = p; e[i].color = (*lin(h), 1)
+    nt.links.new(g.outputs["Position"], q.inputs[0]); nt.links.new(q.outputs[2], k.inputs[0]); nt.links.new(k.outputs[0], c.inputs[0]); nt.links.new(c.outputs[0], b.inputs["Base Color"])
+    if lift: nt.links.new(c.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = lift # keeps the shadow side gold, not brown
+    return m
+def raised(s, z, size, face, rim, font, y): # Sound Check's own letters: a gold face, a fat polished edge, and dark behind so they stand off the pipes
+    f = bpy.data.fonts.load(os.path.join(fonts, font+".ttf"), check_existing=True)
+    for m, off, d, yy, bv in ((face, -.012, .1, y-.12, .012), (rim, .004, .14, y+.02, .085), (mat("#0a0103", 1), .042, .14, y+.32, 0)):
+        c = bpy.data.curves.new("t", "FONT"); c.body = s; c.font = f; c.size = size; c.align_x = "CENTER"; c.space_character = 1.08; c.extrude = d; c.bevel_depth = bv; c.bevel_resolution = 5; c.offset = off*size-bv*.75; c.resolution_u = 12; o = link(bpy.data.objects.new("t", c)); o.rotation_euler = (pi/2, 0, 0); o.location = (0, yy, z); c.materials.append(m)
 def candle(x, y, z, h, r, k):
     lathe([(0, 0), (r*1.5, 0), (r*1.65, r*.25), (r*1.1, r*.3), (0, r*.3)], shine, 48, loc=(x, y, z)); cyl((x, y, z), (x, y, z+h), r, wax, n=40, b=.03); cyl((x, y, z+h), (x, y, z+h+r*.5), .025, dark, n=8)
     for a, l in ((-1.9, .5), (-1.1, .3), (-2.6, .24)): cyl((x+r*.97*cos(a), y+r*.97*sin(a), z+h-.02), (x+r*cos(a), y+r*sin(a), z+h-l*h), r*.17, wax, r*.22); ball((x+r*cos(a), y+r*sin(a), z+h-l*h), r*.24, wax)
@@ -27,11 +39,16 @@ def mask(cx, y, cz, k):
     me = bpy.data.meshes.new("m"); me.from_pydata(v, [], fc); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); ob = link(bpy.data.objects.new("m", me)); me.materials.append(mat("#f4efe4", .3, coat=.8)); q = ob.modifiers.new("s", "SOLIDIFY"); q.thickness = .07*k; q.offset = 0; q = ob.modifiers.new("b", "BEVEL"); q.width = .02*k; q.segments = 3; q.limit_method = "ANGLE"
     cable([(cx+(p[0]-.55)*k, y-height(p[0], p[1])*k*.8-.02, cz+p[1]*k) for p in pts+pts[:1]], .028*k, shine)
 sky([(0, "#4a1c18"), (.5, "#b07848"), (1, "#fff0d8")], .85)
+kind = name; name = name.split("-")[0]
 if name == "pipes": # organ pipes that go up and down like the bars on a sound meter
     hs = [2.3, 3.1, 2.6, 3.9, 3.3, 4.6, 3.8, 5.3, 4.4, 5.3, 3.8, 4.6, 3.3, 3.9, 2.6, 3.1, 2.3]
     for i, h in enumerate(hs):
-        x = (i-8)*.62; z0 = -2.35; zt = z0+h+.9; lathe([(.05, 0), (.27, .55), (.27, h+.9), (.23, h+.9), (.22, h+.5)], shine if i % 2 else brass, 48, loc=(x, 1.2, z0)); torus((x, 1.2, zt), .27, .035, shine); box(x-.13, x+.13, .86, .95, zt-.95, zt-.6, dark, .04); torus((x, 1.2, zt-1.05), .275, .03, shine)
-    words("Sound", 0, -.05, 2.55, ivory, "Cinzel", y=-.3); words("Check", 0, -1.95, 2.55, ivory, "Cinzel", y=-.3)
+        x = (i-8)*.62; z0 = -2.35; zt = z0+h+.9; lathe([(.05, 0), (.27, .55), (.27, h+.9), (.23, h+.9), (.22, h+.5)], (shine if i % 2 else brass) if kind == "pipes" else mat("#a8641c" if i % 2 else "#8a4c18", .28, 1), 48, loc=(x, 1.2, z0)); torus((x, 1.2, zt), .27, .035, shine); box(x-.13, x+.13, .86, .95, zt-.95, zt-.6, dark, .04); torus((x, 1.2, zt-1.05), .275, .03, shine)
+    if kind == "pipes": words("Sound", 0, -.05, 2.55, ivory, "Cinzel", y=-.3); words("Check", 0, -1.95, 2.55, ivory, "Cinzel", y=-.3)
+    else:
+        for t, z in (("Sound", -.05), ("Check", -1.95)):
+            G = {"pipes-gold": lambda: gilt(z, z+1.8, ((0, "#f2a000"), (.42, "#ffbe00"), (.58, "#ffd428"), (1, "#ffec78")), .24, .85, lift=.36), "pipes-rim": lambda: gilt(z, z+1.8, ((0, "#ffd884"), (.5, "#fff0c8"), (1, "#fffaf0")), .3, .25), "pipes-leaf": lambda: gilt(z, z+1.8, ((0, "#ffb01e"), (1, "#ffe9a0")), .32, 1, .35)}[kind]()
+            raised(t, z, 2.6, G, shine, "Cinzel", -.45)
 if name == "mask": mask(0, 2.2, .35, 2.7); words("Sound Check", 0, -.7, 1.85, shine, "Limelight", y=-1.5)
 if name == "candles":
     a = words("Sound", 0, .1, 3.3, ivory, "Pirata", fat=.03); words("Check", 0, -2.15, 3.3, shine, "Pirata", fat=.03); [candle(x, .05, z, h, .24, i) for i, (x, z, h) in enumerate(((a[0]-.55, .1, 1.7), (a[1]+.55, .1, 1.7), (-.05, 1.72, 1.0)))]
@@ -54,5 +71,5 @@ if name == "frame": # a gilt oval picture frame hung with velvet
         for z, e in ((.35+b0, 1), (.35-b0, -1)): cable([(d*(.35+.0*t+1.7*t/20*1.0+.32*cos(t*.42)*(1-t/30)), -.15, z+e*(.28+.36*sin(t*.42)*(1-t/26))) for t in range(21)], .085, shine)
     ball((0, -.2, .35+b0+.35), .36, mat("#b0102c", .08, coat=1), (1, .6, 1.15)); torus((0, -.15, .35+b0+.35), .4, .07, shine, rot=(pi/2, 0, 0))
     words("Sound", 0, .5, 2.3, ivory, "PlayfairDisplaySC", y=-.5); words("Check", 0, -1.3, 2.3, shine, "PlayfairDisplaySC", y=-.5)
-light("AREA", (-5, -9, 7), (0, 0, 0), 1500, "#ffe8c8", 4); light("AREA", (6, -8, 2), (0, 0, 0), 520, "#ffb880", 5); light("AREA", (0, -16, 5), (0, 0, 0), 1350, "#fff0d8", 9, 5); light("AREA", (0, -6, -6), (0, 0, 0), 260, "#ff8a5a", 6, 2); light("AREA", (0, 5, 7), (0, 0, 1), 900, "#ffd0a0", 6)
-camera((0, -22, -.6), (0, 0, {"chandelier": 1.6, "frame": .4}.get(name, .55)), {"chandelier": 58}.get(name, 64)); bpy.context.scene.render.film_transparent = True; P["c"] = (0, 0, 0); render(f"{out}/{name}.png", W, H, scale, spp, 0, pts=P)
+light("AREA", (-5, -9, 7), (0, 0, 0), 900 if kind == "pipes-gold" else 1500, "#ffe8c8" if kind != "pipes-gold" else "#ffe6a0", 4); light("AREA", (6, -8, 2), (0, 0, 0), 230 if kind == "pipes-gold" else 520, "#ffb880" if kind != "pipes-gold" else "#ffd060", 5); light("AREA", (0, -16, 5), (0, 0, 0), 420 if kind == "pipes-gold" else 1350, "#fff0d8", 9, 5); light("AREA", (0, -6, -6), (0, 0, 0), 260, "#ff8a5a" if kind != "pipes-gold" else "#ffc060", 6, 2); light("AREA", (0, 5, 7), (0, 0, 1), 900, "#ffd0a0", 6)
+camera((0, -22, -.6), (0, 0, {"chandelier": 1.6, "frame": .4}.get(name, .55)), {"chandelier": 58}.get(name, 64)); bpy.context.scene.render.film_transparent = True; P["c"] = (0, 0, 0); render(f"{out}/{kind}.png", W, H, scale, spp, 0, pts=P)

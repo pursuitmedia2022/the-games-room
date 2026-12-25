@@ -14,7 +14,7 @@ export const GAMES = [
   { id: "double-bill", kind: "Two bridges · solo or party", logo: "/brand/games/double-bill.svg", name: "Double Bill", emoji: "⚖️", group: "classic", color: "--game-10",
     blurb: "Two rope bridges, one right answer, and a crocodile called Gerald.",
     load: () => import("./double-bill.js") },
-  { id: "sound-check", kind: "All music · solo or party", logo: "/brand/games/sound-check.svg", name: "Sound Check", emoji: "🎧", group: "new", color: "--game-7",
+  { id: "sound-check", kind: "All music · solo or party", logo: "/brand/games/sound-check.webp", name: "Sound Check", emoji: "🎧", group: "new", color: "--game-7",
     blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
   { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
