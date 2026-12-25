@@ -1,4 +1,4 @@
-// Full House's bingo hall on the TV (games/full-house.js): the room, Sir Reginald's wrecking ball and what it does to the wall.
+// Full House's bingo hall on the TV (games/full-house.js), done up like a jukebox: the room, Dotty and her girl group, Sir Reginald's wrecking ball and what it does to the wall.
 // The pictures are made by tools/full-house/hall.py: hall0 (untouched) to hall5 (hanging on), hall-down, the ball and four bricks.
 // Everything sits on the game's 1600 x 900 stage; the room itself is 2000 x 1125 so other screen shapes are covered too.
 import { h } from "./util.js";
@@ -8,10 +8,13 @@ const img = (n) => { const i = new Image(); i.src = `${P}${n}.webp`; return i; }
 const pics = {}, pic = (n) => (pics[n] ||= img(n));
 const ROOMS = [0, 1, 2, 3, 4, 5].map((i) => "hall" + i).concat("hall-down");
 /** Loads the whole hall, so no picture is missing when the ball lands. */
-export const hallReady = () => Promise.all([...ROOMS, "wrecker", "bricks", "dotty", "reg"].map((n) => pic(n).decode().catch(() => {})));
+export const hallReady = () => Promise.all([...ROOMS, "wrecker", "bricks", "dotty", "diva2", "diva3", "reg"].map((n) => pic(n).decode().catch(() => {})));
 
 /** Dotty Dabber ("dotty") or Sir Reginald Wreckham ("reg"). The box is their chip; hair and hats stick out past it. */
 export const hostEl = (id, cls = "") => h("span", { class: "fh-host " + cls, "aria-hidden": "true" }, h("img", { src: `${P}${id}.webp`, alt: "" }));
+
+/** Dotty between her two backing singers. */
+export const trioEl = () => h("div", { class: "fh-trio" }, ["diva2", "dotty", "diva3"].map((n) => hostEl(n)));
 
 /** Which picture shows this much damage. The first hit always shows, and only the last one brings the hall down. */
 export const stageOf = (hits, of) => (hits <= 0 ? 0 : Math.max(1, Math.min(STAGES, Math.ceil((hits / Math.max(1, of - 1)) * STAGES))));
@@ -28,7 +31,7 @@ export function hall(sfx, wait) {
 
   // one soft puff, drawn once and stamped many times
   const puff = document.createElement("canvas"); puff.width = puff.height = 128;
-  { const p = puff.getContext("2d"), g = p.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, "rgba(196,176,214,.55)"); g.addColorStop(1, "rgba(196,176,214,0)"); p.fillStyle = g; p.fillRect(0, 0, 128, 128); }
+  { const p = puff.getContext("2d"), g = p.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, "rgba(240,204,214,.55)"); g.addColorStop(1, "rgba(240,204,214,0)"); p.fillStyle = g; p.fillRect(0, 0, 128, 128); }
   function frame() {
     const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now; // real time, so a slow TV sees fewer frames and not a longer mess
     x.clearRect(0, 0, 1600, 900);
