@@ -43,11 +43,11 @@ def bounds(d):
     from fontTools.pens.boundsPen import BoundsPen
     from fontTools.svgLib.path import parse_path
     b = BoundsPen(None); parse_path(d, b); return b.bounds
-def clock(font="spart9"):
-    """Kevin's pick (2026-12-25): "move the 8 closer to the writing on the left. Maybe get a better font and remove the shadow from the writing and 8 as well." """
+def clock(font="right"):
+    """Kevin's pick (2026-12-25): "move the 8 closer to the writing on the left. Maybe get a better font and remove the shadow from the writing and 8 as well.", then "change the logo back to the font it was" (Righteous). """
     top, bot, rows = 22, 338, []  # the 8 is this tall, and the two words fill the same height less a little
     for word, y in (("LIVE", 166), ("AT", 306)):
-        d, w, z = text(font, word, 160, 0, 0, .005); l, t, r, b = bounds(d); k = 112 / (b - t); rows.append((d, k, l, r, b, y))
+        d, w, z = text(font, word, 160, 0, 0, .01); l, t, r, b = bounds(d); k = 112 / (b - t); rows.append((d, k, l, r, b, y))
     wide = max((r - l) * k for _, k, l, r, _, _ in rows); gap, eight = 11, 202
     left = (W - wide - gap - eight) / 2; right = left + wide; x, y1, y2 = right + gap + eight / 2, top + 84, bot - 101
     words = "".join(f'<path d="{d}" transform="translate({fmt(right - r * k)} {fmt(y - b * k)}) scale({k:.4f})"/>' for d, k, l, r, b, y in rows)
