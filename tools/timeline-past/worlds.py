@@ -1,9 +1,11 @@
-# python worlds.py <past1|past2|past3|pastp> <scale%> <samples> <outdir>    Timeline "Stuck in the Past": question, the race home, home, phone
+# python worlds.py <name> <scale%> <samples> <outdir> [ride]    Timeline "Stuck in the Past".
+# The game itself: tunnel (the TV), ride (the cut-out everyone rides), tunnelp (the phone), lever0..4 (the phone's console and lever). Then pack.py.
+# Concept pictures: past1 (question), past2 + a ride (the race home), past3 (home), pastp (phone)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-PH = name.endswith("p"); W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
-G, N = name[:-1], name[-1]; cos, sin, pi = math.cos, math.sin, math.pi
+GAME = name in ("tunnel", "ride", "tunnelp") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
+G, N = (name, "") if GAME else (name[:-1], name[-1]); cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
 def lathe(prof, m, n=96, loc=(0, 0, 0)):
@@ -135,6 +137,23 @@ if N == "3":
     w = inn(1080, 560, 11.5); armchair(w, 1.0); P["win"] = w
     for i, q in {4: (700, 600, 23), 5: (520, 645, 23), 6: (340, 600, 23), 0: (165, 640, 22), 2: (1445, 640, 24), 7: (1500, 440, 29), 3: (1380, 255, 34)}.items(): v = inn(*q); armchair(v, .84, (0, .06*(-1)**i, 0)); P[f"p{i}"] = v
     lamps(); light("AREA", (0, -16, 8), w, 260, "#fff0dc", 5); camera(CAM, AIM, 34)
+def console(up):
+    """the phone's brass-edged desk and its lever: up 1 = standing, 0 = pulled right down"""
+    wood = mat("#2a120a", .6, coat=.15, noise=.3); box(-3.6, 3.6, -3, -1.6, -2.6, .4, wood, .2); box(-3.6, 3.6, -3.06, -2.9, .1, .3, brass, .06); box(-.2, .2, -3.1, -1.4, .38, .46, dark, .02)
+    t = .2+(1-up)*1.35; L = 2.3; k = (0, -2.4-L*sin(t)*.9, .25+L*cos(t)); cyl((0, -2.4, .2), k, .13, steel); ball(k, .42, mat("#ffcf3a", .2, coat=1)); return k
+if name == "tunnel": # 200 past each side and 180 past the top and bottom, for other screen shapes
+    W, H = 2000, 1260; vortex(3, 4.2); Q = [inn(*q) for q in ROAD]; Q[-1] = at(800, 330, 62); low = [q+Vector((0, 1.7, -.1)) for q in Q]
+    ball(at(775, 330, 62), 5.0, mat("#ffe9bd", emit=2.6)); torus(at(775, 330, 61), 5.5, .28, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(775, 330, 60), 6.5, .14, mat("#ff8a5a", emit=3), (pi/2, 0, 0)); c = bpy.data.curves.new("road", "CURVE"); c.dimensions = "3D"; c.bevel_depth = .07; q = c.splines.new("NURBS"); q.points.add(len(low)-1); q.order_u = 3; q.use_endpoint_u = True
+    for a, b in zip(q.points, low): a.co = (*b, 1)
+    c.materials.append(mat("#ffd98a", emit=5)); link(bpy.data.objects.new("road", c))
+    for i, q in enumerate(low[:-1]): ball(q, .2, mat("#fff0c8", emit=7)); torus(q, .42, .05, brass, (pi/2, 0, 0)); P[f"s{i}"] = q
+    lamps(); camera(CAM, AIM, 34*1600/2000)
+if name == "ride": # straight on, 4 units wide and 5 high, the chip's middle in the middle
+    W, H = 640, 800; V = sys.argv[5]; (armchair((0, -.95, .2)) if V == "chair" else ride(V)); c, d, n = RIDE[V]; sky([(0, "#6a4aa8"), (.5, "#c890c8"), (1, "#fff0e0")], .6); light("AREA", (-3, -8, 7), (0, 0, .8), 700, "#fff0dc", 5); light("AREA", (5, -6, 1), (0, 0, .8), 160, "#ff9ad0", 4); o = camera((0, -20, c[2]+.35), (0, 0, c[2]+.35)); o.data.type = "ORTHO"; o.data.ortho_scale = 5; bpy.context.scene.render.film_transparent = True; P["chip"] = c; P["top"] = (c[0], c[1], c[2]+d/2)
+if name == "tunnelp":
+    W, H = 780, 1688; vortex(0, 4.4); lamps(); camera((0, -15, 3.8), (0, 0, 3.4), 40)
+if name.startswith("lever"):
+    W, H = 780, 820; P["knob"] = console(1-int(name[5:])/4); lamps(); camera((0, -15, 3.8), (0, 0, 3.4), 40*1688/820, shift=(0, -.529)); bpy.context.scene.render.film_transparent = True
 if PH:
     vortex(0, 4.4); lamps(); W, H = 780, 1688
     wood = mat("#2a120a", .6, coat=.15, noise=.3); box(-3.6, 3.6, -3, -1.6, -2.6, .4, wood, .2); box(-3.6, 3.6, -3.06, -2.9, .1, .3, brass, .06); box(-.2, .2, -3.1, -1.4, .38, .46, dark, .02); cyl((0, -2.4, .2), (0, -2.9, 2.6), .13, steel); ball((0, -2.95, 2.8), .42, mat("#ffcf3a", .2, coat=1)); P["knob"] = (0, -2.95, 2.8)
