@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><!-- Odd One Out's logo with the balloon in it (Kevin 2026-12-25: "Yes lets use the 1930's poster lettering. Maybe put the balloon in the logo"). ?n=1..6 shows one, see-through (shot.cjs). -->
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@700&display=block" rel="stylesheet"><style>html,body{margin:0;background:none}svg{display:block}text{font-family:"Josefin Sans";font-weight:700}</style><div id="o"></div>
+<script>
+const P="/brand/overboard/",CAP=.7; // how tall Josefin's capitals are
+const C=document.createElement("canvas").getContext("2d");
+/** Words h tall standing on y. x = the left end, or the middle with mid. Returns the drawing; w() measures. */
+const w=(s,h,ls=.05)=>{C.font=`700 ${h/CAP}px "Josefin Sans"`;return C.measureText(s).width+(s.length-1)*h*ls};
+const T=(s,x,y,h,{fill="url(#cream)",mid=0,ls=.05}={})=>{const z=h/CAP,a=`font-size="${z}" letter-spacing="${h*ls}" x="${mid?x-w(s,h,ls)/2:x}" y="${y}"`;return `<g filter="url(#sh)"><text ${a} fill="${fill}">${s}</text></g>`};
+/** The balloon: cx, cy = the middle of the round part, d = how wide it is. */
+const B=(n,cx,cy,d,r=0)=>{const k=d/462;return `<g transform="translate(${cx} ${cy}) rotate(${r}) scale(${k})"><image href="${P}b${n}.webp" x="-260" y="-262" width="520" height="900" filter="url(#sh2)"/></g>`};
+const FIN=(x,y,s,d=1)=>`<g transform="translate(${x} ${y}) scale(${d*s} ${s})"><path d="M-62 0C-34 -30 -12 -84 34 -108C22 -66 34 -26 58 0Z" fill="url(#fin)"/></g>`;
+const SEA=(x0,x1,y,amp=12,len=92,o=1)=>{let p=`M${x0} ${y}`;for(let x=x0;x<x1;x+=len)p+=`q${len/4} ${-amp*2} ${len/2} 0t${len/2} 0`;return `<path d="${p}" fill="none" stroke="url(#sea)" stroke-width="13" stroke-linecap="round" opacity="${o}"/>`};
+const D=`<defs><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f6ead0"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="#ffeaa6"/><stop offset=".85" stop-color="#f7ab2c"/></linearGradient><linearGradient id="fin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db4c4"/><stop offset="1" stop-color="#47657b"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f8fd6"/><stop offset=".5" stop-color="#6cc6f2"/><stop offset="1" stop-color="#2f8fd6"/></linearGradient>
+<filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter><filter id="sh2" x="-20%" y="-10%" width="140%" height="125%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".45"/></filter></defs>`;
+const G={fill:"url(#gold)"};
+const L={
+// all three words start with O, and the last O is the odd one out: it's floating off
+1:()=>{const h=148,x=400;return T("ODD",x,175,h)+T("ONE",x,350,h)+T("UT",x+h*1.27,525,h,G)+B(0,x+h*.52,451,h*1.16)},
+// the O of a big OUT
+2:()=>{const h=205,W=w("UT",h),d=h*1.24,x=640-(d+22+W)/2;return T("ODD ONE",640,190,136,{mid:1})+B(0,x+d/2,362,d)+T("UT",x+d+22,464,h,G)},
+// KEVIN'S PICK (2026-12-25), so the name stays Odd One Out: the balloon beside the words. It is brand/games/odd-one-out.webp, centred
+3:()=>{const h=180;return T("ODD",165,225,h)+T("ONE",165,437,h)+T("OUT",165,649,h,G)+B(0,950,218,345,4)},
+// the longer name: the first O of OVERBOARD, over the sea
+4:()=>{const h=102,W=w("VERBOARD",h),d=h*1.66,x=640-(d+12+W)/2;return T("ODD ONE",640,236,142,{mid:1})+B(0,x+d/2,376,d)+T("VERBOARD",x+d+12,424,h,G)+FIN(800,590,1.15,-1)+SEA(410,1130,602)},
+// the balloon between the two words
+5:()=>{const h=122,d=236,g=26,a=w("ODD",h),b=w("ONE",h),x=640-(a+b+d+g*2)/2;return T("ODD",x,290,h)+B(0,x+a+g+d/2,166,d)+T("ONE",x+a+d+g*2,290,h)+T("OVERBOARD",640,642,122,{...G,mid:1})},
+// the longer name beside the balloon, with a fin going past
+6:()=>{const x=80;return T("ODD ONE",x,200,97)+T("OVER",x,372,134,G)+T("BOARD",x,544,134,G)+B(0,1015,212,330,4)+FIN(720,652,1.05)+SEA(80,1150,664)}};
+const n=new URLSearchParams(location.search).get("n")||1;document.fonts.load('700 100px "Josefin Sans"').then(()=>{o.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${D}${L[n]()}</svg>`;Promise.all([...document.querySelectorAll("image")].map(i=>{const m=new Image();m.src=i.getAttribute("href");return m.decode()})).then(()=>setTimeout(()=>document.title="ok",200))});
+</script>

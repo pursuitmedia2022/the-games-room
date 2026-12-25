@@ -20,7 +20,7 @@ export const GAMES = [
   { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
     blurb: "You broke history. Put it back in order to get home to today.",
     load: () => import("./timeline.js") },
-  { id: "odd-one-out", kind: "Brain teaser · solo or party", logo: "/brand/games/odd-one-out.svg", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
+  { id: "odd-one-out", kind: "Brain teaser · solo or party", logo: "/brand/games/odd-one-out.webp", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
     blurb: "Your balloon is sinking over a sea of sharks. Throw the odd one overboard to climb.",
     load: () => import("./odd-one-out.js") },
   { id: "close-call", kind: "Closest wins · solo or party", logo: "/brand/games/close-call.svg", name: "Close Call", emoji: "🎯", group: "new", color: "--game-6",
