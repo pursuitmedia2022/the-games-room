@@ -78,6 +78,7 @@ const soloStep = {
   },
 };
 if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", soloStep[id]);
+if (process.env.SOLO_ONLY) { await browser.close(); if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); } console.log(`${GAMES.join(", ")} passed solo.`); process.exit(0); }
 
 // Party: a TV and two phones.
 await tv.goto(base + "/");
