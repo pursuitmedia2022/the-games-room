@@ -29,7 +29,7 @@ body.ingame[data-felt="lk-gorge"]:has(#db) :is(.nr-line, .ladder) { display: non
 .wet > .db-body { clip-path: inset(-120% -80% 0 -80%); } .wet .db-chip { animation: db-bob 1.9s ease-in-out infinite alternate; } @keyframes db-bob { from { transform: translateY(18px) rotate(-9deg); } to { transform: translateY(27px) rotate(8deg); } }
 .wet > .db-ring { z-index: -1; } .wet::after { content: ""; position: absolute; left: -56px; top: -9px; width: 112px; height: 22px; border-radius: 0 0 50% 50%; background: linear-gradient(rgba(190,240,228,.6), rgba(20,110,102,0)); }
 .db-n { position: absolute; left: 0; top: 0; width: 0; opacity: 0; transition: opacity .2s; } .db-n.on { opacity: 1; } .db-n.dry { visibility: hidden; }
-.db-n > b { position: absolute; left: -62px; width: 124px; top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 700 16px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 3px #000, 0 0 7px #000, 0 0 3px #000; }
+.db-n > b { position: absolute; left: -62px; width: 124px; top: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 700 16px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 3px #000, 0 0 7px #000, 0 0 3px #000; }
 .db-tag { position: absolute; left: 0; top: -34px; translate: -50% 0; padding: 3px 12px; border-radius: 16px; background: #fff; color: #12302d; font: 800 19px/1.3 "Open Sans", sans-serif; white-space: nowrap; opacity: 0; } .db-tag.on { opacity: 1; animation: db-pop .3s cubic-bezier(.3,1.6,.5,1); } @keyframes db-pop { from { transform: scale(.4); } }
 .db-tag.good { background: var(--db-gold); color: #3a2208; } .db-tag.bad { background: #8f1f2b; color: #fff; }
 
