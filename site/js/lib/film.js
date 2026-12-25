@@ -3,7 +3,7 @@
 // and never loses the beat. A TV that is too slow to draw it gets the same film as a video instead.
 import { h } from "./util.js";
 import { AVATARS } from "../data/avatars.js";
-import { playerChipSvg } from "./chips.js";
+import { playerChipCanvas } from "./chips.js";
 import { filmSong, loadSong, musicStop } from "./music.js";
 import { curtainsOpen } from "./curtain.js";
 import { navBar } from "./remote.js";
@@ -105,9 +105,5 @@ export async function castOf(players) {
   const used = new Set(real.map((p) => p.color)), faces = new Set(real.map((p) => p.icon)), free = AVATARS.filter((a) => !faces.has(a.id));
   const spare = [...free.filter((a) => FACES.includes(a.id)), ...free.filter((a) => !FACES.includes(a.id))];
   for (const color of SEATS) if (real.length < 8 && !used.has(color)) { const a = spare.shift(); real.push({ color, icon: a.id, name: a.name || a.n }); }
-  return Promise.all(real.map(async (p) => {
-    const t = document.createElement("template"); t.innerHTML = playerChipSvg(p.color, p.icon);
-    t.content.firstElementChild.setAttribute("viewBox", "-22 -33 144 150");
-    return { chip: await svgPic(t.innerHTML, 720, 750), color: p.color, name: p.name };
-  }));
+  return Promise.all(real.map(async (p) => ({ chip: await playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150]), color: p.color, name: p.name })));
 }
