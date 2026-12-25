@@ -23,6 +23,13 @@ export const PAST_FILM = {
   make: async (ctx, players) => director(ctx, await castOf(players), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
 };
 
+/** The homecoming, once somebody makes it (Kevin 2026-12-25: "a cool finish/win video or scene for getting home. Make it funny"). It's the end of the song
+ *  and then the sounds of things going wrong, all in one file (tools/sounds/timeline.py). players: whoever has p.home set is home. */
+export const HOME_FILM = {
+  label: "Back to today", song: "timelinehome", length: 17.4, video: DIR + "home.mp4", busy: 6.8, load: PAST_FILM.load,
+  make: async (ctx, players) => { const won = players.filter((p) => p.home), l = [...won, ...players.filter((p) => !p.home)]; return director(ctx, await castOf(l), 0, Math.max(1, won.length)); },
+};
+
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
@@ -34,8 +41,8 @@ const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).jo
 const TONES = [[255, 214, 140], [255, 150, 74], [240, 82, 96], [186, 44, 150], [104, 34, 178], [62, 30, 150], [44, 22, 118]]; // the tunnel's colours, from the light outwards
 const tone = (u) => { u = clamp(u) * (TONES.length - 1); const i = Math.min(TONES.length - 2, Math.floor(u)); return [TONES[i], TONES[i + 1], u - i]; };
 
-/** stars = eight chips (the players first). hero = the one who can't keep off the exhibits. */
-export function director(X, stars, hero) {
+/** won = how many of them got home: then it's the homecoming instead of the intro. stars = eight chips (the players first; in the homecoming, the winners first). hero = the one who can't keep off the exhibits. */
+export function director(X, stars, hero, won = 0) {
   const q = X.canvas.width / W, rest = [...stars.keys()].filter((i) => i !== hero);
   const put = (img, ...a) => X.drawImage(img, ...a);
   const camera = (x, y, zoom, turn = 0) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); if (turn) X.rotate(turn); X.translate(-x, -y); };
@@ -250,6 +257,50 @@ export function director(X, stars, hero) {
     const l = spring((t - .02) / .3), s = 1060 * lerp(1.7, 1, l) * (1 + (beat - 1) * .4); X.save(); X.globalAlpha = clamp(t / .08); put(PICS.letters, 800 - s / 2, 400 - s * .28125 , s, s * .5625); X.restore();
     word("Put it back in order", 800, 836, 74, T, 34.86, { slam: 1.12 }); flash(t, .36, "255,247,230"); if (T > 37.3) dim(ease((T - 37.3) / .55));
   }
+
+  /* ---------- home again (HOME_FILM) ---------- */
+  const S0 = 28.35, JUMP = 3.37, LAND = 4.3, GUESTS = [["pharaoh", 1150, 806, 215, 5.12, 0], ["viking", 1345, 812, 180, 5.62, .5], ["gudrun", 1500, 800, 180, 5.72, 0], ["spaceman", 262, 792, 205, 6.06, .5]], SHUT = 6.55, STUCK = 8.02, TEETER = 9.75, PHEW = 12.1, FLAKE = 12.7, TOUCHED = 14.35, SMASH = 15.35;
+  const home1 = [...stars.keys()].slice(0, won), left = [...stars.keys()].slice(won), AT = [590, 985, 435, 1130, 285, 1285, 135, 1440];
+  function arrive(T) {
+    const s = T + S0, leap = T - JUMP, light = lerp(80, 150, ease(T / 3)) + easeIn(leap / .95) * 1700, lx = 800, ly = 350, up = easeIn(leap / .9);
+    X.save(); if (leap > 0) { const k = 8 * clamp(leap * 2); X.translate(Math.sin(T * 70) * k, Math.cos(T * 62) * k); } tunnel(T * 9 + Math.max(0, leap) ** 2 * 14, { lx, ly, light });
+    [["1989", -.3], ["1999", .7], ["2009", 1.7], ["2019", 2.6]].forEach(([y, when], i) => { const p = (T - when) / 1.15; if (p > 0 && p < 1) loose(y, lerp(lx, 800 + (i % 2 ? 1000 : -1000), p ** 2), lerp(ly, 300, p), 24 + p ** 2.4 * 480, 0, Math.min(p * 6, (1 - p) * 5)); });
+    home1.forEach((i, n) => { const x = won === 1 ? 800 : 800 + (n - (won - 1) / 2) * Math.min(300, 1300 / won), d = Math.min(240, 1500 / won); fly(i, lerp(x + Math.sin(s * 2 + n) * 26, lx, up), lerp(600 + (n % 2) * 40 + Math.cos(s * 2.4 + n) * 16, ly, up), lerp(d, 14, up), T, { tail: leap > 0 ? 1.8 : 1.1, turn: Math.sin(s * 1.7 + n) * .09 * (1 - up), tip: sway(s, .07, n * .5) }); });
+    X.restore(); word("Back to today", 800, 862, 128, T, .1, { to: JUMP - .15 }); word("One more jump", 800, 862, 128, T, JUMP, { to: LAND - .1 }); flash(T, .25); if (leap > .6) dim(ease((leap - .6) / .32), "255,247,230");
+  }
+  const scrap = (x, y, w, turn, flip, c) => { X.save(); X.translate(x, y); X.rotate(turn); X.scale(1, Math.cos(flip)); X.fillStyle = c; X.fillRect(-w / 2, -w * .32, w, w * .64); X.restore(); };
+  function back(T) {
+    const s = T + S0, t = T - LAND, calm = T > TEETER - .2, near = ease((T - TEETER + .45) / .6), wide = ease((T - SMASH) / .4), u = T - SMASH, dance = (off) => (calm ? 0 : hop(s, 1, off)), look = T >= STUCK && T < TEETER - .45 && left.length;
+    X.save(); shake(T - LAND - .5, 12); shake(u, 26); if (u > 0) { const k = 5 * clamp(u); X.translate(Math.sin(T * 71) * k, Math.cos(T * 63) * k); }
+    if (look) camera(268, 288, 3 + (T - STUCK) * .03); else camera(800, lerp(450, 456, near * (1 - wide)), lerp(1, 1.1, near * (1 - wide)));
+    put(PICS.museum, 0, 0, W, H);
+    // the paintings have changed: whoever didn't make it is stuck in the one of the pyramids, and there's a longship on the Moon
+    X.save(); X.beginPath(); X.rect(22, 162, 279, 224); X.clip(); left.forEach((i, n) => { const row = left.length > 4 && n % 2, d = left.length > 4 ? 52 : 62, x = 160 + (n - (left.length - 1) / 2) * Math.min(62, 236 / left.length), y = (row ? 306 : 346) + (look ? Math.abs(Math.sin(T * 9 + n * 1.3)) * -9 : 0); chip(i, x, y, d, { turn: Math.sin(T * 7 + n * 2) * .1 }); }); X.restore();
+    { const k = .105; X.save(); X.beginPath(); X.rect(1299, 162, 279, 224); X.clip(); X.translate(1408, 236 + Math.sin(T * 2) * 3); X.rotate(-.12); X.scale(k, k); put(PICS.shipb, -900, -700, 1800, 1400); put(PICS.shipf, -900, -700, 1800, 1400); X.restore(); }
+    // the hole they come through, and the hourglass putting itself together
+    const open = t < 0 ? 0 : easeOut(t / .3) * (1 - easeIn((T - SHUT) / .38)); if (open > 0) { const d = 820 * open; X.save(); X.globalCompositeOperation = "screen"; const g = X.createRadialGradient(...HOLE, 20, ...HOLE, d + 1); g.addColorStop(0, "rgba(255,150,90,.7)"); g.addColorStop(.4, "rgba(220,60,170,.4)"); g.addColorStop(1, "rgba(90,30,180,0)"); X.fillStyle = g; X.fillRect(-100, -100, W + 200, H + 200); X.restore(); vortex(...HOLE, d, -T * 5); }
+    const whole = SHUT + .05; if (T > 5 && T < whole) shards(MX, MY - 130, 333, 1.1 * (1 - ease((T - 5) / (whole - 5))), 1150, clamp((T - 5) * 3));
+    const wob = (when, much) => { const v = T - when; return v > 0 && v < .62 ? Math.sin(v / .62 * Math.PI * 2) * much * (1 - v * .7) : 0; }, tip = wob(TEETER, .07) + wob(TEETER + .62, -.13) + wob(TEETER + 1.24, .2) + wob(TEETER + 1.86, -.06) + easeIn((T - TOUCHED - .5) / (SMASH - TOUCHED - .5)) * 1.15;
+    if (T >= whole && u < 0) relic(MX + clamp(tip - .2) * 60, MY, 262, T, tip); flash(T - whole, .22);
+    if (u > 0) { const d = 900 * easeOut(u / .9); vortex(...HOLE, d, -T * 5); shards(MX + 60, MY - 60, 333, u, 1150, clamp(3 - u * 1.4)); YEARS.forEach((y, i) => { const p = clamp((u - i * .03) / 1.6), a = i * .5236 + .3; if (p > 0) loose(y, 800 + Math.cos(a) * 1050 * easeOut(p), 360 + Math.sin(a) * 620 * easeOut(p), 30 + p * 90, (noise(i) - .5) * 2 * p, Math.min(p * 9, (1 - p) * 3)); }); }
+    // friends from the past, who came along for the ride
+    if (T > SHUT) mirror(1150, lerp(-90, 96, easeOut((T - SHUT) / .4)), 54, calm ? TEETER - .2 : T); if (T > SHUT && !calm) beams(s, 1150, 130);
+    const jolt = u > 0 ? Math.abs(Math.sin(u * 9)) * 60 * clamp(1 - u * .6) : 0, stare = calm && u < 0;
+    GUESTS.forEach(([n, x, foot, d, when, off], j) => { const v = T - when; if (v < 0) return; const p = ease(v / .42), y = foot - d * .5, float = n === "spaceman" ? 34 + Math.sin(T * 2.4) * (stare ? 3 : 20) : 0, up = float - dance(off) * 40 + jolt; shade(x, foot, d * .9 * p, .3); guest(n, lerp(HOLE[0], x, p), lerp(HOLE[1], y, p) - Math.sin(p * Math.PI) * 170 - up * p, lerp(14, d, p), { turn: (1 - p) * 6 + (stare ? (x < 800 ? .1 : -.1) : sway(s, .13, off)) }); });
+    // the ones who made it
+    home1.map((i, n) => [i, n]).sort((a, b) => b[1] - a[1]).forEach(([i, n]) => { const when = LAND + .06 + n * .06, v = T - when; if (v < 0) return; const d = won === 1 ? 188 : 134, x = AT[n], foot = 862 - (n % 4 > 1 ? 14 : 0), p = ease(v / .5); if (v < .5) { fly(i, lerp(HOLE[0], x, p), lerp(HOLE[1], foot - d / 2, p) - Math.sin(p * Math.PI) * 190, lerp(16, d, p), T, { turn: p * 6.283, tail: 1 - p }); return; }
+      const sq = 1 - .22 * Math.exp(-(v - .5) * 8) * Math.cos((v - .5) * 24); stand(i, x, foot, d, { up: Math.max(0, -dance(n % 2 ? .5 : 0) * 46 * clamp((v - .7) * 3)) + jolt, turn: stare ? (x < 800 ? .14 : -.14) : sway(s, .12, n * .5) * clamp(v - .6), sq }); puff(x, foot, d * .7, v - .5); });
+    if (T > LAND + .5) for (let i = 0; i < 60; i++) { const v = T - LAND - .5 - noise(i) * 2.6, y = -30 + v * (190 + noise(i + 3) * 130), x = noise(i + 7) * 1600 + Math.sin(v * 3 + i) * 40; if (v > 0 && y < 890) scrap(x, y, 15, v * 2 + i, v * 7 + i, ["#ffc23f", "#ff5a8e", "#60d0ff", "#fff1d4", "#9a6aff"][i % 5]); }
+    // one last scrap of confetti
+    if (T > FLAKE && u < 0) { const p = clamp((T - FLAKE) / (TOUCHED - FLAKE)), fall = p < 1, topx = 800 + Math.sin(tip) * 262, topy = MY - Math.cos(tip) * 262; scrap(fall ? topx + Math.sin(p * 13) * 90 * (1 - p) : topx, fall ? lerp(110, topy - 4, p) : topy - 4, 24, fall ? Math.sin(p * 13 + 1) * .6 : tip, fall ? Math.sin(p * 13) * 1.1 : 0, "#ffd23f"); }
+    X.restore();
+    const n = home1.map((i) => stars[i].name || "You"), who = won > 3 ? (won === 8 ? "Everybody" : `${["Four", "Five", "Six", "Seven"][won - 4]} of you`) : n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0], C = { wide: 1360 };
+    word(`${who} made it home`, 800, 172, 112, T, LAND + .55, { ...C, to: SHUT - .02 }); word("And brought some friends", 800, 172, 112, T, SHUT + .06, { ...C, to: left.length ? STUCK - .02 : TEETER - .3 });
+    if (look) { flash(T - STUCK, .14); word("Everyone else is still back there", 800, 850, 104, T, STUCK + .06, C); } else flash(T - TEETER + .45, .14);
+    word("Nobody move", 800, 150, 100, T, TEETER + .15, { to: PHEW - .1 }); word("Phew", 800, 150, 100, T, PHEW, { to: PHEW + 1.1, slam: 1.05 }); word("Oh no", 800, 178, 150, T, SMASH + .5);
+    flash(t, .4); flash(u, .34); if (T > 16.95) dim(ease((T - 16.95) / .4));
+  }
+  if (won) return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; if (T < LAND) arrive(T); else back(T); };
 
   const SLUMBER = 13.66, RULE = at(30.4), CENTURY = 11.62;
   return (T) => {

@@ -184,6 +184,7 @@ export default async function play(root, game) {
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [home.length ? `Home in ${round} rounds.` : `You got as far as ${STOPS[me.stop]}, ${togo(HOME - me.stop)}.`] : [home.length ? `${who} got home in ${round} rounds.` : won.length ? `${who} got as far as ${STOPS[best]}.` : "Nobody got out of 2560 BC."],
+    end: { winners: won, title: home.length || !won.length ? "" : `${solo ? "You" : who} got closest to home` },
     onAgain: () => play(root, game),
   });
 }
