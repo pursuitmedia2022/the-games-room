@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 name, scale, spp, d = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; reset(); EXPO = 0
 WIDE = name.endswith("-bleed"); g = name.replace("-bleed", "").replace("-", "_")
-PHONE = {"pw": (95, 8.6), "pl": (225, 4.05)}.get(name.split("-p")[-1] and "p"+name.split("-p")[-1]) if "-p" in name else None
+PHONE = {"pw": (62, 9.4), "pl": (170, 4.2)}.get(name.split("-p")[-1] and "p"+name.split("-p")[-1]) if "-p" in name else None
 if PHONE: g = g.rsplit("_", 1)[0]
 exec(open(f"{HD}/s_{g}.py").read())
 P["w"] = P.get("w", (0, 0, 10)); [P.setdefault(f"s{i}", (x, 0, 4.6)) for i, x in enumerate(SEATS)]

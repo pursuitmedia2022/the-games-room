@@ -1,9 +1,9 @@
 // what each game's end page says, and its fonts and colours
 const S = [820, 640, 510, 460, 380, 300, 220, 140], B = (a) => a.map((s, i) => [["Kevin", "Nadia", "Annabelle", "Tom", "Marcus", "Jo", "Kevin", "Priya", "Christopher", "Dot"][i], s]);
-const top = { caps: { 0: "cw" }, capY: 698 };
+const top = { caps: { 0: "cw" }, capY: 702 };
 module.exports = {
   outrank: { ...top, title: "Long live Kevin!", scores: S, board: B([820, 790, 640, 610, 510, 460, 440, 410, 380, 300]), capY: 693, size: [145, 77], css: "--f:Grenze,serif;--panel:rgba(74,12,30,.9)" },
-  broadside: { ...top, title: "Kevin keeps the treasure", scores: [1240, 860, 720, 610, 540, 420, 310, 180], board: B([1240, 1190, 1020, 980, 860, 720, 700, 640, 540, 420]), size: [167, 81], css: "--f:'IM Fell English SC',serif;--panel:rgba(62,30,12,.9)" },
+  broadside: { ...top, title: "Kevin keeps the treasure", scores: [1240, 860, 720, 610, 540, 420, 310, 180], board: B([1240, 1190, 1020, 980, 860, 720, 700, 640, 540, 420]), size: [167, 81], css: "--f:'IM Fell English SC',serif;--panel:rgba(62,30,12,.9)", more: "body.ingame[data-felt][data-felt]{background:radial-gradient(75% 90% at 45% 45%,#6a3118,#3c190c 70%,#260f07) fixed !important}" },
   spectrum: { ...top, title: "Kevin struck gold", scores: [46, 39, 35, 31, 26, 22, 17, 9], board: B([46, 44, 39, 37, 35, 31, 30, 28, 26, 22]), size: [167, 81], css: "--f:'Montserrat Black',sans-serif;--panel:rgba(24,34,84,.94)" },
   "one-take": { ...top, title: "And the winner is Kevin", scores: [6420, 4880, 4210, 3650, 2990, 2140, 1380, 760], board: B([6420, 6100, 5540, 4880, 4210, 3990, 3650, 3120, 2990, 2140]), size: [167, 81], css: "--f:Righteous,sans-serif;--panel:rgba(30,16,78,.92);--gold:#ffc94f" },
   "last-million": { ...top, title: "Kevin walks away rich", scores: [312500, 180000, 96000, 64000, 32000, 0, 0, 0], unit: ["$"], board: B([1000000, 640000, 500000, 312500, 250000, 180000, 166000, 125000, 96000, 64000]), size: [167, 81], css: "--f:'Big Shoulders Display',sans-serif;--panel:rgba(16,44,40,.93)" },

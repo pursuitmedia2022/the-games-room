@@ -5,6 +5,7 @@ import sys, os; HD = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = 
 from rooms import *; from math import sin, cos, pi, hypot
 CX, SP = 580, 2.96                    # screen x of the middle; gap between the seven runners-up
 SEATS = [(i-3)*SP for i in range(7)]  # 2nd to 8th, left to right
+E = 11.5  # Kevin 2026-12-25: "self contained sets on the screen not going all the way to the edges": a set is 2 x E wide, with nothing round it
 P, FRONT = {}, []                     # marks for the page; things that stand in front of the chips
 def front(fn, *a, **k): o = new(fn, *a, **k); FRONT.extend(o); return o
 def cam(D=46, h=13.5, zc=8.2, W=1600, H=900, cx=CX, k=44):
@@ -84,7 +85,7 @@ def cashpile(x, y, z, rows=((4, 3), (3, 3), (2, 2), (1, 1)), s=1, seed=1, j=.2):
             for q in range(b): cash((x+((i-(a-1)/2)*1.56+r.uniform(-j, j))*s, y+((q-(b-1)/2)*.72+r.uniform(-j, j)*.4)*s, z+(.13+k*.25)*s), r.uniform(-j, j), s=s)
 def out(name, scale, spp, d, W=1600, H=900, expo=0):
     """<name>.png with everything, and <name>-front.png with only what stands in front of the chips (lit by the whole scene)"""
-    S = bpy.context.scene; render(f"{d}/{name}.png", W, H, scale, spp, expo, pts=P)
+    S = bpy.context.scene; S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; render(f"{d}/{name}.png", W, H, scale, spp, expo, pts=P)
     if FRONT:
         keep = set(FRONT)
         for o in bpy.data.objects: o.visible_camera = o in keep or (o.parent in keep)

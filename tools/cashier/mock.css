@@ -17,4 +17,7 @@
 .cx-foot { position: absolute; left: 580px; bottom: 58px; translate: -50% 0; display: flex; gap: 20px; align-items: center; }
 .cx-foot span { display: grid; place-items: center; height: 52px; border-radius: 40px; background: var(--panel); border: 2px solid var(--gold); color: var(--gold); box-sizing: border-box; }
 .cx-foot .cx-again { width: 52px; background: var(--gold); color: #2a1a10; } .cx-again svg { width: 28px; } .cx-foot .cx-all { padding: 0 34px; font: 800 17px/1 "Open Sans"; }
-.felt-deco, .marquee, .grail, .ladder { display: none !important; }
+.nr-bot, .rail, .felt-deco, .marquee, .grail, .ladder { display: none !important; }
+
+.cx-bg { filter: drop-shadow(0 16px 18px rgba(0,0,0,.42)); }
+.cx-bg ~ .cx-bg { filter: none; }

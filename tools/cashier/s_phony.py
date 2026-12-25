@@ -1,12 +1,12 @@
 # The masks are off: the winner's portrait hangs in the ballroom, the others get the small frames
 G = GOLD(); G2 = M("#c98a34", .3, metal=1); VEL = M("#22348c", .85, noise=.12, nscale=3)
 sky([(0, "#3a4a9c"), (1, "#141d55")], .7); F = 6.1; Y = 9
-m = M("#24368f", .7, noise=.1, nscale=1.5); [cyl((-17+i*.62, Y+2+(i % 2)*.22+.12*sin(i*1.7), F), (-17+i*.62, Y+2+(i % 2)*.22+.12*sin(i*1.7), 24), .42, m, n=18) for i in range(100)]
-box(-40, 60, 1.2, 14, F-.3, F, texmat(paper("#e8dfc8", "#1a2768", "diamond", 4), .14), 0, 5)
+m = M("#24368f", .7, noise=.1, nscale=1.5); [cyl((-E+.5+i*.62, Y+2+(i % 2)*.22+.12*sin(i*1.7), F), (-E+.5+i*.62, Y+2+(i % 2)*.22+.12*sin(i*1.7), 15.4), .42, m, n=18) for i in range(36)]; box(-E, E, Y+1.5, Y+2.6, 15.2, 15.7, G, .08); [cyl((q*(E-.1), Y+1.7, F), (q*(E-.1), Y+1.7, 15.9), .24, G) for q in (-1, 1)]; [ball((q*(E-.1), Y+1.7, 16.2), .5, G) for q in (-1, 1)]
+box(-E, E, 1.2, 12, F-.3, F, texmat(paper("#e8dfc8", "#1a2768", "diamond", 4), .14), 0, 5)
 def swag(x, w, z):
     for k in range(6): pts = [(x+(t/14-.5)*w, Y+.9-k*.08, z+1.1-k*.34*sin(pi*t/14)-1.5*sin(pi*t/14)*(k/6)) for t in range(15)]; [cyl(pts[t], pts[t+1], .32, m, n=12) for t in range(14)]
     pts = [(x+(t/20-.5)*w, Y+.45, z+.75-3.15*sin(pi*t/20)*.95) for t in range(21)]; [cyl(pts[t], pts[t+1], .07, G, n=10) for t in range(20)]
-[swag(-11.6+i*7.7, 7.9, 16.6) for i in range(-1, 7)]
+[swag(-7.55+i*7.55, 7.7, 14.3) for i in range(3)]
 def scroll(x, z, sx, sz, y, s=1):
     for r, a, b in ((.62, 0, 1.6*pi), (.36, .4*pi, 2.2*pi)): pts = [(x+sx*(r*cos(a+(b-a)*t/18)*(1-.4*t/18)+(.2 if r > .5 else -.35))*s, y, z+sz*(r*sin(a+(b-a)*t/18)*(1-.4*t/18)+(.2 if r > .5 else -.35))*s) for t in range(19)]; [cyl(pts[t], pts[t+1], .115*s, G, n=10) for t in range(18)]
     ball((x, y-.05, z), .3*s, G); 
@@ -29,12 +29,12 @@ def candle(x, y):
     cyl((x, y, F), (x, y, F+5.6), .09, G); cyl((x, y, F), (x, y, F+.2), .55, G, .4)
     for i in (-1, 0, 1): z = F+5.6+(i == 0)*.3; cyl((x, y, z-.6), (x+i*.66, y, z), .05, G, n=10); cyl((x+i*.66, y, z), (x+i*.66, y, z+.1), .2, G); cyl((x+i*.66, y, z+.1), (x+i*.66, y, z+.75), .1, M("#f7eed8", .6, emit=.3)); ball((x+i*.66, y, z+.95), .09, M("#ffb24a", .5, emit=20), (1, 1, 2), 12)
     light("POINT", (x, y-.6, F+7), (0, 0, 0), 240, "#ffb060", .3)
-[candle(x, 6.6) for x in (-10.2, 10.2, 16.2, 21)]
-for i, (x, y, s, a) in enumerate(((-9.6, 2.4, 2.2, .2), (-4.5, 2.3, 2.1, -.25), (-2.0, 2.0, 1.9, .12), (2.1, 2.0, 1.9, -.1), (4.6, 2.3, 2.1, .3), (9.4, 2.3, 2.2, -.2), (13.4, 3, 2.4, .1))): sprite(f"brand/phony/mask-{i+1}.webp", (x, y, F+.62*s/1.9), s, (pi/2-.35, a, 0))
-r = random.Random(5); [cyl((x, y, F+.01), (x, y, F+.03), .11, M(r.choice(("#f6dc9c", "#dcae5c", "#fff6dc", "#8fa8ff")), .4, metal=.4), n=6) for x, y in [(r.uniform(-11, 14), r.uniform(1.5, 4)) for _ in range(170)]]
+[candle(x, 6.6) for x in (-9.9, 9.9)]
+for i, (x, y, s, a) in enumerate(((-9.6, 2.4, 2.2, .2), (-4.5, 2.3, 2.1, -.25), (-2.0, 2.0, 1.9, .12), (2.1, 2.0, 1.9, -.1), (4.6, 2.3, 2.1, .3), (9.4, 2.3, 2.2, -.2))): sprite(f"brand/phony/mask-{i+1}.webp", (x, y, F+.62*s/1.9), s, (pi/2-.35, a, 0))
+r = random.Random(5); [cyl((x, y, F+.01), (x, y, F+.03), .11, M(r.choice(("#f6dc9c", "#dcae5c", "#fff6dc", "#8fa8ff")), .4, metal=.4), n=6) for x, y in [(r.uniform(-11, 11), r.uniform(1.5, 4)) for _ in range(170)]]
 # the little portraits
-box(-40, 60, -.35, 1.5, F-.32, F+.02, M("#f0e8d4", .25, coat=.5), .05); box(-40, 60, -.42, -.34, F-.28, F-.08, G, .01); box(-40, 60, .3, .6, -4, F, M("#16225e", .7, noise=.15, nscale=.8), 0); box(-40, 60, .1, .3, 0, .5, G2, .03)
-for i in range(13): x = SEATS[0]+i*SP; curve([[(x-1.4, 1.05), (x+1.4, 1.05), (x+1.4, 5.62), (x-1.4, 5.62)], [(x-1.34, 1.11), (x+1.34, 1.11), (x+1.34, 5.56), (x-1.34, 5.56)]], .05, G2, (0, .26, 0), .015)
+box(-E-.15, E+.15, -.35, 1.5, F-.32, F+.02, M("#f0e8d4", .25, coat=.5), .05); box(-E-.15, E+.15, -.42, -.34, F-.28, F-.08, G, .01); box(-E, E, .3, 1.4, .95, F, M("#16225e", .7, noise=.15, nscale=.8), 0); box(-E-.1, E+.1, .1, 1.4, .8, 1.0, G2, .03)
+for i in range(7): x = SEATS[0]+i*SP; curve([[(x-1.4, 1.05), (x+1.4, 1.05), (x+1.4, 5.62), (x-1.4, 5.62)], [(x-1.34, 1.11), (x+1.34, 1.11), (x+1.34, 5.56), (x-1.34, 5.56)]], .05, G2, (0, .26, 0), .015)
 for i, x in enumerate(SEATS):
     o = lathe([(1.04, 0), (1.08, .16), (1.2, .2), (1.3, .1), (1.32, 0)], G, 72); o.rotation_euler = (pi/2, 0, 0); o.location = (x, .24, 4.25); o = lathe([(1.0, 0), (1.02, .1), (1.06, .1)], G2, 72); o.rotation_euler = (pi/2, 0, 0); o.location = (x, .24, 4.25)
     cyl((x, .22, 4.25), (x, .3, 4.25), 1.05, M(("#7a2348", "#2f5f6a", "#5a3a86", "#7a4a1c", "#26614a", "#8a3030", "#35508c")[i], .8, noise=.3, nscale=1), n=64); ball((x, .05, 5.5), .13, G); [ball((x+q*.2, .08, 5.42), .1, G) for q in (-1, 1)]; P[f"s{i}"] = (x, .1, 4.2); P[f"c{i}"] = (x, 0, 2.55)
