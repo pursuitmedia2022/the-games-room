@@ -22,6 +22,11 @@ if __name__ == "__main__" and sys.argv[1:] == ["game"]:
     for name, x in (("liveateight", t), ("houseband", np.load(O + "raw/loop-B.npy").astype("f8"))):
         for ext, enc in (("ogg", ("-c:a", "libvorbis", "-q:a", "4")), ("m4a", ("-c:a", "aac", "-b:a", "128k"))): wr(x, f"{os.path.dirname(os.path.abspath(__file__))}/../../site/audio/n-{name}.{ext}", enc)
         print(name, "%.5f" % (len(x) / SR))
+elif __name__ == "__main__" and sys.argv[1:] == ["film"]:  # the intro film's cut (site/js/lib/laefilm.js): six bars, 9.6 s, of the opening band music taken out just before the beat
+    t = trim(rd(THEME[0])); t[-6000:] *= np.linspace(1, 0, 6000)[:, None]; a, b, n = int(6.27 * SR), int(15.87 * SR), 530; r = np.linspace(0, np.pi / 2, n)[:, None]
+    x = np.concatenate([t[:a - n], t[a - n:a] * np.cos(r) + t[b - n:b] * np.sin(r), t[b:]])
+    for ext, enc in (("ogg", ("-c:a", "libvorbis", "-q:a", "4")), ("m4a", ("-c:a", "aac", "-b:a", "128k"))): wr(x, f"{os.path.dirname(os.path.abspath(__file__))}/../../site/audio/n-liveateightcut.{ext}", enc)
+    print("liveateightcut", "%.5f" % (len(x) / SR))
 elif __name__ == "__main__":
     for l, g in zip("ABCD", THEME):
         x = trim(rd(g))
