@@ -15,7 +15,9 @@ import { railOn } from "../../lib/rail.js";
 import { fiveStage, handName, saloonReady } from "../../lib/fivestage.js";
 import { preloadDice } from "../../lib/rolldice.js";
 import { play as sound } from "../../lib/fx.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -38,13 +40,15 @@ export const CATS = [
 const topSum = (card) => CATS.filter((c) => c.top).reduce((t, c) => t + (card[c.id] || 0), 0);
 export const total = (card) => Object.values(card).reduce((a, b) => a + b, 0) + (topSum(card) >= 63 ? 35 : 0);
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("dice"); // the lobby keeps its usual look (Kevin 2026-12-25)
   preloadDice();
   const loading = saloonReady();
-  const ui = shell(root, game);
-  themeSong("priceonmysoul", "uprightpiano");
+  const ui = shell(root, game), film = !filmShown;
+  if (film) TACHE_FILM.load(); else themeSong("priceonmysoul", "uprightpiano"); // the film is about to sing the song
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus.", "Your score is the bounty on your wanted poster. The most wanted wins."],
   });
@@ -52,8 +56,12 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("saloon");
-  musicStart("uprightpiano");
   const players = gamePlayers();
+  if (film && !saved) { // a saved game carries straight on
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has robbed the Sheriff!");
+    await playFilm(TACHE_FILM, players); if (!life.alive) return;
+  } else { musicStop(); TACHE_FILM.load(); }
+  musicStart("uprightpiano");
   const party = isParty(players);
   players.forEach((p) => { p.card = {}; p.score = 0; });
   let dice = [1, 2, 3, 4, 5], held = [false, false, false, false, false], rolls = 0, cur = null, rolled = new Set();
@@ -202,5 +210,7 @@ export default async function play(root, game) {
   acts.replaceChildren();
   if (tv && !party) await new Promise((r) => { tv.button("Final scores", "", r).focus({ preventScroll: true }); window.addEventListener("gamesroom:leave", r, { once: true }); });
   else await nextOrAuto(acts, players, "Final scores", 4000);
+  const top = Math.max(...players.map((p) => p.score));
+  if (top) { if (party) phoneWait("Eyes on the TV!"); await playFilm(rideFilm(players.filter((p) => p.score === top), top), players); if (!life.alive) return; } // the most wanted ride off
   finish(ui.body, game, players, { meter: players.length > 1 ? null : { label: "Top bonus", value: topSum(players[0].card), of: 63, won: "+35" }, onAgain: () => play(root, game) });
 }
