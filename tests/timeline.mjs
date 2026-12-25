@@ -17,6 +17,9 @@ const fast = (ctx) => ctx.addInitScript((k) => {
   Element.prototype.animate = function (f, o) { const a = an.call(this, f, o); a.playbackRate = k; return a; };
 }, K);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+/** The homecoming film, if it is on: let it land in the museum, then skip it (this page's timers run fast, so it can't be watched to the end here). */
+let homecomings = 0;
+const homecoming = async (p, name) => { if (!await p.locator(".film:not(.out) .film-skip").count()) return; homecomings++; await shot(p, `${name}-homecoming`, 6500); await p.keyboard.press("Escape"); await p.waitForTimeout(600); };
 /** Press Start, and skip the intro film. */
 const begin = async (p) => { await p.locator(".lobby-start").click(); await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await p.keyboard.press("Escape"); }; // by key: seven films at once are too much for a test machine to click through
 const taken = new Set();
@@ -40,11 +43,11 @@ async function solo(name, gots, want) {
       if (got !== null) { const o = orderFor(s.items, got); await p.waitForTimeout(200); if (round === 2) await p.locator(".tl-tile").nth(o[0]).click(), await p.keyboard.press("abcd"[o[1]]), await p.keyboard.press(String(o[2] + 1)); else { await p.locator(".tl-tile").nth(o[1]).click(); await p.locator(".tl-tile").nth(o[1]).click(); for (const i of o.slice(0, 3)) await p.locator(".tl-tile").nth(i).click(); }
         await shot(p, `${name}-question${round}`, 200); await p.locator(".tl-lever").click(); }
     } else if (s.sorted.length && !seen) { seen = true; check(s.sorted.every(([y, e], i) => (YEAR.get(e) > 0 && YEAR.get(e) < 1000 ? `AD ${YEAR.get(e)}` : fmtYear(YEAR.get(e))) === y && (!i || YEAR.get(s.sorted[i - 1][1]) < YEAR.get(e))), `${name}: wrong order ${JSON.stringify(s.sorted)}`); await shot(p, `${name}-order${round}`, 500); await p.keyboard.press("Enter"); }
-    else if (s.final) await shot(p, `${name}-final`, 1500);
+    else if (s.final) { await shot(p, `${name}-final`, 1500); await homecoming(p, name); }
     else if (s.said) { if (round && !s.big.includes("going home")) await shot(p, `${name}-news${round}`, 700); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
+  check((await state(p)).over, `${name} did not finish`); check(want !== 12 || homecomings > 0, `${name}: no homecoming film`); await shot(p, `${name}-result`, 900);
   const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (12 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
   console.log(`${name}: ${round} rounds, ${STOPS[at]}, ${score}`); await ctx.close();
 }
@@ -79,7 +82,7 @@ async function group() {
     if (t.sorted.length && !settled) await shot(tv, `${T}order${round}`, 800);
     if (t.said && round && !settled && t.big.includes("going home")) { settled = true; await shot(tv, `${T}leaving`, 200); }
     if (t.said && round && !settled) { if (round < 3) await shot(tv, `${T}flying${round}`, 250); await tv.waitForTimeout(1500); settled = true; await shot(tv, `${T}news${round}`); if (round === 1) for (const i of [0, 2, 6]) if (phones[i]) await shot(phones[i], `phone-res${i}`); }
-    if (t.final) { await shot(tv, `${T}final`, 1300); for (const [i, ph] of phones.entries()) { const b = await ph.locator(".tl-page .tl-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b); if (i < 3) await shot(ph, `phone-end${i}`); } }
+    if (t.final) { await shot(tv, `${T}final`, 1300); for (const [i, ph] of phones.entries()) { const b = await ph.locator(".tl-page .tl-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b); if (i < 3) await shot(ph, `phone-end${i}`); } await homecoming(tv, T); }
     else if (t.said && settled) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
