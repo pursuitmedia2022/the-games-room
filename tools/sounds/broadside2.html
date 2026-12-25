@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Broadside: mumbling captains</title>
+<meta name="claude:search" content="Three mumble voices for the captains in the Broadside sea battle game, each heard while the captain's words come up on a sea chart, with play and pick buttons. Also a sound board or listening page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Marcellus&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wood:#2b140b;--deep:#1c0c06;--gold:#f0d08c;--ink:#fff6e4;--dim:#e3cdb0;--red:#c0362c;--fell:"IM Fell English",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--wood);color:var(--ink);font:16px/1.5 "Open Sans",Arial,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:28px 20px 48px}
+h1{font:400 clamp(34px,5vw,50px)/1.05 var(--fell);margin:0 0 8px}h2{font:400 34px/1.1 var(--fell);margin:52px 0 6px}
+p{margin:0;max-width:68ch;color:var(--dim)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:18px 0;border-top:1px solid #f0d08c40}
+.row:first-child{border:0}
+.play{width:60px;height:60px;border-radius:50%;border:0;background:var(--gold);color:#2c1a08;display:grid;place-items:center}
+.play::before{content:"";border:11px solid transparent;border-left:18px solid;border-right:0;margin-left:5px}
+.play.on::before{border:0;width:18px;height:20px;border-left:6px solid;border-right:6px solid;margin:0}.play.wait{opacity:.55}
+h3{margin:0;font:700 19px/1.3 "Open Sans",sans-serif}.row p{font-size:15px}
+.bar{height:6px;border-radius:3px;background:#ffffff26;margin-top:10px;cursor:pointer;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+details{font-size:15px;color:var(--dim)}summary{cursor:pointer;padding:8px 0;color:var(--gold)}details div{white-space:pre-line;font:400 18px/1.4 var(--fell);color:var(--ink)}
+.pick{border:1px solid #f0d08c99;border-radius:99px;background:none;padding:0 18px;white-space:nowrap}
+.pick[aria-pressed=true]{background:#fff;color:#2c1a08;border-color:#fff;font-weight:700}
+.none{margin-top:6px}
+#stage{position:relative;margin-top:18px;aspect-ratio:16/8.6;max-height:62vh;width:100%;border-radius:10px;overflow:hidden;background:url(map.jpg) center/cover;container-type:size}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120601d9 0,#12060166 50%,#120601d9)}
+#stage canvas{position:absolute;z-index:1;bottom:0;height:92cqh}
+#stage .say{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:50cqw}
+.say p{font:400 clamp(20px,4.4cqw,50px)/1.15 var(--fell);color:#fff3da;text-shadow:0 3px 14px #000c,0 1px 3px #000b;text-wrap:balance;max-width:none}
+.say small{display:block;margin-top:12px;font-size:clamp(14px,1.7cqw,19px);font-weight:700;color:#ffdf98}
+.say span{opacity:0}.say span.in{opacity:1;transition:opacity .16s}
+.p canvas{left:0}.p .say{left:46cqw}.n canvas{right:0}.n .say{left:5cqw}.n .say p{font-family:Marcellus,serif}
+.x canvas{display:none}#stage.x .say{left:20cqw;width:60cqw;text-align:center}
+.x .flag{position:absolute;z-index:2;left:50%;top:10%;translate:-50%;width:84px;height:56px;border-radius:4px}
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.caps button{border:0;border-radius:10px;background:var(--gold);color:#2c1a08;font-weight:700;padding:8px}.caps button.on{box-shadow:0 0 0 3px #fff}
+.t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:10px 22px;align-items:center;padding:18px 0;border-top:1px solid #f0d08c40}.t p{font-size:15px}
+.tog{display:flex;gap:12px;align-items:center;margin:14px 0 8px;min-height:44px;cursor:pointer}.tog input{width:24px;height:24px;accent-color:var(--gold)}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--deep);border-top:1px solid #f0d08c66}
+.foot div{max-width:1160px;margin:auto;padding:10px 20px;display:flex;gap:16px;align-items:center}.foot span{flex:1;font-size:15px;line-height:1.35}
+.copy{border:0;border-radius:99px;background:var(--red);font-weight:700;padding:0 24px;flex:none}
+@media(max-width:760px){.x .flag{top:5%;width:48px;height:32px}#stage.x .say{top:56%}.t{grid-template-columns:1fr}.t .pick{justify-self:start}.caps button{font-size:14px;padding:6px 2px}.row{grid-template-columns:60px minmax(0,1fr)}.row .pick{grid-column:2;justify-self:start;margin-top:6px}#stage{aspect-ratio:4/3}#stage canvas{height:66cqh}#stage.p .say,#stage.n .say{top:5%;transform:none;left:40cqw;width:57cqw}#stage.n .say{left:4cqw}h2{margin-top:40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.say span.in{transition:none}}
+</style></head><body><main>
+<h1>Broadside: mumbling captains</h1>
+<p>Three mumblier versions of the nonsense talk. Press a captain and watch the words, then pick one and copy it into the thread. A is the one built into the game for now.</p>
+<div id="stage" class="p"><canvas></canvas><div class="say"><p></p><small></small></div></div>
+<label class="tog" for="under"><input type="checkbox" id="under">Play the Battle stations music underneath</label>
+<div id="talk"></div>
+</main><div class="foot"><div><span id="said" role="status"></span><button class="copy" id="copy">Copy my pick</button></div></div>
+<script>{
+const TALK=[["new","Under the breath","New recordings: the same voices, slurring and mumbling with their lips barely moving."],["softold","Hand over the mouth","The nonsense talk you heard before, muffled so the words blur together."],["softnew","Deep mumble","The new recordings, muffled as well. The most mumbly of the three."]];
+const CAPS=[["pirate","Pirate","Captain Dregs","p",1.4],["british","British","General Wigglesworth","n",1.85],["french","French","The French captain","x f",1.65],["dutch","Dutch","The Dutch captain","x d",1.5]];
+const LINES={pirate:["Nice wig, General. Did it put up much of a fight?","That was a practice splash. The real splash is next.","Oh, you’ve sprung a leak. Several, actually.","Me parrot aimed that one. We’ll be having words. He knows nine."],
+british:["This wig cost more than your ship, sir. And it floats better.","Direct hit! Fetch me a biscuit.","You’ve singed a curl. This means war. More war.","Pathetic. My poodle has better aim, and he’s in the kitchen."],
+french:["You call this a battle? I have had louder lunches.","I did not miss. The sea was in my way, as usual."],dutch:["Good news! I have brought cheese. Bad news! I have also brought cannons.","Your ship is lower than my country now. Well done!"]};
+const ART={p:{w:698,h:774,fx:344,fy:314,fw:149,fh:152},n:{w:635,h:857,fx:152,fy:497,fw:125,fh:130}};
+const $=i=>document.getElementById(i),L="ABCDE",au=new Audio(),U={},W={};let on=null,P={};
+try{P=JSON.parse(localStorage.getItem("bsmum"))||{}}catch{}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const get=k=>W[k]||=fetch(`r-${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{W[k]=null;throw e});
+const url=async k=>U[k]||=URL.createObjectURL(new Blob([bytes((await get(k)).mp3)],{type:"audio/mpeg"}));
+const pick=(g,v,t)=>`<button class="pick" data-g="${g}" data-v="${v}">${t}</button>`;
+const songs=(g,a)=>$(g).innerHTML=a.map(([n,d,w],i)=>`<div class="row"><button class="play" data-s="${g}-${L[i]}" aria-label="Play ${n}"></button><div><h3>${L[i]}. ${n}</h3><p>${d}</p><div class="bar" data-b="${g}-${L[i]}"><i></i></div>${w?`<details><summary>Read the words</summary><div>${w}</div></details>`:""}</div>${pick(g,L[i],"Pick "+L[i])}</div>`).join("")+`<div class="none">${pick(g,"none","None of these")}</div>`;
+$("talk").innerHTML=TALK.map(([k,n,d],i)=>`<div class="t"><div><h3>${L[i]}. ${n}</h3><p>${d}</p></div><div class="caps">${CAPS.map(c=>`<button data-t="${k}" data-c="${c[0]}" aria-label="${n}, ${c[1]}">${c[1]}</button>`).join("")}</div>${pick("talk",L[i],"Pick "+L[i])}</div>`).join("")+`<div class="none">${pick("talk","none","None of these")}</div>`;
+const NAMES={talk:["Mumble",TALK.map(t=>[t[1]])]};
+const word=g=>{const v=P[g];return !v?"not picked":v==="none"?"none of these":v+" "+NAMES[g][1][L.indexOf(v)][0]};
+const text=()=>"Broadside "+Object.keys(NAMES).map(g=>`${NAMES[g][0]}: ${word(g)}`).join("; ");
+const paint=()=>{document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",P[b.dataset.g]===b.dataset.v));const n=Object.keys(NAMES).filter(g=>P[g]).length;$("said").textContent=n?"Picked. Copy it and paste it into the thread.":"Nothing picked yet"};
+const stop=()=>{on?.classList.remove("on","wait");on=null;au.pause()};au.onended=stop;
+au.ontimeupdate=()=>{if(on)document.querySelector(`[data-b="${on.dataset.s}"] i`).style.width=100*au.currentTime/(au.duration||1)+"%"};
+async function song(b,at){const k=b.dataset.s;if(on===b&&at==null)return stop();if(on!==b){stop();hush();on=b;b.classList.add("wait")}
+ try{const u=await url(k);if(on!==b)return;if(au.dataset.k!==k){au.src=u;au.dataset.k=k}if(at!=null){if(!au.duration)await new Promise(r=>au.addEventListener("loadedmetadata",r,{once:true}));au.currentTime=at*au.duration}await au.play();b.classList.remove("wait");b.classList.add("on")}catch{if(on===b){stop();$("said").textContent="That one didn't load. Press play again."}}}
+/* the captains */
+let ac,bufs={},live=[],bed=null,mouth=0,no=0,deck={};const cv=document.querySelector("#stage canvas"),g=cv.getContext("2d"),img={};
+for(const s of["p","n"]){img[s]=new Image();img[s].src=`cut-${s}.png`;img[s+"f"]=new Image();img[s+"f"].src=`face-${s}.png`}
+const face=(s,m)=>{const F=ART[s];if(cv.width!==F.w||cv.height!==F.h){cv.width=F.w;cv.height=F.h}g.clearRect(0,0,F.w,F.h);if(img[s].complete)g.drawImage(img[s],0,0,F.w,F.h);const f=img[s+"f"];if(f.complete&&f.naturalWidth){g.clearRect(F.fx,F.fy,F.fw,F.fh);g.drawImage(f,m*F.fw,0,F.fw,F.fh,F.fx,F.fy,F.fw,F.fh)}};
+const show=(c,s)=>{const st=$("stage");st.className=c[3];st.querySelector(".flag")?.remove();if(c[3][0]==="x"){const v=c[3]==="x f",f=document.createElement("div");f.className="flag";f.style.background=v?"linear-gradient(90deg,#22408c 33.3%,#fff 0 66.6%,#d2303a 0)":"linear-gradient(#b3272f 33.3%,#fff 0 66.6%,#27468f 0)";st.append(f)}else face(c[3],0);
+ st.querySelector(".say p").replaceChildren(...s.split(" ").map(w=>{const e=document.createElement("span");e.textContent=w+" ";return e}));st.querySelector(".say small").textContent=c[2]};
+const hush=()=>{no++;clearInterval(mouth);for(const x of live)try{x.stop()}catch{}live=[];if(bed){const b=bed;bed=null;b.g.gain.setTargetAtTime(0,ac.currentTime,.15);b.n.stop(ac.currentTime+1)}document.querySelectorAll(".caps .on").forEach(b=>b.classList.remove("on"))};
+async function buf(k,mp3){return bufs[k]||=await ac.decodeAudioData(bytes(mp3).buffer)}
+async function speak(b){const k=b.dataset.t,c=CAPS.find(x=>x[0]===b.dataset.c);ac||=new AudioContext();ac.resume();stop();
+ const keep=bed;bed=null;hush();bed=keep;const me=++no;b.classList.add("on");
+ try{const D=(await get("talk"))[(k==="tiny"?"nonsense":k)+"-"+c[0]],B=await buf((k==="tiny"?"nonsense":k)+c[0],D.mp3);
+  const want=$("under").checked,bk="back-C";if(bed&&(!want||bed.k!==bk)){bed.n.stop();bed=null}
+  if(want&&!bed){const M=await buf(bk,(await get(bk)).mp3);if(me!==no)return;const n=ac.createBufferSource(),q=ac.createGain();n.buffer=M;n.loop=true;q.gain.value=.3;n.connect(q).connect(ac.destination);n.start();bed={n,g:q,k:bk}}
+  if(me!==no)return;
+  const d=deck[c[0]]?.length?deck[c[0]]:deck[c[0]]=[...LINES[c[0]]],s=d.shift(),n=s.split(" ").length,ms=Math.min(2600,260+n*190);show(c,s);
+  const t0=ac.currentTime+.12,end=t0+ms/1000,out=ac.createGain();out.connect(ac.destination);out.gain.value=.95;
+  const src=(at,rate,when,dur,v)=>{const q=ac.createBufferSource(),h=ac.createGain();q.buffer=B;q.playbackRate.value=rate;h.gain.setValueAtTime(0,when);h.gain.linearRampToValueAtTime(v,when+.008);h.gain.setValueAtTime(v,Math.max(when+.01,when+dur-.05));h.gain.linearRampToValueAtTime(0,when+dur);q.connect(h).connect(out);q.start(when,at);q.stop(when+dur+.01);live.push(q)};
+  if(k==="tiny"){let last=-1;for(let t=t0;t<end-.05;t+=.098){let i;do i=Math.floor(Math.random()*D.syl.length);while(i===last&&D.syl.length>1);last=i;src(Math.max(0,D.syl[i]-.055),c[4]*(.93+Math.random()*.16),t,.09,1.1)}}
+  else{const ok=D.at.filter(a=>a+ms/1000<=D.len);src(ok.length?ok[Math.floor(Math.random()*ok.length)]:0,.97+Math.random()*.06,t0,Math.min(ms/1000,D.len),1)}
+  const w=[...document.querySelectorAll(".say p span")],start=performance.now()+120;w.forEach((e,i)=>setTimeout(()=>e.classList.add("in"),120+i*ms/n));
+  mouth=setInterval(()=>{const t=performance.now()-start;if(t>ms){clearInterval(mouth);if(c[3].length===1)face(c[3],0);b.classList.remove("on");return}if(c[3].length===1&&t>0)face(c[3],[1,2,3,2,0,1,3,1][Math.floor(t/85)%8])},85);
+ }catch(e){console.error(e);if(me===no){hush();$("said").textContent="That one didn't load. Press it again."}}}
+$("under").onchange=()=>{if(!$("under").checked&&bed){const b=bed;bed=null;b.g.gain.setTargetAtTime(0,ac.currentTime,.15);b.n.stop(ac.currentTime+1)}};
+document.addEventListener("click",e=>{const x=e.target.closest("[data-b]");if(x){const r=x.getBoundingClientRect();return song(document.querySelector(`[data-s="${x.dataset.b}"]`),(e.clientX-r.left)/r.width)}
+ const b=e.target.closest("button");if(!b)return;if(b.dataset.s)return song(b);if(b.dataset.t)return speak(b);
+ if(b.dataset.g){P[b.dataset.g]=P[b.dataset.g]===b.dataset.v?undefined:b.dataset.v;try{localStorage.setItem("bsmum",JSON.stringify(P))}catch{}paint()}
+ if(b.id==="copy")navigator.clipboard.writeText(text()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy my pick",1600)}).catch(()=>{$("said").textContent=text()})});
+const first=()=>{if(no)return;show(CAPS[0],LINES.pirate[0]);document.querySelectorAll(".say span").forEach(e=>e.classList.add("in"))};first();for(const k in img)img[k].addEventListener("load",first);
+paint();
+}</script></body></html>

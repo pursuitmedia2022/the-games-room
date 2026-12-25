@@ -4,6 +4,7 @@
 // behind both bars. Only one video ever plays at a time (many TVs can't play two): the map stands still while a captain has the screen.
 import { h, shuffle } from "./util.js";
 import { chipEl } from "./players.js";
+import { mumble } from "./fx.js";
 import { veil } from "./bsfx2.js";
 import { seaMap, tilted, mapPics } from "./bsmap.js";
 import { ART } from "../data/broadsideart.js";
@@ -76,12 +77,12 @@ export function stage() {
   const spoken = (s, ms, from = 0) => { const w = s.split(" "); return w.map((x, i) => h("span", { style: { animationDelay: `${Math.round(from + (i * ms) / w.length)}ms` } }, x + " ")); };
 
   /** Plays a film over the whole screen with words on it. Resolves false straight away if it isn't here yet. */
-  async function film(id, node, ms) {
+  async function film(id, node, ms, onShow) {
     if (!films.has(id) || dead) return false;
     busy = true; hush(); veil(true); stopMap(); el.classList.add("cut"); cutVid.classList.remove("on"); curtain.classList.add("on");
     cutVid.src = films.get(id); cutVid.currentTime = 0;
     const ok = await Promise.race([cutVid.play().then(() => true, () => false), sleep(1500).then(() => cutVid.currentTime > 0)]);
-    if (ok && !dead) { cutVid.classList.add("on"); big.replaceChildren(...[].concat(node || [])); big.classList.add("on"); await hold(ms); }
+    if (ok && !dead) { cutVid.classList.add("on"); big.replaceChildren(...[].concat(node || [])); big.classList.add("on"); onShow?.(); await hold(ms); hum?.(); }
     big.classList.remove("on"); cutVid.classList.remove("on"); curtain.classList.remove("on"); el.classList.remove("cut"); busy = false; veil(false); paint(); await sleep(260);
     big.replaceChildren(); cutVid.pause(); cutVid.removeAttribute("src"); cutVid.load(); startMap();
     return ok;
@@ -90,14 +91,14 @@ export function stage() {
   /** A captain fills the screen: kind = open, sank, lost, win or lose. Falls back to popping up from the corner of the map. */
   async function scene1(kind, side, moment, who) {
     const s = line(side, moment, who), id = `${kind}-${side}`, name = side === "p" ? "Captain Dregs" : "General Wigglesworth";
-    if (await film(["sank", "lost"].includes(kind) ? skyFilm(id) : id, h("div", { class: `b2-said ${side} ${kind}` }, h("p", { style: { fontSize: `${kind === "lose" ? 54 : s.length > 70 ? 52 : s.length > 52 ? 58 : 66}px` } }, spoken(s, 2300, 420)), h("small", {}, name)), 4350)) return;
+    if (await film(["sank", "lost"].includes(kind) ? skyFilm(id) : id, h("div", { class: `b2-said ${side} ${kind}` }, h("p", { style: { fontSize: `${kind === "lose" ? 54 : s.length > 70 ? 52 : s.length > 52 ? 58 : 66}px` } }, spoken(s, 2300, 420)), h("small", {}, name)), 4350, () => { hum = mumble("mum-" + side, 2300, 420); })) return;
     await say(side, moment, who, s);
   }
   /** Ships in action with a headline: kind = bs (a broadside) or sink. */
   const action = (kind, side, title, sub, ms = 4700) => film(skyFilm(`${kind}-${side}`), h("div", { class: `b2-head ${side}` }, h("b", {}, title), sub ? h("small", {}, sub) : null), ms);
 
   /* ---------- a captain popping up from the corner of the map ---------- */
-  let popNo = 0, mouth = 0;
+  let popNo = 0, mouth = 0, hum = null; // hum: stops the captain's mumble
   const cuts = { p: h("img", { alt: "", src: DIR + "cut-p.webp" }), n: h("img", { alt: "", src: DIR + "cut-n.webp" }) }, faces = { p: new Image(), n: new Image() }; faces.p.src = DIR + "face-p.webp"; faces.n.src = DIR + "face-n.webp";
   /** quiet: only a passing remark, so the player can carry on aiming under it. */
   async function say(side, moment, who, s = line(side, moment, who), quiet = false) {
@@ -106,11 +107,11 @@ export function stage() {
     face(0); clearInterval(mouth);
     mouth = setInterval(() => { const t = performance.now() - t0 - 380; face(t > 0 && t < talk ? [1, 2, 3, 2, 0, 1, 3, 1][Math.floor(t / 85) % 8] : 0); if (t > talk) { face(0); clearInterval(mouth); } }, 85);
     pop.className = `b2-pop ${side}${quiet ? " quiet" : ""}`; pop.replaceChildren(h("i"), c, h("div", { class: `b2-said ${side}` }, h("p", { style: { fontSize: `${s.length > 60 ? 38 : 44}px` } }, spoken(s, talk, 330)), h("small", {}, side === "p" ? "Captain Dregs" : "General Wigglesworth")));
-    void pop.offsetWidth; pop.classList.add("on");
+    void pop.offsetWidth; pop.classList.add("on"); hum?.(); hum = mumble("mum-" + side, talk, 330);
     if (quiet) { setTimeout(() => me === popNo && hush(), talk + 3600); return; }
     await hold(talk + 1700 + words * 60); if (me === popNo) { hush(); await sleep(260); }
   }
-  const hush = () => { popNo++; clearInterval(mouth); pop.classList.remove("on"); };
+  const hush = () => { popNo++; clearInterval(mouth); hum?.(); hum = null; pop.classList.remove("on"); };
 
   /* ---------- the players, top left and top right ---------- */
   function capsules(list, live) { // list: [{ p, side, ships }]
@@ -136,7 +137,7 @@ export function stage() {
   }
 
   document.body.append(back); addEventListener("resize", place); mapPics();
-  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
+  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); hum?.(); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
   addEventListener("gamesroom:leave", off, { once: true }); addEventListener("hashchange", off, { once: true });
 
   return {

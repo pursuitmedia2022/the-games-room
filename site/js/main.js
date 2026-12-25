@@ -71,10 +71,17 @@ function menu(kind) {
 // Back on the menu, every phone mirrors the table and the host's phone can pick from it (lib/remote.js, Kevin 2026-12-16).
 // Each view replaces what the room remembers for phones that join later, so nobody lands on a finished game's screen.
 const cardAct = (cards, extra = {}) => ({
-  sel: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)); if (c) c.focus({ preventScroll: true }); },
+  // Kevin 2026-12-25: the TV row slides along with the phone, so the room sees the card being picked even at the far ends.
+  sel: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)); if (c) { c.focus({ preventScroll: true }); centreCard(c); } },
   open: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)) || cards.find((x) => x.classList.contains("sel")); if (c && !c.classList.contains("soon")) c.click(); },
   ...extra,
 });
+function centreCard(c) {
+  const row = c.closest(".deal");
+  if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+  const r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+  row.scrollTo({ left: row.scrollLeft + (b.left + b.width / 2) - (r.left + r.width / 2), behavior: "smooth" });
+}
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
 // Gold badge with a fan of cards and how many games a hub holds.

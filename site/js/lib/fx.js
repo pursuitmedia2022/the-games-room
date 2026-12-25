@@ -3,7 +3,7 @@
 // Final Reel calls fx.right() / fx.wrong() itself.
 import { getPref, setPref, clock } from "./util.js";
 import { RIGHT, WRONG, setEscape } from "./fx-shows.js";
-import { playOn, loopOn, preload } from "./samples.js";
+import { playOn, loopOn, mumbleOn, preload } from "./samples.js";
 
 const PREF = "sound";
 export const soundOn = () => getPref(PREF, "1") !== "0";
@@ -41,6 +41,13 @@ export function play(id, opts) {
   const o = soundOn() && audioOut(); if (!o) return () => {};
   if (ENDINGS.has(id)) endedAt = performance.now();
   return playOn(o.a, o.out, id, opts);
+}
+/** A captain's mumble (ids mum-*) for ms while the words come up, starting delay ms from now. Returns stop(). */
+export function mumble(id, ms, delay) {
+  const o = soundOn() && audioOut(); if (!o) return () => {};
+  const end = mumbleOn(o.a, o.out, id, ms, delay), stop = () => { window.removeEventListener("gamesroom:sound", mute); end(); }, mute = () => { if (!soundOn()) stop(); };
+  window.addEventListener("gamesroom:sound", mute); setTimeout(stop, ms + (delay || 0) + 200);
+  return stop;
 }
 /** Loop a background sound until the returned stop() is called. Also stops when the sound is turned off or the game is left. */
 export function loop(id, opts) {

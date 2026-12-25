@@ -14,7 +14,7 @@ export const VOL = {
   // phones
   tick: .3, press: .5, lockin: .9, swipe: .35, turn: .6, phonewrong: .4,
   // Broadside
-  cannon: 1, incoming: .8, splash: .8, boom: 1, sunk: 1,
+  cannon: 1, incoming: .8, splash: .8, boom: 1, sunk: 1, "mum-p": .6, "mum-n": .6,
   // Motive
   dun: 1, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
   // Wordsmith
@@ -56,6 +56,20 @@ export function playOn(a, out, id, { vol = 1, delay = 0, rate = 1 } = {}) {
     src.connect(g); g.connect(out); src.start(Math.max(at, a.currentTime));
   });
   return () => { dead = true; if (src) { const t = a.currentTime; g.gain.setTargetAtTime(0, t, .05); try { src.stop(t + .3); } catch { /* already over */ } } };
+}
+// A captain's mumble is one long take with many places to start: where each burst of talk begins (seconds), and the length.
+const MUMBLE = { "mum-p": [10.36, 0, 2.913, 3.255, 4.758, 6.811], "mum-n": [9.64, 0, 1.483, 2.425, 2.868, 3.681, 4.413, 4.566, 6.579] };
+/** Mumble for ms while words come up, from a different place each time. delay: ms from now. Returns stop(). */
+export function mumbleOn(a, out, id, ms, delay = 0) {
+  const from = a.currentTime + delay / 1000; let src = null, g = null, dead = false;
+  decoded(a, id).then((b) => {
+    const at = Math.max(from, a.currentTime), end = from + ms / 1000; if (!b || dead || end - at < .3) return;
+    const [len, ...starts] = MUMBLE[id], fit = starts.filter((s) => s + ms / 1000 < len);
+    src = a.createBufferSource(); g = a.createGain(); src.buffer = b; src.playbackRate.value = .97 + Math.random() * .06; src.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(VOL[id], at + .03); g.gain.setValueAtTime(VOL[id], end - .1); g.gain.linearRampToValueAtTime(0, end);
+    src.start(at, fit[Math.floor(Math.random() * fit.length)] || 0); src.stop(end + .05);
+  });
+  return () => { if (dead) return; dead = true; if (src) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .03); try { src.stop(t + .2); } catch { /* already over */ } } };
 }
 /** Loop a background sound, fading in over `fade` seconds. Returns stop(fadeOut). */
 export function loopOn(a, out, id, { vol = 1, fade = .8 } = {}) {
