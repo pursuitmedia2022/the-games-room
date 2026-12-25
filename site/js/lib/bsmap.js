@@ -33,7 +33,7 @@ export function seaMap(project) {
     c.drawImage(P, x, y, w, h, -ax, -ay, w, h); c.restore();
   }
   /** Draws one moment. ships: [{ cells, len, vert, side, wreck, sink, lift }], marks: Map(square -> "h" | "m"), seen: squares the spyglass found, aim: squares being aimed at. */
-  function draw(c, t, { ships = [], marks = new Map(), seen = [], aim = [], cross = true, quiet = new Set() } = {}) {
+  function draw(c, t, { ships = [], marks = new Map(), seen = [], aim = [], cross = true, quiet = new Set(), pins = [] } = {}) {
     const P = mapPics().burn, at = (i) => [i % 10, Math.floor(i / 10)];
     for (const [i, k] of marks) if (k === "h") { const [u, v] = at(i); quad(c, u, v, 1, 1, .02); c.fillStyle = "rgba(196,24,34,.42)"; c.fill(); }
     for (const i of seen) if (!marks.has(i)) { const [u, v] = at(i); quad(c, u, v, 1, 1, .06); c.fillStyle = `rgba(255,214,110,${.36 + .14 * Math.sin(t * 5)})`; c.fill(); c.strokeStyle = "#ffe39a"; c.lineWidth = Math.max(1.5, wide(5) * .045); c.stroke(); }
@@ -42,6 +42,7 @@ export function seaMap(project) {
       if (cross) { c.fillStyle = "rgba(255,244,214,.2)"; quad(c, 0, v0, 10, h); c.fill(); quad(c, u0, 0, w, 10); c.fill(); }
       quad(c, u0, v0, w, h); c.fillStyle = `rgba(255,232,160,${.5 + .16 * Math.sin(t * 6)})`; c.fill(); c.strokeStyle = "#fff3cf"; c.lineWidth = Math.max(2, wide(5) * .055); c.lineJoin = "round"; c.stroke();
     }
+    for (const { cells, col } of pins) for (const i of cells) { const [u, v] = at(i); quad(c, u, v, 1, 1, .08); c.globalAlpha = .72; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.strokeStyle = "#fff3cf"; c.lineWidth = Math.max(2, wide(5) * .06); c.stroke(); }
     const things = ships.map((s) => [Math.floor(s.cells[s.cells.length - 1] / 10) + .4, () => ship(c, s, t, s)]);
     for (const [i, k] of marks) {
       const [u, v] = at(i), [x, y] = project(u + .5, v + .5), w = wide(v + .5);

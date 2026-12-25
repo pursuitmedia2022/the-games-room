@@ -2,7 +2,7 @@
 // eight captains first and is that captain for the whole battle (Kevin 2026-12-25, data/bscaptains.js).
 // One map on the captain's table shows the waters being fired at; the weather turns as ships go down; the captains joke all the way
 // through (data/broadsidelines.js). Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.
-// Solo: you against the computer. Party: the first two phones play each other, and place and aim on their phones, so the TV
+// Solo: you against the computer. Two phones play each other, three to eight share one big sea (bigsea.js). They place and aim on their phones, so the TV
 // never shows where a ship is hiding. The stage, films and captains: lib/bstage.js. Fire and smoke: lib/bsfx2.js.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
@@ -17,6 +17,7 @@ import { play as sound, loop } from "../../lib/fx.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { bigSea } from "./bigsea.js";
 import { CAPTAIN, spare } from "../../data/bscaptains.js";
 
 const N = 10;
@@ -26,24 +27,24 @@ export function cellsOf(start, len, vert) {
   if (vert ? r + len > N : c + len > N) return null;
   return Array.from({ length: len }, (_, k) => (vert ? start + k * N : start + k));
 }
-/** Is a layout legal? layout: [[start, vert], ...] in FLEET order. Ships may not touch end to end or overlap. */
-export function validLayout(layout) {
-  if (!Array.isArray(layout) || layout.length !== FLEET.length) return false;
+/** Is a layout legal? layout: [[start, vert], ...] in fleet order. One player's ships may not overlap. */
+export function validLayout(layout, fleet = FLEET) {
+  if (!Array.isArray(layout) || layout.length !== fleet.length) return false;
   const used = new Set();
-  for (let i = 0; i < FLEET.length; i++) {
+  for (let i = 0; i < fleet.length; i++) {
     const [st, v] = layout[i] || [];
     if (!Number.isInteger(st) || st < 0 || st >= N * N) return false;
-    const cells = cellsOf(st, FLEET[i][1], !!v);
+    const cells = cellsOf(st, fleet[i][1], !!v);
     if (!cells || cells.some((x) => used.has(x))) return false;
     cells.forEach((x) => used.add(x));
   }
   return true;
 }
-export function randomLayout() {
+export function randomLayout(fleet = FLEET) {
   for (;;) {
     const out = [], used = new Set();
     let ok = true;
-    for (const [, len] of FLEET) {
+    for (const [, len] of fleet) {
       let placed = false;
       for (let t = 0; t < 200 && !placed; t++) {
         const v = Math.random() < 0.5, st = Math.floor(Math.random() * N * N), cells = cellsOf(st, len, v);
@@ -56,7 +57,7 @@ export function randomLayout() {
     if (ok) return out;
   }
 }
-const fleetFrom = (layout) => layout.map(([st, v], i) => ({ name: FLEET[i][0], len: FLEET[i][1], vert: !!v, cells: cellsOf(st, FLEET[i][1], !!v), hits: 0 }));
+export const fleetFrom = (layout, fleet = FLEET) => layout.map(([st, v], i) => ({ name: fleet[i][0], len: fleet[i][1], vert: !!v, cells: cellsOf(st, fleet[i][1], !!v), hits: 0 }));
 
 /** The computer's aim: finish off a wounded ship along its line, otherwise hunt on a checkerboard. */
 export function cpuAim(shots, ships) {
@@ -101,16 +102,15 @@ export default async function play(root, game) {
   S.el.hidden = true;
   themeSong("bsduel", "broadside");
   const saved = await lobbyWithSave(ui.body, game, {
-    rules: ["Choose your captain, then hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win."],
+    rules: ["Choose your captain, then hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win.", "Three to eight players share one big sea: everybody aims at once, all the guns fire together, and the last captain afloat wins."],
   });
   if (!life.alive) return S.off();
   const music = musicStart("broadside");
   const humans = gamePlayers();
   const party = isParty(humans);
   const A = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
-  const players = [A, B];
-  players.forEach((p, k) => { p.score = 0; p.shots = new Map(); p.fleet = null; p.streak = 0; p.special = false; p.seen = []; p.side = k ? "n" : "p"; });
-  for (const p of humans.slice(2)) if (p.remote) phoneWait(`${A.name} and ${B.name} are at sea. Watch the TV!`, p.id);
+  const many = humans.length > 2, players = many ? humans.slice(0, 8) : [A, B];
+  players.forEach((p, k) => { p.score = 0; p.shots = new Map(); p.fleet = null; p.streak = 0; p.special = false; p.seen = []; p.side = many ? `s${k}` : k ? "n" : "p"; });
   const opp = (p) => (p === A ? B : A), you = (p) => p.name === "You", poss = (p) => (you(p) ? "Your" : `${p.name}\u2019s`), who = (p) => ({ name: p.name, rival: opp(p).name, foe: opp(p).cap });
   const showOwn = (p) => !party && !p.cpu; // solo: your own ships show when the computer is firing at them
   const afloat = (p) => p.fleet.filter((s) => !s.sunk).length;
@@ -130,16 +130,17 @@ export default async function play(root, game) {
   if (saved) players.forEach((p, k) => { const q = saved.players[k]; p.fleet = q.fleet.map((x) => ({ ...x, sunk: x.sunk || x.hits >= x.len })); p.shots = new Map(q.shots); p.score = q.score; p.streak = q.streak || 0; p.special = !!q.special; p.seen = q.seen || []; });
   if (saved) players.forEach((p, k) => { p.cap = saved.players[k].cap || ["dregs", "wigglesworth"][k]; });
   else { await pickCaptains(); if (!life.alive) return; }
-  S.cast(Object.fromEntries(players.map((p, k) => [p.side, { id: p.cap, right: !!k }])));
-  caps(null);
+  S.cast(Object.fromEntries(players.map((p, k) => [p.side, { id: p.cap, right: k % 2 === 1 }])));
+  if (!many) caps(null);
   if (!saved) {
-    R.set("NEW BATTLE", `${A.name} VS ${B.name}`.toUpperCase(), "");
-    players.forEach((p) => p.remote && phoneWait(`${CAPTAIN[A.cap].crew} against ${CAPTAIN[B.cap].crew.replace("The", "the")}. Watch the TV!`, p.id));
+    R.set("NEW BATTLE", many ? "EVERY CAPTAIN FOR THEMSELVES" : `${A.name} VS ${B.name}`.toUpperCase(), "");
+    players.forEach((p) => p.remote && phoneWait(many ? "Every captain for themselves. Watch the TV!" : `${CAPTAIN[A.cap].crew} against ${CAPTAIN[B.cap].crew.replace("The", "the")}. Watch the TV!`, p.id));
     await S.arrive("wide-sun", 1500);
     if (!life.alive) return;
-    await S.theme(S.versusTitle("p", "n", A.name, B.name));
+    await S.theme(many ? S.allTitle("Every captain for themselves!", "Last one afloat gets the treasure") : S.versusTitle("p", "n", A.name, B.name));
     if (!life.alive) return;
   }
+  if (many) return bigSea({ life, ui, game, S, R, players, music, again: () => play(root, game) });
 
   /** Everybody picks a captain. One of each: with phones, the first to press gets them. */
   async function pickCaptains() {
