@@ -236,16 +236,15 @@ function finale(opts = {}) {
   }, own ? 300 : 3300); // the drum roll's last hit
 }
 /* ---------------- the Cashier (Kevin 2026-12-06) ---------------- */
-/** Coins pouring into a metal tray, looping quietly behind the end page until it goes. Starts once the fanfare has had its say. */
-export function payoutSound(root) {
-  let end = null; const from = performance.now() + 4200;
-  const stop = () => { clearInterval(timer); window.removeEventListener("gamesroom:leave", stop); end?.(); };
+/** Coins pouring into a metal tray, once, as the winner's chips land (Kevin 2026-12-25; it used to loop). song: the game's theme
+ *  song is playing on the page, so there is no drum roll to wait for (or to talk over the song) and the coins sit under it. */
+export function payoutSound(root, song = false) {
+  if (song) endedAt = performance.now();
+  const wait = song ? 1.6 : 4.2, stop = play("coins", { delay: wait, vol: song ? .6 : 1 }), till = performance.now() + (wait + 8) * 1000;
   const timer = setInterval(() => {
-    if (!root.isConnected) return stop();
-    if (!soundOn()) { end = null; return; } // loop() stops itself when the sound is turned off
-    if (!end && performance.now() > from) end = loop("coins", { fade: 1.5 });
+    if (root.isConnected && soundOn() && performance.now() < till) return;
+    clearInterval(timer); stop();
   }, 200);
-  window.addEventListener("gamesroom:leave", stop);
 }
 export const fx = { right, wrong, finale, resetStreak, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
 

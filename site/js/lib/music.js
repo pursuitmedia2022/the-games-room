@@ -20,12 +20,12 @@ const TRACKS = {
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
-  // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen and its chorus again for the winner; "Battle stations" loops under the battle
+  // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
   motivesong: N("itwasntme", 47.6, .26), motive: N("suspecttango", 71.08331, .13),
-  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen and its chorus again at the end; "Tiptoe" loops under the game
-  ratfamily: N("ratfamily", 48.43093, .26), ratchorus: N("ratchorus", 29.88803, .26), insidejob: N("tiptoe", 59.97805, .13),
+  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen; "Tiptoe" loops under the game
+  ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   liveateightcut: N("liveateightcut", 34.63478, .26), // the theme cut to 34 seconds for the intro film (lib/laefilm.js)
@@ -37,6 +37,8 @@ const TRACKS = {
   oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
+// The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
+const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
@@ -66,7 +68,7 @@ function begin(p, fadeIn = 2) {
     if (p.tok !== tok) return; // halted (mute, or left) while it was loading
     if (p.dead || !buf || !soundOn()) { p.src = null; return; }
     const s = a.createBufferSource(); s.buffer = buf; s.loop = !p.then && !p.film; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[p.key].len, buf.duration);
-    if (p.then) s.onended = () => { if (p === cur && p.src === s) { musicStart(p.then); cur.lobby = true; } }; // sung once, then the game's own loop
+    if (p.then) s.onended = () => { if (p === cur && p.src === s) { musicStart(p.then); cur.lobby = true; cur.page = p.page; } }; // sung once, then the game's own loop
     s.connect(p.g); s.start(0, p.film ? Math.max(0, p.film()) : 0); p.src = s; ramp(p.g, a, level(p), fadeIn);
   });
 }
@@ -88,6 +90,15 @@ export function musicStart(key, lvl = 1) {
 export function themeSong(theme, key) {
   stop(); cur = { key: theme, level: 1, duck: false, src: null, g: null, then: theme === key ? null : key, lobby: true };
   begin(cur, .1); relevel(menu, .4); return stop;
+}
+/** The music on a game's end page, once the page is on screen: its theme song sung once and then the lounge music, or just the
+ *  lounge music for a game without a song. It goes when the page does. Returns true if there is a song. */
+export function cashierMusic(id, root) {
+  const song = SONGS[id];
+  stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
+  begin(cur, song ? .1 : 4); relevel(menu, .4);
+  const timer = setInterval(() => { if (root.isConnected) return; clearInterval(timer); if (cur?.page === root) stop(); }, 200);
+  return !!song;
 }
 /** The song under an intro film, played once. at() = how many seconds into the film we are, so a song that starts late (the
  *  file was slow, or the sound came back on halfway) joins in at the right place. Returns stop(). */

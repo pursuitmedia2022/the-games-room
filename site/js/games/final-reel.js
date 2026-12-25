@@ -15,6 +15,7 @@ import { curtain } from "../lib/curtain.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
+import { cashierMusic } from "../lib/music.js";
 import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
 import { iconFor } from "../lib/players.js";
@@ -548,7 +549,7 @@ export default function play(root, game) {
     const side = document.createElement("aside"); side.className = "cs-side";
     side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
     $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));
-    payoutSound($(".fr-cash .cashier"));
+    const end = $(".fr-cash .cashier"); payoutSound(end, cashierMusic(game.id, end));
     focusFirst("#fr-again");
     // Scores go on the online board (computer players don't count).
     const humans = G.players.filter((p) => !p.cpu);
