@@ -233,7 +233,7 @@ async function gate(hb, mine) {
   return ok && mine === session;
 }
 async function route() {
-  const id = location.hash.replace(/^#\/?/, "");
+  const id = location.hash.replace(/^#\/?/, "").replace(/^the-ladder$/, "last-million"); // The Last Million took The Ladder's place
   const game = GAMES.find((g) => g.id === id);
   const mine = ++session;
   // Tell the running game to stop its timers.
