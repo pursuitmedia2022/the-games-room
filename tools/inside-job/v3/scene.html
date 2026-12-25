@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Inside Job scenes</title><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Big+Shoulders+Display:wght@800&family=Pacifico&display=block" rel="stylesheet"><style>*{margin:0}body{overflow:hidden}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import { SHOTS } from "./shots.js";
+await Promise.all(["800 20px 'Open Sans'", "800 20px 'Big Shoulders Display'", "400 20px Pacifico"].map((f) => document.fonts.load(f)));
+const s = await SHOTS[new URLSearchParams(location.search).get("s")](); s.render(); window.META = s.meta || {}; console.info("META"); window.ready = 1;
+</script>
