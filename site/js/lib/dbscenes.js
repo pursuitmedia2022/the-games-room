@@ -1,11 +1,19 @@
 // Double Bill's scenes inside the game (Kevin 2026-12-25): Gerald eating whoever fell in, the players talking on the bridge, and the winner with the
 // treasure. Each one is drawn on a canvas in stage units, 1600 x 900, from the players' own chips. Pictures: tools/double-bill/scenepack.py.
 import { W, H, PICS, FACE, pic, clamp, lerp, easeOut, easeIn, ease, spring, noise, kit } from "./dbkit.js";
+import { h, clock } from "./util.js";
+import { soundSet } from "./fx.js";
+import { filmSong } from "./music.js";
+import { navBar } from "./remote.js";
+import { castOf } from "./film.js";
 
-const GAME = "/brand/double-bill/", S = GAME + "scenes/", FILM = GAME + "film/"; let loading = null;
+const GAME = "/brand/double-bill/", DIR = GAME + "scenes/", FILM = GAME + "film/"; let loading = null;
 /** Fetch every picture the scenes need. Resolves to false when one is missing. */
-export const scenesReady = () => (loading ||= Promise.all([...["stuffed", "burpface", "inside", "chamber", "bridgeside", "heap", "treasure"].map((n) => pic(n, `${S}${n}.webp`)), pic("swamp", FILM + "swamp.webp"), pic("hat", FILM + "hat.webp"),
+export const scenesReady = () => (loading ||= Promise.all([...["stuffed", "burpface", "inside", "chamber", "bridgeside", "heap", "treasure"].map((n) => pic(n, `${DIR}${n}.webp`)), pic("swamp", FILM + "swamp.webp"), pic("hat", FILM + "hat.webp"),
   ...["gerald", "geraldopen", "kernel"].map((n) => pic(n, `${GAME}${n}.webp`)), Promise.resolve(document.fonts?.load(`100px "${FACE}"`)).then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
+
+/** How long a line stays up, and when each line of a chat starts. */
+const reading = (words) => clamp(1.15 + words.length * .04, 1.5, 3), starts = (script) => script.map((_, j) => .5 + script.slice(0, j).reduce((a, s) => a + reading(s[1]), 0));
 
 export function scenes(X, stars) {
   const { put, camera, shake, flash, dim, word, chip, stand, gerald, motes, ring, drops } = kit(X, stars), q = X.canvas.width / W;
@@ -52,7 +60,7 @@ export function scenes(X, stars) {
     if (T >= BURP) { blast(815, 700, T - BURP); for (let j = 0; j < 4; j++) burst(815, 700, T - BURP - j * .16, 12, 1250, { big: 3.4, spread: Math.PI * 2, fall: 500, seed: j * 30 }); word("Buuuurp!", 800, 215, 200, T, BURP + .04, { to: DOWN + .1, turn: -.08 }); }
     X.restore();
   }
-  gulp.long = 5.9; gulp.cues = [["lurk", 0, 0, .55], ["erupt", .92, 0, 1], ["crunch", 1.55, .84, 1.5], ["munch", 1.95, .45, 1.3], ["burp", 3.95, .16, .95], ["splash", 5.4, 0, .5]];
+  gulp.long = () => 5.9; gulp.cues = () => [["lurk", 0], ["erupt", .92], ["crunch", 1.51], ["munch", 1.95], ["burp", 3.95], ["dive", 5.4]];
 
   /** B: he throws them in the air one at a time and catches them like popcorn. */
   function toss(T, who) {
@@ -74,7 +82,8 @@ export function scenes(X, stars) {
     if (T > END) { blast(812, 690, T - END); burst(812, 690, T - END, 26, 1100, { big: 3, spread: Math.PI * 2, fall: 500 }); } word("Pardon me", 800, 190, 150, T, END + .05, { to: END + 1.1 });
     X.restore();
   }
-  toss.long = 6.6; toss.at = (n, j) => 1.15 + j * clamp(2.7 / n, .42, .85) + .78;
+  const TOSS = (n) => { const gap = clamp(2.7 / n, .42, .85); return [gap, 1.15 + (n - 1) * gap + .78 + 1.25]; }; // time between throws, and when he burps
+  toss.long = (who) => TOSS(who.length)[1] + 1.4; toss.cues = (who) => { const [gap, end] = TOSS(who.length); return [["erupt", 0], ...who.flatMap((_, j) => [["dive", 1.15 + j * gap], ["crunch", 1.89 + j * gap]]), ["munch", end - .95], ["burp", end - .03], ["dive", end + .8]]; };
 
   /** C: his hat drifts by, sinks, and then we are in his mouth with them. */
   function inside(T, who) {
@@ -100,7 +109,7 @@ export function scenes(X, stars) {
     }
     X.restore();
   }
-  inside.long = 6.4; inside.cues = [["lurk", 0, 0, .9], ["erupt", 1.72, 0, 1], ["crunch", 2.75, .84, 1.4], ["crunch", 3.35, .84, 1.4], ["munch", 3.75, 1.62, 1.6], ["burp", 4.7, .16, .95]];
+  inside.long = () => 6.4; inside.cues = () => [["lurk", 0], ["erupt", 1.72], ["crunch", 2.71], ["crunch", 3.31], ["crunch", 3.91], ["swallow", 4.1], ["burp", 4.7]];
 
   /* ---------- talking on the bridge ---------- */
   /** A line somebody says: white letters floating over their head, no box. */
@@ -110,18 +119,20 @@ export function scenes(X, stars) {
     const half = Math.max(...lines.map((l) => X.measureText(l).width)) / 2 + 80, k = lerp(.7, 1, easeOut(t / .18)); X.translate(clamp(x, half, W - half), y); X.scale(k, k);
     lines.forEach((l, i) => { const at = (i - lines.length + 1) * size * 1.18; X.strokeStyle = "rgba(28,14,4,.85)"; X.lineWidth = size * .3; X.strokeText(l, 0, at + 2); X.fillStyle = "#fff"; X.fillText(l, 0, at); }); X.restore();
   }
-  /** script = [[who, words], ...]: who is an index into the cast, or "gerald". */
+  /** script = [[index into the cast, words], ...], from data/bridgechat.js. */
   function chat(T, cast, script) {
-    const n = cast.length, d = n > 6 ? 150 : n > 4 ? 172 : 205, gap = Math.min(300, 1320 / n), spot = (k) => 800 + (k - (n - 1) / 2) * gap, each = 1.75, now = Math.floor((T - .55) / each), here = script[clamp(now, 0, script.length - 1)], to = here[0] === "gerald" ? 800 : spot(here[0]);
-    const half = Math.ceil(n / 2), aside = (k) => (k < half ? 800 - 330 - (half - 1 - k) * Math.min(230, 345 / Math.max(1, half - 1)) : 800 + 330 + (k - half) * Math.min(230, 345 / Math.max(1, n - half - 1))); // room for Gerald in the middle
-    const swing = Math.sin(T * 1.5) * .012; X.save(); camera(lerp(800, to, .06), 460 + Math.sin(T * 1.5) * 5, 1.07, swing * .5); put(PICS.bridgeside, 0, 0, W, H);
-    const g = script.findIndex((s) => s[0] === "gerald"), at = (j) => .55 + j * each;
-    if (g >= 0) { const up = spring((T - at(g) + .15) / .4), h = 660; if (T > at(g) - .15) { gerald(T < at(g) + .1, 800, lerp(1050, 470, up), h, Math.sin(T * 4) * .02); X.save(); X.beginPath(); X.rect(-100, 621, W + 200, 400); X.clip(); put(PICS.bridgeside, 0, 0, W, H); X.restore(); } }
-    cast.forEach((i, k) => { const mine = script.reduce((a, s, j) => (s[0] === k && T >= at(j) && T < at(j) + each ? T - at(j) : a), -1), x = g < 0 ? spot(k) : lerp(spot(k), aside(k), spring((T - at(g) + .15) / .35)), scared = g >= 0 && T > at(g); const jump = mine >= 0 ? Math.abs(Math.sin(mine * 9)) * 26 * clamp(1.2 - mine) : scared ? Math.abs(Math.sin(T * 17 + k)) * 16 : Math.abs(Math.sin(T * 2.2 + k)) * 5; stand(i, x, 712 + (k % 2) * 26, d * (mine >= 0 ? 1.1 : 1), { up: jump, turn: (mine >= 0 ? Math.sin(mine * 9) * .07 : Math.sin(T * 1.7 + k) * .035) + (scared ? Math.sin(T * 30 + k) * .03 : 0) }); });
-    script.forEach((s, j) => { const x = s[0] === "gerald" ? 800 : spot(s[0]); if (s[0] === "gerald") word(s[1], 800, 150, 112, T, at(j) + .1, { to: at(j) + each + .5 }); else say(s[1], x, 712 - d * 1.5 - 44, T, at(j), at(j) + each - .06); });
+    const n = cast.length, d = n > 6 ? 150 : n > 4 ? 172 : n > 1 ? 205 : 240, gap = Math.min(300, 1320 / n), spot = (k) => 800 + (k - (n - 1) / 2) * gap, at = starts(script), end = (j) => at[j + 1] ?? at[j] + reading(script[j][1]);
+    const now = script.findIndex((_, j) => T < end(j)), to = spot(script[now < 0 ? script.length - 1 : now][0]);
+    X.save(); camera(lerp(800, to, .06), 460 + Math.sin(T * 1.5) * 5, 1.07 + T * .003, Math.sin(T * 1.5) * .006); put(PICS.bridgeside, 0, 0, W, H);
+    cast.forEach((i, k) => {
+      const j = script.findIndex((s, m) => s[0] === k && T >= at[m] && T < end(m)), t = j < 0 ? -1 : T - at[j], loud = j >= 0 && /[A-Z]{4}|!/.test(script[j][1]);
+      const jump = t >= 0 ? Math.abs(Math.sin(t * 9)) * (loud ? 40 : 24) * clamp(1.2 - t) : Math.abs(Math.sin(T * 2.2 + k)) * 5, look = t < 0 && now >= 0 && script[now][0] !== k ? Math.sign(script[now][0] - k) * .05 : 0; // everybody leans towards whoever is talking
+      stand(i, spot(k), 712 + (k % 2) * 26, d * (t >= 0 ? 1.1 : 1), { up: jump, turn: t >= 0 ? Math.sin(t * 9) * .07 * clamp(1.6 - t) : Math.sin(T * 1.7 + k) * .035 + look });
+    });
+    script.forEach((s, j) => say(s[1], spot(s[0]), 712 - d * 1.5 - 44, T, at[j], end(j) - .06));
     motes(T, 14); X.restore();
   }
-  chat.long = (script) => .55 + script.length * 1.75 + .55;
+  chat.long = (cast, script) => starts(script).at(-1) + reading(script.at(-1)[1]) + .35;
 
   /* ---------- the treasure ---------- */
   const glow = (x, y, r, a) => { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,236,150,${a})`); g.addColorStop(1, "rgba(255,210,90,0)"); X.fillStyle = g; X.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -156,7 +167,33 @@ export function scenes(X, stars) {
     }
     if (T > END - .4) dim(ease((T - END + .4) / .4), "46,26,6"); X.restore();
   }
-  treasure.long = 16; treasure.cues = [["kapop", 7.6, 0, 1.1], ["erupt", 13.3, 0, .6], ["crunch", 13.9, .84, 1.2], ["munch", 14.2, .8, 1]];
-  const clear = () => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; };
-  return { gulp: (T, ...a) => { clear(); gulp(T, ...a); }, toss: (T, ...a) => { clear(); toss(T, ...a); }, inside: (T, ...a) => { clear(); inside(T, ...a); }, chat: (T, ...a) => { clear(); chat(T, ...a); }, treasure: (T, ...a) => { clear(); treasure(T, ...a); }, long: { gulp: gulp.long, toss: toss.long, inside: inside.long, chat: chat.long, treasure: treasure.long } };
+  treasure.long = () => 16; treasure.cues = () => [["kapop", 7.6], ["erupt", 13.3], ["crunch", 13.86], ["munch", 14.0]];
+  const S = { gulp, toss, inside, chat, treasure };
+  return { draw(name, T, ...a) { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; S[name](T, ...a); }, long: (name, ...a) => S[name].long(...a), cues: (name, ...a) => (S[name].cues?.(...a) || []).sort((x, y) => x[1] - y[1]) };
 }
+
+/* ---------- playing them ---------- */
+const sfx = soundSet({ lurk: [["g-lurk", 0, .8]], erupt: "g-erupt", crunch: "g-crunch", munch: "g-munch", swallow: "g-swallow", burp: "g-burp", kapop: "g-kapop", dive: [["splash", 0, .6]] });
+/** Gets the scenes ready for one game. Resolves to play(name, ...args), which shows a scene over the whole screen and resolves to true when it has been
+ *  shown; or to null on a TV that is too slow for them (or when a picture is missing), and then the game does without. */
+export async function scenePlayer(players) {
+  if (!await scenesReady()) return null;
+  const cast = await castOf(players), canvas = h("canvas", { width: 1280, height: 720 }), X = canvas.getContext("2d"), all = players.slice(0, 8).map((_, i) => i);
+  let s = null;
+  for (const w of [1280, 854]) { // a slower TV gets a smaller picture
+    canvas.width = w; canvas.height = Math.round(w * 9 / 16); s = scenes(X, cast); const go = (t) => { s.draw("gulp", 4.4 + t, all); X.getImageData(0, 0, 1, 1); }; go(0); const t0 = performance.now(); for (let i = 1; i < 4; i++) go(i / 30); if ((performance.now() - t0) / 3 < 40) break; s = null;
+  }
+  if (!s) return null;
+  return (name, ...args) => new Promise((done) => {
+    const long = s.long(name, ...args), cues = s.cues(name, ...args), skip = h("button", { type: "button", class: "btn film-skip" }, "Skip"), el = h("div", { class: "film db-scene", role: "dialog", "aria-label": "A scene from the jungle", "data-scene": name }, canvas, skip);
+    let T = 0, was = performance.now(), next = 0, over = false, offBar = () => {};
+    const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (T > .5) end(); } }; // not with the press that moved the page on
+    const song = name === "treasure" ? filmSong("geraldsgold", () => TREASURE + T) : null; // cut to the last part of the march
+    function end() { if (over) return; over = true; window.removeEventListener("keydown", key, true); window.removeEventListener("gamesroom:leave", end); offBar(); el.classList.add("out"); setTimeout(() => el.remove(), 420); if (T < long) song?.(); done(true); }
+    window.addEventListener("keydown", key, true); window.addEventListener("gamesroom:leave", end); el.addEventListener("click", end); offBar = navBar([{ id: "skip", label: "Skip" }], end);
+    s.draw(name, 0, ...args); document.body.append(el); skip.focus({ preventScroll: true });
+    const step = () => { if (over) return; const now = performance.now(); if (!clock.paused) T += Math.min(.25, (now - was) / 1000); was = now; if (T >= long) return end(); while (next < cues.length && cues[next][1] <= T) sfx(cues[next++][0]); s.draw(name, T, ...args); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+const TREASURE = 15.2; // where in Gerald's Gold the winner's scene starts

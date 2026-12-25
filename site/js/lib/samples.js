@@ -37,6 +37,8 @@ export const VOL = {
   cage: .35, ball: .75, dab: .7, line: .76, house: .84,
   // the casino and board tables
   chips: 1, rake: 1, riffle: .7, roulette: .8, pocket: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
+  // Gerald the crocodile (Double Bill)
+  "g-lurk": .9, "g-erupt": .9, "g-crunch": 1, "g-munch": .9, "g-swallow": .9, "g-burp": .9, "g-kapop": 1,
 };
 
 const RAW = {}, BUF = {};

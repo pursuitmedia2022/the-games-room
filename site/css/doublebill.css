@@ -3,6 +3,7 @@
 body.ingame[data-felt="lk-gorge"], body.phone.on-felt[data-felt="lk-gorge"] { --lk1: #7a4d28; --lk2: #48301c; --lk3: #24160b; --db-gold: #ffd884; }
 body.ingame[data-felt="lk-gorge"] .nr-bot { background: linear-gradient(rgba(20,10,2,.3), rgba(20,10,2,.3)), var(--felt-noise), var(--lk2); }
 body.ingame[data-felt="lk-gorge"]:has(#db) { background: #1d2412; overflow: hidden; }
+body[data-felt="lk-gorge"] > .film { background: #24321c; } .db-scene { cursor: pointer; transition-duration: .3s; animation: db-scene .22s; } @keyframes db-scene { from { opacity: 0; } }
 body.ingame[data-felt="lk-gorge"]:has(#db) .nr-bot { background: linear-gradient(rgba(58,34,16,.9), rgba(33,18,8,.97)); border-top: 2px solid var(--db-gold); height: var(--nr-bot); z-index: 1; clip-path: none !important; }
 body.ingame[data-felt="lk-gorge"]:has(#db) :is(.nr-line, .ladder) { display: none; } /* the players and their popcorn are on the stage */
 
