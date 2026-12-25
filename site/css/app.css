@@ -358,13 +358,13 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 @keyframes gs-blink { 0%, 33%, 66% { box-shadow: 0 0 0 3px #f0d9a8, 0 0 40px rgba(240,217,168,.7); filter: brightness(1.35); } 16%, 50%, 83% { box-shadow: none; filter: none; } 100% { box-shadow: 0 0 0 2px rgba(240,217,168,.7), 0 0 24px rgba(240,217,168,.35); } }
 @keyframes gs-shudder { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
 
-/* The big right and wrong answer moments (js/lib/moments.js): one canvas over the whole screen. */
-.gs-moment { position: absolute; inset: 0; display: grid; place-items: center; background: #160a26; animation: gs-in .16s ease-out; }
-.gs-moment canvas { width: 100%; height: 100%; object-fit: cover; }
-.gs-moment.band { background: var(--felt-bg); }
-.gs-moment.band canvas { height: auto; box-shadow: 0 0 0 3px var(--gold), 0 24px 70px rgba(0,0,0,.6); }
-.gs-moment.out { opacity: 0; transform: scale(1.05); transition: opacity .3s ease-in, transform .3s ease-in; }
-@keyframes gs-in { 0% { opacity: 0; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+@font-face { font-family: "Righteous"; src: url(/fonts/righteous.woff2) format("woff2"); font-display: swap; }
+/* The big right and wrong answer moments (js/lib/moments.js): the felt over everything, with the action in the middle of it. */
+.gs-moment { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), var(--felt-noise, none), radial-gradient(ellipse 80% 80% at 50% 48%, #1d8350 0%, #0f5a36 50%, #06301e 100%) #0b3a24; animation: gs-in .2s ease-out; }
+.gs-moment canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gs-moment canvas.gs-framed { inset: 0; margin: auto; border-radius: 14px; background: radial-gradient(ellipse 80% 80% at 50% 45%, #6b5a40, #1c150d); box-shadow: 0 0 0 4px #d4b07a, 0 0 0 6px rgba(0,0,0,.35), 0 22px 60px rgba(0,0,0,.5); }
+.gs-moment.out { opacity: 0; transition: opacity .3s ease-in; }
+@keyframes gs-in { 0% { opacity: 0; } 100% { opacity: 1; } }
 
 /* Home shelf: one row of smaller game tiles that scrolls left to right (arrow keys move along it). */
 .grid.shelf { display: flex; gap: 18px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 40px;

@@ -207,9 +207,8 @@ async function moment(d, o) {
   live?.stop();
   let end, gone = false; const stops = [], run = { over: new Promise((r) => (end = r)) }; live = run;
   const el = document.createElement("div"), cv = document.createElement("canvas"), t0 = performance.now();
-  // the stage is 1600 x 900 with some to spare: wide screens see more at the sides, squarer ones more above and below, and an upright phone gets a band across the middle
-  const w = innerWidth, hh = innerHeight, shape = w / hh, band = shape < 1.2, va = band ? 16 / 9 : clampTo(shape, 1.2, 2.13), cw = Math.min(1280, Math.round(w * Math.min(2, devicePixelRatio || 1)));
-  cv.width = cw; cv.height = Math.round(cw / va); el.className = "gs-moment" + (band ? " band" : ""); el.append(cv); stage().append(el);
+  const w = innerWidth, hh = innerHeight, cw = Math.min(1600, Math.round(w * Math.min(2, devicePixelRatio || 1)));
+  cv.width = cw; cv.height = Math.round(cw * hh / w); el.className = "gs-moment"; el.append(cv); stage().append(el); o = { ...o, small: Math.min(w, hh) < 520 };
   const stop = run.stop = () => {
     if (gone) return; gone = true;
     for (const ev of ["keydown", "pointerdown"]) window.removeEventListener(ev, cut, true);

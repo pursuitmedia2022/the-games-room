@@ -29,6 +29,14 @@ export const RIGHT = [
 
 const REAL_SOUND = { waxseal: "wax", houselights: "lights", filmburn: "film" };
 
+/** A realistic one on the felt, in the middle 60% of the screen: the seal straight on the cloth, the other two in a small gold frame. */
+function onFelt(K, id, sub) {
+  const C = REAL[id], bare = id === "waxseal", tall = innerHeight > innerWidth, w = Math.round(bare ? innerWidth : innerWidth * (tall ? .92 : .6)), h = Math.round(bare ? innerHeight : tall ? w * .5625 : innerHeight * .6), r = Math.min(1.5, devicePixelRatio || 1);
+  const el = K.add("gs-moment", `<canvas width="${w * r}" height="${h * r}"${bare ? "" : ' class="gs-framed"'} style="width:${w}px;height:${h}px"></canvas>`, C.T * 1000 + 320), x = el.firstChild.getContext("2d"), s = { w, h, sub, T: C.T, felt: bare }, t0 = performance.now();
+  const step = () => { const t = (performance.now() - t0) / 1000; if (!el.isConnected) return; if (t >= C.T) return el.classList.add("out"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); x.save(); C.frame.call(C, x, t, s); x.restore(); requestAnimationFrame(step); };
+  step();
+}
+
 /* ======================= WRONG ======================= */
 export const WRONG = [
   /* The buzzer: red X slams in, bulbs flash red, crowd groans. */
@@ -42,10 +50,8 @@ export const WRONG = [
   /* The realistic ones (fx-wrong-real.js): a wax seal stamped with a gold X, the house lights going down
      to a red light through stage haze, and the film burning through in the projector. */
   ...["waxseal", "houselights", "filmburn"].map((id) => ({ id, word: "", run(K, o) {
-    const C = REAL[id], el = o.target, prev = el ? [el.style.transform, el.style.filter] : null;
     if (o.sound) K.play(REAL_SOUND[id], { delay: o.lead });
-    K.canvas(C.T, (x, t, s) => { if (!s.init) { s.init = 1; s.sub = o.sub; s.target = el; s.T = C.T; } C.frame.call(C, x, t, s); });
-    if (el) setTimeout(() => { el.style.transform = prev[0]; el.style.filter = prev[1]; }, C.T * 1000 + 80);
+    onFelt(K, id, o.sub);
   } })),
 ];
 

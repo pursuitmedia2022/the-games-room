@@ -6,7 +6,9 @@ from kit import *
 import bmesh
 what, spp, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]; PCT = int(sys.argv[4]) if len(sys.argv) > 4 else 100
 reset(); os.makedirs(out, exist_ok=True); S = bpy.context.scene
-GOLD = lambda r=.22: mat("#ffb01f", r, 1); STEEL = lambda r=.3: mat("#b9c2cf", r, 1); DARK = lambda: mat("#23242c", .4, .6)
+_mat = mat
+def mat(c="#888888", rough=.5, metal=0, emit=0, coat=0, **k): return _mat(c, rough if metal > .6 else max(rough, .3), metal, emit, min(coat, .3), **k) # real things aren't dipped in varnish (Kevin 2026-12-25: "less AI looking")
+GOLD = lambda r=.3: mat("#c9963c", max(r, .3), 1); STEEL = lambda r=.3: mat("#b9c2cf", r, 1); DARK = lambda: mat("#23242c", .4, .6)
 def mesh(v, f, m, smooth=False, bevel=0):
     me = bpy.data.meshes.new("m"); me.from_pydata(v, [], f); me.materials.append(m); o = link(bpy.data.objects.new("m", me)); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     if smooth: me.polygons.foreach_set("use_smooth", [True]*len(me.polygons))
@@ -27,9 +29,9 @@ def fine(p, k=7): # a smooth curve through a lathe outline
     q = [p[0], *p, p[-1]]; return [tuple(.5*(2*b[e]+(c[e]-a[e])*t+(2*a[e]-5*b[e]+4*c[e]-d[e])*t*t+(3*b[e]-a[e]-3*c[e]+d[e])*t**3) for e in (0, 1)) for a, b, c, d in zip(q, q[1:], q[2:], q[3:]) for t in (j/k for j in range(k))]+[p[-1]]
 def world(c="#8fa0c8", s=.8):
     w = bpy.data.worlds.new("w"); w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (*lin(c), 1); b.inputs[1].default_value = s; S.world = w
-def studio(k=1): # the light every cut-out prop shares: warm key top left, cool rim right
-    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#9aa8d8", .55)
-    light("AREA", (-6, -8, 9), (0, 0, 0), 1500*k, "#ffe9c8", 5); light("AREA", (8, 3, 5), (0, 0, 0), 1100*k, "#9fb8ff", 4); light("AREA", (0, -9, -3), (0, 0, 0), 260*k, "#ffd0b0", 6)
+def studio(k=1): # the light everything shares, as on a photographer's table: one big soft white lamp top left, a little fill, plain grey surroundings
+    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#b9b6b0", .38)
+    light("AREA", (-6, -8, 10), (0, 0, 0), 1700*k, "#fff4e6", 4); light("AREA", (9, -3, 4), (0, 0, 0), 330*k, "#f4f1ea", 6); light("AREA", (3, 8, 8), (0, 0, 0), 500*k, "#fff8ee", 4)
 def shot(w, h, dist, size, up=0, side=0, look=(0, 0, 0)): # a long lens, so a prop keeps its shape. size = how much of the world the width shows
     a, b = math.radians(up), math.radians(side); p = Vector(look)+Vector((math.sin(b)*math.cos(a), -math.cos(b)*math.cos(a), math.sin(a)))*dist
     camera(p, look, 36*dist/size); S.camera.data.sensor_fit = "HORIZONTAL"; render(f"{out}/{what}.png", w, h, PCT, spp)
@@ -38,7 +40,7 @@ def star(r, k=.45, n=5): return [((r if i % 2 == 0 else r*k)*math.sin(i*math.pi/
 
 # ---------------- cut-outs ----------------
 if what == "rocket": # the porthole is left open for the player's chip: centre (0, 0, .75), radius .62
-    studio(); red = mat("#e3202c", .22, .1, coat=1); wh = mat("#f6f1e6", .25, 0, coat=1)
+    studio(); red = mat("#b3261f", .45, .1, noise=.12, nscale=3); wh = mat("#e6dfcf", .5, 0, noise=.1, nscale=2.5)
     pr = [(.02, 3.3), (.18, 3.1), (.45, 2.6), (.72, 2.0), (.93, 1.3), (1.0, .6), (.98, -.2), (.86, -1.0), (.66, -1.6)]
     lathe(fine(pr[3:]), wh); lathe([(r*1.004, z) for r, z in fine(pr[:4])], red); lathe([(.735, 2.02), (.77, 2.0), (.79, 1.9), (.755, 1.88)], GOLD()); lathe([(.93, -.72), (.945, -.75), (.9, -.98), (.86, -1.0)], red); lathe([(.66, -1.6), (.5, -1.62), (.62, -2.05), (.7, -2.05), (.6, -1.6)], DARK())
     cyl((0, 0, 3.25), (0, 0, 3.75), .035, GOLD()); ball((0, 0, 3.8), .1, GOLD())
@@ -48,7 +50,7 @@ if what == "rocket": # the porthole is left open for the player's chip: centre (
     torus((0, -.97, .75), .66, .11, GOLD(), (math.pi/2, 0, 0)); cyl((0, -.85, .75), (0, -1.0, .75), .62, mat("#1a2350", .2, .3)); [ball((.66*math.cos(q), -1.06, .75+.66*math.sin(q)), .04, STEEL()) for q in (i*math.pi/5 for i in range(10))]
     shot(560, 1000, 40, 3.75, 4, 0, (0, 0, .85))
 elif what == "pin":
-    studio(); lathe([(0, 0), (.36, 0)]+fine([(.41, .06), (.56, .7), (.62, 1.15), (.55, 1.7), (.36, 2.25), (.26, 2.65), (.25, 2.85), (.32, 3.15), (.345, 3.38), (.3, 3.62), (.16, 3.78), (0, 3.82)]), mat("#fbf7ee", .14, 0, coat=1), 96)
+    studio(); lathe([(0, 0), (.36, 0)]+fine([(.41, .06), (.56, .7), (.62, 1.15), (.55, 1.7), (.36, 2.25), (.26, 2.65), (.25, 2.85), (.32, 3.15), (.345, 3.38), (.3, 3.62), (.16, 3.78), (0, 3.82)]), _mat("#efe9db", .2, 0, coat=.7, noise=.05, nscale=3), 96)
     for z, r in ((2.38, .332), (2.58, .282)): lathe([(r+.012, z-.055), (r+.022, z), (r+.008, z+.055)], mat("#d81f2a", .25, coat=1))
     shot(330, 960, 40, 1.4, 6, 0, (0, 0, 1.92))
 elif what.startswith("coin"):
@@ -56,7 +58,7 @@ elif what.startswith("coin"):
     for q in (-1, 1): s = prism(star(.6), -.03, .03, g, .02); s.rotation_euler = (math.pi/2, 0, 0); s.location = (0, q*.11, 0); o.append(s)
     group(o, rot=(.25, .15, a)); shot(200, 200, 30, 2.3)
 elif what in ("piano", "wreckpiano"):
-    studio(1.2); blk = mat("#15121a", .1, .1, coat=1); wood = mat("#7a4a22", .5, noise=.4, nscale=6); iv = mat("#fbf4e2", .25, coat=.5)
+    studio(1.2); blk = _mat("#0d0c0c", .16, 0, coat=.8); wood = mat("#7a4a22", .5, noise=.4, nscale=6); iv = mat("#fbf4e2", .25, coat=.5)
     out_ = [(-1.6, -1.3), (1.6, -1.3), (1.62, -.2), (1.45, .5), (.75, 1.05), (.35, 1.9), (-.35, 2.5), (-1.2, 2.45), (-1.6, 1.9)]
     body = [out_[0], out_[1]]+smoothp(out_[1:], 6)[6:-14]+[(-1.6, 1.9)]
     def pi():
@@ -79,9 +81,9 @@ elif what in ("key", "splinter", "brick0", "brick1"):
     studio()
     if what == "key": group(new(box, -.17, .17, -.9, .9, -.12, .12, mat("#fbf4e2", .25, coat=.5), .04), rot=(1.2, .3, .3)); shot(160, 320, 30, 1.1)
     elif what == "splinter": group(new(prism, [(-.9, -.1), (.2, -.2), (1, .02), (.3, .16), (-.7, .2)], -.08, .08, mat("#2a1a12", .25, coat=1), .02), rot=(1.2, .2, 0)); shot(320, 160, 30, 2.2)
-    else: group(new(box, -1, 1, -.48, .48, -.33, .33, mat("#a8432a", .85, noise=.45, nscale=4, bump=.5), .06), rot=(.6, .3, .5) if what[-1] == "0" else (-.5, .9, -.4)); shot(260, 260, 30, 2.7)
+    else: group(new(box, -1, 1, -.48, .48, -.33, .33, mat("#84483a", .95, noise=.55, nscale=5, bump=.8), .05), rot=(.6, .3, .5) if what[-1] == "0" else (-.5, .9, -.4)); shot(260, 260, 30, 2.7)
 elif what == "ball": # the wrecking ball on its chain: chain runs off the top. Ball centre (0,0,0), radius 1.5
-    studio(1.2); m = mat("#3b3f4a", .38, .9, noise=.35, nscale=2.2, bump=.12); ball((0, 0, 0), 1.5, m, n=96); lathe([(1.52, -.12), (1.56, -.1), (1.56, .1), (1.52, .12)], mat("#f2b21c", .4, .2)); cyl((0, 0, 1.35), (0, 0, 1.85), .34, DARK(), b=.05); torus((0, 0, 2.05), .3, .1, STEEL(), (math.pi/2, 0, 0))
+    studio(1.2); m = mat("#4a4743", .55, .8, noise=.6, nscale=2.2, bump=.35); ball((0, 0, 0), 1.5, m, n=96); lathe([(1.52, -.12), (1.56, -.1), (1.56, .1), (1.52, .12)], mat("#4a4743", .5, .8)); cyl((0, 0, 1.35), (0, 0, 1.85), .34, DARK(), b=.05); torus((0, 0, 2.05), .3, .1, STEEL(), (math.pi/2, 0, 0))
     for i in range(13): z = 2.55+i*.62; o = torus((0, 0, z), .22, .085, STEEL(.35), (math.pi/2, 0, 0) if i % 2 else (0, math.pi/2, 0)); o.scale = (1, 1.75, 1) if i % 2 else (1.75, 1, 1)
     shot(460, 1500, 60, 3.4, 0, 0, (0, 0, 3.85))
 elif what == "pie":
@@ -96,10 +98,10 @@ elif what == "splat": # cream hitting glass, seen from the front
     for i in range(20): a = i/20*2*math.pi+r.uniform(-.1, .1); L = r.uniform(.9, 1.6); w = r.uniform(.08, .15); [f.__iadd__(np.exp(-((X-math.cos(a)*L*q)**2+(Y-math.sin(a)*L*q)**2)/(w*(1.4-.75*q))**2)*.55) for q in np.linspace(.35, 1, 9)]; f += np.exp(-((X-math.cos(a)*L)**2+(Y-math.sin(a)*L)**2)/(w*.95)**2)*.8
     for i in range(26): a = r.uniform(0, 6.28); L = r.uniform(1.3, 1.9); f += np.exp(-((X-math.cos(a)*L)**2+(Y-math.sin(a)*L)**2)/r.uniform(.03, .085)**2)
     for i in range(24): a = r.uniform(0, 6.28); L = r.uniform(0, .9); f += r.uniform(-.28, .4)*np.exp(-((X-math.cos(a)*L)**2+(Y-math.sin(a)*L)**2)/r.uniform(.1, .22)**2)
-    h = np.clip(f-.4, 0, None); H = .42*(1-np.exp(-h*2.2))+.09*np.sin(np.hypot(X, Y)*9+np.arctan2(Y, X)*3)*np.clip(h, 0, 1); ok = f > .4; idx = -np.ones(n*n, int); fl = ok.ravel(); idx[fl] = np.arange(fl.sum()); v = np.stack([X.ravel(), -H.ravel(), Y.ravel()], 1)[fl]
+    h = np.clip(f-.4, 0, None); H = .42*(1-np.exp(-h*2.2))+.025*np.sin(np.hypot(X, Y)*9+np.arctan2(Y, X)*3)*np.clip(h, 0, 1); ok = f > .4; idx = -np.ones(n*n, int); fl = ok.ravel(); idx[fl] = np.arange(fl.sum()); v = np.stack([X.ravel(), -H.ravel(), Y.ravel()], 1)[fl]
     I = np.arange(n*n).reshape(n, n); q = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); q = q[fl[q].all(1)]; mesh(v.tolist(), idx[q].tolist(), mat("#fff3dc", .3, coat=.5), True); shot(1000, 1000, 30, 4.05)
 elif what == "tnt": # fuse tip at (.62, 0, 2.35)
-    studio(1.1); red = mat("#d9232b", .5, coat=.2); cap = mat("#f0c9a0", .7)
+    studio(1.1); red = mat("#a02a22", .8, noise=.18, nscale=5, bump=.15); cap = mat("#f0c9a0", .7)
     for i, (x, y) in enumerate(((-.62, .1), (0, -.3), (.62, .1), (0, .45))): cyl((x, y, -1.4), (x, y, 1.1), .31, red, n=48, b=.04); cyl((x, y, 1.1), (x, y, 1.14), .25, cap)
     for z in (-.75, .45): o = lathe([(1.0, z-.13), (1.03, z), (1.0, z+.13)], DARK()); o.scale = (.96, .66, 1)
     box(-.6, .6, -.86, -.62, -.52, .28, mat("#f3e6c4", .6), .05)
@@ -155,33 +157,31 @@ elif what in ("arena", "hoop"): # hoop: rim ring centre (0, -1.05, 0), radius .9
         light("AREA", (0, 6, 17), (0, 30, 0), 9000, "#ffe2c0", 40, 6); light("AREA", (-30, 6, 12), (0, 30, 2), 5000, "#ff5ab0", 10); light("AREA", (30, 6, 12), (0, 30, 2), 5000, "#5a8cff", 10); light("SPOT", (0, -6, 20), (0, 2, -8), 9000, "#fff0d0", 1, spot=50)
         camera((0, -22, -2), (0, 10, 1.4), 30); S.camera.data.dof.use_dof = True; S.camera.data.dof.focus_distance = 20; S.camera.data.dof.aperture_fstop = .28; scene()
     else:
-        studio(1.2); o_ = mat("#ff5a1a", .3, .3, coat=1); torus((0, -1.15, 0), .95, .075, o_); box(-.45, .45, -.25, .0, -.22, .22, o_, .04); box(-.2, .2, -.4, -.2, -.1, .06, o_, .03)
+        studio(1.2); o_ = mat("#c8481c", .45, .3); torus((0, -1.15, 0), .95, .075, o_); box(-.45, .45, -.25, .0, -.22, .22, o_, .04); box(-.2, .2, -.4, -.2, -.1, .06, o_, .03)
         w = mat("#ffffff", .6); n = 14 # the net
         for i in range(n):
             for d in (-1, 1):
                 p = [(lambda t, a: ((.93-.4*t**.7)*math.cos(a), -1.15+(.93-.4*t**.7)*math.sin(a), -1.45*t))(j/5, 2*math.pi*(i+d*j*.5)/n) for j in range(6)]; [cyl(p[j], p[j+1], .026, w, n=8) for j in range(5)]
         shot(560, 560, 40, 2.5, 12, 0, (0, -1.0, -.6))
 elif what == "board":
-    studio(1.2); fr = mat("#ffffff", .3, coat=.6); r = mat("#ff4a20", .35, coat=.6); [box(*q, fr, .03) for q in ((-2.6, 2.6, -.08, .08, 1.5, 1.68), (-2.6, 2.6, -.08, .08, -1.68, -1.5), (-2.6, -2.42, -.08, .08, -1.68, 1.68), (2.42, 2.6, -.08, .08, -1.68, 1.68))]
+    studio(1.2); fr = mat("#ffffff", .3, coat=.6); r = mat("#c8481c", .5); [box(*q, fr, .03) for q in ((-2.6, 2.6, -.08, .08, 1.5, 1.68), (-2.6, 2.6, -.08, .08, -1.68, -1.5), (-2.6, -2.42, -.08, .08, -1.68, 1.68), (2.42, 2.6, -.08, .08, -1.68, 1.68))]
     [box(*q, r, .01) for q in ((-.85, .85, -.06, 0, .35, .47), (-.85, .85, -.06, 0, -.85, -.73), (-.85, -.73, -.06, 0, -.85, .47), (.73, .85, -.06, 0, -.85, .47))]; box(-.4, .4, .1, .5, -1.68, -.9, DARK(), .05); shot(1100, 760, 40, 5.5, 4)
 elif what in ("vault", "gold"): # the strongroom. gold = the same view with the door gone: a room heaped with treasure
-    world("#2a3560", .5); st = mat("#8d9ab0", .32, .9, noise=.15, nscale=1.2); st2 = mat("#5c6880", .35, .9)
-    for i in range(48): a, b = i*math.pi/24, (i+1)*math.pi/24; e = lambda t: max(abs(math.cos(t))/22, abs(math.sin(t))/13); pts = [(4.25*math.cos(a), 4.25*math.sin(a)), (math.cos(a)/e(a), math.sin(a)/e(a)), (math.cos(b)/e(b), math.sin(b)/e(b)), (4.25*math.cos(b), 4.25*math.sin(b))]; mesh([(x, 0, z) for x, z in pts], [(0, 1, 2, 3)], st)
-    for x in (-15.5, -11, -6.7, 6.7, 11, 15.5): box(x-.1, x+.1, -.14, 0, -13, 13, st2, .03); [ball((x+.45, -.05, z), .13, STEEL(.2), n=16) for z in range(-11, 12, 2)]
+    world("#b9b6b0", .45); st = mat("#8d9ab0", .32, .9, noise=.15, nscale=1.2); st2 = mat("#5c6880", .35, .9)
+    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA" # pack.py cuts it out round the ring
     lathe([(4.25, .1), (4.3, -.5), (4.9, -.6), (5.15, -.35), (5.2, 0)], STEEL(.25), 96, rot=(math.pi/2, 0, 0)).scale = (1, 1, -1); lathe([(4.25, 0), (4.1, 2.2)], GOLD(.35), 96, rot=(math.pi/2, 0, 0)).scale = (1, 1, -1)
-    [box(-.28, .28, -.8, -.4, -.13, .13, mat("#ffb52e", .4, emit=5), .03, rot=(0, -a, 0)).__setattr__("location", (5.75*math.cos(a), -.1, 5.75*math.sin(a))) for a in (i*math.pi/8 for i in range(16))]
     box(-20, 20, 2, 26, -5.2, -5, GOLD(.4), 0); box(-20, 20, 25, 26, -6, 16, mat("#c07a1c", .4, .7), 0); g = GOLD(.25); base = cyl((0, .07, 0), (0, -.07, 0), .5, g, n=20, b=.02); base.location = (0, -300, 0); br = box(-.7, .7, -.35, .35, -.22, .22, g, .06); br.location = (0, -300, 0)
     for i in range(1500): x = R.gauss(0, 3.4); y = R.uniform(3, 17); h = max(0, 4.6*(1-abs(x)/7.5)*min(1, (y-1)/7)); o = link(bpy.data.objects.new("c", (br if i % 9 == 0 else base).data)); o.location = (x, y, -5+h+R.uniform(-.2, .3)); o.rotation_euler = [R.uniform(0, 6.3) for _ in range(3)]
-    light("POINT", (0, 7, 3.6), (0, 0, 0), 4200, "#ffd070", 1.5); light("AREA", (-9, -14, 11), (0, 0, 0), 5200, "#ffe6c8", 7); light("AREA", (13, -12, 4), (0, 0, 0), 3200, "#7fa4ff", 7)
+    light("POINT", (0, 7, 3.6), (0, 0, 0), 4200, "#ffd070", 1.5); light("AREA", (-9, -14, 11), (0, 0, 0), 5200, "#fff4e6", 7); light("AREA", (13, -12, 4), (0, 0, 0), 1500, "#f4f1ea", 7)
     camera((0, -24, 0), (0, 0, 0), 32); scene(l=(-4.25, 0, 0), r=(4.25, 0, 0))
 elif what[:4] == "door": # the round door, swinging out to the left in ten steps. Same camera as the vault set, clear background
-    i = int(what[4:]); S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#2a3560", .5)
+    i = int(what[4:]); S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#b9b6b0", .45)
     def d():
-        st = mat("#a9b4c6", .26, .95, noise=.12, nscale=1); lathe([(0, -.55), (3.0, -.55), (3.15, -.4), (3.9, -.4), (4.1, -.25), (4.15, .5), (3.7, 1.4), (0, 1.4)], st, 128, rot=(-math.pi/2, 0, 0)); torus((0, -.55, 0), 2.6, .09, GOLD(), (math.pi/2, 0, 0)); torus((0, -.4, 0), 3.55, .06, GOLD(), (math.pi/2, 0, 0))
+        st = mat("#a8a6a1", .34, .95, noise=.2, nscale=1); lathe([(0, -.55), (3.0, -.55), (3.15, -.4), (3.9, -.4), (4.1, -.25), (4.15, .5), (3.7, 1.4), (0, 1.4)], st, 128, rot=(-math.pi/2, 0, 0)); torus((0, -.55, 0), 2.6, .09, GOLD(), (math.pi/2, 0, 0)); torus((0, -.4, 0), 3.55, .06, GOLD(), (math.pi/2, 0, 0))
         [ball((3.55*math.cos(a), -.44, 3.55*math.sin(a)), .17, GOLD(), n=20) for a in (j*math.pi/8 for j in range(16))]; cyl((0, -.5, 0), (0, -1.5, 0), .4, STEEL(.2), b=.05); [cyl((0, -1.3, 0), (1.95*math.cos(a), -1.3, 1.95*math.sin(a)), .12, GOLD()) for a in (j*2*math.pi/5+.3 for j in range(5))]; torus((0, -1.3, 0), 1.55, .13, GOLD(), (math.pi/2, 0, 0)); [ball((2.0*math.cos(a), -1.3, 2.0*math.sin(a)), .23, mat("#c9202c", .2, coat=1)) for a in (j*2*math.pi/5+.3 for j in range(5))]
         [cyl((3.6*math.cos(a), .9, 3.6*math.sin(a)), (4.3*math.cos(a), .9, 4.3*math.sin(a)), .24, STEEL(.15)) for a in (j*math.pi/6 for j in range(12))]
     o = new(d); [setattr(q, "location", Vector(q.location)+Vector((4.5, 0, 0))) for q in o]; group(o, (-4.5, -.3, 0), (0, 0, -math.radians((0, 3, 9, 19, 33, 50, 68, 85, 97, 104)[i])))
-    light("AREA", (-9, -14, 11), (0, 0, 0), 5200, "#ffe6c8", 7); light("AREA", (13, -12, 4), (0, 0, 0), 3200, "#7fa4ff", 7); light("POINT", (3, 5, 1), (0, 0, 0), 300*i, "#ffd070", 1.5); camera((0, -24, 0), (0, 0, 0), 32); render(f"{out}/{what}.png", 1920, 1080, PCT, spp)
+    light("AREA", (-9, -14, 11), (0, 0, 0), 5200, "#fff4e6", 7); light("AREA", (13, -12, 4), (0, 0, 0), 1500, "#f4f1ea", 7); light("POINT", (3, 5, 1), (0, 0, 0), 300*i, "#ffd070", 1.5); camera((0, -24, 0), (0, 0, 0), 32); render(f"{out}/{what}.png", 1920, 1080, PCT, spp)
 elif what == "street": # evening street for the piano. The pavement runs across at the front
     sky([(0, "#ff9a5a"), (.25, "#d8588a"), (1, "#2c1f6a")], .75); box(-60, 60, -12, 60, -.3, 0, mat("#5b5a6e", .55, noise=.25, nscale=.8, bump=.1), 0); box(-60, 60, 9.2, 12, 0, .3, mat("#b5aaa8", .7, noise=.15), .05); box(-60, 60, 12, 14, 0, .3, mat("#9a8f92", .8), 0)
     [box(x, x+3, 3.6, 3.9, 0, .01, mat("#f5e6b8", .6), 0) for x in range(-40, 40, 6)]
@@ -196,15 +196,14 @@ elif what == "street": # evening street for the piano. The pavement runs across 
     cyl((-8.5, 10, .3), (-8.5, 10, 1.4), .33, mat("#d8202c", .4)); ball((-8.5, 10, 1.45), .33, mat("#d8202c", .4)); box(7.6, 8.9, 9.7, 10.7, .3, 2.2, mat("#1f6a4a", .5), .1)
     light("SUN", (-20, -30, 24), (0, 0, 0), 2.6, "#ffb98a", 4); light("SPOT", (0, -6, 26), (0, 3, 0), 9000, "#fff0d0", .6, spot=26); camera((0, -17, 4.6), (0, 10, 5.2), 30); scene(p=(0, 3.5, 0))
 elif what in ("wall", "hole"):
-    sky([(0, "#ffb36a"), (.3, "#ff7a6a"), (1, "#4a3aa0")], 1); b0 = [box(-.96, .96, -.45, .45, -.31, .31, mat(c, .85, noise=.4, nscale=3, bump=.5), .05) for c in ("#a8432a", "#b8502f", "#98391f", "#c05c38")]; [setattr(o, "location", (0, -300, 0)) for o in b0]; mo = mat("#b9a68f", .95, bump=.3); mb = box(-1.03, 1.03, -.3, .3, -.38, .38, mo, 0); mb.location = (0, -300, 0)
+    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#b9b6b0", .4); b0 = [box(-.96, .96, -.45, .45, -.31, .31, mat(c, .95, noise=.5, nscale=4, bump=.8), .04) for c in ("#84483a", "#94584a", "#6f3c33", "#a3685a", "#7a5248")]; [setattr(o, "location", (0, -300, 0)) for o in b0]; mo = mat("#a39c90", .98, noise=.2, bump=.5); mb = box(-1.03, 1.03, -.3, .3, -.38, .38, mo, 0); mb.location = (0, -300, 0)
     for r_ in range(-12, 13):
         for c_ in range(-11, 12):
             x = c_*2.06+(r_ % 2)*1.03; z = r_*.76
-            if what == "hole" and math.hypot(x/1.35, z) < 4.1+.8*math.sin(math.atan2(z, x)*5+1)+R.uniform(-.3, .3): continue
+            if abs(z) > 4.9 or abs(x) > 9.3-R.choice((0, 0, 1, 2))*(1 if z > -4 else 0)-(1.6 if z > 4.3 else 0): continue
+            if what == "hole" and math.hypot(x/1.5, z) < 3.35+.6*math.sin(math.atan2(z, x)*5+1)+R.uniform(-.3, .3): continue
             for src, dy in ((R.choice(b0), 0), (mb, .06)): o = link(bpy.data.objects.new("b", src.data)); o.location = (x, dy+(R.uniform(-.05, .05) if dy == 0 else 0), z)
-    if what == "hole":
-        for i in range(-9, 10): h = R.uniform(3, 9); box(i*3.4-1.6, i*3.4+1.6, 40, 44, -14, -9+h, mat("#5a3a7a", .9), 0); [box(i*3.4+q, i*3.4+q+.35, 39.9, 40, z, z+.5, mat("#ffb84a", .3, emit=1), 0) for q in (-1, -.2, .6) for z in np.arange(-9, -9.6+h, 1.1) if R.random() < .5]
-    light("AREA", (-9, -15, 12), (0, 0, 0), 4600, "#ffe0b8", 5); light("AREA", (14, -10, -2), (0, 0, 0), 1300, "#8f9cff", 6); light("SPOT", (0, -22, 6), (0, 0, 0), 5000, "#fff0d8", 1, spot=34, blend=.9); camera((0, -24, 0), (0, 0, 0), 38); scene()
+    light("AREA", (-12, -11, 13), (0, 0, 0), 6500, "#fff2e2", 3); light("AREA", (14, -12, 3), (0, 0, 0), 900, "#f4f1ea", 7); camera((0, -24, 0), (0, 0, 0), 38); scene()
 elif what == "curtain": # a little theatre for the pie
     world("#5a2030", .3); m = mat("#b3121f", .55, coat=.1, noise=.15, nscale=1.5); n = 700; v = []; 
     for z in (-1, 16): v += [((i/n-.5)*46, 9+.8*math.sin(i/n*150)+.35*math.sin(i/n*61+1), z) for i in range(n+1)]
@@ -223,13 +222,9 @@ elif what == "desert": # a canyon for the dynamite
     for x, y, s in ((-12.5, 13, 1.15), (15, 19, 1.3), (7.5, 34, 1.1)): cyl((x, y, 0), (x, y, 4.6*s), .5*s, gr, b=.2); ball((x, y, 4.6*s), .5*s, gr); [(cyl((x, y, z*s), (x+q*1.35*s, y, z*s), .33*s, gr), ball((x+q*1.35*s, y, z*s), .33*s, gr), cyl((x+q*1.35*s, y, z*s), (x+q*1.35*s, y, (z+1.4)*s), .33*s, gr), ball((x+q*1.35*s, y, (z+1.4)*s), .33*s, gr)) for q, z in ((-1, 2.0), (1, 2.7))]
     light("SUN", (-18, -20, 20), (0, 0, 0), 4.2, "#ffd9a8", 2); camera((0, -19, 4.2), (0, 14, 4.6), 31); scene(-.2, p=(0, 1, 0))
 elif what == "loo": # looking straight down. The water is a circle round (0, 0), radius 1.55, drawn by the app
-    world("#cfe4ff", .7); a = mat("#eef6f4", .15, coat=1); b = mat("#46b5a6", .15, coat=1); base = [box(-.97, .97, -.97, .97, -.1, 0, m, .04) for m in (a, b)]; [setattr(o, "location", (0, 0, -90)) for o in base]
-    for i in range(-7, 8):
-        for j in range(-5, 6): o = link(bpy.data.objects.new("t", base[(i+j) % 2].data)); o.location = (i*2, j*2, -3.6)
-    po = mat("#ffffff", .06, coat=1); L = lambda pr, m, sy=1.0: setattr(lathe(pr, m, 128), "scale", (1, sy, 1))
-    L([(1.45, -2.0), (1.62, -1.7), (2.2, -.7), (2.75, -.15), (2.95, 0), (3.5, 0), (3.75, -.25), (3.6, -1.6), (3.0, -3.6)], po, 1.12); L([(2.72, .1), (2.8, .3), (3.1, .42), (3.5, .38), (3.72, .2), (3.7, .06), (2.72, .06)], mat("#e8b25c", .3, noise=.25, nscale=1.2, coat=1), 1.12)
+    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; world("#c4c2bd", .5)
+    po = _mat("#f1efea", .1, coat=.8); L = lambda pr, m, sy=1.0: setattr(lathe(pr, m, 128), "scale", (1, sy, 1))
+    L([(1.45, -2.0), (1.62, -1.7), (2.2, -.7), (2.75, -.15), (2.95, 0), (3.5, 0), (3.75, -.25), (3.6, -1.6), (3.0, -3.6)], po, 1.12); L([(2.72, .1), (2.8, .3), (3.1, .42), (3.5, .38), (3.72, .2), (3.7, .06), (2.72, .06)], mat("#8a5a34", .4, noise=.5, nscale=1.6, coat=.3), 1.12)
     box(-3.7, 3.7, 4.1, 6.2, -3, .9, po, .35); cyl((0, 5.1, .9), (0, 5.1, 1.05), .55, STEEL(.12), b=.05); [box(q*1.9-.35, q*1.9+.35, 3.55, 4.1, .1, .5, STEEL(.15), .08) for q in (-1, 1)]
-    cyl((8.2, 2.4, -3.5), (8.2, 2.4, -1.6), 1.0, mat("#fffaf0", .9), b=.08); cyl((8.2, 2.4, -1.62), (8.2, 2.4, -1.58), .36, mat("#8a6238", .9)); rug = smoothp([(-3.2, -9), (3.2, -9), (5, -5.4), (4.3, -3.2), (3.6, -3.6), (0, -5.2), (-3.6, -3.6), (-4.3, -3.2), (-5, -5.4)], 8); prism(rug, -3.6, -3.35, mat("#ff6f8f", 1, noise=.2, nscale=9, bump=1), .08)
-    d = mat("#ffd23c", .25, coat=1); ball((-8, -.5, -3.0), .8, d, (1.2, 1, .8)); ball((-7.2, .1, -2.4), .5, d); cyl((-6.95, .3, -2.4), (-6.5, .62, -2.45), .17, mat("#ff7a1a", .4), .22)
-    light("AREA", (-9, 9, 15), (0, 0, 0), 2600, "#fff0d8", 5); light("AREA", (10, -8, 13), (0, 0, 0), 900, "#bcd4ff", 7); light("AREA", (0, 0, 14), (0, 0, 0), 300, "#ffffff", 3); camera((0, -.01, 26), (0, 0, 0), 52); scene(w=(1.55, 0, -1.9), rim=(2.75, 0, 0))
+    light("AREA", (-9, 9, 15), (0, 0, 0), 2600, "#fff6ea", 5); light("AREA", (10, -8, 13), (0, 0, 0), 700, "#f4f1ea", 7); light("AREA", (0, 0, 14), (0, 0, 0), 300, "#ffffff", 3); camera((0, -.01, 26), (0, 0, 0), 52); scene(w=(1.55, 0, -1.9), rim=(2.75, 0, 0))
 else: sys.exit("what is " + what)
