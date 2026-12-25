@@ -1,5 +1,5 @@
 // Double Bill: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/doublebill.mjs http://127.0.0.1:8787 [shots-dir] [solo|dinner|party|shapes] [phones, 2 to 8]
+// Usage: node tests/doublebill.mjs http://127.0.0.1:8787 [shots-dir] [solo|dinner|party|shapes|music|film] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { PAIRS } from "../site/js/data/doublebill.js";
 import { EVENTS } from "../site/js/data/timeline.js";
@@ -23,10 +23,13 @@ const state = (p) => p.evaluate(() => { const box = document.querySelector(".db-
     big: document.querySelector(".db-big")?.textContent || "", over: !!document.querySelector(".result"), kick: document.querySelector(".db-k")?.textContent || "", scores: [...document.querySelectorAll(".db-cell > b")].map((b) => +b.textContent.replace(/\D/g, "")), wet: document.querySelectorAll(".wet").length, gerald: !!document.querySelector(".db-gerald.chomp"),
     spill: [...document.querySelectorAll(".db-board .label, .db-in .question")].some((e) => e.scrollHeight > e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 || e.scrollWidth > e.clientWidth + 1) || (box && !document.querySelector(".final") && box.height / k > 262) }; });
 
+/** Press Start, and skip the intro film. */
+const begin = async (p) => { await p.locator(".lobby-start").click(); await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await p.keyboard.press("Escape"); };
+
 /** Solo: miss every question from number missFrom on (0 = never). */
 async function solo(name, missFrom) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await begin(p);
   let last = "", asked = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.q || s.big} ${s.l} / ${s.r}`);
@@ -55,7 +58,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/double-bill`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/double-bill`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
   const T = `tv${N}-`, want = phones.map(() => 0), saw = new Set(), plan = [(i) => i % 2 === 0, (i) => i < 1, () => true, () => false, (i) => i !== 1, (i) => i > 2 || i === 0]; let asked = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.q || t.big} ${t.l} / ${t.r}`);
@@ -88,12 +91,31 @@ async function group() {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator("button.db-sign.l").waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
+    await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.db-sign.l").waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
     const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".db-box, .db-tally, .db-sign")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > floor; }).map((e) => e.className); });
     check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }
-await Promise.all([(!only || only === "solo") && solo("solo", 0), (!only || only === "dinner") && solo("dinner", 4), (!only || only === "party") && group(), (!only || only === "shapes") && shapes()].filter(Boolean));
+/** Before the intro film the start screen has the background tune; the film sings its own song with nothing else under it; the tune loops under the game;
+ *  the second time round there is no film and the start screen sings. full = watch the film to its end instead of skipping it. */
+async function music(full) {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
+  await lobby("71.5", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("31.2", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 25_000, "film: over too soon"); } else await p.locator(".film-skip").click();
+  await is("71.5 loop", "the game"); await p.locator(".db-in.ask").waitFor({ timeout: 20000 }); await is("71.5 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/71\.5|31\.2/.test(await on()), "music: leaving should stop the tune");
+  if (!full) { await p.evaluate(() => { location.hash = "#/double-bill"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); await lobby("31.2", "the start screen the second time"); await p.locator(".lobby-start").click(); await p.locator(".db-in").first().waitFor({ timeout: 15_000 }); check(await p.locator(".film").count() === 0, "film: played a second time"); }
+  await b.close(); console.log(full ? "film watched to the end" : "music checked");
+}
+
+await Promise.all([(!only || only === "music") && music(), only === "film" && music(true), (!only || only === "solo") && solo("solo", 0), (!only || only === "dinner") && solo("dinner", 4), (!only || only === "party") && group(), (!only || only === "shapes") && shapes()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Double Bill: all good");
