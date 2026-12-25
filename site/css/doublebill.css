@@ -50,7 +50,7 @@ body.ingame[data-felt="lk-gorge"]:has(#db) :is(.nr-line, .ladder) { display: non
 body.ingame main .db-in .question { margin: 6px 0 8px; max-width: none; max-height: 100px; text-align: left; text-wrap: balance; font: 800 36px/1.18 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; }
 body.ingame main .db-in p:not(.question) { margin: 0; max-width: none; font: 600 18.5px/1.38 "Open Sans", sans-serif; color: #fff; text-align: left; text-wrap: pretty; } body.ingame main .db-in p.db-why { margin-top: 8px; font-size: 16.5px; color: #c8e8df; }
 body.ingame main .rush .db-in.ask p:last-child { color: var(--db-gold); font-weight: 800; }
-.db-big { margin: 0 0 6px; font: 400 44px/1.1 "Berkshire Swash", "Open Sans", serif; color: var(--db-gold); text-wrap: balance; } .ask .db-big { margin: 4px 0 0; } .title .db-big { font-size: 52px; }
+.db-big { margin: 0 0 6px; font: 400 42px/1.1 "Sansita One", "Open Sans", sans-serif; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 #7a3d18, 0 4px 0 #2a1208; text-wrap: balance; } .ask .db-big { margin: 4px 0 0; } .title .db-big { font-size: 52px; }
 .db-in.tight .db-big { font-size: 34px; } body.ingame main .db-in.tight p:not(.question) { font-size: 16.5px; } body.ingame main .db-in.tight p.db-why { font-size: 15px; margin-top: 5px; }
 
 /* everybody's popcorn, top right */
