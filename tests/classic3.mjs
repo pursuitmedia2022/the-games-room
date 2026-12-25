@@ -33,7 +33,7 @@ const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.
 
 // Broadside plays a cannonball, fire and smoke on every shot (Kevin 2026-12-06), so it gets longer.
 async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "broadside" ? 420_000 : 240_000))) {
-  await tv.goto(`${base}/#/${id}`);
+  await tv.goto(`${base}/${process.env.QUERY || ""}#/${id}`); // QUERY="?laps=2": a short Capitalism
   await tv.getByRole("button", { name: "Start" }).click();
   const t0 = Date.now();
   let shot = 0;

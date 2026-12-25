@@ -51,7 +51,8 @@ export default async function play(root, game) {
 
   /* ---------- the whole game state ---------- */
   const S = {
-    laps: LENGTHS[len.value()] || 12, lap: 1, turn: 0, pot: 0,
+    laps: +new URLSearchParams(location.search).get("laps") || LENGTHS[len.value()] || 12, // ?laps=2 = a short game for the tests
+    lap: 1, turn: 0, pot: 0,
     own: {}, // space -> { by, floors, pledged }
     seen: {}, // streets the banker has already introduced (first landing)
     scandals: shuffle(SCANDALS.map((_, i) => i)), tips: shuffle(TIP_DECK.slice()),
