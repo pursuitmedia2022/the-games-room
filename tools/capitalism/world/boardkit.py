@@ -41,3 +41,9 @@ def car(x, y, c, r=0, z=-.012):
 def chair(x, y, r, tall=1, tilt=0):
     lea = M("#7a1420", .4, coat=.4); g = G()
     group(new(lambda: (extr([(-.95, 0), (.95, 0), (1.0, 2.2*tall), (.8, 2.75*tall), (0, 2.95*tall), (-.8, 2.75*tall), (-1.0, 2.2*tall)], 0, .28, lea if tall == 1 else M("#15151a", .3, coat=.6), .1), [ball((a*.42, -.01, .7+b*.55), .045, g, (1, .5, 1), 12) for a in (-1.2, 0, 1.2) for b in range(3)], tube([(-1.0, 0, 2.2*tall), (-.8, 0, 2.78*tall), (0, 0, 3.0*tall), (.8, 0, 2.78*tall), (1.0, 0, 2.2*tall)], .05, g))), (x, y, -.55), (tilt, 0, r))
+def rrect(x, y, r, z0, z1, m, b=0):
+    v = []; k = 12
+    for z in (z0, z1):
+        for cx, cy, a0 in ((x-r, y-r, 0), (-x+r, y-r, 1), (-x+r, -y+r, 2), (x-r, -y+r, 3)):
+            for j in range(k+1): a = (a0+j/k)*math.pi/2; v.append((cx+r*math.cos(a), cy+r*math.sin(a), z))
+    n = 4*(k+1); me = bpy.data.meshes.new("r"); me.from_pydata(v, [], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]); me.materials.append(m); o = link(bpy.data.objects.new("r", me)); return bev(o, b) if b else o

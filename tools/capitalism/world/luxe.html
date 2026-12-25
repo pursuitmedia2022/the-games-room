@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><!-- Reads the game's own board (capart.js) for luxe.py: tile places, colours and the icon outlines. Serve with the repo as root. -->
+<div id=b></div><script type="module">
+import { boardSvg, setBoardShape, BW, BH, RECTS, SPACES, DISTRICTS, money } from "/site/js/lib/capart.js";
+setBoardShape(1.6); document.getElementById("b").innerHTML = boardSvg({});
+const svg = document.querySelector("svg"), inv = svg.getScreenCTM().inverse(), icons = [];
+document.querySelectorAll(".cap-sp").forEach((sp) => sp.querySelectorAll("g[fill=none] *").forEach((e) => { if (!e.getTotalLength) return;
+  const m = inv.multiply(e.getScreenCTM()), L = e.getTotalLength(), n = Math.max(8, Math.ceil(L / 1)), w = +e.closest("[stroke-width]").getAttribute("stroke-width") * m.a, d = e.getAttribute("d") || "";
+  const parts = e.tagName === "path" ? d.match(/[Mm][^Mm]*/g).length : 1; const pts = [...Array(n + 1)].map((_, k) => { const q = e.getPointAtLength(L * k / n).matrixTransform(m); return [+q.x.toFixed(2), +q.y.toFixed(2)]; });
+  const out = [[]]; pts.forEach((q, k) => { if (k && Math.hypot(q[0] - pts[k - 1][0], q[1] - pts[k - 1][1]) > L / n * m.a * 1.8 + .3) out.push([]); out[out.length - 1].push(q); }); icons.push(...out.filter((o) => o.length > 1).map((o) => ({ i: +sp.dataset.i, w, pts: o }))); }));
+window.OUT = { BW, BH, RECTS, icons, sp: SPACES.map((s) => ({ kind: s.kind, col: s.d && DISTRICTS[s.d] ? DISTRICTS[s.d].c : null })), svg: svg.outerHTML }; document.body.dataset.ready = 1;
+</script>
