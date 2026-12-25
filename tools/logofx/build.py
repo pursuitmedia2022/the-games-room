@@ -47,7 +47,8 @@ SPEC = {
     "three-card-poker": {"fx": "shine", "layers": [{"box": b, "anim": "bulb", "i": i} for i, b in enumerate([[122, 58, 210, 146], [210, 58, 298, 146], [298, 58, 386, 146], [386, 58, 474, 146], [474, 58, 562, 146]])]},
     "baccarat": {"fx": "shine", "layers": [{"box": [88, 224, 328, 294], "anim": "pill", "i": 0}, {"box": [348, 224, 596, 294], "anim": "pill", "i": 1}]},
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
-    "holdem": {"fx": "shine", "layers": [{"box": [175, 50, 535, 354], "anim": "fan", "o": "50% 120%"}]},
+    # drawn by tools/holdem/logo.html: the four toes of the paw tap one after the other
+    "holdem": {"fx": "shine", "layers": [{"box": b, "blob": True, "anim": "hop", "i": i} for i, b in enumerate([[220, 125, 288, 209], [274, 63, 342, 147], [342, 63, 410, 147], [396, 125, 464, 209]])]},
     "craps": {"fx": "shine", "layers": [{"box": [74, 82, 412, 352], "pred": "redwhite", "above": 232, "anim": "rattle", "behind": True}]},
     "kings-cup": {"fx": "glow", "layers": [{"box": [234, 58, 450, 176], "anim": "flicker"}]},
     "ride-the-bus": {"fx": "glow", "layers": [{"box": [136, 80, 548, 286], "anim": "drive"}]},
