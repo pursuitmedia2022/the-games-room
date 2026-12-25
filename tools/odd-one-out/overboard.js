@@ -42,7 +42,7 @@ if (!PH) {
   T.append(sky, ...back.map((c) => c.d), ...mid.map((c) => c.d), sea, haze, cvB, fins[0], fins[1], fins[2], lineD, ...cr, ...bl, swim, s1, s2, cvF, ...lab, head, head2, board, top, row);
   draw = (t) => {
     for (const c of [...back, ...mid]) c.d.style.transform = `translate(${c.x + c.sp * t}px,${c.y}px)`;
-    at(sea, -24 + 6 * Math.sin(t * .5), -14 + 3 * Math.sin(t * .9), 0, 1.03); at(lineD, 0, yOf(100), 0, 1, .85 * (1 - ease((t - 2.8) / .5)));
+    at(sea, 6 * Math.sin(t * .5), -14 + 3 * Math.sin(t * .9), 0, 1.03); at(lineD, 0, yOf(100), 0, 1, .85 * (1 - ease((t - 2.8) / .5)));
     const b = cvB.getContext("2d"), f = cvF.getContext("2d"); for (const c of [b, f]) { c.setTransform(M, 0, 0, M, 0, 0); c.clearRect(0, 0, W, H); }
     const eliX = X(5);
     // fins cruise about, then close in on Eli
