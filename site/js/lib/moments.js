@@ -32,14 +32,14 @@ function chipPic(p) {
 export async function ready(m, keep = []) {
   const want = new Set([...m.pics, ...keep.flatMap((x) => x.pics)]);
   for (const n of Object.keys(PICS)) if (!want.has(n)) delete PICS[n];
-  document.fonts?.load(`${LETTERS.weight || 400} 80px ${LETTERS.font}`).catch(() => {});
+  for (const L of Object.values(LETTERS)) document.fonts?.load(`${L.weight || 400} 80px ${L.font}`).catch(() => {});
   const list = await Promise.all(m.pics.map(pic));
   if (list.some((i) => !i)) return null;
   return Object.fromEntries(m.pics.map((n, i) => [n, list[i]]));
 }
 
 /** The lettering of the big word. */
-export const LETTERS = { font: '"Grenze"', size: 1.22, caps: true, weight: 800 };
+export const LETTERS = { good: { font: '"Oleo Script Swash Caps"', size: 1.25, weight: 700, base: .32 }, bad: { font: '"Grenze"', size: 1.22, weight: 800, caps: true } };
 /* ---------- the paintbox every moment gets ---------- */
 function paintbox(X, P, won, lost) {
   const k = { X, P, won, lost, all: [...won, ...lost] };
@@ -78,7 +78,7 @@ function paintbox(X, P, won, lost) {
   k.dizzy = (x, y, d, t) => { for (let i = 0; i < 4; i++) { const q = t * 6 + i * TAU / 4, f = Math.sin(q); at(x + Math.cos(q) * d * .62, y - d * .5 + f * d * .13, () => { X.fillStyle = "#ffd83d"; X.strokeStyle = "#5a2a00"; X.lineWidth = 3; X.beginPath(); for (let j = 0; j < 10; j++) { const r = d * (j % 2 ? .05 : .115), z = j * Math.PI / 5 - Math.PI / 2; X.lineTo(Math.cos(z) * r, Math.sin(z) * r); } X.closePath(); X.stroke(); X.fill(); }, { a: f > -.35 ? 1 : .55, turn: Math.sin(t * 5 + i) * .4 }); } };
   /** The big word. It slams in at `from`, solid enough to stub a toe on. */
   k.word = (text, x, y, size, t, { good = true, wide = 1480 } = {}) => {
-    if (t < 0) return; const L = LETTERS; text = L.caps ? text.toUpperCase() : text; size *= L.size || 1;
+    if (t < 0) return; const L = LETTERS[good ? "good" : "bad"]; text = L.caps ? text.toUpperCase() : text; size *= L.size || 1;
     X.save(); X.font = `${L.weight || 400} ${size}px ${L.font}`; const len = X.measureText(text).width; if (len > wide) size *= wide / len;
     const q = t < .16 ? lerp(1.9, .96, (t / .16) ** 1.6) : 1 + .05 * Math.exp(-(t - .16) * 9) * -Math.cos((t - .16) * 30);
     X.translate(x, y); X.rotate(L.turn || 0); X.scale(q, q); X.font = `${L.weight || 400} ${size}px ${L.font}`; X.textAlign = "center"; X.textBaseline = "alphabetic"; X.lineJoin = "round";
