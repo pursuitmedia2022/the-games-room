@@ -30,7 +30,7 @@ export function outline(t) {
 /** Where everybody sits, by door: the middle of their chip, and how wide it is. The front of the room is nearest, so it is bigger. */
 const SEATS = [[1480, 425, 104], [1450, 690, 114], [150, 690, 114], [120, 425, 104], [290, 225, 98], [470, 152, 98], [1130, 152, 98], [1310, 225, 98]];
 /** Where the losers go at midnight: clear of the winner in front and of the padlock. */
-const CELL = [[720, 430], [1350, 430], [560, 484], [1200, 484], [1500, 484], [842, 484], [1020, 300]];
+const CELL = [[720, 430], [1350, 430], [560, 484], [1200, 484], [1490, 484], [822, 484], [1020, 300]];
 /** With nobody at the two side doors there is room for bigger people at the front. */
 const seatAt = (door, l) => (l.some((x) => x.door === 0 || x.door === 3) ? SEATS[door] : { 1: [1436, 668, 150], 2: [164, 668, 150], 4: [290, 250, 112], 7: [1310, 250, 112] }[door] || SEATS[door]);
 
