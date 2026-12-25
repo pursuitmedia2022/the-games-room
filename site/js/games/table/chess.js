@@ -15,7 +15,9 @@ import { feastStage, feastReady } from "../../lib/feaststage.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { LEG_FILM, chairFilm } from "../../lib/chfilm.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -140,19 +142,24 @@ const sqName = (i) => "abcdefgh"[i & 7] + (8 - (i >> 3));
 const NAME = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen", k: "King" };
 const material = (b, col) => b.reduce((t, p) => t + (p && colorOf(p) === col ? VAL[p.toLowerCase()] : 0), 0);
 
+let filmShown = false; // the intro film plays before the first game after the app opens
 export default async function game_(root, game) {
   const life = lifecycle();
-  const ui = shell(root, game), loading = feastReady();
-  themeSong("onemightysquare", "warcouncil");
+  const ui = shell(root, game), loading = feastReady(), film = !filmShown;
+  if (film) LEG_FILM.load(); else themeSong("onemightysquare", "warcouncil"); // the film sings the song, so the first lobby keeps its usual music
   const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });
   if (!life.alive) return;
+  const humans = gamePlayers();
+  if (film && !saved) { // a saved game carries straight on
+    filmShown = true; if (isParty(humans)) phoneWait("Eyes on the TV. Two kings, one goose leg!");
+    await playFilm(LEG_FILM, humans); if (!life.alive) return;
+  } else { musicStop(); LEG_FILM.load(); }
   await loading;
   if (!life.alive) return;
   musicStart("warcouncil");
   const depth = saved ? saved.depth : Number(level.value());
-  const humans = gamePlayers();
   const party = isParty(humans);
   const W = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
   const seats = { w: W, b: B };
@@ -240,5 +247,8 @@ export default async function game_(root, game) {
     tv.ending(); await nextOrAuto(tv.act, humans, "Final scores", 5000);
     if (life.alive) scores();
   }
-  function scores() { finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) }); }
+  async function scores() {
+    if (w && !w.cpu) { if (party) phoneWait("Eyes on the TV!"); await playFilm(chairFilm(w, result, humans), humans); if (!life.alive) return; } // the winner gets the royal chair
+    finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
+  }
 }
