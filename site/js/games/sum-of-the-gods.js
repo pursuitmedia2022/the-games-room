@@ -6,11 +6,13 @@
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/sumgods.css).
 import { h, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { lookFelt } from "../lib/looks.js";
 import { godOf, godEl, godsReady, godsSfx as sfx, hydraEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, LEVELS, sumsFor, hydraBlocks } from "../lib/sums.js";
-import { themeSong, musicStart } from "../lib/music.js";
+import { themeSong, musicStart, musicStop } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { BORED_FILM, giftsFilm } from "../lib/sgfilm.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 
 const START = 3, FOOT = 548; // blocks to begin with; where every column stands
@@ -19,17 +21,23 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 const blocks = (n) => `${n} block${n === 1 ? "" : "s"}`, big = (n) => n.toLocaleString("en-AU");
 const level = (id) => LEVELS.find((l) => l.id === id);
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("olympus");
-  const loading = godsReady(), ui = shell(root, game);
-  themeSong("upintheclouds", "lazyolympus");
+  const loading = godsReady(), ui = shell(root, game), film = !filmShown;
+  if (film) BORED_FILM.load(); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
   await intro(ui.body, game, {
     rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers make your column grow.",
       "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 1, 2 or 3 blocks. Get it wrong and you lose two.",
       "Round three: make the numbers on the Hydra’s heads to chop them off. Get one wrong and two grow back.", "The tallest column at the end wins."],
   });
   if (!life.alive) return;
+  if (film) {
+    filmShown = true; if (party.room) phoneWait("Eyes on the TV. The gods are bored!");
+    await playFilm(BORED_FILM, gamePlayers()); if (!life.alive) return;
+  } else { musicStop(); BORED_FILM.load(); }
   musicStart("lazyolympus");
   await loading;
   if (!life.alive) return;
@@ -245,6 +253,7 @@ export default async function play(root, game) {
   news(solo ? `${blocks(top)} high!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 24 ? "Zeus is worried about his job." : top >= 12 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${blocks(top)} high. Zeus is already bored again.`));
   players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `Your column is ${blocks(p.score)} high.` }));
   await hold(5500, true); if (!life.alive) return;
+  if (!solo || top >= 12) { await playFilm(giftsFilm(best[0], players), players); if (!life.alive) return; } // the winner gets a present from every god
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, { lines: [solo ? `Your column was ${blocks(top)} high.` : `${names(best.map((p) => p.name))} finished on top, ${blocks(top)} high.`], onAgain: () => play(root, game) });
 }

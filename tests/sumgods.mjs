@@ -29,13 +29,17 @@ const reset = (p) => p.evaluate(() => { window._val = new Map(); window._first =
 const nums = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map((x) => +x.textContent.replace(/,/g, "")), sel);
 const fits = (p) => p.evaluate(() => { const bad = [], rail = document.querySelector(".nr-bot")?.getBoundingClientRect().top || innerHeight; for (const e of document.querySelectorAll(".sg-in, .sg-news, .sg-tab, .sg-blk, .sg-title, .sg-pad, .sg-keys, .sg-name, .sg-tag.on, .sg-god")) { const r = e.getBoundingClientRect(); if (!r.width) continue; if (e.matches(".sg-in, .sg-tab") && e.scrollHeight > e.clientHeight + 3) bad.push(`spills: ${e.className} ${e.textContent.slice(0, 60)}`); if (e.matches(".sg-in, .sg-tab") && e.scrollWidth > e.clientWidth + 3) bad.push(`too wide: ${e.textContent.slice(0, 60)}`); if (r.left < -2 || r.right > innerWidth + 2) bad.push(`off the side: ${e.className} ${e.textContent.slice(0, 40)}`); if (r.bottom > rail + 3) bad.push(`under the bottom row: ${e.className} ${e.textContent.slice(0, 40)}`); } return bad; });
 
+/** The intro film before the first game, or the winner's film: is it the right one, and does Skip end it. */
+async function film(p, name, label) { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === label, `${name}: the wrong film`); await shot(p, name, 2500); await p.locator(".film-skip").click(); await p.waitForFunction(() => !document.querySelector(".film:not(.out)")); }
+const INTRO = "The Sum of the Gods intro film", WIN = "The winner's film", films = new Set();
+
 async function solo(name = "solo", viewport = { width: 1600, height: 900 }, opts = {}) {
   const ctx = await browser.newContext({ viewport, ...opts }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/sum-of-the-gods`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/sum-of-the-gods`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, `${name}-film`, INTRO);
   const end = Date.now() + 110_000; let zeus = 0, brave = 0, want = 3, chops = 0, last = "";
   while (Date.now() < end) {
-    const s = await p.evaluate(() => ({ title: !!document.querySelector(".sg-title"), pad: !!document.querySelector(".sg-pad .sg-blk:not(:disabled)"), hide: !!document.querySelector(".sg-pad.hide"), tabs: !!document.querySelector("button.sg-tab"), keys: !!document.querySelector(".sg-key:not(:disabled)"), sum: document.querySelector(".sg-ask")?.firstChild?.textContent, target: document.querySelector(".sg-want")?.textContent, news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", over: !!document.querySelector(".result"), ending: !!document.querySelector(".sg-stage.ending") }));
-    if (s.over) break; (await fits(p).catch(() => [])).forEach((b) => check(false, `${name}: ${b}`));
+    const s = await p.evaluate(() => ({ title: !!document.querySelector(".sg-title"), pad: !!document.querySelector(".sg-pad .sg-blk:not(:disabled)"), hide: !!document.querySelector(".sg-pad.hide"), tabs: !!document.querySelector("button.sg-tab"), keys: !!document.querySelector(".sg-key:not(:disabled)"), sum: document.querySelector(".sg-ask")?.firstChild?.textContent, target: document.querySelector(".sg-want")?.textContent, news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", over: !!document.querySelector(".result"), film: !!document.querySelector(".film:not(.out)"), ending: !!document.querySelector(".sg-stage.ending") }));
+    if (s.over) break; if (s.film) { await film(p, `${name}-win-film`, WIN); films.add(name); continue; } (await fits(p).catch(() => [])).forEach((b) => check(false, `${name}: ${b}`));
     if (s.title) { await shot(p, `${name}-title${zeus ? (brave ? 3 : 2) : 1}`, 500); await p.keyboard.press("Enter"); }
     else if (s.pad && !s.hide && s.target !== last) {
       last = s.target; zeus++; await reset(p); const how = reach(await nums(p, ".sg-pad .sg-blk"), { cap: 1200 }).get(+s.target); check(how, `no way to make ${s.target}`);
@@ -51,7 +55,7 @@ async function solo(name = "solo", viewport = { width: 1600, height: 900 }, opts
     else if (s.news || s.big) await p.keyboard.press("Enter");
     await p.waitForTimeout(40);
   }
-  check(await p.locator(".result").count(), `${name} did not finish`); await shot(p, `${name}-result`, 900);
+  check(await p.locator(".result").count(), `${name} did not finish`); check(films.has(name), `${name}: no winner's film`); await shot(p, `${name}-result`, 900);
   const score = num(await p.locator(".big-score").first().textContent().catch(() => "")); check(zeus === 4 && brave === 5, `${name}: ${zeus} numbers and ${brave} sums`); check(score === want, `${name} scored ${score}, not ${want}`);
   console.log(`${name}: ${zeus} numbers, ${brave} sums, ${chops} swings, ${score} blocks`); await ctx.close();
 }
@@ -64,7 +68,7 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/sum-of-the-gods`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/sum-of-the-gods`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `${T}film`, INTRO);
   const end = Date.now() + 150_000, saw = new Set(), sent = phones.map(() => ""), counts = { zeus: 0, sum: 0, chop: 0, wrong: 0 };
   let busy = true;
   const player = async (ph, i) => { const id = ["", "se-", "side-"][i] ?? "x"; while (busy) {
@@ -79,8 +83,8 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
   } };
   const playing = phones.map(player);
   while (Date.now() < end) {
-    const t = await tv.evaluate(() => ({ title: document.querySelector(".sg-title")?.textContent || "", round: [...document.querySelectorAll(".sg-low")][0]?.className || "", news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", moved: !!document.querySelector(".sg-by"), chop: !!document.querySelector(".sg-head.cut"), told: document.querySelector(".sg-told.on")?.textContent || "", over: !!document.querySelector(".result"), hydra: !!document.querySelector(".sg-hydra"), ending: !!document.querySelector(".sg-stage.ending"), at: document.querySelector(".sg-stage")?.dataset.at }));
-    if (t.over) break; (await fits(tv).catch(() => [])).forEach((b) => check(false, `TV: ${b}`));
+    const t = await tv.evaluate(() => ({ title: document.querySelector(".sg-title")?.textContent || "", round: [...document.querySelectorAll(".sg-low")][0]?.className || "", news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", moved: !!document.querySelector(".sg-by"), chop: !!document.querySelector(".sg-head.cut"), told: document.querySelector(".sg-told.on")?.textContent || "", over: !!document.querySelector(".result"), film: !!document.querySelector(".film:not(.out)"), hydra: !!document.querySelector(".sg-hydra"), ending: !!document.querySelector(".sg-stage.ending"), at: document.querySelector(".sg-stage")?.dataset.at }));
+    if (t.over) break; if (t.film) { await film(tv, `${T}win-film`, WIN); films.add(T); continue; } (await fits(tv).catch(() => [])).forEach((b) => check(false, `TV: ${b}`));
     if (t.title) { await shot(tv, `${T}title${t.title.slice(0, 9)}`, 700); await tv.keyboard.press("Enter"); }
     else if (t.ending) await shot(tv, T + "end", 900);
     else if (t.hydra) { if (/chops/.test(t.told)) await shot(tv, T + "hydra-chop", 150); else if (/More/.test(t.told)) await shot(tv, T + "hydra-wrong", 200); else if (/Make/.test(t.told)) await shot(tv, T + "hydra", 300); if (/Hydra/.test(t.news)) await shot(tv, T + "hydra-done", 300); }
@@ -89,7 +93,7 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     if ((t.news || t.big) && !t.moved && !t.ending && taken.has(T + "brave-news")) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  busy = false; await Promise.all(playing); check(await tv.locator(".result").count(), "party did not finish"); await shot(tv, T + "result", 1200);
+  busy = false; await Promise.all(playing); check(await tv.locator(".result").count(), "party did not finish"); check(films.has(T), "party: no winner's film"); await shot(tv, T + "result", 1200);
   check(counts.zeus === 3 && counts.sum === 5, `party: ${counts.zeus} numbers, ${counts.sum} sums`); check(counts.chop > 0, "nobody chopped"); check([...saw].some((s) => /rule|won/.test(s)), "no ending on the phones");
   console.log(`party of ${N}: ${counts.chop} chops, ${counts.wrong} wrong swings; phones said ${[...saw].join(", ")}`);
 }

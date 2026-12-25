@@ -18,7 +18,7 @@ function keys(el, on) {
  * go(value): the words on the send button (value is null until something has been made). onGo(steps) sends; sound(name): "tap", "join" or "no".
  * Returns { el, work, steps(), clear(), stop() }. work is the list of sums so far, for the caller to put where it likes.
  */
-export function sumPad({ blocks, hide = false, go, onGo, sound = () => {}, hint = "Tap a block, a sign, then another block." }) {
+export function sumPad({ blocks, hide = false, go, onGo, sound: noise = () => {}, hint = "Tap a block, a sign, then another block." }) {
   let cells = blocks.map((v) => ({ v, t: ago(v) })), steps = [], past = [], first = -1, op = null, off = false;
   const row = h("div", { class: "sg-blocks", style: { "--n": blocks.length } }), lines = h("div", { class: "sg-work", "aria-live": "polite" });
   const signs = OPS.map((o) => h("button", { type: "button", class: "sg-op", "aria-label": { "+": "plus", "−": "minus", "×": "times", "÷": "divided by" }[o], onclick: () => sign(o) }, o));
@@ -36,25 +36,25 @@ export function sumPad({ blocks, hide = false, go, onGo, sound = () => {}, hint 
   }
   function tap(i) {
     if (off || !cells[i]) return; moan = "";
-    if (first < 0 || !op) { first = first === i ? -1 : i; sound("tap"); return paint(); }
-    if (first === i) { op = null; sound("tap"); return paint(); }
+    if (first < 0 || !op) { first = first === i ? -1 : i; noise("tap"); return paint(); }
+    if (first === i) { op = null; noise("tap"); return paint(); }
     const a = cells[first], b = cells[i], v = work(a.v, op, b.v);
-    if (v === null) { moan = op === "−" ? "You can’t go below zero." : "That doesn’t divide evenly."; op = null; sound("no"); return paint(); }
+    if (v === null) { moan = op === "−" ? "You can’t go below zero." : "That doesn’t divide evenly."; op = null; noise("no"); return paint(); }
     past.push([cells.slice(), steps.slice()]); steps.push([a.v, op, b.v]);
     const wrap = (c) => (c.made ? `(${c.t})` : c.t); cells[i] = { v, made: true, t: hide ? `${wrap(a)}${op}${wrap(b)}` : ago(v) }; cells[first] = null; first = i; op = null;
-    sound("join"); paint(); btns[i].classList.remove("pop"); void btns[i].offsetWidth; btns[i].classList.add("pop"); if (!el.closest(".phone")) btns[i].focus({ preventScroll: true });
+    noise("join"); paint(); btns[i].classList.remove("pop"); void btns[i].offsetWidth; btns[i].classList.add("pop"); if (!el.closest(".phone")) btns[i].focus({ preventScroll: true });
   }
-  function sign(o) { if (off || first < 0) return; op = op === o ? null : o; moan = ""; sound("tap"); paint(); }
-  function back() { if (off) return; moan = ""; if (op) op = null; else if (first >= 0 && !(past.length && cells[first].made)) first = -1; else if (past.length) { [cells, steps] = past.pop(); first = -1; } sound("tap"); paint(); }
+  function sign(o) { if (off || first < 0) return; op = op === o ? null : o; moan = ""; noise("tap"); paint(); }
+  function back() { if (off) return; moan = ""; if (op) op = null; else if (first >= 0 && !(past.length && cells[first].made)) first = -1; else if (past.length) { [cells, steps] = past.pop(); first = -1; } noise("tap"); paint(); }
   keys(el, (e) => { const o = typed(e); if (o) { e.preventDefault(); sign(o); } else if (e.key === "Backspace") { e.preventDefault(); back(); } });
   paint();
   return { el, work: lines, steps: () => steps.slice(), clear() { cells = blocks.map((v) => ({ v, t: ago(v) })); steps = []; past = []; first = -1; op = null; moan = ""; paint(); }, stop() { off = true; paint(); } };
 }
 
 /** Type a whole number. onGo(number). Returns { el, out, value(), stop() }; out shows what has been typed. */
-export function keyPad({ onGo, sound = () => {}, label = "Send" }) {
+export function keyPad({ onGo, sound: noise = () => {}, label = "Send" }) {
   let t = "", off = false; const out = h("div", { class: "sg-typed", "aria-live": "polite" });
-  const add = (d) => { if (off || t.length > 4) return; t = t === "0" ? d : t + d; sound("tap"); paint(); }, del = () => { if (off || !t) return; t = t.slice(0, -1); sound("tap"); paint(); }, done = () => { if (!off && t) onGo(+t); };
+  const add = (d) => { if (off || t.length > 4) return; t = t === "0" ? d : t + d; noise("tap"); paint(); }, del = () => { if (off || !t) return; t = t.slice(0, -1); noise("tap"); paint(); }, done = () => { if (!off && t) onGo(+t); };
   const back = h("button", { type: "button", class: "sg-key del", "aria-label": "Delete", onclick: del }, "⌫"), send = h("button", { type: "button", class: "sg-go", onclick: done }, label);
   const el = h("div", { class: "sg-keys" }, [..."1234567890"].map((d) => h("button", { type: "button", class: `sg-key k${d}`, onclick: () => add(d) }, d)), back, send);
   function paint() { out.textContent = t || "?"; out.classList.toggle("empty", !t); send.disabled = off || !t; back.disabled = off || !t; }
