@@ -14,7 +14,6 @@ const T = (file, beats, bpm, vol = .51) => ({ file: "audio/" + file, len: beats 
 const N = (file, len, vol = .51) => ({ file: "audio/n-" + file, len, vol });
 const TRACKS = {
   // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26), then halved (.13): Kevin heard no change from the small steps
-  capitalism: T("capitalism-smug-lounge", 64, 112, .13),
   menu: T("capitalism-smug-lounge", 64, 112, .13),
   // Last Card (Kevin 2026-12-25): "Brand New Cape" is sung once on the start screen, then "Funky Felony" loops under the game
   brandnewcape: N("brandnewcape", 33.71939, .26), lastcard: N("felony", 22.84685, .13),
@@ -67,6 +66,8 @@ const TRACKS = {
   onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
   boredgods: N("boredgods", 61.2, .26), godgifts: N("godgifts", 33.4, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
+  // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game
+  greedwich: N("greedwich", 35.11660, .26), capitalism: N("penthousehours", 44.44045, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -74,7 +75,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
+const SONGS = { capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

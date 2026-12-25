@@ -13,7 +13,7 @@ import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
-import { musicStart, pageMusic } from "../../lib/music.js";
+import { musicStart, pageMusic, themeSong } from "../../lib/music.js";
 // each event page plays its own tune (Kevin 2026-12-07); the Bigs get theirs on their For Sale / Rent pages
 const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech" };
 const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
@@ -35,13 +35,14 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("money");
   const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
+  themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen
   const saved = await lobbyWithSave(ui.body, game, {
     extra: h("div", { class: "tg-opts cap-opts" }, len),
     rules: ["Roll round Greedwich. Buy what you land on, or throw it to a bidding war.", "Own a whole district and the rent doubles. Then gentrify: three luxury floors and a tower.", "Scandals hit everyone, Insider Tips stay secret. Go bust and you're out. Richest tycoon wins."],
   });
   if (!life.alive) return;
   tableTheme("capglass"); // Kevin 2026-12-26: black glass behind the whole game (his own exception to "no black screens"); the lobby keeps its felt
-  const music = musicStart("capitalism"); // Smug Lounge loops quietly under the game (Kevin 2026-12-07)
+  const music = musicStart("capitalism"); // Penthouse Hours loops quietly under the game (Kevin 2026-12-26)
   const humans = gamePlayers().slice(0, 8);
   const party = isParty(humans);
   const players = humans.map((p) => ({ ...p }));
