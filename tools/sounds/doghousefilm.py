@@ -1,5 +1,5 @@
-# Doghouse Poker's intro film (site/js/lib/dhfilm.js): one soundtrack with the voices, the effects and the song in it.
-# usage: python3 doghousefilm.py   -> site/audio/n-begood. Prints the length music.js needs.
+# Doghouse Poker's two films (site/js/lib/dhfilm.js): each is one soundtrack with the voices, the effects and the song in it.
+# usage: python3 doghousefilm.py   -> site/audio/n-begood (the intro), n-walkies (the winner's film). Prints the lengths music.js needs.
 # S = when the song starts, the same S as in dhfilm.js. The takes are in project files sounds/holdem/raw/film/ (ElevenLabs: the owner = Quibble, Brutus = Jacob L.,
 # Lucky = Georgee). The song is "Bad, Bad Dog" from "Had two aces" to the end, with four bars taken out (CUT + BARS) before the last "Bad, bad dog".
 import subprocess, numpy as np, finalreel as f
@@ -34,11 +34,22 @@ m.own("violin", 12.42, 12.8, 15.2, .35); m.own("keys", 1.6, 2.5, 15.35, .4); m.o
 m.fx("slide", 18.1, .3, .4); m.fx("fall", 18.45, .5, .8); m.voice("brutus", 3.34, 3.84, 19.35, .22)
 m.voice("owner", 7.76, 8.56, 20.45); m.voice("owner", 8.8, 9.62, 21.5); m.fx("dun", 22.45, .28, 1.2); m.voice("brutus", 4.64, 6.12, 23.2, .25)
 # the song
-song = level(rd(A + "n-badbaddog.ogg"), .16); n = int(.03 * SR); r = np.linspace(0, 1, n)[:, None]; a, b, c = (int(v * SR) for v in (FROM, CUT, CUT + BARS))
-one, two = song[a:b].copy(), song[c:]; one[-n:] = one[-n:] * (1 - r) + song[c - n:c] * r; song = f.ends(np.concatenate([one, two]), .01, .05)
+song = level(rd(A + "n-badbaddog.ogg"), .16); n0 = int(.03 * SR); r = np.linspace(0, 1, n0)[:, None]; a, b, c = (int(v * SR) for v in (FROM, CUT, CUT + BARS))
+one, two = song[a:b].copy(), song[c:]; one[-n0:] = one[-n0:] * (1 - r) + song[c - n0:c] * r; song = f.ends(np.concatenate([one, two]), .01, .05)
 m.put(duck(song, S, 32.5, 33.45, .55), S); m.fx("dealt", S + .1, .3); m.fx("chips", 27.1, .3); m.fx("capture", 29.4, .3, .5); m.fx("laugh", 30.9, .2, 1.6); m.voice("lucky", 2.7, 3.68, 32.5, .22)
 for t in (33.3, 34.25, 35.2): m.fx("slide", t, .35, .6)
 m.fx("swipe", 36.4, .4); m.fx("fall", 36.75, .35, .8); m.fx("boom", 37.3, .3, .8)
 m.fx("stamp", 40.55, .4)
 m.voice("owner", 10.72, 12.56, 42.25, .2); m.voice("brutus", 7.3, 7.6, 44.45, .25)
 m.done("begood")
+
+C = 14.6; m = Mix(26.8) # walkies! Nobody has recorded its new lines yet (ElevenLabs credits, 2026-12-26), so it reuses takes from the intro and the rest is lettering
+m.fx("victory", 0, .45); m.fx("chips", .4, .35); m.fx("applause", .5, .2, 1.4); m.fx("awww", 1.75, .4); m.fx("slide", 3.4, .4, .6); m.fx("slide", 4.05, .4, .6)
+m.voice("owner", 10.72, 12.56, 4.8); m.voice("brutus", 3.34, 3.84, 7.0, .22); m.fx("swipe", 7.6, .4); m.fx("bell", 9.5, .3, .9)
+m.fx("gasp", 10.6, .4)
+for n, t in enumerate((11.15, 11.6, 11.95, 12.2, 12.4, 12.55, 12.68, 12.79, 12.89)): m.fx("stamp", t, .22 + n * .03, .3)
+m.own("keys", 3.18, 3.75, 13.0, .85); m.fx("gallop", 13.15, .5, 1.4); m.fx("chaos", 13.3, .15, 1.2)
+a, b, c = (int(v * SR) for v in (16.38, CUT, CUT + BARS)); song = level(rd(A + "n-badbaddog.ogg"), .16); one, two = song[a:b].copy(), song[c:]; one[-n0:] = one[-n0:] * (1 - r) + song[c - n0:c] * r; m.put(f.ends(np.concatenate([one, two]), .01, .05), C)
+for t in (14.6, 16.6): m.fx("gallop", t, .3, 1.95)
+m.fx("gallop", 21.75, .35, 1.1); m.fx("m-wreck", 22.88, .5, 2.0); m.fx("fall", 23.75, .3, .4); m.fx("boing", 24.45, .3); m.voice("lucky", 2.7, 3.68, 24.6, .24)
+m.done("walkies")
