@@ -3,7 +3,7 @@
 import { h } from "./util.js";
 
 export const COLS = 28, ROWS = 14, ROWL = "ABCDEFGHIJKLMN";
-const hsl = (r, c) => [Math.round((c / COLS) * 360), r < 2 ? 62 : r > 11 ? 48 : 72, 88 - r * 4.9];
+const hsl = (r, c) => [Math.round((c / COLS) * 360), r < 2 ? 66 : 74, 90 - r * 5]; // the 3D paint tins are rendered in these colours too
 export const css = (r, c) => { const [H, S, L] = hsl(r, c); return `hsl(${H} ${S}% ${L}%)`; };
 function rgb(r, c) {
   const [H, S0, L0] = hsl(r, c), S = S0 / 100, L = L0 / 100;
@@ -54,24 +54,30 @@ export function clueProblem(text, words) {
 export const tidyClue = (t, words) => String(t || "").trim().split(/\s+/).slice(0, words).join(" ").slice(0, 40);
 
 /**
- * The board. Returns { el, cell(r,c), chip(key, r, c, node), clearChips(), frame([r,c]|null), dim(on), cursor([r,c]|null), at(x,y) }.
- * labels: letters and numbers round the edge (the TV). The phone's board has none to leave room for the squares.
+ * The board: 392 paint tins. Returns { el, cell(r,c), chip(key, r, c, node), clearChips(), frame([r,c]|null), cursor([r,c]|null), at(x,y) }.
+ * labels: letters and numbers round the edge (the TV). tall: turned on its side for an upright phone, pale to deep from
+ * left to right and round the wheel from top to bottom.
+ * The tins are one picture behind the squares; until it has loaded (or if it can't) the squares are plain colours.
  */
-export function board({ labels = true, cls = "" } = {}) {
+export function board({ labels = true, cls = "", tall = false } = {}) {
   const grid = h("div", { class: "sp-grid" });
   const cells = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const el = h("div", { class: "sp-cell", style: { background: css(r, c) }, "data-r": r, "data-c": c });
-    cells.push(el); grid.append(el);
+    cells.push(h("div", { class: "sp-cell", style: { background: css(r, c), gridArea: tall ? `${c + 1} / ${r + 1}` : `${r + 1} / ${c + 1}` }, "data-r": r, "data-c": c }));
   }
+  grid.append(...cells);
+  const tins = h("img", { class: "sp-tins", alt: "", draggable: "false" });
   const top = labels ? h("div", { class: "sp-cols", "aria-hidden": "true" }, [...Array(COLS)].map((_, c) => h("span", {}, String(c + 1)))) : null;
   const side = labels ? h("div", { class: "sp-rows", "aria-hidden": "true" }, [...ROWL].map((l) => h("span", {}, l))) : null;
-  const el = h("div", { class: "sp-board " + cls + (labels ? " lab" : "") }, top, side, grid);
+  const under = h("div", { class: "sp-under" }, tins); // the reveal puts the lids on in here
+  const el = h("div", { class: "sp-board " + cls + (tall ? " tall" : "") }, under, top, side, grid);
+  tins.addEventListener("load", () => el.classList.add("art"));
+  tins.src = `/brand/spectrum/${tall ? "tall" : "tins"}.webp`;
   const chips = new Map();
   let cur = null, frameEls = [];
   const cell = (r, c) => cells[r * COLS + c];
   return {
-    el, grid, cell,
+    el, grid, cell, under,
     chip(key, r, c, node) {
       chips.get(key)?.remove();
       node.classList.add("sp-chip");
@@ -80,6 +86,7 @@ export function board({ labels = true, cls = "" } = {}) {
       const here = [...cell(r, c).querySelectorAll(".sp-chip")];
       here.forEach((n, i) => (n.style.translate = here.length > 1 ? `${(i - (here.length - 1) / 2) * 34}% ${(i % 2 ? -1 : 1) * 12}%` : ""));
     },
+    chipAt: (key) => chips.get(key),
     unchip(key) { chips.get(key)?.remove(); chips.delete(key); },
     clearChips() { chips.forEach((n) => n.remove()); chips.clear(); },
     frame(t) {
@@ -98,10 +105,8 @@ export function board({ labels = true, cls = "" } = {}) {
     },
     /** The square under a screen point, clamped to the board. */
     at(x, y) {
-      const b = grid.getBoundingClientRect();
-      const c = Math.max(0, Math.min(COLS - 1, Math.floor(((x - b.left) / b.width) * COLS)));
-      const r = Math.max(0, Math.min(ROWS - 1, Math.floor(((y - b.top) / b.height) * ROWS)));
-      return [r, c];
+      const b = grid.getBoundingClientRect(), u = (x - b.left) / b.width, v = (y - b.top) / b.height, clamp = (n, k) => Math.max(0, Math.min(n - 1, Math.floor(k * n)));
+      return tall ? [clamp(ROWS, u), clamp(COLS, v)] : [clamp(ROWS, v), clamp(COLS, u)];
     },
   };
 }

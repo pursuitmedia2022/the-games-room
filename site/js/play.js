@@ -58,7 +58,7 @@ const ctx = {
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
   chip: () => myChip(),
-  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && me.color) || "--p4"),
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
@@ -237,6 +237,7 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
+    case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
