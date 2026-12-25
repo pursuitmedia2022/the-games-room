@@ -1,52 +1,198 @@
-// Odd One Out: 10 sets of four, 20 seconds each. Right answers score 20 to 50 depending on speed.
-import { h, shuffle, timerBar, lifecycle, tens } from "../lib/util.js";
+// Odd One Out: Odd One Overboard (Kevin 2026-12-25). Everybody is in a hot air balloon over a sea of sharks, and sinking.
+// Four crates hang on the board, three belong together: throw the odd one overboard. The quicker you do it, the less you have sunk and the more
+// you climb. A wrong answer drops you, and from under the dotted line it drops you in the water, where one right answer gets you out again.
+// Party: ten rounds, highest balloon wins, up to 8 players on their phones. Solo: ten rounds, or until you hit the water.
+// The stage is drawn at 1600 x 900 and scaled to the screen (css/overboard.css).
+import { h, shuffle, timerBar, lifecycle, countdown, clock, tens } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
-import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
-import { gamePlayers, isParty, roundLine, phoneWait } from "../lib/party.js";
-import { choiceRound } from "../lib/rounds.js";
+import { shell, intro, finish } from "../lib/ui.js";
+import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { chipEl } from "../lib/players.js";
+import { answerChip } from "../lib/chips.js";
+import { lookFelt, fit } from "../lib/looks.js";
 import { SETS } from "../data/oddoneout.js";
-import { lookFelt } from "../lib/looks.js";
-import { subjectName, subjectMeta } from "../data/subjects.js";
+import { musicStart, themeSong } from "../lib/music.js";
+import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 
-const ROUNDS = 10;
-const MS = 20_000;
+const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
+const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
+const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("odd");
-  const ui = shell(root, game);
+  const loading = skyReady(), ui = shell(root, game);
+  themeSong("overthesidesong", "oddoneout");
   await intro(ui.body, game, {
-    rules: ["10 sets of four, 20 seconds each.", "Three share a link. Find the one that doesn't.", "Faster answers score more, up to 50 points."],
+    rules: ["You’re in a balloon, and it’s sinking. Three of the four crates belong together: throw the odd one overboard.", "Get it right and you climb. The quicker you are, the higher you go.",
+      "Get it wrong and you drop. Below the dotted line, one more wrong answer puts you in with the sharks.", "In the water you keep playing, and one right answer gets you back in the air.",
+      "Highest balloon after ten rounds wins.", "On your own, hitting the water ends the game, and your score is the highest you got."],
   });
   if (!life.alive) return;
-  const players = gamePlayers();
-  const party = isParty(players);
-  const deck = deal("odd", SETS, ROUNDS);
-  scoreHud(ui, players);
+  await loading;
+  if (!life.alive) return;
+  lookFelt("balloon"); musicStart("oddoneout"); // the end page's song takes over from it
 
-  for (let i = 0; i < deck.length && life.alive; i++) {
-    const set = deck[i];
-    ui.hud("Round", `${i + 1} of ${deck.length}`);
-    const bar = timerBar();
-    const stage = h("div");
-    const panel = h("div", { class: "panel" }, bar.el, stage);
-    ui.body.replaceChildren(panel);
-    const q = { q: "Which one doesn't belong?", a: set.odd, w: set.items.filter((x) => x !== set.odd), why: set.why };
-    const res = await choiceRound(players, stage, q, { meta: subjectMeta(set.s), options: shuffle(set.items), ms: MS, bar, life, art: set.s, artText: set.items.join(" "), look: { id: "odd-one-out", no: i }, phone: { look: "flick" } });
-    if (!life.alive) return;
-    const line = new Map();
-    for (const p of players) {
-      const r = res.get(p.id);
-      const pts = r.ok ? tens(20 + 30 * (r.left / MS)) : 0;
-      p.score += pts;
-      line.set(p.id, { ok: r.ok, pts });
+  const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], n = players.length, first = solo ? START + 100 : START; // alone, a wrong answer or two early on shouldn’t end it
+  const deck = deal("odd", SETS, ROUNDS);
+  const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "ob", b: balloonOf(p.color), ...msg });
+  let no = 0;
+
+  /* ---------- the sky ---------- */
+  const HB = n > 6 ? 232 : n > 4 ? 248 : n > 2 ? 266 : 284, gap = Math.min(190, 960 / n), span = WATER - 104 - HB, yOf = (m) => (m < 0 ? WATER - m : WATER - span * up(m));
+  const bar = timerBar(), board = h("div", { class: "ob-board" }, h("i"), h("i"), pic("sign")), say = h("div", { class: "ob-say", "aria-live": "polite" }), hang = h("div", { class: "ob-hang" });
+  board.append(say);
+  const canvas = (cls, top, height) => { const c = h("canvas", { class: cls, width: 1600, height }), x = c.getContext("2d"); x.translate(0, -top); return { c, x, clear: () => x.clearRect(0, top, 1600, height) }; };
+  const back = canvas("ob-back", 610, 186), front = canvas("ob-front", 330, 466);
+  const fins = [[250, 700, 24, 1], [820, 662, -20, 0.74], [1345, 706, 27, 1.02]].map(([x, y, v, s]) => ({ x, y, v, s, el: pic("fin", "ob-fin") }));
+  const pool = [0, 1, 2].map(() => { const el = h("div", { class: "ob-pool" }, pic("shark")); return { el, img: el.firstChild, t0: -9, dur: 1, x: 0, top: 0 }; });
+  const st = new Map(players.map((p, i) => {
+    const air = balloon(balloonOf(p.color), chipEl(p, "ob-chip")), swim = swimmer(chipEl(p, "ob-chip")), tag = h("span", { class: "ob-tag" }), lab = h("div", { class: "ob-lab", "data-pid": String(p.id), style: { width: `${gap - 6}px` } }, h("b", {}, p.name), tag), box = pic("crate", "ob-throw");
+    air.style.setProperty("--h", HB + "px");
+    p.score = first;
+    return [p.id, { i, x: 1066 + (i - (n - 1) / 2) * gap, m: first, d: first, best: first, sea: false, hit: Infinity, gone: 0, open: false, lazy: 1.6, thrown: -9, from: 0, air, swim, lab, tag, box, cls: "" }];
+  }));
+  const S = [...st.values()], line = h("div", { class: "ob-line", style: { top: yOf(LINE) + "px" } }, h("span", {}, `${LINE} m`));
+  const stage = h("div", { class: "ob-stage", id: "ob" }, h("div", { class: "ob-sky" }), ["c", "c", "b", "a", "b", "a"].map((k, i) => pic("cloud-" + k, `ob-cloud c${i}`)), h("div", { class: "ob-sea" }, pic("sea"), pic("sea"), pic("sea")), h("div", { class: "ob-haze" }),
+    back.c, fins.map((f) => f.el), line, S.map((s) => s.box), S.map((s) => s.air), S.map((s) => s.swim), pool.map((q) => q.el), front.c, S.map((s) => s.lab), hang, board);
+  let placed = false;
+  const place = () => {
+    if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
+    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const foot = lp ? 0 : document.querySelector(".nr-bot")?.offsetHeight || 0, y1 = innerHeight - foot; // the lowest name tag ends at 768: keep it above the bottom row
+    const k = lp ? Math.min(w / 1560, innerHeight / 790) : Math.min(w / 1600, innerHeight / 900, y1 / 790);
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${lp ? innerHeight - 790 * k : Math.min(innerHeight / 2 - 450 * k, y1 - 790 * k)}px) scale(${k})`;
+  };
+
+  /* ---------- one clock moves everything: it stands still while the game is paused ---------- */
+  let T = 0, last = performance.now(), wet = false; const spray = [], rings = [];
+  const hitWater = (x, size, seed, delay = 0) => spray.push({ x, size, seed, t: T + delay }), ringAt = (x, r, seed, delay = 0, dur = 2.4) => rings.push({ x, r, seed, t: T + delay, dur });
+  const leap = (x, delay, top, dur) => { const q = pool.find((s) => T > s.t0 + s.dur); if (!q) return; Object.assign(q, { x, t0: T + delay, top, dur }); ringAt(x, 60, 3, delay, 2.6); hitWater(x, 0.72, 3 + x, delay); hitWater(x + 20, 0.8, 43 + x, delay + dur * 0.86); };
+  const move = (el, x, y, r = 0, s = 1) => { el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg)${s === 1 ? "" : ` scale(${s})`}`; };
+  function frame() {
+    if (!life.alive || (!stage.isConnected && T > 1)) return;
+    const now = performance.now(), dt = clock.paused ? 0 : Math.min(0.1, (now - last) / 1000); last = now; T += dt;
+    if (dt) {
+      back.clear();
+      const swimming = S.filter((s) => s.sea && T > s.gone);
+      fins.forEach((f, k) => { // the sharks cruise about, and circle whoever is in the water
+        const goal = swimming[k % Math.max(1, swimming.length)];
+        if (goal) { const a = T * 1.1 + k * 2.4, gx = goal.x + Math.cos(a) * 118, gy = 712 + Math.sin(a) * 13, was = f.x; f.x += (gx - f.x) * (1 - Math.exp(-dt * 1.8)); f.y += (gy - f.y) * (1 - Math.exp(-dt * 2)); f.dir = f.x >= was ? 1 : -1; }
+        else { f.x += f.v * dt; if (f.x > 1500 || f.x < 90) f.v = f.x > 800 ? -Math.abs(f.v) : Math.abs(f.v); f.dir = f.v > 0 ? 1 : -1; }
+        const s = f.s * (goal ? 0.82 : 1), y = f.y + 2.5 * Math.sin(T * 2.2 + k); f.el.style.transform = `translate(${f.x - 46 * s * f.dir}px, ${y - 72 * s}px) scale(${s * f.dir}, ${s})`; wake(back.x, f.x + 34 * f.dir * s, y - 1, 140 * s * f.dir, k * 31, T);
+      });
+      for (const s of S) {
+        if (s.open && !s.sea) s.m = Math.max(20, s.m - SINK * dt);
+        const falling = !s.sea && T > s.hit - 0.6;
+        if (falling) s.d -= (s.v = (s.v || 0) + 900 * dt) * dt * (s.d > 0 ? 0.45 : 1); // pixels below the water, metres above it
+        else if (!s.sea) s.d += (s.m - s.d) * (1 - Math.exp(-dt * (s.open ? 5 : s.lazy)));
+        if (!s.sea && T >= s.hit) { s.sea = true; s.gone = T + 0.9; s.sunk = T; hitWater(s.x, 0.7, 77 + s.i); s.hit = Infinity; }
+        const y = yOf(Math.max(-60, s.d)), wob = T < s.shake ? 7 * Math.sin((s.shake - T) * 9) * Math.min(1, s.shake - T) : 0;
+        if (s.sea) { const q = T - s.sunk; s.air.style.opacity = Math.max(0, 1 - ease((q - 0.15) / 0.45)); if (q < 0.8) move(s.air, s.x + 30 * q, WATER + 14 + 60 * q, 10 + 34 * ease(q / 0.8)); }
+        else { s.air.style.opacity = s.born ? Math.min(1, (T - s.born) / 0.4) : 1; move(s.air, s.x, y, 1.6 * Math.sin(T * 1.1 + s.i * 1.3) + wob); }
+        const w = s.sea ? T - s.gone : -1; s.swim.style.opacity = w > 0 ? Math.min(1, w * 4) : 0;
+        if (w > 0) { const by = 5 * Math.sin(T * 2.4 + s.i); move(s.swim, s.x, 726 + by + 50 * (1 - ease(w / 0.5)), 6 * Math.sin(T * 1.7 + s.i)); foam(back.x, s.x, 728 + by * 0.4, 56, 1, s.i + 5, Math.min(1, w * 2)); }
+        s.lab.style.transform = `translate(${s.x.toFixed(1)}px, ${Math.min(726, s.sea ? 726 : y + 3).toFixed(1)}px)`;
+        if (!s.note) { const t = s.sea ? "Swimming" : `${Math.max(0, Math.round(s.d))} m`, c = s.cls || (s.sea || s.d < LINE - 0.5 ? "bad" : ""); if (s.tag.textContent !== t) s.tag.textContent = t; if (s.tagCls !== c) s.tag.className = "ob-tag " + (s.tagCls = c); }
+        const k = T - s.thrown; if (k < 2) { const cy = s.from - 90 * k + 330 * k * k, cx = s.x + 34 + 40 * k; if (cy < WATER) { s.box.style.opacity = 1; move(s.box, cx, cy, 60 * k); } else if (s.box.style.opacity !== "0") { s.box.style.opacity = 0; hitWater(cx, 0.34, s.i * 9 + 1); } }
+      }
+      for (const q of pool) { const k = (T - q.t0) / q.dur; if (k <= 0 || k >= 1) { q.el.style.opacity = 0; continue; } q.el.style.opacity = 1; q.el.style.left = q.x - 210 + "px"; q.img.style.transform = `translate(60px, ${724 - (724 - q.top) * 4 * k * (1 - k)}px) rotate(${-7 + 24 * k}deg)`; }
+      for (const l of [spray, rings]) for (let k = l.length; k--;) if (T - l[k].t > (l[k].dur || 1.9)) l.splice(k, 1);
+      if (spray.length || rings.length || wet) { front.clear(); wet = spray.length + rings.length > 0; rings.forEach((r) => T > r.t && foam(front.x, r.x, 728, r.r + 80 * Math.min(1, (T - r.t) * 1.3), 1.3, r.seed, Math.min(1, r.dur - (T - r.t)))); spray.forEach((q) => splash(front.x, q.x, 728, T - q.t, q.size, q.seed)); }
     }
-    if (party) stage.append(roundLine(players, line));
-    else if (res.get(players[0].id).ok) stage.querySelector(".feedback").firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`;
-    scoreHud(ui, players);
-    phoneWait("Next one coming up…");
-    await nextOrAuto(panel, players, i + 1 < deck.length ? "Next" : "Final scores");
+    requestAnimationFrame(frame);
+  }
+  ui.body.replaceChildren(bar.el, stage); place(); placed = true;
+  window.addEventListener("resize", place); requestAnimationFrame(frame);
+
+  /** Waits, standing still while the game is paused. skip: a click, Enter or Space moves on early. */
+  const hold = (ms, skip = false) => new Promise((done) => {
+    const t = life.track(countdown(ms, null, () => end()));
+    const key = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); end(); } };
+    function end() { t.stop(); window.removeEventListener("keydown", key); stage.removeEventListener("click", end); window.removeEventListener("gamesroom:leave", end); done(); }
+    window.addEventListener("gamesroom:leave", end);
+    if (skip) setTimeout(() => { window.addEventListener("keydown", key); stage.addEventListener("click", end); }, 500);
+  });
+  const sign = (big, small = "", cls = "") => { say.className = "ob-say " + cls; say.replaceChildren(h("div", { class: "ob-t" }, big), small ? h("p", {}, small) : ""); fit(say, cls === "ask" ? 42 : 44, 18); };
+  const hud = () => { ui.hud("Round", `${Math.max(1, no)} of ${deck.length}`); if (solo) ui.hud("Best", `${me.score.toLocaleString()} m`); };
+  /** What a player's tag says until the next note() (nothing = back to their height). */
+  const note = (s, text = "", cls = "") => { s.note = text; s.cls = ""; if (text) { s.tag.textContent = text; s.tag.className = "ob-tag " + cls; } s.tagCls = null; };
+  const toss = (s) => { s.open = false; if (!s.sea) { s.m = Math.max(20, tens(s.m)); s.thrown = T; s.from = yOf(s.d) - 46; } sfx(s.sea ? "lock" : "crate"); };
+
+  /* ---------- one round: Map(player id -> { value, left }) ---------- */
+  async function ask(items) {
+    place();
+    const crates = items.map((o, i) => { const label = h("span", { class: "ob-word" }, o); return h(remote ? "div" : "button", { class: "ob-crate", style: { "--d": `${i * 0.08}s` }, ...(remote ? {} : { type: "button" }) }, pic("crate"), h("span", { class: "ob-label" }, answerChip(i), label)); });
+    hang.replaceChildren(...crates); crates.forEach((c) => fit(c.querySelector(".ob-word"), 23, 12));
+    sign("Which one goes overboard?", "", "ask"); line.classList.add("on"); sfx("ask");
+    for (const s of S) { note(s); s.open = true; s.lazy = 1.6; }
+    let res;
+    if (!remote) {
+      const r = await new Promise((done) => {
+        const t = life.track(countdown(MS, (l) => bar.set(l / MS), () => end(null)));
+        const onKey = (e) => { const i = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0) end(items[i]); }, bye = () => end(null);
+        function end(value) { const left = t.left(); t.stop(); window.removeEventListener("keydown", onKey); window.removeEventListener("gamesroom:leave", bye); crates.forEach((b) => (b.disabled = true)); if (value !== null) toss(S[0]); done({ value, left }); }
+        window.addEventListener("gamesroom:leave", bye); window.addEventListener("keydown", onKey);
+        crates.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(items[i]); }));
+      });
+      res = new Map([[me.id, r]]);
+    } else res = await collect(players, (p) => { const s = st.get(p.id); return { kind: "choice", look: "overboard", skin: "lk-balloon", q: "Which one goes overboard?", options: items, b: balloonOf(p.color), m: Math.round(s.m), sea: s.sea }; },
+      { ms: MS, bar, onAnswer: (pid) => { const s = st.get(pid); if (s) { toss(s); note(s, "Thrown!", "gold"); } } });
+    for (const s of S) if (s.open) { s.open = false; if (!s.sea) s.m = Math.max(20, tens(s.m)); }
+    return res;
+  }
+
+  /* ---------- the game ---------- */
+  hud(); sfx("on"); requestAnimationFrame(() => requestAnimationFrame(place)); // again, once the bottom row has its full height
+  sign("Stay out of the water", "Below the dotted line, one more wrong answer and you’re in."); line.classList.add("on");
+  players.forEach((p) => tell(p, { step: "wait", big: "Up you go!", text: "Stay out of the water.", m: first }));
+  await hold(4200); // the curtain is still opening for the first second or so
+
+  while (life.alive && no < deck.length && !(solo && S[0].sea)) {
+    const set = deck[no]; no++; hud();
+    const items = shuffle(set.items), got = await ask(items); if (!life.alive) return;
+    const good = [], bad = [], fell = [], out = [], low = [];
+    for (const p of players) {
+      const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea;
+      if (ok) {
+        good.push(p); s.lazy = 1.3;
+        if (s.sea) { s.sea = false; s.born = T; s.d = 0; s.v = 0; s.m = 120; out.push(p); } else s.m += tens(60 + 70 * (r.left / MS));
+        s.best = Math.max(s.best, s.m); note(s); s.cls = "good";
+        tell(p, { step: "ok", from: wet0 ? 0 : was, m: s.m, out: wet0 });
+      } else {
+        bad.push(p); s.shake = T + 2.2; note(s); s.cls = "bad";
+        if (s.sea) { note(s, none ? "Too slow" : "Still in!", "bad"); tell(p, { step: "still", none }); }
+        else if (s.m < LINE) { fell.push(p); s.m = 0; s.v = 0; s.hit = T + 1.5; tell(p, { step: "sea", none, from: was, solo }); }
+        else { s.m = Math.max(20, s.m - DROP); if (s.m <= 60) low.push(s); tell(p, { step: "no", none, from: was, m: s.m, low: s.m < LINE }); }
+      }
+      p.score = solo ? s.best : s.m;
+    }
+    // the odd crate drops off the board, and the water sorts out who was wrong
+    const drop = hang.children[items.indexOf(set.odd)]; [...hang.children].forEach((c) => c.classList.toggle("dim", c !== drop)); drop.classList.add("go"); { const right = items.indexOf(set.odd) % 2, x = right ? 424 : 172; hitWater(x, 0.62, 21, 0.46); ringAt(x, 60, 12, 0.46); }
+    hud(); sfx(good.length ? "right" : "wrong"); if (fell.length) sfx("fall");
+    fell.slice(0, 3).forEach((p) => leap(st.get(p.id).x - 78, 0.8, 440, 1.3));
+    if (low.length && fell.length < 3) setTimeout(() => { if (life.alive) { const s = low[Math.floor(Math.random() * low.length)]; leap(s.x - 88, 0.05, 525, 1.2); sfx("near"); } }, fell.length ? 2600 : 1700);
+    sign(`It was ${set.odd}`, set.why);
+    await hold(fell.length || out.length ? 4600 : 5000, !fell.length); if (!life.alive) return;
+    line.classList.remove("on");
+    if (fell.length) { sign(solo ? "You’re in the water!" : fell.length > 3 ? `${fell.length} players are swimming` : `${names(fell.map((p) => p.name))} ${fell.length > 1 ? "are" : "is"} in the water!`, solo ? "The sharks say thanks for dropping in." : "One right answer gets you back in the air."); await hold(3200, true); }
+    else if (out.length) { sign(`${out.length > 3 ? `${out.length} players are` : names(out.map((p) => p.name)) + (out.length > 1 ? " are" : solo ? " are" : " is")} back in the air!`, "The sharks are very disappointed."); await hold(2600, true); }
+    if (!life.alive) return;
   }
   if (!life.alive) return;
-  finish(ui.body, game, players, { onAgain: () => play(root, game) });
+
+  /* ---------- the end ---------- */
+  const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top); hang.replaceChildren();
+  if (!solo) {
+    S.forEach((s) => note(s)); if (top) best.forEach((p) => { st.get(p.id).cls = "gold"; st.get(p.id).air.classList.add("win"); });
+    sfx(top ? "win" : "wrong");
+    sign(!top ? "Nobody wins!" : best.length > 3 ? `${best.length} players win!` : best.length > 1 ? `${names(best.map((p) => p.name))} win!` : `${best[0].name} wins!`, top ? `${top.toLocaleString()} metres up${best.length > 1 ? " each" : ""}, and bone dry.` : "Everybody’s in the water. The sharks have had a lovely time.", "final");
+    players.forEach((p) => tell(p, { step: "wait", big: best.includes(p) && top ? "You win!" : "All done", text: p.score ? `You finished ${p.score.toLocaleString()} metres up.` : "You finished in the water.", m: p.score, sea: st.get(p.id).sea }));
+    await hold(5000, true); if (!life.alive) return;
+  }
+  window.removeEventListener("resize", place);
+  finish(ui.body, game, players, {
+    lines: solo ? [S[0].sea ? `You hit the water in round ${no}. The highest you got was ${me.score.toLocaleString()} metres.` : `Ten rounds and still dry. The highest you got was ${me.score.toLocaleString()} metres.`] : [`${deck.length} rounds. Your score is how high you finished, in metres.`],
+    onAgain: () => play(root, game),
+  });
 }
