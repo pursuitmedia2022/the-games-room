@@ -3,7 +3,7 @@
 @font-face { font-family: "Montserrat Black"; src: url(/fonts/montserrat-black.woff2) format("woff2"); font-display: swap; }
 body.ingame[data-felt="lk-paint"], body.phone.on-felt[data-felt="lk-paint"] { --lk1: #42618f; --lk2: #2f4870; --lk3: #1d2e4c; --mb: "Montserrat Black", Montserrat, "Open Sans", sans-serif; --card: rgba(12,20,40,.8); --gold1: #f0cf8a; }
 body.ingame[data-felt="lk-paint"][data-felt] { background: url(/brand/spectrum/bench.webp) 50% 50% / cover no-repeat fixed; background-color: #2f4870; }
-body[data-felt="lk-paint"] :is(.grail, .ladder), body[data-felt="lk-paint"]:has(.sp-stage) .felt-deco { display: none !important; }
+body[data-felt="lk-paint"] :is(.grail, .ladder), body[data-felt="lk-paint"]:not(.set-open):has(.sp-stage) .felt-deco { display: none !important; }
 body.ingame[data-felt="lk-paint"]:has(.sp-stage) main { padding: 0; }
 body[data-felt="lk-paint"] main .sp-stage :is(button, a):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 

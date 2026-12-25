@@ -1,6 +1,6 @@
 /* Final Reel played on a sideways phone (html.lphone, js/lib/landscape.js), Kevin 2026-12-23: the TV's layout in one screen
    beside the side rail: badges + buttons | board, and picture | question. */
-html.lphone.fr-open body.has-navrail .felt-deco { display: none; }
+html.lphone.fr-open body.has-navrail:not(.set-open) .felt-deco { display: none; }
 html.lphone body.has-navrail .fr { left: var(--side); }
 html.lphone .fr .fr-bar { display: none; }
 html.lphone .fr .fr-in { max-width: none; padding: 10px 18px; }

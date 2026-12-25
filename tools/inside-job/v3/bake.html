@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Inside Job art</title><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=block" rel="stylesheet"><style>*{margin:0}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import { JOBS, META } from "./bake.js";
+await document.fonts.load("800 20px 'Open Sans'");
+window.JOBS = Object.keys(JOBS); window.bake = (n) => JOBS[n](); window.META = META; window.ready = 1;
+</script>
