@@ -1,7 +1,7 @@
 // The sea scenes for the Broadside concepts: moving water with a mirror, painted skies, islands, the chart drawn on the water, fire and smoke.
 import * as THREE from "three";
 import { Water } from "three/addons/objects/Water.js";
-import { ship, TEAM } from "./ship.js";
+import { ship, TEAM } from "./fleet.js";
 export { THREE, ship, TEAM };
 export const V = (x, y, z = 0) => new THREE.Vector3(x, y, z), rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const C = (h) => new THREE.Color(h);
