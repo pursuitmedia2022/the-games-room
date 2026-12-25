@@ -4,9 +4,9 @@
 import { ART } from "../data/broadsideart.js";
 
 const load = (src) => { const i = new Image(); i.decoding = "async"; i.src = src; return i; };
-let pics = null;
-/** The ship and fire pictures (downloaded once). */
-export const mapPics = () => (pics ||= { ships: load("/brand/broadside/ships.webp"), burn: load("/brand/broadside/burn.webp") });
+const pics = { ships: {} };
+/** The ship and fire pictures of these captains (each downloaded once). */
+export const mapPics = (ids = []) => { pics.burn ||= load("/brand/broadside/burn.webp"); ids.forEach((id) => (pics.ships[id] ||= load(`/brand/broadside/ships-${id}.webp`))); return pics; };
 const ready = (i) => i.complete && i.naturalWidth > 0;
 
 /** The filmed map: a square seen at an angle. Its rows stay level, so one weight for the near edge is enough. */
@@ -18,12 +18,12 @@ export function tilted([tl, tr, br, bl]) {
 export const flat = (x, y, s) => (u, v) => [x + u * s, y + v * s];
 
 const UW = ART.cell, UH = ART.cellH; // one square in the middle of the pictures, in picture pixels
-export function seaMap(project, team = { A: "p", B: "n" }) {
+export function seaMap(project) {
   const wide = (v) => project(5.5, v)[0] - project(4.5, v)[0], tall = (v) => project(5, v + .5)[1] - project(5, v - .5)[1];
   const quad = (c, u, v, w = 1, h = 1, i = 0) => { c.beginPath(); [[u + i, v + i], [u + w - i, v + i], [u + w - i, v + h - i], [u + i, v + h - i]].forEach(([a, b], k) => c[k ? "lineTo" : "moveTo"](...project(a, b))); c.closePath(); };
-  function ship(c, s, t, { side = "p", alpha = 1, sink = 0, wreck = false, lift = 0 } = {}) {
-    const P = mapPics().ships; if (!ready(P)) return;
-    const [x, y, w, h, ax, ay] = ART.ships[`${side}${s.len}${s.vert ? "v" : "h"}${wreck || sink > .45 ? "x" : ""}`], st = s.cells[0], r = Math.floor(st / 10), k = st % 10;
+  function ship(c, s, t, { side = "dregs", alpha = 1, sink = 0, wreck = false, lift = 0 } = {}) {
+    const P = mapPics([side]).ships[side]; if (!ready(P)) return;
+    const [x, y, w, h, ax, ay] = ART.crew[side].ships[`${s.len}${s.vert ? "v" : "h"}${wreck || sink > .45 ? "x" : ""}`], st = s.cells[0], r = Math.floor(st / 10), k = st % 10;
     const u = k + (s.vert ? .5 : s.len / 2), v = r + (s.vert ? s.len / 2 : .5), [px, py] = project(u, v), sx = wide(v) / UW, sy = s.vert ? tall(v) / UH : sx;
     const [tx, ty] = project(u, v - 1), lean = s.vert ? (tx - px) / (ty - py) : 0; // ships pointing down the map follow its slanting lines
     c.save(); c.globalAlpha = alpha * (1 - Math.max(0, sink - .55) / .45); c.translate(px, py + Math.sin(t * 1.4 + st) * sy * 1.5 - lift);
@@ -33,7 +33,7 @@ export function seaMap(project, team = { A: "p", B: "n" }) {
     c.drawImage(P, x, y, w, h, -ax, -ay, w, h); c.restore();
   }
   /** Draws one moment. ships: [{ cells, len, vert, side, wreck, sink, lift }], marks: Map(square -> "h" | "m"), seen: squares the spyglass found, aim: squares being aimed at. */
-  function draw(c, t, { ships = [], marks = new Map(), seen = [], aim = [], cross = true, quiet = new Set() } = {}) {
+  function draw(c, t, { ships = [], marks = new Map(), seen = [], aim = [], cross = true, quiet = new Set(), pins = [] } = {}) {
     const P = mapPics().burn, at = (i) => [i % 10, Math.floor(i / 10)];
     for (const [i, k] of marks) if (k === "h") { const [u, v] = at(i); quad(c, u, v, 1, 1, .02); c.fillStyle = "rgba(196,24,34,.42)"; c.fill(); }
     for (const i of seen) if (!marks.has(i)) { const [u, v] = at(i); quad(c, u, v, 1, 1, .06); c.fillStyle = `rgba(255,214,110,${.36 + .14 * Math.sin(t * 5)})`; c.fill(); c.strokeStyle = "#ffe39a"; c.lineWidth = Math.max(1.5, wide(5) * .045); c.stroke(); }
@@ -42,6 +42,7 @@ export function seaMap(project, team = { A: "p", B: "n" }) {
       if (cross) { c.fillStyle = "rgba(255,244,214,.2)"; quad(c, 0, v0, 10, h); c.fill(); quad(c, u0, 0, w, 10); c.fill(); }
       quad(c, u0, v0, w, h); c.fillStyle = `rgba(255,232,160,${.5 + .16 * Math.sin(t * 6)})`; c.fill(); c.strokeStyle = "#fff3cf"; c.lineWidth = Math.max(2, wide(5) * .055); c.lineJoin = "round"; c.stroke();
     }
+    for (const { cells, col } of pins) for (const i of cells) { const [u, v] = at(i); quad(c, u, v, 1, 1, .08); c.globalAlpha = .72; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.strokeStyle = "#fff3cf"; c.lineWidth = Math.max(2, wide(5) * .06); c.stroke(); }
     const things = ships.map((s) => [Math.floor(s.cells[s.cells.length - 1] / 10) + .4, () => ship(c, s, t, s)]);
     for (const [i, k] of marks) {
       const [u, v] = at(i), [x, y] = project(u + .5, v + .5), w = wide(v + .5);

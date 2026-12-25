@@ -1,7 +1,7 @@
 """Cuts the 3D renders down to the pictures the game uses (site/brand/spectrum).
 Renders and their Blender scripts: project files concepts/spectrum-paint/ (src/scenes.py, src/lib.py, intro/parts.py).
 Usage: python3 pack.py <renders dir>
-  empty.png board.png lids.png start.png phone.png   the bench, the open tins, the same tins with lids on, the start screen, the upright board
+  empty.png board.png lids.png phone.png   the bench, the open tins, the same tins with lids on, the upright board
   phone-bench.png    the bare bench, upright, for the phone screens
   tin-b, tin-d, tin-s   one big tin for the phone screens: the steel, then the paint in it
   splat<0-3>-<0-5>, crown-<0-5>, drip, curtain, balloon   paint shapes: -d = white matt pass (gets the colour), -s = the shine on it
@@ -36,7 +36,6 @@ def feather(im, n):
 
 # The stage is 1600 x 900 units. The board's picture covers 284,174 to 1316,730 of it (css/spectrum.css .sp-tins).
 save(load("empty").convert("RGB"), "bench")
-save(load("start").convert("RGB"), "start", 86)
 im = load("phone-bench").convert("RGB"); im.thumbnail((860, 1862)); save(im, "bench-phone")
 for name, to in (("board", "tins"), ("lids", "lids")):
     im = load(name).convert("RGB")
