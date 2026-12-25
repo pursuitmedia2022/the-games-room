@@ -1,0 +1,20 @@
+// Storyboard pictures for the treasure trailer and the Slappin' Glove ending: trail8.html?v=lost|guess|found|open|slap|line
+import { R, V, THREE, ship, island, puffs, blast, chips, wake, clearFoam } from "./sea.js";
+import { table, cloudbank, rainfall, lightning } from "./table.js";
+import { person } from "./people.js";
+import { chest, glove } from "./treasure.js";
+const v = new URLSearchParams(location.search).get("v"), F = []; document.body.append(R.domElement); R.setPixelRatio(1);
+const cams = { lost: [30, [0, 2.0, 9.6], [0, 1.35, 0]], guess: [31, [0, 2.7, 11.8], [0, 1.95, 0]], found: [30, [.2, 2.0, 9.2], [.2, 1.5, 0]], open: [30, [0, 2.6, 7.6], [0, 1.6, 0]], slap: [32, [.2, 2.1, 10.4], [.2, 2.05, 0]], line: [32, [0, 2.4, 11.4], [0, 1.6, 0]] }[v];
+const s = table({ living: true, cam: { fov: cams[0], eye: cams[1], at: cams[2] } }), front = new THREE.DirectionalLight(0xfff0dc, v === "lost" ? .35 : 1.1); front.position.set(1, 3, 10); s.S.add(front); s.weather(v === "lost" ? 1 : 0); const t = 3;
+if (v === "lost") { cloudbank(F, t, 1, {}); s.S.add(rainfall(s, t, 1)); lightning && s.S.add(lightning(s, [3.4, 3.7, -4.6], [4.6, .1, -4.4], 4, .8)); }
+const who = (id, x, y, z, sc, pose = {}, rz = 0, ry = null) => { const c = person(id); c.scale.setScalar(sc); c.position.set(x, y, z); c.rotation.z = rz; c.rotation.y = ry ?? -x * .035; c.userData.pose(pose); s.S.add(c); return c; };
+const sand = (r = 3.4) => { island(s, 0, -.2, r, { palms: 0, seed: 7, rock: 0, hgt: .75 }); };
+if (v === "lost") { island(s, 0, 0, 1.7, { palms: 0, seed: 6, rock: 0, hgt: .6 }); island(s, 1.15, -.6, .8, { palms: 3, seed: 12 }); const c = chest(.12); c.scale.setScalar(.62); c.position.set(-.1, .42, .5); c.rotation.set(0, -.3, .06); c.userData.light.intensity = 9; s.S.add(c); }
+if (v === "guess") { sand(3); const c = chest(.05); c.scale.setScalar(.62); c.position.set(0, .3, 2.3); c.userData.light.intensity = 8; s.S.add(c); [["gouda", -3.5, .1], ["olga", -1.75, -.9], ["wigglesworth", 0, -.8], ["buck", 1.8, -.9], ["dregs", 3.55, .1]].forEach(([id, x, z]) => who(id, x, 1.5, z, .95, { talk: .25, brow: .9 })); }
+if (v === "found") { sand(3); const c = chest(.02); c.scale.setScalar(1.05); c.position.set(1.7, .42, .4); c.rotation.y = -.35; s.S.add(c); who("olga", -1.5, 1.35, .2, 1.0, { talk: 1, brow: 1 }); }
+if (v === "open") { sand(3); const c = chest(1); c.scale.setScalar(1.15); c.position.set(0, .3, 0); s.S.add(c); const g = glove(); g.position.set(0, 1.35, .15); g.scale.setScalar(.95); g.rotation.z = -.08; s.S.add(g); const l = new THREE.PointLight(0xffd070, 10, 5, 1.5); l.position.set(0, 1.8, 1.4); s.S.add(l); const beams = new THREE.Group(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, m = new THREE.Mesh(new THREE.CircleGeometry(4, 6, a - .09, .18), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false })); beams.add(m); } beams.position.set(0, 2.1, -1.2); s.S.add(beams); }
+const slapped = (id, x, y, z, sc, rz, dir) => { const c = who(id, x, y, z, sc, { talk: 1, brow: -1 }, rz); c.scale.set(sc * .82, sc * 1.05, sc); const H = c.userData.K.hat; H.position.x += dir * .75; H.position.y += .75; H.rotation.z -= dir * .75; return c; };
+const swing = (x, y, z, sc, rz, dir) => { const g = glove(); g.scale.set(dir * sc, sc, sc); g.position.set(x, y, z); g.rotation.set(0, dir * .75, rz); s.S.add(g); return g; };
+if (v === "slap") { sand(3); slapped("wigglesworth", 1.35, 1.25, 0, 1.0, -.38, 1); swing(-.1, .75, 1.1, 1.0, -.5, -1); who("olga", -2.7, 1.35, -.6, 1.0, { talk: 1, brow: 1 }); }
+if (v === "line") { sand(4); [["gouda", -2.3], ["dregs", -.5], ["fondue", 1.25], ["buck", 3.0], ["churro", 4.6]].forEach(([id, x], i) => i < 3 ? slapped(id, x, 1.4 - i * .02, -.1, .82, -.42 + i * .06, 1) : who(id, x, 1.4, -.2, .82, { talk: .8, brow: -1 }, .1)); swing(.75, 1.0, 1.0, .95, -.55, -1); who("olga", -4.6, 1.45, -.3, .95, { talk: 1, brow: 1 }); }
+clearFoam(s); s.dirty = true; puffs(s)(F); s.render(t); window.ready = 1;
