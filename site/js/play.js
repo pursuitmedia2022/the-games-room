@@ -32,6 +32,7 @@ import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
+import { hasSet, phoneEnd } from "./lib/endpage.js";
 import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
 
 const pad = document.getElementById("pad");
@@ -290,7 +291,8 @@ function handle(m) {
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
-      screen(cashier(m, { chip: myChip(), color: me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4", ordinal }));
+      { const color = me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4";
+        screen(hasSet(m.id) ? phoneEnd(m, myChip(), color, ordinal) : cashier(m, { chip: myChip(), color, ordinal })); }
       break;
     case "host-away": waiting("The TV dropped out", "Hang on, it'll reconnect."); break;
     case "host-gone": leaving = true; joinScreen("The TV closed the room. Thanks for playing!"); break;

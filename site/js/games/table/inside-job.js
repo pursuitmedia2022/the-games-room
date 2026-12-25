@@ -386,5 +386,5 @@ export default async function play(root, game) {
   if (!life.alive) return;
   S.off(); document.body.dataset.felt = "mob";
   music();
-  finish(ui.body, game, humans.slice(0, 8), { lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans.slice(0, 8), { end: { winners: humans.filter(won), title: winner === "R" ? "The Rats win" : "The Family wins" }, lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
 }

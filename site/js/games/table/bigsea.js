@@ -128,5 +128,5 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
   if (!life.alive) return end();
   end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
   const n = afloat(winner);
-  finish(ui.body, game, players, { lines: [`${winner.name} is the last captain afloat${n ? `, with ${n} ship${n === 1 ? "" : "s"} left` : ""}, after ${round} rounds.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: again });
+  finish(ui.body, game, players, { end: { winners: players.filter((p) => p === winner) }, lines: [`${winner.name} is the last captain afloat${n ? `, with ${n} ship${n === 1 ? "" : "s"} left` : ""}, after ${round} rounds.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: again });
 }

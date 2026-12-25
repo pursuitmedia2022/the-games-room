@@ -190,7 +190,7 @@ export default async function play(root, game) {
   humans.forEach((p) => idle(p, `${winners.includes(p) ? "You solved it!" : winners.length ? `${names(winners.map((w) => w.name))} solved it.` : "Nobody solved it."} ${cap}.`, { good: winners.includes(p) }));
   await hold(1200); if (solo) await pick([["go", "Final scores", "gold"]]); else await hold(5000);
   music(); S.dry(); document.body.classList.remove("mo-on"); R.el.remove();
-  finish(ui.body, game, humans, { lines: [winners.length ? `${names(winners.map((w) => w.name + (w.cpu ? " (computer)" : "")))} solved it ${hour < NIGHT ? `at ${hourName(hour).replace("Midnight", "midnight").replace(/^\w/, (c) => c.toLowerCase())}` : "at dawn"}.` : "Nobody solved it.", "500 for solving the case, 50 for every hour left, and 10 for everything you ruled out."], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans, { end: { winners: humans.filter((p) => winners.includes(p)) }, lines: [winners.length ? `${names(winners.map((w) => w.name + (w.cpu ? " (computer)" : "")))} solved it ${hour < NIGHT ? `at ${hourName(hour).replace("Midnight", "midnight").replace(/^\w/, (c) => c.toLowerCase())}` : "at dawn"}.` : "Nobody solved it.", "500 for solving the case, 50 for every hour left, and 10 for everything you ruled out."], onAgain: () => play(root, game) });
 
   /* ================= the pieces of an hour ================= */
   function right(a) { return a.s === sol.s && a.w === sol.w && a.r === sol.r; }
