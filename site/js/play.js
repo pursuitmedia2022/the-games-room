@@ -23,6 +23,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { sumgods } from "./phone/sumgods.js";
 import { truthmachine } from "./phone/truthlab.js";
 import { overboardPage } from "./phone/overboard.js";
 import { doublebill } from "./phone/doublebill.js";
@@ -268,6 +269,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Sum of the Gods: how you did, and the Hydra (phone/sumgods.js). News from the Hydra changes the screen that is up.
+    case "sg": clearTimeout(queued); sumgods(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
     case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
     // Odd One Out, Odd One Overboard: your balloon, up or down (phone/overboard.js)
