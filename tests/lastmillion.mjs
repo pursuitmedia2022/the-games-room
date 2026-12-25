@@ -14,7 +14,9 @@ const fast = (ctx) => ctx.addInitScript((k) => {
   performance.now = () => t0 + (now() - t0) * k; window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / k, ...a); window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / k), ...a);
 }, K);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
-const taken = new Set();
+/** Skip a film if one is playing. The first time each one is seen it is let run for a moment. */
+const filmed = async (p, name, live = 0) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await shot(p, `${name}${live ? "win" : "intro"}-film`, 2600); await b.click({ timeout: 800 }).catch(() => {}); films.add(`${name}${live ? "win" : "intro"}`); return true; };
+const films = new Set(), taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 const index = (q, opts, right) => { const i = opts.indexOf(ANSWER.get(q)); check(i >= 0, `no right answer on screen: ${q}`); return right ? i : (i + 1) % opts.length; };
 const state = (p) => p.evaluate(() => ({ q: document.querySelector(".lm-in .question")?.textContent, live: !!document.querySelector("button.lm-ans:not(:disabled)"), o: [...document.querySelectorAll(".lm-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".lm-ans.correct"),
@@ -27,6 +29,7 @@ async function solo(name, walkAt, missAt, want) {
   await p.goto(`${base}/?nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
   let last = "", asked = 0; const end = Date.now() + 100_000;
   while (Date.now() < end) {
+    if (await filmed(p, `${name}-`, asked)) continue;
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
     if (s.live && s.q !== last) { last = s.q; asked++; if (asked === 2) await shot(p, `${name}-question`, 150); await p.locator(".lm-ans").nth(index(s.q, s.o, asked !== missAt)).click({ timeout: 2500 }).catch(() => {}); }
     else if (s.choose) { if (asked === 5) await shot(p, `${name}-choose`, 200); await p.locator(asked === walkAt ? "button.walk" : "button.stay").click({ timeout: 1500 }).catch(() => {}); }
@@ -36,6 +39,7 @@ async function solo(name, walkAt, missAt, want) {
     await p.waitForTimeout(40);
   }
   check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
+  check(films.has(`${name}-intro`) && films.has(`${name}-win`) === want > 0, `${name}: wrong films: ${[...films]}`);
   const score = num(await p.locator(".big-score").first().textContent().catch(() => "")); check(score === want, `${name} scored ${score}, not ${want}`);
   if (score) { const sent = await p.evaluate(async () => { const r = await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000000 }) }); return r.status; }); check(sent === 200, `the board refused a million (${sent})`); }
   console.log(`${name}: ${asked} questions, ${score}`); await ctx.close();
@@ -55,6 +59,7 @@ async function group() {
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), choose: !!document.querySelector(".lp-choose .lm-btn:not(.hit)"), fun: /fun/.test(document.querySelector(".pk-meta")?.textContent || ""), page: document.querySelector(".lp-page")?.textContent || "" }));
   let asked = 0, last = "", max = 0; const end = Date.now() + 150_000, T = `tv${N}-`, saw = new Set();
   while (Date.now() < end) {
+    if (await filmed(tv, `tv${N}-`, asked)) continue;
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big || t.q}`); max = Math.max(max, num(t.pot));
     if (t.q && t.q !== last && !t.done) { last = t.q; asked++; }
     if (asked === 1 && t.done) await shot(tv, T + "answered");
