@@ -1,7 +1,7 @@
 // Timeline: You Broke History (Kevin 2026-12-25). Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
-// tunnel is today. Each round: four moments from history, put them in order, oldest first. Every one in the right place jumps you a stop closer; none
-// right and you slip back one. The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after ten rounds, whoever is
-// closest. Solo: the same ten rounds to get home in. The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
+// tunnel is today. Each round: four moments from history, put them in order, oldest first. All four right takes you two stops, two right one stop, one right holds your place,
+// none and you slip back one (Kevin 2026-12-25: a stop for every right one was "too fast", four good rounds and it was over). The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after twelve rounds, whoever is
+// closest. Solo: the same twelve rounds to get home in. The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
@@ -11,14 +11,16 @@ import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { playFilm } from "../lib/film.js";
-import { PAST_FILM } from "../lib/tlfilm.js";
+import { PAST_FILM, HOME_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
 
-const ROUNDS = 10, MS = 45_000, LAST = HOME - 1;
+const ROUNDS = 12, MS = 45_000, LAST = HOME - 1;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], cap = (t) => t[0].toUpperCase() + t.slice(1);
 const year = (y) => (y > 0 && y < 1000 ? `AD ${y}` : fmtYear(y));
+/** Stops moved for how many were in the right place (three is impossible). */
+const STEP = [-1, 0, 1, 1, 2];
 const togo = (n) => `${n} ${n === 1 ? "stop" : "stops"} from home`;
 
 function drawFour(pool) {
@@ -43,8 +45,8 @@ export default async function play(root, game) {
   themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
     rules: ["You broke history, and now you’re stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
-      "Every one in the right place jumps you a stop closer to today. Get none right and you slip back one.", "The last jump, out of 1989, takes a perfect round.",
-      "First one home wins. If nobody’s home after ten rounds, the closest wins.", "On your own, you have ten rounds to get home."],
+      "All four in the right place takes you two stops closer to today, and two takes you one. One right holds your place, and none slips you back.", "The last jump, out of 1989, takes a perfect round.",
+      "First one home wins. If nobody’s home after twelve rounds, the closest wins.", "On your own, you have twelve rounds to get home."],
   });
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
@@ -144,7 +146,7 @@ export default async function play(root, game) {
     await hold(solo ? 4200 : 5000, true); if (!life.alive) return;
 
     // and off they go
-    players.forEach((p) => { const n = got.get(p.id); if (n === 4) p.perfect++; p.stop = n === 4 && p.stop === LAST ? HOME : n ? Math.min(LAST, p.stop + n) : Math.max(0, p.stop - 1); p.score = p.stop >= HOME ? 1000 + 100 * (ROUNDS - round) : p.stop * 50; });
+    players.forEach((p) => { const n = got.get(p.id); if (n === 4) p.perfect++; p.stop = n === 4 && p.stop === LAST ? HOME : Math.max(0, Math.min(LAST, p.stop + STEP[n])); p.score = p.stop >= HOME ? 1000 + 100 * (ROUNDS - round) : p.stop * 50; });
     home = players.filter((p) => p.stop >= HOME);
     world.clear(); world.names(false);
     const ms = world.seat(from), lead = Math.max(...players.map((p) => p.stop)), first = players.filter((p) => p.stop === lead), brink = players.filter((p) => p.stop === LAST && from.get(p.id) !== LAST), stay = players.filter((p) => p.stop === LAST && from.get(p.id) === LAST), slid = players.filter((p) => p.stop < from.get(p.id));
@@ -152,12 +154,12 @@ export default async function play(root, game) {
     let title, text;
     if (solo) {
       const n = me.stop - from.get(me.id), left = HOME - me.stop;
-      title = home.length ? "You’re going home" : brink.length ? "One stop from home" : n > 0 ? `${cap(COUNT[n])} ${n === 1 ? "stop" : "stops"} closer` : stay.length ? "So close" : n < 0 ? "Back one stop" : "Still at the pyramids";
+      title = home.length ? "You’re going home" : brink.length ? "One stop from home" : n > 0 ? `${cap(COUNT[n])} ${n === 1 ? "stop" : "stops"} closer` : stay.length ? "So close" : n < 0 ? "Back one stop" : me.stop ? `Still in ${STOPS[me.stop]}` : "Still at the pyramids";
       text = home.length ? "A perfect round, right when you needed it." : me.stop === LAST ? "You can see the light. The last jump takes a perfect round." : `You’re in ${STOPS[me.stop]}, ${COUNT[left]} stops from home${round < ROUNDS ? `, with ${COUNT[ROUNDS - round]} ${ROUNDS - round === 1 ? "round" : "rounds"} left` : ""}.`;
     } else {
       title = home.length ? `${names(home.map((p) => p.name))} ${home.length > 1 ? "are" : "is"} going home` : brink.length ? (brink.length > 2 ? `${cap(COUNT[brink.length])} players are one stop from home` : brink.length > 1 ? `${names(brink.map((p) => p.name))} are one stop from home` : `${brink[0].name}’s one stop from home`)
         : !lead ? "Nobody’s going anywhere" : full.length && full.length < 3 ? `A perfect round for ${names(full.map((p) => p.name))}` : first.length === 1 ? `${first[0].name}’s out in front` : first.length < 3 ? `${names(first.map((p) => p.name))} lead the way` : `It’s close in ${STOPS[lead]}`;
-      text = [home.length ? "" : brink.length || stay.length ? "The last jump takes a perfect round." : full.length ? "Four right is four stops." : lead ? `The front is in ${STOPS[lead]}, ${COUNT[HOME - lead]} stops from home.` : "", slid.length ? `${list3(slid)} got nothing right and slipped back one.` : none.length && !lead ? "Not one in the right place." : ""].filter(Boolean).join(" ");
+      text = [home.length ? "" : brink.length || stay.length ? "The last jump takes a perfect round." : full.length ? "A perfect round is worth two stops." : lead ? `The front is in ${STOPS[lead]}, ${COUNT[HOME - lead]} stops from home.` : "", slid.length ? `${list3(slid)} got nothing right and slipped back one.` : none.length && !lead ? "Not one in the right place." : ""].filter(Boolean).join(" ");
     }
     say(title, text);
     players.forEach((p) => tell(p, { step: "res", got: got.get(p.id), late: !orders.get(p.id).length, from: STOPS[from.get(p.id)], now: STOPS[p.stop] || "today", back: p.stop < from.get(p.id), same: p.stop === from.get(p.id), left: HOME - p.stop, truth: truth.map((e) => [year(e.y), e.e]) }));
@@ -176,12 +178,18 @@ export default async function play(root, game) {
     world.home(); stage.classList.add("home"); sfx("home");
     stage.append(h("div", { class: `tl-heroes n${Math.min(home.length, 5)}` }, home.map((p) => h("div", { class: "tl-hero" }, chipEl(p, "tl-chip"), h("b", {}, solo ? "Today" : p.name)))));
     say(solo ? "You’re home" : `${who} ${home.length > 1 ? "are" : "is"} home`, solo ? `Out of the past in ${COUNT[round]} rounds, with history back in one piece.` : `Out of the past in ${COUNT[round]} rounds, with history back in one piece. ${players.length > home.length ? "Everyone else is still back there." : "Nobody left behind."}`, "final");
-  } else { sfx("stuck"); say(solo ? `Stuck in ${STOPS[me.stop]}` : won.length ? `${who} got closest` : "Stuck at the pyramids", solo ? "That’s ten rounds. You’ll have to make a life here." : won.length ? `Nobody made it all the way, but ${STOPS[best]} is the nearest to home.` : "Nobody got anywhere at all."); }
+  } else { sfx("stuck"); say(solo ? `Stuck in ${STOPS[me.stop]}` : won.length ? `${who} got closest` : "Stuck at the pyramids", solo ? "That’s twelve rounds. You’ll have to make a life here." : won.length ? `Nobody made it all the way, but ${STOPS[best]} is the nearest to home.` : "Nobody got anywhere at all."); }
   players.forEach((p) => tell(p, { step: home.includes(p) ? "home" : won.includes(p) ? "closest" : "over", now: STOPS[p.stop] || "today", left: HOME - p.stop, who, many: won.length > 1, some: !!home.length }));
-  await hold(home.length ? 6000 : 4600, true); if (!life.alive) return;
+  if (home.length) HOME_FILM.load();
+  await hold(home.length ? 2600 : 4600, true); if (!life.alive) return;
+  if (home.length) { // the homecoming, with whoever made it in the museum and everybody else in the painting
+    await playFilm(HOME_FILM, players.map((p) => ({ color: p.color, icon: p.icon, name: solo ? "" : p.name, home: home.includes(p) })));
+    if (!life.alive) return;
+  }
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [home.length ? `Home in ${round} rounds.` : `You got as far as ${STOPS[me.stop]}, ${togo(HOME - me.stop)}.`] : [home.length ? `${who} got home in ${round} rounds.` : won.length ? `${who} got as far as ${STOPS[best]}.` : "Nobody got out of 2560 BC."],
+    end: { winners: won, title: home.length || !won.length ? "" : `${solo ? "You" : who} got closest to home` },
     onAgain: () => play(root, game),
   });
 }

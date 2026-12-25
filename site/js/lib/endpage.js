@@ -16,6 +16,7 @@ const LOOK = {
   "last-million": { chip: [150, 68], up: 13, money: true, win: (w, n) => `${w} ${verb(n, "walks", "walk")} away rich`, none: "Nobody walks away rich", out: "Your box is empty!" },
   phony: { chip: [127, 58], win: (w, n) => `${w} ${verb(n, "steals", "steal")} the show`, none: "Nobody stole the show", out: "Upstaged!" },
   motive: { chip: [102, 53], win: (w, n) => `${w} ${verb(n, "inherits", "inherit")} the hotel`, none: "The case goes cold", alone: "The case goes cold", out: "Enjoy your room!" },
+  timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);

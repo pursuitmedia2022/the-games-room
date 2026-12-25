@@ -9,7 +9,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar, getPref, setPref } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
@@ -21,6 +21,8 @@ import { hall, hallReady, hostEl, trioEl, stageOf } from "../lib/hall.js";
 import { curtainsOpen } from "../lib/curtain.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fhSfx } from "../lib/fhsfx.js";
+import { playFilm } from "../lib/film.js";
+import { BINGO_FILM } from "../lib/fhfilm.js";
 
 const DAB = 10, LINE = 50, SHORT_WIN = 200, STANDING = 20; // STANDING: solo, for every hit the hall could still have taken
 // How many hits the hall can take, by number of players. Played out by computer so a room that gets about two in three right
@@ -33,6 +35,8 @@ const houseFor = (questions) => Math.max(100, 800 - questions * 10); // quicker 
 const colorOf = (p) => (p.color.startsWith("--") ? `var(${p.color})` : p.color);
 const names = (list) => (list.length < 2 ? list.map((p) => p.name).join("") : list.slice(0, -1).map((p) => p.name).join(", ") + " and " + list.at(-1).name);
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the cards
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("house");
@@ -43,7 +47,10 @@ export default async function play(root, game) {
   const paint = () => row.replaceChildren(...[["full", "Full house", "Fill your whole card"], ["line", "First line", "A shorter game"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("fh-mode", id); paint(); } }, h("b", {}, t), h("small", {}, s))));
   paint();
-  themeSong("onenumberaway", "fullhouse");
+  const film = !filmShown;
+  if (film) BINGO_FILM.load();
+  // When the music video is about to play, the start screen has the background tune and leaves the song to the video.
+  themeSong(film ? "fullhouse" : "onenumberaway", "fullhouse");
   await intro(ui.body, game, {
     extra: h("div", {}, h("div", { class: "lbl" }, "How long a game?"), row),
     rules: ["Everyone gets a bingo card with 16 of the numbers from 1 to 24.",
@@ -53,6 +60,14 @@ export default async function play(root, game) {
       "A full card wins the jackpot and saves the hall. If the hall comes down first, nobody gets it."],
   });
   if (!life.alive) return;
+  // The lobby has to go before the video: the lounge music plays for as long as a lobby is on the page.
+  ui.body.querySelector(".lobby3")?.remove();
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. Dotty and the girls are on!");
+    await playFilm(BINGO_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   musicStart("fullhouse"); // the end page takes over from it
   await loading;
   if (!life.alive) return;

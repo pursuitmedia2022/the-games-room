@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><!-- Full House logo in the game's font, Yesteryear (Kevin 2026-12-25: "I like the font being used in the game, can we use that on the logo?"). ?n=1..4 shows one, see-through. The folder it is served from needs y.ttf (Yesteryear), the pictures from art.py, and dotty, diva2, diva3 from site/brand/full-house. -->
+<style>@font-face{font-family:Y;src:url(y.ttf)}@font-face{font-family:'Open Sans';font-weight:800;src:url(os.woff2)}html,body{margin:0;background:none}svg{display:block}text{font-family:Y}</style><div id="o"></div>
+<script>
+const D=`<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".85" stop-color="#ffe9cf"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff0b8"/><stop offset=".8" stop-color="#ffc13d"/></linearGradient>
+<radialGradient id="d" cx=".42" cy=".35" r=".7"><stop offset=".5" stop-color="#fffdf6"/><stop offset="1" stop-color="#d9cdbd"/></radialGradient><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#1a0410" flood-opacity=".55"/></filter></defs>`;
+// the game's lettering: cream script, a thick plum edge, and the plum falling away underneath so it stands off the page
+const T=(s,x,y,z,o={})=>{const a=`text-anchor="${o.a||"middle"}" font-size="${z}" stroke-linejoin="round"`,e=z*(o.e||.12),n=Math.round(z*.055);
+return `<g transform="translate(${x} ${y}) rotate(${o.r??-5})"><g filter="url(#s)">${Array.from({length:n},(_,i)=>`<text ${a} y="${n-i}" fill="#4d0a2b" stroke="#4d0a2b" stroke-width="${e}">${s}</text>`).join("")}</g><text ${a} fill="#8a1547" stroke="#8a1547" stroke-width="${e}">${s}</text><text ${a} fill="url(#${o.f||"w"})">${s}</text></g>`};
+const I=(f,x,y,w,h,r=0)=>`<image href="${f}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" transform="rotate(${r} ${x} ${y})" filter="url(#s)"/>`;
+let id=0;const B=(k,n,x,y,r,t=0)=>{const i=++id,s=r/140;return `<g filter="url(#s)"><g transform="translate(${x} ${y}) rotate(${t}) scale(${s})"><clipPath id="c${i}"><circle r="166"/></clipPath><g clip-path="url(#c${i})"><image href="balls.png" x="${-BX[k]*1}" y="-210" width="1600" height="420"/></g><circle r="84" fill="url(#d)"/><text text-anchor="middle" y="38" style="font:800 ${n>9?96:112}px 'Open Sans'" fill="#1c1420">${n}</text></g></g>`};
+const BX=[0,1,2,3].map(k=>800+(k-1.5)*2.4*140*1600/(36*40)*1);
+const L={
+1:()=>I("arch.png",640,335,900,675)+T("Full House",640,520,300,{r:-6}),
+// 2 is KEVIN'S PICK (2026-12-25), cropped 422,20,2202,1460 of the 2560 picture to 1068 x 864 = brand/games/full-house.webp
+2:()=>I("record.png",650,360,720,720)+T("Full",545,345,320)+T("House",715,590,320),
+3:()=>T("Full",560,305,320)+T("H",405,607,320)+T("use",874,563,320)+`<circle cx="601" cy="520" r="98" fill="#4d0a2b"/><circle cx="601" cy="512" r="98" fill="#8a1547"/>`+B(1,7,601,512,84,-10),
+4:()=>I("arch.png",640,312,850,638)+I("diva2.webp",392,250,372,425,-8)+I("diva3.webp",888,250,372,425,8)+I("dotty.webp",640,212,430,492)+T("Full House",640,572,258,{r:-5}),
+};
+const n=+new URLSearchParams(location.search).get("n")||1;
+Promise.all([document.fonts.load("100px Y"),document.fonts.load("800 40px 'Open Sans'")]).then(()=>{document.getElementById("o").innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${D}${L[n]()}</svg>`;setTimeout(()=>document.title="ok",400)});
+</script>

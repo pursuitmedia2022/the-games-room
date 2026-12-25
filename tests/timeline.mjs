@@ -7,7 +7,7 @@ const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3]
 const check = (ok, what) => { if (!ok) errors.push(what); };
 const YEAR = new Map(EVENTS.map((e) => [e.e, e.y])), num = (t) => +(t || "").replace(/\D/g, "");
 const STOPS = ["2560 BC", "776 BC", "44 BC", "AD 79", "1066", "1215", "1492", "1666", "1789", "1912", "1969", "1989", "today"];
-const move = (at, got) => (got === 4 && at === 11 ? 12 : got ? Math.min(11, at + got) : Math.max(0, at - 1));
+const move = (at, got) => (got === 4 && at === 11 ? 12 : Math.max(0, Math.min(11, at + { 4: 2, 2: 1, 1: 0, 0: -1 }[got])));
 /** An order (indexes into items) with exactly `got` in the right place. */
 const orderFor = (items, got) => { const t = items.map((_, i) => i).sort((a, b) => YEAR.get(items[a]) - YEAR.get(items[b])), [a, b, c, d] = t; return { 4: t, 2: [b, a, c, d], 1: [a, c, d, b], 0: [b, c, d, a] }[got]; };
 const browser = await chromium.launch(), K = 2.5;
@@ -17,6 +17,9 @@ const fast = (ctx) => ctx.addInitScript((k) => {
   Element.prototype.animate = function (f, o) { const a = an.call(this, f, o); a.playbackRate = k; return a; };
 }, K);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+/** The homecoming film, if it is on: let it land in the museum, then skip it (this page's timers run fast, so it can't be watched to the end here). */
+let homecomings = 0;
+const homecoming = async (p, name) => { if (!await p.locator(".film:not(.out) .film-skip").count()) return; homecomings++; await shot(p, `${name}-homecoming`, 6500); await p.keyboard.press("Escape"); await p.waitForTimeout(600); };
 /** Press Start, and skip the intro film. */
 const begin = async (p) => { await p.locator(".lobby-start").click(); await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await p.keyboard.press("Escape"); }; // by key: seven films at once are too much for a test machine to click through
 const taken = new Set();
@@ -35,17 +38,17 @@ async function solo(name, gots, want) {
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
     if (s.ask && s.items.length === 4 && s.items.join() !== last) {
-      last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 10`), `${name}: ${s.kick}`);
+      last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 12`), `${name}: ${s.kick}`);
       const got = gots[Math.min(round, gots.length) - 1]; at = move(at, got || 0);
       if (got !== null) { const o = orderFor(s.items, got); await p.waitForTimeout(200); if (round === 2) await p.locator(".tl-tile").nth(o[0]).click(), await p.keyboard.press("abcd"[o[1]]), await p.keyboard.press(String(o[2] + 1)); else { await p.locator(".tl-tile").nth(o[1]).click(); await p.locator(".tl-tile").nth(o[1]).click(); for (const i of o.slice(0, 3)) await p.locator(".tl-tile").nth(i).click(); }
         await shot(p, `${name}-question${round}`, 200); await p.locator(".tl-lever").click(); }
     } else if (s.sorted.length && !seen) { seen = true; check(s.sorted.every(([y, e], i) => (YEAR.get(e) > 0 && YEAR.get(e) < 1000 ? `AD ${YEAR.get(e)}` : fmtYear(YEAR.get(e))) === y && (!i || YEAR.get(s.sorted[i - 1][1]) < YEAR.get(e))), `${name}: wrong order ${JSON.stringify(s.sorted)}`); await shot(p, `${name}-order${round}`, 500); await p.keyboard.press("Enter"); }
-    else if (s.final) await shot(p, `${name}-final`, 1500);
+    else if (s.final) { await shot(p, `${name}-final`, 1500); await homecoming(p, name); }
     else if (s.said) { if (round && !s.big.includes("going home")) await shot(p, `${name}-news${round}`, 700); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (10 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
+  check((await state(p)).over, `${name} did not finish`); check(want !== 12 || homecomings > 0, `${name}: no homecoming film`); await shot(p, `${name}-result`, 900);
+  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (12 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
   console.log(`${name}: ${round} rounds, ${STOPS[at]}, ${score}`); await ctx.close();
 }
 
@@ -60,12 +63,12 @@ async function group() {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
-  const T = `tv${N}-`, plan = [[4, 2, 2, 4, 2, 4], [4, 2, 2, 4, 1, 4], [1, 1, 0, 2, 2, 1], [1, 1, 1, 1, 1, 1], [2, 2, 1, 0, 4, 1], [1, 2, 1, 2, 2, 2], [0, 0, 1, 0, 1, 0], [2, null, 2, 1, 2, 2]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
+  const T = `tv${N}-`, plan = [[4, 4, 2, 4, 4, 4, 4], [4, 4, 4, 2, 4, 4, 4], [2, 1, 0, 2, 2, 1, 2], [1, 2, 1, 1, 2, 1, 1], [2, 4, 1, 0, 4, 1, 4], [1, 2, 4, 2, 2, 2, 4], [0, 0, 1, 0, 1, 0, 0], [2, null, 2, 1, 2, 2, 4]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} players behind the words in round ${round}`);
     if (t.ask && t.items.length === 4 && t.items.join() !== last) {
       last = t.items.join(); round++; settled = false; check([...new Set(at)].map((i) => STOPS[i]).sort().join() === t.on.slice().sort().join(), `round ${round}: TV shows ${t.on}, expected ${at.map((i) => STOPS[i])}`);
-      await shot(tv, `${T}round${round}`, round === 1 ? 1200 : 250); const got = phones.map((_, i) => plan[i][Math.min(round, 6) - 1]);
+      await shot(tv, `${T}round${round}`, round === 1 ? 1200 : 250); const got = phones.map((_, i) => plan[i][Math.min(round, 7) - 1]);
       await Promise.all(phones.map(async (ph, i) => {
         await ph.waitForFunction((q) => [...document.querySelectorAll(".tl-pad:not(.sent) .tl-card > span:nth-child(2)")].map((e) => e.textContent).join() === q, last, { timeout: 5000 });
         if (got[i] === null) return; const want = orderFor(t.items, got[i]), cards = ph.locator(".tl-card"); if (!i) await shot(ph, `phone-start${round === 1 ? "" : 2}`, 150);
@@ -79,12 +82,12 @@ async function group() {
     if (t.sorted.length && !settled) await shot(tv, `${T}order${round}`, 800);
     if (t.said && round && !settled && t.big.includes("going home")) { settled = true; await shot(tv, `${T}leaving`, 200); }
     if (t.said && round && !settled) { if (round < 3) await shot(tv, `${T}flying${round}`, 250); await tv.waitForTimeout(1500); settled = true; await shot(tv, `${T}news${round}`); if (round === 1) for (const i of [0, 2, 6]) if (phones[i]) await shot(phones[i], `phone-res${i}`); }
-    if (t.final) { await shot(tv, `${T}final`, 1300); for (const [i, ph] of phones.entries()) { const b = await ph.locator(".tl-page .tl-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b); if (i < 3) await shot(ph, `phone-end${i}`); } }
+    if (t.final) { await shot(tv, `${T}final`, 1300); for (const [i, ph] of phones.entries()) { const b = await ph.locator(".tl-page .tl-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b); if (i < 3) await shot(ph, `phone-end${i}`); } await homecoming(tv, T); }
     else if (t.said && settled) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(at.includes(12) && round === 6 || N < 2, `party: ${round} rounds, stops ${at}`); await shot(tv, `${T}result`, 1200);
-  const want = at.map((s) => (s === 12 ? 1000 + 100 * (10 - round) : s * 50)), done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(done.join() === want.join(), `phones finished on ${done}, expected ${want}`);
+  check((await state(tv)).over, "party did not finish"); check(at.includes(12) && round === 7 || N < 2, `party: ${round} rounds, stops ${at}`); await shot(tv, `${T}result`, 1200);
+  const want = at.map((s) => (s === 12 ? 1000 + 100 * (12 - round) : s * 50)), done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(done.join() === want.join(), `phones finished on ${done}, expected ${want}`);
   console.log(`party of ${N} (${code}): ${round} rounds, ${at.map((s) => STOPS[s]).join(", ")}; phone pages ${[...saw].join(" | ")}`);
 }
 /** The first question on other screen shapes. */
@@ -129,7 +132,7 @@ async function music(full) {
 }
 
 const run = (n) => !only || only === n;
-await Promise.all([run("home") && solo("home", [4, 2, 4, 4], 12), run("lost") && solo("lost", [1, 0, 2, 0, 1, 1, 0, 2, 1, 1], 6), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music(), run("film") && music(true)].filter(Boolean));
+await Promise.all([run("home") && solo("home", [4, 2, 4, 0, 1, 4], 12), run("lost") && solo("lost", [2, 0, 2, 4, 1, 4, 0, 2, 1, 2, 2, 1], 7), run("quiet") && solo("quiet", [null], 0), run("party") && group(), run("shapes") && shapes(), run("crowd") && crowd(), run("music") && music(), run("film") && music(true)].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Timeline: all good");
