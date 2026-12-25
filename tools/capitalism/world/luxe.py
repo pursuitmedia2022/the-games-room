@@ -22,7 +22,7 @@ for i, (x, y, w, h, side) in enumerate(D["RECTS"]):
 gi = M("#ffcf63", .3, metal=.85, emit=.12)
 for ic in D["icons"]:
     o = tube([(X(a-8), Y(b-8), .108) for a, b in ic["pts"]], ic["w"]/200*1.55, gi, 8); 
-welcome((0, .22, .1), 1.02, M("#ffcb58", .3, metal=.9, emit=.3) if GL else M("#f3b843", .24, metal=1), rot=(0, 0, math.radians(1.5)), ex=.03).data.bevel_depth = .012
+if "nosign" not in sys.argv: welcome((0, .22, .1), 1.02, M("#ffcb58", .3, metal=.9, emit=.3) if GL else M("#f3b843", .24, metal=1), rot=(0, 0, math.radians(1.5)), ex=.03).data.bevel_depth = .012
 # studio light: a ceiling of soft strips that only the shine can see
 n = 256; u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n)); d = u*.86+v*.5; STR = ((.38, .08, .55), (.50, .02, .5), (.57, .006, .45), (.86, .07, .42), (.96, .01, .5)) if GL else ((.44, .09, .22), (.56, .012, .2), (.9, .09, .2), (1.0, .012, .16)); a = np.full((n, n, 3), .02, np.float32)
 for c, w, k in STR: a += (np.exp(-np.abs((d-c)/w)**2.4)*k)[..., None]*np.array([1, .95, .86])

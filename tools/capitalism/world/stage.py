@@ -46,7 +46,7 @@ def temple(x, y, s=1):
     box(x-1.78*s, x+1.78*s, y-.92*s, y+.95*s, 2.03*s, 2.3*s, g, .02*s); box(x-.95*s, x+.95*s, y-.95*s, y-.9*s, 2.06*s, 2.27*s, blk, .01); txt("CITY HALL", (x, y-.96*s, 2.165*s), .19*s, lit("#ffd27a", 1.4), "Federo", ex=.012); extr([(-1.9*s, 0), (1.9*s, 0), (0, .72*s)], y-.98*s, y+.95*s, g, .02*s, at=(x, 0, 2.3*s)); extr([(-1.5*s, 0), (1.5*s, 0), (0, .5*s)], y-.99*s, y-.97*s, blk, 0, at=(x, 0, 2.38*s)); ball((x, y-.99*s, 2.55*s), .13*s, g, (1, .4, 1), 30)
 def icon3(k, H, put, m, thick=1):
     """the tile's own line icon, H high, made of round bars; put(x, z) -> a place"""
-    I = [i for i in json.load(open(os.environ["ICONS"]))["icons"] if i["i"] == {"pawn": 1, "haven": 9, "hall": 16, "audit": 25, "rent": 20, "tower": 31, "scandal": 2, "tip": 11, "tax": 7, "divorce": 29, "smoke": 5, "pharma": 13, "oil": 21, "tech": 27}[k]]; 
+    I = json.load(open(os.environ["ICONS"]))[{"rent": "chute"}.get(k, k)]
     if k == "smoke":   # the cigarette needs its filter line, and its smoke nearer the tip
         r = max(I, key=lambda i: len(i["pts"]))["pts"]; X = [p[0] for p in r]; Y = [p[1] for p in r]; rest = [i for i in I if max(p[1] for p in i["pts"]) < min(Y)]; d = min(Y)-max(p[1] for i in rest for p in i["pts"])-1.2; e = max(X)-max(p[0] for i in rest for p in i["pts"])
         I = [i for i in I if i["pts"] is r]+[{**i, "pts": [(p[0]+e, p[1]+d) for p in i["pts"]]} for i in rest]+[{**I[0], "pts": [(min(X)+(max(X)-min(X))*.3, min(Y)), (min(X)+(max(X)-min(X))*.3, max(Y))]}]
@@ -80,11 +80,11 @@ if mode == "grow":
     person("tiffany", (3.75, -1.0, 0), .5, .2); LK = ((0, -21, 4.2), (0, 0, 2.55), 46, 0)
 K = mode.split("-")[-1]
 if mode.startswith("card"):
-    c = {"pawn": "#c27a4a", "haven": "#12808c", "hall": "#7c1a34", "audit": "#4a5260", "rent": "#1f8f68", "tower": "#d9ab4a", "scandal": "#c81a14", "tip": "#1f55c0", "tax": "#b08a10", "divorce": "#d0407e", "smoke": "#8a4014", "pharma": "#1f9a4c", "oil": "#25262d", "tech": "#6a2fd8"}[K]; y = 1.0
+    import streets; c = streets.COL.get(K) or {"pawn": "#c27a4a", "haven": "#12808c", "hall": "#7c1a34", "audit": "#4a5260", "rent": "#1f8f68", "tower": "#d9ab4a", "scandal": "#c81a14", "tip": "#1f55c0", "tax": "#b08a10", "divorce": "#d0407e", "smoke": "#8a4014", "pharma": "#1f9a4c", "oil": "#25262d", "tech": "#6a2fd8"}[K]; y = 1.0
     def up(o): o.rotation_euler = (math.pi/2, 0, 0); o.location = (0, y, 2.35); return o
     for a in (rrect(1.72, 2.12, .2, -.12, .1, g, .05), rrect(1.655, 2.055, .15, 0, .14, blk, .03)): up(a)
     b = rrect(1.655, .42, .15, 0, .19, M("#d8641c" if K == "pawn" else c, .14, metal=.35, coat=1), .05); up(b).location.z = 2.35+1.6
-    if K != "tower": icon3(K, 1.9, lambda u, v: (u, y-.2, 2.3+v), g, 1.2)
+    if not K.startswith("tower"): icon3(K, 1.9, lambda u, v: (u, y-.2, 2.3+v), g, 1.2)
     else: deco(.2, .02, 3, .74, True)
     GEM = {"pawn": "#ff5a0a", "haven": "#0fb9c9", "hall": "#e0103c", "audit": "#5f7fb8", "rent": "#10b070", "tower": "#ffb21e"}; LAB = {"pawn": "For sale", "haven": "Collect the pot", "hall": "Free floor", "audit": "You're stuck here", "rent": "Pay up", "tower": "Tower built"}.get(K, "For sale").upper(); lb = os.environ.get("LABEL")
     if lb == "tab": txt(LAB, (0, y-.2, 3.95), min(.5, 5.6/len(LAB)), g, "Federo", ex=.03)   # the words in raised gold on the tile's own colour tab
@@ -102,8 +102,8 @@ if mode.startswith("card"):
         for i in range(n): t = i/(n-1); torus((1.62-.02*t, y-.36+.3*t, 3.88+.62*t), .055, .015, g, (0 if i % 2 else math.pi/2, .3, 0))
     root = link(bpy.data.objects.new("root", None))
     for o in list(S.objects):
-        if o.parent is None and o is not root and o.type in ("MESH", "CURVE", "FONT") and (K == "tower" or o.location.y+0 >= 0) and o.name != FLOOR: o.parent = root
-    root.rotation_euler = (0, 0, .2); root.location.z = -.2; import piles; piles.drop(K, ([(-.45, .85, -.6, .65, 0, 4, .2)] if K == "tower" else [])+[(-1.72, 1.72, .72, 1.3, 0, 4, .2), (-3.0, -1.7, -1.2, -.4, 0, 2, 0)]); person({"pawn": "tiffany", "haven": "chip", "hall": "mayor", "audit": "audrey", "rent": "duchess", "tower": "rhett", "scandal": "tiffany", "tip": "harry", "tax": "banker", "divorce": "rex", "smoke": "rhett", "pharma": "duchess", "oil": "judy", "tech": "max"}[K], (-2.35, -.75, 0), .66, .2)
+        if o.parent is None and o is not root and o.type in ("MESH", "CURVE", "FONT") and (K.startswith("tower") or o.location.y+0 >= 0) and o.name != FLOOR: o.parent = root
+    root.rotation_euler = (0, 0, .2); root.location.z = -.2; import piles; piles.SETS.update(streets.SETS); piles.LEAN.update(streets.LEAN); piles.drop(K.split("_")[0], ([(-.45, .85, -.6, .65, 0, 4, .2)] if K.startswith("tower") else [])+[(-1.72, 1.72, .72, 1.3, 0, 4, .2), (-3.0, -1.7, -1.2, -.4, 0, 2, 0)]); os.environ.get("ALONE") or person({"pawn": "tiffany", "haven": "chip", "hall": "mayor", "audit": "audrey", "rent": "duchess", "tower": "rhett", "scandal": "tiffany", "tip": "harry", "tax": "banker", "divorce": "rex", "smoke": "rhett", "pharma": "duchess", "oil": "judy", "tech": "max"}[K], (-2.35, -.75, 0), .66, .2)
 if mode.startswith("neon"):
     y = .9; c = {"pawn": ("#ff8a2a", "#ffd070"), "haven": ("#10e0b0", "#ff3f98"), "hall": ("#ff3458", "#ffd070"), "audit": ("#58a8ff", "#ffffff")}[K]
     two = {"pawn": lambda j, n: j >= n-3, "haven": lambda j, n: j in (0, n-1), "hall": lambda j, n: j in (0, n-1), "audit": lambda j, n: j == 0}[K]
