@@ -157,6 +157,19 @@ export function spot(i, k = 0, n = 1) {
   return { left: ((px + 8) / (BW + 16)) * 100, top: ((py + 8) / (BH + 16)) * 100 };
 }
 
+/** Where a tycoon's feet go on space i, and how tall they are, in % of the board (Kevin 2026-12-26: the characters stand ON
+ * the tile, under its name). k = which of the n players here. */
+export function stand(i, k = 0, n = 1) {
+  const [x, y, w, h, side] = RECTS[i], flank = side === "left" || side === "right"; let X, foot, H;
+  if (flank && n <= 2) { H = n === 1 ? Math.min(74, h - 6) : 54; X = side === "right" ? x + 23 + k * 30 : x + w - 18 - k * 30; foot = y + h - (h > 100 ? h / 2 - H / 2 : 5); }
+  else {
+    const row = n <= 3 ? n : Math.ceil(n / 2), back = k >= row, c = back ? k - row : k, m = back ? n - row : row;
+    H = n === 1 ? (side === "c" ? 48 : 56) : n === 2 ? 48 : n === 3 ? 44 : 40;
+    X = x + w / 2 + (c - (m - 1) / 2) * (n === 2 ? 44 : n === 3 ? 34 : (w - 12) / row); foot = y + h - (side === "top" ? 7 : 5) - (back ? 32 : 0);
+  }
+  return { left: ((X + 8) / (BW + 16)) * 100, top: ((foot + 8) / (BH + 16)) * 100, h: (H / (BH + 16)) * 100, z: Math.round(foot) };
+}
+
 // The Payday corner (Kevin 2026-12-07 wants it to stand out as where each lap starts). "plain" = as it was.
 export let PAYDAY_LOOK = "border"; // Kevin picked: a gold border with a shimmer running round it
 // the Payday corner's gold border, with a bright glint travelling round it and a soft pulse
@@ -357,6 +370,51 @@ function space(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   }
   if (o && o.by != null) g += ownerMark(o, colorOf(o.by), x, y, w, h, side, k);
   return g + "</g>";
+}
+
+/* ---------- the board in black glass and gold (Kevin 2026-12-26) ----------
+   The tiles are pictures of a real 3D board (tools/capitalism/world/luxe.py), cut out one by one, so the board can still
+   take the shape of any screen. Three shapes were made; the nearest one is used and only the side tiles stretch a little.
+   Names, prices, owners and buildings are drawn over them as before. */
+const SHAPES = [["wide", 650], ["mid", 835], ["tall", 1270]];
+export const boardShape = () => SHAPES.slice().sort((a, b) => Math.abs(Math.log(a[1] / BH)) - Math.abs(Math.log(b[1] / BH)))[0][0];
+const tileSrc = (shape, i) => `/brand/capitalism/tile/${shape}-${i}.webp`;
+export const boardPics = () => SPACES.map((_, i) => tileSrc(boardShape(), i));
+const WHITE = "#ffffff", PRICE = "#ffd982";
+// a line of lettering squeezed to fit when it's too long for its tile
+const fit = (x, y, t, room, o) => { const w = t.length * o.s * .59; return T(x, y, t, o).replace("<text ", `<text class="${o.k || "nm"}" ${w > room ? `textLength="${room}" lengthAdjust="spacingAndGlyphs" ` : ""}`); };
+function glassSpace(i, [x0, y0, w, h, side], o, colorOf, on, can) {
+  const x = x0 + 8, y = y0 + 8, s = SPACES[i], k = s.kind, cx = x + w / 2, flank = side === "left" || side === "right", f = (o && o.floors) || 0, big = k === "big";
+  let g = `<g class="cap-sp${can ? " can" : ""}${flank ? " " + side : ""}" data-i="${i}"><image href="${tileSrc(boardShape(), i)}" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" preserveAspectRatio="none"/>`;
+  if (o && o.by != null) g += `<rect x="${x + 4.5}" y="${y + 4.5}" width="${w - 9}" height="${h - 9}" rx="6" fill="none" stroke="${colorOf(o.by)}" stroke-width="3"/>`;
+  if (on) for (const [d, a] of [[13, .1], [9, .2], [5.5, .4], [2.5, 1]]) g += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="7" fill="none" stroke="#ffdf95" stroke-opacity="${a}" stroke-width="${d}"/>`;
+  if (can) g += `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="7" fill="rgba(246,220,156,.1)" stroke="#ffdf95" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  const nm = (a, b, t, room, sz = 14.2, more = {}) => fit(a, b, t, room, { s: sz, w: 800, c: WHITE, ...more }), pr = (a, b, t, more = {}) => T(a, b, t, { s: 13.6, w: 800, c: PRICE, ...more }).replace("<text ", '<text class="pr" ');
+  const cost = o && o.pledged ? "PLEDGED" : k === "tax" ? s.sub : big || k === "st" ? money(s.price) : "", red = o && o.pledged ? { c: "#ff8d8d", s: 10.5, ls: ".1em" } : {};
+  if (k === "corner") {
+    const L = wrap(s.name.toUpperCase(), 11), sub = i === 0 ? ["Collect $200K"] : i === 9 ? ["Collect the pot"] : i === 16 ? ["$50K, free floor"] : ["Lawyer up or", "roll a double"];
+    L.forEach((l, j) => { g += nm(cx, y + 64 + j * 14.5, l, w - 16, 12.6, { c: GOLD, ls: ".12em" }); });
+    sub.forEach((l, j) => { g += T(cx, y + 65 + L.length * 15 + j * 12, l, { s: 10.2, w: 600, op: .9 }).replace("<text ", '<text class="pr" '); });
+    if (i === 0) g += paydayBorder(x, y, w, h);
+  } else if (flank) {
+    const st = k === "st", mid = y + h / 2, beside = st && f, label = k === "scandal" ? "SCANDAL" : k === "tip" ? "INSIDER TIP" : s.name;
+    const tx = st ? (side === "right" ? x + 22 + (w - 30) / 2 - (beside ? 17 : 1) : x + (w - 20) / 2 + (beside ? 15 : 1)) : x + 44, room = st ? w - (beside ? 62 : 34) : w - 52, a = st ? "middle" : "start";
+    const L = wrap(label, st ? (beside ? 9 : 14) : 11), n = L.length + (cost ? 1 : 0), top = mid - (n - 1) * 8 + 5;
+    L.forEach((l, j) => { g += nm(tx, top + j * 16, l, room, 13.6, { a, ...(k === "tip" || k === "scandal" ? { c: GOLD, ls: ".06em", s: 12 } : {}) }); });
+    if (cost) g += pr(tx, top + L.length * 16 + .500, cost, { a, s: k === "tax" ? 11.5 : 13.2, ...red });
+    if (f) g += floorsMark(f, { x, y, w, h, side, tx, cx, sideways: true, beside: true }, colorOf(o.by));
+  } else {
+    const st = k === "st", label = k === "scandal" ? "SCANDAL" : k === "tip" ? "INSIDER TIP" : s.name, L = wrap(label, 11), three = L.length > 2, py = side === "top" ? y + h - (st ? 27 : 13) : y + h - 13;
+    const y1 = st ? (side === "bottom" ? y + (three ? 33 : 37) : y + 27) : y + (side === "top" ? 62 : 71);
+    L.forEach((l, j) => { g += nm(cx, y1 + j * (three ? 13.5 : 16), l, w - 14, three ? 12.6 : st || big || k === "tax" ? 14.2 : 11.8, k === "scandal" || k === "tip" ? { c: GOLD, ls: ".08em" } : {}); });
+    if (cost) g += pr(cx, py, cost, { ...(k === "tax" ? { s: 11.5 } : {}), ...red });
+    if (f) g += floorsMark(f, { x, y: y + (side === "bottom" ? 1 : -1), w, h, side, tx: cx, cx, sideways: false }, colorOf(o.by));
+  }
+  return g + "</g>";
+}
+export function glassBoard({ own = {}, colorOf = () => GOLD, hot = -1, pick = null } = {}) {
+  const order = SPACES.map((_, i) => i).sort((a, b) => (a === hot) - (b === hot)); // the glowing tile last, so its glow lies over its neighbours
+  return `<svg class="cap-boardsvg" viewBox="0 0 ${BW + 16} ${BH + 16}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DEFS}${order.map((i) => glassSpace(i, RECTS[i], own[i], colorOf, i === hot, pick && pick.includes(i))).join("")}</svg>`;
 }
 
 /** A street or Big Industry deed card (250 x 330). rentOn: highlighted row. */

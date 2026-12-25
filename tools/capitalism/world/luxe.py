@@ -1,4 +1,5 @@
 # Kevin's own board (the one in the game), made of real materials: python luxe.py <layout.json> <out.png> <scale%> <samples> [glass|full]
+# atlas nosign full = the tiles only, for the game; notiles full = only the glass, for the background.
 # The camera looks straight down, so the game's own lettering sits exactly on top of the picture.
 from boardkit import *
 D = json.load(open(sys.argv[1])); out, scale, spp = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); g = M("#f3c35a", .16, metal=1)
@@ -11,7 +12,7 @@ inx, iny = X(BW)-1.24-.1, Y(0)-1.12-.1; FULL or rrect(inx, iny, .1, -.02, .012, 
 SAT = {"#c27a4a": "#e0661a"}
 GOLDC = D["sp"][31]["col"]
 def mix(a, b, t): A, B = [[int(c[i:i+2], 16) for i in (1, 3, 5)] for c in (a, b)]; return "#%02x%02x%02x" % tuple(round(p*(1-t)+q*t) for p, q in zip(A, B))
-for i, (x, y, w, h, side) in enumerate(D["RECTS"]):
+for i, (x, y, w, h, side) in enumerate([] if "notiles" in sys.argv else D["RECTS"]):
     x0, x1, y1, y0 = X(x+2.5), X(x+w-2.5), Y(y+2.5), Y(y+h-2.5); c = D["sp"][i]["col"]; e = .02 if side != "c" else .03; t = .17
     plate(x0, x1, y0, y1, .065, 0, .085, g, .022)
     a, b, p, q = x0+e, x1-e, y0+e, y1-e; body = M(mix("#030405", c, .3 if FULL else .15), .08, coat=1) if GL and c else M("#030405", .06, coat=1) if GL else M(mix("#04140d" if c != GOLDC else "#1d0f02", c, .32 if c != GOLDC else .24) if c else "#050f0b", .2, metal=.25, coat=1)
@@ -20,7 +21,7 @@ for i, (x, y, w, h, side) in enumerate(D["RECTS"]):
     A, B = {"top": ((a, b, p+t+l, q), (a, b, p, p+t)), "bottom": ((a, b, p, q-t-l), (a, b, q-t, q)), "right": ((a+t+l, b, p, q), (a, a+t, p, q)), "left": ((a, b-t-l, p, q), (b-t, b, p, q))}[side]
     plate(*A, .045, .03, .1, body, .018); plate(*B, .045, .03, .115, band, .028)
 gi = M("#ffcf63", .3, metal=.85, emit=.12)
-for ic in D["icons"]:
+for ic in [] if "notiles" in sys.argv else D["icons"]:
     o = tube([(X(a-8), Y(b-8), .108) for a, b in ic["pts"]], ic["w"]/200*1.55, gi, 8); 
 if "nosign" not in sys.argv: welcome((0, .22, .1), 1.02, M("#ffcb58", .3, metal=.9, emit=.3) if GL else M("#f3b843", .24, metal=1), rot=(0, 0, math.radians(1.5)), ex=.03).data.bevel_depth = .012
 # studio light: a ceiling of soft strips that only the shine can see
@@ -34,4 +35,6 @@ if GL:
         if o.type == "LIGHT" and o.data.type == "SPOT": o.visible_glossy = False   # or the glass shows the lamp
 PTS["a"] = (X(-8), Y(-8), .1); PTS["b"] = (X(BW+8), Y(BH+8), .1)
 PX = 1150/11.06; H = 26; W = 1600/PX; lens = 36*H/W; cx, cy = (800-(48+575))/PX, -(450-(104+360))/PX   # board 1150 wide, 48 from the left, 104 down
-c = camera((cx, cy-.0001, H), (cx, cy, 0), lens); c.rotation_euler = (0, 0, 0); render(out, 1600, 900, scale, spp, .25, pts=PTS)
+if "atlas" in sys.argv:   # just the board, edge to edge, for the game (pack.py cuts the tiles out)
+    W = (BW+16)/100; c = camera((0, -.0001, H), (0, 0, 0), 36*H/W); c.rotation_euler = (0, 0, 0); c.data.sensor_fit = "HORIZONTAL"; render(out, BW+16, BH+16, scale, spp, .25)
+else: c = camera((cx, cy-.0001, H), (cx, cy, 0), lens); c.rotation_euler = (0, 0, 0); render(out, 1600, 900, scale, spp, .25, pts=PTS)
