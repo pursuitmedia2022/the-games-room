@@ -18,10 +18,13 @@ import { BANKER } from "../lib/capbanker.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
 import { musicStart, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { LAST_CAPE_FILM, winFilm } from "../lib/lcfilm.js";
 
 const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
 const TURN_MS = 45_000, CATCH_MS = 3600;
 const SV = {};
+let filmShown = false; // the intro film plays once each time the app is opened
 for (const c of CAST) SV[c.id] = c.svg;
 for (const c of IJ) SV[c.id] = c.svg;
 for (const c of BP) SV[c.id] = c.svg;
@@ -54,7 +57,10 @@ const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); window.add
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  themeSong("brandnewcape", "lastcard");
+  const film = !filmShown;
+  LAST_CAPE_FILM.load();
+  // When the film is about to sing the song, the start screen has the background tune instead.
+  themeSong(film ? "lastcard" : "brandnewcape", "lastcard");
   let picks = (getPref("lc-cpus", "smug,diva,nikki") || "").split(",").filter((x) => CPUS[x]);
   let hands = +getPref("lc-hands", "3") || 3;
   const castRow = h("div", { class: "lc-castpick", role: "group", "aria-label": "Characters at the table" });
@@ -78,6 +84,13 @@ export default async function play(root, game) {
     extra: h("div", {}, h("div", { class: "lbl" }, "Who's at the table? (up to 3)"), castRow, h("div", { class: "lbl" }, "How many hands?"), handRow),
   });
   if (!life.alive) return;
+  if (film) {
+    filmShown = true;
+    ui.body.querySelector(".lobby3")?.remove(); // the lounge music plays for as long as a lobby is on the page
+    if (P.room) phoneWait("Eyes on the TV. There’s one cape left!");
+    await playFilm(LAST_CAPE_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   const music = musicStart("lastcard"); // Kevin 2026-12-13 picked Funky Felony, same level as Smug Lounge
   const people = gamePlayers();
   const party = isParty(people);
@@ -100,7 +113,12 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   T.stop(); music();
-  const top = seats.slice().sort((a, b) => b.score - a.score)[0];
+  const top = seats.slice().sort((a, b) => b.score - a.score)[0], best = seats.filter((s) => s.p && s.score === top.score).map((s) => s.p);
+  if (best.length && top.score > 0) { // a player (not one of the characters) won the table: they get the golden cape
+    if (P.room) phoneWait("Eyes on the TV. Somebody’s getting a new cape!");
+    await playFilm(winFilm(best), people);
+    if (!life.alive) return;
+  }
   if (!party && top.kind === "local" && top.score > 0) confetti();
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`] });
 }
