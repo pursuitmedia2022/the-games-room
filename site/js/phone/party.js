@@ -3,6 +3,7 @@
 import { tower } from "../lib/tower.js";
 import { vault } from "./lastmillion.js";
 import { truthlab } from "./truthlab.js";
+import { overboard } from "./overboard.js";
 import { climb } from "./takeyourpick.js";
 import { gorgePad as gorge } from "./doublebill.js";
 import { cannon } from "./cannon.js";
@@ -434,7 +435,7 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt };
+export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt, overboard };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

@@ -9,7 +9,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
@@ -17,6 +17,8 @@ import { QUESTIONS } from "../data/questions.js";
 import { DECADES, ARTISTS } from "../data/music.js";
 import { factsFor } from "../data/facts.js";
 import { boxes, phantom, operaReady, operaSfx as sfx, says } from "../lib/phantom.js";
+import { playFilm } from "../lib/film.js";
+import { OPERA_FILM } from "../lib/opfilm.js";
 
 const MS = 20_000, SOLO_MS = 25_000, CLUE_MS = 8_000, HAUNT_MS = 12_000, CANDLES = 3, PER_ACT = 5, LAST_ONE = 200;
 const ACTS = [["One", "Music Trivia"], ["Two", "Name the Decade"], ["Three", "Who’s That?"]];
@@ -24,17 +26,27 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"], lit = (n) => `${COUNT[n].toLowerCase()} ${n === 1 ? "candle" : "candles"}`;
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first question
+
 export default async function play(root, game) {
-  const life = lifecycle(), loading = operaReady(), ui = shell(root, game);
+  const life = lifecycle(), loading = operaReady(), ui = shell(root, game), film = !filmShown;
+  if (film) OPERA_FILM.load();
   await intro(ui.body, game, {
     rules: ["Everyone has a box at the opera and three candles.", "Get a question wrong and the Phantom blows one of yours out.",
       "Lose all three and you’re a ghost. Keep answering: every one you get right lets you blow out somebody else’s candle.",
       "Blow out somebody’s last candle and you’re back in the game.", "Three right in a row lights one of your candles again. So does the start of a new act.", "The last candle burning wins. On your own, get through all three acts."],
   });
   if (!life.alive) return;
+  // The lobby has to go before the film: the lounge music plays for as long as a lobby is on the page.
+  ui.body.querySelector(".lobby3")?.remove(); lookFelt("opera");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("The show is starting on the TV");
+    await playFilm(OPERA_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   await loading;
   if (!life.alive) return;
-  lookFelt("opera");
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.state = "in"; p.candles = CANDLES; p.score = 0; p.run = 0; });

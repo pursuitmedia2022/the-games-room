@@ -11,7 +11,7 @@ Ten quick trivia and party games in one place, covering general knowledge, histo
 | ⚖️ Double Bill | Classic | Two options, one question. Pick left or right before the clock runs out. |
 | 🎧 Sound Check | New | All music. Round 1 music trivia, round 2 Name the Decade, round 3 Who's That? (guess the artist from clues). |
 | 🗓️ Timeline | New | Tap four events from oldest to newest. 6 rounds. |
-| 🧩 Odd One Out | New | Four answers, three share a link. Spot the odd one. |
+| 🧩 Odd One Out | New | Odd One Overboard: hot air balloons sinking over sharks. Three of four crates belong together; throw the odd one out to climb. Highest after ten rounds wins. |
 | 🎯 Close Call | New | Number questions answered with a slider. The closer you are, the more you score. |
 | 🪜 The Ladder | New | Ten rungs, each harder and worth more. Bank your points or climb. A wrong answer drops you to the safe rung. |
 
