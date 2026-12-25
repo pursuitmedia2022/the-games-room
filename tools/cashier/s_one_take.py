@@ -24,7 +24,7 @@ def roses(x, y, a, c, sd):
     r = random.Random(sd); L = [curve([[(-.2, -1.2), (.2, -1.2), (.95, .5), (-.95, .5)]], .25, M("#fff4f8", .7), (0, 0, 0), .06)]+[ball((r.uniform(-.85, .85), r.uniform(-.35, .1), .6+r.uniform(-.1, .5)), .24, M(c, .5), n=14) for _ in range(15)]+[ball((r.uniform(-1, 1), .1, .45+r.uniform(-.1, .6)), .2, M("#2f8a4a", .6), (1.4, .5, .7), 12) for _ in range(9)]; group(L, (x, y, F+.95), (-.9, a, 0)).scale = (.8,)*3
 roses(-3.6, 2.7, -.5, "#e0264a", 1); roses(-1.2, 2.2, .3, "#ffd23c", 2); roses(3.4, 2.5, .5, "#ff6ab0", 3); r = random.Random(3)
 [cyl((x, y, F+.02+q), (x+.02, y, F+.05+q), .13, M(r.choice(("#ffd23c", "#ff4fa0", "#4fd8ff", "#7dff8a", "#fff")), .6), n=6) for x, y, q in [(r.uniform(-10, 10), r.uniform(1.9, 6.5), 0) for _ in range(150)]]
-[ (cyl((x, 9, 19.9), (x, 7.6, 18.6), .55, k, .75), cyl((x, 7.6, 18.6), (x, 7.55, 18.55), .62, neon("#ffe9c2", 12))) for x in (-11, -8, 8, 11, 14.5, 18)]
+[ (cyl((x, 9, 22.9), (x, 7.6, 21.6), .55, k, .75), cyl((x, 7.6, 21.6), (x, 7.55, 21.55), .62, neon("#ffe9c2", 12))) for x in (-11, -8, 8, 11, 14.5, 18)]
 # the trapdoors
 D = 4.0; box(-50, 60, -1.7, 1.75, D-.25, D, mat("#2a1a58", .2, .2, coat=1), .04); box(-50, 60, -1.6, 1.7, -4, D-.2, mat("#1c1046", .5, coat=.3, noise=.2, nscale=.5), 0); box(-50, 60, -1.78, -1.68, D-.2, D-.05, neon("#ff4fa0", 5), 0); box(-50, 60, 1.7, 1.8, D, F, mat("#1c1046", .5), 0)
 def tomato(x, y, z, s=1, sd=0):

@@ -8,7 +8,7 @@ def boxes(x0, x1, y, z0, z1, w=1.5, h=.72, skip=lambda x, z: False):
             x, z = x0+(i+.5)*w, z0+(j+.5)*h
             if skip(x, z): continue
             box(x-w/2+.04, x+w/2-.04, y-.1, y, z-h/2+.04, z+h/2-.04, (S1, S2)[(i*7+j*3) % 5 == 0], .03); box(x-.2, x+.2, y-.17, y-.09, z-.16, z-.08, G, .02); cyl((x, y-.13, z+.12), (x, y-.09, z+.12), .055, G, n=12)
-boxes(-15, 30, 13, F, 21)
+boxes(-24, 39, 13, F, 24)
 box(-40, 60, 1.6, 14, F-.3, F, mat("#dfe8e4", .16, noise=.08, nscale=.6, coat=.6), 0)
 # the round door, standing open: the golden room behind it
 Zc = 11.4; Rr = 5.3

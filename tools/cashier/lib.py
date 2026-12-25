@@ -1,13 +1,13 @@
 # Shared bits for the themed end-of-game pages (Kevin 2026-12-25). Built on Motive's quick shapes and The Last Million's banknotes.
-# Every scene is framed the same way: 1600 x 900, 50 px to a unit at y = 0, x = 0 sits at 580 px (the high scores are on the right),
-# z = 0 at 850 px. The camera looks straight on from above, so upright things stay upright. x right, y away, z up.
+# Every scene is framed the same way: 1600 x 900, 44 px to a unit at y = 0, x = 0 sits at 580 px (the high scores are on the right),
+# z = 0 at 811 px (Kevin 2026-12-25: smaller, so it never crowds the screen). The camera looks straight on from above, so upright things stay upright. x right, y away, z up.
 import sys, os; HD = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HD+"/../motive", HD+"/../one-take-story"]
 from rooms import *; from math import sin, cos, pi, hypot
 CX, SP = 580, 2.96                    # screen x of the middle; gap between the seven runners-up
 SEATS = [(i-3)*SP for i in range(7)]  # 2nd to 8th, left to right
 P, FRONT = {}, []                     # marks for the page; things that stand in front of the chips
 def front(fn, *a, **k): o = new(fn, *a, **k); FRONT.extend(o); return o
-def cam(D=46, h=13.5, zc=8, W=1600, H=900, cx=CX, k=50):
+def cam(D=46, h=13.5, zc=8.2, W=1600, H=900, cx=CX, k=44):
     w = W/k; o = camera((0, -D, h), (0, 0, h), 36*D/w); o.data.sensor_fit = "HORIZONTAL"; o.data.sensor_width = 36; o.data.shift_x = .5-cx/W; o.data.shift_y = (zc-h)/w; return o
 def curve(polys, d, m, loc=(0, 0, 0), b=.04, rot=(pi/2, 0, 0)):
     """flat outline (x, z), holes after the first, pulled out by d towards the back; facing the camera"""
