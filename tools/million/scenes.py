@@ -1,8 +1,10 @@
 # python scenes.py <name> <scale%> <samples> <outdir>    names: chair1 chair2 chairp pot1 pot2 potp roller1 roller2 rollerp throne1 throne2 thronep
+# The game itself (The Last Million) uses:  potB (the vault, 2000 x 1260: 200 units past each side of the stage, 180 past top and bottom),
+# potT (tank0..tank12.png: the tank at each level, a crop of the same view), potN (note0..note5.png), potp (the phone). See build.sh.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-PH = name.endswith("p"); W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0
+PH = name.endswith("p"); W, H = (780, 1688) if PH else (2000, 1260) if name in ("potB", "potT") else (1600, 900); reset(); P = {}; EXPO = 0
 G, N = name[:-1], name[-1]; cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dsteel = mat("#5d6a72", .38, 1)
 def beam(p, q, r0, r1, c, e=.05):
@@ -115,20 +117,26 @@ if G == "pot":
     for i in range(24): a = i*pi/12; ball((5.5*cos(a), 7.75, 5.7+5.5*sin(a)), .2, dsteel)
     for i in range(12): a = i*pi/6+.13; cyl((4.1*cos(a), 8.1, 5.7+4.1*sin(a)), (4.1*cos(a), 7.7, 5.7+4.1*sin(a)), .27, brass)
     for i in range(5): a = i*2*pi/5+.3; cyl((0, 7.5, 5.7), (2.6*cos(a), 7.5, 5.7+2.6*sin(a)), .13, brass); ball((2.75*cos(a), 7.5, 5.7+2.75*sin(a)), .28, brass)
-    tx = {"1": 4.9, "2": 4.9}.get(N, 0); ty = 0; TR, TH = 2.5, 5.3; h = {"1": 1.7, "2": 3.9, "p": 3.0}[N]
+    tx = {"1": 4.9, "2": 4.9, "B": 5.55, "T": 5.55}.get(N, 0); ty = 0; TR, TH = 2.5, 5.3; h = {"1": 1.7, "2": 3.9, "p": 3.0}.get(N, 0)
     lathe([(0, .55), (2.9, .55), (3.0, .45), (3.0, .1), (3.2, 0)], brass, loc=(tx, ty, 0)); lathe([(2.35, 0), (2.8, 0), (2.8, .35), (2.35, .35)], brass, loc=(tx, ty, TH+.5))
     gl = mat("#e8fff8", .02, alpha=.13, coat=1); lathe([(TR, .55), (TR, TH+.5)], gl, loc=(tx, ty, 0))
-    r = random.Random(5); lay = int(h/.25)
-    for k in range(lay+3):
+    r = random.Random(5); lay = int(h/.25); PILE = []
+    if N == "T":
+        for k in range(17):
+            for i in range(9):
+                a = i*pi/3+k*.7+r.uniform(-.3, .3) if i < 6 else r.uniform(0, 2*pi); q = 1.72 if i < 6 else r.uniform(0, .9); z = .72+k*.245
+                PILE.append((z+.42*q+r.uniform(-.12, .12), cash((tx+q*cos(a), ty+q*sin(a), z), a+pi/2+r.uniform(-.4, .4), r.uniform(-.12, .12), r.uniform(-.12, .12), .86)))
+        PILE = [o for _, o in sorted(PILE, key=lambda t: t[0])]
+    for k in range(lay+3 if N in "12p" else 0):
         for i in range(9 if k < lay else 6-(k-lay)*2): a = r.uniform(0, 2*pi) if i > 5 else i*pi/3+k*.7+r.uniform(-.3, .3); q = (1.72 if i < 6 else r.uniform(0, .9))*(1 if k < lay else .7); cash((tx+q*cos(a), ty+q*sin(a), .72+k*.245), a+pi/2+r.uniform(-.4, .4), r.uniform(-.14, .14), r.uniform(-.14, .14), .86)
-    for i in range(26 if N != "2" else 12): a, q = r.uniform(0, 2*pi), r.uniform(0, 1.9); note = cash((tx+q*cos(a), ty+q*sin(a), r.uniform(h+1.2, TH)), r.uniform(0, 6), r.uniform(-1.2, 1.2), r.uniform(-1.2, 1.2), .62); note.scale = (.62, .62, .03)
+    for i in range({"2": 12, "B": 0, "T": 0}.get(N, 26)): a, q = r.uniform(0, 2*pi), r.uniform(0, 1.9); note = cash((tx+q*cos(a), ty+q*sin(a), r.uniform(h+1.2, TH)), r.uniform(0, 6), r.uniform(-1.2, 1.2), r.uniform(-1.2, 1.2), .62); note.scale = (.62, .62, .03)
     if not PH: pallet(-13.2, 6.5, 2, 3, 9, .1); pallet(-10.0, 7.6, 2, 2, 6, -.05); pallet(12.6, 6.4, 2, 3, 10, -.1); pallet(15.8, 5, 2, 3, 6, .1)
     lamp = mat("#fffbe8", emit=5)
     for x in (-12, -4, 4, 12): box(x-1.6, x+1.6, 3, 3.5, 13.4, 13.6, lamp, 0)
-    light("AREA", (0, -4, 14), (0, 2, 0), 2300, "#fff3dc", 22, 6); light("AREA", (-14, -12, 8), (tx, 0, 3), 900, "#d8fff0", 8); light("POINT", (tx, 0, TH+.2), (tx, 0, 0), 500, "#fff0c0", .5); light("SPOT", (tx-2, -9, 11), (tx, 0, 3), 2200, "#fff0cc", .5, spot=36); light("AREA", (0, 2, 12), (0, 9, 6), 900, "#ffe2b0", 14, 2)
+    light("AREA", (0, -4, 14), (0, 2, 0), 2300, "#fff3dc", 22, 6); light("AREA", (-14, -12, 8), (tx, 0, 3), 900, "#d8fff0", 8); light("POINT", (tx, 0, TH+.2), (tx, 0, 0), 500, "#fff0c0", .5).visible_camera = False; light("SPOT", (tx-2, -9, 11), (tx, 0, 3), 2200, "#fff0cc", .5, spot=36); light("AREA", (0, 2, 12), (0, 9, 6), 900, "#ffe2b0", 14, 2)
     P = {f"p{i}": (x, -2.6, 0) for i, x in enumerate((-6.6, -3.9, -1.2, 1.5))}; P.update(top=(tx, -2.5, h+.8), base=(tx, -3, .3), cap=(tx, 0, TH+.9), x=(0, -3.4, 0))
-    if PH: camera((0, -17, 4.4), (0, 0, 3.4), 40)
-    else: camera((0, -19, 4.9), (0, 0, 2.95), 34)
+    if PH: camera((0, -17, 4.4), (0, 0, 4.3), 40)
+    else: camera((0, -19, 4.9), (0, 0, 2.95), 34 if N in "12" else 27.2)
     EXPO = -.35
 
 # ============ 3. High Roller: a private table against the house ============
@@ -190,4 +198,22 @@ if G == "throne":
     if PH: camera((0, -16, 4.2), (0, 0, 8.0), 36)
     else: camera((0, -18.5, 5.2), (0, 0, 3.0), 31)
     EXPO = -.55
+if name == "potT": # one crop per level: the same view, only the money changes
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    S = bpy.context.scene; bpy.context.view_layer.update(); S.render.use_border = S.render.use_crop_to_border = True; S.render.use_persistent_data = True
+    X0, X1, Y0, Y1 = 1170, 1730, 340, 960; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = X0/W, X1/W, 1-Y1/H, 1-Y0/H
+    for L in range(13):
+        for i, o in enumerate(PILE): o.hide_render = i >= round(len(PILE)*(L/12)**.92)
+        render(f"{out}/tank{L}.png", W, H, scale, spp, EXPO)
+    sys.exit()
+if name == "potL": # the logo's pile of money, on nothing
+    reset(); NOTE = None; bpy.context.scene.render.film_transparent = True; sky([(0, "#ffffff"), (1, "#ffffff")], .55); light("AREA", (-4, -7, 8), (0, 0, 1), 1300, "#fff0cc", 5); q = random.Random(4)
+    for k, (cnt, y) in enumerate(((7, 0), (6, .1), (4, .15))):
+        for i in range(cnt):
+            for d in (0, .8): cash(((i-(cnt-1)/2)*1.42+q.uniform(-.06, .06), y+d, .13+k*.25), q.uniform(-.22, .22), 0, q.uniform(-.03, .03))
+    camera((0, -14, 3.2), (0, 0, .35), 50); render(f"{out}/pile.png", 1240, 300, 100, 64, 0); sys.exit()
+if name == "potN":
+    reset(); NOTE = None; S = bpy.context.scene; S.render.film_transparent = True; sky([(0, "#ffffff"), (1, "#ffffff")], .9); light("AREA", (-3, -5, 6), (0, 0, 0), 500, "#fff3dc", 4); camera((0, -5, 0), (0, 0, 0), 60)
+    for i, e in enumerate(((1.2, .2, .3), (.7, -.5, .9), (1.5, .4, -.7), (.3, .3, .2), (2.0, -.3, 1.4), (1.0, .8, -.2))): o = cash((0, 0, 0), e[2], e[0], e[1]); o.scale = (1, 1, .02); render(f"{out}/note{i}.png", 200, 160, 100, 48, 0); bpy.data.objects.remove(o)
+    sys.exit()
 render(f"{out}/{name}.png", W, H, scale, spp, EXPO, pts=P)
