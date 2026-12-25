@@ -17,7 +17,7 @@ const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(
 
 export const LEG_FILM = { label: "The Chess intro film", song: "goosewar", length: S + 34.6, video: DIR + "film/intro.mp4", busy: S + 9.8, load, make: async (ctx, players) => intro(ctx, await castOf(players), players.length) };
 /** The winner's film. side: "w" (the red army) or "b" (the blue one). No winner = the slow TVs' copy, which says no name because it is the same whoever wins. */
-export const chairFilm = (winner, side, players = []) => ({ label: "The winner's film", song: "royalchair", length: C + 10, video: DIR + "film/win.mp4", busy: 4.5, load,
+export const chairFilm = (winner, side, players = []) => ({ label: "The winner's film", song: side === "b" ? "royalchair-b" : "royalchair", length: C + 10, video: DIR + (side === "b" ? "film/win-b.mp4" : "film/win.mp4"), busy: 4.5, load,
   make: async (ctx) => chair(ctx, await castOf(winner ? [winner, ...players.filter((p) => p !== winner)] : []), side, winner?.name || "") });
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
