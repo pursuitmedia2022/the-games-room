@@ -17,6 +17,7 @@ import { QUESTIONS } from "../data/questions.js";
 import { DECADES, ARTISTS } from "../data/music.js";
 import { factsFor } from "../data/facts.js";
 import { boxes, phantom, operaReady, operaSfx as sfx, says } from "../lib/phantom.js";
+import { themeSong, musicStart } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { OPERA_FILM } from "../lib/opfilm.js";
 
@@ -31,6 +32,8 @@ let filmShown = false; // once each time the app is opened, so "play again" goes
 export default async function play(root, game) {
   const life = lifecycle(), loading = operaReady(), ui = shell(root, game), film = !filmShown;
   if (film) OPERA_FILM.load();
+  // When the film is about to play, the start screen has the background tune and leaves the song to the film.
+  themeSong(film ? "soundcheck" : "phantomsong", "soundcheck");
   await intro(ui.body, game, {
     rules: ["Everyone has a box at the opera and three candles.", "Get a question wrong and the Phantom blows one of yours out.",
       "Lose all three and you’re a ghost. Keep answering: every one you get right lets you blow out somebody else’s candle.",
@@ -45,6 +48,7 @@ export default async function play(root, game) {
     await playFilm(OPERA_FILM, gamePlayers());
     if (!life.alive) return;
   }
+  musicStart("soundcheck"); // the end page's song takes over from it
   await loading;
   if (!life.alive) return;
 

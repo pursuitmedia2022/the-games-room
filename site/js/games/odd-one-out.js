@@ -6,32 +6,47 @@
 import { h, shuffle, timerBar, lifecycle, countdown, clock, tens } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { SETS } from "../data/oddoneout.js";
 import { musicStart, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { TOUR_FILM } from "../lib/obfilm.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 
 const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first question
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("odd");
   const loading = skyReady(), ui = shell(root, game);
-  themeSong("overthesidesong", "oddoneout");
+  const film = !filmShown;
+  if (film) TOUR_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "oddoneout" : "overthesidesong", "oddoneout");
   await intro(ui.body, game, {
     rules: ["You’re in a balloon, and it’s sinking. Three of the four crates belong together: throw the odd one overboard.", "Get it right and you climb. The quicker you are, the higher you go.",
       "Get it wrong and you drop. Below the dotted line, one more wrong answer puts you in with the sharks.", "In the water you keep playing, and one right answer gets you back in the air.",
       "Highest balloon after ten rounds wins.", "On your own, hitting the water ends the game, and your score is the highest you got."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+  lookFelt("balloon");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. Barry is selling cheap balloon rides!");
+    await playFilm(TOUR_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   await loading;
   if (!life.alive) return;
-  lookFelt("balloon"); musicStart("oddoneout"); // the end page's song takes over from it
+  musicStart("oddoneout"); // the end page's song takes over from it
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], n = players.length, first = solo ? START + 100 : START; // alone, a wrong answer or two early on shouldn’t end it
   const deck = deal("odd", SETS, ROUNDS);
