@@ -5,7 +5,7 @@
 import { felt } from "./table.js";
 
 const FELT = {
-  timeline: "lk-time", "one-take": "lk-live", "lie-detector": "lk-lie", "double-bill": "lk-bill", "odd-one-out": "lk-odd",
+  timeline: "lk-time", "one-take": "lk-live", "lie-detector": "lk-lie", "double-bill": "lk-gorge", "odd-one-out": "lk-odd",
   "close-call": "lk-close", "last-million": "lk-vault", "sound-check": "lk-opera", "full-house": "lk-house", "take-your-pick": "lk-fest",
   "five-dice": "lk-dice", wordsmith: "lk-words", "final-reel": "lk-reel", phony: "lk-masque", motive: "wine", outrank: "lk-throne",
   capitalism: "money", "inside-job": "lk-mansion", broadside: "lk-sea", "last-card": "comic", spectrum: "lk-paint",
