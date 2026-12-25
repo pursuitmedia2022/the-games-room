@@ -66,11 +66,12 @@ async function group() {
       await Promise.all(phones.map((ph) => ph.waitForFunction((q) => document.querySelector(".db-pad:not(.held) .pk-q")?.textContent === q[0] && document.querySelector(".db-side.l .db-plank span:last-child")?.textContent === q[1], [t.q, t.l], { timeout: 4000 }))).catch(() => errors.push(`a phone never got question ${asked}`));
       if (asked === 1) await shot(phones[0], "phone-start", 150);
       const run = (i, s, tap) => tap ? phones[i].locator(`.db-side.${s}`).tap({ timeout: 3000 }) : phones[i].evaluate((s) => { const e = document.querySelector(".db-pad"), d = s === "l" ? -1 : 1, at = (t, x) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, clientX: x, clientY: 300 })); e.setPointerCapture = () => {}; at("pointerdown", 190); for (const j of [1, 2, 3]) at("pointermove", 190 + d * 30 * j); at("pointerup", 190 + d * 90); }, s);
-      const bluff = phones.map((_, i) => i !== idle && (asked + i) % 3 === 0); // these run the other way first, then switch
-      await Promise.all(phones.map((_, i) => (i === idle ? null : run(i, bluff[i] ? flip(safe[i] ? a || "l" : flip(a || "l")) : safe[i] ? a || "l" : flip(a || "l"), i % 2))).filter(Boolean)).catch((e) => errors.push(`run: ${e.message.split("\n")[0]}`));
+      const bluff = phones.map((_, i) => i !== idle && i > 0 && (asked + i) % 3 === 0), to = (i) => (safe[i] ? a || "l" : flip(a || "l")); // these run the other way first, then switch. The first phone goes last, so the three-second rush cannot start before they have.
+      await Promise.all(phones.map((_, i) => (i === idle || !i ? null : run(i, bluff[i] ? flip(to(i)) : to(i), i % 2))).filter(Boolean)).catch((e) => errors.push(`run: ${e.message.split("\n")[0]}`));
       await tv.waitForTimeout(asked === 2 ? 330 : 60); if (asked === 2 || asked === 6) await shot(tv, `${T}bridges${asked}`); if (asked === 2) await shot(phones[0], "phone-running");
-      await Promise.all(phones.map((_, i) => (bluff[i] ? run(i, safe[i] ? a || "l" : flip(a || "l"), i % 2) : null)).filter(Boolean)).catch((e) => errors.push(`switch: ${e.message.split("\n")[0]}`));
-      if (asked === 3 && a !== null) await shot(tv, `${T}all-on-one`, 420);
+      await Promise.all(phones.map((_, i) => (bluff[i] ? run(i, to(i), i % 2) : null)).filter(Boolean)).catch((e) => errors.push(`switch: ${e.message.split("\n")[0]}`));
+      if (asked % 4 === 0) { await run(0, flip(to(0)), false); await run(0, to(0), false); } else await run(0, to(0), false); // now and then it changes its mind in the rush itself
+      if (asked === 3 && a !== null) await shot(tv, `${T}all-on-one`, 420); if (asked === 5) await shot(tv, `${T}rush`, 250);
     }
     if (t.gerald && asked === 2) await shot(tv, `${T}gerald`, 130); if (t.gerald && asked === 4) await shot(tv, `${T}all-wet`, 120);
     if (t.said && !settled) { settled = true; await tv.waitForTimeout(1300); if (asked === 1) { await shot(phones[0], "phone-safe"); await shot(phones[1], "phone-fell"); await shot(tv, `${T}news`); }
