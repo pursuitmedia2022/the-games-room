@@ -14,6 +14,7 @@ import { tableTheme, rail } from "../../lib/classic3.js";
 import { SUSPECTS, WEAPONS, ROOMS, BY, LEVEL, steps, artEl, clueCard } from "../../lib/motiveart.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { themeSong, musicStart } from "../../lib/music.js";
 
 const CPU_NAMES = ["Inspector Hale", "Miss Prentiss", "Sergeant Doyle", "Madame Roux"];
 const die = (n) => { const el = h("span", { class: "c3-die", "aria-label": `rolled ${n}` }); const P = { 1: [[20, 20]], 2: [[12, 12], [28, 28]], 3: [[11, 11], [20, 20], [29, 29]], 4: [[12, 12], [28, 12], [12, 28], [28, 28]], 5: [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], 6: [[12, 10], [28, 10], [12, 20], [28, 20], [12, 30], [28, 30]] }[n];
@@ -29,10 +30,12 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("wine");
+  themeSong("motivesong", "motive");
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Someone has been murdered at the Grand Hotel. Work out who did it, with what, and in which room.", "Roll, move through the hotel, then suggest a suspect and a weapon in the room you're in. The next player who holds one of those cards shows you one, in secret.", "Your notebook crosses off everything you've seen. Accuse when you're sure: right and you win, wrong and you're out."],
   });
   if (!life.alive) return;
+  const music = musicStart("motive");
   const humans = gamePlayers();
   const party = isParty(humans);
   const players = humans.slice(0, 6);
@@ -232,5 +235,6 @@ export default async function play(root, game) {
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, winner ? `${winner.name} cracked the case in ${winner.turns} turns!` : "Nobody cracked the case."));
   phoneWait(winner ? `${winner.name} solved it! It was ${BY[sol.s].name}, with the ${BY[sol.w].name}, in the ${BY[sol.r].name}.` : `It was ${BY[sol.s].name}, with the ${BY[sol.w].name}, in the ${BY[sol.r].name}.`);
   await nextOrAuto(acts, humans, "Final scores", 8000);
+  music();
   finish(ui.body, game, humans.slice(0, 6), { lines: [winner ? `${winner.name}${winner.cpu ? " (computer)" : ""} solved it in ${winner.turns} turns.` : "Nobody solved it.", "500 for solving the case, plus a bonus for solving it quickly."], onAgain: () => play(root, game) });
 }

@@ -6,11 +6,13 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party, COLORS } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait, COLORS } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { LIVE_FILM } from "../lib/laefilm.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { TOMATO, SPLAT, people, laeSfx } from "../lib/live.js";
@@ -23,11 +25,16 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const art = () => Promise.all(["stage", "traps"].map((n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `/brand/one-take/${n}.webp`; })));
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first question
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("onetake"); // the lobby keeps its usual blue (Kevin 2026-12-25: a redesign leaves the lobby alone)
   const loading = art(), ui = shell(root, game);
-  themeSong("liveateight", "houseband");
+  const film = !filmShown;
+  if (film) LIVE_FILM.load();
+  // When the intro film is about to play, the start screen has the house band and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "houseband" : "liveateight", "houseband");
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["You are live on TV and standing on a trapdoor. Everyone gets the same question.", "A wrong answer, or no answer in 15 seconds, opens your trapdoor.",
@@ -36,7 +43,15 @@ export default async function play(root, game) {
       "Last one standing wins the round. Three rounds, and the best score wins the show.", "On your own, it’s one run: your score is your biggest audience."],
   });
   if (!life.alive) return;
-  lookFelt("live"); // the studio starts here
+  // The studio starts here. The lobby has to go before the film: the lounge music plays for as long as a lobby is on the page.
+  ui.body.querySelector(".lobby3")?.remove();
+  lookFelt("live");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. We’re live in five!");
+    await playFilm(LIVE_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   const music = musicStart("houseband");
   await loading;
   if (!life.alive) return;
