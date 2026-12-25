@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const GAMES = [ // Final Reel has its own test: tests/reel.mjs; Lie Detector: tests/truthmachine.mjs
-  "sound-check", "timeline", "odd-one-out", "close-call"]; // Double Bill, The Last Million, One Take, Full House and Take Your Pick have their own tests: tests/doublebill.mjs, tests/liveateight.mjs, tests/fullhouse.mjs, tests/takeyourpick.mjs
+  "sound-check", "timeline", "odd-one-out"]; // Close Call (tests/cannonballs.mjs), Double Bill, The Last Million, One Take, Full House and Take Your Pick have their own tests: tests/doublebill.mjs, tests/liveateight.mjs, tests/fullhouse.mjs, tests/takeyourpick.mjs
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
@@ -56,7 +56,7 @@ for (const id of GAMES) {
 
 // Mobile layout check: no horizontal scroll at phone width.
 await page.setViewportSize({ width: 375, height: 760 });
-for (const id of ["", "close-call", "timeline"]) {
+for (const id of ["", "odd-one-out", "timeline"]) {
   await page.goto(`${base}/#/${id}`);
   if (id) await page.getByRole("button", { name: "Start" }).click();
   await page.waitForTimeout(400);
