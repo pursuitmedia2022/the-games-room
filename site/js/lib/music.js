@@ -57,6 +57,8 @@ const TRACKS = {
   goldiesgone: N("goldiesgone", 47.59998, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
   priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
+  // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
+  badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
@@ -64,7 +66,7 @@ const TRACKS = {
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", "last-card": "brandnewcape" };
+const SONGS = { broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

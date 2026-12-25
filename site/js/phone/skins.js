@@ -10,7 +10,7 @@ const FELT = {
   "five-dice": "lk-saloon", wordsmith: "lk-words", "final-reel": "lk-reel", phony: "lk-masque", motive: "wine", outrank: "lk-throne",
   capitalism: "money", "inside-job": "lk-mansion", broadside: "lk-sea", "last-card": "comic", spectrum: "lk-paint",
   "kings-cup": "lk-kings", "ride-the-bus": "lk-bus", "truth-or-sip": "lk-truth", "most-likely-to": "lk-likely",
-  "never-have-i-ever": "lk-never", "last-orders": "lk-orders",
+  holdem: "lk-doghouse", "never-have-i-ever": "lk-never", "last-orders": "lk-orders",
 };
 let game = null; // null until the TV says (an older TV page never does, and then each screen picks its own felt as before)
 
