@@ -14,19 +14,26 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 FD = os.environ.get("FONT_DIR", os.path.join(os.path.dirname(__file__), "fonts/x"))
-def F(pkg, file):
-    return TTFont(f"{FD}/fontsource-{pkg}-5.3.0/package/files/{file}")
+class Fonts(dict):
+    """The lettering by short name, opened when it's first used."""
+    def __missing__(self, k):
+        pkg, file = FILES[k]; self[k] = TTFont(f"{FD}/fontsource-{pkg}-5.3.0/package/files/{file}"); return self[k]
 
-FONTS = {
-    "anton": F("anton", "anton-latin-400-normal.woff"),
-    "bebas": F("bebas-neue", "bebas-neue-latin-400-normal.woff"),
-    "unb9": F("unbounded", "unbounded-latin-900-normal.woff"),
-    "unb7": F("unbounded", "unbounded-latin-700-normal.woff"),
-    "out8": F("outfit", "outfit-latin-800-normal.woff"),
-    "out7": F("outfit", "outfit-latin-700-normal.woff"),
-    "syne8": F("syne", "syne-latin-800-normal.woff"),
-    "bs9": F("big-shoulders-display", "big-shoulders-display-latin-900-normal.woff"),
+FILES = {
+    "anton": ("anton", "anton-latin-400-normal.woff"),
+    "bebas": ("bebas-neue", "bebas-neue-latin-400-normal.woff"),
+    "unb9": ("unbounded", "unbounded-latin-900-normal.woff"),
+    "unb7": ("unbounded", "unbounded-latin-700-normal.woff"),
+    "out8": ("outfit", "outfit-latin-800-normal.woff"),
+    "out7": ("outfit", "outfit-latin-700-normal.woff"),
+    "syne8": ("syne", "syne-latin-800-normal.woff"),
+    "bs9": ("big-shoulders-display", "big-shoulders-display-latin-900-normal.woff"),
+    "right": ("righteous", "righteous-latin-400-normal.woff"),
+    "titan": ("titan-one", "titan-one-latin-400-normal.woff"),
+    "lime": ("limelight", "limelight-latin-400-normal.woff"),
+    "shrik": ("shrikhand", "shrikhand-latin-400-normal.woff"),
 }
+FONTS = Fonts()
 W, H = 640, 360
 fmt = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
 

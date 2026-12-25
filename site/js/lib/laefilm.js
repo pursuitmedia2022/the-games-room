@@ -14,7 +14,7 @@ const DIR = "/brand/one-take/", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
 
 export const LIVE_FILM = {
-  label: "One Take intro film", song: "liveateightcut", length: 33.9, video: DIR + "film/intro.mp4", busy: 25.3,
+  label: "Live at Eight intro film", song: "liveateightcut", length: 33.9, video: DIR + "film/intro.mp4", busy: 25.3,
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...["stage", "traps", "lounge", "set", "cam", "logo"].map((n) => pic(n)),
     svgPic(TOMATO, 300, 288).then((c) => (PICS.tomato = c)), svgPic(SPLAT, 700, 700).then((c) => (PICS.splat = c)),
