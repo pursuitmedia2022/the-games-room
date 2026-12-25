@@ -48,7 +48,7 @@ export function timelinePage(m, ctx) {
     if (m.got === 4) feel.good(); else if (!m.got) feel.bad(); else feel.tap();
     const where = m.left <= 0 ? "You’re going home." : m.back ? `You slipped back to ${m.now}.` : m.same ? (m.left === 1 ? "The last jump takes a perfect round." : `You’re still in ${m.now}.`) : `You jumped from ${m.from} to ${m.now}.`;
     page(m.got === 4 ? "Perfect!" : m.got ? `${m.got} right` : m.late ? "Too slow" : "None right", where, far, h("ol", { class: "tl-truth" }, m.truth.map(([y, e]) => h("li", {}, h("b", {}, y), h("span", {}, e)))));
-  } else if (m.step === "home") { feel.good(); page("You’re home!", "Just in time for dinner."); }
+  } else if (m.step === "home") { feel.good(); page("You’re home!", "And history’s back in one piece."); }
   else if (m.step === "closest") { feel.good(); page("You got closest", `Nobody made it all the way, but you got to ${m.now}.`, far); }
   else if (m.step === "over") page(`Stuck in ${m.now}`, m.who ? `${m.who} ${m.some ? (m.many ? "are home." : "is home.") : "got closest."}` : "Nobody got home.", far);
   else page(m.big || "Timeline", m.text || "Watch the TV.");
