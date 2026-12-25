@@ -29,7 +29,7 @@ export const GAMES = [
   { id: "last-million", kind: "Money quiz · solo or party", logo: "/brand/games/last-million.svg", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
     blurb: "Fill the tank with money. One wrong answer and you're out, so walk while you can.",
     load: () => import("./last-million.js") },
-  { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.svg", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
+  { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.webp", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
     blurb: "Trivia meets bingo. Get the question right or your number doesn't count.",
     load: () => import("./full-house.js") },
   { id: "take-your-pick", kind: "Music trivia · solo or party", logo: "/brand/games/take-your-pick.svg", name: "Take Your Pick", emoji: "🎸", group: "new", color: "--game-3",
