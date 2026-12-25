@@ -18,9 +18,9 @@ const logo = () => fetch("/brand/games/take-your-pick.svg").then((r) => r.text()
 export const PICK_FILM = {
   label: "Take Your Pick intro film", song: "upupup", length: 32.3, video: DIR + "film/intro.mp4", busy: 20.5,
   /** Fetch everything the film needs, while people are still in the lobby. */
-  load: () => (loading ||= Promise.all([...["field", "field-storm", "tower", "tower-storm", "pick", "film/sue", "film/loo", "film/drums", "film/mic"].map(pic), logo(),
+  load: () => (loading ||= Promise.all([...["field", "field-storm", "tower", "tower-storm", "pick", "film/sue", "film/loo", "film/drums", "film/mic", "film/stage", "film/deck", "film/crowd", "film/puff"].map(pic), logo(),
     Promise.all([document.fonts?.load(`100px ${FACE}`)]).catch(() => null)])
-    .then((l) => { const ok = l.slice(0, 10).every(Boolean); if (!ok) loading = null; return ok; })),
+    .then((l) => { const ok = l.slice(0, 14).every(Boolean); if (!ok) loading = null; return ok; })),
   make: async (ctx, players) => director(ctx, await castOf(players), Math.floor(Math.random() * Math.min(8, players.length))),
 };
 
@@ -69,7 +69,18 @@ export function director(X, stars, winner) {
   function pick(x, y, s, { turn = 0, sx = 1 } = {}) { X.save(); X.translate(x, y); X.rotate(turn); X.scale(sx, 1); put(PICS.pick, -s / 2, -s / 2, s, s); X.restore(); }
   /** A prop standing on y, h tall. */
   function prop(n, x, y, h, { turn = 0, sx = 1, sy = 1 } = {}) { const i = PICS["film/" + n], w = h * i.width / i.height; X.save(); X.translate(x, y); X.rotate(turn); X.scale(sx, sy); put(i, -w / 2, -h, w, h); X.restore(); }
-  const splat = (t, x, y, colour, big = 1) => { if (t < 0 || t > .6) return; X.fillStyle = colour; for (let m = 0; m < 16; m++) { const g = Math.PI * (1 + m / 15); X.beginPath(); X.arc(x + Math.cos(g) * (40 + t * 420) * big, y + Math.sin(g) * (30 + t * 420) * big + t * t * 900 * big, 12 * big * (1 - t / .6), 0, 7); X.fill(); } };
+  const puff = (x, y, r, turn = 0, a = 1) => { X.save(); X.globalAlpha *= clamp(a); X.translate(x, y); X.rotate(turn); put(PICS["film/puff"], -r, -r, r * 2, r * 2); X.restore(); };
+  const dust = (t, x, y, big = 1) => { if (t < 0 || t > .9) return; for (let m = 0; m < 14; m++) { const g = Math.PI * (1 + m / 13), d = (60 + 330 * ease(t / .7)) * big; puff(x + Math.cos(g) * d, y + Math.sin(g) * d * .42, (34 + noise(m) * 34 + t * 60) * big, Math.sin(m) * .3, 1.15 - t / .8); } };
+  const drops = (t, x, y, big = 1) => { if (t < 0 || t > .7) return; for (let m = 0; m < 26; m++) { const g = Math.PI * (1.08 + .84 * noise(m)), v = (260 + noise(m + 30) * 420) * big, dx = x + Math.cos(g) * v * t * 1.5, dy = y + Math.sin(g) * v * t * 1.9 + t * t * 1300 * big, d = (4 + noise(m + 60) * 8) * big * (1 - t / .9), f = X.createRadialGradient(dx - d * .3, dy - d * .4, 0, dx, dy, d); f.addColorStop(0, "#fff"); f.addColorStop(.5, "#a9dcff"); f.addColorStop(1, "#4a8fe0"); X.fillStyle = f; X.beginPath(); X.arc(dx, dy, d, 0, 7); X.fill(); } };
+  /** Somebody in the crowd, from behind: k = which hat, x, y = the middle of the chip, r = its size. */
+  const fan = (k, x, y, r, turn = 0) => { const s = r / 100; X.save(); X.translate(x, y); X.rotate(turn); X.drawImage(PICS["film/crowd"], (k % 6) * 300, 0, 300, 340, -150 * s, -215 * s, 300 * s, 340 * s); X.restore(); };
+  const dim = (y, a = .75) => { const g = X.createLinearGradient(0, y, 0, y + 190); g.addColorStop(0, "rgba(24,6,40,0)"); g.addColorStop(1, `rgba(24,6,40,${a})`); X.fillStyle = g; X.fillRect(-100, y, W + 200, 400); };
+  /** The little stage for the auditions, its lamps flaring on the beat. */
+  function stage(T, z, tint) {
+    X.save(); camera(800, 482, z); put(PICS["film/stage"], 0, 0, W, H); if (tint) { X.globalCompositeOperation = "color"; X.globalAlpha = .62; X.fillStyle = tint; X.fillRect(0, 0, W, H); X.globalCompositeOperation = "source-over"; X.globalAlpha = 1; }
+    X.globalCompositeOperation = "lighter"; const hit = 1 - ((T - IN) / B % 1 + 1) % 1; for (const [x, c] of [[327, "255,130,190"], [520, "255,205,130"], [1079, "255,205,130"], [1271, "255,130,190"]]) { const g = X.createRadialGradient(x, 194, 6, x, 194, 170); g.addColorStop(0, `rgba(${c},${.35 + .6 * hit})`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.fillRect(x - 170, 24, 340, 340); }
+    X.restore();
+  }
   const field = (storm = 0) => { put(storm < 1 ? PICS.field : PICS["field-storm"], -260, -180, 2120, 1260); if (storm > 0 && storm < 1) { X.save(); X.globalAlpha = storm; put(PICS["field-storm"], -260, -180, 2120, 1260); X.restore(); } };
   function tower(storm = 0) { shade(1186, 776, 620, .5); put(storm < 1 ? PICS.tower : PICS["tower-storm"], 840, 90, 700, 700); if (storm > 0 && storm < 1) { X.save(); X.globalAlpha = storm; put(PICS["tower-storm"], 840, 90, 700, 700); X.restore(); } }
   function rain(T, a = 1) {
@@ -86,8 +97,8 @@ export function director(X, stars, winner) {
     X.lineWidth = w * .45; X.beginPath(); X.moveTo(...pts[4]); X.lineTo(pts[4][0] + 70, pts[4][1] + 60); X.lineTo(pts[4][0] + 82, pts[4][1] + 130); X.lineTo(pts[4][0] + 150, pts[4][1] + 200); X.stroke(); X.restore();
   }
   function heads(T, y = 850) { // the crowd, bobbing along at the front: only round chips, no bodies (Kevin 2026-12-25)
-    X.fillStyle = "#1d0830"; X.fillRect(0, y + 8, W, 300);
-    for (let i = 0; i < 25; i++) { const x = -20 + i * 68 + noise(i) * 26, r = 40 + noise(i + 40) * 12; X.beginPath(); X.arc(x, y + hop(T, 15, i % 2 ? .5 : 0), r, 0, 7); X.fill(); }
+    for (const n of [0, 1]) for (let i = 0; i < 17; i++) fan(i * 5 + n * 3 + (i >> 1), -10 + i * 102 + n * 50 + noise(i + n * 20) * 20, y + n * 66 + hop(T, 18, (i + n) % 2 ? .5 : 0), 56 + n * 6 + noise(i + 40) * 6, Math.sin(T * 6 + i) * .06);
+    dim(y - 40);
   }
   function confetti(t) {
     if (t < 0) return;
@@ -117,29 +128,30 @@ export function director(X, stars, winner) {
   }
   // the auditions: a high note, a drum solo and a stage dive
   function note(T) {
-    const t = T - 7.27, big = ease(t / .5); X.save(); shake(T - 7.73, 26); burst("#ff9a4d", "#a3276f", T); prop("mic", 560, 930, 760, { turn: -.12 - big * .1 });
+    const t = T - 7.27, big = ease(t / .5); X.save(); shake(T - 7.73, 26); stage(T, 1.16); shade(870, 815, 230, .6); shade(540, 905, 260, .6); prop("mic", 520, 915, 690, { turn: -.04 - big * .1 });
     chip(rest[0], 850, 640, 370, { sx: 1 - big * .1, sy: 1 + big * .2, turn: -.1 + Math.sin(T * 70) * .03 * big }); word("LAAAAAA!", 800, 130, lerp(130, 215, big), { at: 7.29, T, fill: GOLD, turn: -.04 }); X.restore();
-    if (T > 7.73) { X.save(); X.strokeStyle = "rgba(255,255,255,.95)"; X.lineWidth = 5; X.lineJoin = "round"; for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + noise(i) * .3; X.beginPath(); X.moveTo(1180, 330); for (let k = 1; k < 7; k++) { const d = k * 190 * clamp((T - 7.73) / .09), e = a + (noise(i * 9 + k) - .5) * .34; X.lineTo(1180 + Math.cos(e) * d, 330 + Math.sin(e) * d); } X.stroke(); } X.lineWidth = 3; for (const d of [90, 210, 380]) { X.beginPath(); for (let i = 0; i <= 13; i++) { const a = i / 13 * 6.283, e = d * (.8 + noise(i % 13 + d) * .4); X.lineTo(1180 + Math.cos(a) * e, 330 + Math.sin(a) * e); } X.stroke(); } X.restore(); flash(T - 7.73, .12); }
+    if (T > 7.73) { X.save(); X.shadowColor = "rgba(10,20,60,.8)"; X.shadowOffsetX = X.shadowOffsetY = 5 * q; X.strokeStyle = "rgba(240,248,255,.95)"; X.lineWidth = 4; X.lineJoin = "round"; for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + noise(i) * .3; X.beginPath(); X.moveTo(1180, 330); for (let k = 1; k < 7; k++) { const d = k * 190 * clamp((T - 7.73) / .09), e = a + (noise(i * 9 + k) - .5) * .34; X.lineTo(1180 + Math.cos(e) * d, 330 + Math.sin(e) * d); } X.stroke(); } X.lineWidth = 3; for (const d of [90, 210, 380]) { X.beginPath(); for (let i = 0; i < 13; i++) { if (noise(i * 3 + d) < .58) continue; for (const n of [i, i + 1]) { const a = n % 13 / 13 * 6.283 + noise(n % 13) * .3, e = d * (.8 + noise(n % 13 + d) * .4); X[n === i ? "moveTo" : "lineTo"](1180 + Math.cos(a) * e, 330 + Math.sin(a) * e); } } X.stroke(); } X.restore(); flash(T - 7.73, .12); }
   }
   function solo(T) {
     const t = T - 8.2, n = Math.floor(t / (B / 2)), u = (t / (B / 2)) % 1, at = [[610, 500], [990, 500], [430, 640], [1190, 640]], a = at[(n + 3) % 4], b = at[n % 4];
-    X.save(); shake(u * B / 2, 12); burst("#7fd0ff", "#4a2a9a", T); prop("drums", 800, 860, 640, { sy: 1 - .06 * (1 - u), sx: 1 + .04 * (1 - u) });
+    X.save(); shake(u * B / 2, 12); stage(T, 1.16, "#5a3ae0"); shade(800, 850, 640, .6); prop("drums", 800, 916, 770, { sy: 1 - .06 * (1 - u), sx: 1 + .04 * (1 - u) });
     chip(rest[1], lerp(a[0], b[0], u), lerp(a[1], b[1], u) - 150 - Math.sin(u * Math.PI) * 170, 230, { turn: t * 13 });
     [["BOOM!", 300, 210, -.1], ["TISH!", 1290, 200, .1], ["BANG!", 330, 760, -.06], ["OUCH!", 1270, 760, .08]].forEach(([w, x, y, turn], i) => word(w, x, y, 150, { at: 8.2 + i * B / 2, T, turn, fill: i % 2 ? GOLD : "#fff" })); X.restore();
   }
   function dive(T) {
     const t = T - 9.11, u = clamp(t / .62), down = t > .62, part = ease((t - .2) / .28) * 250, x = lerp(150, 930, u), y = down ? 758 : lerp(330, 740, u * u) - Math.sin(u * Math.PI) * 210;
-    X.save(); shake(t - .62, 24); X.save(); camera(800, 420, 1.12); field(); X.restore(); X.fillStyle = "#3a1238"; X.fillRect(-40, 380, 270, 600); X.fillStyle = "#c9824d"; X.fillRect(-40, 380, 290, 34);
-    X.fillStyle = "#1d0830"; for (const row of [0, 1]) for (let i = 0; i < 24; i++) { const hx = 250 + i * 60 + row * 28, d = hx - 930, out = Math.abs(d) < 330 ? Math.sign(d || 1) * part * (1 - Math.abs(d) / 330) : 0, by = 800 + row * 60 + hop(T, down ? 0 : 16, i % 2 ? .5 : 0); if (Math.abs(hx + out - 930) < part * .78) continue; X.beginPath(); X.arc(hx + out, by, 42 + noise(i) * 10, 0, 7); X.fill(); X.fillRect(hx + out - 44, by, 88, 200); }
-    chip(rest[2], x, down ? 790 : y, 250, { turn: down ? 0 : u * 5.4, sy: down ? lerp(.3, .42, spring((t - .62) / .25)) : 1, sx: down ? 1.4 : 1 }); splat(t - .62, 930, 820, "#7a4a8c", 1.6); X.restore();
+    X.save(); shake(t - .62, 24); X.save(); camera(800, 420, 1.12); field(); X.restore(); put(PICS["film/deck"], -270, 330, 800, 800 * PICS["film/deck"].height / PICS["film/deck"].width);
+    const row = (n) => { for (let i = 0; i < 14; i++) { const hx = 480 + i * 92 + n * 46, d = hx - 930, out = Math.abs(d) < 420 ? Math.sign(d || 1) * part * (1 - Math.abs(d) / 420) : 0; if (Math.abs(hx + out - 930) < part * .8) continue; fan(i * 5 + n * 2 + (i >> 2), hx + out, 770 + n * 84 + hop(T, down ? 0 : 18, i % 2 ? .5 : 0), 54 + n * 8, (d > 0 ? 1 : -1) * (part ? .1 : 0)); } }; row(0); if (!down) row(1);
+    dust(t - .62, 930, 830, 1.35); chip(rest[2], x, down ? 790 : y, 250, { turn: down ? 0 : u * 5.4, sy: down ? lerp(.3, .42, spring((t - .62) / .25)) : 1, sx: down ? 1.4 : 1 }); if (down) row(1); dim(760); X.restore();
     if (!down) word("Catch me!", 940, 130, 170, { at: 9.13, T, fill: GOLD, turn: -.04 }); else word("…Nobody?", 860, 300, 170, { at: 9.75, T, turn: .02 });
   }
   // so they settle it like grown-ups
   function fight(T) {
     const t = T - 10.24; X.save(); shake((T - IN) % B, 16); X.save(); camera(800, 400, 1.2); field(); X.restore(); shade(800, 800, 1000, .5);
     stars.forEach((_, i) => { const a = i * .785 + t * 2.6, r = 1 + .16 * Math.sin(T * 17 + i * 2); chip(i, 800 + Math.cos(a) * 450 * r, 500 + Math.sin(a) * 235 * r, 180, { turn: T * (i % 2 ? 8 : -7) + i }); });
-    for (const [n, fill, k] of [[26, "#d9a58f", 1], [26, "#f7dcc3", .86]]) { X.fillStyle = fill; for (let i = 0; i < n; i++) { const a = i * 2.4 + T * 1.8, d = Math.sqrt((i + .5) / n), r = (96 + 34 * Math.sin(T * 13 + i * 1.7)) * k; X.beginPath(); X.arc(800 + Math.cos(a) * 370 * d * k, 510 + Math.sin(a) * 180 * d * k, r, 0, 7); X.fill(); } }
+    const cloud = [...Array(30).keys()].map((i) => { const a = i * 2.4 + T * 1.2, d = Math.sqrt((i + .5) / 30); return [800 + Math.cos(a) * 390 * d, 510 + Math.sin(a) * 195 * d, 112 + 34 * Math.sin(T * 11 + i * 1.7), Math.sin(T * 7 + i) * .22]; }).sort((a, b) => a[1] - b[1]); cloud.slice(0, 22).forEach((c) => puff(...c));
     for (let i = 0; i < 3; i++) { const k = Math.floor(T * 5 + i * .33) + i * 11, p = (T * 5 + i * .33) % 1, who = Math.floor(noise(k) * 8), a = noise(k + 3) * 6.283; chip(who, 800 + Math.cos(a) * 270, 510 + Math.sin(a) * 120, 210 * Math.sin(p * Math.PI), { turn: (noise(k + 5) - .5) * 2.4 }); }
+    cloud.slice(22).forEach((c) => puff(...c));
     for (let i = 0; i < 7; i++) { const p = (t * 1.5 + noise(i)) % 1, a = noise(i + 20) * 6.283; pick(800 + Math.cos(a) * p * 900, 500 + Math.sin(a) * p * 560, 90, { turn: T * 9 + i }); }
     X.restore(); word("Eight acts.", 800, 110, 150, { at: 10.3, T, turn: -.02 }); word("One spot.", 800, 800, 170, { at: 11.15, T, fill: GOLD, turn: .02 });
   }
@@ -198,7 +210,7 @@ export function director(X, stars, winner) {
     [6, 5, 4].forEach((l, m) => { const at = 26.78 + m * B, k = spring((T - at) / .25); if (T > at) chip(rest[m], px(l)[0], px(l)[1] + lerp(60, 0, clamp(k)) + hop(T, 10, m * .5), 66 * clamp(k, 0, 1.1), { turn: -.12 }); }); // here come the others
     if (!inside) { X.save(); if (z > 0 && drop < 0) { X.shadowColor = "#dfe9ff"; X.shadowBlur = 60 * q; } chip(winner, z > 0 && drop < 0 ? lx + Math.sin(T * 110) * 7 : lerp(lx, LX, u), z > 0 ? lerp(ly, ROOF, u * u) - Math.sin(u * Math.PI) * 90 : ly + hop(T, 22), 84, { turn: drop > 0 ? -drop * 14 : z > 0 ? Math.sin(T * 90) * .2 : Math.sin(T * 6) * .1 }); X.restore(); }
     const pop = spring((T - hit - .16) / .22); if (T > hit + .16) chip(winner, LX, ROOF + lerp(110, 4, pop), 96, { turn: -.12 + Math.sin(T * 9) * .05 }); // head out through the roof
-    if (z > 0) prop("loo", LX + Math.sin(T * 70) * 9 * bump, 806, 330, { sy: 1 - .16 * bump, sx: 1 + .1 * bump, turn: Math.sin(T * 34) * .05 * bump }); splat(T - hit, LX, ROOF, "#f4f1ea", 1.1);
+    if (z > 0) prop("loo", LX + Math.sin(T * 70) * 9 * bump, 806, 330, { sy: 1 - .16 * bump, sx: 1 + .1 * bump, turn: Math.sin(T * 34) * .05 * bump }); drops(T - hit, LX, ROOF, 1.1);
     bolt(z, lx, ly - 40, 5, 11); X.restore(); rain(T); flash(z, .3);
     if (z < 0) { if (T < 27.75) word("Nothing can stop me now!", 800, 780, 130, { at: 26.42, T, turn: -.02 }); } else if (T < 29.4) word("ZAP!", 1160, 640, 260, { at: zap, T, fill: GOLD, turn: -.06 }); else if (inside) word("Occupied!", 1080, 200, 190, { at: hit + .05, T, fill: "#9fe8ff", turn: -.04 });
   }
