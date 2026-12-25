@@ -167,7 +167,9 @@ export function stage() {
     props(); const list = Object.values(seats).sort((a, b) => a.right - b.right).map((x) => x.id), draw = song(T, list), tune = await sing("bschorus"), late = []; const len = LINES.map((_, i) => (LINES[i + 1]?.[0][0] ?? 16.4) - .12); let t0 = 0;
     if (dead) return;
     const words = LINES.map((l, i) => h("p", { class: `b2-sung c-${[list[0], list[1], list[2 % list.length], list[0]][i]}`, style: { "--z": ["96px", "96px", "88px", "84px"][i], animationDelay: `${l[0][0] - .3}s, ${len[i]}s` } }, l.map(([at, w], k) => h("span", { style: { animationDelay: `${at}s`, animationDuration: `${(l[k + 1]?.[0] ?? at + .8) - at}s` } }, w + " ")))), oh = h("p", { class: `b2-sung c-${list[0]}`, style: { animationDelay: "18.25s, 19.7s" } }, "Oh. That."), end = h("div", { class: "b2-sung", style: { animationDelay: "19.86s, 60s" } }, title);
-    const ok = await film("wide-sun", [...words, oh, end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now() + (tune?.play() || 0); for (const s of FIRES) late.push(setTimeout(() => sound("cannon", { vol: .4 }), s * 1000)); late.push(setTimeout(() => sound("splash", { vol: .7 }), 6820)); } });
+    const fit = () => { for (const p of words) { const w = [...p.children].reduce((n, x) => n + x.offsetWidth, 0), z = parseFloat(p.style.getPropertyValue("--z")); if (w > 1440) p.style.setProperty("--z", `${z * 1440 / w}px`); } }; // some captains' lettering is wider, and it may still be loading
+    const ok = await film("wide-sun", [...words, oh, end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { fit(); document.fonts?.ready.then(fit);
+      t0 = performance.now() + (tune?.play() || 0); for (const s of FIRES) late.push(setTimeout(() => sound("cannon", { vol: .4 }), s * 1000)); late.push(setTimeout(() => sound("splash", { vol: .7 }), 6820)); } });
     late.forEach(clearTimeout); tune?.stop(); return ok;
   }
   /** The winner finds the treasure, and everybody else finds out what it is for. */

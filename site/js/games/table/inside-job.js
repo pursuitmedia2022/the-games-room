@@ -18,6 +18,7 @@ import { tableTheme } from "../../lib/classic3.js";
 import { icon, card, back, voteCard, HATS, roleCard, ROLE, KIND, POWERS } from "../../lib/ijart.js";
 import { comment, bigEvent, randomLine, cardLine, eventLine } from "../../lib/ijcast.js";
 import { sfx } from "../../lib/sfx-insidejob.js";
+import { themeSong, musicStart } from "../../lib/music.js";
 
 const CPU_NAMES = ["Big Sal", "Lucky Tony", "Vera", "Mickey", "Dolores", "Fingers", "Rosa"];
 export const WIN_B = 5, WIN_E = 6;
@@ -34,12 +35,14 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("mob");
+  themeSong("ratfamily", "insidejob");
   await intro(ui.body, game, {
     rules: ["Most of you are the Family. A few are Rats, led in secret by the Inside Man, an undercover cop. Your role is on your phone.",
       "Each round the Boss picks a Right Hand and everyone votes. Trusted? The Boss burns one of three cards and passes two; the Right Hand plays one.",
       "Five Business cards and the Family wins. Six Evidence cards, or the Inside Man made Right Hand after three, and the Rats win."],
   });
   if (!life.alive) return;
+  const music = musicStart("insidejob");
   const humans = gamePlayers();
   const party = isParty(humans);
   const players = humans.slice(0, 8);
@@ -401,5 +404,7 @@ export default async function play(root, game) {
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + mine }, winner === "R" ? "The Feds win this one." : "The Family stays in business."));
   tellAll(`${why} The Inside Man was ${insideMan.name}.`);
   await nextOrAuto(acts, humans, "See scores", 9000);
+  if (!life.alive) return;
+  music(); themeSong("ratchorus", "menu"); // the chorus once more, then the lounge music
   finish(ui.body, game, humans.slice(0, 8), { lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
 }

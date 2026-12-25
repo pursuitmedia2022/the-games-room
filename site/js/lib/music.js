@@ -24,6 +24,8 @@ const TRACKS = {
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
   motivesong: N("itwasntme", 47.6, .26), motive: N("suspecttango", 71.08331, .13),
+  // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen and its chorus again at the end; "Tiptoe" loops under the game
+  ratfamily: N("ratfamily", 48.43093, .26), ratchorus: N("ratchorus", 29.88803, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   // Capitalism event pages
