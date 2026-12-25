@@ -14,6 +14,7 @@ import { stage } from "../../lib/bstage.js";
 import * as fx from "../../lib/bsfx2.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { play as sound, loop } from "../../lib/fx.js";
+import { themeSong, musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 
@@ -97,10 +98,12 @@ export default async function play(root, game) {
   lookFelt("sea");
   const S = stage(); // starts fetching the films while the lobby is up
   S.el.hidden = true;
+  themeSong("bsduel", "broadside");
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Pirates against the British. Hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win."],
   });
   if (!life.alive) return S.off();
+  const music = musicStart("broadside");
   const humans = gamePlayers();
   const party = isParty(humans);
   const A = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
@@ -311,6 +314,7 @@ export default async function play(root, game) {
   R.set("GAME OVER", `${winner.name.toUpperCase()} WIN${you(winner) ? "" : "S"} THE BATTLE`, "");
   await S.scene("win", winner.side, "I won", who(winner)); if (!life.alive) return end();
   await S.scene("lose", loser.side, "I lost", who(loser)); if (!life.alive) return end();
-  end(); stormy?.(); R.el.remove(); lookFelt("sea");
+  end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
+  themeSong("bschorus", "menu"); // the chorus once more for the winner, then the lounge music
   finish(ui.body, game, humans.slice(0, 2), { lines: [`${winner.name} win${you(winner) ? "" : "s"} with ${afloat(winner)} ship${afloat(winner) === 1 ? "" : "s"} still afloat, in ${shotNo} shots.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: () => play(root, game) });
 }
