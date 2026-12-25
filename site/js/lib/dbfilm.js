@@ -41,7 +41,7 @@ export function director(X, stars, hero) {
   const flash = (t, len = .25) => { if (t >= 0 && t < len) { X.fillStyle = `rgba(255,240,205,${.9 * (1 - t / len) ** 2})`; X.fillRect(0, 0, W, H); } };
   const dim = (a, c = "6,30,24") => { if (a > 0) { X.fillStyle = `rgba(${c},${a})`; X.fillRect(0, 0, W, H); } };
 
-  // lettering like the logo's: capitals with a big first letter, leaning and climbing to the right, yellow to orange red, thick brown sides
+  // lettering like the logo's: capitals with a big first letter, leaning and climbing to the right, but white, with thick brown sides
   function word(text, x, y, size, T, from, { to = 1e9, wide = 1330, turn = -.055 } = {}) {
     const t = T - from, out = clamp((to - T) / .14); if (t < 0 || out <= 0) return;
     const k = lerp(1.35, 1, easeOut(t / .24)), big = `${size * 1.16}px "${FACE}"`, small = `${size * .9}px "${FACE}"`, bits = []; let len = 0;
@@ -50,8 +50,8 @@ export function director(X, stars, hero) {
     const all = (dx, dy, how) => { for (const [f, s, at] of bits) { X.font = f; X[how](s, at - len / 2 + dx, dy); } }, fit = Math.min(1, wide / len);
     X.globalAlpha = clamp(t / .1) * out; X.translate(x, y); X.rotate(turn); X.scale(k * fit, k * fit); X.transform(1, 0, -.1, 1, 0, 0);
     X.strokeStyle = "#2a1208"; X.lineWidth = size * .15; for (let i = 6; i >= 0; i--) all(size * .014 * i, size * .02 * i, "strokeText");
-    X.fillStyle = "#6b2a10"; for (let i = 4; i > 0; i--) all(size * .011 * i, size * .015 * i, "fillText");
-    const g = X.createLinearGradient(0, -size * .82, 0, size * .02); g.addColorStop(0, "#ffee3a"); g.addColorStop(.4, "#ffc021"); g.addColorStop(1, "#f4431c");
+    X.fillStyle = "#8a4a1e"; for (let i = 4; i > 0; i--) all(size * .011 * i, size * .015 * i, "fillText");
+    const g = X.createLinearGradient(0, -size * .82, 0, size * .02); g.addColorStop(0, "#fff"); g.addColorStop(.55, "#fff"); g.addColorStop(1, "#f3e6cf");
     X.fillStyle = g; all(0, 0, "fillText"); X.restore();
   }
 
