@@ -1,5 +1,5 @@
 // Lie Detector, The Truth Machine: plays a solo run and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/truthmachine.mjs http://127.0.0.1:8787 [shots-dir] [solo|party] [phones, 2 to 8]
+// Usage: node tests/truthmachine.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { STATEMENTS } from "../site/js/data/truefalse.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -62,7 +62,21 @@ async function group() {
   check(done[N - 1] === 0, `the player who never answered scored ${done[N - 1]}`); check(done[0] === Math.max(...done) && done[0] > 0, `the player who was always right did not win: ${done}`); check(most > 0, "nobody was gunged");
   for (const k of ["right", "wrong", "tooslow", "gunged"]) check(saw.has(k), `no phone showed "${k}"`); console.log(`party of ${N} (${code}): ${asked} tests, scores ${done.join(", ")}`);
 }
-await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && group()].filter(Boolean));
+/** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "33.2", `music: the start screen should sing "33.2", was "${lobby}"`); // the lounge loop is there but silent
+  await p.locator(".lobby-start").click(); await is("64.6 loop", "the game"); await p.locator(".tm-in.ask").waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|33\.2/.test(await on()), "music: leaving should stop the tune");
+  await b.close(); console.log("music checked");
+}
+await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && group(), (!only || only === "music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("The Truth Machine: all good");

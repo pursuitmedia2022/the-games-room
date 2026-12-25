@@ -12,6 +12,7 @@ import { lookFelt, fit } from "../lib/looks.js";
 import { statements } from "../data/truefalse.js";
 import { subjectName } from "../data/subjects.js";
 import { factsFor } from "../data/facts.js";
+import { musicStart, themeSong } from "../lib/music.js";
 import { tub, labReady, labSfx as sfx, FULL } from "../lib/truthlab.js";
 
 const TESTS = 12, MS = 15_000;
@@ -21,6 +22,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("lie");
   const loading = labReady(), ui = shell(root, game);
+  themeSong("gungesong", "liedetector");
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["The machine makes a claim. Call it truth or lie before the clock runs out.", "A wrong call, or no call, pours gunge into your tank.",
@@ -29,7 +31,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
-  lookFelt("lab");
+  lookFelt("lab"); musicStart("liedetector"); // the end page's song takes over from it
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.wrong = 0; });
