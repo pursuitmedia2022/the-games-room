@@ -21,7 +21,7 @@ import { LINES } from "../data/castlines.js";
 import { SPLINES } from "../data/splines.js";
 import { CLUES } from "../data/spclues.js";
 import { COLS, ROWS, css, label, dist, score, nearest, choices, clueProblem, tidyClue } from "../lib/spectrum.js";
-import { table, startStage, loadStage } from "../lib/spstage.js";
+import { table, loadStage } from "../lib/spstage.js";
 import { playFilm, loadFilm } from "../lib/spfilm.js";
 
 Object.assign(LINES, SPLINES);
@@ -36,7 +36,7 @@ let filmShown = false; // once each time the app is opened, so "play again" goes
 
 export default async function play(root, game) {
   const life = lifecycle();
-  lookFelt("paint");
+  if (document.body.dataset.felt === "lk-paint") delete document.body.dataset.felt; // "play again": the lobby is on the usual felt
   const film = !filmShown;
   if (film) loadFilm();
   loadStage();
@@ -49,22 +49,22 @@ export default async function play(root, game) {
   // Kevin 2026-12-25 picked Splash! for the opening and Paint Drip Funk under the game. When the intro film is about to play,
   // the start screen has the funk and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "spectrum" : "splash", "spectrum");
-  const start = intro(ui.body, game, {
+  await intro(ui.body, game, {
     rules: ["The clue giver picks a secret colour from the board and gives a one-word clue. No plain colour names, nothing in the room, no letters or numbers.",
       "Everyone else puts their chip on the square they think it is.",
       "Then a second clue of up to three words: move your chip, or keep it for double points.",
       "Bullseye 5, touching 3, two away 1. The clue giver scores 1 for every chip touching the colour."],
     extra: h("div", {}, h("div", { class: "lbl" }, "Who gives the clues?"), modeRow),
   });
-  startStage(ui.body.querySelector(".lobby3"), () => gamePlayers().filter((p) => p.remote), P.room);
-  await start;
   if (!life.alive) return;
+  // the lobby keeps the usual look (Kevin 2026-12-25), the paint starts here. It has to go before the film: the lounge
+  // music plays for as long as a lobby is on the page
+  ui.body.querySelector(".lobby3")?.remove();
+  lookFelt("paint");
   if (film) {
     filmShown = true;
     if (P.room) phoneWait("Eyes on the TV. It’s about to get messy!");
-    const lobby = ui.body.querySelector(".lobby3"), show = playFilm(gamePlayers());
-    if (lobby) lobby.style.visibility = "hidden"; // the film covers it now, and it mustn't flash back when the film goes
-    await show;
+    await playFilm(gamePlayers());
     if (!life.alive) return;
   }
   const music = musicStart("spectrum");
