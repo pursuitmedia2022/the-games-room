@@ -57,7 +57,7 @@ const ctx = {
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
   chip: () => myChip(),
-  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && me.color) || "--p4"),
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */

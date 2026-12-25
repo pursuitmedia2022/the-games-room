@@ -6,18 +6,23 @@
 //  - The House gives clues (solo, or any phones): Tint reads out 10 clues from data/spclues.js.
 // Scoring: bullseye 5, touching 3, two away 1. Kept your first-clue chip: double.
 // The chip cast (lib/spcast.js) comments: Tint hosts, the rest take turns.
-import { h, shuffle, countdown, lifecycle, timerBar, sleep, getPref, setPref } from "../lib/util.js";
+// The look is "Paint Tins" (Kevin 2026-12-25): the stage is lib/spstage.js, the intro film lib/spfilm.js.
+import { h, shuffle, countdown, lifecycle, sleep, getPref, setPref } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
-import { shell, intro, finish, nextOrAuto, scoreHud, confetti } from "../lib/ui.js";
-import { gamePlayers, isParty, phoneWait, phoneTell, party as P, ladder } from "../lib/party.js";
-import { chipEl, badge } from "../lib/players.js";
-import { fx } from "../lib/fx.js";
+import { shell, intro, finish, nextOrAuto, confetti } from "../lib/ui.js";
+import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
+import { chipEl } from "../lib/players.js";
+import { play as sfx } from "../lib/fx.js";
+import { lookFelt } from "../lib/looks.js";
+import { themeSong, musicStart } from "../lib/music.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 import { SP_NAMES } from "../lib/spcast.js";
 import { LINES } from "../data/castlines.js";
 import { SPLINES } from "../data/splines.js";
 import { CLUES } from "../data/spclues.js";
-import { COLS, ROWS, css, label, dist, score, nearest, choices, clueProblem, tidyClue, board } from "../lib/spectrum.js";
+import { COLS, ROWS, css, label, dist, score, nearest, choices, clueProblem, tidyClue } from "../lib/spectrum.js";
+import { table, startStage, loadStage } from "../lib/spstage.js";
+import { playFilm, loadFilm } from "../lib/spfilm.js";
 
 Object.assign(LINES, SPLINES);
 void SP_NAMES; // importing spcast adds the characters to the cast
@@ -27,24 +32,43 @@ const POOL = { clue: ["ray", "saffron", "indigo", "smudge", "nikki"], bull: ["ve
 const anyOf = (k) => POOL[k][Math.floor(Math.random() * POOL[k].length)];
 const talk = (who, key, v, opts = {}) => { const t = line(who, key, v); if (t) say(who, t, { cls: "sp-say", ms: 5200, ...opts }); };
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the board
+
 export default async function play(root, game) {
   const life = lifecycle();
+  lookFelt("paint");
+  const film = !filmShown;
+  if (film) loadFilm();
+  loadStage();
   const ui = shell(root, game);
   let mode = getPref("sp-mode", "players");
   const modeRow = h("div", { class: "dd-mode", role: "group", "aria-label": "Who gives the clues?" });
   const paintMode = () => modeRow.replaceChildren(...[["players", "Players give clues", "On your phones, 2 or more"], ["house", "Tint gives clues", "Solo or party, 10 clues"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("sp-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
-  await intro(ui.body, game, {
+  // Kevin 2026-12-25 picked Splash! for the opening and Paint Drip Funk under the game. When the intro film is about to play,
+  // the start screen has the funk and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "spectrum" : "splash", "spectrum");
+  const start = intro(ui.body, game, {
     rules: ["The clue giver picks a secret colour from the board and gives a one-word clue. No plain colour names, nothing in the room, no letters or numbers.",
       "Everyone else puts their chip on the square they think it is.",
       "Then a second clue of up to three words: move your chip, or keep it for double points.",
       "Bullseye 5, touching 3, two away 1. The clue giver scores 1 for every chip touching the colour."],
     extra: h("div", {}, h("div", { class: "lbl" }, "Who gives the clues?"), modeRow),
   });
+  startStage(ui.body.querySelector(".lobby3"), () => gamePlayers().filter((p) => p.remote), P.room);
+  await start;
   if (!life.alive) return;
+  if (film) {
+    filmShown = true;
+    if (P.room) phoneWait("Eyes on the TV. It’s about to get messy!");
+    const lobby = ui.body.querySelector(".lobby3"), show = playFilm(gamePlayers());
+    if (lobby) lobby.style.visibility = "hidden"; // the film covers it now, and it mustn't flash back when the film goes
+    await show;
+    if (!life.alive) return;
+  }
+  const music = musicStart("spectrum");
   const players = gamePlayers();
-  scoreHud(ui, players);
   ui.body.classList.add("sp-body");
   const phones = players.filter((p) => p.remote);
   if (mode === "players" && phones.length >= 2) await playersGive(ui, players, life);
@@ -54,26 +78,17 @@ export default async function play(root, game) {
   const top = players.slice().sort((a, b) => b.score - a.score)[0];
   if (top && top.score > 0) await big("tint", line("tint", isParty(players) ? "win" : "soloWin", { name: top.name }), { eye: "SPECTRUM", ms: 5200 });
   if (!life.alive) return;
+  music();
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }
 
-/* ---------------- The TV table: board on the left, clue panel on the right ---------------- */
-function table(ui) {
-  const b = board({ labels: true, cls: "tv" });
-  const eye = h("div", { class: "sp-eye" });
-  const who = h("div", { class: "sp-who" });
-  const clue = h("div", { class: "sp-clue" });
-  const clue2 = h("div", { class: "sp-clue2" });
-  const placed = h("div", { class: "sp-placed" });
-  const bar = timerBar();
-  const extra = h("div", { class: "sp-extra" });
-  const panel = h("aside", { class: "sp-panel" }, eye, who, clue, clue2, placed, extra, bar.el);
-  const stage = h("div", { class: "sp-stage" }, b.el, panel);
-  ui.body.replaceChildren(stage);
-  return { b, eye, who, clue, clue2, placed, bar, extra, panel, stage };
+const chipFor = (p) => { const c = chipEl(p, "sp-pchip"); c.dataset.pid = p.id; c.title = p.name; return c; };
+/** A fresh board on the TV, with everyone's card beside it. */
+function lay(ui, players) {
+  const T = table(players, { solo: !isParty(players) });
+  ui.body.replaceChildren(T.el);
+  return T;
 }
-const setClue = (el, text) => { el.textContent = text; el.style.fontSize = text.length > 12 ? "clamp(22px, 1.9vw, 36px)" : text.length > 8 ? "clamp(28px, 2.4vw, 46px)" : ""; };
-const chipFor = (p) => { const c = chipEl(p, "sp-pchip"); c.title = p.name; return c; };
 
 /** Wait for one message from one phone. Resolves with the msg, or null when the time runs out. */
 function fromPhone(pid, type, id, ms, life, bar) {
@@ -92,12 +107,11 @@ function fromPhone(pid, type, id, ms, life, bar) {
  * (arrows + OK, or click). prev: Map pid -> [r,c] from the first clue (then "keep" is allowed).
  * Resolves with Map pid -> { rc, kept }.
  */
-function placeAll(T, players, guessers, { clue, clue2, prev, ms, life, chipOf }) {
+function placeAll(T, players, guessers, { clue, clue2, prev, ms, life }) {
   const out = new Map();
   const id = Math.random().toString(36).slice(2, 8);
   const remote = guessers.filter((p) => p.remote), local = guessers.filter((p) => !p.remote);
-  const status = () => T.placed.replaceChildren(h("div", { class: "lbl" }, prev ? "MOVED OR KEPT" : "PLACED"),
-    h("div", { class: "sp-chiprow" }, guessers.map((p) => { const c = chipFor(p); c.classList.toggle("off", !out.has(p.id)); return c; })));
+  const status = () => guessers.forEach((p) => { const o = out.get(p.id); T.card(p, !o ? "Thinking" : !prev ? "Chip down" : o.kept ? "Kept it ×2" : "Moved", o ? "" : "off"); });
   status();
   for (const p of remote) phoneTell(p.id, { t: "sp", step: "place", id, clue, clue2: clue2 || "", ms, prev: prev && prev.get(p.id) ? prev.get(p.id) : null });
   return new Promise((resolve) => {
@@ -107,7 +121,8 @@ function placeAll(T, players, guessers, { clue, clue2, prev, ms, life, chipOf })
       // staying on the same square counts as keeping it
       const was = prev && prev.get(p.id);
       out.set(p.id, { rc, kept: !!was && (!!kept || (was[0] === rc[0] && was[1] === rc[1])) });
-      T.b.chip(p.id, rc[0], rc[1], chipOf(p));
+      T.b.chip(p.id, rc[0], rc[1], chipFor(p));
+      sfx("dab");
       status();
       if (out.size >= guessers.length) done();
     };
@@ -128,17 +143,23 @@ function placeAll(T, players, guessers, { clue, clue2, prev, ms, life, chipOf })
       T.b.cursor(cur);
       const lock = (keep) => land(me, keep ? prev.get(me.id) : cur, keep);
       const keepBtn = prev && prev.get(me.id) ? h("button", { class: "btn secondary sp-keep", onclick: () => lock(true) }, "Keep it · double points") : null;
-      T.extra.replaceChildren(...[h("p", { class: "sp-help" }, prev ? "Move your chip, or press OK where it is to keep it for double points." : "Arrows move your chip, OK places it. Or click a square."), keepBtn].filter(Boolean));
+      const touch = matchMedia("(pointer: coarse)").matches; // on a phone: slide to the tin, then press the button
+      const placeBtn = touch ? h("button", { class: "btn sp-put", onclick: () => lock(false) }, "Place chip") : null;
+      const help = touch ? (prev ? "Slide your chip to a better tin, or keep it." : "Slide your finger to the tin you want.")
+        : prev ? "Move your chip, or press OK where it is to keep it for double points." : "Arrows move your chip, OK places it. Or click a tin.";
+      T.extra.replaceChildren(h("p", { class: "sp-help" }, help), h("div", {}, ...[keepBtn, placeBtn].filter(Boolean)));
       const key = (e) => {
         if (out.has(me.id)) return;
         const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
         if (mv) { e.preventDefault(); e.stopPropagation(); cur = [Math.max(0, Math.min(ROWS - 1, cur[0] + mv[0])), Math.max(0, Math.min(COLS - 1, cur[1] + mv[1]))]; T.b.cursor(cur); return; }
-        if ((e.key === "Enter" || e.key === " ") && document.activeElement !== keepBtn) { e.preventDefault(); e.stopPropagation(); lock(false); }
+        if ((e.key === "Enter" || e.key === " ") && ![keepBtn, placeBtn].includes(document.activeElement)) { e.preventDefault(); e.stopPropagation(); lock(false); }
       };
-      const click = (e) => { const c = e.target.closest(".sp-cell"); if (!c || out.has(me.id)) return; cur = [+c.dataset.r, +c.dataset.c]; T.b.cursor(cur); lock(false); };
+      const click = (e) => { if (touch || out.has(me.id)) return; cur = T.b.at(e.clientX, e.clientY); T.b.cursor(cur); lock(false); };
+      const slide = (e) => { if (!touch || out.has(me.id) || (e.type === "pointermove" && !e.buttons)) return; cur = T.b.at(e.clientX, e.clientY); T.b.cursor(cur); };
       window.addEventListener("keydown", key, true);
-      T.b.grid.addEventListener("click", click);
-      unkey = () => { window.removeEventListener("keydown", key, true); T.b.grid.removeEventListener("click", click); T.b.cursor(null); T.extra.replaceChildren(); };
+      const grid = T.b.grid;
+      grid.addEventListener("click", click); grid.addEventListener("pointerdown", slide); grid.addEventListener("pointermove", slide);
+      unkey = () => { window.removeEventListener("keydown", key, true); grid.removeEventListener("click", click); grid.removeEventListener("pointerdown", slide); grid.removeEventListener("pointermove", slide); T.b.cursor(null); T.extra.replaceChildren(); };
     }
     window.addEventListener("gamesroom:leave", () => done(), { once: true });
     function done() {
@@ -152,13 +173,12 @@ function placeAll(T, players, guessers, { clue, clue2, prev, ms, life, chipOf })
   });
 }
 
-/** Light up the answer, score every chip, and let the cast react. Returns Map pid -> pts. */
+/** The lids go on, the right tin erupts, every chip scores and the cast reacts. Returns Map pid -> pts. */
 async function reveal(T, players, guessers, target, places, giver, life) {
-  T.b.frame(target);
   T.b.cursor(null);
-  T.eye.textContent = "THE COLOUR WAS";
-  T.who.replaceChildren(h("span", { class: "sp-swatch", style: { background: css(...target) } }), h("b", {}, label(...target)));
   T.bar.el.style.visibility = "hidden";
+  T.reveal(target);
+  sfx("splat");
   const pts = new Map();
   let inFrame = 0;
   const res = guessers.map((p) => {
@@ -167,24 +187,26 @@ async function reveal(T, players, guessers, target, places, giver, life) {
     const s = pl ? score(d, pl.kept) : 0;
     if (d <= 1) inFrame++;
     p.score += s; pts.set(p.id, s);
-    const chip = T.b.el.querySelector(`.sp-chip[data-pid="${CSS.escape(String(p.id))}"]`);
-    if (chip && s) chip.append(h("b", { class: "sp-pts" }, "+" + s));
-    return { p, d, s, kept: pl && pl.kept };
+    return { p, d, s, kept: !!(pl && pl.kept) };
   });
-  if (giver) { const g = inFrame; giver.score += g; pts.set(giver.id, g); }
-  const rows = [...res.map(({ p, s, d, kept }) => [p, s, d > 2 ? "miss" : d === 0 ? "bullseye" : d === 1 ? "touching" : "two away", kept]),
-    ...(giver ? [[giver, pts.get(giver.id), "clue giver", false]] : [])];
-  T.placed.replaceChildren(h("div", { class: "lbl" }, "THIS ROUND"), h("div", { class: "sp-res" }, rows.map(([p, s, what, kept]) =>
-    h("div", { class: "sp-resrow" + (s ? " got" : "") }, chipFor(p), h("span", { class: "nm" }, p.name), h("small", {}, what + (kept ? " ×2" : "")), h("b", {}, s ? "+" + s : "0")))));
-  for (const p of players) if (p.remote && pts.has(p.id)) phoneTell(p.id, { t: "sp", step: "res", pts: pts.get(p.id), score: p.score, square: label(...target), hex: css(...target) });
-  if (isParty(players)) ladder.show(players, new Map([...pts].map(([id, s]) => [id, { ok: s > 0, pts: s }])));
+  if (giver) { giver.score += inFrame; pts.set(giver.id, inFrame); }
+  await sleep(900); // let the paint land before the points go up
+  if (!life.alive) return pts;
+  for (const { p, d, s, kept } of res) {
+    if (s) T.b.chipAt(p.id)?.append(h("b", { class: "sp-pts" }, "+" + s));
+    T.card(p, (d === 0 ? "Bullseye!" : d === 1 ? "Touching" : d === 2 ? "Two away" : d === 99 ? "No chip" : "Miss") + (s && kept ? " ×2" : ""), s ? "up" : "");
+    T.points(p, s);
+  }
+  if (giver) { T.card(giver, "Clue giver", "giver"); T.points(giver, inFrame); }
+  for (const p of players) if (p.remote && pts.has(p.id)) phoneTell(p.id, { t: "sp", step: "res", pts: pts.get(p.id), score: p.score, square: label(...target), hex: css(...target),
+    what: p === giver ? "for your clues" : (({ d, kept }) => (d === 0 ? "Bullseye" : d === 1 ? "Touching" : d === 2 ? "Two away" : "Miss") + (d < 3 && kept ? ", doubled" : ""))(res.find((r) => r.p === p)) });
   // the reaction: best news first
   const bull = res.filter((r) => r.d === 0), near = res.filter((r) => r.d === 1), far = res.filter((r) => r.d > 2).sort((a, b) => b.d - a.d);
-  if (bull.length) { fx.right(); const who = anyOf("bull"); talk(who, "bull", { name: bull.map((r) => r.p.name).join(" and ") }); }
-  else if (near.length) { fx.right(); talk(anyOf("near"), "near", { name: near[0].p.name }); }
-  else if (!res.some((r) => r.s)) { fx.wrong(); talk(anyOf("none"), "none", {}); }
+  if (bull.length) { sfx("right"); talk(anyOf("bull"), "bull", { name: bull.map((r) => r.p.name).join(" and ") }); }
+  else if (near.length) { sfx("right"); talk(anyOf("near"), "near", { name: near[0].p.name }); }
+  else if (!res.some((r) => r.s)) { sfx("awww"); talk(anyOf("none"), "none", {}); }
   else if (far.length && isParty(players)) talk(anyOf("far"), "far", { name: far[0].p.name });
-  if (far.length && (bull.length || near.length) && isParty(players)) setTimeout(() => life.alive && talk(anyOf("far"), "far", { name: far[0].p.name }), 5600);
+  if (far.length && (bull.length || near.length) && isParty(players)) setTimeout(() => life.alive && T.el.isConnected && talk(anyOf("far"), "far", { name: far[0].p.name }), 5600);
   return pts;
 }
 
@@ -200,12 +222,11 @@ async function playersGive(ui, players, life) {
     const giver = order[r];
     if (!P.room || !P.online().some((x) => x.pid === giver.id)) continue; // that phone left
     quiet();
-    ui.hud("Round", `${r + 1} of ${order.length}`);
     const guessers = players.filter((p) => p.remote && p !== giver);
-    const T = table(ui);
-    T.eye.textContent = `ROUND ${r + 1} OF ${order.length}`;
-    T.who.replaceChildren(badge(giver), h("span", {}, "is picking a colour"));
-    T.clue.textContent = "";
+    const T = lay(ui, players), round = `ROUND ${r + 1} OF ${order.length}`;
+    const says = (text) => T.says(giver, round, giver.name, text);
+    T.card(giver, "Clue giver", "giver");
+    says("is picking a colour");
     for (const g of guessers) phoneTell(g.id, { t: "sp", step: "wait", text: `${giver.name} is picking a colour…` });
     talk("tint", "turn", { giver: giver.name });
 
@@ -218,7 +239,7 @@ async function playersGive(ui, players, life) {
     const target = opts[pk ? Math.max(0, Math.min(3, pk.i | 0)) : Math.floor(Math.random() * 4)];
 
     /* --- the first clue --- */
-    T.who.replaceChildren(badge(giver), h("span", {}, "is thinking of a clue"));
+    says("is thinking of a clue");
     const c1Id = Math.random().toString(36).slice(2, 8);
     phoneTell(giver.id, { t: "sp", step: "clue", id: c1Id, words: 1, hex: css(...target), lbl: label(...target), ms: CLUE_MS });
     const c1 = await fromPhone(giver.id, "spc", c1Id, CLUE_MS, life, T.bar);
@@ -230,18 +251,17 @@ async function playersGive(ui, players, life) {
       say("tint", `${giver.name} froze! I'll help: ${clue1}.`, { cls: "sp-say" });
     }
     phoneTell(giver.id, { t: "sp", step: "wait", text: `Your clue: ${clue1}. Watch them guess!`, hex: css(...target), lbl: label(...target) });
-    T.who.replaceChildren(badge(giver), h("span", {}, "says"));
-    setClue(T.clue, clue1);
+    says("says");
+    T.setClue(clue1);
     talk(anyOf("clue"), "clue", { clue: clue1 });
 
     /* --- first chips --- */
-    const chipOf = (p) => { const c = chipFor(p); c.dataset.pid = p.id; return c; };
-    const first = await placeAll(T, players, guessers, { clue: clue1, ms: PLACE_MS, life, chipOf });
+    const first = await placeAll(T, players, guessers, { clue: clue1, ms: PLACE_MS, life });
     if (!life.alive) return;
 
     /* --- the second clue (giver sees the chips on the TV) --- */
     quiet();
-    T.who.replaceChildren(badge(giver), h("span", {}, "is adding a second clue"));
+    says("is adding a second clue");
     const c2Id = Math.random().toString(36).slice(2, 8);
     phoneTell(giver.id, { t: "sp", step: "clue", id: c2Id, words: 3, second: true, first: clue1, hex: css(...target), lbl: label(...target), ms: CLUE_MS });
     for (const g of guessers) phoneTell(g.id, { t: "sp", step: "wait", text: `${giver.name} is adding a second clue…` });
@@ -251,10 +271,10 @@ async function playersGive(ui, players, life) {
     phoneTell(giver.id, { t: "sp", step: "wait", text: "Watch the chips move!", hex: css(...target), lbl: label(...target) });
     let places = first;
     if (clue2) {
-      T.who.replaceChildren(badge(giver), h("span", {}, "adds"));
-      T.clue2.textContent = "then: " + clue2;
+      says("adds one more");
+      T.setClue2("then: " + clue2);
       const prev = new Map([...first].map(([id, v]) => [id, v.rc]));
-      places = await placeAll(T, players, guessers, { clue: clue1, clue2, prev, ms: MOVE_MS, life, chipOf });
+      places = await placeAll(T, players, guessers, { clue: clue1, clue2, prev, ms: MOVE_MS, life });
       if (!life.alive) return;
       const kept = guessers.filter((p) => places.get(p.id)?.kept);
       if (kept.length) talk(anyOf("keep"), "keep", { name: kept.map((p) => p.name).join(" and ") });
@@ -262,7 +282,7 @@ async function playersGive(ui, players, life) {
     } else for (const v of first.values()) v.kept = true; // no second clue: everyone stood by their first chip
     quiet();
     await reveal(T, players, guessers, target, places, giver, life);
-    await nextOrAuto(T.stage, players, r + 1 < order.length ? "Next clue giver" : "Final scores", 12000);
+    await nextOrAuto(T.next, players, r + 1 < order.length ? "Next clue giver" : "Final scores", 12000);
   }
 }
 
@@ -276,26 +296,22 @@ async function houseGives(ui, players, life) {
     const [w1, w2, hex] = deck[i];
     const target = nearest(hex);
     quiet();
-    ui.hud("Clue", `${i + 1} of ${deck.length}`);
-    const T = table(ui);
-    T.eye.textContent = `CLUE ${i + 1} OF ${deck.length}`;
-    T.who.replaceChildren(h("span", {}, "Tint's clue"));
-    setClue(T.clue, w1);
+    const T = lay(ui, players);
+    T.says("tint", `CLUE ${i + 1} OF ${deck.length}`, "Tint", "says");
+    T.setClue(w1);
     if (i % 3 === 1) talk(anyOf("clue"), "clue", { clue: w1 });
-    const chipOf = (p) => { const c = chipFor(p); c.dataset.pid = p.id; return c; };
-    const first = await placeAll(T, players, players, { clue: w1, ms: PLACE_MS, life, chipOf });
+    const first = await placeAll(T, players, players, { clue: w1, ms: PLACE_MS, life });
     if (!life.alive) return;
-    T.clue2.textContent = "then: " + w2;
+    T.setClue2("then: " + w2);
     const prev = new Map([...first].map(([id, v]) => [id, v.rc]));
-    const places = await placeAll(T, players, players, { clue: w1, clue2: w2, prev, ms: MOVE_MS, life, chipOf });
+    const places = await placeAll(T, players, players, { clue: w1, clue2: w2, prev, ms: MOVE_MS, life });
     if (!life.alive) return;
     const kept = players.filter((p) => places.get(p.id)?.kept);
     if (kept.length && isParty(players)) talk(anyOf("keep"), "keep", { name: kept.map((p) => p.name).join(" and ") });
     quiet();
     await reveal(T, players, players, target, places, null, life);
-    scoreHud(ui, players);
     if (isParty(players)) phoneWait("Next clue coming up…");
-    await nextOrAuto(T.stage, players, i + 1 < deck.length ? "Next clue" : "Final scores", 6000);
+    await nextOrAuto(T.next, players, i + 1 < deck.length ? "Next clue" : "Final scores", 6000);
   }
   if (!isParty(players) && players[0].score >= 30) confetti();
 }
