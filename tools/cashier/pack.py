@@ -1,7 +1,8 @@
 """pack.py <renders dir> : trims the renders, writes site/brand/ends/*.webp and site/js/data/endsets.js (where everything goes on a 1600 x 900 page)"""
 import sys, os, re, json, glob
 from PIL import Image
-D = sys.argv[1]; HD = os.path.dirname(os.path.abspath(__file__)); OUT = HD+"/../../site/brand/ends"; os.makedirs(OUT, exist_ok=True); sets = {}
+D = sys.argv[1]; HD = os.path.dirname(os.path.abspath(__file__)); OUT = HD+"/../../site/brand/ends"; os.makedirs(OUT, exist_ok=True); JS = HD+"/../../site/js/data/endsets.js"
+sets = json.loads(re.search(r"export default (\{.*\});", open(JS).read(), re.S)[1])  # what is there already stays, so <renders dir> can hold just one game
 def trim(f, box, name):
     im = Image.open(f).convert("RGBA"); b = im.getchannel("A").point(lambda v: 255 if v > 5 else 0).getbbox()
     if not b: return None
@@ -20,5 +21,5 @@ for f in sorted(glob.glob(D+"/*.json")):
             if v: e[key] = v
         e.update({"w": P["w"]} if "w" in P else {}); e.update({"cw": P["cw"]} if "cw" in P else {})
     sets.setdefault(g, {})[w] = e
-open(HD+"/../../site/js/data/endsets.js", "w").write("// Made by tools/cashier/pack.py: each game's end-of-game set, by how many others there are. b, f: where the picture and the part in front of the\n// chips go on a 1600 x 900 page (x, y, wide, high); w, s, t: the winner's, the others' and the table's chips; cw, c, tc: their names and scores.\nexport default "+json.dumps(sets, separators=(",", ":")).replace('},"', '},\n"')+";\n")
+open(JS, "w").write("// Made by tools/cashier/pack.py: each game's end-of-game set, by how many others there are. b, f: where the picture and the part in front of the\n// chips go on a 1600 x 900 page (x, y, wide, high); w, s, t: the winner's, the others' and the table's chips; cw, c, tc: their names and scores.\nexport default "+json.dumps(sets, separators=(",", ":")).replace('},"', '},\n"')+";\n")
 print({g: "".join(sorted(v)) for g, v in sets.items()}, sum(os.path.getsize(f) for f in glob.glob(OUT+"/*"))//1024, "KB")

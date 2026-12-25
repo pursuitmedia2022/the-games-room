@@ -8,7 +8,7 @@ import { BOXES } from "../data/opera.js";
 
 const W = 1600, H = 900, B = 60 / 126, IN = .441, FACE = "Cinzel Decorative", CREAM = "#fff1d6", GOLD = "#ffcf6e";
 const DIR = "/brand/sound-check/", PICS = {}; let loading = null;
-const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "logo"].map((n) => "film/" + n)];
+const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "ooh", "logo"].map((n) => "film/" + n)];
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.replace("film/", "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
 
 export const OPERA_FILM = {
@@ -37,8 +37,8 @@ const WORDS = [
   [43.7, ["Last", 41.42], ["one", 41.7], ["burning", 41.92], ["takes", 42.38], ["the", 42.64], ["bow!", 42.86]],
 ];
 const SUNG = [...WORDS.flatMap(([, ...l]) => l.map(([w, at]) => [at, w.length])), [37.2, 5], [43.7, 3], [43.78, 9], [44.28, 4], [44.54, 3], [44.72, 6], [45.26, 5], [45.74, 9]].sort((a, b) => a[0] - b[0]);
-/** Is his mouth open? It opens on every word and shuts just before the next. */
-const mouth = (T) => { const i = SUNG.findLastIndex(([at]) => T >= at - .03); if (i < 0) return false; const [at, n] = SUNG[i], next = SUNG[i + 1]?.[0] ?? 99; return T < Math.min(at + .14 + n * .06, Math.max(at + .1, next - .07)); };
+/** His mouth is a circle while he sings (Kevin 2026-12-26): 2 = wide on every word, 1 = small between words, 0 = the smile, once a line is over. */
+const mouth = (T) => { const i = SUNG.findLastIndex(([at]) => T >= at - .03); if (i < 0) return 0; const [at, n] = SUNG[i], next = SUNG[i + 1]?.[0] ?? 99; return T < Math.min(at + .14 + n * .06, Math.max(at + .1, next - .07)) ? 2 : next - at < 1.1 || T < at + .5 ? 1 : 0; };
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -77,7 +77,7 @@ export function director(X, stars, real = 8) {
   }
   /** The Phantom, d = how wide his chip is. */
   function phantom(T, x, y, d, { turn = 0, sx = 1, sy = 1, open = mouth(T), a = 1 } = {}) {
-    const k = d / 547; X.save(); X.globalAlpha *= a; X.translate(x, y + d / 2); X.rotate(turn); X.scale(k * sx, k * sy); X.drawImage(open ? PICS.sing : PICS.phantom, -330, -823.5, 660, 850); X.restore();
+    const k = d / 547; X.save(); X.globalAlpha *= a; X.translate(x, y + d / 2); X.rotate(turn); X.scale(k * sx, k * sy); X.drawImage([PICS.phantom, PICS.ooh, PICS.sing][+open], -330, -823.5, 660, 850); X.restore();
   }
   const shade = (x, y, w, a = .45) => { X.fillStyle = `rgba(10,2,10,${a})`; X.beginPath(); X.ellipse(x, y, w / 2, w * .09, 0, 0, 7); X.fill(); };
   /** A flame standing on x, y. lit and out are moments; lean = the wind on it; big = a flare. */
@@ -199,7 +199,7 @@ export function director(X, stars, real = 8) {
       X.save(); X.translate(0, gone * 520);
       CX.forEach((cx, k) => { shade(cx, 742, 190); X.drawImage(PICS.candle3, cx - 95, TOP - 14, 190, 262); flame(T, cx, TOP + 2, 56, { lit: LIT[k], out: OUT[k], n: k, big: good > 0 ? Math.max(0, 1 - Math.abs(good - .2) * 2.2) : 0, lean: blow ? .75 + Math.sin(T * 40) * .12 : 0 }); });
       X.restore();
-      if (here > 0) { const puff = T > 23.8 && T < 24.92 ? ease((T - 23.8) / 1) : 0, x = lerp(1700, 1236, here); phantom(T, x - (blow ? 22 : -puff * 10), 545, 268, { sx: 1 + puff * .1, sy: 1 + puff * .07, turn: blow ? -.17 : puff * .1, open: blow || mouth(T) }); if (blow) wind(T, x - 140, 612); }
+      if (here > 0) { const puff = T > 23.8 && T < 24.92 ? ease((T - 23.8) / 1) : 0, x = lerp(1700, 1236, here); phantom(T, x - (blow ? 22 : -puff * 10), 545, 268, { sx: 1 + puff * .1, sy: 1 + puff * .07, turn: blow ? -.17 : puff * .1, open: blow ? 1 : mouth(T) }); if (blow) wind(T, x - 140, 612); }
       if (gone > 0) fog(T, 700, gone);
     }, { zoom: lerp(1.01, 1.04, ease((T - 24) / 5)) - .03 * gone, over: open < 1 ? () => drapes(open) : null });
   }
@@ -228,7 +228,7 @@ export function director(X, stars, real = 8) {
     for (let i = 0; i < N; i++) { const g = GO(i), lost = i !== WINNER, b = SEAT[i]; if (lost && T > g) { const [x, y, w, h] = BOXES[b].box; X.globalAlpha = clamp((T - g) / .3); X.drawImage(PICS["dark" + b], x, y, w, h); X.globalAlpha = 1; } }
     const last = ease((T - 40.6) / .35), s = seat(WINNER); lightUp(warm, s.at[0], s.at[1] - 40, 430, 430, last * .9);
     for (const i of LOST) sit(i, T, { out: [GO(i), GO(i), GO(i)], gone: T > GO(i) });
-    phantom(T, 800, 486 + hop(T, 14), 176, { turn: sway(T, .22), open: Math.floor(beat(T)) % 2 === 0 });
+    phantom(T, 800, 486 + hop(T, 14), 176, { turn: sway(T, .22) });
     const ring = LOST.map((i, k) => { const g = GO(i), p = ease((T - g) / .75), a = T * 1.75 + k / LOST.length * Math.PI * 2, q = seat(i), z = Math.sin(a); return { i, p, z, x: lerp(q.at[0], 800 + Math.cos(a) * 385, p), y: lerp(q.at[1] - 45, 215 + z * 92, p) + Math.sin(T * 6 + k) * 7, d: lerp(q.u * 1.27, 112 + z * 26, p), on: T > g }; }).filter((r) => r.on).sort((a, b) => a.z - b.z);
     for (const r of ring) chip(r.i, r.x, r.y, r.d, { ghost: 1, turn: Math.sin(T * 3 + r.i) * .2, a: r.z < 0 ? .8 : 1 });
     sit(WINNER, T, { out: [WINNER === FRIEND ? 37.24 : 39.07, 40.02, 999] }); // last, so no ghost drifts in front of whoever is still in
@@ -254,7 +254,7 @@ export function director(X, stars, real = 8) {
     stage(T, "lair", 0, null, { over: () => {
       spot(800, 520, 420, clamp(t / .3));
       const y = lerp(-420, 62, ease(t / .6)) + (now > 0 ? 18 * Math.sin(now * 13) * Math.exp(-now * 3) : 0), turn = Math.sin(T * 2.4) * .035; X.save(); X.translate(800, y - 300); X.rotate(turn); lightUp(warm, 0, 300, 1100, 560, .4); X.drawImage(PICS.chandelier, -330, 20, 660, 502); X.restore();
-      phantom(T, 800, lerp(1150, 668, inn) + hop(T, 8), 285, { turn: now > 0 ? sway(T, .03) : sway(T, .08), sx: now > 0 ? 1.04 : 1, sy: now > 0 ? 1.04 : 1, open: mouth(T) || now > 0 });
+      phantom(T, 800, lerp(1150, 668, inn) + hop(T, 8), 285, { turn: now > 0 ? sway(T, .03) : sway(T, .08), sx: now > 0 ? 1.04 : 1, sy: now > 0 ? 1.04 : 1, open: now > 0 && T < 46.6 ? 2 : mouth(T) });
       title("The Phantom’s Last Act", 800, 345, 62, 43.78, T);
     } }); X.restore(); dim(end, "58,8,24");
   }
