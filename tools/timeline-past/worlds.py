@@ -1,10 +1,11 @@
 # python worlds.py <name> <scale%> <samples> <outdir> [ride]    Timeline "Stuck in the Past".
 # The game itself: tunnel (the TV), ride (the cut-out everyone rides), tunnelp (the phone), lever0..4 (the phone's console and lever). Then pack.py.
+# The intro film (site/js/lib/tlfilm.js): home, oven, egypt, shipb + shipf (behind and in front of the crew), moon, seat0 + seat1 (the armchair before it flies, lever up and pulled)
 # Concept pictures: past1 (question), past2 + a ride (the race home), past3 (home), pastp (phone)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-GAME = name in ("tunnel", "ride", "tunnelp", "vortex", "swirl") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
+GAME = name in ("tunnel", "ride", "tunnelp", "vortex", "swirl", "home", "oven", "egypt", "shipb", "shipf", "moon", "seat0", "seat1") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
 G, N = (name, "") if GAME else (name[:-1], name[-1]); cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
@@ -170,6 +171,73 @@ if name == "swirl": # the logo's vortex: the tunnel's colours wound into arms th
     for k in range(K*2): arm(2*pi*(k+.25)/(K*2), R.uniform(8.6, 10.6), .014, mat(R.choice(["#ffb84a", "#ff8a5a", "#ff7ad0", "#ffe0a0"]), emit=3), -.35)
     ball((0, 8.2, 0), 1.25, mat("#ffe9bd", emit=2.6)); torus((0, 7.4, 0), 1.35, .1, mat("#ffb84a", emit=4), (pi/2, 0, 0))
     lamps(); o = camera((0, -60, 0), (0, 0, 0), 35); o.data.type = "ORTHO"; o.data.ortho_scale = 21.4
+# ---- the intro film's pictures
+wood = lambda c="#7a3f22", n=.3: mat(c, .4, coat=.4, noise=n, nscale=2.5)
+if name in ("home", "oven"): # tonight: the lounge room, with dinner in the oven
+    W, H = 2400, 1350; sky([(0, "#1a1040"), (1, "#0a0620")], .35); wall = mat("#6a3c9c", .85, noise=.1); box(-16, 16, 6, 6.4, 0, 12, wall, 0); box(-16, 16, -16, 8, -.3, 0, mat("#7a4630", .4, coat=.3, noise=.25, nscale=1.5), 0); box(-16, 16, 5.88, 6, 0, .4, mat("#f0e2cc", .5), .03)
+    cyl((-1.6, .2, 0), (-1.6, .2, .05), 6.4, mat("#d8587a", .95, noise=.2, nscale=9), n=96); torus((-1.6, .2, .05), 5.9, .07, mat("#ffc98a", .9))
+    box(-9.4, -6.4, 5.8, 6.1, 3.0, 7.2, mat("#f0e2cc", .5), .05); box(-9.15, -6.65, 5.74, 5.9, 3.25, 6.95, mat("#24307a", .4, emit=.55), 0); box(-7.97, -7.83, 5.7, 5.9, 3.2, 7, mat("#f0e2cc", .5), .02); box(-9.2, -6.6, 5.7, 5.9, 5.0, 5.14, mat("#f0e2cc", .5), .02); ball((-7.3, 5.72, 6.2), .32, mat("#fff3cc", emit=2.2), s=(1, .1, 1)); [ball((R.uniform(-9.1, -6.7), 5.72, R.uniform(3.6, 6.9)), .03, mat("#ffffff", emit=4), n=8) for _ in range(16)]
+    for q in (-1, 1): box(-7.9+q*1.75-.4, -7.9+q*1.75+.4, 5.45, 5.75, 2.4, 7.5, mat("#e0762c", .9, noise=.15), .14)
+    cyl((-7.9-2.6, 5.5, 7.55), (-7.9+2.6, 5.5, 7.55), .07, gold)
+    cyl((-4.9, 4.8, 0), (-4.9, 4.8, .12), .6, gold); cyl((-4.9, 4.8, 0), (-4.9, 4.8, 4.4), .05, gold); cyl((-4.9, 4.8, 4.2), (-4.9, 4.8, 5.6), 1.0, mat("#ffc98a", .8, emit=2.2), .62, n=48); light("AREA", (-4.9, 4.4, 4.1), (-4.9, 4, 0), 220, "#ffb868", 1.2); light("AREA", (-4.9, 4.7, 5.7), (-4.9, 5, 9), 150, "#ffb868", 1)
+    for x, z, w, h, c in ((-2.6, 5.9, .75, .95, "#2fb8c8"), (-.7, 5.6, .85, .65, "#ffb52e")): box(x-w, x+w, 5.85, 6, z-h, z+h, mat("#f6ead6", .5), .03); box(x-w+.15, x+w-.15, 5.82, 5.9, z-h+.15, z+h-.15, mat(c, .7), .01)
+    P["clock"] = (1.45, 5.7, 6.2); cyl((1.45, 5.8, 6.2), (1.45, 6, 6.2), .86, brass, n=64, b=.03); cyl((1.45, 5.74, 6.2), (1.45, 5.82, 6.2), .74, mat("#fff6e2", .5), n=64) # the film draws the hands
+    # the kitchen end: bench, oven, pots
+    box(3.3, 12, 3.6, 6, 0, 2.5, mat("#2a8f8a", .5, coat=.3), .05); box(3.15, 12, 3.4, 6, 2.5, 2.72, mat("#f4e8d4", .3, coat=.6), .05); box(3.3, 12, 5.86, 6, 2.72, 4.6, mat("#ffd9a0", .3, coat=.5), 0)
+    for i in range(18): box(3.3+i*.5-.012, 3.3+i*.5+.012, 5.83, 5.88, 2.72, 4.6, mat("#e0b478", .6), 0)
+    for z in (3.35, 3.98): box(3.3, 12, 5.83, 5.88, z-.012, z+.012, mat("#e0b478", .6), 0)
+    ox = 5.55; ora = mat("#f2683a", .3, coat=.8); box(ox-1.35, ox+1.35, 3.25, 5.6, .1, 2.78, ora, .1); box(ox-1.12, ox+1.12, 3.16, 3.3, .42, 2.0, dark, .1); box(ox-.98, ox+.98, 3.32, 4.9, .52, 1.9, mat("#ff9a3a", .8, emit=.9), 0); box(ox-.95, ox+.95, 3.1, 3.2, .55, 1.87, mat("#ff8a2a", .6, emit=1.7), .06)
+    # dinner, seen through the glass
+    roast = mat("#a84c18", .35, coat=.8, noise=.35, nscale=4); ball((ox, 3.05, 1.12), .42, roast, s=(1.3, .25, .85)); [(ball((ox+q*.5, 3.02, .98), .17, roast, s=(1.4, .3, .8)), cyl((ox+q*.62, 3.02, 1.0), (ox+q*.82, 3.02, 1.2), .05, mat("#fff3da", .5))) for q in (-1, 1)]; box(ox-.8, ox+.8, 3.0, 3.12, .72, .82, steel, .02)
+    cyl((ox-.95, 3.0, 2.12), (ox+.95, 3.0, 2.12), .055, steel); [cyl((ox+q, 3.0, 2.12), (ox+q, 3.2, 2.12), .04, steel) for q in (-.8, .8)]; [cyl((ox+q, 3.14, 2.46), (ox+q, 3.28, 2.46), .11, mat("#fff4dc", .4), n=24, b=.02) for q in (-1, -.6, .6, 1)]; box(ox-.32, ox+.32, 3.17, 3.27, 2.34, 2.58, mat("#1a1020", .3), .02); P["dial"] = (ox, 3.15, 2.46); P["oven"] = (ox, 3.1, 1.2); P["door"] = (ox-.95, 3.1, 1.87); P["door2"] = (ox+.95, 3.1, .55)
+    [cyl((ox+q, 4.4, 2.78), (ox+q, 4.4, 2.84), .42, dark, n=40) for q in (-.65, .65)]; cyl((ox-.65, 4.4, 2.84), (ox-.65, 4.4, 3.5), .42, mat("#e0b13c", .25, 1), n=48, b=.04); ball((ox-.65, 4.4, 3.56), .09, dark, n=12)
+    cyl((8.2, 4.6, 2.72), (8.2, 4.6, 3.5), .35, mat("#f4e8d4", .4), .42, n=40); [cyl((8.2+.06*q, 4.6, 3.3), (8.2+.32*q, 4.6, 4.5), .035, wood()) for q in (-1, 0, 1)]
+    box(3.6, 9.5, 4.9, 6, 5.5, 8.4, mat("#2a8f8a", .5, coat=.3), .05); [box(3.7+i*1.95, 5.5+i*1.95, 4.84, 4.95, 5.62, 8.3, mat("#319f99", .5, coat=.3), .04) for i in range(3)]; [ball((5.25+i*1.95, 4.8, 5.95), .07, gold, n=12) for i in range(3)]; light("AREA", (6, 5.0, 5.4), (6, 4.6, 0), 130, "#ffd9a0", 4, .5)
+    light("AREA", (ox, 2.9, 1.2), (ox, -4, 0), 170, "#ff8a2a", 1.8, 1.2); light("AREA", (1, -11, 9), (0, 3, 2), 1500, "#d9b8ff", 9, 5); light("AREA", (-3, -8, 8), (-1, 0, 0), 500, "#ffd0a0", 5)
+    P["floor"] = (0, -1.2, 0); EXPO = .25; camera((0, -13.5, 4.4), (0, 3, 2.95), 34) if name == "home" else camera((ox-.25, -5.2, 2.3), (ox, 3.2, 1.02), 44)
+if name == "egypt": # 2560 BC, with the paint still wet
+    W, H = 2200, 1238; sky([(0, "#ff9a4a"), (.12, "#f0606a"), (.3, "#a83a98"), (.6, "#4a1f98"), (1, "#1c0c50")], .85); sand = mat("#f0a860", .95, noise=.18, nscale=1.2, bump=.12); sun = mat("#ffe9bd", emit=3)
+    ground(lambda x, y: .5*sin(x*.22+y*.1)*min(1, max(0, (y-1)/9))+.35*sin(y*.3+x*.07)*min(1, max(0, (y-2)/8))+(.02*sin(y*9+sin(x*.8)*1.5) if y < 8 else 0), -90, 90, -14, 130, sand, 260, 260); ball((9, 150, 17), 11, sun)
+    def pyr(x, y, s, n): # stepped courses, then a gold cap
+        for i in range(n): u = 1-i/n; box(x-s*u, x+s*u, y-s*u, y+s*u, i*s*1.28/n, (i+1)*s*1.28/n, mat(R.choice(["#ffc684", "#fbbd78", "#ffcf92"]), .9, noise=.12, nscale=.8), .03, rot=(0, 0, .5))
+        c = s*3.2/n; cyl((x, y, s*1.28*(1-1.6/n)), (x, y, s*1.28*(1+1.1/n)), c*.95, mat("#ffc23a", .3, .6, emit=.7), 0, n=4); bpy.context.object.rotation_euler.z += .5+pi/4
+    pyr(-13, 48, 19, 26); pyr(20, 74, 18, 22); pyr(44, 90, 13, 18)
+    trunk = mat("#8a5230", .9, noise=.3); leaf = mat("#3a8a4a", .6, noise=.2)
+    for px, py, h, a in ((-13.5, 9, 6.5, .7), (-11.7, 10.5, 5.2, -.4), (13.6, 8, 7, -.8), (15.6, 11, 5.6, .5)):
+        c = [Vector((px+a*sin(t*1.4)*1.1, py, t*h)) for t in (0, .2, .4, .6, .8, 1)]; cable(c, .24, trunk); [torus(p.lerp(q, k), .25, .05, trunk) for p, q in zip(c, c[1:]) for k in (0, .5)]; top = c[-1]
+        for i in range(11): # a frond: a bent strip, folded down along its middle and notched at the edges
+            b = i*2*pi/11+a; o = Vector((cos(b), sin(b), 0)); e = Vector((-sin(b), cos(b), 0)); V = []; n = 22
+            for k in range(n+1): u = k/n; p = top+o*u*2.9+Vector((0, 0, 1.0*sin(u*2.2)-1.9*u*u)); w = .5*sin(pi*min(1, u*.88+.1))*(1 if k % 2 else .62); V += [p-e*w-Vector((0, 0, w*.45)), p, p+e*w-Vector((0, 0, w*.45))]
+            me = bpy.data.meshes.new("f"); me.from_pydata(V, [], [(3*k+q, 3*k+q+1, 3*k+q+4, 3*k+q+3) for k in range(n) for q in (0, 1)]); me.materials.append(leaf); link(bpy.data.objects.new("f", me))
+        [ball(top+Vector((.2*cos(k*2), .2*sin(k*2), -.15)), .16, mat("#c8601c", .5), n=12) for k in range(3)]
+    stone = mat("#e8a868", .9, noise=.2); [box(x-.7, x+.7, y-.6, y+.6, -.1, .8, stone, .07, rot=(0, 0, a)) for x, y, a in ((-7.6, 7, .3), (-6.2, 8.4, -.2), (8.9, 9, .5))]; box(-7.5, -6.2, 7, 8.1, .8, 1.6, stone, .07, rot=(0, 0, .1))
+    light("SUN", (30, 80, 34), (0, 0, 0), 2.6, "#ffb070", 3); light("AREA", (-6, -14, 11), (0, 4, 1), 2600, "#e0a0ff", 10, 6); light("AREA", (8, -10, 5), (0, 6, 0), 700, "#ffc890", 8); light("SUN", (-20, -40, 30), (0, 0, 0), 1.1, "#ffb0c8", 8); P["ground"] = (0, 0, 0); camera((0, -15, 3.4), (0, 10, 4.6), 32)
+if name in ("shipb", "shipf"): # a longship seen from the side, 16 long. b = mast and sail, f = the hull, which hides the bottom of the crew
+    W, H = 1800, 1400; bpy.context.scene.render.film_transparent = True; pl = [mat(c, .55, noise=.3, nscale=2) for c in ("#8a4a24", "#a05a2c", "#7a3f1e")]
+    if name == "shipb":
+        cyl((0, 1, .4), (0, 1, 9.2), .17, wood()); cyl((-4.4, .8, 8.2), (4.4, .8, 8.2), .13, wood()); ball((0, 1, 9.3), .28, gold)
+        n, m = 44, 26; V = [(-4.2+8.4*i/n, .7-1.5*sin(pi*j/m)*(.55+.45*sin(pi*i/n)), 8.1-5.3*j/m+.25*sin(pi*i/n)*(j/m)) for j in range(m+1) for i in range(n+1)]; me = bpy.data.meshes.new("s"); me.from_pydata(V, [], [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(m) for i in range(n)]); me.materials.append(mat("#fff0d8", .85)); me.materials.append(mat("#d8342c", .85))
+        for k, p in enumerate(me.polygons): p.use_smooth = True; p.material_index = (k % n)*8//n % 2
+        link(bpy.data.objects.new("s", me)); [cable([(q*4.3, .8, 8.2), (q*6.6, .9, 1.6)], .035, mat("#e8cfa0", .8)) for q in (-1, 1)]
+    else:
+        up = lambda x: .012*x*x+.00028*x**4
+        for k in range(6): pts = [(x*(1-.0*k), -1.25*math.sqrt(max(0, 1-(x/8.6)**2))*(1-.13*(5-k)*.6), up(x)-1.5+k*.42) for x in [i*.4-7.6 for i in range(39)]]; cable(pts, .25, pl[k % 3])
+        rail = [(x, -1.3*math.sqrt(max(0, 1-(x/8.6)**2)), up(x)+.86) for x in [i*.4-7.8 for i in range(40)]]; cable(rail, .15, gold)
+        for q in (-1, 1): e = Vector((q*7.6, 0, up(7.6)+.2)); pts = [e+Vector((q*u*1.5, 0, u*3.4-.6)) for u in (0, .2, .4, .6, .8, 1)]; pts += [pts[-1]+Vector((q*.1, 0, .6)), pts[-1]+Vector((-q*.5 if q < 0 else .7, 0, 1.0))]; cable(pts, .3, pl[1]); [torus(p, .33, .07, gold, (pi/2-.3, 0, 0)) for p in pts[2:6:1]]
+        d = Vector((9.6, 0, up(7.6)+4.0)); ball(d, .72, pl[1], s=(1.35, .8, .8)); ball(d+Vector((.8, 0, -.08)), .45, pl[1], s=(1.3, .85, .7)); [ball(d+Vector((.25, -.5, .3)), .2, mat("#fff6e2", .3)), ball(d+Vector((.32, -.67, .3)), .1, dark), ball(d+Vector((1.28, -.24, .08)), .07, dark)]; [cyl(d+Vector((.5+i*.2, -.3, -.3)), d+Vector((.5+i*.2, -.34, -.56)), .07, mat("#fff6e2", .3), 0, n=12) for i in range(4)]; [cyl(d+Vector((-.3-i*.4, 0, .5-i*.25)), d+Vector((-.7-i*.45, 0, 1.15-i*.2)), .17, gold, 0, n=16) for i in range(3)]
+        for i, c in enumerate(("#e0262f", "#f6b80f", "#1f6fe5", "#18a04a", "#ec3c96", "#0fb5b0", "#f26b12")): x = (i-3)*1.95; y = -1.45*math.sqrt(1-(x/8.6)**2)-.1; z = up(x)+.25; cyl((x, y, z), (x, y-.14, z), .82, mat(c, .5, coat=.3), n=48, b=.04); torus((x, y-.14, z), .8, .07, gold, (pi/2, 0, 0)); ball((x, y-.16, z), .24, gold, s=(1, .6, 1)); [box(-.05, .05, -.02, .02, -.72, .72, mat("#fff6e2", .5), .01, rot=(0, a, 0)).__setattr__("location", (x, y-.15, z)) for a in (0, pi/2)]
+    sky([(0, "#6a4aa8"), (.5, "#c890c8"), (1, "#fff0e0")], .6); light("AREA", (-6, -14, 12), (0, 0, 2), 2600, "#fff0dc", 8); light("AREA", (10, -10, 1), (0, 0, 2), 700, "#ff9ad0", 7); o = camera((0, -40, 3.6), (0, 0, 3.6), 35); o.data.type = "ORTHO"; o.data.ortho_scale = 22.5
+if name == "moon":
+    W, H = 1400, 1400; bpy.context.scene.render.film_transparent = True; g = mat("#e9dff0", .95, noise=.22, nscale=1.1, bump=.25); o = ball((0, 0, 0), 5, g, n=192); cut = []
+    for i in range(34): a, b = R.uniform(-1.4, 1.4), R.uniform(-1.4, 1.4); v = Vector((sin(a)*cos(b), -cos(a)*cos(b), sin(b))); r = R.choice([.18, .25, .35, .5, .75, 1.0]); q = v.to_track_quat("Z", "Y").to_euler(); e = 5*math.sqrt(max(.1, 1-(r/5)**2)); torus(v*e, r, r*.13, g, q); ball(v*e, r*.95, mat("#b9a8cc", .95, noise=.2, nscale=2), s=(1, 1, .06), rot=q)
+    sky([(0, "#3a1f78"), (1, "#8a60c8")], .4); light("AREA", (-14, -16, 14), (0, 0, 0), 9000, "#fff0dc", 6); light("AREA", (14, -4, -6), (0, 0, 0), 3000, "#ff7ac0", 8); c = camera((0, -40, 0), (0, 0, 0), 35); c.data.type = "ORTHO"; c.data.ortho_scale = 10.8
+if name.startswith("seat"): # the same framing as ride
+    W, H = 640, 800; _arm = armchair; p = name[-1] == "1"; armchair((0, -.95, .2)); bpy.context.view_layer.update()
+    for q in list(bpy.data.objects): # no jet yet, and the lever pulled
+        if q.type == "MESH" and q.data.materials and (q.data.materials[0] == jet or q.data.materials[0] == brass and q.location.z < -.9 or q.data.materials[0] == brass and abs(q.location.z) < 1e-6 and max(v.co.z for v in q.data.vertices)-min(v.co.z for v in q.data.vertices) < .5 and q.name.startswith("l")): bpy.data.objects.remove(q)
+        elif p and q.type == "MESH" and q.data.materials and q.data.materials[0] == steel: a = q; a.location = (-1.16, -.95, .98); a.rotation_euler = (Vector((-.13, -1, .22))).to_track_quat("Z", "Y").to_euler()
+        elif p and q.type == "MESH" and abs(q.location.x+1.21) < .01: q.location = (-1.22, -1.45, 1.06); q.scale = (1.15, 1.15, 1.15)
+    c, d, n = RIDE["chair"]; sky([(0, "#6a4aa8"), (.5, "#c890c8"), (1, "#fff0e0")], .6); light("AREA", (-3, -8, 7), (0, 0, .8), 700, "#fff0dc", 5); light("AREA", (5, -6, 1), (0, 0, .8), 160, "#ff9ad0", 4); o = camera((0, -20, c[2]+.35), (0, 0, c[2]+.35)); o.data.type = "ORTHO"; o.data.ortho_scale = 5; bpy.context.scene.render.film_transparent = True
 if name == "tunnelp":
     W, H = 780, 1688; vortex(0, 4.4); lamps(); camera((0, -15, 3.8), (0, 0, 3.4), 40)
 if name.startswith("lever"):
