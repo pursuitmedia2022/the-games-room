@@ -149,8 +149,8 @@ export function director(X, stars, hero) {
   }
   /* ---------- 4.1 to 5.9: "Oh, call it out, baby" ---------- */
   function call(T) {
-    const z = ease((T - at(9)) / 1.8); X.save(); camera(lerp(760, 730, z), 440, lerp(1.08, 1.14, z)); hall(0); beams(T, .7); cage(1010, 745, 560, T, { speed: 1.3 }); singer(0, 520, 560, 250, T, "twist", { amp: .7 }); mic(660, 745, 280);
-    [rest[0], rest[1], rest[2], rest[3], rest[4]].forEach((i, k) => dancer(i, 280 + k * 235, 738, 144, T, "hop", { n: k })); X.restore(); word("Call it out!", 800, 190, 190, T, 4.5, { wide: 1100 });
+    const z = ease((T - at(9)) / 1.8); X.save(); camera(lerp(760, 730, z), 440, lerp(1.08, 1.14, z)); hall(0); beams(T, .7); cage(1010, 745, 560, T, { speed: 1.3 }); singer(0, 530, 525, 240, T, "twist", { amp: .7 }); mic(660, 745, 280);
+    [rest[0], rest[1], rest[2], rest[3], rest[4]].forEach((i, k) => dancer(i, [190, 345, 715, 945, 1180][k], 738, 144, T, "hop", { n: k })); X.restore(); word("Call it out!", 800, 190, 190, T, 4.5, { wide: 1100 });
   }
   /* ---------- 5.9 to 8: "and make my day" ---------- */
   const HIT = 6.36;
