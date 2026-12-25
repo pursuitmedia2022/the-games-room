@@ -1,0 +1,132 @@
+// Broadside for three to eight players: one big sea (Kevin 2026-12-25). Everybody hides a small fleet on the same map, so ships can lie on top
+// of each other. Every captain aims on their phone at the same time, then all the guns fire together and everybody sees where the balls land.
+// Three hits in a row loads a special shot, as in the duel. A captain whose ships are all gone haunts the sea and still fires every round,
+// so nobody sits out. Last captain afloat finds the treasure. games/table/broadside.js has the lobby, the captains and the duel for two.
+import { h } from "../../lib/util.js";
+import { finish } from "../../lib/ui.js";
+import { phoneWait } from "../../lib/party.js";
+import { choose, wait } from "../../lib/tablegame.js";
+import { coord } from "../../lib/classic3.js";
+import { lookFelt } from "../../lib/looks.js";
+import * as fx from "../../lib/bsfx2.js";
+import { sfx } from "../../lib/sfx-classic.js";
+import { play as sound, loop } from "../../lib/fx.js";
+import { themeSong } from "../../lib/music.js";
+import { CAPTAIN } from "../../data/bscaptains.js";
+import { areaOf, validLayout, randomLayout, fleetFrom } from "./broadside.js";
+
+const AIM_MS = 45_000;
+/** Three ships each for three or four players, two each for more, so the sea is always busy. */
+const fleetFor = (n) => (n < 5 ? [["Frigate", 4], ["Brig", 3], ["Sloop", 2]] : [["Brig", 3], ["Sloop", 2]]);
+const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+export async function bigSea({ life, ui, game, S, R, players, music, again }) {
+  const FLEET = fleetFor(players.length), marks = new Map(), col = (p) => CAPTAIN[p.cap].col;
+  players.forEach((p) => { p.score = 0; p.fleet = null; p.streak = 0; p.special = false; p.note = ""; });
+  const afloat = (p) => (p.fleet ? p.fleet.filter((s) => !s.sunk).length : FLEET.length), who = (p, q) => ({ name: p.name, rival: (q || players.find((x) => x !== p)).name, foe: (q || players.find((x) => x !== p)).cap });
+  const seaNow = () => ({ marks, seen: [], quiet: new Set(players.flatMap((p) => (p.fleet || []).filter((s) => s.sunk).flatMap((s) => s.cells))),
+    ships: players.flatMap((p) => (p.fleet || []).filter((s) => s.sunk || s.sink).map((s) => Object.assign(s, { side: p.cap, wreck: !!s.sunk, alpha: s.sunk ? .8 : 1 }))) });
+  const crew = () => S.crew(players.map((p) => ({ p, side: p.side, ready: p.ready, out: !afloat(p), loaded: p.special, note: p.note, ships: p.fleet || FLEET.map(([, len]) => ({ len, hits: 0 })) })));
+  const ink = (t) => { S.ink.className = "b2-ink"; S.ink.textContent = t; };
+  const end = () => S.off();
+
+  /* ---------- hiding the ships ---------- */
+  players.forEach((p) => { p.ready = false; p.note = "Hiding ships"; }); crew();
+  R.set("NEW BATTLE", "HIDE YOUR SHIPS", ""); ink("");
+  S.title(h("div", { class: "b2-note many" }, "One sea, everybody\u2019s ships. Hide yours on your phone."));
+  await Promise.all(players.map(async (p) => {
+    const start = randomLayout(FLEET), r = await choose([p], null, { q: "Hide your ships", buttons: [{ id: "auto", label: "Place them for me" }], phone: () => ({ look: "bsfleet", side: p.cap, layout: start, fleet: FLEET }) });
+    let lay = null; try { lay = JSON.parse(r.get(p.id)); } catch { /* the phone left: use the first layout */ }
+    p.fleet = fleetFrom(validLayout(lay, FLEET) ? lay : start, FLEET); p.ready = true; p.note = "Ready";
+    if (life.alive) { sfx("splash"); crew(); }
+  }));
+  if (!life.alive) return end();
+  S.untitle();
+
+  /* ---------- the battle ---------- */
+  const total = players.length * FLEET.length; let round = 0, winner = null, sunkSoFar = 0, stormy = null, lastSay = 0;
+  while (life.alive && !winner) {
+    round++;
+    players.forEach((p) => { p.ready = false; p.note = afloat(p) ? "Taking aim" : "Haunting the sea"; });
+    S.show(seaNow()); crew(); R.set(`ROUND ${round}`, "EVERYBODY TAKE AIM", ""); ink("Aim on your phones. All guns fire together.");
+    let shown = null;
+    const wrecks = players.flatMap((p) => p.fleet.filter((s) => s.sunk).map((s) => [s.cells[0], s.len, s.vert ? 1 : 0, p.cap]));
+    const got = await choose(players, null, { ms: AIM_MS, q: "Pick a square", buttons: [{ id: "auto", label: "Fire anywhere" }],
+      bar: { set: (f) => { const s = Math.ceil(f * AIM_MS / 1000); if (s !== shown && s <= 15) R.set(null, null, `${s}s`); shown = s; } },
+      onIn: (p) => { if (!life.alive) return; p.ready = true; p.note = "Ready to fire"; sound("click"); crew(); },
+      phone: (p) => ({ look: "bsvolley", side: p.cap, special: p.special, ghost: !afloat(p), marks: [...marks], sunk: wrecks, mine: p.fleet.filter((s) => !s.sunk).map((s) => [s.cells[0], s.len, s.vert ? 1 : 0]) }) });
+    if (!life.alive) return end();
+
+    // where everybody aimed: somewhere at random for a captain who ran out of time (never their own ship)
+    const free = [...Array(100).keys()].filter((i) => !marks.has(i));
+    const shots = players.map((p) => {
+      const [, k = "", n] = /^(?:([bc]):)?(\d+)$/.exec(String(got.get(p.id))) || []; let i = Number(n), kind = p.special ? k : "";
+      if (n == null || i > 99 || marks.has(i)) { const safe = free.filter((c) => !p.fleet.some((s) => s.cells.includes(c))); i = pick(safe.length ? safe : free); kind = ""; }
+      if (kind) p.special = false;
+      return { p, i, kind, cells: areaOf(i, kind).filter((c) => !marks.has(c)), hits: [], own: 0 };
+    });
+    players.forEach((p) => { p.ready = false; p.note = afloat(p) ? "" : "Haunting the sea"; }); crew(); ink("");
+    R.set(null, "FIRE!", ""); S.pins(shots.map((s) => ({ cells: s.cells, col: col(s.p) }))); sound("drum", { vol: .6 }); await S.hold(1100); if (!life.alive) return end();
+
+    // all the guns, one after another like a drum roll
+    const balls = shots.flatMap((s) => s.cells.map((c) => ({ s, c }))), gap = Math.max(110, Math.min(300, 2200 / balls.length)), down = [];
+    const land = ({ s, c }) => {
+      const at = S.at(c), first = !marks.has(c), struck = players.flatMap((p) => p.fleet.filter((x) => x.cells.includes(c)).map((x) => ({ t: p, x })));
+      marks.set(c, struck.length ? "h" : "m");
+      for (const { t, x } of struck) {
+        if (first) { x.hits++; if (x.hits === x.len) down.push({ t, x, by: s.p }); }
+        if (t === s.p) s.own++; else { s.hits.push({ t, x }); s.p.score += 10; }
+      }
+      if (struck.length) { fx.hit(at.x, at.y, at.s, "column", { scale: balls.length > 5 ? .62 : .8 }); S.shake(.7); sfx("hit"); } else { fx.miss(at.x, at.y, at.s, "column"); sfx("splash"); }
+      S.show(seaNow()); if (struck.length) crew();
+    };
+    await Promise.all(balls.map(async (b, n) => { await wait(n * gap); if (!life.alive) return; sound("cannon", { vol: .55 }); const at = S.at(b.c); await fx.fire(S.gun(b.s.p.side), at, at.s, 1150); if (life.alive) land(b); }));
+    S.pins([]); if (!life.alive) return end();
+
+    // what came of it
+    const hitters = shots.filter((s) => s.hits.length), many = hitters.reduce((n, s) => n + s.hits.length, 0), rolls = [];
+    for (const s of shots) { s.p.streak = s.hits.length ? s.p.streak + 1 : 0; if (s.p.streak && s.p.streak % 3 === 0) { s.p.special = true; rolls.push(s.p); } }
+    for (const { by, t } of down) if (by !== t) by.score += 50;
+    for (const s of shots) {
+      const names = [...new Set(s.hits.map((x) => x.t.name))], sank = down.filter((d) => d.by === s.p && d.t !== s.p);
+      phoneWait([sank.length ? `You sank ${list(sank.map((d) => `${d.t.name}\u2019s ${d.x.name}`))}!` : names.length ? `You hit ${list(names)}!` : s.own ? "You shot your own ship." : "Splash. You missed.", s.p.special ? "Your special shot is ready." : ""].join(" ").trim(), s.p.id);
+    }
+    R.set(null, down.length ? `${down.length} SHIP${down.length === 1 ? "" : "S"} SUNK` : many ? `${many} HIT${many === 1 ? "" : "S"}` : "ALL THAT NOISE AND NOBODY HIT A THING", ""); crew();
+    await wait(1100); if (!life.alive) return end();
+
+    const before = players.filter((p) => afloat(p) > 0);
+    if (down.length) {
+      S.more(); down.forEach(({ x }) => { x.sink = .01; }); S.show(seaNow()); setTimeout(() => life.alive && sfx("sunk"), 250);
+      const gone = (p) => p.fleet.every((s) => s.sunk || s.sink), star = down.find((d) => gone(d.t)) || down[0], outs = before.filter(gone);
+      const head = down.length === 1 ? `${star.t.name}\u2019s ${star.x.name} sunk!` : `${down.length} ships sunk!`;
+      const sub = outs.length ? `${list(outs.map((p) => p.name))} ${outs.length === 1 ? "has" : "have"} no ships left` : down.length > 1 ? list(down.map((d) => `${d.t.name}\u2019s ${d.x.name}`)) : star.by === star.t ? `${star.t.name} did it to themselves` : `Sunk by ${star.by.name}`;
+      const t0 = performance.now(), going = setInterval(() => down.forEach(({ x }) => { x.sink = Math.min(1, .01 + (performance.now() - t0) / 2600); }), 30);
+      if (!S.can("down", star.t.side)) down.slice(0, 2).forEach(({ x }) => fx.burn(x.cells.map((c) => S.at(c)), S.at(x.cells[0]).s, "column"));
+      if (!(await S.action("down", star.t.side, head, sub, star.by.side))) { fx.call(document.body, head, { sub, kind: "sunk", ms: 2200 }); await wait(2900); }
+      clearInterval(going); down.forEach(({ x }) => { delete x.sink; x.sunk = true; }); if (!life.alive) return end();
+      sunkSoFar += down.length; S.show(seaNow()); crew(); S.weather(sunkSoFar >= total * .6 ? 2 : sunkSoFar >= total * .25 ? 1 : 0);
+      if (S.sky === 2 && !stormy) { stormy = loop("rain", { vol: .8, fade: 3 }); addEventListener("gamesroom:leave", () => stormy?.(), { once: true }); addEventListener("hashchange", () => stormy?.(), { once: true }); }
+      const left = players.filter((p) => afloat(p) > 0);
+      if (left.length < 2) winner = left[0] || before.slice().sort((a, b) => b.score - a.score)[0]; // the last two sank each other: the better shot wins
+      else if (outs.length) { await S.say(outs[0].side, "I lost", who(outs[0], down.find((d) => d.t === outs[0]).by)); lastSay = round; }
+      else { const d = star, mine = d.by !== d.t && Math.random() < .5, c = mine ? d.by : d.t; await S.say(c.side, mine ? "I sank a ship" : afloat(d.t) === 1 ? "Down to my last ship" : "They sank my ship", who(c, mine ? d.t : d.by)); lastSay = round; }
+    } else if (rolls.length) {
+      await fx.call(document.body, "Three in a row!", { sub: `${list(rolls.map((p) => p.name))} ${rolls.length === 1 ? "has" : "have"} a special shot`, ms: 1500 });
+      if (life.alive) await S.say(rolls[0].side, "Three hits in a row", who(rolls[0])); lastSay = round;
+    } else if (round - lastSay > 1 || Math.random() < .4) {
+      const s = pick(hitters.length ? hitters : shots), hurt = s.hits[0]?.t, mine = !hurt || Math.random() < .5, c = mine ? s.p : hurt; lastSay = round;
+      await S.say(c.side, hurt ? (mine ? "I hit them" : "They hit me") : "I missed", who(c, mine ? hurt : s.p));
+    }
+  }
+  if (!life.alive) return end();
+
+  /* ---------- the treasure ---------- */
+  winner.score += 500 + 50 * afloat(winner); sfx("fleetWin"); phoneWait(`${winner.name} wins!`);
+  R.set("GAME OVER", `${winner.name.toUpperCase()} WINS THE BATTLE`, "");
+  if (!(await S.treasure(winner.side, "I won", who(winner)))) await S.scene("win", winner.side, "I won", who(winner));
+  if (!life.alive) return end();
+  end(); stormy?.(); music(); R.el.remove(); lookFelt("sea"); themeSong("bschorus", "menu");
+  const n = afloat(winner);
+  finish(ui.body, game, players, { lines: [`${winner.name} is the last captain afloat${n ? `, with ${n} ship${n === 1 ? "" : "s"} left` : ""}, after ${round} rounds.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: again });
+}
