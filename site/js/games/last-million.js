@@ -7,12 +7,15 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
+import { playFilm } from "../lib/film.js";
+import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
+import { themeSong, musicStop, loadSong } from "../lib/music.js";
 import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
 
 const PRIZES = [20_000, 30_000, 50_000, 60_000, 80_000, 100_000, 120_000, 150_000, 180_000, 210_000]; // adds up to a million
@@ -22,10 +25,13 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("vault");
-  const loading = vaultReady(), ui = shell(root, game);
+  const loading = vaultReady(), ui = shell(root, game), film = !filmShown;
+  if (film) GOLDIE_FILM.load(); else themeSong("onelastmillion", "menu"); // the film is about to sing the song
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question, and every right answer drops money in the tank.", "One wrong answer, or no answer, and you’re out with nothing.",
@@ -33,6 +39,11 @@ export default async function play(root, game) {
       "When somebody goes out, their share stays in the tank for whoever is left.", "Ten questions, a million at most. The biggest haul wins.", "On your own, the whole tank is yours, if you walk in time."],
   });
   if (!life.alive) return;
+  if (film) {
+    filmShown = true; if (party.room) phoneWait("Eyes on the TV. Great Aunt Goldie has some news!");
+    await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
+  } else { musicStop(); GOLDIE_FILM.load(); }
+  loadSong("goldieslunch"); // somebody is bound to need it
   await loading;
   if (!life.alive) return;
 
@@ -198,8 +209,9 @@ export default async function play(root, game) {
     show("say final", kick(end === "top" ? "All ten questions" : solo ? "You walked out with" : "The biggest haul"), big(mil ? "One million!" : solo ? money(top) : best.length > 1 ? `${names(best.map((p) => p.name))}!` : `${best[0].name} wins!`),
       line(solo ? (mil ? "Every single question right." : `You answered ${no} right and got out in time.`) : `${money(top)}${best.length > 1 ? " each" : ""}`));
     players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", won: p.score, who: names(best.map((x) => x.name)), top }));
-    await hold(mil ? 7000 : 4600, true); if (!life.alive) return;
+    await hold(mil ? 5600 : 3600, true); if (!life.alive) return;
   } else if (!solo) { sfx("empty"); show("say", kick("Final result"), big("The vault wins!"), line("Nobody walked out with a cent.")); await hold(3200, true); if (!life.alive) return; }
+  if (top) { await playFilm(winFilm(best, top), players); if (!life.alive) return; } // the winner goes shopping
   rain?.remove(); vault.stop();
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
