@@ -1,0 +1,166 @@
+/* Spectrum (Kevin 2026-12-12), in its "Paint Tins" look (Kevin 2026-12-25): a workbench, 392 open tins of paint, paint everywhere.
+   The TV is laid out on a 1600 x 900 stage scaled to the screen (lib/spstage.js); the pictures are cut by tools/spectrum/pack.py. */
+@font-face { font-family: "Montserrat Black"; src: url(/fonts/montserrat-black.woff2) format("woff2"); font-display: swap; }
+body.ingame[data-felt="lk-paint"], body.phone.on-felt[data-felt="lk-paint"] { --lk1: #42618f; --lk2: #2f4870; --lk3: #1d2e4c; --mb: "Montserrat Black", Montserrat, "Open Sans", sans-serif; --card: rgba(12,20,40,.8); --gold1: #f0cf8a; }
+body.ingame[data-felt="lk-paint"][data-felt] { background: url(/brand/spectrum/bench.webp) 50% 50% / cover no-repeat fixed; background-color: #2f4870; }
+body[data-felt="lk-paint"] :is(.grail, .ladder), body[data-felt="lk-paint"]:not(.set-open):has(.sp-stage) .felt-deco { display: none !important; }
+body.ingame[data-felt="lk-paint"]:has(.sp-stage) main { padding: 0; }
+body[data-felt="lk-paint"] main .sp-stage :is(button, a):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+/* ---------- the board: one picture of the tins with 392 squares over it ---------- */
+.sp-board { position: relative; }
+.sp-grid { position: relative; display: grid; user-select: none; -webkit-user-select: none; }
+.sp-cell { position: relative; border-radius: 50%; cursor: pointer; }
+.sp-board.art .sp-cell { background: none !important; }
+.sp-tins, .sp-lids { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.sp-chip { position: absolute; left: -18%; top: -22%; width: 136%; height: 136%; z-index: 4; pointer-events: none; animation: spLand .45s cubic-bezier(.2,1.4,.4,1) both; filter: drop-shadow(0 5px 4px rgba(0,0,0,.6)); }
+.sp-chip svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes spLand { from { transform: translateY(-120%) scale(1.4); opacity: 0; } }
+
+/* ---------- the TV stage ---------- */
+.sp-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 2; color: #fff; text-align: left; font: 400 20px/1.3 "Open Sans", sans-serif; }
+.sp-stage > * { position: absolute; }
+.sp-board.tv { left: 324px; top: 214px; width: 952px; height: 476px; }
+.sp-board.tv .sp-under { position: absolute; left: -40px; top: -40px; width: 1032px; height: 556px; }
+.sp-board.tv .sp-grid { grid-template: repeat(14, 34px) / repeat(28, 34px); }
+.sp-cols, .sp-rows { position: absolute; display: grid; font: 800 12px/1 "Open Sans", sans-serif; color: rgba(255,255,255,.88); text-shadow: 0 1px 3px rgba(0,0,0,.6); place-items: center; }
+.sp-cols { left: 0; top: -22px; grid-template-columns: repeat(28, 34px); height: 20px; } .sp-rows { left: -24px; top: 0; grid-template-rows: repeat(14, 34px); width: 20px; }
+.sp-board.tv .sp-cell:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.7); }
+.sp-board.framed .sp-cell { cursor: default; box-shadow: none !important; }
+.sp-cell.cur { z-index: 3; }
+.sp-cell.cur::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px #231f33, 0 5px 14px rgba(0,0,0,.6), inset 0 0 0 2px #231f33; animation: spCur .7s ease-in-out infinite alternate; }
+@keyframes spCur { to { transform: scale(1.14); } }
+
+/* the clue */
+.sp-head { left: 324px; top: 90px; width: 268px; height: 84px; display: flex; align-items: center; gap: 14px; }
+.sp-head .c { flex: none; width: 60px; height: 60px; } .sp-head .c.cast { width: 72px; height: 82px; } .sp-head .c svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+.sp-head > div { min-width: 0; text-shadow: 0 2px 6px rgba(0,0,0,.6); } .sp-head b { display: block; font: 800 22px/1.15 "Open Sans", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sp-head div > span { display: block; font-size: 16px; line-height: 1.2; }
+.sp-head b.sq { font: 400 40px/1.05 var(--mb); }
+.sp-eye { font: 800 12px/1.5 "Open Sans", sans-serif; letter-spacing: .18em; color: var(--gold1); white-space: nowrap; }
+.sp-swatch { flex: none; width: 70px; height: 70px; border-radius: 22px; box-shadow: inset 0 10px 14px rgba(255,255,255,.4), inset 0 -8px 12px rgba(0,0,0,.14), 0 6px 12px rgba(0,0,0,.35); animation: spPop .4s cubic-bezier(.3,1.7,.5,1); }
+@keyframes spPop { from { transform: scale(.2); } }
+.sp-clue { left: 600px; top: 96px; width: 400px; height: 70px; box-sizing: border-box; padding: 0; text-align: center; font: 400 50px/70px var(--mb); color: #231f33; text-transform: uppercase; white-space: nowrap; background: url(/brand/spectrum/swipe-white.webp) 50% 50% / 100% 100% no-repeat; filter: drop-shadow(0 5px 6px rgba(0,0,0,.35)); visibility: hidden; }
+.sp-clue.on { visibility: visible; } .sp-clue.go { animation: spSwipe .4s ease-out both; }
+@keyframes spSwipe { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+.sp-right { left: 1016px; top: 82px; width: 260px; height: 92px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 10px; }
+.sp-clue2 { max-height: 56px; width: 100%; font: 700 22px/1.2 "Open Sans", sans-serif; text-align: right; text-shadow: 0 2px 6px rgba(0,0,0,.6); text-wrap: balance; } .sp-clue2:empty { display: none; }
+body.ingame main .sp-right .timer.timer { display: block !important; position: relative !important; inset: auto !important; width: 242px; height: 18px; margin: 0; border: 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.4); box-shadow: inset 0 2px 5px rgba(0,0,0,.5); }
+body.ingame main .sp-right .timer > div { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #ffc233, #ff5c5c, #f54094, #734de6, #3380f2, #1abdd1) 0 0 / 242px 100%; box-shadow: inset 0 4px 3px rgba(255,255,255,.5), inset 0 -3px 4px rgba(0,0,0,.2); }
+body.ingame main .sp-right .timer.low { animation: spLow .5s ease-in-out infinite alternate; } @keyframes spLow { to { box-shadow: 0 0 0 4px rgba(255,92,92,.7); } }
+
+/* the players: up to four down each side */
+.sp-card { width: 196px; height: 104px; box-sizing: border-box; border-radius: 24px; background: var(--card); border: 1.5px solid rgba(240,207,138,.4); box-shadow: 0 8px 16px rgba(0,0,0,.33); display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 12px 0 8px; transition: background .3s, border-color .3s; }
+.sp-card .c { width: 68px; height: 68px; transition: opacity .3s, filter .3s; } .sp-card .c svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sp-card .n { display: block; font: 800 20px/1.15 "Open Sans", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-card em { display: block; min-height: 18px; margin-top: 1px; font: 700 14px/18px "Open Sans", sans-serif; opacity: .8; white-space: nowrap; }
+.sp-card .s { display: flex; align-items: baseline; gap: 9px; margin-top: 2px; font: 400 27px/1.1 var(--mb); } .sp-card .s i { font: 800 18px/1 "Open Sans", sans-serif; color: #ffd97a; }
+.sp-card.off .c { filter: grayscale(1); opacity: .5; } .sp-card.up { border-color: #ffd97a; animation: spUp1 .35s cubic-bezier(.3,1.8,.5,1); } .sp-card.giver { background: rgba(190,44,120,.72); border-color: #ff8ac4; }
+@keyframes spUp1 { 40% { transform: scale(1.07); } }
+/* on your own, the other side keeps the points in view */
+.sp-key { left: 1332px; top: 362px; width: 196px; box-sizing: border-box; padding: 18px 22px 16px; border-radius: 24px; background: var(--card); border: 1.5px solid rgba(240,207,138,.4); box-shadow: 0 8px 16px rgba(0,0,0,.33); display: grid; gap: 7px; font: 700 17px/1.25 "Open Sans", sans-serif; }
+.sp-key div { display: flex; justify-content: space-between; align-items: baseline; } .sp-key b { font: 400 21px/1 var(--mb); color: #ffd97a; } .sp-key small { font-size: 14px; opacity: .85; padding-top: 7px; border-top: 1px solid rgba(240,207,138,.35); }
+
+/* the reveal */
+.sp-lids { visibility: hidden; } .sp-open { position: absolute; margin: 40px; background: url(/brand/spectrum/tins.webp) 0 0 / 1032px 556px; visibility: hidden; border-radius: 12px; }
+.framed .sp-lids { visibility: visible; animation: spLids .7s cubic-bezier(.3,.1,.4,1) both; } .framed .sp-open { visibility: visible; box-shadow: 0 0 0 4px #fff, 0 8px 22px rgba(0,0,0,.6); animation: spFrame .3s .35s both; }
+@keyframes spLids { from { clip-path: circle(0 at var(--at)); } to { clip-path: circle(1100px at var(--at)); } }
+@keyframes spFrame { from { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+.sp-splash { position: absolute; width: 210px; height: 210px; margin: -105px 0 0 -105px; pointer-events: none; }
+.sp-board.framed .sp-grid { z-index: 2; } .sp-splash { z-index: 1; } .sp-board.framed .sp-splash { z-index: 1; }
+.sp-pts { position: absolute; left: 72%; top: -34%; font: 400 22px/1 var(--mb); color: #fff; -webkit-text-stroke: 6px #231f33; paint-order: stroke fill; white-space: nowrap; animation: spPts .45s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes spPts { from { transform: translateY(14px) scale(.3); opacity: 0; } }
+
+/* under the board: the cast on the left, buttons on the right */
+.sp-extra { right: 324px; top: 712px; width: 430px; display: grid; justify-items: end; gap: 12px; } .sp-extra:empty { display: none; }
+.sp-extra > div { display: flex; gap: 14px; }
+.sp-help { margin: 0; font: 600 17px/1.35 "Open Sans", sans-serif; text-align: right; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.sp-next { right: 324px; top: 742px; } .sp-next .btn-row { margin: 0; }
+body.ingame main .sp-stage .btn, .sp-film .btn { box-sizing: border-box; min-width: 0; height: 56px; padding: 0 30px; border: 0; border-radius: 40px; font: 800 18px/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: #231a08; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48); box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 2px 1px rgba(255,255,255,.65); cursor: pointer; }
+/* the gold stays gold: no marquee bulbs or see-through glass on this game's buttons */
+body main .sp-stage .btn.mq { overflow: visible; border: 0 !important; color: #231a08 !important; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48) !important; box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 2px 1px rgba(255,255,255,.65) !important; text-shadow: none; animation: none; }
+body main .sp-stage .btn.mq :is(i, svg), body main .sp-stage .btn.mq::before, body main .sp-stage .btn.mq::after { display: none; }
+body main .sp-stage .btn:is(:hover, :focus-visible) { transform: none; background: linear-gradient(#fff3cf, #ecc97f 55%, #cfa35a) !important; box-shadow: 0 0 0 4px #fff, 0 8px 16px rgba(0,0,0,.4) !important; outline: none !important; }
+body.ingame main .sp-stage .sp-keep { font-size: 16px; padding: 0 24px; }
+.cc-host.sp-say { left: 0; top: 0; right: auto; bottom: auto; width: 640px; display: block; transform-origin: 0 0; transform: translate(calc(var(--sp-x) + 324px * var(--sp-k)), calc(var(--sp-y) + 706px * var(--sp-k))) scale(var(--sp-k)); }
+.cc-host.sp-say .ijc-box { margin: 0; justify-content: flex-start; gap: 18px; max-width: 540px; width: auto; }
+.cc-host.sp-say .ijc-box .ijc-char { width: 104px; height: 118px; margin: 0; }
+.cc-host.sp-say .ijc-txt { text-align: left; } .cc-host.sp-say .ijc-eye { font-size: 13px; letter-spacing: .26em; color: #f0cf8a; }
+.cc-host.sp-say .ijc-line { font: 700 21px/1.3 "Open Sans", sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+body:has(.sp-extra:not(:empty)) .cc-host.sp-say .ijc-box { max-width: 470px; }
+.ijc-sig[data-who="tint"] { font-family: "Kaushan Script", cursive; }
+.ijc-sig[data-who="swatch"] { font-family: "Alex Brush", cursive; font-size: clamp(42px, 3.4vw, 66px); }
+
+/* ---------- the intro film ---------- */
+.sp-film { position: fixed; inset: 0; z-index: 185; background: #2f4870 url(/brand/spectrum/bench.webp) 50% 50% / cover; transition: opacity .4s; }
+.sp-film.out { opacity: 0; pointer-events: none; } .sp-film > :is(canvas, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* a screen wider than the film: its sides melt into the bench */
+@media (min-aspect-ratio: 181/100) { .sp-film > :is(canvas, video) { left: 50%; right: auto; translate: -50%; width: calc(100vh * 16 / 9); -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); } }
+html.lphone .sp-film { z-index: 900; } .sp-film .btn.btn { position: absolute; right: 1.6vw; bottom: 2vh; min-height: 0; height: 40px; padding: 0 24px; font-size: 14px; opacity: .92; }
+
+/* ---------- the phone ---------- */
+body.phone.on-felt[data-felt="lk-paint"][data-felt] { background: linear-gradient(rgba(14,24,46,.2), rgba(14,24,46,.2)) fixed, url(/brand/spectrum/bench-phone.webp) 50% 50% / cover no-repeat fixed; background-color: #2f4870; }
+body.phone[data-felt="lk-paint"] #pad { padding: 20px clamp(26px, 11vw, 44px) calc(28px + env(safe-area-inset-bottom)); }
+.sp-p { display: grid; gap: 16px; justify-items: center; width: 100%; margin-block: auto; color: #fff; }
+.sp-p > .timer, body.phone[data-felt="lk-paint"] #pad .timer { width: min(100%, 300px); height: 12px; border: 0; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.42); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+.sp-p > .timer > div { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffc233, #ff5c5c, #f54094, #734de6, #3380f2, #1abdd1) 0 0 / 300px 100%; box-shadow: inset 0 3px 2px rgba(255,255,255,.45); }
+.sp-plbl { font: 800 14px/1.2 "Open Sans", sans-serif; letter-spacing: .24em; margin-right: -.24em; color: #f0cf8a; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.sp-note { margin: 0; max-width: 300px; text-align: center; font: 600 16px/1.4 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 5px rgba(0,0,0,.7); text-wrap: balance; } .sp-note.small { font-size: 14px; opacity: .88; }
+.sp-tag { padding: 6px 18px; border-radius: 24px; background: rgba(12,18,34,.84); color: #fff; font: 700 16px/1.35 "Open Sans", sans-serif; text-align: center; box-shadow: 0 5px 12px rgba(0,0,0,.28); }
+.sp-swipe { box-sizing: border-box; width: min(100%, 290px); height: 52px; padding: 0; background: url(/brand/spectrum/swipe-white.webp) 50% 50% / 100% 100% no-repeat; color: #231f33; font: 400 32px/52px var(--mb); text-align: center; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+/* a tin of paint: the steel, the paint in its colour, and the square's name on the side */
+.sp-tin { position: relative; width: 170px; aspect-ratio: 1 / .9; margin: 0 auto; filter: drop-shadow(0 12px 12px rgba(4,10,26,.55)); }
+.sp-tin img, .sp-tin canvas { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; }
+.sp-tin canvas { height: 111.2%; }
+.sp-tin-c { position: absolute; left: 13%; top: 8%; width: 74%; height: 61%; border-radius: 50%; background: var(--c); }
+.sp-tin b { position: absolute; left: 31%; right: 31%; top: 74%; padding: 4px 0; border-radius: 5px; background: #fbf8f0; color: #231f33; font: 400 16px/1.1 var(--mb); text-align: center; }
+.sp-tin.mid { width: 140px; } .sp-tin.mid b { font-size: 14px; top: 73%; }
+.sp-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; width: min(100%, 320px); }
+.sp-pick { all: unset; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; } .sp-pick .sp-tin { width: 100%; } .sp-pick:active { transform: scale(.94); } .sp-pick:focus-visible { outline: 3px solid #fff; border-radius: 20px; }
+body.phone .sp-in.sp-in { box-sizing: border-box; width: min(100%, 300px); height: 54px; border: 3px solid #f0cf8a; border-radius: 30px; background: rgba(12,18,34,.88); color: #fff; text-align: center; font: 700 20px/1 "Open Sans", sans-serif; }
+.sp-in::placeholder { color: rgba(255,255,255,.6); }
+.sp-err { margin: -6px 0 0; min-height: 1.3em; padding: 0 14px; border-radius: 12px; color: #ffd0c8; font: 700 15px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.sp-pbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+body.phone[data-felt="lk-paint"] .c3p-btn { padding: 0 26px; letter-spacing: .1em; box-shadow: 0 7px 14px rgba(0,0,0,.35); } body.phone[data-felt="lk-paint"] .c3p-btn.line { background: rgba(12,18,34,.84); color: #f6dfa8; }
+body.phone[data-felt="lk-paint"] .c3p-btn:disabled { opacity: 1; background: rgba(12,18,34,.7); border: 1.5px solid rgba(240,207,138,.4); color: rgba(246,223,168,.7); }
+.sp-w { display: grid; gap: 20px; justify-items: center; align-content: center; } .sp-w .wait-text { margin: 0; max-width: 290px; text-align: center; font: 700 20px/1.4 "Open Sans", sans-serif; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.7); text-wrap: balance; }
+.sp-me { display: block; width: 112px; height: 112px; filter: drop-shadow(0 10px 10px rgba(4,10,26,.55)); } .sp-me > *, .sp-me svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sp-res { gap: 8px; } .sp-sq { font: 400 34px/1.1 var(--mb); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.sp-hit { position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 1 / .92; } .sp-burst { position: absolute; left: 50%; top: 50%; width: 118%; translate: -50% -50%; filter: drop-shadow(0 8px 8px rgba(4,10,26,.45)); animation: spPop .35s cubic-bezier(.3,1.6,.5,1); }
+.sp-hit b { position: relative; font: 400 92px/1 var(--mb); color: #fff; -webkit-text-stroke: 14px #231f33; paint-order: stroke fill; animation: spPts .4s .15s cubic-bezier(.3,1.7,.5,1) both; }
+.sp-what { margin: 0 0 8px; font: 800 20px/1.3 "Open Sans", sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+/* the host's Next and Skip buttons, along the bottom */
+body.phone[data-felt="lk-paint"] .rm-bar { background: none; padding-top: 0; }
+body.phone[data-felt="lk-paint"] .rm-bar .rm-mq { min-width: 0; padding: 0 30px; height: 52px; border: 0 !important; border-radius: 30px; font: 800 15px/1 "Open Sans", sans-serif; letter-spacing: .1em; text-shadow: none; color: #231a08 !important; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48) !important; box-shadow: 0 7px 14px rgba(0,0,0,.35), inset 0 2px 1px rgba(255,255,255,.6) !important; }
+body.phone[data-felt="lk-paint"] .rm-bar .rm-mq::after { display: none; }
+body.phone[data-felt="lk-paint"] .rm-bar .rm-mq.alt { height: 46px; font-size: 13px; color: #f6dfa8 !important; background: rgba(12,18,34,.84) !important; box-shadow: inset 0 0 0 1.5px #d4b07a !important; }
+body.rm-barred.phone[data-felt="lk-paint"] #pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+body.rm-barred.phone[data-felt="lk-paint"] .sp-hit { width: min(100%, 250px); }
+/* placing a chip */
+body.sp-placing.phone[data-felt="lk-paint"] #pad { padding: 4px 22px 16px; }
+.sp-p.sp-place { gap: 10px; margin-block: 0; } .sp-phead { width: 100%; display: grid; gap: 6px; justify-items: center; }
+.sp-spot { display: grid; place-items: center; }
+.sp-board.ph { --cs: 12px; touch-action: none; }
+.sp-board.ph .sp-grid { grid-template: repeat(14, var(--cs)) / repeat(28, var(--cs)); touch-action: none; } .sp-board.ph.tall .sp-grid { grid-template: repeat(28, var(--cs)) / repeat(14, var(--cs)); }
+/* the pictures reach a little past the squares: 40 of 34 on the TV's, half a square on the upright one */
+.sp-board.ph .sp-under { position: absolute; inset: calc(var(--cs) * -1.1765); clip-path: inset(calc(var(--cs) * .95) round calc(var(--cs) * .7)); } .sp-board.ph.tall .sp-under { inset: calc(var(--cs) * -.5); clip-path: inset(calc(var(--cs) * .28) round calc(var(--cs) * .7)); }
+.sp-board.ph .sp-cell { cursor: default; } .sp-board.ph .sp-chip { left: -50%; top: -58%; width: 200%; height: 200%; animation: none; }
+.sp-mychip, .sp-mychip .pico { display: block; width: 100%; height: 100%; } .sp-mychip svg { width: 100%; height: 100%; display: block; overflow: visible; } .sp-mychip.ghost { border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #231f33; scale: .62; z-index: 3; }
+.sp-loupe { position: fixed; z-index: 50; box-sizing: border-box; width: 104px; height: 104px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 10px 18px rgba(0,0,0,.6), inset 0 9px 12px rgba(255,255,255,.35); display: grid; place-items: center; font: 400 22px/1 var(--mb); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.75); pointer-events: none; }
+.sp-loupe[hidden] { display: none; }
+.sp-loupe:not(.side)::after { content: ""; position: absolute; left: 50%; bottom: -19px; translate: -50%; border: 11px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.sp-pfoot { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; } .sp-pfoot .c3p-btn { height: 50px; padding: 0 24px; font-size: 14px; white-space: nowrap; }
+/* sideways: the board on the left, the clue and buttons beside it */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.sp-placing .phone-top { display: none; }
+  body.sp-placing.phone[data-felt="lk-paint"] #pad { max-width: none; padding: 12px 16px; }
+  .sp-p.sp-place { margin-block: auto; }
+  .sp-place { grid-template-columns: auto 206px; grid-template-rows: 1fr auto auto 1fr; gap: 12px 24px; justify-content: center; align-content: center; }
+  .sp-place .sp-spot { grid-column: 1; grid-row: 1 / span 4; } .sp-place > .timer { grid-column: 2; grid-row: 1; align-self: end; width: 100%; } .sp-place .sp-phead { grid-column: 2; grid-row: 2; } .sp-place .sp-pfoot { grid-column: 2; grid-row: 3; flex-direction: column; } .sp-place .sp-swipe { width: 206px; height: 46px; line-height: 46px; }
+  .sp-p:not(.sp-place) { gap: 9px; } .sp-picks { grid-template-columns: repeat(4, 1fr); width: min(100%, 560px); } .sp-tin.mid { width: 96px; } .sp-tin.mid b { font-size: 11px; } .sp-w { grid-auto-flow: column; }
+  .sp-give { grid-template-columns: auto minmax(0, 320px); gap: 9px 30px; justify-content: center; } .sp-give > .timer { grid-column: 1 / -1; } .sp-give > .sp-plbl { grid-column: 2; } .sp-give > .sp-tin { grid-column: 1; grid-row: 2 / span 5; align-self: center; width: 140px; } .sp-give > :is(.sp-note, .sp-in, .sp-err, .sp-pbtns) { grid-column: 2; }
+  .sp-res { grid-template-columns: auto auto; gap: 6px 40px; justify-content: center; align-content: center; } .sp-res .sp-hit { grid-column: 1; grid-row: 1 / span 4; width: 230px; } .sp-res .sp-tag { align-self: start; }
+}
+@media (orientation: portrait) and (max-height: 700px) { .sp-p { gap: 10px; } .sp-picks { width: min(100%, 270px); } .sp-tin.mid { width: 112px; } .sp-place { gap: 7px; } .sp-place .sp-swipe { height: 44px; line-height: 44px; } }
+
+/* the final scores: the bench goes quiet, so the gold on it can be read */
+body.ingame[data-felt="lk-paint"][data-felt]:has(.cashier) { background: radial-gradient(90% 90% at 45% 45%, rgba(12,20,40,.82), rgba(12,20,40,.62)) fixed, url(/brand/spectrum/bench.webp) 50% 50% / cover no-repeat fixed; background-color: #1d2e4c; }

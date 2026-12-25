@@ -1,0 +1,26 @@
+// The four hubs on the home table. Kevin 2026-12-23: Party, Classic and Casino became Trivia, Board and Card Games.
+// Their ids stay "party", "classic" and "casino" so links and open rooms keep working.
+// Each is a court card; its games are dealt as cards inside it.
+// Games not built yet are listed under `soon` and show as "Coming soon" cards.
+export const HUBS = [
+  { id: "party", players: "1–8", name: "Trivia Games", rank: "K", suit: "♥", logo: "/brand/hubs/trivia-games.svg", emblem: "party",
+    blurb: "Quick-fire quizzes and game-show fun for friends and family.",
+    // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
+    // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
+    games: ["timeline", "one-take", "full-house", "take-your-pick", "sound-check", "last-million", "odd-one-out", "lie-detector", "double-bill", "close-call"] },
+  { id: "classic", players: "1–8", name: "Board Games", rank: "Q", suit: "♠", logo: "/brand/hubs/board-games.svg", emblem: "classic",
+    blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
+    // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
+    // Fixed shuffled order, Capitalism first (Kevin 2026-12-23).
+    games: ["capitalism", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank", "checkers"] },
+  { id: "casino", players: "1–8", name: "Card Games", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
+    blurb: "Last Card, Hold'em, blackjack and the casino tables. Played for chips, never real money.",
+    // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
+    // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
+    // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.
+    games: ["last-card", "holdem", "blackjack", "roulette", "craps"] },
+  { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
+    blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
+    games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },
+];
+export const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];

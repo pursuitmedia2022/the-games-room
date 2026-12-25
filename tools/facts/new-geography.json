@@ -1,0 +1,586 @@
+{
+ "What is the capital of Greece?": [
+  "Athens is one of the world's oldest cities, lived in for over 3,000 years.",
+  "The Parthenon sits on the hill called the Acropolis."
+ ],
+ "What is the capital of Portugal?": [
+  "Lisbon is famous for its old yellow trams climbing steep hills.",
+  "A huge earthquake and tsunami destroyed much of the city in 1755."
+ ],
+ "What is the capital of Sweden?": [
+  "The city is spread across 14 islands.",
+  "The Nobel Prizes, apart from the Peace Prize, are presented there each December."
+ ],
+ "What is the capital of Poland?": [
+  "Its old town was almost completely destroyed in World War II and rebuilt.",
+  "Kraków was the capital until about 1600."
+ ],
+ "What is the capital of Switzerland?": [
+  "Bern's symbol is the bear, and bears have lived in a park there for centuries.",
+  "Zurich is Switzerland's biggest city."
+ ],
+ "What is the capital of the Netherlands?": [
+  "The government and parliament sit in The Hague, but Amsterdam is the capital.",
+  "Amsterdam has more than 100 km of canals."
+ ],
+ "What is the capital of Malaysia?": [
+  "Many government offices have moved to nearby Putrajaya.",
+  "The Petronas Towers were the world's tallest buildings from 1998 to 2004."
+ ],
+ "What is the capital of the Philippines?": [
+  "The Philippines is made up of more than 7,000 islands.",
+  "Manila is one of the most densely populated cities in the world."
+ ],
+ "What is the capital of Fiji?": [
+  "Suva is on the island of Viti Levu.",
+  "Nadi is home to Fiji's main international airport."
+ ],
+ "What is the capital of India?": [
+  "Kolkata, then called Calcutta, was the capital until 1911.",
+  "Mumbai is India's biggest city and home of the Bollywood film industry."
+ ],
+ "What is the capital of China?": [
+  "The Forbidden City in Beijing was the home of emperors for about 500 years.",
+  "Shanghai is China's biggest city."
+ ],
+ "What is the capital of Mexico?": [
+  "It was built on the site of the Aztec city of Tenochtitlan, on a lake.",
+  "The city is slowly sinking because water is pumped from beneath it."
+ ],
+ "What is the capital of Austria?": [
+  "Vienna was home to Mozart, Beethoven and Johann Strauss.",
+  "Salzburg is Mozart's birthplace."
+ ],
+ "What is the capital of Queensland?": [
+  "Brisbane will host the 2032 Summer Olympics.",
+  "The Brisbane River snakes through the city."
+ ],
+ "Which river flows through the centre of Adelaide?": [
+  "The river is named after Robert Torrens, a founder of South Australia.",
+  "Its Kaurna name is Karrawirra Parri, meaning 'red gum forest river'."
+ ],
+ "What is Australia's longest river?": [
+  "The Murray runs about 2,500 km, much of it along the NSW–Victoria border.",
+  "Paddle steamers once carried wool and goods along it."
+ ],
+ "Mount Kosciuszko is in which mountain range?": [
+  "Mount Kosciuszko is 2,228 metres high.",
+  "The Snowy Mountains Scheme, built from 1949 to 1974, drew workers from over 30 countries."
+ ],
+ "Which is Australia's largest lake when it fills with water?": [
+  "It is usually a dry salt pan, and only fills completely a few times a century.",
+  "It sits about 15 metres below sea level, the lowest point in Australia."
+ ],
+ "Which Queensland island is the world's largest sand island?": [
+  "It is about 120 km long.",
+  "Rainforest grows straight out of the sand there."
+ ],
+ "Melbourne is the capital of which Australian state?": [
+  "Melbourne has the largest urban tram network in the world.",
+  "Victoria is the smallest state on the mainland."
+ ],
+ "Canberra lies within which Australian state or territory?": [
+  "Canberra was purpose-built as the capital, designed by Walter Burley Griffin and Marion Mahony Griffin.",
+  "Its name is thought to come from a local Aboriginal word, often said to mean 'meeting place'."
+ ],
+ "Which sea lies between Australia and New Zealand?": [
+  "Australians and New Zealanders often call it 'the ditch'.",
+  "It is about 2,000 km across at its widest."
+ ],
+ "Which large gulf lies at the top of Queensland and the Northern Territory?": [
+  "It is famous for 'Morning Glory' roll clouds in spring.",
+  "It was named after Pieter de Carpentier, a Governor-General of the Dutch East Indies."
+ ],
+ "The Twelve Apostles rock stacks stand along which famous Victorian road?": [
+  "The road was built by returned soldiers as a memorial to those killed in World War I.",
+  "There were never twelve apostles: there were nine when they were named."
+ ],
+ "In which state are the beehive-shaped Bungle Bungle Range domes?": [
+  "They are in Purnululu National Park in the Kimberley.",
+  "They were little known to outsiders until a film crew flew over in 1983."
+ ],
+ "Kakadu National Park is in which part of Australia?": [
+  "It is Australia's largest national park, covering almost 20,000 square kilometres.",
+  "Some of its rock art is thought to be more than 20,000 years old."
+ ],
+ "Which is the southernmost Australian capital city?": [
+  "Hobart is a gateway for Australian and French Antarctic expeditions.",
+  "It is Australia's second-oldest capital city, founded in 1804."
+ ],
+ "Which is the highest mountain in the Alps?": [
+  "It stands about 4,800 metres high on the border of France and Italy.",
+  "Its name means 'white mountain'."
+ ],
+ "Which is the highest mountain in South America?": [
+  "It is in Argentina, near the border with Chile.",
+  "At about 6,960 metres, it is the highest mountain outside Asia."
+ ],
+ "Which is the highest mountain in North America?": [
+  "It is in Alaska and stands about 6,190 metres high.",
+  "Its official US name has switched between Mount McKinley and Denali, most recently in 2025."
+ ],
+ "Which river flows through Paris?": [
+  "Paris has 37 bridges across the Seine.",
+  "The Seine flows into the English Channel."
+ ],
+ "Which river flows through Rome?": [
+  "Legend says Romulus and Remus were set adrift on the Tiber as babies.",
+  "The Arno flows through Florence."
+ ],
+ "Which river flows through Baghdad?": [
+  "The land between the Tigris and Euphrates was called Mesopotamia.",
+  "Mesopotamia means 'between rivers' in Greek."
+ ],
+ "Which city is home to the Hagia Sophia and the Blue Mosque?": [
+  "Hagia Sophia was built as a church in 537 AD, when the city was Constantinople.",
+  "Istanbul is Turkey's largest city, but Ankara is the capital."
+ ],
+ "Counting its overseas territories, which country covers the most time zones?": [
+  "France spans 12 time zones thanks to territories like French Polynesia and New Caledonia.",
+  "China uses a single time zone for the whole country."
+ ],
+ "Which is the smallest continent?": [
+  "The continent includes Tasmania and New Guinea.",
+  "Asia is the largest continent."
+ ],
+ "What is the line near 180° longitude where the date changes called?": [
+  "It zigzags to keep island groups on the same day.",
+  "Samoa jumped across it in 2011, skipping 30 December entirely."
+ ],
+ "Which London district gives its name to the time at 0° longitude?": [
+  "The Prime Meridian line runs through the Royal Observatory there.",
+  "Greenwich was chosen at an international conference in 1884."
+ ],
+ "Budapest is the capital of which country?": [
+  "The city was formed in 1873 by joining Buda and Pest, on either side of the Danube.",
+  "Hungary is famous for its thermal baths."
+ ],
+ "Kathmandu is the capital of which country?": [
+  "Nepal's flag is the only national flag that isn't a rectangle.",
+  "Eight of the world's ten highest mountains are partly in Nepal."
+ ],
+ "Which is the world's largest inland body of water?": [
+  "Despite its name, it is often classed as the world's largest lake.",
+  "Five countries border it, including Russia and Iran."
+ ],
+ "The holiday island of Bali belongs to which country?": [
+  "Unlike most of Indonesia, Bali's population is mostly Hindu.",
+  "Bali is one of the most popular overseas holiday spots for Australians."
+ ],
+ "Greenland is part of which country's kingdom?": [
+  "Greenland has its own government but is part of the Kingdom of Denmark.",
+  "About 80% of Greenland is covered by an ice sheet."
+ ],
+ "In which country is Machu Picchu?": [
+  "It sits about 2,430 metres up in the Andes.",
+  "It was built in the 1400s and was never found by the Spanish conquerors."
+ ],
+ "In which country is most of the Serengeti?": [
+  "More than a million wildebeest migrate across it each year.",
+  "It continues into Kenya, where it is called the Maasai Mara."
+ ],
+ "Which mountain range is usually taken as the boundary between Europe and Asia?": [
+  "The Urals run about 2,500 km north to south through Russia.",
+  "Russia's land stretches across both continents."
+ ],
+ "Which desert covers much of Botswana?": [
+  "The Kalahari gets more rain than a true desert, so grasses and trees grow there.",
+  "The Okavango Delta floods into its edge each year."
+ ],
+ "Mount Everest is part of which mountain range?": [
+  "'Himalaya' means 'abode of snow' in Sanskrit.",
+  "The range is still rising by a few millimetres a year."
+ ],
+ "What is the longest river in Europe?": [
+  "It runs about 3,500 km through Russia.",
+  "It flows into the Caspian Sea."
+ ],
+ "Which is the largest country in Africa by area?": [
+  "Most of Algeria is covered by the Sahara.",
+  "It became the largest after Sudan split in two in 2011."
+ ],
+ "Which US city is nicknamed 'the Windy City'?": [
+  "Chicago sits on the shore of Lake Michigan.",
+  "Many think the nickname came from its boastful politicians, not the weather."
+ ],
+ "Which city is home to the Golden Gate Bridge?": [
+  "The bridge's colour is officially called 'International Orange'.",
+  "It opened in 1937."
+ ],
+ "In which country would you find fjords and the city of Bergen?": [
+  "Fjords are deep sea inlets carved out by glaciers.",
+  "Bergen is one of the rainiest cities in Europe."
+ ],
+ "Which large island country lies off the south-east coast of Africa?": [
+  "About 90% of its wildlife is found nowhere else on Earth.",
+  "It is the fourth-largest island in the world."
+ ],
+ "Which country lies just north of Australia across the Torres Strait?": [
+  "Some Torres Strait islands are only a few kilometres from the PNG coast.",
+  "More than 800 languages are spoken in Papua New Guinea."
+ ],
+ "Which ocean surrounds Antarctica?": [
+  "It was officially recognised as the fifth ocean by many bodies in the 2000s.",
+  "Its current, the Antarctic Circumpolar Current, is the strongest on Earth."
+ ],
+ "Which country is a long, thin strip down the west coast of South America?": [
+  "It is about 4,300 km long but on average only about 175 km wide.",
+  "Its capital is Santiago."
+ ],
+ "Which sea lies between Saudi Arabia and north-east Africa?": [
+  "It is one of the saltiest seas in the world.",
+  "Its coral reefs are among the most colourful anywhere."
+ ],
+ "Which canal links the Mediterranean Sea and the Red Sea?": [
+  "It opened in 1869.",
+  "In 2021 a giant container ship, the Ever Given, blocked it for six days."
+ ],
+ "Which country has the most ancient pyramids?": [
+  "Sudan has around 200 or more pyramids, built by the kings of Kush.",
+  "They are smaller and steeper than Egypt's."
+ ],
+ "Which island city-state sits at the southern tip of the Malay Peninsula?": [
+  "Singapore became an independent country in 1965.",
+  "It has four official languages: English, Malay, Mandarin and Tamil."
+ ],
+ "What is the largest city in New Zealand?": [
+  "Auckland is built on a field of about 50 volcanoes.",
+  "Its Sky Tower is the tallest freestanding structure in the Southern Hemisphere."
+ ],
+ "Which of New Zealand's two main islands is bigger?": [
+  "Most New Zealanders live on the North Island.",
+  "The Southern Alps run down the South Island."
+ ],
+ "What is the official language of Brazil?": [
+  "Brazil was a Portuguese colony until 1822.",
+  "More people speak Portuguese in Brazil than in Portugal, by a long way."
+ ],
+ "How many countries make up the United Kingdom?": [
+  "They are England, Scotland, Wales and Northern Ireland.",
+  "Wales's flag features a red dragon."
+ ],
+ "Which country is completely surrounded by South Africa?": [
+  "All of Lesotho is over 1,000 metres above sea level.",
+  "It is sometimes called 'the Kingdom in the Sky'."
+ ],
+ "The city of Dubai is in which country?": [
+  "Dubai's Burj Khalifa is the world's tallest building, at about 828 metres.",
+  "The capital of the UAE is Abu Dhabi."
+ ],
+ "Which strait separates Spain from Morocco?": [
+  "At its narrowest it is only about 14 km wide.",
+  "The Rock of Gibraltar is home to Europe's only wild monkeys."
+ ],
+ "Which Australian state has the most people?": [
+  "About a third of all Australians live in NSW.",
+  "NSW was the first British colony in Australia, founded in 1788."
+ ],
+ "Which is Australia's largest state by area?": [
+  "It covers about a third of the continent.",
+  "It is more than three times the size of Texas."
+ ],
+ "In which country is the temple complex of Angkor Wat?": [
+  "It is the largest religious monument in the world.",
+  "It appears on Cambodia's national flag."
+ ],
+ "In which ocean is the Bermuda Triangle?": [
+  "It lies roughly between Miami, Bermuda and Puerto Rico.",
+  "Studies have found ships and planes go missing there no more often than in other busy seas."
+ ],
+ "Which river forms much of the border between the United States and Mexico?": [
+  "In Mexico it is called the Río Bravo.",
+  "It runs about 3,000 km from Colorado to the Gulf of Mexico."
+ ],
+ "What is the capital of Chile?": [
+  "Santiago sits in a valley with the Andes rising behind it.",
+  "Chile is about 4,300 km long but on average only about 180 km wide."
+ ],
+ "What is the capital of Colombia?": [
+  "Bogotá sits about 2,600 metres above sea level.",
+  "Colombia is one of the world's biggest coffee producers."
+ ],
+ "What is the capital of Pakistan?": [
+  "Islamabad was purpose-built as the capital in the 1960s.",
+  "Karachi, the former capital, is Pakistan's largest city."
+ ],
+ "What is the capital of Finland?": [
+  "Helsinki was made the capital in 1812, taking over from Turku.",
+  "Finland has millions of saunas, more than one for every two people."
+ ],
+ "What is the capital of Denmark?": [
+  "Copenhagen's Little Mermaid statue honours Hans Christian Andersen's tale.",
+  "Copenhagen has more bicycles than cars."
+ ],
+ "What is the capital of the Czech Republic?": [
+  "Prague's astronomical clock dates from 1410.",
+  "Bratislava is the capital of neighbouring Slovakia."
+ ],
+ "What is the capital of Cuba?": [
+  "Havana is famous for its 1950s American cars still on the road.",
+  "Cuba is the largest island in the Caribbean."
+ ],
+ "What is the capital of Papua New Guinea?": [
+  "Port Moresby is less than 900 km from Cairns.",
+  "More than 800 languages are spoken in Papua New Guinea."
+ ],
+ "What is the capital of Samoa?": [
+  "Apia is on the island of Upolu.",
+  "In 2011 Samoa skipped a day, 30 December, to move west of the date line."
+ ],
+ "What is the capital of Vanuatu?": [
+  "Port Vila is on the island of Efate.",
+  "Vanuatu is made up of more than 80 islands."
+ ],
+ "What is the capital of Saudi Arabia?": [
+  "Riyadh means 'gardens' in Arabic.",
+  "Saudi Arabia has no permanent rivers."
+ ],
+ "What is the capital of Ukraine?": [
+  "Kyiv sits on the Dnipro River.",
+  "Kyiv is one of the oldest cities in Eastern Europe, founded over 1,400 years ago."
+ ],
+ "What is the capital of Ghana?": [
+  "Ghana won independence from Britain in 1957.",
+  "Ghana is one of the world's biggest cocoa growers."
+ ],
+ "What is the capital of Ethiopia?": [
+  "Addis Ababa means 'new flower'.",
+  "Ethiopia is often called the birthplace of coffee."
+ ],
+ "What is the capital of Belgium?": [
+  "Brussels is home to the headquarters of the European Union.",
+  "Belgium has three official languages: Dutch, French and German."
+ ],
+ "Which river flows through the centre of Melbourne?": [
+  "The Yarra is sometimes joked about as the river that 'flows upside down' because of its muddy colour.",
+  "Rowing regattas have been held on the Yarra since the 1800s."
+ ],
+ "Which river flows through Hobart?": [
+  "The Sydney to Hobart yacht race finishes on the Derwent.",
+  "The Derwent is named after a river in England."
+ ],
+ "Which river flows through Launceston?": [
+  "Launceston's Cataract Gorge is just a short walk from the city centre.",
+  "The Tamar is a tidal estuary about 70 km long."
+ ],
+ "Which South Australian island is Australia's third-largest island?": [
+  "Only Tasmania and Melville Island are bigger.",
+  "About a third of the island is protected in national parks."
+ ],
+ "Which island off Perth is famous for its quokkas?": [
+  "A Dutch explorer named it 'rats' nest island', thinking quokkas were rats.",
+  "Quokkas are marsupials, related to kangaroos and wallabies."
+ ],
+ "On which Victorian island can you watch the Penguin Parade?": [
+  "The little penguins come ashore at sunset.",
+  "Little penguins are the smallest penguins in the world."
+ ],
+ "Which is Australia's largest desert?": [
+  "It stretches across Western Australia and South Australia.",
+  "It covers about 350,000 square kilometres."
+ ],
+ "Which central Australian desert is famous for its long parallel red sand dunes?": [
+  "Some of its dunes run for more than 100 km.",
+  "It spreads across the Northern Territory, South Australia and Queensland."
+ ],
+ "In which national park is the Three Sisters rock formation?": [
+  "The mountains look blue because of a haze given off by eucalyptus trees.",
+  "Echo Point is the best-known lookout for the Three Sisters."
+ ],
+ "Which mountain rises above Hobart?": [
+  "It is about 1,270 metres high.",
+  "Snow can fall on the summit in any month of the year."
+ ],
+ "Which is Tasmania's highest mountain?": [
+  "It is about 1,617 metres high.",
+  "It is a side trip from the Overland Track."
+ ],
+ "Which Queensland island group includes Whitehaven Beach?": [
+  "Whitehaven's sand is almost pure silica, so it stays cool underfoot.",
+  "There are 74 islands in the Whitsundays."
+ ],
+ "Which Northern Territory gorge is also known as Nitmiluk?": [
+  "It is actually a series of 13 gorges.",
+  "Visitors often explore it by canoe."
+ ],
+ "Which group of large rock domes lies about 30 km from Uluru?": [
+  "It was also called the Olgas.",
+  "Its tallest dome is higher than Uluru."
+ ],
+ "Which Western Australian town is famous for Cable Beach camel rides?": [
+  "Broome grew up as a pearling town.",
+  "Cable Beach is named after a telegraph cable laid to Java in 1889."
+ ],
+ "Which Western Australian reef is famous for swimming with whale sharks?": [
+  "Whale sharks are the largest fish in the world.",
+  "Ningaloo is one of the longest fringing reefs in the world, about 260 km."
+ ],
+ "Which Western Australian city is home to the giant 'Super Pit' gold mine?": [
+  "The Super Pit is more than 3 km long.",
+  "Kalgoorlie's gold rush began in 1893."
+ ],
+ "Which South Australian town is famous for opal mining and underground homes?": [
+  "Living underground keeps homes cool in the fierce heat.",
+  "Most of the world's opals come from Australia."
+ ],
+ "Which New South Wales town is famous for black opals?": [
+  "Black opal is the rarest and most valuable kind.",
+  "The town has hot artesian baths fed from the Great Artesian Basin."
+ ],
+ "Which New South Wales outback city is nicknamed 'the Silver City'?": [
+  "BHP began as a mining company here in 1885.",
+  "Broken Hill runs on South Australian time, half an hour behind Sydney."
+ ],
+ "Which Queensland city is the gateway to the Daintree Rainforest?": [
+  "The Daintree is thought to be the oldest tropical rainforest on Earth.",
+  "Cairns is also a base for trips to the Great Barrier Reef."
+ ],
+ "What is the highest mountain in New Zealand?": [
+  "It is about 3,724 metres high.",
+  "Sir Edmund Hillary trained on its slopes before Everest."
+ ],
+ "Which is the largest lake in New Zealand?": [
+  "It fills the crater of a giant volcano.",
+  "It is roughly the size of Singapore."
+ ],
+ "Which New Zealand city is nicknamed 'the Garden City'?": [
+  "The Avon River winds through the city centre.",
+  "It is the largest city on the South Island."
+ ],
+ "Which New Zealand town is famous for bungy jumping and adventure sports?": [
+  "The world's first commercial bungy jump opened near Queenstown in 1988.",
+  "It sits on the shore of Lake Wakatipu."
+ ],
+ "Which is the longest river in Asia?": [
+  "It is about 6,300 km long.",
+  "The Three Gorges Dam on the Yangtze is the world's largest power station."
+ ],
+ "Which river, sacred to Hindus, flows through Varanasi?": [
+  "Pilgrims bathe on stone steps called ghats.",
+  "The Ganges flows into the Bay of Bengal."
+ ],
+ "Which river flows past Cologne Cathedral?": [
+  "The Rhine flows from the Swiss Alps to the North Sea.",
+  "It passes through or along six countries."
+ ],
+ "Which river flows through Prague?": [
+  "The Charles Bridge has crossed it since the 1400s.",
+  "The Vltava is the longest river entirely in the Czech Republic."
+ ],
+ "Which mountain range separates Spain from France?": [
+  "The tiny country of Andorra sits in these mountains.",
+  "Their highest peak is Aneto, about 3,400 metres high."
+ ],
+ "Which mountain range runs across Morocco, Algeria and Tunisia?": [
+  "Its highest peak is Toubkal in Morocco, about 4,167 metres.",
+  "They are named after the Titan Atlas of Greek myth."
+ ],
+ "Which is the largest island in the Mediterranean Sea?": [
+  "Sicily is part of Italy.",
+  "Mount Etna is on Sicily's east coast."
+ ],
+ "Which is the largest Greek island?": [
+  "Crete was home to the ancient Minoan civilisation.",
+  "Its capital is Heraklion."
+ ],
+ "The Canary Islands belong to which country?": [
+  "The islands lie off the coast of Morocco.",
+  "Mount Teide on Tenerife is Spain's highest mountain."
+ ],
+ "Which is Europe's highest active volcano, outside the Caucasus?": [
+  "Etna is about 3,300 metres high, and its height changes with eruptions.",
+  "It is one of the most active volcanoes in the world."
+ ],
+ "The Galápagos Islands belong to which country?": [
+  "Charles Darwin visited in 1835.",
+  "Giant tortoises there can live for more than 100 years."
+ ],
+ "Which lake lies on the border of Peru and Bolivia?": [
+  "It is about 3,800 metres above sea level.",
+  "People live on floating islands made of totora reeds."
+ ],
+ "Which is the largest of North America's Great Lakes?": [
+  "It is the largest freshwater lake in the world by area.",
+  "It holds more water than the other four Great Lakes put together."
+ ],
+ "Which famous waterfalls lie on the border of the USA and Canada?": [
+  "People have gone over the falls in barrels, starting with Annie Taylor in 1901.",
+  "Niagara is made of three waterfalls."
+ ],
+ "In which African country is the city of Timbuktu?": [
+  "Timbuktu was a great centre of trade and learning in the 1400s.",
+  "Its mud-brick mosques are World Heritage-listed."
+ ],
+ "Which country is known as 'the land of a thousand lakes'?": [
+  "Finland actually has about 188,000 lakes.",
+  "About three-quarters of Finland is covered in forest."
+ ],
+ "The Zugspitze is the highest mountain in which country?": [
+  "It is about 2,962 metres high.",
+  "Its summit sits right on the border with Austria."
+ ],
+ "In which city is the Sagrada Família basilica?": [
+  "Building began in 1882, more than 140 years ago.",
+  "It was designed by Antoni Gaudí."
+ ],
+ "In which city does the Christ the Redeemer statue stand?": [
+  "The statue was finished in 1931.",
+  "It stands on Corcovado mountain, about 700 metres up."
+ ],
+ "Which South African city lies at the foot of Table Mountain?": [
+  "Clouds that spill over the top are called 'the tablecloth'.",
+  "You can ride a cable car to the top."
+ ],
+ "How many capital cities does South Africa have?": [
+  "Pretoria, Cape Town and Bloemfontein each host one branch of government.",
+  "Johannesburg is the country's largest city but not a capital."
+ ],
+ "Which country was formerly known as Burma?": [
+  "The name was officially changed in 1989.",
+  "Its capital is Naypyidaw, not Yangon."
+ ],
+ "Which island country was formerly known as Ceylon?": [
+  "The name was changed in 1972.",
+  "Ceylon tea is still sold under the old name."
+ ],
+ "Which country was formerly known as Persia?": [
+  "The name changed in 1935.",
+  "Persian rugs are famous around the world."
+ ],
+ "Which country was formerly known as Siam?": [
+  "The name changed in 1939.",
+  "Thailand was never colonised by a European power."
+ ],
+ "Which is the second-highest mountain in the world?": [
+  "K2 is about 8,611 metres high.",
+  "It is often called the 'Savage Mountain' because it is so dangerous to climb."
+ ],
+ "In which country is the Mekong Delta?": [
+  "The Mekong flows about 4,900 km before reaching the sea.",
+  "Floating markets are held on its waterways."
+ ],
+ "Which US state is made up entirely of islands?": [
+  "Hawaii became the 50th state in 1959.",
+  "The Hawaiian alphabet has only 13 letters."
+ ],
+ "Which Scottish loch is famous for its legendary monster?": [
+  "It holds more fresh water than all the lakes in England and Wales together.",
+  "It is about 230 metres deep at its deepest."
+ ],
+ "Which is the longest river in the United Kingdom?": [
+  "It is about 354 km long.",
+  "Its estuary has one of the biggest tidal ranges in the world."
+ ],
+ "Which is Canada's largest city?": [
+  "Toronto's CN Tower is about 553 metres tall.",
+  "Toronto sits on the shore of Lake Ontario."
+ ],
+ "Which narrow strait divides Istanbul between Europe and Asia?": [
+  "It is less than a kilometre wide at its narrowest point.",
+  "It links the Black Sea with the Sea of Marmara."
+ ],
+ "Which strait links the Persian Gulf to the open ocean?": [
+  "Around a fifth of the world's oil passes through it.",
+  "It lies between Iran and Oman."
+ ]
+}

@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Oranienbaum&family=Mr+Dafoe&family=Federo&family=Cinzel:wght@600&family=Prata&family=Bodoni+Moda:ital,wght@1,600&family=Italiana&family=Marcellus&family=Josefin+Sans:wght@300;600&family=Limelight&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/theme.css">
+<!-- My Empire round 2 (Kevin 2026-12-07, picked C statement). Copy into site/ as _cape2.html.
+     ?s=fonts | safes | tv | phone&v=1..5 -->
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Open Sans",sans-serif;color:#f7f3ea;background:#03170c;min-height:100vh}
+/* Kevin: on phones, one flat background for long pages: the felt stays fixed, a flat see-through black over it */
+.felt{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 90% 80% at 50% 35%,#155a3a 0%,#0b3a24 45%,#03170c 100%)}
+.veil{position:fixed;inset:0;z-index:-1;background:rgba(4,6,5,.62)}
+.lbl{font:800 12px "Open Sans";letter-spacing:.3em;color:#e2c07f;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(226,192,127,.85);background:linear-gradient(#5d5a36,#3b3a22);color:#f7f3ea;font:700 13px "Open Sans";letter-spacing:.04em;white-space:nowrap}
+.btn.ghost{background:rgba(0,0,0,.25);border-color:rgba(226,192,127,.45);color:#f2ead8}
+.amt{color:#f6dc9c}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card{position:relative;border-radius:18px;background:linear-gradient(135deg,#1d1d22,#0a0a0c 60%,#17171b);border:1.5px solid #f6dc9c;box-shadow:0 12px 28px rgba(0,0,0,.6),0 0 24px rgba(246,220,156,.25);padding:14px 22px 18px}
+.card .brand{font:800 12px "Open Sans";letter-spacing:.3em;color:#e2c07f}
+.emv{width:46px;height:34px;border-radius:6px;background:linear-gradient(135deg,#f6dc9c,#b08a45)}
+.ob{font-family:Oranienbaum,serif;font-weight:400}
+.nm{font:700 17px "Open Sans";letter-spacing:.12em;text-transform:uppercase}
+.pips{display:flex;gap:4px;align-items:flex-end}.pips i{display:block;width:12px;height:14px;border-radius:2px;border:1.5px solid var(--c)}
+.pips i.on{background:var(--c)}.pips i.t{height:22px;width:9px;border-radius:4px 4px 2px 2px}
+.tag{font:700 11px "Open Sans";letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:5px;background:rgba(255,141,141,.15);color:#ff9d9d}
+.tag.g{background:rgba(246,220,156,.14);color:#f6dc9c}
+.panel{background:rgba(0,0,0,.5);border:1.5px solid rgba(226,192,127,.5);border-radius:14px;overflow:hidden}
+/* title lockup: safe icon left, as tall as the words */
+.tl{display:flex;align-items:center;gap:16px}.tl svg{flex:none;overflow:visible}
+.tw{font:400 46px/1 Federo,sans-serif;letter-spacing:.08em;color:#e2c07f}.tsub{font:700 11px "Open Sans";letter-spacing:.32em;color:#f2ead8;opacity:.75;margin-top:8px;text-transform:uppercase}
+/* safe motions (4s loops) */
+.sf *{transform-box:fill-box}
+@keyframes wheel{0%,10%{transform:rotate(0)}35%,100%{transform:rotate(270deg)}}
+@keyframes swing{0%,38%{transform:scaleX(1) skewY(0)}52%,80%{transform:scaleX(.12) skewY(-12deg)}92%,100%{transform:scaleX(1) skewY(0)}}
+@keyframes glow{0%,42%{opacity:0}55%,78%{opacity:1}90%,100%{opacity:0}}
+@keyframes dial{0%{transform:rotate(0)}12%{transform:rotate(200deg)}22%{transform:rotate(80deg)}32%,100%{transform:rotate(160deg)}}
+@keyframes bolt{0%,15%{transform:translateX(0)}30%,82%{transform:translateX(-5px)}92%,100%{transform:translateX(0)}}
+@keyframes boltR{0%,15%{transform:translateX(0)}30%,82%{transform:translateX(5px)}92%,100%{transform:translateX(0)}}
+@keyframes notes{0%,45%{transform:translateY(14px);opacity:0}58%{transform:translateY(-14px);opacity:1}75%{transform:translateY(-10px);opacity:1}88%,100%{transform:translateY(14px);opacity:0}}
+@keyframes drawer{0%,25%{transform:translateX(0)}45%,78%{transform:translateX(26px)}92%,100%{transform:translateX(0)}}
+@keyframes rays{0%,42%{opacity:0;transform:scale(.6)}58%,78%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(.6)}}
+.a-wheel{animation:wheel 4s cubic-bezier(.5,0,.3,1) infinite;transform-origin:center}
+.a-swing{animation:swing 4s cubic-bezier(.5,0,.3,1) infinite;transform-origin:left center}
+.a-glow{animation:glow 4s ease infinite}
+.a-dial{animation:dial 4s cubic-bezier(.4,0,.3,1) infinite;transform-origin:center}
+.a-bolt{animation:bolt 4s ease infinite}.a-boltR{animation:boltR 4s ease infinite}
+.a-notes{animation:notes 4s cubic-bezier(.3,.7,.3,1) infinite}
+.a-drawer{animation:drawer 4s cubic-bezier(.5,0,.3,1) infinite}
+.a-rays{animation:rays 4s ease infinite;transform-origin:center}
+</style></head><body><div class="felt"></div><div id="root"></div>
+<script type="module">
+import { chipEl } from "/js/lib/players.js";
+import { SPACES, DISTRICTS, floorCost, rents, money, BIG_RENT } from "/js/lib/capart.js";
+const q = new URLSearchParams(location.search), S = q.get("s") || "fonts", V = +(q.get("v") || 1), SAFE = +(q.get("safe") || 1);
+const R = document.getElementById("root");
+const G = "#e2c07f", K = "#0b0b0d";
+/* ---------- six safes, gold line on black like the Capitalism logo ---------- */
+const bars = (x, y) => `<g class="a-glow"><rect x="${x}" y="${y + 14}" width="14" height="7" rx="1" fill="${G}"/><rect x="${x + 15}" y="${y + 14}" width="14" height="7" rx="1" fill="${G}"/><rect x="${x + 7}" y="${y + 6}" width="14" height="7" rx="1" fill="#f6dc9c"/><circle cx="${x + 14}" cy="${y + 12}" r="22" fill="${G}" opacity=".18"/></g>`;
+const SAFES = {
+  1: ["Vault door: wheel spins, door swings, gold inside", `<rect x="8" y="8" width="84" height="84" rx="8" fill="${K}" stroke="${G}" stroke-width="3"/>${bars(36, 38)}
+    <g class="a-swing"><rect x="16" y="16" width="68" height="68" rx="5" fill="${K}" stroke="${G}" stroke-width="3"/><g class="a-wheel"><circle cx="50" cy="50" r="17" fill="none" stroke="${G}" stroke-width="3"/><path d="M50 30v40M30 50h40M36 36l28 28M64 36L36 64" stroke="${G}" stroke-width="2.5"/><circle cx="50" cy="50" r="5" fill="${G}"/></g><rect x="76" y="44" width="5" height="12" rx="2" fill="${G}"/></g>`],
+  2: ["Combination dial: clicks round, door opens", `<rect x="8" y="10" width="84" height="80" rx="6" fill="${K}" stroke="${G}" stroke-width="3"/>${bars(36, 38)}<path d="M18 92v4M82 92v4" stroke="${G}" stroke-width="4"/>
+    <g class="a-swing"><rect x="16" y="18" width="68" height="64" rx="4" fill="${K}" stroke="${G}" stroke-width="3"/><circle cx="46" cy="50" r="15" fill="none" stroke="${G}" stroke-width="3"/><g class="a-dial"><path d="M46 37v7" stroke="${G}" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="50" r="4" fill="${G}"/></g>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M46 32v3" stroke="${G}" stroke-width="1.5" transform="rotate(${a} 46 50)"/>`).join("")}<path d="M72 40v20" stroke="${G}" stroke-width="4" stroke-linecap="round"/></g>`],
+  3: ["Round bank vault: bolts pull back, door swings", `<circle cx="50" cy="50" r="44" fill="${K}" stroke="${G}" stroke-width="3"/>${bars(36, 38)}
+    <g class="a-swing"><circle cx="50" cy="50" r="36" fill="${K}" stroke="${G}" stroke-width="3"/><circle cx="50" cy="50" r="26" fill="none" stroke="${G}" stroke-width="1.5" opacity=".6"/>
+    <g class="a-bolt"><rect x="12" y="34" width="10" height="5" rx="2" fill="${G}"/><rect x="12" y="61" width="10" height="5" rx="2" fill="${G}"/></g><g class="a-boltR"><rect x="78" y="34" width="10" height="5" rx="2" fill="${G}"/><rect x="78" y="61" width="10" height="5" rx="2" fill="${G}"/></g>
+    <g class="a-wheel"><path d="M50 36v28M36 50h28" stroke="${G}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="${G}"/></g></g>`],
+  4: ["Strongbox: door flips open, banknotes pop out", `<g class="a-notes"><rect x="30" y="18" width="40" height="20" rx="2" fill="#3f6b4c" stroke="${G}" stroke-width="2" transform="rotate(-8 50 28)"/><rect x="32" y="14" width="40" height="20" rx="2" fill="#4c8059" stroke="${G}" stroke-width="2" transform="rotate(6 50 24)"/><text x="52" y="29" text-anchor="middle" font-family="Oranienbaum" font-size="14" fill="${G}" transform="rotate(6 50 24)">$</text></g>
+    <rect x="10" y="30" width="80" height="60" rx="6" fill="${K}" stroke="${G}" stroke-width="3"/><g class="a-swing"><rect x="16" y="36" width="68" height="48" rx="4" fill="${K}" stroke="${G}" stroke-width="3"/><circle cx="50" cy="60" r="9" fill="none" stroke="${G}" stroke-width="3"/><g class="a-dial"><path d="M50 51v6" stroke="${G}" stroke-width="2.5"/></g></g>`],
+  5: ["Deposit box: drawer slides out full of gold", `<rect x="8" y="12" width="70" height="76" rx="6" fill="${K}" stroke="${G}" stroke-width="3"/>${[0, 1, 2].map((r) => [0, 1].map((c) => `<rect x="${15 + c * 29}" y="${19 + r * 22}" width="25" height="18" rx="2" fill="none" stroke="${G}" stroke-width="1.8" opacity=".55"/>`).join("")).join("")}
+    <g class="a-drawer"><rect x="44" y="41" width="25" height="18" rx="2" fill="${K}" stroke="${G}" stroke-width="2.5"/><rect x="47" y="35" width="8" height="6" rx="1" fill="${G}"/><rect x="56" y="35" width="8" height="6" rx="1" fill="#f6dc9c"/><circle cx="56" cy="50" r="2.5" fill="${G}"/></g>`],
+  6: ["Minimal safe: door opens and light pours out", `<g class="a-rays">${[0, 1, 2, 3].map((k) => `<circle cx="50" cy="50" r="${48 + k * 7}" fill="none" stroke="${G}" stroke-width="1.5" opacity="${.5 - k * .1}"/>`).join("")}</g>
+    <rect x="12" y="12" width="76" height="76" rx="10" fill="${K}" stroke="${G}" stroke-width="3"/><rect x="20" y="20" width="60" height="60" rx="6" fill="${G}" opacity=".9" class="a-glow"/><text x="50" y="64" text-anchor="middle" font-family="Oranienbaum" font-size="44" fill="${K}" class="a-glow">$</text>
+    <g class="a-swing"><rect x="20" y="20" width="60" height="60" rx="6" fill="${K}" stroke="${G}" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="none" stroke="${G}" stroke-width="3"/><path d="M70 42v16" stroke="${G}" stroke-width="3.5" stroke-linecap="round"/></g>`],
+};
+const safe = (k, s = 70) => `<svg class="sf" width="${s}" height="${s}" viewBox="0 0 100 100">${SAFES[k][1]}</svg>`;
+const lockup = (k, size = 46, sub = "Statement · Bank of Greedwich") => `<div class="tl">${safe(k, size * 1.55)}<div><div class="tw" style="font-size:${size}px">MY EMPIRE</div><div class="tsub" style="font-size:${Math.max(9, size * .24)}px">${sub}</div></div></div>`;
+
+/* ---------- the empire (Kelsi) ---------- */
+const me = { name: "Kelsi", color: "--p4", icon: "fedora", id: "me" };
+const chip = (s) => { const e = chipEl(me); e.style.width = e.style.height = s + "px"; return e.outerHTML; };
+const byName = (n) => SPACES.find((s) => s.name === n).i;
+const OWN = [["Vape Street", 2], ["Artisan Toast Yard", 2], ["Gentrified Mews", 1], ["Bin Fire Alley", 0], ["Big Tobacco", 0], ["Walk of Shame", 0, true]].map(([n, f, pl]) => ({ i: byName(n), s: SPACES[byName(n)], f, pl: !!pl }));
+const CASH = 640, worth = CASH + OWN.reduce((t, o) => t + (o.pl ? o.s.price / 2 : o.s.price) + (o.s.kind === "st" ? o.f * floorCost(o.s.price) : 0), 0);
+const set = (o) => o.s.kind === "st" && o.s.d === "cool";
+const rentNow = (o) => o.pl ? 0 : o.s.kind === "big" ? BIG_RENT[1] : (o.f === 0 && set(o) ? rents(o.s.price)[0] * 2 : rents(o.s.price)[o.f]);
+const value = (o) => (o.pl ? o.s.price / 2 : o.s.price) + (o.s.kind === "st" ? o.f * floorCost(o.s.price) : 0);
+const colr = (o) => o.s.kind === "big" ? G : DISTRICTS[o.s.d].c;
+const dname = (o) => o.s.kind === "big" ? "Big Industry" : DISTRICTS[o.s.d].n;
+const acts = (o) => { const c = floorCost(o.s.price), out = [];
+  if (o.pl) return [["Buy back", money(Math.round(o.s.price * .55)), 1]];
+  if (set(o)) { out.push([o.f === 3 ? "Tower" : "+ Floor", money(c), 1]); if (o.f) out.push(["Sell floor", "+" + money(c / 2), 0]); }
+  if (!set(o)) out.push(["Pledge", "+" + money(o.s.price / 2), 0]); return out; };
+const btn = ([a, b, main], st = "") => `<span class="btn${main ? "" : " ghost"}" style="${st}">${a} · <span class="amt">${b}</span></span>`;
+const pips = (o) => o.pl ? `<span class="tag">Pledged</span>` : o.s.kind === "big" ? `<span class="tag g">Big</span>` : `<span class="pips" style="--c:${colr(o)}">${[0, 1, 2].map((k) => `<i class="${k < o.f ? "on" : ""}"></i>`).join("")}<i class="t ${o.f === 4 ? "on" : ""}"></i></span>`;
+// Kevin: GREEDWICH BLACK right up at the top of the card; net worth in the auction font (Oranienbaum)
+const card = (w, sc = 1) => `<div class="card" style="width:${w}px;padding:${12 * sc}px ${20 * sc}px ${16 * sc}px">
+  <div class="row" style="align-items:flex-start"><span class="brand" style="margin-top:${2 * sc}px;font-size:${12 * sc}px">GREEDWICH BLACK</span>${chip(48 * sc)}</div>
+  <div class="emv" style="margin-top:${-14 * sc}px;width:${42 * sc}px;height:${31 * sc}px"></div>
+  <div class="row" style="align-items:flex-end;margin-top:${12 * sc}px"><div><div class="lbl" style="font-size:${9.5 * sc}px;opacity:.8;letter-spacing:.24em">Cash</div><div class="ob" style="font-size:${40 * sc}px;line-height:1;margin-top:${4 * sc}px">${money(CASH)}</div></div>
+    <div style="text-align:right"><div class="lbl" style="font-size:${9.5 * sc}px;opacity:.8;letter-spacing:.24em">Net worth</div><div class="ob amt" style="font-size:${40 * sc}px;line-height:1;margin-top:${4 * sc}px">${money(worth)}</div></div></div>
+  <div class="nm" style="margin-top:${12 * sc}px;font-size:${16 * sc}px">${me.name}</div></div>`;
+
+if (S === "fonts") {
+  const F = [["Mr Dafoe (now)", `<span style="font:400 64px/1 'Mr Dafoe';color:${G};display:inline-block;transform:rotate(-1.5deg)">My Empire</span>`],
+    ["Federo (Capitalism logo)", `<span style="font:400 54px/1 Federo;letter-spacing:.08em;color:${G}">MY EMPIRE</span>`],
+    ["Oranienbaum (auction + For Sale)", `<span style="font:400 64px/1 Oranienbaum;color:${G}">My Empire</span>`],
+    ["Cinzel", `<span style="font:600 50px/1 Cinzel;letter-spacing:.06em;color:${G}">My Empire</span>`],
+    ["Bodoni italic", `<span style="font:italic 600 58px/1 'Bodoni Moda';color:${G}">My Empire</span>`],
+    ["Italiana", `<span style="font:400 60px/1 Italiana;letter-spacing:.06em;color:${G}">MY EMPIRE</span>`],
+    ["Josefin Sans, spaced", `<span style="font:300 46px/1 'Josefin Sans';letter-spacing:.3em;color:${G}">MY EMPIRE</span>`],
+    ["Limelight (deco)", `<span style="font:400 50px/1 Limelight;letter-spacing:.04em;color:${G}">My Empire</span>`],
+    ["Playfair italic", `<span style="font:italic 700 56px/1 'Playfair Display';color:${G}">My Empire</span>`]];
+  R.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,480px);gap:22px;padding:34px;width:max-content">${F.map(([n, html], k) => `<div style="background:rgba(0,0,0,.35);border:1px solid rgba(226,192,127,.3);border-radius:14px;padding:22px 26px;height:190px;display:flex;flex-direction:column;justify-content:space-between"><div class="lbl" style="font-size:11px;opacity:.85">${k + 1}  ${n}</div><div>${html}</div><div class="lbl" style="font-size:10px;opacity:.6">Statement · Bank of Greedwich</div></div>`).join("")}</div>`;
+}
+if (S === "safes") {
+  R.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,520px);gap:22px;padding:34px;width:max-content">${Object.keys(SAFES).map((k) => `<div style="background:rgba(0,0,0,.35);border:1px solid rgba(226,192,127,.3);border-radius:14px;padding:22px 26px;height:220px;display:flex;flex-direction:column;justify-content:space-between"><div class="lbl" style="font-size:11px;opacity:.85">${k}  ${SAFES[k][0]}</div>${lockup(k, 50)}<div></div></div>`).join("")}</div>`;
+}
+const line = (o, style) => {
+  const strip = `<i style="position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:3px;background:${colr(o)}"></i>`;
+  const name = `<div><div style="font:700 15px 'Open Sans'">${o.s.name}</div><div style="font:600 11.5px 'Open Sans';opacity:.6;margin-top:1px">${dname(o)}</div></div>`;
+  const rent = `<div style="font:600 12px 'Open Sans';margin-top:4px">Rent <b class="amt">${money(rentNow(o))}</b></div>`;
+  return { strip, name, rent };
+};
+
+if (S === "tv") {
+  const tot = [["Cash", money(CASH)], ["Property", money(worth - CASH)], ["Net worth", money(worth)]];
+  R.innerHTML = `<div style="width:1600px;height:900px;padding:34px 56px;display:flex;flex-direction:column;gap:22px">${lockup(SAFE, 46)}
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:40px;flex:1;min-height:0">
+      <div class="panel" style="align-self:start"><div style="display:grid;grid-template-columns:8px 1.5fr 130px 110px 110px 1.9fr;gap:18px;padding:12px 18px;border-bottom:1.5px solid rgba(226,192,127,.45)" class="lbl"><span></span><span style="font-size:11px">Property</span><span style="font-size:11px">Floors</span><span style="font-size:11px">Rent</span><span style="font-size:11px">Value</span><span></span></div>
+        ${OWN.map((o) => `<div style="display:grid;grid-template-columns:8px 1.5fr 130px 110px 110px 1.9fr;gap:18px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(226,192,127,.18)${o.pl ? ";opacity:.75" : ""}"><i style="display:block;width:8px;height:34px;border-radius:3px;background:${colr(o)}"></i><div><div style="font:700 17px 'Open Sans'">${o.s.name}</div><div style="font:600 12px 'Open Sans';opacity:.65;margin-top:2px">${dname(o)}</div></div><div>${pips(o)}</div><div class="amt" style="font:700 17px 'Open Sans'">${money(rentNow(o))}</div><div style="font:700 17px 'Open Sans'">${money(value(o))}</div><div style="display:flex;gap:8px;justify-content:flex-end">${acts(o).map((b) => btn(b, "height:38px;font-size:12px")).join("")}</div></div>`).join("")}</div>
+      <div style="display:flex;flex-direction:column;gap:18px">${card(380)}<div style="display:grid;gap:4px">${tot.map(([a, b], k) => `<div class="row" style="padding:9px 2px;border-bottom:1px solid rgba(226,192,127,.25)"><span style="font:${k === 2 ? 800 : 600} 15px 'Open Sans'">${a}</span><b class="${k === 2 ? "ob amt" : "amt"}" style="font-size:${k === 2 ? 34 : 17}px;font-weight:${k === 2 ? 400 : 700}">${b}</b></div>`).join("")}</div>
+        <div style="margin-top:auto;display:grid;gap:12px"><span class="btn" style="height:56px;font-size:15px;letter-spacing:.2em">MAKE A TRADE ⇄</span><span class="btn ghost" style="height:56px;font-size:15px;letter-spacing:.2em">DONE</span></div></div></div></div>`;
+}
+
+if (S === "phone") {
+  document.body.insertAdjacentHTML("afterbegin", `<div class="veil"></div>`);
+  const head = `<div style="padding:4px 2px 2px">${lockup(SAFE, 30, "Bank of Greedwich")}</div>`;
+  const foot = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span class="btn" style="height:48px">Make a trade ⇄</span><span class="btn ghost" style="height:48px">Done</span></div>`;
+  let body = "";
+  if (V === 1) // 1  List: each line has its buttons underneath, full width
+    body = `<div class="panel">${OWN.map((o) => { const L = line(o); return `<div style="position:relative;padding:12px 14px 12px 18px;border-bottom:1px solid rgba(226,192,127,.16)">${L.strip}<div class="row" style="align-items:flex-start">${L.name}<div style="text-align:right">${pips(o)}${L.rent}</div></div><div style="display:grid;grid-template-columns:${acts(o).length > 1 ? "1fr 1fr" : "1fr"};gap:8px;margin-top:10px">${acts(o).map((b) => btn(b, "height:40px;font-size:12px")).join("")}</div></div>`; }).join("")}</div>`;
+  if (V === 2) // 2  Tiles: each property is its own small black tile, colour bar along the top
+    body = `<div style="display:grid;gap:10px">${OWN.map((o) => { const L = line(o); return `<div class="panel" style="border-top:5px solid ${colr(o)};padding:12px 14px"><div class="row" style="align-items:flex-start">${L.name}<div style="text-align:right">${pips(o)}${L.rent}</div></div><div style="display:grid;grid-template-columns:${acts(o).length > 1 ? "1fr 1fr" : "1fr"};gap:8px;margin-top:10px">${acts(o).map((b) => btn(b, "height:40px;font-size:12px")).join("")}</div></div>`; }).join("")}</div>`;
+  if (V === 3) // 3  Tap to open: short rows; tap one and its buttons slide open under it
+    body = `<div class="panel">${OWN.map((o, k) => { const L = line(o), open = k === 0; return `<div style="position:relative;padding:12px 14px 12px 18px;border-bottom:1px solid rgba(226,192,127,.16);${open ? "background:rgba(246,220,156,.07)" : ""}">${L.strip}<div class="row"><div style="font:700 15px 'Open Sans'">${o.s.name}</div><div style="display:flex;align-items:center;gap:12px">${pips(o)}<b class="amt" style="font-size:13px;width:52px;text-align:right">${money(rentNow(o))}</b><span style="color:${G};font-size:14px;transform:rotate(${open ? 90 : 0}deg);display:inline-block">›</span></div></div>${open ? `<div style="font:600 12px 'Open Sans';opacity:.7;margin-top:6px">${dname(o)} · worth ${money(value(o))}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${acts(o).map((b) => btn(b, "height:42px;font-size:12px")).join("")}</div>` : ""}</div>`; }).join("")}</div>`;
+  if (V === 4) { // 4  By district: grouped under coloured district headings, slim buttons on the right
+    const g = {}; OWN.forEach((o) => (g[dname(o)] ||= []).push(o));
+    body = Object.entries(g).map(([d, os]) => `<div><div class="lbl" style="font-size:10.5px;color:${colr(os[0])};margin:4px 2px 8px">${d}</div><div class="panel">${os.map((o) => `<div class="row" style="padding:11px 12px;border-bottom:1px solid rgba(226,192,127,.16)"><div><div style="font:700 14.5px 'Open Sans'">${o.s.name}</div><div style="display:flex;gap:10px;align-items:center;margin-top:5px">${pips(o)}<span style="font:600 11.5px 'Open Sans'">Rent <b class="amt">${money(rentNow(o))}</b></span></div></div><div style="display:grid;gap:6px">${acts(o).map((b) => btn(b, "height:32px;font-size:11px;padding:0 10px")).join("")}</div></div>`).join("")}</div></div>`).join("");
+  }
+  if (V === 5) { // 5  Tabs: Build / Raise cash / Buy back, so you only see the buttons for what you want to do
+    body = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(226,192,127,.35)">${["Build", "Raise cash", "Buy back"].map((t, k) => `<span style="text-align:center;padding:9px 0;border-radius:99px;font:700 12px 'Open Sans';letter-spacing:.06em;${k === 1 ? `background:linear-gradient(#5d5a36,#3b3a22);box-shadow:inset 0 0 0 1.5px ${G};color:#f6dc9c` : "opacity:.75"}">${t}</span>`).join("")}</div>
+      <div class="panel">${OWN.filter((o) => !o.pl).map((o) => { const L = line(o), b = set(o) ? (o.f ? ["Sell floor", "+" + money(floorCost(o.s.price) / 2), 0] : null) : ["Pledge", "+" + money(o.s.price / 2), 0]; return `<div style="position:relative;padding:12px 12px 12px 18px;border-bottom:1px solid rgba(226,192,127,.16)" class="row">${L.strip}${L.name}${b ? btn(b, "height:38px;font-size:12px") : ""}</div>`; }).join("")}</div>`;
+  }
+  R.innerHTML = `<div style="padding:16px 14px 28px;display:grid;gap:14px;max-width:420px">${head}${card(362, .86)}${body}${foot}</div>`;
+}
+await document.fonts.ready; document.body.dataset.ready = 1;
+</script></body></html>

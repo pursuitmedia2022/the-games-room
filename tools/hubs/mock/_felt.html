@@ -1,0 +1,88 @@
+<!doctype html><html lang="en" class="tv"><head><meta charset="utf-8"><meta name="viewport" content="width=1600">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/theme.css" /><link rel="stylesheet" href="/css/app.css" /><link rel="stylesheet" href="/_felt.css" />
+<style>
+@font-face{font-family:Lime;src:url(/_fonts/limelight-latin-400-normal.woff2)}
+@font-face{font-family:Mono;src:url(/_fonts/monoton-latin-400-normal.woff2)}
+@font-face{font-family:Anton;src:url(/_fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Tail;src:url(/_fonts/yellowtail-latin-400-normal.woff2)}
+@font-face{font-family:Unb;src:url(/_fonts/unbounded-latin-900-normal.woff2)}
+html,body{height:900px;overflow:hidden}
+.pc{position:relative;flex:none;background:linear-gradient(160deg,#fffdf6,#efe6d2);border-radius:20px;padding:30px 26px;box-shadow:0 18px 30px rgba(0,0,0,.55),0 2px 0 rgba(255,255,255,.4) inset;transition:.25s;color:#111}
+.pc .idx{position:absolute;font:800 26px/0.9 "Open Sans";text-align:center;width:30px}
+.pc .idx i{display:block;font-style:normal;font-size:22px;margin-top:2px}
+.pc .idx.tl{top:10px;left:6px}.pc .idx.br{bottom:10px;right:6px;transform:rotate(180deg)}
+.pc.red .idx{color:#c8102e}
+.pc .face{position:relative;height:100%;border-radius:12px;overflow:hidden;background:#0d0c0e;border:2px solid #d4b07a;box-shadow:0 0 0 3px #fffdf6,0 0 0 4px rgba(212,176,122,.5)}
+.pc.focus{transform:translateY(-22px) rotate(0deg) scale(1.06)!important;box-shadow:0 0 0 4px #d4b07a,0 0 40px rgba(212,176,122,.55),0 30px 50px rgba(0,0,0,.6)}
+/* hub cards */
+.table{display:flex;justify-content:center;align-items:center;gap:54px;height:740px;padding-top:10px}
+.hubc{width:400px;height:580px}
+.hubc .art{position:absolute;inset:0;background-size:cover;background-position:center}
+.hubc .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,7,8,.05) 30%,rgba(7,7,8,.92) 75%)}
+.hubc .logo{position:absolute;left:0;right:0;top:250px;width:100%}
+.hubc .info{position:absolute;left:20px;right:20px;bottom:18px;color:#f7f3ea;font-family:"Open Sans"}
+.hubc .count{font:700 .74rem/1 "Open Sans";letter-spacing:.2em;text-transform:uppercase;color:#d4b07a;margin:0 0 8px}
+.hubc .desc{font-size:.92rem;line-height:1.4;margin:0;color:rgba(247,243,234,.85)}
+.badge18{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid #d4b07a;border-radius:99px;font-size:.66rem}
+.foot{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:400 .85rem "Open Sans";color:rgba(247,243,234,.6)}
+/* game cards */
+.hlogo{display:block;margin:0 auto;width:440px;margin-top:-6px}
+.rowtitle{font:700 .8rem "Open Sans";letter-spacing:.2em;text-transform:uppercase;color:#d4b07a;margin:0 0 6px 56px;display:flex;gap:18px;align-items:center}
+.rowtitle span{color:rgba(247,243,234,.7);letter-spacing:.04em;text-transform:none;font-weight:400;font-size:.9rem}
+.fan{display:flex;gap:26px;padding:34px 56px 0;overflow:visible}
+.gc{width:262px;height:372px;padding:30px 22px}
+.gc .face{display:flex;flex-direction:column;padding:14px 14px 12px;color:#f7f3ea;font-family:"Open Sans"}
+.gc .eb{font:700 .62rem "Open Sans";letter-spacing:.18em;text-transform:uppercase;color:#d4b07a;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc img{width:100%;aspect-ratio:16/9;display:block}
+.gc .ph{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;line-height:1}
+.gc .bl{font-size:.8rem;line-height:1.4;color:rgba(247,243,234,.8);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gc .ft{margin-top:auto;font-size:.74rem;color:rgba(247,243,234,.65)}
+.gc .soon{display:inline-block;font:700 .58rem "Open Sans";letter-spacing:.14em;text-transform:uppercase;background:#d4b07a;color:#111;padding:3px 7px;border-radius:99px;margin-left:6px}
+.chip{position:absolute;width:86px;height:86px;border-radius:50%;border:8px dashed #fff;box-shadow:0 8px 14px rgba(0,0,0,.5),inset 0 0 0 10px rgba(0,0,0,.15)}
+</style></head><body class="home">
+<header class="topbar"><a class="brand" id="brand"></a><div class="top-actions" id="acts"></div></header>
+<main id="app"></main>
+<script type="module">
+import { wordmark } from "/js/brand.js";
+import { GAMES } from "/js/games/index.js";
+const q = new URLSearchParams(location.search), view = q.get("view") || "home";
+document.documentElement.classList.add("felt-" + (q.get("felt") || "green"));
+document.getElementById("brand").append(wordmark());
+const app = document.getElementById("app");
+document.getElementById("acts").innerHTML = `<button class="icon-btn">⛶</button><button class="icon-btn">🔊</button>` + (view==="home" ? "" : `<button class="icon-btn">✕</button>`);
+const RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const idx = (r, s) => `<span class="idx tl">${r}<i>${s}</i></span><span class="idx br">${r}<i>${s}</i></span>`;
+const tilt = (i, n) => `transform:rotate(${((i - (n-1)/2) * 1.6).toFixed(1)}deg) translateY(${Math.abs(i-(n-1)/2)*4}px)`;
+const CLASSIC = [
+ { kind:"Board game", title:"CHESS", css:"font:400 50px Lime;color:#f2c65e;letter-spacing:.06em", blurb:"Play the computer or a friend. Pick pieces with the remote or your phone.", players:"1 to 2 players" },
+ { kind:"Sea battle", title:"BROADSIDE", css:"font:400 44px Anton;color:#e6f2ff;text-shadow:0 0 18px #2f8cff,0 4px 0 #0b3a7a", blurb:"Hide your fleet on your phone. Call your shots on the big screen.", players:"2 players or teams" },
+ { kind:"Property trading", title:"BACKLOT", css:"font:400 48px Anton;background:linear-gradient(#fff7d6,#d9a640 55%,#b98322 56%,#f2c65e);-webkit-background-clip:text;color:transparent", blurb:"Buy up the studio lot, build sound stages and charge rent.", players:"2 to 6 players" },
+ { kind:"Card game", title:"HOLD'EM", css:"font:400 44px Lime;color:#f7f3ea;text-shadow:0 0 16px #c8102e", blurb:"Texas Hold'em poker. Your two cards stay secret on your phone.", players:"2 to 8 players" },
+ { kind:"Card game", title:"BLACKJACK", css:"font:400 40px Anton;color:#8dff7a;text-shadow:0 0 14px #2a7a1a", blurb:"Beat the dealer to 21. Everyone plays at once from their phones.", players:"1 to 8 players" },
+ { kind:"Card game", title:"CRAZY EIGHTS", css:"font:900 26px Unb;color:#ffd23d;text-shadow:3px 3px 0 #c8102e", blurb:"Match the suit or number. Eights are wild.", players:"2 to 6 players" },
+ { kind:"Dice game", title:"FIVE DICE", css:"font:400 42px Anton;color:#fff;text-shadow:0 4px 0 #c8102e", blurb:"Roll five dice three times and fill your score card.", players:"1 to 6 players" },
+];
+const DRINK = [
+ { kind:"Card rules", title:"KINGS CUP", css:"font:400 42px Lime;color:#f2c65e;text-shadow:0 0 16px #ffb03d", blurb:"Draw a card, follow its rule. Edit the rules for your crowd.", players:"3+ players" },
+ { kind:"Card guessing", title:"RIDE THE BUS", css:"font:400 38px Anton;color:#ffd23d;text-shadow:3px 3px 0 #c8102e", blurb:"Red or black, higher or lower, in or out, suit. Loser rides the bus.", players:"2 to 8 players" },
+ { kind:"Confessions", title:"<span style='font:400 34px Tail;color:#ff9ccc;text-shadow:0 0 12px #ff4fa3'>Never Have I Ever</span>", css:"", blurb:"Tap 'I have' on your phone. Everyone who has, sips.", players:"3+ players" },
+ { kind:"Group vote", title:"MOST LIKELY TO", css:"font:900 24px Unb;color:#3de3d0", blurb:"Everyone votes on their phone. Most votes takes a sip.", players:"3+ players" },
+ { kind:"Questions", title:"TRUTH OR SIP", css:"font:400 40px Anton;color:#f7f3ea;text-shadow:0 0 16px #ff4fa3", blurb:"Answer honestly or take a sip. Mild, spicy or wild decks.", players:"2+ players" },
+ { kind:"Trivia", title:"LAST ORDERS", css:"font:400 42px Mono;color:#ffb03d", blurb:"Pub quiz rules: get it wrong, take a sip.", players:"1 to 8 players" },
+];
+if (view === "home") {
+  const H = (k, logo, suit, red, count, desc, i, focus) => `<div class="pc hubc ${red?"red":""} ${focus?"focus":""}" style="${tilt(i,3)}">${idx("A", suit)}<div class="face"><div class="art" style="background-image:url(/brand/hubs/art-${k}.svg)"></div><div class="shade"></div><img class="logo" src="/brand/hubs/${logo}.svg"><div class="info"><p class="count">${count}</p><p class="desc">${desc}</p></div></div></div>`;
+  app.innerHTML = `<div class="table">${H("party","party-games","♥",1,"10 games","Quick-fire trivia and game-show fun for friends and family.",0,1)}${H("classic","classic-games","♠",0,"7 games","Chess, cards, dice and board games. Your phone is your private hand.",1)}${H("drinking","drinking-games","♣",0,`6 games <span class="badge18">18+</span>`,"Kings Cup, Ride the Bus and more party drinking games.",2)}</div>
+  <span class="chip" style="left:150px;top:640px;background:#c8102e"></span><span class="chip" style="left:190px;top:690px;background:#1d5fbf;transform:scale(.8)"></span><span class="chip" style="right:150px;top:180px;background:#111;border-color:#d4b07a"></span>
+  <p class="foot">Use ◀ ▶ and OK on your remote · The card flips over as it opens · Phones join with the room code or QR</p>`;
+} else {
+  const suit = { party: ["♥", 1], classic: ["♠", 0], drinking: ["♣", 0] }[view];
+  const items = view === "party" ? GAMES.map(g => ({ kind: g.kind.split(" · ")[0], logo: g.logo, blurb: g.blurb, foot: "Your best: <b>0</b>" }))
+    : (view === "classic" ? CLASSIC : DRINK).map(g => ({ ...g, foot: g.players + '<span class="soon">Soon</span>' }));
+  const n = Math.min(items.length, 6);
+  const cards = items.slice(0, 6).map((g, i) => `<div class="pc gc ${suit[1]?"red":""} ${i===0?"focus":""}" style="${tilt(i,n)}">${idx(RANKS[i], suit[0])}<div class="face"><p class="eb">${g.kind}</p>${g.logo ? `<img src="${g.logo}">` : `<div class="ph"><div style="${g.css}">${g.title}</div></div>`}<p class="bl">${g.blurb}</p><p class="ft">${g.foot}</p></div></div>`).join("");
+  const title = { party: "All 10 games <span>◀ ▶ to deal through the deck</span>", classic: "7 games <span>Your phone holds your cards and hidden boards</span>", drinking: "6 games <span>Sips, not shots. Soft drinks count. Know your limit.</span>" }[view];
+  app.innerHTML = `<img class="hlogo" src="/brand/hubs/${view}-games.svg"><p class="rowtitle">${title}</p><div class="fan">${cards}</div>`;
+}
+</script></body></html>

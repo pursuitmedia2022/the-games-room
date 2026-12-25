@@ -1,0 +1,19 @@
+{
+"lc-deal": "F",
+"lc-card": "C",
+"lc-draw": "B",
+"lc-pow": "C",
+"lc-biff": "D",
+"lc-kaboom": "D",
+"lc-block": "E",
+"lc-boomerang": "F",
+"lc-wild": "D",
+"lc-swap": "D",
+"lc-last": "A",
+"lc-busted": "E",
+"lc-win": "B",
+"bulbs": "A",
+"splat": "C",
+"tower": "C",
+"scandal": "D"
+}

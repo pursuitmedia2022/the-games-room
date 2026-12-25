@@ -1,0 +1,389 @@
+/* Kevin 2026-12-09: no black screens. Every full-screen moment sits on the green felt with a .55 black layer (Kevin 2026-12-10: a shade darker than the intro's .42),
+   the same felt as the first-login Banker intro (css/intro.css). Use var(--felt-bg) for any new full-screen layer. */
+:root { --felt-bg: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), var(--felt-noise, none), radial-gradient(ellipse 90% 80% at 50% 42%, #1d8350 0%, #0f5a36 45%, #05291a 100%) #0b3a24; }
+/* The shared poker-chip kit (Kevin 2026-12-06). Loaded after app.css so it wins.
+   Players: a solid chip in a gold ring that flows into a dark, gold-edged name plate.
+   Answers: A-D chips from a four-colour deck. HUD: gold plaques. Leaderboard: the chip ladder. */
+
+/* ---- player chip + plate ---- */
+/* Kevin 2026-12-06 picked "one capsule": the plate is as tall as the chip and one gold line wraps chip and name together. */
+.who { --ring: var(--gold); position: relative; display: inline-flex; align-items: center; gap: .55em; height: 2.6em; padding: 0 1.15em 0 .22em;
+  border-radius: 99px; background: rgba(0,0,0,.18); color: var(--text); border: 2px solid var(--ring);
+  font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; line-height: 1; transition: border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
+.who .pchip { flex: none; width: 2.15em; height: 2.15em; display: grid; place-items: center; } /* the characters' hats and hair stick out sideways, so the name stands off a little */ .who .pchip + .nm { margin-left: .22em; }
+.who .pchip svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.who .nm { white-space: nowrap; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.who .pts { font-weight: 800; color: var(--gold-2); }
+.who.in { --ring: #f0d9a8; background: rgba(0,0,0,.18); color: var(--text); box-shadow: 0 0 18px rgba(240,217,168,.45); }
+.who.good { --ring: #2fbf7a; background: rgba(0,0,0,.18); color: var(--text); }
+.who.bad { --ring: #e0505f; background: rgba(0,0,0,.18); color: rgba(255,255,255,.6); }
+.who.bad .pchip svg { filter: grayscale(.7) brightness(.8); }
+.who.away { opacity: .45; } .who.away .pchip svg { filter: grayscale(1); }
+.who .mark { display: grid; place-items: center; width: 1.45em; height: 1.45em; margin-left: auto; margin-right: -.6em; border-radius: 50%; font-size: .95em; color: #fff; }
+.who.good .mark { background: #2fbf7a; } .who.bad .mark { background: #e0505f; }
+.who-row { gap: 14px 18px; }
+html.tv .who { font-size: 1.3rem; }
+
+/* ---- answer chips ---- */
+.answer .key, .answer .achip { --k: none; flex: none; width: 2.35em; height: 2.35em; margin: -.38em 0 -.38em -.5em; border-radius: 50%; background: none; box-shadow: none;
+  display: block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); transition: transform .12s ease; }
+.answer .key svg { width: 100%; height: 100%; display: block; }
+.answer { border-radius: 99px; border: 2px solid rgba(212,176,122,.75); background: rgba(14,14,16,.5); }
+.answer:not(:disabled):hover, .answer:focus-visible { border-color: var(--gold); background: #18181c; }
+html.tv .answer .key { font-size: 1.25rem; }
+
+/* ---- HUD plaques: label on top, value below, always gold-edged ---- */
+.pill { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 5.2em; padding: 5px 14px 6px;
+  border-radius: 10px; background: #0e0e10; border: 1px solid rgba(212,176,122,.55); line-height: 1.1; }
+.pill small { font-size: .62rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.pill b { font-size: 1.05rem; font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill.hot { border-color: var(--gold); box-shadow: 0 0 14px rgba(212,176,122,.4); }
+html.tv .pill b { font-size: 1.3rem; } html.tv .pill small { font-size: .7rem; }
+
+/* ---- the chip ladder (in-game leaderboard) ---- */
+.rung .rk { display: none; }
+.rung .who { flex: 1; min-width: 0; font-size: 1.05rem; background: rgba(14,14,16,.5); color: var(--text); }
+.rung .sc { position: absolute; right: 1.1em; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--gold-2); }
+.rung .who { padding-right: 4.5em; }
+.rung.first .who { background: linear-gradient(90deg, #e2c07f, #b8904f); color: #111; border-color: #f0d9a8; }
+.rung.first .sc { color: #111; }
+.rung.good .who { --ring: #2fbf7a; } .rung.bad .who { --ring: #e0505f; }
+.ladder-rungs::before { display: none; }
+.ladder { padding-left: 22px; }
+@media (max-width: 900px) { .rung .who { font-size: .8rem; padding-right: 3.6em; } .rung .sc { font-size: .9rem; } }
+
+/* ---- end-of-game standings and high score tables: chip-ladder rows ---- */
+.scoreboard { border-collapse: separate; border-spacing: 0 8px; }
+.scoreboard td { border-bottom: 0; padding: 4px 6px; }
+.hiscores { border-collapse: collapse; border-spacing: 0; }
+.hiscores td { border-bottom: 1px solid rgba(255,255,255,.07); padding: 8px 6px; }
+.hiscores td.rank { color: var(--gold); font-weight: 800; }
+.hiscores tr.me td { color: var(--gold-2); }
+
+/* ---- phones: answer buttons carry the same chips ---- */
+.pk-tile { background: rgba(14,14,16,.5); color: var(--text); border: 2px solid rgba(212,176,122,.75); box-shadow: 0 6px 0 #050506; align-items: center; justify-content: center; text-align: center; }
+.pk-tile .k { width: 64px; height: 64px; border-radius: 50%; background: none; filter: drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
+.pk-tile .k svg { width: 100%; height: 100%; display: block; }
+.pk-tiles.many .pk-tile { flex-direction: row; justify-content: flex-start; text-align: left; } .pk-tiles.many .pk-tile .k { width: 44px; height: 44px; }
+.pk-tile:active { box-shadow: 0 1px 0 #050506; }
+.me-chip { background: #0e0e10 !important; box-shadow: 0 0 0 2px var(--gold); }
+.me-chip .pchip, .pulse .pchip { width: 100%; height: 100%; display: grid; place-items: center; }
+.me-chip .pchip svg, .pulse .pchip svg { width: 92%; height: 92%; display: block; }
+
+/* Every phone sits on the felt now, trivia included (one phone look). */
+body.phone { background: radial-gradient(ellipse 120% 80% at 50% 35%, #17663f, #0b3b25 60%, #062417) fixed; background-color: #0b3a24; }
+body.phone .phone-top { border-bottom-color: rgba(255,255,255,.12); }
+
+/* ---- the table rail (lib/rail.js, Kevin 2026-12-06, Motive's style): one gold line curving down into the bottom corners;
+   round/score left, the subject printed on the felt in the middle, the timer ring right, all in the same gold lettering ---- */
+:root { --rail-font: 700 clamp(15px, 1.36vw, 26px)/1 "Open Sans", Arial, sans-serif; --rail-h: clamp(130px, 21vh, 240px); }
+.grail { position: fixed; left: 0; right: 0; bottom: 0; height: var(--rail-h); z-index: 30; pointer-events: none; }
+.grail-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grail-l, .grail-m, .grail-r { position: absolute; bottom: 28%; display: flex; align-items: center; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.grail-l { left: 7.5vw; gap: 2.4em; }
+.grail-m { left: 0; right: 0; justify-content: center; gap: .7em; }
+.grail-icon { margin: -.3em 0; }
+.grail-icon svg { width: 1.6em; height: 1.6em; display: block; }
+.grail-r { right: 7.5vw; gap: .8em; opacity: 0; transition: opacity .3s; }
+.grail-r.on { opacity: 1; }
+/* Kevin 2026-12-08: the timer is a short gold line that shrinks, to the left of the seconds (was a ring round them). */
+.grail-bar { position: relative; width: 3.6em; height: 3px; border-radius: 2px; background: rgba(226,192,127,.22); overflow: hidden; }
+.grail-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 2px; background: #e2c07f; transition: width .2s linear; }
+.grail-r b { min-width: 1.4em; text-align: right; letter-spacing: 0; font-weight: 700; }
+.grail-r.low .grail-bar i { background: #f08a7a; } .grail-r.low b { color: #f08a7a; }
+.grail .hud { flex-wrap: nowrap; gap: 2.4em; }
+.grail .pill { letter-spacing: inherit; display: inline-flex; flex-direction: row; align-items: baseline; gap: .7em; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; font: inherit; }
+.grail .pill small, .grail .pill b, html.tv .grail .pill small, html.tv .grail .pill b { font: inherit; letter-spacing: inherit; text-transform: uppercase; color: #e2c07f; }
+.grail .pill.hot b { text-shadow: 0 0 12px rgba(240,217,168,.7); }
+body.has-rail main { padding-bottom: calc(var(--rail-h) * .72); }
+body.has-rail .hdr-badge { display: none; }
+body.has-rail.hdr-badged main .meta .cat-badge { display: none; }
+body.has-rail main .timer { display: none; }
+body.has-rail .ladder { bottom: calc(var(--rail-h) * .7); }
+body.globby .grail, body:not(.ingame) .grail { display: none; }
+/* the question line and the leaderboard heading use the rail's lettering */
+body.has-rail main .meta, body.has-rail .ladder::before { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+/* card and casino tables are taller, so their rail is a slimmer strip along the very bottom */
+body.tablegame { --rail-h: clamp(100px, 13vh, 150px); }
+body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bottom: 22%; }
+/* Kevin 2026-12-06: with the round/score on the rail, the leaderboard sits vertically centred on the right */
+@media (min-width: 901px) { body.has-rail .ladder { justify-content: center; } }
+
+/* Kevin 2026-12-08: "LEADERS" down the right edge as capsule badges again (chip + name + score in one gold-edged capsule),
+   an even gap all round the chip and more height top and bottom; the leader's badge is gold. Narrow screens keep the row
+   along the bottom. */
+.rung .nchip { display: none; }
+@media (min-width: 901px) {
+  body.has-rail .ladder, html.tv body.has-rail .ladder { width: clamp(220px, 14vw, 300px); right: 4vw; padding: 0; align-items: stretch; }
+  body.has-rail .ladder::before { content: "Leaders"; margin: 0 0 18px; }
+  body.has-rail .ladder-rungs { gap: 14px; }
+  body.has-rail .rung { display: flex; align-items: center; position: relative; }
+  body.has-rail .rung .who, html.tv body.has-rail .rung .who { flex: 1; min-width: 0; font-size: clamp(14px, 1vw, 20px); height: 3em; padding: 0 4em 0 .42em; gap: .6em; }
+  body.has-rail .rung .who .pchip { width: 2.16em; height: 2.16em; }
+  body.has-rail .rung .sc, html.tv body.has-rail .rung .sc { position: absolute; right: 1.2em; top: 50%; transform: translateY(-50%); min-width: 0;
+    font: 700 clamp(15px, 1.1vw, 22px) "Open Sans", sans-serif; letter-spacing: 0; color: var(--gold-2); }
+  body.has-rail .rung.first .sc { color: #111; }
+}
+/* Kevin 2026-12-06: who has answered = the players' named chips sitting ON the rail line, dim until they answer */
+.who .nchip { display: none; }
+.grail-who { position: absolute; left: 0; right: 0; top: calc(32% - clamp(44px, 3.4vw, 64px)); display: flex; justify-content: center; }
+.grail-who .who-row { display: flex; gap: clamp(14px, 1.4vw, 26px); margin: 0; }
+.grail-who .who { all: unset; position: relative; display: block; transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .3s, filter .3s; opacity: .55; }
+.grail-who .who > :not(.nchip) { display: none; }
+.grail-who .who .nchip { display: block; width: clamp(60px, 4.6vw, 88px); height: clamp(60px, 4.6vw, 88px); filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+.grail-who .who .nchip svg { width: 100%; height: 100%; display: block; }
+.grail-who .who:nth-child(3n+1) { transform: rotate(-7deg); } .grail-who .who:nth-child(3n+2) { transform: rotate(5deg); } .grail-who .who:nth-child(3n) { transform: rotate(-3deg); }
+.grail-who .who.in, .grail-who .who.good, .grail-who .who.bad { opacity: 1; translate: 0 -10px; }
+.grail-who .who.in .nchip { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(240,217,168,.8)); }
+.grail-who .who.good .nchip { filter: drop-shadow(0 0 12px #2fbf7a); } .grail-who .who.bad .nchip { filter: drop-shadow(0 0 12px #e0505f); }
+
+/* ---- gold-bar buttons (lib/marquee.js, Kevin 2026-12-06): smoked see-through gold bar, cream word, slow shine ---- */
+.mq, .lobby-start.mq { position: relative; overflow: hidden; isolation: isolate; border: 2px solid #d4b07a !important; border-radius: 99px;
+  background: linear-gradient(180deg, rgba(246,226,170,.42) 0%, rgba(201,160,88,.30) 46%, rgba(160,120,52,.30) 54%, rgba(226,192,127,.38) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,244,210,.5), inset 0 -1px 0 rgba(0,0,0,.25) !important; color: #fff1d0 !important; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; }
+.mq > i { display: none; }
+.mq::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,246,220,.55) 48%, rgba(255,246,220,0) 60%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0; animation: mqshine 3.6s ease-in-out infinite; }
+@keyframes mqshine { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -40% 0; } }
+.mq:not(:disabled):hover { transform: scale(1.04); filter: brightness(1.12); }
+/* the first button is focused automatically, so focus only brightens it: a scaled-up button hung over its column (Kevin) */
+.mq:focus-visible { outline: none; filter: brightness(1.12); }
+.mq:disabled { opacity: .4; } .mq:disabled::after { animation: none; }
+.btn-row:has(.mq) { gap: 10px 26px; align-items: center; }
+/* Kevin 2026-12-06: a saved single-player game shows RESUME on the gold bar, with this round restart icon beside it */
+.lobby-restart { font: var(--rail-font); width: 2.95em; height: 2.95em; flex: none; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer;
+  border: 2px solid rgba(212,176,122,.75); background: rgba(0,0,0,.22); color: #e2c07f; transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.lobby-restart svg { width: 46%; height: 46%; display: block; }
+.lobby-restart:hover, .lobby-restart:focus-visible { outline: none; transform: scale(1.08) rotate(-25deg); background: rgba(226,192,127,.14); box-shadow: 0 0 26px rgba(226,192,127,.4); color: #fff1d0; }
+.lobby-restart:disabled { opacity: .4; }
+.btn-row:has(.lobby-restart) { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+/* reveal on the rail (Kevin 2026-12-06): the players' chips stay on the rail with a tick or cross on the top corner, the
+   Leaders column updates, and the Next button sits at the right end of the rail where the timer was */
+.grail-who .who .mark { position: absolute; bottom: 14%; right: -14%; width: 38%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; font: 800 clamp(13px,1.1vw,20px)/1 "Open Sans", system-ui, sans-serif; border: 2px solid #fff1d0; box-shadow: 0 2px 6px rgba(0,0,0,.5); animation: mkpop .35s both; }
+.grail-who .who { position: relative; }
+.grail-who .who.good .mark { background: #23a565; } .grail-who .who.bad .mark { background: #d23c4c; }
+@keyframes mkpop { from { transform: scale(0); } 70% { transform: scale(1.2); } }
+body.has-rail main .round-line.on-rail { background: none; border: 0; padding: 0; }
+body.has-rail main .round-line.on-rail .verdict { margin: 0; font: var(--rail-font); letter-spacing: .32em; }
+body.has-rail main .round-line.on-rail .verdict-row { display: none; }
+.grail-next { pointer-events: auto; z-index: 2; position: absolute; right: 7.5vw; bottom: 28%; transform: translateY(40%); }
+body.tablegame .grail-next { bottom: 22%; }
+.grail-next .btn-row { margin: 0; } .grail-next .btn-row .btn { white-space: nowrap; }
+/* Kevin 2026-12-07: Next / Final scores on the rail = the lobby Start gold bar (rail lettering, same height, width from its words). */
+.grail-next .btn-row .btn.mq { font: var(--rail-font); letter-spacing: .32em; padding: .9em 2.2em; }
+body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
+body.has-rail .rung .sc { letter-spacing: .08em; }
+body.has-rail main .round-line { margin-bottom: 4px; }
+/* Kevin 2026-12-06: games with their own table rail (Broadside, Motive, Wordsmith, The Inside Job) show ONE rail line, not two */
+/* Kevin 2026-12-06: games with their own rail keep THEIR line (the deeper curve); the shared rail is hidden there */
+body:has(.c3-rail) .grail { display: none; }
+/* ---- phone menu (play.js openMenu) and the TV's pause veil (party.js setPaused), Kevin 2026-12-06 ---- */
+.me-chip.menu-btn { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: none !important; box-shadow: none !important; border: 0 !important; outline: 0; color: #e2c07f; max-width: none; } /* Kevin: just the hamburger icon */
+.me-chip.menu-btn svg { width: 30px; height: 30px; }
+.menu-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; animation: mfade .2s both; }
+@keyframes mfade { from { opacity: 0; } }
+.menu-card { width: min(520px, 100%); background: #0b2a1c; border-top: 2px solid #d4b07a; border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 14px; animation: mup .25s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes mup { from { transform: translateY(100%); } }
+.menu-me { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(212,176,122,.25); }
+.menu-me .pchip { width: 56px; height: 56px; display: block; } .menu-me .pchip svg { width: 100%; height: 100%; display: block; }
+.menu-me b { display: block; font-size: 1.25rem; color: #f3ead6; } .menu-me small { font: 700 .75rem "Open Sans"; letter-spacing: .24em; text-transform: uppercase; color: #d4b07a; }
+.menu-list { display: grid; gap: 10px; }
+.menu-item { display: grid; gap: 3px; text-align: left; padding: 15px 18px; border-radius: 14px; border: 1.5px solid rgba(212,176,122,.45); background: rgba(0,0,0,.18); color: #f3ead6; font: 700 1.05rem "Open Sans", sans-serif; }
+.menu-item small { font-weight: 600; font-size: .8rem; color: rgba(243,234,214,.6); }
+.menu-item:active { background: rgba(212,176,122,.15); }
+.menu-card > .btn { justify-self: stretch; }
+body.tv-paused #pad::before { content: "Game paused"; display: block; text-align: center; padding: 10px; margin-bottom: 8px; font: 700 .85rem "Open Sans"; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; border-bottom: 1px solid rgba(212,176,122,.4); }
+.pause-veil { position: fixed; inset: 0; z-index: 500; background: var(--felt-bg); display: grid; place-items: center; animation: mfade .25s both; }
+.pv-in { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.pv-dice { width: clamp(67px, 6.4vw, 120px); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: pvTumble 3.2s ease-in-out infinite; }
+@keyframes pvTumble { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-8px); } }
+.pv-head { display: flex; align-items: center; gap: clamp(18px, 2vw, 36px); }
+.pv-rule { width: clamp(60px, 9vw, 180px); height: 2px; background: linear-gradient(90deg, transparent, #e2c07f); }
+.pv-rule:last-child { background: linear-gradient(270deg, transparent, #e2c07f); }
+.pv-lbl { font: 800 clamp(38px, 5.1vw, 93px)/1 "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; margin-right: -.3em;
+  background: linear-gradient(135deg, #f7e3a8, #d4b07a 40%, #a8822f 60%, #f2d58e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+.pv-in p { margin: 0; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: rgba(243,234,214,.8); }
+.pv-in .btn { margin-top: 10px; }
+.pv-corner { position: absolute; width: clamp(48px, 5vw, 90px); height: clamp(48px, 5vw, 90px); border: 0 solid #d4b07a; opacity: .85; }
+.pv-corner.tl { top: 26px; left: 26px; border-top-width: 2px; border-left-width: 2px; }
+.pv-corner.tr { top: 26px; right: 26px; border-top-width: 2px; border-right-width: 2px; }
+.pv-corner.bl { bottom: 26px; left: 26px; border-bottom-width: 2px; border-left-width: 2px; }
+.pv-corner.br { bottom: 26px; right: 26px; border-bottom-width: 2px; border-right-width: 2px; }
+.pv-print { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; font: 800 clamp(14px, 1.3vw, 24px) "Open Sans", sans-serif; letter-spacing: .6em; text-transform: uppercase; color: rgba(226,192,127,.22); }
+
+/* ---- the Cashier end page (Kevin 2026-12-06) ---- */
+body:has(.cashier) .grail, body:has(.cashier) .ladder { display: none !important; }
+body:has(.cashier) main { max-width: none; padding-bottom: 24px; }
+.cashier { --k: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(34px * var(--k)); padding: clamp(16px, 4vh, 48px) 0 10px; color: #f0d9a8; text-align: center; }
+.cashier .cs-head { display: grid; justify-items: center; gap: 22px; width: 100%; }
+.cs-word { display: flex; gap: .62em; font: 300 clamp(2.6rem, 4.6vw, 5.6rem)/1 "Open Sans", sans-serif; }
+.cs-word span { display: block; background: linear-gradient(180deg, #f6e3b2 0%, #d9b46e 48%, #a37d36 52%, #e2c07f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: cs-letter .5s calc(.1s + var(--i) * .07s) both; }
+@keyframes cs-letter { from { opacity: 0; filter: blur(6px); } }
+.cs-rule { width: min(1240px, 70vw); height: 1px; background: linear-gradient(90deg, transparent, rgba(212,176,122,.7) 15%, rgba(212,176,122,.7) 85%, transparent); animation: cs-up .6s .6s both; }
+@keyframes cs-up { from { opacity: 0; transform: translateY(14px); } }
+.cs-mid { display: flex; align-items: flex-end; justify-content: center; gap: calc(80px * var(--k)); width: 100%; }
+.cs-row { position: relative; display: flex; gap: calc(70px * var(--k)); align-items: flex-end; }
+.cs-tw { display: grid; justify-items: center; gap: calc(40px * var(--k)); animation: cs-up .6s var(--o) both; }
+.cs-glass { position: relative; width: calc(270px * var(--k)); height: calc(330px * var(--k)); display: grid; place-items: end center; padding-bottom: calc(34px * var(--k)); box-sizing: border-box; }
+.cs-tw.lit .cs-glass { width: calc(340px * var(--k)); height: calc(420px * var(--k)); padding-bottom: calc(190px * var(--k)); }
+.cs-glass::after { content: ""; position: absolute; left: calc(-40px * var(--k)); right: calc(-40px * var(--k)); bottom: 0; height: 1px; background: rgba(212,176,122,.75); }
+.cs-arch, .cs-bars, .cs-glow { position: absolute; inset: 0; pointer-events: none; }
+.cs-arch svg, .cs-bars svg { width: 100%; height: 100%; display: block; }
+.cs-bars { opacity: .9; }
+.cs-glow { border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: radial-gradient(ellipse 80% 70% at 50% 80%, rgba(255,220,150,.07), transparent 70%); }
+.cs-tw.lit .cs-glow { background: radial-gradient(ellipse 75% 65% at 50% 72%, rgba(255,214,140,.28), rgba(255,214,140,.05) 60%, transparent 75%); animation: cs-on 1.4s .5s both; }
+@keyframes cs-on { 0% { opacity: 0; } 25% { opacity: 1; } 32% { opacity: .2; } 55%, 100% { opacity: 1; } }
+.cs-nchip { position: relative; z-index: 1; display: block; width: calc(120px * var(--k)); height: calc(120px * var(--k)); filter: drop-shadow(0 8px 8px rgba(0,0,0,.55)) saturate(.55) brightness(.72); }
+.cs-nchip svg { width: 100%; height: 100%; display: block; }
+.cs-tw.lit .cs-nchip { width: calc(170px * var(--k)); height: calc(170px * var(--k)); filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+.cs-cap { display: grid; justify-items: center; gap: 10px; font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.cs-cap span, .cs-cap em { font-style: normal; color: #e2c07f; }
+.cs-tw:not(.lit) .cs-cap { opacity: .85; }
+.cs-tw.lit .cs-cap span, .cs-tw.lit .cs-cap em { font-size: 1.3em; }
+.cashier .cs-cap .big-score { font: inherit; margin: 0; color: #e2c07f; }
+.cs-closed { position: absolute; z-index: 2; top: 22%; left: 50%; padding: 7px 16px 6px; border: 1.5px solid rgba(212,176,122,.8); border-radius: 3px; background: #0d1a13;
+  font: 700 calc(.85rem * var(--k)) / 1 "Open Sans"; letter-spacing: .4em; text-transform: uppercase; color: #e2c07f; transform: translateX(-50%) rotate(-4deg); transform-origin: 50% -40px; animation: cs-swing 2.4s 1.4s ease-out both; }
+.cs-closed::before { content: ""; position: absolute; left: 50%; top: -38px; width: 44px; height: 38px; transform: translateX(-50%); border: 1px solid rgba(212,176,122,.6); border-bottom: 0; border-radius: 22px 22px 0 0 / 38px 38px 0 0; }
+@keyframes cs-swing { 0% { transform: translateX(-50%) rotate(14deg); } 30% { transform: translateX(-50%) rotate(-9deg); } 55% { transform: translateX(-50%) rotate(3deg); } 100% { transform: translateX(-50%) rotate(-4deg); } }
+/* the winner's chips, piled on the counter */
+.cs-pile { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; z-index: 2; transform: scale(var(--k)); transform-origin: 0 100%; }
+.cs-st, .cs-loose { position: absolute; transform: translateX(-50%); }
+.cs-loose { transform: translateX(-50%) rotate(var(--r)); }
+.cs-stk { position: relative; filter: drop-shadow(0 6px 5px rgba(0,0,0,.5)); }
+.cs-st.rear .cs-stk { filter: drop-shadow(0 6px 5px rgba(0,0,0,.5)) brightness(.78); }
+.cs-chip { position: absolute; left: 0; display: block; animation: cs-drop .32s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes cs-drop { from { transform: translateY(-46px); opacity: 0; } 60% { opacity: 1; } }
+/* the foot: high score note, name form, buttons */
+.cs-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px 80px; animation: cs-up .6s 3.2s both; }
+.cs-note { display: grid; gap: 8px; text-align: left; }
+.cs-note span { font: 700 .8rem/1 "Open Sans"; letter-spacing: .38em; text-transform: uppercase; color: rgba(212,176,122,.8); }
+.cs-note b { font: 600 1.2rem "Open Sans"; color: #f0d9a8; }
+.cs-note p { margin: 0; color: var(--muted); font-size: .95rem; }
+.cs-btns { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.cs-btns .btn { text-decoration: none; }
+.cs-btns .btn.secondary { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; border-radius: 99px; padding: .9em 2.2em; color: #e2c07f; background: none; box-shadow: inset 0 0 0 2px rgba(212,176,122,.6); border: 0; }
+.cs-foot .name-form { text-align: left; }
+.cs-foot .name-form .meta { margin-bottom: 8px; }
+/* solo: the high score board to the right of the window, printed on the felt */
+.cs-side { align-self: center; width: min(30vw, 460px); text-align: left; }
+.cs-side .cs-lbl { font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; margin-bottom: 14px; }
+.cs-side table { width: 100%; }
+.cs-side .explain { color: var(--muted); }
+.cashier .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) {
+  .cs-mid { flex-direction: column; align-items: center; }
+  .cs-side { width: 92vw; }
+  .cs-foot { gap: 18px; }
+  .cs-note { text-align: center; }
+}
+.cs-side .mode { display: none; }
+.cs-side table { border-collapse: collapse; }
+.cs-side td { padding: 7px 6px; border-bottom: 1px solid rgba(212,176,122,.16); color: #f0d9a8; font-weight: 600; }
+.cs-side td.rank, .cs-side td:last-child { color: #e2c07f; font-weight: 800; }
+.cs-side tr.me td { color: #fff6dc; background: rgba(212,176,122,.12); }
+.cs-foot .name-form .meta { font: 700 .8rem/1 "Open Sans"; letter-spacing: .38em; text-transform: uppercase; color: rgba(212,176,122,.85); margin-bottom: 10px; }
+.cs-foot .name-row { display: flex; gap: 12px; }
+.cs-foot .name-input { width: 220px; padding: .8em 1.2em; border-radius: 99px; border: 1.5px solid rgba(212,176,122,.6); background: rgba(0,0,0,.18); color: #f0d9a8; font: 600 1.05rem "Open Sans"; }
+.cs-foot .name-form .btn { padding: .8em 1.6em; font-size: .95rem; }
+.cs-foot .new-best { color: #e2c07f; font-weight: 700; margin: 0; }
+.cs-word { font-size: clamp(2.4rem, min(4.6vw, 8.5vh), 5.6rem); }
+.cashier { padding-top: clamp(10px, 3.5vh, 48px); gap: clamp(14px, 3.2vh, 34px); }
+.cs-side td { padding: clamp(3px, .6vh, 7px) 6px; }
+.cs-side .cs-lbl { margin-bottom: clamp(6px, 1.2vh, 14px); }
+
+/* ---- subject badge: ONE capsule (Kevin 2026-12-06, concept B, a touch darker): gold line round chip + name, chip inside the line ---- */
+.cat-badge { height: 2.6em; padding: 0 1.2em 0 .22em; gap: .6em; border: 2px solid #d4b07a; background: rgba(0,0,0,.34); }
+.cat-badge svg { width: 2.2em; height: 2.2em; margin-left: 0; }
+.curtain .show .cat-badge { font-size: clamp(1rem, 1.6vw, 1.5rem); padding-right: 1.4em; box-shadow: none; background: rgba(0,0,0,.34); }
+
+/* Next beside the answer note (Kevin 2026-12-06) */
+.fb-next { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin-top: 14px; }
+.fb-next .feedback { margin: 0; }
+.fb-next .btn-row { margin: 0 0 0 auto; }
+
+/* Sound Check "Who's That?" (Kevin 2026-12-06): capped to 2/3 of a big screen; the clues are three fact cards side by side */
+@media (min-width: 901px) { .panel.sc-who { max-width: 66vw; margin-left: auto; margin-right: auto; } }
+.clue-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 10px 0 26px; }
+.clue-cards li.clue-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px 18px 16px; border: 1.5px solid rgba(212,176,122,.6); border-left-width: 1.5px; border-radius: 14px; background: rgba(0,0,0,.18); }
+.clue-card .clue-no { font: 700 .78rem/1 "Open Sans"; letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
+.clue-card p { margin: 0; font-size: clamp(1rem, 1.15vw, 1.3rem); line-height: 1.4; color: #f0e8d6; }
+.clue-card.down { border-style: dashed; border-color: rgba(212,176,122,.3); background: none; }
+.clue-card.down p { display: grid; place-items: center; flex: 1; font: 300 1.6rem/1 "Open Sans"; color: rgba(212,176,122,.35); }
+.clue-card.up { animation: clue-flip .5s cubic-bezier(.3,1.3,.5,1) both; }
+@keyframes clue-flip { from { transform: rotateY(90deg); opacity: .3; } }
+@media (max-width: 700px) { .clue-cards { grid-template-columns: 1fr; } .clue-cards li.clue-card { min-height: 0; } .clue-card.down p { font-size: 1.4rem; } }
+.panel.sc-who .sc-worth { margin-bottom: 30px; }
+/* Kevin 2026-12-06: Cashier on the left two-thirds, high scores a narrow column against the right wall */
+@media (min-width: 761px) {
+  body:has(.cashier.has-side) main { max-width: none; padding-left: 0; padding-right: 0; }
+  .cashier.has-side { display: grid; grid-template-columns: 66.6vw minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: start; justify-items: center; row-gap: calc(34px * var(--k)); column-gap: 0; }
+  .cashier.has-side > .cs-head, .cashier.has-side > .cs-mid, .cashier.has-side > .cs-foot { grid-column: 1; }
+  .cashier.has-side .cs-rule { width: 54vw; }
+  .cashier.has-side > .cs-side { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: end; width: min(24vw, 380px); margin-right: 3.5vw; padding-left: 28px; border-left: 1px solid rgba(212,176,122,.35); }
+  .cashier.has-side .cs-side td { font-size: .95rem; }
+}
+/* Kevin 2026-12-06: the end-page buttons sit in one row; Play again is a round replay icon */
+.cs-btns .btn.cs-again { width: 72px; height: 72px; min-width: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.cs-btns .btn.cs-again svg { width: 30px; height: 30px; display: block; }
+.cs-btns { flex-wrap: nowrap; align-items: center; }
+@media (min-width: 761px) {
+  .cs-foot { flex-wrap: nowrap; gap: 36px; }
+  .cs-foot .name-form { display: flex; align-items: center; gap: 14px; }
+  .cs-foot .name-form .meta { margin: 0; max-width: 11em; line-height: 1.5; }
+  .cs-foot .name-input { width: 170px; }
+}
+.cashier .cs-foot { margin-top: clamp(16px, 4vh, 48px); }
+
+/* ---- The answer reveal (lib/reveal.js, Kevin 2026-12-06): the question + answers make way for the answer and
+   "Did you know?" facts in the same spot, same fonts and sizes as the question page; the picture stays put. ---- */
+.rv-on > :not(.q-art):not(.rv):not(.q-side) { display: none !important; }
+.rv-src.rv-shown .round-line, .rv-src.rv-shown > .explain { display: none !important; }
+.rv { min-width: 0; }
+.has-art > .rv { grid-column: 2; }
+.rv .rv-head { min-height: 1em; color: #e2c07f; }
+.rv .rv-how { margin-top: 12px; }
+.rv .rv-ok { display: inline-flex; align-items: center; gap: .55em; }
+.rv .rv-ok.good { color: #7fe0ad; } .rv .rv-ok.bad { color: #f19aa8; }
+.rv .rv-ok b { color: #e2c07f; font-weight: 700; margin-left: .2em; }
+.rv .rv-mark { width: 1.25em; height: 1.25em; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+.rv .rv-mark.good { background: #1f9a5c; } .rv .rv-mark.bad { background: #c23a48; }
+.rv .rv-mark svg { width: .9em; height: .9em; }
+.rv .rv-a { margin-bottom: 0; }
+.rv .rv-q { font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: rgba(244,241,234,.6); margin: 8px 0 0; }
+.rv .rv-rule { height: 2px; background: linear-gradient(90deg, rgba(212,176,122,.75), rgba(212,176,122,0)); margin: 40px 0 38px; transform-origin: left; }
+.rv .rv-facts { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; }
+.rv .rv-facts li { display: grid; grid-template-columns: 1.9em 1fr; gap: .8em; font-weight: 600; font-size: 1.12rem; line-height: 1.5; color: #f4f1ea; }
+.rv .rv-ico { width: 1.9em; height: 1.9em; display: block; margin-top: -.1em; }
+.rv .rv-ico svg { width: 100%; height: 100%; display: block; }
+/* Party: the players' named chips with a tick or a cross (Kevin 2026-12-08) */
+.rv .rv-who { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 22px; }
+.rv .rv-pc { position: relative; width: 62px; height: 62px; flex: none; animation: rvPop .45s var(--d, .6s) both; }
+.rv .rv-pc > svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.rv .rv-pc.bad > svg { filter: grayscale(.7) brightness(.62) drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.rv .rv-pc > i { position: absolute; right: -8px; bottom: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #0b2016; }
+.rv .rv-pc > i svg { width: 15px; height: 15px; } .rv .rv-pc.good > i { background: #1f9a5c; } .rv .rv-pc.bad > i { background: #c23a48; }
+.rv .rv-who + .rv-q { margin-top: 0; }
+@media (max-width: 700px) { .rv .rv-pc { width: 48px; height: 48px; } }
+.rv .rv-notes { margin-top: 20px; } .rv .rv-notes .explain { margin: 0; }
+.rv > .btn-row { margin-top: 26px; }
+/* Animations always play: the answer rises with a gold shine, the rule draws, the facts deal in one by one. */
+@keyframes rvUp { from { opacity: 0; transform: translateY(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rvPop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.1); } 100% { transform: none; } }
+@keyframes rvRule { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes rvDeal { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: none; } }
+@keyframes rvShine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes rvPic { 0% { transform: none; } 40% { transform: scale(1.06) rotate(-2deg); } 100% { transform: none; } }
+.rv-on > .q-art { animation: rvPic .9s .1s ease-in-out both; }
+.rv .rv-head { animation: rvPop .5s .2s both; transform-origin: left center; }
+.rv .rv-a { animation: rvUp .6s .4s both, rvShine 1.3s 1.1s ease-in-out both; background: linear-gradient(100deg, #f4f1ea 42%, #ffe9a8 50%, #f4f1ea 58%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rv .rv-q { animation: rvUp .5s .7s both; }
+.rv .rv-how { animation: rvUp .5s .55s both; }
+.rv .rv-rule { animation: rvRule .7s 1s both; }
+.rv .rv-dyk { animation: rvUp .5s 1.4s both; }
+.rv .rv-facts li { animation: rvDeal .5s cubic-bezier(.2,.9,.3,1) both; }
+.rv .rv-facts li:nth-child(1) { animation-delay: 1.8s; } .rv .rv-facts li:nth-child(2) { animation-delay: 2.3s; } .rv .rv-facts li:nth-child(3) { animation-delay: 2.8s; }
+.rv .rv-notes { animation: rvUp .5s 1.2s both; }
+.mq:focus-visible:not(:hover) { transform: none; }

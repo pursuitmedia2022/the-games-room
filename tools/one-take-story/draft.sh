@@ -1,0 +1,3 @@
+#!/bin/sh
+# draft.sh <scale> <samples> <out> names...
+s=$1; n=$2; o=$3; shift 3; mkdir -p $o; for x in "$@"; do (/tmp/w/v/bin/python "$(dirname "$0")/scenes.py" $x $s $n $o 2>&1 | grep -E "Error|error|line|Saved|Time" | tail -4) & done; wait
