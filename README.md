@@ -5,7 +5,7 @@ Ten quick trivia and party games in one place, covering general knowledge, histo
 | Game | Type | How it plays |
 | --- | --- | --- |
 | 🎬 Final Reel | Classic | 1 to 8 players. Roll the die, race round the reel and win a piece in every subject. Hold all 7, then answer the Final Reel question to win. |
-| ⚡ One Take | Classic | Rapid-fire, 10 seconds a question. One wrong answer ends your run. Pick a subject or a mixed bag. |
+| 📺 Live at Eight (id `one-take`) | Classic | A live TV quiz where everyone stands on a trapdoor. One wrong answer drops you through the floor. |
 | 🖼️ Picture This | Classic | A picture is hidden under 16 tiles that clear one by one. Answer early. Each tile still covering it is worth 10. |
 | 🕵️ Lie Detector | Classic | Truth or lie? Three lives. Faster right answers score up to 50. |
 | ⚖️ Double Bill | Classic | Two options, one question. Pick left or right before the clock runs out. |
@@ -69,7 +69,7 @@ All content is plain data in `site/js/data/`:
 
 | File | Used by |
 | --- | --- |
-| `questions.js` | One Take, Final Reel, The Ladder, Sound Check round 1. Multiple choice, by subject, with difficulty 1 to 3. |
+| `questions.js` | Live at Eight, Final Reel, The Ladder, Sound Check round 1. Multiple choice, by subject, with difficulty 1 to 3. |
 | `truefalse.js` | Lie Detector |
 | `pictures.js` | Picture This (emoji for now; an entry can use `img` for a real picture) |
 | `music.js` | Sound Check rounds 2 and 3 |

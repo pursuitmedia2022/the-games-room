@@ -4,7 +4,8 @@ export const GAMES = [
   { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.svg", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
     blurb: "Roll the dice, race round the reel and win a piece in every subject.",
     load: () => import("./final-reel.js") },
-  { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "One Take", emoji: "⚡", group: "classic", color: "--game-1",
+  // One Take until Kevin renamed it (2026-12-25). The id stays, because the high scores are kept under it.
+  { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
   { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.svg", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
