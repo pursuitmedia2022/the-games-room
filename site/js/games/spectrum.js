@@ -12,6 +12,7 @@ import { shell, intro, finish, nextOrAuto, scoreHud, confetti } from "../lib/ui.
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P, ladder } from "../lib/party.js";
 import { chipEl, badge } from "../lib/players.js";
 import { fx } from "../lib/fx.js";
+import { themeSong, musicStart } from "../lib/music.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 import { SP_NAMES } from "../lib/spcast.js";
 import { LINES } from "../data/castlines.js";
@@ -35,6 +36,7 @@ export default async function play(root, game) {
   const paintMode = () => modeRow.replaceChildren(...[["players", "Players give clues", "On your phones, 2 or more"], ["house", "Tint gives clues", "Solo or party, 10 clues"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("sp-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
+  themeSong("splash", "spectrum"); // Kevin 2026-12-25 picked Splash! for the opening and Paint Drip Funk under the game
   await intro(ui.body, game, {
     rules: ["The clue giver picks a secret colour from the board and gives a one-word clue. No plain colour names, nothing in the room, no letters or numbers.",
       "Everyone else puts their chip on the square they think it is.",
@@ -43,6 +45,7 @@ export default async function play(root, game) {
     extra: h("div", {}, h("div", { class: "lbl" }, "Who gives the clues?"), modeRow),
   });
   if (!life.alive) return;
+  const music = musicStart("spectrum");
   const players = gamePlayers();
   scoreHud(ui, players);
   ui.body.classList.add("sp-body");
@@ -54,6 +57,7 @@ export default async function play(root, game) {
   const top = players.slice().sort((a, b) => b.score - a.score)[0];
   if (top && top.score > 0) await big("tint", line("tint", isParty(players) ? "win" : "soloWin", { name: top.name }), { eye: "SPECTRUM", ms: 5200 });
   if (!life.alive) return;
+  music();
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }
 
