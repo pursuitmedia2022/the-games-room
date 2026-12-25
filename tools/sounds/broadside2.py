@@ -1,5 +1,5 @@
 # Broadside: Kevin's picks (2026-12-25). Theme C and backing tune C become app files; the mumble goes a second round (his words: "nonsense talk is close, but it needs to be more mumbling").
-# usage: python3 broadside2.py   -> site/audio/n-bsduel, n-bschorus, n-battlestations, site/audio/s/mum-*, project files sounds/listen7/ and takes6.json. Prints the numbers music.js and samples.js need.
+# usage: python3 broadside2.py   -> site/audio/n-bsduel, n-bschorus, n-battlestations, project files sounds/listen7/ and takes6.json. Prints the numbers music.js needs. The mumbles in the game come from mumbles.py.
 import json, sys, numpy as np, os, shutil
 sys.argv = sys.argv[:1]
 from broadside import rd, talk, enc, src, SR, S, THEME, BACK, TALK, CAPS
@@ -25,7 +25,6 @@ if __name__ == "__main__":
     for k, cap in enumerate(CAPS):
         y, at, _ = talk(MUM[cap]); o, oat, _ = talk(TALK["nonsense"][k])
         for v, z, p in (("new", y, at), ("softold", soft(o, 950), oat), ("softnew", soft(y, 750), at)): D[v + "-" + cap] = {"mp3": enc(z[:, None], "96k"), "at": p, "len": round(len(z) / SR, 2)}
-        if k < 2: z = y[:, None] * min(1.6, .95 / abs(y).max()); wr(np.repeat(z, 2, 1), SITE + "s/mum-" + "pn"[k], ("3", "96k"))
         print(cap, "len %.2f" % (len(y) / SR), at)
         if not os.path.exists(S + "full/" + MUM[cap] + ".mp3"): shutil.copyfile(src(MUM[cap]), S + "full/" + MUM[cap] + ".mp3")
     json.dump(D, open(O + "r-talk.json", "w")); json.dump(MUM, open(S + "takes6.json", "w"), indent=1)
