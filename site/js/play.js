@@ -24,6 +24,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { cannonball } from "./phone/cannon.js";
 import { loadProfile } from "./lib/profile.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
@@ -59,6 +60,7 @@ const ctx = {
   clock: (t) => { if (t) nextClocks.push(t); return t; },
   name: () => (me && me.name) || "",
   chip: () => myChip(),
+  color: () => (me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4"),
   icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
 
@@ -260,6 +262,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
+    case "cb": clearTimeout(queued); cannonball(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
     // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.

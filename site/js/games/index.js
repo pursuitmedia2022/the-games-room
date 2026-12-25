@@ -24,7 +24,7 @@ export const GAMES = [
     blurb: "Spot the one answer of four that doesn't belong with the rest.",
     load: () => import("./odd-one-out.js") },
   { id: "close-call", kind: "Closest wins · solo or party", logo: "/brand/games/close-call.svg", name: "Close Call", emoji: "🎯", group: "new", color: "--game-6",
-    blurb: "Nobody knows the exact number, so get closest to score big.",
+    blurb: "Guess the number, get fired out of a cannon and try to land in the pool.",
     load: () => import("./close-call.js") },
   { id: "last-million", kind: "Money quiz · solo or party", logo: "/brand/games/last-million.svg", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
     blurb: "Fill the tank with money. One wrong answer and you're out, so walk while you can.",

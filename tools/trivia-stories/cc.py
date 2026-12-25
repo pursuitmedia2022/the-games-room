@@ -2,8 +2,10 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-PH = name.endswith("p"); W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
-G, N = name[:-1], name[-1]; cos, sin, pi = math.cos, math.sin, math.pi
+PART = name in ("ring", "phone", "hole") or name[:3] in ("can", "tgt"); PH = name.endswith("p") or name == "phone"; W, H = (780, 1688) if PH else (1600, 900)
+if name == "ring": W, H = 2000, 1260
+reset(); P = {}; EXPO = 0; CUT = False; CROP = None
+G, N = ("circus", name) if PART else (name[:-1], name[-1]); cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
 def lathe(prof, m, n=96, loc=(0, 0, 0)):
@@ -114,32 +116,35 @@ if G == "house":
 # ============ 2. The human cannonballs: eight cannons, one very small paddling pool ============
 if G == "circus":
     sky([(0, "#4a1030"), (1, "#1a0618")], .5); red = mat("#d3232f", .85); crm = mat("#fff0d4", .85); saw = mat("#d8a860", .95, noise=.35, nscale=2.2, c2="#ecc684", bump=.5)
-    ground(lambda x, y: -1.2+.03*sin(x*2+y*3), -30, 30, -16, 24, saw, 140, 90)
+    CUT = name == "hole" or name[:3] in ("can", "tgt")     # one piece on its own, see-through round it
+    if not CUT: ground(lambda x, y: -1.2+.03*sin(x*2+y*3), -30, 30, -16, 24, saw, 140, 90)
     def arc(prof, m, cx, cy, a0=-.1, n=80):
         A = [a0+(pi-2*a0)*i/n for i in range(n+1)]; k = len(prof); V = [(cx+r*cos(a), cy+r*sin(a), z) for r, z in prof for a in A]; me = bpy.data.meshes.new("a"); me.from_pydata(V, [], [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(k-1) for i in range(n)]); me.materials.append(m); return link(bpy.data.objects.new("a", me))
-    n = 48; CX, CY, TR, TZ = 0, 6, 19, 7.5                # the big top, striped to a point
-    for i in range(n):
-        a0, a1 = 2*pi*i/n, 2*pi*(i+1)/n; V = []; F = []
-        prof = [(TR, -1.5), (TR, TZ)]+[(TR*(1-t), TZ+12*t**1.25) for t in (.1, .25, .4, .55, .7, .85, .97)]
-        for r, z in prof: V += [(CX+r*cos(a0), CY+r*sin(a0), z), (CX+r*cos(a1), CY+r*sin(a1), z)]
-        for j in range(len(prof)-1): F.append((2*j, 2*j+1, 2*j+3, 2*j+2))
-        if sin((a0+a1)/2) < -.55: F = F[2:]               # leave the front open for the camera
-        me = bpy.data.meshes.new("s"); me.from_pydata(V, [], F); me.materials.append(red if i % 2 else crm); link(bpy.data.objects.new("s", me))
-    bl = mat("#ffdf9a", emit=11); hc = [mat(c, .85) for c in ("#7a4a9a", "#b0508a", "#4a58b0", "#c87a4a", "#3f8a8a")]; q = random.Random(5)
-    for r in range(5):                                    # the crowd, in rows
-        R0, z = 11.4+r*1.35, .4+r*.95; arc([(R0-.75, -1.2), (R0-.75, z-.55), (R0+.75, z-.55)], mat("#7a1c2c" if r % 2 else "#8c2434", .8), CX, CY)
-        m = int(R0*4.2)
-        for i in range(m):
-            a = 2*pi*i/m+q.uniform(-.03, .03)
-            if sin(a) < -.1: continue
-            ball((CX+R0*cos(a), CY+R0*sin(a), z+q.uniform(-.08, .1)), .42, hc[q.randrange(5)], n=12)
-    arc([(9.9, -1.2), (9.9, -.45), (10.5, -.45), (10.5, -1.2)], mat("#1f4fb0", .4, coat=.6), CX, CY-1)
-    [ball((CX+9.85*cos(a), CY-1+9.85*sin(a), -.8), .13, bl, n=10) for a in [i*2*pi/60 for i in range(60)] if sin(a) > -.1]
-    for d in (-1, 1): 
-        for y in (11,): cyl((d*7.8, y, -1.2), (d*7.8, y, 17), .24, mat("#f0c050", .35, .7)); 
-    for k in range(7): a = pi*(.08+.14*k); bulbs((0, 6, 15.5), (17*cos(a), 6+17*sin(a), 7.6), 15, .8, r=.12, e=12)
-    bulbs((-15, 3, 8.2), (0, 3.5, 9.4), 20, 1.0, r=.11); bulbs((0, 3.5, 9.4), (15, 3, 8.2), 20, 1.0, r=.11)
-    light("AREA", (0, -2, 6), (0, 12, 2.5), 900, "#ffd0a0", 14)
+    CX, CY, TR, TZ = 0, 6, 19, 7.5; bl = mat("#ffdf9a", emit=11); q = random.Random(5)
+    if not CUT:
+        n = 48; CX, CY, TR, TZ = 0, 6, 19, 7.5                # the big top, striped to a point
+        for i in range(n):
+            a0, a1 = 2*pi*i/n, 2*pi*(i+1)/n; V = []; F = []
+            prof = [(TR, -1.5), (TR, TZ)]+[(TR*(1-t), TZ+12*t**1.25) for t in (.1, .25, .4, .55, .7, .85, .97)]
+            for r, z in prof: V += [(CX+r*cos(a0), CY+r*sin(a0), z), (CX+r*cos(a1), CY+r*sin(a1), z)]
+            for j in range(len(prof)-1): F.append((2*j, 2*j+1, 2*j+3, 2*j+2))
+            if sin((a0+a1)/2) < -.55: F = F[2:]               # leave the front open for the camera
+            me = bpy.data.meshes.new("s"); me.from_pydata(V, [], F); me.materials.append(red if i % 2 else crm); link(bpy.data.objects.new("s", me))
+        bl = mat("#ffdf9a", emit=11); hc = [mat(c, .85) for c in ("#7a4a9a", "#b0508a", "#4a58b0", "#c87a4a", "#3f8a8a")]; q = random.Random(5)
+        for r in range(5):                                    # the crowd, in rows
+            R0, z = 11.4+r*1.35, .4+r*.95; arc([(R0-.75, -1.2), (R0-.75, z-.55), (R0+.75, z-.55)], mat("#7a1c2c" if r % 2 else "#8c2434", .8), CX, CY)
+            m = int(R0*4.2)
+            for i in range(m):
+                a = 2*pi*i/m+q.uniform(-.03, .03)
+                if sin(a) < -.1: continue
+                ball((CX+R0*cos(a), CY+R0*sin(a), z+q.uniform(-.08, .1)), .42, hc[q.randrange(5)], n=12)
+        arc([(9.9, -1.2), (9.9, -.45), (10.5, -.45), (10.5, -1.2)], mat("#1f4fb0", .4, coat=.6), CX, CY-1)
+        [ball((CX+9.85*cos(a), CY-1+9.85*sin(a), -.8), .13, bl, n=10) for a in [i*2*pi/60 for i in range(60)] if sin(a) > -.1]
+        for d in (-1, 1): 
+            for y in (11,): cyl((d*7.8, y, -1.2), (d*7.8, y, 17), .24, mat("#f0c050", .35, .7)); 
+        for k in range(7): a = pi*(.08+.14*k); bulbs((0, 6, 15.5), (17*cos(a), 6+17*sin(a), 7.6), 15, .8, r=.12, e=12)
+        bulbs((-15, 3, 8.2), (0, 3.5, 9.4), 20, 1.0, r=.11); bulbs((0, 3.5, 9.4), (15, 3, 8.2), 20, 1.0, r=.11)
+        light("AREA", (0, -2, 6), (0, 12, 2.5), 900, "#ffd0a0", 14)
     cc = ["#e0262f", "#1f6fe5", "#18a04a", "#f6b80f", "#8a3fe0", "#f26b12", "#ec3c96", "#0fb5b0"]
     def cannon(x, y, c, s=1):
         m = mat(c, .25, coat=1); sm = mat("#fff4dc", .4)
@@ -150,7 +155,34 @@ if G == "circus":
             w = new(lambda: (torus((0, 0, 0), .5, .09, m, (0, pi/2, 0)), [cyl((0, 0, 0), (0, .48*cos(k*pi/4), .48*sin(k*pi/4)), .04, gold) for k in range(8)], ball((0, 0, 0), .13, gold, n=14))); group(w, (x+d*.92*s, y, -1.2+.58*s)).scale = (s, s, s)
     def tub(x, y, z, r, c="#2f8fe0"):
         lathe([(0, 0), (r, 0), (r*1.06, .3), (r, .62), (r*.86, .62), (r*.84, .3), (0, .3)], mat(c, .3, coat=1), loc=(x, y, z)); [torus((x, y, z+h), r*1.02, .1, mat(k, .3, coat=1)) for h, k in ((.12, "#ffd23f"), (.36, "#ff5a7a"), (.6, "#ffd23f"))]; lathe([(r*.86, .5), (0, .5)], mat("#6fd8ff", .05, coat=1, bump=.5, nscale=4, emit=.25), loc=(x, y, z))
-    if N == "1":
+    PC = ["#e0262f", "#1f6fe5", "#18a04a", "#f6b80f", "#8a3fe0", "#f26b12", "#ec3c96", "#0fb5b0"]   # theme.css --p1 to --p8
+    def rimpts(x, y, z, r): P.update(l=(x-r, y, z), r=(x+r, y, z), f=(x, y-r, z), b=(x, y+r, z))
+    if N[:3] == "can":
+        cannon(0, -.6, PC[int(N[3])], 1); c, k = cos(.16), sin(.16); P.update(l=(-.68, -.6-1.95*k, -.1+1.95*c), r=(.68, -.6-1.95*k, -.1+1.95*c), f=(0, -.6-1.95*k-.68*c, -.1+1.95*c-.68*k), b=(0, -.6-1.95*k+.68*c, -.1+1.95*c+.68*k), base=(0, -.6, -1.2)); CROP = (640, 380, 960, 800)
+    elif N[:3] == "tgt":
+        k = int(N[3]); wt = mat("#6fd8ff", .05, coat=1, bump=.5, nscale=4, emit=.25); y = .2; z = -1.2; CROP = (560, 480, 1040, 800); P["base"] = (0, y, z)
+        if k == 0: tub(0, y, z, 1.3); rimpts(0, y, z+.62, 1.3*.93)
+        elif k == 1:
+            en = mat("#fffaf2", .12, coat=1); o = lathe([(0, .22), (.62, .22), (.86, .5), (.98, 1.05), (1.1, 1.12), (1.1, 1.2), (.96, 1.2), (.9, 1.05), (0, 1.0)], en); w = lathe([(.92, 1.02), (0, 1.02)], wt); [setattr(p, "scale", (1.28, .8, 1)) or setattr(p, "location", (0, y, z)) for p in (o, w)]
+            [ball((q[0], y+q[1], z+.14), .17, gold, (1, 1, 1.1)) for q in ((-.72, -.42), (.72, -.42), (-.72, .42), (.72, .42))]; [cyl((1.24, y+d, z+1.15), (1.24, y+d, z+1.5), .05, gold) and ball((1.24, y+d, z+1.55), .1, gold) for d in (-.18, .18)]; cable([(1.3, y, z+1.1), (1.3, y, z+1.75), (1.12, y, z+1.86), (.96, y, z+1.72)], .07, gold)
+            for _ in range(26): a = q.uniform(0, 6.3); r = q.uniform(.5, .95); ball((1.1*r*cos(a), y+.68*r*sin(a), z+1.06), q.uniform(.08, .17), mat("#ffffff", .3, coat=.6), n=14)
+            P.update(l=(-1.2, y, z+1.2), r=(1.2, y, z+1.2), f=(0, y-.75, z+1.2), b=(0, y+.75, z+1.2))
+        elif k == 2:
+            tin = mat("#d6dee6", .22, .85); lathe([(0, 0), (.46, 0), (.7, 1.0), (.75, 1.02), (.75, 1.08), (.67, 1.08), (.64, .9), (0, .9)], tin, loc=(0, y, z)); lathe([(.572, .42), (.655, .78)], mat("#d3202c", .3, coat=1), loc=(0, y, z)).scale = (1.012, 1.012, 1); [torus((0, y, z+h), r, .03, tin) for h, r in ((.4, .565), (.8, .662))]; lathe([(.66, .92), (0, .92)], wt, loc=(0, y, z)); cable([(.74*cos(a), y-.25-.5*sin(a), z+1.0-.42*sin(a)) for a in [pi*i/16 for i in range(17)]], .028, tin); rimpts(0, y, z+1.08, .7)
+        else:
+            ch = mat("#fffdf8", .1, coat=1); bl2 = mat("#1f4fb0", .2, coat=1); lathe([(0, .02), (.5, .02), (.86, .14), (.9, .17), (.86, .19), (.5, .09), (0, .09)], ch, loc=(0, y, z)); torus((0, y, z+.17), .86, .022, gold); lathe([(0, .1), (.24, .1), (.26, .16), (.45, .36), (.55, .72), (.57, .74), (.53, .74), (.43, .4), (0, .4)], ch, loc=(0, y, z)); torus((0, y, z+.735), .553, .02, gold); torus((0, y, z+.6), .528, .03, bl2); lathe([(.51, .64), (0, .64)], mat("#a85a24", .06, coat=1, emit=.12), loc=(0, y, z)); torus((.63, y, z+.46), .19, .05, ch, (pi/2, 0, 0)); rimpts(0, y, z+.74, .54)
+    elif N == "hole":
+        CROP = (560, 180, 1040, 660); O = (0, 0, 2.6); nk = mat("#0b1236", 1, emit=.8); rr = random.Random(12); npt = 11; pts = []
+        for i in range(npt*2): a = i*pi/npt+rr.uniform(-.07, .07); r = (1.55 if i % 2 == 0 else 1.0)*rr.uniform(.9, 1.12); pts.append((r*cos(a), r*sin(a)*.92))
+        me = bpy.data.meshes.new("h"); me.from_pydata([(x, 0, O[2]+z) for x, z in pts], [], [tuple(range(len(pts)))]); me.materials.append(nk); link(bpy.data.objects.new("h", me)); st = mat("#fff", emit=8)
+        for _ in range(22): a = rr.uniform(0, 6.3); r = rr.uniform(0, .95); ball((r*cos(a), -.03, O[2]+r*sin(a)*.9), rr.choice((.014, .02, .03)), st, n=8)
+        ball((-.45, -.02, O[2]+.42), .2, mat("#fff2c8", emit=3), (1, .1, 1))
+        for i in range(0, npt*2):                         # the torn cloth, curling out towards us
+            p, r2 = pts[i], pts[(i+1) % len(pts)]; m = red if (i//2) % 2 else crm; mx, mz = (p[0]+r2[0])/2, (p[1]+r2[1])/2; L = math.hypot(mx, mz); k = 1+rr.uniform(.45, .75); ps = []
+            V = [(p[0]*1.0, .02, O[2]+p[1]), (r2[0], .02, O[2]+r2[1]), ((p[0]+mx)/2*(1+(k-1)*.6), -.34, O[2]+(p[1]+mz)/2*(1+(k-1)*.6)), ((r2[0]+mx)/2*(1+(k-1)*.6), -.34, O[2]+(r2[1]+mz)/2*(1+(k-1)*.6)), (mx*k, -.3, O[2]+mz*k-.05)]
+            me = bpy.data.meshes.new("f"); me.from_pydata(V, [], [(0, 1, 3, 2), (2, 3, 4)]); me.materials.append(m); o = link(bpy.data.objects.new("f", me)); d = o.modifiers.new("t", "SOLIDIFY"); d.thickness = .035; d = o.modifiers.new("s", "SUBSURF"); d.levels = 2; d.render_levels = 2; [setattr(p_, "use_smooth", True) for p_ in me.polygons]
+    elif N in ("ring", "phone"): pass
+    elif N == "1":
         for i, x in enumerate(XS): cannon(x, -.6, cc[i]); P[f"p{i}"] = (x, -1.0, 1.72)
         P["tag"] = (0, -.6, -1.2)
         for i in range(41): x = -8.6+i*.43; k = i % 10 == 0
@@ -165,9 +197,11 @@ if G == "circus":
         for i in range(41): x = -8.6+i*.43; k = i % 10 == 0; box(x-.03-.02*k, x+.03+.02*k, -2.75-(.35 if k else .15), -2.5, -1.17, -1.1, mat("#d3232f", .8, emit=.3), 0)
         P.update({f"t{i}": (-8.6+i*4.3, -3.4, -1.15) for i in range(5)})
         P["roof"] = (7.0, 10, 9.2)
-    else: cannon(0, -1.5, "#1f6fe5", 2.0); P["p"] = (0, -2.2, 3.45)
+    elif not CUT: cannon(0, -1.5, "#1f6fe5", 2.0); P["p"] = (0, -2.2, 3.45)
     light("SPOT", (-9, -9, 13), (-1.5, 0, -.5), 3800, "#fff0d0", .6, spot=60); light("SPOT", (9, -9, 13), (1.5, 0, -.5), 3800, "#ffe0f0", .6, spot=60); light("AREA", (0, -12, 6), (0, 2, 1), 700, "#ffe8d0", 14, 4); light("AREA", (0, 6, 14), (0, 9, 0), 1500, "#ffc890", 10); light("AREA", (0, 0, 3), (0, 14, 12), 1100, "#ffb890", 12)
-    if PH: camera((0, -15, 3.6), (0, 0, 3.7), 40)
+    if N == "hole": camera((0, -19, 2.6), (0, 0, 2.6), 31.5)
+    elif N == "ring": camera((0, -19, 4.9), (0, 0, 1.95), 25.2)
+    elif PH: camera((0, -15, 3.6), (0, 0, 3.7), 40)
     else: tvcam(4.9, 1.95, 31.5)
 
 # ============ 3. Thin ice: drill where you think the big fish is ============
@@ -258,4 +292,6 @@ if G == "ice":
     if PH: camera((0, -15, 3.0), (0, 0, 3.0), 40)
     elif N == "2": camera((0, -19, 2.6), (0, 0, 1.55), 34)
     else: tvcam(4.9, 1.95, 31.5)
+if CUT: bpy.context.scene.render.film_transparent = True; sky([(0, "#c87850"), (1, "#ffd8b0")], .55)
+if CROP: rs = bpy.context.scene.render; rs.use_border = rs.use_crop_to_border = True; rs.border_min_x, rs.border_max_x = CROP[0]/W, CROP[2]/W; rs.border_min_y, rs.border_max_y = 1-CROP[3]/H, 1-CROP[1]/H
 render(f"{out}/{name}.png", W, H, scale, spp, EXPO, pts=P)
