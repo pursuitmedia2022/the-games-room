@@ -385,6 +385,6 @@ export default async function play(root, game) {
   await nextOrAuto(acts, humans, "See scores", 11000);
   if (!life.alive) return;
   S.off(); document.body.dataset.felt = "mob";
-  music(); themeSong("ratchorus", "menu"); // the chorus once more, then the lounge music
+  music();
   finish(ui.body, game, humans.slice(0, 8), { lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
 }
