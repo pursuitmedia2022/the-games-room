@@ -34,7 +34,8 @@ const other = (a) => (a === "w" ? "b" : "w");
 /* ---------- what both films draw with ---------- */
 function kit(X, stars) {
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
-  const camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
+  /** Look at x, y from nearer, never past the top or the bottom of the picture. */
+  const camera = (x, y, zoom) => { zoom = Math.max(1, zoom); y = clamp(y, H / 2 / zoom, H - H / 2 / zoom); X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
   const shake = (t, much = 16) => { if (t >= 0 && t < 0.45) { const k = much * (1 - t / 0.45); X.translate(sin(t * 95) * k, cos(t * 80) * k); } };
   const shadow = (x, y, w, a = 0.4) => { X.fillStyle = `rgba(12,4,2,${a})`; X.beginPath(); X.ellipse(x, y, w, w * 0.16, 0, 0, 7); X.fill(); };
   /** One of the players. x, y = the middle of the chip, d = how wide it is. */
@@ -44,9 +45,9 @@ function kit(X, stars) {
   /** A piece with its rider standing at x, y. hop: how far off the table it is. */
   const man = (n, x, y, h, { hop = 0, ...o } = {}) => { shadow(x, y - h * 0.02, h * 0.23 * (1 - Math.min(0.5, hop / 500))); put(n, x, y - hop, h, { foot: true, ...o }); };
   /** The hall with the board on its table, in the board's own places. */
-  const hall = () => X.drawImage(PICS.hall, -257.8, 0, 2115.6, 900);
+  const hall = () => { X.drawImage(PICS.hall, -297.8, -40, 2195.6, 980); X.drawImage(PICS.hall, -257.8, 0, 2115.6, 900); }; // the bigger one behind fills the edges when the camera shakes
   /** The room by the fire, close to the table. slide: moved along, for a chase (then only the part without the goose, and its mirror image). */
-  const room = (slide = 0) => { if (!slide) return X.drawImage(PICS.clash, 0, 0, 1600, 900); const p = PICS.clash, k = p.width / 1600, w = 1180, x = -(slide % (w * 2)); for (let d = 0; d < 5; d++) { const l = x + d * w; if (l > W + 300 || l < -w - 300) continue; at(d % 2 ? l + w : l, 0, () => X.drawImage(p, 0, 0, w * k, p.height, 0, 0, w + 1, 900), { sx: d % 2 ? -1 : 1 }); } };
+  const room = (slide = 0) => { X.drawImage(PICS.clash, -50, -40, 1700, 980); if (!slide) return X.drawImage(PICS.clash, 0, 0, 1600, 900); const p = PICS.clash, k = p.width / 1600, w = 1180, x = -(slide % (w * 2)); for (let d = 0; d < 5; d++) { const l = x + d * w; if (l > W + 300 || l < -w - 300) continue; at(d % 2 ? l + w : l, 0, () => X.drawImage(p, 0, 0, w * k, p.height, 0, 0, w + 1, 900), { sx: d % 2 ? -1 : 1 }); } };
   /** A piece on the board, u along the ranks from the red side, v towards you, both in squares. */
   const stand = (n, u, v, o = {}) => { const [x, y] = square(u, v), w = square(u + 0.5, v)[0] - square(u - 0.5, v)[0]; man(n, x, y + w * 0.16, w * TALL[n[1]], { ...o, hop: (o.hop || 0) * w }); };
   const glow = (x, y, r, c = "255,196,110", a = 0.8) => { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.fillRect(x - r, y - r, r * 2, r * 2); };
