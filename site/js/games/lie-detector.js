@@ -74,7 +74,7 @@ export default async function play(root, game) {
 
   /* ---------- one claim: Map(player id -> { value, left }) ---------- */
   async function ask(st) {
-    markSeen("tf", st);
+    markSeen("tf", st); place();
     const text = h("p", { class: "question" }, st.s), btn = (v, label) => h("button", { class: `tm-btn ${v ? "truth" : "lie"}`, type: "button" }, label);
     const btns = remote ? [] : [btn(true, "Truth"), btn(false, "Lie")];
     show("ask", prof(), h("div", { class: "tm-claim" }, kick(st.sub ? subjectName(st.sub) : "The machine says"), text, btns.length ? h("div", { class: "tm-btns" }, btns) : null));
@@ -95,7 +95,7 @@ export default async function play(root, game) {
   }
 
   /* ---------- the game ---------- */
-  hud(); scores(); sfx("on");
+  hud(); scores(); sfx("on"); requestAnimationFrame(() => requestAnimationFrame(place)); // again, now that the scores have given the bottom row its full height
   show("title", prof(), h("div", { class: "tm-claim" }, big("The Truth Machine"), line(solo ? "Three wrong calls and your tank is full." : "Three wrong calls and you’re wearing it.")));
   players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: "Keep your tank empty.", wrong: 0 }));
   await hold(3400); // the curtain is still opening for the first second or so
