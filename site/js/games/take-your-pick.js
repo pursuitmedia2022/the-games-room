@@ -16,6 +16,7 @@ import { PICKS } from "../data/takeyourpick.js";
 import { KINDS, pickEl, rig, artReady, tpSfx } from "../lib/typ.js";
 import { climbTower, field, rain, sue, SLOTS } from "../lib/fest.js";
 import { loop } from "../lib/fx.js";
+import { musicStart, themeSong } from "../lib/music.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000, CLIMB_MS = 10_000, STORM = 4;
 const NEED = [0, 400, 900, 1500, 2200, 3000, 3800, 4600]; // on your own: the points each rung costs
@@ -36,6 +37,7 @@ export default async function play(root, game) {
   lookFelt("fest");
   const loading = artReady();
   const ui = shell(root, game);
+  themeSong("upupup", "takeyourpick");
   await intro(ui.body, game, {
     rules: ["Five kinds of music, with four guitar picks each. 100 is the easiest and 400 is the hardest.",
       "Take turns choosing a pick on your phone. Everybody answers the question.",
@@ -45,6 +47,7 @@ export default async function play(root, game) {
       "Lightning gets the highest climber with a wrong answer. They drop to the bottom, points and all. Top of the tower at the end wins."],
   });
   if (!life.alive) return;
+  musicStart("takeyourpick"); // the Cashier takes over from it at the end
   await loading;
   if (!life.alive) return;
   lookFelt("festday");
