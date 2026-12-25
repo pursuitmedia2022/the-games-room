@@ -1,14 +1,14 @@
 // Final Reel data: the six categories, their board icons, the player pieces and the computer players' names.
 // The pieces are the same simple drawings of famous movie props as Final Reel in The Collection (original art, not official).
 
-/* Six categories, in The Collection's colours. `subjects` are the question banks each one draws from. */
+/* Six categories, in The Collection's order, coloured like the spaces on the board picture. `subjects` are the question banks each one draws from. */
 export const CATS = [
-  { id: "gen", name: "General Knowledge", short: "General", color: "#d4b07a", subjects: ["general", "screen"] },
-  { id: "his", name: "History", short: "History", color: "#c8475b", subjects: ["history"] },
-  { id: "geo", name: "Geography", short: "Geography", color: "#4f9fd8", subjects: ["geography"] },
-  { id: "mus", name: "Music", short: "Music", color: "#9b7be0", subjects: ["music"] },
-  { id: "sci", name: "Science & Nature", short: "Science", color: "#4fb39a", subjects: ["science"] },
-  { id: "spo", name: "Sport", short: "Sport", color: "#e08a4a", subjects: ["sport"] },
+  { id: "gen", name: "General Knowledge", short: "General", color: "#e3b456", subjects: ["general", "screen"] },
+  { id: "his", name: "History", short: "History", color: "#e0364c", subjects: ["history"] },
+  { id: "geo", name: "Geography", short: "Geography", color: "#3a9bea", subjects: ["geography"] },
+  { id: "mus", name: "Music", short: "Music", color: "#9a68f5", subjects: ["music"] },
+  { id: "sci", name: "Science & Nature", short: "Science", color: "#27b98f", subjects: ["science"] },
+  { id: "spo", name: "Sport", short: "Sport", color: "#f07a24", subjects: ["sport"] },
 ];
 
 /* Original simple category icons. catIcon(id, fg, bg) -> SVG markup centred on 0,0, about 56 units across.

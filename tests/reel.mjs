@@ -24,6 +24,7 @@ await page.click('[data-a="rm"][data-i="1"]');
 await page.click('[data-a="opt"][data-k="len"][data-v="quick"]');
 await page.click('[data-a="opt"][data-k="timer"][data-v="0"]');
 await page.click('[data-a="start"]');
+await page.locator(".film-skip").click({ timeout: 8000 }); // the trailer, which plays once
 await page.waitForSelector(".fr-board");
 if (shots) await page.screenshot({ path: `${shots}/reel-board.png` });
 let answered = 0, shotQ = false, shotDir = false;

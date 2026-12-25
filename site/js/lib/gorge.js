@@ -1,20 +1,20 @@
 // Double Bill's gorge (games/double-bill.js, css/doublebill.css): two rope bridges over a river, the temple with the Golden Popcorn, Gerald the
-// crocodile, and the sounds. The pictures are made by tools/double-bill (gorge.py, gerald.js, pack.py). Everything is in stage units, 1600 x 900.
+// crocodile, and the sounds. The pictures are painted ones, fitted together by tools/double-bill/paint.py. Everything is in stage units, 1600 x 900.
 import { h } from "./util.js";
 import { soundSet } from "./fx.js";
 
 const P = "/brand/double-bill/";
 const load = (n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `${P}${n}.webp`; });
 /** Every picture the TV needs, so no bridge falls half drawn. */
-export const gorgeReady = () => Promise.all(["whole", "broken", "midl", "midr", "temple", "sign", "bucket", "kernel", "gerald", "geraldopen"].map(load));
+export const gorgeReady = () => Promise.all(["whole", "brokenl", "brokenr", "midl", "midr", "sign", "bucket", "kernel", "gerald", "geraldopen"].map(load));
 
 /** Where feet go: [x, y, size of a chip]. Eight places on each bridge, front two first, then every other row so faces stay clear. */
-const near = [[376, 705, 96], [529, 705, 96], [514, 520, 65], [617, 520, 65], [458, 602, 78], [581, 602, 78], [553, 453, 56], [642, 453, 56]];
-const wet = [[690, 752, 74], [645, 692, 62], [555, 694, 62], [735, 688, 60], [610, 756, 72], [470, 682, 56], [595, 640, 48], [690, 636, 48]];
+const near = [[255, 745, 98], [450, 745, 98], [320, 642, 82], [468, 642, 82], [418, 552, 66], [522, 552, 66], [492, 474, 54], [572, 474, 54]];
+const wet = [[694, 776, 60], [912, 776, 60], [702, 712, 50], [898, 712, 50], [724, 655, 43], [880, 655, 43], [768, 598, 36], [836, 598, 36]];
 const flip = (l) => l.map(([x, y, s]) => [1600 - x, y, s]);
 export const SPOTS = { l: near, r: flip(near) }, WATER = { l: wet, r: flip(wet) };
-export const START = { l: [291, 930, 124], r: [1309, 930, 124] }, FAR = { l: [638, 350, 34], r: [962, 350, 34] };
-const TOP = [800, 80]; // the golden popcorn, when the temple is close
+export const START = { l: [291, 930, 124], r: [1309, 930, 124] }, FAR = { l: [652, 258, 30], r: [948, 258, 30] };
+const TOP = [800, 50]; // the golden popcorn
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Keyframes for a jump from a to b: up is how high it goes, turn how far it spins. */
@@ -30,19 +30,19 @@ export function hops(a, b, n) {
 
 /** The scene. el goes at the back of the stage. */
 export function gorge() {
-  const temple = h("div", { class: "db-temple" }), half = { l: h("div", { class: "db-broken l" }), r: h("div", { class: "db-broken r" }) }, falling = h("div", { class: "db-falling" });
+  const glow = h("div", { class: "db-glow" }), half = { l: h("div", { class: "db-broken l" }), r: h("div", { class: "db-broken r" }) }, falling = h("div", { class: "db-falling" });
   const water = h("div", { class: "db-layer" }), folk = h("div", { class: "db-layer" }), gerald = h("div", { class: "db-gerald", "aria-hidden": "true" }, h("div", { class: "db-gin" }, h("img", { src: P + "gerald.webp", alt: "" }), h("img", { class: "open", src: P + "geraldopen.webp", alt: "" })), h("i", { class: "db-ring" }));
   water.append(gerald);
-  const whole = h("div", { class: "db-whole" }), el = h("div", { class: "db-world" }, h("div", { class: "db-sky" }), temple, whole, half.l, half.r, falling, folk, water);
+  const whole = h("div", { class: "db-whole" }), el = h("div", { class: "db-world" }, whole, glow, half.l, half.r, falling, folk, water);
   const mouth = [0, 0];
   const g = {
     el, folk, water,
-    /** How close the temple is, from 0 (first crossing) to 1 (the last). */
-    near(t) { temple.style.transform = `scale(${(.5 + .62 * t).toFixed(3)})`; },
+    /** How far everybody has come, from 0 (first crossing) to 1 (the last): the Golden Popcorn shines brighter. */
+    near(t) { glow.style.opacity = t.toFixed(2); glow.style.transform = `scale(${(.6 + .4 * t).toFixed(2)})`; },
     creak(on) { el.classList.toggle("creak", on); },
     /** The middle of one bridge gives way, plank by plank from where it breaks. */
     fall(side) {
-      const N = 11, H = 370 / N; el.classList.add("jolt"); setTimeout(() => el.classList.remove("jolt"), 500);
+      const N = 11, H = 325 / N; el.classList.add("jolt"); setTimeout(() => el.classList.remove("jolt"), 500);
       half[side].classList.add("on"); if (calm()) return;
       falling.className = `db-falling ${side}`;
       falling.replaceChildren(...Array.from({ length: N }, (_, i) => {
@@ -67,9 +67,9 @@ export function gorge() {
         k.animate(f, { duration: 520 + Math.random() * 240, delay: i * 45, fill: "both", easing: "ease-in" }).finished.catch(() => {}).then(() => k.remove());
       }
     },
-    /** Gerald comes up beside the bridge that fell, and his mouth's place is where popcorn should fly. */
-    surface(side) {
-      const x = side === "l" ? 830 : side === "r" ? 770 : 800, y = 762; mouth[0] = x; mouth[1] = y - 66;
+    /** Gerald comes up in the middle of the river, and his mouth's place is where popcorn should fly. */
+    surface() {
+      const x = 803, y = 780; mouth[0] = x; mouth[1] = y - 66;
       gerald.classList.add("on"); gerald.style.transform = `translate(${x}px, ${y}px)`;
       gerald.animate([{ transform: "translate(800px, 625px) scale(.3)" }, { transform: `translate(${x}px, ${y}px)` }], { duration: 900, easing: "cubic-bezier(.3,.1,.4,1)" });
       return mouth;

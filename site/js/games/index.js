@@ -17,7 +17,7 @@ export const GAMES = [
   { id: "sound-check", kind: "All music · solo or party", logo: "/brand/games/sound-check.svg", name: "Sound Check", emoji: "🎧", group: "new", color: "--game-7",
     blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
-  { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.svg", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
+  { id: "timeline", kind: "History · solo or party", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
     blurb: "You’re stuck in the past on a flying couch. Put history in order to get back to today.",
     load: () => import("./timeline.js") },
   { id: "odd-one-out", kind: "Brain teaser · solo or party", logo: "/brand/games/odd-one-out.svg", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
