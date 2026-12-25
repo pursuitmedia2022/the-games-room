@@ -10,7 +10,7 @@ body[data-felt="lk-masque"] { --cz: "Cinzel Decorative", Cinzel, serif; --gold: 
 body.ingame[data-felt="lk-masque"] { --lk1: #2a3a8c; --lk2: #18235f; --lk3: #0a1034; }
 body.ingame[data-felt="lk-masque"][data-felt] { background: url(/brand/phony/ballroom.webp) 50% 50% / cover no-repeat fixed; background-color: #141d55; }
 body.ingame[data-felt="lk-masque"][data-felt]:has(.cashier) { background: radial-gradient(90% 90% at 45% 45%, rgba(8,12,40,.84), rgba(8,12,40,.62)) fixed, url(/brand/phony/ballroom.webp) 50% 50% / cover no-repeat fixed; background-color: #141d55; }
-body[data-felt="lk-masque"] :is(.grail, .ladder), body[data-felt="lk-masque"]:has(.pn-stage) .felt-deco { display: none !important; }
+body[data-felt="lk-masque"] :is(.grail, .ladder), body[data-felt="lk-masque"]:not(.set-open):has(.pn-stage) .felt-deco { display: none !important; }
 body.ingame[data-felt="lk-masque"]:has(.pn-stage) main { padding: 0; }
 /* the bottom row: the round, what is happening (or the one button of the moment), and the clue */
 body.ingame[data-felt="lk-masque"] .c3-line { display: none; }
