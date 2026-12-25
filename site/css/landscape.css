@@ -265,3 +265,8 @@ html.lphone body.nr-tuck .nr-chip:focus-visible { outline: none; box-shadow: 0 0
 html.lphone body.set-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
 /* the rail is hidden while the curtain is down, so the chip and the dimming go with it */
 html.lphone body:has(.curtain.on:not(.opening)) .nr-chip, html.lphone body:has(.curtain.on:not(.opening)) .nr-shade { visibility: hidden; }
+/* Settings / feedback on a sideways phone: the loose chips sat right behind the words, so they go while it's open. The name badge stays inside its box. */
+html.lphone body.set-open .felt-deco .lpchip { display: none; }
+html.lphone body.has-navrail.set-open .felt-deco { left: 0; }
+html.lphone .set-side { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+html.lphone .set-side .set-who { font-size: 13px; min-width: 0; } html.lphone .set-side .set-who .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
