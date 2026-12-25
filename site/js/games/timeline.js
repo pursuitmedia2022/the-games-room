@@ -6,10 +6,12 @@ import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, party, collect } from "../lib/party.js";
+import { gamePlayers, isParty, party, collect, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
+import { playFilm } from "../lib/film.js";
+import { PAST_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
 
@@ -29,21 +31,33 @@ function drawFour(pool) {
   return shuffle(pool).slice(0, 4);
 }
 
+let filmShown = false; // once each time the app is opened, so "play again" goes straight to the pyramids
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("time"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = tunnelReady(), ui = shell(root, game);
-  themeSong("backtotoday", "timeline");
+  const film = !filmShown;
+  if (film) PAST_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
     rules: ["You broke history, and now you’re stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
       "Every one in the right place jumps you a stop closer to today. Get none right and you slip back one.", "The last jump, out of 1989, takes a perfect round.",
       "First one home wins. If nobody’s home after ten rounds, the closest wins.", "On your own, you have ten rounds to get home."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+  lookFelt("past");
+  if (film) {
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV, and don’t touch anything.");
+    await playFilm(PAST_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   musicStart("timeline"); // the Cashier takes over from it at the end
   await loading;
   if (!life.alive) return;
-  lookFelt("past");
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.stop = 0; p.perfect = 0; });
