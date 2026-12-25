@@ -2,7 +2,9 @@
 // ask(m, ctx) draws one prompt. ctx = { screen(...els), answer(id, value), send(obj), clock(t), icon() }.
 import { tower } from "../lib/tower.js";
 import { vault } from "./lastmillion.js";
+import { climb } from "./takeyourpick.js";
 import { gorgePad as gorge } from "./doublebill.js";
+import { cannon } from "./cannon.js";
 import { pastPad as past } from "./timeline.js";
 import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
@@ -430,7 +432,7 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault, gorge, past };
+export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];
