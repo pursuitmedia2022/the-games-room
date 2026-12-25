@@ -2,8 +2,8 @@
    a 360px column on the right: turn box (lap ring + dice), actions, net worth, landing note. */
 body.ingame[data-felt="money"] { background: linear-gradient(rgba(0,0,0,var(--felt-dim)), rgba(0,0,0,var(--felt-dim))) fixed, var(--felt-noise), radial-gradient(ellipse 90% 80% at 50% 42%, #1d6e47 0%, #0e4429 45%, #031b0f 100%) fixed; background-color: #06301b; }
 body.phone.on-felt[data-felt="money"] { background: radial-gradient(ellipse 120% 80% at 50% 35%, #1a5f3d, #0e3b25 60%, #04190e) fixed; background-color: #06301b; }
-body[data-felt="money"] .ladder, body:has(.cap-wrap) .grail { display: none !important; }
-body.has-ladder[data-felt="money"] main, html.tv body.has-ladder[data-felt="money"] main { margin-right: auto !important; }
+body:is([data-felt="money"], [data-felt="capglass"]) .ladder, body:has(.cap-wrap) .grail { display: none !important; }
+body.has-ladder:is([data-felt="money"], [data-felt="capglass"]) main, html.tv body.has-ladder:is([data-felt="money"], [data-felt="capglass"]) main { margin-right: auto !important; }
 
 .cap-wrap { --bh: min(calc(100vh - 158px), calc((100vw - 480px) / 1.4707)); display: grid; grid-template-columns: auto 360px; gap: 36px; justify-content: center; align-items: start; padding: 4px 0 0; }
 .cap-board { position: relative; height: var(--bh); aspect-ratio: 1106 / 752; }

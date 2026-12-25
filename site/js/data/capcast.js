@@ -35,4 +35,5 @@ const PLACE = {
 const GEM = { haven: "teal", hall: "strip", audit: "steel", scandal: "scandal", tip: "old", tax: "gold", divorce: "pink", smoke: "smoke", pharma: "pharma", oil: "oil", tech: "tech", payday: "pharma" };
 export const place = (i) => { const s = SPACES[i], p = PLACE[s.name]; return { ...p, gem: s.kind === "st" ? s.d : GEM[p.pic] }; };
 export const scenePic = (pic) => `${DIR}/scene/${pic}.webp`;
+export const namePic = (pic) => `${DIR}/name/${pic}.webp`;
 export const gemPic = (c) => `${DIR}/gem/${c}.webp`;

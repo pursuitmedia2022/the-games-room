@@ -1,12 +1,11 @@
 // CAPITALISM's banker (Kevin 2026-12-07): "The Smug One", a black poker chip with a top hat and a gold handlebar.
 // He opens the game (money rain, "Welcome to Greedwich", two cards and The Greedwich Agreement), roasts players inside
-// the board's centre square, and introduces each street the first time anyone lands on it. His theme (jingle 2,
+// the board's centre square, and introduces each street the first time anyone lands on it (lib/capstage.js). His theme (jingle 2,
 // smug lounge + ka-ching) plays whenever he appears. Lines live in data/caplines.js (627, Kevin approved).
 import { h } from "./util.js";
 import { audioOut, soundOn } from "./fx.js";
 import { LINES, PROP } from "../data/caplines.js";
-
-export const BANKER = `<svg viewBox="-14 -40 128 146" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="48" fill="#111114"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#d4b07a" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="#111114" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="#d4b07a" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/><path d="M34 45 Q40 40 46 45" stroke="#f0d9a8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 45 Q60 40 66 45" stroke="#f0d9a8" stroke-width="3" fill="none" stroke-linecap="round"/>  <path d="M35 43.5 Q40 48 45 43.5Z" fill="#f0d9a8"/><path d="M55 43.5 Q60 48 65 43.5Z" fill="#f0d9a8"/>  <path d="M33 36 L45 38" stroke="#f0d9a8" stroke-width="2.6" stroke-linecap="round"/><path d="M55 35 Q61 31 67 34" stroke="#f0d9a8" stroke-width="2.6" fill="none" stroke-linecap="round"/><path transform="translate(50 61) scale(1)" d="M0 -4 C-6 -8 -14 -6 -17 -1 C-19 3 -23 5 -27 2 C-26 5 -22 8 -16 6 C-10 4 -6 2 0 1 C6 2 10 4 16 6 C22 8 26 5 27 2 C23 5 19 3 17 -1 C14 -6 6 -8 0 -4Z" fill="#d4b07a"/><path d="M44 71 Q52 74 58 69" stroke="#f0d9a8" stroke-width="2.4" fill="none" stroke-linecap="round"/><g class="hat"><g transform="rotate(12 52 13)">  <path d="M33 -19 Q52 -21.5 71 -19 Q67.5 -3 69 13 L35 13 Q36.5 -3 33 -19Z" fill="#111114" stroke="#d4b07a" stroke-width="1.6" stroke-linejoin="round"/>  <rect x="35.3" y="6" width="33.4" height="5" fill="#d4b07a"/>  <path d="M25 12 Q52 8 79 12 Q81 16 75 16.5 L29 16.5 Q23 16 25 12Z" fill="#111114" stroke="#d4b07a" stroke-width="1.6" stroke-linejoin="round"/></g></g></svg>`;
+import { tyBig } from "../data/capcast.js";
 
 /* ---------- his theme ---------- */
 let JP = null;
@@ -39,13 +38,14 @@ export function bankLine(key, ctx = {}) {
 const words = (text, at, step = .05) => text.split(" ").map((w, i) => `<span class="bw" style="animation-delay:${(at + i * step).toFixed(2)}s">${w}</span>`).join(" ");
 const A = (name, dur, at, { fill = "both", ease = "cubic-bezier(.2,.8,.2,1)" } = {}) => `${name} ${dur}s ${ease} ${at}s 1 normal ${fill}`;
 const anim = (...a) => `animation:${a.join(",")};`;
-const bankerAt = (tips = [], bobs = []) => `<div class="bk-rot"><div class="bk-bob" style="${bobs.length ? anim(...bobs.map((t) => A("bkBob", 1.5, t, { ease: "ease-in-out" }))) : ""}">${BANKER.replace('class="hat"', `class="hat" style="${tips.length ? anim(...tips.map((t) => A("bkTip", 1.1, t, { ease: "ease-in-out" }))) : ""}"`)}</div></div>`;
+// the 3D Banker (Kevin 2026-12-26), giving a little bob now and then
+const bankerAt = (tips = [], bobs = []) => `<div class="bk-rot"><div class="bk-bob" style="${anim(...[...tips, ...bobs].map((t) => A("bkBob", 1.5, t, { ease: "ease-in-out" })))}"><img src="${tyBig("banker")}" alt=""></div></div>`;
 const sig = (at) => `<div class="bk-sig" style="${anim(A("bkWipe", .7, at, { ease: "linear" }))}">The Bank</div>`;
 
 /* ---------- a roast inside the board's centre square ---------- */
 export function roastEl(line, { chip = "", sub = "" } = {}) {
   const d = h("div", { class: "bk-roast" });
-  d.innerHTML = `<div class="bk-rbk" style="${anim(A("bkSpring", .7, .1, { ease: "ease-out" }))}">${bankerAt([.9], [2.1])}</div>
+  d.innerHTML = `<div class="bk-rbk" style="${anim(A("bkSpring", .7, .1, { ease: "ease-out" }))}"><img src="${tyBig("banker")}" alt=""></div>
     <div class="bk-rtx"><div class="bk-line">${words(line, .4, .045)}</div>${chip || sub ? `<div class="bk-row" style="${anim(A("bkUp", .4, 1.5))}">${chip ? `<span class="bk-chip">${chip}</span>` : ""}<span>${esc(sub)}</span></div>` : ""}${sig(1.9)}</div>`;
   return d;
 }
@@ -61,29 +61,6 @@ function overlay(cls) {
   const place = () => { const W = window.innerWidth, H = window.innerHeight - top, s = Math.min(W / SW, H / SH); stage.style.transform = `translate(${(W - SW * s) / 2}px, ${(H - SH * s) / 2}px) scale(${s})`; return s; };
   stage.style.width = SW + "px"; stage.style.height = SH + "px"; stage.style.setProperty("--sh", SH + "px");
   el.append(stage); return { el, stage, place, tall, top };
-}
-
-/* ---------- first time anyone lands on a street or Big: full screen, banker left, logo + line right ---------- */
-export function firstLanding(line, logoSvg) {
-  const { el, stage, place, tall } = overlay("cap-ev bk-fl");
-  // Kevin: the group (logo, words, banker) is centred on the screen, whatever the line's length
-  const BK = (w, h) => `<div class="bk-flbk" style="width:${w}px;height:${h}px;flex:none;${anim(A("bkSpringFar", .9, .5, { ease: "ease-out" }))}">${bankerAt([1.6], [2.8])}</div>`;
-  const LOGO = (h, jc) => `<div class="bk-fllogo" style="height:${h}px;flex:none;justify-content:${jc};${anim(A("bkLogoIn", .6, .45, { ease: "cubic-bezier(.3,1.5,.5,1)" }))}">${logoSvg}</div>`;
-  stage.innerHTML = tall
-    ? `<div class="bk-flcol" style="left:70px;right:70px;top:0;bottom:170px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:24px">
-        ${LOGO(216, "center")}<div class="bk-fltx" style="text-align:center;margin-top:36px"><div class="bk-line" style="font-size:58px">${words(line, 1.1)}</div>${sig(2.9)}</div>
-        <div style="display:flex;justify-content:center">${BK(260, 297)}</div></div>`
-    : `<div style="left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:110px;padding:0 120px 0 190px">
-        ${BK(245, 280)}<div class="bk-flcol" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:50px">
-        ${LOGO(220, "flex-start")}<div class="bk-fltx"><div class="bk-line" style="font-size:52px">${words(line, 1.1)}</div>${sig(2.9)}</div></div></div>`;
-  place(); document.body.append(el);
-  // trim the logo's viewBox to its drawing, so a logo with empty space on its right still sits truly centred (Kevin)
-  if (tall) { const lsvg = stage.querySelector(".bk-fllogo svg"); try { const bb = lsvg && lsvg.getBBox(); if (bb && bb.width > 10) lsvg.setAttribute("viewBox", `${bb.x - 4} ${bb.y - 4} ${bb.width + 8} ${bb.height + 8}`); } catch {} }
-  const onR = () => place(); window.addEventListener("resize", onR);
-  return {
-    hideContent() { stage.classList.add("bk-out"); },
-    close() { window.removeEventListener("resize", onR); el.classList.add("bye"); setTimeout(() => el.remove(), 400); },
-  };
 }
 
 /* ---------- the game intro (Kevin): banknotes tumble down the screen, "Welcome to Greedwich" grows out of the cash

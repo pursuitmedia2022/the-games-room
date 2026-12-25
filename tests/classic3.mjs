@@ -62,6 +62,7 @@ const soloStep = {
     await clickAny(tv.locator(".th-hit.to"));
   },
   capitalism: async () => {
+    if (await clickAny(tv.locator(".ty-card:not(.got)"))) return;
     if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
     const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cap-ev .tg-actions button:not([disabled]), .cap-emp .cap-ebtn:not([disabled]), .cap-emp .cap-efoot button:not([disabled])");
     const n = await b.count(); if (!n) return;
@@ -88,7 +89,7 @@ const phones = [];
 // Broadside: what each phone was last told, so the test players can aim. Two players firing at random need about
 // 190 shots at real speed and never finish in time.
 const told = [];
-for (const name of ["Ann", "Bea"]) {
+for (const name of ["Ann", "Bea", "Cy", "Dot", "Eli", "Fay", "Gus", "Hal"].slice(0, +(process.env.PHONES || 2))) {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   await setup(ctx);
   const ph = await ctx.newPage();
@@ -136,6 +137,7 @@ async function phoneTurn(ph, i) {
     return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});
   }
   if (await pad(".rfp-duel").count()) await snap("rfidle");
+  if (await pad(".cap-choose").count()) { await snap("capty"); return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
     if (Math.random() < .1 && await pad(".cap-pwallet.can").count()) { await snap("cap-wallet"); return pad(".cap-pwallet.can").click({ timeout: 800 }).catch(() => {}); }

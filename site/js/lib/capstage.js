@@ -4,7 +4,7 @@
 // jewel that drops onto the tile. All sizes are TV units (1600 x 900) times --a for the picture and --s for the words.
 import { h } from "./util.js";
 import { sfx } from "./sfx-classic.js";
-import { TYCOONS, tyPic, tyBig, scenePic, gemPic } from "../data/capcast.js";
+import { TYCOONS, tyPic, tyBig, scenePic, namePic, gemPic } from "../data/capcast.js";
 
 /** A cut jewel with words on it, as wide as the words need. */
 export const gem = (text, colour, cls = "") => h("div", { class: "st-gem " + cls, style: { "--gem": `url(${gemPic(colour)})` } }, h("span", {}, text));
@@ -18,14 +18,15 @@ export const preloadCast = (ids) => preload([...ids.flatMap((id) => [tyPic(id), 
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /**
- * Open a screen. pic: the square's picture ("" = bare glass). who: tycoon id standing beside it.
+ * Open a screen. pic: the square's picture ("" = bare glass), name: whose name goes on its bar. who: tycoon id standing beside it.
  * words: { gem: [text, colour], title, sub, big, rows: [[label, amount]], rowsOn, rowsHead, extra: element }.
  */
-export function stagePage({ pic = "", who = null, words = {}, cls = "" }) {
+export function stagePage({ pic = "", name = "", who = null, words = {}, cls = "" }) {
   const head = document.querySelector("header.topbar"), top = head && head.offsetParent !== null ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
   const art = h("div", { class: "st-art" }), text = h("div", { class: "st-text" }), acts = h("div", { class: "st-acts" });
   const panel = h("div", { class: "st-words" }, text, acts), el = h("div", { class: "cap-ev st " + cls, style: { "--top": top + "px" } }, h("div", { class: "st-box" }, art, panel));
   if (pic) art.append(h("img", { class: "st-pic", src: scenePic(pic), alt: "" }));
+  if (name) art.append(h("img", { class: "st-name", src: namePic(name), alt: "" })); // the square's name in gold on its colour bar (Kevin)
   let person = null, over = null;
   const api = {
     el, art, acts,

@@ -1,4 +1,5 @@
 # The game's logo as a cut ruby with the gold name on it (Kevin 2026-12-26): python logo.py <emerald|cushion|shield> <out.png> <samples> [scale %]
+# another font: env WORD=<json from wordfont.py>, BOLD (thickens, % of the letters' height), BAR (half the $ line's width), LEAF (height of the gold's shading)
 import sys, os, json, re, runpy
 from boardkit import *
 from mathutils import Vector
@@ -15,7 +16,7 @@ def facets(m):   # every facet its own shade of red, by which way it faces
 facets(RED)
 DARK = M("#2c0004", .8)
 def word(width, z, m, grow=0, y=0, deep=.07):
-    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../logo-frame/word.json"))); k = width/D["w"]; C = []; P = None
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../logo-frame/word.json") if not os.environ.get("WORD") else os.environ["WORD"])); Y = D.get("y", [0, 100]); mid = sum(Y)/2; k = min(width/D["w"], 2.05/(Y[1]-Y[0])); C = []; P = None
     for c, a in re.findall(r"([MLHVQZ])([^MLHVQZ]*)", D["d"]):
         n = [float(v) for v in re.findall(r"-?[\d.]+", a)]
         if c == "M": C.append([tuple(n[i:i+2]) for i in range(0, len(n), 2)]); P = n[-2:]; continue
@@ -26,17 +27,20 @@ def word(width, z, m, grow=0, y=0, deep=.07):
                 P = n[e+2:e+4]
             continue
         if c != "Z": C[-1] += [tuple(n[i:i+2]) for i in range(0, len(n), 2)]; P = n[-2:]
-    from shapely.geometry import Polygon
-    s = D["s"]; U = Polygon([(s-4.3, -17), (s+4.3, -17), (s+4.3, 117), (s-4.3, 117)])
+    from shapely.geometry import Polygon, MultiPolygon
+    e = float(os.environ.get("BOLD", 0)); s = D["s"]; bar = float(os.environ.get("BAR", 4.3))
     ar = lambda q: sum(q[i-1][0]*q[i][1]-q[i][0]*q[i-1][1] for i in range(len(q))); big = [q for q in C if (ar(q) > 0) == (ar(max(C, key=lambda q: abs(ar(q)))) > 0)]; holes = [q for q in C if q not in big]
+    U = Polygon()
     for q in big: U = U.union(Polygon(q).buffer(0))   # the letters' overlapping strokes joined up, and the dollar's line with them
     for q in holes: U = U.difference(Polygon(q).buffer(0))
-    U = U.buffer(grow/k)
-    cv = bpy.data.curves.new("word", "CURVE"); cv.dimensions = "2D"; cv.fill_mode = "BOTH"; cv.extrude = deep; cv.bevel_depth = .03 if not grow else 0; cv.bevel_resolution = 5; cv.offset = -.02 if not grow else 0; cv.materials.append(m)
+    U = U.buffer(e)
+    if s: U = U.union(Polygon([(s-bar, -17), (s+bar, -17), (s+bar, 117), (s-bar, 117)]))
+    U = U.buffer((grow or -float(os.environ.get('THIN', .022)))/k, join_style=1).simplify(.1); U = U if hasattr(U, "geoms") else MultiPolygon([U])
+    cv = bpy.data.curves.new("word", "CURVE"); cv.dimensions = "2D"; cv.fill_mode = "BOTH"; cv.extrude = deep; cv.bevel_depth = .03 if not grow else 0; cv.bevel_resolution = 5; cv.materials.append(m)
     for g in U.geoms:
         for r in [g.exterior, *g.interiors]:
             q = list(r.coords)[:-1]; sp = cv.splines.new("POLY"); sp.points.add(len(q)-1); sp.use_cyclic_u = True
-            for a, b in zip(sp.points, q): a.co = ((b[0]-D["w"]/2)*k, (50-b[1])*k, 0, 1)
+            for a, b in zip(sp.points, q): a.co = ((b[0]-D["w"]/2)*k, (mid-b[1])*k, 0, 1)
     o = link(bpy.data.objects.new("word", cv)); o.rotation_euler = (math.pi/2, 0, 0); o.location = (0, y, z)
 def goldleaf(h):
     """polished gold lettering: bright at the top, a dark horizon under the middle, bright again (a flat face alone would mirror nothing)"""
@@ -58,7 +62,7 @@ for j in range(ny):
         x0, x1, y0, y1 = -X+2*X*i/nx, -X+2*X*(i+1)/nx, -Y+2*Y*j/ny, -Y+2*Y*(j+1)/ny; n = len(V); d = q.uniform(.1, .34)
         V += [(x0, 1.15, y0), (x1, 1.15, y0), (x1, 1.15, y1), (x0, 1.15, y1), ((x0+x1)/2, 1.15+d, (y0+y1)/2)]; F += [(n, n+1, n+4), (n+1, n+2, n+4), (n+2, n+3, n+4), (n+3, n, n+4)]
 me = bpy.data.meshes.new("foil"); me.from_pydata(V, [], F); me.materials.append(M("#ffffff", .12, metal=1)); link(bpy.data.objects.new("foil", me))
-word(L, -.07, DARK, .055, -top-.012, .004); word(L, .02, goldleaf(L*.135), 0, -top-.12)
+word(L, -.07, DARK, .055, -top-.012, .004); word(L, .02, goldleaf(float(os.environ.get('LEAF', L*.135))), 0, -top-.12)
 for s in (-1, 1):
     for k in (0, 1, 2): light("AREA", (s*(W/2+1.3*k), -5, 2.6+.7*(k % 2 == 0)), (s*W/2*.7, 0, 0), 130, "#fff6e6", .3, 1.8).visible_glossy = cut != "shield"
 light("AREA", (0, -6, 5), (0, 0, 0), 260, "#fff1d8", 7, .8).visible_glossy = False; light("AREA", (0, -6, -3), (0, 0, 0), 110, "#ffe2b0", 6, .5); light("AREA", (-5, -5, 4), (0, 0, 0), 150, "#ffffff", 1)

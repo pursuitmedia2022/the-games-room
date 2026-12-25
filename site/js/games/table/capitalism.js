@@ -22,7 +22,7 @@ import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
   START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
 } from "../../lib/capart.js";
-import { TYCOONS, TYCOON, place, scenePic, gemPic } from "../../data/capcast.js";
+import { TYCOONS, TYCOON, place, scenePic, namePic, gemPic } from "../../data/capcast.js";
 import { stagePage, tycoonPicker, tyEl, gem, preload, preloadCast } from "../../lib/capstage.js";
 import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
 
@@ -351,7 +351,7 @@ export default async function play(root, game) {
 
   /* ---------- phones ---------- */
   const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged }));
-  const phoneState = (p) => ({ look: "cap", cash: P(p).cash, empire: empire(p), tips: P(p).tips.slice(), pos: P(p).pos });
+  const phoneState = (p) => ({ look: "cap", ty: p.ty, cash: P(p).cash, empire: empire(p), tips: P(p).tips.slice(), pos: P(p).pos });
   const idle = (p, text) => { if (p.remote) phoneTell(p.id, { t: "cap", text, ...phoneState(p) }); };
   const idleAll = (text) => { if (party) players.forEach((p) => idle(p, text)); };
   async function ask(p, q, buttons, extra = {}, ms = 0) {
@@ -690,8 +690,8 @@ export default async function play(root, game) {
       h("div", { class: "cap-padsvg" }), h("div", { class: "cap-padin" }, h("div", { class: "cap-padlbl" }, "TOP BID"), amt, chip), stamp));
     const PW = 380, PH = 470, HH = 330, R = 28, NW = 58;
     pad.querySelector(".cap-padsvg").innerHTML = `<svg viewBox="0 0 ${PW} ${PH}"><defs><linearGradient id="capivp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset=".6" stop-color="#f1e6cb"/><stop offset="1" stop-color="#e4d5b2"/></linearGradient></defs><path d="M${R} 0 H${PW - R} Q${PW} 0 ${PW} ${R} V${HH - R} Q${PW} ${HH} ${PW - R} ${HH} H${PW / 2 + NW / 2 + 34} Q${PW / 2 + NW / 2} ${HH} ${PW / 2 + NW / 2} ${HH + 40} V${PH + 40} H${PW / 2 - NW / 2} V${HH + 40} Q${PW / 2 - NW / 2} ${HH} ${PW / 2 - NW / 2 - 34} ${HH} H${R} Q0 ${HH} 0 ${HH - R} V${R} Q0 0 ${R} 0 Z" fill="url(#capivp)"/></svg>`;
-    const where = place(i), right = h("div", { class: "cap-evright" }, gem("Bidding war", where.gem), h("h1", { class: s.name.length > 18 ? "long" : "" }, s.name), h("div", { class: "cap-evgo" }, status, ringEl), listEl);
-    const art = h("div", { class: "st-art" }, h("img", { class: "st-pic", src: scenePic(where.pic), alt: "" }), pad);
+    const where = place(i), right = h("div", { class: "cap-evright" }, gem("Bidding war", where.gem), h("div", { class: "cap-evgo" }, status, ringEl), listEl);
+    const art = h("div", { class: "st-art" }, h("img", { class: "st-pic", src: scenePic(where.pic), alt: "" }), h("img", { class: "st-name", src: namePic(where.pic), alt: "" }), pad);
     const el = h("div", { class: "cap-ev st cap-evauc" }, h("div", { class: "st-box" }, art, right));
     const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
     el.style.setProperty("--top", top + "px"); // keep the top bar (quit, sound) visible over the bidding war
@@ -794,35 +794,35 @@ export default async function play(root, game) {
       close() { if (!open) return; open = false; hush && hush(); tune(); if (acts.closest(".cap-ev")) side.insertBefore(acts, side.children[1]); pg.close(); } };
   }
   const saleWords = (i) => { const s = SPACES[i], w = place(i), st = s.kind === "st";
-    return { gem: ["For sale", w.gem], title: s.name, sub: w.line, big: money(s.price), rowsHead: st ? "Rent you charge" : "Rent grows with every Big you own",
+    return { gem: ["For sale", w.gem], sub: w.line, big: money(s.price), rowsHead: st ? "Rent you charge" : "Rent grows with every Big you own",
       rows: st ? rents(s.price).map((v, j) => [FLOOR_LABEL[j], money(v)]) : ["1 Big", "2 Bigs", "3 Bigs", "All 4 Bigs"].map((l, j) => [l, money(BIG_RENT[j + 1])]) }; };
   function evPage(i, kind, { who, owner = null, amount = 0, why = "", intro = "" } = {}) {
     const s = SPACES[i], w = place(i), tune = pageMusic(BIG_TUNE[s.name]);
     if (kind === "sale") {
-      const pg = stagePage({ pic: w.pic, who: intro ? "banker" : who.ty, cls: intro ? "intro" : "", words: intro ? { title: s.name, line: intro + '<div class="bk-sig">The Bank</div>' } : saleWords(i) });
+      const pg = stagePage({ pic: w.pic, name: w.pic, who: intro ? "banker" : who.ty, cls: intro ? "intro" : "", words: intro ? { line: intro + '<div class="bk-sig">The Bank</div>' } : saleWords(i) });
       // the first time anyone lands here the Banker introduces the place, then steps aside for the player (Kevin)
       return { ...wrapPage(pg, tune), offer() { pg.el.classList.remove("intro"); pg.who(who.ty); pg.words(saleWords(i)); } };
     }
     const x = payLine(who, owner);
-    return wrapPage(stagePage({ pic: s.kind === "st" && S.own[i].floors === 4 ? "tower_" + s.d : w.pic, who: owner.ty, cls: "rent", words: { gem: ["Pay up", w.gem], title: s.name, sub: `${owner.name === "You" ? "You own" : owner.name + " owns"} this one: ${why}.`, big: money(amount), extra: x.el } }), tune, x);
+    return wrapPage(stagePage({ pic: s.kind === "st" && S.own[i].floors === 4 ? "tower_" + s.d : w.pic, name: w.pic, who: owner.ty, cls: "rent", words: { gem: ["Pay up", w.gem], sub: `${owner.name === "You" ? "You own" : owner.name + " owns"} this one: ${why}.`, big: money(amount), extra: x.el } }), tune, x);
   }
   function evEvent(key, c = {}) {
     const who = c.who, i = c.space ? c.space.i : { haven: 9, hall: 16, jail: JAIL, scandal: 2, tip: 11 }[key], w = place(i), x = c.space ? payLine(who, { name: "The pot", gem: "teal", bal: () => money(S.pot) }) : key === "hall" ? payLine(who, { name: "The Mayor", gem: "strip" }) : null;
     const W = {
-      haven: () => ({ gem: ["Collect the pot", w.gem], title: "Tax Haven", sub: c.amount ? w.line + " It's all yours now." : w.line + " Somebody already emptied it.", big: money(c.amount || 0) }),
-      hall: () => ({ gem: ["Free floor", w.gem], title: "Bribe City Hall", sub: w.line, big: money(BRIBE), extra: x.el }),
-      jail: () => ({ gem: ["You're stuck here", w.gem], title: "Under Audit", sub: `${w.line} ${c.why || "Getting caught"}${/[.!?]$/.test(c.why || "") ? "" : "."} Pay a lawyer to make it go away, or roll a double to walk free.`, big: money(LAWYER) }),
+      haven: () => ({ gem: ["Collect the pot", w.gem], sub: c.amount ? w.line + " It's all yours now." : w.line + " Somebody already emptied it.", big: money(c.amount || 0) }),
+      hall: () => ({ gem: ["Free floor", w.gem], sub: w.line, big: money(BRIBE), extra: x.el }),
+      jail: () => ({ gem: ["You're stuck here", w.gem], sub: `${w.line} ${c.why || "Getting caught"}${/[.!?]$/.test(c.why || "") ? "" : "."} Pay a lawyer to make it go away, or roll a double to walk free.`, big: money(LAWYER) }),
       scandal: () => ({ gem: ["Scandal", w.gem], title: c.card.head.join(" "), sub: c.card.body.join(" ") }),
       tip: () => ({ gem: ["Insider tip", w.gem], title: c.secret ? "Top secret" : c.tip.title, sub: c.secret ? `Only ${first(who)} knows what it says. Look at your phone.` : c.tip.body.join(" ") + "." }),
-      tax: () => ({ gem: [c.space.pct ? "It's over" : "Tax time", w.gem], title: c.space.name, sub: w.line, big: money(c.amount || 0), extra: x.el }),
+      tax: () => ({ gem: [c.space.pct ? "It's over" : "Tax time", w.gem], sub: w.line, big: money(c.amount || 0), extra: x.el }),
     }[key]();
     const tune = pageMusic(key === "tax" ? (c.space.pct ? "divorce" : "stealth") : PAGE_TUNE[key]), hush = ambStart(key); // the page's own background sound (Kevin): waves, building site, gasps...
     const by = key === "hall" ? "mayor" : key === "jail" ? "audrey" : key === "tax" && !c.space.pct ? "banker" : who.ty;
-    return wrapPage(stagePage({ pic: w.pic, who: by, cls: "ev-" + key, words: W }), tune, x, hush);
+    return wrapPage(stagePage({ pic: w.pic, name: w.pic, who: by, cls: "ev-" + key, words: W }), tune, x, hush);
   }
   // a tower goes up: its own screen, with the owner beside it
   async function towerPage(i) {
-    const s = SPACES[i], p = byId(S.own[i].by), pg = stagePage({ pic: "tower_" + s.d, who: p.ty, cls: "tower", words: { gem: ["Tower built", s.d], title: s.name, sub: `Taller than the last one. That was the point. Anyone who lands here now pays ${p.name === "You" ? "you" : p.name}:`, big: money(rents(s.price)[4]) } });
+    const s = SPACES[i], p = byId(S.own[i].by), pg = stagePage({ pic: "tower_" + s.d, name: place(i).pic, who: p.ty, cls: "tower", words: { gem: ["Tower built", s.d], sub: `Taller than the last one. That was the point. Anyone who lands here now pays ${p.name === "You" ? "you" : p.name}:`, big: money(rents(s.price)[4]) } });
     await wait(3000 * PACE); pg.close();
   }
   // somebody goes bust: the Banker has the whole screen, with the loser tipped over beside him (Kevin, "Looks greaat")
@@ -1171,7 +1171,7 @@ export default async function play(root, game) {
   fit(); drawLap(players[S.turn % players.length]); redraw(); showCards([], "");
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
-  bankerPreload(); preload([...boardPics(), ...SPACES.map((s) => scenePic(place(s.i).pic)), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
+  bankerPreload(); preload([...boardPics(), ...SPACES.flatMap((s) => [scenePic(place(s.i).pic), namePic(place(s.i).pic)]), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
   // a new game opens with the banker's intro (Kevin): money rain, Welcome to Greedwich, his cards, the contract
   if (!saved) {
     await wait(800); if (!life.alive) return;
