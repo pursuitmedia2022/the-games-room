@@ -10,6 +10,7 @@ import { gamePlayers, isParty, party } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
+import { musicStart, themeSong } from "../lib/music.js";
 import { pairs } from "../data/doublebill.js";
 import { subjectName } from "../data/subjects.js";
 import { gorge, gorgeReady, gorgeSfx as sfx, SPOTS, WATER, START, FAR, arc, hops, cornRain } from "../lib/gorge.js";
@@ -28,6 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("bill"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = gorgeReady(), ui = shell(root, game);
+  themeSong("templeofpopcorn", "doublebill");
   await intro(ui.body, game, {
     rules: ["Two rope bridges and one question. Run across the one with the right answer, because the other one falls down.",
       "Everyone can see which way you ran. Follow the crowd, or bluff and switch before the time is up.",
@@ -37,7 +39,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
-  lookFelt("gorge");
+  lookFelt("gorge"); musicStart("doublebill"); // the end page's tune takes over from it
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], deck = pairs(ROUNDS);
   players.forEach((p) => { p.score = 0; });
