@@ -109,7 +109,7 @@ export function director(X, stars, hero) {
   const YEARS = ["776 BC", "1215", "44 BC", "1492", "AD 79", "1789", "1912", "1066", "1666", "1969", "2560 BC", "1989"];
   const loose = (y, x0, y0, size, turn, a) => { X.save(); X.globalAlpha = clamp(a); X.translate(x0, y0); X.rotate(turn); X.font = `${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = size * .12; X.strokeText(y, 0, 0); X.fillStyle = "#ffe9c4"; X.fillText(y, 0, 0); X.restore(); };
   function plinth(T) {
-    const k = ease(T / 2.6); X.save(); camera(800, lerp(430, 450, k), lerp(1.1, 1, k)); put(PICS.plinth, 0, 0, W, H); relic(800, 489, 410, T);
+    const k = ease(T / 2.6); X.save(); camera(800, lerp(488, 450, k), lerp(1.1, 1, k)); put(PICS.plinth, 0, 0, W, H); relic(800, 489, 410, T);
     for (let i = 0; i < 16; i++) { const p = (T * (.12 + noise(i) * .1) + noise(i + 2)) % 1; soft(800 + (noise(i + 5) - .5) * 520 + Math.sin(T + i) * 20, 520 - p * 460, 5 + noise(i + 9) * 7, "255,226,160", Math.sin(p * Math.PI) * .9); } X.restore();
     word("All of history is in here", 800, 880, 84, T, at(0), { to: LOOK - .02 });
   }
