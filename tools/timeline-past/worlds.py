@@ -4,7 +4,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
-GAME = name in ("tunnel", "ride", "tunnelp") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
+GAME = name in ("tunnel", "ride", "tunnelp", "vortex") or name.startswith("lever"); PH = name.endswith("p") and not GAME; W, H = (780, 1688) if PH else (1600, 900); reset(); P = {}; EXPO = 0; CUT = False
 G, N = (name, "") if GAME else (name[:-1], name[-1]); cos, sin, pi = math.cos, math.sin, math.pi
 gold = mat("#e0a63c", .24, 1); brass = mat("#c98f3a", .32, 1); steel = mat("#aab6bc", .3, 1); dark = mat("#15161c", .45)
 XS = [-7.35+i*2.1 for i in range(8)]                     # where eight players stand
@@ -150,6 +150,9 @@ if name == "tunnel": # 200 past each side and 180 past the top and bottom, for o
     lamps(); camera(CAM, AIM, 34*1600/2000)
 if name == "ride": # straight on, 4 units wide and 5 high, the chip's middle in the middle
     W, H = 640, 800; V = sys.argv[5]; (armchair((0, -.95, .2)) if V == "chair" else ride(V)); c, d, n = RIDE[V]; sky([(0, "#6a4aa8"), (.5, "#c890c8"), (1, "#fff0e0")], .6); light("AREA", (-3, -8, 7), (0, 0, .8), 700, "#fff0dc", 5); light("AREA", (5, -6, 1), (0, 0, .8), 160, "#ff9ad0", 4); o = camera((0, -20, c[2]+.35), (0, 0, c[2]+.35)); o.data.type = "ORTHO"; o.data.ortho_scale = 5; bpy.context.scene.render.film_transparent = True; P["chip"] = c; P["top"] = (c[0], c[1], c[2]+d/2)
+if name == "vortex": # the same tunnel and light without the line, for the logo (logo/)
+    W, H = 1800, 1500; vortex(3, 4.2); ball(at(775, 330, 62), 5.0, mat("#ffe9bd", emit=2.6)); torus(at(775, 330, 61), 5.5, .28, mat("#ffb84a", emit=4), (pi/2, 0, 0)); torus(at(775, 330, 60), 6.5, .14, mat("#ff8a5a", emit=3), (pi/2, 0, 0)); P["sun"] = at(775, 330, 62)
+    lamps(); camera(CAM, AIM, 34*1600/1800)
 if name == "tunnelp":
     W, H = 780, 1688; vortex(0, 4.4); lamps(); camera((0, -15, 3.8), (0, 0, 3.4), 40)
 if name.startswith("lever"):
