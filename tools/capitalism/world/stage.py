@@ -4,7 +4,8 @@
 from boardkit import *
 mode, out, scale, spp = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 g = M("#f3c35a", .13, metal=1); gs = M("#eab54a", .32, metal=1); blk = M("#050608", .05, coat=1); LIT[0] = 1; win = lit("#ffc878", 1.7); dkw = M("#0b0d12", .04, coat=1); cream = M("#f3ead6", .6)
-FLOOR = "floor"; fl_ = box(-60, 60, -30, 70, -.2, 0, M("#020304", .06 if "neon" not in mode else .16, coat=0 if "neon" in mode else 1), 0)
+FLOOR = "floor"; fl_ = box(-60, 60, -30, 70, -.2, 0, M("#040405", .38) if "card" in mode else M("#020304", .06 if "neon" not in mode else .16, coat=0 if "neon" in mode else 1), 0)
+if "card" in mode: fl_.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .1   # Kevin: weaker reflections
 fl_.name = FLOOR
 def spin(p, r, z0, z1, m, n=48): return cyl((p[0], p[1], z0), (p[0], p[1], z1), r, m, n=n, b=.02)
 def pile(x, y, n, r, h, seed=1):
@@ -79,11 +80,11 @@ if mode.startswith("card"):
     def up(o): o.rotation_euler = (math.pi/2, 0, 0); o.location = (0, y, 2.35); return o
     for a in (rrect(1.72, 2.12, .2, -.12, .1, g, .05), rrect(1.655, 2.055, .15, 0, .14, blk, .03)): up(a)
     b = rrect(1.655, .42, .15, 0, .19, M("#d8641c" if K == "pawn" else c, .14, metal=.35, coat=1), .05); up(b).location.z = 2.35+1.6
-    icon3(K, 2.1, lambda u, v: (u, y-.2, 1.9+v), g, 1.2)
+    icon3(K, 1.9, lambda u, v: (u, y-.2, 2.3+v), g, 1.2)
     root = link(bpy.data.objects.new("root", None))
     for o in list(S.objects):
         if o.parent is None and o is not root and o.type in ("MESH", "CURVE", "FONT") and o.location.y+0 >= 0 and o.name != FLOOR: o.parent = root
-    root.rotation_euler = (0, 0, .2); person({"pawn": "tiffany", "haven": "chip", "hall": "mayor", "audit": "audrey"}[K], (-2.35, -.75, 0), .66, .2)
+    root.rotation_euler = (0, 0, .2); root.location.z = -.2; import piles; piles.drop(K, [(-1.72, 1.72, .72, 1.3, 0, 4, .2), (-3.0, -1.7, -1.2, -.4, 0, 2, 0)]); person({"pawn": "tiffany", "haven": "chip", "hall": "mayor", "audit": "audrey"}[K], (-2.35, -.75, 0), .66, .2)
 if mode.startswith("neon"):
     y = .9; c = {"pawn": ("#ff8a2a", "#ffd070"), "haven": ("#10e0b0", "#ff3f98"), "hall": ("#ff3458", "#ffd070"), "audit": ("#58a8ff", "#ffffff")}[K]
     two = {"pawn": lambda j, n: j >= n-3, "haven": lambda j, n: j in (0, n-1), "hall": lambda j, n: j in (0, n-1), "audit": lambda j, n: j == 0}[K]
