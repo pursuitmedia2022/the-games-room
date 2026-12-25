@@ -1,5 +1,5 @@
 # python over.py <name> <scale%> <samples> <outdir>   the pieces of Odd One Overboard, all see-through PNGs:
-# seaday, seadusk (the water; the page paints the sky behind it), seap (phone), balloon0..7, shark, fin, crate, sign
+# seaday, seadusk (the water; the page paints the sky behind it), seap (phone), balloon0..7, shark, fin, crate, sign, signl, cratew
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
@@ -132,7 +132,7 @@ if name == "fin":
     sky([(0, "#4fc0c8"), (.5, "#ffd8b8"), (1, "#8fb4f0")], .75); light("AREA", (-4, -5, 6), (0, 0, .8), 320, "#ffe6c0", 2); ortho((0, -20, 1.4), (-.1, 0, .8), 1.9)
 def wood(c):
     m = mat(c, .6, coat=.15, noise=.5, nscale=1, bump=.35); nt = m.node_tree; n = next(x for x in nt.nodes if x.type == "TEX_NOISE"); g = next(x for x in nt.nodes if x.type == "NEW_GEOMETRY"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.55, 1.5, 9); nt.links.new(g.outputs["Position"], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs["Vector"]); n.inputs["Distortion"].default_value = .6; return m
-if name in ("crate", "sign"):
+if name in ("crate", "sign", "signl", "cratew"):
     wd = [wood(c) for c in ("#c48a48", "#b0763a", "#d39c5c", "#a86c34")]; q = random.Random(2)
     if name == "crate":
         W, H = 640, 560; bk = mat("#3a2010", .9); box(-1.5, 1.5, -1.1, 1.1, -1.05, 1.05, bk, 0)
@@ -143,6 +143,20 @@ if name in ("crate", "sign"):
             for z in (-1, 1.05): box(x*1.5-.24, x*1.5+.24, -1.37, -1.28, z-.19, z+.19, brass, .04); [ball((x*1.5+a, -1.38, z), .045, gold, n=12) for a in (-.12, .12)]
         box(-1.14, 1.14, -1.3, -1.2, -.5, .56, mat("#fffaf0", .85, noise=.04, nscale=2), .04)
         rp = mat("#e2c892", .95, bump=.5, nscale=30); [cable([(d*1.5, -.1, 1.15), (d*.06, -.1, 2.25)], .06, rp) for d in (-1, 1)]; [cable([(d*1.5, -1.0, 1.18), (d*1.5, 1.0, 1.18)], .055, rp) for d in (-1, 1)]; torus((0, -.1, 2.32), .12, .055, rp, (pi/2, 0, 0)); ortho((0, -20, 6.4), (0, 0, .42), 4.15)
+    elif name == "cratew":  # wider, so that long answers fit its label
+        W, H = 800, 640; box(-2.12, 2.12, -1.1, 1.1, -1.05, 1.05, mat("#3a2010", .9), 0)
+        for k in range(5): z = -1.06+k*.43; box(-2.17, 2.17, -1.2, -1.08, z, z+.395, wd[(k*3+1) % 4], .03); box(-2.17, 2.17, -1.12+k*.45, -.71+k*.45, 1.05, 1.15, wd[k % 4], .03)
+        for x in (-2.08, 2.08): box(x-.17, x+.17, -1.32, -1.18, -1.12, 1.16, wd[1], .035)
+        for z in (-1.0, 1.05): box(-2.26, 2.26, -1.3, -1.16, z-.13, z+.13, wd[2], .035)
+        for x in (-1, 1):
+            for z in (-1, 1.05): box(x*2.1-.22, x*2.1+.22, -1.37, -1.28, z-.19, z+.19, brass, .04); [ball((x*2.1+a, -1.38, z), .045, gold, n=12) for a in (-.1, .1)]
+        box(-1.86, 1.86, -1.3, -1.2, -.56, .6, mat("#fffaf0", .85, noise=.04, nscale=2), .04)
+        rp = mat("#e2c892", .95, bump=.5, nscale=30); [cable([(d*2.0, -.1, 1.15), (d*.06, -.1, 1.95)], .06, rp) for d in (-1, 1)]; [cable([(d*2.0, -1.0, 1.18), (d*2.0, 1.0, 1.18)], .055, rp) for d in (-1, 1)]; torus((0, -.1, 2.02), .12, .055, rp, (pi/2, 0, 0)); ortho((0, -20, 6.4), (0, 0, .3), 3.95)
+    elif name == "signl":  # the tall one down the left of the TV, four planks
+        W, H = 1300, 560; box(-3.0, 3.0, 0, .3, -1.05, 1.05, mat("#3a2010", .9), 0)
+        for k in range(4): z = -1.12+k*.56; box(-3.12+.1*(k % 2), 3.12-.09*(k == 2), -.2, .1, z, z+.535, wd[(k*3+1) % 4], .05)
+        for x in (-2.72, 2.72): box(x-.12, x+.12, -.32, -.18, -1.24, 1.24, brass, .04); [ball((x, -.34, z), .055, gold, n=12) for z in (-.84, -.28, .28, .84)]
+        ortho((0, -20, 2.2), (0, 0, 0), 2.8)
     else:
         W, H = 1400, 300; box(-6.1, 6.1, 0, .3, -.78, .78, mat("#3a2010", .9), 0)
         for k in range(3): z = -.84+k*.56; box(-6.25+.12*(k % 2), 6.25-.1*(k == 2), -.2, .1, z, z+.535, wd[(k*2+1) % 4], .05)
