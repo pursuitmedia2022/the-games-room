@@ -25,6 +25,7 @@ import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { truthmachine } from "./phone/truthlab.js";
+import { overboardPage } from "./phone/overboard.js";
 import { doublebill } from "./phone/doublebill.js";
 import { timelinePage } from "./phone/timeline.js";
 import { cannonball } from "./phone/cannon.js";
@@ -270,6 +271,8 @@ function handle(m) {
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
     case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
+    // Odd One Out, Odd One Overboard: your balloon, up or down (phone/overboard.js)
+    case "ob": clearTimeout(queued); overboardPage(m, ctx); break;
     // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
     case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
     // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
