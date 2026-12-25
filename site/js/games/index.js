@@ -47,7 +47,7 @@ GAMES.push(
   { ...T("phony", "Phony", "party", "Secret word · 3 to 8 players", "3–8", "Everyone knows the secret word except the Phony. Give a clue, then find the faker."), logo: "/brand/games/phony.svg" },
   T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · solo or party", "1–6", "Roll five dice three times a turn and fill your score card."),
-  T("broadside", "Broadside", "classic", "Sea battle · solo or two players", "1–2", "Hide your fleet, then take turns firing. First to sink the other fleet wins."),
+  T("broadside", "Broadside", "classic", "Sea battle · solo or party", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
   T("motive", "Motive", "classic", "Murder mystery · solo or party", "1–6", "A murder at the Grand Hotel. Work out who did it, with what, and where."),
   T("wordsmith", "Wordsmith", "classic", "Word game · solo or party", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Capitalism", "classic", "Property trading · solo or party", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
