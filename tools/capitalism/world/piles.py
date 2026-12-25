@@ -45,19 +45,26 @@ def case():
     l = M("#3b1d10", .42, coat=.4, noise=.3, nscale=8); box(-.42, .42, -.1, .1, -.3, .24, l, .035); box(-.425, .425, -.012, .012, -.305, .245, g, .004); tube([(-.13, 0, .24), (-.12, 0, .34), (.12, 0, .34), (.13, 0, .24)], .022, l); [box(x-.05, x+.05, -.112, -.09, .06, .15, g, .008) for x in (-.24, .24)]
 def key(): torus((0, .2, 0), .11, .028, g); cyl((0, .1, 0), (0, -.32, 0), .026, g, n=20); box(-.0, .1, -.31, -.27, -.02, .02, g, .006); box(0, .075, -.23, -.19, -.02, .02, g, .006)
 def hat():
-    y = M("#f0b322", .22, coat=1); lathe([(.4, -.1), (.41, -.085), (.3, -.06), (.285, .04), (.22, .17), (.11, .235), (0, .25)], y, n=60); extr([(-.035, -.02), (.035, -.02), (.035, .05), (-.035, .05)], -.2, .2, y, .015).location.z = .2
+    y = M("#e88a00", .3, coat=.6); lathe([(.4, -.1), (.41, -.085), (.3, -.06), (.285, .04), (.22, .17), (.11, .235), (0, .25)], y, n=60); extr([(-.035, -.02), (.035, -.02), (.035, .05), (-.035, .05)], -.2, .2, y, .015).location.z = .2
 def plan():
     b = M("#2a5f9e", .6); cyl((-.5, 0, 0), (.5, 0, 0), .075, b, n=36, b=.004); [cyl((s*.5, 0, 0), (s*.503, 0, 0), .055, M("#dfe9f5", .7), n=30) for s in (-1, 1)]; torus((0, 0, 0), .078, .014, M("#b3122c", .4, coat=.5), (0, math.pi/2, 0))
 BIG = 1.6   # Kevin: "make the stuff a bit larger and then a bit less of it"
 SETS = {"pawn": [(watch, 2), (ring, 1), (ruby, 1), (candle, 1), (pearls, 1), (ingot, 1), (cash, 1), (coin, 7)], "haven": [(ingot, 2), (cash, 4), (star, 1), (passport, 1), (coin, 5)],
         "hall": [(envelope, 4), (cash, 4), (gavel, 1), (coin, 5)], "audit": [(folder, 4), (receipt, 3), (calc, 1), (stamp, 1), (gavel, 1)],
-        "rent": [(case, 2), (cash, 5), (bottle, 1), (coin, 7)], "tower": [(hat, 2), (plan, 2), (bottle, 1), (ingot, 3), (coin, 5)]}
-def drop(k, solid, x=(-1.2, 1.6), y=(-.45, .45), seed=3, frames=110, tries=7):
+        "rent": [(case, 2), (cash, 5), (bottle, 1), (coin, 7)], "tower": [(hat, 1), (plan, 2), (bottle, 1), (ingot, 2), (coin, 4)]}
+H = math.pi/2
+PLACED = {"tower": {"hat": [(1.5, -.62, .165, .06, -.1, .5)], "bottle": [(1.32, .12, .8, 0, 0, .3)], "plan": [(-.98, -.72, .125, 0, 0, .16), (-.92, -.42, .125, 1, 0, -.12)], "ingot": [(2.08, -.1, .105, 0, 0, 1.1), (2.1, -.08, .315, 0, 0, .7)], "coin": [(.3, -1.0, .036, 0, 0, 0), (.36, -1.03, .108, 0, 0, 1), (.32, -.99, .18, 0, 0, 2), (.78, -1.12, .036, 0, 0, 0)]}}   # too tight round the tower for a natural fall
+def drop(k, solid, x=(-1.2, 1.6), y=(-.45, .45), seed=3, frames=110, tries=16):
     """solid: boxes (x0,x1,y0,y1,z0,z1,turn) the pile leans on"""
     q = random.Random(seed); best = None; S = bpy.context.scene; items = []; V = bpy.context.view_layer
     for fn, n in SETS[k]:
         obs = new(fn); bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in obs]; V.objects.active = obs[0]; bpy.ops.object.convert(target="MESH"); obs = list(bpy.context.selected_objects); V.objects.active = obs[0]; obs[0].data = obs[0].data.copy(); bpy.ops.object.join(); o = V.objects.active; o.scale = tuple(v*BIG for v in o.scale); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        o["f"] = fn.__name__
         for i in range(n): c = o if i == n-1 else link(o.copy()); items.append(c)
+    if k in PLACED:
+        for n, ps in PLACED[k].items():
+            for o, a in zip([o for o in items if o["f"] == n], ps): o.location = a[:3]; o.rotation_euler = a[3:]
+        return items
     q.shuffle(items); items.sort(key=lambda o: -max(o.dimensions)+q.uniform(-.25, .25))
     def rb(o, t, shape="CONVEX_HULL"): bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); V.objects.active = o; bpy.ops.rigidbody.object_add(type=t); r = o.rigid_body; r.collision_shape = shape; r.friction = .85; r.restitution = .05; r.use_margin = True; r.collision_margin = .004; return r
     solid = solid+[(x[0]-1, x[1]+1.5, y[0]-1.15, y[0]-.85, 0, 9, 0), (x[1]+.9, x[1]+1.2, -3, 3, 0, 9, 0)]; st = [box(-20, 20, -20, 20, -1, 0, g, 0)]   # walls keep the pile together
@@ -72,7 +79,7 @@ def drop(k, solid, x=(-1.2, 1.6), y=(-.45, .45), seed=3, frames=110, tries=7):
         for f in range(1, frames+1): S.frame_set(f)
         dg = bpy.context.evaluated_depsgraph_get(); mw = [o.evaluated_get(dg).matrix_world.copy() for o in items]; bad = 0
         for o, a in zip(items, mw):
-            zs = [(a @ Vector(c)).z for c in o.bound_box]; bad += max(0, max(zs)-min(zs)-.5)*3+max(0, max(zs)-1.1)*3+(a.translation.y > .75)*2+(a.translation.x < -1.5)*1.5+(a.translation.y > .2)*.4
+            bb = [a @ Vector(c) for c in o.bound_box]; zs = [v.z for v in bb]; bad += (min(v.x for v in bb) < -1.75)*4+(o["f"] == "hat")*4*max(0, .8-a.to_3x3().normalized()[2][2]); bad += max(0, max(zs)-min(zs)-.5)*3+max(0, max(zs)-1.1)*3+(a.translation.y > .75)*2+(a.translation.x < -1.5)*1.5+(a.translation.y > .2)*.4
         if best is None or bad < best[0]: best = (bad, mw)
     print("PILE", k, round(best[0], 2)); bpy.ops.rigidbody.world_remove()
     for o, a in zip(items, best[1]): o.matrix_world = a

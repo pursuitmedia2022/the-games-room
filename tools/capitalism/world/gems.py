@@ -35,6 +35,8 @@ if __name__ == "__main__":
     if cut == "step":
         w, h = W/2-.12, H/2-.08; step(w, h, G); solid([(octo(w-.01, h-.01, .19), -.41), (octo(w-.01, h-.01, .19), -.44)], foil, False)
         setting(w, h, gg)
+    if cut == "bare":   # Kevin's pick: just the stone, no gold
+        w, h = W/2-.03, H/2-.03; step(w, h, G, .24); solid([(octo(w-.3, h-.2, .08), -.41), (octo(w-.3, h-.2, .08), -.43)], M("#ffffff", .25, metal=1), False)
     if cut == "halo":
         w, h = W/2-.2, H/2-.16; brill(w, h, G, 32, 3.2); q = oval(w+.02, h+.02, 90, 0, 3.2); tube([(x, .0, z) for x, z in q+q[:2]], .02, gg); solid([(oval(w-.01, h-.01, 90, 0, 3.2), -.5), (oval(w-.01, h-.01, 90, 0, 3.2), -.52)], foil, False)
         big = oval(w+.1, h+.1, 1440, 0, 3.2); L = [0]; [L.append(L[-1]+math.dist(big[i], big[(i+1) % 1440])) for i in range(1440)]; n = round(L[-1]/.135); j = 0
@@ -44,8 +46,10 @@ if __name__ == "__main__":
         q = oval(w+.175, h+.175, 90, 0, 3.2); tube([(x, .03, z) for x, z in q+q[:2]], .018, gg)
     if cut == "round":
         r = H/2-.07; brill(r, r, G, 16); torus((0, 0, 0), r+.02, .03, gg, (math.pi/2, 0, 0)); cyl((0, .5, 0), (0, .52, 0), r, foil, n=60); [claw((r-.0)*math.cos(a), (r-.0)*math.sin(a), 0, .055) for a in (i*TAU/8+TAU/16 for i in range(8))]
-    for i in range(-3, 4): light("AREA", (i*1.3, -3.2, 1.6+.5*(i % 2)), (i*.8, 0, 0), 36, "#fff6e6", .22, 1.3).visible_glossy = cut != "step" or W < 3   # no lamp shapes behind the letters of a long stone
-    light("AREA", (0, -4, -1.4), (0, 0, 0), 60, "#ffe2b0", 4, .3); light("AREA", (-3, -3, 3), (0, 0, 0), 90, "#ffffff", .6); sky([(0, "#1a1410"), (.45, "#6b5c4c"), (.55, "#fff4e0"), (.62, "#3a322c"), (1, "#c8baa8")], 1.1)
+    if cut == "bare": [light("AREA", (s*(W/2+1.3*k-.02), -3.2, 1.6+.5*(k % 2 == 0)), (s*W/2*.7, 0, 0), 45, "#fff6e6", .22, 1.3) for s in (-1, 1) for k in (0, 1, 2)]   # sparkle at the two ends, never behind the words
+    else:
+        for i in range(-3, 4): light("AREA", (i*1.3, -3.2, 1.6+.5*(i % 2)), (i*.8, 0, 0), 36, "#fff6e6", .22, 1.3).visible_glossy = cut not in ("step", "bare") or W < 3   # no lamp shapes behind the letters of a long stone
+    light("AREA", (0, -4, -1.4), (0, 0, 0), 60, "#ffe2b0", 4, .3).visible_glossy = cut != "bare"; light("AREA", (-3, -3, 3), (0, 0, 0), 90, "#ffffff", .6); [setattr(o, "visible_transmission", False) for o in S.objects if o.type == "LIGHT" and cut == "bare" and abs(o.location.x) < .1]; sky([(0, "#1a1410"), (.45, "#6b5c4c"), (.55, "#fff4e0"), (.62, "#3a322c"), (1, "#c8baa8")], 1.1)
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); link(cam); cam.data.type = "ORTHO"; cam.data.ortho_scale = W; cam.location = (0, -8, 0); cam.rotation_euler = (math.pi/2, 0, 0); S.camera = cam
     for o in S.objects:
         if o.type == "LIGHT": o.visible_camera = False
