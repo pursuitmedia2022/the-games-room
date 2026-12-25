@@ -206,7 +206,7 @@ export function win(X, stars, winners, top, alone) {
     burst(x, y + 60, s, 60, 1250, 1); burst(x, y + 60, s - 0.45, 40, 1100, 70); if (s > 0.05) { const u = clamp((s - 0.05) / 1.1); shadow(800, 838, 190 * u); gang(800, lerp(y, 640, u) - sin(u * PI) * 210, lerp(80, 330, easeOut(u)), () => [0, 0, { turn: (1 - u) * -12 }]); }
   }
   function hero(T) { // "One last million! (One last million!)  Sitting in the vault!"
-    const s = T - V, beat = abs(sin(s * PI * 2)); camera(800, 450, 1.02 + 0.015 * beat); vault(false); X.fillStyle = "rgba(20,60,50,.45)"; X.fillRect(-100, -100, 1900, 1200); rays(800, 520, T, 0.17); rain(s, 46, 460, 9); X.drawImage(heap, -40, 650, 1680, 346); shadow(800, 740, 170, 0.3); gang(800, 590, 300, (n) => [0, -abs(sin(s * PI + n)) * 46, { turn: sin(s * PI * 2 + n) * 0.1 }]);
+    const s = T - V, beat = abs(sin(s * PI * 2)); camera(800, 450, 1.02 + 0.015 * beat); vault(false); X.fillStyle = "rgba(20,60,50,.45)"; X.fillRect(-100, -100, 1900, 1200); rays(800, 520, T, 0.17); rain(s, 46, 460, 9); X.drawImage(heap, -40, 650, 1680, 346); shadow(800, 740, 170, 0.3); gang(800, 622, 270, (n) => [0, -abs(sin(s * PI + n)) * 46, { turn: sin(s * PI * 2 + n) * 0.1 }]);
     flat(title, 800, 108, k.fits(title, 168, 1400), T, V + 2.06); if (top) say(winners > 1 ? `${money(top)} EACH` : money(top), 800, 252, 132, T, V + 3.84, 1e9, { fill: "#ffd76a" }); else say("RICH AT LAST!", 800, 252, 118, T, V + 3.84, 1e9, { fill: "#ffd76a" });
     rest.slice(0, 6).forEach((i, n, l) => { const t = s - 6.0 - n * 0.08, left = n < l.length / 2, x = left ? 130 + n * 170 : 1470 - (l.length - 1 - n) * 170; if (t > 0) chip(i, x, lerp(1050, 790, spring(t / 0.35)), 150, { turn: (left ? 1 : -1) * 0.22 }); }); // here they come
   }
