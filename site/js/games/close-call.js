@@ -12,7 +12,7 @@ import { lookFelt, fit } from "../lib/looks.js";
 import { factsFor } from "../data/facts.js";
 import { ESTIMATES } from "../data/closecall.js";
 import { TARGETS, SHOTS, land } from "../lib/cannonrules.js";
-import { musicStart } from "../lib/music.js";
+import { musicStart, themeSong } from "../lib/music.js";
 import { circusReady, cannonEl, targetEl, picture, puffs, spread, cannonSfx as sfx } from "../lib/cannon.js";
 
 const MS = 30_000, SOLO_MS = 45_000;
@@ -31,6 +31,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("close"); // the lobby keeps its usual look
   const loading = circusReady(), ui = shell(root, game);
+  themeSong("lightthefuse", "cannonballs");
   await intro(ui.body, game, {
     rules: ["Eight questions, and every answer is a number. Your guess is how far you fly.", "The closer you land to the right number, the more you score, up to 100.",
       "Land in the target for 50 more. It starts as a paddling pool and shrinks to a bathtub, a bucket, then a teacup.", "The last two shots are at the teacup, and they’re worth triple.",
