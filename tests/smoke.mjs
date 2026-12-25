@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const GAMES = ["lie-detector", // Final Reel has its own test: tests/reel.mjs
-  "sound-check", "timeline", "odd-one-out", "close-call"]; // Double Bill, The Last Million, One Take, Full House and Take Your Pick have their own tests: tests/doublebill.mjs, tests/liveateight.mjs, tests/fullhouse.mjs, tests/takeyourpick.mjs
+  "sound-check", "odd-one-out", "close-call"]; // Double Bill, Timeline, The Last Million, One Take, Full House and Take Your Pick have their own tests: tests/doublebill.mjs, tests/timeline.mjs, tests/liveateight.mjs, tests/fullhouse.mjs, tests/takeyourpick.mjs
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });

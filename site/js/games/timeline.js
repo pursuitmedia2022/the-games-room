@@ -15,6 +15,7 @@ import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunne
 const ROUNDS = 10, MS = 45_000, LAST = HOME - 1;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], cap = (t) => t[0].toUpperCase() + t.slice(1);
+const year = (y) => (y > 0 && y < 1000 ? `AD ${y}` : fmtYear(y));
 const togo = (n) => `${n} ${n === 1 ? "stop" : "stops"} from home`;
 
 function drawFour(pool) {
@@ -53,6 +54,7 @@ export default async function play(root, game) {
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
     const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    stage.classList.toggle("tall", !lp && w < innerHeight * .8); // a phone held upright: the question goes above the line, and big
     const k = lp ? Math.min(w / 1540, innerHeight / 720) : Math.min(w / 1600, innerHeight / 900);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 446 : 450) * k}px) scale(${k})`;
   };
@@ -118,7 +120,7 @@ export default async function play(root, game) {
     // the right order
     const got = new Map(players.map((p) => [p.id, orders.get(p.id).filter((e, k) => truth[k] === e).length])), mine = orders.get(me.id);
     const from = new Map(players.map((p) => [p.id, p.stop])), full = players.filter((p) => got.get(p.id) === 4), none = players.filter((p) => !got.get(p.id));
-    const list = show("sorted", kick("Oldest to newest"), h("div", { class: "tl-list" }, truth.map((ev, k) => h("div", { class: `tl-tile ${solo && mine.length ? (mine[k] === ev ? "good" : "bad") : ""}`, style: { "--i": k } }, h("b", { class: "tl-y" }, fmtYear(ev.y)), h("span", { class: "label" }, ev.e), solo && mine.length ? h("i", { "aria-label": mine[k] === ev ? "Right" : "Wrong" }, mine[k] === ev ? "✓" : "✗") : null))));
+    const list = show("sorted", kick("Oldest to newest"), h("div", { class: "tl-list" }, truth.map((ev, k) => h("div", { class: `tl-tile ${solo && mine.length ? (mine[k] === ev ? "good" : "bad") : ""}`, style: { "--i": k } }, h("b", { class: "tl-y" }, year(ev.y)), h("span", { class: "label" }, ev.e), solo && mine.length ? h("i", { "aria-label": mine[k] === ev ? "Right" : "Wrong" }, mine[k] === ev ? "✓" : "✗") : null))));
     list.querySelectorAll(".label").forEach((l) => fit(l, 19, 13)); sfx("sort");
     players.forEach((p) => { const n = got.get(p.id); world.tag(p, n === 4 ? "Perfect" : n ? `${n} right` : "None right", n === 4 ? "good" : n ? "" : "bad"); });
     setTimeout(() => life.alive && sfx(full.length ? "perfect" : solo && none.length ? "wrong" : "right"), 500);
@@ -141,7 +143,7 @@ export default async function play(root, game) {
       text = [home.length ? "" : brink.length || stay.length ? "The last jump takes a perfect round." : full.length ? "Four right is four stops." : lead ? `The front is in ${STOPS[lead]}, ${COUNT[HOME - lead]} stops from home.` : "", slid.length ? `${list3(slid)} got nothing right and slipped back one.` : none.length && !lead ? "Not one in the right place." : ""].filter(Boolean).join(" ");
     }
     say(title, text);
-    players.forEach((p) => tell(p, { step: "res", got: got.get(p.id), late: !orders.get(p.id).length, from: STOPS[from.get(p.id)], now: STOPS[p.stop] || "today", back: p.stop < from.get(p.id), same: p.stop === from.get(p.id), left: HOME - p.stop, truth: truth.map((e) => [fmtYear(e.y), e.e]) }));
+    players.forEach((p) => tell(p, { step: "res", got: got.get(p.id), late: !orders.get(p.id).length, from: STOPS[from.get(p.id)], now: STOPS[p.stop] || "today", back: p.stop < from.get(p.id), same: p.stop === from.get(p.id), left: HOME - p.stop, truth: truth.map((e) => [year(e.y), e.e]) }));
     await hold(ms + 250); if (!life.alive) return;
     if (home.length) break;
     world.names(true); if (brink.length) sfx("close");

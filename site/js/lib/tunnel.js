@@ -12,24 +12,33 @@ export const tunnelReady = () => Promise.all(["tunnel", "ride"].map(load));
 export const STOPS = ["2560 BC", "776 BC", "44 BC", "AD 79", "1066", "1215", "1492", "1666", "1789", "1912", "1969", "1989"], HOME = STOPS.length;
 const LIGHT = [775, 330];
 // where each stop is on the picture, and how far away it is (worlds.py prints these in tunnel.json)
-const NODE = [[271, 569, 18], [422, 605, 18], [573, 593, 18.4], [724, 605, 18.8], [876, 590, 19.3], [1028, 598, 19.8], [1177, 572, 20.6], [1319, 555, 21.4], [1364, 353, 28], [1234, 308, 29], [1099, 294, 30], [968, 289, 31.5]].map(([x, y, d]) => ({ x, y, k: 18 / d }));
-const W = 2.4 * U, H = 2.7 * U, HEAD = 1.9 * U, FOOT = 1.7 * U; // the room one couch needs: across, from row to row, above the chip's middle, below it
+const NODE = [[271, 569, 18], [422, 605, 18], [573, 593, 18.4], [724, 605, 18.8], [876, 590, 19.3], [1028, 598, 19.8], [1177, 572, 20.6], [1319, 555, 21.4], [1364, 353, 28], [1234, 308, 29], [1099, 294, 30], [968, 289, 31.5]].map(([x, y, d]) => ({ x, y, k: 16.4 / d }));
+const W = 2.4 * U, H = 3 * U, HEAD = 1.9 * U, FOOT = 1.7 * U; // the room one couch needs: across, from row to row, above the chip's middle, below it
 
-/** Where n couches go at stop i, given which stops have somebody at them: [{ x, y, k }], front row last. */
-export function park(i, n, busy) {
-  const N = NODE[i], up = i > 7, top = up ? 112 : 408, base = N.y - 20 * N.k;
-  const near = (step) => { for (let j = i + step; j >= 0 && j < HOME && (j > 7) === up; j += step) if (busy.has(j)) return Math.abs(NODE[j].x - N.x) / 2; return 190; };
-  // the line runs left to right along the bottom, and back the other way at the top
-  let l = N.x - near(up ? 1 : -1), r = N.x + near(up ? -1 : 1); l = Math.max(l, up ? 905 : 95); r = Math.min(r, 1505);
-  const room = Math.max(r - l, W * N.k * .98), tall = base + FOOT * N.k - top; let best = null;
-  for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), k = Math.min(N.k, room / (c * W), tall / (HEAD + FOOT + (rows - 1) * H)); if (!best || k > best.k + .001) best = { c, rows, k }; }
-  const { c, rows, k } = best, wide = c * W * k, mid = Math.min(Math.max(N.x, l + wide / 2), Math.max(r - wide / 2, l + wide / 2)), floor = base + (N.k - k) * FOOT;
-  return Array.from({ length: n }, (_, j) => { const row = rows - 1 - Math.floor(j / c), inRow = row ? c : n - (rows - 1) * c || c; return { x: mid + ((j % c) - (inRow - 1) / 2) * W * k, y: floor - row * H * k, k }; });
+/** Where everybody parks. n = how many couches are at each of the twelve stops. Returns for each stop [{ x, y, k }], front row last. Crowds make rows,
+ *  spread along the line past their neighbours if they must, and shrink only as much as they have to. */
+export function park(n) {
+  const out = n.map(() => []);
+  for (const up of [false, true]) { // the line runs left to right along the bottom, and back the other way at the top
+    const L = up ? 905 : 95, R = 1505, top = up ? 112 : 408, here = NODE.map((_, i) => i).filter((i) => n[i] && (i > 7) === up).sort((a, b) => NODE[a].x - NODE[b].x); let best = null;
+    for (let s = 1; here.length && s > .4; s -= .05) {
+      const G = here.map((i) => { const N = NODE[i], k = N.k * s, tall = N.y - 20 * N.k + FOOT * N.k - top, rows = Math.max(1, Math.min(n[i], 1 + Math.floor((tall / k - HEAD - FOOT) / H))), c = Math.ceil(n[i] / rows); return { i, N, k, c, rows, w: c * W * k }; });
+      const all = G.reduce((t, g) => t + g.w, 0); if (all > R - L && s > .45) continue;
+      // as near to their own stop as they can get without touching: neighbours that would overlap share the difference
+      let sum = 0; const B = []; for (const g of G) { B.push({ y: g.N.x - g.w / 2 - sum, n: 1 }); sum += g.w; while (B.length > 1 && B[B.length - 2].y > B[B.length - 1].y) { const q = B.pop(), p = B.pop(); B.push({ y: (p.y * p.n + q.y * q.n) / (p.n + q.n), n: p.n + q.n }); } }
+      const Y = B.flatMap((b) => Array(b.n).fill(Math.max(L, Math.min(R - all, b.y)))); sum = 0;
+      G.forEach((g, j) => { g.mid = Y[j] + sum + g.w / 2; sum += g.w; });
+      const cost = (1 - s) * 600 + Math.max(...G.map((g) => Math.abs(g.mid - g.N.x) + g.w / 2)); if (!best || cost < best.cost) best = { cost, G };
+    }
+    for (const { i, N, k, c, rows, mid } of best?.G || []) { const floor = N.y - 20 * N.k + (N.k - k) * FOOT;
+      out[i] = Array.from({ length: n[i] }, (_, j) => { const row = rows - 1 - Math.floor(j / c), inRow = row ? c : n[i] - (rows - 1) * c; return { x: mid + ((j % c) - (inRow - 1) / 2) * W * k, y: floor - row * H * k, k }; }); }
+  }
+  return out;
 }
 
 /** The scene. el goes at the back of the stage. solo: no names. */
 export function tunnel(players, solo) {
-  const folk = h("div", { class: "tl-layer" }), labels = h("div", { class: "tl-layer" }), years = h("div", { class: "tl-layer" });
+  const folk = h("div", { class: "tl-layer folk" }), labels = h("div", { class: "tl-layer labels" }), years = h("div", { class: "tl-layer years" });
   const el = h("div", { class: "tl-world" }, h("div", { class: "tl-sky" }), h("div", { class: "tl-glow" }), years, folk, labels, h("b", { class: "tl-today" }, "Today"));
   const pills = STOPS.map((s) => { const e = h("span", { class: "tl-year" }, s); years.append(e); return e; }), R = new Map();
   players.forEach((p) => {
@@ -45,7 +54,7 @@ export function tunnel(players, solo) {
       const at = STOPS.map(() => []); players.forEach((p) => { if (p.stop < HOME) at[p.stop].push(p); });
       const busy = new Set(at.flatMap((l, i) => (l.length ? [i] : []))); let longest = 0;
       pills.forEach((e, i) => { const N = NODE[i], on = busy.has(i); e.classList.toggle("on", on); e.style.left = `${N.x}px`; e.style.top = `${N.y + (i > 7 ? 22 : 32)}px`; e.classList.toggle("small", i > 7); });
-      const spots = new Map(); at.forEach((l, i) => { if (!l.length) return; const S = park(i, l.length, busy); l.forEach((p, j) => spots.set(p.id, S[j]));
+      const spots = new Map(), P = park(at.map((l) => l.length)); at.forEach((l, i) => { if (!l.length) return; const S = P[i]; l.forEach((p, j) => spots.set(p.id, S[j]));
         const low = S[S.length - 1], mid = (Math.min(...S.map((s) => s.x)) + Math.max(...S.map((s) => s.x))) / 2; pills[i].style.left = `${mid}px`; pills[i].style.top = `${low.y + (solo ? .95 * U * low.k : Math.max(1.16 * U * low.k, .72 * U * low.k + 21))}px`;
         for (const [j, o] of pills.entries()) if (j !== i && !busy.has(j)) { const x = NODE[j].x, y = NODE[j].y; if (S.some((s) => Math.abs(x - s.x) < W * s.k / 2 + 30 && y > s.y - HEAD * s.k && y < s.y + FOOT * s.k + 40)) o.classList.add("hid"); } });
       pills.forEach((e, i) => { if (busy.has(i)) e.classList.remove("hid"); }); if (!from) pills.forEach((e) => e.classList.remove("wait"));
