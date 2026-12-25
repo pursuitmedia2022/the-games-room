@@ -30,6 +30,7 @@ export const CAST = [
   { id: "barry", n: "Bargain Barry", set: 4, c: "red", l: "Runs the $9 balloon tours. Not a player: only in Odd One Overboard's film." },
   { id: "barrybald", n: "Bargain Barry, cap gone", set: 4, c: "red", l: "" },
   { id: "barrycap", n: "Bargain Barry's cap", set: 4, c: "red", l: "" },
+  { id: "gaston", n: "Monsieur Gaston", set: 4, c: "green", l: "Roulette's croupier. Not a player." },
   { id: "sheriff", n: "The Sheriff of Dusty Gulch", set: 4, c: "yellow", l: "Not a player: only in Five Dice's films." },
   { id: "sheriff1", n: "The Sheriff, screaming", set: 4, c: "yellow", l: "" }, { id: "sheriff2", n: "The Sheriff, furious", set: 4, c: "yellow", l: "" },
   { id: "sheriff3", n: "The Sheriff, overjoyed", set: 4, c: "yellow", l: "" }, { id: "sheriff4", n: "The Sheriff, asleep", set: 4, c: "yellow", l: "" },
@@ -204,6 +205,12 @@ const BUILD = {
     // a white silk scarf, blowing off to one side
     { const w = two(mt("#fbf6ea", { roughness: .6, sheen: .5 })); K.tube([[-.8, -.72, .12], [-.4, -.98, .26], [0, -1.05, .3], [.4, -.98, .26], [.8, -.72, .12]], .15, w); K.tube([[.6, -.86, .16], [1.0, -.8, .1], [1.3, -.92, .05], [1.62, -.72, 0], [1.9, -.84, 0]], .13, w, K.g, 1); K.tube([[.6, -.92, .12], [.95, -1.02, .1], [1.2, -1.16, .05], [1.5, -1.06, 0]], .12, w, K.g, 1); } return K; },
   barrybald(c) { return BUILD.barry(c, true); },
+  gaston(c) { const K = kit("#f6d2b4", c, "#1c0f10"), H = HAIR(0x17131a), S = mt("#17131a", { roughness: .3, clearcoat: 1, clearcoatRoughness: .25 }), au = GOLD();
+    for (const d of [1, -1]) { for (let i = 0; i < 13; i++) { const u = i / 12; K.tube([[d * .02, .98 + .1 * (1 - u) - u * .12, .2 + u * .06 - .1 * (1 - u)], [d * (.36 + .1 * (1 - u)), .98 - u * .3 + .08 * (1 - u), .22], [d * (.78 + .1 * (1 - u)), .7 - u * .28, .2], [d * (1.0 + .04 * (1 - u)), .3 - u * .1, .1]], .085, i % 4 === 3 ? H : S, K.g, 1); } K.tube([[d * .98, .34, .12], [d * 1.0, .12, .16], [d * .95, -.08, .17]], .075, S, K.g, 1); }
+    K.ball([0, .66, -.12], .95, S, [1, .52, .42]); K.eyes(.14, .25); K.brows(.37, .25, .16, S, .042, -.1); cheeks(K, "#ee8a78", .53, -.1, .12); nose(K, "#eab08c", -.05, .1);
+    for (const d of [1, -1]) K.tube([[d * .0, -.21, .27], [d * .2, -.27, .32], [d * .42, -.29, .3], [d * .6, -.2, .27], [d * .66, -.05, .26], [d * .56, .02, .26], [d * .49, -.05, .26]], .075, S, K.g, 2); smile(K, -.47, .14, .05);
+    { const b = at(K, [0, -1.0, .3]), R = mt("#c8102e", { roughness: .35, clearcoat: .6, sheen: 1 }); for (const d of [1, -1]) { K.add(rbox(.5, .42, .16, .08), R, [d * .32, 0, 0], [0, 0, d * .06], [1, 1, 1], b); K.ball([d * .52, 0, .02], .24, R, [.55, 1, .5], b); for (const y of [.09, -.07]) K.tube([[d * .16, y * .5, .1], [d * .36, y, .115], [d * .52, y * 1.3, .11]], .014, mt("#8d0a20"), b); } K.add(rbox(.2, .26, .2, .07), R, [0, 0, .04], [0, 0, 0], [1, 1, 1], b); K.ball([0, 0, .15], .045, au, [1, 1, .7], b); }
+    return K; },
   barrycap(c) { const K = kit("#eeb48e", c), g = new T.Group(); flycap(K, at(K, [0, .3, .02], [0, 0, 0], g)); return { g }; },
   // the dogs' club (Hold'em): a dog's face made of the same parts as everyone else's
   brutus(c) { const K = kit("#f3dfbe", c, "#2a1408"), B = wool("#a8622f", { sheen: .6 }), W = wool("#fff6e6", { roughness: .7 }), F = wool("#2b2830", { sheen: .8 });
