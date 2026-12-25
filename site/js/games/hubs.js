@@ -14,7 +14,7 @@ export const HUBS = [
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23).
     games: ["capitalism", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank", "checkers"] },
   { id: "casino", players: "1–8", name: "Card Games", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
-    blurb: "Last Card, Hold'em, blackjack and the casino tables. Played for chips, never real money.",
+    blurb: "Last Card, Doghouse Poker, blackjack and the casino tables. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
     // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
     // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.

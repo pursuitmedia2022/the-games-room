@@ -1,7 +1,8 @@
 // Five Dice: roll five dice up to three times a turn, holding the ones you like, then score them in one box
 // of your card. Thirteen turns fill the card. 35 bonus points for 63 or more in the top half.
 // Party: players take turns; the player whose turn it is holds and rolls on their phone.
-// A wide screen gets the casino dice and the paper score pad (lib/fivestage.js); small screens keep the dice and score card.
+// Wanted! (Kevin's pick 2026-12-25): a Wild West saloon where your score is the bounty on your wanted poster. A wide screen gets the saloon
+// (lib/fivestage.js); small screens keep the plain dice and score card.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
@@ -11,9 +12,12 @@ import { badge } from "../../lib/players.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
-import { fiveStage, handName } from "../../lib/fivestage.js";
+import { fiveStage, handName, saloonReady } from "../../lib/fivestage.js";
 import { preloadDice } from "../../lib/rolldice.js";
 import { play as sound } from "../../lib/fx.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -36,16 +40,28 @@ export const CATS = [
 const topSum = (card) => CATS.filter((c) => c.top).reduce((t, c) => t + (card[c.id] || 0), 0);
 export const total = (card) => Object.values(card).reduce((a, b) => a + b, 0) + (topSum(card) >= 63 ? 35 : 0);
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
-  lookFelt("dice");
+  lookFelt("dice"); // the lobby keeps its usual look (Kevin 2026-12-25)
   preloadDice();
-  const ui = shell(root, game);
+  const loading = saloonReady();
+  const ui = shell(root, game), film = !filmShown;
+  if (film) TACHE_FILM.load(); else themeSong("priceonmysoul", "uprightpiano"); // the film is about to sing the song
   const saved = await lobbyWithSave(ui.body, game, {
-    rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus."],
+    rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus.", "Your score is the bounty on your wanted poster. The most wanted wins."],
   });
   if (!life.alive) return;
+  await loading;
+  if (!life.alive) return;
+  lookFelt("saloon");
   const players = gamePlayers();
+  if (film && !saved) { // a saved game carries straight on
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has robbed the Sheriff!");
+    await playFilm(TACHE_FILM, players); if (!life.alive) return;
+  } else { musicStop(); TACHE_FILM.load(); }
+  musicStart("uprightpiano");
   const party = isParty(players);
   players.forEach((p) => { p.card = {}; p.score = 0; });
   let dice = [1, 2, 3, 4, 5], held = [false, false, false, false, false], rolls = 0, cur = null, rolled = new Set();
@@ -71,7 +87,7 @@ export default async function play(root, game) {
   const headline = () => { const t = rolls ? handName(dice) : null; return !party ? t || "Your roll" : t ? `${t}, ${cur.name}` : `${cur.name}'s roll`; };
   const say = (sub) => tv.say(cur, headline(), sub);
 
-  const drawSheet = () => tv ? tv.board(cur, rolls ? dice : null, { zeros: rolls === 3 }) : sheet.replaceChildren(h("table", { class: "fd-card" },
+  const drawSheet = () => tv ? tv.board(cur, rolls ? dice : null) : sheet.replaceChildren(h("table", { class: "fd-card" },
     h("thead", {}, h("tr", {}, h("th", {}, "Score card"), players.map((p) => h("th", {}, players.length > 1 ? p.name.slice(0, 8) : "Points")))),
     h("tbody", {}, [
       ...CATS.slice(0, 6).map((c) => row(c)),
@@ -103,10 +119,10 @@ export default async function play(root, game) {
     if (tv) return new Promise((resolve) => {
       const go = (v) => { tv.clear(); resolve(v); };
       drawDice(canHold ? go : null);
-      if (rolls) tv.board(p, dice, { zeros: rolls === 3, pick: (id) => go("box:" + id) }); // any box can be taken after any roll
+      if (rolls) tv.board(p, dice, { pick: (id) => go("box:" + id) }); // any box can be taken after any roll
       else tv.board(p, null);
       const b = buttons.find((x) => x.id === "roll") && tv.button(rolls ? "Roll again" : "Roll the dice", rolls ? `${3 - rolls} left` : "", () => go("roll"));
-      if (touched != null) tv.dice.focus(touched); else (b || document.querySelector(".fv-cell.best") || document.querySelector(".fv-cell.open"))?.focus({ preventScroll: true });
+      if (touched != null) tv.dice.focus(touched); else (b || document.querySelector(".fw-row.best") || document.querySelector(".fw-row.open"))?.focus({ preventScroll: true });
       window.addEventListener("gamesroom:leave", () => resolve(null), { once: true });
     });
     return new Promise((resolve) => {
@@ -181,12 +197,12 @@ export default async function play(root, game) {
       const pts = c.score(dice);
       p.card[c.id] = pts;
       p.score = total(p.card);
-      if (tv) { tv.clear(); drawDice(null); tv.points(pts); tv.say(p, headline(), pts ? `${c.name} for ${pts}` : `${c.name}, scratched for nothing`); tv.board(p, null, { just: c.id }); }
+      if (tv) { tv.clear(); drawDice(null); if (pts) tv.points(p, pts); else tv.out(p); tv.say(p, pts ? headline() : party ? `Out you go, ${p.name}!` : "Out you go!", pts ? `${c.name} for ${pts}` : `Nothing for ${c.name.toLowerCase()}`); tv.board(p, null, { just: c.id }); }
       rolls = 0; keep(turn + 1);
       if (!tv) drawSheet();
       acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (pts >= 25 ? "good" : "") }, pts ? `${c.name}: ${pts} points ${dice.map((n) => DIE_FACE[n]).join("")}` : `${c.name}: scratched for 0.`));
       if (party) ladder.show(players);
-      await wait(tv ? (pts >= 25 ? 2600 : 1900) : pts >= 25 ? 1800 : 1100);
+      await wait(tv ? (pts >= 25 || !pts ? 2600 : 1900) : pts >= 25 ? 1800 : 1100);
     }
   }
   if (!life.alive) return;
@@ -194,5 +210,7 @@ export default async function play(root, game) {
   acts.replaceChildren();
   if (tv && !party) await new Promise((r) => { tv.button("Final scores", "", r).focus({ preventScroll: true }); window.addEventListener("gamesroom:leave", r, { once: true }); });
   else await nextOrAuto(acts, players, "Final scores", 4000);
+  const top = Math.max(...players.map((p) => p.score));
+  if (top) { if (party) phoneWait("Eyes on the TV!"); await playFilm(rideFilm(players.filter((p) => p.score === top), top), players); if (!life.alive) return; } // the most wanted ride off
   finish(ui.body, game, players, { meter: players.length > 1 ? null : { label: "Top bonus", value: topSum(players[0].card), of: 63, won: "+35" }, onAgain: () => play(root, game) });
 }

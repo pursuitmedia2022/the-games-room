@@ -14,7 +14,7 @@ export function holdem(m, ctx) {
   if (timer) { timer.stop(); timer = null; }
   if (m.step === "res") {
     if (m.won) feel.good(); else feel.thunk();
-    return ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "HOLD'EM"),
+    return ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "Doghouse Poker"),
       h("div", { class: "he-big" }, m.won ? `+${fmt(m.won)}` : m.net < 0 ? `−${fmt(-m.net)}` : "0"),
       h("p", { class: "he-note" }, m.text || ""),
       h("div", { class: "he-chips" }, `Your chips ${fmt(m.chips)}`)));
@@ -35,8 +35,8 @@ function idle(m, ctx) {
   const off = () => { peek.classList.remove("on"); show(false); };
   peek.addEventListener("pointerdown", on);
   ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => peek.addEventListener(ev, off));
-  const status = m.out ? "You're out of chips. Watch the TV." : m.folded ? "You folded. Wait for the next hand." : m.who ? `${m.who}'s go` : "Watch the TV.";
-  ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "HOLD'EM"), h("div", { class: "he-chips" }, `Your chips ${fmt(m.chips)}`),
+  const status = m.out ? "You're in the doghouse. Watch the TV." : m.folded ? "You folded. Wait for the next hand." : m.who ? `${m.who}'s go` : "Watch the TV.";
+  ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "Doghouse Poker"), h("div", { class: "he-chips" }, `Your chips ${fmt(m.chips)}`),
     (m.cards || []).length ? hole : null, board(m),
     (m.cards || []).length && !m.folded ? peek : null,
     (m.cards || []).length && !m.folded ? h("p", { class: "he-note" }, "Hold here to peek") : null,
@@ -56,7 +56,7 @@ function turn(m, ctx) {
   const send = (a, to = 0) => { if (sent) return; sent = true; feel.thunk(); ctx.send({ t: "hea", id: m.id, a, to }); ctx.screen(h("div", { class: "wait" }, h("p", { class: "wait-text" }, "Watch the TV."))); };
   const bar = clock(m.ms);
   const canRaise = m.maxTo >= m.minTo && m.maxTo > m.bet + m.toCall;
-  const main = () => ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "HOLD'EM"), h("div", { class: "he-chips" }, `Your chips ${fmt(m.chips)}`),
+  const main = () => ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "Doghouse Poker"), h("div", { class: "he-chips" }, `Your chips ${fmt(m.chips)}`),
     h("div", { class: "he-hole" }, (m.cards || []).map((c) => cardEl(c))), m.name ? h("div", { class: "he-hname" }, m.name) : null, board(m),
     h("div", { class: "he-call" }, m.toCall ? `${fmt(m.toCall)} to call` : "Your go"),
     bar,
@@ -72,7 +72,7 @@ function turn(m, ctx) {
     const paint = () => { big.textContent = fmt(sl.value); sl.style.setProperty("--f", ((sl.value - m.minTo) / Math.max(1, m.maxTo - m.minTo)) * 100 + "%"); };
     sl.addEventListener("input", paint); paint();
     const pot = m.pot || 0;
-    ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "HOLD'EM"), h("div", { class: "he-chips" }, m.toCall ? "Raise to" : "Bet"), big, sl,
+    ctx.screen(h("div", { class: "he-p" }, h("div", { class: "he-ttl" }, "Doghouse Poker"), h("div", { class: "he-chips" }, m.toCall ? "Raise to" : "Bet"), big, sl,
       h("div", { class: "he-quick" },
         h("button", { type: "button", class: "he-pbtn", onclick: () => set(m.minTo) }, "Min"),
         h("button", { type: "button", class: "he-pbtn", onclick: () => set(m.bet + m.toCall + (pot + m.toCall) / 2) }, "½ Pot"),

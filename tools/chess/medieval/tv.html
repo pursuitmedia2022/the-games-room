@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Pirata+One&family=MedievalSharp&family=Grenze+Gotisch:wght@700&display=block">
+<style>*{box-sizing:border-box}body{margin:0;width:1600px;height:900px;overflow:hidden;position:relative;font:600 18px "Open Sans";color:#fff}
+#s{position:absolute;inset:0;background-size:100% 100%}
+header{position:absolute;inset:0 0 auto;height:76px;background:linear-gradient(#0b0705d8,#0b070580 60%,#0000);padding:0 40px;display:flex;align-items:center;gap:14px}
+header b{letter-spacing:.2em;font-size:22px}header span{margin-left:auto;letter-spacing:.2em;color:#e8cd95;font-size:19px;font-weight:700}
+footer{position:absolute;inset:auto 0 0;height:112px;background:var(--bar);border-top:2px solid var(--line);display:grid;grid-template-columns:1fr 480px 1fr;align-items:center;padding:0 44px}
+.p{display:flex;align-items:center;gap:18px}.p.r{flex-direction:row-reverse;text-align:right}.p>img{height:88px;filter:drop-shadow(0 4px 5px #000a)}
+.p strong{font-size:25px;display:block;line-height:1.15}.p small{font-size:16px;color:var(--line);font-weight:700}
+.t{display:flex;align-items:flex-end;gap:6px;margin:0 14px}.t img{height:58px;filter:drop-shadow(0 3px 3px #000a)}
+.on{background:var(--hi);border-radius:16px;padding:0 22px 0 12px;height:92px;margin-left:-12px;width:max-content}
+.say{text-align:center;font:var(--big);line-height:1.05}.say i{display:block;font:600 19px "Open Sans";margin-top:6px;opacity:.93}</style><body><script>
+const n=new URLSearchParams(location.search).get('t'),T={
+hall:['400 48px "Pirata One"','#170a05f2','#dba656','#8c1c1ccc','Kevin rides out','Your knight can take the pawn'],
+fair:['400 42px MedievalSharp','#23160cf2','#eab765','#a8322acc','Kevin’s go','Your horse can flatten the pawn'],
+war:['700 47px "Grenze Gotisch"','#0f0c0af2','#e3b25a','#8f1d1dcc','Kevin, send in the cavalry!','Your knight can charge the pawn']}[n];
+const S=document.body.style;['big','bar','line','hi'].forEach((k,i)=>S.setProperty('--'+k,T[i]));
+document.body.innerHTML=`<div id=s style="background-image:url(o-${n}.png)"></div><header><img src=dice.svg height=38><b>CHESS</b><span>HKMB &nbsp;2</span></header>
+<footer><div style="display:flex;align-items:center"><div class="p on"><img src=ribbit-1.webp><div><strong>Kevin</strong><small>Red army</small></div></div><div class=t><img src=pc/${n}-bB.png><img src=pc/${n}-bP.png style="height:44px"></div></div><div class=say>${T[4]}<i>${T[5]}</i></div><div style="display:flex;align-items:center;justify-content:flex-end"><div class=t><img src=pc/${n}-wP.png style="height:44px"><img src=pc/${n}-wN.png></div><div class="p r"><img src=wizzo-2.webp><div><strong>Ann</strong><small>Blue army</small></div></div></div></footer>`</script>

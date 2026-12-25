@@ -6,9 +6,9 @@ import { die } from "./render.js";
 const S = 236, PX = 130, COLS = 6, N = 24, BLUR = 6; // keep in step with rolldice.js
 const TOP = { 3: [0, 0], 4: [Math.PI, 0], 1: [-Math.PI / 2, 0], 6: [Math.PI / 2, 0], 2: [0, Math.PI / 2], 5: [0, -Math.PI / 2] };
 const scene = new THREE.Scene(); scene.environment = env;
-const sun = new THREE.DirectionalLight(0xfff4e2, 2.2); sun.position.set(-5, 13, 7); scene.add(sun);
-const o = new THREE.Group(), g = die("cherry", 3, 0); g.position.y = 0;
-g.traverse((m) => { if (m.material) { m.material.envMapIntensity = .45; m.material.clearcoat = .35; m.material.emissiveIntensity *= 1.1; } }); o.add(g); scene.add(o);
+const sun = new THREE.DirectionalLight(0xffdca6, 2.1); sun.position.set(-5, 13, 7); scene.add(sun);
+const o = new THREE.Group(), g = die("ivory", 3, 0); g.position.y = 0; // Kevin 2026-12-25: ivory dice for the saloon (they were "cherry")
+g.traverse((m) => { if (m.material) { m.material.envMapIntensity = .4; m.material.clearcoat = .3; if (m.geometry.type !== "CylinderGeometry") { m.material.color.set(0xf5e4c2); m.material.emissive.set(0x5a3410); m.material.emissiveIntensity = .08; } } }); o.add(g); scene.add(o);
 const h = S / 2 / PX, cam = new THREE.OrthographicCamera(-h, h, h, -h, .1, 60); cam.position.set(0, .62 + 20 * Math.sin(.9), 20 * Math.cos(.9)); cam.lookAt(0, .62, 0);
 const under = (q) => { const m = new THREE.Matrix4().makeRotationFromQuaternion(q).elements; return (Math.abs(m[1]) + Math.abs(m[5]) + Math.abs(m[9])) / 2; };
 function pose(kind, n, u) {

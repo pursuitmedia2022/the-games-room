@@ -1,5 +1,6 @@
 // Chess: the full rules (castling, en passant, promotion to a queen, check, checkmate and stalemate).
-// Pieces are drawn like the Classic hub card's king and queen: thin gold outlines on black, or on ivory for white.
+// The King's Feast (Kevin's pick 2026-12-26): two armies of little riders on a castle banquet table, with a scene for every capture. White is
+// the red army, Black the blue one (lib/feaststage.js, lib/feastclash.js, css/feast.css). A phone as the main screen keeps the plain board.
 // Solo: white against the computer (Easy, Normal or Hard). Party: the first two phones play white and black
 // (the computer joins if you're alone); on a phone you drag your piece to its square (or tap it, then the square),
 // and the move shows on the TV. The TV also takes clicks or the remote.
@@ -8,10 +9,13 @@ import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../../lib/party.js";
 import { wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
-
 import { pieceSvg } from "../../lib/chesspieces.js";
 import { chessBoard3d } from "../../lib/chess3d.js";
+import { feastStage, feastReady } from "../../lib/feaststage.js";
+import { lookFelt } from "../../lib/looks.js";
+import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -138,11 +142,15 @@ const material = (b, col) => b.reduce((t, p) => t + (p && colorOf(p) === col ? V
 
 export default async function game_(root, game) {
   const life = lifecycle();
-  const ui = shell(root, game);
+  const ui = shell(root, game), loading = feastReady();
+  themeSong("onemightysquare", "warcouncil");
   const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
-    rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White moves first."] });
+    rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });
   if (!life.alive) return;
+  await loading;
+  if (!life.alive) return;
+  musicStart("warcouncil");
   const depth = saved ? saved.depth : Number(level.value());
   const humans = gamePlayers();
   const party = isParty(humans);
@@ -151,28 +159,44 @@ export default async function game_(root, game) {
   [W, B].forEach((p) => (p.score = 0));
   let s = startPos(), last = null, plies = 0;
   const store = saver(game, !party);
-  // Kevin 2026-12-06: a tilted 3D board that turns round to face whoever's move it is (when two people play;
-  // against the computer it stays facing you). Felt player boxes collect the pieces each player has taken.
-  const board = chessBoard3d();
   const twoHumans = !W.cpu && !B.cpu;
   const taken = { w: [], b: [] };
   if (saved) { ({ s, last, plies } = saved); Object.assign(taken, saved.taken); }
+  // Kevin 2026-12-26: The King's Feast, two little armies on a castle banquet table (lib/feaststage.js). A phone as the main screen keeps the plain
+  // board, which leans back and turns round to face whoever's move it is.
+  let board = null, tv = null;
   const info = h("div", { class: "tg-table" }), acts = h("div", { class: "tg-actbar" });
-  ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts)));
-  board.setPieces(s.b);
-  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
+  /** Sets the table for the size of the window. Checked every move, in case it changed. */
+  function setTable() {
+    const wide = railOn() && !document.documentElement.classList.contains("lphone");
+    if (board && wide === !!tv && board.el.isConnected) return;
+    if (wide) { lookFelt("feast"); board = tv = feastStage(ui.body, seats); }
+    else { tv = null; board = chessBoard3d(); ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts))); if (twoHumans) board.face(s.turn); }
+    board.setPieces(s.b);
+  }
+  setTable();
+  const lower = (p) => NAME[p.toLowerCase()].toLowerCase();
+  const hint = (from, dests) => { // the small line under the headline, for someone playing with the remote
+    if (from == null) { tv.say(headline(), inCheck(s) ? "Get your king out of trouble" : "Pick a piece, then the square to send it to"); return; }
+    const caps = [...new Set(dests.map((m) => m.cap || (m.ep > 0 && s.b[m.ep])).filter(Boolean).map(lower))];
+    tv.say(headline(), caps.length ? `Your ${lower(s.b[from])} can take the ${caps.join(" or the ")}` : `Where should your ${lower(s.b[from])} go?`);
+  };
+  const headline = () => { const p = seats[s.turn]; return inCheck(s) ? (p.name === "You" ? "Check! Save your king" : `Check! ${p.name} is in trouble`) : p.cpu ? `${p.name} is plotting` : p.name === "You" ? "You ride out" : `${p.name} rides out`; };
+  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1, hint: tv && pick ? hint : null });
   const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (s.turn === col ? " turn" : "") },
     h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg(col === "w" ? "K" : "k")}</span> ${col === "w" ? "White" : "Black"}` })),
     h("div", { class: "c3-taken", html: taken[col].map((x) => `<span class="c3-tp">${pieceSvg(x)}</span>`).join("") }));
-  const drawInfo = (note = "") => info.replaceChildren(seatBox(W, "w"), seatBox(B, "b"), note ? h("p", { class: "tg-sub" }, note) : null);
+  const drawInfo = (note = "") => { if (tv) tv.seats(s.turn, taken); else info.replaceChildren(seatBox(W, "w"), seatBox(B, "b"), note ? h("p", { class: "tg-sub" }, note) : null); };
 
-  let result = "";
+  let result = "", gaveUp = false;
   while (life.alive) {
     store.save({ s, last, plies, taken, depth });
     const ms = legal(s);
     const p = seats[s.turn];
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }
     if (s.half >= 100 || plies >= 300) { result = "draw"; break; }
+    setTable();
+    tv?.say(headline(), p.cpu ? "One moment" : p.remote ? `Look at your phone, ${p.name}` : "");
     drawInfo(`${p.name} to move${inCheck(s) ? ". Check!" : ""}`);
     acts.replaceChildren();
     let m;
@@ -183,8 +207,9 @@ export default async function game_(root, game) {
       // Kevin 2026-12-05: the phone shows the board (your colour at the bottom) and you drag your piece where it goes.
       acts.replaceChildren(h("p", { class: "tg-sub" }, `${p.name} is moving on their phone…`));
       const r = await collect([p], { kind: "chess", q: `You play ${s.turn === "w" ? "white" : "black"}${inCheck(s) ? ". You're in check!" : ""}`,
-        b: s.b, flip: s.turn === "b", moves: ms.map((x) => [x.from, x.to]), last: last ? [last.from, last.to] : null, check: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
+        b: s.b, flip: s.turn === "b", moves: ms.map((x) => [x.from, x.to]), last: last ? [last.from, last.to] : null, got: taken[s.turn], foe: seats[s.turn === "w" ? "b" : "w"].name, check: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
       const a = r.get(p.id);
+      if (a?.value === "surrender") { result = s.turn === "w" ? "b" : "w"; gaveUp = true; break; }
       m = ms[Number(a && a.value)] || ms[0];
     } else m = await new Promise((resolve) => { drawBoard(resolve, ms); window.addEventListener("gamesroom:leave", () => resolve(null), { once: true }); });
     if (!life.alive || !m) return;
@@ -203,8 +228,17 @@ export default async function game_(root, game) {
   W.score = Math.round((result === "w" ? 1000 + material(s.b, "w") / 10 : result === "draw" ? 300 : (3900 - material(s.b, "b")) / 10) / 10) * 10;
   B.score = Math.round((result === "b" ? 1000 + material(s.b, "b") / 10 : result === "draw" ? 300 : (3900 - material(s.b, "w")) / 10) / 10) * 10;
   drawInfo();
+  if (tv) return feastEnd();
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (!party ? (result === "w" ? "good" : result === "b" ? "bad" : "") : w && !w.cpu ? "good" : "") },
-    w ? `Checkmate! ${w.name} wins.` : "It's a draw."));
+    w ? `${gaveUp ? "Surrender" : "Checkmate"}! ${w.name} wins.` : "It's a draw."));
   await nextOrAuto(acts, humans, "Final scores", 5000);
-  finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
+  scores();
+  async function feastEnd() {
+    tv.say(w ? (w.name === "You" ? "Checkmate! You win" : gaveUp ? `${w.name} wins the battle` : `Checkmate! ${w.name} wins`) : "Nobody wins this one", w ? (w.name === "You" ? "The feast is yours" : `The feast is ${w.name}'s`) : "It's a draw");
+    if (w) { phoneWait(gaveUp ? `${w.name} wins the battle.` : `Checkmate! ${w.name} wins.`); await tv.end(result, kingAt(s.b, s.turn)); } else phoneWait("It's a draw.");
+    if (!life.alive) return;
+    tv.ending(); await nextOrAuto(tv.act, humans, "Final scores", 5000);
+    if (life.alive) scores();
+  }
+  function scores() { finish(ui.body, game, humans.slice(0, 2), { lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) }); }
 }
