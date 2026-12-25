@@ -18,7 +18,7 @@ const FILES = "abcdefgh", sqName = (i) => FILES[i & 7] + (8 - (i >> 3)), NAME = 
 const col = (i) => 7 - (i >> 3), row = (i) => i & 7; // across the table = the rank, towards you = the file
 const quad = (i, m = 0) => { const x = col(i), y = row(i); return [at(x + m, y + m), at(x + 1 - m, y + m), at(x + 1 - m, y + 1 - m), at(x + m, y + 1 - m)]; };
 const pts = (q) => q.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
-const GROW = { P: 1, R: 1.18, N: 1.32, B: 1.45, Q: 1.5, K: 1.55 }, BASE = 200;
+const GROW = { P: 1.14, R: 1.3, N: 1.38, B: 1.5, Q: 1.55, K: 1.58 }, BASE = 200;
 const key = (p) => (p === p.toUpperCase() ? "w" : "b") + p.toUpperCase();
 /** Where a piece stands: the middle of its base, its height, and how near it is. */
 function spot(i, p) {

@@ -15,6 +15,7 @@ import { feastStage, feastReady } from "../../lib/feaststage.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -142,12 +143,14 @@ const material = (b, col) => b.reduce((t, p) => t + (p && colorOf(p) === col ? V
 export default async function game_(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = feastReady();
+  themeSong("onemightysquare", "warcouncil");
   const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
+  musicStart("warcouncil");
   const depth = saved ? saved.depth : Number(level.value());
   const humans = gamePlayers();
   const party = isParty(humans);
