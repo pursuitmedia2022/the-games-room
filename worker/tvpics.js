@@ -5,7 +5,7 @@ export const TV_PICS = new Set([
  "/brand/club21/room.webp",
  "/brand/disgrace/hall.webp",
  "/brand/doghouse/club.webp",
- "/brand/double-bill/whole.webp",
+ "/brand/double-bill/board/plate.webp",
  "/brand/five-dice/in1.webp",
  "/brand/five-dice/in2.webp",
  "/brand/five-dice/in3.webp",

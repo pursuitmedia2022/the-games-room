@@ -1,5 +1,5 @@
 // Each quiz game's own look on a wide screen (Kevin 2026-12-23): Timeline's glowing line, One Take's clapperboard,
-// Lie Detector's polygraph, Double Bill's cinema front, Odd One Out's line-up and Close Call's target.
+// Lie Detector's polygraph, Double Bill's cinema front and Odd One Out's line-up.
 // The game builds its question the usual way; dress() moves the live question, answers and buttons onto a stage drawn at a
 // fixed size (1600 x 900 units) and scaled to the screen. After the answer moment the stage steps aside and the usual
 // "Did you know?" page follows. Phones held sideways and narrow screens keep the plain layout, on the game's own felt.
@@ -23,7 +23,7 @@ export const lookFelt = (id) => tableTheme("lk-" + id);
 const SIZE = 0.8; // Kevin 2026-12-23: smaller, with plenty of empty space round it
 const HOLD = 3200; // how long the answer moment stays before the facts
 // The middle of each stage, in its own units.
-const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "close-call": [677, 437], "the-ladder": [690, 426] };
+const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "the-ladder": [690, 426] };
 const FLOOR = 628; // where the line-up's floor starts, in stage units
 
 const el = (cls, inner = "", style = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = inner; if (style) d.style.cssText = style; return d; };
@@ -275,36 +275,6 @@ const BUILD = {
     };
   },
 
-  /* Close Call: a big target. Everyone's chip lands by how far off they were. */
-  "close-call"({ stage, take, q, ctx, fits, api }) {
-    const cx = 965, cy = 436, r = 318, rings = [["#f7f4ea", 1], ["#1b1f2b", 0.8], ["#2f86d8", 0.6], ["#d9252e", 0.4], ["#ffcf3f", 0.2]];
-    stage.append(svgEl("cc-target", `${rings.map(([c, k]) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="${c}"/>`).join("")}${[0.9, 0.7, 0.5, 0.3, 0.1].map((k, i) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="none" stroke="${i === 1 ? "#fff" : "#1b1f2b"}" stroke-width="1.5" opacity=".45"/>`).join("")}<g stroke="#ff3b30" stroke-width="5" fill="none"><circle cx="${cx}" cy="${cy}" r="30"/><path d="M${cx - 54} ${cy}h38M${cx + 16} ${cy}h38M${cx} ${cy - 54}v38M${cx} ${cy + 16}v38"/></g>`));
-    const col = el("cc-col"); stage.append(col);
-    const qq = take(q(".question"), col);
-    fits.push(() => fit(qq, stage.classList.contains("done") ? 30 : 46, 22));
-    const est = take(q(".estimate"), col), row = q(".btn-row"); if (row) take(row, col);
-    if (est) {
-      const out = est.querySelector("output"), all = [ctx.q.min, ctx.q.max].map((v) => ctx.fmt(v, ctx.q)).sort((a, b) => b.length - a.length)[0];
-      fits.push(() => { const now = out.textContent; out.textContent = all; fit(out, 84, 30); out.textContent = now; }); // sized for the longest number on the dial
-    } else {
-      const { min, max } = ctx.q, mid = (f) => { const v = min + (max - min) * f; return ctx.fmt(Math.round(v / ctx.q.step) * ctx.q.step, { ...ctx.q, unit: "" }); };
-      col.append(el("cc-rule", `<svg viewBox="0 0 520 112" aria-hidden="true"><path d="M10 10H510" stroke="#fff" stroke-width="4"/>${Array.from({ length: 31 }, (_, i) => `<path d="M${10 + i * 500 / 30} 10v${i % 10 ? 12 : 30}" stroke="#fff" stroke-width="${i % 10 ? 2 : 4}"/>`).join("")}${[0, 1 / 3, 2 / 3, 1].map((f, i) => `<text x="${10 + f * 500}" y="78" text-anchor="${i ? (i === 3 ? "end" : "middle") : "start"}">${mid(f)}</text>`).join("")}</svg>`), h("div", { class: "cc-hint" }, ctx.q.unit ? `In ${ctx.q.unit}. Dial it in on your phone.` : ctx.q.year ? "Dial in your year on your phone." : "Dial it in on your phone."));
-    }
-    api.reveal = () => {
-      const { guesses, line } = api.data, Q = ctx.q;
-      const big = ctx.fmt(Q.a, { ...Q, unit: "" }), num = h("div", { class: "cc-num" }, big);
-      col.replaceChildren(...[qq, num, Q.unit ? h("div", { class: "cc-unit" }, Q.unit) : null, h("div", { class: "cc-line" }, line || "")].filter(Boolean));
-      fit(num, 176, 60);
-      const who = ctx.players.filter((p) => guesses.has(p.id));
-      who.forEach((p, i) => {
-        const g = guesses.get(p.id), off = Math.min(1.12, Math.abs(g - Q.a) / Q.tol), d = r * (off * 0.86 + (off ? 0.06 : 0));
-        const a = (who.length === 1 ? -35 : 205 + i * (360 / who.length)) * Math.PI / 180, x = cx + d * Math.cos(a), y = cy + d * Math.sin(a), left = Math.cos(a) < 0;
-        const c = el("cc-chip" + (left ? " left" : ""), playerChipSvg(p.color, p.icon), `left:${x}px;top:${y}px;--d:${0.25 + i * 0.22}s`);
-        c.append(h("span", {}, ctx.fmt(g, Q)));
-        stage.append(c);
-      });
-    };
-  },
 };
 
 function wall() {
