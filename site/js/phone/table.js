@@ -349,19 +349,20 @@ function point(m, ctx) {
   ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), wheel, note("Tap a face to vote. Nobody sees who you picked.")));
 }
 
-/* ---------- Truth or Sip ---------- */
-function tos(m, ctx) {
+/* ---------- Truth or Sip: The Last Confession. In the booth it's truth or sip, in the pew it's believe it or not (css/confession.css) ---------- */
+const HALO = '<svg class="vow-halo" viewBox="0 0 30 18" aria-hidden="true"><ellipse cx="15" cy="9" rx="12" ry="6"/></svg>';
+const HORNS = '<svg class="vow-horns" viewBox="0 0 30 21.6" aria-hidden="true"><path d="M3 0C-2 10 2 20 13 21.6L14 12C9 11 5 7 3 0ZM27 0C32 10 28 20 17 21.6L16 12C21 11 25 7 27 0Z"/></svg>';
+function confess(m, ctx, who, [yes, no], tip) {
   let done = false;
-  const ask = h("div", { class: "dk-truth" }, h("small", {}, "You're in the hot seat"), h("p", {}, m.q));
-  const cup = h("div", { class: "dk-glass" }, h("img", { class: "low", src: "/brand/drinks/rocks-low.webp", alt: "" }), h("img", { class: "full", src: "/brand/drinks/rocks-full.webp", alt: "" }));
-  const go = (id) => { if (done) return; done = true; feel[id === "truth" ? "good" : "tap"](); if (id === "truth") ask.classList.add("chosen"); else cup.classList.add("up"); setTimeout(() => ctx.answer(m.id, id), 520); };
-  drag(cup, { move: (dx) => { if (!done) cup.style.transform = `rotate(${Math.max(-40, Math.min(0, -Math.abs(dx) / 2))}deg)`; }, end: (dx) => { cup.style.transform = ""; if (Math.abs(dx) > 50) go("sip"); } });
-  ctx.screen(h("div", { class: "pk-table dk-phone dk-truthy" }, ask, h("div", { class: "dk-field" }, cup),
-    h("div", { class: "dk-two" }, h("button", { type: "button", class: "dk-btn", onclick: () => go("truth") }, "Truth"), h("button", { type: "button", class: "dk-btn hot", onclick: () => go("sip") }, "Sip")),
-    note("Say it out loud for 10 points, or drink instead.")));
+  const go = (id, b) => { if (done) return; done = true; feel[id === yes[0] ? "good" : "tap"](); b.classList.add("chosen"); el.classList.add("done"); setTimeout(() => ctx.answer(m.id, id), 480); };
+  const btn = ([id, text], svg, cls = "") => { const b = h("button", { type: "button", class: "vow-pb" + cls, onclick: () => go(id, b) }); b.innerHTML = svg; b.append(text); return b; };
+  const el = h("div", { class: "pk-table dk-phone vow-ph" }, topBar(m, ctx), h("p", { class: "vow-pwho" }, who), h("div", { class: "vow-slate" }, m.q), h("div", { class: "dk-two" }, btn(yes, HALO), btn(no, HORNS, " hot")), note(tip));
+  ctx.screen(el);
 }
+const tos = (m, ctx) => confess(m, ctx, "You’re in the booth. Confess…", [["truth", "Truth"], ["sip", "Sip"]], "Truth: say it out loud, and the room decides if it believes you. Sip: keep your secret and drink.");
+const tosv = (m, ctx) => confess(m, ctx, `Do you believe ${m.who}?`, [["yes", "Believe"], ["no", "Nonsense"]], "Hear them out first. If the room says nonsense, they sip.");
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
-const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

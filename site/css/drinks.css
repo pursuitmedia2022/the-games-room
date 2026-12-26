@@ -136,22 +136,6 @@ html.lphone .kc-ring { grid-row: 1 / -1; }
 .bt-one .dk-chip { width: calc(var(--u) * 230); height: calc(var(--u) * 230); animation: kc-in .5s both; }
 .bt-one p:last-child { font-weight: 600; font-size: calc(var(--u) * 32); }
 
-/* ==================== Truth or Sip: spin the bottle ==================== */
-.ts-ring { position: relative; width: calc(var(--u) * 640); height: calc(var(--u) * 640); flex: none; background: radial-gradient(closest-side, rgba(255,240,190,.2), transparent); }
-.ts-ring::before { content: ""; position: absolute; inset: calc(var(--u) * 65); border-radius: 50%; border: calc(var(--u) * 4) dashed rgba(255,232,170,.38); }
-.ts-bottle { position: absolute; left: calc(50% - var(--u) * 120); top: calc(50% - var(--u) * 200); width: calc(var(--u) * 240); height: calc(var(--u) * 400); transition: transform 2.5s cubic-bezier(.12,.72,.14,1); filter: drop-shadow(0 calc(var(--u) * 12) calc(var(--u) * 12) rgba(0,20,18,.5)); }
-.ts-seat { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 104); height: calc(var(--u) * 104); margin: calc(var(--u) * -52) 0 0 calc(var(--u) * -52); transform: rotate(var(--a)) translateY(calc(var(--u) * -255)) rotate(calc(-1 * var(--a))); }
-.many .ts-seat .dk-chip { scale: .86; }
-.ts-seat .dk-chip { width: 100%; height: 100%; border-radius: 50%; transition: transform .35s cubic-bezier(.3,1.7,.5,1), box-shadow .35s; }
-.ts-seat.hot { z-index: 2; } .ts-seat.hot .dk-chip { transform: scale(1.32); box-shadow: 0 0 0 calc(var(--u) * 4) #ffd257, 0 0 calc(var(--u) * 34) #ffd257; }
-.ts-over { font-weight: 700; font-size: calc(var(--u) * 23); letter-spacing: .2em; text-transform: uppercase; color: #ffdf86; }
-.ts-q { font-weight: 800; letter-spacing: -.02em; line-height: 1.12; animation: none; }
-.ts-acts { display: flex; align-items: center; gap: calc(var(--u) * 30); flex-wrap: wrap; }
-.ts-acts .ts-pill, main .ts-acts .ts-pick .tg-btn.tg-btn.tg-btn:not(.mq):not(.red):not(.black):not(.green) { box-sizing: border-box; min-width: calc(var(--u) * 240); height: calc(var(--u) * 108); padding: 0 calc(var(--u) * 50); border-radius: 99px; display: grid; place-items: center; font: 400 calc(var(--u) * 52)/1 Anton, sans-serif; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 calc(var(--u) * 12) calc(var(--u) * 22) rgba(0,20,18,.4); background: #fff8e4; color: #0d4b48; }
-.ts-acts .ts-pill.sip, main .ts-acts .ts-pick .tg-btn.tg-btn.tg-btn.alt:not(.mq):not(.red):not(.black):not(.green) { background: #e0353a; color: #fff; }
-main .ts-acts .ts-pick .tg-btn.tg-btn.tg-btn:not(.mq):not(.red):not(.black):not(.green):is(:hover, :focus-visible) { box-shadow: 0 0 0 calc(var(--u) * 6) #ffd257, 0 calc(var(--u) * 12) calc(var(--u) * 22) rgba(0,20,18,.4); outline: none; }
-.ts-big { font: 400 calc(var(--u) * 132)/1 Anton, sans-serif; color: #ffd257; animation: kc-pip .5s cubic-bezier(.3,1.6,.5,1) both; }
-.ts-big.sip { color: #ff8f86; }
 
 /* ==================== Most Likely To: the school yearbook ==================== */
 .yb-page { background: linear-gradient(90deg, #fbf6e8 80%, #e2d8bf); color: #1f2f5c; box-sizing: border-box; }
@@ -229,10 +213,6 @@ main .ts-acts .ts-pick .tg-btn.tg-btn.tg-btn:not(.mq):not(.red):not(.black):not(
   html:not(.lphone):not(.phone) .bt-row { left: calc(var(--u) * 40); top: calc(var(--u) * 222); }
   html:not(.lphone):not(.phone) .bt-foot { left: calc(var(--u) * 40); top: calc(var(--u) * 712); min-height: calc(var(--u) * 80); }
   html:not(.lphone):not(.phone) .bt-one { left: 0; right: 0; top: calc(var(--u) * 170); }
-  html:not(.lphone):not(.phone) .ts-ring { left: 0; top: calc(var(--u) * 105); }
-  html:not(.lphone):not(.phone) .ts-side { left: calc(var(--u) * 720); top: calc(var(--u) * 140); width: calc(var(--u) * 600); }
-  html:not(.lphone):not(.phone) .ts-q { height: calc(var(--u) * 350); margin-top: calc(var(--u) * 14); }
-  html:not(.lphone):not(.phone) .ts-acts { left: calc(var(--u) * 720); top: calc(var(--u) * 566); width: calc(var(--u) * 640); }
   html:not(.lphone):not(.phone) .yb-cover { left: calc(var(--u) * 20); top: calc(var(--u) * 100); width: calc(var(--u) * 1270); height: calc(var(--u) * 652); border-radius: calc(var(--u) * 18); background: linear-gradient(#24407f, #152755); box-shadow: 0 calc(var(--u) * 28) calc(var(--u) * 46) rgba(0,20,20,.5); }
   html:not(.lphone):not(.phone) .yb-page { top: calc(var(--u) * 114); width: calc(var(--u) * 615); height: calc(var(--u) * 620); }
   html:not(.lphone):not(.phone) .yb-page.left { left: calc(var(--u) * 40); padding: calc(var(--u) * 50) calc(var(--u) * 52); border-radius: calc(var(--u) * 8) 0 0 calc(var(--u) * 8); }
@@ -279,9 +259,6 @@ body.phone[data-felt="lk-bus"] #pad .pk-q { font: 400 1.9rem/1.15 Anton, sans-se
 .dk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .dk-btn { border: 0; border-radius: 99px; padding: 15px 8px; font: 800 1.05rem/1.2 "Open Sans", sans-serif; cursor: pointer; background: #fff8e4; color: #3a1028; box-shadow: 0 8px 16px rgba(0,0,0,.28); } .dk-btn.hot { background: #e0353a; color: #fff; } .dk-btn:active { transform: translateY(2px); }
 body.phone[data-felt="lk-never"] #pad .pk-q { font-weight: 800; font-size: 1.4rem; line-height: 1.22; margin: 0; }
-/* truth */
-.dk-truth { text-align: center; touch-action: none; transition: transform .3s; } .dk-truth small { display: block; font-weight: 700; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: #ffdf86; margin-bottom: 10px; } .dk-truth p { margin: 0; font-weight: 800; font-size: 1.55rem; line-height: 1.22; } .dk-truth.chosen { transform: translateY(-20px); }
-.dk-truthy .dk-btn { font: 400 1.7rem/1.1 Anton, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #0d4b48; } .dk-truthy .dk-btn.hot { color: #fff; }
 /* yearbook */
 body.phone[data-felt="lk-likely"] #pad .pk-q { font: 700 1.75rem/1.12 "Barlow Condensed", sans-serif; text-transform: uppercase; background: #fbf6e8; color: #1f2f5c; border-radius: 8px; box-shadow: 0 0 0 6px #24407f, 0 14px 22px rgba(0,20,20,.4); padding: 18px 16px; margin: 6px; }
 body.phone[data-felt="lk-likely"] .pk-wheel { margin: 0 auto; width: min(76vw, 290px); } body.phone[data-felt="lk-likely"] .pk-face { transform: rotate(var(--a)) translateX(calc(min(76vw, 290px) / 2 - 40px)) rotate(calc(-1 * var(--a))); } body.phone[data-felt="lk-likely"] .pk-pointer i { width: calc(min(76vw, 290px) / 2 - 88px); }
