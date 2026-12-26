@@ -2,7 +2,7 @@
 // who's most likely to..., the presses roll, and whoever got the most votes is the headline and takes a sip. Voting with the room scores 10.
 // Without phones: point on three, then pick who the room chose on the conveyor belt with the remote.
 // Stories: data/disgrace.js. Look: css/disgrace.css. Pictures: tools/most-likely-to/paint.py. Test: tests/disgrace.mjs.
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { h, lifecycle, shuffle, getPref, setPref } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { isParty, phoneWait, timerBar, roundLine } from "../../lib/party.js";
@@ -13,6 +13,8 @@ import { lookFelt } from "../../lib/looks.js";
 import { play as sound } from "../../lib/fx.js";
 import { levelOf } from "../../data/drinking.js";
 import { LIKELY, printed } from "../../data/disgrace.js";
+import { playFilm } from "../../lib/film.js";
+import { NEWS_FILM } from "../../lib/ddfilm.js";
 
 const ROUNDS = 12, SEEN = "disgrace:seen";
 const ASK = ["I need a name, and I need it now!", "Who’s it going to be, people?", "The presses are getting cold!", "Give me a face for the front page!", "Somebody in this room did it.", "I smell a story. Or it’s the ink."];
@@ -86,18 +88,26 @@ function hall(ui, players) {
 /** The photo on a front page: whoever it is, in black and white. */
 const photo = (ps, cls = "") => h("div", { class: `dg-photo n${Math.min(ps.length, 5)} ${cls}` }, ps.map((p) => chipEl(p, "dg-face")));
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  themeSong("extraextra", "thegossip"); // sung once on the start screen
+  const film = !filmShown;
+  if (film) NEWS_FILM.load(); else themeSong("extraextra", "thegossip"); // sung on the start screen, unless the film is about to sing it
   const opts = drinkLobby({ levels: true, key: game.id });
   await intro(ui.body, game, { extra: opts,
     rules: ["The Daily Disgrace needs a front page: who's most likely to...?", "Everyone votes on their phone (no phones? Point on three and pick on the remote).", "Most votes is tomorrow's headline, and takes a sip. Voting with the room scores 10."] });
   if (!life.alive) return;
-  musicStart("thegossip"); // the end page's song takes over from it
+  if (film) musicStop(); else musicStart("thegossip"); // the end page's song takes over from it
   const players = await seated(ui.body, 3);
   if (!life.alive) return;
   lookFelt("likely");
+  if (film) {
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. It’s a slow news day.");
+    await playFilm(NEWS_FILM, players); if (!life.alive) return;
+    musicStart("thegossip");
+  }
   const party = isParty(players), deck = deal(opts.level()), T = hall(ui, players), printedPages = [];
   window.addEventListener("gamesroom:leave", () => T.stop(), { once: true });
 
