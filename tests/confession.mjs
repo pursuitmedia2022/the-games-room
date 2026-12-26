@@ -35,12 +35,13 @@ const flags = async (p, last) => { const f = await counts(p); return f.length ? 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
   await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "4", exact: true }).click({ timeout: 15_000 }); await film(p, "solo");
-  let goes = 0, last = []; const qs = new Set(), end = Date.now() + 100_000;
+  let goes = 0, last = [], lastQ = ""; const qs = new Set(), end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     const b = p.locator(".vow-acts button"), n = await b.count(); await fits(p, "solo");
     if (n) {
       const lab = await b.first().textContent().catch(() => ""), q = await p.locator(".vow-q").first().textContent({ timeout: 200 }).catch(() => "");
-      if (lab === "Truth") { goes++; check(!qs.has(q), `asked twice: ${q}`); qs.add(q); await shot(p, "solo-ask", 250); } else if (/believe/.test(lab)) await shot(p, "solo-vote", 250); else { last = await flags(p, last); await shot(p, await p.locator(".vow-big.dodge").count() ? "solo-sip" : "solo-halo", 400); }
+      if (lab === "Truth") { if (q !== lastQ) { goes++; check(!qs.has(q), `asked twice: ${q}`); } lastQ = q; qs.add(q); // the same one again right away is a press that missed
+        await shot(p, "solo-ask", 250); } else if (/believe/.test(lab)) await shot(p, "solo-vote", 250); else { last = await flags(p, last); await shot(p, await p.locator(".vow-big.dodge").count() ? "solo-sip" : "solo-halo", 400); }
       await b.nth(n > 1 && goes % 3 === 0 ? 1 : 0).click({ timeout: 600 }).catch(() => {});
     }
     await p.waitForTimeout(40);
