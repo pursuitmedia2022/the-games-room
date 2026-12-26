@@ -67,7 +67,7 @@ const TRACKS = {
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
   boredgods: N("boredgods", 61.2, .26), godgifts: N("godgifts", 33.4, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game
-  greedwich: N("greedwich", 35.11660, .26), capitalism: N("penthousehours", 44.44045, .13),
+  greedwich: N("greedwich", 35.11660, .26), greedwichfilm: N("greedwichfilm", 57.6, .26), capitalism: N("penthousehours", 44.44045, .13),
   // Capitalism event pages
   haven: N("haven", 12.47116), hall: N("hall", 12.54603), audit: N("audit", 12.99510), payday: N("payday", 12.00490),
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),

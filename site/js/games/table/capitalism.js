@@ -18,6 +18,8 @@ import { musicStart, pageMusic, themeSong } from "../../lib/music.js";
 const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech" };
 const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { playFilm } from "../../lib/film.js";
+import { TOWN_FILM } from "../../lib/capfilm.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
   START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
@@ -28,6 +30,8 @@ import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl }
 
 const LENGTHS = { quick: 12, std: 20, long: 999 };
 
+let filmShown = false; // the intro film plays once per opening of the app
+
 export default async function play(root, game) {
   const life = lifecycle();
   // Kevin 2026-12-07: the game moved too briskly, so every pause on the pages, auction and landings is stretched by PACE.
@@ -35,12 +39,14 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("money");
   const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
-  themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen
+  const film = !filmShown;
+  if (film) TOWN_FILM.load(); else themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen; the first time it is in the film, and nothing else plays before it
   const saved = await lobbyWithSave(ui.body, game, {
     extra: h("div", { class: "tg-opts cap-opts" }, len),
     rules: ["Roll round Greedwich. Buy what you land on, or throw it to a bidding war.", "Own a whole district and the rent doubles. Then gentrify: three luxury floors and a tower.", "Scandals hit everyone, Insider Tips stay secret. Go bust and you're out. Richest tycoon wins."],
   });
   if (!life.alive) return;
+  if (film && !saved) { filmShown = true; const watching = gamePlayers().slice(0, 8); if (isParty(watching)) phoneWait("Eyes on the TV..."); await playFilm(TOWN_FILM, watching); if (!life.alive) return; }
   tableTheme("capglass"); // Kevin 2026-12-26: black glass behind the whole game (his own exception to "no black screens"); the lobby keeps its felt
   const music = musicStart("capitalism"); // Penthouse Hours loops quietly under the game (Kevin 2026-12-26)
   const humans = gamePlayers().slice(0, 8);

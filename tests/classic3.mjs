@@ -64,6 +64,7 @@ const soloStep = {
     await clickAny(tv.locator(".th-hit.to"));
   },
   capitalism: async () => {
+    if (await tv.locator(".film-skip").count()) return tv.locator(".film-skip").click({ timeout: 800 }).catch(() => {});
     if (await clickAny(tv.locator(".ty-card:not(.got)"))) return;
     if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
     const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cap-ev .tg-actions button:not([disabled]), .cap-emp .cap-ebtn:not([disabled]), .cap-emp .cap-efoot button:not([disabled])");
