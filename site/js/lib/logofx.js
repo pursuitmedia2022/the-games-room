@@ -80,7 +80,7 @@ function huntLogo(soon) {
 }
 
 // Get Off My Mountain! (Kevin 2026-12-26: "Just have the mountain with snow blowing off the peaks and letters a bit"): the snow is a six-second moving
-// picture that lies over the rock, and the flag flaps. All made by tools/mountain/logo.py, which also prints the snow's place.
+// picture that lies over the rock, and the rippling flag is another. All made by tools/mountain/logo.py, which also prints their places.
 const SUMMIT = "/brand/games/get-off-my-mountain.webp", SUMMIT_BOX = "aspect-ratio:1000/490";
 const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="get-off-my-mountain" style="${SUMMIT_BOX};--r:2.0408">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/get-off-my-mountain-${n}.webp" alt="">`).join("")}</span></span>`;
 

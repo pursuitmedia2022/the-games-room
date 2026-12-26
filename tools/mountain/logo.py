@@ -15,11 +15,27 @@ n, lab, st, _ = cv2.connectedComponentsWithStats(1 - keep, connectivity=4)
 for i in range(1, n):
     if st[i, 4] < 500: keep[lab == i] = 1
 alpha = cv2.GaussianBlur(cv2.erode(keep * 255, np.ones((2, 2), np.uint8)), (3, 3), 0)
+near = np.s_[76:132, 1610:1628]; alpha[near] = (alpha[near] * ((im[near].max(axis=2).astype(float) - 30) / 50).clip(0, 1)).astype(np.uint8) # no black round the flagpole
 flag = np.zeros_like(alpha); flag[80:125, 1625:1700] = 255
 def save(name, a, b): cv2.imwrite(OUT + name + ".webp", np.dstack([im, a])[b[1]:b[3], b[0]:b[2]], [cv2.IMWRITE_WEBP_QUALITY, 90])
 save("get-off-my-mountain", alpha, BOX)
 save("fx/get-off-my-mountain-rock", np.where(flag, 0, alpha), BOX)
-save("fx/get-off-my-mountain-flag", np.where(flag, alpha, 0), FLAG)
+
+# The flag: waves run through the cloth from the pole to the tip, bigger and bigger, with light on the folds. 1.2 seconds that loop. PAD leaves room above and below.
+from PIL import Image
+PAD, Z, N = 16, 3, 24
+cloth = np.dstack([im, np.where(flag, alpha, 0)])[FLAG[1] - PAD:FLAG[3] + PAD, FLAG[0]:FLAG[2]].astype(np.float32)
+cloth[..., 3] *= ((cloth[..., 2] - 45) / 50).clip(0, 1) # only what is red: not the black between it and the pole
+cloth[..., :3] *= cloth[..., 3:] / 255; cloth = cv2.resize(cloth, None, fx=Z, fy=Z, interpolation=cv2.INTER_CUBIC)
+gy, gx = np.mgrid[0:cloth.shape[0], 0:cloth.shape[1]].astype(np.float32); u = gx / cloth.shape[1]; grow = np.minimum(1, u * 1.5) ** .9; wav = []
+for k in range(N):
+    a = 2 * np.pi * (1.25 * u - k / N); b = 2 * np.pi * (2.3 * u - 2 * k / N) + 1
+    dy = Z * grow * (7.5 * np.sin(a) + 2.4 * np.sin(b)); dx = Z * grow * 2.5 * (1 + np.cos(a * 1 + .6))
+    f = cv2.remap(cloth, gx + dx, gy + dy, cv2.INTER_CUBIC, borderValue=0).clip(0, 255); al = f[..., 3:]
+    rgb = f[..., :3] / np.maximum(al, 1) * 255 * (1 + .42 * np.minimum(1, u * 4) * np.cos(a + .5))[..., None]
+    wav.append(Image.fromarray(np.dstack([rgb[..., ::-1].clip(0, 255), al]).astype(np.uint8), "RGBA").resize((cloth.shape[1] * 2 // Z, cloth.shape[0] * 2 // Z), Image.LANCZOS))
+wav[0].save(OUT + "fx/get-off-my-mountain-flag.webp", save_all=True, append_images=wav[1:], duration=50, loop=0, quality=80, method=4)
+print("flag box, % of the logo:", [round(v, 2) for v in ((FLAG[0] - BOX[0]) / 10, (FLAG[1] - PAD - BOX[1]) / 4.9, (FLAG[2] - FLAG[0]) / 10, (FLAG[3] - FLAG[1] + 2 * PAD) / 4.9)])
 
 # The blowing snow: powder is torn off the snowy skyline (tips most of all), carried off to the right by a gusty wind and thins out. Six seconds that loop.
 rock = np.where(flag, 0, alpha)[BOX[1]:BOX[3], BOX[0]:BOX[2]]; art = im[BOX[1]:BOX[3], BOX[0]:BOX[2]].astype(int)
@@ -51,7 +67,6 @@ for k in range(int(1.9 * 1.35 / STEP)):
     fr = (np.floor((t % SEC) * FPS).astype(int)) % len(frames); X, Y = ((px - WIND[0]) * K).astype(int), ((py - WIND[1]) * K).astype(int)
     on &= (X >= 0) & (X < W) & (Y >= 0) & (Y < H)
     for i in np.flatnonzero(on): frames[fr[i]][0 if big[i] < .07 else 1][Y[i], X[i]] += a[i]
-from PIL import Image
 out = []
 fade = np.minimum(1, np.arange(W)[::-1] / 45)[None, :] * np.minimum(1, np.arange(H) / 14)[:, None]
 for fleck, haze in frames:
