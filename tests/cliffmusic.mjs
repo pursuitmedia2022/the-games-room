@@ -13,7 +13,7 @@ const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20)
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
 await p.goto(`${base}/?nowelcome#/ride-the-bus`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await is(/^$/, "the start screen should leave the song to the film");
-await p.locator(".lobby-start").click(); await is(/^66\.0$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click();
+await p.locator(".lobby-start").click(); await is(/^30\.4$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click();
 await is(/^41\.4 loop$/, "the game should have the background tune after the film");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
 await p.evaluate(() => { location.hash = "#/ride-the-bus"; }); await p.locator(".lobby-start").waitFor();
