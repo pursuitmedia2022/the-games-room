@@ -18,6 +18,7 @@ import { play as sound } from "../../lib/fx.js";
 import { musicStart, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
 import { HOME_FILM } from "../../lib/rlfilm.js";
+import { gastonFilm } from "../../lib/rlwinfilm.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
@@ -303,6 +304,9 @@ export default async function play(root, game) {
     await nextOrAuto(acts, players, round < ROUNDS ? "Next spin" : "Final scores", 7000);
   }
   if (!life.alive) return;
+  // the winner's film: whoever has the most, or somebody on their own who is going home with more than they came with
+  const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top && p.score > (partyMode ? 0 : p.start ?? START));
+  if (best.length) { if (partyMode) phoneWait("Eyes on the TV. It\u2019s Gaston\u2019s turn."); await playFilm(gastonFilm(best), players); if (!life.alive) return; }
   // alone, going home with less than you came with is the bus home
   finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game), end: !partyMode && players[0].score < (players[0].start ?? START) ? { winners: [] } : {} });
 }

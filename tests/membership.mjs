@@ -132,7 +132,7 @@ const u = await join();
 await u.req("/api/profile", { name: "Kevin", icon: "nana", color: "--p2" });
 const tv = await open(u, "/?nowelcome", TV);
 const AWAY = !!process.env.AWAY; // the server was started with --var HIDE_CASINO:on
-ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Casino" : "four tables: the casino games stay");
+ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Dice" : "four tables: the casino games stay");
 ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem").innerText()), "the free hour shows in place of coins and chips");
 await snap(tv, "home");
 if (AWAY) await tv.goto(base + "/?nowelcome#/blackjack"); await tv.waitForTimeout(1500);

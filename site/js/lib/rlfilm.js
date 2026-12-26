@@ -6,10 +6,10 @@
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, S = 11.2, LEN = 51.6, BEAT = 0.4; // S: when the song starts, as in roulettefilm.py
-const FACE = "Marcellus", DIR = "/brand/roulette/", PICS = {}; let loading = null;
+const FACE = "Marcellus", DIR = "/brand/roulette/"; export const PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.startsWith("/") ? "logo" : n.split("/").pop()] = i; done(true); }; i.onerror = () => done(false); i.src = n.startsWith("/") ? n : `${DIR}${n}.webp`; });
 const FILES = [...["front", "palace", "stop", "house", "car", "barrel", "case", "host", "layout"].map((n) => `film/${n}`), "rotor", "turretA", "ball", "chips", "/brand/hubs/games/roulette.webp"];
-const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`700 60px "${FACE}"`)).catch(() => null), Promise.resolve(document.fonts?.load('800 60px "Open Sans"')).catch(() => null)])
+export const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`700 60px "${FACE}"`)).catch(() => null), Promise.resolve(document.fonts?.load('800 60px "Open Sans"')).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
 export const HOME_FILM = { label: "The Roulette intro film", song: "straighthome", length: LEN, video: DIR + "film/intro.mp4", busy: S + 22.4, load,
@@ -25,7 +25,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const { sin, cos, abs, PI, exp, min, max, floor } = Math;
 const GOLD = "#ffd76a", CREAM = "#fff6e2", SEG = 2 * PI / 37;
 
-export function intro(X, stars, many = 1) {
+/** What Roulette's films draw with: this one and the winner's (lib/rlwinfilm.js). many = how many of the stars are playing. */
+export function rlKit(X, stars, many = 1) {
   const all = [...Array(many).keys()], other = many > 1 ? 1 : 0, big = (W2) => { const c = document.createElement("canvas"); c.width = c.height = W2; return c; };
   /* ---------- what it draws with ---------- */
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
@@ -65,6 +66,18 @@ export function intro(X, stars, many = 1) {
     X.strokeStyle = "#20140c"; X.lineWidth = d * 0.035; X.lineCap = "round"; X.beginPath(); if (wide) X.ellipse(0, d * 0.16, d * 0.05, d * 0.06, 0, 0, 7); else X.arc(0, d * 0.04, d * lerp(0.14, 0.19, happy), 0.35, PI - 0.35); X.stroke(); }, { turn });
   /** Everybody else in the two bottom corners, whatever the camera does. up(i): how far off their mark. */
   const corners = (T, d = 172, how = () => ({})) => flat(() => { for (const i of [...all].sort((a, b) => (b >> 2) - (a >> 2))) { const k = (i >> 1) % 2, left = i % 2 === 0, o = how(i); chip(i, left ? 130 + k * 188 : 1470 - k * 188, (i < 4 ? 775 : 560) + (o.y || 0), d, { turn: (o.turn || 0) + (left ? 0.1 : -0.1) }); } });
+  // the layout, lying on the table: L wide, seen a little from the front. Number nine and the red diamond, in the picture's own measures
+  const NINE = [763 / 3000, 168 / 1533], REDS = [1286 / 3000, 1378 / 1533], LW = 3600, LH = LW * 971 / 1900 * 0.66;
+  const lay = (cx, cy) => { X.fillStyle = "#0c2450"; X.fillRect(-400, -400, 2400, 1700); X.drawImage(PICS.layout, 800 - cx * LW, 560 - cy * LH, LW, LH); };
+  /** Something heavy lands. t = time since it hit. */
+  const land = (n, x, y, w, t, from = 900) => { const up = t < 0 ? easeIn(-t / 0.38) : 0, q = t > 0 ? exp(-t * 8) * cos(t * 26) * 0.12 : 0; if (t < -0.38) return; shadow(x, y - 8, w * lerp(0.5, 0.2, up), 0.5); at(x, y - up * from, () => put(n, 0, 0, w, { foot: true }), { sx: 1 + q, sy: 1 - q }); };
+  const heart = (x, y, r, a) => { X.save(); X.globalAlpha = a; X.fillStyle = "#ff6f9c"; X.beginPath(); X.moveTo(x, y + r); X.bezierCurveTo(x - r * 1.7, y - r * 0.2, x - r * 0.8, y - r * 1.4, x, y - r * 0.45); X.bezierCurveTo(x + r * 0.8, y - r * 1.4, x + r * 1.7, y - r * 0.2, x, y + r); X.fill(); X.restore(); };
+  const drip = (x, y, d, T) => { X.fillStyle = "rgba(150,205,255,.9)"; for (let k = 0; k < 6; k++) { const u = (T * 0.9 + k * 0.37) % 1; X.beginPath(); X.ellipse(x + (noise(k * 11) - 0.5) * d * 0.95, y - d * 0.3 + u * u * d * 1.3, d * 0.022, d * 0.036, 0, 0, 7); X.fill(); } };
+  return { all, other, at, flat, camera, shake, veil, shadow, put, chip, tub, host, spots, glow, rays, say, plate, twinkle, token, rain, room, bowlPic, wheel, ball, corners, NINE, REDS, LW, LH, lay, land, heart, drip };
+}
+
+export function intro(X, stars, many = 1) {
+  const { all, other, at, flat, camera, shake, veil, shadow, put, chip, tub, host, spots, glow, rays, say, plate, twinkle, token, rain, room, bowlPic, wheel, ball, corners, NINE, REDS, LW, LH, lay, land, heart, drip } = rlKit(X, stars, many);
   const hop = (T, i = 0, much = 18) => abs(sin((T - S) / BEAT / 2 * PI + i * 0.001)) * much; // up and down on every beat
   const sway = (T, much = 0.09) => sin((T - S) / BEAT / 2 * PI) * much; // left on one beat, right on the next
 
@@ -87,11 +100,6 @@ export function intro(X, stars, many = 1) {
   function wheels(T) { // "I put my house on number nine": in it comes
     const t = T - S, k = easeOut((t - 0.3) / 1.9), x = lerp(2000, 500, k), moving = t < 2.1; camera(800, 455, 1.02 + t * 0.015); room(); host(170, 430 - hop(T, 0, 8), 130, { turn: sway(T, 0.04) }); shadow(x - 10, 812, 260);
     put("house", x, 820 + (moving ? sin(T * 40) * 3 : 0), 460, { foot: true, turn: moving ? sin(T * 23) * 0.012 : 0 }); const line = spots(many, x + 640, 640, 680, 220, { gap: 1.1, up: 0.8 }); for (const [i, a, b, d] of line) { shadow(a, b + d * 0.62, d * 0.42); chip(i, a, b - hop(T, i, 24), d, { turn: moving ? -0.16 : sway(T) }); } plate("8 PM AND EIGHT SECONDS", T, S + 0.1); }
-  // the layout, lying on the table: L wide, seen a little from the front. Number nine and the red diamond, in the picture's own measures
-  const NINE = [763 / 3000, 168 / 1533], REDS = [1286 / 3000, 1378 / 1533], LW = 3600, LH = LW * 971 / 1900 * 0.66;
-  const lay = (cx, cy) => { X.fillStyle = "#0c2450"; X.fillRect(-400, -400, 2400, 1700); X.drawImage(PICS.layout, 800 - cx * LW, 560 - cy * LH, LW, LH); };
-  /** Something heavy lands. t = time since it hit. */
-  const land = (n, x, y, w, t, from = 900) => { const up = t < 0 ? easeIn(-t / 0.38) : 0, q = t > 0 ? exp(-t * 8) * cos(t * 26) * 0.12 : 0; if (t < -0.38) return; shadow(x, y - 8, w * lerp(0.5, 0.2, up), 0.5); at(x, y - up * from, () => put(n, 0, 0, w, { foot: true }), { sx: 1 + q, sy: 1 - q }); };
   function bets(T) { // "...number nine. I put my car on red"
     const t = T - S, pan = ease((t - 4.75) / 0.75), cx = lerp(NINE[0], REDS[0], pan), cy = lerp(NINE[1], REDS[1], pan), hx = 800 - (cx - NINE[0]) * LW, hy = 560 - (cy - NINE[1]) * LH; camera(800, 450, 1.02 + t * 0.006); shake(t - 4.0, 26); shake(t - 5.95, 26); lay(cx, cy); veil("rgba(4,6,24,.12)");
     glow(800, 560, 420, "255,220,130", 0.32); land("house", hx, hy - 25, 330, t - 4.0); land("car", 800, 690, 520, t - 5.95); corners(T, 172, (i) => ({ y: -hop(T, i, 26), turn: sway(T) })); say("NUMBER NINE!", 800, 130, 128, T, S + 4.0, S + 5.1, { fill: GOLD }); say("ON RED!", 800, 130, 150, T, S + 5.95, 1e9, { fill: GOLD }); }
@@ -118,7 +126,6 @@ export function intro(X, stars, many = 1) {
   function handsome(T) { // "(He looks divine!)"
     const t = T - S - 19.6; camera(800, 450, 1.05 + t * 0.03); const g = X.createRadialGradient(800, 420, 60, 800, 450, 1000); g.addColorStop(0, "#c23a6a"); g.addColorStop(1, "#3a0d38"); X.fillStyle = g; X.fillRect(-100, -100, 1800, 1100); rays(800, 420, T, 0.2); for (let i = 0; i < 14; i++) heart(noise(i * 3) * 1600, 950 - ((noise(i * 7) * 1000 + t * 420) % 1100), 26 + noise(i) * 26, 0.85); host(800, 410 - hop(T, 0, 14), 430, { turn: -0.08 + sway(T, 0.05) }); const w = t > 0.5 ? sin(clamp((t - 0.5) / 0.6) * PI) : 0; twinkle(955, 330, 110 * w, 1);
     corners(T, 172, (i) => ({ y: -hop(T, i, 20) })); }
-  const heart = (x, y, r, a) => { X.save(); X.globalAlpha = a; X.fillStyle = "#ff6f9c"; X.beginPath(); X.moveTo(x, y + r); X.bezierCurveTo(x - r * 1.7, y - r * 0.2, x - r * 0.8, y - r * 1.4, x, y - r * 0.45); X.bezierCurveTo(x + r * 0.8, y - r * 1.4, x + r * 1.7, y - r * 0.2, x, y + r); X.fill(); X.restore(); };
   function finale(T) { // "Spin that wheel one more time!" and everyone is on it
     const t = T - S - 20.95, last = t - 3.4, a = t * 1.5 + t * t * 0.28, z = lerp(1.25, 1, easeOut(t / 0.8)) + hop(T, 0, 0.03); camera(800, 450, z); shake(last, 18); X.fillStyle = "#0c2450"; X.fillRect(-200, -200, 2000, 1300); rays(800, 450, T, 0.16, 16); wheel(800, 450, 600, a); rain(t, 28); const n = max(many, 1), d = n > 5 ? 128 : 160; const put8 = all.map((i) => { const b = -a * 0.8 + i / n * 2 * PI + PI / 2; return [i, 800 + cos(b) * 425, 485 + sin(b) * 225]; }).sort((p, q) => p[2] - q[2]);
     const mid = () => host(800, 470 - hop(T, 0, 16), 190, { turn: sway(T, 0.1) }); let done = false; for (const [i, x, y] of put8) { if (!done && y > 485) { mid(); done = true; } tub(i, x, y - 30 - hop(T, i, 24) - (last > 0 ? sin(clamp(last / 0.5) * PI) * 60 : 0), d, { turn: sway(T, 0.12) }); } if (!done) mid(); say("One more time!", 800, 110, 124, T, S + 22.7, 1e9, { fill: GOLD }); }
@@ -127,7 +134,6 @@ export function intro(X, stars, many = 1) {
   const dawn = (z, x, y) => { camera(x, y, z); X.drawImage(PICS.stop, 0, 0, W, H); };
   const bench = spots(many, 330, 440, 600, 185, { gap: 1.12, up: 0.72 });
   const sit = (T, how = () => ({})) => { for (const [i, x, y, d] of bench) { const o = how(i) || {}; if (o.off) continue; shadow(x, y + d * 1.28, d * 0.44, 0.3); tub(i, x + (o.x || 0), y - (o.up || 0), d, { turn: (i % 2 ? 0.05 : -0.05) + (o.turn || 0) }); } };
-  const drip = (x, y, d, T) => { X.fillStyle = "rgba(150,205,255,.9)"; for (let k = 0; k < 6; k++) { const u = (T * 0.9 + k * 0.37) % 1; X.beginPath(); X.ellipse(x + (noise(k * 11) - 0.5) * d * 0.95, y - d * 0.3 + u * u * d * 1.3, d * 0.022, d * 0.036, 0, 0, 7); X.fill(); } };
   function quiet(T) { // 37 to 40.4
     dawn(lerp(1.55, 1.38, ease((T - 37) / 3)), lerp(530, 590, ease((T - 37) / 3)), 480); sit(T, (i) => ({ up: i === 0 && T > 38.5 && T < 40.3 ? abs(sin(T * 7)) * 5 : 0 })); plate("SUNRISE", T, 37.15); say("Well.", 1080, 660, 110, T, 38.55, 39.25); say("That went well.", 1080, 660, 96, T, 39.45); }
   function past(T) { // 40.4 to 43.4: Gaston drives home, in their car, with their house

@@ -113,7 +113,7 @@ export default async function play(root, game) {
   payPeople(G);
   const top = seats.slice().sort((a, b) => b.stack - a.stack)[0];
   if (!party && top.stack > top.base) confetti();
-  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.rolls) });
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.rolls), end: !party && top.stack < top.base ? { winners: [] } : {} }); // solo: down on the night means he won
 }
 
 const worth = (s) => s.stack + SPOTS.reduce((t, k) => t + s.bets[k], 0);

@@ -20,6 +20,7 @@ G = {"C": (62, [arc(37, 50, 37, 37, 312, 48)]), "O": (76, [arc(38, 50, 38, 37, -
      "A": (70, [[(0, 87), (35, 13), (70, 87)], [(23, 62), (47, 62)]]),
      "R": (54, [[(0, 87), (0, 13), (32, 13)] + arc(32, 33, 20, 20, -90, 90) + [(0, 53)], [(28, 53), (54, 87)]]),
      "D": (64, [[(0, 50), (0, 13), (27, 13)] + arc(27, 50, 37, 37, -90, 90) + [(0, 87), (0, 50)]]),
+     "E": (46, [[(46, 13), (0, 13), (0, 87), (46, 87)], [(10, 50), (38, 50)]]),
      "N": (58, [[(0, 13), (0, 87)], [(58, 13), (58, 87)], [(9, 26), (49, 74)]]),
      "S": (54, [bez((51, 25), ((43, 8), (3, 8), (3, 31)), ((3, 53), (54, 46), (54, 68)), ((54, 93), (8, 92), (0, 73)))]),
      "&": (66, [bez((66, 87), ((52, 72), (34, 53), (20, 37)), ((8, 22), (18, 12), (31, 12)), ((47, 12), (50, 29), (36, 38)), ((24, 46), (2, 52), (2, 69)), ((2, 84), (14, 88), (26, 88)), ((46, 88), (60, 72), (62, 52)))])}
@@ -83,7 +84,7 @@ RED = lambda p, w, c="", t=0: neon(p, HOT, "#ffe0e3", w, c, t)
 WHITE = lambda p, w, c="", t=0: neon(p, "#ffd9a0", "#fffdf5", w, c, t)
 def defs(*more): return drop("sh", 5, 5, .7) + '<filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><feGaussianBlur stdDeviation="6"/></filter>' + lin("go", GOLDS, 0, 20, 0, 340, True) + "".join(more)
 ORDER = ["club", "spade", "heart", "diamond"]
-def wrap(css, body, *more, k=1, cy=180): return svg(css, f'<g transform="translate(320 180) scale({k}) translate(-320 {-cy})">{body}</g>', defs(*more))
+def wrap(css, body, *more, k=1, cy=180, name="Card &amp; Casino"): return svg(css, f'<g transform="translate(320 180) scale({k}) translate(-320 {-cy})">{body}</g>', defs(*more)).replace("Card &amp; Casino", name)
 
 def polished():
     """His logo rebuilt: gold letters with a neat row of big bulbs, neon suits above."""
@@ -113,12 +114,14 @@ def marquee():
 
 def giant():
     """One huge neon suit behind the name, changing from club to spade to heart to diamond.
-    LIVE: Kevin's pick 2026-12-26 ("I like 4... But make the & red")."""
-    a, b = lay("CARD &", 92, 320, 92), lay("CASINO", 92, 320, 196)
+    LIVE: Kevin's pick 2026-12-26 ("I like 4... But make the & red"), then renamed Card & Dice with the whole suit
+    showing behind the words, never cut away."""
+    a, b = lay("CARD &", 84, 320, 91), lay("DICE", 84, 320, 191)
     css = ".g{animation:g 4s steps(1) infinite;opacity:0}.g0{opacity:1}@keyframes g{0%{opacity:1}2%{opacity:.3}4%{opacity:1}25%{opacity:0}}"
-    s = "".join(f'<g class="g g{(i-1)%4}" style="animation-delay:{((i-1)%4)-4}s">{RED(suit_d(k, 320, 180, 160), 8)}</g>' for i, k in enumerate(ORDER))
-    hole = f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><path d="M0 0H640V360H0Z" fill="#fff"/><rect x="60" y="86" width="520" height="210" rx="16"/></mask>'
-    return wrap(CSS["fl"]+css, f'<g mask="url(#m)">{s}</g>'+channel([q for q in a if q[0] != 5], 15.5, "url(#a)", "#2a1705", 4.5)+channel([q for q in a if q[0] == 5], 15.5, "url(#ar)", "#a30d21", 4.5, "#4d0510")+channel(b, 15.5, "url(#b)", "#2a1705", 4.5)+lamps(spots(a+b, 12.8), 4.8, lambda k, i, x, y: k, "fl", 2), lin("a", GOLDS, 0, 92, 0, 184, True), lin("b", GOLDS, 0, 196, 0, 288, True), lin("ar", [(0, "#ff8d98"), (.4, "#ff2f45"), (1, "#d3142c")], 0, 92, 0, 184, True), hole, k=.93)
+    s = "".join(f'<g class="g g{(i-1)%4}" style="animation-delay:{((i-1)%4)-4}s">{RED(suit_d(k, 320, 180, 158), 8)}</g>' for i, k in enumerate(ORDER))
+    gold = [q for q in a if q[0] != 5]; amp = [q for q in a if q[0] == 5]
+    return wrap(CSS["fl"]+css, s+channel(gold, 14.5, "url(#a)", "#2a1705", 4.3)+channel(amp, 14.5, "url(#ar)", "#a30d21", 4.3, "#4d0510")+channel(b, 14.5, "url(#b)", "#2a1705", 4.3)+lamps(spots(a+b, 12), 4.5, lambda k, i, x, y: k, "fl", 2),
+                lin("a", GOLDS, 0, 91, 0, 175, True), lin("b", GOLDS, 0, 191, 0, 275, True), lin("ar", [(0, "#ff8d98"), (.4, "#ff2f45"), (1, "#d3142c")], 0, 91, 0, 175, True), k=.97, name="Card &amp; Dice")
 
 def swapped():
     """The other way round: the suits are made of bulbs and the name is neon."""
