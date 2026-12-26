@@ -1,0 +1,8 @@
+/* Last Orders' pub sign (Kevin 2026-12-26): a gust catches it every nine seconds, it swings on its chains and settles. Loaded by lib/logofx.js; the pieces are cut by tools/last-orders/logo.py. */
+.pcard .lgx[data-logo="last-orders"] { scale: .63; } /* 55% of its card, like the other tall ones */
+.lgx[data-logo="last-orders"] .a-bs-board { animation: lo-swing 9s infinite; animation-delay: var(--d); }
+@keyframes lo-swing {
+  0%, 62%, 100% { transform: rotate(0); animation-timing-function: ease-out; }
+  7% { transform: rotate(3.2deg); animation-timing-function: ease-in-out; } 18% { transform: rotate(-2.5deg); animation-timing-function: ease-in-out; } 29% { transform: rotate(1.7deg); animation-timing-function: ease-in-out; }
+  40% { transform: rotate(-.9deg); animation-timing-function: ease-in-out; } 51% { transform: rotate(.35deg); animation-timing-function: ease-in-out; }
+}
