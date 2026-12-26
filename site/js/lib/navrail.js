@@ -159,8 +159,8 @@ export function navRail({ topbar, actions, onLogout }) {
     const tk = tuck ? id : "";
     if (tk !== tuckKey) { tuckKey = tk; if (c.contains("nr-open")) setOpen(false); }
     // TV/computer: the score strip of the quiz games (lib/rail.js) sits in the bottom rail
-    const under = !phone && game && c.contains("has-rail") && (DRINKS.has(id) || (!c.contains("tablegame") && TRIVIA.has(id)));
-    c.toggle("nr-under", under);
+    const under = !phone && game && c.contains("has-rail") && ((DRINKS.has(id) && id !== "last-orders") || (!c.contains("tablegame") && TRIVIA.has(id)));
+    c.toggle("nr-under", under); // Last Orders has a barrel of its own there (lib/flood.js)
     c.toggle("drinkgame", game && DRINKS.has(id));
     bot.hidden = side || !(menu || under || c.contains("nr-tab"));
     // Shape: flat, or on TV menus a rounded bump where the plaques sit.

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#070708" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sign in a TV · The Games Room</title>
+  <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/table.css" />
+  <link rel="stylesheet" href="/css/chips.css" />
+  <style>
+    /* Phone side of TV sign-in (Kevin 2026-12-12): the TV or Windows app shows a code + QR; a signed-in phone confirms it here. */
+    :root { --text: #f4f1ea; --muted: #b5b0a5; --gold: #d4b07a; --red-hot: #e63b54; }
+    html, body { margin: 0; color: var(--text); font-family: "Open Sans", sans-serif; }
+    #curtain { display: none !important; }
+    body.menu main.stage { position: relative; z-index: 2; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: max(48px, 8vh) 16px 24px; gap: 6px; box-sizing: border-box; }
+    .wsign { --w: min(300px, 76vw); width: var(--w); margin-bottom: calc(var(--w) * -.17 + 26px); }
+    .wsign .disc, .wsign .neon, .wsign .big { opacity: 1; }
+    .card { width: min(400px, calc(100vw - 32px)); box-sizing: border-box; background: rgba(10,14,12,.72); border: 1.5px solid rgba(255,255,255,.18); border-radius: 20px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.55); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); padding: 28px 26px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+    h1 { margin: 0; font: 800 1.05rem/1.2 "Open Sans", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+    p { margin: 0; color: var(--muted); line-height: 1.45; } p b { color: var(--text); }
+    input { background: #1c1c20; border: 1px solid rgba(255,255,255,.1); color: var(--gold); border-radius: 12px; height: 60px; width: 100%; box-sizing: border-box;
+      text-align: center; font: 800 1.9rem "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; outline: none; }
+    input:focus { border-color: var(--gold); }
+    .btn { cursor: pointer; width: 100%; font-size: 1rem; padding: 1.05em 2em; }
+    .error { color: var(--red-hot); min-height: 1.2em; } .ok { color: #8fe3b0; font-weight: 700; font-size: 1.1rem; }
+    a { color: var(--gold); }
+  </style>
+</head>
+<body class="menu">
+  <main class="stage">
+    <div class="wsign" id="sign"></div>
+    <form class="card" id="form" novalidate>
+      <h1>Sign in a TV</h1>
+      <p id="who">Enter the code on the TV screen.</p>
+      <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Code on the TV" />
+      <p class="error" id="error" hidden></p>
+      <button class="btn mq" type="submit" id="go">Sign in the TV</button>
+      <p><a href="/">Back to The Games Room</a></p>
+    </form>
+  </main>
+  <script type="module">
+    import { SIGN } from "/js/lib/welcome.js";
+    import { tableDeco } from "/js/lib/table.js";
+    const $ = (id) => document.getElementById(id);
+    $("sign").innerHTML = SIGN;
+    try { tableDeco(); } catch {}
+    const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6);
+    $("code").value = code;
+    if (!code) $("code").focus();
+    fetch("/api/me", { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
+      if (d.ok) $("who").innerHTML = "The TV will be signed in as <b></b>.";
+      if (d.ok) $("who").querySelector("b").textContent = d.user;
+    }).catch(() => {});
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("go").disabled = true; $("error").hidden = true;
+      let d = {};
+      try {
+        const r = await fetch("/api/tvlink/approve", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: $("code").value }) });
+        d = await r.json();
+      } catch { d = { error: "Couldn’t reach the server. Try again." }; }
+      if (d.ok) {
+        $("form").replaceChildren(Object.assign(document.createElement("h1"), { textContent: "Done" }),
+          Object.assign(document.createElement("p"), { className: "ok", textContent: "The TV is signing in now." }),
+          Object.assign(document.createElement("p"), { innerHTML: '<a href="/">Back to The Games Room</a>' }));
+        return;
+      }
+      $("error").textContent = d.error || "That didn’t work. Try again."; $("error").hidden = false; $("go").disabled = false;
+    });
+  </script>
+</body>
+</html>

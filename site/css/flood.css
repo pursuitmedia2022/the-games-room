@@ -1,0 +1,75 @@
+/* Last Orders: Beer Flood (games/table/last-orders.js, lib/flood.js, phone/flood.js). The stage is 1600 x 900 units, scaled by the game; the painting runs 400 units
+   past the left, 296 past the right (the mirror pictures go on from there) and 200 past the top and bottom for other screen shapes. The barrel sits along the bottom of the screen. The lobby keeps lk-orders. */
+body.ingame[data-felt="lk-flood"], body.phone.on-felt[data-felt="lk-flood"] { --lk1: #a8650f; --lk2: #5c3208; --lk3: #2a1404; --bf-ink: #4a1710; --bf-red: #a81b2a; --bf-gold: #ffe2a0; }
+body.ingame[data-felt="lk-flood"]:has(#bf) { background: #3a1e08; overflow: hidden; }
+body.ingame[data-felt="lk-flood"]:has(#bf) :is(.nr-bot, .nr-line, .ladder, .grail, .game-head) { display: none; } /* the barrel is the bottom row, and the tankards have the scores */
+body.ingame[data-felt="lk-flood"]:has(#bf) .nr-top { height: calc(var(--nr-top) * 1.9); background: linear-gradient(rgba(30,12,2,.5), rgba(30,12,2,.42) 22%, rgba(30,12,2,.28) 44%, rgba(30,12,2,.13) 66%, rgba(30,12,2,.04) 84%, transparent); }
+.bf-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; overflow: clip; color: #fff; font: 400 24px/1.15 "Lilita One", "Open Sans", sans-serif; }
+.bf-world, .bf-barrel { position: absolute; left: 0; top: 0; width: 1600px; transform-origin: 0 0; } .bf-world { height: 900px; --rise: 0px; } .bf-barrel { height: 163px; } .bf-world > *, .bf-barrel > * { position: absolute; }
+.bf-stage img { display: block; pointer-events: none; }
+
+/* the pub, and the beer in it: the same picture twice, the second only from the foam down, so the beer can come up */
+.bf-room { left: -400px; top: -200px; width: 2296px; height: 1372px; background: url(/brand/last-orders/flood.webp) 0 0 / 100% 100%; }
+.bf-left, .bf-right { display: none; scale: -1 1; } .bf-left { left: -2694px; } .bf-right { left: 1894px; } @media (min-aspect-ratio: 11/5) { .bf-left, .bf-right { display: block; } } /* very wide screens: its mirror pictures carry on past it */
+.bf-beer { -webkit-mask: linear-gradient(transparent 634px, #000 664px, #000 1290px, transparent); mask: linear-gradient(transparent 634px, #000 664px, #000 1290px, transparent); }
+.bf-front { left: 0; top: 468.75px; width: 1600px; height: 431.25px; background: url(/brand/last-orders/front.webp) 0 0 / 100% 100%; pointer-events: none; }
+.bf-beer, .bf-front { transform: translateY(var(--rise)); transition: transform 3s ease-in-out; animation: bf-swell 5.5s ease-in-out infinite alternate; } @keyframes bf-swell { from { translate: 0 -3px; } to { translate: 0 4px; } }
+.bf-fizz { left: 0; top: 340px; pointer-events: none; }
+
+/* a stool, from the front of its seat */
+.bf-stool { left: 0; top: 0; width: 0; height: 0; transition: transform 1.5s cubic-bezier(.35,1.35,.5,1) .15s; } .bf-stool.now { transition: none; } .bf-stool > * { position: absolute; }
+.bf-seat { left: -62px; top: -9px; width: 124px; } .bf-legs { left: -62px; top: 24px; width: 124px; height: 350px; }
+.bf-bob { left: -49px; top: -91px; width: 98px; height: 98px; } .bf-chip { display: block; width: 100%; height: 100%; filter: drop-shadow(0 5px 4px rgba(50,20,0,.55)); } .bf-chip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bf-stool.under .bf-bob { animation: bf-bob 2.3s ease-in-out infinite alternate; } @keyframes bf-bob { from { transform: translateY(1px) rotate(-7deg); } to { transform: translateY(-15px) rotate(8deg); } }
+.bf-stool.win .bf-bob { animation: bf-hop .42s ease-out infinite alternate; } @keyframes bf-hop { to { transform: translateY(-24px) rotate(4deg); } }
+
+/* the tankards. --d = how far down the beer is, in percent of the tankard's height */
+@property --d { syntax: "<number>"; inherits: true; initial-value: 0; }
+.bf-mug { width: 138px; height: 133px; --d: 0; transition: --d 1.1s ease-in-out; } .bf-world > .bf-mug { top: 636px; margin-left: -69px; }
+.bf-pint { position: absolute; inset: 0; filter: drop-shadow(0 5px 6px rgba(58,26,0,.65)); } .bf-pint img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bf-pint .beer { clip-path: polygon(0 calc((30 + var(--d)) * 1%), 74.6% calc((30 + var(--d)) * 1%), 74.6% 0, 100% 0, 100% 100%, 0 100%); } .bf-pint .foam { transform-origin: 0 31.5%; transform: translateY(calc(var(--d) * 1%)) scaleY(calc(1 - var(--d) * .009)); }
+.bf-pint .glass { opacity: 0; transition: opacity .5s; clip-path: polygon(0 0, 74.6% 0, 74.6% calc((31 + var(--d)) * 1%), 0 calc((31 + var(--d)) * 1%)); } .bf-mug.some .glass { opacity: .92; }
+.bf-words { position: absolute; left: 6%; width: 64%; top: 36%; height: 50%; display: grid; align-content: center; justify-items: center; color: #3a1a0c; text-align: center; text-shadow: 0 0 4px #ffeeb8, 0 0 6px #ffeeb8, 0 0 9px #ffeeb8, 0 0 12px #ffeeb8; }
+.bf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 21px/1.15 "Lilita One", sans-serif; } .bf-words b { font: 400 30px/1 "Lilita One", sans-serif; } .bf-words b.up { animation: bf-up .5s; } @keyframes bf-up { 45% { transform: scale(1.35); } }
+.bf-mug.drink .bf-pint, .bf-mug.drink .bf-words { animation: bf-drink 1.3s ease-in-out; } @keyframes bf-drink { 25%, 60% { transform: translateY(-20px) rotate(-19deg); } }
+.bf-tag { position: absolute; left: 43.500%; bottom: calc(100% - 2px); translate: -50% 0; white-space: nowrap; font: 400 25px/1.1 "Lilita One", sans-serif; opacity: 0; text-shadow: 0 0 5px #3a1400, 0 2px 3px #3a1400, 0 0 12px #3a1400, 0 0 3px #3a1400; } .bf-tag.on { opacity: 1; animation: bf-pop .35s cubic-bezier(.3,1.7,.5,1); } @keyframes bf-pop { from { transform: scale(.3); } }
+.bf-tag.good { color: #ffe25e; font-size: 31px; } .bf-tag.in { font-size: 21px; }
+
+/* the sign */
+.bf-sign { left: 152px; top: 76px; width: 604px; height: 270px; color: var(--bf-ink); }
+.bf-page { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: bf-in .3s ease-out; } @keyframes bf-in { from { opacity: 0; } }
+.bf-kick { font: 400 23px/1.2 "Lilita One", sans-serif; color: var(--bf-red); } .bf-big { max-width: 100%; max-height: 126px; font: 400 62px/1.06 "Lilita One", sans-serif; text-wrap: balance; }
+body.ingame main .bf-page p:not(.question) { margin: 8px 0 0; max-width: 540px; font: 700 23px/1.3 "Open Sans", sans-serif; color: var(--bf-ink); text-align: center; text-wrap: balance; }
+.bf-page.ask { justify-content: space-between; } body.ingame main .bf-page .question { flex: none; box-sizing: border-box; margin: 0; padding: 0 14px; width: 100%; max-width: none; height: 124px; display: grid; align-content: center; font: 400 40px/1.08 "Lilita One", sans-serif; letter-spacing: 0; color: var(--bf-ink); text-align: center; text-wrap: balance; text-shadow: none; }
+.bf-answers { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding-bottom: 6px; }
+.bf-answer { all: unset; box-sizing: border-box; height: 62px; padding: 0 12px 0 5px; display: flex; align-items: center; gap: 11px; border-radius: 31px; color: var(--bf-ink); transition: opacity .3s, background .3s; } button.bf-answer { cursor: pointer; } button.bf-answer:is(:hover, :focus-visible):not(:disabled) { background: rgba(168,27,42,.16); box-shadow: inset 0 0 0 2px var(--bf-red); } button.bf-answer:disabled { cursor: default; }
+.bf-answer .key, .bfp-answer .key { all: unset; flex: none; width: 52px; height: 52px; filter: drop-shadow(0 3px 3px rgba(60,20,0,.45)); } .bf-answer .key svg, .bfp-answer .key svg { display: block; width: 100%; height: 100%; }
+.bf-answer .label { flex: 1; min-width: 0; max-height: 58px; text-align: left; font: 800 25px/1.12 "Open Sans", sans-serif; text-wrap: balance; }
+.done .bf-answer { opacity: .38; } .done .bf-answer.mine { opacity: .8; } .done .bf-answer.mine .label { text-decoration: line-through; text-decoration-thickness: 3px; } .done .bf-answer.right { opacity: 1; background: #ffd45e; box-shadow: 0 3px 8px rgba(80,30,0,.35); animation: bf-right .5s cubic-bezier(.3,1.7,.5,1); } @keyframes bf-right { from { transform: scale(.9); } }
+.bf-page.why .bf-big { max-height: 92px; } .bf-facts { width: 100%; max-height: 150px; font-size: 23px; } body.ingame main .bf-page .bf-facts p { max-width: none; margin: 7px 0 0; font-size: 1em; font-weight: 600; }
+
+/* Leaky Len, on top of the tank */
+.bf-len { left: 1246px; top: 60px; width: 128px; animation: bf-len 3.4s ease-in-out infinite alternate; } .bf-len img { width: 100%; filter: drop-shadow(0 8px 8px rgba(40,14,0,.65)); } @keyframes bf-len { from { transform: rotate(-3deg); } to { transform: translateY(7px) rotate(4deg); } } .bf-len.on img { animation: bf-talk .32s ease-in-out 5 alternate; } @keyframes bf-talk { to { transform: translateY(-7px); } }
+.bf-say { left: 838px; top: 104px; width: 400px; height: 150px; display: grid; align-content: center; justify-items: end; } body.ingame main .bf-say p { margin: 0; max-width: 380px; font: 400 31px/1.12 "Lilita One", sans-serif; color: #fff; text-align: right; text-wrap: balance; text-shadow: 0 0 6px #2a0e00, 0 2px 4px #2a0e00, 0 0 16px #2a0e00, 0 0 16px #2a0e00, 0 0 3px #2a0e00; animation: bf-pop .35s cubic-bezier(.3,1.5,.5,1); }
+
+/* the barrel along the bottom: the middle one has the words, and its mirror pictures carry on past it on wider screens */
+.bf-barrel > img { left: 0; top: 0; width: 1600px; height: 163px; } .bf-barrel > img:nth-child(2) { left: -1599px; transform: scaleX(-1); } .bf-barrel > img:nth-child(3) { left: 1599px; transform: scaleX(-1); }
+.bf-cell { top: 47px; height: 60px; width: 300px; margin-left: -150px; display: grid; place-content: center; text-align: center; white-space: nowrap; font: 400 27px/1 "Lilita One", sans-serif; color: var(--bf-gold); text-shadow: 0 2px 4px #000; } .bf-cell.l { left: 258px; } .bf-cell.m { left: 797px; width: 600px; margin-left: -300px; font-size: 31px; } .bf-cell.r { left: 1332px; }
+.bf-cell.r.low { color: #ff8d6a; animation: bf-low 1s infinite; } @keyframes bf-low { 50% { transform: scale(1.08); } }
+.bf-next { all: unset; cursor: pointer; padding: 10px 26px 11px; border-radius: 26px; background: linear-gradient(#ffdf7e, #f0a92a); color: var(--bf-ink); font: 400 26px/1 "Lilita One", sans-serif; text-shadow: none; white-space: pre; box-shadow: 0 3px 0 #8a4a08, 0 6px 10px rgba(0,0,0,.5); } .bf-next:is(:hover, :focus-visible) { filter: brightness(1.1); }
+
+/* ---------- the phone ---------- */
+body.phone.on-felt[data-felt="lk-flood"][data-felt] { background: url(/brand/last-orders/phone.webp) center top / cover no-repeat fixed; background-color: #3a1c04; }
+body.phone[data-felt="lk-flood"] #pad { padding: 14px clamp(18px, 6vw, 30px) calc(20px + env(safe-area-inset-bottom)); }
+body.phone[data-felt="lk-flood"] .wait-text { font: 400 1.6rem/1.2 "Lilita One", sans-serif; text-shadow: 0 0 6px #3a1400, 0 2px 4px #3a1400, 0 0 14px #3a1400; }
+.bfp { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; font-family: "Lilita One", sans-serif; }
+.bfp-bar { flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 34px; height: 118px; } .bfp-me { width: 88px; height: 88px; animation: bf-bob 2.3s ease-in-out infinite alternate; } .bfp-me > *, .bfp-me svg { display: block; width: 100%; height: 100%; overflow: visible; } .bfp-bar .bf-mug { position: relative; width: 122px; height: 118px; } .bfp-bar .bf-name { font-size: 17px; } .bfp-bar .bf-words b { font-size: 26px; }
+.bfp-sign { flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; border: 30px solid transparent; border-image: url(/brand/last-orders/sign.webp) 66 fill / 32px; filter: drop-shadow(0 10px 14px rgba(40,14,0,.6)); text-align: center; color: var(--bf-ink); }
+.bfp:not(.ask) .bfp-sign { flex: 0 1 auto; padding: 22px 6px; } .bfp:not(.ask) { justify-content: center; padding-bottom: 12vh; } .bfp.ok .bfp-me { animation: bf-hop .42s ease-out infinite alternate; }
+.bfp .bf-big { font-size: 46px; } body.phone[data-felt="lk-flood"] .bfp-sign p:not(.question) { margin: 8px 0 0; font: 700 1.1rem/1.35 "Open Sans", sans-serif; color: var(--bf-ink); text-wrap: balance; } .bfp-sign small { flex: none; font-size: 1rem; line-height: 1.2; color: var(--bf-red); }
+body.phone[data-felt="lk-flood"] .bfp-sign .question { flex: 1 1 60px; min-height: 0; width: 100%; margin: 6px 0; display: grid; align-content: center; font: 400 25px/1.12 "Lilita One", sans-serif; color: var(--bf-ink); text-shadow: none; text-align: center; text-wrap: balance; }
+.bfp-answers { flex: none; width: 100%; display: grid; gap: 7px; } .bfp-answer { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 11px; height: 58px; padding: 0 12px 0 5px; border-radius: 29px; background: rgba(120,60,10,.13); cursor: pointer; -webkit-tap-highlight-color: transparent; } .bfp-answer .key { width: 46px; height: 46px; }
+.bfp-answer span:last-child { flex: 1; min-width: 0; max-height: 52px; text-align: left; font: 800 19px/1.15 "Open Sans", sans-serif; color: var(--bf-ink); overflow-wrap: anywhere; } .bfp-answer.on { background: #ffd45e; box-shadow: 0 3px 8px rgba(80,30,0,.4); } .bfp-answers.locked .bfp-answer:not(.on) { opacity: .4; }
+.bfp .pk-bar { flex: none; }
+@media (max-height: 640px) and (orientation: portrait) { .bfp { gap: 8px; } .bfp-bar { height: 88px; } .bfp-me { width: 66px; height: 66px; } .bfp-bar .bf-mug { width: 91px; height: 88px; } .bfp-bar .bf-name { font-size: 13px; } .bfp-bar .bf-words b { font-size: 20px; } .bfp-answer { height: 48px; } .bfp-answer .key { width: 38px; height: 38px; } .bfp-answer span:last-child { max-height: 44px; } }
+@media (orientation: landscape) and (max-height: 520px) { body.phone[data-felt="lk-flood"] #pad:has(.bfp) { max-width: 900px; padding: 8px 24px 12px; } .bfp, .bfp:not(.ask) { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; padding: 0; gap: 8px 20px; } .bfp-bar { flex-direction: column; align-items: center; height: auto; gap: 18px; } .bfp-me { width: 64px; height: 64px; } .bfp.ask .bfp-sign { flex: 1 1 60%; align-self: stretch; border-width: 22px; } .bfp-answers { grid-template-columns: 1fr 1fr; } .bfp-answer { height: 46px; } .bfp-answer .key { width: 36px; height: 36px; } .bfp-answer span:last-child { max-height: 42px; } .bfp .pk-bar { flex: 0 0 100%; } }

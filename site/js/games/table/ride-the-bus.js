@@ -1,6 +1,8 @@
 // Ride the Bus: four cards, four guesses. Red or black? Higher or lower? Inside or outside? Which suit?
 // Everyone guesses on the same cards. Right answers score 10, 20, 30, 40; wrong ones sip 1, 2, 3, 4.
 // Party: after four rounds, the lowest scorer rides the bus: four right in a row to get off (three tries).
+// Cliffhanger (Kevin's pick 2026-12-26): on a wide screen the bus hangs off a cliff, and a wrong guess slides you towards the drop (lib/busstage.js).
+// Small screens keep the four tickets.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, timerBar, roundLine } from "../../lib/party.js";
@@ -10,9 +12,11 @@ import { drinkLobby, SAFE } from "../../lib/drinks.js";
 import { chipEl } from "../../lib/players.js";
 import { lookFelt } from "../../lib/looks.js";
 import { dkStage, fitU, flipCard } from "../../lib/dkstage.js";
+import { railOn } from "../../lib/rail.js";
+import { busStage, cliffReady } from "../../lib/busstage.js";
 import { play as sound } from "../../lib/fx.js";
 
-const ROUNDS = 4;
+const ROUNDS = 4, HALF = 200; // on your own, half of the 400 points gets you off the bus before it falls
 const v = (c) => (c.r === 1 ? 14 : c.r);
 const STAGES = [
   { q: "Red or black?", buttons: [{ id: "red", label: "Red", style: "red" }, { id: "black", label: "Black", style: "black" }], ok: (a, c) => (RED(c[0].s) ? "red" : "black") === a },
@@ -42,17 +46,70 @@ const told = (s, c) => {
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  lookFelt("bus");
+  lookFelt("bus"); // the lobby keeps its usual look (Kevin 2026-12-25)
+  const loading = cliffReady();
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["Four cards, four guesses: red or black, higher or lower, inside or outside, then the suit.", "Right guesses score 10, 20, 30 and 40. Wrong ones sip 1, 2, 3 and 4.", "With phones, the lowest scorer rides the bus at the end."] });
   if (!life.alive) return;
+  await loading;
+  if (!life.alive) return;
+  lookFelt("cliff");
   const players = gamePlayers();
   const party = isParty(players);
   const cards = shoe(1, 8);
   const ms = party ? 20_000 : 0;
 
   const crew = (list, text, cls = "") => (list.length ? h("div", { class: "bt-crew " + cls }, list.map((p) => chipEl(p, "dk-chip")), h("b", {}, text)) : null);
+
+  let tv = null;
+  /** The cliff on a wide screen, or null for the tickets. Checked every round, in case the window changed. */
+  const cliff = () => {
+    if (!railOn() || document.documentElement.classList.contains("lphone")) return (tv = null);
+    if (!tv?.live()) { tv = busStage(ui.body, players); if (!party) tv.say(""); }
+    return tv;
+  };
+  /** One round on the cliff: the same questions and scores as the tickets. bus = { t: the try, from 1 } when the last one is riding alone. */
+  async function cliffRound(who, r, bus) {
+    const dealt = [], S = tv, few = (n) => (n === 1 ? "1 sip" : `${n} sips`);
+    S.deal(bus ? ["1st", "2nd", "3rd", "4th"] : [1, 2, 3, 4].map((n) => `${n * 10} points`));
+    let allRight = true;
+    for (let s = 0; s < 4 && life.alive; s++) {
+      const st = STAGES[s], pts = bus ? 0 : 10 * (s + 1);
+      S.cases(bus ? ["Try", bus.t, "of 3"] : ["Round", r + 1, `of ${ROUNDS}`], ["Wrong?", s + 1, s ? "sips" : "sip"]);
+      S.now(s); S.say(ask(s, dealt)); dealt.push(cards.draw()); S.acts.replaceChildren();
+      const bar = ms ? S.timer(timerBar()) : null;
+      const res = await choose(who, party ? S.off : S.acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => S.ready(p) });
+      if (!life.alive) return false;
+      S.noTimer(); S.acts.replaceChildren(); S.turn(s, dealt[s], told(s, dealt).replace(/!.*/, "")); await wait(700); if (!life.alive) return false;
+      S.say(told(s, dealt));
+      const line = new Map(), marks = new Map(); let wrong = 0;
+      for (const p of who) {
+        const ok = !!res.get(p.id) && st.ok(res.get(p.id), dealt);
+        if (ok) p.score += pts; else { wrong++; allRight = false; }
+        line.set(p.id, { ok, pts: ok ? pts : 0 }); marks.set(p, { ok, text: ok ? (bus ? "Phew" : `+${pts}`) : few(s + 1) });
+      }
+      if (party) roundLine(who, line); // tells each phone; the stage does the rest
+      scoreHud(ui, players); phoneWait("Watch the TV…");
+      await S.told(marks, bus ? (wrong ? bus.t / 3 : (bus.t - 1) / 3) : (wrong / who.length) * .5);
+      if (!life.alive) return false;
+      const more = !(bus && (wrong || s === 3)) && !(s === 3 && r === ROUNDS - 1);
+      await nextOrAuto(S.acts, players, more ? (s === 3 ? "Next round" : "Next card") : "Carry on", 4000);
+      if (!life.alive) return false;
+      S.acts.replaceChildren(); if (!bus) S.settle();
+      if (bus && wrong) return false;
+    }
+    return allRight;
+  }
+  const bye = (saved) => tv.cases(saved ? ["Not a", "soul", "on board"] : ["It was", "nice", "knowing you"], ["Next stop", "down", "below"]);
+  /** Last place alone on the bus: three tries at four in a row, or it goes over the edge with them in it. */
+  async function lastRide(low) {
+    const S = tv; S.cases(["Try", 1, "of 3"], ["Get", 4, "in a row"]); S.say("Everybody off!"); await S.everybodyOff(low); if (!life.alive) return;
+    S.say(`${low.name} rides the bus`); S.acts.replaceChildren(h("span", { class: "bs-sub" }, "Four right in a row to get off. Three tries.")); await wait(3500);
+    for (let t = 1; t <= 3 && life.alive; t++) if (await cliffRound([low], 0, { t })) { S.say("Off the bus!"); bye(true); await S.end(low, true); return; }
+    if (!life.alive) return;
+    S.say("Hold on tight!"); bye(false); await S.end(low, false); if (life.alive) S.say(`Mind the step, ${low.name}`); await wait(900);
+  }
 
   async function stageRound(who, title, { scoring = true } = {}) {
     const dealt = [];
@@ -105,10 +162,12 @@ export default async function play(root, game) {
   let r = 0;
   for (; r < ROUNDS && life.alive; r++) {
     ui.hud("Round", `${r + 1} of ${ROUNDS}`);
-    await stageRound(players, null);
+    if (cliff()) await cliffRound(players, r); else await stageRound(players, null);
   }
   if (!life.alive) return;
-  if (party && players.length > 1) {
+  if (party && players.length > 1 && cliff()) await lastRide(players.slice().sort((a, b) => a.score - b.score)[0]);
+  else if (!party && tv?.live()) { const off = players[0].score >= HALF; tv.say(off ? "You got off in time!" : "Hold on tight!"); bye(off); await tv.end(players[0], off); }
+  else if (party && players.length > 1) {
     const low = players.slice().sort((a, b) => a.score - b.score)[0];
     const solo = (title, text) => dkStage(ui.body, "bt-stage bt-solo", h("div", { class: "bt-one" }, chipEl(low, "dk-chip"), h("p", { class: "bt-q" }, title), h("p", {}, text)));
     solo("All aboard!", `${low.name} rides the bus. Four right in a row to get off. Three tries.`);

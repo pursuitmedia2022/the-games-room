@@ -6,6 +6,7 @@ import { AVATARS } from "../data/avatars.js";
 import { playerChipCanvas } from "./chips.js";
 import { filmSong, loadSong, musicStop } from "./music.js";
 import { curtainsOpen } from "./curtain.js";
+import { audioOut } from "./fx.js";
 import { navBar } from "./remote.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -50,7 +51,7 @@ export async function playFilm(film, players) {
   };
   if (!done && (draw || canPlay())) {
     if (!draw) await Promise.race([showVideo(0), over]);
-    if (!done) { t0 = performance.now(); stopSong = filmSong(film.song, now); }
+    if (!done) { t0 = performance.now(); stopSong = joinIn(film.song, now); }
     if (draw) {
       let frames = 0;
       const step = () => {
@@ -72,6 +73,14 @@ export async function playFilm(film, players) {
   offBar(); stopSong(); film.stop?.();
   el.classList.add("out");
   setTimeout(() => { video?.pause(); el.remove(); }, 450);
+}
+
+/** The film's song. A browser that has not had a click or key press yet holds all sound back: then the song joins in, at the right place, once it is allowed. */
+function joinIn(song, now) {
+  const a = audioOut()?.a; let stop = () => {}, gone = false;
+  const go = () => { if (gone || a.state !== "running") return; a.removeEventListener("statechange", go); stop = filmSong(song, now); };
+  if (!a || a.state === "running") stop = filmSong(song, now); else a.addEventListener("statechange", go);
+  return () => { gone = true; a?.removeEventListener("statechange", go); stop(); };
 }
 
 /** Can this screen draw the busiest moments quickly enough? Reading a pixel back makes it finish each one. */

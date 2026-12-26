@@ -1,0 +1,69 @@
+/* Truth or Sip: The Last Confession (Kevin's pick 2026-12-26; games/table/truth-or-sip.js, phone/table.js). A chapel turned pub. The stage is 1600 x 900 units, scaled by the
+   game and kept on the bottom edge; the painting runs on up for squarer screens (tools/confession/paint.py). Font: Grenze Gotisch for headlines, Open Sans for everything else.
+   Kevin's layout: the velvet rail along the bottom, everyone's name flag hanging on the back of the bench and overlapping it. */
+body.ingame[data-felt="lk-truth"], body.phone.on-felt[data-felt="lk-truth"] { --lk1: #5b2391; --lk2: #2f0f52; --lk3: #150622; --vow-gold: #ffd45c; --vow-pale: #ffe08a; --vow-ink: #2b1503; --vow-red: #b01a34; --vow-f: "Grenze Gotisch", "Open Sans", serif; }
+body.ingame[data-felt="lk-truth"]:has(#vow) { background: #150a18; overflow: hidden; }
+body.ingame[data-felt="lk-truth"]:has(#vow) .nr-bot { opacity: 0; }
+body.ingame[data-felt="lk-truth"]:has(#vow) :is(.nr-line, .ladder) { display: none; } /* everyone is in the pew */
+.vow::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--nr-top) * 1.55); background: linear-gradient(rgba(18,7,24,.8), rgba(18,7,24,.72) 25%, rgba(18,7,24,.52) 48%, rgba(18,7,24,.26) 70%, rgba(18,7,24,.08) 87%, transparent); } /* a light fade, so the chapel shows behind the top row (Kevin 2026-12-26: not a solid bar) */
+body.ingame[data-felt="lk-truth"]:has(#vow) .nr-top { display: none; }
+body.ingame[data-felt="lk-truth"]:has(#vow) .topbar { text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.vow { position: fixed; inset: 0; z-index: 0; overflow: clip; color: #fff; font: 600 18px/1.25 "Open Sans", sans-serif; text-align: center; }
+.vow p { margin: 0; }
+.vow-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; } .vow-stage > * { position: absolute; pointer-events: none; } .vow-stage > .vow-board { pointer-events: auto; }
+.vow-room, .vow-front { left: 0; top: -360px; width: 1600px; height: 1260px; background: url(/brand/confession/room.webp) center / 100% 100%; }
+.vow-front { clip-path: inset(1053px 0 0); }
+.vow .side { transform: scaleX(-1); } .vow .side.l { left: -1599px; } .vow .side.r { left: 1599px; } /* very wide screens: the chapel carries on into the dark */
+.vow .side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,10,24,.5), #150a18 34%, #150a18 66%, rgba(21,10,24,.5)); }
+.vow-dust { left: 0; top: -100px; width: 640px; height: 640px; background: linear-gradient(118deg, transparent 22%, rgba(255,214,150,.17) 34%, transparent 44%, rgba(255,190,240,.12) 52%, transparent 62%); mix-blend-mode: screen; animation: vow-dust 7s ease-in-out infinite; } @keyframes vow-dust { 50% { opacity: .35; } }
+
+/* the booths */
+.vow-pint { left: 189px; top: 520px; width: 305px; margin: -220px 0 0 -152.5px; filter: drop-shadow(0 8px 8px rgba(0,0,0,.65)); transform-origin: 50% 72%; } .vow-pint.talk { animation: vow-talk 1.5s ease-in-out; } @keyframes vow-talk { 0%, 100% { transform: none; } 15%, 55% { transform: translateY(-7px) rotate(-4deg); } 35%, 75% { transform: rotate(4deg); } }
+.vow-flare { left: 1207px; top: 270px; width: 420px; height: 470px; opacity: 0; mix-blend-mode: screen; transition: opacity .4s; } .vow-flare.good { opacity: 1; background: radial-gradient(closest-side, rgba(255,214,92,.85), rgba(255,190,60,.25) 55%, transparent); } .vow-flare.bad { opacity: 1; background: radial-gradient(closest-side, rgba(255,40,30,.8), rgba(255,20,20,.28) 55%, transparent); animation: vow-flare .22s linear 7 alternate; } @keyframes vow-flare { to { opacity: .55; } }
+
+/* the pew: a player's chip rolls to the booth and grows on the way */
+.vow-pew { inset: 0; }
+.vow-chip { position: absolute; left: var(--x); top: var(--y); width: 76px; height: 76px; margin: -38px 0 0 -38px; transition: left .95s cubic-bezier(.45,.05,.3,1), top .95s cubic-bezier(.3,-.7,.5,1), transform .95s cubic-bezier(.45,.05,.3,1); }
+.vow-chip .pchip { display: block; width: 100%; height: 100%; transition: transform .95s cubic-bezier(.45,.05,.3,1); filter: drop-shadow(0 5px 4px rgba(0,0,0,.65)); } .vow-chip .pchip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.vow-chip.in { transform: scale(1.62); z-index: 3; } .vow-chip.in .pchip { transform: rotate(360deg); }
+.vow-chip::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: var(--vow-gold); box-shadow: 0 0 22px 9px rgba(255,212,92,.85); opacity: 0; transition: opacity .3s; } .vow-chip.in::before { opacity: 1; transition-delay: .9s; } .vow-chip.bad::before { background: #ff3b30; box-shadow: 0 0 22px 9px rgba(255,59,48,.85); }
+.vow-halo ellipse { fill: none; stroke: #ffd23f; stroke-width: 4.5; } :is(.vow-vote, .vow-tally) .vow-horns path { fill: #e3203c; }
+.vow-chip > .vow-halo { position: absolute; left: 13px; width: 50px; height: 30px; top: calc(var(--top) * .76px - 23px); overflow: visible; filter: drop-shadow(0 0 5px #ffb400) drop-shadow(0 2px 1px rgba(90,40,0,.8)); animation: vow-drop .7s cubic-bezier(.3,1.5,.5,1) both; } @keyframes vow-drop { from { transform: translateY(-190px); opacity: 0; } }
+.vow-chip > .vow-horns { position: absolute; left: -11px; width: 98px; height: 43px; top: -20px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(60,0,0,.7)); animation: vow-sprout .5s cubic-bezier(.3,1.9,.5,1) both; transform-origin: 50% 100%; } @keyframes vow-sprout { from { transform: scale(.3, 0); } }
+.vow-chip.bad .pchip { animation: vow-shake .5s linear; } @keyframes vow-shake { 20%, 60% { transform: rotate(350deg); } 40%, 80% { transform: rotate(370deg); } }
+.vow-vote { position: absolute; right: -11px; top: 42px; width: 34px; height: 34px; border-radius: 50%; background: #fff6de; color: #2b1503; font: 800 21px/34px "Open Sans", sans-serif; box-shadow: 0 2px 5px rgba(0,0,0,.6); animation: vow-pop .35s cubic-bezier(.3,1.8,.5,1) both; } .vow-vote svg { display: block; width: 24px; height: 17px; margin: 9px auto 0; } .vow-vote.yes { background: #4d1d7d; } .vow-vote.no { background: #ffe3e3; } @keyframes vow-pop { from { scale: 0; } }
+
+/* the board */
+.vow-board { left: 420px; top: 136px; width: 760px; height: 328px; display: grid; place-items: center; } .vow-in { width: 100%; animation: vow-in .35s ease-out; } @keyframes vow-in { from { opacity: 0; transform: translateY(10px); } }
+.vow-who { font: 700 36px/1.05 var(--vow-f); color: #f1c665; margin-bottom: 11px !important; } .vow-who.big { font-size: 62px; margin: 0 !important; }
+.vow-q { padding: 0 10px; font-weight: 800; font-size: 46px; line-height: 1.2; text-wrap: balance; } .vow-q.small { color: #e9e2ef; }
+.vow-sub { font-size: 24px; font-weight: 700; color: #f3e6c4; } .vow-q + .vow-sub { margin-top: 20px; }
+.vow-big { font: 800 92px/1 var(--vow-f); color: var(--vow-gold); margin-bottom: 10px !important; animation: vow-pop .4s cubic-bezier(.3,1.7,.5,1) both; } .vow-big.dodge { color: #ff6b73; }
+.vow-tally { display: flex; justify-content: center; gap: 34px; margin-top: 12px !important; font: 800 28px/1 "Open Sans", sans-serif; } .vow-tally span { display: flex; align-items: center; gap: 9px; } .vow-tally svg { width: 36px; height: 24px; overflow: visible; } .vow-tally .vow-horns path { fill: #ff4d5e !important; }
+.vow-acts, .vow-acts .tg-actions, .vow-acts .btn-row { display: flex; justify-content: center; gap: 18px; margin: 0; } .vow-acts:not(:empty) { margin-top: 22px; }
+main .vow .vow-acts .btn, .vow-pill { box-sizing: border-box; min-width: 136px !important; min-height: 58px; width: auto; margin: 0; padding: 4px 32px 8px !important; border: 0 !important; border-radius: 12px !important; background: var(--vow-gold) !important; color: var(--vow-ink) !important; font: 700 32px/46px var(--vow-f) !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.45) !important; }
+main .vow .vow-acts .btn.alt, .vow-pill.dodge { background: var(--vow-red) !important; color: #fff !important; } main .vow .vow-acts .btn:is(:focus-visible, :hover) { outline: 4px solid #fff; outline-offset: 3px; transform: none; }
+main .vow .vow-acts .btn.next { background: none !important; color: var(--vow-pale) !important; font: 700 21px/36px "Open Sans", sans-serif !important; min-height: 48px; padding: 4px 26px 6px !important; box-shadow: inset 0 0 0 2px var(--vow-pale) !important; }
+
+/* the flags on the back of the bench */
+.vow-flags { inset: 0; }
+.vow-flag { position: absolute; left: var(--x); top: 692px; width: 114px; height: 126px; margin-left: -57px; transform-origin: 50% 0; } .vow-flag.on { animation: vow-sway 2.6s ease-in-out infinite; } @keyframes vow-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+.vow-cloth { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 5px rgba(0,0,0,.65)); } .vow-cloth .c { fill: color-mix(in srgb, var(--c) 92%, #000); } .vow-cloth .s { fill: none; stroke: #ffe08a; stroke-width: 2; stroke-dasharray: 5 3; } .vow-cloth .e { fill: none; stroke: #e9b949; stroke-width: 5; } .vow-cloth circle { fill: #ffd45c; }
+.vow-flag.on .vow-cloth { filter: drop-shadow(0 0 4px #ffd45c) drop-shadow(0 0 12px #ffcf4a); }
+.vow-nm { position: absolute; left: 14px; right: 14px; top: 17px; height: 34px; font: 800 29px/34px var(--vow-f); text-shadow: 0 2px 2px rgba(0,0,0,.55); white-space: nowrap; display: flex; justify-content: center; } .vow-nm span { flex: none; }
+.vow-sc { position: absolute; left: 0; right: 0; top: 57px; display: flex; justify-content: center; gap: 9px; font: 800 20px/1 "Open Sans", sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,.7); } .vow-sc span { display: flex; align-items: center; gap: 4px; } .vow-sc b { font-weight: 800; }
+.vow-sc .vow-halo { width: 20px; height: 13px; } .vow-sc .vow-halo ellipse { stroke: #ffe07a; } .vow-sc .vow-horns { width: 18px; height: 14px; } .vow-sc .vow-horns path { fill: #ffd0d4; } .vow-sc .new { animation: vow-new 1s ease-out; } @keyframes vow-new { 25% { transform: scale(1.9); } }
+
+/* the velvet along the bottom */
+.vow-rail { left: 0; top: 805px; width: 1600px; height: 95px; }
+.vow-velvet { position: absolute; inset: 0 -1600px; background: linear-gradient(#94621a, #fff0b8 4px, #e3ac3a 7px, #94621a 9px, transparent 9px), repeating-linear-gradient(90deg, #c8932c 0 5px, #3a1408 5px 8px, #e9b949 8px 13px, #3a1408 13px 16px) 0 100% / 100% 14px no-repeat, linear-gradient(#fff0b8, #e3ac3a 50%, #94621a) 0 calc(100% - 14px) / 100% 7px no-repeat,
+  repeating-linear-gradient(90deg, transparent 0, rgba(217,168,255,.17) 38px, rgba(0,0,0,.2) 80px, transparent 116px), linear-gradient(#5b2391 9px, #43176f 50%, #2b0c4b); box-shadow: 0 -5px 12px rgba(0,0,0,.5); }
+.vow-end { position: absolute; top: 9px; height: 65px; display: grid; align-content: center; justify-items: center; font: 800 27px/1 "Open Sans", sans-serif; color: var(--vow-pale); } .vow-end.l { left: 84px; } .vow-end.r { right: 84px; } .vow-end small { font: 700 14px/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; } .vow-end em { font-style: normal; font-size: 38px; font-variant-numeric: tabular-nums; } .vow-end.low { color: #ff8a8f; }
+.vow-say { position: absolute; left: 270px; right: 270px; top: 26px; height: 44px; display: flex; justify-content: center; align-items: center; gap: 16px; white-space: nowrap; color: var(--vow-pale); text-shadow: 0 2px 0 rgba(0,0,0,.5); } .vow-say small { font: 700 15px/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; } .vow-say b { font: 700 31px/1.2 var(--vow-f); }
+
+/* ==================== phones ==================== */
+body.phone.on-felt[data-felt="lk-truth"][data-felt] { background: linear-gradient(rgba(21,8,28,.86), rgba(21,8,28,.72) 45%, rgba(21,8,28,.8)), url(/brand/confession/phone.webp) center bottom / cover no-repeat fixed; background-color: #1a0a24; }
+.vow-ph { gap: 26px !important; } .vow-ph .vow-pwho { margin: 0; font: 700 1.7rem/1.1 var(--vow-f); color: #f1c665; text-align: center; }
+.vow-slate { padding: 26px 18px; border-radius: 12px; background: #232024; border: 5px solid #c8932c; box-shadow: inset 0 0 0 2px #6d4810, inset 0 0 26px #000, 0 10px 22px rgba(0,0,0,.5); text-align: center; font-weight: 800; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.vow-ph .dk-two { gap: 16px; } .vow-ph .vow-pb { display: grid; justify-items: center; gap: 10px; border: 0; border-radius: 16px; padding: 20px 6px 16px; background: #ffd45c; color: #2b1503; font: 700 1.75rem/1 var(--vow-f); cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.45); } .vow-ph .vow-pb.hot { background: #b01a34; color: #fff; } .vow-ph .vow-pb:active { transform: translateY(3px); }
+.vow-pb svg { width: 58px; height: 38px; overflow: visible; } .vow-pb .vow-halo ellipse { stroke: #a86400; } .vow-pb .vow-horns path { fill: #ffc2c8; } .vow-pb.chosen { animation: vow-chosen .5s ease-out; } .vow-pb.chosen svg { transform: translateY(-12px) scale(1.25); transition: transform .3s; } @keyframes vow-chosen { 40% { scale: 1.08; } } .vow-ph.done .vow-pb:not(.chosen) { opacity: .35; }
