@@ -14,7 +14,6 @@ if TOP:
     tub(0, y, Z, 2.35, 3.15, H, 20, G, RD); r = random.Random(5); ball((0, y, Z+H-.1), 1, PC[1], (2.9, 2.9, 1.0), 40)
     for _ in range(330): a = r.uniform(0, 2*pi); q = r.random()**.5; corn((2.95*q*cos(a), y+2.95*q*sin(a), Z+H+1.0*max(0, 1-q*q)**.5), 1, r)
     for _ in range(26): a = r.uniform(pi, 2*pi); corn((r.uniform(2.7, 3.9)*cos(a), y+r.uniform(2.7, 3.9)*sin(a), Z+.2), .95, r)
-    text("BIG", (0, y-2.95, Z+3.0), 1.5, CR, .06, HD+"/josefin.ttf") if 0 else None
     P["w"] = (0, y-1.4, Z+H+2.7); P["cw"] = (0, y-3.4, Z+2.9); light("AREA", (0, y-9, 14), (0, y, 9), 500, "#ffe0b0", 5, 3)
 def small(x, s): tub(x, -.6, 2.7, .72, 1.0, 1.45, 14, CR, RD); r = random.Random(s); [corn((x+.85*q*cos(a), -.6-abs(.8*q*sin(a)), 4.1), .55, r) for q, a in [(r.uniform(.6, 1), r.uniform(0, 2*pi)) for _ in range(9)]]
 for i, x in enumerate(SEATS): front(small, x, i); P[f"s{i}"] = (x, -.4, 4.75); P[f"c{i}"] = (x, -2.1, 2.12)

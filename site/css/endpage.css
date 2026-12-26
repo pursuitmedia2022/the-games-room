@@ -15,6 +15,11 @@
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
 :is(.es, .pe)[data-g="ride-the-bus"] { --f: "Bowlby One", sans-serif; --panel: #5c230e; --gold: #ffd98a; --edge: rgba(255,190,120,.55); --f1: #7a3517; --f2: #4a1d0c; --f3: #240c04; } .es[data-g="ride-the-bus"] :is(.es-title, .es-hs h2), .pe[data-g="ride-the-bus"] .es-title { font-weight: 400; } .es.tall[data-g="ride-the-bus"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5.2vw); } .pe[data-g="ride-the-bus"] .es-title { font-size: 21px; }
+:is(.es, .pe)[data-g="five-dice"] { --f: Smokum, "Open Sans", serif; --panel: #4a200d; --gold: #ffd98a; --f1: #6e3b1c; --f2: #43210e; --f3: #1f0e05; }
+:is(.es, .pe)[data-g="chess"] { --f: "Pirata One", serif; --panel: #4a1018; --f1: #4e3524; --f2: #2e1d14; --f3: #150c08; }
+:is(.es, .pe):is([data-g="five-dice"], [data-g="chess"]) .es-title { font-weight: 400; } .es:is([data-g="five-dice"], [data-g="chess"]) .es-title { font-size: calc(var(--k) * 38px / var(--len, 1)); } .es:is([data-g="five-dice"], [data-g="chess"]) .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); }
+:is(.es, .pe)[data-g="final-reel"] { --f: Marcellus, serif; --panel: #4a0f18; --f1: #5a1a22; --f2: #330c12; --f3: #160407; } .es[data-g="final-reel"] :is(.es-title, .es-hs h2), .pe[data-g="final-reel"] .es-title { font-weight: 400; }
+:is(.es, .pe)[data-g="sum-of-the-gods"] { --f: "SG Letters", "Open Sans", sans-serif; --panel: #142a66; --gold: #f6d990; --f1: #3f6fb0; --f2: #234a86; --f3: #122a56; } .es[data-g="sum-of-the-gods"] :is(.es-title, .es-hs h2), .pe[data-g="sum-of-the-gods"] .es-title { font-weight: 400; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 :is(.es, .pe)[data-g="balls-deep"] { --f: "Permanent Marker", cursive; --panel: #5a1140; --gold: #ffd98a; --f1: #5a1a4a; --f2: #350d2c; --f3: #170512; }
 .es[data-g="balls-deep"] :is(.es-title, .es-hs h2) { font-weight: 400; }
@@ -42,6 +47,7 @@ body.ingame:has(.es) .nr-top { background: linear-gradient(rgba(0,0,0,.5), rgba(
 .es-front { animation: es-up .6s .15s both; }
 .es .es-chip { position: absolute; display: block; translate: -50% -50%; filter: drop-shadow(0 calc(var(--k) * 8px) calc(var(--k) * 7px) rgba(0,0,0,.5)); animation: es-pop .45s cubic-bezier(.3,1.4,.5,1) both; }
 .es .es-chip.win { animation: es-drop .6s cubic-bezier(.3,1.3,.5,1) both; }
+.es .es-face { translate: -50% -56%; } .es-face img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .es-chip svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .es-cap { position: absolute; translate: -50% 0; width: calc(var(--k) * var(--cap, 106) * 1px); display: grid; gap: calc(var(--k) * 6px); text-align: center; animation: es-in .5s 1.1s both; }
 .es .es-cap b, .es .es-cap span { font: 700 calc(var(--k) * 16.5px)/1.05 "Open Sans", sans-serif; text-shadow: 0 2px 4px rgba(0,0,0,.7); white-space: nowrap; }
