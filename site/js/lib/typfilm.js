@@ -33,7 +33,7 @@ const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t -
 const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
 
 /** draw(T) for one cast. winner = the star of the story, who gets the headline spot (always somebody who is playing). */
-export function director(X, stars, winner) {
+export function director(X, stars, winner, win = null) { // win: the winner's film (lib/typwin.js) is given the props below, and returns its own draw(T)
   const q = X.canvas.width / W;
   const rest = [...stars.keys()].filter((i) => i !== winner);
 
@@ -221,6 +221,7 @@ export function director(X, stars, winner) {
     const k = lerp(1.7, 1, spring(t / .24)) + .012 * Math.sin(T * 8), w = 1180 * k; put(PICS.logo, 800 - w / 2, 440 - w * .29, w, w * .5625); X.restore(); flash(t, .18);
   }
 
+  if (win) return win({ X, q, B, IN, stars, PICS, put, camera, shake, hop, flash, chip, shade, word, burst, pick, prop, drops, fan, dim, stage, tower, rain, bolt, heads, confetti });
   const SCENES = [[0, loo], [3.62, me], [7.27, note], [8.2, solo], [9.11, dive], [10.24, fight], [12.04, race], [14.54, climb], [18.16, top], [22.2, sue], [23.66, flat], [26.34, finale], [30.4, title]];
   return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = NIGHT; X.fillRect(0, 0, W, H); SCENES.findLast(([a]) => T >= a - 1e-6)[1](T); };
 }
