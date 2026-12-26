@@ -71,6 +71,7 @@ function peekLogo(soon) {
 }
 
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
+const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
@@ -137,7 +138,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === PORCELAIN || src === HORNS ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === PORCELAIN || src === HORNS || src === FOIL ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
