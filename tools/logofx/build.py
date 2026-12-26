@@ -53,7 +53,8 @@ SPEC = {
     "craps": {"fx": "shine", "layers": [{"box": [74, 82, 412, 352], "pred": "redwhite", "above": 232, "anim": "rattle", "behind": True}]},
     # nine foil balloons (Kevin 2026-12-26: "Logo 1."), placed by tools/balls-deep/logo.py
     "balls-deep": {"fx": "parts", "parts": "tools/balls-deep/logo.json", "css": "/css/logo-balloons.css"},
-    "kings-cup": {"fx": "glow", "layers": [{"box": [234, 58, 450, 176], "anim": "flicker"}]},
+    # The bath is the U, cut by tools/kings-cup/logo.py (Kevin 2026-12-26: "1"): the King comes up for a look round now and then
+    "kings-cup": {"made": {"w": 900, "h": 730, "fx": "shine", "layers": [{"src": "kings-cup-king.webp", "anim": "bathpop", "i": 0, "o": "50% 100%", "behind": False, "clip": True, "x": 37.755, "y": 28.124, "w": 26.531, "h": 48.057}, {"src": "kings-cup-foam.webp", "anim": "still", "i": 0, "o": "50% 50%", "behind": False, "x": 44.082, "y": 72.659, "w": 11.429, "h": 6.29}, {"src": "kings-cup-suds0.webp", "anim": "suds", "i": 0, "o": "50% 50%", "behind": False, "x": 38.776, "y": 59.575, "w": 25.51, "h": 10.064}, {"src": "kings-cup-suds1.webp", "anim": "suds", "i": 1, "o": "50% 50%", "behind": False, "x": 38.776, "y": 59.575, "w": 25.51, "h": 10.064}], "base": "kings-cup-base.webp"}},
     # cut up by tools/ride-the-bus/logo.py (Kevin 2026-12-26: "Falling S logo")
     "ride-the-bus": {"fx": "parts", "parts": "tools/ride-the-bus/logo.json", "css": "/css/logo-ridethebus.css"},
     "never-have-i-ever": {"fx": "parts", "parts": "tools/lift-down/logo-parts.json", "css": "/css/logo-liftdown.css"},

@@ -170,6 +170,13 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 @keyframes mol-hop { 0%, 78.5%, 84%, 100% { transform: none } 81% { transform: translateY(-6%) } }
 .pcard .mid img[src*="/games/full-house."] { scale: .78; } /* Kevin 2026-12-26: too large on its menu card; the lobby and curtain keep the full size */
 
+/* Kings Cup: the King comes up out of the U that is his bath, has a look round and goes back under; bubbles drift up (tools/kings-cup/logo.py) */
+.a-bathpop.a-bathpop { animation: lgx-bathpop 9s infinite; }
+@keyframes lgx-bathpop { 0%, 38% { transform: translateY(36%) } 42% { transform: translateY(-1.6%) } 45% { transform: translateY(.8%) } 48% { transform: none } 55% { transform: translateY(.7%) } 62% { transform: none } 68% { transform: translateY(.6%) } 73%, 100% { transform: translateY(36%) } }
+.a-suds { animation: lgx-suds 4.5s linear infinite; } .a-suds:last-of-type { animation-duration: 6.5s; }
+@keyframes lgx-suds { 0% { transform: translateY(4%); opacity: 0 } 12% { opacity: 1 } 80% { opacity: .9 } 100% { transform: translate(1.5%, -46%); opacity: 0 } }
+.pcard .lgx[data-logo="kings-cup"] { scale: .65; } /* about 57% of its menu card: Kevin found 70% too large */
+
 /* Truth or Sip: the halo floats, and now and then it slips and is put straight; the devil's tail swishes (tools/confession/logo.py) */
 .a-halo { animation: lgx-halo 6s infinite; }
 @keyframes lgx-halo { 0%, 100% { transform: translateY(-.4%) rotate(-1deg) } 22% { transform: translateY(.4%) rotate(1deg) } 42% { transform: translateY(-.3%) } 49% { transform: translateY(.9%) rotate(10deg) } 56% { transform: translateY(-.5%) rotate(-5deg) } 62% { transform: rotate(1deg) } 80% { transform: translateY(.4%) rotate(1deg) } }
