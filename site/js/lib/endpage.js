@@ -6,6 +6,7 @@ import { nameChipEl } from "./players.js";
 import { rimOf } from "../data/avatars.js";
 import { crownOn } from "./crown.js";
 import { godOf } from "./gods.js";
+import { tyPic } from "../data/capcast.js";
 import { VAL, skinOf, spelling } from "./wordsmith.js";
 import SETS from "../data/endsets.js";
 
@@ -31,6 +32,7 @@ const LOOK = {
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },
   "final-reel": { chip: [132, 72], win: (w, n) => `${w} ${verb(n, "is", "are")} a smash hit`, none: "A box office flop", out: "You got the small one!" },
+  capitalism: { chip: [130, 96], money: true, unit: "K", face: (p) => tyPic(p.ty), win: (w, n) => `${w} ${verb(n, "tops", "top")} the bill`, none: "The computer drank the lot", alone: "The computer drank the lot", out: "Holding up the rich!" },
   "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
@@ -86,7 +88,7 @@ function share([x, y], d, n, wide = 1) {
  */
 export function endPage(id, ranked, winners, { title, side, foot, value }) {
   const L = LOOK[id], up = ranked.slice(0, winners), rest = ranked.slice(winners), table = id === "inside-job", words = id === "wordsmith", cups = id === "balls-deep" ? golds(up.length) : null;
-  const which = id === "motive" ? "7" : String(Math.min(table ? 5 : 8, rest.length)), S = SETS[id][which], say = value || ((p) => (L.money ? "$" : "") + p.score.toLocaleString());
+  const which = id === "motive" ? "7" : String(Math.min(table ? 5 : 8, rest.length)), S = SETS[id][which], say = value || ((p) => (L.money ? "$" : "") + p.score.toLocaleString() + (L.unit || ""));
   const cupArt = (front) => (cups || []).map((c) => layer(art(id, "gold", front), [c.x - c.w / 2, c.top, c.w, c.high], front ? "es-front" : "es-art"));
   const set = h("div", { class: "es-set" }, layer(art(id, which), S.b, "es-art"));
   if (S.c?.length > 7) set.style.setProperty("--cap", 93);
@@ -133,7 +135,7 @@ export function phoneEnd(m, chip, color, ordinal) {
   return h("div", { class: "pc-cashier pe", "data-g": m.id },
     h("h1", { class: "es-title" }, m.won ? m.title : L.out),
     h("div", { class: "pe-set", style: { "--w": w, "--h": hh } }, img(art(m.id, which), S.b), put(chip, [at[0] - d / 2, at[1] - d / 2, d, d]), S.f ? img(art(m.id, which, true), S.f) : null, S.n ? put(lettering(L.sign(["You"]), S.n[2], S.n[3]), S.n) : null, tins ? img(art(m.id, tins), sets[tins].b) : null),
-    h("div", { class: "pe-score" }, m.of > 1 ? h("span", {}, `${ordinal(m.place)} of ${m.of}`) : null, h("b", { class: "big-score" }, (L.money ? "$" : "") + (typeof m.score === "number" ? m.score.toLocaleString() : m.score))));
+    h("div", { class: "pe-score" }, m.of > 1 ? h("span", {}, `${ordinal(m.place)} of ${m.of}`) : null, h("b", { class: "big-score" }, (L.money ? "$" : "") + (typeof m.score === "number" ? m.score.toLocaleString() : m.score) + (L.unit || ""))));
 }
 /** What the winner's phone says at the top. */
 export const ownTitle = (id, title) => title || LOOK[id].win("You", ["You"]);
