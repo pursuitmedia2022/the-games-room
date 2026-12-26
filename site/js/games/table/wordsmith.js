@@ -19,6 +19,7 @@ import { lobbyWithSave, saver } from "../../lib/save.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
 import { SPELL_FILM } from "../../lib/wsfilm.js";
+import { nameFilm } from "../../lib/wswinfilm.js";
 
 let DICT = null;
 let filmShown = false; // the intro film plays before the first new game each time the app is opened
@@ -267,6 +268,12 @@ export default async function play(root, game) {
   const mine = party ? (best.cpu ? "" : "good") : best === players[0] ? "good" : "bad";
   put(acts, tv ? null : h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
   phoneWait(`${best.name} wins with ${best.score}!`);
-  await nextOrAuto(acts, humans, "Final scores", 7000);
-  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game) });
+  const champs = players.filter((p) => p.score === best.score && !p.cpu);
+  if (champs.length) nameFilm(champs).load();
+  await nextOrAuto(acts, humans, "Final scores", 7000); if (!life.alive) return;
+  if (champs.length) { // the winner's name in golden tiles, unless the computer won
+    if (party) phoneWait("Eyes on the TV! Somebody's name is going up in gold.");
+    await playFilm(nameFilm(champs), humans); if (!life.alive) return;
+  }
+  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game), end: { winners: champs } });
 }
