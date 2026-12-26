@@ -18,6 +18,9 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".tm-in .ques
   gunged: document.querySelectorAll(".tm-tub.gunged").length, final: !!document.querySelector(".tm-in.final"), over: !!document.querySelector(".result"), tags: [...document.querySelectorAll(".tm-tag")].map((x) => x.textContent), needle: document.querySelector(".tm-needle")?.className || "",
   spill: [...document.querySelectorAll(".tm-in, .tm-in .question")].some((e) => e.scrollHeight > e.clientHeight + 9) }));
 
+// the winner's film, at the end: seen once, then skipped
+const won = new Set(), winFilm = async (p, name) => { const f = p.locator('.film[aria-label^="The winner"]'); if (won.has(name) || !await f.count()) return; won.add(name); await shot(p, `${name}-winfilm`, 1500); await p.locator(".film-skip").click({ timeout: 2000 }).catch(() => {}); };
+
 /** Solo: gets tests 2, 4 and 6 wrong, so the tank fills up on the sixth. */
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
@@ -25,7 +28,7 @@ async function solo() {
   await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 1500); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }).catch(() => check(false, "Skip left the video on the screen"));
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; check(!s.spill, `solo: words do not fit: ${s.big || s.q}`);
+    await winFilm(p, "solo"); const s = await state(p); if (s.over) break; check(!s.spill, `solo: words do not fit: ${s.big || s.q}`);
     if (s.live && s.q !== last) { last = s.q; asked++; if (asked === 3) await shot(p, "solo-question", 250); check(TRUE.has(s.q), `unknown claim: ${s.q}`); const v = TRUE.get(s.q) === (asked % 2 === 1); await p.locator(`.tm-btn.${v ? "truth" : "lie"}`).click({ timeout: 2500 }).catch(() => {}); }
     else if (s.said) { check(/truth|lie/.test(s.needle), "the needle never settled"); if (asked === 4) await shot(p, "solo-wrong", 700); if (s.gunged) await shot(p, "solo-gunged", 700); if (asked < 6 || s.gunged) await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
@@ -48,7 +51,7 @@ async function group() {
   await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); check(/gunge/.test(await phones[0].locator("body").innerText()), "the phones do not say to watch the TV"); await tv.locator(".film-skip").click({ timeout: 3000 });
   let asked = 0, last = "", most = 0; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big || t.q}`); most = Math.max(most, t.gunged);
+    await winFilm(tv, `tv${N}`); const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big || t.q}`); most = Math.max(most, t.gunged);
     if (t.q && t.q !== last) { last = t.q; asked++; }
     if (asked === 3 && t.q) await shot(tv, T + "question", 250); if (t.gunged && t.said) await shot(tv, T + "gunged", 600); if (t.final) await shot(tv, T + "final", 700);
     await Promise.all(phones.map(async (ph, i) => {
