@@ -9,8 +9,11 @@
 :is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
 :is(.es, .pe)[data-g="timeline"] { --f: "DM Serif Display", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
 :is(.es, .pe)[data-g="most-likely-to"] { --f: "Pirata One", serif; --panel: #4a0e12; --gold: #f6dfa6; --f1: #4a3427; --f2: #2c1d16; --f3: #1a100c; }
+:is(.es, .pe)[data-g="odd-one-out"] { --f: "Josefin Sans", sans-serif; --panel: #09345c; --f1: #17608f; --f2: #0f4167; --f3: #08263f; } :is(.es, .pe)[data-g="odd-one-out"] .es-title { padding-top: calc(var(--k) * 6px); text-transform: uppercase; } .pe[data-g="odd-one-out"] .es-title { padding: 15px 22px 9px; } .es[data-g="odd-one-out"] .es-foot { translate: 0 calc(var(--k) * 12px); }
+:is(.es, .pe)[data-g="never-have-i-ever"] { --f: Limelight, serif; --panel: #3a0d10; --gold: #f3cf82; --f1: #5a1716; --f2: #360c0e; --f3: #190506; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 
+:is(.es, .pe)[data-g="never-have-i-ever"] .es-title, .es[data-g="never-have-i-ever"] .es-hs h2 { font-weight: 400; }
 .es[data-g="most-likely-to"] .es-title { font-weight: 400; font-size: calc(var(--k) * 38px / var(--len, 1)); } .es[data-g="most-likely-to"] .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); }
 
 /* plain felt round the set (Kevin 2026-12-25: "I dont want backgrounds") */

@@ -1,21 +1,25 @@
-// Balls Deep's intro film, "Just a Few Quiet Friends" (Kevin's pick 2026-12-26). It is the song from start to finish, with nobody talking (Kevin: "more... music and fun intro.
+// Balls Deep's two films, Kevin's picks 2026-12-26: PARENTS_FILM, "Just a Few Quiet Friends", before the first game, and blastFilm(best), "Blast Off", for whoever won:
+// Nana Gin taps the keg too hard, and the whole house goes round the moon on a jet of beer with the winners on the roof. The intro is the song from start to finish, with nobody talking (Kevin: "more... music and fun intro.
 // Doesnt need much of a premise"): Mum and Dad go off on holiday, seven guests have been behind the sofas all along, the front door comes off, and the song lists
 // everything that gets broken. Headlights in the driveway! Everybody act normal.
-// It stars the chips of whoever is playing. lib/film.js plays it; the song and the effects are one soundtrack (tools/sounds/housepartyfilm.py), and the pictures
-// come from tools/balls-deep/filmpack.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/balls-deep/film.mjs).
+// They star the chips of whoever is playing. lib/film.js plays them; the song and the effects are one soundtrack each (tools/sounds/housepartyfilm.py), and the pictures
+// come from tools/balls-deep/filmpack.py. TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/balls-deep/film.mjs).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, LEN = 40.6, BANG = 3.95, LAST = 37.3; // the scenes land on the words being sung. LAST: one more line of the song, with the logo
+const W = 1600, H = 900, LEN = 40.6, WIN = 20.4, BANG = 3.95, LAST = 37.3; // the scenes land on the words being sung. LAST: one more line of the song, with the logo
 const MARK = '"Permanent Marker"', DIR = "/brand/balls-deep/", PICS = {}; let loading = null;
 const pic = (n, key = n.split("/").pop()) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
 // what breaks, and where it sits in the painting (the game's own pictures, 24 units lower than on its stage)
 const BROKEN = { cat: [238, 112, 198, 220], lamp: [78, 108, 158, 290], vase: [0, 404, 176, 296], curtainl: [434, 72, 128, 330], gnome: [598, 362, 118, 78], sofal: [126, 384, 522, 200], palm: [1152, 194, 330, 240], sofar: [972, 392, 528, 220] };
-const FILES = [...["tidy", "party", "house", "mum", "dad", "ref", "chad", "tina", "nanagin", "bouncer", "steve", "door", "keg", "horse", "cases", "car", "pizza", "fish", "fluff", "shard", "book", "fishbowl"].map((n) => `film/${n}`), "cup", ...Object.keys(BROKEN).map((n) => `x-${n}`)];
+const FILES = [...["tidy", "party", "house", "mum", "dad", "ref", "chad", "tina", "nanagin", "bouncer", "steve", "door", "keg", "horse", "cases", "car", "pizza", "fish", "fluff", "shard", "book", "fishbowl", "flyhouse", "moon", "foam", "yard"].map((n) => `film/${n}`), "cup", ...Object.keys(BROKEN).map((n) => `x-${n}`)];
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map((n) => pic(n)), pic("/brand/hubs/games/balls-deep", "logo"), Promise.resolve(document.fonts?.load(`60px ${MARK}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length + 1).every(Boolean); if (!ok) loading = null; return ok; }));
 
 export const PARENTS_FILM = { label: "Balls Deep intro film", song: "quietfriends", length: LEN, video: DIR + "film/intro.mp4", busy: 4.9, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+/** best = the players who won. They ride on the roof. */
+export const blastFilm = (best) => ({ label: "The winner's film", song: "blastoff", length: WIN, video: DIR + "film/win.mp4", busy: 7.6, load,
+  make: async (ctx, players) => intro(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), min(8, best.length || 1), !best.length) });
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
@@ -28,7 +32,8 @@ const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - 
 const during = (T, ...spans) => spans.some(([a, b]) => T > a && T < b);
 const BEAT = 60 / 85, beat = (s) => (((s - .05) / BEAT) % 1 + 1) % 1, hop = (s, i = 0) => abs(sin(PI * ((s - .05) / BEAT + (i % 2) * .5))); // the song goes at 170, and nobody can jump that fast
 
-export function intro(X, stars) {
+/** won: 0 for the intro, or how many of the stars won, for the winner's film. nameless: no names in it, for the slow TVs' copy. */
+export function intro(X, stars, won = 0, nameless = false) {
   const all = [...stars.keys()], CREW = ["chad", "tina", "steve", "ref", "bouncer"];
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   /** Look at x, y; it never looks past the edge of the painting. */
@@ -198,9 +203,78 @@ export function intro(X, stars) {
     front(s, 0); [["mum", 690], ["dad", 910]].forEach(([n, x], i) => { shadow(x, 836, 90, .45); guest(n, x, 735 - hop(s, i) * 46, 176, { turn: sin(s * 4.45 + i * 2) * .16 }); }); confetti(f + 1, 70, 2); X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); at(800, 262, () => X.drawImage(L, -w / 2, -w * L.height / L.width / 2, w, w * L.height / L.width), { sx: k, sy: k, turn: sin(s * 4.45) * .015 }); flash(f, .7);
   }
 
-  const SCENES = [[0, goodbye], [BANG, bang], [4.95, away2], [6.3, pizzas], [8.2, goldfish], [10.1, outside], [12.95, sofa], [14.75, vase], [16.5, gallop], [18.2, gnome], [22.6, conga], [25.9, pong], [29.9, lights], [33.75, normal], [LAST, finale]];
+  /* ---------- Blast Off, the winner's film. Its times are its own: the soundtrack is the song's best bars put end to end (tools/sounds/housepartyfilm.py) ---------- */
+  const champs = all.slice(0, won), others = all.slice(won), LIFT = 2.82, SPACE = 6.3, DANCE = 9.88, PLANE = 12.35, SHOW = 14.82, LAND = 18.35;
+  let sky = null; const space = (T) => {
+    if (!sky) { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 1280; c.height = 720; const f = g.createLinearGradient(0, 0, 0, 720); f.addColorStop(0, "#170f45"); f.addColorStop(.6, "#48218a"); f.addColorStop(1, "#a0398f"); g.fillStyle = f; g.fillRect(0, 0, 1280, 720); for (let i = 0; i < 190; i++) { g.fillStyle = `rgba(255,255,255,${.3 + noise(i * 3) * .7})`; g.beginPath(); g.arc(noise(i) * 1280, noise(i * 7) * 720, .7 + noise(i * 5) ** 3 * 2.2, 0, 7); g.fill(); } sky = c; }
+    X.drawImage(sky, 0, 0, W, H); for (let i = 0; i < 9; i++) { const a = .5 + .5 * sin(T * 4 + i * 2), x = noise(i + 60) * W, y = noise(i + 90) * 700; X.fillStyle = `rgba(255,255,255,${a})`; X.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 2.5 : 13, b = k * PI / 4; X.lineTo(x + cos(b) * r, y + sin(b) * r); } X.fill(); }
+  };
+  /** The jet of beer under the house, from x, y down. */
+  const jet = (x, y, w, long, T, a = 1) => { for (let i = 0; i < 26; i++) { const u = (T * 1.7 + i / 26) % 1; X.globalAlpha = a * clamp((1 - u) / .35) * clamp(u / .04); put("foam", x + (noise(i * 3) - .5) * w * (.35 + u * 1.3), y + u * long, w * (.34 + u * .6), { turn: (noise(i) - .5) * 1.2 }); } X.globalAlpha = 1; };
+  /** The flying house, w wide, its middle at x, y, with the winners dancing along the roof. */
+  function house(x, y, w, T, { turn = 0, up = 0, empty = false } = {}) {
+    at(x, y, () => {
+      const n = champs.length, d = w * min(.2, .5 / n + .05); if (!empty) champs.forEach((i) => { const u = n > 1 ? i / (n - 1) - .5 : 0; chip(i, w * (.025 + u * min(.44, n * .13)), -w * .42 - d * .44 - hop(T, i) * d * .3 - up * d, d, { turn: sin(T * 4.45 + i) * .12 }); });
+      X.drawImage(PICS.flyhouse, -w / 2, -w * .4915, w, w * .983); lit(() => { const k = 1 - beat(T * 2), n2 = floor(T / BEAT * 2); [[-.27, -.21, .16], [.13, -.21, .14], [-.27, .02, .19]].forEach(([a, b, r], i) => glow(a * w, b * w, r * w, COL[(n2 + i) % 5], .15 + k * .35)); });
+    }, { turn });
+  }
+  /** Fireworks that burst at x, y, t seconds ago. */
+  const burst = (x, y, t, c, size = 260) => { if (t < 0 || t > 1.5) return; lit(() => { glow(x, y, size * .8, c, .5 * exp(-t * 5)); const r = size * (1 - exp(-t * 3.2)), a = clamp((1.5 - t) / 1); for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 22 - ring * 8; i++) { const b = i * 2 * PI / (22 - ring * 8) + ring * .2, k = r * (ring ? .55 : 1) * (.9 + noise(i + x) * .2), px = x + cos(b) * k, py = y + sin(b) * k + t * t * 60; X.strokeStyle = `rgba(${c},${a * .55})`; X.lineWidth = 4; X.beginPath(); X.moveTo(x + cos(b) * k * .72, y + sin(b) * k * .72 + t * t * 42); X.lineTo(px, py); X.stroke(); X.fillStyle = `rgba(255,250,235,${a})`; X.beginPath(); X.arc(px, py, 5, 0, 7); X.fill(); } }); };
+  /** Things and people drifting about in space. */
+  const drift = (T, i, x, y, fn, far = 34) => at(x + sin(T * 1.1 + i * 2) * far, y + cos(T * 1.4 + i * 1.3) * far, fn, { turn: sin(T * .9 + i * 1.7) * .4 });
+  const names = () => { if (nameless) return "WE HAVE A WINNER!"; const l = champs.map((i) => stars[i].name || "You"); return (l.length === 1 ? (l[0] === "You" ? "You win!" : `${l[0]} wins!`) : l.length === 2 ? `${l[0]} & ${l[1]} win!` : "The winners!").toUpperCase(); };
+
+  function tap(T) { // one good jump on the keg
+    const HIT = .74, b = T - HIT, r = clamp(b / 2), rum = b > 0 ? 3 + r * 13 : 0; X.translate(sin(T * 83) * rum, cos(T * 71) * rum * .8); camera(800, 500, 1.14 + r * .12); room("party", ALL_BROKEN); disco(T, 1);
+    others.forEach((i, k) => chip(i, others.length > 1 ? 230 + k * 1140 / (others.length - 1) : 300, 486 - hop(T, i) * 34, 112, { turn: sin(T * 4.45 + i) * .12 })); table(); const n = champs.length;
+    champs.forEach((i) => { const side = i % 2 ? 1 : -1, x = 800 + side * (270 + (i >> 1) * 170); shadow(x, 794, 78); chip(i, x, 690 - hop(T, i) * 40, n > 4 ? 140 : 176, { turn: sin(T * 4.45 + i) * .12 }); });
+    const jump = b < 0 ? sin(clamp(T / HIT) * PI) * 230 : 0, sq = b > 0 ? exp(-b * 9) * .25 : 0, sway = b > 0 ? sin(T * 60) * r * .06 : 0; shadow(800, 842, 120, .45); if (b > 0) for (let i = 0; i < 16; i++) { const u = (b * 1.6 + i / 16) % 1; if (b * 1.6 < i / 16) continue; const a = -PI / 2 + (noise(i) - .5) * 2.2, v = 330 + r * 560; X.globalAlpha = 1 - u; put("foam", 800 + cos(a) * v * u, 620 + sin(a) * v * u + u * u * 260, 60 + u * 80, { turn: i }); } X.globalAlpha = 1;
+    at(800, 840, () => { put("keg", 0, -92, 150); guest("nanagin", 0, -268 - jump, 215, { turn: sin(T * 6) * .06 }); }, { turn: sway, sy: 1 - sq, sx: 1 + sq * .6 }); flash(b, .4); say("RUMBLE", 330, 190, 150, T, 1.15, LIFT, { turn: -.1 + sin(T * 50) * .02, fill: "#ff7cc4" }); say("RUMBLE!", 1190, 220, 160, T, 1.9, LIFT, { turn: .1 + sin(T * 50) * .03, fill: "#ffe15a" });
+  }
+  function lift(T) { // up it goes
+    const t = T - LIFT;
+    if (t < 1.55) {
+      const u = clamp((t - .12) / 1.4), rise = u ** 2.6 * 1500, cam = u ** 2.2 * 420; shake(t, 30); X.translate(sin(T * 80) * 5, cos(T * 90) * 5); X.save(); X.translate(W / 2, H); X.scale(1.03, 1.03); X.translate(-W / 2, -H + cam); X.drawImage(PICS.yard, 0, 0, W, H); const g = X.createLinearGradient(0, 0, 0, 220); g.addColorStop(0, "#0b1236"); g.addColorStop(1, "rgba(11,18,54,0)"); X.fillStyle = "#0b1236"; X.fillRect(-60, -500, W + 120, 501); X.fillStyle = g; X.fillRect(-60, 0, W + 120, 220); X.fillStyle = "#dfe6ff"; for (let i = 0; i < 70; i++) X.fillRect(noise(i) * W, -440 + noise(i * 7) * 560, 2 + noise(i * 3) * 2, 2 + noise(i * 3) * 2); X.restore();
+      const y = 545 - rise + cam; jet(762, y + 240, 360, 620, T, clamp(t / .2)); house(762, y, 800, T, { turn: sin(T * 9) * .025 * u }); for (let i = 0; i < 18; i++) { const a = i / 17 * 2 - 1, v = 200 + easeOut(t / .9) * (420 + noise(i) * 380); X.globalAlpha = clamp(t / .1) * clamp(1.25 - t * .6); put("foam", 762 + a * v, 735 + cam - (1 - a * a) * 40 + noise(i * 3) * 80, 260 + t * 160, { turn: noise(i) - .5 }); } X.globalAlpha = 1; flash(t, .9);
+    } else {
+      const k = t - 1.55, up = hey(T, 5.43); space(T); X.save(); const f = X.createLinearGradient(0, 0, 0, H); f.addColorStop(0, "rgba(18,24,90,.2)"); f.addColorStop(1, "rgba(30,60,150,.9)"); X.fillStyle = f; X.fillRect(0, 0, W, H); X.restore(); for (let i = 0; i < 9; i++) { const v = (k * (1.1 + noise(i) * .7) + noise(i * 7)) % 1; X.globalAlpha = .4; put("foam", noise(i * 3) * W, -200 + v * 1300, 300 + noise(i) * 260); } X.globalAlpha = 1;
+      const y = 520 - sin(k / 1.93 * PI) * 30; jet(800, y + 210, 280, 560, T); house(800 + sin(T * 5) * 14, y, 640, T, { turn: sin(T * 6) * .05, up: up * .5 });
+    }
+    say("THE PARENTS ARE AWAY!", 800, 812, 104, T, 3.1, 5.4, { fill: "#ffe15a" }); say("HEY!", 320, 240, 190, T, 5.43, SPACE, { turn: -.12, fill: "#ff7cc4" });
+  }
+  function orbit(T) { // past the moon, with everybody else floating along behind
+    const t = T - SPACE, u = t / (DANCE - SPACE), hx = lerp(360, 1130, ease(u)), hy = 560 - sin(u * PI) * 90; space(T); lit(() => glow(1130, 330, 620, "255,226,150", .35)); put("moon", 1130, 330, 620, { turn: t * .04 });
+    jet(hx - 60, hy + 150, 190, 420, T, .9); house(hx, hy, 470, T, { turn: .1 + sin(T * 2.2) * .06 }); drift(T, 1, lerp(1700, 1420, u), 640, () => put("horse", 0, 0, 290)); drift(T, 2, lerp(-100, 170, u), 180, () => put("pizza", 0, 0, 130)); drift(T, 3, lerp(690, 800, u), 420, () => { put("fishbowl", 0, 0, 170); put("fish", 0, 14, 84); });
+    others.slice(0, 5).forEach((i, k) => drift(T, k + 4, [150, 1480, 820, 1290, 560][k] - u * 60, [620, 190, 800, 810, 690][k], () => chip(i, 0, 0, 112))); drift(T, 9, lerp(1760, 1400, u), 420, () => guest("tina", 0, 0, 120)); say("BALLS DEEP", 560, 130, 160, T, 6.42, 9.8, { fill: "#ff5fb4", turn: -.03 }); sing("till the break of day!", T, 7.15, 9.8);
+  }
+  function moonwalk(T) { // a slow, high, silly bounce
+    const t = T - DANCE, up = hey(T, 11.55), soar = (i) => abs(sin(PI * ((T - .05) / BEAT / 2 + (i % 2) * .5))); space(T); lit(() => glow(800, 900, 1000, "255,226,150", .3)); house(1290, 330, 330, T, { turn: .16, empty: true }); put("moon", 800, 1560, 2300, { turn: t * .02 }); const ground = (x) => 1560 - Math.sqrt(1120 ** 2 - (x - 800) ** 2);
+    const cast = [...others.map((i) => () => [chip, i]), () => [guest, "nanagin"], () => [guest, "chad"], () => [guest, "steve"]].slice(0, 9); cast.forEach((f, k) => { const [fn, n] = f(), x = 130 + k * 1340 / (cast.length - 1), y = ground(x) - 44; if (abs(x - 800) < 60) return; fn(n, x, y - soar(k) * 130 - up * 70, 122, { turn: sin(T * 2.2 + k) * .3 }); });
+    champs.forEach((i) => { const n = champs.length, x = 800 + (i - (n - 1) / 2) * min(190, 700 / n), y = ground(x) - 60; shadow(x, y + 116, 70, .22); chip(i, x, y - soar(i + 1) * 190 - up * 90, n > 3 ? 160 : 210, { turn: sin(T * 2.2 + i) * .2 }); });
+    say("THE PARENTS ARE AWAY!", 590, 100, 84, T, 10.35, 11.55, { fill: "#ffe15a", turn: -.02 }); say("HEY!", 290, 220, 190, T, 11.55, PLANE, { turn: -.06, fill: "#ff7cc4" });
+  }
+  function plane(T) { // meanwhile, on the way to somewhere sunny
+    const t = T - PLANE, u = clamp((T - 12.75) / 1.5), see = T > 13.55, up = hey(T, 14.12); camera(800, 450, 1.02 + t * .02); const wall = X.createLinearGradient(0, 0, 0, H); wall.addColorStop(0, "#fbf6ee"); wall.addColorStop(.7, "#e3d9d2"); wall.addColorStop(1, "#b9a9b4"); X.fillStyle = wall; X.fillRect(0, 0, W, H); X.fillStyle = "#efe6de"; X.fillRect(0, 0, W, 74); X.fillStyle = "rgba(120,90,120,.25)"; X.fillRect(0, 74, W, 8);
+    const holes = [150, 583, 1016, 1449]; holes.forEach((x) => { X.fillStyle = "rgba(110,80,110,.28)"; X.beginPath(); X.roundRect(x - 158, 118, 316, 420, 150); X.fill(); X.fillStyle = "#fffdf8"; X.beginPath(); X.roundRect(x - 152, 110, 304, 412, 146); X.fill(); }); X.save(); X.beginPath(); holes.forEach((x) => X.roundRect(x - 118, 144, 236, 344, 112)); X.clip(); space(T); for (let i = 0; i < 5; i++) put("foam", (noise(i) * 1900 - T * 260 + 9000) % 1900 - 150, 470 + noise(i * 3) * 50, 360);
+    const hx = lerp(-330, 1930, u); jet(hx - 130, 390, 120, 200, T); house(hx, 335, 330, T, { turn: .1 + sin(T * 8) * .05 }); X.restore(); holes.forEach((x) => { X.strokeStyle = "rgba(110,80,110,.35)"; X.lineWidth = 7; X.beginPath(); X.roundRect(x - 118, 144, 236, 344, 112); X.stroke(); });
+    [["dad", 480], ["mum", 1110]].forEach(([n, x], i) => { const jolt = see ? sin(clamp((T - 13.55 - i * .06) / .3) * PI) * 60 : 0; X.fillStyle = "#54307a"; X.beginPath(); X.roundRect(x - 215, 520, 430, 460, 70); X.fill(); X.fillStyle = "#6b3f97"; X.beginPath(); X.roundRect(x - 185, 548, 370, 400, 56); X.fill(); X.fillStyle = "#fff7f0"; X.beginPath(); X.roundRect(x - 120, 536, 240, 74, 20); X.fill(); guest(n, x, 660 - jolt - (see ? 0 : hop(T, i) * 10) - up * 30, 290, { turn: see ? sin(T * 30) * .02 : sin(T * 2.2 + i) * .05 }); if (see) sweat(x, 650, 290, T + i); });
+    say("OI!", 800, 330, 260, T, 13.6, SHOW, { turn: -.06, fill: "#ffb3d9" });
+  }
+  function show(T) { // "Balls Deep till the break of day!"
+    const t = T - SHOW, L = PICS.logo, w = 560, k = spring(t / .4) || .01, text = names(); space(T); put("moon", 800, 470, 940, { turn: T * .03 }); lit(() => glow(800, 470, 760, "255,226,150", .28));
+    [[230, 230, .1, 0], [1380, 210, .5, 2], [180, 560, 1.0, 4], [1430, 540, 1.4, 1], [330, 140, 1.9, 3], [1270, 130, 2.3, 0], [160, 380, 2.7, 1]].forEach(([x, y, f, c]) => burst(x, y, t - f, COL[c])); jet(800, 740, 250, 330, T); house(800, 640, 560, T, { turn: sin(T * 4.45) * .04, up: hey(T, 17.4) * .4 });
+    others.slice(0, 6).forEach((i, j) => drift(T, j, [170, 1430, 330, 1270, 120, 1480][j], [700, 700, 480, 470, 330, 350][j] + 60, () => chip(i, 0, 0, 116), 20)); confetti(t + 1, 60, 5); at(210, 130, () => X.drawImage(L, -w * .31, -w * .2, w * .62, w * .62 * L.height / L.width), { sx: k, sy: k, turn: sin(T * 4.45) * .02 });
+    X.save(); X.font = `400 130px ${MARK}`; const wide = X.measureText(text).width; X.restore(); say(text, 800, 812, min(130, 130 * 1420 / wide), T, SHOW + .15, LAND, { fill: "#ffe15a", turn: -.015 });
+  }
+  function land(T) { // home again, more or less
+    const t = T - LAND, HIT = .08, b = t - HIT, bounce = b > 0 ? sin(clamp(b / .35) * PI) * 40 * exp(-b) : 0; shake(b, 44); const y = b < 0 ? lerp(-500, 560, t / HIT) : 560 - bounce; X.save(); X.translate(W / 2, H); X.scale(1.03, 1.03); X.translate(-W / 2, -H); X.drawImage(PICS.yard, 0, 0, W, H); X.restore(); house(762, y, 800, T, { turn: b > 0 ? .07 : 0 }); if (b > 0) { X.save(); X.beginPath(); X.rect(0, 715, W, 185); X.clip(); X.drawImage(PICS.yard, 0, 0, W, H); X.restore(); }
+    for (let i = 0; i < 20; i++) { const a = i / 19 * 2 - 1, v = 220 + easeOut(b / .8) * (520 + noise(i) * 300); if (b < 0) continue; X.globalAlpha = clamp(1.7 - b); put("foam", 762 + a * v, 735 - (1 - a * a) * 30 + noise(i * 3) * 70, 230 + b * 70, { turn: noise(i) - .5 }); } X.globalAlpha = 1;
+    others.slice(0, 6).forEach((i, j) => { const u = clamp((b - .1 - j * .08) / .35); if (u <= 0) return; const x = [180, 1420, 330, 1270, 470, 1110][j]; chip(i, x, lerp(-160, 690, u * u) - (u >= 1 ? hop(T, i) * 26 : 0), 124, { turn: (1 - u) * 5 }); }); fling("shard", 700, 560, b, 12, 40, 520, 760); flash(b, .8); say("SORRY, MUM!", 800, 818, 140, T, LAND + .55, WIN, { fill: "#bdf0ff", turn: -.03 });
+  }
+
+  const END = won ? WIN : LEN, SCENES = won ? [[0, tap], [LIFT, lift], [SPACE, orbit], [DANCE, moonwalk], [PLANE, plane], [SHOW, show], [LAND, land]] : [[0, goodbye], [BANG, bang], [4.95, away2], [6.3, pizzas], [8.2, goldfish], [10.1, outside], [12.95, sofa], [14.75, vase], [16.5, gallop], [18.2, gnome], [22.6, conga], [25.9, pong], [29.9, lights], [33.75, normal], [LAST, finale]];
   return (T) => {
     const q = X.canvas.width / W, [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#2a0d26"; X.fillRect(0, 0, W, H); X.save(); scene(T, T); X.restore();
-    const out = clamp((T - LEN + .5) / .45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } // to the felt
+    const out = clamp((T - END + .5) / .45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } // to the felt
   };
 }

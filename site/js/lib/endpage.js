@@ -18,6 +18,8 @@ const LOOK = {
   motive: { chip: [102, 53], win: (w, n) => `${w} ${verb(n, "inherits", "inherit")} the hotel`, none: "The case goes cold", alone: "The case goes cold", out: "Enjoy your room!" },
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
+  "odd-one-out": { chip: [126, 70], win: (w, n) => `${w} ${verb(n, "gets", "get")} the $9 back`, none: "No refunds today!", alone: "Hung out to dry!", out: "Hung out to dry!" },
+  "never-have-i-ever": { chip: [156, 66], win: (w) => `${w} found the party`, none: "Everybody is stuck in heaven", alone: "Stuck in heaven!", out: "Stuck in heaven!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
