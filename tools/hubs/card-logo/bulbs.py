@@ -116,15 +116,15 @@ def giant():
     """One huge neon suit behind the name, changing from club to spade to heart to diamond.
     LIVE: Kevin's pick 2026-12-26. Card & Dice, the whole suit showing behind the words, never cut away. The & went red,
     gold, then his idea: the word "and" squeezed between CARD and DICE in the Greedwich lettering (Mr Dafoe), in gold."""
-    a, b = lay("CARD", 92, 320, 64, 42), lay("DICE", 92, 320, 206, 42)
+    a, b = lay("CARD", 92, 320, 70, 42), lay("DICE", 92, 320, 199, 42)
     css = ".g{animation:g 4s steps(1) infinite;opacity:0}.g0{opacity:1}@keyframes g{0%{opacity:1}2%{opacity:.3}4%{opacity:1}25%{opacity:0}}"
     s = "".join(f'<g class="g g{(i-1)%4}" style="animation-delay:{((i-1)%4)-4}s">{RED(suit_d(k, 320, 180, 158), 8)}</g>' for i, k in enumerate(ORDER))
     script = I.joined(" ".join(p for _, p, _, _ in I.letters(("mr-dafoe", 400), "and", AND[0], 320, AND[1], up="d")))
-    word = (f'<g transform="rotate(-5 320 182)" stroke-linejoin="round"><path d="{script}" fill="#150b03" stroke="#150b03" stroke-width="13" filter="url(#sh)"/>'
-            f'<path d="{script}" transform="translate(0 2.5)" fill="#8a5710" stroke="#8a5710" stroke-width="2.5"/><path d="{script}" fill="url(#an)" stroke="url(#an)" stroke-width="2.5"/></g>')
+    word = (f'<g transform="rotate(-5 320 182)" stroke-linejoin="round"><path d="{script}" fill="#150b03" stroke="#150b03" stroke-width="11" filter="url(#sh)"/>'
+            f'<path d="{script}" transform="translate(0 2.2)" fill="#7a4705" stroke="#7a4705" stroke-width="1.8"/><path d="{script}" fill="url(#an)" stroke="url(#an)" stroke-width="1.8"/></g>')
     return wrap(CSS["fl"]+css, s+channel(a, 16, "url(#a)", "#2a1705", 4.6)+channel(b, 16, "url(#b)", "#2a1705", 4.6)+lamps(spots(a+b, 13), 4.9, lambda k, i, x, y: k, "fl", 2)+word,
-                lin("a", GOLDS, 0, 64, 0, 156, True), lin("b", GOLDS, 0, 206, 0, 298, True), lin("an", [(0, "#fff6d2"), (.5, "#ffd76f"), (1, "#eeb040")], 0, 140, 0, 215, True), k=.97, name="Card &amp; Dice")
-AND = (80, 204)  # how tall the d of "and" is, and the line it stands on
+                lin("a", GOLDS, 0, 70, 0, 162, True), lin("b", GOLDS, 0, 199, 0, 291, True), lin("an", [(0, "#ffd34f"), (.4, "#f5b91e"), (.62, "#d8930c"), (1, "#f7bf2a")], 0, 150, 0, 200, True), k=.97, name="Card &amp; Dice")
+AND = (59, 196)  # how tall the d of "and" is, and the line it stands on
 
 def swapped():
     """The other way round: the suits are made of bulbs and the name is neon."""
