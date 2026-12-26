@@ -75,7 +75,7 @@ body.ingame main .sp-right .timer.low { animation: spLow .5s ease-in-out infinit
 .sp-extra > div { display: flex; gap: 14px; }
 .sp-help { margin: 0; font: 600 17px/1.35 "Open Sans", sans-serif; text-align: right; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
 .sp-next { right: 324px; top: 742px; } .sp-next .btn-row { margin: 0; }
-body.ingame main .sp-stage .btn, .sp-film .btn { box-sizing: border-box; min-width: 0; height: 56px; padding: 0 30px; border: 0; border-radius: 40px; font: 800 18px/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: #231a08; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48); box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 2px 1px rgba(255,255,255,.65); cursor: pointer; }
+body.ingame main .sp-stage .btn { box-sizing: border-box; min-width: 0; height: 56px; padding: 0 30px; border: 0; border-radius: 40px; font: 800 18px/1 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: #231a08; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48); box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 2px 1px rgba(255,255,255,.65); cursor: pointer; }
 /* the gold stays gold: no marquee bulbs or see-through glass on this game's buttons */
 body main .sp-stage .btn.mq { overflow: visible; border: 0 !important; color: #231a08 !important; background: linear-gradient(#f8e2ac, #d9b36b 55%, #b98d48) !important; box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 2px 1px rgba(255,255,255,.65) !important; text-shadow: none; animation: none; }
 body main .sp-stage .btn.mq :is(i, svg), body main .sp-stage .btn.mq::before, body main .sp-stage .btn.mq::after { display: none; }
@@ -91,11 +91,7 @@ body:has(.sp-extra:not(:empty)) .cc-host.sp-say .ijc-box { max-width: 470px; }
 .ijc-sig[data-who="swatch"] { font-family: "Alex Brush", cursive; font-size: clamp(42px, 3.4vw, 66px); }
 
 /* ---------- the intro film ---------- */
-.sp-film { position: fixed; inset: 0; z-index: 185; background: #2f4870 url(/brand/spectrum/bench.webp) 50% 50% / cover; transition: opacity .4s; }
-.sp-film.out { opacity: 0; pointer-events: none; } .sp-film > :is(canvas, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* a screen wider than the film: its sides melt into the bench */
-@media (min-aspect-ratio: 181/100) { .sp-film > :is(canvas, video) { left: 50%; right: auto; translate: -50%; width: calc(100vh * 16 / 9); -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); } }
-html.lphone .sp-film { z-index: 900; } .sp-film .btn.btn { position: absolute; right: 1.6vw; bottom: 2vh; min-height: 0; height: 40px; padding: 0 24px; font-size: 14px; opacity: .92; }
+.film.sp-film { background: #2f4870 url(/brand/spectrum/bench.webp) 50% 50% / cover; } /* round it on screens that are not 16:9 */
 
 /* ---------- the phone ---------- */
 body.phone.on-felt[data-felt="lk-paint"][data-felt] { background: linear-gradient(rgba(14,24,46,.2), rgba(14,24,46,.2)) fixed, url(/brand/spectrum/bench-phone.webp) 50% 50% / cover no-repeat fixed; background-color: #2f4870; }

@@ -21,7 +21,7 @@ import { hall, hallReady, hostEl, trioEl, stageOf } from "../lib/hall.js";
 import { curtainsOpen } from "../lib/curtain.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fhSfx } from "../lib/fhsfx.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { BINGO_FILM } from "../lib/fhfilm.js";
 import { spinsFilm } from "../lib/fhwin.js";
 
@@ -49,7 +49,7 @@ export default async function play(root, game) {
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("fh-mode", id); paint(); } }, h("b", {}, t), h("small", {}, s))));
   paint();
   const film = !filmShown;
-  if (film) BINGO_FILM.load();
+  if (film) warm(BINGO_FILM);
   // When the music video is about to play, the start screen has the background tune and leaves the song to the video.
   themeSong(film ? "fullhouse" : "onenumberaway", "fullhouse");
   await intro(ui.body, game, {

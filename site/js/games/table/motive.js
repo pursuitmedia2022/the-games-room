@@ -16,7 +16,7 @@ import { lobbyWithSave, saver, loadSave, clearSave } from "../../lib/save.js";
 import { themeSong, musicStart, musicDuck } from "../../lib/music.js";
 import { SUSPECTS, WEAPONS, ROOMS, LISTS, BY, HOURS, QUESTIONS, hourName, theoryLine, person, caseBoard, tilePic } from "../../lib/motivecast.js";
 import { stage, moSfx, loadMotive, anim } from "../../lib/mostage.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { PARTY_FILM } from "../../lib/mofilm.js";
 import { cellFilm } from "../../lib/mowinfilm.js";
 import { SAYS, HUNCH } from "../../data/motivelines.js";
@@ -37,7 +37,7 @@ export default async function play(root, game) {
   tableTheme("wine");
   loadMotive();
   const film = !filmShown;
-  if (film) PARTY_FILM.load();
+  if (film) warm(PARTY_FILM);
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "motive" : "motivesong", "motive");
   if (loadSave(game.id)?.v !== 2) clearSave(game.id); // a game saved before the rebuild can't be carried on

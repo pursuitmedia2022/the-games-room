@@ -16,7 +16,7 @@ import { railOn } from "../../lib/rail.js";
 import { busStage, cliffReady } from "../../lib/busstage.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { SHOTGUN_FILM, parachuteFilm } from "../../lib/rbfilm.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
@@ -54,7 +54,7 @@ export default async function play(root, game) {
   lookFelt("bus"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = cliffReady();
   const film = !filmShown;
-  if (film) SHOTGUN_FILM.load(); else themeSong("nextstopdown", "cliffroad"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(SHOTGUN_FILM); else themeSong("nextstopdown", "cliffroad"); // sung on the start screen, unless the film is about to sing it
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["Four cards, four guesses: red or black, higher or lower, inside or outside, then the suit.", "Right guesses score 10, 20, 30 and 40. Wrong ones sip 1, 2, 3 and 4.", "With phones, the lowest scorer rides the bus at the end."] });

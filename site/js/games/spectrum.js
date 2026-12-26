@@ -22,8 +22,8 @@ import { SPLINES } from "../data/splines.js";
 import { CLUES } from "../data/spclues.js";
 import { COLS, ROWS, css, label, dist, score, nearest, choices, clueProblem, tidyClue } from "../lib/spectrum.js";
 import { table, loadStage } from "../lib/spstage.js";
-import { playFilm, loadFilm } from "../lib/spfilm.js";
-import { playFilm as playWin } from "../lib/film.js";
+import { SPLASH_FILM } from "../lib/spfilm.js";
+import { playFilm, warm } from "../lib/film.js";
 import { townFilm } from "../lib/spwinfilm.js";
 
 Object.assign(LINES, SPLINES);
@@ -40,7 +40,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   if (document.body.dataset.felt === "lk-paint") delete document.body.dataset.felt; // "play again": the lobby is on the usual felt
   const film = !filmShown;
-  if (film) loadFilm();
+  if (film) warm(SPLASH_FILM);
   loadStage();
   const ui = shell(root, game);
   let mode = getPref("sp-mode", "players");
@@ -66,7 +66,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true;
     if (P.room) phoneWait("Eyes on the TV. It’s about to get messy!");
-    await playFilm(gamePlayers());
+    await playFilm(SPLASH_FILM, gamePlayers());
     if (!life.alive) return;
   }
   const music = musicStart("spectrum");
@@ -82,7 +82,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   if (top && top.score > 0) { // whoever won (everybody, if it is a tie) paints the town
     if (isParty(players)) phoneWait("Eyes on the TV! Somebody is painting the town.");
-    await playWin(townFilm(players.filter((p) => p.score === top.score)), players);
+    await playFilm(townFilm(players.filter((p) => p.score === top.score)), players);
     if (!life.alive) return;
   }
   music();

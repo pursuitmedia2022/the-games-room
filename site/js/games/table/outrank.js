@@ -14,7 +14,7 @@ import { sfx } from "../../lib/sfx-classic.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { THRONE_FILM } from "../../lib/thronefilm.js";
 import { partyFilm } from "../../lib/orwinfilm.js";
 import { throneStage, courtier, pic } from "../../lib/thronestage.js";
@@ -42,7 +42,7 @@ export default async function play(root, game) {
   const life = lifecycle(), ui = shell(root, game), film = !filmShown;
   document.body.dataset.felt = "slate"; // the lobby keeps its usual look (Kevin 2026-12-25: a redesign leaves the lobby alone)
   const unfelt = () => { delete document.body.dataset.felt; }; addEventListener("gamesroom:leave", unfelt, { once: true }); addEventListener("hashchange", unfelt, { once: true });
-  if (film) THRONE_FILM.load();
+  if (film) warm(THRONE_FILM);
   ["board", "pieces", "crown", ...COURTIERS.map((c) => "c-" + c.id)].forEach(pic);
   themeSong(film ? "outrank" : "outranksong", "outrank"); // when the film is due, the song is left for the film
   let saved = await lobbyWithSave(ui.body, game, {

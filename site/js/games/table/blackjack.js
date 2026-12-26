@@ -16,7 +16,7 @@ import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { CARD_FILM, towerFilm } from "../../lib/club21film.js";
 import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
@@ -77,7 +77,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   const loading = ready();
   const film = !filmShown;
-  if (film) CARD_FILM.load(); else themeSong("hitme", "viproom"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(CARD_FILM); else themeSong("hitme", "viproom"); // sung on the start screen, unless the film is about to sing it
   const len = optionRow("How long?", [{ id: "10", label: "10 hands" }, { id: "20", label: "20 hands" }], "bj-len", "10");
   await intro(ui.body, game, {
     rules: ["Put your chips down, then get closer to 21 than the dealer without going over.",

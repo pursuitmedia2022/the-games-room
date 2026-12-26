@@ -16,7 +16,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { LEG_FILM, chairFilm } from "../../lib/chfilm.js";
 
 /* ---------------- rules ---------------- */
@@ -146,7 +146,7 @@ let filmShown = false; // the intro film plays before the first game after the a
 export default async function game_(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = feastReady(), film = !filmShown;
-  if (film) LEG_FILM.load(); else themeSong("onemightysquare", "warcouncil"); // the film sings the song, so the first lobby keeps its usual music
+  if (film) warm(LEG_FILM); else themeSong("onemightysquare", "warcouncil"); // the film sings the song, so the first lobby keeps its usual music
   const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });
@@ -155,7 +155,7 @@ export default async function game_(root, game) {
   if (film && !saved) { // a saved game carries straight on
     filmShown = true; if (isParty(humans)) phoneWait("Eyes on the TV. Two kings, one goose leg!");
     await playFilm(LEG_FILM, humans); if (!life.alive) return;
-  } else { musicStop(); LEG_FILM.load(); }
+  } else { musicStop(); warm(LEG_FILM); }
   await loading;
   if (!life.alive) return;
   musicStart("warcouncil");

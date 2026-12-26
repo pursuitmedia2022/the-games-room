@@ -16,7 +16,7 @@ import { railOn } from "../../lib/rail.js";
 import { rouletteTable, tableReady, callOf } from "../../lib/roulettetable.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { HOME_FILM } from "../../lib/rlfilm.js";
 import { gastonFilm } from "../../lib/rlwinfilm.js";
 
@@ -138,7 +138,7 @@ let filmShown = false; // the intro film plays once per opening of the app
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = tableReady();
-  const film = !filmShown; if (film) HOME_FILM.load(); else themeSong("onemoretime", "riviera"); // the film has the song in it, and nothing else plays before it
+  const film = !filmShown; if (film) warm(HOME_FILM); else themeSong("onemoretime", "riviera"); // the film has the song in it, and nothing else plays before it
   await intro(ui.body, game, {
     rules: ["Pick a chip, then put it on the table: a number, a column, a dozen, red or black, odd or even, high or low. Bet as many spots as you like.", "On phones, drag chips from your stacks onto the table before the dealer calls no more bets. Everyone's chips show on the TV in their colour.", "Numbers pay 35 to 1, columns and dozens 2 to 1, everything else evens. " + FREE],
   });

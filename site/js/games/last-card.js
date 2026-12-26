@@ -17,7 +17,7 @@ import { CHARS as BP } from "../lib/bpcast.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
 import { musicStart, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { LAST_CAPE_FILM, winFilm } from "../lib/lcfilm.js";
 
 const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
@@ -58,7 +58,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  LAST_CAPE_FILM.load();
+  warm(LAST_CAPE_FILM);
   // When the film is about to sing the song, the start screen has the background tune instead.
   themeSong(film ? "lastcard" : "brandnewcape", "lastcard");
   let picks = (getPref("lc-cpus", "smug,diva,nikki") || "").split(",").filter((x) => CPUS[x]);

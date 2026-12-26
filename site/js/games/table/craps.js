@@ -13,7 +13,7 @@ import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { PARTY_FILM, blastOffFilm } from "../../lib/vlfilm.js";
 import { volcanoStage, islandReady } from "../../lib/volcanostage.js";
 import { play as sound } from "../../lib/fx.js";
@@ -88,7 +88,7 @@ export default async function play(root, game) {
   const loading = islandReady();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) PARTY_FILM.load(); else themeSong("gonnablow", "donotdisturb"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(PARTY_FILM); else themeSong("gonnablow", "donotdisturb"); // sung on the start screen, unless the film is about to sing it
   const len = optionRow("How long?", [{ id: "20", label: "20 rolls" }, { id: "40", label: "40 rolls" }], "cr-len", "20");
   await intro(ui.body, game, {
     rules: ["First roll: a 7 or 11 and he stays asleep, a 2, 3 or 12 and he grumbles. Any other number makes its stone glow.",

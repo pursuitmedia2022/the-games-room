@@ -17,7 +17,7 @@ import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonu
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { SPELL_FILM } from "../../lib/wsfilm.js";
 import { nameFilm } from "../../lib/wswinfilm.js";
 
@@ -90,7 +90,7 @@ export default async function play(root, game) {
   lookFelt("words");
   const dictP = loadWords();
   const film = !filmShown;
-  if (film) SPELL_FILM.load(); else themeSong("spellitout", "letterlounge"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(SPELL_FILM); else themeSong("spellitout", "letterlounge"); // sung on the start screen, unless the film is about to sing it
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Coloured squares boost your score: 2L and 3L multiply a letter, 2W and 3W the whole word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
   });

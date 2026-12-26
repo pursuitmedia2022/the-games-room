@@ -13,7 +13,7 @@ import { factsFor } from "../data/facts.js";
 import { goatStage, mountainReady, goatSfx as sfx, TOP } from "../lib/goatstage.js";
 import { GOAT } from "../data/goatlines.js";
 import { musicStop, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { TURN_FILM, rodeoFilm } from "../lib/goatfilm.js";
 
 const MS = 20_000, SOLO_MS = 30_000, DUSK = 25, SOLO_DUSK = 20;
@@ -27,7 +27,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("goat");
   const loading = mountainReady(), ui = shell(root, game), film = !filmShown;
-  if (film) TURN_FILM.load(); else themeSong("offmymountain", "menu"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(TURN_FILM); else themeSong("offmymountain", "menu"); // sung on the start screen, unless the film is about to sing it
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question.", "Right, and you climb one step.", "Wrong, or no answer, and the goat headbutts you down one.", "Eight steps up, the first to the flag wins. If two get there together, the quicker answer has it.",

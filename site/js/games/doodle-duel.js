@@ -20,7 +20,7 @@ import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, ringTimer,
 import { lookFelt } from "../lib/looks.js";
 import { railOn } from "../lib/rail.js";
 import { musicStart, musicStop, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { WALL_FILM, largerFilm } from "../lib/cavefilm.js";
 import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
 
@@ -40,7 +40,7 @@ export default async function play(root, game) {
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("dd-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
   const film = !filmShown;
-  if (film) WALL_FILM.load(); else themeSong("oogadraw", "firesidestomp"); // unless the film is about to sing it, sung on the start screen (Kevin picked it 2026-12-26), then the tune under the game
+  if (film) warm(WALL_FILM); else themeSong("oogadraw", "firesidestomp"); // unless the film is about to sing it, sung on the start screen (Kevin picked it 2026-12-26), then the tune under the game
   await intro(ui.body, game, {
     rules: ["Players draw: the artist picks a secret word on their phone and paints it with a finger. It appears on the cave wall as they draw.",
       "Everyone else types guesses on their phone. Guess sooner for more points; the artist scores for every right guess.",

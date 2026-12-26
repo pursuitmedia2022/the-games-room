@@ -14,7 +14,7 @@ const beatAt = (T) => { let b = BARS[0]; for (const s of BARS) if (T >= s[0]) b 
 
 /** table = everybody in the game as [{ who, won, me }], in the order they sit. rats = the Rats won. title = the last line. */
 export const danceFilm = (table, rats, title) => ({ label: "The winner's film", song: "tabledance", length: LEN, video: "/brand/inside-job/film/win.mp4", busy: 20, load: danceLoad, make: async (ctx) => dance(ctx, table, rats, title) });
-export const danceLoad = () => Promise.all([DINNER_FILM.load(), get("sprinkles-idle"), get("sprinkles-talk")]).then((l) => l.every(Boolean));
+const danceLoad = () => Promise.all([DINNER_FILM.load(), get("sprinkles-idle"), get("sprinkles-talk")]).then((l) => l.every(Boolean));
 
 export const dance = (ctx, table, rats, title) => director(ctx, ({ X, P, W, H, pic, chip, glow, scrim, words, flash, money, clamp, lerp, ease, out, spring, noise, track }) => {
   // who sits where, like in lib/mansion.js

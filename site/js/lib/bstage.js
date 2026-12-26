@@ -18,6 +18,7 @@ import { song, loot, slaps, lootMs, LINES, SONG_MS, FIRES, OPEN } from "./bsshow
 const DIR = "/brand/broadside/", SKY = ["sun", "turn", "storm"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const image = (name) => { const i = new Image(); i.decoding = "async"; i.src = DIR + name + ".webp"; return i; }, ready = (i) => i.complete && i.naturalWidth > 0;
+const CLEAR = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; // an empty poster: without one, Android TVs show a grey play button on a video that isn't ready
 const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
 
 export function stage() {
@@ -26,7 +27,7 @@ export function stage() {
 
   /* ---------- the picture behind everything ---------- */
   const poster = h("img", { class: "b2-map", alt: "", src: DIR + "sea-sun.webp" }), under = h("img", { class: "b2-map", alt: "" }), canvas = h("canvas", { class: "b2-sea" });
-  const vid = (cls) => { const v = h("video", { class: cls, playsinline: "", muted: "", preload: "auto", "aria-hidden": "true" }); v.muted = true; v.disableRemotePlayback = true; return v; };
+  const vid = (cls) => { const v = h("video", { class: cls, playsinline: "", muted: "", preload: "auto", "aria-hidden": "true", poster: CLEAR }); v.muted = true; v.disableRemotePlayback = true; return v; };
   const mapVid = vid("b2-map b2-vid"), cutVid = vid("b2-cutvid"); mapVid.loop = true;
   const edges = h("div", { class: "b2-edges" }), zoom = h("div", { class: "b2-zoom" }, under, poster, mapVid, edges, canvas), still = h("img", { class: "b2-still", alt: "", src: DIR + "deck-sun.webp" }), play2d = h("canvas", { class: "b2-still", width: 1600, height: 900 }), cam = h("div", { class: "b2-cam" }, zoom), curtain = h("div", { class: "b2-cut" }, still, cutVid, play2d); still.hidden = play2d.hidden = true;
   const back = h("div", { class: "b2-back", "aria-hidden": "true", hidden: "" }, cam, curtain);

@@ -11,7 +11,7 @@ import { roll } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { CITY_FILM, chosenFilm } from "../../lib/pyramidfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { pyramidStage, pyramidsReady, valleyReady, pyramidSfx as sfx, FULL } from "../../lib/pyramidstage.js";
@@ -44,7 +44,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = valleyReady(), ui = shell(root, game), film = !filmShown;
-  if (film) CITY_FILM.load(); else themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(CITY_FILM); else themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, unless the film is about to sing it
   const len = optionRow("How big?", [{ id: "full", label: "Full pyramid" }, { id: "quick", label: "Quick one" }], "mb-size", "full");
   await intro(ui.body, game, {
     rules: ["Everyone shares the same dice. Take turns to pick one.", "3, 4, 5 or 6: lay that many stones on your pyramid.", "2: the cat steals two stones from anyone you like.", "1: the crocodile eats four stones off anyone you like.",

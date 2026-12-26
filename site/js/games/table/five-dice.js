@@ -16,7 +16,7 @@ import { fiveStage, handName, saloonReady } from "../../lib/fivestage.js";
 import { preloadDice } from "../../lib/rolldice.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
@@ -48,7 +48,7 @@ export default async function play(root, game) {
   preloadDice();
   const loading = saloonReady();
   const ui = shell(root, game), film = !filmShown;
-  if (film) TACHE_FILM.load(); else themeSong("priceonmysoul", "uprightpiano"); // the film is about to sing the song
+  if (film) warm(TACHE_FILM); else themeSong("priceonmysoul", "uprightpiano"); // the film is about to sing the song
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus.", "Your score is the bounty on your wanted poster. The most wanted wins."],
   });
@@ -60,7 +60,7 @@ export default async function play(root, game) {
   if (film && !saved) { // a saved game carries straight on
     filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has robbed the Sheriff!");
     await playFilm(TACHE_FILM, players); if (!life.alive) return;
-  } else { musicStop(); TACHE_FILM.load(); }
+  } else { musicStop(); warm(TACHE_FILM); }
   musicStart("uprightpiano");
   const party = isParty(players);
   players.forEach((p) => { p.card = {}; p.score = 0; });

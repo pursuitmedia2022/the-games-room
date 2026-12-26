@@ -13,7 +13,7 @@ import { statements } from "../data/truefalse.js";
 import { subjectName } from "../data/subjects.js";
 import { factsFor } from "../data/facts.js";
 import { musicStart, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { GUNGE_FILM } from "../lib/tmfilm.js";
 import { profFilm } from "../lib/tmwin.js";
 import { tub, labReady, labSfx as sfx, FULL } from "../lib/truthlab.js";
@@ -28,7 +28,7 @@ export default async function play(root, game) {
   lookFelt("lie");
   const loading = labReady(), ui = shell(root, game);
   const film = !filmShown;
-  if (film) GUNGE_FILM.load();
+  if (film) warm(GUNGE_FILM);
   // When the music video is about to play, the start screen has the background tune and leaves the song to the video.
   themeSong(film ? "liedetector" : "gungesong", "liedetector");
   const subject = await intro(ui.body, game, {

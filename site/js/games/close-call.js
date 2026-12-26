@@ -13,7 +13,7 @@ import { factsFor } from "../data/facts.js";
 import { ESTIMATES } from "../data/closecall.js";
 import { TARGETS, SHOTS, land } from "../lib/cannonrules.js";
 import { musicStart, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { STAR_FILM } from "../lib/ccfilm.js";
 import { lightsFilm } from "../lib/ccwin.js";
 import { circusReady, cannonEl, targetEl, picture, puffs, spread, cannonSfx as sfx } from "../lib/cannon.js";
@@ -37,7 +37,7 @@ export default async function play(root, game) {
   lookFelt("close"); // the lobby keeps its usual look
   const loading = circusReady(), ui = shell(root, game);
   const film = !filmShown;
-  if (film) STAR_FILM.load();
+  if (film) warm(STAR_FILM);
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "cannonballs" : "lightthefuse", "cannonballs");
   await intro(ui.body, game, {

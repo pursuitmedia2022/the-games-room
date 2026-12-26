@@ -13,7 +13,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { play as sound } from "../../lib/fx.js";
 import { levelOf } from "../../data/drinking.js";
 import { LIKELY, printed } from "../../data/disgrace.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { NEWS_FILM, bossFilm } from "../../lib/ddfilm.js";
 
 const ROUNDS = 12, SEEN = "disgrace:seen";
@@ -94,7 +94,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) NEWS_FILM.load(); else themeSong("extraextra", "thegossip"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(NEWS_FILM); else themeSong("extraextra", "thegossip"); // sung on the start screen, unless the film is about to sing it
   const opts = drinkLobby({ levels: true, key: game.id });
   await intro(ui.body, game, { extra: opts,
     rules: ["The Daily Disgrace needs a front page: who's most likely to...?", "Everyone votes on their phone (no phones? Point on three and pick on the remote).", "Most votes is tomorrow's headline, and takes a sip. Voting with the room scores 10."] });
