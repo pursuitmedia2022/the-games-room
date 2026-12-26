@@ -76,11 +76,13 @@ const TRACKS = {
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
   oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
+  // Ride the Bus, Cliffhanger (Kevin 2026-12-26 picked "Next Stop, Down"): sung on the start screen, then the country road tune loops under the game
+  nextstopdown: N("nextstopdown", 29.31249, .26), cliffroad: N("cliffroad", 41.38363, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
   fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint" };
+const SONGS = { "ride-the-bus": "nextstopdown", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

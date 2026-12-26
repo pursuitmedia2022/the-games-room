@@ -52,7 +52,8 @@ SPEC = {
     "holdem": {"fx": "shine", "layers": [{"box": b, "blob": True, "anim": "hop", "i": i} for i, b in enumerate([[220, 125, 288, 209], [274, 63, 342, 147], [342, 63, 410, 147], [396, 125, 464, 209]])]},
     "craps": {"fx": "shine", "layers": [{"box": [74, 82, 412, 352], "pred": "redwhite", "above": 232, "anim": "rattle", "behind": True}]},
     "kings-cup": {"fx": "glow", "layers": [{"box": [234, 58, 450, 176], "anim": "flicker"}]},
-    "ride-the-bus": {"fx": "glow", "layers": [{"box": [136, 80, 548, 286], "anim": "drive"}]},
+    # cut up by tools/ride-the-bus/logo.py (Kevin 2026-12-26: "Falling S logo")
+    "ride-the-bus": {"fx": "parts", "parts": "tools/ride-the-bus/logo.json", "css": "/css/logo-ridethebus.css"},
     "never-have-i-ever": {"fx": "glow", "layers": [{"box": [430, 165, 612, 312], "pred": "yellow", "anim": "wave-hand", "o": "45% 95%"}]},
     "most-likely-to": {"fx": "glow", "layers": [{"box": [296, 76, 388, 229], "anim": "hop"}, {"box": [190, 88, 274, 220], "anim": "flicker", "i": 1}]},
     "truth-or-sip": {"fx": "glow", "layers": [{"box": [468, 262, 552, 384], "pred": "pink", "anim": "sip", "o": "50% 90%"}, {"box": [124, 304, 228, 372], "pred": "amber", "anim": "flicker", "i": 2}]},
