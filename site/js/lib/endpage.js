@@ -18,11 +18,8 @@ const LOOK = {
   motive: { chip: [102, 53], win: (w, n) => `${w} ${verb(n, "inherits", "inherit")} the hotel`, none: "The case goes cold", alone: "The case goes cold", out: "Enjoy your room!" },
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
-<<<<<<< HEAD
-  "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
-=======
   "never-have-i-ever": { chip: [156, 66], win: (w) => `${w} found the party`, none: "Everybody is stuck in heaven", alone: "Stuck in heaven!", out: "Stuck in heaven!" },
->>>>>>> 0e25163b00909a37f3508100cfd4ff3a5d422911
+  "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
