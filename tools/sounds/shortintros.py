@@ -1,7 +1,9 @@
 # The short intro films, 10 to 12 seconds each: a few quiet effects, then the chorus of the game's own theme song, and nobody talks (Kevin 2026-12-26: "shorter using the chorus with no words").
 # usage: python3 shortintros.py [name ...]   -> site/audio/n-<name>. Prints the lengths js/lib/music.js needs. The times are the same as in each game's film (site/js/lib/*film.js).
 # Everything here is made from sounds that are already in the app, or worked out below (a fly, a drip, a whisper, a squeaky bath). The winners' films have scripts of their own.
-import subprocess, sys, numpy as np, finalreel as f
+import subprocess, sys, numpy as np
+ONLY = sys.argv[1:] # finalreel empties argv
+import finalreel as f
 SR = f.SR; A = "../../site/audio/"
 def rd(name): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{A}{name}.ogg", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")
 line = lambda long: np.arange(int(long * SR)) / SR
@@ -137,4 +139,4 @@ def jokeglasses(): # Phony: a guest in a rubber nose
     m.fx("gasp", 9.0, .3, .5); m.fx("crowd", 10.45, .16, 2); m.done("jokeglasses", .5)
 ALL = [quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses]
 for x in ALL:
-    if len(sys.argv) < 2 or x.__name__ in sys.argv[1:]: x()
+    if not ONLY or x.__name__ in ONLY: x()
