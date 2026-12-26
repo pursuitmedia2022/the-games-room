@@ -14,6 +14,7 @@ export function fxLogo(src) {
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
+  if (d.parts) return partsLogo(d, m[1]);
   const layer = (l) => l.clip
     ? `<span class="lgx-l" style="clip-path:inset(${l.y}% ${(100 - l.x - l.w).toFixed(3)}% ${(100 - l.y - l.h).toFixed(3)}% ${l.x}%)"><img class="a-${l.anim}" style="${vars(l)}" src="${DIR + l.src}" alt=""></span>`
     : `<span class="lgx-l a-${l.anim}" style="${vars(l)};transform-origin:${origin(l)}"><img src="${DIR + l.src}" alt=""></span>`;
@@ -27,6 +28,13 @@ export function fxLogo(src) {
   // a random start point so cards side by side don't move in step
   const delay = -(Math.random() * 6).toFixed(2);
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
+}
+
+/** A logo that was drawn in pieces, each with its own long movement (Broadside: tools/broadside/logo). Its keyframes load with the first one. */
+function partsLogo(d, id) {
+  if (d.css && !document.querySelector(`link[href="${d.css}"]`)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: d.css }));
+  const img = (l) => `<img class="lgx-part a-${l.anim}" style="inset:auto;left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%;max-width:none;object-fit:fill;transform-origin:${l.o}" src="${DIR + l.src}" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${id}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${-(Math.random() * 6).toFixed(2)}s">${d.parts.map(img).join("")}</span></span>`;
 }
 
 /**
