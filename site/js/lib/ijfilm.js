@@ -8,7 +8,7 @@ import { CREW, WHO, face } from "../data/ijcrew.js";
 
 const W = 1600, H = 900, DIR = "/brand/inside-job/", END = 34.2, P = {}; let loading = null;
 const LOOKS = ["idle", "talk", "wow", "mad", "rat"], IDS = CREW.map((c) => c.id);
-const get = (n, url) => new Promise((ok) => { const i = new Image(); i.onload = () => { P[n] = i; ok(true); }; i.onerror = () => ok(false); i.src = url || `${DIR}${n}.webp`; });
+export const get = (n, url) => new Promise((ok) => { const i = new Image(); i.onload = () => { P[n] = i; ok(true); }; i.onerror = () => ok(false); i.src = url || `${DIR}${n}.webp`; });
 const FONT = { linguine: "46px 'Abril Fatface'", nonna: "700 40px Merienda", tiny: "38px 'Bowlby One'", dolly: "48px Limelight", vinnie: "58px Yellowtail", bernie: "700 46px 'Courier Prime'", fingers: "46px 'Special Elite'", norman: "600 42px 'Open Sans'" };
 export const DINNER_FILM = {
   label: "Inside Job intro film", song: "ratfamily", length: END, video: DIR + "film/intro.mp4", busy: 24.4,
@@ -22,7 +22,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 /** a value that moves through [time, value] points */
 const track = (T, pts) => { if (T <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (T < pts[i][0]) { const [a, x] = pts[i - 1], [b, y] = pts[i]; return lerp(x, y, ease((T - a) / (b - a))); } return pts.at(-1)[1]; };
 
-export function director(X) {
+/** The film. act = another film to play instead with the same kit and pictures (lib/ijwinfilm.js): it gets the kit and gives back its own draw(T). */
+export function director(X, act) {
   const q = X.canvas.width / W, dark = document.createElement("canvas"); dark.width = 640; dark.height = 360; const D = dark.getContext("2d");
   const SEAT = Object.fromEntries(IDS.map((id, i) => [id, PLACE.seats[i]])), DON = PLACE.don;
   const pic = (n, [x, y, w, h]) => X.drawImage(P[n], x, y, w, h);
@@ -53,6 +54,7 @@ export function director(X) {
   }
   const flash = (t, len = .25, c = "255,244,214") => { if (t >= 0 && t < len) { X.fillStyle = `rgba(${c},${.9 * (1 - t / len)})`; X.fillRect(0, 0, W, H); } };
   function money(T, at, n = 60) { const t = T - at; if (t < 0) return; for (let i = 0; i < n; i++) { const a = noise(i) * 2 - 1, v = 700 + noise(i + 99) * 700, x = 800 + a * 900 * Math.min(1, t * .9), y = 760 - v * t + 620 * t * t; if (y > 960) continue; X.save(); X.translate(x, y); X.rotate(a * 5 + t * a * 6); X.scale(1, Math.cos(t * (5 + a * 4) + i)); X.fillStyle = "#a9cf9b"; X.fillRect(-34, -17, 68, 34); X.strokeStyle = "#2f6b3c"; X.lineWidth = 3; X.strokeRect(-29, -12, 58, 24); X.fillStyle = "#2f6b3c"; X.beginPath(); X.arc(0, 0, 8, 0, 7); X.fill(); X.restore(); } }
+  if (act) return act({ X, q, P, W, H, pic, chip, glow, scrim, words, flash, money, clamp, lerp, ease, out, spring, noise, track });
   const LEFT = IDS.slice(0, 4), screen = ([x, y], [k, cx, cy]) => { const hw = 800 / k, hh = 450 / k; cx = clamp(cx, -190 + hw, 1790 - hw); cy = clamp(cy, -104 + hh, 1004 - hh); return [(x - cx) * k + 800, (y - cy) * k + 450]; };
 
   const CAST0 = 7.95, PER = 1.045; // eight of them, one after the other
