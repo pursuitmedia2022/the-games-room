@@ -1,4 +1,4 @@
-// Double Bill, the jungle race: checks the rules, then plays it solo and with phones to the end through the real Worker (run `npm run dev:nologin` first).
+// Snakes Alive! (Double Bill until 2026-12-27), the jungle race: checks the rules, then plays it solo and with phones to the end through the real Worker (run `npm run dev:nologin` first).
 // Usage: node tests/doublebill.mjs http://127.0.0.1:8787 [shots-dir] [rules|solo|party|shapes] [phones, 1 to 8, or one shape: tv, 4x3, wide, sideways]
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -17,7 +17,7 @@ const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(nam
 async function rules() {
   const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nowelcome`);
   const r = await p.evaluate(async () => {
-    const { SPOTS, GROUPS, spotAt, relicStones, ahead, after, HOME, OPEN } = await import("/js/games/double-bill.js"), { LADDERS, SNAKES, STONES, RED } = await import("/js/data/lostcity.js"), out = [];
+    const { SPOTS, GROUPS, sceneFor, spotAt, relicStones, ahead, after, HOME, OPEN } = await import("/js/games/double-bill.js"), { LADDERS, SNAKES, STONES, RED } = await import("/js/data/lostcity.js"), out = [];
     if (STONES.length !== HOME) out.push("the board isn't 48 stones");
     const sets = Array.from({ length: 16 }, (_, b) => GROUPS.map((g, i) => g[(b >> i) & 1])); let turns = 0, games = 0, long = 0;
     for (const on of sets) {
@@ -27,12 +27,14 @@ async function rules() {
       for (let q = 0; q < 200; q++) { const at = [0, 0, 0, 0], stuck = [0, 0, 0, 0]; let r = 0; race: for (; r < 400; r++) for (let i = 0; i < 4; i++) { if (stuck[i]) { stuck[i] = 0; continue; } for (let g = 0; g < 3; g++) { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); at[i] = after(at[i], a + b, r + 1 >= OPEN); if (at[i] === HOME) break race; const x = spotAt(at[i], on); if (x?.stuck) { stuck[i] = 1; break; } if (x) at[i] = x.to; if (a !== b) break; } } games++; turns += r + 1; long = Math.max(long, r + 1); }
     }
     if (SPOTS[43].to !== RED.to || RED.from !== 43) out.push("the red snake is lost");
+    { const { CLOSE } = await import("/js/data/jungleclose.js"), want = [...new Set([...Object.keys(SPOTS).map((n) => sceneFor(+n, SPOTS[n])), "skull", "mask", "idol"])]; if (want.length !== 15 || want.some((n) => !CLOSE[n])) out.push(`close-up scenes: ${want}`);
+      for (const n of want) for (const k of ["", ...Object.keys(CLOSE[n].parts).map((x) => "-" + x)]) if (!/image/.test((await fetch(`/brand/double-bill/close/${n}${k}.webp`)).headers.get("content-type"))) out.push(`no picture for ${n}${k}`); }
     for (let q = 0; q < 200; q++) { const s = relicStones([5, 9]); if (s.length < 3) out.push(`only ${s.length} stones for relics`); if (s.some((n) => SPOTS[n] || n === 5 || n === 9)) out.push("a relic on a busy stone"); }
     if (ahead([{ at: 3 }, { at: 9 }, { at: 5 }], 0) !== 2 || ahead([{ at: 3 }, { at: 3 }], 0) !== -1) out.push("who is ahead"); if (after(40, 8) !== 48 || after(45, 9) !== 42 || after(45, 9, true) !== 48) out.push("how far a roll goes");
     return { out: [...new Set(out)], rounds: (turns / games).toFixed(1), long };
   }); r.out.forEach((b) => errors.push(`rules: ${b}`)); console.log(`rules checked. Four players take about ${r.rounds} rounds, ${r.long} at the most`); await ctx.close();
 }
-const state = (p) => p.evaluate(() => ({ over: !!document.querySelector(".cs-page, .cashier, .es, .result"), opening: !!document.querySelector(".jb.opening"), roll: !!document.querySelector(".jb-roll"), aim: !!document.querySelector(".jb-seat.aim"), say: [...document.querySelectorAll(".jb-say")].map((x) => x.textContent), news: document.querySelector(".jb-news.on")?.textContent || "", homing: !!document.querySelector(".jb.homing"), veil: !!document.querySelector(".jb-veil.on"),
+const state = (p) => p.evaluate(() => ({ scene: document.querySelector(".jc-title")?.textContent || "", over: !!document.querySelector(".cs-page, .cashier, .es, .result"), opening: !!document.querySelector(".jb.opening"), roll: !!document.querySelector(".jb-roll"), aim: !!document.querySelector(".jb-seat.aim"), say: [...document.querySelectorAll(".jb-say")].map((x) => x.textContent), news: document.querySelector(".jb-news.on")?.textContent || "", homing: !!document.querySelector(".jb.homing"), veil: !!document.querySelector(".jb-veil.on"),
   n: [...document.querySelectorAll(".jb-seat b")].map((b) => +b.textContent), rolled: document.querySelector(".jb-sum")?.textContent || "" }));
 async function tvPlay(p, tag, end) {
   let s, rolls = 0, last = 0; const seen = new Set();
@@ -40,6 +42,7 @@ async function tvPlay(p, tag, end) {
     s = await state(p); if (s.over) break; if (s.opening) { await shot(p, `${tag}-opening`); await p.keyboard.press("Enter"); }
     check(s.n.every((n) => n >= 0 && n <= 48), `${tag}: somebody is off the board: ${s.n}`);
     for (const t of s.say) if (!seen.has(t)) { seen.add(t); await shot(p, `${tag}-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
+    if (s.scene) { seen.add("scene " + s.scene); await shot(p, `${tag}-scene-${s.scene.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
     if (s.news) { seen.add(s.news); await shot(p, `${tag}-news`); } if (s.homing) await shot(p, `${tag}-home`); if (s.veil) await shot(p, `${tag}-gold`);
     if (s.aim) { await shot(p, `${tag}-aim`); await p.keyboard.press("Enter"); await p.waitForTimeout(80); } else if (s.roll && Date.now() - last > 120) { last = Date.now(); rolls++; if (rolls === 3) await shot(p, `${tag}-roll`); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
@@ -81,4 +84,4 @@ async function shapes() {
 const all = { rules, solo, party, shapes };
 for (const [k, f] of Object.entries(all)) if (!only || only === k) await f();
 await browser.close();
-if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); } console.log("Double Bill is fine");
+if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); } console.log("Snakes Alive! is fine");

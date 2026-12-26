@@ -96,7 +96,7 @@ export function lostCity(holder, on) {
     gl.uniform3fv(U.fire, FIRES.flatMap(([x, y], i) => [x + BX, y + BY, .5 + .5 * Math.sin(t * 9 + i * 2.1) * Math.sin(t * 5.3 + i)])); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const frame = (now) => {
-    if (dead) return; if (!view.isConnected) return api.stop(); raf = requestAnimationFrame(frame);
+    if (dead) return; if (!view.isConnected) return api.stop(); raf = requestAnimationFrame(frame); if (api.still) return; // a close-up scene covers the board
     const gap = now - last; if (gap < (TV ? 30 : 14)) return; last = now;
     if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (most > 900) { most = 900; size(); } else if (most > 640) { most = 640; size(); } } } }
     moved.forEach((f) => f()); draw(now);
