@@ -20,6 +20,7 @@ const TRACKS = {
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
+  paintthetown: N("paintthetown", 25.5, .26), // the end of Splash! with effects, for the winner's film (lib/spwinfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case

@@ -16,7 +16,7 @@ const DRAWN = true, LENGTH = 30, VIDEO = "/brand/spectrum/film/intro.mp4";
 const W = 1920, H = 1080, B = 60 / 116; // the picture is laid out at 1920 x 1080; B = one beat of the song
 const INK = "#231f33", YELLOW = "#ffc21a", PINK = "#ff3f9d", PURPLE = "#8b3dff", BLUE = "#2f6bff", RED = "#ff4b3e", TEAL = "#19b5d8", ORANGE = "#ff8a1f";
 const RAINBOW = ["#ffc233", "#ff8c33", "#ff5c5c", "#f54094", "#c240c7", "#734de6", "#3380f2", "#1abdd1"];
-const PAINT_OF = { "--p1": RED, "--p2": BLUE, "--p3": "#17c07a", "--p4": YELLOW, "--p5": PURPLE, "--p6": ORANGE, "--p7": PINK, "--p8": TEAL };
+export const PAINT_OF = { "--p1": RED, "--p2": BLUE, "--p3": "#17c07a", "--p4": YELLOW, "--p5": PURPLE, "--p6": ORANGE, "--p7": PINK, "--p8": TEAL };
 const ORDER = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the seats the stand-ins fill first
 // the character who stands in for an empty seat of each colour (their old saved ids): Captain Bubbles, Dino Dave, Queen Bea, Chum, MC Nana, Funky Phil, Prince Ribbit, Olaf the Loud
 const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2": "fin", "--p4": "gauntlet", "--p5": "vader", "--p8": "tricorn", "--p6": "hover" };
