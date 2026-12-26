@@ -1,6 +1,7 @@
 // Animated hub game logos: the still logo is split (tools/logofx/build.py) into a base plus moving parts,
 // and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
 import { LOGOFX } from "./logofx-data.js";
+import { DESK_LOGO, deskLogo } from "./desklogo.js";
 
 const DIR = "/brand/hubs/games/fx/";
 const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
@@ -26,6 +27,7 @@ function balloonsLogo() {
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
   if (src === BALLOONS) return balloonsLogo();
+  if (src === DESK_LOGO) return deskLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -59,7 +61,7 @@ function partsLogo(d, id) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = src === BALLOONS ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
+  const d = src === BALLOONS || src === DESK_LOGO ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
