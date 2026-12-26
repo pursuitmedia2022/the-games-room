@@ -12,7 +12,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
 
 /** Play it. Resolves when it ends, is skipped, or the game is left.
- *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, look: a class for the screen round the picture } */
+ *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture } */
 export async function playFilm(film, players) {
   const canvas = h("canvas", { width: 1280, height: 720 });
   const skip = h("button", { type: "button", class: "btn film-skip" }, "Skip");
@@ -69,7 +69,7 @@ export async function playFilm(film, players) {
   done = true;
   window.removeEventListener("keydown", key, true);
   window.removeEventListener("gamesroom:leave", finish);
-  offBar(); stopSong();
+  offBar(); stopSong(); film.stop?.();
   el.classList.add("out");
   setTimeout(() => { video?.pause(); el.remove(); }, 450);
 }

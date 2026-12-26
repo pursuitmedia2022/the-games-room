@@ -7,7 +7,8 @@ S = sys.argv[1] + "/"; O = os.path.join(os.path.dirname(os.path.abspath(__file__
 def put(i, n, w=None, q=80):
     if w and w < i.width: i = i.resize((w, round(i.height * w / i.width)), Image.LANCZOS)
     i.save(O + n + ".webp", quality=q, method=6); print(n, i.size, os.path.getsize(O + n + ".webp") // 1024, "KB")
-for n, w in (("climb", 1024), ("olympus", 2300), ("avenue", 2300), ("hall", 1920)): put(Image.open(S + n + ".png").convert("RGB"), n, w, 78)
+for n, w in (("olympus", 2300), ("hall", 1920)): put(Image.open(S + n + ".png").convert("RGB"), n, w, 78)
+v = Image.open(S + "climb.png").convert("RGB"); put(v.crop((0, v.height - v.width * 9 // 16, v.width, v.height)).resize((1920, 1080), Image.LANCZOS), "village", 1920, 84) # the square at the bottom of the tall painting, where the flight takes off
 g = Image.open(S + "gifts.png"); A = np.array(g); l, _ = nd.label(nd.binary_dilation(A[:, :, 3] > 20, iterations=6)); o = [(s, k + 1) for k, s in enumerate(nd.find_objects(l)) if (s[0].stop - s[0].start) * (s[1].stop - s[1].start) > 20000]
 o.sort(key=lambda t: ((t[0][0].start + t[0][0].stop) // 2 // (g.height // 3 + 1), t[0][1].start))
 for (s, k), n in zip(o, "lyre tuna sandals shield grapes chest owl vase laurel roses sheep abacus".split()): c = A[s].copy(); c[l[s] != k] = 0; put(Image.fromarray(c), n, 480 if n in ("abacus", "tuna") else 320, 86)
