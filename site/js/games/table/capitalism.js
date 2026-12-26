@@ -23,8 +23,9 @@ import { TOWN_FILM } from "../../lib/capfilm.js";
 import { winFilm } from "../../lib/capwinfilm.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
-  START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
+  START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, deedSvg, scandalSvg, tipSvg, dieSvg,
 } from "../../lib/capart.js";
+import { isle, isleBoard, homePics, islePic, isleSign, setIsle, pct, inside, tileBox, spot, stand } from "../../lib/capisle.js";
 import { TYCOONS, TYCOON, place, scenePic, tyBig, namePic, gemPic } from "../../data/capcast.js";
 import { stagePage, tycoonPicker, tyEl, gem, sash, preload, preloadCast } from "../../lib/capstage.js";
 import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
@@ -114,6 +115,7 @@ export default async function play(root, game) {
   const colorOf = (id) => TYCOON[byId(id)?.ty]?.col || "#e2c07f";
 
   /* ---------- the TV ---------- */
+  const paint = h("img", { class: "cap-paint", alt: "" }), under = h("div", { class: "cap-under" }, paint); // the island and its blank tiles
   const bsvg = h("div", { class: "cap-bsvg" });
   const center = h("div", { class: "cap-center" });
   const pieces = h("div", { class: "cap-pieces" });
@@ -123,7 +125,7 @@ export default async function play(root, game) {
   // Now the board zooms by changing its SVG viewBox (drawn sharp at every zoom, no giant layer), and only the light
   // layer on top (welcome sign + pieces) is moved with a CSS transform.
   const camTop = h("div", { class: "cap-camtop" }, center, pieces);
-  const cam = h("div", { class: "cap-cam" }, bsvg, camTop);
+  const cam = h("div", { class: "cap-cam" }, under, bsvg, camTop);
   const boardEl = h("div", { class: "cap-board" }, cam);
   const rolled = h("span", { class: "cap-cap" }), diceEl = h("span", { class: "cap-dice" });
   const acts = h("div", { class: "tg-actbar cap-acts" });
@@ -134,29 +136,34 @@ export default async function play(root, game) {
     acts, h("div", { class: "cap-lbl" }, "Net worth"), worthEl, note);
   const wrapEl = h("div", { class: "cap-wrap" }, boardEl, side);
   ui.body.replaceChildren(wrapEl);
-  // Fit the board to the screen's shape: as wide as the room beside the side column allows, as tall as the screen
-  // allows with the same padding at the bottom as on the left; the tiles stretch to the shape (setBoardShape).
+  // Fit the island to the screen. TVs, computers and sideways phones: it fills the screen, the ring of tiles sits between the header
+  // and the players' cards along the bottom. Upright screens: a tall island over the buttons, with the players in one swipeable row.
+  // The board may stretch a little (up to 12%) to use a taller or wider screen.
+  const GIVE = 1.12;
   function fit() {
-    const W = window.innerWidth, H = window.innerHeight;
-    // Phones (Kevin: "shockingly bad"): portrait stacks a TALL board over the turn box; landscape puts a slim side column
-    // beside a board that fits the screen height.
-    const stack = W <= 1100 && W < H * 1.15, sideW = W > 1100 ? 360 : 250, gap = W > 1100 ? 36 : 16;
-    wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-land", !stack && W <= 1100);
     if (!wrapEl.isConnected) return;
+    const W = window.innerWidth, H = window.innerHeight, stack = W <= 1100 && W < H * 1.15, px = (k, v) => wrapEl.style.setProperty(k, v.toFixed(2) + "px");
+    setIsle(stack ? "tall" : "wide"); wrapEl.classList.toggle("cap-stack", stack); wrapEl.classList.toggle("cap-isle", !stack);
+    const [, , bw, bh] = isle().box;
+    const size = (w, hh) => { const s = Math.min(w / bw, hh / bh); return [Math.min(w, bw * s * GIVE), Math.min(hh, bh * s * GIVE)]; };
     if (stack) {
-      const w = wrapEl.getBoundingClientRect().width - 16, hh = Math.max(200, H - 270 - boardEl.getBoundingClientRect().top - window.scrollY); // Kevin: player cards now one small row, so the board gets the room (the turn box + buttons + cards + note need ~250px)
-      const ar = setBoardShape(Math.max(w / hh, .8), .8), bh = w / ar;
-      wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", w + "px"); boardEl.style.aspectRatio = String(ar);
-      // the rest of the screen holds the turn box, buttons and net worth, scrolling on its own so the board never moves
-      wrapEl.style.setProperty("--sideh", Math.max(150, H - (boardEl.getBoundingClientRect().top + window.scrollY) - bh - 20 - 84) + "px"); // 84 = the player cards along the bottom edge
-      return;
+      const top = boardEl.getBoundingClientRect().top + window.scrollY, [w, hh] = size(wrapEl.getBoundingClientRect().width - 16, Math.max(200, H - 270 - top)); // under the board: the turn box, buttons and note need about 250px
+      px("--bw", w); px("--bh", hh); boardEl.style.left = boardEl.style.top = "";
+      px("--sideh", Math.max(150, H - top - hh - 20 - 84)); // 84 = the player cards along the bottom edge
+    } else {
+      const hd = document.querySelector("header.topbar"), top = hd && hd.offsetParent !== null ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+      const small = H < 520, left = isLandPhone() ? Math.max(0, ui.body.getBoundingClientRect().left) : 0, u = Math.min(1.4, Math.max(small ? .5 : .62, Math.min((W - left) / 1920, H / 1080))), foot = (small ? 8 : 26) * u; // u = one pixel of the 1920 x 1080 design
+      const T0 = top + (top ? 20 : 56) * u, room = H - T0 - foot - (138 + 28) * u, [w, hh] = size(W - left - 40 * u, room);
+      px("--u", u); px("--top", top); wrapEl.classList.toggle("cap-small", small); px("--foot", foot); px("--left", left); px("--bw", w); px("--bh", hh);
+      boardEl.style.left = left + (W - left - w) / 2 + "px"; boardEl.style.top = T0 + (room - hh) / 2 + "px";
     }
-    const r = wrapEl.getBoundingClientRect(), pad = Math.max(W > 1100 ? 24 : 10, r.left);
-    // Sideways phones: the side rail already takes the left edge, so the board runs from the rail to the side column.
-    const w = (isLandPhone() ? r.width - 12 : Math.min(r.width, W - 2 * pad)) - sideW - gap, hh = H - (boardEl.getBoundingClientRect().top + window.scrollY) - (W > 1100 ? pad : 8);
-    const ar = setBoardShape(w / hh);
-    const bh = Math.min(hh, w / ar);
-    wrapEl.style.setProperty("--bh", bh + "px"); wrapEl.style.setProperty("--bw", bh * ar + "px"); boardEl.style.aspectRatio = String(ar);
+    // the picture, the sign and the room inside the ring, all in % of the board
+    const at = (el, b) => Object.assign(el.style, { left: b.left + "%", top: b.top + "%", width: b.width + "%", height: b.height + "%" }), IN = inside();
+    at(paint, pct([0, 0, isle().w, isle().h])); if (!paint.src.endsWith(islePic())) paint.src = islePic();
+    at(center, IN);
+    const sg = pct(isle().sign), S1 = { "--sl": (sg.left - IN.left) / IN.width, "--st": (sg.top - IN.top) / IN.height, "--sw": sg.width / IN.width, "--sh": sg.height / IN.height };
+    for (const [k, v] of Object.entries(S1)) center.style.setProperty(k, (v * 100).toFixed(3) + "%");
+    for (const [k, v] of Object.entries({ "--il": IN.left, "--it": IN.top, "--iw": IN.width, "--ih": IN.height })) boardEl.style.setProperty(k, v.toFixed(3) + "%");
   }
   let fitT = 0;
   const onResize = () => { clearTimeout(fitT); fitT = setTimeout(() => { fit(); drawBoard(); drawPieces(); }, 120); };
@@ -168,7 +175,7 @@ export default async function play(root, game) {
   let hot = -1, pick = null;
   let camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0;
   function applyCam(st) {
-    camTop.style.transform = st.z === 1 && !st.tx && !st.ty ? "" : `translate(${st.tx}%, ${st.ty}%) scale(${st.z})`;
+    under.style.transform = camTop.style.transform = st.z === 1 && !st.tx && !st.ty ? "" : `translate(${st.tx}%, ${st.ty}%) scale(${st.z})`;
     const sv = bsvg.querySelector("svg"); if (!sv) return;
     if (!sv.dataset.vb) sv.dataset.vb = sv.getAttribute("viewBox");
     const [x, y, w, hh] = sv.dataset.vb.split(/[\s,]+/).map(Number);
@@ -186,22 +193,7 @@ export default async function play(root, game) {
     };
     camRaf = requestAnimationFrame(step);
   }
-  const drawBoard = () => { bsvg.innerHTML = glassBoard({ own: S.own, colorOf, hot, pick }); applyCam(camS); requestAnimationFrame(alignCards); };
-  // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
-  function alignCards() {
-    if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = side.style.paddingBottom = ""; return; }
-    if (camS.z > 1) return; // camera zoomed in: measure again later
-    let y = Infinity, yb = -Infinity;
-    for (const r of bsvg.querySelectorAll(".cap-sp image")) { const b = r.getBoundingClientRect(); if (b.width > 20 && b.height > 20) { if (b.top < y) y = b.top; if (b.bottom > yb) yb = b.bottom; } }
-    if (!isFinite(y)) return;
-    // ...and the bottom of the roll button lines up with the bottom of the board's tiles (Kevin)
-    side.style.paddingBottom = Math.max(0, Math.round(side.getBoundingClientRect().bottom - yb)) + "px";
-    const lastBtn = [...acts.querySelectorAll(".tg-btn")].pop();
-    if (lastBtn) { const d = Math.round(lastBtn.getBoundingClientRect().bottom - yb); if (d) side.style.paddingBottom = Math.max(0, (parseFloat(side.style.paddingBottom) || 0) + d) + "px"; }
-    const cur = parseFloat(side.style.paddingTop) || 0;
-    const cardTop = worthEl.getBoundingClientRect().top + parseFloat(getComputedStyle(worthEl).paddingTop) - cur;
-    side.style.paddingTop = Math.max(0, Math.round(y - cardTop)) + "px";
-  }
+  const drawBoard = () => { bsvg.innerHTML = isleBoard({ own: S.own, colorOf, tyOf: (id) => byId(id)?.ty, hot, pick }); applyCam(camS); };
 
   function drawPieces(lead = null) {
     const at = {};
@@ -223,11 +215,10 @@ export default async function play(root, game) {
     if (over()) rolled.style.fontSize = Math.max(11, Math.floor(parseFloat(getComputedStyle(rolled).fontSize) * rolled.clientWidth / rolled.scrollWidth)) + "px";
   }
   function drawLap(p) { if (!p) return; diceEl.replaceChildren(); turnText(p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`); }
-  // Player panel (Kevin picked "black cards"): every player is a black credit card. Whose turn it is sits on top of
-  // the pile as a full card; everyone else peeks out behind, next up nearest the top. Same on TV and phones.
+  // Player panel (Kevin picked "black cards"): every player is a black card, along the bottom of the screen.
   let topId = null, viewId = null, lastCur = null;
   function drawWorth(cur = null) {
-    // upright phones (Kevin): one row; whose turn it is in front, the rest peek off the right edge. Swipe or tap a peeking
+    // upright screens (Kevin): one row; whose turn it is in front, the rest peek off the right edge. Swipe or tap a peeking
     // card to bring it to the front; tap the front card to see that player's empire (your own on your turn = manage).
     const row = wrapEl.classList.contains("cap-stack");
     if (cur !== lastCur) viewId = null;
@@ -235,23 +226,26 @@ export default async function play(root, game) {
     const turnTop = cur && !P(cur).out ? cur : (alive()[0] || players[0]);
     const top = row && viewId && byId(viewId) ? byId(viewId) : turnTop;
     const k = players.indexOf(top), n = players.length;
-    // Kevin: the pile hangs DOWN from the top card. Under it, the same-shaped cards (a little smaller each time) peek out
-    // the bottom showing their names: next up first, then the rest in turn order; bust players last.
     const behind = [];
     for (let j = 1; j < n; j++) behind.push(players[(k + j) % n]);
-    if (!row) behind.sort((a, b) => (P(a).out ? 1 : 0) - (P(b).out ? 1 : 0));
     const dotsOf = (p) => {
       const ds = owned(p).map((i) => SPACES[i]).sort((a, b) => a.i - b.i);
       return h("div", { class: "cap-dots" }, ds.map((s, j) => h("span", { class: s.kind === "big" ? "big" : "st", style: { "--j": j, ...(s.kind === "st" ? { background: DISTRICTS[s.d].c } : {}) }, title: s.name })), P(p).tips.length ? h("span", { class: "tipn", title: "Insider Tips" }, `✉ ${P(p).tips.length}`) : null);
     };
     const cash = (p) => h("span", {}, P(p).out ? "BUST" : money(P(p).cash));
+    if (!row) { // along the bottom, everyone in turn order; whoever's turn it is lights up
+      wrapEl.style.setProperty("--n", players.length);
+      worthEl.replaceChildren(...players.map((p) => h("div", { class: "cap-pl cap-seat" + (P(p).out ? " out" : "") + (p === cur ? " cap-on" : ""), "data-pid": p.id, onclick: () => { const b = p === cur && acts.querySelector(".cap-hidden"); if (b) b.click(); else viewEmpire(p); } },
+        chipEl(p), h("b", { class: "cap-pln" }, (p.cpu ? TYCOON[p.ty].short : p.name).replace(/^The /, "")), h("div", { class: "cap-plr" }, cash(p)), dotsOf(p))));
+      return;
+    }
     const card = (p, i) => {
       const isTop = p === top;
       const base = { "data-pid": p.id, style: { "--c": TYCOON[p.ty].col, "--k": i, "z-index": 10 - i, "--tilt": isTop ? "0deg" : (i % 2 ? "-1deg" : "1deg") },
         onclick: () => {
           const b = acts.querySelector(".cap-hidden");
-          if (row && p !== top) { viewId = p.id; drawWorth(cur); return; }
-          if (p === cur && b) b.click(); else if (row) viewEmpire(p);
+          if (p !== top) { viewId = p.id; drawWorth(cur); return; }
+          if (p === cur && b) b.click(); else viewEmpire(p);
         } };
       // phone carousel: the next player peeks in on the right, the previous one on the left, anyone else waits off screen
       const pos = isTop ? "" : i === 1 ? " nx" : i === n - 1 && n > 2 ? " pv" : " far";
@@ -291,7 +285,8 @@ export default async function play(root, game) {
   const showCards = (cards, cap = "", logo = null) => {
     if (center.classList.contains("roasting")) { roastTok++; center.classList.remove("roasting"); center.style.opacity = "1"; }
     center.classList.toggle("has-logo", !!logo);
-    center.replaceChildren(logo ? logoEl(logo) : h("div", { class: "cap-welcome" }, h("div", { class: "cap-script" }, h("span", {}, "Welcome to"), " ", h("span", {}, "Greedwich")), h("div", { class: "cap-pop" }, h("span", {}, "POPULATION: FALLING"), h("i", {}, " · "), h("span", {}, "RENTS: RISING"))),
+    const sign = !logo && !cards.length; center.classList.toggle("busy", !sign); // a card or a street's name takes the sign's place
+    center.replaceChildren(logo ? logoEl(logo) : sign ? h("div", { class: "cap-welcome", role: "img", "aria-label": "Welcome to Greedwich. Population: falling. Rents: rising." }, h("img", { src: isleSign, alt: "" }), h("i", { class: "cap-script" }), h("i", { class: "cap-pop" })) : "",
       h("div", { class: "cap-stage" }, cards.map((c) => { const d = h("div", { class: "cap-cardbox" }); d.innerHTML = c; return d; })),
       ...(cap ? [h("div", { class: "cap-caption" }, cap)] : []));
   };
@@ -376,12 +371,13 @@ export default async function play(root, game) {
     const phoneRoll = extra.step === "turn" && [...acts.querySelectorAll(".tg-btn")].find((b) => b.textContent === "Roll the dice");
     if (phoneRoll) {
       phoneRoll.classList.add("cap-rollbtn");
-      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("span", {}, "Roll the dice")), h("span", { class: "cap-rolld" }));
+      phoneRoll.replaceChildren(h("span", { class: "cap-rolll" }, h("span", {}, "Roll", h("i", { class: "cap-rollx" }, " the dice"))), h("span", { class: "cap-rolld" }));
       phoneRoll.lastChild.innerHTML = dieSvg(5) + dieSvg(6);
-      wrapEl.classList.add("cap-asking"); requestAnimationFrame(alignCards);
+      wrapEl.classList.add("cap-asking");
     }
+    if (acts.querySelector(".tg-actions")) wrapEl.classList.add("cap-choosing");
     const r = await pr;
-    wrapEl.classList.remove("cap-asking");
+    wrapEl.classList.remove("cap-asking", "cap-choosing");
     clearTimeout(slow);
     acts.replaceChildren();
     return r.get(p.id);
@@ -964,9 +960,8 @@ export default async function play(root, game) {
     if (!life.alive) return;
     zoomOut(); showCards([]); await wait(380);
     // the inside of the board (between the rows of tiles), in % of the board
-    const W = BW + 16, Hh = BH + 16, c0 = RECTS[0], cb = RECTS.find((r) => r[4] === "bottom");
-    const L = (c0[0] + c0[2] + 8) / W, T = (c0[1] + c0[3] + 8) / Hh, Bt = (cb[1] + 8) / Hh;
-    const box = h("div", { class: "cap-pfx", style: { left: L * 100 + "%", right: L * 100 + "%", top: T * 100 + "%", bottom: (1 - Bt) * 100 + "%" } });
+    const IN = inside();
+    const box = h("div", { class: "cap-pfx", style: { left: IN.left + "%", top: IN.top + "%", width: IN.width + "%", height: IN.height + "%" } });
     // Kevin: an old cash-register tab (rounded shoulders, little point on top), rising straight out of the bottom tiles
     const tkt = h("div", { class: "cap-tkt" }, h("div", { class: "cap-tktt" }), h("div", { class: "cap-tkth" }, "PAYDAY"), h("div", { class: "cap-tktb" }, money(PAYDAY)), h("div", { class: "cap-tktl" }, ...[["SALARY", money(PAYDAY)], ["TAX", "$0"], ["CONSCIENCE", "NIL"]].map(([a, b]) => h("div", {}, h("span", {}, a), h("i"), h("span", {}, b)))));
     const kach = h("div", { class: "cap-kach" }, "KA-CHING!");
@@ -982,8 +977,8 @@ export default async function play(root, game) {
     kach.animate([{ opacity: 0, transform: "translate(-50%, 0)" }, { opacity: 1, offset: .2 }, { opacity: 0, transform: "translate(-50%, -30px)" }], { duration: 900, delay: 350, fill: "both" });
     await wait(700);
     // the Payday tile flashes and the notes fly from it to the badge
-    const bb = boardEl.getBoundingClientRect(), s0 = spot(0);
-    const flash = h("div", { class: "cap-pflash", style: { left: (c0[0] + 8) / W * 100 + "%", top: (c0[1] + 8) / Hh * 100 + "%", width: c0[2] / W * 100 + "%", height: c0[3] / Hh * 100 + "%" } });
+    const bb = boardEl.getBoundingClientRect(), s0 = spot(0), pd = tileBox(0);
+    const flash = h("div", { class: "cap-pflash", style: { left: pd.left + "%", top: pd.top + "%", width: pd.width + "%", height: pd.height + "%" } });
     boardEl.append(flash); setTimeout(() => flash.remove(), 1300);
     const badge = worthEl.querySelector(`.cap-pl[data-pid="${p.id}"] .pchip`);
     const tr = badge ? badge.getBoundingClientRect() : { left: bb.right, top: bb.top, width: 0, height: 0 };
@@ -1183,14 +1178,14 @@ export default async function play(root, game) {
   fit(); drawLap(players[S.turn % players.length]); redraw(); showCards([], "");
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
-  bankerPreload(); preload([...boardPics(), ...SPACES.flatMap((s) => [scenePic(place(s.i).pic), namePic(place(s.i).pic)]), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
+  bankerPreload(); preload([islePic(), isleSign, ...homePics(S.ty), ...SPACES.flatMap((s) => [scenePic(place(s.i).pic), namePic(place(s.i).pic)]), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
   // a new game opens with the banker's intro (Kevin): money rain, Welcome to Greedwich, his cards, the contract
   if (!saved) {
     await wait(800); if (!life.alive) return;
     idleAll("The Bank is explaining the game on the TV.");
     const sc = center.querySelector(".cap-script"), pop = center.querySelector(".cap-pop");
     const r1 = sc && sc.getBoundingClientRect(), r2 = pop && pop.getBoundingClientRect();
-    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null, wrap: wrapEl.classList.contains("cap-stack") } : null; // upright phones: the board's sign is on two lines
+    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null } : null;
     const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), target, onBanker: () => bankerJingle() });
     const stopIntro = () => intro.stop();
     window.addEventListener("gamesroom:leave", stopIntro, { once: true });
