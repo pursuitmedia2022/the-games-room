@@ -78,6 +78,8 @@ body.phone.on-felt[data-felt="lk-likely"][data-felt] { background: linear-gradie
 body.phone[data-felt="lk-likely"] #pad .pk-table { gap: 26px; }
 body.phone[data-felt="lk-likely"] #pad .pk-q { margin: 6px 0; padding: 10px 16px 18px; border-radius: 0; background: linear-gradient(100deg, #efe5cc, #f8f1df 40%, #eadfc4); box-shadow: 0 14px 24px rgba(0,0,0,.6); color: var(--dg-ink); font: 400 1.6rem/1.16 Anton, sans-serif; text-transform: uppercase; text-align: center; text-wrap: balance; rotate: -1.2deg; }
 body.phone[data-felt="lk-likely"] #pad .pk-q::before { content: "The Daily Disgrace"; display: block; margin-bottom: 11px; padding-bottom: 5px; border-bottom: 2px solid; font: 400 1.6rem/1.15 "Pirata One", serif; text-transform: none; }
+/* a name hangs over the next hat down, never under it */
+body.phone[data-felt="lk-likely"] .pk-face { z-index: calc(10 - 9 * sin(var(--a))); }
 body.phone[data-felt="lk-likely"] .pk-face .ic { width: 52px; height: 52px; }
 body.phone[data-felt="lk-likely"] .pk-pointer i { background: linear-gradient(90deg, #7d0d15, #d92231); } body.phone[data-felt="lk-likely"] .pk-pointer i::after { border-left-color: #d92231; } body.phone[data-felt="lk-likely"] .pk-pointer::before { background: #b3141f; }
 body.phone[data-felt="lk-likely"] .pk-face small { padding: 1px 8px 2px; background: var(--dg-paper, #f4ecd8); color: #17130f; font: 700 .82rem/1.35 "PT Serif", serif; max-width: 84px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
