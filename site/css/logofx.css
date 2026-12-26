@@ -135,6 +135,8 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .oob-balloon { transform-origin: 73% 30%; animation: oob-rise 3.6s ease-in-out infinite alternate, oob-sway 5.3s ease-in-out infinite alternate; }
 @keyframes oob-rise { from { translate: 0 1.4% } to { translate: 0 -1.8% } }
 @keyframes oob-sway { from { rotate: -2.2deg } to { rotate: 2.2deg } }
+/* 10% smaller on its menu card (Kevin 2026-12-26) */
+.pcard .mid .lgx[data-logo="odd-one-out"] { width: calc(.9 * min(100cqw, calc(100cqh * var(--r)))); }
 
 .pcard .lgx[data-logo="close-call"] { scale: .93; } /* room round it on its menu card (Kevin 2026-12-26: card logos a bit smaller) */
 /* Close Call: Gustavo is fired out of the O (cannonLogo in js/lib/logofx.js; the movement itself is in css/logo-closecall.css) */
@@ -152,3 +154,4 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .ccl > .ccl-flash { inset: auto; animation-name: ccl-flash; background: radial-gradient(closest-side, rgba(255, 176, 60, .95), rgba(255, 176, 60, .5) 50%, rgba(255, 176, 60, 0)); }
 .ccl > .ccl-fly { animation-name: ccl-fly; }
 @keyframes ccl-sway { from { transform: rotate(-3.4deg) } to { transform: rotate(3.4deg) } }
+.pcard .mid img[src*="/games/full-house."] { scale: .78; } /* Kevin 2026-12-26: too large on its menu card; the lobby and curtain keep the full size */
