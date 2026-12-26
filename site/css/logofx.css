@@ -189,3 +189,9 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .hnt img { position: absolute; inset: 0; width: 100%; height: 100%; } .hnt-strip { position: absolute; overflow: hidden; opacity: .92; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); }
 .hnt-run { position: absolute; inset: 0; animation: hnt-run 9s var(--d) linear infinite; } @keyframes hnt-run { 0% { transform: translateX(-101%); } 66%, 100% { transform: translateX(101%); } }
 .hnt-run img { transform-origin: 50% 90%; animation: hnt-step .29s calc(var(--n) * -.17s) ease-in-out infinite alternate; } @keyframes hnt-step { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-9%); } }
+
+/* Get Off My Mountain! (summitLogo in js/lib/logofx.js): powder blows off the snowy tips, and the flag flaps */
+.pcard .lgx[data-logo="get-off-my-mountain"] { scale: .95; } /* room round it on its menu card, like the others */
+.pcard .mid .lgx .smt-flag, .lgx-lobby .lgx .smt-flag { inset: auto; left: 59.4%; top: 3.06%; width: 7.1%; height: 10.41%; max-width: none; transform-origin: 0 50%; animation: smt-flap 1.5s ease-in-out infinite; }
+.pcard .mid .lgx .smt-snow, .lgx-lobby .lgx .smt-snow { inset: auto; left: 6%; top: -6.12%; width: 106%; height: 97.96%; max-width: none; pointer-events: none; }
+@keyframes smt-flap { 0%, 100% { transform: skewY(-5deg) } 25% { transform: skewY(4deg) scaleX(.94) } 50% { transform: skewY(-3deg) scaleX(1.02) } 75% { transform: skewY(6deg) scaleX(.95) } }
