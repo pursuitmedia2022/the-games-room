@@ -1,66 +1,6 @@
-/* BLACKJACK (Casino hub, Kevin 2026-12-13). Layout from project files games-room/blackjack (flatter arc, green visor). */
-.bj-body { padding: 0 !important; }
-body:has(.bj-body) .ladder { display: none !important; }
-.bj-wrap { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 5; overflow: hidden; background: var(--felt-bg); }
-.bj-band { position: absolute; left: 0; right: 0; background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.66)), #0b3a24; box-shadow: inset 0 2px 0 #dcbd7a; }
-.bj-stage { position: absolute; left: 50%; top: 0; width: 1600px; height: 900px; margin-left: -800px; transform-origin: 50% 0; color: #f3ead6; font-family: "Open Sans", sans-serif; }
-.bj-stage .lbl { font-weight: 700; letter-spacing: .28em; font-size: 15px; color: #d4b07a; text-transform: uppercase; }
-.bj-print { position: absolute; inset: 0; width: 1600px; height: 900px; }
-.bj-dealer { position: absolute; left: 800px; top: 62px; transform: translateX(-50%); width: 124px; height: 140px; z-index: 3; }
-.bj-dealer svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.bj-shoe { position: absolute; left: 920px; top: 118px; width: 70px; height: 46px; border-radius: 7px; background: linear-gradient(#141416, #050506); border: 2px solid #c9a466; box-shadow: inset -20px 0 0 #8e1022, 0 6px 12px rgba(0,0,0,.5); transform: rotate(-8deg); }
-.bj-discard { position: absolute; left: 600px; top: 110px; width: 56px; height: 76px; border-radius: 7px; border: 2px dashed rgba(201,164,102,.55); transform: rotate(10deg); }
-.bj-corner { position: absolute; bottom: 118px; display: flex; align-items: center; gap: 16px; opacity: .4; transform: scale(.7); }
-.bj-corner.l { left: 60px; transform-origin: 0 100%; } .bj-corner.r { right: 60px; transform-origin: 100% 100%; }
-.bj-corner .d { width: 46px; height: 44px; } .bj-corner .d svg { width: 100%; height: 100%; }
-.bj-corner .w { font-weight: 800; letter-spacing: .3em; font-size: 22px; color: #d4b07a; white-space: nowrap; } .bj-corner .w i { font-style: normal; font-weight: 300; color: #f3ead6; }
-
-/* hands: each card offset right and up, like a dealer spreads them */
-.bj-hand { position: absolute; z-index: 2; }
-.bj-hand .bj-c { position: absolute; }
-.bj-hand .pc { --cw: var(--hcw); }
-.bj-dhand, .bj-layer, .bj-rings { position: absolute; inset: 0; pointer-events: none; }
-.bj-layer .bj-seat { pointer-events: auto; }
-.bj-tot { position: absolute; padding: 3px 12px; border-radius: 12px; background: rgba(6,20,13,.92); border: 2px solid #c9a466; font-weight: 800; font-size: 20px; color: #f3e3bd; white-space: nowrap; z-index: 4; box-shadow: 0 4px 10px rgba(0,0,0,.5); }
-.bj-tot.lf { transform: translateX(-100%); }
-.bj-tot.sm { font-size: 15px; padding: 2px 8px; transform: translateX(-50%); }
-.bj-tot.bust, .bj-tot.lose { background: #b3132b; border-color: #ff8a9a; color: #fff; }
-.bj-tot.bj { background: linear-gradient(#f1d79c, #c99c55); color: #2a1a05; border-color: #fff3d0; }
-.bj-tot.win { background: #1f7a43; border-color: #8be0a8; color: #fff; }
-.bj-tot.push { background: #f4f1ea; color: #111; border-color: #fff; }
-.bj-tot.dbl { border-color: #6aa0ff; }
-.bj-split { position: absolute; width: 76px; height: 116px; margin-left: -38px; margin-top: -8px; border-radius: 12px; }
-.bj-split.on { box-shadow: 0 0 0 3px #f3dca8, 0 0 24px rgba(243,220,168,.6); }
-
-/* bets: chips piled with the number above */
-.bj-bt { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; z-index: 3; }
-.bj-bt b { font-size: 21px; font-weight: 800; color: #f3e3bd; text-shadow: 0 2px 6px rgba(0,0,0,.8); line-height: 1.1; }
-.bj-pile svg, .bj-fly svg { display: block; }
-.bj-ring { position: absolute; width: 150px; height: 150px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px rgba(243,220,168,.7)); }
-
-/* seats */
-.bj-seat { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 18px 0 5px; border: 2px solid #c9a466; border-radius: 40px; background: rgba(6,20,13,.9); white-space: nowrap; z-index: 5; }
-.bj-seat .bj-pc .pchip { width: 50px; height: 50px; display: block; } .bj-seat .bj-pc svg { width: 100%; height: 100%; display: block; }
-.bj-seat b { display: block; font-size: 18px; line-height: 1.1; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
-.bj-seat span { font-size: 15px; color: #e2c07f; font-weight: 800; }
-.bj-seat.act { box-shadow: 0 0 0 3px #f3dca8, 0 0 26px rgba(243,220,168,.6); }
-.bj-st { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 9px; font-size: 12px; font-weight: 800; letter-spacing: .14em; background: #c9a466; color: #1d1408; font-style: normal; }
-.bj-st.go { background: #f3dca8; color: #2a1a05; } .bj-st.in { background: #2a8a4a; color: #fff; } .bj-st.bust { background: #e0465c; color: #fff; } .bj-st.done { background: #f4f1ea; color: #111; }
-.bj-sec { position: absolute; right: -40px; top: 14px; font-style: normal; font-size: 22px; font-weight: 800; color: #f3dca8; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
-.bj-won { position: absolute; top: 50%; left: calc(100% + 12px); transform: translateY(-50%); font-size: 26px !important; font-weight: 800; color: #ffe08a !important; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
-.bj-won { animation: bjUp 1.2s ease-out both; }
-@keyframes bjUp { from { opacity: 0; margin-top: 16px; } }
-.bj-won.neg { color: #ff8a9a !important; }
-
-.bj-bubs { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
-.bj-fly .pc.mini { --cw: 52px; }
-
-/* bottom rail (same as Hold'em's) */
-.bj-rail { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; display: flex; align-items: center; gap: 30px; padding: 0 44px; z-index: 5; }
-.bj-rail .mq.bj-b { height: 52px; padding: 0 28px; font-size: 17px; white-space: nowrap; min-width: 0; margin: 0; }
-.bj-rail .mq.bj-b.on { background: linear-gradient(#e7c88a, #c49a55) !important; color: #2a1a05 !important; text-shadow: none; }
-.bj-rail .mq.bj-b:disabled { opacity: .35; }
-.bj-rack { display: flex; gap: 8px; align-items: center; margin-right: 10px; }
+/* BLACKJACK: the table is css/club21.css. What's left here is the chips and the phone. */
+.bj-pile svg { display: block; }
+.bj-bt { display: flex; flex-direction: column; align-items: center; } .bj-bt b { font-size: 21px; font-weight: 800; color: #f3e3bd; line-height: 1.1; }
 .bj-chip { width: 58px; height: 58px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: transform .12s; }
 .bj-chip .chip-v, .bj-chip svg { width: 100%; height: 100%; display: block; }
 .bj-chip:hover, .bj-chip:focus-visible { transform: translateY(-6px); outline: none; filter: drop-shadow(0 0 8px #f3dca8); }
@@ -84,6 +24,7 @@ body:has(.bj-body) .ladder { display: none !important; }
 .bj-p .bj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
 .bj-p .bj-pbtn { width: 100%; height: 56px; border-radius: 30px; border: 2px solid #c9a466; font-weight: 800; letter-spacing: .2em; font-size: 16px; color: #f3e3bd; background: rgba(0,0,0,.2); text-transform: uppercase; font-family: inherit; }
 .bj-p .bj-pbtn.on { background: linear-gradient(#e7c88a, #c49a55); color: #2a1a05; }
+.bj-p .bj-pbtn.quiet { height: 44px; font-size: 13px; }
 .bj-p .bj-pbtn:disabled { opacity: .35; }
 .bj-p .bj-felt { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; border-radius: 22px; touch-action: none; user-select: none; -webkit-user-select: none; transition: background .2s; }
 .bj-p .bj-felt.sig { background: rgba(243,220,168,.12); }
@@ -103,3 +44,15 @@ body:has(.bj-body) .ladder { display: none !important; }
 .bj-p .bj-gest span { flex: 1; border: 1.5px dashed rgba(201,164,102,.6); border-radius: 14px; padding: 6px; font-size: 13px; color: #e2c07f; font-weight: 700; }
 .bj-p .bj-note { color: #d8cfbd; font-size: 15px; line-height: 1.4; margin: 0; }
 .bj-p .timer { width: 100%; }
+/* sideways: the cards or the bet on the left, the buttons on the right */
+.bj-p :is(.bj-l, .bj-r) { display: contents; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .bj-p { flex-direction: row; justify-content: center; align-items: center; gap: 34px; max-width: 760px; padding: 0 8px; min-height: calc(100dvh - 96px); box-sizing: border-box; }
+  .bj-p > .bj-ttl { display: none; }
+  .bj-p :is(.bj-l, .bj-r) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; }
+  .bj-p :is(.bj-l, .bj-r):empty { display: none; }
+  .bj-p .bj-spot { width: 92px; height: 92px; margin: 8px 0; } .bj-p .bj-spot svg.bj-pring { inset: -10px; width: calc(100% + 20px); height: calc(100% + 20px); } .bj-p .bj-prack { flex-wrap: nowrap; gap: 5px; } .bj-p .bj-prack button { width: 36px; height: 36px; }
+  .bj-p .bj-sub .pc { --cw: 34px; } .bj-p .bj-cards .pc { --cw: 74px; } .bj-p .bj-cards .pc + .pc { margin-left: -40px; } .bj-p .bj-big { font-size: 46px; } .bj-p .bj-felt { padding: 0; gap: 6px; } .bj-p .bj-hands { gap: 6px; } .bj-p .bj-hands > div { padding: 6px 2px; }
+  .bj-p .bj-gest { display: none; }
+  .bj-p .bj-pbtn { height: 50px; }
+}
