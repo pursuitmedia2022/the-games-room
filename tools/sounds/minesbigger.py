@@ -1,5 +1,5 @@
-# Mine's Bigger: "The Mighty Choir", the theme song Kevin picked 2026-12-26, and the soundtracks of the two films (site/js/lib/pyramidfilm.js): the same song re-cut on its bars, with a few
-# effects under it and no voices. The background tune is his pick "Wrath of the Gods". usage: python3 minesbigger.py   -> site/audio/n-mightychoir, n-wrathofthegods, n-goldencity (the intro), n-chosenone (the winner's)
+# Mine's Bigger: "The Mighty Choir", the theme song Kevin picked 2026-12-26, and the soundtrack of the winner's film (site/js/lib/pyramidfilm.js; the intro's is in shortintros.py): the same song re-cut on its bars, with a few
+# effects under it and no voices. The background tune is his pick "Wrath of the Gods". usage: python3 minesbigger.py   -> site/audio/n-mightychoir, n-wrathofthegods, n-chosenone (the winner's)
 # The takes are in project files sounds/mines-bigger/raw/ (theme-b.npy = the trimmed song, back-*.npy = finished loops, no gap; pack.py made them all).
 # The song: 76 beats a minute, a hush, a swell from 7 s, everybody in at 9.18 s, then a new line every bar (3.158 s).
 import subprocess, numpy as np, finalreel as f
@@ -21,5 +21,4 @@ def track(name, music, effects):
 if __name__ == "__main__":
     f.save("mightychoir", song); f.save("wrathofthegods", np.load("/mnt/project-files/sounds/mines-bigger/raw/back-e.npy").astype("f8"))
     song = song * .165 / np.sqrt((song ** 2).mean()) # the level track() expects
-    track("goldencity", cut((0, bar(2)), (IN - 2 * BAR, IN), (bar(2), END)), ((15.4, "m-vault", .3), (24.9, "gallop", .3), (28.2, "trap", .25), (31.29, "m-smash", .4), (34.35, "boing", .2)))
     track("chosenone", cut((IN - 2 * BAR, bar(3)), (bar(4), END)), ((6.3, "applause", .2), (9.5, "trap", .25), (12.6, "trap", .25), (15.0, "m-smash", .4), (18.95, "applause", .16)))

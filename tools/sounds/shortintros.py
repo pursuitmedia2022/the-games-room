@@ -137,6 +137,12 @@ def jokeglasses(): # Phony: a guest in a rubber nose
     for t in (3.39, 4.49, 5.49, 6.45): m.fx("stamp", t, .28)
     for n in range(7): m.fx("press2", 7.65 + n * .17, .2)
     m.fx("gasp", 9.0, .3, .5); m.fx("crowd", 10.45, .16, 2); m.done("jokeglasses", .5)
-ALL = [quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses]
+def mybigger(): # Mine's Bigger: one tiny stone, one eyebrow, and then everybody's tower at once
+    m = Film("mightychoir", 12.3, 3.5); m.fx("harp", .1, .14, 1.5)
+    for t in (1.56, 1.87): m.fx("step", t, .35)
+    m.fx("swipe", 1.98, .12); m.fx("tile", 2.2, .6); m.put(drip(), 2.88, .16); m.put(squeak(), 2.88, .05)
+    m.sing(3.5, (18.655, 27.6)); m.fx("boom", 3.5, .4, 1.4); m.fx("gallop", 3.9, .16, 2.6); m.fx("gasp", 6.72, .5, .6); m.fx("m-wreck", 8.3, .16, 1.4); m.fx("ooh", 8.6, .3); m.fx("fall", 9.3, .16, .5)
+    m.fx("m-vault", 9.98, .35, 1); m.fx("boom", 10.0, .4, 1.2); m.fx("boing", 10.6, .22, .5); m.done("mybigger", .6)
+ALL = [mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()
