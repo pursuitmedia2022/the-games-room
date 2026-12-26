@@ -78,8 +78,14 @@ export default async function play(root, game) {
     });
     stage.dataset.at = where; nameplates();
   }
-  /** Long names are squeezed until they fit their marble plate. */
-  function nameplates() { for (const { name } of spot.values()) { const w = name.offsetWidth, room = name.parentNode.clientWidth, k = Math.min(1, room / (w || 1)); name.style.transform = k < 1 ? `scale(${k.toFixed(3)}, ${Math.max(k, 0.84).toFixed(3)})` : ""; } }
+  /** A long name is squeezed until it fits its marble plate. One that would get too small to read loses its second half: Maximilian L */
+  function nameplates() {
+    for (const p of players) {
+      const { name } = spot.get(p.id), room = name.parentNode.clientWidth - 34, [first, ...rest] = p.name.trim().split(/\s+/); let k = 1;
+      for (const text of new Set([p.name, `${first} ${(rest[0] || "").slice(0, 1)}`.trim(), first])) { name.textContent = text; if (!name.offsetWidth || room <= 0) return; k = Math.min(1, room / name.offsetWidth); if (k > 0.7) break; }
+      name.style.transform = k < 1 ? `scale(${k.toFixed(3)}, ${Math.max(k, 0.84).toFixed(3)})` : "";
+    }
+  }
   document.fonts?.ready.then(nameplates);
   /** The columns: the tallest nearly reaches the top, and nobody ever disappears into the clouds. */
   function heights() {

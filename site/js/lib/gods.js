@@ -13,7 +13,7 @@ export const godEl = (g, cls = "") => h("span", { class: `sg-god ${cls}` }, h("i
 // The Classic Beast, seven necks and seven moods: [name, its head's left, top, right, bottom, where it turns x, y, its number x, y] in a picture 2048 wide and 1536 tall
 // (tools/gods-maths/beastcut.py prints all but the last two). Back heads come first.
 export const HEADS = [["smug", 290, 164, 726, 611, 509, 440, 628, 652], ["laugh", 1337, 126, 1800, 675, 1563, 430, 1424, 612], ["fury", 743, 7, 1289, 672, 1020, 305, 1026, 792], ["terror", 1, 530, 422, 1046, 185, 835, 352, 1140], ["hungry", 1648, 549, 2047, 1198, 1869, 843, 1722, 1160], ["sleepy", 443, 704, 852, 1264, 643, 911, 764, 1326], ["cross", 1151, 624, 1629, 1080, 1382, 920, 1372, 1196]];
-const ALL = ["sky", "zeus", ...Object.values(CAST), "cap", "shaft", "foot", "slab", "block", "hy-body", ...HEADS.map(([n]) => `hy-${n}`)];
+const ALL = ["laurel", "storm", "nameplate", "sky", "zeus", ...Object.values(CAST), "cap", "shaft", "foot", "slab", "block", "hy-body", ...HEADS.map(([n]) => `hy-${n}`)];
 let ready = null;
 /** Downloads every picture once. */
 export const godsReady = () => (ready ||= Promise.all(ALL.map((n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `${PIX}${n}.webp`; }))));
