@@ -32,7 +32,7 @@ async function solo(width = 1600, height = 900, whole = true) {
   await p.goto(`${base}/?nowelcome#/most-likely-to`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); if (whole) await shot(p, "lobby", 500); await p.locator(".lobby-start").click();
   await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 20_000 }); let pages = 0; const end = Date.now() + 90_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
-    const pick = p.locator(".dg-p:not(:disabled)"); if (await pick.count()) { await fits(p, w); await shot(p, `${w}-pick`, 150); await pick.nth(pages % 4).locator(".dg-name").click({ timeout: 900 }).catch(() => {}); }
+    const pick = p.locator(".dg-p:not(:disabled)"); if (await pick.count()) { await fits(p, w); await shot(p, `${w}-pick`, 150); await pick.nth(pages % 4).click({ timeout: 900 }).catch(() => {}); }
     if (await p.locator(".dg-acts .btn").count()) { await p.waitForTimeout(350); await fits(p, w); await shot(p, `${w}-${await p.locator(".dg-wall").count() ? "wall" : "page"}`, 700); if (!await p.locator(".dg-wall").count()) { pages++; if (!whole) break; } await next(p); }
     await p.waitForTimeout(40);
   }

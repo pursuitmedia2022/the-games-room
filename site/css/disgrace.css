@@ -42,15 +42,15 @@ body.ingame[data-felt="lk-likely"]:has(#dg) :is(.nr-line, .ladder, .grail-r) { d
 
 /* everyone on the belt, with their name printed on a strip on the brass edge */
 .dg-belt { inset: 0; pointer-events: none; }
-.dg-p { all: unset; position: absolute; top: 634px; width: 0; height: 0; } .dg-p > * { position: absolute; }
-.dg-chip { left: -46px; top: 0; width: 92px; height: 92px; filter: drop-shadow(0 7px 6px rgba(0,0,0,.65)); transition: transform .4s cubic-bezier(.3,1.5,.5,1), opacity .4s, filter .3s; } .dg-chip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dg-p { all: unset; position: absolute; top: 634px; width: var(--w); height: 158px; box-sizing: border-box; margin-left: calc(var(--w) / -2); } .dg-p > * { position: absolute; }
+.dg-chip { left: calc(50% - 46px); top: 0; width: 92px; height: 92px; filter: drop-shadow(0 7px 6px rgba(0,0,0,.65)); transition: transform .4s cubic-bezier(.3,1.5,.5,1), opacity .4s, filter .3s; } .dg-chip svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .rolling .dg-chip { animation: dg-ride .16s ease-in-out infinite alternate; } @keyframes dg-ride { to { transform: translateY(-4px); } }
-.dg-name { left: calc(var(--w) / -2); top: 120px; width: var(--w); height: 38px; box-sizing: border-box; display: flex; align-items: center; background: linear-gradient(100deg, #efe5cc, #f8f1df 40%, #eadfc4); color: var(--dg-ink); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
+.dg-name { left: 0; top: 120px; width: var(--w); height: 38px; box-sizing: border-box; display: flex; align-items: center; background: linear-gradient(100deg, #efe5cc, #f8f1df 40%, #eadfc4); color: var(--dg-ink); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
 .dg-name span { flex: 1; min-width: 0; padding: 0 8px; text-align: center; font: 700 20px/38px "PT Serif", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dg-name b { flex: none; min-width: 40px; padding: 0 9px; box-sizing: border-box; text-align: center; border-left: 2px dashed rgba(23,19,15,.45); color: var(--dg-red); font: 800 18px/38px "Open Sans", sans-serif; font-variant-numeric: tabular-nums; }
-.dg-p.news .dg-chip { transform: translateY(-60px) scale(.2); opacity: 0; } .dg-p.news .dg-name { background: var(--dg-red); color: #fff; } .dg-p.news .dg-name b { color: #fff; border-color: rgba(255,255,255,.55); } .dg-p.news .dg-up { left: 0; top: 60px; }
-.dg-in, .dg-up { left: 0; top: -8px; translate: -50% -50%; white-space: nowrap; font-style: normal; z-index: 2; }
+.dg-p.news .dg-chip { transform: translateY(-60px) scale(.2); opacity: 0; } .dg-p.news .dg-name { background: var(--dg-red); color: #fff; } .dg-p.news .dg-name b { color: #fff; border-color: rgba(255,255,255,.55); } .dg-p.news .dg-up { left: 50%; top: 60px; }
+.dg-in, .dg-up { left: 50%; top: -8px; translate: -50% -50%; white-space: nowrap; font-style: normal; z-index: 2; }
 .dg-in { top: 101px; padding: 0 9px 1px; background: var(--dg-paper); border: 3px solid var(--dg-red); border-radius: 5px; color: var(--dg-red); font-family: Anton, sans-serif; font-size: 16px; line-height: 1.2; text-transform: uppercase; rotate: -6deg; animation: dg-pop .3s cubic-bezier(.3,1.7,.5,1); } :is(.rolling, .out) .dg-in { display: none; }
-.dg-up { left: 50px; top: 4px; padding: 0 10px; border-radius: 99px; background: #ffd34d; color: #2a1503; font: 800 19px/29px "Open Sans", sans-serif; box-shadow: 0 3px 6px rgba(0,0,0,.5); animation: dg-pop .4s 1.2s cubic-bezier(.3,1.7,.5,1) both; }
+.dg-up { left: calc(50% + 50px); top: 4px; padding: 0 10px; border-radius: 99px; background: #ffd34d; color: #2a1503; font: 800 19px/29px "Open Sans", sans-serif; box-shadow: 0 3px 6px rgba(0,0,0,.5); animation: dg-pop .4s 1.2s cubic-bezier(.3,1.7,.5,1) both; }
 .dg-p:not(:disabled) { cursor: pointer; pointer-events: auto; } .dg-p:not(:disabled) > * { pointer-events: auto; } .dg-p:not(:disabled):is(:hover, :focus-visible) .dg-chip { transform: translateY(-12px) scale(1.16); filter: drop-shadow(0 0 14px #ffd36a) drop-shadow(0 0 4px #ffd36a); } .dg-p:not(:disabled):is(:hover, :focus-visible) .dg-name { background: #ffd34d; }
 
 /* the night's front pages */
