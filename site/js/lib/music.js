@@ -45,7 +45,7 @@ const TRACKS = {
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
   phantomsong: N("phantomsong", 47.35420, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Full House (Kevin 2026-12-25): the 1960s girl group song "One Number Away" is sung once on the start screen, then "Late Session" loops under the game
-  onenumberaway: N("onenumberaway", 25.16689, .26), fullhouse: N("latesession", 59.99537, .13),
+  onenumberaway: N("onenumberaway", 25.16689, .26), topofthespins: N("topofthespins", 26.8, .26), fullhouse: N("latesession", 59.99537, .13),
   // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
   upupup: N("upupup", 32.4359, .26), takeyourpick: N("backstagepass", 79.98893, .13),
   // Close Call: The Human Cannonballs (Kevin 2026-12-25): the waltz "Light the Fuse" is sung once on the start screen, then "Night on the Trapeze" loops under the game
@@ -87,7 +87,7 @@ const TRACKS = {
   // Doodle Duel, Before Words (Kevin 2026-12-26 picked "Ooga Ooga Draw"): sung on the start screen, then the cave tune loops under the game
   oogadraw: N("oogadraw", 29.65145, .26), firesidestomp: N("firesidestomp", 33.58159, .13),
   // Wordsmith (Kevin 2026-12-26): the girl group song "Spell It Out" is sung on the start screen, then "Triple Letter Lounge" loops under the game
-  spellitout: N("spellitout", 23.88091, .26), letterlounge: N("letterlounge", 36.92717, .13),
+  spellitout: N("spellitout", 23.88091, .26), spellwin: N("spellwin", 18.13306, .26), letterlounge: N("letterlounge", 36.92717, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
   fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)
   // Balls Deep, The Parents Are Away (Kevin 2026-12-26): the pop-punk song of that name is sung on the start screen, then "Act Normal" loops under the game

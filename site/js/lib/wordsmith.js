@@ -84,3 +84,12 @@ function wordThrough(b, i, step) {
   const cells = []; for (let j = s; j < N * N && same(j, i) && b[j]; j += step) cells.push(j);
   return { word: cells.map((c) => b[c]).join(""), cells };
 }
+
+/** What colour a tile is: the more it is worth, the bolder. The pictures are brand/wordsmith/film/tile-<colour>.webp. */
+export const skinOf = (l) => { const v = VAL[l] || 1; return v < 2 ? "cream" : v < 4 ? "blue" : v < 6 ? "olive" : "red"; };
+/** The letters of the winners' names, ready for tiles: capitals without accents. A very long name is cut to the first name, and a crowd of winners to their first letters. */
+export function spelling(names) {
+  const clean = (n) => String(n).normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/ +/g, " "), short = (n, most) => (n.length > most ? n.split(" ")[0].slice(0, most) : n);
+  let l = names.map(clean).filter(Boolean); if (!l.length) return "WINNER"; if (l.length === 1 && l[0] === "YOU") return "YOU WIN";
+  l = l.map((n) => short(n, 14)); const all = l.join("&"); return l.length > 1 && [...all].length > 18 ? l.map((n) => [...n][0]).join("&") : all;
+}

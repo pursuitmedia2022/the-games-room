@@ -4,7 +4,7 @@
 // TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/wordsmith/film.mjs).
 import { castOf } from "./film.js";
 import { camera, VIEWS } from "./wsview.js";
-import { VAL, BONUS, N } from "./wordsmith.js";
+import { VAL, N, skinOf } from "./wordsmith.js";
 
 export const W = 1600, H = 900, PICS = {};
 const DIR = "/brand/wordsmith/film/", FILES = ["stage", "dance", "table", "rack", "bag", "tumble", "tile-cream", "tile-blue", "tile-olive", "tile-red", "tile-gold"];
@@ -25,7 +25,7 @@ export const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9
 export const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 export const B = 60 / 125.5, beat = (n) => n * B - .01; // the song: 125.5 beats a minute
 const LIGHTS = ["255,212,94", "255,90,122", "90,208,255", "168,224,90"], PARTY = ["#ffd45e", "#ff5a7a", "#5ad0ff", "#a8e05a", "#ffffff"];
-export const skinOf = (l) => { const v = VAL[l] || 1; return v < 2 ? "cream" : v < 4 ? "blue" : v < 6 ? "olive" : "red"; };
+export const SHELF = 2.75;
 const INK = { cream: "#3b2430", blue: "#fff", olive: "#fff", red: "#fff", gold: "#5a3200" };
 
 /** What both films draw with. Places are given in squares: at(x, y, z), see lib/wsview.js. */
@@ -65,7 +65,17 @@ export function kit(X, stars) {
   function squares(T, much = .3) { const step = floor(T / B + .02), u = (T / B + .02) % 1; for (let i = 0; i < N * N; i++) { const v = noise(i * 13 + step * 71); if (v > much) continue; const x = i % N - 7, z = floor(i / N) - 7, q = [[-.47, -.47], [.47, -.47], [.47, .47], [-.47, .47]].map(([a, b]) => eyes.dance(x + a, 0, z + b)); X.fillStyle = `rgba(${LIGHTS[floor(v * 997) % 4]},${.92 - .5 * u})`; X.beginPath(); q.forEach(([a, b]) => X.lineTo(a, b)); X.fill(); } }
   const hop = (T, i = 0, much = 1) => abs(sin(PI * (T / B + i * .5))) * much; // up and down once a beat
   const sway = (T, i = 0) => sin(PI * (T / B + i));
-  return { eyes, at, look, shake, room, flat, flash, shadow, chip, tile, tumble, glow, beams, footlights, puff, confetti, rays, squares, hop, sway };
+  /** A tile that drops onto the shelf at the back of the stage, w squares wide. t: seconds since it landed, up: how far it has hopped. */
+  const hang = (l, x, w, t, { turn = 0, up = 0, ...o } = {}) => { if (t < -.24) return; const [a, b, k] = eyes.stage(x, SHELF + up + (t < 0 ? 9 * (1 - easeIn(1 + t / .24)) : 0), -3.6), wob = t > 0 ? exp(-t * 7) * cos(t * 24) : 0; tile(l, a, b, w * k, { turn, sx: 1 + wob * .12, sy: 1 - wob * .16, ...o }); puff(a, b, w * k, t, x * 9); };
+  const shelf = () => { const [x, y, k] = eyes.stage(0, SHELF, -3.6), w = 19.4 * k; X.drawImage(PICS.rack, x - w / 2, y - 12, w, w * PICS.rack.height / PICS.rack.width); };
+  const FLOOR = [[-4.6, 3.6], [0, 5], [4.6, 3.6], [-6.4, 0], [6.4, 0], [-3.6, -3.4], [3.6, -3.4], [0, 1]];
+  /** Everybody dancing on the board. who: which players. solo: somebody in the middle as well, [[player, x, z, height, what they stand on]]. */
+  function partners(T, who, solo) {
+    // the dancers change squares on every second beat
+    const s = T / (2 * B), n = floor(s), u = ease((s - n) / .45); const Q = eyes.dance, spot = (i, n) => { const a = n * .55, [x, z] = FLOOR[i]; return i === 7 && !solo ? [round(sin(n * 2.1) * 1.4), 1] : [clamp(round(x * cos(a) - z * sin(a) * 1.25), -6.5, 6.5), clamp(round(x * sin(a) * .75 + z * cos(a)) + 1, -4, 5.5)]; };
+    who.map((i, j) => { const a = spot(j, n), b = spot(j, n + 1); return [i, lerp(a[0], b[0], u), lerp(a[1], b[1], u), sin(u * PI) * 1.3 + hop(T, i, .3)]; }).concat(solo || []).sort((a, b) => a[2] - b[2]).forEach(([i, x, z, up, under]) => { const [a, b, k] = Q(x, 0, z), y = Q(x, up, z)[1]; under?.(a, b, k); shadow(a, b, 1.9 * k * .42 * (1 - min(.5, up * .3)), .45); chip(i, a, y, 1.9 * k, { turn: sway(T, i) * .16 + (i === n % 8 ? ease((s - n) / .8) * 2 * PI : 0) }); });
+  }
+  return { hang, shelf, partners, eyes, at, look, shake, room, flat, flash, shadow, chip, tile, tumble, glow, beams, footlights, puff, confetti, rays, squares, hop, sway };
 }
 
 /** The logo's gold SMITH, x, y = its middle. */
@@ -82,7 +92,7 @@ export const SPELL_FILM = { label: "Wordsmith intro film", song: "spellitout", l
 const DANCE = [["D", 7.16], ["A", 8.12], ["N", 9.08], ["C", 10.05], ["E", 11]], WORD = [["W", 14.82], ["O", 16.73], ["R", 18.64], ["D", 20.55]];
 
 export function spell(X, stars) {
-  const K = kit(X, stars), { eyes, at, look, shake, room, flash, shadow, chip, tile, tumble, beams, footlights, puff, confetti, rays, squares, hop, sway, glow } = K, all = [...stars.keys()], P = eyes.stage;
+  const K = kit(X, stars), { eyes, at, look, shake, room, flash, shadow, chip, tile, tumble, beams, footlights, puff, confetti, rays, squares, hop, sway, glow, hang, shelf, partners } = K, all = [...stars.keys()], P = eyes.stage;
   /** A chip on the stage: x, z in squares, up = how high it is. */
   const star = (i, x, z, d, up = 0, o) => { const [a, b, k] = P(x, 0, z), [c, e] = P(x, up, z); shadow(a, b, d * k * .42 * (1 - min(.6, up * .16))); chip(i, c, e, d * k, o); };
   /** A tile on the stage. t: seconds since it landed (or until it does, below 0). */
@@ -94,14 +104,12 @@ export function spell(X, stars) {
   const byDepth = (list) => all.slice().sort((a, b) => list[a][1] - list[b][1]);
 
   /* ---------- 0 to 5: "Spell it out, baby, spell it out!" ---------- */
-  const SHELF = 2.75, hang = (l, x, w, t, { turn, up }) => { if (t < -.24) return; const [a, b, k] = P(x, SHELF + up + (t < 0 ? 9 * (1 - easeIn(1 + t / .24)) : 0), -3.6), wob = t > 0 ? exp(-t * 7) * cos(t * 24) : 0; tile(l, a, b, w * k, { turn, sx: 1 + wob * .12, sy: 1 - wob * .16 }); puff(a, b, w * k, t, x * 9); };
   const LINE = [["SPELL", .5, 2.42], ["IT", .86, 2.74], ["OUT", 1.12, 3.1]], BREAK = 3.34;
   function opening(T) {
     const zoom = lerp(1.32, 1.04, easeOut(T / 1.4)) + ease((T - 3.4) / 1.6) * .1; look(800, lerp(500, 440, ease(T / 1.4)), zoom); for (const [, a] of LINE) shake(T - a, 12); room("stage"); beams(T, .32 * clamp(T / .4)); footlights(T);
-    const [rx, ry, rk] = P(0, SHELF, -3.6), rw = 19.4 * rk; X.fillStyle = "rgba(6,18,44,.35)"; X.fillRect(rx - rw / 2 + 20, ry + 34, rw, 26); 
     let x = -8.35; for (const [w, a, b] of LINE) { for (const l of w) { const j = T - b, n = round((x + 8.35) / 1.66), dance = T > BREAK ? hop(T, n, .5) : 0, off = easeIn((T - 4.62 - n * .025) / .42) * 13;
         hang(l, x, 1.62, T - a - (n % 5) * .035, { turn: ((n % 2) * 2 - 1) * .045 + (T > BREAK ? sway(T, n) * .1 : 0) + (j > 0 && j < .34 ? j / .34 * 2 * PI : 0), up: (j > 0 && j < .34 ? sin(j / .34 * PI) * 1.5 : 0) + dance + off }); x += 1.66; } x += .72; }
-    X.drawImage(PICS.rack, rx - rw / 2, ry - 12, rw, rw * PICS.rack.height / PICS.rack.width);
+    shelf();
     // the dancers come up with the lights, and step left and right together in the brass break
     const step = T > BREAK ? sin(PI / 2 * (T - BREAK) / B) * 1.1 : 0; for (const i of byDepth(ROWS)) { const [px, pz] = ROWS[i], come = spring((T - .05 - i * .04) / .45); star(i, px + step + (1 - come) * Math.sign(px) * 9, pz, 1.6, hop(T, 0, .42), { turn: sway(T, i % 2) * .12 }); }
   }
@@ -134,14 +142,11 @@ export function spell(X, stars) {
   }
 
   /* ---------- 11.5 to 14.6: everybody dances on the board ---------- */
-  const FLOOR = [[-4.6, 3.6], [0, 5], [4.6, 3.6], [-6.4, 0], [6.4, 0], [-3.6, -3.4], [3.6, -3.4], [0, 1]];
   const UP = [["SPELL", 11.5, 13.3], ["IT", 11.9, 13.5], ["OUT", 12.1, 13.75]];
   function floorshow(T) {
     const t = T - 11.45, Q = eyes.dance, turn = sin(t * 1.1) * .035; X.translate(W / 2, H / 2); X.rotate(turn); X.translate(-W / 2, -H / 2); look(800 + sin(t * 1.4) * 70, 470, lerp(1.2, 1.1, ease(t / 3))); shake(T - 11.5, 10); room("dance"); squares(T, .34); beams(T, .42, [[150, .42], [1450, -.42], [560, .1], [1040, -.1]]);
     let x = -7.6; for (const [w, a, b] of UP) { for (const l of w) { const n = round(x + 9), j = clamp((T - b) / .36), [px, py, k] = Q(x, 3.5 + hop(T, n, .5) + (1 - spring((T - a - n * .02) / .3)) * 6, -8.5); tile(l, px, py, 1.4 * k, { turn: sway(T, n) * .1 + ease(j) * 2 * PI }); x += 1.45; } x += .7; }
-    // the dancers change squares on every second beat
-    const s = T / (2 * B), n = floor(s), u = ease((s - n) / .45); const spot = (i, n) => { const a = n * .55, [x, z] = FLOOR[i]; return i === 7 ? [round(sin(n * 2.1) * 1.4), 1] : [clamp(round(x * cos(a) - z * sin(a) * 1.25), -6.5, 6.5), clamp(round(x * sin(a) * .75 + z * cos(a)) + 1, -4, 5.5)]; };
-    all.map((i) => { const a = spot(i, n), b = spot(i, n + 1); return [i, lerp(a[0], b[0], u), lerp(a[1], b[1], u), sin(u * PI) * 1.3 + hop(T, i, .3)]; }).sort((a, b) => a[2] - b[2]).forEach(([i, x, z, up]) => { const [a, b, k] = Q(x, 0, z), y = Q(x, up, z)[1]; shadow(a, b, 1.9 * k * .42 * (1 - min(.5, up * .3)), .45); chip(i, a, y, 1.9 * k, { turn: sway(T, i) * .16 + (i === n % 8 ? ease((s - n) / .8) * 2 * PI : 0) }); });
+    partners(T, all);
   }
 
   /* ---------- 14.6 to 24: "W! O! R! D! Spell it out!" ---------- */
