@@ -48,7 +48,8 @@ export function slopeStage(body, players, bar) {
 
   const api = {
     stage, sign, clock: (on) => clockEl.classList.toggle("on", on),
-    turn: (text) => { turn.textContent = text; },
+    /** The yellow marker over the sign: which question it is. "" takes it away. */
+    turn: (text) => { turn.textContent = text; turn.classList.toggle("on", !!text); },
     /** Everybody to the step they are on (p.step). A move of more than one step goes along the trail; going down, the chip tumbles. Resolves when they are there. */
     async place() {
       let longest = 0;

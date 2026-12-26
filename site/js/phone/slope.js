@@ -17,6 +17,10 @@ export function slope(m, ctx) {
     const eye = new MutationObserver(() => { if (!host.isConnected && off === quit) { off = null; quit(); } }); eye.observe(document.body, { childList: true, subtree: true });
     const quit = () => { eye.disconnect(); stop(); }; off = quit; return;
   }
+  if (m.step === "go") { // the rules are on the TV; anybody can start the climb
+    const go = h("button", { type: "button", class: "ub-go", onclick: () => { if (go.classList.contains("hit")) return; feel.thunk(); go.classList.add("hit"); answer("go"); } }, "Let’s go!");
+    const p = page("How to win", "It’s on the TV. Press when everybody’s ready."); p.append(go); ctx.screen(p); return;
+  }
   if (m.step === "pick") {
     feel.good(); let sent = false;
     ctx.screen(h("div", { class: "ub-pick" }, h("h1", {}, "You won!"), h("p", {}, "Who goes back two steps?"), m.list.map((p) => h("button", { type: "button", class: "ub-row", onclick: (e) => { if (sent) return; sent = true; feel.thunk(); e.currentTarget.classList.add("hit"); setTimeout(() => answer(p.id), 350); } },

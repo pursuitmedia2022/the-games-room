@@ -1,21 +1,16 @@
-// The two films of Mine's Bigger, both Kevin's own ideas (2026-12-26), set to "The Mighty Choir" with no spoken words.
-// "The Golden City", the intro: "introduce a shining giant city in the desert. A pharoah asking his most trusted advisors to build him the biggest to get his favour... Really make it a
-// special introduction". The advisors are whoever is playing. "The Chosen One", the winner's: "simply be the pharoah choosing one, and allowing a giant sphinx to be built (with the
-// players face)". lib/film.js plays them; tools/sounds/minesbigger.py makes the soundtracks, and the scenes land on their bars.
-// The pictures: tools/pyramid/filmart.py, the rest is drawn here. TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/pyramid/film.mjs).
+// The winner's film of Mine's Bigger, "The Chosen One" (Kevin 2026-12-26), set to "The Mighty Choir" with no spoken words: "simply be the pharoah choosing one, and allowing a giant sphinx
+// to be built (with the players face)". lib/film.js plays it; tools/sounds/minesbigger.py makes the soundtrack, and the scenes land on its bars. The intro is lib/dropfilm.js.
+// The pictures: tools/pyramid/filmart.py, the rest is drawn here. TO CHANGE IT: edit the scenes, then film the TVs' copy again (tools/pyramid/film.mjs ... win).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, LEN = 36.12, WINLEN = 23.79;
+const W = 1600, H = 900, WINLEN = 23.79;
 const FONT = '"Cinzel Decorative"', DIR = "/brand/pyramid/", PICS = {}; let loading = null;
 const pic = ([key, src]) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
-const STEPS = [0, 4, 8, 12, 16, 20, 24, 27, 30];
-const FILES = [...["desert", "city", "hall", "big", "sphinx"].map((n) => [n, `${DIR}film/${n}.webp`]), ["valley", DIR + "valley.webp"], ["ph", DIR + "pharaoh.webp"], ["phx", DIR + "pharaoh-cross.webp"], ["croc", DIR + "croc.webp"], ["cat", DIR + "cat.webp"], ["stone", DIR + "stone.webp"],
-  ...STEPS.map((n) => ["p" + n, `${DIR}full-${n}.webp`]), ["logo", "/brand/hubs/games/mines-bigger.webp"]];
+const FILES = [...["hall", "sphinx"].map((n) => [n, `${DIR}film/${n}.webp`]), ["valley", DIR + "valley.webp"], ["ph", DIR + "pharaoh.webp"], ["phx", DIR + "pharaoh-cross.webp"], ["croc", DIR + "croc.webp"], ["cat", DIR + "cat.webp"], ["stone", DIR + "stone.webp"],];
 /** Fetch everything the films need, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`900 60px ${FONT}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const CITY_FILM = { look: "sands", label: "Mine's Bigger intro film", song: "goldencity", length: LEN, video: DIR + "film/intro.mp4", busy: 29.5, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
 /** winner = a player. */
 export const chosenFilm = (winner) => ({ look: "sands", label: "The winner's film", song: "chosenone", length: WINLEN, video: DIR + "film/win.mp4", busy: 16.4, load,
   make: async (ctx, players) => win(ctx, await castOf(players), Math.max(0, players.indexOf(winner)), !winner.name || winner.name === "You" ? "You!" : `${winner.name}!`) });
@@ -29,10 +24,9 @@ const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 const canvas = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d")); return c; };
-const BEAT = 60 / 76, BAR = BEAT * 4, IN = 9.18; // 76 beats a minute; IN = the whole choir comes in (intro)
+const BEAT = 60 / 76, BAR = BEAT * 4, IN = 9.18; // 76 beats a minute; IN = the whole choir comes in
 const GOLD = "#ffd27a", INK = "#1a1033";
 
-export const intro = (X, stars) => film(X, stars);
 /** up = the winner's place in the cast, cheer = what lights up. */
 export const win = (X, stars, up, cheer) => film(X, stars, { up, cheer });
 
@@ -80,68 +74,9 @@ function film(X, stars, won) {
   const dune = (off, seed, y, light, dark, k = 1) => { const f = X.createLinearGradient(0, y - 60, 0, H + 40); f.addColorStop(0, light); f.addColorStop(1, dark); X.fillStyle = f; X.beginPath(); X.moveTo(-20, H + 60); for (let x = -20; x <= W + 20; x += 20) X.lineTo(x, crest(x + off, seed, y, k)); X.lineTo(W + 20, H + 60); X.fill(); X.strokeStyle = "rgba(255,226,160,.55)"; X.lineWidth = 4; X.beginPath(); for (let x = -20; x <= W + 20; x += 20) X.lineTo(x, crest(x + off, seed, y, k)); X.stroke();
     X.strokeStyle = "rgba(90,40,40,.12)"; X.lineWidth = 5; for (let r = 1; r < 6; r++) { X.beginPath(); for (let x = -20; x <= W + 20; x += 40) X.lineTo(x, crest(x + off + r * 60, seed, y, k) + r * 34 + sin(x * .02 + r) * 5); X.stroke(); } };
 
-  /* ================= THE GOLDEN CITY ================= */
-  function dawn(T) { // endless empty dunes, a very small caravan, and something shining behind the last one
-    const u = ease((T - 1) / 7), up = ease((T - 6.6) / 2.6), sx = 1060; X.save(); X.translate(W / 2, H * .6); X.scale(1 + up * .35, 1 + up * .35); X.translate(-W / 2, -H * .6 + up * -40);
-    heaven(T, u); rays(T, sx, 560, 900, u * .75); glow(sx, 570, lerp(200, 760, u), .25 + u * .8); if (up) { for (let i = 0; i < 9; i++) { const w = 60 + noise(i * 3) * 90, h = up * (60 + noise(i * 5) * 150), x = 820 + i * 62; X.fillStyle = "rgba(255,238,184,.75)"; X.beginPath(); if (i % 3 === 1) { X.moveTo(x - 9, 600); X.lineTo(x - 5, 580 - h); X.lineTo(x, 566 - h); X.lineTo(x + 5, 580 - h); X.lineTo(x + 9, 600); } else { X.moveTo(x - w, 620); X.lineTo(x, 610 - h * .9); X.lineTo(x + w, 620); } X.fill(); twinkle(T, x, 575 - h, 34, i); } }
-    const c = (a, b) => { const p = a.map((v, i) => floor(lerp(v, b[i], u))); return `rgb(${p})`; };
-    dune(T * 14, 1.2, 600, c([92, 52, 98], [246, 190, 112]), c([48, 26, 70], [186, 112, 70])); dune(T * 34, 4.1, 690, c([74, 40, 88], [232, 164, 90]), c([36, 20, 62], [150, 82, 58]));
-    all.forEach((i, k) => { const x = 150 + T * 86 - k * 82, y = crest(x + T * 34, 4.1, 690); if (x < -60) return; X.globalAlpha = .35; shadow(x, y + 4, 30); X.globalAlpha = 1; chip(i, x, y - 30 - abs(sin(T * 5 + k * .9)) * 9, 58, { turn: sin(T * 5 + k * .9) * .12 }); });
-    dune(T * 74, 2.6, 830, c([44, 24, 66], [196, 122, 72]), c([22, 12, 44], [96, 48, 44])); X.restore(); motes(T, 26);
-    say("Egypt", 800, 250, 190, T, 1.0, 5.6); say("quite a while ago", 800, 372, 62, T, 2.6, 5.6, { fill: "#ffe7b4" }); veil("#fff6d8", (T - 8.75) / .43);
-  }
-  const TIPS = [[215, 185], [655, 190], [1090, 95], [1445, 200], [170, 335], [640, 325], [1290, 330], [950, 445], [1210, 470], [350, 480]];
-  function reveal(T) { // and there it is
-    const t = T - IN, u = easeOut(t / 3.4); X.save(); camera(lerp(1000, 860, u), lerp(260, 420, u), lerp(1.55, 1.04, u)); place("desert"); rays(T, 1135, 105, 1150, .8); glow(1135, 105, 620 + sin(T * 3) * 30, .8); TIPS.forEach(([x, y], i) => twinkle(T, x, y, 46, i)); X.restore();
-    const low = easeIn(t / 2.6) * 420; X.save(); X.translate(0, low); dune(690 + t * 30, 2.6, 740, "#e2a35f", "#7a4430"); all.forEach((i, k) => { const x = 240 + k * 160, y = crest(x + 690 + t * 30, 2.6, 740); chip(i, x, y - 44 - hop(T, k) * 26, 104, { turn: twist(T, k) * .12 }); }); X.restore(); motes(T); veil("#fff6d8", 1 - t / .7);
-  }
-  const birds = (T) => { X.strokeStyle = "rgba(60,50,80,.7)"; X.lineWidth = 4; X.lineCap = "round"; for (let i = 0; i < 7; i++) { const x = (T * 130 + i * 74 - 500) % 2000, y = 190 + abs(i - 3) * 26 + sin(T * 2 + i) * 14, w = 16 + sin(T * 9 + i) * 8; X.beginPath(); X.moveTo(x - 17, y - w * .5); X.quadraticCurveTo(x - 6, y - w * .7, x, y); X.quadraticCurveTo(x + 6, y - w * .7, x + 17, y - w * .5); X.stroke(); } };
-  function flyover(T) { // over the waterfalls, up to the palace
-    const t = T - IN - BAR, u = ease(t / 3.3); X.save(); camera(lerp(460, 1010, u), lerp(640, 130, u), lerp(1.55, 2.3, easeIn(t / 3.2) * .75 + u * .25)); place("city"); [[330, 160], [560, 150], [895, 90], [1300, 170], [200, 340], [540, 345], [1190, 370], [860, 430]].forEach(([x, y], i) => twinkle(T, x, y, 40, i)); X.restore(); birds(T);
-    for (let i = 0; i < 7; i++) { const x = 1900 - ((noise(i * 3) * 2400 + t * (520 + noise(i) * 420)) % 2500), y = 120 + noise(i * 7) * 760, r = 190 + noise(i * 5) * 190; X.globalAlpha = .34; X.drawImage(mist, x - r * 1.6, y - r * .6, r * 3.2, r * 1.2); X.globalAlpha = 1; } rays(T, 1150, -40, 1200, .5); motes(T); veil("#fff6d8", max(1 - t / .25, (t - 2.85) / .3));
-  }
-  const mist = canvas(300, 140, (g) => { for (let i = 0; i < 16; i++) { const x = 50 + noise(i) * 200, y = 55 + noise(i * 3) * 34, r = 24 + noise(i * 5) * 28, f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, "rgba(255,255,255,.6)"); f.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = f; g.fillRect(0, 0, 300, 140); } });
-  /** Two golden doors, sliding open. */
-  const leaf = canvas(800, 900, (g) => { let f = g.createLinearGradient(0, 0, 800, 900); f.addColorStop(0, "#c98a2e"); f.addColorStop(.4, "#f6cf73"); f.addColorStop(.6, "#d79a3a"); f.addColorStop(1, "#7d4a14"); g.fillStyle = f; g.fillRect(0, 0, 800, 900); for (const [x, y, w, h] of [[50, 50, 700, 230], [50, 320, 700, 260], [50, 620, 700, 230]]) { g.fillStyle = "rgba(90,48,10,.55)"; g.fillRect(x, y, w, h); g.fillStyle = "#1f3f8f"; g.fillRect(x + 14, y + 14, w - 28, h - 28); g.strokeStyle = "#ffdf8c"; g.lineWidth = 6; g.strokeRect(x + 26, y + 26, w - 52, h - 52); g.drawImage(PICS.logo, 238, 594, 486, 66, x + 40, y + h / 2 - 42, w - 80, 84); } g.fillStyle = "rgba(50,20,0,.5)"; g.fillRect(790, 0, 10, 900); });
-  const doors = (u) => flat(() => { const x = easeIn(u) * 840; if (u >= 1) return; X.drawImage(leaf, -x, 0); X.save(); X.translate(W, 0); X.scale(-1, 1); X.drawImage(leaf, -x, 0); X.restore(); const w = x * 2; if (w > 0) { X.fillStyle = "rgba(255,244,200,.8)"; X.fillRect(800 - x - 6, 0, 6, H); X.fillRect(800 + x, 0, 6, H); } });
   const SEAT = [212, 262]; // on the throne, in the picture of the hall
   const throne = (T, key, d = 190, turn = 0) => face(key, SEAT[0], SEAT[1] + sin(T * 1.6) * 3, d, { turn });
-  const HUSH = IN + 2 * BAR, BOAST = HUSH + 2 * BAR; // the doors open; the drums come back
-  function court(T) { // his most trusted advisors
-    const t = T - HUSH, near = ease((T - HUSH - 2.0) / 1.1), swell = clamp((T - BOAST + 1.9) / 1.9); X.save(); camera(lerp(800, 330, near), lerp(450, 330, near), lerp(lerp(1.16, 1.04, easeOut(t / 1.6)), 1.75, near)); place("hall"); beam(120, -40, SEAT[0], 420, 420, .5); throne(T, "ph", 190, sin(T * 1.2) * .04);
-    const bow = clamp((t - 1.05) / .3) * clamp((2.1 - t) / .3); all.forEach((i, k) => { const x = 480 + k * 134, y = 790 + (k % 2) * 16; shadow(x, y + 58, 48); chip(i, x, y + bow * 16, 112, { turn: bow * (k < 4 ? -.42 : -.36), sy: 1 - bow * .1 }); }); X.restore(); motes(T);
-    if (near > .3) flat(() => { const a = clamp((near - .3) / .5), n = T < 19.75 ? 0 : 1, s = spring((T - (n ? 19.75 : 17.9)) / .45), w = (n ? 660 : 290) * s; X.globalAlpha = a; rays(T, 1120, 380, 520 + swell * 240, .8 * a); glow(1120, 380, 420 + swell * 200, .5 * a); X.globalAlpha = a; stands("big", 1120, 380 + (n ? 270 : 120) + sin(T * 2) * 8, max(1, w)); twinkle(T, 1120, 380 - (n ? 300 : 130), 90, 1); });
-    say("Build me a pyramid.", 900, 760, 96, T, 17.75, 19.65); say("The biggest", 860, 715, 130, T, 19.8, BOAST); say("wins my favour.", 860, 815, 84, T, 20.45, BOAST); doors((t - .12) / .95); veil("#fff6d8", 1 - t / .2);
-  }
-  function boast(T) { // everybody at once
-    const t = T - BOAST, n = min(3, floor(t / BEAT)), s = t - n * BEAT; shake(s, 12, .3); X.save(); camera(1120, 520, 1.32 + t * .02); place("hall"); X.restore(); veil("#0b0620", .28); rays(T, 200 + n * 400, 330, 640, .5);
-    for (let q = 0; q <= n; q++) { const i = q % stars.length, u = spring((t - q * BEAT) / .35), x = 200 + q * 400, w = 150 + q * 95; stands("big", x, lerp(760, 610, u) + sin(T * 3 + q) * 6, w * u); twinkle(T, x, 610 - w * .9, 60, q); }
-    [0, 1, 2, 3].forEach((q) => { const i = q % stars.length, x = 200 + q * 400, on = q === n; shadow(x, 838, 82); chip(i, x, 730 - (on ? hop(T) * 34 : q > n ? 0 : hop(T, q) * 10), on ? 196 : 168, { turn: on ? sin(T * 22) * .06 : q > n ? -.08 : .1 }); });
-    say(["Mine’s big!", "Mine’s bigger!", "Mine’s BIGGER!", "No, mine is!"][n], [430, 640, 960, 1010][n], 120 + (n % 2) * 26, [100, 112, 128, 146][n], T, BOAST + n * BEAT, BOAST + (n + 1) * BEAT + (n === 3 ? 0 : .02), { turn: n % 2 ? .03 : -.03 });
-  }
-  const RUSH = BOAST + BAR, BUILD = RUSH + BAR, LAST = BUILD + BAR;
-  function rush(T) { // out of the doors, all of them, all at once
-    const t = T - RUSH; shake(t, 14, .4); X.save(); X.translate(sin(T * 31) * 4, cos(T * 27) * 5); camera(800, 520, 1.04); place("hall"); throne(T, "phx", 200 + hop(T) * 16, sin(T * 26) * .06); X.restore();
-    all.forEach((i, k) => { const d = 150 + (k % 3) * 24, x = -140 - (k * 7 % 8) * 120 + t * (900 + (k % 3) * 60) + (t < .5 ? 330 : 330), y = 640 + (k % 3) * 80 - abs(sin(T * 11 + k)) * 56; for (let q = 0; q < 4; q++) puff(x - 90 - q * 52, 730 + (k % 3) * 78, 52 - q * 7 + noise(q + k + floor(T * 12)) * 16, .75 - q * .16); shadow(x, 722 + (k % 3) * 84, d * .4); if (k % 3 === 0) stands("stone", x + 4, y - d * .74, 84, { turn: sin(T * 11 + k) * .2 }); chip(i, x, y, d, { turn: .2 + sin(T * 11 + k) * .16 }); });
-    const cx = -1500 + t * 1010; for (let q = 0; q < 5; q++) puff(cx - 120 - q * 60, 800, 76 - q * 9, .8 - q * .14); shadow(cx, 838, 110); face("croc", cx, 720 - abs(sin(T * 9)) * 50, 270, { turn: .16 + sin(T * 9) * .12 }); say("Hurry up!", 960, 150, 170, T, RUSH + .1, RUSH + 1.7, { turn: -.03 }); say("Snap! Snap!", 1040, 170, 130, T, RUSH + 1.85, BUILD, { turn: .04 }); veil("#fff6d8", 1 - t / .15);
-  }
-  const PLOTS = [...[632, 886, 1137, 1390].map((x) => [x, 442, 186]), ...[588, 888, 1188, 1474].map((x) => [x, 612, 250])]; // the sites in the game (lib/pyramidstage.js), and how wide a picture is on each
-  const SIZE = (k) => 1 - ((k * 5) % 8) * .055; // nobody's is quite the same
   const valley = (T, zoom, x = 995, y = 440) => { X.save(); X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); X.drawImage(PICS.valley, -320, -200, 2240, 1300); };
-  function sites(T, u, stones = true) { // u = how far they have got, 0 to 1
-    PLOTS.forEach(([x, y, w], k) => { const p = clamp(u * 1.12 - ((k * 3) % 8) * .014) * (STEPS.length - 1), n = floor(p), f = p - n, h = w * 500 / 520, q = SIZE(k) * w / 520; glow(x, y - 30, w * .8, .3 + .1 * sin(T * 6 + k)); const land = f < .3 && n > 0 ? (1 - f / .3) * .06 : 0; at(x, y, () => X.drawImage(PICS["p" + STEPS[n]], -260 * q, -440 * q, 520 * q, 500 * q), { sx: 1 + land, sy: 1 - land }); if (n === STEPS.length - 1) twinkle(T, x, y - h * .8 * SIZE(k), 60, k);
-      if (stones && n < STEPS.length - 1) for (let j = 0; j < 3; j++) { const v = (T * 2.2 + j / 3 + noise(k * 3 + j)) % 1, side = j % 2 ? 1 : -1, sx = x + side * w * .8 * (1 - v), sy = y - (n + 1) * h * .085 - sin(v * PI) * w * .5; X.globalAlpha = min(1, (1 - v) * 6); stands("stone", sx, sy, w * .17, { turn: v * 5 * side }); X.globalAlpha = 1; }
-      if (land) poof(x, y - 6, f / .3 * .9 + .05, w * .7, k + n, 5); if (stones && all[k] != null) chip(all[k], x - w * .43, y - w * .02 - hop(T, k) * w * .14, w * .36, { turn: twist(T, k) * .2 }); });
-  }
-  function build(T) { // a thousand torches, and stones flying everywhere
-    const t = T - BUILD, u = t / BAR; valley(T, lerp(1.9, 1.4, easeOut(t / 2.6)), 995, lerp(510, 440, ease(t / 2))); sites(T, .04 + u * 1.12); X.restore(); say("Mine’s bigger!", [520, 1080, 520, 1080][floor(t / BEAT) % 4], 120, 92, T, BUILD + floor(t / BEAT) * BEAT, BUILD + (floor(t / BEAT) + 1) * BEAT, { turn: floor(t / BEAT) % 2 ? .04 : -.04 }); veil("#fff6d8", 1 - t / .2);
-  }
-  function title(T) { // up out of the sand, with the sun behind it
-    const t = T - LAST, u = spring(t / .55), GAG = 34.35; shake(t - .12, 34, .8); valley(T, 1.4); sites(T, 1, false); X.restore(); veil("#0b0a2c", .5 * clamp(t / .3)); rays(T, 800, 330, 1250, clamp(t / .4)); glow(800, 330, 760, .65);
-    const w = lerp(900, 730, ease((T - GAG + .1) / .3)), h = w * 664 / 969; at(800, lerp(1300, 62 + h, u), () => X.drawImage(PICS.logo, -w / 2, -h, w, h)); if (T < GAG) { twinkle(T, 905, 120, 90, 2); twinkle(T, 560, 420, 70, 4); twinkle(T, 1090, 520, 70, 6); } for (let i = 0; i < 16; i++) poof(120 + i * 92, 850, (t - .05 - noise(i) * .15) / 1.5, 300, i * 5, 6);
-    const half = Math.ceil(stars.length / 2), y = 800; row(T, all.slice(0, half), y, 122, { from: LAST + .75, x0: 10, x1: 640 }); row(T, all.slice(half), y, 122, { from: LAST + .75, x0: 960, x1: 1590 });
-    if (T > GAG) { const v = spring((T - GAG) / .3), d = 250; shadow(800, 884, 110); face("ph", 800, lerp(1100, 762, v), d, { turn: sin(T * 14) * .03 }); say("Well? Get building!", 800, 590, 92, T, GAG + .12, LEN + 1); } veil("#fff6d8", 1 - t / .35);
-  }
 
   /* ================= THE CHOSEN ONE ================= */
   const PICK = 2 * BAR, RAISE = PICK + BAR, RISEN = RAISE + 2 * BAR, PARTY = RISEN + BAR;
@@ -181,9 +116,8 @@ function film(X, stars, won) {
     const u = spring((t - .1) / .35), cross = T > END; if (t > .1) { face(cross ? "phx" : "ph", 130, lerp(1050, 760, u) - hop(T) * 14, 230, { turn: cross ? sin(T * 24) * .05 : .06 }); face("croc", 1475, lerp(1050, 770, u) - hop(T, 1) * 14, 200, { turn: -.08 }); } gold(T, 60, PARTY - 1); say("Pharaoh’s favourite!", 800, 96, 120, T, PARTY + .1, END); say("Should have been MY face!", 800, 96, 96, T, END + .1, WINLEN + 1);
   }
 
-  const SCENES = won ? [[0, choose], [PICK, chosen], [RAISE, raise], [RISEN, risen], [PARTY, favourite]]
-    : [[0, dawn], [IN, reveal], [IN + BAR, flyover], [HUSH, court], [BOAST, boast], [RUSH, rush], [BUILD, build], [LAST, title]];
-  const len = won ? WINLEN : LEN;
+  const SCENES = [[0, choose], [PICK, chosen], [RAISE, raise], [RISEN, risen], [PARTY, favourite]];
+  const len = WINLEN;
   return (T) => {
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; X.fillStyle = "#d99a55"; X.fillRect(0, 0, W, H);
     const [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.save(); scene(T); X.restore(); X.globalAlpha = 1;
