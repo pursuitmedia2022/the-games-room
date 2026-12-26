@@ -23,6 +23,7 @@ def letters(f, txt, cap, cx, base, track=0.0, width=None, up="H"):
         x, out = 0, []
         for ch in txt:
             g = gs[cm[ord(ch)]]; bp = BoundsPen(gs); g.draw(bp)
+            if not bp.bounds: x += g.width*s + track*cap; continue  # a space
             out.append((ch, g, x, x + bp.bounds[0]*s, x + bp.bounds[2]*s)); x += g.width*s + track*cap
         return out
     r = run(s)

@@ -9,18 +9,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "logos"))
 import generate as L
 from generate import text, lin, glow, shadow, svg, star, fmt, GOLD, measure
 
-L.FONTS["lime"] = L.F("limelight", "limelight-latin-400-normal.woff")
-L.FONTS["mono"] = L.F("monoton", "monoton-latin-400-normal.woff")
-L.FONTS["tail"] = L.F("yellowtail", "yellowtail-latin-400-normal.woff")
-L.FONTS["cinzel"] = L.F("cinzel", "cinzel-latin-700-normal.woff")
-L.FONTS["bodoni"] = L.F("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
-L.FONTS["italiana"] = L.F("italiana", "italiana-latin-400-normal.woff")
-L.FONTS["marcellus"] = L.F("marcellus", "marcellus-latin-400-normal.woff")
-L.FONTS["jos7"] = L.F("josefin-sans", "josefin-sans-latin-700-normal.woff")
-L.FONTS["mont9"] = L.F("montserrat", "montserrat-latin-900-normal.woff")
-L.FONTS["mont8"] = L.F("montserrat", "montserrat-latin-800-normal.woff")
+L.FILES["lime"] = ("limelight", "limelight-latin-400-normal.woff")
+L.FILES["mono"] = ("monoton", "monoton-latin-400-normal.woff")
+L.FILES["tail"] = ("yellowtail", "yellowtail-latin-400-normal.woff")
+L.FILES["cinzel"] = ("cinzel", "cinzel-latin-700-normal.woff")
+L.FILES["bodoni"] = ("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
+L.FILES["italiana"] = ("italiana", "italiana-latin-400-normal.woff")
+L.FILES["marcellus"] = ("marcellus", "marcellus-latin-400-normal.woff")
+L.FILES["jos7"] = ("josefin-sans", "josefin-sans-latin-700-normal.woff")
+L.FILES["mont9"] = ("montserrat", "montserrat-latin-900-normal.woff")
+L.FILES["mont8"] = ("montserrat", "montserrat-latin-800-normal.woff")
 
-L.FONTS["zilla7"] = L.F("zilla-slab", "zilla-slab-latin-700-normal.woff")
+L.FILES["zilla7"] = ("zilla-slab", "zilla-slab-latin-700-normal.woff")
 
 HUBS = {}
 def hub(fn): HUBS[fn.__name__.replace("_", "-")] = fn; return fn
@@ -102,7 +102,7 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
     return svg(title, defs, css, body)
 
 # Live since 2026-12-08 (Kevin picked font 1 + colour "Ultraviolet" from tools/hubs/party_fonts.py).
-L.FONTS["pmarker"] = L.F("permanent-marker", "permanent-marker-latin-400-normal.woff")
+L.FILES["pmarker"] = ("permanent-marker", "permanent-marker-latin-400-normal.woff")
 def party_games():  # retired 2026-12-23, see trivia_games()
     lo, hi = _bounds("unb9", "PARTY", 116, 0, 196, .02)
     return party_logo("pmarker", 150, .02, maxw=480, tilt=-4, mid=(lo + hi) / 2 - 8,
@@ -154,7 +154,7 @@ def board_games():
     return svg("Board Games", defs, css, body)
 
 @hub
-def card_games(): return casino_games(word="CARD", title="Card Games", size=126)  # the Casino logo, new word
+def card_games(): return casino_games(word="CARD &", word2="CASINO", title="Card &amp; Casino", size=118)  # the Casino bulbs, renamed by Kevin 2026-12-26 (new logo to be picked, see card-logo/)
 
 @hub
 def trivia_games():  # Kevin 2026-12-26: two overlapping chat boxes with confetti raining down ("Confetti Rain")
@@ -260,8 +260,8 @@ def casino_games_sign():
 
 # 4b. Casino Games, neon marquee (Kevin 2026-12-05, after the welcome sign took the diamond look): CASINO in red neon
 # inside a teal box and a purple frame, red bulb rows either side, twinkling yellow and red neon stars, GAMES below.
-L.FONTS["mont4"] = L.F("montserrat", "montserrat-latin-400-normal.woff")
-L.FONTS["mont6"] = L.F("montserrat", "montserrat-latin-600-normal.woff")
+L.FILES["mont4"] = ("montserrat", "montserrat-latin-400-normal.woff")
+L.FILES["mont6"] = ("montserrat", "montserrat-latin-600-normal.woff")
 def casino_games_neon():
     g = "cn"
     d1, w1, _ = text("mont4", "CASINO", 82, 320, 212, track=.04, anchor="middle", maxw=330)
@@ -314,14 +314,14 @@ def casino_games_neon():
 
 # 4c. Casino Games, marquee bulbs (Kevin 2026-12-05): CASINO spelled in gold lightbulbs that twinkle, "Games" in a
 # gold script swung across the bottom of it. Neon box version: casino_games_neon().
-L.FONTS["vibes"] = L.F("great-vibes", "great-vibes-latin-400-normal.woff")
-L.FONTS["allura"] = L.F("allura", "allura-latin-400-normal.woff")
-L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
-def casino_games(script=None, word="CASINO", title="Casino Games", size=150):
+L.FILES["vibes"] = ("great-vibes", "great-vibes-latin-400-normal.woff")
+L.FILES["allura"] = ("allura", "allura-latin-400-normal.woff")
+L.FILES["paris"] = ("parisienne", "parisienne-latin-400-normal.woff")
+def casino_games(script=None, word="CASINO", title="Casino Games", size=150, word2="GAMES"):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
     d1, w1, fs = text("mont9", word, size, 320, 218, track=.02, anchor="middle", maxw=560)
-    d2, w2, _ = text("mont9", "GAMES", fs, 320, 322, track=.02, anchor="middle")
+    d2, w2, _ = text("mont9", word2, fs, 320, 322, track=.02, anchor="middle", maxw=560)
     step = 11.5
     def bulbs(id_, r, cells):
         # checkerboard of bulbs: set A and set B flash in turn like marquee lights
