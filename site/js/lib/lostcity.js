@@ -7,8 +7,9 @@ import { LADDERS, SNAKES, RED, DOORS, FIRES } from "../data/lostcity.js";
 
 const DIR = "/brand/double-bill/board/", W = 2240, H = 1300, BX = 320, BY = 200, got = new Map();
 const TV = document.documentElement.classList.contains("tv");
-export const pic = (n) => { if (!got.has(n)) { const i = new Image(); i.src = `${DIR}${n}.webp`; got.set(n, i); } return got.get(n); };
-const ready = (n) => pic(n).decode().catch(() => {});
+export const pic = (n) => { if (!got.has(n)) { const i = new Image(), src = `${DIR}${n}.webp`; let tries = 0; i.addEventListener("error", () => { if (tries++ < 5) setTimeout(() => { i.src = `${src}?again=${tries}`; }, 500 * tries); }); i.src = src; got.set(n, i); } return got.get(n); };
+const there = (i) => i.complete && i.naturalWidth > 8; // a TV empties pictures down to one dot when you leave the game (lib/tidy.js)
+const ready = (n) => new Promise((ok) => { const i = pic(n); if (there(i)) return i.decode().then(ok, ok); i.addEventListener("load", () => i.decode().then(ok, ok), { once: true }); });
 export const jungleReady = () => Promise.all(["plate", "map", "doors", ...Object.keys(LADDERS), ...Object.keys(SNAKES)].map(ready));
 const boxOf = (k) => (LADDERS[k] || SNAKES[k] || DOORS).box;
 
@@ -38,7 +39,7 @@ void main(){
 
 /** holder: where the picture goes. on: the ladders and snakes to start with. */
 export function lostCity(holder, on) {
-  const plate = pic("plate"), scale = plate.naturalWidth / W || 1, set = new Set(on), mapPic = pic("map");
+  const plate = pic("plate"), set = new Set(on), mapPic = pic("map"); let scale = there(plate) ? plate.naturalWidth / W : 1;
   const board = document.createElement("canvas"); board.width = Math.round(W * scale); board.height = Math.round(H * scale); const X = board.getContext("2d");
   const mask = document.createElement("canvas"); mask.width = mapPic.naturalWidth || 1120; mask.height = mapPic.naturalHeight || 650; const M = mask.getContext("2d"), ms = mask.width / W;
   const view = document.createElement("canvas"); view.className = "jb-view"; view.setAttribute("aria-hidden", "true"); holder.append(view);
@@ -63,10 +64,13 @@ export function lostCity(holder, on) {
     stale = stale || !box ? [0, 0, board.width, board.height] : r;
   }
   function remap() {
-    M.setTransform(1, 0, 0, 1, 0, 0); M.globalCompositeOperation = "copy"; M.drawImage(mapPic, 0, 0, mask.width, mask.height); M.globalCompositeOperation = "lighter"; M.setTransform(ms, 0, 0, ms, 0, 0);
+    M.setTransform(1, 0, 0, 1, 0, 0); M.globalCompositeOperation = "copy"; if (mapPic.naturalWidth) M.drawImage(mapPic, 0, 0, mask.width, mask.height); M.globalCompositeOperation = "lighter"; M.setTransform(ms, 0, 0, ms, 0, 0);
     for (const [k, s] of [["", RED], ...Object.entries(SNAKES)]) if (!k || set.has(k)) for (const w of [84, 66, 50, 36]) { M.strokeStyle = "rgb(0,0,56)"; strokeOf(M, s.path, .1, .97, w); }
     M.globalCompositeOperation = "source-over"; staleMap = true;
   }
+  // a picture that turns up late goes in as soon as it is there; until then the plain backdrop shows, never a black jungle
+  const late = () => { if (dead) return; if (there(plate)) { const to = plate.naturalWidth / W; if (to !== scale) { scale = to; board.width = Math.round(W * scale); board.height = Math.round(H * scale); if (G) G.full = false; } view.style.visibility = ""; } redraw(); remap(); };
+  if (!there(plate)) view.style.visibility = "hidden"; for (const n of ["plate", "map", "doors", ...Object.keys(LADDERS), ...Object.keys(SNAKES)]) if (!there(pic(n))) pic(n).addEventListener("load", late, { once: true });
   // ---------- the shader
   let G = null, U = {};
   function start() {
