@@ -30,8 +30,9 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const beat = (T) => (T - IN) / B;
 const LIGHTS = ["120,255,90", "255,90,190", "70,210,255", "255,200,70"]; // the disco lights, one after another
 
-/** stars = eight chips (the players first). hero = the one who makes the wrong calls. */
-export function director(X, stars, hero) {
+/** stars = eight chips (the players first). hero = the one who makes the wrong calls.
+ *  win: the winner's film (lib/tmwin.js) is given the laboratory, the gunge and the dances, and returns its own draw(T). */
+export function director(X, stars, hero, win = null) {
   const q = X.canvas.width / W, rest = [...stars.keys()].filter((i) => i !== hero);
   const line = [...rest.slice(0, 3), hero, ...rest.slice(3)]; // left to right, with the hero in the middle
   const put = (img, ...a) => X.drawImage(img, ...a);
@@ -242,6 +243,7 @@ export function director(X, stars, hero) {
     if (T < title) GUNGE(T, END, { y: 410 }); else word("Lie Detector", 800, 440, 176, T, title, { slam: 1.4, wide: 1120 }); X.restore(); flash(t, .3, "200,255,150");
   }
 
+  if (win) return win({ X, q, stars, PICS, camera, shake, flash, dim, word, chip, prof, shade, MOVES, dancer, wall, wipe, splat, blobs, hat, pipe, pulse, lab, onScreen, print, disco, needle, GUNGE });
   const CUTS = [[0, start], [6.2, claim], [7.88, needle], [at(16), flow], [at(24), tanks], [at(29.5), chorus], [at(35), down], [21.4, wearing], [at(43), slide], [at(47), dance], [at(53.5), finale], [END, under]];
   const WIPES = [at(35), at(43), at(53.5)];
   return (T) => {

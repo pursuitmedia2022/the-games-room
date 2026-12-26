@@ -20,6 +20,7 @@ import { boxes, phantom, operaReady, operaSfx as sfx, says } from "../lib/phanto
 import { themeSong, musicStart } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { OPERA_FILM } from "../lib/opfilm.js";
+import { swingFilm } from "../lib/opwin.js";
 
 const MS = 20_000, SOLO_MS = 25_000, CLUE_MS = 8_000, HAUNT_MS = 12_000, CANDLES = 3, PER_ACT = 5, LAST_ONE = 200;
 const ACTS = [["One", "Music Trivia"], ["Two", "Name the Decade"], ["Three", "Who’s That?"]];
@@ -212,6 +213,7 @@ export default async function play(root, game) {
   show("bow", kick(solo ? (won ? `${COUNT[me.candles]} ${me.candles === 1 ? "candle" : "candles"} still burning` : `Act ${ACTS[act][0]}, question ${no}`) : over === "last" ? "The last candle burning" : "The final curtain"), big(solo ? (won ? "Take a bow!" : "The Phantom wins") : `${called(best)} ${best.length > 1 ? "take" : "takes"} the bow!`));
   players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", solo, score: p.score, who: called(best) }));
   await hold(5600, true); if (!life.alive) return;
+  if (won) { if (party.room) phoneWait("Eyes on the TV! Somebody’s on the chandelier."); await playFilm(swingFilm(best), players); if (!life.alive) return; } // not when the Phantom gets everybody
   ph.stop(); window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [won ? `You got through all three acts with ${lit(me.candles)} still burning.` : `The Phantom got your last candle in act ${ACTS[act][0].toLowerCase()}.`] : [over === "last" ? `${called(best)} had the last candle burning.` : `${called(best)} made it to the final curtain.`],

@@ -16,6 +16,7 @@ import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { playFilm } from "../../lib/film.js";
 import { THRONE_FILM } from "../../lib/thronefilm.js";
+import { partyFilm } from "../../lib/orwinfilm.js";
 import { throneStage, courtier, pic } from "../../lib/thronestage.js";
 import { chooser, movePad } from "../../lib/thronepad.js";
 import { COURTIERS, WHO, spareWho } from "../../data/courtiers.js";
@@ -185,6 +186,11 @@ export default async function play(root, game) {
   await hold(3600); if (!life.alive) return;
   const lose = pickOne(seats.map((_, s) => s).filter((s) => s !== champ)); k.mood("calm");
   await say(champ, "champ", ""); await say(lose, "beaten", name(champ)); if (!life.alive) return;
+  // the winner's film, when it is a person who rules
+  if (!seats[champ].p.cpu) {
+    phoneWait("Eyes on the TV. Can you hear music under the floor?"); const taken = seats.filter((x) => !x.p.cpu).map((x) => x.who);
+    await playFilm(partyFilm(seats[champ].p, humans.filter((p) => p !== seats[champ].p), COURTIERS.map((c) => c.id).filter((id) => !taken.includes(id))), humans); if (!life.alive) return;
+  }
   end(); R.el.remove(); document.body.dataset.felt = "slate";
   finish(ui.body, game, humans, {
     end: { winners: humans.filter((p) => p === seats[champ].p) },

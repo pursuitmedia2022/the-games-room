@@ -15,6 +15,7 @@ import { TARGETS, SHOTS, land } from "../lib/cannonrules.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { STAR_FILM } from "../lib/ccfilm.js";
+import { lightsFilm } from "../lib/ccwin.js";
 import { circusReady, cannonEl, targetEl, picture, puffs, spread, cannonSfx as sfx } from "../lib/cannon.js";
 
 const MS = 30_000, SOLO_MS = 45_000;
@@ -260,6 +261,8 @@ export default async function play(root, game) {
     sfx("win"); [0, 500, 1000].forEach((ms) => setTimeout(() => stage.isConnected && fx.splash(800, 470, true), ms));
     show("title final", kick(`${top.toLocaleString()} points${best.length > 1 ? " each" : ""}`), big(best.length > 1 ? `${names(best.map((p) => p.name))}!` : `${best[0].name} wins!`));
     await hold(4600, true); if (!life.alive) return;
+    if (party.room) phoneWait("Eyes on the TV! Here come the fireworks.");
+    await playFilm(lightsFilm(best), players); if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
   const s = me.splashes;

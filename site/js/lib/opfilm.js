@@ -54,7 +54,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 const soft = (stops) => { const [c, g] = sheet(128, 128), r = g.createRadialGradient(64, 64, 2, 64, 64, 64); stops.forEach(([p, k]) => r.addColorStop(p, k)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; };
 
-export function director(X, stars, real = 8) {
+/** win: the winner's film (lib/opwin.js) is given the opera house, the Phantom and the rest, and returns its own draw(T). */
+export function director(X, stars, real = 8, win = null) {
   // who loses all three candles, who gets the boo, and who takes the bow: with one or two playing, the one who gets the boo still wins
   const HERO = real > 1 ? 0 : 1, FRIEND = 1 - HERO, WINNER = real > 2 ? 2 : FRIEND, N = stars.length;
   const warm = soft([[0, "rgba(255,214,140,.95)"], [.25, "rgba(255,170,70,.45)"], [1, "rgba(255,120,30,0)"]]), cold = soft([[0, "rgba(190,230,255,.8)"], [.4, "rgba(120,180,255,.35)"], [1, "rgba(90,140,255,0)"]]), mist = soft([[0, "rgba(190,215,235,.5)"], [1, "rgba(160,190,220,0)"]]);
@@ -263,6 +264,7 @@ export function director(X, stars, real = 8) {
     } }); X.restore(); dim(end, "58,8,24");
   }
 
+  if (win) return win({ X, stars, PICS, warm, mouth, hop, sway, camera, shake, lightUp, dim, chip, phantom, shade, flame, title, surtitles, stage, spot, fog });
   const SCENES = [[0, overture], [7.5, lair], [11.6, arrive], [17.86, candles], [34.1, creep], [37.6, dance], [41.3, bow], [43.7, finale]];
   return (T) => { X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; X.fillStyle = "#3a0a18"; X.fillRect(0, 0, W, H); SCENES.findLast(([from]) => T >= from)[1](Math.max(0, T)); surtitles(T); };
 }
