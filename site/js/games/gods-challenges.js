@@ -34,7 +34,7 @@ export async function challenges(G) {
   const did = (p, ok, t, text, by) => tell(p, { step: "did", ok, big: t, text, by });
 
   /** Points for everybody who was right, and a bit extra for the first of them. order: who answered when. */
-  const pay = (res, order) => { const first = !solo && order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.ok); res.forEach((r) => { r.by = r.ok ? PTS + (r === first ? FIRST : 0) : 0; r.extra = r === first ? ` You were first: ${FIRST} extra.` : ""; }); return first ? h("p", {}, `${first.p.name.trim().split(/\s+/)[0]} was first, for ${FIRST} extra.`) : null; };
+  const pay = (res, order) => { const first = !solo && order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.ok); res.forEach((r) => { r.by = r.ok ? PTS + (r === first ? FIRST : 0) : 0; r.extra = r === first ? ` You were first: ${FIRST} extra.` : ""; }); return first ? h("p", {}, `${first.p.name.trim().split(/\s+/)[0]} was first: +${FIRST}.`) : null; };
   /** The next god steps up and explains the challenge. */
   async function meet(god, name, rule, phone) {
     who = god; ui.clearHud(); ui.hud("Round", "3 of 3"); heights(); clearTags(); clearTimeout(chatter);

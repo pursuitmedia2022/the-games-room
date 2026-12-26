@@ -93,10 +93,14 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     else if (s.keys && s.sum && sent[i] !== s.sum) { sent[i] = s.sum; if (i === 0) counts.sum++; for (const d of String(solve(s.sum) + (i % 4 === 3 ? 1 : 0))) await ph.locator(`.k${d}`).click({ timeout: 800 }).catch(() => {}); if (i < 3) await shot(ph, `phone-${id}sum`, 100); await ph.locator(".sg-go").click({ timeout: 800 }).catch(() => {}); }
     await ph.waitForTimeout(60);
   } };
-  const playing = phones.map(player);
+  const playing = phones.map(player); let ranksSeen = 0;
   while (Date.now() < end) {
-    const t = await tv.evaluate(() => ({ title: document.querySelector(".sg-title")?.textContent || "", round: [...document.querySelectorAll(".sg-low")][0]?.className || "", news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", moved: !!document.querySelector(".sg-p > .sg-pop"), over: !!document.querySelector(".result"), film: !!document.querySelector(".film:not(.out)"), god: document.querySelector(".sg-stage.trial")?.dataset.god || "", ending: !!document.querySelector(".sg-stage.ending"), at: document.querySelector(".sg-stage")?.dataset.at }));
+    const t = await tv.evaluate(() => ({ title: document.querySelector(".sg-title.ranks") ? "Leaderboard" : document.querySelector(".sg-title")?.textContent || "", round: [...document.querySelectorAll(".sg-low")][0]?.className || "", news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", moved: !!document.querySelector(".sg-p > .sg-pop"), over: !!document.querySelector(".result"), film: !!document.querySelector(".film:not(.out)"), god: document.querySelector(".sg-stage.trial")?.dataset.god || "", ending: !!document.querySelector(".sg-stage.ending"), at: document.querySelector(".sg-stage")?.dataset.at }));
     if (t.over) break; if (t.film) { await film(tv, `${T}win-film`, WIN); films.add(T); continue; } (await fits(tv).catch(() => [])).forEach((b) => check(false, `TV: ${b}`));
+    if (/^Leader/.test(t.title)) { // the carved leaderboard: a row each, everything cut and downloaded
+      const l = await tv.evaluate(() => ({ rows: document.querySelectorAll(".sg-rank canvas").length, blank: [...document.querySelectorAll(".sg-rank canvas")].filter((c) => !c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v) => v)).length, lost: [...document.querySelectorAll(".sg-title.ranks img")].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src) })); ranksSeen++;
+      check(l.rows === N && !l.blank && !l.lost.length, `the leaderboard: ${JSON.stringify(l)}`);
+    }
     if (t.title) { await shot(tv, `${T}title${t.title.slice(0, 9)}`, /^Leader/.test(t.title) ? 2400 : 700); await tv.keyboard.press("Enter"); }
     else if (t.ending) await shot(tv, T + "end", 900);
     else if (t.god) { const k = /rule/.test(t.round) ? "meet" : /news/.test(t.round) ? (t.moved ? "won" : "news") : /trial/.test(t.round) ? "play" : ""; if (k) await shot(tv, `${T}${t.god}-${k}`, k === "play" ? 1800 : 500); if (t.god === "poseidon" && k === "play" && !taken.has("late")) { taken.add("late"); await tv.waitForTimeout(8000); await shot(tv, `${T}poseidon-late`); } if (t.god === "aphrodite" && k === "play") await shot(tv, `${T}aphrodite-late`, 1500); }
@@ -105,7 +109,7 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     if ((t.news || t.big || /rule/.test(t.round)) && !t.moved && !t.ending && (late || taken.has(T + "brave-news"))) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  busy = false; await Promise.all(playing); check(await tv.locator(".result").count(), "party did not finish"); check(films.has(T), "party: no winner's film"); await shot(tv, T + "result", 1200);
+  busy = false; await Promise.all(playing); check(await tv.locator(".result").count(), "party did not finish"); check(late || ranksSeen, "no leaderboard between the rounds"); check(films.has(T), "party: no winner's film"); await shot(tv, T + "result", 1200);
   check(late || (counts.zeus === 3 && counts.sum === 5), `party: ${counts.zeus} numbers, ${counts.sum} sums`); check(counts.lift === 3 && counts.riddle === 5 && counts.dive > N * 3 && counts.pair > 3, `party: ${JSON.stringify(counts)}`); check([...saw].some((s) => /rule|won/.test(s)), "no ending on the phones");
   console.log(`party of ${N}: ${JSON.stringify(counts)}; phones said ${[...saw].join(", ")}`);
 }
