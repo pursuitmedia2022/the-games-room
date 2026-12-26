@@ -24,6 +24,7 @@ import { SPACES, NSP, icon, ringSvg, ivoryDie, wayChip, spaceLabel } from "../li
 import { stageHtml, stageBoard, loadStage, backdrop } from "../lib/reelstage.js";
 import { REEL_FILM } from "../lib/reelfilm.js";
 import { playFilm } from "../lib/film.js";
+import { giantFilm } from "../lib/reelwinfilm.js";
 import { RESTART_SVG } from "../lib/ui.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
@@ -554,9 +555,16 @@ export default function play(root, game) {
 
   /* Winner */
   function renderWin() {
-    UI.screen = "win";
     lsSet(LS_KEY, null);
-    const w = G.players[G.winner];
+    const w = G.players[G.winner], star = (p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) });
+    if (w.cpu || !soundOn()) return renderCash(w);
+    // The winner's film (lib/reelwinfilm.js), then the scores. Not when the computer wins.
+    music(); music = () => {}; UI.screen = "film"; body.innerHTML = "";
+    if (phonesOn()) for (const p of G.players) if (p.remote) party.room.to(p.id, { t: "wait", text: "Look up at the TV!" });
+    playFilm(giantFilm(star(w), G.players.filter((p) => p !== w).map(star)), []).then(() => { if (UI.alive) renderCash(w); });
+  }
+  function renderCash(w) {
+    UI.screen = "win";
     const order = G.players.slice().sort((a, b) => (a === w ? -1 : b === w ? 1 : countPieces(b) - countPieces(a) || (b.score || 0) - (a.score || 0)));
     paint(shell(game.name, '<div class="fr-cash fr-win"></div>'));
     const cp = order.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p), score: p.score || 0, src: p }));

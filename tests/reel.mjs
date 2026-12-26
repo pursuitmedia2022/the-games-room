@@ -27,10 +27,14 @@ await page.click('[data-a="start"]');
 await page.locator(".film-skip").click({ timeout: 8000 }); // the trailer, which plays once
 await page.waitForSelector(".fr-board");
 if (shots) await page.screenshot({ path: `${shots}/reel-board.png` });
+/** The winner's film, on its way to the scores: let it run a moment, then skip it. */
+let films = 0;
+const film = async () => { if (!(await page.locator('.film[aria-label="The winner\'s film"]').count())) return false; films++; await page.waitForTimeout(3000); if (shots) await page.screenshot({ path: `${shots}/reel-winfilm.png` }); await page.locator(".film-skip").click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(800); return true; };
 let answered = 0, shotQ = false, shotDir = false;
 const end = Date.now() + 40_000;
 while (Date.now() < end) {
   if (await page.locator(".fr-win").count()) break;
+  if (await film()) continue;
   const dir = page.locator(".fr-dir");
   if (await dir.count()) { if (shots && !shotDir) { await page.screenshot({ path: `${shots}/reel-dir.png` }); shotDir = true; } await dir.first().click({ timeout: 1500 }).catch(() => {}); continue; }
   const roll = page.locator("#fr-roll");
@@ -61,6 +65,7 @@ const end2 = Date.now() + 90_000; // the dice are random, so reaching a piece sp
 let won = false;
 while (Date.now() < end2 && !won) {
   if (await page.locator(".fr-win").count()) { won = true; break; }
+  if (await film()) continue;
   const dir = page.locator(".fr-dir");
   if (await dir.count()) {
     // prefer a piece space
