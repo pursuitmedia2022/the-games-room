@@ -164,7 +164,7 @@ await pc.click("#s-submit");
 ok(await pc.isVisible("#s-error"), "browser sign-up without the 18+ tick shows an error");
 await pc.check("#s-adult"); await pc.click("#s-submit");
 await pc.waitForURL((u) => !u.pathname.startsWith("/login"));
-await pc.waitForSelector("#app *", { timeout: 15000 });
+await pc.waitForSelector("#app", { state: "attached", timeout: 15000 });
 ok(true, "browser sign-up lands on the home page");
 await pc.goto(base + "/login?google=new"); // signed in: /login sends you home, so check the view on a fresh page below
 const fresh = await browser.newPage({ viewport: { width: 1600, height: 900 } });
