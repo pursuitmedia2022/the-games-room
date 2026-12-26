@@ -8,7 +8,7 @@
 // Solo: you against two rival detectives, with your notebook on the TV. The stage and its pictures: lib/mostage.js, lib/motivecast.js.
 import { h, lifecycle, shuffle, countdown } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../../lib/party.js";
 import { cpuPlayer } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
@@ -16,6 +16,8 @@ import { lobbyWithSave, saver, loadSave, clearSave } from "../../lib/save.js";
 import { themeSong, musicStart, musicDuck } from "../../lib/music.js";
 import { SUSPECTS, WEAPONS, ROOMS, LISTS, BY, HOURS, QUESTIONS, hourName, theoryLine, person, caseBoard, tilePic } from "../../lib/motivecast.js";
 import { stage, moSfx, loadMotive, anim } from "../../lib/mostage.js";
+import { playFilm } from "../../lib/film.js";
+import { PARTY_FILM } from "../../lib/mofilm.js";
 import { SAYS, HUNCH } from "../../data/motivelines.js";
 
 const CPU_NAMES = ["Miss Prentiss", "Sergeant Doyle"];
@@ -26,12 +28,17 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 /** What a detective hasn't ruled out yet. */
 export function candidates(known) { return Object.fromEntries(["s", "w", "r"].map((k) => [k, ids(k).filter((id) => !known.has(id))])); }
 
+let filmShown = false; // once each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("wine");
   loadMotive();
-  themeSong("motivesong", "motive");
+  const film = !filmShown;
+  if (film) PARTY_FILM.load();
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
+  themeSong(film ? "motive" : "motivesong", "motive");
   if (loadSave(game.id)?.v !== 2) clearSave(game.id); // a game saved before the rebuild can't be carried on
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Sir Monty Grand has been murdered at his own hotel. Work out who did it, with what, and where.", "Every hour, everyone picks a room at the same time. Question whoever is there, or search the room. What you learn is crossed off in your own secret notebook.",
@@ -39,6 +46,13 @@ export default async function play(root, game) {
       "When the lights go out, your phone is a torch. Sweep the TV for clues, then hold every torch on a suspect’s face until they crack.", "Accuse whenever you’re sure. Right and you win. Wrong and you’re locked in the wine cellar for an hour. The night ends at dawn."],
   });
   if (!life.alive) return;
+  if (film && !saved) { // carrying on a saved game goes straight back to the hotel
+    ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
+    filmShown = true;
+    if (party.room) phoneWait("Eyes on the TV. Trust nobody.");
+    await playFilm(PARTY_FILM, gamePlayers());
+    if (!life.alive) return;
+  }
   const music = musicStart("motive"), humans = gamePlayers().slice(0, 8), solo = !isParty(humans), players = humans.slice(), me = solo ? players[0] : null;
   for (let i = 0; players.length < 3; i++) players.push(cpuPlayer(i, CPU_NAMES[i]));
   players.forEach((p) => { p.score = 0; p.known = new Set(); p.room = "lobby"; p.jail = 0; p.wrong = 0; });

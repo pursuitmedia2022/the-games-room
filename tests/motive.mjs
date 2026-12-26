@@ -1,5 +1,5 @@
 // Motive: plays a solo case and a TV with phones to the end through the real Worker, torches included (run `npm run dev:nologin` first).
-// Usage: node tests/motive.mjs http://127.0.0.1:8787 [shots-dir] [solo|party] [phones, 1 to 8]   SPEED=4 clock speed, SCALE=2 sharper pictures, WIN=1 the solo player accuses rightly in hour 3
+// Usage: node tests/motive.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|film] [phones, 1 to 8]   SPEED=4 clock speed, SCALE=2 sharper pictures, WIN=1 the solo player accuses rightly in hour 3
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 4), SPEED = +(process.env.SPEED || 4), errors = [], BUDGET = +(process.env.BUDGET || 170) * 1000;
@@ -17,8 +17,25 @@ const tvState = (p) => p.evaluate(() => { const q = (s) => document.querySelecto
 /** Picks one of each in a notebook, crossed-off things last. */
 const choose = (p, box, sol) => p.evaluate(([box, sol]) => { for (const k of ["s", "w", "r"]) { const all = [...document.querySelectorAll(`${box} .mc-row.${k} button`)], open = all.filter((b) => !b.classList.contains("out")), l = open.length ? open : all; (sol ? all.find((b) => b.dataset.id === sol[k]) : l[Math.floor(Math.random() * l.length)])?.click(); } }, [box, sol]);
 
+/** The intro film comes up after Start, and Skip gets past it. */
+const film = async (p, name) => { await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await shot(p, `${name}-film`, 1500); await p.keyboard.press("Escape"); await p.locator(".film").waitFor({ state: "detached", timeout: 8000 }); };
+/** The film to its very end, with nothing but its own song, and not a second time. */
+async function wholeFilm() {
+  const p = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); watch(p, "film");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => x.len.toFixed(1)).join(", "));
+  await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/71\.1/.test(lobby) || /47\.6/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await p.waitForTimeout(6000); if (await on() !== "53.0") errors.push(`film: heard "${await on()}" under it`);
+  const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 70_000 }); if (Date.now() - t < 40_000) errors.push("film: over too soon");
+  await p.waitForTimeout(1500); if (await on() !== "71.1") errors.push(`film: heard "${await on()}" after it`);
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(1500); await p.evaluate(() => { localStorage.removeItem("gr:save:motive"); location.hash = "#/motive"; }); await p.locator(".lobby-start").click(); await p.waitForTimeout(4000); if (await p.locator(".film").count()) errors.push("film: played a second time");
+  console.log("film watched to the end");
+}
+
 async function solo() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click();
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, "solo");
   const end = Date.now() + BUDGET, seen = new Set(); let hour = "", k = 0;
   while (Date.now() < end) {
     const s = await tvState(p); if (s.over) break; const h = s.row.split(" | ")[0]; if (h && !seen.has(h)) seen.add(h);
@@ -38,7 +55,7 @@ async function group() {
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Kevin", "Ann", "Bea", "Christopher", "Dev", "Ella", "Finn", "Grace"].slice(0, N).map(async (name, i) => {
     const c = await browser.newContext({ ...devices["iPhone 13"], ...(i === 3 ? { viewport: { width: 844, height: 390 } } : {}) }); await fast(c); const ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph; }));
-  await tv.goto(`${base}/?nowelcome#/motive`); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nowelcome#/motive`); await tv.locator(".lobby-start").click(); await tv.locator(".film-skip").waitFor({ timeout: 30_000 }); await phones[0].getByText("Trust nobody").waitFor({ timeout: 8000 }).catch(() => errors.push("phones: no word about the film")); await film(tv, "tv");
   const end = Date.now() + BUDGET, seen = new Set(), did = {}; let k = 0;
   while (Date.now() < end) {
     const s = await tvState(tv); if (s.over) break; seen.add(s.row.split(" | ")[0]);
@@ -58,5 +75,5 @@ async function group() {
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score, .pc-cashier").first().textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   console.log(`party of ${N} (${code}): ${over ? "finished" : "STUCK"} after ${[...seen].join(", ")}; ${JSON.stringify(did)}`);
 }
-await Promise.all([only !== "party" && solo(), only !== "solo" && group()].filter(Boolean)); await browser.close();
+await Promise.all(only === "film" ? [wholeFilm()] : [only !== "party" && solo(), only !== "solo" && group()].filter(Boolean)); await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); } console.log("motive: all good");
