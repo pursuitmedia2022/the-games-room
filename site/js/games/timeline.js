@@ -14,6 +14,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { PAST_FILM, HOME_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
+import { brief } from "../lib/brief.js";
 
 const ROUNDS = 12, MS = 45_000, LAST = HOME - 1;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -58,6 +59,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   musicStart("timeline"); // the Cashier takes over from it at the end
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
 

@@ -28,7 +28,7 @@ async function wholeFilm() {
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1)).join(", "));
-  await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/71\.1/.test(lobby) || /47\.6/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
+  await p.goto(`${base}/?nobrief&nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/71\.1/.test(lobby) || /47\.6/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
   await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await p.waitForTimeout(6000); if (await on() !== "13.2") errors.push(`film: heard "${await on()}" under it`);
   const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 70_000 }); if (Date.now() - t < 4000) errors.push("film: over too soon");
   await p.waitForTimeout(1500); if (!/^71\.1/.test(await on())) errors.push(`film: heard "${await on()}" after it`);
@@ -37,7 +37,7 @@ async function wholeFilm() {
 }
 
 async function solo() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, "solo");
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nobrief&nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, "solo");
   const end = Date.now() + BUDGET, seen = new Set(); let hour = "", k = 0;
   while (Date.now() < end) {
     await winFilm(p); const s = await tvState(p); if (s.over) break; const h = s.row.split(" | ")[0]; if (h && !seen.has(h)) seen.add(h);
@@ -53,11 +53,11 @@ async function solo() {
 }
 
 async function group() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Kevin", "Ann", "Bea", "Christopher", "Dev", "Ella", "Finn", "Grace"].slice(0, N).map(async (name, i) => {
     const c = await browser.newContext({ ...devices["iPhone 13"], ...(i === 3 ? { viewport: { width: 844, height: 390 } } : {}) }); await fast(c); const ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph; }));
-  await tv.goto(`${base}/?nowelcome#/motive`); await tv.locator(".lobby-start").click(); await tv.locator(".film-skip").waitFor({ timeout: 30_000 }); await phones[0].getByText("Trust nobody").waitFor({ timeout: 8000 }).catch(() => errors.push("phones: no word about the film")); await film(tv, "tv");
+  await tv.goto(`${base}/?nobrief&nowelcome#/motive`); await tv.locator(".lobby-start").click(); await tv.locator(".film-skip").waitFor({ timeout: 30_000 }); await phones[0].getByText("Trust nobody").waitFor({ timeout: 8000 }).catch(() => errors.push("phones: no word about the film")); await film(tv, "tv");
   const end = Date.now() + BUDGET, seen = new Set(), did = {}; let k = 0;
   while (Date.now() < end) {
     await winFilm(tv); const s = await tvState(tv); if (s.over) break; seen.add(s.row.split(" | ")[0]);

@@ -19,6 +19,7 @@ import { drinkLobby, seated, softMode, SAFE } from "../../lib/drinks.js";
 import { chipEl } from "../../lib/players.js";
 import { KINGS } from "../../data/drinking.js";
 import { play as sound } from "../../lib/fx.js";
+import { brief } from "../../lib/brief.js";
 
 /** The drawn card flies out of the ring and turns over as it lands. */
 function flyOut(slot, big) {
@@ -57,6 +58,7 @@ export default async function play(root, game) {
   }
   warm(discoFilm([])); // for the end
   musicStart("rubberduck");
+  await brief(game); if (!life.alive) return;
   players.forEach((p) => { p.score = 0; });
   const party = isParty(players);
   const cards = deck();

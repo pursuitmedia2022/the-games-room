@@ -20,6 +20,7 @@ import { playFilm, warm } from "../../lib/film.js";
 import { CARD_FILM, towerFilm } from "../../lib/club21film.js";
 import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
+import { brief } from "../../lib/brief.js";
 export { pile };
 
 export function value(hand) {
@@ -98,6 +99,7 @@ export default async function play(root, game) {
     await playFilm(CARD_FILM, people); if (!life.alive) return;
     musicStart("viproom");
   }
+  await brief(game); if (!life.alive) return;
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
   for (const p of people.slice(MAX_SEATS)) phoneWait("The table's full (8 seats). Watch this one on the TV!", p.id);

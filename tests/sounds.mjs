@@ -16,7 +16,7 @@ for (const f of js(site + "js/")) {
 }
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage(); page.on("pageerror", (e) => bad.push(e.message));
-await page.goto(base + "/");
+await page.goto(base + "/?nobrief");
 bad.push(...await page.evaluate(async (ids) => {
   const out = [], { VOL } = await import("/js/lib/samples.js"), { playOn, loopOn } = await import("/js/lib/samples.js");
   const level = (b) => { let m = 0; for (const x of b.getChannelData(0)) m = Math.max(m, Math.abs(x)); return m; };

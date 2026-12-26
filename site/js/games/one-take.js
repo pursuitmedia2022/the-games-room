@@ -22,6 +22,7 @@ import { findPlayers, cpuIcon } from "../lib/findplayers.js";
 import { mix } from "../data/seats.js";
 import { holdCurtain } from "../lib/curtain.js";
 import { TOMATO, SPLAT, people, laeSfx } from "../lib/live.js";
+import { brief } from "../lib/brief.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
 const RULES = 1; // change this whenever the way the game is worked out changes: only screens with the same number and the same questions meet
@@ -75,6 +76,9 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   const music = musicStart("houseband");
+  const together = !!table?.others().length; // people in other homes: everybody reads at the same time, and nobody can keep them all waiting
+  if (together) { await table.step("seen", null, 20_000); if (!life.alive) return; }
+  await brief(game, players, { limit: together ? 15_000 : 0 }); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
 
@@ -294,7 +298,7 @@ export default async function play(root, game) {
   await hold(3200); // the curtain is still opening for the first second or so
   if (table && life.alive) {
     if (table.others().length) scr.firstChild.append(h("p", { class: "ls-wait" }, "Waiting for everybody to get here"));
-    await sync("on", null, 22_000); // somebody may still be watching the film
+    await sync("on", null, 20_000); // somebody may still be reading how to play
   }
 
   for (; round <= ROUNDS && life.alive && !dry && quiet < 3; round++) {

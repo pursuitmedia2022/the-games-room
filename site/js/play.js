@@ -24,6 +24,7 @@ import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { slope } from "./phone/slope.js";
+import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
 import { truthmachine } from "./phone/truthlab.js";
 import { floodPage } from "./phone/flood.js";
@@ -275,6 +276,8 @@ function handle(m) {
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Uphill Battle: up a step or down some, the skill tests, and who to send back (phone/slope.js)
     case "ss": clearTimeout(queued); slope(m, ctx); break;
+    // The "how to play" page before a game (phone/brief.js)
+    case "brief": clearTimeout(queued); briefPage(m, ctx); break;
     // Sum of the Gods: how you did, and two of the gods' challenges (phone/sumgods.js). News during a race changes the screen that is up.
     case "sg": clearTimeout(queued); sumgods(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)

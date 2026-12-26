@@ -15,7 +15,7 @@ await Promise.all([...Object.keys(SONG), "last-card"].filter((id) => !only || on
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, at: Math.max(at, this.context.currentTime), node: this }; window.heard.push(this.rec); return start.call(this, at, ...a); };
     P.stop = function (at = 0) { if (this.rec) this.rec.off = at; return stop.call(this, at); };
   });
-  await page.goto(base + "/?nowelcome#/" + id); await page.waitForTimeout(1500);
+  await page.goto(base + "/?nobrief&nowelcome#/" + id); await page.waitForTimeout(1500);
   const r = await page.evaluate(async ({ id, own }) => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), near = (a, b) => Math.abs(a - b) < .15;
     const { finish } = await import("/js/lib/ui.js"), { musicStart } = await import("/js/lib/music.js"), { audioOut } = await import("/js/lib/fx.js");

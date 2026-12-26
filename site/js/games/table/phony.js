@@ -17,6 +17,7 @@ import { GLASSES_FILM } from "../../lib/pnfilm.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
+import { brief } from "../../lib/brief.js";
 
 // TV buttons are the gold-bar buttons (class "mq")
 const chooseB = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
@@ -108,6 +109,7 @@ export default async function play(root, game) {
     musicStart("guesswho");
   }
 
+  await brief(game, players); if (!life.alive) return;
   /* ---------- the table ---------- */
   const R = rail();
   const T = table(players, LAPS);

@@ -17,6 +17,7 @@ import { HOWTO, CONTROLS } from "../data/howto.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
 import { navView, navSel, navBar } from "./remote.js";
+import { warmBrief } from "./brief.js";
 import { HUBS } from "../games/hubs.js";
 
 const htmlEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
@@ -65,6 +66,7 @@ function subjectChip(id) {
  */
 // find(box): games played online (lib/findplayers.js). The button says PLAY, and pressing it looks for people first; false = they changed their mind.
 export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?", resume = null, find = null } = {}) {
+  warmBrief(game.id); // the page that explains the game comes up as soon as the lobby and the film are over
   return new Promise((resolve) => {
     let chosen = getPref("subject:" + game.id, "mixed");
     if (!SUBJECTS.some((s) => s.id === chosen)) chosen = "mixed";

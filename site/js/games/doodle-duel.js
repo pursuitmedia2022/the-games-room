@@ -23,6 +23,7 @@ import { musicStart, musicStop, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { WALL_FILM, largerFilm } from "../lib/cavefilm.js";
 import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
+import { brief } from "../lib/brief.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
@@ -57,6 +58,7 @@ export default async function play(root, game) {
     await playFilm(WALL_FILM, players); if (!life.alive) return;
   }
   const music = musicStart("firesidestomp");
+  await brief(game); if (!life.alive) return;
   const phones = players.filter((p) => p.remote);
   scoreHud(ui, players);
   if (mode === "players" && phones.length >= 2) await playersDraw(ui, players, life);

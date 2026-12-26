@@ -27,15 +27,15 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 2); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/chess`); await p.locator(".lobby-start").waitFor(); await shot(p, "lobby", 500); await p.locator(".lobby-start").click(); await film(p, "intro", INTRO); await p.locator("#fe .fe-sq.can").first().waitFor();
+  await p.goto(`${base}/?nobrief&nowelcome#/chess`); await p.locator(".lobby-start").waitFor(); await shot(p, "lobby", 500); await p.locator(".lobby-start").click(); await film(p, "intro", INTRO); await p.locator("#fe .fe-sq.can").first().waitFor();
   check(await men(p) === 32, "32 pieces at the start"); await shot(p, "start", 2500); await fits(p, "start");
   await p.locator(`.fe-sq[data-i="${sq("b1")}"]`).click(); check(await p.locator(".fe-sq.dest").count() === 2, "a knight has two moves at the start"); await shot(p, "picked", 200);
   // a click on a rider's head picks its piece, not the square behind
   await p.keyboard.press("Escape").catch(() => {});
-  await p.goto(`${base}/?nowelcome#/`); await p.waitForTimeout(300);
+  await p.goto(`${base}/?nobrief&nowelcome#/`); await p.waitForTimeout(300);
   const from = async (name, st, a, b, want) => {
-    await p.goto(`${base}/?nowelcome#/`); await p.waitForTimeout(150); await p.evaluate((v) => localStorage.setItem("gr:save:chess", JSON.stringify(v)), st);
-    await p.goto(`${base}/?nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator("#fe .fe-sq.can").first().waitFor({ timeout: 8000 }); const n = await men(p);
+    await p.goto(`${base}/?nobrief&nowelcome#/`); await p.waitForTimeout(150); await p.evaluate((v) => localStorage.setItem("gr:save:chess", JSON.stringify(v)), st);
+    await p.goto(`${base}/?nobrief&nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator("#fe .fe-sq.can").first().waitFor({ timeout: 8000 }); const n = await men(p);
     await p.locator(`.fe-sq[data-i="${sq(a)}"]`).click(); await shot(p, `${name}-picked`, 200); await p.locator(`.fe-sq.dest[data-i="${sq(b)}"]`).click(); await want(n, st);
   };
   const now = () => p.evaluate(() => JSON.parse(localStorage.getItem("gr:save:chess") || "null")?.data), after = async () => { const t = Date.now(); while (Date.now() - t < 9000) { const d = await now(); if (!d || d.plies > 20) return d; await p.waitForTimeout(60); } return now(); };
@@ -48,10 +48,10 @@ async function solo() {
   console.log("solo: special moves played"); await ctx.close();
 }
 async function party(quit) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 9); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 9); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Maximilian Longname"].map(async (name, i) => { const c = await browser.newContext({ ...devices[i ? "iPhone SE" : "iPhone 13"] }); await fast(c, 9); const ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph; }));
-  await tv.goto(`${base}/?nowelcome#/chess`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, "party-intro", INTRO); await tv.locator("#fe").waitFor();
+  await tv.goto(`${base}/?nobrief&nowelcome#/chess`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, "party-intro", INTRO); await tv.locator("#fe").waitFor();
   const end = Date.now() + 240_000; let turns = 0, won = false;
   while (Date.now() < end && !await tv.locator(".result").count()) {
     if (await tv.locator(".film:not(.out)").count()) { won = true; await film(tv, "party-win", WIN); await tv.locator(".result").waitFor({ timeout: 9000 }).catch(() => {}); continue; }
@@ -70,8 +70,8 @@ async function party(quit) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = Math.min(width, height) < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }), p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome`); await p.evaluate((v) => localStorage.setItem("gr:save:chess", JSON.stringify(v)), state("rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R", "w", "KQkq"));
-    await p.goto(`${base}/?nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator(".fe-sq.can, .c3-scene .ck-sq.can").first().waitFor(); await p.waitForTimeout(4500);
+    await p.goto(`${base}/?nobrief&nowelcome`); await p.evaluate((v) => localStorage.setItem("gr:save:chess", JSON.stringify(v)), state("rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R", "w", "KQkq"));
+    await p.goto(`${base}/?nobrief&nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator(".fe-sq.can, .c3-scene .ck-sq.can").first().waitFor(); await p.waitForTimeout(4500);
     if (await p.locator("#fe").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: no feast`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }

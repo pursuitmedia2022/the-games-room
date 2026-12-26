@@ -29,7 +29,7 @@ let shot = 0; const won = new Set();
 const snap = async (pg, name) => { if (shots) await pg.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); };
 
 async function run(label, mode, step, limit = 300_000) {
-  await tv.goto(`${base}/`); await tv.goto(`${base}/#/spectrum`);
+  await tv.goto(`${base}/?nobrief`); await tv.goto(`${base}/?nobrief#/spectrum`);
   await tv.locator(".dd-mopt").filter({ hasText: mode }).click();
   if (label === "solo") await snap(tv, "tv-lobby");
   await tv.getByRole("button", { name: "Start" }).click();
@@ -70,7 +70,7 @@ await run("solo", "Tint gives clues", async () => {
 });
 
 // Party: TV + three phones, players give clues.
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
 await tv.locator(".room-btn").evaluate((b) => b.click()); // the room pill is tucked away on the menus (as in tests/party.mjs)
 await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000, state: "attached" });

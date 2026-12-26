@@ -16,6 +16,7 @@ import { playFilm, warm } from "../../lib/film.js";
 import { PUB_FILM, winFilm } from "../../lib/lofilm.js";
 import { LEN } from "../../data/lenlines.js";
 import { floodStage, floodSfx as sfx, pubReady, PINT } from "../../lib/flood.js";
+import { brief } from "../../lib/brief.js";
 
 const ROUNDS = ["general", "history", "music", "screen"];
 const HIGHEST = 474; // where the winner’s stool ends up
@@ -44,6 +45,7 @@ export default async function play(root, game) {
     await playFilm(PUB_FILM, players); if (!life.alive) return;
   } else { musicStop(); warm(PUB_FILM); }
   musicStart("pubsession");
+  await brief(game); if (!life.alive) return;
   players.forEach((p) => { p.score = 0; });
   const st = floodStage(players), sips = new Map(players.map((p) => [p.id, 0])), [L, M, R] = st.cells;
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "bf", score: p.score, sips: sips.get(p.id), ...msg });

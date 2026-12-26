@@ -20,6 +20,7 @@ import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { PICK_FILM } from "../lib/typfilm.js";
 import { surfFilm } from "../lib/typwin.js";
+import { brief } from "../lib/brief.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000, CLIMB_MS = 10_000, STORM = 4;
 const NEED = [0, 400, 900, 1500, 2200, 3000, 3800, 4600]; // on your own: the points each rung costs
@@ -62,6 +63,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   musicStart("takeyourpick"); // the Cashier takes over from it at the end
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
   lookFelt("festday");

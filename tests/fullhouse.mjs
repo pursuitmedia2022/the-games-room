@@ -24,7 +24,7 @@ const skipFilm = async (p) => { await p.locator(".film").waitFor({ timeout: 15_0
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6);
   const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/full-house`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby");
+  await p.goto(`${base}/?nobrief&nowelcome#/full-house`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby");
   await p.locator(".lobby-start").click(); await skipFilm(p); let last = "", asked = 0, dabs = 0;
   const end = Date.now() + 240_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
@@ -44,7 +44,7 @@ async function solo() {
 async function group(down) {
   const skill = down ? 0.2 : 0.8; let pinches = 0, smashes = 0, wasSmash = false, sawSign = false;
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
 const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "");
   await tv.waitForFunction(() => /^[A-Z]{4}$/.test((Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "")), null, { timeout: 15_000 });
   const code = await tv.evaluate(saved);
@@ -54,7 +54,7 @@ const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); phones.push(ph);
   }
-  await tv.goto(`${base}/?nowelcome#/full-house`); await tv.locator(".lobby-start").click(); await skipFilm(tv);
+  await tv.goto(`${base}/?nobrief&nowelcome#/full-house`); await tv.locator(".lobby-start").click(); await skipFilm(tv);
   let asked = 0, lastQ = "", dabs = 0; const end = Date.now() + 280_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
     await winFilm(tv, down ? "down" : "party");

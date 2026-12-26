@@ -19,6 +19,7 @@ import { musicStart, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { HOME_FILM } from "../../lib/rlfilm.js";
 import { gastonFilm } from "../../lib/rlwinfilm.js";
+import { brief } from "../../lib/brief.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
@@ -149,6 +150,7 @@ export default async function play(root, game) {
   const players = gamePlayers();
   if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(HOME_FILM, players); if (!life.alive) return; }
   musicStart("riviera");
+  await brief(game); if (!life.alive) return;
   const partyMode = isParty(players);
   sitDown(players);
   const history = [];

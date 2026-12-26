@@ -34,7 +34,7 @@ async function home(name, { subject = "mixed", at = "", test = name, view = shot
   return p;
 }
 const press = (p) => p.locator(".lobby3 .lsub > .btn-row .lobby-start").click();
-const see = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .question")?.textContent, live: !!document.querySelector("button.ls-ans:not(:disabled)"), o: [...document.querySelectorAll(".ls-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".ls-ans.correct"), big: document.querySelector(".ls-scr .ls-big")?.textContent || "", over: !!document.querySelector(".es-hs, .cs-side"), aim: document.querySelectorAll(".ls-aim").length, film: !!document.querySelector(".film:not(.out)"), cpus: document.querySelectorAll(".ls-name .cpu-i").length, smear: !!document.querySelector(".ls-smear") }));
+const see = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .question")?.textContent, live: !!document.querySelector("button.ls-ans:not(:disabled)"), o: [...document.querySelectorAll(".ls-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".ls-ans.correct"), big: document.querySelector(".ls-scr .ls-big")?.textContent || "", over: !!document.querySelector(".es-hs, .cs-side"), aim: document.querySelectorAll(".ls-aim").length, brief: !!document.querySelector(".brf:not(.out)"), film: !!document.querySelector(".film:not(.out)"), cpus: document.querySelectorAll(".ls-name .cpu-i").length, smear: !!document.querySelector(".ls-smear") }));
 
 /** Plays one screen to the end. right(n): whether to get question n right (null: no answer). */
 async function playOn(p, name, right, { speed = 5, until = +process.env.UNTIL || 60_000, each } = {}) {
@@ -44,6 +44,7 @@ async function playOn(p, name, right, { speed = 5, until = +process.env.UNTIL ||
     const s = await see(p).catch(() => null); if (!s) return { n, threw, hit, left: true };
     if (process.env.TELL && (s.q || s.big) !== was) { was = s.q || s.big; console.log(name, ((Date.now() - end + until) / 1000).toFixed(1), was); }
     if (s.over) return { n, threw, hit, over: true };
+    if (s.brief) { await shot(p, `${name}-brief`, 300); if (name !== "cal") await p.evaluate(() => document.querySelector(".br-go")?.click()).catch(() => {}); } // Cal never presses: it has to start by itself
     if (s.film) { await shot(p, `${name}-film`, 400); await p.evaluate(() => document.querySelector(".film-skip")?.click()).catch(() => {}); }
     if (s.smear) { hit++; await shot(p, `${name}-smear`, 60); }
     if (s.q && s.q !== last) { last = s.q; n++; if (each && (await each(p, n)) === "stop") return { n, threw, hit, left: true }; }

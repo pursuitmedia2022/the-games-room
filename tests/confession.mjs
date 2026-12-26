@@ -26,7 +26,7 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
   for (const [e, r] of all(".vow-end, .vow-pint")) if (r.left + r.width * (e.matches(".vow-pint") ? .15 : 0) < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push("cut off at the side");
   return [!bad.length, `${who}: ${[...new Set(bad)].join("; ")}`];
 }, who));
-const open = async (p) => { await p.goto(`${base}/?nowelcome#/truth-or-sip`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
+const open = async (p) => { await p.goto(`${base}/?nobrief&nowelcome#/truth-or-sip`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
 /** Points and counts agree on every flag. */
 const counts = (p) => p.evaluate(() => [...document.querySelectorAll(".vow-flag")].map((f) => [...f.querySelectorAll("b")].map((b) => +b.textContent)));
 /** The same, but keep the last ones seen: the flags go away when the winner's film comes on. */
@@ -50,7 +50,7 @@ async function solo() {
 }
 
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bernadette", "Cal", "Dot", "Christopher", "Fran", "Gus", "Maximilian Long"].slice(0, n), phones = [];
   for (const name of NAMES) {
