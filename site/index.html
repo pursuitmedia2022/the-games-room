@@ -26,6 +26,7 @@
         else if (q.get("tv") === "0") localStorage.removeItem("grTV");
         else if (localStorage.getItem("grTV") === "1") tv = true;
       } catch (e) {}
+      try { document.cookie = "grtv=" + (tv ? "1; max-age=31536000" : "; max-age=0") + "; path=/; samesite=lax"; } catch (e) {} // the server sends a TV smaller pictures (worker/index.js)
       if (tv) {
         document.documentElement.classList.add("tv");
         var m = document.querySelector('meta[name="viewport"]');

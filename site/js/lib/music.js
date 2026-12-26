@@ -5,6 +5,7 @@
 //   const stop = musicStart("capitalism"); ... stop();   the game's main loop
 //   const done = pageMusic("haven"); ... done();         a page's own tune: the main loop drops back while it plays
 import { audioOut, soundOn } from "./fx.js";
+import { unpack } from "./samples.js";
 
 // Kevin 2026-12-07: 5% quieter (.55 -> .52, pages .6 -> .57); 2026-12-08: another 10% (Smug Lounge .47, pages .51)
 // len = the exact loop length in seconds (beats * 60 / bpm), so encoder padding never adds a gap
@@ -116,10 +117,19 @@ let menu = null; // the menu lounge music (home, hubs, game lobbies), kept apart
 
 const RAW = {}; // the downloaded files, shared by tracks that use the same one
 const EXT = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "m4a";
-const bytes = (key) => (RAW[TRACKS[key].file] ||= fetch(`/${TRACKS[key].file}.${EXT}`).then((r) => r.arrayBuffer()).catch(() => null));
+const wanted = {}; // file -> when it was last asked for
+const bytes = (key) => ((wanted[TRACKS[key].file] = performance.now()), RAW[TRACKS[key].file] ||= fetch(`/${TRACKS[key].file}.${EXT}`).then((r) => r.arrayBuffer()).catch(() => null));
 function load(key, a) {
-  return (BUF[TRACKS[key].file + a.sampleRate] ||= bytes(key).then((d) => d && a.decodeAudioData(d.slice(0))).catch(() => null));
+  const f = TRACKS[key].file; wanted[f] = performance.now();
+  return (BUF[f] ||= bytes(key).then((d) => d && unpack(a, d.slice(0))).catch(() => null));
 }
+// An unpacked song is 10 to 25 MB, so only the ones in use are kept (Kevin 2026-12-26: the TV kept crashing, because every song of
+// every game stayed). One that has not been playing or asked for in the last 20 seconds goes; the menu's tune always stays.
+setInterval(() => {
+  const keep = new Set([TRACKS.menu.file]), now = performance.now();
+  for (const p of [cur, page, menu]) if (p) { keep.add(TRACKS[p.key].file); if (p.src) wanted[TRACKS[p.key].file] = now; }
+  for (const f of new Set([...Object.keys(BUF), ...Object.keys(RAW)])) if (!keep.has(f) && now - (wanted[f] || 0) > 20000) { delete BUF[f]; delete RAW[f]; }
+}, 5000);
 // Kevin 2026-12-09: the menu music starts with the app, so download it straight away rather than on the first menu.
 bytes("menu");
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }

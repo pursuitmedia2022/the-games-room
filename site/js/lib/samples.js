@@ -41,9 +41,24 @@ export const VOL = {
   "g-lurk": .9, "g-erupt": .9, "g-crunch": 1, "g-munch": .9, "g-swallow": .9, "g-burp": .9, "g-kapop": 1,
 };
 
+/** Turn a downloaded sound into one that can be played. Unpacked sound is big (a minute is 23 MB), so a TV, which has little memory
+ *  to spare, unpacks it at 32 kHz instead of 48: a third less, and no difference you can hear from the sofa. */
+const TV = typeof document !== "undefined" && document.documentElement.classList.contains("tv");
+export const unpack = (a, data) => (TV ? new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 32000) : a).decodeAudioData(data);
+
 const RAW = {}, BUF = {};
+// Unpacked effects are kept for the next time, up to this much; then the ones not heard for longest go (they unpack again in a moment).
+const ROOM = TV ? 10e6 : 40e6, size = new Map(); // key -> bytes, the most recently played last
+function touch(key, b) {
+  size.delete(key); size.set(key, b.length * b.numberOfChannels * 4);
+  let sum = 0; for (const n of size.values()) sum += n;
+  for (const [k, n] of size) { if (sum <= ROOM || k === key) break; sum -= n; size.delete(k); delete BUF[k]; }
+}
 const raw = (id) => (RAW[id] ||= fetch(`/audio/s/${id}.${EXT}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => { delete RAW[id]; return null; }));
-const decoded = (a, id) => (BUF[id + a.sampleRate] ||= raw(id).then((d) => d && a.decodeAudioData(d.slice(0))).catch(() => null).then((b) => { if (!b) delete BUF[id + a.sampleRate]; return b; }));
+const decoded = (a, id) => {
+  const key = id + a.sampleRate;
+  return (BUF[key] ||= raw(id).then((d) => d && unpack(a, d.slice(0))).catch(() => null)).then((b) => { if (b) touch(key, b); else delete BUF[key]; return b; });
+};
 
 /** Download sounds ahead of time, a few at a time, so the first play is instant. */
 export async function preload(ids) {

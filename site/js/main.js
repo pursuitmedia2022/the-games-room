@@ -1,3 +1,4 @@
+import { onScreen as tidyFor } from "./lib/tidy.js"; // first, so it sees every picture
 import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
@@ -248,6 +249,7 @@ async function route() {
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
+  tidyFor(game && (!casinoOut() || back0) ? game.id : "");
   if (!game || (casinoOut() && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
     if (!hb) return home();

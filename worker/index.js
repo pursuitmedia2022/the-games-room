@@ -6,6 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { authGate } from "./auth.js";
 import { rudeName } from "./names.js";
+import { TV_PICS } from "./tvpics.js"; // pictures with a smaller copy for TVs (tools/tv/shrink.py)
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 
@@ -92,6 +93,12 @@ export default {
     }
 
     if (p.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
+    // A TV has little memory, so its biggest pictures are swapped for smaller copies (Kevin 2026-12-26: the TV kept crashing).
+    // index.html sets the grtv cookie in TV mode; the user agents cover the first visit.
+    if (TV_PICS.has(p) && (/TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(req.headers.get("user-agent") || "") || /(^|;\s*)grtv=1/.test(req.headers.get("cookie") || ""))) {
+      const small = await env.ASSETS.fetch(new Request(new URL("/_tv" + p, url), req));
+      if (small.ok || small.status === 304) return small;
+    }
     return env.ASSETS.fetch(req);
   },
 };
