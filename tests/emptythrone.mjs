@@ -46,6 +46,7 @@ async function own() {
 const t0 = Date.now(); let n = 0;
 while (Date.now() - t0 < LIMIT && !(await tv.locator(".result").count())) {
   if (N) for (const [k, p] of phones.entries()) await turn(p, k); else await own();
+  if (await tv.locator(".film .film-skip").count()) { await tv.waitForTimeout(500); await snap(tv, "win-film"); console.log("the winner's film played"); await tv.keyboard.press("Escape"); await tv.locator(".film").waitFor({ state: "detached", timeout: 10_000 }); }
   if (await tv.locator(".th-pop.end .th-title").count()) { await tv.waitForTimeout(900); await snap(tv, "midnight"); }
   if (shots && n < 60 && Date.now() - t0 > n * 900) await tv.screenshot({ path: `${shots}/tv-${String(n++).padStart(2, "0")}.jpg`, type: "jpeg", quality: 70 });
   await tv.waitForTimeout(60);
