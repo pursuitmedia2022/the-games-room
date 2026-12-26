@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = { chess: ["plies", 7], checkers: ["plies", 7], "five-dice": ["turn", 5], broadside: ["shotNo", 9], motive: ["hour", 3], wordsmith: ["turnNo", 2], outrank: ["bell", 5] };
+const ALL = { chess: ["plies", 7], "five-dice": ["turn", 5], broadside: ["shotNo", 9], motive: ["hour", 3], wordsmith: ["turnNo", 2], outrank: ["bell", 5] };
 const GAMES = process.argv[4] ? Object.fromEntries(process.argv[4].split(",").map((k) => [k, ALL[k]])) : ALL;
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();

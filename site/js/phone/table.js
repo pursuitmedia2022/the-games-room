@@ -263,61 +263,6 @@ export function reveal(m, ctx) {
 }
 
 
-/* ---------- Checkers: drag your piece on the board ---------- */
-const CROWN = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 28 l-3 -16 l9 7 l5 -11 l5 11 l9 -7 l-3 16 z" fill="none" stroke="#f6dc9c" stroke-width="2.6" stroke-linejoin="round"/></svg>'; // as on the TV
-function checkers(m, ctx) {
-  felt(true);
-  const files = "abcdefgh";
-  const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
-  const board = h("div", { class: "ck-board ch-phone pk-ck", role: "grid", "aria-label": "Checkers board" });
-  let from = null, drag0 = null, done = false;
-  const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
-  const go = (a, b) => { const k = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (k < 0 || done) return false; done = true; feel.thunk(); ctx.answer(m.id, String(k)); return true; };
-  const sqAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".pk-ck .ck-sq");
-  const paint = () => {
-    const dests = from != null ? movesFrom(from).map(([mv]) => mv[1]) : [];
-    const hops = from != null ? movesFrom(from).flatMap(([mv]) => mv.slice(2, -1)) : [];
-    board.replaceChildren(...order.map((i, k) => {
-      const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
-      return h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${hops.includes(i) ? " hop" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}`,
-        "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) },
-        k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
-        k >= 56 ? h("span", { class: "ck-coord file" }, files[i & 7]) : null,
-        p ? h("span", { class: `ck-pc ${p.toLowerCase()}`, html: p === "R" || p === "B" ? CROWN : null }) : null);
-    }));
-  };
-  board.addEventListener("pointerdown", (e) => {
-    const sq = e.target.closest(".ck-sq"); if (!sq || done) return;
-    const i = Number(sq.dataset.i);
-    if (from != null && from !== i && sq.classList.contains("dest")) { go(from, i); return; }
-    if (!movesFrom(i).length) { if (from != null) { from = null; paint(); } return; }
-    from = i; feel.tick(); paint();
-    const pc = board.querySelector(`.ck-sq[data-i="${i}"] .ck-pc`);
-    drag0 = { i, x0: e.clientX, y0: e.clientY, moved: false, pc, size: sq.getBoundingClientRect().width };
-    board.setPointerCapture(e.pointerId);
-  });
-  board.addEventListener("pointermove", (e) => {
-    if (!drag0) return;
-    if (!drag0.moved && Math.hypot(e.clientX - drag0.x0, e.clientY - drag0.y0) < 6) return;
-    drag0.moved = true;
-    if (drag0.pc) { drag0.pc.classList.add("lifted"); drag0.pc.style.transform = `translate(${e.clientX - drag0.x0}px, ${e.clientY - drag0.y0 - drag0.size * 0.4}px) scale(1.25)`; }
-    board.querySelectorAll(".ck-sq.over").forEach((x) => x.classList.remove("over"));
-    const t = sqAt(e.clientX, e.clientY - drag0.size * 0.4);
-    if (t && t.classList.contains("dest")) t.classList.add("over");
-  });
-  const end = (e, ok) => {
-    if (!drag0) return;
-    const d = drag0; drag0 = null;
-    if (ok && d.moved) { const t = sqAt(e.clientX, e.clientY - d.size * 0.4); if (t && go(d.i, Number(t.dataset.i))) return; feel.bad(); }
-    if (d.moved) { from = null; paint(); }
-  };
-  board.addEventListener("pointerup", (e) => end(e, true));
-  board.addEventListener("pointercancel", (e) => end(e, false));
-  paint();
-  const plate = h("div", { class: "ck-plate" }, h("span", { class: "ck-me" }, ctx.chip()), h("i", { class: "kd-mini " + (m.flip ? "b" : "r") }), h("b", {}, m.q));
-  ctx.screen(topBar(m, ctx), h("div", { class: "ck-phone" }, plate, board, note("Drag a piece to a glowing square, or tap it and then the square.")));
-}
-
 /* ---------- Five Dice: shake the cup, keep dice, score on the sheet ---------- */
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const face = (n, cls = "") => h("div", { class: "pk-die " + cls }, Array.from({ length: 9 }, (_, i) => h(PIPS[n] && PIPS[n].includes(i) ? "b" : "span")));
@@ -416,7 +361,7 @@ function tos(m, ctx) {
     note("Say it out loud for 10 points, or drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
 const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

@@ -45,7 +45,6 @@ async function solo() {
   await from("passing", state("4k3/8/8/3pP3/8/8/8/4K3", "w", "", sq("d6")), "e5", "d6", async (n) => { await p.locator(".cl").waitFor({ timeout: 3000 }); const d = await after(); check(!d.s.b[sq("d5")] && d.s.b[sq("d6")] === "P", "en passant"); check(await men(p) === n - 1, "en passant left the pawn"); });
   await from("crown", state("8/P3k3/8/8/8/8/8/4K3"), "a7", "a8", async () => { const d = await after(); check(d.s.b[0] === "Q", "promotion"); await shot(p, "crowned", 200); check(await p.locator('.fe-hop img[src*="wQ"]').count() === 1, "no queen on the board"); });
   await from("mate", state("6k1/5ppp/8/8/8/8/5PPP/3R2K1"), "d1", "d8", async () => { await p.locator(".fe-title", { hasText: "Checkmate" }).waitFor({ timeout: 6000 }); await p.waitForTimeout(1500); await shot(p, "mate"); await p.locator(".fe-act .btn").click(); await film(p, "win", WIN); await p.locator(".result").waitFor(); await shot(p, "result", 600); });
-  await p.goto(`${base}/?nowelcome#/checkers`); await p.locator(".lobby-start").click(); await p.locator(".c3-scene .ck-sq.can").first().waitFor(); await shot(p, "checkers", 2500);
   console.log("solo: special moves played"); await ctx.close();
 }
 async function party(quit) {
