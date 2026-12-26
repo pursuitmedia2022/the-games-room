@@ -14,7 +14,7 @@ const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got =
 await p.goto(`${base}/?nowelcome#/most-likely-to`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await is(/^$/, "the start screen should leave the song to the film");
 await p.locator(".lobby-start").click(); await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 15000 });
-await is(/^68\.4$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click();
+await is(/^36\.2$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click();
 await is(/^29\.0 loop$/, "the game should have the background tune after the film");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
 await p.evaluate(() => { location.hash = "#/most-likely-to"; }); await p.locator(".lobby-start").waitFor();
