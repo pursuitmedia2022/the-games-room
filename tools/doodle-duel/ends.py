@@ -28,16 +28,16 @@ def sun(c, x, y, r):
     for i in range(18):
         a = i * math.pi / 9 + v.uniform(-.03, .03); s, e = r * v.uniform(.98, 1.04), r * (1.42 if i % 2 else 1.22) * v.uniform(.96, 1.04)
         for j in range(26): u = j / 25; z = s + (e - s) * u; w = (6.4 - 2.6 * u) * r / 92 * v.uniform(.9, 1.1); d.ellipse([*q(x + math.cos(a) * z - w, y + math.sin(a) * z - w), *q(x + math.cos(a) * z + w, y + math.sin(a) * z + w)], fill=RED)
-    rub = Image.effect_noise(t.size, 60).point(lambda v: 90 if v > 186 else 255); t.putalpha(ImageChops.multiply(t.getchannel("A"), rub)); c.alpha_composite(t)
+    rub = Image.effect_noise(t.size, 60).point(lambda v: 90 if v > 186 else 255); on = c.getchannel("A").point(lambda v: 255 if v > 250 else 0).filter(ImageFilter.MinFilter(9)); t.putalpha(ImageChops.multiply(ImageChops.multiply(t.getchannel("A"), rub), on)); c.alpha_composite(t) # none of it off the edge
 def save(c, name):
     b = c.getchannel("A").point(lambda v: 255 if v > 5 else 0).getbbox(); c.crop(b).save(f"{SITE}/brand/ends/{G}-{name}.webp", quality=86, method=6)
     return [round(b[0] / K + X0, 1), round(b[1] / K + Y0, 1), round((b[2] - b[0]) / K, 1), round((b[3] - b[1]) / K, 1)]
-S = {n: pic("s_" + n) for n in "rwbk"}; sets = {}; base = new(); slab(base, 330, 206, 620, 350); sun(base, 640, 334, 100)
+S = {n: pic("s_" + n) for n in "rwbk"}; sets = {}; base = new(); slab(base, 330, 206, 620, 350); sun(base, 640, 340, 96)
 for n, x, y, w, f in (("r", 372, 300, 112, 0), ("w", 800, 288, 112, 1), ("b", 470, 408, 68, 0), ("k", 748, 402, 66, 1)): put(base, S[n], x, y, w, flip=f)
 for n in range(9):
     c = base.copy(); gap = 112 if n < 8 else 102; at = [640 + (i - (n - 1) / 2) * gap for i in range(n)]
     for i, x in enumerate(at): shade(c, x, 648, 100, 14); put(c, rock, x - 50, 596, 100, (2, -1, -2, 1, -1, 2, -2, 1)[i], h=50)
-    e = {"b": save(c, str(n)), "w": [640, 338], "cw": [640, 446]}
+    e = {"b": save(c, str(n)), "w": [640, 342], "cw": [640, 446]}
     if n: e["s"] = [[x, 572] for x in at]; e["c"] = [[x, 672] for x in at]
     sets[str(n)] = e
 c = new(); slab(c, 500, 400, 280, 230, 9); sun(c, 640, 500, 70); sets["w"] = {"b": save(c, "w"), "w": [640, 502], "cw": [640, 596]} # the winner's phone
