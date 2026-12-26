@@ -26,7 +26,7 @@ const TRACKS = {
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
   motivesong: N("itwasntme", 47.6, .26), motivefilm: N("motivefilm", 53, .26), cellblock: N("cellblock", 31.6, .26), motive: N("suspecttango", 71.08331, .13),
   // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen; "Tiptoe" loops under the game
-  ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
+  tabledance: N("tabledance", 32.2, .26), /* the winner's film, lib/ijwinfilm.js */ ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)

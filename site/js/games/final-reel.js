@@ -541,6 +541,7 @@ export default function play(root, game) {
     }
     if (Q.fullReel && !Q.bigDone) {
       Q.bigDone = true;
+      REEL_FILM.load(); // the winner's film wants the same pictures
       big("director", line("director", "full", { name: G.players[G.turn].name }), { eye: "FULL REEL" }).then(() => { if (UI.alive && UI.q === Q) next(); });
       return;
     }
