@@ -17,6 +17,8 @@ const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(nam
 const choose = (q, opts, skill = 0.85) => { const a = ANSWER.get(q), i = opts.indexOf(a); if (i < 0) errors.push(`no right answer on screen for: ${q}`); return Math.random() < skill ? i : (i + 1) % opts.length; };
 const check = (ok, what) => { if (!ok) errors.push(what); };
 
+/** The winner's film, just before the end page. */
+const won = new Set(), winFilm = async (p, name) => { const f = p.locator('.film[aria-label^="The winner"]'); if (won.has(name) || !await f.count()) return; won.add(name); await p.waitForTimeout(1500); await shot(p, `${name}-winfilm`); await p.locator(".film-skip").click({ timeout: 5000 }); };
 const skipFilm = async (p) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await p.waitForTimeout(500); await shot(p, "film"); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }).catch(() => check(false, "Skip left the video on the screen")); };
 
 async function solo() {
@@ -26,6 +28,7 @@ async function solo() {
   await p.locator(".lobby-start").click(); await skipFilm(p); let last = "", asked = 0, dabs = 0;
   const end = Date.now() + 240_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
+    await winFilm(p, "solo");
     const s = await p.evaluate(() => { const q = document.querySelector(".fh-board.ask .question"), b = [...document.querySelectorAll(".fh-ans")]; return { q: q?.textContent, live: b.some((x) => !x.disabled && !x.classList.contains("off")), o: b.map((x) => x.dataset.value), dab: !!document.querySelector(".fh-mine .fh-cell:not(:disabled)"), n: document.querySelector(".fh-hole .fh-ball")?.dataset.n, said: !!document.querySelector(".said"), miss: !!document.querySelector(".fh-cell.miss"), smash: !!document.querySelector(".fh-board.smash"), talk: document.querySelector(".fh-board.talk .fh-host img")?.src || "" }; });
     if (s.talk && !asked) await shot(p, /reg/.test(s.talk) ? "solo-reg" : "solo-dotty"); if (s.smash) await shot(p, "solo-smash");
     if (s.said) { if (!taken.has("solo-line")) await p.waitForTimeout(450); await shot(p, "solo-line"); } if (s.miss) await shot(p, "solo-miss");
@@ -33,7 +36,7 @@ async function solo() {
     else if (s.dab && s.n) { await shot(p, "solo-dab"); await p.locator(".fh-mine .fh-cell", { hasText: new RegExp(`^${s.n}$`) }).click({ timeout: 800 }).then(() => dabs++).catch(() => {}); }
     await p.waitForTimeout(30);
   }
-  check(await p.locator(".result").count(), "solo did not finish"); check(dabs > 8, `solo only dabbed ${dabs}`);
+  check(await p.locator(".result").count(), "solo did not finish"); check(won.has("solo"), "solo: no winner's film"); check(dabs > 8, `solo only dabbed ${dabs}`);
   await p.waitForTimeout(500); await shot(p, "solo-result");
   console.log(`solo: ${asked} questions, ${dabs} dabs, score ${await p.locator(".big-score").first().textContent().catch(() => "?")}`); await ctx.close();
 }
@@ -54,6 +57,7 @@ const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))
   await tv.goto(`${base}/?nowelcome#/full-house`); await tv.locator(".lobby-start").click(); await skipFilm(tv);
   let asked = 0, lastQ = "", dabs = 0; const end = Date.now() + 280_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
+    await winFilm(tv, down ? "down" : "party");
     const t = await tv.evaluate(() => ({ q: document.querySelector(".fh-board.ask .question")?.textContent, ball: !!document.querySelector(".fh-hole .fh-ball"), said: !!document.querySelector(".said"), full: !!document.querySelector(".fh-bits"), smash: !!document.querySelector(".fh-board.smash"), sign: /pancake/.test(document.querySelector(".fh-board.smash")?.textContent || ""), loot: !!document.querySelector(".fh-loot"), swing: !!document.querySelector(".fh-gap.on"), hits: document.querySelector(".fh-room")?.dataset.at }));
     if (t.smash && !wasSmash) smashes++; wasSmash = t.smash; sawSign ||= t.sign;
     if (t.smash) await shot(tv, `tv-smash${t.sign ? "-end" : t.hits}`); if (t.loot) await shot(tv, "tv-pinch");
@@ -67,7 +71,7 @@ const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))
     }));
     await tv.waitForTimeout(30);
   }
-  check(await tv.locator(".result").count(), "party did not finish"); check(down ? smashes > 3 : dabs > 14, `party dabbed ${dabs}, ${smashes} hits`);
+  check(await tv.locator(".result").count(), "party did not finish"); check(won.has(down ? "down" : "party") !== down, down ? "a winner's film after the hall came down" : "no winner's film for the party"); check(down ? smashes > 3 : dabs > 14, `party dabbed ${dabs}, ${smashes} hits`);
   await tv.waitForTimeout(500); await shot(tv, "tv-result"); if (down) check(sawSign, "the hall should have come down"); else check(pinches > 0, "nobody pinched a number");
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   console.log(`${down ? "hall lost" : "party"} (${code}): ${asked} questions, ${dabs} dabs, ${pinches} pinches, ${smashes} hits, scores ${done.join(", ")}`);
