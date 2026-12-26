@@ -83,7 +83,7 @@ const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on th
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
 const PUBSIGN = "/brand/hubs/games/last-orders.webp"; // and so does Last Orders
-const SNORE = "/brand/hubs/games/craps.webp"; // and so does Craps
+const SNORE = "/brand/hubs/games/craps.webp"; // and so does Seven's Up
 
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
