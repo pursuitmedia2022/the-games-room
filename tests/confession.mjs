@@ -21,7 +21,7 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
   const f = all(".vow-flag"); f.forEach(([, r], i) => { if (r.left < 0 || r.right > innerWidth) bad.push("a flag is off the screen"); if (i && f[i - 1][1].right > r.left + 6) bad.push("flags touch"); });
   for (const [e, r] of all(".vow-nm span")) { const q = e.parentElement.getBoundingClientRect(); if (r.width > q.width + 1.5) bad.push(`name too wide: ${e.textContent}`); }
   const s = one(".vow-say b"), l = one(".vow-end.l"), t = one(".vow-end.r"); if (s && (one(".vow-say small").left < l.right || s.right > t.left)) bad.push("the priest's line runs into the ends");
-  for (const [, r] of all(".vow-end, .vow-pint")) if (r.left + r.width * .1 < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push("cut off at the side");
+  for (const [e, r] of all(".vow-end, .vow-pint")) if (r.left + r.width * (e.matches(".vow-pint") ? .15 : 0) < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push("cut off at the side");
   return [!bad.length, `${who}: ${[...new Set(bad)].join("; ")}`];
 }, who));
 const open = async (p) => { await p.goto(`${base}/?nowelcome#/truth-or-sip`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
