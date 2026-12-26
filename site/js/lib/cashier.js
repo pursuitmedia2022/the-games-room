@@ -74,10 +74,10 @@ export function cashierPage(ranked, { foot = [], side = null, label = null, valu
 function fit(root) {
   const set = () => {
     const n = Number(root.style.getPropertyValue("--n")) || 1;
-    const side = root.querySelector(".cs-side") && window.innerWidth > 760 ? 0.36 : 0;
+    const side = root.querySelector(".cs-side") && window.innerWidth > 760 ? 0.28 : 0; // the windows have two thirds of the page
     const wAvail = window.innerWidth * (0.9 - side);
     const want = 270 * (n - 1) + 340 + 70 * (n - 1);
-    const k = Math.max(0.3, Math.min(1, wAvail / want, (window.innerHeight * 0.34) / 420));
+    const k = Math.max(0.2, Math.min(1, wAvail / want, (window.innerHeight * 0.34) / 420));
     root.style.setProperty("--k", k.toFixed(3));
   };
   set();
