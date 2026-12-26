@@ -83,7 +83,7 @@ const TRACKS = {
   // Ride the Bus, Cliffhanger (Kevin 2026-12-26 picked "Next Stop, Down"): sung on the start screen, then the country road tune loops under the game
   nextstopdown: N("nextstopdown", 29.31249, .26), cliffroad: N("cliffroad", 41.38363, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
-  fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13),
+  fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), thingon: N("thingon", 49.4, .26), // the intro film, with the song in it (lib/tosfilm.js)
   // Balls Deep, The Parents Are Away (Kevin 2026-12-26): the pop-punk song of that name is sung on the start screen, then "Act Normal" loops under the game
   parentsaway: N("parentsaway", 35.35599, .26), actnormal: N("actnormal", 44.00862, .13),
   // Most Likely To, The Daily Disgrace (Kevin 2026-12-26): the big band song "Extra! Extra!" is sung on the start screen, then "The Gossip" loops under the game
