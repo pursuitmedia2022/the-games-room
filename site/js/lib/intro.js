@@ -7,7 +7,7 @@ import { SIGN } from "./welcome.js";
 import { BANKER, bankerJingle } from "./capbanker.js";
 import { profile, loadProfile } from "./profile.js";
 import { chipEl } from "./players.js";
-import { membersOn } from "./member.js";
+import { membersOn, casinoOut } from "./member.js";
 
 const IMG = "/brand/intro/";
 const pic = (file, cls = "") => h("img", { class: "gi-img " + cls, src: IMG + file, alt: "", draggable: "false" });
@@ -36,8 +36,8 @@ const ALL = [
     "Now go on, {name}. Make me richer."],
 ];
 
-// With membership on there are no coins, chips or casino table to show off (their pictures would be out of date).
-const steps = () => ALL.filter((x) => !membersOn() || !["Four floors", "Your wallet"].includes(x[1]));
+// With membership on there are no coins or chips (or casino table) to show off (their pictures would be out of date).
+const steps = () => ALL.filter((x) => !(membersOn() && x[1] === "Your wallet") && !(casinoOut() && x[1] === "Four floors"));
 
 function tvPic() {
   const phone = (n) => h("div", { class: "gi-ph" }, h("b", {}, n), h("i"), h("i"));

@@ -22,7 +22,6 @@
 .cs-card b, .cs-card i { position: absolute; left: 66px; white-space: nowrap; font-style: normal; font-weight: 400; color: #f7d9a0; text-shadow: 0 2px 1px #5a3608, 0 3px 4px rgba(0,0,0,.8); }
 .cs-card b { bottom: 100px; line-height: 1; } .cs-card b span { display: inline-block; font-size: 84px; }
 .cs-card i { top: 506px; font-size: 33px; line-height: 1; letter-spacing: .01em; }
-.cs-card.long b { bottom: 190px; } .cs-card.long i { top: 418px; }
 .cs-paid { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; } .cs-paid .st-sash { --sw: 640px; left: 535px; top: 440px; animation: csSash .45s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes csSash { from { opacity: 0; scale: 1.5; } }
 

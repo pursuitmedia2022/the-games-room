@@ -25,8 +25,8 @@ export const HUBS = [
 ];
 export const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
 
-// Membership (Kevin 2026-12-26: "ditch the casino games"): while it's switched on, Blackjack, Roulette, Craps and Doghouse Poker
-// are put away and Last Card moves in with the Board Games. Nothing is deleted. HUBS itself is changed, so every list follows.
+// Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away Blackjack, Roulette, Craps and Doghouse Poker
+// and moves Last Card in with the Board Games. Nothing is deleted. HUBS itself is changed, so every list follows.
 const FULL = HUBS.map((x) => ({ hub: x, games: [...x.games] }));
 export function tableOn(casino) {
   const [party, classic, cards, drinking] = FULL;

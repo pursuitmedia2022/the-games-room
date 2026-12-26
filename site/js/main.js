@@ -27,7 +27,7 @@ import { feedbackButton } from "./lib/feedback.js";
 import { walletBar, chargeGoes } from "./lib/wallet.js";
 import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
-import { startMember, membersOn } from "./lib/member.js";
+import { startMember, casinoOut } from "./lib/member.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
@@ -246,7 +246,7 @@ async function route() {
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
-  if (!game || (membersOn() && !back0)) {
+  if (!game || (casinoOut() && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
     if (!hb) return home();
     if (hb.adult && !(await gate(hb, mine))) return;

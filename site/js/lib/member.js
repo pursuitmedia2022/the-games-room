@@ -13,21 +13,23 @@ try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch { /* first
 
 export const member = () => state;
 export const membersOn = () => !!state.on;
+/** The casino games are put away (a switch of its own on the server). */
+export const casinoOut = () => !!state.on && state.casino === false;
 export const minutesLeft = () => Math.max(0, Math.ceil((state.free.total - state.free.used - pending) / 60));
 
 let keep = true;
 /** A phone paying for somebody else's login: don't remember their membership as this phone's own. */
 export function justVisiting() { keep = false; }
-function paintBody() { document.body.classList.toggle("mem-on", !!state.on); }
+function paintBody() { document.body.classList.toggle("mem-on", !!state.on); document.body.classList.toggle("no-casino", casinoOut()); }
 /** Take in a fresh answer from the server and tell the screen. */
 export function setMember(s) {
   if (!s || !s.ok) return state;
-  const was = !!state.on;
+  const was = casinoOut();
   state = s;
   try { if (keep) localStorage.setItem(KEY, JSON.stringify({ ...s, card: undefined })); } catch { /* private window */ }
-  tableOn(!s.on);
+  tableOn(!casinoOut());
   paintBody();
-  window.dispatchEvent(new CustomEvent("gamesroom:member", { detail: { flipped: was !== !!s.on } }));
+  window.dispatchEvent(new CustomEvent("gamesroom:member", { detail: { flipped: was !== casinoOut() } }));
   return state;
 }
 export async function loadMember() {
@@ -57,7 +59,7 @@ async function send() {
 
 /** Starts it all off. gameId() = the game on screen; openCashier(why) shows the window. */
 export function startMember({ gameId, openCashier }) {
-  tableOn(!state.on);
+  tableOn(!casinoOut());
   paintBody();
   for (const e of ["pointerdown", "pointermove", "keydown"]) addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
   let room = null;

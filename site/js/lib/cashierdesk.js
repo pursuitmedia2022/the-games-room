@@ -67,8 +67,8 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
       const n = art.querySelector(".cs-pic:last-child .cs-card b span");
       n.textContent = s.name;
       art.querySelector(".cs-pic:last-child .cs-card i").textContent = s.since ? "Since " + month(s.since) : "On the house";
-      // A short name sits beside "House Member"; a long one gets the line above it to itself.
-      const size = () => { n.style.fontSize = ""; const w = n.offsetWidth, long = w > 340; n.closest(".cs-card").classList.toggle("long", long); if (w > 790) n.style.fontSize = 84 * 790 / w + "px"; };
+      // The name keeps clear of "House Member" on the right, so a long one is set smaller.
+      const size = () => { n.style.fontSize = ""; const w = n.offsetWidth; if (w > 480) n.style.fontSize = 84 * 480 / w + "px"; };
       size(); document.fonts?.ready.then(size);
     }
   }

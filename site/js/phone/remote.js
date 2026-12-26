@@ -51,7 +51,7 @@ const who = () => h("div", { class: "rm-who" }, drv.dname ? `${drv.dname} is pic
 function cardsView(m) {
   const hub = m.v === "hub" ? HUBS.find((x) => x.id === m.hub) : null;
   if (m.v === "hub" && !hub) return null;
-  tableOn(!m.members); // the TV says whether the casino games are put away
+  tableOn(!m.nocasino); // the TV says whether the casino games are put away
   const cards = hub ? hubCards(hub) : homeCards();
   cards.forEach((c) => { c.classList.remove("down"); c.removeAttribute("href"); c.tabIndex = -1; });
   const row = h("div", { class: "rm-row" }, h("div", { class: "rm-pad-l" }), ...cards, h("div", { class: "rm-pad-r" }));

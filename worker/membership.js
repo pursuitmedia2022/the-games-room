@@ -22,6 +22,8 @@ import { DurableObject } from "cloudflare:workers";
 
 const SWITCH = { on: false, testers: [] };
 const REAL_PAYMENTS = false;
+// Whether membership also puts the casino games away. Kevin hasn't settled it (2026-12-26), so they stay.
+const HIDE_CASINO = false;
 
 export const FREE_SECONDS = 3600;
 const PLANS = {
@@ -153,7 +155,7 @@ async function status(env, H, user, viaLink = false) {
   const member = isMember(m, mode), paid = member && !!m.plan && m.mode === mode;
   const prof = JSON.parse((await env.USERS.get("profile:" + user)) || "null") || {};
   const out = {
-    ok: true, on, pay: mode, name: prof.name || H.titleCase(user), icon: prof.icon || "", color: prof.color || "", member,
+    ok: true, on, casino: !(HIDE_CASINO || env.HIDE_CASINO === "on"), pay: mode, name: prof.name || H.titleCase(user), icon: prof.icon || "", color: prof.color || "", member,
     free: { total: FREE_SECONDS, used: m.used || 0 },
     blocked: !member && mode !== "none" && (m.used || 0) >= FREE_SECONDS, // never lock anyone out while there's no way to pay
     prices: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, dollars(p.cents)])),

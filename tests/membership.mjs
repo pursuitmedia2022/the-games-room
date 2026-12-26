@@ -131,11 +131,12 @@ const TV = { width: 1600, height: 900 };
 const u = await join();
 await u.req("/api/profile", { name: "Kevin", icon: "nana", color: "--p2" });
 const tv = await open(u, "/?nowelcome", TV);
-ok(await tv.locator(".pcard").count() === 3, "three tables: no Card & Casino");
+const AWAY = !!process.env.AWAY; // the server was started with --var HIDE_CASINO:on
+ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Casino" : "four tables: the casino games stay");
 ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem").innerText()), "the free hour shows in place of coins and chips");
 await snap(tv, "home");
-await tv.goto(base + "/?nowelcome#/blackjack"); await tv.waitForTimeout(1500);
-ok(await tv.locator(".table-home").count() === 1, "an old Blackjack link lands on the home table");
+if (AWAY) await tv.goto(base + "/?nowelcome#/blackjack"); await tv.waitForTimeout(1500);
+if (AWAY) ok(await tv.locator(".table-home").count() === 1, "an old Blackjack link lands on the home table");
 await tv.locator(".nb-mem").click(); await tv.waitForTimeout(1500);
 ok(/Your first hour is free/i.test(await tv.locator(".cs-panel").innerText()), "the Cashier opens from the bottom row"); await fits(tv, "TV, free hour");
 await snap(tv, "tv-free");
