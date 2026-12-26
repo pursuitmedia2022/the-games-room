@@ -6,7 +6,7 @@
 .pcard .lgx[data-logo="capitalism"] { scale: .84; } /* the long jewel reached both edges of its card, and its sparkles need room (Kevin wants card logos smaller) */
 .pcard .mid .lgx img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: fill; display: block; }
 .pcard .mid .lgx[data-logo="five-dice"] { width: calc(min(100cqw, 100cqh * var(--r)) * .8); } /* its picture has no empty edge of its own, so it filled the card (Kevin 2026-12-26: a bit smaller) */
-.pcard .lgx[data-logo="lie-detector"] { scale: .78; } /* room round it, and below it for the falling drop */
+.pcard .lgx[data-logo="lie-detector"] { scale: .62; } /* a tall logo, so it looks bigger than the wide ones beside it (Kevin 2026-12-26: a bit too large) */
 .lgx .lgx-base { position: relative !important; height: auto !important; }
 .lgx-l { position: absolute; inset: 0; display: block; }
 .lgx > span, .lgx-l img { animation-delay: var(--d); }
