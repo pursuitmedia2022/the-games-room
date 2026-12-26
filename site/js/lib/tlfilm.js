@@ -8,7 +8,7 @@ import { castOf, svgPic } from "./film.js";
 import { answerChipSvg } from "./chips.js";
 
 const W = 1600, H = 900, B = .4918, IN = .49, at = (n) => IN + n * B; // at(n) = when beat n falls
-const FACE = "Bodoni Moda", TEXT = "Open Sans", PLUM = "#5a1f8e", INK = "#1d0a44", GOLD = "#ffd08a";
+const FACE = "DM Serif Display", TEXT = "Open Sans", PLUM = "#5a1f8e", INK = "#1d0a44", GOLD = "#ffd08a";
 const DIR = "/brand/timeline/film/", PICS = {}; let loading = null;
 const NAMES = ["museum", "plinth", "relic", "egypt", "shipb", "shipf", "moon", "swirl", "letters", "pharaoh", "viking", "gudrun", "norman", "wig", "spaceman"];
 const pic = (n, src = `${DIR}${n}.webp`) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
@@ -18,7 +18,7 @@ export const PAST_FILM = {
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...NAMES.map((n) => pic(n)),
     ...[0, 1, 2, 3].map((i) => svgPic(answerChipSvg(i), 120, 120).then((c) => (PICS["key" + i] = c))),
-    Promise.all([document.fonts?.load(`600 100px "${FACE}"`), document.fonts?.load(`700 40px "${TEXT}"`)]).then(() => true, () => true)])
+    Promise.all([document.fonts?.load(`400 100px "${FACE}"`), document.fonts?.load(`700 40px "${TEXT}"`)]).then(() => true, () => true)])
     .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }, () => { loading = null; return false; })),
   make: async (ctx, players) => director(ctx, await castOf(players), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
 };
@@ -57,7 +57,7 @@ export function director(X, stars, hero, won = 0) {
     const t = T - from, out = clamp((to - T) / .16); if (t < 0 || out <= 0) return;
     const k = lerp(slam, 1, easeOut(t / .26));
     X.save(); X.globalAlpha = clamp(t / .1) * out; X.translate(x, y); if (turn) X.rotate(turn); X.scale(k, k);
-    X.font = `600 ${size}px "${FACE}"`; X.textAlign = align; X.textBaseline = "alphabetic"; X.lineJoin = "round";
+    X.font = `400 ${size}px "${FACE}"`; X.textAlign = align; X.textBaseline = "alphabetic"; X.lineJoin = "round";
     const len = X.measureText(text).width; if (len > wide) X.scale(wide / len, wide / len);
     const d = Math.max(3, size * .045), s = Math.max(1.5, size * .014);
     X.strokeStyle = "rgba(26,8,64,.62)"; X.lineWidth = size * .16; X.strokeText(text, 0, d * .6);
@@ -114,7 +114,7 @@ export function director(X, stars, hero, won = 0) {
   /** What's left of it. u = seconds since it broke, k = the picture's height, blow = how far the bits go. */
   function shards(x, y, k, u, blow = 900, a = 1) { BITS.forEach((b, n) => { const cx = (b[0][0] + b[1][0] + b[2][0]) / 3, cy = (b[0][1] + b[1][1] + b[2][1]) / 3, w = Math.atan2(cy - .5 + (noise(n) - .5) * .3, (cx - .5) * .75 + (noise(n + 40) - .5) * .3), v = 1 - Math.exp(-u * 2.6), far = blow * (.35 + noise(n + 7) * .75) * v; X.save(); X.globalAlpha = a; X.translate(x + (cx - .5) * k * .75 + Math.cos(w) * far, y + (cy - .5) * k + Math.sin(w) * far); X.rotate((noise(n + 90) - .5) * 9 * u); X.scale(1 + v * noise(n + 3) * .9, 1 + v * noise(n + 3) * .9); X.beginPath(); b.forEach(([p, q], j) => X[j ? "lineTo" : "moveTo"]((p - cx) * k * .75, (q - cy) * k)); X.closePath(); X.fillStyle = "rgba(255,214,240,.34)"; X.fill(); X.save(); X.clip(); put(PICS.relic, -cx * k * .75, -cy * k, k * .75, k); X.restore(); X.strokeStyle = "rgba(255,244,250,.75)"; X.lineWidth = 2; X.stroke(); X.restore(); }); }
   const YEARS = ["776 BC", "1215", "44 BC", "1492", "AD 79", "1789", "1912", "1066", "1666", "1969", "2560 BC", "1989"];
-  const loose = (y, x0, y0, size, turn, a) => { X.save(); X.globalAlpha = clamp(a); X.translate(x0, y0); X.rotate(turn); X.font = `600 ${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = size * .12; X.strokeText(y, 0, 0); X.fillStyle = "#ffe9c4"; X.fillText(y, 0, 0); X.restore(); };
+  const loose = (y, x0, y0, size, turn, a) => { X.save(); X.globalAlpha = clamp(a); X.translate(x0, y0); X.rotate(turn); X.font = `400 ${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = size * .12; X.strokeText(y, 0, 0); X.fillStyle = "#ffe9c4"; X.fillText(y, 0, 0); X.restore(); };
   function plinth(T) {
     const k = ease(T / 2.6); X.save(); camera(800, lerp(488, 450, k), lerp(1.1, 1, k)); put(PICS.plinth, 0, 0, W, H); relic(800, 489, 410, T);
     for (let i = 0; i < 16; i++) { const p = (T * (.12 + noise(i) * .1) + noise(i + 2)) % 1; soft(800 + (noise(i + 5) - .5) * 520 + Math.sin(T + i) * 20, 520 - p * 460, 5 + noise(i + 9) * 7, "255,226,160", Math.sin(p * Math.PI) * .9); } X.restore();
@@ -200,7 +200,7 @@ export function director(X, stars, hero, won = 0) {
     EVENTS.forEach(([name, year], i) => {
       const u = spring((t - .08 - i * .07) / .32), s1 = ease((T - SORT) / .36), s2 = ease((T - at(33.6)) / .36), slot = lerp(lerp(WHERE[0][i], WHERE[1][i], s1), WHERE[2][i], s2), y = 262 + slot * 104, moving = (WHERE[0][i] !== WHERE[1][i] && s1 > 0 && s1 < 1) || (WHERE[1][i] !== WHERE[2][i] && s2 > 0 && s2 < 1), side = moving ? Math.sin((s2 > 0 && s2 < 1 ? s2 : s1) * Math.PI) * (i < 2 ? 46 : -46) : 0, lit = clamp((T - at(34.5) - slot * .06) / .2), out = easeIn((T - MEND - slot * .03) / .3);
       X.save(); X.translate(lerp(800, 800, u) + side + (i % 2 ? 1 : -1) * lerp(1300, 0, u) + out * -1500, y); X.fillStyle = "rgba(8,2,30,.4)"; X.beginPath(); X.roundRect(-400, -36, 800, 92, 20); X.fill(); const g = X.createLinearGradient(0, -46, 0, 46); g.addColorStop(0, "#4a2496"); g.addColorStop(1, "#28105e"); X.fillStyle = g; X.beginPath(); X.roundRect(-400, -46, 800, 92, 20); X.fill(); X.strokeStyle = lit ? "#ffe3a6" : "rgba(240,200,130,.8)"; X.lineWidth = lit ? 4 : 2.5; X.stroke();
-      put(PICS["key" + i], -382, -34, 68, 68); X.textBaseline = "middle"; X.textAlign = "left"; X.font = `700 34px "${TEXT}"`; X.fillStyle = "#fff6e4"; X.fillText(name, -290, 2); if (lit) { X.globalAlpha = lit; X.textAlign = "right"; X.font = `600 44px "${FACE}"`; X.fillStyle = GOLD; X.fillText(year, 372, 4); } X.restore();
+      put(PICS["key" + i], -382, -34, 68, 68); X.textBaseline = "middle"; X.textAlign = "left"; X.font = `700 34px "${TEXT}"`; X.fillStyle = "#fff6e4"; X.fillText(name, -290, 2); if (lit) { X.globalAlpha = lit; X.textAlign = "right"; X.font = `400 44px "${FACE}"`; X.fillStyle = GOLD; X.fillText(year, 372, 4); } X.restore();
     });
     word("Put history in order", 800, 150, 112, T, from + .06, { to: MEND });
     if (T > MEND) { road(T); word("And mend the way home", 800, 800, 122, T, MEND + .1); }
@@ -243,7 +243,7 @@ export function director(X, stars, hero, won = 0) {
   function home(T) {
     const t = T - BACK, near = ease(t / 3.4), leap = T - LEAP, go = T * 9 + Math.max(0, leap) ** 2 * 7, light = lerp(74, 150, near) + easeIn(leap / 1.55) * 1500, lx = 800 + Math.sin(t * 1.1) * 60 * (1 - near), ly = 350;
     X.save(); if (leap > 0) { const k = 7 * clamp(leap); X.translate(Math.sin(T * 70) * k, Math.cos(T * 62) * k); } tunnel(go, { lx, ly, light });
-    GATES.forEach(([y, when]) => { const p = (T - when + .1) / 1.15; if (p < 0 || p > 1) return; const k = .16 + p ** 2.4 * 4.4, side = y === "1989" || y === "2009" ? -1 : 1; X.save(); X.globalAlpha = clamp(p * 6) * clamp((1 - p) * 5); X.translate(lerp(lx, 800 + side * 1000, p ** 2), lerp(ly, 300, p)); X.scale(k, k); X.font = `600 120px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = 14; X.strokeText(y, 0, 0); X.fillStyle = "#fff1d4"; X.fillText(y, 0, 0); X.restore(); });
+    GATES.forEach(([y, when]) => { const p = (T - when + .1) / 1.15; if (p < 0 || p > 1) return; const k = .16 + p ** 2.4 * 4.4, side = y === "1989" || y === "2009" ? -1 : 1; X.save(); X.globalAlpha = clamp(p * 6) * clamp((1 - p) * 5); X.translate(lerp(lx, 800 + side * 1000, p ** 2), lerp(ly, 300, p)); X.scale(k, k); X.font = `400 120px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = 14; X.strokeText(y, 0, 0); X.fillStyle = "#fff1d4"; X.fillText(y, 0, 0); X.restore(); });
     const pack = rest.slice(0, 6); pack.forEach((i, n) => { const x = [190, 1410, 330, 1270, 90, 1510][n], y = [610, 620, 480, 470, 440, 450][n], d = [120, 120, 92, 92, 76, 76][n], back = easeIn(leap / 1.1) * 500; fly(i, x + Math.sin(T * 2.2 + n) * 20 + (x - 800) * back * .001, y + Math.cos(T * 2.7 + n) * 18 + back, d * 1.35, T, { turn: (x - 800) * -.0002 + Math.sin(T * 4 + n) * .04, tip: sway(T, .07, n * .5) }); });
     const up = easeIn(leap / 1.5), crouch = leap < 0 ? ease((T - LEAP + .3) / .3) : 1 - easeOut(leap / .2); X.globalAlpha = 1; fly(hero, lerp(800 + Math.sin(t * 1.7) * 70 * (1 - ease((T - 31) / .7)), lx, up), lerp(590 + Math.cos(t * 2.2) * 14 + crouch * 34, ly + 10, up), lerp(250, 16, up), T, { tail: leap > 0 ? 1.8 : 1, turn: Math.sin(t * 1.7 + 1.2) * .09 * (1 - up), tip: sway(T, .06) }); X.restore();
     word("Back to today", 800, 862, 128, T, BACK + .08, { to: at(63.4) }); word("One more jump", 800, 862, 128, T, LEAP, { to: 32.9 }); flash(t, .22); if (leap > .9) dim(ease((leap - .9) / .7), "255,247,230");

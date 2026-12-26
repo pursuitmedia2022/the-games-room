@@ -12,8 +12,8 @@ const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100
 // Timeline (Kevin 2026-12-26: "Pulse logo."): the vortex turns, and a pulse of light runs out of it and lifts each letter as it passes.
 // Its parts and these places come from tools/timeline-past/logo/parts.cjs: letter, left, top, width, height, the point it turns about,
 // how long after the pulse starts it is reached (s), and how far it is pushed out and up (all but the time in %).
-const LETTERS = [["t", -1.184, 17.889, 26.25, 66.806, 49.9, 45.5, 1.42, -2.9, 5.4], ["i", 12.609, 17.889, 17.891, 66.806, 50, 45.5, 1.15, -3.2, 5.4], ["m", 19.158, 17.889, 31.016, 66.806, 49.9, 45.5, .77, -1, 5.4], ["e", 38.783, 17.889, 23.281, 66.806, 49.9, 45.5, .33, 0, 5.4],
-  ["l", 50.676, 17.889, 18.672, 66.806, 49.8, 45.5, .61, 1.1, 5.4], ["i", 57.959, 17.889, 17.891, 66.806, 50, 45.5, .81, 1.9, 5.4], ["n", 64.508, 17.889, 24.844, 66.806, 49.9, 45.5, 1.1, 2.2, 5.4], ["e", 77.962, 17.889, 23.281, 66.806, 49.9, 45.5, 1.47, 3.4, 5.4]];
+const LETTERS = [["t", -1.694, 17.889, 27.031, 66.806, 49.9, 45.5, 1.43, -2.8, 5.4], ["i", 14.241, 17.889, 17.031, 66.806, 49.9, 45.5, 1.11, -3.2, 5.4], ["m", 20.457, 17.889, 30.781, 66.806, 50, 45.5, .73, -.9, 5.4], ["e", 39.943, 17.889, 23.047, 66.806, 50, 45.5, .36, .1, 5.4],
+  ["l", 51.635, 17.889, 17.813, 66.806, 49.8, 45.5, .62, 1.2, 5.4], ["i", 58.542, 17.889, 17.031, 66.806, 49.9, 45.5, .81, 2, 5.4], ["n", 64.758, 17.889, 25.391, 66.806, 49.9, 45.5, 1.12, 2.2, 5.4], ["e", 78.67, 17.889, 23.047, 66.806, 50, 45.5, 1.49, 3.5, 5.4]];
 function pulseLogo() {
   const pic = (n) => `<img src="/brand/timeline/logo/${n}.webp" alt="">`, d = -(Math.random() * 8).toFixed(2);
   const word = LETTERS.map(([s, x, y, w, hh, px, py, wait, out, up], i) => `<span class="tlg-l" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;transform-origin:${px}% ${py}%;--at:${wait}s;--n:${i};--out:${out}%;--up:-${up}%">${pic("l-" + s)}${pic("w-" + s)}</span>`).join("");

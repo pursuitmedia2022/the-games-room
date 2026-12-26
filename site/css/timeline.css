@@ -1,6 +1,6 @@
 /* Timeline: Stuck in the Past (games/timeline.js, phone/timeline.js, lib/tunnel.js). The players fly along a glowing line of years, racing home to today. The
    stage is 1600 x 900 units, scaled by the game; the scenery runs 200 units past each side and 180 past the top and bottom for other screen shapes. */
-body.ingame[data-felt="lk-past"], body.phone.on-felt[data-felt="lk-past"] { --lk1: #6a34c0; --lk2: #35136e; --lk3: #190838; --tl-gold: #ffd08a; --tl-serif: "Bodoni Moda", "Playfair Display", Georgia, serif; --tl-glass: linear-gradient(160deg, rgba(74,34,140,.92), rgba(34,12,78,.92)); }
+body.ingame[data-felt="lk-past"], body.phone.on-felt[data-felt="lk-past"] { --lk1: #6a34c0; --lk2: #35136e; --lk3: #190838; --tl-gold: #ffd08a; --tl-serif: "DM Serif Display", "Playfair Display", Georgia, serif; --tl-glass: linear-gradient(160deg, rgba(74,34,140,.92), rgba(34,12,78,.92)); }
 body.ingame[data-felt="lk-past"] .nr-bot { background: linear-gradient(rgba(20,6,50,.3), rgba(20,6,50,.3)), var(--felt-noise), var(--lk2); }
 body.ingame[data-felt="lk-past"]:has(#tl) { background: #150a3c; overflow: hidden; }
 body.ingame[data-felt="lk-past"]:has(#tl) .nr-bot { background: linear-gradient(rgba(52,20,108,.92), rgba(30,10,68,.96)); border-top: 1.5px solid rgba(240,200,130,.55); height: var(--nr-bot); z-index: 1; clip-path: none !important; }
@@ -12,7 +12,7 @@ body.ingame[data-felt="lk-past"]:has(#tl) :is(.nr-line, .ladder) { display: none
 .tl-sky { left: -200px; top: -180px; width: 2000px; height: 1260px; background: url(/brand/timeline/tunnel.webp) center / 100% 100%; box-shadow: 0 0 0 1400px #150a3c; }
 .tl-sky::after { content: ""; position: absolute; inset: 0 -2px; background: linear-gradient(90deg, #150a3c, transparent 9%, transparent 91%, #150a3c); } /* very wide screens: the tunnel fades out instead of stopping */
 .tl-glow { left: 587px; top: 130px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,250,235,.95) 35%, rgba(255,226,190,.4) 65%, transparent); animation: tl-glow 3.2s ease-in-out infinite alternate; } @keyframes tl-glow { from { opacity: .35; } to { opacity: .75; } }
-.tl-today { left: 687px; top: 302px; width: 200px; text-align: center; font: 600 38px/1.2 var(--tl-serif); color: #6b1f86; } .home .tl-today { opacity: 0; transition: opacity .4s; }
+.tl-today { left: 687px; top: 302px; width: 200px; text-align: center; font: 400 38px/1.2 var(--tl-serif); color: #6b1f86; } .home .tl-today { opacity: 0; transition: opacity .4s; }
 .tl-shade { left: -1200px; right: -1200px; top: -900px; height: 1010px; background: linear-gradient(#22095080 0, #220950 80%, rgba(34,9,80,0)); pointer-events: none; }
 
 /* the players. x, y = the middle of the player's chip */
@@ -33,7 +33,7 @@ body.ingame[data-felt="lk-past"]:has(#tl) :is(.nr-line, .ladder) { display: none
 /* the question, top left */
 .tl-box { left: 112px; top: 118px; width: 500px; } .tl-in { animation: tl-in .28s ease-out; } @keyframes tl-in { from { opacity: 0; transform: translateY(10px); } }
 .tl-k { font: 700 14.5px/1.3 "Open Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--tl-gold); text-shadow: 0 1px 6px #14062e; }
-.tl-big, body.ingame main .tl-in .tl-big.question { margin: 0; max-width: none; text-align: left; font: 600 43px/1.12 var(--tl-serif); letter-spacing: 0; color: #fff; text-shadow: 0 2px 12px rgba(20,6,52,.85); text-wrap: balance; }
+.tl-big, body.ingame main .tl-in .tl-big.question { margin: 0; max-width: none; text-align: left; font: 400 43px/1.12 var(--tl-serif); letter-spacing: 0; color: #fff; text-shadow: 0 2px 12px rgba(20,6,52,.85); text-wrap: balance; }
 body.ingame main .tl-in .tl-big.question { margin: 3px 0 13px; }
 .tl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .tl-tile { all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 11px; height: 74px; padding: 0 13px; border-radius: 12px; background: var(--tl-glass); color: #fff6e4; box-shadow: inset 0 0 0 1.5px rgba(240,200,130,.75), 0 8px 18px rgba(8,2,30,.45); }
@@ -46,7 +46,7 @@ button.tl-tile { cursor: pointer; } button.tl-tile:is(:hover, :focus-visible):no
 
 /* the right order */
 .tl-list { display: grid; gap: 8px; margin-top: 10px; } .tl-list .tl-tile { height: 53px; gap: 15px; animation: tl-deal .4s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i) * 170ms); } @keyframes tl-deal { from { opacity: 0; transform: translateX(-60px); } }
-.tl-y { flex: none; width: 92px; font: 600 25px/1 var(--tl-serif); color: var(--tl-gold); white-space: nowrap; } .tl-list .label { max-height: 46px; }
+.tl-y { flex: none; width: 92px; font: 400 25px/1 var(--tl-serif); color: var(--tl-gold); white-space: nowrap; } .tl-list .label { max-height: 46px; }
 .tl-tile i { font: 800 21px/1 "Open Sans", sans-serif; } .tl-tile.good i { color: #9df08a; } .tl-tile.bad i { color: #ff9a8a; } .tl-tile.good { box-shadow: inset 0 0 0 2px #9df08a, 0 8px 18px rgba(8,2,30,.45); }
 
 /* what happened */
@@ -57,7 +57,7 @@ button.tl-tile { cursor: pointer; } button.tl-tile:is(:hover, :focus-visible):no
 .tl-in.final .tl-big { font-size: 56px; text-align: center; } body.ingame main .tl-in.final p { max-width: none; text-align: center; text-wrap: balance; }
 .tl-heroes { left: 200px; width: 1200px; height: 262px; top: 196px; display: flex; justify-content: center; align-items: flex-end; gap: 44px; } .tl-hero { --s: 160px; animation: tl-land 1s .9s cubic-bezier(.2,1.3,.4,1) backwards; } @keyframes tl-land { from { transform: scale(.05); opacity: 0; } }
 .tl-hero .tl-chip { width: var(--s); height: var(--s); animation: tl-hop .55s ease-in-out infinite alternate; } @keyframes tl-hop { to { translate: 0 -14px; } }
-.tl-hero b { display: block; width: calc(var(--s) + 34px); margin: 20px -17px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 600 27px/1.2 var(--tl-serif); color: #6b1f86; } .n1 .tl-hero b { visibility: hidden; }
+.tl-hero b { display: block; width: calc(var(--s) + 34px); margin: 20px -17px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 400 27px/1.2 var(--tl-serif); color: #6b1f86; } .n1 .tl-hero b { visibility: hidden; }
 .n3 .tl-hero, .n4 .tl-hero { --s: 130px; } .n5 { gap: 26px; } .n5 .tl-hero { --s: 100px; } .n5 .tl-hero b { font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .tl-bob, .tl-bob::before, .tl-glow, .tl-in, .tl-list .tl-tile, .tl-hero, .tl-hero .tl-chip { animation: none !important; } }
 
@@ -75,7 +75,7 @@ body.phone[data-felt="lk-past"] #pad:has(.tl-pad) { padding-bottom: 0; }
 .tl-pad { flex: 1; display: flex; flex-direction: column; gap: 9px; user-select: none; -webkit-user-select: none; } .tl-pad .pk-bar { flex: none; }
 
 .tl-pad .tl-k { margin-top: 5px; text-align: center; font-size: .82rem; letter-spacing: 0; text-transform: none; }
-body.phone[data-felt="lk-past"] #pad .tl-pad .pk-q { margin: 0 0 3px; text-align: center; font: 600 2rem/1.1 var(--tl-serif); }
+body.phone[data-felt="lk-past"] #pad .tl-pad .pk-q { margin: 0 0 3px; text-align: center; font: 400 2rem/1.1 var(--tl-serif); }
 .tl-cards { position: relative; flex: none; height: calc(4 * 58px + 27px); }
 .tl-card { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; height: 58px; padding: 0 14px 0 11px; display: flex; align-items: center; gap: 11px; border-radius: 13px; background: linear-gradient(160deg, rgba(84,40,156,.96), rgba(40,15,90,.96)); color: #fff6e4; box-shadow: inset 0 0 0 1.5px rgba(240,200,130,.75), 0 6px 14px rgba(8,2,30,.45); font: 700 1rem/1.2 "Open Sans", sans-serif; transition: transform .2s; cursor: grab; }
 .tl-card.long { font-size: .88rem; } .tl-card .k { flex: none; width: 32px; height: 32px; } .tl-card .k svg { display: block; width: 100%; height: 100%; } .tl-card > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -87,7 +87,7 @@ body.phone[data-felt="lk-past"] #pad .tl-pad .pk-q { margin: 0 0 3px; text-align
 .tl-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; } .tl-page .tl-big { text-align: center; font-size: 3rem; }
 body.phone[data-felt="lk-past"] .tl-page p { margin: 0; font: 700 1.1rem/1.4 "Open Sans", sans-serif; color: #fff; text-wrap: balance; } body.phone[data-felt="lk-past"] .tl-page .tl-far { color: var(--tl-gold); }
 .tl-truth { list-style: none; margin: 14px 0 0; padding: 0; width: 100%; display: grid; gap: 8px; text-align: left; } .tl-truth li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border-radius: 12px; background: var(--tl-glass); box-shadow: inset 0 0 0 1.5px rgba(240,200,130,.55); font: 700 .92rem/1.25 "Open Sans", sans-serif; }
-.tl-truth b { flex: none; width: 74px; font: 600 1.2rem/1 var(--tl-serif); color: var(--tl-gold); white-space: nowrap; }
+.tl-truth b { flex: none; width: 74px; font: 400 1.2rem/1 var(--tl-serif); color: var(--tl-gold); white-space: nowrap; }
 @media (orientation: landscape) and (max-height: 520px) {
   .tl-pad { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 24px; row-gap: 4px; } .tl-pad > * { grid-column: 1; } .tl-pad .pk-bar { grid-column: 1 / -1; } .tl-pad > .tl-pull { grid-column: 2; grid-row: 2 / 5; margin: 0; min-height: 0; } .tl-pull img { width: 320px; } .tl-hint { left: 0; top: 4px; }
   .tl-cards { height: calc(4 * 44px + 27px); } .tl-card { height: 44px; font-size: .9rem; } .tl-card .k { width: 26px; height: 26px; } body.phone[data-felt="lk-past"] #pad .tl-pad .pk-q { font-size: 1.4rem; } .tl-page { gap: 5px; } .tl-page .tl-big { font-size: 2.1rem; } .tl-truth { grid-template-columns: 1fr 1fr; margin-top: 6px; } .tl-truth li { min-height: 38px; }
