@@ -16,6 +16,7 @@ import { wordStage, worth } from "../../lib/wordstage.js";
 import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 
 let DICT = null;
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
@@ -84,10 +85,12 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   lookFelt("words");
   const dictP = loadWords();
+  themeSong("spellitout", "letterlounge"); // sung once on the start screen
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Coloured squares boost your score: 2L and 3L multiply a letter, 2W and 3W the whole word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
   });
   if (!life.alive) return;
+  musicStart("letterlounge");
   const dict = await dictP;
   const humans = gamePlayers();
   const party = isParty(humans);

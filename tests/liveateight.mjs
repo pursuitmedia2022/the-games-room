@@ -15,6 +15,8 @@ const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.me
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 const index = (q, opts, right) => { const i = opts.indexOf(ANSWER.get(q)); check(i >= 0, `no right answer on screen: ${q}`); return right ? i : (i + 1) % opts.length; };
+/** The winner's film comes just before the scores. */
+const winner = async (p, name) => { const f = p.locator('.film[aria-label^="The winner"]'); if (taken.has(name + "-seen") || !await f.count()) return; taken.add(name + "-seen"); await shot(p, name, 6000); await p.locator(".film-skip").click({ timeout: 3000 }).catch(() => check(false, "the winner's film ended by itself")); };
 const state = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .question")?.textContent, live: !!document.querySelector("button.ls-ans:not(:disabled)"), o: [...document.querySelectorAll(".ls-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".ls-ans.correct"), big: document.querySelector(".ls-big")?.textContent || "", over: !!document.querySelector(".result"), fly: !!document.querySelector(".ls-fly"), splat: !!document.querySelector(".ls-splat"), count: document.querySelector(".ls-count")?.textContent }));
 
 async function solo() {
@@ -23,14 +25,14 @@ async function solo() {
   await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 3000); await p.locator(".film-skip").click({ timeout: 3000 }).catch(() => check(false, "the film ended by itself")); // the intro film, once each time the app is opened
   let last = "", asked = 0; const end = Date.now() + 75_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break;
+    await winner(p, "solo-winfilm"); const s = await state(p); if (s.over) break;
     if (/^Live/.test(s.big)) await shot(p, "solo-title", 100); if (s.count === "2") await shot(p, "solo-count"); if (/Still/.test(s.big)) await shot(p, "solo-right", 700);
     if (/^Off/.test(s.big)) await shot(p, "solo-off", 700);
-    if (s.live && s.q !== last) { last = s.q; asked++; await shot(p, "solo-question", 200); await p.locator(".ls-ans").nth(index(s.q, s.o, asked < 5)).click({ timeout: 2500 }).catch(() => {}); }
-    else if (s.big && asked > 1 && asked < 5) await p.keyboard.press("Enter");
+    if (s.live && s.q !== last) { last = s.q; asked++; await shot(p, "solo-question", 200); await p.locator(".ls-ans").nth(index(s.q, s.o, asked < 7)).click({ timeout: 2500 }).catch(() => {}); }
+    else if (s.big && asked > 1 && asked < 7) await p.keyboard.press("Enter");
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, "solo did not finish"); check(asked === 5, `solo asked ${asked} questions`); await shot(p, "solo-result", 900);
+  check((await state(p)).over, "solo did not finish"); check(taken.has("solo-winfilm-seen"), "no winner's film after six right"); check(asked === 7, `solo asked ${asked} questions`); await shot(p, "solo-result", 900);
   const score = +(await p.locator(".big-score").first().textContent().catch(() => "0")).replace(/\D/g, ""); check(score > 1000, `solo score ${score}`);
   console.log(`solo: ${asked} questions, score ${score}`); await ctx.close();
 }
@@ -47,7 +49,7 @@ async function group() {
   await tv.goto(`${base}/?nowelcome#/one-take`); await tv.waitForTimeout(2500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, "tv-film", 2500); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
   let asked = 0, inRound = 0, lastQ = "", threw = 0, hit = 0, rounds = 0, late = 0, was = ""; const end = Date.now() + 130_000;
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break;
+    await winner(tv, "tv-winfilm"); const t = await state(tv); if (t.over) break;
     if (t.count && was !== "count") { rounds++; inRound = 0; } was = t.count ? "count" : "";
     if (t.q && t.q !== lastQ) { lastQ = t.q; asked++; inRound++; }
     if (t.q && !t.done && inRound === 1) await shot(tv, "tv-question", 250); if (t.done && inRound === 2) await shot(tv, "tv-answer", 200); if (/^Off/.test(t.big)) await shot(tv, "tv-off", 500);
@@ -67,7 +69,7 @@ async function group() {
     if (t.big && taken.size > 14) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(rounds === 3, `party played ${rounds} rounds`); await shot(tv, "tv-result", 900);
+  check((await state(tv)).over, "party did not finish"); check(taken.has("tv-winfilm-seen"), "no winner's film for the party"); check(rounds === 3, `party played ${rounds} rounds`); await shot(tv, "tv-result", 900);
   if (N > 2) { check(threw > 0, "nobody could throw a tomato"); check(hit > 0, "no tomato hit a phone"); }
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).catch(() => "none"))); check(!done.includes("none"), "a phone has no final score");
   check(+done[0].replace(/\D/g, "") > +done[1].replace(/\D/g, ""), `Ann never fell but scored ${done[0]} to ${done[1]}`);
