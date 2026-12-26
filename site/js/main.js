@@ -2,6 +2,7 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
+import { curtainLogo } from "./lib/logofx.js";
 import { curtain, curtainsOpen } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
@@ -268,7 +269,7 @@ async function route() {
   };
   // From the table or a hub, the curtains close on the game's logo while it loads, then open on its lobby.
   if (document.body.classList.contains("menu") && game.logo)
-    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 2600, during: open });
+    curtain({ show: curtainLogo(game.logo), hold: 2600, during: open });
   else await open();
 }
 window.addEventListener("hashchange", route);
