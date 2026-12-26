@@ -1,6 +1,5 @@
-// Kings Cup's own look (Kevin 2026-12-23): a ring of real playing cards round a gold chalice. The chalice is a set of
-// rendered pictures (tools/game-looks/r2), one per King drawn: another ruby lights and the wine comes up.
-// Shared by the TV (games/table/kings-cup.js) and the phones (phone/table.js); sizes live in css/drinks.css.
+// Kings Cup's cards, and the King in his bath as the phones and small screens show him (The King's Bathwater, Kevin's pick 2026-12-26). The big stage is
+// lib/bathstage.js. Shared by the TV (games/table/kings-cup.js) and the phones (phone/table.js); sizes live in css/drinks.css and css/bathstage.css.
 import { h } from "./util.js";
 import { rankText, cardName, RED } from "./cards.js";
 
@@ -19,26 +18,21 @@ export function kcFace(c) {
   return el;
 }
 
-/** A navy card back. */
+/** A navy card back. Red with a gold crown in Kings Cup (css/bathstage.css). */
 export function kcBack() {
   const el = h("div", { class: "kc-card kc-bk", "aria-hidden": "true" });
-  el.innerHTML = `<svg viewBox="0 0 200 280"><rect width="200" height="280" rx="16" fill="#fffdf6"/><rect x="12" y="12" width="176" height="256" rx="9" fill="#1d2f6f"/><g stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none">${[0, 1, 2, 3].map((k) => `<path d="M100 ${30 + k * 22} L${176 - k * 17} 140 L100 ${250 - k * 22} L${24 + k * 17} 140Z"/>`).join("")}</g></svg>`;
+  el.innerHTML = `<svg viewBox="0 0 200 280"><rect width="200" height="280" rx="16" fill="#fffdf6"/><rect x="12" y="12" width="176" height="256" rx="9" fill="#1d2f6f"/><g stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none">${[0, 1, 2, 3].map((k) => `<path d="M100 ${30 + k * 22} L${176 - k * 17} 140 L100 ${250 - k * 22} L${24 + k * 17} 140Z"/>`).join("")}</g><path class="kc-crown" d="${CROWN}" display="none"/></svg>`;
   return el;
 }
 
-/** The chalice. set(kings) lights that many rubies; pass pour to show the drink going in. */
-export function chalice(kings = 0) {
-  const pics = Array.from({ length: 5 }, (_, i) => h("img", { src: `/brand/kings-cup/cup-${i}.webp`, alt: "", draggable: "false" }));
-  const el = h("div", { class: "kc-cup", role: "img" }, h("i", { class: "kc-glow" }), h("i", { class: "kc-shade" }), h("i", { class: "kc-stream" }), pics,
-    Array.from({ length: 4 }, (_, i) => h("i", { class: `kc-ruby r${i}` })));
+/** The King in his bath, for phones and small screens. set(kings) lights that many rubies and muddies the water; pass pour to show the drink going in. */
+export function bathCup(kings = 0) {
+  const el = h("div", { class: "kc-cup", role: "img" }, ["tub", "wash", "lord", "near", "stream"].map((c) => h("i", { class: "kc-" + c })), Array.from({ length: 4 }, (_, i) => h("i", { class: `kc-ruby r${i}` })));
   el.set = (n, pour = false) => {
-    pics.forEach((p, i) => p.classList.toggle("on", i <= n));
-    el.setAttribute("aria-label", `The King's Cup, ${n} of 4 Kings`);
-    el.classList.toggle("full", n === 4);
+    el.dataset.kings = n; el.setAttribute("aria-label", `The King's bath, ${n} of 4 Kings`);
+    el.querySelectorAll(".kc-ruby").forEach((r, i) => r.classList.toggle("on", i < n));
     if (!pour) return;
     el.classList.remove("pour"); void el.offsetWidth; el.classList.add("pour");
-    const ruby = el.querySelector(`.kc-ruby.r${n - 1}`);
-    ruby.classList.remove("flash"); void ruby.offsetWidth; ruby.classList.add("flash");
   };
   el.set(kings);
   return el;
