@@ -51,9 +51,9 @@ async function group() {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Barry is selling/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
-  let asked = 0, last = "", most = 0, back = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
+  let asked = 0, last = "", most = 0, back = false, won = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; fits(t, "TV"); most = Math.max(most, t.swim); back ||= /back in the air/.test(t.big);
+    if (await tv.locator('.film[aria-label^="The winner"]').count()) { if (!won) { won = true; await film(tv, `tv${N}-winfilm`); } continue; } const t = await state(tv); if (t.over) break; fits(t, "TV"); most = Math.max(most, t.swim); back ||= /back in the air/.test(t.big);
     if (t.ask && t.set && t.set !== last) { last = t.set; asked++; }
     if (asked === 1 && t.ask) await shot(tv, T + "first", 400); if (asked === 1 && /^It was/.test(t.big)) await shot(tv, T + "reveal", 180); if (asked === 3 && t.swim) await shot(tv, T + "water"); if (asked === 6 && t.ask) await shot(tv, T + "question", 500);
     if (/in the water|swimming/.test(t.big)) await shot(tv, T + "swimming", 300); if (t.final) await shot(tv, T + "final", 700);
@@ -74,7 +74,7 @@ async function group() {
     }));
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(asked === 10, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
+  check((await state(tv)).over, "party did not finish"); check(won, "no winner's film for the party"); check(asked === 10, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(!done.includes(-1), "a phone has no final score");
   check(done[N - 1] === 0, `the player who never answered scored ${done[N - 1]}`); check(done[0] === Math.max(...done) && done[0] > 500, `the player who was always right did not win: ${done}`); check(most > 0, "nobody was in the water");
   for (const k of ["up", "tooslow", "splash", "youreout", ...(N > 2 ? ["wrongcrate"] : [])]) check(saw.has(k), `no phone showed "${k}"`); console.log(`party of ${N} (${code}): ${asked} questions, scores ${done.join(", ")}; pages ${[...saw]}; back in the air ${back}`);

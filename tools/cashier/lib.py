@@ -83,15 +83,15 @@ def cashpile(x, y, z, rows=((4, 3), (3, 3), (2, 2), (1, 1)), s=1, seed=1, j=.2):
     for k, (a, b) in enumerate(rows):
         for i in range(a):
             for q in range(b): cash((x+((i-(a-1)/2)*1.56+r.uniform(-j, j))*s, y+((q-(b-1)/2)*.72+r.uniform(-j, j)*.4)*s, z+(.13+k*.25)*s), r.uniform(-j, j), s=s)
-def out(name, scale, spp, d, W=1600, H=900, expo=0, box=None):
+def out(name, scale, spp, d, W=1600, H=900, expo=0, box=None, look="AgX - Medium High Contrast"):
     """<name>.png with everything, and <name>-front.png with only what stands in front of the chips (lit by the whole scene)"""
     S = bpy.context.scene
     if box: S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = box[0], box[1], 1-box[3], 1-box[2]
-    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; render(f"{d}/{name}.png", W, H, scale, spp, expo, pts=P)
+    S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; render(f"{d}/{name}.png", W, H, scale, spp, expo, look, pts=P)
     if FRONT:
         keep = set(FRONT)
         for o in bpy.data.objects: o.visible_camera = o in keep or (o.parent in keep)
-        S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; render(f"{d}/{name}-front.png", W, H, scale, spp, expo)
+        S.render.film_transparent = True; S.render.image_settings.color_mode = "RGBA"; render(f"{d}/{name}-front.png", W, H, scale, spp, expo, look)
 def postex(arr, size=9, rough=.85, bump=.35):
     """a picture laid flat over anything facing the camera: size units to one repeat"""
     m = texmat(arr, rough, bump=bump); nt = m.node_tree; g = nt.nodes.new("ShaderNodeNewGeometry"); s = nt.nodes.new("ShaderNodeSeparateXYZ"); c = nt.nodes.new("ShaderNodeCombineXYZ"); v = nt.nodes.new("ShaderNodeVectorMath"); v.operation = "SCALE"; v.inputs[3].default_value = 1/size

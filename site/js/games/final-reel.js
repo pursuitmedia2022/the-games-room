@@ -10,7 +10,8 @@ import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, play as sound, soundOn as globalSound, payoutSound } from "../lib/fx.js";
-import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
+import { AGAIN_ICON } from "../lib/cashier.js";
+import { endPage, ownTitle } from "../lib/endpage.js";
 import { curtain } from "../lib/curtain.js";
 import { themeSong, musicStart, cashierMusic } from "../lib/music.js";
 import { comicArt } from "../lib/comic.js";
@@ -176,7 +177,7 @@ export default function play(root, game) {
     return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${dice()}</span></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", UI.screen === "board" || UI.screen === "question"); }
+  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", ["board", "question", "win"].includes(UI.screen)); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -557,16 +558,13 @@ export default function play(root, game) {
     lsSet(LS_KEY, null);
     const w = G.players[G.winner];
     const order = G.players.slice().sort((a, b) => (a === w ? -1 : b === w ? 1 : countPieces(b) - countPieces(a) || (b.score || 0) - (a.score || 0)));
-    // Kevin 2026-12-06: the same Cashier end page as every other game.
     paint(shell(game.name, '<div class="fr-cash fr-win"></div>'));
     const cp = order.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p), score: p.score || 0, src: p }));
-    const note = document.createElement("div"); note.className = "cs-note";
-    note.innerHTML = `<span>Winner</span><b>${esc(w.name)} · ${countPieces(w)} of ${needed()} pieces</b>`;
-    const btns = document.createElement("div"); btns.className = "cs-btns";
+    const btns = document.createElement("div"); btns.className = "es-btns";
     btns.innerHTML = '<button type="button" class="btn cs-again" data-f data-a="again" id="fr-again" aria-label="Play again" title="Play again">' + AGAIN_ICON + '</button><button type="button" class="btn secondary" data-f data-a="setup">Change players</button><button type="button" class="btn secondary" data-f data-a="close">All games</button>';
-    const side = document.createElement("aside"); side.className = "cs-side";
-    side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
-    $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));
+    const side = document.createElement("aside"); side.className = "es-hs";
+    side.innerHTML = '<h2>High scores</h2><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
+    $(".fr-cash").replaceChildren(endPage(game.id, cp, 1, { side, foot: btns }));
     const end = $(".fr-cash .cashier"); if (soundOn()) payoutSound(end, cashierMusic(game.id, end));
     focusFirst("#fr-again");
     // Scores go on the online board (computer players don't count).
@@ -577,10 +575,10 @@ export default function play(root, game) {
     (async () => {
       let last = null;
       for (const p of humans) if ((p.score || 0) > 0) last = await submitScore(game.id, p.name, p.score, mode);
-      for (const p of humans) if (p.remote && phonesOn()) party.room.to(p.id, { t: "done", game: game.name, score: p.score || 0, place: order.indexOf(p) + 1, of: order.length });
+      for (const p of humans) if (p.remote && phonesOn()) party.room.to(p.id, { t: "done", game: game.name, score: p.score || 0, place: order.indexOf(p) + 1, of: order.length, id: game.id, won: p === w, title: p === w ? ownTitle(game.id) : "" });
       const b = last || (await getBoard(game.id));
       const box = $("#fr-hs");
-      if (box) box.replaceChildren(boardTable(b, { limit: 10, highlight: { name: w.cpu ? humans[0].name : w.name, score: w.cpu ? humans[0].score : w.score } }));
+      if (box) box.replaceChildren(boardTable(b, { limit: 5, highlight: { name: w.cpu ? humans[0].name : w.name, score: w.cpu ? humans[0].score : w.score } }));
     })();
   }
 

@@ -20,7 +20,7 @@ export const playerChipSvg = (color, icon) => `${SVG}${picture(color, icon)}</sv
 
 /** A player's chip character with their short name (3 letters) on a small plate across the bottom edge. */
 export function namedChipSvg(color, icon, name) {
-  const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
+  const nm = (String(name || "").replace(/^the \s*(?=\S)/i, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
   return `${SVG}${picture(color, icon)}<rect x="24" y="83" width="52" height="21" rx="10.5" fill="#14100c" stroke="#d4b07a" stroke-width="1.8"/><text x="51" y="98.6" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text></svg>`;
 }
 

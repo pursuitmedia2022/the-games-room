@@ -23,6 +23,7 @@ import { musicStart, themeSong } from "../lib/music.js";
 import { fhSfx } from "../lib/fhsfx.js";
 import { playFilm } from "../lib/film.js";
 import { BINGO_FILM } from "../lib/fhfilm.js";
+import { spinsFilm } from "../lib/fhwin.js";
 
 const DAB = 10, LINE = 50, SHORT_WIN = 200, STANDING = 20; // STANDING: solo, for every hit the hall could still have taken
 // How many hits the hall can take, by number of players. Played out by computer so a room that gets about two in three right
@@ -336,6 +337,11 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   window.removeEventListener("resize", place);
+  if (winners.length && hits < HP) { // the winner's film, if the hall is still standing. Whoever has the most points stars in it, the same as on the end page
+    const top = Math.max(...players.map((p) => p.score));
+    if (party.room) phoneWait("Eyes on the TV! Everybody on the record.");
+    await playFilm(spinsFilm(players.filter((p) => p.score === top)), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, {
     lines: hits >= HP ? [`The hall came down on question ${no}. No jackpot tonight.`] : !winners.length ? ["Nobody filled their card this time."]
       : solo ? [`${mode === "line" ? "A line" : "Full house"} in ${no} questions. The hall could have taken ${HP - hits} more ${HP - hits === 1 ? "hit" : "hits"}.`] : [`${names(winners)} got ${mode === "line" ? "the first line" : "the full house"} on question ${no} and saved the hall.`],
