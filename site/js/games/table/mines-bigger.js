@@ -10,8 +10,7 @@ import { getBoard } from "../../lib/scores.js";
 import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
-import { DROP_FILM } from "../../lib/dropfilm.js";
-import { chosenFilm } from "../../lib/pyramidfilm.js";
+import { DROP_FILM, moonFilm } from "../../lib/dropfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { DICE } from "../../lib/droprules.js";
 import { dropStage, palaceReady } from "../../lib/dropstage.js";
@@ -40,7 +39,7 @@ export default async function play(root, game) {
     filmShown = true; if (party) phoneWait("Eyes on the TV. The Pharaoh is bored.");
     await playFilm(DROP_FILM, people); if (!life.alive) return;
   }
-  musicStart("wrathofthegods"); warm(chosenFilm({}));
+  musicStart("wrathofthegods"); warm(moonFilm({}));
   if (seats.length < 2) {
     const cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => id !== seats[0].p.icon)).slice(0, 7);
     cast.forEach((icon, k) => { const [name, skill] = HOUSE[icon]; seats.push({ p: { id: "cpu" + k, name, icon, color: cols[k], cpu: true, score: 0 }, id: "cpu" + k, name, kind: "cpu", skill }); });
@@ -67,8 +66,8 @@ export default async function play(root, game) {
   people.forEach((p) => { p.score = rank.find((r) => seats[r.i].id === p.id)?.best || 0; });
   seats.forEach((s) => tell(s, { step: s === w ? "won" : "over", who: w.name, big: best, n: rank.find((r) => seats[r.i] === s).best }));
   await nap(8600); S.stop(); if (!life.alive) return;
-  if (human) { // the Pharaoh has chosen, and up goes the Sphinx
-    if (party) phoneWait("Eyes on the TV. The Pharaoh has chosen."); await playFilm(chosenFilm(w.p), people); if (!life.alive) return;
+  if (human) { // up past the moon they go
+    if (party) phoneWait("Eyes on the TV. The Pharaoh needs a telescope."); await playFilm(moonFilm(w.p), people); if (!life.alive) return;
   }
   finish(ui.body, game, people, {
     lines: [you(w) ? `You built the tallest: ${best} stones.` : `${w.name} built the tallest: ${best} stones.${party ? "" : ` Yours reached ${people[0].score}.`}`],

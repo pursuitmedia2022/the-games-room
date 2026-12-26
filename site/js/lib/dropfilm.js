@@ -1,18 +1,21 @@
 // "Is That It?", the intro film of Mine's Bigger (Kevin 2026-12-26: "around 10 seconds", "using the chorus with no words"; on this story: "yes please love it"). Nobody talks.
 // The Pharaoh is bored. A player drops off one tiny stone, and one eyebrow goes up. The chorus: everybody's tower races up past the pyramids and into the stars, the Pharaoh's jaw
 // drops, the tallest tower starts to wobble, and the logo lands. The players are whoever is playing. lib/film.js plays it; the sound is mybigger() in tools/sounds/shortintros.py.
-// The Pharaoh is a blank face and a beard (tools/pyramid/introart.py); eyes, brows and mouth are drawn here, so they can move. The winner's film is in lib/pyramidfilm.js.
-// TO CHANGE IT: edit, then film the TVs' copy again (tools/pyramid/film.mjs) and its still (tools/films/stills.py pyramid).
+// "Taller Than the Moon", the winner's film, his pick of three on 2026-12-27: the winner's tower goes on and on, the Pharaoh watches through a telescope, and they wake up the moon.
+// The Pharaoh is a blank face and a beard (tools/pyramid/introart.py); eyes, brows and mouth are drawn here, so they can move.
+// TO CHANGE IT: edit, then film the TVs' copy again (tools/pyramid/film.mjs) (add win for the winner's) and its still (tools/films/stills.py pyramid).
 import { castOf } from "./film.js";
 import { stonesFor, skyAt } from "./dropstage.js";
 
-const W = 1600, H = 900, LEN = 12.3, DIR = "/brand/pyramid/", PICS = {}; let loading = null;
+const W = 1600, H = 900, LEN = 12.3, WINLEN = 12.1, DIR = "/brand/pyramid/", PICS = {}; let loading = null;
 const FILES = [["throne", DIR + "film/throne.webp"], ["blank", DIR + "film/ph-blank.webp"], ["beard", DIR + "film/ph-beard.webp"], ["palace", DIR + "drop/palace.webp"], ["stones", DIR + "drop/stones.webp"], ["logo", "/brand/hubs/games/mines-bigger.webp"],
-  ...[0, 1, 2, 3].map((i) => ["cloud" + i, `${DIR}drop/cloud${i}.webp`]), ["isle1", DIR + "drop/isle1.webp"], ["isle3", DIR + "drop/isle3.webp"]];
+  ...[0, 1, 2, 3].map((i) => ["cloud" + i, `${DIR}drop/cloud${i}.webp`]), ["isle1", DIR + "drop/isle1.webp"], ["isle3", DIR + "drop/isle3.webp"], ["moon", DIR + "drop/moon.webp"], ["planet", DIR + "drop/planet.webp"]];
 const pic = ([key, src]) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all(FILES.map(pic)).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 export const DROP_FILM = { look: "sands", label: "Mine's Bigger intro film", song: "mybigger", length: LEN, video: DIR + "film/intro.mp4", busy: 5, load, make: async (ctx, players) => intro(ctx, await castOf(players, ["shock", "sly"])) };
+/** winner = a player. */
+export const moonFilm = (winner) => ({ look: "sands", label: "The winner's film", song: "tallermoon", length: WINLEN, video: DIR + "film/win.mp4", busy: 7, load, make: async (ctx, players) => win(ctx, await castOf(players, ["shock", "sly"]), max(0, players.indexOf(winner))) });
 
 const { sin, cos, abs, PI, floor, min, max } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -24,7 +27,11 @@ const canvas = (w, h, fn) => { const c = document.createElement("canvas"); c.wid
 // The song lands on these: 76 beats a minute, four to a bar
 const BEAT = 60 / 76, CLINK = 2.2, LOOK = 2.5, RACE = 3.5, JAW = RACE + 4 * BEAT, WOBBLE = JAW + 2 * BEAT, LOGO = RACE + 8 * BEAT, BONK = LOGO + BEAT;
 
-export function intro(X, stars) {
+export const intro = (X, stars) => film(X, stars);
+/** up = the winner's place in the cast. */
+export const win = (X, stars, up) => film(X, stars, up);
+
+function film(X, stars, won) {
   const stones = stars.map((s) => stonesFor(s.color, PICS.stones)), n = stars.length, X0 = (k) => 800 + (k - (n - 1) / 2) * 194, ORDER = [3, 5, 1, 7, 4, 2, 6, 0].filter((k) => k < n); // the first player gets a place near the middle
   const flat = (fn) => { const q = X.canvas.width / W; X.save(); X.setTransform(q, 0, 0, q, 0, 0); fn(); X.restore(); }; // stays put while the camera moves
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
@@ -45,15 +52,18 @@ export function intro(X, stars) {
   /* ---------- the Pharaoh ---------- */
   // In the units of the picture, 702 x 654, eyes at 272 and 447, 316. lid: 0 open, 1 shut. wide: 0 to 1, a fright. brow: 0 to 1, his left one goes up. jaw: 0 to 1. lx, ly: where he looks. sad: the corners of the mouth
   const drawn = (color, w, path, hi = "rgba(255,255,255,.22)") => { X.lineCap = X.lineJoin = "round"; X.shadowColor = "rgba(70,25,5,.45)"; X.shadowBlur = 7 * X.getTransform().a; X.shadowOffsetY = 4 * X.getTransform().a; X.strokeStyle = color; X.lineWidth = w; X.beginPath(); path(); X.stroke(); X.shadowColor = "transparent"; X.save(); X.translate(0, -w * .2); X.strokeStyle = hi; X.lineWidth = w * .2; X.beginPath(); path(); X.stroke(); X.restore(); };
+  function features({ lid: lids = 0, wide = 0, brow = 0, lx = 0, ly = 0, sad = 0, wing = true } = {}) { // the eyes and brows. lid can be a pair, one for each eye
+    for (const s of [0, 1]) { const lid = lids[s] ?? lids, ex = [272, 447][s], out = s ? 1 : -1, up = s ? brow : 0, r = lerp(27, 37, wide), ey = 316 - wide * 6; X.save(); X.translate(ex, ey); X.scale(out, 1); // drawn once, and mirrored for the other side
+      X.save(); X.beginPath(); X.rect(-60, lerp(-60, r * .86, lid), 120, 120); X.clip(); const g = X.createRadialGradient(lx * 5 * out - 6 * out, ly * 6 - 10, 2, lx * 5 * out, ly * 6, r); g.addColorStop(0, "#4a4340"); g.addColorStop(.45, "#17120f"); g.addColorStop(1, "#050303"); X.fillStyle = g; X.shadowColor = "rgba(70,25,5,.45)"; X.shadowBlur = 6; X.beginPath(); X.ellipse(lx * 5 * out, ly * 6, r, r * (1 + wide * .08), 0, 0, 7); X.fill(); X.shadowColor = "transparent";
+      X.fillStyle = "#fff"; X.beginPath(); X.ellipse((lx * 13 + 7) * out * (s ? 1 : 1), ly * 15 - 7, r * .27, r * .31, 0, 0, 7); X.fill(); X.restore();
+      const ly0 = lerp(-r * .92, r * .86, lid), arch = (1 - lid) * 9 + wide * 5 - (wing ? 0 : clamp((lid - .8) / .2) * 26); // the eyelid's black line, ending in his little wing
+      drawn("#15100e", 10, () => { X.moveTo(-r - 6, ly0 + 5); X.quadraticCurveTo(0, ly0 - arch, r + 5, ly0 + 1); if (wing) X.lineTo(r + 27, ly0 - 12); });
+      const by = -58 - wide * 26 - up * 24 + lid * 9 * (1 - up), tilt = up * -12 + sad * 8; // and the brow
+      drawn("#15100e", 14, () => { X.moveTo(-32, by + 10 - tilt * .4 - wide * 5); X.quadraticCurveTo(2, by - 11 - up * 13 - wide * 10, 38, by + 7 + tilt * .3 + wide * 3); }); X.restore(); }
+  }
   function pharaoh(x, y, d, { lid = 0, wide = 0, brow = 0, jaw = 0, lx = 0, ly = 0, sad = 0, turn = 0, sy = 1 } = {}) {
     at(x, y, () => { X.scale(d / 702, d / 702); X.translate(-351, -340); X.drawImage(PICS.blank, 0, 0);
-      for (const s of [0, 1]) { const ex = [272, 447][s], out = s ? 1 : -1, up = s ? brow : 0, r = lerp(27, 37, wide), ey = 316 - wide * 6; X.save(); X.translate(ex, ey); X.scale(out, 1); // drawn once, and mirrored for the other side
-        X.save(); X.beginPath(); X.rect(-60, lerp(-60, r * .86, lid), 120, 120); X.clip(); const g = X.createRadialGradient(lx * 5 * out - 6 * out, ly * 6 - 10, 2, lx * 5 * out, ly * 6, r); g.addColorStop(0, "#4a4340"); g.addColorStop(.45, "#17120f"); g.addColorStop(1, "#050303"); X.fillStyle = g; X.shadowColor = "rgba(70,25,5,.45)"; X.shadowBlur = 6; X.beginPath(); X.ellipse(lx * 5 * out, ly * 6, r, r * (1 + wide * .08), 0, 0, 7); X.fill(); X.shadowColor = "transparent";
-        X.fillStyle = "#fff"; X.beginPath(); X.ellipse((lx * 13 + 7) * out * (s ? 1 : 1), ly * 15 - 7, r * .27, r * .31, 0, 0, 7); X.fill(); X.restore();
-        const ly0 = lerp(-r * .92, r * .86, lid), arch = (1 - lid) * 9 + wide * 5; // the eyelid's black line, ending in his little wing
-        drawn("#15100e", 10, () => { X.moveTo(-r - 6, ly0 + 5); X.quadraticCurveTo(0, ly0 - arch, r + 5, ly0 + 1); X.lineTo(r + 27, ly0 - 12); });
-        const by = -58 - wide * 26 - up * 24 + lid * 9 * (1 - up), tilt = up * -12 + sad * 8; // and the brow
-        drawn("#15100e", 14, () => { X.moveTo(-32, by + 10 - tilt * .4 - wide * 5); X.quadraticCurveTo(2, by - 11 - up * 13 - wide * 10, 38, by + 7 + tilt * .3 + wide * 3); }); X.restore(); }
+      features({ lid, wide, brow, lx, ly, sad });
       const drop = jaw * 48;
       if (jaw > .04) { const h = 8 + jaw * 52, w = 38 - jaw * 4; X.save(); X.shadowColor = "rgba(70,25,5,.4)"; X.shadowBlur = 8; X.fillStyle = "#3a0d12"; X.beginPath(); X.ellipse(362, 404 + h * .75, w, h, 0, 0, 7); X.fill(); X.shadowColor = "transparent"; X.clip(); X.fillStyle = "#d4575e"; X.beginPath(); X.ellipse(362, 404 + h * 1.72, w * .85, h * .55, 0, 0, 7); X.fill(); X.restore(); X.strokeStyle = "#15100e"; X.lineWidth = 7; X.beginPath(); X.ellipse(362, 404 + h * .75, w, h, 0, 0, 7); X.stroke(); }
       else drawn("#15100e", 11, () => { X.moveTo(318, 416 + sad * 8); X.quadraticCurveTo(364, 414 - sad * 7 + (1 - sad) * 18, 410, 408 + sad * 14); });
@@ -126,5 +136,59 @@ export function intro(X, stars) {
     X.restore(); veil("#fff6d8", 1 - t / .16);
   }
 
-  return (T) => { X.save(); X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; (T < LOOK ? bored : T < RACE ? eyebrow : T < JAW ? race : T < WOBBLE ? jaw : T < LOGO ? wobble : title)(T); veil("rgb(16,66,48)", (T - LEN + .5) / .45); X.restore(); };
+  /* ================= TALLER THAN THE MOON ================= */
+  const TELE = 4 * BEAT, SCOPE = 6 * BEAT, BUMP = 8 * BEAT, HOP = BUMP + 2 * BEAT, PARTY = 12 * BEAT, rest = [...stars.keys()].filter((k) => k !== won);
+  const night = (T, drift = 0, far = 150) => { const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, skyAt(far + 20)); g.addColorStop(1, skyAt(far - 40)); X.fillStyle = g; X.fillRect(-60, -60, W + 120, H + 120); X.fillStyle = "#fff"; for (const [x, y, r] of STARS) { X.globalAlpha = .45 + .55 * abs(sin(T * 1.7 + x)); X.beginPath(); X.arc(x, (y + drift) % 1100 - 100, r * 1.15, 0, 7); X.fill(); } X.globalAlpha = 1; };
+  const line = (x0, y0, x1, y1, w, color) => { X.strokeStyle = color; X.lineWidth = w; X.lineCap = "round"; X.beginPath(); X.moveTo(x0, y0); X.lineTo(x1, y1); X.stroke(); };
+  /** The moon, d wide, with a face. */
+  function moon(x, y, d, { jaw = 0, smile = 0, turn = 0, sx = 1, sy = 1, ...o } = {}) {
+    glow(x, y, d * .95, .5); at(x, y, () => { const k = d / 524; X.drawImage(PICS.moon, -358 * k, -292 * k, 720 * k, 680 * k); X.scale(d / 560, d / 560); X.translate(-360, -345); features({ wing: false, ...o });
+      if (jaw > .05) { X.fillStyle = "#4a3524"; X.beginPath(); X.ellipse(360, 432, 30, 10 + jaw * 34, 0, 0, 7); X.fill(); X.strokeStyle = "#15100e"; X.lineWidth = 8; X.stroke(); } else drawn("#15100e", 12, () => { X.moveTo(312, 424 - smile * 4); X.quadraticCurveTo(360, 420 + smile * 40, 408, 424 - smile * 4); }); }, { turn, sx, sy });
+  }
+  /** The winner's own tower, from the bottom of the picture up to y. */
+  const column = (x, y, w, k = won, seed = 0) => { const h = w * 98 / 320 * .93; for (let j = 0, by = y + h; by < H + h * 2; j++, by += h) { const q = j + 1000 - seed; stone(k, q % 10 === 9 ? 9 : floor(noise(q * 3 + k * 11) * 9), x + (noise(q * 7 + k) - .5) * w * .07, by, w); } };
+  const burst = (x, y, u, r) => { if (u <= 0 || u >= 1) return; X.globalAlpha = 1 - u; for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2 + .2, q = r * (.35 + easeOut(u) * (.7 + .3 * (i % 2))), z = (i % 2 ? 20 : 32) * (1 - u * .6); at(x + cos(a) * q, y + sin(a) * q * .8, () => { X.fillStyle = i % 2 ? "#fff" : "#ffd75e"; X.beginPath(); for (let j = 0; j < 10; j++) { const b = j * PI / 5 - PI / 2, e = j % 2 ? z * .45 : z; X.lineTo(cos(b) * e, sin(b) * e); } X.fill(); }, { turn: u * 4 + i }); } X.globalAlpha = 1; };
+
+  function rise(T) { // everybody else has stopped
+    const t = T, go = 2900 * (.25 * clamp(t / 3.16) + .75 * easeIn(t / 3.16) ** .8), base = lead(3.5) * SH - 420, up = base + go; X.save(); shake(t, 14, .4); X.translate(W / 2, H / 2); X.scale(1.08, 1.08); X.translate(-W / 2, -H / 2 + sin(T * 40) * 2 * clamp(go / 900)); sky(up, T);
+    const py = 450 + (up - base - 1900) * .6; at(1290, py, () => X.drawImage(PICS.planet, -210, -131, 420, 262), { turn: sin(T) * .05 });
+    rest.forEach((k, i) => { const p = i < Math.ceil(rest.length / 2) ? -(i + 1) + .4 : i - Math.ceil(rest.length / 2) + 1 - .4, x = 800 + p * 160 + Math.sign(p) * 58, h = TOP - 6 - floor(noise(i * 5) * 4), y = tower(k, x, up, h, T); if (y < H + 200) chip(k, x, y - 50, 108, { face: t > .5 ? "shock" : "chip", turn: clamp((800 - x) / 900, -1, 1) * .16 }); });
+    const y = tower(won, 800, up, (up + BASE - 300) / SH, T), fast = clamp(go / 700); for (let q = 0; q < 4; q++) puff(800 + (noise(q + floor(T * 14)) - .5) * 130, y + 30 + q * 38, 40 - q * 6, fast * .5); for (let q = 0; q < 14; q++) { const x = noise(q * 7) * W, l = 90 + noise(q) * 160, yy = (noise(q * 3) * 1500 + T * 2600) % 1500 - 300; if (abs(x - 800) > 90) line(x, yy, x, yy + l, 3, `rgba(255,255,255,${.34 * clamp((go - 500) / 900)})`); }
+    chip(won, 800, y - 62 - abs(sin(T / BEAT * PI)) * 12, 138, { turn: sin(T * 8) * .07 }); X.restore(); veil("#fff6d8", 1 - t / .2);
+  }
+  function telescope(T) { // he had better have a look at this
+    const t = T - TELE, out = spring(t / .26) * .5 + spring((t - BEAT) / .26) * .5, see = spring((t - BEAT - .12) / .3); X.save(); camera(lerp(880, 905, ease(t / 1.6)), 440, 1.42 + t * .05); room(); seated({ lid: [.93, 0], wide: see * .5, jaw: see, sad: .6 * (1 - see), turn: -.05 - see * .02, lx: .6, ly: -.6, sy: 1 + see * .02 });
+    const ex = 838, ey = 490, a = -.62 + sin(T * 5) * .008; for (const x of [-92, 0, 92]) line(1005, 372, 1005 + x, 800, 13, "#6d430f"); for (const x of [-92, 0, 92]) line(1003, 372, 1003 + x, 796, 6, "#e9b54a"); shadow(1005, 806, 120, .3);
+    at(ex, ey, () => { const tube = (x, w, h, lapis) => { const g = X.createLinearGradient(0, -h / 2, 0, h / 2); [[0, "#7c4d12"], [.22, "#ffe39a"], [.45, "#e6ab3e"], [.8, "#a86a1c"], [1, "#5e380b"]].forEach(([p, c]) => g.addColorStop(p, c)); X.fillStyle = g; X.fillRect(x, -h / 2, w, h); if (lapis) { const b = X.createLinearGradient(0, -h / 2, 0, h / 2); [[0, "#0b1d55"], [.25, "#4a78e0"], [.6, "#1c3f9e"], [1, "#0a1a4c"]].forEach(([p, c]) => b.addColorStop(p, c)); X.fillStyle = b; X.fillRect(x + w * .3, -h / 2, w * .4, h); } };
+      X.shadowColor = "rgba(40,18,2,.4)"; X.shadowBlur = 14; X.shadowOffsetY = 10; const two = 96 + out * 92, three = two + 40 + out * 104; tube(two - 40, three - two + 80, 50); tube(20, two, 40); tube(three, 150, 66, true); X.shadowColor = "transparent"; tube(three + 146, 16, 78); tube(two + 12, 12, 58); tube(-8, 30, 54); }, { turn: a });
+    X.restore(); veil("#fff6d8", 1 - t / .14);
+  }
+  function scope(T) { // through the glass: somebody small, and the moon, fast asleep
+    const t = T - SCOPE, u = clamp(t / (BUMP - SCOPE)), jog = [sin(T * 3.1) * 14, cos(T * 2.3) * 10]; X.fillStyle = "#0b1a4a"; X.fillRect(0, 0, W, H); X.save(); X.beginPath(); X.arc(800, 450, 408, 0, 7); X.clip(); X.translate(...jog); night(T, t * 120); moon(800, 262, 430, { lid: 1, smile: .5, sy: 1 + sin(T * 3) * .008 });
+    for (let i = 0; i < 3; i++) { const v = (t * .55 + i / 3) % 1, z = 16 + v * 20; X.globalAlpha = sin(v * PI); at(1030 + v * 40 + sin(v * 7) * 10, 350 - v * 170, () => { X.strokeStyle = "#fff6d8"; X.lineWidth = z * .28; X.lineCap = X.lineJoin = "round"; X.beginPath(); X.moveTo(-z * .5, -z * .55); X.lineTo(z * .5, -z * .55); X.lineTo(-z * .5, z * .55); X.lineTo(z * .5, z * .55); X.stroke(); }, { turn: -.15 }); X.globalAlpha = 1; }
+    const y = lerp(960, 575, u ** .8); column(800, y + 44, 104, won, floor(t * 12)); chip(won, 800, y, 116, { face: u > .75 ? "shock" : "chip", turn: sin(T * 12) * .08 }); X.restore();
+    const g = X.createRadialGradient(800, 450, 300, 800, 450, 410); g.addColorStop(0, "rgba(6,12,40,0)"); g.addColorStop(1, "rgba(6,12,40,.6)"); X.fillStyle = g; X.beginPath(); X.arc(800, 450, 410, 0, 7); X.fill(); for (const [r, w, c] of [[424, 34, "#7c4d12"], [424, 26, "#d79a35"], [418, 8, "#ffe9ab"], [434, 5, "#8f5a17"]]) { X.strokeStyle = c; X.lineWidth = w; X.beginPath(); X.arc(800, 450, r, 0, 7); X.stroke(); }
+  }
+  const MR = 235; // half of the moon, once they have met
+  function bump(T) { // ow. Who's there?
+    const t = T - BUMP, h = clamp((T - HOP) / .8), low = ease(h) * 190, my = 285 + low - 46 * sin(clamp(t / .5) * PI) * (1 - t / 1.2 * .4), wake = spring((t - .16) / .25), cross = ease((t - .75) / .2), land = clamp((T - HOP - .8) / .3), sat = sin(land * PI); X.save(); shake(t, 26, .5); night(T, 400 + low * .5);
+    column(800, 285 + MR + 118 + low - ease(h) * 124, 128); const top = my - MR;
+    const hopY = lerp(285 + MR + 62, 475 - MR - 82, h) - sin(h * PI) * 210, hopX = 800 + sin(h * PI) * 430; const them = () => chip(won, hopX, hopY + sat * 12, 140, { face: h >= 1 ? "sly" : t < 1.5 ? "shock" : "chip", turn: h && h < 1 ? h * PI * 2 : t < .9 ? sin(t * 30) * .1 * (1 - t) : 0, sy: t < .2 ? 1 - .22 * sin(t / .2 * PI) : 1 - sat * .1 }); if (h < .5) them();
+    moon(800, my + sat * 26, MR * 2, { lid: h >= 1 ? .35 + .25 * land : lerp(1, cross * .42, wake), wide: wake * (1 - cross) * .9, jaw: wake * (1 - cross) * .8, brow: cross * (1 - land), ly: h > .4 ? lerp(1, -1, clamp((h - .4) / .4)) : .9, lx: sin(h * PI) * .9, sad: 1, turn: sin(t * 16) * .06 * max(0, 1 - t / .7), sy: 1 - sat * .05, sx: 1 + sat * .03 }); if (h >= .5) them();
+    burst(800, 285 + MR - 10, t / .7, 300); poof(800, top + 20, (T - HOP - .8) / .5, 170, 4, 8); X.restore(); veil("#fff6d8", 1 - t / .12);
+  }
+  function party(T) { // nobody is taller than this
+    const t = T - PARTY, u = ease(t / .5), R = lerp(MR, 192, u), my = lerp(475, 478, u), z = lerp(1.12, 1, u), b = abs(sin(T / BEAT * PI)), nod = ease((t - 1.15) / .2); X.save(); X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-W / 2, -H / 2); night(T, 600 + t * 30);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2 + T * .14; X.fillStyle = "rgba(255,226,140,.13)"; X.beginPath(); X.moveTo(800, 190); X.lineTo(800 + cos(a - .09) * 1500, 190 + sin(a - .09) * 1500); X.lineTo(800 + cos(a + .09) * 1500, 190 + sin(a + .09) * 1500); X.fill(); } glow(800, 190, 420, .75);
+    [[260, 230, .1], [1340, 210, .5], [430, 110, .95], [1180, 120, 1.35], [220, 330, 1.75]].forEach(([x, y, d], i) => { const v = (t - d) / .9; if (v <= 0 || v >= 1) return; for (let q = 0; q < 22; q++) { const a = q / 22 * PI * 2, e = easeOut(v) * (120 + 40 * (q % 2)); X.globalAlpha = 1 - v; X.fillStyle = [stars[won].color[0] === "#" ? stars[won].color : "#ffd75e", "#fff3c0", "#ffd75e"][(q + i) % 3]; X.beginPath(); X.arc(x + cos(a) * e, y + sin(a) * e + v * v * 60, 7 * (1 - v * .6), 0, 7); X.fill(); } X.globalAlpha = 1; });
+    column(800, my + R - 10, 128); moon(800, my, R * 2, { lid: .3 + .4 * blink(T, PARTY + .9), smile: ease((t - .4) / .4), ly: -.8, sy: 1 - b * .012 });
+    const half = Math.ceil(rest.length / 2); rest.forEach((k, i) => { const side = i < half ? -1 : 1, j = side < 0 ? i : i - half, x = 800 + side * (296 + j * 122), y = lerp(1150, 640 + (j % 2) * 46 + noise(i) * 26, spring((t + .1 - j * .04) / .4)); column(x, y + 44, 104, k); chip(k, x, y - abs(sin(T / BEAT * PI + j * .6)) * 24, 98, { turn: side * -.1 }); });
+    stone(won, 1, 800, my - R + 13, 118); chip(won, 800, my - R - 86 - b * 26, 150, { face: t < .9 ? "chip" : "sly", turn: sin(T * 7) * .07, sy: 1 + b * .02 });
+    const p = spring((t - .3) / .35); if (t > .3) { shadow(800, 884, 120, .4); pharaoh(800, lerp(1130, 782, p), 222, { wide: 1 - nod, jaw: 1 - nod, lid: nod * .45 + .5 * blink(T, PARTY + 1.2), sad: 1 - nod * .8, brow: nod, ly: -1, lx: 0, turn: nod * .04 }); }
+    X.fillStyle = "#ffe08a"; for (let i = 0; i < 60; i++) { const s = noise(i * 3) * .8, y = (t + 1 - s) * (260 + noise(i) * 220) - 260, w = cos(T * (5 + noise(i) * 5) + i); if (y > 940) continue; X.fillStyle = i % 3 ? "#ffd75e" : "#fff"; at(noise(i * 7) * W + sin(T * 2 + i) * 20, y, () => X.fillRect(-7, -5, 14, 10), { turn: i + T * 2, sx: w }); }
+    X.restore(); veil("#fff6d8", 1 - t / .16);
+  }
+
+  const SCENES = won === undefined ? [[0, bored], [LOOK, eyebrow], [RACE, race], [JAW, jaw], [WOBBLE, wobble], [LOGO, title]] : [[0, rise], [TELE, telescope], [SCOPE, scope], [BUMP, bump], [PARTY, party]], len = won === undefined ? LEN : WINLEN;
+  return (T) => { X.save(); X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; (SCENES.findLast(([a]) => T >= a) || SCENES[0])[1](T); veil("rgb(16,66,48)", (T - len + .5) / .45); X.restore(); };
 }
