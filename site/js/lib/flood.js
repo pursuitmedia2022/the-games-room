@@ -21,7 +21,7 @@ export const PINT = 10;
 /** A tankard with room for words on it. set(sips so far) lets the beer down. */
 export function tankard(...words) {
   const text = h("div", { class: "bf-words" }, words), el = h("div", { class: "bf-mug" }, h("div", { class: "bf-pint", "aria-hidden": "true" }, pic("mug", "beer"), pic("foam", "foam"), pic("glass", "glass")), text);
-  const set = (sips) => { const d = sips % PINT; el.style.setProperty("--d", d ? 4 + d * 4.9 : 0); el.classList.toggle("some", d > 0); };
+  const set = (sips) => { const d = sips % PINT; el.style.setProperty("--beer", d ? 4 + d * 4.9 : 0); el.classList.toggle("some", d > 0); };
   set(0); return { el, text, set };
 }
 
