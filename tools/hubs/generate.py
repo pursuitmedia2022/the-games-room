@@ -154,7 +154,7 @@ def board_games():
     return svg("Board Games", defs, css, body)
 
 @hub
-def card_games():  # Kevin 2026-12-26: Card & Casino in light bulbs with a red &, over a big neon suit that keeps changing
+def card_games():  # Kevin 2026-12-26: Card & Dice in light bulbs with a red &, over a big neon suit that keeps changing
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "card-logo"))
     import bulbs
     return bulbs.giant()
