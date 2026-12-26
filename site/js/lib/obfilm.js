@@ -30,7 +30,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 const { sin, cos, abs, PI, exp } = Math;
 
-export function director(X, stars, winner) {
+/** win: the winner's film (lib/obwin.js) is given the sky, the balloons and the sharks below, and returns its own draw(T). */
+export function director(X, stars, winner, win = null) {
   const q = X.canvas.width / W;
   stars.forEach((s) => { s.n = +s.color.slice(3) - 1; });
   const rest = [...stars.keys()].filter((i) => i !== winner); // everybody but the winner
@@ -218,6 +219,7 @@ export function director(X, stars, winner) {
     const sw = 1260 + t * 50; fin(sw - 330, 815, 1.7, 1, T, 5); wake(X, sw - 40, 800, 260, 6, T); X.save(); X.beginPath(); X.rect(-100, -200, 1900, 995); X.clip(); chip(low, sw, 750 - abs(sin(T * 11)) * 14, 130, { turn: 0.14 + sin(T * 11) * 0.1 }); X.restore(); foam(X, sw, 797, 85, 1.1, 9, 0.9);
     const bx = 420 - t * 25; X.save(); X.beginPath(); X.rect(-100, -200, 1900, 1010); X.clip(); barry(bx, 758 + sin(T * 3) * 6, 140, { turn: -0.12 + sin(T * 2.4) * 0.08 }, "barrybald"); X.restore(); foam(X, bx, 812, 95, 1.1, 2, 0.9); const u = clamp((t - 1.45) / 0.35), dn = clamp((t - 2.3) / 0.4); if (t > 1.45 && dn < 1) { shark(190, 850, 300, easeOut(u) * 0.95 - easeIn(dn), 0.06, { cap: true }); splash(X, 190, 850, t - 1.45, 0.9, 8); foam(X, 190, 852, 140, 1.3, 6, 0.9); }
   }
+  if (win) return win({ X, q, stars, PICS, put, camera, shake, at, world, fly, crate, fin, shark, letters, speed });
   const SCENES = [[0, jetty], [TICKET, smallPrint], [FUEL, noFuel], [STOP, myStop], [S, goingDown], [S + 1.22, wantTea], [S + 2.55, chuck], [S + 4.5, oneForTheSea], [S + 7.15, direct], [S + 9.48, heaveHo], [S + 11.85, tooLow], [S + 14.12, swim], [S + 16.38, overboard], [S + 18.72, noRefunds], [S + 22.5, title]];
   return (T) => {
     const [from, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0];
