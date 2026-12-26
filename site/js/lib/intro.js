@@ -7,12 +7,13 @@ import { SIGN } from "./welcome.js";
 import { BANKER, bankerJingle } from "./capbanker.js";
 import { profile, loadProfile } from "./profile.js";
 import { chipEl } from "./players.js";
+import { membersOn } from "./member.js";
 
 const IMG = "/brand/intro/";
 const pic = (file, cls = "") => h("img", { class: "gi-img " + cls, src: IMG + file, alt: "", draggable: "false" });
 
 // Each step: [picture, eyebrow, line, small line]. {name} = the player's profile name.
-const STEPS = [
+const ALL = [
   [() => h("div", { class: "gi-sign", html: SIGN }), "Welcome",
     "Ah, {name}. Fresh money. Welcome to The Games Room. I don't own the building. I own the bank. Same thing, really.",
     "This takes a minute. My minutes cost more than yours, so pay attention."],
@@ -35,6 +36,9 @@ const STEPS = [
     "Now go on, {name}. Make me richer."],
 ];
 
+// With membership on there are no coins, chips or casino table to show off (their pictures would be out of date).
+const steps = () => ALL.filter((x) => !membersOn() || !["Four floors", "Your wallet"].includes(x[1]));
+
 function tvPic() {
   const phone = (n) => h("div", { class: "gi-ph" }, h("b", {}, n), h("i"), h("i"));
   return h("div", { class: "gi-tvrow" },
@@ -55,6 +59,7 @@ export function showIntro() {
   const name = (profile().name || "").trim() || "friend";
   const fill = (t) => (t || "").replace(/\{name\}/g, name);
   let i = 0;
+  const STEPS = steps();
   const top = h("div", { class: "gi-pic" });
   const eye = h("div", { class: "gi-eye" });
   const line = h("p", { class: "gi-line" });

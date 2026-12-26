@@ -32,6 +32,11 @@ class_name = "Leaderboard"
 name = "TVLINKS"
 class_name = "TvLink"
 
+# The free hour and the membership (worker/membership.js): one per login.
+[[durable_objects.bindings]]
+name = "MEMBERS"
+class_name = "Member"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Leaderboard"]
@@ -39,6 +44,10 @@ new_sqlite_classes = ["Room", "Leaderboard"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["TvLink"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Member"]
 
 [vars]
 # Sign in with Google + sign-up bot check (worker/accounts.js): the public Client ID and Turnstile site key live in

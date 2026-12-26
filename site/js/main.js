@@ -27,6 +27,8 @@ import { feedbackButton } from "./lib/feedback.js";
 import { walletBar, chargeGoes } from "./lib/wallet.js";
 import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
+import { startMember, membersOn } from "./lib/member.js";
+import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
 
@@ -177,7 +179,11 @@ mobileNav(document.querySelector(".topbar"));
   // Kevin 2026-12-08: top + bottom felt rails hold the back link, profile, totals and buttons (lib/navrail.js).
   navRail({ topbar: document.querySelector(".topbar"), actions: { room: document.querySelector(".room-menu"), cast: q(".cast-btn"), fs: q(".fs-btn"), sound: q(".sound-btn"),
     settings: q(".settings-btn"), logout: logoutBtn, close: closeBtn }, onLogout: logOut });
-  chargeGoes(() => { const id = location.hash.replace(/^#\/?/, ""); return GAMES.some((g) => g.id === id) ? id : ""; });
+  const onScreen = () => { const id = location.hash.replace(/^#\/?/, ""); return GAMES.some((g) => g.id === id) ? id : ""; };
+  chargeGoes(onScreen);
+  startMember({ gameId: onScreen, openCashier });
+  // The switch was thrown since this screen last looked: deal the table again if it's showing.
+  addEventListener("gamesroom:member", (e) => { if (e.detail.flipped && document.body.classList.contains("menu")) route(); });
 }
 watch(app);
 // Reopen the room after a reload so phones stay connected.
@@ -236,10 +242,11 @@ async function gate(hb, mine) {
 async function route() {
   const id = location.hash.replace(/^#\/?/, "").replace(/^the-ladder$/, "last-million"); // The Last Million took The Ladder's place
   const game = GAMES.find((g) => g.id === id);
+  const back0 = game && hubOf(game.id); // a game that's been put away (games/hubs.js tableOn) has no hub
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
-  if (!game) {
+  if (!game || (membersOn() && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
     if (!hb) return home();
     if (hb.adult && !(await gate(hb, mine))) return;
@@ -290,7 +297,7 @@ window.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   if (active && (active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && (d[0] || !active.classList.contains("set-field"))))) return; // up/down leave the Settings name box (TV remotes)
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.querySelector(".versus, .answers.big .answer:not(:disabled)")) return;
-  const scope = document.querySelector(".set-sheet") || document; // an open Settings window keeps focus inside it
+  const scope = document.querySelector(".csh") || document.querySelector(".set-sheet") || document; // an open Settings window keeps focus inside it
   const items = [...scope.querySelectorAll("a[href], button:not(:disabled), input.set-field")].filter((el) => el.offsetParent !== null && el.tabIndex !== -1);
   if (!items.length) return;
   e.preventDefault();

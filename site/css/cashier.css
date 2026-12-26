@@ -1,0 +1,76 @@
+/* The Cashier (js/lib/cashierdesk.js): Capitalism's black glass and gold. --k = the picture's scale (1600 x 900 units), --w = one word unit. */
+.csh { position: fixed; inset: 0; z-index: 2147482000; }
+.cs-in { position: absolute; inset: 0; overflow: hidden auto; background: #050506 url("/brand/capitalism/glass.webp") center/cover; color: #f4ecdc; font: 600 calc(22 * var(--w))/1.4 "Open Sans", sans-serif; }
+.cs-in button { font-family: "Open Sans", sans-serif; }
+.cs-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.cs-art { position: absolute; left: -800px; top: -450px; width: 1600px; height: 900px; transform: scale(var(--k)); }
+.cs-pic { position: absolute; inset: 0; transform-origin: 0 0; }
+.cs-pic.win { transform: translate(20px, 64px) scale(.92); } .cs-pic.crd { transform: translate(-4px, 20px) scale(.94); }
+.cs-bg { position: absolute; inset: 0; width: 1600px; height: 900px; -webkit-mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(transparent, #000 5% 92%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent), linear-gradient(transparent, #000 5% 92%, transparent); mask-composite: intersect; }
+.cs-pic.in { animation: csIn .7s ease-out both; } .cs-pic.out { animation: csIn .5s ease-in reverse both; }
+@keyframes csIn { from { opacity: 0; } }
+/* the Banker: standing behind the counter, or on the floor beside the card */
+.cs-banker { position: absolute; } .cs-banker img { position: absolute; left: 0; top: 0; width: 100%; }
+.cs-banker.desk { left: 354px; top: 165px; width: 412px; height: 438px; overflow: hidden; } .cs-banker.desk .cs-b { top: 20px; }
+.cs-banker.floor { left: -10px; top: 330px; width: 430px; height: 492px; }
+.cs-banker.floor::before { content: ""; position: absolute; left: 24%; right: 20%; top: 82%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #000, transparent); }
+.cs-b { transform-origin: 50% 88%; animation: csSway 4.6s ease-in-out infinite; }
+@keyframes csSway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+.cs-refl { top: 71.5% !important; transform: scaleY(-1); opacity: .13; filter: blur(3px); -webkit-mask: linear-gradient(transparent 62%, #000 90%); mask: linear-gradient(transparent 62%, #000 90%); }
+/* the member's own name, laid on the card (the matrix comes from the render's corners: cashier.py card -> card.json) */
+.cs-card { position: absolute; left: 0; top: 0; width: 940px; height: 592px; transform-origin: 0 0; transform: matrix3d(0.521341,-0.0745203,0,-5.13528e-05,0.0331259,0.552442,0,-1.89511e-05,0,0,1,0,437.76,237.42,0,1); font-family: "Federo", sans-serif; text-transform: uppercase; }
+.cs-card b, .cs-card i { position: absolute; left: 66px; white-space: nowrap; font-style: normal; font-weight: 400; color: #f7d9a0; text-shadow: 0 2px 1px #5a3608, 0 3px 4px rgba(0,0,0,.8); }
+.cs-card b { bottom: 100px; line-height: 1; } .cs-card b span { display: inline-block; font-size: 84px; }
+.cs-card i { top: 506px; font-size: 33px; line-height: 1; letter-spacing: .01em; }
+.cs-card.long b { bottom: 190px; } .cs-card.long i { top: 418px; }
+.cs-paid { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; } .cs-paid .st-sash { --sw: 640px; left: 535px; top: 440px; animation: csSash .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes csSash { from { opacity: 0; scale: 1.5; } }
+
+.cs-top { position: absolute; left: calc(44 * var(--w)); right: calc(44 * var(--w)); top: calc(22 * var(--w)); display: flex; align-items: center; gap: calc(16 * var(--w)); font: 700 calc(23 * var(--w)) "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #fff; z-index: 3; }
+.cs-top > img { height: calc(38 * var(--w)); } .cs-me { margin-left: auto; width: calc(52 * var(--w)); height: calc(52 * var(--w)); transform: translateY(24%); /* room for a tall hat */ } .cs-me > * { width: 100%; height: 100%; display: block; }
+.cs-back { all: unset; cursor: pointer; color: #e8c372; width: calc(44 * var(--w)); height: calc(44 * var(--w)); margin-left: calc(-10 * var(--w)); border-radius: 50%; } .cs-back svg { width: 100%; height: 100%; display: block; }
+.cs-panel { position: absolute; left: calc(50% + 210px * var(--k)); width: calc(510 * var(--w)); top: calc(96 * var(--w)); bottom: calc(40 * var(--w)); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.cs-panel > * { flex-shrink: 0; }
+.cs-line { margin: calc(20 * var(--w)) 0 0; font: 700 calc(34 * var(--w))/1.3 "Open Sans", sans-serif; color: #fff8ea; text-wrap: balance; }
+.cs-sig { font: 400 calc(40 * var(--w)) "Mr Dafoe", cursive; color: #f0c263; margin-top: calc(8 * var(--w)); }
+.cs-h { margin: calc(20 * var(--w)) 0 0; font: 400 calc(54 * var(--w))/1.1 "Federo", sans-serif; background: linear-gradient(#fff0c4, #f0bf5a 55%, #d59c38); -webkit-background-clip: text; background-clip: text; color: transparent; overflow-wrap: anywhere; } .cs-h.long { font-size: calc(40 * var(--w)) !important; }
+.cs-plans { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16 * var(--w)); width: 100%; margin-top: calc(26 * var(--w)); }
+.cs-plan { cursor: pointer; text-align: left; border: 2px solid rgba(232,195,114,.47); border-radius: calc(20 * var(--w)); background: rgba(10,10,13,.8); padding: calc(14 * var(--w)) calc(20 * var(--w)) calc(16 * var(--w)); color: inherit; }
+.cs-plan[aria-checked="true"] { border-color: #ffdf95; box-shadow: 0 0 calc(26 * var(--w)) rgba(255,205,100,.33); }
+.cs-plan b { display: block; font: 400 calc(26 * var(--w)) "Federo", sans-serif; color: #f0c263; } .cs-plan strong { display: block; font: 400 calc(58 * var(--w))/1.05 "Oranienbaum", serif; color: #fff8ea; } .cs-plan small { font: 600 calc(17 * var(--w)) "Open Sans", sans-serif; color: #e8dcc0; }
+.cs-btn { cursor: pointer; font: 800 calc(20 * var(--w)) "Open Sans", sans-serif; padding: calc(16 * var(--w)) calc(30 * var(--w)); border-radius: 99px; border: 2px solid #e8c372; background: rgba(12,12,16,.82); color: #fff8ea; white-space: nowrap; }
+.cs-btn.go { background: linear-gradient(#ffe7a6, #e3ab3a 55%, #c98a22); color: #2a1604; } .cs-btn.sm { font-size: calc(17 * var(--w)); padding: calc(9 * var(--w)) calc(20 * var(--w)); margin-top: calc(12 * var(--w)); }
+.cs-btn[disabled] { opacity: .55; }
+.cs-in button:focus-visible { outline: calc(4 * var(--w)) solid #fff3cf; outline-offset: calc(4 * var(--w)); }
+.cs-acts { display: flex; flex-wrap: wrap; gap: calc(14 * var(--w)); margin-top: calc(24 * var(--w)); } .cs-acts.three .cs-btn { padding-left: calc(26 * var(--w)); padding-right: calc(26 * var(--w)); }
+.cs-qr { display: flex; gap: calc(20 * var(--w)); align-items: center; margin-top: calc(26 * var(--w)); } .cs-code { flex: none; width: calc(150 * var(--w)); height: calc(150 * var(--w)); background: #fff; border-radius: calc(12 * var(--w)); overflow: hidden; } .cs-code svg { width: 100%; height: 100%; display: block; }
+.cs-qr b { display: block; font: 700 calc(24 * var(--w)) "Open Sans", sans-serif; color: #fff8ea; } .cs-qr span { display: block; font-size: calc(18 * var(--w)); color: #e8dcc0; margin-top: calc(4 * var(--w)); }
+.cs-rows { width: 100%; box-sizing: border-box; border: 1.5px solid rgba(232,195,114,.5); border-radius: calc(16 * var(--w)); background: rgba(8,8,11,.72); padding: calc(14 * var(--w)) calc(24 * var(--w)); margin-top: calc(24 * var(--w)); }
+.cs-rows div { display: flex; justify-content: space-between; gap: 1em; font: 600 calc(20 * var(--w))/2 "Open Sans", sans-serif; } .cs-rows b, .cs-rows a { font-weight: 800; color: #fff8ea; text-align: right; }
+.cs-list { width: 100%; }
+.cs-fine { margin: calc(20 * var(--w)) 0 0; font: 600 calc(18 * var(--w))/1.45 "Open Sans", sans-serif; color: #e8dcc0; } .cs-fine.big { font-size: calc(21 * var(--w)); }
+.cs-err { margin: calc(12 * var(--w)) 0 0; font: 700 calc(18 * var(--w))/1.4 "Open Sans", sans-serif; color: #ff9c8f; } .cs-err:empty { display: none; }
+
+/* a phone held sideways: bigger words beside a smaller picture */
+.small .cs-scene { left: calc(800px * var(--k)); top: 54%; }
+.small .cs-panel { left: 53%; width: min(calc(510 * var(--w)), 43%); top: calc(64 * var(--w)); bottom: calc(14 * var(--w)); } .small .cs-top { left: max(calc(30 * var(--w)), env(safe-area-inset-left)); }
+.small .st-gem { --gh: calc(52 * var(--w)); } .small .cs-acts { gap: calc(9 * var(--w)); } .small .cs-btn { font-size: calc(19 * var(--w)); padding: calc(13 * var(--w)) calc(24 * var(--w)); } .small .cs-acts.three .cs-btn { padding: calc(13 * var(--w)) calc(19 * var(--w)); }
+.small .cs-sig { display: none; } .small .cs-plans, .small .cs-acts, .small .cs-rows { margin-top: calc(16 * var(--w)); } .small .cs-fine { margin-top: calc(12 * var(--w)); } .small .cs-line { font-size: calc(28 * var(--w)); margin-top: calc(14 * var(--w)); } .small .cs-h { font-size: calc(42 * var(--w)); margin-top: calc(12 * var(--w)); }
+
+/* an upright phone: picture on top, words underneath */
+.tall { display: flex; flex-direction: column; }
+.tall .cs-scene { position: relative; left: auto; top: auto; width: 100%; height: calc(880px * var(--k)); flex: none; overflow: hidden; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+.tall .cs-art { left: calc(50% - 450px * var(--k)); top: 0; transform-origin: 0 0; }
+.tall .cs-pic.win { transform: translate(-118px, 84px); } .tall .cs-pic.crd { transform: translate(14px, 70px) scale(.86); }
+.tall .cs-top { left: calc(24 * var(--w)); right: calc(22 * var(--w)); top: calc(18 * var(--w)); font-size: calc(20 * var(--w)); } .tall .cs-top > img { height: calc(33 * var(--w)); } .tall .cs-me { width: calc(50 * var(--w)); height: calc(50 * var(--w)); }
+.tall .cs-panel { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 0 calc(28 * var(--w)); padding-bottom: calc(26 * var(--w)); flex: 1 0 auto; align-items: center; justify-content: flex-start; text-align: center; }
+.tall .cs-line { font-size: calc(29 * var(--w)); margin-top: calc(14 * var(--w)); } .tall .cs-sig { font-size: calc(36 * var(--w)); margin-top: 0; } .tall .cs-plans, .tall .cs-rows { margin-top: calc(18 * var(--w)); } .tall .cs-plan { text-align: center; }
+.tall .cs-acts { width: 100%; margin-top: calc(18 * var(--w)); } .tall .cs-btn { flex: 1 1 100%; font-size: calc(23 * var(--w)); padding: calc(18 * var(--w)); } .tall .cs-acts.three .cs-btn:not(.go) { flex: 1 1 40%; } .tall .cs-h { font-size: calc(46 * var(--w)); }
+@media (prefers-reduced-motion: reduce) { .cs-b, .cs-pic.in, .cs-pic.out, .cs-paid .st-sash { animation: none; } }
+
+/* the button in the bottom row in place of the coins and chips */
+.nb-mem { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: .5em; font: 700 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; letter-spacing: .04em; color: #f0d08c; white-space: nowrap; }
+.nb-mem[hidden] { display: none; } .nb-mem svg { width: 1.7em; flex: none; } .nb-mem:hover, .nb-mem:focus-visible { color: #ffe9b8; } .nb-mem:focus-visible b { text-decoration: underline; text-underline-offset: 5px; }
+body.mem-on .nb-tots, body.mem-on .wb-tots, body.mem-on .wm-tots { display: none !important; }
+html.lphone .nbar .nb-mem { order: 5; flex-direction: column; gap: 3px; font-size: 10px; letter-spacing: 0; margin-bottom: 6px; white-space: normal; text-align: center; max-width: 56px; }
+@media (max-width: 640px) { .nb-mem { font-size: 13px; } }

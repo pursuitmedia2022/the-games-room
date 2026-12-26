@@ -21,7 +21,7 @@ const MENU = new Set(["home", "hub", "lobby"]);
 
 function sendView() {
   if (!party.room || !view) return;
-  party.room.all({ t: "nav", ...view, ...drv() }, true);
+  party.room.all({ t: "nav", ...view, ...drv(), ...(document.body.classList.contains("mem-on") ? { members: 1 } : {}) }, true);
 }
 let selTimer = 0;
 function sendSoon() { clearTimeout(selTimer); selTimer = setTimeout(sendView, 120); }
