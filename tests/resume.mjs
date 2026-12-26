@@ -24,7 +24,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   if (await page.locator(".lobby-restart").count()) fail(`${id}: restart icon showed with no save`);
   const e0 = errors.length;
   await page.getByRole("button", { name: "Start" }).click();
-  if (id === "five-dice" || id === "chess") await page.locator(".film-skip").click({ timeout: 8000 }).catch(() => {});
+  if (id === "five-dice" || id === "chess" || id === "motive") await page.locator(".film-skip").click({ timeout: 8000 }).catch(() => {});
   if (id === "outrank") { await page.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await page.locator(".th-who").nth(3).click({ timeout: 40000 }); }
   if (id === "broadside") { await page.locator(".b2-card").nth(2).click({ timeout: 20000 }); await page.locator("main .tg-actions button", { hasText: /set sail/ }).click({ timeout: 40000 }); } // saves start once the fleet sails
   const s0 = await until(() => read(id));
@@ -38,6 +38,7 @@ for (const [id, [field, val]] of Object.entries(GAMES)) {
   if (shots) await page.screenshot({ path: `${shots}/${id}-lobby.png` });
   await page.locator(".lobby-start").click();
   await page.waitForTimeout(3500);
+  if (await page.locator(".film:not(.out)").count()) fail(`${id}: an intro film played over a resumed game`);
   const s1 = await read(id);
   if (!s1 || s1[field] < val) fail(`${id}: resume didn't carry on (${field} ${s1 && s1[field]})`);
   if (shots) await page.screenshot({ path: `${shots}/${id}-resumed.png` });
