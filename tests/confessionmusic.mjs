@@ -1,4 +1,4 @@
-// Truth or Sip's music: the first game opens with the intro film and only its own soundtrack; Back Pew is under the game. After that the start screen sings Bless Me, Father Pint once, then Back Pew. Leaving stops it all.
+// Truth or Sip's music: the first game opens with the intro film and only the song; Back Pew is under the game. After that the start screen sings Bless Me, Father Pint once, then Back Pew. Leaving stops it all.
 // Usage: serve the site, then: node tests/confessionmusic.mjs http://127.0.0.1:8787
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -14,7 +14,7 @@ const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got =
 await p.goto(`${base}/?nowelcome#/truth-or-sip`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await p.waitForTimeout(1200); await is(/^$/, "nothing should play before the film");
 const start = async () => { await p.locator(".lobby-start").click(); await p.locator(".lobby-start").waitFor({ state: "detached", timeout: 15000 }); await p.getByRole("button", { name: "2", exact: true }).click(); };
-await start(); await is(/^49\.4$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click(); await is(/^52\.8 loop$/, "after the film the game should have the background tune");
+await start(); await is(/^30\.8$/, "the film should have the song and nothing else"); await p.locator(".film-skip").click(); await is(/^52\.8 loop$/, "after the film the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music"); await p.evaluate(() => { location.hash = "#/truth-or-sip"; }); await p.locator(".lobby-start").waitFor();
 await is(/^30\.8$/, "the start screen should sing the theme song once");
 await p.evaluate(() => window.heard.findLast((x) => Math.abs(x.len - 30.8) < .1).node.onended()); // as if it had been sung to the end

@@ -29,6 +29,8 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
 const open = async (p) => { await p.goto(`${base}/?nowelcome#/truth-or-sip`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
 /** Points and counts agree on every flag. */
 const counts = (p) => p.evaluate(() => [...document.querySelectorAll(".vow-flag")].map((f) => [...f.querySelectorAll("b")].map((b) => +b.textContent)));
+/** The same, but keep the last ones seen: the flags go away when the winner's film comes on. */
+const flags = async (p, last) => { const f = await counts(p); return f.length ? f : last; };
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
@@ -38,7 +40,7 @@ async function solo() {
     const b = p.locator(".vow-acts button"), n = await b.count(); await fits(p, "solo");
     if (n) {
       const lab = await b.first().textContent().catch(() => ""), q = await p.locator(".vow-q").first().textContent({ timeout: 200 }).catch(() => "");
-      if (lab === "Truth") { goes++; check(!qs.has(q), `asked twice: ${q}`); qs.add(q); await shot(p, "solo-ask", 250); } else if (/believe/.test(lab)) await shot(p, "solo-vote", 250); else { last = await counts(p); await shot(p, await p.locator(".vow-big.dodge").count() ? "solo-sip" : "solo-halo", 400); }
+      if (lab === "Truth") { goes++; check(!qs.has(q), `asked twice: ${q}`); qs.add(q); await shot(p, "solo-ask", 250); } else if (/believe/.test(lab)) await shot(p, "solo-vote", 250); else { last = await flags(p, last); await shot(p, await p.locator(".vow-big.dodge").count() ? "solo-sip" : "solo-halo", 400); }
       await b.nth(n > 1 && goes % 3 === 0 ? 1 : 0).click({ timeout: 600 }).catch(() => {});
     }
     await p.waitForTimeout(40);
@@ -58,7 +60,7 @@ async function group(n) {
   const T = `tv${n}-`, end = Date.now() + 200_000; let goes = 0, votes = 0, last = []; await tv.locator(".vow-flag").nth(n - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
     await fits(tv, `TV of ${n}`);
-    if (await tv.locator(".vow-big").count()) { last = await counts(tv); await shot(tv, T + (await tv.locator(".vow-big.dodge").count() ? "sip" : "halo"), 500); }
+    if (await tv.locator(".vow-big").count()) { last = await flags(tv, last); await shot(tv, T + (await tv.locator(".vow-big.dodge").count() ? "sip" : "halo"), 500); }
     else if (await tv.locator(".vow-pill").count()) await shot(tv, `${T}ask`, 250); else if (await tv.locator(".vow-q.small").count() && await tv.locator(".vow-vote").count()) await shot(tv, `${T}vote`);
     await Promise.all(phones.map(async (ph, i) => {
       const b = ph.locator(".vow-ph:not(.done) .vow-pb"); if (!await b.count()) return;
@@ -67,7 +69,7 @@ async function group(n) {
       if (voting) votes++; else goes++;
       await b.nth(voting ? ((goes + i) % 3 === 0 || goes % 4 === 1 ? 1 : 0) : goes % 4 === 3 ? 1 : 0).tap({ timeout: 800 }).catch(() => {});
     }));
-    const next = tv.locator(".vow-acts .next"); if (await next.count()) { last = await counts(tv); await next.click({ timeout: 500 }).catch(() => {}); }
+    const next = tv.locator(".vow-acts .next"); if (await next.count()) { last = await flags(tv, last); await next.click({ timeout: 500 }).catch(() => {}); }
     await tv.waitForTimeout(30);
   }
   const want = n * (n < 4 ? 5 : n < 6 ? 4 : 3);

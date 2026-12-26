@@ -13,7 +13,7 @@ import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
-import { MIC_FILM } from "../../lib/tosfilm.js";
+import { SONG_FILM, haloFilm } from "../../lib/tosfilm.js";
 import { TRUTHS } from "../../data/drinking.js";
 
 const PICK_MS = 45_000, VOTE_MS = 60_000; // the vote waits for the story, so it gets longer
@@ -43,7 +43,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) MIC_FILM.load(); else themeSong("fatherpint", "backpew"); // the film has the song in it, and nothing else plays before it
+  if (film) SONG_FILM.load(); else themeSong("fatherpint", "backpew"); // the film has the song in it, and nothing else plays before it
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "choir", "boing", "laugh", "gasp", "m-glug", "tick"]);
   await intro(ui.body, game, { extra: opts,
@@ -52,7 +52,7 @@ export default async function play(root, game) {
   lookFelt("truth");
   const players = await seated(ui.body, 2);
   if (!life.alive) return;
-  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Father Pint is testing his microphone."); await playFilm(MIC_FILM, players); if (!life.alive) return; }
+  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Father Pint is about to sing!"); await playFilm(SONG_FILM, players); if (!life.alive) return; }
   musicStart("backpew");
   const party = isParty(players), n = players.length, rounds = n < 4 ? 5 : n < 6 ? 4 : 3, turns = n * rounds;
   const deck = dealLevel(TRUTHS, "tos", opts.level(), turns), T = chapel(ui, players);
@@ -114,6 +114,8 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   T.stop();
+  const top = Math.max(...players.map((p) => p.score));
+  if (top > 0) { if (party) phoneWait("Eyes on the TV!"); await playFilm(haloFilm(players.filter((p) => p.score === top)), players); if (!life.alive) return; } // nobody gets one if nobody told the truth
   finish(ui.body, game, players, { lines: ["10 points for every truth the room believed.", SAFE], onAgain: () => play(root, game) });
 }
 const tallyEl = (svg, k) => { const e = h("span", {}); e.innerHTML = svg; e.append(h("b", {}, k)); return e; };

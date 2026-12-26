@@ -8,7 +8,9 @@ import { lookFelt } from "../../lib/looks.js";
 import { RING, kcFace, kcBack, bathCup } from "../../lib/kingscup.js";
 import { railOn } from "../../lib/rail.js";
 import { bathStage, bathReady } from "../../lib/bathstage.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { PUNCH_FILM } from "../../lib/kbfilm.js";
 import { isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { deck, SUITS, RANK_NAME } from "../../lib/cards.js";
@@ -29,21 +31,30 @@ function flyOut(slot, big) {
   ], { duration: 700, easing: "cubic-bezier(.3,.7,.3,1)" });
 }
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   lookFelt("kings"); // the lobby keeps its usual look (Kevin 2026-12-25)
-  themeSong("drinkingthetub", "rubberduck");
+  const film = !filmShown;
+  if (film) PUNCH_FILM.load(); else themeSong("drinkingthetub", "rubberduck"); // sung on the start screen, unless the film is about to sing it
   const loading = bathReady();
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["Take turns drawing a card. Each card has a rule, shown on the TV.", "The King is in the bath. Draw a King and you add a splash of your drink to it.", "Whoever draws the fourth King drinks the bathwater and ends the game."] });
   if (!life.alive) return;
+  if (film) musicStop();
   const players = await seated(ui.body, 2);
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
-  lookFelt("bath"); musicStart("rubberduck");
+  lookFelt("bath");
+  if (film) {
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has dropped the punch.");
+    await playFilm(PUNCH_FILM, players); if (!life.alive) return;
+  }
+  musicStart("rubberduck");
   players.forEach((p) => { p.score = 0; });
   const party = isParty(players);
   const cards = deck();
