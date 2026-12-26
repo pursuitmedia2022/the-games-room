@@ -256,7 +256,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
       let last, winRes;
       for (const p of players) {
         if (p.score > 0) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === ranked[0]) winRes = last; }
-        if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: own && won.includes(p) ? 1 : shown.indexOf(p) + 1, of: players.length, ...(own ? { id: game.id, won: won.includes(p), title: won.includes(p) ? ownTitle(game.id, end.title) : "" } : {}) });
+        if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: own && won.includes(p) ? 1 : shown.indexOf(p) + 1, of: players.length, ...(own ? { id: game.id, ty: p.ty, won: won.includes(p), title: won.includes(p) ? ownTitle(game.id, end.title) : "" } : {}) });
       }
       if (ranked[0].score > 0 && rec.newBest) confetti();
       const placed = winRes && winRes.rank && winRes.rank <= 10;

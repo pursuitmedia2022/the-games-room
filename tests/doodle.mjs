@@ -14,7 +14,7 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set(), shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); } };
-const lobby = async (p, mode) => { await p.goto("about:blank"); await p.goto(`${base}/?nowelcome#/doodle-duel`); await p.locator(".dd-mopt").filter({ hasText: mode }).click(); check(await p.evaluate(() => document.body.dataset.felt) !== "lk-cave", "the lobby lost its usual look"); await p.getByRole("button", { name: "Start" }).click(); };
+const lobby = async (p, mode) => { await p.goto("about:blank"); await p.goto(`${base}/?nowelcome#/doodle-duel`); await p.locator(".dd-mopt").filter({ hasText: mode }).click(); check(await p.evaluate(() => document.body.dataset.felt) !== "lk-cave", "the lobby lost its usual look"); await p.getByRole("button", { name: "Start" }).click(); const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, "no intro film"); await shot(p, "film", 1200); await p.locator(".film-skip").click(); };
 /** In the cave: nothing off the screen, the drawing clear of the players, names whole. */
 const fits = async (p, who) => { const bad = await p.evaluate(() => {
   if (!document.querySelector("#cv")) return ["no cave"];

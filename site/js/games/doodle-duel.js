@@ -19,9 +19,12 @@ import { WORDS, PTS } from "../data/words.js";
 import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, ringTimer, waxMask } from "../lib/doodle.js";
 import { lookFelt } from "../lib/looks.js";
 import { railOn } from "../lib/rail.js";
-import { musicStart, themeSong } from "../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { WALL_FILM } from "../lib/cavefilm.js";
 import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
 
 const DRAW_MS = 80_000, PICK_MS = 15_000, HOUSE_ROUNDS = 10;
@@ -36,7 +39,8 @@ export default async function play(root, game) {
   const paintMode = () => modeRow.replaceChildren(...[["players", "Players draw", "On your phones, 2 or more"], ["house", "The House draws", "Solo or party, guess from four"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("dd-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
-  themeSong("oogadraw", "firesidestomp"); // sung on the start screen (Kevin picked it 2026-12-26), then the tune under the game
+  const film = !filmShown;
+  if (film) WALL_FILM.load(); else themeSong("oogadraw", "firesidestomp"); // unless the film is about to sing it, sung on the start screen (Kevin picked it 2026-12-26), then the tune under the game
   await intro(ui.body, game, {
     rules: ["Players draw: the artist picks a secret word on their phone and paints it with a finger. It appears on the cave wall as they draw.",
       "Everyone else types guesses on their phone. Guess sooner for more points; the artist scores for every right guess.",
@@ -47,7 +51,12 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("cave");
-  const music = musicStart("firesidestomp"), players = gamePlayers();
+  const players = gamePlayers();
+  if (film) {
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. The wall is moving.");
+    await playFilm(WALL_FILM, players); if (!life.alive) return;
+  }
+  const music = musicStart("firesidestomp");
   const phones = players.filter((p) => p.remote);
   scoreHud(ui, players);
   if (mode === "players" && phones.length >= 2) await playersDraw(ui, players, life);
