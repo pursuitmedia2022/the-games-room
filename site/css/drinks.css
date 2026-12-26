@@ -256,13 +256,13 @@ html.lphone :is(.ts-stage, .yb-stage) { grid-template-columns: auto 1fr; justify
 html.lphone .yb-page { width: 44vw; min-height: 70vh; padding: 4vh 2vw; } html.lphone .yb-page.right.n4 { padding-inline: 6vw; } html.lphone .yb-acts { margin-top: 3vh; } html.lphone .yb-acts .btn { margin-top: 1.5vh; } html.lphone .yb-cover { display: none; } html.lphone .yb-stage { --u: .1vh; gap: 0; }
 
 /* ==================== phones ==================== */
-body.phone:is([data-felt="lk-bus"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"], [data-felt="lk-orders"], [data-felt="lk-kings"]) #pad { padding: 22px clamp(26px, 10vw, 42px) calc(30px + env(safe-area-inset-bottom)); }
-body.phone:is([data-felt="lk-bus"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"]) .pk-table { position: relative; justify-content: center; gap: 24px; }
+body.phone:is([data-felt="lk-bus"], [data-felt="lk-cliff"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"], [data-felt="lk-orders"], [data-felt="lk-kings"]) #pad { padding: 22px clamp(26px, 10vw, 42px) calc(30px + env(safe-area-inset-bottom)); }
+body.phone:is([data-felt="lk-bus"], [data-felt="lk-cliff"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"]) .pk-table { position: relative; justify-content: center; gap: 24px; }
 body.phone[data-felt^="lk-"] .pk-table > .pk-bar { position: absolute; left: 0; right: 0; top: 0; }
 .dk-phone .explain { color: rgba(255,255,255,.78); margin: 0; }
 body.phone[data-felt="lk-likely"] .pk-table { padding-top: 30px; box-sizing: border-box; }
 /* tickets */
-body.phone[data-felt="lk-bus"] #pad .pk-q { font: 400 1.9rem/1.15 Anton, sans-serif; letter-spacing: .02em; margin: 0; }
+body.phone:is([data-felt="lk-bus"], [data-felt="lk-cliff"]) #pad .pk-q { font: 400 1.9rem/1.15 Anton, sans-serif; letter-spacing: .02em; margin: 0; }
 .dk-phone .pk-bus { flex: 0 0 auto; min-height: 0; gap: 16px; }
 .dk-phone .pk-bus.lr { grid-template-columns: 1fr auto 1fr; } .dk-phone .pk-bus.lr .pk-zone { min-height: 190px; padding: 8px 2px; }
 .dk-phone .pk-zone { border: 0; border-radius: 12px; background: linear-gradient(#fffaf0, #f3e7cd); color: #1d3b3a; font: 400 1.25rem/1.2 Anton, sans-serif; letter-spacing: .05em; box-shadow: 0 10px 18px rgba(0,30,28,.35); }
