@@ -262,5 +262,6 @@ export default async function play(root, game) {
   finish(ui.body, game, players, {
     lines: solo ? [home ? `You reached the Golden Popcorn with ${falls ? `${falls} ${falls > 1 ? "falls" : "fall"}` : "dry feet"}, for ${bonus} extra popcorn.` : `Gerald had his dinner at crossing ${done}.`] : best.length ? [best.length > 1 ? `${names(best.map((p) => p.name))} share the Golden Popcorn.` : `${best[0].name} won the Golden Popcorn.`] : ["Gerald ate everything."],
     onAgain: () => play(root, game),
+    end: solo && !home ? { winners: [] } : {},
   });
 }

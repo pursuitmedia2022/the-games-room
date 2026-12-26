@@ -31,7 +31,8 @@ const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t -
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 
-export function director(X, stars) {
+/** The cast, the words and the lights: everything the scenes are made with. The winner's film (lib/mowinfilm.js) uses it too. */
+export function moKit(X, stars) {
   const q = X.canvas.width / W;
   const beat = (T) => (T - DOWN) / B, hop = (T, high, off = 0) => abs(sin((beat(T) + off) * PI)) * high, sway = (T, much, off = 0) => sin((beat(T) / 2 + off) * PI * 2) * much;
   /** Look at (x, y). It never looks past the edge of the room. */
@@ -82,6 +83,16 @@ export function director(X, stars) {
   function rain(T, a = .4) { X.strokeStyle = `rgba(200,220,255,${a})`; X.lineWidth = 2; X.beginPath(); for (let i = 0; i < 90; i++) { const p = (T * (1.5 + noise(i)) + noise(i + 5)) % 1, x = noise(i + 9) * 1800 - p * 160, y = p * 1000 - 60; X.moveTo(x, y); X.lineTo(x - 8, y + 40); } X.stroke(); }
   function bunting() { const C = ["#e0527e", "#f2b632", "#3f8f7a", "#4a6fc0"]; for (const [x0, x1, y] of [[-40, 800, 96], [800, 1640, 96]]) { const at = (u) => [lerp(x0, x1, u), y + sin(u * PI) * 74]; X.strokeStyle = "#fff0d0"; X.lineWidth = 4; X.beginPath(); for (let i = 0; i <= 20; i++) X[i ? "lineTo" : "moveTo"](...at(i / 20)); X.stroke(); for (let i = 0; i < 12; i++) { const [a, b] = at((i + .15) / 12), [c, d] = at((i + .85) / 12); X.fillStyle = C[i % 4]; X.beginPath(); X.moveTo(a, b); X.lineTo(c, d); X.lineTo((a + c) / 2, (b + d) / 2 + 62); X.fill(); } } }
 
+  /** The logo with somebody hiding in it (its pieces and places: tools/motive/logo/pack.py). up = how far down the eyes are, look = to the side, lid = how open. */
+  function title(x, y, k, up = 0, look = 0, lid = 1) {
+    X.save(); X.translate(x, y); X.scale(k, k); X.translate(-800, -254); for (const [n, x, y] of [["m", 73, 95], ["t", 758, 130], ["i", 984, 133], ["v", 1081, 131], ["e", 1320, 132], ["o", 422, 66]]) X.drawImage(P["motive-" + n], x, y);
+    X.beginPath(); X.arc(600, 244.5, 117, 0, 7); X.clip(); for (const s of [-47, 47]) { X.save(); X.translate(600 + s, 244.5 + up); X.scale(1, lid); X.drawImage(P["motive-white"], -47, -54.5); X.drawImage(P["motive-pupil"], -26 + look, -26); X.restore(); } X.restore();
+  }
+  return { q, beat, hop, sway, camera, shake, fill, flash, talks, scene, NIGHT, room, shadow, man, thing, star, write, bang, soft, puffs, beam, rain, bunting, title };
+}
+
+export function director(X, stars) {
+  const { q, beat, hop, sway, camera, shake, fill, flash, talks, scene, NIGHT, room, shadow, man, thing, star, write, bang, soft, puffs, beam, rain, bunting, title } = moKit(X, stars);
   /* ---------- the party, and what happened to it ---------- */
   const PARTY = 1.95, DARK = 3.75, LIT = 5.3;
   const SPOT = [150, 292, 434, 576, 1024, 1166, 1308, 1450]; // where the guests stand
@@ -238,10 +249,8 @@ export function director(X, stars) {
   function logo(T) {
     const t = T - LOGO, g = X.createRadialGradient(800, 430, 40, 800, 450, 1050); g.addColorStop(0, "#8a2238"); g.addColorStop(.55, "#54101f"); g.addColorStop(1, "#22060f"); X.fillStyle = g; X.fillRect(0, 0, W, H);
     LOT.forEach((id, i) => { const p = T - LOGO - .35 - i * .07; if (p > 0) man(id, 205 + i * 170, 852, 128, { up: 150 * (spring(p / .3) - 1) + hop(T, 6, i * .5), sy: clamp(p / .1) }); });
-    // the real logo, and whoever is hiding in it (its pieces and places: tools/motive/logo/pack.py)
     const k = spring(t / .3) * .78, up = 200 * (1 - easeOut((t - .45) / .4)), look = 17 * (ease((t - 1) / .15) - 2 * ease((t - 1.5) / .2) + ease((t - 2.1) / .2)), lid = Math.min(1, .06 + abs(t - 1.6) / .11);
-    X.save(); X.translate(800, 290); X.scale(k, k); X.translate(-800, -254); for (const [n, x, y] of [["m", 73, 95], ["t", 758, 130], ["i", 984, 133], ["v", 1081, 131], ["e", 1320, 132], ["o", 422, 66]]) X.drawImage(P["motive-" + n], x, y);
-    X.beginPath(); X.arc(600, 244.5, 117, 0, 7); X.clip(); for (const s of [-47, 47]) { X.save(); X.translate(600 + s, 244.5 + up); X.scale(1, lid); X.drawImage(P["motive-white"], -47, -54.5); X.drawImage(P["motive-pupil"], -26 + look, -26); X.restore(); } X.restore();
+    title(800, 290, k, up, look, lid);
     write("Everybody’s got one", 800, 540, 58, T, LOGO + .75, { color: "#ffe2a0" }); flash(t, .22);
   }
 
