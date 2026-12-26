@@ -103,8 +103,8 @@ const TRACKS = {
   // Most Likely To, The Daily Disgrace (Kevin 2026-12-26): the big band song "Extra! Extra!" is sung on the start screen, then "The Gossip" loops under the game
   slownews: N("slownews", 36.2, .26), newboss: N("newboss", 35.6, .26), extraextra: N("extraextra", 26.61878, .26), thegossip: N("thegossip", 28.97478, .13),
   // Get Off My Mountain! (Kevin 2026-12-26: "Yep. Better. Love it"): the goat's yodelling song is sung on the start screen; no tune of its own under the game yet. The last two are the films' soundtracks (lib/goatfilm.js)
-  // Mine's Bigger (Kevin 2026-12-26 picked "The Mighty Choir"): sung on the start screen; its background tune is still being picked
-  mightychoir: N("mightychoir", 29.83417, .26),
+  // Mine's Bigger (Kevin 2026-12-26 picked "The Mighty Choir"): sung on the start screen, then his other pick "Wrath of the Gods" loops under the game
+  mightychoir: N("mightychoir", 29.83417, .26), wrathofthegods: N("wrathofthegods", 15.996, .13), chosenone: N("chosenone", 23.81209, .26), // the last one is the winner's film (lib/pyramidfilm.js)
   offmymountain: N("offmymountain", 23.57202, .26), turnitup: N("turnitup", 27.26401, .26), goatrodeo: N("goatrodeo", 23.41803, .26),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.

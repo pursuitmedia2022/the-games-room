@@ -18,6 +18,9 @@ const state = (p) => p.evaluate(() => ({ over: !!document.querySelector(".cs-pag
   won: !!document.querySelector(".mb-site.won"), left: document.querySelector(".mb-side.l b")?.textContent || "", right: document.querySelector(".mb-side.r b")?.textContent || "", n: [...document.querySelectorAll(".mb-plate b")].map((b) => +b.textContent),
   bad: [...document.querySelectorAll(".mb-plate b")].some((b) => !(+b.textContent >= 0)), wide: [...document.querySelectorAll(".mb-quote")].filter((q) => { const r = document.createRange(); r.selectNodeContents(q); const s = q.closest(".mb").getBoundingClientRect().width / 1600; return r.getBoundingClientRect().width / s > 1080; }).map((q) => q.textContent) }));
 
+/** The winner's film: looked at for a moment, then skipped. True if one was on. */
+const film = async (p) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.locator(".film:not(.out)").locator("canvas, video").first().waitFor({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); await b.click({ timeout: 3000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ state: "detached", timeout: 5000 }).catch(() => {}); return true; };
+
 async function rules() { // the sums behind every pick, in the page (the game imports from the site's root)
   const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nowelcome`);
   const bad = await p.evaluate(async () => {
@@ -30,16 +33,16 @@ async function rules() { // the sums behind every pick, in the page (the game im
   }); bad.forEach((b) => errors.push(`rules: ${b}`)); console.log("rules checked"); await ctx.close();
 }
 async function tvPlay(p, tag, end) {
-  let s, seen = new Set(), picks = 0;
+  let s, seen = new Set(), picks = 0, films = 0;
   while (Date.now() < end) {
-    s = await state(p); if (s.over) break;
+    s = await state(p); if (s.over) break; if (await film(p)) { films++; continue; }
     check(!s.bad, `${tag}: a pyramid below nothing: ${s.n}`); s.wide.forEach((q) => check(false, `${tag}: too long for the ledge: ${q}`));
     if (s.beast && !seen.has(s.beast)) { await p.waitForTimeout(s.beast === "croc" ? 260 : 150); seen.add(s.beast); await shot(p, `${tag}-${s.beast}`); }
     if (s.stones > 1) await shot(p, `${tag}-building`); if (/Round 3/.test(s.right) && s.left.includes("pick")) await shot(p, `${tag}-round3`); if (/Last/.test(s.right)) await shot(p, `${tag}-last`); if (s.won) { await p.waitForTimeout(300); await shot(p, `${tag}-won`); }
     if (s.aim) { await shot(p, `${tag}-aim`); await p.keyboard.press("Enter"); } else if (s.pick) { picks++; if (picks === 2) await shot(p, `${tag}-pick`); const dice = p.locator(".rd-die:not(:disabled)"), n = await dice.count(); const low = picks % 3 === 0; await dice.nth(low ? n - 1 : 0).click({ timeout: 900, position: undefined, force: true }).catch(() => {}); }
     await p.waitForTimeout(40);
   }
-  check(s.over, `${tag} did not finish: ${s.left} / ${s.right}`); await p.waitForTimeout(500); await shot(p, `${tag}-result`); return { picks, seen };
+  check(s.over, `${tag} did not finish: ${s.left} / ${s.right}`); await p.waitForTimeout(500); await shot(p, `${tag}-result`); check(films === 1 || (tag === "solo" && !films), `${tag}: ${films} films`); return { picks, seen };
 }
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");

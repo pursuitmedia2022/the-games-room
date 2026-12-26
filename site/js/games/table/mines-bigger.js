@@ -6,11 +6,13 @@
 // The stage: lib/pyramidstage.js, css/pyramid.css. Phones: phone/pyramid.js. What the Pharaoh says: data/pharaohlines.js.
 import { h, shuffle, countdown, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
-import { gamePlayers, isParty, phoneTell, COLORS, party as P } from "../../lib/party.js";
+import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../../lib/party.js";
 import { roll } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { lookFelt } from "../../lib/looks.js";
-import { themeSong, musicStop } from "../../lib/music.js";
+import { themeSong, musicStart } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { chosenFilm } from "../../lib/pyramidfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { pyramidStage, pyramidsReady, valleyReady, pyramidSfx as sfx, FULL } from "../../lib/pyramidstage.js";
 
@@ -40,7 +42,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = valleyReady(), ui = shell(root, game);
-  themeSong("mightychoir", "menu"); // sung on the start screen, then the usual lounge music
+  themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, then the game's own tune
   const len = optionRow("How big?", [{ id: "full", label: "Full pyramid" }, { id: "quick", label: "Quick one" }], "mb-size", "full");
   await intro(ui.body, game, {
     rules: ["Everyone shares the same dice. Take turns to pick one.", "3, 4, 5 or 6: lay that many stones on your pyramid.", "2: the cat steals two stones from anyone you like.", "1: the crocodile eats four stones off anyone you like.",
@@ -51,8 +53,9 @@ export default async function play(root, game) {
   const size = len.value(), full = FULL[size];
   await Promise.all([loading, pyramidsReady(size)]);
   if (!life.alive) return;
-  lookFelt("pyramid"); musicStop();
+  lookFelt("pyramid"); musicStart("wrathofthegods");
   const people = gamePlayers(), party = isParty(people), seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", stones: 0, laid: 0 }));
+  chosenFilm({}).load();
   if (seats.length < 2) {
     const used = new Set(seats.map((s) => s.p.icon)), cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => !used.has(id))).slice(0, 3);
     cast.forEach((id, k) => { const p = { id: "cpu" + k, name: HOUSE[id], icon: id, color: cols[(k * 2 + 1) % cols.length], cpu: true, score: 0 }; seats.push({ p, id: p.id, name: p.name, kind: "cpu", stones: 0, laid: 0 }); });
@@ -169,8 +172,11 @@ export default async function play(root, game) {
   if (human) says("win", w); else says("rival", me);
   T.left(you(w) ? "Yours is biggest!" : `${w.name} wins!`, `${top} stones${tied ? ", and the roll-off" : ""}`); T.right("Finished", `${G.round} rounds`);
   seats.forEach((s) => tell(s, { step: s === w ? "won" : "over", who: w.name, big: top }));
-  await nap(6200); if (!life.alive) return;
+  await nap(human ? 4200 : 6200); if (!life.alive) return;
   T.stop();
+  if (human) { // the Pharaoh has chosen, and up goes the Sphinx
+    if (party) phoneWait("Eyes on the TV. The Pharaoh has chosen."); await playFilm(chosenFilm(w.p), people); if (!life.alive) return;
+  }
   finish(ui.body, game, people, {
     lines: [you(w) ? `Yours was biggest: ${top} stones.` : `${w.name}’s was biggest: ${top} stones.${party ? "" : ` Yours had ${me.stones}.`}`],
     onAgain: () => play(root, game), end: human ? { winners: [w.p] } : { winners: [] },
