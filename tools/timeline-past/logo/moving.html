@@ -1,21 +1,22 @@
 <!doctype html><meta charset="utf-8"><title>Timeline logos that move</title>
 <!-- Four moving versions of the vortex logo (Kevin 2026-12-26: "Timeline logo needs to be more dynamic also"). film.cjs draws them frame by frame. draw(n, T) paints version n at T seconds; every one loops after LOOP seconds. -->
-<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=block&text=Timeln0123456789ADBC%20" rel="stylesheet"><style>*{margin:0}body{background:#123}canvas{display:block}</style><canvas id="c" width="1280" height="720"></canvas>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@28,500&display=block" rel="stylesheet"><style>*{margin:0}body{background:#123}canvas{display:block}</style><canvas id="c" width="1280" height="720"></canvas>
 <script type="module">
 const X=document.getElementById("c").getContext("2d"),TAU=Math.PI*2,LOOP=8,D="/brand/timeline/film/";window.LOOP=LOOP;
-await document.fonts.load('100px "Gilda Display"',"Timeline0123456789ADBC");
+// The lettering: Gilda Display until 2026-12-26, then Bodoni Moda, the nearest font to the painted "One drop" Lie Detector logo (Kevin: "i would also like to update the timeline logo using this font please")
+const Q=new URLSearchParams(location.search),FACE=Q.get("face")||'500 PX "Bodoni Moda"',BASE=+(Q.get('base')||458);await document.fonts.load(FACE.replace("PX","100px"),"Timeline0123456789ADBC");
 const pic=(n)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n});
 const P={};await Promise.all([["swirl","/__logo/swirl.webp"],...["relic","pharaoh","viking","spaceman","gudrun"].map(n=>[n,D+n+".webp"])].map(async([k,u])=>P[k]=await pic(u)));
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},out=t=>1-(1-clamp(t))**3,back=t=>{t=clamp(t)-1;return 1+2.4*t*t*t+1.4*t*t},rnd=i=>{const v=Math.sin(i*127.1+3.3)*43758.5453;return v-Math.floor(v)};
 /* one picture for each letter: solid plum side, cream to peach front, soft plum shade behind */
-const Z=290,PAD=70,mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c},font=z=>`${z}px "Gilda Display"`;
-const glyph=(s,z=Z,dep=13,sw=4)=>{const m=mk(8,8).getContext("2d");m.font=font(z);const w=m.measureText(s).width,c=mk(Math.ceil(w+PAD*2),Math.ceil(z*1.05+PAD*2)),x=c.getContext("2d"),b=PAD+z*.8;x.font=font(z);x.lineJoin="round";
- const sh=mk(c.width,c.height),y=sh.getContext("2d");y.font=font(z);y.lineJoin="round";y.filter="blur(11px)";y.fillStyle=y.strokeStyle="#3a1284";y.lineWidth=z*.085;y.strokeText(s,PAD,b+5);y.fillText(s,PAD,b+5);
+const NAR=+(Q.get('nar')||.92),GAP=+(Q.get('gap')||-5),SW=+(Q.get('sw')||3),Z=+(Q.get('z')||324),PAD=70,mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c},font=z=>FACE.replace("PX",z+"px");
+const glyph=(s,z=Z,dep=13,sw=SW)=>{const m=mk(8,8).getContext("2d");m.font=font(z);const w=m.measureText(s).width*NAR,c=mk(Math.ceil(w+PAD*2),Math.ceil(z*1.05+PAD*2)),x=c.getContext("2d"),b=PAD+z*.8,sq=(c)=>c.setTransform(NAR,0,0,1,PAD*(1-NAR),0);sq(x);x.font=font(z);x.lineJoin="round";
+ const sh=mk(c.width,c.height),y=sh.getContext("2d");sq(y);y.font=font(z);y.lineJoin="round";y.filter="blur(11px)";y.fillStyle=y.strokeStyle="#3a1284";y.lineWidth=z*.085;y.strokeText(s,PAD,b+5);y.fillText(s,PAD,b+5);
  x.lineWidth=sw;x.fillStyle=x.strokeStyle="#5a1f8e";for(let i=dep;i>0;i--){x.strokeText(s,PAD,b+i);x.fillText(s,PAD,b+i)}
  const g=x.createLinearGradient(0,b-z*.72,0,b);g.addColorStop(0,"#fffdf6");g.addColorStop(.5,"#ffe9c4");g.addColorStop(1,"#ffb978");x.fillStyle=x.strokeStyle=g;x.strokeText(s,PAD,b);x.fillText(s,PAD,b);
- const l=mk(c.width,c.height),k=l.getContext("2d");k.font=font(z);k.lineWidth=sw;k.fillStyle=k.strokeStyle="#fff";k.strokeText(s,PAD,b);k.fillText(s,PAD,b);
+ const l=mk(c.width,c.height),k=l.getContext("2d");sq(k);k.font=font(z);k.lineWidth=sw;k.fillStyle=k.strokeStyle="#fff";k.strokeText(s,PAD,b);k.fillText(s,PAD,b);
  return{c,sh,l,w,mx:PAD+w/2,my:b-z*.34}};
-const W="Timeline",G=[...W].map(s=>glyph(s)),m0=mk(8,8).getContext("2d");m0.font=font(Z);const full=m0.measureText(W).width+14,BX=[...W].map((s,i)=>640-full/2+m0.measureText(W.slice(0,i)).width+i*2+G[i].w/2),BY=446-Z*.34;
+const W="Timeline",G=[...W].map(s=>glyph(s)),m0=mk(8,8).getContext("2d");m0.font=font(Z);const KERN=i=>i*GAP-(i?14:0),full=m0.measureText(W).width*NAR+KERN(7),BX=[...W].map((s,i)=>640-full/2+m0.measureText(W.slice(0,i)).width*NAR+KERN(i)+G[i].w/2),BY=BASE-Z*.34;
 const at=(im,x,y,mx,my,k,a,al=1,kx=1)=>{X.save();X.translate(x,y);X.rotate(a);X.scale(k*kx,k);X.globalAlpha*=al;X.drawImage(im,-mx,-my);X.restore()};
 const letter=(i,x,y,k=1,a=0,o={})=>{const g=G[i],al=o.a??1;if(o.shade!==0)at(g.sh,x,y,g.mx,g.my,k,a,al*(o.shade??.62));at(g.c,x,y,g.mx,g.my,k,a,al);if(o.lit>0)at(g.l,x,y,g.mx,g.my,k,a,al*o.lit)};
 const swirl=(x,y,d,turn,a=1,sq=1,tilt=0)=>{X.save();X.translate(x,y);X.rotate(tilt);X.scale(1,sq);X.rotate(turn);X.globalAlpha=a;X.drawImage(P.swirl,-d/2,-d/2,d,d);X.restore()};
@@ -43,6 +44,7 @@ V.push(T=>{const s=T/LOOP*TAU;swirl(640,360,736,s);glow(640,360,240,.32+.12*Math
 /* the parts of version 1 (Kevin's pick), for the app: parts.cjs saves them */
 window.parts=()=>{const o={},url=(c)=>c.toDataURL("image/png");[..."Timeln"].forEach(s=>{const g=G[W.indexOf(s)];o["l-"+s.toLowerCase()]=url(g.c);o["w-"+s.toLowerCase()]=url(g.l)});
  const sh=mk(1280,720),y=sh.getContext("2d");y.globalAlpha=.8;[...W].forEach((_,i)=>y.drawImage(G[i].sh,BX[i]-G[i].mx,BY-G[i].my));o.shade=url(sh);
+ const st=mk(1280,720),q=st.getContext("2d"),le=mk(1280,720),v=le.getContext("2d");q.drawImage(P.swirl,272,-8,736,736);for(const c of[q,v]){c.globalAlpha=.8;[...W].forEach((_,i)=>c.drawImage(G[i].sh,BX[i]-G[i].mx,BY-G[i].my));c.globalAlpha=1;[...W].forEach((_,i)=>c.drawImage(G[i].c,BX[i]-G[i].mx,BY-G[i].my))}o.STILL=url(st);o.LETTERS=url(le);
  const sw=mk(760,760);sw.getContext("2d").drawImage(P.swirl,0,0,760,760);o.swirl=url(sw);
  const r=mk(840,840),x=r.getContext("2d");x.lineCap="round";for(let i=0;i<17;i++){const R=170+rnd(i)*230,a=i/17*TAU+rnd(i+20)*.3;for(let j=0;j<9;j++){const at=(k)=>{const q=R-k*7,b=a-k*.028;return[420+Math.cos(b)*q,420+Math.sin(b)*q]};x.globalAlpha=.95*(1-j/9);x.strokeStyle=["#fff3d6","#ffc27a","#ffa0dc"][i%3];x.lineWidth=(3.5+rnd(i+9)*4.5)*(1-j*.09);x.beginPath();x.moveTo(...at(j));x.lineTo(...at(j+1));x.stroke()}}o.sparks=url(r);
  return{o,at:[...W].map((s,i)=>({s:s.toLowerCase(),x:BX[i]-G[i].mx,y:BY-G[i].my,w:G[i].c.width,h:G[i].c.height,px:G[i].mx/G[i].c.width,py:G[i].my/G[i].c.height,far:Math.abs(BX[i]-640)/600,out:(BX[i]-640)*.02}))}};

@@ -7,7 +7,7 @@
 :is(.es, .pe)[data-g="last-million"] { --f: "Big Shoulders Display", sans-serif; --panel: #122f2b; --f1: #26564f; --f2: #1a403a; --f3: #0d2522; }
 :is(.es, .pe)[data-g="phony"] { --f: "Cinzel Decorative", serif; --panel: #0f1645; --f1: #26124a; --f2: #180b30; --f3: #0b0518; }
 :is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
-:is(.es, .pe)[data-g="timeline"] { --f: "Gilda Display", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
+:is(.es, .pe)[data-g="timeline"] { --f: "Bodoni Moda", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 
 /* plain felt round the set (Kevin 2026-12-25: "I dont want backgrounds") */
