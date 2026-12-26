@@ -1,23 +1,23 @@
 // Balls Deep phone screens (Kevin 2026-12-09): pick a challenge from the Ref's three cards, play the face-off
-// (the same code as the TV, lib/bpgames.js), and flick the ball at the other team's cups.
+// (the same code as the TV, lib/bpgames.js), and flick the ball at the other team's cups. Since 2026-12-26 it is the house party: a piece of pizza box over the front room.
 import { h } from "../lib/util.js";
 import { feel, drag } from "./kit.js";
 import { runChallenge, aimRack } from "../lib/bpgames.js";
 
-const head = (t, sub) => h("div", { class: "bp-ph-head" }, h("div", { class: "bp-ph-logo" }, "BALLS DEEP"), t ? h("h2", {}, t) : null, sub ? h("p", {}, sub) : null);
+const card = (t, sub, ...kids) => h("div", { class: "bp-ph" }, h("div", { class: "bp-ph-logo" }, "BALLS DEEP"), h("div", { class: "bp-ph-card" }, h("h2", {}, t), sub ? h("p", {}, sub) : null, kids));
 
 /** Pick one of the three challenge cards. */
 export function bppick(m, ctx) {
   let done = false;
   const go = (id, el) => { if (done) return; done = true; feel.thunk(); el.classList.add("pick"); setTimeout(() => ctx.answer(m.id, id), 350); };
   const cards = (m.cards || []).map((c) => { const el = h("button", { type: "button", class: "bp-pcard bp-tap", onclick: () => go(c.id, el) }, h("i", {}, c.icon), h("span", {}, h("b", {}, c.name), h("small", {}, c.how))); return el; });
-  ctx.screen(h("div", { class: "bp-ph" }, head("Pick your poison", "You got sunk last, so you choose."), h("div", { class: "bp-pcards" }, cards)));
+  ctx.screen(card("Pick your poison", "This one is your choice.", h("div", { class: "bp-pcards" }, cards)));
 }
 
 /** Play the face-off challenge. */
 export function bp(m, ctx) {
   const host = h("div", { class: "bp-ph-play" });
-  ctx.screen(h("div", { class: "bp-ph" }, head(`${m.icon || ""} ${m.name || ""}`, m.vs ? `You v ${m.vs}. ${m.how || ""}` : m.how), host));
+  ctx.screen(card(m.name || "", m.vs ? `You v ${m.vs}. ${m.how || ""}` : m.how, host));
   runChallenge(m.ch, host, { seed: m.seed, data: m.data || {} }).then((v) => { feel.good(); ctx.answer(m.id, v); });
 }
 
@@ -47,6 +47,6 @@ export function bpthrow(m, ctx) {
     tap: () => {},
   });
   aim.mark(null, null);
-  ctx.screen(h("div", { class: "bp-ph" }, head("Your throw", m.team ? `At ${m.team}'s cups` : ""), h("div", { class: "bp-ptable" }, aim.el), zone,
+  ctx.screen(h("div", { class: "bp-ph throw" }, card("Your throw", m.team ? `At ${m.team}'s cups. Go on, break something.` : "", aim.el), zone,
     h("div", { class: "pk-backups" }, h("button", { type: "button", class: "pk-pill bp-tap", onclick: () => send((Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 0.6) }, "Just chuck it"))));
 }
