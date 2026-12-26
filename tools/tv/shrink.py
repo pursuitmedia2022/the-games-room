@@ -12,7 +12,7 @@ import json, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-SCENES = """kings-cup/bath-room pyramid/valley slope/scene balls-deep/room last-orders/flood club21/room disgrace/hall five-dice/saloon
+SCENES = """kings-cup/bath-room pyramid/valley pyramid/drop/palace slope/scene balls-deep/room last-orders/flood club21/room disgrace/hall five-dice/saloon
 double-bill/whole doghouse/club chess/hall inside-job/room inside-job/room-police
 roulette/table roulette/spin roulette/winbg roulette/board""".split()
 DICE = [f"five-dice/{k}{n}" for k in ("in", "up") for n in range(1, 7)]  # 6 x 4 frames each, all twelve loaded at once
@@ -22,7 +22,7 @@ JOBS = [(n, 0.75, 2100) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]
 # table came to 240 MB. On a TV they are smaller and, where they have frames to spare, use every other one: (picture, size, every nth frame).
 MOVING = [("hubs/games/fx/five-dice-smoke", 0.75, 2), ("hubs/games/fx/capitalism-moving", 0.6, 2), ("games/full-house", 0.6, 2),
           ("games/fx/lie-detector-gunge", 0.6, 2), ("games/fx/sound-check-mask", 0.6, 2),
-          ("games/fx/uphill-battle-snow", 0.5, 1), ("pyramid/logo/sand", 0.5, 1)]
+          ("games/fx/uphill-battle-snow", 0.5, 1)]
 
 done, before, after = [], 0, 0
 for name, k, nth in MOVING:

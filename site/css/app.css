@@ -187,7 +187,7 @@ html.tv .answer .key { font-size: 1.25rem; }
 .event.correct { border-color: var(--good); }
 .event.wrong { border-color: var(--bad); }
 
-/* Close Call */
+/* a number to guess (play.js) */
 .estimate { display: grid; gap: 14px; }
 .estimate output { font-family: var(--font-display); font-size: 2.4rem; text-align: center; font-variant-numeric: tabular-nums; }
 .estimate input[type="range"] { width: 100%; accent-color: var(--accent); }

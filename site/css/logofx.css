@@ -138,22 +138,6 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 /* 10% smaller on its menu card (Kevin 2026-12-26) */
 .pcard .mid .lgx[data-logo="odd-one-out"] { width: calc(.9 * min(100cqw, calc(100cqh * var(--r)))); }
 
-.pcard .lgx[data-logo="close-call"] { scale: .93; } /* room round it on its menu card (Kevin 2026-12-26: card logos a bit smaller) */
-/* Close Call: Gustavo is fired out of the O (cannonLogo in js/lib/logofx.js; the movement itself is in css/logo-closecall.css) */
-.ccl > *, .ccl-seat, .ccl-sway { position: absolute; inset: 0; display: block; pointer-events: none; }
-.ccl > *, .ccl-seat { animation: 9s linear var(--d) infinite; }
-.lgx.ccl.ccl img { position: absolute; inset: auto; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
-.ccl > .ccl-knock { animation-name: ccl-knock; animation-timing-function: ease-in-out; }
-.ccl > .ccl-jolt { animation-name: ccl-jolt; animation-timing-function: ease-in-out; animation-delay: calc(var(--d) + var(--w)); }
-.ccl > .ccl-kick { animation-name: ccl-kick; animation-timing-function: ease-in-out; }
-.ccl > .ccl-hole { inset: auto; overflow: hidden; border-radius: 50%; animation: none; }
-.ccl-hole::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(10, 2, 4, 0) 55%, rgba(10, 2, 4, .38)); }
-.ccl-seat { animation-name: ccl-seat; }
-.ccl-sway { transform-origin: 50% 60%; animation: ccl-sway 1.5s ease-in-out infinite alternate; }
-.ccl > .ccl-puff { inset: auto; animation-name: ccl-puff; background: radial-gradient(closest-side, rgba(240, 230, 218, .95), rgba(240, 230, 218, .5) 50%, rgba(240, 230, 218, 0)); }
-.ccl > .ccl-flash { inset: auto; animation-name: ccl-flash; background: radial-gradient(closest-side, rgba(255, 176, 60, .95), rgba(255, 176, 60, .5) 50%, rgba(255, 176, 60, 0)); }
-.ccl > .ccl-fly { animation-name: ccl-fly; }
-@keyframes ccl-sway { from { transform: rotate(-3.4deg) } to { transform: rotate(3.4deg) } }
 
 /* Motive: peekaboo in the O, every six seconds (peekLogo in js/lib/logofx.js) */
 .pcard .lgx[data-logo="motive"] { scale: .86; } /* room round it on its menu card, like the others */
@@ -195,21 +179,27 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .pcard .mid .lgx .smt-flag, .lgx-lobby .lgx .smt-flag { inset: auto; left: 53.05%; top: 1.53%; width: 8.94%; height: 8.27%; max-width: none; }
 .pcard .mid .lgx .smt-snow, .lgx-lobby .lgx .smt-snow { inset: auto; left: 6%; top: 0; width: 102%; height: 96.95%; max-width: none; pointer-events: none; }
 
-/* Mine's Bigger, the Sphinx (sphinxLogo in js/lib/logofx.js). One round is 9 seconds: the letters light up, then the winged sun, then the eyes, then it is quiet */
+/* Mine's Bigger, the pyramid (pyramidLogo in js/lib/logofx.js). One round is 10 seconds: a gleam over the gold, then the tip lifts off, the cobra strikes, and BIGGER jumps */
 .pcard .lgx[data-logo="mines-bigger"] { scale: .68; } /* room round it on its menu card, like the others */
-.pcard .mid .lgx [class^="sph-"], .lgx-lobby .lgx [class^="sph-"] { position: absolute; inset: auto; max-width: none; pointer-events: none; }
-.pcard .mid .lgx .sph-stone, .lgx-lobby .lgx .sph-stone, .pcard .mid .lgx .sph-glyphs, .lgx-lobby .lgx .sph-glyphs { inset: 0; width: 100%; height: 100%; }
-.pcard .mid .lgx .sph-rays, .lgx-lobby .lgx .sph-rays { left: 18.6%; top: -24.5%; width: 62%; height: 90.5%; animation: sph-turn 48s linear infinite, sph-breathe 4.5s ease-in-out infinite alternate; }
-.pcard .mid .lgx .sph-sand, .lgx-lobby .lgx .sph-sand { left: 0; top: -6.02%; width: 113.52%; height: 90.36%; }
-.pcard .mid .lgx .sph-palm0, .lgx-lobby .lgx .sph-palm0 { left: 7.84%; top: 30.12%; width: 11.76%; height: 19.13%; transform-origin: 50% 100%; animation: sph-sway 3.00s 0.0s ease-in-out infinite alternate; }
-.pcard .mid .lgx .sph-palm1, .lgx-lobby .lgx .sph-palm1 { left: 4.54%; top: 43.83%; width: 7.43%; height: 8.58%; transform-origin: 50% 100%; animation: sph-sway 3.35s -0.9s ease-in-out infinite alternate; }
-.pcard .mid .lgx .sph-palm2, .lgx-lobby .lgx .sph-palm2 { left: 80.5%; top: 35.54%; width: 11.35%; height: 13.4%; transform-origin: 38% 100%; animation: sph-sway 3.70s -1.8s ease-in-out infinite alternate; }
-.pcard .mid .lgx .sph-palm3, .lgx-lobby .lgx .sph-palm3 { left: 86.48%; top: 45.63%; width: 5.78%; height: 6.93%; transform-origin: 40% 100%; animation: sph-sway 4.05s -2.7s ease-in-out infinite alternate; }
-.sph-glyphs { -webkit-mask: linear-gradient(100deg, transparent 38%, #000 47% 53%, transparent 62%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 38%, #000 47% 53%, transparent 62%) 0 0 / 300% 100% no-repeat; mix-blend-mode: screen; animation: sph-read 9s linear infinite; }
-.lgx i.sph-sun { left: 43.8% !important; top: 85.4% !important; width: 11%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff3c0 0 18%, #ffc24acc 42%, #ff9a2000 70%); mix-blend-mode: screen; opacity: 0; animation: sph-flare 9s ease-in-out infinite; }
-.lgx i.sph-eye { left: 67.4% !important; top: 10.9% !important; width: 4%; aspect-ratio: 1.5; border-radius: 50%; background: radial-gradient(#fff 0 12%, #6fd4ff 32%, #2a8dff00 70%); mix-blend-mode: screen; opacity: 0; animation: sph-stare 9s ease-in-out infinite; } .lgx i.sph-eye.two { left: 71.7% !important; top: 11.5% !important; width: 3%; }
-@keyframes sph-turn { to { rotate: 360deg; } } @keyframes sph-breathe { from { opacity: .6; scale: .94; } to { opacity: 1; scale: 1.06; } }
-@keyframes sph-sway { from { rotate: -3.5deg; } to { rotate: 4.5deg; } }
-@keyframes sph-read { 0%, 4% { -webkit-mask-position: 100% 0; mask-position: 100% 0; } 36%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-@keyframes sph-flare { 0%, 24%, 58%, 100% { opacity: 0; } 34%, 44% { opacity: .95; } }
-@keyframes sph-stare { 0%, 38%, 66%, 100% { opacity: 0; } 45%, 56% { opacity: 1; } }
+.pcard .mid .lgx [class^="gz-"], .lgx-lobby .lgx [class^="gz-"] { position: absolute; inset: auto; max-width: none; height: auto; pointer-events: none; }
+.pcard .mid .lgx :is(.gz-base, .gz-gold), .lgx-lobby .lgx :is(.gz-base, .gz-gold) { left: 0; top: 0; width: 100%; height: 100%; }
+.pcard .mid .lgx .gz-word, .lgx-lobby .lgx .gz-word { left: 0; top: 58.67%; width: 100.05%; transform-origin: 50% 60%; animation: gz-jump 10s infinite; }
+.pcard .mid .lgx .gz-cap, .lgx-lobby .lgx .gz-cap { left: 42.04%; top: .22%; width: 16.21%; animation: gz-lift 10s infinite; }
+.pcard .mid .lgx .gz-light, .lgx-lobby .lgx .gz-light { left: 24%; top: -34%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 4deg, #ffe9a03d 0 9deg, #ffe9a000 18deg 30deg), radial-gradient(#fff6c8 0 8%, #ffd75c 20%, #ffb52a55 38%, #ffa81a00 66%); -webkit-mask: radial-gradient(#000 25%, transparent 68%); mask: radial-gradient(#000 25%, transparent 68%); opacity: 0; animation: gz-shine 10s infinite; }
+.pcard .mid .lgx .gz-snake, .lgx-lobby .lgx .gz-snake { left: 38.31%; top: 8.89%; width: 22.4%; aspect-ratio: 456 / 427; transform-origin: 50% 98%; animation: gz-strike 10s infinite; }
+.pcard .mid .lgx .gz-neck, .lgx-lobby .lgx .gz-neck { inset: 0; transform-origin: 50% 98%; animation: gz-sway 1.6667s ease-in-out infinite alternate; }
+.pcard .mid .lgx .gz-hood, .lgx-lobby .lgx .gz-hood { left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 90%; animation: gz-breathe 1.25s ease-in-out infinite alternate; }
+.pcard .mid .lgx .gz-face, .lgx-lobby .lgx .gz-face { left: 30.9%; top: 0; width: 38.2%; transform-origin: 50% 70%; animation: gz-lunge 10s infinite; }
+.pcard .mid .lgx .gz-head, .lgx-lobby .lgx .gz-head { position: relative; display: block; width: 100%; animation: gz-look 1.6667s ease-in-out infinite alternate; }
+.lgx .gz-face i { position: absolute; left: 4.5%; top: 13%; width: 22%; aspect-ratio: 1.2; border-radius: 50%; background: radial-gradient(#fff3c0 0 8%, #ff6a1a 28%, #ff200000 70%); mix-blend-mode: screen; opacity: 0; animation: gz-eyes 10s infinite; } .lgx .gz-face i + i { left: 72%; }
+.gz-gold { -webkit-mask: linear-gradient(100deg, transparent 38%, #000 47% 53%, transparent 62%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 38%, #000 47% 53%, transparent 62%) 0 0 / 300% 100% no-repeat; animation: gz-gleam 10s linear infinite; }
+@keyframes gz-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes gz-look { from { transform: rotate(4deg) translateX(2%); } to { transform: rotate(-4deg) translateX(-2%); } }
+@keyframes gz-breathe { from { transform: scaleX(1); } to { transform: scaleX(1.07); } }
+@keyframes gz-gleam { 0%, 8% { -webkit-mask-position: 100% 0; mask-position: 100% 0; } 30%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes gz-lift { 0%, 44% { transform: none; animation-timing-function: ease-in-out; } 54% { transform: translateY(-46%); animation-timing-function: ease-in-out; } 62% { transform: translateY(-62%) scale(1.06); animation-timing-function: ease-in-out; } 78% { transform: translateY(-46%); animation-timing-function: cubic-bezier(.6, 0, .9, .4); } 83% { transform: none; } 84% { transform: translateY(-6%); } 85%, 100% { transform: none; } }
+@keyframes gz-shine { 0%, 44% { opacity: 0; transform: scale(.4) rotate(0); } 55% { opacity: 1; transform: scale(.85) rotate(5deg); } 62% { opacity: 1; transform: scale(1.1) rotate(9deg); } 78% { opacity: 1; transform: scale(.95) rotate(18deg); } 83%, 100% { opacity: 0; transform: scale(.4) rotate(20deg); } }
+@keyframes gz-strike { 0%, 48% { transform: none; animation-timing-function: ease-in-out; } 56%, 59% { transform: scale(.95, .9); animation-timing-function: cubic-bezier(.2, .9, .3, 1); } 61.5% { transform: scale(1.22, 1.08); } 63.5% { transform: scale(1.16, 1.03); } 72% { transform: scale(1.18, 1.04); animation-timing-function: ease-in-out; } 82%, 100% { transform: none; } }
+@keyframes gz-lunge { 0%, 48% { transform: none; animation-timing-function: ease-in-out; } 56%, 59% { transform: translateY(-3%); animation-timing-function: cubic-bezier(.2, .9, .3, 1); } 61.5% { transform: translateY(26%) scale(1.75); } 64% { transform: translateY(22%) scale(1.6); } 72% { transform: translateY(22%) scale(1.62); animation-timing-function: ease-in-out; } 82%, 100% { transform: none; } }
+@keyframes gz-jump { 0%, 60.5% { transform: none; animation-timing-function: cubic-bezier(.2, .9, .3, 1); } 63% { transform: scale(1.085); } 65% { transform: scale(1.05); } 67%, 72% { transform: scale(1.06); animation-timing-function: ease-in-out; } 82%, 100% { transform: none; } }
+@keyframes gz-eyes { 0%, 50%, 82%, 100% { opacity: 0; } 58%, 72% { opacity: 1; } }

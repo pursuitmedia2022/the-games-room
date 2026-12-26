@@ -11,8 +11,9 @@ import { iconFor } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { lookFelt } from "../../lib/looks.js";
 import { table, maskOf, loadMasks } from "../../lib/pnstage.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { maskFilm } from "../../lib/pnwinfilm.js";
+import { GLASSES_FILM } from "../../lib/pnfilm.js";
 import { themeSong, musicStop } from "../../lib/music.js";
 import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
@@ -20,6 +21,7 @@ import { sfx } from "../../lib/sfx-phony.js";
 // TV buttons are the gold-bar buttons (class "mq")
 const chooseB = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
 const TV = { id: "tv", remote: false };
+let filmShown = false;
 
 export const MIN = 3, MAX = 8;
 export const PTS = { escape: 300, catch: 100, read: 50, steal: 200 };
@@ -69,7 +71,8 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("phony"); // the lobby keeps its usual purple felt; the ballroom comes in with the game
   loadMasks();
-  themeSong("everybodyslovely", "menu"); // sung on the start screen, then the usual lounge music; the game itself is quiet, because everybody is talking
+  const film = !filmShown; if (film) warm(GLASSES_FILM); // the intro, once a visit (Kevin 2026-12-26: "Give phony one as well"); it sings the song, so the first start screen keeps it back
+  themeSong(film ? "menu" : "everybodyslovely", "menu"); // sung on the start screen, then the usual lounge music; the game itself is quiet, because everybody is talking
   const optRounds = optionRow("Rounds", [{ id: "3", label: "3" }, { id: "5", label: "5" }, { id: "8", label: "8" }], "phony:rounds", "5");
   const optLaps = optionRow("Clues each", [{ id: "1", label: "One" }, { id: "2", label: "Two" }], "phony:laps", "2");
   const optHint = optionRow("The Phony sees the topic", [{ id: "yes", label: "Yes" }, { id: "no", label: "No (harder)" }], "phony:hint", "yes");
@@ -99,6 +102,10 @@ export default async function play(root, game) {
   if (!party) players = await howMany(ui.body, { min: MIN, max: MAX, q: "How many are playing Phony?" });
   if (!life.alive) return;
   players.forEach((p) => { p.score = 0; p.icon = p.icon || iconFor(p); });
+  if (film) {
+    filmShown = true; phoneWait("Eyes on the TV. Nice nose.");
+    await playFilm(GLASSES_FILM, players); if (!life.alive) return;
+  }
 
   /* ---------- the table ---------- */
   const R = rail();

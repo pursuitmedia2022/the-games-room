@@ -38,7 +38,7 @@ export const TV_PICS = new Set([
  "/brand/inside-job/room.webp",
  "/brand/kings-cup/bath-room.webp",
  "/brand/last-orders/flood.webp",
- "/brand/pyramid/logo/sand.webp",
+ "/brand/pyramid/drop/palace.webp",
  "/brand/pyramid/valley.webp",
  "/brand/roulette/board.webp",
  "/brand/roulette/spin.webp",
