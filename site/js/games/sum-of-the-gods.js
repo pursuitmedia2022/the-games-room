@@ -1,22 +1,23 @@
 // Sum of the Gods (Kevin 2026-12-25): Zeus is bored, so the gods have to do sums. Every player is a god on a marble column, right answers
 // raise it and wrong ones bring it down. Three rounds, and the column carries through all of them. The tallest at the end wins.
 //   1 Zeus's Number: make his number out of six blocks (or get as close as you can). 2 Mortal, Hero or God: choose in secret how hard your
-//   sum is, for 1, 2 or 3 blocks, or lose two. 3 Chop the Hydra: a race to make the numbers on its heads; a wrong one grows two more.
+//   sum is, for 1, 2 or 3 blocks, or lose two. 3 The gods' challenges: Hercules, Athena, Poseidon and Aphrodite each set one (games/gods-challenges.js).
 // Party: up to 8, all on the phones (phone/sumgods.js). Alone: everything is on the TV. The sums are in lib/sums.js, the cast in lib/gods.js.
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/sumgods.css).
 import { h, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { lookFelt } from "../lib/looks.js";
-import { godOf, godEl, godsReady, godsSfx as sfx, hydraEl, popEl } from "../lib/gods.js";
-import { replay, say, useful, zeusNumber, LEVELS, sumsFor, hydraBlocks } from "../lib/sums.js";
+import { godOf, godEl, godsReady, godsSfx as sfx, popEl } from "../lib/gods.js";
+import { replay, say, useful, zeusNumber, LEVELS, sumsFor } from "../lib/sums.js";
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, giftsFilm } from "../lib/sgfilm.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
+import { challenges } from "./gods-challenges.js";
 
 const START = 3, FOOT = 548; // blocks to begin with; where every column stands
-const SUM_MS = 60_000, SUM_SOLO_MS = 90_000, PICK_MS = 15_000, ANSWER_MS = 30_000, HYDRA_MS = 100_000;
+const SUM_MS = 60_000, SUM_SOLO_MS = 90_000, PICK_MS = 15_000, ANSWER_MS = 30_000;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const blocks = (n) => `${n} block${n === 1 ? "" : "s"}`, big = (n) => n.toLocaleString("en-AU");
 const level = (id) => LEVELS.find((l) => l.id === id);
@@ -31,7 +32,7 @@ export default async function play(root, game) {
   await intro(ui.body, game, {
     rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers make your column grow.",
       "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 1, 2 or 3 blocks. Get it wrong and you lose two.",
-      "Round three: make the numbers on the Hydra’s heads to chop them off. Get one wrong and two grow back.", "The tallest column at the end wins."],
+      "Round three: Hercules, Athena, Poseidon and Aphrodite step up, each with a challenge of their own.", "The tallest column at the end wins."],
   });
   if (!life.alive) return;
   if (film) {
@@ -43,7 +44,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], N = players.length;
-  players.forEach((p) => { p.god = godOf(p.color); p.score = START; p.chops = 0; });
+  players.forEach((p) => { p.god = godOf(p.color); p.score = START; });
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "sg", god: p.god, score: p.score, ...msg });
   const tellAll = (msg) => players.forEach((p) => tell(p, msg));
 
@@ -66,12 +67,12 @@ export default async function play(root, game) {
   ui.body.replaceChildren(bar.el, stage); place(); placed = true;
   window.addEventListener("resize", place);
 
-  /** Where everybody stands: one row beside Zeus, either side of the Hydra, or in the middle for the ending. */
+  /** Where everybody stands: one row beside Zeus, either side of a giant god, or in the middle for the ending. */
   function stand(where) {
     const left = Math.ceil(N / 2);
     players.forEach((p, i) => {
       let x = 270, w = 200;
-      if (where === "hydra") { const l = i < left, n = l ? left : N - left, j = l ? i : i - left; x = N === 1 ? 170 : (l ? 262 : 1338) + (j - (n - 1) / 2) * 119; w = 112; }
+      if (where === "sides") { const l = i < left, n = l ? left : N - left, j = l ? i : i - left; x = N === 1 ? 170 : (l ? 262 : 1338) + (j - (n - 1) / 2) * 119; w = 112; }
       else if (remote) { const mid = where === "end" ? 800 : 616, gap = Math.min(where === "end" ? 180 : 146, 1168 / N); x = mid + (i - (N - 1) / 2) * gap; w = gap - 8; }
       else if (where === "end") x = 800;
       const s = spot.get(p.id).el.style; s.left = `${x}px`; s.setProperty("--w", `${w}px`);
@@ -87,11 +88,13 @@ export default async function play(root, game) {
     }
   }
   document.fonts?.ready.then(nameplates);
-  /** The columns: the tallest nearly reaches the top, and nobody ever disappears into the clouds. */
+  const flood = new Map(); // Poseidon's Flood: how tall each column is while the water is up, whatever the score
+  /** The columns: the tallest nearly reaches the top, and nobody ever disappears into the clouds. Beside a giant god they are shorter. */
   function heights() {
+    const room = stage.dataset.at === "sides" ? 120 : 206;
     players.forEach((p) => { const s = spot.get(p.id); if (!s.falling) s.seen = p.score; });
     const lead = Math.max(...players.map((p) => spot.get(p.id).seen)), top = Math.max(14, lead);
-    for (const s of spot.values()) { s.col.style.height = `${s.tall = 124 + Math.min(1, s.seen / top) * 206}px`; s.n.textContent = s.seen; } ui.hud(solo ? "Your column" : "Tallest", blocks(lead));
+    for (const [id, s] of spot) { s.col.style.height = `${s.tall = flood.get(id) ?? 124 + Math.min(1, s.seen / top) * room}px`; s.n.textContent = s.seen; } ui.hud(solo ? "Your column" : "Tallest", blocks(lead));
   }
   const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`; };
   const clearTags = () => players.forEach((p) => tag(p));
@@ -201,62 +204,19 @@ export default async function play(root, game) {
     await hold(4600, true);
   }
 
-  /* ---------- 3: Chop the Hydra ---------- */
-  async function hydra() {
-    const set = hydraBlocks(), beast = hydraEl(700), heads = Array(beast.necks).fill(null), gone = new Map(), round = Math.random().toString(36).slice(2, 7); // gone: number -> who chopped it, when
-    let spare = solo ? 1 : 2 * (N - 1), chopped = 0, soon = 0, open = false, finished = null, pad = null, left = HYDRA_MS; // spare: heads still waiting to grow; soon: growing back any moment
-    const live = () => heads.filter((n) => n !== null), count = () => live().length + spare + soon, told = h("div", { class: "sg-told" });
-    stand("hydra"); heights(); mid.replaceChildren(beast.el, told); clearTags();
-    const sync = (who, extra) => players.forEach((p) => tell(p, { step: "hydra", round, blocks: set.blocks, heads: live(), left: count(), chops: p.chops, ms: left, of: HYDRA_MS, ...(p === who ? extra : {}) }));
-    const hud = () => ui.hud("Heads left", count());
-    const grow = (i) => { const n = set.next([...live(), ...set.blocks]); if (n === null) return; heads[i] = n; beast.set(i, n); };
-    const speak = (t, cls = "") => { told.textContent = t; told.className = `sg-told ${cls}`; void told.offsetWidth; told.classList.add("on"); };
-    /** Somebody swings. steps are played again here, so a phone can't make a number up. */
-    function swing(p, steps) {
-      if (!open || !p) return; const v = Array.isArray(steps) && steps.length ? replay(set.blocks, steps) : null; if (v === null) return;
-      const i = heads.indexOf(v), was = gone.get(v), sum = useful(steps).map(say).join(", ");
-      if (i >= 0) {
-        heads[i] = null; chopped++; p.chops++; beast.chop(i); gone.set(v, { p, at: performance.now() });
-        const last = !count(); move(p, last ? 3 : 1); heights(); tag(p, `${p.chops} chop${p.chops === 1 ? "" : "s"}`, "good"); sfx("chop"); speak(solo ? `${sum}. Chop!` : `${p.name} chops off ${v}!`);
-        if (spare) { spare--; soon++; setTimeout(() => { soon--; if (!open) return; const free = heads.map((n, k) => (n === null ? k : -1)).filter((k) => k >= 0); if (!free.length) { spare++; return; } grow(free[Math.floor(Math.random() * free.length)]); sfx("grow"); hud(); sync(); }, 1500); }
-        hud(); sync(p, { said: { ok: true, n: v, by: last ? 3 : 1 } }); pad?.clear(); if (last) finished?.("dead");
-      } else if (was && was.p === p && performance.now() - was.at < 1500) return; // tapped twice
-      else if (was && was.p !== p && performance.now() - was.at < 6000) { sfx("late"); sync(p, { said: { late: was.p.name, n: v } }); }
-      else {
-        move(p, -1); heights(); let grew = 0; for (let k = 0; k < heads.length && grew < 2; k++) if (heads[k] === null) { grow(k); grew++; } spare += Math.max(0, Math.min(2 - grew, 14 - count()));
-        beast.shake(); tag(p, `${big(v)}?`, "bad"); sfx("regrow"); speak(solo ? `${sum}. No such head, so it grew more.` : `${p.name} swings at ${big(v)}. More heads!`, "bad"); hud(); sync(p, { said: { ok: false, n: v } }); pad?.clear();
-      }
-    }
-    under("blocks", set.blocks.map((b) => blockEl(b))); for (let i = 0; i < heads.length; i++) grow(i); sfx("hydra"); hud(); speak(solo ? "Make a number that’s on a head, then chop." : "Make a head’s number on your phone, then chop.");
-    const from = (e) => { const { pid, msg } = e.detail; if (msg?.t === "chop" && msg.round === round) swing(byId(pid), msg.steps); };
-    open = true;
-    if (!remote) { pad = sumPad({ blocks: set.blocks, hide: true, sound: sfx, go: () => "Chop!", onGo: (s) => swing(me, s), hint: "…" }); mid.append(h("div", { class: "sg-slab sg-sofar" }, h("div", { class: "sg-in" }, cap("Your sum"), pad.work))); under("pad", pad.el); pad.el.querySelector("button").focus({ preventScroll: true }); }
-    party.room?.addEventListener("from", from); sync();
-    const how = await new Promise((done) => {
-      const t = life.track(countdown(HYDRA_MS, (l) => { left = l; bar.set(l / HYDRA_MS); }, () => end("away"))), bye = () => end("left");
-      function end(v) { t.stop(); open = false; window.removeEventListener("gamesroom:leave", bye); done(v); } finished = end; window.addEventListener("gamesroom:leave", bye);
-    });
-    party.room?.removeEventListener("from", from); pad?.stop(); if (!life.alive) return how; bar.set(0);
-    await hold(how === "dead" ? 900 : 200); if (!life.alive) return how;
-    const best = Math.max(...players.map((p) => p.chops)), top = players.filter((p) => p.chops === best); sfx(how === "dead" ? "dead" : "away"); if (how === "dead") mid.classList.add("dead"); told.className = "sg-told";
-    news(how === "dead" ? "The Hydra is finished!" : "The Hydra got away!", line(solo ? `You chopped off ${chopped} head${chopped === 1 ? "" : "s"}.` : best ? `${top.length > 3 ? "Several of you" : names(top.map((p) => p.name))} chopped the most, with ${best}${top.length > 1 ? " each" : ""}.` : "Nobody chopped a thing."));
-    players.forEach((p) => tell(p, { step: "did", ok: p.chops > 0, big: how === "dead" ? "It’s finished!" : "It got away!", text: `You chopped off ${p.chops} head${p.chops === 1 ? "" : "s"}.` }));
-    await hold(5000, true); mid.classList.remove("dead"); mid.replaceChildren(); return how;
-  }
-
   /* ---------- the game ---------- */
-  const T1 = solo ? 4 : 3, T2 = 5;
+  const T1 = solo ? 4 : 3, T2 = 5, late = /[?&]round=3\b/.test(location.search); // ?round=3 goes straight to the challenges, for the tests
   stand("row"); heights();
-  await title(1, "Zeus’s Number", `Join the blocks to make his number. Bang on is up three${solo ? ". Miles off and you get zapped" : ", closest is up two, and the furthest away gets zapped"}.`, "Watch the TV. Your blocks are on their way.");
-  for (let i = 0; i < T1; i++) { if (!life.alive) return; await zeus(i, T1); }
+  if (!late) await title(1, "Zeus’s Number", `Join the blocks to make his number. Bang on is up three${solo ? ". Miles off and you get zapped" : ", closest is up two, and the furthest away gets zapped"}.`, "Watch the TV. Your blocks are on their way.");
+  for (let i = late ? T1 : 0; i < T1; i++) { if (!life.alive) return; await zeus(i, T1); }
   if (!life.alive) return;
-  await title(2, "Mortal, Hero or God", "Choose how hard your sum is, for up one, two or three. Get it wrong and you lose two.", "How brave are you feeling?");
-  for (let i = 0; i < T2; i++) { if (!life.alive) return; await brave(i, T2); }
+  if (!late) await title(2, "Mortal, Hero or God", "Choose how hard your sum is, for up one, two or three. Get it wrong and you lose two.", "How brave are you feeling?");
+  for (let i = late ? T2 : 0; i < T2; i++) { if (!life.alive) return; await brave(i, T2); }
   if (!life.alive) return;
-  stage.classList.add("beast");
-  await title(3, "Chop the Hydra", `${solo ? "You have" : "Everybody has the same"} four blocks. Make the number on a head to chop it off. Get it wrong and two more grow.`, "Make the numbers on its heads.");
-  if (!life.alive) return; await hydra(); if (!life.alive) return;
-  stage.classList.remove("beast");
+  stand("sides");
+  await title(3, "The Gods’ Challenges", "Hercules, Athena, Poseidon and Aphrodite step up in turn. Four gods, four challenges, and everybody plays at once.", "Four gods want a word with you.");
+  if (!life.alive) return;
+  await challenges({ life, ui, bar, stage, mid, low, players, remote, solo, me, tell, tellAll, tag, clearTags, move, heights, flood, hold, local, under, news, waitFor, byId, names }); if (!life.alive) return;
 
   /* ---------- the top of Olympus ---------- */
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top);

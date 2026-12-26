@@ -1,5 +1,5 @@
 # The pictures for the two films of Sum of the Gods (site/js/lib/sgfilm.js): python3 filmpack.py <paintings>   -> site/brand/gods/film/
-# paintings = project files concepts/gods-maths/film/src/ ; the Hydra is the game's own (beastcut.py)
+# paintings = project files concepts/gods-maths/film/src/
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage as nd

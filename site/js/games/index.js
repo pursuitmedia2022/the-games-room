@@ -34,7 +34,7 @@ export const GAMES = [
     blurb: "Fill the tank with money. One wrong answer and you're out, so walk while you can.",
     load: () => import("./last-million.js") },
   { id: "sum-of-the-gods", kind: "Maths game · solo or party", logo: "/brand/games/sum-of-the-gods.webp", name: "Sum of the Gods", emoji: "🏛️", group: "new", color: "--game-4",
-    blurb: "Zeus is bored. Do your sums, grow your column and chop up the Hydra.",
+    blurb: "Zeus is bored. Do your sums, grow your column and take on the gods’ challenges.",
     load: () => import("./sum-of-the-gods.js") },
   { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.webp", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
     blurb: "Trivia meets bingo. Get the question right or your number doesn't count.",

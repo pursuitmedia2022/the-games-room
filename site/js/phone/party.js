@@ -2,7 +2,7 @@
 // ask(m, ctx) draws one prompt. ctx = { screen(...els), answer(id, value), send(obj), clock(t), icon() }.
 import { tower } from "../lib/tower.js";
 import { vault } from "./lastmillion.js";
-import { sgpad, sgpick, sgsum } from "./sumgods.js";
+import { sgpad, sgpick, sgsum, sglift } from "./sumgods.js";
 import { truthlab } from "./truthlab.js";
 import { flood } from "./flood.js";
 import { overboard } from "./overboard.js";
@@ -427,7 +427,7 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-pslabs" }, clockBar(m, ctx), h("p", { class: "question" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum };
+export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

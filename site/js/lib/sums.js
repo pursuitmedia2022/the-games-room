@@ -72,15 +72,32 @@ export function sumsFor(turn, used = new Set(), r = Math.random) {
   return Object.fromEntries(LEVELS.map(({ id }) => { for (let i = 0; ; i++) { const [q, a] = one(SUMS[id], r)(turn, r); if (i < 40 && used.has(q)) continue; used.add(q); return [id, { q, a }]; } }));
 }
 
-/* ---------- 3: Chop the Hydra. Four blocks, and heads with numbers those blocks can make. ---------- */
-export function hydraBlocks(r = Math.random) {
-  for (;;) {
-    const s = new Set(); while (s.size < 4) s.add(rnd(2, 9, r));
-    const blocks = [...s], all = [...reach(blocks, { cap: 99 })].filter(([v]) => v > 4 && !s.has(v)), by = [1, 2, 3].map((n) => all.filter(([, h]) => h.length === n).map(([v]) => v));
-    if (by[0].length < 8 || by[1].length < 16) continue;
-    const how = new Map(all);
-    /** A new number that isn't on another head. easy: how many of ten are a single step. */
-    const next = (taken) => { const d = r(), free = (l) => l.filter((v) => !taken.includes(v)); for (const k of d < .5 ? [0, 1, 2] : d < .88 ? [1, 0, 2] : [2, 1, 0]) { const l = free(by[k]); if (l.length) return one(l, r); } return null; };
-    return { blocks, next, how };
-  }
+/* ---------- 3: the gods' challenges ---------- */
+/** Hercules: the plates on his rack, and three weights that a few of them make exactly. Each lift needs one more plate. */
+export const PLATES = [25, 20, 15, 10, 8, 5, 3];
+export const weigh = (on) => (Array.isArray(on) && on.length && new Set(on).size === on.length && on.every((i) => Number.isInteger(i) && PLATES[i]) ? on.reduce((s, i) => s + PLATES[i], 0) : null);
+export function liftFor(turn, used = new Set(), r = Math.random) {
+  for (;;) { const on = PLATES.map((_, i) => i).sort(() => r() - .5).slice(0, 2 + Math.min(turn, 2)).sort((a, b) => a - b), target = weigh(on); if (PLATES.includes(target) || used.has(target) || target % 5 === 0 || target < 18) continue; used.add(target); return { target, on }; }
 }
+/** Athena: a row of numbers with the last one missing, and what the trick was. Five kinds, harder and harder. */
+const grow = (a, by) => by.reduce((l, d) => [...l, l[l.length - 1] + d], [a]);
+const RIDDLES = [
+  [(r) => { const d = one([3, 4, 6, 7, 8], r); return [grow(rnd(2, 12, r), Array(4).fill(d)), `Add ${d} every time.`]; }, (r) => { const d = one([3, 4, 6, 7], r); return [grow(rnd(48, 80, r), Array(4).fill(-d)), `Take away ${d} every time.`]; }],
+  [(r) => { const a = one([3, 5, 6, 7, 9], r); return [[1, 2, 4, 8, 16].map((x) => x * a), "Double it every time."]; }, (r) => { const a = one([3, 5, 7, 9], r); return [[16, 8, 4, 2, 1].map((x) => x * a), "Halve it every time."]; }],
+  [(r) => { const d = rnd(2, 5, r); return [grow(rnd(1, 9, r), [d, d + 1, d + 2, d + 3]), `Add ${d}, then ${d + 1}, then ${d + 2}, then ${d + 3}.`]; }, (r) => { const d = rnd(1, 4, r) * 2; return [grow(rnd(1, 6, r), [d, d + 2, d + 4, d + 6]), `Add ${d}, then ${d + 2}, then ${d + 4}, then ${d + 6}.`]; }],
+  [(r) => { const n = rnd(2, 6, r); return [[0, 1, 2, 3, 4].map((k) => (n + k) ** 2), `${n} times ${n}, ${n + 1} times ${n + 1}, and so on.`]; }, (r) => { const a = rnd(2, 5, r), b = a + rnd(1, 4, r); return [[a, b, a + b, a + 2 * b, 2 * a + 3 * b], "Add the last two numbers together."]; }],
+  [(r) => { const a = rnd(2, 5, r), l = [a]; while (l.length < 5) l.push(l[l.length - 1] * 2 + 1); return [l, "Double it and add 1."]; }, (r) => { const a = rnd(3, 6, r), l = [a]; while (l.length < 5) l.push(l[l.length - 1] * 2 - 1); return [l, "Double it and take away 1."]; }, (r) => { const a = one([1, 2, 4], r); return [[1, 3, 9, 27, 81].map((x) => x * a), "Times it by 3 every time."]; }],
+];
+export function riddleFor(turn, r = Math.random) { const [row, how] = one(RIDDLES[Math.min(turn, 4)], r)(r); return { row: row.slice(0, 4), a: row[4], how }; }
+/** Poseidon: quick sums, all different, a touch harder as they go. Each is a step, [a, op, b]. */
+export function floodSums(n = 40, r = Math.random) {
+  const out = [], seen = new Set();
+  for (let i = 0; out.length < n && i < 4000; i++) {
+    const up = Math.min(4, out.length >> 1), op = one(["+", "−", "×", "×"], r); let s;
+    if (op === "×") s = [rnd(2, 5 + up, r), op, rnd(3, 6 + up, r)]; else if (op === "+") s = [rnd(4, 14 + up * 6, r), op, rnd(3, 9 + up * 4, r)]; else { const b = rnd(2, 8 + up * 3, r); s = [b + rnd(2, 9 + up * 4, r), op, b]; }
+    const k = s.join(""); if (!seen.has(k)) { seen.add(k); out.push(s); }
+  }
+  return out;
+}
+/** Aphrodite: couples that make 100. Nobody on the board could go with two others. */
+export function couples(n, r = Math.random) { const l = []; while (l.length < n) { const a = rnd(11, 49, r); if (a % 10 && !l.some(([b]) => a === b)) l.push([a, 100 - a]); } return l; }

@@ -1,8 +1,9 @@
-// Sum of the Gods on the phone. sgpad, sgpick and sgsum are the asks (phone/party.js picks them by look); sumgods() is everything else:
-// how you did, and the race against the Hydra, where every message from the TV is the whole picture (heads, time, your last swing).
+// Sum of the Gods on the phone. sgpad, sgpick, sgsum and sglift are the asks (phone/party.js picks them by look); sumgods() is everything else:
+// how you did, and the two races of the gods' challenges (the flood and the hearts), where every message from the TV is the whole picture.
+// sglift is Hercules' bar; Athena's riddles use sgsum.
 import { h } from "../lib/util.js";
-import { LEVELS } from "../lib/sums.js";
-import { sumPad, keyPad } from "../lib/sumpad.js";
+import { LEVELS, PLATES, work } from "../lib/sums.js";
+import { sumPad, keyPad, platePad, heartPad } from "../lib/sumpad.js";
 import { godEl, godOf, godName, popEl } from "../lib/gods.js";
 import { feel, runClock } from "./kit.js";
 import { felt } from "./table.js";
@@ -30,26 +31,39 @@ export function sgpick(m, ctx) {
 export function sgsum(m, ctx) {
   wear(); let done = false;
   const go = (v) => { if (done) return; done = true; pad.stop(); feel.thunk(); ctx.answer(m.id, v); }, pad = keyPad({ sound, onGo: go });
-  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx, () => { if (!done && pad.value() !== null) go(pad.value()); }), h("div", { class: "sgp-top sum" }, h("small", {}, `${m.level}, up ${m.up}`), h("div", { class: "sgp-sum" }, m.sum), pad.out), pad.el));
+  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx, () => { if (!done && pad.value() !== null) go(pad.value()); }), h("div", { class: `sgp-top sum ${m.long ? "long" : ""}` }, h("small", {}, m.head || `${m.level}, up ${m.up}`), h("div", { class: "sgp-sum" }, m.sum), pad.out), pad.el));
 }
 
-let fight = null; // the Hydra screen that is up: { round, el, heads, note, chops, pad }
-function hydra(m, ctx) {
-  if (!fight || fight.round !== m.round || !fight.el.isConnected) {
-    wear(); const heads = h("div", { class: "sgp-heads" }), note = h("div", { class: "sgp-note", "aria-live": "polite" }), chops = h("b");
-    const pad = sumPad({ blocks: m.blocks, hide: true, sound: (n) => { sound(n); note.textContent = ""; }, go: () => "Chop!", hint: "", onGo: (steps) => { feel.whoosh(); ctx.send({ t: "chop", round: m.round, steps }); pad.clear(); } });
-    const el = h("div", { class: "sgp-play hydra" }, clock({ ms: m.ms }, ctx), h("div", { class: "sgp-count" }, h("span", {}, "Make a head’s number"), h("span", {}, "Chops ", chops)), heads, h("div", { class: "sgp-say" }, note, pad.work), pad.el);
-    fight = { round: m.round, el, heads, note, chops, pad, seen: "" }; note.textContent = "Work it out before you swing."; ctx.screen(el);
-  }
-  const f = fight, was = new Set([...f.heads.children].map((b) => +b.textContent)); f.chops.textContent = m.chops;
-  f.heads.replaceChildren(...m.heads.map((n) => h("b", { class: was.size && !was.has(n) ? "new" : "" }, n)));
-  if (m.said) { const s = m.said; s.ok ? feel.good() : feel.bad(); f.note.className = `sgp-note ${s.ok ? "ok" : "no"}`; f.note.textContent = s.late ? `Too late! ${s.late} got ${s.n}.` : s.ok ? `${s.n}! Up ${s.by}.` : `You made ${big(s.n)}. Two more heads!`; }
+/** Hercules' Gym: the plates that make his weight. */
+export function sglift(m, ctx) {
+  wear(); let done = false; const list = h("p", { class: "sgp-onbar" }, "Nothing on the bar yet");
+  const go = (on) => { if (done) return; done = true; pad.stop(); feel.thunk(); ctx.answer(m.id, on); }, pad = platePad({ sound, onGo: go, onChange: (l) => { list.textContent = l.map((i) => PLATES[i]).join(" + ") || "Nothing on the bar yet"; } });
+  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx, () => { if (!done && pad.on().length) go(pad.on()); }), h("div", { class: "sgp-top" }, h("div", { class: "sgp-want" }, h("small", {}, "Load exactly"), h("b", {}, m.target)), list), pad.el));
 }
+
+let live = null; // the race that is on the screen: { round, el, news(m) }
+const race = (m, ctx, make) => { if (live?.round !== m.round || !live.el.isConnected) { wear(); live = { round: m.round, ...make() }; ctx.screen(live.el); } live.news(m); };
+/** Poseidon's Flood: one quick sum after another. The answer is judged here at once, and again on the TV. */
+const flood = (m, ctx) => race(m, ctx, () => {
+  let i = m.at, right = m.right, over = false; const q = h("div", { class: "sgp-sum" }), count = h("b"), note = h("div", { class: "sgp-note", "aria-live": "polite" });
+  const pad = keyPad({ sound, label: "Go", onGo: (v) => { if (over || !m.sums[i]) return; const s = m.sums[i], ok = v === work(...s); ctx.send({ t: "dive", round: m.round, i, v }); i++; if (ok) right++; ok ? feel.good() : feel.bad(); note.className = `sgp-note ${ok ? "ok" : "no"}`; note.textContent = ok ? (right < m.need ? `Up you go! ${m.need - right} more to stay dry.` : "Dry! Keep climbing.") : `No, ${s.join(" ")} = ${work(...s)}`; next(); } });
+  const next = () => { q.textContent = m.sums[i] ? `${m.sums[i].join(" ")} =` : "All done!"; count.textContent = right; pad.clear(); if (!m.sums[i]) pad.stop(); };
+  note.textContent = `Get ${m.need} right to stay dry.`; next();
+  return { el: h("div", { class: "sgp-play" }, clock({ ms: m.ms }, ctx, () => { over = true; }), h("div", { class: "sgp-count" }, h("span", {}, "Quick sums!"), h("span", {}, "Right ", count)), h("div", { class: "sgp-top sum quick" }, q, pad.out), note, pad.el), news() {} };
+});
+/** Aphrodite's Matchmaking: the same eight hearts as everybody else. */
+const hearts = (m, ctx) => race(m, ctx, () => {
+  const count = h("b"), note = h("div", { class: "sgp-note", "aria-live": "polite" }, "Tap two hearts that make 100."), pad = heartPad({ sound, onPair: (a, b) => { feel.whoosh(); ctx.send({ t: "match", round: m.round, a, b }); } });
+  return { el: h("div", { class: "sgp-play" }, clock({ ms: m.ms }, ctx), h("div", { class: "sgp-count" }, h("span", {}, "Make 100"), h("span", {}, "Couples ", count)), pad.el, note), news(m) {
+    pad.set(m.board); count.textContent = m.n; const s = m.said; if (!s) return; s.ok ? feel.good() : feel.bad(); if (s.ok === false) pad.sulk(2000); note.className = `sgp-note ${s.ok ? "ok" : "no"}`;
+    note.textContent = s.late ? `Too late! ${s.late} got ${s.n}.` : s.ok ? `${s.a} and ${s.b}! Up one.` : `${s.a} and ${s.b} make ${s.a + s.b}. Have a think.`; } };
+});
 
 export function sumgods(m, ctx) {
-  if (m.step === "hydra") return hydra(m, ctx);
-  fight = null; wear(); const god = m.god || godOf(ctx.color());
+  if (m.step === "flood") return flood(m, ctx);
+  if (m.step === "hearts") return hearts(m, ctx);
+  live = null; wear(); const god = m.god || godOf(ctx.color());
   if (m.step === "did") { m.ok ? feel.good() : feel.bad(); page(ctx, god, m.big, m.text, h("div", { class: `sgp-by ${m.by < 0 ? "down" : ""}` }, m.by ? `${m.by > 0 ? "Up" : "Down"} ${Math.abs(m.by)}. ` : "", `Your column is ${m.score} high.`)); if (m.by) document.querySelector(".sgp-page .sg-god")?.append(popEl(m.by)); }
   else if (m.step === "end") { m.won ? feel.good() : feel.tap(); page(ctx, god, m.big, m.text); }
-  else page(ctx, god, m.big || "Sum of the Gods", m.text || "Watch the TV.", h("div", { class: "sgp-by" }, `You are ${godName(god)}.`));
+  else page(ctx, m.face || god, m.big || "Sum of the Gods", m.text || "Watch the TV.", h("div", { class: "sgp-by" }, `You are ${godName(god)}.`));
 }

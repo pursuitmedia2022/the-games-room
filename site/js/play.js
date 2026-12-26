@@ -276,7 +276,7 @@ function handle(m) {
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
     // Get Off My Mountain!: up a step, or down one (phone/goat.js)
     case "gm": clearTimeout(queued); goat(m, ctx); break;
-    // Sum of the Gods: how you did, and the Hydra (phone/sumgods.js). News from the Hydra changes the screen that is up.
+    // Sum of the Gods: how you did, and two of the gods' challenges (phone/sumgods.js). News during a race changes the screen that is up.
     case "sg": clearTimeout(queued); sumgods(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
     case "tm": clearTimeout(queued); truthmachine(m, ctx); break;

@@ -4,13 +4,13 @@
 // lib/film.js plays them; the voices, the effects and the song are one soundtrack each (tools/sounds/godsfilm.py), the pictures come from tools/gods-maths/filmpack.py.
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/gods-maths/film.mjs).
 import { castOf } from "./film.js";
-import { godOf, HEADS } from "./gods.js";
+import { godOf } from "./gods.js";
 
 const W = 1600, H = 900, FACE = "Caesar Dressing", G = "/brand/gods/", F = G + "film/", PICS = {}; let loading = null;
 /** When things happen. S: the song starts. UP: we take off. HALL: it stops dead, in the throne hall. END: it comes back for its last line. */
 export const S = 4.2, UP = 4.9, HALL = 26.3, ZAP = 47.2, END = 56.2, LEN = 65.2;
 const GODS = ["zeus", "ares", "poseidon", "dionysus", "athena", "hades", "hermes", "aphrodite", "hera", "hercules"], GIFTS = "lyre tuna sandals shield grapes chest owl vase laurel roses sheep abacus".split(" ");
-const FILES = [...[...GODS, "cap", "shaft", "foot", "hy-body", ...HEADS.map(([n]) => `hy-${n}`)].map((n) => [n, G]), ...["village", "olympus", "hall", "cloud0", "cloud1", "cloud2", "cloud3", ...GIFTS].map((n) => [n, F]), ["sum-of-the-gods", "/brand/games/"]];
+const FILES = [...[...GODS, "cap", "shaft", "foot"].map((n) => [n, G]), ...["village", "olympus", "hall", "cloud0", "cloud1", "cloud2", "cloud3", ...GIFTS].map((n) => [n, F]), ["sum-of-the-gods", "/brand/games/"]];
 const pic = ([n, dir]) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = `${dir}${n}.webp`; });
 // The flight up to Olympus is a real film (tools/gods-maths/flight.py), drawn like any other picture. [from, to, where that is in the file]: the long way up, and again in a hurry.
 const FLIGHT = [[UP, HALL, 0], [49, 51, HALL - UP]]; let flight = null;
@@ -63,7 +63,7 @@ function kit(X, stars) {
   const shadow = (x, y, w, a = 0.35) => { X.fillStyle = `rgba(20,24,70,${a})`; X.beginPath(); X.ellipse(x, y, w, w * 0.16, 0, 0, 7); X.fill(); };
   /** One of the players as themselves. x, y = the middle of the chip, d = how wide it is. */
   const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
-  /** A god or one of the Hydra's heads, the same way. */
+  /** A god, the same way. */
   const god = (n, x, y, d, o) => { const p = PICS[n], k = d / 0.458, h = k * p.height / p.width; at(x, y, () => X.drawImage(p, -k / 2, -h * 0.655, k, h), o); };
   const me = (i, x, y, d, o) => god(godOf(stars[i].color), x, y, d, o);
   /** A picture by its middle, h tall. foot: x, y is the middle of its bottom edge instead. */
@@ -90,18 +90,13 @@ function kit(X, stars) {
   }
   /** A marble column with its top at y, going down out of the picture. */
   const column = (x, y, w, foot = H + 60) => { const h = w * 304 / 137, c = w * 78 / 137; X.drawImage(PICS.cap, x - w / 2, y, w, c); for (let v = y + c - 1; v < foot; v += h - 1) X.drawImage(PICS.shaft, x - w / 2, v, w, h); };
-  /** The Hydra: x, y = the middle of its bottom edge, k = its size (1 = 900 wide), talk(head) = 1 while that head speaks, look(head) = its own [x, y, turn] on top. */
-  const hydra = (x, y, k, T, talk = () => 0, look = () => [0, 0, 0]) => at(x, y, () => {
-    const q = 900 / 2048, pic = (n, x0, y0, x1, y1) => X.drawImage(PICS[`hy-${n}`], x0, y0, x1 - x0, y1 - y0); X.scale(q, q); X.translate(-1024, -1536); pic("body", 0, 0, 2048, 1536);
-    HEADS.forEach(([n, x0, y0, x1, y1, rx, ry], i) => { const [dx, dy, r] = look(n, i), b = talk(n), up = abs(sin(T * 13)) * b; at(rx + dx + sin(T * 1.3 + i * 2) * 5, ry + dy - up * 34 + sin(T * 1.7 + i) * 6, () => pic(n, x0 - rx, y0 - ry, x1 - rx, y1 - ry), { turn: r + sin(T * 1.6 + i * 1.9) * 0.05 + sin(T * 17) * 0.05 * b, sx: 1 + b * 0.08, sy: 1 + b * 0.08 + up * 0.06 }); });
-  }, { sx: k, sy: k });
   const bolt = (x0, y0, x1, y1, T, w = 14) => { X.lineJoin = "round"; for (const [c, k] of [["rgba(120,170,255,.45)", 3.4], ["#9fd0ff", 1.7], ["#fff", 0.8]]) { X.strokeStyle = c; X.lineWidth = w * k; X.beginPath(); X.moveTo(x0, y0); for (let i = 1; i < 9; i++) { const u = i / 9, j = (noise(i * 9 + Math.floor(T * 24)) - 0.5) * 130; X.lineTo(lerp(x0, x1, u) + j, lerp(y0, y1, u) + j * 0.3); } X.lineTo(x1, y1); X.stroke(); } };
   /** A puff of gold where somebody has just changed, t seconds ago. */
   const poof = (x, y, r, t) => { if (t < 0 || t > 0.8) return; glow(x, y, r * (0.8 + t), "255,240,180", 0.95 * (1 - t / 0.8)); for (let i = 0; i < 14; i++) { const b = i / 14 * 2 * PI + noise(i), v = r * (0.4 + easeOut(t / 0.7) * (0.8 + noise(i * 3))); X.globalAlpha = 1 - t / 0.8; at(x + cos(b) * v, y + sin(b) * v, () => { X.fillStyle = i % 3 ? "#ffd75a" : "#fff"; X.beginPath(); for (let j = 0; j < 8; j++) { const c = j * PI / 4, q = (j % 2 ? 5 : 17) * (1 - t * 0.6); X.lineTo(cos(c) * q, sin(c) * q); } X.fill(); }, { turn: t * 5 + i }); X.globalAlpha = 1; } };
   const coins = (T, n, seed = 0, a = 1) => { for (let i = 0; i < n; i++) { const v = 420 + noise(i + seed) * 420, y = (noise(i * 3 + seed) * 1100 + T * v) % 1080 - 90, x = noise(i * 7 + seed) * 1660 - 30; X.globalAlpha = a; at(x, y, () => { X.fillStyle = "#b87a12"; X.beginPath(); X.ellipse(0, 3, 17, 17, 0, 0, 7); X.fill(); X.fillStyle = i % 4 ? "#ffd04a" : "#fff0b0"; X.beginPath(); X.ellipse(0, 0, 16, 16, 0, 0, 7); X.fill(); X.fillStyle = "#e9a823"; X.beginPath(); X.ellipse(0, 0, 9, 9, 0, 0, 7); X.fill(); }, { turn: 0.4, sx: abs(cos(T * 6 + i)) * 0.9 + 0.1 }); X.globalAlpha = 1; } };
   /** The start and end of every film: the picture is cleared, and the last half second fades to felt green. */
   const reel = (scenes, length) => (T) => { const q = X.canvas.width / W, [from, fn] = scenes.findLast(([a]) => T >= a) || scenes[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#fbeed6"; X.fillRect(0, 0, W, H); X.save(); fn(T, T - from); X.restore(); const out = clamp((T - length + 0.5) / 0.45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } };
-  return { at, camera, shake, shadow, chip, god, me, put, scene, glow, rays, tint, cloud, curtains, rush, fits, say, column, hydra, bolt, poof, coins, reel };
+  return { at, camera, shake, shadow, chip, god, me, put, scene, glow, rays, tint, cloud, curtains, rush, fits, say, column, bolt, poof, coins, reel };
 }
 /** Up and down in time with the song, 0 to 1. */
 const beat = (s, lag = 0) => abs(sin((s - lag) * PI / 0.96));
@@ -166,7 +161,7 @@ export const WIN = 33.4, BIG = 20.6, LAST = 25.0;
 // [when it lands, picture, who it is from, where it ends up x, y, how tall, turn]
 const DROPS = [[8.6, "lyre", "hermes", 560, 700, 190, -0.3], [9.8, "vase", "dionysus", 1050, 690, 220, 0.24], [11.0, "roses", "aphrodite", 640, 765, 190, 0.4], [12.1, "shield", "ares", 960, 775, 190, -0.2], [13.2, "sandals", "hermes", 460, 800, 170, 0.1], [14.2, "sheep", "hera", 1180, 770, 220, 0], [15.4, "owl", "athena", 800, 190, 150, 0]];
 export function gifts(X, stars, name = "") {
-  const { camera, shake, shadow, god, me, put, scene, glow, rays, tint, curtains, rush, fits, say, column, hydra, poof, coins, reel } = kit(X, stars);
+  const { camera, shake, shadow, god, me, put, scene, glow, rays, tint, curtains, rush, fits, say, column, poof, coins, reel } = kit(X, stars);
   const who = name.toUpperCase(), you = who === "YOU", heap = (T, all) => { for (const [t, n, , x, y, h, r] of DROPS) if (n !== "owl" && (all || T >= t)) put(n, x, y, h, { turn: r }); };
   function rise(T) { // 0 to 4.6: a column through the clouds, with the winner on it
     const line = !who ? "THE GODS HAVE A WINNER!" : you ? "YOU RULE OLYMPUS!" : `${who} RULES OLYMPUS!`, up = easeOut((T - 0.2) / 1.5); camera(800, lerp(520, 420, ease(T / 4)), lerp(1.16, 1.03, ease(T / 4))); scene("olympus"); rays(800, 380, T, 0.22, 18); glow(800, 380, 560, "255,240,185", 0.6);
@@ -189,7 +184,7 @@ export function gifts(X, stars, name = "") {
     say("And from me, the\ngreatest gift of all…", 330, 200, 60, T, BIG + 0.35, BIG + 2.6, { fill: "#fff6dc" }); say("MORE SUMS!", 800, 770, 180, T, BIG + 2.9, LAST, { fill: "#ffe08a" }); }
   function party(T) { // 25 to the end: "Multiply! Multiply! We are the Sum of the Gods!"
     const s = T - LAST, title = s > 3.55, gulp = s - 6.7; camera(800, 450, 1.02); scene("hall"); rays(800, 330, T, 0.18, 18); heap(T, 1); put("abacus", 800, 535 - beat(s) * 10, 440, { turn: sin(s * PI / 0.96) * 0.05 }); for (let i = 1; i < 8; i++) { const l = i % 2, r = Math.floor((i - 1) / 2); me(i, l ? 420 - r * 118 : 1180 + r * 100, 560 + r * 60 - beat(s, i * 0.06) * 50, 142, { turn: sin(s * 3 + i) * 0.12 }); }
-    me(0, 800, 232 - beat(s) * 34, 200, { turn: sin(s * PI / 0.96) * 0.14 }); put("laurel", 800, 96 - beat(s) * 34, 100); coins(T, 46); const eat = gulp > 0; hydra(1330, lerp(1500, 945, easeOut((s - 0.2) / 0.5)), 0.58, T, (n) => (n === "hungry" && eat && gulp < 1.6 ? 1 : 0), (n, i) => [0, -beat(s, i * 0.08) * 44, n === "hungry" && s > 5.6 ? -0.25 * (1 - ease(gulp / 0.3)) : 0]);
-    if (!eat) { const u = clamp((s - 5.9) / 0.8); put("tuna", lerp(620, 1525, u), lerp(800, 800, u) - sin(u * PI) * 330, 210 * (1 - u * 0.45), { turn: sin(T * 9) * 0.12 + u * 5.6 }); } if (gulp > 0 && gulp < 0.5) poof(1525, 800, 100, gulp); say("Multiply!", 400, 160, 120, T, LAST + 0.15, LAST + 1.7, { turn: -0.05 }); say("MULTIPLY!", 1220, 160, 140, T, LAST + 1.75, LAST + 3.4, { turn: 0.04, fill: "#ffe08a" }); const line = !who ? "SUM OF THE GODS!" : you ? "YOU RULE!" : `${who} RULES!`; if (title) say(line, 600, 800, fits(line, 150, 1000), T, LAST + 3.55, LAST + 6.6, { fill: "#ffe08a" }); say("BUUURP!", 1290, 340, 130, T, LAST + 7.35, 1e9, { turn: 0.08 }); }
+    me(0, 800, 232 - beat(s) * 34, 200, { turn: sin(s * PI / 0.96) * 0.14 }); put("laurel", 800, 96 - beat(s) * 34, 100); coins(T, 46); const eat = gulp > 0; const full = eat ? spring(gulp / 0.35) : 0; god("hercules", 1330, lerp(1250, 742, easeOut((s - 0.2) / 0.5)) - beat(s) * 34, 285 * (1 + full * 0.14), { turn: s > 5.6 && !eat ? -0.2 * ease((s - 5.6) / 0.3) : sin(s * 3) * 0.06 });
+    if (!eat) { const u = clamp((s - 5.9) / 0.8); put("tuna", lerp(620, 1330, u), lerp(800, 760, u) - sin(u * PI) * 360, 210 * (1 - u * 0.45), { turn: sin(T * 9) * 0.12 + u * 5.6 }); } if (gulp > 0 && gulp < 0.5) poof(1330, 760, 130, gulp); say("Multiply!", 400, 160, 120, T, LAST + 0.15, LAST + 1.7, { turn: -0.05 }); say("MULTIPLY!", 1220, 160, 140, T, LAST + 1.75, LAST + 3.4, { turn: 0.04, fill: "#ffe08a" }); const line = !who ? "SUM OF THE GODS!" : you ? "YOU RULE!" : `${who} RULES!`; if (title) say(line, 600, 800, fits(line, 150, 1000), T, LAST + 3.55, LAST + 6.6, { fill: "#ffe08a" }); say("BUUURP!", 1290, 340, 130, T, LAST + 7.35, 1e9, { turn: 0.08 }); }
   return reel([[0, rise], [4.6, crowned], [8, shower], [17.4, fish], [BIG, big], [LAST, party]], WIN);
 }
