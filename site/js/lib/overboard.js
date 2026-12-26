@@ -10,14 +10,17 @@ export const START = 200, LINE = 100, SINK = 4;
 /** How far up the sky a height is drawn, 0 to 1. The first few hundred metres take most of the room, so every drop near the water shows. */
 export const up = (m) => Math.min(1, (Math.max(0, m) / (Math.max(0, m) + 500)) / 0.75);
 
-const load = (src) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = () => done(i); i.src = src; });
+/** One of the pictures; a missing one comes back empty rather than stopping the game. */
+export const load = (n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = () => done(i); i.src = `${P}${n}.webp`; });
 /** Every picture the TV needs, so nothing is half drawn when the curtain opens. */
-export const skyReady = () => Promise.all(["b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "shark", "fin", "crate", "sign", "sea", "cloud-a", "cloud-b", "cloud-c"].map((n) => load(`${P}${n}.webp`)));
+export const skyReady = () => Promise.all(["b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "shark", "fin", "crate", "sign", "sea", "cloud-a", "cloud-b", "cloud-c"].map(load));
 export const pic = (n, cls = "") => h("img", { class: cls, src: `${P}${n}.webp`, alt: "", draggable: "false" });
 /** Which of the eight balloons goes with a player's colour. */
 export const balloonOf = (color) => (rimOf(color) - 1) % 8;
 /** A balloon with a chip in the basket. Its size is --h, the height in px. */
 export const balloon = (n, chip) => h("div", { class: "ob-balloon" }, pic("b" + n), h("div", { class: "ob-rider" }, chip));
+/** The two colours of each balloon's cloth. */
+export const CLOTH = [["#e3242b", "#fffaf0"], ["#1f6fe5", "#fffaf0"], ["#14a04c", "#fffaf0"], ["#ffd000", "#fffaf0"], ["#8638e0", "#fffaf0"], ["#f4660f", "#fffaf0"], ["#ee3a94", "#fffaf0"], ["#0cb0ab", "#fffaf0"]];
 /** A chip up to its neck in the sea. */
 export const swimmer = (chip) => h("div", { class: "ob-swim" }, chip);
 
@@ -66,4 +69,9 @@ export function wake(c, x, y, w, seed, t) {
   c.globalAlpha = 1;
 }
 
-export const seaSfx = soundSet({ on: "harp", ask: "slide", lock: "swipe", right: "right", wrong: "wrong", crate: [["splash", 0.75, 0.45]], fall: [["fall", 0.9, 0.7], ["splash", 1.5], ["gasp", 1.55, 0.8]], near: [["splash", 0.1, 0.6], ["ooh", 0.2, 0.8]], win: [["victory"], ["applause", 0.3]] });
+export const seaSfx = soundSet({ on: "harp", ask: "slide", lock: "swipe", right: "right", wrong: "wrong", crate: [["splash", 0.75, 0.45]], fall: [["fall", 0.9, 0.7], ["splash", 1.5], ["gasp", 1.55, 0.8]],
+  // the three bites (obbites.js), from the moment the balloon starts to drop
+  swallow: [["fall", 0, 0.6], ["g-erupt", 0.9, 0.8], ["gasp", 1.05, 0.6], ["g-crunch", 1.6], ["splash", 2.45, 0.8], ["g-burp", 3.25, 0.6], ["splash", 3.3, 0.6], ["splash", 4.4, 0.4]],
+  snatch: [["fall", 0, 0.6], ["splash", 0.55, 0.7], ["gasp", 0.9, 0.6], ["g-crunch", 1.52], ["splash", 1.75, 0.9], ["splash", 3, 0.6], ["splash", 4.1, 0.4]],
+  drag: [["fall", 0, 0.6], ["splash", 1.5, 0.8], ["g-lurk", 1.6, 0.9], ["gasp", 2.4, 0.6], ["g-swallow", 3.43], ["g-erupt", 4, 0.8], ["g-burp", 4.65], ["splash", 5.7, 0.6]],
+  near: [["splash", 0.1, 0.6], ["ooh", 0.2, 0.8]], win: [["victory"], ["applause", 0.3]] });

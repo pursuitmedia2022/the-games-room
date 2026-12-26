@@ -17,7 +17,7 @@ body.ingame[data-felt="lk-balloon"]:has(#ob) :is(.nr-line, .ladder) { display: n
 .ob-sea { background: none; box-shadow: 0 900px 0 600px transparent; } .ob-sea img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .ob-sea img:nth-child(2) { left: calc(-100% + 1px); transform: scaleX(-1); } .ob-sea img:nth-child(3) { left: calc(100% - 1px); transform: scaleX(-1); }
 .ob-sea::after { content: ""; position: absolute; left: -1700px; right: -1700px; top: calc(100% - 26px); height: 900px; background: linear-gradient(transparent, #1c5a7a 26px, #0a3a58 260px); }
 .ob-haze { left: -1600px; top: 553px; width: 4800px; height: 46px; background: linear-gradient(transparent, rgba(255,226,196,.85) 45%, transparent); }
-.ob-back { left: 0; top: 610px; } .ob-front { left: 0; top: 330px; } .ob-stage canvas { pointer-events: none; }
+.ob-back { left: 0; top: 610px; } .ob-front { left: 0; top: 330px; } .ob-bite { left: 0; top: 0; display: none; } .ob-stage canvas { pointer-events: none; }
 .ob-fin { left: 0; top: 0; width: 92px; transform-origin: 0 0; -webkit-mask: linear-gradient(#000 74%, transparent 92%); mask: linear-gradient(#000 74%, transparent 92%); }
 .ob-line { left: 580px; width: 990px; border-top: 2px dashed rgba(255,255,255,.8); opacity: 0; transition: opacity .5s; } .ob-line.on { opacity: 1; } .ob-line span { position: absolute; right: 0; bottom: 3px; font: 700 14px/1 "Open Sans", sans-serif; text-shadow: 0 1px 4px #04263f; }
 
@@ -26,6 +26,9 @@ body.ingame[data-felt="lk-balloon"]:has(#ob) :is(.nr-line, .ladder) { display: n
 .ob-rider { position: absolute; left: calc(50% - var(--h) * .1125); top: 67.2%; width: calc(var(--h) * .225); aspect-ratio: 1; clip-path: inset(-90% -60% 8% -60%); } .ob-rider > *, .ob-rider svg, .ob-swim > *, .ob-swim svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ob-balloon.win .ob-rider { animation: ob-hop .45s ease-out infinite alternate; } @keyframes ob-hop { to { translate: 0 -9px; } }
 .ob-swim { position: absolute; left: -42px; top: -74px; width: 84px; height: 84px; opacity: 0; clip-path: inset(-90% -60% 16% -60%); }
+.ob-body > * { display: block; width: 100%; height: 100%; }
+/* a shark has had a piece of them: three round bites out of the top right, until they are back in the air */
+.ob-body.bitten { box-sizing: content-box; width: 100%; height: 100%; margin: -60px; padding: 60px; -webkit-mask: radial-gradient(circle 25px at 137px 73px, transparent 97%, #000), radial-gradient(circle 17px at 116px 66px, transparent 97%, #000), radial-gradient(circle 17px at 144px 94px, transparent 97%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .ob-throw { left: -40px; top: -32px; width: 80px; opacity: 0; } .ob-pool { top: 0; width: 420px; height: 726px; overflow: hidden; opacity: 0; -webkit-mask: linear-gradient(#000 96%, transparent); mask: linear-gradient(#000 96%, transparent); } .ob-pool img { width: 300px; transform-origin: 50% 60%; }
 .ob-lab { left: 0; top: 0; text-align: center; } .ob-lab > * { position: relative; left: -50%; } .ob-lab b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 16px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 5px #04263f, 0 0 3px #04263f, 0 0 2px #04263f; }
 .ob-tag { display: inline-block; padding: 0 10px; border-radius: 11px; font: 800 14px/22px "Open Sans", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; background: #fff; color: #0c2c44; } .ob-tag.good, .ob-tag.gold { background: #ffd58a; } .ob-tag.bad { background: #b01f2e; color: #fff; }
