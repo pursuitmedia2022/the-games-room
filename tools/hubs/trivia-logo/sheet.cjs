@@ -8,10 +8,10 @@ const html=(cards)=>`<style>*{box-sizing:border-box}body{margin:0;width:1920px;b
 files.map((f,i)=>`<div class="x"><div class="l"><div class="s" data-i="${i}"></div></div><p style="margin:0"><b>${i+1}. ${T[i][0]}</b><span>${T[i][1]}</span></p>${cards?`<div class="c" style="background-image:url(data:image/png;base64,${fs.readFileSync(`${M}/m${i+1}.png`).toString('base64')})"></div>`:''}</div>`).join('');
 (async()=>{const b=await chromium.launch();
 const load=async(p,c)=>{await p.setContent(html(c));await p.evaluate(s=>document.querySelectorAll('.s').forEach((e,i)=>{const r=e.attachShadow({mode:'open'});r.innerHTML=s[i]}),files.map(f=>fs.readFileSync(`${S}/${f}`,'utf8')));await p.waitForTimeout(800)};
-let p=await b.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:2});await load(p,true);
+let p=await b.newPage({viewport:{width:1920,height:600},deviceScaleFactor:2});await load(p,true);
 await p.evaluate(()=>document.querySelectorAll('.s').forEach(e=>e.shadowRoot.getAnimations().forEach(a=>a.cancel())));
 await p.screenshot({path:`${O}/${N}.jpg`,quality:90,type:'jpeg',fullPage:true});
-p=await b.newPage({viewport:{width:1920,height:C>3?760:850}});await load(p,false);
+p=await b.newPage({viewport:{width:1920,height:C>3?760:files.length>3?850:440}});await load(p,false);
 const d=fs.mkdtempSync('/tmp/fr');
 for(let i=0;i<120;i++){await p.evaluate(t=>document.querySelectorAll('.s').forEach(e=>e.shadowRoot.getAnimations().forEach(a=>{a.pause();a.currentTime=t-(a.effect.getTiming().delay<0?0:0)})),i*1000/30);
 await p.screenshot({path:`${d}/${String(i).padStart(3,'0')}.jpg`,type:'jpeg',quality:92})}
