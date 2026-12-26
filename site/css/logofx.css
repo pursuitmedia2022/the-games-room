@@ -3,6 +3,7 @@
 .lgx-fit { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; container-type: size; display: grid; place-items: center; }
 .lgx { position: relative; display: block; width: min(100cqw, calc(100cqh * var(--r))); }
 .pcard .lgx[data-logo="broadside"] { scale: .78; } /* Kevin 2026-12-26: too big on its menu card; the lobby keeps the full size */
+.pcard .lgx[data-logo="capitalism"] { scale: .84; } /* the long jewel reached both edges of its card, and its sparkles need room (Kevin wants card logos smaller) */
 .pcard .mid .lgx img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: fill; display: block; }
 .pcard .mid .lgx[data-logo="five-dice"] { width: calc(min(100cqw, 100cqh * var(--r)) * .8); } /* its picture has no empty edge of its own, so it filled the card (Kevin 2026-12-26: a bit smaller) */
 .lgx .lgx-base { position: relative !important; height: auto !important; }
@@ -88,6 +89,25 @@
 /* Outrank: the crown hops over the name */
 .a-crown { animation: lgx-crown 5.5s infinite; }
 @keyframes lgx-crown { 0%, 70%, 100% { transform: none } 77% { transform: translateY(calc(var(--ky) * -16%)) rotate(-9deg) } 84% { transform: translateY(0) rotate(5deg) scaleY(.95) } 90% { transform: none } }
+
+/* Timeline: the vortex turns, a pulse of light runs out of it every four seconds and lifts each letter as it passes (pulseLogo in js/lib/logofx.js).
+   Only transforms and see-through, so a TV can do it without redrawing anything. */
+.tlg > span { position: absolute; display: block; pointer-events: none; animation-iteration-count: infinite; }
+.lgx.tlg.tlg img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
+.tlg > .tlg-v { left: 21.25%; top: -1.1%; width: 57.5%; height: 102.2%; animation: lgx-turn 8s linear infinite; animation-delay: var(--d); }
+.tlg > .tlg-g { left: 30.5%; top: 15.3%; width: 39%; height: 69.4%; background: radial-gradient(closest-side, rgba(255, 236, 206, .8), rgba(255, 214, 170, 0)); animation: tlg-glow 4s ease-in-out infinite; animation-delay: var(--d); }
+.tlg > .tlg-s { left: 17.2%; top: -8.3%; width: 65.6%; height: 116.6%; opacity: 0; animation: tlg-sparks 4s linear infinite; animation-delay: calc(var(--d) + var(--n) * -1.333s); }
+.tlg > .tlg-d { inset: 0; }
+.tlg > .tlg-l { animation: tlg-bob 4s ease-in-out infinite; animation-delay: calc(var(--d) - var(--n) * .5s); }
+.tlg-l img { transform-origin: inherit; animation: tlg-lift 4s linear infinite; animation-delay: calc(var(--d) + var(--at)); }
+.tlg-l img + img { opacity: 0; animation-name: tlg-lift, tlg-lit; }
+@keyframes tlg-glow { 0%, 100% { opacity: .45; transform: scale(.92) } 6% { opacity: .95; transform: scale(1.06) } 45% { opacity: .4; transform: none } }
+@keyframes tlg-sparks { from { opacity: 0; transform: rotate(calc(var(--n) * 47deg)) scale(.22) } 35% { opacity: 1 } to { opacity: 0; transform: rotate(calc(var(--n) * 47deg + 110deg)) scale(1.06) } }
+@keyframes tlg-bob { 0%, 100% { transform: translateY(-.7%) rotate(-.5deg) } 50% { transform: translateY(.7%) rotate(.5deg) } }
+@keyframes tlg-lift { 0%, 20%, 100% { transform: none; animation-timing-function: cubic-bezier(.39, .575, .565, 1) } 10% { transform: translate(var(--out), var(--up)) scale(1.07); animation-timing-function: cubic-bezier(.47, 0, .745, .715) } }
+@keyframes tlg-lit { 0%, 20%, 100% { opacity: 0 } 10% { opacity: .55 } }
+.curtain .show span.curtain-logo { width: min(560px, 70vw); filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
+html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 
 /* Odd One Out: everything rides a light breeze and clouds float through (balloonsLogo in js/lib/logofx.js) */
 .oob-sky { position: absolute; inset: -4% -6%; overflow: hidden; pointer-events: none;

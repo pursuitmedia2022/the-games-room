@@ -12,7 +12,7 @@ import { endPage, hasSet, ownTitle } from "./endpage.js";
 import { play, payoutSound, momentOver } from "./fx.js";
 import { cashierMusic } from "./music.js";
 import { playersBadge } from "./badges.js";
-import { lobbyLogo } from "./logofx.js";
+import { curtainLogo, lobbyLogo } from "./logofx.js";
 import { HOWTO, CONTROLS } from "../data/howto.js";
 import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } from "./scores.js";
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
@@ -97,7 +97,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       if (resume) resume(!again);
       if (subjects) setPref("subject:" + game.id, chosen);
       curtain({
-        show: [game.logo ? h("img", { class: "curtain-logo", src: game.logo, alt: "" }) : null,
+        show: [game.logo ? curtainLogo(game.logo) : null,
           subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],
         hold: 1800,
         during: () => { play("start"); resolve(chosen); },
