@@ -97,7 +97,7 @@ const TRACKS = {
   // Most Likely To, The Daily Disgrace (Kevin 2026-12-26): the big band song "Extra! Extra!" is sung on the start screen, then "The Gossip" loops under the game
   slownews: N("slownews", 11.9, .26), newboss: N("newboss", 35.6, .26), extraextra: N("extraextra", 26.61878, .26), thegossip: N("thegossip", 28.97478, .13),
   // Mine's Bigger (Kevin 2026-12-26 picked "The Mighty Choir"): sung on the start screen, then his other pick "Wrath of the Gods" loops under the game
-  mightychoir: N("mightychoir", 29.83417, .26), wrathofthegods: N("wrathofthegods", 15.996, .13), goldencity: N("goldencity", 36.14998, .26), chosenone: N("chosenone", 23.81209, .26), // the last two are the films' soundtracks (lib/pyramidfilm.js)
+  mightychoir: N("mightychoir", 29.83417, .26), wrathofthegods: N("wrathofthegods", 15.996, .13), mybigger: N("mybigger", 12.3, .26), chosenone: N("chosenone", 23.81209, .26), // the last two are the films' soundtracks (lib/dropfilm.js and pyramidfilm.js)
   // Uphill Battle: the yodelling song Kevin picked ("Yep. Better. Love it"), re-sung with the new name 2026-12-27, chorus only; no tune of its own under the game yet. The last two are the same chorus cut for the films (lib/slopefilm.js)
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26),
 };

@@ -28,7 +28,7 @@ export function palaceReady() {
 const ZONES = [[0, "The throne room"], [13, "The great gate"], [24, "The floating pyramids"], [40, "The sun god’s road"], [56, "The gods upstairs"], [74, "Among the stars"], [100, "Further than anybody should go"], [140, "Where the gods go on holiday"], [190, "Past the last map"], ...Array.from({ length: 40 }, (_, i) => [250 + i * 50, `${250 + i * 50} stones up`])];
 const SKY = [[-8, 206, 208, 240], [6, 150, 190, 240], [22, 72, 138, 222], [38, 32, 92, 190], [50, 20, 68, 160], [76, 16, 52, 134], [100, 14, 38, 106]];
 { const far = [[44, 18, 86], [16, 40, 88], [10, 62, 78], [70, 20, 74], [24, 20, 70], [84, 34, 52], [14, 34, 96]]; for (let i = 0; i < 70; i++) SKY.push([150 + i * 45, ...far[i % far.length]]); }
-const skyAt = (a) => { let i = 0; while (i < SKY.length - 2 && a > SKY[i + 1][0]) i++; const p = SKY[i], q = SKY[i + 1], k = clamp((a - p[0]) / (q[0] - p[0]), 0, 1); return `rgb(${[1, 2, 3].map((j) => near(p[j] + (q[j] - p[j]) * k))})`; };
+export const skyAt = (a) => { let i = 0; while (i < SKY.length - 2 && a > SKY[i + 1][0]) i++; const p = SKY[i], q = SKY[i + 1], k = clamp((a - p[0]) / (q[0] - p[0]), 0, 1); return `rgb(${[1, 2, 3].map((j) => near(p[j] + (q[j] - p[j]) * k))})`; };
 const seeded = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const STARS = (() => { const r = seeded(9); return Array.from({ length: 150 }, () => [r(), r() * 1300, .7 + r() * 1.9, r() * 6]); })();
 // what floats past on the way up: [picture, height in stones, across, size, how near, drift]
@@ -41,8 +41,8 @@ const SCENE = (() => {
 })();
 
 /** The ten stones with their blue inlay in this player's colour: 0 plain marble, 1 to 8 carved, 9 the golden floor. */
-function stonesFor(color) {
-  const i = PIC.stones, c = document.createElement("canvas"); if (!i?.width) return c; c.width = i.width; c.height = i.height;
+export function stonesFor(color, i = PIC.stones) {
+  const c = document.createElement("canvas"); if (!i?.width) return c; c.width = i.width; c.height = i.height;
   const q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(i, 0, 0);
   const hex = /^#/.test(color) ? color : getComputedStyle(document.documentElement).getPropertyValue(color).trim() || "#1f6fe5", t = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255), D = q.getImageData(0, 0, c.width, c.height), d = D.data;
   for (let k = 0; k < d.length; k += 4) {

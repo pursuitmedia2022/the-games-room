@@ -10,7 +10,8 @@ import { getBoard } from "../../lib/scores.js";
 import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
-import { CITY_FILM, chosenFilm } from "../../lib/pyramidfilm.js";
+import { DROP_FILM } from "../../lib/dropfilm.js";
+import { chosenFilm } from "../../lib/pyramidfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { DICE } from "../../lib/droprules.js";
 import { dropStage, palaceReady } from "../../lib/dropstage.js";
@@ -28,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle(); freshBoard(game.id);
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = palaceReady(), ui = shell(root, game), film = !filmShown, board = getBoard(game.id).catch(() => null);
-  if (film) warm(CITY_FILM); else themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(DROP_FILM); else themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, unless the film is about to sing it
   await intro(ui.body, game, { rules: ["A stone swings over your tower. Tap to drop it.", "Land it dead centre for bonus stones.", "The dice changes every stone: fast, skinny, or blown about by the wind.", "Every tenth floor is gold. It holds up everything below it.", "Miss and you only lose that stone. Tip over and you’re finished.", "The tallest tower wins."] });
   if (!life.alive) return;
   await loading; if (!life.alive) return;
@@ -36,8 +37,8 @@ export default async function play(root, game) {
   const people = gamePlayers(), party = isParty(people), away = (id) => !P.online().some((x) => x.pid === id);
   const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", away: p.remote ? () => away(p.id) : null }));
   if (film) {
-    filmShown = true; if (party) phoneWait("Eyes on the TV. The Pharaoh has something to ask you.");
-    await playFilm(CITY_FILM, people); if (!life.alive) return;
+    filmShown = true; if (party) phoneWait("Eyes on the TV. The Pharaoh is bored.");
+    await playFilm(DROP_FILM, people); if (!life.alive) return;
   }
   musicStart("wrathofthegods"); warm(chosenFilm({}));
   if (seats.length < 2) {
