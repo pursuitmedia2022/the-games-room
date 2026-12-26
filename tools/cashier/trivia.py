@@ -95,7 +95,17 @@ def double_bill():
     out["w"] = {"a": "small", **small, "w": g, "cw": g}; out["l"] = {"a": "small", **small, "s": [l], "c": [l]}
     return out
 
-ALL = {"sound-check": sound_check, "close-call": close_call, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill}
+def lie_detector():
+    "Under the Umbrella: the winner stayed dry, everybody else got the gunge"
+    brolly, pod, cap, splat = piece("brolly"), piece("podium"), trim(pic("truth-machine/cap")), trim(pic("truth-machine/film/splat"))
+    def winner(a, f): shade(a, 640, 680, 230, 22); put(a, pod, 640, 684, 220, 170); put(a, brolly, 640, 560, 400)
+    def other(a, f, x, i): put(a, splat, x, 690, 136, 102); put(f, cap, x, 632, 58, 50)
+    def block(a, l, r, names):
+        bar(a, l, 672, r, 752 if names else 704, (24, 96, 108), 10, (240, 176, 84, 255)); n = int((r - l - 12) // 24); x0 = l + (r - l - n * 24) / 2
+        for i in range(n): bar(a, x0 + i * 24, 678, x0 + i * 24 + 24, 688, (16, 34, 40) if i % 2 else (240, 240, 232), 0, None, 1)
+    return sets("lie-detector", winner, other, block, [640, 446], [640, 548], 642, 700, 175)
+
+ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "close-call": close_call, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill}
 if __name__ == "__main__":
     for g in sys.argv[2:]:
         done = ALL[g](); src = open(JS).read(); m = re.search(r"export default (\{.*\});", src, re.S); d = json.loads(m[1]); d[g] = done

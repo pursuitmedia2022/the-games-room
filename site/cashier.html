@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="theme-color" content="#070708" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cashier · The Games Room</title>
+  <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Federo&family=Oranienbaum&family=Mr+Dafoe&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/capglass.css" />
+  <link rel="stylesheet" href="/css/cashier.css" />
+  <style>html, body { margin: 0; background: #050506; }</style>
+</head>
+<body>
+  <main class="csh" id="desk"></main>
+  <script type="module">
+    // Where a phone lands from the QR code on the TV (?k=pay link), and where Stripe sends people back to (?session=...).
+    import { cashierDesk } from "/js/lib/cashierdesk.js";
+    import { setMember, justVisiting } from "/js/lib/member.js";
+    const q = new URLSearchParams(location.search), k = q.get("k") || "", session = q.get("session") || "";
+    const post = (path, body) => fetch(path, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const desk = document.getElementById("desk");
+    const start = async () => {
+      const r = session ? await post("/api/cashier/confirm", { session, k: k || undefined }) : await fetch("/api/cashier" + (k ? "?k=" + encodeURIComponent(k) : ""), { credentials: "same-origin" });
+      const s = await r.json();
+      if (r.status === 401 && !k) return location.replace("/login?next=" + encodeURIComponent("/cashier"));
+      if (session) history.replaceState(null, "", "/cashier" + (k ? "?k=" + encodeURIComponent(k) : ""));
+      if (!s.ok) throw new Error(s.error || "");
+      if (k) justVisiting();
+      setMember(s);
+      cashierDesk(desk, { k, plan: q.get("plan") || "yearly", leave: () => { location.href = k ? "/play" : "/"; } });
+    };
+    start().catch((e) => {
+      const p = document.createElement("p");
+      p.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#f4ecdc;font:700 20px/1.5 'Open Sans',sans-serif";
+      p.textContent = e.message && !/JSON|fetch/i.test(e.message) ? e.message : "The Cashier didn't answer. Check your connection and reload this page.";
+      desk.replaceChildren(p);
+    });
+  </script>
+</body>
+</html>

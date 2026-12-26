@@ -159,6 +159,6 @@ export default async function play(root, game) {
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [me.wrong < FULL ? `You passed ${passed} of ${no} tests, and the claims ran out before your tank filled up.` : `You passed ${passed} ${passed === 1 ? "test" : "tests"} before your tank was full.`] : [`${last} tests.`],
-    onAgain: () => play(root, game),
+    onAgain: () => play(root, game), end: solo && me.wrong >= FULL ? { winners: [] } : {}, // alone with a full tank: gunged, whatever the score
   });
 }
