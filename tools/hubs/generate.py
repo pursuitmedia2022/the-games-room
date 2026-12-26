@@ -156,7 +156,7 @@ def board_games():
 @hub
 def card_games():  # Kevin 2026-12-26: Card & Dice in light bulbs, over a big neon suit that keeps changing
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "card-logo"))
-    import bulbs
+    import bulbs  # needs FONT_DIR with mr-dafoe (woff2) and pip skia-pathops
     return bulbs.giant()
 
 @hub
