@@ -87,7 +87,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true;
     ui.body.querySelector(".lobby3")?.remove(); // the lounge music plays for as long as a lobby is on the page
-    if (P.room) phoneWait("Eyes on the TV. There’s one cape left!");
+    if (P.room) phoneWait("Eyes on the TV. Can anybody fly?");
     await playFilm(LAST_CAPE_FILM, gamePlayers());
     if (!life.alive) return;
   }

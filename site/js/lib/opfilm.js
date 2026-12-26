@@ -1,26 +1,26 @@
-// The Phantom's intro film for Sound Check (Kevin 2026-12-25: "a phantom of the opera intro... theatre production with theme song
-// explaining the game"): 47 seconds on an opera stage, cut to the words the Phantom sings, starring the chips of whoever is playing.
-// lib/film.js plays it. The beat is 126 a minute; WORDS holds the moment every word is sung (from a transcript of the recording).
-// TO CHANGE THE FILM: edit the scenes, then film the slow TVs' copy again (tools/sound-check-story/film.mjs).
+// Sound Check's intro film: 11 seconds and nobody talks (Kevin 2026-12-27: "For the rest you decide on what the premise should be"). A night at the opera. Somebody in the choir hits one
+// terrible note, the Phantom slowly turns to look, and down comes the chandelier. lib/film.js plays it; the sound is tools/sounds/shortintros.py onewrongnote. The beat is 126 a minute;
+// WORDS holds the moment every word of the theme song is sung (from a transcript of the recording). The winner's film (lib/opwin.js) is drawn with the same opera house.
+// TO CHANGE THE FILM: edit the scenes, then film the TVs' copy again (tools/sound-check-story/film.mjs).
 import { shuffle } from "./util.js";
 import { castOf } from "./film.js";
-import { BOXES } from "../data/opera.js";
 import { DESK_PICS, drawDeskLogo } from "./desklogo.js";
 
 const W = 1600, H = 900, B = 60 / 126, IN = .441, FACE = "Cinzel Decorative", CREAM = "#fff1d6", GOLD = "#ffcf6e";
 const DIR = "/brand/sound-check/", PICS = {}; let loading = null;
-const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "ooh"].map((n) => "film/" + n)];
+const S = 4.5, FROM = 41.36; // the song comes in at S, from FROM seconds into it
+const NAMES = ["house", ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => "dark" + i), ...["front", "curtain", "lair", "chandelier", "phantom", "sing", "ooh"].map((n) => "film/" + n)];
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.replace("film/", "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
 
 // the moving logo's pictures, in its own order
 const desk = () => Promise.all(DESK_PICS.map((src) => new Promise((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; }))).then((l) => { PICS.desk = l; return l.every(Boolean); });
 
 export const OPERA_FILM = {
-  label: "The Phantom’s Last Act intro film", song: "phantomsong", length: 47.3, video: DIR + "film/intro.mp4", busy: 40.2,
+  label: "The Phantom’s Last Act intro film", song: "onewrongnote", length: 10.7, video: DIR + "film/intro.mp4", busy: S + 1,
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...NAMES.map(pic), desk(), document.fonts?.load(`900 80px "${FACE}"`).catch(() => null)])
     .then((l) => { const ok = l.slice(0, NAMES.length + 1).every(Boolean); if (!ok) loading = null; return ok; })),
-  make: async (ctx, players) => director(ctx, await castOf(shuffle([...players]).slice(0, 8)), Math.min(8, Math.max(1, players.length))),
+  make: async (ctx, players) => director(ctx, await castOf(shuffle([...players]).slice(0, 8), ["shock", "flat"])),
 };
 
 /** The song, line by line: [when the line goes away, [word, sung at], ...] */
@@ -55,9 +55,7 @@ const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = 
 const soft = (stops) => { const [c, g] = sheet(128, 128), r = g.createRadialGradient(64, 64, 2, 64, 64, 64); stops.forEach(([p, k]) => r.addColorStop(p, k)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; };
 
 /** win: the winner's film (lib/opwin.js) is given the opera house, the Phantom and the rest, and returns its own draw(T). */
-export function director(X, stars, real = 8, win = null) {
-  // who loses all three candles, who gets the boo, and who takes the bow: with one or two playing, the one who gets the boo still wins
-  const HERO = real > 1 ? 0 : 1, FRIEND = 1 - HERO, WINNER = real > 2 ? 2 : FRIEND, N = stars.length;
+export function director(X, stars, win = null) {
   const warm = soft([[0, "rgba(255,214,140,.95)"], [.25, "rgba(255,170,70,.45)"], [1, "rgba(255,120,30,0)"]]), cold = soft([[0, "rgba(190,230,255,.8)"], [.4, "rgba(120,180,255,.35)"], [1, "rgba(90,140,255,0)"]]), mist = soft([[0, "rgba(190,215,235,.5)"], [1, "rgba(160,190,220,0)"]]);
   // everyone's ghost, made once: the same chip gone pale and blue
   const ghosts = stars.map((s) => { const [c, g] = sheet(720, 750); g.drawImage(s.chip, 0, 0); g.globalCompositeOperation = "saturation"; g.fillStyle = "#808080"; g.fillRect(0, 0, 720, 750); g.globalCompositeOperation = "soft-light"; g.fillStyle = "#a8d4ff"; g.fillRect(0, 0, 720, 750); g.globalCompositeOperation = "screen"; g.fillStyle = "#1c3c66"; g.fillRect(0, 0, 720, 750); g.globalCompositeOperation = "destination-in"; g.drawImage(s.chip, 0, 0); return c; });
@@ -72,11 +70,11 @@ export function director(X, stars, real = 8, win = null) {
   const lightUp = (img, x, y, w, h, a = 1) => { if (a <= 0) return; X.save(); X.globalCompositeOperation = "screen"; at(img, x, y, w, h, a); X.restore(); };
   const dim = (a, c = "22,6,20") => { if (a > 0) { X.fillStyle = `rgba(${c},${a})`; X.fillRect(-W, -H, W * 3, H * 3); } };
   /** One of the stars. x, y = the middle of the chip, d = how wide it is. ghost 0 to 1 = how much of a ghost they are. */
-  function chip(i, x, y, d, { sx = 1, sy = 1, turn = 0, ghost = 0, a = 1 } = {}) {
+  function chip(i, x, y, d, { sx = 1, sy = 1, turn = 0, ghost = 0, a = 1, mood } = {}) {
     if (ghost > 0) lightUp(cold, x, y, d * 2.1, d * 2.1, ghost * .55 * a);
     X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy);
     const box = [-d * .72, -d * .83, d * 1.44, d * 1.5];
-    if (ghost < 1) { X.globalAlpha = a * (1 - ghost); X.drawImage(stars[i].chip, ...box); }
+    if (ghost < 1) { X.globalAlpha = a * (1 - ghost); X.drawImage(stars[i][mood] || stars[i].chip, ...box); }
     if (ghost > 0) { X.globalAlpha = a * ghost * .82; X.drawImage(ghosts[i], ...box); }
     X.restore();
   }
@@ -112,12 +110,10 @@ export function director(X, stars, real = 8, win = null) {
     const t = T - from; if (t < 0 || T > to + .3) return;
     const k = lerp(1.35, 1, spring(t / .32)); X.save(); X.globalAlpha = clamp(t / .12) * clamp((to + .3 - T) / .3); X.translate(x, y); X.scale(k, k); engrave(text, 0, 0, size, { fill: gilt(0, size) }); X.restore();
   }
-  /** Small white words in the app's own lettering (Kevin 2026-12-25). */
-  function plain(text, x, y, size, from, T, to) { const a = clamp((T - from) / .2) * clamp((to + .3 - T) / .3); if (a <= 0) return; X.save(); X.globalAlpha = a; X.font = `600 ${size}px "Open Sans", sans-serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.shadowColor = "rgba(20,2,8,.7)"; X.shadowBlur = 8; X.shadowOffsetY = 2; X.fillStyle = "#fff"; X.fillText(text, x, y); X.restore(); }
   /** The game's own moving logo, w wide. It lands with the band, jumps to the beat, and goes when the curtain does. */
   function logo(x, y, w, from, T, to) {
     const t = T - from, a = clamp(t / .12) * clamp((to + .3 - T) / .3); if (t < 0 || T > to + .3) return;
-    lightUp(warm, x, y, w * 1.18, w * .62, .3 * clamp(t / .3) * clamp((to + .3 - T) / .3)); drawDeskLogo(X, PICS.desk, x, y, w * lerp(1.25, 1, spring(t / .36)), beat(T), a);
+    lightUp(warm, x, y, w * 1.18, w * .62, .3 * clamp(t / .3) * clamp((to + .3 - T) / .3)); drawDeskLogo(X, PICS.desk, x, y, w * lerp(1.25, 1, spring(t / .36)), beat(song(T)), a);
   }
   /** The words, the way an opera house shows them: each one turns gold as he sings it. */
   function surtitles(T, y = 797) {
@@ -128,15 +124,6 @@ export function director(X, stars, real = 8, win = null) {
     let x = W / 2 - all / 2; for (const [s, from] of w) { const len = wide(s), on = T >= from - .02, up = on ? -9 * Math.sin(clamp((T - from) / .26) * Math.PI) : 0; engrave(s, x, y + up, size, { align: "left", fill: on ? GOLD : CREAM }); x += len + gap; X.font = `900 ${size}px "${FACE}"`; }
     X.restore();
   }
-  function letter(l, x, y, d, colour, { k = 1, turn = 0 } = {}) { // an answer chip, A to D
-    if (k <= 0) return; X.save(); X.translate(x, y); X.rotate(turn); X.scale(k * d / 100, k * d / 100);
-    X.fillStyle = "rgba(8,2,12,.4)"; X.beginPath(); X.arc(0, 6, 50, 0, 7); X.fill(); X.fillStyle = colour; X.beginPath(); X.arc(0, 0, 50, 0, 7); X.fill();
-    X.strokeStyle = "#fff"; X.lineWidth = 13; for (let i = 0; i < 8; i++) { X.beginPath(); X.arc(0, 0, 43, i * Math.PI / 4 - .17, i * Math.PI / 4 + .17); X.stroke(); }
-    X.fillStyle = "#fffaf0"; X.beginPath(); X.arc(0, 0, 33, 0, 7); X.fill(); X.strokeStyle = colour; X.lineWidth = 2.5; X.beginPath(); X.arc(0, 0, 29, 0, 7); X.stroke();
-    X.fillStyle = "#1c0a16"; X.font = `800 40px "Open Sans", sans-serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.fillText(l, 0, 3); X.restore();
-  }
-  function mark(good, x, y, r, k) { if (k <= 0) return; X.save(); X.translate(x, y); X.scale(k, k); X.fillStyle = good ? "#23a55a" : "#d8203c"; X.strokeStyle = "#fff"; X.lineWidth = r * .16; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill(); X.stroke(); X.lineWidth = r * .26; X.lineCap = X.lineJoin = "round"; X.beginPath(); if (good) { X.moveTo(-r * .42, 0); X.lineTo(-r * .1, r * .34); X.lineTo(r * .45, -r * .34); } else for (const d of [-1, 1]) { X.moveTo(-r * .34 * d, -r * .34); X.lineTo(r * .34 * d, r * .34); } X.stroke(); X.restore(); }
-
   /* ---------- the stage ---------- */
   function drapes(open) { // the curtain, 0 = closed, 1 = pulled back
     const w = lerp(660, 60, open), top = 20, h = 860;
@@ -154,117 +141,40 @@ export function director(X, stars, real = 8, win = null) {
   }
   function fog(T, y, a = 1) { for (let i = 0; i < 11; i++) { const x = ((i * 190 + T * (26 + noise(i) * 30)) % 2100) - 250; at(mist, x, y + noise(i + 9) * 50, 520, 150, a * (.45 + noise(i + 4) * .3)); } }
 
-  /* ---------- the scenes ---------- */
-  // the overture: the title on the curtain, and up goes the curtain on the lake under the stage
-  function overture(T) {
-    const open = ease((T - 5.68) / 1.35), rise = easeOut((T - 6.55) / .95);
-    stage(T, "lair", open, () => lakeside(T, rise), { zoom: 1, over: () => {
-      const s = ease((T - 5.5) / .5), x = T < 2.8 ? 800 + Math.sin((2.8 - T) * 1.9) * 330 * clamp((2.8 - T) / 1.2) : 800; if (s < 1) spot(x, 420, lerp(330, 520, ease((T - 2.2) / .6)), 1 - s);
-      title("The Games Room", 800, 370, 74, .45, T, 2.35); plain("proudly presents", 800, 462, 38, 1.39, T, 2.35);
-      logo(800, 440, 1024, 2.82, T, 5.35);
-    } });
-  }
-  function lakeside(T, rise = 1) {
-    const y = 566 + lerp(330, 0, rise) + hop(T, 9) * rise, d = 262;
-    lightUp(warm, 800, 560, 900, 760, .35 * rise);
-    X.save(); X.beginPath(); X.rect(0, 0, W, 706); X.ellipse(800, 706, 180, 20, 0, 0, Math.PI); X.clip(); phantom(T, 800, y, d, { turn: sway(T, .07) }); X.restore();
-    for (let k = 0; k < 3; k++) { const p = ((T * .55 + k / 3) % 1); X.strokeStyle = `rgba(190,225,240,${(1 - p) * .5 * clamp((T - 6.2) * 2)})`; X.lineWidth = 3; X.beginPath(); X.ellipse(800, 708, 130 + p * 210, 14 + p * 22, 0, 0, 7); X.stroke(); }
-    fog(T, 735, .55);
-  }
-  function lair(T) { const t = (T - 7.5) / 4.1; stage(T, "lair", 1, () => { lakeside(T); dim(.42 * ease((T - 10.35) / .3)); if (T > 10.35) phantomEye(T); }, { zoom: lerp(1, 1.17, ease(t)), y: lerp(450, 505, ease(t)) }); }
-  const phantomEye = (T) => { const a = ease((T - 10.35) / .3), t = sway(T, .07); lightUp(warm, 800 + 41 + t * 130, 566 + hop(T, 9) - 17, 120, 120, a); };
-
-  const SEAT = [...(HERO ? [5, 1] : [1, 5]), 0, 4, 3, 7, 2, 6]; // who sits where: star i has box SEAT[i]
-  const seat = (i) => BOXES[SEAT[i]];
-  function sit(i, T, { from = -9, out = [999, 999, 999], ghost = 0, y = 0, sx = 1, sy = 1, turn = 0, lean = 0, gone = false } = {}) {
-    const s = seat(i), d = s.u * 1.27, t = T - from;
-    if (t >= 0 && !gone) { const k = t < .42 ? spring(t / .42) : 1, up = t < .42 ? -Math.sin(clamp(t / .42) * Math.PI) * 52 : hop(T, 9, i % 2 ? .5 : 0); chip(i, s.at[0], s.at[1] - d * .5 + up + y, d * k, { ghost, sx, sy, turn }); }
-    s.wicks.forEach(([x, y2], k) => flame(T, x, y2, s.u * .27, { lit: from + .1 + k * .07, out: out[k], n: i * 3 + k, lean }));
-  }
-  const COME = (k) => 11.87 + k * B; // one of them on every beat
-  function arrive(T) {
-    const t = T - 11.6;
-    X.save(); camera(800, 450, lerp(1.1, 1, ease(t / 3.8)) + .05 * ease((T - 15.7) / 2.3)); X.drawImage(PICS.house, -200, -180, 2000, 1260); dim(lerp(.45, .12, clamp(t / 4)));
-    const come = easeOut((T - 14) / .5); if (come > 0) { X.save(); X.beginPath(); X.rect(400, 0, 800, 592); X.clip(); phantom(T, 800, 486 + (1 - come) * 260 + hop(T, 8), 176, { turn: sway(T, .1) }); X.restore(); }
-    for (let i = 0; i < N; i++) sit(i, T, { from: COME(i) });
-    X.restore();
-  }
-
-  // three candles, up close
-  const CX = [560, 800, 1040], TOP = 497, LIT = [18.08, 18.5, 19.04], OUT = [30.94, 28.58, 26.68], ANS = [["A", 330, "#d6263f"], ["B", 490, "#2467d8"], ["C", 1110, "#1f9a55"], ["D", 1270, "#e08a16"]];
-  function candles(T) {
-    const open = Math.min(1, ease((T - 17.86) / .4)), blow = (T > 24.92 && T < 27) || (T > 27.3 && T < 28.9) || (T > 30.5 && T < 31.15), good = T - 21.92, bad = T - 23.28, gone = ease((T - 32.1) / .6), ghost = ease((T - 31.5) / .5), here = easeOut((T - 23.6) / .5) * (1 - easeIn((T - 31.3) / .5));
-    stage(T, "crypt", 1, () => {
-      const lit = CX.filter((_, k) => T >= LIT[k] && T < OUT[k]).length; lightUp(warm, 800, 430, 1500, 1100, .13 * lit * (1 - gone));
-      const fear = T > 24.9 && T < 31 ? Math.sin(T * 60) * 3 : 0, free = clamp((T - 32.1) / .4), a = (T - 32.1) * 3.3;
-      const x = 800 + fear + free * Math.sin(a) * 330, y = 315 - ghost * 22 + (free ? free * Math.sin(a * 2) * 90 + free * 85 : 0) + (ghost ? Math.sin(T * 4) * 8 : hop(T, good > 0 && good < .9 ? 34 : 10));
-      for (let k = 5; k > 0 && free; k--) chip(HERO, 800 + free * Math.sin(a - k * .13) * 330, 378 + Math.sin((a - k * .13) * 2) * 90, 225 * (1 - k * .06), { ghost: 1, a: .16 * (1 - k * .12) });
-      chip(HERO, x, y, 232, { ghost, turn: free ? Math.cos(a) * .3 : sway(T, bad > 0 ? .02 : .06), sy: bad > 0 && bad < .3 ? .88 : 1 });
-      ANS.forEach(([l, ax, c], k) => { const inn = spring((T - 20.72 - k * .07) / .28), away = easeIn((T - 24.05 - k * .04) / .3); if (T > 20.72 + k * .07 && away < 1) { const mine = k === 1 ? pulse(good) : k === 2 ? pulse(bad) : 1; letter(l, ax, 330 + hop(T, 6, k / 4) - away * 420, 122, c, { k: Math.min(inn, 1.15) * mine }); if (k === 1) mark(true, ax + 48, 280 - away * 420, 27, spring(good / .25) * (good > 0)); if (k === 2) mark(false, ax + 48, 280 - away * 420, 27, spring(bad / .25) * (bad > 0)); } });
-      X.save(); X.translate(0, gone * 520);
-      CX.forEach((cx, k) => { shade(cx, 742, 190); X.drawImage(PICS.candle3, cx - 95, TOP - 14, 190, 262); flame(T, cx, TOP + 2, 56, { lit: LIT[k], out: OUT[k], n: k, big: good > 0 ? Math.max(0, 1 - Math.abs(good - .2) * 2.2) : 0, lean: blow ? .75 + Math.sin(T * 40) * .12 : 0 }); });
-      X.restore();
-      if (here > 0) { const puff = T > 23.8 && T < 24.92 ? ease((T - 23.8) / 1) : 0, x = lerp(1700, 1236, here); phantom(T, x - (blow ? 22 : -puff * 10), 545, 268, { sx: 1 + puff * .1, sy: 1 + puff * .07, turn: blow ? -.17 : puff * .1, open: blow ? 1 : mouth(T) }); if (blow) wind(T, x - 140, 612); }
-      if (gone > 0) fog(T, 700, gone);
-    }, { zoom: lerp(1.01, 1.04, ease((T - 24) / 5)) - .03 * gone, over: open < 1 ? () => drapes(open) : null });
-  }
-  const pulse = (t) => t > 0 && t < .4 ? 1 + .28 * Math.sin(t / .4 * Math.PI) : 1;
-  function wind(T, x, y) { X.save(); X.lineCap = "round"; for (let i = 0; i < 9; i++) { const p = (T * 1.9 + noise(i)) % 1, x0 = x - p * 620, yy = y + (noise(i + 5) - .5) * 50 * (1 + p * 3) - p * 90; X.strokeStyle = `rgba(225,238,250,${Math.sin(p * Math.PI) * .5})`; X.lineWidth = 3 + noise(i + 2) * 4; X.beginPath(); X.moveTo(x0, yy); X.quadraticCurveTo(x0 - 50, yy - 14, x0 - 105, yy); X.stroke(); } X.restore(); }
-
-  // the ghost creeps up on a friend
-  const STEPS = [[34.24, 890], [34.58, 960], [35.26, 1030], [35.72, 1080]];
-  function creep(T) {
-    const boo = T - 37.2, f = seat(FRIEND), d = f.u * 1.27;
-    X.save(); shake(boo, 16); camera(lerp(1095, 1130, ease((T - 34) / 3)), 318, lerp(2.15, 2.5, ease((T - 34) / 3)) + (boo > 0 ? .12 * easeOut(boo / .1) : 0));
-    X.drawImage(PICS.house, -200, -180, 2000, 1260); dim(.3);
-    sit(3, T); // the neighbour
-    sit(FRIEND, T, { out: [37.24, 999, 999], y: boo > 0 ? -Math.sin(clamp(boo / .4) * Math.PI) * 46 : 0, turn: boo > 0 ? Math.sin(boo * 40) * .12 * (1 - clamp(boo / .5)) : -.05, sy: boo > 0 && boo < .15 ? 1.2 : 1 });
-    let x = 780; for (const [t, to] of STEPS) x = lerp(x, to, ease((T - t) / .24));
-    const suck = ease((T - 36.18) / .7) * (boo < 0), k = boo > 0 ? lerp(1, 1.32, spring(boo / .18)) : 1 + suck * .12;
-    chip(HERO, x + (boo > 0 ? 22 : -suck * 14), 268 + Math.sin(T * 5) * 4, d * 1.12 * k, { ghost: 1, turn: boo > 0 ? .16 : .1 - suck * .2 });
-    X.restore();
-    if (boo > 0) { const k2 = lerp(.5, 1, spring(boo / .2)); X.save(); X.translate(800, 690); X.rotate(-.05); X.scale(k2, k2); engrave("Boo!", 0, 0, 230, { fill: gilt(0, 230) }); X.restore(); }
-  }
-
-  // the band lets rip: one by one everybody loses their light and goes to dance round the chandelier
-  const LOST = [HERO, FRIEND, ...[...Array(N).keys()].filter((i) => i !== HERO && i !== FRIEND)].filter((i) => i !== WINNER), GO = (i) => i === HERO ? 30 : 37.66 + (LOST.indexOf(i) - 1) * B;
-  function dance(T) {
-    X.save(); camera(800, lerp(440, 425, ease((T - 37.6) / 3.7)), lerp(1.02, 1.1, ease((T - 37.6) / 3.7))); X.drawImage(PICS.house, -200, -180, 2000, 1260); dim(lerp(.15, .5, ease((T - 37.6) / 3)));
-    for (let i = 0; i < N; i++) { const g = GO(i), lost = i !== WINNER, b = SEAT[i]; if (lost && T > g) { const [x, y, w, h] = BOXES[b].box; X.globalAlpha = clamp((T - g) / .3); X.drawImage(PICS["dark" + b], x, y, w, h); X.globalAlpha = 1; } }
-    const last = ease((T - 40.6) / .35), s = seat(WINNER); lightUp(warm, s.at[0], s.at[1] - 40, 430, 430, last * .9);
-    for (const i of LOST) sit(i, T, { out: [GO(i), GO(i), GO(i)], gone: T > GO(i) });
-    phantom(T, 800, 486 + hop(T, 14), 176, { turn: sway(T, .22) });
-    const ring = LOST.map((i, k) => { const g = GO(i), p = ease((T - g) / .75), a = T * 1.75 + k / LOST.length * Math.PI * 2, q = seat(i), z = Math.sin(a); return { i, p, z, x: lerp(q.at[0], 800 + Math.cos(a) * 385, p), y: lerp(q.at[1] - 45, 215 + z * 92, p) + Math.sin(T * 6 + k) * 7, d: lerp(q.u * 1.27, 112 + z * 26, p), on: T > g }; }).filter((r) => r.on).sort((a, b) => a.z - b.z);
-    for (const r of ring) chip(r.i, r.x, r.y, r.d, { ghost: 1, turn: Math.sin(T * 3 + r.i) * .2, a: r.z < 0 ? .8 : 1 });
-    sit(WINNER, T, { out: [WINNER === FRIEND ? 37.24 : 39.07, 40.02, 999] }); // last, so no ghost drifts in front of whoever is still in
-    X.restore();
-  }
-
-  // the last one burning takes the bow
-  function bow(T) {
-    const inn = easeOut((T - 41.3) / .4), b = Math.max(dip((T - 42.86) / .55), dip((T - 43.4) / .4) * .8);
-    stage(T, "lair", 0, null, { over: () => {
-      spot(800, 470, 330);
-      LOST.forEach((i, k) => { const side = k % 2 ? 1 : -1, n = Math.floor(k / 2), far = 245 + n * 92; chip(i, 800 + side * (far + (1 - inn) * 500), 590 - n * 34 + Math.sin(T * 6 + k * 1.4) * 14, 108, { ghost: 1, turn: side * -.12 + Math.sin(T * 7 + k) * .08 }); });
-      shade(800, 742, 250); X.save(); X.translate(800, 735); X.rotate(b * .1); X.scale(1 + b * .1, 1 - b * .3); chip(WINNER, 0, -150 + hop(T, 10) * (1 - b), 285, {}); X.restore();
-      const cx = 985, cy = 742; shade(cx, cy, 100); X.drawImage(PICS.candle3, cx - 58, cy - 158, 116, 160); flame(T, cx, cy - 148, 36, { n: 2, big: b * .8 });
-    } });
-  }
-  const dip = (t) => t > 0 && t < 1 ? Math.sin(t * Math.PI) : 0;
-
-  // and the Phantom has the last word, with the chandelier coming down behind him
-  function finale(T) {
-    const t = T - 43.7, inn = spring(t / .35), now = T - 45.74, end = clamp((T - 46.85) / .45);
-    X.save(); shake(T - 46, 13);
-    stage(T, "lair", 0, null, { over: () => {
-      spot(800, 520, 420, clamp(t / .3));
-      const y = lerp(-420, 62, ease(t / .6)) + (now > 0 ? 18 * Math.sin(now * 13) * Math.exp(-now * 3) : 0), turn = Math.sin(T * 2.4) * .035; X.save(); X.translate(800, y - 300); X.rotate(turn); lightUp(warm, 0, 300, 1100, 560, .4); X.drawImage(PICS.chandelier, -330, 20, 660, 502); X.restore();
-      phantom(T, 800, lerp(1150, 668, inn) + hop(T, 8), 285, { turn: now > 0 ? sway(T, .03) : sway(T, .08), sx: now > 0 ? 1.04 : 1, sy: now > 0 ? 1.04 : 1, open: now > 0 && T < 46.6 ? 2 : mouth(T) });
-      title("The Phantom’s Last Act", 800, 345, 62, 43.78, T);
-    } }); X.restore(); dim(end, "58,8,24");
-  }
-
   if (win) return win({ X, stars, PICS, warm, mouth, hop, sway, camera, shake, lightUp, dim, chip, phantom, shade, flame, title, surtitles, stage, spot, fog });
-  const SCENES = [[0, overture], [7.5, lair], [11.6, arrive], [17.86, candles], [34.1, creep], [37.6, dance], [41.3, bow], [43.7, finale]];
-  return (T) => { X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; X.fillStyle = "#3a0a18"; X.fillRect(0, 0, W, H); SCENES.findLast(([from]) => T >= from)[1](Math.max(0, T)); surtitles(T); };
+  /* ---------- one wrong note ---------- */
+  const song = (T) => T - S + FROM, NOTE = 1.95, HUSH = 2.62, TITLE = S + 2.38, LEN = OPERA_FILM.length;
+  const CHOIR = [[1, 330, 470], [2, 565, 440], [3, 1035, 440], [4, 1270, 470], [5, 260, 640], [6, 480, 640], [7, 1330, 640]], BAD = [1110, 640]; // star 0 is the one with the voice
+  function phantomAt(T) { // floating along at the front, until he isn't
+    const hear = T > NOTE + .1, turn = ease((T - HUSH - .25) / .95); return { x: 800 + (hear ? 0 : Math.sin(T * 2.2) * 26) + turn * 60, y: 610 + (hear ? 0 : Math.sin(T * 4.4) * 9), d: 250 + turn * 30, turn: hear ? .24 * turn : Math.sin(T * 2.2) * .1, sx: hear && turn < 1 ? 1 - .22 * Math.sin(turn * Math.PI) : 1 };
+  }
+  function choir(T) {
+    const n = T - NOTE, bad = n > 0 && T < HUSH, still = T >= HUSH, look = ease((T - HUSH) / .35), near = ease((T - HUSH - .2) / 1.1);
+    stage(T, "lair", ease(T / .5), () => {
+      lightUp(warm, 800, 420, 1500, 900, .4 * (1 - near * .6)); CHOIR.slice(0, 4).concat([[0, ...BAD]], CHOIR.slice(4)).forEach(([i, x, y]) => {
+        const sing = !n || n < 0, open = Math.sin(T * 5.2 + (y > 500 ? 1.6 : 0)) > 0, d = y > 500 ? 178 : 158, jit = bad && i ? Math.sin(T * 70 + i) * 3 : 0;
+        if (!i) { const big = bad ? spring(n / .16) : 0, small = still ? spring((T - HUSH) / .2) * (.12 + near * .1) : 0; shade(x, 742, d); chip(0, x + (bad ? Math.sin(T * 80) * 6 : still ? Math.sin(T * 46) * 2.4 * near : 0), y + small * 90, d * (1 + big * .34 - small), { mood: sing ? (open ? "shock" : "chip") : bad ? "shock" : "flat", turn: bad ? -.12 + Math.sin(T * 60) * .05 : still ? -.08 : Math.sin(T * 2.6) * .05, sy: 1 + big * .1 }); return; }
+        shade(x, y + d * .56, d); chip(i, x + jit, y, d, { mood: sing ? (open ? "shock" : "chip") : "flat", turn: sing ? Math.sin(T * 2.6 + i) * .05 : bad ? (x < BAD[0] ? -.14 : .14) : (x < BAD[0] ? .16 : -.16) * look, sy: bad ? .92 : 1 });
+      });
+      if (bad) { X.save(); X.translate(BAD[0], BAD[1] - 20); X.strokeStyle = "rgba(255,240,190,.85)"; X.lineWidth = 9; X.lineCap = "round"; for (let i = 0; i < 12; i++) { const a = i * .5236 + .2, r = 165 + (n * 900 + i * 37) % 170; X.beginPath(); X.moveTo(Math.cos(a) * r, Math.sin(a) * r); X.lineTo(Math.cos(a + .05) * (r + 34), Math.sin(a + .05) * (r + 34)); X.lineTo(Math.cos(a - .03) * (r + 60), Math.sin(a - .03) * (r + 60)); X.stroke(); } X.restore(); }
+      const p = phantomAt(T); shade(p.x, 768, p.d * .9, .35); phantom(T, p.x, p.y, p.d, { turn: p.turn, sx: p.sx, open: 0 });
+    }, { zoom: lerp(1.02, 1.5, near), x: lerp(800, 965, near), y: lerp(450, 560, near) }); dim(.35 * near); shake(n, 14);
+    if (T > S - .5) { const u = easeIn((T - S + .5) / .5); X.save(); X.fillStyle = `rgba(8,2,8,${.6 * u})`; X.beginPath(); X.ellipse(1016, 760, 130 + 330 * u, 26 + 40 * u, 0, 0, 7); X.fill(); X.restore(); }
+  }
+  function crash(T) { // "Last one burning takes the bow": the chandelier
+    const t = T - S, up = ease((t - .7) / .7); X.save(); shake(t, 34); stage(T, "lair", 1, () => {
+      lightUp(warm, 900, 480, 1500, 1000, .5); CHOIR.forEach(([i, x, y], k) => { const d = y > 500 ? 178 : 158, join = ease((t - .9) / .3); shade(x, y + d * .56, d); chip(i, x - (x < BAD[0] ? 1 : -1) * easeOut(t / .15) * 26 * (1 - join), y - Math.exp(-t * 5) * Math.abs(Math.sin(t * 16)) * 60 + hop(song(T), 18, k * .5) * join, d, { mood: join < .5 ? "shock" : "chip", turn: sway(song(T), .1) * join }); });
+      const p = phantomAt(S); phantom(song(T), lerp(p.x, 760, ease(t / .6)), p.y - 20 + hop(song(T), 14), p.d, { turn: sway(song(T), .12) });
+      const wob = Math.exp(-t * 5) * Math.sin(t * 26) * .06; shade(BAD[0], 772, 560, .6); X.save(); X.translate(BAD[0], 780); X.rotate(.1 + wob); lightUp(warm, 0, -180, 900, 560, .7); X.drawImage(PICS.chandelier, -290, -430, 580, 580 * 502 / 660); X.restore();
+      for (let i = 0; i < 34; i++) { const a = Math.PI * (1 + noise(i)), v = 380 + noise(i + 7) * 760, x = BAD[0] + Math.cos(a) * v * t, y = 700 + Math.sin(a) * v * t + 1100 * t * t; if (y > 800 || t > 1.4) continue; X.save(); X.translate(x, y); X.rotate(t * 9 + i); X.fillStyle = i % 3 ? "rgba(255,236,190,.95)" : "rgba(190,225,255,.95)"; X.beginPath(); X.moveTo(0, -13); X.lineTo(7, 0); X.lineTo(0, 13); X.lineTo(-7, 0); X.fill(); X.restore(); }
+      if (up > 0) chip(0, BAD[0] + Math.sin(T * 4) * 16, lerp(660, 330, up), 190, { ghost: 1, turn: Math.sin(T * 5) * .12, a: clamp(up * 2) });
+    }, { zoom: lerp(1.22, 1.03, ease(t / .8)), x: lerp(940, 800, ease(t / .8)), y: lerp(540, 455, ease(t / .8)) }); X.restore(); if (t < .2) { X.fillStyle = `rgba(255,246,220,${.85 * (1 - t / .2)})`; X.fillRect(0, 0, W, H); }
+  }
+  function finale(T) { // "It's the Phantom's last act, starts right now!"
+    const t = T - TITLE, b = song(T); stage(T, "lair", 0, null, { over: () => {
+      spot(800, 440, 470, clamp(t / .3)); logo(800, 330, 900, TITLE, T, 99); const side = [1, 2, 3, 4, 5, 6].map((i, k) => [i, 800 + (k < 3 ? -1 : 1) * (225 + (k % 3) * 160)]);
+      side.forEach(([i, x], k) => { const u = spring((t - .15 - k * .04) / .3); chip(i, x, lerp(1000, 668, u) + hop(b, 18, k * .5), 142, { turn: sway(b, .1) }); }); chip(0, 1270 + Math.sin(T * 3) * 22, 330 + Math.sin(T * 4) * 14, 130, { ghost: 1, turn: Math.sin(T * 4) * .14 }); phantom(b, 800, lerp(1150, 660, spring(t / .35)) + hop(b, 10), 235, { turn: sway(b, .08) });
+    } });
+  }
+  return (T) => { X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; X.fillStyle = "#3a0a18"; X.fillRect(0, 0, W, H); X.save(); (T < S ? choir : T < TITLE ? crash : finale)(Math.max(0, T)); X.restore(); dim(clamp((T - LEN + .5) / .45), "16,66,48"); };
 }

@@ -29,11 +29,11 @@ async function music() {
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
-  await lobby("64.6", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("47.4", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  await lobby("64.6", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("10.7", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
   await p.locator(".film-skip").click();
   await is("64.6 loop", "the game"); await p.locator("button.op-ans:not(:disabled)").first().waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|47\.4/.test(await on()), "music: leaving should stop the tune");

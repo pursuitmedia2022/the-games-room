@@ -65,7 +65,7 @@ export default async function play(root, game) {
   ui.body.querySelector(".lobby3")?.remove();
   if (film) {
     filmShown = true;
-    if (party.room) phoneWait("Eyes on the TV. Dotty and the girls are on!");
+    if (party.room) phoneWait("Eyes on the TV. One number to go!");
     await playFilm(BINGO_FILM, gamePlayers());
     if (!life.alive) return;
   }
