@@ -121,7 +121,7 @@ export default async function play(root, game) {
     if (party) phoneWait("Eyes on the TV! Champagne for the winner."); await playFilm(towerFilm(won), sitting); if (!life.alive) return;
   }
   if (!party && people[0].score > people[0].start) confetti();
-  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.hand) });
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.hand), end: !party && people[0].score <= people[0].start ? { winners: [] } : {} });
 }
 
 /* ---------------- the table ---------------- */
