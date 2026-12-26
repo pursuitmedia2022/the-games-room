@@ -215,6 +215,6 @@ export default async function play(root, game) {
   ph.stop(); window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [won ? `You got through all three acts with ${lit(me.candles)} still burning.` : `The Phantom got your last candle in act ${ACTS[act][0].toLowerCase()}.`] : [over === "last" ? `${called(best)} had the last candle burning.` : `${called(best)} made it to the final curtain.`],
-    onAgain: () => play(root, game),
+    onAgain: () => play(root, game), end: { winners: best },
   });
 }

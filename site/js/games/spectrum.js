@@ -23,6 +23,8 @@ import { CLUES } from "../data/spclues.js";
 import { COLS, ROWS, css, label, dist, score, nearest, choices, clueProblem, tidyClue } from "../lib/spectrum.js";
 import { table, loadStage } from "../lib/spstage.js";
 import { playFilm, loadFilm } from "../lib/spfilm.js";
+import { playFilm as playWin } from "../lib/film.js";
+import { townFilm } from "../lib/spwinfilm.js";
 
 Object.assign(LINES, SPLINES);
 void SP_NAMES; // importing spcast adds the characters to the cast
@@ -78,6 +80,11 @@ export default async function play(root, game) {
   const top = players.slice().sort((a, b) => b.score - a.score)[0];
   if (top && top.score > 0) await big("tint", line("tint", isParty(players) ? "win" : "soloWin", { name: top.name }), { eye: "SPECTRUM", ms: 5200 });
   if (!life.alive) return;
+  if (top && top.score > 0) { // whoever won (everybody, if it is a tie) paints the town
+    if (isParty(players)) phoneWait("Eyes on the TV! Somebody is painting the town.");
+    await playWin(townFilm(players.filter((p) => p.score === top.score)), players);
+    if (!life.alive) return;
+  }
   music();
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }

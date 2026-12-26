@@ -25,7 +25,7 @@ await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 const rnd = (n) => Math.floor(Math.random() * n);
-let shot = 0;
+let shot = 0; const won = new Set();
 const snap = async (pg, name) => { if (shots) await pg.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); };
 
 async function run(label, mode, step, limit = 300_000) {
@@ -44,6 +44,7 @@ async function run(label, mode, step, limit = 300_000) {
     if (await tv.locator(".result, .cs-btns").count()) break;
     await step(Date.now() - t0);
     if (await tv.locator(".sp-film .sp-skip").count()) await tv.keyboard.press("Enter");
+    if (await tv.locator(".film.town .film-skip").count()) { if (!won.has(label)) { won.add(label); await tv.waitForTimeout(700); await snap(tv, `${label}-win-film`); } await tv.keyboard.press("Enter"); } // the winner's film
     const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/i });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     if (await tv.locator(".cc-full").count()) await tv.locator(".cc-full").click({ timeout: 500 }).catch(() => {});
