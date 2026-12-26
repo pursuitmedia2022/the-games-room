@@ -10,10 +10,10 @@ const COLOURS = ["#e0262f", "#1f6fe5", "#18a04a", "#f2b705", "#7b3fc4", "#f07a13
 const DIR = "/brand/phony/", P = {}; let loading = null;
 const FILES = { hall: DIR + "film/hall.webp", wing: DIR + "film/wing.webp", ...Object.fromEntries(["groucho", "bag", "pumpkin", "pig"].map((n) => [n, `${DIR}film/${n}.webp`])), ...Object.fromEntries(COLOURS.map((_, i) => ["m" + i, `${DIR}mask-${i + 1}.webp`])), puff: "/brand/motive/film/puff.webp", duster: "/brand/motive/film/duster.webp", logo: "/brand/games/phony.svg" };
 const pic = ([k, src]) => new Promise((done) => { const i = new Image(); i.onload = () => { P[k] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
-const load = () => (loading ||= Promise.all([...Object.entries(FILES).map(pic), document.fonts?.load('700 60px "Cinzel Decorative"').then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
+export const loadBall = () => (loading ||= Promise.all([...Object.entries(FILES).map(pic), document.fonts?.load('700 60px "Cinzel Decorative"').then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 
 /** best = everybody with the top score. */
-export const maskFilm = (best) => ({ label: "The winner's film", song: "maskfilm", length: LEN, video: DIR + "film/win.mp4", busy: 24, look: "ball", load,
+export const maskFilm = (best) => ({ label: "The winner's film", song: "maskfilm", length: LEN, video: DIR + "film/win.mp4", busy: 24, look: "ball", load: loadBall,
   make: async (ctx, players) => maskBall(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), min(8, max(1, best.length)), best.map((p) => p.name || "You")) });
 
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -21,9 +21,9 @@ const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, easeOut = (t)
 const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; };
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 
-export function maskBall(X, stars, champs = 1, names = []) {
-  const q = X.canvas.width / W, all = [...stars.keys()], heroes = all.slice(0, champs), gang = all.slice(champs), SIZE = [1, 1, .82, .7, .6, .54, .5, .46, .43][champs];
-  const beat = (T) => (T - .44) / B, hop = (T, high, off = 0) => abs(sin((beat(T) + off) * PI)) * high, sway = (T, much, off = 0) => sin((beat(T) / 2 + off) * PI * 2) * much;
+/** The ballroom, its guests and their masks: what the winner's film and the intro (lib/pnfilm.js) are drawn with. */
+export function ballroom(X, stars) {
+  const q = X.canvas.width / W;
   const camera = (x, y, zoom, turn = 0) => { const w = W / 2 / zoom, h = H / 2 / zoom; x = clamp(x, w, W - w); y = clamp(y, h, H - h); X.translate(W / 2, H / 2); X.scale(zoom, zoom); if (turn) X.rotate(turn); X.translate(-x, -y); };
   const shake = (t, much = 14) => { if (t >= 0 && t < .4) { const k = much * (1 - t / .4) ** 2; X.translate(sin(t * 95) * k, cos(t * 80) * k); } };
   const fill = (c, a = 1) => { if (a <= 0) return; X.globalAlpha = clamp(a); X.fillStyle = c; X.fillRect(-W, -H, W * 3, H * 3); X.globalAlpha = 1; };
@@ -51,12 +51,6 @@ export function maskBall(X, stars, champs = 1, names = []) {
     if (ground) shadow(x, foot, d * 1.1 * (1 - clamp(up / 500) * .5)); const s = d * 1.44; X.save(); X.translate(x, foot - up); X.scale(sx, sy); X.translate(0, -d / 2); X.rotate(turn); if (fly !== null) wings(d * 1.25, fly, "#ffd36a"); X.drawImage(stars[i].chip, -s / 2, -s * 415 / 720, s, s * 750 / 720);
     if (mask) { X.translate(0, -lift * d); X.rotate(tilt); paintMask(mask, d); } X.restore();
   }
-  const own = (i) => "m" + (i % 8); // everybody comes in a mask with feathers of their own
-  const fit = (zoom, d) => min(zoom, 1540 / (champs * d * SIZE * 1.15)); // no closer than everybody who won fits on the screen
-  /** Everybody who won, side by side. each(k) = more for the k-th of them. Gives back where they are. */
-  const line = (x, d) => heroes.map((i, k) => [i, x + (k - (champs - 1) / 2) * d * SIZE * 1.15, d * SIZE]);
-  function winners(x, foot, d, o = {}, each = () => ({})) { line(x, d).forEach(([i, wx, z], k) => { const e = each(k); guest(i, wx, foot, z, { ...o, ...e, up: (o.up || 0) + (e.up || 0) }); }); }
-
   function word(text, x, y, size, T, from, { to = 1e9, color = "#ffe6a8", turn = 0, wide = 1440, slam = 1.4 } = {}) {
     const t = T - from, gone = clamp((to - T) / .12); if (t < 0 || gone <= 0) return; X.save(); X.fontKerning = "none"; X.font = `700 ${size}px "Cinzel Decorative"`; const len = X.measureText(text).width, k = lerp(slam, 1, spring(t / .2)) * min(1, wide / len);
     X.globalAlpha = clamp(t / .07) * gone; X.translate(x, y); X.rotate(turn); X.scale(k, k); X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "#0c1040"; X.lineWidth = size * .2; X.strokeText(text, 0, size * .03); X.fillStyle = "#0c1040"; X.fillText(text, 0, size * .07); X.fillStyle = color; X.fillText(text, 0, 0); X.restore();
@@ -66,6 +60,20 @@ export function maskBall(X, stars, champs = 1, names = []) {
   const twinkle = (x, y, r, a = 1) => { if (r <= 0 || a <= 0) return; X.save(); X.globalAlpha *= clamp(a); X.translate(x, y); X.fillStyle = "#fff8dc"; X.beginPath(); for (let i = 0; i < 8; i++) { const k = i % 2 ? r * .16 : r, b = i * PI / 4; X.lineTo(cos(b) * k, sin(b) * k); } X.fill(); X.restore(); };
   const feathers = (T, from, n = 40) => { const t = T - from; if (t < 0) return; for (let i = 0; i < n; i++) { const p = (t * (.16 + noise(i) * .14) + noise(i + 2) * .8) % 1, w = sin(t * 2.4 + i); X.save(); X.globalAlpha = clamp(t / .3) * .95; X.translate(noise(i + 6) * W + w * 60, p * 1000 - 50); X.rotate(w * .9 + i); X.fillStyle = COLOURS[i % 8]; X.beginPath(); X.moveTo(-22, 0); X.quadraticCurveTo(0, -13, 24, 0); X.quadraticCurveTo(0, 13, -22, 0); X.fill(); X.strokeStyle = "#ffe9b8"; X.lineWidth = 2; X.beginPath(); X.moveTo(-26, 0); X.lineTo(20, 0); X.stroke(); X.restore(); } };
   function rays(x, y, T, a, b, n = 14) { X.fillStyle = a; X.fillRect(-W, -H, W * 3, H * 3); X.save(); X.translate(x, y); X.rotate(T * .4); X.fillStyle = b; for (let i = 0; i < n; i++) { X.beginPath(); X.moveTo(0, 0); X.lineTo(cos(i * 2 * PI / n) * 1900, sin(i * 2 * PI / n) * 1900); X.lineTo(cos((i + .5) * 2 * PI / n) * 1900, sin((i + .5) * 2 * PI / n) * 1900); X.fill(); } X.restore(); }
+  const own = (i) => "m" + (i % 8); // everybody comes in a mask with feathers of their own
+  /** The game's logo, w wide, over a dark glow. */
+  const logo = (w, y = 215) => { X.save(); X.shadowColor = "rgba(8,10,50,.9)"; X.shadowBlur = 34 * q; X.drawImage(P.logo, 800 - w / 2, y - w * .28, w, w * .5625); X.drawImage(P.logo, 800 - w / 2, y - w * .28, w, w * .5625); X.restore(); };
+  return { camera, shake, fill, flash, scene, hall, at, shadow, tinted, colourOf, wings, paintMask, loose, guest, own, word, beam, cloud, twinkle, feathers, rays, logo };
+}
+
+export function maskBall(X, stars, champs = 1, names = []) {
+  const q = X.canvas.width / W, { camera, shake, fill, flash, scene, hall, at, loose, guest, own, word, beam, cloud, twinkle, feathers, rays, logo } = ballroom(X, stars);
+  const all = [...stars.keys()], heroes = all.slice(0, champs), gang = all.slice(champs), SIZE = [1, 1, .82, .7, .6, .54, .5, .46, .43][champs];
+  const beat = (T) => (T - .44) / B, hop = (T, high, off = 0) => abs(sin((beat(T) + off) * PI)) * high, sway = (T, much, off = 0) => sin((beat(T) / 2 + off) * PI * 2) * much;
+  const fit = (zoom, d) => min(zoom, 1540 / (champs * d * SIZE * 1.15)); // no closer than everybody who won fits on the screen
+  /** Everybody who won, side by side. each(k) = more for the k-th of them. Gives back where they are. */
+  const line = (x, d) => heroes.map((i, k) => [i, x + (k - (champs - 1) / 2) * d * SIZE * 1.15, d * SIZE]);
+  function winners(x, foot, d, o = {}, each = () => ({})) { line(x, d).forEach(([i, wx, z], k) => { const e = each(k); guest(i, wx, foot, z, { ...o, ...e, up: (o.up || 0) + (e.up || 0) }); }); }
 
   /* ---------- the guests ---------- */
   const PLACE = [[-4.1, -.6], [4.1, -.6], [-6.0, -1.5], [6.0, -1.5], [-2.5, 1.2], [2.5, 1.2], [-5.2, 1.4]]; // where they stand, nearest the winner first
@@ -142,7 +150,7 @@ export function maskBall(X, stars, champs = 1, names = []) {
     const t = T - NAME, late = T - 26.35, land = late - .42; scene(() => { shake(T - beatAt(50), 14); hall(); flock(T, false); back.forEach((k) => { if (gang[k] === undefined) return; const [gx, gy, d] = placed(k); guest(gang[k], gx, gy, d, { up: T < 26.2 ? hop(T, 34, k * .5) : 0, turn: T < 26.2 ? sway(T, .1, k * .5) : lean(gx, .1) * ease(land / .2) }); });
       const d = 270, y = 850; winners(800, y, d, { up: 220 * (1 - easeOut(t / .4)) + (T < 26.2 ? hop(T, 24) : 0), sy: land > 0 ? 1 - .14 * exp(-land * 9) * cos(land * 28) : 1 }); flock(T, true);
       if (late > 0) line(800, d).forEach(([, x, w], k) => { const u = clamp(late / .42), s = k % 2 ? -1 : 1; loose("m" + ((k * 3 + 6) % 8), lerp(x + s * 620, x, ease(u)), lerp(330, y - w / 2, easeIn(u)) - sin(u * PI) * 80, w, land > 0 ? .1 * exp(-land * 6) * sin(land * 30) : -s * .3 * (1 - u), T * (land > 0 ? 7 : 19)); }); });
-    feathers(T, FLY + .5, 34); const k = spring(t / .3), w = 760 * k; X.save(); X.shadowColor = "rgba(8,10,50,.9)"; X.shadowBlur = 34 * q; X.drawImage(P.logo, 800 - w / 2, 215 - w * .28, w, w * .5625); X.drawImage(P.logo, 800 - w / 2, 215 - w * .28, w, w * .5625); X.restore(); word(tag, 800, 400, 74, T, NAME + .3, { wide: 1300 }); flash(t, .22);
+    feathers(T, FLY + .5, 34); const k = spring(t / .3), w = 760 * k; logo(w); word(tag, 800, 400, 74, T, NAME + .3, { wide: 1300 }); flash(t, .22);
   }
 
   const SCENES = [[0, powder], [beatAt(2), polish], [beatAt(6), ball], [beatAt(11), hunt], [beatAt(15), reveal], [SOLO, spin], [PILE, pile], [LAST, last], [FLY, fly], [NAME, finish]];

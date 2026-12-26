@@ -1,17 +1,19 @@
-// Doodle Duel's intro film, "Off the Wall" (Kevin 2026-12-26: "i like the drawings on the wall concept... Why dont we do a cool intro video up using that idea"). The cave paintings hear the
-// players stomping, climb down to dance with them, then pull everybody into the wall. It is a music video for Ooga Ooga Draw: no talking, no writing. It stars the chips of whoever is
-// playing, turned into cave paintings by paintify(). lib/film.js plays it, the pictures come from tools/doodle-duel/filmpack.py, and the song is the game's own theme (track oogadraw).
+// Before Words' two films. WALL_FILM, before the game: 12 seconds and nobody talks (Kevin 2026-12-26). Somebody proudly paints a mammoth, nobody can guess what it is, and a real one
+// walks in behind them. Then the end of Ooga Ooga Draw: "Is it mammoth?", everybody rides it, and into the wall they go as cave paintings, made by paintify(). It stars the chips of whoever
+// is playing. lib/film.js plays it, the pictures come from tools/doodle-duel/filmpack.py, and the sound is tools/sounds/shortintros.py isitmammoth.
 // The winner's film, "Larger Than Life" (his pick the same day), is further down: the stick people paint the winner's portrait, get it badly wrong, then paint it as big as the wall, and it
-// dances. Same song without its middle (track largerthanlife, tools/sounds/cavewin.py).
-// TO CHANGE THEM: edit the scenes, then film the slow TVs' copy again (tools/doodle-duel/film.mjs).
+// dances. The song without its middle (track largerthanlife, tools/sounds/cavewin.py).
+// TO CHANGE THEM: edit the scenes, then film the slow TVs' copy again (tools/doodle-duel/film.mjs) and its still (tools/films/stills.py).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, LEN = 30.9, DIR = "/brand/doodle-duel/", LOGO = "/brand/games/fx/doodle-duel-", PICS = {}; let loading = null;
+const W = 1600, H = 900, DIR = "/brand/doodle-duel/", LOGO = "/brand/games/fx/doodle-duel-", PICS = {}; let loading = null;
+const BEAT = 60 / 128, B = (n) => .045 + n * BEAT, WIN_LEN = 19.2; // the song keeps strict time, so every cut and every hit is on a beat
+const C = 4, LEN = C + 30.4 - B(32) - 16 * BEAT; // C: when the song comes in. It starts at beat 32, "Is it mammoth?", and leaves out beats 34 to 50
 const pic = (n) => new Promise((done) => { const i = new Image(), key = n.split("/").pop().replace("doodle-duel-", "p-"); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
 const FILES = ["film/stage", "film/mammoth", "wall", "embers", "flame", `${LOGO}stone`, `${LOGO}mammoth`, `${LOGO}hunter`];
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all(FILES.map(pic)).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
-export const WALL_FILM = { look: "wall", label: "Doodle Duel intro film", song: "oogadraw", length: LEN, video: DIR + "film/intro.mp4", busy: 7.6, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players)) };
+export const WALL_FILM = { look: "wall", label: "Doodle Duel intro film", song: "isitmammoth", length: LEN, video: DIR + "film/intro.mp4", busy: 10, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players, ["shock", "flat", "sly"])) };
 /** winners are players. */
 export const largerFilm = (winners) => ({ look: "wall", label: "The winner's film", song: "largerthanlife", length: WIN_LEN, video: DIR + "film/win.mp4", busy: 9, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players), winners.map((p) => players.indexOf(p))) });
 
@@ -20,9 +22,9 @@ const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b
 const easeOut = (t) => 1 - (1 - clamp(t)) ** 3, easeIn = (t) => clamp(t) ** 3, ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
-const BEAT = 60 / 128, B = (n) => .045 + n * BEAT, WIN_LEN = 19.2; // the song keeps strict time, so every cut and every hit is on a beat
 const RED = "#a3200f", OCHRE = "#d08a10", BLUE = "#24549c", WHITE = "#fff0d2", BLACK = "#20100a", PAINT = [RED, WHITE, BLUE, BLACK, OCHRE], rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
+const introAt = (now) => (now < C ? now : now - C + B(32) + (now - C >= 2 * BEAT ? 16 * BEAT : 0));
 /** The winner's film is timed by the song too: it starts where the band comes in (beat 15) and leaves out beats 29 to 37. */
 const songAt = (now) => now + B(15) + (now >= 14 * BEAT ? 8 * BEAT : 0);
 
@@ -58,12 +60,10 @@ export function offTheWall(X, stars, wins = null) {
   const dust = (x, y, u, w, seed = 0, n = 18) => { if (u <= 0 || u >= 1) return; for (let i = 0; i < n; i++) { const a = noise(i + seed) * PI, v = easeOut(u) * w * (.35 + noise(i * 3 + seed)); X.fillStyle = `rgba(214,158,98,${.55 * (1 - u)})`; X.beginPath(); X.arc(x + cos(a) * v, y - sin(a) * v * .4, w * (.08 + .14 * noise(i * 7 + seed)) * (.4 + u), 0, 7); X.fill(); } };
   /** Paint flicked into the air, falling. */
   const flicks = (t, x, y, n = 50, seed = 0, power = 1) => { if (t < 0 || t > 2.4) return; for (let i = 0; i < n; i++) { const a = -PI * (.12 + .76 * noise(i + seed)), v = (420 + 780 * noise(i * 3 + seed)) * power; X.fillStyle = PAINT[i % 4]; X.beginPath(); X.ellipse(x + cos(a) * v * t, y + sin(a) * v * t + 820 * t * t, 6 + 9 * noise(i * 5), 5 + 5 * noise(i * 7), a + t * 5, 0, 7); X.fill(); } };
-  const hand = (x, y, k, c, turn = 0) => at(x, y, () => { X.fillStyle = c; X.strokeStyle = c; X.lineCap = "round"; X.beginPath(); X.ellipse(0, 12, 28, 32, 0, 0, 7); X.fill(); [[-.95, 46, 15], [-.38, 66, 13], [0, 72, 13], [.36, 66, 13], [1.25, 48, 14]].forEach(([a, l, w]) => { X.lineWidth = w; X.beginPath(); X.moveTo(sin(a) * 18, 8 - cos(a) * 18); X.lineTo(sin(a) * l, 8 - cos(a) * l); X.stroke(); }); }, { turn, sx: k, sy: k });
   const colorOf = (i) => PAINT[i % 5], painted = stars.map((s, i) => paintify(s.chip, 432, 450, [RED, BLUE, BLACK, OCHRE][i % 4])), beast = paintify(PICS.mammoth, 564, 392, RED);
   /** A player as a cave painting, the same size and place chip() would put them. */
   const paint = (i, x, y, d, o) => at(x, y, () => X.drawImage(painted[i], -d * .72, -d * .83, d * 1.44, d * 1.5), o);
   const mammoth = (x, y, w, o = {}) => at(x, y, () => { const k = w / 564; X.drawImage(beast, -w / 2, -392 * k, w, 392 * k); }, { ...o, sx: (o.sx ?? 1) * (o.flip ? -1 : 1) });
-  const fire = (x, y, k, T) => { glow(x, y - 90 * k, 620 * k * (1 + sin(T * 19) * .04), .5); at(x, y, () => X.drawImage(PICS.embers, -212, -190), { sx: k, sy: k }); flame(x - 42 * k, y - 74 * k, .62 * k, T, 1); flame(x + 46 * k, y - 70 * k, .56 * k, T, 5); flame(x, y - 62 * k, .86 * k, T, 3); };
   /** Nothing but the wall, sliding along by off. */
   const rock = (off = 0, shade = 0) => { const w = 1660, n = floor(off / w); for (let i = n; i <= n + 1; i++) at(i * w - off + w / 2, H / 2, () => X.drawImage(PICS.wall, 70, 60, 750, 640, -w / 2 - 1, -530, w + 2, 1060), { sx: i % 2 ? -1 : 1 }); if (shade) { X.fillStyle = `rgba(40,14,4,${shade})`; X.fillRect(-300, -300, W + 600, H + 600); } };
 
@@ -92,17 +92,6 @@ export function offTheWall(X, stars, wins = null) {
       { arms: [2.8, 2.8], legs: [.2 + up * .9, .2 + up * .9], lean: 0, bend: .5 }, { arms: [.9 + k * .4, 2.7], legs: [.25, .4 + up * .9], lean: -.14 + s * .1 }][move % 4];
     stick(x, y - up * h * (move % 4 === 2 ? .3 : .13), h, color, { look: s * .2, ...ph, ...o });
   }
-  const runner = (x, y, h, color, T, o = {}) => { const r = beat(T) * TAU * 1.0 + (o.phase || 0), s = sin(r); stick(x, y - abs(cos(r)) * h * .1, h, color, { arms: [.5 + s * .9, 1.5], legs: [.15 + s * .95, .15 + s * .95], lean: .24, bend: .7, spear: 1, ...o }); };
-  /* ---------- the painted animals and the painted country ---------- */
-  function deer(x, y, h, color, T, seed = 0) { const r = beat(T) * TAU + seed, up = abs(sin(r / 2)) * 16; at(x, y - up * h / 100, () => { X.scale(h / 100, h / 100); X.fillStyle = X.strokeStyle = color; X.lineCap = X.lineJoin = "round";
-    X.beginPath(); X.moveTo(-46, -56); X.quadraticCurveTo(-10, -74, 28, -60); X.lineTo(48, -88); X.lineTo(66, -84); X.lineTo(64, -76); X.lineTo(50, -72); X.quadraticCurveTo(44, -44, 26, -38); X.quadraticCurveTo(-10, -34, -40, -40); X.closePath(); X.fill(); X.lineWidth = 5; [[-38, 1], [-30, -1], [18, 1], [28, -1]].forEach(([lx, s], i) => { const a = sin(r + i * .5) * .85 * s; X.beginPath(); X.moveTo(lx, -44); X.lineTo(lx + sin(a) * 22, -44 + cos(a) * 22); X.lineTo(lx + sin(a) * 22 + sin(a - .5) * 22, -44 + cos(a) * 22 + cos(a - .5) * 22); X.stroke(); });
-    X.lineWidth = 3.4; for (const s of [0, 9]) { X.beginPath(); X.moveTo(52, -87); X.quadraticCurveTo(40 + s, -104, 52 + s * 1.6, -124); X.moveTo(46 + s * .8, -102); X.lineTo(34 + s, -112); X.moveTo(47 + s, -112); X.lineTo(62 + s, -118); X.stroke(); } }); }
-  const bird = (x, y, k, color, T, seed = 0) => at(x, y, () => { const f = sin(T * 13 + seed) * 20; X.strokeStyle = color; X.lineWidth = 9; X.lineCap = "round"; X.beginPath(); X.moveTo(-44, -f); X.quadraticCurveTo(-18, -18 - f * .4, 0, 4); X.quadraticCurveTo(18, -18 - f * .4, 44, -f); X.stroke(); }, { sx: k, sy: k });
-  const sun = (x, y, r, T, color = OCHRE) => at(x, y, () => { X.strokeStyle = color; X.lineCap = "round"; X.lineWidth = r * .13; X.beginPath(); for (let a = 0; a < 15; a += .2) { const q = a / 15 * r * .62; X[a ? "lineTo" : "moveTo"](cos(a) * q, sin(a) * q); } X.stroke(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, l = r * (1.05 + (i % 2) * .12 + hit(T) * .16); X.beginPath(); X.moveTo(cos(a) * r * .8, sin(a) * r * .8); X.lineTo(cos(a) * l, sin(a) * l); X.stroke(); } }, { turn: T * .5 });
-  const ridge = (off, y, high, color, wide, thick) => { X.strokeStyle = X.fillStyle = color; X.lineWidth = thick; X.lineCap = X.lineJoin = "round"; X.beginPath(); for (let i = floor(off / wide) - 1; i < (off + W) / wide + 1; i++) { if (!high) X.lineTo(i * wide - off, y + noise(i) * 5); else { X.lineTo(i * wide - off, y); X.quadraticCurveTo((i + .25) * wide - off, y - high * (.7 + 1.1 * noise(i)), (i + 1) * wide - off, y); } } if (high) X.fill(); X.stroke(); };
-  const volcano = (x, y, k, T) => { at(x, y, () => { X.fillStyle = BLACK; X.beginPath(); X.moveTo(-230, 0); X.quadraticCurveTo(-90, -90, -52, -270); X.lineTo(-20, -250); X.lineTo(16, -268); X.lineTo(54, -254); X.quadraticCurveTo(100, -90, 240, 0); X.fill(); X.strokeStyle = RED; X.lineWidth = 15; X.lineCap = "round"; for (const [a, b, c] of [[-26, -52, -110], [6, 14, -60], [38, 66, -130]]) { X.beginPath(); X.moveTo(a, -246); X.quadraticCurveTo(a, c - 40, b, c); X.stroke(); } }, { sx: k, sy: k }); for (let i = 0; i < 34; i++) { const t = (T * .85 + noise(i)) % 1, a = -PI / 2 + (noise(i * 3) - .5) * 1.1, v = (480 + noise(i * 5) * 260) * k; X.fillStyle = [RED, OCHRE, RED, WHITE][i % 4]; X.beginPath(); X.arc(x + cos(a) * v * t, y - 255 * k + sin(a) * v * t + 520 * k * t * t, (7 + 9 * noise(i * 7)) * k, 0, 7); X.fill(); } };
-  const splat = (x, y, r, color, t, seed) => { if (t < 0) return; const e = easeOut(t / .12); X.fillStyle = color; X.beginPath(); for (let i = 0; i <= 44; i++) { const a = i / 44 * TAU, q = r * e * (.8 + .5 * noise((i % 44) + seed) * (i % 3 ? .45 : 1.15)); X.lineTo(x + cos(a) * q, y + sin(a) * q); } X.fill(); for (let i = 0; i < 9; i++) { const a = noise(i + seed) * TAU, q = r * e * (1.15 + noise(i * 3 + seed) * .55); X.beginPath(); X.arc(x + cos(a) * q, y + sin(a) * q, r * .1 * (.4 + noise(i * 5 + seed)), 0, 7); X.fill(); } };
-  const print = (T, n, x, y, k, color, turn) => { const t = T - B(n); if (t > 0) hand(x, y, k * (1 + .6 * exp(-t * 16)), color, turn); };
   const tint = (color, a) => { X.save(); X.globalCompositeOperation = "multiply"; X.globalAlpha = a; X.fillStyle = color; X.fillRect(-300, -300, W + 600, H + 600); X.restore(); };
 
   /* ---------- the picture on the wall: "Big brown lump with legs, that's all" ---------- */
@@ -116,64 +105,39 @@ export function offTheWall(X, stars, wins = null) {
     let tip = null; at(x, y, () => { X.lineCap = X.lineJoin = "round"; for (const [c, w, a, b, pts] of SKETCH) { if (T < a) continue; const u = clamp((T - a) / (b - a)) * (pts.length - 1), n = floor(u), p = pts.slice(0, n + 1), q = pts[n + 1]; if (q) p.push([lerp(pts[n][0], q[0], u - n), lerp(pts[n][1], q[1], u - n)]);
       X.strokeStyle = c; X.lineWidth = w; X.beginPath(); soft(p, 0); X.stroke(); X.globalAlpha = .28; X.strokeStyle = "#ffe2b0"; X.lineWidth = w * .16; X.beginPath(); soft(p, w * .2); X.stroke(); X.globalAlpha = 1; if (T < b + .06) tip = p[p.length - 1]; } }, { sx: k, sy: k }); return tip && [x + tip[0] * k, y + tip[1] * k];
   }
-  const DRAWN = [1090, 235, 1.12];
 
   /* ---------- the scenes ---------- */
-  function first(T) { // stomping round the fire, and the wall is listening
-    const b = beat(T), t2 = (b % 2) * BEAT, on = clamp(.28 + b * .07); camera(800, 430, lerp(1.35, 1.12, ease(T / 3.8))); shake(t2, 6); cave(); const tap = b > 4 ? hit(T, 1) : 0;
-    print(T, 0, 470, 210, 1, RED, -.2); print(T, 2, 1130, 220, 1, BLUE, .2); print(T, 4, 800, 150, 1, BLACK, 0); print(T, 6, 610, 165, .9, WHITE, .1);
-    mammoth(650, 545, 370, { turn: b > 4 ? -.05 * (1 - tap) : 0, sy: 1 - tap * .06 }); // it only starts to nod at the third stomp
-    [890, 1010, 1130].forEach((x, i) => (b > 5.5 + i * .4 ? dancer(x, 540, 165, RED, T, 1, { phase: 0, spear: 1 }) : stick(x, 540, 165, RED, { arms: [.5, 1.5], legs: [.5, .5], spear: 1, lean: .15 })));
-    X.fillStyle = `rgba(14,5,2,${.62 - on * .5})`; X.fillRect(-20, -20, W + 40, H + 40); dark(800, 480, 1000, .9 - on * .35); fire(800, 800, .92, T);
-    [[0, 300], [1, 520], [2, 1080], [3, 1300]].forEach(([i, x], n) => { const h = max(0, sin((b % 2) / 2 * PI)) ** .6 * (b < 0 ? 0 : 1); shadow(x, 795, 90 - h * 20); chip(i, x, 715 - h * 70, 165, { turn: (n % 2 ? .1 : -.1) * h, sx: 1 + (1 - h) * .05, sy: 1 - (1 - h) * .05 }); }); dust(800, 800, t2 / .7, 520, floor(b / 2) * 3, 14);
+  const face = (i, mood, ...a) => { const c = stars[i].chip; stars[i].chip = stars[i][mood] || c; chip(i, ...a); stars[i].chip = c; };
+  /** The real one, facing right, its feet at x, y. */
+  const real = (x, y, w, o = {}) => at(x, y, () => { const k = w / 564; X.drawImage(PICS.mammoth, -w / 2, -392 * k, w, 392 * k); }, { ...o, sx: (o.sx ?? 1) * (o.flip ? -1 : 1) });
+  const brushOf = (x, y, k = 1) => at(x, y, () => { X.strokeStyle = "#7b4a22"; X.lineWidth = 11; X.lineCap = "round"; X.beginPath(); X.moveTo(-74, 46); X.lineTo(-14, 9); X.stroke(); X.fillStyle = "#6b3216"; X.beginPath(); X.ellipse(-4, 2, 20, 11, -.55, 0, 7); X.fill(); }, { sx: k, sy: k });
+  const ART = [860, 300, 1.75];
+  function artist(T) { // the greatest painting in the world, so far
+    const done = T - 1.12, u = ease(done / .35), t = 10.36 + T * 5; camera(800, 430, 1.14 + .05 * ease(T / 1.8)); cave(); const tip = sketch(t, ...ART), [bx, by] = tip || [1010, 380]; if (done < 0) brushOf(bx, by, 1.35);
+    const x = lerp(bx - 150, 410, u), y = lerp(by + 130, 640, u) - (done > 0 ? hop(T * 1.4) * 26 : 0); shadow(x, 760, 110); face(0, done > .15 ? "" : "flat", x, y, 230, { turn: done > .15 ? -.14 + sin(T * 7) * .05 : sin(T * 13) * .08 }); if (done > 0) brushOf(x + 175, y + 20, 1.35); if (done > .1) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3, r = 320 + 14 * sin(T * 12); X.strokeStyle = WHITE; X.globalAlpha = .8; X.lineWidth = 9; X.lineCap = "round"; X.beginPath(); X.moveTo(870 + cos(a) * r, 330 + sin(a) * r * .72); X.lineTo(870 + cos(a) * (r + 44), 330 + sin(a) * (r + 44) * .72); X.stroke(); X.globalAlpha = 1; }
   }
-  function mirror(T) { // "Ooga! Ooga! Draw!": whatever the players do, the drawings do it too
-    const n = clamp(floor((beat(T) - 8) / 2), 0, 3), t = T - B(8 + n * 2), i = [4, 5, 6, 7][n], left = n % 2 === 0, c = [RED, BLUE, BLACK, WHITE][n], pop = spring(t / .16); rock(n * 700); tint(["#ffd9a0", "#ffc48a", "#ffe6b8", "#e0935a"][n], .8);
-    at(800, 450, () => { X.translate(-800, -450); const far = left ? 1110 : 490; for (let k = 0; k < 9; k++) { const x = 60 + k * 185; if (abs(x - far) > 260 && abs(x - 1600 + far) > 250) dancer(x, 420, 260, [OCHRE, RED, BLUE][(k + n) % 3], T, n, { phase: k % 2 }); } dancer(far, 860, 550, c, T, [2, 0, 1, 2][n]); jumper(i, left ? 500 : 1100, 590, 370, T, { high: 150, lean: .2, ground: 0 }); }, { turn: (left ? .03 : -.03), sx: .88 + pop * .14, sy: .88 + pop * .14 });
-    if (n === 3) flicks(t - .1, 800, 800, 40, 5);
+  const GUESS = [ // what each of them thinks it is
+    () => { X.fillStyle = "#b98643"; X.beginPath(); X.ellipse(0, 0, 44, 30, -.3, 0, 7); X.fill(); X.fillStyle = "#7d5424"; for (const [a, b] of [[-20, 4], [6, -12], [22, 6], [-4, 14]]) { X.beginPath(); X.arc(a, b, 4, 0, 7); X.fill(); } }, // a potato
+    () => { X.fillStyle = "#6b3a1c"; X.beginPath(); X.moveTo(-30, -40); X.lineTo(4, -40); X.lineTo(6, -2); X.quadraticCurveTo(44, 2, 44, 26); X.lineTo(-30, 26); X.closePath(); X.fill(); X.fillStyle = "#2c1509"; X.fillRect(-32, 26, 78, 9); X.strokeStyle = "#f0d9a8"; X.lineWidth = 4; for (const y of [-26, -14, -2]) { X.beginPath(); X.moveTo(-12, y); X.lineTo(4, y - 4); X.stroke(); } }, // a boot
+    () => { X.fillStyle = "#6b3a1c"; for (const [w, y] of [[44, 26], [32, 6], [19, -12]]) { X.beginPath(); X.ellipse(0, y, w, 14, 0, 0, 7); X.fill(); } X.beginPath(); X.moveTo(-10, -18); X.quadraticCurveTo(0, -30, 12, -44); X.quadraticCurveTo(18, -22, 8, -14); X.fill(); X.strokeStyle = "rgba(255,220,170,.45)"; X.lineWidth = 4; for (const [w, y] of [[28, 22], [18, 3]]) { X.beginPath(); X.ellipse(-4, y, w, 7, 0, 3.4, 4.6); X.stroke(); } }, // that
+  ];
+  function guessing(T) { // hmm. And who is that behind them?
+    const t = T - 1.75, come = ease((t - 1.0) / .75), step = t > 1.0 ? (t * 3.4) % 1 : 1, seen = t > 1.95; camera(800, 500, 1.1); if (t > 1) shake(step * .34, 8); cave(); X.fillStyle = "rgba(14,5,2,.42)"; X.fillRect(-20, -20, W + 40, H + 40); glow(800, 700, 900, .35);
+    if (come > 0) { const x = lerp(-420, 760, come); shadow(x, 740, 330, .5); real(x, 745 - (come < 1 ? abs(sin(t * 10)) * 14 : 0), 860, { turn: come < 1 ? sin(t * 10) * .02 : 0 }); }
+    [1, 2, 3, 4, 5].forEach((i, n) => { const x = 240 + n * 280, up = seen ? sin(clamp((t - 1.95) / .28) * PI) * 60 : 0, y = 720 + (n % 2) * 46; shadow(x, y + 120, 100); face(i, seen ? "shock" : "flat", x, y - up, 215, { turn: seen ? 0 : [-.2, .16, -.12, .2, -.18][n] * ease((t - .1 * n) / .4) + sin(T * 2 + n) * .03 });
+      if (n % 2 === 0 && !seen) { const k = spring((t - .25 - n * .12) / .25) * (1 - ease((t - 1.35) / .2)), g = n / 2; if (k > 0.01) at(x + 80, y - 290, () => { X.fillStyle = "#fff6e2"; for (const [a, b, r] of [[0, 0, 62], [-48, 8, 44], [48, 8, 44], [-22, -26, 44], [26, -26, 44], [-58, 78, 15], [-76, 106, 9]]) { X.beginPath(); X.arc(a, b, r, 0, 7); X.fill(); } GUESS[g](); }, { sx: k, sy: k }); } });
   }
-  const LINE = [130, 320, 500, 660, 940, 1100, 1280, 1470];
-  function leap(T) { // the band comes in, and out they hop
-    const t = T - B(15); camera(800, 470, lerp(1.6, 1.03, easeOut(t / .7))); shake(t, 22); cave(); beams(T, .24);
-    for (let i = 0; i < 8; i++) { const from = 400 + i * 115, d = i * .05, u = clamp((t - d) / .62), x = lerp(from, LINE[i] + 45, u), y = lerp(400, 690, u) - sin(u * PI) * 260, h = lerp(120, 270, u); if (u < 1) { stick(x, y, h, colorOf(i), { arms: [2.6, 2.6], legs: [.9, .9], lean: sin(u * TAU) * .5, glowing: 1 }); } else dancer(x, y, h, colorOf(i), T, floor(beat(T) / 2) + i, { glowing: 1, phase: i % 2 }); }
-    mammoth(800, 430, 300, { turn: sin(beat(T) * PI) * .07, sy: 1 - hit(T) * .06 }); fire(800, 790, .8, T); LINE.forEach((x, i) => jumper(i, x, 790, 168, T, { high: 62, phase: i % 2 * .5, lean: .16 })); flicks(t, 800, 620, 70); flicks(T - B(17), 800, 620, 40, 7);
+  function isIt(T) { // "Is it mammoth?": there they stand, side by side
+    const t = T - B(32); camera(800, 440, lerp(1.2, 1.06, easeOut(t / .25))); shake(t, 18); cave(); glow(800, 420, 800, .4); at(520, 290, () => sketch(T + 10, 0, 0, 1.35), { turn: sin(T * 16) * .03 }); shadow(1130, 745, 270, .5); real(1130, 750 - hop(T) * 26, 660, { turn: sin(beat(T) * PI) * .04 });
+    face(0, "", 800, 690 - hop(T) * 70, 200, { turn: sin(T * 18) * .1 }); [1, 2, 3, 4, 5, 6, 7].forEach((i, n) => { const x = [110, 270, 430, 590, 1010, 1240, 1450][n]; face(i, "shock", x, 815 - hop(T, n * .3) * 16, 150, { turn: (n < 4 ? .16 : -.1) }); });
   }
-  function paints(T) { // "Got a wall. Big brown lump with legs, that's all": painted as it is sung, standing on somebody's head
-    const t = T - B(20), u = ease(t / .9); camera(lerp(800, 1000, u), lerp(450, 420, u), lerp(1.03, 1.13, u)); cave(); const tip = sketch(T, ...DRAWN), done = T - 12.66, [bx, by] = tip || (done > 0 ? [DRAWN[0] + 78, DRAWN[1] + 146] : [lerp(640, DRAWN[0] - 168, u), lerp(500, DRAWN[1] + 45, u)]), sx = bx - 118, sy = by + 74, wob = sin(T * 11) * .1;
-    dancer(560, 690, 270, BLUE, T, 0, { glowing: 1 }); dancer(1400, 690, 270, OCHRE, T, 1, { glowing: 1 }); dancer(700, 700, 250, WHITE, T, 3, { glowing: 1, phase: 1 }); stick(sx + 8, 760, max(120, (760 - sy - 48) / .985), RED, { arms: [2.7 + wob, 2.7 - wob], legs: [.3 + wob, .3 - wob], glowing: 1 });
-    if (done < .1) at(bx, by, () => { X.strokeStyle = "#7b4a22"; X.lineWidth = 11; X.lineCap = "round"; X.beginPath(); X.moveTo(-74, 46); X.lineTo(-14, 9); X.stroke(); X.fillStyle = "#6b3216"; X.beginPath(); X.ellipse(-4, 2, 20, 11, -.55, 0, 7); X.fill(); });
-    chip(1, sx, sy, 138, { turn: done > 0 ? sin(T * 16) * .2 : -.15 + sin(T * 9) * .1 }); [[0, 480], [2, 830], [3, 1270], [4, 1450]].forEach(([i, x], n) => jumper(i, x, 745, 150, T, { high: 44, phase: n % 2 * .5 }));
+  function ride(T) { // so up they get
+    const t = T - B(50), lift = hop(T) * 44; camera(800, 450, 1.03 + hit(T) * .03); shake((beat(T) % 1) * BEAT, 9); cave(); beams(T, .34); glow(800, 460, 800, .5); for (const i of [0, 1, 2, 3]) dancer([170, 340, 1290, 1450][i], 745, 260, colorOf(i), T, i, { glowing: 1, phase: i % 2 }); shadow(790, 815, 400 - lift, .55);
+    at(790, 830 - lift, () => { real(0, 0, 740, { sx: 1 + (1 - hop(T)) * .03, sy: 1 - (1 - hop(T)) * .04 }); [[4, -60, -545], [5, -205, -510], [0, 125, -560], [1, -15, -440], [2, -145, -410], [3, -265, -345]].forEach(([i, x, y], n) => face(i, "", x, y - hop(T, .4 + n * .17) * 50, 165, { turn: sin((beat(T) + n) * PI) * .15 })); }, { turn: sin(beat(T) * PI) * .05 });
+    [[6, 240], [7, 1400]].forEach(([i, x], n) => jumper(i, x, 800, 165, T, { high: 70, phase: n * .5 })); flicks(t, 800, 700, 60);
   }
-  function chase(T) { // the guitar break: a run right along the wall
-    const t = T - B(28), off = 2400 + t * 1500; X.translate(800, 450); X.rotate(-.025); X.scale(1.2, 1.2); X.translate(-880, -545); rock(off); ridge(off * .35, 800, 330, "rgba(196,92,40,.5)", 620, 3); ridge(off, 800, 0, BLACK, 300, 14); for (let i = 0; i < 9; i++) { const x = ((i * 331 - off * 1.0) % 2979 + 2979) % 2979 - 300; X.strokeStyle = BLACK; X.lineWidth = 8; X.beginPath(); for (let k = -2; k < 3; k++) { X.moveTo(x, 800); X.lineTo(x + k * 12, 768 + abs(k) * 6); } X.stroke(); }
-    const go = t * 70; bird(500 + go, 170, 1.1, BLACK, T); bird(640 + go, 120, .8, BLACK, T, 2); bird(760 + go, 200, .9, BLACK, T, 4); sun(1130 - t * 60, 270, 105, T); mammoth(330 + go, 800 - hop(T) * 40, 520, { turn: -.05 + sin(beat(T) * PI) * .06 }); [[0, 690], [6, 890], [7, 1090]].forEach(([i, x], n) => paint(i, x + go, 690 - hop(T, n * .33) * 95, 190, { turn: .2 + sin((beat(T) + n * .33) * PI) * .18 })); runner(1270 + go, 800, 260, BLUE, T, { phase: 1 }); runner(1440 + go, 800, 260, OCHRE, T, { phase: 3 }); deer(1640 + go, 800, 220, BLACK, T);
-    X.strokeStyle = "rgba(255,240,210,.6)"; X.lineWidth = 5; for (let i = 0; i < 12; i++) { const x = 1700 - ((T * 2600 + noise(i) * 2200) % 2200); X.beginPath(); X.moveTo(x, 80 + i * 66); X.lineTo(x + 170, 80 + i * 66); X.stroke(); }
-  }
-  function isIt(T) { // "Is it mammoth?": it gets a trunk, and gets up
-    const b = beat(T), up = clamp((T - 15.45) * 4); camera(960, 330, 1.2 + (T - B(32)) * .06); shake(T - 15.45, 12); cave(); const k = 1.25 + up * hit(T) * .12; at(960, 300, () => sketch(T, 0, 0, k), { turn: up * sin(T * 16) * .07 }); [[RED, 620], [BLUE, 1290]].forEach(([c, x], i) => stick(x, 660 - up * abs(sin(T * 9)) * 50, 250, c, { arms: up ? [2.8, 2.8] : [i ? 1.7 : .3, i ? .3 : 1.7], look: i ? -.2 : .2, legs: [.3, .3], glowing: 1 })); jumper(1, 770, 640, 150, T, { high: 30 }); jumper(2, 1150, 640, 150, T, { high: 30, phase: .5 }); if (up) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = 260 + up * 40; X.strokeStyle = WHITE; X.lineWidth = 9; X.lineCap = "round"; X.beginPath(); X.moveTo(960 + cos(a) * r, 310 + sin(a) * r * .75); X.lineTo(960 + cos(a) * (r + 40), 310 + sin(a) * (r + 40) * .75); X.stroke(); }
-  }
-  function orPaul(T) { // "Is it Paul?": the light finds one stick person, who is not
-    const t = T - B(34), no = sin(t * 19) * clamp((t - .25) * 6); rock(300, .5); const g = X.createLinearGradient(0, 0, 0, 820); g.addColorStop(0, "rgba(255,236,180,.75)"); g.addColorStop(1, "rgba(255,226,160,.15)"); X.fillStyle = g; X.beginPath(); X.moveTo(750, -10); X.lineTo(850, -10); X.lineTo(1150, 900); X.lineTo(450, 900); X.fill();
-    stick(800, 850, 640 * (.9 + spring(t / .18) * .1), WHITE, { arms: t > .3 ? [1.9 + no * .1, 1.9 - no * .1] : [.3, .3], legs: [.2, .2], look: no * .38, bend: .2 }); X.fillStyle = "#9fdcff"; for (const s of [-1, 1]) { const u = (t * 1.6 + (s > 0 ? .4 : 0)) % 1; X.globalAlpha = 1 - u; X.beginPath(); X.ellipse(800 + s * (110 + u * 60), 230 + u * u * 130, 10, 15, -s * .4, 0, 7); X.fill(); } X.globalAlpha = 1;
-    [[4, 170], [5, 400], [6, 1200], [7, 1430]].forEach(([i, x], n) => chip(i, x, 790 - hop(T, n * .5) * 16, 240, { turn: (x < 800 ? .16 : -.16) + sin(T * 6 + n) * .03 }));
-  }
-  const SPOTS = [[260, 280], [1010, 640], [620, 280], [1370, 280], [260, 640], [990, 280], [620, 640], [1370, 640]];
-  function splats(T) { // "Before words!": and in they go, SPLAT, one after another
-    const t = T - B(37), lands = (i) => .2 + i * BEAT * .5; let j = 0; for (let i = 0; i < 8; i++) { const a = t - lands(i); if (a > 0 && a < .2) j = (1 - a / .2) * 13; } X.translate(sin(T * 95) * j, cos(T * 80) * j); X.translate(800, 450); X.scale(1.03 + hit(T) * .015, 1.03 + hit(T) * .015); X.translate(-800, -450); rock(1660); SPOTS.forEach(([x, y], i) => { const a = t - lands(i); if (a > 0) { splat(x, y, 165, [OCHRE, WHITE, OCHRE, BLUE, RED, WHITE, OCHRE, OCHRE][i], a, i * 9); paint(i, x, y - hop(T, i * .5) * 18, 225 * (1 + exp(-a * 14) * .25), { turn: sin((beat(T) + i) * PI) * .1 }); } });
-    SPOTS.forEach(([x, y], i) => { const u = (t - lands(i) + .34) / .34; if (u > 0 && u <= 1) { const e = u * u * .4 + u * .6; chip(i, lerp(x < 800 ? 300 : 1300, x, e), lerp(1150, y, e) - sin(u * PI) * 160, lerp(620, 230, e), { turn: (1 - u) * (i % 2 ? 5 : -5) }); } }); SPOTS.forEach(([x, y], i) => flicks(t - lands(i), x, y, 9, i * 4, .6));
-  }
-  function wheel(T) { // round and round the painted sun
-    const t = T - B(41), n = floor(beat(T)), r = t * 1.1; rock(900); tint(["#ffb070", "#ffd9a0", "#e58a66", "#ffe6b8"][((n % 4) + 4) % 4], .85); at(800, 450, () => { const k = lerp(1.35, .98, easeOut(t / 1.2)) + hit(T) * .03; X.scale(k, k); sun(0, 0, 150, T, RED);
-      for (let i = 0; i < 24; i++) at(0, 0, () => dancer(0, -585, 170, [RED, WHITE, BLUE, BLACK][i % 4], T, floor(i / 4), { phase: i % 2 }), { turn: -r * .7 + i / 24 * TAU }); for (let i = 0; i < 14; i++) { const a = r * 1.2 + i / 14 * TAU; X.fillStyle = OCHRE; X.beginPath(); X.arc(cos(a) * 520, sin(a) * 520, 17, 0, 7); X.fill(); }
-      for (let i = 0; i < 8; i++) at(0, 0, () => paint(i, 0, -345 - hop(T, i * .5) * 34, 200, { turn: sin((beat(T) + i) * PI) * .16 }), { turn: r + i / 8 * TAU }); });
-  }
-  function ride(T) { // "Draw it on the wall!": everybody rides, and the world is painted as they go
-    const t = T - B(45), near = T >= B(49), off = 5200 + t * 760; X.save(); if (near) { X.translate(800, 450); X.scale(1.22, 1.22); X.translate(-810, -495); } rock(off); sun(1330 - t * 40, 200, 120, T); volcano(420 - t * 70 + (near ? 330 : 0), 640, 1.05, T); ridge(off * .4, 815, 250, "rgba(163,32,15,.26)", 520, 3); ridge(off, 815, 0, BLACK, 300, 16); for (let i = 0; i < 8; i++) { const x = 1420 - (T - B(45 + i)) * 760, a = T - B(45 + i); if (a > 0) hand(x, 250 + (i % 2) * 90, 1.15 * (1 + .6 * exp(-a * 16)), [RED, BLUE, WHITE, BLACK][i % 4], (noise(i) - .5) * .8); }
-    [0, 1, 2].forEach((i) => bird(760 + i * 130 + t * 30, 120 + (i % 2) * 60, 1, BLACK, T, i * 2)); const lift = hop(T) * 34, rock2 = sin(beat(T) * PI) * .05; at(790, 815 - lift, () => { mammoth(0, 0, 590); [[0, -150, -395], [1, -25, -430], [2, 95, -480]].forEach(([i, x, y], n) => paint(i, x, y - hop(T, .5 + n * .2) * 40, 175, { turn: sin((beat(T) + n) * PI) * .15 })); }, { turn: rock2 });
-    deer(1330, 815, 250, OCHRE, T); paint(5, 1310, 590 - hop(T, .3) * 40, 170, { turn: .1 + sin(beat(T) * PI) * .1 }); deer(250, 815, 230, BLACK, T, 2); paint(4, 235, 605 - hop(T, .6) * 40, 165, { turn: .1 - sin(beat(T) * PI) * .1 }); runner(1530, 815, 200, RED, T); runner(60, 815, 200, BLUE, T, { phase: 2 }); X.restore();
-  }
-  function shouts(T) { // "Ooga! Ooga!": right up close
-    const n = clamp(floor(beat(T) - 53), 0, 2), t = T - B(53 + n), pop = .86 + spring(t / .14) * .16; rock(n * 800 + 200); tint(["#ff9a6a", "#ffd9a0", "#ffb070"][n], .85); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + n; X.fillStyle = [WHITE, OCHRE, WHITE][n]; X.globalAlpha = .55; X.beginPath(); X.moveTo(800 + cos(a - .05) * 1100, 450 + sin(a - .05) * 1100); X.lineTo(800 + cos(a + .05) * 1100, 450 + sin(a + .05) * 1100); X.lineTo(800 + cos(a) * 430, 450 + sin(a) * 430); X.fill(); } X.globalAlpha = 1; at(800, 480, () => { if (n === 1) mammoth(-60, 480, 1250, { turn: sin(T * 24) * .02 }); else paint(n ? 3 : 6, 0, 30, 560, { turn: (n ? 1 : -1) * (.1 + sin(T * 26) * .03) }); }, { sx: pop, sy: pop });
+  function shouts(T) { // "Ooga! Ooga!": right up close, and into the wall
+    const n = clamp(floor(beat(T) - 53), 0, 2), t = T - B(53 + n), pop = .86 + spring(t / .14) * .16; rock(n * 800 + 200); tint(["#ff9a6a", "#ffd9a0", "#ffb070"][n], .85); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + n; X.fillStyle = [WHITE, OCHRE, WHITE][n]; X.globalAlpha = .55; X.beginPath(); X.moveTo(800 + cos(a - .05) * 1100, 450 + sin(a - .05) * 1100); X.lineTo(800 + cos(a + .05) * 1100, 450 + sin(a + .05) * 1100); X.lineTo(800 + cos(a) * 430, 450 + sin(a) * 430); X.fill(); } X.globalAlpha = 1; at(800, 480, () => { if (n === 1) mammoth(-60, 480, 1250, { turn: sin(T * 24) * .02 }); else paint(n ? 3 : 0, 0, 30, 560, { turn: (n ? 1 : -1) * (.1 + sin(T * 26) * .03) }); }, { sx: pop, sy: pop });
   }
   const RING = [[175, 250], [300, 480], [130, 700], [390, 740], [1210, 740], [1300, 480], [1470, 700], [1430, 250]];
   function hush(T) { // not a sound. Everybody looks up, and the shadow gets bigger
@@ -239,11 +203,11 @@ export function offTheWall(X, stars, wins = null) {
     if (t < .12) { X.fillStyle = `rgba(255,236,190,${.8 * (1 - t / .12)})`; X.fillRect(-60, -60, W + 120, H + 120); } flicks(t, 800, 560, 90, 3, 1.2);
   }
 
-  const SCENES = wins ? [[0, sitter], [B(20), portrait], [B(37), proper], [B(41), alive], [B(45), leans], [B(49), gallery], [B(53), closer], [B(56), lifted], [B(60), crowned]] : [[0, first], [B(8), mirror], [B(15), leap], [B(20), paints], [B(28), chase], [B(32), isIt], [B(34), orPaul], [B(37), splats], [B(41), wheel], [B(45), ride], [B(53), shouts], [B(56), hush], [B(60), crash]];
+  const SCENES = wins ? [[0, sitter], [B(20), portrait], [B(37), proper], [B(41), alive], [B(45), leans], [B(49), gallery], [B(53), closer], [B(56), lifted], [B(60), crowned]] : [[0, artist], [1.75, guessing], [B(32), isIt], [B(50), ride], [B(53), shouts], [B(56), hush], [B(60), crash]];
   const len = wins ? WIN_LEN : LEN;
-  return (now) => { const T = wins ? songAt(now) : now;
+  return (now) => { const T = wins ? songAt(now) : introAt(now);
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; X.fillStyle = "#1f0e05"; X.fillRect(0, 0, W, H);
     const [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.save(); scene(T); X.restore(); X.globalAlpha = 1;
-    const fade = (now - len + .45) / .4; if (fade > 0) { X.fillStyle = `rgba(31,14,5,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
+    const fade = (now - len + .45) / .4; if (fade > 0) { X.fillStyle = `rgba(${wins ? "31,14,5" : "16,66,48"},${clamp(fade)})`; X.fillRect(0, 0, W, H); }
   };
 }
