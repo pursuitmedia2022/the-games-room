@@ -20,6 +20,7 @@ const TRACKS = {
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   splashcut: N("splashcut", 30, .26), // Splash! cut to 30 seconds for the intro film (lib/spfilm.js)
+  paintthetown: N("paintthetown", 25.5, .26), // the end of Splash! with effects, for the winner's film (lib/spwinfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), bschorus: N("bschorus", 21.49435, .26), broadside: N("battlestations", 52.78485, .13),
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
@@ -53,7 +54,7 @@ const TRACKS = {
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   cheapesttour: N("cheapesttour", 46.29998, .26), overthesidesong: N("overtheside", 22.34302, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share
-  goldiesgone: N("goldiesgone", 47.59998, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26),
+  goldiesgone: N("goldiesgone", 47.59998, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26), lastmillion: N("tickingvault", 23.478, .13), // "Ticking Vault" (his pick, 2026-12-26) loops under the game
   // LAST CARD! (Kevin 2026-12-25 picked "The Last Cape"): the intro film and the winner's film, both cut to Brand New Cape
   lastcape: N("lastcape", 50.7, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
