@@ -107,3 +107,20 @@
 @keyframes tlg-lit { 0%, 20%, 100% { opacity: 0 } 10% { opacity: .55 } }
 .curtain .show span.curtain-logo { width: min(560px, 70vw); filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
 html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
+
+/* Odd One Out: everything rides a light breeze and clouds float through (balloonsLogo in js/lib/logofx.js) */
+.oob-sky { position: absolute; inset: -4% -6%; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+.oob-cloud { position: absolute; left: 0; width: 100%; animation: oob-cloud 30s linear infinite; }
+.pcard .mid .lgx .oob-cloud img, .lgx-lobby .lgx .oob-cloud img { position: relative; inset: auto; width: var(--w); height: auto; max-width: none; transform: translateX(-100%); }
+@keyframes oob-cloud { from { transform: translateX(150%) } to { transform: translateX(0) } }
+.oob-odd, .oob-one, .oob-out { animation: oob-bob 5s ease-in-out infinite alternate; }
+.oob-one { animation-delay: -1.7s; }
+.oob-out { animation-delay: -3.4s; }
+@keyframes oob-bob { from { transform: translate(-.35%, 1%) rotate(-.5deg) } to { transform: translate(.35%, -1%) rotate(.5deg) } }
+.oob-odd { transform-origin: 37% 18%; }
+.oob-one { transform-origin: 37% 48%; }
+.oob-out { transform-origin: 35% 77%; }
+.oob-balloon { transform-origin: 73% 30%; animation: oob-rise 3.6s ease-in-out infinite alternate, oob-sway 5.3s ease-in-out infinite alternate; }
+@keyframes oob-rise { from { translate: 0 1.4% } to { translate: 0 -1.8% } }
+@keyframes oob-sway { from { rotate: -2.2deg } to { rotate: 2.2deg } }

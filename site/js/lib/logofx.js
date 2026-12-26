@@ -21,8 +21,23 @@ function pulseLogo() {
 }
 const PULSE = "/brand/games/timeline.webp";
 
+/**
+ * Odd One Out (Kevin 2026-12-26: "Just have it all lightly move and the clouds float through"): the words and
+ * the balloon bob on the breeze while clouds cross behind and in front. Pieces: tools/odd-one-out/logo/pieces.py.
+ */
+const BALLOONS = "/brand/games/odd-one-out.webp";
+// [picture, width % of the logo, top %, seconds to cross, how far through it starts, strength]
+const CLOUDS = [["a", 46, 4, 30, 0.3, 0.75], ["c", 42, 57, 38, 0.72, 0.65], ["c", 34, 33, 34, 0.02, 0.6]];
+const CLOUDS_FRONT = [["a", 32, 81, 26, 0.5, 0.85]];
+function balloonsLogo() {
+  const sky = (list) => `<span class="oob-sky">${list.map(([c, w, y, secs, from, o]) => `<span class="oob-cloud" style="top:${y}%;--w:${w}%;opacity:${o};animation-duration:${secs}s;animation-delay:${-secs * from}s"><img src="/brand/overboard/cloud-${c}.webp" alt=""></span>`).join("")}</span>`;
+  const piece = (p) => `<span class="lgx-l oob-${p}"><img src="/brand/games/fx/odd-one-out-${p}.webp" alt=""></span>`;
+  return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
+}
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
+  if (src === BALLOONS) return balloonsLogo();
   if (src === PULSE) return pulseLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
@@ -57,7 +72,7 @@ function partsLogo(d, id) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = m && LOGOFX[m[1]];
+  const d = src === BALLOONS ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;

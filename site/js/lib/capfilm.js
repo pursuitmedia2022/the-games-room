@@ -8,27 +8,28 @@ import { TURNS } from "../data/capfilmart.js";
 import { TYCOON, TYCOONS } from "../data/capcast.js";
 
 const W = 1600, H = 900, S = 9.6, BEAT = 0.4, END = S + 35.1, LEN = 57.6; // S: when the song starts, as in capitalismfilm.py
-const SIGN = "Mr Dafoe", FACE = "Federo", DIR = "/brand/capitalism/film/", PICS = {}; let loading = null;
-const pic = (n) => new Promise((done) => { const i = new Image(), path = n.startsWith("/"); i.onload = () => { PICS[path ? n.split("/").pop().split(".")[0] : n] = i; done(true); }; i.onerror = () => done(false); i.src = path ? n : `${DIR}${n}.webp`; });
+export const SIGN = "Mr Dafoe", FACE = "Federo", DIR = "/brand/capitalism/film/", PICS = {}; let loading = null;
+export const pic = (n) => new Promise((done) => { const i = new Image(), path = n.startsWith("/"); i.onload = () => { PICS[path ? n.split("/").pop().split(".")[0] : n] = i; done(true); }; i.onerror = () => done(false); i.src = path ? n : `${DIR}${n}.webp`; });
 const FILES = ["gate", "street", "stairs", "terrace", "pool", "bay", "lawn", "tower", "bottle", "throne", "derrick", "cash", "train", "diamond", "scraper", "brolly", "case", "wings", "die", ...Object.keys(TURNS), "/brand/capitalism/gem/skid.webp", "/brand/hubs/games/capitalism.webp"];
-const load = () => (loading ||= Promise.all([...FILES.map(pic), ...[`400 80px "${SIGN}"`, `400 60px "${FACE}"`, '800 40px "Open Sans"'].map((f) => Promise.resolve(document.fonts?.load(f)).catch(() => null))])
-  .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
+/** Fetch pictures, and the fonts the films write with. */
+export const fetchAll = async (files) => { const l = await Promise.all([...files.map((n) => (PICS[n.startsWith("/") ? n.split("/").pop().split(".")[0] : n] ? true : pic(n))), ...[`400 80px "${SIGN}"`, `400 60px "${FACE}"`, '800 40px "Open Sans"'].map((f) => Promise.resolve(document.fonts?.load(f)).catch(() => null))]); return l.slice(0, files.length).every(Boolean); };
+const load = () => (loading ||= fetchAll(FILES).then((ok) => { if (!ok) loading = null; return ok; }));
 
 export const TOWN_FILM = { label: "The Capitalism intro film", song: "greedwichfilm", length: LEN, video: DIR + "intro.mp4", busy: S + 29.6, load,
   make: async (ctx, players) => intro(ctx, await castOf(players), Math.max(1, Math.min(8, players.length))) };
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
-const easeIn = (t) => clamp(t) ** 3;
-const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
-const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
-const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
+export const easeIn = (t) => clamp(t) ** 3;
+export const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+export const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
+export const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
 const { sin, cos, abs, PI, exp, min, max, floor } = Math;
 const GOLD = "#ffd76a", CREAM = "#fff6e2", EIGHT = TYCOONS.map((t) => t.id);
 
-export function intro(X, stars, many = 1) {
-  const all = [...Array(many).keys()], other = many > 1 ? 1 : 0;
+/** Everything the two Capitalism films draw with, on X. stars: castOf(the players), for chip(). S: when the song starts, so the steps are on its beat. */
+export function kit(X, stars, S) {
   /* ---------- what it draws with ---------- */
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   const flat = (fn) => { const q = X.canvas.width / W; X.save(); X.setTransform(q, 0, 0, q, 0, 0); fn(); X.restore(); };
@@ -52,7 +53,7 @@ export function intro(X, stars, many = 1) {
   const say = (text, x, y, size, T, from, to = 1e9, { turn = 0, sing = false, fill = CREAM } = {}) => { const t = T - from; if (t < 0 || T > to) return; const k = lerp(0.6, 1, spring(t / 0.22));
     flat(() => { X.globalAlpha = clamp(t / 0.06) * clamp((to - T) / 0.1); X.translate(x, y); X.rotate(turn - (sing ? 0.04 : 0)); X.scale(k, k); X.font = `400 ${size}px "${sing ? SIGN : FACE}", serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,4,14,.45)"; X.lineWidth = size * 0.26; X.strokeText(text, 0, 6); X.strokeStyle = "#3b0714"; X.lineWidth = size * 0.16; X.strokeText(text, 0, 1); X.fillStyle = sing ? gold(-size * 0.45, size * 0.45) : fill; X.fillText(text, 0, 0); }); };
   /** Who this is, on a black glass plate with a gold edge. */
-  const plate = (id, T, from, to = 1e9, right = false) => { const t = T - from; if (t < 0 || T > to) return; const name = TYCOON[id].name; flat(() => { X.font = `400 54px "${FACE}", sans-serif`; const w = X.measureText(name).width + 84, k = easeOut(t / 0.3), x = right ? lerp(W + 20, W - 56 - w, k) : lerp(-w - 20, 56, k); X.fillStyle = "rgba(30,4,12,.4)"; X.beginPath(); X.roundRect(x + 3, 770, w, 88, 16); X.fill(); X.fillStyle = "#0d0b12"; X.beginPath(); X.roundRect(x, 762, w, 88, 16); X.fill(); X.lineWidth = 5; X.strokeStyle = gold(762, 850); X.stroke(); X.fillStyle = gold(780, 832); X.textAlign = "left"; X.textBaseline = "middle"; X.fillText(name, x + 42, 809); }); };
+  const plate = (id, T, from, to = 1e9, right = false) => { const t = T - from; if (t < 0 || T > to) return; const name = TYCOON[id]?.name ?? id; flat(() => { X.font = `400 54px "${FACE}", sans-serif`; const w = X.measureText(name).width + 84, k = easeOut(t / 0.3), x = right ? lerp(W + 20, W - 56 - w, k) : lerp(-w - 20, 56, k); X.fillStyle = "rgba(30,4,12,.4)"; X.beginPath(); X.roundRect(x + 3, 770, w, 88, 16); X.fill(); X.fillStyle = "#0d0b12"; X.beginPath(); X.roundRect(x, 762, w, 88, 16); X.fill(); X.lineWidth = 5; X.strokeStyle = gold(762, 850); X.stroke(); X.fillStyle = gold(780, 832); X.textAlign = "left"; X.textBaseline = "middle"; X.fillText(name, x + 42, 809); }); };
   const twinkle = (x, y, r, a = 1, c = "#fffbe0") => { if (a <= 0) return; X.save(); X.globalAlpha *= a; X.fillStyle = c; X.beginPath(); for (let i = 0; i < 8; i++) { const q = i * PI / 4, k = i % 2 ? r * 0.16 : r; X.lineTo(x + cos(q) * k, y + sin(q) * k); } X.fill(); X.restore(); };
   const note = (x, y, w, turn, flip) => at(x, y, () => { X.fillStyle = "#2f7d4b"; X.fillRect(-w / 2, -w * 0.23, w, w * 0.46); X.strokeStyle = "#d9f0c8"; X.lineWidth = w * 0.03; X.strokeRect(-w * 0.45, -w * 0.18, w * 0.9, w * 0.36); X.fillStyle = "#d9f0c8"; X.beginPath(); X.arc(0, 0, w * 0.12, 0, 7); X.fill(); }, { turn, sy: flip });
   /** Money in the air. t: seconds of falling. */
@@ -73,6 +74,15 @@ export function intro(X, stars, many = 1) {
   /** A row of dancers from left to right. up(i): how far they are off the floor before the music starts. */
   const row = (T, names, x, y, gap, d, { late = 0.12, how = () => ({}) } = {}) => names.forEach((n, i) => { const s = step(T, abs(i - (names.length - 1) / 2) * late), o = how(i) || {}; if (o.off) return; const px = x + (i - (names.length - 1) / 2) * gap + (o.x || 0), up = s.y * d * 0.2 + (o.up || 0); shadow(px, y + d * 0.62, d * 0.42); who(n, px, y - up, d, { f: o.f ?? s.f, turn: o.turn ?? s.turn, floor: 0.62, up }); });
   const line = (n, k) => Array(k).fill(n);
+  /** The boulevard after sunset, painted once. */
+  let dusk = null; const evening = () => { if (!dusk) { dusk = document.createElement("canvas"); dusk.width = W; dusk.height = H; const g = dusk.getContext("2d"); back("street", g); g.globalCompositeOperation = "multiply"; const k = g.createLinearGradient(0, 0, 0, H); k.addColorStop(0, "#2c3388"); k.addColorStop(0.45, "#8c5fb0"); k.addColorStop(1, "#b98ac8"); g.fillStyle = k; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter"; for (const [x, y, r] of [[90, 380, 190], [240, 400, 130], [340, 440, 90], [1520, 380, 190], [1350, 410, 130], [1250, 440, 90], [800, 470, 200]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(255,190,90,.55)"); q.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); } } X.drawImage(dusk, 0, 0); };
+  const show = (T, t) => { const C = ["255,120,170", "255,214,106", "127,227,234", "255,255,255", "255,80,90"]; for (let i = 0; i < 9; i++) { const u = t - i * 0.42; firework(180 + noise(i * 3 + 1) * 1240, 90 + noise(i * 7 + 2) * 180, u, C[i % 5], 170 + noise(i) * 110); } };
+  return { at, flat, camera, shake, veil, back, shadow, put, chip, who, spots, glow, rays, gold, say, plate, twinkle, note, cashfall, confetti, spray, bubbly, firework, beat, hop, sway, step, row, line, evening, show };
+}
+
+export function intro(X, stars, many = 1) {
+  const all = [...Array(many).keys()], other = many > 1 ? 1 : 0;
+  const { at, flat, camera, shake, veil, back, shadow, put, chip, who, spots, glow, rays, gold, say, plate, twinkle, note, cashfall, confetti, spray, bubbly, firework, beat, hop, sway, step, row, line, evening, show } = kit(X, stars, S);
 
   /* ---------- outside: a very expensive hello ---------- */
   const road = (z, x, y) => { camera(x, y, z); back("gate"); };
@@ -143,9 +153,6 @@ export function intro(X, stars, many = 1) {
     who("rhett", 800, top - 30 - hop(T, 12), 165, { turn: sway(T, 0.12) }); all.forEach((i) => { const s = i % 2 ? 1 : -1; chip(i, 800 + s * (112 + (i >> 1) * 16), 640 + (i >> 1) * 78 + sin(T * 12 + i) * 6, 96, { turn: s * 0.25 + sin(T * 14 + i) * 0.1 }); });
     const price = `$${Math.round(600 * 10 ** (min(t, 2.9) * 1.55)).toLocaleString("en-US")}`; X.fillStyle = "#0d0b12"; X.beginPath(); X.roundRect(70, 330, 440, 210, 20); X.fill(); X.lineWidth = 6; X.strokeStyle = gold(330, 540); X.stroke(); X.textAlign = "center"; X.textBaseline = "middle"; X.fillStyle = CREAM; X.font = `400 52px "${FACE}"`; X.fillText("Rent", 290, 385); X.fillStyle = gold(420, 510); X.font = '800 60px "Open Sans"'; X.fillText(price, 290, 468);
     say("Raise the rent high!", 800, 110, 130, T, S + 25.6, S + 27.15, { sing: true }); say("Too high!", 800, 100, 150, T, S + 27.2, 1e9, { sing: true }); plate("rhett", T, S + 25.7, S + 28.2); }
-  /** The boulevard after sunset, painted once. */
-  let dusk = null; const evening = () => { if (!dusk) { dusk = document.createElement("canvas"); dusk.width = W; dusk.height = H; const g = dusk.getContext("2d"); back("street", g); g.globalCompositeOperation = "multiply"; const k = g.createLinearGradient(0, 0, 0, H); k.addColorStop(0, "#2c3388"); k.addColorStop(0.45, "#8c5fb0"); k.addColorStop(1, "#b98ac8"); g.fillStyle = k; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter"; for (const [x, y, r] of [[90, 380, 190], [240, 400, 130], [340, 440, 90], [1520, 380, 190], [1350, 410, 130], [1250, 440, 90], [800, 470, 200]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(255,190,90,.55)"); q.addColorStop(1, "rgba(255,190,90,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); } } X.drawImage(dusk, 0, 0); };
-  const show = (T, t) => { const C = ["255,120,170", "255,214,106", "127,227,234", "255,255,255", "255,80,90"]; for (let i = 0; i < 9; i++) { const u = t - i * 0.42; firework(180 + noise(i * 3 + 1) * 1240, 90 + noise(i * 7 + 2) * 180, u, C[i % 5], 170 + noise(i) * 110); } };
   function finale(T) { // "Welcome to Greedwich..."
     const t = T - S - 28.5; camera(800, 470, lerp(1.2, 1.02, easeOut(t / 0.6)) + hop(T, 0.012)); shake(t - 0.3, 20); evening(); show(T, t); row(T, line("butler", 11), 800, 492, 82, 54); put("tower", 800, 660, 400, { foot: true }); glow(800, 480, 300, "255,220,130", 0.3); row(T, ["hoofer", "showgirl", "hoofer", "showgirl", "showgirl", "hoofer", "showgirl", "hoofer"], 800, 590, 175, 84, { how: (i) => ({ x: i < 4 ? -110 : 110 }) }); row(T, EIGHT, 800, 745, 146, 116); bubbly(60, 925, 165, 0.26, t - 0.3); bubbly(1540, 925, 165, -0.26, t - 0.3); say("Welcome to Greedwich!", 800, 130, 146, T, S + 28.7, 1e9, { sing: true }); }
   function money(T) { // "...now kiss your money goodbye!"

@@ -20,6 +20,7 @@ const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazet
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { playFilm } from "../../lib/film.js";
 import { TOWN_FILM } from "../../lib/capfilm.js";
+import { winFilm } from "../../lib/capwinfilm.js";
 import {
   SPACES, N, JAIL, DISTRICTS, inDistrict, BIGS, rents, floorCost, BIG_RENT, money, SCANDALS, TIPS, TIP_DECK,
   START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
@@ -1198,6 +1199,8 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   await wait(1200);
+  /** The gold statue goes up for whoever is first in line (Kevin 2026-12-26: "We also need a video for the winner!"). */
+  const statueFor = (line) => winFilm({ ty: line[0].ty, name: line[0].name }, line.slice(1).map((p) => p.ty));
   while (life.alive && alive().length > 1 && alive().some((p) => !p.cpu) && S.lap <= S.laps) {
     const p = players[S.turn % players.length];
     store.save(S);
@@ -1207,6 +1210,7 @@ export default async function play(root, game) {
     S.turn++;
     if (S.turn % players.length === 0) {
       S.lap++;
+      if (S.lap >= S.laps) statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out))).load(); // its pictures, ready for the end
       // every 4 laps the banker has a word with the poorest (or richest) player
       if (S.lap > 1 && S.lap % 4 === 1 && S.lap <= S.laps && alive().length > 1) {
         const rk = alive().sort((a, b) => worth(a) - worth(b)), low = Math.floor(S.lap / 4) % 2 === 1, q = low ? rk[0] : rk[rk.length - 1];
@@ -1231,6 +1235,8 @@ export default async function play(root, game) {
   phoneWait(`${winner.name} wins Greedwich with ${money(worth(winner))}.`);
   await roastShow("win", winner, { amount: money(worth(winner)) }, `${winner.name} · wins with ${money(worth(winner))}`, 5000);
   if (!life.alive) return;
+  if (party) phoneWait("Eyes on the TV...");
+  await playFilm(statueFor(ranked), players); if (!life.alive) return;
   const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; return hp; });
   music();
   finish(ui.body, game, scored, { lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });
