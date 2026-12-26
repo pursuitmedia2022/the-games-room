@@ -11,7 +11,7 @@ import { lookFelt } from "../lib/looks.js";
 import { godOf, godEl, godsReady, godsSfx as sfx, hydraEl, popEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, LEVELS, sumsFor, hydraBlocks } from "../lib/sums.js";
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, giftsFilm } from "../lib/sgfilm.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 
@@ -27,7 +27,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("olympus");
   const loading = godsReady(), ui = shell(root, game), film = !filmShown;
-  if (film) BORED_FILM.load(); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
+  if (film) warm(BORED_FILM); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
   await intro(ui.body, game, {
     rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers make your column grow.",
       "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 1, 2 or 3 blocks. Get it wrong and you lose two.",
@@ -37,7 +37,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true; if (party.room) phoneWait("Eyes on the TV. The gods are bored!");
     await playFilm(BORED_FILM, gamePlayers()); if (!life.alive) return;
-  } else { musicStop(); BORED_FILM.load(); }
+  } else { musicStop(); warm(BORED_FILM); }
   musicStart("lazyolympus");
   await loading;
   if (!life.alive) return;

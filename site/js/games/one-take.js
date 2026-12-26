@@ -11,7 +11,7 @@ import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { LIVE_FILM } from "../lib/laefilm.js";
 import { boogieFilm } from "../lib/laewin.js";
 import { bank } from "../data/questions.js";
@@ -34,7 +34,7 @@ export default async function play(root, game) {
   lookFelt("onetake"); // the lobby keeps its usual blue (Kevin 2026-12-25: a redesign leaves the lobby alone)
   const loading = art(), ui = shell(root, game);
   const film = !filmShown;
-  if (film) LIVE_FILM.load();
+  if (film) warm(LIVE_FILM);
   // When the intro film is about to play, the start screen has the house band and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "houseband" : "liveateight", "houseband");
   const subject = await intro(ui.body, game, {

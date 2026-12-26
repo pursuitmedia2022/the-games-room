@@ -23,8 +23,8 @@ import { CREW, WHO, spareCrew } from "../../data/ijcrew.js";
 import { sfx } from "../../lib/sfx-insidejob.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
-import { playFilm } from "../../lib/film.js";
-import { danceFilm, danceLoad } from "../../lib/ijwinfilm.js";
+import { playFilm, warm } from "../../lib/film.js";
+import { danceFilm } from "../../lib/ijwinfilm.js";
 import { DINNER_FILM } from "../../lib/ijfilm.js";
 
 // TV buttons are the gold-bar buttons (lib/marquee.js look, class "mq")
@@ -46,7 +46,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("mob");
   const film = !filmShown;
-  if (film) DINNER_FILM.load();
+  if (film) warm(DINNER_FILM);
   themeSong(film ? "insidejob" : "ratfamily", "insidejob"); // the film sings the song, so the start screen keeps it for later
   await intro(ui.body, game, {
     rules: ["Most of you are the Family. A few are Rats, led in secret by the Inside Man, an undercover cop. Your role is on your phone.",
@@ -375,7 +375,7 @@ export default async function play(root, game) {
   const rats = [insideMan, ...players.filter((p) => p.role === "R")], left = rats.filter((p) => p.alive);
   const won = (p) => (winner === "R" ? bad(p) : p.role === "F");
   for (const p of players) if (won(p)) p.score += 500 + (p.alive ? 100 : 0);
-  boss = rh = hot = null; drawTags(); S.clearVotes(); S.hush(); danceLoad(); // the film after this wants its pictures
+  boss = rh = hot = null; drawTags(); S.clearVotes(); S.hush(); warm(danceFilm([], false, "")); // the film after this wants its pictures
   const cue = (k) => { if (k === "hat") sfx("nominate"); if (k === "lift") sfx("familyWin"); if (k === "siren") sfx("ratsWin"); if (k === "flash") sfx("reveal"); };
   if (winner === "F") { if (rats.indexOf(insideMan) === 0 && insideMan.alive) await speak(eventLine("family", vars())); if (life.alive) { S.say("One more dome…"); await S.feast(left, cue); } }
   else { const imrh = E < WIN_E; if (imrh) { S.look(insideMan, "talk"); await S.speak(insideMan, eventLine("imrh", vars())[1], { ms: 4600 }); } if (life.alive) await S.raid(left, eventLine("raid", vars())[1], cue); }

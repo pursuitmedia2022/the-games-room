@@ -36,14 +36,14 @@ async function run(label, mode, step, limit = 300_000) {
   if (label === "solo") { // the film plays once each time the app is opened (the party run opens it again)
     await tv.locator(".sp-film").waitFor({ timeout: 15_000 });
     await snap(tv, "tv-film");
-    await tv.locator(".sp-film .sp-skip").click();
+    await tv.locator(".sp-film .film-skip").click();
     await tv.locator(".sp-film").waitFor({ state: "detached", timeout: 5_000 });
   }
   const t0 = Date.now();
   while (Date.now() - t0 < limit) {
     if (await tv.locator(".result, .cs-btns").count()) break;
     await step(Date.now() - t0);
-    if (await tv.locator(".sp-film .sp-skip").count()) await tv.keyboard.press("Enter");
+    if (await tv.locator(".sp-film .film-skip").count()) await tv.keyboard.press("Enter");
     if (await tv.locator(".film.town .film-skip").count()) { if (!won.has(label)) { won.add(label); await tv.waitForTimeout(700); await snap(tv, `${label}-win-film`); } await tv.keyboard.press("Enter"); } // the winner's film
     const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/i });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});

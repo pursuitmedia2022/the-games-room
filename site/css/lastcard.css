@@ -311,5 +311,5 @@
 @keyframes lcSeatPop { from { transform: rotate(var(--r)) scale(.9); } to { transform: rotate(var(--r)) translateY(4px) scale(1.05); } }
 @keyframes lcGoTag { from { transform: rotate(-8deg) scale(.94); } to { transform: rotate(8deg) scale(1.06); } }
 .lc-cbx.tint { box-shadow: 7px 7px 0 #000; }
-.film.comic { background: radial-gradient(rgba(0,0,0,.11) 26%, transparent 29%) 0 0 / 18px 18px, #ffd21f; } .film.comic > :is(canvas, video) { -webkit-mask: none; mask: none; }
+.film.comic { background: radial-gradient(rgba(0,0,0,.11) 26%, transparent 29%) 0 0 / 18px 18px, #ffd21f; } .film.comic > :is(canvas, video, img) { -webkit-mask: none; mask: none; }
 @media (prefers-reduced-motion: reduce) { .lc-gotag, .lc-seat.on { animation: none; } }

@@ -17,7 +17,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { say, line } from "../../lib/bpcast.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { PARENTS_FILM, blastFilm } from "../../lib/bdfilm.js";
 
 const ROUNDS = 10;
@@ -29,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) PARENTS_FILM.load(); else themeSong("parentsaway", "actnormal"); // sung once on the start screen, unless the film is about to sing it
+  if (film) warm(PARENTS_FILM); else themeSong("parentsaway", "actnormal"); // sung once on the start screen, unless the film is about to sing it
   const loading = partyReady(), opts = drinkLobby({ levels: true, key: "balls-deep" });
   await intro(ui.body, game, { extra: opts,
     rules: ["The parents are away and the good front room is yours. Two teams, six cups each. Play alone and you take on The House.",

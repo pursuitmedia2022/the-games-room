@@ -23,7 +23,7 @@ import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, icon, ringSvg, ivoryDie, wayChip, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, backdrop } from "../lib/reelstage.js";
 import { REEL_FILM } from "../lib/reelfilm.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { giantFilm } from "../lib/reelwinfilm.js";
 import { RESTART_SVG } from "../lib/ui.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
@@ -107,7 +107,7 @@ export default function play(root, game) {
   el.className = "fr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", game.name);
   el.innerHTML = TOKEN_DEFS + '<div id="fr-body"></div>';
   const body = el.querySelector("#fr-body"), back = backdrop();
-  el.prepend(back.el); loadStage(); if (!filmShown) REEL_FILM.load();
+  el.prepend(back.el); loadStage(); if (!filmShown) warm(REEL_FILM);
   let board = null; // the board on screen (lib/reelstage.js)
   root.replaceChildren(el);
   document.documentElement.classList.add("fr-open");
@@ -541,7 +541,7 @@ export default function play(root, game) {
     }
     if (Q.fullReel && !Q.bigDone) {
       Q.bigDone = true;
-      REEL_FILM.load(); // the winner's film wants the same pictures
+      warm(REEL_FILM); // the winner's film wants the same pictures
       big("director", line("director", "full", { name: G.players[G.turn].name }), { eye: "FULL REEL" }).then(() => { if (UI.alive && UI.q === Q) next(); });
       return;
     }

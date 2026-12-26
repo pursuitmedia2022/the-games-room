@@ -17,7 +17,7 @@ import { KINDS, pickEl, rig, artReady, tpSfx } from "../lib/typ.js";
 import { climbTower, field, rain, sue, SLOTS } from "../lib/fest.js";
 import { loop } from "../lib/fx.js";
 import { musicStart, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { PICK_FILM } from "../lib/typfilm.js";
 import { surfFilm } from "../lib/typwin.js";
 
@@ -43,7 +43,7 @@ export default async function play(root, game) {
   const loading = artReady();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) PICK_FILM.load();
+  if (film) warm(PICK_FILM);
   themeSong(film ? "takeyourpick" : "upupup", "takeyourpick"); // the film sings the song, so the start screen before it plays the background tune
   await intro(ui.body, game, {
     rules: ["Five kinds of music, with four guitar picks each. 100 is the easiest and 400 is the hardest.",

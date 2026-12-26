@@ -1,4 +1,4 @@
-// The Hold'em and Craps chip cast (Kevin 2026-12-13, concepts in tools/coming-soon). Same build as the other chip casts: poker chip, dot eyes, no hands, props.
+// The Hold'em and Blackjack chip cast (Kevin 2026-12-13, concepts in tools/coming-soon). Same build as the other chip casts: poker chip, dot eyes, no hands, props.
 const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
 const STY = `<style>.tca{transform-box:fill-box}.tcb{animation:tcb 2.2s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes tcb{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .tcs{animation:tcs 1.6s ease-in-out infinite}@keyframes tcs{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
@@ -41,31 +41,6 @@ export const CAST = {
       ${L("M33 39 Q39 35 45 39", "#0b1f10", 2.4)}${L("M55 39 Q61 35 67 39", "#0b1f10", 2.4)}${eyes("#0b1f10")}
       ${F("M37 60 Q50 74 63 60 Z", "#0b1f10")}${F("M41 61 H59 L58 63.5 H42 Z", "#f7f3ea")}
       <g transform="translate(86 74)"><g class="tca tcb">${L("M0 -18 L0 -6", "#d4b07a", 1.4)}${L("M-7 8 Q-9 -6 0 -7 Q9 -6 7 8", "#c9ccd2", 4.2)}</g></g>`) },
-  // ---------------- Craps ----------------
-  stickman: { game: "craps", name: "The Stickman", role: "Runs the dice. Waistcoat, bow tie, his hooked stick floats beside him. Never stops calling.",
-    lines: ["Coming out! New shooter!", "Yo-leven! Pay the field!"],
-    svg: wrap(`${chip("#7a1420", "#f3ead6", "#320409")}
-      ${F("M30 14 Q30 0 50 -1 Q70 0 70 14 Z", "#141416", `stroke="#d4b07a" stroke-width="1.4"`)}<rect x="30" y="8" width="40" height="5" fill="#d4b07a"/>${F("M22 14 H78 Q80 18 76 18 H24 Q20 18 22 14 Z", "#141416", `stroke="#d4b07a" stroke-width="1.4"`)}
-      ${L("M32 37 Q39 34 45 37", "#f3ead6", 2.4)}${L("M55 37 Q61 34 68 37", "#f3ead6", 2.4)}${eyes("#f3ead6", 45)}
-      ${F("M38 58 Q50 72 62 58 Q50 62 38 58 Z", "#f3ead6")}
-      ${L("M40 54 Q45 50 50 54 Q55 50 60 54", "#f3ead6", 2.6)}
-      ${F("M38 84 L50 89 L38 94 Z M62 84 L50 89 L62 94 Z", "#d4b07a", `stroke="#3a2a10" stroke-width="1.2"`)}
-      <g transform="translate(92 70) rotate(-14)"><g class="tca tcb">${L("M0 34 L0 -26 Q0 -34 -8 -32", "#d9b98a", 3.4)}${L("M0 34 L0 -26 Q0 -34 -8 -32", "#7a5530", 1)}</g></g>`) },
-  luck: { game: "craps", name: "Lady Luck", role: "Sparkles, fluttery lashes, dice earrings. Blows on the shooter's dice and gloats when they land.",
-    lines: ["Blow on them, darling.", "Six the hard way. I felt that."],
-    svg: wrap(`${chip("#e0457b", "#fff3c4", "#6b1232")}
-      ${F("M30 12 L36 -4 L43 8 L50 -10 L57 8 L64 -4 L70 12 Q50 6 30 12 Z", "#fff3c4", `stroke="#8a5a12" stroke-width="1.2"`)}<circle cx="50" cy="-10" r="3.4" fill="#8fe3ff"/>
-      ${eyes("#2a0a16", 45.5, 3.3)}${L("M35 43 L32 39.5 M38 42 L37 38 M65 43 L68 39.5 M62 42 L63 38", "#2a0a16", 1.4)}
-      ${F("M41 61 Q50 55 59 61 Q50 69 41 61 Z", "#c8102e", `stroke="#4a0a20" stroke-width="1"`)}
-      ${die(6, 72, .8, -14, 6, "tcd")}${die(94, 72, .8, 16, 1, "tcd")}
-      <g class="tca tcs">${`<path transform="translate(88 20) scale(.5)" d="M0 -10 L2.9 -3.1 L9.5 -3.1 L4.2 1.2 L6.2 8 L0 4 L-6.2 8 L-4.2 1.2 L-9.5 -3.1 L-2.9 -3.1 Z" fill="#fff3c4"/>`}</g>`) },
-  snake: { game: "craps", name: "Snake Eyes", role: "A grumpy chip with a snake curled round it. Turns up for a 2 and hisses on a seven-out.",
-    lines: ["Two. Snake eyes. My favourite.", "Sssseven out. Ssssorry. Not sorry."],
-    svg: wrap(`${chip("#2a2a30", "#7cc242", "#000")}
-      ${L("M10 70 Q-4 40 18 18 Q40 -2 66 4 Q86 10 92 28", "#5aa432", 9)}${L("M10 70 Q-4 40 18 18 Q40 -2 66 4 Q86 10 92 28", "#2f6a14", 1.2)}
-      <g transform="translate(94 32)">${F("M-8 -6 Q4 -12 12 -2 Q4 8 -8 4 Z", "#5aa432", `stroke="#2f6a14" stroke-width="1.2"`)}<circle cx="3" cy="-3" r="1.6" fill="#000"/>${L("M12 -2 L19 -2 M19 -2 L22 -5 M19 -2 L22 1", "#c8102e", 1.4)}</g>
-      ${L("M32 40 L45 43", "#c9e8b0", 2.6)}${L("M55 43 L68 40", "#c9e8b0", 2.6)}${eyes("#c9e8b0", 48, 3.6)}
-      ${L("M40 66 Q50 60 60 66", "#c9e8b0", 2.8)}`) },
   // ---------------- Blackjack ----------------
   // Kevin 2026-12-13 (concepts games-room/blackjack): black chip, see-through green dealer's visor, red bow tie. No props.
   bjdealer: { game: "blackjack", name: "The Dealer", role: "Black chip, green dealer's visor, red bow tie. Deals, calls the totals and never stops smiling.",

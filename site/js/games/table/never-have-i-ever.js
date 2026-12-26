@@ -11,7 +11,7 @@ import { liftStage, SINNER } from "../../lib/liftstage.js";
 import { musicStart, themeSong } from "../../lib/music.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { BORING_FILM, prizeFilm } from "../../lib/ldfilm.js";
 import { NEVER } from "../../data/drinking.js";
 import { LIFT } from "../../data/liftlines.js";
@@ -28,7 +28,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   themeSong("comeondown", "liftmusic"); // sung once on the start screen
-  if (!filmShown) BORING_FILM.load();
+  if (!filmShown) warm(BORING_FILM);
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "slide", "choir", "burn", "laugh", "tick"]);
   await intro(ui.body, game, { extra: opts,

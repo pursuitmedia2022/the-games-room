@@ -35,10 +35,10 @@
     })();
   </script>
   <script>
-    // First visit this session on the home table: hold a plain green screen until the opening film is over (lib/welcome.js lifts it).
+    // First visit this session on the home table: hold a plain green screen until the welcome curtains are up (lib/welcome.js lifts it).
     try { if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search) && !sessionStorage.getItem("welcomed")) document.documentElement.classList.add("intro-wait"); } catch (e) {}
   </script>
-  <style>html.intro-wait, html.intro-wait body { background: #0d3a27 !important; } html.intro-wait body > :not(#curtain):not(.opendoor):not(.film) { visibility: hidden !important; }</style>
+  <style>html.intro-wait, html.intro-wait body { background: #0d3a27 !important; } html.intro-wait body > :not(#curtain) { visibility: hidden !important; }</style>
   <title>The Games Room</title>
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,7 +66,6 @@
   <link rel="stylesheet" href="/css/spectrum.css" />
   <link rel="stylesheet" href="/css/lastcard.css" />
   <link rel="stylesheet" href="/css/holdem.css" />
-  <link rel="stylesheet" href="/css/craps.css" />
   <link rel="stylesheet" href="/css/blackjack.css" />
   <link rel="stylesheet" href="/css/settings.css" />
   <link rel="stylesheet" href="/css/wallet.css" />
@@ -83,7 +82,6 @@
   <link rel="stylesheet" href="/css/bathstage.css" />
   <link rel="stylesheet" href="/css/roulette.css" />
   <link rel="stylesheet" href="/css/doghouse.css" />
-  <link rel="stylesheet" href="/css/volcano.css" />
   <link rel="stylesheet" href="/css/pyramid.css" />
   <link rel="stylesheet" href="/css/club21.css" />
   <link rel="stylesheet" href="/css/disgrace.css" />

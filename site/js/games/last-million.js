@@ -13,7 +13,7 @@ import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
 import { themeSong, musicStart, loadSong } from "../lib/music.js";
 import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
@@ -31,7 +31,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("vault");
   const loading = vaultReady(), ui = shell(root, game), film = !filmShown;
-  if (film) GOLDIE_FILM.load();
+  if (film) warm(GOLDIE_FILM);
   themeSong(film ? "lastmillion" : "onelastmillion", "lastmillion"); // the film is about to sing the song
   const subject = await intro(ui.body, game, {
     subjects: true,
@@ -44,7 +44,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true; if (party.room) phoneWait("Eyes on the TV. Great Aunt Goldie has some news!");
     await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
-  } else GOLDIE_FILM.load();
+  } else warm(GOLDIE_FILM);
   musicStart("lastmillion");
   loadSong("goldieslunch"); // somebody is bound to need it
   await loading;

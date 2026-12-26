@@ -9,7 +9,7 @@
 import { h, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { gamePlayers, isParty, party, phoneWait } from "../lib/party.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { JUNGLE_FILM } from "../lib/dbfilm.js";
 import { scenePlayer } from "../lib/dbscenes.js";
 import { nextChat } from "../data/bridgechat.js";
@@ -40,7 +40,7 @@ export default async function play(root, game) {
   lookFelt("bill"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = gorgeReady(), ui = shell(root, game);
   const film = !filmShown;
-  if (film) JUNGLE_FILM.load();
+  if (film) warm(JUNGLE_FILM);
   // When the intro film is about to play, the start screen has the background tune and leaves the march to the film, so nobody hears it twice in a row.
   themeSong(film ? "doublebill" : "geraldsgold", "doublebill");
   await intro(ui.body, game, {

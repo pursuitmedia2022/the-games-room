@@ -23,7 +23,7 @@ FRAMES.push({ offset: 1, backgroundPosition: "100% 100%" });
 // Bounces: one big hop, then smaller ones.
 const hop = (u) => { let a = 0; for (const [len, k] of [[0.42, 1], [0.27, 0.34], [0.18, 0.12], [0.13, 0.03]]) { if (u < a + len) { const v = (u - a) / len; return 4 * v * (1 - v) * k; } a += len; } return 0; };
 
-/** Five Dice has five, Craps two (lib/volcanostage.js). spots: where each die lies (middle x, middle y, lean in degrees). from: the mouth of the cup. size: stage units to a --u. */
+/** Five Dice has five, Mine's Bigger its own (lib/pyramidstage.js). spots: where each die lies (middle x, middle y, lean in degrees). from: the mouth of the cup. size: stage units to a --u. */
 export function diceRow({ spots, from, size }) {
   const dice = spots.map((_, i) => {
     const shade = h("i", { class: "rd-shade" }), pic = h("i", { class: "rd-pic" }), keep = h("b", { class: "rd-keep" }, "Keep");

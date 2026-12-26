@@ -10,7 +10,7 @@ import { gamePlayers, isParty, party, collect, phoneWait } from "../lib/party.js
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { PAST_FILM, HOME_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
@@ -40,7 +40,7 @@ export default async function play(root, game) {
   lookFelt("time"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = tunnelReady(), ui = shell(root, game);
   const film = !filmShown;
-  if (film) PAST_FILM.load();
+  if (film) warm(PAST_FILM);
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
@@ -180,7 +180,7 @@ export default async function play(root, game) {
     say(solo ? "You’re home" : `${who} ${home.length > 1 ? "are" : "is"} home`, solo ? `Out of the past in ${COUNT[round]} rounds, with history back in one piece.` : `Out of the past in ${COUNT[round]} rounds, with history back in one piece. ${players.length > home.length ? "Everyone else is still back there." : "Nobody left behind."}`, "final");
   } else { sfx("stuck"); say(solo ? `Stuck in ${STOPS[me.stop]}` : won.length ? `${who} got closest` : "Stuck at the pyramids", solo ? "That’s twelve rounds. You’ll have to make a life here." : won.length ? `Nobody made it all the way, but ${STOPS[best]} is the nearest to home.` : "Nobody got anywhere at all."); }
   players.forEach((p) => tell(p, { step: home.includes(p) ? "home" : won.includes(p) ? "closest" : "over", now: STOPS[p.stop] || "today", left: HOME - p.stop, who, many: won.length > 1, some: !!home.length }));
-  if (home.length) HOME_FILM.load();
+  if (home.length) warm(HOME_FILM);
   await hold(home.length ? 2600 : 4600, true); if (!life.alive) return;
   if (home.length) { // the homecoming, with whoever made it in the museum and everybody else in the painting
     await playFilm(HOME_FILM, players.map((p) => ({ color: p.color, icon: p.icon, name: solo ? "" : p.name, home: home.includes(p) })));

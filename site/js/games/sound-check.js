@@ -18,7 +18,7 @@ import { DECADES, ARTISTS } from "../data/music.js";
 import { factsFor } from "../data/facts.js";
 import { boxes, phantom, operaReady, operaSfx as sfx, says } from "../lib/phantom.js";
 import { themeSong, musicStart } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { OPERA_FILM } from "../lib/opfilm.js";
 import { swingFilm } from "../lib/opwin.js";
 
@@ -32,7 +32,7 @@ let filmShown = false; // once each time the app is opened, so "play again" goes
 
 export default async function play(root, game) {
   const life = lifecycle(), loading = operaReady(), ui = shell(root, game), film = !filmShown;
-  if (film) OPERA_FILM.load();
+  if (film) warm(OPERA_FILM);
   // When the film is about to play, the start screen has the background tune and leaves the song to the film.
   themeSong(film ? "soundcheck" : "phantomsong", "soundcheck");
   await intro(ui.body, game, {

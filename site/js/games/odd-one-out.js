@@ -12,7 +12,7 @@ import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { SETS } from "../data/oddoneout.js";
 import { musicStart, themeSong } from "../lib/music.js";
-import { playFilm } from "../lib/film.js";
+import { playFilm, warm } from "../lib/film.js";
 import { TOUR_FILM } from "../lib/obfilm.js";
 import { congaFilm } from "../lib/obwin.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
@@ -30,7 +30,7 @@ export default async function play(root, game) {
   lookFelt("odd");
   const loading = Promise.all([skyReady(), bitesReady()]), ui = shell(root, game);
   const film = !filmShown;
-  if (film) TOUR_FILM.load();
+  if (film) warm(TOUR_FILM);
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "oddoneout" : "overthesidesong", "oddoneout");
   await intro(ui.body, game, {

@@ -2,17 +2,13 @@
 // the theme song for 20-30 seconds"). Thirty seconds cut to the words of Splash!, starring the chips of whoever is playing.
 // draw(T) paints the picture T seconds in, so it runs at whatever speed the TV manages and never loses the beat.
 // A TV that is too slow to draw it gets the same film as a video, with the stand-in chips (brand/spectrum/film/intro.mp4).
-// TO CHANGE THE FILM: edit the scenes below, or put another video at that address and set DRAWN to false.
-// To drop it altogether, take the playFilm() call out of games/spectrum.js.
-import { h } from "./util.js";
+// TO CHANGE THE FILM: edit the scenes below, then film the TVs' copy again (tools/spectrum/film.mjs, tools/films/stills.py).
+// To drop it altogether, take the playFilm(SPLASH_FILM) call out of games/spectrum.js.
 import { AVATARS, AVATAR_BY_ID } from "../data/avatars.js";
 import { playerChipCanvas } from "./chips.js";
 import { pic, got, loadPaint, paint, washBrushes } from "./sppaint.js";
-import { filmSong, loadSong, musicStop } from "./music.js";
-import { curtainsOpen } from "./curtain.js";
-import { navBar } from "./remote.js";
 
-const DRAWN = true, LENGTH = 30, VIDEO = "/brand/spectrum/film/intro.mp4";
+const LENGTH = 30;
 const W = 1920, H = 1080, B = 60 / 116; // the picture is laid out at 1920 x 1080; B = one beat of the song
 const INK = "#231f33", YELLOW = "#ffc21a", PINK = "#ff3f9d", PURPLE = "#8b3dff", BLUE = "#2f6bff", RED = "#ff4b3e", TEAL = "#19b5d8", ORANGE = "#ff8a1f";
 const RAINBOW = ["#ffc233", "#ff8c33", "#ff5c5c", "#f54094", "#c240c7", "#734de6", "#3380f2", "#1abdd1"];
@@ -23,90 +19,21 @@ const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2"
 const GROW = [0, 1, 2, 3, 4, 5]; // each splat and crown is six pictures, small to full size
 const SHAPES = [...[0, 1, 2, 3].flatMap((k) => GROW.map((f) => `splat${k}-${f}`)), ...GROW.map((f) => `crown-${f}`), "drip", "curtain", "balloon"];
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
 let loading = null;
 /** Fetch everything the film needs, while people are still in the lobby. */
 export function loadFilm() {
-  loadSong("splashcut");
   return (loading ||= Promise.all([loadPaint(SHAPES), ...["bench", "tins", "lids", "logo", "swipe-white"].map(pic), document.fonts?.load('100px "Montserrat Black"').catch(() => null)])
     .then((l) => { const ok = l.slice(0, 6).every(Boolean); if (!ok) loading = null; return ok; }));
 }
 
-/** Play the film over the whole screen. Resolves when it ends, is skipped, or the game is left. */
-export async function playFilm(players) {
-  const canvas = h("canvas", { width: 1280, height: 720 });
-  const skip = h("button", { type: "button", class: "btn sp-skip" }, "Skip");
-  const el = h("div", { class: "sp-film", role: "dialog", "aria-label": "Spectrum intro film" }, canvas, skip);
-  let done = false, finish, t0 = Infinity, video = null;
-  const over = new Promise((r) => (finish = () => { done = true; r(); }));
-  const now = () => (performance.now() - t0) / 1000;
-  const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); finish(); } };
-  window.addEventListener("keydown", key, true);
-  window.addEventListener("gamesroom:leave", finish);
-  skip.addEventListener("click", finish);
-  const offBar = navBar([{ id: "skip", label: "Skip" }], finish);
-  document.body.append(el);
-  skip.focus({ preventScroll: true });
-  let stopSong = () => {};
-  musicStop(); // nothing plays under the film but its own song
-
-  const ok = await Promise.race([loadFilm(), wait(5000), over]);
-  let draw = null;
-  if (ok && DRAWN && !done) {
-    try {
-      draw = director(canvas.getContext("2d"), await castOf(players));
-      if (slow(canvas, draw) && canPlay()) draw = null;
-      else draw(0);
-    } catch (e) { console.warn("film", e); draw = null; }
-  }
-  await Promise.race([curtainsOpen(), over]);
-  const showVideo = async (from) => {
-    video = h("video", { src: VIDEO, playsinline: "", muted: "", preload: "auto" });
-    video.muted = true; video.currentTime = from;
-    video.onended = video.onerror = finish;
-    canvas.replaceWith(video);
-    await video.play().catch(finish);
-  };
-  if (!done && (draw || canPlay())) {
-    if (!draw) await Promise.race([showVideo(0), over]);
-    if (!done) { t0 = performance.now(); stopSong = filmSong("splashcut", now); }
-    if (draw) {
-      let frames = 0;
-      const step = () => {
-        if (done || video) return;
-        const T = now();
-        if (T >= LENGTH) return finish();
-        draw(T);
-        // far too slow for this screen after all: carry on as a video from the same moment
-        if (++frames === 24 && T > 2.4 && canPlay()) { showVideo(T); return; }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-    await Promise.race([over, wait((LENGTH + 1.5) * 1000)]);
-  }
-  done = true;
-  window.removeEventListener("keydown", key, true);
-  window.removeEventListener("gamesroom:leave", finish);
-  offBar(); stopSong(); washBrushes();
-  el.classList.add("out");
-  setTimeout(() => { video?.pause(); el.remove(); }, 450);
-}
+/** The film, for lib/film.js to play. */
+export const SPLASH_FILM = { label: "Spectrum intro film", look: "sp-film", song: "splashcut", length: LENGTH, video: "/brand/spectrum/film/intro.mp4", busy: 2.5, load: loadFilm, stop: washBrushes,
+  make: async (ctx, players) => director(ctx, await castOf(players)) };
 
 /** For tools/spectrum/film.mjs, which records the video: gives draw(seconds) for a canvas. */
 export async function filmDrawer(canvas, players) {
   await loadFilm();
   return director(canvas.getContext("2d"), await castOf(players));
-}
-
-/** Can this screen draw the busiest moments quickly enough? Reading a pixel back makes it finish each one. */
-function slow(canvas, draw) {
-  const x = canvas.getContext("2d");
-  draw(2.5); x.getImageData(0, 0, 1, 1); // the first go also mixes the paint, so it doesn't count
-  const t = performance.now();
-  for (let i = 0; i < 4; i++) { draw(2.55 + i / 30); x.getImageData(0, 0, 1, 1); }
-  return (performance.now() - t) / 4 > 45;
 }
 
 /** Eight stars: the players first, then stand-ins in the seats and characters nobody has taken. */

@@ -18,7 +18,7 @@ import { musicStart, pageMusic, themeSong } from "../../lib/music.js";
 const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech" };
 const PAGE_TUNE = { haven: "haven", hall: "hall", jail: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { playFilm } from "../../lib/film.js";
+import { playFilm, warm } from "../../lib/film.js";
 import { TOWN_FILM } from "../../lib/capfilm.js";
 import { winFilm } from "../../lib/capwinfilm.js";
 import {
@@ -41,7 +41,7 @@ export default async function play(root, game) {
   tableTheme("money");
   const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
   const film = !filmShown;
-  if (film) TOWN_FILM.load(); else themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen; the first time it is in the film, and nothing else plays before it
+  if (film) warm(TOWN_FILM); else themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen; the first time it is in the film, and nothing else plays before it
   const saved = await lobbyWithSave(ui.body, game, {
     extra: h("div", { class: "tg-opts cap-opts" }, len),
     rules: ["Roll round Greedwich. Buy what you land on, or throw it to a bidding war.", "Own a whole district and the rent doubles. Then gentrify: three luxury floors and a tower.", "Scandals hit everyone, Insider Tips stay secret. Go bust and you're out. Richest tycoon wins."],
@@ -1210,7 +1210,7 @@ export default async function play(root, game) {
     S.turn++;
     if (S.turn % players.length === 0) {
       S.lap++;
-      if (S.lap >= S.laps) statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out))).load(); // its pictures, ready for the end
+      if (S.lap >= S.laps) warm(statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out)))); // its pictures, ready for the end
       // every 4 laps the banker has a word with the poorest (or richest) player
       if (S.lap > 1 && S.lap % 4 === 1 && S.lap <= S.laps && alive().length > 1) {
         const rk = alive().sort((a, b) => worth(a) - worth(b)), low = Math.floor(S.lap / 4) % 2 === 1, q = low ? rk[0] : rk[rk.length - 1];

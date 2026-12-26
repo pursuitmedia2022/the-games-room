@@ -1,6 +1,9 @@
 // Plays a game's intro film: a picture drawn live on a canvas in time with a song, over the whole screen.
 // The film itself is a function draw(T) that paints the picture T seconds in, so it runs at whatever speed the TV manages
-// and never loses the beat. A TV that is too slow to draw it gets the same film as a video instead.
+// and never loses the beat. A TV, or anything else too slow to draw it, gets the same film as a video instead.
+// A video needs a moment before it has a picture, and Android TVs fill that moment with a grey play button (Kevin 2026-12-26: "a horrible
+// blank screen with a play button on it"). So a still from the film lies on top until the video is moving: intro.mp4 has intro-still.webp
+// beside it, made by tools/films/stills.py. RUN THAT AFTER FILMING A NEW OR CHANGED FILM (tests/filmstart.mjs checks there is one for each).
 import { h } from "./util.js";
 import { AVATARS } from "../data/avatars.js";
 import { playerChipCanvas } from "./chips.js";
@@ -11,19 +14,34 @@ import { navBar } from "./remote.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
+let tooSlow = false; // this screen has failed the drawing test once, so later films don't try again
+/** Straight to the video? Then none of the pictures the film is drawn with are fetched, which also saves a TV a lot of memory. */
+const asVideo = () => (tooSlow || document.documentElement.classList.contains("tv")) && canPlay();
+const stillOf = (film) => film.video.replace(/\.mp4$/, "-still.webp");
+
+/** Get a film ready while people are still in the lobby. */
+export function warm(film) {
+  if (asVideo()) new Image().src = stillOf(film); else film.load();
+}
 
 /** Play it. Resolves when it ends, is skipped, or the game is left.
  *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture } */
 export async function playFilm(film, players) {
-  const canvas = h("canvas", { width: 1280, height: 720 });
-  const skip = h("button", { type: "button", class: "btn film-skip" }, "Skip");
-  const el = h("div", { class: `film ${film.look || ""}`, role: "dialog", "aria-label": film.label }, canvas, skip);
+  const straight = asVideo(), canvas = straight ? null : h("canvas", { width: 1280, height: 720 });
+  let cover = canvas; // what is on screen until the video moves
   let done = false, finish, t0 = Infinity, video = null;
   const over = new Promise((r) => (finish = () => { done = true; r(); }));
+  window.addEventListener("gamesroom:leave", finish);
+  if (straight) {
+    cover = h("img", { class: "film-still", alt: "", src: stillOf(film) });
+    await Promise.race([cover.decode().catch(() => {}), wait(1200)]); // the last screen stays up until the still is ready
+    if (done) { window.removeEventListener("gamesroom:leave", finish); return; }
+  }
+  const skip = h("button", { type: "button", class: "btn film-skip" }, "Skip");
+  const el = h("div", { class: `film ${film.look || ""}`, role: "dialog", "aria-label": film.label }, cover, skip);
   const now = () => (performance.now() - t0) / 1000;
   const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); finish(); } };
   window.addEventListener("keydown", key, true);
-  window.addEventListener("gamesroom:leave", finish);
   skip.addEventListener("click", finish);
   const offBar = navBar([{ id: "skip", label: "Skip" }], finish);
   document.body.append(el);
@@ -32,26 +50,38 @@ export async function playFilm(film, players) {
   musicStop(); // nothing plays under the film but its own song
   loadSong(film.song);
 
-  const ok = await Promise.race([film.load(), wait(5000), over]);
+  /** Put the video under the cover, where it starts to download. */
+  const openVideo = () => {
+    video = h("video", { src: film.video, poster: stillOf(film), playsinline: "", muted: "", preload: "auto" });
+    video.muted = true; video.disableRemotePlayback = true;
+    video.onended = video.onerror = finish;
+    el.prepend(video);
+  };
+  /** Play it, and take the cover off once the picture is moving. */
+  const showVideo = async (from) => {
+    if (!video) openVideo();
+    if (from) video.currentTime = from;
+    const slowStart = setTimeout(finish, 20000); // nothing is coming: on with the game
+    await video.play().catch(finish);
+    for (const at = video.currentTime; !done && video.currentTime <= at;) await wait(40);
+    clearTimeout(slowStart);
+    if (done) return;
+    cover.classList.add("gone"); setTimeout(() => cover.remove(), 300);
+  };
+
   let draw = null;
-  if (ok && !done) {
+  if (straight) openVideo(); // downloads while the curtains open
+  else if (await Promise.race([film.load(), wait(5000), over]) && !done) {
     try {
       draw = await film.make(canvas.getContext("2d"), players);
-      if (slow(canvas, draw, film.busy) && canPlay()) draw = null;
+      if (slow(canvas, draw, film.busy) && canPlay()) { draw = null; tooSlow = true; }
       else draw(0);
     } catch (e) { console.warn("film", e); draw = null; }
   }
   await Promise.race([curtainsOpen(), over]);
-  const showVideo = async (from) => {
-    video = h("video", { src: film.video, playsinline: "", muted: "", preload: "auto" });
-    video.muted = true; video.currentTime = from;
-    video.onended = video.onerror = finish;
-    canvas.replaceWith(video);
-    await video.play().catch(finish);
-  };
   if (!done && (draw || canPlay())) {
     if (!draw) await Promise.race([showVideo(0), over]);
-    if (!done) { t0 = performance.now(); stopSong = joinIn(film.song, now); }
+    if (!done) { t0 = performance.now() - (video?.currentTime || 0) * 1000; stopSong = joinIn(film.song, now); }
     if (draw) {
       let frames = 0;
       const step = () => {
@@ -60,19 +90,23 @@ export async function playFilm(film, players) {
         if (T >= film.length) return finish();
         draw(T);
         // far too slow for this screen after all: carry on as a video from the same moment
-        if (++frames === 24 && T > 2.4 && canPlay()) { showVideo(T); return; }
+        if (++frames === 24 && T > 2.4 && canPlay()) { tooSlow = true; showVideo(T); return; }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
+    } else if (!done) {
+      // the internet was too slow and the video stopped to wait: the song goes back to where the picture is
+      video.onplaying = () => { if (done || now() - video.currentTime < .5) return; t0 = performance.now() - video.currentTime * 1000; stopSong(); stopSong = joinIn(film.song, now); };
     }
-    await Promise.race([over, wait((film.length + 1.5) * 1000)]);
+    await Promise.race([over, wait((film.length + (draw ? 1.5 : 20)) * 1000)]);
   }
   done = true;
   window.removeEventListener("keydown", key, true);
   window.removeEventListener("gamesroom:leave", finish);
   offBar(); stopSong(); film.stop?.();
   el.classList.add("out");
-  setTimeout(() => { video?.pause(); el.remove(); }, 450);
+  video?.pause();
+  setTimeout(() => { el.remove(); if (video) { video.onended = video.onerror = video.onplaying = null; video.removeAttribute("src"); video.load(); } }, 450); // without its address it gives its memory back
 }
 
 /** The film's song. A browser that has not had a click or key press yet holds all sound back: then the song joins in, at the right place, once it is allowed. */
