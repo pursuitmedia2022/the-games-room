@@ -4,7 +4,7 @@ body.ingame[data-felt="lk-flood"], body.phone.on-felt[data-felt="lk-flood"] { --
 body.ingame[data-felt="lk-flood"]:has(#bf) { background: #3a1e08; overflow: hidden; }
 body.ingame[data-felt="lk-flood"]:has(#bf) :is(.nr-bot, .nr-line, .ladder, .grail, .game-head) { display: none; } /* the barrel is the bottom row, and the tankards have the scores */
 body.ingame[data-felt="lk-flood"]:has(#bf) .nr-top { height: calc(var(--nr-top) * 1.9); background: linear-gradient(rgba(30,12,2,.5), rgba(30,12,2,.42) 22%, rgba(30,12,2,.28) 44%, rgba(30,12,2,.13) 66%, rgba(30,12,2,.04) 84%, transparent); }
-.bf-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; color: #fff; font: 400 24px/1.15 "Lilita One", "Open Sans", sans-serif; }
+.bf-stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; overflow: clip; color: #fff; font: 400 24px/1.15 "Lilita One", "Open Sans", sans-serif; }
 .bf-world, .bf-barrel { position: absolute; left: 0; top: 0; width: 1600px; transform-origin: 0 0; } .bf-world { height: 900px; --rise: 0px; } .bf-barrel { height: 163px; } .bf-world > *, .bf-barrel > * { position: absolute; }
 .bf-stage img { display: block; pointer-events: none; }
 

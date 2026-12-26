@@ -41,6 +41,7 @@ export function floodStage(players) {
   const world = h("div", { class: "bf-world" }, ["", " bf-left", " bf-right"].map((c) => h("i", { class: "bf-room" + c })), ["", " bf-left", " bf-right"].map((c) => h("i", { class: "bf-room bf-beer" + c })), seats.map((s) => s.stool), h("i", { class: "bf-front" }), canvas, seats.map((s) => s.mug.el), sign, len, say);
   const cells = ["l", "m", "r"].map((c) => h("div", { class: "bf-cell " + c })), barrel = h("div", { class: "bf-barrel" }, pic("barrel"), pic("barrel"), pic("barrel"), cells);
   const el = h("div", { class: `bf-stage n${n}`, id: "bf" }, world, barrel);
+  el.addEventListener("scroll", () => el.scrollTo(0, 0)); // older TVs do not know overflow: clip, and a focused button could push the picture aside
   let placed = false, level = 0;
 
   const place = () => {
