@@ -1,10 +1,10 @@
-// The Daily Disgrace's intro film, "Slow news day" (Kevin's pick 2026-12-26). The paper is broke: the biggest story in town is a man sneezing. The editor, Scoop, sobs that
+// The Daily Disgrace's two films, Kevin's picks 2026-12-26. NEWS_FILM, "Slow news day", before the first game; bossFilm(best), "Under new management", for whoever won (further down). The paper is broke: the biggest story in town is a man sneezing. The editor, Scoop, sobs that
 // nobody has ever done one stupid thing, with your party going on in the window behind him. Then one of the players comes in through the glass. Stop the presses!
 // It stars the chips of whoever is playing. lib/film.js plays it; the voices, the effects and the song are one soundtrack (tools/sounds/disgracefilm.py), and the pictures
 // come from tools/most-likely-to/filmpack.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/most-likely-to/film.mjs).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, S = 37.6, LEN = 68.4; // S: when the song starts. The scenes after it land on the words being sung.
+const W = 1600, H = 900, S = 37.6, LEN = 68.4, B = 36.6; // S: when the song starts. The scenes after it land on the words being sung. B: when its last chorus starts in the winner's film.
 const PRINT = '"Pirata One"', HEAD = "Anton", BODY = '"PT Serif"', DIR = "/brand/disgrace/", INK = "#17130f", RED = "#b3141f", PICS = {}; let loading = null;
 const pic = (n, key = n.split("/").pop()) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
 const FILES = [...["office", "house", "scoop", "scoop1", "scoop2", "scoop3", "gary", "garyachoo", "trolley", "handset", "goose", "camera", "cake"].map((n) => `film/${n}`), "hall"];
@@ -13,6 +13,10 @@ const load = () => (loading ||= Promise.all([...FILES.map((n) => pic(n)), pic("/
   .then((l) => { const ok = l.slice(0, FILES.length + 1).every(Boolean); if (!ok) loading = null; return ok; }));
 
 export const NEWS_FILM = { label: "The Daily Disgrace intro film", song: "slownews", length: LEN, video: DIR + "film/intro.mp4", busy: 30.4, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+
+/** The winner's film: they get the editor's chair and print nothing but praise for themselves. best = the players who won (none = say no names, for the slow TVs' copy). */
+export const bossFilm = (best) => ({ label: "The winner's film", song: "newboss", length: B + 16.1, video: DIR + "film/win.mp4", busy: 19.4, load,
+  make: async (ctx, players) => intro(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), !best.length, Math.min(8, best.length || 1)) });
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
@@ -26,7 +30,7 @@ const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = 
 const during = (T, ...spans) => spans.some(([a, b]) => T > a && T < b);
 
 /** nameless: leave the players' names off the front pages, for the slow TVs' copy, which is the same whoever plays. */
-export function intro(X, stars, nameless = false) {
+export function intro(X, stars, nameless = false, won = 0) { // won: it's the winner's film, and the first `won` stars are the winners
   const all = [...stars.keys()];
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   const camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
@@ -203,10 +207,73 @@ export function intro(X, stars, nameless = false) {
     const d = s - 29.3; if (d > 0) { const u = easeOut(d / .4); show(garyPage("third", "MAN SNEEZES\nA THIRD TIME", "This paper will never recover"), 800, lerp(-600, 450, u), 640, { turn: (1 - u) * -.5 - .025 }); }
   }
 
+  /* ---------- the winner's film: s = seconds into the theme song, whose last chorus starts at 14.95 ---------- */
+  const best = all.slice(0, won), rest = won < 8 ? all.slice(won) : all, joined = best.map((i) => String(stars[i].name).toUpperCase().slice(0, 22)).join(" & ");
+  const BOSS = nameless ? "NEW BOSS" : joined.length < 22 || won === 1 ? joined : "THE WINNERS", IS = won > 1 ? "ARE" : "IS";
+  /** Where each winner goes in a space d wide: one, side by side if it was a tie, or in two rows if there are more than three. */
+  const seats = (d) => { const back = won > 3 ? won >> 1 : 0, front = won - back, k = d / (1 + (front - 1) * .3); return best.map((i, n) => (n < back ? [i, (n - (back - 1) / 2) * k * 1.05, -k * .8, k] : [i, (n - back - (front - 1) / 2) * k * 1.05, back ? k * .1 : 0, k])); };
+  const boss = (x, y, d, o) => seats(d).forEach(([i, a, b, k]) => chip(i, x + a, y + b, k, o));
+  const praise = (key, head, sub, n) => page(`boss-${key}`, head, sub, (g) => { if (n % 3 === 0) g.drawImage(PICS.office, 420, 20, 760, 512, 0, 0, 520, 350); else if (n % 3 === 1) shot(g, 80, 60, 620); else g.drawImage(PICS.hall, 0, 0, 520, 350); seats(235).forEach(([i, a, b, k]) => face(g, i, 260 + a, 215 + b, k)); });
+  const PRAISE = [["gorgeous", `${BOSS}\n${IS} GORGEOUS`, "Mirrors “honoured”, say mirrors"], ["tall", `${BOSS}\nALSO VERY TALL`, "Doorways to be raised"], ["rain", `RAIN CANCELLED\nBY ${BOSS}`, "Clouds have apologised"], ["none", "NO OTHER NEWS", `See page 2 for more ${nameless ? "boss" : won > 1 ? "of them" : BOSS}`],
+    ["humble", `${BOSS}\nSO HUMBLE`, "Says so on all 40 pages"], ["cheese", `${BOSS}\nINVENTED CHEESE`, "Cows “just helped”"], ["moon", `MOON JEALOUS\nOF ${BOSS}`, "Moon goes behind cloud to cry"], ["cat", `CAT PREFERS\n${BOSS}`, "Cat’s owner “gets it”"]].map((a, i) => won && praise(...a, i));
+  const sneezed = () => praise("sneezed", `${BOSS}\nSNEEZED ON`, "Still gorgeous", 0);
+  const teacup = (x, y, k, T, turn = 0) => at(x, y, () => { X.lineCap = "round"; X.strokeStyle = "rgba(255,255,255,.5)"; X.lineWidth = 6; for (const [i, a] of [-22, 0, 22].entries()) { X.beginPath(); for (let v = 0; v <= 10; v++) X.lineTo(a + sin(v * .7 + T * 4 + i) * 7, -48 - v * 7); X.stroke(); }
+    X.fillStyle = "#d9cfba"; X.beginPath(); X.ellipse(0, 46, 82, 15, 0, 0, 7); X.fill(); X.strokeStyle = "#c79a3a"; X.lineWidth = 4; X.stroke(); X.strokeStyle = "#efe7d6"; X.lineWidth = 11; X.beginPath(); X.arc(56, -4, 22, -1.5, 1.5); X.stroke(); const g = X.createLinearGradient(-55, 0, 55, 0); g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#d6cab2"); X.fillStyle = g; X.beginPath(); X.moveTo(-56, -34); X.bezierCurveTo(-54, 60, 54, 60, 56, -34); X.fill(); X.fillStyle = "#c79a3a"; X.beginPath(); X.ellipse(0, -34, 57, 14, 0, 0, 7); X.fill(); X.fillStyle = "#7a4218"; X.beginPath(); X.ellipse(0, -33, 50, 10, 0, 0, 7); X.fill(); }, { sx: k, sy: k, turn });
+  /** The office at night with the winner behind the desk. up: 0 hidden behind it, 1 in the chair. front() is on this side of the desk. */
+  const newOffice = (T, up, front, talk) => { X.drawImage(PICS.office, 0, 0, W, H); if (up > 0) boss(794, lerp(800, 552, up) - (talk ? abs(sin(T * 9)) * 8 : 0), 200, { turn: sin(T * 2.4) * .05 }); X.drawImage(PICS.office, 0, 636, W, 264, 0, 636, W, 264);
+    if (up > .5) { const w = 330; X.fillStyle = "rgba(0,0,0,.4)"; X.fillRect(794 - w / 2 + 4, 706, w, 58); const g = X.createLinearGradient(0, 700, 0, 758); g.addColorStop(0, "#f6d98a"); g.addColorStop(1, "#b98324"); X.fillStyle = g; X.fillRect(794 - w / 2, 700, w, 58); X.fillStyle = "#2a1a08"; X.textAlign = "center"; X.textBaseline = "middle"; X.letterSpacing = "0px"; const text = nameless ? "THE NEW BOSS" : won > 1 ? "THE NEW BOSSES" : `${BOSS}, BOSS`; X.font = `400 38px ${HEAD}`; const m = X.measureText(text).width; if (m > w - 24) X.font = `400 ${38 * (w - 24) / m}px ${HEAD}`; X.fillText(text, 794, 731); } front?.(); };
+  function chair(T) { // 0 to 6.4: somebody is sitting in it
+    const up = T < 2.05 ? 0 : spring((T - 2.05) / .4), shocked = T > 2.35; camera(lerp(800, 780, ease(T / 6)), lerp(450, 520, ease((T - 2) / .5)), lerp(1.04, 1.25, ease((T - 2) / .5))); shake(T - 2.1, 8);
+    newOffice(T, up, () => { const x = lerp(-140, 400, easeOut(T / 1.5)), talk = during(T, [.65, 1.7], [3, 4.3]); shadow(x, 842, 105, .45); scoop(shocked ? 2 : 3, x, 730 - (T < 1.5 ? abs(sin(T * 9)) * 34 : talk ? abs(sin(T * 11)) * 9 : 0), 215, { turn: shocked ? .1 : sin(T * 6) * .06 }); const g = spring((T - 4.4) / .35); if (T > 4.4) { shadow(1200, 842, 95, .45); staff("gary", 1200, lerp(1150, 735, g) - (during(T, [4.7, 6.1]) ? abs(sin(T * 10)) * 9 : 0), 200, { turn: -.06 }); } });
+    say("MORNING, EVERYBODY!", 800, 110, 120, T, .6, 1.95); say("That’s my chair.", 800, 110, 120, T, 3.0, 4.5); say("Not any more it ain’t!", 800, 110, 120, T, 4.7, 6.35, { fill: "#ffe08a" });
+  }
+  const spin = (c, T, from, turn = 0) => { const u = easeOut((T - from) / .55); show(c, 800, 450, 630, { turn: (1 - u) * -12 + turn, sx: lerp(.05, 1, u), sy: lerp(.05, 1, u) }); };
+  const newBoss = () => praise("new", nameless ? "WE HAVE A\nNEW BOSS" : `NEW BOSS:\n${BOSS}`, "Old boss “fine about it”, sobs old boss", 0);
+  function stoppress(T) { camera(800, 450, 1.03 + (T - 6.4) * .012); hall(.3); loose(T, 12, .9); if (T < 7.9) say("STOP PRESS!", 800, 450, 230, T, 6.65, 7.85, { turn: -.05, fill: "#ffe08a" }); else spin(newBoss(), T, 7.9, -.02); flash(T - 6.4, .7); } // 6.4 to 10.9
+  function headlines(T) { // 10.9 to 17.7
+    const list = [[10.9, 0], [14.25, 1], [16.2, 2]], n = list.findLastIndex(([a]) => T >= a); camera(800, 450, 1.05 + (T - 10.9) * .008); hall(.35); loose(T, 8, .8); if (n >= 0) show(n ? PRAISE[n - 1] : newBoss(), 800, 450, 630, { turn: n % 2 ? .03 : -.02 }); spin(PRAISE[max(0, n)], T, list[max(0, n)][0], n % 2 ? -.025 : .02);
+    for (let i = 0; i < 6; i++) { const a = noise(i * 7 + floor(T * 3)) * 6.28, r = 90 + noise(i + floor(T * 3)) * 60, f = (T * 3) % 1; X.fillStyle = `rgba(255,250,225,${.75 * (1 - f)})`; at(i % 2 ? 1330 : 270, 450, () => { X.beginPath(); for (let k = 0; k < 8; k++) { const q = k / 8 * 6.28, z = k % 2 ? 5 : 24; X.lineTo(cos(a) * r + cos(q) * z, sin(a) * r * 2 + sin(q) * z); } X.fill(); }); }
+  }
+  function rain(T) { // 17.7 to 25.9: everyone else sells the papers. It is not raining
+    const t = T - 17.7, close = ease((T - 21.7) / .6), row = rest.slice(0, 7), n = row.length, gap = 1240 / max(1, n), x0 = 800 - gap * (n - 1) / 2; camera(lerp(800, max(480, x0 + 90), close), lerp(470, 600, close), lerp(1.06, 1.75, close)); X.drawImage(PICS.house, 0, 0, W, H); tint("rgba(8,14,38,.5)");
+    row.forEach((i, k) => { const x = x0 + k * gap, d = min(175, gap * .8), y = 690 + sin(T * 30 + k * 2) * 1.6, talk = !k && during(T, [18, 19.95], [20.2, 21.6], [22, 25.6]); X.fillStyle = "rgba(150,190,235,.3)"; X.beginPath(); X.ellipse(x, y + d * .56, d * .72, d * .1, 0, 0, 7); X.fill(); chip(i, x, y - (talk ? abs(sin(T * 9)) * 8 : 0), d, { turn: sin(T * 26 + k) * .02 + (k % 2 ? .06 : -.05) }); show(PRAISE[2], x + (k % 2 ? 6 : -6), y - d * 1.02, d * 1.02, { turn: PI / 2 + (k % 2 ? .1 : -.1), sx: .42 });
+      for (let j = 0; j < 3; j++) { const u = (T * 1.6 + j / 3 + k * .21) % 1; X.fillStyle = `rgba(190,222,255,${.8 * (1 - u)})`; X.beginPath(); X.ellipse(x + (j - 1) * d * .42, y - d * .78 + u * d * 1.3, 4, 10, 0, 0, 7); X.fill(); } });
+    X.save(); X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); X.strokeStyle = "rgba(190,215,255,.42)"; X.lineWidth = 3; X.beginPath(); for (let i = 0; i < 150; i++) { const u = (T * (1.7 + noise(i) * .8) + noise(i * 3)) % 1, x = noise(i * 7) * 1800 - 40 - u * 130, y = u * 1080 - 90; X.moveTo(x, y); X.lineTo(x - 9, y + 58); } X.stroke(); X.restore();
+    flash(T - 25.15, .8); if (t < 0) return; say("Extra... extra...", 800, 130, 120, T, 18, 20.05); say("BOSS STILL GORGEOUS.", 800, 130, 120, T, 20.2, 21.75); say("And it’s not raining.", 800, 120, 110, T, 22.3, 25.85);
+  }
+  function tea(T) { // 25.9 to 33.6
+    const sob = T > 30.85; camera(sob ? 520 : 700, sob ? 590 : 520, sob ? lerp(1.4, 1.75, ease((T - 30.85) / 2.6)) : 1.2); newOffice(T, 1, () => { const x = lerp(-160, 360, easeOut((T - 27.1) / .8)), bow = during(T, [27.9, 30.8]) ? .2 : 0, y = 735 - (during(T, [27.1, 27.9]) ? abs(sin(T * 10)) * 22 : 0);
+      if (!sob) { staff("gary", 1130, 735 - (during(T, [26.1, 27.45]) ? abs(sin(T * 10)) * 16 : 0), 200, { turn: -.06 }); } shadow(x, 846, 105, .45); scoop(1, x + (sob ? sin(T * 34) * 2.5 : 0), y, 215, { turn: bow + (sob ? sin(T * 3) * .05 : 0) }); if (sob) { drops(x - 36, y - 14, T, -1); drops(x + 36, y - 14, T + .4, 1); }
+      teacup(x + 185 + sin(T * 38) * 2.5, y + 28, .85, T, sin(T * 38) * .03); });
+    say("THREE SUGARS, SCOOP!", 800, 110, 120, T, 26.05, 27.5, { fill: "#ffe08a" }); say("Your tea...", 800, 110, 120, T, 27.7, 28.95); say("...your gorgeousness.", 800, 110, 120, T, 29.0, 30.8); say("NINE YEARS I RAN THIS PAPER!", 800, 110, 112, T, 30.95, 33.55);
+  }
+  function nothing(T) { camera(800, 450, 1.04 + (T - 33.6) * .02); hall(.35); loose(T, 10, .8); spin(PRAISE[3], T, 33.65, .02); } // 33.6 to the song
+  function parade(T, s) { // "It's the Daily Disgrace"
+    const t = s - 14.95, k = lerp(1.7, 1, spring(t / .3)), y = 610 - abs(sin(s * PI * 2.2)) * 22; camera(800, 450, 1.02 + t * .02); hall(); loose(T, 16); rest.forEach((i, n) => { const x = ((n * 235 + t * 210) % 1880) - 140; chip(i, x, 725 - abs(sin(s * PI * 2.2 + i)) * 18, 125, { turn: sin(s * 6.9 + i) * .1 }); });
+    boss(800, y, 330, { turn: sin(s * 6.9) * .07 }); at(800, 210, () => { X.fillStyle = "rgba(6,4,3,.4)"; X.fillRect(-590, -122, 1200, 268); X.fillStyle = "#f4ecd8"; X.fillRect(-600, -134, 1200, 268); X.fillStyle = INK; X.fillRect(-575, 74, 1150, 5); X.textAlign = "center"; X.textBaseline = "middle"; X.letterSpacing = "0px"; X.font = `400 150px ${PRINT}`; X.fillText("The Daily Disgrace", 0, -24); X.font = `700 27px ${BODY}`; X.fillText(`Owned by, written by and all about ${nameless ? "the boss" : won > 1 ? "the winners" : stars[0].name}`, 0, 104); }, { turn: -.03 + sin(s * 6.9) * .008, sx: k, sy: k });
+  }
+  function posing(T, s) { // "Oh, look at your face"
+    const cuts = [17.55, 18.3, 18.95, 19.55], n = max(0, cuts.findLastIndex((a) => s >= a)), t = s - cuts[n], z = lerp(1.12, .92, easeOut(t / .3)) + t * .02; hall(.4); at(800, 480, () => { X.fillStyle = "rgba(6,4,3,.45)"; X.fillRect(-590, -395, 1200, 830); X.fillStyle = "#f7f3e8"; X.fillRect(-600, -410, 1200, 830); clip(-565, -375, 1130, 690, () => { X.drawImage(n % 2 ? PICS.house : PICS.office, 200 + n * 120, 30, 900, 550, -565, -375, 1130, 690); boss(0, 20 + (n === 1 ? 30 : 0), n === 1 ? 640 : 460, { turn: [-.16, .06, .16, -.08][n] }); }); X.fillStyle = INK; X.textAlign = "center"; X.textBaseline = "middle"; X.letterSpacing = "0px"; X.font = `400 64px ${HEAD}`; X.fillText(["GOOD SIDE", "CLOSER", "OTHER GOOD SIDE", "ALSO GOOD SIDE"][n], 0, 366); }, { turn: [-.04, .03, -.02, .035][n], sx: z, sy: z }); flash(t, .9);
+  }
+  function praised(T, s) { const t = s - 20.15; camera(800, 450, 1.02 + t * .02); hall(.35); PRAISE.forEach((c, i) => { const a = t - .12 - i * .19; if (a < -.1) return; const k = lerp(2.4, 1, easeIn((a + .1) / .12)); X.globalAlpha = clamp((a + .1) / .05); show(c, 245 + (i % 4) * 370, 228 + (i > 3) * 432, 304, { turn: (noise(i * 9) - .5) * .16, sx: k, sy: k }); X.globalAlpha = 1; }); } // "Your name's all over the place"
+  function sneeze(T, s) { // "In the Daily Disgrace!", and here comes Gary
+    const t = s - 22.85, ACHOO = 26.7, b = s - ACHOO, build = during(s, [24.5, ACHOO]) ? (s - 24.5) / (ACHOO - 24.5) : 0, gust = b > 0 ? exp(-b * 1.6) : 0, wet = b > .1; camera(800, 450, 1.02); shake(b, 34); hall(.1);
+    if (b < 0) { X.save(); X.globalCompositeOperation = "lighter"; glow(800, 430, 560, "255,220,130", .5); X.restore(); loose(T, 16); } const L = PICS.logo, lh = 270, lw = lh * L.width / L.height, k = spring(t / .35) || .01, off = easeIn(b / .8); if (b < .9) at(800 - off * 1700, 165 - off * 260, () => X.drawImage(L, -lw / 2, -lh / 2, lw, lh), { turn: b > 0 ? -b * 3 : sin(s * 6.9) * .015, sx: k, sy: k });
+    rest.slice(0, 7).forEach((i, n, l) => { const x = 800 + (n - (l.length - 1) / 2) * 205; chip(i, x - gust * 70, 775 - (b < 0 ? abs(sin(s * PI * 2.2 + i)) * 20 : 0), 118, { turn: -gust * .5 + (b > .9 ? .13 : sin(s * 6.9 + i) * .08) }); });
+    boss(800 - gust * 60, 520 - (b < 0 ? abs(sin(s * PI * 2.2)) * 16 : 0), 300, { turn: b > 0 ? -gust * .4 : sin(s * 6.9) * .05 }); if (wet) for (let i = 0; i < 5; i++) sweat(800 + (i - 2) * 46, 500, 260, T, i);
+    scoop(b > 0 && b < 1.2 ? 2 : b > 0 ? 3 : 1, 330 - gust * 60, 540, 200, { turn: -gust * .4 + sin(s * 5) * .05 }); if (b < .05) teacup(490, 575, .75, T);
+    if (s > 24.35) { const inn = easeOut((s - 24.35) / .35), now = b > -.15 && b < .75; staff(b > -.9 && b < .8 ? "garyachoo" : "gary", lerp(1850, 1300, inn) - (now ? 60 : 0), 500 - build * 50 + (b > .8 ? 24 : 0) - (during(s, [28.1, 29]) ? abs(sin(T * 9)) * 7 : 0), 290, { turn: b < 0 ? build * .3 : now ? -.28 : 0, sy: 1 + (b < 0 ? build * .08 + sin(T * 40) * build * .02 : 0) }); }
+    if (b > 0 && b < 1.2) { X.strokeStyle = `rgba(210,236,255,${.7 * (1 - b / 1.2)})`; for (let i = 0; i < 26; i++) { const u = clamp(b / 1.1 + noise(i) * .15), x = 1160 - u * 1500, y = 540 + (noise(i * 3) - .5) * 900 * u; X.lineWidth = 5 + noise(i * 5) * 8; X.beginPath(); X.moveTo(x, y); X.lineTo(x - 150, y + (noise(i * 3) - .5) * 60); X.stroke(); } }
+    say("Ah... aah...", 1300, 250, 96, T, B + 9.7, B + 11.65); say("ACHOOO!", 800, 190, 230, T, B + 11.75, B + 12.8, { turn: -.05, fill: "#bfe6ff" }); say("Sorry, boss.", 1200, 220, 110, T, B + 13.1, B + 14.0);
+    const d = s - 28.95; if (d > 0) { const u = easeOut(d / .4); show(sneezed(), 800, lerp(-600, 450, u), 640, { turn: (1 - u) * -.5 - .025 }); }
+  }
+  if (won) { newBoss(); sneezed(); return films([[0, chair], [6.4, stoppress], [10.9, headlines], [17.7, rain], [25.9, tea], [33.6, nothing], [B, parade], [B + 2.6, posing], [B + 5.2, praised], [B + 7.9, sneeze]], B - 14.95, B + 16.1); }
+
   const SCENES = [[0, newsreel], [10.15, sob], [16.55, phone], [20.95, guest], [27.3, awe], [28.45, idiots], [31.85, presses], [S, extra], [S + 5.3, lineup], [S + 8.2, hold], [S + 11, which], [S + 14.95, chorus], [S + 17.55, faces], [S + 20.15, wall], [S + 22.85, finale]];
   all.forEach((i) => { deed(i); named(i); }); title(); soup(); blank(); // print them now, not in the middle of a scene
-  return (T) => {
-    const q = X.canvas.width / W, [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#1a110c"; X.fillRect(0, 0, W, H); X.save(); scene(T, T - S); X.restore();
-    const out = clamp((T - LEN + .5) / .45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } // to the felt
-  };
+  return films(SCENES, S, LEN);
+  function films(list, song, end) { return (T) => {
+    const q = X.canvas.width / W, [, scene] = list.findLast(([a]) => T >= a) || list[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#1a110c"; X.fillRect(0, 0, W, H); X.save(); scene(T, T - song); X.restore();
+    const out = clamp((T - end + .5) / .45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } // to the felt
+  }; }
 }
