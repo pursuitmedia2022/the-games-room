@@ -44,7 +44,7 @@ export const GAMES = [
 const L = (id) => `/brand/hubs/games/${id}.webp`;
 const T = (id, name, hub, kind, players, blurb) => ({ id, name, hub, kind, players, blurb, logo: L(id), emoji: "", color: "--game-1", load: () => import(`./table/${id}.js`) });
 GAMES.push(
-  { ...T("doodle-duel", "Doodle Duel", "party", "Drawing · solo or party", "1–8", "One draws on their phone, everyone else guesses. Or let The House doodle."), logo: "/brand/games/doodle-duel.svg", load: () => import("./doodle-duel.js") },
+  { ...T("doodle-duel", "Doodle Duel", "party", "Drawing · solo or party", "1–8", "One draws on their phone, everyone else guesses. Or let The House doodle."), logo: "/brand/games/doodle-duel.webp", load: () => import("./doodle-duel.js") },
   { ...T("spectrum", "Spectrum", "party", "Colour clues · solo or party", "1–8", "One word, one secret colour. Put your chip on the square you think it is."), logo: "/brand/games/spectrum.svg", load: () => import("./spectrum.js") },
   { ...T("last-card", "Last Card!", "classic", "Card game · solo or party", "1–8", "Match the colour or the number, hit them with action cards, and shout LAST CARD! before they catch you."), logo: "/brand/games/last-card.svg", load: () => import("./last-card.js") },
   { ...T("inside-job", "Inside Job", "party", "Hidden roles · 5 to 8 players", "1–8", "The Family against the Rats and a secret Inside Man. Vote, deal, and trust nobody."), logo: "/brand/games/inside-job.svg" },
@@ -56,7 +56,7 @@ GAMES.push(
   T("wordsmith", "Wordsmith", "classic", "Word game · solo or party", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Capitalism", "classic", "Property trading · solo or party", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),
-  T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–5", "Beat the dealer to 21 without going bust. Hit, stand, double or split. Play chips only."),
+  T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "A night at Club 21. Beat the DJ to 21 without going bust. Hit, stand, double or split. Play chips only."),
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · solo or party", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("craps", "Craps", "casino", "Dice game · solo or party", "1–8", "Take turns on the dice while a grumpy volcano sleeps. Roll a 7 and he blows his top."),

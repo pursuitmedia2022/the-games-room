@@ -70,6 +70,15 @@ function peekLogo(soon) {
     `<span class="mol-o" style="left:24.426%;top:3.883%;width:24.022%;height:86.65%">${pic("o")}</span><span class="mol-hole" style="left:28.543%;top:18.811%;width:15.789%;height:56.796%"><span class="mol-rise">${eye(9.8)}${eye(50)}</span></span></span></span>`;
 }
 
+// Doodle Duel (Kevin 2026-12-26: "The hunt logo please."): the name is painted on a stone, and every nine seconds three little painted hunters
+// chase a mammoth along the foot of it. Pieces and places: tools/doodle-duel/logo.py. soon = start as the mammoth comes on, for the curtains.
+const HUNT = "/brand/games/doodle-duel.webp";
+function huntLogo(soon) {
+  const runner = (n, right, w, h, i) => `<img src="/brand/games/fx/doodle-duel-${n}.webp" alt="" style="left:auto;right:${right}%;top:auto;bottom:3%;width:${w}%;height:${h}%;--n:${i}">`;
+  return `<span class="lgx-fit"><span class="lgx hnt" data-logo="doodle-duel" style="aspect-ratio:938/514;--r:1.8249;--d:${(soon ? .3 : -Math.random() * 9).toFixed(2)}s"><img src="/brand/games/fx/doodle-duel-stone.webp" alt="">` +
+    `<span class="hnt-strip" style="left:19.4%;top:77.6%;width:65%;height:18.3%"><span class="hnt-run">${runner("mammoth", 0, 24.6, 89.4, 0)}${[34, 52, 70].map((r, i) => runner("hunter", r, 13.3, 63.8, i + 1)).join("")}</span></span></span></span>`;
+}
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -84,6 +93,7 @@ export function fxLogo(src) {
   if (src === CANNON) return cannonLogo();
   if (src === PORCELAIN) return porcelainLogo();
   if (src === PEEKABOO) return peekLogo();
+  if (src === HUNT) return huntLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -130,6 +140,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
   if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
+  if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   // a wider box than the logo itself, so this tall one takes no more height than the others
   if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
@@ -142,6 +153,7 @@ export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === PULSE || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
+    : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }
