@@ -7,6 +7,7 @@
 .pcard .mid .lgx img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: fill; display: block; }
 .pcard .mid .lgx[data-logo="five-dice"] { width: calc(min(100cqw, 100cqh * var(--r)) * .8); } /* its picture has no empty edge of its own, so it filled the card (Kevin 2026-12-26: a bit smaller) */
 .pcard .lgx[data-logo="lie-detector"] { scale: .62; } /* a tall logo, so it looks bigger than the wide ones beside it (Kevin 2026-12-26: a bit too large) */
+.pcard .lgx[data-logo="never-have-i-ever"] { scale: .63; } /* a tall logo (Kevin 2026-12-26: "little bit too large") */
 .pcard .lgx[data-logo="most-likely-to"] { scale: .8; } /* about 70% of the card, like the others (Kevin wants card logos smaller) */
 .lgx .lgx-base { position: relative !important; height: auto !important; }
 .lgx-l { position: absolute; inset: 0; display: block; }
@@ -81,8 +82,6 @@
 @keyframes lgx-flicker { 0%, 78%, 100% { opacity: 1 } 80% { opacity: .2 } 81.5% { opacity: 1 } 83% { opacity: .3 } 84% { opacity: 1 } 89% { opacity: .45 } 90% { opacity: 1 } }
 .a-drive { animation: lgx-drive 1.1s infinite; }
 @keyframes lgx-drive { 0%, 100% { transform: none } 30% { transform: translateY(calc(var(--ky) * -2.2%)) rotate(-.6deg) } 60% { transform: translateY(calc(var(--ky) * .4%)) } }
-.a-wave-hand { animation: lgx-hand 4s infinite; }
-@keyframes lgx-hand { 0%, 58%, 100% { transform: none } 64% { transform: rotate(-16deg) } 70% { transform: rotate(13deg) } 76% { transform: rotate(-11deg) } 82% { transform: rotate(7deg) } 88% { transform: none } }
 .a-hop { animation: lgx-hop 4s infinite; animation-delay: calc(var(--d) + var(--i) * .12s) !important; }
 @keyframes lgx-hop { 0%, 62%, 100% { transform: none } 70% { transform: translateY(calc(var(--ky) * -16%)) } 77% { transform: translateY(0) scaleY(.9) } 82% { transform: none } }
 .a-sip { animation: lgx-sip 5s infinite; }

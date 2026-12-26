@@ -25,12 +25,14 @@ const fits = async (p, who) => { for (const b of await p.evaluate(() => {
   for (const e of document.querySelectorAll(".dg-page h1, .dg-ask, .dg-story, .dg-side div, .dg-mini h2, .dg-say b")) if (e.offsetWidth && (e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 2) && !/Longn/.test(e.textContent)) bad.push(`cut off: ${e.className || e.tagName} "${e.textContent.slice(0, 60)}" ${e.scrollHeight}/${e.clientHeight}`);
   return bad;
 })) check(false, `${who}: ${b}`); };
+/** The intro film plays once the game has started. Skip it, or see that it plays. */
+const film = async (p, name, phone) => { const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, "no intro film"); await shot(p, name, 1200); if (phone) check(/slow news day/.test(await phone.locator("body").innerText()), "phones should say the film is on"); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }); };
 const next = async (tv) => { const b = tv.locator(".dg-acts .btn"); if (await b.count()) { await b.first().click({ timeout: 900 }).catch(() => {}); return true; } return false; };
 
 async function solo(width = 1600, height = 900, whole = true) {
   const w = `${width}x${height}`, small = height < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, whole ? 6 : 4); const p = await ctx.newPage(); watch(p, w);
   await p.goto(`${base}/?nowelcome#/most-likely-to`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); if (whole) await shot(p, "lobby", 500); await p.locator(".lobby-start").click();
-  await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 20_000 }); let pages = 0; const end = Date.now() + 90_000;
+  await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 20_000 }); await film(p, "film"); let pages = 0; const end = Date.now() + 90_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     const pick = p.locator(".dg-p:not(:disabled)"); if (await pick.count()) { await fits(p, w); await shot(p, `${w}-pick`, 150); await pick.nth(pages % 4).click({ timeout: 900 }).catch(() => {}); }
     if (await p.locator(".dg-acts .btn").count()) { await p.waitForTimeout(350); await fits(p, w); await shot(p, `${w}-${await p.locator(".dg-wall").count() ? "wall" : "page"}`, 700); if (!await p.locator(".dg-wall").count()) { pages++; if (!whole) break; } await next(p); }
@@ -45,7 +47,7 @@ async function group(n) {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 5); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/most-likely-to`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".dg-page").waitFor({ timeout: 20_000 });
+  await tv.goto(`${base}/?nowelcome#/most-likely-to`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".dg-page").waitFor({ timeout: 20_000 });
   const T = `tv${n}-`, end = Date.now() + 150_000; let pages = 0, votes = 0; const voted = new Set(); check(await tv.locator(".dg-p").count() === n, `the belt should hold ${n}`);
   while (Date.now() < end && !await tv.locator(".result").count()) {
     if (await tv.locator(".dg-acts .btn").count()) {

@@ -7,6 +7,8 @@ const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3]
 const check = (ok, what) => { if (!ok && !errors.includes(what)) errors.push(what); }, num = (t) => +(t || "").replace(/\D/g, "");
 const ANSWER = new Map(["general", "history", "music", "screen"].flatMap((s) => bank(s)).map((q) => [q.q, q.a]));
 const browser = await chromium.launch(), K = 4;
+/** The intro film plays before the first game after the app opens: is it on, and does Skip end it. */
+const film = async (p, name) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Last Orders intro film", `${name}: the wrong film`); await shot(p, `${name}-film`, 900); await f.locator(".film-skip").click(); await p.locator("#bf").waitFor(); };
 const fast = (ctx, k = K) => ctx.addInitScript((k) => {
   localStorage.setItem("gamesroom:adult", "1");
   const now = performance.now.bind(performance), t0 = now(), st = window.setTimeout, si = window.setInterval;
@@ -24,12 +26,12 @@ const state = (p) => p.evaluate(() => {
     for (const e of document.querySelectorAll(".bf-cell")) { const r = e.firstElementChild?.getBoundingClientRect() || e.getBoundingClientRect(); if (r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push(`off the barrel: ${e.textContent}`); }
     const say = document.querySelector(".bf-say p"); if (say && say.scrollHeight > 152) bad.push(`Len goes on too long: ${say.textContent}`);
   }
-  return { q: document.querySelector(".ask:not(.done) .question")?.textContent, live: !!document.querySelector("button.bf-answer:not(:disabled)"), done: !!document.querySelector(".ask.done"), why: !!document.querySelector(".bf-page.why"), big: document.querySelector(".bf-page .bf-big")?.textContent || "", kick: document.querySelector(".bf-kick")?.textContent || "", next: !!document.querySelector(".bf-next"), over: !!document.querySelector(".result"), scores: [...document.querySelectorAll(".bf-mug b")].map((b) => +b.textContent.replace(/\D/g, "")), low: [...document.querySelectorAll(".bf-mug")].map((m) => m.style.getPropertyValue("--d")), wet: document.querySelectorAll(".bf-stool.under").length, bad };
+  return { q: document.querySelector(".ask:not(.done) .question")?.textContent, live: !!document.querySelector("button.bf-answer:not(:disabled)"), done: !!document.querySelector(".ask.done"), why: !!document.querySelector(".bf-page.why"), big: document.querySelector(".bf-page .bf-big")?.textContent || "", kick: document.querySelector(".bf-kick")?.textContent || "", next: !!document.querySelector(".bf-next"), over: !!document.querySelector(".result"), scores: [...document.querySelectorAll(".bf-mug b")].map((b) => +b.textContent.replace(/\D/g, "")), low: [...document.querySelectorAll(".bf-mug")].map((m) => m.style.getPropertyValue("--beer")), wet: document.querySelectorAll(".bf-stool.under").length, bad };
 });
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await p.locator("#bf").waitFor(); await shot(p, "solo-start", 600);
+  await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); await shot(p, "solo-start", 600);
   let last = "", asked = 0, wrong = 0, wet = 0; const end = Date.now() + 160_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; s.bad.forEach((b) => check(false, `solo: ${b}`)); wet = Math.max(wet, s.wet);
@@ -53,7 +55,7 @@ async function group() {
     const c = await browser.newContext({ ...devices[process.argv[6] || "iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/last-orders`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator("#bf").waitFor();
+  await tv.goto(`${base}/?nowelcome#/last-orders`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${N}`);
   let asked = 0, last = "", wet = 0, sipped = 0; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 280_000; await shot(tv, T + "start", 500);
   while (Date.now() < end) {
     const s = await state(tv); if (s.over) break; s.bad.forEach((b) => check(false, `TV of ${N}: ${b}`)); wet = Math.max(wet, s.wet); sipped = Math.max(sipped, ...s.low.map(Number));
@@ -79,7 +81,7 @@ async function group() {
 async function shapes() {
   await Promise.all([[1280, 720], [1024, 768], [1366, 1024], [2560, 1080], [3840, 1080], [1180, 820], [844, 390]].map(async ([w, hh]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, ...(hh < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${w}x${hh}`);
-    await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator("button.bf-answer").first().waitFor({ timeout: 20_000 }); await shot(p, `shape-${w}x${hh}`, 150);
+    await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await film(p, `${w}x${hh}`); await p.locator("button.bf-answer").first().waitFor({ timeout: 20_000 }); await shot(p, `shape-${w}x${hh}`, 150);
     (await state(p)).bad.forEach((b) => check(false, `${w}x${hh}: ${b}`)); await ctx.close();
   }));
   console.log("shapes done");
