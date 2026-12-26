@@ -143,6 +143,9 @@ def mybigger(): # Mine's Bigger: one tiny stone, one eyebrow, and then everybody
     m.fx("swipe", 1.98, .12); m.fx("tile", 2.2, .6); m.put(drip(), 2.88, .16); m.put(squeak(), 2.88, .05)
     m.sing(3.5, (18.655, 27.6)); m.fx("boom", 3.5, .4, 1.4); m.fx("gallop", 3.9, .16, 2.6); m.fx("gasp", 6.72, .5, .6); m.fx("m-wreck", 8.3, .16, 1.4); m.fx("ooh", 8.6, .3); m.fx("fall", 9.3, .16, .5)
     m.fx("m-vault", 9.98, .35, 1); m.fx("boom", 10.0, .4, 1.2); m.fx("boing", 10.6, .22, .5); m.done("mybigger", .6)
-ALL = [mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses]
+def tallermoon(): # Mine's Bigger, the winner's: up and up, a telescope, and a bump on the head for the moon
+    m = Film("mightychoir", 12.1, 0); m.sing(.004, (9.18, 12.338), (18.655, 27.6)); m.fx("boom", .02, .25, 1); m.fx("m-rocket", .5, .16, 2.5); m.fx("slide", 3.17, .3, .4); m.fx("slide", 3.95, .3, .4); m.fx("gasp", 4.2, .4, .6)
+    m.fx("lc-pow", 6.32, .4); m.fx("boing", 6.36, .3); m.fx("gasp", 6.55, .3, .5); m.fx("swipe", 7.92, .3); m.fx("boing", 8.7, .22, .5); m.fx("fireworks", 9.5, .16, 2.6); m.fx("crowd", 9.5, .18, 2.6); m.fx("applause", 9.7, .14, 2.3); m.done("tallermoon", .6)
+ALL = [mybigger, tallermoon, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

@@ -15,12 +15,13 @@ import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { slopeStage, slopeReady, slopeSfx as sfx, TOP, DANGER } from "../lib/slopestage.js";
 import { HIKES, HIKE_MS, READY_MS, hike, warmHike } from "../lib/hikes.js";
-import { musicStop, themeSong } from "../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
 
 const MS = 16_000, SOLO_MS = 30_000, LAST = 45, SOLO_LAST = 30, PICK_MS = 20_000, PRIZES = [500, 250, 100];
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
+const mid = (s) => s.replace(/^(A|An|The) (?=[a-z])/, (w) => w.toLowerCase()); // "It was a crocodile"
 const steps = (n) => `${n} step${n === 1 ? "" : "s"}`, list = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 
 let filmShown = false; // the intro film plays before the first game only
@@ -29,7 +30,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("slope");
   const loading = slopeReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "menu"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "mountainpath"); // sung on the start screen, unless the film is about to sing it
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question. Right, and you climb one step.", "Quick answers score more. Wrong ones cost you 50 points.", "Steps 5, 9, 13 and 17 are dangerous: get one wrong there and you go back a step.",
@@ -40,10 +41,11 @@ export default async function play(root, game) {
   if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], last = solo ? SOLO_LAST : LAST;
-  musicStop(); // no tune under the climb yet
+  if (film) musicStop(); else musicStart("mountainpath");
   if (film) {
     filmShown = true; if (remote) phoneWait("Eyes on the TV.");
     await playFilm(ARRIVE_FILM, players); if (!life.alive) return;
+    musicStart("mountainpath");
   }
   warm(SUMMIT_FILM);
   players.forEach((p) => { p.step = 0; p.score = 0; p.miss = 0; });
@@ -157,8 +159,8 @@ export default async function play(root, game) {
   /** The rules on the sign. Nothing starts until somebody says so, here or on a phone (Kevin 2026-12-27: "pause here, you have to hit lets go"). */
   function rules() {
     const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
-    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quicker is more points."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
-      solo ? null : rule("In the lead?", "Three wrong in a row, slide to last."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win it to send somebody back two steps."), rule("The flag", `${solo ? `Reach step ${TOP} for` : `First to step ${TOP} wins`} 500 points.`)), go);
+    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quick ones score more."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
+      solo ? null : rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win, and send somebody back two steps."), rule("The flag", `${solo ? `Reach it for` : `First one there wins`} 500 points.`)), go);
     return new Promise((done) => {
       let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
       const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
@@ -197,10 +199,10 @@ export default async function play(root, game) {
     if (slid) slid.step = Math.min(...players.filter((p) => p !== slid).map((p) => p.step)); // level with whoever is last by now
     for (const p of players) if (p !== winner) tell(p, said.get(p));
     if (good.length) sfx("climb"); if (slid) sfx("slide"); else if (slipped.length) sfx("slip");
-    const it = `It was ${q.a}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact"), mine = res.get(me.id);
+    const it = `It was ${mid(q.a)}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact"), mine = res.get(me.id);
     if (!winner) {
       if (slid) show("say", kick(it), big(`${slid.name} slides!`), line("Three wrong in a row, all the way down to last place."), fact);
-      else if (solo) mine.ok ? show("say", kick("Right!"), big("Up you go!"), line(it), fact) : show("say", kick(it), big(slipped.length ? "You slip!" : "You’re stuck!"), line(mine.value === null ? "You ran out of time." : `You said ${mine.value}${stop(mine.value)}`), fact);
+      else if (solo) mine.ok ? show("say", kick("Right!"), big("Up you go!"), line(it), fact) : show("say", kick(it), big(slipped.length ? "You slip!" : "You’re stuck!"), line(mine.value === null ? "You ran out of time." : `You said ${mid(mine.value)}${stop(mine.value)}`), fact);
       else show("say", kick(it), big(!bad.length ? "Everybody climbs!" : !good.length ? "Nobody got it!" : good.length === 1 ? `${good[0].name} climbs!` : `${good.length} climb!`), slipped.length ? line(`${list(slipped.map((p) => p.name))} ${slipped.length > 1 ? "slip" : "slips"} back a step.`) : null, fact);
     }
     await move(); if (!life.alive) return;
