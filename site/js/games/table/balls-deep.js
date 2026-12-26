@@ -18,7 +18,7 @@ import { say, line } from "../../lib/bpcast.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
-import { PARENTS_FILM } from "../../lib/bdfilm.js";
+import { PARENTS_FILM, blastFilm } from "../../lib/bdfilm.js";
 
 const ROUNDS = 10;
 const CUP_SIPS = { mild: 1, spicy: 2, wild: 3 };
@@ -267,6 +267,7 @@ export default async function play(root, game) {
   await off();
   if (!life.alive) return;
   st.destroy();
-  const humans = players.filter((p) => !p.cpu);
+  const humans = players.filter((p) => !p.cpu), best = winner ? winner.ps.filter((p) => !p.cpu) : [];
+  if (best.length) { if (isParty(players)) phoneWait("Eyes on the TV! The keg is about to blow."); await playFilm(blastFilm(best), humans); if (!life.alive) return; } // no ride for a draw, or for The House
   finish(ui.body, game, humans, { lines: [winner ? `${winner.name} took it, ${Math.max(red.left.length, blue.left.length)} cups to ${Math.min(red.left.length, blue.left.length)}.` : "A draw. Everybody drinks.", "10 points a challenge, 30 a cup sunk, 50 for the winning team.", SAFE], onAgain: () => play(root, game) });
 }
