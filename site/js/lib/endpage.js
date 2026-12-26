@@ -29,13 +29,18 @@ const LOOK = {
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
   roulette: { chip: [120, 68], win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the car and the house`, none: "The house keeps the house", alone: "It’s the bus home!", out: "Wait for the bus!" },
+  "close-call": { chip: [120, 70], win: (w, n) => `${w} ${verb(n, "leads", "lead")} the parade`, none: "Everybody missed", alone: "Off with the clowns!", out: "Back in the bucket!" },
+  "full-house": { chip: [118, 66], win: (w, n) => `${w} ${w === "You" || n.length > 1 ? "are" : "is"} top of the charts`, none: "Nobody made the charts", alone: "Not a hit tonight", out: "You’re a B-side!" },
+  "take-your-pick": { chip: [122, 66], win: (w, n) => (w === "You" ? "You rock, they wait" : `${w} ${verb(n, "rocks", "rock")}, you wait`), none: "Nobody’s on stage", alone: "Back of the queue!", out: "Back of the queue!" },
+  "double-bill": { chip: [112, 62], win: (w) => `${w} can read a map`, none: "Everybody’s lost", alone: "Lost in the jungle!", out: "Lost in the jungle!" },
+  "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
 
 const list = (n) => (n.length < 3 ? n.join(" and ") : n.length === 3 ? `${n[0]}, ${n[1]} and ${n[2]}` : `${["Four", "Five", "Six", "Seven", "Eight"][n.length - 4]} players`);
 const px = (v) => `calc(var(--k) * ${Math.round(v * 10) / 10}px)`;
-const art = (id, which, front) => `/brand/ends/${id}-${which}${front ? "-front" : ""}.webp`;
+const art = (id, which, front) => `/brand/ends/${id}-${SETS[id][which]?.a || which}${front ? "-front" : ""}.webp`;
 const X0 = 225, Y0 = 196, WIDE = 830, HIGH = 550; // the part of the 1600 x 900 page the sets were drawn in
 
 /** One picture, where it was drawn. */

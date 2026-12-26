@@ -14,6 +14,7 @@ import { SETS } from "../data/oddoneout.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { TOUR_FILM } from "../lib/obfilm.js";
+import { congaFilm } from "../lib/obwin.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 import { BITES, BITE_END, bitesReady } from "../lib/obbites.js";
 
@@ -247,6 +248,10 @@ export default async function play(root, game) {
     sign(!top ? "Nobody wins!" : best.length > 3 ? `${best.length} players win!` : best.length > 1 ? `${names(best.map((p) => p.name))} win!` : `${best[0].name} wins!`, top ? `${top.toLocaleString()} metres up${best.length > 1 ? " each" : ""}, and bone dry.` : "Everybody’s in the water. The sharks have had a lovely time.", "final");
     players.forEach((p) => tell(p, { step: "wait", big: best.includes(p) && top ? "You win!" : "All done", text: p.score ? `You finished ${p.score.toLocaleString()} metres up.` : "You finished in the water.", m: p.score, sea: st.get(p.id).sea }));
     await hold(5000, true); if (!life.alive) return;
+  }
+  if (solo ? !S[0].sea : top) { // the winner's film: on your own you have to stay dry for all ten rounds
+    if (party.room) phoneWait("Eyes on the TV! Everybody join the conga.");
+    await playFilm(congaFilm(best), players); if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
