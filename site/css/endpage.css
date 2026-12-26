@@ -9,6 +9,7 @@
 :is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
 :is(.es, .pe)[data-g="timeline"] { --f: "DM Serif Display", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
 :is(.es, .pe)[data-g="most-likely-to"] { --f: "Pirata One", serif; --panel: #4a0e12; --gold: #f6dfa6; --f1: #4a3427; --f2: #2c1d16; --f3: #1a100c; }
+:is(.es, .pe)[data-g="truth-or-sip"] { --f: "Grenze Gotisch", serif; --panel: #3a1468; --f1: #3d2160; --f2: #24123c; --f3: #12081f; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 
 .es[data-g="most-likely-to"] .es-title { font-weight: 400; font-size: calc(var(--k) * 38px / var(--len, 1)); } .es[data-g="most-likely-to"] .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); }
