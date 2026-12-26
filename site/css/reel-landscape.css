@@ -37,6 +37,3 @@ html.lphone .fr .fr-rva { font-size: 24px; margin-bottom: 8px; } html.lphone .fr
 html.lphone .fr .fr-rvq { font-size: 13px; margin-bottom: 8px; } html.lphone .fr .fr-rvres { font-size: 13.5px; padding-bottom: 12px; margin-bottom: 14px; } html.lphone .fr .fr-rvdyk p { font-size: 13.5px; line-height: 1.4; }
 /* the narrowest phones with a full table: names win over the pieces ring ("3 of 6" still says it) */
 @media (max-width: 740px) { html.lphone .fr .fr-score:has(.fr-who:nth-child(5)) .fr-ring { display: none; } }
-/* the Cashier at the end, shrunk so Play again is on the screen */
-html.lphone .fr .fr-cash { zoom: .74; padding-top: 26px; margin: 0; }
-html.lphone .fr .fr-cash .cs-note { display: none; } html.lphone .fr .fr-cash .cs-btns .btn { flex: none; white-space: nowrap; }
