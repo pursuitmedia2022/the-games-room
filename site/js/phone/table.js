@@ -363,6 +363,6 @@ const tos = (m, ctx) => confess(m, ctx, "You’re in the booth. Confess…", [["
 const tosv = (m, ctx) => confess(m, ctx, `Do you believe ${m.who}?`, [["yes", "Believe"], ["no", "Nonsense"]], "Hear them out first. If the room says nonsense, they sip.");
 
 export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
-const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+const FELTS = { dice5: "lk-saloon", bus: "lk-cliff", glass: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

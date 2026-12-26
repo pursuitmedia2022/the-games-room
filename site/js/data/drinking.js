@@ -65,55 +65,6 @@ export const NEVER = {
   ],
 };
 
-export const LIKELY = {
-  mild: [
-    "Who's most likely to become famous?",
-    "Who's most likely to be late to their own wedding?",
-    "Who's most likely to survive a zombie apocalypse?",
-    "Who's most likely to cry at a film?",
-    "Who's most likely to win a game show?",
-    "Who's most likely to forget where they parked?",
-    "Who's most likely to adopt ten cats?",
-    "Who's most likely to talk their way out of a parking ticket?",
-    "Who's most likely to become a millionaire?",
-    "Who's most likely to get lost on a hike?",
-    "Who's most likely to laugh at the wrong moment?",
-    "Who's most likely to start a band?",
-    "Who's most likely to eat something off the floor?",
-    "Who's most likely to fall asleep first tonight?",
-    "Who's most likely to run a marathon?",
-    "Who's most likely to move to another country on a whim?",
-    "Who's most likely to win an argument they're wrong about?",
-    "Who's most likely to spend all their money in one day?",
-    "Who's most likely to be a reality TV star?",
-    "Who's most likely to trip over nothing?",
-  ],
-  spicy: [
-    "Who's most likely to text an ex tonight?",
-    "Who's most likely to get kicked out of a bar?",
-    "Who's most likely to lie about where they are?",
-    "Who's most likely to have a secret social media account?",
-    "Who's most likely to go on three dates in one weekend?",
-    "Who's most likely to start drama at a wedding?",
-    "Who's most likely to forget someone's name mid-conversation?",
-    "Who's most likely to dance on a table?",
-    "Who's most likely to end up in the group chat for the wrong reasons?",
-    "Who's most likely to have the worst browser history?",
-    "Who's most likely to flirt their way to the front of a queue?",
-    "Who's most likely to lose their shoes on a night out?",
-  ],
-  wild: [
-    "Who's most likely to marry someone they just met?",
-    "Who's most likely to have a secret tattoo?",
-    "Who's most likely to get a holiday romance?",
-    "Who's most likely to be the worst kisser?",
-    "Who's most likely to go skinny dipping?",
-    "Who's most likely to wake up somewhere they don't recognise?",
-    "Who's most likely to slide into a celebrity's messages?",
-    "Who's most likely to date two people at once?",
-  ],
-};
-
 export const TRUTHS = {
   mild: [
     "What's the most embarrassing song on your playlist?",
