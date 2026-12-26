@@ -62,7 +62,7 @@ def bowl():
     ball((0, 0, .82), .7, w, (1, 1, .2)); [cyl((a, -1.08, z), (a, -1.05, z-.45), .05, s, .09, 16) for a, z in ((-.5, 1.7), (.3, 1.4))]; [ball((a, -1.0, z), .13, w, (1, .4, .8), 14) for a, z in ((.6, 1.75), (-.2, 1.2), (.15, 1.95))]
     fr = group(new(lambda: (cyl((0, 0, -.02), (0, 0, .02), .3, M("#f6efdc", .6), n=40), [ball((q*.09, 0, .035), .05, M("#17120f", .4), n=12) for q in (-1, 1)], ball((0, .05, .03), .19, M("#17120f", .5), (0, 0, 0)))), (0, -1.2, 1.35), (math.pi/2, 0, 0))
 WEAP = dict(cake=(cake, 4.0, 4.0, 1.45, .2), teacup=(teacup, 3.0, 2.0, .5, .3), puff=(puff, 2.4, 2.6, 1.0, .1), duster=(duster, 2.4, 4.2, 1.75, 0), bowl=(bowl, 3.0, 3.6, 1.1, .25), salmon=(lambda: salmon(0, 0, .9, 1.35, (0, -.15, 0)), 3.9, 2.4, .9, 0), cigar=(cigar, 5.6, 2.8, .55, 0), trifle=(trifle, 3.0, 3.6, 1.5, .25), chandelier=(lampw, 3.6, 4.0, 1.5, .1), swordfish=(sword, 4.8, 2.8, 1.2, 0), piano=(piano, 4.6, 4.2, 1.7, .35))
-for nm in names:
+for nm in names if __name__ == "__main__" else ():
     reset(); rooms._m.clear(); rooms._sh.clear(); import cast; cast._c.clear(); sky([(0, "#8a7a80"), (1, "#5a5068")], .55); s = bpy.context.scene; s.render.film_transparent = True; s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_mode = "RGBA"
     if nm in WEAP: fn, w, h, cz, up = WEAP[nm]; fn(); px = 150; z = cz; rx = -.0; look = (0, -30*math.cos(up), cz+30*math.sin(up)); g = 1.6
     else: t = nm.endswith("-t"); cast.person(nm[:-2] if t else nm, (0, 0, 0), 1, 0, t); w, h, z = 3.8, 5.5, 2.55; px = 200; look = (0, -40, 2.9); g = 1
