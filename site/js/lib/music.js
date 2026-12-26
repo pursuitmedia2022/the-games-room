@@ -69,7 +69,7 @@ const TRACKS = {
   // Roulette (Kevin 2026-12-26): the big band song "One More Time" is sung on the start screen, then the bossa nova "Riviera" loops under the game
   gastonsturn: N("gastonsturn", 28, .26), /* the winner's film, lib/rlwinfilm.js */ onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
-  boredgods: N("boredgods", 11.6, .26), godgifts: N("godgifts", 33.4, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
+  boredgods: N("boredgods", 11.6, .26), thunderbolt: N("thunderbolt", 9.8, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game
   greedwich: N("greedwich", 35.11660, .26), greedwichfilm: N("greedwichfilm", 57.6, .26), goldenstatue: N("goldenstatue", 45.4, .26), capitalism: N("penthousehours", 44.44045, .13),
   // Capitalism event pages

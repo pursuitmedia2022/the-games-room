@@ -12,7 +12,7 @@ import { godOf, godEl, godsReady, godsSfx as sfx, popEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, LEVELS, sumsFor } from "../lib/sums.js";
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
-import { BORED_FILM, giftsFilm } from "../lib/sgfilm.js";
+import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 import { challenges } from "./gods-challenges.js";
 
@@ -224,7 +224,7 @@ export default async function play(root, game) {
   news(solo ? `${blocks(top)} high!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 24 ? "Zeus is worried about his job." : top >= 12 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${blocks(top)} high. Zeus is already bored again.`));
   players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `Your column is ${blocks(p.score)} high.` }));
   await hold(5500, true); if (!life.alive) return;
-  if (!solo || top >= 12) { await playFilm(giftsFilm(best[0], players), players); if (!life.alive) return; } // the winner gets a present from every god
+  if (!solo || top >= 12) { await playFilm(powerFilm(best, players), players); if (!life.alive) return; } // the winner takes Zeus's thunderbolt
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, { lines: [solo ? `Your column was ${blocks(top)} high.` : `${names(best.map((p) => p.name))} finished on top, ${blocks(top)} high.`], onAgain: () => play(root, game) });
 }
