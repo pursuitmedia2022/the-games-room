@@ -1,4 +1,4 @@
-// The four hubs on the home table. Kevin 2026-12-23: Party, Classic and Casino became Trivia, Board and Card Games; Card Games became Card & Casino 2026-12-26.
+// The four hubs on the home table. Kevin 2026-12-23: Party, Classic and Casino became Trivia, Board and Card Games; Card Games became Card & Casino, then Card & Dice (2026-12-26).
 // Their ids stay "party", "classic" and "casino" so links and open rooms keep working.
 // Each is a court card; its games are dealt as cards inside it.
 // Games not built yet are listed under `soon` and show as "Coming soon" cards.
@@ -13,8 +13,8 @@ export const HUBS = [
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Sum of the Gods second (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
     games: ["capitalism", "sum-of-the-gods", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
-  { id: "casino", players: "1–8", name: "Card & Casino", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
-    blurb: "Last Card, Doghouse Poker, blackjack and the casino tables. Played for chips, never real money.",
+  { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
+    blurb: "Last Card, Doghouse Poker, blackjack, roulette and craps. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
     // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
     // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.

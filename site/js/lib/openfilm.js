@@ -1,5 +1,5 @@
 // The opening film of the whole app, "Who's In?" (Kevin 2026-12-26: "it needs to be vegas...a giant party", "Just do a big dance number", "it needs to be about the games room").
-// The 20 player characters dance down a Vegas strip built out of games, one number for each part of the app (Trivia, Board, Card & Casino, Drinking), to the song he picked.
+// The 20 player characters dance down a Vegas strip built out of games, one number for each part of the app (Trivia, Board, Card & Dice, Drinking), to the song he picked.
 // Everybody is in except Prickly Pete, who doesn't dance. It ends under the welcome sign. lib/welcome.js plays it once each time the app is opened, in place of the old curtains.
 // Pictures: tools/opening/pack.py and sign.cjs. Soundtrack: tools/sounds/opening.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/opening/film.mjs).
 import { TURNS } from "../data/openart.js";

@@ -14,7 +14,7 @@ async function run(b, i, t, homeOnly) {
   await p.route('**/hubs/classic-games.svg', (r) => r.fulfill({ contentType: 'image/svg+xml', body: still(B[i]) }));
   await p.route('**/hubs/casino-games.svg', (r) => r.fulfill({ contentType: 'image/svg+xml', body: still(D[i]) }));
   await p.route('**/games/hubs.js', (r) => {
-    const s = fs.readFileSync(R + '/js/games/hubs.js', 'utf8').replace('name: "Party Games"', 'name: "Trivia Games"').replace('name: "Classic Games"', 'name: "Board Games"').replace('name: "Casino Games"', 'name: "Card & Casino"').replace('games: ["holdem"', 'games: ["last-card","holdem"').replace('"final-reel", "last-card",', '"final-reel",')
+    const s = fs.readFileSync(R + '/js/games/hubs.js', 'utf8').replace('name: "Party Games"', 'name: "Trivia Games"').replace('name: "Classic Games"', 'name: "Board Games"').replace('name: "Casino Games"', 'name: "Card & Dice"').replace('games: ["holdem"', 'games: ["last-card","holdem"').replace('"final-reel", "last-card",', '"final-reel",')
       .replace(/games: \["timeline".*\]/, 'games: ["timeline","one-take","sound-check","the-ladder","odd-one-out","lie-detector","double-bill","close-call"]')
       .replace('"outrank"]', '"outrank","doodle-duel","inside-job","phony","spectrum"]');
     r.fulfill(js(s));
