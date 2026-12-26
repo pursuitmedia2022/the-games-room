@@ -19,6 +19,8 @@ const choose = (p, box, sol) => p.evaluate(([box, sol]) => { for (const k of ["s
 
 /** The intro film comes up after Start, and Skip gets past it. */
 const film = async (p, name) => { await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await shot(p, `${name}-film`, 1500); await p.keyboard.press("Escape"); await p.locator(".film").waitFor({ state: "detached", timeout: 8000 }); };
+/** The winner's film, if somebody has solved it: have a look, then Skip. */
+const winFilm = async (p) => { if (!await p.locator(".film .film-skip").count()) return; await shot(p, "win-film", 900); console.log("the winner's film played"); await p.keyboard.press("Escape"); await p.locator(".film").waitFor({ state: "detached", timeout: 10_000 }); };
 /** The film to its very end, with nothing but its own song, and not a second time. */
 async function wholeFilm() {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); watch(p, "film");
@@ -38,7 +40,7 @@ async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: +(process.env.SCALE || 1) }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo"); await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, "solo");
   const end = Date.now() + BUDGET, seen = new Set(); let hour = "", k = 0;
   while (Date.now() < end) {
-    const s = await tvState(p); if (s.over) break; const h = s.row.split(" | ")[0]; if (h && !seen.has(h)) seen.add(h);
+    await winFilm(p); const s = await tvState(p); if (s.over) break; const h = s.row.split(" | ")[0]; if (h && !seen.has(h)) seen.add(h);
     const save = await p.evaluate(() => JSON.parse(localStorage.getItem("gr:save:motive") || "null")?.data);
     if (s.pick) { await shot(p, "solo-theory", 200); const acc = await p.locator(".mo-pick h3").textContent(); await choose(p, ".mo-pick", /Who did it/.test(acc) ? (process.env.WIN ? save?.sol : null) : null); await shot(p, "solo-theory-picked", 50); await p.locator(".mo-pick .gold").click({ timeout: 900 }).catch(() => {}); }
     else if (s.go) { await shot(p, "solo-hotel", 500, 2); if (process.env.WIN && save?.hour === 2) await p.locator(".mo-acts .gold").click({ timeout: 900 }).catch(() => {}); else await p.locator(".mo-go").nth(rnd(s.go)).click({ timeout: 900, force: true }).catch(() => {}); }
@@ -58,7 +60,7 @@ async function group() {
   await tv.goto(`${base}/?nowelcome#/motive`); await tv.locator(".lobby-start").click(); await tv.locator(".film-skip").waitFor({ timeout: 30_000 }); await phones[0].getByText("Trust nobody").waitFor({ timeout: 8000 }).catch(() => errors.push("phones: no word about the film")); await film(tv, "tv");
   const end = Date.now() + BUDGET, seen = new Set(), did = {}; let k = 0;
   while (Date.now() < end) {
-    const s = await tvState(tv); if (s.over) break; seen.add(s.row.split(" | ")[0]);
+    await winFilm(tv); const s = await tvState(tv); if (s.over) break; seen.add(s.row.split(" | ")[0]);
     if (/Pick a room/i.test(s.row)) await shot(tv, "tv-hotel", 400, 3); if (/Ask your/i.test(s.row)) await shot(tv, "tv-visit", 500, 3); if (s.weapon) await shot(tv, "tv-strike", 0, 6); if (s.proof) await shot(tv, "tv-proof", 200, 2); if (s.dark) await shot(tv, s.meter ? "tv-lamp" : "tv-dark", 500, 2); if (s.spot) await shot(tv, "tv-spot"); if (s.answer) await shot(tv, "tv-answer", 300);
     k++;
     await Promise.all(phones.map(async (ph, i) => {
