@@ -24,14 +24,14 @@ export function sgpad(m, ctx) {
 /** Round two: how hard should your sum be? */
 export function sgpick(m, ctx) {
   wear(); let done = false;
-  const card = (l) => h("button", { type: "button", class: `sg-tab ${l.id}`, onclick: (e) => { if (done) return; done = true; feel.thunk(); e.currentTarget.classList.add("hit"); setTimeout(() => ctx.answer(m.id, l.id), 260); } }, h("div", { class: "sg-tabtop" }, h("b", {}, l.n), h("span", {}, `up ${l.up}`)), h("p", {}, l.about));
-  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx), h("div", { class: "sgp-head" }, "How brave are you?"), h("div", { class: "sgp-tabs" }, LEVELS.map(card)), h("p", { class: "sgp-line" }, "It’s a secret. Get it wrong and you lose two blocks.")));
+  const card = (l) => h("button", { type: "button", class: `sg-tab ${l.id}`, onclick: (e) => { if (done) return; done = true; feel.thunk(); e.currentTarget.classList.add("hit"); setTimeout(() => ctx.answer(m.id, l.id), 260); } }, h("div", { class: "sg-tabtop" }, h("b", {}, l.n), h("span", {}, `+${l.up}`)), h("p", {}, l.about));
+  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx), h("div", { class: "sgp-head" }, "How brave are you?"), h("div", { class: "sgp-tabs" }, LEVELS.map(card)), h("p", { class: "sgp-line" }, "It’s a secret. Get it wrong and you lose 200.")));
 }
 /** Then the sum itself. */
 export function sgsum(m, ctx) {
   wear(); let done = false;
   const go = (v) => { if (done) return; done = true; pad.stop(); feel.thunk(); ctx.answer(m.id, v); }, pad = keyPad({ sound, onGo: go });
-  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx, () => { if (!done && pad.value() !== null) go(pad.value()); }), h("div", { class: `sgp-top sum ${m.long ? "long" : ""}` }, h("small", {}, m.head || `${m.level}, up ${m.up}`), h("div", { class: "sgp-sum" }, m.sum), pad.out), pad.el));
+  ctx.screen(h("div", { class: "sgp-play" }, clock(m, ctx, () => { if (!done && pad.value() !== null) go(pad.value()); }), h("div", { class: `sgp-top sum ${m.long ? "long" : ""}` }, h("small", {}, m.head || `${m.level}, for ${m.up} points`), h("div", { class: "sgp-sum" }, m.sum), pad.out), pad.el));
 }
 
 /** Hercules' Gym: the plates that make his weight. */
@@ -56,14 +56,14 @@ const hearts = (m, ctx) => race(m, ctx, () => {
   const count = h("b"), note = h("div", { class: "sgp-note", "aria-live": "polite" }, "Tap two hearts that make 100."), pad = heartPad({ sound, onPair: (a, b) => { feel.whoosh(); ctx.send({ t: "match", round: m.round, a, b }); } });
   return { el: h("div", { class: "sgp-play" }, clock({ ms: m.ms }, ctx), h("div", { class: "sgp-count" }, h("span", {}, "Make 100"), h("span", {}, "Couples ", count)), pad.el, note), news(m) {
     pad.set(m.board); count.textContent = m.n; const s = m.said; if (!s) return; s.ok ? feel.good() : feel.bad(); if (s.ok === false) pad.sulk(2000); note.className = `sgp-note ${s.ok ? "ok" : "no"}`;
-    note.textContent = s.late ? `Too late! ${s.late} got ${s.n}.` : s.ok ? `${s.a} and ${s.b}! Up one.` : `${s.a} and ${s.b} make ${s.a + s.b}. Have a think.`; } };
+    note.textContent = s.late ? `Too late! ${s.late} got ${s.n}.` : s.ok ? `${s.a} and ${s.b}! 50 points.` : `${s.a} and ${s.b} make ${s.a + s.b}. Have a think.`; } };
 });
 
 export function sumgods(m, ctx) {
   if (m.step === "flood") return flood(m, ctx);
   if (m.step === "hearts") return hearts(m, ctx);
   live = null; wear(); const god = m.god || godOf(ctx.color());
-  if (m.step === "did") { m.ok ? feel.good() : feel.bad(); page(ctx, god, m.big, m.text, h("div", { class: `sgp-by ${m.by < 0 ? "down" : ""}` }, m.by ? `${m.by > 0 ? "Up" : "Down"} ${Math.abs(m.by)}. ` : "", `Your column is ${m.score} high.`)); if (m.by) document.querySelector(".sgp-page .sg-god")?.append(popEl(m.by)); }
+  if (m.step === "did") { m.ok ? feel.good() : feel.bad(); page(ctx, god, m.big, m.text, h("div", { class: `sgp-by ${m.by < 0 ? "down" : ""}` }, `${big(m.score)} points`, m.place ? `. You’re ${m.place}.` : ".")); if (m.by) document.querySelector(".sgp-page .sg-god")?.append(popEl(m.by)); }
   else if (m.step === "end") { m.won ? feel.good() : feel.tap(); page(ctx, god, m.big, m.text); }
   else page(ctx, m.face || god, m.big || "Sum of the Gods", m.text || "Watch the TV.", h("div", { class: "sgp-by" }, `You are ${godName(god)}.`));
 }

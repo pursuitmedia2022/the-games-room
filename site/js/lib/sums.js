@@ -66,7 +66,7 @@ const SUMS = {
   god: [(t, r) => { const a = rnd(12, 19, r), b = rnd(12, 17 + t, r); return [`${a} × ${b}`, a * b]; }, (t, r) => { const p = one([15, 35, 45, 65, 85], r), n = rnd(3, 12, r) * 20; return [`${p}% of ${n}`, p * n / 100]; },
     (t, r) => { const a = rnd(23, 69, r), b = rnd(6, 9, r), c = rnd(13, 48, r); return [`${a} × ${b} − ${c}`, a * b - c]; }, (t, r) => { const a = rnd(12, 19, r), v = rnd(13, 28, r); return [`${a * v} ÷ ${a}`, v]; }, (t, r) => { const a = rnd(11, 16 + t, r), b = rnd(5, 9, r); return [`${a}² + ${b}²`, a * a + b * b]; }],
 };
-export const LEVELS = [{ id: "mortal", n: "Mortal", up: 1, about: "Small sums" }, { id: "hero", n: "Hero", up: 2, about: "Times tables and up" }, { id: "god", n: "God", up: 3, about: "The nasty ones" }];
+export const LEVELS = [{ id: "mortal", n: "Mortal", up: 100, about: "Small sums" }, { id: "hero", n: "Hero", up: 200, about: "Times tables and up" }, { id: "god", n: "God", up: 300, about: "The nasty ones" }];
 /** A sum for each level. used: a Set, so nobody sees the same sum twice in a game. */
 export function sumsFor(turn, used = new Set(), r = Math.random) {
   return Object.fromEntries(LEVELS.map(({ id }) => { for (let i = 0; ; i++) { const [q, a] = one(SUMS[id], r)(turn, r); if (i < 40 && used.has(q)) continue; used.add(q); return [id, { q, a }]; } }));

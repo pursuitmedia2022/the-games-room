@@ -1,6 +1,7 @@
 // Poker chips used across the whole app (Kevin 2026-12-06): strong solid colours, white edge spots, no white centres.
 // Players are chips in their colour with their character in the middle; answers A-D are chips from a four-colour deck.
 import { avatarPic } from "../data/avatars.js";
+import { MOODS } from "../data/moods.js";
 
 const SPOTS = '<circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="13.66 9.1"/>';
 const INLAY = '<circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>';
@@ -24,13 +25,19 @@ export function namedChipSvg(color, icon, name) {
   return `${SVG}${picture(color, icon)}<rect x="24" y="83" width="52" height="21" rx="10.5" fill="#14100c" stroke="#d4b07a" stroke-width="1.8"/><text x="51" y="98.6" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text></svg>`;
 }
 
-/** A player's chip drawn on a canvas for the intro films: w x h showing the area `view` (x, y, width, height) of the 100x100 chip, shrunk if the hat would poke out of it. */
-export async function playerChipCanvas(color, icon, w, h, view) {
+/** A player's chip drawn on a canvas for the intro films: w x h showing the area `view` (x, y, width, height) of the 100x100 chip, shrunk if the hat would poke out of it.
+ *  mood: another face, "shock", "flat" or "sly" (data/moods.js). */
+export async function playerChipCanvas(color, icon, w, h, view, mood) {
   const { src, box } = avatarPic(icon, color), img = new Image(); img.src = src; await img.decode();
   const [vx, vy, vw, vh] = view, foot = 98, k = Math.min(1, (foot - vy) / (foot - box[1]), (vy + vh - foot) / Math.max(1, box[1] + box[3] - foot), (50 - vx) / (50 - box[0]), (vx + vw - 50) / (box[0] + box[2] - 50));
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.scale(w / vw, h / vh); x.translate(50 - vx, foot - vy); x.scale(k, k);
   x.drawImage(img, box[0] - 50, box[1] - foot, box[2], box[3]);
+  const pic = /(\w+)-\d\.webp$/.exec(src)[1], at = mood && MOODS[pic][mood]; // Bony Tony has no "flat": his jaw is always shut
+  if (at) {
+    const [mx, my, mw, mh] = at, face = new Image(); face.src = `/img/chips/moods/${pic}-${mood}.webp`;
+    if (await face.decode().then(() => true, () => false)) x.drawImage(face, mx - 50, my - foot, mw, mh); // without it they keep their everyday face
+  }
   return c;
 }
 

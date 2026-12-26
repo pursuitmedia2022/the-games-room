@@ -1,21 +1,26 @@
-// Never Have I Ever's two films, both music videos to Come On Down (Kevin 2026-12-26: "more... music and fun intro. Doesnt need much of a premise").
-// The intro, "Heaven Is So Boring": everyone gets into heaven, it has one harp, and there's a party under the floor. Eight seconds in, the lifts drop and it is the whole song.
+// Never Have I Ever's two films.
+// The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): everybody is in heaven, bored stiff, listening to a harp. The lift goes ding, and its doors
+// open on the devil's party in the basement. They look at each other, all pile in and drop, to the chorus of Come On Down.
 // The players are the chips of whoever is playing; one or two get friends from the stand-ins. lib/film.js plays it; the voices, the effects
-// and the song (Come On Down) are one soundtrack, tools/sounds/liftdownfilm.py, and the pictures come from tools/lift-down/filmpack.py. Old Nick is a chip like the rest (tools/profile-chips).
+// and the song (Come On Down) are one soundtrack, tools/sounds/shortintros.py and liftdownfilm.py, and the pictures come from tools/lift-down/filmpack.py. Old Nick is a chip like the rest (tools/profile-chips).
 // The winner's film, prizeFilm(best), is further down: Old Nick has a prize for the naughtiest guest, then it is the song again with the winner at the front of it.
 // TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/lift-down/film.mjs).
 import { castOf } from "./film.js";
 
 const S = 4.9, WIN = 37.6; // the winner's film: when the song starts, and how long it all is
-const W = 1600, H = 900, BEAT = 60 / 112, BOOM = 4.4, SONG = BOOM + 8 * BEAT, LEN = 40.4; // BOOM: the party starts under the floor. SONG: when the song starts, as in liftdownfilm.py. From there the scenes run on the song's own seconds
+const W = 1600, H = 900, BEAT = 60 / 112, LEN = 11.2;
+/** The intro. DING: the lift. LOOK: at each other. C: the chorus, from 23.59 in the song. */
+const DING = 2.3, LOOK = 3.25, C = 3.9;
+/** The faces they pull. */
+export const FACES = ["flat", "shock", "sly"];
 const DIR = "/brand/liftdown/", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.startsWith("/") ? "logo" : n.split("/").pop()] = i; done(true); }; i.onerror = () => done(false); i.src = n.startsWith("/") ? n : `${DIR}${n}.webp`; });
 const FILES = [...["heaven", "basement", "doors", "harp", "mirror", "sax", "trombone", "bass", "drums", "drink", "nick", "grape", "stand"].map((n) => `film/${n}`), "hotel", "cage", "/brand/hubs/games/never-have-i-ever.webp"];
 const load = () => (loading ||= Promise.all([...FILES.map(pic), ...["60px Limelight", '800 60px "Open Sans"'].map((f) => Promise.resolve(document.fonts?.load(f)).catch(() => null))])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const BORING_FILM = { label: "The Never Have I Ever intro film", song: "heavenisboring", length: LEN, video: DIR + "film/intro.mp4", busy: 35, look: "lift", load,
-  make: async (ctx, players) => intro(ctx, await castOf(players), Math.max(1, Math.min(8, players.length))) };
+export const BORING_FILM = { label: "The Never Have I Ever intro film", song: "heavenisboring", length: LEN, video: DIR + "film/intro.mp4", busy: 8.5, look: "lift", load,
+  make: async (ctx, players) => intro(ctx, await castOf(players, FACES), Math.max(1, Math.min(8, players.length))) };
 
 /** The winner's film, before the cashier. best = whoever has the most sins (none = say no names, for the slow TVs' copy). */
 export const prizeFilm = (best) => ({ label: "The winner's film", song: "goldengrape", length: WIN, video: DIR + "film/win.mp4", busy: 33.5, look: "lift", load,
@@ -33,7 +38,7 @@ const GOLD = "#ffd76a", CREAM = "#fff6e2";
 
 /** Draws the intro, or with wins (how many share first place; they come first in stars) the winner's film. */
 export function intro(X, stars, playing = 1, wins = 0, names = []) {
-  const cast = stars, many = max(3, playing), all = [...Array(many).keys()], STAR = 0;
+  const cast = stars, many = max(wins ? 3 : 4, playing), all = [...Array(many).keys()];
   /* ---------- what it draws with ---------- */
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   const flat = (fn) => { const q = X.canvas.width / W; X.save(); X.setTransform(q, 0, 0, q, 0, 0); fn(); X.restore(); };
@@ -43,7 +48,7 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
   const shadow = (x, y, w, c = "rgba(20,4,4,.42)") => { X.fillStyle = c; X.beginPath(); X.ellipse(x, y, w, w * 0.15, 0, 0, 7); X.fill(); };
   const put = (n, x, y, w, o = {}) => { const p = PICS[n], hh = w * p.height / p.width; at(x, y, () => X.drawImage(p, -w / 2, o.foot ? -hh : -hh / 2, w, hh), o); };
   /** One of the cast, by the middle of the chip, d wide. */
-  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(cast[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
+  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage((o?.mood && cast[i][o.mood]) || cast[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
   /** The devil, by the middle of his chip, d wide. */
   const nick = (x, y, d, o) => at(x, y, () => X.drawImage(PICS.nick, -d * 0.573, -d * 0.818, d * 1.151, d * 1.516), o);
   /** Places for everybody, side by side, in two rows from five up: [who, x, y, size], the back row first and in the gaps, so hats do not hide faces. */
@@ -53,8 +58,6 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
   /** What somebody says, in big letters with a dark edge. It stays put while the camera moves. */
   const say = (text, x, y, size, T, from, to = 1e9, { turn = 0, fill = CREAM, edge = "50,14,8" } = {}) => { const t = T - from; if (t < 0 || T > to) return; const k = lerp(0.6, 1, spring(t / 0.22));
     flat(() => { X.globalAlpha = clamp(t / 0.06) * clamp((to - T) / 0.1); X.translate(x, y); X.rotate(turn); X.scale(k, k); X.font = `${size}px Limelight, serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = `rgba(${edge},.35)`; X.lineWidth = size * 0.3; X.strokeText(text, 0, 5); X.strokeStyle = `rgba(${edge},.97)`; X.lineWidth = size * 0.19; X.strokeText(text, 0, 1); X.fillStyle = fill; X.fillText(text, 0, 0); }); };
-  /** What day it is, on a gold plate. */
-  const plate = (text, T, from, to = 1e9) => { const t = T - from; if (t < 0 || T > to) return; flat(() => { X.globalAlpha = clamp((to - T) / 0.15); X.font = '800 44px "Open Sans", sans-serif'; const w = X.measureText(text).width + 64, x = lerp(-w - 20, 48, easeOut(t / 0.35)); X.fillStyle = "rgba(0,0,0,.35)"; X.beginPath(); X.roundRect(x + 3, 787, w, 76, 12); X.fill(); const g = X.createLinearGradient(0, 780, 0, 856); g.addColorStop(0, "#ffe9a8"); g.addColorStop(1, "#d99b2b"); X.fillStyle = g; X.beginPath(); X.roundRect(x, 780, w, 76, 12); X.fill(); X.fillStyle = "#4a1a0c"; X.textAlign = "left"; X.textBaseline = "middle"; X.fillText(text, x + 32, 820); }); };
   const twinkle = (x, y, r, a = 1, c = "#fffbe0") => { if (a <= 0) return; X.save(); X.globalAlpha *= a; X.fillStyle = c; X.beginPath(); for (let i = 0; i < 8; i++) { const q = i * PI / 4, k = i % 2 ? r * 0.16 : r; X.lineTo(x + cos(q) * k, y + sin(q) * k); } X.fill(); X.restore(); };
   const note = (x, y, s, c, turn = 0) => at(x, y, () => { X.fillStyle = c; X.beginPath(); X.ellipse(0, 0, 17, 12, -0.35, 0, 7); X.fill(); X.fillRect(11, -66, 7, 64); X.beginPath(); X.moveTo(11, -66); X.quadraticCurveTo(44, -56, 38, -20); X.quadraticCurveTo(34, -40, 11, -44); X.fill(); }, { sx: s, sy: s, turn });
   /** The two lift doors across the whole picture. open: 0 shut, 1 gone. */
@@ -62,41 +65,36 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
 
   /* ---------- heaven ---------- */
   const SOFT = "rgba(110,120,170,.3)", HARP = [262, 632, 205];
-  const cloud = (z, x, y) => { camera(x, y, z); X.drawImage(PICS.heaven, 0, 0, W, H); };
-  const line = spots(many, 850, many > 4 ? 705 : 660, 1020, many > 4 ? 158 : 215, { gap: many > 4 ? 1.6 : 1.22, up: 1.02 });
+  const cloud = (z, x, y) => { camera(x, min(y, H - 450 / z), z); X.drawImage(PICS.heaven, 0, 0, W, H); };
+  const line = spots(many, 815, many > 4 ? 705 : 660, 1020, many > 4 ? 158 : 215, { gap: many > 4 ? 1.6 : 1.22, up: 1.02 });
   /** The harp, playing to itself. The same few notes, for ever. */
   const harp = (T, play = 1) => { shadow(HARP[0], HARP[1] - 2, 90, "rgba(90,70,40,.3)"); put("harp", HARP[0], HARP[1], HARP[2], { foot: true, turn: sin(T * 2.1) * 0.025 * play }); if (play) for (let i = 0; i < 4; i++) { const u = (T * 0.42 + i / 4) % 1; X.save(); X.globalAlpha = sin(u * PI) * 0.9; note(HARP[0] + 40 + u * 150, HARP[1] - 250 - u * 150 + sin(u * 9 + i) * 14, 0.62, "#c8912c", sin(u * 7) * 0.2); X.restore(); } };
-  const stand = (T, how = () => ({})) => { for (const [i, x, y, d] of line) { const o = how(i, x, y, d) || {}; if (o.off) continue; shadow(x + (o.x || 0), y + d * 0.55, d * 0.42, SOFT); chip(i, x + (o.x || 0), y + (o.y || 0), d * (o.k || 1), { turn: o.turn || 0, sx: o.sx || 1, sy: o.sy || 1 }); } };
-  function arrive(T) { // 0 to 4.85: ding, and there it is
-    const open = ease((T - 0.35) / 0.75), z = lerp(1.22, 1.03, easeOut((T - 0.3) / 2.4)); X.save(); cloud(z, 800, lerp(470, 450, T / 3)); harp(T, 0); stand(T, (i, x, y, d) => { const u = clamp((T - 0.95 - (i % 4) * 0.09) / 0.7), jump = T > 1.6 && T < 3 ? abs(sin((T - 1.6) * 8 + i)) * 34 : 0; return { off: !u, x: (x - 800) * (1 - u) * -0.4, y: (1 - easeOut(u)) * 520 - sin(u * PI) * 120 - jump, k: lerp(1.7, 1, easeOut(u)), turn: sin(T * 6 + i * 2) * 0.06 }; }); X.restore();
-    const flash = clamp(1.5 - T) * open; if (flash) { X.save(); X.globalCompositeOperation = "screen"; glow(800, 420, 1100, "255,240,190", flash); X.restore(); } for (let i = 0; i < 10; i++) twinkle(120 + noise(i * 5) * 1360, 80 + noise(i * 9) * 420, 26 + noise(i) * 26, abs(sin(T * 4 + i * 1.9)) ** 4 * open); doors(open);
-    say("Heaven!", 800, 190, 150, T, 1.2, 2.9, { fill: GOLD }); plate("DAY ONE", T, 1.5); }
-  function strings(T) { // 3.0 to BOOM: the entertainment
-    const t = T; X.save(); cloud(lerp(1.95, 2.15, t / 1.4), 420, 470); harp(T); for (let i = 0; i < 7; i++) twinkle(200 + noise(i * 3) * 150, 330 + noise(i * 7) * 260, 20 + noise(i) * 14, abs(sin(T * 5 + i)) ** 4); X.restore(); say("Please enjoy the harp.", 800, 130, 104, T, 0.05, 1e9, { fill: "#ffffff", edge: "70,60,110" }); }
-  const thump = (T) => { return exp(-((max(0, T) / BEAT) % 1) * 5); };
-  function boom(T) { // the party, through the floor
-    const t = T, k = thump(T), up = ease((t - 0.75) / 0.3), over = ease((t - 1.1) / 0.35), z = lerp(1.05, 1.16, ease(t / 3)); X.save(); cloud(z, 830, lerp(460, 510, ease(t / 3)) + k * 7); harp(T, 0); glow(830, 950, 900, "255,70,30", 0.35 + 0.5 * k);
-    stand(T, (i, x, y, d) => ({ turn: lerp(lerp(i % 2 ? 0.2 : -0.22, 0, up), PI * (i % 2 ? 0.86 : -0.86), over), y: d * lerp(0.1, 0.02, over) - k * (over ? 9 : 26) - sin(over * PI) * 90 })); X.restore();
-    for (let b = 0; b < 3; b++) say("BOOM", [430, 800, 1170][b], [240, 170, 240][b], 104, T, b * BEAT, 3 * BEAT + 0.05, { fill: "#ff9a4a", turn: [-0.12, 0, 0.12][b] }); say("Is that a conga line?", 800, 170, 108, T, 1.65); }
-  function dash(T) { // and everybody out
-    const t = T; X.save(); cloud(lerp(1.1, 1.35, ease(t / 1.1)), 800, lerp(480, 470, t)); glow(830, 950, 900, "255,70,30", 0.3 + 0.4 * thump(T)); harp(T, 0); glow(800, 490, 260, "255,240,190", 0.9 * ease(t / 0.3));
-    const back = [...line].sort((a, b) => a[2] - b[2]); for (const [i, x, y, d] of back) { const u = clamp((t - (i % 4) * 0.08) / 0.85), k = easeIn(u) * 0.5 + u * 0.5, s = lerp(1, 0.24, k); if (u >= 1) continue; chip(i, lerp(x, 800, k), lerp(y, 545, k) - abs(sin(t * 17 + i)) * 60 * s, d * s, { turn: sin(t * 17 + i) * 0.18 }); if (u > 0.05 && u < 0.9) for (let q = 0; q < 3; q++) { X.fillStyle = `rgba(255,255,255,${0.7 * (1 - u)})`; X.beginPath(); X.arc(lerp(x, 800, k * 0.8) + (q - 1) * 36, lerp(y, 560, k * 0.8) + d * 0.55 * s, 34 * s + q * 6, 0, 7); X.fill(); } } X.restore(); }
-
-  /* ---------- the lift ---------- */
-  const HH = 1220, TOP = 600, FLOOR = 1090, col = (i) => (many > 6 ? [0, 1, 2, 3, 4, 5, 6, 7] : many > 4 ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5])[i], sx = (i) => 142 + 189.3 * col(i); // the hotel, drawn 1600 wide
-  const DROP = (i) => i === STAR ? 4.75 : i === 1 ? 1.0 : i === 2 ? 2.62 : 3.2 + (i - 3) * 0.16;
-  const liftY = (i, T) => { const t = T - DROP(i); return TOP - (t > -0.12 && t < 0 ? sin((t + 0.12) / 0.12 * PI) * 9 : 0) + (t > 0 ? min(1500 * t * t + 120 * t, FLOOR - TOP + 200) : 0); };
-  /** One lift with somebody in it, by the middle of the cage's floor line. */
-  const lift = (i, y, T, o = {}) => { const x = sx(i), w = 134, h = 181, falling = T > DROP(i); X.strokeStyle = "rgba(40,26,16,.8)"; X.lineWidth = 4; X.beginPath(); X.moveTo(x, 560); X.lineTo(x, y - 82); X.stroke(); glow(x, y, 85, "255,214,120", 0.75); chip(i, x, y + 14 - (falling ? 16 : 0) + (o.y || 0), 72, { turn: falling ? sin(T * 30 + i) * 0.25 : o.turn || 0 }); X.drawImage(PICS.cage, x - w / 2, y - 100, w, h); if (falling && y < FLOOR + 100) for (let k = -1; k < 2; k++) { X.strokeStyle = "rgba(255,240,200,.75)"; X.lineWidth = 6; X.lineCap = "round"; X.beginPath(); X.moveTo(x + k * 40, y - 130); X.lineTo(x + k * 40, y - 250 - (k ? 0 : 50)); X.stroke(); } };
-  const hotel = (T) => { X.drawImage(PICS.hotel, 0, 0, W, HH); glow(800, 1220, 900, "255,70,20", 0.22 + 0.18 * thump(T)); };
-  const mid = (sx(0) + sx(many - 1)) / 2, WIDE = many > 6 ? 1.02 : many > 4 ? 1.3 : 1.55;
-  const shaft = (T, z, x, y) => { camera(x, y, z); hotel(T); for (const i of all) { const yy = liftY(i, T); if (yy < FLOOR + 150) lift(i, yy, T, { turn: sin(T * 3 + i * 2) * 0.05 }); } };
-  function drops(T) { // "Come on down, the drinks are hot": and down they go, one after the other
-    X.save(); for (const i of all) if (i !== STAR) shake(T - DROP(i) - 0.5, 10); shaft(T, lerp(WIDE * 1.02, max(1.02, WIDE * 0.9), ease(T / 3)), mid, 640 + ease(T / 3) * 60 - (many > 6 ? 0 : 20)); X.restore(); say("Come on down!", 800, 122, 124, T, 0.5, 2.3, { fill: GOLD }); say("The drinks are hot!", 800, 122, 112, T, 2.35); }
-  function plunge(T) { // "Come on down, bring all you've got": the last one takes the long way
-    const t = T - 4.75, u = clamp(t / 3.6), z = 3.1, y = lerp(560, 1120, easeIn(u) * 0.45 + u * 0.55); X.save(); X.translate(sin(T * 70) * 5, cos(T * 61) * 6); camera(sx(STAR), y, z); X.drawImage(PICS.hotel, 0, 0, W, HH); X.restore(); veil(`rgba(120,10,0,${0.3 * u})`);
-    flat(() => { X.lineCap = "round"; for (let i = 0; i < 26; i++) { const v = (noise(i) + T * (2.2 + noise(i * 3) * 1.6)) % 1, x = noise(i * 7) * 1600; X.strokeStyle = `rgba(255,${lerp(240, 150, u)},${lerp(200, 70, u)},.55)`; X.lineWidth = 6 + noise(i * 5) * 8; X.beginPath(); X.moveTo(x, 1100 - v * 1300); X.lineTo(x, 1100 - v * 1300 - 230); X.stroke(); } glow(800, 450, 420, "255,214,120", 0.8); const w = 560, h = w * 362 / 268, y0 = 420 + sin(T * 33) * 9; chip(STAR, 800, y0 + 30 - 60 * sin(clamp(t / 0.5) * PI / 2), 300, { turn: sin(T * 17) * 0.3 }); X.drawImage(PICS.cage, 800 - w / 2, y0 - h * 0.55, w, h); });
-    const F = ["PENTHOUSE", "FLOOR 40", "FLOOR 28", "FLOOR 13", "FLOOR 6", "LOBBY", "BASEMENT"]; plate(F[min(6, floor(u * 7))], T, 4.6); say("Come on down!", 800, 122, 124, T, 4.8, 6.55, { fill: GOLD }); say("Bring all you’ve got!", 800, 122, 112, T, 6.6); }
+  const stand = (T, how = () => ({})) => { for (const [i, x, y, d] of line) { const o = how(i, x, y, d) || {}; if (o.off) continue; shadow(x + (o.x || 0), y + d * 0.55, d * 0.42, SOFT); chip(i, x + (o.x || 0), y + (o.y || 0), d * (o.k || 1), { turn: o.turn || 0, sx: o.sx || 1, sy: o.sy || 1, mood: o.mood }); } };
+  // the lift that is in the picture, and where its two doors meet
+  const DOOR = [735, 372, 132, 232];
+  /** It slides open on the party in the basement. open: 0 shut, 1 wide. */
+  function way(T, open) {
+    if (open <= 0) return; const [x, y, w, h] = DOOR, p = PICS.heaven, kx = p.width / W, ky = p.height / H; X.save(); X.beginPath(); X.rect(x, y, w, h); X.clip(); X.drawImage(PICS.basement, 380, 0, 512, 900 * PICS.basement.height / 1009, x - 20, y, w + 40, h);
+    X.save(); X.globalCompositeOperation = "screen"; ["255,60,160", "255,170,50", "150,80,255"].forEach((c, i) => glow(x + w / 2 + sin(T * 5 + i * 2) * 40, y + 60 + i * 40, 110, c, 0.35 + 0.25 * sin(T * 11 + i))); X.restore(); nick(x + w / 2, y + 150 - abs(sin(T * 7)) * 18, 74, { turn: sin(T * 7) * 0.16 });
+    for (const d of [0, 1]) { const off = open * w / 2 * (d ? 1 : -1); X.drawImage(p, (x + d * w / 2) * kx, y * ky, w / 2 * kx, h * ky, x + d * w / 2 + off, y, w / 2, h); } X.restore(); X.save(); X.globalCompositeOperation = "screen"; glow(x + w / 2, y + h * 0.7, 420, "255,90,70", 0.6 * open); X.restore();
+  }
+  function bored(T) { // for ever and ever: one harp
+    const u = T / DING; X.save(); cloud(lerp(1.08, 1.22, ease(u)), lerp(760, 830, u), 520); harp(T); stand(T, (i, x, y, d) => ({ mood: "flat", turn: (i % 2 ? 0.1 : -0.1) + sin(T * 1.3 + i * 2) * 0.05, y: ease(sin(T * 1.6 + i * 1.7)) * d * 0.05 })); X.restore();
+  }
+  function ding(T) { // the lift, and what's in it. They look at it, and then at each other
+    const t = T - DING, open = ease((t - 0.1) / 0.35), see = t > 0.38, eye = ease((T - LOOK) / 0.18); X.save(); cloud(lerp(1.22, 1.4, ease(t / 0.9)), lerp(830, 810, ease(t / 0.6)), lerp(520, 545, ease(t / 0.9))); way(T, open); harp(T, see ? 0 : 1);
+    stand(T, (i, x, y, d) => { const jump = clamp((t - 0.38 - (i % 3) * 0.04) / 0.3); return { mood: eye > 0.5 ? "sly" : see ? "shock" : "flat", x: (x < 800 ? -70 : 70) * ease(jump), y: -sin(jump * PI) * 60, turn: lerp(see ? 0 : i % 2 ? 0.1 : -0.1, i % 2 ? -0.2 : 0.2, eye) }; }); X.restore();
+  }
+  function pile(t) { // "Come on down": all in at once
+    X.save(); cloud(lerp(1.4, 1.75, ease(t / 1.05)), 805, 530); way(t + C, 1); harp(t, 0); const back = [...line].sort((a, b) => a[2] - b[2]);
+    for (const [i, x, y, d] of back) { const u = clamp((t - (i % 4) * 0.06) / 0.72), k = easeIn(u) * 0.5 + u * 0.5, s = lerp(1, 0.3, k); if (u >= 1) continue; chip(i, lerp(x + (x < 800 ? -70 : 70), 800, k), lerp(y, 530, k) - abs(sin(t * 17 + i)) * 60 * s, d * s, { mood: "sly", turn: sin(t * 17 + i) * 0.18 }); if (u > 0.05 && u < 0.9) for (let q = 0; q < 3; q++) { X.fillStyle = `rgba(255,255,255,${0.7 * (1 - u)})`; X.beginPath(); X.arc(lerp(x, 800, k * 0.8) + (q - 1) * 36, lerp(y, 560, k * 0.8) + d * 0.55 * s, 34 * s + q * 6, 0, 7); X.fill(); } } X.restore();
+  }
+  function plunge(t) { // "(going down!)": the whole lot of them in one lift
+    const u = clamp(t / 1.16), HH = 1220; X.save(); X.translate(sin(t * 70) * 5, cos(t * 61) * 6); camera(800, lerp(520, 1080, easeIn(u) * 0.4 + u * 0.6), 3.1); X.drawImage(PICS.hotel, 0, 0, W, HH); X.restore(); veil(`rgba(120,10,0,${0.3 * u})`);
+    X.lineCap = "round"; for (let i = 0; i < 26; i++) { const v = (noise(i) + t * (2.2 + noise(i * 3) * 1.6)) % 1, x = noise(i * 7) * 1600; X.strokeStyle = `rgba(255,${lerp(240, 150, u)},${lerp(200, 70, u)},.55)`; X.lineWidth = 6 + noise(i * 5) * 8; X.beginPath(); X.moveTo(x, 1100 - v * 1300); X.lineTo(x, 1100 - v * 1300 - 230); X.stroke(); }
+    glow(800, 450, 560, "255,214,120", 0.8); const w = 760, y0 = 450 + sin(t * 33) * 9, up = sin(clamp(t / 0.35) * PI / 2) * 70, h = 790; X.strokeStyle = "rgba(40,26,16,.9)"; X.lineWidth = 11; X.beginPath(); X.moveTo(800, -80); X.lineTo(800, y0 - h * 0.5); X.stroke();
+    const seats = spots(many, 800, y0 + (many > 4 ? 175 : 150), 540, many > 4 ? 200 : 210, { gap: many > 4 ? 0.8 : 0.74, up: 0.95 }); for (const [i, x, y, d] of seats) chip(i, x + sin(t * 21 + i * 2) * 8, y - up - abs(sin(t * 19 + i)) * 16, d, { mood: i % 3 === 1 ? "" : "shock", turn: sin(t * 17 + i) * 0.2 }); X.drawImage(PICS.cage, 800 - w / 2, y0 - h * 0.52, w, h);
+  }
 
   /* ---------- the best party in the world ---------- */
   const beat = (T) => (T - 0.02) / BEAT;
@@ -108,12 +106,6 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
   const ball = (T, y = 135) => { put("mirror", 800, y, 190, { turn: sin(T * 1.2) * 0.04 }); for (let i = 0; i < 4; i++) twinkle(750 + noise(i * 3) * 100, y - 10 + noise(i * 7) * 100, 34, abs(sin(T * 5 + i * 1.7)) ** 5); };
   const band = (T, y = 470, k = 1) => { const b = (i) => hop(T, i, 16) * (i % 2 ? 1 : 0.7); put("drums", 1045, y + 12, 250 * k, { foot: true, sy: 1 + sway(T, 0.03) }); put("bass", 560, y + 16 - b(0) * 0.6, 112 * k, { foot: true, turn: sway(T, 0.12) }); put("sax", 455, y - 40 - b(1), 105 * k, { turn: 0.1 + sway(T, 0.18) }); put("trombone", 1190, y - 130 - b(2), 185 * k, { turn: -0.1 - sway(T, 0.16) }); };
   const spark = (T, n = 26) => { for (let i = 0; i < n; i++) { const u = (noise(i * 7) + T * (0.25 + noise(i) * 0.25)) % 1; X.fillStyle = `rgba(255,${150 + floor(noise(i * 3) * 90)},60,${0.9 * (1 - u)})`; X.beginPath(); X.arc(noise(i * 5) * 1600 + sin(T * 2 + i) * 30, 920 - u * 800, 3 + noise(i * 9) * 4, 0, 7); X.fill(); } };
-  function shut(T) { // "Never have you ever? Honey, that's a lie": ding, and there is Old Nick
-    const t = T - 8.4, open = ease((T - 8.95) / 0.5), near = ease((T - 10.45) / 0.35), hit = t < 0.45; if (open > 0) { X.save(); club(lerp(lerp(1.25, 1.35, open), 2.1, near), 800, lerp(430, 385, near)); lights(T); ball(T, 60); band(T); glow(800, 380, 260, "255,220,140", 0.4); shadow(800, 482, 74); nick(800, 372 - hop(T, 0, 14), 175, { turn: sway(T, 0.12) }); X.restore(); }
-    X.save(); if (hit) { shake(t, 26); X.scale(1.03, 1.03); X.translate(-24, -14); } doors(open); X.restore(); if (!open) { X.save(); X.globalCompositeOperation = "screen"; glow(800, 700, 700, "255,60,20", 0.25 + 0.3 * thump(T)); X.restore(); } say("Never have you ever?", 800, 800, 112, T, 8.6, 10.55); say("Honey, that’s a lie!", 800, 800, 120, T, 10.65, 1e9, { fill: GOLD }); }
-  function roll(T) { // "I've got your name, and I know why": the spotlight finds every one of them
-    const t = T - 12.55, row = spots(many, 800, many > 4 ? 690 : 630, 1300, many > 4 ? 175 : 260, { gap: many > 4 ? 1.7 : 1.32, up: 1.12 }), step = floor(clamp(t / 3.0) * many), lit = (i) => t > 3.0 || i === min(many - 1, step); X.save(); club(1.08 + t * 0.02, 800, 500); veil("rgba(14,2,6,.5)"); band(T);
-    for (const [i, x, y, d] of row) { const on = lit(i), h = on ? hop(T, i, d * 0.22) + d * 0.08 : 0; if (on) beam(x, y + d * 0.6, d * 0.75, t > 3.0 ? 0.3 : 0.6); shadow(x, y + d * 0.6, d * 0.45); X.save(); if (!on) X.filter = "brightness(.45)"; chip(i, x, y - h, d, { turn: on ? sway(T, 0.12) : 0 }); X.restore(); } X.restore(); say("I’ve got your name…", 800, 122, 112, T, 12.6, 14.0); say("and I know why!", 800, 122, 124, T, 14.05, 1e9, { fill: GOLD }); }
   function singer(T) { // "Heaven's got harps, but I've got the band"
     const t = T - 17.15; X.save(); club(lerp(1.5, 1.72, ease(t / 2)), 800, 350); lights(T, 0.8); ball(T, 62); band(T); glow(800, 380, 260, "255,220,140", 0.5); shadow(800, 482, 80); nick(few ? 725 : 800, 372 - hop(T, 0, 16), 185, { turn: sway(T, 0.12) }); if (few) { shadow(905, 482, 70); heroes(905, 382 - hop(T, 1, 20), 150, 230, { turn: -sway(T, 0.14) }); } X.restore(); say("Heaven’s got harps…", 800, 800, 104, T, 17.2, 18); say("but I’ve got the band!", 800, 800, 112, T, 18.02, 1e9, { fill: GOLD }); }
   function cheers(T) { // "Come on down with a glass in your hand"
@@ -124,11 +116,8 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
     if (!wins) put("harp", head - n * gap + gap * 0.1, 790 - hop(T, 0, 34) * (1 - k), min(170, gap * 0.75), { foot: true, turn: sway(T, 0.12), sy: 1 - k * 0.2 }); for (let j = n - 1; j >= 0; j--) { const x = head - j * gap, y = 690 + (j % 2 ? 8 : -8) - hop(T, 0, 34) * (1 - k) + k * d * 0.2, o = { turn: sway(T, 0.16) * (j % 2 ? 1 : -1) + 0.05, sy: 1 - k * 0.24, sx: 1 + k * 0.1 }; shadow(x, 690 + d * 0.62, d * 0.46); const who = wins ? [0, -1][j] ?? j - 1 : j - 1; if (who < 0) nick(x, y, d * 1.08, o); else chip(who, x, y, d, o); if (wins && !j) put("grape", x + d * 1.02, y + d * 0.02, d * 0.95, { turn: -sway(T, 0.2) }); } X.restore();
     for (const [a, b] of [[21.5, 22.48], [23.6, 24.62]]) say("Come on down!", 800, 125, 122, T, a, b, { fill: GOLD }); for (const [a, b] of LOW) say("(going down!)", 800, 165, 112, T, a, b, { fill: "#ff9a4a" }); }
   function everybody(T) { // "Everybody comes on down!"
-    const t = T - 25.8, big = ease((T - 27.85) / 0.2), z = lerp(1.32, 1, easeOut(t / 1.2)) + big * 0.05 * exp(-(T - 27.85) * 2); X.save(); club(z, 800, 460); rays(800, 330, T, 0.13 + big * 0.1, 14); lights(T); ball(T, 70); band(T); spark(T, 40); if (few) { heroes(wins > 1 ? 740 : 760, 345 - hop(T, 0, 24) - big * 14, 190, 330, { turn: sway(T, 0.12) }); put("grape", wins > 1 ? 960 : 925, 362 - hop(T, 1, 14) - big * 20, 165, { turn: -sway(T, 0.1) }); } else nick(800, 345 - hop(T, 0, 18) - big * 12, 180, { turn: sway(T, 0.1) }); const M = few ? crowd.length : many, row = spots(M, 800, M > 4 ? 740 : 705, 1330, M > 4 ? 165 : 235, { gap: M > 4 ? 1.75 : 1.32, up: 1 }); for (const [n, x, y, d] of row) { const i = few ? crowd[n] : n; const h = hop(T, i, d * 0.22) * (T < 55 ? 1 : 0.3); shadow(x, y + d * 0.6, d * 0.45); anyone(i, x, y - h, d, { turn: sway(T, 0.14) * (i % 2 ? 1 : -1) }); }
-    if (big) for (let i = 0; i < 70; i++) { const u = T - 27.85, a = -PI / 2 + (noise(i) - 0.5) * 2.2, v = 700 + noise(i * 3) * 900, x = (i % 2 ? 120 : 1480) + cos(a) * v * u * (i % 2 ? 1 : 1), y = 860 + sin(a) * v * u + 620 * u * u; X.fillStyle = ["#ffd23f", "#ff5a3c", "#ff6fb4", "#fff6e2"][i % 4]; at(x, y, () => X.fillRect(-9, -5, 18, 10), { turn: T * 6 + i, sy: abs(sin(T * 7 + i)) }); } X.restore(); say("Everybody comes on down!", 800, 118, 104, T, 25.85, 1e9, { fill: GOLD }); }
-  function title(T) { // the name of the game
-    const t = T - 29.7; X.save(); club(1.12, 800, 470); lights(T); X.restore(); veil("rgba(24,4,4,.62)"); glow(800, 450, 800, "255,90,30", 0.35); rays(800, 450, T, 0.08); shake(t - 0.12, 16); const z = t < 0.12 ? lerp(2.2, 1, easeIn(t / 0.12)) : 1 + exp(-(t - 0.12) * 7) * sin((t - 0.12) * 30) * 0.05; put("logo", 800, 445, 770, { sx: z, sy: z }); }
-
+    const t = T - 25.8, big = ease((T - 27.85) / 0.2), z = lerp(1.32, 1, easeOut(t / 1.2)) + big * 0.05 * exp(-(T - 27.85) * 2); X.save(); club(z, 800, 460); rays(800, 330, T, 0.13 + big * 0.1, 14); lights(T); ball(T, 70); band(T); spark(T, 40); if (few) { heroes(wins > 1 ? 740 : 760, 345 - hop(T, 0, 24) - big * 14, 190, 330, { turn: sway(T, 0.12) }); put("grape", wins > 1 ? 960 : 925, 362 - hop(T, 1, 14) - big * 20, 165, { turn: -sway(T, 0.1) }); } else nick(lerp(800, 330, big), 345 + big * 60 - hop(T, 0, 18), 180, { turn: sway(T, 0.1) }); const M = few ? crowd.length : many, row = spots(M, 800, M > 4 ? 740 : 705, 1330, M > 4 ? 165 : 235, { gap: M > 4 ? 1.75 : 1.32, up: 1 }); for (const [n, x, y, d] of row) { const i = few ? crowd[n] : n; const h = hop(T, i, d * 0.22) * (T < 55 ? 1 : 0.3); shadow(x, y + d * 0.6, d * 0.45); anyone(i, x, y - h, d, { turn: sway(T, 0.14) * (i % 2 ? 1 : -1) }); }
+    if (big) for (let i = 0; i < 70; i++) { const u = T - 27.85, a = -PI / 2 + (noise(i) - 0.5) * 2.2, v = 700 + noise(i * 3) * 900, x = (i % 2 ? 120 : 1480) + cos(a) * v * u * (i % 2 ? 1 : 1), y = 860 + sin(a) * v * u + 620 * u * u; X.fillStyle = ["#ffd23f", "#ff5a3c", "#ff6fb4", "#fff6e2"][i % 4]; at(x, y, () => X.fillRect(-9, -5, 18, 10), { turn: T * 6 + i, sy: abs(sin(T * 7 + i)) }); } X.restore(); if (wins) return say("Everybody comes on down!", 800, 118, 104, T, 25.85, 1e9, { fill: GOLD }); doors(ease((T - 25.8) / 0.4)); const n = T - 27.85; if (n > 0) { const k = spring(n / 0.35), w = 560, L = PICS.logo; const g = X.createRadialGradient(800, 300, 60, 800, 300, 520); g.addColorStop(0, "rgba(24,4,4,.8)"); g.addColorStop(1, "rgba(24,4,4,0)"); X.fillStyle = g; X.fillRect(0, 0, W, H); at(800, 288, () => X.drawImage(L, -w / 2, -w * L.height / L.width / 2, w, w * L.height / L.width), { sx: k, sy: k, turn: sway(T, 0.012) }); } }
   /* ---------- the winner's film. From "Heaven's got harps" on it is the intro's own party, with the winner in front ---------- */
   const few = wins > 0 && wins < 4, best = all.slice(0, wins || 1), rest = all.slice(wins || 1), crowd = [...rest, -1]; // few: they fit on the stage. crowd: everybody else, and Old Nick
   const anyone = (i, x, y, d, o) => (i < 0 ? nick(x, y, d * 0.95, o) : chip(i, x, y, d, o));
@@ -167,7 +156,7 @@ export function intro(X, stars, playing = 1, wins = 0, names = []) {
   // [when it starts, the scene, where its own clock is at 0]
   const sung = (from, l) => l.map(([a, scene]) => [from + a, scene, from]), PARTY = [[16.95, singer], [19.28, cheers], [21.45, conga], [25.8, everybody]];
   const scenes = wins ? [[0, prize, 0], ...sung(S, [[0, descend], [2.3, out], [4.75, take], [8.45, angel], [12.55, marquee], ...PARTY, [29.6, gone], [30.95, guilty]])]
-    : [[0, arrive, 0], [3.0, strings, 3.0], [BOOM, boom, BOOM], [BOOM + 3.2, dash, BOOM + 3.2], ...sung(SONG, [[0, drops], [4.75, plunge], [8.4, shut], [12.55, roll], ...PARTY, [29.7, title]])];
+    : [[0, bored, 0], [DING, ding, 0], [C, pile, C], [C + 1.05, plunge, C + 1.05], [C + 2.21, everybody, C - 23.59]];
   return (T) => { const q = X.canvas.width / W, [, scene, zero] = scenes.findLast(([a]) => T >= a) || scenes[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#2a0a08"; X.fillRect(0, 0, W, H); X.save(); scene(T - zero); X.restore();
     const out = clamp((T - (wins ? WIN : LEN) + 0.5) / 0.45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } };
 }

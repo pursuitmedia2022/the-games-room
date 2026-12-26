@@ -1,7 +1,8 @@
 // Sum of the Gods (Kevin 2026-12-25): Zeus is bored, so the gods have to do sums. Every player is a god on a marble column, right answers
-// raise it and wrong ones bring it down. Three rounds, and the column carries through all of them. The tallest at the end wins.
+// raise it and wrong ones bring it down. Three rounds, and the points carry through all of them. The most points wins, and the columns show who has them.
+// Points are in the hundreds, with a leaderboard between the rounds (Kevin 2026-12-26: "change the points system a bit better to focus a bit more on the leaderboard score").
 //   1 Zeus's Number: make his number out of six blocks (or get as close as you can). 2 Mortal, Hero or God: choose in secret how hard your
-//   sum is, for 1, 2 or 3 blocks, or lose two. 3 The gods' challenges: Hercules, Athena, Poseidon and Aphrodite each set one (games/gods-challenges.js).
+//   sum is, for 100, 200 or 300, or lose 200. 3 The gods' challenges: Hercules, Athena, Poseidon and Aphrodite each set one (games/gods-challenges.js).
 // Party: up to 8, all on the phones (phone/sumgods.js). Alone: everything is on the TV. The sums are in lib/sums.js, the cast in lib/gods.js.
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/sumgods.css).
 import { h, countdown, lifecycle, timerBar } from "../lib/util.js";
@@ -13,13 +14,14 @@ import { replay, say, useful, zeusNumber, LEVELS, sumsFor } from "../lib/sums.js
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
+import { chisel, chiselReady, roman } from "../lib/chisel.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 import { challenges } from "./gods-challenges.js";
 
-const START = 3, FOOT = 548; // blocks to begin with; where every column stands
+const FIRST = 50; // extra for the first right answer
 const SUM_MS = 60_000, SUM_SOLO_MS = 90_000, PICK_MS = 15_000, ANSWER_MS = 30_000;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
-const blocks = (n) => `${n} block${n === 1 ? "" : "s"}`, big = (n) => n.toLocaleString("en-AU");
+const big = (n) => n.toLocaleString("en-AU"), points = (n) => `${big(n)} points`, nth = (n) => `${n}${["th", "st", "nd", "rd"][n] || "th"}`;
 const level = (id) => LEVELS.find((l) => l.id === id);
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
@@ -30,9 +32,9 @@ export default async function play(root, game) {
   const loading = godsReady(), ui = shell(root, game), film = !filmShown;
   if (film) warm(BORED_FILM); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
   await intro(ui.body, game, {
-    rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers make your column grow.",
-      "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 1, 2 or 3 blocks. Get it wrong and you lose two.",
-      "Round three: Hercules, Athena, Poseidon and Aphrodite step up, each with a challenge of their own.", "The tallest column at the end wins."],
+    rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers score points, and points make your column grow.",
+      "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 100, 200 or 300 points. Get it wrong and you lose 200.",
+      "Round three: Hercules, Athena, Poseidon and Aphrodite step up, each with a challenge of their own.", "The most points at the end wins."],
   });
   if (!life.alive) return;
   if (film) {
@@ -44,8 +46,9 @@ export default async function play(root, game) {
   if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], N = players.length;
-  players.forEach((p) => { p.god = godOf(p.color); p.score = START; });
-  const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "sg", god: p.god, score: p.score, ...msg });
+  players.forEach((p) => { p.god = godOf(p.color); p.score = 0; });
+  const placeOf = (p) => 1 + players.filter((q) => q.score > p.score).length;
+  const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "sg", god: p.god, score: p.score, place: N > 1 ? `${nth(placeOf(p))} of ${N}` : "", ...msg });
   const tellAll = (msg) => players.forEach((p) => tell(p, msg));
 
   /* ---------- Mount Olympus ---------- */
@@ -55,7 +58,7 @@ export default async function play(root, game) {
   players.forEach((p) => {
     const god = godEl(p.god), n = h("b", { class: "sg-n" }), tag = h("span", { class: "sg-tag" }), col = h("div", { class: "sg-col" }, god, h("i", { class: "cap" }), h("i", { class: "shaft" }), h("i", { class: "foot" })), name = h("span", {}, p.name);
     const el = h("div", { class: "sg-p", "data-pid": String(p.id), style: { "--c": `var(${p.color})` } }, col, h("div", { class: "sg-seat" }, n), h("div", { class: "sg-name" }, name), tag);
-    row.append(el); spot.set(p.id, { el, col, n, tag, god, name, seen: START });
+    row.append(el); spot.set(p.id, { el, col, n, tag, god, name, seen: 0 });
   });
   let placed = false;
   const place = () => {
@@ -93,12 +96,12 @@ export default async function play(root, game) {
   function heights() {
     const room = stage.dataset.at === "sides" ? 120 : 206;
     players.forEach((p) => { const s = spot.get(p.id); if (!s.falling) s.seen = p.score; });
-    const lead = Math.max(...players.map((p) => spot.get(p.id).seen)), top = Math.max(14, lead);
-    for (const [id, s] of spot) { s.col.style.height = `${s.tall = flood.get(id) ?? 124 + Math.min(1, s.seen / top) * room}px`; s.n.textContent = s.seen; } ui.hud(solo ? "Your column" : "Tallest", blocks(lead));
+    const lead = Math.max(...players.map((p) => spot.get(p.id).seen)), top = Math.max(1200, lead), first = players.filter((p) => spot.get(p.id).seen === lead);
+    for (const [id, s] of spot) { s.col.style.height = `${s.tall = flood.get(id) ?? 124 + Math.min(1, s.seen / top) * room}px`; s.n.textContent = s.seen; s.el.classList.toggle("lead", !solo && lead > 0 && s.seen === lead); } ui.hud(solo ? "Points" : "Leader", solo ? big(lead) : !lead ? "nobody yet" : `${first.length > 1 ? `${first.length} tied` : first[0].name} ${big(lead)}`);
   }
   const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`; };
   const clearTags = () => players.forEach((p) => tag(p));
-  /** Blocks on or off somebody's column. Returns what really changed: a column can't go below nothing. */
+  /** Points won or lost. Returns what really changed: nobody can go below nothing. */
   function move(p, by) {
     const was = p.score; p.score = Math.max(0, p.score + by); const s = spot.get(p.id), d = p.score - was;
     // a wreath flies down into the score, or a storm cloud breaks over the column: only then does the column change
@@ -135,15 +138,37 @@ export default async function play(root, game) {
     stage.append(card); sfx("title"); tellAll({ step: "wait", big: name, text: phone });
     await hold(no === 1 ? 7500 : 6000, true); card.remove(); stage.classList.remove("titling");
   }
+  /** The leaderboard between the rounds: everybody in order, and what the round was worth to them. */
+  let before = new Map();
+  if (!solo) chiselReady();
+  if (!solo) for (const n of [`ranks-${N}`, ...players.map((p) => `${p.god}-stone`)]) new Image().src = `/brand/gods/${n}.webp`; // the leaderboard's pictures, ahead of time
+  async function ranks(no) {
+    if (solo) return;
+    const list = players.slice().sort((a, b) => b.score - a.score), lead = list[0].score;
+    ui.clearHud(); ui.hud("After round", `${no} of 3`); heights(); clearTags(); stage.classList.add("titling"); under(""); bar.set(0);
+    // a marble temple front (tools/gods-maths/ranks.py), in its own units: 1600 wide, a roof of 310, 96 a row, steps of 92. Everything on it is chiselled in, the leader in gold leaf.
+    const k = Math.min(.72, 625 / (402 + 96 * N)), row = (p, i) => {
+      const by = p.score - (before.get(p.id) || 0), first = p.score === lead && lead > 0, tone = first ? "gold" : "stone", gain = by > 0 ? `+${big(by)}` : by < 0 ? `−${big(-by)}` : "";
+      const cut = chisel([
+        { text: roman(placeOf(p)), x: 62, size: 60, align: "center", max: 108, tone, numbers: true }, { text: p.name.toUpperCase(), x: 246, size: 69, max: 530, tone },
+        { text: gain, x: 974, size: 46, align: "right", tone: by < 0 ? "clay" : tone, numbers: true }, { text: big(p.score), x: 1226, size: 68, align: "right", max: 232, tone, numbers: true },
+      ], { w: 1248, h: 96, base: 73, res: k * 1.6 });
+      return h("div", { class: `sg-rank ${first ? "first" : ""}`, role: "img", "aria-label": `${nth(placeOf(p))}, ${p.name}, ${points(p.score)}`, style: { "--i": N - i } }, h("img", { src: `/brand/gods/${p.god}${first ? "" : "-stone"}.webp`, alt: "", draggable: "false" }), cut);
+    };
+    await chiselReady(); if (!life.alive) return;
+    const card = h("div", { class: "sg-title ranks", "data-n": N, style: { "--k": k, "--n": N } }, h("img", { class: "sg-temple", src: `/brand/gods/ranks-${N}.webp`, alt: "Leaderboard", draggable: "false" }), h("div", { class: "sg-ranks" }, list.map(row)));
+    stage.append(card); sfx("title"); players.forEach((p) => tell(p, { step: "wait", big: `You’re ${nth(placeOf(p))}!`, text: `You have ${points(p.score)}${p.score < lead ? `, ${big(lead - p.score)} behind the leader` : ""}.` }));
+    before = new Map(players.map((p) => [p.id, p.score])); await hold(7000, true); card.remove(); stage.classList.remove("titling");
+  }
 
   /* ---------- 1: Zeus's Number ---------- */
   async function zeus(turn, of) {
-    const z = zeusNumber(turn), got = new Map(), ms = solo && !remote ? SUM_SOLO_MS : SUM_MS;
+    const z = zeusNumber(turn), got = new Map(), order = [], ms = solo && !remote ? SUM_SOLO_MS : SUM_MS;
     ui.hud("Number", `${turn + 1} of ${of}`); clearTags(); sfx("ask");
     if (remote) {
       show("want", cap("Zeus wants"), h("div", { class: "sg-want" }, z.target), h("hr"), line("Join the blocks to make his number. Each block works once."));
       under("blocks", z.blocks.map((b) => blockEl(b)));
-      const ans = await collect(players, () => ({ look: "sgpad", skin: "lk-olympus", target: z.target, blocks: z.blocks, turn: turn + 1, of }), { ms, bar, onAnswer: (pid) => waitFor(byId(pid)) });
+      const ans = await collect(players, () => ({ look: "sgpad", skin: "lk-olympus", target: z.target, blocks: z.blocks, turn: turn + 1, of }), { ms, bar, onAnswer: (pid) => { order.push(pid); waitFor(byId(pid)); } });
       players.forEach((p) => got.set(p.id, ans.get(p.id)?.value));
     } else {
       let pad; const steps = await local(ms, (end) => {
@@ -156,7 +181,8 @@ export default async function play(root, game) {
     // how close everybody came
     const res = players.map((p) => { const steps = got.get(p.id), v = steps?.length ? replay(z.blocks, steps) : null; return { p, v, steps, d: v === null ? Infinity : Math.abs(v - z.target) }; });
     const near = Math.min(...res.map((r) => r.d)), far = Math.max(...res.map((r) => r.d));
-    for (const r of res) r.by = solo ? (r.d === 0 ? 3 : r.d <= 5 ? 2 : r.d <= 10 ? 1 : -1) : r.d === 0 ? 3 : r.v !== null && r.d === near ? 2 : r.d <= 10 ? 1 : r.d === far || r.v === null ? -1 : 0;
+    for (const r of res) r.by = 100 * (solo ? (r.d === 0 ? 3 : r.d <= 5 ? 2 : r.d <= 10 ? 1 : -1) : r.d === 0 ? 3 : r.v !== null && r.d === near ? 2 : r.d <= 10 ? 1 : r.d === far || r.v === null ? -1 : 0);
+    const quick = !solo && order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.d === 0); if (quick) quick.by += FIRST;
     clearTags(); res.forEach((r) => tag(r.p, r.v === null ? "Nothing" : big(r.v), r.d === 0 ? "gold" : r.by > 0 ? "good" : r.by < 0 ? "bad" : ""));
     const hit = res.filter((r) => r.d === 0), best = res.filter((r) => r.d === near && r.v !== null), hers = best[0], zapped = res.filter((r) => r.by < 0);
     sfx(hit.length ? "exact" : best.length ? "right" : "none");
@@ -164,40 +190,40 @@ export default async function play(root, game) {
     if (remote) show("want how", ...told, h("hr"), ...how); else show("want", h("div", { class: "sg-two" }, h("div", {}, told), h("div", { class: "sg-work" }, how)));
     const away = (d) => `${d} away`;
     news(solo ? (hit.length ? "Bang on!" : near <= 10 ? `So close, ${away(near)}!` : hers ? "Not even close!" : "Zeus is waiting!") : hit.length > 3 ? `${hit.length} of you got it!` : hit.length ? `Bang on, ${names(hit.map((r) => r.p.name))}!` : best.length ? `${names(best.slice(0, 3).map((r) => r.p.name))} came closest!` : "Nobody sent anything!",
-      hers ? line(useful(hers.steps).map(say).join(",  "), "sum") : null, line(solo ? (me.score + res[0].by < 0 ? "" : res[0].by > 0 ? `Up ${blocks(res[0].by)}.` : "Zeus is aiming at you.") : zapped.length && zapped.length < 4 ? `${names(zapped.map((r) => r.p.name))}, look out.` : ""));
+      hers ? line(useful(hers.steps).map(say).join(",  "), "sum") : null, line(solo ? (!me.score && res[0].by < 0 ? "" : res[0].by > 0 ? `${points(res[0].by)}.` : "Zeus is aiming at you.") : zapped.length && zapped.length < 4 ? `${names(zapped.map((r) => r.p.name))}, look out.` : quick ? `${quick.p.name} was first, for ${FIRST} extra.` : ""));
     await hold(1300); if (!life.alive) return;
     res.forEach((r) => { if (r.by) move(r.p, r.by); }); heights(); if (zapped.length) sfx("zap"); else sfx("up");
-    res.forEach((r) => tell(r.p, { step: "did", ok: r.by > 0, big: r.d === 0 ? "Bang on!" : r.v === null ? "Too slow!" : r.by > 0 ? "Close!" : "Way off!", text: r.v === null ? "Zeus got nothing from you." : r.d === 0 ? `You made ${z.target} exactly.` : `You made ${big(r.v)}. Zeus wanted ${z.target}.`, by: r.by }));
+    res.forEach((r) => tell(r.p, { step: "did", ok: r.by > 0, big: r.d === 0 ? "Bang on!" : r.v === null ? "Too slow!" : r.by > 0 ? "Close!" : "Way off!", text: r.v === null ? "Zeus got nothing from you." : r.d === 0 ? `You made ${z.target} exactly${r === quick ? `, and you were first: ${FIRST} extra` : ""}.` : `You made ${big(r.v)}. Zeus wanted ${z.target}.`, by: r.by }));
     await hold(7000, true);
   }
 
   /* ---------- 2: Mortal, Hero or God ---------- */
   const used = new Set();
-  const tablet = (l, on, ...inner) => h(on ? "button" : "div", { class: `sg-tab ${l.id}`, type: on ? "button" : null, onclick: on }, h("div", { class: "sg-tabtop" }, h("b", {}, l.n), h("span", {}, `up ${l.up}`)), inner);
+  const tablet = (l, on, ...inner) => h(on ? "button" : "div", { class: `sg-tab ${l.id}`, type: on ? "button" : null, onclick: on }, h("div", { class: "sg-tabtop" }, h("b", {}, l.n), h("span", {}, `+${l.up}`)), inner);
   async function brave(turn, of) {
     const sums = sumsFor(turn, used), picked = new Map(), ans = new Map();
     ui.hud("Sum", `${turn + 1} of ${of}`); clearTags(); sfx("choose");
     if (remote) {
-      show("ask", cap("How brave are you?"), line("Choose in secret. Get it wrong and you lose two blocks.")); under("tabs", LEVELS.map((l) => tablet(l, null, h("div", { class: "sg-sum" }, "?"), line(l.about))));
+      show("ask", cap("How brave are you?"), line("Choose in secret. Get it wrong and you lose 200.")); under("tabs", LEVELS.map((l) => tablet(l, null, h("div", { class: "sg-sum" }, "?"), line(l.about))));
       const p1 = await collect(players, () => ({ look: "sgpick", skin: "lk-olympus", turn: turn + 1, of }), { ms: PICK_MS, bar, onAnswer: (pid) => waitFor(byId(pid)) });
       if (!life.alive) return; players.forEach((p) => picked.set(p.id, level(p1.get(p.id)?.value) || LEVELS[0])); clearTags(); sfx("ask");
       show("ask", cap("Do your sum!"), line("Everybody has a sum on their phone."));
       const p2 = await collect(players, (p) => ({ look: "sgsum", skin: "lk-olympus", level: picked.get(p.id).n, up: picked.get(p.id).up, sum: sums[picked.get(p.id).id].q }), { ms: ANSWER_MS, bar, onAnswer: (pid) => waitFor(byId(pid)) });
       players.forEach((p) => ans.set(p.id, p2.get(p.id)?.value ?? null));
     } else {
-      const l = await local(PICK_MS * 2, (end) => { show("ask", cap("How brave are you?"), line("Get it wrong and you lose two blocks.")); under("tabs", LEVELS.map((l) => tablet(l, (e) => { e.stopPropagation(); end(l); }, h("div", { class: "sg-sum" }, "?"), line(l.about)))); low.querySelector("button").focus({ preventScroll: true }); }, () => LEVELS[0]);
+      const l = await local(PICK_MS * 2, (end) => { show("ask", cap("How brave are you?"), line("Get it wrong and you lose 200.")); under("tabs", LEVELS.map((l) => tablet(l, (e) => { e.stopPropagation(); end(l); }, h("div", { class: "sg-sum" }, "?"), line(l.about)))); low.querySelector("button").focus({ preventScroll: true }); }, () => LEVELS[0]);
       if (!life.alive) return; picked.set(me.id, l); sfx("ask");
-      let pad; const v = await local(ANSWER_MS, (end) => { pad = keyPad({ sound: sfx, onGo: end }); show("sum", cap(`${l.n}, up ${blocks(l.up)}`), h("div", { class: "sg-ask" }, `${sums[l.id].q} = `, pad.out)); under("pad", pad.el); pad.el.querySelector("button").focus({ preventScroll: true }); }, () => pad.value());
+      let pad; const v = await local(ANSWER_MS, (end) => { pad = keyPad({ sound: sfx, onGo: end }); show("sum", cap(`${l.n}, for ${points(l.up)}`), h("div", { class: "sg-ask" }, `${sums[l.id].q} = `, pad.out)); under("pad", pad.el); pad.el.querySelector("button").focus({ preventScroll: true }); }, () => pad.value());
       pad.stop(); ans.set(me.id, v);
     }
     if (!life.alive) return; bar.set(0); clearTags();
-    const res = players.map((p) => { const l = picked.get(p.id), v = ans.get(p.id), ok = v === sums[l.id].a; return { p, l, v, ok, by: ok ? l.up : -2 }; }), good = res.filter((r) => r.ok), bad = res.filter((r) => !r.ok);
+    const res = players.map((p) => { const l = picked.get(p.id), v = ans.get(p.id), ok = v === sums[l.id].a; return { p, l, v, ok, by: ok ? l.up : -200 }; }), good = res.filter((r) => r.ok), bad = res.filter((r) => !r.ok);
     under("tabs", LEVELS.map((l) => { const who = res.filter((r) => r.l === l); return tablet(l, null, h("div", { class: "sg-sum" }, `${sums[l.id].q} = `, h("em", {}, big(sums[l.id].a))), h("div", { class: "sg-who" }, who.length ? who.map((r) => h("span", { class: r.ok ? "ok" : "no" }, `${r.ok ? "✓" : "✗"} ${r.p.name}`)) : h("span", {}, "Nobody dared"))); }));
     res.forEach((r) => tag(r.p, r.v === null ? "Too slow" : big(r.v), r.ok ? "good" : "bad"));
     sfx(good.length ? "right" : "none");
     const brave = good.filter((r) => r.l.id === "god"), fallen = bad.filter((r) => r.l.id === "god");
     show("ask", h("div", { class: "sg-big" }, solo ? (good.length ? "Right!" : "Wrong!") : !bad.length ? "All right!" : !good.length ? "All wrong!" : brave.length === 1 ? `${brave[0].p.name} is a god!` : fallen.length === 1 ? `${fallen[0].p.name} is no god!` : `${good.length} right, ${bad.length} wrong`),
-      line(solo ? (good.length ? `Up ${blocks(good[0].by)}.` : `It was ${big(sums[res[0].l.id].a)}. Down two.`) : bad.length ? `${bad.length < 4 ? names(bad.map((r) => r.p.name)) : "Everyone who missed"} ${bad.length === 1 ? "loses" : bad.length < 4 ? "lose" : "loses"} two blocks.` : "Zeus is almost impressed."));
+      line(solo ? (good.length ? `${points(good[0].by)}.` : `It was ${big(sums[res[0].l.id].a)}. You lose 200.`) : bad.length ? `${bad.length < 4 ? names(bad.map((r) => r.p.name)) : "Everyone who missed"} ${bad.length === 1 ? "loses" : bad.length < 4 ? "lose" : "loses"} 200.` : "Zeus is almost impressed."));
     await hold(1200); if (!life.alive) return;
     res.forEach((r) => move(r.p, r.by)); heights(); sfx(bad.length ? "zap" : "up");
     res.forEach((r) => tell(r.p, { step: "did", ok: r.ok, big: r.ok ? "Right!" : r.v === null ? "Too slow!" : "Wrong!", text: `${sums[r.l.id].q} = ${big(sums[r.l.id].a)}`, by: r.by }));
@@ -207,12 +233,14 @@ export default async function play(root, game) {
   /* ---------- the game ---------- */
   const T1 = solo ? 4 : 3, T2 = 5, late = /[?&]round=3\b/.test(location.search); // ?round=3 goes straight to the challenges, for the tests
   stand("row"); heights();
-  if (!late) await title(1, "Zeus’s Number", `Join the blocks to make his number. Bang on is up three${solo ? ". Miles off and you get zapped" : ", closest is up two, and the furthest away gets zapped"}.`, "Watch the TV. Your blocks are on their way.");
+  if (!late) await title(1, "Zeus’s Number", `Join the blocks to make his number. Bang on is 300${solo ? ". Miles off and you get zapped" : ", closest is 200, and the furthest away gets zapped"}.`, "Watch the TV. Your blocks are on their way.");
   for (let i = late ? T1 : 0; i < T1; i++) { if (!life.alive) return; await zeus(i, T1); }
   if (!life.alive) return;
-  if (!late) await title(2, "Mortal, Hero or God", "Choose how hard your sum is, for up one, two or three. Get it wrong and you lose two.", "How brave are you feeling?");
+  if (!late) await ranks(1); if (!life.alive) return;
+  if (!late) await title(2, "Mortal, Hero or God", "Choose how hard your sum is, for 100, 200 or 300 points. Get it wrong and you lose 200.", "How brave are you feeling?");
   for (let i = late ? T2 : 0; i < T2; i++) { if (!life.alive) return; await brave(i, T2); }
   if (!life.alive) return;
+  if (!late) await ranks(2); if (!life.alive) return;
   stand("sides");
   await title(3, "The Gods’ Challenges", "Hercules, Athena, Poseidon and Aphrodite step up in turn. Four gods, four challenges, and everybody plays at once.", "Four gods want a word with you.");
   if (!life.alive) return;
@@ -221,10 +249,10 @@ export default async function play(root, game) {
   /* ---------- the top of Olympus ---------- */
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top);
   stand("end"); heights(); clearTags(); stage.classList.add("ending"); best.forEach((p) => spot.get(p.id).el.classList.add("win")); sfx("win");
-  news(solo ? `${blocks(top)} high!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 24 ? "Zeus is worried about his job." : top >= 12 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${blocks(top)} high. Zeus is already bored again.`));
-  players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `Your column is ${blocks(p.score)} high.` }));
+  news(solo ? `${points(top)}!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 2400 ? "Zeus is worried about his job." : top >= 1000 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${points(top)}. Zeus is already bored again.`));
+  players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `You finished ${nth(placeOf(p))} with ${points(p.score)}.` }));
   await hold(5500, true); if (!life.alive) return;
-  if (!solo || top >= 12) { await playFilm(powerFilm(best, players), players); if (!life.alive) return; } // the winner takes Zeus's thunderbolt
+  if (!solo || top >= 1000) { await playFilm(powerFilm(best, players), players); if (!life.alive) return; } // the winner takes Zeus's thunderbolt
   window.removeEventListener("resize", place);
-  finish(ui.body, game, players, { lines: [solo ? `Your column was ${blocks(top)} high.` : `${names(best.map((p) => p.name))} finished on top, ${blocks(top)} high.`], onAgain: () => play(root, game) });
+  finish(ui.body, game, players, { lines: [solo ? `You scored ${points(top)}.` : `${names(best.map((p) => p.name))} finished on top with ${points(top)}.`], onAgain: () => play(root, game) });
 }

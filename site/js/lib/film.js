@@ -159,11 +159,14 @@ export async function svgPic(svg, w, hh) {
 const SEATS = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the colours the stand-ins take first
 const FACES = ["gauntlet", "shield", "chocs", "fin", "slipper", "hover", "tricorn", "flux"];
 /** Eight stars: the players first, then stand-ins in the colours and characters nobody has taken.
- *  chip is 720 x 750 with the chip itself 500 wide, its middle at 360, 415; the rest is room for the hats. */
-export async function castOf(players) {
+ *  chip is 720 x 750 with the chip itself 500 wide, its middle at 360, 415; the rest is room for the hats.
+ *  moods: the other faces a film needs, "shock", "flat" or "sly": each star then has a second chip under that name. moods(i) can ask for different ones for each star. */
+export async function castOf(players, moods = []) {
   const real = players.slice(0, 8).map((p) => ({ color: p.color || "--p4", icon: p.icon, name: p.name || "You" }));
   const used = new Set(real.map((p) => p.color)), faces = new Set(real.map((p) => p.icon)), free = AVATARS.filter((a) => !faces.has(a.id));
   const spare = [...free.filter((a) => FACES.includes(a.id)), ...free.filter((a) => !FACES.includes(a.id))];
   for (const color of SEATS) if (real.length < 8 && !used.has(color)) { const a = spare.shift(); real.push({ color, icon: a.id, name: a.name || a.n }); }
-  return Promise.all(real.map(async (p) => ({ chip: await playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150]), color: p.color, icon: p.icon, name: p.name })));
+  const draw = (p, mood) => playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150], mood);
+  return Promise.all(real.map(async (p, i) => { const list = typeof moods === "function" ? moods(i) : moods, [chip, ...faces] = await Promise.all([draw(p), ...list.map((m) => draw(p, m))]);
+    return { chip, color: p.color, icon: p.icon, name: p.name, ...Object.fromEntries(list.map((m, k) => [m, faces[k]])) }; }));
 }

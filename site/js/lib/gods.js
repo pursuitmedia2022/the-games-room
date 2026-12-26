@@ -22,5 +22,5 @@ export const godsSfx = soundSet({
   zap: [["lc-pow"], ["fall", .5, .8]], choose: "bell", lift: [["clash"], ["applause", .3]], drop: [["clash"], ["gasp", .2]], wave: "splash", glug: "m-glug", kiss: "heart", broken: "awww", late: "wrong", over: [["applause"]], win: [["choir"], ["applause", .4], ["victory", .2]], thunder: "lc-last",
 });
 
-/** Blocks won (a number in a laurel wreath) or lost (a number on a storm cloud). */
+/** Points won (a number in a laurel wreath) or lost (a number on a storm cloud). */
 export const popEl = (by, cls = "") => h("div", { class: `sg-pop ${by < 0 ? "down" : "up"} ${cls}` }, h("b", {}, by > 0 ? `+${by}` : `−${-by}`));

@@ -4,8 +4,8 @@ import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, times = "all", part = "0/1", many = "1", wins = "0"] = process.argv.slice(2), FPS = 30; fs.mkdirSync(dir, { recursive: true });
 const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nowelcome#/never-have-i-ever"); await p.waitForSelector(".lobby-start");
 const len = await p.evaluate(async ([many, wins]) => {
-  const { BORING_FILM, prizeFilm, intro } = await import("/js/lib/ldfilm.js"), { castOf } = await import("/js/lib/film.js"); if (!await BORING_FILM.load()) throw new Error("pictures missing");
-  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const draw = intro(c.getContext("2d", { willReadFrequently: true }), await castOf([]), many, wins, wins > 1 ? ["Bernadette", "Maximilian Long", "Cal", "D", "E", "F", "G", "H"].slice(0, wins) : []);
+  const { BORING_FILM, FACES, prizeFilm, intro } = await import("/js/lib/ldfilm.js"), { castOf } = await import("/js/lib/film.js"); if (!await BORING_FILM.load()) throw new Error("pictures missing");
+  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const draw = intro(c.getContext("2d", { willReadFrequently: true }), await castOf([], FACES), many, wins, wins > 1 ? ["Bernadette", "Maximilian Long", "Cal", "D", "E", "F", "G", "H"].slice(0, wins) : []);
   window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return (wins ? prizeFilm([]) : BORING_FILM).length;
 }, [+many, +wins]);
 const jobs = (times !== "all" ? times.split(",").map((t) => [+t, `t${(+t).toFixed(2).padStart(5, "0")}`]) : Array.from({ length: Math.round(len * FPS) }, (_, i) => [i / FPS, String(i).padStart(4, "0")])).filter((_, i) => i % n === a);
