@@ -74,16 +74,24 @@ def take_your_pick():
     def block(a, l, r, names): bar(a, l, 672, r, 752 if names else 704, (112, 70, 44), 10, (255, 214, 130, 255)); names or bar(a, 520, 560, 760, 680, (74, 34, 104), 8, None, .7)
     return sets("take-your-pick", winner, other, block, [640, 356], [640, 474], 624, 700, 205)
 
-TRAIL = [(.70, .50), (.60, .30), (.47, .50), (.62, .80), (.35, .76), (.19, .42), (.115, .80), (.37, .22)]  # from the treasure back to the camp: 2nd to 8th, and one more for when nobody won
-LOST = [[], [2], [0, 4], [0, 2, 4], [0, 1, 3, 5], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5], list(range(7)), list(range(8))]
 def double_bill():
-    "The Treasure Map: the winner is at the treasure, the others are lost on the way, the better the nearer. One picture does for every number of players (a)."
-    m = pic("double-bill/film/map"); wide = 780; high = wide * m.height / m.width; at = lambda q, w=wide, y=740: [round(640 - w / 2 + q[0] * w, 1), round(y - w * m.height / m.width * (1 - q[1]), 1)]
-    a = new(); put(a, m, 640, 740, wide); b = save("double-bill", "map", a, None, {}); gold = at((.885, .16)); out = {}
-    for n in range(9): s = [at(TRAIL[i]) for i in LOST[n]]; out[str(n)] = {"a": "map", **b, "w": gold, "cw": [gold[0], gold[1] + 62], **({"s": s, "c": [[x, y + 34] for x, y in s]} if n else {})}
-    a = new(); put(a, m, 640, 740, 400); small = save("double-bill", "small", a, None, {}); g = at((.80, .20), 400); l = at((.36, .62), 400)
-    out["w"] = {"a": "small", **small, "w": g, "cw": g}; out["l"] = {"a": "small", **small, "s": [l], "c": [l]}
-    return out
+    "Glug: the winner is the golden sun god of the Lost City, everybody else is up to the chin in quicksand (pieces: tools/double-bill/jungle/endpage.py)"
+    idol, sand = trim(piece("sungod")), trim(piece("quicksand")); w, y = 120, 692; line = y - w * sand.height / sand.width * .54
+    near = Image.new("L", sand.size, 0); ImageDraw.Draw(near).rectangle((0, sand.height * .46, *sand.size), fill=255) # the sand in front of the chip
+    u = sand.width / w; ImageDraw.Draw(near).ellipse((sand.width / 2 - 31 * u, sand.height * .46 - 8 * u, sand.width / 2 + 31 * u, sand.height * .46 + 8 * u), fill=0)
+    front = sand.copy(); front.putalpha(Image.composite(sand.getchannel("A"), Image.new("L", sand.size), near))
+    def winner(a, f): shade(a, 640, 606, 330, 40); put(a, idol, 640, 618, 350)
+    def other(a, f, x, i): shade(a, x, 682, 112, 16); put(a, sand, x, y, w); put(f, front, x, y, w)
+    return sets("double-bill", winner, other, lambda *_: None, [640, 336], [640, 466], round(line - 13, 1), 696)
+
+def mines_bigger():
+    "Is that it?: the winner's tower stands on the Pharaoh's head, everybody else managed one tiny stone"
+    sheet = pic("pyramid/drop/stones"); tile = lambda k: sheet.crop((k % 2 * 320 + 1, k // 2 * 98 + 1, k % 2 * 320 + 319, k // 2 * 98 + 97)); face = trim(pic("pyramid/pharaoh-cross"))
+    def winner(a, f):
+        shade(a, 640, 612, 250, 26); put(a, tile(4), 640, 616, 236, 40); put(a, face, 640, 588, 136)
+        for i, k in enumerate((8, 1, 9)): put(a, tile(k), 640 + (0, 5, -3)[i], 482 - i * 44, 168, 45)
+    def other(a, f, x, i): shade(a, x, 682, 96, 14); put(a, tile((0, 5, 3, 1, 7, 4, 6, 2)[i]), x, 684, 88, 27)
+    return sets("mines-bigger", winner, other, lambda *_: None, [640, 298], [640, 404], 629, 694)
 
 def lie_detector():
     "Under the Umbrella: the winner stayed dry, everybody else got the gunge"
@@ -95,7 +103,7 @@ def lie_detector():
         for i in range(n): bar(a, x0 + i * 24, 678, x0 + i * 24 + 24, 688, (16, 34, 40) if i % 2 else (240, 240, 232), 0, None, 1)
     return sets("lie-detector", winner, other, block, [640, 446], [640, 548], 642, 700, 175)
 
-ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill}
+ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill, "mines-bigger": mines_bigger}
 if __name__ == "__main__":
     for g in sys.argv[2:]:
         done = ALL[g](); src = open(JS).read(); m = re.search(r"export default (\{.*\});", src, re.S); d = json.loads(m[1]); d[g] = done
