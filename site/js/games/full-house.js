@@ -340,5 +340,6 @@ export default async function play(root, game) {
     lines: hits >= HP ? [`The hall came down on question ${no}. No jackpot tonight.`] : !winners.length ? ["Nobody filled their card this time."]
       : solo ? [`${mode === "line" ? "A line" : "Full house"} in ${no} questions. The hall could have taken ${HP - hits} more ${HP - hits === 1 ? "hit" : "hits"}.`] : [`${names(winners)} got ${mode === "line" ? "the first line" : "the full house"} on question ${no} and saved the hall.`],
     onAgain: () => play(root, game),
+    end: solo && (!winners.length || hits >= HP) ? { winners: [] } : {},
   });
 }
