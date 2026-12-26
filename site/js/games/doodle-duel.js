@@ -5,6 +5,8 @@
 //    Letters of the word show on the TV as the clock runs down. Everyone draws once (twice with 4 or fewer players).
 //  - The House draws (solo, or any phones): the TV draws one of its own doodles; pick the answer from four. The less of
 //    the drawing you needed, the more you score (up to 200).
+// Before Words (Kevin's pick 2026-12-26): on a wide screen it is all painted on a cave wall by firelight (lib/cavestage.js); small screens
+// have a stone slab with the same things on it.
 import { h, shuffle, countdown, lifecycle, tens, timerBar, sleep, getPref, setPref } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
@@ -14,12 +16,11 @@ import { badge, chipEl } from "../lib/players.js";
 import { fx } from "../lib/fx.js";
 import { DOODLES } from "../data/doodles.js";
 import { WORDS, PTS } from "../data/words.js";
-import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, PAPER, crayonEl, spiralEl, ringTimer, waxMask } from "../lib/doodle.js";
-import { say as castSay, big, line, quiet } from "../lib/chipcast.js";
-import "../lib/ddcast.js"; // adds Scribbles, the host chip, and his lines
+import { fitCanvas, drawStroke, drawTail, redraw, check, mask, shown, ringTimer, waxMask } from "../lib/doodle.js";
+import { lookFelt } from "../lib/looks.js";
+import { railOn } from "../lib/rail.js";
+import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
 
-// Scribbles comments loose on the felt, bottom right (Kevin 2026-12-13 sketch pad look)
-const talk = (key, v, opts = {}) => { const t = line("scribbles", key, v); if (t) castSay("scribbles", t, { cls: "dd-say", ms: 4800, ...opts }); };
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
 
 const DRAW_MS = 80_000, PICK_MS = 15_000, HOUSE_ROUNDS = 10;
@@ -27,50 +28,48 @@ const DRAW_MS = 80_000, PICK_MS = 15_000, HOUSE_ROUNDS = 10;
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
+  if (document.body.dataset.felt === "lk-cave") delete document.body.dataset.felt; // "play again": the lobby keeps its usual look (Kevin 2026-12-25)
+  const loading = caveReady();
   let mode = getPref("dd-mode", "players");
   const modeRow = h("div", { class: "dd-mode", role: "group", "aria-label": "Who draws?" });
   const paintMode = () => modeRow.replaceChildren(...[["players", "Players draw", "On your phones, 2 or more"], ["house", "The House draws", "Solo or party, guess from four"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("dd-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
   await intro(ui.body, game, {
-    rules: ["Players draw: the artist picks a secret word on their phone and draws it with a finger. It appears on the TV as they draw.",
+    rules: ["Players draw: the artist picks a secret word on their phone and paints it with a finger. It appears on the cave wall as they draw.",
       "Everyone else types guesses on their phone. Guess sooner for more points; the artist scores for every right guess.",
-      "The House draws: the TV doodles and you pick the answer from four. The less you need to see, the more you score."],
+      "The House draws: the mammoth paints and you pick the answer from four. The less you need to see, the more you score."],
     extra: h("div", {}, h("div", { class: "lbl" }, "Who draws?"), modeRow),
   });
   if (!life.alive) return;
+  await loading;
+  if (!life.alive) return;
+  lookFelt("cave");
   const players = gamePlayers();
   const phones = players.filter((p) => p.remote);
   scoreHud(ui, players);
   if (mode === "players" && phones.length >= 2) await playersDraw(ui, players, life);
   else await houseDraws(ui, players, life, mode === "players");
   if (!life.alive) return;
-  quiet();
-  const top = [...players].sort((a, b) => b.score - a.score)[0];
-  if (top && top.score > 0) await big("scribbles", line("scribbles", isParty(players) ? "win" : "soloWin", { name: top.name }), { eye: "DOODLE DUEL", ms: 5000 });
-  if (!life.alive) return;
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }
 
-/* ---------------- The paper on the TV ---------------- */
-// A top-bound spiral sketch pad on the felt: a line of handwriting at the top, the crayon ring timer top right, the drawing below.
-function paper(note = "") {
-  const cv = h("canvas", { class: "dd-canvas", "aria-label": "The drawing" });
-  waxMask(cv);
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 1000 750"); svg.setAttribute("class", "dd-svg");
-  const ring = ringTimer();
-  const noteEl = h("div", { class: "dd-padnote" }, note);
-  const el = h("div", { class: "dd-pad" }, spiralEl(), h("div", { class: "dd-padtop" }, noteEl, ring.el),
-    h("div", { class: "dd-paper", style: { background: PAPER } }, cv, svg));
-  return { el, cv, svg, ring, noteEl };
+/** The cave on a wide screen, or null for the slab. Asked every round, in case the window changed. */
+function caves(ui, players) {
+  let S = null;
+  return () => { if (!railOn() || document.documentElement.classList.contains("lphone")) return (S = null); if (!S?.live()) S = caveStage(ui.body, players); return S; };
 }
-// The word on a torn paper strip above the pad.
+
+/* ---------------- What gets drawn on ---------------- */
+const canvasEl = () => { const cv = h("canvas", { class: "dd-canvas", "aria-label": "The drawing" }); waxMask(cv); return cv; };
+const svgEl = (box) => { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", box); svg.setAttribute("class", "dd-svg"); return svg; };
+/** Small screens: a slab with a line of writing at the top, the ring timer top right and the drawing below. */
+function slab(note, drawing) {
+  const ring = ringTimer();
+  return { ring, el: h("div", { class: "dd-pad" }, h("div", { class: "dd-padtop" }, h("div", { class: "dd-padnote" }, note), ring.el), h("div", { class: "dd-paper" }, drawing)) };
+}
 const strip = (text) => h("div", { class: "dd-strip", "aria-label": "The word" }, text);
-// A few crayons lying on the felt (decoration only).
-const desk = () => h("div", { class: "dd-deco", "aria-hidden": "true" },
-  crayonEl("#f08a24", 220, 30, { label: "DOODLE", cls: "c1" }), crayonEl("#2f7de1", 200, 30, { label: "DOODLE", cls: "c2" }), crayonEl("#e23b3b", 190, 30, { label: "DOODLE", cls: "c3" }));
-// A guess as a sticky note in the player's colour.
+// Small screens: a guess on a scrap of hide in the player's colour.
 function note(q, text, cls = "", sub = "") {
   return h("li", { class: "dd-note " + cls, style: { "--c": `var(${q.color})`, "--r": `${(Math.random() * 6 - 3).toFixed(1)}deg` } },
     h("div", { class: "dd-nwho" }, chipEl(q), h("span", {}, q.name)), h("div", { class: "dd-ntxt" }, h("span", {}, text)), sub ? h("div", { class: "dd-nsub" }, sub) : null,
@@ -87,6 +86,7 @@ async function playersDraw(ui, players, life) {
   const used = new Set();
   const take = (k) => { const w = pools[k].find((x) => !used.has(x)) || shuffle(WORDS[k])[0]; used.add(w); return w; };
 
+  const cave = caves(ui, players);
   for (let r = 0; r < order.length && life.alive; r++) {
     const artist = order[r];
     if (!P.room || !P.online().some((x) => x.pid === artist.id)) continue; // that phone left
@@ -95,17 +95,18 @@ async function playersDraw(ui, players, life) {
 
     /* --- the artist picks a word --- */
     const words = [["e", take("e")], ["m", take("m")], ["h", take("h")]];
-    const pickBar = timerBar();
-    ui.body.replaceChildren(h("div", { class: "dd-pick" },
+    const S = cave(), pickBar = timerBar();
+    if (S) {
+      S.fresh(`Round ${r + 1} of ${order.length}`, "", artist); S.say(mammoth("turn", { artist: artist.name }), 700);
+      S.wall.className = "cv-wall"; S.wall.replaceChildren(h("div", { class: "cv-pick" }, chipEl(artist, "cv-big"), h("b", {}, `${artist.name} is picking a word`), h("p", {}, "Everyone else, get ready to guess on your phone.")));
+    } else ui.body.replaceChildren(h("div", { class: "dd-pick" },
       h("div", { class: "dd-artist" }, badge(artist), h("span", {}, "is picking a word to draw")),
       h("p", { class: "dd-sub" }, "Everyone else, get ready to guess on your phone."), pickBar.el));
-    quiet();
-    talk("turn", { artist: artist.name });
     for (const g of guessers) phoneTell(g.id, { t: "dd", step: "wait", text: `${artist.name} is picking a word…` });
     const pickId = Math.random().toString(36).slice(2, 8);
     phoneTell(artist.id, { t: "dd", step: "pick", id: pickId, words: words.map(([k, w]) => ({ k, w: shown(w), pts: PTS[k] })), ms: PICK_MS });
     const chosen = await new Promise((resolve) => {
-      const t = life.track(countdown(PICK_MS, (l) => pickBar.set(l / PICK_MS), () => done(0)));
+      const t = life.track(countdown(PICK_MS, (l) => { if (S) S.fire(l / PICK_MS, l); else pickBar.set(l / PICK_MS); }, () => done(0)));
       const on = (e) => { const { pid, msg } = e.detail; if (pid === artist.id && msg && msg.t === "ddpick" && msg.id === pickId) done(Math.max(0, Math.min(2, msg.i | 0))); };
       P.room.addEventListener("from", on);
       window.addEventListener("gamesroom:leave", () => done(0), { once: true });
@@ -117,21 +118,20 @@ async function playersDraw(ui, players, life) {
     const base = PTS[level];
 
     /* --- drawing and guessing --- */
-    const pp = paper([`${artist.name} is drawing · `, h("b", {}, `${LVL[level].toLowerCase()}, ${base}`)]);
-    const open = new Set();
-    const maskEl = strip(mask(word, open));
-    const bar = { set: (frac) => pp.ring.set(frac, frac * DRAW_MS) };
-    const feed = h("ol", { class: "dd-notes", "aria-live": "polite" });
-    const got = new Map(); // pid -> pts
-    const side = h("aside", { class: "dd-side" }, feed);
-    const stage = h("div", { class: "dd-stage" }, h("div", { class: "dd-desk" }, h("div", { class: "dd-left" }, desk(), maskEl, pp.el), side));
-    ui.body.replaceChildren(stage);
+    const cv = canvasEl(), about = `${LVL[level]}, ${base} points`, open = new Set(), got = new Map(); // got: pid -> pts
+    const pad = S ? null : slab([`${artist.name} is drawing · `, h("b", {}, `${LVL[level].toLowerCase()}, ${base}`)], cv);
+    const maskEl = strip(""), feed = h("ol", { class: "dd-notes", "aria-live": "polite" }), side = h("aside", { class: "dd-side" }, feed);
+    const setWord = (text, out) => { if (S) S.word(text, out); else { maskEl.textContent = text; maskEl.classList.toggle("open", !!out); } };
+    const bar = { set: (frac) => (S ? S.fire(frac, frac * DRAW_MS) : pad.ring.set(frac, frac * DRAW_MS)) };
+    const stage = S ? null : h("div", { class: "dd-stage" }, h("div", { class: "dd-desk" }, h("div", { class: "dd-left" }, maskEl, pad.el), side));
+    if (S) { S.wall.replaceChildren(cv); S.sub(about); } else ui.body.replaceChildren(stage);
+    setWord(mask(word, open));
     ladder.show(players);
 
-    let g = fitCanvas(pp.cv);
+    let g = fitCanvas(cv);
     const strokes = [];
-    const fit = () => { g = fitCanvas(pp.cv); redraw(g, strokes); };
-    const ro = new ResizeObserver(fit); ro.observe(pp.cv);
+    const fit = () => { g = fitCanvas(cv); redraw(g, strokes); };
+    const ro = new ResizeObserver(fit); ro.observe(cv);
 
     // letters to give away as the clock runs down (never more than a third of them)
     const letters = shuffle([...shown(word)].map((c, i) => (/[a-z0-9]/i.test(c) ? i : -1)).filter((i) => i >= 0));
@@ -145,10 +145,10 @@ async function playersDraw(ui, players, life) {
       const t = life.track(countdown(DRAW_MS, (l) => {
         bar.set(l / DRAW_MS);
         const used = 1 - l / DRAW_MS;
-        while (hintAt.length && used >= hintAt[0]) { hintAt.shift(); open.add(letters[open.size]); maskEl.textContent = mask(word, open); tellMask(); }
+        while (hintAt.length && used >= hintAt[0]) { hintAt.shift(); open.add(letters[open.size]); setWord(mask(word, open)); tellMask(); }
       }, () => end()));
       clockLeft = () => t.left();
-      const say = (q, text, cls = "", sub = "") => { feed.prepend(note(q, text, cls, sub)); while (feed.children.length > 4) feed.lastChild.remove(); }; // max 4: two rows, leaving room for Scribbles below
+      const say = (q, text, cls = "", sub = "") => { if (S) { if (cls === "good") S.got(q, got.get(q.id)); else S.guess(q, text, cls, sub); return; } feed.prepend(note(q, text, cls, sub)); while (feed.children.length > 4) feed.lastChild.remove(); }; // max 4: two rows
       let closeSaid = false;
       const on = (e) => {
         const { pid, msg } = e.detail;
@@ -173,7 +173,7 @@ async function playersDraw(ui, players, life) {
             got.set(pid, pts);
             q.score += pts; artist.score += tens(base / 2);
             say(q, `got it! +${pts}`, "good");
-            if (got.size === 1) talk("first", { name: q.name }, { delay: 900 });
+            if (got.size === 1) S?.say(mammoth("first", { name: q.name }), 900);
             fx.resetStreak(); fx.right({ quick: true }); // the others are still guessing
             phoneTell(pid, { t: "dd", step: "got", word: shown(word), pts, score: q.score });
             P.room.to(artist.id, { t: "dd", step: "fb", text: `${q.name} got it!` }, false);
@@ -181,7 +181,7 @@ async function playersDraw(ui, players, life) {
             if (got.size >= guessers.length) end();
           } else {
             if (v === "close") say(q, text, "close", "so close!"); else say(q, text, "no");
-            if (v === "close" && !closeSaid && Math.random() < 0.5) { closeSaid = true; talk("close", { name: q.name }); }
+            if (v === "close" && !closeSaid && Math.random() < 0.5) { closeSaid = true; S?.say(mammoth("close", { name: q.name })); }
             P.room.to(pid, { t: "dd", step: "fb", close: v === "close", text }, false);
           }
         }
@@ -196,21 +196,23 @@ async function playersDraw(ui, players, life) {
     if (!life.alive) return;
 
     /* --- the reveal --- */
-    pp.ring.el.remove();
-    maskEl.textContent = shown(word).toUpperCase();
-    maskEl.classList.add("open");
+    pad?.ring.el.remove();
+    setWord(shown(word).toUpperCase(), true);
     const line = new Map();
     for (const q of guessers) line.set(q.id, { ok: got.has(q.id), pts: got.get(q.id) || 0 });
     line.set(artist.id, { ok: got.size > 0, pts: got.size * tens(base / 2) });
     for (const q of guessers) if (!got.has(q.id)) phoneTell(q.id, { t: "dd", step: "wait", text: `It was ${shown(word)}.` });
     phoneTell(artist.id, { t: "dd", step: "wait", text: got.size ? `${got.size} got it. +${got.size * tens(base / 2)}` : "Nobody got it this time." });
-    const winners = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([pid, pts]) => note(guessers.find((x) => x.id === pid), `+${pts}`, "good"));
-    if (got.size) winners.push(note(artist, `+${got.size * tens(base / 2)}`, "good artist", "the artist"));
-    side.replaceChildren(h("div", { class: "dd-reveal" }, h("div", { class: "dd-was" }, got.size ? "Who got it…" : "Nobody got it!"), h("ol", { class: "dd-notes" }, winners)));
-    if (!got.size) { fx.wrong({ lost: guessers, nobody: true }); talk("nobody", { word: shown(word) }, { delay: 1300 }); }
-    else if (got.size >= guessers.length && guessers.length > 1) talk("all", { artist: artist.name }, { delay: 900 });
+    if (S) { if (got.size < guessers.length) S.fire(0, 0); else S.fire(1, 0); S.told(line); }
+    else {
+      const winners = [...got.entries()].sort((a, b) => b[1] - a[1]).map(([pid, pts]) => note(guessers.find((x) => x.id === pid), `+${pts}`, "good"));
+      if (got.size) winners.push(note(artist, `+${got.size * tens(base / 2)}`, "good artist", "the artist"));
+      side.replaceChildren(h("div", { class: "dd-reveal" }, h("div", { class: "dd-was" }, got.size ? "Who got it…" : "Nobody got it!"), h("ol", { class: "dd-notes" }, winners)));
+    }
+    if (!got.size) { fx.wrong({ lost: guessers, nobody: true }); S?.say(mammoth("nobody", { word: shown(word) }), 1300); }
+    else if (got.size >= guessers.length && guessers.length > 1) S?.say(mammoth("all", { artist: artist.name }), 900);
     ladder.show(players, line);
-    await nextOrAuto(stage, players, r + 1 < order.length ? "Next artist" : "Final scores", 8000);
+    await nextOrAuto(S ? S.acts : stage, players, r + 1 < order.length ? "Next artist" : "Final scores", 8000);
     ro.disconnect();
   }
 }
@@ -220,26 +222,30 @@ function pathLen(d) { const p = document.createElementNS("http://www.w3.org/2000
 
 async function houseDraws(ui, players, life, wanted) {
   const deck = deal("dd-house", DOODLES, HOUSE_ROUNDS, (x) => x.w);
-  if (wanted && isParty(players)) phoneWait("The House is drawing this time. Pick the answer on your phone.");
+  if (wanted && isParty(players)) phoneWait("The mammoth is drawing this time. Pick the answer on your phone.");
+  const cave = caves(ui, players);
   for (let i = 0; i < deck.length && life.alive; i++) {
-    const dd = deck[i];
+    const dd = deck[i], S = cave();
     ui.hud("Round", `${i + 1} of ${deck.length}`);
-    const pp = paper([`The House is drawing · `, h("b", {}, `round ${i + 1}`)]);
+    const svg = svgEl(S ? "0 0 100 100" : "0 0 1000 750"), pad = S ? null : slab(["The mammoth is drawing · ", h("b", {}, `round ${i + 1}`)], svg);
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("transform", "translate(140 10) scale(7.2)");
+    if (!S) g.setAttribute("transform", "translate(140 10) scale(7.2)");
     g.setAttribute("fill", "none"); g.setAttribute("stroke-linecap", "round"); g.setAttribute("stroke-linejoin", "round");
-    pp.svg.append(g);
-    // each stroke in turn, like a pen moving: the total time is about 14 seconds
-    const paths = dd.d.map((d, k) => { const p = pathLen(d); p.setAttribute("stroke", k === 0 && dd.c ? dd.c : "#1d1d22"); return p; });
+    svg.append(g);
+    // each stroke in turn, like a trunk full of paint moving: the total time is about 14 seconds
+    const paths = dd.d.map((d, k) => { const p = pathLen(d); p.setAttribute("stroke", k === 0 && dd.c ? (S ? "#a33412" : dd.c) : S ? "#4a1c0c" : "#1d1d22"); return p; });
     paths.forEach((p) => g.append(p));
     const lens = paths.map((p) => p.getTotalLength() || 1);
     const total = lens.reduce((a, b) => a + b, 0);
     const DRAW = 14_000;
-    paths.forEach((p, k) => { p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k]; p.style.strokeWidth = "1.1"; });
-    const stage = h("div");
-    const panel = h("div", { class: "dd-house" }, desk(), h("div", { class: "dd-hpaper" }, pp.el), stage);
-    if (i === 0) talk("houseIntro", {});
-    ui.body.replaceChildren(panel);
+    paths.forEach((p, k) => { p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k]; p.style.strokeWidth = S ? "2" : "1.1"; });
+    const stage = h("div", { class: "cv-ask" });
+    if (S) {
+      S.fresh(`Round ${i + 1} of ${deck.length}`, "Sooner scores more"); if (i === 0) S.say(mammoth("house"), 600);
+      S.wall.className = "cv-wall cv-house"; S.wall.replaceChildren(h("div", { class: "cv-pic" }, svg), stage);
+    }
+    const panel = S ? S.acts : h("div", { class: "dd-house" }, h("div", { class: "dd-hpaper" }, pad.el), stage);
+    if (!S) ui.body.replaceChildren(panel);
     // the pen
     const start = performance.now();
     let drawn = 0, stopped = false;
@@ -250,7 +256,7 @@ async function houseDraws(ui, players, life, wanted) {
       paths.forEach((p, k) => { const v = Math.max(0, Math.min(lens[k], left)); p.style.strokeDashoffset = lens[k] - v; left -= lens[k]; });
       drawn = done;
       const l = Math.max(0, DRAW + 8000 - (performance.now() - start));
-      pp.ring.set(l / (DRAW + 8000), l);
+      if (S) S.fire(l / (DRAW + 8000), l); else pad.ring.set(l / (DRAW + 8000), l);
       if (done < 1 || l > 0) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -258,8 +264,8 @@ async function houseDraws(ui, players, life, wanted) {
     let endRound; const until = new Promise((r) => (endRound = r));
     const t = life.track(countdown(DRAW + 8000, null, () => endRound()));
     const at = new Map();
-    const res = await choiceRound(players, stage, { q: "What's The House drawing?", a: dd.w, w: others }, {
-      art: false, reveal: false, life, until, phone: { look: "sketch" }, onAnswer: (pid) => at.has(pid) || at.set(pid, drawn),
+    const res = await choiceRound(players, stage, { q: "What is the mammoth drawing?", a: dd.w, w: others }, {
+      art: false, reveal: false, life, until, phone: { look: "sketch" }, onAnswer: (pid) => { if (at.has(pid)) return; at.set(pid, drawn); S?.ready(players.find((p) => p.id === pid)); },
     });
     t.stop();
     stopped = true;
@@ -272,7 +278,8 @@ async function houseDraws(ui, players, life, wanted) {
       p.score += pts;
       line.set(p.id, { ok: r.ok, pts });
     }
-    if (!isParty(players)) talk(res.get(players[0].id).ok ? "houseRight" : "houseWrong", { word: dd.w.toLowerCase() }, { delay: 1300 });
+    S?.told(line);
+    if (!isParty(players)) S?.say(mammoth(res.get(players[0].id).ok ? "right" : "wrong", { word: dd.w.toLowerCase() }), 1300);
     if (isParty(players)) stage.append(roundLine(players, line));
     else if (res.get(players[0].id).ok) { const fb = stage.querySelector(".feedback"); if (fb && fb.firstChild) fb.firstChild.textContent = `Correct! +${line.get(players[0].id).pts}`; }
     scoreHud(ui, players);
