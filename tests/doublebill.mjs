@@ -12,7 +12,7 @@ const fast = (ctx, k = K) => ctx.addInitScript((k) => {
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
-const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.png` }); } };
+const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.png` }).catch((e) => { if (!p.isClosed()) throw e; }); } };
 
 async function rules() {
   const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nowelcome`);
