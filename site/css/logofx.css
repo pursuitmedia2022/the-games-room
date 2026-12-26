@@ -170,3 +170,10 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 @keyframes mol-blink { 0%, 28.5%, 32%, 50%, 56.8%, 70.8% { transform: none } 30.3%, 51.7%, 55% { transform: scaleY(.06) } 53.3% { transform: scaleY(.9) } 72%, 78% { transform: scaleY(1.12) } 80%, 100% { transform: none } }
 @keyframes mol-hop { 0%, 78.5%, 84%, 100% { transform: none } 81% { transform: translateY(-6%) } }
 .pcard .mid img[src*="/games/full-house."] { scale: .78; } /* Kevin 2026-12-26: too large on its menu card; the lobby and curtain keep the full size */
+
+/* Truth or Sip: the halo floats, and now and then it slips and is put straight; the devil's tail swishes (tools/confession/logo.py) */
+.a-halo { animation: lgx-halo 6s infinite; }
+@keyframes lgx-halo { 0%, 100% { transform: translateY(-.4%) rotate(-1deg) } 22% { transform: translateY(.4%) rotate(1deg) } 42% { transform: translateY(-.3%) } 49% { transform: translateY(.9%) rotate(10deg) } 56% { transform: translateY(-.5%) rotate(-5deg) } 62% { transform: rotate(1deg) } 80% { transform: translateY(.4%) rotate(1deg) } }
+.a-swish { animation: lgx-swish 6s infinite; }
+@keyframes lgx-swish { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(3deg) } 50% { transform: rotate(-2deg) } 66% { transform: rotate(-10deg) } 73% { transform: rotate(3deg) } 80% { transform: rotate(-7deg) } 88% { transform: rotate(2deg) } }
+.pcard .lgx[data-logo="truth-or-sip"] { scale: .8; } /* a tall logo, so it needs room round it on its menu card */
