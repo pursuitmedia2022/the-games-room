@@ -78,7 +78,7 @@ export const BRIEFS = {
   "motive": { kind: "paper", who: "Inspector Hunch", bg: "motive/r-lobby.webp", title: "Case no. 13: Sir Monty", say: "Dead. Very. I suspect everybody, including the piano.",
     rules: [["Snoop", "Pick a room and find a clue."], ["Cross it off", "Your notebook does it for you."], ["To win", "Name the killer, weapon and room."]], go: "Start snooping" },
   "phony": { kind: "paper", who: "A real guest", bg: "phony/film/hall.webp", right: true, title: "You are invited", say: "All but one of you. We don’t know who. Awkward!",
-    rules: [["Everybody", "gets the secret word. Except the Phony."], ["Say one word", "about it. Don’t give it away!"], ["Vote", "for whoever’s faking it."]], go: "Masks on!" },
+    rules: [["Everybody", "gets a secret word. Not the Phony!"], ["Say one word", "about it. Don’t give it away!"], ["Vote", "for whoever’s faking it."]], go: "Masks on!" },
   "sound-check": { kind: "paper", who: "The Phantom", bg: "sound-check/house.webp", title: "Tonight: a disaster", say: "I live in the basement and I hate your singing.",
     rules: [["Act one", "You get three candles."], ["Act two", "A wrong answer, and I blow one out. Pfft!"], ["The finale", "Last candle burning wins.", "Keep one lit to the very end."]], go: "Curtain up!" },
   "wordsmith": { kind: "paper", who: "Wizzo the Unwise", bg: "wordsmith/film/stage.webp", right: true, title: "spell", say: "Something I can’t do. Hence the frog.",
