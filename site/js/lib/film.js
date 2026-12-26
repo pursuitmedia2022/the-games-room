@@ -16,20 +16,23 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
 let tooSlow = false; // this screen has failed the drawing test once, so later films don't try again
 /** Straight to the video? Then none of the pictures the film is drawn with are fetched, which also saves a TV a lot of memory. */
-const asVideo = () => (tooSlow || document.documentElement.classList.contains("tv")) && canPlay();
+const asVideo = (film) => (film.pre || tooSlow || document.documentElement.classList.contains("tv")) && canPlay();
 const stillOf = (film) => film.video.replace(/\.mp4$/, "-still.webp");
 
 /** Get a film ready while people are still in the lobby. */
 export function warm(film) {
-  if (asVideo()) new Image().src = stillOf(film); else film.load();
+  if (film.pre && !canPlay()) return;
+  if (asVideo(film)) new Image().src = stillOf(film); else film.load();
 }
 
 /** Play it. Resolves when it ends, is skipped, or the game is left.
- *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture } */
+ *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture }
+ *  A film that was made as a video and can't be drawn here has pre: true instead of load, make and busy (skipped where videos don't play), and may have over(el, video) -> stop(): puts something on top of it. */
 export async function playFilm(film, players) {
-  const straight = asVideo(), canvas = straight ? null : h("canvas", { width: 1280, height: 720 });
+  if (film.pre && !canPlay()) return;
+  const straight = asVideo(film), canvas = straight ? null : h("canvas", { width: 1280, height: 720 });
   let cover = canvas; // what is on screen until the video moves
-  let done = false, finish, t0 = Infinity, video = null;
+  let done = false, finish, t0 = Infinity, video = null, offTop = null;
   const over = new Promise((r) => (finish = () => { done = true; r(); }));
   window.addEventListener("gamesroom:leave", finish);
   if (straight) cover = h("img", { class: "film-still", alt: "", src: stillOf(film) });
@@ -55,6 +58,7 @@ export async function playFilm(film, players) {
     video.muted = true; video.disableRemotePlayback = true;
     video.onended = video.onerror = finish;
     el.prepend(video);
+    offTop = film.over?.(el, video);
   };
   let shown = false;
   const moving = async () => { for (const at = video.currentTime; !done && video.currentTime <= at;) await wait(40); };
@@ -119,7 +123,7 @@ export async function playFilm(film, players) {
   offBar(); stopSong(); film.stop?.();
   el.classList.add("out");
   video?.pause();
-  setTimeout(() => { el.remove(); if (video) { video.onended = video.onerror = video.onplaying = null; video.removeAttribute("src"); video.load(); } }, 450); // without its address it gives its memory back
+  setTimeout(() => { el.remove(); offTop?.(); if (video) { video.onended = video.onerror = video.onplaying = null; video.removeAttribute("src"); video.load(); } }, 450); // without its address it gives its memory back
 }
 
 /** The film's song. A browser that has not had a click or key press yet holds all sound back: then the song joins in, at the right place, once it is allowed. */

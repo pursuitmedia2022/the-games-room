@@ -1,0 +1,29 @@
+"""The view all round the summit. python pano.py dawn|sunrise out.png width samples   (equirectangular, from 32 degrees up to 50 down, the sun straight ahead in the middle)"""
+import bpy, bmesh, sys, math, numpy as np
+from mathutils import Vector, Matrix
+from scipy.ndimage import map_coordinates, gaussian_filter
+when, out, width, samples = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); rng = np.random.default_rng(3); sunny = when == "sunrise"
+bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S.render.engine = "CYCLES"; S.cycles.samples = samples; S.cycles.use_denoising = True; S.render.film_transparent = True; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = .35; S.cycles.max_bounces = 3
+S.render.resolution_x, S.render.resolution_y = width, round(width * 82 / 360)
+src = open("land.py").read(); exec(src[src.index("# --- noise"):src.index("K = 1.25")]); exec(src[src.index("def grid("):src.index("land = grid(")]); exec(src[src.index("def mat("):src.index('M, n, l, B = mat("land")')])
+c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); S.collection.objects.link(c); S.camera = c; c.data.type = "PANO"; c.data.panorama_type = "EQUIRECTANGULAR"; c.data.latitude_min, c.data.latitude_max = math.radians(-50), math.radians(32); c.data.longitude_min, c.data.longitude_max = -math.pi, math.pi; c.location = (0, 0, 2.4); c.rotation_euler = (math.pi / 2, 0, 0); c.data.clip_end = 5000
+HAZE = (.95, .50, .30) if sunny else (.20, .27, .52)
+def hazed(M, n, l, B, far, amt=.9):
+    cd = n.new("ShaderNodeCameraData"); mr = n.new("ShaderNodeMapRange"); mr.inputs[1].default_value = 60; mr.inputs[2].default_value = far; mr.inputs[4].default_value = amt; l.new(cd.outputs["View Distance"], mr.inputs[0]); e = n.new("ShaderNodeEmission"); e.inputs[0].default_value = (*HAZE, 1); e.inputs[1].default_value = .62 if sunny else .5; m = n.new("ShaderNodeMixShader"); l.new(mr.outputs[0], m.inputs[0]); l.new(B.outputs[0], m.inputs[1]); l.new(e.outputs[0], m.inputs[2]); l.new(m.outputs[0], n["Material Output"].inputs[0])
+nr, na = 700, 2600; r = 9 * (900 / 9) ** np.linspace(0, 1, nr); a = np.linspace(0, 2 * np.pi, na); A, R = np.meshgrid(a, r); X, Y = R * np.cos(A), R * np.sin(A)
+# real alpine peaks: each a leaning pyramid with ridges running down it, gullies between, the tallest behind us
+wx, wy = X + 9 * fbm(X * .022, Y * .022, 5, 4), Y + 9 * fbm(X * .022, Y * .022, 6, 4); Z = np.full(X.shape, -95.); G = np.random.default_rng(23)
+for i in range(120):
+    q = G.random(); rad = 95 + 640 * q ** 1.25; an = i * 2.39996 + G.uniform(-.25, .25); px, py = rad * np.sin(an), rad * np.cos(an); top = G.uniform(-34, 4) + rad * G.uniform(.0, .115) - (14 if abs(math.atan2(px, py)) < .5 else 0)
+    dx, dy = wx - px, wy - py; near = np.hypot(dx, dy) < 330; dx, dy = dx[near], dy[near]; d = np.hypot(dx, dy) + 1e-6; th = np.arctan2(dy, dx); k = G.integers(3, 6); ph = G.uniform(0, 6.28); ridge = np.abs(np.sin((th - ph) * k / 2 + .5 * np.sin(d * .06 + ph)))
+    prof = top - G.uniform(.78, 1.05) * d * (.74 + .42 * ridge) + 10 * np.exp(-d / 9); Z[near] = np.maximum(Z[near], prof)
+gul = fbm(wx * .045, wy * .045, 12, 6, True); Z = Z + (gul - .1) * 9 * np.clip((R - 60) / 60, 0, 1) + 1.5 * fbm(X * .16, Y * .16, 44, 4, True) * np.clip(1.5 - R / 400, .2, 1); Z = Z + 76 * np.exp(-R / 15) * 1.2
+ax = np.arctan2(X, Y); low = np.exp(-(ax / .42) ** 2) * np.clip((R - 40) / 60, 0, 1); Z = Z - low * np.clip(Z + 64, 0, None) * .35 # a gap in the peaks where the sun comes up
+P = np.stack([X, Y, Z], -1); N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); N /= np.linalg.norm(N, axis=-1, keepdims=True); nz = abs(N[..., 2]); snow = np.clip((nz - .52 + .25 * fbm(X * .08, Y * .08, 91)) * 6, 0, 1)
+o = grid("range", X, Y, Z, {"snow": snow}); M, n, l, B = mat("range"); at_ = n.new("ShaderNodeAttribute"); at_.attribute_name = "snow"; rk = ramp(n, [(.3, (.07, .075, .1)), (.7, (.24, .22, .22))]); l.new(tex(n, l, .25, 10, .7), rk.inputs[0]); l.new(mix(n, l, at_.outputs["Fac"], rk.outputs[0], (.85, .89, .97)), B.inputs["Base Color"]); B.inputs["Roughness"].default_value = .75
+bp = n.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .6; bp.inputs["Distance"].default_value = 1.2; l.new(tex(n, l, .5, 10, .7), bp.inputs["Height"]); l.new(bp.outputs[0], B.inputs["Normal"]); hazed(M, n, l, B, 900); o.data.materials.append(M)
+r2 = 20 * (1600 / 20) ** np.linspace(0, 1, nr); A, R = np.meshgrid(a, r2); X, Y = R * np.cos(A), R * np.sin(A); q = np.abs(fbm(X * .016 + 5, Y * .016, 61, 5)); C = -52 + 7 * np.sqrt(np.clip(1 - q * 2.1, 0, 1)) + 3.2 * np.sqrt(np.clip(1 - 2.2 * np.abs(fbm(X * .05, Y * .05, 63, 4)), 0, 1)) * np.clip(1.4 - R / 500, .1, 1) + 5 * fbm(X * .006, Y * .006, 66, 3)
+o = grid("cloud", X, Y, C, {}); M, n, l, B = mat("cloud"); B.inputs["Base Color"].default_value = (.93, .93, .96, 1); B.inputs["Roughness"].default_value = 1; B.inputs["Subsurface Weight"].default_value = .0; B.inputs["Emission Color"].default_value = (*HAZE, 1); B.inputs["Emission Strength"].default_value = .07; hazed(M, n, l, B, 1300, .95); o.data.materials.append(M)
+s = bpy.data.lights.new("sun", "SUN"); s.angle = .03; so = bpy.data.objects.new("sun", s); S.collection.objects.link(so); el = math.radians(7 if sunny else 14); so.rotation_euler = Vector((-.18 * 0, -math.cos(el), -math.sin(el))).to_track_quat("-Z", "Y").to_euler(); s.energy = 6.5 if sunny else .35; s.color = (1, .52, .24) if sunny else (.7, .55, .8)
+w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.42, .48, .95, 1) if sunny else (.16, .26, .72, 1); b.inputs[1].default_value = .62 if sunny else .75
+S.render.filepath = out; S.render.image_settings.color_mode = "RGBA"; bpy.ops.render.render(write_still=True)

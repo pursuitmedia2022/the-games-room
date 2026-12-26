@@ -20,7 +20,7 @@ export const TV_PICS = new Set([
  "/brand/five-dice/up5.webp",
  "/brand/five-dice/up6.webp",
  "/brand/games/full-house.webp",
- "/brand/games/fx/get-off-my-mountain-snow.webp",
+ "/brand/games/fx/uphill-battle-snow.webp",
  "/brand/games/fx/lie-detector-gunge.webp",
  "/brand/games/fx/sound-check-mask.webp",
  "/brand/games/inside-job.svg",
