@@ -3,6 +3,7 @@
    Board tiles: lib/capart.js glassBoard. Full screens: lib/capstage.js. */
 :root { --cap-glass: url("/brand/capitalism/glass.webp") center / cover no-repeat #050506; }
 body[data-felt="capglass"] { --felt-bg: var(--cap-glass); --felt-dim: 0; background: var(--cap-glass) fixed; background-color: #050506; }
+body.ingame.ingame[data-felt="capglass"]::before { background: var(--cap-glass); } /* small screens lay their felt on a fixed layer */
 body.ingame[data-felt="capglass"] .nr-top { background: linear-gradient(rgba(0,0,0,.45), transparent); }
 body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .cap-ev { background: var(--cap-glass); backdrop-filter: none; }
@@ -10,18 +11,13 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 
 /* ---------- board ---------- */
 .cap-sp text { font-family: "Open Sans", sans-serif; font-stretch: 86%; paint-order: stroke; stroke: rgba(0,0,0,.4); stroke-width: .8px; }
-.cap-sp .pr { transition: opacity .25s; }
-.cap-sp.busy .pr { opacity: 0; }
-.cap-sp.right.busy:not(.sym) .nm { transform: translateX(13px); } .cap-sp.left.busy:not(.sym) .nm { transform: translateX(-7px); }
-.cap-sp .veil { opacity: 0; transition: opacity .25s; } .cap-sp.busy .veil { opacity: .8; }
-.cap-sp.busy:not(.left, .right, .sym) .nm { transform: translateY(-5px); }
-.cap-sp.sym.busy:not(.left, .right) .nm { transform: translateY(var(--up)); }
+/* the pieces stand over the writing and the symbols: nothing on a tile moves or fades for them (Kevin 2026-12-26) */
 .cap-board { isolation: isolate; } /* the pieces never climb over a full screen */
 .cap-script { color: #f0c263; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
 .cap-piece, .cap-stack .cap-piece { width: auto; height: 8%; aspect-ratio: .74; transform: translate(-50%, -100%); filter: none; }
 .cap-piece .ty { position: absolute; inset: 0; width: auto; height: 100%; display: block; }
 .cap-piece .ty::before { content: ""; position: absolute; left: 2%; right: 2%; bottom: -5%; height: 17%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.9), transparent); }
-.cap-piece .ty img { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; transform: translateX(-50%); }
+.cap-piece .ty.ty img { position: absolute; inset: auto auto 0 50%; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
 .cap-piece.lead { transform: translate(-50%, -100%) scale(1.12); transform-origin: 50% 100%; }
 .cap-piece.lead .ty::before { left: -24%; right: -24%; bottom: -13%; height: 34%; background: radial-gradient(closest-side, rgba(255,214,120,.95), rgba(255,190,70,.35) 60%, transparent); }
 .cap-piece.jail { opacity: 1; }
@@ -119,13 +115,14 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 
 /* ---------- the Banker's joke in the middle of the board ---------- */
 .cap-center .bk-roast { gap: 3%; }
-.bk-roast .bk-rbk { height: 74%; aspect-ratio: 900 / 1029; }
+/* Kevin 2026-12-26: a bit smaller and further left, so the words get more room. The picture has clear sides, so its box may overhang */
+.bk-roast .bk-rbk { height: 58%; aspect-ratio: 900 / 1029; margin: 0 -5% 0 -8%; }
 :is(.bk-rbk, .bk-bob) img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .bk-roast .bk-line { color: #fff8ea; font-weight: 700; line-height: 1.26; }
 .bk-roast .bk-sig { color: #f0c263; } .bk-roast .bk-row { color: #ffe0a0; }
 .bk-row .bk-chip { width: 2.4em; height: 3em; }
 
-.cap-stack .cap-center .bk-roast { flex-direction: column; justify-content: center; text-align: center; padding: 0 8%; } .cap-stack .bk-roast .bk-rbk { height: 40%; flex: none; }
+.cap-stack .cap-center .bk-roast { flex-direction: column; justify-content: center; text-align: center; padding: 0 8%; } .cap-stack .bk-roast .bk-rbk { height: 40%; flex: none; margin: 0; }
 .cap-stack .bk-roast .bk-line { font-size: calc(var(--bw) * .042); } .cap-stack .bk-roast .bk-sig { font-size: calc(var(--bw) * .055); }
 
 /* ---------- who will you be? ---------- */
