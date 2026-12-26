@@ -1,7 +1,9 @@
 # The Last Million's theme song and its two films (site/js/lib/lmfilm.js): each film is one soundtrack with the voices, the effects and the song in it.
-# usage: python3 lastmillion.py   -> site/audio/n-onelastmillion (the song), n-goldiesgone (the intro), n-goldieslunch (the winner's film). Prints the lengths music.js needs.
+# Kevin picked the background tune "Ticking Vault" on 2026-12-26 (back-c.mp3).
+# usage: python3 lastmillion.py   -> site/audio/n-onelastmillion (the song), n-goldiesgone (the intro), n-goldieslunch (the winner's film), n-tickingvault (the loop under the game). Prints the lengths music.js needs.
 # S and V are when the song starts, the same S and V as in lmfilm.js. The takes are in project files sounds/last-million/raw/ (the solicitor = Arthur, Goldie = Ann Hawes).
 import subprocess, numpy as np, finalreel as f
+from build import seam
 SR, S, V = f.SR, 24.7, 1.2; f.RAW = RAW = "/mnt/project-files/sounds/last-million/raw/"
 def rd(path, *af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-af", ",".join(["anull", *af]), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")
 class Mix:
@@ -13,6 +15,10 @@ class Mix:
 song = f.rd("theme-3.mp3"); song = f.ends(song[:np.flatnonzero(abs(song).max(1) > .004)[-1] + 11025], .005, .3); song *= .16 / np.sqrt((song ** 2).mean())
 
 f.save("onelastmillion", song)
+
+x = f.rd("back-c.mp3"); s, e, _ = seam(x); A, B = x[s - 6000:s + 6000].mean(1), x[e - 6000:e + 6000].mean(1) # the two moments most alike, lined up and blended
+e += max(range(-1300, 1300, 4), key=lambda q: float((A[3000:9000] * B[3000 + q:9000 + q]).sum()))
+y = x[s:e].copy(); n = 11025; r = np.linspace(0, 1, n)[:, None]; y[-n:] = y[-n:] * np.cos(r * np.pi / 2) + x[s - n:s] * np.sin(r * np.pi / 2); f.save("tickingvault", y)
 
 m = Mix(S + 22.9) # Goldie's gone
 m.voice("left-1", .3); m.fx("wail", .1, .1, 1.8, RAW + "wail.mp3"); m.fx("wail", 4.72, .75, 1.8, RAW + "wail.mp3"); m.fx("reelstop", 6.5, .15, .5); m.fx("curtain", 6.84, .3, .6); m.fx("harp", 6.95, .3, 1.2); m.fx("gasp", 7.55, .4, .8)

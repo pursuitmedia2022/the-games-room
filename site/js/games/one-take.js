@@ -13,11 +13,13 @@ import { lookFelt, fit } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { LIVE_FILM } from "../lib/laefilm.js";
+import { boogieFilm } from "../lib/laewin.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { TOMATO, SPLAT, people, laeSfx } from "../lib/live.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
+const STAR_RUN = 5; // right answers in a row that earn the winner's film when you play on your own
 const TOMATOES = 3, BLUR = 3000;
 const FLOOR = 731; // where the chips stand
 const svg = (cls, html) => { const e = h("div", { class: cls, "aria-hidden": "true" }); e.innerHTML = html; return e; };
@@ -245,6 +247,10 @@ export default async function play(root, game) {
   music();
   players.forEach((p) => { p.out = false; });
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top);
+  if (solo ? run >= STAR_RUN : top) { // the winner's film: not when nobody scored, and on your own it has to be earned
+    if (party.room) phoneWait("Eyes on the TV! Mind the trapdoor.");
+    await playFilm(boogieFilm(best), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, {
     lines: solo ? [`${people(viewers)} people were watching at the end. You got ${run} right in a row.`] : top ? [best.length > 1 ? `${names(best.map((p) => p.name))} tie on ${top.toLocaleString()}.` : `${best[0].name} wins the show with ${top.toLocaleString()} points.`] : ["Nobody scored tonight."],
     onAgain: () => play(root, game),

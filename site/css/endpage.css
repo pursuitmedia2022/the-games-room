@@ -14,6 +14,7 @@
 :is(.es, .pe)[data-g="never-have-i-ever"] { --f: Limelight, serif; --panel: #3a0d10; --gold: #f3cf82; --f1: #5a1716; --f2: #360c0e; --f3: #190506; }
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
+:is(.es, .pe)[data-g="ride-the-bus"] { --f: "Bowlby One", sans-serif; --panel: #5c230e; --gold: #ffd98a; --edge: rgba(255,190,120,.55); --f1: #7a3517; --f2: #4a1d0c; --f3: #240c04; } .es[data-g="ride-the-bus"] :is(.es-title, .es-hs h2), .pe[data-g="ride-the-bus"] .es-title { font-weight: 400; } .es.tall[data-g="ride-the-bus"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5.2vw); } .pe[data-g="ride-the-bus"] .es-title { font-size: 21px; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 :is(.es, .pe)[data-g="balls-deep"] { --f: "Permanent Marker", cursive; --panel: #5a1140; --gold: #ffd98a; --f1: #5a1a4a; --f2: #350d2c; --f3: #170512; }
 .es[data-g="balls-deep"] :is(.es-title, .es-hs h2) { font-weight: 400; }
@@ -24,6 +25,18 @@
 .es[data-g="last-orders"] :is(.es-title, .es-hs h2), .pe[data-g="last-orders"] .es-title { font-weight: 400; }
 .es-sign { position: absolute; animation: es-in .5s 1.5s both; } .es-sign svg { display: block; width: 100%; height: 100%; overflow: visible; } /* the winner's name on the pub sign */
 .es-sign text { font-family: "Lilita One", sans-serif; fill: #ffecbe; stroke: #460e08; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+
+:is(.es, .pe)[data-g="close-call"] { --f: Rye, serif; --panel: #5a0c22; --gold: #ffcf6a; --edge: rgba(255,207,106,.6); --f1: #a3203a; --f2: #6d1128; --f3: #3d0716; }
+:is(.es, .pe)[data-g="full-house"] { --f: Yesteryear, cursive; --panel: #5c1236; --gold: #ffd98a; --edge: rgba(255,190,200,.55); --f1: #d9487f; --f2: #9a2257; --f3: #4a0e2c; } .es[data-g="full-house"] .es-title { font-size: calc(var(--k) * 37px / var(--len, 1)); } .es[data-g="full-house"] .es-hs h2 { font-size: calc(var(--k) * 30px); } .pe[data-g="full-house"] .es-title { font-size: 29px; }
+:is(.es, .pe)[data-g="take-your-pick"] { --f: Shrikhand, cursive; --panel: #4a1c66; --gold: #ffd98a; --edge: rgba(255,205,140,.55); --f1: #8a3a8a; --f2: #54246e; --f3: #24103e; }
+:is(.es, .pe)[data-g="double-bill"] { --f: "Sansita One", cursive; --panel: #3a2410; --gold: #ffd884; --edge: rgba(255,216,132,.55); --f1: #7a4d28; --f2: #48301c; --f3: #24160b; }
+.es[data-g="double-bill"] .es-cap:not(.top) { display: flex; justify-content: center; align-items: center; gap: calc(var(--k) * 7px); width: auto; height: calc(var(--k) * 26px); padding: 0 calc(var(--k) * 11px); border-radius: 99px; background: rgba(48,28,10,.92); } .es[data-g="double-bill"] .es-cap:not(.top) :is(b, span):is(b, span) { font-size: calc(var(--k) * 15px); margin: 0; padding: 0; max-width: calc(var(--k) * 92px); }
+:is(.es, .pe):is([data-g="close-call"], [data-g="full-house"], [data-g="take-your-pick"], [data-g="double-bill"]) .es-title, .es:is([data-g="close-call"], [data-g="full-house"], [data-g="take-your-pick"], [data-g="double-bill"]) .es-hs h2 { font-weight: 400; }
+:is(.es, .pe)[data-g="sound-check"] { --f: "Cinzel Decorative", serif; --panel: #4c0d1a; --gold: #f2cf8a; --f1: #7c1a2b; --f2: #4c0d1a; --f3: #240509; }
+.es[data-g="sound-check"] .es-set:has(.win)::before, .pe[data-g="sound-check"] .pe-set:has(img[src*="-w."])::before { content: ""; position: absolute; left: 50%; top: 23%; width: 36%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,196,92,.6), rgba(255,160,60,.28) 55%, transparent); animation: es-in .8s 1.6s both, es-flame 2.6s 2.4s infinite; } /* the winner is the flame */
+.pe[data-g="sound-check"] .pe-set:has(img[src*="-w."])::before { top: 26%; width: 130%; }
+.es.tall[data-g="sound-check"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5vw); }
+@keyframes es-flame { 0%, 100% { scale: 1; } 22% { scale: 1.06 1.1; } 41% { scale: .97; } 63% { scale: 1.08 1.04; } 80% { scale: .98 1.03; } }
 
 /* plain felt round the set (Kevin 2026-12-25: "I dont want backgrounds") */
 .es { position: fixed; inset: 0; z-index: 2; box-sizing: border-box; padding: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--k) * 60px); color: var(--ink); font-family: "Open Sans", sans-serif; text-align: center; overflow: hidden;
