@@ -77,7 +77,7 @@ const TRACKS = {
   oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
   // Kings Cup, The King's Bathwater (2026-12-26): "Who's Drinking the Tub?" is sung on the start screen, then "Rubber Duck Lounge" loops under the game
-  punchbowl: N("punchbowl", 35.55599, .26), drinkingthetub: N("drinkingthetub", 35.55599, .26), rubberduck: N("rubberduck", 24.00367, .13),
+  bubbledisco: N("bubbledisco", 26.8, .26), punchbowl: N("punchbowl", 35.55599, .26), drinkingthetub: N("drinkingthetub", 35.55599, .26), rubberduck: N("rubberduck", 24.00367, .13),
   // Never Have I Ever, The Lift Down (Kevin 2026-12-26): the devil sings "Come On Down" on the start screen, then the hotel lift music loops under the game
   comeondown: N("comeondown", 30.67918, .26), liftmusic: N("liftmusic", 26.66961, .13), heavenisboring: N("heavenisboring", 40.4, .26), goldengrape: N("goldengrape", 37.6, .26), // the last two are the films' soundtracks (lib/ldfilm.js)
   // Ride the Bus, Cliffhanger (Kevin 2026-12-26 picked "Next Stop, Down"): sung on the start screen, then the country road tune loops under the game

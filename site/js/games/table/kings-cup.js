@@ -11,6 +11,7 @@ import { bathStage, bathReady } from "../../lib/bathstage.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
 import { PUNCH_FILM } from "../../lib/kbfilm.js";
+import { discoFilm } from "../../lib/kbdisco.js";
 import { isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { deck, SUITS, RANK_NAME } from "../../lib/cards.js";
@@ -54,6 +55,7 @@ export default async function play(root, game) {
     filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has dropped the punch.");
     await playFilm(PUNCH_FILM, players); if (!life.alive) return;
   }
+  discoFilm([]).load(); // for the end
   musicStart("rubberduck");
   players.forEach((p) => { p.score = 0; });
   const party = isParty(players);
@@ -136,5 +138,8 @@ export default async function play(root, game) {
     await nextOrAuto(acts, players, fourth ? "Final scores" : "Next player", 9000);
   }
   if (!life.alive) return;
+  const top = Math.max(...players.map((p) => p.score)); // whoever drew the most cards gets the King's crown
+  if (party) phoneWait("Eyes on the TV! The King is giving away his crown.");
+  await playFilm(discoFilm(players.filter((p) => p.score === top)), players); if (!life.alive) return;
   finish(ui.body, game, players, { lines: ["10 points for every card you drew.", SAFE], onAgain: () => play(root, game) });
 }
