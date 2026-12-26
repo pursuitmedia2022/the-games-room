@@ -1,6 +1,7 @@
 // Animated hub game logos: the still logo is split (tools/logofx/build.py) into a base plus moving parts,
 // and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
 import { LOGOFX } from "./logofx-data.js";
+import { CLOSECALL as CC } from "./closecall-logo.js";
 
 const DIR = "/brand/hubs/games/fx/";
 const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
@@ -35,10 +36,27 @@ function balloonsLogo() {
   return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
 }
 
+/**
+ * Close Call (Kevin 2026-12-26: "1", Down the barrel): the O is a cannon's mouth, and every nine seconds Gustavo is fired out of it at you.
+ * Pieces, places and movement: tools/close-call/logo/pack.py. soon = start just before the bang, for the curtains.
+ */
+const CANNON = "/brand/games/close-call.webp";
+function cannonLogo(soon) {
+  const pic = (n, b) => `<img src="/brand/games/fx/close-call-${n}.webp" alt="" style="${box(b)}">`;
+  const letter = (l) => `<span class="ccl-${l.row === 1 ? "knock" : "jolt"}" style="--p:${l.push};--w:${l.wait}s;transform-origin:${l.ox}% ${l.oy}%">${pic(l.src, l)}</span>`;
+  const m = CC.muzzle, start = soon ? CC.go - 0.6 : Math.random() * CC.loop;
+  return `<span class="lgx-fit"><span class="lgx ccl" data-logo="close-call" style="aspect-ratio:16/9;--r:1.7778;--d:${-start.toFixed(2)}s">${CC.letters.map(letter).join("")}` +
+    `<span class="ccl-kick" style="transform-origin:${m.ox}% ${m.oy}%">${pic("muzzle", m)}</span>` +
+    `<span class="ccl-hole" style="${box(CC.hole)}"><span class="ccl-seat"><span class="ccl-sway">${pic("gustavo", CC.seat)}</span></span></span>` +
+    CC.smoke.map((p) => `<i class="ccl-puff" style="${box(p)};--x:${p.dx}%;--y:${p.dy}%"></i>`).join("") +
+    `<i class="ccl-flash" style="${box(CC.flash)}"></i><span class="ccl-fly" style="transform-origin:${CC.at[0]}% ${CC.at[1]}%">${pic("gustavo", CC.fly)}</span></span></span>`;
+}
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
   if (src === BALLOONS) return balloonsLogo();
   if (src === PULSE) return pulseLogo();
+  if (src === CANNON) return cannonLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -72,7 +90,7 @@ function partsLogo(d, id) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = src === BALLOONS ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
+  const d = src === BALLOONS || src === CANNON ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
@@ -83,6 +101,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE ? lobbyLogo(src, "", "curtain-logo") : `<img class="curtain-logo" src="${src}" alt="">`;
+  t.innerHTML = src === PULSE ? lobbyLogo(src, "", "curtain-logo")
+    : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }

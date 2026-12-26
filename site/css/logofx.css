@@ -125,3 +125,20 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .oob-balloon { transform-origin: 73% 30%; animation: oob-rise 3.6s ease-in-out infinite alternate, oob-sway 5.3s ease-in-out infinite alternate; }
 @keyframes oob-rise { from { translate: 0 1.4% } to { translate: 0 -1.8% } }
 @keyframes oob-sway { from { rotate: -2.2deg } to { rotate: 2.2deg } }
+
+.pcard .lgx[data-logo="close-call"] { scale: .93; } /* room round it on its menu card (Kevin 2026-12-26: card logos a bit smaller) */
+/* Close Call: Gustavo is fired out of the O (cannonLogo in js/lib/logofx.js; the movement itself is in css/logo-closecall.css) */
+.ccl > *, .ccl-seat, .ccl-sway { position: absolute; inset: 0; display: block; pointer-events: none; }
+.ccl > *, .ccl-seat { animation: 9s linear var(--d) infinite; }
+.lgx.ccl.ccl img { position: absolute; inset: auto; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
+.ccl > .ccl-knock { animation-name: ccl-knock; animation-timing-function: ease-in-out; }
+.ccl > .ccl-jolt { animation-name: ccl-jolt; animation-timing-function: ease-in-out; animation-delay: calc(var(--d) + var(--w)); }
+.ccl > .ccl-kick { animation-name: ccl-kick; animation-timing-function: ease-in-out; }
+.ccl > .ccl-hole { inset: auto; overflow: hidden; border-radius: 50%; animation: none; }
+.ccl-hole::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(10, 2, 4, 0) 55%, rgba(10, 2, 4, .38)); }
+.ccl-seat { animation-name: ccl-seat; }
+.ccl-sway { transform-origin: 50% 60%; animation: ccl-sway 1.5s ease-in-out infinite alternate; }
+.ccl > .ccl-puff { inset: auto; animation-name: ccl-puff; background: radial-gradient(closest-side, rgba(240, 230, 218, .95), rgba(240, 230, 218, .5) 50%, rgba(240, 230, 218, 0)); }
+.ccl > .ccl-flash { inset: auto; animation-name: ccl-flash; background: radial-gradient(closest-side, rgba(255, 176, 60, .95), rgba(255, 176, 60, .5) 50%, rgba(255, 176, 60, 0)); }
+.ccl > .ccl-fly { animation-name: ccl-fly; }
+@keyframes ccl-sway { from { transform: rotate(-3.4deg) } to { transform: rotate(3.4deg) } }
