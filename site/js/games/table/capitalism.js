@@ -25,7 +25,7 @@ import {
   START_CASH, PAYDAY, LAWYER, BRIBE, FLOOR_LABEL, glassBoard, boardPics, deedSvg, scandalSvg, tipSvg, dieSvg, spot, stand, setBoardShape, RECTS, BW, BH,
 } from "../../lib/capart.js";
 import { TYCOONS, TYCOON, place, scenePic, tyBig, namePic, gemPic } from "../../data/capcast.js";
-import { stagePage, tycoonPicker, tyEl, gem, preload, preloadCast } from "../../lib/capstage.js";
+import { stagePage, tycoonPicker, tyEl, gem, sash, preload, preloadCast } from "../../lib/capstage.js";
 import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
 
 const LENGTHS = { quick: 12, std: 20, long: 999 };
@@ -588,7 +588,7 @@ export default async function play(root, game) {
         const t0 = Date.now(); ringEl.innerHTML = ringSvg(1);
         ringT = setInterval(() => { const f = Math.max(0, 1 - (Date.now() - t0) / ms); ringEl.innerHTML = ringSvg(f); if (!f || !el.isConnected) clearInterval(ringT); }, 250);
       },
-      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = h("div", { class: "st-stamp cap-trdeal" }, gem(ok ? "Deal" : "No deal", ok ? "fin" : "strip")); el.append(st); await wait(1600 * PACE); },
+      async stamp(ok) { clearInterval(ringT); ringEl.innerHTML = ""; const st = sash(ok ? "Deal" : "No deal", ok ? "fin" : "strip"); el.append(st); await wait(1600 * PACE); },
       close() { clearInterval(ringT); tune(); el.remove(); side0.insertBefore(acts, side0.children[1]); },
     };
     api.draw();
@@ -733,7 +733,7 @@ export default async function play(root, game) {
       async sold() {
         clearInterval(ringT); ringEl.innerHTML = "";
         for (const w of ["GOING ONCE…", "GOING TWICE…", "SOLD!"]) { status.textContent = w; await wait(480 * PACE); }
-        art.append(h("div", { class: "st-stamp" }, gem("Sold", "strip"))); await wait(1700 * PACE);
+        art.append(sash("Sold")); await wait(1700 * PACE);
       },
       close() { clearInterval(ringT); el.classList.add("bye"); setTimeout(() => el.remove(), 400); side.insertBefore(acts, side.children[1]); },
     };
