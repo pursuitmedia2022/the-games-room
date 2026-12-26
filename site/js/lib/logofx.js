@@ -9,11 +9,40 @@ const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
 const origin = (l) => { const [ox, oy] = l.o.split(" ").map(parseFloat); return `${(l.x + ox * l.w / 100).toFixed(2)}% ${(l.y + oy * l.h / 100).toFixed(2)}%`; };
 const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100).toFixed(4)}`;
 
+// Timeline (Kevin 2026-12-26: "Pulse logo."): the vortex turns, and a pulse of light runs out of it and lifts each letter as it passes.
+// Its parts and these places come from tools/timeline-past/logo/parts.cjs: letter, left, top, width, height, the point it turns about,
+// how long after the pulse starts it is reached (s), and how far it is pushed out and up (all but the time in %).
+const LETTERS = [["t", -2.008, 20, 24.688, 61.806, 50, 45.7, 1.47, -3.2, 5.8], ["i", 11.878, 20, 18.125, 61.806, 50, 45.7, 1.16, -3.2, 5.8], ["m", 19.216, 20, 31.406, 61.806, 49.9, 45.7, .76, -1, 5.8], ["e", 39.809, 20, 22.188, 61.806, 49.9, 45.7, .35, .1, 5.8],
+  ["l", 51.157, 20, 17.734, 61.806, 50, 45.7, .61, 1.1, 5.8], ["i", 58.11, 20, 18.125, 61.806, 50, 45.7, .82, 1.9, 5.8], ["n", 65.448, 20, 25.234, 61.806, 50, 45.7, 1.13, 2.2, 5.8], ["e", 79.878, 20, 22.188, 61.806, 49.9, 45.7, 1.51, 3.7, 5.8]];
+function pulseLogo() {
+  const pic = (n) => `<img src="/brand/timeline/logo/${n}.webp" alt="">`, d = -(Math.random() * 8).toFixed(2);
+  const word = LETTERS.map(([s, x, y, w, hh, px, py, wait, out, up], i) => `<span class="tlg-l" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;transform-origin:${px}% ${py}%;--at:${wait}s;--n:${i};--out:${out}%;--up:-${up}%">${pic("l-" + s)}${pic("w-" + s)}</span>`).join("");
+  return `<span class="lgx-fit"><span class="lgx tlg" data-logo="timeline" style="aspect-ratio:1280/720;--r:1.7778;--d:${d}s"><span class="tlg-v">${pic("swirl")}</span><span class="tlg-g"></span>${[0, 1, 2].map((i) => `<span class="tlg-s" style="--n:${i}">${pic("sparks")}</span>`).join("")}<span class="tlg-d">${pic("shade")}</span>${word}</span></span>`;
+}
+const PULSE = "/brand/games/timeline.webp";
+
+/**
+ * Odd One Out (Kevin 2026-12-26: "Just have it all lightly move and the clouds float through"): the words and
+ * the balloon bob on the breeze while clouds cross behind and in front. Pieces: tools/odd-one-out/logo/pieces.py.
+ */
+const BALLOONS = "/brand/games/odd-one-out.webp";
+// [picture, width % of the logo, top %, seconds to cross, how far through it starts, strength]
+const CLOUDS = [["a", 46, 4, 30, 0.3, 0.75], ["c", 42, 57, 38, 0.72, 0.65], ["c", 34, 33, 34, 0.02, 0.6]];
+const CLOUDS_FRONT = [["a", 32, 81, 26, 0.5, 0.85]];
+function balloonsLogo() {
+  const sky = (list) => `<span class="oob-sky">${list.map(([c, w, y, secs, from, o]) => `<span class="oob-cloud" style="top:${y}%;--w:${w}%;opacity:${o};animation-duration:${secs}s;animation-delay:${-secs * from}s"><img src="/brand/overboard/cloud-${c}.webp" alt=""></span>`).join("")}</span>`;
+  const piece = (p) => `<span class="lgx-l oob-${p}"><img src="/brand/games/fx/odd-one-out-${p}.webp" alt=""></span>`;
+  return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
+}
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
+  if (src === BALLOONS) return balloonsLogo();
+  if (src === PULSE) return pulseLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
+  if (d.parts) return partsLogo(d, m[1]);
   const layer = (l) => l.clip
     ? `<span class="lgx-l" style="clip-path:inset(${l.y}% ${(100 - l.x - l.w).toFixed(3)}% ${(100 - l.y - l.h).toFixed(3)}% ${l.x}%)"><img class="a-${l.anim}" style="${vars(l)}" src="${DIR + l.src}" alt=""></span>`
     : `<span class="lgx-l a-${l.anim}" style="${vars(l)};transform-origin:${origin(l)}"><img src="${DIR + l.src}" alt=""></span>`;
@@ -29,6 +58,13 @@ export function fxLogo(src) {
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
+/** A logo that was drawn in pieces, each with its own long movement (Broadside: tools/broadside/logo). Its keyframes load with the first one. */
+function partsLogo(d, id) {
+  if (d.css && !document.querySelector(`link[href="${d.css}"]`)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: d.css }));
+  const img = (l) => `<img class="lgx-part a-${l.anim}" style="inset:auto;left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%;max-width:none;object-fit:fill;transform-origin:${l.o}" src="${DIR + l.src}" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${id}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${-(Math.random() * 6).toFixed(2)}s">${d.parts.map(img).join("")}</span></span>`;
+}
+
 /**
  * A game's logo for its lobby (Kevin 2026-12-06: lobby logos move too). Hub logos with effects use the same
  * moving parts as their hub cards; any other logo gets the gold shine sweep, masked to the logo's own shape.
@@ -36,9 +72,17 @@ export function fxLogo(src) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = m && LOGOFX[m[1]];
+  const d = src === BALLOONS ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
+  if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
+}
+
+/** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
+export function curtainLogo(src) {
+  const t = document.createElement("template");
+  t.innerHTML = src === PULSE ? lobbyLogo(src, "", "curtain-logo") : `<img class="curtain-logo" src="${src}" alt="">`;
+  return t.content.firstElementChild;
 }

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@700&family=Open+Sans:wght@700&family=Montserrat:wght@800&display=block" rel="stylesheet"><style>body{margin:0;background:#0b2f21}canvas{display:block}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+import {load,draw} from "/_logo/moving.js"; const X=c.getContext("2d"),off=[0,1,2,3].map(()=>Object.assign(document.createElement("canvas"),{width:1280,height:720}));
+const NAMES=["A  Lift off","B  Overboard","C  Shark bait","D  Carried away"];
+window.frame=(t)=>{X.fillStyle="#0b2f21";X.fillRect(0,0,1920,1080);for(let n=0;n<4;n++){const o=off[n].getContext("2d");o.clearRect(0,0,1280,720);draw(o,n,t);const x=16+n%2*952,y=16+(n>>1)*532;
+ X.fillStyle="#141114";X.beginPath();X.roundRect(x,y,936,516,16);X.fill();X.drawImage(off[n],x+8,y+82,680,382.5);X.font='700 26px "Open Sans"';X.fillStyle="#ffd67a";X.fillText(NAMES[n],x+22,y+42);
+ const cw=214,ch=300,cx=x+704,cy=y+116;X.fillStyle="#d8b063";X.beginPath();X.roundRect(cx,cy,cw,ch,13);X.fill();X.fillStyle="#121013";X.beginPath();X.roundRect(cx+4,cy+4,cw-8,ch-8,10);X.fill();X.imageSmoothingQuality="high";X.drawImage(off[n],cx+13,cy+ch/2-53,188,105.75);X.fillStyle="#e2c37c";X.font='800 21px Montserrat';X.fillText("8",cx+13,cy+30);X.font="15px serif";X.fillText("♥",cx+13,cy+49);}
+ return c.toDataURL("image/jpeg",.93)};
+await load();await document.fonts.load('700 26px "Open Sans"');await document.fonts.load('800 21px Montserrat');document.title="ok";
+</script>
