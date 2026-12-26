@@ -91,6 +91,7 @@ const TRACKS = {
   // Wordsmith (Kevin 2026-12-26): the girl group song "Spell It Out" is sung on the start screen, then "Triple Letter Lounge" loops under the game
   spellitout: N("spellitout", 23.88091, .26), spellwin: N("spellwin", 18.13306, .26), letterlounge: N("letterlounge", 36.92717, .13),
   // Blackjack, Club 21 (Kevin 2026-12-26 picked "Hit Me!"): sung on the start screen, then "VIP Room" loops under the game
+  onemorecard: N("onemorecard", 30.6, .26), champagnetower: N("champagnetower", 20.25, .26),
   hitme: N("hitme", 31.31018, .26), viproom: N("viproom", 39.34898, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
   fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)

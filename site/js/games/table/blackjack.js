@@ -15,7 +15,9 @@ import { shoe, cardEl, chipEl } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { CARD_FILM, towerFilm } from "../../lib/club21film.js";
 import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
 export { pile };
@@ -68,11 +70,14 @@ const BOOTH = { x: 915, y: 180 }, ART = "/brand/club21/";
 /** Fetch the pictures while the lobby is up, so the room is there when the doors open. */
 const ready = () => Promise.all(["room", "bar", "tab", "dj"].map((n) => { const i = new Image(); i.src = `${ART}${n}.webp`; return i.decode().catch(() => {}); }));
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const loading = ready();
-  themeSong("hitme", "viproom");
+  const film = !filmShown;
+  if (film) CARD_FILM.load(); else themeSong("hitme", "viproom"); // sung on the start screen, unless the film is about to sing it
   const len = optionRow("How long?", [{ id: "10", label: "10 hands" }, { id: "20", label: "20 hands" }], "bj-len", "10");
   await intro(ui.body, game, {
     rules: ["Put your chips down, then get closer to 21 than the dealer without going over.",
@@ -85,9 +90,14 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("club");
-  musicStart("viproom");
+  if (film) musicStop(); else musicStart("viproom");
   const people = gamePlayers();
   const party = isParty(people);
+  if (film) {
+    filmShown = true; if (party) phoneWait("Eyes on the TV. The club is open.");
+    await playFilm(CARD_FILM, people); if (!life.alive) return;
+    musicStart("viproom");
+  }
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
   for (const p of people.slice(MAX_SEATS)) phoneWait("The table's full (8 seats). Watch this one on the TV!", p.id);
@@ -105,6 +115,11 @@ export default async function play(root, game) {
   }
   if (!life.alive) return;
   T.stop();
+  // the winner's film; on your own, only if you leave with more chips than you brought
+  const top = Math.max(...sitting.map((p) => p.score)), won = sitting.filter((p) => p.score === top);
+  if (party ? won.length < sitting.length : people[0].score > people[0].start) {
+    if (party) phoneWait("Eyes on the TV! Champagne for the winner."); await playFilm(towerFilm(won), sitting); if (!life.alive) return;
+  }
   if (!party && people[0].score > people[0].start) confetti();
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.hand) });
 }
