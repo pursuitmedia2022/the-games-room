@@ -8,6 +8,7 @@ import { choose, wait } from "../../lib/tablegame.js";
 import { drinkLobby, dealLevel, seated, softMode, SAFE } from "../../lib/drinks.js";
 import { lookFelt } from "../../lib/looks.js";
 import { liftStage, SINNER } from "../../lib/liftstage.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
 import { NEVER } from "../../data/drinking.js";
@@ -22,11 +23,13 @@ const any = (l) => l[Math.floor(Math.random() * l.length)];
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
+  themeSong("comeondown", "liftmusic"); // sung once on the start screen
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "slide", "choir", "burn", "laugh", "tick"]);
   await intro(ui.body, game, { extra: opts,
     rules: ["Welcome to the hotel. Heaven is in the penthouse, hell is in the basement, and everyone gets their own lift.", "A 'never have I ever' comes up on the sign. Own up in secret on your phone. Be honest!", "If you have, take a sip and your lift goes down. Every 'I have' scores 10.", "The biggest sinner wins."] });
   if (!life.alive) return;
+  musicStart("liftmusic");
   lookFelt("never"); // the lobby keeps its usual look
   const players = await seated(ui.body, 1);
   if (!life.alive) return;
