@@ -87,7 +87,7 @@ const TRACKS = {
   // Phony (Kevin 2026-12-26 picked "Everybody's Lovely"): sung on the start screen; the game itself stays quiet, because everybody is talking. maskfilm = the winner's film (lib/pnwinfilm.js)
   everybodyslovely: N("everybodyslovely", 27.4, .26), maskfilm: N("maskfilm", 27.6, .26),
   // Doodle Duel, Before Words (Kevin 2026-12-26 picked "Ooga Ooga Draw"): sung on the start screen, then the cave tune loops under the game
-  oogadraw: N("oogadraw", 29.65145, .26), firesidestomp: N("firesidestomp", 33.58159, .13),
+  largerthanlife: N("largerthanlife", 19.2, .26), oogadraw: N("oogadraw", 29.65145, .26), firesidestomp: N("firesidestomp", 33.58159, .13),
   // Wordsmith (Kevin 2026-12-26): the girl group song "Spell It Out" is sung on the start screen, then "Triple Letter Lounge" loops under the game
   spellitout: N("spellitout", 23.88091, .26), spellwin: N("spellwin", 18.13306, .26), letterlounge: N("letterlounge", 36.92717, .13),
   // Blackjack, Club 21 (Kevin 2026-12-26 picked "Hit Me!"): sung on the start screen, then "VIP Room" loops under the game

@@ -1,7 +1,9 @@
 // Doodle Duel's intro film, "Off the Wall" (Kevin 2026-12-26: "i like the drawings on the wall concept... Why dont we do a cool intro video up using that idea"). The cave paintings hear the
 // players stomping, climb down to dance with them, then pull everybody into the wall. It is a music video for Ooga Ooga Draw: no talking, no writing. It stars the chips of whoever is
 // playing, turned into cave paintings by paintify(). lib/film.js plays it, the pictures come from tools/doodle-duel/filmpack.py, and the song is the game's own theme (track oogadraw).
-// TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/doodle-duel/film.mjs).
+// The winner's film, "Larger Than Life" (his pick the same day), is further down: the stick people paint the winner's portrait, get it badly wrong, then paint it as big as the wall, and it
+// dances. Same song without its middle (track largerthanlife, tools/sounds/cavewin.py).
+// TO CHANGE THEM: edit the scenes, then film the slow TVs' copy again (tools/doodle-duel/film.mjs).
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, LEN = 30.9, DIR = "/brand/doodle-duel/", LOGO = "/brand/games/fx/doodle-duel-", PICS = {}; let loading = null;
@@ -10,14 +12,19 @@ const FILES = ["film/stage", "film/mammoth", "wall", "embers", "flame", `${LOGO}
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all(FILES.map(pic)).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 export const WALL_FILM = { look: "wall", label: "Doodle Duel intro film", song: "oogadraw", length: LEN, video: DIR + "film/intro.mp4", busy: 7.6, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players)) };
+/** winners are players. */
+export const largerFilm = (winners) => ({ look: "wall", label: "The winner's film", song: "largerthanlife", length: WIN_LEN, video: DIR + "film/win.mp4", busy: 9, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players), winners.map((p) => players.indexOf(p))) });
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - (1 - clamp(t)) ** 3, easeIn = (t) => clamp(t) ** 3, ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
-const BEAT = 60 / 128, B = (n) => .045 + n * BEAT; // the song keeps strict time, so every cut and every hit is on a beat
+const BEAT = 60 / 128, B = (n) => .045 + n * BEAT, WIN_LEN = 19.2; // the song keeps strict time, so every cut and every hit is on a beat
 const RED = "#a3200f", OCHRE = "#d08a10", BLUE = "#24549c", WHITE = "#fff0d2", BLACK = "#20100a", PAINT = [RED, WHITE, BLUE, BLACK, OCHRE], rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+/** The winner's film is timed by the song too: it starts where the band comes in (beat 15) and leaves out beats 29 to 37. */
+const songAt = (now) => now + B(15) + (now >= 14 * BEAT ? 8 * BEAT : 0);
 
 /** Turns a picture into a cave painting in three paints: dark lines, the main colour, and pale patches, rubbed on so the rock shows through. */
 function paintify(pic, w, h, color) {
@@ -30,7 +37,7 @@ function paintify(pic, w, h, color) {
 /** Specks and scratches, to rub out of a painted shape. */
 function grain() { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); for (let i = 0; i < 5200; i++) { g.globalAlpha = .15 + noise(i) * .4; const l = noise(i * 5) ** 3; g.fillRect(noise(i * 3) * 256, noise(i * 7) * 256, 1 + l * 9, 1 + (l > .5 ? 0 : noise(i * 11))); } return c; }
 
-export function offTheWall(X, stars) {
+export function offTheWall(X, stars, wins = null) {
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   const camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-clamp(x, 800 / zoom - 14, W - 800 / zoom + 14), -clamp(y, 450 / zoom, H - 450 / zoom)); };
   const shake = (t, much = 16) => { if (t >= 0 && t < .5) { const k = much * (1 - t / .5); X.translate(sin(t * 95) * k, cos(t * 80) * k); } };
@@ -181,10 +188,62 @@ export function offTheWall(X, stars) {
     at(800, 370, () => logo(0, 0, 760, t), { sx: 1 + s, sy: 1 - s }); if (t < .12) { X.fillStyle = `rgba(255,236,190,${.8 * (1 - t / .12)})`; X.fillRect(-60, -60, W + 120, H + 120); } flicks(t, 800, 560, 80, 3, 1.15);
   }
 
-  const SCENES = [[0, first], [B(8), mirror], [B(15), leap], [B(20), paints], [B(28), chase], [B(32), isIt], [B(34), orPaul], [B(37), splats], [B(41), wheel], [B(45), ride], [B(53), shouts], [B(56), hush], [B(60), crash]];
-  return (T) => {
+
+  /* ---------- the winner's film ---------- */
+  const seats = wins || [0], others = stars.map((_, i) => i).filter((i) => !seats.includes(i)), LOOKS = [RED, BLUE, OCHRE, BLACK], big = wins ? LOOKS.map((c, k) => seats.map((i, n) => (seats.length > 2 && n % 4 !== k ? null : paintify(stars[i].chip, 720, 750, c)))) : []; // everybody who tied is in it
+  /** The painted winner, d wide, in one of the four paints. With a tie they take turns, or stand side by side when all is set. */
+  const giant = (x, y, d, look, o = {}) => { const n = seats.length, show = o.all && n > 1 ? seats.map((_, k) => k) : [(o.turn4 ?? look) % n], s = d / (show.length > 1 ? max(1.5, show.length * .72) : 1); show.forEach((k, j) => { const c = big[look][k] || big.map((l) => l[k]).find(Boolean); at(x + (j - (show.length - 1) / 2) * s * 1.12, y, () => X.drawImage(c, -s * .72, -s * .83, s * 1.44, s * 1.5), o); }); };
+  /** The real winner, or winners. */
+  const star = (x, y, d, o = {}) => { const n = seats.length, s = d / (n > 1 ? min(2.2, .75 + n * .3) : 1); seats.forEach((i, j) => chip(i, x + (j - (n - 1) / 2) * s * 1.06, y, s, o)); };
+  const brush = (x, y, k, color, turn = 0) => at(x, y, () => { X.strokeStyle = "#7b4a22"; X.lineWidth = 11; X.lineCap = "round"; X.beginPath(); X.moveTo(-74, 46); X.lineTo(-14, 9); X.stroke(); X.fillStyle = color; X.beginPath(); X.ellipse(-4, 2, 22, 13, -.55, 0, 7); X.fill(); }, { sx: k, sy: k, turn });
+  const row = (T, y, d, high = 40) => others.forEach((i, n) => { const x = lerp(110, 1490, others.length > 1 ? n / (others.length - 1) : .15); jumper(i, x, y, d, T, { high, phase: n % 2 * .5 }); });
+  function sitter(T) { // everybody hops down with a brush, and looks at the winner
+    const t = T - B(15); camera(800, 480, lerp(1.6, 1.04, easeOut(t / .7))); shake(t, 20); cave(); beams(T, .26); glow(800, 560, 420, .6); for (let i = 0; i < 6; i++) { const u = clamp((t - i * .05) / .55), tx = [210, 390, 560, 1040, 1210, 1390][i], x = lerp(500 + i * 120, tx, u), y = lerp(380, 720, u) - sin(u * PI) * 240; if (u < 1) stick(x, y, lerp(120, 290, u), colorOf(i), { arms: [2.6, 2.6], legs: [.9, .9], glowing: 1 }); else { const b = abs(sin(beat(T) * PI)); stick(x, y - b * 26, 290, colorOf(i), { arms: tx < 800 ? [.7, 2 + b * .3] : [2 + b * .3, .7], legs: [.3, .3], look: tx < 800 ? .15 : -.15, glowing: 1 }); brush(x + (tx < 800 ? 98 : -98), y - 235 - b * 40, 1, colorOf(i), tx < 800 ? 0 : -1.4); } }
+    row(T, 830, 118, 30); star(800, 660 - hop(T) * 60, 270, { turn: sin(beat(T) * PI) * .12 }); flicks(t, 800, 620, 60);
+  }
+  const LUMP = [760, 290, 1.7];
+  function portrait(T) { // "Big brown lump with legs, that's all": the first go at it
+    const t = T - B(20), u = ease(t / .6), done = T - 12.66; camera(800, 440, lerp(1.04, 1.1, u)); cave(); const tip = sketch(T, ...LUMP), [bx, by] = tip || (done > 0 ? [560, 520] : [lerp(430, LUMP[0] - 255, u), lerp(500, LUMP[1] + 68, u)]), sx = done > 0 ? 400 : bx - 78, reach = max(210, (745 - by) / 1.02);
+    glow(1290, 560, 330, .55); stick(done > 0 ? 400 : sx, 760, done > 0 ? 300 : reach, RED, done > 0 ? { arms: [1.9, 1.9 + sin(T * 9) * .15], legs: [.2, .2], look: .3, glowing: 1 } : { arms: [.6, 2.5], legs: [.25, .25], look: .2, glowing: 1 }); if (done < 0) brush(bx, by, 1.2, "#6b3216"); dancer(210, 740, 240, BLUE, T, 1, { glowing: 1 });
+    const no = clamp(done * 7) * sin(T * 21), pose = floor(beat(T) / 2) % 2; const wide = seats.length, room = wide > 1 ? 270 / min(2.2, .75 + wide * .3) * 1.06 * wide / 2 : 0; star(min(1290, 1530 - room), 640 - (done > 0 ? 0 : hop(T) * 16), 270, { turn: done > 0 ? no * .16 : pose ? .16 : -.16, sx: done > 0 ? 1 - abs(no) * .22 : 1 }); others.slice(0, 5).forEach((i, n) => jumper(i, 260 + n * 170, 830, 118, T, { high: 20, phase: n % 2 * .5 }));
+    if (done > .25) { const v = (done - .25) / .7; X.fillStyle = "#9fdcff"; for (const s of [-1, 1]) { X.globalAlpha = clamp(1 - v); X.beginPath(); X.ellipse(400 + s * (60 + v * 50), 470 + v * v * 90, 10, 15, -s * .4, 0, 7); X.fill(); } X.globalAlpha = 1; }
+  }
+  const layer = document.createElement("canvas"); layer.width = 1280; layer.height = 720; const Y = layer.getContext("2d");
+  const zig = (u, n = 7) => { const p = u * n, k = min(n - 1, floor(p)), f = p - k; return [k, k % 2 ? lerp(1240, 360, f) : lerp(360, 1240, f), 60 + (k + f) * 128]; };
+  function proper(T) { // "Before words!": this time they use the whole wall
+    const t = T - B(37), u = clamp(t / (B(40.6) - B(37))), [, hx, hy] = zig(u); X.translate(800, 450); X.scale(1.02 + hit(T) * .015, 1.02 + hit(T) * .015); X.translate(-800, -450); rock(300);
+    Y.setTransform(1, 0, 0, 1, 0, 0); Y.globalCompositeOperation = "source-over"; Y.clearRect(0, 0, 1280, 720); Y.setTransform(.8, 0, 0, .8, 0, 0); Y.lineCap = Y.lineJoin = "round"; Y.lineWidth = 235; Y.beginPath(); Y.moveTo(360, 60); for (let i = 1; i <= 160 * u; i++) { const [, x, y] = zig(i / 160); Y.lineTo(x, y); } Y.lineTo(hx, hy); Y.stroke(); Y.globalCompositeOperation = "source-in"; { const c = big[0][0], d = 610; Y.drawImage(c, 800 - d * .72, 548 - d * .83, d * 1.44, d * 1.5); } X.drawImage(layer, 0, 0, W, H);
+    [[0, BLUE], [.07, WHITE], [.14, BLACK]].forEach(([lag, c], i) => { const [k, x, y] = zig(clamp(u - lag * .5)), dir = k % 2 ? -1 : 1; stick(x - dir * (90 + i * 110), y + 130, 250, c, { arms: dir > 0 ? [2.6, 1.9] : [1.9, 2.6], legs: [.9, .3], lean: dir * .35, look: dir * .2, glowing: 1 }); if (!i) brush(x, y, 2.4, RED, dir > 0 ? 0 : -1.5); }); flicks(t % .47, hx, hy, 12, floor(t / .47) * 5, .7);
+    [0, 1, 2, 3].forEach((i) => { const m = others[i]; if (m !== undefined) jumper(m, [120, 300, 1300, 1480][i], 850, 150, T, { high: 30, phase: i % 2 * .5, ground: 0 }); });
+  }
+  function alive(T) { // and it can dance
+    const t = T - B(41), b = beat(T), s = 1 - hop(T); rock(300); tint(["#ffd9a0", "#ffb070"][abs(floor(b)) % 2], .7); shake((b % 1) * BEAT, 9); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + T * .4; X.strokeStyle = i % 2 ? OCHRE : WHITE; X.lineWidth = 22; X.lineCap = "round"; const q = 540 + (i % 2) * 40 + hit(T) * 40; X.beginPath(); X.moveTo(800 + cos(a) * q, 470 + sin(a) * q * .8); X.lineTo(800 + cos(a) * (q + 120), 470 + sin(a) * (q + 120) * .8); X.stroke(); }
+    const k = .94 + spring(t / .2) * .06; giant(800 + sin(b * PI / 2) * 120, 566 - hop(T) * 52, 610 * k, 0, { all: 1, turn: sin(b * PI) * .13, sx: 1 + s * .07, sy: 1 - s * .07 }); [[90, RED], [250, BLUE], [1350, BLACK], [1510, WHITE]].forEach(([x, c], i) => dancer(x, 870, 250, c, T, i, { phase: i % 2 })); others.slice(0, 4).forEach((i, n) => paint(i, [430, 600, 1000, 1170][n], 850 - hop(T, n % 2 * .5) * 36, 135, { turn: sin((b + n) * PI) * .16 }));
+  }
+  function leans(T) { // "Draw it on the wall!": back in the cave, as tall as the cave
+    const b = beat(T); camera(800, 470, 1.03 + hit(T) * .02); shake((b % 2) * BEAT, 10); cave(); beams(T, .34); glow(800, 380, 640, .55); giant(800, 462 - hop(T) * 40, 480, 0, { all: 1, turn: sin(b * PI) * .12, sx: 1 + (1 - hop(T)) * .05, sy: 1 - (1 - hop(T)) * .05 }); for (let i = 0; i < 6; i++) dancer([130, 290, 450, 1150, 1310, 1470][i], 725, 250, colorOf(i), T, floor(b / 2) + i, { glowing: 1, phase: i % 2 }); row(T, 825, 128, 56); star(800, 790 - hop(T, .5) * 60, 200, { turn: sin(b * PI + 1) * .14 }); flicks((T - B(45)) % 1.9, 800, 760, 34, 6);
+  }
+  function gallery(T) { // four times over, in every paint they have
+    const n = clamp(floor(beat(T) - 49), 0, 3), t = T - B(49); rock(1660); [["#e9b04a", 0], ["#a3200f", 3], ["#24549c", 2], ["#fff0d2", 1]].forEach(([bg, look], i) => { if (i > n) return; const a = T - B(49 + i), x = 415 + (i % 2) * 770, y = 232 + floor(i / 2) * 436, k = spring(a / .16); X.save(); X.translate(x, y); X.scale(k, k); X.fillStyle = bg; X.globalAlpha = .9; X.beginPath(); for (let j = 0; j <= 40; j++) { const q = j / 40 * 4, e = floor(q) % 4, f = q - floor(q), w = 368 + noise(j % 40 + i * 41) * 14, h = 202 + noise(j % 40 + i * 77) * 12; X.lineTo([lerp(-w, w, f), w, lerp(w, -w, f), -w][e], [-h, lerp(-h, h, f), h, lerp(h, -h, f)][e]); } X.fill(); X.globalAlpha = 1; X.clip(); giant(0, 56 - hop(T, i * .5) * 20, 305, look, { turn4: i, turn: sin((beat(T) + i) * PI) * .15 }); X.restore(); }); for (let i = 0; i < 4; i++) flicks(T - B(49 + i), 415 + (i % 2) * 770, 232 + floor(i / 2) * 436, 16, i * 7, .7);
+  }
+  function closer(T) { // "Ooga! Ooga!"
+    const n = clamp(floor(beat(T) - 53), 0, 2), t = T - B(53 + n); rock(n * 700); tint(["#ff9a6a", "#ffd9a0", "#ffb070"][n], .85); at(800, 450, () => giant(0, 80, [520, 660, 1000][n], [1, 3, 0][n], { turn4: n, turn: (n % 2 ? -1 : 1) * (.1 + sin(T * 26) * .025) }), { sx: .86 + spring(t / .14) * .16, sy: .86 + spring(t / .14) * .16 });
+  }
+  function lifted(T) { // not a sound: the painting bends down, and up goes the real one
+    const t = T - B(56), u = clamp(t / (B(60) - B(56))); camera(800, 450, 1.03); cave(); X.fillStyle = `rgba(14,5,2,${.3 * u})`; X.fillRect(-20, -20, W + 40, H + 40); glow(800, 420, 620, .5); const up = ease((u - .22) / .7), shiver = sin(T * 32) * .012 * u; giant(800, lerp(480, 545, ease(u / .25)), 500, 0, { all: 1, turn: shiver, sy: 1 - .1 * ease(u / .25) + .08 * up }); star(800, lerp(790, 210, up), 210, { turn: sin(T * 7) * .06 });
+    others.forEach((i, n) => { const x = lerp(110, 1490, others.length > 1 ? n / (others.length - 1) : .15); chip(i, x, 825, 128, { turn: (800 - x) / 900 * .4 * (1 - up * .3) }); }); [[250, BLUE], [420, WHITE], [1180, BLACK], [1350, RED]].forEach(([x, c]) => stick(x, 725, 240, c, { arms: [.4 + up * 2.3, .4 + up * 2.3], legs: [.25, .25], look: x < 800 ? .3 : -.3, glowing: 1 }));
+  }
+  function crowned(T) { // the last stomp
+    const t = T - B(60), k = spring(t / .22), sq = exp(-t * 6) * .16; camera(800, 450, 1.03); shake(t, 46); cave(); beams(T, .4); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + t * .35, q = 330 * easeOut(t / .2); X.strokeStyle = [RED, WHITE, OCHRE, BLUE][i % 4]; X.lineWidth = 20; X.lineCap = "round"; X.beginPath(); X.moveTo(800 + cos(a) * q, 400 + sin(a) * q); X.lineTo(800 + cos(a) * (q + 110 + (i % 2) * 50), 400 + sin(a) * (q + 110 + (i % 2) * 50)); X.stroke(); } glow(800, 400, 520, .6);
+    const j = (i) => exp(-t * 2.6) * 220 * abs(sin(t * 7 + i * .4)) + hop(T, i * .5) * 20; [[130, BLUE], [300, RED], [1300, BLACK], [1470, WHITE]].forEach(([x, c], i) => dancer(x, 725 - j(i) * .6, 270, c, T, i, { glowing: 1, phase: i % 2 })); star(800, 440, 420 * (.7 + k * .3), { turn: sin(t * 5) * .06, sx: 1 + sq, sy: 1 - sq }); others.forEach((i, n) => chip(i, lerp(110, 1490, others.length > 1 ? n / (others.length - 1) : .15), 825 - j(n), 135, { turn: sin(t * 6 + n) * .14 }));
+    if (t < .12) { X.fillStyle = `rgba(255,236,190,${.8 * (1 - t / .12)})`; X.fillRect(-60, -60, W + 120, H + 120); } flicks(t, 800, 560, 90, 3, 1.2);
+  }
+
+  const SCENES = wins ? [[0, sitter], [B(20), portrait], [B(37), proper], [B(41), alive], [B(45), leans], [B(49), gallery], [B(53), closer], [B(56), lifted], [B(60), crowned]] : [[0, first], [B(8), mirror], [B(15), leap], [B(20), paints], [B(28), chase], [B(32), isIt], [B(34), orPaul], [B(37), splats], [B(41), wheel], [B(45), ride], [B(53), shouts], [B(56), hush], [B(60), crash]];
+  const len = wins ? WIN_LEN : LEN;
+  return (now) => { const T = wins ? songAt(now) : now;
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; X.fillStyle = "#1f0e05"; X.fillRect(0, 0, W, H);
     const [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.save(); scene(T); X.restore(); X.globalAlpha = 1;
-    const fade = (T - LEN + .45) / .4; if (fade > 0) { X.fillStyle = `rgba(31,14,5,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
+    const fade = (now - len + .45) / .4; if (fade > 0) { X.fillStyle = `rgba(31,14,5,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
   };
 }

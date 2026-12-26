@@ -21,7 +21,7 @@ import { lookFelt } from "../lib/looks.js";
 import { railOn } from "../lib/rail.js";
 import { musicStart, musicStop, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
-import { WALL_FILM } from "../lib/cavefilm.js";
+import { WALL_FILM, largerFilm } from "../lib/cavefilm.js";
 import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
@@ -63,6 +63,11 @@ export default async function play(root, game) {
   else await houseDraws(ui, players, life, mode === "players");
   if (!life.alive) return;
   music();
+  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film: on your own, only for a good score
+  if (isParty(players) ? best > 0 : best >= 1000) {
+    if (isParty(players)) phoneWait("Eyes on the TV. Somebody is getting painted.");
+    await playFilm(largerFilm(won), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }
 
