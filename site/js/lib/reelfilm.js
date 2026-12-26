@@ -24,13 +24,16 @@ export const REEL_FILM = {
   label: "Final Reel trailer", song: "inaworld", length: 64.8, video: DIR + "film/trailer.mp4", busy: 13.3,
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= fetchAll().catch(() => { loading = null; return false; })),
-  make: async (ctx, players) => director(ctx, { ...A, stars: (await castOf(players)).map((p) => { const c = document.createElement("canvas"); c.width = 288; c.height = 300; c.getContext("2d").drawImage(p.chip, 0, 0, 288, 300); return c; }) }),
+  make: async (ctx, players) => director(ctx, await reelParts(players)),
 };
+/** Everything the films draw with, the players' chips in it. w = how many pixels wide a chip is. */
+export const reelParts = async (players, w = 288) => ({ ...A, stars: (await castOf(players)).map((p) => { const c = document.createElement("canvas"); c.width = w; c.height = w * 25 / 24; c.getContext("2d").drawImage(p.chip, 0, 0, c.width, c.height); return c; }) });
 
 const W = 1280, H = 720, PI = Math.PI;
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (v) => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
 const back = (v) => { v = cl(v) - 1; return 1 + 2.7 * v * v * v + 1.7 * v * v; }, rnd = (i, n = 0) => { const v = Math.sin(i * 127.1 + n * 311.7 + 9.1) * 43758.5453; return v - Math.floor(v); }, abs = Math.abs, sin = Math.sin, cos = Math.cos;
-export function director(x, A) {
+/** The trailer. act = another film to play instead with the same kit (lib/reelwinfilm.js): it gets the kit and gives back its own draw(T). */
+export function director(x, A, act) {
   let sh = 0;
   const jx = (T) => (sin(T * 43) + .5 * sin(T * 29 + 1)) * sh * .6, jy = (T) => (cos(T * 37) + .5 * sin(T * 23)) * sh * .6;
   const reset = () => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none"; };
@@ -64,6 +67,7 @@ export function director(x, A) {
   const words = (T, a, b, txt, size, o = {}) => { if (T < a || T > b) return; reset(); const u = T - a, z = (1 + (o.slam || .45) * cl(1 - u / .15) ** 2) * (1 + u * .014), k = Math.min(cl(u / .08), cl((b - T) / .12)); size *= .86; const L = txt.toUpperCase().split("|"); const by = o.y || H - 92; const g0 = x.createRadialGradient(0, 0, 0, 0, 0, 1); g0.addColorStop(0, "rgba(16,4,8,.74)"); g0.addColorStop(.6, "rgba(16,4,8,.4)"); g0.addColorStop(1, "rgba(16,4,8,0)"); if (!o.bare) { x.save(); x.globalAlpha = k; x.translate(W / 2, by - size * .3 - (L.length - 1) * size * .5); x.scale(760, size * 1.35 + (L.length - 1) * size * .6); x.fillStyle = g0; x.fillRect(-1, -1, 2, 2); x.restore(); }
     x.globalAlpha = k; x.translate(W / 2 + jx(T) * .4, by - size * .35); x.scale(z, z); x.textAlign = "center"; x.font = `400 ${size}px Marcellus`; L.forEach((l, i) => { const y = size * .35 - (L.length - 1 - i) * size * 1.12; x.shadowColor = "rgba(10,2,4,.95)"; x.shadowBlur = 16; x.shadowOffsetY = 4; const g = x.createLinearGradient(0, y - size * .75, 0, y + size * .1); g.addColorStop(0, "#fffbe6"); g.addColorStop(.42, "#f9dc85"); g.addColorStop(.62, "#cf962f"); g.addColorStop(1, "#f6cf6c"); x.fillStyle = g; x.fillText(l, 0, y); x.shadowBlur = 0; x.shadowOffsetY = 0; x.fillText(l, 0, y); }); reset(); };
   const bubble = (X, Y, w, txt, size, k, tail = -1) => { if (k <= 0) return; const L = txt.split("|"), h = L.length * size * 1.18 + size * 1.1; x.save(); x.translate(X, Y); x.scale(k, k); x.rotate(-.02); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = "#fffdf4"; x.beginPath(); x.roundRect(-w / 2, -h, w, h, size * .8); x.fill(); x.shadowColor = "transparent"; x.beginPath(); x.moveTo(tail * w * .28, -6); x.lineTo(tail * w * .42, size * 1.0); x.lineTo(tail * w * .12, -6); x.fill(); x.fillStyle = "#3a0a12"; x.textAlign = "center"; x.font = `800 ${size}px "Open Sans"`; L.forEach((l, i) => x.fillText(l, 0, -h + size * 1.32 + i * size * 1.18)); x.restore(); };
+  if (act) return act({ x, A, cam, fg, plate, star, spr, drop, glow, rays, flash, vig, rain, bolt, dust, burst, puff, words, bubble, reset, shake: (v) => { sh = v; } });
   const C = Object.values(A.crowd);
   const S = [
     [0, (T, u) => { // the world, and the reel rising like a sun

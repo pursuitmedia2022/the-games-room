@@ -118,6 +118,8 @@ if (!ONLY || ONLY.includes("final-reel")) {
   const end = Date.now() + 60_000;
   let shot = false;
   while (Date.now() < end && !(await tv.locator(".fr-win").count())) {
+    const film = tv.locator('.film[aria-label="The winner\'s film"] .film-skip');
+    if (await film.count()) await film.click({ timeout: 2000 }).catch(() => {});
     if (await tv.locator(".fr-q.fr-done").count()) seen.add(await tv.locator(".fr-qt").innerText().catch(() => ""));
     if (shots && !shot && (await tv.locator(".fr-q:not(.fr-done)").count())) {
       await tv.screenshot({ path: `${shots}/party-final-reel-tv.png` });
