@@ -9,21 +9,47 @@ const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
 const origin = (l) => { const [ox, oy] = l.o.split(" ").map(parseFloat); return `${(l.x + ox * l.w / 100).toFixed(2)}% ${(l.y + oy * l.h / 100).toFixed(2)}%`; };
 const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100).toFixed(4)}`;
 
+/**
+ * Odd One Out (Kevin 2026-12-26: "Just have it all lightly move and the clouds float through"): the words and
+ * the balloon bob on the breeze while clouds cross behind and in front. Pieces: tools/odd-one-out/logo/pieces.py.
+ */
+const BALLOONS = "/brand/games/odd-one-out.webp";
+// [picture, width % of the logo, top %, seconds to cross, how far through it starts, strength]
+const CLOUDS = [["a", 46, 4, 30, 0.3, 0.75], ["c", 42, 57, 38, 0.72, 0.65], ["c", 34, 33, 34, 0.02, 0.6]];
+const CLOUDS_FRONT = [["a", 32, 81, 26, 0.5, 0.85]];
+function balloonsLogo() {
+  const sky = (list) => `<span class="oob-sky">${list.map(([c, w, y, secs, from, o]) => `<span class="oob-cloud" style="top:${y}%;--w:${w}%;opacity:${o};animation-duration:${secs}s;animation-delay:${-secs * from}s"><img src="/brand/overboard/cloud-${c}.webp" alt=""></span>`).join("")}</span>`;
+  const piece = (p) => `<span class="lgx-l oob-${p}"><img src="/brand/games/fx/odd-one-out-${p}.webp" alt=""></span>`;
+  return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
+}
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
+  if (src === BALLOONS) return balloonsLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
+  if (d.parts) return partsLogo(d, m[1]);
   const layer = (l) => l.clip
     ? `<span class="lgx-l" style="clip-path:inset(${l.y}% ${(100 - l.x - l.w).toFixed(3)}% ${(100 - l.y - l.h).toFixed(3)}% ${l.x}%)"><img class="a-${l.anim}" style="${vars(l)}" src="${DIR + l.src}" alt=""></span>`
     : `<span class="lgx-l a-${l.anim}" style="${vars(l)};transform-origin:${origin(l)}"><img src="${DIR + l.src}" alt=""></span>`;
   const behind = d.layers.filter((l) => l.behind).map(layer).join("");
   const front = d.layers.filter((l) => !l.behind).map(layer).join("");
+  // smoke: a moving picture behind the logo, and a thin veil of the same in front of it
+  const puff = d.smoke ? `<img class="lgx-smoke" style="${box(d.smoke)}" src="${DIR + d.smoke.src}" alt="">` : "";
+  const veil = puff && `<span class="lgx-veil" style="-webkit-mask-image:url(${src});mask-image:url(${src})">${puff}</span>`;
   const chase = d.chase ? `<span class="lgx-chase" style="${box(d.chase)};-webkit-mask-image:url(${DIR + d.chase.src});mask-image:url(${DIR + d.chase.src})"><i></i></span>` : "";
   const shine = d.fx === "shine" ? `<span class="lgx-shine" style="-webkit-mask-image:url(${src});mask-image:url(${src})"><i></i></span>` : "";
   // a random start point so cards side by side don't move in step
   const delay = -(Math.random() * 6).toFixed(2);
-  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${chase}${shine}</span></span>`;
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
+}
+
+/** A logo that was drawn in pieces, each with its own long movement (Broadside: tools/broadside/logo). Its keyframes load with the first one. */
+function partsLogo(d, id) {
+  if (d.css && !document.querySelector(`link[href="${d.css}"]`)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: d.css }));
+  const img = (l) => `<img class="lgx-part a-${l.anim}" style="inset:auto;left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%;max-width:none;object-fit:fill;transform-origin:${l.o}" src="${DIR + l.src}" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${id}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${-(Math.random() * 6).toFixed(2)}s">${d.parts.map(img).join("")}</span></span>`;
 }
 
 /**
@@ -33,9 +59,9 @@ export function fxLogo(src) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = m && LOGOFX[m[1]];
+  const d = src === BALLOONS ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
-  if (d) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
+  if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
 }

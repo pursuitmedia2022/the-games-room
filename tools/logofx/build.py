@@ -33,8 +33,10 @@ PRED = {
 # id: base effect ("shine" for gold/printed logos, "glow" for neon), layers [box, anim, options]
 SPEC = {
     "chess": {"fx": "shine", "layers": [{"box": [250, 45, 435, 236], "anim": "rear", "o": "50% 95%"}]},
-    "five-dice": {"fx": "shine", "layers": [{"box": b, "anim": "tumble", "i": i} for i, b in enumerate([[97, 60, 198, 160], [196, 77, 292, 174], [294, 64, 386, 156], [388, 77, 484, 175], [481, 60, 582, 160]])]},
-    "broadside": {"fx": "shine", "layers": [{"box": b, "anim": "wave", "i": i} for i, b in enumerate([[155, 53, 433, 83], [175, 85, 453, 115], [155, 117, 433, 147]])]},
+    # drawn by tools/five-dice/logo.py: smoke curls up off the letters and dice, out past the logo's own box (left, top, width, height in % of it)
+    "five-dice": {"fx": "shine", "smoke": {"src": "five-dice-smoke.webp", "x": -2.5, "y": -70.732, "w": 105, "h": 173.442}, "layers": []},
+    # drawn by tools/broadside/logo/flat.py, moved by motion.mjs (Kevin 2026-12-26: "I like flat and simple. Now make it dynamic"): every piece is its own picture
+    "broadside": {"fx": "parts", "parts": "tools/broadside/logo/parts.json", "css": "/css/logo-broadside.css"},
     "capitalism": {"fx": "film", "layers": [], "film": "capitalism-moving.webp"}, # one animated picture: the jewel turns and sparkles, from tools/capitalism/world/logomove.py
     # drawn by tools/outrank/logo/ (Kevin 2026-12-25: the big gold lettering, with the crown above it)
     "outrank": {"fx": "shine", "layers": [{"box": [318, 4, 582, 206], "blob": True, "anim": "crown", "o": "50% 100%"}]},
@@ -67,6 +69,10 @@ def build():
     os.makedirs(OUT, exist_ok=True)
     data = {}
     for gid, spec in SPEC.items():
+        if spec.get("parts"):  # drawn in pieces already
+            M = json.load(open(os.path.join(ROOT, spec["parts"])))
+            data[gid] = {"w": M["w"], "h": M["h"], "fx": spec["fx"], "css": spec["css"], "layers": [], "parts": [{"src": f"{gid}-{p['n']}.webp", "anim": f"bs-{p['n']}", "o": f"{pct(p['ox'] - p['x'], p['w'])}% {pct(p['oy'] - p['y'], p['h'])}%", "x": pct(p["x"], M["w"]), "y": pct(p["y"], M["h"]), "w": pct(p["w"], M["w"]), "h": pct(p["h"], M["h"])} for p in M["parts"]]}
+            continue
         im = np.array(Image.open(os.path.join(SRC, gid + ".webp")).convert("RGBA"))
         H, W = im.shape[:2]
         base = im.copy()
@@ -145,6 +151,7 @@ def build():
             name = f"{gid}-bulbs.webp"
             save(m, name)
             out["chase"] = {"src": name, "x": pct(x0, W), "y": pct(y0, H), "w": pct(x1 - x0, W), "h": pct(y1 - y0, H)}
+        if spec.get("smoke"): out["smoke"] = spec["smoke"]
         save(base, f"{gid}-base.webp")
         out["base"] = spec.get("film") or f"{gid}-base.webp"
         data[gid] = out
