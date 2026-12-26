@@ -54,16 +54,6 @@ def sound_check():
     def block(a, l, r, names): bar(a, l, 672, r, 752 if names else 700, (96, 20, 34), 10, (236, 190, 100, 255))
     return sets("sound-check", winner, other, block, [640, 324], [640, 452], 608, 694)
 
-def close_call():
-    "The Parade: the winner rides the elephant, the others follow in the buckets"
-    el, pail, lip = piece("eleph"), pic("close-call/tgt2"), pic("close-call/tgt2f"); b = pail.getchannel("A").getbbox(); pail, lip = pail.crop(b), lip.crop(b)
-    def winner(a, f): shade(a, 640, 668, 340, 24); put(a, el, 668, 676, 390)
-    def other(a, f, x, i): put(a, pail, x, 690, 90); put(f, lip, x, 690, 90)
-    def block(a, l, r, names):
-        bar(a, l, 672, r, 752 if names else 704, (150, 28, 46), 10, (255, 207, 106, 255), .6); n = int((r - l - 20) // 24)
-        for i in range(0, n, 2): bar(a, l + (r - l - n * 24) / 2 + i * 24, 678, l + (r - l - n * 24) / 2 + i * 24 + 24, 690, (255, 240, 214), 0, None, 1)
-    return sets("close-call", winner, other, block, [602, 344], [592, 456], 614, 700, 215)
-
 LABELS = [(47, 127, 224), (39, 163, 90), (240, 180, 41), (154, 85, 216), (240, 122, 42), (239, 95, 154), (31, 179, 166), (226, 60, 60)]
 def full_house():
     "Top of the Charts: the winner is playing in the jukebox, everybody else is a record"
@@ -105,7 +95,7 @@ def lie_detector():
         for i in range(n): bar(a, x0 + i * 24, 678, x0 + i * 24 + 24, 688, (16, 34, 40) if i % 2 else (240, 240, 232), 0, None, 1)
     return sets("lie-detector", winner, other, block, [640, 446], [640, 548], 642, 700, 175)
 
-ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "close-call": close_call, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill}
+ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill}
 if __name__ == "__main__":
     for g in sys.argv[2:]:
         done = ALL[g](); src = open(JS).read(); m = re.search(r"export default (\{.*\});", src, re.S); d = json.loads(m[1]); d[g] = done

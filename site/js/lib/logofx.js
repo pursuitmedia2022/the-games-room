@@ -1,7 +1,6 @@
 // Animated hub game logos: the still logo is split (tools/logofx/build.py) into a base plus moving parts,
 // and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
 import { LOGOFX } from "./logofx-data.js";
-import { CLOSECALL as CC } from "./closecall-logo.js";
 import { DESK_LOGO, deskLogo } from "./desklogo.js";
 
 const DIR = "/brand/hubs/games/fx/";
@@ -35,22 +34,6 @@ function balloonsLogo() {
   const sky = (list) => `<span class="oob-sky">${list.map(([c, w, y, secs, from, o]) => `<span class="oob-cloud" style="top:${y}%;--w:${w}%;opacity:${o};animation-duration:${secs}s;animation-delay:${-secs * from}s"><img src="/brand/overboard/cloud-${c}.webp" alt=""></span>`).join("")}</span>`;
   const piece = (p) => `<span class="lgx-l oob-${p}"><img src="/brand/games/fx/odd-one-out-${p}.webp" alt=""></span>`;
   return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
-}
-
-/**
- * Close Call (Kevin 2026-12-26: "1", Down the barrel): the O is a cannon's mouth, and every nine seconds Gustavo is fired out of it at you.
- * Pieces, places and movement: tools/close-call/logo/pack.py. soon = start just before the bang, for the curtains.
- */
-const CANNON = "/brand/games/close-call.webp";
-function cannonLogo(soon) {
-  const pic = (n, b) => `<img src="/brand/games/fx/close-call-${n}.webp" alt="" style="${box(b)}">`;
-  const letter = (l) => `<span class="ccl-${l.row === 1 ? "knock" : "jolt"}" style="--p:${l.push};--w:${l.wait}s;transform-origin:${l.ox}% ${l.oy}%">${pic(l.src, l)}</span>`;
-  const m = CC.muzzle, start = soon ? CC.go - 0.6 : Math.random() * CC.loop;
-  return `<span class="lgx-fit"><span class="lgx ccl" data-logo="close-call" style="aspect-ratio:16/9;--r:1.7778;--d:${-start.toFixed(2)}s">${CC.letters.map(letter).join("")}` +
-    `<span class="ccl-kick" style="transform-origin:${m.ox}% ${m.oy}%">${pic("muzzle", m)}</span>` +
-    `<span class="ccl-hole" style="${box(CC.hole)}"><span class="ccl-seat"><span class="ccl-sway">${pic("gustavo", CC.seat)}</span></span></span>` +
-    CC.smoke.map((p) => `<i class="ccl-puff" style="${box(p)};--x:${p.dx}%;--y:${p.dy}%"></i>`).join("") +
-    `<i class="ccl-flash" style="${box(CC.flash)}"></i><span class="ccl-fly" style="transform-origin:${CC.at[0]}% ${CC.at[1]}%">${pic("gustavo", CC.fly)}</span></span></span>`;
 }
 
 // Lie Detector (Kevin 2026-12-26: "3 porcelain"): the porcelain word keeps still while the gunge on its last letters slowly runs and
@@ -101,7 +84,6 @@ export function fxLogo(src) {
   if (src === BALLOONS) return balloonsLogo();
   if (src === DESK_LOGO) return deskLogo();
   if (src === PULSE) return pulseLogo();
-  if (src === CANNON) return cannonLogo();
   if (src === PORCELAIN) return porcelainLogo();
   if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
@@ -148,7 +130,7 @@ function partsLogo(d, id) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = src === BALLOONS || src === DESK_LOGO || src === CANNON ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
+  const d = src === BALLOONS || src === DESK_LOGO ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
@@ -168,7 +150,6 @@ export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === PULSE || src === SUMMIT || src === SPHINX || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
-    : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>`
-    : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
+    : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }

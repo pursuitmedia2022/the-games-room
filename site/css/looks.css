@@ -4,7 +4,6 @@ body.ingame[data-felt="lk-onetake"], body.phone.on-felt[data-felt="lk-onetake"] 
 body.ingame[data-felt="lk-lie"], body.phone.on-felt[data-felt="lk-lie"] { --lk1: #25a3a5; --lk2: #126a71; --lk3: #083d44; }
 body.ingame[data-felt="lk-bill"], body.phone.on-felt[data-felt="lk-bill"] { --lk1: #a52961; --lk2: #6a1540; --lk3: #360820; }
 body.ingame[data-felt="lk-odd"], body.phone.on-felt[data-felt="lk-odd"] { --lk1: #c67d21; --lk2: #925512; --lk3: #4f2a07; }
-body.ingame[data-felt="lk-close"], body.phone.on-felt[data-felt="lk-close"] { --lk1: #347bed; --lk2: #1a4fac; --lk3: #0c2a65; }
 body.ingame[data-felt="lk-kings"], body.phone.on-felt[data-felt="lk-kings"] { --lk1: #a32034; --lk2: #691022; --lk3: #30050e; }
 body.ingame[data-felt="lk-bus"], body.phone.on-felt[data-felt="lk-bus"] { --lk1: #2a9a8d; --lk2: #12625c; --lk3: #063230; }
 body.ingame[data-felt="lk-likely"], body.phone.on-felt[data-felt="lk-likely"] { --lk1: #2b9c92; --lk2: #13625f; --lk3: #063433; }
@@ -33,8 +32,8 @@ body.ingame main .panel:has(.lk-on), body.ingame main .panel.lk-on { animation: 
 #lk .answer .key { all: unset; flex: none; display: block; width: 60px; height: 60px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
 #lk .answer .label { all: unset; display: block; overflow-wrap: break-word; }
 #lk .btn-row { margin: 0; justify-content: flex-start; }
-.lk-timeline > svg, #lk > [class$="-line"], #lk > .oo-beams, #lk > .cc-target { position: absolute; }
-#lk > .tl-line, #lk > .oo-beams, #lk > .cc-target { left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; }
+.lk-timeline > svg, #lk > [class$="-line"], #lk > .oo-beams { position: absolute; }
+#lk > .tl-line, #lk > .oo-beams { left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; }
 
 /* ---------- Timeline ---------- */
 #lk .tl-title { position: absolute; left: 64px; top: 100px; }
@@ -157,21 +156,6 @@ body:has(.lk-wall) .rung:not(.first) .who { background: rgba(45,22,0,.78); }
 #lk.lk-odd-one-out .answer.guilty { transform: scale(1.04); transition: transform .3s; }
 #lk.lk-odd-one-out .answer:not(.static):not(:disabled):hover .face { scale: 1.06; }
 
-/* ---------- Close Call ---------- */
-.lk .cc-target { filter: drop-shadow(0 20px 18px rgba(4,16,44,.6)); }
-.lk .cc-col { position: absolute; left: 70px; top: 118px; width: 520px; height: 640px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 26px; }
-#lk .cc-col .question { max-height: 270px; overflow: hidden; font: 700 46px/1.16 "Open Sans", sans-serif; text-wrap: wrap; }
-.lk .cc-rule { height: 112px; } .cc-rule text { font: 400 34px Anton, sans-serif; fill: #ffcf3f; } .lk .cc-hint { font-size: 22px; color: rgba(255,255,255,.92); }
-#lk .estimate { all: unset; display: flex; flex-direction: column; gap: 14px; }
-#lk .estimate output { all: unset; display: block; width: 520px; overflow: hidden; font: 400 84px/1.1 Anton, sans-serif; color: #ffcf3f; white-space: nowrap; }
-#lk .estimate input[type=range] { width: 100%; margin: 0; accent-color: #ffcf3f; } #lk .range-ends { display: flex; justify-content: space-between; font-size: 19px; color: rgba(255,255,255,.85); }
-#lk .nudge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } #lk .nudge button { font-size: 20px; padding: 10px 4px; min-width: 0; border-radius: 30px; }
-.cc-num { font: 400 176px/1.12 Anton, sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; margin: -18px 0 -26px; animation: lk-stamp2 .4s cubic-bezier(.3,1.5,.5,1) backwards; } @keyframes lk-stamp2 { from { opacity: 0; transform: scale(.7); } }
-.cc-unit { font-weight: 700; font-size: 30px; color: #ffcf3f; } .cc-line { font-weight: 700; font-size: 27px; }
-.lk .cc-chip { position: absolute; width: 0; height: 0; z-index: 3; animation: lk-land .5s var(--d) cubic-bezier(.3,1.3,.5,1) backwards; } @keyframes lk-land { from { transform: translateY(-260px) scale(1.9); opacity: 0; } }
-#lk .cc-chip > svg { position: absolute; left: -33px; top: -33px; width: 66px; height: 66px; z-index: 1; filter: drop-shadow(0 5px 6px rgba(0,0,0,.5)); }
-.cc-chip span { position: absolute; left: 18px; top: -18px; padding: 3px 14px 3px 24px; font-weight: 800; font-size: 21px; line-height: 30px; white-space: nowrap; background: #fffdf4; color: #1b2140; border-radius: 20px; box-shadow: 0 5px 12px rgba(0,0,0,.4); } .cc-chip.left span { left: auto; right: 18px; padding: 3px 24px 3px 14px; }
-
 /* the remote's highlight, loud enough to see from the couch */
 #lk .answer:focus-visible, #lk .btn:focus-visible, #lk .nudge button:focus-visible { outline: 5px solid #ffe3a8; outline-offset: 4px; border-radius: 12px; }
 #lk.lk-one-take .answer:focus-visible { outline-offset: -8px; }
@@ -209,12 +193,6 @@ body.phone[data-felt="lk-odd"] .pk-tile .sus { width: min(62%, 15vh); margin: 0 
 .pk-tile .sus { display: none; } body.phone[data-felt="lk-odd"] .pk-tile .sus { display: block; }
 body.phone[data-felt="lk-odd"] .pk-tile .t { display: grid; place-items: center; min-height: 58px; padding: 6px 8px; border-radius: 6px; background: #1d1a17; box-shadow: inset 0 0 0 3px #f5ead0, 0 6px 12px rgba(60,30,0,.4); color: #fff8e6; font: 400 1.02rem/1.1 "Archivo Black", sans-serif; }
 body.phone[data-felt="lk-odd"] .pk-tile.lift { box-shadow: none; } body.phone[data-felt="lk-odd"] .pk-tile.sel { outline: 0; } body.phone[data-felt="lk-odd"] .pk-tile.sel .t { background: #c8202b; }
-/* Close Call: the target behind the dials */
-.pk-bull { display: none; } body.phone[data-felt="lk-close"] .pk-close { position: relative; } body.phone[data-felt="lk-close"] .pk-close .pk-q { padding-right: 88px; min-height: 76px; }
-body.phone[data-felt="lk-close"] .pk-bull { display: block; position: absolute; right: 2px; top: 20px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(closest-side, #ff3b30 0 8%, #ffcf3f 9% 20%, #d9252e 21% 40%, #2f86d8 41% 60%, #1b1f2b 61% 80%, #f7f4ea 81%); box-shadow: 0 8px 14px rgba(4,16,44,.5); }
-body.phone[data-felt="lk-close"] .pk-lock-box { background: linear-gradient(#0d2350, #081736); border-color: rgba(255,255,255,.25); }
-body.phone[data-felt="lk-close"] .pk-reel { background: #050d20; border-color: rgba(255,207,63,.45); } body.phone[data-felt="lk-close"] .pk-reel .strip span { font: 400 2.5rem/1 Anton, sans-serif; color: rgba(255,255,255,.25); } body.phone[data-felt="lk-close"] .pk-reel .strip span.on { color: #ffcf3f; }
-body.phone[data-felt="lk-close"] .pk-reel-note, body.phone[data-felt="lk-close"] .explain, body.phone[data-felt="lk-close"] .pk-unit { color: rgba(255,255,255,.88); }
 /* Timeline: cards on the glowing line */
 body.phone[data-felt="lk-time"] .pk-ev { background: linear-gradient(165deg, #f6f0ff, #dcd0f7); color: #23123f; box-shadow: 0 6px 14px rgba(8,0,30,.45); }
 body.phone[data-felt="lk-time"] .pk-ev .n { background: #ffd98a; color: #2a1759; }
@@ -227,15 +205,15 @@ body.phone[data-felt="lk-odd"] .pk-rapid { gap: 8px; } body.phone[data-felt="lk-
 body.phone[data-felt="lk-odd"] :is(.wait-text, .explain) { color: #331a02; }
 
 /* Kevin 2026-12-23: the phone screens looked cramped, so the graphics float in the middle with clear space at every edge. */
-body.phone:is([data-felt="lk-time"], [data-felt="lk-onetake"], [data-felt="lk-lie"], [data-felt="lk-bill"], [data-felt="lk-odd"], [data-felt="lk-close"], [data-felt="lk-ladder"]) #pad:has(.pk-ladder, .pk-timeline, .pk-rapid, .pk-tf, .pk-db, .pk-close) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
-body.phone[data-felt^="lk-"] :is(.pk-timeline, .pk-rapid, .pk-tf, .pk-db, .pk-close) { position: relative; justify-content: center; }
-body.phone[data-felt^="lk-"] #pad :is(.pk-timeline, .pk-rapid, .pk-close) .btn.big { align-self: center; width: auto; min-height: 48px; margin: 0; padding: 12px 44px; font-size: .95rem; }
+body.phone:is([data-felt="lk-time"], [data-felt="lk-onetake"], [data-felt="lk-lie"], [data-felt="lk-bill"], [data-felt="lk-odd"], [data-felt="lk-ladder"]) #pad:has(.pk-ladder, .pk-timeline, .pk-rapid, .pk-tf, .pk-db) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
+body.phone[data-felt^="lk-"] :is(.pk-timeline, .pk-rapid, .pk-tf, .pk-db) { position: relative; justify-content: center; }
+body.phone[data-felt^="lk-"] #pad :is(.pk-timeline, .pk-rapid) .btn.big { align-self: center; width: auto; min-height: 48px; margin: 0; padding: 12px 44px; font-size: .95rem; }
 body.phone[data-felt^="lk-"] :is(.pk-tiles, .pk-stubs) { margin: 0; }
 body.phone[data-felt="lk-onetake"] .pk-rapid .pk-head { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
 body.phone[data-felt="lk-onetake"] #pad .pk-rapid .pk-q { font-size: 1.3rem; padding: 46px 16px 14px; margin-top: 66px; }
 body.phone[data-felt="lk-onetake"] .pk-tiles { flex: 0 0 auto; } body.phone[data-felt="lk-onetake"] .pk-tile { min-height: 116px; font-size: 1.02rem; padding: 12px; gap: 6px; }
 body.phone[data-felt="lk-lie"] .pk-tf { gap: 30px; padding-bottom: 20px; } body.phone[data-felt="lk-lie"] .pk-sides { display: none; } body.phone[data-felt="lk-lie"] .pk-claim-wrap { flex: 0 0 auto; min-height: 0; }
-body.phone[data-felt^="lk-"] :is(.pk-tf, .pk-close) > .pk-bar { position: absolute; left: 0; right: 0; top: 0; }
+body.phone[data-felt^="lk-"] :is(.pk-tf) > .pk-bar { position: absolute; left: 0; right: 0; top: 0; }
 body.phone[data-felt="lk-lie"] .pk-claim { width: 100%; box-sizing: border-box; min-height: 0; padding: 26px 22px 76px; } body.phone[data-felt="lk-lie"] .pk-claim p { font-size: 1.22rem; }
 body.phone[data-felt="lk-lie"] .pk-mini { font-size: 1.3rem; padding: 13px 6px; border-width: 5px; }
 body.phone[data-felt="lk-bill"] .pk-db { gap: 26px; } body.phone[data-felt="lk-bill"] .pk-stubs { flex: 0 0 262px; min-height: 0; gap: 22px; } body.phone[data-felt="lk-bill"] .pk-stub { font-size: 1.15rem; }
@@ -243,8 +221,6 @@ body.phone[data-felt="lk-bill"] #pad .pk-db .pk-q { font-size: 1.35rem; padding:
 body.phone[data-felt="lk-bill"] .pk-token { width: 58px; height: 58px; margin-left: -29px; bottom: -20px; border-width: 3px; }
 body.phone[data-felt="lk-odd"] .pk-rapid { gap: 24px; padding-top: 52px; } body.phone[data-felt="lk-odd"] .pk-rapid .pk-head { position: absolute; right: 0; top: 0; } body.phone[data-felt="lk-odd"] .pk-rapid .explain { display: none; }
 body.phone[data-felt="lk-odd"] #pad .pk-q { font-size: 1.2rem; text-align: center; } body.phone[data-felt="lk-odd"] .pk-tiles { gap: 20px 26px; } body.phone[data-felt="lk-odd"] .pk-tile .sus { width: 78px; } body.phone[data-felt="lk-odd"] .pk-tile .t { min-height: 44px; font-size: .88rem; }
-body.phone[data-felt="lk-close"] .pk-close { gap: 20px; } body.phone[data-felt="lk-close"] .pk-close .explain { display: none; } body.phone[data-felt="lk-close"] .pk-bull { position: static; order: -1; flex: none; align-self: center; margin-top: 22px; }
-body.phone[data-felt="lk-close"] .pk-close .pk-q { font-size: 1.12rem; text-align: center; padding: 0; min-height: 0; margin: 0; } body.phone[data-felt="lk-close"] .pk-lock-box { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
 body.phone[data-felt="lk-time"] .pk-tray { margin: 0; padding: 0; gap: 9px; background: none; border: 0; } body.phone[data-felt="lk-time"] .pk-line { min-height: 64px; } body.phone[data-felt="lk-time"] .pk-ev { padding: 10px 13px; font-size: .86rem; } body.phone[data-felt="lk-time"] .pk-ev .n { width: 22px; height: 22px; font-size: .75rem; }
 body.phone[data-felt="lk-time"] #pad .pk-q { font-size: 1.1rem; }
 
@@ -284,4 +260,4 @@ body.phone[data-felt="lk-ladder"] .pk-tile { flex-direction: row; align-items: c
 body.phone[data-felt="lk-ladder"] .pk-tile .k { flex: none; width: 40px; height: 40px; background: none; } body.phone[data-felt="lk-ladder"] .pk-tile.hit { background: #ffe08a; color: #3a1240; animation: none; }
 
 /* Each quiz and drinking game's bottom row is its own felt, a shade darker, not the menus' green (Kevin 2026-12-25). */
-body.ingame:is([data-felt="lk-time"], [data-felt="lk-onetake"], [data-felt="lk-lie"], [data-felt="lk-bill"], [data-felt="lk-odd"], [data-felt="lk-close"], [data-felt="lk-ladder"], [data-felt="lk-house"], [data-felt="lk-kings"], [data-felt="lk-bath"], [data-felt="lk-bus"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"], [data-felt="lk-orders"]) .nr-bot { background: linear-gradient(rgba(6,8,16,.42), rgba(6,8,16,.42)), var(--felt-noise), var(--lk2); }
+body.ingame:is([data-felt="lk-time"], [data-felt="lk-onetake"], [data-felt="lk-lie"], [data-felt="lk-bill"], [data-felt="lk-odd"], [data-felt="lk-ladder"], [data-felt="lk-house"], [data-felt="lk-kings"], [data-felt="lk-bath"], [data-felt="lk-bus"], [data-felt="lk-truth"], [data-felt="lk-likely"], [data-felt="lk-never"], [data-felt="lk-orders"]) .nr-bot { background: linear-gradient(rgba(6,8,16,.42), rgba(6,8,16,.42)), var(--felt-noise), var(--lk2); }
