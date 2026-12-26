@@ -4,7 +4,7 @@
 import sys, os, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 name, spp, d = sys.argv[1], int(sys.argv[2]), sys.argv[3]; reset(); EXPO = 0; g, which = re.fullmatch(r"(.+)-(\d|l|w|t\d)", name).groups()
-MIN = {"outrank": 6.4, "broadside": 10.6, "spectrum": 6.4, "one-take": 7.6, "last-million": 8.2, "phony": 6.4, "timeline": 6.2, "most-likely-to": 7.4, "truth-or-sip": 6.4, "odd-one-out": 6.0}  # half the narrowest set, so it never looks thinner than what stands on it
+MIN = {"cap1": 6.6, "cap2": 6.6, "cap3": 6.6, "god1": 6.6, "god2": 6.6, "god3": 7.4, "dice1": 6.6, "dice2": 7.0, "dice3": 7.0, "chess1": 7.6, "chess2": 8.6, "chess3": 8.6, "reel1": 7.2, "reel2": 6.6, "reel3": 7.0, "outrank": 6.4, "broadside": 10.6, "spectrum": 6.4, "one-take": 7.6, "last-million": 8.2, "phony": 6.4, "timeline": 6.2, "most-likely-to": 7.4, "truth-or-sip": 6.4, "odd-one-out": 6.0}  # half the narrowest set, so it never looks thinner than what stands on it
 N = int(which) if which.isdigit() else 1; TOP = which not in "l" and which[0] != "t"; ONLY = which == "l"  # TOP: the winner's part is there; ONLY: nothing else is
 if N < 8: SP = 2.96
 else: SP = 2.66
