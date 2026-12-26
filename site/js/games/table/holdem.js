@@ -135,7 +135,8 @@ export default async function play(root, game) {
     if (party) phoneWait("Eyes on the TV!");
     await playFilm(walkFilm(seats.filter((s) => s.p && s.chips === top.chips).map((s) => s.p)), sitting); if (!life.alive) return;
   }
-  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: lines.filter(Boolean) });
+  // a dog with the most chips means nobody is best in show
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: lines.filter(Boolean), end: { winners: top?.p && top.chips > 0 ? seats.filter((s) => s.p && s.chips === top.chips).map((s) => s.p) : [] } });
 }
 
 /* ---------------- the table ---------------- */

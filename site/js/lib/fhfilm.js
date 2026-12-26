@@ -38,8 +38,8 @@ const SUNG = [[.3, .42, "a"], [.56, .82, "o"], [.94, 1.32, "oa"], [1.46, 2.05, "
 const mouth = (T) => { const w = SUNG.find(([a, b]) => T >= a && T < b); if (!w) return "c"; const p = (T - w[0]) / (w[1] - w[0]) * w[2].length, k = w[2][Math.floor(p)]; return p % 1 > .84 && w[2].length > 1 ? "c" : k; };
 const together = (T) => T < 4 || (T > 14.6 && T < 17) || T > 23; // all three sing the tune; the rest of the time the other two sing "ooh"
 
-/** stars = eight chips (the players first). hero = the one who needs the seven. */
-export function director(X, stars, hero) {
+/** stars = eight chips (the players first). hero = the one who needs the seven. win: the winner's film (lib/fhwin.js) is given the hall, the girls and the rest, and returns its own draw(T). */
+export function director(X, stars, hero, win = null) {
   const q = X.canvas.width / W, rest = [...stars.keys()].filter((i) => i !== hero), line = [...rest.slice(0, 3), hero, ...rest.slice(3)];
   const css = getComputedStyle(document.documentElement), ink = (c) => (c.startsWith("--") ? css.getPropertyValue(c).trim() || "#2f7de0" : c), balls = {}, ballPic = (n) => (balls[n] ||= ballEl(n));
   for (const n of [1, 3, 5, 7, 8, 11, 14, 16, 19, 20, 22, 23]) ballPic(n);
@@ -215,6 +215,7 @@ export function director(X, stars, hero) {
     word("Full House", 700, 265, 290, T, END + .05, { slam: 1.6, wide: 1000 }); confetti(T, BINGO); flash(t, .16);
   }
 
+  if (win) return win({ X, q, B, stars, PICS, ink, put, camera, shake, flash, dim, word, shade, chip, host, dancer, singer, mic, hall, beams, wipe, ball, confetti });
   const CUTS = [[0, open], [at(5), need], [at(9), call], [at(13), villain], [8.02, ducks], [9.6, tea], [at(25), lucky], [at(29), home], [at(32), close], [at(37), dance], [at(43) - .15, smash], [at(46), dance], [STOP, hush], [BINGO, bingo], [END, end]];
   const WIPES = [[at(9), 1], [8.02, 1], [at(25), -1], [at(37), 1]];
   return (T) => {
