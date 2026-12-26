@@ -84,6 +84,12 @@ function huntLogo(soon) {
 const SUMMIT = "/brand/games/get-off-my-mountain.webp", SUMMIT_BOX = "aspect-ratio:1000/490";
 const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="get-off-my-mountain" style="${SUMMIT_BOX};--r:2.0408">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/get-off-my-mountain-${n}.webp" alt="">`).join("")}</span></span>`;
 
+// Mine's Bigger, the Sphinx (Kevin 2026-12-26: "could be a bit more dynamic"): the sun's rays turn behind it, sand blows off the stone, the palms sway, and now and
+// then the hieroglyphs light up from left to right and the eyes glow. Made by tools/pyramid/logo.py, which also prints the places in css/logofx.css.
+const SPHINX = "/brand/hubs/games/mines-bigger.webp", SPHINX_BOX = "aspect-ratio:969/664";
+const sphinxLogo = () => { const img = (n) => `<img class="sph-${n}" src="/brand/pyramid/logo/${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx" data-logo="mines-bigger" style="${SPHINX_BOX};--r:1.4593">${["rays", "palm0", "palm1", "palm2", "palm3", "stone", "glyphs"].map(img).join("")}<i class="sph-sun"></i><i class="sph-eye"></i><i class="sph-eye two"></i>${img("sand")}</span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -101,6 +107,7 @@ export function fxLogo(src) {
   if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
+  if (src === SPHINX) return sphinxLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -149,6 +156,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
+  if (src === SPHINX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SPHINX_BOX}">${sphinxLogo()}</span>`;
   // a wider box than the logo itself, so this tall one takes no more height than the others
   if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
@@ -159,7 +167,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || src === SNORE ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === SUMMIT || src === SPHINX || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || src === SNORE ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;

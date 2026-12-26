@@ -18,6 +18,7 @@ import { motive } from "./phone/motive.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { craps } from "./phone/craps.js";
+import { pyramid } from "./phone/pyramid.js";
 import { blackjack } from "./phone/blackjack.js";
 import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
@@ -298,6 +299,8 @@ function handle(m) {
     case "lc": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => lastcard(m, ctx), hold); break; } } lastcard(m, ctx); break; }
     // HOLD'EM: your two secret cards and your betting buttons (phone/holdem.js)
     case "he": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => holdem(m, ctx), hold); break; } } holdem(m, ctx); break; }
+    // Mine's Bigger: your pick of the dice, and what became of your pyramid (phone/pyramid.js)
+    case "mb": clearTimeout(queued); pyramid(m, ctx); break;
     // CRAPS: bets, the shooter's flick, results (phone/craps.js)
     case "cr": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => craps(m, ctx), hold); break; } } craps(m, ctx); break; }
     // BLACKJACK: bets, Hit / Stand / Double / Split, results (phone/blackjack.js)
