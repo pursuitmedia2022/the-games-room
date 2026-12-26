@@ -537,5 +537,5 @@ export const KINGS = {
   10: ["Categories", "Pick a category (car brands, Bond films...). Go round naming one. First to fail sips."],
   11: ["Make a rule", "Make a rule everyone must follow. Break it and you sip."],
   12: ["Questions", "Ask someone a question. They must answer with a question to someone else. First to fail sips."],
-  13: ["King's Cup", "Pour a little of your drink into the King's Cup. Whoever draws the fourth King drinks it (a sip in soft drinks mode)."],
+  13: ["King's Cup", "Pour a little of your drink into the King's bath (a big cup will do). Whoever draws the fourth King drinks it (a sip in soft drinks mode)."],
 };

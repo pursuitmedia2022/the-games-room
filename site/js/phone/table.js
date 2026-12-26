@@ -4,7 +4,7 @@ import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 import { iconEl } from "../lib/players.js";
-import { kcFace, kcBack, chalice } from "../lib/kingscup.js";
+import { kcFace, kcBack, bathCup } from "../lib/kingscup.js";
 import { restSrc } from "../lib/rolldice.js";
 import { handName } from "../lib/fivestage.js";
 import { C3_LOOKS } from "./classic3.js";
@@ -235,10 +235,10 @@ function bus(m, ctx) {
 
 /* ---------- Kings Cup: pull a card from the ring ---------- */
 function kingsRing(m, ctx) {
-  felt(true); document.body.dataset.felt = "lk-kings";
+  felt(true); document.body.dataset.felt = "lk-bath";
   let done = false;
   const n = Math.max(6, Math.min(18, m.left || 16));
-  const ringEl = h("div", { class: "pk-kring" }, chalice(m.kings || 0));
+  const ringEl = h("div", { class: "pk-kring" }, bathCup(m.kings || 0));
   for (let i = 0; i < n; i++) {
     const c = h("div", { class: "pk-kcard", style: { "--a": (i / n) * 360 + "deg" } }, kcBack());
     drag(c, {
@@ -255,7 +255,7 @@ function kingsRing(m, ctx) {
 export function reveal(m, ctx) {
   felt(true);
   const kings = m.look === "kings";
-  if (kings) document.body.dataset.felt = "lk-kings";
+  if (kings) document.body.dataset.felt = "lk-bath";
   holdUntil = Date.now() + 4000;
   feel.good();
   const c = kings ? kcFace(m.card) : cardEl(m.card, { size: "xl" }); c.classList.add("flipin");
