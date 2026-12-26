@@ -5,12 +5,15 @@
 // everyone else looks away while each player peeks at their card. Sounds: lib/sfx-phony.js. Words: data/phony.js.
 import { h, lifecycle, shuffle, countdown } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
-import { gamePlayers, isParty, party as P, phoneTell, timerBar } from "../../lib/party.js";
+import { gamePlayers, isParty, party as P, phoneTell, phoneWait, timerBar } from "../../lib/party.js";
 import { choose as chooseT, wait, optionRow, howMany } from "../../lib/tablegame.js";
 import { iconFor } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { lookFelt } from "../../lib/looks.js";
 import { table, maskOf, loadMasks } from "../../lib/pnstage.js";
+import { playFilm } from "../../lib/film.js";
+import { maskFilm } from "../../lib/pnwinfilm.js";
+import { themeSong, musicStop } from "../../lib/music.js";
 import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
 
@@ -66,6 +69,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   tableTheme("phony"); // the lobby keeps its usual purple felt; the ballroom comes in with the game
   loadMasks();
+  themeSong("everybodyslovely", "menu"); // sung on the start screen, then the usual lounge music; the game itself is quiet, because everybody is talking
   const optRounds = optionRow("Rounds", [{ id: "3", label: "3" }, { id: "5", label: "5" }, { id: "8", label: "8" }], "phony:rounds", "5");
   const optLaps = optionRow("Clues each", [{ id: "1", label: "One" }, { id: "2", label: "Two" }], "phony:laps", "2");
   const optHint = optionRow("The Phony sees the topic", [{ id: "yes", label: "Yes" }, { id: "no", label: "No (harder)" }], "phony:hint", "yes");
@@ -76,6 +80,7 @@ export default async function play(root, game) {
       "Talk it over, then vote. Catch the Phony for points, but they can still steal the round by guessing the word."],
   });
   if (!life.alive) return;
+  musicStop();
   ui.body.querySelector(".lobby3")?.remove();
   lookFelt("masque");
   const ROUNDS = Number(optRounds.value()), LAPS = Number(optLaps.value()), HINT = optHint.value() !== "no";
@@ -279,5 +284,11 @@ export default async function play(root, game) {
     T.dim(false);
   }
   if (!life.alive) return;
+  // the winner's film, for everybody with the top score
+  const top = Math.max(...players.map((p) => p.score)), best = top > 0 ? players.filter((p) => p.score === top) : [];
+  if (best.length) {
+    if (party) phoneWait("Eyes on the TV! The masks are coming off.");
+    await playFilm(maskFilm(best), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, { lines: [`Catch the Phony: ${PTS.catch} each. Phony gets away: ${PTS.escape}. Caught but guesses the word: ${PTS.steal}.`], onAgain: () => play(root, game) });
 }
