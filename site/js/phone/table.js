@@ -306,19 +306,20 @@ function shake(fn) {
   shakeOff = off; setTimeout(off, 60_000);
 }
 
-/* ---------- Never Have I Ever: raise your glass or keep it down ---------- */
-function glass(m, ctx) {
+/* ---------- Never Have I Ever: send your lift down, or stay up ---------- */
+function lift(m, ctx) {
   let done = false;
-  const d = m.drink || "rocks";
-  const g = h("div", { class: "dk-glass" }, h("img", { class: "low", src: `/brand/drinks/${d}-low.webp`, alt: "" }), h("img", { class: "full", src: `/brand/drinks/${d}-full.webp`, alt: "" }));
-  const go = (id) => { if (done) return; done = true; feel[id === "have" ? "good" : "tap"](); g.classList.add(id === "have" ? "up" : "down"); setTimeout(() => ctx.answer(m.id, id), 520); };
-  drag(g, {
-    move: (dx, dy) => { if (!done) g.style.transform = `translateY(${Math.max(-60, Math.min(50, dy))}px)`; },
-    end: (dx, dy, vx, vy) => { g.style.transform = ""; if (dy < -50 || vy < -0.6) go("have"); else if (dy > 40 || vy > 0.6) go("never"); },
+  const car = h("div", { class: "ldp-car" }, ctx.chip());
+  const go = (id) => { if (done) return; done = true; feel[id === "have" ? "good" : "tap"](); el.classList.add("done"); btns[id].classList.add("chosen"); car.classList.add(id === "have" ? "down" : "up"); setTimeout(() => ctx.answer(m.id, id), 560); };
+  drag(car, {
+    move: (dx, dy) => { if (!done) car.style.transform = `translateY(${Math.max(-26, Math.min(60, dy))}px)`; },
+    end: (dx, dy, vx, vy) => { car.style.transform = ""; if (dy > 40 || vy > 0.6) go("have"); else if (dy < -40 || vy < -0.6) go("never"); },
   });
-  ctx.screen(h("div", { class: "pk-table dk-phone" }, topBar(m, ctx), title(m.q), h("div", { class: "dk-field" }, g),
-    h("div", { class: "dk-two" }, h("button", { type: "button", class: "dk-btn hot", onclick: () => go("have") }, "I have"), h("button", { type: "button", class: "dk-btn", onclick: () => go("never") }, "Never")),
-    typeof m.count === "number" ? note(`You've had ${m.count} so far`) : null));
+  const btn = (id, text, d, cls = "") => { const b = h("button", { type: "button", class: "ldp-b" + cls, onclick: () => go(id) }); b.innerHTML = `<svg viewBox="0 0 40 30" aria-hidden="true"><path d="${d}"/></svg>`; b.append(text); return b; };
+  const btns = { have: btn("have", "I have", "M2 3H38L20 28Z", " hot"), never: btn("never", "Never", "M2 27H38L20 2Z") };
+  const el = h("div", { class: "pk-table dk-phone ldp" }, topBar(m, ctx), h("div", { class: "ldp-sign" }, h("small", {}, "Never have I ever…"), h("p", {}, m.q.replace("Never have I ever ", ""))), h("div", { class: "ldp-shaft" }, car),
+    h("div", { class: "ldp-btns" }, btns.have, btns.never), note(m.sins ? `That’s ${m.sins} so far. If you have, sip and down you go.` : "If you have, take a sip and down you go."));
+  ctx.screen(el);
 }
 
 /* ---------- Most Likely To: point at someone ---------- */
@@ -362,7 +363,7 @@ function confess(m, ctx, who, [yes, no], tip) {
 const tos = (m, ctx) => confess(m, ctx, "You’re in the booth. Confess…", [["truth", "Truth"], ["sip", "Sip"]], "Truth: say it out loud, and the room decides if it believes you. Sip: keep your secret and drink.");
 const tosv = (m, ctx) => confess(m, ctx, `Do you believe ${m.who}?`, [["yes", "Believe"], ["no", "Nonsense"]], "Hear them out first. If the room says nonsense, they sip.");
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
-const FELTS = { dice5: "lk-saloon", bus: "lk-cliff", glass: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, lift, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+const FELTS = { dice5: "lk-saloon", bus: "lk-cliff", lift: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

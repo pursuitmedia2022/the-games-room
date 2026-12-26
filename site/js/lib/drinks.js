@@ -1,5 +1,5 @@
 // Drinking hub rules: an 18+ check once per device, soft drinks mode, and the wording for sips.
-import { h, getPref, setPref } from "./util.js";
+import { h, shuffle, getPref, setPref } from "./util.js";
 import { optionRow, howMany } from "./tablegame.js";
 import { gamePlayers, isParty } from "./party.js";
 import { badge } from "./players.js";
@@ -62,4 +62,15 @@ export async function seated(body, min = 2) {
 export function sipLine(players, n = 1, none = "Nobody sips!") {
   if (!players.length) return h("div", { class: "tg-sub" }, none);
   return h("div", { class: "tg-center" }, h("span", { class: "sip" }, sips(n)), h("div", { class: "sips" }, players.map((p) => badge(p))));
+}
+
+/** The prompts for a game: mostly from the level that was picked, never the same one twice, and ones this device hasn't had lately first. key: where it remembers them. */
+export function dealLevel(prompts, key, level, n) {
+  const seen = String(getPref(key + ":seen", "")).split(",").filter(Boolean), at = new Map(seen.map((k, i) => [k, i]));
+  const bank = (lv) => shuffle(prompts[lv].map((q, i) => ({ q, k: lv[0] + i }))).sort((a, b) => (at.get(a.k) ?? -1) - (at.get(b.k) ?? -1));
+  const mix = { mild: [["mild", 1]], spicy: [["spicy", .75], ["mild", 1]], wild: [["wild", .7], ["spicy", .8], ["mild", 1]] }[level], out = [];
+  for (const [lv, part] of mix) out.push(...bank(lv).slice(0, Math.ceil((n - out.length) * part)));
+  const used = new Set(out.map((x) => x.k));
+  setPref(key + ":seen", [...seen.filter((k) => !used.has(k)), ...used].slice(-400).join(","));
+  return shuffle(out).map((x) => x.q);
 }
