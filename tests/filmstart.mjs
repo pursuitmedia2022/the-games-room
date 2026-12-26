@@ -9,7 +9,7 @@ const site = new URL("../site/", import.meta.url).pathname, HOLD = 5000, tmp = f
 let films = 0;
 for (const f of fs.readdirSync(site + "js/lib")) for (const m of fs.readFileSync(`${site}js/lib/${f}`, "utf8").matchAll(/video: ([^\n]*?\.mp4"\)?)/g)) {
   const dir = f === "sgfilm.js" ? "/brand/gods/film/" : /\b(?:DIR|F) = "([^"]+)"/.exec(fs.readFileSync(`${site}js/lib/${f}`, "utf8"))?.[1] || "";
-  for (const s of m[1].matchAll(/"([^"]*\.mp4)"/g)) { const v = s[1].startsWith("/") ? s[1] : dir + s[1]; if (v.includes("/opening/")) continue; films++; if (!fs.existsSync(site + v.slice(1).replace(".mp4", "-still.webp"))) bad.push(`${v} has no still: run tools/films/stills.py`); }
+  for (const s of m[1].matchAll(/"([^"]*\.mp4)"/g)) { const v = s[1].startsWith("/") ? s[1] : dir + s[1]; films++; if (!fs.existsSync(site + v.slice(1).replace(".mp4", "-still.webp"))) bad.push(`${v} has no still: run tools/films/stills.py`); }
 }
 if (films < 60) bad.push(`only found ${films} films`);
 

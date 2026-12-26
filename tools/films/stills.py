@@ -15,7 +15,7 @@ def detail(im):
     return ImageStat.Stat(im.convert("L").resize((160, 90))).stddev[0]
 
 for f in sorted(BRAND.rglob("*.mp4")):
-    if {"broadside", "opening"} & set(f.parts) or f.name in CLIPS or (sys.argv[1:] and not any(a in str(f) for a in sys.argv[1:])): continue
+    if "broadside" in f.parts or f.name in CLIPS or (sys.argv[1:] and not any(a in str(f) for a in sys.argv[1:])): continue
     t, im = 0, frame(f, 0)
     if detail(im) < 20:  # plain, or still fading up
         shots = [(t / 2, frame(f, t / 2)) for t in range(1, 9)]
