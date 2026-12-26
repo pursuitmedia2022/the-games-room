@@ -29,10 +29,13 @@ const fits = async (p, who) => { const bad = await p.evaluate(() => {
   return [...new Set(bad)];
 }); check(!bad.length, `${who}: ${bad.join("; ")}`); };
 
+/** The winner's film plays before the end page: see it, then skip it. */
+let painted = 0; const winFilm = async (p, name) => { if (!await p.locator(".film:not(.out)").count()) return false; painted++; await shot(p, name, 1500); await p.locator(".film-skip").click({ timeout: 2000 }).catch(() => {}); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }); return true; };
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
   await lobby(p, "The House draws"); let n = 0; const end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
+    if (await winFilm(p, "solo-winfilm")) continue;
     const a = p.locator(".cv-ask button.answer:not([disabled])"), next = p.locator(".cv-acts button");
     if (await next.count()) { await shot(p, `solo-told${n}`, 700); await fits(p, "solo, told"); await next.click({ timeout: 800 }).catch(() => {}); }
     else if (await a.count() === 4) { n++; await p.waitForTimeout(n === 1 ? 1500 : 500); if (n === 1) { await shot(p, "solo-drawing"); await fits(p, "solo"); } if (n === 2) await p.waitForTimeout(6000); else await a.nth(n % 4).click({ timeout: 800 }).catch(() => {}); }
@@ -54,7 +57,8 @@ async function party(n) {
     await line(0, [[.25, .9], [.25, .45], [.5, .18], [.75, .45], [.75, .9], [.25, .9]]); await line(5, [[.44, .9], [.44, .62], [.57, .62], [.57, .9]]); await line(3, Array.from({ length: 17 }, (_, i) => [.88 + .07 * Math.cos(i * .4), .17 + .09 * Math.sin(i * .4)])); await line(1, [[.05, .92], [.95, .92]]);
     await ph.locator(".dd-tool").first().click(); await line(null, [[.3, .92], [.4, .92]]);
   };
-  while (Date.now() < end && !await tv.locator(".result").count()) {
+  painted = 0; while (Date.now() < end && !await tv.locator(".result").count()) {
+    if (await winFilm(tv, `${T}winfilm`)) continue;
     const next = tv.locator(".cv-acts button"); if (await next.count()) { if (!drew) { await tv.waitForTimeout(60); } else { rounds++; drew = false; word = ""; if (rounds < 3) { await shot(tv, `${T}told${rounds}`, 900); await fits(tv, `TV of ${n}, told`); } } await next.click({ timeout: 800 }).catch(() => {}); continue; }
     if (await tv.locator(".cv-pick").count()) await shot(tv, `${T}pick`, 1000);
     await Promise.all(phones.map(async (ph, i) => {
@@ -69,7 +73,7 @@ async function party(n) {
     }));
     await tv.waitForTimeout(30);
   }
-  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(rounds === (n <= 4 ? n * 2 : n), `the party of ${n} had ${rounds} rounds`); await shot(tv, `${T}end`, 600); console.log(`party of ${n}: ${rounds} rounds`);
+  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(painted === 1, `the party of ${n} saw ${painted} winner films`); check(rounds === (n <= 4 ? n * 2 : n), `the party of ${n} had ${rounds} rounds`); await shot(tv, `${T}end`, 600); console.log(`party of ${n}: ${rounds} rounds`);
   // the same phones, the mammoth drawing
   await lobby(tv, "The House draws"); await Promise.all(phones.map(async (ph, i) => { await ph.locator(".dd-ans").first().waitFor({ timeout: 20_000 }); if (!i) await shot(ph, "phone-slabs", 200); if (i < n - 1) await ph.locator(".dd-ans").nth(i % 4).tap(); }));
   await shot(tv, `${T}house`, 300); await fits(tv, `TV of ${n}, the mammoth drawing`); await phones[n - 1].locator(".dd-ans").first().tap(); await tv.locator(".cv-acts button").waitFor({ timeout: 9000 }); await shot(tv, `${T}house-told`, 900); await fits(tv, `TV of ${n}, the mammoth's answer`);

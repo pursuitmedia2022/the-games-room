@@ -45,13 +45,14 @@ SPEC = {
     "wordsmith": {"fx": "parts", "parts": "tools/wordsmith/logo.json", "css": "/css/logo-wordsmith.css"},
     "backlot": {"fx": "shine", "layers": [{"box": [254, 84, 430, 310], "anim": "rock", "o": "50% 100%"}]},
     "gin-rummy": {"fx": "shine", "layers": [{"box": [106, 68, 618, 314], "anim": "fan", "o": "50% 130%"}]},
-    "blackjack": {"fx": "shine", "layers": [{"box": [232, 46, 452, 266], "anim": "coin"}]},
+    # cut up by tools/blackjack/logo.py (Kevin 2026-12-26: The Gold Panther)
+    "blackjack": {"fx": "parts", "parts": "tools/blackjack/logo.json", "css": "/css/logo-panther.css"},
     "three-card-poker": {"fx": "shine", "layers": [{"box": b, "anim": "bulb", "i": i} for i, b in enumerate([[122, 58, 210, 146], [210, 58, 298, 146], [298, 58, 386, 146], [386, 58, 474, 146], [474, 58, 562, 146]])]},
     "baccarat": {"fx": "shine", "layers": [{"box": [88, 224, 328, 294], "anim": "pill", "i": 0}, {"box": [348, 224, 596, 294], "anim": "pill", "i": 1}]},
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
     # drawn by tools/holdem/logo.html: the four toes of the paw tap one after the other
     "holdem": {"fx": "shine", "layers": [{"box": b, "blob": True, "anim": "hop", "i": i} for i, b in enumerate([[220, 125, 288, 209], [274, 63, 342, 147], [342, 63, 410, 147], [396, 125, 464, 209]])]},
-# cut up by tools/craps/logo.py (Kevin 2026-12-26: "The snoring A")
+# Seven's Up, cut up by tools/craps/logo.py (Kevin 2026-12-26)
     "craps": {"fx": "parts", "parts": "tools/craps/logo.json", "css": "/css/logo-volcano.css"},
     # nine foil balloons (Kevin 2026-12-26: "Logo 1."), placed by tools/balls-deep/logo.py
     "balls-deep": {"fx": "parts", "parts": "tools/balls-deep/logo.json", "css": "/css/logo-balloons.css"},
