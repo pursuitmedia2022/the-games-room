@@ -63,7 +63,8 @@ function subjectChip(id) {
  * The game lobby (Kevin 2026-12-05, "printed boxes" on the felt): the logo with the one-line summary and
  * how to play beside it, the subject chips and Start below, high scores and players on the right.
  */
-export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?", resume = null } = {}) {
+// find(box): games played online (lib/findplayers.js). The button says PLAY, and pressing it looks for people first; false = they changed their mind.
+export function intro(body, game, { rules = [], subjects = false, extra = null, ready = "Ready?", resume = null, find = null } = {}) {
   return new Promise((resolve) => {
     let chosen = getPref("subject:" + game.id, "mixed");
     if (!SUBJECTS.some((s) => s.id === chosen)) chosen = "mixed";
@@ -89,10 +90,15 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     // resume(yes): a single-player game is saved (lib/save.js). Kevin 2026-12-06: the gold bar then reads RESUME and a
     // small round restart icon beside it starts a new game.
     let went = false;
-    const go = (e, again) => {
+    const go = async (e, again) => {
       if (went) return;
       went = true;
-      body.querySelectorAll(".lobby-start, .lobby-restart").forEach((b) => (b.disabled = true));
+      const btns = [...body.querySelectorAll(".lobby-start, .lobby-restart")];
+      btns.forEach((b) => (b.disabled = true));
+      if (find) {
+        if (page) closeHowTo();
+        if (!(await find(grid.querySelector(".lsub")))) { went = false; btns.forEach((b) => (b.disabled = false)); if (grid.isConnected) { lobbyNav(); start.focus({ preventScroll: true }); } return; }
+      }
       navView({ v: "tv", game: game.id, title: game.name, sub: "Here we go!" });
       if (resume) resume(!again);
       if (subjects) setPref("subject:" + game.id, chosen);
@@ -105,7 +111,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     };
     const startBtn = (label) => h("button", { class: "lobby-start", onclick: (e) => go(e, false) },
       h("i", { "aria-hidden": "true" }, "◆"), label, h("i", { "aria-hidden": "true" }, "◆"));
-    const start = startBtn(resume ? "Resume" : "Start");
+    const word = resume ? "Resume" : find ? "Play" : "Start", start = startBtn(word);
     start.autofocus = true;
     const restart = resume ? restartButton(() => go(null, true)) : null;
     const logo = () => (game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name));
@@ -124,7 +130,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       // Kevin 2026-12-08: a round arrow button like the "?" one, on the left of Start
       const back = h("button", { class: "lobby-howto lobby-back-i", "aria-label": "Back", title: "Back", onclick: () => closeHowTo() });
       back.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      page = howToPage(game, rules, info, { facts: facts(), logo: logo(), back, start: startBtn(resume ? "Resume" : "Start") });
+      page = howToPage(game, rules, info, { facts: facts(), logo: logo(), back, start: startBtn(word) });
       grid.hidden = true;
       grid.after(page);
       page.querySelector(".lobby-start")?.focus();
@@ -132,13 +138,14 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     const closeHowTo = () => { page?.remove(); page = null; grid.hidden = false; grid.querySelector(".lobby-howto")?.focus(); };
     body.replaceChildren(grid);
     // The host's phone mirrors the lobby: subject chips, START (or RESUME + restart) and How to play (lib/remote.js).
-    navView({ v: "lobby", game: game.id, subjects: !!subjects, sel: chosen, resume: !!resume, extra: !!extra }, {
+    const lobbyNav = () => navView({ v: "lobby", game: game.id, subjects: !!subjects, sel: chosen, resume: !!resume, extra: !!extra }, {
       subj: (m) => { const b = chips && chips.querySelector(`.subj-pick[aria-label="${CSS.escape(SUBJECTS.find((x) => x.id === m.id)?.name || "")}"]`); if (b) b.click(); },
       start: () => go(null, false),
       restart: () => { if (resume) go(null, true); },
       howto: () => (page ? closeHowTo() : openHowTo()),
       back: () => document.querySelector("a.hdr-close")?.click(),
     });
+    lobbyNav();
   });
 }
 
@@ -198,12 +205,13 @@ export function confetti() {
  * End-of-game screen for any number of players. Adds scores to the game's high score board:
  * party players go on automatically under their phone names; a solo player types a name if the score makes the board.
  * end = { winners, title } for a game with its own end-of-game set (lib/endpage.js): who won, when that isn't simply the top score.
+ * online = the player at this screen, at a table with other homes: only their score goes on the board from here.
  * meter = { label, value, of }: a goal shown as a filling bar (Five Dice's top bonus).
  */
-export function finish(body, game, players, { lines = [], meter = null, onAgain, end = {} } = {}) {
+export function finish(body, game, players, { lines = [], meter = null, onAgain, end = {}, online = null } = {}) {
   const party_ = players.length > 1 || isParty(players);
   const top = Math.max(0, ...players.map((p) => p.score));
-  const rec = recordScore(game.id, party_ ? top : players[0].score);
+  const rec = recordScore(game.id, online ? online.score : party_ ? top : players[0].score);
   const boardBox = h("div", {}, h("p", { class: "explain" }, "Loading high scores…"));
   const nameBox = h("div");
   const ranked = players.slice().sort((a, b) => b.score - a.score);
@@ -254,15 +262,16 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
   (async () => {
     if (party_) {
       let last, winRes;
+      const star = online || ranked[0]; // whose place on the board is news here
       for (const p of players) {
-        if (p.score > 0) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === ranked[0]) winRes = last; }
+        if (p.score > 0 && (!online || p === online)) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === star) winRes = last; }
         if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: own && won.includes(p) ? 1 : shown.indexOf(p) + 1, of: players.length, ...(own ? { id: game.id, ty: p.ty, won: won.includes(p), title: won.includes(p) ? ownTitle(game.id, end.title) : "" } : {}) });
       }
-      if (ranked[0].score > 0 && rec.newBest) confetti();
+      if (star.score > 0 && rec.newBest) confetti();
       const placed = winRes && winRes.rank && winRes.rank <= 10;
-      if (placed && !plain) plaque(`${ranked[0].name}: ${place(winRes.rank).toLowerCase()}`);
-      if (placed && plain) note.replaceChildren(h("span", {}, "New high score"), h("b", {}, `${ranked[0].name} · #${winRes.rank} on the ${game.name} board`));
-      show(last || (await getBoard(game.id)), last ? { name: ranked[0].name, score: ranked[0].score } : null);
+      if (placed && !plain) plaque(`${star.name}: ${place(winRes.rank).toLowerCase()}`);
+      if (placed && plain) note.replaceChildren(h("span", {}, "New high score"), h("b", {}, `${star.name} · #${winRes.rank} on the ${game.name} board`));
+      show(last || (await getBoard(game.id)), last ? { name: star.name, score: star.score } : null);
       return;
     }
     const me = players[0];

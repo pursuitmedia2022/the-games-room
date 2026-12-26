@@ -5,7 +5,7 @@ export const GAMES = [
     blurb: "Roll the dice, race round the reel and win a piece in every subject.",
     load: () => import("./final-reel.js") },
   // One Take until Kevin renamed it (2026-12-25). The id stays, because the high scores are kept under it.
-  { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
+  { id: "one-take", kind: "Quiz show · online or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
   // Kevin 2026-12-26: "I think it should just be about climbing the mountain. 20 steps." It was Get Off My Mountain!, with a goat, for a day.

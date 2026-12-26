@@ -42,6 +42,11 @@ class_name = "Member"
 name = "PRESENCE"
 class_name = "Presence"
 
+# Press Play (worker/online.js): one per game, finds people in other homes to play with and keeps their screens in step.
+[[durable_objects.bindings]]
+name = "ONLINE"
+class_name = "Online"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Leaderboard"]
@@ -57,6 +62,10 @@ new_sqlite_classes = ["Member"]
 [[migrations]]
 tag = "v4"
 new_sqlite_classes = ["Presence"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["Online"]
 
 [vars]
 # Sign in with Google + sign-up bot check (worker/accounts.js): the public Client ID and Turnstile site key live in
