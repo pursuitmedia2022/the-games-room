@@ -64,7 +64,7 @@ GAMES.push(
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),
   T("most-likely-to", "Most Likely To", "drinking", "Group vote · party", "3–8", "Everyone votes on who's most likely to. Most votes makes the front page, and takes a sip."),
-  T("truth-or-sip", "Truth or Sip", "drinking", "Questions · party", "2–8", "Answer the question honestly or take a sip. Mild, spicy or wild."),
+  T("truth-or-sip", "Truth or Sip", "drinking", "Questions · party", "2–8", "Confess to Father Pint or take a sip. The room decides if it believes you."),
   T("last-orders", "Last Orders", "drinking", "Pub quiz · solo or party", "1–8", "A pub quiz with pub rules: get it wrong, take a sip."),
   T("balls-deep", "Balls Deep", "drinking", "Beer pong · solo or party", "1–8", "Beer pong with a filthy mouth. Win the challenge, throw the ball, sink their cups."),
 );
