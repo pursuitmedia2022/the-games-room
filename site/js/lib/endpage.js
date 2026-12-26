@@ -4,10 +4,11 @@
 import { h } from "./util.js";
 import { nameChipEl } from "./players.js";
 import { rimOf } from "../data/avatars.js";
+import { crownOn } from "./crown.js";
 import SETS from "../data/endsets.js";
 
 const verb = (names, one, many) => (names.length > 1 || names[0] === "You" ? many : one);
-/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones */
+/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones; crown = the winner wears the King's; lift = two rows of winners stand this much higher */
 const LOOK = {
   outrank: { chip: [130, 58], up: 12, win: (w) => `Long live ${w === "You" ? "you" : w}!`, none: "Off to the dungeon!", out: "Off to the dungeon!" },
   broadside: { chip: [128, 68], up: 22, win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the treasure`, none: "Lost at sea!", out: "Lost at sea!" },
@@ -21,6 +22,7 @@ const LOOK = {
   "odd-one-out": { chip: [126, 70], win: (w, n) => `${w} ${verb(n, "gets", "get")} the $9 back`, none: "No refunds today!", alone: "Hung out to dry!", out: "Hung out to dry!" },
   "never-have-i-ever": { chip: [156, 66], win: (w) => `${w} found the party`, none: "Everybody is stuck in heaven", alone: "Stuck in heaven!", out: "Stuck in heaven!" },
   "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
+  "kings-cup": { chip: [124, 68], lift: 20, crown: true, win: (w) => `${w} kept the bath`, none: "Everybody out of the bath", out: "Here’s your towel!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
@@ -60,7 +62,8 @@ export function endPage(id, ranked, winners, { title, side, foot, value }) {
   const seat = (i) => S.s[i] || S.w || S.s[i % S.s.length]; // an eighth guest in the hotel has the roof when nobody won it
   rest.forEach((p, i) => set.append(chipAt(p, seat(i), L.chip[1], "", .5 + (rest.length - i) * .1)));
   const spots = table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : share(S.w, L.chip[0], up.length);
-  up.forEach((p, i) => set.append(chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12)));
+  if (L.lift && up.length > 3) spots.forEach((s) => { s[1] -= L.lift; });
+  up.forEach((p, i) => { const c = chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12); if (L.crown) crownOn(c, p); set.append(c); });
   if (S.n) { const [x, y, w, hh] = S.n, e = lettering(L.sign(up.map((p) => p.name)), w, hh); Object.assign(e.style, { left: px(x - X0), top: px(y - Y0), width: px(w), height: px(hh) }); set.append(e); }
   if (S.f) set.append(layer(art(id, which, true), S.f, "es-front"));
   if (id === "spectrum") rest.forEach((p, i) => set.append(tin(p, seat(i))));
@@ -86,13 +89,13 @@ function fit(page) {
   addEventListener("resize", again);
 }
 
-/** The same thing on a player's own phone: their chip on the throne, or in a cell. m = { id, score, place, of, won, title }. */
+/** The same thing on a player's own phone: their chip on the throne, or in a cell. m = { id, score, place, of, won, title, icon }. */
 export function phoneEnd(m, chip, color, ordinal) {
   const L = LOOK[m.id], sets = SETS[m.id], which = !m.won ? "l" : sets.w ? "w" : "0", S = sets[which], tins = m.id === "spectrum" && !m.won ? "t" + Math.min(8, rimOf(color)) : "";
   const all = [S.b, S.f, tins && sets[tins].b].filter(Boolean), at = m.won ? (S.t ? S.t[0] : S.w) : S.s[0], d = m.won ? L.chip[0] : L.chip[1] * .88;
-  const x = Math.min(...all.map((b) => b[0])), r = Math.max(...all.map((b) => b[0] + b[2])), y = Math.min(at[1] - d * .85, ...all.map((b) => b[1])), b = Math.max(...all.map((q) => q[1] + q[3])), w = r - x, hh = b - y;
+  const x = Math.min(...all.map((b) => b[0])), r = Math.max(...all.map((b) => b[0] + b[2])), y = Math.min(at[1] - d * (L.crown && m.won ? 1.15 : .85), ...all.map((b) => b[1])), b = Math.max(...all.map((q) => q[1] + q[3])), w = r - x, hh = b - y;
   const put = (e, [a, c, u, v]) => { Object.assign(e.style, { left: `${(a - x) / w * 100}%`, top: `${(c - y) / hh * 100}%`, width: `${u / w * 100}%`, height: `${v / hh * 100}%` }); return e; };
-  const img = (src, box) => put(h("img", { src, alt: "", draggable: "false" }), box); chip.classList.add("es-chip");
+  const img = (src, box) => put(h("img", { src, alt: "", draggable: "false" }), box); chip.classList.add("es-chip"); if (L.crown && m.won) crownOn(chip, { color, icon: m.icon });
   return h("div", { class: "pc-cashier pe", "data-g": m.id },
     h("h1", { class: "es-title" }, m.won ? m.title : L.out),
     h("div", { class: "pe-set", style: { "--w": w, "--h": hh } }, img(art(m.id, which), S.b), put(chip, [at[0] - d / 2, at[1] - d / 2, d, d]), S.f ? img(art(m.id, which, true), S.f) : null, S.n ? put(lettering(L.sign(["You"]), S.n[2], S.n[3]), S.n) : null, tins ? img(art(m.id, tins), sets[tins].b) : null),

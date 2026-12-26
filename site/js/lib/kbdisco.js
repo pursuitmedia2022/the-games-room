@@ -3,6 +3,7 @@
 // It stars whoever is playing; everybody with the top score gets a crown. lib/film.js plays it, lib/kbfilm.js has the intro film and what both draw with. The song with its few
 // effects is tools/sounds/bubbledisco.py; the pictures come from tools/kings-cup/filmpack.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/kings-cup/film.mjs, "win").
 import { castOf } from "./film.js";
+import { hatTop } from "./crown.js";
 import { PUNCH_FILM, PICS, pic, kit, W, H, clamp, lerp, easeOut, easeIn, ease, spring, noise, sheet } from "./kbfilm.js";
 
 const LEN = 26.8, B = 60 / 122, bar = (n) => n * 4 * B; // the song: 122 beats a minute, from 0. It is sung from bar 2 to bar 10, and the last hit is on bar 13
@@ -22,7 +23,7 @@ export function disco(X, stars, champs = 1) {
 
   /* ---------- hats ---------- */
   // where the top of everybody's own hat is, in chip widths from the middle of the chip
-  const tops = stars.map(({ chip: c }) => { const [k, g] = sheet(72, 75); g.drawImage(c, 0, 0, 72, 75); const a = g.getImageData(0, 0, 72, 75).data; for (let y = 0; y < 60; y++) { let n = 0, sum = 0; for (let x = 0; x < 72; x++) if (a[(min(y + 4, 74) * 72 + x) * 4 + 3] > 90) { n++; sum += x; } if (n > 5) return [(sum / n / 72 - .5) * 1.44, (y / 75) * 1.5 - .83]; } return [0, -.5]; });
+  const tops = stars.map((s) => hatTop(s.chip));
   const hat = (n, x, y, w) => X.drawImage(PICS[n], x - w / 2, y - w * .716, w, w * .907); // y = the frill
   /** A dancer. cap: "bathcap" (the crown), "showercap" or nothing. drop: how far above their head it still is. */
   const star = (i, x, y, d, { turn = 0, sy = 1, cap = i < champs ? "bathcap" : null, drop = 0 } = {}) => at(x, y, () => { chip(i, 0, 0, d); if (cap) hat(cap, tops[i][0] * d, (tops[i][1] + .13) * d - drop, d * .74); }, { turn, sy });

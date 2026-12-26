@@ -12,6 +12,7 @@
 :is(.es, .pe)[data-g="odd-one-out"] { --f: "Josefin Sans", sans-serif; --panel: #09345c; --f1: #17608f; --f2: #0f4167; --f3: #08263f; } :is(.es, .pe)[data-g="odd-one-out"] .es-title { padding-top: calc(var(--k) * 6px); text-transform: uppercase; } .pe[data-g="odd-one-out"] .es-title { padding: 15px 22px 9px; } .es[data-g="odd-one-out"] .es-foot { translate: 0 calc(var(--k) * 12px); }
 :is(.es, .pe)[data-g="never-have-i-ever"] { --f: Limelight, serif; --panel: #3a0d10; --gold: #f3cf82; --f1: #5a1716; --f2: #360c0e; --f3: #190506; }
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
+:is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 
 :is(.es, .pe)[data-g="never-have-i-ever"] .es-title, .es[data-g="never-have-i-ever"] .es-hs h2 { font-weight: 400; }

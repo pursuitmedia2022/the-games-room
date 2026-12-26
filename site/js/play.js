@@ -300,7 +300,7 @@ function handle(m) {
     case "done":
       buzz(80); resetStreak(); felt(false);
       { const color = me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4";
-        screen(hasSet(m.id) ? phoneEnd(m, myChip(), color, ordinal) : cashier(m, { chip: myChip(), color, ordinal })); }
+        screen(hasSet(m.id) ? phoneEnd({ ...m, icon: me?.icon || getPref("icon", "") }, myChip(), color, ordinal) : cashier(m, { chip: myChip(), color, ordinal })); }
       break;
     case "host-away": waiting("The TV dropped out", "Hang on, it'll reconnect."); break;
     case "host-gone": leaving = true; joinScreen("The TV closed the room. Thanks for playing!"); break;
