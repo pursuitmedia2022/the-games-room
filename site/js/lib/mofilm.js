@@ -13,8 +13,8 @@ import { ART } from "../data/motiveart.js";
 const W = 1600, H = 900, B = .3947, DOWN = 22.37; // a beat, and one of the strong ones
 const DIR = "/brand/motive/", P = {}; let loading = null;
 const LOT = ["flambe", "ida", "donna", "fiasco", "quackett", "weeds", "bags", "dottie"], WHO = [...LOT, "hunch", "monty"];
-const FILES = [...WHO, ...WHO.map((w) => w + "-t"), ...Object.keys(ART.weapon), "hotel", ...["lobby", "cards", "pent", "cellar", "kitchen", "roof", "bar"].map((r) => "r-" + r), ...["cake", "teacup", "puff", "duster", "bowl"].map((n) => "film/" + n)];
-const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { P[n.replace("film/", "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
+const FILES = [...WHO, ...WHO.map((w) => w + "-t"), ...Object.keys(ART.weapon), "hotel", ...["lobby", "cards", "pent", "cellar", "kitchen", "roof", "bar"].map((r) => "r-" + r), ...["cake", "teacup", "puff", "duster", "bowl"].map((n) => "film/" + n), ...["m", "o", "t", "i", "v", "e", "white", "pupil"].map((n) => "/brand/hubs/games/fx/motive-" + n)];
+const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { P[n.replace("film/", "").replace(/.*\//, "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
 
 export const PARTY_FILM = {
   label: "Motive intro film", song: "motivefilm", length: 53, video: DIR + "film/intro.mp4", busy: 23.2,
@@ -238,10 +238,11 @@ export function director(X, stars) {
   function logo(T) {
     const t = T - LOGO, g = X.createRadialGradient(800, 430, 40, 800, 450, 1050); g.addColorStop(0, "#8a2238"); g.addColorStop(.55, "#54101f"); g.addColorStop(1, "#22060f"); X.fillStyle = g; X.fillRect(0, 0, W, H);
     LOT.forEach((id, i) => { const p = T - LOGO - .35 - i * .07; if (p > 0) man(id, 205 + i * 170, 852, 128, { up: 150 * (spring(p / .3) - 1) + hop(T, 6, i * .5), sy: clamp(p / .1) }); });
-    const k = spring(t / .3); X.save(); X.translate(800, 330); X.scale(k, k); const gold = X.createLinearGradient(0, -230, 0, 110); gold.addColorStop(0, "#fff0c0"); gold.addColorStop(.5, "#e8b84e"); gold.addColorStop(1, "#a8701c");
-    X.strokeStyle = X.fillStyle = gold; X.lineWidth = 11; X.lineJoin = "miter"; X.save(); X.translate(-150, -165); X.rotate(PI / 4); X.strokeRect(-36, -36, 72, 72); X.restore(); X.beginPath(); X.arc(-150, -165, 14, 0, 7); X.stroke(); X.fillRect(-102, -171, 290, 12); for (const [x, h] of [[118, 32], [146, 24], [174, 32]]) X.fillRect(x, -164, 12, h); // the key
-    X.font = "210px Limelight"; X.textAlign = "center"; X.textBaseline = "alphabetic"; X.letterSpacing = "10px"; X.shadowColor = "rgba(0,0,0,.6)"; X.shadowBlur = 24 * q; X.shadowOffsetY = 9 * q; X.fillText("MOTIVE", 5, 90); X.shadowColor = "transparent"; X.restore();
-    write("Everybody’s got one", 800, 530, 58, T, LOGO + .75, { color: "#ffe2a0" }); flash(t, .22);
+    // the real logo, and whoever is hiding in it (its pieces and places: tools/motive/logo/pack.py)
+    const k = spring(t / .3) * .78, up = 200 * (1 - easeOut((t - .45) / .4)), look = 17 * (ease((t - 1) / .15) - 2 * ease((t - 1.5) / .2) + ease((t - 2.1) / .2)), lid = Math.min(1, .06 + abs(t - 1.6) / .11);
+    X.save(); X.translate(800, 290); X.scale(k, k); X.translate(-800, -254); for (const [n, x, y] of [["m", 73, 95], ["t", 758, 130], ["i", 984, 133], ["v", 1081, 131], ["e", 1320, 132], ["o", 422, 66]]) X.drawImage(P["motive-" + n], x, y);
+    X.beginPath(); X.arc(600, 244.5, 117, 0, 7); X.clip(); for (const s of [-47, 47]) { X.save(); X.translate(600 + s, 244.5 + up); X.scale(1, lid); X.drawImage(P["motive-white"], -47, -54.5); X.drawImage(P["motive-pupil"], -26 + look, -26); X.restore(); } X.restore();
+    write("Everybody’s got one", 800, 540, 58, T, LOGO + .75, { color: "#ffe2a0" }); flash(t, .22);
   }
 
   /* ---------- which scene when ---------- */

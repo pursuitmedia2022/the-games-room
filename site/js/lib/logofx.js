@@ -59,6 +59,17 @@ const PORCELAIN = "/brand/games/lie-detector.webp";
 const GUNGE = "left:68.36%;top:28.044%;width:22.398%;height:83.134%";
 const porcelainLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="lie-detector" style="aspect-ratio:800/667;--r:1.1994"><img src="${PORCELAIN}" alt=""><img class="lgx-smoke" style="${GUNGE}" src="/brand/games/fx/lie-detector-gunge.webp" alt=""></span></span>`;
 
+// Motive (Kevin 2026-12-26: "2 peekaboo"): somebody creeps up inside the O, has a look round, and drops out of sight so fast that the letters jump.
+// Pieces and places (%): tools/motive/logo/pack.py. soon = start as the eyes come up, for the curtains.
+const PEEKABOO = "/brand/hubs/games/motive.webp";
+const PEEK = [["m", 0.877, 10.922, 25.506, 85.194], ["t", 47.099, 19.417, 16.802, 70.388], ["i", 62.348, 20.146, 8.704, 69.66], ["v", 68.893, 19.66, 17.949, 78.883], ["e", 85.02, 19.903, 14.103, 69.903]];
+function peekLogo(soon) {
+  const pic = (n, b = "inset:0;width:100%;height:100%") => `<img src="${DIR}motive-${n}.webp" alt="" style="${b}">`, at = ([, x, y, w, hh]) => `left:${x}%;top:${y}%;width:${w}%;height:${hh}%`;
+  const eye = (side) => `<span class="mol-eye" style="left:${side}%">${pic("white")}<span class="mol-pupil">${pic("pupil")}</span></span>`;
+  return `<span class="lgx-fit"><span class="lgx mol" data-logo="motive" style="aspect-ratio:1482/412;--r:3.5971;--d:${(soon ? -.3 : -Math.random() * 6).toFixed(2)}s">${PEEK.map((l, i) => `<span class="mol-l" style="${at(l)};--n:${i}">${pic(l[0])}</span>`).join("")}` +
+    `<span class="mol-o" style="left:24.426%;top:3.883%;width:24.022%;height:86.65%">${pic("o")}</span><span class="mol-hole" style="left:28.543%;top:18.811%;width:15.789%;height:56.796%"><span class="mol-rise">${eye(9.8)}${eye(50)}</span></span></span></span>`;
+}
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
   if (src === LEAFY) return leafLogo();
@@ -67,6 +78,7 @@ export function fxLogo(src) {
   if (src === PULSE) return pulseLogo();
   if (src === CANNON) return cannonLogo();
   if (src === PORCELAIN) return porcelainLogo();
+  if (src === PEEKABOO) return peekLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -112,6 +124,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
+  if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
   // a wider box than the logo itself, so this tall one takes no more height than the others
   if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
@@ -123,6 +136,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === PULSE || src === PORCELAIN ? lobbyLogo(src, "", "curtain-logo")
+    : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }
