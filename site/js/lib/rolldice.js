@@ -23,9 +23,9 @@ FRAMES.push({ offset: 1, backgroundPosition: "100% 100%" });
 // Bounces: one big hop, then smaller ones.
 const hop = (u) => { let a = 0; for (const [len, k] of [[0.42, 1], [0.27, 0.34], [0.18, 0.12], [0.13, 0.03]]) { if (u < a + len) { const v = (u - a) / len; return 4 * v * (1 - v) * k; } a += len; } return 0; };
 
-/** spots: where each die lies (middle x, middle y, lean in degrees). from: the mouth of the cup. size: stage units to a --u. */
+/** Five Dice has five, Craps two (lib/volcanostage.js). spots: where each die lies (middle x, middle y, lean in degrees). from: the mouth of the cup. size: stage units to a --u. */
 export function diceRow({ spots, from, size }) {
-  const dice = [0, 1, 2, 3, 4].map((i) => {
+  const dice = spots.map((_, i) => {
     const shade = h("i", { class: "rd-shade" }), pic = h("i", { class: "rd-pic" }), keep = h("b", { class: "rd-keep" }, "Keep");
     const el = h("button", { type: "button", class: "rd-die", style: { "--x": spots[i][0] / size, "--y": spots[i][1] / size, "--lean": `${spots[i][2]}deg` } }, shade, pic, keep);
     return { el, shade, pic, kind: "in", anims: [] };
@@ -50,7 +50,7 @@ export function diceRow({ spots, from, size }) {
       await Promise.all(list.map((i) => loaded(kind + values[i])));
       let longest = 0;
       list.forEach((i, k) => {
-        const d = dice[i], delay = first ? (4 - i) * 110 : k * 100, dur = slow ? 2300 : first ? 1500 : 1350, high = first ? 0.85 : 1;
+        const d = dice[i], delay = first ? (spots.length - 1 - i) * 110 : k * 100, dur = slow ? 2300 : first ? 1500 : 1350, high = first ? 0.85 : 1;
         longest = Math.max(longest, delay + dur);
         d.anims.forEach((a) => a.cancel());
         d.kind = kind; d.el.classList.remove("off", "held"); d.pic.classList.remove("rest"); d.pic.style.backgroundImage = url(kind, values[i]);

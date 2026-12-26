@@ -19,6 +19,7 @@ import { loop } from "../lib/fx.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { PICK_FILM } from "../lib/typfilm.js";
+import { surfFilm } from "../lib/typwin.js";
 
 const PICK_MS = 20_000, ASK_MS = 15_000, SOLO_MS = 20_000, CLIMB_MS = 10_000, STORM = 4;
 const NEED = [0, 400, 900, 1500, 2200, 3000, 3800, 4600]; // on your own: the points each rung costs
@@ -277,6 +278,8 @@ export default async function play(root, game) {
     boardEl.hidden = true; tower.win(best.map((p) => p.id)); tpSfx("cheer");
     panel("news", sue(), h("div", {}, h("div", { class: "tp-big" }, solo ? "You’re the headliner!" : best.length > 1 ? "It’s a double bill!" : `${best[0].name} headlines!`), h("p", {}, solo ? "All the way to the top, in that weather." : best.length > 1 ? `${best.map((p) => p.name).join(" and ")} share the closing set.` : "Top of the tower, so the closing set is all theirs.")));
     await hold(4200); if (!life.alive) return;
+    if (party.room) phoneWait("Eyes on the TV! Somebody’s about to dive.");
+    await playFilm(surfFilm(best), players); if (!life.alive) return;
   }
   wet?.();
   window.removeEventListener("resize", place);

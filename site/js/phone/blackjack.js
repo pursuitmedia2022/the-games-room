@@ -14,17 +14,19 @@ import { pile } from "../lib/chippile.js";
 const CHIPS = [5, 10, 25, 50, 100, 500];
 let timer = null, lastTurn = "";
 const fmt = (n) => Number(n || 0).toLocaleString();
-const ttl = () => h("div", { class: "bj-ttl" }, "BLACKJACK");
+// Two halves: one above the other, or side by side on a sideways phone.
+const L = (...kids) => h("div", { class: "bj-l" }, ...kids), R = (...kids) => h("div", { class: "bj-r" }, ...kids);
+const ttl = () => h("div", { class: "bj-ttl" }, "Club 21");
 
 export function blackjack(m, ctx) {
   if (timer) { timer.stop(); timer = null; }
   if (m.step === "bet") return bet(m, ctx);
   if (m.step === "play") { if (m.id !== lastTurn) { feel.good(); lastTurn = m.id; } return turn(m, ctx); }
   if (m.step === "res") return result(m, ctx);
-  ctx.screen(h("div", { class: "bj-p" }, ttl(), h("div", { class: "bj-sub" }, `Chips ${fmt(m.chips)}`),
-    m.dealer && m.dealer.length ? h("div", { class: "bj-sub" }, "Dealer", ...m.dealer.map((c) => cardEl(c))) : null,
-    m.hands && m.hands.length ? hands(m.hands, -1) : null,
-    h("p", { class: "bj-note" }, m.text || "Watch the TV…")));
+  ctx.screen(h("div", { class: "bj-p" }, ttl(), R(h("div", { class: "bj-sub" }, `Chips ${fmt(m.chips)}`),
+    m.dealer && m.dealer.length ? h("div", { class: "bj-sub" }, "Dealer", ...m.dealer.map((c) => cardEl(c))) : null),
+    m.hands && m.hands.length ? L(hands(m.hands, -1)) : null,
+    R(h("p", { class: "bj-note" }, m.text || "Watch the TV…"))));
 }
 
 function clock(ms, ring) {
@@ -52,20 +54,20 @@ function bet(m, ctx) {
   if (m.bet) inner.innerHTML = `<div class="bj-bt"><b>${fmt(m.bet)}</b>${pile(m.bet)}</div>`; else inner.append(h("em", {}, "Tap chips to bet"));
   spot.append(inner);
   const left = (m.chipsAll || 0) - (m.bet || 0);
-  ctx.screen(h("div", { class: "bj-p" }, ttl(), h("div", { class: "bj-sub" }, "Place your bet"), spot,
+  ctx.screen(h("div", { class: "bj-p" }, ttl(), L(h("div", { class: "bj-sub" }, "Place your bet"), spot,
     h("div", { class: "bj-prack", role: "group", "aria-label": "Chips" }, CHIPS.map((v) => { const b = h("button", { type: "button", "aria-label": `Add ${v}`, disabled: v > left ? true : null, onclick: () => send({ op: "add", v }) }); b.append(chipEl(v)); return b; })),
-    h("p", { class: "bj-note" }, `You have ${fmt(left)} left.`),
-    clock(m.ms, ring),
+    h("p", { class: "bj-note" }, `You have ${fmt(left)} left.`)),
+    R(clock(m.ms, ring),
     h("div", { class: "bj-duo" },
       h("button", { type: "button", class: "bj-pbtn", onclick: () => send({ op: "clear" }) }, "Clear"),
       h("button", { type: "button", class: "bj-pbtn", disabled: !m.last || m.last > m.chipsAll ? true : null, onclick: () => send({ op: "rebet" }) }, m.last ? `Rebet ${fmt(m.last)}` : "Rebet")),
     h("button", { type: "button", class: "bj-pbtn on", disabled: m.bet ? null : true, onclick: () => send({ op: "done" }) }, "Deal me in"),
-    h("button", { type: "button", class: "bj-pbtn", style: "height:44px;font-size:13px;border-color:rgba(201,164,102,.5)", onclick: () => { send({ op: "clear" }); setTimeout(() => send({ op: "done" }), 80); } }, "Sit this one out")));
+    h("button", { type: "button", class: "bj-pbtn quiet", onclick: () => { send({ op: "clear" }); setTimeout(() => send({ op: "done" }), 80); } }, "Sit this one out"))));
 }
 
 function hands(list, hi) {
   return h("div", { class: "bj-hands" }, list.map((x, i) => h("div", { class: i === hi ? "on" : "" },
-    h("small", {}, `HAND ${i + 1} · ${fmt(x.bet)}`), h("div", { class: "bj-row" }, x.cards.map((c) => cardEl(c))), h("b", {}, x.res ? `${x.total} · ${x.res.toUpperCase()}` : String(x.total)))));
+    h("small", {}, list.length > 1 ? `Hand ${i + 1} · ${fmt(x.bet)}` : `Bet ${fmt(x.bet)}`), h("div", { class: "bj-row" }, x.cards.map((c) => cardEl(c))), h("b", {}, x.res ? `${x.total} · ${{ bj: "Blackjack!", win: "Win", push: "Push", lose: x.total > 21 ? "Out!" : "Lose" }[x.res]}` : String(x.total)))));
 }
 
 function turn(m, ctx) {
@@ -85,18 +87,18 @@ function turn(m, ctx) {
   drag(felt, { slop: 14, end: (dx, dy, vx) => { if (Math.abs(dx) > 60 || Math.abs(vx) > 0.6) go("stand"); },
     tap: () => { const now = Date.now(); if (now - lastTap < 380) go("hit"); else feel.tick && feel.tick(); lastTap = now; } });
   const b = (id, label, ok = true, on = false) => h("button", { type: "button", class: "bj-pbtn" + (on ? " on" : ""), disabled: ok ? null : true, onclick: () => go(id) }, label);
-  ctx.screen(h("div", { class: "bj-p" }, ttl(),
+  ctx.screen(h("div", { class: "bj-p" }, ttl(), L(
     h("div", { class: "bj-sub" }, "Dealer shows", ...(m.dealer || []).map((c) => cardEl(c))),
     m.hands.length > 1 ? h("div", { class: "bj-sub" }, `Playing hand ${m.hi + 1} of ${m.hands.length}`) : null,
-    felt, clock(m.ms),
-    h("div", { class: "bj-grid" }, b("hit", "Hit", true, true), b("stand", "Stand"), b("double", "Double", m.can.double), b("split", "Split", m.can.split))));
+    felt), R(clock(m.ms),
+    h("div", { class: "bj-grid" }, b("hit", "Hit", true, true), b("stand", "Stand"), b("double", "Double", m.can.double), b("split", "Split", m.can.split)))));
 }
 
 function result(m, ctx) {
   if (m.net > 0) feel.good(); else feel.thunk();
-  ctx.screen(h("div", { class: "bj-p" }, ttl(),
+  ctx.screen(h("div", { class: "bj-p" }, ttl(), L(
     h("div", { class: "bj-sub" }, m.text || ""),
-    hands(m.hands || [], -1),
-    h("div", { class: "bj-big " + (m.net > 0 ? "win" : m.net < 0 ? "lose" : "") }, m.net > 0 ? `+${fmt(m.net)}` : m.net < 0 ? `−${fmt(-m.net)}` : "PUSH"),
-    h("p", { class: "bj-note" }, `Your chips ${fmt(m.chips)}`)));
+    hands(m.hands || [], -1)), R(
+    h("div", { class: "bj-big " + (m.net > 0 ? "win" : m.net < 0 ? "lose" : "") }, m.net > 0 ? `+${fmt(m.net)}` : m.net < 0 ? `−${fmt(-m.net)}` : "Push"),
+    h("p", { class: "bj-note" }, `Your chips ${fmt(m.chips)}`))));
 }
