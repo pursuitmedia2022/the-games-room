@@ -14,6 +14,7 @@ import { replay, say, useful, zeusNumber, LEVELS, sumsFor } from "../lib/sums.js
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
+import { chisel, chiselReady, roman } from "../lib/chisel.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 import { challenges } from "./gods-challenges.js";
 
@@ -53,7 +54,7 @@ export default async function play(root, game) {
   /* ---------- Mount Olympus ---------- */
   const bar = timerBar(), row = h("div", { class: "sg-row" }), low = h("div", { class: "sg-low", "aria-live": "polite" }), board = h("div", { class: "sg-in" }), spot = new Map();
   const slab = h("div", { class: "sg-board" }, godEl("zeus", "sg-zeus"), h("div", { class: "sg-slab" }, board)), mid = h("div", { class: "sg-mid" });
-  const stage = h("div", { class: `sg-stage ${remote ? "many" : "alone"}`, id: "sg", "data-n": N }, h("div", { class: "sg-sky" }), mid, row, slab, low);
+  const stage = h("div", { class: `sg-stage ${remote ? "many" : "alone"}`, id: "sg", "data-n": N }, h("div", { class: "sg-sky" }, h("div", { class: "sg-air" }, ["fall a", "fall b", "wisps", "mist m1", "mist m2", "mist m3", "bank b1", "bank b2"].map((c) => h("div", { class: `sg-${c}` }, h("b", {}, h("i")))))), h("div", { class: "sg-dusk" }), mid, row, slab, low);
   players.forEach((p) => {
     const god = godEl(p.god), n = h("b", { class: "sg-n" }), tag = h("span", { class: "sg-tag" }), col = h("div", { class: "sg-col" }, god, h("i", { class: "cap" }), h("i", { class: "shaft" }), h("i", { class: "foot" })), name = h("span", {}, p.name);
     const el = h("div", { class: "sg-p", "data-pid": String(p.id), style: { "--c": `var(${p.color})` } }, col, h("div", { class: "sg-seat" }, n), h("div", { class: "sg-name" }, name), tag);
@@ -139,12 +140,23 @@ export default async function play(root, game) {
   }
   /** The leaderboard between the rounds: everybody in order, and what the round was worth to them. */
   let before = new Map();
+  if (!solo) chiselReady();
+  if (!solo) for (const n of [`ranks-${N}`, ...players.map((p) => `${p.god}-stone`)]) new Image().src = `/brand/gods/${n}.webp`; // the leaderboard's pictures, ahead of time
   async function ranks(no) {
     if (solo) return;
     const list = players.slice().sort((a, b) => b.score - a.score), lead = list[0].score;
     ui.clearHud(); ui.hud("After round", `${no} of 3`); heights(); clearTags(); stage.classList.add("titling"); under(""); bar.set(0);
-    const row = (p, i) => { const by = p.score - (before.get(p.id) || 0); return h("div", { class: `sg-rank ${p.score === lead && lead ? "first" : ""}`, style: { "--c": `var(${p.color})`, "--i": N - i } }, h("b", { class: "no" }, placeOf(p)), godEl(p.god), h("span", { class: "nm" }, p.name), h("span", { class: `by ${by < 0 ? "down" : ""}` }, by > 0 ? `+${big(by)}` : by < 0 ? `−${big(-by)}` : ""), h("b", { class: "pts" }, big(p.score))); };
-    const card = h("div", { class: "sg-title ranks", "data-n": N }, h("div", { class: "sg-slab" }, h("div", { class: "sg-in" }, h("div", { class: "sg-cap" }, "Leaderboard"), h("div", { class: "sg-ranks" }, list.map(row)))));
+    // a marble temple front (tools/gods-maths/ranks.py), in its own units: 1600 wide, a roof of 310, 96 a row, steps of 92. Everything on it is chiselled in, the leader in gold leaf.
+    const k = Math.min(.72, 625 / (402 + 96 * N)), row = (p, i) => {
+      const by = p.score - (before.get(p.id) || 0), first = p.score === lead && lead > 0, tone = first ? "gold" : "stone", gain = by > 0 ? `+${big(by)}` : by < 0 ? `−${big(-by)}` : "";
+      const cut = chisel([
+        { text: roman(placeOf(p)), x: 62, size: 60, align: "center", max: 108, tone, numbers: true }, { text: p.name.toUpperCase(), x: 246, size: 69, max: 530, tone },
+        { text: gain, x: 974, size: 46, align: "right", tone: by < 0 ? "clay" : tone, numbers: true }, { text: big(p.score), x: 1226, size: 68, align: "right", max: 232, tone, numbers: true },
+      ], { w: 1248, h: 96, base: 73, res: k * 1.6 });
+      return h("div", { class: `sg-rank ${first ? "first" : ""}`, role: "img", "aria-label": `${nth(placeOf(p))}, ${p.name}, ${points(p.score)}`, style: { "--i": N - i } }, h("img", { src: `/brand/gods/${p.god}${first ? "" : "-stone"}.webp`, alt: "", draggable: "false" }), cut);
+    };
+    await chiselReady(); if (!life.alive) return;
+    const card = h("div", { class: "sg-title ranks", "data-n": N, style: { "--k": k, "--n": N } }, h("img", { class: "sg-temple", src: `/brand/gods/ranks-${N}.webp`, alt: "Leaderboard", draggable: "false" }), h("div", { class: "sg-ranks" }, list.map(row)));
     stage.append(card); sfx("title"); players.forEach((p) => tell(p, { step: "wait", big: `You’re ${nth(placeOf(p))}!`, text: `You have ${points(p.score)}${p.score < lead ? `, ${big(lead - p.score)} behind the leader` : ""}.` }));
     before = new Map(players.map((p) => [p.id, p.score])); await hold(7000, true); card.remove(); stage.classList.remove("titling");
   }
@@ -240,6 +252,7 @@ export default async function play(root, game) {
   news(solo ? `${points(top)}!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 2400 ? "Zeus is worried about his job." : top >= 1000 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${points(top)}. Zeus is already bored again.`));
   players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `You finished ${nth(placeOf(p))} with ${points(p.score)}.` }));
   await hold(5500, true); if (!life.alive) return;
+  stage.classList.add("still"); // nothing behind the film moves
   if (!solo || top >= 1000) { await playFilm(powerFilm(best, players), players); if (!life.alive) return; } // the winner takes Zeus's thunderbolt
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, { lines: [solo ? `You scored ${points(top)}.` : `${names(best.map((p) => p.name))} finished on top with ${points(top)}.`], onAgain: () => play(root, game) });
