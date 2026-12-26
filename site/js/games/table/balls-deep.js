@@ -16,16 +16,20 @@ import { partyStage, partyReady, AWAY } from "../../lib/bpparty.js";
 import { lookFelt } from "../../lib/looks.js";
 import { say, line } from "../../lib/bpcast.js";
 import { play as sound } from "../../lib/fx.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { PARENTS_FILM } from "../../lib/bdfilm.js";
 
 const ROUNDS = 10;
 const CUP_SIPS = { mild: 1, spicy: 2, wild: 3 };
 const WORST = 1e6;
+let filmShown = false; // the intro film plays before the first game each time the app is opened
 
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  themeSong("parentsaway", "actnormal"); // sung once on the start screen
+  const film = !filmShown;
+  if (film) PARENTS_FILM.load(); else themeSong("parentsaway", "actnormal"); // sung once on the start screen, unless the film is about to sing it
   const loading = partyReady(), opts = drinkLobby({ levels: true, key: "balls-deep" });
   await intro(ui.body, game, { extra: opts,
     rules: ["The parents are away and the good front room is yours. Two teams, six cups each. Play alone and you take on The House.",
@@ -33,7 +37,7 @@ export default async function play(root, game) {
       "Lose the challenge, take a sip. Win it, and you get a throw at their cups: flick the ball on your phone.",
       "Get sunk and you drink: 1 sip on Mild, 2 on Spicy, 3 on Wild. Every cup breaks something in the room, too. Clear their rack, or have the most cups when the parents get home after 10 rounds, to win."] });
   if (!life.alive) return;
-  musicStart("actnormal");
+  if (film) musicStop(); else musicStart("actnormal");
   let players = gamePlayers();
   if (!isParty(players)) {
     const local = await howMany(ui.body, { min: 1, max: 8, q: "How many are playing?" });
@@ -49,6 +53,11 @@ export default async function play(root, game) {
   const teamOf = (p) => (red.ps.includes(p) ? red : blue);
 
   /* ---------- The TV ---------- */
+  if (film) {
+    filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. The parents are away!");
+    await playFilm(PARENTS_FILM, players); if (!life.alive) return;
+    musicStart("actnormal");
+  }
   await loading;
   if (!life.alive) return;
   lookFelt("party");
