@@ -15,6 +15,8 @@ const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.me
 /** The cards are random, so the page asks window.rig(player, step) whether a guess was right, when a test sets it. */
 const rig = (p) => p.route("**/games/table/ride-the-bus.js*", async (route) => { const r = await route.fetch(), t = await r.text(); await route.fulfill({ response: r, body: t.replace("const ok = !!res.get(p.id) && st.ok(res.get(p.id), dealt);\n        if (ok) p.score", "const ok = window.rig ? window.rig(p, s, bus) : !!res.get(p.id) && st.ok(res.get(p.id), dealt);\n        if (ok) p.score") }); });
 const taken = new Set(), shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
+/** The intro film plays once the game has started. See that it does, then skip it. */
+const film = async (p, name, phone) => { const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, "no intro film"); if (name) await shot(p, name, 1200); if (phone) check(/tour bus is here/.test(await phone.locator("body").innerText()), "phones should say the film is on"); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }); };
 /** Anything over the edge, behind the luggage, on top of something else, or cut off. */
 const fits = async (p, who) => check(...await p.evaluate((who) => {
   const box = (s) => [...document.querySelectorAll(s)].filter((e) => getComputedStyle(e).visibility !== "hidden" && !(e.matches(".bs-card") && e.getAnimations().length)).map((e) => [e, e.getBoundingClientRect()]), bad = [], k = document.querySelector("#bs").getBoundingClientRect().width / 1600;
@@ -30,7 +32,7 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
 async function solo(win) {
   const w = win ? "solo-win" : "solo", ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, w); await rig(p);
   await p.addInitScript((win) => { window.rig = (q, s) => (win ? s !== 1 : s === 0); }, win);
-  await p.goto(`${base}/?nowelcome#/ride-the-bus`); await p.locator(".lobby-start").waitFor(); check(await p.evaluate(() => document.body.dataset.felt) === "lk-bus", "the lobby lost its usual look"); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/ride-the-bus`); await p.locator(".lobby-start").waitFor(); check(await p.evaluate(() => document.body.dataset.felt) === "lk-bus", "the lobby lost its usual look"); await p.locator(".lobby-start").click(); await film(p, `${w}-film`);
   for (let r = 0; r < 4; r++) for (let s = 0; s < 4; s++) {
     await p.locator(".bs-acts .tg-btn").first().waitFor(); if (!r) { await shot(p, `${w}-${s}`, s ? 350 : 2300); await fits(p, `${w} ${s}`); }
     if (s % 2) { await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter"); } else await p.locator(".bs-acts .tg-btn").last().click();
@@ -48,7 +50,7 @@ async function group(n, saved) {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 5); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/ride-the-bus`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".bs-rider").nth(n - 1).waitFor({ state: "attached" }); await tv.waitForTimeout(2300);
+  await tv.goto(`${base}/?nowelcome#/ride-the-bus`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".bs-rider").nth(n - 1).waitFor({ state: "attached" }); await tv.waitForTimeout(2300);
   const T = `tv${n}${saved ? "s" : ""}-`; await shot(tv, `${T}start`); await fits(tv, `TV of ${n}`);
   const end = Date.now() + 100_000; let told = 0, alone = false, gone = false;
   while (Date.now() < end && !await tv.locator(".result").count()) {
@@ -69,7 +71,7 @@ async function group(n, saved) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = Math.min(width, height) < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/ride-the-bus`); await p.locator(".lobby-start").click(); await p.locator(".bs-acts .tg-btn, .bt-foot .tg-btn").first().waitFor(); await p.waitForTimeout(2300);
+    await p.goto(`${base}/?nowelcome#/ride-the-bus`); await p.locator(".lobby-start").click(); await film(p); await p.locator(".bs-acts .tg-btn, .bt-foot .tg-btn").first().waitFor(); await p.waitForTimeout(2300);
     if (await p.locator("#bs").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: no cliff`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }
