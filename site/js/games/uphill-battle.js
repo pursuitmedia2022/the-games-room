@@ -21,6 +21,7 @@ import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
 
 const MS = 16_000, SOLO_MS = 30_000, LAST = 45, SOLO_LAST = 30, PICK_MS = 20_000, PRIZES = [500, 250, 100];
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
+const mid = (s) => s.replace(/^(A|An|The) (?=[a-z])/, (w) => w.toLowerCase()); // "It was a crocodile"
 const steps = (n) => `${n} step${n === 1 ? "" : "s"}`, list = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 
 let filmShown = false; // the intro film plays before the first game only
@@ -197,10 +198,10 @@ export default async function play(root, game) {
     if (slid) slid.step = Math.min(...players.filter((p) => p !== slid).map((p) => p.step)); // level with whoever is last by now
     for (const p of players) if (p !== winner) tell(p, said.get(p));
     if (good.length) sfx("climb"); if (slid) sfx("slide"); else if (slipped.length) sfx("slip");
-    const it = `It was ${q.a}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact"), mine = res.get(me.id);
+    const it = `It was ${mid(q.a)}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact"), mine = res.get(me.id);
     if (!winner) {
       if (slid) show("say", kick(it), big(`${slid.name} slides!`), line("Three wrong in a row, all the way down to last place."), fact);
-      else if (solo) mine.ok ? show("say", kick("Right!"), big("Up you go!"), line(it), fact) : show("say", kick(it), big(slipped.length ? "You slip!" : "You’re stuck!"), line(mine.value === null ? "You ran out of time." : `You said ${mine.value}${stop(mine.value)}`), fact);
+      else if (solo) mine.ok ? show("say", kick("Right!"), big("Up you go!"), line(it), fact) : show("say", kick(it), big(slipped.length ? "You slip!" : "You’re stuck!"), line(mine.value === null ? "You ran out of time." : `You said ${mid(mine.value)}${stop(mine.value)}`), fact);
       else show("say", kick(it), big(!bad.length ? "Everybody climbs!" : !good.length ? "Nobody got it!" : good.length === 1 ? `${good[0].name} climbs!` : `${good.length} climb!`), slipped.length ? line(`${list(slipped.map((p) => p.name))} ${slipped.length > 1 ? "slip" : "slips"} back a step.`) : null, fact);
     }
     await move(); if (!life.alive) return;
