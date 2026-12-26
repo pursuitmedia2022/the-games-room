@@ -1,4 +1,4 @@
-// Never Have I Ever's music: the start screen sings Come On Down once, then the hotel lift music loops there and under the game. Leaving stops it all.
+// Never Have I Ever's music: the start screen sings Come On Down once, then the hotel lift music loops there and under the game, with the intro film in between. Leaving stops it all.
 // Usage: serve the site, then: node tests/liftmusic.mjs http://127.0.0.1:8787
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -16,6 +16,8 @@ await is(/^30\.7$/, "the start screen should sing the theme song once");
 await p.evaluate(() => window.heard.findLast((x) => Math.abs(x.len - 30.7) < .1).node.onended()); // as if it had been sung to the end
 await is(/^26\.7 loop$/, "after the song, the start screen should have the background tune");
 await p.locator(".lobby-start").click(); await p.locator(".lobby-start").waitFor({ state: "detached", timeout: 15000 });
+const alone = p.getByRole("button", { name: "1", exact: true }); await alone.click({ timeout: 15000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ timeout: 15000 });
+await is(/^60\.2$/, "the intro film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();
 await is(/^26\.7 loop$/, "the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
 await b.close();

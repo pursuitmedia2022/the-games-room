@@ -49,3 +49,6 @@ body.phone.on-felt[data-felt="lk-never"][data-felt] { background: linear-gradien
 .ldp-car.down { transform: translateY(60px) !important; } .ldp-car.up { transform: translateY(-26px) !important; }
 .ldp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .ldp-b { display: grid; justify-items: center; gap: 8px; border: 3px solid #d9a441; border-radius: 16px; padding: 14px 6px; background: linear-gradient(#fff8e6, #ecd6a4); color: #3a2412; font: 800 1.2rem/1.1 "Open Sans", sans-serif; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,.45); } .ldp-b.hot { background: linear-gradient(#a3200f, #5a0c0a); color: #ffe9c9; } .ldp-b:active { transform: translateY(2px); }
 .ldp-b svg { width: 40px; height: 30px; fill: #b57a1c; } .ldp-b.hot svg { fill: #ffc04d; } .ldp.done .ldp-b:not(.chosen) { opacity: .4; }
+
+/* The intro film, "Heaven Is So Boring" (lib/ldfilm.js): the lift shaft round it on screens of another shape */
+.film.lift { background: linear-gradient(#5a3a22, #3a120c 55%, #6a160c); }

@@ -14,7 +14,7 @@ import { play as sound } from "../../lib/fx.js";
 import { levelOf } from "../../data/drinking.js";
 import { LIKELY, printed } from "../../data/disgrace.js";
 import { playFilm } from "../../lib/film.js";
-import { NEWS_FILM } from "../../lib/ddfilm.js";
+import { NEWS_FILM, bossFilm } from "../../lib/ddfilm.js";
 
 const ROUNDS = 12, SEEN = "disgrace:seen";
 const ASK = ["I need a name, and I need it now!", "Who’s it going to be, people?", "The presses are getting cold!", "Give me a face for the front page!", "Somebody in this room did it.", "I smell a story. Or it’s the ink."];
@@ -212,5 +212,7 @@ export default async function play(root, game) {
   }
   T.stop();
   if (!life.alive) return;
+  const top = Math.max(...players.map((p) => p.score));
+  if (top) { if (party) phoneWait("Eyes on the TV! The paper has a new boss."); await playFilm(bossFilm(players.filter((p) => p.score === top)), players); if (!life.alive) return; } // whoever read the room best gets the editor's chair
   finish(ui.body, game, players, { lines: [party ? "10 points every time you voted with the room." : "10 points every time you made the front page.", SAFE], onAgain: () => play(root, game) });
 }
