@@ -157,10 +157,10 @@ def board_games():
 def card_games(): return casino_games(word="CARD", title="Card Games", size=126)  # the Casino logo, new word
 
 @hub
-def trivia_games():  # Kevin 2026-12-26: two overlapping chat boxes with confetti ("Tilted Party")
+def trivia_games():  # Kevin 2026-12-26: two overlapping chat boxes with confetti raining down ("Confetti Rain")
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "trivia-logo"))
-    import overlap  # needs FONT_DIR with baloo-2 (woff2)
-    return overlap.V["tilted"]
+    import action  # needs FONT_DIR with baloo-2 (woff2)
+    return action.rain()
 
 # 3. Drinking Games: neon tube capitals in the Picture This style (amber and teal), cocktail glass beside the S.
 @hub
