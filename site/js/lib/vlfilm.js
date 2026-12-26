@@ -13,9 +13,9 @@ const FILES = ["asleep", "awake", "canoe", "coconut", "film/sea", "film/seamad",
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`60px ${FONT}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const PARTY_FILM = { label: "Seven’s Up intro film", song: "beachparty", length: LEN, video: DIR + "film/intro.mp4", busy: 25.1, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+export const PARTY_FILM = { look: "beach", label: "Seven’s Up intro film", song: "beachparty", length: LEN, video: DIR + "film/intro.mp4", busy: 25.1, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
 /** winners are players. */
-export const blastOffFilm = (winners) => ({ label: "The winner's film", song: "volcanoexpress", length: WINLEN, video: DIR + "film/win.mp4", busy: 23, load,
+export const blastOffFilm = (winners) => ({ look: "beach", label: "The winner's film", song: "volcanoexpress", length: WINLEN, video: DIR + "film/win.mp4", busy: 23, load,
   make: async (ctx, players) => win(ctx, await castOf(players), winners.map((p) => players.indexOf(p)), winners.length > 1 ? "WINNERS!" : winners[0].name === "You" || !winners[0].name ? "YOU WIN!" : `${winners[0].name.toUpperCase()} WINS!`) });
 
 const { sin, cos, abs, PI, floor, min, max, exp } = Math;
