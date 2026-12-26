@@ -31,6 +31,8 @@ const FLOW_COOKIE = "gr_go"; // short-lived Google round trip (state, PKCE verif
 const NEW_COOKIE = "gr_gn"; // a first-time Google sign-in waiting for its username
 const SIGNUPS_PER_HOUR = 5;
 const TV_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
+// Public values (safe in code). Kept here, not in wrangler.toml [vars], so they can't clash with a dashboard secret.
+const PUBLIC = { GOOGLE_CLIENT_ID: "1075323367921-302jnr9ugvt63np4sap991g00c466c4i.apps.googleusercontent.com", TURNSTILE_SITE_KEY: "0x4AAAAAAHB-_hARTBArp2HB" };
 
 const emailOk = (e) => /^[^\s@<>()",;:]{1,64}@[^\s@<>()",;:]{1,190}\.[a-z]{2,24}$/i.test(e) && e.length <= 254;
 const normEmail = (e) => String(e || "").trim().toLowerCase();
@@ -284,7 +286,9 @@ async function tvlink(req, env, H, p) {
 }
 
 /** Returns a Response for the routes above, or null. */
-export async function accountRoutes(req, env, url, H) {
+export async function accountRoutes(req, env0, url, H) {
+  const env = Object.create(env0); // env with the public defaults filled in
+  for (const k in PUBLIC) if (!env0[k] && !env0.GOOGLE_TOKEN_URL) env[k] = PUBLIC[k];
   const p = url.pathname;
   if (p === "/api/auth/config") return H.json({ ok: true, signup: true, google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), turnstile: env.TURNSTILE_SITE_KEY || null, tvlink: !!env.TVLINKS });
   if (p === "/api/signup/check") {
