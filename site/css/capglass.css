@@ -30,9 +30,6 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .cap-pl > .pchip.ty { width: 62px; height: 76px; margin: -8px 0 0 6px; }
 .cap-pl.cap-on { border-color: #ffdf95; }
 /* 6 to 8 players: a shorter pile, every name still readable */
-.cap-wrap:not(.cap-stack) .cap-worth:has(> :nth-child(6)) { --ch: 200px; --pk: 40px; --step: 4px; --cs: 37px; }
-.cap-wrap.cap-land:not(.cap-stack) .cap-worth:has(> :nth-child(6)) { --ch: 108px; --pk: 22px; --step: 2px; --cs: 22px; }
-.cap-wrap:not(.cap-stack) .cap-worth:has(> :nth-child(6)) .cap-card.peek { --tilt: 0deg !important; }
 .cap-evp { border-radius: calc(18 * var(--s)); background: rgba(10,10,13,.72); }
 .cap-evp > .pchip.ty { width: calc(50 * var(--s)); height: calc(60 * var(--s)); }
 

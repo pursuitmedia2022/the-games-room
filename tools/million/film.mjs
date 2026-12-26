@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, wh
 const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nowelcome#/last-million"); await p.waitForSelector(".lobby-start");
 const len = await p.evaluate(async ([which, amount]) => {
   const F = await import("/js/lib/lmfilm.js"), { castOf } = await import("/js/lib/film.js"), film = which === "intro" ? F.GOLDIE_FILM : F.winFilm([], 0); if (!await film.load()) throw new Error("pictures missing");
-  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), cast = await castOf([]), draw = which === "intro" ? F.intro(g, cast) : F.win(g, cast, +which.slice(3) || 1, amount, false);
+  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), cast = await castOf([], ["shock", "flat", "sly"]), draw = which === "intro" ? F.intro(g, cast) : F.win(g, cast, +which.slice(3) || 1, amount, false);
   window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return film.length;
 }, [which, +amount]);
 const jobs = (times !== "all" ? times.split(",").map((t) => [+t, `t${(+t).toFixed(2).padStart(5, "0")}`]) : Array.from({ length: Math.round(len * FPS) }, (_, i) => [i / FPS, String(i).padStart(4, "0")])).filter((_, i) => i % n === a);

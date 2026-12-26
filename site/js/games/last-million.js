@@ -42,7 +42,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
   if (film) {
-    filmShown = true; if (party.room) phoneWait("Eyes on the TV. Great Aunt Goldie has some news!");
+    filmShown = true; if (party.room) phoneWait("Eyes on the TV. The family is very upset!");
     await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
   } else warm(GOLDIE_FILM);
   musicStart("lastmillion");

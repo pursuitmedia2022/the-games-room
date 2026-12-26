@@ -1,21 +1,19 @@
-// The Last Million's two films (Kevin 2026-12-25: "Make a fun video for last million... and a funny video for the win").
-// GOLDIE_FILM, before the first game: rich Great Aunt Goldie "has left us. For Barbados." She spent nearly all of it, there is one million left,
-// and the family is told to fight over it. winFilm(best, top), when somebody walks out with money: the winner goes shopping, and Goldie finds them.
-// They star the chips of whoever is playing. lib/film.js plays them. The voices, the effects and the song are one soundtrack each (tools/sounds/lastmillion.py).
-// TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/million/film.mjs).
+// The Last Million's two films. GOLDIE_FILM, before the first game: 11 seconds and nobody talks (Kevin 2026-12-27: "For the rest you decide on what the premise should be"). The family is in
+// floods of tears for Great Aunt Goldie. The case opens on one last bag of money, the tears stop, and the fight starts. winFilm(best, top), when somebody walks out with money: the winner goes
+// shopping, and Goldie finds them. They star the chips of whoever is playing. lib/film.js plays them; the sound is tools/sounds/shortintros.py dearauntgoldie and tools/sounds/lastmillion.py (the winner's).
+// TO CHANGE A FILM: edit the scenes, then film the TVs' copy again (tools/million/film.mjs).
 import { castOf } from "./film.js";
 import { money } from "./vault.js";
 
-const W = 1600, H = 900, S = 24.7, V = 1.2; // S, V: when the song starts in the intro and in the win film. The scenes after it land on the word being sung.
-const SPENT = 8.4, MILLION = 16, CALL = 20.3;
+const W = 1600, H = 900, S = 4.5, FROM = 16.42, V = 1.2; // S: when the song comes in, from FROM seconds into it. V: when it starts in the win film
 const FACE = '"Big Shoulders Display"', DIR = "/brand/last-million/", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.split("/").pop().split(".")[0]] = i; done(true); }; i.onerror = () => done(false); i.src = n[0] === "/" ? n : `${DIR}${n}.webp`; });
-const FILES = [...["room", "beach", "goldie", "solicitor", "yacht", "castle", "stable", "limo", "bath", "bouncy"].map((n) => `film/${n}`), "vault", "tank0", "tank12", "note0", "note1", "note2", "note5", "/brand/games/last-million.svg"];
+const FILES = [...["room", "beach", "goldie", "solicitor", "castle", "stable", "limo", "bath", "bouncy"].map((n) => `film/${n}`), "vault", "tank0", "tank12", "note0", "note1", "note2", "note5", "/brand/games/last-million.svg"];
 /** Fetch everything both films need, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`900 60px ${FACE}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const GOLDIE_FILM = { label: "The Last Million intro film", song: "goldiesgone", length: S + 22.9, video: DIR + "film/intro.mp4", busy: S + 15, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+export const GOLDIE_FILM = { label: "The Last Million intro film", song: "dearauntgoldie", length: S + 7, video: DIR + "film/intro.mp4", busy: S + 1, load, make: async (ctx, players) => intro(ctx, await castOf(players, ["shock", "flat", "sly"])) };
 /** The winner's film. best = the players who won, top = how much each walked out with, all = everybody. */
 export const winFilm = (best, top) => ({ label: "The winner's film", song: "goldieslunch", length: V + 29.6, video: DIR + "film/win.mp4", busy: V + 6.6, load,
   make: async (ctx, players) => win(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), Math.min(8, best.length), top, players.length < 2) });
@@ -38,7 +36,7 @@ function kit(X, stars) {
   const shake = (t, much = 16) => { if (t >= 0 && t < 0.45) { const k = much * (1 - t / 0.45); X.translate(sin(t * 95) * k, cos(t * 80) * k); } };
   const shadow = (x, y, w, a = 0.35) => { X.fillStyle = `rgba(10,12,10,${a})`; X.beginPath(); X.ellipse(x, y, w, w * 0.13, 0, 0, 7); X.fill(); };
   /** One of the players. x, y = the middle of the chip, d = how wide it is. */
-  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
+  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i][o?.mood] || stars[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
   /** A picture by its middle, w wide. foot: x, y is the middle of its bottom edge instead. */
   const put = (n, x, y, w, o = {}) => { const p = PICS[n], h = w * p.height / p.width; at(x, y, () => X.drawImage(p, -w / 2, o.foot ? -h : -h / 2, w, h), o); };
   const wall = (n) => X.drawImage(PICS[n], 0, 0, W, H);
@@ -75,112 +73,42 @@ function kit(X, stars) {
   return { X, at, camera, shake, shadow, chip, put, wall, vault, note, rain, burst, heap, rays, glow, letters, fits, say, flat, tears, placard, sack, reel };
 }
 
-/* ---------- before the game: Goldie's gone ---------- */
+/* ---------- before the game: dear Aunt Goldie ---------- */
 export function intro(X, stars) {
-  const k = kit(X, stars), { at, camera, shake, shadow, chip, put, wall, vault, rain, burst, heap, rays, glow, say, flat, tears, sack } = k;
-  const all = [...stars.keys()], loser = 3 % stars.length, runner = 5 % stars.length;
+  const k = kit(X, stars), { at, camera, shake, shadow, chip, put, wall, note, rain, burst, rays, glow, tears, sack } = k, all = [...stars.keys()], rowX = (n) => 156 + n * 184;
+  const CREAK = 1.75, STOP = 2.5, LOGO = S + 3.33, CASE = [560, 470], song = (T) => T - S + FROM;
   const grey = (() => { const p = PICS.goldie, [c, g] = sheet(p.width, p.height); g.filter = "grayscale(1) sepia(.25) brightness(.92)"; g.drawImage(p, 0, 0); return c; })();
-  const rowX = (i) => 156 + i * 184;
-
-  /** The portrait over the desk: in mourning, then in the sun. */
+  /** The portrait over the desk: in mourning, and then on the beach, where she really is. */
   function portrait(sunny) {
-    X.save(); X.beginPath(); X.rect(668, 74, 266, 292); X.clip();
-    if (sunny < 1) { X.fillStyle = "#3a3f38"; X.fillRect(660, 60, 290, 320); glow(800, 200, 220, "190,190,175", 0.6); X.drawImage(grey, 676, 128, 250, 250 * grey.height / grey.width); }
-    if (sunny > 0) { X.beginPath(); X.rect(668, 74, 266, 292 * sunny); X.clip(); X.drawImage(PICS.beach, 300, 60, 560, 660, 660, 60, 290, 320); put("goldie", 800, 236, 262); }
-    X.restore();
+    X.save(); X.beginPath(); X.rect(668, 74, 266, 292); X.clip(); X.fillStyle = "#3a3f38"; X.fillRect(660, 60, 290, 320); glow(800, 200, 220, "190,190,175", 0.6); X.drawImage(grey, 676, 128, 250, 250 * grey.height / grey.width);
+    if (sunny > 0) { X.beginPath(); X.rect(668, 74, 266, 292 * sunny); X.clip(); X.drawImage(PICS.beach, 300, 60, 560, 660, 660, 60, 290, 320); put("goldie", 800, 236, 262); } X.restore();
   }
-  function room(T, { sunny = 0, x = 1120, y = 372, w = 236, hop = 0 } = {}) {
-    wall("room"); portrait(sunny); put("solicitor", x, y - hop, w, { turn: sin(T * 2.2) * 0.02 });
-    X.drawImage(PICS.room, 270 * 0.8, 464 * 0.8, 1070 * 0.8, 230 * 0.8, 270, 464, 1070, 230); // the desk again, in front of the solicitor
+  const desk = () => X.drawImage(PICS.room, 216, 371, 856, 184, 270, 464, 1070, 230); // again, in front of the solicitor
+  /** The solicitor's case. open: 0 shut, 1 wide open. */
+  function box(open, T, full = true) {
+    const [x, y] = CASE, w = 250, h = 92; shadow(x, y + 4, 140, 0.4); const lid = lerp(26, -118, open); if (open > 0) { X.save(); X.globalCompositeOperation = "screen"; glow(x, y - 90, Math.max(1, 330 * open + sin(T * 6) * 14 * open), "255,220,120", 0.9 * open); X.restore(); }
+    X.fillStyle = "#5a2f14"; X.beginPath(); X.roundRect(x - w / 2, y - h + Math.min(0, lid), w, abs(lid) + 14, 10); X.fill(); if (open > 0.2) { X.fillStyle = "#b03a4a"; X.beginPath(); X.roundRect(x - w / 2 + 14, y - h + lid + 12, w - 28, Math.max(1, abs(lid) - 14), 6); X.fill(); }
+    if (full && open > 0) sack(x, y - h + 60, 170 * spring(open), sin(T * 3) * 0.03); const g = X.createLinearGradient(0, y - h, 0, y); g.addColorStop(0, "#8f5226"); g.addColorStop(1, "#5c3013"); X.fillStyle = g; X.beginPath(); X.roundRect(x - w / 2, y - h + 14, w, h - 14, 12); X.fill(); X.fillStyle = "#e0b54a"; for (const s of [-1, 1]) { X.beginPath(); X.roundRect(x + s * 74 - 13, y - h + 8, 26, 30, 4); X.fill(); }
   }
-  function reading(T) { // 0 to 8.4
-    const sob = clamp((T - 4.55) / 0.2), dry = T > 6.6, lean = ease((T - 6.7) / 0.5); shake(T - 6.88, 9);
-    camera(800, lerp(470, 450, ease(T / 4)), lerp(1.12, 1, ease(T / 4.4)) + (dry ? lean * 0.04 : 0)); const talk = (T > 0.5 && T < 4.9 && !(T > 1.95 && T < 2.4) && !(T > 3.7 && T < 4.2)) || (T > 6.55 && T < 7.5);
-    room(T, { sunny: easeOut((T - 6.85) / 0.22), hop: talk ? abs(sin(T * 9)) * 9 : 0 });
-    all.forEach((i, n) => { const sad = dry ? 0 : lerp(0.35, 1, sob), x = rowX(n) + (sad ? sin(T * (9 + n % 3) + n) * 5 * sad : 0), y = 770 - (sad ? abs(sin(T * (6.5 + n % 3 * 0.6) + n)) * 20 * sad : 0), d = 158;
-      X.fillStyle = `rgba(143,216,255,${0.5 * clamp((T - 4.6) / 1.6)})`; X.beginPath(); X.ellipse(rowX(n), 858, 82 * clamp((T - 4.6) / 1.4), 12 * clamp((T - 4.6) / 1.4), 0, 0, 7); X.fill(); shadow(rowX(n), 852, 62);
-      chip(i, x, y, d, { turn: dry ? (n < 4 ? 0.09 : -0.09) * lean : sin(T * 5 + n) * 0.07 * sad, sy: dry && T < 6.75 ? 1.07 : 1 }); if (!dry) tears(x, y, d, T, T > 0.8 ? sad : 0, n); });
-    say("Waaaah!", 800, 600, 110, T, 4.72, 6.5, { turn: sin(T * 40) * 0.015 }); say("For Barbados.", 800, 594, 92, T, 6.55, 7.62, { fill: "#ffd76a" }); say("BARBADOS?!", 800, 594, 140, T, 7.64, SPENT);
+  function reading(T) { // sob, sob, sob. Creak
+    const open = ease((T - CREAK) / 0.55), dry = clamp((T - STOP) / 0.14), greed = T > 3.55, near = ease((T - CREAK) / 0.7) * (1 - ease((T - 3.45) / 0.3)); camera(lerp(800, 690, near), lerp(490, 505, near), lerp(1.04, 1.15, near)); wall("room"); portrait(0); put("solicitor", 1120, 372, 236, { turn: sin(T * 2.2) * 0.02 }); desk(); box(open, T);
+    all.forEach((i, n) => { const sad = 1 - dry, x = rowX(n) + sin(T * (9 + n % 3) + n) * 5 * sad, y = 770 - abs(sin(T * (6.5 + n % 3 * 0.6) + n)) * 22 * sad, d = 164, to = clamp((CASE[0] - rowX(n)) / 700, -1, 1); X.fillStyle = `rgba(143,216,255,${0.5 * clamp(T / 1.2)})`; X.beginPath(); X.ellipse(rowX(n), 862, 84 * clamp(0.3 + T / 1.6), 12 * clamp(0.3 + T / 1.6), 0, 0, 7); X.fill(); shadow(rowX(n), 854, 62);
+      chip(i, x, y, d, { mood: greed ? "sly" : "shock", turn: greed ? (n % 2 ? -1 : 1) * 0.17 * ease((T - 3.55) / 0.15) * (T > 4.0 ? -1 : 1) : dry ? to * 0.2 : sin(T * 5 + n) * 0.08, sy: T > STOP && T < STOP + 0.2 ? 1.08 : 1 }); tears(x, y, d, T, sad, n); });
   }
-  const SHOTS = [["THE YACHT", 11.0, 300, -0.07, 61e6], ["THE CASTLE", 12.14, 800, 0.04, 23e6], ["THE HORSE’S CASTLE", 13.9, 1300, -0.03, 1e6]];
-  const photo = SHOTS.map(([words], n) => { // Goldie's holiday snaps
-    const [c, g] = sheet(920, 940); g.scale(2, 2); g.fillStyle = "#fffdf6"; g.fillRect(0, 0, 460, 470); g.save(); g.beginPath(); g.rect(22, 22, 416, 352); g.clip();
-    const pic = (n, x, y, w) => { const p = PICS[n]; g.drawImage(p, x, y, w, w * p.height / p.width); };
-    if (n === 0) { g.drawImage(PICS.beach, 330, 130, 400, 320, 22, 22, 416, 352); pic("yacht", 40, 140, 380); pic("goldie", 24, 236, 190); }
-    else { const s = g.createLinearGradient(0, 22, 0, 374); s.addColorStop(0, "#58a9ea"); s.addColorStop(0.7, "#cdebfb"); g.fillStyle = s; g.fillRect(22, 22, 416, 352); g.fillStyle = "#6fb653"; g.beginPath(); g.ellipse(230, 400, 380, 110, 0, 0, 7); g.fill(); g.fillStyle = "#5aa343"; g.beginPath(); g.ellipse(380, 420, 300, 100, 0, 0, 7); g.fill(); if (n === 1) { pic("castle", 128, 34, 280); pic("goldie", 26, 232, 194); } else { pic("castle", 40, 170, 110); pic("stable", 168, 32, 212); pic("goldie", 26, 246, 176); } }
-    g.restore(); g.font = `900 46px ${FACE}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#23302c"; g.fillText(words, 230, 424); return c;
-  });
-  function spent(T, t) { // 8.4 to 16
-    X.save(); camera(800, 450, 1.25 + t * 0.01); X.drawImage(PICS.room, 0, 0, W, H); X.restore(); X.fillStyle = "rgba(10,26,22,.62)"; X.fillRect(0, 0, W, H);
-    const hit = SHOTS.findLast((s) => T >= s[1]), last = hit ? T - hit[1] : -1; shake(last - 0.1, 12);
-    let n = 90e6; for (const s of SHOTS) n = lerp(n, s[4], ease((T - s[1] - 0.1) / 0.75)); n = Math.round(n / 1e5) * 1e5;
-    say("GOLDIE’S FORTUNE", 800, 84, 58, T, SPENT + 0.15, 1e9, { fill: "#ffd76a" }); say(money(n), 800, 172, 120 + (last > 0 && last < 0.8 ? sin(last * 60) * 4 : 0), T, SPENT + 0.35);
-    put("solicitor", 800, lerp(1100, 610, spring(t / 0.4)) + ease((T - 11.0) / 0.35) * 520 - (T > SPENT + 0.2 && T < 10.6 ? abs(sin(T * 9)) * 12 : 0), 360, { turn: sin(T * 2) * 0.03 });
-    SHOTS.forEach(([, from, x, turn], i) => { const v = T - from + 0.12; if (v < 0) return; const z = lerp(2.3, 1, easeIn(v / 0.14)); at(x, 560, () => { X.globalAlpha = clamp(v / 0.08); X.fillStyle = "rgba(0,0,0,.35)"; X.fillRect(-222, -221, 460, 470); X.drawImage(photo[i], -230, -235, 460, 470); }, { turn: turn + exp(-v * 6) * sin(v * 30) * 0.05, sx: z, sy: z }); });
+  const puffs = (T, x, y, rx, ry, n, seed, r) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + T * 2, u = Math.sqrt((i + 0.5) / n), px = x + cos(a) * rx * u, py = y + sin(a) * ry * u, s = r * (0.8 + 0.25 * sin(T * 11 + i * 1.7)); const g = X.createRadialGradient(px - s * 0.3, py - s * 0.4, 0, px, py, s); g.addColorStop(0, "#fffaf0"); g.addColorStop(0.7, "#ecd9bd"); g.addColorStop(1, "rgba(214,188,150,.9)"); X.fillStyle = g; X.beginPath(); X.arc(px, py, s, 0, 7); X.fill(); } };
+  function fight(T) { // "'Cause it's the last million, baby"
+    const t = T - S, b = song(T), wide = ease(t / 0.5); camera(800, lerp(500, 475, wide), lerp(1.2, 1.02, wide)); shake(t % 0.4, 9); wall("room"); portrait(easeOut((t - 0.35) / 0.3)); const spun = t - 0.3; put("solicitor", lerp(1120, 1330, ease(spun / 0.6)), 372 - (spun > 0 ? abs(sin(spun * 7)) * 60 : 0), 220, { turn: spun > 0 ? spun * 12 : 0 }); desk(); box(1, T, t < 0.18);
+    const cx = 800, cy = 660, grow = spring(t / 0.35); shadow(cx, 850, 520 * grow, 0.4); all.forEach((i, n) => { const a = n * 0.785 + t * 3, r = 1 + 0.14 * sin(T * 17 + n * 2), to = [cx + cos(a) * 470 * r, cy + sin(a) * 175 * r]; chip(i, lerp(rowX(n), to[0], clamp(t / 0.3)), lerp(770, to[1], clamp(t / 0.3)) - sin(clamp(t / 0.3) * PI) * 160, 168, { mood: n % 2 ? "shock" : "sly", turn: T * (n % 2 ? 8 : -7) + n }); });
+    puffs(T, cx, cy, 400 * grow, 150 * grow, 26, 0, 96 * grow); for (let i = 0; i < 3; i++) { const c = Math.floor(T * 4 + i * 0.33) + i * 11, u = (T * 4 + i * 0.33) % 1, a = noise(c + 3) * 6.283; chip(Math.floor(noise(c) * 8), cx + cos(a) * 290, cy + sin(a) * 100, 210 * sin(u * PI), { mood: noise(c + 9) > 0.5 ? "shock" : "flat", turn: (noise(c + 5) - 0.5) * 2.4 }); }
+    puffs(-T, cx, cy + 40, 330 * grow, 100 * grow, 9, 5, 84 * grow); sack(cx + sin(b * PI * 2) * 210, cy - 130 - abs(sin(b * PI * 2)) * 190 * grow, 190, sin(T * 9) * 0.4); for (let i = 0; i < 12; i++) { const u = (t * 1.3 + noise(i)) % 1, a = -PI * noise(i + 20); note(i, cx + cos(a) * u * 900, cy + sin(a) * u * 620 + u * u * 260, 100, T * 7 + i); }
   }
-  function oneLeft(T, t) { // 16 to 20.3
-    const near = ease((T - 16.2) / 1.2), gasp = T - 19.75; camera(800, lerp(450, 420, near), lerp(1, 1.12, near)); room(T, { sunny: 1, x: 1110, hop: (T > 16.2 && T < 17.1) || (T > 17.5 && T < 18.8) || (T > 19.2 && T < 19.7) ? abs(sin(T * 8)) * 9 : 0 });
-    all.forEach((i, n) => { const x = lerp(rowX(n), 800 + (n - 3.5) * 172, near), up = T > 17.5 && T < 18.9 ? 18 + sin(T * 30 + n) * 2 : 0, s = n % 2 ? -1 : 1, look = ease(gasp / 0.18); shadow(x, 826, 60); chip(i, x + look * s * -8, 750 - up - (gasp > 0 ? exp(-gasp * 7) * 60 : 0), 154, { turn: gasp > 0 ? s * 0.24 * look : (n < 4 ? 0.08 : -0.08) * near, sy: up ? 1.05 : 1 }); });
-    say("ONE MILLION", 800, 530, 132, T, 17.5, 19.12, { fill: "#ffd76a" }); say("LEFT.", 800, 530, 132, T, 19.18, 20.0);
-  }
-  function call(T, t) { // 20.3 to the song: Goldie rings from the beach
-    const talk = (T > 20.6 && T < 22.2) || (T > 22.85 && T < 24.5), fuzz = noise(Math.floor(T * 9)) > 0.86; at(fuzz ? 14 : 0, 0, () => { X.save(); camera(760, 450, 1.08); wall("beach"); put("goldie", 760, 500 + (1 - spring(t / 0.35)) * 600 - (talk ? abs(sin(T * 10)) * 22 : 0), 660, { turn: sin(T * 5) * 0.05 }); X.restore(); });
-    if (fuzz) { X.fillStyle = "rgba(255,255,255,.16)"; for (let i = 0; i < 6; i++) X.fillRect(0, noise(i + Math.floor(T * 9)) * 900, W, 9); }
-    X.fillStyle = "rgba(6,30,26,.72)"; X.beginPath(); X.roundRect(56, 46, 440, 84, 42); X.fill(); X.fillStyle = sin(T * 8) > 0 ? "#ff4a4a" : "#8a2a2a"; X.beginPath(); X.arc(104, 88, 14, 0, 7); X.fill(); k.letters(X, 46); X.fillStyle = "#fff"; X.fillText("AUNT GOLDIE, LIVE", 300, 92);
-    const px = 1196, py = 60; at(px, py, () => { X.save(); X.beginPath(); X.roundRect(0, 0, 344, 216, 22); X.clip(); X.drawImage(PICS.room, 300, 380, 660, 414, 0, 0, 344, 216); all.slice(0, 3).forEach((i, n) => chip(i, 66 + n * 106, 142 - (talk ? 0 : abs(sin(T * 9 + n)) * 10), 98, { turn: sin(T * 3 + n) * 0.06 })); X.restore(); X.strokeStyle = "#fff"; X.lineWidth = 7; X.beginPath(); X.roundRect(0, 0, 344, 216, 22); X.stroke(); });
-    say("Fight over it, darlings!", 800, 800, 92, T, 20.6, 22.7); say("The clever one gets the lot!", 800, 800, 92, T, 22.85, S, { fill: "#ffd76a" });
-  }
-  /* ---------- the song: s = seconds into it ---------- */
-  function stampede(T, s) { // the brass band strikes up: out of the door, over the solicitor
-    camera(800, 470, 1.05); shake((s * 2.2) % 0.45, 7); wall("room"); portrait(1); X.drawImage(PICS.room, 216, 371, 856, 184, 270, 464, 1070, 230); const spun = s - 0.55;
-    put("solicitor", 800, 640 - (spun > 0 ? abs(sin(spun * 7)) * 50 : 0), 210, { turn: spun > 0 ? spun * 14 * exp(-spun * 0.3) : 0 }); all.forEach((i, n) => { const x = -160 - n * 215 + s * 1750 - (n % 3) * 30, y = 742 + (n % 2) * 54; if (x > 1900) return; X.fillStyle = "rgba(235,215,190,.5)"; for (let j = 1; j < 5; j++) { X.beginPath(); X.arc(x - 60 - j * 42, y + 66 - noise(n * 5 + j) * 26, 26 - j * 4, 0, 7); X.fill(); } shadow(x, y + 86, 60); chip(i, x, y - abs(sin(s * 15 + n)) * 46, 160, { turn: s * 9 + n }); });
-    say("MINE!", 420, 300, 120, T, S + 0.35, S + 1.15, { turn: -0.08 }); say("NO, MINE!", 1140, 330, 120, T, S + 0.95, S + 1.95, { turn: 0.07, fill: "#ffd76a" });
-  }
-  function lastMillion(T, s) { // "One last million! (One last million!)"
-    const t = s - 2.02, crowd = s > 3.84, beat = abs(sin(s * PI * 2)); camera(lerp(1210, 830, ease((t - 0.1) / 1.1)), lerp(470, 470, 1), lerp(1.55, 1, ease((t - 0.1) / 1.1))); vault(); X.save(); X.globalCompositeOperation = "screen"; glow(1250, 480, 520, "255,214,110", 0.35 + beat * 0.15); X.restore();
-    all.forEach((i, n) => { const x = 105 + n * 114, y = 742 + (n % 2) * 40, u = clamp((t - 0.3 - n * 0.07) / 0.5); shadow(x, y + 74, 50); chip(i, lerp(x - 1000, x, easeOut(u)), y - (crowd ? beat * 74 : beat * 22), 128, { turn: u < 1 ? (u - 1) * 7 : 0.1 + sin(s * 6 + n) * 0.07 }); });
-    flat("ONE LAST MILLION!", 800, 112, 142, T, S + 2.06, S + 3.8); flat("ONE LAST MILLION!", 800, 118, 168, T, S + 3.84, S + 5.9, { fill: "#ffd76a", turn: sin(s * 12) * 0.012 });
-  }
-  function noses(T, s) { // "Sitting in the vault!"  from inside the tank, looking out
-    const t = s - 5.95; X.save(); X.filter = "none"; at(800, 450, () => X.drawImage(PICS.vault, 0, 200, 900, 506, -900, -506, 1800, 1012)); X.restore(); X.fillStyle = "rgba(16,50,46,.45)"; X.fillRect(0, 0, W, H);
-    all.forEach((i, n) => { const back = n % 2, x = 170 + n * 180, y = back ? 300 : 470, press = spring((t - n * 0.07) / 0.3), d = lerp(120, 285, press); X.fillStyle = `rgba(235,250,248,${0.13 * press})`; X.beginPath(); X.ellipse(x + sin(T + n) * 4, y + 10, d * 0.68 + sin(T * 5 + n) * 10, d * 0.62, 0, 0, 7); X.fill(); chip(i, x + sin(T * 3 + n) * 7, y, d, { sx: 1.06 + 0.05 * sin(T * 6 + n), sy: 0.95 - 0.04 * sin(T * 6 + n), turn: sin(T * 2.3 + n) * 0.12 }); });
-    X.fillStyle = "rgba(255,255,255,.13)"; for (const [x, w] of [[150, 90], [300, 34], [1220, 130]]) { X.beginPath(); X.moveTo(x + 260, 0); X.lineTo(x + 260 + w, 0); X.lineTo(x + w - 160, 900); X.lineTo(x - 160, 900); X.fill(); } X.drawImage(heap, -60, 590, 1720, 355);
-    say("SITTING IN THE VAULT!", 800, 770, 124, T, S + 6.02);
-  }
-  function fault(T, s) { // "And if you lose it, honey, it's your own fault!"
-    const wrong = s - 9.4, drop = s - 10.3; camera(620, 470, 1.18); shake(wrong, 12); vault(); const x0 = 620, open = ease(drop / 0.12), by = lerp(-330, 218, spring((s - 7.95) / 0.35));
-    X.fillStyle = "#0a1614"; X.beginPath(); X.ellipse(x0, 806, 150, 34 * open, 0, 0, 7); X.fill(); X.strokeStyle = "#caa24a"; X.lineWidth = open ? 8 : 0.01; X.stroke();
-    all.filter((i) => i !== loser).forEach((i, n) => { const l = n < 4, x = l ? 178 + (n % 2) * 40 + Math.floor(n / 2) * 118 : 800 + (n - 4) * 128, y = 742 + (l ? (n % 2) * 66 : 20), look = ease((drop - 0.25) / 0.3); shadow(x, y + 60, 46); chip(i, x, y - abs(sin(s * PI * 2 + n)) * 8 - look * 8, 108, { turn: (l ? 1 : -1) * (0.06 + look * 0.3) }); });
-    X.save(); X.beginPath(); X.rect(-300, -900, 2300, 900 + 806); X.clip(); const f = Math.max(0, drop - 0.32); shadow(x0, 802, open ? 0 : 60); chip(loser, x0, 716 - abs(sin(s * 9)) * 10 * (wrong < 0) - (drop > 0 && f === 0 ? 10 : 0) + f * 300 + f * f * 2300, 168, { turn: drop > 0 && f === 0 ? sin(drop * 60) * 0.08 : 0, sy: drop > 0.1 && f === 0 ? 1.1 : 1 }); X.restore();
-    at(x0, by, () => { X.fillStyle = "#0f3b34"; X.beginPath(); X.roundRect(-310, -110, 620, 220, 24); X.fill(); X.strokeStyle = "#e0b54a"; X.lineWidth = 9; X.stroke(); });
-    if (s > 7.95) { k.letters(X, 128); X.fillStyle = "#fff"; X.fillText(`7 × 8 = ${s > 8.8 ? "54" : "?"}`, x0, by + 8); } if (s > 8.8 && wrong < 0) say("Easy!", x0 + 250, 560, 74, T, S + 8.8, S + 9.38); if (wrong > 0) at(x0 + 196, by + 40, () => { X.strokeStyle = "rgba(255,51,70,.88)"; X.lineWidth = 24; X.lineCap = "round"; X.beginPath(); X.moveTo(-62, -62); X.lineTo(62, 62); X.moveTo(62, -62); X.lineTo(-62, 62); X.stroke(); }, { sx: lerp(2.4, 1, spring(wrong / 0.2)), sy: lerp(2.4, 1, spring(wrong / 0.2)), turn: 0.08 });
-    say("IT’S YOUR OWN FAULT!", x0, 470, 104, T, S + 9.86, S + 12.5, { fill: "#ffd76a" });
-  }
-  function run(T, s) { // "Take your share and run"
-    const go = s - 13.82, t = s - 12.6; camera(800, 470, 1.04); vault(); const hop = [12.78, 13.04, 13.26, 13.56].reduce((a, b) => { const v = (s - b) / 0.24; return a + (v > 0 && v < 1 ? sin(v * PI) * 36 : 0); }, 0), x = 420 + t * 150 + (go > 0 ? go * go * 3600 - easeOut(go / 0.2) * 60 : 0), y = 716;
-    all.filter((i) => i !== runner && i !== loser).forEach((i, n) => { const px = 1010 + (n % 3) * 180, py = 660 + Math.floor(n / 3) * 130; shadow(px, py + 60, 50); chip(i, px, py - (go > 0 ? exp(-go * 5) * 60 : 0), 118, { turn: go > 0.1 ? 0.28 : -0.05 + sin(s * 6 + n) * 0.06 }); });
-    if (go > 0) { X.fillStyle = "rgba(240,245,242,.65)"; for (let j = 0; j < 12; j++) { X.beginPath(); X.arc(560 + j * 70 + noise(j) * 30, y + 60 - noise(j + 3) * 60 - go * 30, (22 + noise(j) * 36) * clamp(1.2 - go) * (560 + j * 70 < x ? 1 : 0), 0, 7); X.fill(); } }
-    shadow(x, y + 98, 80); sack(x - 118, y + 88 - hop, 190, -0.12 + (go > 0 ? -0.35 : 0)); chip(runner, x, y - hop, 185, { turn: go > 0 ? 0.35 : 0.06, sx: go > 0 ? 1.12 : 1 }); if (go > 0) for (let i = 0; i < 9; i++) k.note(i, x - 260 - i * 90, y - 40 - noise(i) * 160 + go * 60, 96, s * 5 + i);
-    say(go > 0 ? "BYE!" : "Take your share...", 800, 190, go > 0 ? 170 : 110, T, S + (go > 0 ? 13.82 : 12.8), 1e9, { fill: go > 0 ? "#ffd76a" : "#fff" });
-  }
-  function fun(T, s) { // "or stay and have some fun"
-    const t = s - 14.5; camera(800, 450, 1 + t * 0.03); vault(false); X.fillStyle = "rgba(70,20,90,.42)"; X.fillRect(-100, -100, 1900, 1200); X.save(); X.globalCompositeOperation = "screen"; ["255,80,160", "90,200,255", "255,214,90", "120,255,150"].forEach((c, n) => { X.fillStyle = `rgba(${c},.2)`; const a = sin(s * 3 + n * 1.7) * 0.5; X.beginPath(); X.moveTo(260 + n * 360, -40); X.lineTo(260 + n * 360 + a * 900 - 170, 940); X.lineTo(260 + n * 360 + a * 900 + 170, 940); X.fill(); }); X.restore(); rain(s, 26, 380);
-    X.drawImage(heap, -40, 600, 1680, 346); all.filter((i) => i !== runner && i !== loser).forEach((i, n) => { const x = 300 + n * 200, u = (n - 2.5) / 2.5, y = 600 + u * u * 70; chip(i, x + sin(s * PI * 2 + n) * 22, y - abs(sin(s * PI * 2 + n * 0.5)) * 92, 176, { turn: sin(s * PI * 2 + n * PI) * 0.36, sy: 1 + 0.05 * sin(s * PI * 4) }); });
-    say("STAY AND HAVE SOME FUN!", 800, 150, 122, T, S + 14.72, 1e9, { turn: sin(s * 6) * 0.015 });
-  }
-  function round(T, s) { // "'Cause it's the last million, baby"  round and round the tank
-    const t = s - 16.42; camera(1180, 500, 1.3); vault(false); X.save(); X.globalCompositeOperation = "screen"; glow(1250, 460, 620, "255,214,110", 0.4 + 0.15 * sin(s * PI * 4)); X.restore(); const ring = all.map((i, n) => { const a = t * 3.1 + n / all.length * 2 * PI; return { i, n, a, z: sin(a) }; }).sort((a, b) => a.z - b.z), one = ({ i, n, a, z }) => { const x = 1250 + cos(a) * 470, y = 684 + z * 84, d = 132 + z * 26; shadow(x, y + d * 0.52, d * 0.4); chip(i, x, y - abs(sin(s * PI * 2 + n)) * 34, d, { turn: -sin(a) * 0.3 }); };
-    ring.filter((r) => r.z < 0).forEach(one); X.save(); X.beginPath(); X.rect(998, 160, 504, 620); X.clip(); X.drawImage(PICS.tank12, 970, 160, 560, 620); X.restore(); ring.filter((r) => r.z >= 0).forEach(one);
-    flat("THE LAST MILLION, BABY!", 800, 120, 128, T, S + 17.04);
-  }
-  function onlyOne(T, s) { // "and there's only one!"  the logo, with Goldie on top of the joke
-    const t = s - 19.75, stab = s - 20.84; X.fillStyle = "#17463c"; X.fillRect(0, 0, W, H); glow(800, 340, 900, "70,150,120", 0.75); rays(800, 340, T, 0.1); shake(stab, 12); if (stab > 0) rain(s, 30, 340, 5); burst(800, 420, stab, 26, 950, 3);
+  function onlyOne(T) { // "and there's only one!"
+    const t = T - LOGO, s = song(T), stab = s - 20.84; X.fillStyle = "#17463c"; X.fillRect(0, 0, W, H); glow(800, 340, 900, "70,150,120", 0.75); rays(800, 340, T, 0.1); shake(stab, 12); if (stab > 0) rain(s, 30, 340, 5); burst(800, 420, stab, 26, 950, 3);
     const z = lerp(0.2, 1, spring(t / 0.35)) * (stab > 0 ? 1 + exp(-stab * 6) * 0.08 : 1); at(800, 330, () => X.drawImage(PICS["last-million"], -560, -315, 1120, 630), { sx: z, sy: z });
-    all.forEach((i, n) => { const x = 116 + n * 152, up = spring((t - 0.1 - n * 0.04) / 0.35); chip(i, x, lerp(1050, 768, up) - abs(sin(s * PI * 2 + n * 0.4)) * 24, 134, { turn: 0.06 + sin(s * 5 + n) * 0.07 }); });
+    all.forEach((i, n) => { const up = spring((t - 0.1 - n * 0.04) / 0.35); chip(i, 116 + n * 152, lerp(1050, 768, up) - abs(sin(s * PI * 2 + n * 0.4)) * 24, 134, { turn: 0.06 + sin(s * 5 + n) * 0.07 }); });
     put("goldie", 1420, lerp(1300, 700, spring((s - 20.75) / 0.4)) - abs(sin(s * 5)) * 8, 340, { turn: -0.08 + sin(s * 3) * 0.05 });
   }
-  const song = (fn) => (T) => fn(T, T - S);
-  return k.reel([[0, reading], [SPENT, spent], [MILLION, oneLeft], [CALL, call], [S, song(stampede)], [S + 2.02, song(lastMillion)], [S + 5.95, song(noses)], [S + 7.95, song(fault)], [S + 12.55, song(run)], [S + 14.5, song(fun)], [S + 16.42, song(round)], [S + 19.75, song(onlyOne)]], GOLDIE_FILM.length);
+  return k.reel([[0, reading], [S, fight], [LOGO, onlyOne]], GOLDIE_FILM.length);
 }
 
 /* ---------- after the game: the winner goes shopping ---------- */

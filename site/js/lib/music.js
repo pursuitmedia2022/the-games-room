@@ -31,41 +31,41 @@ const TRACKS = {
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
-  liveateightcut: N("liveateightcut", 34.63478, .26), // the theme cut to 34 seconds for the intro film (lib/laefilm.js)
+  keepsmiling: N("keepsmiling", 11.4, .26),
   // Outrank: The Empty Throne (2026-12-25): the song about King Gerald's grape is the intro film's and, after that, the start screen's; "Creeping About" loops under the game
   fatalgrape: N("fatalgrape", 12.66, .26), outranksong: N("emptythrone", 30.8, .26), dungeonparty: N("dungeonparty", 31, .26), /* the winner's film, lib/orwinfilm.js */ outrank: N("creepingabout", 64.62073, .13),
   // Final Reel (Kevin 2026-12-25): "In a World", the overblown movie trailer, plays once on the start screen, then "Studio Tour" loops under the game
   hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ finalreel: N("studiotour", 68.59624, .13),
   // Timeline: Stuck in the Past (Kevin 2026-12-25): the disco song "Back to Today" is sung once on the start screen, then "Inside the Clock" loops under the game
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
-  backtotodaycut: N("backtotodaycut", 37.98324, .26), // the song cut to 38 seconds for the intro film (lib/tlfilm.js)
+  donottouch: N("donottouch", 14, .26),
   timelinehome: N("timelinehome", 17.4, .26), // the homecoming at the end: the last of the song, then the sound effects (HOME_FILM in lib/tlfilm.js)
   // Lie Detector: The Truth Machine (Kevin 2026-12-25): "Here Comes the Gunge" is sung once on the start screen, then "Bubble and Tick" loops under the game
-  gungesong: N("gunge", 33.22431, .26), professorsturn: N("professorsturn", 26.77, .26), liedetector: N("bubbleandtick", 64.60667, .13),
+  whoatethecake: N("whoatethecake", 12.45, .26), gungesong: N("gunge", 33.22431, .26), professorsturn: N("professorsturn", 26.77, .26), liedetector: N("bubbleandtick", 64.60667, .13),
   // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: "phantom of the opera intro... theme song explaining the game"): the song of the intro film (lib/opfilm.js)
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
-  phantomsong: N("phantomsong", 47.35420, .26), chandelierswing: N("chandelierswing", 20.7, .26), soundcheck: N("phantomfunk", 64.59823, .13),
+  onewrongnote: N("onewrongnote", 10.7, .26), phantomsong: N("phantomsong", 47.35420, .26), chandelierswing: N("chandelierswing", 20.7, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Full House (Kevin 2026-12-25): the 1960s girl group song "One Number Away" is sung once on the start screen, then "Late Session" loops under the game
-  onenumberaway: N("onenumberaway", 25.16689, .26), topofthespins: N("topofthespins", 26.8, .26), fullhouse: N("latesession", 59.99537, .13),
+  eyesdown: N("eyesdown", 12.2, .26), onenumberaway: N("onenumberaway", 25.16689, .26), topofthespins: N("topofthespins", 26.8, .26), fullhouse: N("latesession", 59.99537, .13),
   // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
-  upupup: N("upupup", 32.4359, .26), crowdsurf: N("crowdsurf", 21.7, .26), takeyourpick: N("backstagepass", 79.98893, .13),
+  micisfree: N("micisfree", 12.1, .26), upupup: N("upupup", 32.4359, .26), crowdsurf: N("crowdsurf", 21.7, .26), takeyourpick: N("backstagepass", 79.98893, .13),
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game
   geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13), notalog: N("notalog", 10.9, .26), treasureroom: N("treasureroom", 14.2, .26), // the last two are the films of Snakes Alive! (lib/junglefilm.js)
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
-  cheapesttour: N("cheapesttour", 46.29998, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
+  chuckthemover: N("chuckthemover", 12, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share
-  goldiesgone: N("goldiesgone", 47.59998, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26), lastmillion: N("tickingvault", 23.478, .13), // "Ticking Vault" (his pick, 2026-12-26) loops under the game
+  dearauntgoldie: N("dearauntgoldie", 11.5, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26), lastmillion: N("tickingvault", 23.478, .13), // "Ticking Vault" (his pick, 2026-12-26) loops under the game
   // LAST CARD! (Kevin 2026-12-25 picked "The Last Cape"): the intro film and the winner's film, both cut to Brand New Cape
-  lastcape: N("lastcape", 50.7, .26), goldencape: N("goldencape", 29, .26),
+  canwefly: N("canwefly", 13.5, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
   stolentache: N("stolentache", 12.58, .26), getawayride: N("getawayride", 31.6, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
   crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), crazynight: N("crazynight", 11.9, .26), onthewinner: N("onthewinner", 22.64998, .26), // Last Orders
   // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
-  begood: N("begood", 46.3, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
+  goodboys: N("goodboys", 14.1, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
   gooseleg: N("gooseleg", 12.47, .26), royalchair: N("royalchair", 25.9, .26), "royalchair-b": N("royalchair-b", 25.9, .26), onemightysquare: N("onemightysquare", 34.66633, .26), warcouncil: N("warcouncil", 69.47438, .13),
   // Roulette (Kevin 2026-12-26): the big band song "One More Time" is sung on the start screen, then the bossa nova "Riviera" loops under the game
-  gastonsturn: N("gastonsturn", 28, .26), /* the winner's film, lib/rlwinfilm.js */ onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
+  gastonsturn: N("gastonsturn", 28, .26), /* the winner's film, lib/rlwinfilm.js */ onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), onthegreen: N("onthegreen", 12.3, .26),
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
   boredgods: N("boredgods", 11.6, .26), thunderbolt: N("thunderbolt", 9.8, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game
@@ -88,7 +88,7 @@ const TRACKS = {
   // Wordsmith (Kevin 2026-12-26): the girl group song "Spell It Out" is sung on the start screen, then "Triple Letter Lounge" loops under the game
   hopeless: N("hopeless", 12.56, .26), spellitout: N("spellitout", 23.88091, .26), spellwin: N("spellwin", 18.13306, .26), letterlounge: N("letterlounge", 36.92717, .13),
   // Blackjack, Club 21 (Kevin 2026-12-26 picked "Hit Me!"): sung on the start screen, then "VIP Room" loops under the game
-  onemorecard: N("onemorecard", 30.6, .26), champagnetower: N("champagnetower", 20.25, .26),
+  perfectlysafe: N("perfectlysafe", 13.4, .26), champagnetower: N("champagnetower", 20.25, .26),
   hitme: N("hitme", 31.31018, .26), viproom: N("viproom", 39.34898, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
   fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), confess: N("confess", 12, .26), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)

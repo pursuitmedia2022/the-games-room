@@ -73,13 +73,13 @@ async function music() {
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(/^64\.6( loop)?$/.test(lobby), `music: the start screen should have the background tune, was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15000 }); await is("33.2", "the video"); await p.waitForTimeout(4000); await is("33.2", "the video, a little later");
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15000 }); await is("12.4", "the video"); await p.waitForTimeout(4000); await is("12.4", "the video, a little later");
   await p.locator(".film").waitFor({ state: "detached", timeout: 60000 }); await is("64.6 loop", "the game"); // it ends by itself await p.locator(".tm-in.ask").waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");
-  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|33\.2/.test(await on()), "music: leaving should stop the tune");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/64\.6|12\.4/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }
 await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && group(), (!only || only === "music") && music()].filter(Boolean));
