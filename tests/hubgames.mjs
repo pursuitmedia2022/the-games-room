@@ -38,7 +38,7 @@ async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ?
   while (Date.now() < end) {
     if (await tv.locator(".result").count()) break;
     if (shots && shot < 1 && Date.now() > end - limit + 6000) { await tv.screenshot({ path: `${shots}/${label}-${id}.png` }); shot++; }
-    const skip = tv.locator(".film:not(.out) .film-skip"); if (await skip.count()) await skip.click({ timeout: 800 }).catch(() => {}); // Five Dice and Chess have two films
+    const skip = tv.locator(".film:not(.out) .film-skip"); if (await skip.count()) { await skip.click({ timeout: 800 }).catch(() => {}); continue; } // some have two films. Look again after one: the scores may be up, and the next click could be "Play again"
     await step();
     await tv.waitForTimeout(60);
   }

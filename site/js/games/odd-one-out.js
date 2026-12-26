@@ -208,6 +208,6 @@ export default async function play(root, game) {
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [S[0].sea ? `You hit the water in round ${no}. The highest you got was ${me.score.toLocaleString()} metres.` : `Ten rounds and still dry. The highest you got was ${me.score.toLocaleString()} metres.`] : [`${deck.length} rounds. Your score is how high you finished, in metres.`],
-    onAgain: () => play(root, game),
+    onAgain: () => play(root, game), end: solo && S[0].sea ? { winners: [] } : {}, // on your own, only staying dry gets the $9 back
   });
 }

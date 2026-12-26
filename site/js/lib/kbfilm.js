@@ -5,9 +5,10 @@
 // tools/kings-cup/filmpack.py and the game itself. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/kings-cup/film.mjs).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, S = 23.9, LEN = 35.55; // S: the last chorus. Every scene lands on the words being sung.
-const DIR = "/brand/kings-cup/", PICS = {}; let loading = null;
-const pic = (n, key = n.split("/").pop()) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
+export const W = 1600, H = 900, PICS = {};
+const S = 23.9, LEN = 35.55; // S: the last chorus. Every scene lands on the words being sung.
+const DIR = "/brand/kings-cup/"; let loading = null;
+export const pic = (n, key = n.split("/").pop()) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
 const FILES = [...["ballroom", "king1", "king2", "butler", "butler1", "bowl", "smash", "barrel", "bottle", "goblet"].map((n) => `film/${n}`), ...["room", "tub", "front", "water", "king", "foam0", "foam1", "foam2"].map((n) => `bath-${n}`), "/brand/hubs/games/kings-cup"];
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all(FILES.map((n) => pic(n)))
@@ -16,19 +17,19 @@ const load = () => (loading ||= Promise.all(FILES.map((n) => pic(n)))
 export const PUNCH_FILM = { label: "Kings Cup intro film", song: "punchbowl", length: LEN, video: DIR + "film/intro.mp4", busy: 5.4, look: "bath", load, make: async (ctx, players) => punch(ctx, await castOf(players)) };
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math;
-const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
-const easeIn = (t) => clamp(t) ** 3;
-const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
-const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
-const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
-const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
+export const clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
+export const easeIn = (t) => clamp(t) ** 3;
+export const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+export const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
+export const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
+export const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 const during = (T, ...spans) => spans.some(([a, b]) => T > a && T < b);
 const DRINKS = ["#f0a92c", "#c42a4c", "#7b2fc0", "#2fa56b", "#ff7a2c", "#e2559b"];
 
-export function punch(X, stars) {
-  const all = [...stars.keys()];
+/** What both of the game's films draw with. */
+export function kit(X, stars) {
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   /** Look at x, y, with w of the picture's own units across the screen. */
   const look = (x, y, w) => { X.translate(W / 2, H / 2); X.scale(W / w, W / w); X.translate(-x, -y); };
@@ -51,13 +52,18 @@ export function punch(X, stars) {
     X.globalAlpha = 1;
   }
   function bubble(x, y, r) { X.save(); const g = X.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(.25, "rgba(255,240,255,.18)"); g.addColorStop(.8, "rgba(255,190,235,.2)"); g.addColorStop(1, "rgba(255,255,255,.8)"); X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.restore(); }
+  const confetti = (T, n, a = 1) => { for (let i = 0; i < n; i++) { const u = (T * (.1 + noise(i) * .12) + noise(i * 7)) % 1; at(noise(i * 3) * 1700 - 50 + sin(T * 2 + i) * 40, u * 1000 - 50, () => { X.globalAlpha = a; X.fillStyle = ["#ffd98a", "#ff8fb6", "#2fb5a5", "#fff6e2"][i % 4]; X.fillRect(-7, -4, 14, 8); X.globalAlpha = 1; }, { turn: T * 3 + i, sy: cos(T * 5 + i) }); } };
+  return { at, look, shake, shadow, chip, butler, put, glow, flat, flash, bounce, blob, spray, bubble, confetti };
+}
+
+export function punch(X, stars) {
+  const all = [...stars.keys()], { at, look, shake, shadow, chip, butler, put, glow, flat, flash, bounce, blob, spray, bubble, confetti } = kit(X, stars);
 
   /* ---------- the party ---------- */
   // where the eight of them stand in the ballroom: x, y, how wide
   const HALL = [[1050, 605, 150], [590, 600, 140], [270, 650, 150], [420, 565, 128], [180, 760, 185], [1270, 745, 180], [460, 790, 190], [1450, 640, 150]];
   const ballroom = () => X.drawImage(PICS.ballroom, 0, 0, W, H);
   const crowd = (T, much, o = () => ({}), some = () => true) => all.filter((i) => some(HALL[i][1])).sort((a, b) => HALL[a][1] - HALL[b][1]).forEach((i) => { const [x, y, d] = HALL[i], up = bounce(T, i, much); shadow(x, y + d * .54, d * .44 * (1 - up / 300)); chip(i, x, y - up, d, { turn: much > 20 ? sin(T * 6.2 + i) * .13 : 0, ...o(i, x) }); });
-  const confetti = (T, n, a = 1) => { for (let i = 0; i < n; i++) { const u = (T * (.1 + noise(i) * .12) + noise(i * 7)) % 1; at(noise(i * 3) * 1700 - 50 + sin(T * 2 + i) * 40, u * 1000 - 50, () => { X.globalAlpha = a; X.fillStyle = ["#ffd98a", "#ff8fb6", "#2fb5a5", "#fff6e2"][i % 4]; X.fillRect(-7, -4, 14, 8); X.globalAlpha = 1; }, { turn: T * 3 + i, sy: cos(T * 5 + i) }); } };
   const CRASH = 2.46, BX = 800, BY = 640; // "rub-a-dub-dub": where and when the punch bowl goes
   function party(T) {
     const walk = ease(T / 1.25), wob = clamp((T - 1.3) / .4), slip = clamp((T - 1.95) / .5), w = lerp(1600, 1120, ease((T - .1) / 1.5)); look(BX, min(lerp(450, 545, ease(T / 1.4)), H - w * H / W / 2), w); ballroom(); confetti(T, 30);

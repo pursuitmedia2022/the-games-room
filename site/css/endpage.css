@@ -10,9 +10,17 @@
 :is(.es, .pe)[data-g="timeline"] { --f: "DM Serif Display", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
 :is(.es, .pe)[data-g="most-likely-to"] { --f: "Pirata One", serif; --panel: #4a0e12; --gold: #f6dfa6; --f1: #4a3427; --f2: #2c1d16; --f3: #1a100c; }
 :is(.es, .pe)[data-g="truth-or-sip"] { --f: "Grenze Gotisch", serif; --panel: #3a1468; --f1: #3d2160; --f2: #24123c; --f3: #12081f; }
+:is(.es, .pe)[data-g="odd-one-out"] { --f: "Josefin Sans", sans-serif; --panel: #09345c; --f1: #17608f; --f2: #0f4167; --f3: #08263f; } :is(.es, .pe)[data-g="odd-one-out"] .es-title { padding-top: calc(var(--k) * 6px); text-transform: uppercase; } .pe[data-g="odd-one-out"] .es-title { padding: 15px 22px 9px; } .es[data-g="odd-one-out"] .es-foot { translate: 0 calc(var(--k) * 12px); }
+:is(.es, .pe)[data-g="never-have-i-ever"] { --f: Limelight, serif; --panel: #3a0d10; --gold: #f3cf82; --f1: #5a1716; --f2: #360c0e; --f3: #190506; }
+:is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 
+:is(.es, .pe)[data-g="never-have-i-ever"] .es-title, .es[data-g="never-have-i-ever"] .es-hs h2 { font-weight: 400; }
 .es[data-g="most-likely-to"] .es-title { font-weight: 400; font-size: calc(var(--k) * 38px / var(--len, 1)); } .es[data-g="most-likely-to"] .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); }
+
+.es[data-g="last-orders"] :is(.es-title, .es-hs h2), .pe[data-g="last-orders"] .es-title { font-weight: 400; }
+.es-sign { position: absolute; animation: es-in .5s 1.5s both; } .es-sign svg { display: block; width: 100%; height: 100%; overflow: visible; } /* the winner's name on the pub sign */
+.es-sign text { font-family: "Lilita One", sans-serif; fill: #ffecbe; stroke: #460e08; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 
 /* plain felt round the set (Kevin 2026-12-25: "I dont want backgrounds") */
 .es { position: fixed; inset: 0; z-index: 2; box-sizing: border-box; padding: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: calc(var(--k) * 60px); color: var(--ink); font-family: "Open Sans", sans-serif; text-align: center; overflow: hidden;

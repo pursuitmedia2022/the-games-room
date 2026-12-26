@@ -30,8 +30,8 @@ const fits = async (p, who) => { await landed(p); check(...await p.evaluate((who
   return [!bad.length, `${who}: ${[...new Set(bad)].join("; ")}`];
 }, who)); };
 
-/** The intro film plays once the game has started. See that it plays, then skip it. */
-const film = async (p, name, phone) => { const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, `${name}: no intro film`); await shot(p, name, 1200); if (phone) check(/dropped the punch/.test(await phone.locator("body").innerText()), "phones should say the film is on"); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }); };
+/** The intro film plays once the game has started, and the winner's before the scores. See that it plays, then skip it. said: what the phones say meanwhile. */
+const film = async (p, name, phone, said = /dropped the punch/) => { const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, `${name}: no film`); await shot(p, name, 1200); if (phone) check(said.test(await phone.locator("body").innerText()), "phones should say the film is on"); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }); };
 
 async function local() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, "local"); const ranks = [10, 13, 8, 13, 9, 13, 12, 13]; await rig(p, ranks);
@@ -45,7 +45,7 @@ async function local() {
     await p.locator(".kb-acts .btn-row button").click();
   }
   await p.locator(".kb-stage.drained").waitFor(); await shot(p, "local-drinking", 900); await p.locator(".kb-guest .full").waitFor(); await shot(p, "local-drunk", 500);
-  await p.locator(".result").waitFor({ timeout: 9000 }); await ctx.close(); console.log("local");
+  await film(p, "local-win"); await p.locator(".result").waitFor({ timeout: 9000 }); await ctx.close(); console.log("local");
 }
 async function group(n) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4); const tv = await ctx.newPage(); watch(tv, "TV"); await rig(tv, [1, 11, 13, 10, 13, 8, 13, 9, 13]);
@@ -57,7 +57,7 @@ async function group(n) {
   }));
   await tv.goto(`${base}/?nowelcome#/kings-cup`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".kb-seat").nth(n - 1).waitFor({ state: "attached" });
   const end = Date.now() + 80_000; let draws = 0;
-  while (Date.now() < end && !await tv.locator(".result").count()) {
+  while (Date.now() < end && !await tv.locator(".film, .result").count()) {
     for (const [i, ph] of phones.entries()) if (await ph.locator(".pk-kcard:not(.pulled)").count() && !await ph.locator(".pk-kcard.pulled").count()) {
       await ph.waitForTimeout(300); await shot(ph, draws > 5 ? "phone-ring-later" : "phone-ring"); await shot(tv, `tv${n}-turn${draws}`); await fits(tv, `TV of ${n}, turn ${draws}`);
       await ph.locator(".pk-kcard").first().tap({ timeout: 1500, force: true }).catch(() => {}); draws++; await ph.locator(".pk-reveal").waitFor({ timeout: 4000 }).catch(() => check(false, `phone ${i} never showed its card`)); await shot(ph, "phone-card", 300);
@@ -65,7 +65,7 @@ async function group(n) {
     }
     await tv.locator(".kb-acts .btn-row button").click({ timeout: 300 }).catch(() => {});
   }
-  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(draws === 9, `${draws} cards were drawn, not 9`); await shot(tv, `tv${n}-end`, 900); await shot(phones[0], "phone-end"); console.log(`party of ${n}: ${draws} cards`);
+  await film(tv, `tv${n}-win`, phones[0], /giving away his crown/); await tv.locator(".result").waitFor({ timeout: 9000 }).catch(() => {}); check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(draws === 9, `${draws} cards were drawn, not 9`); await shot(tv, `tv${n}-end`, 900); await shot(phones[0], "phone-end"); console.log(`party of ${n}: ${draws} cards`);
   await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {
