@@ -1,4 +1,4 @@
-# The Daily Disgrace's intro film (site/js/lib/ddfilm.js) as one soundtrack: the voices, the effects and the song. usage: python3 disgracefilm.py   -> site/audio/n-slownews
+# The Daily Disgrace's two films (site/js/lib/ddfilm.js), each as one soundtrack: the voices, the effects and the song. usage: python3 disgracefilm.py   -> site/audio/n-slownews, n-newboss
 # S is when the song starts, the same S as in ddfilm.js. The takes are in project files sounds/most-likely-to/raw/film/ (ElevenLabs: the newsreel = Andrew, Fifties Announcer,
 # Scoop = Angry AL, Gary = Dave, the guest = Elowen, and the goose). Under the newsreel: tune 2, "Deadline", which was made for the game and not picked.
 import subprocess, numpy as np, finalreel as f
@@ -32,3 +32,20 @@ for i in range(8): fx("stamp", S + 20.3 + i * .19, .22)
 voice("gary", 6.29, 9.18, S + 24.55, .24); fx("getaway", S + 26.75, .3, 1.2); fx("riffle", S + 26.8, .45, 1.2)
 voice("scoop", 29.05, 30.49, S + 28.0, .25); voice("gary", 10.97, 11.42, S + 30.05, .14); fx("swipe", S + 29.35, .25)
 y = np.tanh(out / max(1e-9, abs(out).max()) * 1.6); f.save("slownews", f.ends(y, .005, .4))
+
+# "Under new management", the winner's film. B is when the song's last chorus starts, the same B as in ddfilm.js. Takes: win-news, win-scoop, win-gary, win-guest.
+B, CHORUS = 36.6, 14.95; at = lambda s: B + s - CHORUS; out = np.zeros((int((B + 16.1) * SR), 2)); radio = ("highpass=f=320", "lowpass=f=4300")
+gossip = level(rd(A + "n-thegossip.ogg"), .035); under(gossip, 0, 6.4, 1, .3, .1); under(deadline, 6.4, 17.7, 1)
+for i in range(5): fx("step", .1 + i * .28, .3)
+voice("win-scoop", .14, 1.28, .6); fx("boing", 2.05, .4); fx("dun", 2.3, .2, 1.2); voice("win-scoop", 2.18, 3.14, 3.0); fx("swipe", 4.4, .3); voice("win-gary", .02, 1.33, 4.7, .19)
+voice("win-news", .12, 3.95, 6.7, .19, *radio); voice("win-news", 4.53, 11.2, 10.95, .19, *radio)
+for t in (7.9, 10.9, 14.25, 16.2, 33.65): fx("swipe", t, .3); fx("press2", t + .3, .3)
+fx("choir", 13.0, .16, 1.4)
+under(level(rd(f"{A}s/rain.ogg", "aloop=loop=-1:size=2e9", "atrim=end=9"), .06), 17.7, 25.9, 1, .1, .15); voice("win-guest", 1.7, 3.65, 18.0); voice("win-guest", 5.42, 6.82, 20.2); voice("win-guest", 7.42, 11.2, 21.9); fx("boom", 25.15, .4, 1.2)
+under(gossip, 25.9, 33.6, 1, .05, .2); voice("win-gary", 2.07, 3.42, 26.05, .21); fx("cup", 27.7, .35); voice("win-scoop", 4.78, 7.95, 27.7); fx("cup", 30.75, .3); voice("win-scoop", 9.1, 11.45, 30.95, .24)
+under(deadline, 33.6, B, 1, .05, .05); voice("win-news", 11.73, 14.55, 33.75, .19, *radio)
+put(f.ends(song[int(CHORUS * SR):], .01, .01), B)
+for t in (17.55, 18.3, 18.95, 19.55): fx("snap", at(t), .3)
+for i in range(8): fx("stamp", at(20.3 + i * .19), .22)
+voice("gary", 6.29, 9.18, at(24.55), .24); fx("getaway", at(26.75), .3, 1.2); fx("riffle", at(26.8), .45, 1.2); fx("splat", at(26.95), .4, .6); voice("win-gary", 5.36, 6.22, at(28.1), .19); fx("swipe", at(29.0), .25); fx("press2", at(29.3), .3)
+y = np.tanh(out / max(1e-9, abs(out).max()) * 1.6); f.save("newboss", f.ends(y, .005, .4))
