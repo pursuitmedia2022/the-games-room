@@ -37,21 +37,23 @@ export function warmBrief(id) {
   for (const src of [hostPic(id), b.bg && `/brand/${b.bg}`]) if (src) new Image().src = src;
 }
 
-/** Show it. Resolves when somebody starts the game, or leaves it. */
-export async function brief(game) {
+/** Show it to these players. Resolves when somebody starts the game, or leaves it. */
+export async function brief(game, players = gamePlayers()) {
   const b = BRIEFS[game.id];
   if (!b || off()) return;
   let over = false, finish; const done = new Promise((r) => { finish = () => { if (!over) { over = true; r(); } }; });
   window.addEventListener("gamesroom:leave", finish);
-  const players = gamePlayers(), solo = players.length === 1;
+  const solo = players.length === 1;
   const go = h("button", { type: "button", class: "br-go" }, b.go);
+  const start = () => { if (over) return; go.classList.add("hit"); play("good"); finish(); };
+  go.addEventListener("click", start);
   const inner = h("div", { class: "br-in" }), bg = h("div", { class: "br-bg" }), pic = b.bg ? Object.assign(new Image(), { src: `/brand/${b.bg}`, alt: "" }) : null;
   if (pic) bg.append(pic);
-  const el = h("div", { class: `br br-${game.id} k-${b.kind}${b.stack ? " stack" : ""}${b.right ? " right" : ""}`, role: "dialog", "aria-label": `How to play ${game.name}` }, bg, inner);
+  const el = h("div", { class: `brf br-${game.id}${b.right ? " right" : ""}`, role: "dialog", "aria-label": `How to play ${game.name}` }, bg, inner);
   let tall = null;
   const fit = () => {
     const was = tall; tall = innerWidth < innerHeight * 1.05;
-    if (tall !== was) { el.classList.toggle("tall", tall); inner.replaceChildren(...(tall ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
+    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall); inner.replaceChildren(...(tall ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
     const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, W = innerWidth, H = innerHeight - top;
     if (pic && b.screen && !tall) return onScreen(W, H, top);
     if (pic) pic.style.cssText = "";
@@ -79,12 +81,11 @@ export async function brief(game) {
     await Promise.race([curtainsOpen(), done]);
   }
   if (!over) {
-    const start = () => { if (over) return; go.classList.add("hit"); play("good"); finish(); };
     const key = (e) => { if ((e.key !== "Enter" && e.key !== " ") || document.activeElement?.closest?.(".topbar")) return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) start(); };
-    const offBar = navBar([{ id: "start", label: b.go }], start), phones = isParty(players);
+    const phones = isParty(players), offBar = phones ? () => {} : navBar([{ id: "start", label: b.go }], start);
     if (phones) collect(players, { t: "brief", game: game.id, solo }, { until: done, onAnswer: start });
     await Promise.race([wait(350), done]); // the press that skipped the film doesn't start the game as well
-    go.addEventListener("click", start); window.addEventListener("keydown", key, true);
+    window.addEventListener("keydown", key, true);
     if (!over) go.focus({ preventScroll: true });
     await done;
     window.removeEventListener("keydown", key, true); offBar();

@@ -18,6 +18,7 @@ import { lobbyWithSave, saver } from "../../lib/save.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { LEG_FILM, chairFilm } from "../../lib/chfilm.js";
+import { brief } from "../../lib/brief.js";
 
 /* ---------------- rules ---------------- */
 const white = (p) => p && p === p.toUpperCase();
@@ -159,6 +160,7 @@ export default async function game_(root, game) {
   await loading;
   if (!life.alive) return;
   musicStart("warcouncil");
+  if (!saved) { await brief(game); if (!life.alive) return; }
   const depth = saved ? saved.depth : Number(level.value());
   const party = isParty(humans);
   const W = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");

@@ -1,43 +1,43 @@
 /* The "how to play" page before a game (lib/brief.js, phone/brief.js; the words are in data/briefs.js). First the five ways of telling it, then each game's own look.
    Everything in .br-in is in its own units and scaled to the screen by the script.
    --bf heading font, --bt text font, --bp the paper, --bi its ink, --ba the ink of the first words, --bb the button, --bk the button's ink. */
-.br { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: #123; animation: br-in .3s ease-out; --bf: "Lilita One"; --bt: "Open Sans"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; --bd: rgba(0,0,0,.35); }
-.br.out { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.brf { position: fixed; inset: 0; z-index: 195; overflow: hidden; background: #123; animation: br-in .3s ease-out; --bf: "Lilita One"; --bt: "Open Sans"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; --bd: rgba(0,0,0,.35); }
+.brf.out { opacity: 0; transition: opacity .3s; pointer-events: none; }
 @keyframes br-in { from { opacity: 0; } }
 body.briefing :is(.nr-bot, .nr-line, .ladder, .grail, .nbar) { visibility: hidden; }
 .br-bg { position: absolute; inset: 0; } .br-bg img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
-.br:not(.k-screen) .br-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.12), rgba(0,0,0,.45)); }
+.brf:not(.k-screen) .br-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.12), rgba(0,0,0,.45)); }
 .br-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: center; justify-content: center; gap: 56px; width: max-content; font: 600 28px/1.3 var(--bt), "Open Sans", sans-serif; color: var(--bi); }
-.br.right .br-in { flex-direction: row-reverse; }
-:is(.br, .br-phone) :is(h2, p, ul, li) { margin: 0; padding: 0; list-style: none; text-shadow: none; }
-:is(.br, .br-phone) .br-title { font: 400 62px/1.04 var(--bf), "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: inherit; text-wrap: balance; max-width: none; }
-:is(.br, .br-phone) .br-say { font: inherit; font-size: 28px; line-height: 1.28; color: inherit; text-wrap: balance; max-width: none; }
+.brf.right .br-in { flex-direction: row-reverse; }
+:is(.brf, .br-phone) :is(h2, p, ul, li) { margin: 0; padding: 0; list-style: none; text-shadow: none; }
+:is(.brf, .br-phone) .br-title { font: 400 62px/1.04 var(--bf), "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: inherit; text-wrap: balance; max-width: none; }
+:is(.brf, .br-phone) .br-say { font: inherit; font-size: 28px; line-height: 1.28; color: inherit; text-wrap: balance; max-width: none; }
 .br-rules b { color: var(--ba); font: 400 1.2em/1.1 var(--bf), "Open Sans", sans-serif; }
 .br-host { position: relative; flex: none; width: 400px; text-align: center; animation: br-hop .6s cubic-bezier(.3,1.5,.5,1) both; } @keyframes br-hop { from { transform: translateY(90px); opacity: 0; } }
 .br-host img { display: block; margin: 0 auto; max-width: 100%; max-height: 440px; min-height: 260px; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(0,0,0,.45)); animation: br-bob 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; } @keyframes br-bob { from { transform: rotate(-2.2deg); } to { transform: translateY(-9px) rotate(2.2deg); } }
 .br-who { position: relative; display: inline-block; margin-top: 12px; padding: 5px 22px 7px; border-radius: 99px; background: rgba(16,12,10,.82); color: #fff3d2; font: 400 25px/1.2 var(--bf), "Open Sans", sans-serif; white-space: nowrap; }
 .br-go { all: unset; box-sizing: border-box; position: relative; flex: none; align-self: center; padding: 14px 48px 16px; border-radius: 18px; background: var(--bb); color: var(--bk); font: 400 36px/1.15 var(--bf), "Open Sans", sans-serif; text-align: center; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 0 color-mix(in srgb, var(--bb) 58%, #000), 0 14px 22px rgba(0,0,0,.4); animation: br-go 1.5s ease-in-out .9s infinite alternate; } @keyframes br-go { to { scale: 1.045; } }
 .br-go:is(:hover, :focus-visible) { filter: brightness(1.08); box-shadow: 0 6px 0 color-mix(in srgb, var(--bb) 58%, #000), 0 0 0 5px #fff, 0 14px 22px rgba(0,0,0,.4); } .br-go.hit { transform: translateY(5px); }
-.br-bub { position: relative; background: var(--bp); color: var(--bi); border-radius: 34px; padding: 22px 34px 26px; box-shadow: 0 10px 20px rgba(0,0,0,.35); }
-.br-bub::before { content: ""; position: absolute; left: -26px; top: 50%; width: 40px; height: 34px; margin-top: -14px; background: inherit; clip-path: polygon(0 62%, 100% 0, 100% 100%); } .br.right .br-bub::before { left: auto; right: -26px; transform: scaleX(-1); }
+.brf .br-bub { position: relative; background: var(--bp); color: var(--bi); border-radius: 34px; padding: 22px 34px 26px; box-shadow: 0 10px 20px rgba(0,0,0,.35); }
+.brf .br-bub::before { content: ""; position: absolute; left: -26px; top: 50%; width: 40px; height: 34px; margin-top: -14px; background: inherit; clip-path: polygon(0 62%, 100% 0, 100% 100%); } .brf.right .br-bub::before { left: auto; right: -26px; transform: scaleX(-1); }
 .br-side { display: flex; flex-direction: column; gap: 26px; }
 
 /* ---- 1. on something in the scene ---- */
 .k-screen .br-in { display: block; color: var(--bi); }
-.br-screen { --s: 1; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--s)); text-align: center; font-size: calc(33px * var(--s)); line-height: 1.24; } .br.k-screen .br-title { font-size: calc(62px * var(--s)); } .br.k-screen .br-say { font-size: 1em; }
+.br-screen { --s: 1; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10px * var(--s)); text-align: center; font-size: calc(33px * var(--s)); line-height: 1.24; } .brf.k-screen .br-title { font-size: calc(62px * var(--s)); } .brf.k-screen .br-say { font-size: 1em; }
 .k-screen .br-rules { display: grid; gap: .3em; }
 .k-screen .br-host { position: absolute; bottom: calc(var(--dy) * -1); left: calc(var(--dx) * -1); width: 330px; } .k-screen.right .br-host { left: auto; right: calc(var(--dx) * -1); } .k-screen .br-host img { max-height: 340px; }
 .k-screen .br-go { position: absolute; left: 50%; bottom: calc(var(--dy) * -.62); translate: -50% 50%; }
 
 /* ---- 2. the host says it ---- */
 .k-bubbles .br-side { width: 860px; gap: 22px; } .k-bubbles .br-title.br-bub { align-self: flex-start; font-size: 58px; }
-.k-bubbles .br-rules { display: grid; gap: 18px; } .k-bubbles li { justify-self: start; max-width: 760px; padding: 13px 30px 16px; border-radius: 30px; background: var(--bp); box-shadow: 0 8px 16px rgba(0,0,0,.32); animation: br-pop .4s cubic-bezier(.3,1.6,.5,1) calc(.35s + var(--i) * .28s) both; } .k-bubbles li:nth-child(odd) { margin-left: 84px; } .k-bubbles li:nth-child(even) { margin-left: 34px; } @keyframes br-pop { from { transform: scale(.5); opacity: 0; } }
+.k-bubbles .br-rules { display: grid; gap: 18px; } .k-bubbles li { justify-self: start; max-width: 830px; padding: 13px 30px 16px; border-radius: 30px; background: var(--bp); box-shadow: 0 8px 16px rgba(0,0,0,.32); animation: br-pop .4s cubic-bezier(.3,1.6,.5,1) calc(.35s + var(--i) * .28s) both; } .k-bubbles li:nth-child(odd) { margin-left: 84px; } .k-bubbles li:nth-child(even) { margin-left: 34px; } @keyframes br-pop { from { transform: scale(.5); opacity: 0; } }
 
 /* ---- 3. an argument ---- */
 .k-chat .br-in { flex-direction: column; gap: 26px; } .k-chat.right .br-in { flex-direction: column; }
 .br-chat { display: grid; gap: 8px; width: 1180px; } .br-talk { display: flex; align-items: center; gap: 40px; animation: br-pop .45s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * .45s) both; } .br-talk:nth-child(even) { flex-direction: row-reverse; }
-.br-talk .br-host { width: 230px; animation: none; } .br-talk .br-host img { min-height: 0; height: 190px; } .br-talk .br-who { margin-top: 2px; font-size: 21px; padding: 3px 16px 5px; }
-.br .br-talk .br-bub { max-width: 820px; font: 400 40px/1.14 var(--bf), "Open Sans", sans-serif; } .br-talk:nth-child(even) .br-bub::before { left: auto; right: -26px; transform: scaleX(-1); }
+.br-talk .br-host { width: 270px; animation: none; } .br-talk .br-host img { min-height: 0; height: 230px; } .br-talk .br-who { margin-top: 2px; font-size: 21px; padding: 3px 16px 5px; }
+.brf .br-talk .br-bub { max-width: 820px; font: 400 40px/1.14 var(--bf), "Open Sans", sans-serif; } .br-talk:nth-child(even) .br-bub::before { left: auto; right: -26px; transform: scaleX(-1); }
 .k-chat .br-rules { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 24px; width: 1260px; } .k-chat li { padding: 16px 22px 20px; border-radius: 20px; background: var(--bd); color: #fff; text-align: center; text-wrap: balance; } .k-chat li b { display: block; margin-bottom: 4px; color: var(--ba); }
 
 /* ---- 4. one, two, three ---- */
@@ -55,24 +55,27 @@ body.briefing :is(.nr-bot, .nr-line, .ladder, .grail, .nbar) { visibility: hidde
 .br-sign { font: 400 1.3em/1.1 var(--bf); text-align: right; }
 
 /* ---- upright screens, and the phones: the plain card ---- */
-.br.tall .br-in, .br-phone { flex-direction: column; } .br.tall .br-in { width: 620px; gap: 20px; }
-.br.tall .br-host { position: relative; inset: auto; width: auto; display: block; } .br.tall .br-host img { max-height: 230px; min-height: 0; }
-.br.tall .br-card { width: 100%; min-height: 0; padding: 36px 40px 40px; border-radius: 26px; display: block; } .br.tall .br-title { font-size: 50px; } .br.tall .br-say { margin-top: 10px; }
-:is(.br.tall, .br-phone) .br-rules { display: grid; grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; margin-top: 18px; width: auto; } :is(.br.tall, .br-phone) li { all: unset; display: block; } .br.tall .br-go { position: relative; inset: auto; translate: none; }
-.br-phone { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 420px; margin: 0 auto; font: 600 1.06rem/1.32 var(--bt, "Open Sans"), "Open Sans", sans-serif; --bf: "Lilita One"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; }
-.br-phone .br-host { width: auto; } .br-phone .br-host img { min-height: 0; height: 21vh; max-height: 170px; } .br-phone .br-who { margin-top: 4px; font-size: 1.05rem; padding: 3px 14px 4px; }
-.br-phone .br-card { width: 100%; padding: 20px 22px 22px; border-radius: 20px; } .br-phone .br-title { font-size: 1.9rem; } .br-phone .br-say { font-size: 1.06rem; margin-top: 6px; } .br-phone .br-rules { gap: 9px; margin-top: 12px; text-align: left; } .br-phone .br-go { font-size: 1.5rem; padding: 12px 34px 14px; } .br-phone .br-hint { margin: 0; font-size: .95rem; opacity: .85; text-align: center; }
+.brf.tall .br-in, .br-phone { flex-direction: column; } .brf.tall .br-in { width: 620px; gap: 20px; }
+.brf.tall .br-host { position: relative; inset: auto; width: auto; display: block; } .brf.tall .br-host img { max-height: 230px; min-height: 0; }
+.brf.tall .br-card { width: 100%; min-height: 0; padding: 36px 40px 40px; border-radius: 26px; display: block; } .brf.tall .br-title { font-size: 50px; } .brf.tall .br-say { margin-top: 10px; }
+:is(.brf.tall, .br-phone) .br-rules { display: grid; grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; margin-top: 18px; width: auto; } :is(.brf.tall, .br-phone) li { all: unset; display: block; } .brf.tall .br-go { position: relative; inset: auto; translate: none; }
+.br-phone { display: flex; align-items: center; gap: 9px; width: calc(100% + 28px); max-width: calc(100vw - 28px); margin: 0 -14px; box-sizing: border-box; font: 600 .98rem/1.28 var(--bt, "Open Sans"), "Open Sans", sans-serif; --bf: "Lilita One"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; }
+.br-phone .br-host { width: auto; } .br-phone .br-host img { min-height: 0; height: 17vh; max-height: 170px; } .br-phone .br-who { margin-top: 2px; font-size: .95rem; padding: 2px 13px 3px; }
+.br-phone .br-card { width: 100%; padding: 15px 20px 17px; border-radius: 20px; } .br-phone.br-phone.br-phone.br-phone .br-title { font-size: 1.62rem; } .br-phone .br-say { font-size: .98rem; margin-top: 4px; }
+.br-phone .br-rules { gap: 7px; margin-top: 9px; text-align: left; } .br-phone .br-rules b { font-size: 1.12em; } .br-phone .br-go { font-size: 1.4rem; padding: 10px 34px 12px; } .br-phone .br-hint { margin: 0; font-size: .88rem; opacity: .85; text-align: center; }
+
+.br-phone.br-five-dice .br-rules b { font-size: 1.5em; } .br-phone.br-five-dice :is(.br-go, .br-who) { font-size: 1.8rem; } .br-phone.br-five-dice .br-who { font-size: 1.25rem; } .br-phone .br-sign { font-size: 1.5rem; }
 
 /* ================= each game ================= */
 .br-final-reel { --bf: "Bebas Neue"; --bi: #2b1206; --bp: #fff3d6; --bb: #d8232a; --bk: #fff; } .br-final-reel.k-screen .br-title { font-size: calc(76px * var(--s)); }
 .br-one-take { --bf: "Bowlby One"; --bi: #fff; --bp: #1b1460; --ba: #ffd84d; --bb: #ff3d7f; --bk: #fff; }
 .br-lie-detector { --bf: "Bungee"; --bi: #eafff0; --bp: #14583e; --ba: #9dff57; --bb: #9dff57; --bk: #0d3a22; } .br-lie-detector.k-screen .br-title { font-size: calc(50px * var(--s)); } .br-lie-detector.k-screen b { font-size: 1em; }
-.br-doodle-duel { --bf: "Caesar Dressing"; --bi: #4a1708; --bp: #e7ac62; --ba: #9c1f0a; --bb: #8f240c; --bk: #ffe9c2; } .br-doodle-duel.k-screen .br-host { display: none; } .br-doodle-duel.k-screen .br-title { font-size: calc(72px * var(--s)); } .br-doodle-duel.k-screen .br-screen { font-size: calc(36px * var(--s)); }
+.br-doodle-duel { --bf: "Caesar Dressing"; --bi: #4a1708; --bp: #e7ac62; --ba: #9c1f0a; --bb: #8f240c; --bk: #ffe9c2; } .br-doodle-duel.k-screen .br-host { display: none; } .br-doodle-duel.k-screen .br-title { font-size: calc(92px * var(--s)); } .br-doodle-duel.k-screen .br-screen { font-size: calc(46px * var(--s)); }
 .br-truth-or-sip { --bf: "Grenze Gotisch"; --bi: #f7f1e0; --bp: #23202a; --ba: #ffd873; --bb: #7b3fd1; --bk: #fff; } .br-truth-or-sip .br-title { font-weight: 800; } .br-truth-or-sip.k-screen .br-title { font-size: calc(80px * var(--s)); } .br-truth-or-sip b { font-size: 1.35em; font-weight: 700; }
 
 /* LAST CARD!: a comic, black outlines and dots */
 .br-last-card { --bf: "Bangers"; --bi: #17130f; --bp: #fff; --ba: #c2185b; --bb: #ffd400; --bk: #17130f; background: #ffb21a; } .br-last-card .br-bg { background: radial-gradient(circle, rgba(196,62,0,.5) 22%, transparent 24%) 0 0 / 22px 22px, repeating-conic-gradient(from 0deg at 26% 60%, #ff8a1f 0 9deg, #ffd23f 9deg 18deg); }
-.br-last-card.br:not(.k-screen) .br-bg::after { background: none; } .br-last-card.k-bubbles :is(li, .br-title.br-bub) { border: 5px solid #17130f; box-shadow: 8px 8px 0 #17130f; } .br-last-card .br-title.br-bub { background: #fff27a; font-size: 70px; } .br-last-card b { font-size: 1.45em; letter-spacing: .02em; } .br-last-card .br-go { border: 5px solid #17130f; } .br-last-card .br-bub::before { left: -33px; background: #17130f; } .br-last-card li:nth-child(odd) { rotate: -1deg; } .br-last-card li:nth-child(even) { rotate: 1.2deg; }
+.br-last-card.brf:not(.k-screen) .br-bg::after { background: none; } .br-last-card.k-bubbles :is(li, .br-title.br-bub) { border: 5px solid #17130f; box-shadow: 8px 8px 0 #17130f; } .br-last-card .br-title.br-bub { background: #fff27a; font-size: 70px; } .br-last-card b { font-size: 1.45em; letter-spacing: .02em; } .br-last-card .br-go { border: 5px solid #17130f; } .br-last-card .br-bub::before { left: -33px; background: #17130f; } .br-last-card li:nth-child(odd) { rotate: -1deg; } .br-last-card li:nth-child(even) { rotate: 1.2deg; }
 /* Zeus: clouds */
 .br-sum-of-the-gods { --bf: "SG Letters", "Caesar Dressing"; --bi: #26345f; --bp: linear-gradient(#fff, #e3ecfb); --ba: #a8730b; --bb: #f3c03c; --bk: #3d2806; } .br-sum-of-the-gods.k-bubbles :is(li, .br-title.br-bub) { border-radius: 70px; padding-inline: 46px; box-shadow: 0 10px 18px rgba(30,60,120,.35), inset 0 -10px 18px rgba(120,150,210,.35), -22px 8px 0 -8px #f1f6ff, 24px 10px 0 -10px #dfe9fa; }
 /* Kings Cup: soap bubbles */
@@ -84,12 +87,12 @@ body.briefing :is(.nr-bot, .nr-line, .ladder, .grail, .nbar) { visibility: hidde
 
 .br-chess { --bf: "Pirata One"; --bi: #2a150a; --bp: #f7e7c4; --ba: #ffcf66; --bb: #b3131d; --bk: #fff; --bd: rgba(30,12,4,.86); } .br-chess.k-chat .br-bub { font-size: 52px; } .br-chess b { font-size: 1.5em; } .br-chess.k-chat li { border: 3px solid #c8963c; border-radius: 6px; } .br-chess .br-go { font-size: 44px; } .br-chess .br-card { --ba: #a3261c; }
 .br-full-house { --bf: "Shrikhand"; --bi: #40123f; --bp: #fff; --ba: #d61f69; --bb: #ffd23f; --bk: #40123f; --bd: #fff; } .br-full-house.k-chat li { color: #40123f; border-radius: 999px; min-height: 200px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 20px 44px; box-shadow: inset 0 0 0 12px #d61f69, inset 0 0 0 18px #fff, 0 10px 18px rgba(0,0,0,.35); } .br-full-house.k-chat li:nth-child(2) { --ba: #14807b; box-shadow: inset 0 0 0 12px #14a09a, inset 0 0 0 18px #fff, 0 10px 18px rgba(0,0,0,.35); } .br-full-house.k-chat li:nth-child(3) { --ba: #6a35b8; box-shadow: inset 0 0 0 12px #7b46cc, inset 0 0 0 18px #fff, 0 10px 18px rgba(0,0,0,.35); }
-.br-timeline { --bf: "Righteous"; --bi: #2a1150; --bp: #fff; --ba: #ffd873; --bb: #ff6fd0; --bk: #2a0b3c; --bd: rgba(30,10,70,.86); } .br-timeline.k-chat .br-chat { gap: 0; width: 1240px; } .br-timeline .br-talk .br-host img { height: 150px; } .br.br-timeline .br-talk .br-bub { font-size: 37px; padding: 16px 30px 19px; } .br-timeline .br-card { --ba: #7a2bb8; }
+.br-timeline { --bf: "Righteous"; --bi: #2a1150; --bp: #fff; --ba: #ffd873; --bb: #ff6fd0; --bk: #2a0b3c; --bd: rgba(30,10,70,.86); } .br-timeline.k-chat .br-chat { gap: 0; width: 1240px; } .br-timeline .br-talk .br-host img { height: 185px; } .brf.br-timeline .br-talk .br-bub { font-size: 37px; padding: 16px 30px 19px; } .br-timeline .br-card { --ba: #7a2bb8; }
 
 /* Five Dice: wanted posters */
-.br-five-dice { --bf: "Smokum"; --bi: #3a1d0a; --bp: #f0d9a8; --ba: #8d1f10; --bb: #c5521a; --bk: #fff3d6; } .br-five-dice .br-title { font-size: 66px; } .br-five-dice.k-steps li { min-height: 380px; padding: 66px 46px 40px; background: url(/brand/five-dice/poster.webp) center / 100% 100%; box-shadow: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); } .br-five-dice.k-steps li:nth-child(1) { rotate: -2deg; } .br-five-dice.k-steps li:nth-child(3) { rotate: 1.8deg; } .br-five-dice.k-steps li b { font-size: 2.3em; }
+.br-five-dice { --bf: "Smokum"; --bi: #3a1d0a; --bp: #f0d9a8; --ba: #8d1f10; --bb: #c5521a; --bk: #fff3d6; } .br-five-dice .br-title { font-size: 66px; } .br-five-dice .br-go { font-size: 50px; padding-block: 8px 12px; } .br-five-dice .br-who { font-size: 32px; } .br-five-dice.k-steps li { min-height: 380px; padding: 66px 46px 40px; background: url(/brand/five-dice/poster.webp) center / 100% 100%; box-shadow: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); } .br-five-dice.k-steps li:nth-child(1) { rotate: -2deg; } .br-five-dice.k-steps li:nth-child(3) { rotate: 1.8deg; } .br-five-dice.k-steps li b { font-size: 2.3em; }
 /* Odd One Out: crates over the sea */
-.br-odd-one-out { --bf: "Sansita One"; --bi: #123a55; --bp: #fff; --ba: #7a2d07; --bb: #ffb52e; --bk: #3b1c00; background: linear-gradient(#4db4ee, #cdeefb 62%, #1f7fae 62%); } .br-odd-one-out .br-bg { background: url(/brand/overboard/sea.webp) 50% 100% / 100% 36% no-repeat, url(/brand/overboard/cloud-a.webp) 6% 16% / 24% no-repeat, url(/brand/overboard/cloud-b.webp) 92% 26% / 20% no-repeat; } .br-odd-one-out.br:not(.k-screen) .br-bg::after { background: none; }
+.br-odd-one-out { --bf: "Sansita One"; --bi: #123a55; --bp: #fff; --ba: #7a2d07; --bb: #ffb52e; --bk: #3b1c00; background: linear-gradient(#4db4ee, #cdeefb 62%, #1f7fae 62%); } .br-odd-one-out .br-bg { background: url(/brand/overboard/sea.webp) 50% 100% / 100% 36% no-repeat, url(/brand/overboard/cloud-a.webp) 6% 16% / 24% no-repeat, url(/brand/overboard/cloud-b.webp) 92% 26% / 20% no-repeat; } .br-odd-one-out.brf:not(.k-screen) .br-bg::after { background: none; }
 .br-odd-one-out.k-steps li { min-height: 250px; border: 14px solid #8a5524; border-radius: 8px; background: repeating-linear-gradient(#d79a55 0 56px, #b97b39 56px 59px); color: #32190a; box-shadow: inset 0 0 0 3px #5e3510, 0 14px 22px rgba(0,30,60,.45); } .br-odd-one-out.k-steps li:nth-child(2) { translate: 0 -10px; rotate: -3deg; } .br-odd-one-out.k-steps li:nth-child(3) { rotate: 2deg; }
 /* Spectrum: paint swatches */
 .br-spectrum { --bf: "Montserrat Black"; --bi: #1d1d2b; --bp: #fff; --ba: #e0218a; --bb: #ff5fae; --bk: #33001d; } .br-spectrum .br-title { font-size: 52px; } .br-spectrum.k-steps li { --c: #ff4f9a; min-height: 330px; justify-content: flex-start; padding: 158px 26px 24px; border-radius: 10px; background: linear-gradient(var(--c) 0 138px, #fff 138px); } .br-spectrum.k-steps li b { font-size: 1.25em; color: #1d1d2b; } .br-spectrum.k-steps li:nth-child(2) { --c: linear-gradient(90deg, #20c4b2, #20c4b2); background: linear-gradient(#17bfae 0 138px, #fff 138px); } .br-spectrum.k-steps li:nth-child(3) { background: linear-gradient(#ffb400 0 138px, #fff 138px); } .br-spectrum.k-steps li::before { content: "1"; position: absolute; left: 0; right: 0; top: 24px; font: 400 80px/1.1 var(--bf); color: rgba(255,255,255,.92); } .br-spectrum.k-steps li:nth-child(2)::before { content: "2"; } .br-spectrum.k-steps li:nth-child(3)::before { content: "3"; }

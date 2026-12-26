@@ -33,7 +33,7 @@ const state = (p) => p.evaluate(() => {
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); await shot(p, "solo-start", 600);
+  await p.goto(`${base}/?nobrief&nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); await shot(p, "solo-start", 600);
   let last = "", asked = 0, wrong = 0, wet = 0; const end = Date.now() + 160_000;
   while (Date.now() < end) {
     if (await won(p, "solo")) break; const s = await state(p); if (s.over) break; s.bad.forEach((b) => check(false, `solo: ${b}`)); wet = Math.max(wet, s.wet);
@@ -51,13 +51,13 @@ async function solo() {
 
 /** The first phone is always right, the last never answers, the others get some wrong. */
 async function group() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices[process.argv[6] || "iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/last-orders`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${N}`);
+  await tv.goto(`${base}/?nobrief&nowelcome#/last-orders`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${N}`);
   let asked = 0, last = "", wet = 0, sipped = 0, film2 = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 280_000; await shot(tv, T + "start", 500);
   while (Date.now() < end) {
     if (await won(tv, `tv${N}`)) { film2 = true; break; } const s = await state(tv); if (s.over) break; s.bad.forEach((b) => check(false, `TV of ${N}: ${b}`)); wet = Math.max(wet, s.wet); sipped = Math.max(sipped, ...s.low.map(Number));
@@ -83,7 +83,7 @@ async function group() {
 async function shapes() {
   await Promise.all([[1280, 720], [1024, 768], [1366, 1024], [2560, 1080], [3840, 1080], [1180, 820], [844, 390]].map(async ([w, hh]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, ...(hh < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${w}x${hh}`);
-    await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await film(p, `${w}x${hh}`); await p.locator("button.bf-answer").first().waitFor({ timeout: 20_000 }); await shot(p, `shape-${w}x${hh}`, 150);
+    await p.goto(`${base}/?nobrief&nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await film(p, `${w}x${hh}`); await p.locator("button.bf-answer").first().waitFor({ timeout: 20_000 }); await shot(p, `shape-${w}x${hh}`, 150);
     (await state(p)).bad.forEach((b) => check(false, `${w}x${hh}: ${b}`)); await ctx.close();
   }));
   console.log("shapes done");

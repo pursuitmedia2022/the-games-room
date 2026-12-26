@@ -24,7 +24,7 @@ const won = new Set(), winFilm = async (p, name) => { const f = p.locator('.film
 /** Solo: gets tests 2, 4 and 6 wrong, so the tank fills up on the sixth. */
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nobrief&nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
   await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 1500); await p.locator(".film-skip").click({ timeout: 3000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }).catch(() => check(false, "Skip left the video on the screen"));
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
@@ -40,14 +40,14 @@ async function solo() {
 /** A party: the first phone is always right; the others get every second, third... claim wrong; the last never answers. */
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/lie-detector`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/?nobrief&nowelcome#/lie-detector`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
   await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); check(/gunge/.test(await phones[0].locator("body").innerText()), "the phones do not say to watch the TV"); await tv.locator(".film-skip").click({ timeout: 3000 });
   let asked = 0, last = "", most = 0; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
@@ -75,7 +75,7 @@ async function music() {
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/?nobrief&nowelcome#/lie-detector`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(/^64\.6( loop)?$/.test(lobby), `music: the start screen should have the background tune, was "${lobby}"`); // the lounge loop is there but silent
   await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15000 }); await is("33.2", "the video"); await p.waitForTimeout(4000); await is("33.2", "the video, a little later");
   await p.locator(".film").waitFor({ state: "detached", timeout: 60000 }); await is("64.6 loop", "the game"); // it ends by itself await p.locator(".tm-in.ask").waitFor({ timeout: 20000 }); await is("64.6 loop", "the first question");

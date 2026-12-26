@@ -14,7 +14,7 @@ const setup = (ctx) => ctx.addInitScript((speed) => {
 }, SPEED);
 const watch = (page, who) => { page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await setup(ctx);
-const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(base + "/");
+const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(base + "/?nobrief");
 await tv.locator(".room-btn.live").waitFor({ timeout: 15_000 }).catch(() => {}); await tv.locator(".room-btn").evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim(), phones = [], told = [], snapped = {};
 for (const [k, name] of NAMES.entries()) {
@@ -23,7 +23,7 @@ for (const [k, name] of NAMES.entries()) {
   p.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => { if (!String(payload).includes('"bsvolley"')) return; const find = (o) => (o && typeof o === "object" ? (o.look === "bsvolley" ? o : Object.values(o).map(find).find(Boolean)) : null); told[k] = find(JSON.parse(payload)) || told[k]; }));
   await p.goto(`${base}/play?code=${code}`); await p.locator(".name-input").fill(name); await p.getByRole("button", { name: "Join" }).click(); await p.locator(".rm-view, .wait-text").first().waitFor({ timeout: 10_000 });
 }
-await tv.keyboard.press("Escape"); await tv.goto(base + "/#/broadside"); await tv.getByRole("button", { name: "Start" }).click();
+await tv.keyboard.press("Escape"); await tv.goto(base + "/?nobrief#/broadside"); await tv.getByRole("button", { name: "Start" }).click();
 const snap = async (page, name) => { if (!shots || snapped[name]) return; snapped[name] = 1; await page.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); };
 let rounds = 0;
 async function turn(p, k) {

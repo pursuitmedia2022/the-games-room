@@ -35,7 +35,7 @@ const film = async (p, name, phone, said = /dropped the punch/) => { const f = p
 
 async function local() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, "local"); const ranks = [10, 13, 8, 13, 9, 13, 12, 13]; await rig(p, ranks);
-  await p.goto(`${base}/?nowelcome#/kings-cup`); await p.locator(".lobby-start").waitFor(); check(await p.evaluate(() => document.body.dataset.felt) === "lk-kings", "the lobby lost its usual look"); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nobrief&nowelcome#/kings-cup`); await p.locator(".lobby-start").waitFor(); check(await p.evaluate(() => document.body.dataset.felt) === "lk-kings", "the lobby lost its usual look"); await p.locator(".lobby-start").click();
   await p.locator("#kb, .tg-actions button, .btn-row button, .tg-count button").first().waitFor(); if (!await p.locator("#kb").count()) { await shot(p, "local-howmany"); await p.getByRole("button", { name: /^3/ }).first().click(); } await film(p, "local-film");
   let kings = 0;
   for (let i = 0; i < ranks.length; i++) {
@@ -49,13 +49,13 @@ async function local() {
 }
 async function group(n) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4); const tv = await ctx.newPage(); watch(tv, "TV"); await rig(tv, [1, 11, 13, 10, 13, 8, 13, 9, 13]);
-  await tv.goto(`${base}/?nowelcome`);
+  await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, n).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 4); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/kings-cup`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".kb-seat").nth(n - 1).waitFor({ state: "attached" });
+  await tv.goto(`${base}/?nobrief&nowelcome#/kings-cup`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".kb-seat").nth(n - 1).waitFor({ state: "attached" });
   const end = Date.now() + 80_000; let draws = 0;
   while (Date.now() < end && !await tv.locator(".film, .result").count()) {
     for (const [i, ph] of phones.entries()) if (await ph.locator(".pk-kcard:not(.pulled)").count() && !await ph.locator(".pk-kcard.pulled").count()) {
@@ -71,7 +71,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 1024], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = Math.min(width, height) < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, `${width}x${height}`); await rig(p, [13, 10]);
-    await p.goto(`${base}/?nowelcome#/kings-cup`); await p.locator(".lobby-start").click(); await p.locator("#kb, .kc-stage").or(p.getByRole("button", { name: /^4/ })).first().waitFor(); if (!await p.locator("#kb, .kc-stage").count()) await p.getByRole("button", { name: /^4/ }).first().click(); await film(p, `film-${width}x${height}`);
+    await p.goto(`${base}/?nobrief&nowelcome#/kings-cup`); await p.locator(".lobby-start").click(); await p.locator("#kb, .kc-stage").or(p.getByRole("button", { name: /^4/ })).first().waitFor(); if (!await p.locator("#kb, .kc-stage").count()) await p.getByRole("button", { name: /^4/ }).first().click(); await film(p, `film-${width}x${height}`);
     for (let i = 0; i < 2; i++) { const b = p.locator(".kb-acts .tg-btn, .kc-acts .tg-btn"); await b.click(); await p.locator(".kb-acts .btn-row button, .kc-acts .btn-row button, .grail-next button").first().waitFor({ timeout: 9000 }); if (!i) await p.locator(".kb-acts .btn-row button, .kc-acts .btn-row button, .grail-next button").first().click(); }
     await p.waitForTimeout(900); if (await p.locator("#kb").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: no bath`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");

@@ -33,7 +33,7 @@ const state = (p) => p.evaluate(() => { const T = (s) => [...document.querySelec
 /** Solo. gots: how many to get right in each round (repeats the last one); null = let the time run out. want: the stop to finish on. */
 async function solo(name, gots, want) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); if (name === "home") await shot(p, "solo-lobby", 400); await begin(p);
+  await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); if (name === "home") await shot(p, "solo-lobby", 400); await begin(p);
   let round = 0, last = "", at = 0, seen = false; const end = Date.now() + 150_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
@@ -55,14 +55,14 @@ async function solo(name, gots, want) {
 /** A party: everybody has a plan of how many to get right each round. */
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N), phones = await Promise.all(NAMES.map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
+  await tv.goto(`${base}/?nobrief&nowelcome#/timeline`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
   const T = `tv${N}-`, plan = [[4, 4, 2, 4, 4, 4, 4], [4, 4, 4, 2, 4, 4, 4], [2, 1, 0, 2, 2, 1, 2], [1, 2, 1, 1, 2, 1, 1], [2, 4, 1, 0, 4, 1, 4], [1, 2, 4, 2, 2, 2, 4], [0, 0, 1, 0, 1, 0, 0], [2, null, 2, 1, 2, 2, 4]], at = phones.map(() => 0), saw = new Set(); let round = 0, last = "", settled = true; const end = Date.now() + 200_000;
   while (Date.now() < end) {
     const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big} ${t.items.join(" / ")}`); check(!t.under, `TV: ${t.under} players behind the words in round ${round}`);
@@ -94,7 +94,7 @@ async function group() {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390], [375, 760]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
+    await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
     const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-year:not(.hid), .tl-today")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > floor; }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
     check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`);
     if (width < 400) { for (const i of [0, 1, 2]) await p.locator("button.tl-tile").nth(i).click(); await shot(p, "tall-picked", 200); await p.locator(".tl-lever").click(); await shot(p, "tall-order", 700); await p.locator(".tl-in.say").waitFor(); await shot(p, "tall-news", 900); }
@@ -103,7 +103,7 @@ async function shapes() {
 }
 /** Every way 8 players can bunch up: none may cover another, the question, or run off the stage. */
 async function crowd() {
-  const p = await browser.newPage(); await p.goto(`${base}/?nowelcome`);
+  const p = await browser.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => { const { park } = await import("/js/lib/tunnel.js"), out = []; let small = 9, worst = ""; const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647), r = seed(7);
     for (let t = 0; t < 4000; t++) { const n = 1 + Math.floor(r() * 8), lo = Math.floor(r() * 12), wide = 1 + Math.floor(r() * 12), at = Array.from({ length: n }, () => Math.min(11, lo + Math.floor(r() * wide)));
       const S = park(Array.from({ length: 12 }, (_, i) => at.filter((x) => x === i).length)).flatMap((l, i) => l.map((s) => ({ ...s, i }))); for (const s of S) if (s.k < small) { small = s.k; worst = String(at); };
@@ -121,7 +121,7 @@ async function music(full) {
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
   await lobby("48.2", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("38.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
   if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 25_000, "film: over too soon"); } else await p.locator(".film-skip").click();

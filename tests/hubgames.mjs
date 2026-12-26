@@ -31,7 +31,7 @@ const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
 async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ? 360_000 : 150_000) {
-  await tv.goto(`${base}/#/${id}`);
+  await tv.goto(`${base}/?nobrief#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
   let shot = 0;
@@ -60,7 +60,7 @@ for (const id of GAMES) {
 }
 
 // Party: a TV and two phones.
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});

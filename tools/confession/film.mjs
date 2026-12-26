@@ -2,7 +2,7 @@
 // Then: ffmpeg -framerate 30 -i <out>/%04d.jpg -c:v libx264 -an -crf 28 -pix_fmt yuv420p -movflags +faststart site/brand/confession/film/intro.mp4 (or win.mp4)
 import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, times = "all", part = "0/1", many = "4", which = "intro"] = process.argv.slice(2), FPS = 30; fs.mkdirSync(dir, { recursive: true });
-const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nowelcome#/truth-or-sip");
+const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nobrief&nowelcome#/truth-or-sip");
 const len = await p.evaluate(async ([many, which]) => {
   const { SONG_FILM, FACES, haloFilm, blessMe, tooMuchHalo } = await import("/js/lib/tosfilm.js"), { castOf } = await import("/js/lib/film.js"); if (!await SONG_FILM.load()) throw new Error("pictures missing");
   const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), cast = await castOf([], FACES), draw = which === "win" ? tooMuchHalo(g, cast, 1, many - 1) : blessMe(g, cast); window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return (which === "win" ? haloFilm([]) : SONG_FILM).length;

@@ -36,10 +36,10 @@ if (process.env.OFF) { // the live site until Kevin says go: nothing may change
   ok((await a.req("/api/cashier/pretend", { plan: "monthly" })).j.on === false && !(await a.req("/api/cashier")).j.member, "switch off: nobody can join");
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   await p.context().addCookies([{ name: "gr_s", value: a.cookie().slice(5), url: base }]);
-  await p.goto(base + "/?nowelcome"); await p.waitForTimeout(3000);
+  await p.goto(base + "/?nobrief&nowelcome"); await p.waitForTimeout(3000);
   ok(await p.locator(".pcard").count() === 4, "switch off: four tables");
   ok(await p.locator(".nb-tots").isVisible() && !(await p.locator(".nb-mem").isVisible()), "switch off: coins and chips, no Cashier button");
-  await p.goto(base + "/?nowelcome#/hub/casino"); await p.waitForTimeout(2500);
+  await p.goto(base + "/?nobrief&nowelcome#/hub/casino"); await p.waitForTimeout(2500);
   ok(await p.locator(".pcard").count() === 5, "switch off: five card and casino games");
   await b.close(); end();
 }
@@ -130,19 +130,19 @@ const fits = (p, n) => p.evaluate(() => { const top = document.querySelector(".c
 const TV = { width: 1600, height: 900 };
 const u = await join();
 await u.req("/api/profile", { name: "Kevin", icon: "nana", color: "--p2" });
-const tv = await open(u, "/?nowelcome", TV);
+const tv = await open(u, "/?nobrief&nowelcome", TV);
 const AWAY = !!process.env.AWAY; // the server was started with --var HIDE_CASINO:on
 ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Dice" : "four tables: the casino games stay");
 ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem").innerText()), "the free hour shows in place of coins and chips");
 await snap(tv, "home");
-if (AWAY) await tv.goto(base + "/?nowelcome#/blackjack"); await tv.waitForTimeout(1500);
+if (AWAY) await tv.goto(base + "/?nobrief&nowelcome#/blackjack"); await tv.waitForTimeout(1500);
 if (AWAY) ok(await tv.locator(".table-home").count() === 1, "an old Blackjack link lands on the home table");
 await tv.locator(".nb-mem").click(); await tv.waitForTimeout(1500);
 ok(/Your first hour is free/i.test(await tv.locator(".cs-panel").innerText()), "the Cashier opens from the bottom row"); await fits(tv, "TV, free hour");
 await snap(tv, "tv-free");
 await tv.keyboard.press("Escape"); ok(await tv.locator(".csh").count() === 0, "Back closes it");
 await admin([u.name], { used: 3600 });
-await tv.goto(base + "/?nowelcome=2#/one-take"); await tv.waitForTimeout(6000);
+await tv.goto(base + "/?nobrief&nowelcome=2#/one-take"); await tv.waitForTimeout(6000);
 await tv.locator("button.lobby-start").first().click(); await tv.waitForTimeout(1500);
 ok(await tv.locator(".csh").count() === 1 && await tv.locator(".lobby-start").count() > 0, "hour gone: Start opens the Cashier and no game begins"); await fits(tv, "TV, hour's up");
 await tv.waitForSelector(".cs-code svg"); await snap(tv, "tv-up");

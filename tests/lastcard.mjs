@@ -32,7 +32,7 @@ const seen = {};
 const once = async (key, pg, name, wait = 0) => { if (seen[key]) return; seen[key] = 1; if (wait) await pg.waitForTimeout(wait); await snap(pg, name); };
 
 async function run(label, step, limit = 420_000) {
-  await tv.goto(`${base}/`); await tv.goto(`${base}/#/last-card`);
+  await tv.goto(`${base}/?nobrief`); await tv.goto(`${base}/?nobrief#/last-card`);
   await tv.locator(".lobby-start").waitFor();
   // one hand only, to keep the test quick
   await tv.locator(".lc-hands .dd-mopt").filter({ hasText: "1 hand" }).click();
@@ -79,7 +79,7 @@ if (!only || only === "solo") await run("solo", async () => {
 });
 
 // Party: TV + three phones (one sideways) and a character.
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
 await tv.locator(".room-btn").evaluate((b) => b.click());
 await tv.locator(".room-pop button").first().waitFor({ timeout: 10_000, state: "attached" });

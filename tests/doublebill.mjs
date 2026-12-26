@@ -15,7 +15,7 @@ const taken = new Set();
 const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.png` }).catch((e) => { if (!p.isClosed()) throw e; }); } };
 
 async function rules() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
   const r = await p.evaluate(async () => {
     const { SPOTS, GROUPS, sceneFor, spotAt, relicStones, ahead, after, HOME, OPEN } = await import("/js/games/double-bill.js"), { LADDERS, SNAKES, STONES, RED } = await import("/js/data/lostcity.js"), out = [];
     if (STONES.length !== HOME) out.push("the board isn't 48 stones");
@@ -51,14 +51,14 @@ async function tvPlay(p, tag, end) {
 }
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby"); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby"); await p.locator(".lobby-start").click();
   const r = await tvPlay(p, "solo", Date.now() + 110_000); console.log(`solo: ${r.rolls} rolls, saw ${[...r.seen].join(" / ")}`);
   const sent = await p.evaluate(async (id) => (await fetch(`/api/scores/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000 }) })).status, ID); check(sent === 200, `the board refused a score (${sent})`);
   await ctx.close();
 }
 async function party() {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await fast(ctx, 4);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => {
     await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 4); const ph = await c.newPage(); watch(ph, name);
@@ -76,7 +76,7 @@ async function party() {
 }
 async function shapes() {
   for (const [w, hh, tag] of [[1920, 1080, "tv"], [1024, 768, "4x3"], [2560, 1080, "wide"], [844, 390, "sideways"]]) { if (only === "shapes" && SHAPE && SHAPE !== tag) continue;
-    const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: hh < 500 || w < 500, hasTouch: hh < 500 || w < 500 }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, tag); await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(1200); await p.locator(".lobby-start").click();
+    const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: hh < 500 || w < 500, hasTouch: hh < 500 || w < 500 }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, tag); await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(1200); await p.locator(".lobby-start").click();
     await p.waitForSelector("#jb"); await p.waitForTimeout(500); await p.keyboard.press("Enter"); await p.locator(".jb-roll").waitFor({ timeout: 25_000 }).catch(() => errors.push(`${tag}: no roll button`)); await shot(p, `shape-${tag}`);
     const box = await p.evaluate(() => { const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom]; }; return { roll: r(".jb-roll"), seat: r(".jb-seat"), w: innerWidth, h: innerHeight }; }); for (const k of ["roll", "seat"]) check(box[k] && box[k][0] >= -1 && box[k][1] >= -1 && box[k][2] <= box.w + 1 && box[k][3] <= box.h + 2, `${tag}: ${k} is off the screen: ${JSON.stringify(box[k])}`); await ctx.close();
   } console.log("shapes looked at");

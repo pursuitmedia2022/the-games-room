@@ -21,6 +21,7 @@ import { throneStage, courtier, pic } from "../../lib/thronestage.js";
 import { chooser, movePad } from "../../lib/thronepad.js";
 import { COURTIERS, WHO, spareWho } from "../../data/courtiers.js";
 import { newCourt, reach, strike, think, alive, sitter, BELLS, THRONE, HAND, TITLE, PTS } from "../../lib/court.js";
+import { brief } from "../../lib/brief.js";
 
 const MOVE_MS = 35_000, TABLE = 4, SOLO = 6; // a party is topped up to TABLE players by the computer; on your own there are SOLO of you
 const SOLO_DOORS = [2, 4, 5, 6, 7, 1]; // you sit front left, with the seat above you left empty for your courtiers
@@ -70,6 +71,7 @@ export default async function play(root, game) {
   });
   await curtainsOpen(); if (!life.alive) return;
 
+  if (!saved) { await brief(game); if (!life.alive) return; }
   /* ---------- who is who ---------- */
   const small = () => document.documentElement.classList.contains("lphone") || innerHeight > innerWidth; // playing on a phone's own screen
   const seats = humans.map((p) => ({ p, who: null }));

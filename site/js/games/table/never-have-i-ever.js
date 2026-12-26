@@ -15,6 +15,7 @@ import { playFilm, warm } from "../../lib/film.js";
 import { BORING_FILM, prizeFilm } from "../../lib/ldfilm.js";
 import { NEVER } from "../../data/drinking.js";
 import { LIFT } from "../../data/liftlines.js";
+import { brief } from "../../lib/brief.js";
 
 const ROUNDS = 15, MS = 25_000;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -39,6 +40,7 @@ export default async function play(root, game) {
   const players = await seated(ui.body, 1);
   if (!life.alive) return;
   if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(BORING_FILM, players); if (!life.alive) return; musicStart("liftmusic"); } // the film has the song in it
+  await brief(game, players); if (!life.alive) return;
   const party = isParty(players), solo = players.length === 1, deck = dealLevel(NEVER, "nhie", opts.level(), ROUNDS), rounds = deck.length;
   const T = liftStage(ui, players, rounds), drink = softMode() ? "Take a sip of your soft drink!" : "Take a sip!";
   T.round(1); T.sign("Welcome to the hotel", "Going down?"); T.say(lineOf("start"));

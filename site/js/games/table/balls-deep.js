@@ -19,6 +19,7 @@ import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { PARENTS_FILM, blastFilm } from "../../lib/bdfilm.js";
+import { brief } from "../../lib/brief.js";
 
 const ROUNDS = 10;
 const CUP_SIPS = { mild: 1, spicy: 2, wild: 3 };
@@ -58,6 +59,7 @@ export default async function play(root, game) {
     await playFilm(PARENTS_FILM, players); if (!life.alive) return;
     musicStart("actnormal");
   }
+  await brief(game, players); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
   lookFelt("party");

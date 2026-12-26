@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import { reach, work, PLATES } from "../site/js/lib/sums.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
-const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 8), late = process.argv[6] === "3", home = `${base}/?nowelcome${late ? "&round=3" : ""}#/sum-of-the-gods`, errors = [], K = 2.5;
+const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 8), late = process.argv[6] === "3", home = `${base}/?nobrief&nowelcome${late ? "&round=3" : ""}#/sum-of-the-gods`, errors = [], K = 2.5;
 const check = (ok, what) => { if (!ok) errors.push(what); };
 const browser = await chromium.launch();
 const fast = (ctx) => ctx.addInitScript((k) => {
@@ -69,7 +69,7 @@ async function solo(name = "solo", viewport = { width: 1600, height: 900 }, opts
 }
 
 async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
-  const ctx = await browser.newContext({ viewport }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => {
     const c = await browser.newContext({ ...devices[i === 1 ? "iPhone SE" : i === 2 ? "iPhone 13 landscape" : "iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);

@@ -17,6 +17,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { GUNGE_FILM } from "../lib/tmfilm.js";
 import { profFilm } from "../lib/tmwin.js";
 import { tub, labReady, labSfx as sfx, FULL } from "../lib/truthlab.js";
+import { brief } from "../lib/brief.js";
 
 const TESTS = 12, MS = 15_000;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -49,6 +50,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   musicStart("liedetector"); // the end page's song takes over from it
+  await brief(game); if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
   players.forEach((p) => { p.score = 0; p.wrong = 0; });

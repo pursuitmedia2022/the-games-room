@@ -27,6 +27,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { giantFilm } from "../lib/reelwinfilm.js";
 import { RESTART_SVG } from "../lib/ui.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
+import { brief } from "../lib/brief.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
@@ -633,9 +634,10 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    const g = G, open = () => {
+    const g = G, open = async () => {
       if (!UI.alive || G !== g) return;
       gameMusic();
+      await brief(game, players.filter((p) => !p.cpu)); if (!UI.alive || G !== g) return;
       curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
     };
     // The trailer, starring the players. A game with its sound off goes straight to the board: the trailer is cut to a song.

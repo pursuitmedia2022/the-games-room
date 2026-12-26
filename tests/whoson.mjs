@@ -51,9 +51,9 @@ const open = async (cookie, path, opt = {}) => {
   const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message));
   await p.goto(base + path); return p;
 };
-const cp = await open(cait, "/?nowelcome#/chess"), mp = await open(mat, "/play?code=ABCD", devices["iPhone 13"]);
+const cp = await open(cait, "/?nobrief&nowelcome#/chess"), mp = await open(mat, "/play?code=ABCD", devices["iPhone 13"]);
 const tab = async (p) => { await p.evaluate(async () => { const m = await import("/js/lib/settings.js"); await m.openSettings({}); }); await p.waitForSelector(".set-sheet"); };
-const kp = await open(kevin, "/?nowelcome"); await kp.waitForTimeout(6000);
+const kp = await open(kevin, "/?nobrief&nowelcome"); await kp.waitForTimeout(6000);
 await tab(kp); await kp.click('[data-tab="whoson"]'); await kp.waitForSelector(".wo-on");
 const on = (await kp.locator(".wo-now").innerText()).replace(/\n/g, " ");
 ok(on.includes(T(CAIT) + " Playing Chess"), "Cait's game shows: " + on);
@@ -67,11 +67,11 @@ ok(l.screens.some((s) => s.user === CAIT && s.game === ""), "leaving the game sh
 await cp.close({ runBeforeUnload: false }); await mp.goto("about:blank"); await kp.waitForTimeout(1500);
 l = (await call(kevin, "/api/whoson")).j;
 ok(!l.screens.some((s) => s.user === MAT), "leaving the page takes a login off straight away");
-const kph = await open(kevin, "/?nowelcome", side); await kph.waitForTimeout(5000);
+const kph = await open(kevin, "/?nobrief&nowelcome", side); await kph.waitForTimeout(5000);
 await tab(kph); await kph.click('[data-tab="whoson"]'); await kph.waitForSelector(".wo-on");
 ok(await kph.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "phone: nothing runs off the side");
 if (shots) await kph.screenshot({ path: shots + "/whoson-phone.png" });
-const c2 = await open(cait, "/?nowelcome"); await c2.waitForTimeout(3000); await tab(c2);
+const c2 = await open(cait, "/?nobrief&nowelcome"); await c2.waitForTimeout(3000); await tab(c2);
 ok(await c2.locator('[data-tab="whoson"]').count() === 0 && await c2.locator('[data-tab="sound"]').count() === 1, "no Who's on tab for anybody else");
 ok([kp, kph, c2].every((p) => !p.errs.length), "no page errors " + [kp, kph, c2].flatMap((p) => p.errs).join(" | "));
 await b.close();

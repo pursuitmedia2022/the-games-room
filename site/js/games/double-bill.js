@@ -13,6 +13,7 @@ import { lookFelt } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
 import { jungleStage, boardReady, jungleSfx as sfx, LADDERS, SNAKES, RED, RELICS } from "../lib/junglestage.js";
 import { closeUp, closeReady } from "../lib/jungleclose.js";
+import { brief } from "../lib/brief.js";
 
 export const HOME = 48, ROLL_MS = 20_000, AIM_MS = 20_000, SHIFT = 3, CURSE = 7, OPEN = 13;
 const HOUSE = { chocs: "Rita", vader: "Phil", specs: "Wizzo", slipper: "Bea", hammer: "Bubbles", gauntlet: "Nana" }; // the computer's explorers
@@ -57,6 +58,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   await loading; if (!life.alive) return;
   lookFelt("gorge"); musicStart("doublebill");
+  await brief(game); if (!life.alive) return;
   const people = gamePlayers(), party = isParty(people), seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", at: 0, mask: false, stuck: "" }));
   if (seats.length < 2) {
     const used = new Set(seats.map((s) => s.p.icon)), cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => !used.has(id))).slice(0, 3);

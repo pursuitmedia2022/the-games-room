@@ -11,7 +11,7 @@ await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode
 // the long tunes playing now, without the lounge loop (34.3 s), which is there but silent
 const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
-await p.goto(`${base}/?nowelcome#/kings-cup`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
+await p.goto(`${base}/?nobrief&nowelcome#/kings-cup`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await is(/^$/, "the start screen should leave the song to the film");
 await p.locator(".lobby-start").click(); await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 15000 });
 await is(/^10\.6$/, "the film should have its own soundtrack and nothing else"); await p.locator(".film-skip").click();

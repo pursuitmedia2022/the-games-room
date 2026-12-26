@@ -4,7 +4,7 @@
 import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, ids, cast, times, sub = ""] = process.argv.slice(2), FPS = 30;
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "warning" && console.log(m.text()));
-await p.goto(url + "/?nowelcome#/"); await p.waitForTimeout(500); fs.mkdirSync(dir, { recursive: true });
+await p.goto(url + "/?nobrief&nowelcome#/"); await p.waitForTimeout(500); fs.mkdirSync(dir, { recursive: true });
 const felt = "data:image/png;base64," + (await (async () => { await p.setViewportSize({ width: 1280, height: 720 }); await p.evaluate((bg) => { const d = document.createElement("div"); d.id = "felt"; d.className = "gs-moment"; d.style.cssText = "position:fixed;z-index:99999;animation:none"; if (bg) { document.body.classList.add("ingame"); document.body.dataset.felt = bg; const cs = getComputedStyle(document.body); setTimeout(() => {}); for (const p of ["Color", "Image", "Size", "Position", "Repeat"]) d.style["background" + p] = cs["background" + p]; } ; document.body.append(d); }, process.env.BG); return p.locator("#felt").screenshot(); })()).toString("base64");
 await p.evaluate(async (src) => { window.felt = new Image(); felt.src = src; await felt.decode(); }, felt);
 for (const id of ids.split(",")) {

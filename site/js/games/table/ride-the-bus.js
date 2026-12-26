@@ -18,6 +18,7 @@ import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { SHOTGUN_FILM, parachuteFilm } from "../../lib/rbfilm.js";
+import { brief } from "../../lib/brief.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 
@@ -70,6 +71,7 @@ export default async function play(root, game) {
     await playFilm(SHOTGUN_FILM, players); if (!life.alive) return;
     musicStart("cliffroad");
   }
+  await brief(game); if (!life.alive) return;
   const cards = shoe(1, 8);
   const ms = party ? 20_000 : 0;
 

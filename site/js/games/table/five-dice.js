@@ -18,6 +18,7 @@ import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
+import { brief } from "../../lib/brief.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -62,6 +63,7 @@ export default async function play(root, game) {
     await playFilm(TACHE_FILM, players); if (!life.alive) return;
   } else { musicStop(); warm(TACHE_FILM); }
   musicStart("uprightpiano");
+  if (!saved) { await brief(game); if (!life.alive) return; }
   const party = isParty(players);
   players.forEach((p) => { p.card = {}; p.score = 0; });
   let dice = [1, 2, 3, 4, 5], held = [false, false, false, false, false], rolls = 0, cur = null, rolled = new Set();

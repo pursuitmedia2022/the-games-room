@@ -12,7 +12,7 @@ await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode
 // the long tunes playing now, without the lounge loop (34.3 s), which is there but silent
 const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
-await p.goto(`${base}/?nowelcome#/last-card`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400);
+await p.goto(`${base}/?nobrief&nowelcome#/last-card`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400);
 const start = async () => { await p.locator(".lobby-start").click(); };
 await is(/^22\.\d loop$/, "with the film to come, the start screen should have the background tune");
 await start(); await p.locator(".film").waitFor(); await is(/^50\.7$/, "the film should play its own soundtrack and nothing else");

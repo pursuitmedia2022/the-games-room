@@ -31,7 +31,7 @@ const rnd = (n) => Math.floor(Math.random() * n);
 const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.nth(rnd(n)).click({ timeout: 800 }).catch(() => {}); return n; };
 
 async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) {
-  await tv.goto(`${base}/`); await tv.goto(`${base}/#/${id}`);
+  await tv.goto(`${base}/?nobrief`); await tv.goto(`${base}/?nobrief#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const t0 = Date.now();
   let shot = 0;
@@ -57,7 +57,7 @@ if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside
 
 // Party: a TV and the phones.
 if (process.env.SOLO) { await browser.close(); if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); } process.exit(0); }
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});

@@ -2,7 +2,7 @@
 // Then: ffmpeg -framerate 30 -i <out>/%04d.jpg -c:v libx264 -an -crf 28 -pix_fmt yuv420p -movflags +faststart intro.mp4 (or win.mp4)
 import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, times = "all", part = "0/1", which = "intro", won = "1"] = process.argv.slice(2), FPS = 30; fs.mkdirSync(dir, { recursive: true });
-const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nowelcome#/full-house"); await p.waitForSelector(".lobby-start");
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nobrief&nowelcome#/full-house"); await p.waitForSelector(".lobby-start");
 const len = await p.evaluate(async ([won, nameless]) => {
   const { BINGO_FILM, director } = await import("/js/lib/fhfilm.js"), { spinsFilm, spins } = await import("/js/lib/fhwin.js"), { castOf } = await import("/js/lib/film.js"); if (!await BINGO_FILM.load()) throw new Error("pictures missing");
   const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const draw = director(c.getContext("2d", { willReadFrequently: true }), await castOf([{ color: "--p4", icon: "fedora", name: "Somebody" }]), 0, won ? (kit) => spins(kit, won, nameless) : null); window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return (won ? spinsFilm([]) : BINGO_FILM).length;

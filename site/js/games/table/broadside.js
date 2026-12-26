@@ -19,6 +19,7 @@ import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { bigSea } from "./bigsea.js";
 import { CAPTAIN, spare } from "../../data/bscaptains.js";
+import { brief } from "../../lib/brief.js";
 
 const N = 10;
 /** A ship's cells from its first square and direction, or null if it doesn't fit. */
@@ -129,7 +130,7 @@ export default async function play(root, game) {
   const store = saver(game, !party);
   if (saved) players.forEach((p, k) => { const q = saved.players[k]; p.fleet = q.fleet.map((x) => ({ ...x, sunk: x.sunk || x.hits >= x.len })); p.shots = new Map(q.shots); p.score = q.score; p.streak = q.streak || 0; p.special = !!q.special; p.seen = q.seen || []; });
   if (saved) players.forEach((p, k) => { p.cap = saved.players[k].cap || ["dregs", "wigglesworth"][k]; });
-  else { await pickCaptains(); if (!life.alive) return; }
+  else { await brief(game); if (!life.alive) return; await pickCaptains(); if (!life.alive) return; }
   S.cast(Object.fromEntries(players.map((p, k) => [p.side, { id: p.cap, right: k % 2 === 1 }])));
   if (!many) caps(null);
   if (!saved) {

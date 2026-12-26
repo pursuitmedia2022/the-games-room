@@ -33,7 +33,7 @@ const next = async (tv) => { const b = tv.locator(".dg-acts .btn"); if (await b.
 
 async function solo(width = 1600, height = 900, whole = true) {
   const w = `${width}x${height}`, small = height < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, whole ? 6 : 4); const p = await ctx.newPage(); watch(p, w);
-  await p.goto(`${base}/?nowelcome#/most-likely-to`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); if (whole) await shot(p, "lobby", 500); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nobrief&nowelcome#/most-likely-to`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); if (whole) await shot(p, "lobby", 500); await p.locator(".lobby-start").click();
   await p.locator(".tg-actions button", { hasText: /^4$/ }).click({ timeout: 20_000 }); await film(p, "film"); let pages = 0, films = 0; const end = Date.now() + 90_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     if (await won(p, "film-win")) { films++; continue; }
@@ -44,13 +44,13 @@ async function solo(width = 1600, height = 900, whole = true) {
   if (whole) { check(await p.locator(".result").count(), "no phones: did not finish"); check(pages === 12, `no phones: ${pages} front pages`); check(films === 1, `no phones: ${films} winner's films`); } console.log(`${w}: ${pages} pages`); await ctx.close();
 }
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, n), phones = await Promise.all(NAMES.map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 5); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/most-likely-to`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".dg-page").waitFor({ timeout: 20_000 });
+  await tv.goto(`${base}/?nobrief&nowelcome#/most-likely-to`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".dg-page").waitFor({ timeout: 20_000 });
   const T = `tv${n}-`, end = Date.now() + 150_000; let pages = 0, votes = 0, films = 0; const voted = new Set(); check(await tv.locator(".dg-p").count() === n, `the belt should hold ${n}`);
   while (Date.now() < end && !await tv.locator(".result").count()) {
     if (await won(tv, T + "film-win")) { films++; continue; }

@@ -28,7 +28,7 @@ const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15
 /** Solo: right, then wrong until the water: it starts at 300 m. */
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-film");
+  await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-film");
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; fits(s, "solo");
@@ -43,14 +43,14 @@ async function solo() {
 /** A party: the first phone is always right; the second gets the first two wrong, then climbs out; the others get every third, fourth... one wrong; the last never answers. */
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices[process.argv[6] || "iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Barry is selling/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
+  await tv.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Barry is selling/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
   let asked = 0, last = "", most = 0, back = false, won = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
     if (await tv.locator('.film[aria-label^="The winner"]').count()) { if (!won) { won = true; await film(tv, `tv${N}-winfilm`); } continue; } const t = await state(tv); if (t.over) break; fits(t, "TV"); most = Math.max(most, t.swim); back ||= /back in the air/.test(t.big);
@@ -87,7 +87,7 @@ async function music() {
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "48.0 loop", `music: the start screen should play "48.0 loop", was "${lobby}"`); // the lounge loop is there but silent. The film has the song
   await p.locator(".lobby-start").click(); await is("46.3", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.0|22\.3/.test(await on()), "music: leaving should stop the tune");

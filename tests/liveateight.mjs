@@ -21,7 +21,7 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .que
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 2); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/one-take`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.waitForTimeout(2500); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nobrief&nowelcome#/one-take`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.waitForTimeout(2500); await p.locator(".lobby-start").click();
   await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 3000); await p.locator(".film-skip").click({ timeout: 3000 }).catch(() => check(false, "the film ended by itself")); // the intro film, once each time the app is opened
   let last = "", asked = 0; const end = Date.now() + 75_000;
   while (Date.now() < end) {
@@ -39,14 +39,14 @@ async function solo() {
 
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 2);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 2); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/one-take`); await tv.waitForTimeout(2500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, "tv-film", 2500); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
+  await tv.goto(`${base}/?nobrief&nowelcome#/one-take`); await tv.waitForTimeout(2500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, "tv-film", 2500); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
   let asked = 0, inRound = 0, lastQ = "", threw = 0, hit = 0, rounds = 0, late = 0, was = ""; const end = Date.now() + 130_000;
   while (Date.now() < end) {
     await winner(tv, "tv-winfilm"); const t = await state(tv); if (t.over) break;

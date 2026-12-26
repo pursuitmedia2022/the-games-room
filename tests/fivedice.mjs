@@ -26,7 +26,7 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/five-dice`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-intro", INTRO); await p.locator(".fw-roll").waitFor();
+  await p.goto(`${base}/?nobrief&nowelcome#/five-dice`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-intro", INTRO); await p.locator(".fw-roll").waitFor();
   await shot(p, "solo-start", 400); let want = 0, zeros = 0;
   for (let turn = 0; turn < 13; turn++) {
     await p.locator(".fw-roll").click(); if (!turn) await shot(p, "solo-rolling", 170); await p.locator(".fw-roll:has-text('Roll again')").waitFor({ timeout: 8000 });
@@ -43,13 +43,13 @@ async function solo() {
 }
 
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 9); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 9); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, n), phones = await Promise.all(NAMES.map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 9); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/five-dice`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-intro`, INTRO); await tv.locator(".fw-poster").nth(n - 1).waitFor();
+  await tv.goto(`${base}/?nobrief&nowelcome#/five-dice`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-intro`, INTRO); await tv.locator(".fw-poster").nth(n - 1).waitFor();
   const T = `tv${n}-`, end = Date.now() + 200_000; let turns = 0; await fits(tv, `TV of ${n}`);
   while (Date.now() < end && !await tv.locator(".result, .film:not(.out)").count()) {
     for (const [i, ph] of phones.entries()) {
@@ -69,7 +69,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = Math.min(width, height) < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/five-dice`); await p.locator(".lobby-start").click(); await film(p, `${width}x${height}`, INTRO); await p.locator(".fw-roll, .tg-btn").first().click(); await p.locator(".fw-roll:has-text('Roll again'), .tg-btn:has-text('Roll again')").first().waitFor(); await p.waitForTimeout(300);
+    await p.goto(`${base}/?nobrief&nowelcome#/five-dice`); await p.locator(".lobby-start").click(); await film(p, `${width}x${height}`, INTRO); await p.locator(".fw-roll, .tg-btn").first().click(); await p.locator(".fw-roll:has-text('Roll again'), .tg-btn:has-text('Roll again')").first().waitFor(); await p.waitForTimeout(300);
     if (await p.locator("#fw").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: no saloon`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }

@@ -24,6 +24,7 @@ import { fhSfx } from "../lib/fhsfx.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BINGO_FILM } from "../lib/fhfilm.js";
 import { spinsFilm } from "../lib/fhwin.js";
+import { brief } from "../lib/brief.js";
 
 const DAB = 10, LINE = 50, SHORT_WIN = 200, STANDING = 20; // STANDING: solo, for every hit the hall could still have taken
 // How many hits the hall can take, by number of players. Played out by computer so a room that gets about two in three right
@@ -70,6 +71,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   musicStart("fullhouse"); // the end page takes over from it
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
   const hold = (ms) => new Promise((r) => life.track(countdown(ms, null, r))); // waits, and stands still while the game is paused

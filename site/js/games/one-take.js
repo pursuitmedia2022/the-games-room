@@ -17,6 +17,7 @@ import { boogieFilm } from "../lib/laewin.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { TOMATO, SPLAT, people, laeSfx } from "../lib/live.js";
+import { brief } from "../lib/brief.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
 const STAR_RUN = 5; // right answers in a row that earn the winner's film when you play on your own
@@ -55,6 +56,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   const music = musicStart("houseband");
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
 

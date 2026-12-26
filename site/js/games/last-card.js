@@ -19,6 +19,7 @@ import { LCLINES, LCROOM } from "../data/lclines.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { LAST_CAPE_FILM, winFilm } from "../lib/lcfilm.js";
+import { brief } from "../lib/brief.js";
 
 const W = 1600, H = 900; // the table is drawn at this size and scaled to fit
 const TURN_MS = 45_000, CATCH_MS = 3600;
@@ -92,6 +93,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   const music = musicStart("lastcard"); // Kevin 2026-12-13 picked Funky Felony, same level as Smug Lounge
+  await brief(game); if (!life.alive) return;
   const people = gamePlayers();
   const party = isParty(people);
   let cpus = picks.slice(0, 3);

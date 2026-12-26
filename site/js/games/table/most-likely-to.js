@@ -15,6 +15,7 @@ import { levelOf } from "../../data/drinking.js";
 import { LIKELY, printed } from "../../data/disgrace.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { NEWS_FILM, bossFilm } from "../../lib/ddfilm.js";
+import { brief } from "../../lib/brief.js";
 
 const ROUNDS = 12, SEEN = "disgrace:seen";
 const ASK = ["I need a name, and I need it now!", "Who’s it going to be, people?", "The presses are getting cold!", "Give me a face for the front page!", "Somebody in this room did it.", "I smell a story. Or it’s the ink."];
@@ -108,6 +109,7 @@ export default async function play(root, game) {
     await playFilm(NEWS_FILM, players); if (!life.alive) return;
     musicStart("thegossip");
   }
+  await brief(game, players); if (!life.alive) return;
   const party = isParty(players), deck = deal(opts.level()), T = hall(ui, players), printedPages = [];
   window.addEventListener("gamesroom:leave", () => T.stop(), { once: true });
 

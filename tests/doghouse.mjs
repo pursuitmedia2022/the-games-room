@@ -36,7 +36,7 @@ const money = (p) => p.evaluate(() => [...document.querySelectorAll(".dh-seat:no
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/holdem`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look");
+  await p.goto(`${base}/?nobrief&nowelcome#/holdem`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look");
   await p.getByText("Last one standing").click(); await p.locator(".lobby-start").click(); await film(p, "solo"); await p.locator(".dh-b").first().waitFor({ timeout: 15_000 });
   check(await p.locator(".dh-seat").count() === 5, "you and four dogs should sit down"); await shot(p, "solo-go", 100); let hands = 0; const end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
@@ -49,13 +49,13 @@ async function solo() {
 }
 
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 7); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 7); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, n), phones = await Promise.all(NAMES.map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 7); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/holdem`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); if (n > 3) await tv.getByText("Last one standing").click(); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
+  await tv.goto(`${base}/?nobrief&nowelcome#/holdem`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); if (n > 3) await tv.getByText("Last one standing").click(); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
   const T = `tv${n}-`, end = Date.now() + 150_000, seats = Math.max(5, n); let goes = 0, most = 0; await tv.locator(".dh-plate").nth(seats - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
     if (await walkies(tv, `tv${n}`)) continue; await fits(tv, `TV of ${n}`); most = Math.max(most, await tv.locator(".dh-in").count());
@@ -75,7 +75,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = height < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 4); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/holdem`); await p.locator(".lobby-start").click(); await film(p, `${width}x${height}`); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }); if (!small) await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`, 100); await p.locator(".dh-b").nth(1).click({ timeout: 5_000 }); await p.waitForTimeout(700); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }).catch(() => {});
+    await p.goto(`${base}/?nobrief&nowelcome#/holdem`); await p.locator(".lobby-start").click(); await film(p, `${width}x${height}`); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }); if (!small) await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`, 100); await p.locator(".dh-b").nth(1).click({ timeout: 5_000 }); await p.waitForTimeout(700); await p.locator(".dh-b").first().waitFor({ timeout: 25_000 }).catch(() => {});
     if (!small) await fits(p, `${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }

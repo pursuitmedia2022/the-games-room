@@ -15,7 +15,7 @@ await page.addInitScript(() => {
   window.setInterval = (fn, ms, ...a) => si(fn, (ms || 0) / 4, ...a);
   matchMedia = ((m) => (q) => (q.includes("reduced-motion") ? { matches: true } : m.call(window, q)))(window.matchMedia);
 });
-await page.goto(base + "/#/final-reel");
+await page.goto(base + "/?nobrief#/final-reel");
 await page.waitForSelector(".fr-setup");
 if (shots) await page.screenshot({ path: `${shots}/reel-setup.png` });
 // one player, so the computer joins
@@ -48,8 +48,8 @@ while (Date.now() < end) {
 console.log("answered", answered);
 // Jump to one answer from winning: give player 1 a full reel and put them next to a piece space.
 // (If the first game already finished, start a fresh one to edit.)
-await page.goto(base + "/#/");
-await page.goto(base + "/#/final-reel");
+await page.goto(base + "/?nobrief#/");
+await page.goto(base + "/?nobrief#/final-reel");
 await page.waitForSelector(".fr-setup");
 if (!(await page.locator('[data-a="resume"]').count())) { await page.click('[data-a="start"]'); await page.waitForSelector(".fr-board"); }
 await page.evaluate(() => {
@@ -57,8 +57,8 @@ await page.evaluate(() => {
   g.players[0].pieces = { gen: 1, his: 1, geo: 1 }; g.players[0].pos = 1; g.turn = 0; g.roll = 0;
   localStorage.setItem("gamesroom:reel:game", JSON.stringify(g));
 });
-await page.goto(base + "/#/");
-await page.goto(base + "/#/final-reel");
+await page.goto(base + "/?nobrief#/");
+await page.goto(base + "/?nobrief#/final-reel");
 await page.click('[data-a="resume"]');
 // keep trying until a final question comes up, then answer it right
 const end2 = Date.now() + 90_000; // the dice are random, so reaching a piece space can take a few turns
@@ -88,7 +88,7 @@ while (Date.now() < end2 && !won) {
 }
 if (won) { await page.waitForTimeout(800); if (shots) await page.screenshot({ path: `${shots}/reel-win.png` }); }
 const m = await browser.newPage({ viewport: { width: 375, height: 760 } });
-await m.goto(base + "/#/final-reel");
+await m.goto(base + "/?nobrief#/final-reel");
 await m.waitForSelector(".fr-setup");
 const over = await m.evaluate(() => document.querySelector(".fr").scrollWidth > innerWidth + 1);
 if (shots) await m.screenshot({ path: `${shots}/reel-mobile.png` });

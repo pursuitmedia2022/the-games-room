@@ -31,7 +31,7 @@ const fits = async (p, who) => { await p.waitForFunction(() => document.querySel
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/roulette`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); let have = 1000, spins = 0; const all = ["n17", "n0", "n36", "n1", "red", "black", "even", "odd", "low", "high", "d1", "d2", "d3", "c1", "c2", "c3"];
+  await p.goto(`${base}/?nobrief&nowelcome#/roulette`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); let have = 1000, spins = 0; const all = ["n17", "n0", "n36", "n1", "red", "black", "even", "odd", "low", "high", "d1", "d2", "d3", "c1", "c2", "c3"];
   for (; spins < SPINS && have >= 10; spins++) {
     await p.locator(".rt-spot").first().waitFor({ timeout: 15_000 }); check(await p.locator(".rt-spot").count() === 49, "there should be 49 places to bet"); check(num((await p.locator(".rt-p em").first().textContent())) === have, `spin ${spins}: ${have} chips expected`);
     const bets = {}, v = [10, 25, 50, 100][spins % 4]; if (v <= have) await p.locator(".rt-value").nth(spins % 4).click(); const chip = v <= have ? v : 10; if (chip !== v) await p.locator(".rt-value").first().click();
@@ -46,11 +46,11 @@ async function solo() {
 }
 
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3); const tv = await ctx.newPage(); tv.setDefaultTimeout(9000); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3); const tv = await ctx.newPage(); tv.setDefaultTimeout(9000); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, n), phones = await Promise.all(NAMES.map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }), ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph; }));
-  await tv.goto(`${base}/?nowelcome#/roulette`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`); const T = `tv${n}-`, have = Object.fromEntries(NAMES.map((x) => [x, 1000])), OUT = ["red", "black", "odd", "even", "high", "low", "d1", "d2", "d3", "c1", "c2", "c3"]; let spins = 0;
+  await tv.goto(`${base}/?nobrief&nowelcome#/roulette`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`); const T = `tv${n}-`, have = Object.fromEntries(NAMES.map((x) => [x, 1000])), OUT = ["red", "black", "odd", "even", "high", "low", "d1", "d2", "d3", "c1", "c2", "c3"]; let spins = 0;
   for (; spins < SPINS; spins++) {
     const bets = NAMES.map((_, i) => (spins === 1 ? ["n17", "red", "n0", "d2"] : [`n${(i * 5 + spins * 3 + 8) % 37}`, `n${(i * 11 + spins + 20) % 37}`, OUT[(i + spins) % 12], OUT[(i * 5 + spins + 3) % 12]])), on = {}; // on the second spin everybody bets on the same places
     await Promise.all(phones.map(async (ph, i) => { if (have[NAMES[i]] < 10) return; await ph.locator(".rl-pboard .rspot").first().waitFor({ timeout: 20_000 }); if (i === 1) await shot(ph, "phone-empty", 300); await ph.locator(".rl-pile").nth(1).tap(); on[NAMES[i]] = {}; let left = have[NAMES[i]]; for (const id of bets[i]) { if (left < 25) break; await ph.locator(`.rspot[data-id="${id}"]`).tap(); left -= 25; on[NAMES[i]][id] = (on[NAMES[i]][id] || 0) + 25; } if (i === 1) await shot(ph, "phone-bets", 400); }));
@@ -66,7 +66,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const name = `${width}x${height}`, small = height < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 4); const p = await ctx.newPage(); watch(p, name);
-    await p.goto(`${base}/?nowelcome#/roulette`); await p.locator(".lobby-start").click(); await film(p, name); await p.locator(".rt-spot, .rl-board .rspot").first().waitFor({ timeout: 15_000 }); const big = await p.locator("#rt").count(); check(small || big, `${name}: no casino table`);
+    await p.goto(`${base}/?nobrief&nowelcome#/roulette`); await p.locator(".lobby-start").click(); await film(p, name); await p.locator(".rt-spot, .rl-board .rspot").first().waitFor({ timeout: 15_000 }); const big = await p.locator("#rt").count(); check(small || big, `${name}: no casino table`);
     for (const id of ["n17", "n32", "red"]) await p.locator(`:is(.rt-spot, .rl-board .rspot)[data-id="${id}"]`).click(); await p.waitForTimeout(300); if (big) await fits(p, name); await shot(p, `shape-${name}-bets`); if (!big) return ctx.close();
     await p.locator(".rt-btn", { hasText: "Spin" }).click(); await p.waitForTimeout(900); await fits(p, `${name} spin`); await shot(p, `shape-${name}-spin`); await p.locator(".rt-next .btn").waitFor({ timeout: 15_000 }); await p.waitForTimeout(900); await fits(p, `${name} result`); await shot(p, `shape-${name}-win`); await ctx.close();
   })); console.log("shapes looked at");

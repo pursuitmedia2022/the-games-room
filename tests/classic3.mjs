@@ -79,7 +79,7 @@ if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", so
 if (process.env.SOLO_ONLY) { await browser.close(); if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); } console.log(`${GAMES.join(", ")} passed solo.`); process.exit(0); }
 
 // Party: a TV and two phones.
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});

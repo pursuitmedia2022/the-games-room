@@ -24,7 +24,7 @@ const won = new Set(), winFilm = async (p, name) => { const f = p.locator('.film
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4);
   const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400);
+  await p.goto(`${base}/?nobrief&nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400);
   await p.locator(".lobby-start").click(); await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, "solo-film", 2200); await p.locator(".film-skip").click({ timeout: 3000 }).catch(() => check(false, "the film ended by itself")); let last = "", asked = 0, picked = 0, climbs = 0; const news = new Set(); const end = Date.now() + 170_000;
   while (Date.now() < end && !(await p.locator(".result").count())) {
     await winFilm(p, "solo");
@@ -42,7 +42,7 @@ async function solo() {
 
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 4);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const saved = () => (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "");
   await tv.waitForFunction(() => /^[A-Z]{4}$/.test((Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, "")), null, { timeout: 15_000 });
   const code = await tv.evaluate(saved);
@@ -51,7 +51,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/take-your-pick`); await tv.waitForTimeout(1200); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
+  await tv.goto(`${base}/?nobrief&nowelcome#/take-your-pick`); await tv.waitForTimeout(1200); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 2000); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
   let asked = 0, lastQ = "", chose = 0, went = 0; const saw = new Set(), T = `tv${N}-`; const end = Date.now() + 170_000;
   while (Date.now() < end && !(await tv.locator(".result").count())) {
     await winFilm(tv, "party");
@@ -83,7 +83,7 @@ async function music() {
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/?nobrief&nowelcome#/take-your-pick`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async () => (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); // the lounge loop is there but silent
   let l = await lobby(); check(l === "80.0 loop", `music: the first start screen should play "80.0 loop", was "${l}"`);
   await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await is("32.4", "the film"); await p.locator(".film-skip").click(); await is("80.0 loop", "the game"); await p.locator("#tp").waitFor({ timeout: 20000 }); await is("80.0 loop", "the board");

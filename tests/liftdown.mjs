@@ -25,7 +25,7 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
   for (const e of document.querySelectorAll(".ld-end > *")) if (e.scrollWidth > e.parentElement.clientWidth + 2) bad.push(`too long at the end: ${e.textContent}`);
   return [!bad.length, `${who}: ${[...new Set(bad)].join("; ")}`];
 }, who));
-const open = async (p) => { await p.goto(`${base}/?nowelcome#/never-have-i-ever`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
+const open = async (p) => { await p.goto(`${base}/?nobrief&nowelcome#/never-have-i-ever`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
 /** The intro film after Start: it comes on, and Skip ends it. */
 const film = async (p, who) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Never Have I Ever intro film", `${who}: the wrong film`); await shot(p, `${who}-film`, 900); await f.locator(".film-skip").click(); };
 /** The winner's film, before the cashier. */
@@ -53,7 +53,7 @@ async function alone(n) {
   await shot(p, `${who}-result`, 700); console.log(`${who}: ${goes} goes, sins ${last}`); await ctx.close();
 }
 async function group(n) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bernadette", "Cal", "Dot", "Christopher", "Fran", "Gus", "Maximilian Long"].slice(0, n).map(async (name, i) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name); await ph.waitForTimeout(i * 150);

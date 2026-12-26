@@ -31,7 +31,7 @@ async function music() {
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/?nobrief&nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
   await lobby("64.6", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("47.4", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
   await p.locator(".film-skip").click();
@@ -44,7 +44,7 @@ async function music() {
 /** Solo: gets the questions numbered in `miss` wrong. */
 async function solo(name, miss, wantOver, wantScore) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, name);
+  await p.goto(`${base}/?nobrief&nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, name);
   let last = "", asked = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
     await winFilm(p, name); const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
@@ -62,7 +62,7 @@ async function solo(name, miss, wantOver, wantScore) {
 /** A party. plan(i, asked, isGhost) says whether phone i answers right (true), wrong (false) or not at all (null). Ghosts always haunt the player with the fewest candles. */
 async function group(name, size, plan) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
-  const tv = await ctx.newPage(); watch(tv, name + " TV"); await tv.goto(`${base}/?nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, name + " TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = []; // one at a time, so the seats are in order
   for (const nm of ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, size)) {
@@ -70,7 +70,7 @@ async function group(name, size, plan) {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(nm); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); phones.push(ph);
   }
-  await tv.goto(`${base}/?nowelcome#/sound-check`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, name);
+  await tv.goto(`${base}/?nobrief&nowelcome#/sound-check`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, name);
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), ghost: /haunt/.test(document.querySelector(".pk-meta")?.textContent || ""), seats: [...document.querySelectorAll(".oq-haunt .oq-seat:not(.hit)")].map((b) => +/(\d) candles/.exec(b.getAttribute("aria-label"))[1]), page: document.querySelector(".oq-page")?.textContent || "" }));
   let asked = 0, last = ""; const end = Date.now() + 200_000, T = `${name}${size}-`, saw = new Set(), bigs = new Set();
   while (Date.now() < end) {

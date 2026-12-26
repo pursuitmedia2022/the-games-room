@@ -20,6 +20,7 @@ import { playFilm, warm } from "../../lib/film.js";
 import { PARTY_FILM } from "../../lib/mofilm.js";
 import { cellFilm } from "../../lib/mowinfilm.js";
 import { SAYS, HUNCH } from "../../data/motivelines.js";
+import { brief } from "../../lib/brief.js";
 
 const CPU_NAMES = ["Miss Prentiss", "Sergeant Doyle"];
 const NIGHT = HOURS.length, BLACKOUTS = [2, 5], OPEN = 3; // hours in a night, the hours that end with the lights out, and the rooms that never go dark
@@ -55,6 +56,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   const music = musicStart("motive"), humans = gamePlayers().slice(0, 8), solo = !isParty(humans), players = humans.slice(), me = solo ? players[0] : null;
+  if (!saved) { await brief(game); if (!life.alive) return; }
   for (let i = 0; players.length < 3; i++) players.push(cpuPlayer(i, CPU_NAMES[i]));
   players.forEach((p) => { p.score = 0; p.known = new Set(); p.room = "lobby"; p.jail = 0; p.wrong = 0; });
   /** Nothing goes on once the player has left the game. */
