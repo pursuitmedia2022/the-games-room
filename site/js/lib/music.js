@@ -58,6 +58,7 @@ const TRACKS = {
   lastcape: N("lastcape", 50.7, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
   stolentache: N("stolentache", 49.6, .26), getawayride: N("getawayride", 31.6, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
+  crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), // Last Orders
   // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
   begood: N("begood", 46.3, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
@@ -75,9 +76,11 @@ const TRACKS = {
   stealth: N("stealth", 14.14939), divorce: N("divorce", 13.79161), gazette: N("gazette", 13.69995), tip: N("tip", 12.00000),
   oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
+  // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
+  fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape" };
+const SONGS = { "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "close-call": "lightthefuse", "lie-detector": "gungesong", "odd-one-out": "overthesidesong", "take-your-pick": "upupup", "full-house": "onenumberaway", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

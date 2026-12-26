@@ -5,7 +5,9 @@ body.ingame[data-felt="lk-truth"], body.phone.on-felt[data-felt="lk-truth"] { --
 body.ingame[data-felt="lk-truth"]:has(#vow) { background: #150a18; overflow: hidden; }
 body.ingame[data-felt="lk-truth"]:has(#vow) .nr-bot { opacity: 0; }
 body.ingame[data-felt="lk-truth"]:has(#vow) :is(.nr-line, .ladder) { display: none; } /* everyone is in the pew */
-.vow::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: var(--nr-top); box-sizing: border-box; background: #170b1c; border-bottom: 2px solid #e9b949; } /* a solid bar: Kevin didn't like the fade behind the top row */
+.vow::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--nr-top) * 1.55); background: linear-gradient(rgba(18,7,24,.8), rgba(18,7,24,.72) 25%, rgba(18,7,24,.52) 48%, rgba(18,7,24,.26) 70%, rgba(18,7,24,.08) 87%, transparent); } /* a light fade, so the chapel shows behind the top row (Kevin 2026-12-26: not a solid bar) */
+body.ingame[data-felt="lk-truth"]:has(#vow) .nr-top { display: none; }
+body.ingame[data-felt="lk-truth"]:has(#vow) .topbar { text-shadow: 0 1px 6px rgba(0,0,0,.8); }
 .vow { position: fixed; inset: 0; z-index: 0; overflow: clip; color: #fff; font: 600 18px/1.25 "Open Sans", sans-serif; text-align: center; }
 .vow p { margin: 0; }
 .vow-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; } .vow-stage > * { position: absolute; pointer-events: none; } .vow-stage > .vow-board { pointer-events: auto; }

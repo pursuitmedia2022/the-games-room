@@ -11,6 +11,7 @@ import { avatarPic } from "../../data/avatars.js";
 import { lookFelt } from "../../lib/looks.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 import { TRUTHS } from "../../data/drinking.js";
 
 const PICK_MS = 45_000, VOTE_MS = 60_000; // the vote waits for the story, so it gets longer
@@ -37,11 +38,13 @@ const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="t
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
+  themeSong("fatherpint", "backpew"); // sung once on the start screen
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "choir", "boing", "laugh", "gasp", "m-glug", "tick"]);
   await intro(ui.body, game, { extra: opts,
     rules: ["Everyone sits in the pew. One at a time, you're called into the booth and your question goes up on the board.", "Truth: answer it out loud, honestly. Then the room votes. If they believe you, it's a halo and 10 points. If they don't, you sip.", "Sip: keep your secret, take a drink and wear the devil horns.", "Most halos at the end wins."] });
   if (!life.alive) return;
+  musicStart("backpew");
   lookFelt("truth");
   const players = await seated(ui.body, 2);
   if (!life.alive) return;
