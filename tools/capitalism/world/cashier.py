@@ -88,7 +88,7 @@ if mode == "tiles":
 if mode == "card":
     def f():
         r = [rrect(2.35, 1.48, .17, -.03, .03, g, .012), rrect(2.32, 1.45, .15, -.042, .042, M("#0c0d12", .5, metal=.6), .008)]
-        y = .05; r += [txt("THE GAMES ROOM", (-2.02, 1.06, y), .27, g, rot=(0, 0, 0), ex=.008, align="LEFT", bev=.003), txt("House", (1.6, -.56, y), .64, g, "MrDafoe", rot=(0, 0, 0), ex=.008, align="RIGHT", bev=.003), txt("Member", (2.02, -1.0, y), .64, g, "MrDafoe", rot=(0, 0, 0), ex=.008, align="RIGHT", bev=.003)]
+        y = .05; r += [txt("THE GAMES ROOM", (-2.02, 1.06, y), .27, g, rot=(0, 0, 0), ex=.008, align="LEFT", bev=.003), txt("House", (1.36, -.56, y), .64, g, "MrDafoe", rot=(0, 0, 0), ex=.008, align="CENTER", bev=.003), txt("Member", (1.36, -1.0, y), .64, g, "MrDafoe", rot=(0, 0, 0), ex=.008, align="CENTER", bev=.003)]
         # the chip on the card is a gold die
         def d():
             z = [rrect(.33, .33, .08, .0, .07, g, .02)]; z += [ball((a*.17, b*.17, .075), .055, blk, (1, 1, .4), 20) for a, b in ((-1, -1), (1, 1), (0, 0), (-1, 1), (1, -1))]; return z
