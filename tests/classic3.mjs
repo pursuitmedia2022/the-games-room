@@ -54,6 +54,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "b
 const soloStep = {
   broadside: async () => { if (await clickAny(tv.locator(".b2-card:not(.gone)[tabindex='0']"))) return; if (Math.random() < .5) await clickAny(tv.locator(".b2-special[aria-pressed=false]")); if (await clickAny(tv.locator(".bs-cell"))) return; await clickAny(tv.locator("main .tg-actions button").filter({ hasText: /set sail/ })); },
   wordsmith: async () => {
+    if (await tv.locator(".film-skip").count()) return tv.locator(".film-skip").click({ timeout: 800 }).catch(() => {});
     const pass = tv.locator(".ws-acts button", { hasText: /^Pass$/ });
     if (await pass.count()) await pass.click({ timeout: 800 }).catch(() => {});
   },

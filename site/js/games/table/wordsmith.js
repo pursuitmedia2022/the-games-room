@@ -16,9 +16,12 @@ import { wordStage, worth } from "../../lib/wordstage.js";
 import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { SPELL_FILM } from "../../lib/wsfilm.js";
 
 let DICT = null;
+let filmShown = false; // the intro film plays before the first new game each time the app is opened
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 export async function loadWords() {
   if (DICT) return DICT;
@@ -85,15 +88,20 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   lookFelt("words");
   const dictP = loadWords();
-  themeSong("spellitout", "letterlounge"); // sung once on the start screen
+  const film = !filmShown;
+  if (film) SPELL_FILM.load(); else themeSong("spellitout", "letterlounge"); // sung on the start screen, unless the film is about to sing it
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Coloured squares boost your score: 2L and 3L multiply a letter, 2W and 3W the whole word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
   });
   if (!life.alive) return;
-  musicStart("letterlounge");
-  const dict = await dictP;
   const humans = gamePlayers();
   const party = isParty(humans);
+  if (film && !saved) { // not when they carry on with a game
+    filmShown = true; musicStop(); if (party) phoneWait("Eyes on the TV. The letters are dancing.");
+    await playFilm(SPELL_FILM, humans); if (!life.alive) return;
+  }
+  musicStart("letterlounge");
+  const dict = await dictP;
   const players = humans.slice(0, 4);
   if (players.length < 2) players.push(cpuPlayer(0, "Computer"));
   let bag = newBag();
