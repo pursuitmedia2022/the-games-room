@@ -29,7 +29,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 const { sin, cos, abs, PI } = Math;
 
-export function director(X, stars, winner) {
+/** win: the winner's film (lib/ccwin.js) is given the tent, the cannons and the rest, and returns its own draw(T). */
+export function director(X, stars, winner, win = null) {
   const q = X.canvas.width / W;
   stars.forEach((s) => { s.n = +s.color.slice(3) - 1; });
   const rest = [...stars.keys()].filter((i) => i !== winner); // everybody but the winner
@@ -122,6 +123,7 @@ export function director(X, stars, winner) {
   const starAt = (x, y, r, turn, fill) => { X.save(); X.translate(x, y); X.rotate(turn); X.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, R = i % 2 ? r * .44 : r; X.lineTo(cos(a) * R, sin(a) * R); } X.closePath(); X.fillStyle = fill; X.strokeStyle = "#a86a12"; X.lineWidth = r * .09; X.lineJoin = "round"; X.stroke(); X.fill(); X.restore(); };
   function confetti(t) { if (t < 0) return; for (let i = 0; i < 80; i++) { const y = t * (220 + noise(i) * 200) - noise(i + 7) * 700 - 60, x = noise(i + 3) * W + sin(t * 3 + i) * 34; if (y < -40 || y > H + 30) continue; at(x, y, () => { X.fillStyle = ["#ffd23f", "#fff", "#e0262f", "#1f6fe5", "#18a04a", "#ec3c96"][i % 6]; X.fillRect(-9, -6, 18, 12); }, { turn: t * 4 + i, sy: sin(t * 7 + i) }); } }
 
+  if (win) return win({ X, q, stars, soft, camera, shake, flash, tent, shade, chip, cannon, mouth, bang, dust, spark, fuse, streak, word, confetti });
   /* ---------- the story ---------- */
   const HX = 1010, HY = 150; // where the roof gives way
   function tuesday(T) { // 0 to 5

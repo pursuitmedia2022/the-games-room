@@ -26,6 +26,8 @@ if (only !== "rules") {
   }, K);
   const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
   const taken = new Set(), shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
+  // the winner's film, at the end of a party: seen once, then skipped
+  let filmSeen = false; const winFilm = async (p) => { const f = p.locator('.film[aria-label^="The winner"]'); if (filmSeen || !await f.count()) return; filmSeen = true; await shot(p, "winfilm", 600); await p.locator(".film-skip").click({ timeout: 2000 }).catch(() => {}); };
   const state = (p) => p.evaluate(() => { const box = document.querySelector(".cb-in-box"), r = box?.getBoundingClientRect(), on = [...document.querySelectorAll(".cb-sand > :is(.cb-p, .cb-tgt)")].map((e) => parseFloat(e.style.left));
     return { q: document.querySelector(".cb-in-box .question")?.textContent, aim: !!document.querySelector(".cb-go:not(:disabled)"), full: !!document.querySelector(".cb-box.full"), fresh: !!document.querySelector(".cb-box.new"), final: !!document.querySelector(".cb-box.final"), over: !!document.querySelector(".result"), guns: document.querySelectorAll(".cb-cans:not(.away) .cb-gun").length, head: document.querySelector(".full .cb-big")?.textContent, boxLow: r ? r.bottom / innerHeight : 0, spill: box ? box.scrollWidth > box.clientWidth + 2 : false, on }; });
 
@@ -54,7 +56,7 @@ if (only !== "rules") {
     await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, `tv${N}-film`, 1500); await shot(phones[0], "phone-film"); check(/short of a star/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await tv.locator(".film-skip").click({ timeout: 3000 });
     const T = `tv${N}-${W}x${H}-`, score = Array(N).fill(0), offs = [0, 0.1, 0.3, 0.3, 0.45, 0.6, 0.02, 1.6]; let last = "", n = 0, done = 0; const end = Date.now() + 200_000;
     while (Date.now() < end) {
-      const s = await state(tv); if (s.over) break; check(!s.spill && s.boxLow < 0.84, `TV: a box does not fit (${s.head || s.q})`);
+      await winFilm(tv); const s = await state(tv); if (s.over) break; check(!s.spill && s.boxLow < 0.84, `TV: a box does not fit (${s.head || s.q})`);
       if (s.fresh) await shot(tv, `${T}target-${Math.floor(n / 2)}`, 250); if (s.final) await shot(tv, `${T}final`, 700);
       if (s.q && s.q !== last && s.guns === N) {
         last = s.q; n++; const q = Q.get(s.q), guess = new Map(), sit = n === 3 ? N - 1 : -1; await shot(tv, `${T}aim`, 300);
