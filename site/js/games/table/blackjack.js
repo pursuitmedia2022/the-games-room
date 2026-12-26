@@ -15,6 +15,7 @@ import { shoe, cardEl, chipEl } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
 export { pile };
@@ -71,6 +72,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const loading = ready();
+  themeSong("hitme", "viproom");
   const len = optionRow("How long?", [{ id: "10", label: "10 hands" }, { id: "20", label: "20 hands" }], "bj-len", "10");
   await intro(ui.body, game, {
     rules: ["Put your chips down, then get closer to 21 than the dealer without going over.",
@@ -83,6 +85,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("club");
+  musicStart("viproom");
   const people = gamePlayers();
   const party = isParty(people);
   sitDown(people);

@@ -15,6 +15,7 @@ import { factsFor } from "../data/facts.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { GUNGE_FILM } from "../lib/tmfilm.js";
+import { profFilm } from "../lib/tmwin.js";
 import { tub, labReady, labSfx as sfx, FULL } from "../lib/truthlab.js";
 
 const TESTS = 12, MS = 15_000;
@@ -155,6 +156,7 @@ export default async function play(root, game) {
     players.forEach((p) => tell(p, { step: "wait", big: best.includes(p) && top ? "You win!" : "All done", text: `${p.score.toLocaleString()} points.`, wrong: 0 }));
     await hold(4600, true); if (!life.alive) return;
   }
+  if (top && (!solo || me.wrong < FULL)) { if (party.room) phoneWait("Eyes on the TV! It’s the Professor’s turn."); await playFilm(profFilm(best), players); if (!life.alive) return; } // alone: only if you stayed out of the gunge
   spot.forEach((s) => s.t.stop());
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {

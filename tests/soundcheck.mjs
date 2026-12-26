@@ -16,6 +16,8 @@ const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.me
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 // the Phantom's intro film: it comes up after Start, and Skip goes straight to the first act
+// the winner's film, after the bow: seen once, then skipped
+const won = new Set(), winFilm = async (p, name) => { const f = p.locator('.film[aria-label^="The winner"]'); if (won.has(name) || !await f.count()) return; won.add(name); await shot(p, `${name}-winfilm`, 1500); await p.locator(".film-skip").click({ timeout: 5000 }); };
 const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, name + "-film", 4200); await p.locator(".film-skip").click(); await p.locator(".film").waitFor({ state: "detached", timeout: 5000 }); };
 const state = (p) => p.evaluate(() => ({ q: document.querySelector(".op-in .question, .op-clues li")?.textContent, who: !!document.querySelector(".op-clues"), live: !!document.querySelector("button.op-ans:not(:disabled)"), o: [...document.querySelectorAll(".op-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".op-ans.correct"),
   big: document.querySelector(".op-big")?.textContent || "", kick: document.querySelector(".op-k")?.textContent || "", title: !!document.querySelector(".op-in.title"), bow: !!document.querySelector(".op-in.bow"), over: !!document.querySelector(".result"),
@@ -45,7 +47,7 @@ async function solo(name, miss, wantOver, wantScore) {
   await p.goto(`${base}/?nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, name);
   let last = "", asked = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
+    await winFilm(p, name); const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
     if (s.live && s.q !== last) { last = s.q; asked++; const i = s.o.indexOf(ANSWER.get(s.q)); check(i >= 0, `no right answer: ${s.q}`); if (asked === 2 || asked === 7 || asked === 12) await shot(p, `${name}-q${asked}`, 200); await p.locator(".op-ans").nth(miss.includes(asked) ? (i + 1) % 4 : i).click({ timeout: 2500 }).catch(() => {}); }
     else if (s.title && asked) await shot(p, `${name}-act`, 500);
     else if (s.bow) await shot(p, `${name}-bow`, 900);
@@ -72,7 +74,7 @@ async function group(name, size, plan) {
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), ghost: /haunt/.test(document.querySelector(".pk-meta")?.textContent || ""), seats: [...document.querySelectorAll(".oq-haunt .oq-seat:not(.hit)")].map((b) => +/(\d) candles/.exec(b.getAttribute("aria-label"))[1]), page: document.querySelector(".oq-page")?.textContent || "" }));
   let asked = 0, last = ""; const end = Date.now() + 200_000, T = `${name}${size}-`, saw = new Set(), bigs = new Set();
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; check(!t.spill, `${name} TV: words do not fit: ${t.big || t.q}`); if (t.big) bigs.add(t.big);
+    await winFilm(tv, name); const t = await state(tv); if (t.over) break; check(!t.spill, `${name} TV: words do not fit: ${t.big || t.q}`); if (t.big) bigs.add(t.big);
     if (t.q && t.q !== last && !t.done) { last = t.q; asked++; }
     if (asked === 1 && t.done) await shot(tv, T + "answered"); if (t.q && !t.done && asked === 2) await shot(tv, T + "question", 200); if (t.who && !t.done && t.ghosts) await shot(tv, T + "who", 200);
     if (/Lights out|new ghosts/.test(t.big)) await shot(tv, T + "out", 400); if (/haunts/.test(t.big)) await shot(tv, T + "haunts", 330); if (/is back/.test(t.big)) await shot(tv, T + "back", 200); if (/themselves/.test(t.big)) await shot(tv, T + "spared", 200); if (/choosing/.test(t.big)) await shot(tv, T + "choosing", 100); if (t.bow) await shot(tv, T + "bow", 900);
