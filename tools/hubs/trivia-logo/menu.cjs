@@ -1,0 +1,9 @@
+// node menu.cjs <svg dir> <out dir>: the real home menu (served from site/ on 8787) with each idea swapped in
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();
+for(const f of fs.readdirSync(process.argv[2]).filter(f=>f.endsWith('.svg')).sort()){
+const p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:2});
+await p.route('**/trivia-games.svg*',r=>r.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(''+process.argv[2]+'/'+f,'utf8').replace('</style>','*{animation:none!important}</style>')}));
+await p.goto('http://127.0.0.1:8787/');await p.waitForTimeout(14000);
+const n=f[0];await p.screenshot({path:`${process.argv[3]}/m${n}.png`});
+await p.close()}
+await b.close()})()
