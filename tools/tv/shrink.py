@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SCENES = """kings-cup/bath-room pyramid/valley mountain/scene balls-deep/room last-orders/flood club21/room disgrace/hall five-dice/saloon
-double-bill/whole doghouse/club volcano/awake volcano/asleep chess/hall inside-job/room inside-job/room-police
+double-bill/board/plate doghouse/club volcano/awake volcano/asleep chess/hall inside-job/room inside-job/room-police
 roulette/table roulette/spin roulette/winbg roulette/board""".split()
 DICE = [f"five-dice/{k}{n}" for k in ("in", "up") for n in range(1, 7)]  # 6 x 4 frames each, all twelve loaded at once
 JOBS = [(n, 0.75, 2100) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]

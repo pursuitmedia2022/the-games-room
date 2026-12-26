@@ -1,126 +1,84 @@
-// Double Bill: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/doublebill.mjs http://127.0.0.1:8787 [shots-dir] [solo|dinner|party|shapes|music|film] [phones, 2 to 8]
+// Double Bill, the jungle race: checks the rules, then plays it solo and with phones to the end through the real Worker (run `npm run dev:nologin` first).
+// Usage: node tests/doublebill.mjs http://127.0.0.1:8787 [shots-dir] [rules|solo|party|shapes] [phones, 1 to 8, or one shape: tv, 4x3, wide, sideways]
 import { createRequire } from "node:module";
-import { PAIRS } from "../site/js/data/doublebill.js";
-import { EVENTS } from "../site/js/data/timeline.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
-const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 8), errors = [];
+const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 4) || 4, SHAPE = process.argv[5], errors = [], ID = "double-bill", K = 5;
 const check = (ok, what) => { if (!ok) errors.push(what); };
-const YEAR = new Map(EVENTS.map((e) => [e.e, e.y])), ANSWER = new Map(PAIRS.flatMap((p) => [[p.q + p.l + p.r, p.a], [p.q + p.r + p.l, p.a && (p.a === "l" ? "r" : "l")]])); // the game swaps the sides at random
-const rightSide = ([q, l, r]) => (q === "Which came first?" && YEAR.has(l) && YEAR.has(r) ? (YEAR.get(l) < YEAR.get(r) ? "l" : "r") : ANSWER.get(q + l + r)); // null = both hold
-const num = (t) => +(t || "").replace(/\D/g, ""), flip = (s) => (s === "l" ? "r" : "l");
-const browser = await chromium.launch(), K = 2.5;
-const fast = (ctx) => ctx.addInitScript((k) => {
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); // the board is drawn with WebGL
+const fast = (ctx, k = K) => ctx.addInitScript((k) => {
   const now = performance.now.bind(performance), t0 = now(), st = window.setTimeout, si = window.setInterval, an = Element.prototype.animate;
   performance.now = () => t0 + (now() - t0) * k; window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / k, ...a); window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / k), ...a);
   Element.prototype.animate = function (f, o) { const a = an.call(this, f, o); a.playbackRate = k; return a; };
-}, K);
-const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+}, k);
+const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
-const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
-const state = (p) => p.evaluate(() => { const box = document.querySelector(".db-box")?.getBoundingClientRect(), k = box ? box.width / document.querySelector(".db-box").offsetWidth : 1;
-  return { q: document.querySelector(".db-in .question")?.textContent, l: document.querySelector(".db-sign.l .label")?.textContent, r: document.querySelector(".db-sign.r .label")?.textContent, live: !!document.querySelector("button.db-sign:not(:disabled)"), said: !!document.querySelector(".db-in.say"), final: !!document.querySelector(".db-in.final"),
-    big: document.querySelector(".db-big")?.textContent || "", over: !!document.querySelector(".result"), kick: document.querySelector(".db-k")?.textContent || "", scores: [...document.querySelectorAll(".db-cell > b")].map((b) => +b.textContent.replace(/\D/g, "")), wet: document.querySelectorAll(".wet").length, gerald: !!document.querySelector(".db-gerald.chomp"), scene: document.querySelector(".db-scene:not(.out)")?.dataset.scene,
-    spill: [...document.querySelectorAll(".db-board .label, .db-in .question")].some((e) => e.scrollHeight > e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 || e.scrollWidth > e.clientWidth + 1) || (box && !document.querySelector(".final") && box.height / k > 262) }; });
+const shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 
-/** Counts the scenes as they come and photographs each kind once, a moment in. Returns true while one is on. */
-const scenes = (who) => { const seen = {}; let on = null; return { seen, async look(p, now) { if (now !== on) { on = now; if (now) { seen[now] = (seen[now] || 0) + 1; await shot(p, `${who}-scene-${now}`, { gulp: 800, toss: 900, inside: 1080, chat: 700, treasure: 3700 }[now]); if (now === "chat" && seen.chat === 2) await p.keyboard.press("Enter"); } } return !!now; } }; };
-const eaten = (s) => (s.gulp || 0) + (s.toss || 0) + (s.inside || 0);
-/** Press Start, and skip the intro film. */
-const begin = async (p) => { await p.locator(".lobby-start").click(); await p.locator(".film-skip").waitFor({ timeout: 30_000 }); await p.keyboard.press("Escape"); };
-
-/** Solo: miss every question from number missFrom on (0 = never). */
-async function solo(name, missFrom) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await begin(p);
-  let last = "", asked = 0; const acts = scenes(name), end = Date.now() + 150_000;
-  while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; if (await acts.look(p, s.scene)) { await p.waitForTimeout(30); continue; } check(!s.spill, `${name}: words do not fit: ${s.q || s.big} ${s.l} / ${s.r}`);
-    if (s.live && s.q + s.l !== last) {
-      last = s.q + s.l; asked++; const a = rightSide([s.q, s.l, s.r]); check(a !== undefined, `unknown question on screen: ${s.q} ${s.l} / ${s.r}`);
-      if (asked === 2) await shot(p, `${name}-question`, 200);
-      const go = missFrom && asked >= missFrom ? flip(a || "l") : a || "l"; if (asked % 2) await p.locator(`.db-sign.${go}`).click({ timeout: 2000 }).catch(() => {}); else await p.keyboard.press(go === "l" ? "ArrowLeft" : "ArrowRight");
-    } else if (s.final) await shot(p, `${name}-final`, 500);
-    else if (s.gerald) await shot(p, `${name}-gerald`, 60);
-    else if (s.said) { if (asked === 3) await shot(p, `${name}-across`, 250); await p.keyboard.press("Enter"); }
-    await p.waitForTimeout(30);
-  }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
-  check(missFrom ? eaten(acts.seen) === 3 && !acts.seen.treasure : !eaten(acts.seen) && acts.seen.chat === 5 && acts.seen.treasure === 1, `${name}: scenes ${JSON.stringify(acts.seen)}`); console.log(name, "scenes", JSON.stringify(acts.seen));
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => ""));
-  if (missFrom) check(asked <= missFrom + 3, `${name} went on after three falls (${asked} questions)`); else check(asked === 12 && score > 370, `${name}: ${asked} questions, ${score}`);
-  check(score % 10 === 0, `${name}: ${score} is not a whole ten`); console.log(`${name}: ${asked} questions, ${score}`); await ctx.close();
+async function rules() {
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nowelcome`);
+  const r = await p.evaluate(async () => {
+    const { SPOTS, GROUPS, spotAt, relicStones, ahead, after, HOME, OPEN } = await import("/js/games/double-bill.js"), { LADDERS, SNAKES, STONES, RED } = await import("/js/data/lostcity.js"), out = [];
+    if (STONES.length !== HOME) out.push("the board isn't 48 stones");
+    const sets = Array.from({ length: 16 }, (_, b) => GROUPS.map((g, i) => g[(b >> i) & 1])); let turns = 0, games = 0, long = 0;
+    for (const on of sets) {
+      for (let n = 1; n < HOME; n++) { const x = spotAt(n, on); if (!x) continue; if (!x.stuck && !(x.to >= 1 && x.to < HOME)) out.push(`${n} leads nowhere`); if (!x.stuck && x.up !== (x.to > n ? true : undefined)) out.push(`${n} has the wrong colour`); }
+      for (const k of on) { const x = LADDERS[k] || SNAKES[k]; if (SPOTS[x.from]) out.push(`${k} starts on a stone that does something else`); if (SPOTS[x.to]) out.push(`${k} ends on a stone that does something`); }
+      const froms = on.map((k) => (LADDERS[k] || SNAKES[k]).from); if (new Set(froms).size !== froms.length) out.push(`two things start on one stone: ${on}`);
+      for (let q = 0; q < 200; q++) { const at = [0, 0, 0, 0], stuck = [0, 0, 0, 0]; let r = 0; race: for (; r < 400; r++) for (let i = 0; i < 4; i++) { if (stuck[i]) { stuck[i] = 0; continue; } for (let g = 0; g < 3; g++) { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); at[i] = after(at[i], a + b, r + 1 >= OPEN); if (at[i] === HOME) break race; const x = spotAt(at[i], on); if (x?.stuck) { stuck[i] = 1; break; } if (x) at[i] = x.to; if (a !== b) break; } } games++; turns += r + 1; long = Math.max(long, r + 1); }
+    }
+    if (SPOTS[43].to !== RED.to || RED.from !== 43) out.push("the red snake is lost");
+    for (let q = 0; q < 200; q++) { const s = relicStones([5, 9]); if (s.length < 3) out.push(`only ${s.length} stones for relics`); if (s.some((n) => SPOTS[n] || n === 5 || n === 9)) out.push("a relic on a busy stone"); }
+    if (ahead([{ at: 3 }, { at: 9 }, { at: 5 }], 0) !== 2 || ahead([{ at: 3 }, { at: 3 }], 0) !== -1) out.push("who is ahead"); if (after(40, 8) !== 48 || after(45, 9) !== 42 || after(45, 9, true) !== 48) out.push("how far a roll goes");
+    return { out: [...new Set(out)], rounds: (turns / games).toFixed(1), long };
+  }); r.out.forEach((b) => errors.push(`rules: ${b}`)); console.log(`rules checked. Four players take about ${r.rounds} rounds, ${r.long} at the most`); await ctx.close();
 }
-
-/** A party. Everybody runs the wrong way first; then who switches changes each round. The last phone sometimes never runs. */
-async function group() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
+const state = (p) => p.evaluate(() => ({ over: !!document.querySelector(".cs-page, .cashier, .es, .result"), opening: !!document.querySelector(".jb.opening"), roll: !!document.querySelector(".jb-roll"), aim: !!document.querySelector(".jb-seat.aim"), say: [...document.querySelectorAll(".jb-say")].map((x) => x.textContent), news: document.querySelector(".jb-news.on")?.textContent || "", homing: !!document.querySelector(".jb.homing"), veil: !!document.querySelector(".jb-veil.on"),
+  n: [...document.querySelectorAll(".jb-seat b")].map((b) => +b.textContent), rolled: document.querySelector(".jb-sum")?.textContent || "" }));
+async function tvPlay(p, tag, end) {
+  let s, rolls = 0, last = 0; const seen = new Set();
+  while (Date.now() < end) {
+    s = await state(p); if (s.over) break; if (s.opening) { await shot(p, `${tag}-opening`); await p.keyboard.press("Enter"); }
+    check(s.n.every((n) => n >= 0 && n <= 48), `${tag}: somebody is off the board: ${s.n}`);
+    for (const t of s.say) if (!seen.has(t)) { seen.add(t); await shot(p, `${tag}-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
+    if (s.news) { seen.add(s.news); await shot(p, `${tag}-news`); } if (s.homing) await shot(p, `${tag}-home`); if (s.veil) await shot(p, `${tag}-gold`);
+    if (s.aim) { await shot(p, `${tag}-aim`); await p.keyboard.press("Enter"); await p.waitForTimeout(80); } else if (s.roll && Date.now() - last > 120) { last = Date.now(); rolls++; if (rolls === 3) await shot(p, `${tag}-roll`); await p.keyboard.press("Enter"); }
+    await p.waitForTimeout(40);
+  }
+  check(s.over, `${tag} did not finish: ${s.n}`); await p.waitForTimeout(700); await shot(p, `${tag}-result`); return { rolls, seen };
+}
+async function solo() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
+  await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); await shot(p, "solo-lobby"); await p.locator(".lobby-start").click();
+  const r = await tvPlay(p, "solo", Date.now() + 110_000); console.log(`solo: ${r.rolls} rolls, saw ${[...r.seen].join(" / ")}`);
+  const sent = await p.evaluate(async (id) => (await fetch(`/api/scores/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000 }) })).status, ID); check(sent === 200, `the board refused a score (${sent})`);
+  await ctx.close();
+}
+async function party() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await fast(ctx, 4);
   const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
-  const NAMES = ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N), phones = await Promise.all(NAMES.map(async (name) => {
-    const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
-    await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
-    await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
+  const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => {
+    await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 4); const ph = await c.newPage(); watch(ph, name);
+    await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nowelcome#/double-bill`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await begin(tv);
-  const T = `tv${N}-`, want = phones.map(() => 0), saw = new Set(), plan = [(i) => i % 2 === 0, (i) => i < 1, () => true, () => false, (i) => i !== 1, (i) => i > 2 || i === 0]; let asked = 0, last = "", settled = true; const acts = scenes(`tv${N}`), end = Date.now() + 260_000;
-  while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; if (await acts.look(tv, t.scene)) { await tv.waitForTimeout(30); continue; } check(!t.spill, `TV: words do not fit: ${t.q || t.big} ${t.l} / ${t.r}`);
-    if (t.q && t.q + t.l !== last && t.scores.length === N) {
-      last = t.q + t.l; asked++; settled = false; const a = rightSide([t.q, t.l, t.r]), lastOne = asked === 12; check(a !== undefined, `unknown question: ${t.q}`);
-      const ok = plan[(asked - 1) % plan.length], idle = asked === 3 && N > 2 ? N - 1 : -1, safe = phones.map((_, i) => i !== idle && (a === null || ok(i))), k = safe.filter(Boolean).length;
-      phones.forEach((_, i) => { want[i] = safe[i] ? want[i] + 10 * Math.ceil(12 / k) * (lastOne ? 2 : 1) : Math.floor(want[i] / 20) * 10; });
-      await Promise.all(phones.map((ph) => ph.waitForFunction((q) => document.querySelector(".db-pad:not(.held) .pk-q")?.textContent === q[0] && document.querySelector(".db-side.l .db-plank span:last-child")?.textContent === q[1], [t.q, t.l], { timeout: 4000 }))).catch(() => errors.push(`a phone never got question ${asked}`));
-      if (asked === 1) await shot(phones[0], "phone-start", 150);
-      const run = (i, s, tap) => tap ? phones[i].locator(`.db-side.${s}`).tap({ timeout: 3000 }) : phones[i].evaluate((s) => { const e = document.querySelector(".db-pad"), d = s === "l" ? -1 : 1, at = (t, x) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, clientX: x, clientY: 300 })); e.setPointerCapture = () => {}; at("pointerdown", 190); for (const j of [1, 2, 3]) at("pointermove", 190 + d * 30 * j); at("pointerup", 190 + d * 90); }, s);
-      const bluff = phones.map((_, i) => i !== idle && i > 0 && (asked + i) % 3 === 0), to = (i) => (safe[i] ? a || "l" : flip(a || "l")); // these run the other way first, then switch. The first phone goes last, so the three-second rush cannot start before they have.
-      await Promise.all(phones.map((_, i) => (i === idle || !i ? null : run(i, bluff[i] ? flip(to(i)) : to(i), i % 2))).filter(Boolean)).catch((e) => errors.push(`run: ${e.message.split("\n")[0]}`));
-      await tv.waitForTimeout(asked === 2 ? 330 : 60); if (asked === 2 || asked === 6) await shot(tv, `${T}bridges${asked}`); if (asked === 2) await shot(phones[0], "phone-running");
-      await Promise.all(phones.map((_, i) => (bluff[i] ? run(i, to(i), i % 2) : null)).filter(Boolean)).catch((e) => errors.push(`switch: ${e.message.split("\n")[0]}`));
-      if (asked % 4 === 0) { await run(0, flip(to(0)), false); await run(0, to(0), false); } else await run(0, to(0), false); // now and then it changes its mind in the rush itself
-      if (asked === 3 && a !== null) await shot(tv, `${T}all-on-one`, 420); if (asked === 5) await shot(tv, `${T}rush`, 250);
-    }
-    if (t.gerald && asked === 2) await shot(tv, `${T}gerald`, 130); if (t.gerald && asked === 4) await shot(tv, `${T}all-wet`, 120);
-    if (t.said && !settled) { settled = true; await tv.waitForTimeout(1300); if (asked === 1) { await shot(phones[0], "phone-safe"); await shot(phones[1], "phone-fell"); await shot(tv, `${T}news`); }
-      const by = await tv.evaluate(() => Object.fromEntries([...document.querySelectorAll(".db-cell")].map((c) => [c.children[1].textContent, +c.querySelector("b").textContent.replace(/\D/g, "")]))), now = NAMES.map((n) => by[n.slice(0, 16)]); check(now.join() === want.join(), `after ${asked}: TV shows ${now}, expected ${want}`); }
-    for (const [i, ph] of phones.entries()) if (settled) { const b = await ph.locator(".db-page .db-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b.replace(/\d+/, "#")); if (b === "It’s yours!") await shot(ph, "phone-won"); if (b === "So close") await shot(ph, "phone-over"); void i; if (asked < 12) break; }
-    if (t.final) await shot(tv, `${T}final`, 700); else if (t.said && settled) await tv.keyboard.press("Enter");
-    await tv.waitForTimeout(30);
-  }
-  check(acts.seen.chat === 5 && acts.seen.treasure === 1 && Math.min(acts.seen.gulp || 0, acts.seen.toss || 0, acts.seen.inside || 0) > 0, `party scenes ${JSON.stringify(acts.seen)}`); console.log("party scenes", JSON.stringify(acts.seen));
-  check((await state(tv)).over, "party did not finish"); check(asked === 12, `party asked ${asked} questions`); await shot(tv, `${T}result`, 1200);
-  const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(done.join() === want.join(), `phones finished on ${done}, expected ${want}`);
-  console.log(`party of ${N} (${code}): ${asked} questions, ${done.join(", ")}; phone pages ${[...saw].join(" | ")}`);
+  await tv.evaluate((id) => { location.hash = "#/" + id; }, ID); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(700); await tv.locator(".lobby-start").click();
+  let on = true, rolls = 0, curses = 0; const pages = new Set();
+  const fingers = phones.map(async (ph, i) => { while (on) {
+    const s = await ph.evaluate(() => ({ roll: !!document.querySelector(".dp-roll"), who: document.querySelectorAll(".dp-row").length, big: document.querySelector(".dp-big")?.textContent || "", wide: document.documentElement.scrollWidth > innerWidth + 1, tall: (() => { const d = document.querySelector(".dp"); return d && d.scrollHeight > d.clientHeight + 4; })() })).catch(() => null); if (!s) break;
+    check(!s.wide && !s.tall, `${i}: the phone page doesn't fit: ${s.big}`); const tag = "phone-" + (s.roll ? "roll" : s.who ? "curse" : s.big.toLowerCase().replace(/[^a-z]+/g, "-").replace(/you-rolled-?/, "rolled") || "wait"); if (!pages.has(tag)) { pages.add(tag); await shot(ph, tag); }
+    if (s.roll) { rolls++; await ph.locator(".dp-roll").tap({ timeout: 700, force: true }).catch(() => {}); } else if (s.who) { curses++; await ph.locator(".dp-row").first().tap({ timeout: 700 }).catch(() => {}); } await ph.waitForTimeout(70);
+  } });
+  const r = await tvPlay(tv, `party${N}`, Date.now() + 170_000); on = false; await Promise.all(fingers); console.log(`party of ${N}: ${rolls} rolls and ${curses} curses from phones, saw ${[...r.seen].join(" / ")}; phones showed ${[...pages].join(", ")}`); check(rolls > 3, "the phones never rolled");
+  await ctx.close();
 }
-/** The first question on other screen shapes, to look at. */
 async function shapes() {
-  await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
-    const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
-    await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.db-sign.l").waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
-    const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".db-box, .db-tally, .db-sign")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > floor; }).map((e) => e.className); });
-    check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`); await ctx.close();
-  })); console.log("shapes looked at");
+  for (const [w, hh, tag] of [[1920, 1080, "tv"], [1024, 768, "4x3"], [2560, 1080, "wide"], [844, 390, "sideways"]]) { if (only === "shapes" && SHAPE && SHAPE !== tag) continue;
+    const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: hh < 500 || w < 500, hasTouch: hh < 500 || w < 500 }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, tag); await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(1200); await p.locator(".lobby-start").click();
+    await p.waitForSelector("#jb"); await p.waitForTimeout(500); await p.keyboard.press("Enter"); await p.locator(".jb-roll").waitFor({ timeout: 25_000 }).catch(() => errors.push(`${tag}: no roll button`)); await shot(p, `shape-${tag}`);
+    const box = await p.evaluate(() => { const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom]; }; return { roll: r(".jb-roll"), seat: r(".jb-seat"), w: innerWidth, h: innerHeight }; }); for (const k of ["roll", "seat"]) check(box[k] && box[k][0] >= -1 && box[k][1] >= -1 && box[k][2] <= box.w + 1 && box[k][3] <= box.h + 2, `${tag}: ${k} is off the screen: ${JSON.stringify(box[k])}`); await ctx.close();
+  } console.log("shapes looked at");
 }
-/** Before the intro film the start screen has the background tune; the film sings its own song with nothing else under it; the tune loops under the game;
- *  the second time round there is no film and the start screen sings. full = watch the film to its end instead of skipping it. */
-async function music(full) {
-  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
-  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
-    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
-    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
-  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nowelcome#/double-bill`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
-  const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
-  await lobby("71.5", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("31.2", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
-  if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 25_000, "film: over too soon"); } else await p.locator(".film-skip").click();
-  await is("71.5 loop", "the game"); await p.locator(".db-in.ask").waitFor({ timeout: 20000 }); await is("71.5 loop", "the first question");
-  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/71\.5|31\.2/.test(await on()), "music: leaving should stop the tune");
-  if (!full) { await p.evaluate(() => { location.hash = "#/double-bill"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); await lobby("31.2", "the start screen the second time"); await p.locator(".lobby-start").click(); await p.locator(".db-in").first().waitFor({ timeout: 15_000 }); check(await p.locator(".film").count() === 0, "film: played a second time"); }
-  await b.close(); console.log(full ? "film watched to the end" : "music checked");
-}
-
-await Promise.all([(!only || only === "music") && music(), only === "film" && music(true), (!only || only === "solo") && solo("solo", 0), (!only || only === "dinner") && solo("dinner", 4), (!only || only === "party") && group(), (!only || only === "shapes") && shapes()].filter(Boolean));
+const all = { rules, solo, party, shapes };
+for (const [k, f] of Object.entries(all)) if (!only || only === k) await f();
 await browser.close();
-if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
-console.log("Double Bill: all good");
+if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); } console.log("Double Bill is fine");
