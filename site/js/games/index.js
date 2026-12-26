@@ -8,6 +8,10 @@ export const GAMES = [
   { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
+  // Kevin 2026-12-26: a race up a mountain. He picked the goat out of four.
+  { id: "get-off-my-mountain", kind: "Mountain race · solo or party", logo: "/brand/games/get-off-my-mountain.webp", name: "Get Off My Mountain!", emoji: "🐐", group: "new", color: "--game-2",
+    blurb: "Race to the flag. Get one wrong and the goat headbutts you back down.",
+    load: () => import("./get-off-my-mountain.js") },
   { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.webp", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
     blurb: "Truth or lie? Three wrong calls and you get gunged.",
     load: () => import("./lie-detector.js") },
