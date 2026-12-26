@@ -2,7 +2,7 @@
 import { FACTS } from "../site/js/data/facts.js";
 import { QUESTIONS } from "../site/js/data/questions.js";
 const texts = new Set(Object.values(QUESTIONS).flat().map((q) => q.q));
-for (const m of ["truefalse", "doublebill", "closecall"]) {
+for (const m of ["truefalse", "doublebill"]) {
   const mod = await import(`../site/js/data/${m}.js`);
   for (const v of Object.values(mod)) if (Array.isArray(v)) v.flat().forEach((x) => x && (x.q || x.s) && texts.add(x.q || x.s));
     else if (v && typeof v === "object") Object.values(v).flat().forEach((x) => x && (x.q || x.s) && texts.add(x.q || x.s));

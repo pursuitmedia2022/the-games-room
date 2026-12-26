@@ -7,7 +7,6 @@ import { truthlab } from "./truthlab.js";
 import { flood } from "./flood.js";
 import { overboard } from "./overboard.js";
 import { climb } from "./takeyourpick.js";
-import { cannon } from "./cannon.js";
 import { haunt } from "./opera.js";
 import { pastPad as past } from "./timeline.js";
 import { h, countdown } from "../lib/util.js";
@@ -335,64 +334,6 @@ function timeline(m, ctx) {
   ctx.screen(h("div", { class: "pk-timeline" }, clockBar(m, ctx), h("p", { class: "question pk-q" }, m.q || "Oldest first"), line, tray, lock));
 }
 
-/* ---------- Close Call: combination-lock digit reels ---------- */
-function reels(m, ctx) {
-  const dp = m.step < 1 ? String(m.step).split(".")[1].length : 0;
-  const intDigits = Math.max(1, String(Math.floor(m.max)).length);
-  const n = intDigits + dp;
-  const toDigits = (v) => String(Math.round(v * 10 ** dp)).padStart(n, "0").slice(-n).split("").map(Number);
-  let digits = toDigits(m.value);
-  const value = () => digits.reduce((a, d) => a * 10 + d, 0) / 10 ** dp;
-  const snapped = () => Math.min(m.max, Math.max(m.min, Math.round(value() / m.step) * m.step));
-  const fmt = (v) => (m.year ? String(v) : Number(v).toLocaleString("en-AU", { minimumFractionDigits: dp, maximumFractionDigits: dp })) + (m.unit ? " " + m.unit : "");
-  const note = h("div", { class: "pk-reel-note" });
-  const H = 64;
-  const reelEls = digits.map((_, k) => {
-    const strip = h("div", { class: "strip" });
-    const el = h("div", { class: "pk-reel", role: "spinbutton", "aria-label": `Digit ${k + 1}`, tabindex: 0 }, strip);
-    let off = 0;
-    const draw = (extra = 0) => {
-      const d = digits[k];
-      strip.replaceChildren(...[-2, -1, 0, 1, 2].map((o) => h("span", { class: o === 0 ? "on" : "" }, String((d + o + 10) % 10))));
-      strip.style.transform = `translateY(${-H + extra}px)`;
-      el.setAttribute("aria-valuenow", d);
-    };
-    const bump = (by) => { digits[k] = (digits[k] + by + 10) % 10; feel.tick(); draw(); update(); };
-    drag(el, {
-      slop: 3,
-      start: () => { off = 0; },
-      move: (dx, dy) => {
-        // Every reel step under your thumb clicks the digit over.
-        const steps = Math.trunc((dy - off) / (H * 0.6));
-        if (steps) { off += steps * H * 0.6; digits[k] = (digits[k] - steps + 100) % 10; feel.tick(); update(); }
-        draw(Math.max(-H / 2, Math.min(H / 2, (dy - off))));
-      },
-      end: (dx, dy, vx, vy) => {
-        // A quick flick keeps spinning a few more numbers.
-        const more = Math.round(-vy * 3);
-        if (Math.abs(more) >= 1) { let left = Math.min(9, Math.abs(more)); const dir = Math.sign(more); const spin = () => { if (left-- <= 0) return; bump(dir); setTimeout(spin, 60 + (9 - left) * 12); }; spin(); }
-        strip.style.transition = "transform .15s"; draw(); setTimeout(() => (strip.style.transition = ""), 160);
-      },
-      tap: (e) => { const r = el.getBoundingClientRect(); bump(e.clientY < r.top + r.height / 2 ? 1 : -1); },
-    });
-    el.addEventListener("keydown", (e) => { if (e.key === "ArrowUp") bump(1); if (e.key === "ArrowDown") bump(-1); });
-    el.draw = draw;
-    return el;
-  });
-  const row = h("div", { class: "pk-reels" });
-  reelEls.forEach((el, k) => { if (dp && k === intDigits) row.append(h("span", { class: "pk-dot" }, ".")); row.append(el); });
-  if (m.unit) row.append(h("span", { class: "pk-unit" }, m.unit));
-  function update() {
-    const v = value(), s = snapped();
-    note.textContent = s !== v ? `Locks in as ${fmt(s)}` : `Between ${fmt(m.min)} and ${fmt(m.max)}`;
-  }
-  reelEls.forEach((el) => el.draw());
-  update();
-  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("i", { class: "pk-bull", "aria-hidden": "true" }), h("div", { class: "pk-lock-box" }, row), note,
-    h("p", { class: "explain center" }, "Swipe each number up or down. Tap the top or bottom of a reel to nudge it."),
-    h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, snapped()); } }, "Lock it in")));
-}
-
 /* ---------- The Ladder: the champagne tower. Swipe up (or tap) to keep pouring, hold to bank ---------- */
 function ladder(m, ctx) {
   let done = false;
@@ -426,14 +367,13 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-pslabs" }, clockBar(m, ctx), h("p", { class: "question" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
+export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];
   if (m.kind === "tf") return swipeTF;
   if (m.kind === "lr") return stubs;
   if (m.kind === "order") return timeline;
-  if (m.kind === "number") return reels;
   if (m.kind === "choice" && !m.big) return rapid;
   return null;
 }

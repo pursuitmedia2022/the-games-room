@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const [dir, times] = process.argv.slice(2), base = process.env.SITE || "http://127.0.0.1:8787", FPS = 30, N = 900, TABS = 4;
+const [dir, times] = process.argv.slice(2), base = process.env.SITE || "http://127.0.0.1:8787", FPS = 30, N = 342, TABS = 4;
 const site = new URL("../../site/", import.meta.url).pathname;
 // a video can't know who is playing, so it stars eight of the characters under their own names
 const CAST = [["--p1", "hammer"], ["--p3", "shield"], ["--p7", "slipper"], ["--p2", "fin"], ["--p4", "gauntlet"], ["--p5", "vader"], ["--p6", "hover"], ["--p8", "tricorn"]];

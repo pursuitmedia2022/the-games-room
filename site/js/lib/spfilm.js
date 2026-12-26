@@ -1,33 +1,33 @@
-// Spectrum's intro film (Kevin 2026-12-25: "an intro video setting the stakes of the game, player vs player, so we can play
-// the theme song for 20-30 seconds"). Thirty seconds cut to the words of Splash!, starring the chips of whoever is playing.
-// draw(T) paints the picture T seconds in, so it runs at whatever speed the TV manages and never loses the beat.
-// A TV that is too slow to draw it gets the same film as a video, with the stand-in chips (brand/spectrum/film/intro.mp4).
+// Spectrum's intro film. Short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words", and yes to this story): everybody tiptoes round a spotless white
+// gallery. Somebody sneezes, and there is one pink splat on the wall. They stare, they grin, and the biggest paint fight ever starts, to the chorus of Splash!
+// draw(T) paints the picture T seconds in, so it runs at whatever speed the TV manages and never loses the beat. It stars the chips of whoever is playing.
+// A TV that is too slow to draw it gets the same film as a video, with the stand-in chips (brand/spectrum/film/intro.mp4). The sound is tools/sounds/shortintros.py.
 // TO CHANGE THE FILM: edit the scenes below, then film the TVs' copy again (tools/spectrum/film.mjs, tools/films/stills.py).
 // To drop it altogether, take the playFilm(SPLASH_FILM) call out of games/spectrum.js.
-import { AVATARS, AVATAR_BY_ID } from "../data/avatars.js";
+import { AVATARS } from "../data/avatars.js";
 import { playerChipCanvas } from "./chips.js";
 import { pic, got, loadPaint, paint, washBrushes } from "./sppaint.js";
 
-const LENGTH = 30;
+const LENGTH = 11.4, TICKLE = 2, SNEEZE = 3, GRIN = 3.7, C = 4.4, NAME = C + 4.14; // TICKLE: one of them is about to. C: the chorus starts, and NAME is where it sings the name
 const W = 1920, H = 1080, B = 60 / 116; // the picture is laid out at 1920 x 1080; B = one beat of the song
-const INK = "#231f33", YELLOW = "#ffc21a", PINK = "#ff3f9d", PURPLE = "#8b3dff", BLUE = "#2f6bff", RED = "#ff4b3e", TEAL = "#19b5d8", ORANGE = "#ff8a1f";
+const YELLOW = "#ffc21a", PINK = "#ff3f9d", PURPLE = "#8b3dff", BLUE = "#2f6bff", RED = "#ff4b3e", TEAL = "#19b5d8", ORANGE = "#ff8a1f";
 const RAINBOW = ["#ffc233", "#ff8c33", "#ff5c5c", "#f54094", "#c240c7", "#734de6", "#3380f2", "#1abdd1"];
 export const PAINT_OF = { "--p1": RED, "--p2": BLUE, "--p3": "#17c07a", "--p4": YELLOW, "--p5": PURPLE, "--p6": ORANGE, "--p7": PINK, "--p8": TEAL };
 const ORDER = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the seats the stand-ins fill first
 // the character who stands in for an empty seat of each colour (their old saved ids): Captain Bubbles, Dino Dave, Queen Bea, Chum, MC Nana, Funky Phil, Prince Ribbit, Olaf the Loud
 const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2": "fin", "--p4": "gauntlet", "--p5": "vader", "--p8": "tricorn", "--p6": "hover" };
-const GROW = [0, 1, 2, 3, 4, 5]; // each splat and crown is six pictures, small to full size
-const SHAPES = [...[0, 1, 2, 3].flatMap((k) => GROW.map((f) => `splat${k}-${f}`)), ...GROW.map((f) => `crown-${f}`), "drip", "curtain", "balloon"];
+const GROW = [0, 1, 2, 3, 4, 5]; // each splat is six pictures, small to full size
+const SHAPES = [...[0, 1, 2, 3].flatMap((k) => GROW.map((f) => `splat${k}-${f}`)), "drip", "balloon"];
 
 let loading = null;
 /** Fetch everything the film needs, while people are still in the lobby. */
 export function loadFilm() {
-  return (loading ||= Promise.all([loadPaint(SHAPES), ...["bench", "tins", "lids", "logo", "swipe-white"].map(pic), document.fonts?.load('100px "Montserrat Black"').catch(() => null)])
-    .then((l) => { const ok = l.slice(0, 6).every(Boolean); if (!ok) loading = null; return ok; }));
+  return (loading ||= Promise.all([loadPaint(SHAPES), ...["bench", "logo"].map(pic)])
+    .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 }
 
 /** The film, for lib/film.js to play. */
-export const SPLASH_FILM = { label: "Spectrum intro film", look: "sp-film", song: "splashcut", length: LENGTH, video: "/brand/spectrum/film/intro.mp4", busy: 2.5, load: loadFilm, stop: washBrushes,
+export const SPLASH_FILM = { label: "Spectrum intro film", look: "sp-film", song: "sneeze", length: LENGTH, video: "/brand/spectrum/film/intro.mp4", busy: 7.6, load: loadFilm, stop: washBrushes,
   make: async (ctx, players) => director(ctx, await castOf(players)) };
 
 /** For tools/spectrum/film.mjs, which records the video: gives draw(seconds) for a canvas. */
@@ -38,32 +38,29 @@ export async function filmDrawer(canvas, players) {
 
 /** Eight stars: the players first, then stand-ins in the seats and characters nobody has taken. */
 async function castOf(players) {
-  const real = players.slice(0, 8).map((p) => ({ color: p.color || "--p4", icon: p.icon, name: p.name || "You" }));
+  const real = players.slice(0, 8).map((p) => ({ color: p.color || "--p4", icon: p.icon }));
   const used = new Set(real.map((p) => p.color)), faces = new Set(real.map((p) => p.icon));
   const spare = AVATARS.map((a) => a.id).filter((id) => !faces.has(id) && !Object.values(STAND_IN).includes(id));
   for (const color of ORDER) if (real.length < 8 && !used.has(color)) {
     const icon = faces.has(STAND_IN[color]) ? spare.shift() : STAND_IN[color];
-    real.push({ color, icon, name: AVATAR_BY_ID[icon].n, extra: true });
+    real.push({ color, icon });
   }
   const stars = await Promise.all(real.map(async (p) => {
-    const c = await playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150]); // room for the hats
-    return { chip: c, paint: PAINT_OF[p.color] || PINK, name: p.name.toUpperCase(), extra: !!p.extra };
+    const [chip, shock, sly] = await Promise.all([null, "shock", "sly"].map((mood) => playerChipCanvas(p.color, p.icon, 720, 750, [-22, -33, 144, 150], mood))); // room for the hats
+    return { chip, shock, sly, paint: PAINT_OF[p.color] || PINK };
   }));
-  const n = players.length, duels = n >= 6 ? [[0, 1], [2, 3], [4, 5]] : n === 5 ? [[0, 1], [2, 3], [4, 0]] : n === 4 ? [[0, 1], [2, 3], [0, 2]] : n === 3 ? [[0, 1], [1, 2], [2, 0]] : n === 2 ? [[0, 1], [1, 0], [0, 1]] : [[0, 1], [0, 2], [0, 3]];
-  return { stars, duels, winner: Math.floor(Math.random() * Math.min(8, n)) };
+  return stars;
 }
 
 /* ---------------- the film ---------------- */
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
-const easeIn = (t) => clamp(t) ** 3;
 const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2; }; // shoots past, then settles
 const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
-const cell = (r, c) => [(341 + c * 34) * 1.2, (231 + r * 34) * 1.2]; // a tin on the bench, as on the game's own stage
 
-function director(X, { stars, duels, winner }) {
+function director(X, stars) {
   const q = X.canvas.width / W;
 
   /* ---------- the paintbox ---------- */
@@ -87,10 +84,10 @@ function director(X, { stars, duels, winner }) {
     X.restore();
   }
   /** One of the stars. */
-  function chip(i, x, y, size, { sx = 1, sy = 1, turn = 0 } = {}) {
+  function chip(i, x, y, size, { sx = 1, sy = 1, turn = 0, mood } = {}) {
     const tall = size * 750 / 720;
     X.save(); X.translate(x, y); X.rotate(turn); X.scale(sx, sy); shadow(26, 16, .4);
-    put(stars[i].chip, -size / 2, -tall / 2, size, tall);
+    put(stars[i][mood] || stars[i].chip, -size / 2, -tall / 2, size, tall);
     X.restore();
   }
   function balloon(x, y, size, colour, turn) {
@@ -98,279 +95,75 @@ function director(X, { stars, duels, winner }) {
     put(paint("balloon", colour), -size * .44, -size / 2, size * .88, size);
     X.restore();
   }
-  /** Big outlined words that slam in at a moment. wide: shrink to fit this many pixels. */
-  function word(text, x, y, size, { fill = "#fff", edge = INK, w = .2, at = 0, T, turn = 0, wide = 0 } = {}) {
-    const t = T - at;
-    if (t < 0) return;
-    const k = lerp(2.1, 1, spring(t / .2));
-    X.save(); X.globalAlpha = clamp(t / .05);
-    X.translate(x, y); X.rotate(turn); X.scale(k, k);
-    X.font = `${size}px "Montserrat Black"`;
-    if (wide) { const len = X.measureText(text).width; if (len > wide) X.font = `${size = size * wide / len}px "Montserrat Black"`; }
-    X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; shadow(22, 12, .35);
-    X.strokeStyle = edge; X.lineWidth = size * w; X.strokeText(text, 0, 0);
-    noShadow(); X.fillStyle = fill; X.fillText(text, 0, 0);
-    X.restore();
-  }
-  /** Words on a swipe of white paint, brushed on from the left. */
-  function swipe(text, x, y, size, { at, T, turn = 0 }) {
-    const t = T - at;
-    if (t < 0) return;
-    X.save(); X.font = `${size}px "Montserrat Black"`;
-    const w = X.measureText(text).width + size * 3.2, tall = size * 1.75;
-    X.translate(x, y); X.rotate(turn);
-    X.beginPath(); X.rect(-w / 2, -tall, w * easeOut(t / .22), tall * 2); X.clip();
-    shadow(14, 8, .3); put(got("swipe-white"), -w / 2, -tall / 2, w, tall); noShadow();
-    X.fillStyle = INK; X.textAlign = "center"; X.textBaseline = "middle"; X.fillText(text, 0, size * .04);
-    X.restore();
-  }
-  /** Paint pouring down over the whole screen; k = 0 to 1. */
-  function pour(colour, k) {
-    if (k <= 0) return;
-    const y = lerp(-760, H + 60, k);
-    X.save(); X.fillStyle = colour; X.fillRect(0, -10, W, Math.max(0, y + 12)); shadow(24, 14, .35);
-    put(paint("curtain", colour), 0, y, W, 700);
-    X.restore();
-  }
-  const bench = () => put(got("bench"), 0, 0, W, H);
-  const onBoard = (pic_) => put(got(pic_), 284 * 1.2, 174 * 1.2, 1032 * 1.2, 556 * 1.2);
-  const board = () => { bench(); onBoard("tins"); };
   const camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
-  function flat(colour) {
-    X.fillStyle = colour; X.fillRect(0, 0, W, H);
-    const g = X.createRadialGradient(W / 2, H * .42, 100, W / 2, H / 2, 1200);
-    g.addColorStop(0, "rgba(255,255,255,.22)"); g.addColorStop(1, colour === YELLOW ? "rgba(230,60,0,.3)" : "rgba(20,0,50,.28)");
-    X.fillStyle = g; X.fillRect(0, 0, W, H);
-  }
   const shake = (t, much = 16) => { if (t >= 0 && t < .35) { const k = much * (1 - t / .35); X.translate(Math.sin(t * 95) * k, Math.cos(t * 80) * k); } };
   const hop = (T, high = 10, off = 0) => -Math.abs(Math.sin((T / B + off) * Math.PI)) * high; // on the beat
-  /** A chip dropping in and squashing as it lands. */
-  function land(t) {
-    if (t < 0) return null;
-    if (t < .16) return { dy: -lerp(900, 0, easeIn(t / .16)), sx: .86, sy: 1.16 };
-    const w = Math.exp(-(t - .16) * 9) * Math.cos((t - .16) * 26);
-    return { dy: 0, sx: 1 + .28 * w, sy: 1 - .28 * w };
-  }
+
+  /* ---------- the gallery ---------- */
+  const FLOOR = 830, ART = [960, 400], ALL = stars.map((_, i) => i);
+  const ROOM = (() => { // white walls, white pictures of nothing, a white floor
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), fill = (a, x, y, w, h, up = true) => { const k = g.createLinearGradient(x, y, up ? x : x + w, up ? y + h : y); a.forEach(([p, q]) => k.addColorStop(p, q)); g.fillStyle = k; g.fillRect(x, y, w, h); };
+    fill([[0, "#dcdae2"], [.5, "#f4f3f6"], [1, "#fbfafc"]], 0, 0, W, FLOOR); fill([[0, "#cfccd6"], [.12, "#e6e4ea"], [1, "#fbfafd"]], 0, FLOOR, W, H - FLOOR); fill([[0, "#ffffff"], [.8, "#efedf3"], [1, "#bdb9c6"]], 0, FLOOR - 46, W, 46);
+    for (const [x, y, w, h] of [[300, 400, 330, 420], [ART[0], ART[1], 660, 470], [1620, 400, 330, 420]]) {
+      const l = g.createRadialGradient(x, y - 80, 40, x, y - 80, w * 1.1); l.addColorStop(0, "#ffffff"); l.addColorStop(1, "#ffffff00"); g.fillStyle = l; g.fillRect(x - w * 1.2, 0, w * 2.4, FLOOR - 46);
+      g.save(); g.shadowColor = "rgba(40,30,70,.32)"; g.shadowBlur = 40; g.shadowOffsetY = 22; fill([[0, "#f3d27a"], [.5, "#c9962f"], [1, "#efcb74"]], x - w / 2 - 22, y - h / 2 - 22, w + 44, h + 44); g.restore();
+      g.fillStyle = "#8a6420"; g.fillRect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10); fill([[0, "#fdfcfb"], [1, "#f1eef3"]], x - w / 2, y - h / 2, w, h); fill([[0, "#ffffff"], [1, "#e3e0e8"]], x + w / 2 + 48, y + h / 2 - 40, 56, 36);
+    } return c; })();
+  /** A brass post and its red rope, in front of the big picture. */
+  function ropes(shaky = 0) { for (const s of [-1, 1]) { const x = ART[0] + s * 390 + Math.sin(shaky * 40) * 6 * (shaky > 0 && shaky < .4 ? 1 : 0), a = ART[0]; if (s < 0) { X.strokeStyle = "#7d1230"; X.lineWidth = 22; X.lineCap = "round"; X.beginPath(); X.moveTo(x, 690); X.quadraticCurveTo(a, 800, a + 390, 690); X.stroke(); X.strokeStyle = "#c02a50"; X.lineWidth = 9; X.stroke(); }
+    const g = X.createLinearGradient(x - 12, 0, x + 12, 0); g.addColorStop(0, "#a87820"); g.addColorStop(.4, "#fff0b8"); g.addColorStop(1, "#8f6416"); X.fillStyle = g; X.fillRect(x - 9, 680, 18, 180); X.beginPath(); X.ellipse(x, 862, 48, 13, 0, 0, 7); X.fill(); X.beginPath(); X.arc(x, 674, 19, 0, 7); X.fill(); } }
+  const shade = (x, y, w) => { X.fillStyle = "rgba(60,50,90,.2)"; X.beginPath(); X.ellipse(x, y, w, w * .16, 0, 0, 7); X.fill(); };
+  const PLACE = ALL.map((i) => [200 + i * 217, 905]);
+  const pink = (T, k = 1) => { splat(3, ART[0] - 20, ART[1] - 10, 300 * k, PINK, T - SNEEZE - .08, .4); drip(ART[0] - 40, ART[1] + 50, 24, 170, PINK, T - SNEEZE - .3, 2); drip(ART[0] + 30, ART[1] + 40, 18, 100, PINK, T - SNEEZE - .45, 2); };
 
   /* ---------- the scenes ---------- */
-  const SPOT = [0, 7, 2, 5, 3, 4, 1, 6].map((i) => [270 + (i % 4) * 460, i < 4 ? 330 : 790]);
-  // everyone lands on the bench in a splat of their own paint
-  function arrive(T) {
-    bench();
-    stars.forEach((s, i) => {
-      const t = T - i * B / 2, [x, y] = SPOT[i];
-      shake(t, 7); splat(i % 4, x, y, 640, s.paint, t, i * 1.3);
-      drip(x - 50, y + 90, 28, 190, s.paint, t - .15); drip(x + 60, y + 80, 22, 130, s.paint, t - .25);
-    });
-    stars.forEach((s, i) => {
-      const t = T - i * B / 2 - .06, [x, y] = SPOT[i];
-      if (t > 0) chip(i, x, y - 10 + hop(T, 14, i * .5) * clamp((t - .4) * 3), 290 * spring(t / .22), { turn: Math.sin(T * 3 + i) * .06 });
-    });
-    if (T < 5 * B - .01) word("ONE SECRET COLOUR", 960, 560, 140, { at: 4 * B, T, turn: -.03 });
-    else word("NO MERCY", 960, 560, 260, { at: 5 * B, T, fill: YELLOW, turn: -.03 });
+  function hush(T) { // shh. Up on their toes, one step at a time
+    camera(960, 540, 1 + T * .015); put(ROOM, 0, 0, W, H); ropes();
+    ALL.forEach((i) => { const [x, y] = PLACE[i], u = T * 2.6 + (i % 2) * .5, walk = clamp((1.7 - T) * 3), px = x - 300 * (1 - easeOut(T / 1.9)); shade(px, y + 95, 70); chip(i, px, y - Math.abs(Math.sin(u * Math.PI)) * 26 * walk, 250, { turn: Math.sin(u * Math.PI) * .07 * walk, sy: 1.04, sx: .97 }); });
   }
-  function lob(T, hit, from, to, colour) {
-    const k = (T - (hit - .26)) / .26;
-    if (k >= 0 && k < 1) balloon(lerp(from[0], to[0], k), lerp(from[1], to[1], k) - Math.sin(k * Math.PI) * 160, 330 * lerp(1.25, .9, k), colour, k * 5 + 1);
+  function tickle(T) { // oh no. Not in here
+    const t = T - TICKLE, last = SNEEZE - T, breaths = [[0, .34], [.34, .66], [.66, 1]], [a, b] = breaths.findLast(([q]) => t >= q) || breaths[0], n = breaths.findIndex(([q]) => q === a), up = easeOut((t - a) / (b - a)) * (n + 1) / 3;
+    X.save(); camera(700, 560, 1.7); put(ROOM, 0, 0, W, H); X.restore(); [[1, 1690], [2, 230]].forEach(([i, x]) => { shade(x, 1035, 150); chip(i, x, 800, 480, { turn: x < 900 ? .06 : -.06, mood: t > .5 ? "shock" : undefined }); });
+    shade(960, 1040, 250); chip(0, 960, 600 - up * 46 + Math.sin(T * 60) * 3 * up, 800, { sx: 1 - up * .05, sy: 1 + up * .1, turn: -up * .13, mood: up > .3 ? "shock" : undefined }); if (last < .06) { X.fillStyle = "#ffffffaa"; X.fillRect(0, 0, W, H); }
   }
-  // two of them throw paint at each other
-  function messy(T) {
-    const t = T - 3.36, zoom = 1 + t * .035, a = T - 4.12, b = T - 5.06, e = easeOut(t / .25), l = stars[0].paint, r = stars[1].paint;
-    bench(); splat(0, 430, 560, 1500, l, t + 1, .4); splat(1, 1500, 560, 1500, r, t + 1, 2);
-    shake(a); shake(b);
-    chip(0, lerp(-500, 540, e) + (a > 0 ? -60 * Math.exp(-a * 7) : 0), 450 + hop(T, 16), 740 * zoom, { turn: a > 0 ? -.2 * Math.exp(-a * 5) : .05 });
-    chip(1, lerp(2420, 1390, e) + (b > 0 ? 60 * Math.exp(-b * 7) : 0), 450 + hop(T, 16, .5), 740 * zoom, { turn: b > 0 ? .2 * Math.exp(-b * 5) : -.05 });
-    lob(T, 4.12, [1300, 420], [540, 700], r); lob(T, 5.06, [640, 420], [1390, 620], l);
-    splat(2, 520, 720, 600, r, a, .5); drip(450, 800, 34, 200, r, a - .1); drip(600, 790, 26, 150, r, a - .2);
-    splat(3, 1400, 630, 560, l, b, 1.1); drip(1370, 730, 34, 230, l, b - .1); drip(1470, 720, 26, 170, l, b - .2);
-    word("EVERYONE", 575, 985, 110, { at: 3.5, T, turn: -.02 }); word("GETS MESSY", 1350, 985, 110, { at: 3.8, T, fill: YELLOW, turn: -.02 });
-    pour(PINK, (T - 5.62) / .62);
+  function stare(T) { // one pink splat, on the most expensive nothing in the world
+    const t = T - SNEEZE; camera(960, lerp(470, 540, ease(t / .8)), lerp(1.35, 1.02, easeOut(t / .5))); shake(t - .06, 18); put(ROOM, 0, 0, W, H); pink(T); ropes(t);
+    ALL.forEach((i) => { const [x, y] = PLACE[i], g = T - GRIN - i * .05, jump = clamp(t / .25), k = t < .25 ? Math.sin(jump * Math.PI) * 60 : 0; shade(x, y + 95, 70); chip(i, x, y - k, 250 * (g > 0 ? 1 + .1 * Math.exp(-g * 8) : 1), { turn: (960 - x) / 960 * .12, mood: g > 0 ? "sly" : "shock" }); });
   }
-  function pink(T) {
-    flat(PINK);
-    word("PINK ON", 960, 430, 200, { at: 5.95, T, turn: -.03 }); word("THE OUTSIDE", 960, 650, 200, { at: 6.15, T, turn: -.03 });
-    pour(PURPLE, (T - 6.62) / .6);
+  const PAINTS = stars.map((s) => s.paint), HITS = Array.from({ length: 26 }, (_, i) => ({ at: .12 + i * B / 4, from: (i * 3) % 8, x: 130 + noise(i * 3 + 1) * 1660, y: 110 + noise(i * 7 + 2) * 620, k: i % 4, size: 420 + noise(i) * 380, turn: noise(i + 8) * 6 }));
+  /** What everybody has thrown so far. t: seconds of fighting. */
+  function mess(t) { HITS.forEach((h) => { const u = t - h.at, c = PAINTS[h.from]; splat(h.k, h.x, h.y, h.size, c, u, h.turn); if (h.size > 560) drip(h.x - 30, h.y + h.size * .14, 30, 190, c, u - .1); }); }
+  function flying(t) { HITS.forEach((h) => { const k = (t - h.at + .34) / .34, [x, y] = PLACE[h.from]; if (k > 0 && k < 1) balloon(lerp(x, h.x, k), lerp(y - 60, h.y, k) - Math.sin(k * Math.PI) * 190, 190 * lerp(1.2, .8, k), PAINTS[h.from], k * 6 + h.from); }); }
+  function fight(T) { // "Splash!"
+    const t = T - C, s = Math.floor(t / B); camera(960, 540, lerp(1.16, 1.03, easeOut(t / .5)) + .02 * Math.exp(-(t % B) * 7)); shake(t, 24); put(ROOM, 0, 0, W, H); pink(T); splat(0, 960, 420, 1250, PINK, t, .4); mess(t); ropes();
+    ALL.forEach((i) => { const [x, y] = PLACE[i], o = (s + i) % 2 ? 1 : -1; shade(x, y + 95, 70); chip(i, x + o * 22, y - Math.abs(Math.sin((t / B + i * .5) * Math.PI)) * 92, 262, { turn: o * .15 }); splat(i % 4, x + (i % 2 ? 40 : -44), y + 24, 120 + noise(i) * 50, PAINTS[(i + 3) % 8], t - .5 - i * .17, i); }); flying(t);
   }
-  function colours(T) {
-    flat(PURPLE);
-    word("392 COLOURS", 960, 480, 220, { at: 7.08, T, turn: -.03 }); word("ONLY ONE IS RIGHT", 960, 690, 96, { at: 7.36, T, fill: YELLOW, turn: -.03 });
-  }
-  // the board, and the one-word clue
-  function clue(T) {
-    const t = T - 7.76, k = ease(t / 2.1);
-    X.save(); camera(lerp(960, 1010, k), lerp(542, 535, k), lerp(1.15, 1.45, k)); board();
-    X.globalCompositeOperation = "soft-light"; // a wave of light runs over the tins
-    for (let r = 0; r < 14; r++) for (let c = 0; c < 28; c++) {
-      const w = (T - 8.9) * 34 - (c + r * .6);
-      if (w > 0 && w < 5) { const [x, y] = cell(r, c); X.fillStyle = `rgba(255,255,255,${.9 * Math.sin(w / 5 * Math.PI)})`; X.beginPath(); X.arc(x, y, 18, 0, 7); X.fill(); }
-    }
-    X.restore();
-    swipe("BUBBLEGUM", 960, 560, 190, { at: 8.24, T, turn: -.03 });
-    const l = land(T - 7.84);
-    if (l) chip(2, 960, 285 + l.dy + hop(T, 16), 330, l);
-    word("ONE WORD.", 960, 830, 130, { at: 8.28, T, fill: YELLOW, turn: .02 });
-    if (t < .55) { // the purple falls away
-      X.save(); X.translate(0, lerp(0, 1900, easeIn(t / .55))); X.fillStyle = PURPLE; X.fillRect(0, 0, W, H + 20);
-      X.scale(1, -1); shadow(24, -10, .3); put(paint("curtain", PURPLE), 0, -2, W, 700); X.restore();
-    }
-  }
-  const GUESS = [[0, ["PEACH?"], "#ffa97a", 9.86], [3, ["PLUM?"], "#8a2f7d", 10.36], [1, ["DEEP", "BLUE SEA?"], "#1263b8", 10.9]];
-  function guesses(T) {
-    clue(9.8);
-    GUESS.forEach(([who, words, colour, at], i) => {
-      const t = T - at, x = i * 640, k = easeOut(t / .13), y = i % 2 ? H * (1 - k) : 0;
-      if (t < 0) return;
-      X.save(); shake(t, 12); X.beginPath(); X.rect(x, 0, 640, H); X.clip();
-      X.fillStyle = colour; X.fillRect(x, y, 640, H * k);
-      const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fff4"); g.addColorStop(1, "#0004");
-      X.fillStyle = g; X.fillRect(x, y, 640, H * k); X.restore();
-      const l = land(t);
-      chip(who, x + 320, 470 + l.dy * .6 + hop(T, 18, i * .5), 500, l);
-      if (words[1]) { word(words[0], x + 320, 800, 104, { at: at + .02, T }); word(words[1], x + 320, 915, 92, { at: at + .3, T }); }
-      else word(words[0], x + 320, 860, 120, { at: at + .05, T });
-    });
-    X.fillStyle = "#fff"; [1, 2].forEach((i) => { if (T > GUESS[i][3]) X.fillRect(i * 640 - 6, 0, 12, H); });
-  }
-  // the players, two at a time
-  function versus(T) {
-    const i = clamp(Math.floor(T / B - 23 + 1e-6), 0, 2), [a, b] = duels[i], beat = (23 + i) * B, t = T - beat, e = easeOut((t + .03) / .11);
-    X.fillStyle = "#fff"; X.fillRect(0, 0, W, H);
-    for (const left of [true, false]) {
-      const o = (1 - e) * 1200 * (left ? -1 : 1), edge = left ? [[-10, 0], [1130, 0], [770, H], [-10, H]] : [[1150, 0], [W + 10, 0], [W + 10, H], [790, H]];
-      X.save(); X.beginPath(); edge.forEach(([x, y]) => X.lineTo(o + x, y)); X.closePath(); X.clip();
-      flat(stars[left ? a : b].paint);
-      X.globalAlpha = .16; X.strokeStyle = "#fff"; X.lineWidth = 26;
-      for (let k = 0; k < 26; k++) { // rays turning behind them
-        const r = k / 26 * 6.283 + T * .5, x = left ? 480 : 1440;
-        X.beginPath(); X.moveTo(x + 330 * Math.cos(r), 480 + 330 * Math.sin(r)); X.lineTo(x + 1500 * Math.cos(r), 480 + 1500 * Math.sin(r)); X.stroke();
-      }
-      X.restore();
-    }
-    shake(t - .14, 18);
-    const size = 760 * (1 + .05 * t), hit = (23 + i + .25) * B;
-    chip(a, lerp(-600, 480, e), 470 + hop(T, 18), size, { turn: .07 }); chip(b, lerp(2520, 1440, e), 470 + hop(T, 18, .5), size, { turn: -.07 });
-    word(stars[a].name, 430, 930, 150, { at: beat + .04, T, turn: -.04, wide: 680 }); word(stars[b].name, 1500, 930, 150, { at: beat + .08, T, turn: .04, wide: 680 });
-    splat(1, 960, 520, 900, YELLOW, T - hit, i * 2); word("VS", 960, 520, 250, { at: hit, T, turn: -.08 });
-  }
-  function everyone(T) {
-    const t = T - 26 * B;
-    X.fillStyle = "#fff"; X.fillRect(0, 0, W, H); shake(t, 16);
-    stars.forEach((s, i) => {
-      const u = t - i * .035, k = spring(u / .16), x = (i % 4) * 480 + 240, y = (i < 4 ? 0 : 540) + 270;
-      if (u < 0) return;
-      X.save(); X.translate(x, y); X.scale(k, k); X.fillStyle = s.paint; X.fillRect(-236, -266, 472, 532);
-      X.fillStyle = "#ffffff22"; X.beginPath(); X.arc(0, 0, 230, 0, 7); X.fill(); X.restore();
-      chip(i, x, y + hop(T, 16, i * .5), 380 * k);
-    });
-    word("EVERY CHIP", 960, 470, 170, { at: 26.4 * B, T, turn: -.03 }); word("FOR ITSELF", 960, 640, 170, { at: 26.7 * B, T, fill: YELLOW, turn: -.03 });
-    const k = (T - 27.35 * B) / (.65 * B);
-    if (k > 0) balloon(960, lerp(1500, 540, easeOut(k * 1.3)), lerp(300, 2300, easeIn(k)), PINK, Math.sin(k * 9) * .1);
-  }
-  // the lids slam on, the right tin erupts and the points go up
-  function answer(T) {
-    const t = T - 28 * B, [x, y] = cell(4, 25), colour = "#f05cb4";
-    shake(t, 26); X.save(); camera(x - 190, y + 62, lerp(2.05, 2.35, ease(t / 2.4))); board();
-    X.save(); X.beginPath(); X.arc(x, y, 1300 * easeOut((t - .02) / .55) + 1, 0, 7); X.clip(); onBoard("lids"); X.restore();
-    const [fx, fy] = cell(2, 23), s = 5 * 34 * 1.2, tins = got("tins"), k = tins.naturalWidth / (1032 * 1.2), ox = fx - 20.4, oy = fy - 20.4;
-    put(tins, (ox - 284 * 1.2) * k, (oy - 174 * 1.2) * k, s * k, s * k, ox, oy, s, s); // the five by five round the answer stays open
-    splat(3, x, y, 330, colour, t, .4);
-    for (let i = 0; i < 9; i++) { const a = i * .7 + .3, d = 150 + noise(i) * 230; splat(i % 4, x + d * Math.cos(a), y + d * Math.sin(a) * .8, 60 + noise(i + 5) * 70, colour, t - .12 - noise(i + 2) * .1, i); }
-    const f = easeOut((t - .2) / .25);
-    if (f > 0) { X.save(); X.globalAlpha = f; X.strokeStyle = "#fff"; X.lineWidth = 5; shadow(12, 3, .5); X.strokeRect(ox - 3, oy - 3, s + 6, s + 6); X.restore(); }
-    if (t > 0 && t < .95) {
-      const up = Math.min(5, t < .3 ? Math.floor(t * 20) : Math.max(0, 5 - Math.floor((t - .55) * 15)));
-      X.save(); X.globalAlpha = t > .8 ? 1 - (t - .8) / .15 : 1; put(paint("crown-" + up, colour), x - 235, y - 235, 470, 470); X.restore();
-    }
-    [[3, 6, 23, "+1", 31.5], [5, 3, 26, "+3", 30.7], [0, 3, 24, "+3", 30.3], [1, 4, 25, "+5", 29.6]].forEach(([who, r, c, pts, beat]) => {
-      const l = land(T - beat * B + .16), best = who === 1, [cx, cy] = cell(r, c);
-      if (!l) return;
-      chip(who, cx, cy - 8 + l.dy, best ? 82 : 66, l);
-      word(pts, cx + 34, cy - 32, best ? 42 : 32, { at: beat * B, T, w: .26, fill: best ? YELLOW : "#fff" });
-    });
-    X.restore();
-    word("BULLSEYE!", 520, 330, 150, { at: 29.6 * B, T, fill: YELLOW, turn: -.05 });
-    word("CLOSE COUNTS", 520, 520, 96, { at: 30.5 * B, T, turn: -.05 }); word("MISS AND GET NOTHING", 520, 650, 58, { at: 31.2 * B, T, turn: -.05 });
-    [[17.05, TEAL, 500, 300, 0], [17.3, ORANGE, 1450, 350, 2], [17.55, PURPLE, 930, 800, 1], [17.72, YELLOW, 350, 850, 3], [17.86, YELLOW, 1500, 820, 0], [17.98, YELLOW, 960, 420, 1]]
-      .forEach(([at, c, sx, sy, kind], i) => splat(kind, sx, sy, i > 2 ? 2700 : 1500, c, T - at, i));
-  }
-  function keep(T) {
-    flat(YELLOW);
-    const t = T - 18.52, u = T - 21.35;
-    if (t < 0) {
-      word("KEEP YOUR CHIP?", 960, 230, 150, { at: 18.1, T, turn: -.02 });
-      chip(3, 960 + Math.sin(T * 60) * 5, 660, 640, { turn: Math.sin(T * 50) * .02 });
-    } else {
-      shake(t, 24);
-      [[BLUE, 400, 330, 0], [PINK, 1540, 360, 3], [TEAL, 430, 850, 2], [RED, 1500, 850, 1]].forEach(([c, x, y, k], i) => splat(k, x, y, 1150, c, t - i * .05, i));
-      splat(3, 960, 560, 1500, "#ffffff", t - .05, 1);
-      chip(3, 960, 470 + hop(T, 40), 560, { turn: t < .8 ? t / .8 * 6.283 : Math.sin(T * 6) * .08 });
-      if (T < 21.4) {
-        word("×2", 1390, 420, 330, { at: 18.62, T, fill: YELLOW, turn: .1 });
-        word("DOUBLE POINTS", 960, 890, 170, { at: 18.62 + B, T, turn: -.02 }); word("KEEP IT AND BE RIGHT", 960, 120, 84, { at: 18.62 + 3 * B, T });
-      }
-    }
-    if (u > 0) {
-      [[2, 420, 560], [0, 1500, 540], [1, 960, 330]].forEach(([who, x, y], i) => { const l = land(u - i * .1); if (l) chip(who, x, y + l.dy, 620, l); });
-      word("I WANT ’EM ALL!", 960, 890, 190, { at: 21.45, T, turn: .02 });
-    }
-    pour("#f4f2f7", (T - 21.98) / .4);
-  }
-  // the race: paint fills the tubes, and one of the players gets there first
-  const DROPS = [22.27, 22.79, 23.33, 23.85];
-  function level(i, T) {
-    let v = .04;
-    DROPS.forEach((t, k) => { v += [.13, .13, .12, .1][k] * (.75 + .5 * noise(i * 7 + k)) * spring((T - t - .12) / .3); });
-    const r = clamp((T - 24.3) / 1.8), best = i === winner;
-    return clamp(v + (best ? .58 : [.24, .33, .3, .38, .12, .3, .2, .27][i]) * (best ? r ** 2.2 : easeOut(r)), 0, .97);
-  }
-  function race(T) {
-    bench();
-    const top = 330, bottom = 960, w = 128;
-    stars.forEach((s, i) => {
-      const x = 211 + i * 214, y = lerp(bottom, top, level(i, T)), tube = () => { X.beginPath(); X.roundRect(x - w / 2, top - 20, w, bottom - top + 40, w / 2); };
-      X.save(); shadow(26, 12, .25); X.fillStyle = "#fff"; tube(); X.fill(); noShadow(); X.clip();
-      X.fillStyle = "#e9e6f0"; X.fillRect(x - w / 2, top - 30, w, bottom - top + 60);
-      X.fillStyle = s.paint; X.beginPath(); X.moveTo(x - w / 2, bottom + 40);
-      for (let k = 0; k <= 20; k++) X.lineTo(x - w / 2 + w * k / 20, y + Math.sin(k * .5 + T * 9 + i) * 7);
-      X.lineTo(x + w / 2, bottom + 40); X.fill();
-      const g = X.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-      [[0, "#0003"], [.18, "#fff8"], [.3, "#fff0"], [.8, "#0000"], [1, "#0003"]].forEach(([a, c]) => g.addColorStop(a, c));
-      X.fillStyle = g; X.fillRect(x - w / 2, top - 30, w, bottom - top + 60); X.restore();
-      X.save(); X.strokeStyle = "#fff"; X.lineWidth = 7; tube(); X.stroke(); X.restore();
-      for (const at of DROPS) { // a drop falls in on "drip", "drop", "don't you stop"
-        const f = (T - at + .2) / .32, d = lerp(-160, y, f ** 1.8);
-        if (f <= 0 || f >= 1) continue;
-        X.save(); X.beginPath(); X.rect(0, 0, W, y + 20); X.clip(); X.fillStyle = s.paint; X.beginPath(); X.moveTo(x, d - 150);
-        X.bezierCurveTo(x + 8, d - 90, x + 34, d - 60, x + 34, d - 32); X.arc(x, d - 32, 34, 0, Math.PI); X.bezierCurveTo(x - 34, d - 60, x - 8, d - 90, x, d - 150); X.fill();
-        X.fillStyle = "#fff9"; X.beginPath(); X.ellipse(x - 13, d - 38, 6, 13, .3, 0, 7); X.fill(); X.restore();
-      }
-      chip(i, x, y - 46 + hop(T, 14, i * .5), 188, { turn: Math.sin(T * 8 + i) * .05 });
-    });
-    if (T > 25.86) { word("WINNER", 590, 105, 130, { at: 25.86, T }); word("TAKES ALL", 1310, 105, 130, { at: 26.1, T, fill: YELLOW }); }
-    else if (T >= 24.2) word("BOTTOM TO TOP", 960, 130, 130, { at: 24.3, T, fill: PURPLE, edge: "#fff", w: .16 });
-    else [["DRIP", RED], ["DROP", BLUE], ["DON’T STOP", PINK]].forEach(([s, fill], i) => { if (T >= DROPS[i] && T < (DROPS[i + 1] > 23.8 ? 24.2 : DROPS[i + 1])) word(s, 960, 130, 170, { at: DROPS[i], T, fill, edge: "#fff", w: .16 }); });
+  function duel(T) { // "Give it to me on the floor": two of them, nose to nose
+    const t = T - C - 4 * B, l = PAINTS[0], r = PAINTS[1], hits = [.2, .72, 1.24, 1.7]; X.save(); camera(960, 440, 1.5); put(ROOM, 0, 0, W, H); mess(9); X.restore();
+    const hurt = (side) => hits.reduce((a, h, n) => (n % 2 === side && t > h ? Math.max(a, Math.exp(-(t - h) * 6)) : a), 0), a = hurt(0), b = hurt(1); shake(Math.min(...hits.map((h) => (t > h ? t - h : 9))), 16);
+    chip(0, 540 - a * 90, 590 + hop(T, 30), 860, { turn: .06 - a * .3, mood: a > .3 ? "shock" : "sly" }); chip(1, 1390 + b * 90, 590 + hop(T, 30, .5), 860, { turn: -.06 + b * .3, mood: b > .3 ? "shock" : "sly" });
+    hits.forEach((h, n) => { const left = n % 2 === 0, x = (left ? 540 : 1390) + (n > 1 ? 130 : -90), y = n > 1 ? 480 : 700, k = (t - h + .24) / .24, c = left ? r : l; splat(n, x, y, 430, c, t - h, n * 1.4); drip(x - 20, y + 70, 28, 170, c, t - h - .1); if (k > 0 && k < 1) balloon(lerp(left ? 1300 : 640, x, k), lerp(520, y, k) - Math.sin(k * Math.PI) * 150, 330, c, k * 5); });
   }
   const LETTERS = [0, 440, 602, 756, 918, 1080, 1250, 1414, 1920]; // where each letter of the logo starts
-  function title(T) {
-    const t = T - 26.84, k = spring((T - 27) / .28) * 1.25, logo = got("logo"), z = logo.naturalWidth / 1920;
-    bench(); shake(t, 26);
+  function title(T) { // "Splash! Spectrum!"
+    const t = T - NAME, k = spring((t - .1) / .28) * 1.12, logo = got("logo"), z = logo.naturalWidth / 1920; put(ROOM, 0, 0, W, H); shake(t, 26); mess(9);
     for (let i = 0; i < 16; i++) {
-      const x = 90 + i * 117 + (noise(i) - .5) * 70, y = i % 2 ? 150 + noise(i + 9) * 110 : 900 + noise(i + 4) * 90, c = RAINBOW[i >> 1];
-      splat(i % 4, x, y, 820 + noise(i + 2) * 300, c, t - noise(i + 20) * .18, noise(i) * 6);
-      drip(x, y + 90, 36, 200 + noise(i + 3) * 200, c, t - .35 - noise(i) * .3, 2.2);
+      const x = 90 + i * 117 + (noise(i) - .5) * 70, y = i % 2 ? 150 + noise(i + 9) * 110 : 800 + noise(i + 4) * 90, c = RAINBOW[i >> 1];
+      splat(i % 4, x, y, 820 + noise(i + 2) * 300, c, t - noise(i + 20) * .18, noise(i) * 6); drip(x, y + 90, 36, 200 + noise(i + 3) * 200, c, t - .35 - noise(i) * .3, 2.2);
     }
-    if (T > 27) for (let i = 0; i < 8; i++) { // the letters bounce one after another on the sung name
-      const w = T - 28.38 - i * .045, up = w > 0 ? -46 * Math.exp(-w * 5) * Math.abs(Math.sin(w * 11)) : 0, a = LETTERS[i], wide = LETTERS[i + 1] - a;
-      X.save(); X.translate(960, 520 + up); X.scale(k, k); shadow(24, 16, .35); put(logo, a * z, 0, wide * z, 800 * z, a - 960, -430, wide, 800); X.restore();
+    ALL.forEach((i) => { const u = t - .3 - i * .05; if (u > 0) chip(i, PLACE[i][0], 1240 - 320 * spring(u / .35) + hop(T, 24, i * .5), 240, { turn: Math.sin(T * 6 + i) * .07 }); });
+    if (t > .1) for (let i = 0; i < 8; i++) { // the letters bounce one after another on the sung name
+      const w = t - 1.5 - i * .045, up = w > 0 ? -46 * Math.exp(-w * 5) * Math.abs(Math.sin(w * 11)) : 0, a = LETTERS[i], wide = LETTERS[i + 1] - a;
+      X.save(); X.translate(960, 440 + up); X.scale(k, k); shadow(24, 16, .35); put(logo, a * z, 0, wide * z, 800 * z, a - 960, -430, wide, 800); X.restore();
     }
-    swipe("One word. 392 colours. No mercy.", 960, 800, 80, { at: 28.42, T });
+    const out = clamp((T - LENGTH + .5) / .45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(-60, -60, W + 120, H + 120); }
   }
 
-  const SCENES = [[0, arrive], [3.36, messy], [6.24, pink], [7.22, colours], [7.76, clue], [9.86, guesses], [23 * B, versus], [26 * B, everyone], [28 * B, answer], [18.1, keep], [22.38, race], [26.84, title]];
+  const SCENES = [[0, hush], [TICKLE, tickle], [SNEEZE, stare], [C, fight], [C + 4 * B, duel], [NAME, title]];
   return (T) => {
     X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; noShadow();
-    let scene = arrive;
+    let scene = hush;
     for (const [from, s] of SCENES) if (T >= from - 1e-6) scene = s;
-    scene(T);
+    X.save(); scene(T); X.restore();
   };
 }

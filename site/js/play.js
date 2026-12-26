@@ -30,7 +30,6 @@ import { floodPage } from "./phone/flood.js";
 import { overboardPage } from "./phone/overboard.js";
 import { doublebill } from "./phone/doublebill.js";
 import { timelinePage } from "./phone/timeline.js";
-import { cannonball } from "./phone/cannon.js";
 import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
 import { startHere } from "./lib/here.js";
@@ -286,8 +285,6 @@ function handle(m) {
     case "bf": clearTimeout(queued); floodPage(m, ctx); break;
     // Double Bill, the jungle race: your dice, the skull, and what happened to you (phone/doublebill.js)
     case "db": clearTimeout(queued); doublebill(m, ctx); break;
-    // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
-    case "cb": clearTimeout(queued); cannonball(m, ctx); break;
     // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
     case "op": clearTimeout(queued); opera(m, ctx); break;
     // Timeline: where you got to (phone/timeline.js)

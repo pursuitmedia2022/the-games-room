@@ -12,7 +12,6 @@ Ten quick trivia and party games in one place, covering general knowledge, histo
 | 🎧 Sound Check | New | All music. Round 1 music trivia, round 2 Name the Decade, round 3 Who's That? (guess the artist from clues). |
 | 🗓️ Timeline | New | Tap four events from oldest to newest. 6 rounds. |
 | 🧩 Odd One Out | New | Odd One Overboard: hot air balloons sinking over sharks. Three of four crates belong together; throw the odd one out to climb. Highest after ten rounds wins. |
-| 🎯 Close Call | New | Number questions answered with a slider. The closer you are, the more you score. |
 | 🏛️ Sum of the Gods | New | Maths on Mount Olympus. Every player is a god on a marble column: make Zeus's number, choose a Mortal, Hero or God sum, then chop the heads off the Hydra. 1 to 8 players. |
 | 🪜 The Ladder | New | Ten rungs, each harder and worth more. Bank your points or climb. A wrong answer drops you to the safe rung. |
 
@@ -77,6 +76,5 @@ All content is plain data in `site/js/data/`:
 | `timeline.js` | Timeline (and Double Bill's "Which came first?" pairs) |
 | `doublebill.js` | Double Bill |
 | `oddoneout.js` | Odd One Out |
-| `closecall.js` | Close Call |
 
 Subjects are listed in `subjects.js`. Scores are always whole tens.

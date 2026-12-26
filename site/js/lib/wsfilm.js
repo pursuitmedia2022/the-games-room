@@ -1,7 +1,8 @@
-// Wordsmith's intro film, a music video for "Spell It Out" (Kevin's pick 2026-12-26). There is no story and no talking: the girl group spells, and giant letter tiles come crashing
-// down on a theatre stage as each letter is sung. D-A-N-C-E lands among the dancers (one of them doesn't look up), everybody dances on the board, and W-O-R-D arrives four
-// different ways. It stars the chips of whoever is playing. lib/film.js plays it; the places are painted in 3D by tools/wordsmith/props.cjs, seen by the cameras in lib/wsview.js.
-// TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/wordsmith/film.mjs).
+// Wordsmith's intro film: 13 seconds and nobody talks (Kevin 2026-12-26). Everybody sweats over the most hopeless letters there are, except one, who slowly starts to smile.
+// Then "W! O! R! D!" from Spell It Out, and each giant letter comes crashing down on somebody else. It stars the chips of whoever is playing, a different one smiling every time.
+// lib/film.js plays it, the sound is tools/sounds/shortintros.py hopeless; the places are painted in 3D by tools/wordsmith/props.cjs, seen by the cameras in lib/wsview.js.
+// kit() is also what the winner's film draws with (lib/wswinfilm.js).
+// TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/wordsmith/film.mjs) and its still (tools/films/stills.py).
 import { castOf } from "./film.js";
 import { camera, VIEWS } from "./wsview.js";
 import { VAL, N, skinOf } from "./wordsmith.js";
@@ -85,103 +86,60 @@ export function smith(X, x, y, size, turn = 0) {
   const g = X.createLinearGradient(0, -size * .42, 0, size * .42); for (const [k, c] of [[0, "#fff1c8"], [.44, "#efc877"], [.54, "#b67e30"], [1, "#ffe3a0"]]) g.addColorStop(k, c); X.fillStyle = g; X.fillText("SMITH", 0, 0); X.restore();
 }
 
-const LEN = 24;
-export const SPELL_FILM = { label: "Wordsmith intro film", song: "spellitout", length: LEN, video: DIR + "intro.mp4", busy: 13.4, load, make: async (ctx, players) => spell(ctx, await castOf(players)) };
+const C = 3.3, IN = 14.62, LEN = C + 23.88 - IN; // C: when the song starts, IN seconds into it. In the scenes after it, s is where the song is
+export const SPELL_FILM = { label: "Wordsmith intro film", song: "hopeless", length: LEN, video: DIR + "intro.mp4", busy: 10, load, make: async (ctx, players) => spell(ctx, await castOf(players, ["flat", "sly", "shock"])) };
 
-// when each letter is sung
-const DANCE = [["D", 7.16], ["A", 8.12], ["N", 9.08], ["C", 10.05], ["E", 11]], WORD = [["W", 14.82], ["O", 16.73], ["R", 18.64], ["D", 20.55]];
+const WORD = [["W", 14.82], ["O", 16.73], ["R", 18.64], ["D", 20.55]]; // when each letter is sung
 
 export function spell(X, stars) {
-  const K = kit(X, stars), { eyes, at, look, shake, room, flash, shadow, chip, tile, tumble, beams, footlights, puff, confetti, rays, squares, hop, sway, glow, hang, shelf, partners } = K, all = [...stars.keys()], P = eyes.stage;
+  const K = kit(X, stars), { eyes, at, look, shake, room, flash, shadow, chip, tile, beams, footlights, puff, confetti, rays, hop, sway, glow } = K, P = eyes.stage;
+  const all = [...stars.keys()], me = stars.length > 3 ? floor(Math.random() * min(4, stars.length)) : 0, rest = all.filter((i) => i !== me); // me: the one with the good letters
+  const face = (i, mood, ...a) => { const c = stars[i].chip; stars[i].chip = stars[i][mood] || c; chip(i, ...a); stars[i].chip = c; };
   /** A chip on the stage: x, z in squares, up = how high it is. */
-  const star = (i, x, z, d, up = 0, o) => { const [a, b, k] = P(x, 0, z), [c, e] = P(x, up, z); shadow(a, b, d * k * .42 * (1 - min(.6, up * .16))); chip(i, c, e, d * k, o); };
+  const star = (i, x, z, d, up = 0, { mood, ...o } = {}) => { const [a, b, k] = P(x, 0, z), [c, e] = P(x, up, z); shadow(a, b, d * k * .42 * (1 - min(.6, up * .16))); face(i, mood, c, e, d * k, o); };
   /** A tile on the stage. t: seconds since it landed (or until it does, below 0). */
-  const drop = (l, x, z, w, t, { turn = 0, fall = .24, up = 0, skin } = {}) => {
-    if (t < -fall - .35) return; const [a, b, k] = P(x, 0, z), h = t < 0 ? 11 * (1 - easeIn(1 + t / fall)) : 0, wob = t > 0 ? exp(-t * 7) * cos(t * 24) : 0; shadow(a, b, w * k * (t < 0 ? lerp(.15, .5, clamp(1 + t / (fall + .3))) : .52), t < 0 ? .3 : .4); if (t < -fall) return;
-    const [c, e] = P(x, h + up, z); tile(l, c, e, w * k, { turn: t < 0 ? turn * 3 : turn, sx: 1 + wob * .12, sy: 1 - wob * .16, ...(skin && { skin }) }); puff(a, b, w * k, t, x * 9);
+  const drop = (l, x, z, w, t, turn = 0, fall = .24) => {
+    if (t < -fall - .6) return; const [a, b, k] = P(x, 0, z), h = t < 0 ? 11 * (1 - easeIn(1 + t / fall)) : 0, wob = t > 0 ? exp(-t * 7) * cos(t * 24) : 0; shadow(a, b, w * k * (t < 0 ? lerp(.12, .5, clamp(1 + t / (fall + .5))) : .52), t < 0 ? .3 : .4); if (t < -fall) return;
+    const [c, e] = P(x, h, z); tile(l, c, e, w * k, { turn: t < 0 ? turn * 3 : turn, sx: 1 + wob * .12, sy: 1 - wob * .16 }); puff(a, b, w * k, t, x * 9);
   };
-  const ROWS = [[-5.2, 2.6], [-1.75, 2.9], [1.75, 2.9], [5.2, 2.6], [-6.9, .7], [6.9, .7], [-3.5, 1.2], [3.5, 1.2]]; // where eight people stand
-  const byDepth = (list) => all.slice().sort((a, b) => list[a][1] - list[b][1]);
 
-  /* ---------- 0 to 5: "Spell it out, baby, spell it out!" ---------- */
-  const LINE = [["SPELL", .5, 2.42], ["IT", .86, 2.74], ["OUT", 1.12, 3.1]], BREAK = 3.34;
-  function opening(T) {
-    const zoom = lerp(1.32, 1.04, easeOut(T / 1.4)) + ease((T - 3.4) / 1.6) * .1; look(800, lerp(500, 440, ease(T / 1.4)), zoom); for (const [, a] of LINE) shake(T - a, 12); room("stage"); beams(T, .32 * clamp(T / .4)); footlights(T);
-    let x = -8.35; for (const [w, a, b] of LINE) { for (const l of w) { const j = T - b, n = round((x + 8.35) / 1.66), dance = T > BREAK ? hop(T, n, .5) : 0, off = easeIn((T - 4.62 - n * .025) / .42) * 13;
-        hang(l, x, 1.62, T - a - (n % 5) * .035, { turn: ((n % 2) * 2 - 1) * .045 + (T > BREAK ? sway(T, n) * .1 : 0) + (j > 0 && j < .34 ? j / .34 * 2 * PI : 0), up: (j > 0 && j < .34 ? sin(j / .34 * PI) * 1.5 : 0) + dance + off }); x += 1.66; } x += .72; }
-    shelf();
-    // the dancers come up with the lights, and step left and right together in the brass break
-    const step = T > BREAK ? sin(PI / 2 * (T - BREAK) / B) * 1.1 : 0; for (const i of byDepth(ROWS)) { const [px, pz] = ROWS[i], come = spring((T - .05 - i * .04) / .45); star(i, px + step + (1 - come) * Math.sign(px) * 9, pz, 1.6, hop(T, 0, .42), { turn: sway(T, i % 2) * .12 }); }
+  /* ---------- the letters nobody wants ---------- */
+  /** Somebody behind a rack of letters. x: the middle, y: where the rack stands. */
+  function player(T, i, letters, x, y, d, mood, sweat, lift = () => 0) {
+    const w = d * 1.75, one = w / (letters.length + .6); face(i, mood, x + (sweat ? sin(T * 31 + i) * 1.6 : 0), y - d * .16, d, { turn: sweat ? sin(T * 1.6 + i) * .05 : sin(T * 3) * .04 });
+    if (sweat) for (let k = 0; k < 5; k++) { const u = (T * .55 + noise(k * 5 + i)) % 1, side = k % 2 ? 1 : -1, px = x + side * d * (.3 + .13 * noise(k + i * 3)), py = y - d * (.86 - u * .62), r = d * .032; X.globalAlpha = sin(u * PI); X.fillStyle = "#9fdcff"; X.beginPath(); X.moveTo(px, py - r * 2.1); X.quadraticCurveTo(px + r * 1.5, py, px, py + r); X.quadraticCurveTo(px - r * 1.5, py, px, py - r * 2.1); X.fill(); X.fillStyle = "#fff"; X.beginPath(); X.arc(px - r * .3, py, r * .3, 0, 7); X.fill(); X.globalAlpha = 1; }
+    X.drawImage(PICS.rack, x - w * .53, y - 10, w * 1.06, w * 1.06 * PICS.rack.height / PICS.rack.width); [...letters].forEach((l, k) => tile(l, x + (k - (letters.length - 1) / 2) * one, y + 4 - lift(k), one * .97, { turn: (noise(k + i * 7) - .5) * .06 }));
   }
+  function sweating(T) { room("stage"); X.fillStyle = "rgba(10,16,40,.5)"; X.fillRect(0, 0, W, H); K.flat(() => glow(800, 380, 900, "255,214,140", .3)); look(lerp(700, 900, T / 1.9), 470, 1.1); const [a, b, c] = [rest[0], rest[1] ?? me, rest[2] ?? me]; player(T, a, "VVXQJ", 250, 680, 285, "flat", true); player(T, b, "IIIII", 800, 700, 305, "flat", true); player(T, c, "ZUUKQ", 1350, 680, 285, "flat", true); }
+  function smiling(T, t) { room("stage"); X.fillStyle = "rgba(10,16,40,.42)"; X.fillRect(0, 0, W, H); const on = clamp((t - .55) / .3); if (on) rays(T, 800, 400, "255,214,120", .3 * on); look(800, 470, 1 + t * .05); player(T, me, "RWDO", 800, 720, 430, t > .55 ? "sly" : "flat", false, (k) => (t > .7 ? max(0, sin(clamp((t - .7 - k * .09) / .3) * PI)) * 46 : 0));
+    if (t > .75 && t < 1.2) { const q = (t - .75) / .45; at(905, 400, () => { X.fillStyle = `rgba(255,255,255,${sin(q * PI)})`; for (let i = 0; i < 4; i++) { X.rotate(PI / 2); X.beginPath(); X.moveTo(0, -60 * sin(q * PI)); X.lineTo(8, 0); X.lineTo(-8, 0); X.fill(); } }, { turn: t * 3 }); } }
 
-  /* ---------- 5 to 7.1: "Put your letters on the table now" ---------- */
-  // a real board: the line of the song, crossing itself. [word, column, row, across, when it lands]
-  const CROSS = [["PUT", 7, 5, 0, 5.3], ["YOUR", 9, 4, 0, 5.55], ["LETTERS", 4, 7, 1, 5.95], ["TABLE", 6, 7, 0, 6.5]], LAID = [], seen = new Set();
-  for (const [w, c, r, across, t] of CROSS) [...w].forEach((l, j) => { const x = c + (across ? j : 0), y = r + (across ? 0 : j), k = y * N + x; if (seen.has(k)) return; seen.add(k); LAID.push([l, x - 7, y - 7, t + j * .06]); });
-  LAID.sort((a, b) => a[2] - b[2]);
-  const SIDES = [[-9.6, -4], [9.6, -4], [-9.9, 0], [9.9, 0], [-10.2, 4.2], [10.2, 4.2], [-12.6, -1.6], [12.6, -1.6]];
-  function table(T) {
-    const t = T - 5, Q = eyes.table; look(800, lerp(470, 440, ease(t / 2)), lerp(1.04, 1.4, ease((t - .3) / 1.8))); shake(T - 7, 6); room("table");
-    byDepth(SIDES).forEach((i) => { const [x, z] = SIDES[i], [a, b, k] = Q(x, -.4, z), come = spring((t + .1 - i * .03) / .4); shadow(a, b, 1.1 * k); chip(i, a + (1 - come) * Math.sign(x) * 500, b - hop(T, i, .5) * k, 2.3 * k, { turn: sway(T, i) * .14 }); });
-    const bx = lerp(-250, 800, ease(t / .42)) + sin(T * 13) * 14, by = lerp(-60, 130, ease(t / .42)) - easeIn((t - 1.5) / .4) * 700;
-    for (const [l, x, z, land] of LAID) { const u = T - land, [a, b, k] = Q(x, 0, z + .47); if (u < -.5) continue; if (u < 0) { const v = 1 + u / .5; tumble(floor(noise(x * 3 + z) * 8), v * 1.6, lerp(bx, a, v), lerp(by + 170, b - k / 2, v) - sin(v * PI) * 60, lerp(2.2, 1, v) * k); } else { const p = 1 + .35 * exp(-u * 9) * cos(u * 18); X.fillStyle = "rgba(6,12,30,.45)"; X.fillRect(a - k * .44, b - k * .84, k * 1.0, k * .98); tile(l, a, b, k * .97 * p, { sy: .96 }); } }
-    for (let i = 0; i < 26; i++) { const s = 5.25 + i * .05, u = (T - s) / .62; if (u < 0 || u > 1) continue; const a = (noise(i) > .5 ? 1 : -1) * (520 + noise(i * 11) * 500), y = lerp(by + 150, 560 + noise(i * 3) * 500, u * u); tumble(i, u * 2.2 + noise(i), bx + a * u, y - sin(u * PI) * 90, 34 + 34 * u); }
-    const bw = 340; if (by > -500) at(bx, by, () => X.drawImage(PICS.bag, -bw / 2, -bw / 2, bw, bw * PICS.bag.height / PICS.bag.width), { turn: sin(T * 13) * .12, sy: 1 + sin(T * 26) * .03 });
-  }
-
-  /* ---------- 7.1 to 11.5: "D! A! N! C! E!" ---------- */
-  const DX = (i) => (i - 2) * 3.3, SPOT = [0, 1, 2, 3, 4], REST = [[-8.4, 1.2], [8.4, 1.2], [-10.2, .2]];
-  function dance(T) {
-    const n = max(0, DANCE.findLastIndex(([, t]) => T > t - .3)), hit = DANCE[n][1], wide = ease((T - 10.85) / .22), from = n ? DX(n - 1) : DX(0), cx = lerp(P(lerp(from, DX(n), ease((T - hit + .3) / .28)), 0, -1)[0], 800, wide); look(cx, lerp(500, 450, wide), lerp(1.55, 1.06, wide)); shake(T - hit, 20); room("stage"); beams(T, .3); footlights(T);
-    const top = [];
-    DANCE.forEach(([l, t], i) => { const u = T - t; drop(l, DX(i), -1, 3.05, u, { turn: [.03, -.04, .03, 0, -.04][i], up: i === 3 && u > .42 ? sin(clamp((u - .42) / .4) * PI) * 1.4 : 0, fall: .2 }); if (u > 0 && i !== 3) top.push(i); });
-    // the one standing there hops out of the way and up onto the letter. Except the fourth, who doesn't look up
-    SPOT.forEach((i) => { const u = T - DANCE[i][1], x = DX(i), d = 1.5; if (i === 3) { if (u < 0) return star(3, x, -.6, d, hop(T, i, .3), { turn: sway(T, i) * .14 }); const free = clamp((u - .5) / .5), out = ease((u - .5) / .3); if (u < .45) { const [a, b, k] = P(x, 0, .55); chip(3, a, b, d * k * 1.25, { sy: .1, sx: 1.25 }); } else star(3, x, lerp(.6, 3.5, out), d, sin(free * PI) * .8, { sy: lerp(.1, 1, spring(free)), sx: lerp(1.35, 1, free), turn: sin(u * 22) * .14 * (1 - free * .5) }); return; }
-      const j = clamp((u + .3) / .5), a = P(x, 0, -1), b = P(x, 3.05 - .06, -1); if (u < -.3) return star(i, x, -.6, d, hop(T, i, .3), { turn: sway(T, i) * .14 }); const y = lerp(a[1], b[1], easeOut(j)) - sin(j * PI) * 150 - (u > .2 ? hop(T, i, .22) * a[2] : 0); chip(i, a[0] + sin(j * PI) * 60, y, d * a[2], { turn: j < 1 ? j * 2 * PI : sway(T, i) * .12 }); });
-    REST.forEach(([x, z], k) => { const i = 5 + k, jolt = DANCE.reduce((m, [, t]) => max(m, T > t ? sin(clamp((T - t) / .35) * PI) * .7 : 0), 0); star(i, x, z, 1.5, max(hop(T, k, .3), jolt), { turn: sway(T, k) * .14 }); });
-  }
-
-  /* ---------- 11.5 to 14.6: everybody dances on the board ---------- */
-  const UP = [["SPELL", 11.5, 13.3], ["IT", 11.9, 13.5], ["OUT", 12.1, 13.75]];
-  function floorshow(T) {
-    const t = T - 11.45, Q = eyes.dance, turn = sin(t * 1.1) * .035; X.translate(W / 2, H / 2); X.rotate(turn); X.translate(-W / 2, -H / 2); look(800 + sin(t * 1.4) * 70, 470, lerp(1.2, 1.1, ease(t / 3))); shake(T - 11.5, 10); room("dance"); squares(T, .34); beams(T, .42, [[150, .42], [1450, -.42], [560, .1], [1040, -.1]]);
-    let x = -7.6; for (const [w, a, b] of UP) { for (const l of w) { const n = round(x + 9), j = clamp((T - b) / .36), [px, py, k] = Q(x, 3.5 + hop(T, n, .5) + (1 - spring((T - a - n * .02) / .3)) * 6, -8.5); tile(l, px, py, 1.4 * k, { turn: sway(T, n) * .1 + ease(j) * 2 * PI }); x += 1.45; } x += .7; }
-    partners(T, all);
-  }
-
-  /* ---------- 14.6 to 24: "W! O! R! D! Spell it out!" ---------- */
-  const WX = [-5.7, -1.9, 1.9, 5.7], BIG = 3.6, END = 21.12, PAIR = [[0, 4], [1, 5], [2, 6], [3, 7]];
-  function finale(T) {
-    const n = max(0, WORD.findLastIndex(([, t]) => T > t - 1.2)), wide = ease((T - 20.35) / .3), t = T - END, go = ease(t / .3), x0 = P(WX[max(0, n - 1)], 0, -1)[0], x1 = P(WX[n], 0, -1)[0], cx = lerp(n ? lerp(x0, x1, ease((T - WORD[n][1] + 1.2) / .7) * (n === 3 ? .75 : 1)) : x1, 800, wide);
-    look(cx, lerp(500, 440, wide), lerp(lerp(1.42, 1.18, n === 3 ? ease((T - 19.3) / .5) : 0), 1.03, wide)); WORD.forEach(([, a], i) => shake(T - a, i === 3 ? 30 : 18)); shake(t - .28, 16); room("stage"); beams(T, .3); footlights(T); if (t > 0) rays(T, 800, 330, "255,214,120", .34 * go);
-    const crash = sin(clamp((T - WORD[3][1]) / .5) * PI) * 1.5; // everybody is thrown up when the D comes down
-    WORD.forEach(([l, a], i) => {
-      const u = T - a, [gx, gy, k] = P(WX[i], 0, -1), w = BIG * k; let x = gx, y = gy, turn = [.025, -.03, .03, -.03][i];
-      if (t > 0) { // up into the logo
-        const v = spring((t - i * .03) / .4), lx = 800 + (i - 1.5) * 188, ly = [345, 330, 342, 326][i]; return tile(l, lerp(x, lx, v), lerp(y, ly, v), lerp(w, 178, v), { turn: lerp(turn, [-.1, .05, -.05, .08][i], v) + sway(T, i) * .02 * go }); }
-      if (i === 0) drop(l, WX[0], -1, BIG, u, { turn });
-      if (i === 1 && u > -1.25) { // the O comes rolling in, end over end, with somebody running on top
-        const v = clamp((u + 1.2) / 1.2), side = 3, q = v * side, m = floor(min(q, side - .001)), r = ease(clamp((q - m) / .92)), left = gx + (side - m) * w; if (u >= 0) { drop(l, WX[1], -1, BIG, u, { turn: 0 }); } else { // it turns about its lower left corner
-          shadow(left - r * w, gy, w * .52, .4); const face = -(m + r) * PI / 2; at(left - w / 2, gy, () => { X.rotate(-r * PI / 2); X.translate(w / 2, 0); tile(l, 0, 0, w, { turn: (r * PI / 2 + face) + (side % 4) * PI / 2 - PI * 0 }); }); const tall = w * (cos(r * PI / 2) + sin(r * PI / 2)); chip(1, left - r * w, gy - tall + 6 - hop(T * 2, 0, 12), 1.45 * k, { turn: sin(T * 30) * .12 }); } }
-      if (i === 2 && u > -1.25) { // the R is shoved on by two of them, and skids to a stop
-        const v = easeOut((u + 1.2) / 1.2), xx = lerp(WX[2] + 13, WX[2], v), px = P(xx, 0, -1)[0]; if (u >= 0) drop(l, WX[2], -1, BIG, u, { turn }); else { shadow(px, gy, w * .52, .4); tile(l, px, gy, w, { turn: -.07 * (1 - v) - .1 * sin(v * PI) }); }
-        for (const [j, dx, dz] of [[2, 2.75, -.7], [6, 3.9, .3]]) if (u < .25) star(j, xx + dx, dz, 1.45, hop(T * 2, j, .2), { turn: -.35 * (1 - clamp(u / .25)) }); for (let q = 0; q < 8; q++) { const z = (T * 3 + q / 8) % 1; X.fillStyle = `rgba(255,240,214,${.3 * (1 - z) * (u < 0)})`; X.beginPath(); X.arc(px + w * .4 + z * 120, gy - z * 40 * noise(q), 10 + z * 24, 0, 7); X.fill(); } }
-      if (i === 3 && u > -1.5) { // the D hangs on a rope, with somebody on it
-        const hang = 2.1, v = spring((u + 1.45) / .6), swing = sin((u + 1.4) * 5) * .1; if (u >= 0) drop(l, WX[3], -1, BIG, u, { turn, fall: .1 }); else { const low = u > -.12 ? hang * (1 - easeIn(1 + u / .12)) : hang + (1 - v) * 8 + (u > -.5 ? -.15 * sin(u * 40) : 0), [, yy] = P(WX[3], low, -1); shadow(gx, gy, w * .35, .3);
-          at(gx, yy - w - 500, () => { X.translate(0, 500); X.strokeStyle = "#7a4d1c"; X.lineWidth = 13; X.beginPath(); X.moveTo(0, 8); X.lineTo(0, u > -.12 ? -60 : -900); X.stroke(); X.strokeStyle = "#e0b063"; X.lineWidth = 8; X.stroke(); tile(l, 0, w, w); chip(3, 0, 6, 1.45 * k, { turn: sin(T * 14) * .2 }); }, { turn: swing }); } }
-      // whoever belongs to a letter dances on it once it has landed
-      if (u > 0 || (i === 0 && u > -.24)) { const j = PAIR[i][0], from = i === 0 ? clamp((u + .24) / .5) : 1, top = P(WX[i], BIG - .05, -1)[1]; if (i !== 2) chip(j, gx, (i === 0 ? lerp(gy, top, easeOut(from)) - sin(from * PI) * 130 : top) - (max(hop(T, i, .22), crash * (i === 3 ? .5 : .7))) * k, 1.45 * k, { turn: i === 0 && from < 1 ? from * 2 * PI : sway(T, i) * .13 }); else { const f = clamp((u - .25) / .45); if (u > .25) chip(2, lerp(P(WX[2] + 2.75, 0, -.7)[0], gx, f), lerp(P(0, 0, -.7)[1], top, easeOut(f)) - sin(f * PI) * 130 - (f === 1 ? max(hop(T, i, .22), crash * .7) * k : 0), 1.45 * k, { turn: f < 1 ? -f * 2 * PI : sway(T, i) * .13 }); } }
+  /* ---------- "W! O! R! D! Spell it out!" ---------- */
+  const WX = [-5.7, -1.9, 1.9, 5.7], BIG = 3.6, END = 21.12;
+  function crash(s) {
+    const n = max(0, WORD.findLastIndex(([, t]) => s > t - .95)), wide = ease((s - 20.35) / .3), t = s - END, go = ease(t / .3), x0 = P(WX[max(0, n - 1)], 0, -1)[0], x1 = P(WX[n], 0, -1)[0], cx = lerp(n ? lerp(x0, x1, ease((s - WORD[n][1] + .95) / .55)) : x1, 800, wide);
+    look(cx, lerp(500, 440, wide), lerp(1.36, 1.03, wide)); WORD.forEach(([, a], i) => shake(s - a, i === 3 ? 30 : 20)); shake(t - .28, 16); room("stage"); beams(s, .3); footlights(s); if (t > 0) rays(s, 800, 330, "255,214,120", .34 * go);
+    const jolt = max(...WORD.map(([, a]) => sin(clamp((s - a) / .4) * PI) * .6));
+    WORD.forEach(([l, a], i) => { // each letter, and whoever is underneath
+      const u = s - a, [gx, gy, k] = P(WX[i], 0, -1), w = BIG * k, turn = [.025, -.03, .03, -.03][i], who = rest[i % rest.length], again = rest.length < 4 && i >= rest.length;
+      if (t > 0) { const v = spring((t - i * .03) / .4), lx = 800 + (i - 1.5) * 188, ly = [345, 330, 342, 326][i]; return tile(l, lerp(gx, lx, v), lerp(gy, ly, v), lerp(w, 178, v), { turn: lerp(turn, [-.1, .05, -.05, .08][i], v) + sway(s, i) * .02 * go }); }
+      if (u < 0 && !again) star(who, WX[i], -.9, 1.7, u < -.5 ? hop(s, i, .12) : 0, { mood: u > -.55 ? "shock" : "flat", turn: u > -.5 ? sin(s * 50) * .03 : sway(s, i) * .06 });
+      drop(l, WX[i], -1, BIG, u, turn);
+      if (u >= 0 && !again) { const out = clamp((u - .7) / .45), [fx, fy, fk] = P(WX[i], 0, lerp(.15, 1.7, ease(out))); shadow(fx, fy, 1.7 * fk * .6, .4); face(who, out < 1 || u < 1.5 ? "shock" : "flat", fx, fy - sin(out * PI) * 60, 1.7 * fk, { sy: lerp(.12, 1, spring(out)), sx: lerp(1.3, 1, out), turn: out ? sin(u * 20) * .16 * (1.4 - out) : 0 }); }
     });
-    if (t <= 0) for (const [i, x, z] of [[4, -7.4, 2.4], [5, -3.8, 4], [6, 3.8, 4], [7, 7.9, 2.4]]) { const u = T - WORD[2][1]; if (i === 6 && T > WORD[2][1] - 1.25 && u < .25) continue; star(i, x, z, z > 3 ? 1.25 : 1.45, max(hop(T, i, .3), crash * .5), { turn: sway(T, i) * .14 }); }
-    else { const v = clamp((t - .26) / .3); if (v > 0) smith(X, 800, 440, 168 * lerp(2.1, 1, easeIn(v)) * (1 + .05 * exp(-(t - .56) * 6) * (t > .56)), 0); if (t > .56) glow(800, 440, 520, "255,226,150", .35 * exp(-(t - .56) * 4));
-      all.forEach((i) => { const x = (i - 3.5) * 2.02, f = clamp(t / .4), z = 2.6 + (i % 2) * .5; star(i, x, z, 1.5, (1 - f) * 3.2 * (i < 4) + sin(f * PI) * (i < 4 ? .6 : 1) + hop(T, i, t > 1.7 ? .22 : .42), { turn: sway(T, i) * .14 }); }); }
-    if (T > END) confetti(T, 90, clamp((T - END) / .3)); if (t > .56) flash(t - .56, .4);
+    if (t <= 0) { // the clever one skips along the top
+      const k = P(0, 0, -1)[2], top = P(0, BIG - .05, -1)[1], m = WORD.findLastIndex(([, a]) => s > a - .1), j = m < 0 ? 0 : clamp((s - WORD[m][1] + .1) / .42), to = P(WX[max(0, m)], 0, -1)[0], from = m > 0 ? P(WX[m - 1], 0, -1)[0] : -120, y0 = m > 0 ? top : top - 160; if (m >= 0) face(me, j < 1 ? "" : "sly", lerp(from, to, ease(j)), lerp(y0, top, j) - sin(j * PI) * 170 - (j === 1 ? hop(s, 0, .22) * k : 0), 1.5 * k, { turn: j < 1 ? ease(j) * 2 * PI : sway(s, 0) * .13 });
+      rest.slice(4).forEach((i, q) => star(i, [-7.6, 7.6, 0][q], 3.2, 1.35, max(hop(s, i, .18), jolt), { mood: "shock", turn: sway(s, i) * .1 }));
+    } else {
+      const v = clamp((t - .26) / .3); if (v > 0) smith(X, 800, 440, 168 * lerp(2.1, 1, easeIn(v)) * (1 + .05 * exp(-(t - .56) * 6) * (t > .56)), 0); if (t > .56) glow(800, 440, 520, "255,226,150", .35 * exp(-(t - .56) * 4));
+      [...rest.slice(0, 3), me, ...rest.slice(3)].forEach((i, q, l) => { const x = (q - (l.length - 1) / 2) * 2.02, f = clamp(t / .4); star(i, x, 2.6 + (q % 2) * .5, i === me ? 1.75 : 1.5, sin(f * PI) + hop(s, q, t > 1.7 ? .22 : .42), { mood: i === me ? "sly" : t < .9 ? "flat" : "", turn: sway(s, q) * .14 }); }); }
+    if (s > END) confetti(s, 90, clamp((s - END) / .3)); if (t > .56) flash(t - .56, .4);
   }
 
   /** The film T seconds in, on a canvas 16 to 9. */
   return function draw(T) {
     X.save(); X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.fillStyle = "#0f2c58"; X.fillRect(0, 0, W, H); X.save();
-    if (T < 5) opening(T); else if (T < 6.86) table(T); else if (T < 11.45) dance(T); else if (T < 14.58) floorshow(T); else finale(T);
-    X.restore(); for (const c of [5, 6.86, 11.45, 14.58]) flash(T - c, .35); const out = max(1 - T / .15, (T - LEN + .3) / .3); if (out > 0) { X.fillStyle = `rgba(8,20,44,${clamp(out)})`; X.fillRect(0, 0, W, H); } X.restore();
+    if (T < 1.9) sweating(T); else if (T < C) smiling(T, T - 1.9); else crash(T - C + IN);
+    X.restore(); flash(T - C, .4); const out = max(1 - T / .15, (T - LEN + .4) / .35); if (out > 0) { X.fillStyle = `rgba(16,66,48,${clamp(out)})`; X.fillRect(0, 0, W, H); } X.restore();
   };
 }
