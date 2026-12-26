@@ -35,6 +35,7 @@ const LOOK = {
   "take-your-pick": { chip: [122, 66], win: (w, n) => (w === "You" ? "You rock, they wait" : `${w} ${verb(n, "rocks", "rock")}, you wait`), none: "Nobody’s on stage", alone: "Back of the queue!", out: "Back of the queue!" },
   "double-bill": { chip: [112, 62], win: (w) => `${w} can read a map`, none: "Everybody’s lost", alone: "Lost in the jungle!", out: "Lost in the jungle!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
+  "lie-detector": { chip: [120, 68], win: (w) => `${w} stayed dry`, none: "Everybody got gunged", alone: "Gunged!", out: "You got gunged!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };

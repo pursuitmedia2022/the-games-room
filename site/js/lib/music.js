@@ -45,7 +45,7 @@ const TRACKS = {
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
   phantomsong: N("phantomsong", 47.35420, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Full House (Kevin 2026-12-25): the 1960s girl group song "One Number Away" is sung once on the start screen, then "Late Session" loops under the game
-  onenumberaway: N("onenumberaway", 25.16689, .26), fullhouse: N("latesession", 59.99537, .13),
+  onenumberaway: N("onenumberaway", 25.16689, .26), topofthespins: N("topofthespins", 26.8, .26), fullhouse: N("latesession", 59.99537, .13),
   // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
   upupup: N("upupup", 32.4359, .26), takeyourpick: N("backstagepass", 79.98893, .13),
   // Close Call: The Human Cannonballs (Kevin 2026-12-25): the waltz "Light the Fuse" is sung once on the start screen, then "Night on the Trapeze" loops under the game

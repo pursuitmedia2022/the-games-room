@@ -4,7 +4,7 @@ import { h } from "./util.js";
 import { party, serverAvailable, COLORS, joinHost } from "./party.js";
 
 /* global qrcode */
-function qrSvg(text) {
+export function qrSvg(text) {
   if (typeof qrcode !== "function") return null;
   const qr = qrcode(0, "M");
   qr.addData(text);
@@ -22,7 +22,7 @@ function qrSvg(text) {
 }
 
 let qrLoaded;
-function loadQr() {
+export function loadQr() {
   qrLoaded ||= new Promise((res) => {
     const s = document.createElement("script");
     s.src = "/vendor/qrcode.js";

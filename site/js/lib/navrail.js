@@ -14,6 +14,8 @@ import { openSettings } from "./settings.js";
 import { tableDeco } from "./table.js";
 import { wallet, COIN_ICON, CHIP_ICON, openPhoneMenu, openMenu } from "./wallet.js";
 import { landQ } from "./landscape.js";
+import { memberButton } from "./member.js";
+import { openCashier } from "./cashierdesk.js";
 
 const phoneQ = matchMedia("(max-width: 640px)");
 // The quiz games keep the phone tab rail in play; board/card/party-table games have their own bottom layouts.
@@ -93,7 +95,8 @@ export function navRail({ topbar, actions, onLogout }) {
   phBtns.append(menuBtn);
   // Sideways phones (concept B): the back link sits at the top of the side rail.
   const back = close && btn("nb-back", "Back", CHEV, () => close.click());
-  bar.append(...[back, me, tots, h("span", { class: "nb-sp" }), tvBtns, phBtns].filter(Boolean));
+  bar.append(...[back, me, tots, memberButton(openCashier), // the Cashier takes the place of coins and chips when membership is on
+    h("span", { class: "nb-sp" }), tvBtns, phBtns].filter(Boolean));
   body.append(bar);
 
   /* ---------- sideways phones in a game: the rail tucks away behind a half-exposed chip (Kevin 2026-12-10, concept A,

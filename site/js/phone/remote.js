@@ -2,7 +2,7 @@
 // phone (lib/remote.js decides who) swipes the same court cards, picks the subject, presses START, NEXT and PLAY AGAIN,
 // and has a small remote (arrows, OK, Back) for any TV screen that isn't mirrored. Every button is a marquee (.mq).
 import { h } from "../lib/util.js";
-import { HUBS } from "../games/hubs.js";
+import { HUBS, tableOn } from "../games/hubs.js";
 import { GAMES } from "../games/index.js";
 import { homeCards, hubCards } from "../lib/menucards.js";
 import { SUBJECTS, subjectChipSvg } from "../data/subjects.js";
@@ -51,6 +51,7 @@ const who = () => h("div", { class: "rm-who" }, drv.dname ? `${drv.dname} is pic
 function cardsView(m) {
   const hub = m.v === "hub" ? HUBS.find((x) => x.id === m.hub) : null;
   if (m.v === "hub" && !hub) return null;
+  tableOn(!m.nocasino); // the TV says whether the casino games are put away
   const cards = hub ? hubCards(hub) : homeCards();
   cards.forEach((c) => { c.classList.remove("down"); c.removeAttribute("href"); c.tabIndex = -1; });
   const row = h("div", { class: "rm-row" }, h("div", { class: "rm-pad-l" }), ...cards, h("div", { class: "rm-pad-r" }));
