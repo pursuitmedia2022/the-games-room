@@ -1,0 +1,57 @@
+/* Doodle Duel: Before Words (lib/cavestage.js, phone/doodle.js). A cave by firelight; the fire is the clock. The stage is 1600 x 900 units, scaled by the
+   game. The lobby keeps its usual felt; small screens keep the pad layout, cut in stone (css/doodle.css). */
+@font-face { font-family: "Caesar Dressing"; src: url(/fonts/caesar-dressing.woff2) format("woff2"); font-display: swap; }
+body.ingame[data-felt="lk-cave"], body.phone.on-felt[data-felt="lk-cave"] { --lk1: #7a4219; --lk2: #4a250d; --lk3: #1f0e05; --cv-cream: #ffeccb; --cv-ink: #40200f; --cv-red: #8f2414; --cv-font: "Caesar Dressing", "Open Sans", sans-serif; }
+body.ingame[data-felt="lk-cave"]:has(#cv) { background: #1f0e05; overflow: hidden; }
+body.ingame[data-felt="lk-cave"]:has(#cv) :is(.nr-top, .nr-bot, .nr-line, .ladder, .grail, .game-head) { display: none; } /* the round, the fire and the scores are all in the cave */
+body.ingame[data-felt="lk-cave"]:has(#cv) .topbar { --gold: #ffd796; text-shadow: 0 1px 5px rgba(20,8,2,.9); }
+
+.cv-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: var(--cv-cream); font: 700 20px/1.2 "Open Sans", sans-serif; text-align: center; }
+.cv-stage > * { position: absolute; }
+.cv-cave { background: url(/brand/doodle-duel/cave.webp) center / 100% 100%; }
+.cv-night { inset: calc(-1px - var(--low)) calc(-1px - var(--side)); opacity: 0; background: radial-gradient(ellipse 760px 560px at 50% 43%, rgba(24,8,2,.35), rgba(14,5,2,.95)); }
+.cv-fade { left: calc(-1px - var(--side)); right: calc(-1px - var(--side)); top: calc(-1px - var(--low)); height: 150px; background: linear-gradient(rgba(20,9,3,.72), rgba(20,9,3,.5) 32%, rgba(20,9,3,.2) 64%, rgba(20,9,3,0)); }
+
+/* the wall: 4:3 of it is for drawing on */
+.cv-wall { left: 421px; top: 118px; width: 758px; height: 568px; color: var(--cv-ink); }
+.cv-wall .dd-canvas, .cv-wall .dd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cv-word { left: 440px; top: 72px; width: 720px; height: 56px; display: grid; place-items: center; white-space: pre; font: 400 46px/1 var(--cv-font); letter-spacing: .03em; color: var(--cv-red); text-shadow: 0 1px 0 rgba(255,226,170,.6); }
+.cv-word.open { color: #3a160a; animation: cv-carve .5s cubic-bezier(.3,1.7,.5,1); } @keyframes cv-carve { from { transform: scale(1.5); opacity: 0; } }
+.cv-pick { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; } .cv-pick .cv-big { width: 190px; height: 190px; margin: 30px 0 14px; filter: drop-shadow(0 10px 10px rgba(50,20,5,.5)); animation: cv-bob 1.4s ease-in-out infinite alternate; }
+.cv-pick .cv-big svg { display: block; width: 100%; height: 100%; overflow: visible; } @keyframes cv-bob { from { rotate: -5deg; } to { rotate: 5deg; translate: 0 -8px; } }
+.cv-pick b { font: 400 54px/1.05 var(--cv-font); color: var(--cv-red); text-wrap: balance; } .cv-pick p { margin: 0; font-size: 24px; }
+.cv-round { left: 1262px; top: 92px; width: 330px; display: grid; justify-items: center; gap: 4px; text-shadow: 0 2px 6px #140802, 0 0 16px #140802; } .cv-round b { font: 400 34px/1 var(--cv-font); } .cv-round span { font-size: 20px; }
+.cv-talk { left: 6px; top: 72px; width: 300px; height: 122px; display: grid; place-items: center; font: 700 23px/1.22 "Open Sans", sans-serif; color: #fff; text-wrap: balance; text-shadow: 0 0 5px #050b22, 0 2px 5px #050b22, 0 0 18px #050b22; opacity: 0; translate: 0 8px; transition: opacity .3s, translate .3s; } .cv-talk.on { opacity: 1; translate: 0 0; }
+.cv-acts { right: 28px; top: 508px; width: 300px; z-index: 3; } .cv-acts .btn-row { margin: 0; padding: 0; display: flex; justify-content: center; }
+.cv-acts .btn.btn { all: unset; box-sizing: border-box; cursor: pointer; min-width: 250px; height: 84px; padding: 0 30px; background: url(/brand/doodle-duel/stone.webp) center / 100% 100% !important; border: 0 !important; box-shadow: none !important; color: var(--cv-ink) !important; font: 800 24px/84px "Open Sans", sans-serif; text-align: center; white-space: nowrap; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); } .cv-acts .btn.btn::before, .cv-acts .btn.btn::after { display: none; }
+.cv-acts .btn.btn:is(:hover, :focus-visible) { filter: drop-shadow(0 0 3px #ffd34d) drop-shadow(0 0 12px #ffb62e); }
+
+/* the log, along the bottom of the screen, with a name and a score cut into it for everybody */
+.cv-bench { left: 0; bottom: calc(-22px - var(--low)); width: 1600px; height: 142px; }
+.cv-bench > * { position: absolute; } .cv-log { left: 268px; top: 0; width: 1312px; height: 142px; background: url(/brand/doodle-duel/log.webp) center / 100% 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
+.cv-seat { top: 0; width: 0; } .cv-chip { position: absolute; left: -41px; top: -70px; width: 82px; height: 82px; filter: drop-shadow(0 6px 5px rgba(20,8,2,.6)); transition: translate .3s cubic-bezier(.3,1.7,.5,1); } .cv-chip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cv-tag { position: absolute; isolation: isolate; left: calc(var(--w) / -2); top: 47px; width: var(--w); color: #3b1c0a; text-shadow: 0 1px 0 rgba(255,214,150,.55); } .cv-tag::before { content: ""; position: absolute; z-index: -1; inset: 2px 0 20px; background: radial-gradient(closest-side, #b8672f 55%, rgba(184,103,47,0)); } /* the grain is calmer behind a name */
+.cv-tag span { display: block; font: 800 20px/24px "Open Sans", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cv-tag b { display: block; font: 800 24px/26px "Open Sans", sans-serif; color: var(--cv-red); }
+.draws .cv-tag b { font: 400 26px/26px var(--cv-font); } .draws .cv-chip::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 0 5px #ffd34d, 0 0 26px 8px #ffb62e; } .draws .cv-chip { animation: cv-bob .9s ease-in-out infinite alternate; }
+.in .cv-chip { translate: 0 -14px; } .got .cv-chip { animation: cv-hop .5s 3; } @keyframes cv-hop { 50% { translate: 0 -24px; } } .missed .cv-chip { rotate: -8deg; filter: brightness(.7) drop-shadow(0 6px 5px rgba(20,8,2,.6)); }
+.got .cv-tag b { color: #1f5a22; }
+/* what they grunt: a scrap of hide over their head */
+.cv-say { position: absolute; left: 0; top: -92px; box-sizing: border-box; min-width: 104px; max-width: calc(var(--w) + 34px); padding: 11px 20px 12px; background: url(/brand/doodle-duel/hide.webp) center / 100% 100%; color: var(--cv-ink); font: 400 21px/1.02 "DD Marker", "Permanent Marker", "Open Sans", sans-serif; overflow-wrap: anywhere; transform: translateX(-50%) scale(.3); transform-origin: 50% 100%; opacity: 0; transition: transform .28s cubic-bezier(.3,1.7,.5,1), opacity .2s; pointer-events: none; z-index: 2; width: max-content; filter: drop-shadow(0 5px 6px rgba(20,8,2,.6)); }
+.cv-say.on { transform: translateX(-50%) rotate(-2deg); opacity: 1; } .cv-seat:nth-of-type(even) .cv-say.on { transform: translateX(-50%) rotate(2deg); } .cv-say small { display: block; margin-top: 3px; font: 800 16px/1 "Open Sans", sans-serif; }
+.cv-say.close { color: #a8370f; } .cv-say.got { color: #1f5a22; font-size: 28px; }
+
+/* the fire burns down with the clock */
+.cv-fire { left: 26px; top: -76px; width: 236px; height: 130px; --f: 1; } .cv-fire > * { position: absolute; }
+.cv-embers { inset: 0; background: url(/brand/doodle-duel/embers.webp) center / 100% 100%; filter: brightness(calc(.55 + .45 * var(--f))) drop-shadow(0 8px 8px rgba(0,0,0,.6)); }
+.cv-flame { left: 38px; bottom: 26px; width: 160px; height: 250px; background: url(/brand/doodle-duel/flame.webp) center / 100% 100%; transform-origin: 50% 100%; scale: calc(.25 + .75 * var(--f)) calc(.1 + .9 * var(--f)); opacity: calc(var(--f) * 12); animation: cv-flick .42s ease-in-out infinite alternate; filter: drop-shadow(0 0 26px rgba(255,140,30,.8)); } @keyframes cv-flick { 0% { transform: skewX(-3deg) scaleY(.95); } 50% { transform: skewX(2deg) scaleY(1.05); } 100% { transform: skewX(-1deg) scaleY(.99) scaleX(1.05); } }
+.cv-smoke { left: 78px; bottom: 70px; width: 80px; height: 260px; background: url(/brand/doodle-duel/smoke.webp) center / 100% 100%; opacity: 0; transition: opacity 1s; } .out .cv-smoke { opacity: .8; animation: cv-smoke 3s ease-in-out infinite alternate; } @keyframes cv-smoke { to { translate: 12px -14px; } }
+.cv-secs { left: 0; right: 0; bottom: 14px; font: 800 50px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 0 6px #2a0d02, 0 3px 5px #2a0d02, 0 0 20px #2a0d02; } .low .cv-secs { color: #ffb62e; animation: cv-beat .5s ease-in-out infinite alternate; } @keyframes cv-beat { to { scale: 1.18; } }
+
+/* the mammoth draws: the drawing on the left of the wall, four slabs on the right */
+.cv-house .cv-pic { position: absolute; left: -14px; top: 74px; width: 430px; height: 430px; } .cv-house .cv-ask { position: absolute; left: 424px; top: 20px; width: 356px; height: 520px; }
+.cv-house .cv-ask > :not(.question, .answers) { display: none; } .cv-house .question { margin: 0; height: 112px; display: grid; align-content: center; font: 400 35px/1.06 var(--cv-font); color: var(--cv-red); text-align: center; text-wrap: balance; letter-spacing: 0; }
+.cv-house .answers { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; max-width: none; }
+.cv-house .answers .answer.answer { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 356px; height: 96px; padding: 0 24px; background: url(/brand/doodle-duel/stone.webp) center / 100% 100%; color: var(--cv-ink); font: 800 25px/1.1 "Open Sans", sans-serif; text-align: left; filter: drop-shadow(0 5px 5px rgba(50,20,5,.5)); transition: scale .15s; } .cv-house .answers .answer.answer::before, .cv-house .answers .answer.answer::after { display: none; }
+.cv-house .answers button.answer { cursor: pointer; } .cv-house .answer :is(.achip, .key) { flex: none; width: 58px; height: 58px; margin: 0; } .cv-house .answer svg { display: block; width: 100%; height: 100%; }
+.cv-house .answers button.answer:is(:hover, :focus-visible):not([disabled]) { scale: 1.05; filter: drop-shadow(0 0 3px #ffd34d) drop-shadow(0 0 10px #ffb62e); }
+.cv-house .answers .answer.answer.correct { filter: drop-shadow(0 0 3px #5dff7e) drop-shadow(0 0 12px #2fbf52); color: #14501f; } .cv-house .answers .answer.answer.wrong { opacity: .75; color: #9a1c0c; }
