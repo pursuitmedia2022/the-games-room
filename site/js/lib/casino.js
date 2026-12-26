@@ -6,6 +6,7 @@ import { badge } from "./players.js";
 import { stackEl } from "./cards.js";
 import { isParty, roundLine } from "./party.js";
 import { wallet, change } from "./wallet.js";
+import { membersOn } from "./member.js";
 
 export const START = 1000;
 export const ROUNDS = 10;
@@ -14,11 +15,12 @@ export const FREE = "Play chips only. No real money, ever.";
 
 /** Everyone sits down with START chips. A player's score IS their chip count.
  *  Solo with a login (Kevin 2026-12-08): you sit down with your own poker chips from your wallet (lib/wallet.js), and every
- *  win or loss is paid into or out of it as it happens. Party games keep the table's own START chips for everyone. */
+ *  win or loss is paid into or out of it as it happens. Party games keep the table's own START chips for everyone. *  With membership on there are no kept chips at all (nothing to run out of, nothing to top up): solo sits down with START
+ *  chips every time, like a party. */
 let walletSeat = null;
 export function sitDown(players) {
   const w = wallet();
-  walletSeat = !isParty(players) && w.live ? players[0] : null;
+  walletSeat = !isParty(players) && w.live && !membersOn() ? players[0] : null;
   players.forEach((p) => { p.score = p === walletSeat ? w.chips : START; p.start = p.score; p.bet = 0; });
 }
 export const inPlay = (players, min = BETS[0]) => players.filter((p) => p.score >= min);

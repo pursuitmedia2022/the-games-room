@@ -15,6 +15,10 @@
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
 :is(.es, .pe)[data-g="ride-the-bus"] { --f: "Bowlby One", sans-serif; --panel: #5c230e; --gold: #ffd98a; --edge: rgba(255,190,120,.55); --f1: #7a3517; --f2: #4a1d0c; --f3: #240c04; } .es[data-g="ride-the-bus"] :is(.es-title, .es-hs h2), .pe[data-g="ride-the-bus"] .es-title { font-weight: 400; } .es.tall[data-g="ride-the-bus"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5.2vw); } .pe[data-g="ride-the-bus"] .es-title { font-size: 21px; }
+.es:is([data-g="last-card"], [data-g="holdem"], [data-g="roulette"])[data-n="1"]:has(.es-chip.win) .es-set { height: calc(var(--k) * 370px); } /* a solo winner: nothing stands below them */
+:is(.es, .pe)[data-g="last-card"] { --f: Bangers, Impact, sans-serif; --panel: #14101c; --gold: #ffd23c; --edge: #ffd23c; --f1: #0c4a3a; --f2: #07302a; --f3: #031815; } .es[data-g="last-card"] :is(.es-title, .es-hs h2), .pe[data-g="last-card"] .es-title { font-weight: 400; } .es[data-g="last-card"] .es-title { font-size: calc(var(--k) * 36px / var(--len, 1)); }
+:is(.es, .pe)[data-g="holdem"] { --f: "Abril Fatface", serif; --panel: #3a1013; --gold: #ecc27c; --f1: #5a1c20; --f2: #351013; --f3: #140708; } .es[data-g="holdem"] :is(.es-title, .es-hs h2), .pe[data-g="holdem"] .es-title { font-weight: 400; }
+:is(.es, .pe)[data-g="roulette"] { --f: Marcellus, serif; --panel: #0a2047; --gold: #f1d28a; --f1: #1c4684; --f2: #0f2c5c; --f3: #071631; } .es[data-g="roulette"] :is(.es-title, .es-hs h2), .pe[data-g="roulette"] .es-title { font-weight: 400; } .es.tall[data-g="roulette"] .es-title { font-size: min(calc(24px / var(--len, 1)), 5.2vw); }
 :is(.es, .pe)[data-g="wordsmith"] { --f: "Cinzel Decorative", serif; --panel: #0f2c58; --gold: #f6dc9c; --edge: rgba(243,212,140,.6); --f1: #1f5690; --f2: #143c6c; --f3: #091d3a; }
 .es.tall[data-g="wordsmith"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5vw); }
 .es-tile { position: absolute; animation: es-drop .4s cubic-bezier(.3,1.3,.5,1) backwards; } .es-tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -29,6 +33,9 @@
 .es-sign { position: absolute; animation: es-in .5s 1.5s both; } .es-sign svg { display: block; width: 100%; height: 100%; overflow: visible; } /* the winner's name on the pub sign */
 .es-sign text { font-family: "Lilita One", sans-serif; fill: #ffecbe; stroke: #460e08; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 
+:is(.es, .pe)[data-g="lie-detector"] { --f: Bungee, sans-serif; --panel: #0d3d49; --gold: #ffd27a; --edge: rgba(240,176,84,.6); --f1: #2b8390; --f2: #155361; --f3: #0a2f3a; }
+:is(.es, .pe)[data-g="lie-detector"] .es-title, .es[data-g="lie-detector"] .es-hs h2 { font-weight: 400; }
+.es[data-g="lie-detector"] .es-title { font-size: calc(var(--k) * 28px / var(--len, 1)); } .es[data-g="lie-detector"] .es-hs h2 { font-size: calc(var(--k) * 21px); }
 :is(.es, .pe)[data-g="close-call"] { --f: Rye, serif; --panel: #5a0c22; --gold: #ffcf6a; --edge: rgba(255,207,106,.6); --f1: #a3203a; --f2: #6d1128; --f3: #3d0716; }
 :is(.es, .pe)[data-g="full-house"] { --f: Yesteryear, cursive; --panel: #5c1236; --gold: #ffd98a; --edge: rgba(255,190,200,.55); --f1: #d9487f; --f2: #9a2257; --f3: #4a0e2c; } .es[data-g="full-house"] .es-title { font-size: calc(var(--k) * 37px / var(--len, 1)); } .es[data-g="full-house"] .es-hs h2 { font-size: calc(var(--k) * 30px); } .pe[data-g="full-house"] .es-title { font-size: 29px; }
 :is(.es, .pe)[data-g="take-your-pick"] { --f: Shrikhand, cursive; --panel: #4a1c66; --gold: #ffd98a; --edge: rgba(255,205,140,.55); --f1: #8a3a8a; --f2: #54246e; --f3: #24103e; }

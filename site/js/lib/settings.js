@@ -6,6 +6,7 @@ import { ICONS, iconEl, chipEl } from "./players.js";
 import { COLORS } from "./party.js";
 import { soundOn, setSound } from "./fx.js";
 import { loadProfile, profile, saveProfile } from "./profile.js";
+import { membersOn, member } from "./member.js";
 
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const COLOR_NAMES = ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Teal"];
@@ -136,6 +137,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
       h("div", { class: "set-row static" }, h("span", {}, "Signed in as", h("small", {}, pr.user ? pr.user : "Not signed in on this device"))));
     const rowGo = (label, sub, run) => h("button", { type: "button", class: "set-row", onclick: run }, h("span", {}, label, h("small", {}, sub)), h("span", { class: "set-go", "aria-hidden": "true" }, "›"));
     const tail = [
+      membersOn() ? rowGo("Membership", member().member ? "Your plan, receipts and cancelling" : "See the Cashier", () => { close(); import("./cashierdesk.js").then((m) => m.openCashier()); }) : null,
       rowGo("Watch the intro again", "The Banker's welcome tour of The Games Room", () => { close(); import("./intro.js").then((m) => m.showIntro()); }),
       onLogout ? rowGo("Log out", "Goes back to the login screen", () => { close(); onLogout(); }) : null,
     ];
@@ -190,7 +192,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
         });
       });
       rows.push(passRow);
-      const delRow = rowGo("Delete my account", "Removes your login, coins, chips and profile for good", () => {
+      const delRow = rowGo("Delete my account", membersOn() ? "Stops your membership and removes your login and profile for good" : "Removes your login, coins, chips and profile for good", () => {
         const c = field("text", "Type your username to confirm", "off");
         const pw = field("password", "Your password", "current-password");
         formUnder(delRow, a.hasPassword ? [c, pw] : [c], "Delete for good", async ([cv, pv]) => {

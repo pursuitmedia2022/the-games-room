@@ -43,13 +43,13 @@ async function run(label, step, limit = 420_000) {
   while (Date.now() - t0 < limit) {
     const film = tv.locator(".film:not(.out)");
     if (await film.count()) { const which = await film.getAttribute("aria-label"); if (!films.includes(which)) { films.push(which); await tv.waitForTimeout(600); await snap(tv, `${label}-${/intro/.test(which) ? "intro" : "win"}-film`); } await film.locator(".film-skip").click({ timeout: 500 }).catch(() => {}); continue; }
-    if (await tv.locator(".cs-btns").count()) break;
+    if (await tv.locator(".cs-btns, .es-btns").count()) break;
     await step(Date.now() - t0);
     const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     await tv.waitForTimeout(60);
   }
-  const done = await tv.locator(".cs-btns").count();
+  const done = await tv.locator(".cs-btns, .es-btns").count();
   if (!films.some((f) => /intro/.test(f))) errors.push(`${label}: no intro film`);
   if (label === "friends" && !films.some((f) => /winner/.test(f))) errors.push(`${label}: no winner's film`);
   console.log(`${label.padEnd(6)} films: ${films.join(", ") || "none"}`);
