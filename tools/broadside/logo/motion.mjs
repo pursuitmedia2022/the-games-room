@@ -1,0 +1,29 @@
+// How Broadside's logo moves: an eight-second loop. node motion.mjs reads parts.json and writes site/css/logo-broadside.css (one set of keyframes per piece).
+// The name rides the swell; a cannonball hits the hat, the letters jump, the skull gapes, the hat lands and the skull laughs.
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), M = JSON.parse(fs.readFileSync(HERE + "/parts.json")), T = 8, W = 2 * Math.PI / T, HIT = 2.6, LAND = 3.75, [SX, SY, K] = M.skull;
+const cl = (x) => Math.max(0, Math.min(1, x)), ez = (a, b, t) => { const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x); }, spring = (t, t0, f = 13, d = 3.2) => (t < t0 ? 0 : Math.sin((t - t0) * f) * Math.exp(-(t - t0) * d)), thump = (t, t0, len) => (t < t0 || t > t0 + len ? 0 : Math.sin((t - t0) / len * Math.PI));
+const laughing = (t) => ez(4.15, 4.35, t) * (1 - ez(5.5, 5.9, t)), ha = (t) => laughing(t) * Math.abs(Math.sin((t - 4.15) * 10.5)), end = (t) => 1 - ez(T - .5, T, t); // springs are at rest when the loop starts again
+const swell = (t, x) => Math.sin(W * 2 * t - x / 230), slope = (t, x) => Math.cos(W * 2 * t - x / 230);
+function head(t) { const g = ha(t); return { x: spring(t, HIT, 15, 3.4) * 16 * end(t), y: swell(t, SX) * 11 - g * 13 + spring(t, LAND, 17, 5) * 20 * end(t), r: -4 + Math.sin(W * 2 * t + .6) * 3 + spring(t, HIT, 12, 2.6) * 13 * end(t) + Math.sin(t * 10.5) * laughing(t) * 2.4 }; }
+// a point that is fixed to the head, given as an offset from the middle of the skull
+const fixed = (h, ox, oy) => { const a = h.r * Math.PI / 180, dx = ox - SX, dy = oy - SY; return { x: h.x + dx * Math.cos(a) - dy * Math.sin(a) - dx, y: h.y + dx * Math.sin(a) + dy * Math.cos(a) - dy }; };
+export function pose(p, t) {
+  const h = head(t), s = p.n.replace(/\d/, "");
+  if (s === "b" || s === "s") { const x = p.ox, low = s === "s", far = Math.hypot(x - SX, low ? 300 : 0), k = HIT + far / 3600, out = Math.sign(x - SX), e = end(t), hop = thump(t, 6.1 + (x - 60) / 2600 + (low ? .12 : 0), .42); return { x: out * spring(t, k, 11, 3.2) * 34 * e, y: swell(t, x + (low ? 160 : 0)) * 13 - thump(t, k, .34) * 46 + spring(t, k + .3, 13, 4.5) * 13 * e - ha(t) * 7 - hop * 40, r: slope(t, x) * 1.9 + out * spring(t, k, 11, 2.9) * 10 * e + hop * out * 3, sx: 1 + hop * -.03, sy: 1 + hop * .07 - thump(t, k + .34, .16) * .08 }; }
+  if (s === "bone") { const i = +p.n.at(-1), q = fixed(h, p.ox, p.oy), clack = ha(t) * 9 + spring(t, HIT, 14, 2.6) * 16 * end(t); return { ...q, r: h.r * .5 + (i ? 1 : -1) * (31 + Math.sin(W * 2 * t) * 2.5 + clack) }; }
+  if (s === "skull") return { ...fixed(h, p.ox, p.oy), r: h.r, sy: 1 - thump(t, LAND, .18) * .1, sx: 1 + thump(t, LAND, .18) * .07 };
+  if (s === "jaw") { const gape = ez(HIT, HIT + .1, t) * (1 - ez(LAND - .05, LAND + .06, t)), q = fixed(h, p.ox, p.oy); return { x: q.x, y: q.y + 4 + gape * 40 + ha(t) * 34, r: h.r }; }
+  if (s === "hat") { const u = cl((t - HIT) / (LAND - HIT)), q = fixed(h, p.ox, p.oy), fly = t > HIT && t < LAND; return { x: q.x + (fly ? Math.sin(u * Math.PI) * 34 : 0), y: q.y - (fly ? 4 * u * (1 - u) * 215 : 0) - ha(t) * 12 + 4, r: h.r - 5 + (fly ? 360 * u : t >= LAND ? 360 : 0), sy: 1 - thump(t, LAND, .2) * .2, sx: 1 + thump(t, LAND, .2) * .08 }; }
+  if (s === "ball") { const a = cl((t - 1.95) / (HIT - 1.95)), b = cl((t - HIT) / .75); if (t < 1.95 || t > HIT + .75) return { x: t < 1.95 ? -560 : 640, y: t < 1.95 ? 620 : 60, r: 0, sx: .001, sy: .001 }; if (t <= HIT) return { x: -560 * (1 - a), y: 620 * (1 - a) - 4 * a * (1 - a) * 170, r: a * 200, sx: .25 + .75 * a, sy: .25 + .75 * a }; return { x: 640 * b, y: -4 * b * (1 - b) * 130 + 60 * b * b, r: 200 + b * 260, sx: 1 - b * .999, sy: 1 - b * .999 }; }
+  if (s === "bang") { const b = cl((t - HIT) / .42), k = b <= 0 || b >= 1 ? .001 : b < .35 ? .25 + b / .35 * .85 : 1.1 * (1 - ((b - .35) / .65) ** 2) + .001; return { x: 0, y: 0, r: b * 38, sx: k, sy: k }; }
+}
+export const css = (p, t) => { const q = pose(p, t), n = (v, d = 2) => +v.toFixed(d); return [n(q.x / p.w * 100, 1), n(q.y / p.h * 100, 1), n(q.r, 1), n(q.sx ?? 1), n(q.sy ?? 1)]; };
+// keep only the moments that a straight line between their neighbours would miss
+function thin(rows, tol) { const keep = new Set([0, rows.length - 1]); (function cut(a, b) { let best = 0, at = -1; for (let i = a + 1; i < b; i++) { const f = (rows[i].t - rows[a].t) / (rows[b].t - rows[a].t), e = Math.max(...rows[i].v.map((v, j) => Math.abs(v - (rows[a].v[j] + (rows[b].v[j] - rows[a].v[j]) * f)) / tol[j])); if (e > best) { best = e; at = i; } } if (best > 1) { keep.add(at); cut(a, at); cut(at, b); } })(0, rows.length - 1); return rows.filter((_, i) => keep.has(i)); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  let out = "/* Broadside's logo in motion. Made by tools/broadside/logo/motion.mjs: change the movement there, not here. */\n.lgx-part { position: absolute; will-change: transform; animation-duration: 8s; animation-timing-function: linear; animation-iteration-count: infinite; animation-delay: var(--d); }\n";
+  for (const p of M.parts) { const rows = Array.from({ length: T * 50 + 1 }, (_, i) => ({ t: i / 50, v: css(p, i / 50) })), f = thin(rows, [2.2 / p.w * 100, 2.2 / p.h * 100, .6, .014, .014]);
+    out += `.a-bs-${p.n} { animation-name: bs-${p.n}; }\n@keyframes bs-${p.n} { ` + f.map((r) => `${+(r.t / T * 100).toFixed(2)}% { transform: translate(${r.v[0]}%, ${r.v[1]}%) rotate(${r.v[2]}deg)${r.v[3] === 1 && r.v[4] === 1 && !["ball", "bang", "hat", "skull"].includes(p.n) && !/^[bs]\d/.test(p.n) ? "" : ` scale(${r.v[3]}, ${r.v[4]})`} }`).join(" ") + " }\n"; }
+  fs.writeFileSync(HERE + "/../../../site/css/logo-broadside.css", out); console.log(Math.round(out.length / 1024) + " KB of movement");
+}
