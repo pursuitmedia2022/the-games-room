@@ -22,7 +22,7 @@ const state = (p) => p.evaluate(() => {
 });
 const fits = (s, who) => { check(!s.spill, `${who}: words do not fit: ${s.big} ${s.set}`); check(!s.low, `${who}: a name tag is under the bottom row`); };
 
-/** Barry's intro film comes up after Start, once each time the app is opened, and Skip goes straight to the game. */
+/** The intro film comes up after Start, once each time the app is opened, and Skip goes straight to the game. */
 const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15_000 }); await shot(p, name, 1500); await p.locator(".film-skip").click({ timeout: 5000 }); await p.locator(".film").waitFor({ state: "detached", timeout: 8000 }); };
 
 /** Solo: right, then wrong until the water: it starts at 300 m. */
@@ -85,12 +85,12 @@ async function music() {
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "48.0 loop", `music: the start screen should play "48.0 loop", was "${lobby}"`); // the lounge loop is there but silent. The film has the song
-  await p.locator(".lobby-start").click(); await is("46.3", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
-  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.0|22\.3/.test(await on()), "music: leaving should stop the tune");
+  await p.locator(".lobby-start").click(); await is("12.0", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.0|12\.0/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }
 await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && group(), (!only || only === "music") && music()].filter(Boolean));

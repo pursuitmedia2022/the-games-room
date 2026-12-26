@@ -1,8 +1,9 @@
-// Blackjack's two films, both music videos for "Hit Me!" with no talking (Kevin's picks 2026-12-26). They star the chips of whoever is playing.
-//  - the intro, "One More Card": on every "Hit me!" a giant card slams down on the dance floor, the pile gets silly, it topples, and an Ace and a Jack make 21
+// Blackjack's two films, with no talking. They star the chips of whoever is playing.
+//  - the intro, 13 seconds (Kevin 2026-12-27: "For the rest you decide on what the premise should be"): somebody has a perfectly safe 20. Everybody else shakes their head.
+//    "Hit me!" And a giant card flattens the dance floor. The sound is tools/sounds/shortintros.py perfectlysafe.
 //  - the winner's film, "The Champagne Tower": the losers plop into giant glasses, the winner gets the one on top, and a giant bottle fills the lot.
 //    It is the song from "Everybody's..." to the end.
-// lib/film.js plays them; each song with its few effects is one soundtrack (tools/sounds/club21film.py), and the pictures come from tools/blackjack/filmpack.py.
+// lib/film.js plays them; the winner's soundtrack is tools/sounds/club21film.py, and the pictures come from tools/blackjack/filmpack.py.
 // TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/blackjack/film.mjs).
 import { castOf } from "./film.js";
 import { LOGOFX } from "./logofx-data.js";
@@ -10,13 +11,14 @@ import { LOGOFX } from "./logofx-data.js";
 const W = 1600, H = 900, DIR = "/brand/club21/", LOGO = "/brand/hubs/games/fx/", FONT = "Limelight", PICS = {}; let loading = null;
 const LINKS = LOGOFX.blackjack.parts.filter((p) => /tail/.test(p.anim)); // the panther's tail, link by link
 const pic = (src) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[src.split("/").pop().replace(/\.webp$/, "")] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
-const FILES = [...["room", "dj", "film/club", "film/roof", "film/glass", "film/bottle"].map((n) => `${DIR}${n}.webp`), ...["body", "eyes"].map((n) => `${LOGO}blackjack-${n}.webp`), ...LINKS.map((p) => LOGO + p.src)];
+const FILES = [...["room", "dj", "film/club", "film/glass", "film/bottle"].map((n) => `${DIR}${n}.webp`), ...["body", "eyes"].map((n) => `${LOGO}blackjack-${n}.webp`), ...LINKS.map((p) => LOGO + p.src)];
 /** Fetch everything the films need, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`60px ${FONT}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
+const S = 3.9, INTRO = 13.4; // when the song starts in the intro
 const LEN = 30.6, FROM = 10.35; // the winner's film starts this far into the song, and its scenes are timed by the song too
-export const CARD_FILM = { label: "Blackjack intro film", song: "onemorecard", length: LEN, video: DIR + "film/intro.mp4", busy: 8.9, look: "club", load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+export const CARD_FILM = { label: "Blackjack intro film", song: "perfectlysafe", length: INTRO, video: DIR + "film/intro.mp4", busy: S + 1.2, look: "club", load, make: async (ctx, players) => intro(ctx, await castOf(players, ["shock", "flat", "sly"])) };
 /** winners are players. */
 export const towerFilm = (winners) => ({ label: "The winner's film", song: "champagnetower", length: LEN - FROM, video: DIR + "film/win.mp4", busy: 12.4, look: "club", load,
   make: async (ctx, players) => win(ctx, await castOf(players), winners.map((p) => players.indexOf(p)).filter((i) => i >= 0 && i < 8), winners.length > 1 ? "WINNERS!" : winners[0].name === "You" || !winners[0].name ? "YOU WIN!" : `${winners[0].name.toUpperCase()} WINS!`) });
@@ -62,7 +64,7 @@ function film(X, stars, won) {
   const shake = (t, much = 16) => { if (t >= 0 && t < .4) { const k = much * (1 - t / .4); X.translate(sin(t * 95) * k, cos(t * 80) * k); } };
   const shadow = (x, y, w, a = .45) => { X.fillStyle = `rgba(8,2,6,${a})`; X.beginPath(); X.ellipse(x, y, max(0, w), max(0, w * .2), 0, 0, 7); X.fill(); };
   /** One of the players. x, y = the middle of the chip, d = how wide it is. */
-  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i].chip, -d * .72, -d * .83, d * 1.44, d * 1.5), o);
+  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i][o?.mood] || stars[i].chip, -d * .72, -d * .83, d * 1.44, d * 1.5), o);
   const dj = (x, y, d, o) => at(x, y, () => { const k = d / 250; X.drawImage(PICS.dj, -210 * k, -262 * k, 420 * k, 480 * k); }, o);
   /** Words the song sings, in big gold letters. They stay put while the camera moves. */
   function say(text, x, y, size, T, from, to, { turn = 0, fill = GOLD } = {}) {
@@ -106,7 +108,6 @@ function film(X, stars, won) {
   const since = (T, slams) => { const a = slams.findLast((v) => T >= v); return a === undefined ? 9 : T - a; };
   /** Bounced up by each card, then dancing. */
   const bounce = (T, slams, i, high = 190) => { const t = since(T, slams), L = .44 + noise(i) * .1; return t < L ? sin(t / L * PI) * high * (.7 + noise(i * 3) * .5) : hop(T, i) * 26; };
-  function crowd(T, x, y, slams, { d = 118, wide = 1, high = 190 } = {}) { SPOT.forEach(([sx, sy], k) => { const i = k % stars.length, up = bounce(T, slams, i, high), t = since(T, slams); shadow(x + sx * wide, y + sy + 4, d * .42 * (1 - up / 700), .35); chip(i, x + sx * wide, y + sy - d * .5 - up, d, { turn: sin(beat(T) * PI / 2 + i) * .16 + (t < .5 ? sin(t * 2 * PI / .5) * .25 * (i % 2 ? 1 : -1) : 0) }); }); }
 
   /* ---------- the logo, with his tail going ---------- */
   function logo(x, y, w, T, eyes = 0) {
@@ -116,57 +117,26 @@ function film(X, stars, won) {
       X.save(); LINKS.forEach((p, i) => { const [px, py, pw, ph] = q(p), [ox, oy] = p.o.split(" ").map(parseFloat), jx = px + ox / 100 * pw, jy = py + oy / 100 * ph; X.translate(jx, jy); X.rotate((-.6 + (.6 + .1 * i) * 3.4 * sin(beat(T) * PI / 2 - i * .28)) * PI / 180); X.translate(-jx, -jy); X.drawImage(PICS[p.src.replace(".webp", "")], px, py, pw, ph); }); X.restore(); });
   }
 
-  /* ================= One More Card ================= */
-  const S1 = [on(1), on(2), on(4), on(6)];
-  function first(T) { // "Hit me! Hit me! One more time"
-    const z = 1.06 + ease(T / 3.4) * .1; camera(800, 500, z); shake(since(T, S1), 22); club(.12); lasers(T, .3); const n = S1.filter((a) => T >= a).length, y = 735; shadow(800, y + 18, n ? 420 : 0, .5);
-    if (!n) all.forEach((i) => { const x = 170 + i * 180; shadow(x, 762, 50, .4); chip(i, x, 700 - hop(T, i) * 30, 122, { turn: sin(T * 12 + i) * .12 }); });
-    const top = pile(T, S1, 800, y); if (n) { const e = easeOut((T - S1[0]) / .42); if (e < 1) all.forEach((i) => { const [sx, sy] = SPOT[i], x = lerp(170 + i * 180, 800 + sx * 1.3, e), u = clamp((T - S1[0]) / .42); chip(i, x, lerp(700, y - top + sy - 59, u) - sin(u * PI) * 250, 118, { turn: u * 2 * PI * (i % 2 ? 1 : -1) }); }); else crowd(T, 800, y - top, S1.slice(1), { wide: 1.3 }); }
-    S1.forEach((a, i) => thud(800, y - i * THICK, T - a, 430)); say("HIT ME!", 800, 130, 170, T, .06, .92, { turn: -.03 }); say("HIT ME!", 800, 130, 190, T, 1.0, 1.75, { turn: .03, fill: CREAM }); say("ONE MORE TIME!", 800, 130, 140, T, 1.8, 3.35);
+  /* ================= Perfectly Safe ================= */
+  // these are timed by the film's own clock; song(T) is where the song is by then: eight beats of "Hit me!", then on to the last "Twenty-one!" (tools/sounds/shortintros.py)
+  const ROW = (i) => 190 + i * 174, HERO = 0, OTHERS = all.filter((i) => i !== HERO), CUT = S + on(8), song = (T) => (T < CUT ? T - S : T - CUT + on(48));
+  const tens = (x, y, w, turn = 0) => { card(CARDS.ten, x - w * .42, y, w, { turn: -.12 + turn }); card(CARDS.jack, x + w * .42, y + w * .02, w, { turn: .1 + turn }); };
+  function safe(T) { // twenty. Lovely
+    const t = T, no = T > 1.35, k = ease((T - 2.75) / .5); camera(800, lerp(470, 440, k), lerp(1, 1.42, k)); club(.38); glow(800, 420, 560, "255,205,120", .3);
+    const PLACE = [[190, 560], [420, 640], [1180, 640], [1410, 560], [130, 330], [330, 300], [1270, 300]]; OTHERS.concat().sort((p, q) => PLACE[OTHERS.indexOf(p)][1] - PLACE[OTHERS.indexOf(q)][1]).forEach((i) => { const n = OTHERS.indexOf(i), [x, y] = PLACE[n], shy = no ? sin((T - 1.35) * 13 + n * .5) * .24 : (x < 800 ? .08 : -.08); chip(i, x + (no ? sin((T - 1.35) * 13 + n * .5) * 16 : 0), y - (no ? 0 : abs(sin(T * 4 + n)) * 6), y > 500 ? 215 : 180, { mood: no ? (n % 2 ? "shock" : "flat") : "chip", turn: shy }); });
+    chip(HERO, 800, 400 - (T < 1.2 ? abs(sin(T * 6)) * 12 : 0), 330, { mood: T > 2.5 ? "sly" : "chip", turn: T > 1.75 && T < 2.5 ? (T < 2.12 ? -.12 : .12) : T > 2.5 ? .07 : 0 }); tens(800, lerp(1300, 735, spring(T / .4)), 215);
   }
-  function ten(T) { // "Got a ten and a six and a five"
-    camera(800, 450, 1.02 + (T - on(7)) * .012); const HITS = [on(8), on(10), on(12)]; shake(since(T, HITS), 18); club(.45); lasers(T, .25);
-    [["ten", 370, -.06], ["six", 800, .02], ["five", 1230, .07]].forEach(([c, x, turn], i) => { const t = T - HITS[i], u = clamp(1 + t / .3); if (u <= 0) return; const sq = t > 0 ? exp(-t * 9) * .12 * cos(t * 30) : 0, y = lerp(-400, 560, u * u); shadow(x, 832, 200 * u, .5); card(CARDS[c], x, y, 350, { turn: turn + (1 - u) * .5, sx: 1 + sq, sy: 1 - sq }); thud(x, 830, t, 230);
-      if (t > 0) [[i * 2, -75], [i * 2 + 1, 75]].forEach(([k, dx]) => { const p = clamp(t / .34), py = lerp(700, 282, p) - sin(p * PI) * 190; chip(k, x + dx, py - (p === 1 ? hop(T, k) * 34 : 0), 118, { turn: p < 1 ? p * 2 * PI : sin(beat(T) * PI / 2 + k) * .18 }); }); });
-    const late = T - HITS[2]; [6, 7].forEach((k, i) => chip(k, i ? 1440 : 160, 740 - hop(T, k) * 40, 130, { turn: sin(T * 8 + k) * .15 })); say("TEN", 370, 100, 110, T, HITS[0], HITS[1] - .02); say("SIXTEEN", 800, 100, 110, T, HITS[1], HITS[2] - .02); say("TWENTY-ONE!", 800, 100, 130, T, HITS[2], on(14) - .02); if (late > 0) sparks(800, 330, late, 760, 60);
+  const SLAMS = [on(1), on(2), on(4), on(6)];
+  function flatten(T) { // "Hit me baby, one more time"
+    const t = T - S, y = 700, a = SLAMS[0], got = t >= a; camera(800, 500, lerp(1.0, .955, ease((t - a) / 1.5))); shake(since(t, SLAMS), 30); club(.12); lasers(t, .3); if (!got) { const u = clamp(t / a); X.save(); X.globalAlpha = .55 * u; X.fillStyle = "#080208"; X.beginPath(); X.ellipse(800, y + 40, 260 + 520 * u, 60 + 130 * u, 0, 0, 7); X.fill(); X.restore(); }
+    if (!got) all.forEach((i, n) => { shadow(ROW(i), 742, 56, .4); chip(i, ROW(i), 672, 146, { mood: i === HERO ? "sly" : "shock", turn: sin(T * 40 + i) * .03 }); });
+    let n = 0; SLAMS.forEach((at0, i) => { const u = t - at0, turn = 1.571 + [0, .12, -.09, .06][i], c = CARDS[["back", "six", "back", "five"][i]]; if (u >= 0) { flat(c, 800, y + 30 - n * 46 + exp(-u * 11) * sin(u * 40) * 10, 1050, turn); n++; } else if (u > -.4) { const v = 1 + u / .4; flat(c, 800, lerp(-560, y + 30 - n * 46, v * v), 1050, turn, { lie: .82 + .18 * v }); } });
+    // what is left of them: a hat's width of each, sticking out along the edge
+    if (got) all.forEach((i) => { const w = since(t, SLAMS), x = 800 + (i - 3.5) * 186; chip(i, x, 872 + (i % 2) * 8, 176, { mood: i === HERO ? "sly" : "shock", sy: .26 - .1 * exp(-w * 9), sx: 1.2 + .16 * exp(-w * 9), turn: 0 }); }); SLAMS.forEach((q, i) => thud(800, y + 30 - i * 46, t - q, 760));
   }
-  const S3 = [on(17), on(18), on(20), ...Array.from({ length: 6 }, (_, i) => on(20.5 + i * .25))];
-  function higher(T) { // "Hit me! Hit me!", and now they don't stop
-    const base = 6, y = 760, n = S3.filter((a) => T >= a).length, rise = ease((T - on(19)) / 1.2); camera(800, lerp(480, 400, rise), lerp(1.08, .98, rise)); shake(since(T, S3), 16); club(.12); lasers(T, .34); shadow(800, y + 18, 420, .5);
-    const old = pile(99, Array(base).fill(0), 800, y), top = old + pile(T, S3, 800, y - old, 560, base); crowd(T, 800, y - top, S3, { wide: 1.3, high: n > 3 ? 70 : 200 }); S3.slice(0, 3).forEach((a, i) => thud(800, y - old - i * THICK, T - a, 430)); dj(1440, 700 - hop(T) * 26, 190, { turn: sin(beat(T) * PI / 2) * .12 });
-    say("HIT ME!", 800, 116, 170, T, on(16), on(17) - .03, { turn: -.03 }); say("HIT ME!", 800, 116, 190, T, on(17), on(18.6), { turn: .03, fill: CREAM }); say("ONE MORE TIME!", 800, 116, 130, T, on(18.7), on(21.6));
-  }
-  function faces(T) { // "Everybody's...": one of them on every beat
-    const k = clamp(floor(beat(T) - 22 + .001), 0, 5), u = beat(T) - 22 - k, C = [["#a3122b", "#c4213a"], ["#c98a1f", "#e0a53a"], ["#5b1a7a", "#7a2a9c"], ["#a3122b", "#c4213a"], ["#c98a1f", "#e0a53a"], ["#1b1018", "#35202c"]][k]; rays(T, ...C); camera(800, 450, 1.12 - easeOut(u) * .12); const y = 480 - abs(sin(u * PI)) * 60, o = { turn: (k % 2 ? 1 : -1) * lerp(.35, -.12, easeOut(u)) };
-    flat(CARDS[["back", "ten", "back", "six", "back", "jack"][k]], 800, 760, 760, 1.35 + k * .1); if (k === 5) dj(800, y, 440, o); else { chip(k, 800, y, 430, o); [[(k + 5) % 8, 250], [(k + 6) % 8, 1350]].forEach(([i, x]) => { shadow(x, 800, 100, .3); chip(i, x, 680 - hop(T, i) * 70, 210, { turn: sin(beat(T) * PI / 2 + i) * .25 }); }); } if (u < .3) glow(800, 450, 900, "255,240,210", .3 * (1 - u / .3));
-  }
-  /** The pile once it has got silly: 26 cards, leaning by lean (radians a card), standing on x, y. */
-  function stack(T, n, x, y, lean, w = 400, extra = 0) { let px = x, a = 0; const H1 = 23; for (let i = 0; i < n; i++) { a += lean; px += sin(a) * H1 * 1.4; flat(CARDS[FACES[i % 8]], px + (noise(i * 5) - .5) * 30, y - i * H1 * max(.25, cos(a)), w, 1.25 + (noise(i * 3) - .5) * .9, { tip: a * .55 }); } return [px, y - n * H1 * max(.3, cos(a)) - extra, a]; }
-  const topple = on(32);
-  function wobble(T) { // higher than the mirror ball, and not very straight
-    const t = T - on(28), late = T - topple, one = T >= topple ? 21 : 20; camera(800, 450, 1.03 + (late > 0 ? late * .05 : 0)); shake(late, 26); club(.16); lasers(T, .34); shadow(800, 850, 330, .55);
-    const lean = late > .25 ? .0016 + easeIn((late - .25) / .8) * .055 : sin(t * 3.1) * .0011 * (1 + t); const [x, y, a] = stack(T, one, 800, 832, lean);
-    if (late < 0) { const u = clamp(1 + late / .4); if (u > 0) flat(CARDS.jack, x, lerp(-420, y, u * u), 400, 1.3 + (1 - u) * 2, { lie: ease(u) }); }
-    at(x, y, () => SPOT.forEach(([sx, sy], k) => { const slip = late > .45 ? easeIn((late - .45) / .7) * 700 : 0; chip(k, sx * .82 + slip * .5, sy * .7 - 44 - (late >= 0 && late < .4 ? sin(late / .4 * PI) * 80 : hop(T, k) * 16) + slip * .15, 88, { turn: sin(T * 5 + k) * .16 + slip * .006 }); }), { turn: a * .6 });
-    dj(300, 720 - hop(T) * 20, 190, { turn: .16 + sin(T * 4) * .05 }); say("TWENTY-TWO!", 800, 800, 150, T, on(31), on(34) - .02, { fill: RED, turn: -.03 });
-  }
-  function out(T) { // "You're out the door!": across the whole of Las Vegas
-    const t = T - on(34), D = on(37.2) - on(34); X.drawImage(PICS.roof, 0, 0, PICS.roof.width, PICS.roof.height * .56, -120 - t * 60, -60, 1920, 1080 * .56 * 1920 / 1920 * 1.75); lasers(T, .12);
-    for (let i = 0; i < 11; i++) { const u = (t / D) * 1.5 - noise(i) * .5; at(-250 + u * 2150, 640 - sin(clamp(u) * PI) * 380 + noise(i * 3) * 220, () => X.drawImage(CARDS[FACES[i % 8]], -65, -91, 130, 182), { turn: t * 5 + i, sx: cos(t * 7 + i) }); }
-    all.forEach((i) => { const u = t / D * 1.75 - i * .1; at(-160 + u * 1950, 690 - sin(clamp(u, 0, 1.2) * PI * .86) * (420 + (i % 3) * 60) + (i % 2) * 110, () => { X.strokeStyle = "rgba(255,244,214,.35)"; X.lineWidth = 9; X.lineCap = "round"; for (const v of [-34, 0, 34]) { X.beginPath(); X.moveTo(-90, v); X.lineTo(-230, v); X.stroke(); } chip(i, 0, 0, 165 + (i % 3) * 22, { turn: t * (5 + i % 3) * (i % 2 ? 1 : -1) }); }, { turn: lerp(-.5, .5, u) }); });
-    say("YOU’RE OUT THE DOOR!", 800, 790, 122, T, on(34) + .02, on(37.2), { turn: -.02 });
-  }
-  const LAND = on(38), ROW = (i) => 190 + i * 174;
-  function back(T) { // "Twenty-one! We own the floor!"
-    const A = on(40), J = on(41), up = ease((T - on(41.6)) / .5); camera(800, 450, 1.02 + sin(beat(T) * PI / 4) * .008); shake(T - A, 20); shake(T - J, 20); room(.12); lasers(T, .22);
-    [["ace", 430, -.1, A], ["jack", 1170, .1, J]].forEach(([c, x, turn, a]) => { const t = T - a, u = clamp(1 + t / .28); if (u > 0) { const sq = t > 0 ? exp(-t * 9) * .1 * cos(t * 30) : 0; card(CARDS[c], x, lerp(-420, 430, u * u) - up * hop(T) * 14, 335, { turn: turn + (1 - u) * .6, sx: 1 + sq, sy: 1 - sq }); sparks(x, 430, t, 480, 40); } });
-    if (T > J) paper(T, 46); all.forEach((i) => { const t = T - LAND - i * .05, x = ROW(i), u = clamp(1 + t / .35); if (u <= 0) return; const sq = t > 0 ? exp(-t * 9) * .28 * cos(t * 28) : 0, wave = max(0, sin(beat(T) * PI - i * .55)) * 90 * up; shadow(x, 830, 64 * u, .5); chip(i, x, lerp(-150, 762, u * u) - (t > .3 ? wave || hop(T, i) * 18 : 0), 140, { turn: sin(beat(T) * PI / 2 + i * .4) * .14, sx: 1 + sq, sy: 1 - sq }); thud(x, 832, t, 80); });
-    say("TWENTY-ONE!", 800, 128, 170, T, A, on(42) - .04); say("WE OWN THE FLOOR!", 800, 128, 128, T, on(42), on(45) - .04, { fill: CREAM });
-  }
-  function carpets(T) { // "Hit me! Hit me!": round the room on flying cards
-    const t = T - on(45), b = beat(T); camera(800, 450, 1.05, sin(b * PI / 4) * .02); room(.18); lasers(T, .3); paper(T, 40);
-    all.map((i) => { const a = i * PI / 4 + t * 1.55, z = (sin(a) + 1) / 2; return { i, a, z, x: 800 + cos(a) * 640, y: 470 + sin(a) * 190 + sin(t * 3 + i * 2) * 34, k: .55 + z * .75 }; }).sort((p, q) => p.z - q.z).forEach(({ i, a, x, y, k, z }) => { const tip = -cos(a) * -.12 + sin(t * 3 + i) * .08; flat(CARDS[["ace", "back", "jack", "ten", "back", "six", "five", "back"][i]], x, y, 250 * k, 1.57 + sin(a) * .5, { tip }); chip(i, x, y - 62 * k - hop(T, i) * 20 * k, 132 * k, { turn: tip + sin(b * PI / 2 + i) * .1 }); if (z > .93) glow(x, y, 160, "255,220,150", .12); });
-    at(800, 440, () => dj(0, -hop(T) * 22, 190, { turn: sin(b * PI / 2) * .14 })); say("HIT ME!", 800, 118, 170, T, on(46), on(47) - .03, { turn: -.03 }); say("HIT ME!", 800, 118, 190, T, on(47), on(48.4), { turn: .03, fill: CREAM }); say("ONE MORE TIME!", 800, 118, 130, T, on(48.5), on(51.6));
+  function peel(T) { // flat as pancakes, and up they pop, one after another, all looking the same way
+    const t = T - CUT, away = easeIn(t / .5); camera(800, lerp(500, 570, ease(t / .8)), lerp(1, 1.14, ease(t / .8))); room(.18); lasers(song(T), .22); if (away < 1) for (let i = 0; i < 4; i++) flat(CARDS[["back", "six", "back", "five"][i]], 800 + away * 1700, 720 - i * 46 - away * 260, 1050, 1.571, { tip: away * .5 });
+    all.forEach((i) => { const u = t - .5 - (i === HERO ? 0 : .12 + i * .1), up = spring(u / .3), x = ROW(i), look = clamp((ROW(HERO) - x) / 900, -1, 0) * .28; shadow(x, 742, 66, .45); chip(i, x, lerp(738, 660, up) - (u > 0 && u < .4 ? sin(u / .4 * PI) * 70 : 0) - (i === HERO && t > 1.2 ? hop(song(T)) * 26 : 0), 150, { mood: i === HERO ? "sly" : "flat", sy: lerp(.14, 1, up), sx: lerp(1.35, 1, up), turn: i === HERO ? 0 : look * ease((t - 1.45) / .25) }); });
   }
   const BANG = on(53);
   function ending(T) { // "Twenty-one!"
@@ -252,12 +222,12 @@ function film(X, stars, won) {
   }
 
   const SCENES = won ? [[0, plops], [on(28.25), stacks], [on(42) - .01, pours], [on(46), slides], [on(52), finale]]
-    : [[0, first], [on(7), ten], [on(14), higher], [on(22), faces], [on(28), wobble], [on(34), out], [on(37.2), back], [on(45), carpets], [on(52), ending]];
-  const len = won ? LEN - FROM : LEN;
+    : [[0, safe], [S, flatten], [CUT, peel], [CUT + on(52) - on(48), (T) => ending(song(T))]];
+  const len = won ? LEN - FROM : INTRO;
   return (now) => { const T = won ? now + FROM : now;
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; X.fillStyle = "#22070f"; X.fillRect(0, 0, W, H);
     const [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.save(); scene(T); X.restore(); X.globalAlpha = 1;
-    const fade = max(1 - now / .3, (now - len + .45) / .4); if (fade > 0) { X.fillStyle = `rgba(42,10,18,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
+    const fade = max(won ? 1 - now / .3 : 0, (now - len + .45) / .4); if (fade > 0) { X.fillStyle = `rgba(16,66,48,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
   };
 }
 /** Where things are in the picture of the glass (tools/blackjack/filmpack.py prints these): the rim's width and middle, how round the rim looks, and how far below it the foot is (in rims). */

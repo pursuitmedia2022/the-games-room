@@ -11,7 +11,7 @@ const W = 1600, H = 900, B = 60 / 126, LEN = 20.7, SONG = 26.63;
 const LOSE = 8 * B, SWING = 16 * B, RIDE = 20 * B, VAMP = 24 * B, BOW = 14.72, STAR = 17.05, NOTE = 19.11;
 /** best = the players who won. They get the chandelier. */
 export const swingFilm = (best) => ({ label: "The winner's film", song: "chandelierswing", length: LEN, video: "/brand/sound-check/film/win.mp4", busy: 12.5, load: OPERA_FILM.load,
-  make: async (ctx, players) => director(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), 8, (kit) => swing(kit, best.length || 1, !best.length)) });
+  make: async (ctx, players) => director(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), (kit) => swing(kit, best.length || 1, !best.length)) });
 
 const { sin, cos, abs, PI, floor, min, max, exp } = Math, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t, mod = (a, n) => ((a % n) + n) % n;

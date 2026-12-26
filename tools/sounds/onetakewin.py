@@ -1,5 +1,5 @@
 # Live at Eight's winner's film, "Trapdoor Boogie" (site/js/lib/laewin.js): two bars of the big band's opening, then straight to "Down you go!" and on to the end, with light effects.
-# usage: python3 onetakewin.py   -> site/audio/n-trapdoorboogie. The times are the same as in laewin.js. All of it is already in the app.
+# usage: python3 onetakewin.py   -> site/audio/n-trapdoorboogie. The times are the same as in laewin.js. It starts from n-liveateightcut: make that first with python3 onetake.py film.
 import subprocess, numpy as np, finalreel as f
 SR, LEN = f.SR, 22.6; A = "../../site/audio/"
 def rd(name): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{A}{name}.ogg", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")

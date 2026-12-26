@@ -1,13 +1,14 @@
 // LAST CARD!'s two films (Kevin 2026-12-25: "a fun comic book, action hero vs villain style intro package", "We also need a victory scene as well"; he picked "The Last Cape").
-// LAST_CAPE_FILM, before the first game: the Smug One has bought every cape in town for curtains, the heroes make do with tea towels, and there is one golden cape left.
+// LAST_CAPE_FILM, before the first game: 13 seconds and nobody talks (Kevin 2026-12-27: "For the rest you decide on what the premise should be"). Heroes in tea-towel capes pose on a
+// rooftop. A golden cape floats past and every one of them leaps for it. Nobody checked whether they can fly. The sound is tools/sounds/shortintros.py canwefly.
 // winFilm(best), when a player wins the table: they fly over the city in it, and the Smug One wants a refund.
-// They star the chips of whoever is playing. lib/film.js plays them. The voices, the effects and the song are one soundtrack each (tools/sounds/lastcardfilm.py).
+// They star the chips of whoever is playing. lib/film.js plays them. The winner's sound is tools/sounds/lastcardfilm.py.
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/last-card/film.mjs).
 import { castOf, svgPic } from "./film.js";
 import { COL, icon } from "./lastcard.js";
 
 const W = 1600, H = 900, { sin, cos, abs, PI, exp, min, max } = Math;
-const S = 17, V = 5.2, FROM = 16.3; // when the song starts in the intro and in the win film, and the moment of the song that the win film starts from
+const S = 4.2, END = S + 9.3, V = 5.2, FROM = 16.3; // when the song starts in the intro, how long that is, when the song starts in the win film, and the moment of the song that the win film starts from
 const DIR = "/brand/last-card/film/", FACE = "Bangers", INK = "#111", PICS = {}; let loading = null;
 const COLOURS = ["#e0262f", "#1f6fe5", "#18a04a", "#8a3fe0", "#f26b12", "#ec3c96"];
 const img = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
@@ -18,7 +19,7 @@ const load = () => (loading ||= (async () => {
   Object.assign(PICS, { cards, logo: c, smug }); Object.keys(COL).forEach((k, i) => { PICS[k] = icons[i]; }); return true;
 })().catch((e) => { console.warn("film", e); loading = null; return false; }));
 
-export const LAST_CAPE_FILM = { label: "LAST CARD! intro film", look: "comic", song: "lastcape", length: S + 33.7, video: DIR + "intro.mp4", busy: S + 18, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
+export const LAST_CAPE_FILM = { label: "LAST CARD! intro film", look: "comic", song: "canwefly", length: END, video: DIR + "intro.mp4", busy: S + 6, load, make: async (ctx, players) => intro(ctx, await castOf(players, ["shock", "flat", "sly"])) };
 /** The winner's film. best = the players who won. */
 export const winFilm = (best) => ({ label: "The winner's film", look: "comic", song: "goldencape", length: V + 23.8, video: DIR + "win.mp4", busy: V + 6, load,
   make: async (ctx, players) => win(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), min(8, best.length)) });
@@ -35,10 +36,10 @@ const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = 
 /* ---------- what both films draw with ---------- */
 function kit(X, stars) {
   /* pictures made once */
-  const cut = stars.map(({ chip }) => { // every player with a thick ink line round them
+  const outline = (chip) => { // every player, and every face they pull, with a thick ink line round them
     const [ink, g] = sheet(720, 750), [c, x] = sheet(720, 750); g.drawImage(chip, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = INK; g.fillRect(0, 0, 720, 750);
     for (let i = 0; i < 20; i++) x.drawImage(ink, cos(i / 10 * PI) * 11, sin(i / 10 * PI) * 11); x.drawImage(chip, 0, 0); return c;
-  });
+  }, cut = stars.map((s) => Object.fromEntries(["chip", "shock", "flat", "sly"].filter((m) => s[m]).map((m) => [m, outline(s[m])])));
   // the Smug One, in 3D like the players (tools/last-card/smug.sh): his chip is 470 wide with its middle at 600, 850 on a 1200 x 1372 picture
   const baron = (() => { const [o, g] = sheet(1200, 1372), [c, x] = sheet(1200, 1372); g.drawImage(PICS.smug, 0, 0, 1200, 1372); g.globalCompositeOperation = "source-in"; g.fillStyle = INK; g.fillRect(0, 0, 1200, 1372); for (let i = 0; i < 20; i++) x.drawImage(o, cos(i / 10 * PI) * 10, sin(i / 10 * PI) * 10); x.drawImage(PICS.smug, 0, 0, 1200, 1372); return c; })();
   const cloth = (fn, s = 40) => { const [c, g] = sheet(s, s); fn(g, s); return X.createPattern(c, "repeat"); };
@@ -96,7 +97,7 @@ function kit(X, stars) {
   /** Players in capes. Each is [i, x, y, d, options]: every cape first, so nobody's cape covers somebody else's face. gold: they have the real one. bare: no cape. */
   function heroes(list, T) {
     for (const [i, x, y, d, o = {}] of list) if (!o.bare) cape(x, y + d * 0.1, d, o.gold ? GOLD : CLOTHS[i % 8], T, { seed: i, ...o });
-    for (const [i, x, y, d, o = {}] of list) at(x, y, () => { X.drawImage(cut[i], -d * 0.72, -d * 0.83, d * 1.44, d * 1.5); if (o.bare) return; X.fillStyle = o.gold ? GOLD : CLOTHS[i % 8]; for (const s of [-1, 1]) { X.beginPath(); X.moveTo(0, d * 0.47); X.lineTo(s * d * 0.15, d * 0.4); X.lineTo(s * d * 0.13, d * 0.56); X.closePath(); X.fill(); ink(max(3, d * 0.022)); } X.beginPath(); X.arc(0, d * 0.475, d * 0.042, 0, 7); X.fill(); ink(max(3, d * 0.022)); }, o);
+    for (const [i, x, y, d, o = {}] of list) at(x, y, () => { X.drawImage(cut[i][o.mood || "chip"], -d * 0.72, -d * 0.83, d * 1.44, d * 1.5); if (o.bare) return; X.fillStyle = o.gold ? GOLD : CLOTHS[i % 8]; for (const s of [-1, 1]) { X.beginPath(); X.moveTo(0, d * 0.47); X.lineTo(s * d * 0.15, d * 0.4); X.lineTo(s * d * 0.13, d * 0.56); X.closePath(); X.fill(); ink(max(3, d * 0.022)); } X.beginPath(); X.arc(0, d * 0.475, d * 0.042, 0, 7); X.fill(); ink(max(3, d * 0.022)); }, o);
   }
   /** The Smug One. */
   const smug = (x, y, d, o) => at(x, y, () => { const k = d / 470; X.drawImage(baron, -600 * k, -850 * k, 1200 * k, 1372 * k); }, o);
@@ -136,85 +137,48 @@ function kit(X, stars) {
   return { at, camera, shake, ink, wash, dots, rays, city, star, word, bubble, caption, card, cape, heroes, smug, golden, twinkle, sun, room, confetti, fourPanels, reel };
 }
 
-/* ---------- before the game: the last cape ---------- */
+/* ---------- before the game: can we fly? ---------- */
 export function intro(X, stars) {
-  const { at, camera, shake, ink, wash, dots, rays, city, star, word, bubble, caption, card, heroes, smug, golden, twinkle, sun, room, fourPanels, reel } = kit(X, stars), all = [...stars.keys()];
-  const NIGHT = 0, INSIDE = 3.15, ROOF = 8.3, SHOP = 13.2;
-  const talk = (T, spans) => (spans.some(([a, b]) => T > a && T < b) ? abs(sin(T * 11)) : 0);
-
-  function tower(T, t) { // "Meanwhile... in the penthouse!"
-    const z = ease((t - 0.5) / 2.6); camera(lerp(800, 1010, z), lerp(470, 262, z), lerp(1, 2.7, z * z)); wash("#4a2a8a", "#ff8a4a"); sun(430, 520, 150, T); city("plum", 960, 300); city("dusk", 1010, 700, 1.1);
-    X.fillStyle = "#23113f"; X.fillRect(850, 130, 320, 900); X.beginPath(); X.rect(850, 130, 320, 900); ink(9); X.fillStyle = "#ffd21f"; for (let y = 400; y < 900; y += 78) for (let x = 890; x < 1130; x += 66) if (noise(x + y) > 0.4) X.fillRect(x, y, 34, 44);
-    X.fillStyle = "#d4a62a"; X.fillRect(826, 112, 368, 30); X.beginPath(); X.rect(826, 112, 368, 30); ink(9); X.fillStyle = "#ffdf9a"; X.fillRect(890, 180, 240, 150); X.beginPath(); X.rect(890, 180, 240, 150); ink(8); smug(1010, 294, 62); COLOURS.slice(0, 4).forEach((c, i) => { X.fillStyle = c; X.beginPath(); X.rect([890, 924, 1062, 1096][i], 180, 34, 150); X.fill(); ink(5); }); dots();
-    X.setTransform(X.canvas.width / W, 0, 0, X.canvas.width / W, 0, 0); caption("Meanwhile, in the penthouse...", 60, 770, 58, T, 0.3);
+  const { at, camera, shake, ink, wash, dots, rays, city, star, heroes, golden, twinkle, sun, reel } = kit(X, stars), all = [...stars.keys()];
+  const SPOT = 1.7, OOPS = S + 2.35, FALL = S + 3.0, BUMP = S + 4.16, LOGO = S + 6.24;
+  const rowX = (n) => 190 + n * 174, rowY = (n) => (n % 2 ? 650 : 560), sky = () => wash("#1fa8ff", "#c9ecff");
+  const flight = (T) => [lerp(-260, 1500, ease((T - SPOT) / 2.3)), 270 + sin(T * 2.6) * 46]; // the golden cape, on the wind
+  /** On the roof: chests out, tea towels flying. Then something gold goes by. */
+  function roof(T) {
+    const [gx, gy] = flight(T), seen = T > SPOT + .25, crouch = ease((T - S + .5) / .4); camera(lerp(800, 830, ease(T / 4)), lerp(520, 450, ease((T - SPOT) / 1)), lerp(1.12, 1.0, ease((T - SPOT) / 1))); sky(); sun(1300, 190, 90, T); city("day", 700, 60 + T * 10); dots();
+    X.fillStyle = "#8b8fa3"; X.fillRect(-300, 700, 2200, 500); X.beginPath(); X.moveTo(-300, 700); X.lineTo(1900, 700); ink(12); X.fillStyle = "#6d7187"; X.fillRect(-300, 706, 2200, 34); for (let i = 0; i < 9; i++) { X.beginPath(); X.moveTo(i * 220 - 100, 740); X.lineTo(i * 220 - 130, 940); ink(5); }
+    golden(gx, gy, .8, T, { turn: PI / 2 - .5 + sin(T * 3) * .16 }); twinkle(gx, gy, 170, T);
+    heroes(all.map((i, n) => { const land = clamp((T + .2 - n * .07) / .26), look = seen ? clamp((gx - rowX(n)) / 500, -1, 1) : 0; return [i, rowX(n), rowY(n) + 60 - (1 - land) * 800 + crouch * 26, 178, { mood: seen ? "shock" : "sly", turn: seen ? look * .16 : -.05 + sin(T * 2 + n) * .03, sy: (land < 1 ? 1 : 1 - .16 * exp(-max(0, T + .2 - n * .07 - .26) * 9)) * (1 - crouch * .16), sx: 1 + crouch * .08, flow: PI - .3 + sin(T * 2 + n) * .12 }]; }), T);
   }
-  function curtains(T) { // "Every cape in town. They keep the sun out."
-    const shut = ease((T - 6.35) / 0.75), hop = talk(T, [[3.7, 5.5], [6.05, 7.15]]); camera(800, 450, 1.03 + (T - INSIDE) * 0.008); room(T, shut); X.fillStyle = `rgba(30,8,50,${shut * 0.42})`; X.fillRect(-300, -300, 2200, 1500);
-    smug(800, 625 - hop * 16 + sin(T * 2) * 4, 270, { turn: sin(T * 2.4) * 0.04 + (T > 7.25 && T < 7.9 ? sin(T * 34) * 0.05 : 0) }); bubble("Every cape in town.", 800, 160, 800, 292, 72, T, 3.65, 5.9); bubble("They keep the sun out.", 800, 160, 800, 292, 72, T, 5.95);
+  // where each of them is in the air: a flock behind the golden cape
+  const AIR = [[930, 380], [700, 250], [720, 520], [500, 370], [480, 640], [280, 230], [260, 500], [1010, 640]];
+  /** "Last card!" Every one of them jumps, and for two whole seconds it is glorious. */
+  function leap(T) {
+    const t = T - S, up = easeOut(t / .5), stop = T >= OOPS, v = stop ? OOPS - S : t; sky(); city("day", 1010, 200 + v * 900, 1); city("near", 1110, v * 1500); if (!stop) rays(1240, 330, T, "rgba(255,240,170,.4)", 18, .4); dots(); shake(t, 16);
+    if (!stop) { X.strokeStyle = "rgba(255,255,255,.8)"; X.lineWidth = 7; X.beginPath(); for (let i = 0; i < 16; i++) { const y = 60 + noise(i) * 760, x = ((noise(i + 5) * 2400 - v * 2600) % 2400 + 2400) % 2400 - 300; X.moveTo(x, y); X.lineTo(x + 190, y); } X.stroke(); }
+    golden(1280 + sin(T * 4) * 26, 330 + cos(T * 3) * 30 - (stop ? (T - OOPS) * 130 : 0), 1.0, T, { turn: PI / 2 - .5 + sin(T * 5) * .15 }); twinkle(1280, 330, 220, T);
+    heroes(AIR.map(([x, y], i) => { const bob = stop ? 0 : 1, drop = max(0, T - FALL); return [i, lerp(x - 420, x, up) + bob * sin(T * 3 + i) * 24, lerp(y + 720, y, up) + bob * cos(T * 4 + i * 2) * 20 + drop * drop * 4000, 190, { mood: stop ? (T > OOPS + .3 ? "shock" : "flat") : i % 2 ? "sly" : "chip", turn: stop ? 0 : .3 + sin(T * 5 + i) * .08, flow: stop ? PI / 2 : PI - .2, wind: stop ? .15 : 1.7, long: stop ? 1.05 : 1.45 }]; }), T);
   }
-  const rowX = (n) => 190 + n * 176, rowY = (n) => (n % 2 ? 690 : 520);
-  function makingDo(T, t) { // the heroes, on the roof, in whatever they could find
-    const z = ease((T - 10.95) / 0.3) * (1 - ease((T - 12.65) / 0.35)), asker = 0, duck = 1; camera(lerp(800, 470, z), lerp(450, 560, z), lerp(1, 1.5, z)); wash("#1fa8ff", "#c9ecff"); city("day", 700, 100 + t * 14); dots(); X.fillStyle = "#8b8fa3"; X.fillRect(-300, 700, 2200, 500); X.beginPath(); X.moveTo(-300, 700); X.lineTo(1900, 700); ink(10);
-    heroes(all.map((i, n) => { const land = clamp((t - 0.1 - n * 0.08) / 0.28), hop = n === asker ? talk(T, [[9.3, 10.9]]) : n === duck ? talk(T, [[11.3, 12.6]]) : 0; return [i, rowX(n), rowY(n) - (1 - land) * 800 - hop * 18 + (land === 1 ? sin(T * 3 + n) * 4 : 0), 172, { turn: sin(T * 2.4 + n) * 0.04 + (n !== duck && n < 4 && T > 9.6 ? (n < duck ? 0.12 : -0.12) : 0), sy: land < 1 ? 1.12 : 1 - 0.18 * exp(-(t - 0.38 - n * 0.08) * 9) * (land === 1), flow: PI - 0.55, wind: 0.8 }]; }), T);
-    bubble("Is that a shower curtain?", 640, 190, rowX(asker) + 40, 410, 66, T, 9.2, 11.05); bubble("It’s got ducks on.", 640, 352, rowX(duck) + 34, 580, 62, T, 11.2, 12.75);
+  /** Oh. No, they can't. */
+  function fall(T) {
+    const t = T - FALL; wash("#1fa8ff", "#7fd0ff"); dots(); const slide = -T * 2300; for (const [x, w, c, k] of [[-40, 330, "#2b63b8", 1], [1310, 330, "#1c3f86", 1.25]]) { X.fillStyle = c; X.fillRect(x, -20, w, H + 40); X.beginPath(); X.rect(x, -20, w, H + 40); ink(10); X.fillStyle = "#ffe98a"; for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) { const y = ((i * 150 + slide * k) % 1350 + 1350) % 1350 - 160; X.fillRect(x + 40 + j * 94, y, 60, 84); } }
+    X.strokeStyle = "rgba(255,255,255,.85)"; X.lineWidth = 7; X.beginPath(); for (let i = 0; i < 18; i++) { const y = ((noise(i) * 1500 - T * 3000) % 1500 + 1500) % 1500 - 260, x = 330 + noise(i + 7) * 950; X.moveTo(x, y); X.lineTo(x, y + 200); } X.stroke();
+    heroes(all.map((i, n) => { const x = 430 + (n % 4) * 246 + (n > 3 ? 70 : 0), y = n > 3 ? 640 : 330; return [i, x + sin(T * 21 + n) * 9, lerp(-300, y, easeOut(t / .3)) + sin(T * 13 + n * 2) * 22, 200, { mood: "shock", turn: sin(T * 7 + n * 1.7) * .5, flow: -PI / 2 + sin(T * 9 + n) * .2, wind: 2.4, long: 1.3 }]; }), T);
   }
-  function lastOne(T) { // "But he missed one."
-    const lit = T > 14.7, up = (n) => spring((T - 15.15 - n * 0.06) / 0.35); wash(lit ? "#2a1247" : "#0d0820", lit ? "#151240" : "#0d0820"); shake(T - 14.7, 8);
-    if (lit) { X.fillStyle = "rgba(255,233,138,.9)"; X.beginPath(); X.moveTo(800, -60); X.lineTo(330, 960); X.lineTo(1270, 960); X.fill(); star(800, 420, 370 * spring((T - 14.7) / 0.3) + sin(T * 5) * 8, "#fff6c4", "#ffd21f", 9, 15); dots(); golden(800, 440, 1.45, T); twinkle(800, 420, 330, T); at(1075, 250, () => { X.fillStyle = "#ff4a2e"; X.beginPath(); X.rect(-130, -46, 260, 92); X.fill(); ink(8); X.font = `64px ${FACE}`; X.textAlign = "center"; X.textBaseline = "middle"; X.fillStyle = "#fff"; X.fillText("Last one!", 0, 5); }, { turn: 0.13 + sin(T * 3) * 0.03 }); }
-    caption("But he missed one...", 60, 60, 62, T, 13.55); heroes(all.map((i, n) => [i, n < 4 ? 120 + n * 118 : 1126 + (n - 4) * 118, lerp(1080, n % 2 ? 775 : 645, up(n)) - (n === 3 ? talk(T, [[16.1, 16.8]]) * 14 : 0), 148, { turn: (n < 4 ? 1 : -1) * 0.12, flow: n < 4 ? PI - 0.7 : 0.7, wind: 0.6, long: 1.1 }]), T);
-    bubble("Mine.", 420, 480, 470, 660, 70, T, 16.05);
+  // the heap they land in: [across, up, turn]
+  const HEAP = [[-330, 0, -.5], [-112, 0, .4], [112, 0, -.3], [330, 0, .5], [-215, 142, .9], [5, 150, 2.9], [222, 142, -.8], [0, 285, .16]];
+  /** Ow. And down comes the cape, last of all, on the only one who wasn't looking. */
+  function bump(T) {
+    const t = T - BUMP, k = exp(-t * 7) * cos(t * 26), drop = clamp((t - .15) / .85); wash("#ff4a2e", "#ff9a3d"); rays(800, 600, T, "#ffd21f", 18, .5); dots(); shake(t, 34); star(800, 610, 640 * spring(t / .2), "#fff6c4", "#ff4a2e", 9, 15); X.fillStyle = "#3a2f4a"; X.fillRect(-60, 800, W + 120, 200); X.beginPath(); X.moveTo(-60, 800); X.lineTo(W + 60, 800); ink(10);
+    heroes(HEAP.map(([x, y, turn], i) => [i, 800 + x, 712 - y * (1 - .2 * k), 200, { mood: i === 7 ? (drop > .9 ? "sly" : "flat") : i % 3 ? "flat" : "shock", turn, sy: 1 - .2 * k, sx: 1 + .14 * k, flow: PI / 2 + (x < 0 ? .7 : -.7), wind: .2, long: .7, gold: i === 7 && drop >= 1 }]), T);
+    if (drop < 1) golden(800 + sin(t * 7) * 130 * (1 - drop), lerp(-160, 330, drop), .8, T, { turn: sin(t * 7) * .35 }); if (drop >= 1) twinkle(800, 420, 190, T); for (let i = 0; i < 5; i++) at(800 + cos(T * 4 + i * 1.26) * 560, 520 + sin(T * 4 + i * 1.26) * 60, () => { X.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 13 : 30; X.lineTo(cos(j * PI / 5) * r, sin(j * PI / 5) * r); } X.closePath(); X.fillStyle = "#ffd21f"; X.fill(); ink(5); });
   }
-  /* ---------- the song: s = seconds into it ---------- */
-  function daydream(T, s) { // "I got one card, honey, and a brand new cape"
-    const real = s > 3.95, pop = s - 3.95; wash("#ff4fa3", "#ffb347"); rays(800, 520, T, real ? "rgba(255,255,255,.12)" : "rgba(255,240,150,.55)", 20, 0.5); dots(); shake(pop, 10);
-    heroes([[0, 800, 590 - abs(sin(s * PI * 1.9)) * 34, 340, { gold: !real, turn: sin(s * PI * 1.9) * 0.08, flow: PI - 0.3 + sin(s * 2) * 0.1, long: real ? 1 : 1.55, wind: real ? 0.5 : 1 }]], T); if (!real) twinkle(740, 520, 480, T, 11); card(4, 1180, 540 + sin(s * 5) * 16, lerp(20, 230, spring((s - 0.7) / 0.3)), 0.14 + sin(s * 4) * 0.06);
-    if (pop > 0 && pop < 0.35) star(560, 620, 330 * easeOut(pop / 0.15) * (1 - easeIn((pop - 0.15) / 0.2)), "#fff", "#dfe6ff", 7); word("One card!", 420, 190, 160, s, 0.68, 2.1, { fill: "#ffd21f", w: 640 }); word("Brand new cape!", 800, 160, 190, s, 2.15, 3.95, { fill: "#ffd21f", under: "#a86a00", w: 1300 }); word("(In your dreams.)", 800, 160, 130, s, 4.0, 1e9, { turn: 0 });
+  function logo(T) { // "Last card!"
+    const t = T - LOGO; wash("#ff4a2e", "#ff9a3d"); rays(800, 400, T, "#ffd21f", 18, 0.5); dots(); shake(t - 0.1, 30); star(800, 380, lerp(900, 560, easeOut(t / 0.2)), "#fff6c4", "#ff4a2e", 9, 15); const z = lerp(2.6, 1, easeIn(t / 0.12)) * (1 + 0.02 * abs(sin(T * PI * 1.95))), w = 850, h = w * PICS.logo.height / PICS.logo.width;
+    at(800, 345, () => X.drawImage(PICS.logo, -w / 2, -h / 2, w, h), { sx: z, sy: z });
+    heroes(all.map((i, n) => { const u = spring((t - 0.25 - n * 0.05) / 0.3), a = (n - 3.5) / 3.5; return [i, 800 + a * 650, lerp(1100, 770 - a * a * 210, u) - abs(sin(T * PI * 1.95 + n * 0.6)) * 26, 164, { gold: i === 7, turn: a * 0.12, flow: a < 0 ? PI - 0.4 : 0.4, long: 1.05 }]; }), T);
   }
-  function seventeen(T, s) { // "You got seventeen, there's no escape"
-    wash("#2a1247", "#7a2a9a"); rays(800, 560, T, "rgba(255,255,255,.08)", 20); dots(); const fall = easeIn((s - 7.05) / 0.5); shake(s - 7.5, 20);
-    heroes([[1, 800, 560 + (s < 7.5 ? sin(s * 50) * min(6, (s - 4.6) * 2) : 50), 270, { turn: sin(s * 9) * 0.06, flow: PI / 2 + 0.8, long: 1.1 }]], T); let n = 0;
-    for (let i = 0; i < 17; i++) { const v = (s - 4.65 - i * 0.135) / 0.22; if (v < 0) continue; n++; const a = lerp(-PI * 1.16, PI * 0.16, i / 16), r = lerp(1300, 365, easeOut(v)); card(i % 7, lerp(800 + cos(a) * r, 800 + (noise(i) - 0.5) * 430, fall), lerp(560 + sin(a) * r, 560 + (noise(i + 9) - 0.5) * 230, fall), lerp(136, 200, fall), lerp(a + PI / 2, (noise(i + 4) - 0.5) * 2.4, fall)); }
-    word(`${n} cards!`, 800, 795, 140, s, 4.7, 7.05, { fill: "#ff4a2e", turn: 0 }); word("No escape!", 800, 190, 190, s, 7.5, 1e9, { fill: "#ffd21f" });
-  }
-  function skipped(T, s) { // "I skipped you once, I skipped you twice"
-    const HIT = [8.95, 10.45], GO = 9.75, x = min(s, HIT[0]) + (s > GO ? min(s, HIT[1]) - GO : 0), h = s >= HIT[1] ? 1 : s >= HIT[0] && s < GO ? 0 : -1, v = h < 0 ? 0 : s - HIT[h], run = h < 0; shake(v - 0.001, 26);
-    wash("#1fa8ff", "#c9ecff"); city("day", 700, x * 500); city("near", 760, x * 900); dots(); X.fillStyle = "#6b6f86"; X.fillRect(-60, 720, W + 120, 300); X.beginPath(); X.moveTo(-60, 720); X.lineTo(W + 60, 720); ink(10); X.fillStyle = "#ffe98a"; for (let i = -1; i < 6; i++) X.fillRect(i * 340 - (x * 1300) % 340, 806, 170, 16);
-    const back = h < 0 ? 0 : easeOut(v / 0.18) * 60; const leap = (h < 0 ? [] : h ? [7, 0, 1] : [4, 5, 6]).map((n, j) => { const u = (v - 0.12 - j * 0.16) / 0.75; return [all[n], lerp(-160, 1780, u), 660 - sin(clamp(u) * PI) * 480, 150, { turn: u * 1.2 - 0.5, flow: PI - 0.2 + (u - 0.5) * 1.6 }]; });
-    heroes([[2, 520 - back, 640 - (run ? abs(sin(s * 15)) * 34 : 0), 220, { turn: run ? 0.2 : -0.1, sx: h < 0 ? 1 : lerp(0.62, 1, easeOut(v / 0.4)), flow: run ? PI - 0.1 : PI / 2 + 0.3, wind: run ? 1.6 : 0.5 }]], T);
-    if (h >= 0) { card(0, 790, lerp(-400, 560, easeIn(v / 0.09)), 330, 0.05 * exp(-v * 5) * sin(v * 40)); if (v < 0.5) star(610, 560, 150 * spring(v / 0.15) * (1 - easeIn((v - 0.35) / 0.15)), "#fff", "#ff4a2e", 4); } heroes(leap, T);
-    word("Skipped you once!", 800, 150, 160, s, HIT[0], GO, { fill: "#ffd21f" }); word("Skipped you twice!", 800, 150, 170, s, HIT[1], 1e9, { fill: "#ff4a2e", turn: 0.04 });
-  }
-  function sorry(T, s) { // "I'd say I'm sorry, but it felt so nice"
-    const nice = s > 13.95, b = nice ? abs(sin((s - 13.95) * PI * 1.95)) : 0; if (nice) { wash("#ff4a2e", "#ffb347"); rays(800, 500, T, "#ffd21f", 18, 0.6); } else { wash("#4a5a8a", "#8a9ac0"); X.strokeStyle = "rgba(255,255,255,.4)"; X.lineWidth = 4; X.beginPath(); for (let i = 0; i < 50; i++) { const x = noise(i) * 1700, y = (noise(i * 3) * 900 + T * 1100) % 980 - 60; X.moveTo(x, y); X.lineTo(x - 12, y + 46); } X.stroke(); } dots(); shake(s - 13.95, 14);
-    const flat = nice ? 0.42 + b * 0.16 : 0.5; X.fillStyle = "#3a2f4a"; X.fillRect(-60, 800, W + 120, 200); X.beginPath(); X.moveTo(-60, 800); X.lineTo(W + 60, 800); ink(10); heroes([[2, 800, 806 - 200 * flat, 380, { sy: flat, sx: 1.18, flow: PI / 2 + 0.9, long: 0.8, wind: 0.5 }]], T); card(0, 800, 806 - 390 * flat, 250, PI / 2 + 0.02, { sx: 0.16 });
-    heroes([[3, 800, 806 - 400 * flat - 160 - b * 90, 300, { turn: nice ? sin(s * 12) * 0.12 : 0.16, sy: nice ? 1 + 0.06 * sin(s * 12) : 0.95, flow: nice ? PI + 0.4 - b * 0.9 : PI / 2 + 0.6, wind: nice ? 1.2 : 0.4 }]], T);
-    bubble("I’m so, so sorry.", 1190, 270, 940, 390, 72, s, 12.75, 13.95); word("Not\nsorry!", 330, 270, 210, s, 14.0, 1e9, { fill: "#ffd21f", w: 480, turn: -0.12 });
-  }
-  function fight(T, s) { // "Last card! (Say it, say it!)"
-    const t = s - 16.45; wash("#ff4a2e", "#ff9a3d"); rays(800, 450, T, "#ffd21f", 18, 0.7); dots(); camera(800, 450, 1 + 0.03 * abs(sin(s * PI * 1.95))); shake(t, 26); const HITS = [16.95, 17.45, 18.0, 18.5, 19.05, 19.55, 20.05];
-    heroes(all.map((i, n) => { const a = (n + 0.5) / 8 * 2 * PI + t * 0.22, k = abs(sin(s * PI * 1.95 + n * PI / 2)), r = spring(t / 0.3) * (1 - k * 0.07); return [i, 800 + 610 * cos(a) * r, 468 + 268 * sin(a) * r, 172, { turn: (n % 2 ? -1 : 1) * 0.24 * k, flow: Math.atan2(sin(a) * 0.55, cos(a)) }]; }), T);
-    for (let j = 0; j < 12; j++) { const v = s - 16.7 - j * 0.3, u = v / 0.5; if (u < 0 || u > 1) continue; const a = (j * 3 + 0.5) / 8 * 2 * PI + t * 0.22, b = (j * 3 + 4.5) / 8 * 2 * PI + t * 0.22; card([1, 2, 0, 3][j % 4], lerp(cos(a), cos(b), u) * 560 + 800, lerp(sin(a), sin(b), u) * 270 + 455 - sin(u * PI) * 60, 116, v * 16); }
-    word("Last\ncard!", 800, 450, 230, s, 16.5, 1e9, { fill: "#fff", under: "#1f6fe5" }); HITS.forEach((h, j) => { const v = s - h; if (v < 0 || v > 0.62) return; const x = [330, 1290, 400, 1240, 800, 300, 1310][j], y = [240, 250, 690, 680, 130, 440, 460][j], z = spring(v / 0.14) * (1 - easeIn((v - 0.48) / 0.14)); star(x, y, 170 * z, "#fff", ["#1fa8ff", "#6fd12a", "#8a3fe0"][j % 3], j + 2); word(["Biff!", "Pow!", "Thwack!", "Oof!", "Say it!", "Bonk!", "Kapow!"][j], x, y, 100, s, h, h + 0.6, { fill: "#ffd21f", w: 250, turn: j % 2 ? 0.1 : -0.12 }); });
-  }
-  function tug(T, s) { // "Last card! (Don't delay it!)"
-    const t = s - 20.65, snap = s - 24.3, pull = min(1.9, 0.5 + t * 0.4), dx = sin(s * PI * 0.98) * 70, heave = abs(sin(s * PI * 1.95)); wash("#18a04a", "#c8f08a"); rays(800, 470, T, "rgba(255,255,255,.28)", 18, 0.3); dots(); shake(snap, 24); X.fillStyle = "#2f7a3a"; X.fillRect(-60, 740, W + 120, 300); X.beginPath(); X.moveTo(-60, 740); X.lineTo(W + 60, 740); ink(10);
-    golden(800 + (snap > 0 ? 0 : dx), snap > 0 ? 520 - snap * 1900 : 530, 1.15, T, { pull: snap > 0 ? 0 : pull, turn: snap > 0 ? snap * 12 : sin(s * 9) * 0.02 });
-    heroes(all.map((i, n) => { const l = n < 4, q = n % 4, sd = l ? -1 : 1, x = 800 + sd * (290 + pull * 34 + q * 102); return [i, x + (snap > 0 ? sd * snap * 900 : dx + sd * heave * 14), 650 - (q % 2) * 62 - (snap > 0 ? sin(clamp(snap / 0.35) * PI) * 120 : 0), 158, { turn: snap > 0 ? sd * snap * 9 : sd * (0.2 + heave * 0.12), flow: l ? PI - 0.4 : 0.4, long: 1.05 }]; }), T);
-    word("Last card!", 800, 150, 210, s, 20.7, 22.75, { under: "#1f6fe5" }); word("Don’t delay it!", 800, 150, 180, s, 22.8, 24.3, { fill: "#ffd21f" }); word("Sproing!", 800, 330, 200, s, 24.3, 1e9, { fill: "#ff4a2e" });
-  }
-  function myCurtains(T, s) { // "I get you every single time"
-    const crash = s - 27.25; shake(crash, 26); camera(800, 450, 1.03); room(T, 1, crash); if (crash < 0) { X.fillStyle = "rgba(30,8,50,.42)"; X.fillRect(-300, -300, 2200, 1500); } else { X.save(); X.globalAlpha = clamp(crash / 0.15); rays(800, 330, T, "rgba(255,250,205,.6)", 16, 0.3); X.restore(); }
-    smug(800, 625 - (crash > 0 ? exp(-crash * 3) * 110 * abs(sin(crash * 9)) : abs(sin(s * PI * 1.95)) * 14), 240, { turn: crash > 0 ? sin(s * 30) * 0.1 : 0 });
-    if (crash > -0.25) heroes(all.map((i, n) => { const u = clamp((crash + 0.25 - (n % 4) * 0.05) / 0.45), l = n % 2 === 0, x = l ? 150 + (n >> 1) * 135 : 1450 - (n >> 1) * 135; return [i, lerp(l ? 620 : 980, x, u), lerp(180, n % 4 < 2 ? 690 : 560, easeIn(u)) - sin(u * PI) * 130, lerp(40, 158, u), { turn: (1 - u) * 6 + sin(T * 6 + n) * 0.08, flow: l ? PI - 0.4 : 0.4, long: 1.1 }]; }), T);
-    if (crash > 0) bubble("My curtains!", 800, 175, 800, 330, 96, s, 27.55);
-  }
-  function logo(T, s) { // "Last card!"
-    const t = s - 29.0; wash("#ff4a2e", "#ff9a3d"); rays(800, 400, T, "#ffd21f", 18, 0.5); dots(); shake(t - 0.1, 30); if (t > 0) star(800, 380, lerp(900, 560, easeOut(t / 0.2)), "#fff6c4", "#ff4a2e", 9, 15); const z = lerp(2.6, 1, easeIn(t / 0.12)) * (1 + 0.02 * abs(sin(s * PI * 1.95))), w = 850, h = w * PICS.logo.height / PICS.logo.width;
-    if (t > -0.02) at(800, 345, () => X.drawImage(PICS.logo, -w / 2, -h / 2, w, h), { sx: z, sy: z });
-    heroes(all.map((i, n) => { const u = spring((t - 0.25 - n * 0.05) / 0.3), a = (n - 3.5) / 3.5; return [i, 800 + a * 650, lerp(1100, 770 - a * a * 210, u) - abs(sin(s * PI * 1.95 + n * 0.6)) * 26, 164, { turn: a * 0.12, flow: a < 0 ? PI - 0.4 : 0.4, long: 1.05 }]; }), T);
-  }
-  const song = (fn) => (T) => fn(T, T - S);
-  return reel([[NIGHT, tower], [INSIDE, curtains], [ROOF, makingDo], [SHOP, lastOne], [S, song(daydream)], [S + 4.55, song(seventeen)], [S + 8.4, song(skipped)], [S + 12.45, song(sorry)], [S + 16.4, song(fight)], [S + 20.6, song(tug)], [S + 24.7, (T) => fourPanels(T, T - S, [4, 5, 6, 7], [24.72, 25.38, 25.82, 26.2])], [S + 26.75, song(myCurtains)], [S + 28.9, song(logo)]], LAST_CAPE_FILM.length);
+  return reel([[0, roof], [S, leap], [FALL + .32, fall], [BUMP, bump], [LOGO, logo]], END);
 }
 
 /* ---------- after the game: the golden cape ---------- */

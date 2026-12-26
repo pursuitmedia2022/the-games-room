@@ -1,23 +1,23 @@
-// Lie Detector's music video (Kevin 2026-12-25: "make a music video when they are all dancing that sort of explains this game"):
-// all of "Here Comes the Gunge", starring the chips of whoever is playing. Somebody calls a lie the truth, the needle says no, and in goes
-// the gunge: three wrong calls and you're wearing it. lib/film.js plays it.
-// A beat is .5355 s, the first one at .53. The words of the song are in the notes beside each scene.
+// Lie Detector's intro film: 12 seconds and nobody talks (Kevin 2026-12-27: "For the rest you decide on what the premise should be"). Somebody ate the cake. The one in the tank smiles like
+// an angel, with icing all round their mouth. The needle creeps over, one bead of sweat, and here comes the gunge. Then it turns out they weren't the only one.
+// It stars the chips of whoever is playing. lib/film.js plays it; the sound is tools/sounds/shortintros.py whoatethecake. The song's beat is .5355 s, the first one at .53.
 // Pictures: tools/truth-machine (scenes.py disco, dial, drip, splat; pack.py), and the game's own laboratory and tanks.
 // TO CHANGE THE FILM: edit the scenes, then film the slow TVs' copy again (tools/truth-machine/film.mjs).
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, B = .5355, IN = .53, at = (n) => IN + n * B; // at(n) = when beat n falls
+const S = 4.1, SKIP = 27.835 - 19.275, song = (T) => { const s = T - S + 16.33; return s < 19.275 ? s : s + SKIP; }, when = (s) => S + s - 16.33 - (s > 19.3 ? SKIP : 0); // S: when the song comes in, on "Here comes the gunge". After that line it skips to the last one
 const FACE = "Bungee", TEXT = "Open Sans", GOO = "#9aff6a", DEEP = "#0a2f3a", LIE = "#ff6f66", GOLD = "#ffc04d", CREAM = "#fff6dc";
 const DIR = "/brand/truth-machine/", PICS = {}; let loading = null;
 const pic = (n, src) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 
 export const GUNGE_FILM = {
-  label: "Lie Detector music video", song: "gungesong", length: 33.2, video: DIR + "film/intro.mp4", busy: 26.4,
+  label: "Lie Detector intro film", song: "whoatethecake", length: 12.45, video: DIR + "film/intro.mp4", busy: S + 1.5,
   /** Fetch everything the film needs, while people are still in the lobby. */
-  load: () => (loading ||= Promise.all([...["room", "prof", "tub", "glass", "goo", "top", "nozzle", "cap", "puddle"].map((n) => pic(n, `${DIR}${n}.webp`)), ...["disco", "dial", "drip", "splat"].map((n) => pic(n, `${DIR}film/${n}.webp`)),
+  load: () => (loading ||= Promise.all([...["room", "prof", "tub", "glass", "goo", "top", "nozzle", "cap", "puddle"].map((n) => pic(n, `${DIR}${n}.webp`)), ...["disco", "dial", "drip", "splat"].map((n) => pic(n, `${DIR}film/${n}.webp`)), pic("logo", "/brand/games/lie-detector.webp"),
     Promise.all([document.fonts?.load(`100px "${FACE}"`), document.fonts?.load(`800 40px "${TEXT}"`)]).then(() => true, () => true)])
     .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }, () => { loading = null; return false; })),
-  make: async (ctx, players) => director(ctx, await castOf(players), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
+  make: async (ctx, players) => director(ctx, await castOf(players, ["shock", "flat", "sly"]), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
 };
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -56,11 +56,14 @@ export function director(X, stars, hero, win = null) {
 
   /* ---------- people, and how they dance ---------- */
   // x, y = the middle of the chip, d = how wide it is. The chip picture is 720 x 750 with a 500 wide chip at 360, 415
-  function chip(i, x, y, d, { turn = 0, sx = 1, sy = 1 } = {}) { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); put(stars[i].chip, -d * .72, -d * .83, d * 1.44, d * 1.5); X.restore(); }
+  function chip(i, x, y, d, { turn = 0, sx = 1, sy = 1, mood, cake } = {}) { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); put(stars[i][mood] || stars[i].chip, -d * .72, -d * .83, d * 1.44, d * 1.5); if (cake) icing(d); X.restore(); }
+  /** Icing round somebody's mouth, and a few crumbs. */
+  function icing(d) { for (let k = 0; k < 13; k++) { const a = .15 + k / 12 * 2.84, r = d * (.036 + noise(k + 3) * .024), x = Math.cos(a) * d * .2, y = d * .1 + Math.sin(a) * d * .17; X.fillStyle = "#e0568f"; X.beginPath(); X.arc(x, y + d * .008, r, 0, 7); X.fill(); X.fillStyle = "#ff9cc6"; X.beginPath(); X.arc(x, y, r * .92, 0, 7); X.fill(); X.fillStyle = "rgba(255,255,255,.75)"; X.beginPath(); X.arc(x - r * .3, y - r * .35, r * .24, 0, 7); X.fill(); } for (let k = 0; k < 7; k++) { X.fillStyle = ["#ffe14d", "#5fd8ff", "#fff", "#8a4b22"][k % 4]; X.fillRect((noise(k) - .5) * d * .5, d * (.2 + noise(k + 9) * .12), d * .03, d * .014); } }
   function prof(x, y, d, { turn = 0, sx = 1, sy = 1 } = {}) { const g = PICS.prof, w = d * 1.5, h = w * g.height / g.width; X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); put(g, -w / 2, d / 2 - h, w, h); X.restore(); }
   const shade = (x, y, w, a = .3) => { X.fillStyle = `rgba(3,22,30,${a})`; X.beginPath(); X.ellipse(x, y, w / 2, w * .11, 0, 0, 7); X.fill(); };
   /** One step of a dance: where the chip is off its spot, in its own widths. Everything lands on the beat. */
   const MOVES = {
+    still: () => ({ dy: 0, sx: 1, sy: 1, turn: 0 }),
     hop: (b, i) => { const p = b + (i % 2 ? .5 : 0), s = Math.abs(Math.sin(p * Math.PI)), low = Math.max(0, 1 - s * 4); return { dy: -s * .3, sx: 1 + low * .1, sy: 1 - low * .13, turn: Math.sin(p * Math.PI) * .08 }; },
     twist: (b, i) => { const s = Math.sin(b * Math.PI); return { dx: s * .16, dy: -Math.abs(Math.cos(b * Math.PI)) * .1, turn: s * (i % 2 ? -.34 : .34), sx: 1, sy: 1 }; },
     side: (b) => { const n = Math.floor(b), p = ease((b - n) / .55), x = [0, 1, 2, 1]; return { dx: (lerp(x[((n % 4) + 4) % 4], x[(((n + 1) % 4) + 4) % 4], p) - 1) * .34, dy: -Math.sin(p * Math.PI) * .22, turn: Math.sin(p * Math.PI) * ([1, 1, -1, -1][((n % 4) + 4) % 4]) * .24, sx: 1, sy: 1 }; },
@@ -68,9 +71,9 @@ export function director(X, stars, hero, win = null) {
     flip: (b, i) => { const n = Math.floor(b / 2), p = ease((b / 2 - n) / .5), up = Math.sin(clamp(p) * Math.PI), a = p * Math.PI * 2; return { dy: -up * .75 - (p >= 1 ? Math.abs(Math.sin(b * Math.PI)) * .16 : 0), sx: Math.max(.06, Math.abs(Math.cos(a))), sy: 1, turn: 0 }; }, // spins like a tossed coin
     roll: (b, i) => { const n = Math.floor(b / 2), p = ease((b / 2 - n) / .62); return { dy: -Math.sin(p * Math.PI) * .34, turn: p * Math.PI * 2 * (n % 2 ? -1 : 1), sx: 1, sy: 1 }; },
   };
-  function dancer(i, x, y, d, T, move = "hop", { floor = true, n = i, amp = 1 } = {}) {
+  function dancer(i, x, y, d, T, move = "hop", { floor = true, n = i, amp = 1, mood, cake } = {}) {
     const m = { dx: 0, ...MOVES[move](beat(T), n) }; if (floor) shade(x + m.dx * d * amp, y + d * .5, d * (1 + m.dy * .5), .34);
-    const o = { turn: m.turn * (move === "roll" ? 1 : amp), sx: m.sx, sy: m.sy }, yy = y + m.dy * d * amp + (1 - m.sy) * d * .5; i === "prof" ? prof(x + m.dx * d * amp, yy, d, o) : chip(i, x + m.dx * d * amp, yy, d, o);
+    const o = { turn: m.turn * (move === "roll" ? 1 : amp), sx: m.sx, sy: m.sy, mood, cake }, yy = y + m.dy * d * amp + (1 - m.sy) * d * .5; i === "prof" ? prof(x + m.dx * d * amp, yy, d, o) : chip(i, x + m.dx * d * amp, yy, d, o);
   }
 
   /* ---------- gunge ---------- */
@@ -98,11 +101,11 @@ export function director(X, stars, hero, win = null) {
   /* ---------- a tank ---------- */
   const lev = (n) => n >= 3 ? 1 : n > 0 ? .08 + n / 3 * .76 : 0;
   /** x = its middle, y = its foot, u = its size (it is 2 u wide and 2.3 high). l = how full, pour = the gunge coming in. */
-  function tank(i, x, y, u, T, { l = 0, pour = 0, cap = -1, move = "hop", amp = .3, nozzle = true, n = i, tilt = 0 } = {}) {
+  function tank(i, x, y, u, T, { l = 0, pour = 0, cap = -1, move = "hop", amp = .3, nozzle = true, n = i, tilt = 0, mood, cake, turn = 0 } = {}) {
     const L = x - 1.5 * u, O = y - 3.292 * u, w = 3 * u, h = 4 * u, all = (p) => put(PICS[p], L, O, w, h), gh = PICS.goo.height, gw = PICS.goo.width;
     X.save(); if (tilt) { X.translate(x, y); X.rotate(tilt); X.translate(-x, -y); } shade(x, y, u * 2.5, .35); all("tub");
     if (pour > 0) { const s = u * .2 * (1 + .1 * Math.sin(T * 40 + i)), y0 = O + .165 * h, y1 = O + lerp(.165, .735 - l * .4, pour) * h, g = X.createLinearGradient(x - s / 2, 0, x + s / 2, 0); g.addColorStop(0, "#4fae1a"); g.addColorStop(.38, "#b6ff70"); g.addColorStop(.6, "#74dc2c"); g.addColorStop(1, "#4fae1a"); X.fillStyle = g; roundBox(x - s / 2, y0, s, y1 - y0, s / 2); X.fill(); if (pour >= 1) { X.fillStyle = "#c4ff96"; X.beginPath(); X.ellipse(x, y1, s * 1.1, s * .32, 0, 0, 7); X.fill(); } }
-    const m = { dx: 0, ...MOVES[move](beat(T), n) }, d = 1.302 * u, cx = x + clamp(m.dx, -.12, .12) * d, float = l * .12 * u; chip(i, cx, O + 2.289 * u + m.dy * d * amp - float, d, { turn: m.turn * .6, sx: m.sx, sy: m.sy });
+    const m = { dx: 0, ...MOVES[move](beat(T), n) }, d = 1.302 * u, cx = x + clamp(m.dx, -.12, .12) * d, float = l * .12 * u; chip(i, cx, O + 2.289 * u + m.dy * d * amp - float, d, { turn: m.turn * .6 + turn, sx: m.sx, sy: m.sy, mood, cake });
     if (l > 0) { const cut = .743 - l * .402; X.globalAlpha = .52; put(PICS.goo, 0, cut * gh, gw, (1 - cut) * gh, L, O + cut * h, w, (1 - cut) * h); X.globalAlpha = 1; put(PICS.top, L, O + (.243 - l * .402) * h + Math.sin(T * 6 + i) * u * .012, w, h); }
     X.globalAlpha = .62; all("glass"); X.globalAlpha = 1;
     if (nozzle) all("nozzle");
@@ -140,28 +143,8 @@ export function director(X, stars, hero, win = null) {
     if (drip > 0) for (let i = 0; i < 8; i++) { const [x, y] = NOZ[i], y1 = lerp(y, 600, clamp(drip * 2 - noise(i) * .8)), s = 20; if (y1 <= y) continue; const g = X.createLinearGradient(x - s / 2, 0, x + s / 2, 0); g.addColorStop(0, "#4fae1a"); g.addColorStop(.4, "#c4ff86"); g.addColorStop(1, "#4fae1a"); X.fillStyle = g; roundBox(x - s / 2, y, s, y1 - y, s / 2); X.fill(); }
   }
   /** Everyone on the floor: list = [who, u, v], drawn from the back to the front. */
-  function troupe(list, T, move, big = 1) { [...list].sort((a, b) => a[2] - b[2]).forEach(([i, u, v, m]) => { const [x, y] = spot(u, v), d = SIZE(v) * big; dancer(i, x, y - d * .5, d, T, m || move, { n: line.indexOf(i) }); }); }
 
-  /* ---------- 0 to 6.2: the band starts, the lights come on, and everybody dances in ---------- */
-  function start(T) {
-    const z = ease(T / 6), n = beat(T); X.save(); camera(800, lerp(400, 420, z), lerp(.86, .94, z)); lab(T, { on: Math.floor(clamp((T - .1) / 1.9) * 23.99), glow: clamp((T - at(1)) / .3) });
-    onScreen(() => { const gone = clamp((T - at(5) + .15) / .15); if (T > IN && gone < 1) { X.globalAlpha = 1 - gone; for (let i = 0; i < 17; i++) { const v = 26 + 170 * Math.abs(Math.sin(n * Math.PI + i * .9)) * (.45 + .55 * noise(i + Math.floor(n * 2))) * clamp((T - IN) / .4); X.fillStyle = i % 2 ? GOO : "#5fd8c0"; roundBox(470 + i * 39, 412 - v, 27, v, 6); X.fill(); } X.globalAlpha = 1; } });
-    word("Lie Detector", 798, 334, 104, T, at(5), { wide: 640, ink: "goo" });
-    dancer("prof", 798, 74, 124, T, "twist", { floor: false, amp: .8 });
-    line.forEach((i, k) => { const from = at(1 + k * .5), v = (T - from) / .5, x = 135 + k * 190, side = k < 4 ? -1 : 1, y = 775; if (v < 0) return; if (v < 1) { const p = clamp(v); shade(lerp(x + side * 600, x, p), y + 84, 150 * p, .3); chip(i, lerp(x + side * 700, x, p), y - Math.sin(p * Math.PI) * 330, 168, { turn: side * (1 - p) * -5 }); } else dancer(i, x, y, 168, T, n < 8 ? "hop" : "side", { n: k }); });
-    X.restore(); dim(.5 * (1 - clamp((T - .3) / .3))); flash(T - at(5), .2);
-  }
-  /* ---------- 6.2 to 7.9: "You said it with a smile" ---------- */
-  const CALL = 7.42;
-  function button(x, y, w, text, c, c2, down, lit) { const h = 128, d = 20 * (1 - down); X.save(); X.fillStyle = "#06222b"; roundBox(x - w / 2 - 8, y - 8, w + 16, h + 36, 34); X.fill(); X.fillStyle = c2; roundBox(x - w / 2, y + 20, w, h, 28); X.fill(); X.fillStyle = c; roundBox(x - w / 2, y + 20 - d, w, h, 28); X.fill(); X.fillStyle = `rgba(255,255,255,${lit ? .4 : .14})`; roundBox(x - w / 2 + 14, y + 28 - d, w - 28, 34, 17); X.fill(); X.font = `64px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.fillStyle = "#fff"; X.fillText(text, x, y + 88 - d); X.restore(); }
-  function claim(T) {
-    const t = T - 6.2, p = clamp((T - CALL) / .1), z = ease(t / 1.7); X.save(); shake(T - CALL, 9); X.save(); camera(800, lerp(420, 428, z), lerp(1.16, 1.22, z)); lab(T, { needle: Math.sin(T * 5) * .5, glow: .5 });
-    onScreen(() => { print("Truth or lie?", 222, 34, GOO); const s = "Bats are blind."; print(s.slice(0, Math.ceil(clamp((t - .1) / .55) * s.length)), 296, 74, CREAM); }); X.restore();
-    button(360, 640, 400, "Truth", "#1fa856", "#0f6a35", p, p > 0); button(1240, 640, 400, "Lie", "#d8303a", "#86141c", 0, false);
-    const j = ease((T - 7.1) / .32); dancer(hero, lerp(800, 720, j), 725 - Math.sin(j * Math.PI) * 40, 228, T, "twist", { amp: .55 }); X.restore();
-    if (p > 0) for (let i = 0; i < 9; i++) { const a = -Math.PI * i / 8, u = easeOut((T - CALL) / .35); X.strokeStyle = `rgba(200,255,190,${1 - u})`; X.lineWidth = 9; X.lineCap = "round"; X.beginPath(); X.moveTo(360 + Math.cos(a) * (220 + u * 50), 700 + Math.sin(a) * (90 + u * 60)); X.lineTo(360 + Math.cos(a) * (250 + u * 90), 700 + Math.sin(a) * (110 + u * 110)); X.stroke(); }
-  }
-  /* ---------- 7.9 to 9.1: "but the needle said no" ---------- */
+  /* ---------- the big needle, for the winner's film ---------- */
   const NO = 8.56;
   function needle(T) {
     const t = T - 7.88, hit = T - NO, a = hit < 0 ? lerp(-.87, -.45, ease((t - .25) / .3)) + Math.sin(T * 38) * .05 : lerp(-.45, .87, spring(hit / .3)) + Math.sin(T * 50) * .03 * Math.exp(-hit * 5); X.save(); shake(hit - .06, 26);
@@ -172,82 +155,45 @@ export function director(X, stars, hero, win = null) {
     const c = X.createRadialGradient(-10, -10, 4, 0, 0, 42); c.addColorStop(0, "#ffe9b0"); c.addColorStop(1, "#a86a1c"); X.fillStyle = c; X.beginPath(); X.arc(0, 0, 40, 0, 7); X.fill(); X.restore();
     word("It’s a lie!", 800, 770, 190, T, NO + .08, { ink: "lie", slam: 1.9, turn: -.04, wide: 1200 }); X.restore();
   }
-  /* ---------- 9.1 to 13.4: "Now there's something green, and it's starting to flow" ---------- */
-  function flow(T) {
-    const t = T - at(16), l = lev(1) * ease((T - 12.62) / .7), pour = clamp((T - 12.4) / .16) * clamp((13.6 - T) / .2), z = ease((T - 11.6) / 1.2), look = ease((T - 10.3) / .4); X.save(); camera(800, lerp(470, 500, z), lerp(1, 1.1, z)); X.save(); camera(800, 430, 1.12); lab(T, { needle: .87, glow: .4 }); X.restore(); dim(.18);
-    pipe(178, 26, lerp(1900, 800, ease((T - 10.35) / 1.95)));
-    [[rest[0], 150], [rest[1], 345], [rest[2], 1255], [rest[3], 1450]].forEach(([i, x], n) => { const away = (x < 800 ? -1 : 1) * 26 * ease((T - 12.4) / .2); dancer(i, x + away, 700, 168, T, T < 10.4 ? "side" : "hop", { n, amp: T < 10.4 ? 1 : .5 }); });
-    const drop = easeOut(t / .35); tank(hero, 800, lerp(-60, 780, drop), 190, T, { l, pour, move: look < 1 ? "twist" : "hop", amp: .18 }); X.save(); shake(t - .3, 12); X.restore();
-    const g = (T - 11.9) / .5; if (g > 0 && g < 1) { X.fillStyle = "#8aec44"; X.beginPath(); X.ellipse(800, 330 + g * g * 260, 11, 16, 0, 0, 7); X.fill(); } X.restore();
-    word("Wrong call?", 800, 842, 100, T, at(16) + .5, { to: 11.75 }); word("In goes the gunge", 800, 842, 100, T, 11.8, { ink: "goo" });
-  }
-  /* ---------- 13.4 to 16.3: the band. Everyone's in a tank, and still dancing ---------- */
-  function tanks(T) {
-    const n = beat(T) - 24; X.save(); camera(800, 440, 1 + .03 * pulse(T)); lab(T, { glow: .8 }); onScreen(() => { print("Three wrong calls", 262, 60, CREAM, clamp((T - at(24)) / .15)); print("and you’re gunged", 348, 60, GOO, clamp((T - at(26)) / .15)); });
-    pipe(497, 11); line.forEach((i, k) => { const was = [0, 1, 0, 1, 0, 1, 1, 0][k], up = [1, 1, 0, 1, 1, 0, 1, 1][k], when = at(24.6 + (k % 4) * .9), l = lerp(lev(was), lev(was + up), ease((T - when - .15) / .6)), pour = up ? clamp((T - when) / .12) * clamp((when + .95 - T) / .15) : 0; tank(i, 121 + k * 194, 846 - Math.max(0, 1 - Math.abs(n - k * .12) * 3) * 40, 93, T, { l, pour, move: n < 3 ? "wave" : "twist", n: k, amp: .35, tilt: Math.sin(beat(T) * Math.PI) * .035 }); }); X.restore(); flash(T - at(24), .16);
-  }
-  /* ---------- 16.3 to 19.3: "Here comes the gunge... Gunge!" ---------- */
-  function chorus(T) {
-    const t = T - at(29.5), shout = 18.76; X.save(); shake(T - shout, 24); camera(800, 450, 1.03 + .03 * ease(t / 2.4)); disco(T, { drip: clamp((T - 17.7) / 1) });
-    const b = beat(T), sh = Math.sin(b * Math.PI / 2) * .035; troupe([...line.slice(0, 4).map((i, k) => [i, .17 + k * .22 + sh, .3]), ...line.slice(4).map((i, k) => [i, .11 + k * .26 - sh, .86])], T, T < 17.65 ? "side" : "flip", 1.12); X.restore();
-    word("Here comes", 800, 250, 150, T, 16.36, { to: shout }); word("the gunge", 800, 400, 170, T, 16.98, { to: shout, ink: "goo" }); GUNGE(T, shout, { y: 330 }); flash(T - shout, .25);
-  }
-  /* ---------- 19.3 to 21.3: "Down, down, down it comes... Gunge!" ---------- */
-  function down(T) {
-    const hits = [at(35), at(36), at(37)], full = at(38.05); let l = lev(0); hits.forEach((h, k) => { l = lerp(l, lev(k + 1), ease((T - h - .06) / .34)); }); const n = hits.filter((h) => T >= h).length;
-    X.save(); hits.forEach((h) => shake(T - h, 12)); shake(T - full, 28); X.save(); camera(560 + 240, 430, 1.35); lab(T, { needle: .87, glow: .5 }); X.restore(); dim(.2); pipe(96, 30); tank(hero, 800, 838, 226, T, { l, pour: T < full + .3 ? 1 : 0, cap: T - full, move: "twist", amp: .15 }); blobs(800, 300, T - full, 26, 700, 3); X.restore();
-    ["1", "2", "3"].forEach((c, k) => { word(c, 270, 500, 380, T, hits[k], { to: hits[k + 1] || full + .5, ink: "lie", slam: 2 }); word("wrong", 270, 610, 90, T, hits[k], { to: hits[k + 1] || full + .5, slam: 1.15 }); word("Down!", 1325, 340 + k * 150, 124, T, hits[k], { to: full, ink: "goo", slam: 1.8, turn: [-.06, .05, -.04][k], wide: 430 }); });
-    if (T > full) word("Gunge!", 1325, 500, 150, T, full, { ink: "goo", slam: 2.2, turn: -.06, wide: 440 }); flash(T - full, .2); return n;
-  }
-  /* ---------- 21.3 to 23.5: "You told a little fib, now you're wearing it, honey" ---------- */
-  function wearing(T) {
-    const t = T - 21.32, half = at(41), pts = T < half ? 400 : Math.round(lerp(400, 200, easeOut((T - half) / .4))); X.save(); shake(T - half, 14); camera(800, 470, 1.02 + .04 * ease(t / 2)); lab(T, { needle: .87, glow: 1 });
-    onScreen(() => { print("Lose half your points", 218, 46, CREAM); X.save(); X.translate(798, 300); const k = 1 + .5 * Math.max(0, 1 - Math.abs(T - half) * 4); X.scale(k, k); X.translate(-798, -300); print(String(pts), 300, 104, T < half ? CREAM : LIE); X.restore(); });
-    [[rest[0], 175], [rest[1], 370], [rest[2], 1230], [rest[3], 1425]].forEach(([i, x], n) => dancer(i, x, 735, 160, T, "hop", { n }));
-    const b = beat(T), m = MOVES.twist(b, 1), d = 270, x = 800 + m.dx * d * .8, y = 715 + m.dy * d; put(PICS.puddle, 800 - 225, 325, 450, 600); chip(hero, x, y, d, { turn: m.turn * .6 }); hat(x, y, d, .3, m.turn * .6); X.restore();
-    for (let i = 0; i < 5; i++) { const p = (T * 1.3 + i * .23) % 1; X.fillStyle = "#7fdc4c"; X.beginPath(); X.ellipse(x - 110 + i * 55, y + 20 + p * p * 150, 7 * (1 - p * .4), 13, 0, 0, 7); X.fill(); }
-  }
-  /* ---------- 23.5 to 25.7: "Here comes the gunge, and it's cold and it's runny" ---------- */
-  function slide(T) {
-    const t = T - at(43); X.save(); X.save(); camera(700 + t * 90, 330, 1.3); lab(T, { glow: .8 }); X.restore(); X.translate(800, 500); X.rotate(.2); X.translate(-800, -500);
-    const Y = (x) => 610 + Math.sin(x * .0052 + 1) * 74, g = X.createLinearGradient(0, 480, 0, 900); g.addColorStop(0, "#c4ff96"); g.addColorStop(.12, "#8ee65a"); g.addColorStop(1, "#4fae1a"); const bank = (o) => { X.beginPath(); X.moveTo(-300, 1500); for (let x = -300; x <= 1900; x += 30) X.lineTo(x, Y(x) + o + Math.sin(x * .02 - T * 9) * 7); X.lineTo(1900, 1500); X.closePath(); };
-    X.fillStyle = "#3d8f14"; bank(-26); X.fill();
-    line.forEach((i, k) => { const x = -140 + t * 1250 - k * 250 + 260, s = Math.atan(Math.cos(x * .0052 + 1) * 74 * .0052); if (x < -300 || x > 1950) return; chip(i, x + Math.sin(T * 70 + k) * 3, Y(x) - 74 - Math.abs(Math.sin((beat(T) + k / 2) * Math.PI)) * 34, 176, { turn: s - .22 + Math.sin(beat(T) * Math.PI + k) * .12 }); for (let j = 0; j < 7; j++) { const p = (T * 2.4 + noise(j + k * 9)) % 1; X.fillStyle = "#8ee65a"; X.beginPath(); X.arc(x - 60 - p * 190, Y(x) - 20 - Math.sin(p * Math.PI) * (50 + noise(j) * 90), 12 * (1 - p) + 3, 0, 7); X.fill(); } });
-    X.fillStyle = g; bank(14); X.fill(); for (let i = 0; i < 20; i++) { const x = ((noise(i + 60) * 2300 + T * 760) % 2300) - 300, o = 90 + noise(i + 71) * 330, v = 14 + noise(i + 33) * 34; X.fillStyle = "rgba(52,130,14,.28)"; X.beginPath(); X.ellipse(x, Y(x) + o + v * .3, v * 1.2, v, 0, 0, 7); X.fill(); X.fillStyle = "#a4f45a"; X.beginPath(); X.ellipse(x, Y(x) + o, v, v * .86, 0, 0, 7); X.fill(); X.fillStyle = "rgba(255,255,240,.85)"; X.beginPath(); X.ellipse(x - v * .35, Y(x) + o - v * .35, v * .26, v * .16, -.6, 0, 7); X.fill(); }
-    X.strokeStyle = "rgba(240,255,215,.6)"; X.lineCap = "round"; for (let i = 0; i < 26; i++) { const x = ((noise(i) * 2300 + T * (900 + noise(i + 3) * 500)) % 2300) - 300, o = 60 + noise(i + 7) * 330; X.lineWidth = 5 + noise(i + 2) * 9; X.beginPath(); X.moveTo(x, Y(x) + o); X.lineTo(x + 70 + noise(i) * 110, Y(x + 100) + o); X.stroke(); } X.restore();
-    word("Quick calls", 1040, 175, 118, T, at(43.3), { wide: 860 }); word("score more", 1040, 292, 118, T, at(44), { wide: 860, ink: "gold" });
-  }
-  /* ---------- 25.7 to 29.1: the dance break ---------- */
-  function dance(T) {
-    const t = T - at(47), b = beat(T) - 47, ring = 1 - ease((b - 3.1) / .6), a0 = b * .62; X.save(); camera(800, 455, lerp(1.12, 1.03, ease(t / .8)), Math.sin(b * Math.PI / 4) * .012); disco(T);
-    const spots = line.map((i, k) => { const a = a0 + k * Math.PI / 4, u1 = .5 + Math.cos(a) * .37, v1 = .56 + Math.sin(a) * .36, row = k % 2, c = k >> 1, u2 = row ? .1 + c * .267 : .19 + c * .207, v2 = row ? .88 : .28; return [i, lerp(u2, u1, ring), lerp(v2, v1, ring)]; });
-    if (ring > .02) spots.push(["prof", .5, .56, "twist"]); troupe(spots, T, b < 1.6 ? "hop" : b < 3.1 ? "twist" : b < 4.9 ? "roll" : "wave", 1.12);
-    if (ring < .98) { const y = lerp(-140, 210, 0); if (y > 0) prof(800, y, 100); } X.restore();
-    word("Twelve claims", 800, 262, 140, T, at(47.2), { to: at(50) }); word("Highest score wins", 800, 262, 140, T, at(50), { ink: "gold" }); flash(t, .16);
-  }
-  /* ---------- 29.1 to 33.2: "Here comes the gunge... Gunge!" ---------- */
-  const END = 31.6;
-  function finale(T) {
-    const t = T - at(53.5), z = ease(t / 2.4), rise = ease((T - 29.7) / 1.75); X.save(); if (T > 30.4) { const k = 7 * clamp((T - 30.4) / 1.2); X.translate(Math.sin(T * 61) * k, Math.cos(T * 53) * k); } camera(800, lerp(405, 415, z), lerp(.9, .95, z)); lab(T, { glow: 1 });
-    dancer("prof", 798, 76, 112, T, "hop", { floor: false }); pipe(497, 11 + 5 * clamp(rise * 3)); line.forEach((i, k) => tank(i, 121 + k * 194, 846, 93, T, { l: rise * .96, pour: clamp((T - 29.5 - noise(k) * .25) / .15), move: "wave", n: k, amp: .35, tilt: Math.sin(beat(T) * Math.PI) * .04 })); X.restore();
-    onScreenWords(T);
-  }
-  function onScreenWords(T) { word("Here comes", 800, 250, 128, T, 29.22, { to: END }); word("the gunge", 800, 385, 150, T, 29.85, { to: END, ink: "goo" }); }
-  function under(T) { // everybody's in it now
-    const t = T - END, title = 32.12; X.save(); shake(t, 30); const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2b8390"); g.addColorStop(1, "#155361"); X.fillStyle = g; X.fillRect(-60, -60, W + 120, H + 120);
-    X.save(); X.globalAlpha = .55; camera(800, 380, 1.1); lab(T, { glow: 1 }); X.restore(); wall(150 + Math.sin(T * 2) * 8);
-    if (T >= title) splat(800, 375, 1240, .4 + (T - title), .04);
-    const S = (x, o) => 776 + o + Math.sin(x * .008 + T * 3 + o) * 13, pool = (o, c0, c1) => { X.beginPath(); X.moveTo(-60, H + 80); for (let x = -60; x <= W + 60; x += 30) X.lineTo(x, S(x, o)); X.lineTo(W + 60, H + 80); X.closePath(); const f = X.createLinearGradient(0, 760 + o, 0, H); f.addColorStop(0, c0); f.addColorStop(.12, c1); f.addColorStop(1, "#4fae1a"); X.fillStyle = f; X.fill(); }; pool(-26, "#6fcf3c", "#5fb82e");
-    line.forEach((i, k) => { const p = spring((T - 31.95 - k * .06) / .3), x = 121 + k * 194, m = MOVES.hop(beat(T), k), y = lerp(1010, 722, clamp((T - 31.95 - k * .06) / .3) ? p : 0) + m.dy * 60; chip(i, x, y, 166, { turn: m.turn }); hat(x, y, 166, .3, m.turn); }); pool(34, "#d2ffa8", "#8ee65a");
-    for (let i = 0; i < 9; i++) { const p = (T * .8 + noise(i)) % 1, x = noise(i + 20) * W; X.strokeStyle = `rgba(240,255,215,${1 - p})`; X.lineWidth = 4; X.beginPath(); X.arc(x, 860 - noise(i + 9) * 30, 6 + p * 24, 0, 7); X.stroke(); } blobs(800, 640, t, 34, 1100, 9);
-    if (T < title) GUNGE(T, END, { y: 410 }); else word("Lie Detector", 800, 440, 176, T, title, { slam: 1.4, wide: 1120 }); X.restore(); flash(t, .3, "200,255,150");
-  }
 
   if (win) return win({ X, q, stars, PICS, camera, shake, flash, dim, word, chip, prof, shade, MOVES, dancer, wall, wipe, splat, blobs, hat, pipe, pulse, lab, onScreen, print, disco, needle, GUNGE });
-  const CUTS = [[0, start], [6.2, claim], [7.88, needle], [at(16), flow], [at(24), tanks], [at(29.5), chorus], [at(35), down], [21.4, wearing], [at(43), slide], [at(47), dance], [at(53.5), finale], [END, under]];
-  const WIPES = [at(35), at(43), at(53.5)];
+
+  /* ---------- the intro film. s = the song's own time ---------- */
+  const DROP = 18.62, AGAIN = when(27.835), LAST = when(30.86), CREEP = [[0, -.75], [1.15, -.3], [1.95, .1], [2.75, .42], [3.35, .87]]; // where the needle is, and when it moves on
+  const swing = (T) => { let a = -.75; CREEP.forEach(([t, v]) => { if (T >= t) a = lerp(a, v, spring((T - t) / .22)); }); return a + Math.sin(T * 45) * .012; };
+  /** A slice of cake with a bite out of it, on the machine's screen. */
+  function cake(x, y, z) { X.save(); X.translate(x, y); X.scale(z, z); X.fillStyle = "#dff4ea"; X.beginPath(); X.ellipse(0, 62, 128, 20, 0, 0, 7); X.fill(); X.beginPath(); X.moveTo(-200, -130); X.lineTo(66, -130); X.arc(98, -46, 34, -Math.PI / 2, Math.PI / 2, true); X.arc(100, 12, 28, -Math.PI / 2, Math.PI / 2, true); X.lineTo(100, 100); X.lineTo(-200, 100); X.clip();
+    X.fillStyle = "#f3c98a"; X.beginPath(); X.moveTo(-96, -20); X.lineTo(84, -44); X.lineTo(84, 58); X.lineTo(-96, 58); X.fill(); X.fillStyle = "#ff9cc6"; X.fillRect(-96, 10, 180, 15); X.beginPath(); X.moveTo(-104, -14); X.lineTo(-10, -68); X.lineTo(92, -44); X.lineTo(92, -26); X.quadraticCurveTo(70, -6, 48, -24); X.quadraticCurveTo(24, 6, 0, -20); X.quadraticCurveTo(-28, 12, -52, -14); X.quadraticCurveTo(-78, 14, -104, -14); X.fill(); X.fillStyle = "#e0303a"; X.beginPath(); X.arc(-14, -72, 17, 0, 7); X.fill(); X.restore(); }
+  function sign(text, x, y, size, c) { X.font = `${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.fillStyle = c; X.fillText(text, x, y); }
+  const crowd = [[rest[0], 130], [rest[1], 318], [rest[2], 505], [rest[3], 1095], [rest[4], 1282], [rest[5], 1470]];
+  function asked(T) { // who ate the cake? Me? Never
+    const a = swing(T), lie = T - 3.35, near = ease((T - .55) / .6) * (1 - ease((T - 2.55) / .35)); X.save(); shake(lie, 12); X.save(); camera(800, lerp(450, 610, near), lerp(1, 1.62, near)); put(PICS.room, -200, -180, 2000, 1260); lamps(0, Math.floor(clamp(T / .5) * 23.99)); dialSmall(T, a); dim(.12); if (lie > 0 && Math.sin(lie * 26) > 0) dim(.16, "255,40,40");
+    onScreen(() => { cake(640, 300, 1.12); sign(lie > 0 ? "!" : "?", 955, 308, 190, lie > 0 ? LIE : GOO); });
+    pipe(96, 30); crowd.forEach(([i, x]) => dancer(i, x, 735, 176, T, "still", { mood: lie > 0 ? "sly" : "flat" }));
+    tank(hero, 800, 850, 210, T, { mood: lie > 0 ? "shock" : "", cake: true, move: "still", turn: lie > 0 ? Math.sin(T * 60) * .04 : Math.sin(T * 2.6) * .09 });
+    const sweat = (from, side) => { const t = T - from; if (t < 0 || lie > .5) return; const x = 800 + side * 84, y = 598 + Math.max(0, t - .45) ** 2 * 60, r = 15 * spring(t / .3); X.fillStyle = "#bfeaff"; X.strokeStyle = "#3a9fd0"; X.lineWidth = 3; X.beginPath(); X.moveTo(x, y - r * 1.8); X.quadraticCurveTo(x + r * 1.3, y, x, y + r); X.quadraticCurveTo(x - r * 1.3, y, x, y - r * 1.8); X.fill(); X.stroke(); }; sweat(1.35, 1); sweat(2.1, -1); X.restore();
+    const z = spring((T - .75) / .3) * (1 - ease((T - 2.6) / .25)); if (z > .01) { X.translate(1370, 250); X.scale(z * .42, z * .42); put(PICS.dial, -480, -480, 960, 960); sign("Truth", -170, 90, 62, "#147a40"); sign("Lie", 190, 90, 62, "#c8202c"); X.rotate(a); X.fillStyle = "#1b1d26"; X.beginPath(); X.moveTo(-24, 44); X.lineTo(-4, -335); X.lineTo(4, -335); X.lineTo(24, 44); X.fill(); X.fillStyle = "#d9a040"; X.beginPath(); X.arc(0, 0, 42, 0, 7); X.fill(); } X.restore();
+  }
+  function comes(T) { // "Here comes the gunge... Gunge!"
+    const s = song(T), hit = s - DROP, close = ease((s - 17.4) / .8); X.save(); shake(hit, 24); camera(800, lerp(450, 480, close), lerp(1, 1.12, close)); lab(s, { needle: .87, glow: .8 }); dim(.1); onScreen(() => { cake(640, 300, 1.12); sign("!", 955, 308, 190, LIE); });
+    pipe(96, 30, hit < 0 ? lerp(-300, 800, clamp((s - 16.33) / (DROP - 16.4))) : -1); crowd.forEach(([i, x], k) => dancer(i, x, 735, 176, s, hit > 0 ? "hop" : "side", { n: k, amp: hit > 0 ? 1 : .5, mood: hit > 0 ? "" : "sly" }));
+    tank(hero, 800, 850, 210, s, { mood: "shock", cake: hit < .1, move: "still", turn: hit < 0 ? Math.sin(T * 60) * .05 : 0, l: hit > 0 ? ease(hit / .5) : 0, pour: clamp((hit + .12) / .12), cap: hit }); blobs(800, 420, hit, 34, 900, 3); X.restore(); flash(hit, .2);
+  }
+  function also(T) { // everybody has a good laugh, until the needle goes round again
+    const s = song(T), turn = s - 28.55, fill = s - 29.6; X.save(); if (fill > .5) { const k = 7 * clamp((fill - .5) / .5); X.translate(Math.sin(T * 61) * k, Math.cos(T * 53) * k); } camera(800, 425, .97); lab(s, { needle: turn > 0 ? .87 : lerp(.87, -.8, ease((s - 27.9) / .3)), glow: 1 });
+    onScreen(() => { cake(turn > 0 ? 800 : 640, 300, 1.12); if (turn > 0) [490, 600, 1000, 1110].forEach((x, i) => sign("!", x, 308 - Math.abs(Math.sin(beat(s) * Math.PI + i)) * 14, 130, LIE)); });
+    pipe(497, 11 + 5 * clamp(fill * 3)); line.forEach((i, k) => { const me = i === hero, x = 121 + k * 194, down = me ? 0 : lerp(1000, 0, easeOut((turn + .25 - k * .025) / .28)); if (!me && turn < 0) dancer(i, x, 755, 150, s, "hop", { n: k, cake: s > 28.2 });
+      if (down < 990) tank(i, x, 846 - down, 93, s, { l: me ? 1 : ease(fill / 1.1) * .96, pour: me ? 0 : clamp((fill - noise(k) * .2) / .15), cap: me ? 1 : -1, move: turn < 0 ? "hop" : "still", n: k, amp: .35, mood: me ? "sly" : "shock", cake: !me }); }); X.restore(); if (turn > 0) dim(.25 * (1 - clamp(turn / .4)), "255,40,40");
+  }
+  function under(T) { // and that's everybody
+    const t = T - LAST, s = song(T); X.save(); shake(t, 26); const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2b8390"); g.addColorStop(1, "#155361"); X.fillStyle = g; X.fillRect(-60, -60, W + 120, H + 120); X.save(); X.globalAlpha = .55; camera(800, 380, 1.1); lab(s, { glow: 1 }); X.restore(); wall(130 + Math.sin(T * 2) * 8);
+    const w = 590, h = w * PICS.logo.height / PICS.logo.width, k = spring((t - .08) / .32) * (1 + .03 * pulse(s)); if (t > .08) { X.save(); X.translate(800, 310); X.scale(k, k); put(PICS.logo, -w / 2, -h / 2, w, h); X.restore(); }
+    const Y = (x, o) => 786 + o + Math.sin(x * .008 + T * 3 + o) * 13, pool = (o, c0, c1) => { X.beginPath(); X.moveTo(-60, H + 80); for (let x = -60; x <= W + 60; x += 30) X.lineTo(x, Y(x, o)); X.lineTo(W + 60, H + 80); X.closePath(); const f = X.createLinearGradient(0, 760 + o, 0, H); f.addColorStop(0, c0); f.addColorStop(.12, c1); f.addColorStop(1, "#4fae1a"); X.fillStyle = f; X.fill(); }; pool(-26, "#6fcf3c", "#5fb82e");
+    line.forEach((i, k) => { const m = MOVES.hop(beat(s), k), x = 121 + k * 194, y = lerp(1010, 752, spring((t - .15 - k * .04) / .3)) + m.dy * 60; chip(i, x, y, 158, { turn: m.turn, mood: i === hero ? "sly" : k % 2 ? "flat" : "shock" }); hat(x, y, 158, .3, m.turn); }); pool(34, "#d2ffa8", "#8ee65a"); blobs(800, 640, t, 34, 1100, 9); X.restore(); flash(t, .25, "200,255,150");
+  }
+  const CUTS = [[0, asked], [S, comes], [AGAIN, also], [LAST, under]];
   return (T) => {
-    X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; let s = CUTS[0][1]; for (const [from, fn] of CUTS) if (T >= from) s = fn;
-    X.save(); s(T); X.restore(); WIPES.forEach((w) => wipe(T, w)); if (T > 32.9) dim(.25 * (T - 32.9) / .3);
+    X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = "source-over"; const scene = CUTS.findLast(([a]) => T >= a)?.[1] || asked; X.save(); scene(T); X.restore(); wipe(T, LAST, .22);
+    const out = clamp((T - GUNGE_FILM.length + .45) / .42); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); }
   };
 }

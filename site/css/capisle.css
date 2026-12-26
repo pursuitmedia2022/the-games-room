@@ -1,0 +1,77 @@
+/* CAPITALISM's board, The Island (Kevin 2026-12-27). Loaded after capglass.css. The board: lib/capisle.js; where everything goes: fit() in
+   games/table/capitalism.js, which sets --u (one pixel of the 1920 x 1080 design), --bw and --bh (the board's box), --foot and --left. */
+@font-face { font-family: "Island Sans"; src: url("/fonts/island-sans.woff2") format("woff2"); font-weight: 700; font-display: block; } /* Open Sans bold, a little narrow */
+.cap-wrap { --sea: #04101f; }
+.cap-under, .cap-camtop { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.cap-paint { position: absolute; max-width: none; display: block; }
+.cap-sp { cursor: pointer; }
+.cap-sp text { font-family: "Island Sans", "Open Sans", sans-serif; font-weight: 700; stroke: rgba(0,0,0,.55); stroke-width: 1.6px; }
+.cap-center, .cap-peek { left: var(--il); top: var(--it); right: auto; bottom: auto; width: var(--iw); height: var(--ih); box-sizing: border-box; }
+
+/* the sign on the hill; the two empty boxes mark its words, so the intro's flying sign lands exactly on them */
+.cap-center .cap-welcome { position: absolute; left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); display: block; }
+.cap-welcome img { width: 100%; height: 100%; display: block; }
+.cap-wrap .cap-welcome :is(.cap-script, .cap-pop) { position: absolute; margin: 0; transform: none; }
+.cap-wrap .cap-welcome .cap-script { left: 9.4%; width: 81.2%; top: 27.3%; height: 35.2%; } .cap-wrap .cap-welcome .cap-pop { left: 21.7%; width: 56.6%; top: 72%; height: 6%; }
+.cap-center:not(.busy) > .cap-caption { position: absolute; bottom: 2%; }
+.cap-center > .cap-caption { padding: .55em 1.3em; border-radius: 99px; border: 1px solid rgba(232,195,114,.55); background: rgba(6,8,14,.82); letter-spacing: .12em; }
+/* a deed, a card or the Banker over the town: the lights go down behind them */
+.cap-center:is(.busy, .roasting)::before, .cap-peek::before { content: ""; position: absolute; inset: -4% 4%; background: radial-gradient(ellipse closest-side, rgba(3,8,18,.95) 55%, rgba(3,8,18,.7) 78%, transparent); z-index: -1; animation: stFade .4s ease-out both; }
+.cap-center:is(.busy, .roasting) { isolation: isolate; }
+
+/* ---------- TVs, computers and sideways phones: the island fills the screen, everybody's card along the bottom ---------- */
+.cap-wrap.cap-isle { position: fixed; inset: 0; z-index: 0; display: block; padding: 0; background: var(--sea); overflow: hidden; }
+.cap-isle .cap-board { position: absolute; width: var(--bw); height: var(--bh); }
+.cap-isle .cap-board.cam-on { overflow: visible; border-radius: 0; }
+.cap-isle::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--top) * 1.6); background: linear-gradient(rgba(0,0,0,.72), transparent); pointer-events: none; }
+.cap-isle .cap-side { position: absolute; z-index: 2; left: calc(var(--left) + 36 * var(--u)); right: calc(36 * var(--u)); bottom: var(--foot); width: auto; height: calc(138 * var(--u)); display: grid; grid-template: 1fr 1fr / minmax(0, calc(var(--n, 8) * 300 * var(--u))) calc(330 * var(--u)); justify-content: center; column-gap: calc(16 * var(--u)); }
+.cap-isle .cap-side::before { content: ""; position: absolute; z-index: -1; left: calc(-60 * var(--u) - var(--left)); right: calc(-60 * var(--u)); top: calc(-70 * var(--u)); bottom: -200px; background: linear-gradient(transparent, rgba(2,8,18,.9) 42%); pointer-events: none; }
+.cap-isle .cap-side > .cap-lbl { display: none; }
+.cap-wrap.cap-isle .cap-worth { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: row; justify-content: flex-end; gap: calc(10 * var(--u)); padding: 0; overflow: visible; }
+.cap-isle .cap-seat { position: relative; flex: 1 1 0; max-width: calc(300 * var(--u)); display: block; padding: 0; cursor: pointer; border: 1px solid rgba(233,198,112,.53); border-radius: calc(16 * var(--u)); background: linear-gradient(125deg, #1d1c24, #08080c 50%, #121118); box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(0,0,0,.8); }
+.cap-isle .cap-seat.cap-on { flex-grow: 1.18; border: 2px solid #ffe09a; box-shadow: 0 0 calc(26 * var(--u)) rgba(255,207,106,.55); }
+.cap-isle .cap-seat.can { animation: none; }
+.cap-isle .cap-seat > .pchip.ty { position: absolute; left: calc(1 * var(--u)); top: calc(-26 * var(--u)); width: calc(82 * var(--u)); height: calc(104 * var(--u)); margin: 0; }
+.cap-isle .cap-seat.cap-on > .pchip.ty { top: calc(-32 * var(--u)); width: calc(90 * var(--u)); height: calc(114 * var(--u)); }
+.cap-isle .cap-seat .cap-pln { position: absolute; right: calc(14 * var(--u)); left: calc(74 * var(--u)); top: calc(12 * var(--u)); text-align: right; font: 700 max(calc(20 * var(--u)), 10px)/1.25 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; }
+.cap-isle .cap-seat .cap-plr { position: absolute; right: calc(14 * var(--u)); bottom: calc(33 * var(--u)); }
+.cap-isle .cap-seat .cap-plr > span { font: 400 max(calc(34 * var(--u)), 15px)/1 "Oranienbaum", serif; color: #ffdf97; }
+.cap-isle .cap-seat.cap-on .cap-plr > span { font-size: max(calc(40 * var(--u)), 17px); }
+.cap-isle .cap-seat .cap-plr > span.cap-up { color: #6fe3a1; }
+.cap-isle .cap-seat .cap-dots { position: absolute; right: calc(14 * var(--u)); left: calc(14 * var(--u)); bottom: calc(10 * var(--u)); display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: calc(4 * var(--u)); min-height: 0; overflow: hidden; }
+.cap-isle .cap-dots :is(.st, .big) { flex: 0 1 calc(16 * var(--u)); min-width: 0; width: calc(16 * var(--u)); height: calc(10 * var(--u)); border-radius: calc(3 * var(--u)); box-sizing: border-box; border-width: max(1px, calc(2 * var(--u))); }
+.cap-isle .cap-dots .tipn { order: -1; margin: 0 auto 0 0; font-size: max(calc(14 * var(--u)), 8px); line-height: calc(10 * var(--u)); letter-spacing: .04em; }
+.cap-isle .cap-seat.out { opacity: .5; } .cap-isle .cap-seat.out .cap-plr > span { color: #ff8d8d; }
+.cap-isle .cap-seat .cap-plus { right: calc(14 * var(--u)); top: calc(-34 * var(--u)); font-size: calc(38 * var(--u)); }
+
+/* sideways phones: smaller faces and a shorter button, so every name fits */
+.cap-small .cap-seat.cap-seat > .pchip.ty { width: calc(60 * var(--u)); height: calc(76 * var(--u)); top: calc(-20 * var(--u)); } .cap-small.cap-isle .cap-seat .cap-pln { left: calc(46 * var(--u)); right: calc(9 * var(--u)); }
+.cap-small.cap-isle .cap-seat .cap-plr { right: calc(9 * var(--u)); } .cap-small.cap-isle .cap-side { grid-template-columns: minmax(0, calc(var(--n, 8) * 300 * var(--u))) calc(270 * var(--u)); }
+
+/* on the right: whose turn it is, the dice and the news; when it's yours, the buttons */
+.cap-isle .cap-turn { grid-area: 1 / 2 / 2 / 3; min-height: 0; padding: 0; align-items: center; gap: calc(10 * var(--u)); }
+.cap-isle .cap-turn .cap-cap { font: 800 max(calc(20 * var(--u)), 10px)/1.2 "Open Sans", sans-serif; letter-spacing: .08em; color: #ffdf97; }
+.cap-isle .cap-dice { gap: calc(8 * var(--u)); } .cap-isle .cap-dice svg { width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
+.cap-isle .cap-note { grid-area: 2 / 2 / 3 / 3; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: 600 max(calc(17 * var(--u)), 10px)/1.3 "Open Sans", sans-serif; color: #f4ecdc; overflow: hidden; align-self: start; }
+.cap-isle .cap-side > .cap-acts { grid-area: 1 / 2 / 3 / 3; display: none; grid-template-columns: minmax(0, 1fr); min-height: 0; margin: 0; }
+.cap-isle.cap-choosing .cap-side > .cap-acts { display: grid; align-items: center; }
+.cap-isle.cap-choosing .cap-side > :is(.cap-turn, .cap-note) { visibility: hidden; }
+.cap-isle .cap-side > .cap-acts .tg-actions { flex-flow: column nowrap; justify-content: center; gap: calc(8 * var(--u)); max-height: none; overflow: visible; padding: 0; height: calc(138 * var(--u)); }
+.cap-isle .cap-side > .cap-acts .tg-btn.tg-btn { flex: 0 1 calc(62 * var(--u)); width: 100%; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0 calc(18 * var(--u)) !important; border-radius: 99px; border: 2px solid #e8c372 !important; background: rgba(12,12,16,.92) !important; color: #fff8ea !important; text-shadow: none; font: 800 max(calc(18 * var(--u)), 10.5px)/1.1 "Open Sans", sans-serif; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+.cap-isle .cap-side > .cap-acts .tg-btn.tg-btn:first-child { border-color: #ffe3a0 !important; background: linear-gradient(#f9dc8e, #d49a35 70%, #b87c22) !important; color: #1c1204 !important; box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.5); }
+.cap-isle .cap-side > .cap-acts .tg-btn.cap-rollbtn.cap-rollbtn { flex-basis: calc(102 * var(--u)); padding: 0 calc(28 * var(--u)) !important; display: flex; justify-content: space-between; align-items: center; }
+.cap-isle .cap-rolll > span { font: inherit; font-size: max(calc(27 * var(--u)), 13px); letter-spacing: .08em; text-transform: uppercase; } .cap-isle .cap-rollx { display: none; }
+.cap-rollx { font-style: normal; }
+.cap-isle .cap-rolld { gap: calc(9 * var(--u)); } .cap-isle .cap-rolld svg { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+
+.cap-isle .cap-logo { height: auto; } .cap-isle .cap-logo b { font-size: calc(var(--bh) * .062); }
+.cap-isle .cap-center.has-logo .cap-cardbox { height: calc(var(--bh) * .37); } .cap-isle .cap-cardbox { height: calc(var(--bh) * .42); }
+.cap-isle .cap-caption { font-size: max(calc(20 * var(--u)), 10px); }
+.cap-isle .cap-center .bk-roast { left: 16%; right: 16%; }
+.cap-isle .cap-peekrow { height: 98%; gap: 3%; } .cap-isle .cap-peekrow .cap-logo { width: 30%; } .cap-isle .cap-peekrow .cap-peekcard { height: 100%; }
+.cap-isle .cap-peek.dim { background: none; box-shadow: none; }
+
+/* ---------- upright screens ---------- */
+.cap-stack .cap-side > .cap-acts .tg-btn.cap-rollbtn { border-color: #ffe3a0 !important; background: linear-gradient(#f9dc8e, #d49a35 70%, #b87c22) !important; color: #1c1204 !important; text-shadow: none; }
+.cap-stack .cap-board { height: var(--bh); width: var(--bw); aspect-ratio: auto; }
+.cap-stack .cap-center .cap-welcome { left: 0; width: 100%; }

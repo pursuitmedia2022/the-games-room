@@ -44,7 +44,7 @@ export default async function play(root, game) {
   lookFelt("balloon");
   if (film) {
     filmShown = true;
-    if (party.room) phoneWait("Eyes on the TV. Barry is selling cheap balloon rides!");
+    if (party.room) phoneWait("Eyes on the TV. The balloon is sinking!");
     await playFilm(TOUR_FILM, gamePlayers());
     if (!life.alive) return;
   }

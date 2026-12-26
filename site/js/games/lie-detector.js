@@ -30,7 +30,7 @@ export default async function play(root, game) {
   const loading = labReady(), ui = shell(root, game);
   const film = !filmShown;
   if (film) warm(GUNGE_FILM);
-  // When the music video is about to play, the start screen has the background tune and leaves the song to the video.
+  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film.
   themeSong(film ? "liedetector" : "gungesong", "liedetector");
   const subject = await intro(ui.body, game, {
     subjects: true,

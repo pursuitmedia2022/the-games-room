@@ -119,14 +119,14 @@ async function music(full) {
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
-  await lobby("48.2", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("38.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
-  if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 25_000, "film: over too soon"); } else await p.locator(".film-skip").click();
+  await lobby("48.2", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("14.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 10_000, "film: over too soon"); } else await p.locator(".film-skip").click();
   await is("48.2 loop", "the game"); await p.locator(".tl-in.ask").waitFor({ timeout: 20000 }); await is("48.2 loop", "the first question");
-  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7|38\.0/.test(await on()), "music: leaving should stop the tune");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7|14\.0/.test(await on()), "music: leaving should stop the tune");
   if (!full) { await p.evaluate(() => { location.hash = "#/timeline"; }); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(2500); await lobby("53.7", "the start screen the second time"); await p.locator(".lobby-start").click(); await p.locator(".tl-in").first().waitFor({ timeout: 15_000 }); check(await p.locator(".film").count() === 0, "film: played a second time"); }
   await b.close(); console.log(full ? "film watched to the end" : "music checked");
 }
