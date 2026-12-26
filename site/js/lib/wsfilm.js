@@ -4,7 +4,7 @@
 // TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/wordsmith/film.mjs).
 import { castOf } from "./film.js";
 import { camera, VIEWS } from "./wsview.js";
-import { VAL, BONUS, N } from "./wordsmith.js";
+import { VAL, N, skinOf } from "./wordsmith.js";
 
 export const W = 1600, H = 900, PICS = {};
 const DIR = "/brand/wordsmith/film/", FILES = ["stage", "dance", "table", "rack", "bag", "tumble", "tile-cream", "tile-blue", "tile-olive", "tile-red", "tile-gold"];
@@ -25,7 +25,6 @@ export const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9
 export const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 export const B = 60 / 125.5, beat = (n) => n * B - .01; // the song: 125.5 beats a minute
 const LIGHTS = ["255,212,94", "255,90,122", "90,208,255", "168,224,90"], PARTY = ["#ffd45e", "#ff5a7a", "#5ad0ff", "#a8e05a", "#ffffff"];
-export const skinOf = (l) => { const v = VAL[l] || 1; return v < 2 ? "cream" : v < 4 ? "blue" : v < 6 ? "olive" : "red"; };
 export const SHELF = 2.75;
 const INK = { cream: "#3b2430", blue: "#fff", olive: "#fff", red: "#fff", gold: "#5a3200" };
 

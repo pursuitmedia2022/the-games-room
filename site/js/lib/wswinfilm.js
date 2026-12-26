@@ -4,15 +4,9 @@
 // TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/wordsmith/film.mjs, "win"). That copy says WINNER in place of a name.
 import { castOf } from "./film.js";
 import { SPELL_FILM, PICS, SHELF, W, H, kit, clamp, lerp, easeOut, easeIn, ease, spring, noise, B, beat } from "./wsfilm.js";
-import { VAL } from "./wordsmith.js";
+import { VAL, spelling } from "./wordsmith.js";
 
 const LEN = 18.4, { sin, cos, abs, PI, floor, min, max } = Math;
-/** The letters of the winners' names, ready for tiles: capitals without accents. A very long name is cut to the first name, and a crowd of winners to their first letters. */
-export function spelling(names) {
-  const clean = (n) => String(n).normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/ +/g, " "), short = (n, most) => (n.length > most ? n.split(" ")[0].slice(0, most) : n);
-  let l = names.map(clean).filter(Boolean); if (!l.length) return "WINNER"; if (l.length === 1 && l[0] === "YOU") return "YOU WIN";
-  l = l.map((n) => short(n, 14)); const all = l.join("&"); return l.length > 1 && [...all].length > 18 ? l.map((n) => [...n][0]).join("&") : all;
-}
 /** best = everybody with the top score. */
 export const nameFilm = (best) => ({ label: "The winner's film", song: "spellwin", length: LEN, video: "/brand/wordsmith/film/win.mp4", busy: 13.4, load: SPELL_FILM.load,
   make: async (ctx, players) => named(ctx, await castOf([...best, ...players.filter((p) => !best.includes(p))]), best.map((p) => p.name)) });

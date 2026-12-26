@@ -275,5 +275,5 @@ export default async function play(root, game) {
     if (party) phoneWait("Eyes on the TV! Somebody's name is going up in gold.");
     await playFilm(nameFilm(champs), humans); if (!life.alive) return;
   }
-  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game), end: { winners: champs } });
 }
