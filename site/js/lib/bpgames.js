@@ -245,7 +245,7 @@ export function runChallenge(id, host, { seed = 1, data = {} } = {}) {
           show.querySelector(".you").textContent = ICON[k]; show.querySelector(".ref").textContent = ICON[r];
           show.dataset.res = res === 3 ? "win" : res ? "draw" : "lose";
           i++;
-          tally.textContent = i < 3 ? `Throw ${i + 1} of 3 · ${pts} points` : `${pts} points`;
+          tally.textContent = i < 3 ? `Throw ${i + 1} of 3 · ${pts} ${pts === 1 ? "point" : "points"}` : `${pts} ${pts === 1 ? "point" : "points"}`;
           if (i >= 3) done(100 - pts * 10 + Math.min(0.9, (performance.now() - t0) / 1e5));
         };
         acts.replaceChildren(...KIND.map((k) => btn(`${ICON[k]} ${k[0].toUpperCase() + k.slice(1)}`, () => go(k))));

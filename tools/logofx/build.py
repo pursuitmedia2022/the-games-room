@@ -57,7 +57,8 @@ SPEC = {
     "never-have-i-ever": {"fx": "glow", "layers": [{"box": [430, 165, 612, 312], "pred": "yellow", "anim": "wave-hand", "o": "45% 95%"}]},
     # letters cut out of newspapers, each its own picture (Kevin 2026-12-26): drawn by tools/most-likely-to/logo/cut.mjs
     "most-likely-to": {"fx": "parts", "parts": "tools/most-likely-to/logo/parts.json", "css": "/css/logo-disgrace.css"},
-    "truth-or-sip": {"fx": "glow", "layers": [{"box": [468, 262, 552, 384], "pred": "pink", "anim": "sip", "o": "50% 90%"}, {"box": [124, 304, 228, 372], "pred": "amber", "anim": "flicker", "i": 2}]},
+    # Halo and Horns, cut by tools/confession/logo.py (Kevin 2026-12-26): the halo slips now and then and the tail swishes
+    "truth-or-sip": {"made": {"w": 804, "h": 672, "fx": "shine", "layers": [{"src": "truth-or-sip-tail.webp", "anim": "swish", "i": 0, "o": "0% 80%", "behind": True, "x": 82.09, "y": 70.685, "w": 16.667, "h": 17.113}, {"src": "truth-or-sip-halo.webp", "anim": "halo", "i": 0, "o": "50% 50%", "behind": False, "x": 35.448, "y": 2.679, "w": 28.358, "h": 8.631}], "base": "truth-or-sip-base.webp"}},
     "last-orders": {"fx": "glow", "layers": [{"box": [248, 54, 432, 228], "pred": "yellow", "anim": "ring", "o": "50% 8%"}]},
 }
 
@@ -71,6 +72,7 @@ def build():
     os.makedirs(OUT, exist_ok=True)
     data = {}
     for gid, spec in SPEC.items():
+        if spec.get("made"): data[gid] = spec["made"]; continue  # cut by its own script
         if spec.get("parts"):  # drawn in pieces already
             M = json.load(open(os.path.join(ROOT, spec["parts"])))
             data[gid] = {"w": M["w"], "h": M["h"], "fx": spec["fx"], "css": spec["css"], "layers": [], "parts": [{"src": f"{gid}-{p['n']}.webp", "anim": f"bs-{p['n']}", "o": f"{pct(p['ox'] - p['x'], p['w'])}% {pct(p['oy'] - p['y'], p['h'])}%", "x": pct(p["x"], M["w"]), "y": pct(p["y"], M["h"]), "w": pct(p["w"], M["w"]), "h": pct(p["h"], M["h"])} for p in M["parts"]]}
