@@ -9,6 +9,8 @@ const ANSWER = new Map(["general", "history", "music", "screen"].flatMap((s) => 
 const browser = await chromium.launch(), K = 4;
 /** The intro film plays before the first game after the app opens: is it on, and does Skip end it. */
 const film = async (p, name) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Last Orders intro film", `${name}: the wrong film`); await shot(p, `${name}-film`, 900); await f.locator(".film-skip").click(); await p.locator("#bf").waitFor(); };
+/** The winner's film plays before the final scores: note that it came, and skip it. */
+const won = async (p, name) => { const f = p.locator('.film[aria-label="The winner\'s film"]:not(.out)'); if (!await f.count()) return false; await shot(p, `${name}-winfilm`, 900); await f.locator(".film-skip").click(); await p.locator(".result").waitFor({ timeout: 10_000 }); return true; };
 const fast = (ctx, k = K) => ctx.addInitScript((k) => {
   localStorage.setItem("gamesroom:adult", "1");
   const now = performance.now.bind(performance), t0 = now(), st = window.setTimeout, si = window.setInterval;
@@ -34,7 +36,7 @@ async function solo() {
   await p.goto(`${base}/?nowelcome#/last-orders`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); await shot(p, "solo-start", 600);
   let last = "", asked = 0, wrong = 0, wet = 0; const end = Date.now() + 160_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; s.bad.forEach((b) => check(false, `solo: ${b}`)); wet = Math.max(wet, s.wet);
+    if (await won(p, "solo")) break; const s = await state(p); if (s.over) break; s.bad.forEach((b) => check(false, `solo: ${b}`)); wet = Math.max(wet, s.wet);
     if (s.live && s.q !== last) {
       last = s.q; asked++; const a = ANSWER.get(s.q); check(a, `unknown question: ${s.q}`); if (asked === 2) await shot(p, "solo-question", 300);
       const opts = await p.locator(".bf-answer .label").allTextContents(), miss = asked % 4 === 0 || (asked > 8 && asked < 12), pick = miss ? opts.findIndex((o) => o !== a) : opts.indexOf(a); if (miss) wrong++;
@@ -56,9 +58,9 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/last-orders`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${N}`);
-  let asked = 0, last = "", wet = 0, sipped = 0; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 280_000; await shot(tv, T + "start", 500);
+  let asked = 0, last = "", wet = 0, sipped = 0, film2 = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 280_000; await shot(tv, T + "start", 500);
   while (Date.now() < end) {
-    const s = await state(tv); if (s.over) break; s.bad.forEach((b) => check(false, `TV of ${N}: ${b}`)); wet = Math.max(wet, s.wet); sipped = Math.max(sipped, ...s.low.map(Number));
+    if (await won(tv, `tv${N}`)) { film2 = true; break; } const s = await state(tv); if (s.over) break; s.bad.forEach((b) => check(false, `TV of ${N}: ${b}`)); wet = Math.max(wet, s.wet); sipped = Math.max(sipped, ...s.low.map(Number));
     if (s.q && s.q !== last) { last = s.q; asked++; if (asked === 1) await shot(tv, T + "first", 200); if (asked === 9) await shot(tv, T + "question", 200); if (asked === 18) await shot(tv, T + "late", 200); }
     if (s.done && asked === 4) await shot(tv, T + "reveal", 330); if (s.done && asked === 13) await shot(tv, T + "reveal2", 330); if (s.why && asked === 6) await shot(tv, T + "facts", 200); if (/^Round 3/.test(s.kick)) await shot(tv, T + "round", 400); if (/^Last orders/.test(s.kick)) await shot(tv, T + "final", 450);
     if (s.next && !/^Last/.test(s.kick)) await tv.locator(".bf-next").click({ timeout: 800 }).catch(() => {});
@@ -71,7 +73,7 @@ async function group() {
     }));
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(asked === 20, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
+  check((await state(tv)).over, "party did not finish"); check(film2, "no winner's film"); check(asked === 20, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(!done.includes(-1), "a phone has no final score"); await shot(phones[0], "phone-result", 300);
   check(done[N - 1] === 0, `the player who never answered scored ${done[N - 1]}`); check(done[0] === Math.max(...done) && done[0] >= 300, `the player who was always right did not win: ${done}`); check(wet > 0, "nobody went under"); check(sipped > 30, "no tankard went down"); for (const k of ["right", "sip", "slow", "wait"]) if (N > 2 || k !== "sip") check(saw.has(k), `no phone showed "${k}"`);
   console.log(`party of ${N} (${code}): ${asked} questions, scores ${done.join(", ")}; pages ${[...saw]}`);
