@@ -1,47 +1,45 @@
-// The two films of Sum of the Gods (Kevin 2026-12-26: "coming up into the clouds, mount olympus, clouds parting etc", "grand buildings, etc", and for the winner "showered in god
-// gifts in olympus"). BORED_FILM, before the first game: from a tiny village up past waterfalls and through the clouds to the grandest place there is, where everybody is bored stiff. Somebody
-// says "sums", so Zeus zaps up some mortals: the players, who turn into the gods. giftsFilm(winner), for the winner: a present from every god, and the worst one is from Zeus.
-// lib/film.js plays them; the voices, the effects and the song are one soundtrack each (tools/sounds/godsfilm.py), the pictures come from tools/gods-maths/filmpack.py.
+// The two films of Sum of the Gods. BORED_FILM, before the first game, is short and has no words (Kevin 2026-12-26: "I think the intros all got a bit hectic", "just have the gates of olympus opening....
+// zeus on his throne... you dare to challenge me", "No talking.... lets just do some facial expressions", "zeus could be shocked some mortals are there"): the gates open, Zeus is asleep, he wakes up
+// and gets the shock of his life, the players stand there, he dares them, and the chorus of the theme song sings the name. giftsFilm(winner), for the winner ("showered in god gifts in olympus"):
+// a present from every god, and the worst one is from Zeus.
+// lib/film.js plays them; the effects and the song are one soundtrack each (tools/sounds/godsfilm.py), the pictures come from tools/gods-maths/filmpack.py.
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/gods-maths/film.mjs).
 import { castOf } from "./film.js";
 import { godOf } from "./gods.js";
 
 const W = 1600, H = 900, FACE = "Caesar Dressing", G = "/brand/gods/", F = G + "film/", PICS = {}; let loading = null;
-/** When things happen. S: the song starts. UP: we take off. HALL: it stops dead, in the throne hall. END: it comes back for its last line. */
-export const S = 4.2, UP = 4.9, HALL = 26.3, ZAP = 47.2, END = 56.2, LEN = 65.2;
+/** The intro. DOZE: Zeus, asleep. SHOCK: he isn't any more, and the chorus starts. FOLK: what he saw. DARE: he thinks about it. NAME: the logo. */
+export const DOZE = 2.5, SHOCK = 4.4, FOLK = 5.85, DARE = 7.15, NAME = 8.95, LEN = 11.6;
 const GODS = ["zeus", "ares", "poseidon", "dionysus", "athena", "hades", "hermes", "aphrodite", "hera", "hercules"], GIFTS = "lyre tuna sandals shield grapes chest owl vase laurel roses sheep abacus".split(" ");
-const FILES = [...[...GODS, "cap", "shaft", "foot"].map((n) => [n, G]), ...["village", "olympus", "hall", "cloud0", "cloud1", "cloud2", "cloud3", ...GIFTS].map((n) => [n, F]), ["sum-of-the-gods", "/brand/games/"]];
+const FILES = [...[...GODS, "cap", "shaft", "foot"].map((n) => [n, G]), ...["doors", "olympus", "hall", "cloud0", "cloud1", "cloud2", "cloud3", ...GIFTS].map((n) => [n, F]), ...Array.from({ length: 24 }, (_, i) => [`z${i}`, F]), ["sum-of-the-gods", "/brand/games/"]];
 const pic = ([n, dir]) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = `${dir}${n}.webp`; });
-// The flight up to Olympus is a real film (tools/gods-maths/flight.py), drawn like any other picture. [from, to, where that is in the file]: the long way up, and again in a hurry.
-const FLIGHT = [[UP, HALL, 0], [49, 51, HALL - UP]]; let flight = null;
-/** Fetched in one piece, because jumping about in a video that is still arriving doesn't work everywhere. */
-const loadFlight = async () => {
-  flight = Object.assign(document.createElement("video"), { muted: true, playsInline: true, preload: "auto" });
-  const ready = new Promise((done) => { flight.onloadeddata = flight.onerror = done; });
-  const get = fetch(F + "flight.mp4").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) flight.src = URL.createObjectURL(b); return b && ready; }).catch(() => null);
+// The gates are a real film (doors.mp4, from filmpack.py), drawn like any other picture.
+let doors = null;
+/** Fetched in one piece, because a video that is still arriving can stop in the middle. */
+const loadDoors = async () => {
+  doors = Object.assign(document.createElement("video"), { muted: true, playsInline: true, preload: "auto" });
+  const ready = new Promise((done) => { doors.onloadeddata = doors.onerror = done; });
+  const get = fetch(F + "doors.mp4").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) doors.src = URL.createObjectURL(b); return b && ready; }).catch(() => null);
   await Promise.race([get, new Promise((done) => setTimeout(done, 4000))]);
 };
-/** Keeps the flight in step with the film: waiting at the start of its next part, or running, and a touch faster or slower when it drifts. */
+/** Keeps the gates in step with the film. */
 function keepUp(T) {
-  if (!flight?.duration || flight.dataset.still) return;
-  const part = FLIGHT.find(([a, b]) => T >= a && T < b), next = part || FLIGHT.find(([a]) => a > T);
-  if (!part) { if (!flight.paused) flight.pause(); if (next && !flight.seeking && abs(flight.currentTime - next[2]) > 0.05) flight.currentTime = next[2]; return; }
-  const want = T - part[0] + part[2], late = want - flight.currentTime;
-  if (abs(late) > 1.2 && !flight.seeking) flight.currentTime = want;
-  flight.playbackRate = abs(late) < 0.07 ? 1 : late > 0 ? 1.2 : 0.85;
-  if (flight.paused) flight.play().catch(() => {});
+  if (!doors?.duration || doors.dataset.still) return;
+  if (T >= DOZE) { if (!doors.paused) doors.pause(); return; }
+  if (abs(T - doors.currentTime) > 0.4 && !doors.seeking) doors.currentTime = T;
+  if (doors.paused && T > 0) doors.play().catch(() => {});
 }
-/** For filming the film (tools/gods-maths/film.mjs): puts the flight exactly at T and leaves it there. */
-export async function flightAt(T) {
-  const part = FLIGHT.find(([a, b]) => T >= a && T < b); flight.dataset.still = "1"; if (!part) return;
-  const want = T - part[0] + part[2] + 0.01; if (abs(flight.currentTime - want) > 0.005) await new Promise((done) => { flight.onseeked = () => requestAnimationFrame(() => requestAnimationFrame(done)); flight.currentTime = want; }); // two more goes, so that the new picture is really there
+/** For filming the film (tools/gods-maths/film.mjs): puts the gates exactly at T and leaves them there. */
+export async function doorsAt(T) {
+  doors.dataset.still = "1"; if (T >= DOZE) return;
+  if (abs(doors.currentTime - T - 0.01) > 0.005) await new Promise((done) => { doors.onseeked = () => requestAnimationFrame(() => requestAnimationFrame(done)); doors.currentTime = T + 0.01; }); // two more goes, so that the new picture is really there
 }
 /** Fetch everything both films need, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`60px "${FACE}"`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const BORED_FILM = { label: "The Sum of the Gods intro film", song: "boredgods", length: LEN, video: F + "intro.mp4", busy: S + 10, load, stop: () => flight?.pause(),
-  make: async (ctx, players) => { if (!flight) await loadFlight(); const draw = intro(ctx, await castOf(players)); return (T) => { keepUp(T); draw(T); }; } };
+export const BORED_FILM = { label: "The Sum of the Gods intro film", song: "boredgods", length: LEN, video: F + "intro.mp4", busy: FOLK + 0.6, load, stop: () => doors?.pause(),
+  make: async (ctx, players) => { if (!doors) await loadDoors(); else if (!doors.dataset.still) doors.currentTime = 0; const draw = intro(ctx, await castOf(players)); return (T) => { keepUp(T); draw(T); }; } };
 /** The winner's film. No winner = the slow TVs' copy, which says no name because it is the same whoever wins. */
 export const giftsFilm = (winner, players = []) => ({ label: "The winner's film", song: "godgifts", length: WIN, video: F + "win.mp4", busy: 16, load,
   make: async (ctx) => gifts(ctx, await castOf(winner ? [winner, ...players.filter((p) => p !== winner)] : []), winner?.name || "") });
@@ -90,70 +88,42 @@ function kit(X, stars) {
   }
   /** A marble column with its top at y, going down out of the picture. */
   const column = (x, y, w, foot = H + 60) => { const h = w * 304 / 137, c = w * 78 / 137; X.drawImage(PICS.cap, x - w / 2, y, w, c); for (let v = y + c - 1; v < foot; v += h - 1) X.drawImage(PICS.shaft, x - w / 2, v, w, h); };
-  const bolt = (x0, y0, x1, y1, T, w = 14) => { X.lineJoin = "round"; for (const [c, k] of [["rgba(120,170,255,.45)", 3.4], ["#9fd0ff", 1.7], ["#fff", 0.8]]) { X.strokeStyle = c; X.lineWidth = w * k; X.beginPath(); X.moveTo(x0, y0); for (let i = 1; i < 9; i++) { const u = i / 9, j = (noise(i * 9 + Math.floor(T * 24)) - 0.5) * 130; X.lineTo(lerp(x0, x1, u) + j, lerp(y0, y1, u) + j * 0.3); } X.lineTo(x1, y1); X.stroke(); } };
   /** A puff of gold where somebody has just changed, t seconds ago. */
   const poof = (x, y, r, t) => { if (t < 0 || t > 0.8) return; glow(x, y, r * (0.8 + t), "255,240,180", 0.95 * (1 - t / 0.8)); for (let i = 0; i < 14; i++) { const b = i / 14 * 2 * PI + noise(i), v = r * (0.4 + easeOut(t / 0.7) * (0.8 + noise(i * 3))); X.globalAlpha = 1 - t / 0.8; at(x + cos(b) * v, y + sin(b) * v, () => { X.fillStyle = i % 3 ? "#ffd75a" : "#fff"; X.beginPath(); for (let j = 0; j < 8; j++) { const c = j * PI / 4, q = (j % 2 ? 5 : 17) * (1 - t * 0.6); X.lineTo(cos(c) * q, sin(c) * q); } X.fill(); }, { turn: t * 5 + i }); X.globalAlpha = 1; } };
   const coins = (T, n, seed = 0, a = 1) => { for (let i = 0; i < n; i++) { const v = 420 + noise(i + seed) * 420, y = (noise(i * 3 + seed) * 1100 + T * v) % 1080 - 90, x = noise(i * 7 + seed) * 1660 - 30; X.globalAlpha = a; at(x, y, () => { X.fillStyle = "#b87a12"; X.beginPath(); X.ellipse(0, 3, 17, 17, 0, 0, 7); X.fill(); X.fillStyle = i % 4 ? "#ffd04a" : "#fff0b0"; X.beginPath(); X.ellipse(0, 0, 16, 16, 0, 0, 7); X.fill(); X.fillStyle = "#e9a823"; X.beginPath(); X.ellipse(0, 0, 9, 9, 0, 0, 7); X.fill(); }, { turn: 0.4, sx: abs(cos(T * 6 + i)) * 0.9 + 0.1 }); X.globalAlpha = 1; } };
   /** The start and end of every film: the picture is cleared, and the last half second fades to felt green. */
   const reel = (scenes, length) => (T) => { const q = X.canvas.width / W, [from, fn] = scenes.findLast(([a]) => T >= a) || scenes[0]; X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.fillStyle = "#fbeed6"; X.fillRect(0, 0, W, H); X.save(); fn(T, T - from); X.restore(); const out = clamp((T - length + 0.5) / 0.45); if (out) { X.fillStyle = `rgba(16,66,48,${out})`; X.fillRect(0, 0, W, H); } };
-  return { at, camera, shake, shadow, chip, god, me, put, scene, glow, rays, tint, cloud, curtains, rush, fits, say, column, bolt, poof, coins, reel };
+  return { at, camera, shake, shadow, chip, god, me, put, scene, glow, rays, tint, cloud, curtains, rush, fits, say, column, poof, coins, reel };
 }
 /** Up and down in time with the song, 0 to 1. */
 const beat = (s, lag = 0) => abs(sin((s - lag) * PI / 0.96));
 /** Zeus on his throne, in the painting's own places. */
 const SEAT = [800, 352, 196];
 
-/* ---------- before the game: the gods are bored ---------- */
+/* ---------- before the game: Zeus gets a shock ---------- */
 export function intro(X, stars) {
-  const { camera, shake, shadow, chip, god, me, put, scene, glow, rays, tint, say, column, bolt, poof, reel } = kit(X, stars);
-  const PLACE = [[590, 740, 168], [830, 760, 176], [1070, 735, 166], [400, 690, 138], [705, 640, 122], [955, 632, 120], [1255, 690, 138], [1430, 770, 166]];
-  /** The flight. If this screen can't play it yet: the painting of where it would be. */
-  const sky = (T) => { if (flight?.readyState > 1) X.drawImage(flight, 0, 0, W, H); else if (T > 16 && T < 40) scene("olympus"); else square(); };
-  const square = () => X.drawImage(PICS.village, 0, 0, W, H);
-  /** The players in the square. off: 0 on the ground, then how far the camera has left them behind. */
-  const folk = (T, off = 0) => { X.save(); X.translate(800, 380); X.scale(1 + off * 0.5, 1 + off * 0.5); X.translate(-800, -380 + off * 520); PLACE.forEach(([x, y, d], i) => { shadow(x, y + d * 0.5, d * 0.46); chip(i, x + sin(T * 1.1 + i * 2) * 16, y - abs(sin(T * 4 + i * 1.7)) * 16, d, { turn: sin(T * 2 + i) * 0.06 }); }); X.restore(); };
-  function village(T) { square(); folk(T); }
-  function fly(T, t) { // up over the roofs, past the waterfalls, under the aqueduct, and at S + 11.85 the clouds open: "Oh! We are the Sum of the Gods!"
-    sky(T); if (t < 3.4) folk(T, easeIn(t / 3.4) * 1.9 + ease(t / 2) * 0.12); }
-
-  /* the throne hall. who is talking when: [from, to, who, words, x, y, how big] */
-  const TALK = [[29.0, 30.7, "zeus", "I’m bored.", 1190, 205, 104], [31.2, 32.6, "poseidon", "Flood something!", 372, 300, 78], [32.85, 34.3, "zeus", "Did that Tuesday.", 1190, 205, 82], [34.5, 35.9, "hercules", "Wrestle a lion?", 425, 392, 74],
-    [36.1, 37.25, "zeus", "You’re wearing it.", 1190, 205, 82], [37.4, 38.4, "hercules", "Oh.", 560, 400, 84], [38.6, 41.1, "aphrodite", "Turn someone\ninto a swan?", 1225, 320, 82], [41.4, 42.5, "zeus", "Wednesday.", 1190, 205, 104],
-    [42.7, 43.2, "athena", "Ahem.", 1000, 170, 80], [43.25, 44.0, "athena", "…Sums?", 890, 200, 120], [45.0, 46.9, "zeus", "I LOVE SUMS!", 1270, 205, 92]];
-  const talking = (T, who) => (TALK.some(([a, b, w]) => w === who && T >= a && T < b - 0.25) ? 1 : 0);
-  const zeus = (T, { mad = 0, d = SEAT[2], y = SEAT[1] } = {}) => { const b = talking(T, "zeus"); god("zeus", SEAT[0] + (mad ? sin(T * 40) * 4 : 0), y - abs(sin(T * 13)) * 12 * b, d * (1 + b * 0.05), { turn: mad ? sin(T * 9) * 0.05 : 0.13 + sin(T * 0.9) * 0.03 }); };
-  const words = (T) => { const w = TALK.find(([a, b]) => T >= a && T < b); if (w) say(w[3], w[4], w[5], w[6], T, w[0], w[1], { fill: w[2] === "zeus" ? "#ffe08a" : "#fff6dc", turn: w[2] === "zeus" ? 0.02 : -0.03 }); };
-  /** The bored ones, lying about in front of the throne: who, x, y, how wide, which way they slump. */
-  const IDLE = [["poseidon", 235, 610, 176, -0.12], ["athena", 1370, 610, 172, 0.1], ["hercules", 540, 725, 190, 0.1], ["aphrodite", 1065, 730, 180, -0.1]];
-  /** wake: 0 slumped, 1 sitting up straight. jolt: jumping out of their skins. */
-  const court = (T, { from = 0, wake = 0, jolt = 0 } = {}) => IDLE.forEach(([n, x, y, d, slump], i) => { const u = spring((T - from - i * 0.12) / 0.4); if (T < from + i * 0.12) return; const b = talking(T, n), sad = n === "hercules" ? ease((T - 36.4) / 0.5) * (1 - wake) : 0, hop = b * abs(sin(T * 12)) * 16 + jolt * (60 + abs(sin(T * 9 + i * 2)) * 50);
-    shadow(x, y + d * 0.56, d * 0.5 * u * (1 - jolt * 0.3), 0.3); god(n, x + jolt * sin(T * 47 + i) * 7, y - hop + sad * 12, d * u * (1 + b * 0.07), { turn: slump * (1 - Math.max(b, wake)) * (1 + sad) + sin(T * 1.1 + i * 2) * 0.04 + b * sin(T * 11) * 0.05 + jolt * sin(T * 31 + i) * 0.09 }); });
-  function bored(T) { // 26.3 to 44: the grandest place there is, and nothing to do
-    const t = T - HALL, sum = T > 42.6; if (sum) camera(1290, 560, lerp(1, 1.75, ease((T - 42.6) / 0.5))); else camera(800, 420, lerp(1.7, 1.02, ease((t - 1.4) / 1.6)));
-    scene("hall"); zeus(T, { y: SEAT[1] + clamp(t / 1.2) * 10 }); court(T, { from: HALL - 1 }); words(T);
-  }
-  function silence(T) { // 44 to 45: everybody turns and looks
-    const t = T - 44; camera(800, 380, 2.0 + t * 0.12); scene("hall"); zeus(T); court(T, { wake: 1 }); tint("rgba(20,30,90,.18)"); }
-  function love(T) { // 45 to 47.2
-    const t = T - 45; shake(t, 26); shake(t - 0.9, 18); camera(800, 420, 1.12); scene("hall"); tint("rgba(20,30,110,.42)"); rays(800, 350, T, 0.2, 16, "170,205,255"); for (const [a, x] of [[0, 260], [0.35, 1340], [0.9, 520], [1.3, 1120]]) if (t > a && t < a + 0.28) { bolt(x, -20, x + 40, 760, T); tint("rgba(220,235,255,.28)"); }
-    zeus(T, { mad: 1, d: lerp(196, 330, spring(t / 0.3)) }); court(T, { wake: 1, jolt: easeOut(t / 0.15) }); words(T); }
-  function zap(T) { // 47.2: down in the village again, where nobody is expecting this
-    const t = T - ZAP, hit = t - 1.15; square(); tint(`rgba(20,30,90,${0.12 + clamp(t) * 0.25})`); shake(hit, 30); const gone = hit > 0.25;
-    if (!gone) PLACE.forEach(([x, y, d], i) => { shadow(x, y + d * 0.5, d * 0.46); chip(i, x, y - (t > 0.75 ? sin(T * 50 + i) * 3 : abs(sin(T * 4 + i * 1.7)) * 14), d, { turn: sin(T * 2 + i) * 0.05 }); });
-    if (hit > 0 && hit < 0.4) { PLACE.forEach(([x, y], i) => i < 8 && bolt(x + 60, -40, x, y, T + i, 9)); tint(`rgba(235,244,255,${0.75 * (1 - hit / 0.4)})`); } if (gone) PLACE.forEach(([x, y, d], i) => { glow(x, y + d * 0.4, d * 0.7, "120,160,255", 0.5 * (1 - clamp((hit - 0.25) / 0.6))); }); say("Bring me mortals!", 800, 150, 116, T, ZAP + 0.05, ZAP + 1.15, { fill: "#ffe08a" }); }
-  function flung(T) { // 49 to 51: all the way up again, much faster
-    const t = T - 49; sky(T); PLACE.forEach((_, i) => { const x = 800 + (i - 3.5) * 175 + sin(T * 7 + i) * 24, y = 520 + sin(i * 2.4) * 150 + lerp(500, -20, easeOut(t / 0.5)) - easeIn((t - 1.5) / 0.5) * 900; X.fillStyle = "rgba(255,240,180,.35)"; X.beginPath(); X.moveTo(x - 40, y); X.lineTo(x + 40, y); X.lineTo(x + 12, y + 420); X.lineTo(x - 12, y + 420); X.fill(); chip(i, x, y, 150, { turn: T * (i % 2 ? 7 : -6) + i }); }); say("AAAAAAAAH!", 800, 140, 150, T, 49.15, 50.9, { turn: sin(T * 40) * 0.012 }); }
-  const COL = (i) => 800 + (i - 3.5) * 186;
-  function landed(T) { // 51 to 56.2: on columns, and then they are gods
-    const t = T - 51; camera(800, 450, 1.02); scene("olympus"); rays(800, 180, T, 0.1, 16); for (let i = 0; i < 8; i++) { const fall = clamp((t - i * 0.07) / 0.35), y = 560 + sin(i * 2.1) * 26, x = COL(i), pf = t - 1.0 - i * 0.12; column(x, y, 96); const v = lerp(-300, y - 52, easeIn(fall)) - (fall >= 1 ? exp(-(t - i * 0.07 - 0.35) * 7) * abs(sin((t - i * 0.07 - 0.35) * 14)) * 40 : 0); if (pf < 0.08) chip(i, x, v, 122, { turn: (1 - fall) * 5 }); else me(i, x, v - abs(sin(T * 4 + i)) * 8, 122 * lerp(0.6, 1, spring((pf - 0.08) / 0.3)), { turn: sin(T * 3 + i) * 0.05 }); poof(x, v, 90, pf); }
-    if (T > 52.3) { const u = spring((T - 52.3) / 0.4), w = T > 55; god("zeus", 800, lerp(-260, w ? 235 : 215, u), 250, { turn: w ? 0.16 : sin(T * 8) * 0.03 }); } say("Highest column gets my throne!", 800, 800, 104, T, 52.6, 55, { fill: "#ffe08a" }); say("(until Thursday)", 1130, 330, 70, T, 55.1, 56.2); }
-  function finale(T) { // "Multiply! Multiply! We are the Sum of the Gods!"
-    const t = T - END, s = t, title = t > 3.55; camera(800, 450, 1.02); scene("olympus"); rays(800, 200, T, 0.16, 18);
-    for (let i = 0; i < 8; i++) { const x = COL(i), jump = [0, 1.75].reduce((v, a, n) => v + spring((t - a - (i * 5 % 8) * 0.05) / 0.35) * (t > a ? 1 : 0) * (90 + ((i * 3 + n * 5) % 8) * 22), 0), low = title ? ease((t - 3.55) / 0.5) : 0, y = lerp(690 - jump * 0.72, 735 + sin(i * 2.1) * 26, low); column(x, y, 96); me(i, x, y - 52 - beat(s, i * 0.05) * 22, 122, { turn: sin(T * 5 + i) * 0.07 }); }
-    say("Multiply!", 460, 790, 140, T, END + 0.15, END + 1.7, { turn: -0.05 }); say("MULTIPLY!", 1080, 790, 170, T, END + 1.75, END + 3.4, { turn: 0.04, fill: "#ffe08a" });
-    if (title) { const u = spring((t - 3.55) / 0.35); shake(t - 3.8, 16); glow(800, 300, 620, "255,244,205", 0.7); put("sum-of-the-gods", 800, 300, 500 * u); if (t > 6.2) { const p = easeOut((t - 6.2) / 0.4); god("hercules", 800, lerp(1250, 868, p) - beat(s) * 18, 165, { turn: sin(T * 6) * 0.08 }); } }
-    const f = clamp(1 - t / 0.25); if (f) tint(`rgba(255,250,232,${f * 0.8})`); }
-  return reel([[0, village], [UP, fly], [HALL, bored], [44, silence], [45, love], [ZAP, zap], [49, flung], [51, landed], [END, finale]], LEN);
+  const { at, camera, shadow, chip, god, put, scene, glow, rays, tint, reel } = kit(X, stars);
+  /** Zeus on his throne with one of his 24 faces (tools/gods-maths/zeusface.py): 0 to 3 asleep and breathing, 4 to 6 one eye opens, 7 to 10 the shock, 12 staring, 13 to 18 a glare, 23 "you dare?" */
+  const zeus = (face, { up = 0, d = SEAT[2], turn = 0 } = {}) => god(`z${Math.round(clamp(face, 0, 23))}`, SEAT[0], SEAT[1] - up, d, { turn });
+  function gates(T) { if (doors?.readyState > 1) X.drawImage(doors, 0, 0, W, H); else scene("doors"); tint(`rgba(255,250,232,${ease((T - DOZE + 0.4) / 0.4)})`); }
+  function doze(T) { // a slow push in. The light from the gates finds him, and one eye opens
+    const t = T - DOZE, wake = t - 1.35; camera(800, 340, lerp(1.25, 1.75, ease(t / 1.9))); scene("hall"); zeus(wake > 0 ? 4 + wake / 0.4 * 2.4 : 1.5 - cos(t * 3.4) * 1.5, { up: wake > 0 ? 0 : -4 + sin(t * 3.4 - 1.5) * 4, turn: wake > 0 ? lerp(0.12, 0, ease(wake / 0.3)) : 0.12 });
+    if (wake < 0) for (let i = 0; i < 3; i++) { const u = (t * 0.55 + i / 3) % 1; X.globalAlpha = sin(u * PI) * 0.9; at(905 + u * 70 + sin(u * 7) * 10, 285 - u * 120, () => { X.font = `${26 + u * 34}px "${FACE}"`; X.textAlign = "center"; X.fillStyle = "#fff"; X.strokeStyle = "#1c2f74"; X.lineWidth = 7; X.lineJoin = "round"; X.strokeText("Z", 0, 0); X.fillText("Z", 0, 0); }, { turn: 0.2 }); X.globalAlpha = 1; }
+    tint(`rgba(255,250,232,${1 - ease(t / 0.45)})`); glow(800, 620, 700, "255,244,205", ease(wake / 0.4) * 0.35); }
+  function shock(T) { // his hat leaves his head, and comes back down
+    const t = T - SHOCK, jump = t < 0.55 ? sin(clamp(t / 0.55) * PI) * 26 : 0; camera(800, 325, lerp(1.75, 2.25, easeOut(t / 0.25))); scene("hall"); zeus(t < 0.13 ? 7 + t / 0.13 * 3 : t < 0.35 ? 10 : 10 + clamp((t - 0.35) / 0.15) * 2, { up: jump, turn: t < 0.7 ? sin(t * 46) * 0.018 * (1 - t / 0.7) : 0 }); glow(800, 620, 700, "255,244,205", 0.35); }
+  const PLACE = [[690, 720, 172], [905, 730, 176], [800, 690, 150], [560, 690, 140], [1035, 695, 142], [640, 655, 116], [955, 658, 118], [800, 640, 108]];
+  function folk(T) { // the mortals, who only came to look. Then they all shuffle back a bit
+    const t = T - FOLK, back = ease((t - 0.62) / 0.3); camera(800, 610, lerp(1.72, 1.55, ease(t / 1.3))); scene("doors"); glow(800, 480, 420, "255,250,225", 0.5);
+    for (let i = 7; i >= 0; i--) { const [x, y, d] = PLACE[i], k = d * (1 - back * 0.1), hop = back > 0 && back < 1 ? abs(sin(back * PI * 2 + i)) * 12 : 0, v = y - back * 26; shadow(x, v + k * 0.52, k * 0.46); chip(i, lerp(x, 800, back * 0.12), v - hop, k, { turn: sin(T * 21 + i * 2) * 0.012 + (x - 800) * -0.0002 * (1 + back) }); }
+    const drip = clamp((t - 0.25) / 0.7); if (drip > 0 && drip < 1) at(770, 628 + drip * drip * 60, () => { X.fillStyle = "#8fd3ff"; X.strokeStyle = "#2a78c2"; X.lineWidth = 2.5; X.beginPath(); X.moveTo(0, -17); X.quadraticCurveTo(14, 4, 0, 12); X.quadraticCurveTo(-14, 4, 0, -17); X.fill(); X.stroke(); }); }
+  function dare(T) { // a glare, and then one eyebrow goes up
+    const t = T - DARE; camera(800, 325, lerp(2.15, 2.7, ease(t / 1.8))); scene("hall"); tint(`rgba(16,26,88,${0.34 * ease(t / 0.5)})`); rays(800, 330, T, 0.12 * ease(t / 0.6), 14, "170,205,255");
+    zeus(t < 0.95 ? 12 + ease((t - 0.15) / 0.35) * 6 : 18 + ease((t - 0.95) / 0.3) * 5, { up: -ease(t / 0.6) * 6, turn: ease((t - 0.95) / 0.35) * 0.07 }); }
+  function named(T) { // "...the Sum of the Gods!"
+    const t = T - NAME, u = ease(t / 0.7); camera(800, lerp(325, 450, u), lerp(2.7, 1.02, u)); scene("hall"); tint(`rgba(16,26,88,${0.34 * (1 - u)})`); rays(800, 330, T, 0.14, 16); zeus(23, { turn: 0.07 });
+    const v = spring((t - 0.3) / 0.5); if (t > 0.3) { glow(800, 640, 520, "255,244,205", 0.75 * clamp(v)); put("sum-of-the-gods", 800, 668, 380 * v); } }
+  return reel([[0, gates], [DOZE, doze], [SHOCK, shock], [FOLK, folk], [DARE, dare], [NAME, named]], LEN);
 }
 
 /* ---------- for the winner: a present from every god ---------- */

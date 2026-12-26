@@ -5,7 +5,7 @@ import io, pathlib, subprocess, sys
 from PIL import Image, ImageStat
 
 BRAND = pathlib.Path(__file__).resolve().parents[2] / "site" / "brand"
-CLIPS = {"flight.mp4"}  # pieces that play inside a film, not films
+CLIPS = {"doors.mp4"}  # pieces that play inside a film, not films
 
 def frame(f, t):
     png = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-ss", str(t), "-i", f, "-frames:v", "1", "-f", "image2pipe", "-c:v", "ppm", "-"], capture_output=True, check=True).stdout

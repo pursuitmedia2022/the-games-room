@@ -7,7 +7,7 @@ const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = awa
 const len = await p.evaluate(async ([which, name]) => {
   const F = await import("/js/lib/sgfilm.js"), { castOf } = await import("/js/lib/film.js"), film = which === "intro" ? F.BORED_FILM : F.giftsFilm(null); if (!await film.load()) throw new Error("pictures missing");
   const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), cast = await castOf([]), draw = which === "intro" ? await film.make(g, []) : F.gifts(g, cast, name);
-  window.grab = async (t) => { if (which === "intro") await F.flightAt(t); draw(t); return c.toDataURL("image/jpeg", .92); }; return film.length;
+  window.grab = async (t) => { if (which === "intro") await F.doorsAt(t); draw(t); return c.toDataURL("image/jpeg", .92); }; return film.length;
 }, [which, name]);
 const jobs = (times !== "all" ? times.split(",").map((t) => [+t, `t${(+t).toFixed(2).padStart(5, "0")}`]) : Array.from({ length: Math.round(len * FPS) }, (_, i) => [i / FPS, String(i).padStart(4, "0")])).filter((_, i) => i % n === a);
 for (const [t, name] of jobs) fs.writeFileSync(`${dir}/${name}.jpg`, Buffer.from((await p.evaluate((t) => window.grab(t), t)).slice(23), "base64"));
