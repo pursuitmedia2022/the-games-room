@@ -26,6 +26,15 @@
 .globby .lhead > :not(.lgx-smoky) { position: relative; z-index: 1; }
 .lgx-veil { position: absolute; inset: 0; opacity: .35; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
+/* leaves that rustle: a gust, then they settle (Double Bill) */
+.a-rustle { transform-origin: 50% 50%; animation: lgx-rustle 6s ease-in-out infinite; }
+@keyframes lgx-rustle {
+  0%, 100% { transform: rotate(calc(var(--s) * .3deg)) }
+  8% { transform: rotate(calc(var(--s) * 2.1deg)) scale(1.022) } 13% { transform: rotate(calc(var(--s) * -.9deg)) scale(1.008) } 18% { transform: rotate(calc(var(--s) * 1.7deg)) scale(1.018) }
+  23% { transform: rotate(calc(var(--s) * -.6deg)) } 29% { transform: rotate(calc(var(--s) * 1deg)) scale(1.008) } 38% { transform: rotate(calc(var(--s) * -.5deg)) }
+  52% { transform: rotate(calc(var(--s) * .7deg)) scale(1.004) } 64% { transform: rotate(calc(var(--s) * 1.4deg)) scale(1.012) } 69% { transform: rotate(calc(var(--s) * -.3deg)) } 75% { transform: rotate(calc(var(--s) * .9deg)) } 88% { transform: rotate(calc(var(--s) * -.4deg)) }
+}
+
 /* neon logos hum gently */
 .lgx-fx-glow { animation: lgx-glow 3.2s ease-in-out infinite alternate; animation-delay: var(--d); }
 @keyframes lgx-glow { from { filter: brightness(.94) } to { filter: brightness(1.14) } }
