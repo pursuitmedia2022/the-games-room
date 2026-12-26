@@ -27,5 +27,11 @@ for s in SCENES:
         for n, f in (("monkey", "monkey"), ("laugh", "monkey1")):
             i = Image.open(f"{C}/{f}.png").convert("RGBA"); i = i.crop(i.getbbox()).transpose(Image.FLIP_LEFT_RIGHT); i.save(f"{OUT}{s}-{n}.webp", quality=88, method=6); h = 330; w = round(h * i.width / i.height); x, y = g["at"]["left"]; parts[n] = [round(x + 200 - w), round(y + 14 - h), w, h]
     data[s] = dict(cam=lens(s), parts=parts)
-open("site/js/data/jungleclose.js", "w").write("// Made by tools/double-bill/jungle/closepack.py: the camera of each close-up scene and where its moving parts go (x, y, width, height in 1600 x 900). Don't edit by hand.\nexport const CLOSE = " + json.dumps(data).replace("}, \"", "},\n  \"") + ";\n")
+# the two films (lib/junglefilm.js): the log that isn't a log, the hall with the button and the big door, and the treasure room
+F = "site/brand/double-bill/film/"; os.makedirs(F, exist_ok=True); film = {}
+for s in ("bench", "vault", "gold"):
+    if not os.path.exists(f"{C}/{s}.json"): print("missing", s); continue
+    g = json.load(open(f"{C}/{s}.json")); film[s] = dict(cam=lens(s), parts=g["parts"])
+    for n in (["bg"] if s != "bench" else []) + list(g["parts"]): i = Image.open(f"{C}/{s}-{n}.png"); i.convert("RGB" if n == "bg" else "RGBA").save(f"{F}{s}{'' if n == 'bg' else '-' + n}.webp", quality=82, method=6)
+open("site/js/data/jungleclose.js", "w").write("// Made by tools/double-bill/jungle/closepack.py: the camera of each close-up scene and where its moving parts go (x, y, width, height in 1600 x 900). Don't edit by hand.\nexport const CLOSE = " + json.dumps(data).replace("}, \"", "},\n  \"") + ";\n/** The same for the films. */\nexport const FILM = " + json.dumps(film) + ";\n")
 print(len(data), "scenes", sum(os.path.getsize(OUT + f) for f in os.listdir(OUT)) // 1024, "KB")

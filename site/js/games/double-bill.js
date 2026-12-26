@@ -7,7 +7,9 @@
 // On your own, or with one phone, computer rivals make it four. The stage: lib/junglestage.js over lib/lostcity.js. Phones: phone/doublebill.js.
 import { shuffle, countdown, lifecycle } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, phoneTell, COLORS, party as P } from "../lib/party.js";
+import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../lib/party.js";
+import { playFilm, warm } from "../lib/film.js";
+import { LOG_FILM, goldFilm } from "../lib/junglefilm.js";
 import { roll } from "../lib/cards.js";
 import { lookFelt } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
@@ -43,21 +45,24 @@ export const after = (at, n, open = false) => (at + n <= HOME ? at + n : open ? 
 /** Whoever is next in front of seat i, or -1. */
 export function ahead(seats, i) { let best = -1; seats.forEach((s, k) => { if (k !== i && s.at > seats[i].at && (best < 0 || s.at < seats[best].at)) best = k; }); return best; }
 
-let opened = false; // the walk down from the temple is shown once each time the app is opened
+let filmShown = false; // the intro film plays once each time the app is opened
 
 export default async function play(root, game) {
   const life = lifecycle(), nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); r(); }, { once: true }); });
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = boardReady(), ui = shell(root, game);
-  themeSong("geraldsgold", "doublebill");
+  const film = !filmShown; if (film) warm(LOG_FILM); else themeSong("geraldsgold", "doublebill"); // played on the start screen, unless the film is about to play it
   await intro(ui.body, game, {
     rules: ["Race through the jungle to the temple. The first one there gets the gold.", "Roll two dice and move. A double rolls again.", "You have to land right on the temple. Roll too many and you walk back.", "Green stones help you along: ladders, a mine cart, a secret door.",
       "Red stones don’t: snakes, boulders, quicksand and worse.", "Find the cursed skull to send anybody back, the mask to stay safe, or the golden idol to swap places with whoever’s ahead.", "Watch out: every few rounds, the jungle moves."],
   });
   if (!life.alive) return;
   await loading; if (!life.alive) return;
-  lookFelt("gorge"); musicStart("doublebill");
-  const people = gamePlayers(), party = isParty(people), seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", at: 0, mask: false, stuck: "" }));
+  lookFelt("gorge");
+  const people = gamePlayers(), party = isParty(people);
+  if (film) { filmShown = true; if (party) phoneWait("Eyes on the TV. Take a seat on the log."); await playFilm(LOG_FILM, people); if (!life.alive) return; }
+  musicStart("doublebill"); warm(goldFilm({}));
+  const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", at: 0, mask: false, stuck: "" }));
   if (seats.length < 2) {
     const used = new Set(seats.map((s) => s.p.icon)), cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => !used.has(id))).slice(0, 3);
     cast.forEach((id, k) => { const p = { id: "cpu" + k, name: HOUSE[id], icon: id, color: cols[(k * 2 + 1) % cols.length], cpu: true, score: 0 }; seats.push({ p, id: p.id, name: p.name, kind: "cpu", at: 0, mask: false, stuck: "" }); });
@@ -122,7 +127,6 @@ export default async function play(root, game) {
 
   /* ---------- off we go ---------- */
   T.label("To the temple!"); seats.forEach((s) => tell(s, { step: "wait", start: true }));
-  if (!opened) { opened = true; await T.opening(["At the top: a temple full of gold", "Between you and it: everything else", "First one there keeps the lot"]); if (!life.alive) return; }
   scatter(["skull", "mask", "idol"]); await nap(700);
   const order = shuffle(seats.map((_, i) => i)); let won = -1;
 
@@ -158,6 +162,7 @@ export default async function play(root, game) {
   people.forEach((p) => { const s = seats.find((x) => x.id === p.id); p.score = s ? s.at * 10 + (s === w ? 500 + Math.max(0, 25 - G.round) * 20 : 0) : 0; });
   seats.forEach((s) => tell(s, { step: s === w ? "won" : "over", who: w.name }));
   await nap(900); await T.home(won); if (!life.alive) return;
+  if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found a button."); await playFilm(goldFilm(w.p), people); if (!life.alive) return; }
   T.stop();
   finish(ui.body, game, people, {
     lines: [you(w) ? `You reached the temple in ${G.round} rounds.` : `${w.name} reached the temple first${party ? `, in ${G.round} rounds` : `. You got to stone ${me.at}`}.`],

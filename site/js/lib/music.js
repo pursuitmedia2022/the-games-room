@@ -50,7 +50,7 @@ const TRACKS = {
   // Take Your Pick: The Tower (Kevin 2026-12-25): the soul song "Up, Up, Up" is sung once on the start screen, then "Backstage Pass" loops under the game
   upupup: N("upupup", 32.4359, .26), crowdsurf: N("crowdsurf", 21.7, .26), takeyourpick: N("backstagepass", 79.98893, .13),
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game
-  geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13),
+  geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13), notalog: N("notalog", 10.9, .26), treasureroom: N("treasureroom", 14.2, .26), // the last two are the films of Snakes Alive! (lib/junglefilm.js)
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   cheapesttour: N("cheapesttour", 46.29998, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share
