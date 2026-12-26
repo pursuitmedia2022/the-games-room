@@ -27,11 +27,11 @@ async function wholeFilm() {
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
     P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
-  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => x.len.toFixed(1)).join(", "));
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1)).join(", "));
   await p.goto(`${base}/?nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/71\.1/.test(lobby) || /47\.6/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
-  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await p.waitForTimeout(6000); if (await on() !== "53.0") errors.push(`film: heard "${await on()}" under it`);
-  const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 70_000 }); if (Date.now() - t < 40_000) errors.push("film: over too soon");
-  await p.waitForTimeout(1500); if (await on() !== "71.1") errors.push(`film: heard "${await on()}" after it`);
+  await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await p.waitForTimeout(6000); if (await on() !== "13.2") errors.push(`film: heard "${await on()}" under it`);
+  const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 70_000 }); if (Date.now() - t < 4000) errors.push("film: over too soon");
+  await p.waitForTimeout(1500); if (!/^71\.1/.test(await on())) errors.push(`film: heard "${await on()}" after it`);
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(1500); await p.evaluate(() => { localStorage.removeItem("gr:save:motive"); location.hash = "#/motive"; }); await p.locator(".lobby-start").click(); await p.waitForTimeout(4000); if (await p.locator(".film").count()) errors.push("film: played a second time");
   console.log("film watched to the end");
 }

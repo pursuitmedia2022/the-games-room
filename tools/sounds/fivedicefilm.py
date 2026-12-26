@@ -1,9 +1,9 @@
-# Five Dice's two films (site/js/lib/fdfilm.js): each film is one soundtrack with the voices, the effects and the song in it.
-# usage: python3 fivedicefilm.py   -> site/audio/n-stolentache (the intro), n-getawayride (the winner's film). Prints the lengths music.js needs.
-# S and C are when the song starts in each, the same S and C as in fdfilm.js. The takes are in project files sounds/five-dice/raw/film/ (ElevenLabs: the storyteller =
+# Five Dice's winner's film (site/js/lib/fdfilm.js; the intro's sound is shortintros.py stolentache): one soundtrack with the voices, the effects and the song in it.
+# usage: python3 fivedicefilm.py   -> site/audio/n-getawayride. Prints the length music.js needs.
+# C is when the song starts, the same as in fdfilm.js. The takes are in project files sounds/five-dice/raw/film/ (ElevenLabs: the storyteller =
 # Matthew Schmitz, the Sheriff = Rusty Wade, the insulted townsfolk = Kai and Cowboy Chris). LAST = the last chorus's place in the song.
 import subprocess, numpy as np, finalreel as f
-SR, S, C, LAST = f.SR, 24.3, 19.0, 15.0; RAW = "/mnt/project-files/sounds/five-dice/raw/film/"; A = "../../site/audio/"
+SR, C, LAST = f.SR, 19.0, 15.0; RAW = "/mnt/project-files/sounds/five-dice/raw/film/"; A = "../../site/audio/"
 def rd(path, *af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-af", ",".join(["anull", *af]), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")
 cut = lambda x, a, b, i=.01, o=.05: f.ends(x[int(a * SR):int(b * SR)], i, o)
 class Mix:
@@ -14,20 +14,6 @@ class Mix:
     def done(s, name): y = np.tanh(s.out / max(1e-9, abs(s.out).max()) * 1.6); f.save(name, f.ends(y, .005, .5))
 level = lambda x, to: x * to / np.sqrt((x ** 2).mean())
 song = level(rd(A + "n-priceonmysoul.ogg"), .16)
-
-m = Mix(S + 25.3) # who stole the Sheriff's moustache?
-m.put(f.ends(level(rd(RAW + "night.mp3"), .035)[:int(8.5 * SR)], .4, .1), 0); m.voice("story-2", .1, 3.2, .5); m.voice("story-2", 4.35, 7.65, 3.95)
-m.fx("step", 5.3, .2); m.fx("slide", 7.0, .25, .5); m.fx("boing", 7.5, .5); m.fx("gallop", 7.7, .35, .85)
-m.fx("bell", 8.6, .15, 1.0); m.voice("sheriff-1", .05, 1.7, 9.76, .26); m.fx("glass", 10.5, .4, .9)
-m.voice("story-2", 8.75, 11.3, 11.6)
-for n in range(8): m.fx("hammer", 11.85 + n * .27, .32, .3)
-m.voice("sheriff-1", 3.6, 4.75, 14.3, .23); m.voice("sheriff-1", 5.2, 6.0, 15.6, .23); m.fx("gasp", 16.2, .35, .5)
-m.voice("man-1", .1, 1.45, 16.6); m.voice("woman-1", .05, 1.35, 16.75, .17); m.voice("woman-1", 2.85, 4.55, 18.2); m.voice("man-1", 2.8, 5.45, 19.95); m.fx("chaos", 21.2, .15, 1.4)
-m.fx("gavel", 22.55, .4, .6); m.voice("sheriff-1", 7.7, 9.2, 22.7, .24)
-m.put(song, S); m.fx("cup", S + 8.05, .35, .7); m.fx("dice", S + 8.4, .4); m.fx("dice", S + 17.45, .4)
-for t in (15.12, 16.17, 19.12, 20.12): m.fx("stamp", S + t, .3)
-m.fx("doors", S + 20.7, .35, 1.2, True); m.fx("horse", S + 21.3, .75, 1.9, True)
-m.done("stolentache")
 
 m = Mix(C + 12.6) # the getaway
 piano = level(rd(A + "n-uprightpiano.ogg"), .1); m.put(f.ends(piano[:int(7.65 * SR)], .01, .04), 0, .55); m.voice("ending-2", .1, 3.65, .4); m.fx("coinstep", .6, .25, 1.0); m.fx("stamp", 1.95, .6)

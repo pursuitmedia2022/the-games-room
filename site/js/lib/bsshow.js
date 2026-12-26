@@ -1,17 +1,13 @@
 // Broadside's two show pieces, drawn with cut-outs so that any captains can be in them (Kevin 2026-12-25).
-// song(): the captains sing the theme song's chorus, 21 seconds, everything on the beat (120 a minute, first beat at .27).
+// song(): the opening, 13 seconds and no words (Kevin 2026-12-26): two captains look for each other through telescopes, and each sees one enormous eye.
+// Then the theme song's chorus (from CHORUS, 120 a minute, first beat .27 later) and every cannon at once. The soundtrack is tools/sounds/shortintros.py oneeye.
 // loot(): the winner opens the treasure chest, finds the Slappin' Glove, soft and floppy, and slaps every loser's hat off.
 // Both are plain draw(c, t) functions on a 1600 x 900 canvas; lib/bstage.js runs them and gives them its own drawing tools (T).
 import { ART } from "../data/broadsideart.js";
 
 const BEAT = .5, FIRST = .27, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), out = (k) => 1 - (1 - clamp(k)) ** 3, back = (k) => { k = clamp(k) - 1; return 1 + 2.7 * k ** 3 + 1.7 * k ** 2; };
-/** When each word is sung: [seconds, word]. */
-export const LINES = [[[.28, "Broadside!"], [1.28, "Broadside!"], [2.32, "Cannons"], [3.1, "away!"]], [[4.25, "Somebody\u2019s"], [5.3, "swimming"], [6.25, "home"], [6.8, "today!"]], [[8.25, "Broadside!"], [9.3, "Broadside!"], [10.3, "Fire"], [10.85, "once"], [11.3, "more!"]], [[12.25, "Nobody"], [12.85, "knows"], [13.3, "what"], [13.75, "we\u2019re"], [14.25, "fighting"], [15.3, "for!"]]];
-const SUNG = [[.28, .3], [.8, .3], [1.28, .3], [1.8, .3], [2.32, .4], [3.05, .15], [3.25, .1], [3.4, .5], [4.25, .2], [4.5, .2], [4.85, .3], [5.35, .2], [5.6, .4], [6.25, .4], [6.85, .3], [7.3, .6], [8.25, .3], [8.8, .3], [9.3, .3], [9.85, .3], [10.35, .4], [10.9, .3], [11.35, .6], [12.25, .2], [12.55, .2], [12.85, .3], [13.3, .3], [13.8, .3], [14.3, .3], [14.8, .3], [15.3, .8]];
-/** 0 shut to 3 wide open. */
-const mouth = (t) => { for (let i = SUNG.length - 1; i >= 0; i--) { const [a, d] = SUNG[i]; if (t >= a - .03) return t < a + d ? 3 : t < a + d + .08 ? 1 : 0; } return 0; };
 const LAUGH = [3, 2, 3, 1], laugh = (t) => LAUGH[Math.floor(t / .1) % 4];
-export const SONG_MS = 21300, FIRES = [.28, 1.28, 3.3, 6.2, 8.25, 8.8, 9.3, 9.85, 11.35];
+export const CHORUS = 4.8, SONG_MS = 12900, TITLE = CHORUS + 6.24;
 
 /* ---------- smoke, stars and splashes ---------- */
 let cloud = null;
@@ -55,35 +51,74 @@ function glove(c, T, kind, step, x, y, k, left = false, rot = 0) { const G = ART
 /** The still picture of the sea close up, a little bigger than the frame, drifting. */
 const near = (c, T, t, z = 1.08) => { const P = T.prop.deck; if (T.ready(P)) c.drawImage(P, 800 - 800 * z + 26 * Math.sin(t * .5), 450 - 450 * z, 1600 * z, 900 * z); };
 
-/* ---------- the song ---------- */
-/** cast: captain ids, 2 to 8, in the order they sing. */
+/* ---------- the telescopes ---------- */
+/** Each captain's skin, eyebrow, and what their eye is like close up. */
+const EYE = { dregs: ["#9c6236", "#1c1310", "ring"], wigglesworth: ["#dfb496", "#e9e4da", ""], gouda: ["#dcb68e", "#d9531c", ""], baguette: ["#d9b78f", "#17120f", ""], buck: ["#d69f6f", "#8d857b", "shades"], churro: ["#cf9460", "#17120f", ""], olga: ["#dbb590", "#d49a2c", "lashes"], fondue: ["#dcb792", "#d49a2c", "lashes"] };
+const round = (c, x, y, r, dark, light) => { const q = c.createRadialGradient(x - r * .35, y - r * .4, r * .06, x, y, r); q.addColorStop(0, light); q.addColorStop(.55, dark); q.addColorStop(1, "#050304"); c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+/** One enormous eye, filling the glass. open: 0 shut to 1, up to 1.3 when it can't believe it. dx, dy: where it looks. */
+function eye(c, id, x, y, r, open, dx = 0, dy = 0) {
+  const [skin, brow, kind] = EYE[id], R = r * .56 * Math.max(1, open), up = Math.max(0, open - 1); c.save(); c.translate(x, y);
+  const q = c.createRadialGradient(-r * .3, -r * .4, r * .2, 0, 0, r * 1.5); q.addColorStop(0, "#fff"); q.addColorStop(.16, skin); q.addColorStop(1, "#3a2216"); c.fillStyle = skin; c.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2); c.globalAlpha = .55; c.fillStyle = q; c.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2); c.globalAlpha = 1;
+  c.save(); c.translate(0, -r * (.74 + up * .5)); c.lineCap = "round"; for (const [w, o, k] of [[.27, 8, "rgba(40,16,6,.35)"], [.25, 0, brow], [.07, -r * .06, "rgba(255,255,255,.2)"]]) { c.strokeStyle = k; c.lineWidth = r * w; c.beginPath(); c.moveTo(-r * .72, r * .13 + o); c.quadraticCurveTo(-r * .05, -r * .3 + o, r * .78, r * .02 + o); c.stroke(); } c.restore();
+  c.translate(dx * r * .2, dy * r * .2 + r * .16);
+  if (kind === "shades") { c.beginPath(); c.moveTo(-r * 1.02, -r * .5); c.lineTo(r * 1.02, -r * .5); c.quadraticCurveTo(r * 1.06, r * .72, 0, r * .74); c.quadraticCurveTo(-r * 1.06, r * .72, -r * 1.02, -r * .5); c.closePath(); c.fillStyle = "#070708"; c.fill(); c.save(); c.clip(); c.fillStyle = "rgba(255,255,255,.28)"; c.beginPath(); c.moveTo(-r * .5 + up * r, -r * .6); c.lineTo(-r * .16 + up * r, -r * .6); c.lineTo(-r * .5 + up * r, r * .8); c.lineTo(-r * .84 + up * r, r * .8); c.fill(); c.restore(); c.lineWidth = r * .085; c.strokeStyle = "#c98f1e"; c.stroke(); c.lineWidth = r * .03; c.strokeStyle = "#ffe9a0"; c.stroke(); c.restore(); return; }
+  if (kind === "lashes") { c.strokeStyle = "#17100c"; c.lineCap = "round"; c.lineWidth = r * .07; for (const a of [-.9, -.62, -.34, -2.25, -2.52, -2.8]) { c.beginPath(); c.moveTo(Math.cos(a) * R * .9, Math.sin(a) * R * .9 * Math.min(1, open + .1)); c.lineTo(Math.cos(a) * R * 1.45, Math.sin(a) * R * 1.45 * (open < .3 ? -.5 : 1)); c.stroke(); } }
+  c.save(); c.beginPath(); c.ellipse(0, 0, R * 1.02, Math.max(1, R * 1.02 * Math.min(1, open)), 0, 0, 7); c.clip(); round(c, 0, 0, R, "#1d0f09", "#6d4a37");
+  if (kind === "ring") { round(c, dx * R * .3, dy * R * .3, R * .52, "#e9e3d8", "#fff"); } else { c.fillStyle = "#fff"; c.beginPath(); c.ellipse(-R * .34, -R * .4, R * .24, R * .19, -.6, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.arc(R * .36, R * .42, R * .08, 0, 7); c.fill(); }
+  c.restore(); if (open < .5) { c.strokeStyle = "rgba(50,22,10,.8)"; c.lineWidth = r * .05; c.lineCap = "round"; c.beginPath(); c.moveTo(-R, 0); c.quadraticCurveTo(0, R * .3, R, 0); c.stroke(); } c.restore();
+}
+/** What a captain sees: a round glass in the dark, with somebody's eye in it. */
+function glass(c, T, t, id, open, dx, dy, z) {
+  const R = 392; c.fillStyle = "#0b0705"; c.fillRect(0, 0, 1600, 900); c.save(); c.beginPath(); c.arc(800, 450, R, 0, 7); c.clip(); near(c, T, t, 1.5); if (z > 0) eye(c, id, 800, 450, R * z, open, dx, dy);
+  const v = c.createRadialGradient(800, 450, R * .55, 800, 450, R); v.addColorStop(0, "rgba(10,5,2,0)"); v.addColorStop(1, "rgba(10,5,2,.72)"); c.fillStyle = v; c.fillRect(400, 50, 800, 800); c.lineWidth = 26; c.lineCap = "round"; c.strokeStyle = "rgba(255,255,255,.3)"; c.beginPath(); c.arc(800, 450, R * .87, 3.55, 4.3); c.stroke(); c.beginPath(); c.arc(800, 450, R * .87, 4.44, 4.52); c.stroke(); c.restore();
+  for (const [w, k] of [[46, "#4a2a0c"], [36, "#b67b1f"], [20, "#e9b949"], [7, "#fff0b4"]]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); c.arc(800, 450, R + 18, 0, 7); c.stroke(); }
+}
+/** A brass telescope from the eye at (x, y), length L, pulled out in three goes (pull 0 to 1). */
+function scope(c, x, y, L, pull, dir, rot = 0, k = 1) {
+  c.save(); c.translate(x, y); c.scale(dir * k, k); c.rotate(rot); const parts = [[0, 24, 0], [1, 34, pull * 3], [2, 46, pull * 3 - 1]]; let at = 0; const seg = L / 3;
+  const tube = (a, b, r, dark, mid, lite) => { const q = c.createLinearGradient(0, -r, 0, r); q.addColorStop(0, dark); q.addColorStop(.28, lite); q.addColorStop(.5, mid); q.addColorStop(1, dark); c.fillStyle = q; c.beginPath(); c.moveTo(a, -r); c.lineTo(b, -r); c.ellipse(b, 0, r * .2, r, 0, -1.571, 1.571); c.lineTo(a, r); c.ellipse(a, 0, r * .2, r, 0, 1.571, -1.571, true); c.fill(); }, brass = ["#6d430f", "#d79a31", "#fff0b0"];
+  for (const [i, r, p] of parts) { const long = seg * (i ? .35 + .65 * back(clamp(p)) : 1), a = Math.max(0, at - 12), b = at + long; tube(a, b, r, ...(i === 1 ? ["#2c0d08", "#7b2a17", "#c56a4a"] : brass)); tube(b - 16, b + 6, r + 7, ...brass); if (i === 2) { tube(b - 34, b + 12, r + 11, ...brass); } at = b; }
+  tube(-14, 10, 31, ...brass); c.restore();
+}
+/** The ship's rail in front of a captain. */
+function rail(c, x0, x1, y, col) { c.save(); c.fillStyle = "rgba(20,8,3,.35)"; c.fillRect(x0, y - 16, x1 - x0, 20); for (const [a, h, dark, mid, lite] of [[y + 40, 400, "#3a1a0b", "#7c4320", "#93562c"], [y, 46, "#6a3a18", "#b87439", "#e8b273"], [y + 58, 22, "#1c0f0a", col, col]]) { const q = c.createLinearGradient(0, a, 0, a + h); q.addColorStop(0, lite); q.addColorStop(.3, mid); q.addColorStop(1, dark); c.fillStyle = q; c.fillRect(x0, a, x1 - x0, h); } c.strokeStyle = "rgba(30,12,4,.5)"; c.lineWidth = 3; for (let j = y + 130; j < 900; j += 62) { c.beginPath(); c.moveTo(x0, j); c.lineTo(x1, j); c.stroke(); } c.fillStyle = "#e0ab4a"; for (let i = x0 + 60; i < x1; i += 150) { c.beginPath(); c.arc(i, y + 100, 9, 0, 7); c.fill(); } c.restore(); }
+const HULL = { dregs: "#7d1c17", wigglesworth: "#c9a24a", gouda: "#1c7a42", baguette: "#24439b", buck: "#8b949e", churro: "#b01e22", olga: "#b3362a", fondue: "#c8232b" };
+
+/* ---------- the opening ---------- */
+/** cast: captain ids, 2 to 8. The first two have the telescopes. */
 export function song(T, cast) {
-  const n = cast.length, who = (i) => cast[i % n], bob = (t, a = 10) => -Math.abs(Math.sin(Math.PI * (t - FIRST) / BEAT)) * a;
+  const n = cast.length, C = CHORUS, [A, B] = cast, bob = (t, a = 10) => -Math.abs(Math.sin(Math.PI * (t - FIRST) / BEAT)) * a;
   const rows = n > 4 ? [cast.slice(0, Math.floor(n / 2)), cast.slice(Math.floor(n / 2))] : [cast];
   const fleet = (c, t, z, shots) => rows.forEach((row, j) => { const front = j === rows.length - 1, m = row.length, room = 1560 / m; row.forEach((id, i) => {
-    const S = ART.crew[id].side, k = Math.min(n > 4 ? (front ? .4 : .32) : .6, room / S.w * 1.08) * z, left = i >= m / 2, x = 800 + ((i + .5) * room + 20 - 800) * z, y = (front ? (n > 4 ? 806 : 770) : 640) + 0;
+    const S = ART.crew[id].side, k = Math.min(n > 4 ? (front ? .4 : .32) : .6, room / S.w * 1.08) * z, left = i >= m / 2, x = 800 + ((i + .5) * room + 20 - 800) * z, y = front ? (n > 4 ? 806 : 770) : 640;
     T.sail(c, t, id, x, y + bob(t, 7) * k, k, left);
     for (const s of shots) { const a = t - s - (i % 2) * .05 - j * .04; for (let g = 0; g < 3; g++) bang(c, x + (left ? 1 : -1) * (S.w * k * (.17 - g * .15)), y - S.ay * k * .13, a - g * .035, left ? -1 : 1, k * 1.15); }
   }); });
   const solo = (c, t, id, t0, left, m) => { near(c, T, t); const a = t - t0; T.onDeck(c, t, id, (left ? 1120 : 480) + (left ? 1 : -1) * 900 * (1 - out(a / .22)), bob(t, 16), .98 + .05 * out(a / 1.8), { left, m }); };
-  const row = (t) => { const r = Math.min(150, 1500 / n / 2.1), gap = Math.min(430, 1520 / n); return cast.map((id, i) => ({ id, r, i, x: 800 + (i - (n - 1) / 2) * gap, y: W - r * 1.24 })); };
+  /** A captain behind the rail with a telescope. gone: how far it has dropped. */
+  const look = (c, t, id, left, x, y, r, L, pull, { m = 0, gone = 0, lean = 0, rot = .02 * Math.sin(t * 2) } = {}) => { const d = left ? -1 : 1; head(c, T, id, x + d * lean, y, r, { m, rot: rot * d, left }); if (gone < 1) scope(c, x + d * (lean + r * .27), y - r * .12 + gone * gone * 900, L, pull, d, -.02 + gone * .9, r / 200); };
+  const chorus = (c, t) => { // t = seconds into the song
+    if (t < 2.25) fleet(c, t, 1, [.28, 1.28]);
+    else if (t < 4.2) { solo(c, t, A, 2.25, false, t > 3.2 ? 3 : 2); const b = t - 3.3; if (b > 0) { bang(c, 700, 720, b, 1, 1.9); ball(c, 760 + b * 1900, 690 - b * 300 + b * b * 260, 46); } }
+    else if (t < 6) { // the other one goes overboard, and the hat comes after
+      const a = t - 4.2, id = B, land = .62, k = clamp(a / land), x = 1720 - 900 * k, y = 560 - 1300 * k * (1 - k) + 190 * k; near(c, T, t, 1.02); bang(c, 1560, 520, a, -1, 3);
+      if (a < land) { head(c, T, id, x, y, 130, { m: 3, rot: -k * 7.4, hat: 1 }); loose(c, T, id, 1640 - 600 * k, 380 - 420 * k, 130, k * 3); }
+      else { const b = a - land, on = .55; c.save(); c.beginPath(); c.rect(0, 0, 1600, 806); c.clip(); head(c, T, id, 820, 670 + 90 * Math.exp(-b * 4) * Math.cos(b * 9) + (b > on ? 34 * Math.exp(-(b - on) * 7) : 0), 170, { m: b < on ? 1 : 0, rot: .05 * Math.sin(t * 5), hat: b > on ? 0 : 1 }); c.restore(); if (b < on) loose(c, T, id, 1040 - 220 * b / on, -40 + 560 * (b / on) ** 2, 170, 3 + 3.28 * b / on); T.foamy(c, 820, 806, 300, t); splash(c, 820, 800, b, 1.7); } }
+    else fleet(c, t, 1.08, [6.24, 6.76, 7.28, 7.78]);
+  };
   return (c, t) => {
-    const cut = [0, 2.25, 4.2, 6.2, 8.2, 10.25, 12.2, 16.3, 19.8].filter((x) => t >= x).pop(), a = t - cut, kick = 1 + .05 * (1 - out(a / .3)), jolt = FIRES.reduce((v, s) => { const q = t - s; return q > 0 && q < .3 ? v + (1 - q / .3) * 9 * Math.sin(q * 70) : v; }, 0);
-    c.save(); c.translate(800 + jolt * .6, 450 + jolt); c.scale(kick, kick); c.translate(-800, -450);
-    if (cut === 0) fleet(c, t, 1, [.28, 1.28]);
-    else if (cut === 2.25) { solo(c, t, who(0), 2.25, false, mouth(t)); const b = t - 3.3; if (b > 0) { bang(c, 700, 720, b, 1, 1.9); ball(c, 760 + b * 1900, 690 - b * 300 + b * b * 260, 46); } }
-    else if (cut === 4.2) { solo(c, t, who(1), 4.2, true, mouth(t)); if (t > 5.95) { const b = (t - 5.95) / .25; ball(c, -60 + 1080 * b, 470 + 60 * b, 30 + 30 * b); } }
-    else if (cut === 6.2) { // blown overboard, and still singing
-      const id = who(1), land = .62, k = clamp(a / land), x = 1720 - 900 * k, y = a < land ? 560 - 1300 * k * (1 - k) + 190 * k : 0; near(c, T, t, 1.02); bang(c, 1560, 520, a, -1, 3);
-      if (a < land) { head(c, T, id, x, y, 120, { m: 3, rot: -k * 7.4, hat: 1 }); loose(c, T, id, 1640 - 600 * k, 380 - 420 * k, 120, k * 3); }
-      else { const b = a - land; c.save(); c.beginPath(); c.rect(0, 0, 1600, 806); c.clip(); head(c, T, id, 820, 690 + 80 * Math.exp(-b * 4) * Math.cos(b * 9) + Math.sin(t * 6) * 5, 130, { m: mouth(t), rot: .12 * Math.sin(t * 6.28), hat: b > .34 ? 0 : 1 }); c.restore(); if (b < .34) loose(c, T, id, 1040 - 220 * b / .34, -40 + 600 * (b / .34) ** 2, 130, 3 + 3.28 * b / .34); T.foamy(c, 820, 806, 230, t); splash(c, 820, 800, b, 1.5); } }
-    else if (cut === 8.2) fleet(c, t, 1.1, [8.25, 8.8, 9.3, 9.85]);
-    else if (cut === 10.25) { solo(c, t, who(2), 10.25, false, mouth(t)); if (t > 11.35) { const b = t - 11.35; for (let i = 0; i < 5; i++) bang(c, 200 + i * 300, 780 - (i % 2) * 160, b * .8 - i * .03, i % 2 ? 1 : -1, 3.1); } }
-    else if (cut === 12.2) { // all together, then everybody notices what they are singing
-      near(c, T, t, 1.02); const stop = 13.7, q = clamp((t - stop) / .3); row(t).forEach(({ id, r, i, x, y }) => { const sway = .16 * Math.sin(Math.PI * (t - FIRST) / BEAT / 2) * (1 - q), to = i % 2 ? -1 : 1, glance = t > 15.2 ? to : -to; wade(c, T, id, x + sway * 60, y + bob(t, 18) * (1 - q), r, { m: i % 2 && t > 14.2 ? 0 : mouth(t), rot: sway + q * glance * .17 }, t); }); }
-    else if (cut === 16.3) { near(c, T, t, 1.04 + a * .02); const z = .92 + .16 * out(a / 3.4), glow = clamp((t - 16.7) / .5), x = 800, y = 716, open = [17.3, 18.3, 18.8, 19.3].some((s) => t > s && t < s + .26); rays(c, x - 14 * z, y - 150 * z, t, glow); isle(c, T, x, y, z, open ? 1 + Math.floor(t / .07) % 3 : 0); row(t).forEach(({ id, r, i, x: hx }) => { const s = 17.75 + i * (1.4 / n), k = back((t - s) / .35), right = hx > 800; if (t < s) return; const px = n < 3 ? (right ? 1330 : 270) : n < 5 ? (right ? 1480 - (n - 1 - i) * 250 : 120 + i * 250) : hx, R = r * (n < 3 ? .95 : n < 5 ? .76 : .82); head(c, T, id, px, 940 + R * .9 - (R * 2 + (n < 5 ? 110 : 30)) * k, R, { m: t > 18.2 ? 2 : 0, rot: right ? -.16 : .16 }); }); }
-    else fleet(c, t, 1, [19.86]);
-    c.restore(); if (a < .07 && cut) { c.fillStyle = `rgba(255,246,220,${.55 * (1 - a / .07)})`; c.fillRect(0, 0, 1600, 900); }
+    c.save();
+    if (t < 2.6) { // two captains, one after the other
+      const b = t >= 1.3, u = b ? t - 1.3 : t, id = b ? B : A; near(c, T, t + (b ? 9 : 0), 1.2 + .03 * u); look(c, t, id, b, b ? 1130 : 470, 420, 235, 560, clamp((u - .3) / .55), { m: 0, lean: 18 * out((u - .85) / .2) }); rail(c, 0, 1600, 690, HULL[id]);
+    } else if (t < 3.75) { // what each of them sees
+      const b = t >= 3.25, u = b ? t - 3.25 : t - 2.6; if (!b) glass(c, T, t, B, u < .24 ? .85 : u < .32 ? .05 : .85, u < .24 ? -.6 : .5, 0, .9 + .1 * out(u / .15)); else glass(c, T, t, A, .85 + .45 * back((u - .14) / .16), 0, 0, 1 + .06 * back((u - .14) / .16));
+    } else if (t < C) { // and why
+      const u = t - 3.75, gone = clamp((u - .42) / .3), jump = u > .4 ? Math.sin(clamp((u - .4) / .3) * Math.PI) * 26 : 0; near(c, T, t, 1.1); const m = gone > 0 ? 2 : 0; for (const [id, left] of [[A, false], [B, true]]) look(c, t, id, left, left ? 1240 : 360, 440 - jump, 190, 386, 1, { m, gone, lean: -30 * out((u - .4) / .15) }); rail(c, 0, 770, 660, HULL[A]); rail(c, 830, 1600, 660, HULL[B]);
+    } else {
+      const s = t - C, beat = [.28, 1.28, 3.3, 6.24, 6.76, 7.28, 7.78], jolt = beat.reduce((v, q) => { const a = s - q; return a > 0 && a < .3 ? v + (1 - a / .3) * 9 * Math.sin(a * 70) : v; }, 0), cut = [0, 2.25, 4.2, 6].filter((x) => s >= x).pop(), kick = 1 + .05 * (1 - out((s - cut) / .3)); c.translate(800 + jolt * .6, 450 + jolt); c.scale(kick, kick); c.translate(-800, -450); chorus(c, s);
+      if (s - cut < .07) { c.fillStyle = `rgba(255,246,220,${.55 * (1 - (s - cut) / .07)})`; c.fillRect(-100, -100, 1800, 1100); }
+    }
+    c.restore();
   };
 }
 
