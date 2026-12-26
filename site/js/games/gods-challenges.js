@@ -1,7 +1,7 @@
 // The gods' challenges, round three of Sum of the Gods (Kevin 2026-12-26: "face to face with the gods themselves or something with challenges", then "A the gods challenges I like").
 // Four gods step up in turn and everybody plays at the same time:
 //   Hercules' Gym: load the bar to an exact weight, three lifts. Athena's Riddles: the missing number, five times. Poseidon's Flood: quick sums to climb out of the water.
-//   Aphrodite's Matchmaking: one board of hearts for everybody, and the first to join two that make 100 gets the block.
+//   Aphrodite's Matchmaking: one board of hearts for everybody, and the first to join two that make 100 gets the points.
 // G is what games/sum-of-the-gods.js hands over: the players, the stage and its helpers. The sums are in lib/sums.js, the controls in lib/sumpad.js, the phones in phone/sumgods.js.
 import { h, countdown } from "../lib/util.js";
 import { collect, party } from "../lib/party.js";
@@ -10,6 +10,7 @@ import { PLATES, weigh, liftFor, riddleFor, floodSums, couples, work } from "../
 import { keyPad, platePad, plateEl, heartPad } from "../lib/sumpad.js";
 
 const LIFTS = 3, RIDDLES = 5, LIFT_MS = 30_000, RIDDLE_MS = 25_000, FLOOD_MS = 45_000, HEARTS_MS = 50_000, DRY = 5; // DRY: right answers it takes to stay out of the water
+const PTS = 100, FIRST = 50, EACH = 20, COUPLE = 50; // a perfect lift or riddle; extra for the first of them; each quick sum in the flood; a couple
 const one = (l) => l[Math.floor(Math.random() * l.length)], couple = (n) => `${n} couple${n === 1 ? "" : "s"}`;
 
 /** What the gods say, in speech bubbles. */
@@ -32,6 +33,8 @@ export async function challenges(G) {
   const side = (...l) => { let s = mid.querySelector(".sg-side"); if (!s) mid.append(s = h("div", { class: "sg-slab sg-side" }, h("div", { class: "sg-in" }))); s.firstChild.replaceChildren(...l); };
   const did = (p, ok, t, text, by) => tell(p, { step: "did", ok, big: t, text, by });
 
+  /** Points for everybody who was right, and a bit extra for the first of them. order: who answered when. */
+  const pay = (res, order) => { const first = !solo && order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.ok); res.forEach((r) => { r.by = r.ok ? PTS + (r === first ? FIRST : 0) : 0; r.extra = r === first ? ` You were first: ${FIRST} extra.` : ""; }); return first ? h("p", {}, `${first.p.name.trim().split(/\s+/)[0]} was first, for ${FIRST} extra.`) : null; };
   /** The next god steps up and explains the challenge. */
   async function meet(god, name, rule, phone) {
     who = god; ui.clearHud(); ui.hud("Round", "3 of 3"); heights(); clearTags(); clearTimeout(chatter);
@@ -42,15 +45,15 @@ export async function challenges(G) {
 
   /* ---------- Hercules' Gym ---------- */
   async function gym() {
-    await meet("hercules", "Hercules’ Gym", "Load his bar to the exact weight he asks for. Every perfect lift is up one block.", "Tap the plates that make his weight.");
+    await meet("hercules", "Hercules’ Gym", `Load his bar to the exact weight he asks for. A perfect lift is ${PTS} points${solo ? "" : `, and the first gets ${FIRST} extra`}.`, "Tap the plates that make his weight.");
     const barbell = h("div", { class: "sg-barbell" }, h("i")), used = new Set(); face.append(barbell);
     /** The biggest plates go on first, one each side in turn, so it always looks nearly level. */
     const load = (on) => { barbell.querySelectorAll(".sg-disc").forEach((d) => d.remove()); const n = [0, 0]; on.slice().sort((a, b) => a - b).forEach((i, k) => { const s = k % 2; barbell.append(h("b", { class: "sg-disc", "data-i": i, style: { [s ? "right" : "left"]: `${n[s]++ * 42 - 16}px`, height: `${72 + PLATES[i] * 2.6}px` } }, PLATES[i])); }); };
     for (let t = 0; t < LIFTS && at(); t++) {
-      const { target, on } = liftFor(t, used), got = new Map(); clearTags(); load([]); face.classList.remove("lift", "flop"); say(SAYS.hercules.ask(target)); sfx("ask"); ui.hud("Lift", `${t + 1} of ${LIFTS}`);
+      const { target, on } = liftFor(t, used), got = new Map(), order = []; clearTags(); load([]); face.classList.remove("lift", "flop"); say(SAYS.hercules.ask(target)); sfx("ask"); ui.hud("Lift", `${t + 1} of ${LIFTS}`);
       if (remote) {
         slab("rack", big(["Load the bar to exactly ", gold(target)]), h("div", { class: "sg-plates" }, PLATES.map((_, i) => plateEl(i))));
-        const ans = await collect(players, () => ({ look: "sglift", skin: "lk-olympus", target, turn: t + 1, of: LIFTS }), { ms: LIFT_MS, bar, onAnswer: (pid) => waitFor(byId(pid)) }); players.forEach((p) => got.set(p.id, ans.get(p.id)?.value));
+        const ans = await collect(players, () => ({ look: "sglift", skin: "lk-olympus", target, turn: t + 1, of: LIFTS }), { ms: LIFT_MS, bar, onAnswer: (pid) => { order.push(pid); waitFor(byId(pid)); } }); players.forEach((p) => got.set(p.id, ans.get(p.id)?.value));
       } else {
         let pad; const list = h("p", { class: "sg-onbar" }, "Nothing on the bar"), v = await local(LIFT_MS * 1.5, (end) => {
           pad = platePad({ sound: sfx, onGo: end, onChange: (l) => { load(l); list.textContent = l.map((i) => PLATES[i]).join(" + ") || "Nothing on the bar"; } });
@@ -58,35 +61,35 @@ export async function challenges(G) {
         }, () => pad.on()); pad.stop(); got.set(me.id, v);
       }
       if (!at()) return; bar.set(0); clearTags();
-      const res = players.map((p) => { const w = weigh(got.get(p.id)); return { p, w, on: got.get(p.id), ok: w === target }; }), good = res.filter((r) => r.ok), show = good[0] || (solo && res[0].w ? res[0] : { on });
+      const res = players.map((p) => { const w = weigh(got.get(p.id)); return { p, w, on: got.get(p.id), ok: w === target }; }), good = res.filter((r) => r.ok), show = good[0] || (solo && res[0].w ? res[0] : { on }), quick = pay(res, order);
       load(show.on); act(good.length ? "lift" : "flop"); sfx(good.length ? "lift" : "drop"); say(one(good.length ? SAYS.hercules.good : SAYS.hercules.bad));
       res.forEach((r) => tag(r.p, r.w === null ? "Nothing" : `${r.w} kg`, r.ok ? "good" : "bad"));
       const sum = `${(good[0]?.on || on).slice().sort((a, b) => a - b).map((i) => PLATES[i]).join(" + ")} = ${target}`;
       if (!remote) side(big(good.length ? "Perfect lift!" : res[0].w ? "Wrong weight!" : "Too slow!"), h("p", { class: "sg-onbar" }, sum));
-      news(solo ? (good.length ? "He’s got it up!" : "He’s dropped it!") : good.length === players.length ? "Everybody’s spot on!" : good.length ? `${good.length > 3 ? `${good.length} of you` : names(good.map((r) => r.p.name))} got it!` : "Nobody got it!", h("p", { class: "sum" }, sum));
-      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, 1)); heights();
-      res.forEach((r) => did(r.p, r.ok, r.ok ? "Perfect lift!" : r.w === null ? "Too slow!" : "Wrong weight!", r.ok || r.w === null ? sum : `You loaded ${r.w}. ${sum}`, r.ok ? 1 : 0));
+      news(solo ? (good.length ? "He’s got it up!" : "He’s dropped it!") : good.length === players.length ? "Everybody’s spot on!" : good.length ? `${good.length > 3 ? `${good.length} of you` : names(good.map((r) => r.p.name))} got it!` : "Nobody got it!", h("p", { class: "sum" }, sum), quick);
+      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, r.by)); heights();
+      res.forEach((r) => did(r.p, r.ok, r.ok ? "Perfect lift!" : r.w === null ? "Too slow!" : "Wrong weight!", r.ok || r.w === null ? sum + (r.extra && `.${r.extra}`) : `You loaded ${r.w}. ${sum}`, r.by));
       await hold(4200, true);
     }
   }
 
   /* ---------- Athena's Riddles ---------- */
   async function riddles() {
-    await meet("athena", "Athena’s Riddles", "Find the number that comes next. Every right answer is up one block.", "Work out which number comes next.");
+    await meet("athena", "Athena’s Riddles", `Find the number that comes next. A right answer is ${PTS} points${solo ? "" : `, and the first gets ${FIRST} extra`}.`, "Work out which number comes next.");
     const stone = (n, c = "") => h("div", { class: `sg-stone ${c}` }, n);
     for (let t = 0; t < RIDDLES && at(); t++) {
-      const { row, a, how } = riddleFor(t), got = new Map(); clearTags(); say(SAYS.athena.ask()); sfx("ask"); ui.hud("Riddle", `${t + 1} of ${RIDDLES}`);
+      const { row, a, how } = riddleFor(t), got = new Map(), order = []; clearTags(); say(SAYS.athena.ask()); sfx("ask"); ui.hud("Riddle", `${t + 1} of ${RIDDLES}`);
       if (remote) {
-        slab("stones", row.map((n) => stone(n)), stone("?", "q")); const ans = await collect(players, () => ({ look: "sgsum", skin: "lk-olympus", head: "What comes next?", sum: `${row.join(", ")}, ?`, long: true }), { ms: RIDDLE_MS, bar, onAnswer: (pid) => waitFor(byId(pid)) }); players.forEach((p) => got.set(p.id, ans.get(p.id)?.value ?? null));
+        slab("stones", row.map((n) => stone(n)), stone("?", "q")); const ans = await collect(players, () => ({ look: "sgsum", skin: "lk-olympus", head: "What comes next?", sum: `${row.join(", ")}, ?`, long: true }), { ms: RIDDLE_MS, bar, onAnswer: (pid) => { order.push(pid); waitFor(byId(pid)); } }); players.forEach((p) => got.set(p.id, ans.get(p.id)?.value ?? null));
       } else {
         let pad; const v = await local(RIDDLE_MS * 1.3, (end) => { pad = keyPad({ sound: sfx, onGo: end }); side(big("What comes next?"), h("div", { class: "sg-seq" }, `${row.join(", ")}, `, pad.out)); under("pad", pad.el); pad.el.querySelector("button").focus({ preventScroll: true }); }, () => pad.value()); pad.stop(); got.set(me.id, v);
       }
       if (!at()) return; bar.set(0); clearTags();
-      const res = players.map((p) => ({ p, v: got.get(p.id), ok: got.get(p.id) === a })), good = res.filter((r) => r.ok);
+      const res = players.map((p) => ({ p, v: got.get(p.id), ok: got.get(p.id) === a })), good = res.filter((r) => r.ok), quick = pay(res, order);
       act(good.length ? "hop" : "flop"); sfx(good.length ? "right" : "none"); say(one(good.length ? SAYS.athena.good : SAYS.athena.bad)); res.forEach((r) => tag(r.p, r.v === null ? "Nothing" : r.v.toLocaleString("en-AU"), r.ok ? "good" : "bad"));
-      if (remote) slab("stones", row.map((n) => stone(n)), stone(a, "q"), h("p", {}, how)); else { side(big(good.length ? "Right!" : `It was ${a}!`), h("div", { class: "sg-seq" }, `${row.join(", ")}, `, gold(a)), h("p", {}, how)); news(good.length ? "The owl is impressed!" : "The owl saw that coming!", h("p", { class: "sum" }, how)); }
-      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, 1)); heights();
-      res.forEach((r) => did(r.p, r.ok, r.ok ? "Right!" : r.v === null ? "Too slow!" : "Not quite!", `${row.join(", ")}, ${a}. ${how}`, r.ok ? 1 : 0)); await hold(4600, true);
+      if (remote) slab("stones", row.map((n) => stone(n)), stone(a, "q"), h("p", {}, how, quick ? ` ${quick.textContent}` : "")); else { side(big(good.length ? "Right!" : `It was ${a}!`), h("div", { class: "sg-seq" }, `${row.join(", ")}, `, gold(a)), h("p", {}, how)); news(good.length ? "The owl is impressed!" : "The owl saw that coming!", h("p", { class: "sum" }, how)); }
+      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, r.by)); heights();
+      res.forEach((r) => did(r.p, r.ok, r.ok ? "Right!" : r.v === null ? "Too slow!" : "Not quite!", `${row.join(", ")}, ${a}. ${how}${r.extra}`, r.by)); await hold(4600, true);
     }
   }
 
@@ -100,7 +103,7 @@ export async function challenges(G) {
 
   /* ---------- Poseidon's Flood ---------- */
   async function deep() {
-    await meet("poseidon", "Poseidon’s Flood", `Every right answer lifts you up. Get ${DRY} before the water does: dry is up two, the most right is up three, and going under costs you one.`, `Quick sums! Get ${DRY} right to stay dry.`);
+    await meet("poseidon", "Poseidon’s Flood", `Every right answer is ${EACH} points. Get ${DRY} right to stay dry, for 100 extra${solo ? "" : ", and the most right gets another 100"}. Go under and you lose 100.`, `Quick sums! Get ${DRY} right to stay dry.`);
     const sums = floodSums(60), ask = ([a, op, b]) => `${a} ${op} ${b}`, round = fresh(), st = new Map(players.map((p) => [p.id, { i: 0, right: 0, wet: false }])), up = (n) => 122 + Math.min(n, 9) * 15;
     const water = h("div", { class: "sg-water", html: ['<svg viewBox="0 0 3000 1400"><path d="', "M0 1400L0 30", " q25 -26 50 0t50 0".repeat(30), "L3000 1400Z", '"/><path d="M0 1400L0 56', " q25 24 50 0t50 0".repeat(30), 'L3000 1400Z"/></svg>'].join("") }); mid.append(water);
     let left = FLOOD_MS, level = 0, open = true, pad = null;
@@ -123,16 +126,16 @@ export async function challenges(G) {
       side(h("div", { class: "sg-seq" }, q, pad.out), tally); next(`Get ${DRY} right to stay dry`); under("pad", pad.el); pad.el.querySelector("button").focus({ preventScroll: true });
     });
     open = false; stop(); clearTimeout(chatter); pad?.stop(); if (!at()) return;
-    const best = Math.max(...players.map((p) => st.get(p.id).right)), res = players.map((p) => { const n = st.get(p.id).right; return { p, n, by: n < DRY ? -1 : n === best && (!solo || n >= 8) ? 3 : 2 }; }), wet = res.filter((r) => r.by < 0), top = res.filter((r) => r.by === 3);
-    clearTags(); res.forEach((r) => tag(r.p, r.by < 0 ? "Glug" : `${r.n} right`, r.by < 0 ? "bad" : r.by === 3 ? "gold" : "good")); say(!wet.length ? SAYS.poseidon.good[0] : wet.length === players.length ? SAYS.poseidon.bad[0] : SAYS.poseidon.some); act("hop"); sfx(wet.length ? "glug" : "right"); mid.querySelector(".sg-side")?.remove();
+    const best = Math.max(...players.map((p) => st.get(p.id).right)), res = players.map((p) => { const n = st.get(p.id).right; return { p, n, top: n >= DRY && n === best && (!solo || n >= 8), by: n < DRY ? -100 : n * EACH + (n === best && (!solo || n >= 8) ? 200 : 100) }; }), wet = res.filter((r) => r.by < 0), top = res.filter((r) => r.top);
+    clearTags(); res.forEach((r) => tag(r.p, r.by < 0 ? "Glug" : `${r.n} right`, r.by < 0 ? "bad" : r.top ? "gold" : "good")); say(!wet.length ? SAYS.poseidon.good[0] : wet.length === players.length ? SAYS.poseidon.bad[0] : SAYS.poseidon.some); act("hop"); sfx(wet.length ? "glug" : "right"); mid.querySelector(".sg-side")?.remove();
     news(solo ? (wet.length ? "Glug!" : "Dry as a bone!") : !wet.length ? "Everybody stayed dry!" : wet.length === players.length ? "Everybody got wet!" : `${top.length > 3 ? `${top.length} of you` : names(top.map((r) => r.p.name))} climbed the highest!`, h("p", {}, solo ? `You got ${best} right.` : `${best} right${top.length > 1 ? " each" : ""}.${wet.length && wet.length < 4 && wet.length < players.length ? ` ${names(wet.map((r) => r.p.name))} went under.` : ""}`));
     await hold(1500); if (!at()) return; water.classList.add("out"); water.style.transform = "translateY(900px)"; flood.clear(); heights(); res.forEach((r) => move(r.p, r.by)); sfx(wet.length ? "zap" : "up");
-    res.forEach((r) => did(r.p, r.by > 0, r.by < 0 ? "Glug!" : r.by === 3 ? "Highest of all!" : "Nice and dry!", `You got ${r.n} right.`, r.by)); await hold(4600, true);
+    res.forEach((r) => did(r.p, r.by > 0, r.by < 0 ? "Glug!" : r.top ? "Highest of all!" : "Nice and dry!", `You got ${r.n} right.`, r.by)); await hold(4600, true);
   }
 
   /* ---------- Aphrodite's Matchmaking ---------- */
   async function hearts() {
-    await meet("aphrodite", "Aphrodite’s Matchmaking", solo ? "Join two hearts that make 100. Every couple is up one block. A bad match and she sulks for a moment." : "Join two hearts that make 100. The first to match a couple gets the block, so be quick. A bad match and you have to sit out for a moment.", "Tap two hearts that make 100. Be quick!");
+    await meet("aphrodite", "Aphrodite’s Matchmaking", solo ? `Join two hearts that make 100. Every couple is ${COUPLE} points. A bad match and she sulks for a moment.` : `Join two hearts that make 100. The first to match a couple gets ${COUPLE} points, and the best matchmaker gets 100 extra. A bad match and you sit out for a moment.`, "Tap two hearts that make 100. Be quick!");
     const total = solo ? 8 : 6 + 2 * Math.ceil(players.length / 2), deck = couples(total), board = Array(8).fill(null), round = fresh(), st = new Map(players.map((p) => [p.id, { n: 0, out: 0 }])), gone = new Map(); let left = HEARTS_MS, open = true, found = 0, finish = null, pad;
     /** New hearts only ever arrive two couples at a time, or the empty places would give the answer away. */
     const fill = () => { const free = board.map((n, i) => (n === null ? i : -1)).filter((i) => i >= 0).sort(() => Math.random() - .5); while (free.length > 1 && deck.length) for (const n of deck.pop()) board[free.pop()] = n; };
@@ -143,7 +146,7 @@ export async function challenges(G) {
       const i = board.indexOf(a), j = board.indexOf(b); clearTimeout(chatter); chatter = setTimeout(lonely, 4500);
       if (i < 0 || j < 0) { const w = gone.get(a) || gone.get(b); sfx("late"); return sync(p, { said: { late: w?.name || "Somebody", n: i < 0 ? a : b } }); }
       if (a + b === 100) {
-        board[i] = board[j] = null; gone.set(a, p).set(b, p); found++; s.n++; draw(); move(p, 1); tag(p, couple(s.n), "good"); sfx("kiss"); act("hop"); say(SAYS.aphrodite.good(a, b)); sync(p, { said: { ok: true, a, b } });
+        board[i] = board[j] = null; gone.set(a, p).set(b, p); found++; s.n++; draw(); move(p, COUPLE); tag(p, couple(s.n), "good"); sfx("kiss"); act("hop"); say(SAYS.aphrodite.good(a, b)); sync(p, { said: { ok: true, a, b } });
         if (found === total) setTimeout(() => finish?.(), 1200); else if (board.filter((n) => n === null).length >= 4 && deck.length) setTimeout(() => { if (open) { fill(); draw(); sync(); } }, 700);
       } else { s.out = now + 2000; tag(p, `${a + b}`, "bad"); sfx("broken"); act("flop"); say(SAYS.aphrodite.bad(a, b)); if (!remote) pad.sulk(2000); sync(p, { said: { ok: false, a, b } }); }
     }
@@ -153,7 +156,8 @@ export async function challenges(G) {
     await race(HEARTS_MS, (l) => { left = l; }, (end) => { finish = end; sync(); }); open = false; stop(); clearTimeout(chatter); pad.stop(); if (!at()) return;
     const best = Math.max(...players.map((p) => st.get(p.id).n)), top = players.filter((p) => st.get(p.id).n === best); say(SAYS.aphrodite.bye); act("hop"); sfx("over"); mid.querySelector(".sg-side")?.remove();
     news(solo ? couple(best) + "!" : !best ? "Nobody found love!" : `${top.length > 3 ? `${top.length} of you are` : top.length > 1 ? `${names(top.map((p) => p.name))} are` : `${top[0].name} is`} the best matchmaker${top.length > 1 ? "s" : ""}!`, h("p", {}, found === total ? "Every single number has been taken." : `${couple(best)}${top.length > 1 ? " each" : ""}. ${total - found} never found each other.`));
-    players.forEach((p) => { const { n } = st.get(p.id); did(p, n > 0, n ? couple(n) + "!" : "No couples!", n ? "Aphrodite wants you at every wedding." : "Aphrodite says it’s them, not you."); }); await hold(5000, true);
+    if (!solo && best) { await hold(1400); if (!at()) return; top.forEach((p) => move(p, 100)); sfx("up"); }
+    players.forEach((p) => { const { n } = st.get(p.id), won = !solo && n > 0 && n === best; did(p, n > 0, n ? couple(n) + "!" : "No couples!", won ? "The best matchmaker, for 100 extra!" : n ? "Aphrodite wants you at every wedding." : "Aphrodite says it’s them, not you.", won ? 100 : 0); }); await hold(5000, true);
   }
 
   stage.classList.add("trial");
