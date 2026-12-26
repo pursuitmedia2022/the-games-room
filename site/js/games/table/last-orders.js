@@ -127,5 +127,5 @@ export default async function play(root, game) {
   await hold(6500, "Final scores"); if (!alive()) return;
   if (solo ? dry : best.length) { if (remote) phoneWait("Eyes on the TV. The drinks are on the winner!"); await playFilm(winFilm(best), players); if (!alive()) return; } // through the roof
   window.removeEventListener("gamesroom:leave", leave); st.destroy();
-  finish(ui.body, game, players, { lines: ["Last orders! Thanks for playing.", SAFE], onAgain: () => play(root, game) });
+  finish(ui.body, game, players, { lines: ["Last orders! Thanks for playing.", SAFE], onAgain: () => play(root, game), end: { winners: solo ? (dry ? players : []) : best } });
 }
