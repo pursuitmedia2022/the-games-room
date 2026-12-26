@@ -23,7 +23,7 @@ export const lookFelt = (id) => tableTheme("lk-" + id);
 const SIZE = 0.8; // Kevin 2026-12-23: smaller, with plenty of empty space round it
 const HOLD = 3200; // how long the answer moment stays before the facts
 // The middle of each stage, in its own units.
-const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "close-call": [677, 437], "last-orders": [655, 424], "the-ladder": [690, 426] };
+const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "close-call": [677, 437], "the-ladder": [690, 426] };
 const FLOOR = 628; // where the line-up's floor starts, in stage units
 
 const el = (cls, inner = "", style = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = inner; if (style) d.style.cssText = style; return d; };
@@ -229,26 +229,6 @@ const BUILD = {
     });
     stage.append(el("neon", "or"));
     api.reveal = () => a.querySelectorAll(".answer").forEach((b) => (b.querySelector(".band").textContent = b.classList.contains("correct") ? "Now showing" : "Cancelled"));
-  },
-
-  /* Last Orders: the question is printed on the bar bill, and wrong answers go on your tab (ctx.tab: player id -> sips). */
-  "last-orders"({ stage, take, q, panel, ctx, fits, api }) {
-    const { players, tab, no } = ctx;
-    const bill = el("lo-paper bill", '<div class="lo-top"><span>Last Orders</span><span class="no"></span></div><div class="lo-q"></div><div class="lo-a"></div>');
-    bill.querySelector(".no").textContent = no;
-    const mine = el("lo-paper tab" + (players.length > 5 ? " many" : ""), "<div class=\"lo-top\"><span>Tonight's tab</span></div><div class=\"lo-rows\"></div><div class=\"lo-sum\"><span>Sips</span><b></b></div>");
-    const rows = new Map(players.map((p) => {
-      const n = h("b", {}), r = h("div", { class: "lo-row" }, chipEl(p, "lo-chip"), h("span", {}, p.name), n);
-      mine.querySelector(".lo-rows").append(r);
-      return [p.id, { r, n }];
-    }));
-    const count = () => { let sum = 0; for (const p of players) { const v = tab.get(p.id), x = rows.get(p.id); sum += v; if (x.n.textContent && x.n.textContent !== String(v)) x.r.classList.add("up"); x.n.textContent = v; } mine.querySelector(".lo-sum b").textContent = sum; };
-    count();
-    stage.append(bill, mine);
-    const qq = take(q(".question"), bill.querySelector(".lo-q")), a = take(q(".answers"), bill.querySelector(".lo-a"));
-    fits.push(() => fit(qq, 54, 28));
-    a.querySelectorAll(".answer").forEach((b) => { const lab = b.querySelector(".label"); fits.push(() => fit(lab, 34, 18)); });
-    api.reveal = count;
   },
 
   /* The Ladder: a champagne tower. Every right answer pours the next glass; then the question makes way for the choice. */
