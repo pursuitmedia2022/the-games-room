@@ -11,6 +11,8 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
   performance.now = () => t0 + (now() - t0) * k; window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / k, ...a); window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / k), ...a);
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+/** The intro film comes on before the first go, and Skip ends it. */
+const film = async (p, who) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Truth or Sip intro film", `${who}: the wrong film`); await f.locator(".film-skip").click(); await f.waitFor({ state: "detached" }); };
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); } };
 /** Everything stays on its part of the picture: words inside the board, flags apart, names on their flags, the priest's line between the two ends. */
@@ -30,7 +32,7 @@ const counts = (p) => p.evaluate(() => [...document.querySelectorAll(".vow-flag"
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
-  await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "4", exact: true }).click({ timeout: 15_000 });
+  await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "4", exact: true }).click({ timeout: 15_000 }); await film(p, "solo");
   let goes = 0, last = []; const qs = new Set(), end = Date.now() + 100_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     const b = p.locator(".vow-acts button"), n = await b.count(); await fits(p, "solo");
@@ -52,7 +54,7 @@ async function group(n) {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 5); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); phones.push(ph);
   }
-  await open(tv); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await open(tv); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, "tv");
   const T = `tv${n}-`, end = Date.now() + 200_000; let goes = 0, votes = 0, last = []; await tv.locator(".vow-flag").nth(n - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
     await fits(tv, `TV of ${n}`);
@@ -75,7 +77,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1500, 1000], [1024, 768], [2560, 1080], [844, 390]].map(async ([width, height]) => {
     const small = height < 500, ctx = await browser.newContext(small ? { ...devices["iPhone 13 landscape"], viewport: { width, height } } : { viewport: { width, height } }); await fast(ctx, 5); const p = await ctx.newPage(), who = `${width}x${height}`; watch(p, who);
-    await open(p); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "8", exact: true }).click({ timeout: 15_000 });
+    await open(p); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "8", exact: true }).click({ timeout: 15_000 }); await film(p, "shapes");
     await p.locator(".vow-acts button").first().waitFor({ timeout: 15_000 }); await p.waitForTimeout(500); await fits(p, who); await shot(p, who); await ctx.close();
   })); console.log("shapes looked at");
 }

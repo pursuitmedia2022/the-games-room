@@ -12,6 +12,8 @@ import { lookFelt } from "../../lib/looks.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { MIC_FILM } from "../../lib/tosfilm.js";
 import { TRUTHS } from "../../data/drinking.js";
 
 const PICK_MS = 45_000, VOTE_MS = 60_000; // the vote waits for the story, so it gets longer
@@ -35,19 +37,23 @@ const BIG_HORNS = `<svg class="vow-horns" viewBox="0 0 100 44" aria-hidden="true
 const FLAG = '<svg class="vow-cloth" viewBox="0 0 114 118" preserveAspectRatio="none" aria-hidden="true"><path class="c" d="M3 0H111V90L57 115L3 90Z"/><path d="M3 0H111V90L57 115L3 90Z" fill="url(#vow-fold)"/><path class="s" d="M9 0V86L57 108L105 86V0"/><path class="e" d="M3 0V90L57 115L111 90V0"/><circle cx="57" cy="119" r="6"/></svg>';
 const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vow-fold"><stop offset="0" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-opacity=".06"/><stop offset="1" stop-opacity=".3"/></linearGradient><linearGradient id="vow-horn" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".45" stop-color="#e3203c"/><stop offset="1" stop-color="#8f0d22"/></linearGradient></defs></svg>';
 
+let filmShown = false; // the intro film plays once each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  themeSong("fatherpint", "backpew"); // sung once on the start screen
+  const film = !filmShown;
+  if (film) MIC_FILM.load(); else themeSong("fatherpint", "backpew"); // the film has the song in it, and nothing else plays before it
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "choir", "boing", "laugh", "gasp", "m-glug", "tick"]);
   await intro(ui.body, game, { extra: opts,
     rules: ["Everyone sits in the pew. One at a time, you're called into the booth and your question goes up on the board.", "Truth: answer it out loud, honestly. Then the room votes. If they believe you, it's a halo and 10 points. If they don't, you sip.", "Sip: keep your secret, take a drink and wear the devil horns.", "Most halos at the end wins."] });
   if (!life.alive) return;
-  musicStart("backpew");
   lookFelt("truth");
   const players = await seated(ui.body, 2);
   if (!life.alive) return;
+  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Father Pint is testing his microphone."); await playFilm(MIC_FILM, players); if (!life.alive) return; }
+  musicStart("backpew");
   const party = isParty(players), n = players.length, rounds = n < 4 ? 5 : n < 6 ? 4 : 3, turns = n * rounds;
   const deck = dealLevel(TRUTHS, "tos", opts.level(), turns), T = chapel(ui, players);
   phoneWait("Take a pew. Father Pint is on his way.");
