@@ -21,6 +21,21 @@ let busy = Promise.resolve();
 export async function curtainsOpen() {
   for (let was = null; was !== busy;) { was = busy; await was.catch(() => {}); }
 }
+let held = null; // while a curtain is shut: what it is waiting for
+/** Keep a shut curtain and its logo where they are until this promise settles, 15 seconds at most (Kevin 2026-12-26: "Why cant the logo in front of
+ *  the curtain just stay there until everything is ready to go?"). False if no curtain is shut. */
+export function holdCurtain(ready) {
+  if (!held) return false;
+  held.push(ready); return true;
+}
+/** Every picture on the page behind has arrived. */
+const pictures = () => Promise.allSettled([...document.querySelectorAll("main img:not([loading=lazy])")].filter((i) => i.src && !i.complete).map((i) => new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })));
+async function everythingReady() {
+  let late = false; const limit = wait(15000).then(() => { late = true; });
+  while (held.length && !late) await Promise.race([Promise.allSettled(held.splice(0)), limit]);
+  await Promise.race([pictures(), wait(5000), limit]);
+  if (held.length && !late) await everythingReady(); // something else turned up meanwhile
+}
 // `before`: a promise to wait for (a font, say) before the curtains start to close.
 export function curtain({ show, during, hold = 1200, before } = {}) {
   const run = async () => {
@@ -36,7 +51,7 @@ export function curtain({ show, during, hold = 1200, before } = {}) {
     const move = (closing) => Promise.all([[L, OPEN_L], [R, OPEN_R]].map(([p, open]) => p.animate(
       [{ transform: closing ? open : SHUT }, { transform: closing ? SHUT : open }],
       { duration: closing ? 980 : 1100, easing: closing ? "cubic-bezier(.62,.02,.18,1)" : "cubic-bezier(.38,0,.22,1)", fill: "forwards" }).finished.catch(() => {})));
-    el.className = "curtain on"; void el.offsetWidth;
+    el.className = "curtain on"; void el.offsetWidth; held = [];
     el.classList.add("closing"); play("curtain");
     const shut = move(true);
     // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
@@ -44,7 +59,10 @@ export function curtain({ show, during, hold = 1200, before } = {}) {
     await Promise.all([shut, wait(1000), Promise.race([Promise.all(imgs), wait(6000)])]);
     el.classList.add("showing");
     // Swap the page behind the closed curtains while the logo is still up, so it is ready before they open.
-    await Promise.all([wait(show ? hold : 150), Promise.resolve().then(() => during?.())]);
+    try {
+      await Promise.all([wait(show ? hold : 150), Promise.resolve().then(() => during?.())]);
+      await everythingReady();
+    } finally { held = null; }
     // Logo goes back out, the dark stage behind the panels clears, then the curtains open on the new page.
     el.classList.remove("showing"); el.classList.add("closed", "clear");
     await wait(show ? 650 : 50);
