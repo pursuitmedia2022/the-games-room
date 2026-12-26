@@ -12,7 +12,7 @@ import { musicStart, themeSong } from "../../lib/music.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
 import { playFilm } from "../../lib/film.js";
-import { BORING_FILM } from "../../lib/ldfilm.js";
+import { BORING_FILM, prizeFilm } from "../../lib/ldfilm.js";
 import { NEVER } from "../../data/drinking.js";
 import { LIFT } from "../../data/liftlines.js";
 
@@ -69,5 +69,6 @@ export default async function play(root, game) {
   if (!life.alive) return;
   T.stop();
   const top = Math.max(...players.map((p) => p.score)), worst = players.filter((p) => p.score === top).map((p) => p.name);
+  if (top) { if (party) phoneWait("Eyes on the TV! Somebody has won a prize."); await playFilm(prizeFilm(players.filter((p) => p.score === top)), players); if (!life.alive) return; } // the biggest sinner gets the golden grape
   finish(ui.body, game, players, { lines: [solo ? `You’ve done ${top / 10} of ${rounds}.` : top ? `Biggest ${worst.length > 1 ? "sinners" : "sinner"}: ${names(worst)}.` : "Not one sinner. Nobody believes you.", SAFE], onAgain: () => play(root, game) });
 }

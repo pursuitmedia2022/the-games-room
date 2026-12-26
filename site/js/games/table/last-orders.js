@@ -13,7 +13,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { navBar } from "../../lib/remote.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
-import { PUB_FILM } from "../../lib/lofilm.js";
+import { PUB_FILM, winFilm } from "../../lib/lofilm.js";
 import { LEN } from "../../data/lenlines.js";
 import { floodStage, floodSfx as sfx, pubReady, PINT } from "../../lib/flood.js";
 
@@ -42,7 +42,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true; if (remote) phoneWait("Eyes on the TV. Somebody only wants one quiet beer.");
     await playFilm(PUB_FILM, players); if (!life.alive) return;
-  } else musicStop();
+  } else { musicStop(); PUB_FILM.load(); }
   musicStart("pubsession");
   players.forEach((p) => { p.score = 0; });
   const st = floodStage(players), sips = new Map(players.map((p) => [p.id, 0])), [L, M, R] = st.cells;
@@ -125,6 +125,7 @@ export default async function play(root, game) {
   st.talk(line(LEN.end, "end")); sfx((solo ? dry : best.length) ? "win" : "none");
   players.forEach((p) => tell(p, { step: "wait", big: solo ? "Last orders!" : best.includes(p) ? "You win!" : "Last orders!", text: `You had ${sipped(sips.get(p.id))}.`, end: true }));
   await hold(6500, "Final scores"); if (!alive()) return;
+  if (solo ? dry : best.length) { if (remote) phoneWait("Eyes on the TV. The drinks are on the winner!"); await playFilm(winFilm(best), players); if (!alive()) return; } // through the roof
   window.removeEventListener("gamesroom:leave", leave); st.destroy();
   finish(ui.body, game, players, { lines: ["Last orders! Thanks for playing.", SAFE], onAgain: () => play(root, game) });
 }

@@ -28,6 +28,8 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
 const open = async (p) => { await p.goto(`${base}/?nowelcome#/never-have-i-ever`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
 /** The intro film after Start: it comes on, and Skip ends it. */
 const film = async (p, who) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Never Have I Ever intro film", `${who}: the wrong film`); await shot(p, `${who}-film`, 900); await f.locator(".film-skip").click(); };
+/** The winner's film, before the cashier. */
+const won = async (p, who) => { const f = p.locator('.film:not(.out)[aria-label="The winner\'s film"]'); if (!await f.count()) return 0; await shot(p, `${who}-win`, 2500); await f.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }).catch(() => {}); return 1; };
 const sins = (p) => p.evaluate(() => [...document.querySelectorAll(".ld-plate b")].map((e) => +e.textContent));
 const depths = (p) => p.evaluate(() => [...document.querySelectorAll(".ld-car")].map((e) => parseFloat(e.style.getPropertyValue("--y"))));
 
@@ -35,8 +37,9 @@ const depths = (p) => p.evaluate(() => [...document.querySelectorAll(".ld-car")]
 async function alone(n) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(), who = n === 1 ? "solo" : `local${n}`; watch(p, who);
   await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: String(n), exact: true }).click({ timeout: 15_000 }); await film(p, who);
-  let goes = 0, last = [], down = []; const qs = new Set(), end = Date.now() + 90_000;
+  let goes = 0, films = 0, last = [], down = []; const qs = new Set(), end = Date.now() + 90_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
+    if (await won(p, who)) { films++; continue; }
     const next = p.locator(".ld-acts button:not(.ld-btn):not(.tg-btn)"), ask = p.locator(".ld-acts :is(.ld-btn, .tg-btn)");
     if (await next.count()) { last = await sins(p); down = await depths(p); await shot(p, `${who}-down`, 700); await fits(p, who); await next.click({ timeout: 600 }).catch(() => {}); }
     else if (await ask.count()) {
@@ -46,7 +49,7 @@ async function alone(n) {
     }
     await p.waitForTimeout(25);
   }
-  check(await p.locator(".result").count(), `${who} did not finish`); check(goes === 15 && last[0] === 15 && (n === 1 || last[1] === 0), `${who}: ${goes} goes, ${last}`); check(down[0] < 650, `${who}: 15 sins is too far down (${down[0]})`);
+  check(await p.locator(".result").count(), `${who} did not finish`); check(films === 1, `${who}: ${films} winner's films`); check(goes === 15 && last[0] === 15 && (n === 1 || last[1] === 0), `${who}: ${goes} goes, ${last}`); check(down[0] < 650, `${who}: 15 sins is too far down (${down[0]})`);
   await shot(p, `${who}-result`, 700); console.log(`${who}: ${goes} goes, sins ${last}`); await ctx.close();
 }
 async function group(n) {
@@ -57,8 +60,9 @@ async function group(n) {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 20_000 }); return ph;
   }));
   await open(tv); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
-  const T = `tv${n}-`, end = Date.now() + 150_000; let taps = 0, last = [], round = 0; await tv.locator(".ld-plate").nth(n - 1).waitFor({ timeout: 15_000 });
+  const T = `tv${n}-`, end = Date.now() + 150_000; let taps = 0, films = 0, last = [], round = 0; await tv.locator(".ld-plate").nth(n - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
+    if (await won(tv, `tv${n}`)) { films++; continue; }
     const next = tv.locator(".ld-acts .next");
     if (await next.count()) { last = await sins(tv); round++; if (round === 1) await shot(phones[0], "phone-down"); if (round === 8) await shot(tv, `${T}middle`, 700); if (round === 14) await shot(tv, `${T}late`, 700); await fits(tv, `TV of ${n}`); await next.click({ timeout: 500 }).catch(() => {}); }
     else await fits(tv, `TV of ${n}`);
@@ -70,7 +74,7 @@ async function group(n) {
     }));
     await tv.waitForTimeout(25);
   }
-  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(taps >= 15 * n - 2, `the party of ${n} only answered ${taps} times`); await shot(tv, `${T}result`, 900); console.log(`party of ${n} (${code}): ${taps} answers, sins ${last}`);
+  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(films === 1, `the party of ${n}: ${films} winner's films`); check(taps >= 15 * n - 2, `the party of ${n} only answered ${taps} times`); await shot(tv, `${T}result`, 900); console.log(`party of ${n} (${code}): ${taps} answers, sins ${last}`);
   await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {
