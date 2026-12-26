@@ -79,10 +79,10 @@ function huntLogo(soon) {
     `<span class="hnt-strip" style="left:19.4%;top:77.6%;width:65%;height:18.3%"><span class="hnt-run">${runner("mammoth", 0, 24.6, 89.4, 0)}${[34, 52, 70].map((r, i) => runner("hunter", r, 13.3, 63.8, i + 1)).join("")}</span></span></span></span>`;
 }
 
-// Get Off My Mountain! (Kevin 2026-12-26: "Just have the mountain with snow blowing off the peaks and letters a bit"): the snow is a six-second moving
-// picture that lies over the rock, and the rippling flag is another. All made by tools/mountain/logo.py, which also prints their places.
-const SUMMIT = "/brand/games/get-off-my-mountain.webp", SUMMIT_BOX = "aspect-ratio:1000/490";
-const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="get-off-my-mountain" style="${SUMMIT_BOX};--r:2.0408">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/get-off-my-mountain-${n}.webp" alt="">`).join("")}</span></span>`;
+// Uphill Battle (Kevin 2026-12-26: "get the snow coming off the edges like the old logo and the flag waving"; of the old one: "Just have the mountain with snow blowing off the peaks and letters a bit"): the snow is a six-second moving
+// picture that lies over the rock, and the rippling flag is another. All made by tools/slope/logo_pack.py, which also prints their places.
+const SUMMIT = "/brand/games/uphill-battle.webp", SUMMIT_BOX = "aspect-ratio:1000/557";
+const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="uphill-battle" style="${SUMMIT_BOX};--r:1.7953">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/uphill-battle-${n}.webp" alt="">`).join("")}</span></span>`;
 
 // Mine's Bigger, the pyramid (Kevin 2026-12-26: "dynamic", "i want the headdress to be a pyramid"): the cobra sways, its hood breathing. Every ten seconds the golden tip lifts off
 // with light pouring out, the cobra rears back and strikes, and BIGGER jumps out at you. Made by tools/pyramid/logo.py, which also prints the places in css/logofx.css.

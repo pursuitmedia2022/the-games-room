@@ -190,10 +190,10 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .hnt-run { position: absolute; inset: 0; animation: hnt-run 9s var(--d) linear infinite; } @keyframes hnt-run { 0% { transform: translateX(-101%); } 66%, 100% { transform: translateX(101%); } }
 .hnt-run img { transform-origin: 50% 90%; animation: hnt-step .29s calc(var(--n) * -.17s) ease-in-out infinite alternate; } @keyframes hnt-step { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-9%); } }
 
-/* Get Off My Mountain! (summitLogo in js/lib/logofx.js): powder blows off the snowy tips, and the flag ripples: both are moving pictures */
-.pcard .lgx[data-logo="get-off-my-mountain"] { scale: .95; } /* room round it on its menu card, like the others */
-.pcard .mid .lgx .smt-flag, .lgx-lobby .lgx .smt-flag { inset: auto; left: 59.4%; top: -.2%; width: 7.1%; height: 16.94%; max-width: none; }
-.pcard .mid .lgx .smt-snow, .lgx-lobby .lgx .smt-snow { inset: auto; left: 6%; top: -6.12%; width: 106%; height: 97.96%; max-width: none; pointer-events: none; }
+/* Uphill Battle (summitLogo in js/lib/logofx.js): powder blows off the snowy tips, and the flag ripples: both are moving pictures */
+.pcard .lgx[data-logo="uphill-battle"] { scale: .9; } /* room round it on its menu card, like the others */
+.pcard .mid .lgx .smt-flag, .lgx-lobby .lgx .smt-flag { inset: auto; left: 53.05%; top: 1.53%; width: 8.94%; height: 8.27%; max-width: none; }
+.pcard .mid .lgx .smt-snow, .lgx-lobby .lgx .smt-snow { inset: auto; left: 6%; top: 0; width: 102%; height: 96.95%; max-width: none; pointer-events: none; }
 
 /* Mine's Bigger, the pyramid (pyramidLogo in js/lib/logofx.js). One round is 10 seconds: a gleam over the gold, then the tip lifts off, the cobra strikes, and BIGGER jumps */
 .pcard .lgx[data-logo="mines-bigger"] { scale: .68; } /* room round it on its menu card, like the others */
