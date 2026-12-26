@@ -61,7 +61,7 @@ const TRACKS = {
   lastcape: N("lastcape", 50.7, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
   stolentache: N("stolentache", 49.6, .26), getawayride: N("getawayride", 31.6, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
-  crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), crazynight: N("crazynight", 33.2, .26), onthewinner: N("onthewinner", 22.64998, .26), // Last Orders
+  crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), crazynight: N("crazynight", 11.9, .26), onthewinner: N("onthewinner", 22.64998, .26), // Last Orders
   // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
   begood: N("begood", 46.3, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
@@ -78,11 +78,11 @@ const TRACKS = {
   oil: N("oil", 16.89841), tobacco: N("tobacco", 17.99256), pharma: N("pharma", 16.68594), tech: N("tech", 14.21946),
   bust: N("bust", 15.33134), bidding: N("war", 11.99578), trade: N("trade", 12.82576),
   // Kings Cup, The King's Bathwater (2026-12-26): "Who's Drinking the Tub?" is sung on the start screen, then "Rubber Duck Lounge" loops under the game
-  bubbledisco: N("bubbledisco", 26.8, .26), punchbowl: N("punchbowl", 35.55599, .26), drinkingthetub: N("drinkingthetub", 35.55599, .26), rubberduck: N("rubberduck", 24.00367, .13),
+  bubbledisco: N("bubbledisco", 26.8, .26), punchbowl: N("punchbowl", 10.6, .26), drinkingthetub: N("drinkingthetub", 35.55599, .26), rubberduck: N("rubberduck", 24.00367, .13),
   // Never Have I Ever, The Lift Down (Kevin 2026-12-26): the devil sings "Come On Down" on the start screen, then the hotel lift music loops under the game
-  comeondown: N("comeondown", 30.67918, .26), liftmusic: N("liftmusic", 26.66961, .13), heavenisboring: N("heavenisboring", 40.4, .26), goldengrape: N("goldengrape", 37.6, .26), // the last two are the films' soundtracks (lib/ldfilm.js)
+  comeondown: N("comeondown", 30.67918, .26), liftmusic: N("liftmusic", 26.66961, .13), heavenisboring: N("heavenisboring", 11.2, .26), goldengrape: N("goldengrape", 37.6, .26), // the last two are the films' soundtracks (lib/ldfilm.js)
   // Ride the Bus, Cliffhanger (Kevin 2026-12-26 picked "Next Stop, Down"): sung on the start screen, then the country road tune loops under the game
-  parachute: N("parachute", 19.44, .26), shotgun: N("shotgun", 30.4, .26), nextstopdown: N("nextstopdown", 29.31249, .26), cliffroad: N("cliffroad", 41.38363, .13),
+  parachute: N("parachute", 19.44, .26), shotgun: N("shotgun", 12, .26), nextstopdown: N("nextstopdown", 29.31249, .26), cliffroad: N("cliffroad", 41.38363, .13),
   // Phony (Kevin 2026-12-26 picked "Everybody's Lovely"): sung on the start screen; the game itself stays quiet, because everybody is talking. maskfilm = the winner's film (lib/pnwinfilm.js)
   everybodyslovely: N("everybodyslovely", 27.4, .26), maskfilm: N("maskfilm", 27.6, .26),
   // Doodle Duel, Before Words (Kevin 2026-12-26 picked "Ooga Ooga Draw"): sung on the start screen, then the cave tune loops under the game
@@ -93,11 +93,11 @@ const TRACKS = {
   onemorecard: N("onemorecard", 30.6, .26), champagnetower: N("champagnetower", 20.25, .26),
   hitme: N("hitme", 31.31018, .26), viproom: N("viproom", 39.34898, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
-  fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)
+  fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), confess: N("confess", 12, .26), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)
   // Balls Deep, The Parents Are Away (Kevin 2026-12-26): the pop-punk song of that name is sung on the start screen, then "Act Normal" loops under the game
-  parentsaway: N("parentsaway", 35.35599, .26), actnormal: N("actnormal", 44.00862, .13), quietfriends: N("quietfriends", 40.6, .26), blastoff: N("blastoff", 20.39998, .26),
+  parentsaway: N("parentsaway", 35.35599, .26), actnormal: N("actnormal", 44.00862, .13), quietfriends: N("quietfriends", 11.9, .26), blastoff: N("blastoff", 20.39998, .26),
   // Most Likely To, The Daily Disgrace (Kevin 2026-12-26): the big band song "Extra! Extra!" is sung on the start screen, then "The Gossip" loops under the game
-  slownews: N("slownews", 36.2, .26), newboss: N("newboss", 35.6, .26), extraextra: N("extraextra", 26.61878, .26), thegossip: N("thegossip", 28.97478, .13),
+  slownews: N("slownews", 11.9, .26), newboss: N("newboss", 35.6, .26), extraextra: N("extraextra", 26.61878, .26), thegossip: N("thegossip", 28.97478, .13),
   // Get Off My Mountain! (Kevin 2026-12-26: "Yep. Better. Love it"): the goat's yodelling song is sung on the start screen; no tune of its own under the game yet. The last two are the films' soundtracks (lib/goatfilm.js)
   // Mine's Bigger (Kevin 2026-12-26 picked "The Mighty Choir"): sung on the start screen, then his other pick "Wrath of the Gods" loops under the game
   mightychoir: N("mightychoir", 29.83417, .26), wrathofthegods: N("wrathofthegods", 15.996, .13), goldencity: N("goldencity", 36.14998, .26), chosenone: N("chosenone", 23.81209, .26), // the last two are the films' soundtracks (lib/pyramidfilm.js)

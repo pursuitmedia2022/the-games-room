@@ -1,5 +1,5 @@
 # The winner's film for Truth or Sip, "Too Much Halo" (site/js/lib/tosfilm.js): Kevin's song from the chorus to the first fiddles, then straight to the end, with a few effects.
-# usage: python3 confessionfilm.py   -> site/audio/n-toomuchhalo. Prints the length music.js needs. (The intro film needs none: its sound is the song itself.)
+# usage: python3 confessionfilm.py   -> site/audio/n-toomuchhalo. Prints the length music.js needs. (The intro's soundtrack is in shortintros.py.)
 import subprocess, numpy as np, finalreel as f
 SR, LENGTH = f.SR, 20.4; CUT, ON = 11.28, 21.57; A = "../../site/audio/" # the cut leaves out six whole bars, the verse
 def rd(path): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")

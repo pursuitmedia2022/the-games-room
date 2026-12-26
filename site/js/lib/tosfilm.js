@@ -1,19 +1,21 @@
-// Truth or Sip's two films. The intro is a music video of Kevin's song "Bless Me, Father Pint" (2026-12-26: "just get into the song", "no talking and scene setting",
-// "have father pint get the point across visually during the song"): truth gets you a halo, a sip gets you horns, and Father Pint sings his way through the verse.
+// Truth or Sip's two films. The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): the first player whispers a confession to Father Pint, whose eyes
+// get wider and wider. His halo pops off, he downs a whole pint, and the pub goes wild, to the chorus of Bless Me, Father Pint.
 // The winner's film, "Too Much Halo" (his pick of three, then "more music and fun"), is at the bottom. The people are the chips of whoever is playing.
-// lib/film.js plays them. The intro's sound is the song itself; the winner's is a shorter cut of it (tools/sounds/confessionfilm.py). The pictures come from tools/confession/filmpack.py.
+// lib/film.js plays them. Each has one soundtrack, cut from the song (tools/sounds/confessionfilm.py). The pictures come from tools/confession/filmpack.py.
 // TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/confession/film.mjs).
 import { castOf } from "./film.js";
 
-const W = 1600, H = 900, LEN = 30.77, WLEN = 20.4;
+const W = 1600, H = 900, LEN = 12, WLEN = 20.4, POP = 2.7, C = 3.6, NAME = C + 3.75; // POP: his halo goes. C: the chorus. NAME: the logo
+/** Only the one who confesses pulls faces. */
+export const FACES = (i) => (i ? [] : ["flat", "sly"]);
 const DIR = "/brand/confession/film/", FACE = "Grenze", PICS = {}; let loading = null;
-const FILES = [...["chapel", "village", "doors", "booth-left", "booth-right", "f-pint", "cake", "bitten", "pint", "chair", "bloomers", "hat", "bell"].map((n) => `${DIR}${n}.webp`), "/brand/hubs/games/truth-or-sip.webp"];
+const FILES = [...["chapel", "village", "doors", "booth-left", "booth-right", "f-pint", "f-wide1", "f-wide2", "f-wide3", "f-shock", "f-sly", "f-halo", "pint", "chair"].map((n) => `${DIR}${n}.webp`), "/brand/hubs/games/truth-or-sip.webp"];
 const pic = (src) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[src.split("/").pop().split(".")[0]] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`800 60px "${FACE}"`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const SONG_FILM = { label: "The Truth or Sip intro film", song: "fatherpint", length: LEN, video: DIR + "intro.mp4", busy: 11, load,
-  make: async (ctx, players) => blessMe(ctx, await castOf(players), players.length) };
+export const SONG_FILM = { label: "The Truth or Sip intro film", song: "confess", length: LEN, video: DIR + "intro.mp4", busy: 6.2, load,
+  make: async (ctx, players) => blessMe(ctx, await castOf(players, FACES)) };
 
 /** The winner's film, "Too Much Halo" (Kevin's pick of three, 2026-12-26). best = the players with the most halos. */
 export const haloFilm = (best) => ({ label: "The winner's film", song: "toomuchhalo", length: WLEN, video: DIR + "win.mp4", busy: 17.2, load,
@@ -46,7 +48,7 @@ function kit(X, stars, pew) {
   const shadow = (x, y, w, a = 0.42) => { X.fillStyle = `rgba(12,4,22,${a})`; X.beginPath(); X.ellipse(x, y, w, w * 0.13, 0, 0, 7); X.fill(); };
   const put = (n, x, y, w, o = {}) => { const p = PICS[n], h = w * p.height / p.width; at(x, y, () => X.drawImage(p, -w / 2, o.foot ? -h : -h / 2, w, h), o); };
   /** One of the players, by the middle of the chip, d wide. */
-  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage(stars[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
+  const chip = (i, x, y, d, o) => at(x, y, () => X.drawImage((o?.mood && stars[i][o.mood]) || stars[i].chip, -d * 0.72, -d * 0.83, d * 1.44, d * 1.5), o);
   /** Father Pint, by the middle of his chip, d wide, halo and all. */
   const father = (x, y, d, o) => at(x, y, () => { const k = d / 328; X.drawImage(PICS["f-pint"], -197 * k, -272 * k, 398 * k, 484 * k); }, o);
   const glow = (x, y, r, c = "255,206,120", a = 0.8) => { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -74,71 +76,51 @@ function kit(X, stars, pew) {
   return { at, camera, shake, veil, shadow, put, chip, father, glow, rays, row, village, pewful, hop, stage, halo, horns };
 }
 
-/* ---------- before the first confession: the music video ---------- */
-export function blessMe(X, stars, players = 1) {
-  const many = clamp(players, 4, 8), pew = [...Array(many).keys()].slice(1); // at least four, so there is always somebody to sing along; stars[0] does the confessing
-  const { at, camera, shake, veil, shadow, put, chip, father, glow, rays, row, village, pewful, hop, stage, halo, horns } = kit(X, stars, pew);
-  const pop = (T, a) => (T < a ? 0 : spring((T - a) / 0.22));
-  /** Somebody with a halo popping on over their head, or a pair of horns and a pint. k: how far it has popped. */
-  const saint = (i, x, y, d, k, o) => { if (k > 0) glow(x, y - d * 0.3, d * 1.1, "255,214,120", 0.55 * k); chip(i, x, y, d, o); if (k > 0) halo(x, y - d * 0.86, d * 0.85 * k); };
-  const sinner = (i, x, y, d, k, o) => { if (k > 0) glow(x, y - d * 0.2, d * 1.1, "255,60,60", 0.5 * k); chip(i, x, y, d, o); if (k > 0) { horns(x, y - d * 0.66, d * 0.95, k); put("pint", x + d * 0.62, y + d * 0.24 + (1 - k) * 300, d * 0.4, { turn: -0.12 }); } };
+/* ---------- before the first confession: nobody says a word out loud ---------- */
+export function blessMe(X, stars) {
+  const all = [...stars.keys()], many = all.length; // stars[0] does the confessing
+  const { at, camera, shake, veil, shadow, put, chip, father, glow, rays, row, hop, stage, horns } = kit(X, stars, []);
+  /** Father Pint with another face, and without his halo: wide1 to wide3, shock or sly. halo: he still has it. */
+  const pint = (mood, x, y, d, o = {}) => at(x, y, () => { const k = d / 328; X.drawImage(PICS["f-" + mood], -197 * k, -272 * k, 398 * k, 484 * k); if (o.halo) ring(0, 0, d); }, o);
+  const ring = (x, y, d, o) => at(x, y, () => { const k = d / 328; X.drawImage(PICS["f-halo"], -197 * k, -272 * k, 398 * k, 116 * k); }, o);
+  /** The glass with nothing left in it but a bit of froth, h tall. */
+  const empty = (x, y, h, o) => at(x, y, () => { const a = h * 0.29, b = h * 0.21, shape = () => { X.beginPath(); X.moveTo(-a, -h / 2); X.lineTo(-b, h / 2); X.lineTo(b, h / 2); X.lineTo(a, -h / 2); }; shape(); X.closePath(); X.fillStyle = "rgba(214,228,250,.26)"; X.fill(); X.fillStyle = "rgba(255,248,228,.9)"; X.beginPath(); X.moveTo(-b * 1.09, h * 0.36); X.lineTo(-b, h / 2); X.lineTo(b, h / 2); X.lineTo(b * 1.09, h * 0.36); X.fill(); X.lineJoin = "round"; X.lineWidth = 9; X.strokeStyle = "rgba(240,247,255,.9)"; shape(); X.stroke(); X.beginPath(); X.ellipse(0, -h / 2, a, a * 0.2, 0, 0, 7); X.lineWidth = 6; X.stroke(); X.lineWidth = 12; X.strokeStyle = "rgba(255,255,255,.55)"; X.beginPath(); X.moveTo(-a * 0.66, -h * 0.36); X.lineTo(-b * 0.7, h * 0.26); X.stroke(); }, o);
+  const GASPS = [0.75, 1.4, 2.05]; // each thing he hears is worse than the last
 
-  /** "Truth or sip, truth or sip": Father Pint swings from one to the other. a, b: who gets which. on: when each word is sung. */
-  const choice = (a, b, start, on) => (T) => {
-    const t = T - start, w = on.findLastIndex((q) => T >= q), side = w < 0 ? 0 : w % 2 ? 1 : -1, u = w < 0 ? 0 : ease((T - on[w]) / 0.16), lean = w < 0 ? 0 : lerp(w ? -side : 0, side, u); camera(800 + lean * 26, 450, 1.03 + t * 0.012); stage(T, 0.2);
-    X.save(); X.globalCompositeOperation = "soft-light"; for (const m of [-1, 1]) { X.fillStyle = m < 0 ? `rgba(255,205,70,${side < 0 ? 0.95 : 0.4})` : `rgba(255,20,50,${side > 0 ? 0.95 : 0.4})`; X.beginPath(); X.moveTo(850, -100); X.lineTo(800 + m * 1000, -100); X.lineTo(800 + m * 1000, 1000); X.lineTo(750, 1000); X.fill(); } X.restore();
-    const hit = (q) => (T > q ? exp(-(T - q) * 7) * 34 : 0); saint(a, 330, 540 - hit(on[0]) - (on[2] ? hit(on[2]) : 0), 270, pop(T, on[0]), { turn: 0.05 + sin(T * BEAT / 2) * 0.05 }); sinner(b, 1230, 540 - hit(on[1]) - (on[3] ? hit(on[3]) : 0), 270, pop(T, on[1]), { turn: -0.05 - sin(T * BEAT / 2) * 0.05 }); father(800 + lean * 95, 455 - hop(T) * 18, 330, { turn: lean * 0.24 }); };
-  function letOut(T) { // "let it out": into the booth, a word in his ear, and there's your halo
-    const t = T - 2.12, k = pop(T, 2.5), half = (x, fn) => { X.save(); X.beginPath(); X.moveTo(850, 0); X.lineTo(x ? W + 40 : -40, 0); X.lineTo(x ? W + 40 : -40, H); X.lineTo(750, H); X.clip(); fn(); X.restore(); };
-    half(0, () => { X.drawImage(PICS["booth-left"], -120, -330, 1000, 1571); father(440, 480 - exp(-t * 6) * 40, 350, { turn: 0.16 }); }); half(1, () => { X.drawImage(PICS["booth-right"], 720, -330, 1000, 1571); saint(0, 1165, 540 - abs(sin(T * 14)) * 12, 340, k, { turn: -0.16 }); }); X.strokeStyle = "#2b0f45"; X.lineWidth = 26; X.beginPath(); X.moveTo(852, -20); X.lineTo(748, H + 20); X.stroke(); X.strokeStyle = GOLD; X.lineWidth = 9; X.stroke(); }
-  function wetLip(T) { // "or wet your lip": down in one, and out come the horns
-    const t = T - 2.75, tip = ease(t / 0.35), k = pop(T, 3.4); camera(860, 440, 1.05 + t * 0.03); stage(T, 0.3); glow(860, 430, 620, "255,60,60", 0.15 + 0.25 * k); father(330, 520 - hop(T) * 16, 270, { turn: 0.12 }); chip(1, 900, 500, 390, { turn: 0.16 * tip - 0.16 * k }); if (k) horns(900 - 20, 500 - 390 * 0.66, 360, k); put("pint", lerp(1500, 1120, tip) + k * 60, lerp(700, 480, tip) + k * 120, 200, { turn: -0.9 * tip * (1 - k) }); if (tip > 0.8 && t < 0.75) for (let i = 0; i < 12; i++) { const u = (T * 2.4 + noise(i)) % 1; X.fillStyle = `rgba(255,205,96,${1 - u})`; X.beginPath(); X.arc(1010 - u * 60 + noise(i * 3) * 50, 480 + u * u * 260, 6 + noise(i * 7) * 8, 0, 7); X.fill(); } }
-  function round(T) { // "one more round, and let it slip": pints all along the pew, and the last one doesn't stop
-    const t = T - 5.2, [d, gap] = row(pew.length, 1000, 190); camera(800, 500, 1.06); X.drawImage(PICS.chapel, 0, 0, W, H); pew.forEach((who, n) => { const a = 5.32 + n * 0.1; chip(who, 900 + gap(n), 660 - d * 0.44 - (T > a ? exp(-(T - a) * 6) * 40 : 0) - hop(T, n) * 14, d, { turn: sin(T * BEAT / 2 + n) * 0.07 }); }); X.drawImage(PICS.chapel, 0, H * 0.683, W, H * 0.317, 0, H * 0.683, W, H * 0.317);
-    father(235, 450 - hop(T) * 16, 270, { turn: 0.1 + exp(-((t * 5) % 1) * 5) * 0.14 }); for (let n = pew.length - 1; n >= 0; n--) { const a = 5.32 + (pew.length - 1 - n) * 0.1, u = easeOut((T - a) / 0.4); if (T > a) put("pint", lerp(200, 900 + gap(n) + d * 0.2, u), 655, d * 0.42, { foot: true, turn: (1 - u) * -0.25 }); }
-    const s = T - 6.0; if (s > 0) put("pint", lerp(200, 1900, easeIn(s / 0.8) * 0.4 + clamp(s / 0.8) * 0.6), 662, 120, { foot: true, turn: -0.2 }); }
-  function swing(T) { // the fiddles: Father Pint rings his own bell
-    const a = sin((T - 6.9) * BEAT / 2) * 0.46; camera(800, 450, 1.03); X.drawImage(PICS.village, -160, -350, 2240, 1260); at(800, -345, () => { X.strokeStyle = "#5b3a1c"; X.lineWidth = 16; X.beginPath(); X.moveTo(0, -80); X.lineTo(0, 260); X.stroke(); put("bell", 0, 440, 400); X.strokeStyle = "#d9b36a"; X.lineWidth = 9; X.beginPath(); X.moveTo(0, 620); X.lineTo(0, 740); X.stroke(); father(0, 850, 290, { turn: -a * 0.4 }); }, { turn: a });
-    for (const s of [-1, 1]) for (let n = 0; n < 3; n++) { const u = ((T - 6.9) * 1.17 + n / 3) % 1; X.strokeStyle = `rgba(255,224,138,${(1 - u) * 0.8})`; X.lineWidth = 9 * (1 - u) + 2; X.beginPath(); X.arc(800, 100, 260 + u * 330, s > 0 ? -0.4 : PI - 0.4, s > 0 ? 0.4 : PI + 0.4); X.stroke(); } const [d, gap] = row(many, 1450, 150); for (let i = 0; i < many; i++) { const x = 800 + gap(i), y = 815 - hop(T, i) * 40; shadow(x, 880, d * 0.4); chip(i, x, y, d * 0.9, { turn: sin(T * BEAT / 2 + i) * 0.1 }); } }
-  /** A jig down the front: halos and horns swap heads on every other beat. */
-  function jig(T) {
-    const n = Math.floor((T - 9.57) / 0.857), k = spring((T - 9.57 - n * 0.857) / 0.2); camera(800, 460, 1.02 + sin(T * BEAT / 4) * 0.012); X.drawImage(PICS.doors, -80, -45, 1760, 990); rays(800, 330, T, 0.14); const [d, gap] = row(many, 1450, 230); father(800 + sin(T * BEAT / 4) * 190, 320 - hop(T) * 34, 270, { turn: sin(T * BEAT / 2) * 0.13 });
-    for (let i = 0; i < many; i++) { const x = 800 + gap(i) + sin(T * BEAT / 2) * 18, y = 680 - hop(T, i) * 44; shadow(x, 680 + d * 0.56, d * 0.42); ((i + n) % 2 ? sinner : saint)(i, x, y, d * 0.86, k, { turn: sin(T * BEAT / 2 + i) * 0.1 }); } }
-  /** Everybody in the pew, singing at us, with their pints. */
-  const singers = (T, wide) => pewful(T, (who, n) => ({ up: hop(T, n) * 34, turn: sin(T * BEAT / 2 + n) * 0.09 }), wide);
-  function sinned(T) { // "Bless me, Father Pint, for I have sinned"
-    const t = T - 11.28; camera(800, lerp(520, 470, ease(t / 2)), lerp(1.16, 1.03, ease(t / 2))); singers(T, 960); const up = spring((t - 0.2) / 0.5); X.save(); X.globalCompositeOperation = "screen"; glow(188, 340, 300, "255,214,120", 0.4 * up); X.restore();
-    father(188, lerp(900, 372, up) - hop(T) * 16, 170, { turn: 0.07 + sin(T * BEAT / 2) * 0.06 }); chip(0, 1412, lerp(900, 385, up) - hop(T, 1) * 16, 185, { turn: -0.07 - sin(T * BEAT / 2) * 0.06 }); }
-  const HEART = new Path2D("M0 30C-60 -8 -34 -50 0 -22C34 -50 60 -8 0 30Z");
-  function kissed(T) { // "I kissed the groom"
-    const t = T - 15.36, m = T - 16.10, k = easeIn(t / 0.7); camera(800, 450, 1.03); stage(T); rays(800, 430, T, 0.1); const back = m > 0 ? easeOut(m / 0.4) : 0, d = 330;
-    at(1040 + back * 60, 480, () => { chip(1, 0, 0, d); put("hat", 14, -d * 0.56, 260, { turn: 0.06 }); if (m > 0) for (const [a, b, q] of [[-62, 30, 0.2], [48, 62, -0.3]]) { X.fillStyle = "rgba(226,20,60,.92)"; at(a, b, () => { X.beginPath(); X.ellipse(-12, 0, 17, 9, 0.35, 0, 7); X.ellipse(12, 0, 17, 9, -0.35, 0, 7); X.fill(); X.beginPath(); X.ellipse(0, 11, 23, 9, 0, 0, 7); X.fill(); X.strokeStyle = "rgba(110,0,24,.8)"; X.lineWidth = 3; X.beginPath(); X.moveTo(-25, 4); X.quadraticCurveTo(0, 9, 25, 4); X.stroke(); }, { turn: q }); } }, { turn: m > 0 ? 0.16 * exp(-m * 3) * cos(m * 18) + 0.08 : 0.03 });
-    father(210, 560 - (m > 0 ? exp(-m * 5) * 60 : 0), 230, { turn: 0.1 + (m > 0 ? sin(T * 24) * 0.05 : 0) }); chip(0, lerp(300, 760, k) - back * 160, 500 - sin(clamp(t / 0.7) * PI) * 90, d, { turn: m > 0 ? 0.05 : 0.22 * k }); if (m > 0) for (let i = 0; i < 9; i++) { const u = clamp(m / 0.8), a = -PI / 2 + (i - 4) * 0.36; at(900 + cos(a) * u * 420, 420 + sin(a) * u * 380, () => { X.fillStyle = "#ff3d6e"; X.fill(HEART); }, { sx: 1.1 * (1 - u * 0.4), sy: 1.1 * (1 - u * 0.4), turn: (i - 4) * 0.12 }); } }
-  /** A bottle of gin, drawn here. */
-  const gin = (x, y, h, o) => at(x, y, () => { const k = h / 400; X.scale(k, k); const g = X.createLinearGradient(-80, 0, 80, 0); g.addColorStop(0, "#1d7a58"); g.addColorStop(0.3, "#8fe6bd"); g.addColorStop(0.5, "#38a87c"); g.addColorStop(1, "#0f4d38"); X.fillStyle = g; X.beginPath(); X.moveTo(-28, -170); X.lineTo(28, -170); X.lineTo(28, -105); X.quadraticCurveTo(82, -80, 82, -30); X.lineTo(82, 180); X.quadraticCurveTo(82, 200, 62, 200); X.lineTo(-62, 200); X.quadraticCurveTo(-82, 200, -82, 180); X.lineTo(-82, -30); X.quadraticCurveTo(-82, -80, -28, -105); X.closePath(); X.fill(); X.fillStyle = "#b98a3a"; X.beginPath(); X.roundRect(-33, -204, 66, 44, 8); X.fill(); X.fillStyle = "#fff6de"; X.beginPath(); X.roundRect(-70, -20, 140, 150, 10); X.fill(); X.strokeStyle = "#a81f38"; X.lineWidth = 6; X.beginPath(); X.roundRect(-60, -10, 120, 130, 6); X.stroke(); X.fillStyle = "#3b0f5c"; X.font = `800 76px "${FACE}", serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.fillText("GIN", 0, 58); X.fillStyle = "rgba(255,255,255,.5)"; X.beginPath(); X.roundRect(-66, -60, 12, 36, 6); X.fill(); }, o);
-  function blamed(T) { // "and I blamed the gin"
-    const t = T - 16.46; camera(800, 450, 1.03); stage(T, 0.45); X.save(); X.globalCompositeOperation = "screen"; X.fillStyle = "rgba(255,240,190,.3)"; X.beginPath(); X.moveTo(760, -50); X.lineTo(840, -50); X.lineTo(1080, 800); X.lineTo(520, 800); X.fill(); X.restore(); shadow(800, 690, 170); gin(800, lerp(-300, 480, spring(t / 0.25)), 430, { turn: sin(T * 40) * 0.02 }); const j = hop(T) * 14; chip(0, 270, 470 - j, 300, { turn: 0.16 }); father(1320, 480 - j, 290, { turn: -0.14 }); }
-  function ate(T) { // "I ate your cake"
-    const t = T - 17.30, bite = T > 17.73, m = T - 17.73; camera(800, 450, 1.03); shake(m, 12); stage(T); father(330, 560 - (bite ? exp(-m * 5) * 70 : hop(T) * 12), 260, { turn: 0.08 }); glow(800, 430, 600, "255,150,190", 0.25); shadow(860, 745, 260); put(bite ? "bitten" : "cake", 860, 745, bite ? 540 : 480, { foot: true, sy: bite ? 1 + exp(-m * 8) * sin(m * 30) * 0.08 : 1 }); const u = ease(t / 0.4); chip(0, lerp(1650, bite ? 1290 : 1090, bite ? 1 : u) + (bite ? sin(T * 26) * 6 : 0), 430, 330, { turn: -0.14, sx: bite ? 1 + sin(T * 26) * 0.05 : 1, sy: bite ? 1 - sin(T * 26) * 0.05 : 1 });
-    if (bite) for (let i = 0; i < 26; i++) { const a = noise(i) * 2 * PI, v = 300 + noise(i * 3) * 700; X.fillStyle = ["#fff2f5", "#ffb3c7", "#e8b56a"][i % 3]; X.beginPath(); X.arc(1000 + cos(a) * v * m, 400 + sin(a) * v * m + 900 * m * m, 9 + noise(i * 7) * 13, 0, 7); X.fill(); } }
-  function broke(T) { // "and I broke your chair"
-    const t = T - 18.24, m = T - 18.60, u = clamp(t / 0.36); camera(800, 450, 1.03); shake(m, 26); stage(T); shadow(800, 735, 290); if (m > 0) for (let i = 0; i < 9; i++) { const a = PI + i / 8 * PI, r = easeOut(m / 0.6); X.fillStyle = `rgba(235,220,200,${0.5 * (1 - r)})`; X.beginPath(); X.arc(800 + cos(a) * r * 460, 720 + sin(a) * r * 130, 50 + r * 60, 0, 7); X.fill(); }
-    father(1330, 540 - (m > 0 ? exp(-m * 5) * 90 : 0), 250, { turn: -0.08 }); put("chair", 830, 750, 540, { foot: true, sy: m < 0 ? 1 : 1 - exp(-m * 9) * 0.15 }); chip(0, 770, m < 0 ? lerp(-260, 400, easeIn(u)) : 420 - abs(sin(m * 9)) * exp(-m * 4) * 80, 350, { turn: m < 0 ? 0 : 0.14 * sin(m * 14) * exp(-m * 3) }); }
-  function undies(T) { // "and I'm wearing me sister's underwear": swinging on the church bell
-    const t = T - 19.08; camera(800, 450, 1.03); X.drawImage(PICS.village, -160, -350, 2240, 1260); veil("rgba(20,4,40,.2)"); const a = sin((T - 19.08) * BEAT / 2) * 0.42, ring = T > 19.83; at(800, -245, () => { X.strokeStyle = "#5b3a1c"; X.lineWidth = 16; X.beginPath(); X.moveTo(0, -80); X.lineTo(0, 260); X.stroke(); put("bell", 0, 440, 400); X.strokeStyle = "#d9b36a"; X.lineWidth = 9; X.beginPath(); X.moveTo(0, 620); X.lineTo(0, 720); X.stroke(); chip(0, 0, 850, 290, { turn: -a * 0.3 }); put("bloomers", 0, 708, 350, { turn: -a * 0.3, sy: -1 }); }, { turn: a });
-    if (ring) for (const s of [-1, 1]) for (let n = 0; n < 3; n++) { const u = ((T - 19.83) * 1.6 + n / 3) % 1; X.strokeStyle = `rgba(255,224,138,${(1 - u) * 0.8})`; X.lineWidth = 9 * (1 - u) + 2; X.beginPath(); X.arc(800, 200, 260 + u * 330, s > 0 ? -0.4 : PI - 0.4, s > 0 ? 0.4 : PI + 0.4); X.stroke(); father(270, 660 - hop(T) * 20, 250, { turn: 0.1 + sin(T * BEAT / 2) * 0.06 }); }
-    }
-  function judged(T) { // the fiddles again: he goes down the line. Halo, horns, halo, horns
-    const [d, gap] = row(many, 1450, 230), step = 3.4 / many, w = (T - 21.6) / step, n = Math.floor(clamp(w, 0, many - 1)); camera(800, 460, 1.03); stage(T, 0.15); rays(800, 330, T, 0.1); const done = T > 25.1, x = done ? lerp(800 + gap(many - 1), 800, ease((T - 25.1) / 0.4)) : lerp(800 + gap(Math.max(0, n - 1)), 800 + gap(n), n ? ease((w - n) / 0.45) : 1);
-    for (let i = 0; i < many; i++) { const a = 21.6 + (i + 0.4) * step, k = pop(T, a), y = 680 - (T > a ? exp(-(T - a) * 6) * 60 : 0) - (done ? hop(T, i) * 40 : 0); shadow(800 + gap(i), 680 + d * 0.56, d * 0.42); (i % 2 ? sinner : saint)(i, 800 + gap(i), y, d * 0.86, k, { turn: done ? sin(T * BEAT / 2 + i) * 0.1 : 0 }); } father(x, 300 - hop(T) * 26 + (done ? 0 : exp(-(((w % 1) + 1 - 0.4) % 1) * 6) * 46), 260, { turn: sin(T * BEAT / 2) * 0.08 }); }
-  function cheers(T) { // "Cheers, Father!"
-    const t = T - 26.6, clink = T - 27.1; camera(800, 470, 1.03 + t * 0.012); shake(clink, 12); singers(T); father(800, 250 - hop(T) * 22, 225, { turn: sin(T * BEAT / 2) * 0.06 }); const [d, gap] = row(pew.length + 1, 1300, 215); [...pew, 0].forEach((_, i) => { const up = spring((t - 0.05) / 0.4), x = 800 + gap(i) * lerp(1.1, 0.92, clink > 0 ? 1 : ease((t - 0.3) / 0.2)); put("pint", x, lerp(1100, 665, up) - (i % 2) * 26, d * 0.62, { turn: (i - pew.length / 2) * -0.05 + (clink > 0 ? exp(-clink * 5) * sin(clink * 26) * 0.12 : 0) }); });
-    if (clink > 0) for (let i = 0; i < 30; i++) { const a = -PI * noise(i), v = 300 + noise(i * 3) * 700; X.fillStyle = `rgba(255,248,225,${clamp(1.1 - clink)})`; X.beginPath(); X.arc(800 + (noise(i * 9) - 0.5) * 1100 + cos(a) * v * clink * 0.4, 520 + sin(a) * v * clink + 800 * clink * clink, 6 + noise(i * 7) * 12, 0, 7); X.fill(); } }
-  function title(T) { // the last big chord
-    const t = T - 28.3; X.drawImage(PICS.doors, -160, -90, 1920, 1080); veil("rgba(36,8,62,.62)"); rays(800, 420, T, 0.13); glow(800, 420, 640, "255,190,90", 0.3); shake(t - 0.13, 16); const [d, gap] = row(many + 1, 1500, 190); for (let i = 0; i <= many; i++) { const x = 800 + gap(i), y = 800 - hop(T, i) * 34, o = { turn: sin(T * BEAT / 2 + i) * 0.1 }; if (i === many >> 1) father(x, y - 10, d * 0.84, o); else chip(i > many >> 1 ? i - 1 : i, x, y, d * 0.92, o); }
-    const z = t < 0.14 ? lerp(2.2, 1, easeIn(t / 0.14)) : 1 + exp(-(t - 0.14) * 7) * sin((t - 0.14) * 30) * 0.05; put("truth-or-sip", 800, 325, 690, { sx: z, sy: z }); }
+  function whisper(T) { // in the booth: psst, and his eyes get wider and wider
+    const n = GASPS.filter((a) => T >= a).length, last = GASPS[n - 1] ?? -9, jolt = exp(-(T - last) * 8), into = ease(T / POP), half = (right, fn) => { X.save(); X.beginPath(); X.moveTo(850, 0); X.lineTo(right ? W + 400 : -400, 0); X.lineTo(right ? W + 400 : -400, H); X.lineTo(750, H); X.clip(); fn(); X.restore(); };
+    camera(lerp(800, 640, into), lerp(450, 470, into), lerp(1, 1.28, into));
+    half(0, () => { X.drawImage(PICS["booth-left"], -120, -330, 1000, 1571); const o = { turn: 0.1 - jolt * 0.06, halo: true }; if (n) pint(`wide${n}`, 470, 500 - jolt * 26, 380, o); else father(470, 500, 380, { turn: 0.12 }); });
+    half(1, () => { X.drawImage(PICS["booth-right"], 720, -330, 1000, 1571); const talks = sin(T * 23) > -0.2 && T < POP - 0.15; chip(0, 1120 + sin(T * 11) * 5, 540 + sin(T * 7) * 5, 350, { turn: -0.2, mood: talks ? "" : "flat" }); });
+    X.strokeStyle = "#2b0f45"; X.lineWidth = 26; X.beginPath(); X.moveTo(852, -20); X.lineTo(748, H + 20); X.stroke(); X.strokeStyle = GOLD; X.lineWidth = 9; X.stroke();
+    if (T < POP - 0.15) for (let i = 0; i < 3; i++) { const u = (T * 1.5 + i / 3) % 1; X.strokeStyle = `rgba(255,236,190,${sin(u * PI) * 0.85})`; X.lineWidth = 7; X.lineCap = "round"; X.beginPath(); X.arc(930, 560, 60 + u * 150, PI * 0.86, PI * 1.12); X.stroke(); } // whisper, whisper
+  }
+  function pops(T) { // that was the worst one. There goes his halo
+    const t = T - POP; camera(560, 440, 1.7); shake(t, 18); X.drawImage(PICS["booth-left"], -60, -560, 1240, 1948); pint("shock", 520, 520 - exp(-t * 6) * 34, 380, { turn: sin(t * 40) * 0.05 * exp(-t * 3), sy: 1 + exp(-t * 9) * 0.12 }); glow(530, 260, 260, "255,226,130", 0.5 * exp(-t * 4));
+    ring(520 + t * 240, 520 - 1150 * t + 1050 * t * t, 380, { turn: t * 7 });
+  }
+  function down(T) { // "Truth or sip, truth or sip": he needs a drink
+    const t = T - C, tip = ease((t - 0.1) / 0.35), done = t - 1.55, d = 400; camera(800, 450, 1.05 + t * 0.03); stage(T, 0.35); rays(800, 430, T, 0.12); glow(800, 430, 620, "255,190,80", 0.3);
+    pint(done > 0 ? "sly" : tip > 0.6 ? "wide1" : "wide3", 760, 500 - (done > 0 ? exp(-done * 7) * 46 : abs(sin(t * 15)) * 9 * tip), d, { turn: done > 0 ? sin(T * BEAT / 2) * 0.1 : -0.14 * tip });
+    if (done < 0) { put("pint", lerp(1500, 965, tip), lerp(720, 520, tip) + sin(t * 15) * 5, 250, { turn: -1.15 * tip - clamp(t - 0.4) * 0.55 }); if (tip > 0.9) for (let i = 0; i < 16; i++) { const u = (T * 2.4 + noise(i)) % 1; X.fillStyle = i % 3 ? `rgba(255,196,80,${1 - u})` : `rgba(255,250,232,${1 - u})`; X.beginPath(); X.arc(850 + noise(i * 3) * 60 - u * 40, 600 + u * u * 330, 7 + noise(i * 7) * 11, 0, 7); X.fill(); } }
+    else empty(1000 + done * 1500, 480 - 900 * done + 1700 * done * done, 380, { turn: done * 15 }); // over the shoulder
+  }
+  /** Everybody dancing: two rows, with Father Pint in the middle. */
+  function mob(T, y, k = 1) {
+    const back = all.slice(4), [d, gap] = row(4, 1180, 220 * k); back.forEach((i, n) => { const x = 800 + (n - (back.length - 1) / 2) * 330; chip(i, x, y - 190 * k - hop(T, n) * 50, d * 0.86, { turn: sin(T * BEAT / 2 + n) * 0.14 }); });
+    [1, 0, 2, 3].forEach((i, n) => { const x = 800 + (n - 1.5) * 330 + (n > 1 ? 60 : -60), yy = y - hop(T, n + 1) * 60, o = { turn: sin(T * BEAT / 2 + n) * 0.14, mood: i ? "" : "sly" }; shadow(x, y + d * 0.56, d * 0.42); chip(i, x, yy, d, o); put("pint", x + d * 0.52, yy + d * 0.12 - hop(T, n) * 20, d * 0.4, { turn: 0.1 + sin(T * BEAT + n) * 0.14 }); });
+  }
+  function wild(T) { // "Let it out, or wet your lip": the whole pub
+    const t = T - C - 2.1; camera(800, 470, lerp(1.3, 1.04, easeOut(t / 0.5))); shake(t, 20); X.drawImage(PICS.doors, -80, -45, 1760, 990); rays(800, 330, T, 0.16); mob(T, 660); const x = 800 + sin(T * BEAT / 2) * 60, y = 560 - hop(T) * 90; pint("sly", x, y, 270, { turn: sin(T * BEAT / 2) * 0.2 }); horns(x, y - 270 * 0.62, 250, spring(t / 0.3));
+    for (let i = 0; i < 34; i++) { const u = (T * (0.5 + noise(i) * 0.5) + noise(i * 7)) % 1, a = -PI * (0.1 + 0.8 * noise(i * 3)); X.fillStyle = i % 3 ? "rgba(255,196,80,.9)" : "rgba(255,250,232,.9)"; X.beginPath(); X.arc(800 + cos(a) * u * 1000, 700 + sin(a) * u * 900 + u * u * 700, 5 + noise(i * 5) * 9, 0, 7); X.fill(); }
+  }
+  function title(T) { // "Truth or sip!"
+    const t = T - NAME; X.drawImage(PICS.doors, -160, -90, 1920, 1080); veil("rgba(36,8,62,.58)"); rays(800, 420, T, 0.13); glow(800, 420, 640, "255,190,90", 0.3); shake(t - 0.13, 16); const [d, gap] = row(many + 1, 1500, 190);
+    for (let i = 0; i <= many; i++) { const x = 800 + gap(i), y = 800 - hop(T, i) * 34, o = { turn: sin(T * BEAT / 2 + i) * 0.1 }; if (i === 4) { pint("sly", x, y - 10, d * 0.84, o); horns(x, y - 10 - d * 0.52, d * 0.8); } else chip(i === 3 ? 0 : i > 4 ? i - 1 : i + 1, x, y, d * 0.92, { ...o, mood: i === 3 ? "sly" : "" }); }
+    const z = t < 0.14 ? lerp(2.2, 1, easeIn(t / 0.14)) : 1 + exp(-(t - 0.14) * 7) * sin((t - 0.14) * 30) * 0.05; put("truth-or-sip", 800, 325, 690, { sx: z, sy: z });
+  }
 
-  return reel(X, [[0, choice(0, 1, 0, [0.3, 0.86, 1.3, 1.75])], [2.12, letOut], [2.75, wetLip], [3.85, choice(2, 3, 3.85, [3.95, 4.3, 4.7, 5.0])], [5.2, round], [6.9, swing], [9.57, jig], [12.5, sinned], [15.36, kissed], [16.46, blamed], [17.3, ate], [18.24, broke], [19.08, undies], [21.5, judged], [26.6, cheers], [28.3, title]], LEN);
+  return reel(X, [[0, whisper], [POP, pops], [C, down], [C + 2.1, wild], [NAME, title]], LEN);
 }
 
 /* ---------- for the winner: too much halo ---------- */
