@@ -33,7 +33,6 @@ PRED = {
 # id: base effect ("shine" for gold/printed logos, "glow" for neon), layers [box, anim, options]
 SPEC = {
     "chess": {"fx": "shine", "layers": [{"box": [250, 45, 435, 236], "anim": "rear", "o": "50% 95%"}]},
-    "checkers": {"fx": "shine", "layers": [{"box": [291, 64, 385, 132], "pred": "gold", "fill": "red", "anim": "pop"}]},
     "five-dice": {"fx": "shine", "layers": [{"box": b, "anim": "tumble", "i": i} for i, b in enumerate([[97, 60, 198, 160], [196, 77, 292, 174], [294, 64, 386, 156], [388, 77, 484, 175], [481, 60, 582, 160]])]},
     "broadside": {"fx": "shine", "layers": [{"box": b, "anim": "wave", "i": i} for i, b in enumerate([[155, 53, 433, 83], [175, 85, 453, 115], [155, 117, 433, 147]])]},
     "capitalism": {"fx": "shine", "layers": []},
