@@ -2,6 +2,7 @@
 // and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
 import { LOGOFX } from "./logofx-data.js";
 import { CLOSECALL as CC } from "./closecall-logo.js";
+import { DESK_LOGO, deskLogo } from "./desklogo.js";
 
 const DIR = "/brand/hubs/games/fx/";
 const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
@@ -52,11 +53,20 @@ function cannonLogo(soon) {
     `<i class="ccl-flash" style="${box(CC.flash)}"></i><span class="ccl-fly" style="transform-origin:${CC.at[0]}% ${CC.at[1]}%">${pic("gustavo", CC.fly)}</span></span></span>`;
 }
 
+// Lie Detector (Kevin 2026-12-26: "3 porcelain"): the porcelain word keeps still while the gunge on its last letters slowly runs and
+// lets go of a drop. Both pictures and the running gunge's place (in % of the logo) come from tools/truth-machine/logo.py.
+const PORCELAIN = "/brand/games/lie-detector.webp";
+const GUNGE = "left:68.36%;top:28.044%;width:22.398%;height:83.134%";
+const porcelainLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="lie-detector" style="aspect-ratio:800/667;--r:1.1994"><img src="${PORCELAIN}" alt=""><img class="lgx-smoke" style="${GUNGE}" src="/brand/games/fx/lie-detector-gunge.webp" alt=""></span></span>`;
+
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
+  if (src === LEAFY) return leafLogo();
   if (src === BALLOONS) return balloonsLogo();
+  if (src === DESK_LOGO) return deskLogo();
   if (src === PULSE) return pulseLogo();
   if (src === CANNON) return cannonLogo();
+  if (src === PORCELAIN) return porcelainLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -76,6 +86,14 @@ export function fxLogo(src) {
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
+/** Double Bill: the writing stands still and the leaves behind it rustle, as if a breeze blows through from the left (tools/double-bill/logopack.py). */
+const LEAFY = "/brand/games/double-bill.webp";
+function leafLogo() {
+  const dir = "/brand/double-bill/logo/", d = Math.random() * 6;
+  const leaf = (k) => `<span class="lgx-l a-rustle" style="animation-delay:${(-d - 6 + .45 * (1 + Math.cos(k * Math.PI / 5)) + (k % 3) * .07).toFixed(2)}s;--s:${k % 2 ? 1 : -1}"><img src="${dir}leaf${k}.webp" alt=""></span>`;
+  return `<span class="lgx-fit"><span class="lgx lgx-leafy" data-logo="double-bill" style="aspect-ratio:16/9;--r:1.7778"><img class="lgx-base" src="${dir}bush.webp" alt="">${Array.from({ length: 10 }, (_, k) => leaf(k)).join("")}<span class="lgx-l"><img src="${dir}words.webp" alt=""></span></span></span>`;
+}
+
 /** A logo that was drawn in pieces, each with its own long movement (Broadside: tools/broadside/logo). Its keyframes load with the first one. */
 function partsLogo(d, id) {
   if (d.css && !document.querySelector(`link[href="${d.css}"]`)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: d.css }));
@@ -90,9 +108,12 @@ function partsLogo(d, id) {
 export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
-  const d = src === BALLOONS || src === CANNON ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
+  const d = src === BALLOONS || src === DESK_LOGO || src === CANNON ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
+  if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
+  // a wider box than the logo itself, so this tall one takes no more height than the others
+  if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
@@ -101,7 +122,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === PORCELAIN ? lobbyLogo(src, "", "curtain-logo")
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }

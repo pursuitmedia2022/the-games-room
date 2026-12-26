@@ -8,7 +8,7 @@ export const GAMES = [
   { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
-  { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.svg", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
+  { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.webp", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
     blurb: "Truth or lie? Three wrong calls and you get gunged.",
     load: () => import("./lie-detector.js") },
   { id: "double-bill", kind: "Two bridges · solo or party", logo: "/brand/games/double-bill.webp", name: "Double Bill", emoji: "⚖️", group: "classic", color: "--game-10",
