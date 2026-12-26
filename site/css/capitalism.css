@@ -206,36 +206,25 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-lpstamp.blue { border-color: #2f6fd6; color: #2f6fd6; }
 
 /* ---------- Phones (Kevin: "the mobile view on this game is shockingly bad") ----------
-   Portrait (.cap-stack): a tall board across the full width, then the turn box, actions and net worth.
-   Landscape (.cap-land): board fills the screen height, a slim column beside it. */
+   Portrait (.cap-stack): a tall board across the full width, then the turn box, actions and net worth. */
 .cap-wrap.cap-stack { grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: center; padding: 0 8px; }
 .cap-stack .cap-board { height: var(--bh); width: var(--bw); }
 .cap-stack .cap-side { height: auto; width: 100%; gap: 10px; }
 .cap-stack .cap-turn { min-height: 48px; }
 .cap-stack .cap-dice svg { width: 40px; height: 40px; }
 .cap-stack .cap-acts .tg-actions { max-height: none; }
-.cap-stack .cap-acts .tg-btn, .cap-land .cap-acts .tg-btn { font-size: 14px; padding: 10px 12px; }
-.cap-stack .cap-pl > .pchip, .cap-land .cap-pl > .pchip { width: 48px; height: 48px; }
-.cap-stack .cap-pln, .cap-land .cap-pln { font-size: 16px; }
-.cap-stack .cap-plr span, .cap-land .cap-plr span { font-size: 15px; }
+.cap-stack .cap-acts .tg-btn { font-size: 14px; padding: 10px 12px; }
+.cap-stack .cap-pl > .pchip { width: 48px; height: 48px; }
+.cap-stack .cap-pln { font-size: 16px; }
+.cap-stack .cap-plr span { font-size: 15px; }
 .cap-stack .cap-note { min-height: 0; font-size: 14px; }
-.cap-stack .cap-center, .cap-land .cap-center { left: 9%; right: 9%; top: 11%; bottom: 11%; }
-.cap-stack .cap-script, .cap-land .cap-script { font-size: min(calc(var(--bh) * .085), calc(var(--bw) * .068)); }
-.cap-stack .cap-pop, .cap-land .cap-pop { font-size: max(7px, calc(var(--bw) * .016)); }
-.cap-stack .cap-caption, .cap-land .cap-caption { font-size: max(9px, calc(var(--bw) * .026)); letter-spacing: .14em; }
+.cap-stack .cap-center { left: 9%; right: 9%; top: 11%; bottom: 11%; }
+.cap-stack .cap-script { font-size: min(calc(var(--bh) * .085), calc(var(--bw) * .068)); }
+.cap-stack .cap-pop { font-size: max(7px, calc(var(--bw) * .016)); }
+.cap-stack .cap-caption { font-size: max(9px, calc(var(--bw) * .026)); letter-spacing: .14em; }
 .cap-stack .cap-piece { width: calc(var(--bw) * .06); height: calc(var(--bw) * .06); }
 .cap-stack .cap-cardbox { height: min(calc(var(--bh) * .3), calc(var(--bw) * .42)); }
 .cap-stack .cap-logo { height: min(calc(var(--bh) * .14), calc(var(--bw) * .2)); width: 96%; }
-.cap-wrap.cap-land { grid-template-columns: auto 250px; gap: 16px; padding: 0; }
-.cap-land .cap-side { height: var(--bh); gap: 8px; overflow: auto; }
-.cap-land .cap-turn { min-height: 40px; }
-.cap-land .cap-turn .cap-cap, .cap-land .cap-lbl { font-size: 11px; }
-.cap-land .cap-dice svg { width: 32px; height: 32px; }
-.cap-land .cap-acts .tg-actions { max-height: none; overflow: visible; }
-.cap-land .cap-worth { gap: 6px; }
-.cap-land .cap-pl { padding: 4px 12px 4px 4px; gap: 8px; }
-.cap-land .cap-pl > .pchip { width: 36px; height: 36px; }
-.cap-land .cap-note { display: none; }
 
 /* Event screens on a portrait phone: logo on top, deed + status side by side, the sign / paddle / bill rising from the
    bottom, the buttons in one row along the bottom edge. */
@@ -298,7 +287,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 
 /* Phone camera: the board zooms in on the moving piece (Kevin 2026-12-07). */
 .cap-cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3,.7,.3,1); }
-.cap-stack .cap-board, .cap-land .cap-board { overflow: hidden; border-radius: 8px; }
+.cap-stack .cap-board { overflow: hidden; border-radius: 8px; }
 .cap-center { transition: opacity .3s; }
 .cap-stack .cap-side { max-height: var(--sideh, none); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 .cap-stack .cap-acts .tg-actions { overflow: visible; }
@@ -596,7 +585,7 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-peekwho b { color: #f6dc9c; }
 .cap-peekwho .pchip { width: calc(var(--bh) * .05); height: calc(var(--bh) * .05); min-width: 22px; min-height: 22px; }
 .cap-peekwho .pchip svg { width: 100%; height: 100%; display: block; }
-.cap-stack .cap-peek, .cap-land .cap-peek { left: 9%; right: 9%; top: 11%; bottom: 11%; }
+.cap-stack .cap-peek { left: 9%; right: 9%; top: 11%; bottom: 11%; }
 .cap-peek.dim { background: rgba(3,22,12,.95); box-shadow: 0 0 0 1px rgba(226,192,127,.35); }
 .cap-board.peeking .cap-center { opacity: 0 !important; }
 .cap-peekrow { display: flex; align-items: center; justify-content: center; gap: 5%; width: 94%; height: 86%; }
@@ -608,7 +597,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 /* Kevin: every gold button in the side column is the same height, tall enough for one or two lines; phones get one
    button per row */
 .cap-side > .cap-acts .tg-btn { height: 66px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.3; padding-top: 0; padding-bottom: 0; }
-.cap-land .cap-side > .cap-acts .tg-btn { height: 54px; }
 .cap-stack .cap-side > .cap-acts .tg-actions { grid-template-columns: 1fr; }
 .cap-stack .cap-side > .cap-acts .tg-actions > .tg-btn { grid-column: 1 / -1; height: 54px; font-size: 13px; padding: 0 14px; }
 .cap-side > .cap-acts { flex-shrink: 0; } /* never squashed: the column scrolls (phones) or the list scrolls (TV), nothing overlaps */
@@ -646,20 +634,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .cap-wrap .cap-worth .cap-card.out .cap-plr span { color: #ff8d8d; letter-spacing: .2em; font-family: "Open Sans", sans-serif; }
 .cap-wrap .cap-worth .cap-card .cap-plus { z-index: 5; }
 /* landscape phones (slim column) and portrait phones: the same pile, smaller */
-.cap-wrap.cap-land .cap-worth { --pk: 34px; --ov: 10px; --cs: 22px; --tc: 34px; padding: 2px 2px 6px; }
-.cap-wrap.cap-land .cap-worth .cap-card { padding: 0 10px; border-radius: 10px; }
-.cap-wrap.cap-land .cap-worth .cap-card.peek { margin: 0 8px calc(-1 * var(--ov)); padding-top: 6px; gap: 6px; }
-.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-pln { font-size: 10px; letter-spacing: .08em; }
-.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-plr span { font-size: 11px; }
-.cap-wrap.cap-land .cap-worth .cap-card.top { padding: 8px 10px 10px; }
-.cap-wrap.cap-land .cap-brand { font-size: 8px; letter-spacing: .22em; }
-.cap-wrap.cap-land .cap-emv { width: 26px; height: 19px; border-radius: 4px; }
-.cap-wrap.cap-land .cap-worth .cap-card.top .cap-plr { margin-top: 4px; }
-.cap-wrap.cap-land .cap-worth .cap-card.top .cap-plr span { font-size: 24px; }
-.cap-wrap.cap-land .cap-cardft { margin-top: 5px; gap: 6px; }
-.cap-wrap.cap-land .cap-worth .cap-card.top .cap-pln { font-size: 10px; letter-spacing: .08em; }
-.cap-wrap.cap-land .cap-dots .st { width: 9px; height: 7px; }
-.cap-wrap.cap-land .cap-dots .tipn { display: none; }
 .cap-wrap.cap-stack .cap-worth { display: flex; --pk: 40px; --ov: 10px; --cs: 26px; --tc: 40px; padding: 2px 4px 8px; }
 .cap-wrap.cap-stack .cap-worth .cap-card { flex: none; flex-direction: row; padding: 0 14px; border: 1.5px solid rgba(226,192,127,.55); border-radius: 12px;
   background: linear-gradient(135deg, #1d1d22, #0a0a0c 60%, #17171b); box-shadow: 0 8px 18px rgba(0,0,0,.55); }
@@ -685,16 +659,13 @@ body:has(.cap-wrap) main { max-width: none !important; }
    bottom edge that pokes out. --ch = card height, --pk = how much of each card shows. */
 .cap-wrap .cap-worth { --ch: 214px; --pk: 54px; --step: 14px; }
 .cap-wrap .cap-worth .cap-card.top { height: var(--ch); margin-top: 0; align-content: space-between; }
-.cap-wrap .cap-worth .cap-card.peek, .cap-wrap.cap-stack .cap-worth .cap-card.peek, .cap-wrap.cap-land .cap-worth .cap-card.peek {
+.cap-wrap .cap-worth .cap-card.peek, .cap-wrap.cap-stack .cap-worth .cap-card.peek {
   height: var(--ch); margin: calc(var(--pk) - var(--ch)) calc(var(--k) * var(--step)) 0; padding: 0 18px;
   display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; transform-origin: 50% 0; transform: rotate(var(--tilt)); }
 .cap-peekbar { height: var(--pk); display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar > .pchip { width: var(--cs); height: var(--cs); flex: none; }
 .cap-wrap .cap-worth .cap-card.peek .cap-pln { line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cap-wrap .cap-worth .cap-card.peek .cap-plr { line-height: 1.2; }
-.cap-wrap.cap-land .cap-worth { --ch: 128px; --pk: 32px; --step: 8px; }
-.cap-wrap.cap-land .cap-worth .cap-card.peek { padding: 0 10px; }
-.cap-wrap.cap-land .cap-peekbar { gap: 6px; }
 .cap-wrap.cap-stack .cap-worth { --ch: 170px; --pk: 42px; --step: 10px; }
 .cap-wrap.cap-stack .cap-worth .cap-card.peek { padding: 0 14px; }
 .cap-wrap.cap-stack .cap-worth .cap-card.top { height: var(--ch); }
@@ -845,8 +816,7 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .bk-stage.tall .bk-stamp { left: auto; right: 60px; top: 690px; }
 .bk-stage.tall .bk-conbk { left: 249px; top: auto; bottom: -20px; width: 380px; height: 435px; }
 /* Kevin 2026-12-07 (phone): at 2x the welcome sign is just giant clipped lettering while the camera follows a piece, so
-   on phones it fades out during the zoom and back in when the camera pulls out. TV keeps it showing. */
-.cap-stack .cap-board.zoomed .cap-center, .cap-land .cap-board.zoomed .cap-center { opacity: 0; }
+   on phones it fades out during the zoom and back in when the camera pulls out. TV keeps it showing. */.cap-stack .cap-board.zoomed .cap-center { opacity: 0; }
 /* Portrait phones, bidding war (audit): three or fewer bidders sit one per row so their names aren't cut to "Tiffa...". */
 @media (max-width: 700px) and (orientation: portrait) {
   .cap-evlist:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -1030,12 +1000,6 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 }
 /* Kevin: the cards sit in a fixed spot at the TOP of the column; whose turn, the dice and the buttons go to the bottom
    (TV, desktop, landscape phones; upright phones keep their cards along the bottom edge) */
-.cap-wrap:not(.cap-stack) .cap-side > .cap-lbl { order: 0; }
-.cap-wrap:not(.cap-stack) .cap-side > .cap-worth { order: 1; }
-.cap-wrap:not(.cap-stack) .cap-side > .cap-note { order: 2; margin-top: auto; }
-.cap-wrap:not(.cap-stack) .cap-side > .cap-turn { order: 3; }
-.cap-wrap:not(.cap-stack) .cap-side > .cap-acts { order: 4; }
-.cap-wrap.cap-land .cap-side > .cap-turn { margin-top: auto; }
 /* Kevin: the players' property colour tiles on the cards that peek out too (between the name and the cash) */
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-pln { flex: 0 1 auto; }
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; gap: 3px; margin-left: auto; }
@@ -1043,7 +1007,6 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots .big { width: 9px; height: 9px; flex: none; }
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-dots .tipn { display: none; }
 .cap-wrap .cap-worth .cap-card.peek .cap-peekbar .cap-plr { flex: none; }
-.cap-wrap.cap-land .cap-worth .cap-card.peek .cap-peekbar .cap-dots .st { width: 6px; height: 6px; }
 /* Kevin: on upright phones the player's property colours bob up from the bottom edge of the screen on their card,
    one little tab per street (gold ring tab for a Big), springing up one after another */
 .cap-wrap.cap-stack .cap-worth .cap-card .cap-dots { display: flex !important; position: absolute; left: 16px; right: 70px; top: 62px; height: 16px;
@@ -1129,24 +1092,15 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 /* the first-landing overlay is a full-height event page, so its stage starts under the header (it sat 1 header too high) */
 .bk-ov.bk-fl .bk-stage { margin-top: var(--top, 0px); }
 /* Kevin picked roll button A for TV + computer too: KEVIN'S TURN over ROLL THE DICE on the left, dice on the right */
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-acts .tg-btn.cap-rollbtn { padding: 0 12px 0 28px !important; gap: 14px; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolll { gap: 4px; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolll small { font-size: 12px; letter-spacing: .3em; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolll > span { font-size: 19px; letter-spacing: .14em; white-space: nowrap; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolld { gap: 8px; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-rolld svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 /* Kevin: dice were too far right; same padding on the right as on the left */
 .cap-acts .tg-btn.cap-rollbtn { padding-right: 26px !important; }
-.cap-wrap:not(.cap-stack):not(.cap-land) .cap-acts .tg-btn.cap-rollbtn { padding-right: 24px !important; }
 /* Bug (Kevin's mum, iPhone Safari): the board tiles under a moving piece vanished. Safari leaves holes when an element
    with a CSS filter slides over an SVG inside a zoomed (transformed) board with rounded overflow clipping. Pieces now
    cast a plain box-shadow instead of a filter, sit on their own layer, and the board clips with a mask Safari respects. */
 .cap-piece { filter: none; }
 .cap-piece > .pchip { border-radius: 50%; box-shadow: 0 3px 5px rgba(0,0,0,.55); }
-.cap-wrap:not(.cap-stack) .cap-side { box-sizing: border-box; }
-.cap-wrap.cap-land.cap-asking .cap-side > .cap-acts { margin-top: auto; }
-.cap-rolll > span { white-space: nowrap; } .cap-wrap.cap-land .cap-rolll > span, .cap-wrap.cap-stack .cap-rolll > span { letter-spacing: .1em; }
-.cap-wrap.cap-land .cap-rolll > span { font-size: 13px; } .cap-wrap.cap-land .cap-rolld svg { width: 26px; height: 26px; } .cap-wrap.cap-land .cap-acts .tg-btn.cap-rollbtn { padding: 0 16px 0 16px !important; gap: 6px; }
+.cap-rolll > span { white-space: nowrap; }
+.cap-wrap.cap-stack .cap-rolll > span { letter-spacing: .1em; }
 /* the camera: the SVG board zooms by viewBox; only this light layer (welcome sign + pieces) is transformed */
 .cap-cam { transform: none !important; transition: none; }
 .cap-camtop { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }

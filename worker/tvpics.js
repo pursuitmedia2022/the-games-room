@@ -1,6 +1,7 @@
 // Made by tools/tv/shrink.py: pictures that have a smaller copy for TVs in site/_tv.
 export const TV_PICS = new Set([
  "/brand/balls-deep/room.webp",
+ "/brand/capitalism/island/wide.webp",
  "/brand/chess/hall.webp",
  "/brand/club21/room.webp",
  "/brand/disgrace/hall.webp",
