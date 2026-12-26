@@ -19,6 +19,9 @@
 :is(.es, .pe)[data-g="last-card"] { --f: Bangers, Impact, sans-serif; --panel: #14101c; --gold: #ffd23c; --edge: #ffd23c; --f1: #0c4a3a; --f2: #07302a; --f3: #031815; } .es[data-g="last-card"] :is(.es-title, .es-hs h2), .pe[data-g="last-card"] .es-title { font-weight: 400; } .es[data-g="last-card"] .es-title { font-size: calc(var(--k) * 36px / var(--len, 1)); }
 :is(.es, .pe)[data-g="holdem"] { --f: "Abril Fatface", serif; --panel: #3a1013; --gold: #ecc27c; --f1: #5a1c20; --f2: #351013; --f3: #140708; } .es[data-g="holdem"] :is(.es-title, .es-hs h2), .pe[data-g="holdem"] .es-title { font-weight: 400; }
 :is(.es, .pe)[data-g="roulette"] { --f: Marcellus, serif; --panel: #0a2047; --gold: #f1d28a; --f1: #1c4684; --f2: #0f2c5c; --f3: #071631; } .es[data-g="roulette"] :is(.es-title, .es-hs h2), .pe[data-g="roulette"] .es-title { font-weight: 400; } .es.tall[data-g="roulette"] .es-title { font-size: min(calc(24px / var(--len, 1)), 5.2vw); }
+:is(.es, .pe)[data-g="wordsmith"] { --f: "Cinzel Decorative", serif; --panel: #0f2c58; --gold: #f6dc9c; --edge: rgba(243,212,140,.6); --f1: #1f5690; --f2: #143c6c; --f3: #091d3a; }
+.es.tall[data-g="wordsmith"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5vw); }
+.es-tile { position: absolute; animation: es-drop .4s cubic-bezier(.3,1.3,.5,1) backwards; } .es-tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 :is(.es, .pe)[data-g="balls-deep"] { --f: "Permanent Marker", cursive; --panel: #5a1140; --gold: #ffd98a; --f1: #5a1a4a; --f2: #350d2c; --f3: #170512; }
 .es[data-g="balls-deep"] :is(.es-title, .es-hs h2) { font-weight: 400; }
