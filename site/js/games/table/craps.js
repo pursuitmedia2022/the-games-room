@@ -7,15 +7,18 @@
 // The island, the canoe and the eruption: lib/volcanostage.js.
 import { h, shuffle, countdown, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, confetti } from "../../lib/ui.js";
-import { gamePlayers, isParty, phoneTell, party as P } from "../../lib/party.js";
+import { gamePlayers, isParty, phoneTell, phoneWait, party as P } from "../../lib/party.js";
 import { roll, chipEl } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { PARTY_FILM, blastOffFilm } from "../../lib/vlfilm.js";
 import { volcanoStage, islandReady } from "../../lib/volcanostage.js";
 import { play as sound } from "../../lib/fx.js";
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
 export const BET_MS = 15_000, THROW_MS = 12_000;
 export const NUMS = [4, 5, 6, 8, 9, 10];
 export const CHIPS = [10, 25, 50, 100];
@@ -84,7 +87,8 @@ export default async function play(root, game) {
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = islandReady();
   const ui = shell(root, game);
-  themeSong("gonnablow", "donotdisturb");
+  const film = !filmShown;
+  if (film) PARTY_FILM.load(); else themeSong("gonnablow", "donotdisturb"); // sung on the start screen, unless the film is about to sing it
   const len = optionRow("How long?", [{ id: "20", label: "20 rolls" }, { id: "40", label: "40 rolls" }], "cr-len", "20");
   await intro(ui.body, game, {
     rules: ["First roll: a 7 or 11 and he stays asleep, a 2, 3 or 12 and he grumbles. Any other number makes its stone glow.",
@@ -97,9 +101,13 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("volcano");
-  musicStart("donotdisturb");
   const people = gamePlayers();
   const party = isParty(people);
+  if (film) {
+    filmShown = true; musicStop(); if (party) phoneWait("Eyes on the TV. The beach party is starting.");
+    await playFilm(PARTY_FILM, people); if (!life.alive) return;
+  }
+  musicStart("donotdisturb");
   sitDown(people);
   const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", stack: Math.min(p.score, START), bets: {}, done: false, base: 0 }));
   for (const s of seats) { s.base = s.stack; for (const k of SPOTS) s.bets[k] = 0; }
@@ -112,7 +120,12 @@ export default async function play(root, game) {
   for (const s of seats) { for (const k of SPOTS) { s.stack += s.bets[k]; s.bets[k] = 0; } }
   payPeople(G);
   const top = seats.slice().sort((a, b) => b.stack - a.stack)[0];
-  if (!party && top.stack > top.base) confetti();
+  const champs = party ? seats.filter((s) => s.stack === top.stack) : top.stack > top.base ? [top] : [];
+  if (champs.length) { // round the moon and home again
+    if (party) phoneWait("Eyes on the TV. Somebody is about to take off.");
+    await playFilm(blastOffFilm(champs.map((s) => s.p)), people); if (!life.alive) return;
+  }
+  if (!party && champs.length) confetti();
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.rolls), end: !party && top.stack < top.base ? { winners: [] } : {} }); // solo: down on the night means he won
 }
 
