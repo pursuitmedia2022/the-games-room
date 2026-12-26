@@ -1,6 +1,6 @@
 // Poker chips used across the whole app (Kevin 2026-12-06): strong solid colours, white edge spots, no white centres.
 // Players are chips in their colour with their character in the middle; answers A-D are chips from a four-colour deck.
-import { avatarSvg } from "../data/avatars.js";
+import { avatarPic } from "../data/avatars.js";
 
 const SPOTS = '<circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="13.66 9.1"/>';
 const INLAY = '<circle cx="50" cy="50" r="33" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>';
@@ -11,19 +11,27 @@ export function chipSvg(fill, inner = "", shade) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" style="fill:${fill}"/>${SPOTS}<circle cx="50" cy="50" r="33" style="fill:${fill};stroke:${sh}" stroke-width="2"/>${INLAY}${inner}</svg>`;
 }
 
-/** A player's chip: their colour (a CSS var name like "--p1", or a colour) and their character piece. */
-export function playerChipSvg(color, icon) {
-  const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = avatarSvg(icon, ' x="19" y="19" width="62" height="62"');
-  return chipSvg(fill, t);
+/** The character's picture as svg markup on the 100x100 chip. */
+const picture = (color, icon) => { const { src, box: [x, y, w, h] } = avatarPic(icon, color || "--p4"); return `<image href="${src}" x="${x}" y="${y}" width="${w}" height="${h}"/>`; };
+const SVG = '<svg viewBox="0 0 100 100" aria-hidden="true" overflow="visible" style="overflow:visible">';
+
+/** A player's chip: their character, with the rim in their colour (a CSS var name like "--p1", or a hex colour). Hats and props stick out past the chip. */
+export const playerChipSvg = (color, icon) => `${SVG}${picture(color, icon)}</svg>`;
+
+/** A player's chip character with their short name (3 letters) on a small plate across the bottom edge. */
+export function namedChipSvg(color, icon, name) {
+  const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
+  return `${SVG}${picture(color, icon)}<rect x="24" y="83" width="52" height="21" rx="10.5" fill="#14100c" stroke="#d4b07a" stroke-width="1.8"/><text x="51" y="98.6" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text></svg>`;
 }
 
-/** A player's chip with their character small at the top and their short name (3 letters) underneath, inside the chip. */
-export function namedChipSvg(color, icon, name) {
-  const fill = color && color.startsWith("--") ? `var(${color})` : color || "var(--gold)";
-  const t = avatarSvg(icon, ' x="29" y="17" width="42" height="42"');
-  const nm = (String(name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "?").toUpperCase().replace(/[<&]/g, "");
-  return chipSvg(fill, t + `<text x="50" y="74" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#fff">${nm}</text>`);
+/** A player's chip drawn on a canvas for the intro films: w x h showing the area `view` (x, y, width, height) of the 100x100 chip, shrunk if the hat would poke out of it. */
+export async function playerChipCanvas(color, icon, w, h, view) {
+  const { src, box } = avatarPic(icon, color), img = new Image(); img.src = src; await img.decode();
+  const [vx, vy, vw, vh] = view, foot = 98, k = Math.min(1, (foot - vy) / (foot - box[1]), (vy + vh - foot) / Math.max(1, box[1] + box[3] - foot), (50 - vx) / (50 - box[0]), (vx + vw - 50) / (box[0] + box[2] - 50));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.scale(w / vw, h / vh); x.translate(50 - vx, foot - vy); x.scale(k, k);
+  x.drawImage(img, box[0] - 50, box[1] - foot, box[2], box[3]);
+  return c;
 }
 
 /* Answer chips: A black, B red, C blue, D green (four-colour deck). Kevin 2026-12-06: letter only, no suit pip,

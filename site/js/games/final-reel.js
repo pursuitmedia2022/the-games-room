@@ -5,42 +5,35 @@
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
 import { CATS, catIcon, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
-import { BRAND, DICE } from "../brand.js";
-import { party, joinHost } from "../lib/party.js";
+import { BRAND, dice } from "../brand.js";
+import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
-import { fx, soundOn as globalSound, payoutSound } from "../lib/fx.js";
+import { fx, play as sound, soundOn as globalSound, payoutSound } from "../lib/fx.js";
 import { cashierPage, AGAIN_ICON } from "../lib/cashier.js";
 import { curtain } from "../lib/curtain.js";
+import { themeSong, musicStart, cashierMusic } from "../lib/music.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
+import { iconFor } from "../lib/players.js";
+import { SPACES, NSP, icon, ringSvg, ivoryDie, wayChip, spaceLabel } from "../lib/reelboard.js";
+import { stageHtml, stageBoard, loadStage, backdrop } from "../lib/reelstage.js";
+import { REEL_FILM } from "../lib/reelfilm.js";
+import { playFilm } from "../lib/film.js";
 import { RESTART_SVG } from "../lib/ui.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
-const NSP = 42, STEP = 360 / NSP;
 
 /* Every question, tagged with its category. */
 const ALL = [];
 for (const c of CATS) for (const s of c.subjects) (QUESTIONS[s] || []).forEach((q, i) =>
   ALL.push({ id: `${s}:${i}`, c: c.id, d: q.d || 2, q: q.q, a: [q.a, ...q.w], why: q.why }));
-
-/* The board: 42 spaces round a film reel. Each sixth starts with a big piece space; one roll-again space each. */
-const SPACES = (() => {
-  const a = [];
-  for (let k = 0; k < 6; k++) {
-    a.push({ t: "piece", c: k });
-    a.push({ t: "cat", c: (k + 1) % 6 }, { t: "cat", c: (k + 2) % 6 });
-    a.push({ t: "roll" });
-    a.push({ t: "cat", c: (k + 3) % 6 }, { t: "cat", c: (k + 4) % 6 }, { t: "cat", c: (k + 5) % 6 });
-  }
-  return a;
-})();
 
 const ICON = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
@@ -63,85 +56,13 @@ const catById = (id) => CATS.find((c) => c.id === id) || CATS[0];
 const tokenAt = (p) => (TOKEN_BY_ID[p.tok] ? p.tok : TOKENS[p.color % TOKENS.length].id);
 const tokenSvg = (id) => (TOKEN_BY_ID[id] || TOKENS[0]).s;
 // Kevin 2026-12-08: Final Reel uses the same player chips as every other game (colour chip + party avatar; avatar ids = old token ids)
-const pchipSvg = (colorIdx, id) => playerChipSvg(COLORS[colorIdx % COLORS.length].c, id);
-const polar = (r, a) => { const t = (a - 90) * Math.PI / 180; return { x: 500 + r * Math.cos(t), y: 500 + r * Math.sin(t) }; };
-const icon = (id, fg, bg) => `<svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(id, fg, bg)}</svg>`;
-function arc(cx, cy, R, r, a0, a1) {
-  const pt = (rad, a) => { const t = (a - 90) * Math.PI / 180; return (cx + rad * Math.cos(t)).toFixed(2) + " " + (cy + rad * Math.sin(t)).toFixed(2); };
-  const big = a1 - a0 > 180 ? 1 : 0;
-  return `M${pt(R, a0)} A${R} ${R} 0 ${big} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${big} 0 ${pt(r, a0)} Z`;
-}
-function ringSvg(pieces) {
-  let s = '<svg viewBox="0 0 100 100" aria-hidden="true">';
-  CATS.forEach((c, i) => { s += `<path d="${arc(50, 50, 48, 22, i * 60 + 2, (i + 1) * 60 - 2)}" fill="${pieces && pieces[c.id] ? c.color : "#2a2a2e"}"/>`; });
-  return s + '<circle cx="50" cy="50" r="18" fill="#141416"/></svg>';
-}
-let BOARD_SVG = null;
-function boardSvg() {
-  if (BOARD_SVG) return BOARD_SVG;
-  let s = '<svg class="fr-bsvg" viewBox="0 0 1000 1000" aria-hidden="true"><defs>' +
-    '<radialGradient id="frHub" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1f1f23"/><stop offset="1" stop-color="#09090a"/></radialGradient></defs>';
-  s += '<circle cx="500" cy="500" r="498" fill="#0b0b0c" stroke="rgba(212,176,122,.35)" stroke-width="2"/>';
-  for (let i = 0; i < NSP; i++) {
-    const sp = SPACES[i], a = i * STEP, a0 = a - STEP / 2 + 0.5, a1 = a + STEP / 2 - 0.5;
-    let R = 482, r = 388, fill, extra = "";
-    if (sp.t === "piece") { R = 494; r = 372; fill = CATS[sp.c].color; } else if (sp.t === "roll") fill = "#1c1c20"; else fill = CATS[sp.c].color;
-    s += `<path id="fr-sp-${i}" class="sp${sp.t === "roll" ? " roll" : ""}" data-a="go-sp" data-i="${i}" d="${arc(500, 500, R, r, a0, a1)}" fill="${fill}"` +
-      (sp.t === "cat" ? ' fill-opacity=".78"' : "") + (sp.t === "roll" ? ' stroke="rgba(212,176,122,.55)" stroke-width="2"' : "") + "/>";
-    const p = polar((R + r) / 2, a);
-    if (sp.t === "piece") extra = `<g transform="scale(.75)">${catIcon(CATS[sp.c].id, "rgba(10,10,12,.82)", fill)}</g>`;
-    else if (sp.t === "roll") extra = '<rect x="-17" y="-17" width="34" height="34" rx="7" fill="#f4f1ea"/><circle cx="-8" cy="-8" r="3.6" fill="#111"/><circle cx="0" cy="0" r="3.6" fill="#111"/><circle cx="8" cy="8" r="3.6" fill="#111"/>';
-    if (extra) s += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${sp.t === "roll" ? ` rotate(${a.toFixed(1)})` : ""}" pointer-events="none">${extra}</g>`;
-  }
-  // film-strip band with sprocket holes
-  s += '<circle cx="500" cy="500" r="352" fill="#151518"/>';
-  for (let h = 0; h < 60; h++) { const hp = polar(338, h * 6); s += `<rect x="-7" y="-5" width="14" height="10" rx="2" fill="#070708" transform="translate(${hp.x.toFixed(1)} ${hp.y.toFixed(1)}) rotate(${h * 6})"/>`; }
-  s += '<circle cx="500" cy="500" r="318" fill="url(#frHub)" stroke="rgba(212,176,122,.4)" stroke-width="2"/>';
-  // six reel holes, in the category colours (they fill in as the current player wins pieces)
-  CATS.forEach((c, k) => { const cp = polar(250, k * 60 + 30); s += `<g class="hole" data-c="${c.id}" transform="translate(${cp.x.toFixed(1)} ${cp.y.toFixed(1)})"><circle r="34" fill="#070708" stroke="${c.color}" stroke-opacity=".55" stroke-width="3"/></g>`; });
-  BOARD_SVG = s + "</svg>";
-  return BOARD_SVG;
-}
-const PIPS = { 1: [[50, 50]], 2: [[27, 27], [73, 73]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[27, 27], [73, 27], [27, 73], [73, 73]], 5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
-const FACE_ROT = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };
-function dieHtml(v) {
-  let h = "";
-  for (const f of [1, 6, 2, 5, 3, 4]) h += `<div class="f f${f}">${PIPS[f].map((p) => `<i style="left:${p[0]}%;top:${p[1]}%"></i>`).join("")}</div>`;
-  const r = FACE_ROT[v || 1];
-  return `<div class="fr-dicebox" id="fr-dicebox"><div class="fr-die" id="fr-die" style="transform:rotateX(${r[0] - 18}deg) rotateY(${r[1] + 24}deg)">${h}</div><div class="fr-dshadow"></div></div>`;
-}
-
-/* ---------- sound: little Web Audio effects, no files ---------- */
-let AC = null;
-const actx = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch { return null; } };
+// Kevin 2026-12-23: a phone player's chip is the one on their phone (their seat colour + the character they picked).
+const chipCol = (p) => p.seat || COLORS[p.color % COLORS.length].c;
+const cssCol = (p) => (p.seat ? `var(${p.seat})` : chipCol(p));
+const pchipSvg = (p, id = tokenAt(p)) => playerChipSvg(chipCol(p), id);
+/* ---------- sound (lib/samples.js) ---------- */
+const snd = (id, opts) => { if (soundOn()) sound(id, opts); };
 let soundOn = () => true;
-function tone(freqs, dur, type, vol) {
-  if (!soundOn() || !globalSound()) return;
-  const ac = actx(); if (!ac) return;
-  const t0 = ac.currentTime;
-  freqs.forEach((f, i) => {
-    const o = ac.createOscillator(), g = ac.createGain(), st = t0 + i * dur * 0.8;
-    o.type = type || "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol || 0.12, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
-    o.connect(g); g.connect(ac.destination); o.start(st); o.stop(st + dur + 0.05);
-  });
-}
-const sndTick = () => tone([1200], 0.03, "square", 0.025);
-let NOISE = null;
-function noiseHit(ac, t, dur, type, f0, f1, peak) {
-  if (!NOISE) { const n = ac.sampleRate * 2; NOISE = ac.createBuffer(1, n, ac.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
-  const s = ac.createBufferSource(); s.buffer = NOISE; s.loop = true;
-  const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t, Math.random()); s.stop(t + dur + 0.05);
-}
-function sndFanfare() {
-  if (!soundOn() || !globalSound()) return; const ac = actx(); if (!ac) return;
-  tone([392, 392, 523, 659], 0.16, "sawtooth", 0.08);
-  setTimeout(() => tone([523, 659, 784, 1046], 0.35, "triangle", 0.12), 650);
-  const t = ac.currentTime + 0.05;
-  for (let i = 0; i < 260; i++) { const at = Math.pow(Math.random(), 1.35) * 3; noiseHit(ac, t + at, 0.04 + Math.random() * 0.03, "bandpass", 900 + Math.random() * 2200, 0, 0.03 + Math.random() * 0.04); }
-}
 
 /* ---------- celebrations ---------- */
 // Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
@@ -157,17 +78,13 @@ function cheerWord(txt, ms, sub, badge) {
 }
 function congrats(cat, name) {
   curtain({ during: () => {
-    sndFanfare();
+    snd("perfect");
     cheerWord("", 2600, `${name} piece won`, `<i class="fr-cbadge" style="background:${cat.color}">${icon(cat.id, "rgba(10,10,12,.85)", cat.color)}</i>`);
     return new Promise((r) => setTimeout(r, 2200));
   } });
 }
-/* Category reveal: the curtains close on the category's badge, then open on the question. */
-function catBadge(cat, sub) {
-  const c = cat.color; // the subject as a poker chip, like every other game's subject badge
-  const b = `<span class="cat-badge" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(cat.id, "#111", c)}</g></svg>${esc(cat.name)}</span>`;
-  return b + (sub ? `<div class="curtain-sub">${esc(sub)}</div>` : "");
-}
+let filmShown = false; // the trailer plays once each time the app is opened, so "play again" goes straight to the board
+const NUMBERS = ["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!"];
 
 /* ---------- the game ---------- */
 export default function play(root, game) {
@@ -178,12 +95,18 @@ export default function play(root, game) {
   // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
   // takes the full screen for a full reel and the win.
   function hubTalk(who, text, sub, ms = 4800) { if (text) say(who, text, { sub, ms, cls: "cc-board" }); }
+  // Kevin 2026-12-25: "In a World" on the start screen, then "Studio Tour" quietly under the whole game
+  let music = () => {};
+  const startSong = () => { music(); music = soundOn() ? themeSong(filmShown ? "inaworld" : "finalreel", "finalreel") : () => {}; }; // the trailer sings the song, so until it has been shown the start screen keeps it back
+  const gameMusic = () => { if (!soundOn()) { music(); music = () => {}; } else music = musicStart("finalreel"); };
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
 
   const el = document.createElement("div");
   el.className = "fr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", game.name);
   el.innerHTML = TOKEN_DEFS + '<div id="fr-body"></div>';
-  const body = el.querySelector("#fr-body");
+  const body = el.querySelector("#fr-body"), back = backdrop();
+  el.prepend(back.el); loadStage(); if (!filmShown) REEL_FILM.load();
+  let board = null; // the board on screen (lib/reelstage.js)
   root.replaceChildren(el);
   document.documentElement.classList.add("fr-open");
   const $ = (sel) => el.querySelector(sel);
@@ -202,7 +125,17 @@ export default function play(root, game) {
   const phonesOn = () => !!party.room;
   const online = () => party.online();
   function phoneCancel() { if (UI.pending) { UI.pending(); UI.pending = null; } }
-  function phoneAsk(p, prompt, onValue) {
+  // Kevin 2026-12-23: the phones show the same board, die, buttons and question as the TV (phone/reel.js draws them).
+  const phoneState = (p) => ({
+    t: "fr", me: G.players.indexOf(p), turn: G.turn, need: needed(), die: G.lastDie || 5,
+    pl: G.players.map((x) => ({ n: x.name, c: chipCol(x), k: tokenAt(x), pos: x.pos, pc: CATS.filter((c) => x.pieces[c.id]).map((c) => c.id) })),
+  });
+  /** Everyone's phone follows the board: text sits where the buttons go, extra adds what's moving (roll, ways, mv, cat). */
+  function phonesSee(text, extra, except) {
+    if (!phonesOn() || !G) return;
+    for (const p of G.players) if (p.remote && p !== except) party.room.to(p.id, { ...phoneState(p), step: "see", text, ...extra });
+  }
+  function phoneAsk(p, step, prompt, onValue) {
     phoneCancel();
     if (!phonesOn() || !p.remote) return;
     const room = party.room, id = Math.random().toString(36).slice(2, 9);
@@ -210,16 +143,11 @@ export default function play(root, game) {
       const { pid, msg } = e.detail;
       if (pid !== p.id || !msg || msg.t !== "answer" || msg.id !== id) return;
       phoneCancel();
-      room.to(p.id, { t: "wait", text: "Eyes on the TV." });
       onValue(msg.value);
     };
     room.addEventListener("from", on);
     UI.pending = () => room.removeEventListener("from", on);
-    room.to(p.id, { t: "ask", id, ...prompt });
-  }
-  function phonesWait(text, except) {
-    if (!phonesOn() || !G) return;
-    for (const p of G.players) if (p.remote && p !== except) party.room.to(p.id, { t: "wait", text });
+    room.to(p.id, { ...phoneState(p), step, id, ...prompt });
   }
 
   /* ---------- question picking ---------- */
@@ -245,7 +173,7 @@ export default function play(root, game) {
   function shell(crumb, inner) {
     // Kevin 2026-12-08: in play Final Reel uses the app's own top bar (back chevron, game name, your chip) and the table
     // rail along the bottom like the other board games: round on the left, whose turn in the middle, Players on the right
-    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${DICE}</span>${esc(BRAND.light)} <b>${esc(BRAND.bold)}</b></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
+    return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${dice()}</span></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
   function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", UI.screen === "board" || UI.screen === "question"); }
@@ -259,7 +187,7 @@ export default function play(root, game) {
     t.innerHTML = html; t.className = "fr-toast on";
     clearTimeout(toastT); toastT = setTimeout(() => { t.className = "fr-toast"; }, 1800);
   }
-  const avatar = (p) => `<div class="fr-av fr-tokav fr-chipav">${pchipSvg(p.color, tokenAt(p))}</div>`;
+  const avatar = (p) => `<div class="fr-av fr-tokav fr-chipav">${pchipSvg(p)}</div>`;
   function seg(key, opts, cur) {
     return '<div class="fr-seg" role="group">' + opts.map(([v, label]) =>
       `<button type="button" data-f data-a="opt" data-k="${key}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${esc(label)}</button>`).join("") + "</div>";
@@ -270,11 +198,12 @@ export default function play(root, game) {
     const s = lsGet(LS_SETUP);
     const opts = (s && s.opts) || { len: "classic", timer: 20, diff: "medium", sound: true };
     if (party.active) {
-      // Phones in the room are the players; they keep the pieces they picked last time.
+      // Phones in the room are the players, each with the same chip as on their phone.
       const prev = (s && s.players) || [];
       return { phones: true, opts, players: online().map((o, i) => {
         const old = prev.find((p) => p.pid === o.pid);
-        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, tok: old ? old.tok : TOKENS[(o.slot * 3) % TOKENS.length].id, kid: old ? !!old.kid : false };
+        const ic = iconFor(o); // the character picked on the phone, unless it was swapped on this screen since
+        return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, seat: SEATS[o.slot % SEATS.length], ic, tok: old && old.ic === ic ? old.tok : ic, kid: old ? !!old.kid : false };
       }) };
     }
     if (s && s.players && s.players.length && !s.phones) return s;
@@ -309,15 +238,15 @@ export default function play(root, game) {
     // Players sit in the side box as capsule chips, the same as every other lobby (Kevin 2026-12-06). Tap one to edit it.
     let pl = '<div class="who-row fr-lwho">';
     S.players.forEach((p, i) => {
-      pl += `<span class="who in fr-pchip${UI.edit === i ? " on" : ""}" role="button" tabindex="0" data-f data-a="${UI.edit === i ? "pdone" : "pedit"}" data-i="${i}" style="--c:${COLORS[p.color % COLORS.length].c}" aria-label="Edit ${esc(p.name)}">` +
-        `<span class="pchip" aria-hidden="true">${playerChipSvg(COLORS[p.color % COLORS.length].c, tokenAt(p))}</span><span class="nm">${esc(p.name)}</span>${p.kid ? '<span class="pts">Child</span>' : ""}</span>`;
+      pl += `<span class="who in fr-pchip${UI.edit === i ? " on" : ""}" role="button" tabindex="0" data-f data-a="${UI.edit === i ? "pdone" : "pedit"}" data-i="${i}" style="--c:${cssCol(p)}" aria-label="Edit ${esc(p.name)}">` +
+        `<span class="pchip" aria-hidden="true">${pchipSvg(p)}</span><span class="nm">${esc(p.name)}</span>${p.kid ? '<span class="pts">Child</span>' : ""}</span>`;
     });
     if (S.players.length < MAX_PLAYERS && !S.phones) pl += `<span class="who fr-padd" role="button" tabindex="0" data-f data-a="add" aria-label="Add player"><span class="plus" aria-hidden="true">+</span><span class="nm">Add player</span></span>`;
     pl += "</div>";
     if (UI.edit >= 0) {
       const i = UI.edit, p = S.players[i], kid = !!p.kid;
       pl += `<div class="fr-plist"><div class="fr-prow editing" data-row="${i}">` +
-        `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${pchipSvg(p.color, tokenAt(p))}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
+        `<button type="button" class="fr-picon" data-f data-a="tok" data-i="${i}" title="Change piece" aria-label="Change piece">${pchipSvg(p)}<span class="chg" aria-hidden="true">${ICON.pen}</span></button>` +
         `<div class="pn ped"><input class="fr-name" data-f data-i="${i}" maxlength="14" value="${esc(p.name)}" aria-label="Player ${i + 1} name" autocomplete="off" spellcheck="false"${S.phones ? " readonly" : ""}>` +
         `<div class="fr-seg fr-kid" role="group"><button type="button" data-f data-a="kid" data-i="${i}" data-v="0" class="${kid ? "" : "on"}">Adult</button><button type="button" data-f data-a="kid" data-i="${i}" data-v="1" class="${kid ? "on" : ""}">Child</button></div></div>` +
         `<div class="acts">${S.players.length > 1 && !S.phones ? `<button type="button" class="fr-ib rm" data-f data-a="rm" data-i="${i}" aria-label="Remove player" title="Remove player">${ICON.x}</button>` : ""}` +
@@ -344,7 +273,7 @@ export default function play(root, game) {
     for (const t of TOKENS) {
       const who = taken[t.id];
       h += `<button type="button" class="fr-pick${tokenAt(S.players[i]) === t.id ? " on" : ""}" data-f data-a="pickTok" data-i="${i}" data-t="${t.id}"${who ? " disabled" : ""}>` +
-        `<span class="ti">${pchipSvg(S.players[i].color, t.id)}</span><span class="tn">${esc((AVATAR_BY_ID[t.id] || t).n)}</span>${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
+        `<span class="ti">${pchipSvg(S.players[i], t.id)}</span><span class="tn">${esc((AVATAR_BY_ID[t.id] || t).n)}</span>${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
     }
     h += '</div><div style="margin-top:22px"><button type="button" class="fr-btn ghost" data-f data-a="pickBack">Back</button></div>';
     UI.screen = "picker";
@@ -354,12 +283,7 @@ export default function play(root, game) {
 
   /* Board */
   // the player's colour chip with their actual board piece in the middle, so the badge matches the token on the board
-  const pieceChip = (p) => pchipSvg(p.color, tokenAt(p));
-  // an ivory die for the right end of the Roll button (same face as Capitalism's roll button)
-  const ivoryDie = (n) => {
-    const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
-    return `<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#f1e9d6"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#000"/>`).join("")}</svg>`;
-  };
+  const pieceChip = (p) => pchipSvg(p);
   function scoreboard() {
     // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
     const two = G.players.length > 6;
@@ -372,100 +296,71 @@ export default function play(root, game) {
     });
     return h + "</div></div>";
   }
-  const missingNames = (p) => CATS.filter((c) => !p.pieces[c.id]).map((c) => c.short);
   function placeTokens(animIdx, animPos) {
-    const groups = {};
-    G.players.forEach((p, i) => { const pos = i === animIdx ? animPos : p.pos; (groups[pos] = groups[pos] || []).push(i); });
-    G.players.forEach((p, i) => {
-      const t = $("#fr-bt-" + i); if (!t) return;
-      const ps = i === animIdx ? animPos : p.pos, g = groups[ps], n = g.length, k = g.indexOf(i);
-      const c = polar(435, ps * STEP);
-      let ox = 0, oy = 0;
-      if (n > 1) { const a = (k / n) * Math.PI * 2; ox = Math.cos(a) * 26; oy = Math.sin(a) * 26; }
-      t.style.left = (c.x + ox) / 10 + "%"; t.style.top = (c.y + oy) / 10 + "%";
-      t.className = "fr-btok" + (i === G.turn ? " me" : "") + (n > 1 ? " sm" : "");
-    });
+    board?.place(G.players.map((p, i) => ({ el: $("#fr-bt-" + i), pos: i === animIdx ? animPos : p.pos })), G.turn, animIdx >= 0);
   }
-  function fillHoles() {
-    const p = G.players[G.turn];
-    el.querySelectorAll(".fr-bsvg .hole").forEach((g) => {
-      const c = catById(g.dataset.c), won = !!p.pieces[c.id], has = g.querySelector(".won");
-      if (won && !has) g.insertAdjacentHTML("beforeend", `<g class="won" pointer-events="none"><circle r="34" fill="${c.color}"/><g transform="scale(.82)">${catIcon(c.id, "rgba(10,10,12,.85)", c.color)}</g></g>`);
-      if (!won && has) has.remove();
-    });
-  }
-  const spaceLabel = (i) => { const sp = SPACES[i]; return sp.t === "roll" ? "Roll again" : CATS[sp.c].name + (sp.t === "piece" ? " piece" : ""); };
+  const missingNames = (p) => CATS.filter((c) => !p.pieces[c.id]).map((c) => c.short);
   function renderBoard() {
     UI.screen = "board";
     UI.bstate = UI.bstate === "choose" && G.roll ? "choose" : "roll";
-    const p = G.players[G.turn], full = countPieces(p) >= needed(), col = COLORS[p.color % COLORS.length].c;
-    const toks = G.players.map((q, i) => `<div class="fr-btok" id="fr-bt-${i}" title="${esc(q.name)}">${pchipSvg(q.color, tokenAt(q))}</div>`).join("");
-    let h = `<div class="fr-board"><div class="fr-left">${scoreboard()}<div class="fr-ctrl" id="fr-ctrl"></div></div><div class="fr-stage">`;
-    h += `<div class="fr-bwrap"><div class="fr-bsq">${boardSvg()}<div class="fr-btoks" id="fr-btoks">${toks}</div>`;
-    h += `<div class="fr-bhub"><div class="fr-eyebrow" style="color:${col}">${esc(p.name)}'s turn</div>${dieHtml(G.lastDie || 5)}<div class="fr-hubmsg" id="fr-hubmsg">` +
-      (full ? "Reel full! Land on any big icon space for the final question" : (needed() < CATS.length ? `Need any ${needed() - countPieces(p)} of: ` : "Need: ") + esc(missingNames(p).join(" · "))) + "</div></div>";
-    h += '</div></div></div></div>';
+    const p = G.players[G.turn], full = countPieces(p) >= needed();
+    const need = full ? "Reel full! Land on any big icon space for the final question" : (needed() < CATS.length ? `Need any ${needed() - countPieces(p)} of: ` : "Still to win: ") + missingNames(p).join(", ");
+    const h = `<div class="fr-board"><div class="fr-left">${scoreboard()}<div class="fr-ctrl" id="fr-ctrl"></div><div class="fr-hubmsg" id="fr-hubmsg">${esc(need)}</div></div>` +
+      `<div class="fr-stage"><div class="fr-bwrap">${stageHtml(G.players.map((q) => pchipSvg(q)), G.lastDie || 5)}</div></div></div>`;
+    if (el.classList.contains("fr-red")) back.next(); // a new film set for every turn
     paint(shell(game.name, h));
+    board = stageBoard(el); board.face(G.lastDie || 5);
     placeTokens(-1, 0);
-    fillHoles();
-    if (UI.after) { const a = UI.after; UI.after = null; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, 350); }
+    const won = UI.won; UI.won = null;
+    board.fill((id) => !!p.pieces[id], won);
+    if (won) { snd("crowd"); later(() => { if (UI.screen === "board") bigWord("That\u2019s a wrap!", 1700); }, 1600); }
+    if (UI.after) { const a = UI.after; UI.after = null; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, won ? 900 : 350); }
     renderCtrl();
   }
   function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
-  // Kevin 2026-12-08: no arrows; each way button starts with that space's subject poker chip, or an ivory die on Roll again
-  const wayChip = (c, id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(id, "#111", c)}</g></svg>`;
   function dirButton(i) {
     const sp = SPACES[i], col = sp.t === "roll" ? "#f4f1ea" : CATS[sp.c].color;
     const ic = `<span class="fr-wayi" aria-hidden="true">${sp.t === "roll" ? ivoryDie(5) : wayChip(col, CATS[sp.c].id)}</span>`;
     return `<button type="button" class="fr-btn fr-dir fr-way" style="--c:${col}" data-f data-a="go" data-i="${i}">${ic}<span class="lb">${esc(spaceLabel(i))}</span></button>`;
   }
-  function hl(i) { const e = $("#fr-sp-" + i); if (e) e.classList.add("hl"); }
-  function clearHl() { el.querySelectorAll(".fr-bsvg .hl").forEach((e) => e.classList.remove("hl")); }
+  /** Big gold trailer words over everything for a moment. */
+  function bigWord(txt, ms = 750) { const w = document.createElement("div"); w.className = "rs-word" + (txt.length > 8 ? " long" : ""); w.style.setProperty("--ms", ms + "ms"); w.textContent = txt; el.append(w); setTimeout(() => w.remove(), ms); }
   function renderCtrl() {
     const c = $("#fr-ctrl"); if (!c) return;
     const p = G.players[G.turn];
-    clearHl();
+    board?.light();
     phoneCancel();
     if (UI.bstate === "choose") {
       const v = G.roll, cw = (p.pos + v) % NSP, ccw = (p.pos - v + NSP) % NSP;
-      hl(cw); hl(ccw);
+      board?.light(cw, ccw);
       c.innerHTML = `<div class="fr-rolled" hidden>You rolled <b>${v}</b>. Which way?</div>` + dirButton(ccw, -1) + dirButton(cw, 1);
       focusFirst(".fr-dir");
+      phonesSee(`${p.name} is choosing a way`, { die: v, ways: [ccw, cw] }, p.remote ? p : null);
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} rolled <b>${v}</b> and is choosing a way…</div>`; cpuLater(cpuChoose, 1300); }
-      else if (p.remote) {
-        phonesWait(`${p.name} is choosing a way…`, p);
-        phoneAsk(p, { kind: "buttons", look: "way", rolled: v, l: spaceLabel(ccw), r: spaceLabel(cw), q: `You rolled ${v}. Which way?`, buttons: [{ id: "ccw", label: "← " + spaceLabel(ccw) }, { id: "cw", label: spaceLabel(cw) + " →" }] },
-          (val) => go(val === "cw" ? cw : ccw));
-      }
+      else if (p.remote) phoneAsk(p, "way", { ways: [ccw, cw] }, (val) => go(val === cw ? cw : ccw));
     } else if (UI.bstate === "roll") {
+      phonesSee(`${p.name}'s turn to roll`, null, p.remote ? p : null);
       if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} is rolling…</div>`; cpuLater(roll, 1200); return; }
       c.innerHTML = `<button type="button" class="fr-btn mq fr-rollbtn" data-f data-a="roll" id="fr-roll"><span>Roll the dice</span><span class="fr-rolld" aria-hidden="true">${ivoryDie(5)}</span></button>` +
         (p.remote ? `<div class="fr-phone">${esc(p.name)} can roll on their phone.</div>` : "");
       focusFirst("#fr-roll");
-      if (p.remote) {
-        phonesWait(`${p.name}'s turn`, p);
-        phoneAsk(p, { kind: "buttons", look: "dice", q: "Your turn!", buttons: [{ id: "roll", label: "Roll the dice" }] }, () => roll());
-      } else phonesWait(`${p.name}'s turn`);
+      phoneAsk(p, "roll", null, () => roll());
     } else c.innerHTML = '<div class="fr-rolled">&nbsp;</div>';
   }
   function roll() {
     if (UI.bstate !== "roll" || UI.screen !== "board") return;
     UI.bstate = "rolling";
     renderCtrl();
-    const v = 1 + Math.floor(Math.random() * 6), r = FACE_ROT[v];
-    const die = $("#fr-die"), box = $("#fr-dicebox");
-    UI.dieSpin = (UI.dieSpin || 0) + 3;
-    if (box) { box.className = "fr-dicebox"; void box.offsetWidth; box.className = "fr-dicebox go"; }
-    if (die) die.style.transform = `rotateX(${r[0] - 18 + 360 * UI.dieSpin}deg) rotateY(${r[1] + 24 + 360 * (UI.dieSpin - 1)}deg)`;
-    let n = 0;
-    const tk = setInterval(() => { if (++n > 9) clearInterval(tk); else sndTick(); }, 110);
+    const v = 1 + Math.floor(Math.random() * 6);
+    phonesSee("", { roll: v });
+    board?.throw(v);
+    snd("dice");
     later(() => {
-      clearInterval(tk);
-      tone([660], 0.08, "triangle", 0.1);
       G.roll = v; G.lastDie = v;
       UI.bstate = "choose";
       saveGame();
       renderCtrl();
+      bigWord(NUMBERS[v]);
     }, 1350);
   }
   function go(dest) {
@@ -473,19 +368,22 @@ export default function play(root, game) {
     const p = G.players[G.turn], v = G.roll, cw = (p.pos + v) % NSP, dir = dest === cw ? 1 : -1;
     if (dest !== cw && dest !== (p.pos - v + NSP) % NSP) return;
     UI.bstate = "moving"; renderCtrl();
+    el.classList.add("fr-close"); board?.look(dest); // the camera follows the chip
+    phonesSee("", { die: v, mv: { dir, n: v } });
     let pos = p.pos, steps = 0;
     const t = setInterval(() => {
       if (!UI.alive) { clearInterval(t); return; }
       pos = (pos + dir + NSP) % NSP; steps++;
-      placeTokens(G.turn, pos); tone([420 + steps * 40], 0.05, "sine", 0.05);
+      placeTokens(G.turn, pos); snd("step");
       if (steps >= v) { clearInterval(t); p.pos = pos; G.roll = 0; saveGame(); later(() => land(pos), 380); }
     }, 230);
   }
   function land(i) {
     const sp = SPACES[i], p = G.players[G.turn], msg = $("#fr-hubmsg");
     if (sp.t === "roll") {
-      tone([523, 784], 0.12, "triangle", 0.1);
+      snd("bonus");
       if (msg) msg.innerHTML = "<b>Roll again!</b>";
+      el.classList.remove("fr-close"); board?.look();
       toast(ICON.die + " Roll again!");
       if (Math.random() < 0.4) hubTalk("director", line("director", "rollAgain", { name: p.name }), null, 3400);
       UI.bstate = "roll"; renderCtrl(); return;
@@ -493,13 +391,26 @@ export default function play(root, game) {
     const full = countPieces(p) >= needed();
     G.landing = { piece: sp.t === "piece", fin: sp.t === "piece" && full };
     const cat = CATS[sp.c];
-    toast(`<i class="fr-dot" style="background:${cat.color}"></i>${esc(cat.name)}${G.landing.fin ? " · Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? " · Piece question" : ""}`);
     const sub = G.landing.fin ? "Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? "For the piece" : "";
     let wait = 500;
     if (G.landing.fin || (sp.t === "piece" && !p.pieces[cat.id] && Math.random() < 0.55)) {
       hubTalk("director", line("director", G.landing.fin ? "final" : "landing", { name: p.name }), null, 2900); wait = 3000;
     }
-    later(() => curtain({ show: catBadge(cat, sub), hold: 1100, during: () => { if (UI.alive) { UI.bstate = "roll"; ask(cat.id); } } }), wait);
+    phonesSee("", { cat: cat.id, sub });
+    later(() => clapper(cat, G.landing.fin ? "Final question" : sub ? "For the piece" : "", () => { UI.bstate = "roll"; ask(cat.id); }), wait);
+  }
+  /** A clapperboard drops in with the subject on it, snaps shut and flies off the question (Kevin 2026-12-25). */
+  function clapper(cat, sub, then) {
+    const p = G.players[G.turn], c = document.createElement("div");
+    G.takes = (G.takes || 0) + 1;
+    c.className = "rs-clap"; c.style.setProperty("--c", cat.color); c.setAttribute("aria-live", "polite");
+    c.innerHTML = `<div class="rs-slate"><div class="rs-sbody"><span class="i">${wayChip(cat.color, cat.id)}</span><b${cat.name.length > 12 ? ' class="long"' : ""}>${esc(cat.name)}</b>` +
+      `<p>${sub ? esc(sub) + ", " : `Take ${G.takes}, `}starring ${esc(p.name)}</p></div><div class="rs-arm"></div></div>`;
+    el.append(c); snd("slide");
+    later(() => snd("gavel"), 850);
+    later(() => { quiet(); then(); }, 1250);
+    later(() => c.classList.add("out"), 1950);
+    later(() => c.remove(), 2450);
   }
 
   /* Question */
@@ -513,26 +424,24 @@ export default function play(root, game) {
     renderQuestion();
   }
   function renderQuestion() {
-    UI.screen = "question";
+    if (el.classList.contains("fr-red")) back.next();
+    UI.screen = "question"; el.classList.remove("fr-close"); board = null;
     const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
     const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
     // Kevin 2026-12-08: the same layout as the other quiz games: picture | eyebrow, question, 2x2 chip answers
     const eyebrow = (Q.fin ? "Final question" : Q.piece ? `${cat.short} piece` : cat.short) + ` · ${p.name}`;
-    let h = `<div class="fr-q fr-q3${Q.done ? " fr-done" : ""}">${media}<div class="fr-col" id="fr-qcol">`;
-    h += `<div class="fr-qey">${esc(eyebrow)}</div>`;
+    const badge = `${Q.fin ? "Final question" : Q.piece ? `${cat.name}, for the piece` : cat.name}`;
+    let h = `<div class="fr-q fr-q3${Q.done ? " fr-done" : ""}"><div class="rs-badge" style="--c:${cat.color}"><span class="i">${wayChip(cat.color, cat.id)}</span>${esc(badge)}</div>${media}<div class="fr-col" id="fr-qcol">`;
     h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;
     Q.answers.forEach((a, i) => { h += `<button type="button" class="fr-ans" data-f data-a="ans" data-i="${i}"><span class="k" aria-label="${"ABCD"[i]}">${answerChipSvg(i)}</span><span>${esc(a)}</span><span class="r"></span></button>`; });
-    h += `</div>${G.opts.timer ? '<div class="fr-rtimer" id="fr-timer"><span class="bar"><i></i></span><b id="fr-left"></b></div>' : ""}<div id="fr-after"></div></div></div>`;
+    h += `</div>${G.opts.timer ? '<div class="fr-rtimer" id="fr-timer"><span class="bar"><i></i></span><b id="fr-left"></b></div>' : ""}<div id="fr-after"></div></div><div class="rs-star" aria-hidden="true"><div class="rs-chip">${pchipSvg(p)}</div><b>${esc(p.name)}</b></div></div>`;
     paint(shell(game.name, h));
     phoneCancel();
+    phonesSee(`${p.name} is answering`, { cat: cat.id }, p.remote ? p : null);
     if (isCpu(p) && !Q.done) { $(".fr-q").classList.add("fr-cpu"); cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
     focusFirst(".fr-ans");
     startTimer();
-    if (p.remote) {
-      phonesWait(`${p.name} is answering…`, p);
-      phoneAsk(p, { kind: "choice", q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) },
-        (val) => answer(Q.answers.indexOf(val)));
-    } else phonesWait(`${p.name} is answering…`);
+    phoneAsk(p, "q", { eyebrow, q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) }, (val) => answer(Q.answers.indexOf(val)));
   }
   function startTimer() {
     stopTimer();
@@ -546,7 +455,7 @@ export default function play(root, game) {
       const secs = Math.ceil(left / 1000);
       if (secs !== last) {
         if (secs === 10 && total >= 15000 && UI.q && !UI.q.done && !cpuNow() && Math.random() < 0.6) say("usher", line("usher", "tenLeft", { name: G.players[G.turn].name }), { ms: 4000 });
-        last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { sndTick(); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
+        last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { snd("clock"); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
       }
       if (left <= 0) { stopTimer(); answer(-1); }
     }, 100);
@@ -566,14 +475,14 @@ export default function play(root, game) {
       else if (k === i) { b.className = "fr-ans bad"; r.textContent = "✗"; }
       else b.className = "fr-ans dim";
     });
-    $(".fr-q")?.classList.add("fr-done");
+    $(".fr-q")?.classList.add("fr-done", right ? "hit" : "miss");
     const tm = $("#fr-timer"); if (tm) tm.style.visibility = "hidden";
     let title, sub = "", nxt;
     if (right) {
       p.score = (p.score || 0) + 10;
       if (Q.fin) { G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
-        p.pieces[Q.cat] = 1; p.score += 50;
+        p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat;
         title = `Correct! ${p.name} wins the ${cat.name} piece.`;
         sub = countPieces(p) >= needed() ? "That's the reel full. Land on any big icon space for the final question. Roll again." : "Roll again.";
         nxt = "again";
@@ -600,17 +509,18 @@ export default function play(root, game) {
       `<div class="fr-rvq">${esc(Q.q.q)}</div>` +
       (right ? `<div class="fr-rvres"><b>${esc(title)}</b>${sub ? ` ${esc(sub)}` : ""}</div>` : '<div class="fr-rvres"></div>') +
       (Q.q.why ? `<div class="fr-rvdyk"><div class="fr-qey">Did you know?</div><p>${esc(Q.q.why)}</p></div>` : "") + nextBtn + "</div>";
-    setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) { const f = document.activeElement?.id === "fr-next"; col.innerHTML = reveal; if (f) focusFirst("#fr-next"); } }, 1300);
+    setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) { $(".fr-q")?.classList.add("fr-told"); const f = document.activeElement?.id === "fr-next"; col.innerHTML = reveal; if (f) focusFirst("#fr-next"); } }, 1300);
     const after = $("#fr-after"); if (after) after.innerHTML = nextBtn;
     // the celebrations
-    const loud = soundOn() && globalSound();
-    if (right && Q.piece) { fx.right({ sound: false, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
-    else if (right && nxt !== "win") fx.right({ sound: loud, sub: isCpu(p) ? p.name : "" });
-    else if (!right) fx.wrong({ sound: loud, timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
+    const loud = soundOn() && globalSound(), star = { color: chipCol(p), icon: tokenAt(p) };
+    if (right && Q.piece) { fx.right({ sound: false, quick: true, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
+    else if (right && nxt !== "win") fx.right({ sound: loud, won: [star], sub: isCpu(p) ? p.name : "" });
+    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
-    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 3200);
-    else if (p.remote) phoneAsk(p, { kind: "buttons", q: right ? "Correct!" : "Not quite.", buttons: [{ id: "next", label: nextLabel }] }, () => { if (UI.q === Q) next(); });
+    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 4800);
+    else phoneAsk(p, "res", { ok: right, ans: Q.answers[Q.correct], said, q: Q.q.q, title: right ? title : "", sub: right ? sub : "", next: nextLabel }, () => { if (UI.q === Q) next(); });
+    phonesSee(said, null, p.remote ? p : null);
     setTimeout(() => {
       focusFirst("#fr-next");
       const nb = $("#fr-next");
@@ -649,7 +559,7 @@ export default function play(root, game) {
     const order = G.players.slice().sort((a, b) => (a === w ? -1 : b === w ? 1 : countPieces(b) - countPieces(a) || (b.score || 0) - (a.score || 0)));
     // Kevin 2026-12-06: the same Cashier end page as every other game.
     paint(shell(game.name, '<div class="fr-cash fr-win"></div>'));
-    const cp = order.map((p) => ({ name: p.name, color: COLORS[p.color % COLORS.length].c, icon: tokenAt(p), score: p.score || 0, src: p }));
+    const cp = order.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p), score: p.score || 0, src: p }));
     const note = document.createElement("div"); note.className = "cs-note";
     note.innerHTML = `<span>Winner</span><b>${esc(w.name)} · ${countPieces(w)} of ${needed()} pieces</b>`;
     const btns = document.createElement("div"); btns.className = "cs-btns";
@@ -657,7 +567,7 @@ export default function play(root, game) {
     const side = document.createElement("aside"); side.className = "cs-side";
     side.innerHTML = '<div class="cs-lbl">High scores</div><div id="fr-hs"><p class="explain">Saving scores…</p></div>';
     $(".fr-cash").replaceChildren(cashierPage(cp, { side, foot: [note, btns], value: (x) => `${x.score} pts` }));
-    payoutSound($(".fr-cash .cashier"));
+    const end = $(".fr-cash .cashier"); if (soundOn()) payoutSound(end, cashierMusic(game.id, end));
     focusFirst("#fr-again");
     // Scores go on the online board (computer players don't count).
     const humans = G.players.filter((p) => !p.cpu);
@@ -709,19 +619,30 @@ export default function play(root, game) {
     lsSet(LS_SETUP, S);
     const live = new Set(online().map((o) => o.pid));
     const players = S.players.map((sp, i) => ({
-      id: sp.pid || "local" + i, name: (sp.name || "").trim() || `Player ${i + 1}`, color: sp.color, tok: tokenAt(sp), kid: !!sp.kid,
+      id: sp.pid || "local" + i, name: (sp.name || "").trim() || `Player ${i + 1}`, color: sp.color, seat: sp.pid && live.has(sp.pid) ? sp.seat : undefined, tok: tokenAt(sp), kid: !!sp.kid,
       remote: !!(sp.pid && live.has(sp.pid)), pieces: {}, score: 0, pos: ((i % 6) * 7 + 3 * Math.floor(i / 6)) % NSP,
     }));
     if (players.length === 1) players.push(cpuPlayer(players));
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
+    const g = G, open = () => {
+      if (!UI.alive || G !== g) return;
+      gameMusic();
+      curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
+    };
+    // The trailer, starring the players. A game with its sound off goes straight to the board: the trailer is cut to a song.
+    if (filmShown || !soundOn()) return open();
+    filmShown = true;
+    UI.screen = "film"; body.innerHTML = ""; // the lounge music plays for as long as a lobby is on the page
+    if (phonesOn()) for (const o of online()) party.room.to(o.pid, { t: "wait", text: "Eyes on the TV. You’re in the trailer!" });
+    playFilm(REEL_FILM, players.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) }))).then(open);
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.
     const live = new Set(online().map((o) => o.pid));
     for (const p of G.players) p.remote = !p.cpu && live.has(p.id);
+    gameMusic();
     if (UI.q && !UI.q.done) renderQuestion();
     else if (UI.q && UI.q.done) { const Q = UI.q; Q.done = false; renderQuestion(); answer(Q.picked); }
     else renderBoard();
@@ -751,7 +672,7 @@ export default function play(root, game) {
     else if (a === "opt") {
       const key = t.getAttribute("data-k"), v = t.getAttribute("data-v");
       S.opts[key] = key === "timer" ? +v : key === "sound" ? v === "1" : v;
-      lsSet(LS_SETUP, S); renderSetup(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
+      lsSet(LS_SETUP, S); renderSetup(); if (key === "sound" && !G) startSong(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
     }
     else if (a === "start") startGame();
     else if (a === "resume") resume();
@@ -763,11 +684,11 @@ export default function play(root, game) {
     else if (a === "ans") { if (!cpuNow()) answer(i); }
     else if (a === "next") next();
     else if (a === "again") {
-      UI.setup = { ...UI.setup, players: G.players.filter((p) => !p.cpu).map((p) => ({ name: p.name, color: p.color, tok: p.tok, kid: !!p.kid, pid: p.remote ? p.id : undefined })),
+      UI.setup = { ...UI.setup, players: G.players.filter((p) => !p.cpu).map((p) => ({ name: p.name, color: p.color, seat: p.seat, tok: p.tok, kid: !!p.kid, pid: p.remote ? p.id : undefined })),
         opts: { ...G.opts } };
       startGame();
     }
-    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = defaultSetup(); renderSetup(); focusFirst('[data-a="start"]'); }
+    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = defaultSetup(); renderSetup(); startSong(); focusFirst('[data-a="start"]'); }
   }
   function visibleFocusables() {
     let r = el;
@@ -834,5 +755,6 @@ export default function play(root, game) {
   /* ---------- open ---------- */
   UI.setup = defaultSetup();
   renderSetup();
+  startSong();
   focusFirst(G ? '[data-a="resume"]' : '[data-a="start"]');
 }

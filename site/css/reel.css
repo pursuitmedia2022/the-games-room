@@ -9,8 +9,9 @@
 .fr-brand { font-weight: 300; font-size: 1.25rem; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
 .fr-brand span { font-weight: 700; }
 .fr-brand span { color: var(--gold,#d4b07a); }
-.fr-bar .fr-brand { margin-right: -.22em; } /* even gap either side of the divider (Kevin 2026-12-07) */
-.fr-bar .fr-crumb { margin-left: 22px; padding-left: 22px; border-left: 1px solid rgba(226,192,127,.5); color: var(--muted,#9a958c); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+/* Just the dice, then the game's name, like the app's own header (Kevin 2026-12-23) */
+.fr-bar .fr-brand .wordmark-icon { width: 1.925em; height: 1.815em; margin-right: 0; }
+.fr-bar .fr-crumb { margin-left: 14px; color: #fff; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
 .fr-bar .fr-sp { -webkit-box-flex: 1; flex: 1 1 0%; }
 .fr-x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1); background: rgb(26, 26, 29); color: var(--text,#f4f1ea); display: flex; align-items: center; justify-content: center; margin-left: 8px; flex: 0 0 auto; padding: 0px; }
 .fr-x svg { width: 20px; height: 20px; }
@@ -150,7 +151,7 @@ html.tv .fr-btn { font-size: 1.05rem; padding: 18px 38px; }
 .fr-in { padding: 12px 14px 36px; }
 .fr-bar { margin-bottom: 6px; }
 .fr-brand { font-size: 1rem; }
-.fr-bar .fr-crumb { display: none; }
+.fr-bar .fr-crumb { margin-left: 10px; font-size: 1rem; letter-spacing: .16em; }
 .fr-h1 { font-size: 2rem; letter-spacing: 0.12em; }
 .fr-pl { width: 50%; }
 .fr-plc { height: 150px; }
@@ -189,25 +190,7 @@ html.tv .fr-btn { font-size: 1.05rem; padding: 18px 38px; }
 .fr-pick:hover, .fr-pick:focus { outline: none; transform: translateY(-4px); border-color: rgba(212, 176, 122, 0.8); box-shadow: rgba(212, 176, 122, 0.4) 0px 0px 0px 3px; }
 .fr-pick[disabled] { opacity: 0.35; transform: none; cursor: default; }
 .fr-bwrap { width: 100%; max-width: calc(-230px + 100vh); min-width: 280px; margin: 0px auto; }
-.fr-bsq { position: relative; width: 100%; padding-top: 100%; }
-.fr-bsq > svg { position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; filter: drop-shadow(rgba(0, 0, 0, 0.6) 0px 30px 60px); }
 .fr-bsvg .sp { cursor: pointer; transition: opacity 0.2s; }
-.fr-bsvg .sp.hl { stroke: rgb(255, 255, 255); stroke-width: 7px; animation: 1s ease-in-out 0s infinite normal none running frpulse; }
-@keyframes frpulse {
-50% { stroke-opacity: 0.25; }
-}
-@-webkit-keyframes frpulse {
-50% { stroke-opacity: 0.25; }
-}
-.fr-btoks { position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; pointer-events: none; }
-.fr-btok { position: absolute; width: 12%; height: 12%; margin: -6% 0px 0px -6%; transition: left 0.2s, top 0.2s, width 0.2s, height 0.2s, margin 0.2s; z-index: 2; }
-.fr-btok svg { position: relative; width: 100%; height: 100%; display: block; filter: drop-shadow(rgba(0, 0, 0, 0.85) 0px 3px 3px); }
-.fr-btok.sm { width: 9.5%; height: 9.5%; margin: -4.75% 0px 0px -4.75%; }
-.fr-btok.me { z-index: 3; width: 14.5%; height: 14.5%; margin: -7.25% 0px 0px -7.25%; }
-.fr-btok.me svg { filter: drop-shadow(rgb(244, 241, 234) 0px 0px 3px) drop-shadow(rgba(0, 0, 0, 0.85) 0px 3px 4px); }
-.fr-bhub { position: absolute; top: 22%; left: 22%; width: 56%; height: 56%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-.fr-hubmsg { font-size: 0.98rem; color: var(--muted,#9a958c); max-width: 80%; line-height: 1.4; min-height: 2.8em; }
-.fr-hubmsg b { color: var(--gold-2,#f0d9a8); font-size: 1.2rem; }
 .fr-ctrl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 22px; min-height: 64px; }
 .fr-ctrl .fr-btn { margin: 0px 6px 10px; }
 .fr-rolled { width: 100%; text-align: center; color: var(--muted,#9a958c); margin-bottom: 12px; font-size: 1rem; }
@@ -216,53 +199,12 @@ html.tv .fr-btn { font-size: 1.05rem; padding: 18px 38px; }
 .fr-dir .fr-arr { width: 18px; height: 18px; margin: 0px 8px; }
 .fr-dir .fr-dot { margin-right: 8px; }
 .fr-btn svg.fr-arr { margin-right: 8px; }
-.fr-dicebox { position: relative; width: 72px; height: 72px; margin: 30px auto 24px; perspective: 420px; }
-.fr-die { position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; transform-style: preserve-3d; transition: -webkit-transform 1.3s cubic-bezier(0.15, 0.75, 0.25, 1); }
-.fr-die .f { position: absolute; top: 0px; left: 0px; width: 100%; height: 100%; border-radius: 14px; background: radial-gradient(circle at 35% 30%, rgb(255, 253, 248), rgb(233, 227, 214) 70%, rgb(214, 207, 192)); box-shadow: rgba(0, 0, 0, 0.12) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.12) 0px -6px 12px inset; backface-visibility: hidden; }
-.fr-die .f i { position: absolute; width: 17%; height: 17%; margin: -8.5% 0px 0px -8.5%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgb(58, 58, 62), rgb(12, 12, 13)); }
-.fr-die .f1 i { background: radial-gradient(circle at 40% 35%, rgb(230, 59, 84), rgb(143, 19, 40)); width: 22%; height: 22%; margin: -11% 0px 0px -11%; }
-.fr-die .f1 { transform: rotateY(0deg) translateZ(36px); }
-.fr-die .f6 { transform: rotateY(180deg) translateZ(36px); }
-.fr-die .f2 { transform: rotateY(90deg) translateZ(36px); }
-.fr-die .f5 { transform: rotateY(-90deg) translateZ(36px); }
-.fr-die .f3 { transform: rotateX(90deg) translateZ(36px); }
-.fr-die .f4 { transform: rotateX(-90deg) translateZ(36px); }
-.fr-dshadow { position: absolute; left: 8%; right: 8%; bottom: -16px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); filter: blur(4px); }
-.fr-dicebox.go { animation: 1.3s ease-out 0s 1 normal none running frhop; }
-@keyframes frhop {
-0% { transform: translateY(0px); }
-18% { transform: translateY(-46px); }
-38% { transform: translateY(0px); }
-52% { transform: translateY(-18px); }
-66% { transform: translateY(0px); }
-76% { transform: translateY(-6px); }
-86%, 100% { transform: translateY(0px); }
-}
-@-webkit-keyframes frhop {
-0% { transform: translateY(0px); }
-18% { transform: translateY(-46px); }
-38% { transform: translateY(0px); }
-52% { transform: translateY(-18px); }
-66% { transform: translateY(0px); }
-76% { transform: translateY(-6px); }
-86%, 100% { transform: translateY(0px); }
-}
 .fr-toast svg { width: 18px; height: 18px; vertical-align: -3px; }
 html.tv .fr-bwrap { max-width: calc(-250px + 100vh); }
 @media (max-width: 900px) {
 .fr-bwrap { max-width: 560px; }
 }
 @media (max-width: 600px) {
-.fr-bhub .fr-eyebrow { font-size: 0.74rem; letter-spacing: 0.12em; }
-.fr-hubmsg { font-size: 0.7rem; min-height: 0px; }
-.fr-dicebox { width: 50px; height: 50px; margin: 8px auto 10px; }
-.fr-die .f { border-radius: 10px; }
-.fr-die .f1 { transform: rotateY(0deg) translateZ(25px); }
-.fr-die .f6 { transform: rotateY(180deg) translateZ(25px); }
-.fr-die .f2 { transform: rotateY(90deg) translateZ(25px); }
-.fr-die .f5 { transform: rotateY(-90deg) translateZ(25px); }
-.fr-die .f3 { transform: rotateX(90deg) translateZ(25px); }
-.fr-die .f4 { transform: rotateX(-90deg) translateZ(25px); }
 .fr-dir { font-size: 0.85rem; padding: 12px 16px; }
 .fr-pick { width: 44%; height: 190px; margin: 3%; }
 .fr-pick .ti { width: 84px; height: 84px; }
@@ -576,11 +518,7 @@ html.fr-open { font-size: 16px; overflow: hidden; }
 .fr .fr-left .fr-ctrl { gap: 14px; }
 @media (max-width: 900px) { .fr .fr-score .fr-plrs { width: auto; } .fr-left { width: 100%; } }
 /* Kevin 2026-12-08: the same player chips as every other game, on the board, badges, question card, lobby, picker and win screen */
-.fr-chipav svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
-.fr-btok { width: 8.6%; height: 8.6%; margin: -4.3% 0 0 -4.3%; }
-.fr-btok.sm { width: 7%; height: 7%; margin: -3.5% 0 0 -3.5%; }
-.fr-btok.me { width: 10.4%; height: 10.4%; margin: -5.2% 0 0 -5.2%; }
-.fr-btok.me svg { filter: drop-shadow(0 0 6px rgba(244,241,234,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.85)); }
+.fr-chipav { margin-right: 7px; } .fr-chipav svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .fr-pick .ti svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
 
 /* ---------- Kevin 2026-12-08: in play, the app's own top bar + the table rail along the bottom (like Broadside) ---------- */

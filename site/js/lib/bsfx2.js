@@ -30,7 +30,7 @@ function valueNoise(n, cells, seed) {
   for (let i = 0; i < out.length; i++) out[i] /= tot;
   return out;
 }
-function puffTex(n, seed, { edge = 2.2, grain = 1, cells = 3, detail = .5 } = {}) {
+function puffTex(n, seed, { edge = 2.2, grain = 1, cells = 3, detail = .5, dark = .25 } = {}) {
   const c = document.createElement("canvas"); c.width = c.height = n;
   const x = c.getContext("2d"), img = x.createImageData(n, n), nz = valueNoise(n, cells, seed), fine = valueNoise(n, cells * 3, seed + 50);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -40,7 +40,7 @@ function puffTex(n, seed, { edge = 2.2, grain = 1, cells = 3, detail = .5 } = {}
     let a = clamp((1 - (d + (v - .5) * .7 * grain)) * edge, 0, 1);
     a = a * a * (3 - 2 * a) * clamp(.55 + f * .7, 0, 1);
     // inner detail: lit from upper left, darker in the folds
-    const lit = clamp(.62 + (v - .5) * detail * 1.4 + (f - .5) * detail * .8 - (dx + dy) * .16, .25, 1);
+    const lit = clamp(.62 + (v - .5) * detail * 1.4 + (f - .5) * detail * .8 - (dx + dy) * .16, .25, 1) * (1 - dark) / .75 + (dark - .25) / .75;
     const k = (j * n + i) * 4;
     img.data[k] = img.data[k + 1] = img.data[k + 2] = lit * 255; img.data[k + 3] = a * 255;
   }
@@ -68,11 +68,12 @@ function textures() {
   if (TEX) return TEX;
   const base = [0, 1, 2, 3].map((s) => puffTex(128, s + 1, { edge: 2.4, cells: 3, detail: .8 }));
   const flame = [0, 1, 2, 3].map((s) => puffTex(96, s + 21, { edge: 1.6, cells: 4, grain: 1.4, detail: 1.1 }));
-  const wisp = [0, 1, 2].map((s) => puffTex(96, s + 11, { edge: 1.8, grain: 1.5, cells: 4, detail: .5 }));
+  const wisp = [0, 1, 2].map((s) => puffTex(96, s + 11, { edge: 1.8, grain: 1.5, cells: 4, detail: .5, dark: .8 })); // white on the bright sea
+  const cloud = [0, 1, 2, 3].map((s) => puffTex(128, s + 1, { edge: 2.4, cells: 3, detail: .8, dark: .62 }));
   TEX = {
     fire: FIRE_RAMP.map((col) => flame.map((b) => tint(b, col.map((v) => Math.min(255, v * 1.25))))),
     soot: ramp([[70, 58, 50], [38, 35, 34], [22, 22, 24]], 6).map((col) => base.map((b) => tint(b, col.map((v) => Math.min(255, v * 1.5))))),
-    powder: ramp([[226, 222, 212], [186, 184, 178], [140, 140, 140]], 6).map((col) => base.map((b) => tint(b, col.map((v) => Math.min(255, v * 1.3))))),
+    powder: ramp([[250, 246, 236], [226, 224, 218], [196, 196, 196]], 6).map((col) => cloud.map((b) => tint(b, col.map((v) => Math.min(255, v * 1.3))))),
     spray: [[240, 247, 252], [200, 222, 236]].map((col) => wisp.map((b) => tint(b, col.map((v) => Math.min(255, v * 1.2))))),
   };
   return TEX;
@@ -172,6 +173,12 @@ function drawTex(tex, p, size) {
 function add(o) { parts.push({ age: 0, vx: 0, vy: 0, rot: R(0, 6.28), vr: R(-.6, .6), v: Math.floor(R(0, 4)), layer: 1, grow: 0, alpha: 1, ...o }); }
 const flash = (x, y, r, life = .5, a = 1) => lights.push({ x, y, r, life, a, age: 0 });
 
+/** Hides the fire and smoke while something else has the screen, and starts clean afterwards. */
+export function veil(on) {
+  if (!cv) return;
+  cv.style.transition = "opacity .2s"; cv.style.opacity = on ? 0 : 1;
+  if (!on) { parts = []; lights = []; }
+}
 /** Page position of cell i's centre inside a chart element (cell size s, label pad P). */
 export function cellPage(chart, i, s, P) {
   const b = chart.getBoundingClientRect(), svg = chart.querySelector("svg"), sc = svg ? b.width / svg.viewBox.baseVal.width : 1;

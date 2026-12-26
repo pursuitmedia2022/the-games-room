@@ -1,0 +1,80 @@
+/* Hold'em: The Doghouse (Kevin's pick 2026-12-25; games/table/holdem.js, phone/holdem.js). A poker club run by dogs. The stage is 1600 x 900 units, scaled by
+   the game; the painting runs past it for other screen shapes (tools/holdem/paint.py). Font: Abril Fatface for headlines, Open Sans for everything else. */
+body.ingame[data-felt="lk-doghouse"], body.phone.on-felt[data-felt="lk-doghouse"] { --lk1: #5a1c20; --lk2: #351013; --lk3: #140708; --dh-gold: #ecc27c; --dh-amber: #f0a53a; --dh-ink: #2a1503; --dh-cream: #fff3dc; --dh-red: #a8323a; --dh-dark: rgba(20,9,9,.92); }
+body.ingame[data-felt="lk-doghouse"]:has(#dh) { background: #120708; overflow: hidden; }
+body.ingame[data-felt="lk-doghouse"]:has(#dh) .nr-bot { opacity: 0; }
+body.ingame[data-felt="lk-doghouse"]:has(#dh) :is(.nr-line, .ladder) { display: none; } /* everyone's chips are on the table */
+.dh { position: fixed; inset: 0; z-index: 0; overflow: hidden; color: var(--dh-cream); font: 600 18px/1.25 "Open Sans", sans-serif; text-align: center; }
+.dh-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.dh-stage > * { position: absolute; }
+body[data-felt="lk-doghouse"] > .film { background: #1d0709; }
+.dh-room { left: -215px; top: -180px; width: 2030px; height: 1260px; background: url(/brand/doghouse/club.webp) center / 100% 100%; }
+.dh-room::after { content: ""; position: absolute; inset: 0 -2px; background: linear-gradient(90deg, #120708, transparent 7%, transparent 93%, #120708), linear-gradient(rgba(12,5,5,.92) 14%, rgba(12,5,5,.4) 20%, transparent 26%); }
+.dh-fire { left: 660px; top: 170px; width: 280px; height: 220px; background: radial-gradient(closest-side, rgba(255,160,60,.42), transparent); mix-blend-mode: screen; animation: dh-fire 2.7s ease-in-out infinite; } @keyframes dh-fire { 0%, 100% { opacity: .7; } 22% { opacity: 1; } 41% { opacity: .55; } 63% { opacity: .95; } 80% { opacity: .65; } }
+.dh-seats, .dh-bets, .dh-bubs, .dh-ken { inset: 0; pointer-events: none; }
+
+/* a chip: the dogs' pictures have the chip's middle 66% of the way down */
+.dh-chip, .dh-toss, .dh-in { width: 104px; height: 104px; }
+.dh-dog { position: absolute; left: 50%; top: 50%; width: 217.5px; height: 248.6px; margin: -163.2px 0 0 -108.7px; max-width: none; }
+.dh :is(.dh-chip, .dh-toss, .dh-in) .pchip { display: block; width: 104px; height: 104px; } .dh .pchip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* the chairs */
+.dh-seat { position: absolute; width: 0; height: 0; } .dh-seat > * { position: absolute; }
+.dh-chip { left: -52px; top: -52px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.7)); transition: filter .3s; }
+.dh-seat.off .dh-chip { filter: grayscale(.8) brightness(.5); }
+.act .dh-chip::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; background: conic-gradient(var(--dh-amber) calc(var(--t, 100) * 1%), rgba(240,165,58,.25) 0); -webkit-mask: radial-gradient(circle, transparent 54px, #000 55px); mask: radial-gradient(circle, transparent 54px, #000 55px); filter: drop-shadow(0 0 9px var(--dh-amber)); }
+.win .dh-chip { filter: drop-shadow(0 0 16px #ffd36a) drop-shadow(0 0 5px #ffd36a); animation: dh-win .55s ease-in-out infinite alternate; } @keyframes dh-win { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+.dh-plate { left: 0; top: 50px; transform: translateX(-50%); min-width: 96px; padding: 3px 12px 4px; border-radius: 11px; background: var(--dh-dark); border: 2px solid rgba(236,194,124,.42); font-size: 17px; line-height: 1.2; white-space: nowrap; }
+.dh-plate span { display: block; max-width: 124px; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; } .dh-plate b { display: block; font-weight: 800; font-size: 19px; color: var(--dh-gold); font-variant-numeric: tabular-nums; }
+.act .dh-plate { background: var(--dh-amber); border-color: var(--dh-amber); color: var(--dh-ink); } .act .dh-plate b { color: var(--dh-ink); } .off .dh-plate, .off .dh-plate b { color: #a99c92; border-color: rgba(236,194,124,.2); }
+.dh-mv { left: 0; top: 119px; transform: translate(-50%, -50%); padding: 2px 11px; border-radius: 99px; background: var(--dh-cream); color: var(--dh-ink); font: 800 14px/1.35 "Open Sans", sans-serif; letter-spacing: .06em; white-space: nowrap; } .dh-mv:is(.raise, .bet, .allin) { background: #d5263c; color: #fff; } .off .dh-mv { background: #7d726b; color: #1a1210; }
+.dh-btn { left: -70px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: #fffdf6; color: #17141c; font: 800 16px/30px "Open Sans", sans-serif; box-shadow: 0 0 0 2px var(--dh-gold), 0 3px 5px rgba(0,0,0,.6); } .right .dh-btn { left: 40px; }
+.dh-won { left: 0; top: 122px; transform: translate(-50%, -50%); padding: 1px 13px; border-radius: 99px; background: #ffd34d; color: var(--dh-ink); font: 800 19px/1.4 "Open Sans", sans-serif; white-space: nowrap; } .dh-won.new { animation: dh-pop .4s cubic-bezier(.3,1.7,.5,1) both; } .dh-won.low { top: 196px; } @keyframes dh-pop { from { scale: 0; } }
+
+/* cards: white faces, so they read across the room; claret stripes on the back */
+.dh-bk { left: 36px; top: 6px; } .right .dh-bk { left: -88px; }
+.dh-bk i { position: absolute; width: 36px; height: 51px; box-sizing: border-box; border-radius: 5px; border: 2px solid #fff; background: repeating-linear-gradient(45deg, #7a1f24 0 5px, #a8323a 5px 10px); box-shadow: 0 3px 5px rgba(0,0,0,.6); transform: rotate(-7deg); } .dh-bk i + i { left: 17px; top: 3px; transform: rotate(12deg); }
+:is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc:not(.down) { background: #fffdf6; color: #17141c; box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 14px rgba(0,0,0,.5); } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc.red:not(.down) { color: #cf1f36; }
+:is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-ix b { font-size: calc(var(--cw) * .32); } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-ix i { font-size: calc(var(--cw) * .26); } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-ix.tl { top: 5%; left: 8%; } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-ix.br { display: none; }
+:is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-mid { inset: 34% 6% 4% 26%; font-size: calc(var(--cw) * .62); } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc :is(.pc-face, .pc-face i) { color: inherit; } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-face { font: 400 calc(var(--cw) * .56)/1 "Abril Fatface", serif; } :is(.dh, body.phone[data-felt="lk-doghouse"] .he-p) .pc-face i { display: none; }
+.dh-up { top: 108px; display: flex; transform: translateX(-50%); } .dh-up.new { animation: dh-pop .35s cubic-bezier(.3,1.5,.5,1) both; } .dh-up .pc { --cw: 54px; } .dh-up .pc + .pc { margin-left: -9px; }
+.dh-up .pc-mid { font-size: 30px; }
+
+/* the middle */
+.dh-dealer { left: 800px; top: 384px; width: 0; height: 0; filter: drop-shadow(0 9px 6px rgba(0,0,0,.65)); } .dh-dealer .dh-dog { scale: 1.12; } .dh-dealer.talk .dh-dog { animation: dh-talk .9s ease-in-out; } @keyframes dh-talk { 0%, 100% { transform: none; } 20% { transform: translateY(-9px) rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: translateY(-5px) rotate(-3deg); } }
+.dh-mid { left: 800px; top: 482px; transform: translateX(-50%); }
+.dh-pot { font: 700 17px/40px "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 5px #000; } .dh-pot b { margin-left: 8px; font: 800 31px/40px "Open Sans", sans-serif; letter-spacing: 0; color: var(--dh-gold); vertical-align: -3px; }
+.dh-board { display: flex; gap: 11px; margin-top: 8px; } .dh-board .pc { --cw: 92px; } .dh-slot { width: 92px; height: 128.8px; box-sizing: border-box; border: 3px dashed rgba(255,255,255,.3); border-radius: 9px; }
+.dh-bet { position: absolute; transform: translate(-50%, -100%); font: 800 20px/1 "Open Sans", sans-serif; text-shadow: 0 1px 4px #000, 0 0 6px #000; } .dh-bet .he-pile svg { display: block; margin: 3px auto 0; }
+.dh-fly { position: absolute; transform: translate(-50%, -50%); z-index: 6; pointer-events: none; } .dh-fly .dh-bk { position: relative; display: block; left: 0; width: 36px; height: 51px; }
+.dh-toss { margin: -52px 0 0 -52px; z-index: 7; filter: drop-shadow(0 8px 8px rgba(0,0,0,.6)); }
+.dh-in { position: absolute; margin: -52px 0 0 -52px; transform: scale(var(--z)); filter: brightness(.86); animation: dh-in .45s cubic-bezier(.3,1.7,.5,1) both; } @keyframes dh-in { from { transform: scale(calc(var(--z) * 1.25)) translateY(-14px); } }
+.dh-bub { position: absolute; z-index: 5; padding: 7px 17px; border-radius: 18px; background: var(--dh-cream); color: var(--dh-ink); font: 700 20px/1.25 "Open Sans", sans-serif; white-space: nowrap; box-shadow: 0 6px 14px rgba(0,0,0,.5); animation: dh-pop .3s cubic-bezier(.3,1.7,.5,1) both; transition: opacity .35s; } .dh-bub::after { content: ""; position: absolute; left: clamp(20px, var(--tip), 100% - 20px); top: calc(100% - 2px); margin-left: -10px; border: 10px solid transparent; border-top-color: var(--dh-cream); border-bottom: 0; } .dh-bub.bye { opacity: 0; } .dh-bub.me { background: #d5263c; color: #fff; } .dh-bub.me::after { border-top-color: #d5263c; }
+
+/* the bottom row, and your own cards behind it */
+.dh-low { position: absolute; left: 0; bottom: 0; width: 1600px; height: 98px; transform-origin: 0 100%; }
+.dh-band { position: absolute; inset: 0 -2000px; background: linear-gradient(#2a1012, #140808); border-top: 2px solid var(--dh-gold); }
+.dh-rail { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 60px; }
+.dh-rl, .dh-rr { flex: none; width: 250px; text-align: left; } .dh-rr { text-align: right; }
+.dh-tx { white-space: nowrap; } .dh-tx span { display: block; font: 700 14px/1.3 "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--dh-gold); } .dh-tx b { font: 800 23px/1.25 "Open Sans", sans-serif; }
+.dh-say { flex: 1; min-width: 0; } .dh-say b { display: block; font: 400 36px/1.12 "Abril Fatface", "Open Sans", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dh-say b.long { font-size: 28px; } .dh-say span { display: block; margin-top: 3px; font-size: 18.5px; color: #f0d9b2; }
+.dh-secs { font: 800 32px/1 "Open Sans", sans-serif; font-variant-numeric: tabular-nums; color: var(--dh-gold); } .dh-secs.low { color: #ff6b5e; }
+.dh-rc { flex: 1; display: flex; justify-content: center; align-items: center; gap: 13px; }
+.dh-rail .mq.dh-b { all: unset; box-sizing: border-box; cursor: pointer; height: 54px; padding: 0 24px; border-radius: 13px; background: var(--dh-cream) !important; color: var(--dh-ink) !important; font: 800 20px/54px "Open Sans", sans-serif; white-space: nowrap; box-shadow: 0 4px 0 #8a6a3c !important; } .dh-rail .mq.dh-b:first-child { background: var(--dh-red) !important; color: #fff !important; box-shadow: 0 4px 0 #5a1418 !important; } .dh-rail .dh-raise .mq.dh-b { background: var(--dh-amber) !important; box-shadow: 0 4px 0 #8a5210 !important; color: var(--dh-ink) !important; }
+.dh-rail .mq.dh-b:is(:hover, :focus-visible) { filter: brightness(1.12); outline: 4px solid var(--dh-gold); outline-offset: 3px; }
+.dh-raise { display: flex; align-items: center; gap: 12px; } .dh-raise .lbl { font: 700 15px/1 "Open Sans", sans-serif; color: var(--dh-gold); white-space: nowrap; } .dh-rv { min-width: 62px; font: 800 24px/1 "Open Sans", sans-serif; font-variant-numeric: tabular-nums; } .dh .he-sl { width: 170px; }
+.dh-mine { position: absolute; left: 800px; bottom: 98px; height: 118px; display: flex; gap: 6px; transform: translateX(-50%); transition: transform .4s, filter .4s; } .dh-mine .pc { --cw: 128px; transform: rotate(-3deg); } .dh-mine .pc + .pc { transform: rotate(3deg); } .dh-mine.folded { transform: translate(-50%, 62px); filter: grayscale(.7) brightness(.55); }
+.dh-hn { position: absolute; left: calc(100% + 20px); top: 44px; padding: 5px 15px; border-radius: 99px; background: var(--dh-dark); border: 2px solid var(--dh-gold); color: var(--dh-gold); font: 800 18px/1.3 "Open Sans", sans-serif; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .dh-fire, .win .dh-chip, .dh-dealer.talk .dh-dog { animation: none; } }
+
+/* ---------- phones ---------- */
+body.phone.on-felt[data-felt="lk-doghouse"][data-felt] { background: linear-gradient(rgba(16,6,6,.5), rgba(16,6,6,.2) 22%, rgba(16,6,6,.12) 60%, rgba(16,6,6,.6)), url(/brand/doghouse/phone.webp) center 64px / cover no-repeat fixed; background-color: #1a0709; }
+body.phone.on-felt[data-felt="lk-doghouse"][data-felt]:not(:has(.he-p)) { background: linear-gradient(rgba(16,6,6,.6), rgba(16,6,6,.6)), url(/brand/doghouse/phone.webp) center 64px / cover no-repeat fixed; background-color: #1a0709; }
+body.phone[data-felt="lk-doghouse"] .he-p .he-ttl { font: 400 27px/1.1 "Abril Fatface", "Open Sans", serif; letter-spacing: .01em; color: var(--dh-gold); text-shadow: 0 2px 8px #140708; }
+body.phone[data-felt="lk-doghouse"] .he-p :is(.he-chips, .he-hname, .he-note) { letter-spacing: 0; text-transform: none; font-size: 17px; font-weight: 700; color: var(--dh-cream); text-shadow: 0 1px 6px #140708; }
+body.phone[data-felt="lk-doghouse"] .he-p :is(.he-call, .he-big) { font-family: "Abril Fatface", "Open Sans", serif; font-weight: 400; color: var(--dh-cream); text-shadow: 0 2px 8px #140708; }
+body.phone[data-felt="lk-doghouse"] .he-p .pc-back { background: repeating-linear-gradient(45deg, #7a1f24 0 9px, #a8323a 9px 18px); } body.phone[data-felt="lk-doghouse"] .he-p .pc-back::after { display: none; } body.phone[data-felt="lk-doghouse"] .he-p .pc.down { background: #fffdf6; }
+body.phone[data-felt="lk-doghouse"] .he-p .he-pbtn { border: 0; border-radius: 14px; background: #f6e2b8; color: var(--dh-ink); letter-spacing: 0; text-transform: none; font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 #8a6a3c; } body.phone[data-felt="lk-doghouse"] .he-p .he-quick .he-pbtn { font-size: 16px; }
+body.phone[data-felt="lk-doghouse"] .he-p .he-pbtn.on { background: var(--dh-amber); color: var(--dh-ink); box-shadow: 0 4px 0 #8a5210; } body.phone[data-felt="lk-doghouse"] .he-p .he-pbtn.red { background: var(--dh-red); color: #fff; box-shadow: 0 4px 0 #5a1418; }
+body.phone[data-felt="lk-doghouse"] .he-p .he-peek { border-color: var(--dh-gold); background: rgba(26,7,9,.7); color: var(--dh-cream); letter-spacing: .06em; } body.phone[data-felt="lk-doghouse"] .he-p .he-peek.on { background: var(--dh-red); }
+@media (orientation: portrait) { body.phone.on-felt[data-felt="lk-doghouse"][data-felt], body.phone.on-felt[data-felt="lk-doghouse"][data-felt]:not(:has(.he-p)) { background-size: auto, auto 120%; background-position: center, center bottom; } } /* the lamp stays out from behind the writing */

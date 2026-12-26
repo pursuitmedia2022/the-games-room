@@ -8,6 +8,7 @@ import { collect, isParty } from "./party.js";
 import { addArt, addAnswerIcons } from "./comic.js";
 import { revealFor } from "./reveal.js";
 import { quizSide } from "./qside.js";
+import { dress } from "./looks.js";
 
 // On a wide screen the row moves onto the table rail, where each player is their named chip sitting on the line.
 const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": "Who has answered" }); queueMicrotask(() => railWho(el)); return el; };
@@ -15,14 +16,15 @@ const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": 
 /**
  * Multiple choice. q = { q, a, w, why }. Options are shuffled unless given.
  * Solo uses the clickable answers; party shows the answers on the TV and takes picks from phones.
+ * look: { id, ... } puts the question on its game's own stage on a wide screen (lib/looks.js).
  * art: the comic picture's subject (defaults to q.s), or false for no picture. artText: words to pick the picture from (defaults to q.q).
  */
-export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone, reveal = true, side } = {}) {
+export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone, reveal = true, side, look } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
   // The answer reveal (lib/reveal.js) takes over this spot once the game calls nextOrAuto.
   if (reveal) revealFor(container, { answer: q.a, question: q.q, why: q.why, key: q.key });
   const out = new Map();
-  const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); quizSide(container, players, side); };
+  const picture = () => { if (art === false) return; addArt(container, artText || q.q, art || q.s || "mixed", q.a, q.w || []); addAnswerIcons(container); quizSide(container, players, side); if (look) dress(container, look.id, { ...look, players, odd: q.a, why: q.why }); };
   if (!isParty(players)) {
     const ask = askChoice(container, q, { meta, big, options: opts });
     picture();

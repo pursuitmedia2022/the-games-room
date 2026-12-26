@@ -60,6 +60,9 @@ body.hubpage .hdr-close { display: grid; width: 40px; height: 40px; }
 .pcard .mid img + .soon-tag { flex: none; margin-top: 6px; }
 /* Game cards in a hub: just the logo and the corner indices. */
 .pcard.plain .mid { left: 6%; right: 6%; height: 60%; }
+.pcard.plain[data-id="sum-of-the-gods"] .mid { left: 15%; right: 15%; } /* a solid slab looks bigger than lettering does (Kevin 2026-12-26: "a bit smaller") */
+crackle-logo { position: relative; display: block; flex: none; width: 100%; aspect-ratio: 1000 / 606; } /* lib/crackle.js */
+crackle-logo canvas { position: absolute; left: calc(var(--px) * -1); top: calc(var(--py) * -1); width: calc(100% + var(--px) * 2); height: calc(100% + var(--py) * 2); pointer-events: none; }
 .pcard.plain .ttl { font-size: 1.8em; }
 .pcard.plain .soon-tag { font-size: .8em; margin-top: 1em; }
 .pcard .ttl { color: #e2c07f; font: 700 1.55em/1.05 "Montserrat", "Open Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; padding: 0 10%; text-shadow: 0 2px 6px #000; }
@@ -84,7 +87,7 @@ body.menu main { max-width: none; padding: 0; }
 /* ---------- hub page ---------- */
 .table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
 .table-hub .hub-logo { display: block; width: min(23vw, 40vh); margin: -56px auto -6px; }
-.table-hub .deal { display: flex; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 60px; margin-top: -22px; margin-bottom: -30px; scrollbar-width: none; scroll-padding: 0 4vw; }
+.table-hub .deal { display: flex; justify-content: safe center; gap: 1.6vw; overflow-x: auto; overflow-y: visible; padding: 56px 4vw 60px; margin-top: -22px; margin-bottom: -30px; scrollbar-width: none; scroll-padding: 0 4vw; }
 .table-hub .deal::-webkit-scrollbar { display: none; }
 .table-hub .tcap { margin: 1.5vh 0 0; }
 
@@ -169,7 +172,7 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
 .fr .fr-bar { width: calc(100vw - 60px); position: relative; left: 50%; transform: translateX(-50%); min-height: 52px; margin-top: 0; }
 html .fr .fr-in { padding-top: 22px; }
 @media (max-width: 600px) { html .fr .fr-in { padding-top: 12px; } }
-.fr .fr-bar .fr-crumb { color: var(--gold); font-weight: 700; }
+.fr .fr-bar .fr-crumb { color: #fff; font-weight: 700; }
 @media (max-width: 600px) { .fr .fr-bar { width: calc(100vw - 32px); } }
 /* Coming-soon game logos carry a soft glow margin, so give them the card's full width. */
 .pcard.plain.soon .mid:has(img) { left: -3%; right: -3%; height: 72%; }
@@ -207,7 +210,7 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
    so a stalled or interrupted animation can never leave them half see-through. */
 .wsign .disc { opacity: 1; }
 .curtain.showing .wsign .disc { animation: ws-on .32s steps(1, end) backwards; }
-@keyframes ws-on { 0% { opacity: .25 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
+@keyframes ws-on { 0% { opacity: 0 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
 /* Bulbs chase as two groups (2 animations, not 72), with gradient halos instead of a blur filter on every bulb. */
 .wsign .bulb.g { fill: #ffe08a; } .wsign .bulb.r { fill: #ff4d5e; }
 .wsign .bulbs { opacity: .35; }
@@ -244,10 +247,10 @@ body.home:not(.hubpage) .collection-btn { display: inline-flex; }
 .felt-deco .pkc { position: relative; width: 8.3vw; height: 8.3vw; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 5px 4px rgba(0,0,0,.45)); transition: opacity .4s, transform .4s; }
 .felt-deco .pkc > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.felt-deco .pkc .pc-ico { position: absolute; left: 31%; top: 22%; width: 38%; height: 38%; display: block; }
+.felt-deco .pkc .pc-ico { position: absolute; inset: 0; display: block; }
 .felt-deco .pkc .pc-ico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
-.felt-deco .pkc .pc-nm { position: absolute; left: 0; right: 0; top: 61%; text-align: center; font: 800 1.15vw/1 "Open Sans", sans-serif;
-  letter-spacing: .14em; text-indent: .14em; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.felt-deco .pkc .pc-nm { position: absolute; left: 50%; bottom: -6%; transform: translateX(-50%); padding: .22em .55em .22em .69em; border: 1px solid #d4b07a; border-radius: 99px; background: #14100c; color: #fff;
+  font: 800 1.05vw/1 "Open Sans", sans-serif; letter-spacing: .14em; }
 .felt-deco .pkc.drop { animation: pc-drop .7s cubic-bezier(.3,.7,.4,1.25) both; }
 .felt-deco .pkc.gone { opacity: 0; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)) scale(.6); }
 @keyframes pc-drop {

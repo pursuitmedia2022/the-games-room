@@ -2,15 +2,18 @@ import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
-import { curtain } from "./lib/curtain.js";
+import { curtainLogo } from "./lib/logofx.js";
+import { curtain, curtainsOpen } from "./lib/curtain.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
 import { castButton } from "./lib/cast.js";
 import { watch, soundButton } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
-import { HUBS, RANKS } from "./games/hubs.js";
-import { courtCard, deal, tableDeco, playerChips } from "./lib/table.js";
+import { HUBS } from "./games/hubs.js";
+import { deal, tableDeco, playerChips } from "./lib/table.js";
+import { homeCards, hubCards } from "./lib/menucards.js";
+import { navView, navSel } from "./lib/remote.js";
 import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap, cardFlick } from "./lib/ambience.js";
 import { playersBadge } from "./lib/badges.js";
@@ -50,6 +53,8 @@ marquees();
 function setCrumb(t) { const c = document.getElementById("crumb"); if (c) c.textContent = t; }
 
 /* ---------- the card table: home (four hub cards) and hub pages (each hub's games as cards) ---------- */
+// Board Games that keep the quiz games' screen layout (they were Party games until 2026-12-23).
+const QUIZ_LAYOUT = new Set(["doodle-duel", "inside-job", "phony", "spectrum"]);
 const hubOf = (gameId) => HUBS.find((x) => (x.games || []).includes(gameId));
 let undeal = null, lastGame = "";
 function menu(kind) {
@@ -63,15 +68,21 @@ function menu(kind) {
   lobbyObs?.disconnect(); ambience(true); document.body.classList.remove("globby");
   if (undeal) undeal();
   ensureRoom();
-  lobbyPhones();
 }
-// Back on the menu: reset every phone to its "You're in" screen. This also replaces what the room remembers for phones
-// that join later, so a friend who scans the plaque after a solo game doesn't land on that game's last screen.
-function lobbyPhones() { if (party.room && document.body.classList.contains("menu")) party.room.all({ t: "lobby" }); }
-window.addEventListener("party:change", () => {
-  const r = party.room;
-  if (r && !r._lobbyHook) { r._lobbyHook = true; r.addEventListener("status", (e) => { if (e.detail === "online") lobbyPhones(); }); }
+// Back on the menu, every phone mirrors the table and the host's phone can pick from it (lib/remote.js, Kevin 2026-12-16).
+// Each view replaces what the room remembers for phones that join later, so nobody lands on a finished game's screen.
+const cardAct = (cards, extra = {}) => ({
+  // Kevin 2026-12-25: the TV row slides along with the phone, so the room sees the card being picked even at the far ends.
+  sel: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)); if (c) { c.focus({ preventScroll: true }); centreCard(c); } },
+  open: (m) => { const c = cards.find((x) => x.dataset.id === String(m.id)) || cards.find((x) => x.classList.contains("sel")); if (c && !c.classList.contains("soon")) c.click(); },
+  ...extra,
 });
+function centreCard(c) {
+  const row = c.closest(".deal");
+  if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+  const r = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+  row.scrollTo({ left: row.scrollLeft + (b.left + b.width / 2) - (r.left + r.width / 2), behavior: "smooth" });
+}
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
 // Gold badge with a fan of cards and how many games a hub holds.
@@ -88,11 +99,6 @@ function bestBadge(n) {
   b.innerHTML = TROPHY + `<b>${n}</b>`;
   return b;
 }
-function playersOf(text) {
-  const m = /(\d+)\s*(?:to|-|–)\s*(\d+)/.exec(text); if (m) return `${m[1]}–${m[2]}`;
-  const p = /(\d+)\+/.exec(text); if (p) return `${p[1]}+`;
-  const one = /(\d+) player/.exec(text); return one ? one[1] : "";
-}
 function caption() {
   const el = h("div", { class: "tcap", "aria-live": "polite" });
   const show = (card) => {
@@ -106,7 +112,7 @@ function caption() {
 function wire(cards, cap, pick) {
   // Kevin 2026-12-10: a card flick when a card is chosen (hover, or the remote's arrows) and a firmer one when it's picked.
   let dealt = false;
-  const sel = (c) => { const was = c.classList.contains("sel"); cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); if (dealt && !was) cardFlick("hover"); };
+  const sel = (c) => { const was = c.classList.contains("sel"); cards.forEach((x) => x.classList.toggle("sel", x === c)); cap.show(c); navSel(c.dataset.id); if (dealt && !was) cardFlick("hover"); };
   cards.forEach((c) => c.addEventListener("click", () => cardFlick("click")));
   cards.forEach((c) => { c.addEventListener("focus", () => sel(c)); c.addEventListener("mouseenter", () => { sel(c); if (document.activeElement !== c && document.activeElement?.classList?.contains("pcard")) c.focus({ preventScroll: true }); }); });
   const first = cards[Math.max(0, cards.findIndex((c) => c.dataset.id === pick))];
@@ -114,7 +120,8 @@ function wire(cards, cap, pick) {
   // Load the logos first so every card turns over onto a finished face (at most a second and a half's wait).
   const imgs = cards.flatMap((c) => [...c.querySelectorAll("img")]);
   const ready = Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);
-  ready.then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); dealt = true; }, 450); } }); });
+  // Kevin 2026-12-24: the cards stay face down until the curtains are fully open, so they are seen and heard turning over.
+  ready.then(curtainsOpen).then(() => { if (cards[0].isConnected) undeal = deal(cards, { onCard: (c, i) => { cardSnap(); if (i === cards.length - 1) setTimeout(() => { first.focus({ preventScroll: false }); sel(first); dealt = true; }, 450); } }); });
 }
 
 // The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
@@ -126,42 +133,25 @@ function homeSign() {
 function home() {
   menu("home");
   const cap = caption();
-  const cards = HUBS.map((x) => {
-    const n = (x.games || []).length + (x.soon || []).length;
-    return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
-      data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
-  });
+  const cards = homeCards();
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
-  wire(cards, cap, (hubOf(lastGame) || {}).id);
+  const pick = (hubOf(lastGame) || {}).id;
+  wire(cards, cap, pick);
+  navView({ v: "home", sel: (cards.find((c) => c.dataset.id === pick) || cards[0]).dataset.id }, cardAct(cards));
 }
 
-// Each coming-soon game's logo (exported from tools/hubs/mock/_gamelogos.html by tools/hubs/export_game_logos.cjs).
-const soonLogo = (name) => `/brand/hubs/games/${name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp`;
 function hubPage(x) {
   menu("hub");
   document.title = `${x.name} · ${BRAND.name}`;
   closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
   const cap = caption();
-  const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
-  const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
-  let cards = [];
-  if (x.games) {
-    cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) => {
-      const best = getBest(g.id);
-      return courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
-        data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, best: (best ? best.best : 0).toLocaleString() } });
-    });
-  }
-  if (x.soon) {
-    const k = cards.length;
-    cards = cards.concat(x.soon.map((g, j) => { const i = k + j; return courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
-      data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }); }));
-  }
+  const cards = hubCards(x, (id) => { const b = getBest(id); return b ? b.best : 0; });
   const n = cards.length;
   app.replaceChildren(h("h1", { class: "sr-only" }, x.name), h("div", { class: "table-hub" },
     h("img", { class: "hub-logo", src: x.logo, alt: x.name }),
     h("div", { class: "deal", role: "list", "aria-label": x.name }, cards), cap.el));
   wire(cards, cap, lastGame);
+  navView({ v: "hub", hub: x.id, sel: (cards.find((c) => c.dataset.id === lastGame) || cards[0]).dataset.id }, cardAct(cards, { back: () => { location.hash = "#/"; } }));
 }
 
 // Game show sounds and lights for every right and wrong answer, with a mute button in the top bar.
@@ -239,11 +229,12 @@ async function gate(hb, mine) {
   if (isAdult()) return true;
   menu("hub");
   closeBtn.href = "#/";
+  navView({ v: "tv", title: "18+ check", sub: "Answer it on the TV, or use the remote below." });
   const ok = await ageGate(app);
   return ok && mine === session;
 }
 async function route() {
-  const id = location.hash.replace(/^#\/?/, "");
+  const id = location.hash.replace(/^#\/?/, "").replace(/^the-ladder$/, "last-million"); // The Last Million took The Ladder's place
   const game = GAMES.find((g) => g.id === id);
   const mine = ++session;
   // Tell the running game to stop its timers.
@@ -260,6 +251,7 @@ async function route() {
   const back = hubOf(game.id);
   if (back && back.adult && !(await gate(back, mine))) return;
   lastGame = game.id;
+  navView({ v: "tv", game: game.id, title: game.name, sub: "Getting the table ready…" });
   closeBtn.href = back ? "#/hub/" + back.id : "#/";
   closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
@@ -268,7 +260,7 @@ async function route() {
     if (mine !== session) return;
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
-    document.body.classList.toggle("tablegame", !!(hubOf(game.id) && hubOf(game.id).id !== "party"));
+    document.body.classList.toggle("tablegame", !!(back && back.id !== "party" && !QUIZ_LAYOUT.has(game.id)));
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
     mod.default(app, game);
@@ -277,7 +269,7 @@ async function route() {
   };
   // From the table or a hub, the curtains close on the game's logo while it loads, then open on its lobby.
   if (document.body.classList.contains("menu") && game.logo)
-    curtain({ show: h("img", { class: "curtain-logo", src: game.logo, alt: "" }), hold: 2600, during: open });
+    curtain({ show: curtainLogo(game.logo), hold: 2600, during: open });
   else await open();
 }
 window.addEventListener("hashchange", route);
@@ -328,7 +320,7 @@ function fullscreenButton() {
   const b = h("button", { class: "icon-btn fs-btn", type: "button" });
   const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   const paint = () => { const on = isOn(); b.innerHTML = (on ? ICON_OFF : ICON_ON) + `<span class="lbl">${on ? "Exit full screen" : "Full screen"}</span>`; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
-  if (!req || /TheGamesRoomTV/.test(navigator.userAgent)) { b.hidden = true; return b; }
+  if (!req || /TheGamesRoomTV|Web0S|webOS/.test(navigator.userAgent)) { b.hidden = true; return b; }
   b.addEventListener("click", () => {
     if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     else Promise.resolve(req.call(el)).catch(() => {});

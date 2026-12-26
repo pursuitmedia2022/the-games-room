@@ -8,9 +8,9 @@ import { authGate } from "./auth.js";
 import { rudeName } from "./names.js";
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
-  "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder",
+  "sound-check", "timeline", "odd-one-out", "close-call", "last-million", "sum-of-the-gods", "full-house", "take-your-pick",
   // Classic, Casino and Drinking hubs
-  "five-dice", "checkers", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "blackjack", "roulette", "slots",
+  "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
@@ -60,7 +60,7 @@ export default {
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
         if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
-        if (!Number.isInteger(score) || score < 0 || score > 100000 || score % 10) return json({ ok: false, error: "Bad score" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
       }
@@ -157,11 +157,12 @@ export class Room extends DurableObject {
     await this.ctx.storage.put("touched", Date.now());
   }
 
-  online(pid) { return this.ctx.getWebSockets("p:" + pid).length > 0; }
+  // A socket that is closing is still listed while webSocketClose runs, so only open ones count (and never `gone`).
+  online(pid, gone) { return this.ctx.getWebSockets("p:" + pid).some((s) => s !== gone && s.readyState === 1); }
 
-  async sendRoster() {
+  async sendRoster(gone) {
     await this.load();
-    const msg = JSON.stringify({ t: "roster", players: [...this.players.values()].map((p) => ({ ...p, online: this.online(p.pid) })) });
+    const msg = JSON.stringify({ t: "roster", players: [...this.players.values()].map((p) => ({ ...p, online: this.online(p.pid, gone) })) });
     for (const ws of this.ctx.getWebSockets("host")) try { ws.send(msg); } catch {}
   }
 
@@ -292,7 +293,7 @@ export class Room extends DurableObject {
       await this.load();
       const p = this.players.get(who.pid);
       if (p && !this.ctx.getWebSockets("p:" + who.pid).some((s) => s !== ws)) { p.seen = Date.now(); await this.save(); }
-      await this.sendRoster();
+      await this.sendRoster(ws);
     }
   }
 

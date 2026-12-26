@@ -1,29 +1,21 @@
 // Wordsmith rules, shared by the TV and the phones: the board, our own bonus layout and letter values,
 // placing tiles, finding the words a move makes, and scoring. The word list itself only loads on the TV.
 //
-// Board 15x15. Bonus squares are card suits laid out as a big diamond (Kevin 2026-12-06):
-//   ♠ 3x word, ♥ 2x word, ♣ 3x letter, ♦ 2x letter. The gold dice in the middle starts the game.
+// Board 15x15. Bonus squares are laid out as a big diamond (Kevin 2026-12-06):
+//   s 3x word, h 2x word, c 3x letter, d 2x letter. The gold dice in the middle starts the game.
 // Our own letter values and tile counts (100 tiles, no blanks).
 export const N = 15, CENTER = 7 * N + 7, RACK = 7, FULL_RACK_BONUS = 50;
 export const VAL = { A: 1, E: 1, I: 1, O: 1, N: 1, R: 1, S: 1, T: 1, L: 2, U: 2, D: 2, C: 3, M: 3, H: 3, G: 3, P: 3, B: 4, F: 4, Y: 4, W: 5, K: 5, V: 6, X: 8, J: 9, Q: 10, Z: 10 };
 export const COUNT = { E: 13, A: 9, I: 9, O: 8, N: 6, R: 6, T: 6, S: 5, L: 4, U: 4, D: 4, G: 3, C: 2, M: 2, H: 2, P: 2, B: 2, F: 2, Y: 2, W: 2, V: 2, K: 1, X: 1, J: 1, Q: 1, Z: 1 };
-export const SUIT = { s: "♠", h: "♥", c: "♣", d: "♦" };
 export const BONUS_LABEL = { s: "3× WORD", h: "2× WORD", c: "3× LETTER", d: "2× LETTER" };
-// Short code written inside each suit on the board (Kevin 2026-12-06), and the legend wording.
+// Short code written on each bonus square (Kevin 2026-12-06), and the legend wording.
 export const BONUS_CODE = { s: "3W", h: "2W", c: "3L", d: "2L" };
 export const BONUS_NAME = { s: "Triple word", h: "Double word", c: "Triple letter", d: "Double letter" };
 export const BONUS_ORDER = ["s", "h", "c", "d"];
-const SUIT_PATH = {
-  h: "M50,94 C8,64 2,38 18,22 C32,9 46,15 50,28 C54,15 68,9 82,22 C98,38 92,64 50,94Z",
-  d: "M50,3 Q67,32 94,50 Q67,68 50,97 Q33,68 6,50 Q33,32 50,3Z",
-  s: "M50,4 C88,36 98,58 82,72 C70,82 58,77 54,71 L61,96 H39 L46,71 C42,77 30,82 18,72 C2,58 12,36 50,4Z",
-  c: "M50,5 a21,21 0 1,1 -0.1,0Z M24,40 a21,21 0 1,1 -0.1,0Z M76,40 a21,21 0 1,1 -0.1,0Z M50,36 a17,17 0 1,1 -0.1,0Z M45,66 L38,96 H62 L55,66Z",
-};
-// Three soft shades per suit (Kevin 2026-12-06): light square, mid icon (no border), dark code.
-export const SUIT_TINT = { s: { bg: "#d9d8dc", ic: "#8a8a94", tx: "#2b2b33" }, h: { bg: "#f3d3d5", ic: "#de8790", tx: "#7c2430" }, c: { bg: "#d2e6d7", ic: "#7fb38e", tx: "#24553a" }, d: { bg: "#d3dff0", ic: "#7f9fd0", tx: "#24406f" } };
-const CODE_Y = { s: 62, h: 58, c: 65, d: 61 };
-/** A bonus square's suit with its code (2W, 3L...) written inside, as an SVG string. */
-export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><path d="${SUIT_PATH[b]}" fill="${SUIT_TINT[b].ic}" fill-opacity=".65"/><text x="51" y="${CODE_Y[b]}" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="31" letter-spacing="1.5" fill="${SUIT_TINT[b].tx}">${BONUS_CODE[b]}</text></svg>`;
+// Each bonus square's outline and lettering (Kevin 2026-12-23: outlined squares on a navy board, no more suits).
+export const BONUS_TINT = { s: ["#e8c06a", "#ffd98a"], h: ["#c9474a", "#ff9da6"], c: ["#2f8f6a", "#86ecc0"], d: ["#5a93dc", "#a5cdff"] };
+/** A bonus square with its code (2W, 3L...) written inside, as an SVG string. */
+export const bonusSvg = (b) => `<svg viewBox="0 0 100 100" aria-hidden="true" class="ws-suit"><rect x="5" y="5" width="90" height="90" rx="9" fill="${BONUS_TINT[b][0]}" fill-opacity=".3" stroke="${BONUS_TINT[b][0]}" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-size="45" fill="${BONUS_TINT[b][1]}">${BONUS_CODE[b]}</text></svg>`;
 
 export function bonusAt(i) {
   const r = Math.floor(i / N), c = i % N, dr = Math.abs(r - 7), dc = Math.abs(c - 7), d = dr + dc;

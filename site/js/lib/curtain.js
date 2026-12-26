@@ -1,24 +1,9 @@
 // Red velvet theatre curtains, brought over from The Collection.
 // curtain({ show, during, hold }) closes the curtains, shows `show` (an element or HTML) on them,
 // holds, runs `during` while they are still shut (swap the screen behind), then opens them. Resolves when they are fully open.
-import { soundOn } from "./fx.js";
+import { play } from "./fx.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let ac;
-function swish(up) {
-  if (!soundOn()) return;
-  try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    const t = ac.currentTime, len = 0.9, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = buf; f.type = "bandpass"; f.Q.value = 0.8;
-    f.frequency.setValueAtTime(up ? 500 : 1400, t); f.frequency.exponentialRampToValueAtTime(up ? 1400 : 450, t + len);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t + len);
-  } catch { /* no audio */ }
-}
-
 function ensure() {
   let el = document.getElementById("curtain");
   if (!el) {
@@ -32,8 +17,14 @@ function ensure() {
 (window.requestIdleCallback || setTimeout)(() => ensure());
 
 let busy = Promise.resolve();
-export function curtain({ show, during, hold = 1200 } = {}) {
+/** Resolves once no curtain is closed, moving or waiting its turn (straight away if there is none). */
+export async function curtainsOpen() {
+  for (let was = null; was !== busy;) { was = busy; await was.catch(() => {}); }
+}
+// `before`: a promise to wait for (a font, say) before the curtains start to close.
+export function curtain({ show, during, hold = 1200, before } = {}) {
   const run = async () => {
+    await before;
     // Kevin wants the curtains every time, so they play even when the device asks for reduced motion.
     const el = ensure();
     const box = el.querySelector(".show");
@@ -46,7 +37,7 @@ export function curtain({ show, during, hold = 1200 } = {}) {
       [{ transform: closing ? open : SHUT }, { transform: closing ? SHUT : open }],
       { duration: closing ? 980 : 1100, easing: closing ? "cubic-bezier(.62,.02,.18,1)" : "cubic-bezier(.38,0,.22,1)", fill: "forwards" }).finished.catch(() => {})));
     el.className = "curtain on"; void el.offsetWidth;
-    el.classList.add("closing"); swish(false);
+    el.classList.add("closing"); play("curtain");
     const shut = move(true);
     // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
     const imgs = [...box.querySelectorAll("img")].map((i) => i.decode ? i.decode().catch(() => {}) : null);
@@ -57,7 +48,7 @@ export function curtain({ show, during, hold = 1200 } = {}) {
     // Logo goes back out, the dark stage behind the panels clears, then the curtains open on the new page.
     el.classList.remove("showing"); el.classList.add("closed", "clear");
     await wait(show ? 650 : 50);
-    el.classList.remove("closing", "closed"); el.classList.add("opening"); swish(true);
+    el.classList.remove("closing", "closed"); el.classList.add("opening"); play("curtain");
     await move(false);
     L.getAnimations().forEach((a) => a.cancel()); R.getAnimations().forEach((a) => a.cancel());
     el.className = "curtain";

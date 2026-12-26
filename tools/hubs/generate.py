@@ -9,16 +9,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "logos"))
 import generate as L
 from generate import text, lin, glow, shadow, svg, star, fmt, GOLD, measure
 
-L.FONTS["lime"] = L.F("limelight", "limelight-latin-400-normal.woff")
-L.FONTS["mono"] = L.F("monoton", "monoton-latin-400-normal.woff")
-L.FONTS["tail"] = L.F("yellowtail", "yellowtail-latin-400-normal.woff")
-L.FONTS["cinzel"] = L.F("cinzel", "cinzel-latin-700-normal.woff")
-L.FONTS["bodoni"] = L.F("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
-L.FONTS["italiana"] = L.F("italiana", "italiana-latin-400-normal.woff")
-L.FONTS["marcellus"] = L.F("marcellus", "marcellus-latin-400-normal.woff")
-L.FONTS["jos7"] = L.F("josefin-sans", "josefin-sans-latin-700-normal.woff")
-L.FONTS["mont9"] = L.F("montserrat", "montserrat-latin-900-normal.woff")
-L.FONTS["mont8"] = L.F("montserrat", "montserrat-latin-800-normal.woff")
+L.FILES["lime"] = ("limelight", "limelight-latin-400-normal.woff")
+L.FILES["mono"] = ("monoton", "monoton-latin-400-normal.woff")
+L.FILES["tail"] = ("yellowtail", "yellowtail-latin-400-normal.woff")
+L.FILES["cinzel"] = ("cinzel", "cinzel-latin-700-normal.woff")
+L.FILES["bodoni"] = ("bodoni-moda", "bodoni-moda-latin-700-normal.woff")
+L.FILES["italiana"] = ("italiana", "italiana-latin-400-normal.woff")
+L.FILES["marcellus"] = ("marcellus", "marcellus-latin-400-normal.woff")
+L.FILES["jos7"] = ("josefin-sans", "josefin-sans-latin-700-normal.woff")
+L.FILES["mont9"] = ("montserrat", "montserrat-latin-900-normal.woff")
+L.FILES["mont8"] = ("montserrat", "montserrat-latin-800-normal.woff")
+
+L.FILES["zilla7"] = ("zilla-slab", "zilla-slab-latin-700-normal.woff")
 
 HUBS = {}
 def hub(fn): HUBS[fn.__name__.replace("_", "-")] = fn; return fn
@@ -100,17 +102,16 @@ def party_logo(font="unb9", size=116, tr=.02, maxw=None, tilt=0, mid=None, title
     return svg(title, defs, css, body)
 
 # Live since 2026-12-08 (Kevin picked font 1 + colour "Ultraviolet" from tools/hubs/party_fonts.py).
-L.FONTS["pmarker"] = L.F("permanent-marker", "permanent-marker-latin-400-normal.woff")
-@hub
-def party_games():
+L.FILES["pmarker"] = ("permanent-marker", "permanent-marker-latin-400-normal.woff")
+def party_games():  # retired 2026-12-23, see trivia_games()
     lo, hi = _bounds("unb9", "PARTY", 116, 0, 196, .02)
     return party_logo("pmarker", 150, .02, maxw=480, tilt=-4, mid=(lo + hi) / 2 - 8,
                       fill=[(0, "#8b5cff", None), (.5, "#ff4fd8", None), (1, "#4fd8ff", None)], glowc="#b05cff")
 
 # 2. Classic Games: classy gold serif capitals, GAMES flanked by the four suits, a slow shine.
-def classic_logo(font="marcellus", size=126, track=.05):
+def classic_logo(font="marcellus", size=126, track=.05, word="CLASSIC", title="Classic Games"):
     g = "cg"
-    d1, w1, _ = text(font, "CLASSIC", size, 320, 196, track=track, anchor="middle", maxw=560)
+    d1, w1, _ = text(font, word, size, 320, 196, track=track, anchor="middle", maxw=560)
     d2, w2, _ = text("out8", "GAMES", 40, 320, 268, track=.5, anchor="middle")
     r = 13; gap = 46
     left = [(spade, "#f7f3ea"), (heart, "#e0122f")]; right = [(club, "#f7f3ea"), (diamond, "#e0122f")]
@@ -127,10 +128,42 @@ def classic_logo(font="marcellus", size=126, track=.05):
 """
     body = f'''<g filter="url(#{g}-sh)"><path d="{d1}" fill="url(#{g}-gold)"/><path d="{d2}" fill="#f7f3ea"/>{suit_svg}</g>
 <g clip-path="url(#{g}-clip)"><rect class="shine" x="0" y="80" width="70" height="140" fill="url(#{g}-shine)" opacity=".75"/></g>'''
-    return svg("Classic Games", defs, css, body)
+    return svg(title, defs, css, body)
 
 @hub
-def classic_games(): return classic_logo()
+def board_games():
+    """Kevin 2026-12-23: BOARD in tossed white letter tiles, GAMES under it in gold Josefin Sans (white-tile concept B)."""
+    g, s = "bd", 114
+    points = {"B": 4, "O": 1, "A": 1, "R": 2, "D": 3}
+    tiles = []
+    for i, (ch, dy, rot) in enumerate(zip("BOARD", [8, -6, 10, -8, 6], [-5, 3, -2, 4, -4])):
+        letter = text("zilla7", ch, s * .8, s * .46, s * .76, anchor="middle")[0]
+        point = text("zilla7", str(points[ch]), s * .2, s * .85, s * .9, anchor="middle")[0]
+        tiles.append(f'''<g transform="translate({18 + i * 122} {66 + dy}) rotate({rot} {s / 2} {s / 2})"><g class="tile" style="animation-delay:{i * .14:.2f}s" filter="url(#{g}-sh)">
+<rect y="8.5" width="{s}" height="{s}" rx="13.7" fill="#a9a496"/><rect width="{s}" height="{s}" rx="13.7" fill="url(#{g}-face)"/>
+<rect x="1.5" y="1.5" width="{s - 3}" height="{s - 3}" rx="12" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/><path d="{letter} {point}" fill="#17130f"/></g></g>''')
+    word = text("jos7", "GAMES", 62, 320, 290, track=17 / 62, anchor="middle")[0]
+    defs = lin(f"{g}-face", [(0, "#ffffff", None), (1, "#ece8dd", None)], 0, 0, .2, 1) + \
+        lin(f"{g}-gold", [(0, "#fff3c8", None), (.35, "#f2cf76", None), (.6, "#d9a640", None), (1, "#efc562", None)]) + shadow(f"{g}-sh", 5, 4, .6)
+    css = """
+.tile { animation: hop 6s ease-in-out infinite; }
+@keyframes hop { 0%,10%,100% { transform: translateY(0); } 5% { transform: translateY(-9px); } }
+"""
+    body = f'''<g transform="translate(320 180) scale(.94) translate(-320 -180)">{"".join(tiles)}
+<path d="{word}" fill="url(#{g}-gold)" filter="url(#{g}-sh)"/></g>'''
+    return svg("Board Games", defs, css, body)
+
+@hub
+def card_games():  # Kevin 2026-12-26: Card & Casino in light bulbs with a red &, over a big neon suit that keeps changing
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "card-logo"))
+    import bulbs
+    return bulbs.giant()
+
+@hub
+def trivia_games():  # Kevin 2026-12-26: two overlapping chat boxes with confetti raining down ("Confetti Rain")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "trivia-logo"))
+    import action  # needs FONT_DIR with baloo-2 (woff2)
+    return action.rain()
 
 # 3. Drinking Games: neon tube capitals in the Picture This style (amber and teal), cocktail glass beside the S.
 @hub
@@ -230,8 +263,8 @@ def casino_games_sign():
 
 # 4b. Casino Games, neon marquee (Kevin 2026-12-05, after the welcome sign took the diamond look): CASINO in red neon
 # inside a teal box and a purple frame, red bulb rows either side, twinkling yellow and red neon stars, GAMES below.
-L.FONTS["mont4"] = L.F("montserrat", "montserrat-latin-400-normal.woff")
-L.FONTS["mont6"] = L.F("montserrat", "montserrat-latin-600-normal.woff")
+L.FILES["mont4"] = ("montserrat", "montserrat-latin-400-normal.woff")
+L.FILES["mont6"] = ("montserrat", "montserrat-latin-600-normal.woff")
 def casino_games_neon():
     g = "cn"
     d1, w1, _ = text("mont4", "CASINO", 82, 320, 212, track=.04, anchor="middle", maxw=330)
@@ -284,15 +317,14 @@ def casino_games_neon():
 
 # 4c. Casino Games, marquee bulbs (Kevin 2026-12-05): CASINO spelled in gold lightbulbs that twinkle, "Games" in a
 # gold script swung across the bottom of it. Neon box version: casino_games_neon().
-L.FONTS["vibes"] = L.F("great-vibes", "great-vibes-latin-400-normal.woff")
-L.FONTS["allura"] = L.F("allura", "allura-latin-400-normal.woff")
-L.FONTS["paris"] = L.F("parisienne", "parisienne-latin-400-normal.woff")
-@hub
-def casino_games(script=None):
+L.FILES["vibes"] = ("great-vibes", "great-vibes-latin-400-normal.woff")
+L.FILES["allura"] = ("allura", "allura-latin-400-normal.woff")
+L.FILES["paris"] = ("parisienne", "parisienne-latin-400-normal.woff")
+def casino_games(script=None, word="CASINO", title="Casino Games", size=150, word2="GAMES"):
     script = script or os.environ.get("CASINO_SCRIPT", "tail")
     g = "cb"
-    d1, w1, fs = text("mont9", "CASINO", 150, 320, 218, track=.02, anchor="middle", maxw=560)
-    d2, w2, _ = text("mont9", "GAMES", fs, 320, 322, track=.02, anchor="middle")
+    d1, w1, fs = text("mont9", word, size, 320, 218, track=.02, anchor="middle", maxw=560)
+    d2, w2, _ = text("mont9", word2, fs, 320, 322, track=.02, anchor="middle", maxw=560)
     step = 11.5
     def bulbs(id_, r, cells):
         # checkerboard of bulbs: set A and set B flash in turn like marquee lights
@@ -336,7 +368,7 @@ def casino_games(script=None):
             f'<path d="{d2}" fill="#3a2608" opacity=".55"/><g filter="url(#{g}-gl)"><path class="fa" d="{d2}" fill="url(#{g}-p1)"/><path class="fb" d="{d2}" fill="url(#{g}-p2)"/></g>'
             f'<g clip-path="url(#{g}-clip2)"><g class="sweep" style="animation-delay:-1.7s"><rect x="0" y="180" width="70" height="200" fill="#fff8d8" opacity=".45" transform="skewX(-20)"/></g></g>'
             + stars)
-    return svg("Casino Games", defs, css, body)
+    return svg(title, defs, css, body)
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)

@@ -33,11 +33,18 @@ async function run(label, mode, step, limit = 300_000) {
   await tv.locator(".dd-mopt").filter({ hasText: mode }).click();
   if (label === "solo") await snap(tv, "tv-lobby");
   await tv.getByRole("button", { name: "Start" }).click();
+  if (label === "solo") { // the film plays once each time the app is opened (the party run opens it again)
+    await tv.locator(".sp-film").waitFor({ timeout: 15_000 });
+    await snap(tv, "tv-film");
+    await tv.locator(".sp-film .sp-skip").click();
+    await tv.locator(".sp-film").waitFor({ state: "detached", timeout: 5_000 });
+  }
   const t0 = Date.now();
   while (Date.now() - t0 < limit) {
     if (await tv.locator(".result, .cs-btns").count()) break;
     await step(Date.now() - t0);
-    const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/ });
+    if (await tv.locator(".sp-film .sp-skip").count()) await tv.keyboard.press("Enter");
+    const next = tv.locator("main .btn-row button:visible, .grail-next button:visible").filter({ hasText: /^(Next|Final scores)/i });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
     if (await tv.locator(".cc-full").count()) await tv.locator(".cc-full").click({ timeout: 500 }).catch(() => {});
     await tv.waitForTimeout(80);
@@ -79,7 +86,7 @@ for (const [i, name] of ["Ann", "Bea", "Cal"].entries()) {
   await ph.goto(`${base}/play?code=${code}`);
   await ph.locator(".name-input").fill(name);
   await ph.getByRole("button", { name: "Join" }).click();
-  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  await ph.locator(".rm-view, .wait-text:has-text(\"You're in\")").first().waitFor({ timeout: 10_000 });
   phones.push(ph);
 }
 await tv.keyboard.press("Escape");

@@ -4,11 +4,14 @@ import { h } from "../lib/util.js";
 import { cardEl, chipEl, RED, SUIT_NAME, cardName } from "../lib/cards.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 import { iconEl } from "../lib/players.js";
+import { kcFace, kcBack, chalice } from "../lib/kingscup.js";
+import { restSrc } from "../lib/rolldice.js";
+import { handName } from "../lib/fivestage.js";
 import { C3_LOOKS } from "./classic3.js";
-import { RF_LOOKS } from "./rankfile.js";
+import { THRONE_LOOKS } from "./throne.js";
 import { ij } from "./insidejob.js";
 import { pn } from "./phony.js";
-import { cap } from "./capitalism.js";
+import { cap, capty } from "./capitalism.js";
 import { bp, bppick, bpthrow } from "./ballsdeep.js";
 
 const felt = (on) => { document.body.classList.toggle("on-felt", on); delete document.body.dataset.felt; };
@@ -196,13 +199,13 @@ function bus(m, ctx) {
   let zones, field;
   const s = m.step || 0;
   if (s === 0) { zones = [z("red", "red"), z("black", "black")]; field = h("div", { class: "pk-bus lr" }, zones[0], h("div", { class: "pk-home" }), zones[1]); }
-  else if (s === 1) { zones = [z("hi", "up"), z("lo", "down")]; field = h("div", { class: "pk-bus ud" }, zones[0], h("div", { class: "pk-home" }, cardEl(prev[0], { size: "sm" })), zones[1]); }
+  else if (s === 1) { zones = [z("hi", "up"), z("lo", "down")]; field = h("div", { class: "pk-bus ud" }, zones[0], h("div", { class: "pk-home" }, kcFace(prev[0])), zones[1]); }
   else if (s === 2) {
-    const lo = cardEl(prev[0], { size: "sm" }), hi = cardEl(prev[1], { size: "sm" });
+    const lo = kcFace(prev[0]), hi = kcFace(prev[1]);
     zones = [z("out", "out"), z("in", "in")];
     field = h("div", { class: "pk-bus io" }, h("div", { class: "pk-inrow" }, lo, zones[1], hi), zones[0], h("div", { class: "pk-home" }));
   } else { zones = ["♠", "♥", "♦", "♣"].map((x) => z(x, "suit " + (RED(x) ? "red" : ""))); field = h("div", { class: "pk-bus st" }, h("div", { class: "pk-suits" }, zones), h("div", { class: "pk-home" })); }
-  const mine = cardEl(null, { down: true, size: "lg" });
+  const mine = kcBack();
   const card = h("div", { class: "pk-buscard" }, mine);
   field.querySelector(".pk-home").append(card);
   function go(id) {
@@ -227,18 +230,17 @@ function bus(m, ctx) {
     },
   });
   const tips = ["Swipe the card left for red or right for black.", "Swipe up for higher, down for lower.", "Drag the card between your two cards, or out past them.", "Drop the card on a suit."];
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), field, note(tips[s])));
+  ctx.screen(h("div", { class: "pk-table dk-phone" }, topBar(m, ctx), title(m.q), field, note(tips[s])));
 }
 
 /* ---------- Kings Cup: pull a card from the ring ---------- */
 function kingsRing(m, ctx) {
-  felt(true);
+  felt(true); document.body.dataset.felt = "lk-kings";
   let done = false;
-  const n = Math.max(6, Math.min(20, m.left || 16));
-  const ringEl = h("div", { class: "pk-kring" }, h("div", { class: "pk-cup" }, "CUP"));
+  const n = Math.max(6, Math.min(18, m.left || 16));
+  const ringEl = h("div", { class: "pk-kring" }, chalice(m.kings || 0));
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * 360;
-    const c = h("div", { class: "pk-kcard", style: { "--a": a + "deg" } }, cardEl(null, { down: true, size: "sm" }));
+    const c = h("div", { class: "pk-kcard", style: { "--a": (i / n) * 360 + "deg" } }, kcBack());
     drag(c, {
       move: (dx, dy) => { if (!done) c.style.translate = `${dx}px ${dy}px`; },
       end: (dx, dy) => { if (Math.hypot(dx, dy) > 50) pull(c); else c.style.translate = ""; },
@@ -247,100 +249,50 @@ function kingsRing(m, ctx) {
     ringEl.append(c);
   }
   function pull(c) { if (done) return; done = true; feel.whoosh(); c.classList.add("pulled"); setTimeout(() => ctx.answer(m.id, "draw"), 380); }
-  ctx.screen(h("div", { class: "pk-table" }, title("Your turn: pull a card"), ringEl, note("Drag any card out of the ring, or tap one.")));
+  ctx.screen(h("div", { class: "pk-table pk-kings" }, h("h2", { class: "pk-rule-name" }, "Your turn"), ringEl, note("Drag a card out of the ring, or tap one.")));
 }
 /** Kings Cup: the card you drew flips over on your phone with its rule. */
 export function reveal(m, ctx) {
   felt(true);
+  const kings = m.look === "kings";
+  if (kings) document.body.dataset.felt = "lk-kings";
   holdUntil = Date.now() + 4000;
   feel.good();
-  const c = cardEl(m.card, { size: "xl" }); c.classList.add("flipin");
-  ctx.screen(h("div", { class: "pk-table pk-reveal" }, c, h("h2", { class: "pk-rule-name" }, m.title || cardName(m.card)), m.text ? h("p", { class: "explain center" }, m.text) : null));
+  const c = kings ? kcFace(m.card) : cardEl(m.card, { size: "xl" }); c.classList.add("flipin");
+  ctx.screen(h("div", { class: "pk-table pk-reveal" + (kings ? " pk-kings" : "") }, c, h("h2", { class: "pk-rule-name" }, m.title || cardName(m.card)), m.text ? h("p", { class: "explain center" }, m.text) : null));
 }
 
-
-/* ---------- Checkers: drag your piece on the board ---------- */
-function checkers(m, ctx) {
-  felt(true);
-  const files = "abcdefgh";
-  const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
-  const board = h("div", { class: "ck-board ch-phone pk-ck", role: "grid", "aria-label": "Checkers board" });
-  let from = null, drag0 = null, done = false;
-  const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
-  const go = (a, b) => { const k = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (k < 0 || done) return false; done = true; feel.thunk(); ctx.answer(m.id, String(k)); return true; };
-  const sqAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".pk-ck .ck-sq");
-  const paint = () => {
-    const dests = from != null ? movesFrom(from).map(([mv]) => mv[1]) : [];
-    const hops = from != null ? movesFrom(from).flatMap(([mv]) => mv.slice(2, -1)) : [];
-    board.replaceChildren(...order.map((i, k) => {
-      const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
-      return h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${hops.includes(i) ? " hop" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}`,
-        "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) },
-        k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
-        p ? h("span", { class: `ck-pc ${p.toLowerCase()}` }, p === "R" || p === "B" ? "♛" : "") : null);
-    }));
-  };
-  board.addEventListener("pointerdown", (e) => {
-    const sq = e.target.closest(".ck-sq"); if (!sq || done) return;
-    const i = Number(sq.dataset.i);
-    if (from != null && from !== i && sq.classList.contains("dest")) { go(from, i); return; }
-    if (!movesFrom(i).length) { if (from != null) { from = null; paint(); } return; }
-    from = i; feel.tick(); paint();
-    const pc = board.querySelector(`.ck-sq[data-i="${i}"] .ck-pc`);
-    drag0 = { i, x0: e.clientX, y0: e.clientY, moved: false, pc, size: sq.getBoundingClientRect().width };
-    board.setPointerCapture(e.pointerId);
-  });
-  board.addEventListener("pointermove", (e) => {
-    if (!drag0) return;
-    if (!drag0.moved && Math.hypot(e.clientX - drag0.x0, e.clientY - drag0.y0) < 6) return;
-    drag0.moved = true;
-    if (drag0.pc) { drag0.pc.classList.add("lifted"); drag0.pc.style.transform = `translate(${e.clientX - drag0.x0}px, ${e.clientY - drag0.y0 - drag0.size * 0.4}px) scale(1.25)`; }
-    board.querySelectorAll(".ck-sq.over").forEach((x) => x.classList.remove("over"));
-    const t = sqAt(e.clientX, e.clientY - drag0.size * 0.4);
-    if (t && t.classList.contains("dest")) t.classList.add("over");
-  });
-  const end = (e, ok) => {
-    if (!drag0) return;
-    const d = drag0; drag0 = null;
-    if (ok && d.moved) { const t = sqAt(e.clientX, e.clientY - d.size * 0.4); if (t && go(d.i, Number(t.dataset.i))) return; feel.bad(); }
-    if (d.moved) { from = null; paint(); }
-  };
-  board.addEventListener("pointerup", (e) => end(e, true));
-  board.addEventListener("pointercancel", (e) => end(e, false));
-  paint();
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), board, note("Drag a piece to a glowing square, or tap it and then the square.")));
-}
 
 /* ---------- Five Dice: shake the cup, keep dice, score on the sheet ---------- */
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const face = (n, cls = "") => h("div", { class: "pk-die " + cls }, Array.from({ length: 9 }, (_, i) => h(PIPS[n] && PIPS[n].includes(i) ? "b" : "span")));
 function dice5(m, ctx) {
-  felt(true);
   let done = false;
   const go = (id, delay = 0) => { if (done) return; done = true; setTimeout(() => ctx.answer(m.id, id), delay); };
+  const pic = (n, i) => h("img", { src: restSrc(n, i), alt: "" });
   if (m.sheet) {
     const best = Math.max(...m.sheet.map((r) => r.pts));
-    ctx.screen(h("div", { class: "pk-table" }, title("Pick a box to score"), h("div", { class: "pk-dice-row" }, m.dice.map((n) => face(n))),
-      h("div", { class: "pk-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r.pts === best && best ? " best" : "") + (r.pts ? "" : " zero"),
-        onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, r.pts ? String(r.pts) : "0"))))));
+    // one circle: the best box, with Chance as the last resort when several tie (as on the TV)
+    const ties = best ? m.sheet.filter((r) => r.pts === best) : [], crown = ties.filter((r) => r.id !== "ch").pop() || ties[0];
+    ctx.screen(h("div", { class: "pk-table" }, h("div", { class: "p5-row" }, m.dice.map(pic)), h("div", { class: "p5-say" }, h("b", {}, "Pick a box to score")),
+      h("div", { class: "p5-sheet" }, m.sheet.map((r) => h("button", { type: "button", class: "pk-line-row" + (r === crown ? " best" : "") + (r.pts ? "" : " zero"),
+        onclick: (e) => { feel.thunk(); e.currentTarget.classList.add("picked"); go(r.id, 260); } }, h("span", {}, r.name), h("b", {}, String(r.pts || 0)))))));
     return;
   }
-  const canRoll = has(m, "roll"), rolled = (m.rolls || 0) > 0;
-  const keep = h("div", { class: "pk-keep" }, h("small", {}, "Keep"));
-  const cupDice = h("div", { class: "pk-cupdice" });
-  (m.dice || []).forEach((n, i) => {
-    const el = face(rolled ? n : 1 + (i % 6), m.held && m.held[i] ? "held" : "");
-    if (m.tapDice) { el.setAttribute("role", "button"); el.tabIndex = 0; el.addEventListener("click", () => { feel.tick(); el.classList.add("moving"); go("d" + i, 120); }); }
-    (m.held && m.held[i] ? keep : cupDice).append(el);
-  });
-  const cup = h("div", { class: "pk-cup5" + (rolled ? "" : " full") }, cupDice);
-  const roll = () => { if (done || !canRoll) return; feel.whoosh(); cup.classList.add("shaking"); setTimeout(() => feel.thunk(), 450); go("roll", 520); };
+  const canRoll = has(m, "roll"), rolled = (m.rolls || 0) > 0, left = 3 - (m.rolls || 0);
+  const kept = (i) => rolled && m.held && m.held[i];
+  const dice = h("div", { class: "p5-dice" }, (m.dice || []).map((n, i) => h("button", { type: "button", class: "p5-die" + (kept(i) ? " kept" : "") + (rolled ? "" : " dim"), "aria-label": rolled ? `${n}${kept(i) ? ", kept" : ""}` : "Not rolled yet",
+    onclick: () => { if (m.tapDice) { feel.tick(); go("d" + i, 60); } } }, pic(rolled ? n : 1 + (i % 6), i), kept(i) ? h("b", {}, "Keep") : null)));
+  const roll = () => { if (done || !canRoll) return; feel.whoosh(); dice.classList.add("shaking"); setTimeout(() => feel.thunk(), 450); go("roll", 520); };
   if (canRoll) {
-    drag(cup, { slop: 10, move: (dx, dy) => { cup.style.transform = `translate(${dx / 3}px, ${dy / 3}px) rotate(${dx / 10}deg)`; }, end: (dx, dy) => { cup.style.transform = ""; if (Math.hypot(dx, dy) > 60) roll(); }, tap: () => { if (!rolled) roll(); } });
+    // swipe across the dice to throw them; a tap still keeps one
+    let from = null;
+    dice.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; });
+    dice.addEventListener("pointerup", (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 60) roll(); from = null; });
     shake(roll);
   }
   const btns = m.buttons.map((b) => h("button", { type: "button", class: "pk-pill" + (b.style === "alt" ? " alt" : ""), onclick: () => (b.id === "roll" ? roll() : go(b.id)) }, b.label));
-  ctx.screen(h("div", { class: "pk-table" }, keep, cup, note(canRoll ? (rolled ? "Tap dice to keep them, then shake the phone or swipe the cup to roll the rest." : "Shake your phone or swipe the cup to roll.") : m.text), h("div", { class: "pk-backups" }, btns)));
+  ctx.screen(h("div", { class: "pk-table" }, h("div", { class: "p5-say" }, h("b", {}, rolled ? handName(m.dice) : "Your roll"), h("span", {}, !canRoll ? m.text : rolled ? `Tap the dice to keep. ${left === 1 ? "One roll" : "Two rolls"} left` : "Shake your phone, swipe or tap Roll")), dice, h("div", { class: "p5-btns" }, btns)));
 }
 let shakeOff = null;
 function shake(fn) {
@@ -354,49 +306,18 @@ function shake(fn) {
   shakeOff = off; setTimeout(off, 60_000);
 }
 
-/* ---------- Slots: drop a coin in, pull the lever ---------- */
-function slots(m, ctx) {
-  felt(true);
-  const stakes = m.buttons.map((b) => Number(b.id)).filter((v) => v > 0);
-  let at = Math.min(1, stakes.length - 1), done = false;
-  const stakeEl = h("b", {});
-  const coin = h("button", { type: "button", class: "pk-coinslot", "aria-label": "Change your stake" }, h("i"), h("span", {}, "Tap the slot to change stake"));
-  const paint = () => { stakeEl.textContent = stakes[at].toLocaleString(); };
-  coin.onclick = () => { if (done) return; at = (at + 1) % stakes.length; feel.tick(); coin.classList.remove("drop"); void coin.offsetWidth; coin.classList.add("drop"); paint(); };
-  const reels = h("div", { class: "pk-sreels" }, ["7", "★", "♦"].map((s) => h("div", { class: "r" }, h("div", { class: "strip" }, [s, "♣", "7", "★", "♦", s].map((x) => h("span", {}, x))))));
-  const knob = h("div", { class: "pk-knob-ball", role: "button", tabindex: 0, "aria-label": "Pull the lever" });
-  const lever = h("div", { class: "pk-lever" }, h("i", { class: "rod" }), knob);
-  const pull = () => {
-    if (done) return; done = true;
-    feel.thunk(); reels.classList.add("spin");
-    knob.style.transition = "transform .45s cubic-bezier(.3,1.6,.5,1)"; knob.style.transform = "";
-    setTimeout(() => ctx.answer(m.id, String(stakes[at])), 600);
-  };
-  let travel = 0;
-  drag(knob, {
-    slop: 2,
-    move: (dx, dy) => { if (done) return; travel = Math.max(0, Math.min(170, dy)); knob.style.transition = "none"; knob.style.transform = `translateY(${travel}px)`; lever.querySelector(".rod").style.transform = `scaleY(${1 - travel / 260})`; if (travel > 150) feel.tick(); },
-    end: () => { lever.querySelector(".rod").style.transform = ""; if (travel > 110) pull(); else { knob.style.transition = "transform .3s"; knob.style.transform = ""; } travel = 0; },
-    tap: () => { knob.style.transform = "translateY(150px)"; setTimeout(pull, 180); },
-  });
-  knob.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pull(); });
-  paint();
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), note(m.text),
-    h("div", { class: "pk-machine-row" }, h("div", { class: "pk-machine" }, h("div", { class: "pk-mtop" }, "SLOTS"), reels, h("div", { class: "pk-stake" }, h("small", {}, "Stake"), stakeEl), coin), lever),
-    note("Pull the red ball all the way down and let go.")));
-}
-
 /* ---------- Never Have I Ever: raise your glass or keep it down ---------- */
 function glass(m, ctx) {
   let done = false;
-  const g = h("div", { class: "pk-glass" }, h("i", { class: "fill" }), h("i", { class: "foam" }));
-  const go = (id) => { if (done) return; done = true; feel[id === "have" ? "good" : "tap"](); g.classList.add(id === "have" ? "up" : "down"); setTimeout(() => ctx.answer(m.id, id), 420); };
+  const d = m.drink || "rocks";
+  const g = h("div", { class: "dk-glass" }, h("img", { class: "low", src: `/brand/drinks/${d}-low.webp`, alt: "" }), h("img", { class: "full", src: `/brand/drinks/${d}-full.webp`, alt: "" }));
+  const go = (id) => { if (done) return; done = true; feel[id === "have" ? "good" : "tap"](); g.classList.add(id === "have" ? "up" : "down"); setTimeout(() => ctx.answer(m.id, id), 520); };
   drag(g, {
-    move: (dx, dy) => { if (!done) g.style.transform = `translateY(${Math.max(-140, Math.min(80, dy))}px)`; },
-    end: (dx, dy, vx, vy) => { g.style.transform = ""; if (dy < -60 || vy < -0.6) go("have"); else if (dy > 40 || vy > 0.6) go("never"); },
+    move: (dx, dy) => { if (!done) g.style.transform = `translateY(${Math.max(-60, Math.min(50, dy))}px)`; },
+    end: (dx, dy, vx, vy) => { g.style.transform = ""; if (dy < -50 || vy < -0.6) go("have"); else if (dy > 40 || vy > 0.6) go("never"); },
   });
-  ctx.screen(h("div", { class: "pk-table pk-pubbg" }, topBar(m, ctx), title(m.q),
-    h("div", { class: "pk-glassfield" }, h("button", { type: "button", class: "pk-say up", onclick: () => go("have") }, "▲ I have"), g, h("button", { type: "button", class: "pk-say down", onclick: () => go("never") }, "▼ Never")),
+  ctx.screen(h("div", { class: "pk-table dk-phone" }, topBar(m, ctx), title(m.q), h("div", { class: "dk-field" }, g),
+    h("div", { class: "dk-two" }, h("button", { type: "button", class: "dk-btn hot", onclick: () => go("have") }, "I have"), h("button", { type: "button", class: "dk-btn", onclick: () => go("never") }, "Never")),
     typeof m.count === "number" ? note(`You've had ${m.count} so far`) : null));
 }
 
@@ -410,7 +331,7 @@ function point(m, ctx) {
   const faces = people.map((p, i) => {
     const a = (i / n) * 360 - 90;
     const el = h("button", { type: "button", class: "pk-face", style: { "--a": a + "deg", "--c": p.color ? `var(${p.color})` : "var(--accent)" }, onclick: () => pick(i) },
-      h("span", { class: "ic" }, iconEl(p.icon || "", "pico")), h("small", {}, p.name));
+      h("span", { class: "ic" }, iconEl(p.icon || "", "pico", p.color)), h("small", {}, p.name));
     return el;
   });
   const wheel = h("div", { class: "pk-wheel" }, faces, arrow);
@@ -420,26 +341,27 @@ function point(m, ctx) {
     slop: 4,
     move: (dx, dy, e) => { if (done) return; const r = wheel.getBoundingClientRect(); aim((Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI); },
     end: () => { if (!done && at >= 0) pick(at); },
-    tap: (e) => { const f = e.target.closest(".pk-face"); if (f) f.click(); },
+    // the wheel holds the pointer while it is down, so look under the finger for the face
+    tap: (e) => { const k = faces.indexOf(document.elementFromPoint(e.clientX, e.clientY)?.closest(".pk-face")); if (k >= 0) pick(k); },
   });
   aim(-90 + 360 / n / 2 * 0);
   faces.forEach((f) => f.classList.remove("aim")); at = -1;
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), wheel, note("Spin the pointer to your pick, or tap their face. Nobody sees your vote.")));
+  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), title(m.q), wheel, note("Tap a face to vote. Nobody sees who you picked.")));
 }
 
 /* ---------- Truth or Sip ---------- */
 function tos(m, ctx) {
   let done = false;
-  const card = h("div", { class: "pk-truth" }, h("small", {}, "Your question"), h("p", {}, m.q));
-  const cup = h("button", { type: "button", class: "pk-glass small", "aria-label": "Sip instead" }, h("i", { class: "fill" }));
-  const go = (id) => { if (done) return; done = true; feel[id === "truth" ? "good" : "tap"](); (id === "truth" ? card : cup).classList.add("chosen"); setTimeout(() => ctx.answer(m.id, id), 420); };
-  drag(card, { move: (dx, dy) => { if (!done) card.style.transform = `translateY(${Math.min(0, dy)}px)`; }, end: (dx, dy, vx, vy) => { card.style.transform = ""; if (dy < -70 || vy < -0.6) go("truth"); }, tap: () => {} });
-  drag(cup, { move: (dx) => { if (!done) cup.style.transform = `rotate(${Math.max(-80, Math.min(0, -Math.abs(dx)))}deg)`; }, end: (dx) => { cup.style.transform = ""; if (Math.abs(dx) > 50) go("sip"); }, tap: () => go("sip") });
-  ctx.screen(h("div", { class: "pk-table pk-pubbg" }, h("div", { class: "pk-tosrow" }, card, h("div", { class: "pk-tosside" }, cup, h("small", {}, "Tip to sip"))),
-    h("div", { class: "pk-backups" }, h("button", { type: "button", class: "pk-pill", onclick: () => go("truth") }, "▲ I'll answer"), h("button", { type: "button", class: "pk-pill alt", onclick: () => go("sip") }, "Sip instead")),
-    note("Swipe the card up to answer, or tip the glass to drink instead.")));
+  const ask = h("div", { class: "dk-truth" }, h("small", {}, "You're in the hot seat"), h("p", {}, m.q));
+  const cup = h("div", { class: "dk-glass" }, h("img", { class: "low", src: "/brand/drinks/rocks-low.webp", alt: "" }), h("img", { class: "full", src: "/brand/drinks/rocks-full.webp", alt: "" }));
+  const go = (id) => { if (done) return; done = true; feel[id === "truth" ? "good" : "tap"](); if (id === "truth") ask.classList.add("chosen"); else cup.classList.add("up"); setTimeout(() => ctx.answer(m.id, id), 520); };
+  drag(cup, { move: (dx) => { if (!done) cup.style.transform = `rotate(${Math.max(-40, Math.min(0, -Math.abs(dx) / 2))}deg)`; }, end: (dx) => { cup.style.transform = ""; if (Math.abs(dx) > 50) go("sip"); } });
+  ctx.screen(h("div", { class: "pk-table dk-phone dk-truthy" }, ask, h("div", { class: "dk-field" }, cup),
+    h("div", { class: "dk-two" }, h("button", { type: "button", class: "dk-btn", onclick: () => go("truth") }, "Truth"), h("button", { type: "button", class: "dk-btn hot", onclick: () => go("sip") }, "Sip")),
+    note("Say it out loud for 10 points, or drink instead.")));
 }
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, checkers, dice5, slots, glass, point, tos, ...C3_LOOKS, ...RF_LOOKS, ij, cap, pn, bp, bppick, bpthrow };
-export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); } : null; }
+export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, glass, point, tos, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+const FELTS = { dice5: "lk-saloon", bus: "lk-bus", glass: "lk-never", point: "lk-likely", tos: "lk-truth" }; // the drinking games' own colours (css/looks.css)
+export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

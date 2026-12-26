@@ -33,12 +33,14 @@ PRED = {
 # id: base effect ("shine" for gold/printed logos, "glow" for neon), layers [box, anim, options]
 SPEC = {
     "chess": {"fx": "shine", "layers": [{"box": [250, 45, 435, 236], "anim": "rear", "o": "50% 95%"}]},
-    "checkers": {"fx": "shine", "layers": [{"box": [326, 110, 452, 205], "pred": "gold", "fill": "red", "anim": "pop"}]},
-    "five-dice": {"fx": "shine", "layers": [{"box": b, "anim": "tumble", "i": i} for i, b in enumerate([[97, 60, 198, 160], [196, 77, 292, 174], [294, 64, 386, 156], [388, 77, 484, 175], [481, 60, 582, 160]])]},
-    "broadside": {"fx": "shine", "layers": [{"box": b, "anim": "wave", "i": i} for i, b in enumerate([[155, 53, 433, 83], [175, 85, 453, 115], [155, 117, 433, 147]])]},
-    "capitalism": {"fx": "shine", "layers": []},
-    "outrank": {"fx": "shine", "layers": [{"box": [238, 40, 362, 154], "anim": "rankup", "o": "50% 100%"}]},
-    "motive": {"fx": "shine", "layers": [{"box": [130, 60, 470, 173], "anim": "key", "o": "12% 50%"}]},
+    # drawn by tools/five-dice/logo.py: smoke curls up off the letters and dice, out past the logo's own box (left, top, width, height in % of it)
+    "five-dice": {"fx": "shine", "smoke": {"src": "five-dice-smoke.webp", "x": -2.5, "y": -70.732, "w": 105, "h": 173.442}, "layers": []},
+    # drawn by tools/broadside/logo/flat.py, moved by motion.mjs (Kevin 2026-12-26: "I like flat and simple. Now make it dynamic"): every piece is its own picture
+    "broadside": {"fx": "parts", "parts": "tools/broadside/logo/parts.json", "css": "/css/logo-broadside.css"},
+    "capitalism": {"fx": "film", "layers": [], "film": "capitalism-moving.webp"}, # one animated picture: the jewel turns and sparkles, from tools/capitalism/world/logomove.py
+    # drawn by tools/outrank/logo/ (Kevin 2026-12-25: the big gold lettering, with the crown above it)
+    "outrank": {"fx": "shine", "layers": [{"box": [318, 4, 582, 206], "blob": True, "anim": "crown", "o": "50% 100%"}]},
+    # motive is not made here: tools/motive/logo/pack.py
     "wordsmith": {"fx": "shine", "layers": [{"box": b, "anim": "flip", "i": i} for i, b in enumerate([[100, 57, 204, 164], [203, 46, 304, 150], [303, 56, 403, 160], [402, 43, 505, 149]])]},
     "backlot": {"fx": "shine", "layers": [{"box": [254, 84, 430, 310], "anim": "rock", "o": "50% 100%"}]},
     "gin-rummy": {"fx": "shine", "layers": [{"box": [106, 68, 618, 314], "anim": "fan", "o": "50% 130%"}]},
@@ -46,8 +48,8 @@ SPEC = {
     "three-card-poker": {"fx": "shine", "layers": [{"box": b, "anim": "bulb", "i": i} for i, b in enumerate([[122, 58, 210, 146], [210, 58, 298, 146], [298, 58, 386, 146], [386, 58, 474, 146], [474, 58, 562, 146]])]},
     "baccarat": {"fx": "shine", "layers": [{"box": [88, 224, 328, 294], "anim": "pill", "i": 0}, {"box": [348, 224, 596, 294], "anim": "pill", "i": 1}]},
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
-    "slots": {"fx": "shine", "chase": [110, 40, 575, 290], "reels": True},
-    "holdem": {"fx": "shine", "layers": [{"box": [175, 50, 535, 354], "anim": "fan", "o": "50% 120%"}]},
+    # drawn by tools/holdem/logo.html: the four toes of the paw tap one after the other
+    "holdem": {"fx": "shine", "layers": [{"box": b, "blob": True, "anim": "hop", "i": i} for i, b in enumerate([[220, 125, 288, 209], [274, 63, 342, 147], [342, 63, 410, 147], [396, 125, 464, 209]])]},
     "craps": {"fx": "shine", "layers": [{"box": [74, 82, 412, 352], "pred": "redwhite", "above": 232, "anim": "rattle", "behind": True}]},
     "kings-cup": {"fx": "glow", "layers": [{"box": [234, 58, 450, 176], "anim": "flicker"}]},
     "ride-the-bus": {"fx": "glow", "layers": [{"box": [136, 80, 548, 286], "anim": "drive"}]},
@@ -67,6 +69,10 @@ def build():
     os.makedirs(OUT, exist_ok=True)
     data = {}
     for gid, spec in SPEC.items():
+        if spec.get("parts"):  # drawn in pieces already
+            M = json.load(open(os.path.join(ROOT, spec["parts"])))
+            data[gid] = {"w": M["w"], "h": M["h"], "fx": spec["fx"], "css": spec["css"], "layers": [], "parts": [{"src": f"{gid}-{p['n']}.webp", "anim": f"bs-{p['n']}", "o": f"{pct(p['ox'] - p['x'], p['w'])}% {pct(p['oy'] - p['y'], p['h'])}%", "x": pct(p["x"], M["w"]), "y": pct(p["y"], M["h"]), "w": pct(p["w"], M["w"]), "h": pct(p["h"], M["h"])} for p in M["parts"]]}
+            continue
         im = np.array(Image.open(os.path.join(SRC, gid + ".webp")).convert("RGBA"))
         H, W = im.shape[:2]
         base = im.copy()
@@ -75,6 +81,8 @@ def build():
             x0, y0, x1, y1 = L["box"]
             crop = im[y0:y1, x0:x1].copy()
             sel = np.ones(crop.shape[:2], bool) if "pred" not in L else PRED[L["pred"]](crop)
+            if L.get("blob"):  # only the one shape in the middle of the box, not the edges of its neighbours
+                lab, _ = nd.label(im[..., 3] > 12); lab = lab[y0:y1, x0:x1]; mid = lab[len(lab) // 2, lab.shape[1] // 2]; sel = nd.binary_dilation(lab == mid, iterations=2) & ((lab == mid) | (lab == 0))
             if L.get("pred") in ("yellow", "pink", "amber"):  # neon: the white-hot core of the tube too
                 sel |= (crop[..., :3].min(-1) > 170)
             if L.get("pred") == "redwhite":  # take the dice's own dark shading with them
@@ -101,7 +109,8 @@ def build():
             crop[~sel] = 0
             if L.get("fill") == "red":  # paint the hole with the surrounding red
                 reds = im[y0:y1, x0:x1][PRED["red"](im[y0:y1, x0:x1]) & (im[y0:y1, x0:x1, 3] > 250)]
-                region[sel] = np.median(reds, 0).astype(np.uint8) if len(reds) else region[sel]
+                hole = nd.binary_dilation(sel, iterations=3)  # the soft edge pixels too, or an outline stays behind
+                region[hole] = np.median(reds, 0).astype(np.uint8) if len(reds) else region[hole]
             elif not L.get("behind"):
                 region[sel] = 0
             else:
@@ -142,8 +151,9 @@ def build():
             name = f"{gid}-bulbs.webp"
             save(m, name)
             out["chase"] = {"src": name, "x": pct(x0, W), "y": pct(y0, H), "w": pct(x1 - x0, W), "h": pct(y1 - y0, H)}
+        if spec.get("smoke"): out["smoke"] = spec["smoke"]
         save(base, f"{gid}-base.webp")
-        out["base"] = f"{gid}-base.webp"
+        out["base"] = spec.get("film") or f"{gid}-base.webp"
         data[gid] = out
     js = "// Generated by tools/logofx/build.py: still base + moving layers for each hub game logo.\nexport const LOGOFX = " + json.dumps(data, separators=(",", ":")) + ";\n"
     open(os.path.join(ROOT, "site/js/lib/logofx-data.js"), "w").write(js)

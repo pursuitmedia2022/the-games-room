@@ -3,27 +3,36 @@
 // secret Insider Tips, which only you can see.
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { SPACES, DISTRICTS, TIPS, money, deedSvg, tipSvg } from "../lib/capart.js";
+import { SPACES, DISTRICTS, TIPS, money, rents, BIG_RENT, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
+import { TYCOONS, TYCOON, tyBig, place, scenePic, namePic } from "../data/capcast.js";
+import { gem, tyEl } from "../lib/capstage.js";
 
-const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "money"; };
+const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "capglass"; };
+// the square itself, the same big tile as on the TV, with its jewel hanging over the corner
+function tile(i, label, small = false) {
+  const w = place(i); return h("div", { class: "cap-ptile" + (small ? " sm" : "") }, h("div", { class: "cap-ptilein" }, h("img", { class: "st-pic", src: scenePic(w.pic), alt: "" }), h("img", { class: "st-name", src: namePic(w.pic), alt: SPACES[i].name })), label ? gem(label, w.gem) : null);
+}
+const rentLine = (i) => { const s = SPACES[i]; return h("div", { class: "cap-prent" }, (s.kind === "st" ? [["Bare land", rents(s.price)[0]], ["1 floor", rents(s.price)[1]], [FLOOR_LABEL[4], rents(s.price)[4]]] : [["1 Big", BIG_RENT[1]], ["All 4", BIG_RENT[4]]]).map(([a, b]) => h("span", {}, a, h("b", {}, money(b))))); };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);
 const btn = (label, onclick, cls = "gold big") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
 const svg = (s, cls) => { const d = h("div", { class: cls }); d.innerHTML = s; return d; };
 
-function wallet(m) {
+function wallet(m, ctx) {
   const em = m.empire || [];
   return h("div", { class: "cap-pwallet" },
-    h("div", { class: "cap-pcash" }, h("small", {}, "CASH"), h("b", {}, money(m.cash || 0))),
+    // your black card, the same one that is on top of the pile on the TV
+    h("div", { class: "cap-pcard" }, h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), TYCOON[m.ty] ? tyEl(m.ty) : ctx.chip()), h("i", { class: "cap-emv" }),
+      h("div", { class: "cap-pcash", "aria-label": "Your cash" }, money(m.cash || 0)), h("b", { class: "cap-pname" }, ctx.name())),
     em.length ? h("div", { class: "cap-pemp" }, em.map((e) => { const s = SPACES[e.i]; return h("span", { class: "cap-pst" + (e.pl ? " pl" : ""), style: { "--c": s.kind === "st" ? DISTRICTS[s.d].c : "#e2c07f" } }, s.name, e.f ? h("i", {}, e.f === 4 ? " ▲" : " " + "▮".repeat(e.f)) : null, e.pl ? h("i", {}, " pledged") : null); }))
       : h("p", { class: "explain center" }, "No streets yet."),
     (m.tips || []).length ? h("div", { class: "cap-ptips" }, h("div", { class: "c3p-lbl" }, "YOUR INSIDER TIPS"), h("div", { class: "cap-ptiprow" }, m.tips.map((id) => h("div", { class: "cap-ptip", title: TIPS[id].body.join(" ") }, svg(tipSvg(id), "cap-ptipcard"))))) : null);
 }
 
-export function capIdle(m, screen) {
+export function capIdle(m, ctx) {
   felt();
-  screen(h("div", { class: "c3p cap-p" }, h("div", { class: "c3p-lbl center" }, "CAPITALISM"),
-    h("p", { class: "wait-text center" }, m.text || "Eyes on the TV."), wallet(m)));
+  ctx.screen(h("div", { class: "c3p cap-p" }, h("div", { class: "c3p-lbl center" }, "CAPITALISM"),
+    h("p", { class: "wait-text center" }, m.text || "Eyes on the TV."), wallet(m, ctx)));
 }
 
 export function cap(m, ctx) {
@@ -33,17 +42,38 @@ export function cap(m, ctx) {
   const manage = (m.buttons || []).find((b) => /cap-hidden/.test(b.style || ""));
   const buttons = (m.buttons || []).filter((b) => b !== manage).map((b) => { const x = btn(b.label, () => send(b.id), /\balt\b/.test(b.style || "") ? "line big" : "gold big"); if (b.disabled) x.disabled = true; return x; });
   let top = [];
-  if (m.step === "buy") { feel.tick(); top = [title(m.q), svg(deedSvg(m.i), "cap-pdeed")]; }
+  if (m.step === "buy") { feel.tick(); top = [tile(m.i, "For sale"), h("div", { class: "cap-pprice" }, money(SPACES[m.i].price)), rentLine(m.i)]; }
   else if (m.step === "bid") {
     feel.tick();
-    top = [title(SPACES[m.i].name, "small"), svg(deedSvg(m.i), "cap-pdeed sm"), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
+    top = [tile(m.i, "Bidding war", true), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
   } else if (m.step === "jail") top = [title("Under Audit"), note(m.tries > 1 ? `Try ${m.tries} of 3. Roll a double, lawyer up, or wait it out.` : "Roll a double to walk free, or pay a lawyer.")];
   else if (m.step === "manage") top = [title("Your empire"), note("Gentrify full districts, pledge streets for cash, or buy them back.")];
   else if (m.step === "trade") top = [title(m.q, "small"), note(m.sum)];
   else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free luxury floor appears. Don't ask.")];
   else top = [title(m.q || "Your turn")];
   const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" ? " list" : "") }, buttons);
-  const w = wallet(m);
+  const w = wallet(m, ctx);
   if (manage) { w.classList.add("can"); w.append(h("div", { class: "cap-ptap" }, "Tap here to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
   ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
+}
+
+/* who will you be? Swipe through the eight tycoons; one that somebody else has taken is dimmed with their name on it */
+export function capty(m, ctx) {
+  felt(); let taken = m.taken || {}, done = false, x0 = null, slide = 0;
+  const free = (id) => !taken[id], left = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id));
+  let cur = m.beaten && TYCOON[m.beaten] ? TYCOONS.indexOf(TYCOON[m.beaten]) : left[Math.floor(Math.random() * left.length)] || 0;
+  const cards = TYCOONS.map((x, i) => h("div", { class: "cap-tyc", style: { "--c": x.col }, onclick: () => go(i) }, h("img", { src: tyBig(x.id), alt: "", draggable: "false" }), h("b", {}, x.name), h("small", {}, x.line), h("em", {})));
+  const track = h("div", { class: "cap-tytrack" }, cards), dots = h("div", { class: "cap-tydots", "aria-hidden": "true" }, TYCOONS.map(() => h("i")));
+  const be = btn("", () => { const x = TYCOONS[cur]; if (done || !free(x.id)) return; done = true; feel.good(); off(); ctx.answer(m.id, x.id); });
+  const paint = () => { const x = TYCOONS[cur];
+    cards.forEach((c, i) => { const id = TYCOONS[i].id, d = i - cur; c.className = `cap-tyc${d ? "" : " on"}${free(id) ? "" : " gone"}`; c.style.transform = `translateX(${d * 106}%) scale(${d ? .86 : 1})`; c.lastChild.textContent = free(id) ? "" : `${taken[id]} got there first`; });
+    [...dots.children].forEach((d, i) => { d.className = i === cur ? "on" : ""; }); be.textContent = free(x.id) ? `I'm ${x.short}` : "Taken"; be.disabled = !free(x.id); };
+  const go = (i) => { i = Math.max(0, Math.min(TYCOONS.length - 1, i)); if (i === cur || done) return; cur = i; feel.tick(); paint(); };
+  const up = (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 30) go(cur + (d < 0 ? 1 : -1)); }, key = (e) => { if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); };
+  // somebody was quicker: a moment to see who, then on to the nearest one that's free
+  const nearest = () => { const n = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0]; if (!free(TYCOONS[cur].id) && n != null) go(n); };
+  const news = (e) => { taken = e.detail || taken; paint(); clearTimeout(slide); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600); };
+  const off = () => { removeEventListener("pointerup", up); removeEventListener("keydown", key); removeEventListener("bscaps", news); };
+  track.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); addEventListener("pointerup", up); addEventListener("keydown", key); addEventListener("bscaps", news);
+  paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), track, be, dots)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
 }

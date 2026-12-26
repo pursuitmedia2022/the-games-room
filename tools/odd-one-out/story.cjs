@@ -1,0 +1,8 @@
+// node story.cjs <pictures dir: barry, barrycap, chute> <outdir> [1..6|sheet ...]   the intro film's storyboard as pictures
+const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), [pics, out, ...only] = process.argv.slice(2), SITE = path.join(__dirname, "../../site");
+const type = (f) => ({ ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" })[path.extname(f)] || "application/octet-stream";
+(async () => { fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch();
+  const shoot = async (s) => { const sheet = s === "sheet", p = await b.newPage({ viewport: sheet ? { width: 2400, height: 1000 } : { width: 1600, height: 900 } }); p.on("pageerror", (e) => console.log(s, e.message)); p.on("console", (m) => /missing/.test(m.text()) && console.log(s, m.text()));
+    await p.route("http://x.local/**", (r) => { const u = new URL(r.request().url()).pathname, f = u === "/story.html" ? path.join(__dirname, u) : u.startsWith("/story/") ? path.join(pics, u.slice(7)) : u.startsWith("/shots/") ? path.join(out, u.slice(7)) : path.join(SITE, u); fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: type(f) }) : r.fulfill({ status: 404 }); });
+    await p.goto(`http://x.local/story.html?s=${s}`); await p.waitForSelector("body[data-ready]", { timeout: 20000 }); await p.screenshot({ path: `${out}/${s}.jpg`, quality: 90, fullPage: sheet }); await p.close(); };
+  const list = only.length ? only : ["1", "2", "3", "4", "5", "6", "sheet"]; await Promise.all(list.filter((s) => s !== "sheet").map(shoot)); if (list.includes("sheet")) await shoot("sheet"); await b.close(); })();

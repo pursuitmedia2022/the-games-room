@@ -1,25 +1,24 @@
-// The four hubs on the home table. Each is a court card; its games are dealt as cards inside it.
+// The four hubs on the home table. Kevin 2026-12-23: Party, Classic and Casino became Trivia, Board and Card Games; Card Games became Card & Casino 2026-12-26.
+// Their ids stay "party", "classic" and "casino" so links and open rooms keep working.
+// Each is a court card; its games are dealt as cards inside it.
 // Games not built yet are listed under `soon` and show as "Coming soon" cards.
 export const HUBS = [
-  { id: "party", players: "1–8", name: "Party Games", rank: "K", suit: "♥", logo: "/brand/hubs/party-games.svg", emblem: "party",
-    blurb: "Quick-fire trivia and game-show fun for friends and family.",
+  { id: "party", players: "1–8", name: "Trivia Games", rank: "K", suit: "♥", logo: "/brand/hubs/trivia-games.svg", emblem: "party",
+    blurb: "Quick-fire quizzes and game-show fun for friends and family.",
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
     // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
-    games: ["timeline", "one-take", "sound-check", "the-ladder", "doodle-duel", "odd-one-out", "inside-job", "phony", "lie-detector", "double-bill", "close-call", "spectrum"] },
-  { id: "classic", players: "1–8", name: "Classic Games", rank: "Q", suit: "♠", logo: "/brand/hubs/classic-games.svg", emblem: "classic",
-    blurb: "Chess, cards, dice and board games. Your phone is your private hand.",
-    games: ["capitalism", "final-reel", "chess", "checkers", "five-dice", "broadside", "motive", "wordsmith", "outrank"],
-    soon: [
-      { name: "Gin Rummy", kind: "Card game", blurb: "Build sets and runs, then knock. Your hand stays on your phone.", players: "2 players" },
-    ] },
-  { id: "casino", players: "1–8", name: "Casino Games", rank: "A", suit: "♦", logo: "/brand/hubs/casino-games.svg", emblem: "casino",
-    blurb: "Hold'em, blackjack, roulette and more. Played for chips, never real money.",
+    games: ["timeline", "one-take", "full-house", "take-your-pick", "sound-check", "last-million", "odd-one-out", "lie-detector", "double-bill", "close-call"] },
+  { id: "classic", players: "1–8", name: "Board Games", rank: "Q", suit: "♠", logo: "/brand/hubs/board-games.svg", emblem: "classic",
+    blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
+    // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
+    // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Sum of the Gods second (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
+    games: ["capitalism", "sum-of-the-gods", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
+  { id: "casino", players: "1–8", name: "Card & Casino", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
+    blurb: "Last Card, Doghouse Poker, blackjack and the casino tables. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
-    games: ["blackjack", "roulette", "slots"],
-    soon: [
-      { name: "Hold'em", kind: "Poker", blurb: "Texas Hold'em. Your two cards stay secret on your phone.", players: "2 to 8 players" },
-      { name: "Craps", kind: "Dice game", blurb: "Take turns on the dice while everyone bets along.", players: "1 to 8 players" },
-    ] },
+    // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
+    // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.
+    games: ["last-card", "holdem", "blackjack", "roulette", "craps"] },
   { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },

@@ -1,0 +1,105 @@
+/* Take Your Pick (games/take-your-pick.js, phone/takeyourpick.js): a festival stage at sunset. The stage is 1600 x 900 units, scaled by the game;
+   everything is centred on y = 439, the middle of the space between the header and the bottom rail (Kevin 2026-12-24). */
+@font-face { font-family: "Shrikhand"; font-weight: 400; src: url(/fonts/shrikhand.woff2) format("woff2"); font-display: swap; }
+body.ingame[data-felt^="lk-fest"], body.phone.on-felt[data-felt="lk-fest"] { --lk1: #c0468f; --lk2: #7a2f86; --lk3: #4b2a9a; }
+/* sunset while you play, dusk for the lobby and the final scores so the words stay easy to read */
+body.ingame[data-felt="lk-festday"][data-felt] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' preserveAspectRatio='none' viewBox='0 0 1600 900'%3E%3Ccircle cx='672' cy='646' r='117' fill='%23ffe9a6' opacity='.85'/%3E%3Cpath d='M0 700 Q320 610 672 682 T1280 673 T1600 655 V900 H0Z' fill='%239c3a78'/%3E%3Cpath d='M0 763 Q480 682 960 754 T1600 727 V900 H0Z' fill='%235e2468'/%3E%3Cpath d='M0 846 Q250 792 600 838 T1180 838 T1600 806 V900 H0Z' fill='%234a1a5c'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat fixed, linear-gradient(#4b2a9a, #c0468f 42%, #ff8a55 72%, #ffc56b) fixed; background-color: #c0468f; }
+body.ingame[data-felt="lk-fest"][data-felt] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' preserveAspectRatio='none' viewBox='0 0 1600 900'%3E%3Cpath d='M0 700 Q320 610 672 682 T1280 673 T1600 655 V900 H0Z' fill='%236a2a6c'/%3E%3Cpath d='M0 763 Q480 682 960 754 T1600 727 V900 H0Z' fill='%233f1a55'/%3E%3Cpath d='M0 846 Q250 792 600 838 T1180 838 T1600 806 V900 H0Z' fill='%232e1145'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat fixed, linear-gradient(#2c1a63, #6d2a78 45%, #a83f6f 78%, #c65a62) fixed; background-color: #6d2a78; }
+body.phone.on-felt[data-felt="lk-fest"][data-felt] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='844' preserveAspectRatio='none' viewBox='0 0 390 844'%3E%3Cpath d='M0 712 Q78 628 164 695 T312 687 T390 670 V844 H0Z' fill='%239c3a78'/%3E%3Cpath d='M0 771 Q117 695 234 763 T390 737 V844 H0Z' fill='%235e2468'/%3E%3C/svg%3E") 50% 100% / 100% 100% no-repeat fixed, linear-gradient(#4b2a9a, #c0468f 42%, #c9456f 72%, #e8705a) fixed; background-color: #c0468f; }
+
+body.ingame[data-felt="lk-festday"]:has(#tp) { overflow: hidden; } body.ingame[data-felt="lk-festday"]:has(#tp) :is(.nr-line, .ladder) { display: none; } /* the tower shows who's ahead */
+.tp-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: #fff; text-align: left; font: 400 20px/1.3 "Open Sans", sans-serif; }
+.tp-in { position: absolute; inset: 0; }
+
+/* the field runs 260 units past each side and 180 past the top and bottom, so other screen shapes still see festival */
+.tp-field { position: absolute; left: -260px; top: -180px; width: 2120px; height: 1260px; box-shadow: 0 0 0 1400px #7c2a6c; transition: box-shadow 1.6s; } .tp-field.on { box-shadow: 0 0 0 1400px #10143a; }
+.tp-field img { position: absolute; inset: 0; width: 100%; height: 100%; } :is(.tp-field, .tp-tower) .storm { opacity: 0; } :is(.tp-field, .tp-tower) :is(.day, .storm) { transition: opacity 1.6s; } :is(.tp-field, .tp-tower).on .storm { opacity: 1; } .tp-tower.on .day { opacity: 0; }
+.tp-rain { position: absolute; left: -260px; top: -180px; width: 2120px; height: 1260px; overflow: hidden; pointer-events: none; animation: tp-fade 1.4s; }
+.tp-rain i { position: absolute; left: 0; top: -400px; width: 2300px; height: 1700px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400' fill='none' stroke='%23d5e4ff' stroke-width='1.600' stroke-opacity='.4'%3E%3Cpath d='M40 20l-9 34M130 90l-9 34M225 30l-9 34M280 150l-9 34M75 170l-9 34M180 210l-9 34M30 290l-9 34M120 330l-9 34M250 300l-9 34'/%3E%3C/svg%3E"); animation: tp-rain .62s linear infinite; }
+.tp-rain i.far { opacity: .55; background-size: 210px 280px; animation: tp-rain2 .8s linear infinite; } @keyframes tp-rain { to { transform: translate(-100px, 400px); } } @keyframes tp-rain2 { to { transform: translate(-70px, 280px); } }
+.tp-bolts { position: absolute; inset: 0; } .tp-bolt { position: absolute; inset: 0; animation: tp-flash .9s both; } .tp-bolt::before { content: ""; position: absolute; left: -900px; top: -700px; width: 3400px; height: 2300px; background: #dfe8ff; opacity: .3; animation: tp-sheet .9s both; } .tp-bolt.thin::before { opacity: .12; }
+.tp-bolt svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .tp-bolt path { fill: none; stroke: #f2f6ff; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; } .tp-bolt .f { stroke-width: 4; } .tp-bolt.thin path { stroke-width: 5; } .tp-bolt.thin .f { stroke-width: 2.5; }
+@keyframes tp-flash { 0%, 26%, 60% { opacity: 1; } 18%, 40% { opacity: .25; } 100% { opacity: 0; } } @keyframes tp-sheet { 0%, 26% { opacity: .5; } 14%, 45%, 100% { opacity: 0; } }
+
+/* the tower: the picture is 1600 x 900 units cut down to its own edges, and it shrinks onto its feet while the board is up */
+.tp-tower { position: absolute; inset: 0; transform-origin: 1533px 776px; pointer-events: none; } .tp-tower > img { position: absolute; left: 840px; top: 90px; width: 700px; height: 700px; }
+.tp-shade { position: absolute; left: 866px; top: 744px; width: 640px; height: 60px; background: radial-gradient(closest-side, rgba(24,4,36,.6), transparent); }
+.tp-people { position: absolute; inset: 0; } .tp-man { position: absolute; width: 0; height: 0; } .tp-man.moving { z-index: 1; }
+.tp-body { position: absolute; left: -40px; bottom: -2px; width: 80px; height: 80px; } .tp-me { display: block; width: 100%; height: 100%; } .tp-me svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tp-name { position: absolute; left: 60px; bottom: 9px; width: 146px; transition: opacity .2s; } .tp-man.moving .tp-name { opacity: 0; }
+.tp-name b { display: block; font-weight: 400; font-family: Shrikhand, "Open Sans", sans-serif; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px 0 2px; margin-left: -2px; text-shadow: 0 2px 8px #2a0a4a; }
+.tp-man.top .tp-name b { color: #ffd23f; }
+.tp-say { display: flex; align-items: center; gap: 7px; min-height: 28px; font: 800 18px/1.2 "Open Sans", sans-serif; white-space: nowrap; text-shadow: 0 1px 5px #2a0a4a, 0 0 3px #2a0a4a; } .tp-say.good { color: #a5f5bd; } .tp-say.gold { color: #ffe08a; } .tp-say.bad { color: #ffd0d0; }
+.tp-let { flex: none; width: 28px; height: 28px; } .tp-let svg { display: block; width: 100%; height: 100%; }
+.tp-slot { position: absolute; width: 210px; text-align: center; font: 700 17px/1.2 "Open Sans", sans-serif; color: rgba(255,255,255,.86); text-shadow: 0 1px 5px #2a0a4a, 0 0 3px #2a0a4a; }
+.tp-man.zapped .tp-body { filter: drop-shadow(0 0 14px #cfe2ff) brightness(1.5); } .tp-man.win .tp-body { animation: tp-hop .7s ease-in-out infinite alternate; } @keyframes tp-hop { from { transform: none; } to { transform: translateY(-14px) rotate(6deg); } }
+
+/* the guitar picks */
+.tp-pk { all: unset; box-sizing: border-box; --w: 94px; position: relative; display: block; width: var(--w); height: var(--w); background: url(/brand/take-your-pick/pick.webp) center / contain no-repeat; color: var(--ink); text-align: center; -webkit-tap-highlight-color: transparent; }
+.tp-pk b { position: absolute; left: 0; right: 0; top: 20%; font: 400 calc(var(--w) * .34)/1.1 Anton, sans-serif; }
+button.tp-pk { cursor: pointer; } button.tp-pk:disabled { cursor: default; }
+
+/* the board */
+.tp-board { position: absolute; left: 0; top: 114px; width: 1310px; height: 650px; transform: translateX(-97px) scale(.76); } .tp-board[hidden] { display: none; }
+body.ingame main .tp-title { position: absolute; left: 60px; right: 60px; top: 0; height: 58px; margin: 0; text-align: center; font: 800 44px/54px "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(50,10,70,.6); }
+.tp-rig { position: relative; } .tp-rig :is(canvas, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* the picture has some room all round, so its shadows fade out instead of stopping */
+.tp-flags { position: absolute; left: 0.8px; top: 30.8px; } .tp-flags .tp-rig { width: 1318.4px; height: 678.9px; }
+.tp-kind { position: absolute; top: 174px; width: 210px; text-align: center; font: 800 21px/1.2 "Open Sans", sans-serif; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.4); } .tp-kind.long { font-size: 17px; line-height: 25px; }
+.tp-board .tp-pk { position: absolute; transition: transform .18s cubic-bezier(.3,1.7,.5,1), filter .18s; }
+.tp-board .tp-pk.hit, .tp-board .tp-pk:is(:hover, :focus-visible):not(:disabled):is(button) { transform: scale(1.16) rotate(-5deg); filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 5px #fff); z-index: 1; }
+.tp-stage.fresh .tp-flags { animation: tp-roll 1.3s cubic-bezier(.3,.8,.4,1) backwards; } @keyframes tp-roll { from { clip-path: inset(0 0 86% 0); } to { clip-path: inset(0 0 0 0); } }
+.tp-stage.fresh :is(.tp-kind, .tp-title) { animation: tp-fade .4s .7s backwards; } @keyframes tp-fade { from { opacity: 0; } }
+.tp-stage.fresh .tp-board .tp-pk { animation: tp-pop .4s cubic-bezier(.3,1.7,.5,1) backwards; } @keyframes tp-pop { from { transform: scale(0); } }
+
+/* the question, the choice in the storm and Sue's news, in one panel */
+.tp-ask { position: absolute; left: 84px; top: 112px; width: 680px; height: 654px; display: flex; align-items: center; pointer-events: none; }
+.tp-panel { box-sizing: border-box; width: 100%; padding: 32px 42px 40px; border-radius: 18px; background: linear-gradient(140deg, #6a1a9a, #b0287a 60%, #ff7a4a); box-shadow: 0 18px 40px rgba(30,6,60,.45); animation: tp-in .38s cubic-bezier(.2,.8,.3,1); } .stormy .tp-panel, .tp-panel.news { background: linear-gradient(160deg, #1f1a5c, #4a1a7a 70%, #7a2470); }
+@keyframes tp-in { from { opacity: 0; transform: translateX(-50px); } } .tp-panel.ask { animation-name: tp-fade; }
+.tp-head { display: flex; align-items: center; gap: 20px; } .tp-head .tp-pk { --w: 92px; flex: none; margin: -6px 0 -6px -10px; transform: rotate(-6deg); }
+.tp-k { font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffe6cf; overflow: hidden; text-overflow: ellipsis; }
+.tp-rest { min-height: 300px; display: flex; flex-direction: column; justify-content: center; }
+body.ingame main .tp-rest .question { font: 800 40px/1.18 "Open Sans", sans-serif; letter-spacing: 0; margin: 14px 0 26px; max-width: none; max-height: 192px; text-align: left; color: #fff; text-wrap: balance; }
+.tp-big { font: 400 50px/1.08 Shrikhand, "Open Sans", sans-serif; color: #ffd23f; text-wrap: balance; }
+.tp-panel.news { display: flex; align-items: center; gap: 30px; } .tp-panel.news p { margin: 14px 0 0; font: 700 23px/1.4 "Open Sans", sans-serif; text-wrap: pretty; } .tp-sue { flex: none; width: 170px; margin-left: -12px; }
+.tp-gos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; } .tp-go { all: unset; box-sizing: border-box; pointer-events: auto; padding: 22px 16px 24px; border-radius: 16px; text-align: center; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 2px #ff9ad8; }
+.tp-go.up { background: linear-gradient(100deg, #ffd23f, #ff9a4a); color: #3a1050; box-shadow: none; } .tp-go b { display: block; font: 800 28px/1.2 "Open Sans", sans-serif; } .tp-go small { display: block; margin-top: 6px; font: 700 18px/1.3 "Open Sans", sans-serif; } button.tp-go { cursor: pointer; } button.tp-go:is(:hover, :focus-visible) { outline: 4px solid #fff; outline-offset: 3px; }
+.tp-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tp-ans { all: unset; pointer-events: auto; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 13px; height: 70px; padding: 0 20px 0 8px; border-radius: 40px; background: rgba(66,12,72,.55); border: 2px solid rgba(255,230,207,.75); color: #fff; transition: opacity .25s, background .2s; }
+button.tp-ans { cursor: pointer; } button.tp-ans:disabled { cursor: default; }
+.tp-ans .key { all: unset; flex: none; display: block; width: 52px; height: 52px; } .tp-ans .key svg { display: block; width: 100%; height: 100%; }
+.tp-ans .label { flex: 1; min-width: 0; max-height: 56px; font-weight: 700; line-height: 1.1; overflow-wrap: break-word; }
+.tp-ans:is(:hover, :focus-visible):not(:disabled):is(button) { background: #fff3da; color: #4a1a5c; border-color: #fff; }
+.tp-ans.off { background: rgba(66,12,72,.32); border-color: rgba(255,230,207,.4); } .tp-ans.off > :is(.key, .label) { opacity: .5; } .tp-ans.wrong { background: #b3161d; border-color: #fff; } .tp-ans.wrong > :is(.key, .label) { opacity: 1; } .tp-ans.correct { background: #1c9a55; border-color: #fff; color: #fff; }
+
+/* ---------- the phone ---------- */
+body.phone[data-felt="lk-fest"] #pad { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
+body.phone[data-felt="lk-fest"] .pk-rapid { gap: 22px; } body.phone[data-felt="lk-fest"] #pad .pk-rapid .pk-q { text-align: center; font-size: 1.3rem; margin: 0; }
+body.phone[data-felt="lk-fest"] .pk-meta { background: none; border: 0; padding: 0; color: #ffe6cf; font-weight: 700; letter-spacing: .04em; }
+body.phone[data-felt="lk-fest"] .pk-tiles { margin-top: 0; grid-template-columns: 1fr; gap: 13px; }
+body.phone[data-felt="lk-fest"] .pk-tile { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 14px; min-height: 62px; padding: 7px 18px 7px 9px; border: 0; border-radius: 34px; background: rgba(66,12,72,.55); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,230,207,.75); }
+body.phone[data-felt="lk-fest"] .pk-tile .k { flex: none; width: 44px; height: 44px; background: none; } body.phone[data-felt="lk-fest"] .pk-tile.hit { background: #fff3da; color: #4a1a5c; animation: none; }
+.pk-sub { margin: 0; text-align: center; font-weight: 700; color: #ffe08a; }
+.tp-phone { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 1.9vh, 16px); color: #fff; } .tp-phone.mid { align-items: center; text-align: center; gap: 14px; }
+.tp-top small { display: block; font-size: .85rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #ffe6cf; margin-bottom: 4px; } .tp-top b { font-size: 1.42rem; line-height: 1.2; font-weight: 800; }
+.tp-rows { display: grid; gap: clamp(6px, 1.1vh, 10px); } .tp-row { padding: 9px 10px 5px; border-radius: 7px; background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(255,255,255,.14) 18%, rgba(0,0,0,.14) 40%, rgba(255,255,255,.16) 63%, rgba(0,0,0,.2)), var(--ink); box-shadow: 0 8px 12px rgba(50,8,50,.4); }
+.tp-row small { display: block; font-size: .75rem; line-height: 1; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 3px 4px; }
+.tp-picks { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; } .tp-picks .tp-pk { --w: min(16.4vw, 7vh, 72px); transition: transform .15s; } .tp-gone { height: min(16.4vw, 7vh, 72px); }
+.tp-picks .tp-pk:active, .tp-picks .tp-pk.hit { transform: scale(1.16) rotate(-5deg); filter: drop-shadow(0 0 7px #fff); } .tp-rows.locked .tp-pk:not(.hit) { opacity: .45; }
+.tp-note { margin: 0; text-align: center; font-size: 1rem; font-weight: 600; line-height: 1.35; color: #ffe6df; text-wrap: balance; } .tp-line { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.35; text-wrap: balance; } .tp-line.big { font-size: 1.6rem; font-weight: 800; }
+.tp-star { width: 150px; height: 150px; animation: tp-nod 1.1s ease-in-out infinite alternate; } .tp-star svg { width: 100%; height: 100%; overflow: visible; } @keyframes tp-nod { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.tp-pts { font: 400 5.4rem/1.1 Anton, sans-serif; color: #ffe08a; animation: tp-pop .4s cubic-bezier(.3,1.7,.5,1); } .tp-pts.no { font-size: 3.2rem; color: #fff; text-transform: uppercase; }
+
+/* the storm, and Climb or Hold on */
+body.phone.tp-wet[data-felt="lk-fest"][data-felt], body.phone[data-felt="lk-fest"]:has(.tp-climb)[data-felt] { background: linear-gradient(#141a44, #2c2560 60%, #35206a) fixed; }
+body.phone #pad:has(.tp-climb) { padding: 0 !important; } .tp-climb { position: relative; flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; color: #fff; overflow: hidden; }
+.tp-view { position: absolute; left: 50%; bottom: 8%; height: 100%; min-width: 100%; aspect-ratio: 390 / 844; transform: translateX(-50%); background: linear-gradient(rgba(16,18,62,.95) 14%, rgba(16,18,62,.8) 26%, transparent 40%, transparent 60%, rgba(47,32,99,1) 80%), url(/brand/take-your-pick/tower-phone.webp) center / 100% 100%; }
+.tp-onit { position: absolute; left: 32.3%; top: 60.1%; width: 25%; aspect-ratio: 1; transform: translate(-50%, -98%); transition: transform .4s cubic-bezier(.3,1.4,.5,1); } .tp-onit svg { width: 100%; height: 100%; overflow: visible; } .tp-climb.up .tp-onit { transform: translate(-50%, -190%); } .tp-climb.hold .tp-onit { transform: translate(-50%, -98%) scale(1.06, .92); }
+.tp-say2 { position: relative; padding: 20px 28px 0; } .tp-say2 b { font: 400 2.1rem/1.15 Shrikhand, "Open Sans", sans-serif; } .tp-say2 p { margin: 6px 0 0; font-weight: 700; line-height: 1.35; }
+.tp-choices { position: relative; display: grid; gap: 12px; padding: 0 28px calc(24px + env(safe-area-inset-bottom)); } .tp-choice { width: 100%; min-height: 60px; border: 0; border-radius: 30px; font: 800 1.25rem/1.2 "Open Sans", sans-serif; background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 2px #ff9ad8; }
+.tp-choice.up { background: linear-gradient(90deg, #ffd23f, #ff9a4a); color: #3a1050; box-shadow: none; } .tp-choice.hit { outline: 3px solid #fff; outline-offset: 2px; } .tp-small { margin: 6px 0 0; text-align: center; font-size: .95rem; font-weight: 600; }
+
+/* The sky runs behind both bars (Kevin 2026-12-24): a short, light fade under the header and a see-through footer, instead of dark green felt. */
+body.ingame[data-felt^="lk-fest"] .nr-top { height: calc(var(--nr-top) * 1.2); background: linear-gradient(rgba(28,10,58,.62), rgba(28,10,58,.4) 50%, rgba(28,10,58,0)); }
+body.ingame[data-felt^="lk-fest"] .nr-bot { background: rgba(28,8,46,.28); }
+body.nr-under.ingame[data-felt^="lk-fest"] .grail .pill small { color: rgba(255,230,207,.85); }

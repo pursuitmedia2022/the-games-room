@@ -1,0 +1,6 @@
+// THREE=/path/to/node_modules/three node glb.cjs <outdir> [ids]   writes <id>.glb (mouth shut) and <id>-t.glb (talking)
+const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), T = process.env.THREE, [out, only] = process.argv.slice(2);
+(async () => { fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch(), p = await b.newPage(); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "error" && console.log(m.text().slice(0, 300)));
+  await p.route("http://x.local/**", (r) => { const u = new URL(r.request().url()).pathname, f = u.startsWith("/three/") ? path.join(T, u.slice(7)) : path.join(__dirname, u); fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith("html") ? "text/html" : "text/javascript" }) : r.fulfill({ status: 404 }); });
+  await p.goto("http://x.local/glb.html"); await p.waitForFunction("window.ready", null, { timeout: 30000 }); const ids = only ? only.split(",") : await p.evaluate("ids");
+  for (const id of ids) for (const [s, q] of [["", { talk: 0 }], ["-t", { talk: .62, brow: .6 }]]) { const d = await p.evaluate(([i, q]) => window.glb(i, q), [id, q]); fs.writeFileSync(`${out}/${id}${s}.glb`, Buffer.from(d, "base64")); } console.log("ok", ids.join(" ")); await b.close(); })();

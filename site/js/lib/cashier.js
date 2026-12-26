@@ -29,7 +29,7 @@ function stack(n, colours, d0, W = 76) {
 const el = (cls, html, style) => { const e = h("div", { class: cls, style }); e.innerHTML = html; return e; };
 
 /** The winner's pile: a back row and a front row of stacks plus two loose chips. */
-function pile(p, d0 = 1.6) {
+export function pile(p, d0 = 1.6) {
   const pc = colourOf(p), black = "#1c1c1f", gold = "#b8893e";
   const rows = [[-104, 16, 8, [pc]], [-20, 18, 11, [pc, pc, black]], [66, 16, 9, [black]], [136, 14, 6, [pc, gold]],
     [-140, 0, 6, [pc]], [-62, -2, 10, [pc, pc, pc, black]], [24, -3, 12, [pc]], [108, 0, 8, [gold, pc]]];
@@ -40,16 +40,16 @@ function pile(p, d0 = 1.6) {
 }
 
 const ORD = (i) => ["1st", "2nd", "3rd"][i] || `${i + 1}th`;
-const ARCH = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path d="M6 400 V120 Q6 6 150 6 Q294 6 294 120 V400" fill="none" stroke="#d4b07a" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M18 400 V124 Q18 18 150 18 Q282 18 282 124 V400" fill="none" stroke="#d4b07a" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
+export const ARCH = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path d="M6 400 V120 Q6 6 150 6 Q294 6 294 120 V400" fill="none" stroke="#d4b07a" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M18 400 V124 Q18 18 150 18 Q282 18 282 124 V400" fill="none" stroke="#d4b07a" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
 // Bars drawn in the arch's own 300x400 box and clipped to its inner curve, so they never poke above it (Kevin 2026-12-08).
-const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="cs-bars-clip"><path d="M22 400 V126 Q22 22 150 22 Q278 22 278 126 V400 Z"/></clipPath></defs><g clip-path="url(#cs-bars-clip)">${Array.from({ length: 11 }, (_, i) => `<line x1="${30 + i * 24}" x2="${30 + i * 24}" y1="0" y2="264" stroke="#d4b07a" stroke-opacity=".45" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
+export const BARS = `<svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="cs-bars-clip"><path d="M22 400 V126 Q22 22 150 22 Q278 22 278 126 V400 Z"/></clipPath></defs><g clip-path="url(#cs-bars-clip)">${Array.from({ length: 11 }, (_, i) => `<line x1="${30 + i * 24}" x2="${30 + i * 24}" y1="0" y2="264" stroke="#d4b07a" stroke-opacity=".45" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
 
 /**
  * Builds the page. ranked = players best first. score(p) gives the number shown under each window.
  * foot = elements for the bottom row (high score note, name form, buttons). side = optional element shown to the right
  * of the windows (the high score board in a solo game).
  */
-export function cashierPage(ranked, { foot = [], side = null, label = null, value = (p) => String(p.score) } = {}) {
+export function cashierPage(ranked, { foot = [], side = null, label = null, value = (p) => (typeof p.score === "number" ? p.score.toLocaleString() : String(p.score)) } = {}) {
   const n = ranked.length;
   // winner in the middle-left, then 3rd, 4th… to the right, 2nd on the left
   const order = n > 1 ? [ranked[1], ranked[0], ...ranked.slice(2)] : [ranked[0]];
@@ -77,7 +77,7 @@ function fit(root) {
     const side = root.querySelector(".cs-side") && window.innerWidth > 760 ? 0.36 : 0;
     const wAvail = window.innerWidth * (0.9 - side);
     const want = 270 * (n - 1) + 340 + 70 * (n - 1);
-    const k = Math.max(0.42, Math.min(1, wAvail / want, (window.innerHeight * 0.34) / 420));
+    const k = Math.max(0.3, Math.min(1, wAvail / want, (window.innerHeight * 0.34) / 420));
     root.style.setProperty("--k", k.toFixed(3));
   };
   set();

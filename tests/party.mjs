@@ -6,8 +6,8 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
 const ONLY = process.argv[4] ? process.argv[4].split(",") : null;
-const GAMES = ONLY || ["one-take", "lie-detector", // Final Reel: tests/reel-party below
-  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+const GAMES = ONLY?.filter((g) => g !== "final-reel") || [ // Final Reel: tests/reel-party below; One Take: tests/liveateight.mjs; Lie Detector: tests/truthmachine.mjs; Odd One Out: tests/overboard.mjs
+];
 const NAMES = ["Ann", "Bea", "Cal"];
 const SPEED = 5;
 
@@ -52,7 +52,7 @@ for (const name of NAMES) {
   await ph.goto(`${base}/play?code=${code}`);
   await ph.locator(".name-input").fill(name);
   await ph.getByRole("button", { name: "Join" }).click();
-  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  await ph.locator(".rm-view, .wait-text:has-text(\"You're in\")").first().waitFor({ timeout: 10_000 });
   phones.push(ph);
 }
 await tv.locator(".who.in").nth(NAMES.length - 1).waitFor({ state: "attached", timeout: 10_000 });
@@ -63,7 +63,7 @@ if (shots) {
 }
 
 // Every kind of answer control a phone can show (plain buttons and the per-game controls in js/phone/).
-const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-mat, .pk-key, .pk-mini, .pk-stub, .pk-tray .pk-ev, .pk-climb, .pk-dice, .pk-way";
+const PADS = ".pad-btn, .pk-buzz, .pk-tile:not(.hit), .pk-item, .dk-btn, .pk-key, .pk-mini, .pk-stub, .pk-tray .pk-ev, .pk-climb, .rp-roll:not(:disabled), .rp-way:not(:disabled), .rp-answers:not(.locked) .rp-ans, .rp-next:not(:disabled)";
 async function phoneTurn(ph) {
   // Tap whatever the phone offers: order items first, then lock / answer buttons.
   const events = ph.locator(".event:not(.placed)");
@@ -112,6 +112,7 @@ if (!ONLY || ONLY.includes("final-reel")) {
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
+  await tv.locator(".film-skip").click({ timeout: 8000 });
   await tv.waitForSelector(".fr-board");
   const seen = new Set();
   const end = Date.now() + 60_000;

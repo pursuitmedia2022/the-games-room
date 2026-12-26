@@ -9,83 +9,188 @@
 .dd-mopt[aria-pressed="true"] { border-color: #e2c07f; background: rgba(226,192,127,.16); box-shadow: 0 0 0 1px #e2c07f inset; }
 .dd-mopt:focus-visible { outline: 3px solid #e2c07f; outline-offset: 2px; }
 
-/* the paper */
-.dd-paper { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 0 2px rgba(226,192,127,.55); }
+/* ---- Sketch pad look (Kevin 2026-12-13: "V2", sketch pad + sticky notes, Kalam handwriting, crayons on the felt) ---- */
+.dd-pad { position: relative; background: #fdfbf4; background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1.2px); background-size: 5px 5px;
+  border-radius: 4px; padding: 26px 3.2% 3.2%; transform: rotate(-1.2deg); box-shadow: 0 2px 0 #e9e4d6, 0 4px 0 #ddd6c4, 10px 14px 0 -2px #9c7a52, 0 26px 44px rgba(0,0,0,.6); }
+.dd-spiral { position: absolute; left: 10px; right: 10px; top: -20px; width: calc(100% - 20px); height: 40px; pointer-events: none; }
+.dd-padtop { display: flex; align-items: center; gap: 12px; min-height: clamp(50px, 6vh, 74px); }
+.dd-padnote { flex: 1; font: 700 clamp(18px, 1.6vw, 30px)/1.1 Kalam, "Open Sans", sans-serif; color: #888; }
+.dd-padnote b { color: #e23b3b; font-weight: 700; }
+.dd-ring { width: clamp(56px, 5.4vw, 96px); height: auto; flex: none; }
+.dd-ring text { font: 700 32px Kalam, sans-serif; fill: #2b2b30; }
+.dd-ring.low .arc { animation: dd-blink .8s steps(2) infinite; }
+.dd-paper { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
 .dd-canvas, .dd-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .dd-svg { pointer-events: none; }
+.dd-strip { align-self: center; margin: 0 auto 6px; padding: 10px 40px 8px; background: #fdfbf4; color: #2b2b30; white-space: pre; transform: rotate(1.2deg);
+  font: 700 clamp(22px, 2.2vw, 42px)/1.1 Kalam, "Open Sans", sans-serif; letter-spacing: .08em; box-shadow: 0 6px 10px rgba(0,0,0,.4); position: relative; z-index: 1;
+  clip-path: polygon(0 8%,4% 0,9% 10%,15% 2%,22% 9%,30% 0,38% 8%,46% 1%,55% 9%,63% 0,72% 8%,80% 1%,88% 9%,95% 0,100% 7%,100% 92%,95% 100%,88% 91%,80% 99%,72% 92%,63% 100%,55% 91%,46% 99%,38% 92%,30% 100%,22% 91%,15% 98%,9% 90%,4% 100%,0 92%); }
+.dd-strip.open { color: #1f7a37; animation: dd-pop .5s cubic-bezier(.3,1.6,.5,1); }
 
-/* players draw */
-.dd-stage { display: flex; flex-direction: column; gap: 14px; max-width: 1400px; margin: 0 auto; }
-.dd-head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.dd-artist { display: flex; align-items: center; gap: 12px; color: #f3ead6; font-weight: 700; font-size: clamp(16px, 1.3vw, 24px); }
-.dd-mask { flex: 1; text-align: center; font: 800 clamp(26px, 2.6vw, 50px)/1 "Open Sans", sans-serif; letter-spacing: .12em; color: #fff; white-space: pre; }
-.dd-mask.open { color: #e2c07f; font-family: "DD Marker", "Open Sans", sans-serif; letter-spacing: .04em; animation: dd-pop .5s cubic-bezier(.3,1.6,.5,1); }
-.dd-lvl { font: var(--rail-font, 700 16px "Open Sans"); letter-spacing: .32em; text-transform: uppercase; color: #e2c07f; }
-.dd-board { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 340px); gap: 22px; align-items: start; }
-.dd-board .dd-paper { width: 100%; max-height: 57vh; max-width: calc(57vh * 4 / 3); justify-self: center; }
-.dd-side .lbl { font: var(--rail-font, 700 16px "Open Sans"); letter-spacing: .32em; color: #e2c07f; margin-bottom: 10px; }
-.dd-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow: hidden; }
-.dd-g { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(14,14,16,.5); border: 1.5px solid rgba(226,192,127,.25); color: #f3ead6; animation: dd-in .35s ease-out; font-size: clamp(14px, 1.05vw, 20px); }
-.dd-g .pchip { width: 1.9em; height: 1.9em; flex: none; }
-.dd-g b { font-weight: 800; }
-.dd-g span { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dd-g.good { border-color: #39c06b; background: rgba(28,110,58,.55); }
-.dd-g.good span { opacity: 1; font-weight: 800; color: #b8f5cb; }
-.dd-g.close span { color: #f0c419; font-weight: 700; opacity: 1; }
-.dd-reveal { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; animation: dd-in .4s ease-out; }
-.dd-reveal .verdict-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.dd-was { text-align: left; }
-.dd-was small { display: block; font: var(--rail-font, 700 16px "Open Sans"); letter-spacing: .32em; color: #e2c07f; }
-.dd-was b { font: 400 clamp(34px, 3.4vw, 64px)/1.1 "DD Marker", "Open Sans", sans-serif; color: #fff; }
+/* players draw: pad on the left, sticky notes on the right */
+.dd-stage { max-width: 1500px; margin: 0 auto; }
+.dd-desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 420px); gap: clamp(20px, 2.4vw, 44px); align-items: start; }
+.dd-left { position: relative; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.dd-left .dd-pad { width: 100%; max-width: calc((100vh - 400px) * 4 / 3 + 60px); align-self: center; }
+.dd-side { padding-top: 4px; }
+.dd-notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.4vw, 24px); }
+.dd-note { position: relative; aspect-ratio: 5 / 4; padding: 10% 9% 8%; color: #2b2b30; transform: rotate(var(--r, 0deg)); animation: dd-stick .35s cubic-bezier(.3,1.5,.5,1);
+  background: #fff27a; background: linear-gradient(180deg, rgba(0,0,0,.06) 0 18%, transparent 18%), color-mix(in srgb, var(--c) 42%, #fffdf2);
+  box-shadow: 0 10px 14px -6px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.2); overflow: hidden; }
+.dd-nwho { display: flex; align-items: center; gap: 8px; font: 700 clamp(14px, 1.1vw, 21px)/1 Kalam, sans-serif; color: #555; }
+.dd-nwho .pchip { width: 1.6em; height: 1.6em; flex: none; }
+.dd-ntxt { margin-top: 8%; font: 700 clamp(20px, 1.9vw, 36px)/1.05 Kalam, sans-serif; overflow-wrap: anywhere; }
+.dd-ntxt span { position: relative; }
+.dd-note.no .dd-ntxt span::after { content: ""; position: absolute; left: -4px; right: -4px; top: 52%; height: 3px; border-radius: 3px; background: #333; transform: rotate(-3deg); }
+.dd-note.close .dd-ntxt { color: #c2410c; }
+.dd-nsub { font: 700 clamp(13px, 1vw, 19px) Kalam, sans-serif; color: #c2410c; }
+.dd-note.good .dd-ntxt { color: #1f7a37; }
+.dd-note.artist .dd-nsub { color: #555; }
+.dd-ntick { position: absolute; right: 9%; bottom: 6%; font: 700 clamp(30px, 3vw, 56px)/1 Kalam, sans-serif; color: #1f7a37; }
+.dd-reveal { animation: dd-in .4s ease-out; }
+.dd-was { font: 700 clamp(22px, 2vw, 38px) Kalam, sans-serif; color: #f3ead6; margin-bottom: 14px; }
+.dd-reveal .dd-notes .dd-ntxt { font-size: clamp(26px, 2.6vw, 48px); }
+
+/* crayons lying on the felt */
+.dd-deco { position: absolute; pointer-events: none; z-index: 0; }
+.dd-deco svg { position: absolute; width: clamp(110px, 9vw, 180px); height: auto; filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+/* players draw: lying on the felt beside the torn word strip, top right of the pad */
+.dd-left > .dd-deco { right: 0; top: 0; width: clamp(150px, 13vw, 240px); height: 70px; }
+.dd-left > .dd-deco .c1 { right: 0; top: 4px; transform: rotate(-7deg); }
+.dd-left > .dd-deco .c2 { right: 8%; top: 30px; transform: rotate(3deg); }
+.dd-left > .dd-deco .c3 { display: none; }
+/* the House draws: under the answers */
+.dd-house > .dd-deco { right: 0; bottom: 0; width: clamp(220px, 20vw, 360px); height: 90px; }
+.dd-house > .dd-deco .c1 { right: 30%; bottom: 30px; transform: rotate(-8deg); }
+.dd-house > .dd-deco .c2 { right: 2%; bottom: 10px; transform: rotate(4deg); }
+.dd-house > .dd-deco .c3 { right: 48%; bottom: 0; transform: rotate(-16deg); }
+.dd-left > :not(.dd-deco), .dd-desk > .dd-side, .dd-house > :not(.dd-deco) { position: relative; z-index: 1; }
+
 .dd-pick { text-align: center; padding-top: 10vh; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.dd-artist { display: flex; align-items: center; gap: 12px; color: #f3ead6; font-weight: 700; }
 .dd-pick .dd-artist { font-size: clamp(22px, 2vw, 36px); }
 .dd-sub { color: rgba(243,234,214,.75); font-size: clamp(16px, 1.3vw, 24px); }
 .dd-pick .timer { width: min(520px, 60vw); }
 
-/* the House draws */
-.dd-house { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 30px; align-items: center; }
-.dd-hpaper { position: relative; }
-.dd-hpaper .dd-paper { width: 100%; max-height: 64vh; max-width: calc(64vh * 4 / 3); margin: 0 auto; }
-.dd-pen { display: none; }
+/* the House draws: the pad, the answers as sticky notes */
+.dd-house { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding-top: 24px; }
+.dd-hpaper .dd-pad { width: 100%; max-width: calc((100vh - 360px) * 4 / 3 + 60px); margin: 0 auto; }
+.dd-house .question { font: 700 clamp(24px, 2.2vw, 42px)/1.15 Kalam, "Open Sans", sans-serif; }
+.dd-house .answers { gap: clamp(14px, 1.6vw, 26px); }
+.dd-house .answers .answer { border: 0; border-radius: 2px; color: #2b2b30; min-height: clamp(70px, 9vh, 110px); font: 700 clamp(20px, 1.8vw, 34px) Kalam, sans-serif;
+  background: linear-gradient(180deg, rgba(0,0,0,.06) 0 16%, transparent 16%), #fff27a; box-shadow: 0 10px 14px -6px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.2); transition: transform .15s; }
+.dd-house .answers .answer:nth-child(1) { transform: rotate(-1.5deg); }
+.dd-house .answers .answer:nth-child(2) { background-color: #ffb3c7; transform: rotate(1.2deg); }
+.dd-house .answers .answer:nth-child(3) { background-color: #a8dcff; transform: rotate(1deg); }
+.dd-house .answers .answer:nth-child(4) { background-color: #b8f0a0; transform: rotate(-1deg); }
+.dd-house .answers .answer:hover:not([disabled]), .dd-house .answers .answer:focus-visible { transform: scale(1.04) rotate(0); outline: 3px solid #e2c07f; }
+.dd-house .answers .answer.correct { box-shadow: 0 0 0 4px #39c06b, 0 10px 14px -6px rgba(0,0,0,.6); color: #1f7a37; }
+.dd-house .answers .answer.wrong { box-shadow: 0 0 0 4px #e23b3b, 0 10px 14px -6px rgba(0,0,0,.6); opacity: .85; }
+
+/* Scribbles, bottom right, handwriting */
+.cc-host.dd-say { left: auto; right: 2.5vw; bottom: 6vh; justify-items: end; }
+.cc-host.dd-say .ijc-box { max-width: min(520px, 30vw); gap: 16px; }
+.cc-host.dd-say .ijc-box .ijc-char { width: 104px; height: 119px; margin-bottom: 28px; }
+.cc-host.dd-say .ijc-line { font: 700 clamp(20px, 1.6vw, 30px)/1.15 Kalam, "Open Sans", sans-serif; }
+body.has-ladder .cc-host.dd-say { right: calc(clamp(340px, 28vw, 480px) + 1vw); }
+/* Kevin 2026-12-25: the bottom row (Round / Score on the felt rail) overlapped the pad and crayons, and it all felt crowded.
+   On wide screens the game gets a box from the bottom of the header to just above the rail row (91.7vh is where the
+   rail's Round / Score line starts), the content is centred in it and sized to about 70% of its height. */
+@media (min-width: 901px) {
+  body.has-rail:has(.dd-stage, .dd-house, .dd-pick) main { padding-top: 0; padding-bottom: 0; }
+  body.has-rail:has(.dd-stage, .dd-house, .dd-pick) main .game-head { display: none; }
+  body.has-rail .dd-stage, body.has-rail .dd-house, body.has-rail .dd-pick { --dd-box: calc(91.7vh - max(64px, 7.78vh) - 2vh); --dd-fill: calc(var(--dd-box) * .7);
+    height: var(--dd-box); box-sizing: border-box; }
+  body.has-rail .dd-stage { display: grid; align-content: center; }
+  body.has-rail .dd-house { align-content: center; padding-top: 0; }
+  body.has-rail .dd-pick { justify-content: center; padding-top: 0; }
+  /* paper height = what is left of the content height after the word strip (~60px), the gaps, the pad's top line and padding */
+  body.has-rail .dd-left .dd-pad { max-width: calc((var(--dd-fill) - 190px) * 1.42); }
+  body.has-rail .dd-hpaper .dd-pad { max-width: calc((var(--dd-fill) - 110px) * 1.42); }
+  body.has-rail .dd-strip { font-size: clamp(20px, 1.9vw, 36px); padding: 8px 34px 6px; }
+  /* Scribbles sits low in the sticky-note column (notes are kept to two rows), above the rail row */
+  body.has-rail .cc-host.dd-say { bottom: calc(8.3vh + 3vh); }
+}
 @media (max-width: 900px) {
-  .dd-board, .dd-house { grid-template-columns: 1fr; }
-  .dd-feed { max-height: 30vh; }
+  .dd-desk, .dd-house { grid-template-columns: 1fr; }
+  .dd-notes { grid-template-columns: 1fr 1fr 1fr; }
+  .cc-host.dd-say { left: 0; right: 0; bottom: 60px; justify-items: center; }
+  .cc-host.dd-say .ijc-box { max-width: 92vw; }
 }
 
 @keyframes dd-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes dd-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dd-stick { from { transform: translateY(-30px) rotate(calc(var(--r, 0deg) * 4)) scale(1.15); opacity: 0; } }
+@keyframes dd-blink { to { opacity: .35; } }
 
-/* ---------------- phones ---------------- */
+/* ---------------- phones (Kevin 2026-12-13: V2 pad + sticky notes, V1's crayon box) ---------------- */
 .dd-p { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; }
 .dd-plbl { text-align: center; font: 700 13px/1 "Open Sans", sans-serif; letter-spacing: .3em; color: #e2c07f; }
-.dd-ptitle { text-align: center; margin: 0; }
-.dd-words { display: flex; flex-direction: column; gap: 12px; }
-.dd-word { padding: 18px; border-radius: 16px; border: 2px solid rgba(226,192,127,.5); background: rgba(0,0,0,.3); color: #fff; font: inherit; cursor: pointer; }
-.dd-word b { display: block; font-size: 26px; font-weight: 800; }
-.dd-word small { display: block; margin-top: 4px; color: #e2c07f; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
-.dd-word.m { border-color: rgba(240,196,25,.7); }
-.dd-word.h { border-color: rgba(226,59,59,.7); }
-.dd-pword { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
-.dd-pword small { font-weight: 700; letter-spacing: .3em; color: #e2c07f; font-size: 12px; }
-.dd-pword b { font-size: 26px; font-weight: 800; color: #fff; }
-.dd-ppaper { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px rgba(226,192,127,.6); touch-action: none; }
+.dd-ptitle { text-align: center; margin: 0; font: 700 34px/1.1 Kalam, "Open Sans", sans-serif; }
+.dd-words { display: flex; flex-direction: column; gap: 16px; padding: 4px 10px; }
+.dd-word { padding: 16px 18px 14px; border: 0; border-radius: 2px; color: #2b2b30; text-align: left; cursor: pointer; transform: rotate(-1.2deg);
+  background: linear-gradient(180deg, rgba(0,0,0,.06) 0 22%, transparent 22%), #fff27a; box-shadow: 0 10px 14px -6px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.2); font: inherit; }
+.dd-word b { display: block; font: 700 32px/1.1 Kalam, sans-serif; }
+.dd-word small { display: block; margin-top: 2px; color: #7a5a16; font: 700 17px Kalam, sans-serif; }
+.dd-word.m { background-color: #a8dcff; transform: rotate(1deg); }
+.dd-word.m small { color: #1e4f7a; }
+.dd-word.h { background-color: #ffb3c7; transform: rotate(-.6deg); }
+.dd-word.h small { color: #8a1f3d; }
+.dd-word:active { transform: scale(.97); }
+
+/* the artist's pad page */
+.dd-ppage { position: relative; margin-top: 16px; padding: 22px 12px 12px; border-radius: 6px; color: #2b2b30;
+  background: #fdfbf4; background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1.2px); background-size: 5px 5px; box-shadow: 0 10px 24px rgba(0,0,0,.5); }
+.dd-ppage .dd-spiral { position: absolute; left: 8px; right: 8px; top: -20px; width: calc(100% - 16px); height: 40px; }
+.dd-ptop { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.dd-pword { flex: 1; min-width: 0; }
+.dd-pword small { display: block; font: 700 18px/1 Kalam, sans-serif; color: #888; }
+.dd-pword b { display: block; font: 700 27px/1.1 Kalam, sans-serif; color: #2b2b30; overflow-wrap: anywhere; }
+.dd-ptop .dd-ring { width: 50px; }
+.dd-ppaper { position: relative; width: 100%; aspect-ratio: 4 / 3; border: 2.5px dashed rgba(0,0,0,.14); border-radius: 8px; overflow: hidden; touch-action: none; }
 .dd-pcanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
-.dd-inks, .dd-sizes { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; align-items: center; }
-.dd-ink { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); border: 2px solid rgba(255,255,255,.35); cursor: pointer; padding: 0; }
-.dd-ink.on { border-color: #fff; box-shadow: 0 0 0 3px #e2c07f; transform: scale(1.12); }
-.dd-size { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); display: grid; place-items: center; cursor: pointer; padding: 0; }
-.dd-size i { display: block; border-radius: 50%; background: #fff; }
-.dd-size.on { border-color: #e2c07f; box-shadow: 0 0 0 2px #e2c07f; }
-.dd-tool { padding: 9px 14px; border-radius: 99px; border: 1.5px solid rgba(226,192,127,.5); background: rgba(0,0,0,.3); color: #f3ead6; font: 700 14px "Open Sans", sans-serif; cursor: pointer; }
-.dd-tool.on { background: #e2c07f; color: #111; }
-.dd-pfb { min-height: 1.3em; text-align: center; color: #8ff0b0; font-weight: 800; }
+.dd-pfb { min-height: 1.1em; margin: -2px 0; text-align: center; color: #1f7a37; font: 700 18px Kalam, sans-serif; }
 .dd-pfb.pop { animation: dd-pop .4s ease-out; }
-.dd-pmask { text-align: center; font: 800 28px/1.2 "Open Sans", sans-serif; letter-spacing: .12em; color: #fff; white-space: pre-wrap; }
-.dd-gform { display: flex; gap: 8px; }
-.dd-gform .dd-gin { flex: 1; min-width: 0; margin: 0; }
-.dd-gfb { text-align: center; min-height: 1.3em; margin: 0; color: rgba(255,255,255,.7); font-weight: 700; }
-.dd-gfb.close { color: #f0c419; }
-.dd-mine { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.dd-mine span { padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.6); text-decoration: line-through; font-size: 14px; }
-.dd-mine span.close { color: #f0c419; text-decoration: none; }
+/* V1's crayon box, felt green with a gold rim */
+.dd-cbox { position: relative; padding-top: 16px; }
+.dd-inks { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 12px; margin-bottom: -26px; position: relative; z-index: 0; }
+.dd-ink { padding: 0; border: 0; background: none; cursor: pointer; width: 24px; transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
+.dd-ink:nth-child(3n+2) { transform: translateY(6px); }
+.dd-ink:nth-child(3n) { transform: translateY(12px); }
+.dd-ink svg { display: block; width: 24px; height: 84px; }
+.dd-ink.on { transform: translateY(-16px); filter: drop-shadow(0 0 6px rgba(255,255,255,.9)); }
+.dd-ink:focus-visible { outline: 2px solid #2b2b30; outline-offset: 2px; }
+.dd-cfront { position: relative; z-index: 1; height: 50px; border-radius: 6px 6px 10px 10px; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, #1d8350, #0f5a36 70%, #0b3a24); box-shadow: 0 8px 16px rgba(0,0,0,.4), inset 0 0 0 3px #e2c07f; color: #fff; }
+.dd-cfront::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #f6dc9c, #b38a45); }
+.dd-cfront b { font: 400 20px "DD Marker", "Open Sans", sans-serif; letter-spacing: .06em; margin-top: 6px; }
+.dd-cfront small { font: 800 10px "Open Sans", sans-serif; letter-spacing: .2em; color: #e2c07f; }
+.dd-cfront { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.dd-sizes { display: flex; gap: 7px; justify-content: center; align-items: center; margin-top: 10px; }
+.dd-size { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.14); background: none; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.dd-size i { display: block; border-radius: 50%; background: #2b2b30; }
+.dd-size.on { border-color: #2b2b30; background: #fff27a; }
+.dd-tool { flex: 1; min-width: 0; padding: 6px 4px; border-radius: 12px 9px 14px 10px; border: 2.5px solid #2b2b30; background: none; color: #2b2b30; font: 700 18px Kalam, sans-serif; cursor: pointer; }
+.dd-tool:first-of-type { color: #e23b3b; border-color: #e23b3b; }
+.dd-tool.on { background: #fff27a; }
+
+/* guessing: the word on a torn strip, your guess on a sticky note */
+.dd-pmask { margin: 4px 6px; padding: 10px 10px 8px; background: #fdfbf4; color: #2b2b30; text-align: center; transform: rotate(-1deg); white-space: pre-wrap;
+  font: 700 22px/1.2 Kalam, "Open Sans", sans-serif; letter-spacing: .02em; box-shadow: 0 6px 10px rgba(0,0,0,.4);
+  clip-path: polygon(0 8%,4% 0,9% 10%,15% 2%,22% 9%,30% 0,38% 8%,46% 1%,55% 9%,63% 0,72% 8%,80% 1%,88% 9%,95% 0,100% 7%,100% 92%,95% 100%,88% 91%,80% 99%,72% 92%,63% 100%,55% 91%,46% 99%,38% 92%,30% 100%,22% 91%,15% 98%,9% 90%,4% 100%,0 92%); }
+.dd-gform { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.dd-pnote { width: calc(100% - 30px); padding: 16px 18px 18px; transform: rotate(-1.5deg); color: #2b2b30;
+  background: linear-gradient(180deg, rgba(0,0,0,.07) 0 26%, transparent 26%), #a8dcff; box-shadow: 0 12px 16px -6px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.2); }
+.dd-pnwho { font: 700 18px Kalam, sans-serif; color: #555; margin-bottom: 14px; }
+.dd-gin { width: 100%; min-width: 0; margin: 0; padding: 4px 2px; border: 0; border-bottom: 3px solid rgba(0,0,0,.3); background: transparent; color: #2b2b30; font: 700 30px Kalam, sans-serif; outline: none; }
+.dd-gin::placeholder { color: rgba(0,0,0,.3); }
+.dd-gin:focus { border-bottom-color: #2b2b30; }
+.dd-gfb { text-align: center; min-height: 1.3em; margin: 0; color: rgba(255,255,255,.75); font: 700 20px Kalam, sans-serif; }
+.dd-gfb.close { color: #ffcf8a; }
+.dd-mine { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.dd-mine span { position: relative; padding: 8px 12px; background: #a8dcff; color: #2b2b30; font: 700 18px Kalam, sans-serif; box-shadow: 0 6px 8px -4px rgba(0,0,0,.5); transform: rotate(-3deg); }
+.dd-mine span:nth-child(even) { transform: rotate(2.5deg); }
+.dd-mine span::after { content: ""; position: absolute; left: 8px; right: 8px; top: 52%; height: 2.5px; background: #333; transform: rotate(-3deg); }
+.dd-mine span.close { background: #ffcf8a; color: #c2410c; }
+.dd-mine span.close::after { display: none; }
 .dd-p .small { font-size: 13px; }

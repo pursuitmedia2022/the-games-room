@@ -38,26 +38,6 @@ function subLine(x, s, text, y, alpha, color = "#f0d9a8", size = 0.026) {
   x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 18; x.fillStyle = color; x.fillText(text.toUpperCase(), s.w / 2, y); x.restore();
 }
 
-/* ---------- sound pieces ---------- */
-let NB = null;
-function nbuf(a) { if (!NB || NB.sampleRate !== a.sampleRate) { const n = a.sampleRate * 2; NB = a.createBuffer(1, n, a.sampleRate); const d = NB.getChannelData(0); const r = rng(3); for (let i = 0; i < n; i++) d[i] = r() * 2 - 1; } return NB; }
-function env(g, t, peak, atk, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
-function nz(a, out, t, dur, type, f0, f1, peak, q = 0.8, atk = 0.004) {
-  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = nbuf(a); s.loop = true;
-  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  env(g, t, peak, atk, dur); s.connect(f); f.connect(g); g.connect(out); s.start(t, (t * 0.37) % 1.5); s.stop(t + dur + 0.05); return g;
-}
-function tone(a, out, type, f0, f1, t, dur, peak, atk = 0.01) {
-  const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  env(g, t, peak, atk, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); return o;
-}
-function boom(a, out, t, v = 0.7) { tone(a, out, "sine", 110, 32, t, 1.6, v, 0.005); nz(a, out, t, 0.5, "lowpass", 700, 60, v * 0.5); }
-/* A low string-section "dun" in a minor key, through a lowpass. */
-function strings(a, out, notes, t, dur, v = 0.05) {
-  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(900, t + 0.4); lp.frequency.linearRampToValueAtTime(350, t + dur); lp.connect(out);
-  for (const n of notes) for (const d of [-7, 0, 7]) { const o = tone(a, lp, "sawtooth", n, 0, t, dur, v, 0.12); o.detune.value = d; }
-}
-
 /* ======================= CONCEPTS ======================= */
 export const CONCEPTS = {};
 
@@ -113,18 +93,6 @@ CONCEPTS.filmburn = {
     }
     if (t > back) subLine(x, s, s.sub, s.h * 0.5, clamp((t - back) / 0.25) * (1 - clamp((t - this.T + 0.3) / 0.3)));
   },
-  sound(a, out, t) {
-    // projector clatter
-    for (let i = 0; i < 42; i++) nz(a, out, t + i / 24, 0.018, "bandpass", 2200 + (i % 2) * 600, 0, 0.12, 3);
-    const hum = tone(a, out, "sawtooth", 96, 0, t, 1.75, 0.025, 0.05); hum.frequency.setValueAtTime(96, t + 0.4); hum.frequency.exponentialRampToValueAtTime(58, t + 1.75);
-    // the burn: crackle and sizzle
-    nz(a, out, t + 0.4, 1.35, "highpass", 3000, 6000, 0.08, 0.7, 0.4);
-    const r = rng(9); for (let i = 0; i < 40; i++) nz(a, out, t + 0.5 + r() * 1.2, 0.012, "highpass", 1500 + r() * 3000, 0, 0.1 + r() * 0.15, 1);
-    // snap + flap-flap of loose film, then a low string hit
-    nz(a, out, t + 1.75, 0.05, "bandpass", 1200, 0, 0.6, 1.5);
-    for (let i = 0; i < 8; i++) nz(a, out, t + 1.8 + i * 0.06 * (1 + i * 0.12), 0.025, "bandpass", 900, 0, 0.25 * (1 - i / 9), 2);
-    boom(a, out, t + 1.77, 0.45); strings(a, out, [98, 116.54, 146.83], t + 2.0, 1.1, 0.04);
-  },
 };
 
 /* B. Wax seal: a deep oxblood wax seal with a gold-leaf X drops and presses onto the screen with a heavy thud. */
@@ -170,7 +138,7 @@ CONCEPTS.waxseal = {
     const R = s.h * 0.2; if (!s.seal) s.seal = drawSeal(R * 1.5);
     const fade = 1 - clamp((t - this.T + 0.4) / 0.4), hit = 0.3;
     if (s.target) { const k = t > hit && t < hit + 0.3 ? Math.sin((t - hit) * 60) * 7 * (1 - (t - hit) / 0.3) : 0; s.target.style.transform = k ? `translate(${(k * 0.4).toFixed(1)}px,${k.toFixed(1)}px)` : ""; }
-    x.fillStyle = `rgba(0,0,0,${0.62 * clamp(t / 0.25) * fade})`; x.fillRect(0, 0, s.w, s.h);
+    if (!s.felt) { x.fillStyle = `rgba(0,0,0,${0.62 * clamp(t / 0.25) * fade})`; x.fillRect(0, 0, s.w, s.h); }
     const cx = s.w / 2, cy = s.h * 0.43;
     let sc, lift; if (t < hit) { const p = t / hit; sc = 1.9 - 0.9 * p * p; lift = 1 - p * p; } else { const p = t - hit; sc = 1 - 0.05 * Math.exp(-p * 14) * Math.cos(p * 40); lift = 0; }
     x.globalAlpha = fade * clamp(t / 0.1);
@@ -182,11 +150,6 @@ CONCEPTS.waxseal = {
       x.fillStyle = "#e9dcc4"; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.9, 1 + r() * 3, 0, 6.283); x.fill(); } }
     x.globalAlpha = 1;
     subLine(x, s, s.sub, cy + R * 1.5, clamp((t - hit - 0.15) / 0.3) * fade);
-  },
-  sound(a, out, t) {
-    nz(a, out, t, 0.28, "bandpass", 300, 900, 0.05, 1, 0.2); // air whoosh as it comes down
-    boom(a, out, t + 0.3, 0.8); nz(a, out, t + 0.3, 0.09, "lowpass", 2500, 300, 0.6); nz(a, out, t + 0.31, 0.25, "bandpass", 180, 0, 0.4, 2);
-    strings(a, out, [73.42, 87.31, 110], t + 0.32, 1.8, 0.05);
   },
 };
 
@@ -220,12 +183,6 @@ CONCEPTS.houselights = {
       x.shadowColor = "rgba(255,40,50,.8)"; x.shadowBlur = 40; x.fillStyle = "#ffe3e0"; x.fillText("WRONG", s.w / 2 + s.h * 0.02, s.h * 0.42); x.restore();
       x.globalAlpha = wa * 0.8; x.fillStyle = "#d4b07a"; const lw = s.w * 0.18 * clamp((t - 0.7) / 0.5); x.fillRect(s.w / 2 - lw, s.h * 0.505, lw * 2, 2); x.globalAlpha = 1; }
     subLine(x, s, s.sub, s.h * 0.57, clamp((t - 0.8) / 0.4) * fade);
-  },
-  sound(a, out, t) {
-    for (const d of [0, 0.14, 0.28]) { nz(a, out, t + d, 0.06, "bandpass", 900, 0, 0.5, 1.2); tone(a, out, "sine", 90, 40, t + d, 0.25, 0.35, 0.003); }
-    boom(a, out, t + 0.42, 0.6);
-    strings(a, out, [55, 82.41, 87.31], t + 0.42, 2.2, 0.06);
-    nz(a, out, t + 0.42, 2.0, "lowpass", 300, 120, 0.06, 0.7, 0.6); // room rumble
   },
 };
 

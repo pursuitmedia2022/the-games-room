@@ -1,7 +1,8 @@
 // Party mode: the TV opens a room, phones join with the room code (or QR), and every game reads answers from the phones.
 // Without a room (or with nobody joined) games run single-player on the TV, using the same calls.
+import { livesEl } from "./lives.js";
 import { h, countdown, timerBar, getPref, setPref, clock } from "./util.js";
-import { setSound, soundOn } from "./fx.js";
+import { setSound, soundOn, play } from "./fx.js";
 import { badge, iconFor, nameChipEl } from "./players.js";
 import { railOn } from "./rail.js";
 
@@ -16,6 +17,13 @@ class HostRoom extends EventTarget {
     this.roster = [];
     this.ws = null;
     this.closed = false;
+  }
+  /** The desk bell when somebody new joins (not when a phone wakes up again, or for people here before the TV was). */
+  greet(list) {
+    const first = !this.met; this.met ||= new Set();
+    const fresh = list.filter((p) => p.online && !this.met.has(p.pid));
+    fresh.forEach((p) => this.met.add(p.pid));
+    if (fresh.length && !(first && fresh.length > 1)) play("join");
   }
   async open(code) {
     if (!code) {
@@ -37,7 +45,7 @@ class HostRoom extends EventTarget {
     this.ws = ws;
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (m.t === "roster") { this.roster = m.players; this.emit("roster", m.players); }
+      if (m.t === "roster") { this.greet(m.players); this.roster = m.players; this.emit("roster", m.players); }
       else if (m.t === "from") this.emit("from", m);
     };
     ws.onclose = (e) => {
@@ -51,7 +59,8 @@ class HostRoom extends EventTarget {
   }
   emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
   send(obj) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); }
-  to(pid, msg, keep = true) { this.send({ t: "to", pid, msg, keep }); }
+  // Every message says which game the TV is on, so the phone can wear that game's colours (phone/skins.js).
+  to(pid, msg, keep = true) { this.send({ t: "to", pid, msg: { g: document.body.classList.contains("ingame") ? location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] : "", ...msg }, keep }); }
   all(msg, keep = true) { this.to("*", msg, keep); }
   kick(pid) { this.send({ t: "kick", pid }); }
   close() {
@@ -117,7 +126,7 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
 /* ---------------- Collecting answers ---------------- */
 /**
  * Ask a set of remote players for an answer at the same time.
- * prompt: what the phone shows, e.g. { kind: "choice", q, options } | { kind: "tf" } | { kind: "lr", l, r } |
+ * prompt: what the phone shows (or a function of the player, when each phone should say something different), e.g. { kind: "choice", q, options } | { kind: "tf" } | { kind: "lr", l, r } |
  *         { kind: "order", items } | { kind: "number", min, max, step, value, unit } | { kind: "buttons", q, buttons: [{ id, label }] }
  * Resolves with Map(pid -> { value, left }) once everyone has answered or the time runs out.
  * opts.status: an element on the TV where "who has answered" chips are drawn.
@@ -140,8 +149,10 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
     }));
   }
   return new Promise((resolve) => {
-    let timer = null;
+    let timer = null, over = false;
     const finish = () => {
+      if (over) return; // a late `until` must not send "Time's up!" into the next question
+      over = true;
       if (timer) timer.stop();
       party.room && party.room.removeEventListener("from", onMsg);
       for (const p of remote) if (!answers.has(p.id)) party.room && party.room.to(p.id, { t: "wait", text: "Time's up!" });
@@ -163,7 +174,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
       if (answers.size >= remote.length) finish();
     };
     party.room.addEventListener("from", onMsg);
-    for (const p of remote) party.room.to(p.id, { t: "ask", id, ...prompt, ...(ms ? { ms } : {}) });
+    for (const p of remote) party.room.to(p.id, { t: "ask", id, ...(typeof prompt === "function" ? prompt(p) : prompt), ...(ms ? { ms } : {}) });
     if (ms) timer = countdown(ms, (l) => bar && bar.set(l / ms), finish);
     if (until) until.then(finish);
     if (!remote.length) finish();
@@ -244,8 +255,9 @@ export const ladder = (() => {
     }
     return r;
   }
-  function show(players, results) {
-    if (!players.some((p) => p.remote)) return;
+  /** cpu: show it for one person against the computer too (Wordsmith). */
+  function show(players, results, { cpu = false } = {}) {
+    if (!players.some((p) => p.remote || (cpu && p.cpu))) return;
     for (const p of players) seen.set(p.id, p);
     if (!el || !el.isConnected) build();
     // On a wide screen the game's Score / Round chips sit at the top of the ladder column.
@@ -255,13 +267,18 @@ export const ladder = (() => {
     const all = [...seen.values()];
     // Remember where each rung was, re-sort, then slide each one from its old spot (FLIP).
     const before = new Map([...rungs].map(([id, r]) => [id, r.getBoundingClientRect()]));
+    const order = [...rungs.keys()].filter((id) => seen.has(id)).sort((a, b) => before.get(a).top - before.get(b).top || before.get(a).left - before.get(b).left);
     all.sort((a, b) => (b.score || 0) - (a.score || 0));
+    if (results && order.length === all.length && all.some((p, i) => p.id !== order[i])) play("climb", { delay: 1.4 }); // somebody overtook, once the answer's own sound has had its say
     let rank = 0, last = null;
     all.forEach((p, i) => {
       if (p.score !== last) { rank = i + 1; last = p.score; }
       const r = rung(p);
       r.querySelector(".rk").textContent = rank;
-      r.querySelector(".sc").textContent = (p.score || 0).toLocaleString();
+      const sc = r.querySelector(".sc");
+      if (p.lamps) sc.replaceChildren(livesEl(p.lives)); // Lie Detector: three little lamps, one per life
+      else if (p.mini) sc.replaceChildren(p.mini()); // Full House: a tiny picture of the player's bingo card
+      else sc.textContent = (p.score || 0).toLocaleString();
       r.classList.toggle("first", rank === 1 && (p.score || 0) > 0);
       r.classList.toggle("out", !!(p.out || p.lives === 0));
       const res = results && results.get(p.id);

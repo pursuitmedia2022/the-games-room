@@ -1,11 +1,24 @@
 // Party game phone controls: each game gets a control shaped like the real thing instead of plain buttons.
 // ask(m, ctx) draws one prompt. ctx = { screen(...els), answer(id, value), send(obj), clock(t), icon() }.
+import { tower } from "../lib/tower.js";
+import { vault } from "./lastmillion.js";
+import { sgpad, sgpick, sgsum } from "./sumgods.js";
+import { truthlab } from "./truthlab.js";
+import { overboard } from "./overboard.js";
+import { climb } from "./takeyourpick.js";
+import { gorgePad as gorge } from "./doublebill.js";
+import { cannon } from "./cannon.js";
+import { haunt } from "./opera.js";
+import { pastPad as past } from "./timeline.js";
 import { h, countdown } from "../lib/util.js";
 import { feel, drag, ring, runClock, flyOff } from "./kit.js";
 
 import { answerChip, ANSWER_COLORS } from "../lib/chips.js";
+import { suspect } from "../lib/suspect.js";
 const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
+/** The felt a prompt wears on the phone, matching its game's own look on the TV (css/looks.css), or null for the plain screen. */
+export const skinOf = (m) => m.skin ? m.skin : m.look === "ladder" ? "lk-ladder" : m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look === "tab" ? "lk-orders" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
 
 /* ---------- Right / wrong flash after each round ---------- */
 let holdUntil = 0;
@@ -48,24 +61,19 @@ function tiles(m, ctx, { cls = "" } = {}) {
 }
 function rapid(m, ctx) {
   const inner = h("div", { class: "pk-streak" }, streak > 1 ? h("b", {}, `×${Math.min(streak, 9)}`) : h("b", {}, "GO"), h("small", {}, streak > 1 ? "streak" : ""));
-  ctx.screen(h("div", { class: "pk-rapid" }, header(m, clockRing(m, ctx, inner)), question(m), tiles(m, ctx)));
+  ctx.screen(h("div", { class: "pk-rapid" }, header(m, clockRing(m, ctx, inner)), question(m), tiles(m, ctx), m.sub ? h("p", { class: "pk-sub" }, m.sub) : null));
 }
 
-/* ---------- Last Orders: beer mats on the bar ---------- */
-function mats(m, ctx) {
-  const spots = [[2, 4, -8], [52, 12, 6], [6, 52, 5], [54, 58, -10]];
+/* ---------- Last Orders: the question on a bar bill ---------- */
+function tab(m, ctx) {
   let done = false;
-  const bar = h("div", { class: "pk-mats" }, m.options.map((o, i) => {
-    const [x, y, r] = spots[i % 4];
-    return h("button", { type: "button", class: "pk-mat", style: { left: x + "%", top: y + "%", "--r": r + "deg", "--bc": COLS[i % 4] }, onclick: (e) => {
-      if (done) return; done = true; feel.tap();
-      e.currentTarget.classList.add("flip"); bar.classList.add("locked");
-      lockAfter(ctx, m, o, 520);
-    } }, h("span", { class: "face" }, o), h("span", { class: "back" }, "Locked in"));
-  }));
-  ctx.screen(h("div", { class: "pk-pub" },
-    h("div", { class: "pk-chalk" }, [m.round ? `Round ${m.round}` : null, m.sub].filter(Boolean).join(" · ") || "Last Orders"),
-    clockBar(m, ctx), question(m), bar));
+  const items = h("div", {}, m.options.map((o, i) => h("button", { type: "button", class: "pk-item", onclick: (e) => {
+    if (done) return; done = true; feel.tap();
+    e.currentTarget.classList.add("on"); items.classList.add("locked");
+    lockAfter(ctx, m, o, 420);
+  } }, answerChip(i, "key"), h("span", {}, o))));
+  ctx.screen(h("div", { class: "pk-bill" }, clockBar(m, ctx),
+    h("div", { class: "lo-bill" }, h("small", {}, [m.round ? `Round ${m.round}` : null, m.sub].filter(Boolean).join(", ") || "Last Orders"), h("p", { class: "question pk-q" }, m.q), items)));
 }
 function clockBar(m, ctx) {
   if (!m.ms) return null;
@@ -75,7 +83,7 @@ function clockBar(m, ctx) {
   return el;
 }
 
-/* ---------- Sound Check trivia: jukebox keys ---------- */
+/* ---------- Sound Check trivia: the TV's black, gold-edged answers, pressed like jukebox keys ---------- */
 function jukebox(m, ctx) {
   let done = false;
   const keys = h("div", { class: "pk-juke" }, m.options.map((o, i) =>
@@ -83,8 +91,8 @@ function jukebox(m, ctx) {
       if (done) return; done = true; feel.thunk();
       e.currentTarget.classList.add("down"); keys.classList.add("locked");
       lockAfter(ctx, m, o, 300);
-    } }, h("span", { class: "code" }, "ABCD"[i] + "1"), h("span", { class: "t" }, o))));
-  ctx.screen(h("div", { class: "pk-jukebox" }, clockBar(m, ctx), h("div", { class: "pk-marquee" }, "Sound Check"), question(m), keys));
+    } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
+  ctx.screen(h("div", { class: "pk-jukebox" }, clockBar(m, ctx), h("div", { class: "pk-kicker" }, m.meta || "Music Trivia"), question(m), keys));
 }
 
 /* ---------- Name the Decade: a radio tuner ---------- */
@@ -125,8 +133,8 @@ function dial(m, ctx) {
   });
   knob.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") setAt(at - 1); if (e.key === "ArrowRight") setAt(at + 1); });
   setAt(at);
-  ctx.screen(h("div", { class: "pk-radio" }, clockBar(m, ctx), h("p", { class: "pk-meta center" }, "Name the decade"),
-    m.sub ? h("p", { class: "question pk-q center" }, `“${m.sub}”`) : question(m), band, knob, picked,
+  ctx.screen(h("div", { class: "pk-radio" }, clockBar(m, ctx), h("div", { class: "pk-kicker" }, "Name the decade"),
+    m.sub ? h("p", { class: "question pk-q center" }, m.sub) : question(m), band, knob, picked,
     h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, m.options[at]); } }, "Lock it in")));
 }
 
@@ -181,7 +189,7 @@ function flick(m, ctx) {
     flyOff(b, vx, vy, () => ctx.answer(m.id, b.dataset.v));
   };
   const grid = h("div", { class: "pk-tiles pk-odd" }, m.options.map((o, i) => {
-    const b = h("div", { class: "pk-tile", role: "button", tabindex: 0, style: { "--bc": COLS[i % 4] }, "data-v": o }, h("span", { class: "t" }, o));
+    const b = h("div", { class: "pk-tile", role: "button", tabindex: 0, style: { "--bc": COLS[i % 4] }, "data-v": o }, h("span", { class: "sus", html: suspect(i, i) }), h("span", { class: "t" }, o));
     drag(b, {
       move: (dx, dy) => { if (done) return; b.classList.add("lift"); b.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 12}deg)`; },
       end: (dx, dy, vx, vy, e, cancel) => {
@@ -243,6 +251,11 @@ function stubs(m, ctx) {
   let done = false;
   const L = h("button", { type: "button", class: "pk-stub l", onclick: () => pick("l") }, h("span", {}, m.l));
   const R = h("button", { type: "button", class: "pk-stub r", onclick: () => pick("r") }, h("span", {}, m.r));
+  // The same two posters as the TV, once their drawings have loaded (the names are there from the start).
+  import("../lib/posters.js").then(({ posterPair }) => posterPair(m.l, m.r).forEach((p, i) => {
+    const b = [L, R][i], art = h("i", { class: "art", html: p.html });
+    b.prepend(art); b.classList.add("poster"); b.lastChild.style.cssText = `color:${p.ink};font-family:${p.font}`;
+  })).catch(() => {});
   const fuse = h("i", { class: "pk-fuse" });
   const chip = h("div", { class: "pk-token", "aria-hidden": "true" }, ctx.icon());
   const field = h("div", { class: "pk-stubs" }, L, R, fuse, chip);
@@ -385,91 +398,45 @@ function reels(m, ctx) {
   }
   reelEls.forEach((el) => el.draw());
   update();
-  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("div", { class: "pk-lock-box" }, row), note,
+  ctx.screen(h("div", { class: "pk-close" }, clockBar(m, ctx), question(m), h("i", { class: "pk-bull", "aria-hidden": "true" }), h("div", { class: "pk-lock-box" }, row), note,
     h("p", { class: "explain center" }, "Swipe each number up or down. Tap the top or bottom of a reel to nudge it."),
     h("button", { class: "btn big", type: "button", onclick: () => { feel.thunk(); ctx.answer(m.id, snapped()); } }, "Lock it in")));
 }
 
-/* ---------- The Ladder: swipe up to climb, hold to bank ---------- */
+/* ---------- The Ladder: the champagne tower. Swipe up (or tap) to keep pouring, hold to bank ---------- */
 function ladder(m, ctx) {
   let done = false;
-  const list = h("div", { class: "pk-rungs" }, m.rungs.map((v, i) => h("div", { class: "rung " + (i === m.at ? "now" : i === m.at + 1 ? "next" : i < m.at ? "past" : "") }, v.toLocaleString())).reverse());
+  const t = tower(m.rungs, { safe: m.safe, level: m.at + 1, now: m.at + 1 });
   const climbBtn = m.buttons.find((b) => b.id === "climb"), bankBtn = m.buttons.find((b) => b.id === "bank");
   const go = (id) => { if (done) return; done = true; ctx.answer(m.id, id); };
-  const up = h("button", { type: "button", class: "pk-climb", onclick: () => { feel.whoosh(); list.classList.add("climbing"); setTimeout(() => go("climb"), 350); } },
-    h("span", { class: "arr" }, "▲"), h("span", {}, climbBtn ? climbBtn.label : "Climb"));
+  const up = h("button", { type: "button", class: "pk-climb", onclick: () => { feel.whoosh(); up.classList.add("go"); setTimeout(() => go("climb"), 350); } }, climbBtn ? climbBtn.label : "Keep pouring");
   drag(up, { end: (dx, dy, vx, vy) => { if (dy < -50 || vy < -0.6) up.click(); }, tap: () => up.click() });
-  const HOLD = 900;
-  const r = ring(118, h("div", { class: "pk-vault" }, h("small", {}, "Hold to bank"), h("b", {}, (m.rungs[m.at] || 0).toLocaleString())), { stroke: 7, col: "var(--good)" });
-  r.set(0);
+  const HOLD = 900, bar = h("i");
   let held = null;
-  const bank = h("button", { type: "button", class: "pk-bank", "aria-label": bankBtn ? bankBtn.label : "Bank" }, r.el);
-  const stop = () => { if (held) { held.stop(); held = null; if (!done) r.set(0); } };
+  const bank = h("button", { type: "button", class: "pk-bank", "aria-label": bankBtn ? bankBtn.label : "Bank" }, bar, h("span", {}, h("small", {}, "Hold to "), bankBtn ? bankBtn.label.toLowerCase() : "bank"));
+  const fill = (f) => { bar.style.width = f * 100 + "%"; };
+  const stop = () => { if (held) { held.stop(); held = null; if (!done) fill(0); } };
   bank.addEventListener("pointerdown", () => {
     if (done) return; feel.tick();
-    held = countdown(HOLD, (l) => r.set(1 - l / HOLD), () => { held = null; feel.good(); bank.classList.add("banked"); go("bank"); });
+    held = countdown(HOLD, (l) => fill(1 - l / HOLD), () => { held = null; fill(1); feel.good(); bank.classList.add("banked"); go("bank"); });
   });
   ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => bank.addEventListener(ev, stop));
   bank.addEventListener("keydown", (e) => { if (e.key === "Enter") go("bank"); });
-  ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), question(m), h("div", { class: "pk-ladder-row" }, list, h("div", { class: "pk-ladder-side" }, up, bank))));
+  ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), t.el, h("div", { class: "pk-ladder-say" }, question(m), m.risk ? h("p", { class: "explain" }, m.risk) : null), h("div", { class: "pk-ladder-btns" }, up, bank)));
 }
 
-/* ---------- Final Reel: throw the dice, then swipe your way ---------- */
-const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const dieFace = (n) => h("div", { class: "pk-die" }, Array.from({ length: 9 }, (_, i) => h(PIPS[n].includes(i) ? "b" : "span")));
-function dice(m, ctx) {
+/* ---------- Doodle Duel, The House draws: a torn strip of the sketch pad and sticky notes ---------- */
+function sketch(m, ctx) {
   let done = false;
-  const pair = h("div", { class: "pk-dice" }, dieFace(5), dieFace(3));
-  const throwIt = (vy = -1) => {
-    if (done) return; done = true;
-    feel.whoosh();
-    pair.classList.add("thrown");
-    let k = 0; const roll = setInterval(() => { pair.replaceChildren(dieFace(1 + Math.floor(Math.random() * 6)), dieFace(1 + Math.floor(Math.random() * 6))); if (++k > 6) { clearInterval(roll); feel.thunk(); } }, 70);
-    setTimeout(() => ctx.answer(m.id, "roll"), 650);
-    void vy;
-  };
-  drag(pair, {
-    move: (dx, dy) => { if (!done) pair.style.transform = `translate(${dx}px, ${Math.min(0, dy)}px) rotate(${dx / 6}deg)`; },
-    end: (dx, dy, vx, vy) => { if (dy < -60 || vy < -0.5) { pair.style.transform = ""; throwIt(vy); } else { pair.style.transition = "transform .2s"; pair.style.transform = ""; setTimeout(() => (pair.style.transition = ""), 220); } },
-    tap: () => throwIt(),
-  });
-  shakeToRoll(() => throwIt());
-  ctx.screen(h("div", { class: "pk-throw" }, h("p", { class: "question pk-q center" }, m.q || "Your turn!"), h("div", { class: "pk-felt" }, h("div", { class: "pk-target" }), pair),
-    h("p", { class: "explain center" }, "Flick the dice up the screen to throw (or give your phone a shake).")));
-}
-function way(m, ctx) {
-  let done = false;
-  const pick = (id) => { if (done) return; done = true; feel.thunk(); piece.classList.add(id === "ccw" ? "go-l" : "go-r"); setTimeout(() => ctx.answer(m.id, id), 350); };
-  const piece = h("div", { class: "pk-piece" }, ctx.icon());
-  const L = h("button", { type: "button", class: "pk-way l", onclick: () => pick("ccw") }, h("span", { class: "arr" }, "←"), h("span", {}, m.l || "Back"));
-  const R = h("button", { type: "button", class: "pk-way r", onclick: () => pick("cw") }, h("span", {}, m.r || "On"), h("span", { class: "arr" }, "→"));
-  drag(piece, {
-    move: (dx) => { if (!done) piece.style.transform = `translateX(${dx}px)`; },
-    end: (dx, dy, vx) => { if (Math.abs(dx) > 50 || Math.abs(vx) > 0.6) { piece.style.transform = ""; pick(dx < 0 ? "ccw" : "cw"); } else { piece.style.transform = ""; } },
-  });
-  ctx.screen(h("div", { class: "pk-wayscreen" }, h("div", { class: "pk-rolled" }, h("small", {}, "You rolled"), h("b", {}, m.rolled || "")),
-    h("p", { class: "question pk-q center" }, "Which way?"), h("div", { class: "pk-arc" }, L, piece, R), h("p", { class: "explain center" }, "Swipe your piece left or right, or tap a side.")));
-}
-let shakeOff = null;
-function shakeToRoll(fn) {
-  if (shakeOff) shakeOff();
-  let last = 0;
-  const on = (e) => {
-    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
-    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
-    if (g > 24 && Date.now() - last > 800) { last = Date.now(); off(); fn(); }
-  };
-  const off = () => { window.removeEventListener("devicemotion", on); shakeOff = null; };
-  // iPhones ask once for motion access; the first tap anywhere on the screen asks.
-  const D = window.DeviceMotionEvent;
-  if (D && typeof D.requestPermission === "function") {
-    document.addEventListener("pointerdown", () => D.requestPermission().then((s) => s === "granted" && window.addEventListener("devicemotion", on)).catch(() => {}), { once: true });
-  } else window.addEventListener("devicemotion", on);
-  shakeOff = off;
-  setTimeout(off, 60_000);
+  const notes = h("div", { class: "dd-answers" }, m.options.map((o, i) => h("button", { type: "button", class: "pk-tile dd-ans", onclick: (e) => {
+    if (done) return; done = true; feel.tap();
+    e.currentTarget.classList.add("hit"); notes.classList.add("locked");
+    lockAfter(ctx, m, o, 260);
+  } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
+  ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, mats, jukebox, dial, buzzer, flick, ladder, dice, way };
+export const LOOKS = { rapid, tab, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

@@ -25,7 +25,7 @@ html.turn-me body { overflow: hidden; }
 html.lphone body.has-navrail .nbar { display: flex; top: 0; bottom: 0; left: 0; right: auto; width: var(--railw); height: auto; flex-direction: column; align-items: center; gap: 0;
   padding: 6px 0 calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
   background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--felt-noise), #0b3a24; box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 4px 0 14px rgba(0,0,0,.35); }
-html.lphone body.set-open .nbar, html.lphone.fr-open .nbar { display: none !important; }
+html.lphone body.set-open .nbar { display: none !important; }
 html.lphone .nr-top, html.lphone .nr-bot { display: none !important; }
 html.lphone .nbar .nb-tv { display: none; }
 html.lphone .nbar .nb-ph { display: contents; }
@@ -157,14 +157,6 @@ html.lphone .fd-wrap .die { width: 58px; height: 58px; }
 html.lphone .fd-wrap .dice-row { gap: 10px; }
 html.lphone .fd-card { font-size: 11.5px; }
 html.lphone .fd-card td, html.lphone .fd-card th { padding-top: 2px; padding-bottom: 2px; }
-html.lphone .sl-room { flex-direction: row; align-items: flex-start; gap: 18px; justify-content: center; }
-html.lphone .sl-logo { height: 54px; }
-html.lphone .sl-top { padding-top: 6px; padding-bottom: 6px; }
-html.lphone .sl-reel { width: 19vh; height: 27vh; }
-html.lphone .sl-strip span { height: 18vh; }
-html.lphone .sl-strip span svg { width: 13vh; height: 13vh; }
-html.lphone .sl-paytable { width: 210px; font-size: 11px; }
-html.lphone .sl-paytable li { height: auto; padding-top: 2px; padding-bottom: 2px; }
 html.lphone .rl-room { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); gap: 8px 16px; }
 html.lphone .rl-left { padding-top: 0; gap: 10px; }
 html.lphone .rl-right { gap: 8px; }
@@ -208,7 +200,7 @@ html.lphone .set-body h3 { margin: 0 0 7px; letter-spacing: .26em; }
 html.lphone .set-prof { grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; }
 html.lphone .set-fields { padding: 12px 14px; gap: 12px; border-radius: 12px; }
 html.lphone .set-field { font-size: 15px; padding: 7px 10px; border-radius: 9px; }
-html.lphone .set-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+html.lphone .set-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 16px 5px; }
 html.lphone .set-ico[aria-checked="true"] { border-width: 2px; box-shadow: 0 0 8px rgba(246,210,122,.7); }
 html.lphone .set-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } html.lphone .set-col { width: 100%; height: auto; aspect-ratio: 1; max-width: 30px; border-width: 2px; }
 html.lphone .set-side { padding: 12px 10px; border-radius: 12px; align-self: stretch; align-content: start; }
@@ -270,6 +262,11 @@ html.lphone body.nr-tuck .nr-chip { display: block; position: fixed; z-index: 61
 html.lphone body.nr-tuck.nr-open .nr-chip { left: calc(var(--railw) - 30px); transform: rotate(-180deg); }
 html.lphone body.nr-tuck .nr-chip svg { width: 100%; height: 100%; display: block; }
 html.lphone body.nr-tuck .nr-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px #e2c07f; }
-html.lphone body.set-open .nr-chip, html.lphone.fr-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
+html.lphone body.set-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
 /* the rail is hidden while the curtain is down, so the chip and the dimming go with it */
 html.lphone body:has(.curtain.on:not(.opening)) .nr-chip, html.lphone body:has(.curtain.on:not(.opening)) .nr-shade { visibility: hidden; }
+/* Settings / feedback on a sideways phone: the loose chips sat right behind the words, so they go while it's open. The name badge stays inside its box. */
+html.lphone body.set-open .felt-deco .lpchip { display: none; }
+html.lphone body.has-navrail.set-open .felt-deco { left: 0; }
+html.lphone .set-side { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+html.lphone .set-side .set-who { font-size: 13px; min-width: 0; } html.lphone .set-side .set-who .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,9 +1,11 @@
-// Game show effects for right and wrong answers: sounds (made with Web Audio, no files), stage lights,
-// confetti cannons, a big CORRECT banner, a buzzer with a red X, and a finale when a game ends.
+// Game show effects for right and wrong answers: sounds (lib/samples.js), stage lights, confetti cannons, a big CORRECT banner, a buzzer with a red X, and a finale when a game ends.
 // Games don't call this directly: main.js watches for answers being marked and fires the right effect.
 // Final Reel calls fx.right() / fx.wrong() itself.
-import { getPref, setPref } from "./util.js";
-import { RIGHT, WRONG, setEscape } from "./fx-shows.js";
+import { getPref, setPref, clock } from "./util.js";
+import { RIGHT as QUICK, WRONG as PLAIN, setEscape } from "./fx-shows.js";
+import { RIGHT, WRONG, ready, stageOf } from "./moments.js";
+import { profile } from "./profile.js";
+import { playOn, loopOn, mumbleOn, preload } from "./samples.js";
 
 const PREF = "sound";
 export const soundOn = () => getPref(PREF, "1") !== "0";
@@ -12,7 +14,7 @@ export function setSound(on) { setPref(PREF, on ? "1" : "0"); window.dispatchEve
 const reduced = () => false;
 
 /* ---------------- sound ---------------- */
-let AC = null, MASTER = null, NOISE = null;
+let AC = null, MASTER = null;
 function ac() {
   try {
     if (!AC) {
@@ -29,96 +31,47 @@ function ac() {
 // Browsers only allow sound after a click or key press: wake the audio up on the first one.
 for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { if (soundOn()) ac(); }, { once: true, capture: true });
 
-/** The shared audio output (for the menu ambience). Null until the browser allows sound. */
-export function audioOut() { const a = ac(); return a ? { a, out: MASTER, noise: () => noise(a) } : null; }
+/** The shared audio output. Null until the browser allows sound. */
+export function audioOut() { const a = ac(); return a ? { a, out: MASTER } : null; }
 
-function noise(a) {
-  if (!NOISE) { const n = a.sampleRate * 2; NOISE = a.createBuffer(1, n, a.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
-  const s = a.createBufferSource(); s.buffer = NOISE; s.loop = true; return s;
-}
-function env(a, g, t, peak, atk, dur) {
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-}
-function osc(a, type, f, t, dur, peak, dest, atk = 0.01) {
-  const o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  env(a, g, t, peak, atk, dur); o.connect(g); g.connect(dest || MASTER); o.start(t); o.stop(t + dur + 0.05);
-  return o;
-}
-/* A bell: a few inharmonic partials that ring out. */
-function bell(a, f, t, peak = 0.16, dur = 1.1) {
-  [[1, 1], [2.76, 0.45], [5.4, 0.22], [8.9, 0.1]].forEach(([m, v]) => f * m < 18000 && osc(a, "sine", f * m, t, dur / Math.sqrt(m), peak * v, null, 0.004));
-}
-/* Brass stab: detuned saws through a filter that opens. */
-function brass(a, notes, t, dur, peak = 0.07) {
-  const f = a.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 2;
-  f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.06); f.frequency.exponentialRampToValueAtTime(1400, t + dur);
-  f.connect(MASTER);
-  for (const n of notes) for (const d of [-6, 6]) { const o = osc(a, "sawtooth", n, t, dur, peak, f, 0.02); o.detune.value = d; }
-}
-/* Crowd: lots of tiny claps, swelling and fading. */
-function applause(a, t, len = 2.2, level = 1) {
-  const s = noise(a), bp = a.createBiquadFilter(), g = a.createGain();
-  bp.type = "bandpass"; bp.frequency.value = 1700; bp.Q.value = 0.6;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * level, t + 0.25); g.gain.setValueAtTime(0.05 * level, t + len * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-  s.connect(bp); bp.connect(g); g.connect(MASTER); s.start(t, Math.random()); s.stop(t + len + 0.1);
-  for (let i = 0; i < 150 * level; i++) {
-    const at = t + Math.pow(Math.random(), 1.3) * len * 0.85, c = noise(a), f = a.createBiquadFilter(), cg = a.createGain();
-    f.type = "bandpass"; f.frequency.value = 900 + Math.random() * 2600; f.Q.value = 1.4;
-    env(a, cg, at, 0.05 + Math.random() * 0.06, 0.002, 0.035 + Math.random() * 0.03);
-    c.connect(f); f.connect(cg); cg.connect(MASTER); c.start(at, Math.random()); c.stop(at + 0.1);
-  }
-  // a few cheers: "woo" whistles
-  for (let i = 0; i < 3 * level; i++) {
-    const at = t + 0.1 + Math.random() * len * 0.5, o = a.createOscillator(), g2 = a.createGain(), f0 = 1400 + Math.random() * 700;
-    o.type = "sine"; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f0 * 1.5, at + 0.18); o.frequency.exponentialRampToValueAtTime(f0 * 1.15, at + 0.45);
-    env(a, g2, at, 0.018, 0.04, 0.5); o.connect(g2); g2.connect(MASTER); o.start(at); o.stop(at + 0.6);
-  }
-}
-function whoosh(a, t, up = true) {
-  const s = noise(a), f = a.createBiquadFilter(), g = a.createGain();
-  f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(up ? 400 : 3000, t); f.frequency.exponentialRampToValueAtTime(up ? 5000 : 300, t + 0.35);
-  env(a, g, t, 0.12, 0.15, 0.4); s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, Math.random()); s.stop(t + 0.5);
-}
-function cymbal(a, t, dur = 1.6) {
-  const s = noise(a), f = a.createBiquadFilter(), g = a.createGain();
-  f.type = "highpass"; f.frequency.value = 6000; env(a, g, t, 0.12, 0.003, dur);
-  s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, Math.random()); s.stop(t + dur + 0.1);
-}
-/* Crowd "awww": breathy noise through two moving vowel filters, falling. */
-function aww(a, t) {
-  const s = noise(a), g = a.createGain(), out = a.createGain();
-  env(a, out, t, 0.11, 0.15, 1.3);
-  [[750, 380], [1150, 820]].forEach(([f0, f1]) => {
-    const f = a.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 9;
-    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + 1.2);
-    s.connect(f); f.connect(g);
-  });
-  g.connect(out); out.connect(MASTER); s.start(t, Math.random()); s.stop(t + 1.4);
-}
-/* The buzzer: two low, rough, slightly out-of-tune tones. */
-function buzzer(a, t, len) {
-  const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1500; f.connect(MASTER);
-  for (const [type, fr, v] of [["sawtooth", 98, 0.16], ["sawtooth", 103.5, 0.16], ["square", 49, 0.08]]) {
-    const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = fr;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.setValueAtTime(v, t + len - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.connect(g); g.connect(f); o.start(t); o.stop(t + len + 0.05);
-  }
-}
+// A game that ends with its own big sound doesn't get the winner's fanfare on top of it.
+const ENDINGS = new Set(["finale", "solved", "tycoon", "victory", "family", "rats", "lc-win"]);
+let endedAt = -1e9;
 
-const SND = {
-  finale() {
-    const a = ac(); if (!a) return; const t = a.currentTime + 0.05;
-    // drum roll into a fanfare
-    for (let i = 0; i < 22; i++) { const at = t + i * 0.045, s = noise(a), f = a.createBiquadFilter(), g = a.createGain(); f.type = "bandpass"; f.frequency.value = 220; f.Q.value = 0.8; env(a, g, at, 0.05 + i * 0.006, 0.003, 0.07); s.connect(f); f.connect(g); g.connect(MASTER); s.start(at, Math.random()); s.stop(at + 0.1); }
-    const s = t + 1.05;
-    brass(a, [392, 493.88, 587.33], s, 0.14); brass(a, [392, 493.88, 587.33], s + 0.18, 0.14);
-    brass(a, [523.25, 659.25, 783.99, 1046.5], s + 0.36, 1.3, 0.08);
-    cymbal(a, s + 0.36, 2.4); bell(a, 2093, s + 0.36, 0.18, 2);
-    applause(a, s + 0.3, 3.6, 1.6);
-  },
-};
-
+/** Play a recorded sound (ids in lib/samples.js) through the TV's output. Follows the mute button. Returns stop(). */
+export function play(id, opts) {
+  const o = soundOn() && audioOut(); if (!o) return () => {};
+  if (ENDINGS.has(id)) endedAt = performance.now();
+  return playOn(o.a, o.out, id, opts);
+}
+/** A captain's mumble (ids mum-*) for ms while the words come up, starting delay ms from now. Returns stop(). */
+export function mumble(id, ms, delay) {
+  const o = soundOn() && audioOut(); if (!o) return () => {};
+  const end = mumbleOn(o.a, o.out, id, ms, delay), stop = () => { window.removeEventListener("gamesroom:sound", mute); end(); }, mute = () => { if (!soundOn()) stop(); };
+  window.addEventListener("gamesroom:sound", mute); setTimeout(stop, ms + (delay || 0) + 200);
+  return stop;
+}
+/** Loop a background sound until the returned stop() is called. Also stops when the sound is turned off or the game is left. */
+export function loop(id, opts) {
+  const o = soundOn() && audioOut(); if (!o) return () => {};
+  const end = loopOn(o.a, o.out, id, opts);
+  const stop = () => { window.removeEventListener("gamesroom:leave", stop); window.removeEventListener("gamesroom:sound", mute); end(); };
+  const mute = () => { if (!soundOn()) stop(); };
+  window.addEventListener("gamesroom:leave", stop); window.addEventListener("gamesroom:sound", mute);
+  return stop;
+}
+/**
+ * A game's own names for its sounds: soundSet({ hit: "boom", draw: [["dealt"], ["dealt", 0.18]] }) returns sfx(name).
+ * Each value is a sound id, or a list of [id, delay in seconds, volume]. Downloads them all right away.
+ */
+let tv = false; // the TV page, not a phone (phones only fetch their own few sounds, phone/kit.js)
+export function soundSet(map) {
+  const list = (v) => (typeof v === "string" ? [[v]] : v || []);
+  if (tv) preload([...new Set(Object.values(map).flatMap((v) => list(v).map((x) => x[0])))]);
+  return (name) => { for (const [id, delay = 0, vol = 1] of list(map[name])) play(id, { delay, vol }); };
+}
+// The sounds every page and quiz uses, fetched once the page has settled.
+const COMMON = ["hover", "click", "dealt", "curtain", "press", "join", "start", "clock", "timeup", "climb", "right", "applause", "perfect", "buzzer", "wax", "lights", "film", "awww", "finale", "coins"];
 /* ---------------- lights ---------------- */
 const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
 const PARTY = ["#d4b07a", "#f0d9a8", "#4fb39a", "#c8475b", "#9b7be0", "#4f9fd8", "#e07fb3", "#e08a4a"];
@@ -219,17 +172,13 @@ const STREAK_WORDS = { 3: "Hat trick!", 4: "On a roll!", 5: "On fire!", 6: "Unst
 
 /* The toolkit the shows in fx-shows.js use. */
 const K = {
-  get a() { return ac(); }, get out() { return MASTER; }, noise: () => noise(AC), env: (g, t, p, atk, d) => env(AC, g, t, p, atk, d),
-  osc: (type, f, t, dur, peak, dest, atk) => osc(AC, type, f, t, dur, peak, dest, atk), bell: (f, t, p, d) => bell(AC, f, t, p, d),
-  brass: (n, t, d, p) => brass(AC, n, t, d, p), applause: (t, l, v) => applause(AC, t, l, v), whoosh: (t) => whoosh(AC, t), cymbal: (t, d) => cymbal(AC, t, d),
-  aww: (t) => aww(AC, t), buzzer: (t, l) => buzzer(AC, t, l),
+  wearGame,
+  play,
   add, canvas, bulbs, drawBulbs, confetti, drawConfetti, shake,
   anim(el, frames, ms) { if (el && el.animate) el.animate(frames, { duration: ms, easing: "ease-in-out" }); },
   banner(cls, word, sub, ms) { return add("gs-banner " + cls + (word ? "" : " gs-quiet"), `${word ? `<div class="gs-word">${esc(word)}</div>` : ""}${sub ? `<div class="gs-sub">${esc(sub)}</div>` : ""}`, ms); },
 };
 setEscape(esc);
-// Only the shows where the word is part of the gag (a sign, a machine, a bulb board) put a big word on screen.
-const WORDY = new Set(["jackpot", "register", "bulbboard", "neon", "applause"]);
 /* Shuffle bags: every show plays once before any repeats, and never the same one twice in a row. */
 function bag(list) {
   let q = [], last = null;
@@ -239,38 +188,104 @@ function bag(list) {
     return (last = q.shift());
   };
 }
-const nextRight = bag(RIGHT), nextWrong = bag(WRONG);
+const nextRight = bag(RIGHT), nextWrong = bag([...WRONG, ...PLAIN.slice(1)]); // PLAIN[0], the buzzer, only stands in
+const me = () => { const p = profile(); return { color: p.color || "--p2", icon: p.icon || "fedora" }; };
+
+/* ---------- the big moments (moments.js) ----------
+ * The next right and the next wrong one wait with their pictures and sounds already here, so they start the instant they're due. */
+const due = { right: null, wrong: null };
+function line_up(which, id) {
+  const m = (which === "right" ? nextRight : nextWrong)(id), other = due[which === "right" ? "wrong" : "right"]?.m;
+  const d = due[which] = { m, pics: null };
+  if (m.pics) { preload(m.sound.map((x) => x[0])); d.wait = ready(m, other?.pics ? [other] : []).then((p) => { d.pics = p; }).catch(() => {}); }
+}
+const prepare = () => { if (!due.right) line_up("right"); if (!due.wrong) line_up("wrong"); };
+let live = null;
+/** Resolves when no moment is filling the screen. */
+export const momentOver = () => (live ? live.over : Promise.resolve());
+/** The effect plays on the same background as the game it's in (Kevin 2026-12-25): the reel's red, the vault's green, whatever is showing. */
+function wearGame(el) {
+  const cs = getComputedStyle(document.querySelector(".fr") || document.body);
+  if (cs.backgroundImage !== "none") for (const p of ["Color", "Image", "Size", "Position", "Repeat", "Attachment", "Origin", "Clip"]) el.style["background" + p] = cs["background" + p];
+  return el;
+}
+/** Play one over everything. Any key, click or tap cuts it short. */
+async function moment(d, o) {
+  live?.stop();
+  let end, gone = false; const stops = [], run = { over: new Promise((r) => (end = r)) }; live = run;
+  const el = document.createElement("div"), cv = document.createElement("canvas"), t0 = performance.now();
+  const w = innerWidth, hh = innerHeight, cw = Math.min(1600, Math.round(w * Math.min(2, devicePixelRatio || 1)));
+  cv.width = cw; cv.height = Math.round(cw * hh / w); el.className = "gs-moment"; el.append(cv); stage().append(wearGame(el)); o = { ...o, small: Math.min(w, hh) < 520 };
+  const stop = run.stop = () => {
+    if (gone) return; gone = true;
+    for (const ev of ["keydown", "pointerdown"]) window.removeEventListener(ev, cut, true);
+    window.removeEventListener("gamesroom:leave", stop); stops.forEach((f) => f());
+    el.classList.add("out"); setTimeout(() => el.remove(), 320); if (live === run) live = null; end();
+  };
+  const cut = (e) => { if (performance.now() - t0 < 350 || (e.target?.closest?.(".top, .topbar, header, [role=dialog]"))) return; if (e.type === "keydown" && !["Enter", " ", "Escape"].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); stop();
+    if (e.type === "pointerdown") { const eat = (c) => { c.preventDefault(); c.stopPropagation(); }; window.addEventListener("click", eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener("click", eat, true), 500); } // the tap was for this, not for the button behind it
+  };
+  for (const ev of ["keydown", "pointerdown"]) window.addEventListener(ev, cut, true);
+  window.addEventListener("gamesroom:leave", stop);
+  if (o.sound) for (const [id, delay = 0, vol = 1] of d.m.sound) stops.push(play(id, { delay, vol }));
+  setTimeout(stop, d.m.T * 1000 + 400); // even if the picture has stalled
+  let paint; try { paint = await stageOf(d.m, cv.getContext("2d"), o, d.pics); } catch (e) { console.warn("moment", d.m.id, e); return stop(); }
+  let frames = 0;
+  const step = () => {
+    if (gone) return; const t = (performance.now() - t0) / 1000; if (t >= d.m.T) return stop();
+    if (++frames === 12 && t > .9 && cv.width > 900) { cv.width = Math.round(cv.width / 1.8); cv.height = Math.round(cv.height / 1.8); } // a slow TV gets a softer picture rather than a jerky one
+    try { paint(t); } catch (e) { console.warn("moment", d.m.id, e); return stop(); }
+    requestAnimationFrame(step);
+  };
+  step();
+}
+const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Use the one that's waiting (or the one asked for), and line up the next. False: its pictures aren't here yet. */
+function bigShow(which, id, o) {
+  if (id && due[which]?.m.id !== id) line_up(which, id);
+  const d = due[which]; if (!d?.m.pics || !d.pics) { if (!d) prepare(); return false; }
+  moment(d, o); momentOver().then(() => line_up(which)); return true;
+}
 const target = (opts) => opts.shakeEl || document.querySelector(".fr-in") || document.querySelector("main") || document.body;
 
 /**
- * Right answer. opts.title: banner word (default: the show's own word); opts.sub: a line under it (e.g. who got it);
- * opts.big: an extra-big moment (piece won, perfect round); opts.sound: false to stay quiet; opts.variant: a show id.
+ * Right answer: one of the big moments, starring opts.won (players: { color, icon }; the signed-in player if left out), with opts.lost getting
+ * the worst of it. opts.title: "Perfect..." changes the word; opts.sub: a line under it (e.g. who got it); opts.sound: false to stay quiet;
+ * opts.variant: a moment's id; opts.quick: only the marquee over the top, for when the game carries on underneath.
  */
 function right(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak++;
-  const show = nextRight(opts.variant);
+  // A perfect round has its own tune, whichever show is on screen.
+  const perfect = /^Perfect/i.test(opts.title || ""), loud = opts.sound !== false;
   const streakLine = streak >= 3 ? `${STREAK_WORDS[Math.min(8, streak)] || STREAK_WORDS[Object.keys(STREAK_WORDS).filter((k) => k <= streak).pop()]} ${streak} in a row` : "";
   const sub = [opts.sub, streakLine].filter(Boolean).join(" · ");
-  const o = { word: WORDY.has(show.id) ? show.word : "", sub, big: !!opts.big || streak >= 3, sound: opts.sound !== false && soundOn() && !!ac(), target: target(opts), calm: reduced() };
-  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
+  if (perfect && loud) play("perfect");
+  if (!opts.quick && bigShow("right", opts.variant, { won: opts.won || [me()], lost: opts.lost || [], sub, word: perfect ? "Perfect!" : undefined, sound: loud })) return;
+  const show = QUICK[0];
+  try { show.run(K, { word: "", sub, big: !!opts.big || streak >= 3, sound: loud && !perfect && soundOn(), target: target(opts), calm: reduced() }); } catch (e) { console.warn("fx", show.id, e); }
 }
-/** Wrong answer (opts.timeout for time running out). */
+/** Wrong answer, starring opts.lost. opts.timeout: time ran out (a boxing ring bell first); opts.nobody: a whole room missed it (the crowd groans too). */
 function wrong(opts = {}) {
   const now = Date.now(); if (now - lastAt < 500) return; lastAt = now;
   streak = 0;
-  const show = nextWrong(opts.variant);
-  const snd = opts.sound !== false && soundOn() && !!ac();
-  if (snd && opts.timeout) { const t = AC.currentTime + 0.02; for (let i = 0; i < 3; i++) osc(AC, "square", 1320, t + i * 0.13, 0.07, 0.05); }
-  const o = { word: "", sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.42 : 0, target: target(opts), calm: reduced() };
-  try { show.run(K, o); } catch (e) { console.warn("fx", show.id, e); }
+  const loud = opts.sound !== false, snd = loud && soundOn();
+  if (!due.wrong) prepare();
+  const plain = PLAIN.find((x) => x.id === (opts.variant || due.wrong.m.id));
+  if (snd && opts.timeout) play("timeup"); else if (snd && opts.nobody) play("awww", { delay: plain ? 0.6 : 1.7 });
+  if (!plain && bigShow("wrong", opts.variant, { lost: opts.lost || [me()], sub: opts.sub || (opts.timeout ? "Time's up" : opts.nobody ? "Nobody got it" : ""), sound: loud })) return;
+  const show = plain || PLAIN[0]; if (plain) line_up("wrong");
+  try { show.run(K, { word: "", sub: opts.sub || "", sound: snd, lead: opts.timeout ? 0.7 : 0, target: target(opts), calm: reduced() }); } catch (e) { console.warn("fx", show.id, e); }
 }
-/** End of a game: drum roll, fanfare, confetti and lights. */
+/** End of a game: drum roll, then lights and confetti on its last hit. */
 function finale(opts = {}) {
   lastAt = Date.now();
-  if (opts.sound !== false && soundOn()) SND.finale();
+  const own = performance.now() - endedAt < 9000; // the game has just played its own ending
+  if (opts.sound !== false && !own) play("finale");
   if (reduced()) return;
+  let gone = false; const leave = () => (gone = true); window.addEventListener("gamesroom:leave", leave, { once: true });
   setTimeout(() => {
+    window.removeEventListener("gamesroom:leave", leave); if (gone) return;
     add("gs-flash gold", "", 700);
     add("gs-beam l", "", 2600); add("gs-beam r", "", 2600);
     canvas(3.2, (x, t, s) => {
@@ -278,46 +293,28 @@ function finale(opts = {}) {
       drawBulbs(x, s, t, "gold", Math.max(0, Math.min(1, t / 0.1, (3.2 - t) / 0.5)));
       drawConfetti(x, s, t, 3.2);
     });
-  }, 1050);
+  }, own ? 300 : 3300); // the drum roll's last hit
 }
-/* ---------------- the Cashier payout loop (Kevin 2026-12-06) ----------------
- * Coins pouring out of a machine's hopper into a metal tray, looping quietly behind the end page.
- * Made in Web Audio: each coin is a few bright inharmonic partials plus a tiny click; they arrive in uneven bursts. */
-function coin(a, t, dest, level = 1) {
-  const f = 2600 + Math.random() * 2600, v = (0.018 + Math.random() * 0.02) * level, d = 0.12 + Math.random() * 0.28;
-  for (const [m, k] of [[1, 1], [1.47, 0.6], [2.09, 0.45], [2.83, 0.25]]) {
-    const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * m, t);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * k, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + d / Math.sqrt(m));
-    o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.05);
-  }
-  const s = noise(a), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = "highpass"; bp.frequency.value = 5000;
-  env(a, g, t, 0.05 * level, 0.001, 0.025); s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + 0.04);
+/* ---------------- the Cashier (Kevin 2026-12-06) ---------------- */
+/** Coins pouring into a metal tray, once, as the winner's chips land (Kevin 2026-12-25; it used to loop). song: the game's theme
+ *  song is playing on the page, so there is no drum roll to wait for (or to talk over the song) and the coins sit under it. */
+export function payoutSound(root, song = false) {
+  if (song) endedAt = performance.now();
+  const wait = song ? 1.6 : 4.2, stop = play("coins", { delay: wait, vol: song ? .6 : 1 }), till = performance.now() + (wait + 8) * 1000;
+  const timer = setInterval(() => {
+    if (root.isConnected && soundOn() && performance.now() < till) return;
+    clearInterval(timer); stop();
+  }, 200);
 }
-export function payoutSound(root) {
-  let a = null, bus = null, next = 0, timer = 0, startAt = 0;
-  const stop = () => { clearInterval(timer); if (bus && a) { const t = a.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.4); } window.removeEventListener("gamesroom:leave", stop); };
-  const tick = () => {
-    if (!root.isConnected) return stop();
-    if (!soundOn()) { next = 0; return; }
-    if (!a) { a = ac(); if (!a) return; bus = a.createGain(); bus.gain.value = 0.8; const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000; bus.connect(lp); lp.connect(MASTER); startAt = a.currentTime + 1.4; }
-    if (!next) next = Math.max(a.currentTime + 0.05, startAt);
-    // schedule ~0.5 s ahead: a burst of coins, then a short lull
-    while (next < a.currentTime + 0.5) {
-      const n = 6 + Math.floor(Math.random() * 18), rate = 0.035 + Math.random() * 0.03;
-      for (let i = 0; i < n; i++) coin(a, next + i * rate * (0.6 + Math.random() * 0.8), bus, 0.7 + Math.random() * 0.5);
-      next += n * rate + 0.15 + Math.random() * 0.9;
-    }
-  };
-  timer = setInterval(tick, 200); tick();
-  window.addEventListener("gamesroom:leave", stop);
-}
-export const fx = { right, wrong, finale, resetStreak, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
+export const fx = { right, wrong, finale, resetStreak, prepare, RIGHT: RIGHT.map((x) => x.id), WRONG: WRONG.map((x) => x.id) };
 
 /* ---------------- watching the games ----------------
  * Every game marks answers the same way: a .feedback line turns .good or .bad (solo), or a .round-line of
  * ✓ / ✗ names appears (party), and a .result panel appears at the end. Watching for those means every
  * game gets the effects without each one wiring them in. */
 export function watch(root) {
+  tv = true; setTimeout(() => preload(COMMON), 1500);
+  clock.onSecond = () => play("clock"); // the last five seconds of any timer bar
   const seen = new WeakSet();
   const onFeedback = (el) => {
     if (seen.has(el)) return;
@@ -330,10 +327,11 @@ export function watch(root) {
   };
   const onRoundLine = (el) => {
     if (seen.has(el)) return; seen.add(el);
+    const who = el._who || [], won = who.filter((x) => x.ok).map((x) => x.p), lost = who.filter((x) => !x.ok).map((x) => x.p), cast = who.length ? { won, lost } : {}; // the players themselves (party.js roundLine)
     const winners = [...el.querySelectorAll(".who.good")].map((w) => (w.querySelector(".nm") || w).textContent.replace(/^✓\s*/, "").replace(/\s*\+\d+$/, ""));
     const all = el.querySelectorAll(".who").length;
-    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : all > 1 ? winners.join(" · ") : undefined, big: winners.length === all && all > 1 });
-    else wrong({ title: all > 1 ? "Nobody got it!" : "Wrong!" });
+    if (winners.length) right({ sub: winners.length === all && all > 1 ? "Everyone got it!" : all > 1 ? winners.join(" · ") : undefined, big: winners.length === all && all > 1, ...cast });
+    else wrong({ nobody: all > 1, ...cast });
   };
   const scan = (node) => {
     if (node.nodeType !== 1) return;
@@ -341,6 +339,7 @@ export function watch(root) {
     else if (node.matches(".feedback")) onFeedback(node);
     else if (node.matches(".result") || node.querySelector(".result")) finale();
     node.querySelectorAll(".round-line").forEach(onRoundLine);
+    if (!due.right && (node.matches(".answer, .feedback") || node.querySelector(".answer, .feedback"))) prepare(); // a quiz has started
   };
   new MutationObserver((list) => {
     for (const m of list) {

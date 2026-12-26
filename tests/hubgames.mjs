@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "slots",
+const ALL = ["five-dice", "chess", "blackjack", "roulette", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -30,7 +30,7 @@ await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
-async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.test(id) ? 360_000 : 150_000) {
+async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ? 360_000 : 150_000) {
   await tv.goto(`${base}/#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
@@ -38,6 +38,7 @@ async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.t
   while (Date.now() < end) {
     if (await tv.locator(".result").count()) break;
     if (shots && shot < 1 && Date.now() > end - limit + 6000) { await tv.screenshot({ path: `${shots}/${label}-${id}.png` }); shot++; }
+    const skip = tv.locator(".film:not(.out) .film-skip"); if (await skip.count()) await skip.click({ timeout: 800 }).catch(() => {}); // Five Dice and Chess have two films
     await step();
     await tv.waitForTimeout(60);
   }
@@ -50,9 +51,9 @@ async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.t
 for (const id of GAMES) {
   await playOn(id, "solo", async () => {
     // Roulette's table has dozens of spots, so press Spin some of the time or it never gets there.
-    const go = tv.locator("main button:not([disabled]):visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
+    const go = tv.locator("main button:not([disabled]):visible, .grail-next button:visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
     if (Math.random() < 0.3 && await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
-    const c = tv.locator("main button:not([disabled]):visible");
+    const c = tv.locator("main button:not([disabled]):visible, .grail-next button:visible");
     const n = await c.count();
     if (n) await c.nth(Math.floor(Math.random() * n)).click({ timeout: 800 }).catch(() => {});
   });
@@ -78,7 +79,7 @@ for (const name of ["Ann", "Bea", "Cal"]) {
   await ph.goto(`${base}/play?code=${code}`);
   await ph.locator(".name-input").fill(name);
   await ph.getByRole("button", { name: "Join" }).click();
-  await ph.locator(".wait-text").filter({ hasText: "You're in" }).waitFor({ timeout: 10_000 });
+  await ph.locator(".rm-view, .wait-text:has-text(\"You're in\")").first().waitFor({ timeout: 10_000 });
   phones.push(ph);
 }
 await tv.keyboard.press("Escape");
@@ -105,13 +106,34 @@ async function phoneTurn(ph, i) {
     await c.click({ timeout: 500, force: true }).catch(() => {}); await c.click({ timeout: 500, force: true }).catch(() => {});
     return;
   }
-  // Checkers on the phone: tap a piece that can move, then one of its glowing squares.
-  const ckCan = ph.locator("#pad .pk-ck .ck-sq.can");
-  if (await ckCan.count()) {
-    await ckCan.nth(Math.floor(Math.random() * (await ckCan.count()))).click({ timeout: 500 }).catch(() => {});
-    const d = ph.locator("#pad .pk-ck .ck-sq.dest");
-    if (await d.count()) await d.first().click({ timeout: 500 }).catch(() => {});
-    return;
+  // Hold'em: Fold / Call / Raise on your go (mostly call so hands reach a showdown); on the raise screen pick Raise.
+  const he = ph.locator("#pad .he-pbtn");
+  if (await he.count()) {
+    if (shots && phoneShots < 30 && Math.random() < 0.3) await ph.screenshot({ path: `${shots}/phone-he-${phoneShots++}.png` }).catch(() => {});
+    const k = await he.count(), r = Math.random();
+    return he.nth(k > 3 ? k - 1 : r < 0.1 ? 0 : r < 0.85 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
+  }
+  // Blackjack: chips then Deal me in; on your go mostly Hit / Stand, sometimes Double or Split.
+  const bjChips = ph.locator("#pad .bj-p .bj-prack button:not([disabled])");
+  if (await bjChips.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
+    if (Math.random() < 0.5) return bjChips.nth(Math.floor(Math.random() * Math.min(3, await bjChips.count()))).click({ timeout: 500 }).catch(() => {});
+    return ph.locator("#pad .bj-p .bj-pbtn.on:not([disabled])").click({ timeout: 500 }).catch(() => {});
+  }
+  const bjAct = ph.locator("#pad .bj-p .bj-grid .bj-pbtn:not([disabled])");
+  if (await bjAct.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
+    const k = await bjAct.count(), r = Math.random();
+    return bjAct.nth(r < 0.45 ? 0 : r < 0.85 || k < 3 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
+  }
+  // Craps: shooter throws; bettors tap a bet or two then Done.
+  const crThrow = ph.locator("#pad .cr-p .cr-pbtn.on").filter({ hasText: "Throw" });
+  if (await crThrow.count()) return crThrow.click({ timeout: 500 }).catch(() => {});
+  const crRows = ph.locator("#pad .cr-p .cr-row:not([disabled]), #pad .cr-p .cr-numsp button");
+  if (await crRows.count()) {
+    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-cr-${phoneShots++}.png` }).catch(() => {});
+    if (Math.random() < 0.5) return crRows.nth(Math.floor(Math.random() * (await crRows.count()))).click({ timeout: 500 }).catch(() => {});
+    return ph.locator("#pad .cr-p .cr-pbtn.on").click({ timeout: 500 }).catch(() => {});
   }
   // Three Card Poker: peek at the cards first.
   const covers = ph.locator("#pad .pk-cover:not(.off)");
@@ -122,14 +144,14 @@ async function phoneTurn(ph, i) {
     await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
     return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
   }
-  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
+  const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-item, #pad .dk-btn, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-face, #pad .bp-tap");
   const n = await opts.count();
   if (!n) return;
   if (shots && i === 0 && phoneShots < 30 && Math.random() < 0.15) await ph.screenshot({ path: `${shots}/phone-${phoneShots++}.png` }).catch(() => {});
   // Prefer a playable card or a real choice over toggling dice forever.
   const cards = ph.locator("#pad button.pc");
   if (await cards.count() && Math.random() < 0.8) return cards.nth(Math.floor(Math.random() * (await cards.count()))).click({ timeout: 500 }).catch(() => {});
-  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-mat, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-say, #pad .pk-face, #pad .bp-tap");
+  const pads = ph.locator("#pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-item, #pad .dk-btn, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-face, #pad .bp-tap");
   const k = await pads.count();
   if (k) return pads.nth(Math.floor(Math.random() * k)).click({ timeout: 500 }).catch(() => {});
   await opts.nth(Math.floor(Math.random() * n)).click({ timeout: 500 }).catch(() => {});
@@ -139,7 +161,7 @@ for (const id of GAMES) {
     await Promise.all(phones.map(phoneTurn));
     const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
-  }); // random chess and checkers get longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
+  }); // random chess gets longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
 }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }

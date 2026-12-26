@@ -84,8 +84,9 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
       wrap.append(...btns);
       return wrap;
     };
-    const icons = pick("set-icons", ICONS.map((x) => ({ id: x.id, label: x.name, cls: "set-ico", kid: iconEl(x.id) })), (x) => x.id === st.icon, (x) => { st.icon = x.id; }, "Your character");
-    const cols = pick("set-cols", COLORS.map((c, i) => ({ id: c, label: COLOR_NAMES[i], cls: "set-col", style: { "--c": `var(${c})` } })), (x) => x.id === st.color, (x) => { st.color = x.id; }, "Favourite chip colour");
+    const repaint = () => icons.querySelectorAll(".set-ico").forEach((b, i) => b.replaceChildren(iconEl(ICONS[i].id, "pico", st.color))); // the characters wear the chosen chip colour
+    const icons = pick("set-icons", ICONS.map((x) => ({ id: x.id, label: x.name, cls: "set-ico", kid: iconEl(x.id, "pico", st.color) })), (x) => x.id === st.icon, (x) => { st.icon = x.id; }, "Your character");
+    const cols = pick("set-cols", COLORS.map((c, i) => ({ id: c, label: COLOR_NAMES[i], cls: "set-col", style: { "--c": `var(${c})` } })), (x) => x.id === st.color, (x) => { st.color = x.id; repaint(); }, "Favourite chip colour");
     const msg = h("p", { class: "set-msg", role: "status" });
     const save = h("button", { type: "button", class: "btn mq set-save", onclick: async () => {
       if (!st.name.trim()) { nameIn.focus(); msg.textContent = "Please enter a name."; return; }

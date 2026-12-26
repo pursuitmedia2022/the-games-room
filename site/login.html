@@ -7,8 +7,11 @@
   <script>
     // TV mode, same as the main page: the TV app's user agent (or ?tv=1) lays the page out 1600px wide.
     (function () {
-      var tv = /TheGamesRoomTV|TheCollectionTV/i.test(navigator.userAgent);
-      try { if (new URLSearchParams(location.search).get("tv") === "1" || localStorage.getItem("grTV") === "1") tv = true; } catch (e) {}
+      var tv = /TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(navigator.userAgent); // LG TV app = webOS
+      try {
+        var qs0 = new URLSearchParams(location.search), nx = qs0.get("next") || "";
+        if (qs0.get("tv") === "1" || /[?&]tv=1/.test(nx) || localStorage.getItem("grTV") === "1") tv = true;
+      } catch (e) {}
       if (tv) {
         document.documentElement.classList.add("tv");
         var m = document.querySelector('meta[name="viewport"]');

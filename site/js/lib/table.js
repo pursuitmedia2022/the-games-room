@@ -2,6 +2,7 @@
 // games are dealt as. Cards are dealt face down and flip over one after another.
 import { SUIT, EMBLEM } from "./emblems.js";
 import { fxLogo } from "./logofx.js";
+import { crackleLogo } from "./crackle.js";
 
 const GOLD = "#e2c07f";
 const suitSvg = (s, size, col = GOLD) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${SUIT[s]}" fill="${col}"/></svg>`;
@@ -22,7 +23,7 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   for (const [k, v] of Object.entries(data)) a.dataset[k] = v;
   const idx = (pos) => `<span class="ix ${pos}"><b>${rank}</b>${suitSvg(suit, 22)}</span>`;
   const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
-  const mid = logo ? `${fxLogo(logo) || `<img src="${logo}" alt="">`}${tag}` : `<span class="ttl">${title}</span>${tag}`;
+  const mid = logo ? `${fxLogo(logo) || crackleLogo(logo) || `<img src="${logo}" alt="">`}${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
     <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(EMBLEM[emblem + "-bot"] ? emblem + "-bot" : emblem)}</span>`}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
@@ -42,7 +43,7 @@ const CHIPS = [
   [150, -48, "#2a8a4a", -20, 1.2], [262, -30, "#c8102e", 70, 1.15], [1010, -52, "#1d5fbf", -40, 1.15],
   [-52, 190, "#c8102e", -12, 1.3], [-30, 280, "#1d5fbf", 24, 1.2], [40, 600, "#111", 8, 1.25, "#d4b07a"], [-56, 660, "#2a8a4a", 40, 1.2],
   [40, 832, "#1d5fbf", 18, 1.25], [125, 864, "#c8102e", -25, 1.15],
-  [1545, 300, "#111", 30, 1.3, "#d4b07a"], [1470, 380, "#c8102e", -8, 1.2], [1550, 470, "#d4b07a", 60, 1.15, "#111"],
+  [1538, 170, "#111", 30, 1.3, "#d4b07a"], [1475, 600, "#c8102e", -8, 1.25], [1548, 678, "#d4b07a", 60, 1.2, "#111"], // one high, two low (Kevin 2026-12-23)
   [1475, 832, "#2a8a4a", 14, 1.3], [1390, 864, "#111", -30, 1.15, "#d4b07a"],
 ];
 const chip = ([x, y, c, rot, s, edge = "#fff"]) => `<svg class="pchip${(x < 100 || x > 1400) && y < 800 ? " edge" : ""}${x < 400 && y < 0 ? " topleft" : ""}${x < 500 && y > 800 ? " botleft" : ""}${y < 0 ? " top" : ""}${y > 800 ? " bot" : ""}" style="left:${(x / 16).toFixed(2)}vw;top:${(y / 9).toFixed(2)}vh;transform:rotate(${rot}deg) scale(${s})" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/><g transform="translate(29 29) scale(.66)">${diceG(edge, c)}</g></svg>`;
@@ -87,9 +88,8 @@ export function tableDeco() {
 }
 
 /* ---------- Player chips (Kevin 2026-12-05): one table chip per phone in the room, dropped onto the felt ---------- */
-// Each seat gets its own table colour, the player's character icon near the middle and a 3-letter name.
-const SEAT = [["#c8102e", "#fff"], ["#1d5fbf", "#fff"], ["#2a8a4a", "#fff"], ["#111", "#d4b07a"],
-  ["#6b2fa0", "#fff"], ["#e08a1a", "#fff"], ["#d4b07a", "#111"], ["#0f8a8a", "#fff"]];
+// Each seat gets its own table colour, the player's chip character and a 3-letter name plate.
+const SEAT = ["#c8102e", "#1d5fbf", "#2a8a4a", "#26262c", "#6b2fa0", "#e08a1a", "#d4b07a", "#0f8a8a"];
 const TILT = [-9, 6, -4, 10, -7, 4, -11, 8], LIFT = [0, 1.6, -1.2, 2, -0.6, 1.2, -1.6, 0.8];
 const short = (n) => (String(n || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3) || "???").toUpperCase();
 let pcRow = null;
@@ -102,17 +102,15 @@ export function playerChips({ party, iconEl, iconFor }) {
     const keep = new Set(ps.map((p) => p.pid));
     pcRow.querySelectorAll(".pkc").forEach((el) => { if (!keep.has(el.dataset.pid)) { el.classList.add("gone"); setTimeout(() => el.remove(), 400); } });
     ps.forEach((p, i) => {
-      const [c, edge] = SEAT[p.slot % SEAT.length];
+      const c = SEAT[p.slot % SEAT.length];
       let el = pcRow.querySelector(`.pkc[data-pid="${CSS.escape(p.pid)}"]:not(.gone)`);
       if (!el) {
         el = h2("div", "pkc drop"); el.dataset.pid = p.pid;
-        el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${edge}" stroke-width="9" stroke-dasharray="12.87 9.97"/><circle cx="50" cy="50" r="33" fill="none" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/></svg>`;
-        el.append(iconEl(iconFor(p), "pc-ico"), h2("span", "pc-nm"));
+        el.append(iconEl(iconFor(p), "pc-ico", c), h2("span", "pc-nm"));
         el.addEventListener("animationend", () => el.classList.remove("drop"), { once: true });
       }
       el.style.setProperty("--tilt", TILT[p.slot % 8] + "deg");
       el.style.setProperty("--lift", LIFT[p.slot % 8] + "vh");
-      el.style.color = edge;
       el.querySelector(".pc-nm").textContent = short(p.name);
       el.setAttribute("aria-label", p.name);
       pcRow.append(el);

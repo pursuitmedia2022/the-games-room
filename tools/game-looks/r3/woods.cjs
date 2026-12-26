@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),fs=require('fs');
+const N={q:"1. Honey oak",r:"2. Walnut",s:"3. Cherry",t:"4. Pale ash"};
+const T=[["B",4],["U",2],["M",3],["F",4],["K",5],["E",1],["Q",10]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:2000,height:1500}});
+const cell=k=>`<div><h2>${N[k]}</h2><section><img src="data:image/png;base64,${fs.readFileSync(`/tmp/c3/words-${k}-2.png`,'base64')}"></section></div>`;
+await p.goto("http://127.0.0.1:8790/tools/game-looks/r3/index.html").catch(()=>{});await p.setContent(`<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700;800&display=block" rel="stylesheet"><style>body{margin:0;background:#17386f;font-family:"Open Sans";color:#fff;padding:30px 40px;display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;box-sizing:border-box}h2{margin:0 0 10px;font-size:34px}p{margin:0 0 26px;display:flex;gap:10px}u{width:22px}i{width:78px;height:78px;border-radius:12px;font:800 46px/74px "Open Sans";text-align:center;position:relative}s{position:absolute;right:8px;bottom:3px;font:700 17px/20px "Open Sans";text-decoration:none}section{height:655px;overflow:hidden;border-radius:14px;position:relative}img{position:absolute;width:1880px;left:-125px;top:-205px}</style>${Object.keys(N).map(cell).join("")}`);
+await p.evaluate(()=>document.fonts.ready);console.log(await p.evaluate(()=>document.fonts.check("800 46px \"Open Sans\"")+" "+document.fonts.size));await p.waitForTimeout(500);await p.screenshot({path:'/tmp/woods.jpg',type:'jpeg',quality:92});await b.close()})()

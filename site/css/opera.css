@@ -1,0 +1,82 @@
+/* Sound Check, The Phantom's Last Act (games/sound-check.js, lib/phantom.js, phone/opera.js). An opera house: eight boxes, three candles each.
+   The stage is 1600 x 900 units, scaled by the game; the picture runs 200 units past each side and 180 past the top and bottom. */
+body.ingame[data-felt="lk-opera"], body.phone.on-felt[data-felt="lk-opera"] { --lk1: #7c1a2b; --lk2: #4c0d1a; --lk3: #240509; --op-gold: #f2cf8a; }
+body.ingame[data-felt="lk-opera"] .nr-bot { background: linear-gradient(rgba(20,3,8,.3), rgba(20,3,8,.3)), var(--felt-noise), var(--lk2); }
+body.ingame[data-felt="lk-opera"]:has(#op) { background: #2a070d; overflow: hidden; }
+body.ingame[data-felt="lk-opera"]:has(#op) .nr-bot { background: linear-gradient(rgba(62,10,22,.88), rgba(30,4,10,.96)); border-top: 1.5px solid rgba(224,166,60,.65); height: var(--nr-bot); z-index: 1; clip-path: none !important; }
+body.ingame[data-felt="lk-opera"]:has(#op) :is(.nr-line, .ladder) { display: none; } /* the players sit in the boxes */
+
+.op-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: #fff; text-align: left; font: 700 20px/1.3 "Open Sans", sans-serif; }
+.op-stage > *, .op-boxes > * { position: absolute; } .op-boxes { inset: 0; }
+.op-bg { left: -200px; top: -180px; width: 2000px; height: 1260px; background: linear-gradient(90deg, #2a070d, rgba(42,7,13,0) 130px, rgba(42,7,13,0) 1870px, #2a070d), linear-gradient(rgba(24,4,9,.8) 180px, rgba(24,4,9,0) 300px), url(/brand/sound-check/house.webp) center / 100% 100%; box-shadow: 0 0 0 1200px #2a070d; transition: filter .8s; }
+.op-cut { transition: opacity .7s; } .op-dark { opacity: 0; } .op-dark.on { opacity: 1; }
+
+/* a flame: its point sits on the wick */
+.op-flame { position: absolute; width: 0; height: 0; transform: scale(var(--k, 1)); pointer-events: none; }
+.op-flame::before { content: ""; position: absolute; left: -46px; top: -58px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,180,80,.5), rgba(255,140,40,.16) 50%, transparent); transition: opacity .3s; }
+.op-flame > i { position: absolute; left: -6px; top: -25px; width: 12px; height: 27px; border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%; background: radial-gradient(ellipse at 50% 78%, #fffbe6 22%, #ffd873 52%, #ff9a2a 86%); box-shadow: 0 0 9px 2px rgba(255,170,60,.75); transform-origin: 50% 100%; animation: op-flicker 1.3s ease-in-out var(--d, 0s) infinite alternate; transition: opacity .25s, scale .25s; }
+@keyframes op-flicker { 0% { transform: rotate(-3deg) scaleY(.95); } 35% { transform: rotate(2deg) scaleY(1.07); } 70% { transform: rotate(-1deg) scaleY(.98); } 100% { transform: rotate(3deg) scaleY(1.04); } }
+.op-flame > u { position: absolute; left: -7px; top: -16px; width: 14px; height: 14px; border-radius: 50%; background: rgba(225,220,225,.75); filter: blur(4px); opacity: 0; }
+.op-flame.out::before { opacity: 0; } .op-flame.out > i { opacity: 0; scale: 1.5 .1; } .op-flame.out > u { animation: op-smoke 1.7s ease-out; }
+@keyframes op-smoke { 0% { opacity: .9; } 100% { opacity: 0; transform: translate(12px, -74px) scale(3); } }
+
+/* the players in their boxes */
+.op-seat { width: 0; height: 0; } .op-chip { position: absolute; left: calc(var(--s) / -2); bottom: 0; width: var(--s); height: var(--s); filter: drop-shadow(0 5px 6px rgba(0,0,0,.5)); transition: filter .7s, opacity .7s; } .op-chip svg, .op-bow svg, .oq-chip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.op-seat.ghost .op-chip { opacity: .66; filter: grayscale(.8) sepia(.35) hue-rotate(165deg) brightness(1.2) drop-shadow(0 0 12px rgba(150,190,255,.75)); animation: op-float 3.4s ease-in-out infinite alternate; } @keyframes op-float { to { transform: translateY(-9px); } }
+.op-seat.away { opacity: 0; transition: opacity .3s; }
+.op-name { width: 0; } .op-name > b { position: absolute; left: -82px; width: 164px; top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 800 18px/1.3 "Open Sans", sans-serif; text-shadow: 0 1px 4px #000, 0 0 5px #000, 0 0 3px #000; } .op-name.ghost > b { color: #cfdcff; }
+.op-tag { position: absolute; left: 0; top: -30px; translate: -50% 0; padding: 3px 12px; border-radius: 15px; background: #fff6e2; color: #3a0a14; font: 800 15px/1.35 "Open Sans", sans-serif; white-space: nowrap; opacity: 0; } .op-tag.on { opacity: 1; animation: op-pop .25s; } @keyframes op-pop { from { transform: scale(.6); } }
+.op-tag.gold { background: #f2cf8a; } .op-tag.good { background: #169a55; color: #fff; } .op-tag.bad { background: #a3122c; color: #fff; }
+
+/* the question and the news, in front of the stage curtain */
+.op-box { left: 499px; top: 142px; width: 602px; height: 420px; border-radius: 14px; background: linear-gradient(160deg, rgba(56,9,21,.95), rgba(28,4,10,.95)); box-shadow: 0 20px 40px rgba(20,2,6,.5), inset 0 0 0 2px #d9a54a; overflow: hidden; }
+.op-in { position: absolute; inset: 0; box-sizing: border-box; padding: 22px 32px; display: flex; flex-direction: column; justify-content: center; animation: op-in .3s ease-out; } @keyframes op-in { from { opacity: 0; transform: translateY(10px); } }
+.op-k { font: 800 17px/1.3 "Open Sans", sans-serif; letter-spacing: .06em; color: var(--op-gold); }
+body.ingame main .op-in .question { margin: 8px 0 20px; max-width: none; max-height: 156px; text-align: left; text-wrap: balance; font: 800 38px/1.18 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; }
+.op-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.op-ans { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 16px 0 9px; border-radius: 33px; background: rgba(255,240,220,.1); box-shadow: inset 0 0 0 2px rgba(224,176,90,.65); transition: background .2s, opacity .25s; }
+button.op-ans { cursor: pointer; } button.op-ans:disabled { cursor: default; }
+.op-ans .key { all: unset; flex: none; width: 48px; height: 48px; } .op-ans .key svg { display: block; width: 100%; height: 100%; }
+.op-ans .label { flex: 1; min-width: 0; max-height: 54px; overflow-wrap: break-word; line-height: 1.12; font-size: 24px; }
+button.op-ans:is(:hover, :focus-visible):not(:disabled) { background: #f2cf8a; color: #3a0a14; }
+.op-ans.off { opacity: .4; } .op-ans.wrong { opacity: 1; background: #b3202f; box-shadow: inset 0 0 0 2px #fff; } .op-ans.correct { background: #169a55; box-shadow: inset 0 0 0 2px #fff; }
+.op-clues { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; gap: 8px; }
+.op-clues li { box-sizing: border-box; height: 54px; display: flex; align-items: center; padding: 0 0 0 16px; border-left: 3px solid rgba(224,176,90,.35); line-height: 1.22; color: transparent; font-weight: 600; transition: color .4s, border-color .4s; } .op-clues li.on { color: #fff; border-color: #f2cf8a; }
+.op-big { margin: 8px 0 12px; font: 900 50px/1.08 "Cinzel Decorative", "Open Sans", serif; text-wrap: balance; overflow-wrap: break-word; } .title .op-big { font-size: 62px; }
+body.ingame main .op-in p:not(.question) { margin: 0 0 6px; max-width: none; font: 700 24px/1.36 "Open Sans", sans-serif; color: #fff; text-align: left; text-wrap: pretty; } body.ingame main .op-in p.op-fact { margin-top: 10px; font-size: 19px; font-weight: 600; color: #f1d9c4; }
+.op-in.tight { padding-block: 12px; } .tight .op-big { font-size: 36px; margin: 4px 0 8px; } body.ingame main .op-in.tight p:not(.question) { font-size: 20px; } body.ingame main .op-in.tight p.op-fact { font-size: 16px; margin-top: 4px; }
+
+.op-box.mini { top: 250px; height: 190px; } .mini .op-in { text-align: center; } .mini .op-big { font-size: 42px; }
+
+/* the Phantom */
+.op-phantom { left: 800px; top: 772px; width: 0; } .op-ph { position: absolute; left: -58px; bottom: 0; width: 116px; animation: op-sway 4.4s ease-in-out infinite alternate; transform-origin: 50% 90%; } @keyframes op-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-4px); } }
+.op-ph img { display: block; width: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); } .op-ph .wild { position: absolute; inset: 0; opacity: 0; } .op-ph.puff { animation: op-puff .55s cubic-bezier(.3,1.6,.5,1) 2; } @keyframes op-puff { 0% { transform: scale(1); } 40% { transform: scale(1.22) translateY(-8px); } 100% { transform: scale(1); } }
+.op-ph.puff .wild, .wins .wild { opacity: 1; } .op-ph.puff img:first-child, .wins .op-ph img:first-child { opacity: 0; }
+body.ingame main .op-says { position: absolute; left: 76px; bottom: 14px; width: 232px; margin: 0; max-width: none; font: italic 700 18px/1.32 "Open Sans", sans-serif; color: #ffe9c8; text-align: left; text-shadow: 0 1px 4px #000, 0 0 8px #000, 0 0 3px #000; opacity: 0; } body.ingame main .op-says.on { opacity: 1; animation: op-in .35s ease-out; }
+
+/* the bow */
+.op-box.bow { background: none; box-shadow: none; height: 230px; top: 128px; } .bow .op-in { text-align: center; } .bow .op-big { font-size: 58px; color: var(--op-gold); text-shadow: 0 3px 12px #1c0408, 0 0 4px #1c0408; } .bow .op-k { font-size: 21px; color: #fff; text-shadow: 0 2px 8px #1c0408; } .bow .tight .op-big { font-size: 42px; } .op-in.bow.tight .op-big { font-size: 42px; }
+.bowing .op-bg { filter: brightness(.6); } .op-spot { left: 440px; top: 60px; width: 720px; height: 600px; background: radial-gradient(ellipse 210px 44px at 50% 536px, rgba(255,236,190,.75), transparent), linear-gradient(rgba(255,236,190,0), rgba(255,236,190,.3)); clip-path: polygon(47% 0, 53% 0, 81% 92%, 72% 98%, 28% 98%, 19% 92%); animation: op-in .5s; pointer-events: none; }
+.op-bows { left: 480px; width: 640px; top: 396px; height: 200px; display: flex; justify-content: center; align-items: flex-end; gap: 24px; } .op-bow { width: 176px; height: 176px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); transform-origin: 50% 100%; animation: op-bow 1.5s ease-in-out .5s 3; } .many .op-bow { width: 92px; height: 92px; }
+@keyframes op-bow { 0%, 100% { transform: none; } 45%, 60% { transform: perspective(500px) rotateX(-48deg) translateY(6px); } }
+.op-phantom.sulk { left: 612px; } .sulk .op-ph { filter: brightness(.7); animation: none; transform: rotate(-14deg); } .op-phantom.wins { left: 800px; top: 600px; z-index: 2; } .wins .op-ph { left: -110px; width: 220px; animation: op-bow 1.7s ease-in-out .6s 3; }
+@media (prefers-reduced-motion: reduce) { .op-in, .op-bow, .op-ph, .op-flame > i, .op-seat.ghost .op-chip { animation: none !important; } }
+
+/* ---------- the phone ---------- */
+body.phone.on-felt[data-felt="lk-opera"][data-felt] { background: linear-gradient(rgba(34,4,12,.62), rgba(34,4,12,.5) 60%, rgba(34,4,12,.35)), url(/brand/sound-check/phone.webp) center / cover fixed; background-color: #3a0813; }
+body.phone[data-felt="lk-opera"] #pad { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
+body.phone[data-felt="lk-opera"] .pk-rapid { justify-content: center; gap: 20px; } body.phone[data-felt="lk-opera"] #pad .pk-rapid .pk-q { margin: 0; text-align: center; font: 800 1.35rem/1.25 "Open Sans", sans-serif; }
+body.phone[data-felt="lk-opera"] .pk-meta { background: none; border: 0; padding: 0; color: var(--op-gold); font: 700 1.05rem "Open Sans", sans-serif; } body.phone[data-felt="lk-opera"] .pk-sub { text-align: center; color: #f1d9c4; }
+body.phone[data-felt="lk-opera"] .pk-tile { background: rgba(34,4,12,.86); box-shadow: inset 0 0 0 2px rgba(224,176,90,.7); } body.phone[data-felt="lk-opera"] .pk-tile.hit { background: #f2cf8a; color: #3a0a14; }
+.oq-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; } .oq-page.dead .oq-candles img { filter: grayscale(.7) brightness(.65); }
+.oq-big { font: 900 2.5rem/1.08 "Cinzel Decorative", "Open Sans", serif; color: #fff; text-wrap: balance; text-shadow: 0 2px 10px rgba(30,2,8,.8); overflow-wrap: anywhere; } .oq-page.bow .oq-big { color: var(--op-gold); }
+body.phone[data-felt="lk-opera"] .oq-line { margin: 0; font: 700 1.08rem/1.42 "Open Sans", sans-serif; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 1px 6px rgba(30,2,8,.9); }
+.oq-candles { display: flex; gap: 16px; margin: 54px 0 14px; } .oq-candles > span { position: relative; width: 68px; } .oq-candles > span:nth-child(2) { translate: 0 -16px; } .oq-candles img { display: block; width: 100%; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); } .oq-candles .op-flame { left: 50%; top: 6px; --k: 1.7; }
+.oq-haunt { flex: 1; display: flex; flex-direction: column; gap: 10px; } .oq-haunt .pk-bar { flex: none; } .oq-haunt .oq-big { margin-top: 16px; text-align: center; }
+.oq-seats { margin: auto 0; display: grid; gap: 13px; } .oq-seat { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; height: 82px; padding: 0 22px 0 14px; border-radius: 20px; background: rgba(34,4,12,.86); box-shadow: inset 0 0 0 2px rgba(224,176,90,.7); color: #fff; cursor: pointer; transition: background .15s, transform .1s; }
+.oq-seat.hit { background: #f2cf8a; color: #3a0a14; transform: scale(.97); } .oq-seat:focus-visible { outline: 3px solid #fff; }
+.oq-chip { flex: none; width: 50px; height: 50px; margin-top: 10px; } .oq-seat b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 1.12rem/1.3 "Open Sans", sans-serif; } .oq-dots { position: relative; flex: none; width: 70px; height: 30px; } .oq-dots .op-flame { left: 10px; top: 28px; --k: .95; } .oq-dots .op-flame:nth-child(2) { left: 35px; } .oq-dots .op-flame:nth-child(3) { left: 60px; } .oq-dots .op-flame::before { display: none; } .oq-dots .op-flame.out > i { opacity: .22; scale: .8; background: #cdb9b0; box-shadow: none; animation: none; } .oq-dots .op-flame.out > u { display: none; }
+.oq-seats.many { gap: 9px; } .many .oq-seat { height: 66px; border-radius: 17px; } .many .oq-chip { width: 40px; height: 40px; }
+@media (orientation: landscape) and (max-height: 520px) { .oq-candles { margin: 40px 0 4px; } .oq-candles > span { width: 44px; } .oq-candles .op-flame { --k: 1.1; } .oq-big { font-size: 1.9rem; } .oq-seats { grid-template-columns: 1fr 1fr; } .oq-seat, .many .oq-seat { height: 54px; } .oq-haunt .oq-big { margin-top: 4px; } }
+/* the intro film: the theatre wall, not blue, beside it on odd-shaped screens */
+body.ingame[data-felt="lk-opera"] > .film { background: #3a0a18; }

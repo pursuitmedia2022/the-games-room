@@ -1,8 +1,10 @@
 /* Phone controller. Big, thumb-friendly targets. */
 body.phone { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; -webkit-tap-highlight-color: transparent; font-size: 16px; }
 body.phone html { font-size: 16px; }
-.phone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.phone-top .wordmark { font-weight: 300; font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+.phone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 18px; border-bottom: 1px solid var(--line); }
+/* just the dice, no name, to keep the header light (Kevin 2026-12-23) */
+.phone-top .wordmark-text { display: none; }
+body.phone .phone-top .wordmark-icon { width: 46px; height: 44px; margin: 0; }
 .me-chip { padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: .85rem; background: color-mix(in srgb, var(--c, var(--accent)) 25%, var(--surface)); border: 1px solid var(--c, var(--accent)); max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pad { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
 #pad .question { font-size: 1.25rem; margin: 0; }
@@ -43,10 +45,10 @@ body.phone html { font-size: 16px; }
 #pad .events .event { min-height: 56px; }
 
 /* Character picker on the join screen */
-.icon-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.icon-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px 8px; padding-top: 14px; }
 .icon-opt { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); padding: 0; display: grid; place-items: center; cursor: pointer; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
 .icon-opt .pico svg { width: 100%; height: 100%; display: block; }
-.icon-opt .pico { width: 74%; height: 74%; display: block; }
+.icon-opt .pico { width: 72%; height: 72%; margin-top: 12%; display: block; }
 .icon-opt[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 35%, var(--surface)); transform: scale(1.08); box-shadow: 0 0 0 3px rgba(212,176,122,.35); }
 .me-chip { display: inline-flex; align-items: center; gap: 8px; padding-left: 4px; }
 .me-chip .pico { width: 24px; height: 24px; border-radius: 50%; background: var(--c, var(--accent)); display: grid; place-items: center; flex: none; }
@@ -63,9 +65,9 @@ body.phone html { font-size: 16px; }
 .me-chip { width: 46px; height: 46px; max-width: none; padding: 0; border: 0; border-radius: 50%; background: var(--c, var(--accent)); display: grid; place-items: center; flex: none;
   box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: transform .12s ease; }
 .me-chip:active { transform: scale(.94); }
-.me-chip .pico { width: 78%; height: 78%; background: none; border-radius: 0; }
+.me-chip .pico { width: 100%; height: 100%; background: none; border-radius: 0; }
 .me-chip .pico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .me-chip[hidden] { display: none; }
 .pulse { width: 96px; height: 96px; display: grid; place-items: center; }
-.pulse .pico { width: 78%; height: 78%; }
+.pulse .pico { width: 100%; height: 100%; }
 .pulse .pico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }

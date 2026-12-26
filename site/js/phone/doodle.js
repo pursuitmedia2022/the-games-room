@@ -2,10 +2,19 @@
 // doodle(m, ctx) handles every { t: "dd", step } message from the TV.
 import { h, countdown } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { fitCanvas, drawStroke, drawTail, redraw, INKS, SIZES, PAPER, BOX_W, BOX_H } from "../lib/doodle.js";
+import { fitCanvas, drawStroke, drawTail, redraw, INKS, SIZES, PAPER, BOX_W, BOX_H, crayonEl, spiralEl, ringTimer, waxMask } from "../lib/doodle.js";
 
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
 let guessUi = null; // the live guess screen, so feedback can land in it
+
+// Sketch pad look (Kevin 2026-12-13): pad page with a spiral, Kalam handwriting, sticky notes, V1's felt crayon box.
+function ring(ms, ctx) {
+  const r = ringTimer();
+  if (ms) ctx.clock(countdown(ms, (l) => r.set(l / ms, l), () => {})); else r.el.style.visibility = "hidden";
+  r.set(1, ms || 0);
+  return r.el;
+}
+const page = (...kids) => h("div", { class: "dd-ppage" }, spiralEl(), ...kids);
 
 function clockBar(ms, ctx) {
   if (!ms) return null;
@@ -50,21 +59,24 @@ function draw(m, ctx) {
   const strokes = [];
   let ink = INKS[0], size = SIZES[1], erasing = false;
   let g = null;
+  waxMask(cv);
   const pad = h("div", { class: "dd-ppaper", style: { background: PAPER } }, cv);
   const fb = h("div", { class: "dd-pfb", "aria-live": "polite" });
   const inks = h("div", { class: "dd-inks" });
   const sizes = h("div", { class: "dd-sizes" });
   const paintTools = () => {
-    inks.replaceChildren(...INKS.map((c) => h("button", { type: "button", class: "dd-ink" + (!erasing && c === ink ? " on" : ""), style: { "--ink": c }, "aria-label": "Colour", onclick: () => { ink = c; erasing = false; feel.tick(); paintTools(); } })));
-    sizes.replaceChildren(...SIZES.map((s) => h("button", { type: "button", class: "dd-size" + (s === size ? " on" : ""), "aria-label": `Pen size ${s}`, onclick: () => { size = s; feel.tick(); paintTools(); } }, h("i", { style: { width: s / 2.4 + 4 + "px", height: s / 2.4 + 4 + "px" } }))),
-      h("button", { type: "button", class: "dd-tool" + (erasing ? " on" : ""), onclick: () => { erasing = !erasing; feel.tick(); paintTools(); } }, "Rubber"),
-      h("button", { type: "button", class: "dd-tool", onclick: () => { if (!strokes.length) return; strokes.pop(); redraw(g, strokes); ctx.send({ t: "ddd", k: "u" }); feel.tick(); } }, "Undo"),
-      h("button", { type: "button", class: "dd-tool", onclick: () => { strokes.length = 0; redraw(g, strokes); ctx.send({ t: "ddd", k: "x" }); feel.thunk(); } }, "Clear"));
+    [...inks.children].forEach((b, i) => b.classList.toggle("on", !erasing && INKS[i] === ink));
+    sizes.replaceChildren(...SIZES.map((s, i) => h("button", { type: "button", class: "dd-size" + (s === size ? " on" : ""), "aria-label": `Pen size ${s}`, onclick: () => { size = s; feel.tick(); paintTools(); } }, h("i", { style: { width: s / 2.4 + 4 + "px", height: s / 2.4 + 4 + "px" } }))),
+      h("button", { type: "button", class: "dd-tool" + (erasing ? " on" : ""), onclick: () => { erasing = !erasing; feel.tick(); paintTools(); } }, "rub"),
+      h("button", { type: "button", class: "dd-tool", onclick: () => { if (!strokes.length) return; strokes.pop(); redraw(g, strokes); ctx.send({ t: "ddd", k: "u" }); feel.tick(); } }, "undo"),
+      h("button", { type: "button", class: "dd-tool", onclick: () => { strokes.length = 0; redraw(g, strokes); ctx.send({ t: "ddd", k: "x" }); feel.thunk(); } }, "clear"));
   };
+  // the crayon box: one crayon per ink, the chosen one pops up
+  inks.append(...INKS.map((c) => { const b = h("button", { type: "button", class: "dd-ink", style: { "--ink": c }, "aria-label": "Colour", onclick: () => { ink = c; erasing = false; feel.tick(); paintTools(); } }); b.append(crayonEl(c, 110, 26, { up: true })); return b; }));
+  const box = h("div", { class: "dd-cbox" }, inks, h("div", { class: "dd-cfront" }, h("b", {}, "DOODLE DUEL"), h("small", {}, " · 9 CRAYONS")));
   paintTools();
-  ctx.screen(h("div", { class: "dd-p dd-pdraw" }, clockBar(m.ms, ctx),
-    h("div", { class: "dd-pword" }, h("small", {}, "DRAW"), h("b", {}, m.word)), pad, fb, inks, sizes,
-    h("p", { class: "explain center small" }, "No letters or numbers. Everyone's watching the TV.")));
+  ctx.screen(h("div", { class: "dd-p dd-pdraw" }, page(
+    h("div", { class: "dd-ptop" }, h("div", { class: "dd-pword" }, h("small", {}, "Draw this:"), h("b", {}, m.word)), ring(m.ms, ctx)), pad, fb, box, sizes)));
   g = fitCanvas(cv);
   const ro = new ResizeObserver(() => { g = fitCanvas(cv); redraw(g, strokes); });
   ro.observe(cv);
@@ -107,10 +119,11 @@ function draw(m, ctx) {
 
 function guess(m, ctx) {
   feel.tick();
-  const input = h("input", { class: "name-input dd-gin", maxlength: 40, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "Type a guess", "aria-label": "Your guess" });
+  const input = h("input", { class: "dd-gin", maxlength: 40, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "write it here…", "aria-label": "Your guess" });
   const fb = h("p", { class: "dd-gfb", "aria-live": "polite" });
   const mine = h("div", { class: "dd-mine" });
   const maskEl = h("div", { class: "dd-pmask" }, m.mask);
+  const note = h("div", { class: "dd-pnote" }, h("div", { class: "dd-pnwho" }, "Your guess"), input);
   const form = h("form", { class: "dd-gform", onsubmit: (e) => {
     e.preventDefault();
     const v = input.value.trim();
@@ -119,10 +132,9 @@ function guess(m, ctx) {
     feel.thunk();
     input.value = "";
     input.focus();
-  } }, input, h("button", { class: "btn", type: "submit" }, "Guess"));
-  ctx.screen(h("div", { class: "dd-p" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, `${String(m.artist || "").toUpperCase()} IS DRAWING`),
-    maskEl, h("p", { class: "explain center" }, "Watch the TV and type what you think it is. Guess as often as you like."),
-    form, fb, mine));
+  } }, note, h("button", { class: "c3p-btn gold big", type: "submit" }, "Stick it"));
+  ctx.screen(h("div", { class: "dd-p dd-pguess" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, `${String(m.artist || "").toUpperCase()} IS DRAWING`),
+    maskEl, form, fb, mine, h("p", { class: "explain center small" }, "Watch the TV and guess as often as you like.")));
   input.focus();
   guessUi = { mask: maskEl, fb: (x) => {
     if (x.close) { feel.good(); fb.textContent = `"${x.text}" is close!`; fb.className = "dd-gfb close"; }

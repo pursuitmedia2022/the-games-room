@@ -80,7 +80,7 @@ await phone.waitForSelector(".cast-btn:not([hidden])", { state: "attached", time
 if ((await phone.evaluate(() => window.__castOpts.receiverApplicationId)) !== "TEST1234") fail("receiver app id not set");
 await phone.evaluate(() => document.querySelector(".cast-btn").click());
 await phone.waitForURL((u) => u.pathname === "/play" && u.searchParams.get("code") === code, { timeout: 15000 });
-await phone.waitForFunction(() => /You're in/.test(document.body.textContent), null, { timeout: 15000 });
+await phone.waitForFunction(() => /You're in/.test(document.body.textContent) || !!document.querySelector(".rm-view"), null, { timeout: 15000 });
 console.log("sender ok: Cast button, phone joined room", code, "as Casty");
 
 // 4. iPhone: no Cast button at all.

@@ -1,6 +1,6 @@
 // Turn and choice helpers for the table games (Classic, Casino, Drinking hubs).
 // One call asks one or more players to pick from a few buttons: on the TV (solo, remote or mouse) or on each phone (party).
-import { h, getPref, setPref } from "./util.js";
+import { h, getPref, setPref, countdown } from "./util.js";
 import { party, collect, isParty, phoneTell, COLORS } from "./party.js";
 import { badge } from "./players.js";
 import { ICONS } from "./players.js";
@@ -9,9 +9,11 @@ import { ICONS } from "./players.js";
  * Ask players to pick. buttons: [{ id, label, style? }] or per(p) => buttons (each player can get different ones).
  * Remote players answer on their phones (all at once); a local player answers with TV buttons drawn into `container`.
  * phone(p): extra fields for that player's phone prompt, e.g. { cards, pick } to show their private hand.
+ * until(p): a promise that gives up on that phone early (e.g. it left the room).
+ * onIn(p): called as each phone answers.
  * Resolves Map(pid -> chosen id, or null if the clock ran out).
  */
-export async function choose(players, container, { q = "", text = "", buttons, per, phone, ms = 0, bar, tvLabel, cls = "" } = {}) {
+export async function choose(players, container, { q = "", text = "", buttons, per, phone, ms = 0, bar, tvLabel, cls = "", until, onIn } = {}) {
   const list = (p) => (per ? per(p) : buttons);
   const out = new Map();
   const remote = players.filter((p) => p.remote);
@@ -20,8 +22,10 @@ export async function choose(players, container, { q = "", text = "", buttons, p
   if (remote.length > 1 && container) { status = h("div", { class: "who-row tg-status", "aria-label": "Who has answered" }); container.append(status); }
   const chips = new Map();
   if (status) status.replaceChildren(...remote.map((p) => { const c = badge(p); chips.set(p.id, c); return c; }));
-  const jobs = remote.map((p) => collect([p], { kind: "buttons", q, text, buttons: list(p), ...(phone ? phone(p) : {}) }, { ms, bar: remote.length === 1 ? bar : null })
-    .then((m) => { const a = m.get(p.id); out.set(p.id, a ? a.value : null); chips.get(p.id)?.classList.add("in"); }));
+  // several phones answer at once, so one clock runs the TV's bar for all of them
+  const clock = bar && ms && remote.length > 1 ? countdown(ms, (l) => bar.set(l / ms)) : null;
+  const jobs = remote.map((p) => collect([p], { kind: "buttons", q, text, buttons: list(p), ...(phone ? phone(p) : {}) }, { ms, bar: remote.length === 1 ? bar : null, until: until && until(p) })
+    .then((m) => { const a = m.get(p.id); out.set(p.id, a ? a.value : null); chips.get(p.id)?.classList.add("in"); if (a) onIn?.(p); }));
   for (const p of local) {
     jobs.push(new Promise((resolve) => {
       const row = h("div", { class: "tg-actions " + cls, role: "group", "aria-label": tvLabel || q || "Your move" },
@@ -34,6 +38,7 @@ export async function choose(players, container, { q = "", text = "", buttons, p
     }));
   }
   await Promise.all(jobs);
+  clock?.stop();
   status && status.remove();
   return out;
 }

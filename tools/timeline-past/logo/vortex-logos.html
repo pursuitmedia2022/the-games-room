@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Timeline logos with the game's vortex</title>
+<!-- Timeline logos on the real vortex (vortex.webp = worlds.py vortex). node shot.cjs <outdir> renders each one to a transparent 1280 x 720 png. Serve from site/ so /brand works. -->
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=block&text=TIMELNtimeln%C4%B1%20" rel="stylesheet"><style>*{margin:0}body{background:none}.l{width:1280px;height:720px;position:relative}svg{display:block;overflow:visible}text{font-family:"Gilda Display"}</style><div id="o"></div>
+<script type="module">
+const o=document.getElementById("o"),r=(n)=>n.toFixed(1);await document.fonts.load('100px "Gilda Display"',"TIMELINEtimelineı");
+const cv=document.createElement("canvas").getContext("2d");const adv=(s,z,ls=0)=>{cv.font=`${z}px "Gilda Display"`;return cv.measureText(s).width+ls*s.length};const ink=(c,z)=>{cv.font=`${z}px "Gilda Display"`;const m=cv.measureText(c);return{l:-m.actualBoundingBoxLeft,r:m.actualBoundingBoxRight,t:m.actualBoundingBoxAscent}};
+const DEF=`<defs><linearGradient id="ltr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".5" stop-color="#ffe9c4"/><stop offset="1" stop-color="#ffb978"/></linearGradient>
+<radialGradient id="sun"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff6e2"/><stop offset=".86" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ffb070"/></radialGradient><radialGradient id="halo"><stop offset="0" stop-color="#ffdca8" stop-opacity=".95"/><stop offset=".35" stop-color="#ff8fb0" stop-opacity=".45"/><stop offset="1" stop-color="#b040d0" stop-opacity="0"/></radialGradient>
+<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#b98cff"/><stop offset=".6" stop-color="#ffd0e0"/><stop offset="1" stop-color="#fff6e0"/></linearGradient>
+<filter id="gl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#12042e" flood-opacity=".75"/></filter></defs>`;
+/* letters with a solid plum side, so they stand up on any felt */
+const word=(s,x,y,z,{ls=0,anchor="start",sw=3,depth=9}={})=>{const a=`x="${x}" font-size="${z}" letter-spacing="${ls}" text-anchor="${anchor}"`;let b="";for(let i=depth;i>0;i--)b+=`<text ${a} y="${y+i}" fill="#5a1f8e" stroke="#5a1f8e" stroke-width="${sw}" stroke-linejoin="round">${s}</text>`;return `<g filter="url(#sh)">${b}<text ${a} y="${y}" fill="url(#ltr)" stroke="url(#ltr)" stroke-width="${sw}" stroke-linejoin="round">${s}</text></g>`};
+const sun=(x,y,q,h=2.4)=>`<circle cx="${x}" cy="${y}" r="${q*h}" fill="url(#halo)"/><circle cx="${x}" cy="${y}" r="${q}" fill="url(#sun)"/>`;
+const couch=(x,y,w,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M${-w*.13} ${w*.7} Q${-w*.1} ${w*.95} 0 ${w*1.2} Q${w*.1} ${w*.95} ${w*.13} ${w*.7}Z" fill="#ffb02e"/><path d="M${-w*.07} ${w*.7} Q0 ${w*1.1} ${w*.07} ${w*.7}Z" fill="#fff3cf"/><image href="/brand/timeline/ride.webp" x="${-w*.76}" y="${-w*1.12}" width="${w*1.52}" height="${w*1.9}"/></g>`;
+const line=(d,w=9)=>`<path d="${d}" fill="none" stroke="#ff9ad0" stroke-width="${w*2.4}" opacity=".7" stroke-linecap="round" filter="url(#gl)"/><path d="${d}" fill="none" stroke="url(#ln)" stroke-width="${w}" stroke-linecap="round"/>`;
+const node=(x,y,q=13)=>`<circle cx="${x}" cy="${y}" r="${q*1.55}" fill="#2a1158" stroke="#e8a75a" stroke-width="${q*.36}"/><circle cx="${x}" cy="${y}" r="${q*.82}" fill="#fff8ea"/>`;
+const at=(d,ts)=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);const L=p.getTotalLength();return ts.map(t=>{const q=p.getPointAtLength(L*t);return[q.x,q.y]})};
+const RC=["#ffd8b0","#ffab8c","#ff7f9e","#e85cb4","#b944c8","#8a3ad0","#5f34c0","#4428a0"];
+const rings=(cx,cy,q0,step,n,sq=.62)=>RC.slice(0,n).map((c,i)=>{const q=q0+step*i;return `<ellipse cx="${cx}" cy="${cy}" rx="${q}" ry="${q*sq}" fill="none" stroke="${c}" stroke-width="${10+i*1.8}" opacity="${1-i*.055}" stroke-dasharray="${q*2.6} ${q*.18} ${q*1.1} ${q*.12}" transform="rotate(${i*47*(1)} ${cx} ${cy})" style="${sq===1?"":"transform:none"}"/>`}).join("");
+const W=1280,F=[];
+// the vortex cut out along one of its own rings (middle 1053, 586, radius 536 in the picture), as an ellipse rx by ry. dim = how much to darken it behind the letters
+let vid=0;const vortex=(cx,cy,rx,ry=rx,dim=0,q=536)=>{const i=++vid,k=rx/q,j=ry/q;return `<ellipse cx="${cx}" cy="${cy}" rx="${rx*1.12}" ry="${ry*1.12}" fill="url(#halo)" opacity=".55"/><clipPath id="v${i}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#v${i})"><image href="/__logo/vortex.webp" x="${cx-1053*k}" y="${cy-586*j}" width="${1800*k}" height="${1500*j}" preserveAspectRatio="none"/>${dim?`<rect x="${cx-rx}" y="${cy-ry}" width="${rx*2}" height="${ry*2}" fill="#7a35c8" opacity="${dim}" style="mix-blend-mode:multiply"/>`:""}</g>`};
+const mid=(s,y,z,ls,opt={},cx=640)=>{const w=adv(s,z,ls)-ls;return word(s,cx-w/2,y,z,{ls,...opt})};
+F.push(()=>vortex(640,300,292)+mid("TIMELINE",628,236,8,{depth:13,sw:4}));
+F.push(()=>vortex(640,300,292)+mid("Timeline",634,300,2,{depth:13,sw:4}));
+F.push(()=>vortex(640,360,350,350,.8)+mid("TIME",352,284,10,{depth:14,sw:9})+mid("LINE",602,284,10,{depth:14,sw:9}));
+F.push(()=>vortex(640,360,612,318,.8)+mid("TIMELINE",440,224,6,{depth:13,sw:9}));
+F.push(()=>{const z=196,ls=2,a=adv("TIME",z,ls)-ls,b=adv("LINE",z,ls)-ls,R=100,g=10,x=(1280-a-b-2*R-2*g)/2;return vortex(x+a+g+R,360,R)+word("TIME",x,426,z,{ls,depth:9,sw:4})+word("LINE",x+a+2*g+2*R,426,z,{ls,depth:9,sw:4})});
+F.push(()=>vortex(640,300,292)+mid("Time-Line",634,268,0,{depth:13,sw:4}));
+// round 3 (Kevin: "Font from 1.... Logo from 3", "Make it more a vortex"): the spiral (swirl.webp = worlds.py swirl), d wide, middle at cx, cy. A soft shadow under the letters keeps them clear
+const swirl=(cx,cy,d,sx=1)=>`<image href="/__logo/swirl.webp" x="${cx-d*sx/2}" y="${cy-d/2}" width="${d*sx}" height="${d}" preserveAspectRatio="none"/>`;
+const shade=(s,x,y,z,ls)=>`<text x="${x}" y="${y}" font-family="Gilda Display" font-size="${z}" letter-spacing="${ls}" fill="#4b1a9c" stroke="#4b1a9c" stroke-width="30" stroke-linejoin="round" style="filter:blur(12px);mix-blend-mode:multiply">${s}</text>`;
+const lit=(s,y,z,ls)=>{const w=adv(s,z,ls)-ls,x=640-w/2;return shade(s,x,y+4,z,ls)+word(s,x,y,z,{ls,depth:13,sw:4})};
+F.push(()=>swirl(640,360,736)+lit("TIMELINE",438,236,8));
+F.push(()=>swirl(640,360,736)+lit("TIME",350,270,8)+lit("LINE",594,270,8));
+F.push(()=>swirl(640,300,620)+lit("TIMELINE",650,236,8));
+F.push(()=>swirl(640,360,736)+lit("Timeline",446,290,2)); // 10: Kevin's pick (2026-12-25): "First but I need writing not capitalized". saved as site/brand/games/timeline.webp, quality 92
+F.push(()=>lit("Timeline",446,290,2)); // 11: its letters alone, for the intro film, where the vortex turns behind them
+F.forEach((f,i)=>o.insertAdjacentHTML("beforeend",`<div class="l" id="l${i+1}"><svg width="1280" height="720" viewBox="0 0 1280 720">${DEF}${f()}</svg></div>`));document.title="ready";
+</script>

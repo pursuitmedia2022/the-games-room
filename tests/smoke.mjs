@@ -5,8 +5,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const GAMES = ["one-take", "lie-detector", // Final Reel has its own test: tests/reel.mjs
-  "double-bill", "sound-check", "timeline", "odd-one-out", "close-call", "the-ladder"];
+const GAMES = [ // Final Reel has its own test: tests/reel.mjs; Lie Detector: tests/truthmachine.mjs
+  "odd-one-out"]; // Close Call (tests/cannonballs.mjs), Sound Check (tests/soundcheck.mjs), Timeline (tests/timeline.mjs), Double Bill, The Last Million, One Take, Full House and Take Your Pick have their own tests: tests/doublebill.mjs, tests/liveateight.mjs, tests/fullhouse.mjs, tests/takeyourpick.mjs
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
@@ -38,8 +38,8 @@ for (const id of GAMES) {
       await page.screenshot({ path: `${shots}/${id}.png` });
       shot = true;
     }
-    // Click whatever moves the game forward.
-    const clickable = page.locator(".answer:not([disabled]), .event:not([disabled]), .btn:not([disabled])");
+    // Click whatever moves the game forward (a placed Timeline card would only come back off the line).
+    const clickable = page.locator(".answer:not([disabled]):not(.placed), .ob-crate:not([disabled]), .event:not([disabled]), .btn:not([disabled])");
     const n = await clickable.count();
     if (n) {
       const el = clickable.nth(Math.floor(Math.random() * n));
@@ -56,7 +56,7 @@ for (const id of GAMES) {
 
 // Mobile layout check: no horizontal scroll at phone width.
 await page.setViewportSize({ width: 375, height: 760 });
-for (const id of ["", "the-ladder", "timeline"]) {
+for (const id of ["", "odd-one-out", "timeline"]) {
   await page.goto(`${base}/#/${id}`);
   if (id) await page.getByRole("button", { name: "Start" }).click();
   await page.waitForTimeout(400);

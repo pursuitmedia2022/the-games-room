@@ -1,6 +1,7 @@
 // Roulette: a single-zero wheel and the whole betting table on the TV (Kevin 2026-12-05).
 // Everyone places as many chips as they like, on numbers, columns, dozens or the even-money boxes,
 // and the chips show up on the table in each player's colour as they go down. Then the wheel spins.
+// A wide screen gets the casino table seen from above (lib/roulettetable.js); small screens keep the plain wheel and layout.
 // Numbers pay 35 to 1, columns and dozens 2 to 1, the rest evens. Play chips only.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
@@ -10,6 +11,13 @@ import { chipEl } from "../../lib/cards.js";
 import { badge } from "../../lib/players.js";
 import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, FREE } from "../../lib/casino.js";
 import { SPOT, SPOTS, boardEl, colour, spotName, DEALER } from "../../lib/rboard.js";
+import { lookFelt } from "../../lib/looks.js";
+import { railOn } from "../../lib/rail.js";
+import { rouletteTable, tableReady, callOf } from "../../lib/roulettetable.js";
+import { play as sound } from "../../lib/fx.js";
+import { musicStart, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { HOME_FILM } from "../../lib/rlfilm.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
@@ -124,14 +132,22 @@ function clockEl() {
   return { el, set(left, total) { arc.setAttribute("stroke-dasharray", `${(C * Math.max(0, left)) / total} ${C}`); num.textContent = Math.max(0, Math.ceil(left / 1000)); el.classList.toggle("low", left <= LAST_MS); } };
 }
 
+let filmShown = false; // the intro film plays once per opening of the app
+
 export default async function play(root, game) {
   const life = lifecycle();
-  const ui = shell(root, game);
+  const ui = shell(root, game), loading = tableReady();
+  const film = !filmShown; if (film) HOME_FILM.load(); else themeSong("onemoretime", "riviera"); // the film has the song in it, and nothing else plays before it
   await intro(ui.body, game, {
     rules: ["Pick a chip, then put it on the table: a number, a column, a dozen, red or black, odd or even, high or low. Bet as many spots as you like.", "On phones, drag chips from your stacks onto the table before the dealer calls no more bets. Everyone's chips show on the TV in their colour.", "Numbers pay 35 to 1, columns and dozens 2 to 1, everything else evens. " + FREE],
   });
   if (!life.alive) return;
+  await loading;
+  if (!life.alive) return;
+  lookFelt("roulette"); // the lobby keeps its usual look
   const players = gamePlayers();
+  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(HOME_FILM, players); if (!life.alive) return; }
+  musicStart("riviera");
   const partyMode = isParty(players);
   sitDown(players);
   const history = [];
@@ -148,6 +164,8 @@ export default async function play(root, game) {
     h("div", { class: "rl-right" }, h("div", { class: "rl-top" }, dealer.el, clock.el), boardBox, acts),
     seats);
 
+  let tv = null; // the casino table, on a wide screen
+
   while (round < ROUNDS && inPlay(players).length && life.alive) {
     round++;
     casinoHud(ui, players, round);
@@ -155,9 +173,10 @@ export default async function play(root, game) {
     table.forEach((p) => { p.bets = new Map(); p.chip = 25; p.ready = false; });
     const me = partyMode ? null : table[0];
     let win = null;
-    hist.replaceChildren(...history.slice(-8).reverse().map((n) => h("span", { class: colour(n) }, n)));
-    ui.body.replaceChildren(room);
-    bowl.idle();
+    // checked every spin, in case the window changed
+    if (railOn() && !document.documentElement.classList.contains("lphone")) { if (!tv?.live()) tv = rouletteTable(ui.body, players, { party: partyMode }); tv.open(table, round, ROUNDS); tv.history(history); }
+    else { tv = null; hist.replaceChildren(...history.slice(-8).reverse().map((n) => h("span", { class: colour(n) }, n))); ui.body.replaceChildren(room); bowl.idle(); }
+    const say = (main, small) => (tv || dealer).say(main, small), tick = (left, total) => (tv ? tv.clock(left, total) : clock.set(left, total)), clockOff = () => (tv ? tv.clockOff() : clock.el.classList.add("off"));
     const chipsOnTable = () => {
       const m = new Map();
       for (const p of table) for (const [id, amt] of p.bets) { if (!m.has(id)) m.set(id, []); m.get(id).push({ c: `var(${p.color})`, amt }); }
@@ -165,10 +184,11 @@ export default async function play(root, game) {
     };
     const place = (p, id) => {
       if (!SPOT[id] || staked(p) + p.chip > p.score) return false;
-      p.bets.set(id, (p.bets.get(id) || 0) + p.chip);
+      p.bets.set(id, (p.bets.get(id) || 0) + p.chip); sound("chips");
       return true;
     };
     const draw = (onSpot) => {
+      if (tv) return tv.draw();
       const focused = document.activeElement?.closest?.(".rl-board") ? document.activeElement.getAttribute("data-id") : null;
       boardBox.replaceChildren(boardEl({ chips: chipsOnTable(), onSpot, win }));
       if (focused) boardBox.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
@@ -181,31 +201,32 @@ export default async function play(root, game) {
     };
 
     // ---- bets ----
-    dealer.say("Place your bets", partyMode ? "Drag your chips onto the table on your phone." : "Pick a chip, then tap the table.");
+    say(tv ? "Place your bets!" : "Place your bets", partyMode ? "Drag your chips onto the table on your phone." : "Pick a chip, then tap the table.");
     if (me) {
       await new Promise((res) => {
-        let resolve = res;
+        let resolve = res, buttons = null;
+        if (tv) buttons = tv.solo(me, CHIPS, { onSpot: (id) => { if (place(me, id)) refresh(); }, onClear: () => { me.bets.clear(); refresh(); }, onSpin: () => { if (me.bets.size) resolve(); } });
         const chipRow = h("div", { class: "rl-chips", role: "group", "aria-label": "Chip value" });
         const spin = h("button", { class: "btn tg-btn", disabled: true, onclick: () => resolve() }, "Spin");
         const clear = h("button", { class: "btn tg-btn alt", onclick: () => { me.bets.clear(); refresh(); } }, "Clear bets");
         const paintChips = () => chipRow.replaceChildren(...CHIPS.map((v) => chipEl(v, { sel: v === me.chip, onPick: () => { me.chip = v; paintChips(); } })));
-        const refresh = () => { draw((id) => { if (place(me, id)) refresh(); }); spin.disabled = !me.bets.size; };
+        const refresh = () => { draw((id) => { if (place(me, id)) refresh(); }); spin.disabled = !me.bets.size; buttons?.ready(me.bets.size > 0); };
         paintChips();
         acts.replaceChildren(chipRow, h("div", { class: "tg-actions" }, clear, spin));
         refresh();
-        boardBox.querySelector(".rspot")?.focus({ preventScroll: true });
+        if (!tv) boardBox.querySelector(".rspot")?.focus({ preventScroll: true });
         // The same countdown and dealer calls as a party game; when the clock runs out the wheel spins anyway.
         clock.el.classList.remove("off");
         const t0 = performance.now();
         const iv = setInterval(() => {
           const left = SOLO_MS - (performance.now() - t0);
-          clock.set(left, SOLO_MS);
-          if (left <= LAST_MS) dealer.say("Last bets, please!", "Press Spin when you're ready, or the wheel goes anyway.");
+          tick(left, SOLO_MS);
+          if (left <= LAST_MS) say("Last bets, please!", "Press Spin when you're ready, or the wheel goes anyway.");
           if (left <= 0 || !life.alive) resolve();
         }, 200);
-        clock.set(SOLO_MS, SOLO_MS);
+        tick(SOLO_MS, SOLO_MS);
         const done = resolve;
-        resolve = () => { clearInterval(iv); clock.el.classList.add("off"); done(); };
+        resolve = () => { clearInterval(iv); clockOff(); done(); };
         window.addEventListener("gamesroom:leave", () => resolve(), { once: true });
       });
     } else {
@@ -216,34 +237,38 @@ export default async function play(root, game) {
         const { pid, msg } = e.detail;
         const p = table.find((x) => x.id === pid);
         if (!p || !msg || msg.t !== "bets" || p.ready) return;
+        const had = staked(p);
         p.bets = new Map();
         for (const [id, amt] of Object.entries(msg.bets || {})) if (SPOT[id] && amt > 0 && staked(p) + amt <= p.score) p.bets.set(id, Math.round(amt));
+        if (staked(p) > had) sound("chips");
         draw(null);
       };
       party.room.addEventListener("from", onLive);
       clock.el.classList.remove("off");
       const t0 = performance.now();
-      const tick = () => {
+      const count = () => {
         const left = BET_MS - (performance.now() - t0);
-        clock.set(left, BET_MS);
-        if (left <= LAST_MS && !table.every((p) => p.ready)) dealer.say("Last bets, please!", "A few seconds left. Lock your chips in on your phone.");
+        tick(left, BET_MS);
+        if (left <= LAST_MS && !table.every((p) => p.ready)) say("Last bets, please!", "A few seconds left. Lock your chips in on your phone.");
       };
-      tick();
-      const iv = setInterval(tick, 200);
+      count();
+      const iv = setInterval(count, 200);
       await Promise.all(table.map((p) => collect([p], { kind: "rboard", q: "Place your bets", chips: CHIPS, score: p.score }, { ms: BET_MS, onAnswer: (pid, v) => {
         onLive({ detail: { pid, msg: { t: "bets", bets: v } } }); p.ready = true; draw(null);
       } })));
       clearInterval(iv);
       party.room.removeEventListener("from", onLive);
-      clock.el.classList.add("off");
+      clockOff();
     }
     if (!life.alive) return;
     draw(null);
-    dealer.say("No more bets!", table.some((p) => p.bets.size) ? "Here goes the ball…" : "Nobody bet this spin. Let's watch anyway.");
+    say("No more bets!", table.some((p) => p.bets.size) ? "Here goes the ball…" : "Nobody bet this spin. Let's watch anyway.");
     acts.replaceChildren();
     phoneWait("No more bets! Watch the wheel…");
     const n = WHEEL[Math.floor(Math.random() * 37)];
-    await bowl.spin(n);
+    const hush = sound("roulette"); sound("pocket", { delay: 6.1 });
+    await (tv || bowl).spin(n);
+    hush();
     if (!life.alive) return;
     history.push(n);
     hist.replaceChildren(...history.slice(-8).reverse().map((x) => h("span", { class: colour(x) }, x)));
@@ -254,6 +279,17 @@ export default async function play(root, game) {
       let w = 0;
       for (const [id, amt] of p.bets) w += SPOT[id].hit(n) ? amt * SPOT[id].pays : -amt;
       if (p.bets.size) wins.set(p.id, w);
+    }
+    if ([...wins.values()].some((w) => w > 0)) sound("rake", { delay: tv ? 2.4 : .4 });
+    if (tv) {
+      say(callOf(n), "");
+      phoneWait(callOf(n));
+      await wait(1900); if (!life.alive) return;
+      const plain = new Map(wins); settle(table, h("div"), wins); casinoHud(ui, players, round);
+      await tv.win(n, plain); if (!life.alive) return;
+      await nextOrAuto(tv.next, players, round < ROUNDS ? "Next spin" : "Final scores", 7000);
+      if (!life.alive) return;
+      continue;
     }
     const name = n === 0 ? "Zero, green" : `${n}, ${colour(n)}`;
     const big = [...wins].filter(([, w]) => w > 0).sort((x, y) => y[1] - x[1])[0];

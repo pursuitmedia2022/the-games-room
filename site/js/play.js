@@ -5,17 +5,36 @@ import { h, getPref, setPref, countdown } from "./lib/util.js";
 import { COLORS } from "./lib/party.js";
 import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
-import { boardEl, SPOT, DEALER } from "./lib/rboard.js";
-import { pieceSvg } from "./lib/chesspieces.js";
-import { partyControl, showResult, resultHold, resetStreak } from "./phone/party.js";
+import { boardEl, SPOT } from "./lib/rboard.js";
+import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
 import { pnIdle } from "./phone/phony.js";
 import { capIdle } from "./phone/capitalism.js";
-import { rfIdle } from "./phone/rankfile.js";
 import { doodle } from "./phone/doodle.js";
+import { reel } from "./phone/reel.js";
 import { spectrum } from "./phone/spectrum.js";
+import { motive } from "./phone/motive.js";
+import { lastcard } from "./phone/lastcard.js";
+import { holdem } from "./phone/holdem.js";
+import { craps } from "./phone/craps.js";
+import { blackjack } from "./phone/blackjack.js";
+import { fullhouse } from "./phone/fullhouse.js";
+import { takeyourpick } from "./phone/takeyourpick.js";
+import { liveateight } from "./phone/liveateight.js";
+import { lastmillion } from "./phone/lastmillion.js";
+import { sumgods } from "./phone/sumgods.js";
+import { truthmachine } from "./phone/truthlab.js";
+import { overboardPage } from "./phone/overboard.js";
+import { doublebill } from "./phone/doublebill.js";
+import { timelinePage } from "./phone/timeline.js";
+import { cannonball } from "./phone/cannon.js";
+import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
+import { setGame, wearFelt } from "./phone/skins.js";
+import { cashier } from "./phone/cashier.js";
+import { hasSet, phoneEnd } from "./lib/endpage.js";
+import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");
@@ -38,13 +57,18 @@ const screen = (...kids) => {
   clocks.forEach((t) => t && t.stop()); clocks = nextClocks; nextClocks = [];
   clearTimeout(queued);
   pad.replaceChildren(...kids.filter((k) => k != null));
+  wearFelt();
 };
 const ctx = {
   screen: (...kids) => screen(...kids),
   answer: (id, value) => answer(id, value),
   send: (obj) => send(obj),
   clock: (t) => { if (t) nextClocks.push(t); return t; },
-  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico"),
+  name: () => (me && me.name) || "",
+  me: () => (me && me.pid) || "",
+  chip: () => myChip(),
+  color: () => (me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4"),
+  icon: () => iconEl((me && me.icon) || getPref("icon", ""), "pico", (me && (me.color || (me.slot != null && COLORS[me.slot % COLORS.length]))) || "--p4"),
 };
 
 /** Character grid (Final Reel's pieces). get/set the chosen id. */
@@ -54,7 +78,7 @@ function iconPicker(start, onPick) {
     ICONS.map((x) => {
       const b = h("button", { type: "button", class: "icon-opt", role: "radio", "aria-checked": String(x.id === icon), "aria-label": x.name, title: x.name,
         onclick: () => { icon = x.id; picker.querySelectorAll(".icon-opt").forEach((o) => o.setAttribute("aria-checked", String(o === b))); onPick && onPick(icon); } },
-        iconEl(x.id, "pico"));
+        iconEl(x.id, "pico", (me && me.color) || "--p4"));
       return b;
     }));
   picker.value = () => icon;
@@ -181,25 +205,36 @@ async function connect(c, name) {
 }
 setInterval(() => ws && ws.readyState === 1 && ws.send('{"t":"ping"}'), 25_000);
 const send = (obj) => ws && ws.readyState === 1 && ws.send(JSON.stringify(obj));
+remoteInit({ screen: (...k) => screen(...k), send, me: () => me, buzz: (ms) => buzz(ms) });
 const answer = (id, value) => { buzz(); send({ t: "answer", id, value }); waiting("Locked in!", "Eyes on the TV."); };
 
+const NEW_SCREEN = new Set(["nav", "lobby", "wait", "ask", "hand", "done", "host-away", "host-gone", "kicked"]);
 function handle(m) {
+  // Final Reel's red felt stays for the whole game and comes off with the next screen that isn't its own.
+  if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
+  setGame(m);
   switch (m.t) {
     case "welcome":
       me = m;
       setPref("pid:" + code, m.pid);
       paintMe();
       meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
-      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`);
+      document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`); document.body.style.setProperty("--ink", COLORS[m.slot % COLORS.length].slice(3) - 1);
       waiting(`You're in, ${m.name}!`, m.host ? "Watch the TV. The game will start there." : "Waiting for the TV to connect.");
       break;
     // The TV is back on its menu: back to the "You're in" screen.
+    // The TV's menus, mirrored; the host's phone drives them (phone/remote.js, Kevin 2026-12-16).
+    case "nav": clearTimeout(queued); navMsg(m); break;
+    case "navbar": navBar(m); break;
+    case "drv": navDriver(m); break;
     case "lobby": clearTimeout(queued); waiting(`You're in, ${me ? me.name : ""}!`, "Watch the TV. Pick a game there."); break;
     case "wait": {
       // Let the right/wrong flash finish before the next waiting screen.
       const hold = Math.max(resultHold(), tableHold());
-      if (hold) { clearTimeout(queued); queued = setTimeout(() => waiting(m.text || "Watch the TV."), hold); }
-      else waiting(m.text || "Watch the TV.");
+      // A game's own setup screen on the TV ("… is about to start!"): the host's phone gets the remote right there.
+      const show = () => { waiting(m.text || "Watch the TV."); if (/about to start/i.test(m.text || "")) hostPad(); };
+      if (hold) { clearTimeout(queued); queued = setTimeout(show, hold); }
+      else show();
       break;
     }
     case "result": showResult(m, ctx); break;
@@ -212,24 +247,57 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
+    case "ijcrew": dispatchEvent(new CustomEvent("ijcrew", { detail: m.taken })); break; // Inside Job: somebody else has taken a character
+    case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
+    case "thgone": dispatchEvent(new CustomEvent("thgone", { detail: m.taken })); break; // Outrank: somebody else has taken a character
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
-    case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, screen), hold); else capIdle(m, screen); break; }
-    case "rf": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => rfIdle(m, screen), hold); else rfIdle(m, screen); break; }
+    case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
     // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
+    // Final Reel: the TV's board, buttons and questions (phone/reel.js)
+    case "fr": clearTimeout(queued); felt(true); document.body.dataset.felt = "lk-reel"; reel(m, ctx); break;
+    // Full House: your bingo card (phone/fullhouse.js)
+    case "fh": clearTimeout(queued); fullhouse(m, ctx); break;
+    // Take Your Pick: choose a pick, or see what you scored (phone/takeyourpick.js)
+    case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
+    // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
+    case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
+    // Motive: your notebook, what you found out, and the torch (phone/motive.js)
+    case "mo": clearTimeout(queued); motive(m, ctx); break;
+    // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
+    case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Sum of the Gods: how you did, and the Hydra (phone/sumgods.js). News from the Hydra changes the screen that is up.
+    case "sg": clearTimeout(queued); sumgods(m, ctx); break;
+    // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
+    case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
+    // Odd One Out, Odd One Overboard: your balloon, up or down (phone/overboard.js)
+    case "ob": clearTimeout(queued); overboardPage(m, ctx); break;
+    // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
+    case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
+    // Close Call, The Human Cannonballs: where you came down (phone/cannon.js)
+    case "cb": clearTimeout(queued); cannonball(m, ctx); break;
+    // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
+    case "op": clearTimeout(queued); opera(m, ctx); break;
+    // Timeline: where you got to (phone/timeline.js)
+    case "tl": clearTimeout(queued); timelinePage(m, ctx); break;
     // Spectrum: pick a colour, give clues, or place your chip (phone/spectrum.js)
     case "sp": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => spectrum(m, ctx), hold); else spectrum(m, ctx); break; }
+    // LAST CARD!: your secret hand (phone/lastcard.js). Hand updates are instant so the cards never lag the TV.
+    case "lc": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => lastcard(m, ctx), hold); break; } } lastcard(m, ctx); break; }
+    // HOLD'EM: your two secret cards and your betting buttons (phone/holdem.js)
+    case "he": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => holdem(m, ctx), hold); break; } } holdem(m, ctx); break; }
+    // CRAPS: bets, the shooter's flick, results (phone/craps.js)
+    case "cr": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => craps(m, ctx), hold); break; } } craps(m, ctx); break; }
+    // BLACKJACK: bets, Hit / Stand / Double / Split, results (phone/blackjack.js)
+    case "bj": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => blackjack(m, ctx), hold); break; } } blackjack(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
     case "done":
       buzz(80); resetStreak(); felt(false);
-      screen(h("div", { class: "wait" },
-        h("p", { class: "meta" }, m.game),
-        h("div", { class: "big-score" }, m.score),
-        h("p", { class: "wait-text" }, m.of > 1 ? `You came ${ordinal(m.place)} of ${m.of}` : "Final score"),
-        h("p", { class: "explain" }, "Your score is on the high score board. Next game on the TV!")));
+      { const color = me && me.slot != null ? COLORS[me.slot % COLORS.length] : "--p4";
+        screen(hasSet(m.id) ? phoneEnd(m, myChip(), color, ordinal) : cashier(m, { chip: myChip(), color, ordinal })); }
       break;
     case "host-away": waiting("The TV dropped out", "Hang on, it'll reconnect."); break;
     case "host-gone": leaving = true; joinScreen("The TV closed the room. Thanks for playing!"); break;
@@ -254,7 +322,11 @@ function ask(m) {
   const table = tableControl(m);
   if (table) { table(m, ctx); return; }
   const custom = partyControl(m);
-  if (custom) { felt(false); custom(m, ctx); return; }
+  if (custom) {
+    const skin = skinOf(m); // the six quiz games with their own look
+    felt(!!skin); if (skin) document.body.dataset.felt = skin;
+    custom(m, ctx); return;
+  }
   if (m.kind === "choice") {
     screen(bar(), q, h("div", { class: "pad-grid" + (m.big ? " big" : "") },
       m.options.map((o, i) => h("button", { class: `pad-btn c${i}`, onclick: () => answer(m.id, o) },
@@ -315,7 +387,7 @@ function ask(m) {
       if (!SPOT[id] || !take(v)) { buzz(120); return; }
       buzz(); piles.set(v, piles.get(v) - 1); bets.set(id, (bets.get(id) || 0) + v); placed.push([id, v]); sendLive(); paint();
     };
-    const icon = h("span", { class: "rl-picon" }); icon.innerHTML = DEALER;
+    const icon = h("img", { class: "rl-picon", src: "/brand/roulette/gaston.webp", alt: "" }), face = (v) => h("span", { class: "rl-face", style: { "--v": { 10: 0, 25: 2, 50: 1, 100: 8 }[v] ?? 4 } }, h("i", {}, v));
     const callTxt = h("span", {}, "Place your bets"), clockTxt = h("em", {});
     const fill = h("i", {});
     const bal = h("div", { class: "rl-pbal" });
@@ -335,11 +407,11 @@ function ask(m) {
     const pileEl = (v) => {
       const n = piles.get(v);
       const st = h("span", { class: "st" });
-      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = chipEl(v); c.style.setProperty("--i", i); st.append(c); }
-      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `${v} × ${n}`));
+      for (let i = 0; i < Math.min(5, Math.max(1, Math.ceil(n / 3))); i++) { const c = face(v); c.style.setProperty("--i", i); st.append(c); }
+      const b = h("button", { type: "button", class: "rl-pile" + (v === chip ? " sel" : "") + (n ? "" : " out"), "aria-pressed": String(v === chip), "aria-label": `${v} chips, ${n} left` }, st, h("b", {}, `× ${n}`));
       b.addEventListener("pointerdown", (e) => {
         chip = v; [...tray.children].forEach((x) => { x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-        const ghost = chipEl(v); ghost.classList.add("rl-ghost");
+        const ghost = face(v); ghost.classList.add("rl-ghost");
         drag = { v, ghost, x0: e.clientX, y0: e.clientY, moved: false };
         b.setPointerCapture(e.pointerId);
       });
@@ -378,11 +450,11 @@ function ask(m) {
       if (l <= 10_000) { callTxt.textContent = "Last bets, please!"; fill.parentNode.classList.add("low"); }
     }, () => {});
   } else if (m.kind === "chess") {
-    // Chess: your colour at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
+    // Chess, The King's Feast (css/feast.css): your army at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
     const files = "abcdefgh";
     const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
-    const board = h("div", { class: "ck-board ch-board ch-phone", role: "grid", "aria-label": "Chess board" });
-    const note = h("p", { class: "explain" }, "Drag a piece to where it goes, or tap it then tap the square.");
+    const board = h("div", { class: `ck-board ch-board ch-phone fe-pb${m.flip ? " flip" : ""}`, role: "grid", "aria-label": "Chess board" });
+    const man = (p) => h("img", { class: "cpiece", src: `/brand/chess/${(p === p.toUpperCase() ? "w" : "b") + p.toUpperCase()}.webp`, alt: "", draggable: "false" });
     let from = null, drag = null;
     const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
     const go = (a, b) => { const hit = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (hit < 0) return false; buzz(); answer(m.id, hit); return true; };
@@ -392,8 +464,9 @@ function ask(m) {
       board.replaceChildren(...order.map((i, k) => {
         const p = m.b[i], dark = ((i >> 3) + (i & 7)) % 2 === 1, can = movesFrom(i).length > 0;
         const sq = h("div", { class: `ck-sq${dark ? " dark" : ""}${from === i ? " from" : ""}${dests.includes(i) ? " dest" : ""}${can ? " can" : ""}${m.last && m.last.includes(i) ? " last" : ""}${i === m.check ? " check" : ""}`,
-          "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)), html: p ? pieceSvg(p) : null },
-          k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null);
+          "data-i": i, role: "gridcell", "aria-label": files[i & 7] + (8 - (i >> 3)) }, p ? man(p) : null,
+          k % 8 === 0 ? h("span", { class: "ck-coord" }, String(8 - (i >> 3))) : null,
+          k >= 56 ? h("span", { class: "ck-coord file" }, files[i & 7]) : null);
         return sq;
       }));
     };
@@ -430,7 +503,13 @@ function ask(m) {
     };
     board.addEventListener("pointerup", (e) => end(e, true));
     board.addEventListener("pointercancel", (e) => end(e, false));
-    screen(bar(), q, board, note);
+    const checked = m.check >= 0, got = (m.got || []).slice().sort((x, y) => "qrbnp".indexOf(x.toLowerCase()) - "qrbnp".indexOf(y.toLowerCase()));
+    let sure = 0;
+    const quit = h("button", { type: "button", class: "fe-quit", onclick: () => { buzz(); if (sure) { clearTimeout(sure); answer(m.id, "surrender"); return; } quit.textContent = "Sure? Tap again"; sure = setTimeout(() => { sure = 0; quit.textContent = "Surrender"; }, 3000); } }, "Surrender");
+    screen(bar(), h("div", { class: "ck-phone fe-phone" },
+      h("div", { class: "fe-head" }, h("b", {}, checked ? "Check! Save your king" : "Ride out!"), h("span", {}, "Drag a piece, or tap it then its square")),
+      board,
+      h("div", { class: "fe-foot" }, h("div", { class: "fe-took" }, h("span", {}, got.length ? "You’ve taken" : m.flip ? "You lead the blue army" : "You lead the red army"), got.length ? h("div", {}, got.map(man)) : null), quit)));
     paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),

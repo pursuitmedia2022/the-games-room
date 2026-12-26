@@ -1,0 +1,33 @@
+// The end-of-game sets (lib/endpage.js): every player is on the page with a name and score, nothing falls off the screen, on many screen shapes,
+// with ties, nobody winning, a solo player with a new high score, and on the players' phones.
+// Usage: serve the site, then: node tests/endpages.mjs <url> <folder for screenshots> [game,game] [case,case]
+import { createRequire } from "node:module"; import fs from "node:fs";
+const { chromium } = createRequire(import.meta.url)("playwright"); const [base, out, only, cases] = process.argv.slice(2), bad = []; fs.mkdirSync(out, { recursive: true });
+const GAMES = ["outrank", "broadside", "spectrum", "one-take", "last-million", "phony", "motive", "inside-job", "timeline"].filter((g) => !only || only.split(",").includes(g));
+const N = ["Kevin", "Annabelle", "Marcus", "Jo", "Christopher", "Dot", "Eli", "Fran"], TV = [1600, 900];
+// name: [screen, players, winners (null = the top score), the scores]
+const CASES = { eight: [TV, 8, 1], five: [TV, 5, 1], three: [TV, 3, 1], two: [TV, 2, 1], tie: [TV, 6, 2], nobody: [TV, 8, 0], solo: [TV, 1, 1], lost: [TV, 1, 0], square: [[1280, 960], 8, 1], wide: [[2560, 1080], 8, 1], laptop: [[1366, 680], 8, 1], side: [[844, 390], 8, 1], sidesolo: [[844, 390], 1, 1], tall: [[390, 844], 5, 1], tallsolo: [[390, 844], 1, 1] };
+const b = await chromium.launch(); const jobs = GAMES.flatMap((g) => Object.keys(CASES).filter((c) => !cases || cases.split(",").includes(c)).map((c) => [g, c]).concat(!cases || cases.includes("phone") ? [[g, "phonewin"], [g, "phonelose"], [g, "phonehost"], [g, "phonehostside"]] : []));
+async function one([g, c]) {
+  const phone = c.startsWith("phone"), [size, n0, w] = phone ? [c.endsWith("side") ? [844, 390] : c.endsWith("host") ? [375, 667] : [390, 844], 8, 1] : CASES[c], n = g === "inside-job" && c === "nobody" ? 5 : n0, // a losing side is five at most
+    touch = Math.min(...size) < 500, ctx = await b.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch }), p = await ctx.newPage(); p.on("pageerror", (e) => bad.push(`${g} ${c}: ${e.message}`)); p.on("response", (r) => r.status() === 404 && r.url().includes("/brand/ends") && bad.push(`${g} ${c}: missing ${r.url()}`));
+  await p.route("**/api/scores/**", (r) => r.fulfill({ json: { scores: [["Nadia", 700], ["Tom", 610], ["Priya", 400], ["Marcus", 300], ["Jo", 200], ["Bea", 100]].map(([name, score]) => ({ name, score, mode: "party" })), rank: 1 } }));
+  if (phone) { await p.goto(base + "/play.html"); await p.waitForTimeout(700); await p.evaluate(async ({ g, win, host }) => {
+    const { phoneEnd, ownTitle } = await import("/js/lib/endpage.js"), { nameChipEl } = await import("/js/lib/players.js"), { AVATARS } = await import("/js/data/avatars.js"), col = win ? "--p1" : "--p5"; document.body.classList.add("phone", "on-felt");
+    const pad = document.querySelector("#pad") || document.body; pad.replaceChildren(phoneEnd({ id: g, score: win ? 820 : 380, place: win ? 1 : 5, of: 8, won: win, title: win ? ownTitle(g, g === "inside-job" ? "The Family wins" : "") : "" }, nameChipEl({ name: win ? "Kevin" : "Christopher", color: col, icon: AVATARS[win ? 5 : 9].id }), col, (i) => i + (i === 1 ? "st" : "th")));
+  if (host) { document.body.classList.add("rm-barred"); const bar = document.createElement("div"); bar.className = "rm-bar"; bar.innerHTML = '<button class="rm-mq">Play again</button><button class="rm-mq alt">Other games</button>'; document.body.append(bar); }
+  }, { g, win: c === "phonewin" || c.includes("host"), host: c.includes("host") }); }
+  else { await p.goto(base + "/?nowelcome#/" + g); await p.waitForTimeout(900); await p.evaluate(async ({ g, n, w, N }) => {
+    const { finish } = await import("/js/lib/ui.js"), { AVATARS } = await import("/js/data/avatars.js"), I = [5, 14, 17, 2, 9, 18, 7, 11], S = [820, 640, 510, 460, 380, 300, 220, 140], ij = g === "inside-job", win = ij ? Math.min(5, w ? n : 0) : w;
+    const pl = N.slice(0, n).map((name, i) => ({ id: "p" + i, name, score: i < win ? 820 : w ? S[i] : g === "outrank" || ij ? 100 : 0, color: "--p" + (i + 1), icon: AVATARS[I[i]].id }));
+    const body = document.createElement("div"); document.querySelector(".lobby3")?.remove(); document.querySelector("#app").append(body); document.body.classList.add("ingame");
+    finish(body, { id: g, name: g }, pl.slice().reverse(), { lines: ["Why."], onAgain() {}, end: g === "outrank" || ij ? { winners: pl.slice(0, win), title: ij ? "The Family wins" : undefined } : {} });
+  }, { g, n, w, N }); }
+  await p.waitForTimeout(2800); await p.evaluate(() => document.fonts.ready);
+  const r = await p.evaluate(() => { const W = innerWidth, H = innerHeight, q = (s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length), box = (e) => e.getBoundingClientRect(), tall = document.querySelector(".es.tall"), off = q(".es-title, .es-chip, .es-cap, .es-hs, .es-news, .es-foot .btn, .es-list, .pe-set, .pe-score").filter((e) => { const b = box(e); return b.left < -1 || b.right > W + 1 || (!tall && (b.top < -1 || b.bottom > H + 1)); }).map((e) => e.className);
+    const hit = (A, B) => { const a = box(A), b = box(B); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; }, caps = q(".es-cap"), cross = caps.flatMap((a, i) => caps.slice(i + 1).filter((x) => hit(a, x)).map((x) => a.textContent + " / " + x.textContent)), side = q(".es-side > *"), art = q(".es-art")[0];
+    if (art && !tall) side.forEach((s) => hit(s, art) && cross.push("board over the set")); const bar = q(".rm-bar .rm-mq"); bar.forEach((x) => q(".pe > *").forEach((e) => hit(x, e) && cross.push("buttons over " + e.className))); return { chips: q(".es-chip").length, said: caps.length || q(".es-list tr").length, title: q(".es-title")[0]?.textContent, fits: q(".es-title").every((e) => e.scrollWidth <= e.clientWidth + 1), off, cross, broken: q("img").filter((i) => i.src.includes("ends") && !i.naturalWidth).length }; });
+  const want = phone ? 1 : n; if (r.chips !== want) bad.push(`${g} ${c}: ${r.chips} chips, not ${want}`); if (r.off.length) bad.push(`${g} ${c}: off the screen: ${r.off}`); if (r.cross.length) bad.push(`${g} ${c}: overlapping: ${r.cross.join(", ")}`); if (!r.fits) bad.push(`${g} ${c}: title cut: ${r.title}`); if (r.broken) bad.push(`${g} ${c}: a picture is missing`);
+  await p.screenshot({ path: `${out}/${g}-${c}.png` }); await ctx.close();
+}
+await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); })); await b.close(); if (bad.length) { console.error(bad.join("\n")); process.exit(1); } console.log("ok");
