@@ -19,6 +19,9 @@ const LOOK = {
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
   "balls-deep": { chip: [128, 70], win: (w, n) => `${w} ${verb(n, "wins", "win")} the golden cup`, none: "Dead even!", alone: "The House wins!", out: "Down with the dregs!" },
+  "odd-one-out": { chip: [126, 70], win: (w, n) => `${w} ${verb(n, "gets", "get")} the $9 back`, none: "No refunds today!", alone: "Hung out to dry!", out: "Hung out to dry!" },
+  "never-have-i-ever": { chip: [156, 66], win: (w) => `${w} found the party`, none: "Everybody is stuck in heaven", alone: "Stuck in heaven!", out: "Stuck in heaven!" },
+  "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
@@ -32,11 +35,14 @@ const X0 = 225, Y0 = 196, WIDE = 830, HIGH = 550; // the part of the 1600 x 900 
 const layer = (src, [x, y, w, hh], cls, dx = 0) => h("img", { class: cls, src, alt: "", draggable: "false", style: { left: px(x - X0 + dx), top: px(y - Y0), width: px(w), height: px(hh) } });
 const chipAt = (p, [x, y], d, cls, wait) => { const c = nameChipEl(p, "es-chip " + cls); Object.assign(c.style, { left: px(x - X0), top: px(y - Y0), width: px(d), height: px(d), animationDelay: `${wait}s` }); return c; };
 
+/** What is written on the pub's sign: as large as the name lets it be. */
+const lettering = (text, w, hh) => { const e = h("div", { class: "es-sign", html: `<svg viewBox="0 0 ${w} ${hh}"><text x="${w / 2}" y="${hh / 2}" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(Math.min(32, w / text.length * 1.62) * 10) / 10}"></text></svg>` }); e.querySelector("text").textContent = text.toUpperCase(); return e; };
+
 /** Spectrum's tins of paint are the players' own colours, so they are pictures of their own. */
 const tin = (p, [x]) => { const n = "t" + Math.min(8, rimOf(p.color)); return layer(art("spectrum", n), SETS.spectrum[n].b, "es-front", x - 640); };
 
 /** Balls Deep: a golden cup for each of the winning team (one empty cup when nobody won), standing behind the others' red ones: [{ x, w, top, high }]. */
-const golds = (n) => Array.from({ length: n || 1 }, (_, i) => { const w = [215, 200, 178, 160][n - 1] || 143, high = n > 1 ? 280 : 305; return { x: 640 + (i - ((n || 1) - 1) / 2) * w * 1.03, w, high, top: 674 - high }; });
+const golds = (n) => Array.from({ length: n || 1 }, (_, i) => { const w = [215, 200, 178, 160][(n || 1) - 1] || 143, high = n > 1 ? 280 : 305; return { x: 640 + (i - ((n || 1) - 1) / 2) * w * 1.03, w, high, top: 674 - high }; });
 
 /** The winner's chip, or several smaller ones side by side when they tie: [{ x, y, d }]. */
 function share([x, y], d, n) {
@@ -61,6 +67,7 @@ export function endPage(id, ranked, winners, { title, side, foot, value }) {
   const spots = table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : cups ? cups.map((c) => [c.x, c.top - c.w * .1, up.length > 1 ? c.w * .62 : L.chip[0]]) : share(S.w, L.chip[0], up.length);
   up.forEach((p, i) => set.append(chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12)));
   if (cups) set.prepend(...cupArt(), ...set.querySelectorAll(".win"), ...cupArt(true)); // behind the others and their cups
+  if (S.n) { const [x, y, w, hh] = S.n, e = lettering(L.sign(up.map((p) => p.name)), w, hh); Object.assign(e.style, { left: px(x - X0), top: px(y - Y0), width: px(w), height: px(hh) }); set.append(e); }
   if (S.f) set.append(layer(art(id, which, true), S.f, "es-front"));
   if (id === "spectrum") rest.forEach((p, i) => set.append(tin(p, seat(i))));
   rest.forEach((p, i) => cap(S.c?.[i] && [S.c[i][0], S.c[i][1] - (L.up || 0)], p.name, p));
@@ -94,7 +101,7 @@ export function phoneEnd(m, chip, color, ordinal) {
   const img = (src, box) => put(h("img", { src, alt: "", draggable: "false" }), box); chip.classList.add("es-chip");
   return h("div", { class: "pc-cashier pe", "data-g": m.id },
     h("h1", { class: "es-title" }, m.won ? m.title : L.out),
-    h("div", { class: "pe-set", style: { "--w": w, "--h": hh } }, img(art(m.id, which), S.b), put(chip, [at[0] - d / 2, at[1] - d / 2, d, d]), S.f ? img(art(m.id, which, true), S.f) : null, tins ? img(art(m.id, tins), sets[tins].b) : null),
+    h("div", { class: "pe-set", style: { "--w": w, "--h": hh } }, img(art(m.id, which), S.b), put(chip, [at[0] - d / 2, at[1] - d / 2, d, d]), S.f ? img(art(m.id, which, true), S.f) : null, S.n ? put(lettering(L.sign(["You"]), S.n[2], S.n[3]), S.n) : null, tins ? img(art(m.id, tins), sets[tins].b) : null),
     h("div", { class: "pe-score" }, m.of > 1 ? h("span", {}, `${ordinal(m.place)} of ${m.of}`) : null, h("b", { class: "big-score" }, (L.money ? "$" : "") + (typeof m.score === "number" ? m.score.toLocaleString() : m.score))));
 }
 /** What the winner's phone says at the top. */
