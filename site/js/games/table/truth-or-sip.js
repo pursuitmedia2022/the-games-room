@@ -1,11 +1,11 @@
 // Truth or Sip: The Last Confession (Kevin's pick 2026-12-26). A chapel turned pub: everyone sits in the pew and takes turns in the booth with
 // Father Pint. Answer the question out loud and the room votes on whether it believes you (a halo and 10 points), or take a sip (devil horns).
 // Phones: the question and the votes are on the phones. No phones: pass the remote and vote out loud.
-import { h, lifecycle, shuffle, getPref, setPref } from "../../lib/util.js";
+import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
-import { drinkLobby, seated, SAFE, softMode } from "../../lib/drinks.js";
+import { drinkLobby, dealLevel, seated, SAFE, softMode } from "../../lib/drinks.js";
 import { chipEl } from "../../lib/players.js";
 import { avatarPic } from "../../data/avatars.js";
 import { lookFelt } from "../../lib/looks.js";
@@ -35,17 +35,6 @@ const BIG_HORNS = `<svg class="vow-horns" viewBox="0 0 100 44" aria-hidden="true
 const FLAG = '<svg class="vow-cloth" viewBox="0 0 114 118" preserveAspectRatio="none" aria-hidden="true"><path class="c" d="M3 0H111V90L57 115L3 90Z"/><path d="M3 0H111V90L57 115L3 90Z" fill="url(#vow-fold)"/><path class="s" d="M9 0V86L57 108L105 86V0"/><path class="e" d="M3 0V90L57 115L111 90V0"/><circle cx="57" cy="119" r="6"/></svg>';
 const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="vow-fold"><stop offset="0" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-opacity=".06"/><stop offset="1" stop-opacity=".3"/></linearGradient><linearGradient id="vow-horn" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".45" stop-color="#e3203c"/><stop offset="1" stop-color="#8f0d22"/></linearGradient></defs></svg>';
 
-/** The questions for a game: mostly from the level that was picked, never the same one twice, and ones this device hasn't had lately first. */
-export function deal(level, n) {
-  const seen = String(getPref("tos:seen", "")).split(",").filter(Boolean), at = new Map(seen.map((k, i) => [k, i]));
-  const bank = (lv) => shuffle(TRUTHS[lv].map((q, i) => ({ q, k: lv[0] + i }))).sort((a, b) => (at.get(a.k) ?? -1) - (at.get(b.k) ?? -1));
-  const mix = { mild: [["mild", 1]], spicy: [["spicy", .75], ["mild", 1]], wild: [["wild", .7], ["spicy", .8], ["mild", 1]] }[level], out = [];
-  for (const [lv, part] of mix) out.push(...bank(lv).slice(0, Math.ceil((n - out.length) * part)));
-  const used = new Set(out.map((x) => x.k));
-  setPref("tos:seen", [...seen.filter((k) => !used.has(k)), ...used].slice(-400).join(","));
-  return shuffle(out).map((x) => x.q);
-}
-
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
@@ -60,7 +49,7 @@ export default async function play(root, game) {
   const players = await seated(ui.body, 2);
   if (!life.alive) return;
   const party = isParty(players), n = players.length, rounds = n < 4 ? 5 : n < 6 ? 4 : 3, turns = n * rounds;
-  const deck = deal(opts.level(), turns), T = chapel(ui, players);
+  const deck = dealLevel(TRUTHS, "tos", opts.level(), turns), T = chapel(ui, players);
   phoneWait("Take a pew. Father Pint is on his way.");
   await wait(party ? 3000 : 900); // the curtain is still opening
   for (let t = 0; t < turns && life.alive; t++) {

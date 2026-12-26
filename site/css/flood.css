@@ -23,12 +23,12 @@ body.ingame[data-felt="lk-flood"]:has(#bf) .nr-top { height: calc(var(--nr-top) 
 .bf-stool.under .bf-bob { animation: bf-bob 2.3s ease-in-out infinite alternate; } @keyframes bf-bob { from { transform: translateY(1px) rotate(-7deg); } to { transform: translateY(-15px) rotate(8deg); } }
 .bf-stool.win .bf-bob { animation: bf-hop .42s ease-out infinite alternate; } @keyframes bf-hop { to { transform: translateY(-24px) rotate(4deg); } }
 
-/* the tankards. --d = how far down the beer is, in percent of the tankard's height */
-@property --d { syntax: "<number>"; inherits: true; initial-value: 0; }
-.bf-mug { width: 138px; height: 133px; --d: 0; transition: --d 1.1s ease-in-out; } .bf-world > .bf-mug { top: 636px; margin-left: -69px; }
+/* the tankards. --beer = how far down the beer is, in percent of the tankard's height */
+@property --beer { syntax: "<number>"; inherits: true; initial-value: 0; }
+.bf-mug { width: 138px; height: 133px; --beer: 0; transition: --beer 1.1s ease-in-out; } .bf-world > .bf-mug { top: 636px; margin-left: -69px; }
 .bf-pint { position: absolute; inset: 0; filter: drop-shadow(0 5px 6px rgba(58,26,0,.65)); } .bf-pint img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bf-pint .beer { clip-path: polygon(0 calc((30 + var(--d)) * 1%), 74.6% calc((30 + var(--d)) * 1%), 74.6% 0, 100% 0, 100% 100%, 0 100%); } .bf-pint .foam { transform-origin: 0 31.5%; transform: translateY(calc(var(--d) * 1%)) scaleY(calc(1 - var(--d) * .009)); }
-.bf-pint .glass { opacity: 0; transition: opacity .5s; clip-path: polygon(0 0, 74.6% 0, 74.6% calc((31 + var(--d)) * 1%), 0 calc((31 + var(--d)) * 1%)); } .bf-mug.some .glass { opacity: .92; }
+.bf-pint .beer { clip-path: polygon(0 calc((30 + var(--beer)) * 1%), 74.6% calc((30 + var(--beer)) * 1%), 74.6% 0, 100% 0, 100% 100%, 0 100%); } .bf-pint .foam { transform-origin: 0 31.5%; transform: translateY(calc(var(--beer) * 1%)) scaleY(calc(1 - var(--beer) * .009)); }
+.bf-pint .glass { opacity: 0; transition: opacity .5s; clip-path: polygon(0 0, 74.6% 0, 74.6% calc((31 + var(--beer)) * 1%), 0 calc((31 + var(--beer)) * 1%)); } .bf-mug.some .glass { opacity: .92; }
 .bf-words { position: absolute; left: 6%; width: 64%; top: 36%; height: 50%; display: grid; align-content: center; justify-items: center; color: #3a1a0c; text-align: center; text-shadow: 0 0 4px #ffeeb8, 0 0 6px #ffeeb8, 0 0 9px #ffeeb8, 0 0 12px #ffeeb8; }
 .bf-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 21px/1.15 "Lilita One", sans-serif; } .bf-words b { font: 400 30px/1 "Lilita One", sans-serif; } .bf-words b.up { animation: bf-up .5s; } @keyframes bf-up { 45% { transform: scale(1.35); } }
 .bf-mug.drink .bf-pint, .bf-mug.drink .bf-words { animation: bf-drink 1.3s ease-in-out; } @keyframes bf-drink { 25%, 60% { transform: translateY(-20px) rotate(-19deg); } }

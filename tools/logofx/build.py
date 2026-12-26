@@ -55,7 +55,8 @@ SPEC = {
     # cut up by tools/ride-the-bus/logo.py (Kevin 2026-12-26: "Falling S logo")
     "ride-the-bus": {"fx": "parts", "parts": "tools/ride-the-bus/logo.json", "css": "/css/logo-ridethebus.css"},
     "never-have-i-ever": {"fx": "glow", "layers": [{"box": [430, 165, 612, 312], "pred": "yellow", "anim": "wave-hand", "o": "45% 95%"}]},
-    "most-likely-to": {"fx": "glow", "layers": [{"box": [296, 76, 388, 229], "anim": "hop"}, {"box": [190, 88, 274, 220], "anim": "flicker", "i": 1}]},
+    # letters cut out of newspapers, each its own picture (Kevin 2026-12-26): drawn by tools/most-likely-to/logo/cut.mjs
+    "most-likely-to": {"fx": "parts", "parts": "tools/most-likely-to/logo/parts.json", "css": "/css/logo-disgrace.css"},
     "truth-or-sip": {"fx": "glow", "layers": [{"box": [468, 262, 552, 384], "pred": "pink", "anim": "sip", "o": "50% 90%"}, {"box": [124, 304, 228, 372], "pred": "amber", "anim": "flicker", "i": 2}]},
     "last-orders": {"fx": "glow", "layers": [{"box": [248, 54, 432, 228], "pred": "yellow", "anim": "ring", "o": "50% 8%"}]},
 }
