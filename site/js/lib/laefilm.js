@@ -33,7 +33,8 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return
 const people = (n) => (Math.round(n / 10_000) * 10_000).toLocaleString("en-AU");
 const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
 
-export function director(X, stars, winner) {
+/** win: the winner's film (lib/laewin.js) is given the studio and the props below, and returns its own draw(T). */
+export function director(X, stars, winner, win = null) {
   const q = X.canvas.width / W;
   const loser = winner ? 0 : 1; // the one who gets it wrong
   const css = getComputedStyle(document.documentElement);
@@ -329,6 +330,7 @@ export function director(X, stars, winner) {
     flash(t, .2);
   }
 
+  if (win) return win({ X, q, stars, PICS, put, camera, shake, hop: (T, high, off) => hop(T + IN, high, off), chip, shade, word, label, pill, flash, beam, rays, heads: (T, y) => heads(T + IN, y), confetti, studio, screen });
   const SCENES = [[0, countdown], [IN, lights], [7.91, cameras], [9.51, smile], [10.71, home], [12.71, wrong], [15.51, shaft], [18.63, title], [20.71, world], [23.11, clock], [24.71, tomatoes], [26.31, lastOne], [29.05, hero], [30.41, finale]];
   return (T) => {
     X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1;

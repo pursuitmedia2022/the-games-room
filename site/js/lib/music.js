@@ -29,6 +29,7 @@ const TRACKS = {
   ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
+  trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
   liveateightcut: N("liveateightcut", 34.63478, .26), // the theme cut to 34 seconds for the intro film (lib/laefilm.js)
   // Outrank: The Empty Throne (2026-12-25): the song about King Gerald's grape is the intro film's and, after that, the start screen's; "Creeping About" loops under the game
   outranksong: N("emptythrone", 30.8, .26), outrank: N("creepingabout", 64.62073, .13),
