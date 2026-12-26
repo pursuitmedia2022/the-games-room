@@ -48,10 +48,17 @@ async function room(ctx, names) {
   return { tv, phones, code };
 }
 
+/** The rules on the sign wait for Let's go, pressed on the TV or on a phone. */
+async function begin(p, name, ph) {
+  await p.locator(".ss-go").waitFor({ timeout: 30_000 }); if (ph) await ph.locator(".ub-go").waitFor(); await p.waitForTimeout(5000);
+  check(await p.locator(".ss-go").count() === 1, `${name}: the first question did not wait`); const s = await state(p); check(!s.spill.length, `${name}: the rules do not fit: ${s.spill}`);
+  await shot(p, `${name}-rules`); if (ph) { await shot(ph, "phone-rules"); await ph.locator(".ub-go").click(); } else await p.locator(".ss-go").click();
+}
+
 /** Solo. good(n) = is the nth question answered right? flag: does that reach the top? */
 async function solo(name, good, want, flag) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); await bot(ctx); const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click();
+  await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await begin(p, name);
   let last = "", asked = 0, hikes = 0, was = ""; const end = Date.now() + 240_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill.length, `${name}: words do not fit: ${s.spill}`);
@@ -75,6 +82,7 @@ async function group() {
   const { tv, phones, code } = await room(ctx, ["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N));
   await tv.goto(`${base}/?nowelcome#/${ID}`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
   await phones[1].evaluate(() => { window.lazy = true; }); // the one who is always right is no good at skill tests, so the others get their turn at sending somebody back
+  await begin(tv, `tv${N}`, phones[N - 1]);
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), page: document.querySelector(".ub-big")?.textContent || "", pick: !!document.querySelector(".ub-pick"), hike: document.querySelector(".hk:not(.done)")?.dataset.kind }));
   let asked = 0, last = "", picks = 0; const end = Date.now() + 420_000, T = `tv${N}-`, saw = new Set(), tests = new Set();
   while (Date.now() < end) {
@@ -105,6 +113,7 @@ async function group() {
 async function slide() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const { tv, phones } = await room(ctx, ["Ann", "Bea"]);
   await tv.goto(`${base}/?nowelcome#/${ID}`); await tv.locator(".lobby-start").click(); for (const ph of phones) await ph.evaluate(() => { window.lazy = true; });
+  await begin(tv, "slide", phones[1]);
   let asked = 0, last = "", slid = false; const end = Date.now() + 120_000;
   while (Date.now() < end && !slid) {
     const t = await state(tv); if (t.q && t.q !== last && !t.done) { last = t.q; asked++; for (const [i, ph] of phones.entries()) { await ph.locator(`.pk-q:has-text(${JSON.stringify(t.q)})`).waitFor(); const o = await ph.locator(".pk-tile .t").allTextContents(); await ph.locator(".pk-tile").nth(index(t.q, o, asked === 1 || (i === 0 && asked === 2))).click({ force: true }); } }
@@ -131,7 +140,7 @@ async function hikes() {
 async function shapes() {
   for (const [w, hh, phone] of [[1280, 720], [1920, 1080], [1366, 1024], [1280, 800], [2560, 1080], [844, 390, true]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: !!phone, hasTouch: !!phone }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${w}x${hh}`);
-    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator(".ss-in.ask").waitFor({ timeout: 30_000 }); await p.waitForTimeout(500);
+    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await begin(p, `shape-${w}x${hh}`); await p.locator(".ss-in.ask").waitFor({ timeout: 30_000 }); await p.waitForTimeout(500);
     const off = await p.evaluate(() => [...document.querySelectorAll(".ss-sign, .ss-chip, .ss-name, .ss-turn")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map((e) => e.className));
     check(!off.length, `${w}x${hh}: off the screen: ${off}`); await shot(p, `shape-${w}x${hh}`); await ctx.close();
   }
