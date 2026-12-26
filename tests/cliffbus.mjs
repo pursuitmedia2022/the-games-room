@@ -38,7 +38,7 @@ async function solo(win) {
     if (s % 2) { await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter"); } else await p.locator(".bs-acts .tg-btn").last().click();
     await p.locator(".bs-acts .btn-row button").waitFor({ timeout: 9000 }); if (r === 0) await shot(p, `${w}-${s}-told`); await fits(p, `${w} told ${s}`); await p.locator(".bs-acts .btn-row button").click();
   }
-  await p.locator(".bs-bus.gone").waitFor({ timeout: 9000 }); await shot(p, `${w}-falling`, 60); await p.locator(".bs-puff").waitFor({ state: "attached" }); await shot(p, `${w}-dust`, 650);
+  await p.locator(".bs-bus.gone").waitFor({ timeout: 9000 }); await shot(p, `${w}-falling`, 60); await p.locator(".bs-puff").waitFor({ state: "attached" }); await shot(p, `${w}-dust`, 650); if (win) await film(p, `${w}-parachute`); else check(!await p.locator(".film").count(), "a film for somebody who did not win");
   await p.locator(".result").waitFor({ timeout: 9000 }); check(num(await p.locator(".big-score").first().textContent()) === (win ? 320 : 40), `${w}: wrong score on the end page`); await ctx.close(); console.log(w);
 }
 async function group(n, saved) {
@@ -52,8 +52,9 @@ async function group(n, saved) {
   }));
   await tv.goto(`${base}/?nowelcome#/ride-the-bus`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}-film`, phones[0]); await tv.locator(".bs-rider").nth(n - 1).waitFor({ state: "attached" }); await tv.waitForTimeout(2300);
   const T = `tv${n}${saved ? "s" : ""}-`; await shot(tv, `${T}start`); await fits(tv, `TV of ${n}`);
-  const end = Date.now() + 100_000; let told = 0, alone = false, gone = false;
+  const end = Date.now() + 100_000; let told = 0, alone = false, gone = false, parachute = false;
   while (Date.now() < end && !await tv.locator(".result").count()) {
+    if (await tv.locator(".film:not(.out)").count()) { parachute = true; await film(tv, `${T}parachute`); }
     if (!gone && await tv.locator(".bs-bus.gone").count()) { gone = true; await shot(tv, `${T}falling`, 60); await tv.locator(".bs-puff").waitFor({ state: "attached", timeout: 3000 }).catch(() => {}); await shot(tv, `${T}dust`, 330); }
     if (!alone && await tv.locator(".bs-rider.off").count() === n - 1) { alone = true; await shot(tv, `${T}alone`, 350); }
     if (await tv.locator(".bs-acts .btn-row button").count()) { told++; if (n < 5) await tv.waitForTimeout(250); await fits(tv, `TV of ${n}, card ${told}`); if (told === 2 || told === 7 || told === 18) await shot(tv, `${T}told${told}`); await tv.locator(".bs-acts .btn-row button").click({ timeout: 1500 }).catch(() => {}); }
@@ -65,7 +66,7 @@ async function group(n, saved) {
     }));
     await tv.waitForTimeout(30);
   }
-  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(alone && gone, `the party of ${n} had no last ride`); await shot(phones[0], "phone-end", 2500); console.log(`party of ${n}: ${told} cards`);
+  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(alone && gone, `the party of ${n} had no last ride`); check(parachute, `the party of ${n} had no winner's film`); await shot(phones[0], "phone-end", 2500); console.log(`party of ${n}: ${told} cards`);
   await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {

@@ -2,16 +2,22 @@
 // seat of the scenic bus, so they squash the driver out of his own window. The bus rolls off without him, through ROAD CLOSED and half off a cliff, and there they dance.
 // It stars the chips of whoever is playing. lib/film.js plays it; the song and a few effects are one soundtrack (tools/sounds/shotgunfilm.py), and the pictures
 // come from tools/ride-the-bus/filmpack.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/ride-the-bus/film.mjs).
+// The winner's film, "Parachute" (his pick the same day, "music and fun"), is further down: the bus drops off the cliff, a parachute opens, the winner dances on top of it and last
+// place hangs on behind. It is the song from "nobody move" to the end.
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, LEN = 30.4; // the scenes land on the words being sung
 const FONT = '"Bowlby One"', DIR = "/brand/ride-the-bus/", LOGO = "/brand/hubs/games/fx/ride-the-bus-", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(), key = n.split("/").pop().replace("ride-the-bus-", ""); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = `${n[0] === "/" ? "" : DIR}${n}.webp`; });
-const FILES = ["bus", "cliff", "luggage", "film/stop", "film/driver", "film/driver1", "film/driver2", `${LOGO}road`, `${LOGO}s`, `${LOGO}stones0`, `${LOGO}stones1`, `${LOGO}stones2`];
+const FILES = ["bus", "cliff", "luggage", "film/stop", "film/driver", "film/driver1", "film/driver2", "film/chute", `${LOGO}road`, `${LOGO}s`, `${LOGO}stones0`, `${LOGO}stones1`, `${LOGO}stones2`];
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`60px ${FONT}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
 
+const FROM = 10.86; // the winner's film starts this far into the song, and its scenes are timed by the song too
+/** winners and last are players; last is null when everybody won. */
+export const parachuteFilm = (winners, last) => ({ label: "The winner's film", song: "parachute", length: 30.3 - FROM, video: DIR + "film/win.mp4", busy: 3.4, load,
+  make: async (ctx, players) => win(ctx, await castOf(players), winners.map((p) => players.indexOf(p)), last ? players.indexOf(last) : -1, winners.length > 1 ? "WINNERS!" : winners[0].name === "You" || !winners[0].name ? "YOU WIN!" : `${winners[0].name.toUpperCase()} WINS!`) });
 export const SHOTGUN_FILM = { label: "Ride the Bus intro film", song: "shotgun", length: LEN, video: DIR + "film/intro.mp4", busy: 2.8, load, make: async (ctx, players) => intro(ctx, await castOf(players)) };
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math;
@@ -24,7 +30,11 @@ const spring = (t) => { t = clamp(t); return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t -
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
 const BEAT = 60 / 116.5;
 
-export function intro(X, stars) {
+export const intro = (X, stars) => film(X, stars);
+/** up = the stars who won, last = the one who came last (-1 for nobody), cheer = what it says about the winner. */
+export const win = (X, stars, up, last, cheer) => film(X, stars, { up, last, cheer });
+
+function film(X, stars, won) {
   const all = [...stars.keys()], SEATS = [260, 381, 498, 615, 725, 838, 954, 1071], GOLD = "#ffd98a";
   const at = (x, y, fn, { turn = 0, sx = 1, sy = 1 } = {}) => { X.save(); X.translate(x, y); if (turn) X.rotate(turn); X.scale(sx, sy); fn(); X.restore(); };
   const camera = (x, y, zoom) => { X.translate(W / 2, H / 2); X.scale(zoom, zoom); X.translate(-x, -y); };
@@ -142,10 +152,59 @@ export function intro(X, stars) {
     say("NEXT STOP...", 1130, 800, 110, T, 25.65, 26.6); say("DOWN!", 1130, 800, 160, T, 26.75, 28.2, { fill: GOLD });
   }
 
-  const SCENES = [[0, rush], [1.8, pop], [2.65, rolling], [3.4, skid], [4.7, seesaw], [8.55, wheels], [10.9, freeze], [12.93, chorus], [19.1, faces], [20.9, longWay], [22.8, oneOfUs], [24.2, ending]];
-  return (T) => {
+  /* ---------- the winner's film ---------- */
+  const puff = won && (() => { const c = document.createElement("canvas"); c.width = 640; c.height = 300; const g = c.getContext("2d"); for (let i = 0; i < 26; i++) { const x = 110 + noise(i) * 420, r = 45 + noise(i * 3) * 65, y = 190 - noise(i * 7) * 70 * (1 - abs(x - 320) / 330), f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, "rgba(255,226,190,.5)"); f.addColorStop(1, "rgba(255,196,150,0)"); g.fillStyle = f; g.fillRect(0, 0, 640, 300); } return c; })();
+  /** High over the canyon. deep: 0 up in the sky to 1 far down; rise: how far the clouds have gone up past us. */
+  function sky(deep, rise, seed = 0) { X.drawImage(PICS.cliff, 1120, deep * 560, 928, 522, -40, -23, W + 80, H + 46); clouds(rise, seed, 0, 6); }
+  const clouds = (rise, seed, a, b) => { for (let i = a; i < b; i++) { const k = .7 + noise(i + seed) * 1.5, y = ((noise(i * 3 + seed) * 1500 - rise * k) % 1500 + 1500) % 1500 - 380; X.drawImage(puff, noise(i * 5 + seed) * 1700 - 380, y, 640 * k, 300 * k); } };
+  const riders = won ? all.filter((i) => !won.up.includes(i) && i !== won.last) : [], beat = (T) => (T - 12.95) / BEAT;
+  const party = (T, wild = 1) => riders.forEach((i, n) => sat(i, riders.length > 5 ? n : n + 1, T, { hop: abs(sin(beat(T) * PI + n * .5)) * 40 * wild, turn: sin(beat(T) * PI + n) * .22 * wild }));
+  const TOP = -816; // the top of the parachute, over the middle of the bus's roof
+  /** Whoever won, side by side on top. */
+  const heroes = (T, y, d = 236, wild = 1) => { const n = won.up.length, k = n < 2 ? d : d * max(.42, 1.25 / n ** .62), gap = k * .92; won.up.forEach((i, j) => { const x = (j - (n - 1) / 2) * gap; chip(i, x, y - k * .42 + (x / 640) ** 2 * 300 - abs(sin(beat(T) * PI + j * .7)) * 60 * wild, k, { turn: sin(beat(T) * PI + j) * .2 * wild }); }); };
+  /** Last place on a suitcase, on a rope from the bumper at x, y. */
+  const towed = (T, x, y, swing, rope = 1) => { if (won.last < 0) return; const a = swing + sin(T * 2.3) * .16, L = 250, hx = x + sin(a + .5) * L, hy = y + cos(a + .5) * L; if (rope) { X.strokeStyle = "#e9c48c"; X.lineWidth = 9; X.lineCap = "round"; X.beginPath(); X.moveTo(x, y); X.quadraticCurveTo(x + 14, (y + hy) / 2 + 20, hx, hy); X.stroke(); } at(hx, hy, () => { teal(0, 66, 190); chip(won.last, 0, -58, 150, { turn: sin(T * 9) * .1 }); }, { turn: -a * .7 }); };
+  /** The bus under its parachute; x, y = the middle of the roof. open: 0 shut to 1 full; sag: 0 pulling to 1 fallen over the roof. */
+  function rig(T, x, y, k, { turn = 0, open = 1, sag = 0, wild = 1, tow = 1, top = 1 } = {}) {
+    at(x, y, () => { const cw = 1330 * open * (1 + sin(T * 5) * .012), ch = 1330 * PICS.chute.height / PICS.chute.width * open * lerp(1 + sin(T * 5) * .02, .62, sag), foot = lerp(-300, 118, sag);
+      if (sag < 1) { X.strokeStyle = "#5a2a14"; X.lineWidth = 6; for (let i = 0; i < 9; i++) { const u = i / 4 - 1; X.beginPath(); X.moveTo(u * cw * .47, foot - 14 - (1 - abs(u)) * 12); X.lineTo(u * 590, 26); X.stroke(); } }
+      if (tow) towed(T, 655, 290, -turn * 2); bus(-667, 0, { bags: 0 }, () => party(T, wild)); X.drawImage(PICS.chute, -cw / 2, foot - ch, cw, ch); if (top) heroes(T, foot - ch + 14, 236, wild);
+    }, { turn, sx: k, sy: k });
+  }
+  function teeter(T) { // "And nobody move, 'cause it's one, two, three"
+    const t = max(0, T - 12.38), u = t / .57, tip = 6 + sin(T * 3) * 2 + 46 * easeIn(u ** .6); camera(820, 440, 1.16); shake(t - .02, 14); cliff(); bus(75 + 330 * u * u, 262 + 620 * u * u, { tip, bags: 0 }, () => all.forEach((i) => sat(i, i, T, { turn: sin(T * 40 + i) * .04, hop: t ? 40 * u : 0 }))); pebbles(T, 6);
+    say("NOBODY MOVE!", 800, 150, 140, T, 10.95, 11.8); [["1", 11.87, 420], ["2", 12.13, 800], ["3", 12.4, 1180]].forEach(([n, a, x]) => say(n, x, 160, 220, T, a, 12.92, { fill: GOLD }));
+  }
+  function pops(T) { // "Ride the bus! Ride the bus!": the parachute opens, and up goes the winner
+    const t = T - 12.95, open = spring(t / .42), fly = clamp((t - .12) / .75), rise = 900 * easeOut(t / .7) + t * 260, turn = sin(beat(T) * PI / 2) * .09 * clamp(t), y = lerp(660, 510, spring((t - .1) / .5)); camera(800, 450, 1); shake(t, 18); sky(.05, rise, 3);
+    rig(T, 780, y, .42, { turn, open: max(.05, open), wild: clamp(t), top: fly >= 1 }); if (fly < 1) at(780, y, () => heroes(T, lerp(120, TOP, easeOut(fly)) - sin(fly * PI) * 260, 236, 0), { turn, sx: .42, sy: .42 }); clouds(rise * 1.6, 40, 0, 2);
+    say("RIDE THE BUS!", 800, 805, 150, T, 12.97, 14.5, { fill: GOLD }); say("RIDE THE BUS!", 800, 805, 150, T, 14.7, 16.5, { fill: GOLD, turn: -.02 });
+  }
+  function hangOn(T) { // "Hang on tight and don't you fuss": last place, behind on a rope
+    const t = T - 16.6; sky(.3, 700 + t * 420, 11); X.save(); camera(won.last < 0 ? 640 : 1010 + t * 12, won.last < 0 ? 560 : 640, 1.25); rig(T, 520, 340, .86, { turn: sin(beat(T) * PI / 2) * .07 }); X.restore(); clouds(1200 + t * 800, 60, 0, 2); say("HANG ON TIGHT", 800, 120, 120, T, 16.7, 17.85); say("AND DON’T YOU FUSS!", 800, 120, 110, T, 17.95, 19.05);
+  }
+  function onTop(T) { // "Ride the bus! Ride the bus!": the winner, close up
+    const t = T - 19.1; sky(.12, 300 + t * 380, 23); camera(800, 450, 1.02 + t * .05); at(800, 640, () => { const w = 2300, h = w * PICS.chute.height / PICS.chute.width; X.drawImage(PICS.chute, -w / 2, -24, w, h); heroes(T, 0, 400, .9); }, { turn: sin(beat(T) * PI / 2) * .05 }); say(won.cheer, 800, 800, min(150, 1900 / won.cheer.length), T, 19.15, 20.85, { fill: GOLD });
+  }
+  function farDown(T) { // "It's a mighty long way down"
+    const t = T - 20.9; sky(lerp(.15, .75, ease(t / 1.9)), 200 + t * 300, 31); rig(T, lerp(700, 860, t / 1.9), lerp(150, 520, t / 1.9), lerp(.34, .2, t / 1.9), { turn: sin(T * 2.4) * .12 }); clouds(500 + t * 700, 70, 0, 3); say("A MIGHTY LONG WAY DOWN", 800, 800, 96, T, 21.0, 22.75);
+  }
+  function snapped(T) { // "for one of us"
+    const t = T - 22.8, cut = t - .5, u = max(0, cut - .25); sky(.8, 900 + t * 420, 47); X.save(); camera(1010, 620, 1.25); rig(T, 520, 340, .86, { turn: .03, tow: cut < 0, wild: cut > 0 ? .15 : 1 }); if (cut >= 0) at(520, 340, () => towed(T, 655, 290 + 2600 * u * u, 0, 0), { turn: .03, sx: .86, sy: .86 }); X.restore(); if (won.last >= 0) say("FOR ONE OF US!", 800, 120, 120, T, 22.85, 24.15);
+  }
+  function lands(T) { // "Next stop... down": back where they started
+    const HIT = 26.75, t = T - 24.2, hit = T - HIT, u = clamp(t / (HIT - 24.2)), k = .6, thud = hit > 0 ? exp(-hit * 6) * sin(hit * 26) : 0, y = lerp(-230, 518, u ** 1.15) + thud * 22, sag = ease((hit - .1) / .8), plop = T - 27.75; camera(800, 450, 1.02); shake(hit, 24); shake(plop, 16); stop(); shadow(820, 742, lerp(200, 420, u), .15 + .35 * u);
+    rig(T, 820, y, k, { turn: hit < 0 ? sin(T * 2.2) * .07 * (1 - u) : 0, sag, tow: 0, wild: hit > .5 ? 1 : .4 }); for (let i = 0; i < 4; i++) cloud(520 + i * 200, 745, (hit - i * .04) / .9, 260, i * 13);
+    const hop = hit > 0 ? abs(sin(beat(T) * PI)) * 34 : 0; shadow(235, 838, 92); driver(hit > 0 && hit < .7 ? 1 : hit < 0 ? 2 : 0, 235, 716 - hop, 190, { turn: hit > 0 ? sin(beat(T) * PI) * .14 : .06 });
+    if (won.last >= 0) { const e = clamp(1 + plop / .32), land = plop > 0 ? exp(-plop * 7) * .3 : 0; if (e > 0) { shadow(1400, 850, 90 * e); at(1400, lerp(-200, 790, e * e), () => { teal(0, 20, 150, .06); chip(won.last, 0, -72, 122, { turn: plop > 0 ? sin(T * 5) * .1 : .3 }); }, { sx: 1 + land, sy: 1 - land }); cloud(1400, 840, plop / .8, 190, 9); } }
+    say("NEXT STOP...", 800, 120, 120, T, 25.65, 26.6); say("DOWN!", 800, 130, 180, T, 26.76, 27.9, { fill: GOLD }); say(won.cheer, 800, 120, min(140, 1900 / won.cheer.length), T, 28.0, 31, { fill: GOLD });
+  }
+
+  const SCENES = won ? [[FROM, teeter], [12.95, pops], [16.6, hangOn], [19.1, onTop], [20.9, farDown], [22.8, snapped], [24.2, lands]] : [[0, rush], [1.8, pop], [2.65, rolling], [3.4, skid], [4.7, seesaw], [8.55, wheels], [10.9, freeze], [12.93, chorus], [19.1, faces], [20.9, longWay], [22.8, oneOfUs], [24.2, ending]];
+  const len = won ? 30.3 - FROM : LEN;
+  return (now) => { const T = won ? now + FROM : now;
     X.setTransform(X.canvas.width / W, 0, 0, X.canvas.height / H, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; X.fillStyle = "#7a2f14"; X.fillRect(0, 0, W, H);
     const [, scene] = SCENES.findLast(([a]) => T >= a) || SCENES[0]; X.save(); scene(T); X.restore(); X.globalAlpha = 1;
-    const fade = max(1 - T / .35, (T - LEN + .45) / .4); if (fade > 0) { X.fillStyle = `rgba(58,20,8,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
+    const fade = max(1 - now / .35, (now - len + .45) / .4); if (fade > 0) { X.fillStyle = `rgba(58,20,8,${clamp(fade)})`; X.fillRect(0, 0, W, H); }
   };
 }

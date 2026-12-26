@@ -17,7 +17,7 @@ import { busStage, cliffReady } from "../../lib/busstage.js";
 import { play as sound } from "../../lib/fx.js";
 import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm } from "../../lib/film.js";
-import { SHOTGUN_FILM } from "../../lib/rbfilm.js";
+import { SHOTGUN_FILM, parachuteFilm } from "../../lib/rbfilm.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 
@@ -194,5 +194,10 @@ export default async function play(root, game) {
     }
   }
   if (!life.alive) return;
+  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film: on your own, only if you got off in time
+  if (party ? best : best >= HALF) {
+    const last = players.slice().sort((a, b) => a.score - b.score)[0]; if (party) phoneWait("Eyes on the TV!");
+    await playFilm(parachuteFilm(won, won.includes(last) ? null : last), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, { lines: ["Right guesses score 10, 20, 30 and 40.", SAFE], onAgain: () => play(root, game) });
 }
