@@ -48,9 +48,11 @@ def house(): # the dolls' house: a letter in every room, and the light is out in
         for u in (1.0, 2.9): xx = q*(u+.75); box(xx-.3, xx+.3, -.5, .3, H+.3, H+.82, cream, .04); box(xx-.2, xx+.2, -.52, -.48, H+.38, H+.74, M("#ffc860", .4, emit=2.2), 0); [box(xx+s*.17-.23, xx+s*.17+.23, -.56, .3, H+.88, H+.95, slate, .02, rot=(0, s*.55, 0)) for s in (-1, 1)]
     ball((0, .1, H+1.22), .5, g, (1.15, .8, 1)); box(-.72, .72, -.35, .6, H+1.1, H+1.24, g, .04); cyl((0, .1, H+1.7), (0, .1, H+1.85), .07, g); ball((0, .1, H+1.88), .1, g) # Sir Monty's bell on the top
     return (0, 0, 2.05), 14.0, 5.7
-def eyesw(): # lights out: somebody is looking out of the O
+PARTS = "parts" in names; names = ["eyes" if n == "parts" else n for n in names]; PIECES = {}
+def eyesw(): # lights out: somebody is looking out of the O   ("parts" instead of "eyes" = in pieces)
     g = gold(); mids = word(2.7, g, M(WINE, .4, coat=.4), .14, skip="O", widths=dict(O=2.75)); x = mids[1]
-    cyl((x, .3, 1.32), (x, .55, 1.32), 1.52, M(WINE, .4, coat=.4), n=96); torus((x, 0, 1.32), 1.2, .21, g, (math.pi/2, 0, 0)); cyl((x, 0, 1.32), (x, .3, 1.32), 1.16, M("#0b1244", .35, coat=.8), n=96); eyes(x, -.12, 1.36, .37, (.22, .05), 1.08)
+    cyl((x, .3, 1.32), (x, .55, 1.32), 1.52, M(WINE, .4, coat=.4), n=96); torus((x, 0, 1.32), 1.2, .21, g, (math.pi/2, 0, 0)); cyl((x, 0, 1.32), (x, .3, 1.32), 1.16, M("#0b1244", .35, coat=.8), n=96); a = list(bpy.data.objects); eyes(x, -.12, 1.36, .37, (0, 0) if PARTS else (.22, .05), 1.08); e = [o for o in bpy.data.objects if o not in a]; T = [o for o in a if o.type == "FONT"]
+    PIECES.update({ch: [o for o in T if o.data.body == ch] for ch in "MTIVE"}, O=[o for o in a if o.type == "MESH"], white=[e[0]], pupil=[e[1]])
     return (0, 0, 1.33), 13.6, 4.2
 def pile(): # everything in the hotel has landed on it
     r = {0: -.07, 1: .05, 2: -.03, 3: .02, 4: .05, 5: .07}; mids = word(2.7, M("#ffeab8", .3, coat=.8, emit=.3), M("#a01232", .35, coat=.6), .24, at=lambda i, x: dict(turn=r[i], z=(.1, -.05, .05, 0, .1, -.05)[i]))
@@ -73,4 +75,9 @@ if __name__ == "__main__":
         reset(); rooms._m.clear(); rooms._sh.clear(); cast._c.clear(); sky([(0, "#8a7a80"), (.5, "#6a5a60"), (1, "#fff0d8")], .7); s = bpy.context.scene; s.render.film_transparent = True; s.render.image_settings.color_mode = "RGBA"
         (cx, cy, cz), w, h = dict(house=house, eyes=eyesw, pile=pile, cast=castw, hunch=hunchw, sign=signw)[nm]()
         light("AREA", (-6, -10, 9), (0, 0, 1.5), 1500, "#ffe8cc", 5); light("AREA", (8, -8, 3), (0, 0, 1.5), 260, "#b8c8ff", 5); light("AREA", (0, 6, 9), (0, 0, 2), 1100, "#ffd8a8", 7, 3); light("AREA", (0, -9, -2), (0, 0, 1.5), 240, "#ffc890", 8, 1)
-        c = camera((cx, -46, cz+3.2), (cx, 0, cz), 50); c.data.sensor_width = 36; c.data.lens = 36*46/w; render(f"{out}/{nm}.png", 1600, int(1600*h/w), scale, spp)
+        c = camera((cx, -46, cz+3.2), (cx, 0, cz), 50); c.data.sensor_width = 36; c.data.lens = 36*46/w
+        if PARTS and nm == "eyes": # the moving logo's pieces, all the same size so that they lie on top of each other
+            for k, obs in PIECES.items():
+                for o in bpy.data.objects: o.hide_render = o.type != "LIGHT" and o not in obs
+                render(f"{out}/{k}.png", 1600, int(1600*h/w), scale, spp)
+        else: render(f"{out}/{nm}.png", 1600, int(1600*h/w), scale, spp)
