@@ -5,23 +5,29 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../lib/party.js";
+import { gamePlayers, isParty, collect, phoneWait, party } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { goatStage, mountainReady, goatSfx as sfx, TOP } from "../lib/goatstage.js";
 import { GOAT } from "../data/goatlines.js";
+import { musicStop, themeSong } from "../lib/music.js";
+import { playFilm } from "../lib/film.js";
+import { TURN_FILM, rodeoFilm } from "../lib/goatfilm.js";
 
 const MS = 20_000, SOLO_MS = 30_000, DUSK = 25, SOLO_DUSK = 20;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const steps = (n) => `${n} step${n === 1 ? "" : "s"}`;
 
+let filmShown = false; // the intro film plays before the first game only
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("goat");
-  const loading = mountainReady(), ui = shell(root, game);
+  const loading = mountainReady(), ui = shell(root, game), film = !filmShown;
+  if (film) TURN_FILM.load(); else themeSong("offmymountain", "menu"); // sung on the start screen, unless the film is about to sing it
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question.", "Right, and you climb one step.", "Wrong, or no answer, and the goat headbutts you down one.", "Eight steps up, the first to the flag wins. If two get there together, the quicker answer has it.",
@@ -32,6 +38,12 @@ export default async function play(root, game) {
   if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], last = solo ? SOLO_DUSK : DUSK;
+  musicStop(); // no tune under the climb yet
+  if (film) {
+    filmShown = true; if (remote) phoneWait("Eyes on the TV. The goat is about to sing.");
+    await playFilm(TURN_FILM, players); if (!life.alive) return;
+  }
+  rodeoFilm([me]).load();
   players.forEach((p) => { p.step = 0; p.score = 0; });
   const all = fresh("q", bank(subject)), byLevel = [1, 2, 3].map((d) => all.filter((q) => q.d === d));
   const high = () => Math.max(...players.map((p) => p.step));
@@ -144,6 +156,10 @@ export default async function play(root, game) {
   players.forEach((p) => !late.includes(p) && tell(p, won.includes(p) ? { step: "won", flag: !!winner } : { step: "over", who: won.length ? names(won.map((x) => x.name)) : "The goat" }));
   await hold(winner ? 5200 : 4600, true); if (!life.alive) return;
   set.stop();
+  if (won.length) { // down the mountain, the quick way
+    if (remote) phoneWait("Eyes on the TV. Somebody is taking the goat home.");
+    await playFilm(rodeoFilm(won), players); if (!life.alive) return;
+  }
   finish(ui.body, game, players, {
     lines: solo ? [winner ? `You reached the flag in ${no} questions.` : `The goat won. You got to step ${top}.`] : won.length ? [winner ? `${winner.name} reached the flag in ${no} questions.` : `${names(won.map((p) => p.name))} got highest, on step ${top}.`] : ["The goat won. Nobody left the bottom."],
     onAgain: () => play(root, game),

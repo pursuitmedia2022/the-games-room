@@ -12,6 +12,8 @@ const fast = (ctx) => ctx.addInitScript((k) => {
   performance.now = () => t0 + (now() - t0) * k; window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / k, ...a); window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / k), ...a);
 }, K);
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
+/** The intro and the winner's film: looked at for a moment, then skipped. True if one was on. */
+const film = async (p) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.locator(".film:not(.out)").locator("canvas, video").first().waitFor({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); await b.click({ timeout: 3000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ state: "detached", timeout: 5000 }).catch(() => {}); return true; };
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 const index = (q, opts, right) => { const i = opts.indexOf(ANSWER.get(q)); check(i >= 0, `no right answer on screen: ${q}`); return right ? i : (i + 1) % opts.length; };
@@ -23,16 +25,16 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".gm-in .ques
 async function solo(name, good, want) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
   await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click();
-  let last = "", asked = 0; const end = Date.now() + 110_000;
+  let last = "", asked = 0, n = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
-    const s = await state(p); if (s.over) break; check(!s.spill.length, `${name}: words do not fit: ${s.spill}`);
+    const s = await state(p); if (s.over) break; if (await film(p)) { n++; continue; } check(!s.spill.length, `${name}: words do not fit: ${s.spill}`);
     if (s.live && s.q !== last) { last = s.q; asked++; if (asked === 3) await shot(p, `${name}-question`, 250); await p.locator(".gm-ans").nth(index(s.q, s.o, good(asked))).click({ timeout: 2500 }).catch(() => {}); }
     else if (s.butting) await shot(p, `${name}-butt`, 120);
     else if (s.final) await shot(p, `${name}-final`, 500);
     else if (asked && s.big) { await shot(p, `${name}-news${good(asked) ? "-right" : "-wrong"}`, 200); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
+  check((await state(p)).over, `${name} did not finish`); check(n === (name === "goat" ? 1 : 2), `${name}: ${n} films`); await shot(p, `${name}-result`, 900);
   const score = num(await p.locator(".big-score, .cs-total, .cs-amount").first().textContent({ timeout: 4000 }).catch(() => "-1")); console.log(`${name}: ${asked} questions, ${score}`);
   check(asked === want, `${name} took ${asked} questions, not ${want}`);
   const sent = await p.evaluate(async (id) => (await fetch(`/api/scores/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000 }) })).status, ID); check(sent === 200, `the board refused a score (${sent})`);
@@ -51,9 +53,9 @@ async function group() {
   }
   await tv.goto(`${base}/?nowelcome#/${ID}`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), page: document.querySelector(".gp-page")?.textContent || "" }));
-  let asked = 0, last = ""; const end = Date.now() + 170_000, T = `tv${N}-`, saw = new Set();
+  let asked = 0, last = "", n = 0; const end = Date.now() + 170_000, T = `tv${N}-`, saw = new Set();
   while (Date.now() < end) {
-    const t = await state(tv); if (t.over) break; check(!t.spill.length, `TV: words do not fit: ${t.spill}`);
+    const t = await state(tv); if (t.over) break; if (await film(tv)) { n++; continue; } check(!t.spill.length, `TV: words do not fit: ${t.spill}`);
     if (t.q && t.q !== last && !t.done) { last = t.q; asked++; }
     if (t.q && !t.done && [1, 4, 7].includes(asked)) await shot(tv, `${T}question${asked}`, 250);
     if (t.butting) await shot(tv, `${T}butt${asked}`, 60 * asked); if (t.final) await shot(tv, T + "final", 700);
@@ -67,7 +69,7 @@ async function group() {
     if (asked > 1 && t.big && !t.final) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(asked === 8, `party asked ${asked} questions`); await shot(tv, T + "result", 1500); if (phones[0]) await shot(phones[0], "phone-result", 300);
+  check((await state(tv)).over, "party did not finish"); check(n === 2, `party: ${n} films`); check(asked === 8, `party asked ${asked} questions`); await shot(tv, T + "result", 1500); if (phones[0]) await shot(phones[0], "phone-result", 300);
   check(saw.has("You win") && saw.has("So close") && saw.has("Up you go"), `a phone screen is missing, saw ${[...saw]}`);
   console.log(`party of ${N} (${code}): ${asked} questions, phones saw ${[...saw].join(", ")}`);
 }
@@ -75,7 +77,7 @@ async function group() {
 async function shapes() {
   for (const [w, hh, phone] of [[1280, 720], [1920, 1080], [1366, 1024], [1280, 800], [2560, 1080], [844, 390, true]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: !!phone, hasTouch: !!phone }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${w}x${hh}`);
-    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator(".gm-in.ask").waitFor({ timeout: 20_000 }); await p.waitForTimeout(500);
+    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); for (let i = 0; i < 300 && !await film(p); i++) await p.waitForTimeout(30); await p.locator(".gm-in.ask").waitFor({ timeout: 20_000 }); await p.waitForTimeout(500);
     const off = await p.evaluate(() => [...document.querySelectorAll(".gm-sign, .gm-plank, .gm-goat, .gm-chip")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map((e) => e.className));
     check(!off.length, `${w}x${hh}: off the screen: ${off}`); await shot(p, `shape-${w}x${hh}`); await ctx.close();
   }
