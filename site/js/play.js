@@ -23,6 +23,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { goat } from "./phone/goat.js";
 import { sumgods } from "./phone/sumgods.js";
 import { truthmachine } from "./phone/truthlab.js";
 import { floodPage } from "./phone/flood.js";
@@ -270,6 +271,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Get Off My Mountain!: up a step, or down one (phone/goat.js)
+    case "gm": clearTimeout(queued); goat(m, ctx); break;
     // Sum of the Gods: how you did, and the Hydra (phone/sumgods.js). News from the Hydra changes the screen that is up.
     case "sg": clearTimeout(queued); sumgods(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)

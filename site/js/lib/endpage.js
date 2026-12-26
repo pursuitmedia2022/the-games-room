@@ -29,6 +29,7 @@ const LOOK = {
   "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
   "kings-cup": { chip: [124, 68], lift: 20, crown: true, win: (w) => `${w} kept the bath`, none: "Everybody out of the bath", out: "Here’s your towel!" },
   "ride-the-bus": { chip: [108, 68], win: (w, n) => `${w} ${verb(n, "has", "have")} the best seat`, none: "Nobody gets the best seat", alone: "Next stop, down!", out: "Back on the bus!" },
+  "doodle-duel": { chip: [124, 68], win: (w) => `${w} made the wall`, none: "Nobody made the wall", alone: "Not on this wall!", out: "You got a rock!" },
   craps: { chip: [100, 62], win: (w, n) => `${w} ${verb(n, "tops", "top")} the volcano`, none: "The volcano beat everybody", alone: "He blew his top!", out: "Stone cold!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },

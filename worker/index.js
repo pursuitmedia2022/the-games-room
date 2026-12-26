@@ -9,7 +9,7 @@ import { rudeName } from "./names.js";
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
-  "sound-check", "timeline", "odd-one-out", "close-call", "last-million", "sum-of-the-gods", "full-house", "take-your-pick",
+  "sound-check", "timeline", "odd-one-out", "close-call", "last-million", "get-off-my-mountain", "sum-of-the-gods", "full-house", "take-your-pick",
   // Classic, Casino and Drinking hubs
   "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
