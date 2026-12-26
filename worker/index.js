@@ -7,6 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import { authGate } from "./auth.js";
 import { rudeName } from "./names.js";
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
+export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "close-call", "last-million", "get-off-my-mountain", "sum-of-the-gods", "full-house", "take-your-pick",

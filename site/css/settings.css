@@ -159,3 +159,20 @@ body.set-open .set-close:hover, body.set-open .set-close:focus-visible { color: 
 .set-acct-form .set-acct-btn { justify-self: start; margin: 4px 0 0; }
 .set-acct-form .set-msg { margin: 0; min-height: 0; }
 .set-acct-form .set-msg:empty { display: none; }
+
+/* Who's on (Kevin 2026-12-26, owner's login only, lib/whoson.js): who is online, then everybody's last visit in columns. */
+.set-list.wo { max-width: none; }
+.wo .set-row { align-items: flex-start; padding: 10px 4px; border-bottom: 0; }
+.wo-now .set-row > span, .wo-now .wo-none { position: relative; padding-left: 1.5em; }
+.wo-now .set-row > span::before { content: ""; position: absolute; left: .2em; top: .45em; width: .62em; height: .62em; border-radius: 50%; background: #5fe08f; box-shadow: 0 0 10px rgba(95,224,143,.8); }
+.wo-now .wo-idle > span::before { background: none; box-shadow: inset 0 0 0 2px rgba(243,234,214,.5); }
+.wo-none { margin: 0; padding: 10px 4px; font: 600 clamp(14px, 1vw, 18px)/1.4 "Open Sans", sans-serif; color: rgba(243,234,214,.75); }
+.wo .wo-h2 { margin: 18px 0 4px; padding-top: 24px; border-top: 1px solid rgba(212,176,122,.25); }
+.wo-rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+.wo-never { opacity: .55; }
+@media (min-width: 641px) { .set-list.wo { width: min(860px, 58vw); box-sizing: border-box; } }
+@media (max-width: 640px) {
+  .set-list.wo { gap: 4px; }
+  .wo-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .set-nav:has([data-tab="whoson"]) { flex-wrap: wrap; }
+}

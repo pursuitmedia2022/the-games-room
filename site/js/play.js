@@ -34,10 +34,13 @@ import { timelinePage } from "./phone/timeline.js";
 import { cannonball } from "./phone/cannon.js";
 import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
+import { startHere } from "./lib/here.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
 import { hasSet, phoneEnd } from "./lib/endpage.js";
 import { remoteInit, navMsg, navBar, navDriver, hostPad } from "./phone/remote.js";
+
+startHere({ game: () => document.body.dataset.game || "", phone: true }); // only counts on a phone that is signed in
 
 const pad = document.getElementById("pad");
 const meChip = document.getElementById("me");

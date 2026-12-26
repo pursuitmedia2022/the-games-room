@@ -14,6 +14,9 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); } };
+let films = 0;
+/** The intro and the winner's film: looked at once, then skipped. True if one was on. */
+const film = async (p, who) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.locator(".film:not(.out)").locator("canvas, video").waitFor({ timeout: 5000 }).catch(() => {}); const own = await p.locator(".vs-leaf").count() ? "win" : "intro"; await shot(p, `film-${who}-${own}`, 900); if (await b.count()) { await b.click({ timeout: 800 }).catch(() => {}); films++; } return true; };
 /** Anything over the edge, or on top of something it shouldn't cover. */
 const fits = async (p, who) => check(...await p.evaluate((who) => {
   if (!document.querySelector("#vs") || document.querySelector("#vs.awake, #vs.hard")) return [true, ""];
@@ -44,8 +47,9 @@ async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nowelcome#/craps`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); await rules(p);
   await p.getByText("20 rolls").click(); await p.locator(".lobby-start").click(); let rolls = 0, woke = 0, up = false; const end = Date.now() + 55_000, seen = new Set();
-  await p.locator(".vs-ctrl").waitFor({ timeout: 15_000 }); await p.locator('.vs-rk[aria-label="10 chip"]').click();
+  for (let i = 0; i < 300 && !await film(p, "solo"); i++) await p.waitForTimeout(30); check(films > 0, "no intro film"); await p.locator(".vs-ctrl").waitFor({ timeout: 15_000 }); await p.locator('.vs-rk[aria-label="10 chip"]').click();
   while (Date.now() < end && !await p.locator(".result").count()) {
+    if (await film(p, "solo")) { await p.waitForTimeout(150); continue; }
     const awake = await p.locator("#vs.awake").count() > 0; if (awake && !up) { woke++; await shot(p, "solo-awake", 90); } up = awake;
     if (await p.locator(".vs-z.on").count()) await shot(p, "solo-point", 60);
     if (await p.locator(".vs-ctrl").count()) {
@@ -66,8 +70,9 @@ async function group(n) {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph;
   }));
   await tv.goto(`${base}/?nowelcome#/craps`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
-  const T = `tv${n}-`, end = Date.now() + 75_000, put = phones.map(() => ""); let bets = 0, throws = 0; await tv.locator(".vs-leaf").nth(n - 1).waitFor({ timeout: 15_000 });
+  const T = `tv${n}-`, end = Date.now() + 75_000, put = phones.map(() => ""); let bets = 0, throws = 0; const before = films; for (let i = 0; i < 300 && !await film(tv, `tv${n}`); i++) await tv.waitForTimeout(30); await tv.locator(".vs-leaf").nth(n - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
+    if (await film(tv, `tv${n}`)) { await tv.waitForTimeout(150); continue; }
     await fits(tv, `TV of ${n}`);
     if (await tv.locator("#vs.awake").count()) { await shot(tv, `${T}awake`, 100); await shot(phones[0], "phone-awake"); }
     if (await tv.locator(".vs-bet").count() >= n * 2.5) await shot(tv, `${T}bets`); if (await tv.locator(".vs-bet.win").count()) await shot(tv, `${T}paid`, 60);
@@ -82,13 +87,13 @@ async function group(n) {
     }));
     await tv.waitForTimeout(25);
   }
-  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); await shot(tv, `${T}result`, 900); console.log(`party of ${n} (${code}): ${bets} bets, ${throws} throws`);
+  check(await tv.locator(".result").count(), `the party of ${n} did not finish`); check(only !== "party" || films - before === 2, `a party should see two films, not ${films - before}`); await shot(tv, `${T}result`, 900); console.log(`party of ${n} (${code}): ${bets} bets, ${throws} throws`);
   await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
     const small = height < 500, who = `${width}x${height}`, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx, 4); const p = await ctx.newPage(); watch(p, who);
-    await p.goto(`${base}/?nowelcome#/craps`); await p.locator(".lobby-start").click(); await p.locator(".vs-ctrl").waitFor({ timeout: 25_000 });
+    await p.goto(`${base}/?nowelcome#/craps`); await p.locator(".lobby-start").click(); for (let i = 0; i < 400 && !await film(p, who); i++) await p.waitForTimeout(30); await p.locator(".vs-ctrl").waitFor({ timeout: 25_000 });
     for (const s of ["pass", "dp", "field", "4", "10"]) { await p.locator(`[data-spot="${s}"]`).click({ timeout: 5_000 }); check(await p.locator(`[data-spot="${s}"] .vs-bet`).count() === 1, `${who}: no bet on ${s}`); }
     await fits(p, who); await shot(p, `shape-${who}`, 100); await p.locator(".vs-b.on").click({ timeout: 5_000 }); await p.locator(".vs-right strong", { hasText: "Roll 2 of" }).waitFor({ timeout: 20_000 }); await fits(p, who); await ctx.close();
   })); console.log("shapes looked at");

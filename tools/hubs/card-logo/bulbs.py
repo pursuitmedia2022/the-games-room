@@ -114,13 +114,18 @@ def marquee():
 
 def giant():
     """One huge neon suit behind the name, changing from club to spade to heart to diamond.
-    LIVE: Kevin's pick 2026-12-26 ("I like 4... But make the & red"), then renamed Card & Dice with the whole suit
-    showing behind the words, never cut away, and the & back to gold ("change the & back to gold please")."""
-    a, b = lay("CARD &", 84, 320, 91), lay("DICE", 84, 320, 191)
+    LIVE: Kevin's pick 2026-12-26. Card & Dice, the whole suit showing behind the words, never cut away. The & went red,
+    gold, then his idea: the word "and" squeezed between CARD and DICE in the Greedwich lettering (Mr Dafoe),
+    first in gold, now red neon like the suit."""
+    a, b = lay("CARD", 92, 320, 77, 42), lay("DICE", 92, 320, 191, 42)
     css = ".g{animation:g 4s steps(1) infinite;opacity:0}.g0{opacity:1}@keyframes g{0%{opacity:1}2%{opacity:.3}4%{opacity:1}25%{opacity:0}}"
     s = "".join(f'<g class="g g{(i-1)%4}" style="animation-delay:{((i-1)%4)-4}s">{RED(suit_d(k, 320, 180, 158), 8)}</g>' for i, k in enumerate(ORDER))
-    return wrap(CSS["fl"]+css, s+channel(a, 14.5, "url(#a)", "#2a1705", 4.3)+channel(b, 14.5, "url(#b)", "#2a1705", 4.3)+lamps(spots(a+b, 12), 4.5, lambda k, i, x, y: k, "fl", 2),
-                lin("a", GOLDS, 0, 91, 0, 175, True), lin("b", GOLDS, 0, 191, 0, 275, True), k=.97, name="Card &amp; Dice")
+    script = I.joined(" ".join(p for _, p, _, _ in I.letters(("mr-dafoe", 400), "and", AND[0], 320, AND[1], up="d")))
+    word = (f'<g transform="rotate(-5 320 182)" stroke-linejoin="round"><path d="{script}" fill="#120506" stroke="#120506" stroke-width="11" filter="url(#sh)"/>'
+            f'<path d="{script}" fill="{HOT}" stroke="{HOT}" stroke-width="7" filter="url(#gl)" opacity=".85"/><path d="{script}" fill="{HOT}" stroke="{HOT}" stroke-width="4.6"/><path d="{script}" fill="#ffe0e3" stroke="{HOT}" stroke-width="1.5"/></g>')
+    return wrap(CSS["fl"]+css, s+channel(a, 16, "url(#a)", "#2a1705", 4.6)+channel(b, 16, "url(#b)", "#2a1705", 4.6)+lamps(spots(a+b, 13), 4.9, lambda k, i, x, y: k, "fl", 2)+word,
+                lin("a", GOLDS, 0, 77, 0, 169, True), lin("b", GOLDS, 0, 191, 0, 283, True), k=.97, name="Card &amp; Dice")
+AND = (43, 193)  # how tall the d of "and" is, and the line it stands on
 
 def swapped():
     """The other way round: the suits are made of bulbs and the name is neon."""

@@ -6,6 +6,7 @@ import { ICONS, iconEl, chipEl } from "./players.js";
 import { COLORS } from "./party.js";
 import { soundOn, setSound } from "./fx.js";
 import { loadProfile, profile, saveProfile } from "./profile.js";
+import { whosOnTab } from "./whoson.js";
 import { membersOn, member } from "./member.js";
 
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
@@ -41,6 +42,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
   const body = h("div", { class: "set-body" });
   const foot = h("div", { class: "set-foot" }); // Kevin 2026-12-07: Save sits centred under all the boxes
   const tabs = [["profile", "Profile", "☺"], ["sound", "Sound", "♪"], ["account", "Account", "⚿"], ["feedback", "Feedback", "✎"]];
+  if (p.owner) tabs.splice(3, 0, ["whoson", "Who's on", "●"]); // Kevin's login only; the server checks too
   // Sideways phones (Kevin 2026-12-08): the old fold-out menu's rows live here as the first tab, on the felt.
   if (menu) { tabs.unshift(["menu", "Menu", "≡"]); tabs.splice(tabs.findIndex((t) => t[0] === "sound"), 1); }
   if (tab === "sound" && menu) tab = "menu";
@@ -66,7 +68,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
   function show(id) {
     nav.querySelectorAll(".set-tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === id));
     foot.replaceChildren();
-    body.replaceChildren(id === "menu" ? menuTab() : id === "profile" ? profileTab() : id === "sound" ? soundTab() : accountTab());
+    body.replaceChildren(id === "menu" ? menuTab() : id === "profile" ? profileTab() : id === "sound" ? soundTab() : id === "whoson" ? whosOnTab() : accountTab());
     body.scrollTop = 0;
   }
 
