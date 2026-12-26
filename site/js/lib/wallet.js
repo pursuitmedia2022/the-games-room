@@ -234,7 +234,7 @@ function toast(text) {
 export function chargeGoes(gameId) {
   document.addEventListener("click", (e) => {
     const b = e.target.closest?.("button.lobby-start, button.lobby-restart");
-    if (!b || !state.live || !document.body.classList.contains("ingame")) return;
+    if (!b || !state.live || document.body.classList.contains("mem-on") || !document.body.classList.contains("ingame")) return;
     const id = gameId();
     if (!id || isCardGame(id)) return;
     if (b.classList.contains("lobby-start") && (/resume/i.test(b.textContent) || b.dataset.a === "resume")) return;

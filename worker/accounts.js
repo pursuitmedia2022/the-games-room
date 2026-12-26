@@ -24,6 +24,7 @@
 //   POST /api/tvlink/poll  { code, secret }    -> sets the TV's cookie once a phone approves
 //   POST /api/tvlink/approve { code }          (signed-in phone, from /link)
 import { usernameProblem, rudeName } from "./names.js";
+import { endMembership } from "./membership.js";
 
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
@@ -245,6 +246,8 @@ async function account(req, env, H, p) {
   if (p === "/api/account/delete") {
     if (H.normUser(b.confirm) !== s.u) return H.json({ ok: false, field: "confirm", error: "Type your username to confirm." }, 400);
     if (!(await checkPass())) return H.json({ ok: false, field: "password", error: "That password isn't right." }, 400);
+    try { await endMembership(env, s.u); } // stops any payments first; no account goes while its card could still be charged
+    catch { return H.json({ ok: false, error: "Couldn't stop your membership just now, so nothing was deleted. Try again in a minute." }, 502); }
     if (rec.email) await env.USERS.delete("email:" + rec.email);
     if (rec.google) await env.USERS.delete("google:" + rec.google.sub);
     for (const k of ["user:", "wallet:", "profile:", "intro:"]) await env.USERS.delete(k + s.u);

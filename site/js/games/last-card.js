@@ -120,7 +120,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   if (!party && top.kind === "local" && top.score > 0) confetti();
-  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`] });
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`], end: { winners: top.score > 0 ? best : [] } }); // one of the characters won? Then nobody got the cape
 }
 function shuffleSeats(seats) { const s = shuffle(seats.slice()); seats.splice(0, seats.length, ...s); }
 

@@ -7,6 +7,7 @@
 import { apiFeedback, listFeedback } from "./feedback.js";
 import { apiWallet, adminWallet } from "./wallet.js";
 import { accountRoutes } from "./accounts.js";
+import { membershipRoutes, adminMembership } from "./membership.js";
 import { rudeName } from "./names.js";
 
 const PBKDF2_ITER = 100000;
@@ -187,7 +188,7 @@ async function apiProfile(req, env) {
   return json({ ok: true, user: s.u, ...rec, saved: true });
 }
 
-const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
+const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/cashier", "/cashier.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
 
 // Everything worker/accounts.js needs from here (sign-up, Google sign-in, account settings, TV sign-in with a phone).
 const H = { json, normUser, getUser, putUser, hashPassword, b64u, unb64u, safeEq, hmacKey, makeCookie, readSession, clearCookie, enc, dec, titleCase, TV_SESSION_DAYS, PBKDF2_ITER };
@@ -200,7 +201,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (["/api/profile", "/api/wallet", "/api/intro", "/api/auth/config", "/api/account"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
+    if (["/api/profile", "/api/wallet", "/api/cashier", "/api/intro", "/api/auth/config", "/api/account"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -211,6 +212,9 @@ export async function authGate(req, env) {
   if (p === "/api/admin/users") return adminUsers(req, env, url);
   const acct = await accountRoutes(req, env, url, H); // sign-up, Google, account settings, TV link (worker/accounts.js)
   if (acct) return acct;
+  const mem = await membershipRoutes(req, env, url, H); // free hour, membership, the Cashier (worker/membership.js)
+  if (mem) return mem;
+  if (p === "/api/admin/membership") return (await isAdmin(req, env)) ? adminMembership(req, env, H, url) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
   if (p === "/api/profile") return apiProfile(req, env);

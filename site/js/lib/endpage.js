@@ -5,11 +5,12 @@ import { h } from "./util.js";
 import { nameChipEl } from "./players.js";
 import { rimOf } from "../data/avatars.js";
 import { crownOn } from "./crown.js";
+import { godOf } from "./gods.js";
 import { VAL, skinOf, spelling } from "./wordsmith.js";
 import SETS from "../data/endsets.js";
 
 const verb = (names, one, many) => (names.length > 1 || names[0] === "You" ? many : one);
-/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones; crown = the winner wears the King's; lift = two rows of winners stand this much higher */
+/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones; crown = the winner wears the King's; lift = two rows of winners stand this much higher; face = the picture of who they were in the game, in place of their own chip */
 const LOOK = {
   outrank: { chip: [130, 58], up: 12, win: (w) => `Long live ${w === "You" ? "you" : w}!`, none: "Off to the dungeon!", out: "Off to the dungeon!" },
   broadside: { chip: [128, 68], up: 22, win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the treasure`, none: "Lost at sea!", out: "Lost at sea!" },
@@ -27,11 +28,19 @@ const LOOK = {
   "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
   "kings-cup": { chip: [124, 68], lift: 20, crown: true, win: (w) => `${w} kept the bath`, none: "Everybody out of the bath", out: "Here’s your towel!" },
   "ride-the-bus": { chip: [108, 68], win: (w, n) => `${w} ${verb(n, "has", "have")} the best seat`, none: "Nobody gets the best seat", alone: "Next stop, down!", out: "Back on the bus!" },
+  "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
+  chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },
+  "final-reel": { chip: [132, 72], win: (w, n) => `${w} ${verb(n, "is", "are")} a smash hit`, none: "A box office flop", out: "You got the small one!" },
+  "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
+  "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
+  holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
+  roulette: { chip: [120, 68], win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the car and the house`, none: "The house keeps the house", alone: "It’s the bus home!", out: "Wait for the bus!" },
   "close-call": { chip: [120, 70], win: (w, n) => `${w} ${verb(n, "leads", "lead")} the parade`, none: "Everybody missed", alone: "Off with the clowns!", out: "Back in the bucket!" },
   "full-house": { chip: [118, 66], win: (w, n) => `${w} ${w === "You" || n.length > 1 ? "are" : "is"} top of the charts`, none: "Nobody made the charts", alone: "Not a hit tonight", out: "You’re a B-side!" },
   "take-your-pick": { chip: [122, 66], win: (w, n) => (w === "You" ? "You rock, they wait" : `${w} ${verb(n, "rocks", "rock")}, you wait`), none: "Nobody’s on stage", alone: "Back of the queue!", out: "Back of the queue!" },
   "double-bill": { chip: [112, 62], win: (w) => `${w} can read a map`, none: "Everybody’s lost", alone: "Lost in the jungle!", out: "Lost in the jungle!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
+  "lie-detector": { chip: [120, 68], win: (w) => `${w} stayed dry`, none: "Everybody got gunged", alone: "Gunged!", out: "You got gunged!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
@@ -44,7 +53,8 @@ const X0 = 225, Y0 = 196, WIDE = 830, HIGH = 550; // the part of the 1600 x 900 
 
 /** One picture, where it was drawn. */
 const layer = (src, [x, y, w, hh], cls, dx = 0) => h("img", { class: cls, src, alt: "", draggable: "false", style: { left: px(x - X0 + dx), top: px(y - Y0), width: px(w), height: px(hh) } });
-const chipAt = (p, [x, y], d, cls, wait) => { const c = nameChipEl(p, "es-chip " + cls); Object.assign(c.style, { left: px(x - X0), top: px(y - Y0), width: px(d), height: px(d), animationDelay: `${wait}s` }); return c; };
+const faceEl = (src, cls = "") => h("span", { class: "es-chip es-face " + cls }, h("img", { src, alt: "", draggable: "false" }));
+const chipAt = (p, [x, y], d, cls, wait, face) => { const c = face ? faceEl(face(p, cls === "win"), cls) : nameChipEl(p, "es-chip " + cls); Object.assign(c.style, { left: px(x - X0), top: px(y - Y0), width: px(d), height: px(d), animationDelay: `${wait}s` }); return c; };
 
 /** What is written on the pub's sign: as large as the name lets it be. */
 const lettering = (text, w, hh) => { const e = h("div", { class: "es-sign", html: `<svg viewBox="0 0 ${w} ${hh}"><text x="${w / 2}" y="${hh / 2}" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(Math.min(32, w / text.length * 1.62) * 10) / 10}"></text></svg>` }); e.querySelector("text").textContent = text.toUpperCase(); return e; };
@@ -63,11 +73,11 @@ function nameTiles(up, S, d) {
   return { tiles: at.map(([c, x], i) => tileEl(c, left + x * w, y, w, n ? "gold" : skinOf(c), .3 + i * .09)), spots: up.map((_, i) => [640 + (i - (n - 1) / 2) * gap, y - s / 2 + 3, s]) };
 }
 
-/** The winner's chip, or several smaller ones side by side when they tie: [{ x, y, d }]. */
-function share([x, y], d, n) {
+/** wide = how wide a picture is for its height. The winner's chip, or several smaller ones side by side when they tie: [{ x, y, d }]. */
+function share([x, y], d, n, wide = 1) {
   if (n < 2) return [[x, y, d]];
   const rows = n > 3 ? 2 : 1, per = Math.ceil(n / rows), s = d * (n === 2 ? .7 : n < 5 ? .56 : .46);
-  return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / per), c = Math.min(per, n - r * per); return [x + (i % per - (c - 1) / 2) * s * 1.04, y + (r - (rows - 1) / 2) * s * 1.05, s]; });
+  return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / per), c = Math.min(per, n - r * per); return [x + (i % per - (c - 1) / 2) * s * 1.04 * wide, y + (r - (rows - 1) / 2) * s * 1.05, s]; });
 }
 
 /**
@@ -82,11 +92,11 @@ export function endPage(id, ranked, winners, { title, side, foot, value }) {
   if (S.c?.length > 7) set.style.setProperty("--cap", 93);
   const cap = (at, name, p, cls = "") => at && set.append(h("div", { class: "es-cap" + cls, style: { left: px(at[0] - X0), top: px(at[1] - Y0) } }, name ? h("b", {}, name) : null, h("span", { class: ranked.length === 1 ? "big-score" : null }, say(p))));
   const seat = (i) => S.s[i] || S.w || S.s[i % S.s.length]; // an eighth guest in the hotel has the roof when nobody won it
-  rest.forEach((p, i) => set.append(chipAt(p, seat(i), L.chip[1], "", .5 + (rest.length - i) * .1)));
+  rest.forEach((p, i) => set.append(chipAt(p, seat(i), L.chip[1], "", .5 + (rest.length - i) * .1, L.face)));
   const spell = words ? nameTiles(up, S, L.chip[0]) : null; if (spell) { set.append(...spell.tiles); rest.forEach((p, i) => { const [x, y] = seat(i), c = [...spelling([p.name])][0]; set.prepend(tileEl(c, x - 29, y + 29, 58, skinOf(c), .3 + i * .06)); }); }
-  const spots = spell ? spell.spots : table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : cups ? cups.map((c) => [c.x, c.top - c.w * .1, up.length > 1 ? c.w * .62 : L.chip[0]]) : share(S.w, L.chip[0], up.length);
+  const spots = spell ? spell.spots : table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : cups ? cups.map((c) => [c.x, c.top - c.w * .1, up.length > 1 ? c.w * .62 : L.chip[0]]) : share(S.w, L.chip[0], up.length, L.face ? .72 : 1);
   if (L.lift && up.length > 3) spots.forEach((s) => { s[1] -= L.lift; });
-  up.forEach((p, i) => { const c = chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12); if (L.crown) crownOn(c, p); set.append(c); });
+  up.forEach((p, i) => { const c = chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12, L.face); if (L.crown) crownOn(c, p); set.append(c); });
   if (cups) set.prepend(...cupArt(), ...set.querySelectorAll(".win"), ...cupArt(true)); // behind the others and their cups
   if (S.n) { const [x, y, w, hh] = S.n, e = lettering(L.sign(up.map((p) => p.name)), w, hh); Object.assign(e.style, { left: px(x - X0), top: px(y - Y0), width: px(w), height: px(hh) }); set.append(e); }
   if (S.f) set.append(layer(art(id, which, true), S.f, "es-front"));
@@ -119,7 +129,7 @@ export function phoneEnd(m, chip, color, ordinal) {
   const all = [S.b, S.f, tins && sets[tins].b].filter(Boolean), at = m.won ? (S.t ? S.t[0] : S.w) : S.s[0], d = m.won ? L.chip[0] : L.chip[1] * .88;
   const x = Math.min(...all.map((b) => b[0])), r = Math.max(...all.map((b) => b[0] + b[2])), y = Math.min(at[1] - d * (L.crown && m.won ? 1.15 : .85), ...all.map((b) => b[1])), b = Math.max(...all.map((q) => q[1] + q[3])), w = r - x, hh = b - y;
   const put = (e, [a, c, u, v]) => { Object.assign(e.style, { left: `${(a - x) / w * 100}%`, top: `${(c - y) / hh * 100}%`, width: `${u / w * 100}%`, height: `${v / hh * 100}%` }); return e; };
-  const img = (src, box) => put(h("img", { src, alt: "", draggable: "false" }), box); chip.classList.add("es-chip"); if (L.crown && m.won) crownOn(chip, { color, icon: m.icon });
+  const img = (src, box) => put(h("img", { src, alt: "", draggable: "false" }), box); if (L.face) chip = faceEl(L.face({ ...m, color }, m.won)); chip.classList.add("es-chip"); if (L.crown && m.won) crownOn(chip, { color, icon: m.icon });
   return h("div", { class: "pc-cashier pe", "data-g": m.id },
     h("h1", { class: "es-title" }, m.won ? m.title : L.out),
     h("div", { class: "pe-set", style: { "--w": w, "--h": hh } }, img(art(m.id, which), S.b), put(chip, [at[0] - d / 2, at[1] - d / 2, d, d]), S.f ? img(art(m.id, which, true), S.f) : null, S.n ? put(lettering(L.sign(["You"]), S.n[2], S.n[3]), S.n) : null, tins ? img(art(m.id, tins), sets[tins].b) : null),

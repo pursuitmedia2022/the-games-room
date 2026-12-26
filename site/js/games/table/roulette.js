@@ -9,7 +9,7 @@ import { gamePlayers, isParty, phoneWait, collect, party } from "../../lib/party
 import { wait } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/cards.js";
 import { badge } from "../../lib/players.js";
-import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, FREE } from "../../lib/casino.js";
+import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, START, FREE } from "../../lib/casino.js";
 import { SPOT, SPOTS, boardEl, colour, spotName, DEALER } from "../../lib/rboard.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
@@ -303,6 +303,7 @@ export default async function play(root, game) {
     await nextOrAuto(acts, players, round < ROUNDS ? "Next spin" : "Final scores", 7000);
   }
   if (!life.alive) return;
-  finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });
+  // alone, going home with less than you came with is the bus home
+  finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game), end: !partyMode && players[0].score < (players[0].start ?? START) ? { winners: [] } : {} });
 }
 export { SPOTS };
