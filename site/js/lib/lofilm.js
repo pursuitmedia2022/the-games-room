@@ -12,7 +12,7 @@ const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () 
 const FILES = [...["outside", "doorl", "doorr", "room", "fiddle", "bow", "accordion", "banjo", "drum", "table", "wave", "goat"].map((n) => `film/${n}`), "flood", "front", "mug", "seat", "legs", "len"];
 const load = () => (loading ||= Promise.all([...FILES.map(pic), Promise.resolve(document.fonts?.load(`60px ${FACE}`)).catch(() => null)])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
-export const PUB_FILM = { label: "The Last Orders intro film", song: "quietbeer", length: S + 33.4, video: DIR + "film/intro.mp4", busy: S + 17.6, load, make };
+export const PUB_FILM = { label: "The Last Orders intro film", look: "pub", song: "quietbeer", length: S + 33.4, video: DIR + "film/intro.mp4", busy: S + 17.6, load, make };
 /** Granny on the table is MC Nana. If she is already one of the eight she goes last, where the scenes with Granny in them don't show her twice. */
 async function make(ctx, players) {
   const stars = await castOf(players), i = stars.findIndex((p, n) => n && p.icon === "gauntlet"), nana = i > 0 ? stars.splice(i, 1)[0] : null; if (nana) stars.push(nana);
