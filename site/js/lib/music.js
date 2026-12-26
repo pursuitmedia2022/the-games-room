@@ -58,7 +58,7 @@ const TRACKS = {
   lastcape: N("lastcape", 50.7, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
   stolentache: N("stolentache", 49.6, .26), getawayride: N("getawayride", 31.6, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
-  crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), quietbeer: N("quietbeer", 39.5, .26), // Last Orders
+  crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), crazynight: N("crazynight", 33.2, .26), onthewinner: N("onthewinner", 22.64998, .26), // Last Orders
   // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
   begood: N("begood", 46.3, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
@@ -79,7 +79,7 @@ const TRACKS = {
   // Kings Cup, The King's Bathwater (2026-12-26): "Who's Drinking the Tub?" is sung on the start screen, then "Rubber Duck Lounge" loops under the game
   punchbowl: N("punchbowl", 35.55599, .26), drinkingthetub: N("drinkingthetub", 35.55599, .26), rubberduck: N("rubberduck", 24.00367, .13),
   // Never Have I Ever, The Lift Down (Kevin 2026-12-26): the devil sings "Come On Down" on the start screen, then the hotel lift music loops under the game
-  comeondown: N("comeondown", 30.67918, .26), liftmusic: N("liftmusic", 26.66961, .13), heavenisboring: N("heavenisboring", 60.2, .26), // the last one is the intro film's soundtrack (lib/ldfilm.js)
+  comeondown: N("comeondown", 30.67918, .26), liftmusic: N("liftmusic", 26.66961, .13), heavenisboring: N("heavenisboring", 40.4, .26), goldengrape: N("goldengrape", 37.6, .26), // the last two are the films' soundtracks (lib/ldfilm.js)
   // Ride the Bus, Cliffhanger (Kevin 2026-12-26 picked "Next Stop, Down"): sung on the start screen, then the country road tune loops under the game
   shotgun: N("shotgun", 30.4, .26), nextstopdown: N("nextstopdown", 29.31249, .26), cliffroad: N("cliffroad", 41.38363, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game

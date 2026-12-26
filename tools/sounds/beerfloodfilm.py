@@ -1,29 +1,32 @@
-# Last Orders' intro film (site/js/lib/lofilm.js): one soundtrack with the voices, the effects and the song in it.
-# usage: python3 beerfloodfilm.py   -> site/audio/n-quietbeer. Prints the length music.js needs. S = when the song starts, the same S as in lofilm.js.
-# The takes are in project files sounds/last-orders/raw/film/ (ElevenLabs: the one who wants a quiet beer = Rafe, Leaky Len = Ralph).
+# Last Orders' two films (site/js/lib/lofilm.js), both music videos: each is one soundtrack with the song and the effects in it.
+# usage: python3 beerfloodfilm.py   -> site/audio/n-crazynight (the intro), n-onthewinner (the winner's film). Prints the lengths music.js needs.
+# C and AGAIN are the same as in lofilm.js. At AGAIN the song goes back exactly 6 seconds (four bars), so the last chorus comes round once more. The goat's take is in
+# project files sounds/last-orders/raw/film/ (as are spoken lines from an earlier cut: Rafe, and Ralph as Leaky Len; Kevin wanted music instead of talking).
 import subprocess, numpy as np, finalreel as f
-SR, S = f.SR, 6.1; RAW = "/mnt/project-files/sounds/last-orders/raw/film/"; A = "../../site/audio/"
+SR, C, AGAIN = f.SR, 3.25, 25.45; RAW = "/mnt/project-files/sounds/last-orders/raw/film/"; A = "../../site/audio/"
 def rd(path, *af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-af", ",".join(["anull", *af]), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, "f4").reshape(-1, 2).astype("f8")
-out = np.zeros((int((S + 33.4) * SR), 2))
-def put(x, t, g=1.): a = int(t * SR); x = x[:max(0, len(out) - a)]; out[a:a + len(x)] += x * g
-def fx(name, t, g=.5, long=None, af="anull"): x = rd(f"{A}s/{name}.ogg", af); put(f.ends(x[:int(long * SR)], .002, .12) if long else x, t, g)
-def voice(name, a, b, t, loud=.2): x = f.ends(rd(RAW + name + ".mp3")[int(max(0, a - .04) * SR):int((b + .12) * SR)], .01, .05); e = abs(x).max(1); x = x * loud / np.sqrt((x[e > e.max() * .08] ** 2).mean()); put(np.tanh(x * 1.2) / 1.2, t)
-level = lambda x, to: x * to / np.sqrt((x ** 2).mean())
+one = rd(A + "n-crazypub.ogg"); one *= .17 / np.sqrt((one ** 2).mean()); a, b, x = int(AGAIN * SR), int((AGAIN - 6) * SR), int(.03 * SR); k = np.linspace(0, 1, x)[:, None]
+song = np.concatenate([one[:a], one[a:a + x] * np.cos(k * np.pi / 2) + one[b:b + x] * np.sin(k * np.pi / 2), one[b + x:]])
+class Mix:
+    def __init__(s, long): s.out = np.zeros((int(long * SR), 2))
+    def put(s, x, t, g=1.): a = int(t * SR); x = x[:max(0, len(s.out) - a)]; s.out[a:a + len(x)] += x * g
+    def fx(s, name, t, g=.5, long=None, af="anull"): x = rd(f"{A}s/{name}.ogg", af); s.put(f.ends(x[:int(long * SR)], .002, .12) if long else x, t, g)
+    def bleat(s, t, loud=.13): x = rd(RAW + "goat.mp3"); e = abs(x).max(1); s.put(np.tanh(x * loud / np.sqrt((x[e > e.max() * .08] ** 2).mean()) * 1.2) / 1.2, t)
+    def done(s, name): f.save(name, f.ends(np.tanh(s.out / abs(s.out).max() * 1.6), .005, 1.0))
+SLOW = "asetrate=36000,aresample=48000"
 
-put(f.ends(level(rd("/mnt/project-files/sounds/five-dice/raw/film/night.mp3"), .03)[:int(5.6 * SR)], .4, .2), 0)
-for t in (.35, .73, 1.11, 1.49, 1.85, 4.72, 5.08): fx("step", t, .2)
-voice("hero", .45, 1.0, .5, .1); voice("hero", 1.12, 2.44, 1.2); voice("hero", 2.80, 3.96, 2.95); voice("hero", 4.16, 5.6, 4.3)
-fx("swipe", 5.25, .3); fx("crowd", 5.3, .22, 2.4)
-song = level(rd(A + "n-crazypub.ogg"), .17); t = np.arange(len(song)) / SR; put(song * np.interp(t, [25.3, 25.7], [1, .4])[:, None], S) # quieter under Len
-fx("boing", S + 1.45, .3); fx("swipe", S + 2.35, .25); voice("goat", 0, 1.9, S + 5.45, .13); fx("applause", S + 7.4, .13, 1.4)
-fx("m-wreck", S + 8.8, .22, .9); fx("drum", S + 8.85, .2, .6)
-fx("ripple", S + 10.2, .3, .7); fx("boom", S + 10.95, .45, 1.2); fx("splash", S + 11.0, .45)
-for t in (11.75, 12.2, 12.65, 13.05): fx("splash", S + t, .45, None, "asetrate=36000,aresample=48000")
-fx("gasp", S + 12.0, .2); fx("splash", S + 13.6, .4); fx("splash", S + 14.24, .4)
-for t in (17.2, 17.9, 18.6): fx("m-glug", S + t, .2)
-fx("splash", S + 19.6, .35); fx("splash", S + 20.24, .35); fx("glass", S + 21.72, .5)
-fx("slide", S + 24.3, .3); fx("splash", S + 24.75, .45); fx("m-glug", S + 25.0, .4)
-voice("len", .40, 1.28, S + 25.65, .24); voice("len", 1.52, 2.28, S + 26.75, .24); fx("boing", S + 27.75, .4); fx("splash", S + 27.85, .4)
-voice("len", 3.28, 4.40, S + 28.0, .24); voice("len", 4.56, 6.3, S + 29.25, .24); fx("glass", S + 29.1, .2)
-voice("hero", 2.80, 3.96, S + 31.55); fx("m-glug", S + 32.6, .4)
-y = np.tanh(out / abs(out).max() * 1.6); f.save("quietbeer", f.ends(y, .005, .5))
+m = Mix(33.2); m.put(song, 0) # the intro
+for t in (.32, .64, .95, 1.22): m.fx("step", t, .2)
+m.fx("swipe", 1.5, .3); m.fx("crowd", 1.55, .2, 1.8); m.fx("boing", 2.92, .25); m.fx("swipe", 3.15, .2); m.bleat(5.45); m.fx("applause", 7.4, .13, 1.4); m.fx("m-wreck", 8.8, .22, .9); m.fx("drum", 8.85, .2, .6)
+m.fx("ripple", 10.2, .3, .7); m.fx("boom", 10.95, .45, 1.2); m.fx("splash", 11.0, .45)
+for t in (11.75, 12.2, 12.65, 13.05): m.fx("splash", t, .45, None, SLOW)
+for t, g in ((13.6, .4), (14.24, .4), (19.6, .35), (20.24, .35), (24.75, .45), (25.6, .45), (26.24, .45)): m.fx("splash", t, g)
+for t in (17.2, 17.9, 18.6): m.fx("m-glug", t, .2)
+m.fx("glass", 21.72, .5); m.fx("slide", 24.3, .3); m.fx("boing", 25.6, .25); m.fx("glass", 27.72, .4); m.fx("applause", 30.9, .35, 2.2)
+m.done("crazynight")
+
+m = Mix(C + 19.4); m.put(f.ends(song[int((13.35 - C) * SR):], .01, .3), 0) # the winner: comes in on "And a wave of beer"
+m.fx("ripple", .3, .35, 1.8); m.fx("boom", 2.2, .6); m.fx("splash", 2.3, .5); m.fx("m-wreck", C + .22, .5, 1.8); m.fx("splash", C + .3, .5); m.fx("swipe", C + .5, .3); m.fx("glass", C + 2.15, .5)
+m.fx("rain", C + 3.2, .18, 6); m.fx("splash", C + 3.5, .3); m.bleat(C + 5.6, .1); m.fx("m-glug", C + 7.9, .3); m.fx("m-glug", C + 8.7, .3); m.fx("fall", C + 10.45, .35, 1.3)
+m.fx("swipe", C + 11.65, .35); m.fx("stamp", C + 13.75, .45); m.fx("glass", C + 13.9, .4); m.fx("crowd", C + 13.75, .2, 3); m.fx("applause", C + 17.2, .4, 2.2)
+m.done("onthewinner")
