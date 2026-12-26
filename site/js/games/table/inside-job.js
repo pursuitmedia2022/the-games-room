@@ -24,6 +24,7 @@ import { sfx } from "../../lib/sfx-insidejob.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { playFilm } from "../../lib/film.js";
+import { danceFilm, danceLoad } from "../../lib/ijwinfilm.js";
 import { DINNER_FILM } from "../../lib/ijfilm.js";
 
 // TV buttons are the gold-bar buttons (lib/marquee.js look, class "mq")
@@ -374,7 +375,7 @@ export default async function play(root, game) {
   const rats = [insideMan, ...players.filter((p) => p.role === "R")], left = rats.filter((p) => p.alive);
   const won = (p) => (winner === "R" ? bad(p) : p.role === "F");
   for (const p of players) if (won(p)) p.score += 500 + (p.alive ? 100 : 0);
-  boss = rh = hot = null; drawTags(); S.clearVotes(); S.hush();
+  boss = rh = hot = null; drawTags(); S.clearVotes(); S.hush(); danceLoad(); // the film after this wants its pictures
   const cue = (k) => { if (k === "hat") sfx("nominate"); if (k === "lift") sfx("familyWin"); if (k === "siren") sfx("ratsWin"); if (k === "flash") sfx("reveal"); };
   if (winner === "F") { if (rats.indexOf(insideMan) === 0 && insideMan.alive) await speak(eventLine("family", vars())); if (life.alive) { S.say("One more dome…"); await S.feast(left, cue); } }
   else { const imrh = E < WIN_E; if (imrh) { S.look(insideMan, "talk"); await S.speak(insideMan, eventLine("imrh", vars())[1], { ms: 4600 }); } if (life.alive) await S.raid(left, eventLine("raid", vars())[1], cue); }
@@ -384,7 +385,13 @@ export default async function play(root, game) {
   tellAll(`${why} The Inside Man was ${insideMan.name}.`);
   await nextOrAuto(acts, humans, "See scores", 11000);
   if (!life.alive) return;
-  S.off(); document.body.dataset.felt = "mob";
   music();
+  // The winner's film (lib/ijwinfilm.js): the winning side dances on the table. Not when only computer players won.
+  if (humans.some(won)) {
+    if (party) phoneWait(winner === "R" ? "The Rats are dancing. Watch the TV!" : "The Family is dancing. Watch the TV!");
+    await playFilm(danceFilm(players.map((p) => ({ who: p.who, won: won(p), me: humans.includes(p) })), winner === "R", winner === "R" ? "The Rats win!" : "The Family wins!"), []);
+    if (!life.alive) return;
+  }
+  S.off(); document.body.dataset.felt = "mob";
   finish(ui.body, game, humans.slice(0, 8), { end: { winners: humans.filter(won), title: winner === "R" ? "The Rats win" : "The Family wins" }, lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
 }
