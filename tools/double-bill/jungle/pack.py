@@ -48,6 +48,12 @@ for n in g["snks"]: art[n] = patch(one if n[-1] == "1" else two, curves[n], (74,
 tx, ty, tz = g["top"]; D, HH = 1.42, 3.1; y = 9.6
 door = [at((tx - D, y - .1, tz + HH)), at((tx + D, y - .1, tz))]; art["doors"] = patch(one, [d[:2] for d in door], (6, 6, 8), "doors")
 
+# the arches once more, to stand in front of whoever goes through them: stone -> picture. The render is only the shape, the colours are the board's own
+arches = {}
+for n in (13, 27, 39):
+    al = np.array(Image.open(f"{R}/arch{n}.png"))[:, :, 3].copy(); mid = int((P[n - 1][0] + BX) * K); al[:, :mid - int(130 * K)] = 0; al[:, mid + int(130 * K):] = 0; ys, xs = np.where(al > 12); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    save(np.dstack([base[y0:y1, x0:x1], al[y0:y1, x0:x1]]), f"arch{n}", 88); arches[f"arch{n}"] = dict(box=[round(x0 / K - BX, 1), round(y0 / K - BY, 1), round((x1 - x0) / K, 1), round((y1 - y0) / K, 1)], z=round(P[n - 1][1]) + 16)
+
 # what sways (red) and what flows (green), in one small picture
 m = np.load(f"{R}/m-base.npy")
 sway = cv2.GaussianBlur(np.clip(m[:, :, 0], 0, 1), (0, 0), 3.2); water = cv2.GaussianBlur((np.clip(m[:, :, 1] / 2, 0, 1) * (m[:, :, 2] < .5)).astype(np.float32), (0, 0), .8)  # plants are white all through, water is pure green
@@ -56,10 +62,6 @@ save((np.clip(mp, 0, 1) * 255).astype(np.uint8), "map", 90)
 
 # the little pictures
 def sprite(n, w, q=88): i = Image.open(f"{SP}/{n}.png").convert("RGBA"); i.resize((w, round(i.height * w / i.width)), Image.LANCZOS).save(f"{OUT}{n}.webp", quality=q, method=6)
-for k in (0, 1):
-    s = Image.new("RGBA", (6 * 128, 128))
-    for f in range(6): s.paste(Image.open(f"{SP}/bird{k}{f}.png").convert("RGBA").resize((128, 128), Image.LANCZOS), (f * 128, 0))
-    s.save(f"{OUT}bird{k}.webp", quality=88, method=6)
 for n, w in (("boulder", 160), ("idol", 160), ("seat", 160), ("box", 520), ("bar", 1920), ("skull", 160), ("mask", 160)): sprite(n, w)
 
 r = lambda v: round(float(v), 1)
@@ -74,6 +76,8 @@ export const SNAKES = {json.dumps({k: dict(from_=v[0], to=v[1], box=art[k], path
 /** The red snake never leaves. */
 export const RED = {json.dumps(dict(from_=43, to=16, path=near(curves["sb"], 3))).replace("from_", "from")};
 export const DOORS = {json.dumps(dict(box=art["doors"], gate=[r(door[0][0]), r(door[0][1]), r(door[1][0] - door[0][0]), r(door[1][1] - door[0][1])]))};
+/** The stone arches over the path: z = how far down the screen they stand, like the players. */
+export const ARCHES = {json.dumps(arches)};
 export const FIRES = {json.dumps([[r(x), r(y)] for x, y, f in fire])};
 """)
 print(open("site/js/data/lostcity.js").read()[:1800])

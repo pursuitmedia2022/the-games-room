@@ -1,18 +1,18 @@
-// Double Bill's jungle race on the TV: the players, the relics, the birds and the carved footer, over the living board of lib/lostcity.js.
+// Double Bill's jungle race on the TV: the players, the relics, the butterflies and the carved footer, over the living board of lib/lostcity.js.
 // Everything is in stage units (1600 x 900). The world layer follows the camera; the footer and the words along it stay put. Look: css/doublebill.css.
 // The dice roll straight into the green box in the corner (Kevin 2026-12-27: "doesnt need to come up on the middle of the screen").
 import { h, sleep } from "./util.js";
 import { chipEl } from "./players.js";
-import { diceRow, preloadDice } from "./rolldice.js";
+import { diceRow, preloadDice, restSrc } from "./rolldice.js";
 import { soundSet } from "./fx.js";
 import { lostCity, jungleReady, pic } from "./lostcity.js";
-import { STONES, LADDERS, SNAKES, RED, DOORS } from "../data/lostcity.js";
+import { STONES, LADDERS, SNAKES, RED, DOORS, ARCHES } from "../data/lostcity.js";
 
 const DIR = "/brand/double-bill/board/";
 export const RELICS = { skull: "The cursed skull", mask: "The enchanted mask", idol: "The golden idol" };
 export const jungleSfx = soundSet({ dice: "dice", hop: [["coinstep", 0, .7]], ladder: "climb", snake: "g-swallow", burp: "g-burp", chomp: "g-crunch", hiss: "g-lurk", snap: "trapdoor", splash: "splash", rock: "boom", squash: "splat", dart: "swipe", sink: "m-glug", web: "wax", axe: "clash", wall: "slide", cart: "gallop", swing: "boing", shield: "harp", relic: "bonus", curse: "ripple", swap: "steal", rumble: "tower", turn: "turn", door: "m-vault", win: [["victory"], ["applause", .5]], lose: "awww", gold: "choir" });
 /** The pictures, ready before the lobby closes. */
-export function boardReady() { preloadDice(); for (const n of ["bar", "box", "seat", "boulder", "bird0", "bird1", "skull", "mask", "idol"]) pic(n); return Promise.race([jungleReady(), sleep(9000)]); }
+export function boardReady() { preloadDice(); for (const n of ["bar", "box", "seat", "boulder", "skull", "mask", "idol", ...Object.keys(ARCHES)]) pic(n); return Promise.race([jungleReady(), sleep(9000)]); }
 
 const at = (n) => { if (n > 0) return STONES[Math.min(48, n) - 1]; const [x, y, k] = STONES[0]; return [x - 92, y + 6, k]; }; // 0 = at the tent
 const TENT = [212, 690];
@@ -42,7 +42,7 @@ export function jungleStage(ui, seats, on) {
   // ---------- the players
   const run = (e, frames, o) => Promise.race([e.animate(frames, { fill: "both", ...o }).finished.catch(() => {}), sleep(o.duration + (o.delay || 0) + 250)]);
   const men = seats.map((s, i) => { const chip = chipEl(s.p, "jb-chip"), body = el("jb-body", chip), tag = h("b", { class: "jb-tag" }, s.name), e = el("jb-p", h("i", { class: "jb-shade" }), body, tag); crowd.append(e); return { el: e, body, chip, tag, i, x: TENT[0], y: TENT[1], s: .8 }; });
-  const put = (m, x, y, s = m.s) => { m.x = x; m.y = y; m.s = s; m.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; m.el.style.zIndex = Math.round(y); };
+  const put = (m, x, y, s = m.s) => { m.x = x; m.y = y; m.s = s; m.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; m.el.style.zIndex = Math.round(y) + (m.busy || m.el.classList.contains("on") ? 8 : 0); };
   /** Where a player stands, sharing the stone with whoever is on it. */
   const place = (i, n = seats[i].at) => { const here = seats.map((_, k) => k).filter((k) => k === i || seats[k].at === n), j = here.indexOf(i), c = here.length, [x, y, k] = at(n), s = k / 54;
     if (!n) { const r = i % 4, q = Math.floor(i / 4); return [TENT[0] + 34 + r * 34 - q * 14, TENT[1] + 14 + q * 24, .78]; }
@@ -57,6 +57,9 @@ export function jungleStage(ui, seats, on) {
   const settle = (i, n) => { seats[i].at = n; plates[i].num.textContent = n; };
   const land = (i) => { const [x, y, s] = place(i); return arc(men[i], [x, y, s], 300, 34).then(() => tidy()); };
 
+  // ---------- the arches over the path: whoever is under one, or past it, is behind its stones (Kevin 2026-12-27)
+  for (const [k, a] of Object.entries(ARCHES)) crowd.append(h("img", { class: "jb-arch", src: `${DIR}${k}.webp`, alt: "", style: { left: a.box[0] + "px", top: a.box[1] + "px", width: a.box[2] + "px", height: a.box[3] + "px", zIndex: a.z } }));
+
   // ---------- relics lying about
   const lying = new Map();
   const relics = (map) => { // { stone: "skull" | "mask" | "idol" }
@@ -65,30 +68,21 @@ export function jungleStage(ui, seats, on) {
   };
   const bag = (i, has) => { plates[i].bag.replaceChildren(...(has ? [h("img", { src: `${DIR}mask.webp`, alt: "Has the enchanted mask" })] : [])); plates[i].bag.classList.toggle("on", !!has); men[i].el.classList.toggle("safe", !!has); };
 
-  // ---------- birds, butterflies and leaves
-  let gone = false; const later = (fn, ms) => setTimeout(() => { if (!gone && stage.isConnected) fn(); }, ms);
-  const bird = () => {
-    if (!document.hidden) { const k = Math.random() < .5 ? 0 : 1, left = Math.random() < .5, y = 130 + Math.random() * 260, w = 74 + Math.random() * 46, n = Math.random() < .35 ? 2 : 1;
-      for (let j = 0; j < n; j++) { const b = h("i", { class: "jb-bird", style: { backgroundImage: `url(${DIR}bird${(k + j) % 2}.webp)`, width: w + "px", height: w + "px" } }), a = left ? -360 : 1960, z = left ? 1960 : -360, sx = left ? 1 : -1; air.append(b);
-        const f = Array.from({ length: 9 }, (_, q) => ({ transform: `translate(${a + (z - a) * q / 8}px, ${y + j * 54 + Math.sin(q * 1.3 + k) * 34 - q * 9}px) scaleX(${sx}) rotate(${Math.cos(q * 1.3 + k) * 7}deg)` })); const go = b.animate(f, { duration: 8200 + Math.random() * 2600, delay: j * 420, fill: "both" }); go.onfinish = () => b.remove(); } }
-    later(bird, 9000 + Math.random() * 14000);
-  };
-  const leaf = () => { if (!document.hidden && air.childElementCount < 40) { const x = 100 + Math.random() * 1500, y = 60 + Math.random() * 300, s = h("i", { class: "jb-leaf" }); air.append(s); const a = s.animate(Array.from({ length: 7 }, (_, q) => ({ opacity: q && q < 6 ? .95 : 0, transform: `translate(${x + q * 42 + Math.sin(q * 1.9) * 34}px, ${y + q * 58}px) rotate(${q * 80}deg) rotateY(${q * 100}deg)` })), { duration: 6500, fill: "both" }); a.onfinish = () => s.remove(); } later(leaf, 1800 + Math.random() * 3200); };
+  // ---------- butterflies
   for (let k = 0; k < 4; k++) { const b = el("jb-fly", h("i"), h("i")), x = 180 + k * 390 + Math.random() * 120, y = 250 + Math.random() * 400; b.style.setProperty("--c", ["#ff9d1f", "#46bdff", "#ff6fb0", "#ffe14a"][k]); air.append(b); b.animate(Array.from({ length: 9 }, (_, q) => { const a = q / 8 * 6.283; return { transform: `translate(${x + Math.sin(a) * 120 + Math.sin(a * 3) * 26}px, ${y + Math.cos(a * 2) * 40 + Math.sin(a * 5) * 14}px)` }; }), { duration: 26000 + k * 5000, iterations: Infinity }); }
-  later(bird, 2600); later(leaf, 900);
 
-  const DICE = [[1312, 838, -6], [1388, 838, 5]];
+  const DICE = [[1306, 832, -6], [1394, 832, 5]];
   const api = {
     stage, L, men, plates, say,
     label(text) { label.textContent = text; label.classList.toggle("long", text.length > 15); },
     news(text) { news.textContent = text || ""; news.classList.toggle("on", !!text); },
     clock(f) { clock.classList.toggle("on", f != null); if (f != null) { time.style.width = Math.max(0, Math.min(1, f)) * 100 + "%"; clock.classList.toggle("low", f < .3); } },
-    turn(i) { plates.forEach((q, k) => q.el.classList.toggle("on", k === i)); men.forEach((m, k) => m.el.classList.toggle("on", k === i)); if (i >= 0) jungleSfx("turn"); },
+    turn(i) { plates.forEach((q, k) => q.el.classList.toggle("on", k === i)); men.forEach((m, k) => { m.el.classList.toggle("on", k === i); put(m, m.x, m.y); }); if (i >= 0) jungleSfx("turn"); },
     clearDice() { diceBox.replaceChildren(); sum.textContent = ""; },
     /** Asks somebody at the TV to roll. */
-    rollButton(fn) { diceBox.querySelector(".jb-roll")?.remove(); if (!fn) return; api.clearDice(); const b = h("button", { type: "button", class: "jb-roll", onclick: fn }, "Roll"); diceBox.append(b); b.focus({ preventScroll: true }); },
+    rollButton(fn) { diceBox.querySelector(".jb-roll")?.remove(); if (!fn) return; api.clearDice(); const b = h("button", { type: "button", class: "jb-roll", onclick: fn }, h("img", { src: restSrc(5, 0), alt: "" }), h("img", { src: restSrc(6, 1), alt: "" }), h("span", {}, "Roll")); diceBox.append(b); b.focus({ preventScroll: true }); },
     async roll(a, b) {
-      const row = diceRow({ spots: DICE, from: [1020, 760], size: .34 }); diceBox.replaceChildren(row.el); sum.textContent = ""; row.show([a, b], [], { hidden: true }); jungleSfx("dice");
+      const row = diceRow({ spots: DICE, from: [1020, 760], size: .42 }); diceBox.replaceChildren(row.el); sum.textContent = ""; row.show([a, b], [], { hidden: true }); jungleSfx("dice");
       await row.roll([a, b], [0, 1], { first: true }); sum.textContent = a + b; sum.classList.toggle("double", a === b); sum.animate([{ transform: "translate(-50%, 0) scale(.4)" }, { transform: "translate(-50%, 0) scale(1.25)", offset: .6 }, { transform: "translate(-50%, 0)" }], { duration: 320 });
     },
     /** Lets somebody at the TV choose a player: fn(seat). */
@@ -155,7 +149,7 @@ export function jungleStage(ui, seats, on) {
       const a = [m.x, m.y, m.s]; L.look(cx, gy + gh * .55, 6.5, 3000, (u) => u * u); setTimeout(() => veil.classList.add("on"), 1500);
       await L.tween(2500, (u) => { put(m, a[0], a[1] - 40 * u, a[2] * (1 - .52 * u)); m.body.style.transform = `translateY(${-Math.abs(Math.sin(u * 15)) * 6}px) rotate(${Math.sin(u * 15) * 4}deg)`; m.body.style.filter = `brightness(${1 + u * 1.1})`; }); await sleep(700);
     },
-    stop() { gone = true; window.removeEventListener("resize", fit); L.stop(); },
+    stop() { window.removeEventListener("resize", fit); L.stop(); },
   };
   men.forEach((m, i) => put(m, ...place(i))); window.addEventListener("gamesroom:leave", () => api.stop(), { once: true });
   return api;

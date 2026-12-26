@@ -154,11 +154,28 @@ export default async function play(root, game) {
     await hold(2200, true); set.untag();
   }
 
+  /** The rules on the sign. Nothing starts until somebody says so, here or on a phone (Kevin 2026-12-27: "pause here, you have to hit lets go"). */
+  function rules() {
+    const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
+    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quicker is more points."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
+      solo ? null : rule("In the lead?", "Three wrong in a row, slide to last."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win it to send somebody back two steps."), rule("The flag", `${solo ? `Reach step ${TOP} for` : `First to step ${TOP} wins`} 500 points.`)), go);
+    return new Promise((done) => {
+      let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
+      const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
+      const leave = () => end();
+      function end() {
+        if (over) return; over = true; window.removeEventListener("gamesroom:leave", leave); window.removeEventListener("keydown", key); go.disabled = true; pressed(); if (life.alive) sfx("good");
+        setTimeout(() => { if (life.alive) players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: "Here comes the first question." })); done(); }, 350);
+      }
+      window.addEventListener("gamesroom:leave", leave); window.addEventListener("keydown", key); go.onclick = (e) => { e.stopPropagation(); end(); };
+      go.focus({ preventScroll: true });
+      if (remote) collect(players, () => ({ t: "ss", step: "go" }), { until, onAnswer: end });
+    });
+  }
+
   /* ---------- the climb ---------- */
   let winner = null;
-  show("title", big(game.name), line("Twenty steps to the flag. Quick answers score more, and wrong ones hurt."));
-  players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: "Twenty steps to the flag. Be quick!" }));
-  await hold(3600); // the curtain is still opening for the first second or so
+  await rules(); if (!life.alive) return;
 
   while (life.alive && !winner && no < last) {
     const q = deal(); if (!q) break;
