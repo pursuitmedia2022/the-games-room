@@ -26,13 +26,18 @@ const LOOK = {
   "last-orders": { chip: [122, 74], win: (w, n) => (w === "You" ? "Welcome to your local" : n.length > 2 ? "Welcome to the winners’ local" : `Welcome to ${w}’${/s$/.test(w) ? "" : "s"} local`), none: "Everybody’s barred!", alone: "Barred!", out: "You’re barred!", sign: (n) => (n.length === 1 && n[0] !== "You" ? `The ${n[0]} Arms` : n.length > 1 ? "The Winners’ Arms" : n.length ? "The Winner’s Arms" : "The Empty Arms") },
   "kings-cup": { chip: [124, 68], lift: 20, crown: true, win: (w) => `${w} kept the bath`, none: "Everybody out of the bath", out: "Here’s your towel!" },
   "ride-the-bus": { chip: [108, 68], win: (w, n) => `${w} ${verb(n, "has", "have")} the best seat`, none: "Nobody gets the best seat", alone: "Next stop, down!", out: "Back on the bus!" },
+  "close-call": { chip: [120, 70], win: (w, n) => `${w} ${verb(n, "leads", "lead")} the parade`, none: "Everybody missed", alone: "Off with the clowns!", out: "Back in the bucket!" },
+  "full-house": { chip: [118, 66], win: (w, n) => `${w} ${w === "You" || n.length > 1 ? "are" : "is"} top of the charts`, none: "Nobody made the charts", alone: "Not a hit tonight", out: "You’re a B-side!" },
+  "take-your-pick": { chip: [122, 66], win: (w, n) => (w === "You" ? "You rock, they wait" : `${w} ${verb(n, "rocks", "rock")}, you wait`), none: "Nobody’s on stage", alone: "Back of the queue!", out: "Back of the queue!" },
+  "double-bill": { chip: [112, 62], win: (w) => `${w} can read a map`, none: "Everybody’s lost", alone: "Lost in the jungle!", out: "Lost in the jungle!" },
+  "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
 
 const list = (n) => (n.length < 3 ? n.join(" and ") : n.length === 3 ? `${n[0]}, ${n[1]} and ${n[2]}` : `${["Four", "Five", "Six", "Seven", "Eight"][n.length - 4]} players`);
 const px = (v) => `calc(var(--k) * ${Math.round(v * 10) / 10}px)`;
-const art = (id, which, front) => `/brand/ends/${id}-${which}${front ? "-front" : ""}.webp`;
+const art = (id, which, front) => `/brand/ends/${id}-${SETS[id][which]?.a || which}${front ? "-front" : ""}.webp`;
 const X0 = 225, Y0 = 196, WIDE = 830, HIGH = 550; // the part of the 1600 x 900 page the sets were drawn in
 
 /** One picture, where it was drawn. */
