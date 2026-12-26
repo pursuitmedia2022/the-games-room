@@ -62,7 +62,8 @@ SPEC = {
     "most-likely-to": {"fx": "parts", "parts": "tools/most-likely-to/logo/parts.json", "css": "/css/logo-disgrace.css"},
     # Halo and Horns, cut by tools/confession/logo.py (Kevin 2026-12-26): the halo slips now and then and the tail swishes
     "truth-or-sip": {"made": {"w": 804, "h": 672, "fx": "shine", "layers": [{"src": "truth-or-sip-tail.webp", "anim": "swish", "i": 0, "o": "0% 80%", "behind": True, "x": 82.09, "y": 70.685, "w": 16.667, "h": 17.113}, {"src": "truth-or-sip-halo.webp", "anim": "halo", "i": 0, "o": "50% 50%", "behind": False, "x": 35.448, "y": 2.679, "w": 28.358, "h": 8.631}], "base": "truth-or-sip-base.webp"}},
-    "last-orders": {"fx": "glow", "layers": [{"box": [248, 54, 432, 228], "pred": "yellow", "anim": "ring", "o": "50% 8%"}]},
+    # a pub sign swinging on its chains, cut by tools/last-orders/logo.py (Kevin 2026-12-26: "Pub sign")
+    "last-orders": {"fx": "parts", "parts": "tools/last-orders/logo.json", "css": "/css/logo-pubsign.css"},
 }
 
 def pct(v, total):
