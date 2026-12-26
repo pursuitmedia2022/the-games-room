@@ -3,7 +3,7 @@
 // Usage: serve the site, then: node tests/endpages.mjs <url> <folder for screenshots> [game,game] [case,case]
 import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"); const [base, out, only, cases] = process.argv.slice(2), bad = []; fs.mkdirSync(out, { recursive: true });
-const GAMES = ["outrank", "broadside", "spectrum", "one-take", "last-million", "phony", "motive", "inside-job", "timeline", "most-likely-to", "never-have-i-ever", "last-orders"].filter((g) => !only || only.split(",").includes(g));
+const GAMES = ["outrank", "broadside", "spectrum", "one-take", "last-million", "phony", "motive", "inside-job", "timeline", "most-likely-to", "never-have-i-ever", "odd-one-out", "last-orders"].filter((g) => !only || only.split(",").includes(g));
 const N = ["Kevin", "Annabelle", "Marcus", "Jo", "Christopher", "Dot", "Eli", "Fran"], TV = [1600, 900];
 // name: [screen, players, winners (null = the top score), the scores]
 const CASES = { eight: [TV, 8, 1], five: [TV, 5, 1], three: [TV, 3, 1], two: [TV, 2, 1], tie: [TV, 6, 2], nobody: [TV, 8, 0], solo: [TV, 1, 1], lost: [TV, 1, 0], square: [[1280, 960], 8, 1], wide: [[2560, 1080], 8, 1], laptop: [[1366, 680], 8, 1], side: [[844, 390], 8, 1], sidesolo: [[844, 390], 1, 1], tall: [[390, 844], 5, 1], tallsolo: [[390, 844], 1, 1] };
