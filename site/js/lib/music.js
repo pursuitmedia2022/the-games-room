@@ -66,7 +66,7 @@ const TRACKS = {
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
   goosewar: N("goosewar", 58.35, .26), royalchair: N("royalchair", 25.9, .26), "royalchair-b": N("royalchair-b", 25.9, .26), onemightysquare: N("onemightysquare", 34.66633, .26), warcouncil: N("warcouncil", 69.47438, .13),
   // Roulette (Kevin 2026-12-26): the big band song "One More Time" is sung on the start screen, then the bossa nova "Riviera" loops under the game
-  onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
+  gastonsturn: N("gastonsturn", 28, .26), /* the winner's film, lib/rlwinfilm.js */ onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), straighthome: N("straighthome", 51.6, .26),
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
   boredgods: N("boredgods", 65.2, .26), godgifts: N("godgifts", 33.4, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game

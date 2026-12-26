@@ -17,6 +17,8 @@ const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.me
 const taken = new Set(), shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 /** The intro film before the first bets: it comes on, and Skip ends it. */
 const film = async (p, name) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Roulette intro film", `${name}: the wrong film`); await shot(p, `${name}-film`, 900); await f.locator(".film-skip").click(); await f.waitFor({ state: "detached" }); };
+/** The winner's film before the final scores, for somebody who is up. */
+const winner = async (p, name, due) => { if (!due) return; const f = p.locator('.film[aria-label="The winner\'s film"]:not(.out)'); await f.waitFor({ timeout: 25_000 }); await shot(p, `${name}-win-film`, 900); console.log(`${name}: the winner's film played`); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 12_000 }).catch(() => {}); };
 /** Anything off the screen, over something else, or cut off. */
 const fits = async (p, who) => { await p.waitForFunction(() => document.querySelector("#rt").dataset.view !== "win" || getComputedStyle(document.querySelector(".rt-gaston")).opacity === "0", null, { timeout: 5000 }); const bad = await p.evaluate(() => {
   const bad = [], view = document.querySelector("#rt").dataset.view, seen = [...document.querySelectorAll(`.rt-${view} :is(.rt-p, .rt-tile, .rt-call, .rt-who, .rt-tools, .rt-clock:not(.off), .rt-hist, .rt-next .btn), .rt-top, .rt-say, .rt-gaston`)].filter((e) => getComputedStyle(e).opacity !== "0" && e.getBoundingClientRect().width), box = (e) => e.getBoundingClientRect(), say = (e) => `${e.className} "${e.textContent.slice(0, 24)}"`;
@@ -40,7 +42,7 @@ async function solo() {
     const n = num(await p.locator(".rt-tile").textContent()), net = Object.entries(bets).reduce((t, [id, amt]) => t + amt * pays(id, n), 0); have += net; await p.waitForTimeout(800); const line = await p.locator(".rt-who").textContent();
     check(net > 0 ? line === `You win ${net.toLocaleString("en-US")}` : net < 0 ? line === `You lose ${(-net).toLocaleString("en-US")}` : /even/.test(line), `spin ${spins}, ${n}: should be ${net}, it says "${line}"`); await shot(p, net > 0 ? "solo-won" : "solo-lost", 200); await fits(p, "solo result"); await p.locator(".rt-next .btn").click();
   }
-  if (spins === 10 || have < 10) { await p.locator(".result").waitFor({ timeout: 9000 }); await shot(p, "solo-result", 700); check(num(await p.locator(".big-score").first().textContent()) === have, `the end page should say ${have}`); } console.log(`solo: ${spins} spins, ${have} chips`); await ctx.close();
+  if (spins === 10 || have < 10) { await winner(p, "solo", have > 1000); await p.locator(".result").waitFor({ timeout: 9000 }); await shot(p, "solo-result", 700); check(num(await p.locator(".big-score").first().textContent()) === have, `the end page should say ${have}`); } console.log(`solo: ${spins} spins, ${have} chips`); await ctx.close();
 }
 
 async function group(n) {
@@ -59,7 +61,7 @@ async function group(n) {
     for (const x of NAMES) if (on[x]) { const net = Object.entries(on[x]).reduce((t, [id, amt]) => t + amt * pays(id, wide), 0); have[x] += net; const said = num(await tv.locator(".rt-win .rt-p").filter({ hasText: x.slice(0, 8) }).locator("em").textContent()); check(said === net, `${x} on ${wide}: should be ${net}, the TV says ${said}`); }
     await tv.locator(".rt-next .btn").click();
   }
-  if (spins === 10) { await tv.locator(".result").waitFor({ timeout: 9000 }); await shot(tv, `${T}result`, 900); } console.log(`party of ${n} (${code}): ${spins} spins`); await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
+  if (spins === 10) { await winner(tv, `tv${n}`, true); await tv.locator(".result").waitFor({ timeout: 9000 }); await shot(tv, `${T}result`, 900); } console.log(`party of ${n} (${code}): ${spins} spins`); await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
