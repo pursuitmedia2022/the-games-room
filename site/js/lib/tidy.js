@@ -10,8 +10,8 @@ const SHARED = /\/brand\/moments\/|\/img\/|^data:|^blob:/;
 const sets = new Map(); // screen ("" = the menus) -> the pictures made on it, held loosely so that dropped ones really go
 let here = "";
 
-const Native = window.Image;
-if (document.documentElement.classList.contains("tv") && typeof WeakRef === "function") {
+const TV = document.documentElement.classList.contains("tv"), Native = window.Image;
+if (TV && typeof WeakRef === "function") {
   const Kept = function Image(w, h) {
     const i = new Native(w, h);
     if (!sets.has(here)) sets.set(here, new Set());
@@ -32,5 +32,10 @@ export function onScreen(id) {
   if (id === here) return;
   const last = here;
   here = id; fill(id);
-  if (last) setTimeout(() => { if (here !== last) empty(last); }, 4000); // the curtains have closed over it by then
+  if (!last || !TV) return;
+  setTimeout(() => {
+    if (here !== last) empty(last); // the curtains have closed over it by then
+    // Most games only notice that their stage has gone, and let go of it, the next time the window changes size. A TV's never does.
+    dispatchEvent(new Event("resize"));
+  }, 4000);
 }

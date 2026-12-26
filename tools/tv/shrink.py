@@ -6,6 +6,7 @@ page at 1920 wide, so it gets these copies instead, under the same address (work
 them). Only pictures that are always stretched to a set box belong here, so a smaller one looks the same and lands in the same place.
 
 Run it again after changing one of these pictures:  python3 tools/tv/shrink.py
+(moving SVG logos: node tools/tv/logos.mjs first)
 """
 import json, os
 from PIL import Image
@@ -43,6 +44,8 @@ for name, k, most in JOBS:
     out = f"{ROOT}/site/_tv/brand/{name}.webp"; os.makedirs(os.path.dirname(out), exist_ok=True)
     im.resize((w, h), Image.LANCZOS).save(out, quality=86, method=6)
     before += im.width * im.height * 4; after += w * h * 4; done.append(f"/brand/{name}.webp")
+LOGOS = f"{ROOT}/site/_tv"  # the logos made by logos.mjs
+done += [f"/{os.path.relpath(os.path.join(d, f), LOGOS)}" for d, _, fs in os.walk(LOGOS) for f in fs if f.endswith(".svg")]
 with open(f"{ROOT}/worker/tvpics.js", "w") as f:
     f.write("// Made by tools/tv/shrink.py: pictures that have a smaller copy for TVs in site/_tv.\nexport const TV_PICS = new Set(" + json.dumps(sorted(done), indent=1) + ");\n")
 print(f"{len(done)} pictures, {before/1e6:.0f} MB unpacked down to {after/1e6:.0f} MB")
