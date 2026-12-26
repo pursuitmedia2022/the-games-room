@@ -1237,7 +1237,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   if (party) phoneWait("Eyes on the TV...");
   await playFilm(statueFor(ranked), players); if (!life.alive) return;
-  const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; return hp; });
+  const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; hp.ty = p?.ty; return hp; });
   music();
-  finish(ui.body, game, scored, { lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });
+  finish(ui.body, game, scored, { end: { winners: scored.filter((p) => p.id === winner.id) }, lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and floors."], onAgain: () => play(root, game) });
 }
