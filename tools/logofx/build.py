@@ -45,7 +45,8 @@ SPEC = {
     "wordsmith": {"fx": "parts", "parts": "tools/wordsmith/logo.json", "css": "/css/logo-wordsmith.css"},
     "backlot": {"fx": "shine", "layers": [{"box": [254, 84, 430, 310], "anim": "rock", "o": "50% 100%"}]},
     "gin-rummy": {"fx": "shine", "layers": [{"box": [106, 68, 618, 314], "anim": "fan", "o": "50% 130%"}]},
-    "blackjack": {"fx": "shine", "layers": [{"box": [232, 46, 452, 266], "anim": "coin"}]},
+    # cut up by tools/blackjack/logo.py (Kevin 2026-12-26: The Gold Panther)
+    "blackjack": {"fx": "parts", "parts": "tools/blackjack/logo.json", "css": "/css/logo-panther.css"},
     "three-card-poker": {"fx": "shine", "layers": [{"box": b, "anim": "bulb", "i": i} for i, b in enumerate([[122, 58, 210, 146], [210, 58, 298, 146], [298, 58, 386, 146], [386, 58, 474, 146], [474, 58, 562, 146]])]},
     "baccarat": {"fx": "shine", "layers": [{"box": [88, 224, 328, 294], "anim": "pill", "i": 0}, {"box": [348, 224, 596, 294], "anim": "pill", "i": 1}]},
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
