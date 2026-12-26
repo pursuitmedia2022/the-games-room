@@ -11,7 +11,7 @@ import { VAL, skinOf, spelling } from "./wordsmith.js";
 import SETS from "../data/endsets.js";
 
 const verb = (names, one, many) => (names.length > 1 || names[0] === "You" ? many : one);
-/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones; crown = the winner wears the King's; lift = two rows of winners stand this much higher; goat = he is beside the mountain, or on top of it when nobody won; face = the picture of who they were in the game, in place of their own chip */
+/* chip = how wide the winner's and the others' chips are; up = the names sit this much higher than drawn; alone = a solo player who lost (or else out); win, none = the title; out = what the others read on their phones; crown = the winner wears the King's; lift = two rows of winners stand this much higher; face = the picture of who they were in the game, in place of their own chip */
 const LOOK = {
   outrank: { chip: [130, 58], up: 12, win: (w) => `Long live ${w === "You" ? "you" : w}!`, none: "Off to the dungeon!", out: "Off to the dungeon!" },
   broadside: { chip: [128, 68], up: 22, win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the treasure`, none: "Lost at sea!", out: "Lost at sea!" },
@@ -30,7 +30,7 @@ const LOOK = {
   "kings-cup": { chip: [124, 68], lift: 20, crown: true, win: (w) => `${w} kept the bath`, none: "Everybody out of the bath", out: "Here’s your towel!" },
   "ride-the-bus": { chip: [108, 68], win: (w, n) => `${w} ${verb(n, "has", "have")} the best seat`, none: "Nobody gets the best seat", alone: "Next stop, down!", out: "Back on the bus!" },
   "doodle-duel": { chip: [124, 68], win: (w) => `${w} made the wall`, none: "Nobody made the wall", alone: "Not on this wall!", out: "You got a rock!" },
-  "get-off-my-mountain": { chip: [118, 66], goat: { won: ["scowl", [766, 402, 134, 134]], lost: ["laugh", [553, 238, 174, 174]] }, win: (w) => `${w} took the mountain`, none: "The goat keeps his mountain", alone: "The goat keeps his mountain", out: "Mounted on his wall!" },
+  "uphill-battle": { chip: [118, 66], win: (w, n) => `${w} made it to the top`, none: "Nobody made it up", alone: "The mountain wins", out: "Left hanging!" },
   "mines-bigger": { chip: [112, 62], win: (w, n) => (w === "You" ? "Yours is bigger!" : n.length > 1 ? "Theirs are bigger!" : `${w}’${/s$/.test(w) ? "" : "s"} is bigger!`), none: "The Pharaoh is not impressed", alone: "Theirs was bigger!", out: "Back to work!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },
@@ -102,7 +102,6 @@ export function endPage(id, ranked, winners, { title, side, foot, value }) {
   const spots = spell ? spell.spots : table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : cups ? cups.map((c) => [c.x, c.top - c.w * .1, up.length > 1 ? c.w * .62 : L.chip[0]]) : share(S.w, L.chip[0], up.length, L.face ? .72 : 1);
   if (L.lift && up.length > 3) spots.forEach((s) => { s[1] -= L.lift; });
   up.forEach((p, i) => { const c = chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12, L.face); if (L.crown) crownOn(c, p); set.append(c); });
-  if (L.goat) { const [face, at] = L.goat[up.length ? "won" : "lost"]; set.append(layer(`/brand/mountain/goat-${face}.webp`, at, "es-front")); }
   if (cups) set.prepend(...cupArt(), ...set.querySelectorAll(".win"), ...cupArt(true)); // behind the others and their cups
   if (S.n) { const [x, y, w, hh] = S.n, e = lettering(L.sign(up.map((p) => p.name)), w, hh); Object.assign(e.style, { left: px(x - X0), top: px(y - Y0), width: px(w), height: px(hh) }); set.append(e); }
   if (S.f) set.append(layer(art(id, which, true), S.f, "es-front"));

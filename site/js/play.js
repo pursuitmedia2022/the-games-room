@@ -23,7 +23,7 @@ import { fullhouse } from "./phone/fullhouse.js";
 import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
-import { goat } from "./phone/goat.js";
+import { slope } from "./phone/slope.js";
 import { sumgods } from "./phone/sumgods.js";
 import { truthmachine } from "./phone/truthlab.js";
 import { floodPage } from "./phone/flood.js";
@@ -273,8 +273,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
-    // Get Off My Mountain!: up a step, or down one (phone/goat.js)
-    case "gm": clearTimeout(queued); goat(m, ctx); break;
+    // Uphill Battle: up a step or down some, the skill tests, and who to send back (phone/slope.js)
+    case "ss": clearTimeout(queued); slope(m, ctx); break;
     // Sum of the Gods: how you did, and two of the gods' challenges (phone/sumgods.js). News during a race changes the screen that is up.
     case "sg": clearTimeout(queued); sumgods(m, ctx); break;
     // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
