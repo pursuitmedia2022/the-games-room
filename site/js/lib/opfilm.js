@@ -5,17 +5,21 @@
 import { shuffle } from "./util.js";
 import { castOf } from "./film.js";
 import { BOXES } from "../data/opera.js";
+import { DESK_PICS, drawDeskLogo } from "./desklogo.js";
 
 const W = 1600, H = 900, B = 60 / 126, IN = .441, FACE = "Cinzel Decorative", CREAM = "#fff1d6", GOLD = "#ffcf6e";
 const DIR = "/brand/sound-check/", PICS = {}; let loading = null;
-const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "ooh", "logo"].map((n) => "film/" + n)];
+const NAMES = ["house", "candle", ...BOXES.flatMap((_, i) => ["dark" + i]), ...["front", "curtain", "lair", "crypt", "candle3", "chandelier", "phantom", "sing", "ooh"].map((n) => "film/" + n)];
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.replace("film/", "")] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
+
+// the moving logo's pictures, in its own order
+const desk = () => Promise.all(DESK_PICS.map((src) => new Promise((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; }))).then((l) => { PICS.desk = l; return l.every(Boolean); });
 
 export const OPERA_FILM = {
   label: "The Phantom’s Last Act intro film", song: "phantomsong", length: 47.3, video: DIR + "film/intro.mp4", busy: 40.2,
   /** Fetch everything the film needs, while people are still in the lobby. */
-  load: () => (loading ||= Promise.all([...NAMES.map(pic), document.fonts?.load(`900 80px "${FACE}"`).catch(() => null)])
-    .then((l) => { const ok = l.slice(0, NAMES.length).every(Boolean); if (!ok) loading = null; return ok; })),
+  load: () => (loading ||= Promise.all([...NAMES.map(pic), desk(), document.fonts?.load(`900 80px "${FACE}"`).catch(() => null)])
+    .then((l) => { const ok = l.slice(0, NAMES.length + 1).every(Boolean); if (!ok) loading = null; return ok; })),
   make: async (ctx, players) => director(ctx, await castOf(shuffle([...players]).slice(0, 8)), Math.min(8, Math.max(1, players.length))),
 };
 
@@ -109,10 +113,10 @@ export function director(X, stars, real = 8) {
   }
   /** Small white words in the app's own lettering (Kevin 2026-12-25). */
   function plain(text, x, y, size, from, T, to) { const a = clamp((T - from) / .2) * clamp((to + .3 - T) / .3); if (a <= 0) return; X.save(); X.globalAlpha = a; X.font = `600 ${size}px "Open Sans", sans-serif`; X.textAlign = "center"; X.textBaseline = "middle"; X.shadowColor = "rgba(20,2,8,.7)"; X.shadowBlur = 8; X.shadowOffsetY = 2; X.fillStyle = "#fff"; X.fillText(text, x, y); X.restore(); }
-  /** The game's logo, as big as fits in w x h. It lands with the band and goes when the curtain does. */
-  function logo(x, y, w, h, from, T, to) {
-    const t = T - from, i = PICS.logo, k = Math.min(w / i.width, h / i.height) * lerp(1.25, 1, spring(t / .36)); if (t < 0 || T > to + .3) return;
-    lightUp(warm, x, y, w * 1.25, h * 1.3, .3 * clamp(t / .3) * clamp((to + .3 - T) / .3)); at(i, x, y, i.width * k, i.height * k, clamp(t / .12) * clamp((to + .3 - T) / .3));
+  /** The game's own moving logo, w wide. It lands with the band, jumps to the beat, and goes when the curtain does. */
+  function logo(x, y, w, from, T, to) {
+    const t = T - from, a = clamp(t / .12) * clamp((to + .3 - T) / .3); if (t < 0 || T > to + .3) return;
+    lightUp(warm, x, y, w * 1.18, w * .62, .3 * clamp(t / .3) * clamp((to + .3 - T) / .3)); drawDeskLogo(X, PICS.desk, x, y, w * lerp(1.25, 1, spring(t / .36)), beat(T), a);
   }
   /** The words, the way an opera house shows them: each one turns gold as he sings it. */
   function surtitles(T, y = 797) {
@@ -156,7 +160,7 @@ export function director(X, stars, real = 8) {
     stage(T, "lair", open, () => lakeside(T, rise), { zoom: 1, over: () => {
       const s = ease((T - 5.5) / .5), x = T < 2.8 ? 800 + Math.sin((2.8 - T) * 1.9) * 330 * clamp((2.8 - T) / 1.2) : 800; if (s < 1) spot(x, 420, lerp(330, 520, ease((T - 2.2) / .6)), 1 - s);
       title("The Games Room", 800, 370, 74, .45, T, 2.35); plain("proudly presents", 800, 462, 38, 1.39, T, 2.35);
-      logo(800, 440, 960, 610, 2.82, T, 5.35);
+      logo(800, 440, 1024, 2.82, T, 5.35);
     } });
   }
   function lakeside(T, rise = 1) {

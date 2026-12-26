@@ -1,6 +1,6 @@
 /* Timeline: Stuck in the Past (games/timeline.js, phone/timeline.js, lib/tunnel.js). The players fly along a glowing line of years, racing home to today. The
    stage is 1600 x 900 units, scaled by the game; the scenery runs 200 units past each side and 180 past the top and bottom for other screen shapes. */
-body.ingame[data-felt="lk-past"], body.phone.on-felt[data-felt="lk-past"] { --lk1: #6a34c0; --lk2: #35136e; --lk3: #190838; --tl-gold: #ffd08a; --tl-serif: "Gilda Display", Georgia, serif; --tl-glass: linear-gradient(160deg, rgba(74,34,140,.92), rgba(34,12,78,.92)); }
+body.ingame[data-felt="lk-past"], body.phone.on-felt[data-felt="lk-past"] { --lk1: #6a34c0; --lk2: #35136e; --lk3: #190838; --tl-gold: #ffd08a; --tl-serif: "DM Serif Display", "Playfair Display", Georgia, serif; --tl-glass: linear-gradient(160deg, rgba(74,34,140,.92), rgba(34,12,78,.92)); }
 body.ingame[data-felt="lk-past"] .nr-bot { background: linear-gradient(rgba(20,6,50,.3), rgba(20,6,50,.3)), var(--felt-noise), var(--lk2); }
 body.ingame[data-felt="lk-past"]:has(#tl) { background: #150a3c; overflow: hidden; }
 body.ingame[data-felt="lk-past"]:has(#tl) .nr-bot { background: linear-gradient(rgba(52,20,108,.92), rgba(30,10,68,.96)); border-top: 1.5px solid rgba(240,200,130,.55); height: var(--nr-bot); z-index: 1; clip-path: none !important; }

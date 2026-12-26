@@ -14,6 +14,8 @@ const errors = [];
 const setup = (ctx) => ctx.addInitScript((speed) => {
   const realNow = performance.now.bind(performance), start = realNow();
   performance.now = () => start + (realNow() - start) * speed;
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (fn) => raf(() => fn(performance.now())); // the same clock, or eased movement runs backwards
   const st = window.setTimeout, si = window.setInterval;
   window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / speed, ...a);
   window.setInterval = (fn, ms, ...a) => si(fn, Math.max(4, (ms || 0) / speed), ...a);
@@ -31,13 +33,13 @@ const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.
 
 // Broadside plays a cannonball, fire and smoke on every shot (Kevin 2026-12-06), so it gets longer.
 async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "broadside" ? 420_000 : 240_000))) {
-  await tv.goto(`${base}/#/${id}`);
+  await tv.goto(`${base}/${process.env.QUERY || ""}#/${id}`); // QUERY="?laps=2": a short Capitalism
   await tv.getByRole("button", { name: "Start" }).click();
   const t0 = Date.now();
   let shot = 0;
   while (Date.now() - t0 < limit) {
     if (await tv.locator(".result").count()) break;
-    if (shots && shot < 2 && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
+    if (shots && shot < +(process.env.SHOTS || 2) && Date.now() - t0 > 8000 + shot * 15000) await tv.screenshot({ path: `${shots}/${label}-${id}-${shot++}.png` });
     await step();
     const next = tv.locator("main .tg-actbar button:visible, main .btn-row button:visible").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
@@ -62,6 +64,8 @@ const soloStep = {
     await clickAny(tv.locator(".th-hit.to"));
   },
   capitalism: async () => {
+    if (await tv.locator(".film-skip").count()) return tv.locator(".film-skip").click({ timeout: 800 }).catch(() => {});
+    if (await clickAny(tv.locator(".ty-card:not(.got)"))) return;
     if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
     const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cap-ev .tg-actions button:not([disabled]), .cap-emp .cap-ebtn:not([disabled]), .cap-emp .cap-efoot button:not([disabled])");
     const n = await b.count(); if (!n) return;
@@ -88,7 +92,7 @@ const phones = [];
 // Broadside: what each phone was last told, so the test players can aim. Two players firing at random need about
 // 190 shots at real speed and never finish in time.
 const told = [];
-for (const name of ["Ann", "Bea"]) {
+for (const name of ["Ann", "Bea", "Cy", "Dot", "Eli", "Fay", "Gus", "Hal"].slice(0, +(process.env.PHONES || 2))) {
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   await setup(ctx);
   const ph = await ctx.newPage();
@@ -136,9 +140,12 @@ async function phoneTurn(ph, i) {
     return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {});
   }
   if (await pad(".rfp-duel").count()) await snap("rfidle");
+  if (await pad(".cap-choose").count()) { await snap("capty"); return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {}); }
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
     if (Math.random() < .1 && await pad(".cap-pwallet.can").count()) { await snap("cap-wallet"); return pad(".cap-pwallet.can").click({ timeout: 800 }).catch(() => {}); }
+    // eight people bidding at random never get round the board, so most drop out early and most buy what they land on
+    if (process.env.FAST && Math.random() < .8) { const b = pad(".cap-pbtns .c3p-btn:not([disabled])"), out = b.filter({ hasText: /out/i }); return ((await out.count()) ? out : b).first().click({ timeout: 800 }).catch(() => {}); }
     return clickAny(pad(".cap-pbtns .c3p-btn:not([disabled])"));
   }
   if (await pad(".ws-p").count()) {

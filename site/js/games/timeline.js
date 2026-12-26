@@ -11,7 +11,7 @@ import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { playFilm } from "../lib/film.js";
-import { PAST_FILM } from "../lib/tlfilm.js";
+import { PAST_FILM, HOME_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
 import { tunnel, tunnelReady, tunnelSfx as sfx, STOPS, HOME } from "../lib/tunnel.js";
 
@@ -180,10 +180,16 @@ export default async function play(root, game) {
     say(solo ? "You’re home" : `${who} ${home.length > 1 ? "are" : "is"} home`, solo ? `Out of the past in ${COUNT[round]} rounds, with history back in one piece.` : `Out of the past in ${COUNT[round]} rounds, with history back in one piece. ${players.length > home.length ? "Everyone else is still back there." : "Nobody left behind."}`, "final");
   } else { sfx("stuck"); say(solo ? `Stuck in ${STOPS[me.stop]}` : won.length ? `${who} got closest` : "Stuck at the pyramids", solo ? "That’s twelve rounds. You’ll have to make a life here." : won.length ? `Nobody made it all the way, but ${STOPS[best]} is the nearest to home.` : "Nobody got anywhere at all."); }
   players.forEach((p) => tell(p, { step: home.includes(p) ? "home" : won.includes(p) ? "closest" : "over", now: STOPS[p.stop] || "today", left: HOME - p.stop, who, many: won.length > 1, some: !!home.length }));
-  await hold(home.length ? 6000 : 4600, true); if (!life.alive) return;
+  if (home.length) HOME_FILM.load();
+  await hold(home.length ? 2600 : 4600, true); if (!life.alive) return;
+  if (home.length) { // the homecoming, with whoever made it in the museum and everybody else in the painting
+    await playFilm(HOME_FILM, players.map((p) => ({ color: p.color, icon: p.icon, name: solo ? "" : p.name, home: home.includes(p) })));
+    if (!life.alive) return;
+  }
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
     lines: solo ? [home.length ? `Home in ${round} rounds.` : `You got as far as ${STOPS[me.stop]}, ${togo(HOME - me.stop)}.`] : [home.length ? `${who} got home in ${round} rounds.` : won.length ? `${who} got as far as ${STOPS[best]}.` : "Nobody got out of 2560 BC."],
+    end: { winners: won, title: home.length || !won.length ? "" : `${solo ? "You" : who} got closest to home` },
     onAgain: () => play(root, game),
   });
 }

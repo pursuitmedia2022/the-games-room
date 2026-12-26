@@ -3,16 +3,20 @@
 // your mind until the time is up; once everyone has run there are three seconds left. The wrong bridge falls. The fewer people on the right one,
 // the more popcorn each of them gets, and Gerald the crocodile eats half of what the others were carrying. Twelve crossings to the temple, and
 // the last one pays double. Solo: the same twelve, with less time at every crossing. A quick answer earns more, and three falls ends it.
+// Between the crossings there are short scenes over the whole screen (lib/dbscenes.js): Gerald eating whoever fell in, the players chatting on the
+// bridge after every two questions (data/bridgechat.js), and the winner with the treasure.
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/doublebill.css); the scenery is lib/gorge.js.
 import { h, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { gamePlayers, isParty, party, phoneWait } from "../lib/party.js";
 import { playFilm } from "../lib/film.js";
 import { JUNGLE_FILM } from "../lib/dbfilm.js";
+import { scenePlayer } from "../lib/dbscenes.js";
+import { nextChat } from "../data/bridgechat.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
-import { musicStart, themeSong } from "../lib/music.js";
+import { musicDuck, musicStart, themeSong } from "../lib/music.js";
 import { pairs } from "../data/doublebill.js";
 import { subjectName } from "../data/subjects.js";
 import { gorge, gorgeReady, gorgeSfx as sfx, SPOTS, WATER, START, FAR, arc, hops, cornRain } from "../lib/gorge.js";
@@ -27,6 +31,8 @@ const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
 const other = (s) => (s === "l" ? "r" : "l");
 const ASIDES = ["and that isn’t his hat", "and he’d like some butter with it", "and he says thank you, with his mouth full", "and he was meant to be on a diet", "and he prefers it salted", "and he’s asking what’s for dessert", "and he has given the bridge five stars"];
 
+const WAYS = ["gulp", "toss", "inside"]; // how Gerald eats people; they take turns, and the next game carries on where this one stopped
+let way = Math.floor(Math.random() * WAYS.length);
 let filmShown = false; // once each time the app is opened, so "play again" goes straight to the bridges
 
 export default async function play(root, game) {
@@ -52,11 +58,12 @@ export default async function play(root, game) {
     await playFilm(JUNGLE_FILM, gamePlayers());
     if (!life.alive) return;
   }
+  const players = gamePlayers(), scenesOn = scenePlayer(players);
   await loading;
   if (!life.alive) return;
   musicStart("doublebill"); // the end page's tune takes over from it
 
-  const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], deck = pairs(ROUNDS);
+  const remote = isParty(players), solo = players.length === 1, me = players[0], deck = pairs(ROUNDS);
   players.forEach((p) => { p.score = 0; });
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "db", ...msg });
   const card = (p) => ({ id: p.id, name: p.name, icon: p.icon, color: p.color });
@@ -161,6 +168,11 @@ export default async function play(root, game) {
     await hold(1000 + list.length * 70);
   }
 
+  /** Shows one of the scenes, once it is ready. False on a TV that is too slow for them. */
+  let scene = null; scenesOn.then((s) => { scene = s; }, () => {});
+  const act = async (name, ...args) => { if (!scene) return false; if (name !== "chat") musicDuck(true); await scene(name, ...args); if (name !== "treasure") musicDuck(false); return true; };
+  const seat = (l) => l.map((s) => players.indexOf(s.p));
+
   /* ---------- the game ---------- */
   let quiet = 0, home = false, done = 0;
   paint(); world.near(0); ui.hud("Crossing", `1 of ${ROUNDS}`);
@@ -184,6 +196,9 @@ export default async function play(root, game) {
     if (trick) { L.classList.add("right"); R.classList.add("right"); sfx("holds"); } else { sign[c.a].classList.add("right"); sign[lost].classList.add("wrong"); world.fall(lost); sfx("crack"); }
     if (bad.length) await drown(bad, lost || "r"); else await hold(700); if (!life.alive) return;
 
+    // Gerald
+    const eatenOnTv = bad.length > 0 && await act(WAYS[way++ % WAYS.length], seat(bad)); if (!life.alive) return;
+
     // popcorn
     const each = solo ? tens(10 + 20 * quick) : share(good.length, last), eaten = new Map();
     good.forEach((s) => { s.p.score += each; tag(s, `+${each}`, "good"); world.corn("top", [s.pos[0], s.pos[1] - s.pos[2] / 2], solo ? 9 : 5); }); if (good.length) { sfx("corn"); sfx("right"); }
@@ -199,8 +214,8 @@ export default async function play(root, game) {
     const page = show("say", big(rotten), line(news), line(c.why, "db-why")); if (page.offsetHeight > 236) page.classList.add("tight");
     for (const s of all) tell(s.p, good.includes(s) ? { step: "safe", pts: each, score: s.p.score, alone: !solo && good.length === 1 && players.length > 1, trick } : { step: "fell", lost: eaten.get(s.p.id), score: s.p.score, idle: !s.side, a: trick ? "" : it(c.a) });
     if (bad.length) {
-      sfx("wrong"); const m = world.surface(); setTimeout(paint, 500); await hold(950); if (!life.alive) return;
-      for (let k = 0; k < Math.min(2, bad.length) + (ate || solo ? 1 : 0); k++) { world.chomp(); sfx("chomp"); if (ate) bad.forEach((s) => world.corn([s.pos[0], s.pos[1] - 40], m, 3)); await hold(620); if (!life.alive) return; }
+      if (!eatenOnTv) sfx("wrong"); const m = world.surface(); setTimeout(paint, 500); await hold(950); if (!life.alive) return;
+      for (let k = 0; k < (eatenOnTv ? +ate : Math.min(2, bad.length) + (ate || solo ? 1 : 0)); k++) { world.chomp(); if (!eatenOnTv) sfx("chomp"); if (ate) bad.forEach((s) => world.corn([s.pos[0], s.pos[1] - 40], m, 3)); await hold(620); if (!life.alive) return; }
       if (bad.length < 4) bad.forEach((s) => { const n = eaten.get(s.p.id); if (n) tag(s, `−${n}`, "bad"); s.name.classList.add("on"); }); // more than that and the names cover the swimmers
     } else setTimeout(paint, 500);
     paint(); done = i + 1;
@@ -215,6 +230,9 @@ export default async function play(root, game) {
     bad.forEach((s) => { s.el.style.opacity = 0; });
     await hold(560 + good.length * 40); if (!life.alive) return;
     stage.classList.add("on-we-go"); await hold(520); if (!life.alive) return;
+    if (i % 2 && scene) { // every two questions, a word on the bridge
+      const words = nextChat(players, seat(bad)); if (words) { players.forEach((p) => tell(p, { step: "wait", big: "Catch your breath", text: "Somebody’s talking on the bridge." })); await act("chat", players.map((_, k) => k), words); if (!life.alive) return; }
+    }
     all.forEach((s) => { s.side = null; s.slot = -1; s.wet = false; s.el.classList.remove("wet"); s.name.classList.remove("dry"); s.el.getAnimations().forEach((a) => a.cancel()); s.el.style.opacity = 0; s.pos = START.l; s.name.classList.remove("on"); });
     world.mend(); world.near((i + 1) / (deck.length - 1)); signs.replaceChildren(); box.replaceChildren(); paint();
     stage.classList.remove("on-we-go"); await hold(380);
@@ -228,16 +246,21 @@ export default async function play(root, game) {
   let rain = null;
   labels.replaceChildren(); signs.replaceChildren(); world.dive(); paint();
   if (home && best.length) {
-    stage.classList.add("home"); rain = cornRain(); stage.append(rain); sfx("win"); tally.classList.add("off"); at.forEach((s) => { s.el.style.opacity = 0; });
-    box.classList.add("final");
-    show("final", h("div", { class: "db-heroes" }, best.map((p) => chipEl(p, "db-hero"))),
-      big(solo ? "You made it!" : best.length > 1 ? "The popcorn is shared!" : `${best[0].name} wins!`), line(solo ? `The Golden Popcorn is yours. ${bonus} extra for getting there${spare === FALLS ? " bone dry" : ""}.` : `${best.length > 1 ? `${names(best.map((p) => p.name))} had ${top.toLocaleString()} each.` : `${top.toLocaleString()} popcorn, and the golden bucket to put it in.`}`));
+    const won = solo ? "You made it!" : best.length > 1 ? "The popcorn is shared!" : `${best[0].name} wins!`;
     players.forEach((p) => tell(p, best.includes(p) ? { step: "won", score: p.score } : { step: "over", score: p.score, who: names(best.map((x) => x.name)), top }));
-    await hold(5600, true); if (!life.alive) return;
+    const isBest = (_, k) => best.includes(players[k]), idx = players.map((_, k) => k);
+    if (!await act("treasure", idx.filter(isBest), idx.filter((x, k) => !isBest(x, k)), won)) {
+      stage.classList.add("home"); rain = cornRain(); stage.append(rain); sfx("win"); tally.classList.add("off"); at.forEach((s) => { s.el.style.opacity = 0; });
+      box.classList.add("final");
+      show("final", h("div", { class: "db-heroes" }, best.map((p) => chipEl(p, "db-hero"))),
+        big(won), line(solo ? `The Golden Popcorn is yours. ${bonus} extra for getting there${spare === FALLS ? " bone dry" : ""}.` : `${best.length > 1 ? `${names(best.map((p) => p.name))} had ${top.toLocaleString()} each.` : `${top.toLocaleString()} popcorn, and the golden bucket to put it in.`}`));
+      await hold(5600, true);
+    }
+    if (!life.alive) return;
   } else { sfx("dinner"); show("say", big("Gerald wins"), line(solo ? `He’d like to thank you for coming. You got past ${done - falls} ${done - falls === 1 ? "bridge" : "bridges"}.` : "Nobody got to the temple with any popcorn.")); await hold(3400, true); if (!life.alive) return; }
   rain?.remove(); window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
-    lines: solo ? [home ? `You reached the Golden Popcorn with ${falls ? `${falls} ${falls > 1 ? "falls" : "fall"}` : "dry feet"}.` : `Gerald had his dinner at crossing ${done}.`] : best.length ? [best.length > 1 ? `${names(best.map((p) => p.name))} share the Golden Popcorn.` : `${best[0].name} won the Golden Popcorn.`] : ["Gerald ate everything."],
+    lines: solo ? [home ? `You reached the Golden Popcorn with ${falls ? `${falls} ${falls > 1 ? "falls" : "fall"}` : "dry feet"}, for ${bonus} extra popcorn.` : `Gerald had his dinner at crossing ${done}.`] : best.length ? [best.length > 1 ? `${names(best.map((p) => p.name))} share the Golden Popcorn.` : `${best[0].name} won the Golden Popcorn.`] : ["Gerald ate everything."],
     onAgain: () => play(root, game),
   });
 }

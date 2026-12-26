@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const go=async(u,w,h,d,o,full)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:d});p.on('pageerror',e=>console.log(e.message));await p.goto('file:///tmp/ch/'+u,{waitUntil:'networkidle'});await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:o,fullPage:!!full});await p.close()};
+await Promise.all(['hall','fair','war'].map(t=>go('tv.html?t='+t,1600,900,1.28,`tv-${t}.png`)));
+await Promise.all([go('phones.html',1500,1010,2,'phones.png'),go('act.html?k=act',1600,900,1,'act.png',1),go('act.html?k=tv',1600,900,1,'all.png',1)]);await b.close()})()
