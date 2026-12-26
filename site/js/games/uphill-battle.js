@@ -29,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("slope");
   const loading = slopeReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(ARRIVE_FILM); else themeSong("offmymountain", "menu"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "menu"); // sung on the start screen, unless the film is about to sing it
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question. Right, and you climb one step.", "Quick answers score more. Wrong ones cost you 50 points.", "Steps 5, 9, 13 and 17 are dangerous: get one wrong there and you go back a step.",
