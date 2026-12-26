@@ -11,6 +11,7 @@ const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100
 
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
+  if (src === LEAFY) return leafLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -30,6 +31,14 @@ export function fxLogo(src) {
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
+/** Double Bill: the writing stands still and the leaves behind it rustle, as if a breeze blows through from the left (tools/double-bill/logopack.py). */
+const LEAFY = "/brand/games/double-bill.webp";
+function leafLogo() {
+  const dir = "/brand/double-bill/logo/", d = Math.random() * 6;
+  const leaf = (k) => `<span class="lgx-l a-rustle" style="animation-delay:${(-d - 6 + .45 * (1 + Math.cos(k * Math.PI / 5)) + (k % 3) * .07).toFixed(2)}s;--s:${k % 2 ? 1 : -1}"><img src="${dir}leaf${k}.webp" alt=""></span>`;
+  return `<span class="lgx-fit"><span class="lgx lgx-leafy" data-logo="double-bill" style="aspect-ratio:16/9;--r:1.7778"><img class="lgx-base" src="${dir}bush.webp" alt="">${Array.from({ length: 10 }, (_, k) => leaf(k)).join("")}<span class="lgx-l"><img src="${dir}words.webp" alt=""></span></span></span>`;
+}
+
 /** A logo that was drawn in pieces, each with its own long movement (Broadside: tools/broadside/logo). Its keyframes load with the first one. */
 function partsLogo(d, id) {
   if (d.css && !document.querySelector(`link[href="${d.css}"]`)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: d.css }));
@@ -46,6 +55,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
+  if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
