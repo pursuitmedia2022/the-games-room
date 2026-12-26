@@ -6,7 +6,7 @@
 .pcard .lgx[data-logo="capitalism"] { scale: .84; } /* the long jewel reached both edges of its card, and its sparkles need room (Kevin wants card logos smaller) */
 .pcard .mid .lgx img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: fill; display: block; }
 .pcard .mid .lgx[data-logo="five-dice"] { width: calc(min(100cqw, 100cqh * var(--r)) * .8); } /* its picture has no empty edge of its own, so it filled the card (Kevin 2026-12-26: a bit smaller) */
-.pcard .lgx[data-logo="lie-detector"] { scale: .78; } /* room round it, and below it for the falling drop */
+.pcard .lgx[data-logo="lie-detector"] { scale: .62; } /* a tall logo, so it looks bigger than the wide ones beside it (Kevin 2026-12-26: a bit too large) */
 .lgx .lgx-base { position: relative !important; height: auto !important; }
 .lgx-l { position: absolute; inset: 0; display: block; }
 .lgx > span, .lgx-l img { animation-delay: var(--d); }
@@ -135,6 +135,8 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .oob-balloon { transform-origin: 73% 30%; animation: oob-rise 3.6s ease-in-out infinite alternate, oob-sway 5.3s ease-in-out infinite alternate; }
 @keyframes oob-rise { from { translate: 0 1.4% } to { translate: 0 -1.8% } }
 @keyframes oob-sway { from { rotate: -2.2deg } to { rotate: 2.2deg } }
+/* 10% smaller on its menu card (Kevin 2026-12-26) */
+.pcard .mid .lgx[data-logo="odd-one-out"] { width: calc(.9 * min(100cqw, calc(100cqh * var(--r)))); }
 
 .pcard .lgx[data-logo="close-call"] { scale: .93; } /* room round it on its menu card (Kevin 2026-12-26: card logos a bit smaller) */
 /* Close Call: Gustavo is fired out of the O (cannonLogo in js/lib/logofx.js; the movement itself is in css/logo-closecall.css) */
@@ -166,3 +168,4 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 @keyframes mol-look { 0%, 18% { transform: none } 22%, 28% { transform: translateX(-33%) } 32%, 40% { transform: translateX(33%) } 43%, 57% { transform: none } 59%, 68% { transform: translateX(30%) } 71%, 100% { transform: none } }
 @keyframes mol-blink { 0%, 28.5%, 32%, 50%, 56.8%, 70.8% { transform: none } 30.3%, 51.7%, 55% { transform: scaleY(.06) } 53.3% { transform: scaleY(.9) } 72%, 78% { transform: scaleY(1.12) } 80%, 100% { transform: none } }
 @keyframes mol-hop { 0%, 78.5%, 84%, 100% { transform: none } 81% { transform: translateY(-6%) } }
+.pcard .mid img[src*="/games/full-house."] { scale: .78; } /* Kevin 2026-12-26: too large on its menu card; the lobby and curtain keep the full size */
