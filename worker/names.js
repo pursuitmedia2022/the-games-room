@@ -6,7 +6,8 @@ const BAD = ["fuck", "shit", "cunt", "nigg", "fagg", "faggot", "retard", "whore"
 const OK_WORDS = ["peacock", "hancock", "cockpit", "cocktail", "shuttlecock", "woodcock", "scunthorpe", "cockatoo", "cockroach", "cockney", "cockle", "hitchcock", "babcock", "shitake", "shiitake"]; // innocent words that contain a bad one
 const RESERVED = new Set(["admin", "administrator", "root", "support", "help", "system", "staff", "moderator", "mod", "owner",
   "banker", "dealer", "host", "gamesroom", "thegamesroom", "games-room", "the-games-room", "guest", "null", "undefined",
-  "api", "login", "logout", "signup", "me", "you", "everyone", "anonymous", "pursuitmedia", "pursuit-media"]);
+  "api", "login", "logout", "signup", "me", "you", "everyone", "anonymous", "pursuitmedia", "pursuit-media",
+  "kevin"]);
 
 const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i", "|": "i" };
 const squash = (s) => String(s || "").toLowerCase().replace(/[0-9@$!|]/g, (c) => LEET[c] || c).replace(/[^a-z]/g, "");

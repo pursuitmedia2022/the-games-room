@@ -26,7 +26,7 @@ const TRACKS = {
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
   motivesong: N("itwasntme", 47.6, .26), motivefilm: N("motivefilm", 53, .26), cellblock: N("cellblock", 31.6, .26), motive: N("suspecttango", 71.08331, .13),
   // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen; "Tiptoe" loops under the game
-  ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
+  tabledance: N("tabledance", 32.2, .26), /* the winner's film, lib/ijwinfilm.js */ ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
@@ -98,6 +98,7 @@ const TRACKS = {
   // Craps, Let Him Sleep (Kevin 2026-12-26): the surf rock song "He's Gonna Blow" is sung on the start screen, then the lounge tune "Do Not Disturb" loops under the game
   gonnablow: N("gonnablow", 30.07122, .26), donotdisturb: N("donotdisturb", 30.00571, .13),
   // Balls Deep, The Parents Are Away (Kevin 2026-12-26): the pop-punk song of that name is sung on the start screen, then "Act Normal" loops under the game
+  beachparty: N("beachparty", 29.6, .26), volcanoexpress: N("volcanoexpress", 26.74286, .26), // the two films of Seven’s Up, lib/vlfilm.js
   parentsaway: N("parentsaway", 35.35599, .26), actnormal: N("actnormal", 44.00862, .13), quietfriends: N("quietfriends", 40.6, .26), blastoff: N("blastoff", 20.39998, .26),
   // Most Likely To, The Daily Disgrace (Kevin 2026-12-26): the big band song "Extra! Extra!" is sung on the start screen, then "The Gossip" loops under the game
   slownews: N("slownews", 36.2, .26), newboss: N("newboss", 35.6, .26), extraextra: N("extraextra", 26.61878, .26), thegossip: N("thegossip", 28.97478, .13),

@@ -44,12 +44,14 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
     await tv.waitForTimeout(60);
   }
   const done = await tv.locator(".result").count();
+  console.log(`winner's film on: ${wins}`); wins = 0;
   console.log(`${label.padEnd(6)} ${id.padEnd(10)} ${done ? "finished" : "DID NOT FINISH"} in ${Math.round((Date.now() - t0) / 1000)}s`);
   if (!done) { errors.push(`${label} ${id} did not finish`); if (shots) await tv.screenshot({ path: `${shots}/${label}-${id}-stuck.png` }); }
 }
 
 // Solo on the TV: skip the film, then press whatever the game offers.
-const skipFilm = async () => { const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
+let wins = 0; // how often the winner's film came on
+const skipFilm = async () => { if (await tv.locator('.film[aria-label="The winner\'s film"]').count()) { wins++; await tv.waitForTimeout(1500); if (shots) await tv.screenshot({ path: `${shots}/winfilm-${wins}.png` }); } const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
 const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".mn-tap", ".mn-hand button", ".mn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
