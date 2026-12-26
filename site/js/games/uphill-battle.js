@@ -157,8 +157,8 @@ export default async function play(root, game) {
   /** The rules on the sign. Nothing starts until somebody says so, here or on a phone (Kevin 2026-12-27: "pause here, you have to hit lets go"). */
   function rules() {
     const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
-    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quicker is more points."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
-      solo ? null : rule("In the lead?", "Three wrong in a row, slide to last."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win it to send somebody back two steps."), rule("The flag", `${solo ? `Reach step ${TOP} for` : `First to step ${TOP} wins`} 500 points.`)), go);
+    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quick ones score more."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
+      solo ? null : rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win, and send somebody back two steps."), rule("The flag", `${solo ? `Reach it for` : `First one there wins`} 500 points.`)), go);
     return new Promise((done) => {
       let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
       const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
