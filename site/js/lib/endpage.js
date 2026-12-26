@@ -31,7 +31,6 @@ const LOOK = {
   "ride-the-bus": { chip: [108, 68], win: (w, n) => `${w} ${verb(n, "has", "have")} the best seat`, none: "Nobody gets the best seat", alone: "Next stop, down!", out: "Back on the bus!" },
   "doodle-duel": { chip: [124, 68], win: (w) => `${w} made the wall`, none: "Nobody made the wall", alone: "Not on this wall!", out: "You got a rock!" },
   "get-off-my-mountain": { chip: [118, 66], goat: { won: ["scowl", [766, 402, 134, 134]], lost: ["laugh", [553, 238, 174, 174]] }, win: (w) => `${w} took the mountain`, none: "The goat keeps his mountain", alone: "The goat keeps his mountain", out: "Mounted on his wall!" },
-  craps: { chip: [100, 62], win: (w, n) => `${w} ${verb(n, "tops", "top")} the volcano`, none: "The volcano beat everybody", alone: "He blew his top!", out: "Stone cold!" },
   "mines-bigger": { chip: [112, 62], win: (w, n) => (w === "You" ? "Yours is bigger!" : n.length > 1 ? "Theirs are bigger!" : `${w}’${/s$/.test(w) ? "" : "s"} is bigger!`), none: "The Pharaoh is not impressed", alone: "Theirs was bigger!", out: "Back to work!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },

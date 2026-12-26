@@ -1,4 +1,4 @@
-/* HOLD'EM: the table is css/doghouse.css. What's left here is shared with Blackjack and Craps, plus the phone. */
+/* HOLD'EM: the table is css/doghouse.css. What's left here is shared with Blackjack, plus the phone. */
 
 .he-pile svg { display: block; }
 .he-fly { position: absolute; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }

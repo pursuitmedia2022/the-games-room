@@ -13,7 +13,7 @@ h1{margin:18px 0 4px;text-align:center;font:600 22px/1 sans-serif;letter-spacing
 import { fxLogo } from "/js/lib/logofx.js";
 import { LOGOFX } from "/js/lib/logofx-data.js";
 const only = new URLSearchParams(location.search).get("only");
-const ids = only ? only.split(",") : ["chess","five-dice","broadside","motive","wordsmith","backlot","blackjack","three-card-poker","baccarat","roulette","slots","holdem","craps","kings-cup","ride-the-bus","never-have-i-ever","most-likely-to","truth-or-sip","last-orders","gin-rummy"];
+const ids = only ? only.split(",") : ["chess","five-dice","broadside","motive","wordsmith","backlot","blackjack","three-card-poker","baccarat","roulette","slots","holdem","kings-cup","ride-the-bus","never-have-i-ever","most-likely-to","truth-or-sip","last-orders","gin-rummy"];
 const name = (i) => i.replace(/-/g, " ");
 document.getElementById("g").innerHTML = ids.map((i) => `<div class="c"><div class="card pcard"><span class="mid">${fxLogo("/brand/hubs/games/" + i + ".webp")}</span></div><div class="n">${name(i)}</div></div>`).join("");
 </script></body></html>

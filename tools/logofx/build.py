@@ -52,8 +52,6 @@ SPEC = {
     "roulette": {"fx": "shine", "layers": [{"box": [237, 51, 447, 261], "anim": "spin"}]},
     # drawn by tools/holdem/logo.html: the four toes of the paw tap one after the other
     "holdem": {"fx": "shine", "layers": [{"box": b, "blob": True, "anim": "hop", "i": i} for i, b in enumerate([[220, 125, 288, 209], [274, 63, 342, 147], [342, 63, 410, 147], [396, 125, 464, 209]])]},
-# Seven's Up, cut up by tools/craps/logo.py (Kevin 2026-12-26)
-    "craps": {"fx": "parts", "parts": "tools/craps/logo.json", "css": "/css/logo-volcano.css"},
     # nine foil balloons (Kevin 2026-12-26: "Logo 1."), placed by tools/balls-deep/logo.py
     "balls-deep": {"fx": "parts", "parts": "tools/balls-deep/logo.json", "css": "/css/logo-balloons.css"},
     # The bath is the U, cut by tools/kings-cup/logo.py (Kevin 2026-12-26: "1"): the King comes up for a look round now and then

@@ -14,18 +14,18 @@ export const HUBS = [
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Sum of the Gods second (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
     games: ["capitalism", "sum-of-the-gods", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
   { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
-    blurb: "Last Card, Mine’s Bigger, Doghouse Poker, blackjack, roulette and Seven’s Up. Played for chips, never real money.",
+    blurb: "Last Card, Mine’s Bigger, Doghouse Poker, blackjack and roulette. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
-    // Hold'em and Craps built 2026-12-13 (Kevin picked Hold'em layout A + rail C, Craps C + wall 4).
-    // Roulette and Craps stay here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.
-    games: ["last-card", "mines-bigger", "holdem", "blackjack", "roulette", "craps"] },
+    // Hold'em built 2026-12-13 (Kevin picked layout A + rail C). Craps (Seven's Up) removed by Kevin 2026-12-26.
+    // Roulette stays here with the card games (Kevin 2026-12-23). Slots removed by Kevin 2026-12-24.
+    games: ["last-card", "mines-bigger", "holdem", "blackjack", "roulette"] },
   { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", emblem: "drinking", adult: true,
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },
 ];
 export const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
 
-// Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away Blackjack, Roulette, Craps and Doghouse Poker
+// Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away Blackjack, Roulette and Doghouse Poker
 // and moves Last Card and Mine's Bigger in with the Board Games. Nothing is deleted. HUBS itself is changed, so every list follows.
 const FULL = HUBS.map((x) => ({ hub: x, games: [...x.games] }));
 export function tableOn(casino) {

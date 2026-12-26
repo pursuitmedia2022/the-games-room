@@ -64,7 +64,6 @@ GAMES.push(
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · solo or party", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("mines-bigger", "Mine’s Bigger", "classic", "Pyramid dice · solo or party", "1–8", "Build the biggest pyramid for a fussy Pharaoh. Share the dice, and mind the crocodile."),
-  T("craps", "Seven’s Up", "casino", "Dice game · solo or party", "1–8", "Take turns on the dice while a grumpy volcano sleeps. Roll a 7 and he blows his top."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),
