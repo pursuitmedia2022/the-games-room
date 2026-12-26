@@ -83,6 +83,7 @@ const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on th
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
 const PUBSIGN = "/brand/hubs/games/last-orders.webp"; // and so does Last Orders
+const SNORE = "/brand/hubs/games/craps.webp"; // and so does Craps
 
 /** HTML for an animated logo, or "" when the logo has no effects. */
 export function fxLogo(src) {
@@ -151,7 +152,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || src === SNORE ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
