@@ -14,6 +14,7 @@
 :is(.es, .pe)[data-g="never-have-i-ever"] { --f: Limelight, serif; --panel: #3a0d10; --gold: #f3cf82; --f1: #5a1716; --f2: #360c0e; --f3: #190506; }
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
+:is(.es, .pe)[data-g="ride-the-bus"] { --f: "Bowlby One", sans-serif; --panel: #5c230e; --gold: #ffd98a; --edge: rgba(255,190,120,.55); --f1: #7a3517; --f2: #4a1d0c; --f3: #240c04; } .es[data-g="ride-the-bus"] :is(.es-title, .es-hs h2), .pe[data-g="ride-the-bus"] .es-title { font-weight: 400; } .es.tall[data-g="ride-the-bus"] .es-title { font-size: min(calc(22px / var(--len, 1)), 5.2vw); } .pe[data-g="ride-the-bus"] .es-title { font-size: 21px; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
 :is(.es, .pe)[data-g="balls-deep"] { --f: "Permanent Marker", cursive; --panel: #5a1140; --gold: #ffd98a; --f1: #5a1a4a; --f2: #350d2c; --f3: #170512; }
 .es[data-g="balls-deep"] :is(.es-title, .es-hs h2) { font-weight: 400; }
