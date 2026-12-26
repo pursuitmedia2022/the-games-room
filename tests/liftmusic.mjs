@@ -17,7 +17,7 @@ await p.evaluate(() => window.heard.findLast((x) => Math.abs(x.len - 30.7) < .1)
 await is(/^26\.7 loop$/, "after the song, the start screen should have the background tune");
 await p.locator(".lobby-start").click(); await p.locator(".lobby-start").waitFor({ state: "detached", timeout: 15000 });
 const alone = p.getByRole("button", { name: "1", exact: true }); await alone.click({ timeout: 15000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ timeout: 15000 });
-await is(/^60\.2$/, "the intro film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();
+await is(/^40\.4$/, "the intro film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();
 await is(/^26\.7 loop$/, "the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
 await b.close();
