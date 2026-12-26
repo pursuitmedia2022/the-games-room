@@ -1,6 +1,5 @@
-// Balls Deep cast (Kevin 2026-12-09): six poker-chip characters built like the Capitalism banker / Inside Job chips,
-// dot eyes only, props instead of hands. They heckle loose on the felt (no boxes): a big chip peeks in from the
-// screen edge with the line beside it (concept A2), vertically centred on the text. Lines: data/bplines.js.
+// Balls Deep cast: the six party guests who heckle. In the game they are 3D chips like the players' (tools/profile-chips/party.js, 2026-12-26), a chip with the line
+// beside it and no box, the chip centred on the text. Lines: data/bplines.js. The flat drawings below (Kevin 2026-12-09) are only used by Last Card now.
 import { h, shuffle } from "./util.js";
 import { LINES } from "../data/bplines.js";
 const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
@@ -58,7 +57,6 @@ export const CHARS = [
       ${F("M38 63 Q50 74 63 62 Q50 66 38 63 Z", "#0b1f10")}${F("M48 66 Q52 78 58 68 Z", "#ff7a9a", `stroke="#0b1f10" stroke-width="1"`)}
       <circle cx="80" cy="28" r="3" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/><circle cx="87" cy="20" r="4.4" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/><circle cx="95" cy="10" r="2.2" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>`) },
 ];
-export const charSvg = (id) => CHARS.find((c) => c.id === id).svg;
 
 
 const NAMES = Object.fromEntries(CHARS.map((c) => [c.id, c.name]));
@@ -74,24 +72,20 @@ export function line(kind, tokens = {}, who = null) {
   const key = kind + (who || "");
   if (!decks[key] || !decks[key].length) decks[key] = shuffle(pool.slice());
   const [w, t] = decks[key].pop();
-  return [w, fill(t, tokens)];
+  // on your own the player is called You, which reads wrong in a joke about somebody
+  const called = Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, v === "You" ? "champ" : v])), text = fill(t, called);
+  return [w, text[0].toUpperCase() + text.slice(1).replace(/([.!?] )champ/g, "$1Champ")];
 }
 
-let lastSide = 1;
-/**
- * A cast member heckles (concept A2): their big chip peeks in from the screen edge, tilted, with the line beside it.
- * No box. The chip is centred on the text. Resolves after `ms`.
- */
-export function say(host, said, { ms = 3600, side = 0 } = {}) {
+let side = 1;
+/** Someone at the party has something to say, over the window. Resolves after `ms`. */
+export function say(host, said, { ms = 3600 } = {}) {
   if (!said || !host) return Promise.resolve();
-  const [who, text] = said;
+  const [who, text] = said; side = -side;
   host.querySelectorAll(".bp-say").forEach((el) => el.remove());
-  const s = side || (lastSide = -lastSide);
-  const chipEl = h("div", { class: "bp-peek", html: charSvg(who) });
-  const words = h("div", { class: "bp-words" }, h("div", { class: "bp-eye" }, NAMES[who].toUpperCase()), h("div", { class: "bp-ln" }, text));
-  const el = h("div", { class: "bp-say " + (s > 0 ? "right" : "left"), role: "status" }, chipEl, words);
+  const el = h("div", { class: "bp-say" + (side > 0 ? " right" : ""), role: "status" }, h("img", { src: `/brand/balls-deep/h-${who === "nana" ? "nanagin" : who}.webp`, alt: NAMES[who], draggable: "false" }), h("p", {}, text));
   host.append(el);
-  return new Promise((resolve) => {
-    setTimeout(() => { el.classList.add("out"); setTimeout(() => { el.remove(); resolve(); }, 380); }, ms);
-  });
+  // the box as wide as its longest line, so the chip sits right beside the words
+  const p = el.lastChild, r = document.createRange(); r.selectNodeContents(p); const k = p.getBoundingClientRect().width / p.offsetWidth || 1; p.style.width = `${Math.ceil(r.getBoundingClientRect().width / k) + 4}px`;
+  return new Promise((resolve) => { setTimeout(() => { el.classList.add("out"); setTimeout(() => { el.remove(); resolve(); }, 380); }, ms); });
 }
