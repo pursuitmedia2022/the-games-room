@@ -1,0 +1,60 @@
+/* Mine's Bigger (games/table/mines-bigger.js, lib/pyramidstage.js, phone/pyramid.js). Kevin's pick 2026-12-26, "A Thousand Torches": a torch-lit valley at night, the Pharaoh on his
+   golden throne and a pyramid for everybody. 1600 x 900 units, scaled by the stage; the painting runs 320 units past each side and 200 past the top and bottom.
+   Fonts: Cinzel for names and numbers, Marcellus for what the Pharaoh says. */
+body.ingame[data-felt="lk-pyramid"], body.phone.on-felt[data-felt="lk-pyramid"] { --lk1: #24407f; --lk2: #14264f; --lk3: #070d24; --mb-gold: #ffc561; --mb-edge: #e8b04a; --mb-cream: #fff3d9; --mb-night: #0a1330; }
+body.ingame[data-felt="lk-pyramid"]:has(#mb) { background: #071026; overflow: hidden; }
+body.ingame[data-felt="lk-pyramid"]:has(#mb) .nr-bot { opacity: 0; } body.ingame[data-felt="lk-pyramid"]:has(#mb) :is(.nr-line, .ladder) { display: none; } /* everybody's stones are on their own plate */
+
+.mb { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: var(--mb-cream); text-align: center; font: 700 20px/1.25 "Open Sans", sans-serif; }
+.mb > * { position: absolute; } .mb-tint { width: 0; height: 0; overflow: hidden; }
+.mb-pic, .mb-dawn { left: -320px; top: -200px; width: 2240px; height: 1300px; }
+.mb-pic { background: linear-gradient(rgba(5,10,30,.6) 200px, rgba(5,10,30,.3) 262px, transparent 330px), url(/brand/pyramid/valley.webp) center / 100% 100%; }
+.mb-dawn { opacity: 0; transition: opacity 3s; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(#27407c 200px, #a2547a 330px, #ff9a4d 430px, rgba(255,150,80,.28) 520px, rgba(120,70,60,.2) 880px, transparent 890px); }
+
+/* the Pharaoh */
+.mb-king { left: 78px; top: 322px; width: 200px; height: 200px; filter: drop-shadow(0 12px 14px rgba(0,0,0,.65)); } .mb-king img { display: block; width: 100%; height: 100%; }
+.mb-king.talk img { animation: mb-talk .17s ease-in-out 9 alternate; } @keyframes mb-talk { to { transform: translateY(-7px) rotate(-1.6deg); } }
+.mb-quote { left: 260px; top: 694px; width: 1080px; height: 48px; margin: 0; display: grid; place-items: center; font: 400 36px/1.15 Marcellus, serif; color: var(--mb-gold); text-shadow: 0 2px 6px #000, 0 0 16px rgba(0,0,0,.8); white-space: nowrap; } .mb-quote.long { font-size: 31px; } .mb-quote.in { animation: mb-say .35s ease-out; } @keyframes mb-say { from { opacity: 0; transform: translateX(-26px); } }
+body.ingame main .mb p { max-width: none; }
+
+/* the pyramids and their name plates */
+.mb-sites { left: 0; top: 0; width: 0; height: 0; } .mb-site, .mb-plate { position: absolute; }
+.mb-pyr { display: block; width: 100%; height: 100%; transition: filter .4s; } .mb-site.done .mb-pyr { filter: drop-shadow(0 0 14px rgba(255,190,80,.75)); }
+.mb-site.aim { cursor: pointer; } .mb-site.aim .mb-pyr { animation: mb-aim .7s ease-in-out infinite alternate; } @keyframes mb-aim { from { filter: brightness(1); } to { filter: brightness(1.35) drop-shadow(0 0 12px var(--mb-gold)); } }
+.mb-site.won .mb-pyr { filter: brightness(1.18) drop-shadow(0 0 26px rgba(255,200,90,.95)); } .mb-site.lost .mb-pyr { filter: brightness(.62); }
+.mb-plate { all: unset; position: absolute; translate: -50% -50%; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 186px; height: 40px; padding: 0 12px 1px 44px; border-radius: 6px; background: linear-gradient(#1c3068, #0a1330); box-shadow: 0 0 0 2px var(--mb-edge), 0 6px 12px rgba(0,0,0,.6); font: 700 19px/1 Cinzel, serif; color: #fff; transition: box-shadow .25s, background .25s; }
+.mb-plate span:not(.mb-chip) { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; } .mb-plate b { font: 900 25px/1 Cinzel, serif; color: var(--mb-gold); font-variant-numeric: lining-nums; }
+.mb-plate.far { width: 164px; height: 34px; padding-left: 38px; font-size: 16.5px; } .mb-plate.far b { font-size: 22px; } .mb-plate.big { width: 212px; height: 48px; padding-left: 56px; font-size: 23px; } .mb-plate.big b { font-size: 31px; }
+.mb-chip { position: absolute; left: -12px; top: 50%; width: 50px; height: 50px; margin-top: -26px; } .mb-plate.far .mb-chip { width: 42px; height: 42px; margin-top: -22px; left: -9px; } .mb-plate.big .mb-chip { width: 62px; height: 62px; margin-top: -32px; left: -14px; } .mb-chip svg, .mb-took svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mb-plate.on { background: linear-gradient(#ffe09a, #e8a43a); color: #2b1704; box-shadow: 0 0 0 2px #fff3d0, 0 0 26px 6px rgba(255,190,80,.75); } .mb-plate.on b { color: #2b1704; } .mb-plate.done:not(.on) { box-shadow: 0 0 0 3px var(--mb-gold), 0 0 18px rgba(255,190,80,.6); }
+.mb-plate.aim { cursor: pointer; animation: mb-pulse .7s ease-in-out infinite alternate; } @keyframes mb-pulse { to { box-shadow: 0 0 0 4px #ff7a4a, 0 0 22px 6px rgba(255,110,60,.7); } } .mb-plate.aim:is(:hover, :focus-visible) { animation: none; background: linear-gradient(#ff9460, #c33a16); box-shadow: 0 0 0 4px #fff, 0 0 26px 8px rgba(255,120,60,.8); } .mb-plate.aim:is(:hover, :focus-visible) b { color: #fff; }
+
+/* what flies about */
+.mb-fly { left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; } .mb-fly > * { position: absolute; left: 0; top: 0; }
+.mb-stone { filter: drop-shadow(0 8px 6px rgba(0,0,0,.5)); } .mb-beast { filter: drop-shadow(0 12px 12px rgba(0,0,0,.6)); }
+.mb-float { font: 900 46px/1 Cinzel, serif; color: var(--mb-gold); text-shadow: 0 3px 0 #6b3a05, 0 0 18px #000, 0 0 8px #000; white-space: nowrap; } .mb-float.bad { color: #ff8a66; text-shadow: 0 3px 0 #6b1405, 0 0 18px #000, 0 0 8px #000; }
+.mb-spark { width: 9px; height: 9px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 12px 4px #ffb53d; }
+
+/* the ledge: whose pick it is, the dice, and the round */
+.mb-side { top: 764px; width: 330px; } .mb-side.l { left: 44px; text-align: left; } .mb-side.r { left: 1226px; text-align: right; }
+.mb-side b { display: block; font: 700 29px/1.2 Cinzel, serif; text-wrap: balance; overflow-wrap: anywhere; } .mb-side b.long { font-size: 24px; } .mb-side span { display: block; margin-top: 5px; font: 700 19px/1.3 "Open Sans", sans-serif; color: #cfdcff; }
+.mb-dice { left: 0; top: 0; z-index: 3; } .mb-dice .rd-row { position: absolute; } .mb-dice .rd-pic { filter: url(#mb-lapis); } .mb-dice .rd-die { transition: opacity .3s; } .mb-dice .rd-die.mb-used { opacity: .28; } .mb.picking .rd-die:not(:disabled):is(:hover, :focus-visible)::after { box-shadow: 0 0 0 5px var(--mb-gold), 0 0 24px 6px rgba(255,190,80,.7); }
+.mb-marks { left: 0; top: 836px; z-index: 4; pointer-events: none; } .mb-mark { position: absolute; width: 60px; margin-left: -30px; height: 36px; display: grid; place-items: center; animation: mb-say .3s ease-out; } .mb-mark b { font: 900 26px/1 Cinzel, serif; color: var(--mb-gold); } .mb-mark > img { width: 40px; height: 40px; } .mb-mark .mb-took { position: absolute; width: 46px; height: 46px; top: -64px; left: 7px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.6)); }
+.mb-clock { left: 44px; top: 868px; width: 330px; height: 9px; border-radius: 6px; background: rgba(255,255,255,.16); overflow: hidden; opacity: 0; } .mb-clock.on { opacity: 1; } .mb-clock i { display: block; height: 100%; border-radius: 6px; background: var(--mb-gold); } .mb-clock.low i { background: #ff6a3d; }
+
+/* ---------- the phone ---------- */
+body.phone.on-felt[data-felt="lk-pyramid"][data-felt] { background: linear-gradient(rgba(6,12,32,.5), rgba(6,12,32,.76)), url(/brand/pyramid/phone.webp) center / cover no-repeat fixed; background-color: #0a1330; }
+body.phone[data-felt="lk-pyramid"] #pad:has(.bp) { padding: 20px 44px calc(28px + env(safe-area-inset-bottom)); }
+.bp { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; color: #fff3d9; }
+.bp-big { font: 900 1.85rem/1.14 Cinzel, serif; color: #ffc561; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 2px 8px #000; } body.phone[data-felt="lk-pyramid"] .bp-line { margin: 0; font: 600 1.08rem/1.4 "Open Sans", sans-serif; color: #fff3d9; text-wrap: balance; text-shadow: 0 1px 5px #000; }
+.bp-pyr { width: min(80vw, 300px, 46vh); aspect-ratio: 520 / 500; margin-bottom: -16px; } .bp-n { font: 900 3.4rem/1 Cinzel, serif; color: #fff; text-shadow: 0 3px 10px #000; font-variant-numeric: lining-nums; } .bp-n small { font: 700 1.05rem/1 "Open Sans", sans-serif; color: #ffc561; }
+.bp-beast { width: min(52vw, 210px, 32vh); filter: drop-shadow(0 10px 12px rgba(0,0,0,.55)); }
+.bp-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: 330px; }
+.bp-die { all: unset; box-sizing: border-box; width: 88px; padding: 10px 6px 8px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: linear-gradient(#1c3068, #0a1330); box-shadow: 0 0 0 2px #e8b04a, 0 6px 12px rgba(0,0,0,.5); -webkit-tap-highlight-color: transparent; } .bp-die:active { transform: scale(.95); } .bp-die:disabled { opacity: .3; box-shadow: 0 0 0 2px #56689c; }
+.bp-die svg { display: block; width: 52px; height: 52px; } .bp-die rect { fill: #2a51c4; stroke: #8fb0ff; stroke-width: 3; } .bp-die circle { fill: #ffd778; } .bp-die .die { width: 52px; height: 52px; padding: 0; background: none; border: 0; box-shadow: none; } .bp-do { height: 30px; display: grid; place-items: center; font: 900 1.2rem/1 Cinzel, serif; color: #ffc561; } .bp-do img { width: 34px; height: 34px; }
+.bp-who { width: 100%; max-width: 330px; display: grid; gap: 11px; } .bp-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 8px; border-radius: 10px; background: linear-gradient(#1c3068, #0a1330); box-shadow: 0 0 0 2px #e8b04a, 0 5px 10px rgba(0,0,0,.5); font: 700 1.1rem/1.3 Cinzel, serif; color: #fff; -webkit-tap-highlight-color: transparent; } .bp-row:active { background: linear-gradient(#ff9460, #c33a16); }
+.bp-row .pchip { flex: none; width: 42px; height: 42px; } .bp-row .pchip svg { display: block; width: 100%; height: 100%; overflow: visible; } .bp-row span:not(.pchip) { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bp-row b { font: 900 1.4rem/1 Cinzel, serif; color: #ffc561; }
+.bp-back { all: unset; padding: 11px 26px; border-radius: 10px; box-shadow: 0 0 0 2px #e8b04a; background: rgba(10,19,48,.7); font: 700 1rem/1.2 "Open Sans", sans-serif; color: #ffc561; }
+body.phone[data-felt="lk-pyramid"] .bp-time { width: 100%; max-width: 300px; height: 9px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden; } .bp-time i { display: block; height: 100%; background: #ffc561; border-radius: 6px; } .bp-time.low i { background: #ff6a3d; }
+@media (max-height: 640px) and (orientation: portrait) { .bp { gap: 12px; } .bp-who { gap: 8px; } .bp-row { height: 46px; } .bp-row .pchip { width: 36px; height: 36px; } }
+@media (orientation: landscape) and (max-height: 520px) { .bp { gap: 9px; } .bp-big { font-size: 1.4rem; } .bp-dice { max-width: 640px; gap: 10px; } .bp-die { width: 76px; padding: 7px 4px 5px; } .bp-who { max-width: 620px; grid-template-columns: 1fr 1fr; } .bp-row { height: 46px; } .bp-row .pchip { width: 36px; height: 36px; } .bp-pyr { width: 36vh; } .bp-beast { width: 30vh; } }
