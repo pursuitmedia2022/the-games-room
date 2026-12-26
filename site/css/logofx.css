@@ -16,6 +16,12 @@
   animation: lgx-shine 7s infinite; animation-delay: var(--d); }
 @keyframes lgx-shine { 0%, 62% { left: -60% } 82%, 100% { left: 110% } }
 
+/* smoke rising off a logo, past its own edges */
+.pcard .mid .lgx .lgx-smoke, .lgx-lobby .lgx .lgx-smoke { inset: auto; max-width: none; pointer-events: none; }
+.globby .lhead .lgx-smoky.lgx-smoky { margin-top: min(1.9vw, 34px); } /* room for the smoke, and the small print stays in front of it */
+.globby .lhead > :not(.lgx-smoky) { position: relative; z-index: 1; }
+.lgx-veil { position: absolute; inset: 0; opacity: .35; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+
 /* neon logos hum gently */
 .lgx-fx-glow { animation: lgx-glow 3.2s ease-in-out infinite alternate; animation-delay: var(--d); }
 @keyframes lgx-glow { from { filter: brightness(.94) } to { filter: brightness(1.14) } }
