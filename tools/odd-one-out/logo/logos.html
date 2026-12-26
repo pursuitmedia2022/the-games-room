@@ -19,12 +19,13 @@ const L={
 // the O of a big OUT
 2:()=>{const h=205,W=w("UT",h),d=h*1.24,x=640-(d+22+W)/2;return T("ODD ONE",640,190,136,{mid:1})+B(0,x+d/2,362,d)+T("UT",x+d+22,464,h,G)},
 // KEVIN'S PICK (2026-12-25), so the name stays Odd One Out: the balloon beside the words. It is brand/games/odd-one-out.webp, centred
-3:()=>{const h=180;return T("ODD",165,225,h)+T("ONE",165,437,h)+T("OUT",165,649,h,G)+B(0,950,218,345,4)},
+// ?n=3&part=odd|one|out|balloon draws one piece of it, for the moving logo (pieces.py)
+3:()=>{const h=180,p={odd:T("ODD",165,225,h),one:T("ONE",165,437,h),out:T("OUT",165,649,h,G),balloon:B(0,950,218,345,4)};return p[Q.get("part")]||Object.values(p).join("")},
 // the longer name: the first O of OVERBOARD, over the sea
 4:()=>{const h=102,W=w("VERBOARD",h),d=h*1.66,x=640-(d+12+W)/2;return T("ODD ONE",640,236,142,{mid:1})+B(0,x+d/2,376,d)+T("VERBOARD",x+d+12,424,h,G)+FIN(800,590,1.15,-1)+SEA(410,1130,602)},
 // the balloon between the two words
 5:()=>{const h=122,d=236,g=26,a=w("ODD",h),b=w("ONE",h),x=640-(a+b+d+g*2)/2;return T("ODD",x,290,h)+B(0,x+a+g+d/2,166,d)+T("ONE",x+a+d+g*2,290,h)+T("OVERBOARD",640,642,122,{...G,mid:1})},
 // the longer name beside the balloon, with a fin going past
 6:()=>{const x=80;return T("ODD ONE",x,200,97)+T("OVER",x,372,134,G)+T("BOARD",x,544,134,G)+B(0,1015,212,330,4)+FIN(720,652,1.05)+SEA(80,1150,664)}};
-const n=new URLSearchParams(location.search).get("n")||1;document.fonts.load('700 100px "Josefin Sans"').then(()=>{o.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${D}${L[n]()}</svg>`;Promise.all([...document.querySelectorAll("image")].map(i=>{const m=new Image();m.src=i.getAttribute("href");return m.decode()})).then(()=>setTimeout(()=>document.title="ok",200))});
+const Q=new URLSearchParams(location.search),n=Q.get("n")||1;document.fonts.load('700 100px "Josefin Sans"').then(()=>{o.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">${D}${L[n]()}</svg>`;Promise.all([...document.querySelectorAll("image")].map(i=>{const m=new Image();m.src=i.getAttribute("href");return m.decode()})).then(()=>setTimeout(()=>document.title="ok",200))});
 </script>
