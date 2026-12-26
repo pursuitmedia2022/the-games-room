@@ -36,6 +36,16 @@ const BUILD = {
     for (const d of [1, -1]) { const r = d > 0 ? .1 : .07; K.ball([d * .27, .08, .18], .17, gloss("#fffdf6"), [1, 1, .3]); K.ball([d * .27, .08, .225], r, K.dark, [1, 1, .4]); K.ball([d * .27 + .03, .115, .26], r * .27, mt("#fff", { emissive: 0xffffff, emissiveIntensity: .6 })); }
     nose(K, "#e08f70", -.1, .14); cheeks(K, "#ea8066", .54, -.2, .13); grin(K, -.32, .36, .32, { tilt: -.08 }); clump(K, 40, 8, (q) => K.ball([-.62 + (q() - .5) * .34, -.36 + (q() - .5) * .3, .162], .02 + q() * .03, mt("#33272c"), [1, 1, .2]));
     bow(K, [0, -1.0, .24], .9, gloss("#a6e02c")); return K; },
+  // DJ Black Jack: black and gold, big gold headphones, a lit-up visor and a chain with 21 on it
+  dj() { const K = kit("#c98a5e", "#15131c", "#1c0c0a", "#f0b93c"), au = GOLD(), B = mt("#16141d", { roughness: .6, sheen: .6 }), P = mt("#ff2fa0", { emissive: 0xff1f90, emissiveIntensity: 1.1 }), C = mt("#2fe0ff", { emissive: 0x18c8ff, emissiveIntensity: 1.1 }), H = HAIR(0x1b1214);
+    clump(K, 60, 23, (q) => { const a = PI * (.12 + .76 * q()), r = .92 + q() * .34; K.ball([Math.cos(a) * r * .8, Math.sin(a) * r, -.02 + q() * .16], .17 + q() * .05, H); });
+    { const pts = []; for (let i = 0; i <= 30; i++) { const a = PI * i / 30; pts.push([Math.cos(a) * 1.13, .06 + Math.sin(a) * 1.32, .02]); } K.tube(pts, .1, au); }
+    for (const d of [1, -1]) { K.add(cyl(.38, .38, .3), B, [d * 1.08, .04, .06], [0, 0, PI / 2]); K.add(cyl(.33, .3, .12), au, [d * 1.27, .04, .06], [0, 0, PI / 2]); K.add(tor(.3, .04), d > 0 ? P : C, [d * 1.24, .04, .06], [0, PI / 2, 0]); K.ball([d * 1.06, .04, .3], .2, au, [.8, 1.2, .6]); }
+    ext(K, [[-.66, .34], [0, .42, .66, .34], [.62, .02], [.3, -.04, .0, .06], [-.3, -.04, -.62, .02], [-.66, .34]], .07, gloss("#0c0b12", { roughness: .06 }), [0, 0, .24], [0, 0, 0], K.g, [1, 1, 1], .03);
+    for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, h = [.05, .11, .16, .1, .06, .12, .17, .1, .05][i]; K.add(cyl(.024, .024, h * 2), i % 2 ? C : P, [u * .5, .19, .365]); }
+    nose(K, "#b5734c", -.1, .12); grin(K, -.26, .34, .28, { tilt: .08 });
+    { const pts = []; for (let i = 0; i < 19; i++) { const a = PI * (1.1 + .8 * i / 18); K.ball([Math.cos(a) * 1.02, Math.sin(a) * 1.02, .2], .075, au); } const m = at(K, [0, -1.16, .3]); K.add(cyl(.27, .27, .08), au, [0, 0, 0], [PI / 2, 0, 0], [1, 1, 1], m); K.tube([[-.15, .07, .06], [-.09, .13, .06], [-.03, .07, .06], [-.15, -.11, .06], [-.02, -.11, .06]], .026, K.dark, m); K.tube([[.06, .08, .06], [.12, .13, .06], [.12, -.11, .06]], .026, K.dark, m); }
+    return K; },
 };
 export const DEALER_IDS = Object.keys(BUILD).map((k) => "bj-" + k);
 export const bjDealer = (id) => BUILD[id.slice(3)]().g;
