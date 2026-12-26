@@ -1,5 +1,5 @@
 """Six ideas for the Card & Casino logo (Kevin, 2026-12-26: Card Games becomes Card & Casino).
-FONT_DIR=<node_modules/@fontsource> python3 tools/hubs/card-logo/ideas.py <out dir>
+FONT_DIR=<node_modules/@fontsource> python3 tools/hubs/card-logo/first.py <out dir>
 Fonts (SIL OFL, Fontsource): alfa-slab-one, titan-one, montserrat, rubik, bowlby-one, limelight.
 Every movement loops in 4 seconds."""
 import os, sys, math
