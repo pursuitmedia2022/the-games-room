@@ -14,18 +14,20 @@ import { SETS } from "../data/oddoneout.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
 import { TOUR_FILM } from "../lib/obfilm.js";
-import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
+import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
+import { BITES, BITE_END, bitesReady } from "../lib/obbites.js";
 
 const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
+const turns = shuffle(Object.keys(BITES)); // the three shark bites take turns, from one game to the next too
 let filmShown = false; // once each time the app is opened, so "play again" goes straight to the first question
 
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("odd");
-  const loading = skyReady(), ui = shell(root, game);
+  const loading = Promise.all([skyReady(), bitesReady()]), ui = shell(root, game);
   const film = !filmShown;
   if (film) TOUR_FILM.load();
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
@@ -58,18 +60,18 @@ export default async function play(root, game) {
   const bar = timerBar(), board = h("div", { class: "ob-board" }, h("i"), h("i"), pic("sign")), say = h("div", { class: "ob-say", "aria-live": "polite" }), hang = h("div", { class: "ob-hang" });
   board.append(say);
   const canvas = (cls, top, height) => { const c = h("canvas", { class: cls, width: 1600, height }), x = c.getContext("2d"); x.translate(0, -top); return { c, x, clear: () => x.clearRect(0, top, 1600, height) }; };
-  const back = canvas("ob-back", 610, 186), front = canvas("ob-front", 330, 466);
+  const back = canvas("ob-back", 610, 186), front = canvas("ob-front", 330, 466), biteBack = canvas("ob-bite", 0, 796), biteFront = canvas("ob-bite", 0, 796);
   const fins = [[250, 700, 24, 1], [820, 662, -20, 0.74], [1345, 706, 27, 1.02]].map(([x, y, v, s]) => ({ x, y, v, s, el: pic("fin", "ob-fin") }));
   const pool = [0, 1, 2].map(() => { const el = h("div", { class: "ob-pool" }, pic("shark")); return { el, img: el.firstChild, t0: -9, dur: 1, x: 0, top: 0 }; });
   const st = new Map(players.map((p, i) => {
-    const air = balloon(balloonOf(p.color), chipEl(p, "ob-chip")), swim = swimmer(chipEl(p, "ob-chip")), tag = h("span", { class: "ob-tag" }), lab = h("div", { class: "ob-lab", "data-pid": String(p.id), style: { width: `${gap - 6}px` } }, h("b", {}, p.name), tag), box = pic("crate", "ob-throw");
+    const air = balloon(balloonOf(p.color), chipEl(p, "ob-chip")), body = h("div", { class: "ob-body" }, chipEl(p, "ob-chip")), swim = swimmer(body), tag = h("span", { class: "ob-tag" }), lab = h("div", { class: "ob-lab", "data-pid": String(p.id), style: { width: `${gap - 6}px` } }, h("b", {}, p.name), tag), box = pic("crate", "ob-throw");
     air.style.setProperty("--h", HB + "px");
     p.score = first;
-    return [p.id, { i, x: 1066 + (i - (n - 1) / 2) * gap, m: first, d: first, best: first, sea: false, hit: Infinity, gone: 0, open: false, lazy: 1.6, thrown: -9, from: 0, air, swim, lab, tag, box, cls: "" }];
+    return [p.id, { i, x: 1066 + (i - (n - 1) / 2) * gap, m: first, d: first, best: first, sea: false, hit: Infinity, gone: 0, open: false, lazy: 1.6, thrown: -9, from: 0, bite: null, air, swim, body, lab, tag, box, cls: "" }];
   }));
   const S = [...st.values()], line = h("div", { class: "ob-line", style: { top: yOf(LINE) + "px" } }, h("span", {}, `${LINE} m`));
   const stage = h("div", { class: "ob-stage", id: "ob" }, h("div", { class: "ob-sky" }), ["c", "c", "b", "a", "b", "a"].map((k, i) => pic("cloud-" + k, `ob-cloud c${i}`)), h("div", { class: "ob-sea" }, pic("sea"), pic("sea"), pic("sea")), h("div", { class: "ob-haze" }),
-    back.c, fins.map((f) => f.el), line, S.map((s) => s.box), S.map((s) => s.air), S.map((s) => s.swim), pool.map((q) => q.el), front.c, S.map((s) => s.lab), hang, board);
+    back.c, fins.map((f) => f.el), line, S.map((s) => s.box), S.map((s) => s.air), biteBack.c, S.map((s) => s.swim), pool.map((q) => q.el), front.c, biteFront.c, S.map((s) => s.lab), hang, board);
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
@@ -80,10 +82,42 @@ export default async function play(root, game) {
   };
 
   /* ---------- one clock moves everything: it stands still while the game is paused ---------- */
-  let T = 0, last = performance.now(), wet = false; const spray = [], rings = [];
+  let T = 0, last = performance.now(), wet = false, bitten = false; const spray = [], rings = [];
   const hitWater = (x, size, seed, delay = 0) => spray.push({ x, size, seed, t: T + delay }), ringAt = (x, r, seed, delay = 0, dur = 2.4) => rings.push({ x, r, seed, t: T + delay, dur });
   const leap = (x, delay, top, dur) => { const q = pool.find((s) => T > s.t0 + s.dur); if (!q) return; Object.assign(q, { x, t0: T + delay, top, dur }); ringAt(x, 60, 3, delay, 2.6); hitWater(x, 0.72, 3 + x, delay); hitWater(x + 20, 0.8, 43 + x, delay + dur * 0.86); };
   const move = (el, x, y, r = 0, s = 1) => { el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg)${s === 1 ? "" : ` scale(${s})`}`; };
+  /** A shark for whoever is about to fall in, delay seconds from now. */
+  const biteFor = (s, delay) => {
+    const kind = turns.shift(), y0 = yOf(s.d); turns.push(kind); s.gone = Infinity;
+    s.bite = { t0: T + delay + 1.5, end: BITE_END[kind], kind, y0, y: y0, d0: s.d, step: BITES[kind]({ x: s.x, y0, hb: HB, cols: CLOTH[balloonOf(players[s.i].color)], dir: s.x < 1060 ? -1 : 1 }) };
+    return delay + 1.5 + s.bite.end;
+  };
+  const endBite = (s) => {
+    s.bite = null; s.sea = true; s.d = 0; s.sunk = s.gone = T - 1; s.lab.style.opacity = 1;
+    s.air.style.opacity = 0; s.air.style.clipPath = s.swim.style.clipPath = ""; s.air.querySelector(".ob-rider").style.opacity = 1;
+  };
+  const swimAt = (s) => ({ y: 726 + 5 * Math.sin(T * 2.4 + s.i), r: 6 * Math.sin(T * 1.7 + s.i) });
+  /** One frame of a bite; returns how far it shakes the picture. */
+  function bite(s) {
+    const b = s.bite, t = T - b.t0, wob = T < s.shake ? 7 * Math.sin((s.shake - T) * 9) * Math.min(1, s.shake - T) : 0, sway = 1.6 * Math.sin(T * 1.1 + s.i * 1.3);
+    if (t >= b.end) { endBite(s); return 0; }
+    if (t < -1.5) { move(s.air, s.x, b.y0, sway + wob); return 0; }
+    if (!b.heard) { b.heard = true; sfx(b.kind); }
+    const { air, chip, shake = 0 } = b.step(t, biteBack.x, biteFront.x), low = air.y - 728; b.y = air.y;
+    s.air.style.opacity = air.o; s.air.style.clipPath = air.water && low > 0 ? `inset(-40px -80px ${low}px -80px)` : ""; s.air.querySelector(".ob-rider").style.opacity = air.rider ? 1 : 0;
+    move(s.air, s.x + (air.dx || 0), air.y, (air.r || 0) + (t < -0.3 ? sway + wob : 0), air.s);
+    s.swim.style.opacity = chip ? 1 : 0;
+    if (chip) {
+      const g = swimAt(s), k = chip.sea ? ease((t - b.end + 0.4) / 0.4) : 0, y = chip.y + (g.y - chip.y) * k; // it ends in the swimmer's own bobbing
+      if (chip.bitten) s.body.classList.add("bitten");
+      move(s.swim, chip.x ?? s.x, y, 0, chip.s); s.body.style.rotate = `${(chip.r + (g.r - chip.r) * k).toFixed(2)}deg`;
+      s.swim.style.clipPath = chip.sea || (y > 686 && !chip.behind) ? `inset(-60px -60px ${Math.max(0, 12 + y - 728)}px -60px)` : "none";
+      if (chip.sea) foam(back.x, s.x, 728, 56, 1, s.i + 5);
+    }
+    s.d = t < 0 ? b.d0 * Math.max(0, Math.min(1, (WATER - air.y) / (WATER - b.y0))) : 0; s.lab.style.opacity = t < -0.35 || chip?.sea ? 1 : 0;
+    if (chip?.sea) s.sea = true;
+    return shake;
+  }
   function frame() {
     if (!life.alive || (!stage.isConnected && T > 1)) return;
     const now = performance.now(), dt = clock.paused ? 0 : Math.min(0.1, (now - last) / 1000); last = now; T += dt;
@@ -96,21 +130,28 @@ export default async function play(root, game) {
         else { f.x += f.v * dt; if (f.x > 1500 || f.x < 90) f.v = f.x > 800 ? -Math.abs(f.v) : Math.abs(f.v); f.dir = f.v > 0 ? 1 : -1; }
         const s = f.s * (goal ? 0.82 : 1), y = f.y + 2.5 * Math.sin(T * 2.2 + k); f.el.style.transform = `translate(${f.x - 46 * s * f.dir}px, ${y - 72 * s}px) scale(${s * f.dir}, ${s})`; wake(back.x, f.x + 34 * f.dir * s, y - 1, 140 * s * f.dir, k * 31, T);
       });
+      const biting = S.some((s) => s.bite); let jolt = 0;
+      if (biting || bitten) { for (const c of [biteBack, biteFront]) { c.clear(); c.c.style.display = biting ? "block" : "none"; } bitten = biting; }
       for (const s of S) {
-        if (s.open && !s.sea) s.m = Math.max(20, s.m - SINK * dt);
-        const falling = !s.sea && T > s.hit - 0.6;
-        if (falling) s.d -= (s.v = (s.v || 0) + 900 * dt) * dt * (s.d > 0 ? 0.45 : 1); // pixels below the water, metres above it
-        else if (!s.sea) s.d += (s.m - s.d) * (1 - Math.exp(-dt * (s.open ? 5 : s.lazy)));
-        if (!s.sea && T >= s.hit) { s.sea = true; s.gone = T + 0.9; s.sunk = T; hitWater(s.x, 0.7, 77 + s.i); s.hit = Infinity; }
-        const y = yOf(Math.max(-60, s.d)), wob = T < s.shake ? 7 * Math.sin((s.shake - T) * 9) * Math.min(1, s.shake - T) : 0;
-        if (s.sea) { const q = T - s.sunk; s.air.style.opacity = Math.max(0, 1 - ease((q - 0.15) / 0.45)); if (q < 0.8) move(s.air, s.x + 30 * q, WATER + 14 + 60 * q, 10 + 34 * ease(q / 0.8)); }
-        else { s.air.style.opacity = s.born ? Math.min(1, (T - s.born) / 0.4) : 1; move(s.air, s.x, y, 1.6 * Math.sin(T * 1.1 + s.i * 1.3) + wob); }
-        const w = s.sea ? T - s.gone : -1; s.swim.style.opacity = w > 0 ? Math.min(1, w * 4) : 0;
-        if (w > 0) { const by = 5 * Math.sin(T * 2.4 + s.i); move(s.swim, s.x, 726 + by + 50 * (1 - ease(w / 0.5)), 6 * Math.sin(T * 1.7 + s.i)); foam(back.x, s.x, 728 + by * 0.4, 56, 1, s.i + 5, Math.min(1, w * 2)); }
+        if (s.bite) jolt += bite(s);
+        else {
+          if (s.open && !s.sea) s.m = Math.max(20, s.m - SINK * dt);
+          const falling = !s.sea && T > s.hit - 0.6;
+          if (falling) s.d -= (s.v = (s.v || 0) + 900 * dt) * dt * (s.d > 0 ? 0.45 : 1); // pixels below the water, metres above it
+          else if (!s.sea) s.d += (s.m - s.d) * (1 - Math.exp(-dt * (s.open ? 5 : s.lazy)));
+          if (!s.sea && T >= s.hit) { s.sea = true; s.gone = T + 0.9; s.sunk = T; hitWater(s.x, 0.7, 77 + s.i); s.hit = Infinity; }
+          const y = yOf(Math.max(-60, s.d)), wob = T < s.shake ? 7 * Math.sin((s.shake - T) * 9) * Math.min(1, s.shake - T) : 0;
+          if (s.sea) { const q = T - s.sunk; s.air.style.opacity = Math.max(0, 1 - ease((q - 0.15) / 0.45)); if (q < 0.8) move(s.air, s.x + 30 * q, WATER + 14 + 60 * q, 10 + 34 * ease(q / 0.8)); }
+          else { s.air.style.opacity = s.born ? Math.min(1, (T - s.born) / 0.4) : 1; move(s.air, s.x, y, 1.6 * Math.sin(T * 1.1 + s.i * 1.3) + wob); }
+          const w = s.sea ? T - s.gone : -1; s.swim.style.opacity = w > 0 ? Math.min(1, w * 4) : 0;
+          if (w > 0) { const g = swimAt(s); move(s.swim, s.x, g.y + 50 * (1 - ease(w / 0.5))); s.body.style.rotate = `${g.r.toFixed(2)}deg`; foam(back.x, s.x, 728 + (g.y - 726) * 0.4, 56, 1, s.i + 5, Math.min(1, w * 2)); }
+        }
+        const y = s.bite ? s.bite.y : yOf(Math.max(-60, s.d));
         s.lab.style.transform = `translate(${s.x.toFixed(1)}px, ${Math.min(726, s.sea ? 726 : y + 3).toFixed(1)}px)`;
         if (!s.note) { const t = s.sea ? "Swimming" : `${Math.max(0, Math.round(s.d))} m`, c = s.cls || (s.sea || s.d < LINE - 0.5 ? "bad" : ""); if (s.tag.textContent !== t) s.tag.textContent = t; if (s.tagCls !== c) s.tag.className = "ob-tag " + (s.tagCls = c); }
         const k = T - s.thrown; if (k < 2) { const cy = s.from - 90 * k + 330 * k * k, cx = s.x + 34 + 40 * k; if (cy < WATER) { s.box.style.opacity = 1; move(s.box, cx, cy, 60 * k); } else if (s.box.style.opacity !== "0") { s.box.style.opacity = 0; hitWater(cx, 0.34, s.i * 9 + 1); } }
       }
+      stage.style.translate = jolt ? `${jolt.toFixed(1)}px ${(jolt * 0.6).toFixed(1)}px` : "";
       for (const q of pool) { const k = (T - q.t0) / q.dur; if (k <= 0 || k >= 1) { q.el.style.opacity = 0; continue; } q.el.style.opacity = 1; q.el.style.left = q.x - 210 + "px"; q.img.style.transform = `translate(60px, ${724 - (724 - q.top) * 4 * k * (1 - k)}px) rotate(${-7 + 24 * k}deg)`; }
       for (const l of [spray, rings]) for (let k = l.length; k--;) if (T - l[k].t > (l[k].dur || 1.9)) l.splice(k, 1);
       if (spray.length || rings.length || wet) { front.clear(); wet = spray.length + rings.length > 0; rings.forEach((r) => T > r.t && foam(front.x, r.x, 728, r.r + 80 * Math.min(1, (T - r.t) * 1.3), 1.3, r.seed, Math.min(1, r.dur - (T - r.t)))); spray.forEach((q) => splash(front.x, q.x, 728, T - q.t, q.size, q.seed)); }
@@ -171,24 +212,26 @@ export default async function play(root, game) {
       const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea;
       if (ok) {
         good.push(p); s.lazy = 1.3;
-        if (s.sea) { s.sea = false; s.born = T; s.d = 0; s.v = 0; s.m = 120; out.push(p); } else s.m += tens(60 + 70 * (r.left / MS));
+        if (s.sea) { s.sea = false; s.born = T; s.d = 0; s.v = 0; s.m = 120; s.body.classList.remove("bitten"); out.push(p); } else s.m += tens(60 + 70 * (r.left / MS));
         s.best = Math.max(s.best, s.m); note(s); s.cls = "good";
         tell(p, { step: "ok", from: wet0 ? 0 : was, m: s.m, out: wet0 });
       } else {
         bad.push(p); s.shake = T + 2.2; note(s); s.cls = "bad";
         if (s.sea) { note(s, none ? "Too slow" : "Still in!", "bad"); tell(p, { step: "still", none }); }
-        else if (s.m < LINE) { fell.push(p); s.m = 0; s.v = 0; s.hit = T + 1.5; tell(p, { step: "sea", none, from: was, solo }); }
+        else if (s.m < LINE) { fell.push(p); s.m = 0; s.v = 0; tell(p, { step: "sea", none, from: was, solo }); }
         else { s.m = Math.max(20, s.m - DROP); if (s.m <= 60) low.push(s); tell(p, { step: "no", none, from: was, m: s.m, low: s.m < LINE }); }
       }
       p.score = solo ? s.best : s.m;
     }
     // the odd crate drops off the board, and the water sorts out who was wrong
     const drop = hang.children[items.indexOf(set.odd)]; [...hang.children].forEach((c) => c.classList.toggle("dim", c !== drop)); drop.classList.add("go"); { const right = items.indexOf(set.odd) % 2, x = right ? 424 : 172; hitWater(x, 0.62, 21, 0.46); ringAt(x, 60, 12, 0.46); }
-    hud(); sfx(good.length ? "right" : "wrong"); if (fell.length) sfx("fall");
-    fell.slice(0, 3).forEach((p) => leap(st.get(p.id).x - 78, 0.8, 440, 1.3));
-    if (low.length && fell.length < 3) setTimeout(() => { if (life.alive) { const s = low[Math.floor(Math.random() * low.length)]; leap(s.x - 88, 0.05, 525, 1.2); sfx("near"); } }, fell.length ? 2600 : 1700);
+    hud(); sfx(good.length ? "right" : "wrong"); 
+    // the sharks get up to three of them, one after another; any others just drop in alongside
+    let busy = 0; shuffle(fell).forEach((p, i) => { const s = st.get(p.id); if (i < 3) busy = Math.max(busy, biteFor(s, 0.9 * i)); else s.hit = T + 1.5 + 0.4 * (i - 3); }); if (fell.length > 3) sfx("fall");
+    if (low.length && !fell.length) setTimeout(() => { if (life.alive) { const s = low[Math.floor(Math.random() * low.length)]; leap(s.x - 88, 0.05, 525, 1.2); sfx("near"); } }, 1700);
     sign(`It was ${set.odd}`, set.why);
-    await hold(fell.length || out.length ? 4600 : 5000, !fell.length); if (!life.alive) return;
+    await hold(fell.length ? Math.max(4600, busy * 1000) : out.length ? 4600 : 5000, !fell.length); if (!life.alive) return;
+    S.forEach((s) => { if (s.bite) endBite(s); }); // a very slow screen may still be at it
     line.classList.remove("on");
     if (fell.length) { sign(solo ? "You’re in the water!" : fell.length > 3 ? `${fell.length} players are swimming` : `${names(fell.map((p) => p.name))} ${fell.length > 1 ? "are" : "is"} in the water!`, solo ? "The sharks say thanks for dropping in." : "One right answer gets you back in the air."); await hold(3200, true); }
     else if (out.length) { sign(`${out.length > 3 ? `${out.length} players are` : names(out.map((p) => p.name)) + (out.length > 1 ? " are" : solo ? " are" : " is")} back in the air!`, "The sharks are very disappointed."); await hold(2600, true); }
