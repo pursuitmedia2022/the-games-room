@@ -201,25 +201,23 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
 .lobby-start.ghost { border-color: rgba(226,192,127,.5); color: rgba(242,213,142,.8); box-shadow: none; }
 @media (max-width: 1300px) { .fr-lobby .fr-opts { grid-template-columns: repeat(2, auto); } }
 
-/* ---------- opening welcome sign (lib/welcome.js), shown on the closed curtains ---------- */
-.curtain .show .wsign { width: min(880px, 76vw, 106vh); transform: translateY(110vh); will-change: transform; }
-.curtain.showing .wsign { animation: ws-rise 1.3s cubic-bezier(.2,1.15,.35,1) forwards; }
-@keyframes ws-rise { to { transform: none; } }
+/* ---------- the welcome sign, and the app's opening (lib/welcome.js, lib/openfilm.js) ---------- */
 .wsign svg { width: 100%; height: auto; display: block; overflow: visible; }
-/* The letter discs rest fully lit; the flicker-on only dims them while it runs (backwards fill covers the stagger delay),
-   so a stalled or interrupted animation can never leave them half see-through. */
-.wsign .disc { opacity: 1; }
-.curtain.showing .wsign .disc { animation: ws-on .32s steps(1, end) backwards; }
-@keyframes ws-on { 0% { opacity: 0 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
-/* Bulbs chase as two groups (2 animations, not 72), with gradient halos instead of a blur filter on every bulb. */
 .wsign .bulb.g { fill: #ffe08a; } .wsign .bulb.r { fill: #ff4d5e; }
 .wsign .bulbs { opacity: .35; }
-.curtain.showing .wsign .bulbs, .home-sign .bulbs { animation: ws-chase .9s steps(1) infinite; }
-.curtain.showing .wsign .bulbs.r, .home-sign .bulbs.r { animation-delay: -.45s; }
+/* Bulbs chase as two groups (2 animations, not 72), with gradient halos instead of a blur filter on every bulb. */
+.home-sign .bulbs { animation: ws-chase .9s steps(1) infinite; }
+.home-sign .bulbs.r { animation-delay: -.45s; }
 @keyframes ws-chase { 0% { opacity: 1 } 50% { opacity: .3 } }
-/* Neon and GAMES ROOM are lit from the start, so the whole sign comes up together (Kevin); the neon flickers once it lands. */
-.curtain.showing .wsign .neon { animation: ws-flick 2.6s 1.4s both; }
-@keyframes ws-flick { 0% { opacity: 1 } 4% { opacity: 1 } 6% { opacity: .2 } 10% { opacity: 1 } 12% { opacity: .4 } 16%, 100% { opacity: 1 } }
+/* The strip made of games, out of focus: outside the door while the film loads, and round the picture on screens that aren't 16:9. */
+.opendoor { position: fixed; inset: 0; z-index: 184; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: #0d3a27; cursor: pointer; }
+.opendoor::before { content: ""; position: absolute; inset: -30px; background: url(/brand/opening/strip.webp) center / cover; filter: blur(9px) brightness(.62); }
+.opendoor > * { position: relative; }
+.opendoor .wsign { width: min(620px, 74vw, 78vh); }
+.btn.opendoor-in { width: auto; min-width: 0; min-height: 0; padding: .5em 1.5em .62em; border: 4px solid #ffd76a; border-radius: 99px; background: #c41e3a; color: #fff8e6; font: 400 clamp(30px, 5.4vh, 58px)/1.1 "Pacifico", cursive; letter-spacing: 0; text-transform: none; box-shadow: 0 8px 26px rgba(0,0,0,.5); animation: door-in .94s ease-in-out infinite alternate; }
+.btn.opendoor-in:is(:hover, :focus-visible) { background: #e0264a; outline: 4px solid #fff8e6; outline-offset: 4px; }
+@keyframes door-in { to { transform: scale(1.06) rotate(-1.5deg); } }
+.film.opening { background: none; } html.lphone .opendoor { z-index: 899; }
 
 /* Log out button: top right next to sound, on the home page only. */
 .logout-btn { display: none; }

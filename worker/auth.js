@@ -6,6 +6,8 @@
 
 import { apiFeedback, listFeedback } from "./feedback.js";
 import { apiWallet, adminWallet } from "./wallet.js";
+import { accountRoutes } from "./accounts.js";
+import { rudeName } from "./names.js";
 
 const PBKDF2_ITER = 100000;
 const COOKIE = "gr_s";
@@ -40,7 +42,8 @@ async function putUser(env, username, password, role) {
   if (!/^[a-z0-9._-]{2,32}$/.test(u)) throw new Error("Username must be 2-32 letters, numbers, dots, dashes or underscores");
   if (typeof password !== "string" || password.length < 8) throw new Error("Password must be at least 8 characters");
   const prev = await getUser(env, u);
-  const rec = { ...(await hashPassword(password)), role: role || prev?.role || "player", v: (prev?.v || 0) + 1, updated: new Date().toISOString() };
+  // Keep everything else on the record (email, Google link, sign-up details) when a password is set or changed.
+  const rec = { ...(prev || {}), ...(await hashPassword(password)), role: role || prev?.role || "player", v: (prev?.v || 0) + 1, updated: new Date().toISOString() };
   await env.USERS.put("user:" + u, JSON.stringify(rec));
   return { username: u, role: rec.role };
 }
@@ -53,8 +56,8 @@ async function hmacKey(env) {
   KEY = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
   return KEY;
 }
-async function makeCookie(env, req, user, rec) {
-  const days = isTv(req) ? TV_SESSION_DAYS : SESSION_DAYS;
+async function makeCookie(env, req, user, rec, forceDays) {
+  const days = forceDays || (isTv(req) ? TV_SESSION_DAYS : SESSION_DAYS);
   const payload = b64u(enc.encode(JSON.stringify({ u: user, v: rec.v, exp: Date.now() + days * 864e5 })));
   const sig = b64u(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(payload)));
   // Max-Age only (no Expires): a TV with a wrong clock would read a bad Expires as already past.
@@ -82,11 +85,14 @@ async function readSession(req, env, deep) {
 async function apiLogin(req, env) {
   let body = {};
   try { body = await req.json(); } catch { /* empty */ }
-  const u = normUser(body.username), p = String(body.password || "");
+  let u = normUser(body.username);
+  const p = String(body.password || "");
+  // Self sign-up accounts can log in with their email address too (KV "email:<address>" -> username).
+  if (u.includes("@")) u = (await env.USERS.get("email:" + u)) || "";
   const rec = u ? await getUser(env, u) : null;
   // Hash even for unknown users so timing doesn't reveal which names exist.
   const check = await hashPassword(p, rec ? rec.salt : b64u(new Uint8Array(16)), rec ? rec.iter : PBKDF2_ITER);
-  if (!rec || !safeEq(check.hash, rec.hash)) {
+  if (!rec || !rec.hash || !safeEq(check.hash, rec.hash)) { // Google-only accounts have no password
     await new Promise((r) => setTimeout(r, 400));
     return json({ ok: false, error: "That username or password isn’t right." }, 401);
   }
@@ -173,6 +179,7 @@ async function apiProfile(req, env) {
   const icon = String(body.icon ?? saved.icon ?? "");
   const color = String(body.color ?? saved.color ?? "");
   if (!name) return json({ ok: false, error: "Please enter a name." }, 400);
+  if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
   if (icon && !/^[a-z0-9-]{1,32}$/.test(icon)) return json({ ok: false, error: "Unknown character." }, 400);
   if (color && !/^--p[1-8]$/.test(color)) return json({ ok: false, error: "Unknown colour." }, 400);
   const rec = { name, icon, color, updated: Date.now() };
@@ -180,7 +187,10 @@ async function apiProfile(req, env) {
   return json({ ok: true, user: s.u, ...rec, saved: true });
 }
 
-const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html"]);
+const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
+
+// Everything worker/accounts.js needs from here (sign-up, Google sign-in, account settings, TV sign-in with a phone).
+const H = { json, normUser, getUser, putUser, hashPassword, b64u, unb64u, safeEq, hmacKey, makeCookie, readSession, clearCookie, enc, dec, titleCase, TV_SESSION_DAYS, PBKDF2_ITER };
 const needsLogin = (p, req) => {
   if (OPEN_PAGES.has(p)) return false;
   if (p === "/" || p.endsWith(".html")) return true;
@@ -190,7 +200,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (["/api/profile", "/api/wallet", "/api/intro"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
+    if (["/api/profile", "/api/wallet", "/api/intro", "/api/auth/config", "/api/account"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -199,6 +209,8 @@ export async function authGate(req, env) {
   if (p === "/api/login" && req.method === "POST") return apiLogin(req, env);
   if (p === "/api/logout") return json({ ok: true }, 200, { "set-cookie": clearCookie });
   if (p === "/api/admin/users") return adminUsers(req, env, url);
+  const acct = await accountRoutes(req, env, url, H); // sign-up, Google, account settings, TV link (worker/accounts.js)
+  if (acct) return acct;
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);
   if (p === "/api/profile") return apiProfile(req, env);
