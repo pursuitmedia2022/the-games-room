@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:CD;font-weight:900;src:url(/_m/cd.woff2)}body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="1280" height="720"></canvas>
+<script>
+const X=c.getContext("2d"),TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)},mix=(a,b,k)=>a+(b-a)*k;
+const cv=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+let MASK=[],EYE=[],SMOKE=[],L={};const S=2; // letters are baked at twice their size
+// one letter in the logo's gold: its own picture, so it can move by itself
+function bake(ch,z){const P=60,m=cv(10,10).getContext("2d");m.font=`900 ${z*S}px CD`;const w=m.measureText(ch).width/S,k=cv((w+2*P)*S,(z*1.25+2*P)*S),g=k.getContext("2d"),bl=P+z*.92;g.scale(S,S);g.font=`900 ${z}px CD`;g.fontVariantLigatures="none";g.lineJoin="round";
+const G=(st)=>{const q=g.createLinearGradient(0,bl-z*.92,0,bl+z*.26);st.forEach(([o,c])=>q.addColorStop(o,c));return q};
+g.save();g.shadowColor="rgba(12,1,4,.6)";g.shadowBlur=16*S;g.shadowOffsetY=7*S;g.strokeStyle="#1c0308";g.lineWidth=z*.085;g.strokeText(ch,P,bl);g.restore();
+g.strokeStyle=G([[.15,"#fffbe8"],[.85,"#a55f0c"]]);g.lineWidth=z*.03;g.strokeText(ch,P,bl);
+g.fillStyle=G([[.16,"#fff6cf"],[.45,"#ffd05a"],[.56,"#f0a51e"],[.62,"#ffcb4e"],[.82,"#ffe7a0"]]);g.fillText(ch,P,bl);
+const s=cv(k.width,k.height),h=s.getContext("2d");h.scale(S,S);h.font=g.font;h.fillStyle="#fff";h.fillText(ch,P,bl);return{k,s,w,P,bl}}
+function word(str,x,z){const a=[...str].map(ch=>L[ch+z]??=bake(ch,z)),gap=z*.02;let at=x-(a.reduce((n,l)=>n+l.w+gap,-gap))/2;return a.map((l,i)=>{const o={l,x:at,w:l.w,i};at+=l.w+gap;return o})}
+function put(o,y,{dy=0,sx=1,sy=1,r=0,lit=0,base=1}={}){const{l}=o;X.save();X.translate(o.x+l.w/2,y+dy);X.rotate(r);X.scale(sx,sy);const a=[-l.w/2-l.P,-l.bl,l.k.width/S,l.k.height/S];X.drawImage(l.k,...a);if(lit>0){X.globalAlpha=lit;X.globalCompositeOperation="lighter";X.drawImage(l.s,...a)}X.restore()}
+// the mask turned to `yaw` degrees (-20..18), with a gold eye in the dark behind it
+function mask(x,y,h,yaw,{r=.07,eye=1,look=0,glow=1,open=1}={}){const f=cl(yaw+20,0,37.99),i=Math.floor(f),k=f-i,w=h*900/1100;X.save();X.translate(x,y);X.rotate(r);
+if(glow&&eye>.02){const q=X.createRadialGradient(0,-h*.05,0,0,-h*.05,h*.62);q.addColorStop(0,`rgba(255,176,60,${.2*eye*glow})`);q.addColorStop(1,"rgba(255,150,40,0)");X.fillStyle=q;X.fillRect(-h,-h,2*h,2*h)}
+X.save();X.shadowColor="rgba(12,1,4,.6)";X.shadowBlur=16;X.shadowOffsetY=8;X.drawImage(MASK[i],-w/2,-h/2,w,h);X.restore();if(k>.01){X.globalAlpha=k;X.drawImage(MASK[i+1],-w/2,-h/2,w,h);X.globalAlpha=1}
+const e=[0,1].map(n=>mix(EYE[i][n],EYE[i+1][n],k)),ex=(e[0]-.5)*w+look*h*.022,ey=(e[1]-.5)*h,s=h*.0235;if(eye>.02){X.save();X.translate(ex,ey);const q=X.createRadialGradient(0,0,0,0,0,s*4);q.addColorStop(0,`rgba(255,196,80,${.75*eye})`);q.addColorStop(1,"rgba(255,150,30,0)");X.globalCompositeOperation="lighter";X.fillStyle=q;X.fillRect(-s*4,-s*4,s*8,s*8);X.globalCompositeOperation="source-over";X.scale(1,Math.max(.06,open));X.globalAlpha=eye;X.fillStyle="#ffd35c";X.beginPath();X.arc(0,0,s,0,TAU);X.fill();X.fillStyle="#fff6cf";X.beginPath();X.arc(-s*.25,-s*.28,s*.36,0,TAU);X.fill();X.restore()}X.restore()}
+const smoke=(t,a,col)=>{const n=SMOKE.length;if(!n)return;const f=((t/4)%1)*n,i=Math.floor(f);X.save();X.setTransform(1,0,0,1,0,0);X.globalAlpha=a;X.drawImage(SMOKE[i],0,-40,1280,800);X.restore()};
+const blink=(t,...at)=>1-Math.max(...at.map(b=>ss(b-.09,b,t)*(1-ss(b+.03,b+.14,t))));
+const DUR=4;
+const V={
+// 1: the mask turns to look along the words and back at you; the letters light up where it looks
+1:t=>{const k=ss(.5,1.5,t)*(1-ss(2.7,3.5,t)),yaw=mix(9,-17,k),sweep=ss(1.0,2.9,t);
+ for(const[w,y]of[["SOUND",342],["CHECK",550]])for(const o of word(w==="SOUND"?"Sound":"Check",458,198)){const cx=o.x+o.w/2,p=mix(960,-60,sweep),q=Math.exp(-(((cx-p)/95)**2));put(o,y,{lit:q*.55*(sweep>0&&sweep<1?1:0),dy:-9*q,sx:1+.05*q,sy:1+.05*q})}
+ mask(1076+30*k,360+7*sin(t/DUR*TAU),530,yaw,{look:mix(.5,-1,k),open:blink(t,.35,3.75)})},
+// 2: the letters jump like the lights on a sound desk, the mask nods along
+2:t=>{const b=t*2,lv=(i,r)=>{let v=0;for(const[m,p,a]of[[1,.13,.5],[2,.41,.35],[4,.77,.2]])v+=a*Math.max(0,sin(TAU*(m*t/2+p*(i*2.3+r*3.1))));return v};
+ const b1=b%1,env=b1<.15?mix(.41,1,ss(0,.15,b1)):Math.exp(-(b1-.15)*1.05);for(const[w,y,r]of[["Sound",342,0],["Check",550,1]])for(const o of word(w,458,198)){const v=lv(o.i,r)*env;put(o,y,{sy:.9+.24*v,sx:1-.03*v,lit:.32*v})}
+ const n=Math.exp(-b1*3.6)*ss(0,.15,b1);mask(1076,362+13*n,530,-3+7*sin(t/DUR*TAU*1),{r:.07+.06*(Math.floor(b)%2?1:-1)*(1-(1-ss(0,.5,b%1))*1)*(1-ss(.5,1,b%1)),open:blink(t,2.2)})},
+// 3: red stage mist curls up behind everything, the mask drifts out of it
+3:t=>{smoke(t,1);const a=t/DUR*TAU;for(const[w,y,r]of[["Sound",342,0],["Check",550,1]])for(const o of word(w,458,198))put(o,y,{dy:4*sin(a+o.i*.55+r),lit:.1+.1*sin(a+o.i*.8+r)});
+ mask(1076+6*sin(a),356+12*cos(a),530,-3+8*sin(a+.6),{eye:.75+.25*sin(a*2),open:blink(t,3.1)});smoke(t,.16)},
+// 4: the words are thrown out of the mask: they open like a megaphone, and every beat sends a wave down them
+4:t=>{const wave=(x)=>{let v=0;for(let n=-1;n<5;n++){const p=930-(t-n*1)*1050;v+=Math.exp(-(((x-p)/80)**2))}return v};
+ const flat=V.flat??=(()=>{const mk=(w)=>{const k=cv(1880,560),h=k.getContext("2d");h.scale(2,2);h.translate(0,40);for(const o of word(w,470,198))h.drawImage(o.l.k,o.x-o.l.P,190-o.l.bl,o.l.k.width/S,o.l.k.height/S);return k};const mw=(w)=>{const k=cv(1880,560),h=k.getContext("2d");h.scale(2,2);h.translate(0,40);for(const o of word(w,470,198))h.drawImage(o.l.s,o.x-o.l.P,190-o.l.bl,o.l.k.width/S,o.l.k.height/S);return k};return[mk("Sound"),mk("Check"),mw("Sound"),mw("Check")]})();
+ // drawn a column at a time on a picture twice the size, so the edges stay clean
+ const O=V.o??=cv(1880,1440),g=O.getContext("2d");g.clearRect(0,0,1880,1440);
+ for(const r of[0,1])for(let i=0;i<1880;i++){const x=i/2,u=x/940,v=wave(x),s=(.56+.78*u**1.15)*(1+.13*v),top=r?380-78*s:358-230*s;g.drawImage(flat[r],i,0,1,560,i,top*2,1,560*s);if(v>.02){g.globalCompositeOperation="lighter";g.globalAlpha=Math.min(.5,v*.42);g.drawImage(flat[r+2],i,0,1,560,i,top*2,1,560*s);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
+ X.drawImage(O,-22,0,940,720);
+ const b=t%1,n=Math.exp(-b*4)*ss(0,.06,b);mask(1120-12*n,360,560*(1+.035*n),-9+3*sin(t/DUR*TAU)-5*n,{eye:.8+.2*n,open:blink(t,2.6)})}
+};
+function bg(){const q=X.createRadialGradient(640,330,60,640,360,820);q.addColorStop(0,"#1f6b4a");q.addColorStop(1,"#0b2f21");X.fillStyle=q;X.fillRect(0,0,1280,720)}
+window.shape=()=>{X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,1280,720);const k=SMOKE;SMOKE=[];X.translate(640,360);X.scale(.86,.86);X.translate(-640,-360);V[3](0);SMOKE=k;return c.toDataURL()};window.frame=(n,t,sm=.86)=>{X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;bg();X.translate(640,360);X.scale(sm,sm);X.translate(-640,-360);V[n](t)};
+(async()=>{EYE=await(await fetch("/_m/eye.json")).json();MASK=await Promise.all(EYE.map((_,i)=>load(`/_m/m/${String(i).padStart(2,"0")}.png`)));if(location.search.includes("s"))SMOKE=await Promise.all([...Array(96)].map((_,i)=>load(`/_m/sm/${i}.png`)));await document.fonts.load("900 200px CD");document.title="ok"})();
+</script>
