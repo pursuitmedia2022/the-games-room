@@ -37,6 +37,8 @@ function fit(node, max, min) {
 }
 const mast = (...strap) => [h("div", { class: "dg-mast" }, "The Daily Disgrace"), h("div", { class: "dg-strap" }, strap.map((s) => h("span", {}, s)))];
 
+const TICKER = ["Duck refuses to comment", "Mayor stuck in own hat", "Weather: damp, with blame", "Sip taken, witnesses confirm", "Vicar wins raffle again, police called", "Lost: one shoe, one dignity", "Man bites pie", "Goat elected treasurer", "Local genius locks keys in car", "Psychic convention cancelled, nobody saw it coming", "Sofa found under laundry", "Fish denies everything"];
+
 /** The press hall: the page in the middle, the editor on the left, everyone on the conveyor belt. */
 function hall(ui, players) {
   const el = (cls, ...kids) => h("div", { class: cls }, ...kids);
@@ -51,7 +53,8 @@ function hall(ui, players) {
   }));
   const editor = el("dg-editor", h("img", { src: "/brand/disgrace/scoop.webp", alt: "" }));
   const stage = el("dg-stage", h("i", { class: "dg-hall" }), h("i", { class: "dg-run" }), editor, quote, side, page, belt);
-  const low = el("dg-low", el("dg-band"), el("dg-rail", round, say, acts));
+  const ticker = h("div", { class: "dg-ticker", "aria-hidden": "true" }), filler = shuffle(TICKER);
+  const low = el("dg-low", el("dg-band"), el("dg-rail", round, say, acts), ticker);
   ui.body.replaceChildren(h("div", { class: "dg", id: "dg" }, stage, low));
   const size = () => {
     const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / 1600, innerHeight / 900), x = x0 + w / 2 - 800 * k;
@@ -64,6 +67,15 @@ function hall(ui, players) {
     stage, page, side, acts, spots,
     speak(list) { const pool = list.filter((x) => x !== last); last = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))]; quote.textContent = `“${last}”`; editor.classList.remove("talk"); void editor.offsetWidth; editor.classList.add("talk"); },
     say(big, small = "") { say.replaceChildren(h("b", { class: big.length > 34 ? "long" : "" }, big), small ? h("span", {}, small) : ""); },
+    /** The small stories along the bottom, led by the night's own headlines. Four copies, so the join is never on screen. */
+    news(lines = []) {
+      const all = [...lines, ...filler].slice(0, Math.max(filler.length, lines.length));
+      ticker.getAnimations().forEach((a) => a.cancel());
+      ticker.replaceChildren(...[0, 1, 2, 3].flatMap(() => all.map((t) => h("span", {}, t))));
+      ticker.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+      const run = ticker.scrollWidth / 4;
+      ticker.animate([{ transform: "none" }, { transform: `translateX(${-run}px)` }], { duration: run * 16, iterations: Infinity });
+    },
     round(t) { round.replaceChildren(h("span", {}, "Edition"), h("b", {}, t)); },
     scores() { for (const p of players) spots.get(p.id).score.textContent = p.score; },
     stop() { window.removeEventListener("resize", size); },
@@ -91,6 +103,7 @@ export default async function play(root, game) {
     /* the vote */
     T.stage.classList.remove("out", "rolling"); T.side.replaceChildren(); T.acts.replaceChildren();
     for (const { b } of T.spots.values()) { b.className = "dg-p"; b.querySelectorAll(".dg-up, .dg-in").forEach((x) => x.remove()); }
+    T.news(printedPages.map((x) => x.story.head).reverse());
     T.round(`${i + 1} of ${deck.length}`);
     const ask = h("div", { class: "dg-ask" }, what + "?"), foot = h("div", { class: "dg-foot" });
     T.page.className = "dg-page asking";
