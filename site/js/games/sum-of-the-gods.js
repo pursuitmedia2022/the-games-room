@@ -54,7 +54,7 @@ export default async function play(root, game) {
   /* ---------- Mount Olympus ---------- */
   const bar = timerBar(), row = h("div", { class: "sg-row" }), low = h("div", { class: "sg-low", "aria-live": "polite" }), board = h("div", { class: "sg-in" }), spot = new Map();
   const slab = h("div", { class: "sg-board" }, godEl("zeus", "sg-zeus"), h("div", { class: "sg-slab" }, board)), mid = h("div", { class: "sg-mid" });
-  const stage = h("div", { class: `sg-stage ${remote ? "many" : "alone"}`, id: "sg", "data-n": N }, h("div", { class: "sg-sky" }), mid, row, slab, low);
+  const stage = h("div", { class: `sg-stage ${remote ? "many" : "alone"}`, id: "sg", "data-n": N }, h("div", { class: "sg-sky" }, h("div", { class: "sg-air" }, ["fall a", "fall b", "wisps", "mist m1", "mist m2", "mist m3", "bank b1", "bank b2"].map((c) => h("div", { class: `sg-${c}` }, h("b", {}, h("i")))))), h("div", { class: "sg-dusk" }), mid, row, slab, low);
   players.forEach((p) => {
     const god = godEl(p.god), n = h("b", { class: "sg-n" }), tag = h("span", { class: "sg-tag" }), col = h("div", { class: "sg-col" }, god, h("i", { class: "cap" }), h("i", { class: "shaft" }), h("i", { class: "foot" })), name = h("span", {}, p.name);
     const el = h("div", { class: "sg-p", "data-pid": String(p.id), style: { "--c": `var(${p.color})` } }, col, h("div", { class: "sg-seat" }, n), h("div", { class: "sg-name" }, name), tag);
@@ -252,6 +252,7 @@ export default async function play(root, game) {
   news(solo ? `${points(top)}!` : best.length > 3 ? "It’s a tie!" : `${names(best.map((p) => p.name))} ${best.length > 1 ? "rule" : "rules"} Olympus!`, line(solo ? (top >= 2400 ? "Zeus is worried about his job." : top >= 1000 ? "Zeus has gone back to sleep. That’s a compliment." : "Zeus has seen taller garden walls.") : `${points(top)}. Zeus is already bored again.`));
   players.forEach((p) => tell(p, { step: "end", won: best.includes(p), big: best.includes(p) ? "You rule Olympus!" : `${names(best.slice(0, 2).map((b) => b.name))} won!`, text: `You finished ${nth(placeOf(p))} with ${points(p.score)}.` }));
   await hold(5500, true); if (!life.alive) return;
+  stage.classList.add("still"); // nothing behind the film moves
   if (!solo || top >= 1000) { await playFilm(powerFilm(best, players), players); if (!life.alive) return; } // the winner takes Zeus's thunderbolt
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, { lines: [solo ? `You scored ${points(top)}.` : `${names(best.map((p) => p.name))} finished on top with ${points(top)}.`], onAgain: () => play(root, game) });
