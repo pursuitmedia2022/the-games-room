@@ -75,7 +75,7 @@ await phoneCtx.route(/cast_sender\.js/, (rt) => rt.fulfill({ contentType: "text/
     setTimeout(function(){ window.__onGCastApiAvailable(true); }, 0);
   })();` }));
 await phone.addInitScript((c) => { window.__castRoom = c; localStorage.setItem("gamesroom:name", "Casty"); }, code);
-await phone.goto(base + "/?castapp=TEST1234&nowelcome");
+await phone.goto(base + "/?castapp=TEST1234&nobrief&nowelcome");
 await phone.waitForSelector(".cast-btn:not([hidden])", { state: "attached", timeout: 15000 });
 if ((await phone.evaluate(() => window.__castOpts.receiverApplicationId)) !== "TEST1234") fail("receiver app id not set");
 await phone.evaluate(() => document.querySelector(".cast-btn").click());
@@ -86,7 +86,7 @@ console.log("sender ok: Cast button, phone joined room", code, "as Casty");
 // 4. iPhone: no Cast button at all.
 const ipCtx = await browser.newContext({ ...devices["iPhone 13"] });
 const ip = await login(ipCtx);
-await ip.goto(base + "/?castapp=TEST1234&nowelcome");
+await ip.goto(base + "/?castapp=TEST1234&nobrief&nowelcome");
 await ip.waitForTimeout(1500);
 if (await ip.evaluate(() => !!document.querySelector('script[src*="cast_sender"]'))) fail("iPhone should not load the Cast SDK");
 console.log("iphone ok: no Cast button");

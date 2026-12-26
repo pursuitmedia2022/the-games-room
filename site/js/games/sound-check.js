@@ -21,6 +21,7 @@ import { themeSong, musicStart } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { OPERA_FILM } from "../lib/opfilm.js";
 import { swingFilm } from "../lib/opwin.js";
+import { brief } from "../lib/brief.js";
 
 const MS = 20_000, SOLO_MS = 25_000, CLUE_MS = 8_000, HAUNT_MS = 12_000, CANDLES = 3, PER_ACT = 5, LAST_ONE = 200;
 const ACTS = [["One", "Music Trivia"], ["Two", "Name the Decade"], ["Three", "Who’s That?"]];
@@ -50,6 +51,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   musicStart("soundcheck"); // the end page's song takes over from it
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
 

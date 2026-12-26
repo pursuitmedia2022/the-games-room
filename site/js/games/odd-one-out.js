@@ -17,6 +17,7 @@ import { TOUR_FILM } from "../lib/obfilm.js";
 import { congaFilm } from "../lib/obwin.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 import { BITES, BITE_END, bitesReady } from "../lib/obbites.js";
+import { brief } from "../lib/brief.js";
 
 const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -50,6 +51,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   musicStart("oddoneout"); // the end page's song takes over from it
+  await brief(game); if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], n = players.length, first = solo ? START + 100 : START; // alone, a wrong answer or two early on shouldn’t end it
   const deck = deal("odd", SETS, ROUNDS);

@@ -11,7 +11,7 @@ await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode
 // the long tunes playing now, without the lounge loop (34.3 s), which is there but silent
 const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
-await p.goto(`${base}/?nowelcome#/doodle-duel`); await p.locator(".dd-mopt").filter({ hasText: "The House draws" }).click();
+await p.goto(`${base}/?nobrief&nowelcome#/doodle-duel`); await p.locator(".dd-mopt").filter({ hasText: "The House draws" }).click();
 await p.waitForTimeout(1500); await is(/^$/, "the first start screen should leave the song to the film"); await p.getByRole("button", { name: "Start" }).click();
 await is(/^11\.9$/, "the film should have the theme song and nothing else"); await p.locator(".film-skip").click(); await p.locator("#cv").waitFor({ timeout: 20_000 }); await is(/^33\.6 loop$/, "the game should have the cave tune after the film");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music"); await p.evaluate(() => { location.hash = "#/doodle-duel"; }); await p.locator(".dd-mopt").filter({ hasText: "The House draws" }).click();

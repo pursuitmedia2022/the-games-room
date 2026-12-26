@@ -190,6 +190,19 @@ async function apiProfile(req, env) {
   return json({ ok: true, user: s.u, ...rec, saved: true });
 }
 
+/** Who is at this screen, as other homes will see them: { name, icon, color }. The name comes from the saved profile and never from the page. Null without a login. */
+export async function whoPlays(req, env) {
+  const q = new URL(req.url).searchParams;
+  if (!env.USERS || env.LOGIN === "off") { // the game tests: no logins, so the page says who it is
+    const name = String(q.get("name") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16);
+    return { name: name && !rudeName(name) ? name : "Player", icon: q.get("icon") || "", color: q.get("color") || "" };
+  }
+  const s = await readSession(req, env, true);
+  if (!s) return null;
+  const saved = JSON.parse((await env.USERS.get("profile:" + s.u)) || "null") || {}, name = saved.name || titleCase(s.u).slice(0, 16);
+  return { name: rudeName(name) ? "Player" : name, icon: saved.icon || q.get("icon") || "", color: saved.color || q.get("color") || "" };
+}
+
 const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/cashier", "/cashier.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
 
 // Everything worker/accounts.js needs from here (sign-up, Google sign-in, account settings, TV sign-in with a phone).

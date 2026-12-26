@@ -14,7 +14,7 @@ async function run(id, { film, song, tune, first, players }) {
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 9).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } bad.push(`${id}, ${when}: heard "${got}", not "${want}"`); };
   const start = async () => { await p.locator(".lobby-start").click(); /* a film can start with the lobby still behind it */ if (players) await p.locator(".tg-actions button", { hasText: new RegExp(`^${players}$`) }).click({ timeout: 15000 }); };
-  await p.goto(`${base}/?nowelcome#/${id}`); await p.locator(".lobby-start").waitFor(); await is(first, "first start screen");
+  await p.goto(`${base}/?nobrief&nowelcome#/${id}`); await p.locator(".lobby-start").waitFor(); await is(first, "first start screen");
   await start(); await is(film, "film"); await p.locator(".film-skip").click({ timeout: 2000 }).catch(() => {}); /* unless it is over already */ await is(tune, "game after the film");
   await p.evaluate(() => { location.hash = "#/"; }); await is("", "left");
   await p.evaluate((x) => { location.hash = "#/" + x; }, id); await p.locator(".lobby-start").waitFor(); await is(song, "second start screen");

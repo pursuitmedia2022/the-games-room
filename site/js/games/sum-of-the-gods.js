@@ -17,6 +17,7 @@ import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
 import { chisel, chiselReady, roman } from "../lib/chisel.js";
 import { sumPad, keyPad, blockEl } from "../lib/sumpad.js";
 import { challenges } from "./gods-challenges.js";
+import { brief } from "../lib/brief.js";
 
 const FIRST = 50; // extra for the first right answer
 const SUM_MS = 60_000, SUM_SOLO_MS = 90_000, PICK_MS = 15_000, ANSWER_MS = 30_000;
@@ -42,6 +43,7 @@ export default async function play(root, game) {
     await playFilm(BORED_FILM, gamePlayers()); if (!life.alive) return;
   } else { musicStop(); warm(BORED_FILM); }
   musicStart("lazyolympus");
+  await brief(game); if (!life.alive) return;
   await loading;
   if (!life.alive) return;
 

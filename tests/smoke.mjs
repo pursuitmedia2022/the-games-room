@@ -22,12 +22,12 @@ await page.addInitScript(() => {
   window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / 6, ...a);
 });
 
-await page.goto(base + "/");
+await page.goto(base + "/?nobrief");
 await page.waitForSelector(".pcard");
 if (shots) await page.screenshot({ path: `${shots}/hub.png`, fullPage: true });
 
 for (const id of GAMES) {
-  await page.goto(`${base}/#/${id}`);
+  await page.goto(`${base}/?nobrief#/${id}`);
   await page.getByRole("button", { name: "Start" }).click();
   const deadline = Date.now() + 90_000;
   let shot = false;
@@ -57,7 +57,7 @@ for (const id of GAMES) {
 // Mobile layout check: no horizontal scroll at phone width.
 await page.setViewportSize({ width: 375, height: 760 });
 for (const id of ["", "odd-one-out", "timeline"]) {
-  await page.goto(`${base}/#/${id}`);
+  await page.goto(`${base}/?nobrief#/${id}`);
   if (id) await page.getByRole("button", { name: "Start" }).click();
   await page.waitForTimeout(400);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

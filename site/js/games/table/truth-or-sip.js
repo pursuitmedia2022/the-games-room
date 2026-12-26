@@ -15,6 +15,7 @@ import { musicStart, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { SONG_FILM, haloFilm } from "../../lib/tosfilm.js";
 import { TRUTHS } from "../../data/drinking.js";
+import { brief } from "../../lib/brief.js";
 
 const PICK_MS = 45_000, VOTE_MS = 60_000; // the vote waits for the story, so it gets longer
 const LINES = {
@@ -54,6 +55,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Father Pint is about to sing!"); await playFilm(SONG_FILM, players); if (!life.alive) return; }
   musicStart("backpew");
+  await brief(game, players); if (!life.alive) return;
   const party = isParty(players), n = players.length, rounds = n < 4 ? 5 : n < 6 ? 4 : 3, turns = n * rounds;
   const deck = dealLevel(TRUTHS, "tos", opts.level(), turns), T = chapel(ui, players);
   phoneWait("Take a pew. Father Pint is on his way.");

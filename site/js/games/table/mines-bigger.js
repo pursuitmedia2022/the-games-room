@@ -14,6 +14,7 @@ import { DROP_FILM, moonFilm } from "../../lib/dropfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { DICE } from "../../lib/droprules.js";
 import { dropStage, palaceReady } from "../../lib/dropstage.js";
+import { brief } from "../../lib/brief.js";
 
 // the computer's builders, and how many units each usually misses by (dead centre is 9)
 const HOUSE = { chocs: ["Rita", 17], vader: ["Phil", 16], specs: ["Wizzo", 22], slipper: ["Bea", 13], hammer: ["Bubbles", 27], gauntlet: ["Nana", 14], fin: ["Chum", 15], hover: ["Olaf", 20], shield: ["Dave", 24] };
@@ -40,6 +41,7 @@ export default async function play(root, game) {
     await playFilm(DROP_FILM, people); if (!life.alive) return;
   }
   musicStart("wrathofthegods"); warm(moonFilm({}));
+  await brief(game); if (!life.alive) return;
   if (seats.length < 2) {
     const cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => id !== seats[0].p.icon)).slice(0, 7);
     cast.forEach((icon, k) => { const [name, skill] = HOUSE[icon]; seats.push({ p: { id: "cpu" + k, name, icon, color: cols[k], cpu: true, score: 0 }, id: "cpu" + k, name, kind: "cpu", skill }); });

@@ -30,7 +30,7 @@ const tvCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } 
 await fast(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
-await tv.goto(base + "/");
+await tv.goto(base + "/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});
@@ -76,7 +76,7 @@ async function phoneTurn(ph) {
 }
 
 for (const id of GAMES) {
-  await tv.goto(`${base}/#/${id}`);
+  await tv.goto(`${base}/?nobrief#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const deadline = Date.now() + 120_000;
   let shotPhone = false;
@@ -106,7 +106,7 @@ for (const id of GAMES) {
 
 // Final Reel: the phones are the players. Each rolls, picks a way and answers on their own phone.
 if (!ONLY || ONLY.includes("final-reel")) {
-  await tv.goto(`${base}/#/final-reel`);
+  await tv.goto(`${base}/?nobrief#/final-reel`);
   await tv.waitForSelector(".fr-setup");
   const rows = await tv.locator(".fr-lwho .fr-pchip").count();
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);

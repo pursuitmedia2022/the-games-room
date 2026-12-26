@@ -17,6 +17,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
 import { themeSong, musicStart, loadSong } from "../lib/music.js";
 import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
+import { brief } from "../lib/brief.js";
 
 const PRIZES = [20_000, 30_000, 50_000, 60_000, 80_000, 100_000, 120_000, 150_000, 180_000, 210_000]; // adds up to a million
 const MS = 20_000, SOLO_MS = 30_000, CHOOSE_MS = 12_000;
@@ -46,6 +47,7 @@ export default async function play(root, game) {
     await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
   } else warm(GOLDIE_FILM);
   musicStart("lastmillion");
+  await brief(game); if (!life.alive) return;
   loadSong("goldieslunch"); // somebody is bound to need it
   await loading;
   if (!life.alive) return;

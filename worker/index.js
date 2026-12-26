@@ -2,13 +2,16 @@
 //  - Serves the static site from ./site (ASSETS).
 //  - /api/scores/:game      GET top scores, POST { name, score, players } to add one.   (Leaderboard Durable Object, one per game)
 //  - /api/rooms             POST creates a room and returns its 4-letter code.
+//  - /api/online/:game/ws   WebSocket. Press Play: a table with people in other homes (worker/online.js)
 //  - /api/rooms/:code/ws    WebSocket. ?role=host for the TV, ?role=player&name=..&pid=.. for phones. (Room Durable Object)
 import { DurableObject } from "cloudflare:workers";
-import { authGate } from "./auth.js";
+import { authGate, whoPlays } from "./auth.js";
+import { ONLINE_GAMES } from "./online.js";
 import { rudeName } from "./names.js";
 import { TV_PICS } from "./tvpics.js"; // pictures with a smaller copy for TVs (tools/tv/shrink.py)
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
+export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step
 
 const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods", "full-house", "take-your-pick",
@@ -90,6 +93,16 @@ export default {
         return stub.fetch(req);
       }
       return json(await stub.info());
+    }
+
+    m = p.match(/^\/api\/online\/([a-z-]+)\/ws$/);
+    if (m && ONLINE_GAMES.has(m[1])) {
+      if (req.headers.get("Upgrade") !== "websocket") return json({ ok: false, error: "Expected a WebSocket" }, 426);
+      const who = await whoPlays(req, env);
+      if (!who) return json({ ok: false, error: "Please log in again." }, 401);
+      const headers = new Headers(req.headers);
+      headers.set("x-player", encodeURIComponent(JSON.stringify(who)));
+      return env.ONLINE.get(env.ONLINE.idFromName(m[1])).fetch(new Request(req, { headers }));
     }
 
     if (p.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);

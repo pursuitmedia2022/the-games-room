@@ -26,6 +26,7 @@ import { curtainsOpen } from "../../lib/curtain.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { danceFilm } from "../../lib/ijwinfilm.js";
 import { DINNER_FILM } from "../../lib/ijfilm.js";
+import { brief } from "../../lib/brief.js";
 
 // TV buttons are the gold-bar buttons (lib/marquee.js look, class "mq")
 const choose = (pl, cont, o = {}) => chooseT(pl, cont, { ...o, buttons: o.buttons && o.buttons.map((b) => ({ ...b, style: ((b.style || "") + " mq").trim() })) });
@@ -67,6 +68,7 @@ export default async function play(root, game) {
   } else await curtainsOpen();
   if (!life.alive) return;
   const music = musicStart("insidejob");
+  await brief(game); if (!life.alive) return;
 
   /* ---------- who's coming to dinner? ---------- */
   let players = humans.slice(0, 8);

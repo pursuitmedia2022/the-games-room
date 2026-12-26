@@ -13,7 +13,7 @@ const setup = (ctx) => ctx.addInitScript((speed) => {
 const watch = (page, who) => { page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const snapped = {}, snap = async (page, name) => { if (!shots || snapped[name]) return; snapped[name] = 1; await page.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 80 }).catch(() => {}); };
 const ctx = await browser.newContext(DEVICE ? { ...devices[DEVICE] } : { viewport: { width: 1600, height: 900 } }); await setup(ctx);
-const tv = await ctx.newPage(), phones = []; watch(tv, "TV"); await tv.goto(base + "/?nowelcome");
+const tv = await ctx.newPage(), phones = []; watch(tv, "TV"); await tv.goto(base + "/?nobrief&nowelcome");
 if (N) {
   await tv.locator(".room-btn.live").waitFor({ timeout: 15_000 }).catch(() => {}); await tv.locator(".room-btn").evaluate((b) => b.click());
   const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim();
@@ -23,7 +23,7 @@ if (N) {
   }
   await tv.keyboard.press("Escape");
 }
-await tv.goto(base + "/?nowelcome#/outrank"); await tv.getByRole("button", { name: "Start" }).click(); await tv.locator(".film-skip").waitFor({ timeout: 20_000 }); await tv.waitForTimeout(600); await tv.locator(".film-skip").evaluate((b) => b.click()).catch(() => {});
+await tv.goto(base + "/?nobrief&nowelcome#/outrank"); await tv.getByRole("button", { name: "Start" }).click(); await tv.locator(".film-skip").waitFor({ timeout: 20_000 }); await tv.waitForTimeout(600); await tv.locator(".film-skip").evaluate((b) => b.click()).catch(() => {});
 // one go on the board that a phone holds (or that a phone's own screen puts over the room)
 async function pad(p, root, k) {
   const box = p.locator(root); if (!(await box.count())) return;

@@ -25,6 +25,7 @@ import { table, loadStage } from "../lib/spstage.js";
 import { SPLASH_FILM } from "../lib/spfilm.js";
 import { playFilm, warm } from "../lib/film.js";
 import { townFilm } from "../lib/spwinfilm.js";
+import { brief } from "../lib/brief.js";
 
 Object.assign(LINES, SPLINES);
 void SP_NAMES; // importing spcast adds the characters to the cast
@@ -70,6 +71,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   const music = musicStart("spectrum");
+  await brief(game); if (!life.alive) return;
   const players = gamePlayers();
   ui.body.classList.add("sp-body");
   const phones = players.filter((p) => p.remote);

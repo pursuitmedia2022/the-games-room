@@ -20,6 +20,7 @@ import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { SPELL_FILM } from "../../lib/wsfilm.js";
 import { nameFilm } from "../../lib/wswinfilm.js";
+import { brief } from "../../lib/brief.js";
 
 let DICT = null;
 let filmShown = false; // the intro film plays before the first new game each time the app is opened
@@ -102,6 +103,7 @@ export default async function play(root, game) {
     await playFilm(SPELL_FILM, humans); if (!life.alive) return;
   }
   musicStart("letterlounge");
+  if (!saved) { await brief(game); if (!life.alive) return; }
   const dict = await dictP;
   const players = humans.slice(0, 4);
   if (players.length < 2) players.push(cpuPlayer(0, "Computer"));

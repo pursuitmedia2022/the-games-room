@@ -20,6 +20,7 @@ import { playFilm, warm } from "../../lib/film.js";
 import { GOOD_FILM, walkFilm } from "../../lib/dhfilm.js";
 import { evaluate, handName, odds, pots, brain } from "../../lib/holdem.js";
 import { play as sound } from "../../lib/fx.js";
+import { brief } from "../../lib/brief.js";
 
 const W = 1600, H = 900;
 export const TURN_MS = 20_000; // Kevin: "only get a limited amount of time to bet... keeps it swift"
@@ -97,6 +98,7 @@ export default async function play(root, game) {
   const people = gamePlayers();
   if (film) { filmShown = true; if (isParty(people)) phoneWait("Eyes on the TV..."); await playFilm(GOOD_FILM, people); if (!life.alive) return; }
   musicStart("membersonly");
+  await brief(game); if (!life.alive) return;
   const party = isParty(people);
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
