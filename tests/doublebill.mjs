@@ -34,12 +34,12 @@ async function rules() {
     return { out: [...new Set(out)], rounds: (turns / games).toFixed(1), long };
   }); r.out.forEach((b) => errors.push(`rules: ${b}`)); console.log(`rules checked. Four players take about ${r.rounds} rounds, ${r.long} at the most`); await ctx.close();
 }
-const state = (p) => p.evaluate(() => ({ scene: document.querySelector(".jc-title")?.textContent || "", over: !!document.querySelector(".cs-page, .cashier, .es, .result"), opening: !!document.querySelector(".jb.opening"), roll: !!document.querySelector(".jb-roll"), aim: !!document.querySelector(".jb-seat.aim"), say: [...document.querySelectorAll(".jb-say")].map((x) => x.textContent), news: document.querySelector(".jb-news.on")?.textContent || "", homing: !!document.querySelector(".jb.homing"), veil: !!document.querySelector(".jb-veil.on"),
+const state = (p) => p.evaluate(() => ({ scene: document.querySelector(".jc-title")?.textContent || "", over: !!document.querySelector(".cs-page, .cashier, .es, .result"), film: document.querySelector(".film:not(.getting)")?.getAttribute("aria-label") || "", roll: !!document.querySelector(".jb-roll"), aim: !!document.querySelector(".jb-seat.aim"), say: [...document.querySelectorAll(".jb-say")].map((x) => x.textContent), news: document.querySelector(".jb-news.on")?.textContent || "", homing: !!document.querySelector(".jb.homing"), veil: !!document.querySelector(".jb-veil.on"),
   n: [...document.querySelectorAll(".jb-seat b")].map((b) => +b.textContent), rolled: document.querySelector(".jb-sum")?.textContent || "" }));
 async function tvPlay(p, tag, end) {
   let s, rolls = 0, last = 0; const seen = new Set();
   while (Date.now() < end) {
-    s = await state(p); if (s.over) break; if (s.opening) { await shot(p, `${tag}-opening`); await p.keyboard.press("Enter"); }
+    s = await state(p); if (s.over) break; if (s.film) { seen.add(s.film); await p.waitForTimeout(500); await shot(p, `${tag}-${s.film.toLowerCase().replace(/[^a-z]+/g, "-")}`); await p.keyboard.press("Enter"); await p.waitForTimeout(150); continue; }
     check(s.n.every((n) => n >= 0 && n <= 48), `${tag}: somebody is off the board: ${s.n}`);
     for (const t of s.say) if (!seen.has(t)) { seen.add(t); await shot(p, `${tag}-${t.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
     if (s.scene) { seen.add("scene " + s.scene); await shot(p, `${tag}-scene-${s.scene.toLowerCase().replace(/[^a-z]+/g, "-")}`); }

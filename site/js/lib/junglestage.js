@@ -131,16 +131,6 @@ export function jungleStage(ui, seats, on) {
     /** The ground moves: something leaves and something else arrives. */
     async shift(out, into) { jungleSfx("rumble"); L.rumble(1500); const [x, y, w, hh] = (LADDERS[into] || SNAKES[into]).box; await L.shift(out, into); bits(x + w / 2, y + hh - 20, "dust", 12, 70); },
 
-    /** The opening: from the temple down to the tent. Ends early on a tap or OK. */
-    async opening(lines) {
-      const doorX = DOORS.gate[0] + DOORS.gate[2] / 2, doorY = DOORS.gate[1] + DOORS.gate[3] / 2; let skip; const cut = new Promise((r) => (skip = r)), key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); skip(1); } };
-      stage.classList.add("opening"); window.addEventListener("keydown", key, true); stage.addEventListener("click", skip); men.forEach((m, i) => put(m, TENT[0] - 10, TENT[1], .1));
-      const both = (p) => Promise.race([p, cut]); let over = false; cut.then(() => { over = true; });
-      L.look(doorX, doorY + 10, 2.5); follow(); api.news(lines[0]); await both(sleep(2100));
-      if (!over) { api.news(lines[1]); await both(L.look(800, 330, 1.35, 2600)); } if (!over) await both(L.look(430, 560, 1.75, 2300)); api.news(lines[2]);
-      const out = men.map((m, i) => { const [x, y, s] = place(i); return sleep(over ? 0 : i * 130).then(() => { jungleSfx("hop"); return arc(m, [x, y, s], over ? 10 : 420, 60); }); }); await both(Promise.all(out).then(() => sleep(900)));
-      window.removeEventListener("keydown", key, true); stage.removeEventListener("click", skip); stage.classList.remove("opening"); api.news(""); await L.look(800, 456, 1, over ? 500 : 1300); men.forEach((m, i) => put(m, ...place(i)));
-    },
     /** The winner opens the temple and walks into the light. */
     async home(i) {
       const m = men[i], [gx, gy, gw, gh] = DOORS.gate, cx = gx + gw / 2, foot = gy + gh; stage.classList.add("homing"); men.forEach((q, k) => k !== i && q.el.classList.add("away"));
