@@ -55,7 +55,7 @@ export default async function play(root, game) {
     filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has dropped the punch.");
     await playFilm(PUNCH_FILM, players); if (!life.alive) return;
   }
-  discoFilm([]).load(); // for the end
+  warm(discoFilm([])); // for the end
   musicStart("rubberduck");
   players.forEach((p) => { p.score = 0; });
   const party = isParty(players);

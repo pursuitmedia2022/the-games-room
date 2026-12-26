@@ -1210,7 +1210,7 @@ export default async function play(root, game) {
     S.turn++;
     if (S.turn % players.length === 0) {
       S.lap++;
-      if (S.lap >= S.laps) statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out))).load(); // its pictures, ready for the end
+      if (S.lap >= S.laps) warm(statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out)))); // its pictures, ready for the end
       // every 4 laps the banker has a word with the poorest (or richest) player
       if (S.lap > 1 && S.lap % 4 === 1 && S.lap <= S.laps && alive().length > 1) {
         const rk = alive().sort((a, b) => worth(a) - worth(b)), low = Math.floor(S.lap / 4) % 2 === 1, q = low ? rk[0] : rk[rk.length - 1];

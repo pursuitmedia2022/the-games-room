@@ -61,7 +61,7 @@ export default async function play(root, game) {
     filmShown = true; if (party) phoneWait("Eyes on the TV. The Pharaoh has something to ask you.");
     await playFilm(CITY_FILM, people); if (!life.alive) return;
   }
-  musicStart("wrathofthegods"); chosenFilm({}).load();
+  musicStart("wrathofthegods"); warm(chosenFilm({}));
   if (seats.length < 2) {
     const used = new Set(seats.map((s) => s.p.icon)), cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => !used.has(id))).slice(0, 3);
     cast.forEach((id, k) => { const p = { id: "cpu" + k, name: HOUSE[id], icon: id, color: cols[(k * 2 + 1) % cols.length], cpu: true, score: 0 }; seats.push({ p, id: p.id, name: p.name, kind: "cpu", stones: 0, laid: 0 }); });

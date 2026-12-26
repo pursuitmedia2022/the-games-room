@@ -269,7 +269,7 @@ export default async function play(root, game) {
   put(acts, tv ? null : h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
   phoneWait(`${best.name} wins with ${best.score}!`);
   const champs = players.filter((p) => p.score === best.score && !p.cpu);
-  if (champs.length) nameFilm(champs).load();
+  if (champs.length) warm(nameFilm(champs));
   await nextOrAuto(acts, humans, "Final scores", 7000); if (!life.alive) return;
   if (champs.length) { // the winner's name in golden tiles, unless the computer won
     if (party) phoneWait("Eyes on the TV! Somebody's name is going up in gold.");

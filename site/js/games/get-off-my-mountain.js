@@ -43,7 +43,7 @@ export default async function play(root, game) {
     filmShown = true; if (remote) phoneWait("Eyes on the TV. The goat is about to sing.");
     await playFilm(TURN_FILM, players); if (!life.alive) return;
   }
-  rodeoFilm([me]).load();
+  warm(rodeoFilm([me]));
   players.forEach((p) => { p.step = 0; p.score = 0; });
   const all = fresh("q", bank(subject)), byLevel = [1, 2, 3].map((d) => all.filter((q) => q.d === d));
   const high = () => Math.max(...players.map((p) => p.step));
