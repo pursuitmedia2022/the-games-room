@@ -39,6 +39,7 @@ export const CAST = [
   { id: "lucky", n: "Lucky", set: 5, c: "2f8f4e", l: "" },
   { id: "baron", n: "The Baron", set: 5, c: "c48a1c", l: "" },
   { id: "pudge", n: "Lord Pudge", set: 5, c: "27408f", l: "" },
+  { id: "len", n: "Leaky Len", set: 6, c: "2a62c9", l: "" }, // Last Orders: the plumber
   { id: "pint", n: "Father Pint", set: 6, c: "purple", l: "" }, // Truth or Sip's host, not a player character
   { id: "goldie", n: "Goldie", set: 3, c: "pink", l: "Forgets the rules every lap." },
 ];
@@ -76,6 +77,13 @@ const cowboy = (K, h, L, edge) => {
 // a studded dog collar round the bottom of the chip
 const collar = (K, c) => { K.tube(Array.from({ length: 33 }, (_, i) => { const a = PI * (1.12 + .76 * i / 32); return [Math.cos(a) * 1.0, Math.sin(a) * 1.0 - .02, .2]; }), .1, mt(c, { roughness: .5 })); for (let i = 0; i < 9; i++) { const a = PI * (1.17 + .66 * i / 8); K.ball([Math.cos(a) * 1.0, Math.sin(a) * 1.0 - .02, .29], .045, GOLD(), [1, 1, .7]); } };
 const BUILD = {
+  // the plumber: flat blue cap, plunger stuck on top, soggy moustache, beer foam on it
+  len(c) { const K = kit("#efb18c", c, "#2e160a"), H = HAIR(0x4a2a16), B = two(mt("#2f6fd0", { roughness: .8, sheen: .5 })), h = at(K, [0, .66, 0], [.04, 0, -.1]);
+    for (const d of [1, -1]) clump(K, 26, 9 + d, (q) => K.ball([d * (.86 + q() * .16), .5 - q() * .62, .06 + q() * .12], .11, H));
+    K.add(dome(.98), B, [0, 0, -.02], [0, 0, 0], [1, .66, .76], h); K.ball([0, .02, .52], .72, B, [1.12, .12, .62], h); K.add(tor(.97, .06), mt("#1d4c9a"), [0, .02, -.02], [PI / 2, 0, 0], [1, .77, 1], h);
+    { const p = at(K, [.1, .6, .05], [.05, 0, -.16], h); K.add(lathe([[0, .3], [.16, .3], [.2, .24], [.3, .12], [.42, .02], [.46, -.06], [.42, -.06], [.3, .02]]), two(gloss("#d8262b", { roughness: .4 })), [0, .02, 0], [0, 0, 0], [1, 1, 1], p); K.add(cap(.065, 1.0), mt("#d9a45a", { roughness: .6 }), [0, .86, 0], [0, 0, 0], [1, 1, 1], p); }
+    K.eyes(.14, .25, K.dark, .082); K.brows(.38, .26, .18, H, .06, .3); nose(K, "#df8a68", -.04, .15); cheeks(K, "#ec7c62", .56, -.12, .13); for (const d of [1, -1]) K.tube([[d * .0, -.22, .28], [d * .22, -.27, .34], [d * .46, -.38, .31], [d * .62, -.58, .26]], .13, H, K.g, 1); clump(K, 26, 31, (q) => { const x = (q() * 2 - 1) * .42; K.ball([x, -.27 - Math.abs(x) * .28 + q() * .05, .42 - Math.abs(x) * .16], .05 + q() * .035, gloss("#fffaf0")); }); oh(K, -.54, .11, 1);
+    for (const [x, y] of [[-.62, .3], [.68, -.36], [-.52, -.46]]) K.ball([x, y, .19], .06, gloss("#7fd0f5"), [.8, 1.25, .5]); return K; },
   nana(c) { const K = kit("#f6c9ae", c, "#33130f"), W = HAIR(0xf3f1f6), au = GOLD(), cp = mt("#ff3f8e", { roughness: .6 }), q = rng(4);
     for (const d of [1, -1]) for (let i = 0; i < 15; i++) { const a = .62 - i * .1; K.ball([d * Math.cos(a) * (1.02 + (i % 2) * .16), Math.sin(a) * 1.05 + .04, .06 - (i % 3) * .12], .2 + q() * .06, W); } for (let i = 0; i < 9; i++) { const u = i / 4 - 1; K.ball([u * .74, .72 - u * u * .24, .2], .15, W); }
     const h = at(K, [0, .72, 0], [-.05, 0, .13]); K.add(dome(.93), cp, [0, 0, -.02], [0, 0, 0], [1, .86, .8], h); K.ball([0, .8, 0], .09, mt("#ffd23f"), [1, .6, 1], h); for (let i = 0; i < 6; i++) { const a = i * PI / 6, pts = []; for (let k = 0; k <= 16; k++) { const b = PI * k / 16; pts.push([Math.cos(b) * Math.cos(a) * .935, Math.sin(b) * .805, Math.cos(b) * Math.sin(a) * .75 - .02]); } K.tube(pts, .012, mt("#c41e66"), h); }
