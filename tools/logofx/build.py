@@ -33,8 +33,8 @@ PRED = {
 # id: base effect ("shine" for gold/printed logos, "glow" for neon), layers [box, anim, options]
 SPEC = {
     "chess": {"fx": "shine", "layers": [{"box": [250, 45, 435, 236], "anim": "rear", "o": "50% 95%"}]},
-    "checkers": {"fx": "shine", "layers": [{"box": [291, 64, 385, 132], "pred": "gold", "fill": "red", "anim": "pop"}]},
-    "five-dice": {"fx": "shine", "layers": [{"box": b, "anim": "tumble", "i": i} for i, b in enumerate([[97, 60, 198, 160], [196, 77, 292, 174], [294, 64, 386, 156], [388, 77, 484, 175], [481, 60, 582, 160]])]},
+    # drawn by tools/five-dice/logo.py: smoke curls up off the letters and dice, out past the logo's own box (left, top, width, height in % of it)
+    "five-dice": {"fx": "shine", "smoke": {"src": "five-dice-smoke.webp", "x": -2.5, "y": -70.732, "w": 105, "h": 173.442}, "layers": []},
     "broadside": {"fx": "shine", "layers": [{"box": b, "anim": "wave", "i": i} for i, b in enumerate([[155, 53, 433, 83], [175, 85, 453, 115], [155, 117, 433, 147]])]},
     "capitalism": {"fx": "shine", "layers": []},
     # drawn by tools/outrank/logo/ (Kevin 2026-12-25: the big gold lettering, with the crown above it)
@@ -146,6 +146,7 @@ def build():
             name = f"{gid}-bulbs.webp"
             save(m, name)
             out["chase"] = {"src": name, "x": pct(x0, W), "y": pct(y0, H), "w": pct(x1 - x0, W), "h": pct(y1 - y0, H)}
+        if spec.get("smoke"): out["smoke"] = spec["smoke"]
         save(base, f"{gid}-base.webp")
         out["base"] = f"{gid}-base.webp"
         data[gid] = out

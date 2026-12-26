@@ -260,13 +260,6 @@ body.phone.on-felt .phone-top { border-bottom-color: rgba(255,255,255,.12); }
 .pk-reveal .pc { --cw: min(52vw, 210px); }
 .pk-rule-name { margin: 8px 0 0; color: var(--accent-2); font-size: 1.8rem; }
 
-/* Checkers on the phone */
-.pk-ck .ck-pc { transition: transform .15s; position: relative; z-index: 1; }
-.pk-ck .ck-sq.can:not(.from) .ck-pc { box-shadow: 0 0 0 3px rgba(240,217,168,.6); }
-.pk-ck .ck-pc.lifted { z-index: 20; transition: none; pointer-events: none; box-shadow: 0 10px 14px rgba(0,0,0,.6); }
-.pk-ck .ck-sq.hop::before { content: ""; position: absolute; width: 16%; height: 16%; border-radius: 50%; background: rgba(240,217,168,.5); }
-.pk-ck .ck-sq.over { background: rgba(240,217,168,.55) !important; }
-
 /* Five Dice */
 .pk-keep { min-height: 86px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; background: rgba(0,0,0,.28); box-shadow: inset 0 2px 8px rgba(0,0,0,.5); flex-wrap: wrap; }
 .pk-keep small { color: rgba(240,217,168,.7); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; }

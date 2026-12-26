@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "checkers", "chess", "blackjack", "roulette", "holdem", "craps",
+const ALL = ["five-dice", "chess", "blackjack", "roulette", "holdem", "craps",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -30,7 +30,7 @@ await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
-async function playOn(id, label, step, limit = /^(chess|checkers|balls-deep)$/.test(id) ? 360_000 : 150_000) {
+async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ? 360_000 : 150_000) {
   await tv.goto(`${base}/#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
@@ -106,14 +106,6 @@ async function phoneTurn(ph, i) {
     await c.click({ timeout: 500, force: true }).catch(() => {}); await c.click({ timeout: 500, force: true }).catch(() => {});
     return;
   }
-  // Checkers on the phone: tap a piece that can move, then one of its glowing squares.
-  const ckCan = ph.locator("#pad .pk-ck .ck-sq.can");
-  if (await ckCan.count()) {
-    await ckCan.nth(Math.floor(Math.random() * (await ckCan.count()))).click({ timeout: 500 }).catch(() => {});
-    const d = ph.locator("#pad .pk-ck .ck-sq.dest");
-    if (await d.count()) await d.first().click({ timeout: 500 }).catch(() => {});
-    return;
-  }
   // Hold'em: Fold / Call / Raise on your go (mostly call so hands reach a showdown); on the raise screen pick Raise.
   const he = ph.locator("#pad .he-pbtn");
   if (await he.count()) {
@@ -169,7 +161,7 @@ for (const id of GAMES) {
     await Promise.all(phones.map(phoneTurn));
     const next = tv.locator("main .btn-row button, main .tg-actbar .btn-row button").filter({ hasText: /^(Next|See scores|Final scores)/ });
     if (await next.count()) await next.first().click({ timeout: 500 }).catch(() => {});
-  }); // random chess and checkers get longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
+  }); // random chess gets longer (see playOn): random chess can run to the 300-move draw, and each move now animates on the TV
 }
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }

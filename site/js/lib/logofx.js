@@ -19,11 +19,14 @@ export function fxLogo(src) {
     : `<span class="lgx-l a-${l.anim}" style="${vars(l)};transform-origin:${origin(l)}"><img src="${DIR + l.src}" alt=""></span>`;
   const behind = d.layers.filter((l) => l.behind).map(layer).join("");
   const front = d.layers.filter((l) => !l.behind).map(layer).join("");
+  // smoke: a moving picture behind the logo, and a thin veil of the same in front of it
+  const puff = d.smoke ? `<img class="lgx-smoke" style="${box(d.smoke)}" src="${DIR + d.smoke.src}" alt="">` : "";
+  const veil = puff && `<span class="lgx-veil" style="-webkit-mask-image:url(${src});mask-image:url(${src})">${puff}</span>`;
   const chase = d.chase ? `<span class="lgx-chase" style="${box(d.chase)};-webkit-mask-image:url(${DIR + d.chase.src});mask-image:url(${DIR + d.chase.src})"><i></i></span>` : "";
   const shine = d.fx === "shine" ? `<span class="lgx-shine" style="-webkit-mask-image:url(${src});mask-image:url(${src})"><i></i></span>` : "";
   // a random start point so cards side by side don't move in step
   const delay = -(Math.random() * 6).toFixed(2);
-  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${chase}${shine}</span></span>`;
+  return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
 /**
@@ -35,7 +38,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
-  if (d) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
+  if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
 }

@@ -75,8 +75,15 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 :is(.st-acts, .cap-evauc) .cap-acts .tg-btn { width: auto; flex: 0 1 auto; font: 800 calc(20 * var(--w))/1.15 "Open Sans", sans-serif; letter-spacing: .02em; text-transform: none; padding: calc(18 * var(--w)) calc(32 * var(--w)); border-radius: 99px; border: 2px solid #e8c372; background: rgba(12,12,16,.82); color: #fff8ea; }
 :is(.st-acts, .cap-evauc) .cap-acts .tg-btn:not(.alt):first-of-type { background: linear-gradient(#ffe7a6, #e3ab3a 55%, #c98a22); color: #2a1604; }
 .st-acts .cap-lbl { font-size: calc(16 * var(--w)); letter-spacing: .04em; text-transform: none; }
-.st-stamp { position: absolute; left: 33.1%; top: 47%; translate: -50% -50%; rotate: -7deg; z-index: 4; animation: stDrop .42s cubic-bezier(.3,1.5,.5,1) both; filter: drop-shadow(0 calc(16 * var(--a)) calc(18 * var(--a)) rgba(0,0,0,.75)); }
-.st-stamp .st-gem { --gh: calc(134 * var(--a)); }
+/* the outcome: a silk sash across the tile, from edge to edge, behind the tycoon (Kevin 2026-12-26) */
+.st-sash { --sw: calc(528 * var(--a)); position: absolute; left: 33.2%; top: 45%; width: var(--sw); translate: -50% -50%; z-index: 1; filter: drop-shadow(0 calc(9 * var(--a)) calc(10 * var(--a)) rgba(0,0,0,.7)); }
+.st-who { z-index: 2; }
+.st-sash img { display: block; width: 100%; animation: stSash .42s cubic-bezier(.4,0,.2,1) both; }
+.st-sash b { position: absolute; left: 50%; top: 51.4%; display: flex; font-size: calc(var(--sw) * .186 * var(--fit)); height: .625em; transform: translate(-50%, -50%) rotate(-20deg); filter: drop-shadow(0 .03em .03em rgba(0,0,0,.6)); animation: stWord .34s .24s cubic-bezier(.3,1.5,.5,1) both; }
+.st-sash i { position: relative; flex: none; height: 100%; }
+.st-sash u { position: absolute; top: -.35em; width: 1.25em; height: 1.25em; background: url("/brand/capitalism/sash/letters.webp") 0 0 / 11.25em auto no-repeat; }
+@keyframes stSash { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes stWord { from { opacity: 0; transform: translate(-50%, -50%) rotate(-20deg) scale(1.9); } }
 .st.tower .st-pic { animation: stRise .9s cubic-bezier(.2,.9,.3,1) both; }
 .st-fell { position: absolute; left: calc(500 * var(--a)); top: calc(420 * var(--a)); width: calc(300 * var(--a)); height: calc(390 * var(--a)); filter: grayscale(.75) brightness(.72); animation: stFall .9s .5s cubic-bezier(.5,0,.7,1) both; }
 .st-fell .ty, .st-fell img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -86,7 +93,6 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 @keyframes stAway { to { opacity: 0; transform: translateX(-40%); } }
 @keyframes stBreathe { 50% { transform: scale(1.012, .985); } }
 @keyframes stUp { from { opacity: 0; transform: translateY(14px); } }
-@keyframes stDrop { from { opacity: 0; transform: scale(2.4); } }
 @keyframes stRise { from { opacity: 0; transform: translateY(7%); } }
 @keyframes stFall { from { transform: rotate(0); filter: none; } to { transform: rotate(94deg) translate(4%, 6%); } }
 
@@ -110,7 +116,7 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .cap-trside { grid-area: 1 / 2 / 3 / 3; align-self: center; display: grid; gap: calc(14 * var(--s)); justify-items: center; width: 100%; } .cap-trcol > .cap-trnone { grid-column: 1 / -1; margin: 0; }
 .cap-trside .cap-lbl { font-size: calc(19 * var(--s)); letter-spacing: .04em; text-transform: none; color: #ffd98a; } .cap-tritems { width: 100%; } .cap-trlogo { width: 100%; } .cap-trnone { margin: 0; letter-spacing: .04em; text-transform: none; }
 .cap-trnames { font: 400 calc(46 * var(--s))/1.1 "Federo", sans-serif; color: #f0c263; }
-.cap-trdeal { --a: var(--s); --w: var(--s); left: 50%; top: 30%; } .cap-trdeal .st-gem { --gh: calc(108 * var(--s)); }
+.cap-tr .st-sash { --a: var(--s); left: 50%; top: 34%; z-index: 4; }
 .cap-logo b { font: 400 calc(var(--bh) * .05) "Federo", sans-serif; color: #f0c263; }
 
 /* ---------- the Banker's joke in the middle of the board ---------- */
