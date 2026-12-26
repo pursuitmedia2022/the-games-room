@@ -1,11 +1,12 @@
-# The logo carved into Greek marble: python3 carve.py <caesar.ttf> <out.png> <slab|tablet|temple> [samples] [none|gold|blue|red]
+# The logo carved into Greek marble: python3 carve.py <caesar.ttf> <out.png> <slab|tablet|temple|ranks> [samples] [none|gold|blue|red]
+# ranks = the leaderboard's temple front, seen from straight above so that its rows can be cut apart (ranks.py): roof 0 to 310, eight rows of 96, steps from 1078 to 1170
 # The lettering is cut like a chisel does it, in a V: the further from a letter's edge, the deeper. Every point of the stone is a height, then Blender lights it.
 import bpy, sys, math, numpy as np
 from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
 FONT, OUT, KIND, SPP, PAINT = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 48, sys.argv[5] if len(sys.argv) > 5 else "none"
-W, H = 1600, 1040; rng = np.random.default_rng({"slab": 5, "tablet": 8, "temple": 12}[KIND])
+W, H = 1600, 1170 if KIND == "ranks" else 1040; rng = np.random.default_rng({"slab": 5, "tablet": 8, "temple": 12, "ranks": 21}[KIND])
 def noise(s, n=4):
     a = np.zeros((H, W), np.float32)
     for k in range(n): q = max(1.2, s / 2 ** k); g = rng.standard_normal((int(H / q) + 4, int(W / q) + 4)).astype(np.float32); a += nd.zoom(g, (H / (g.shape[0] - 3), W / (g.shape[1] - 3)), order=3)[:H, :W] / 2 ** k
@@ -27,6 +28,10 @@ elif KIND == "tablet":
             q = 8; X = x; d.line([(X, y + 62), (X, y), (X + 52, y), (X + 52, y + 44), (X + 24, y + 44), (X + 24, y + 24)], fill=255, width=q); d.line([(X, y + 62), (X + 64, y + 62)] if x + u < 1440 - u // 2 else [(X, y + 62), (X + 52, y + 62)], fill=255, width=q)
     extra = np.asarray(K) > 127
     S = S & True
+elif KIND == "ranks":
+    word(L, "LEADERBOARD", 800, 298, 700, 76); d = ImageDraw.Draw(L); d.polygon([(800 + x * 38, 112 - y * 42) for x, y in ((.1, 1), (-.5, -.12), (-.08, -.12), (-.28, -1), (.52, .2), (.1, .2), (.42, 1))], fill=255)
+    S = poly([(800, 12), (1590, 172), (1590, 216), (1548, 216), (1548, 1084), (1572, 1084), (1572, 1124), (1594, 1124), (1594, 1160), (6, 1160), (6, 1124), (28, 1124), (28, 1084), (52, 1084), (52, 216), (10, 216), (10, 172)]); rough, chip = 2, .4
+    d = ImageDraw.Draw(K := Image.new("L", (W, H))); [d.line([(176, 310 + 96 * i), (1424, 310 + 96 * i)], fill=255, width=7) for i in range(9)]; extra = np.asarray(K) > 127
 else:
     word(L, "SUM OF", 800, 520, 610, 216); word(L, "THE GODS", 800, 858, 1150, 290)
     S = poly([(800, 40), (1540, 470), (1540, 560), (1480, 560), (1480, 960), (120, 960), (120, 560), (60, 560), (60, 470)]); rough, chip = 3, .6
@@ -44,6 +49,11 @@ pits = noise(11, 2); z -= np.clip(pits - 1.9, 0, 1) * 7 * chip
 if KIND == "temple": # a raised frame round the roof, and a ledge under it
     Y, X = np.mgrid[0:H, 0:W]; roof = 40 + np.abs(X - 800) * 430 / 740; r = (Y - roof) * .865
     z += np.where((Y < 560) & (r < 40), 26, 0) + np.where((Y >= 520) & (Y < 560) & ((X < 420) | (X > 1180)), 26, 0); z = nd.gaussian_filter(z, 1.5)
+if KIND == "ranks": # a raised roof and ledge, a fluted column either side, and two steps
+    Y, X = np.mgrid[0:H, 0:W]; r = (Y - 12 - np.abs(X - 800) * 160 / 790) * .98
+    up = np.where((Y < 172) & (r < 24), 24, 0) + np.where((Y >= 168) & (Y < 200), 24, 0) + np.where((Y >= 1084) & (Y < 1124), 16, 0) + np.where(Y >= 1124, 32, 0)
+    c = np.minimum(np.abs(X - 110), np.abs(X - 1490)); shaft = (Y > 240) & (Y < 1052) & (c < 44); up = up + np.where(shaft, 6 + np.sqrt(np.clip(44 ** 2 - c ** 2, 0, None)) * .55 - np.abs(np.cos(np.arcsin(np.clip(c / 44, 0, 1)) * 5)) ** .6 * 6, 0) + np.where(((Y > 212) & (Y <= 240) | (Y >= 1052) & (Y < 1084)) & (c < 54), 34, 0)
+    z += nd.gaussian_filter(up, 1.4)
 tw = nd.gaussian_filter(T + noise(7, 2) * .5 * (T > 1), .8); z -= tw * 1.5; z -= nd.gaussian_filter(Kd, .8) * 1.9
 z -= np.clip(noise(26, 2) - 1.5, 0, 1) * 9 * chip * np.exp(-nd.distance_transform_edt(text < .5) / 5) * (text < .5)                 # little chips along the letters
 THICK = 150; z = np.where(S, z, -THICK); u = 1 / 100
@@ -68,7 +78,7 @@ def mix(f, a, b, mode="MIX"):
 attr = lambda n: (lambda x: (setattr(x, "attribute_name", n), x.outputs["Fac"])[1])(N.new("ShaderNodeAttribute"))
 g = lambda v: (v, v, v, 1)
 base = ramp(tex(.35, 6, .5), [(.3, lin("#f0ebe1")), (.7, lin("#fbf8f1"))]); vein = ramp(tex(.2, 10, .7), [(.44, g(0)), (.492, g(.5)), (.5, g(.8)), (.508, g(.35)), (.56, g(0))]); thin = ramp(tex(.5, 10, .9), [(.485, g(0)), (.5, g(.3)), (.515, g(0))])
-c = mix(vein, base, lin("#a7aab2")); c = mix(thin, c, lin("#b9ac98")); c = mix(attr("dirt"), c, lin("#4a3826" if PAINT == "none" else "#a08a68"), "MULTIPLY")
+c = mix(vein, base, lin("#cfd0d3" if KIND == "ranks" else "#a7aab2")); c = mix(thin, c, lin("#b9ac98")); c = mix(attr("dirt"), c, lin("#4a3826" if PAINT == "none" else "#a08a68"), "MULTIPLY")
 rough_ = .42; P.inputs["Roughness"].default_value = rough_; P.inputs["Subsurface Weight"].default_value = .12; P.inputs["Subsurface Radius"].default_value = (.3, .22, .16); P.inputs["Subsurface Scale"].default_value = .12
 if PAINT != "none":
     wear = ramp(tex(5, 6, .4), [(.33, g(.45)), (.4, g(1))]); f = N.new("ShaderNodeMath"); f.operation = "MULTIPLY"; K_.new(attr("cut"), f.inputs[0]); K_.new(wear, f.inputs[1])
@@ -78,6 +88,8 @@ K_.new(c, P.inputs["Base Color"]); me.materials.append(M)
 def light(loc, e, col, size): l = bpy.data.lights.new("L", "AREA"); l.energy = e; l.color = lin(col)[:3]; l.size = size; o = bpy.data.objects.new("L", l); s.collection.objects.link(o); o.location = loc; o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 light((-9, 11, 7), 2100, "#fff0d6", 2.2); light((9, -3, 9), 330, "#c9d8ff", 9); light((0, -9, 6), 160, "#ffe4c0", 8)
 w = bpy.data.worlds.new("W"); s.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.8, .87, 1, 1); b.inputs[1].default_value = .55
-cam = bpy.data.cameras.new("C"); o = bpy.data.objects.new("C", cam); s.collection.objects.link(o); s.camera = o; cam.lens = 85; o.location = (0, -11, 39.5); o.rotation_euler = (Vector((0, -.25, -.3)) - o.location).to_track_quat("-Z", "Y").to_euler()
+cam = bpy.data.cameras.new("C"); o = bpy.data.objects.new("C", cam); s.collection.objects.link(o); s.camera = o; cam.lens = 85
+if KIND == "ranks": cam.type = "ORTHO"; cam.ortho_scale = W * u; o.location = (0, 0, 30)
+else: o.location = (0, -11, 39.5); o.rotation_euler = (Vector((0, -.25, -.3)) - o.location).to_track_quat("-Z", "Y").to_euler()
 s.render.engine = "CYCLES"; y = s.cycles; y.samples = SPP; y.use_adaptive_sampling = True; y.adaptive_threshold = .04; y.use_denoising = True; y.max_bounces = 5
-r = s.render; r.film_transparent = True; r.resolution_x, r.resolution_y = 1400, 910; r.image_settings.color_mode = "RGBA"; r.filepath = OUT; s.view_settings.view_transform = "Khronos PBR Neutral"; bpy.ops.render.render(write_still=True)
+r = s.render; r.film_transparent = True; r.resolution_x, r.resolution_y = (W, H) if KIND == "ranks" else (1400, 910); r.image_settings.color_mode = "RGBA"; r.filepath = OUT; s.view_settings.view_transform = "Khronos PBR Neutral"; bpy.ops.render.render(write_still=True)
