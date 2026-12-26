@@ -162,7 +162,7 @@ export default async function play(root, game) {
   people.forEach((p) => { const s = seats.find((x) => x.id === p.id); p.score = s ? s.at * 10 + (s === w ? 500 + Math.max(0, 25 - G.round) * 20 : 0) : 0; });
   seats.forEach((s) => tell(s, { step: s === w ? "won" : "over", who: w.name }));
   await nap(900); await T.home(won); if (!life.alive) return;
-  if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found a button."); await playFilm(goldFilm(w.p), people); if (!life.alive) return; }
+  if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found a button."); T.L.rest(); await playFilm(goldFilm(w.p), people); if (!life.alive) return; }
   T.stop();
   finish(ui.body, game, people, {
     lines: [you(w) ? `You reached the temple in ${G.round} rounds.` : `${w.name} reached the temple first${party ? `, in ${G.round} rounds` : `. You got to stone ${me.at}`}.`],

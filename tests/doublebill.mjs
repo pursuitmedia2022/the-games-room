@@ -77,7 +77,8 @@ async function party() {
 async function shapes() {
   for (const [w, hh, tag] of [[1920, 1080, "tv"], [1024, 768, "4x3"], [2560, 1080, "wide"], [844, 390, "sideways"]]) { if (only === "shapes" && SHAPE && SHAPE !== tag) continue;
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: hh < 500 || w < 500, hasTouch: hh < 500 || w < 500 }); await fast(ctx, 3); const p = await ctx.newPage(); watch(p, tag); await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(1200); await p.locator(".lobby-start").click();
-    await p.waitForSelector("#jb"); await p.waitForTimeout(500); await p.keyboard.press("Enter"); await p.locator(".jb-roll").waitFor({ timeout: 25_000 }).catch(() => errors.push(`${tag}: no roll button`)); await shot(p, `shape-${tag}`);
+    await p.waitForSelector("#jb"); for (let i = 0; i < 40 && !(await p.locator(".jb-roll").count()); i++) { if (await p.locator(".film").count()) await p.keyboard.press("Enter"); await p.waitForTimeout(500); } await p.locator(".jb-roll").waitFor({ timeout: 10_000 }).catch(() => errors.push(`${tag}: no roll button`));
+    await p.waitForFunction(() => document.querySelector("video[src*='/board/live']")?.currentTime > 1.5, null, { timeout: 12_000 }).catch(() => errors.push(`${tag}: the film of the moving jungle doesn't run`)); await shot(p, `shape-${tag}`);
     const box = await p.evaluate(() => { const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom]; }; return { roll: r(".jb-roll"), seat: r(".jb-seat"), w: innerWidth, h: innerHeight }; }); for (const k of ["roll", "seat"]) check(box[k] && box[k][0] >= -1 && box[k][1] >= -1 && box[k][2] <= box.w + 1 && box[k][3] <= box.h + 2, `${tag}: ${k} is off the screen: ${JSON.stringify(box[k])}`); await ctx.close();
   } console.log("shapes looked at");
 }
