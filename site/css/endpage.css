@@ -15,6 +15,8 @@
 :is(.es, .pe)[data-g="last-orders"] { --f: "Lilita One", sans-serif; --panel: #5a1812; --gold: #ffd98a; --edge: rgba(255,205,120,.6); --f1: #5a3216; --f2: #351b0b; --f3: #170b04; }
 :is(.es, .pe)[data-g="kings-cup"] { --f: "Berkshire Swash", serif; --panel: #4e1230; --gold: #f6d28a; --f1: #7a2650; --f2: #511536; --f3: #2b0a1d; } .es[data-g="kings-cup"] :is(.es-title, .es-hs h2), .pe[data-g="kings-cup"] .es-title { font-weight: 400; } .es-crown { position: absolute; translate: -50% 0; max-width: none; height: auto; pointer-events: none; }
 :is(.es, .pe)[data-g="inside-job"] { --f: "Abril Fatface", serif; --panel: #290c11; --f1: #0f3a27; --f2: #092719; --f3: #03120b; }
+:is(.es, .pe)[data-g="balls-deep"] { --f: "Permanent Marker", cursive; --panel: #5a1140; --gold: #ffd98a; --f1: #5a1a4a; --f2: #350d2c; --f3: #170512; }
+.es[data-g="balls-deep"] :is(.es-title, .es-hs h2) { font-weight: 400; }
 
 :is(.es, .pe)[data-g="never-have-i-ever"] .es-title, .es[data-g="never-have-i-ever"] .es-hs h2 { font-weight: 400; }
 .es[data-g="most-likely-to"] .es-title { font-weight: 400; font-size: calc(var(--k) * 38px / var(--len, 1)); } .es[data-g="most-likely-to"] .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); }

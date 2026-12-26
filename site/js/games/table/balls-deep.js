@@ -269,5 +269,5 @@ export default async function play(root, game) {
   st.destroy();
   const humans = players.filter((p) => !p.cpu), best = winner ? winner.ps.filter((p) => !p.cpu) : [];
   if (best.length) { if (isParty(players)) phoneWait("Eyes on the TV! The keg is about to blow."); await playFilm(blastFilm(best), humans); if (!life.alive) return; } // no ride for a draw, or for The House
-  finish(ui.body, game, humans, { lines: [winner ? `${winner.name} took it, ${Math.max(red.left.length, blue.left.length)} cups to ${Math.min(red.left.length, blue.left.length)}.` : "A draw. Everybody drinks.", "10 points a challenge, 30 a cup sunk, 50 for the winning team.", SAFE], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans, { lines: [winner ? `${winner.name} took it, ${Math.max(red.left.length, blue.left.length)} cups to ${Math.min(red.left.length, blue.left.length)}.` : "A draw. Everybody drinks.", "10 points a challenge, 30 a cup sunk, 50 for the winning team.", SAFE], onAgain: () => play(root, game), end: { winners: best, title: best.length > 3 ? `${winner.name} wins the golden cup` : best.length ? undefined : winner ? `${winner.name} wins!` : "Dead even!" } });
 }
