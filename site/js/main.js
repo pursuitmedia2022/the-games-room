@@ -28,6 +28,7 @@ import { walletBar, chargeGoes } from "./lib/wallet.js";
 import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
 import { startMember, casinoOut } from "./lib/member.js";
+import { startHere } from "./lib/here.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
@@ -182,6 +183,7 @@ mobileNav(document.querySelector(".topbar"));
   const onScreen = () => { const id = location.hash.replace(/^#\/?/, ""); return GAMES.some((g) => g.id === id) ? id : ""; };
   chargeGoes(onScreen);
   startMember({ gameId: onScreen, openCashier });
+  startHere({ game: onScreen });
   // The switch was thrown since this screen last looked: deal the table again if it's showing.
   addEventListener("gamesroom:member", (e) => { if (e.detail.flipped && document.body.classList.contains("menu")) route(); });
 }

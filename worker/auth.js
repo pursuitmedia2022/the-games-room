@@ -8,6 +8,7 @@ import { apiFeedback, listFeedback } from "./feedback.js";
 import { apiWallet, adminWallet } from "./wallet.js";
 import { accountRoutes } from "./accounts.js";
 import { membershipRoutes, adminMembership } from "./membership.js";
+import { presenceRoutes, forgetPresence, isOwner } from "./presence.js";
 import { rudeName } from "./names.js";
 
 const PBKDF2_ITER = 100000;
@@ -128,6 +129,7 @@ async function adminUsers(req, env, url) {
     if (req.method === "DELETE") {
       const u = normUser(url.searchParams.get("username"));
       await env.USERS.delete("user:" + u);
+      await forgetPresence(env, u);
       return json({ ok: true, deleted: u });
     }
   } catch (e) { return json({ ok: false, error: String(e.message || e) }, 400); }
@@ -172,7 +174,7 @@ async function apiProfile(req, env) {
   if (!s) return json({ ok: false }, 401);
   const key = "profile:" + s.u;
   const saved = JSON.parse((await env.USERS.get(key)) || "null") || {};
-  if (req.method === "GET") return json({ ok: true, user: s.u, name: saved.name || titleCase(s.u), icon: saved.icon || "", color: saved.color || "", saved: !!saved.updated });
+  if (req.method === "GET") return json({ ok: true, user: s.u, name: saved.name || titleCase(s.u), icon: saved.icon || "", color: saved.color || "", saved: !!saved.updated, ...(isOwner(s.u) ? { owner: true } : {}) });
   if (req.method !== "PUT" && req.method !== "POST") return json({ ok: false }, 405);
   let body = {};
   try { body = await req.json(); } catch { /* empty */ }
@@ -201,7 +203,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (["/api/profile", "/api/wallet", "/api/cashier", "/api/intro", "/api/auth/config", "/api/account"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
+    if (["/api/profile", "/api/wallet", "/api/cashier", "/api/intro", "/api/auth/config", "/api/account", "/api/whoson"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -214,6 +216,8 @@ export async function authGate(req, env) {
   if (acct) return acct;
   const mem = await membershipRoutes(req, env, url, H); // free hour, membership, the Cashier (worker/membership.js)
   if (mem) return mem;
+  const here = await presenceRoutes(req, env, url, H); // who is on now, for the owner only (worker/presence.js)
+  if (here) return here;
   if (p === "/api/admin/membership") return (await isAdmin(req, env)) ? adminMembership(req, env, H, url) : json({ ok: false, error: "Unauthorised" }, 401);
   if (p === "/api/cast/token" && req.method === "POST") return castToken(req, env);
   if (p === "/api/cast/login" && req.method === "POST") return castLogin(req, env);

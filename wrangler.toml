@@ -37,6 +37,11 @@ class_name = "TvLink"
 name = "MEMBERS"
 class_name = "Member"
 
+# Who is on now and when each login was last on, for the owner only (worker/presence.js): one for the whole app.
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "Presence"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Leaderboard"]
@@ -48,6 +53,10 @@ new_sqlite_classes = ["TvLink"]
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["Member"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Presence"]
 
 [vars]
 # Sign in with Google + sign-up bot check (worker/accounts.js): the public Client ID and Turnstile site key live in

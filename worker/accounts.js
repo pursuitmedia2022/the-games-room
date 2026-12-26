@@ -25,6 +25,7 @@
 //   POST /api/tvlink/approve { code }          (signed-in phone, from /link)
 import { usernameProblem, rudeName } from "./names.js";
 import { endMembership } from "./membership.js";
+import { forgetPresence } from "./presence.js";
 
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
@@ -251,6 +252,7 @@ async function account(req, env, H, p) {
     if (rec.email) await env.USERS.delete("email:" + rec.email);
     if (rec.google) await env.USERS.delete("google:" + rec.google.sub);
     for (const k of ["user:", "wallet:", "profile:", "intro:"]) await env.USERS.delete(k + s.u);
+    await forgetPresence(env, s.u);
     return H.json({ ok: true, deleted: true }, 200, { "set-cookie": H.clearCookie });
   }
   return H.json({ ok: false, error: "Not found" }, 404);

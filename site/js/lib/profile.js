@@ -22,8 +22,9 @@ export async function loadProfile(force = false) {
       if (p.ok) {
         // Nothing saved on the server yet: keep what this device already used, so nobody loses their name.
         const l = local();
-        current = p.saved ? { user: p.user, name: p.name, icon: p.icon, color: p.color, server: true }
-          : { user: p.user, name: l.name || p.name, icon: l.icon || p.icon, color: l.color || p.color, server: true };
+        const owner = p.owner === true; // the server decides (worker/presence.js)
+        current = p.saved ? { user: p.user, name: p.name, icon: p.icon, color: p.color, server: true, owner }
+          : { user: p.user, name: l.name || p.name, icon: l.icon || p.icon, color: l.color || p.color, server: true, owner };
         mirror(current); changed();
         return current;
       }

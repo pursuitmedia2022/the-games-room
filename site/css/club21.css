@@ -74,3 +74,4 @@ body.phone[data-felt="lk-club"] .bj-p .bj-hands small { font-size: 15px; letter-
 body.phone[data-felt="lk-club"] .bj-p .bj-gest span { border: 0; padding: 2px; font-size: 15px; color: #f0d9b2; text-shadow: 0 1px 6px #000; }
 body.phone[data-felt="lk-club"] .bj-p .bj-pbtn { border: 0; border-radius: 14px; background: #fff3dc; color: var(--vp-ink); letter-spacing: 0; text-transform: none; font-weight: 800; font-size: 19px; box-shadow: 0 4px 0 #8a6a3c; } body.phone[data-felt="lk-club"] .bj-p .bj-pbtn.on { background: var(--vp-gold); box-shadow: 0 4px 0 #8a5a10; } body.phone[data-felt="lk-club"] .bj-p .bj-pbtn.quiet { background: rgba(13,5,7,.6); color: #f0d9b2; box-shadow: none; font-size: 16px; }
 body.phone[data-felt="lk-club"] .bj-p .pc { text-shadow: none; }
+.film.club { background: linear-gradient(#22070f, #0d0607); } /* round the films on screens that are not 16:9 */
