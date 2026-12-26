@@ -217,7 +217,10 @@ def whoatethecake(): # Lie Detector: not me, says the one with the icing round t
     m = Film("gunge", 12.45, 4.1); m.fx("bulbs", 0, .2, .6)
     for t, g in ((1.15, .2), (1.95, .26), (2.75, .32)): m.fx("tick", t, g); m.put(squeak(), t, .04)
     m.put(drip(), 1.6, .14); m.put(drip(), 2.6, .14); m.fx("wrong", 3.35, .4, .6); m.fx("gasp", 3.45, .3, .45); m.sing(4.1, (16.33, 19.275), (27.835, 33.2)); m.fx("ripple", 5.0, .3, 1.3); m.fx("splat", 6.38, .6); m.fx("splash", 6.4, .4); m.fx("crowd", 6.6, .14, 1); m.fx("wrong", 7.76, .22, .5); m.fx("cage", 7.6, .3, .5); m.fx("ripple", 8.8, .3, 1.2); m.fx("splat", 10.07, .5); m.fx("splash", 10.05, .5); m.done("whoatethecake", .45)
-ALL = [mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
+def tallermoon(): # Mine's Bigger, the winner's: up and up, a telescope, and a bump on the head for the moon
+    m = Film("mightychoir", 12.1, 0); m.sing(.004, (9.18, 12.338), (18.655, 27.6)); m.fx("boom", .02, .25, 1); m.fx("m-rocket", .5, .16, 2.5); m.fx("slide", 3.17, .3, .4); m.fx("slide", 3.95, .3, .4); m.fx("gasp", 4.2, .4, .6)
+    m.fx("lc-pow", 6.32, .4); m.fx("boing", 6.36, .3); m.fx("gasp", 6.55, .3, .5); m.fx("swipe", 7.92, .3); m.fx("boing", 8.7, .22, .5); m.fx("fireworks", 9.5, .16, 2.6); m.fx("crowd", 9.5, .18, 2.6); m.fx("applause", 9.7, .14, 2.3); m.done("tallermoon", .6)
+ALL = [tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
     canwefly, goodboys, perfectlysafe, onthegreen, donottouch, keepsmiling, eyesdown, micisfree, onewrongnote, dearauntgoldie, chuckthemover, whoatethecake]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

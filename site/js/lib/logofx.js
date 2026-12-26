@@ -108,7 +108,7 @@ export function fxLogo(src) {
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
-/** Double Bill: the writing stands still and the leaves behind it rustle, as if a breeze blows through from the left (tools/double-bill/logopack.py). */
+/** Snakes Alive!: the writing stands still and the leaves behind it rustle, as if a breeze blows through from the left (tools/double-bill/logopack.py). */
 const LEAFY = "/brand/games/double-bill.webp";
 function leafLogo() {
   const dir = "/brand/double-bill/logo/", d = Math.random() * 6;

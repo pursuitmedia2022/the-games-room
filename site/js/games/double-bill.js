@@ -1,4 +1,4 @@
-// DOUBLE BILL, the jungle race (Kevin 2026-12-26: "turn this entire game into a snakes and ladders type thing in the jungle... all the players are racing through
+// SNAKES ALIVE! (Double Bill until 2026-12-27), the jungle race (Kevin 2026-12-26: "turn this entire game into a snakes and ladders type thing in the jungle... all the players are racing through
 // the jungle to get to the aztec temple and the gold treasure first"; "a dice game, not a question game"; map "Lost City" picked 2026-12-27). It replaced the
 // rope bridges and their questions. Two dice each turn, a double rolls again, and the first to stop on stone 48 opens the
 // temple doors. Roll too many and you walk back again, until round OPEN: after that any roll that gets there will do, so no game goes on for ever.
@@ -11,7 +11,8 @@ import { gamePlayers, isParty, phoneTell, COLORS, party as P } from "../lib/part
 import { roll } from "../lib/cards.js";
 import { lookFelt } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
-import { jungleStage, boardReady, jungleSfx as sfx, LADDERS, SNAKES, RED } from "../lib/junglestage.js";
+import { jungleStage, boardReady, jungleSfx as sfx, LADDERS, SNAKES, RED, RELICS } from "../lib/junglestage.js";
+import { closeUp, closeReady } from "../lib/jungleclose.js";
 
 export const HOME = 48, ROLL_MS = 20_000, AIM_MS = 20_000, SHIFT = 3, CURSE = 7, OPEN = 13;
 const HOUSE = { chocs: "Rita", vader: "Phil", specs: "Wizzo", slipper: "Bea", hammer: "Bubbles", gauntlet: "Nana" }; // the computer's explorers
@@ -19,8 +20,11 @@ const HOUSE = { chocs: "Rita", vader: "Phil", specs: "Wizzo", slipper: "Bea", ha
 export const SPOTS = {
   4: { how: "trap", to: 1, say: "The flytrap!" }, 10: { how: "sink", stuck: "sunk", say: "Quicksand!" }, 13: { how: "wall", to: 18, up: true, say: "A secret door!" }, 17: { how: "cart", to: 36, up: true, say: "Mine cart!" },
   19: { how: "bridge", to: 7, say: "The bridge snaps!" }, 21: { how: "boulder", to: 14, say: "Boulder!" }, 25: { how: "dash", to: 28, up: true, say: "Run!" }, 27: { how: "dash", to: 31, up: true, say: "Mind the axes!" },
-  32: { how: "darts", to: 28, say: "Darts!" }, 39: { how: "swing", to: 44, up: true, say: "Going up!" }, 41: { how: "web", stuck: "webbed", say: "A spider’s web!" }, 43: { how: "snake", to: RED.to, say: "Swallowed!" },
+  32: { how: "darts", to: 28, say: "Darts!" }, 39: { how: "swing", to: 44, up: true, say: "Monkey swing!" }, 41: { how: "web", stuck: "webbed", say: "A spider’s web!" }, 43: { how: "snake", to: RED.to, say: "Swallowed!" },
 };
+/** Which close-up scene goes with what a stone does (lib/jungleclose.js). Ladders have none. */
+const SCENE = { trap: "trap", sink: "sand", wall: "wall", cart: "cart", bridge: "bridge", boulder: "boulder", darts: "darts", swing: "swing", web: "web", snake: "snake" };
+export const sceneFor = (n, x) => (x?.how === "dash" ? (n === 25 ? "room" : "axes") : SCENE[x?.how] || "");
 /** Each of these is on the board as one or the other, and the jungle swaps them over. */
 export const GROUPS = [["la1", "la2"], ["sa1", "sa2"], ["lb1", "lb2"], ["lc1", "lc2"]];
 /** What a stone does with this board: null, or { how, to, up, stuck, say, path }. */
@@ -77,10 +81,14 @@ export default async function play(root, game) {
     });
   }
 
+  /* ---------- the close-ups: each plays once a game, after that the board tells it on its own ---------- */
+  const seen = new Set(), sceneAt = (s, n) => { const x = spotAt(n, on), q = n >= HOME ? "" : lying[n] || (x && (x.up || !s.mask) ? sceneFor(n, x) : ""); return seen.has(q) ? "" : q; };
+  async function close(i, name, title, tone) { if (!name || seen.has(name)) return; seen.add(name); await nap(300); if (!life.alive) return; const back = setTimeout(() => { T.L.still = true; }, 1300); await closeUp(T.stage, name, seats[i].p, title, tone, sfx, () => { clearTimeout(back); T.L.still = false; }); T.L.still = false; clearTimeout(back); }
+
   /* ---------- relics ---------- */
   function scatter(kinds) { const spots = relicStones(seats.map((s) => s.at), Object.keys(lying).map(Number)); kinds.forEach((k, i) => { if (spots[i]) lying[spots[i]] = k; }); T.relics(lying); }
   async function relic(i, kind) {
-    const s = seats[i]; delete lying[s.at]; await T.pick(i, kind);
+    const s = seats[i]; delete lying[s.at]; await T.pick(i, kind); await close(i, kind, RELICS[kind] + "!", kind === "skull" ? "hexed" : "good"); if (!life.alive) return;
     if (kind === "mask") { s.mask = true; T.bag(i, true); T.say(i, "The enchanted mask!", "good"); tell(s, { step: "hit", good: true, what: "mask", big: "The enchanted mask!", text: "The next bad thing can’t touch you." }); return nap(1900); }
     if (kind === "idol") {
       const j = ahead(seats, i); T.say(i, "The golden idol!", "good"); await nap(1300);
@@ -105,6 +113,7 @@ export default async function play(root, game) {
     if (lying[s.at]) return relic(i, lying[s.at]);
     const x = spotAt(s.at, on); if (!x) return;
     if (!x.up && s.mask) return guard(i, "Saved by the mask!");
+    await close(i, sceneFor(s.at, x), x.say, x.up ? "good" : "bad"); if (!life.alive) return;
     T.say(i, x.say, x.up ? "good" : "bad"); const from = s.at;
     if (x.stuck) { s.stuck = x.stuck; tell(s, { step: "hit", good: false, what: x.how, big: x.say, text: "You’re stuck. You miss your next turn." }); await (x.how === "sink" ? T.sink(i) : T.web(i)); return nap(900); }
     if (x.how === "climb") await T.climb(i, x.to); else if (x.how === "snake") await T.snake(i, x.path || RED.path, x.to); else if (x.how === "swing") { sfx("swing"); await T.fling(i, x.to, { ms: 1100, high: 130, spin: 360 }); } else await T[x.how](i, x.to);
@@ -127,7 +136,7 @@ export default async function play(root, game) {
         if (s.kind === "cpu") await nap(go ? 700 : 900); else await ask(s, ROLL_MS, { step: "roll", again: go > 0 }, () => 1, (end) => T.rollButton(() => end(1)));
         if (!life.alive) return;
         const a = roll(), b = roll(), past = s.at + a + b > HOME && G.round < OPEN, to = after(s.at, a + b, !past); T.label(you(s) ? "You roll" : `${s.name} rolls`); tell(s, { step: "wait", mine: true, rolling: true }); await T.roll(a, b); if (!life.alive) return;
-        tell(s, { step: "rolled", a, b, to }); if (a === b) T.say(i, "Double!", "good"); await nap(a === b ? 700 : 350); if (past) { if (s.at < HOME) await T.walk(i, HOME); if (!life.alive) return; T.say(i, "Too far!", "bad"); await nap(600); } await T.walk(i, to); if (!life.alive) return;
+        void closeReady(sceneAt(s, to)); tell(s, { step: "rolled", a, b, to }); if (a === b) T.say(i, "Double!", "good"); await nap(a === b ? 700 : 350); if (past) { if (s.at < HOME) await T.walk(i, HOME); if (!life.alive) return; T.say(i, "Too far!", "bad"); await nap(600); } await T.walk(i, to); if (!life.alive) return;
         if (s.at >= HOME) { won = i; break race; }
         await nap(250); await land(i); if (!life.alive) return;
         if (a !== b || s.stuck || go === 2) break;
