@@ -15,7 +15,7 @@ import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { slopeStage, slopeReady, slopeSfx as sfx, TOP, DANGER } from "../lib/slopestage.js";
 import { HIKES, HIKE_MS, READY_MS, hike, warmHike } from "../lib/hikes.js";
-import { musicStop, themeSong } from "../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
 
@@ -29,7 +29,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("slope");
   const loading = slopeReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "menu"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "mountainpath"); // sung on the start screen, unless the film is about to sing it
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question. Right, and you climb one step.", "Quick answers score more. Wrong ones cost you 50 points.", "Steps 5, 9, 13 and 17 are dangerous: get one wrong there and you go back a step.",
@@ -40,10 +40,11 @@ export default async function play(root, game) {
   if (!life.alive) return;
 
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], last = solo ? SOLO_LAST : LAST;
-  musicStop(); // no tune under the climb yet
+  if (film) musicStop(); else musicStart("mountainpath");
   if (film) {
     filmShown = true; if (remote) phoneWait("Eyes on the TV.");
     await playFilm(ARRIVE_FILM, players); if (!life.alive) return;
+    musicStart("mountainpath");
   }
   warm(SUMMIT_FILM);
   players.forEach((p) => { p.step = 0; p.score = 0; p.miss = 0; });
