@@ -26,6 +26,9 @@
 .es-sign { position: absolute; animation: es-in .5s 1.5s both; } .es-sign svg { display: block; width: 100%; height: 100%; overflow: visible; } /* the winner's name on the pub sign */
 .es-sign text { font-family: "Lilita One", sans-serif; fill: #ffecbe; stroke: #460e08; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 
+:is(.es, .pe)[data-g="lie-detector"] { --f: Bungee, sans-serif; --panel: #0d3d49; --gold: #ffd27a; --edge: rgba(240,176,84,.6); --f1: #2b8390; --f2: #155361; --f3: #0a2f3a; }
+:is(.es, .pe)[data-g="lie-detector"] .es-title, .es[data-g="lie-detector"] .es-hs h2 { font-weight: 400; }
+.es[data-g="lie-detector"] .es-title { font-size: calc(var(--k) * 28px / var(--len, 1)); } .es[data-g="lie-detector"] .es-hs h2 { font-size: calc(var(--k) * 21px); }
 :is(.es, .pe)[data-g="close-call"] { --f: Rye, serif; --panel: #5a0c22; --gold: #ffcf6a; --edge: rgba(255,207,106,.6); --f1: #a3203a; --f2: #6d1128; --f3: #3d0716; }
 :is(.es, .pe)[data-g="full-house"] { --f: Yesteryear, cursive; --panel: #5c1236; --gold: #ffd98a; --edge: rgba(255,190,200,.55); --f1: #d9487f; --f2: #9a2257; --f3: #4a0e2c; } .es[data-g="full-house"] .es-title { font-size: calc(var(--k) * 37px / var(--len, 1)); } .es[data-g="full-house"] .es-hs h2 { font-size: calc(var(--k) * 30px); } .pe[data-g="full-house"] .es-title { font-size: 29px; }
 :is(.es, .pe)[data-g="take-your-pick"] { --f: Shrikhand, cursive; --panel: #4a1c66; --gold: #ffd98a; --edge: rgba(255,205,140,.55); --f1: #8a3a8a; --f2: #54246e; --f3: #24103e; }
