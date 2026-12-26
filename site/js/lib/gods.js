@@ -41,3 +41,5 @@ export function hydraEl(W = 700) {
     shake() { again(el, "shake"); },
   };
 }
+/** Blocks won (a number in a laurel wreath) or lost (a number on a storm cloud). */
+export const popEl = (by, cls = "") => h("div", { class: `sg-pop ${by < 0 ? "down" : "up"} ${cls}` }, h("b", {}, by > 0 ? `+${by}` : `−${-by}`));

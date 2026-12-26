@@ -3,7 +3,7 @@
 import { h } from "../lib/util.js";
 import { LEVELS } from "../lib/sums.js";
 import { sumPad, keyPad } from "../lib/sumpad.js";
-import { godEl, godOf, godName } from "../lib/gods.js";
+import { godEl, godOf, godName, popEl } from "../lib/gods.js";
 import { feel, runClock } from "./kit.js";
 import { felt } from "./table.js";
 
@@ -49,7 +49,7 @@ function hydra(m, ctx) {
 export function sumgods(m, ctx) {
   if (m.step === "hydra") return hydra(m, ctx);
   fight = null; wear(); const god = m.god || godOf(ctx.color());
-  if (m.step === "did") { m.ok ? feel.good() : feel.bad(); page(ctx, god, m.big, m.text, h("div", { class: `sgp-by ${m.by < 0 ? "down" : ""}` }, m.by ? `${m.by > 0 ? "Up" : "Down"} ${Math.abs(m.by)}. ` : "", `Your column is ${m.score} high.`)); }
+  if (m.step === "did") { m.ok ? feel.good() : feel.bad(); page(ctx, god, m.big, m.text, h("div", { class: `sgp-by ${m.by < 0 ? "down" : ""}` }, m.by ? `${m.by > 0 ? "Up" : "Down"} ${Math.abs(m.by)}. ` : "", `Your column is ${m.score} high.`)); if (m.by) document.querySelector(".sgp-page .sg-god")?.append(popEl(m.by)); }
   else if (m.step === "end") { m.won ? feel.good() : feel.tap(); page(ctx, god, m.big, m.text); }
   else page(ctx, god, m.big || "Sum of the Gods", m.text || "Watch the TV.", h("div", { class: "sgp-by" }, `You are ${godName(god)}.`));
 }

@@ -8,7 +8,7 @@ import { h, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { lookFelt } from "../lib/looks.js";
-import { godOf, godEl, godsReady, godsSfx as sfx, hydraEl } from "../lib/gods.js";
+import { godOf, godEl, godsReady, godsSfx as sfx, hydraEl, popEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, LEVELS, sumsFor, hydraBlocks } from "../lib/sums.js";
 import { themeSong, musicStart, musicStop } from "../lib/music.js";
 import { playFilm } from "../lib/film.js";
@@ -52,9 +52,9 @@ export default async function play(root, game) {
   const slab = h("div", { class: "sg-board" }, godEl("zeus", "sg-zeus"), h("div", { class: "sg-slab" }, board)), mid = h("div", { class: "sg-mid" });
   const stage = h("div", { class: `sg-stage ${remote ? "many" : "alone"}`, id: "sg", "data-n": N }, h("div", { class: "sg-sky" }), mid, row, slab, low);
   players.forEach((p) => {
-    const god = godEl(p.god), n = h("b", { class: "sg-n" }), tag = h("span", { class: "sg-tag" }), col = h("div", { class: "sg-col" }, god, h("i", { class: "cap" }), h("i", { class: "shaft" }, n), h("i", { class: "foot" }));
-    const el = h("div", { class: "sg-p", "data-pid": String(p.id), style: { "--c": `var(${p.color})` } }, col, h("div", { class: "sg-name" }, p.name), tag);
-    row.append(el); spot.set(p.id, { el, col, n, tag, god });
+    const god = godEl(p.god), n = h("b", { class: "sg-n" }), tag = h("span", { class: "sg-tag" }), col = h("div", { class: "sg-col" }, god, h("i", { class: "cap" }), h("i", { class: "shaft" }), h("i", { class: "foot" })), name = h("span", {}, p.name);
+    const el = h("div", { class: "sg-p", "data-pid": String(p.id), style: { "--c": `var(${p.color})` } }, col, h("div", { class: "sg-seat" }, n), h("div", { class: "sg-name" }, name), tag);
+    row.append(el); spot.set(p.id, { el, col, n, tag, god, name, seen: START });
   });
   let placed = false;
   const place = () => {
@@ -76,21 +76,26 @@ export default async function play(root, game) {
       else if (where === "end") x = 800;
       const s = spot.get(p.id).el.style; s.left = `${x}px`; s.setProperty("--w", `${w}px`);
     });
-    stage.dataset.at = where;
+    stage.dataset.at = where; nameplates();
   }
+  /** Long names are squeezed until they fit their marble plate. */
+  function nameplates() { for (const { name } of spot.values()) { const w = name.offsetWidth, room = name.parentNode.clientWidth, k = Math.min(1, room / (w || 1)); name.style.transform = k < 1 ? `scale(${k.toFixed(3)}, ${Math.max(k, 0.84).toFixed(3)})` : ""; } }
+  document.fonts?.ready.then(nameplates);
   /** The columns: the tallest nearly reaches the top, and nobody ever disappears into the clouds. */
   function heights() {
-    const top = Math.max(14, ...players.map((p) => p.score));
-    players.forEach((p) => { const s = spot.get(p.id); s.col.style.height = `${112 + Math.min(1, p.score / top) * 218}px`; s.n.textContent = p.score; });
-    const lead = Math.max(...players.map((p) => p.score)); ui.hud(solo ? "Your column" : "Tallest", blocks(lead));
+    players.forEach((p) => { const s = spot.get(p.id); if (!s.falling) s.seen = p.score; });
+    const lead = Math.max(...players.map((p) => spot.get(p.id).seen)), top = Math.max(14, lead);
+    for (const s of spot.values()) { s.col.style.height = `${s.tall = 124 + Math.min(1, s.seen / top) * 206}px`; s.n.textContent = s.seen; } ui.hud(solo ? "Your column" : "Tallest", blocks(lead));
   }
   const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`; };
   const clearTags = () => players.forEach((p) => tag(p));
   /** Blocks on or off somebody's column. Returns what really changed: a column can't go below nothing. */
   function move(p, by) {
     const was = p.score; p.score = Math.max(0, p.score + by); const s = spot.get(p.id), d = p.score - was;
-    s.col.append(Object.assign(h("span", { class: `sg-by ${by < 0 ? "down" : "up"}` }, by > 0 ? `+${by}` : `−${-by}`), { onanimationend() { this.remove(); } }));
-    s.el.classList.remove("rise", "zap"); void s.el.offsetWidth; s.el.classList.add(by < 0 ? "zap" : "rise");
+    // a wreath flies down into the score, or a storm cloud breaks over the column: only then does the column change
+    const pop = popEl(by); pop.style.setProperty("--h", `${s.tall}px`); pop.onanimationend = (e) => { if (e.target === pop) pop.remove(); }; s.el.append(pop);
+    s.falling = (s.falling || 0) + 1; s.el.classList.remove("rise", "zap", "scored"); void s.el.offsetWidth; if (by < 0) s.el.classList.add("zap");
+    setTimeout(() => { s.falling--; heights(); s.el.classList.add("scored"); if (by > 0) s.el.classList.add("rise"); }, by < 0 ? 750 : 1450);
     if (by < 0) { const b = h("div", { class: "sg-bolt", html: '<svg viewBox="0 0 120 420" preserveAspectRatio="none"><path d="M44 0 L100 128 L62 146 L108 262 L70 276 L60 420"/></svg>' }), god = s.god.getBoundingClientRect(), box = stage.getBoundingClientRect(), k = box.width / 1600; // from the sky to the top of their head
       b.style.left = `${(god.left + god.width / 2 - box.left) / k - 60}px`; b.style.height = `${Math.max(60, (god.top - box.top) / k - 40)}px`; stage.append(b); setTimeout(() => b.remove(), 900); }
     return d;
