@@ -77,3 +77,4 @@ body.phone[data-felt="lk-bath"] .pk-kings .explain { color: #fff; font-weight: 6
 
 /* the intro film, "The Punch Bowl" (lib/kbfilm.js): palace pink round it on screens of another shape */
 .film.bath { background: linear-gradient(#6d2c46, #4a1a30); }
+.film.disco { background: linear-gradient(#3a1650, #1f0b33); }

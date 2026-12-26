@@ -13,3 +13,8 @@ p = np.asarray(Image.open(SRC + "props.png").convert("RGB")).astype("f4"); top =
 h, w = a.shape; full = Image.fromarray(np.dstack([p, a * 255]).round().astype("uint8"))
 for n, (l, t, r, b), wide in (("bowl", (0, 0, .32, .43), 600), ("smash", (.32, 0, .69, .45), 600), ("barrel", (.7, 0, 1, .43), 420), ("bottle", (.04, .43, .3, 1), 260), ("goblet", (.4, .5, .6, 1), 260)):
     c = full.crop((round(l * w), round(t * h), round(r * w), round(b * h))); save(c.crop(c.getchannel("A").point(lambda v: 255 * (v > 24)).getbbox()), n, wide)
+# The winner's film, Bubble Disco (site/js/lib/kbdisco.js), from concepts/kings-cup/win/src/: kbath3, bathcap, showercap and discoduck, also in cast.js.
+WIN = "/mnt/project-files/concepts/kings-cup/win/src/"
+save(Image.open(WIN + "kbath3.png").crop((269, 319, 948, 1241)), "king3", 440, 88)
+for n in ("bathcap", "showercap"): save(Image.open(f"{WIN}{n}.png").crop((322, 501, 881, 1008)), n, 460, 88) # the same cut, so the two sit alike
+save(Image.open(WIN + "discoduck.png").crop((336, 599, 903, 1068)), "discoduck", 567, 88)
