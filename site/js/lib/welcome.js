@@ -1,6 +1,6 @@
-// Opening welcome: the curtains close on a retro marquee sign ("Welcome to the Fabulous Games Room"),
-// it rises and lights up, holds a few seconds, then the curtains open on the table. Once per browser session.
-import { curtain } from "./curtain.js";
+// The retro marquee sign ("Welcome to the Fabulous Games Room") and the app's opening. Until 2026-12-26 the curtains closed on the sign;
+// Kevin asked for "a small intro video" instead of that curtain, so now the big Vegas dance number plays.
+// (The phones only want the SIGN, so everything the film needs is fetched when it plays.)
 
 export const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 760" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -29,11 +29,31 @@ export const SIGN = `<svg class="wsign-svg" aria-hidden="true" viewBox="0 0 980 
 <g class="neon" filter="url(#ws-nglow)" font-family="Open Sans" font-weight="800" font-size="24" letter-spacing="9" fill="#bff7ef" stroke="#2ee6c9" stroke-width=".7" text-anchor="middle"><text x="494" y="500">OPEN ALL NIGHT</text></g><svg x="442.66" y="519.45" width="100.94" height="90.55" viewBox="-4 -8 76 68"><g fill="#0a0907" stroke="#0a0907" stroke-width="3.4" stroke-linejoin="round"><rect x="27" y="5" width="30" height="30" rx="6.5" transform="translate(9 -6) rotate(16 42 20)"></rect><rect x="6" y="22" width="32" height="32" rx="6.5" transform="rotate(-14 22 38)"></rect></g></svg><svg x="442.66" y="519.45" width="100.94" height="90.55" viewBox="-4 -8 76 68" fill="none" style="color:#bff7ef" filter="url(#ws-nglow)"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><mask id="ws-dmask" maskUnits="userSpaceOnUse" x="-14" y="-18" width="94" height="90"><rect x="-14" y="-18" width="94" height="90" fill="#fff"></rect><rect x="6" y="22" width="32" height="32" rx="6.5" transform="rotate(-14 22 38)" fill="#000" stroke="#000" stroke-width="8"></rect></mask><g mask="url(#ws-dmask)"><g transform="translate(9 -6) rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"></rect><g fill="currentColor" stroke="none"><circle cx="34" cy="12" r="2.6"></circle><circle cx="50" cy="12" r="2.6"></circle><circle cx="50" cy="20" r="2.6"></circle><circle cx="50" cy="28" r="2.6"></circle><circle cx="34" cy="28" r="2.6"></circle><circle cx="34" cy="20" r="2.6"></circle></g></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5"></rect><g fill="currentColor" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"></circle><circle cx="30.5" cy="29.5" r="2.8"></circle><circle cx="22" cy="38" r="2.8"></circle><circle cx="13.5" cy="46.5" r="2.8"></circle><circle cx="30.5" cy="46.5" r="2.8"></circle></g></g></g></svg>
 </svg>`;
 
-export function welcome() {
-  const lift = () => document.documentElement.classList.remove("intro-wait");
-  try { if (sessionStorage.getItem("welcomed")) { lift(); return Promise.resolve(); } sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
-  const el = document.createElement("div");
-  el.className = "wsign";
-  el.innerHTML = SIGN;
-  return curtain({ before: document.fonts.load('48px "Pacifico"').catch(() => {}), show: el, hold: 7600, during: lift }).finally(lift);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The app's opening, once per browser session: the film "Who's In?" (lib/openfilm.js). Browsers hold sound back until somebody presses something, so where that
+ *  is the case the welcome sign waits outside with one button, "I'm in!"; if nobody presses it for 15 seconds the film starts by itself. Resolves when the film is over. */
+export async function welcome() {
+  const root = document.documentElement, lift = () => root.classList.remove("intro-wait");
+  try { if (sessionStorage.getItem("welcomed")) return lift(); sessionStorage.setItem("welcomed", "1"); } catch { /* private mode */ }
+  const door = document.createElement("div");
+  door.className = "opendoor"; door.innerHTML = `<div class="wsign home-sign">${SIGN}</div>`;
+  document.body.append(door);
+  let away = () => {};
+  try {
+    const [{ OPENING }, { playFilm }, { audioOut, soundOn }, { navBar }] = await Promise.all(["openfilm", "film", "fx", "remote"].map((n) => import(`./${n}.js`))), ready = OPENING.load();
+    const a = soundOn() ? audioOut()?.a : null;
+    if (a && a.state !== "running") await Promise.race([wait(250), new Promise((r) => a.addEventListener("statechange", r, { once: true }))]);
+    if (a && a.state !== "running") {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn opendoor-in"; b.textContent = "I’m in!"; door.append(b); b.focus({ preventScroll: true });
+      await Promise.race([wait(15000), new Promise((r) => {
+        const key = (e) => { if (!["Enter", " ", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); r(); };
+        const bar = navBar([{ id: "in", label: "I’m in!" }], r);
+        window.addEventListener("keydown", key, true); door.addEventListener("click", r);
+        away = () => { window.removeEventListener("keydown", key, true); bar(); };
+      })]);
+      away(); b.remove();
+    }
+    if (await Promise.race([ready, wait(12000)]) && !location.hash.replace(/^#\/?/, "")) await playFilm(OPENING, []);
+  } catch (e) { console.warn("opening", e); away(); }
+  lift(); door.remove();
 }
