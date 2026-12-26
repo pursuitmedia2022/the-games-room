@@ -641,9 +641,13 @@ export default function play(root, game) {
     // The trailer, starring the players. A game with its sound off goes straight to the board: the trailer is cut to a song.
     if (filmShown || !soundOn()) return open();
     filmShown = true;
-    UI.screen = "film"; body.innerHTML = ""; // the lounge music plays for as long as a lobby is on the page
+    UI.screen = "film";
     if (phonesOn()) for (const o of online()) party.room.to(o.pid, { t: "wait", text: "Eyes on the TV. You’re in the trailer!" });
-    playFilm(REEL_FILM, players.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) }))).then(open);
+    curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt="">`, during: () => {
+      if (!UI.alive || G !== g) return;
+      body.innerHTML = ""; // the lounge music plays for as long as a lobby is on the page
+      playFilm(REEL_FILM, players.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) }))).then(open);
+    } });
   }
   function resume() {
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.

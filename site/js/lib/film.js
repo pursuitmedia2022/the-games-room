@@ -8,7 +8,7 @@ import { h } from "./util.js";
 import { AVATARS } from "../data/avatars.js";
 import { playerChipCanvas } from "./chips.js";
 import { filmSong, loadSong, musicStop } from "./music.js";
-import { curtainsOpen } from "./curtain.js";
+import { curtainsOpen, holdCurtain } from "./curtain.js";
 import { audioOut } from "./fx.js";
 import { navBar } from "./remote.js";
 
@@ -32,15 +32,14 @@ export async function playFilm(film, players) {
   let done = false, finish, t0 = Infinity, video = null;
   const over = new Promise((r) => (finish = () => { done = true; r(); }));
   window.addEventListener("gamesroom:leave", finish);
-  if (straight) {
-    cover = h("img", { class: "film-still", alt: "", src: stillOf(film) });
-    await Promise.race([cover.decode().catch(() => {}), wait(1200)]); // the last screen stays up until the still is ready
-    if (done) { window.removeEventListener("gamesroom:leave", finish); return; }
-  }
+  if (straight) cover = h("img", { class: "film-still", alt: "", src: stillOf(film) });
+  // Nothing opens on a film that isn't ready: a shut curtain keeps its logo up, and without a curtain the last screen stays where it is.
+  let ready; const readied = new Promise((r) => (ready = r)), behind = holdCurtain(Promise.race([readied, over]));
+  let open = false; // people can see it
   const skip = h("button", { type: "button", class: "btn film-skip" }, "Skip");
-  const el = h("div", { class: `film ${film.look || ""}`, role: "dialog", "aria-label": film.label }, cover, skip);
+  const el = h("div", { class: `film ${film.look || ""}${behind ? "" : " getting"}`, role: "dialog", "aria-label": film.label }, cover, skip);
   const now = () => (performance.now() - t0) / 1000;
-  const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); finish(); } };
+  const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (open || e.key === "Escape") finish(); } }; // OK does nothing until there is something to skip
   window.addEventListener("keydown", key, true);
   skip.addEventListener("click", finish);
   const offBar = navBar([{ id: "skip", label: "Skip" }], finish);
@@ -48,7 +47,7 @@ export async function playFilm(film, players) {
   skip.focus({ preventScroll: true });
   let stopSong = () => {};
   musicStop(); // nothing plays under the film but its own song
-  loadSong(film.song);
+  const song = loadSong(film.song);
 
   /** Put the video under the cover, where it starts to download. */
   const openVideo = () => {
@@ -57,20 +56,32 @@ export async function playFilm(film, players) {
     video.onended = video.onerror = finish;
     el.prepend(video);
   };
+  let shown = false;
+  const moving = async () => { for (const at = video.currentTime; !done && video.currentTime <= at;) await wait(40); };
+  /** Out of sight: start the video, and stop it again as soon as it moves. After that it starts at once. */
+  const prime = async () => {
+    openVideo();
+    await video.play().catch(finish);
+    await moving();
+    if (done || shown) return;
+    video.pause();
+    for (let i = 0; i < 50 && !done && !shown && video.readyState < 4; i++) await wait(40); // and has enough in hand to keep going
+  };
   /** Play it, and take the cover off once the picture is moving. */
   const showVideo = async (from) => {
+    shown = true;
     if (!video) openVideo();
     if (from) video.currentTime = from;
-    const slowStart = setTimeout(finish, 20000); // nothing is coming: on with the game
+    const slowStart = setTimeout(finish, 15000); // nothing is coming: on with the game
     await video.play().catch(finish);
-    for (const at = video.currentTime; !done && video.currentTime <= at;) await wait(40);
+    await moving();
     clearTimeout(slowStart);
     if (done) return;
     cover.classList.add("gone"); setTimeout(() => cover.remove(), 300);
   };
 
   let draw = null;
-  if (straight) openVideo(); // downloads while the curtains open
+  if (straight) await Promise.race([Promise.all([prime(), song, cover.decode().catch(() => {})]), wait(behind ? 15000 : 6000), over]);
   else if (await Promise.race([film.load(), wait(5000), over]) && !done) {
     try {
       draw = await film.make(canvas.getContext("2d"), players);
@@ -78,7 +89,9 @@ export async function playFilm(film, players) {
       else draw(0);
     } catch (e) { console.warn("film", e); draw = null; }
   }
+  ready(); el.classList.remove("getting");
   await Promise.race([curtainsOpen(), over]);
+  open = true;
   if (!done && (draw || canPlay())) {
     if (!draw) await Promise.race([showVideo(0), over]);
     if (!done) { t0 = performance.now() - (video?.currentTime || 0) * 1000; stopSong = joinIn(film.song, now); }
