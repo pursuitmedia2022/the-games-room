@@ -15,7 +15,7 @@ import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { playFilm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
-import { themeSong, musicStop, loadSong } from "../lib/music.js";
+import { themeSong, musicStart, loadSong } from "../lib/music.js";
 import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
 
 const PRIZES = [20_000, 30_000, 50_000, 60_000, 80_000, 100_000, 120_000, 150_000, 180_000, 210_000]; // adds up to a million
@@ -31,7 +31,8 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("vault");
   const loading = vaultReady(), ui = shell(root, game), film = !filmShown;
-  if (film) GOLDIE_FILM.load(); else themeSong("onelastmillion", "menu"); // the film is about to sing the song
+  if (film) GOLDIE_FILM.load();
+  themeSong(film ? "lastmillion" : "onelastmillion", "lastmillion"); // the film is about to sing the song
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question, and every right answer drops money in the tank.", "One wrong answer, or no answer, and you’re out with nothing.",
@@ -39,10 +40,12 @@ export default async function play(root, game) {
       "When somebody goes out, their share stays in the tank for whoever is left.", "Ten questions, a million at most. The biggest haul wins.", "On your own, the whole tank is yours, if you walk in time."],
   });
   if (!life.alive) return;
+  ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
   if (film) {
     filmShown = true; if (party.room) phoneWait("Eyes on the TV. Great Aunt Goldie has some news!");
     await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
-  } else { musicStop(); GOLDIE_FILM.load(); }
+  } else GOLDIE_FILM.load();
+  musicStart("lastmillion");
   loadSong("goldieslunch"); // somebody is bound to need it
   await loading;
   if (!life.alive) return;

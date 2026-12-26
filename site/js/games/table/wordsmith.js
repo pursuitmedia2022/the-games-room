@@ -16,8 +16,13 @@ import { wordStage, worth } from "../../lib/wordstage.js";
 import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { SPELL_FILM } from "../../lib/wsfilm.js";
+import { nameFilm } from "../../lib/wswinfilm.js";
 
 let DICT = null;
+let filmShown = false; // the intro film plays before the first new game each time the app is opened
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 export async function loadWords() {
   if (DICT) return DICT;
@@ -84,13 +89,20 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   lookFelt("words");
   const dictP = loadWords();
+  const film = !filmShown;
+  if (film) SPELL_FILM.load(); else themeSong("spellitout", "letterlounge"); // sung on the start screen, unless the film is about to sing it
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Make words from your seven letter tiles, crossing the words already on the board. The first word covers the gold dice in the middle.", "Coloured squares boost your score: 2L and 3L multiply a letter, 2W and 3W the whole word. Use all seven tiles at once for 50 extra.", "Can't go? Swap your tiles or pass. When the bag runs dry and someone goes out, the highest score wins."],
   });
   if (!life.alive) return;
-  const dict = await dictP;
   const humans = gamePlayers();
   const party = isParty(humans);
+  if (film && !saved) { // not when they carry on with a game
+    filmShown = true; musicStop(); if (party) phoneWait("Eyes on the TV. The letters are dancing.");
+    await playFilm(SPELL_FILM, humans); if (!life.alive) return;
+  }
+  musicStart("letterlounge");
+  const dict = await dictP;
   const players = humans.slice(0, 4);
   if (players.length < 2) players.push(cpuPlayer(0, "Computer"));
   let bag = newBag();
@@ -256,6 +268,12 @@ export default async function play(root, game) {
   const mine = party ? (best.cpu ? "" : "good") : best === players[0] ? "good" : "bad";
   put(acts, tv ? null : h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
   phoneWait(`${best.name} wins with ${best.score}!`);
-  await nextOrAuto(acts, humans, "Final scores", 7000);
-  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game) });
+  const champs = players.filter((p) => p.score === best.score && !p.cpu);
+  if (champs.length) nameFilm(champs).load();
+  await nextOrAuto(acts, humans, "Final scores", 7000); if (!life.alive) return;
+  if (champs.length) { // the winner's name in golden tiles, unless the computer won
+    if (party) phoneWait("Eyes on the TV! Somebody's name is going up in gold.");
+    await playFilm(nameFilm(champs), humans); if (!life.alive) return;
+  }
+  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game), end: { winners: champs } });
 }

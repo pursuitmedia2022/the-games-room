@@ -2,19 +2,19 @@
 // doodle(m, ctx) handles every { t: "dd", step } message from the TV.
 import { h, countdown } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { fitCanvas, drawStroke, drawTail, redraw, INKS, SIZES, PAPER, BOX_W, BOX_H, crayonEl, spiralEl, ringTimer, waxMask } from "../lib/doodle.js";
+import { fitCanvas, drawStroke, drawTail, redraw, INKS, SIZES, PAPER, BOX_W, BOX_H, potEl, ringTimer, waxMask } from "../lib/doodle.js";
 
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
 let guessUi = null; // the live guess screen, so feedback can land in it
 
-// Sketch pad look (Kevin 2026-12-13): pad page with a spiral, Kalam handwriting, sticky notes, V1's felt crayon box.
+// Before Words (Kevin's pick 2026-12-26): a piece of the cave wall, pots of paint, words cut in stone and guesses on scraps of hide.
 function ring(ms, ctx) {
   const r = ringTimer();
   if (ms) ctx.clock(countdown(ms, (l) => r.set(l / ms, l), () => {})); else r.el.style.visibility = "hidden";
   r.set(1, ms || 0);
   return r.el;
 }
-const page = (...kids) => h("div", { class: "dd-ppage" }, spiralEl(), ...kids);
+const page = (...kids) => h("div", { class: "dd-ppage" }, ...kids);
 
 function clockBar(ms, ctx) {
   if (!ms) return null;
@@ -25,7 +25,7 @@ function clockBar(ms, ctx) {
 }
 
 export function doodle(m, ctx) {
-  document.body.classList.remove("on-felt");
+  document.body.classList.add("on-felt"); document.body.dataset.felt = "lk-cave";
   if (m.step === "fb") { if (guessUi && document.contains(document.querySelector(".dd-p"))) guessUi.fb(m); else if (m.text) feel.good(); return; }
   if (m.step === "guess" && guessUi && guessUi.mask && guessUi.mask.isConnected) { guessUi.mask.textContent = m.mask; return; }
   guessUi = null;
@@ -39,13 +39,13 @@ export function doodle(m, ctx) {
       h("p", { class: "wait-text center" }, `You got it: ${m.word}`), h("div", { class: "pk-res-score" }, `Score ${Number(m.score || 0).toLocaleString()}`),
       h("p", { class: "explain center" }, "Watch everyone else try.")));
   }
-  ctx.screen(h("div", { class: "wait" }, h("div", { class: "dd-plbl" }, "DOODLE DUEL"), h("p", { class: "wait-text" }, m.text || "Watch the TV.")));
+  ctx.screen(h("div", { class: "wait" }, h("p", { class: "wait-text" }, m.text || "Watch the TV.")));
 }
 
 function pick(m, ctx) {
   feel.good();
   let done = false;
-  ctx.screen(h("div", { class: "dd-p" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, "YOUR TURN TO DRAW"), h("h2", { class: "dd-ptitle" }, "Pick a word"),
+  ctx.screen(h("div", { class: "dd-p" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, "Your turn to draw"), h("h2", { class: "dd-ptitle" }, "Pick a word"),
     h("p", { class: "explain center" }, "Only you can see these. Harder words score more."),
     h("div", { class: "dd-words" }, m.words.map((w, i) => h("button", { type: "button", class: "dd-word " + w.k, onclick: () => {
       if (done) return; done = true; feel.thunk(); ctx.send({ t: "ddpick", id: m.id, i });
@@ -60,23 +60,22 @@ function draw(m, ctx) {
   let ink = INKS[0], size = SIZES[1], erasing = false;
   let g = null;
   waxMask(cv);
-  const pad = h("div", { class: "dd-ppaper", style: { background: PAPER } }, cv);
+  const pad = h("div", { class: "dd-ppaper" }, cv);
   const fb = h("div", { class: "dd-pfb", "aria-live": "polite" });
   const inks = h("div", { class: "dd-inks" });
   const sizes = h("div", { class: "dd-sizes" });
   const paintTools = () => {
     [...inks.children].forEach((b, i) => b.classList.toggle("on", !erasing && INKS[i] === ink));
     sizes.replaceChildren(...SIZES.map((s, i) => h("button", { type: "button", class: "dd-size" + (s === size ? " on" : ""), "aria-label": `Pen size ${s}`, onclick: () => { size = s; feel.tick(); paintTools(); } }, h("i", { style: { width: s / 2.4 + 4 + "px", height: s / 2.4 + 4 + "px" } }))),
-      h("button", { type: "button", class: "dd-tool" + (erasing ? " on" : ""), onclick: () => { erasing = !erasing; feel.tick(); paintTools(); } }, "rub"),
-      h("button", { type: "button", class: "dd-tool", onclick: () => { if (!strokes.length) return; strokes.pop(); redraw(g, strokes); ctx.send({ t: "ddd", k: "u" }); feel.tick(); } }, "undo"),
-      h("button", { type: "button", class: "dd-tool", onclick: () => { strokes.length = 0; redraw(g, strokes); ctx.send({ t: "ddd", k: "x" }); feel.thunk(); } }, "clear"));
+      h("button", { type: "button", class: "dd-tool" + (erasing ? " on" : ""), onclick: () => { erasing = !erasing; feel.tick(); paintTools(); } }, "Rub"),
+      h("button", { type: "button", class: "dd-tool", onclick: () => { if (!strokes.length) return; strokes.pop(); redraw(g, strokes); ctx.send({ t: "ddd", k: "u" }); feel.tick(); } }, "Undo"),
+      h("button", { type: "button", class: "dd-tool", onclick: () => { strokes.length = 0; redraw(g, strokes); ctx.send({ t: "ddd", k: "x" }); feel.thunk(); } }, "Clear"));
   };
-  // the crayon box: one crayon per ink, the chosen one pops up
-  inks.append(...INKS.map((c) => { const b = h("button", { type: "button", class: "dd-ink", style: { "--ink": c }, "aria-label": "Colour", onclick: () => { ink = c; erasing = false; feel.tick(); paintTools(); } }); b.append(crayonEl(c, 110, 26, { up: true })); return b; }));
-  const box = h("div", { class: "dd-cbox" }, inks, h("div", { class: "dd-cfront" }, h("b", {}, "DOODLE DUEL"), h("small", {}, " · 9 CRAYONS")));
+  // a pot for every colour, the chosen one pops up
+  inks.append(...INKS.map((c) => { const b = h("button", { type: "button", class: "dd-ink", style: { "--ink": c }, "aria-label": "Colour", onclick: () => { ink = c; erasing = false; feel.tick(); paintTools(); } }); b.append(potEl(c)); return b; }));
   paintTools();
   ctx.screen(h("div", { class: "dd-p dd-pdraw" }, page(
-    h("div", { class: "dd-ptop" }, h("div", { class: "dd-pword" }, h("small", {}, "Draw this:"), h("b", {}, m.word)), ring(m.ms, ctx)), pad, fb, box, sizes)));
+    h("div", { class: "dd-ptop" }, h("div", { class: "dd-pword" }, h("small", {}, "Draw this:"), h("b", {}, m.word)), ring(m.ms, ctx)), pad, fb, inks, sizes)));
   g = fitCanvas(cv);
   const ro = new ResizeObserver(() => { g = fitCanvas(cv); redraw(g, strokes); });
   ro.observe(cv);
@@ -132,9 +131,9 @@ function guess(m, ctx) {
     feel.thunk();
     input.value = "";
     input.focus();
-  } }, note, h("button", { class: "c3p-btn gold big", type: "submit" }, "Stick it"));
-  ctx.screen(h("div", { class: "dd-p dd-pguess" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, `${String(m.artist || "").toUpperCase()} IS DRAWING`),
-    maskEl, form, fb, mine, h("p", { class: "explain center small" }, "Watch the TV and guess as often as you like.")));
+  } }, note, h("button", { class: "c3p-btn gold big", type: "submit" }, "Grunt it"));
+  ctx.screen(h("div", { class: "dd-p dd-pguess" }, clockBar(m.ms, ctx), h("div", { class: "dd-plbl" }, `${m.artist || "Somebody"} is drawing`),
+    maskEl, form, fb, mine, h("p", { class: "explain center small" }, "Watch the cave wall and guess as often as you like.")));
   input.focus();
   guessUi = { mask: maskEl, fb: (x) => {
     if (x.close) { feel.good(); fb.textContent = `"${x.text}" is close!`; fb.className = "dd-gfb close"; }

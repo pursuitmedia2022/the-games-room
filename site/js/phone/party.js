@@ -416,7 +416,7 @@ function ladder(m, ctx) {
   ctx.screen(h("div", { class: "pk-ladder" }, clockBar(m, ctx), t.el, h("div", { class: "pk-ladder-say" }, question(m), m.risk ? h("p", { class: "explain" }, m.risk) : null), h("div", { class: "pk-ladder-btns" }, up, bank)));
 }
 
-/* ---------- Doodle Duel, The House draws: a torn strip of the sketch pad and sticky notes ---------- */
+/* ---------- Doodle Duel, The House draws: four slabs of stone ---------- */
 function sketch(m, ctx) {
   let done = false;
   const notes = h("div", { class: "dd-answers" }, m.options.map((o, i) => h("button", { type: "button", class: "pk-tile dd-ans", onclick: (e) => {
@@ -424,7 +424,7 @@ function sketch(m, ctx) {
     e.currentTarget.classList.add("hit"); notes.classList.add("locked");
     lockAfter(ctx, m, o, 260);
   } }, answerChip(i, "k"), h("span", { class: "t" }, o))));
-  ctx.screen(h("div", { class: "dd-psketch" }, clockBar(m, ctx), h("p", { class: "question dd-strip" }, m.q), notes));
+  ctx.screen(h("div", { class: "dd-pslabs" }, clockBar(m, ctx), h("p", { class: "question" }, m.q), notes));
 }
 
 export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, cannon, gorge, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum };
