@@ -39,7 +39,7 @@ export const CAST = [
   { id: "lucky", n: "Lucky", set: 5, c: "2f8f4e", l: "" },
   { id: "baron", n: "The Baron", set: 5, c: "c48a1c", l: "" },
   { id: "pudge", n: "Lord Pudge", set: 5, c: "27408f", l: "" },
-  { id: "kbath", n: "The King in the Bath", set: 6, c: "c23a6b", l: "Kings Cup idea 1." }, { id: "kpine", n: "King Pineapple", set: 6, c: "17897f", l: "Kings Cup idea 2." },
+  { id: "kbath", n: "The King in the Bath", set: 6, c: "c23a6b", l: "Kings Cup idea 1." }, { id: "kbath1", n: "The King, shouting", set: 6, c: "c23a6b", l: "The Punch Bowl film." }, { id: "kbath2", n: "The King, suspicious", set: 6, c: "c23a6b", l: "The Punch Bowl film." }, { id: "butler", n: "The palace butler", set: 6, c: "2a2a38", l: "The Punch Bowl film." }, { id: "butler1", n: "The palace butler, horrified", set: 6, c: "2a2a38", l: "The Punch Bowl film." }, { id: "kpine", n: "King Pineapple", set: 6, c: "17897f", l: "Kings Cup idea 2." },
   { id: "krock", n: "The King of Rock", set: 6, c: "c9971f", l: "Kings Cup idea 3." }, { id: "kpeng", n: "King Penguin", set: 6, c: "1f3f86", l: "Kings Cup idea 4." },
   { id: "len", n: "Leaky Len", set: 6, c: "2a62c9", l: "" }, { id: "goat", n: "Gruff the goat", set: 6, c: "7a4fc0", l: "" }, // Last Orders: the plumber, and the goat on the bar in the film
   { id: "pint", n: "Father Pint", set: 6, c: "purple", l: "" }, // Truth or Sip's host, not a player character
@@ -233,13 +233,15 @@ const BUILD = {
     return K; },
   barrycap(c) { const K = kit("#eeb48e", c), g = new T.Group(); flycap(K, at(K, [0, .3, .02], [0, 0, 0], g)); return { g }; },
   // the kings of Kings Cup (theme ideas, 2026-12-26)
-  kbath(c) { const K = kit("#f7c3a4", c, "#2e1410"), H = HAIR(0xf4efe6), F = gloss("#ffffff", { roughness: .3 }), au = GOLD();
-    K.eyes(.12, .25); K.brows(.33, .26, .17, H, .06, .12); cheeks(K, "#f07f78", .55, -.12, .14); nose(K, "#ee9a80", -.05, .12);
-    for (const d of [1, -1]) K.tube([[0, -.2, .27], [d * .22, -.27, .31], [d * .46, -.25, .29], [d * .66, -.08, .26], [d * .6, .03, .26]], .085, H, K.g, 2); smile(K, -.44, .16, .06);
+  kbath(c, mood = 0) { // mood, for his film: 1 shouting, 2 suspicious
+    const K = kit("#f7c3a4", c, "#2e1410"), H = HAIR(0xf4efe6), F = gloss("#ffffff", { roughness: .3 }), au = GOLD();
+    K.eyes(.12, .25); K.brows([.33, .27, .3][mood], .26, .17, H, .06, [.12, -.34, -.2][mood]); cheeks(K, "#f07f78", .55, -.12, .14); nose(K, "#ee9a80", -.05, .12);
+    for (const d of [1, -1]) K.tube([[0, -.2, .27], [d * .22, -.27, .31], [d * .46, -.25, .29], [d * .66, -.08, .26], [d * .6, .03, .26]], .085, H, K.g, 2); if (mood === 1) K.ball([0, -.5, .24], .2, K.dark, [1.05, .85, .35]); else if (mood) K.tube([[-.14, -.46, .24], [0, -.43, .25], [.14, -.46, .24]], .03, K.dark); else smile(K, -.44, .16, .06);
     { const q = rng(9); for (let i = 0; i < 46; i++) { const a = PI + PI * (i / 45), r = .93 + q() * .12; K.ball([Math.cos(a) * r, Math.sin(a) * r, .1 + q() * .22], .12 + q() * .11, F); } for (let i = 0; i < 16; i++) { const a = PI * 1.25 + PI * .5 * q(); K.ball([Math.cos(a) * .78, Math.sin(a) * .8, .24], .1 + q() * .08, F); } }
     { const h = at(K, [0, .68, 0], [.06, 0, .04]), C = mt("#ff8fb6", { roughness: .3, clearcoat: 1 }); K.ball([0, .16, -.02], .92, C, [1, .6, .62], h); for (let i = 0; i < 26; i++) { const a = i / 26 * 2 * PI; K.ball([Math.cos(a) * .9, .02, Math.sin(a) * .5], .12, gloss("#fff"), [1, .8, 1], h); } for (const [x, y] of [[-.5, .32], [-.18, .2], [.2, .24], [.52, .3], [0, .45]]) K.ball([x, y, .5 - Math.abs(x) * .22 - (y - .2) * .4], .07, gloss("#fff"), [1, 1, .5], h);
       const k = at(K, [.05, .62, 0], [0, 0, -.1], h); K.add(lathe([[.44, 0], [.5, .02], [.5, .14], [.52, .3], [.49, .3], [.44, .1]]), two(au), [0, 0, 0], [0, 0, 0], [1, 1, .85], k); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; K.add(cone(.17, .42, 4), au, [Math.cos(a) * .5, .46, Math.sin(a) * .42], [0, -a, 0], [.35, 1, 1], k); K.ball([Math.cos(a) * .5, .7, Math.sin(a) * .42], .07, gloss("#fff4d8"), [1, 1, 1], k); } for (let i = 0; i < 5; i++) { const a = PI * (.14 + .18 * i); K.ball([Math.cos(a) * .52, .15, Math.sin(a) * .44], .065, gloss(["#e0262f", "#37a6ff"][i % 2]), [1, 1, 1], k); } }
     { const f = at(K, [.98, -.5, .42], [0, -.3, 0]), Y = gloss("#ffd21f"); K.ball([0, -.02, 0], .25, Y, [1.2, .8, .9], f); K.ball([-.12, .25, .05], .17, Y, [1, 1, 1], f); K.ball([-.29, .22, .08], .07, gloss("#ff7a1a"), [1.3, .5, 1], f); K.ball([-.18, .3, .19], .028, K.dark, [1, 1, 1], f); } return K; },
+  kbath1(c) { return BUILD.kbath(c, 1); }, kbath2(c) { return BUILD.kbath(c, 2); },
   kpine(c) { const K = kit("#ffcf3f", c, "#3a1d08"), Y = gloss("#f2a21c", { roughness: .4 }), G = [mt("#2f9a45", { roughness: .5 }), mt("#1f7a38", { roughness: .5 }), mt("#58bd4e", { roughness: .5 })], au = GOLD();
     for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * PI; for (const [r, z] of [[.99, .06], [.9, .17]]) { const t = a + (r < .95 ? PI / 40 : 0); if (r < .95) continue; K.add(cone(.1, .13, 4), Y, [Math.cos(t) * 1.03, Math.sin(t) * 1.03, z], [0, 0, t - PI / 2], [1, 1, 1]); } }
     K.eyes(.12, .25); K.brows(.34, .26, .16, mt("#b3661a"), .045, .1); cheeks(K, "#ff8a4a", .52, -.12, .12); grin(K, -.24, .32, .36);
@@ -256,6 +258,15 @@ const BUILD = {
     K.eyes(.1, .27, K.dark, .085); K.add(cone(.2, .44, 32), O, [0, -.1, .34], [PI / 2 + .15, 0, 0], [1.25, 1, .62]); K.tube([[-.2, -.14, .24], [0, -.16, .46], [.2, -.14, .24]], .014, mt("#a8560a")); cheeks(K, "#ffb0b8", .5, -.12, .1);
     { const k = at(K, [.06, 1.08, 0], [0, 0, -.12]); k.scale.setScalar(1.05); K.add(lathe([[.44, 0], [.5, .02], [.5, .14], [.52, .3], [.49, .3], [.44, .1]]), two(au), [0, 0, 0], [0, 0, 0], [1, 1, .85], k); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; K.add(cone(.17, .42, 4), au, [Math.cos(a) * .5, .46, Math.sin(a) * .42], [0, -a, 0], [.35, 1, 1], k); K.ball([Math.cos(a) * .5, .7, Math.sin(a) * .42], .07, gloss("#bfeaff"), [1, 1, 1], k); } for (let i = 0; i < 5; i++) { const a = PI * (.14 + .18 * i); K.ball([Math.cos(a) * .52, .15, Math.sin(a) * .44], .065, gloss(["#37d6ff", "#e0267f"][i % 2]), [1, 1, 1], k); } }
     { const R = wool("#e0264f", { sheen: 1 }), W = wool("#fff"); K.tube([[-.82, -.56, .2], [-.4, -.84, .32], [0, -.92, .34], [.4, -.84, .32], [.82, -.56, .2]], .15, R); for (let i = 0; i < 4; i++) K.add(rbox(.32, .15, .12, .04), i % 2 ? W : R, [.5 + i * .03, -.92 - i * .14, .38], [0, 0, .12]); } return K; },
+  // the palace butler, in The Punch Bowl film: 0 dignified, 1 horrified
+  butler(c, mood = 0) { const K = kit("#f0c9a8", c, "#2a1a14"), H = [HAIR(0x9a9aa4), HAIR(0x7e7e8a)], B = mt("#17151d", { roughness: .4, sheen: 1 }), au = GOLD();
+    for (const d of [1, -1]) { for (let i = 0; i < 5; i++) K.ball([d * (.93 + .03 * (i % 2)), .5 - i * .14, .06], .15 - i * .008, H[i % 2]); K.tube([[d * .92, .3, .16], [d * .86, .02, .2], [d * .74, -.14, .2]], .1, H[0], K.g, 2); }
+    for (let i = 0; i < 9; i++) { const u = i / 8; K.tube([[-.88, .5 + u * .05, .12 - u * .2], [-.42, .92 + u * .1, .26 - u * .3], [.2, .98 + u * .12, .24 - u * .32], [.86, .56 + u * .06, .1 - u * .2]], .07, H[i % 3 ? 0 : 1], K.g, 1); } // four strands, combed over
+    nose(K, "#e2a27e", -.06, .14); K.eyes(mood ? .15 : .1, .26, undefined, mood ? .1 : .068); K.brows(mood ? .48 : .32, .26, .18, H[1], .055, mood ? .3 : -.04); cheeks(K, "#e8947c", .54, -.14, .11);
+    if (mood) K.ball([0, -.46, .2], .2, K.dark, [.85, 1.05, .35]); else { for (const d of [1, -1]) K.ball([d * .26, .185, .19], .13, mt("#f0c9a8"), [1.05, .42, .5]); K.tube([[-.17, -.43, .2], [0, -.39, .215], [.17, -.43, .2]], .032, K.dark); }
+    K.add(tor(.2, .026), au, [.27, .12, .245]); K.tube([[.47, .08, .24], [.64, -.12, .22], [.76, -.42, .2], [.84, -.62, .1]], .014, au);
+    for (const d of [1, -1]) K.add(rbox(.34, .34, .06, .02), gloss("#ffffff"), [d * .3, -.84, .18], [0, 0, d * .5], [1, 1, 1]); bow(K, [0, -.95, .3], 1.0, B); return K; },
+  butler1(c) { return BUILD.butler(c, 1); },
   // the dogs' club (Hold'em): a dog's face made of the same parts as everyone else's
   brutus(c) { const K = kit("#f3dfbe", c, "#2a1408"), B = wool("#a8622f", { sheen: .6 }), W = wool("#fff6e6", { roughness: .7 }), F = wool("#2b2830", { sheen: .8 });
     for (const d of [1, -1]) { const e = at(K, [d * .8, .66, .04], [0, 0, -d * .5]); K.ball([0, 0, 0], .3, B, [1, .72, .5], e); K.ball([d * .1, -.2, .13], .24, B, [.95, 1, .42], e); }
