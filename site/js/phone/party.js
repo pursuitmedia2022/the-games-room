@@ -7,7 +7,6 @@ import { truthlab } from "./truthlab.js";
 import { flood } from "./flood.js";
 import { overboard } from "./overboard.js";
 import { climb } from "./takeyourpick.js";
-import { gorgePad as gorge } from "./doublebill.js";
 import { haunt } from "./opera.js";
 import { pastPad as past } from "./timeline.js";
 import { h, countdown } from "../lib/util.js";
@@ -368,7 +367,7 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-pslabs" }, clockBar(m, ctx), h("p", { class: "question" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, gorge, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
+export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];

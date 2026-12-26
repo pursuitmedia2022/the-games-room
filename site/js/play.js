@@ -283,8 +283,8 @@ function handle(m) {
     case "ob": clearTimeout(queued); overboardPage(m, ctx); break;
     // Last Orders, Beer Flood: up goes your stool, or down goes your pint (phone/flood.js)
     case "bf": clearTimeout(queued); floodPage(m, ctx); break;
-    // Double Bill: who is on which bridge, and how you did (phone/doublebill.js). The first two change the screen that's up.
-    case "db": if (!["who", "hold"].includes(m.step)) clearTimeout(queued); doublebill(m, ctx); break;
+    // Double Bill, the jungle race: your dice, the skull, and what happened to you (phone/doublebill.js)
+    case "db": clearTimeout(queued); doublebill(m, ctx); break;
     // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
     case "op": clearTimeout(queued); opera(m, ctx); break;
     // Timeline: where you got to (phone/timeline.js)

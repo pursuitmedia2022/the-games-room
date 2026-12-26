@@ -7,12 +7,13 @@ export const HUBS = [
     blurb: "Quick-fire quizzes and game-show fun for friends and family.",
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
     // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
-    games: ["timeline", "uphill-battle", "one-take", "full-house", "take-your-pick", "sound-check", "last-million", "odd-one-out", "lie-detector", "double-bill"] },
+    games: ["timeline", "uphill-battle", "one-take", "full-house", "take-your-pick", "sound-check", "last-million", "odd-one-out", "lie-detector"] },
   { id: "classic", players: "1–8", name: "Board Games", rank: "Q", suit: "♠", logo: "/brand/hubs/board-games.svg", emblem: "classic",
     blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
+    // Double Bill moved here from Trivia when it became a dice race, 2026-12-27.
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Sum of the Gods second (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
-    games: ["capitalism", "sum-of-the-gods", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
+    games: ["capitalism", "sum-of-the-gods", "spectrum", "broadside", "double-bill", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
   { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
     blurb: "Last Card, Mine’s Bigger, Doghouse Poker, blackjack and roulette. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
