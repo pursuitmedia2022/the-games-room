@@ -10,6 +10,7 @@ import { gamePlayers, isParty, phoneTell, COLORS, party as P } from "../../lib/p
 import { roll } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { lookFelt } from "../../lib/looks.js";
+import { themeSong, musicStop } from "../../lib/music.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
 import { pyramidStage, pyramidsReady, valleyReady, pyramidSfx as sfx, FULL } from "../../lib/pyramidstage.js";
 
@@ -39,6 +40,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = valleyReady(), ui = shell(root, game);
+  themeSong("mightychoir", "menu"); // sung on the start screen, then the usual lounge music
   const len = optionRow("How big?", [{ id: "full", label: "Full pyramid" }, { id: "quick", label: "Quick one" }], "mb-size", "full");
   await intro(ui.body, game, {
     rules: ["Everyone shares the same dice. Take turns to pick one.", "3, 4, 5 or 6: lay that many stones on your pyramid.", "2: the cat steals two stones from anyone you like.", "1: the crocodile eats four stones off anyone you like.",
@@ -49,7 +51,7 @@ export default async function play(root, game) {
   const size = len.value(), full = FULL[size];
   await Promise.all([loading, pyramidsReady(size)]);
   if (!life.alive) return;
-  lookFelt("pyramid");
+  lookFelt("pyramid"); musicStop();
   const people = gamePlayers(), party = isParty(people), seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", stones: 0, laid: 0 }));
   if (seats.length < 2) {
     const used = new Set(seats.map((s) => s.p.icon)), cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => !used.has(id))).slice(0, 3);
