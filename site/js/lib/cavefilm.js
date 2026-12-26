@@ -9,7 +9,7 @@ const pic = (n) => new Promise((done) => { const i = new Image(), key = n.split(
 const FILES = ["film/stage", "film/mammoth", "wall", "embers", "flame", `${LOGO}stone`, `${LOGO}mammoth`, `${LOGO}hunter`];
 /** Fetch everything the film needs, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all(FILES.map(pic)).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
-export const WALL_FILM = { label: "Doodle Duel intro film", song: "oogadraw", length: LEN, video: DIR + "film/intro.mp4", busy: 7.6, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players)) };
+export const WALL_FILM = { look: "wall", label: "Doodle Duel intro film", song: "oogadraw", length: LEN, video: DIR + "film/intro.mp4", busy: 7.6, load, make: async (ctx, players) => offTheWall(ctx, await castOf(players)) };
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
