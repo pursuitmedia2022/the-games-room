@@ -69,7 +69,7 @@ export function optionRow(label, options, key, def) {
 
 /** Local players for pass-the-remote games (no phones joined): "Player 1", "Player 2"... */
 export function localPlayers(n) {
-  return Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: `Player ${i + 1}`, icon: ICONS[(i * 5) % ICONS.length].id, color: COLORS[i % COLORS.length], remote: false, score: 0 }));
+  return Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: `Player ${i + 1}`, icon: ICONS[(i * 7) % ICONS.length].id, color: COLORS[i % COLORS.length], remote: false, score: 0 }));
 }
 
 /** A computer player. */

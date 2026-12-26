@@ -1,0 +1,12 @@
+// What the lift says along the bottom of Never Have I Ever (games/table/never-have-i-ever.js). {n} is a player who has just gone down.
+export const LIFT = {
+  start: ["Welcome aboard. This lift mostly goes down.", "Penthouse for saints. Basement for everyone we know.", "Mind the doors. And your reputation."],
+  ask: ["Honesty, please. The lift can tell.", "Doors closing. Own up.", "Nobody’s looking. Except everyone.", "Think carefully. Your mother may have the footage.", "The cables creak when you lie.", "No whispering in the lift, please.", "Which floor would you like? It’s not up to you.",
+    "Remember that weekend? So does the lift.", "Please keep your secrets away from the doors.", "Take your time. The basement’s open all night.", "It still counts if you were on holiday.", "It still counts if you don’t remember it.", "Your face has already answered.", "The harp lessons are still free, if you qualify."],
+  none: ["Not one of you? The lift is suspicious.", "Nobody? Heaven will need to see some proof.", "Lovely. Somebody is lying, but lovely.", "The basement is very disappointed.", "All angels. Terrible for business."],
+  one: ["Going down. {n}, mind the flames.", "Just you, {n}? How awkward.", "All eyes on {n}. Story, please.", "{n} travels alone. As usual.", "One for the basement: {n}.", "We’d like to hear more about that, {n}.", "{n} didn’t even blink."],
+  some: ["Going down. Mind the flames.", "Sharing a lift, sharing the shame.", "{n} looked far too comfortable with that one.", "Next stop, regret.", "The basement sends its love.", "It’s getting warm in here, {n}.", "{n}, we need the full story.", "Harps are off. Hot jazz is on.", "Down we go. Please hold the handrail, {n}.", "Somebody ask {n} when. And why.", "Room service is bringing marshmallows."],
+  fresh: ["{n} has been moved to the smoking floor.", "Heaven has let {n}’s room go.", "New name plate for {n}. It’s fireproof.", "{n}, your halo deposit won’t be returned.", "Is something burning? Ah. It’s {n}."],
+  all: ["All of you? The cables aren’t built for this.", "A full house going down. We’re so proud.", "Everybody! You deserve each other.", "The penthouse has a vacancy. Several, in fact."],
+  solo: ["Going down. Mind the flames.", "Next stop, regret.", "Nobody else heard that. Probably.", "The basement sends its love.", "The lift won’t tell. It will charge extra, though.", "It’s getting warm in here."],
+};
