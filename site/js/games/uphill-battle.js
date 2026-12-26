@@ -158,7 +158,7 @@ export default async function play(root, game) {
   function rules() {
     const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
     show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quick ones score more."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
-      solo ? null : rule("In the lead?", "Three wrong in a row? Down you go."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win, and send somebody back two steps."), rule("The flag", `${solo ? `Reach it for` : `First one there wins`} 500 points.`)), go);
+      solo ? null : rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win, and send somebody back two steps."), rule("The flag", `${solo ? `Reach it for` : `First one there wins`} 500 points.`)), go);
     return new Promise((done) => {
       let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
       const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
