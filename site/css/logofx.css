@@ -152,3 +152,4 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .ccl > .ccl-flash { inset: auto; animation-name: ccl-flash; background: radial-gradient(closest-side, rgba(255, 176, 60, .95), rgba(255, 176, 60, .5) 50%, rgba(255, 176, 60, 0)); }
 .ccl > .ccl-fly { animation-name: ccl-fly; }
 @keyframes ccl-sway { from { transform: rotate(-3.4deg) } to { transform: rotate(3.4deg) } }
+.pcard .mid img[src*="/games/full-house."] { scale: .78; } /* Kevin 2026-12-26: too large on its menu card; the lobby and curtain keep the full size */
