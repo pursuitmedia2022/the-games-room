@@ -32,10 +32,13 @@ const poke = (p, root) => p.evaluate((root) => {
   if (/^Wait/.test(b.textContent)) return; if (/Stop|Shoot/.test(b.textContent) && Math.random() < .93) return; b.click();
 }, root).catch(() => {});
 
+/** The winner's film, before the cashier page. */
+const won = async (p, name) => { const f = p.locator(".film:not(.out)"); if (!await f.count()) return 0; await shot(p, name, 2500); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }).catch(() => {}); return 1; };
 async function follow(tv, tag, poker, limit) {
-  const end = Date.now() + limit, rounds = new Set(), games = new Set(), breaks = new Set(); let last = 0, was = null, talk = "";
+  const end = Date.now() + limit, rounds = new Set(), games = new Set(), breaks = new Set(); let last = 0, was = null, talk = "", films = 0, top = "";
   while (Date.now() < end) {
-    const s = await state(tv); if (s.done) break; was = s; s.bad.forEach((b) => check(false, `${tag}: ${b}`)); if (s.round) rounds.add(s.round); if (s.ch) games.add(s.ch);
+    if (await won(tv, `${tag}-film-win`)) { films++; continue; }
+    const s = await state(tv); if (s.done) break; if (/home/.test(s.over)) top = await tv.locator(".bp-over b").textContent({ timeout: 500 }).catch(() => top); was = s; s.bad.forEach((b) => check(false, `${tag}: ${b}`)); if (s.round) rounds.add(s.round); if (s.ch) games.add(s.ch);
     if (s.say && !s.over) await shot(tv, `${tag}-say`, 120); if (s.open && /poison/.test(s.title)) await shot(tv, `${tag}-pick`, 200); if (s.open && s.results) await shot(tv, `${tag}-results`, 150);
     if (s.open && !/poison/.test(s.title) && !s.results && (s.ch || !tag.startsWith("solo"))) await shot(tv, `${tag}-play`, 150); if (s.title === "Line it up" && s.open) await shot(tv, `${tag}-aim`, 100);
     if (/to throw|, throw!/.test(s.mid) && !s.open && !s.over) await shot(tv, `${tag}-throw`, 60); if (s.over === "SUNK!") await shot(tv, `${tag}-sunk`, 200); if (s.broken > last && s.close) { last = s.broken; breaks.add(s.mid); await shot(tv, `${tag}-smash${last}`, 60); } if (/home/.test(s.over)) { await shot(tv, `${tag}-home`, 300); check(s.broken === s.x, `${tag}: ${s.x} cups down but ${s.broken} things broken`); check(s.up + s.x === 12, `${tag}: ${s.up} cups up, ${s.x} down`); }
@@ -43,7 +46,7 @@ async function follow(tv, tag, poker, limit) {
     if (process.env.TALK && s.mid + s.title + s.say !== talk) { talk = s.mid + s.title + s.say; console.log(((Date.now() - end + limit) / 1000).toFixed(1), s.round, s.mid, "|", s.title, "|", s.say); }
     await poker(s); await tv.waitForTimeout(25);
   }
-  const s = await state(tv); check(s.done, `${tag} did not finish: ${JSON.stringify(was)}`); await shot(tv, `${tag}-end`, 900); console.log(`${tag}: ${rounds.size} rounds, games ${[...games]}, broke ${[...breaks].join(" / ")}`);
+  check(films === (/^(Dead|The House)/.test(top) ? 0 : 1), `${tag}: ${films} winner's films after "${top}"`); const s = await state(tv); check(s.done, `${tag} did not finish: ${JSON.stringify(was)}`); await shot(tv, `${tag}-end`, 900); console.log(`${tag}: ${top} ${rounds.size} rounds, ${films} film, games ${[...games]}, broke ${[...breaks].join(" / ")}`);
 }
 /** The intro film plays once the game has started. See that it plays, then skip it. */
 const film = async (p, name, phone) => { const f = p.locator(".film"); if (!await f.waitFor({ timeout: 20_000 }).then(() => 1, () => 0)) return check(false, "no intro film"); if (name) await shot(p, name, 1200); if (phone) check(/parents are away/i.test(await phone.locator("body").innerText()), "phones should say the film is on"); await p.locator(".film-skip").click({ timeout: 5000 }).catch(() => {}); await f.waitFor({ state: "detached", timeout: 20_000 }); };
