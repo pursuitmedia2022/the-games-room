@@ -11,6 +11,8 @@ import { liftStage, SINNER } from "../../lib/liftstage.js";
 import { musicStart, themeSong } from "../../lib/music.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
+import { playFilm } from "../../lib/film.js";
+import { BORING_FILM } from "../../lib/ldfilm.js";
 import { NEVER } from "../../data/drinking.js";
 import { LIFT } from "../../data/liftlines.js";
 
@@ -20,19 +22,23 @@ const decks = {};
 const lineOf = (key, name = "") => { if (!decks[key]?.length) decks[key] = shuffle(LIFT[key].slice()); return decks[key].pop().replaceAll("{n}", name); };
 const any = (l) => l[Math.floor(Math.random() * l.length)];
 
+let filmShown = false; // the intro film plays once per opening of the app
+
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   themeSong("comeondown", "liftmusic"); // sung once on the start screen
+  if (!filmShown) BORING_FILM.load();
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "slide", "choir", "burn", "laugh", "tick"]);
   await intro(ui.body, game, { extra: opts,
     rules: ["Welcome to the hotel. Heaven is in the penthouse, hell is in the basement, and everyone gets their own lift.", "A 'never have I ever' comes up on the sign. Own up in secret on your phone. Be honest!", "If you have, take a sip and your lift goes down. Every 'I have' scores 10.", "The biggest sinner wins."] });
   if (!life.alive) return;
-  musicStart("liftmusic");
+  const film = !filmShown; if (!film) musicStart("liftmusic");
   lookFelt("never"); // the lobby keeps its usual look
   const players = await seated(ui.body, 1);
   if (!life.alive) return;
+  if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(BORING_FILM, players); if (!life.alive) return; musicStart("liftmusic"); } // the film has the song in it
   const party = isParty(players), solo = players.length === 1, deck = dealLevel(NEVER, "nhie", opts.level(), ROUNDS), rounds = deck.length;
   const T = liftStage(ui, players, rounds), drink = softMode() ? "Take a sip of your soft drink!" : "Take a sip!";
   T.round(1); T.sign("Welcome to the hotel", "Going down?"); T.say(lineOf("start"));

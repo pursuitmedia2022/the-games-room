@@ -4,14 +4,16 @@
 import { h, lifecycle, countdown, shuffle, tens } from "../../lib/util.js";
 import { deal } from "../../lib/fresh.js";
 import { shell, intro, finish } from "../../lib/ui.js";
-import { gamePlayers, isParty, collect, party } from "../../lib/party.js";
+import { gamePlayers, isParty, collect, party, phoneWait } from "../../lib/party.js";
 import { bank } from "../../data/questions.js";
 import { factsFor } from "../../data/facts.js";
 import { subjectName } from "../../data/subjects.js";
 import { drinkLobby, SAFE } from "../../lib/drinks.js";
 import { lookFelt } from "../../lib/looks.js";
 import { navBar } from "../../lib/remote.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { playFilm } from "../../lib/film.js";
+import { PUB_FILM } from "../../lib/lofilm.js";
 import { LEN } from "../../data/lenlines.js";
 import { floodStage, floodSfx as sfx, pubReady, PINT } from "../../lib/flood.js";
 
@@ -22,19 +24,26 @@ const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} 
 const turn = {}; // Len goes through his lines in order, and carries on from there in the next game
 const line = (list, key, name = "") => { turn[key] = ((turn[key] ?? Math.floor(Math.random() * list.length)) + 1) % list.length; return list[turn[key]].replace("{n}", name); };
 
+let filmShown = false; // the intro film plays before the first game each time the app is opened
+
 export default async function play(root, game) {
   const life = lifecycle();
-  const ui = shell(root, game);
+  const ui = shell(root, game), film = !filmShown;
   lookFelt("orders"); // the lobby keeps its usual look
-  themeSong("crazypub", "pubsession");
+  if (film) PUB_FILM.load(); else themeSong("crazypub", "pubsession"); // the film is about to sing the song
   const loading = pubReady(), opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["The beer tank has burst and the pub is filling up. Four rounds of five questions: General, History, Music, then Film & TV.", "Get it right and your bar stool goes up. The quicker you are, the higher you go.", "Get it wrong and take a sip. Your stool goes down, and so does your pint.", "Highest stool at last orders wins."] });
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
-  lookFelt("flood"); musicStart("pubsession");
+  lookFelt("flood");
   const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
+  if (film) {
+    filmShown = true; if (remote) phoneWait("Eyes on the TV. Somebody only wants one quiet beer.");
+    await playFilm(PUB_FILM, players); if (!life.alive) return;
+  } else musicStop();
+  musicStart("pubsession");
   players.forEach((p) => { p.score = 0; });
   const st = floodStage(players), sips = new Map(players.map((p) => [p.id, 0])), [L, M, R] = st.cells;
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "bf", score: p.score, sips: sips.get(p.id), ...msg });

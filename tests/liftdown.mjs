@@ -26,13 +26,15 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
   return [!bad.length, `${who}: ${[...new Set(bad)].join("; ")}`];
 }, who));
 const open = async (p) => { await p.goto(`${base}/?nowelcome#/never-have-i-ever`); await p.locator(".lobby-start").waitFor(); check(!await p.evaluate(() => document.body.dataset.felt), "the lobby should keep its usual look"); };
+/** The intro film after Start: it comes on, and Skip ends it. */
+const film = async (p, who) => { const f = p.locator(".film:not(.out)"); await f.waitFor({ timeout: 25_000 }); check(await f.getAttribute("aria-label") === "The Never Have I Ever intro film", `${who}: the wrong film`); await shot(p, `${who}-film`, 900); await f.locator(".film-skip").click(); };
 const sins = (p) => p.evaluate(() => [...document.querySelectorAll(".ld-plate b")].map((e) => +e.textContent));
 const depths = (p) => p.evaluate(() => [...document.querySelectorAll(".ld-car")].map((e) => parseFloat(e.style.getPropertyValue("--y"))));
 
 /** No phones. n = 1: answer for yourself; more: pick out everyone who has. Player 1 always has, player 2 never has. */
 async function alone(n) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(), who = n === 1 ? "solo" : `local${n}`; watch(p, who);
-  await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: String(n), exact: true }).click({ timeout: 15_000 });
+  await open(p); await shot(p, "lobby", 400); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: String(n), exact: true }).click({ timeout: 15_000 }); await film(p, who);
   let goes = 0, last = [], down = []; const qs = new Set(), end = Date.now() + 90_000;
   while (Date.now() < end && !await p.locator(".result").count()) {
     const next = p.locator(".ld-acts button:not(.ld-btn):not(.tg-btn)"), ask = p.locator(".ld-acts :is(.ld-btn, .tg-btn)");
@@ -54,7 +56,7 @@ async function group(n) {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name); await ph.waitForTimeout(i * 150);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 20_000 }); return ph;
   }));
-  await open(tv); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await open(tv); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `tv${n}`);
   const T = `tv${n}-`, end = Date.now() + 150_000; let taps = 0, last = [], round = 0; await tv.locator(".ld-plate").nth(n - 1).waitFor({ timeout: 15_000 });
   while (Date.now() < end && !await tv.locator(".result").count()) {
     const next = tv.locator(".ld-acts .next");
@@ -74,7 +76,7 @@ async function group(n) {
 async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1500, 1000], [1024, 768], [2560, 1080], [844, 390]].map(async ([width, height]) => {
     const small = height < 500, ctx = await browser.newContext(small ? { ...devices["iPhone 13 landscape"], viewport: { width, height } } : { viewport: { width, height } }); await fast(ctx); const p = await ctx.newPage(), who = `${width}x${height}`; watch(p, who);
-    await open(p); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "8", exact: true }).click({ timeout: 15_000 });
+    await open(p); await p.locator(".lobby-start").click(); await p.getByRole("button", { name: "8", exact: true }).click({ timeout: 15_000 }); await film(p, who);
     await p.locator(".ld-btn").waitFor({ timeout: 15_000 }); await p.locator(".ld-chip").nth(2).click(); await p.waitForTimeout(500); await fits(p, who); await shot(p, who); await ctx.close();
   })); console.log("shapes looked at");
 }
