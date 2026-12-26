@@ -31,6 +31,7 @@ export const CAST = [
   { id: "barrybald", n: "Bargain Barry, cap gone", set: 4, c: "red", l: "" },
   { id: "barrycap", n: "Bargain Barry's cap", set: 4, c: "red", l: "" },
   { id: "gaston", n: "Monsieur Gaston", set: 4, c: "green", l: "Roulette's croupier. Not a player." },
+  { id: "nick", n: "Old Nick", set: 4, c: "2b2b33", l: "Runs the basement in Never Have I Ever. Not a player." },
   { id: "sheriff", n: "The Sheriff of Dusty Gulch", set: 4, c: "yellow", l: "Not a player: only in Five Dice's films." },
   { id: "sheriff1", n: "The Sheriff, screaming", set: 4, c: "yellow", l: "" }, { id: "sheriff2", n: "The Sheriff, furious", set: 4, c: "yellow", l: "" },
   { id: "sheriff3", n: "The Sheriff, overjoyed", set: 4, c: "yellow", l: "" }, { id: "sheriff4", n: "The Sheriff, asleep", set: 4, c: "yellow", l: "" },
@@ -216,6 +217,15 @@ const BUILD = {
     // a white silk scarf, blowing off to one side
     { const w = two(mt("#fbf6ea", { roughness: .6, sheen: .5 })); K.tube([[-.8, -.72, .12], [-.4, -.98, .26], [0, -1.05, .3], [.4, -.98, .26], [.8, -.72, .12]], .15, w); K.tube([[.6, -.86, .16], [1.0, -.8, .1], [1.3, -.92, .05], [1.62, -.72, 0], [1.9, -.84, 0]], .13, w, K.g, 1); K.tube([[.6, -.92, .12], [.95, -1.02, .1], [1.2, -1.16, .05], [1.5, -1.06, 0]], .12, w, K.g, 1); } return K; },
   barrybald(c) { return BUILD.barry(c, true); },
+  // the devil who runs the hotel's basement, still in the lift boy's hat he started in (Never Have I Ever's intro film)
+  nick(c) { const K = kit("#e2382f", c, "#22060a"), S = mt("#1a1318", { roughness: .3, clearcoat: 1, clearcoatRoughness: .25 }), au = GOLD(), R = mt("#8e1526", { roughness: .75, sheen: 1 }), Y = mt("#f3dfae", { roughness: .35, clearcoat: .8 });
+    K.ball([0, .7, -.14], .95, S, [1, .5, .42]); for (const d of [1, -1]) { for (let i = 0; i < 9; i++) { const u = i / 8; K.tube([[d * .03, .62 + u * .3, .2], [d * (.34 + .06 * u), .72 + u * .2, .21], [d * (.74 + .08 * u), .5 + u * .16, .19], [d * (.98 + .03 * u), .2 + u * .12, .1]], .085, S, K.g, 1); }
+      for (let i = 0; i < 34; i++) { const u = i / 33, a = u * 1.45, r = .19 * (1 - u * .86); K.ball([d * (.62 + Math.sin(a) * .5), .92 + u * .16 + (1 - Math.cos(a)) * .62, .02], r, i % 6 > 3 ? mt("#d9b878", { roughness: .4, clearcoat: .8 }) : Y, [1, 1, 1]); } }
+    K.eyes(.12, .26); for (const d of [1, -1]) K.tube([[d * .1, .29 + (d > 0 ? .02 : 0), .2], [d * .26, .38 + (d > 0 ? .09 : 0), .225], [d * .47, .43 + (d > 0 ? .07 : 0), .2]], .044, S, K.g, 2); cheeks(K, "#ff7a55", .53, -.1, .12); nose(K, "#c4261f", -.05, .11);
+    for (const d of [1, -1]) K.tube([[0, -.2, .27], [d * .2, -.24, .31], [d * .42, -.2, .29], [d * .58, -.06, .27], [d * .56, .04, .26], [d * .47, .02, .26]], .05, S, K.g, 2); K.tube([[-.24, -.4, .2], [-.05, -.46, .215], [.16, -.42, .215], [.32, -.29, .2]], .03, K.dark); K.add(cone(.17, .52, 24), S, [0, -.86, .2], [0, 0, PI], [1, 1, .55]);
+    { const h = at(K, [-.1, 1.02, .02], [.04, 0, .13]); K.add(cyl(.5, .5, .46), R, [0, .14, 0], [0, 0, 0], [1, 1, .8], h); K.add(tor(.5, .045), au, [0, -.07, 0], [PI / 2, 0, 0], [1, .8, 1], h); K.add(tor(.5, .045), au, [0, .37, 0], [PI / 2, 0, 0], [1, .8, 1], h); for (const x of [-.3, 0, .3]) K.ball([x, .14, Math.sqrt(.25 - x * x) * .8], .06, au, [1, 1, .7], h); K.ball([0, .4, 0], .09, au, [1, .8, 1], h); }
+    { const b = at(K, [0, -1.12, .26]), W = mt("#17131a", { roughness: .3, clearcoat: 1 }); for (const d of [1, -1]) K.add(cone(.22, .42, 24), W, [d * .2, 0, 0], [0, 0, d * PI / 2], [1, 1, .5], b); K.ball([0, 0, .06], .09, au, [1, 1, .8], b); }
+    return K; },
   gaston(c) { const K = kit("#f6d2b4", c, "#1c0f10"), H = HAIR(0x17131a), S = mt("#17131a", { roughness: .3, clearcoat: 1, clearcoatRoughness: .25 }), au = GOLD();
     for (const d of [1, -1]) { for (let i = 0; i < 13; i++) { const u = i / 12; K.tube([[d * .02, .98 + .1 * (1 - u) - u * .12, .2 + u * .06 - .1 * (1 - u)], [d * (.36 + .1 * (1 - u)), .98 - u * .3 + .08 * (1 - u), .22], [d * (.78 + .1 * (1 - u)), .7 - u * .28, .2], [d * (1.0 + .04 * (1 - u)), .3 - u * .1, .1]], .085, i % 4 === 3 ? H : S, K.g, 1); } K.tube([[d * .98, .34, .12], [d * 1.0, .12, .16], [d * .95, -.08, .17]], .075, S, K.g, 1); }
     K.ball([0, .66, -.12], .95, S, [1, .52, .42]); K.eyes(.14, .25); K.brows(.37, .25, .16, S, .042, -.1); cheeks(K, "#ee8a78", .53, -.1, .12); nose(K, "#eab08c", -.05, .1);
