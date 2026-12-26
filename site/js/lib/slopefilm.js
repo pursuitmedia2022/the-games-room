@@ -6,8 +6,8 @@ import { h } from "./util.js";
 import { chipEl } from "./players.js";
 
 const DIR = "/brand/slope/film/";
-export const ARRIVE_FILM = { pre: true, look: "alps", label: "Uphill Battle intro film", song: "slopeintro", length: 10, video: DIR + "intro.mp4" };
-export const SUMMIT_FILM = { pre: true, look: "alps", label: "The winner's film", song: "slopewin", length: 14.17, video: DIR + "win.mp4" };
+export const ARRIVE_FILM = { pre: true, look: "alps", label: "Uphill Battle intro film", song: "uphillintro", length: 10, video: DIR + "intro.mp4" };
+export const SUMMIT_FILM = { pre: true, look: "alps", label: "The winner's film", song: "uphillwin", length: 14.17, video: DIR + "win.mp4" };
 
 /** The winner's film with this player in it. */
 export const summitFilm = (p) => ({ ...SUMMIT_FILM, over: (el, video) => starring(p, el, video) });
