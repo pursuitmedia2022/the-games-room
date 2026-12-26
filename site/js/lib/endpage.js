@@ -18,6 +18,7 @@ const LOOK = {
   motive: { chip: [102, 53], win: (w, n) => `${w} ${verb(n, "inherits", "inherit")} the hotel`, none: "The case goes cold", alone: "The case goes cold", out: "Enjoy your room!" },
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
+  "balls-deep": { chip: [128, 70], win: (w, n) => `${w} ${verb(n, "wins", "win")} the golden cup`, none: "Dead even!", alone: "The House wins!", out: "Down with the dregs!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
@@ -34,6 +35,9 @@ const chipAt = (p, [x, y], d, cls, wait) => { const c = nameChipEl(p, "es-chip "
 /** Spectrum's tins of paint are the players' own colours, so they are pictures of their own. */
 const tin = (p, [x]) => { const n = "t" + Math.min(8, rimOf(p.color)); return layer(art("spectrum", n), SETS.spectrum[n].b, "es-front", x - 640); };
 
+/** Balls Deep: a golden cup for each of the winning team (one empty cup when nobody won), standing behind the others' red ones: [{ x, w, top, high }]. */
+const golds = (n) => Array.from({ length: n || 1 }, (_, i) => { const w = [215, 200, 178, 160][n - 1] || 143, high = n > 1 ? 280 : 305; return { x: 640 + (i - ((n || 1) - 1) / 2) * w * 1.03, w, high, top: 674 - high }; });
+
 /** The winner's chip, or several smaller ones side by side when they tie: [{ x, y, d }]. */
 function share([x, y], d, n) {
   if (n < 2) return [[x, y, d]];
@@ -46,19 +50,21 @@ function share([x, y], d, n) {
  * side = the high score board; foot = the two buttons.
  */
 export function endPage(id, ranked, winners, { title, side, foot, value }) {
-  const L = LOOK[id], up = ranked.slice(0, winners), rest = ranked.slice(winners), table = id === "inside-job";
+  const L = LOOK[id], up = ranked.slice(0, winners), rest = ranked.slice(winners), table = id === "inside-job", cups = id === "balls-deep" ? golds(up.length) : null;
   const which = id === "motive" ? "7" : String(Math.min(table ? 5 : 8, rest.length)), S = SETS[id][which], say = value || ((p) => (L.money ? "$" : "") + p.score.toLocaleString());
+  const cupArt = (front) => (cups || []).map((c) => layer(art(id, "gold", front), [c.x - c.w / 2, c.top, c.w, c.high], front ? "es-front" : "es-art"));
   const set = h("div", { class: "es-set" }, layer(art(id, which), S.b, "es-art"));
   if (S.c?.length > 7) set.style.setProperty("--cap", 93);
   const cap = (at, name, p, cls = "") => at && set.append(h("div", { class: "es-cap" + cls, style: { left: px(at[0] - X0), top: px(at[1] - Y0) } }, name ? h("b", {}, name) : null, h("span", { class: ranked.length === 1 ? "big-score" : null }, say(p))));
   const seat = (i) => S.s[i] || S.w || S.s[i % S.s.length]; // an eighth guest in the hotel has the roof when nobody won it
   rest.forEach((p, i) => set.append(chipAt(p, seat(i), L.chip[1], "", .5 + (rest.length - i) * .1)));
-  const spots = table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : share(S.w, L.chip[0], up.length);
+  const spots = table ? up.map((_, i) => [...(S.t[i] || S.t[0]), i ? 92 : L.chip[0]]) : cups ? cups.map((c) => [c.x, c.top - c.w * .1, up.length > 1 ? c.w * .62 : L.chip[0]]) : share(S.w, L.chip[0], up.length);
   up.forEach((p, i) => set.append(chipAt(p, spots[i], spots[i][2], "win", 1.3 + i * .12)));
+  if (cups) set.prepend(...cupArt(), ...set.querySelectorAll(".win"), ...cupArt(true)); // behind the others and their cups
   if (S.f) set.append(layer(art(id, which, true), S.f, "es-front"));
   if (id === "spectrum") rest.forEach((p, i) => set.append(tin(p, seat(i))));
   rest.forEach((p, i) => cap(S.c?.[i] && [S.c[i][0], S.c[i][1] - (L.up || 0)], p.name, p));
-  if (table) up.forEach((p, i) => cap(S.tc[i], p.name, p, " card")); else if (up.length) cap(S.cw, "", up[0], " top");
+  if (table) up.forEach((p, i) => cap(S.tc[i], p.name, p, " card")); else if (cups && up.length > 1) up.forEach((p, i) => cap([cups[i].x, cups[i].top + 40], p.name, p, " card")); else if (up.length) cap(S.cw, "", up[0], " top");
   const names = up.map((p) => p.name), line = title || (up.length ? L.win(list(names), names) : ranked.length > 1 ? L.none : L.alone || L.out);
   const page = h("div", { class: "cashier result es", "data-g": id, "data-n": ranked.length },
     h("div", { class: "es-main" }, h("h1", { class: "es-title", style: { "--len": Math.max(1, line.length / 30) } }, line), set, h("div", { class: "es-foot" }, foot)),
