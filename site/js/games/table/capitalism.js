@@ -185,7 +185,7 @@ export default async function play(root, game) {
     };
     camRaf = requestAnimationFrame(step);
   }
-  const drawBoard = () => { bsvg.innerHTML = glassBoard({ own: S.own, colorOf, hot, pick }); markBusy(); applyCam(camS); requestAnimationFrame(alignCards); };
+  const drawBoard = () => { bsvg.innerHTML = glassBoard({ own: S.own, colorOf, hot, pick }); applyCam(camS); requestAnimationFrame(alignCards); };
   // Kevin: the top of the black card lines up with the top of the board's tiles (the tiles sit a little inside the svg)
   function alignCards() {
     if (wrapEl.classList.contains("cap-stack")) { side.style.paddingTop = side.style.paddingBottom = ""; return; }
@@ -212,12 +212,16 @@ export default async function play(root, game) {
       c.hidden = false; c.style.left = s.left + "%"; c.style.top = s.top + "%"; c.style.height = s.h + "%"; c.style.zIndex = s.z + (p === lead ? 2000 : 0);
       c.classList.toggle("lead", p === lead); c.classList.toggle("jail", !!P(p).jail);
     });
-    markBusy();
   }
-  // a tile with somebody standing on it hides its price and moves its name out of their way
-  function markBusy() { const on = new Set(alive().map((p) => P(p).pos)); bsvg.querySelectorAll(".cap-sp").forEach((g) => g.classList.toggle("busy", on.has(Number(g.dataset.i)))); }
   // the turn box: "KELSI'S TURN" until they roll, then "KELSI ROLLED" + the dice
-  function drawLap(p) { if (!p) return; rolled.textContent = p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`; diceEl.replaceChildren(); }
+  // long names ("THE DUCHESS ROLLED") close up, then shrink, so the dice never cut them off
+  function turnText(t) {
+    rolled.textContent = t; rolled.style.letterSpacing = rolled.style.fontSize = "";
+    const over = () => rolled.scrollWidth > rolled.clientWidth;
+    if (over()) rolled.style.letterSpacing = ".1em";
+    if (over()) rolled.style.fontSize = Math.max(11, Math.floor(parseFloat(getComputedStyle(rolled).fontSize) * rolled.clientWidth / rolled.scrollWidth)) + "px";
+  }
+  function drawLap(p) { if (!p) return; diceEl.replaceChildren(); turnText(p.name === "You" ? "YOUR TURN" : `${short(p)}'S TURN`); }
   // Player panel (Kevin picked "black cards"): every player is a black credit card. Whose turn it is sits on top of
   // the pile as a full card; everyone else peeks out behind, next up nearest the top. Same on TV and phones.
   let topId = null, viewId = null, lastCur = null;
@@ -348,9 +352,9 @@ export default async function play(root, game) {
   const cleanBanker = () => document.querySelectorAll(".bk-ov").forEach((e) => e.remove());
   window.addEventListener("gamesroom:leave", cleanBanker, { once: true });
   window.addEventListener("hashchange", cleanBanker, { once: true });
-  function setDice(a, b, who) { rolled.textContent = `${who} ROLLED`; diceEl.innerHTML = dieSvg(a) + dieSvg(b); }
+  function setDice(a, b, who) { diceEl.innerHTML = dieSvg(a) + dieSvg(b); turnText(`${who} ROLLED`); }
   async function rollAnim(who) {
-    rolled.textContent = `${who} ROLLING`; sfx("capDice");
+    diceEl.innerHTML = dieSvg(1) + dieSvg(1); turnText(`${who} ROLLING`); sfx("capDice");
     for (let k = 0; k < 10; k++) { diceEl.innerHTML = dieSvg(1 + Math.floor(Math.random() * 6)) + dieSvg(1 + Math.floor(Math.random() * 6)); await wait(85); }
     const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
     setDice(a, b, who); return [a, b];

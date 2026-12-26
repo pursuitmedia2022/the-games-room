@@ -161,7 +161,7 @@ export function spot(i, k = 0, n = 1) {
  * the tile, under its name). k = which of the n players here. */
 export function stand(i, k = 0, n = 1) {
   const [x, y, w, h, side] = RECTS[i], flank = side === "left" || side === "right"; let X, foot, H;
-  if (flank && n <= 2) { H = n === 1 ? Math.min(74, h - 6) : 54; X = side === "right" || SPACES[i].kind !== "st" ? x + 23 + k * 30 : x + w - 18 - k * 30; foot = y + h - (h > 100 ? h / 2 - H / 2 : 5); }
+  if (flank && n <= 2) { H = n === 1 ? Math.min(66, h - 6) : 54; X = side === "right" || SPACES[i].kind !== "st" ? x + 25 + k * 30 : x + w - 23 - k * 30; foot = y + h - (h > 100 ? h / 2 - H / 2 : 5); }
   else {
     const row = n <= 3 ? n : Math.ceil(n / 2), back = k >= row, c = back ? k - row : k, m = back ? n - row : row;
     H = n === 1 ? (side === "c" ? 48 : 52) : n === 2 ? 48 : n === 3 ? 44 : 40;
@@ -386,9 +386,6 @@ const fit = (x, y, t, room, o) => { const w = t.length * o.s * .59; return T(x, 
 function glassSpace(i, [x0, y0, w, h, side], o, colorOf, on, can) {
   const x = x0 + 8, y = y0 + 8, s = SPACES[i], k = s.kind, cx = x + w / 2, flank = side === "left" || side === "right", f = (o && o.floors) || 0, big = k === "big";
   let g = `<g class="cap-sp${can ? " can" : ""}${flank ? " " + side : ""}" data-i="${i}"><image href="${tileSrc(boardShape(), i)}" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" preserveAspectRatio="none"/>`;
-  // squares with a symbol in the middle: when somebody stands here the symbol dims and the name moves up above their head
-  const sym = k !== "st", lift = k === "corner" ? 40 : side === "top" ? 35 : 44;
-  if (sym) g = g.replace('class="cap-sp', 'class="cap-sp sym').replace("<g ", `<g style="--up:-${lift}px" `) + `<rect class="veil" x="${x + 6}" y="${y + 6}" width="${flank ? 34 : w - 12}" height="${h - 12}" rx="6" fill="#0b0907"/>`;
   if (o && o.by != null) g += `<rect x="${x + 4.5}" y="${y + 4.5}" width="${w - 9}" height="${h - 9}" rx="6" fill="none" stroke="${colorOf(o.by)}" stroke-width="3"/>`;
   if (on) for (const [d, a] of [[13, .1], [9, .2], [5.5, .4], [2.5, 1]]) g += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h - 4}" rx="7" fill="none" stroke="#ffdf95" stroke-opacity="${a}" stroke-width="${d}"/>`;
   if (can) g += `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="7" fill="rgba(246,220,156,.1)" stroke="#ffdf95" stroke-width="2.5" stroke-dasharray="7 5"/>`;
