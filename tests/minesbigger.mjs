@@ -18,7 +18,7 @@ const state = (p) => p.evaluate(() => ({ over: !!document.querySelector(".cs-pag
   won: !!document.querySelector(".mb-site.won"), left: document.querySelector(".mb-side.l b")?.textContent || "", right: document.querySelector(".mb-side.r b")?.textContent || "", n: [...document.querySelectorAll(".mb-plate b")].map((b) => +b.textContent),
   bad: [...document.querySelectorAll(".mb-plate b")].some((b) => !(+b.textContent >= 0)), wide: [...document.querySelectorAll(".mb-quote")].filter((q) => { const r = document.createRange(); r.selectNodeContents(q); const s = q.closest(".mb").getBoundingClientRect().width / 1600; return r.getBoundingClientRect().width / s > 1080; }).map((q) => q.textContent) }));
 
-/** The winner's film: looked at for a moment, then skipped. True if one was on. */
+/** The intro and the winner's film: looked at for a moment, then skipped. True if one was on. */
 const film = async (p) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.locator(".film:not(.out)").locator("canvas, video").first().waitFor({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); await b.click({ timeout: 3000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ state: "detached", timeout: 5000 }).catch(() => {}); return true; };
 
 async function rules() { // the sums behind every pick, in the page (the game imports from the site's root)
@@ -42,7 +42,7 @@ async function tvPlay(p, tag, end) {
     if (s.aim) { await shot(p, `${tag}-aim`); await p.keyboard.press("Enter"); } else if (s.pick) { picks++; if (picks === 2) await shot(p, `${tag}-pick`); const dice = p.locator(".rd-die:not(:disabled)"), n = await dice.count(); const low = picks % 3 === 0; await dice.nth(low ? n - 1 : 0).click({ timeout: 900, position: undefined, force: true }).catch(() => {}); }
     await p.waitForTimeout(40);
   }
-  check(s.over, `${tag} did not finish: ${s.left} / ${s.right}`); await p.waitForTimeout(500); await shot(p, `${tag}-result`); check(films === 1 || (tag === "solo" && !films), `${tag}: ${films} films`); return { picks, seen };
+  check(s.over, `${tag} did not finish: ${s.left} / ${s.right}`); await p.waitForTimeout(500); await shot(p, `${tag}-result`); check(films === 2 || (tag === "solo" && films === 1), `${tag}: ${films} films`); return { picks, seen };
 }
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
@@ -77,7 +77,7 @@ async function party() {
 async function shapes() {
   await Promise.all([[1280, 720], [1366, 1024], [1280, 800], [2560, 1080], [844, 390, true]].map(async ([w, hh, phone]) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: hh }, isMobile: !!phone, hasTouch: !!phone }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${w}x${hh}`);
-    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); await p.locator(".mb.picking").waitFor({ timeout: 40_000 }); await p.waitForTimeout(400);
+    await p.goto(`${base}/?nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.locator(".lobby-start").click(); for (let i = 0; i < 300 && !await film(p); i++) await p.waitForTimeout(30); await p.locator(".mb.picking").waitFor({ timeout: 40_000 }); await p.waitForTimeout(400);
     const off = await p.evaluate(() => [...document.querySelectorAll(".mb-plate, .mb-king, .mb-side, .mb-quote, .mb-mark")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map((e) => e.className));
     check(!off.length, `${w}x${hh}: off the screen: ${off}`); await shot(p, `shape-${w}x${hh}`); await ctx.close();
   })); console.log("shapes checked");
