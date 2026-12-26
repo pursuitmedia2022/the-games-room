@@ -14,7 +14,7 @@ import { table, maskOf, loadMasks } from "../../lib/pnstage.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { maskFilm } from "../../lib/pnwinfilm.js";
 import { GLASSES_FILM } from "../../lib/pnfilm.js";
-import { themeSong, musicStop } from "../../lib/music.js";
+import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
 
@@ -72,7 +72,7 @@ export default async function play(root, game) {
   tableTheme("phony"); // the lobby keeps its usual purple felt; the ballroom comes in with the game
   loadMasks();
   const film = !filmShown; if (film) warm(GLASSES_FILM); // the intro, once a visit (Kevin 2026-12-26: "Give phony one as well"); it sings the song, so the first start screen keeps it back
-  themeSong(film ? "menu" : "everybodyslovely", "menu"); // sung on the start screen, then the usual lounge music; the game itself is quiet, because everybody is talking
+  themeSong(film ? "menu" : "everybodyslovely", film ? "menu" : "guesswho"); // sung on the start screen, then the game's own waltz
   const optRounds = optionRow("Rounds", [{ id: "3", label: "3" }, { id: "5", label: "5" }, { id: "8", label: "8" }], "phony:rounds", "5");
   const optLaps = optionRow("Clues each", [{ id: "1", label: "One" }, { id: "2", label: "Two" }], "phony:laps", "2");
   const optHint = optionRow("The Phony sees the topic", [{ id: "yes", label: "Yes" }, { id: "no", label: "No (harder)" }], "phony:hint", "yes");
@@ -83,7 +83,7 @@ export default async function play(root, game) {
       "Talk it over, then vote. Catch the Phony for points, but they can still steal the round by guessing the word."],
   });
   if (!life.alive) return;
-  musicStop();
+  if (film) musicStop(); else musicStart("guesswho");
   ui.body.querySelector(".lobby3")?.remove();
   lookFelt("masque");
   const ROUNDS = Number(optRounds.value()), LAPS = Number(optLaps.value()), HINT = optHint.value() !== "no";
@@ -105,6 +105,7 @@ export default async function play(root, game) {
   if (film) {
     filmShown = true; phoneWait("Eyes on the TV. Nice nose.");
     await playFilm(GLASSES_FILM, players); if (!life.alive) return;
+    musicStart("guesswho");
   }
 
   /* ---------- the table ---------- */

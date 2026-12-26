@@ -27,7 +27,7 @@ export function slope(m, ctx) {
       chipEl({ color: p.color, icon: p.icon }), h("b", {}, p.name), h("em", {}, `Step ${p.at}`)))));
     return;
   }
-  const it = m.a ? `It was ${m.a}${/[.!?]$/.test(m.a) ? "" : "."}` : "", late = m.none ? "You ran out of time. " : "", pts = m.pts ? `${m.pts > 0 ? "+" : "−"}${Math.abs(m.pts)} points` : "", left = m.of - m.at;
+  const it = m.a ? `It was ${m.a.replace(/^(A|An|The) (?=[a-z])/, (w) => w.toLowerCase())}${/[.!?]$/.test(m.a) ? "" : "."}` : "", late = m.none ? "You ran out of time. " : "", pts = m.pts ? `${m.pts > 0 ? "+" : "−"}${Math.abs(m.pts)} points` : "", left = m.of - m.at;
   function page(big, line, gold = "") {
     return h("div", { class: "ub-page" }, h("div", { class: "ub-chip" }, ctx.chip()), h("div", { class: "ub-sign" }, h("div", { class: "ub-big" }, big), gold ? h("div", { class: "ub-gold" }, gold) : null, line ? h("p", {}, line) : null),
       m.at == null ? null : h("div", { class: "ub-trail" }, h("div", { class: "ub-bar" }, h("i", { style: { width: m.at / m.of * 100 + "%" } })), h("span", {}, m.at ? `Step ${m.at} of ${m.of}` : "At the bottom"), h("span", {}, `${(m.score || 0).toLocaleString()} points`)));
