@@ -1,7 +1,7 @@
 // Truth or Sip's two films. The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): the first player whispers a confession to Father Pint, whose eyes
 // get wider and wider. His halo pops off, he downs a whole pint, and the pub goes wild, to the chorus of Bless Me, Father Pint.
 // The winner's film, "Too Much Halo" (his pick of three, then "more music and fun"), is at the bottom. The people are the chips of whoever is playing.
-// lib/film.js plays them. Each has one soundtrack, cut from the song (tools/sounds/confessionfilm.py). The pictures come from tools/confession/filmpack.py.
+// lib/film.js plays them. Each has one soundtrack, cut from the song (tools/sounds/shortintros.py and confessionfilm.py). The pictures come from tools/confession/filmpack.py.
 // TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/confession/film.mjs).
 import { castOf } from "./film.js";
 

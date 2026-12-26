@@ -1,6 +1,6 @@
 // Last Orders' two films. The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): the first player walks into a silent pub for one quiet beer and
 // lifts the glass. A single drip lands on his nose. He looks up, and a giant wave of beer takes out the whole pub, to the chorus of What a Crazy Pub.
-// They star the chips of whoever is playing. lib/film.js plays them; the effects and the song are one soundtrack each (tools/sounds/beerfloodfilm.py), and the pictures
+// They star the chips of whoever is playing. lib/film.js plays them; the effects and the song are one soundtrack each (tools/sounds/shortintros.py and beerfloodfilm.py), and the pictures
 // come from tools/last-orders/filmpack.py and paint.py.
 // winFilm, for the winner ("Drinks Are on the Winner", picked 2026-12-26): the winner goes through the roof on a jet of beer, and it rains free pints.
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/last-orders/film.mjs).

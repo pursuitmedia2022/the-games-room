@@ -1,7 +1,7 @@
 // The Daily Disgrace's two films: NEWS_FILM, before the first game, and bossFilm(best), "Under new management", for whoever won.
 // The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): a calm row of players looking innocent. A camera flashes, and the front pages show what they
 // really did last night. They all turn and stare at the first player, to the chorus of Extra! Extra!
-// They star the chips of whoever is playing. lib/film.js plays them; each has one soundtrack (tools/sounds/disgracefilm.py), and
+// They star the chips of whoever is playing. lib/film.js plays them; each has one soundtrack (tools/sounds/shortintros.py and disgracefilm.py), and
 // the pictures come from tools/most-likely-to/filmpack.py. TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/most-likely-to/film.mjs).
 import { castOf } from "./film.js";
 

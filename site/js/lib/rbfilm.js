@@ -1,6 +1,6 @@
 // Ride the Bus's intro film. Short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): the bus hangs off the cliff and nobody dares breathe. A fly lands on the
 // front bumper, and the bus tips. All eyes go wide as the chorus of Next Stop, Down starts, and the S falls off the logo.
-// It stars the chips of whoever is playing. lib/film.js plays it; the song and a few effects are one soundtrack (tools/sounds/shotgunfilm.py), and the pictures
+// It stars the chips of whoever is playing. lib/film.js plays it; the song and a few effects are one soundtrack (tools/sounds/shortintros.py and shotgunfilm.py), and the pictures
 // come from tools/ride-the-bus/filmpack.py. TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/ride-the-bus/film.mjs).
 // The winner's film, "Parachute" (his pick the same day, "music and fun"), is further down: the bus drops off the cliff, a parachute opens, the winner dances on top of it and last
 // place hangs on behind. It is the song from "nobody move" to the end.

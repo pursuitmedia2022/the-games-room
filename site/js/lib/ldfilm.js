@@ -2,7 +2,7 @@
 // The intro is short, and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): everybody is in heaven, bored stiff, listening to a harp. The lift goes ding, and its doors
 // open on the devil's party in the basement. They look at each other, all pile in and drop, to the chorus of Come On Down.
 // The players are the chips of whoever is playing; one or two get friends from the stand-ins. lib/film.js plays it; the voices, the effects
-// and the song (Come On Down) are one soundtrack, tools/sounds/liftdownfilm.py, and the pictures come from tools/lift-down/filmpack.py. Old Nick is a chip like the rest (tools/profile-chips).
+// and the song (Come On Down) are one soundtrack, tools/sounds/shortintros.py and liftdownfilm.py, and the pictures come from tools/lift-down/filmpack.py. Old Nick is a chip like the rest (tools/profile-chips).
 // The winner's film, prizeFilm(best), is further down: Old Nick has a prize for the naughtiest guest, then it is the song again with the winner at the front of it.
 // TO CHANGE IT: edit the scenes, then film the slow TVs' copy again (tools/lift-down/film.mjs).
 import { castOf } from "./film.js";

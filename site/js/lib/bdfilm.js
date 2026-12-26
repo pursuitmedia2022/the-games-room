@@ -1,7 +1,7 @@
 // Balls Deep's two films: PARENTS_FILM, before the first game, and blastFilm(best), "Blast Off", for whoever won: Nana Gin taps the keg too hard, and the whole house goes round the moon on a jet of beer
 // with the winners on the roof. The intro is short and nobody talks (Kevin 2026-12-26: "the videos being shorter using the chorus with no words"): Mum and Dad leave with their suitcases, the first player waves
 // them off like an angel, the door shuts, and slowly he grins. Then the chorus, and the whole party comes in through the front door, horse included.
-// They star the chips of whoever is playing. lib/film.js plays them; the song and the effects are one soundtrack each (tools/sounds/housepartyfilm.py), and the pictures
+// They star the chips of whoever is playing. lib/film.js plays them; the song and the effects are one soundtrack each (tools/sounds/shortintros.py and housepartyfilm.py), and the pictures
 // come from tools/balls-deep/filmpack.py. TO CHANGE ONE: edit the scenes, then film the slow TVs' copy again (tools/balls-deep/film.mjs).
 import { castOf } from "./film.js";
 
