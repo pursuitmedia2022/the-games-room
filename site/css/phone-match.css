@@ -102,13 +102,6 @@ body.phone[data-game="sound-check"] .pk-radio { gap: clamp(10px, 2.4vh, 22px); }
 .cap-pname { margin-top: 12px; font: 700 15px/1 "Open Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .cap-pwallet.can { border: 0; padding: 0; } .cap-pwallet.can .cap-pcard { animation: capCardCan 2.4s ease-in-out infinite; }
 
-/* ---------- Balls Deep: neon titles over the black table ---------- */
-.bp-ph-head h2 { font-size: 42px; color: #fff3f6; text-shadow: 0 0 6px #ff4f8a, 0 0 16px #ff2e7e; }
-.bp-ph-head p { margin-top: 8px; color: #f3ead6; }
-.bp-ph-logo { font: 700 .8rem/1 "Open Sans", sans-serif; letter-spacing: .3em; margin-right: -.3em; color: #e2c07f; text-shadow: none; margin-bottom: 10px; }
-.bp-ptable { box-sizing: border-box; width: min(100%, 250px, 34vh); padding: 14px 16px 10px; border-radius: 10px 10px 4px 4px; background: linear-gradient(#17171b, #0b0b0d); border: 3px solid #c9a466; box-shadow: inset 0 0 0 4px #0b0b0d, inset 0 0 0 5px rgba(226,192,127,.5), 0 16px 26px rgba(0,0,0,.5); }
-.bp-ph .bp-ptable .bp-aim { width: 100%; }
-
 /* ---------- Last Card: the table's colour on every screen ---------- */
 body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50% 30%, var(--lc1, #17663f), var(--lc2, #0b3b25) 60%, #071a11) fixed; background-color: var(--lc2, #0b3b25); }
 
@@ -150,7 +143,6 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad .btn.big { align-self: center; justify-self: center; width: auto; min-width: 200px; padding: 14px 40px; font-size: 1rem; }
   body.phone[data-game]:not([data-game="broadside"]) .c3p-btn.big { height: 52px; font-size: 15px; max-width: 280px; justify-self: center; align-self: center; margin-inline: auto; }
   body.phone:not([data-game="broadside"]) #pad > .c3p { flex: 0 0 auto; margin-block: auto; }
-  .bp-ph { justify-content: center; }
   /* Last Card: the hand and the other players still slide off the very edge of the phone */
   .lc-p .lc-phand, .lc-p .lc-pseats { margin-right: -26px; } .lc-p .lc-phand { margin-left: -26px; padding-left: 26px; padding-right: 26px; scroll-padding-inline: 26px; }
 }
