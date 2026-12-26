@@ -9,12 +9,12 @@ await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode
   P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true, node: this }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
   P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
 // the long tunes playing now, without the lounge loop (34.3 s), which is there but silent
-const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
+const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
 await p.goto(`${base}/?nowelcome#/truth-or-sip`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await p.waitForTimeout(1200); await is(/^$/, "nothing should play before the film");
 const start = async () => { await p.locator(".lobby-start").click(); await p.locator(".lobby-start").waitFor({ state: "detached", timeout: 15000 }); await p.getByRole("button", { name: "2", exact: true }).click(); };
-await start(); await is(/^30\.8$/, "the film should have the song and nothing else"); await p.locator(".film-skip").click(); await is(/^52\.8 loop$/, "after the film the game should have the background tune");
+await start(); await is(/^12\.0$/, "the film should have the song and nothing else"); await p.locator(".film-skip").click(); await is(/^52\.8 loop$/, "after the film the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music"); await p.evaluate(() => { location.hash = "#/truth-or-sip"; }); await p.locator(".lobby-start").waitFor();
 await is(/^30\.8$/, "the start screen should sing the theme song once");
 await p.evaluate(() => window.heard.findLast((x) => Math.abs(x.len - 30.8) < .1).node.onended()); // as if it had been sung to the end

@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, wh
 const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.addInitScript(() => localStorage.setItem("gamesroom:adult", "1")); await p.goto(url + "/?nowelcome#/last-orders"); await p.waitForSelector(".lobby-start");
 const len = await p.evaluate(async ([w, which, name]) => {
   const F = await import("/js/lib/lofilm.js"), { castOf } = await import("/js/lib/film.js"), film = which === "intro" ? F.PUB_FILM : F.winFilm([]); if (!await film.load()) throw new Error("pictures missing");
-  const c = document.createElement("canvas"); c.width = w; c.height = w * 9 / 16; const g = c.getContext("2d", { willReadFrequently: true }), draw = which === "intro" ? await film.make(g, []) : F.win(g, await castOf([]), +which.slice(3) || 1, name);
+  const c = document.createElement("canvas"); c.width = w; c.height = w * 9 / 16; const g = c.getContext("2d", { willReadFrequently: true }), draw = which === "intro" ? await film.make(g, []) : F.win(g, await castOf([], F.FACES), +which.slice(3) || 1, name);
   window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return film.length;
 }, [+width, which, name]);
 const jobs = (times !== "all" ? times.split(",").map((t) => [+t, `t${(+t).toFixed(2).padStart(5, "0")}`]) : Array.from({ length: Math.round(len * FPS) }, (_, i) => [i / FPS, String(i).padStart(4, "0")])).filter((_, i) => i % n === a);

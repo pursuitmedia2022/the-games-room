@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)("playwright"), [url, dir, ti
 const [a, n] = part.split("/").map(Number), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); await p.goto(url + "/?nowelcome#/most-likely-to"); await p.waitForSelector(".lobby-start");
 const len = await p.evaluate(async ([nameless, won]) => {
   const F = await import("/js/lib/ddfilm.js"), { castOf } = await import("/js/lib/film.js"); if (!await F.NEWS_FILM.load()) throw new Error("pictures missing");
-  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), draw = F.intro(g, await castOf([]), nameless, won);
+  const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d", { willReadFrequently: true }), draw = F.intro(g, await castOf([], F.FACES), nameless, won);
   window.grab = (t) => { draw(t); return c.toDataURL("image/jpeg", .92); }; return (won ? F.bossFilm([]) : F.NEWS_FILM).length;
 }, [times === "all", which === "win" ? +won : 0]);
 const jobs = (times !== "all" ? times.split(",").map((t) => [+t, `t${(+t).toFixed(2).padStart(5, "0")}`]) : Array.from({ length: Math.round(len * FPS) }, (_, i) => [i / FPS, String(i).padStart(4, "0")])).filter((_, i) => i % n === a);
