@@ -8,10 +8,10 @@ export const GAMES = [
   { id: "one-take", kind: "Quiz show · solo or party", logo: "/brand/games/one-take.svg", name: "Live at Eight", emoji: "📺", group: "classic", color: "--game-1",
     blurb: "A live quiz show where one wrong answer opens your trapdoor.",
     load: () => import("./one-take.js") },
-  // Kevin 2026-12-26: a race up a mountain. He picked the goat out of four.
-  { id: "get-off-my-mountain", kind: "Mountain race · solo or party", logo: "/brand/games/get-off-my-mountain.webp", name: "Get Off My Mountain!", emoji: "🐐", group: "new", color: "--game-2",
-    blurb: "Race to the flag. Get one wrong and the goat headbutts you back down.",
-    load: () => import("./get-off-my-mountain.js") },
+  // Kevin 2026-12-26: "I think it should just be about climbing the mountain. 20 steps." It was Get Off My Mountain!, with a goat, for a day.
+  { id: "uphill-battle", kind: "Mountain race · solo or party", logo: "/brand/games/uphill-battle.webp", name: "Uphill Battle", emoji: "🏔️", group: "new", color: "--game-2",
+    blurb: "Twenty steps to the flag. Quick answers score more, and wrong ones hurt.",
+    load: () => import("./uphill-battle.js") },
   { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.webp", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
     blurb: "Truth or lie? Three wrong calls and you get gunged.",
     load: () => import("./lie-detector.js") },
@@ -63,7 +63,7 @@ GAMES.push(
   T("blackjack", "Blackjack", "casino", "Card game · solo or party", "1–8", "A night at Club 21. Beat the DJ to 21 without going bust. Hit, stand, double or split. Play chips only."),
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · solo or party", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
-  T("mines-bigger", "Mine’s Bigger", "classic", "Pyramid dice · solo or party", "1–8", "Build the biggest pyramid for a fussy Pharaoh. Share the dice, and mind the crocodile."),
+  T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · solo or party", "1–8", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and try to keep it straight."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),

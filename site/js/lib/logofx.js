@@ -79,16 +79,16 @@ function huntLogo(soon) {
     `<span class="hnt-strip" style="left:19.4%;top:77.6%;width:65%;height:18.3%"><span class="hnt-run">${runner("mammoth", 0, 24.6, 89.4, 0)}${[34, 52, 70].map((r, i) => runner("hunter", r, 13.3, 63.8, i + 1)).join("")}</span></span></span></span>`;
 }
 
-// Get Off My Mountain! (Kevin 2026-12-26: "Just have the mountain with snow blowing off the peaks and letters a bit"): the snow is a six-second moving
-// picture that lies over the rock, and the rippling flag is another. All made by tools/mountain/logo.py, which also prints their places.
-const SUMMIT = "/brand/games/get-off-my-mountain.webp", SUMMIT_BOX = "aspect-ratio:1000/490";
-const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="get-off-my-mountain" style="${SUMMIT_BOX};--r:2.0408">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/get-off-my-mountain-${n}.webp" alt="">`).join("")}</span></span>`;
+// Uphill Battle (Kevin 2026-12-26: "get the snow coming off the edges like the old logo and the flag waving"; of the old one: "Just have the mountain with snow blowing off the peaks and letters a bit"): the snow is a six-second moving
+// picture that lies over the rock, and the rippling flag is another. All made by tools/slope/logo_pack.py, which also prints their places.
+const SUMMIT = "/brand/games/uphill-battle.webp", SUMMIT_BOX = "aspect-ratio:1000/557";
+const summitLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="uphill-battle" style="${SUMMIT_BOX};--r:1.7953">${["rock", "flag", "snow"].map((n) => `<img class="smt-${n}" src="/brand/games/fx/uphill-battle-${n}.webp" alt="">`).join("")}</span></span>`;
 
-// Mine's Bigger, the Sphinx (Kevin 2026-12-26: "could be a bit more dynamic"): the sun's rays turn behind it, sand blows off the stone, the palms sway, and now and
-// then the hieroglyphs light up from left to right and the eyes glow. Made by tools/pyramid/logo.py, which also prints the places in css/logofx.css.
-const SPHINX = "/brand/hubs/games/mines-bigger.webp", SPHINX_BOX = "aspect-ratio:969/664";
-const sphinxLogo = () => { const img = (n) => `<img class="sph-${n}" src="/brand/pyramid/logo/${n}.webp" alt="">`;
-  return `<span class="lgx-fit"><span class="lgx" data-logo="mines-bigger" style="${SPHINX_BOX};--r:1.4593">${["rays", "palm0", "palm1", "palm2", "palm3", "stone", "glyphs"].map(img).join("")}<i class="sph-sun"></i><i class="sph-eye"></i><i class="sph-eye two"></i>${img("sand")}</span></span>`; };
+// Mine's Bigger, the pyramid (Kevin 2026-12-26: "dynamic", "i want the headdress to be a pyramid"): the cobra sways, its hood breathing. Every ten seconds the golden tip lifts off
+// with light pouring out, the cobra rears back and strikes, and BIGGER jumps out at you. Made by tools/pyramid/logo.py, which also prints the places in css/logofx.css.
+const GIZA = "/brand/hubs/games/mines-bigger.webp", GIZA_BOX = "aspect-ratio:1000/657";
+const pyramidLogo = () => { const img = (n) => `<img class="gz-${n}" src="/brand/pyramid/logo/${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx" data-logo="mines-bigger" style="${GIZA_BOX};--r:1.5221"><i class="gz-light"></i>${["base", "gold", "cap", "word"].map(img).join("")}<span class="gz-snake"><span class="gz-neck">${img("hood")}<span class="gz-face">${img("head")}<i></i><i></i></span></span></span></span></span>`; };
 
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
@@ -106,7 +106,7 @@ export function fxLogo(src) {
   if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
-  if (src === SPHINX) return sphinxLogo();
+  if (src === GIZA) return pyramidLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -155,7 +155,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
-  if (src === SPHINX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SPHINX_BOX}">${sphinxLogo()}</span>`;
+  if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
   // a wider box than the logo itself, so this tall one takes no more height than the others
   if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
@@ -166,7 +166,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === SPHINX || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>`
     : src === CANNON ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:16/9">${cannonLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
