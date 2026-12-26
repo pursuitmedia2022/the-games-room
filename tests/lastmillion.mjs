@@ -1,5 +1,5 @@
 // The Last Million: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/lastmillion.mjs http://127.0.0.1:8787 [shots-dir] [solo|million|bust|party] [phones, 2 to 8]
+// Usage: node tests/lastmillion.mjs http://127.0.0.1:8787 [shots-dir] [solo|million|bust|party|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 import { readFileSync } from "node:fs";
@@ -80,8 +80,22 @@ async function group() {
   check(taken.has(T + "walks") || !shots, "nobody walked"); check(done[0] !== done[1] && done[1] > 0, `scores ${done}`); check(done.slice(2).every((x) => x === 0), `somebody who went out was paid: ${done}`); check(done.reduce((a, b) => a + b, 0) <= 1_000_000, `more than a million was paid: ${done}`);
   check(saw.has("Right") && (N < 3 || saw.has("You’r")), "a phone screen is missing"); console.log(`party of ${N} (${code}): ${asked} questions, the tank reached ${max}, paid ${done.join(", ")}`);
 }
+/** The background tune: on the start screen and through the game, but not under the film. */
+async function music() {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
+  await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
+    P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
+    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 20).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
+  const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
+  await p.goto(`${base}/?nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "23.5 loop", `music: the start screen should play "23.5 loop", was "${lobby}"`); // the lounge loop is there but silent. The film has the song
+  await p.locator(".lobby-start").click(); await is("47.6", "the film"); await p.locator(".film-skip").click(); await is("23.5 loop", "the game"); await p.locator(".lm-in.ask").waitFor({ timeout: 20000 }); await is("23.5 loop", "the first question");
+  await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/23\.5|23\.4/.test(await on()), "music: leaving should stop the tune");
+  await b.close(); console.log("music checked");
+}
 check(PRIZES.reduce((a, b) => a + b, 0) === 1_000_000, "the prizes do not add up to a million");
-await Promise.all([(!only || only === "solo") && solo("solo", 6, 0, PRIZES.slice(0, 6).reduce((a, b) => a + b, 0)), (!only || only === "million") && solo("million", 0, 0, 1_000_000), (!only || only === "bust") && solo("bust", 0, 4, 0), (!only || only === "party") && group()].filter(Boolean));
+await Promise.all([(!only || only === "solo") && solo("solo", 6, 0, PRIZES.slice(0, 6).reduce((a, b) => a + b, 0)), (!only || only === "million") && solo("million", 0, 0, 1_000_000), (!only || only === "bust") && solo("bust", 0, 4, 0), (!only || only === "party") && group(), (!only || only === "music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("The Last Million: all good");
