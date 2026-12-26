@@ -154,7 +154,10 @@ def board_games():
     return svg("Board Games", defs, css, body)
 
 @hub
-def card_games(): return casino_games(word="CARD &", word2="CASINO", title="Card &amp; Casino", size=118)  # the Casino bulbs, renamed by Kevin 2026-12-26 (new logo to be picked, see card-logo/)
+def card_games():  # Kevin 2026-12-26: Card & Casino in light bulbs with a red &, over a big neon suit that keeps changing
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "card-logo"))
+    import bulbs
+    return bulbs.giant()
 
 @hub
 def trivia_games():  # Kevin 2026-12-26: two overlapping chat boxes with confetti raining down ("Confetti Rain")

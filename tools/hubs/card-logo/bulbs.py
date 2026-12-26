@@ -67,9 +67,9 @@ CSS = {"fl": ".fl{animation:fl 1s steps(1) infinite}@keyframes fl{0%{opacity:1}5
        "tw": ".tw{animation:tw 2s ease-in-out infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}",
        "wv": ".wv{animation:wv 4s linear infinite}@keyframes wv{0%{opacity:1}30%{opacity:1}42%{opacity:.2}58%{opacity:.2}66%,100%{opacity:1}}",
        "ltr": ".ltr{animation:ltr 4s linear infinite}@keyframes ltr{0%{opacity:.12}4%,62%{opacity:1}68%{opacity:.12}74%{opacity:1}80%{opacity:.12}86%,94%{opacity:1}99%,100%{opacity:.12}}"}
-def channel(st, w, rim, tray, edge=5):
+def channel(st, w, rim, tray, edge=5, side="#4a2c08"):
     p = d(st); a = 'fill="none" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="2.2"'
-    return f'<g filter="url(#sh)"><path d="{p}" {a} stroke="#4a2c08" stroke-width="{w+edge*2}" transform="translate(0 5)"/><path d="{p}" {a} stroke="{rim}" stroke-width="{w+edge*2}"/></g><path d="{p}" {a} stroke="{tray}" stroke-width="{w}"/>'
+    return f'<g filter="url(#sh)"><path d="{p}" {a} stroke="{side}" stroke-width="{w+edge*2}" transform="translate(0 5)"/><path d="{p}" {a} stroke="{rim}" stroke-width="{w+edge*2}"/></g><path d="{p}" {a} stroke="{tray}" stroke-width="{w}"/>'
 def suit_d(k, x, y, r):
     raw = re.search(r' d="([^"]+)"', I.suit(k, 0, 0, 1))[1]; out, up = "", [0]
     def pair(m): return f"{float(m[1])*r+x:.1f} {float(m[2])*r+y:.1f}"
@@ -112,12 +112,13 @@ def marquee():
     return wrap(CSS["ch"]+CSS["tw"]+BUZZ, sign+lamps([(0, x, y) for x, y in rp], 5, lambda k, i, x, y: k, "ch", 3)+tag+s+channel(a, 12, "url(#go)", "#2a0508", 4)+channel(b, 12, "url(#go)", "#2a0508", 4)+lamps(spots(a+b, 11.6), 4.3, lambda k, i, x, y: k*3, "tw", 4), lin("rd", [(0, "#d81f36"), (1, "#8d0f20")]), k=.94, cy=176)
 
 def giant():
-    """One huge neon suit behind the name, changing from club to spade to heart to diamond."""
+    """One huge neon suit behind the name, changing from club to spade to heart to diamond.
+    LIVE: Kevin's pick 2026-12-26 ("I like 4... But make the & red")."""
     a, b = lay("CARD &", 92, 320, 92), lay("CASINO", 92, 320, 196)
     css = ".g{animation:g 4s steps(1) infinite;opacity:0}.g0{opacity:1}@keyframes g{0%{opacity:1}2%{opacity:.3}4%{opacity:1}25%{opacity:0}}"
     s = "".join(f'<g class="g g{(i-1)%4}" style="animation-delay:{((i-1)%4)-4}s">{RED(suit_d(k, 320, 180, 160), 8)}</g>' for i, k in enumerate(ORDER))
     hole = f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><path d="M0 0H640V360H0Z" fill="#fff"/><rect x="60" y="86" width="520" height="210" rx="16"/></mask>'
-    return wrap(CSS["fl"]+css, f'<g mask="url(#m)">{s}</g>'+channel(a, 15.5, "url(#a)", "#2a1705", 4.5)+channel(b, 15.5, "url(#b)", "#2a1705", 4.5)+lamps(spots(a+b, 12.8), 4.8, lambda k, i, x, y: k, "fl", 2), lin("a", GOLDS, 0, 92, 0, 184, True), lin("b", GOLDS, 0, 196, 0, 288, True), hole, k=.93)
+    return wrap(CSS["fl"]+css, f'<g mask="url(#m)">{s}</g>'+channel([q for q in a if q[0] != 5], 15.5, "url(#a)", "#2a1705", 4.5)+channel([q for q in a if q[0] == 5], 15.5, "url(#ar)", "#a30d21", 4.5, "#4d0510")+channel(b, 15.5, "url(#b)", "#2a1705", 4.5)+lamps(spots(a+b, 12.8), 4.8, lambda k, i, x, y: k, "fl", 2), lin("a", GOLDS, 0, 92, 0, 184, True), lin("b", GOLDS, 0, 196, 0, 288, True), lin("ar", [(0, "#ff8d98"), (.4, "#ff2f45"), (1, "#d3142c")], 0, 92, 0, 184, True), hole, k=.93)
 
 def swapped():
     """The other way round: the suits are made of bulbs and the name is neon."""
