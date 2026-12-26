@@ -17,7 +17,7 @@ async function upTo(p, id) {
   const end = Date.now() + 45_000, page = p.locator(`.brf.br-${id}:not(.out)`);
   while (Date.now() < end) {
     if (await page.count()) { await p.waitForFunction(() => !document.querySelector("#curtain.closing, #curtain.closed")); return page; }
-    for (const s of [".film-skip", '.lobby-restart[data-a="start"]', ".lobby-start:not([disabled])", '.tg-center button:has-text("3")']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 800 }).catch(() => {}); break; } }
+    for (const s of [".film-skip", '.lobby-restart', ".lobby-start:not([disabled])", '.tg-center button:has-text("3")']) { const e = p.locator(s).first(); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 800 }).catch(() => {}); break; } }
     await p.waitForTimeout(120);
   }
   throw new Error("the page never came up");
@@ -34,6 +34,8 @@ async function solo(ids) {
     if (!await page.count()) bad.push(`${id}: the page went away by itself`);
     const out = await spill(p, ".brf :is(.br-title, .br-say, li, .br-go, .br-host img, .br-card, .br-bub)"); if (out.length) bad.push(`${id}: off the screen: ${out}`);
     if (shots) await p.screenshot({ path: `${shots}/tv-${id}.jpg`, type: "jpeg", quality: 88 });
+    if (await p.evaluate(() => { const e = document.querySelector(".topbar a, .topbar button"), r = e.getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".brf"); })) bad.push(`${id}: the page covers the header`);
+    await p.waitForFunction(() => document.activeElement?.closest(".brf"), null, { timeout: 8000 }).catch(() => bad.push(`${id}: the button never got the focus`));
     if (i % 2) await p.keyboard.press("Enter"); else await btn.click({ timeout: 4000, force: true });
     await gone(p); await p.waitForTimeout(1600); if (shots) await p.screenshot({ path: `${shots}/after-${id}.jpg`, type: "jpeg", quality: 70 });
     if (await p.locator("body.briefing, .brf").count()) bad.push(`${id}: the page is still about`);

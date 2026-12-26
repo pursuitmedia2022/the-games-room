@@ -1,7 +1,8 @@
 /* The "how to play" page before a game (lib/brief.js, phone/brief.js; the words are in data/briefs.js). First the five ways of telling it, then each game's own look.
    Everything in .br-in is in its own units and scaled to the screen by the script.
    --bf heading font, --bt text font, --bp the paper, --bi its ink, --ba the ink of the first words, --bb the button, --bk the button's ink. */
-.brf { position: fixed; inset: 0; z-index: 195; overflow: hidden; background: #123; animation: br-in .3s ease-out; --bf: "Lilita One"; --bt: "Open Sans"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; --bd: rgba(0,0,0,.35); }
+.brf { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: #123; animation: br-in .3s ease-out; --bf: "Lilita One"; --bt: "Open Sans"; --bp: #fff8e6; --bi: #2b2018; --ba: #a3261c; --bb: #ffcb3d; --bk: #3a1d08; --bd: rgba(0,0,0,.35); }
+html.fr-open .brf { z-index: 185; } html.fr-open body.briefing .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
 .brf.out { opacity: 0; transition: opacity .3s; pointer-events: none; }
 @keyframes br-in { from { opacity: 0; } }
 body.briefing :is(.nr-bot, .nr-line, .ladder, .grail, .nbar) { visibility: hidden; }
