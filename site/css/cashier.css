@@ -40,7 +40,12 @@
 .cs-btn { cursor: pointer; font: 800 calc(20 * var(--w)) "Open Sans", sans-serif; padding: calc(16 * var(--w)) calc(30 * var(--w)); border-radius: 99px; border: 2px solid #e8c372; background: rgba(12,12,16,.82); color: #fff8ea; white-space: nowrap; }
 .cs-btn.go { background: linear-gradient(#ffe7a6, #e3ab3a 55%, #c98a22); color: #2a1604; } .cs-btn.sm { font-size: calc(17 * var(--w)); padding: calc(9 * var(--w)) calc(20 * var(--w)); margin-top: calc(12 * var(--w)); }
 .cs-btn[disabled] { opacity: .55; }
-.cs-in button:focus-visible { outline: calc(4 * var(--w)) solid #fff3cf; outline-offset: calc(4 * var(--w)); }
+/* where the remote is: no extra ring. The gold fill moves to that button, which grows a little and glows (Kevin 2026-12-26) */
+.cs-in button { transition: scale .16s ease-out, box-shadow .16s, background-color .16s; } .cs-in button:focus-visible { outline: none; scale: 1.06; box-shadow: 0 0 calc(30 * var(--w)) rgba(255,200,90,.55); }
+.cs-in:has(.cs-btn:focus-visible) .cs-btn.go:not(:focus-visible) { background: rgba(12,12,16,.82); color: #fff8ea; }
+.cs-in .cs-btn:focus-visible { background: linear-gradient(#fff0c0, #efbb4c 55%, #d79a2b); border-color: #ffe9b0; color: #2a1604; }
+.cs-in .cs-plan:focus-visible { scale: 1.04; border-color: #ffe9b0; background: rgba(92,64,18,.85); }
+.cs-in .cs-back:focus-visible { color: #fff0c0; scale: 1.25; box-shadow: none; filter: drop-shadow(0 0 calc(8 * var(--w)) #ffc85a); }
 .cs-acts { display: flex; flex-wrap: wrap; gap: calc(14 * var(--w)); margin-top: calc(24 * var(--w)); } .cs-acts.three .cs-btn { padding-left: calc(26 * var(--w)); padding-right: calc(26 * var(--w)); }
 .cs-qr { display: flex; gap: calc(20 * var(--w)); align-items: center; margin-top: calc(26 * var(--w)); } .cs-code { flex: none; width: calc(150 * var(--w)); height: calc(150 * var(--w)); background: #fff; border-radius: calc(12 * var(--w)); overflow: hidden; } .cs-code svg { width: 100%; height: 100%; display: block; }
 .cs-qr b { display: block; font: 700 calc(24 * var(--w)) "Open Sans", sans-serif; color: #fff8ea; } .cs-qr span { display: block; font-size: calc(18 * var(--w)); color: #e8dcc0; margin-top: calc(4 * var(--w)); }

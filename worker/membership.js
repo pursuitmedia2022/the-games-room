@@ -20,7 +20,7 @@
 // Secrets for real use (Cloudflare dashboard, never in the repo): STRIPE_SECRET, STRIPE_WEBHOOK_SECRET.
 import { DurableObject } from "cloudflare:workers";
 
-const SWITCH = { on: false, testers: [] };
+const SWITCH = { on: false, testers: ["kevin"] };
 const REAL_PAYMENTS = false;
 // Whether membership also puts the casino games away. Kevin hasn't settled it (2026-12-26), so they stay.
 const HIDE_CASINO = false;
