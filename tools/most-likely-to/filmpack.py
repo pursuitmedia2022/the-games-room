@@ -14,4 +14,4 @@ h, w = a.shape; full = Image.fromarray(np.dstack([p, a * 255]).round().astype("u
 H2 = round(h * .447) # the gap between the two rows
 for i, n in enumerate(("trolley", "sofa", "handset", "goose", "camera", "cake")):
     c = full.crop((w * (i % 3) // 3, (0, H2)[i // 3], w * (i % 3 + 1) // 3, (H2, h)[i // 3]))
-    if n != "sofa": save(c.crop(c.getchannel("A").point(lambda v: 255 * (v > 20)).getbbox()), n, 440)
+    if n not in ("sofa", "handset"): save(c.crop(c.getchannel("A").point(lambda v: 255 * (v > 20)).getbbox()), n, 440)
