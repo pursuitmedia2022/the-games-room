@@ -17,7 +17,7 @@ await page.fill("#user", "tester"); await page.fill("#pass", "wrong-password"); 
 await page.waitForSelector("#error:not([hidden])");
 await page.fill("#pass", "Ilovegames"); await page.click("#submit");
 await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-await page.waitForSelector("#app .pcard", { timeout: 15000 });
+await page.waitForSelector("#app .pcard", { state: "attached", timeout: 15000 }) /* the opening film covers the table on a first visit */;
 const ph = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
 await ph.goto(base + "/play?code=ABCD");
 if (ph.url().includes("/login")) fail("phones joining a room must not need a login");
