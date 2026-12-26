@@ -15,6 +15,7 @@ import { dkStage, fitU, flipCard } from "../../lib/dkstage.js";
 import { railOn } from "../../lib/rail.js";
 import { busStage, cliffReady } from "../../lib/busstage.js";
 import { play as sound } from "../../lib/fx.js";
+import { musicStart, themeSong } from "../../lib/music.js";
 
 const ROUNDS = 4, HALF = 200; // on your own, half of the 400 points gets you off the bus before it falls
 const v = (c) => (c.r === 1 ? 14 : c.r);
@@ -48,6 +49,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   lookFelt("bus"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = cliffReady();
+  themeSong("nextstopdown", "cliffroad"); // sung once on the start screen
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["Four cards, four guesses: red or black, higher or lower, inside or outside, then the suit.", "Right guesses score 10, 20, 30 and 40. Wrong ones sip 1, 2, 3 and 4.", "With phones, the lowest scorer rides the bus at the end."] });
@@ -55,6 +57,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("cliff");
+  musicStart("cliffroad");
   const players = gamePlayers();
   const party = isParty(players);
   const cards = shoe(1, 8);
