@@ -13,7 +13,7 @@ const FILES = [...["ballroom", "king1", "king2", "butler", "butler1", "bowl", "s
 const load = () => (loading ||= Promise.all(FILES.map((n) => pic(n)))
   .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 
-export const PUNCH_FILM = { label: "Kings Cup intro film", song: "punchbowl", length: LEN, video: DIR + "film/intro.mp4", busy: 5.4, load, make: async (ctx, players) => punch(ctx, await castOf(players)) };
+export const PUNCH_FILM = { label: "Kings Cup intro film", song: "punchbowl", length: LEN, video: DIR + "film/intro.mp4", busy: 5.4, look: "bath", load, make: async (ctx, players) => punch(ctx, await castOf(players)) };
 
 const { sin, cos, abs, PI, exp, floor, min, max } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v));

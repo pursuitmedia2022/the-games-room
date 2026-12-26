@@ -74,3 +74,6 @@ body[data-felt="lk-bath"] :is(.kc-side h3, .turn .kc-who b, .kc-last p b) { font
 body.phone.on-felt[data-felt="lk-bath"][data-felt] { background: linear-gradient(rgba(74,16,48,.66), rgba(90,18,56,.5) 45%, rgba(74,16,48,.72)), url(/brand/kings-cup/bath-phone.webp) center bottom / cover no-repeat fixed; background-color: #6b1f48; }
 body.phone[data-felt="lk-bath"] .pk-kings .pk-rule-name { font: 400 2.1rem/1.1 var(--kb-font); color: var(--kb-gold); text-shadow: 0 2px 8px rgba(40,6,24,.8); }
 body.phone[data-felt="lk-bath"] .pk-kings .explain { color: #fff; font-weight: 600; text-shadow: 0 1px 5px rgba(40,6,24,.9); }
+
+/* the intro film, "The Punch Bowl" (lib/kbfilm.js): palace pink round it on screens of another shape */
+.film.bath { background: linear-gradient(#6d2c46, #4a1a30); }
