@@ -395,16 +395,16 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
 .cpu-i { display: inline-block; flex: none; width: 1em; height: 1em; color: #e2c07f; } .cpu-i svg { display: block; width: 100%; height: 100%; }
 .lbox.finding > :not(.fp) { display: none !important; }
 .lbox.lsub.finding { display: flex; flex-direction: column; }
-.lbox.finding .fp { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 8px; min-width: 0; min-height: 0; text-align: center; }
-.fp-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3.4vh, 52px) 8px; margin: clamp(20px, 3.8vh, 52px) 0 0; }
-.fp-seat { display: grid; justify-items: center; gap: 10px; min-width: 0; font: 700 1.15rem/1.2 "Open Sans", sans-serif; color: #f7f3ea; }
-.fp-chip { position: relative; display: block; width: clamp(44px, 6.6vh, 64px); height: clamp(44px, 6.6vh, 64px); box-sizing: border-box; } .fp-chip svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+.lbox.finding .fp { flex: 1; display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 0; text-align: center; } /* three groups, the spare room shared evenly between them: characters, countdown, buttons (Kevin 2026-12-28) */
+.fp-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 104px)); justify-content: center; gap: clamp(20px, 2.8vh, 40px) 6px; margin: clamp(32px, 4vh, 50px) 0 22px; }
+.fp-seat { display: grid; justify-items: center; gap: 5px; min-width: 0; font: 700 1.15rem/1.2 "Open Sans", sans-serif; color: #f7f3ea; }
+.fp-chip { position: relative; display: block; width: clamp(38px, 5.8vh, 60px); height: clamp(38px, 5.8vh, 60px); box-sizing: border-box; } .fp-chip svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
 .fp-seat:not(.empty) .fp-chip { animation: fp-in .35s cubic-bezier(.3,1.5,.5,1); } @keyframes fp-in { from { transform: scale(.4); opacity: 0; } }
 .empty .fp-chip { border: 3px dashed rgba(212,176,122,.5); border-radius: 50%; animation: fp-look 1.8s ease-in-out infinite alternate; } @keyframes fp-look { to { opacity: .45; } }
 .empty { color: rgba(247,243,234,.55); }
-.fp-name { display: flex; align-items: center; justify-content: center; gap: .35em; max-width: 100%; } .fp-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fp-line { height: 4px; margin: 0 8%; border-radius: 4px; background: rgba(0,0,0,.3); overflow: hidden; } .fp-line i { display: block; height: 100%; border-radius: 4px; background: #e2c07f; transform-origin: 0 50%; transition: transform .2s linear; }
-.fp-say { margin: 0; font: 600 1.1rem/1.5 "Open Sans", sans-serif; color: rgba(247,243,234,.82); } .fp-say b { display: block; font-size: 1.35rem; color: #f2d58e; font-variant-numeric: tabular-nums; } .fp-say .cpu-i { margin-right: .4em; vertical-align: -.12em; }
-.globby .lsub.finding .btn-row { margin-top: 0; padding-top: 0; } .fp .btn-row.off { visibility: hidden; }
-.fp .lobby-start { white-space: nowrap; } html.lphone .fp .lobby-start { padding: 13px 16px; gap: 10px; letter-spacing: .18em; } html.lphone .lbox.finding .fp { gap: 6px; } html.lphone .fp-seats { gap: 18px 4px; margin-top: 14px; } html.lphone .fp-seat { font-size: 11px; gap: 4px; } html.lphone .fp-chip { width: 32px; height: 32px; } html.lphone .fp-say { font-size: 11px; line-height: 1.35; } html.lphone .fp-say b { font-size: 14px; }
+.fp-name { display: flex; align-items: center; justify-content: center; gap: .35em; max-width: 100%; } .fp-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: .15em; }
+.fp-line { flex: none; align-self: center; width: min(100%, 300px); height: 4px; margin: auto 0 0; border-radius: 4px; background: rgba(0,0,0,.3); overflow: hidden; } .fp-line i { display: block; height: 100%; border-radius: 4px; background: #e2c07f; transform-origin: 0 50%; transition: transform .2s linear; }
+.fp-say { margin: 14px 0 24px; font: 600 1.1rem/1.45 "Open Sans", sans-serif; color: rgba(247,243,234,.82); } .fp-say b { display: block; font-size: 1.35rem; color: #f2d58e; font-variant-numeric: tabular-nums; } .fp-say .cpu-i { margin-right: .4em; vertical-align: -.12em; }
+.globby .lsub.finding .btn-row { margin-top: auto; padding-top: 0; } @media (min-width: 901px) and (min-height: 561px) { .lobby3 .lbox.finding { padding-bottom: 44px; } } .fp .btn-row.off { visibility: hidden; }
+.fp .lobby-start { white-space: nowrap; } html.lphone .fp .lobby-start { padding: 13px 16px; gap: 10px; letter-spacing: .18em; } html.lphone .fp-seats { grid-template-columns: repeat(3, minmax(0, 66px)); gap: 14px 2px; margin: 21px 0 10px; } html.lphone .fp-line { width: 170px; } html.lphone .fp-seat { font-size: 11px; gap: 4px; } html.lphone .fp-chip { width: 28px; height: 28px; } html.lphone .fp-say { margin: 8px 0 12px; font-size: 11px; line-height: 1.35; } html.lphone .fp-say b { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .fp-seat .fp-chip { animation: none; } }
