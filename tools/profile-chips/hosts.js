@@ -1,17 +1,18 @@
 // The game show host ideas for Live at Eight (Kevin 2026-12-27: "a game show host who does bits throughout the show"), in the player characters' 3D style:
 // chips with hats, hair and props, dot eyes, no hands, no bodies. glb.html draws them, render.py films them.
 import * as THREE from "three";
-import { PI, mt, GOLD, HAIR, kit, lathe, rbox, glow, cheeks, lashes, at, bow, star } from "./kit.js";
+import { MOOD, PI, mt, GOLD, HAIR, kit, lathe, rbox, glow, cheeks, lashes, at, bow, star } from "./kit.js";
 import { cyl, tor, gloss, grin, lens, nose, clump } from "./cast.js";
 const T = THREE;
 const mic = (K, p, r, s = 1) => { const g = at(K, p, r); g.scale.setScalar(s); K.add(new T.CylinderGeometry(.09, .06, 1.1, 32), GOLD(), [0, -.62, 0], [0, 0, 0], [1, 1, 1], g); K.ball([0, .1, 0], .24, mt("#d9dde6", { metalness: 1, roughness: .35 }), [1, 1.1, 1], g); for (let i = 0; i < 5; i++) K.add(tor(.24 * Math.cos((i - 2) * .5), .013), mt("#6b7080", { metalness: 1, roughness: .3 }), [0, .1 + .25 * Math.sin((i - 2) * .5), 0], [PI / 2, 0, 0], [1, 1, 1], g); for (let i = 0; i < 6; i++) K.add(tor(.24, .012), mt("#6b7080", { metalness: 1, roughness: .3 }), [0, .1, 0], [0, i * PI / 6, 0], [1, 1.1, 1], g); K.add(tor(.15, .04), GOLD(), [0, -.12, 0], [PI / 2, 0, 0], [1, 1, 1], g); return g; };
 const BUILD = {
   // Rex Sparkle: the old pro. Orange tan, silver quiff, far too many teeth
-  rex() { const K = kit("#e8853c", "#d9a21c", "#2e160a"), H = HAIR(0xdfe3ec), H2 = HAIR(0xb4bccb);
-    K.ball([0, .62, -.2], .95, H2, [1.02, .5, .5]); for (let l = 0; l < 3; l++) for (let i = 0; i < 8; i++) { const h = i * .085 + l * .03, z = .3 - l * .24 - i * .035; K.tube([[-.86 + i * .03, .5 + h * .35, z - .06], [-.6 + i * .02, .86 + h * .8, z + .05], [.0, 1.02 + h * 1.25, z + .1], [.62, 1.12 + h * 1.15, z + .03], [1.0 + i * .035, .92 + h * 1.0, z - .08], [1.12 + i * .03, .74 + h * 1.0, z - .16]], .115 - i * .004, (i + l) % 2 ? H : H2, K.g, 1); } // the quiff: combed over from a side parting
+  rex(part) { const K = kit("#e8853c", "#d9a21c", "#2e160a"), H = HAIR(0xdfe3ec), H2 = HAIR(0xb4bccb);
+    if (part !== "bald") { K.ball([0, .62, -.2], .95, H2, [1.02, .5, .5]); for (let l = 0; l < 3; l++) for (let i = 0; i < 8; i++) { const h = i * .085 + l * .03, z = .3 - l * .24 - i * .035; K.tube([[-.86 + i * .03, .5 + h * .35, z - .06], [-.6 + i * .02, .86 + h * .8, z + .05], [.0, 1.02 + h * 1.25, z + .1], [.62, 1.12 + h * 1.15, z + .03], [1.0 + i * .035, .92 + h * 1.0, z - .08], [1.12 + i * .03, .74 + h * 1.0, z - .16]], .115 - i * .004, (i + l) % 2 ? H : H2, K.g, 1); } } // the quiff, combed over from a side parting: a picture of its own in the game, because it lifts off like a lid when a trapdoor bangs
+    if (part === "hair") { K.g.children[0].name = "holdout1"; K.g.children[1].name = "holdout2"; return K; } // the chip only cuts its own shape out (render.py)
     for (const d of [1, -1]) for (let i = 0; i < 6; i++) K.tube([[d * .92, .5 - i * .1, .16], [d * 1.08, .42 - i * .11, .1], [d * 1.1, .2 - i * .1, -.02]], .09, i % 2 ? H : H2);
     K.eyes(.17, .27, K.dark, .082); K.brows(.4, .27, .21, HAIR(0x9aa2b2), .06, .22); nose(K, "#d8722c", .0, .11); cheeks(K, "#f0702c", .6, .02, .12); { const g = grin(K, -.16, .5, .46); g.rotation.z = .05; g.position.z = .2; }
-    star(K, [.34, -.2, .32], .15, glow("#ffffff", 3), K.g, 0, 0); bow(K, [0, -1.04, .3], 1.15, gloss("#c3122f", { roughness: .3 })); mic(K, [1.28, -.28, .4], [0, 0, -.28], 1.05); return K; },
+    part || star(K, [.34, -.2, .32], .15, glow("#ffffff", 3), K.g, 0, 0); bow(K, [0, -1.04, .3], 1.15, gloss("#c3122f", { roughness: .3 })); mic(K, [1.28, -.28, .4], [0, 0, -.28], 1.05); return K; },
   // Dame Trixie Primetime: "retired" eleven times
   trixie() { const K = kit("#f4c4a8", "#a3238e", "#33101c"), H = HAIR(0xf7c948), H2 = HAIR(0xe0a92c), F = mt("#ff5fb0", { roughness: .9, sheen: 1 }), au = GOLD();
     for (let j = 0; j < 9; j++) { const y = .66 + j * .17, w = .98 - j * .052 - (j > 6 ? (j - 6) * .12 : 0); K.add(tor(w * .72, .17), j % 2 ? H2 : H, [Math.sin(j * .7) * .03, y, -.05], [PI / 2 + .06, 0, Math.sin(j) * .05], [1.1, .8, 1.05]); } K.ball([0, 1.35, -.05], .78, H, [1, 1.05, .8]); K.ball([0, 2.16, -.05], .33, H2, [1.2, .7, 1]);
@@ -38,6 +39,5 @@ const BUILD = {
     { const m = gloss("#2a1712", { roughness: .3 }); for (const d of [1, -1]) K.tube([[d * .02, -.19, .25], [d * .2, -.17, .28], [d * .4, -.23, .25]], .055, m, K.g, 1); } for (const [x, y] of [[-.68, .42], [.68, .42], [-.7, -.36], [.7, -.36]]) { K.ball([x, y, .17], .055, S, [1, 1, .5]); }
     { const c = at(K, [0, -1.05, .28]); bow(K, [0, 0, 0], 1.05, au, c); K.ball([0, 0, .12], .09, glow("#ff2f4f", 2), [1, 1, .6], c); } return K; },
 };
-export const HOST_IDS = Object.keys(BUILD);
-export const host = (id) => { const g = new T.Group(); g.add(BUILD[id]().g); return g; };
-
+export const HOST_IDS = [...Object.keys(BUILD), "rex-hair", "rex-grin", "rex-flat", "rex-shock", "rex-sly"]; // Rex's hair, and his faces without it (live.js puts them together)
+export const host = (id) => { const g = new T.Group(), [who, look] = id.split("-"); MOOD.now = ["flat", "shock", "sly"].includes(look) ? look : null; const K = BUILD[who](look && (look === "hair" ? "hair" : "bald")); MOOD.now = null; g.add(K.g); return g; };

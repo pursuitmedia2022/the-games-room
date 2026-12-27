@@ -14,7 +14,7 @@ const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () 
 export const LIVE_FILM = {
   label: "Live at Eight intro film", song: "keepsmiling", length: 11.4, video: DIR + "film/intro.mp4", busy: S + 1,
   /** Fetch everything the film needs, while people are still in the lobby. */
-  load: () => (loading ||= Promise.all([...["stage", "traps", "logo"].map((n) => pic(n)),
+  load: () => (loading ||= Promise.all([...["stage", "podiums", "logo"].map((n) => pic(n)),
     Promise.all([document.fonts?.load(`100px ${FACE}`), document.fonts?.load(`800 40px ${TEXT}`)]).catch(() => null)])
     .then((l) => { const ok = l.slice(0, 3).every(Boolean); if (!ok) loading = null; return ok; })),
   make: async (ctx, players) => director(ctx, await castOf(players, ["shock", "flat"]), Math.floor(Math.random() * Math.min(8, players.length))),
@@ -99,7 +99,9 @@ export function director(X, stars, winner, win = null) {
   const [glow, G] = sheet(64, 64); { const g = G.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "rgba(255,240,190,1)"); g.addColorStop(.3, "rgba(255,196,92,.75)"); g.addColorStop(1, "rgba(255,150,40,0)"); G.fillStyle = g; G.fillRect(0, 0, 64, 64); }
   /* ---------- the studio ---------- */
   function studio(dark = 0) { put(PICS.stage, -200, -180, 2000, 1260); if (dark > 0) { X.fillStyle = `rgba(9,4,36,${dark})`; X.fillRect(-200, -180, 2000, 1260); } }
-  function trap(i, open, k = 1) { const n = stars[i].n; put(PICS.traps, n * 480, open ? 260 : 0, 480, 260, xOf(i) - 120 * k, FLOOR - 61 * k, 240 * k, 130 * k); }
+  /** Somebody's green glass podium with the trapdoor on top: y = where they stand. Dark when it's open. */
+  const podium = (i, x, y, open, k = 1) => put(PICS.podiums, stars[i].n * PICS.podiums.width / 8, open ? PICS.podiums.height / 2 : 0, PICS.podiums.width / 8, PICS.podiums.height / 2, x - 130 * k, y - 61 * k, 260 * k, 210 * k);
+  const trap = (i, open) => podium(i, xOf(i), FLOOR, open, .86);
   /** A star on their trapdoor. down = how far they are below it; the front of the hole covers them. */
   function stand(i, T, { open = false, down = 0, turn = 0, jump = 12, sx = 1, sy = 1, mood } = {}) {
     const x = xOf(i), d = 112;
@@ -107,14 +109,14 @@ export function director(X, stars, winner, win = null) {
     if (down > 380) return;
     if (!open) shade(x, FLOOR - 4, 96, .35);
     X.save();
-    if (down > 0) { X.beginPath(); X.rect(x - 150, -400, 300, 400 + FLOOR); X.ellipse(x, FLOOR, 80, 17, 0, 0, Math.PI); X.clip(); }
+    if (down > 0) { X.beginPath(); X.rect(x - 150, -400, 300, 400 + FLOOR); X.ellipse(x, FLOOR, 70, 15, 0, 0, Math.PI); X.clip(); }
     chip(i, x, FLOOR - 9 - d / 2 + down + (open ? 0 : hop(T, jump, SEAT[i] % 2 ? .5 : 0)), d, { turn, sx, sy, mood }); X.restore();
   }
   const back = [...stars.keys()];
-  function screen(draw) { X.save(); X.beginPath(); X.rect(455, 134, 690, 372); X.clip(); const g = X.createLinearGradient(0, 134, 0, 506); g.addColorStop(0, "#35208a"); g.addColorStop(1, "#1a0f5c"); X.fillStyle = g; X.fillRect(455, 134, 690, 372); draw(); X.restore(); }
+  function screen(draw) { X.save(); X.beginPath(); X.rect(455, 134, 690, 372); X.clip(); const g = X.createLinearGradient(0, 134, 0, 506); g.addColorStop(0, "#5a1a72"); g.addColorStop(1, "#2a0a44"); X.fillStyle = g; X.fillRect(455, 134, 690, 372); draw(); X.restore(); }
 
   /* ---------- the scenes ---------- */
-  if (win) return win({ X, q, stars, PICS, put, camera, shake, hop: (T, high, off) => hop(T + IN, high, off), chip, shade, word, label, pill, flash, beam, rays, heads: (T, y) => heads(T + IN, y), confetti, studio, screen });
+  if (win) return win({ X, q, stars, PICS, put, camera, shake, hop: (T, high, off) => hop(T + IN, high, off), chip, shade, word, label, pill, flash, beam, rays, heads: (T, y) => heads(T + IN, y), confetti, studio, screen, podium });
   const OPEN = 1.35, GONE = 1.75, LIVE = S + 7 * B, LEN = LIVE_FILM.length, OUT = [...stars.keys()].filter((i) => i !== loser && i !== winner); // in this order, one on every beat
   const onAir = () => { pill(70, 62, 170, 66, RED); label("LIVE", 155, 97, 40, "#fff", "center"); };
   const sink = (u) => (u > 0 ? 1700 * u * u : .01);
@@ -132,7 +134,7 @@ export function director(X, stars, winner, win = null) {
   }
   function finale(T) { // "Live at eight!"
     const t = T - LIVE, beat = (high, off) => hop(T - S + IN, high, off); X.save(); camera(800, 450, lerp(1.12, 1, easeOut(t / 1.2))); studio(.12); [...stars.keys()].forEach((i) => beam(xOf(i), stars[i].ink, .55, Math.sin(T * 3 + i) * 70));
-    [...stars.keys()].forEach((i) => { const u = i === winner ? 9 : t - .1 - Math.abs(SEAT[i] - SEAT[winner]) * .07; if (u < 0) return trap(i, true); trap(i, u < .25); X.save(); if (u < .5) { X.beginPath(); X.rect(xOf(i) - 150, -400, 300, 400 + FLOOR); X.ellipse(xOf(i), FLOOR, 80, 17, 0, 0, Math.PI); X.clip(); } else shade(xOf(i), FLOOR - 4, 110, .35);
+    [...stars.keys()].forEach((i) => { const u = i === winner ? 9 : t - .1 - Math.abs(SEAT[i] - SEAT[winner]) * .07; if (u < 0) return trap(i, true); trap(i, u < .25); X.save(); if (u < .5) { X.beginPath(); X.rect(xOf(i) - 150, -400, 300, 400 + FLOOR); X.ellipse(xOf(i), FLOOR, 70, 15, 0, 0, Math.PI); X.clip(); } else shade(xOf(i), FLOOR - 4, 110, .35);
       chip(i, xOf(i), FLOOR - 70 + (u < .5 ? lerp(200, 0, easeOut(u / .2)) - Math.sin(clamp((u - .06) / .44) * Math.PI) * 120 : beat(i === winner ? 40 : 22, SEAT[i] % 2 ? .5 : 0)), 126, { turn: u > .5 ? Math.sin(T * 7.85 + SEAT[i]) * .07 : 0 }); X.restore(); });
     X.restore(); confetti(t + .9); heads(T - S + IN, 862); const L = PICS.logo, h = 330 * lerp(1.9, 1, spring(t / .26)) * (1 + .012 * Math.sin(T * 8)), w = h * L.naturalWidth / L.naturalHeight; X.save(); shake(t, 22); X.globalAlpha = clamp(t / .05); put(L, 800 - w / 2, 300 - h / 2, w, h); X.restore(); flash(t, .2);
   }
