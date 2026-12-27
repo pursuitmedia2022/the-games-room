@@ -67,6 +67,10 @@ const GIZA = "/brand/hubs/games/mines-bigger.webp", GIZA_BOX = "aspect-ratio:100
 const pyramidLogo = () => { const img = (n) => `<img class="gz-${n}" src="/brand/pyramid/logo/${n}.webp" alt="">`;
   return `<span class="lgx-fit"><span class="lgx" data-logo="mines-bigger" style="${GIZA_BOX};--r:1.5221"><i class="gz-light"></i>${["base", "gold", "cap", "word"].map(img).join("")}<span class="gz-snake"><span class="gz-neck">${img("hood")}<span class="gz-face">${img("head")}<i></i><i></i></span></span></span></span></span>`; };
 
+// Take Me to Your Letter: the saucer's beam breathes, a scoop of light rides up it, and the lights round the saucer take turns
+const SAUCER = "/brand/hubs/games/take-me-to-your-letter.webp", SAUCER_BOX = "aspect-ratio:1000/525";
+const saucerLogo = () => `<span class="lgx-fit"><span class="lgx ufo" data-logo="take-me-to-your-letter" style="${SAUCER_BOX};--r:1.9048"><img class="lgx-base" src="${SAUCER}" alt=""><i class="ufo-beam"><b></b></i>${[[50.2, 22.4], [52.4, 24.2], [55.1, 25.1], [58.5, 25.4], [62, 25], [64.9, 24], [67.2, 22.2]].map(([x, y], i) => `<i class="ufo-lamp" style="left:${x}%;top:${y}%;--n:${i}"></i>`).join("")}</span></span>`;
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -82,6 +86,7 @@ export function fxLogo(src) {
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
   if (src === GIZA) return pyramidLogo();
+  if (src === SAUCER) return saucerLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -131,6 +136,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
+  if (src === SAUCER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SAUCER_BOX}">${saucerLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
