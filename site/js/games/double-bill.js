@@ -15,6 +15,7 @@ import { lookFelt } from "../lib/looks.js";
 import { themeSong, musicStart } from "../lib/music.js";
 import { jungleStage, boardReady, jungleSfx as sfx, LADDERS, SNAKES, RED, RELICS } from "../lib/junglestage.js";
 import { closeUp, closeReady } from "../lib/jungleclose.js";
+import { chatScene, chatReady, nextScene } from "../lib/junglechat.js";
 import { brief } from "../lib/brief.js";
 
 export const HOME = 48, ROLL_MS = 20_000, AIM_MS = 20_000, SHIFT = 3, CURSE = 7, OPEN = 13;
@@ -92,6 +93,13 @@ export default async function play(root, game) {
   const seen = new Set(), sceneAt = (s, n) => { const x = spotAt(n, on), q = n >= HOME ? "" : lying[n] || (x && (x.up || !s.mask) ? sceneFor(n, x) : ""); return seen.has(q) ? "" : q; };
   async function close(i, name, title, tone) { if (!name || seen.has(name)) return; seen.add(name); await nap(300); if (!life.alive) return; const back = setTimeout(() => { T.L.still = true; }, 1300); await closeUp(T.stage, name, seats[i].p, title, tone, sfx, () => { clearTimeout(back); T.L.still = false; }); T.L.still = false; clearTimeout(back); }
 
+  /* ---------- on the way: after two rounds out of three everybody is seen somewhere in the jungle, and two of them talk (lib/junglechat.js) ---------- */
+  let next = "";
+  async function chat() {
+    if (!next) return; const n = next; next = ""; G.turn = -1; T.turn(-1); T.clearDice(); T.label("Meanwhile…"); waitAll();
+    const back = setTimeout(() => { T.L.still = true; }, 1300); await chatScene(T.stage, n, seats.map((s) => s.p), sfx, () => { clearTimeout(back); T.L.still = false; }); T.L.still = false; clearTimeout(back); if (life.alive) await nap(300);
+  }
+
   /* ---------- relics ---------- */
   function scatter(kinds) { const spots = relicStones(seats.map((s) => s.at), Object.keys(lying).map(Number)); kinds.forEach((k, i) => { if (spots[i]) lying[spots[i]] = k; }); T.relics(lying); }
   async function relic(i, kind) {
@@ -133,7 +141,7 @@ export default async function play(root, game) {
   const order = shuffle(seats.map((_, i) => i)); let won = -1;
 
   race: while (life.alive) {
-    G.round++;
+    G.round++; if (G.round > 1 && G.round % SHIFT) { next = nextScene(); setTimeout(() => { if (life.alive) void chatReady(next); }, 1500); }
     for (const i of order) {
       const s = seats[i]; G.turn = i; T.turn(i); T.clearDice();
       if (s.stuck) { T.label(you(s) ? "You’re stuck" : `${s.name} is stuck`); waitAll(); T.say(i, s.stuck === "sunk" ? "Glub." : "Still stuck!"); await nap(1700); if (!life.alive) return; s.stuck = ""; T.stuck(i, ""); continue; }
@@ -149,6 +157,7 @@ export default async function play(root, game) {
       }
       await nap(seats.length > 4 ? 450 : 700); if (!life.alive) return;
     }
+    await chat(); if (!life.alive) return;
     if (G.round === OPEN - 1) { G.turn = -1; T.turn(-1); T.news("The temple’s open! Any big enough roll wins"); await nap(3200); T.news(""); if (!life.alive) return; }
     if (G.round % SHIFT === 0) { // the jungle moves
       G.turn = -1; T.turn(-1); T.clearDice(); T.label("Uh oh…"); T.news("The jungle is moving!"); seats.forEach((s) => tell(s, { step: "wait", rumble: true }));
