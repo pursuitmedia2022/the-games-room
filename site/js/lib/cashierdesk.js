@@ -142,9 +142,9 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
         rows([["Plan", `${pick === "yearly" ? "Yearly" : "Monthly"}, ${price()}`], ["Card", "Practice card 4242"]]),
         h("div", { class: "cs-acts" }, btn("Pretend to pay", async (e) => { const r = await run(e.currentTarget, () => api("/api/cashier/pretend", { plan: pick, k: k || undefined })); if (r) thanks(r); }, "go"), btn("Go back", () => go("")))];
     } else if (!s.member) {
-      const left = minutesLeft(), up = left <= 0;
-      kids = [gem(up ? "Free hour's up" : left >= 60 ? "Your first hour is free" : `${left} free minute${left === 1 ? "" : "s"} left`, up ? "strip" : "cool"),
-        ...say(up ? "Your first hour was on me. I haven't slept since." : "Take your time. I'm only counting every second.")];
+      const left = minutesLeft(), up = left <= 0, two = s.free.total > 3600;
+      kids = [gem(up ? (two ? "Free time's up" : "Free hour's up") : !two && left >= 60 ? "Your first hour is free" : `${left} free minute${left === 1 ? "" : "s"} left`, up ? "strip" : "cool"),
+        ...say(up ? (two ? "Two hours, both on me. I haven't slept since." : "Your first hour was on me. I haven't slept since.") : "Take your time. I'm only counting every second.")];
       if (s.pay === "none") kids.push(h("p", { class: "cs-fine" }, "Memberships aren't on sale yet. Keep playing."));
       else {
         kids.push(planPicker());
