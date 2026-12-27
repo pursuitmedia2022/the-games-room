@@ -9,6 +9,7 @@ import { authGate, whoPlays } from "./auth.js";
 import { ONLINE_GAMES } from "./online.js";
 import { rudeName } from "./names.js";
 import { TV_PICS } from "./tvpics.js"; // pictures with a smaller copy for TVs (tools/tv/shrink.py)
+const LIGHT_LOGOS = new Set(["hubs/board-games", "hubs/drinking-games", "games/last-million", "games/last-card", "games/inside-job", "games/phony", "games/spectrum"].map((n) => `/brand/${n}.svg`));
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step
@@ -108,7 +109,8 @@ export default {
     if (p.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
     // A TV has little memory, so its biggest pictures are swapped for smaller copies (Kevin 2026-12-26: the TV kept crashing).
     // index.html sets the grtv cookie in TV mode; the user agents cover the first visit.
-    if (TV_PICS.has(p) && (/TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(req.headers.get("user-agent") || "") || /(^|;\s*)grtv=1/.test(req.headers.get("cookie") || ""))) {
+    // Everyone gets the light copies of the moving SVG logos: they look the same, and a shadow worked out again 60 times a second kept computers hot (2026-12-28).
+    if (TV_PICS.has(p) && (LIGHT_LOGOS.has(p) || /TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(req.headers.get("user-agent") || "") || /(^|;\s*)grtv=1/.test(req.headers.get("cookie") || ""))) {
       const small = await env.ASSETS.fetch(new Request(new URL("/_tv" + p, url), req));
       if (small.ok || small.status === 304) return small;
     }

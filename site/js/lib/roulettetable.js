@@ -7,6 +7,7 @@ import { chipEl } from "./players.js";
 import { SPOTS, SPOT, colour, spotName } from "./rboard.js";
 import { CAM } from "../data/rouletteart.js";
 import { play as sound } from "./fx.js";
+import { steady } from "./cool.js";
 
 const { PI, sin, cos, min, max, round, floor, abs } = Math, SRC = "/brand/roulette/", SEG = 2 * PI / 37;
 const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
@@ -37,7 +38,7 @@ const ALL = [-300, -150, 1900, 1050];
 function rotor(P, { C, R }) {
   const cuts = P === CAM.table ? [[.08, 0]] : [[.075, 0], [.095, .413], [.122, .29]];
   const discs = cuts.map(([z, r]) => { const i = img("rotor", "rt-disc"); if (r) i.style.clipPath = `circle(${(r / 1.42 * 100).toFixed(2)}%)`; const box = el("rt-plane", i); box.style.transform = flat(P, z * R, C[0] - .71 * R, C[1] + .71 * R, 1.42 * R / 1100); return { i, box }; });
-  return { els: discs.map((d) => d.box), turn(a) { for (const d of discs) d.i.style.transform = `rotate(${-a}rad)`; }, spin(ms) { return discs.map((d) => d.i.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-360deg)" }], { duration: ms, iterations: Infinity })); } };
+  return { els: discs.map((d) => d.box), turn(a) { for (const d of discs) d.i.style.transform = `rotate(${-a}rad)`; }, spin(ms) { return discs.map((d) => steady(d.i.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-360deg)" }], { duration: ms, iterations: Infinity }))); } };
 }
 
 /** players: everyone who plays. party: they bet on their phones. */
@@ -123,7 +124,7 @@ export function rouletteTable(body, players, { party = false } = {}) {
     if (v === view) return; const was = view; view = v; stage.dataset.view = v; for (const [k, e] of [["bet", bet], ["spin", spin], ["win", win]]) { e.classList.toggle("on", k === v); e.inert = k !== v; e.setAttribute("aria-hidden", String(k !== v)); }
     if (v === "spin" && was === "bet") bet.animate([{ transform: "none", opacity: 1 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 750, easing: "cubic-bezier(.5,0,.8,.5)" });
     if (v !== "win") { pile.replaceChildren(); stage.querySelector(".rt-rain")?.remove(); }
-    if (v === "bet") { cancelAnimationFrame(raf); if (!idle.length) idle = [...wheelA.spin(14000), arms.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-360deg)" }], { duration: 14000, iterations: Infinity })]; } else { idle.forEach((a) => a.cancel()); idle = []; }
+    if (v === "bet") { cancelAnimationFrame(raf); if (!idle.length) idle = [...wheelA.spin(14000), steady(arms.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-360deg)" }], { duration: 14000, iterations: Infinity }))]; } else { idle.forEach((a) => a.cancel()); idle = []; }
   }
 
   body.replaceChildren(stage); place(); placed = true; addEventListener("resize", place);
