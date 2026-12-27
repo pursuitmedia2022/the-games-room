@@ -21,7 +21,7 @@ import { factsFor } from "../data/facts.js";
 import { findPlayers, cpuIcon } from "../lib/findplayers.js";
 import { mix } from "../data/seats.js";
 import { holdCurtain } from "../lib/curtain.js";
-import { TOMATO, SPLAT, people, laeSfx } from "../lib/live.js";
+import { TOMATO, SPLAT, people, laeSfx, studioLights } from "../lib/live.js";
 import { brief } from "../lib/brief.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
@@ -113,7 +113,8 @@ export default async function play(root, game) {
   });
   const heads = svg("ls-heads", `<svg viewBox="0 0 2000 200" fill="#0c0628">${Array.from({ length: 34 }, (_, i) => `<circle cx="${i * 62 - 20 + (i % 3) * 9}" cy="${58 + (i * 13) % 14}" r="${30 + (i * 7) % 9}"/>`).join("")}</svg>`);
   const air = h("div", { class: "ls-box ls-air" }, h("em", {}, "Live"), count, h("span", {}, "people watching"), more);
-  const stage = h("div", { class: "ls-stage", id: "ls" }, h("div", { class: "ls-bg" }), beams, scr, air, box, row, heads);
+  const lights = studioLights();
+  const stage = h("div", { class: "ls-stage", id: "ls" }, h("div", { class: "ls-bg" }), lights.el, beams, scr, air, box, row, heads);
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
@@ -162,6 +163,7 @@ export default async function play(root, game) {
 
   /* ---------- trapdoors ---------- */
   async function rise(list) {
+    lights.mood("party");
     laeSfx("rise");
     list.forEach((p) => { const s = spot.get(p.id); p.out = false; s.el.classList.remove("fell"); s.el.classList.add("open", "clip"); s.chip.animate([{ transform: "translateY(230px)" }, { transform: "translateY(-46px)", offset: 0.75 }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.8,.4,1)", fill: "both" }); });
     paint(); seat();
@@ -170,6 +172,7 @@ export default async function play(root, game) {
   }
   async function drop(list) {
     list.forEach((p) => { p.out = true; const s = spot.get(p.id); s.el.classList.add("shake"); });
+    lights.mood("red");
     await hold(620);
     laeSfx("doors");
     list.forEach((p, i) => { const s = spot.get(p.id); s.el.classList.remove("shake"); s.el.classList.add("open", "clip"); tag(p);
@@ -226,7 +229,7 @@ export default async function play(root, game) {
 
   /* ---------- one question: Map(player id -> { value, left, ok }) ---------- */
   async function ask(q, opts) {
-    markSeen("q", q); answered.clear(); hits.clear(); thrown = [];
+    lights.mood(); markSeen("q", q); answered.clear(); hits.clear(); thrown = [];
     const playing = inPlay(), local = !!table && !me.out;
     const btns = opts.map((o, i) => { const b = h(local ? "button" : "div", { class: "ls-ans" }, answerChip(i, "key"), h("span", { class: "label" }, o)); b.dataset.value = o; return b; });
     const text = h("p", { class: "question" }, q.q);
@@ -336,7 +339,7 @@ export default async function play(root, game) {
     if (!life.alive) break;
     if (quiet >= 3) break; // everyone has wandered off
     const won = inPlay(), bonus = worth() * 3; won.forEach((p) => { p.score += bonus; }); paint();
-    laeSfx("win"); won.forEach((p) => spot.get(p.id).el.classList.add("win"));
+    lights.mood("party"); laeSfx("win"); won.forEach((p) => spot.get(p.id).el.classList.add("win"));
     title(won.length === 1 ? (won[0] === me ? "You win the round!" : `${won[0].name} wins the round!`) : "The round is shared!", `${won.length === 1 ? "Last one standing" : big(few(won))}: ${bonus.toLocaleString()} bonus points${won.length > 1 ? " each" : ""}.`);
     players.forEach((p) => tell(p, { step: won.includes(p) ? "won" : "lost", pts: bonus, score: p.score, who: names(won.map((x) => x.name)) }));
     await rest(`w${round}`, 4200); if (!life.alive) return; won.forEach((p) => spot.get(p.id).el.classList.remove("win"));

@@ -9,3 +9,14 @@ export const people = (n) => (Math.round(n / 10_000) * 10_000).toLocaleString("e
 
 export const laeSfx = soundSet({ rise: "lights", count: "tick", onair: [["applause", 0, 0.8]], ask: "slide", lock: "lockin", right: "right", wrong: "wrong", doors: [["trapdoor"], ["fall", 0.12], ["gasp", 0.5, 0.8]],
   jam: "awww", throw: "swipe", splat: "splat", cheer: [["applause", 0, 0.7]], win: [["victory"], ["applause", 0.3]] });
+
+/** The studio's moving lights (Kevin 2026-12-27: "make the background a bit dynamic"): beams that swing from the rig, neon tubes that chase, and two
+    pools of light wandering over the floor. Only opacity and transform move, so a TV can do it cheaply. mood("" | "red" | "party") changes the show. */
+export function studioLights() {
+  const el = document.createElement("div"); el.className = "ls-lights"; el.setAttribute("aria-hidden", "true");
+  const C = ["#b98cff", "#ff5a8f", "#7fe9ff", "#8fb0ff", "#b98cff", "#ff5a8f"], T = [[80, 395, 842], [187, 377, 833], [287, 360, 825], [382, 343, 817], [472, 328, 810], [557, 313, 803]];
+  const beams = [[32, "#7fd0ff"], [224, "#ff6ac0"], [416, "#a98bff"], [1184, "#a98bff"], [1376, "#ff6ac0"], [1568, "#7fd0ff"]].map(([x, c], i) => `<i class="ls-swing" style="left:${x - 110}px;--c:${c};--a:${i < 3 ? 1 : -1};animation-duration:${[9, 7.4, 8.2, 7.8, 8.6, 9.6][i]}s;animation-delay:-${i * 1.7}s"></i>`);
+  const tubes = T.flatMap(([x, a, b], i) => [[x - 200, 1], [1800 - x, -1]].map(([l, s]) => `<i class="ls-tube" style="left:${l - 45}px;top:${a - 200}px;height:${b - a + 40}px;--c:${C[i]};rotate:${-1.3 * s}deg;animation-delay:${-3.6 + (5 - i) * 0.3}s"></i>`));
+  el.innerHTML = `${tubes.join("")}<i class="ls-pool" style="--c:#6f7bff"></i><i class="ls-pool two" style="--c:#ff5fb0"></i>${beams.join("")}`;
+  return { el, mood: (m = "") => { el.className = `ls-lights ${m}`; } };
+}
