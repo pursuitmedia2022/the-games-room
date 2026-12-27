@@ -1,5 +1,5 @@
 """Packs Double Bill's 15 close-up scenes into site/brand/double-bill/close/ and site/js/data/jungleclose.js. Run: python3 closepack.py <folder with the renders>
-Renders: cu.py + cu_scenes.py (project files, concepts/double-bill/close-ups/src/): <scene>-bg.png, <scene>-<part>.png and <scene>.json (where each part goes, in 1600 x 900)."""
+Renders: cu.py + cu_scenes.py (project files, concepts/double-bill/close-ups/src/): <scene>-bg.png, <scene>-<part>.png and <scene>.json (where each part goes, in 1600 x 900). The snake itself (neck, h0 to h6) and the log are the king cobra from concepts/double-bill/video-snake/src/ (cobra.py, then putsnake.py)."""
 import json, os, re, sys
 import numpy as np
 from PIL import Image
