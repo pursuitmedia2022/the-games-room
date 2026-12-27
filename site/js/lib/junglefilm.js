@@ -8,7 +8,7 @@ import { CLOSE, FILM } from "../data/jungleclose.js";
 
 const W = 1600, H = 900, LEN = 10.9, WINLEN = 14.2, DIR = "/brand/double-bill/", PICS = {}; let loading = null, loadingWin = null;
 const fetchAll = (list) => Promise.all(list.map(([key, src]) => (PICS[key] ? true : new Promise((done) => { const i = new Image(); i.onload = () => { PICS[key] = i; done(true); }; i.onerror = () => done(false); i.src = (src[0] === "/" ? src : DIR + src) + ".webp"; })))).then((l) => l.every(Boolean));
-const SNAKE = [["neck", "close/snake-neck"], ["low", "close/snake-low"], ["up", "close/snake-up"]];
+const SNAKE = ["neck", "h0", "h1", "h2", "h3", "h4", "h5", "h6"].map((n) => [n, "close/snake-" + n]); // the king cobra (Kevin 2026-12-28): his neck, and his head with the mouth from shut (h0) to wide open (h6)
 const load = () => (loading ||= fetchAll([["glade", "close/snake"], ...SNAKE, ["leaves", "close/snake-front"], ["bench", "film/bench-bench"], ["map", "board/plate"], ["logo", "/brand/games/double-bill"]]).then((ok) => { if (!ok) loading = null; return ok; }));
 const loadWin = () => (loadingWin ||= fetchAll([["vault", "film/vault"], ["door", "film/vault-door"], ["disc", "film/vault-disc"], ["button", "film/vault-button"], ["gold", "film/gold"], ["heap", "film/gold-front"], ["idol", "close/idol-idol"], ...SNAKE]).then((ok) => { if (!ok) loadingWin = null; return ok; }));
 export const LOG_FILM = { look: "gorge", label: "Snakes Alive! intro film", song: "notalog", length: LEN, video: DIR + "film/intro.mp4", busy: 5.4, load, make: async (ctx, players) => intro(ctx, await castOf(players, ["shock", "flat"])) };
@@ -41,9 +41,9 @@ function kit(X, stars) {
   K.glow = (x, y, r, a = 1) => { if (a <= 0) return; X.save(); X.globalAlpha = clamp(a); X.globalCompositeOperation = "lighter"; X.drawImage(lamp, x - r, y - r, r * 2, r * 2); X.restore(); };
   /** Beams of light turning behind something. */
   K.rays = (x, y, r, t, a) => { if (a <= 0) return; X.save(); X.globalCompositeOperation = "lighter"; X.globalAlpha = clamp(a); X.translate(x, y); X.rotate(t * .25); const f = X.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, "rgba(255,232,150,.7)"); f.addColorStop(1, "rgba(255,200,80,0)"); X.fillStyle = f; for (let i = 0; i < 12; i++) { X.rotate(PI / 6); X.beginPath(); X.moveTo(0, 0); X.lineTo(r, -r * .1); X.lineTo(r, r * .1); X.fill(); } X.restore(); };
-  /** The snake's head, looking left. x, y: moves it from its place in the picture; open 0 to 1; lick: the tongue side of it bobs. */
-  const P = CLOSE.snake.parts, HX = 1236, HY = 402; // where its jaws hinge
-  K.snake = (x, y, { size = 1, open = 0, turn = 0, sx = 1, sy = 1, neck = true } = {}) => K.at(HX + x, HY + y, () => { X.translate(-HX, -HY); const pic = (n, rot = 0) => { X.save(); X.translate(HX, HY); X.rotate(rot); X.translate(-HX, -HY); X.drawImage(PICS[n], ...P[n]); X.restore(); }; if (neck) pic("neck"); pic("low", -open * .32); pic("up", open * .45); }, { turn, sx: size * sx, sy: size * sy });
+  /** The snake's head, looking left. x, y: moves it from its place in the picture; open 0 to 1. */
+  const P = CLOSE.snake.parts, HX = 1236, HY = 402; // the middle of its head: it turns and grows about that point
+  K.snake = (x, y, { size = 1, open = 0, turn = 0, sx = 1, sy = 1 } = {}) => K.at(HX + x, HY + y, () => { for (const n of ["neck", "h" + Math.round(clamp(open) * 6)]) X.drawImage(PICS[n], P[n][0] - HX, P[n][1] - HY, P[n][2], P[n][3]); }, { turn, sx: size * sx, sy: size * sy });
   return K;
 }
 
@@ -60,7 +60,7 @@ export function intro(X, stars) {
     K.scene(t, () => {
       X.drawImage(PICS.glade, 0, 0, W, H);
       const head = easeOut(part(t, 2.35, 3.1)); if (head > 0) K.snake(lerp(620, 150, head), -118 + sin(t * 3) * 6, { size: .8, open: jump ? .75 * min(1, jump * 6) : 0 });
-      X.save(); X.translate(0, 8 + (t > 2 ? -10 * part(t, 2, 2.5) : 0)); for (let i = 0; i < 20; i++) { const w = 80, sx = PICS.bench.width / 20; X.drawImage(PICS.bench, i * sx, 0, sx, PICS.bench.height, B[0] + i * (B[2] / 20) - .5, B[1] + wave(i * w, t), B[2] / 20 + 1.5, B[3]); } X.restore();
+      X.save(); X.translate(0, 8 + (t > 2 ? -10 * part(t, 2, 2.5) : 0)); for (let i = 0; i < 80; i++) { const w = 20, sx = PICS.bench.width / 80; X.drawImage(PICS.bench, i * sx, 0, sx, PICS.bench.height, B[0] + i * (B[2] / 80) - .5, B[1] + wave(i * w, t), B[2] / 80 + 1.5, B[3]); } X.restore();
       for (let k = 0; k < n; k++) { // it goes quiet along the log, from the right
         const x = seat(k), late = (n - 1 - k) * .055, seen = t > 2.95 + late, scared = t > 3.42, u = part(t, C, C + .62), up = arc(u) * (240 + noise(k) * 110), hum = seen ? 0 : sin(t * 5 + k * 1.3) * 4;
         K.chip(k, x + (scared ? sin(t * 60 + k) * 2.5 : 0) - u * 120, 436 + wave(x, t) + hum - up, D, { face: scared ? "shock" : seen ? "flat" : "chip", turn: (seen ? look * .13 : (x < 800 ? .1 : -.1) * part(t, .5, 1)) - u * 5 * (k % 2 ? 1 : -1) * .3, sy: 1 + (jump ? .12 : 0) });

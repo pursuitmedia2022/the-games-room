@@ -38,12 +38,20 @@ if (process.env.OFF) { // the live site until Kevin says go: nothing may change
   await p.context().addCookies([{ name: "gr_s", value: a.cookie().slice(5), url: base }]);
   await p.goto(base + "/?nobrief&nowelcome"); await p.waitForTimeout(3000);
   ok(await p.locator(".pcard").count() === 4, "switch off: four tables");
-  ok(await p.locator(".nb-tots").isVisible() && !(await p.locator(".nb-mem").isVisible()), "switch off: coins and chips, no Cashier button");
+  ok(await p.locator(".nb-tots").isVisible() && !(await p.locator(".nb-mem:visible").count()), "switch off: coins and chips, no Cashier button");
   await p.goto(base + "/?nobrief&nowelcome#/hub/casino"); await p.waitForTimeout(2500);
   ok(await p.locator(".pcard").count() === 5, "switch off: five card and casino games");
   await b.close(); end();
 }
 
+if (process.env.EXTRA) { // the extra hour for logins that already existed: server started with --var EXTRA_BEFORE:2100-01-01
+  const a = await join(), get = async () => (await a.req("/api/cashier")).j;
+  let s = await get(); ok(s.free.total === 7200 && !s.blocked, "an existing login has two hours in all");
+  await admin([a.name], { used: 3600 }); s = await get(); ok(s.free.used === 3600 && !s.blocked, "the first hour used up: still free to play");
+  s = (await a.req("/api/play", { sec: 60 })).j; ok(s.free.used === 3660, "the second hour is counted too");
+  await admin([a.name], { used: 9999 }); s = await get(); ok(s.free.used === 7200 && s.blocked, "both hours used up: the Cashier");
+  console.log(failed ? failed + " failed" : "all good"); process.exit(failed ? 1 : 0);
+}
 if (process.env.STRIPE) {
   const subs = {}, sessions = {}, log = []; let n = 0;
   http.createServer((q, s) => { let d = ""; q.on("data", (x) => (d += x)); q.on("end", () => {
@@ -133,11 +141,11 @@ await u.req("/api/profile", { name: "Kevin", icon: "nana", color: "--p2" });
 const tv = await open(u, "/?nobrief&nowelcome", TV);
 const AWAY = !!process.env.AWAY; // the server was started with --var HIDE_CASINO:on
 ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Dice" : "four tables: the casino games stay");
-ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem").innerText()), "the free hour shows in place of coins and chips");
+ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem:visible").innerText()), "the free hour shows in place of coins and chips");
 await snap(tv, "home");
 if (AWAY) await tv.goto(base + "/?nobrief&nowelcome#/blackjack"); await tv.waitForTimeout(1500);
 if (AWAY) ok(await tv.locator(".table-home").count() === 1, "an old Blackjack link lands on the home table");
-await tv.locator(".nb-mem").click(); await tv.waitForTimeout(1500);
+await tv.locator(".nb-mem:visible").click(); await tv.waitForTimeout(1500);
 ok(/Your first hour is free/i.test(await tv.locator(".cs-panel").innerText()), "the Cashier opens from the bottom row"); await fits(tv, "TV, free hour");
 await snap(tv, "tv-free");
 await tv.keyboard.press("Escape"); ok(await tv.locator(".csh").count() === 0, "Back closes it");

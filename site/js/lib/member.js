@@ -91,7 +91,7 @@ export function memberButton(open) {
     if (!state.on) return;
     const t = state.member ? "Member" : state.free.used + pending >= state.free.total ? "Join" : `${minutesLeft()} free min`;
     b.innerHTML = CARD + `<b>${t}</b>`;
-    b.setAttribute("aria-label", state.member ? "Cashier: you're a member" : t === "Join" ? "Cashier: your free hour is up" : `Cashier: ${minutesLeft()} free minutes left`);
+    b.setAttribute("aria-label", state.member ? "Cashier: you're a member" : t === "Join" ? "Cashier: your free time is up" : `Cashier: ${minutesLeft()} free minutes left`);
     b.title = "Cashier";
   };
   addEventListener("gamesroom:member", paint);

@@ -52,14 +52,16 @@ export async function closeUp(stage, name, me, title, tone, sfx, leaving = () =>
       m.shade.hidden = true; await m.shiver(420, 12); cue("snake"); await m.go(850, (u) => [0, u * 2.5, .84 - 8 * u * u, 620 * u, 1 - .35 * u]); cue("splash"); const w = at(0, 2.5, -7.1); m.el.style.visibility = "hidden"; bits(w[0], Math.min(870, w[1]), "water", 22, 240); await wait(650);
     },
     async snake() {
-      const g = el("jc-group"), H = at(2.4, 0, 2.35); const m = man(); set.append(g); part("neck", null, g); const low = part("low", H, g), inside = el("jc-group"); g.append(inside); const up = part("up", H, g); front(); m.put(-3, -.3, 0);
+      const g = el("jc-group"), m = man(); set.append(g); part("neck", null, g); const heads = [0, 1, 2, 3, 4, 5, 6].map((k) => part("h" + k, null, g)); front(); m.put(-3, -.3, 0); // the king cobra: his head seven times, from mouth shut to wide open
+      let now = 1; const show = (k) => { now = k; heads.forEach((e, i) => (e.style.visibility = i === k ? "" : "hidden")); }; show(1);
+      const gape = async (to, ms) => { const from = now, n = Math.abs(to - from); for (let i = 1; i <= n && !over; i++) { await wait(ms / n); show(from + Math.sign(to - from) * i); } };
       g.style.transform = "translateX(900px)"; g.style.transformOrigin = "1600px 40%"; await m.hop(-1.9, -.3, 0); cue("hiss"); await run(g, [{ transform: "translateX(900px)" }, { transform: "translateX(-30px)", offset: .8 }, { transform: "translateX(0)" }], 700, { easing: "ease-out" });
       void m.shiver(1100, 5); await run(g, wave(12, (u) => ({ transform: `translateY(${Math.sin(u * 9.4) * 12}px)` })), 620);
-      void run(low, [{ transform: "none" }, { transform: "rotate(-17deg)" }], 260); await run(up, [{ transform: "none" }, { transform: "rotate(24deg)" }], 260); await wait(330);
-      const mouth = at(.9, -.3, 1.45), a = at(m.x, m.y, .9), far = (1600 - a[0]) / (1600 - mouth[0]); void run(g, [{ transform: "none" }, { transform: "scaleX(.93)", offset: .3 }, { transform: `scale(${far}, 1.04)` }], 340, { easing: "ease-in" }); await wait(320);
-      cue("chomp"); m.el.style.visibility = "hidden"; void shake(260); void run(low, [{ transform: "rotate(-17deg)" }, { transform: "none" }], 90); await run(up, [{ transform: "rotate(24deg)" }, { transform: "none" }], 90);
-      await run(g, [{ transform: `scale(${far}, 1.04)` }, { transform: "scale(1, 1) rotate(4deg)" }], 420, { easing: "ease-out" }); cue("snake");
-      await run(g, wave(16, (u) => ({ transform: `translateY(${-Math.abs(Math.sin(u * 9.42)) * 34}px) rotate(${4 + Math.sin(u * 9.42) * 3}deg) scale(${1 + .04 * Math.abs(Math.sin(u * 9.42))})` })), 900); cue("burp"); const o = at(-.5, 0, 2.2); void run(low, [{ transform: "none" }, { transform: "rotate(-9deg)" }, { transform: "none" }], 500); bits(o[0], o[1], "goo", 9, 120); await wait(650);
+      await gape(6, 240); await wait(330);
+      const mouth = at(.95, -1.12, 2.12), a = at(m.x, m.y, .9), far = (1600 - a[0]) / (1600 - mouth[0]), bite = `translateY(${(a[1] - 360 - (mouth[1] - 360) * 1.04).toFixed(1)}px) scale(${far}, 1.04)`; void run(g, [{ transform: "none" }, { transform: "scaleX(.93)", offset: .3 }, { transform: bite }], 340, { easing: "ease-in" }); await wait(320);
+      cue("chomp"); m.el.style.visibility = "hidden"; void shake(260); await gape(0, 90);
+      await run(g, [{ transform: bite }, { transform: "translateY(0px) scale(1, 1) rotate(4deg)" }], 420, { easing: "ease-out" }); cue("snake");
+      await run(g, wave(16, (u) => ({ transform: `translateY(${-Math.abs(Math.sin(u * 9.42)) * 34}px) rotate(${4 + Math.sin(u * 9.42) * 3}deg) scale(${1 + .04 * Math.abs(Math.sin(u * 9.42))})` })), 900); cue("burp"); const o = at(-.5, 0, 2.2); void gape(3, 130).then(() => wait(160)).then(() => gape(0, 200)); bits(o[0], o[1], "goo", 9, 120); await wait(650);
     },
     async boulder() {
       flick(); const [x, y, w, hh] = parts.rock, c = [x + w / 2, y + hh], r = el("jc-rock"), F0 = at(0, -1, 0); r.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${hh}px;background-image:url(${DIR}${name}-rock.webp);transform-origin:50% 100%`; set.append(r); const m = man();

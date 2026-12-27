@@ -26,6 +26,13 @@ const REAL_PAYMENTS = false;
 const HIDE_CASINO = false;
 
 export const FREE_SECONDS = 3600;
+// Kevin 2026-12-28: "Everyone needs another free hour added to their accounts". One extra hour, once, for every login that
+// existed when he asked (the copied logins have no created date, so they count as old). Later sign-ups get the usual hour.
+const EXTRA_SECONDS = 3600, EXTRA_BEFORE = "2026-12-27T23:02:19Z"; // local tests: --var EXTRA_BEFORE:2100-01-01
+async function freeSeconds(env, H, user) {
+  const rec = await H.getUser(env, user);
+  return FREE_SECONDS + (rec && Date.parse(rec.created || 0) < Date.parse(env.EXTRA_BEFORE || EXTRA_BEFORE) ? EXTRA_SECONDS : 0);
+}
 const PLANS = {
   monthly: { cents: 399, every: "month", label: "Monthly" },
   yearly: { cents: 2999, every: "year", label: "Yearly" },
@@ -57,12 +64,12 @@ function payMode(env, user) {
 export class Member extends DurableObject {
   async get() { return (await this.ctx.storage.get("m")) || { used: 0 }; }
   async patch(p) { const m = { ...(await this.get()), ...p }; await this.ctx.storage.put("m", m); return m; }
-  async play(sec) {
+  async play(sec, total) {
     const m = await this.get(), now = Date.now();
     // Two screens at once, or a made-up number, can't use the hour faster than the clock on the wall.
     const passed = m.last ? (now - m.last) / 1000 + 2 : 90;
     const add = Math.max(0, Math.min(Number(sec) || 0, 90, passed));
-    return this.patch({ used: Math.min(FREE_SECONDS, Math.round(m.used + add)), last: now });
+    return this.patch({ used: Math.min(total, Math.round(m.used + add)), last: now });
   }
   async wipe() { await this.ctx.storage.deleteAll(); }
 }
@@ -154,10 +161,11 @@ async function status(env, H, user, viaLink = false) {
   }
   const member = isMember(m, mode), paid = member && !!m.plan && m.mode === mode;
   const prof = JSON.parse((await env.USERS.get("profile:" + user)) || "null") || {};
+  const total = await freeSeconds(env, H, user);
   const out = {
     ok: true, on, casino: !(HIDE_CASINO || env.HIDE_CASINO === "on"), pay: mode, name: prof.name || H.titleCase(user), icon: prof.icon || "", color: prof.color || "", member,
-    free: { total: FREE_SECONDS, used: m.used || 0 },
-    blocked: !member && mode !== "none" && (m.used || 0) >= FREE_SECONDS, // never lock anyone out while there's no way to pay
+    free: { total, used: m.used || 0 },
+    blocked: !member && mode !== "none" && (m.used || 0) >= total, // never lock anyone out while there's no way to pay
     prices: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, dollars(p.cents)])),
   };
   if (member) Object.assign(out, { gift: !!m.gift && !paid, plan: paid ? m.plan : "", since: m.since || 0, until: paid ? m.until : 0, ends: paid && !!m.ends, late: paid && !!m.late });
@@ -201,7 +209,7 @@ export async function membershipRoutes(req, env, url, H) {
   }
   if (!post) return H.json({ ok: false }, 405);
   if (p === "/api/play") {
-    if (!isMember(await me.get(), mode)) await me.play(b.sec);
+    if (!isMember(await me.get(), mode)) await me.play(b.sec, await freeSeconds(env, H, user));
     return fresh();
   }
   if (p === "/api/cashier/link") return H.json({ ok: true, k: await makeLink(env, H, user) });
@@ -268,7 +276,7 @@ export async function adminMembership(req, env, H, url) {
     if (!(await H.getUser(env, u))) return H.json({ ok: false, error: "Unknown user: " + u, done }, 400);
     const p = {};
     if (typeof b.gift === "boolean") { p.gift = b.gift; if (b.gift) p.since = (await stub(env, u).get()).since || Date.now(); }
-    if (Number.isFinite(b.used)) p.used = Math.max(0, Math.min(FREE_SECONDS, Math.round(b.used)));
+    if (Number.isFinite(b.used)) p.used = Math.max(0, Math.min(await freeSeconds(env, H, u), Math.round(b.used)));
     await stub(env, u).patch(p);
     done.push(u);
   }
