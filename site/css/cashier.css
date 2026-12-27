@@ -76,5 +76,5 @@
 .nb-mem { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: .5em; font: 700 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; letter-spacing: .04em; color: #f0d08c; white-space: nowrap; }
 .nb-mem[hidden] { display: none; } .nb-mem svg { width: 1.7em; flex: none; } .nb-mem:hover, .nb-mem:focus-visible { color: #ffe9b8; } .nb-mem:focus-visible b { text-decoration: underline; text-underline-offset: 5px; }
 body.mem-on .nb-tots, body.mem-on .wb-tots, body.mem-on .wm-tots { display: none !important; }
-html.lphone .nbar .nb-mem { order: 5; flex-direction: column; gap: 3px; font-size: 10px; letter-spacing: 0; margin-bottom: 6px; white-space: normal; text-align: center; max-width: 56px; }
+.wbar .nb-mem { display: none; } html.lphone .wbar .nb-mem:not([hidden]) { display: inline-flex; font-size: 13px; } /* sideways phones: beside your chip, top right */
 @media (max-width: 640px) { .nb-mem { font-size: 13px; } }

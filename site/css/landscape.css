@@ -1,6 +1,6 @@
-/* Phones play sideways (Kevin 2026-12-08, landscape concept "B, side rail"). js/lib/landscape.js sets html.lphone on a
+/* Phones play sideways (Kevin 2026-12-08, landscape concept). js/lib/landscape.js sets html.lphone on a
    sideways phone and html.turn-me on an upright one. Everything here hangs off those two classes. */
-:root { --railw: calc(70px + env(safe-area-inset-left)); --side: var(--railw); }
+:root { --side: env(safe-area-inset-left); --bar: 52px; } /* --side = room on the left for the notch; --bar = the top strip on the menus and lobbies */
 
 /* ---------- held upright: "turn your phone sideways" ---------- */
 .turn-page { display: none; }
@@ -21,38 +21,45 @@ html.turn-me body { overflow: hidden; }
 .turn-join { display: flex; width: max-content; margin: 14px auto 0; align-items: center; height: 46px; padding: 0 26px; border-radius: 99px; text-decoration: none;
   background: linear-gradient(#55542f, #2b2b18); box-shadow: inset 0 0 0 2px #c9a35c, 0 4px 10px rgba(0,0,0,.5); color: #f4f1ea; font: 700 13px/1 "Open Sans", Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; }
 
-/* ---------- sideways: the side rail ---------- */
-html.lphone body.has-navrail .nbar { display: flex; top: 0; bottom: 0; left: 0; right: auto; width: var(--railw); height: auto; flex-direction: column; align-items: center; gap: 0;
-  padding: 6px 0 calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
-  background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), var(--felt-noise), #0b3a24; box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 4px 0 14px rgba(0,0,0,.35); }
-html.lphone body.set-open .nbar { display: none !important; }
-html.lphone .nr-top, html.lphone .nr-bot { display: none !important; }
-html.lphone .nbar .nb-tv { display: none; }
-html.lphone .nbar .nb-ph { display: contents; }
-html.lphone .nbar .nb-back { order: 0; display: none; }
-html.lphone body.nr-in .nbar .nb-back { display: flex; }
-html.lphone .nbar .nb-room { order: 1; } html.lphone .nbar .nb-sound { order: 2; } html.lphone .nbar .nb-menu { order: 3; }
-html.lphone .nbar .nb-sp { order: 4; display: block; flex: 1; }
-html.lphone .nbar .nb-tots { order: 5; flex-direction: column; align-items: center; gap: 3px; margin-bottom: 6px; }
-html.lphone .nbar .nb-me { order: 6; width: 42px; height: 42px; }
-html.lphone .nbar .nb-tot { font-size: 12px; letter-spacing: .02em; gap: 4px; }
-html.lphone .nbar .nb-tot svg { width: 15px; height: 15px; }
-html.lphone .nbar .nb-btn { min-width: 56px; min-height: 48px; padding: 4px 0; gap: 4px; justify-content: center; font-size: 9px; letter-spacing: .16em; }
-html.lphone .nbar .nb-ic { width: 22px; height: 22px; }
-html.lphone .nbar .nb-room.live .nb-l { font-size: 13px; letter-spacing: .14em; color: #f4f1ea; }
-/* In a game the room code and sound stay in the menu; the rail keeps Back, Menu, totals and your chip. */
-html.lphone body.ingame:not(.globby) .nbar .nb-room, html.lphone body.ingame:not(.globby) .nbar .nb-sound { display: none; }
+/* ---------- sideways: the top corner, like the TV (Kevin 2026-12-27; it was a rail down the left side before) ----------
+   The top bar is a see-through strip over the page. Menus: back arrow left, totals and your chip right. Lobbies: the game's
+   name too. In a game: only your chip, in the corner; a tap brings the tile menu (Leave game is in it), the totals and the score. */
+html.lphone .nbar, html.lphone .nr-top, html.lphone .nr-bot { display: none !important; }
+html.lphone body.has-navrail .topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--bar); min-height: 0; z-index: 480; pointer-events: none; gap: 10px; flex-wrap: nowrap;
+  padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); }
+html.lphone body.has-navrail .topbar :is(button, a) { pointer-events: auto; }
+html.lphone body.has-navrail .topbar .room-pop { pointer-events: auto; }
+html.lphone body.has-navrail .topbar > .hdr-close { padding: 11px 12px 11px 0; margin: 0; }
+html.lphone body.has-navrail .topbar > .hdr-close svg { width: 26px; height: 26px; }
+html.lphone body.has-navrail .topbar .collection-btn, html.lphone body.has-navrail .topbar > .hdr-badge { display: none !important; }
+html.lphone body.globby .topbar .brand .crumb { display: inline; font-size: 14px; letter-spacing: .2em; white-space: nowrap; }
+html.lphone body.globby .topbar .brand .wordmark-icon { width: 27px; height: 25px; }
+html.lphone body.has-navrail .topbar .wbar { display: flex; margin: 0 0 0 auto; gap: 10px; align-self: flex-start; align-items: center; }
+html.lphone body.has-navrail .wb-tots:not([hidden]) { display: flex; gap: 12px; }
+html.lphone body.has-navrail .wb-t { font-size: 14px; letter-spacing: .03em; }
+html.lphone body.has-navrail .wb-me { width: 56px; height: 56px; }
+html.lphone body.has-navrail .wbar .room-btn, html.lphone body.has-navrail .wbar .room-btn.live { width: 0 !important; min-width: 0; padding: 0 !important; margin: 0 -10px 0 0; border: 0 !important; opacity: 0; overflow: hidden; pointer-events: none; }
+/* on the menus the totals sit one above the other, clear of the sign and the hub's logo */
+html.lphone body.has-navrail.nr-menu .topbar .wbar { padding-top: 4px; }
+html.lphone body.has-navrail.nr-menu .wb-me { width: 68px; height: 68px; }
+html.lphone body.has-navrail.nr-menu .wb-tots:not([hidden]) { flex-direction: column; align-items: flex-start; gap: 5px; padding-top: 14px; }
+html.lphone body.has-navrail.nr-menu .wbar .nb-mem { margin-top: 14px; }
+/* in a game */
+html.lphone body.ingame:not(.globby) .topbar > :not(.top-actions):not(.wbar) { visibility: hidden; }
+html.lphone body.ingame:not(.globby) .topbar > .hdr-close { pointer-events: none; }
+html.lphone body.ingame:not(.globby):not(.wmenu-open) .topbar :is(.wb-tots, .nb-mem) { display: none; }
+html.lphone body.has-navrail.ingame:not(.globby) .topbar { padding-right: calc(4px + env(safe-area-inset-right)); }
+html.lphone body.has-navrail.ingame:not(.globby) .wb-me { width: 50px; height: 50px; }
+/* the curtain and the films cover the strip too */
+html.lphone body:has(.curtain.on:not(.opening)) .topbar { visibility: hidden; }
 
-/* The header is out of sight (its buttons still work, and its room pop-up still shows); the felt plaques and chips go. */
-html.lphone body.has-navrail .topbar { position: fixed; top: 0; left: 0; right: 0; height: 0; min-height: 0; padding: 0; overflow: visible; z-index: 480; }
-html.lphone body.has-navrail .topbar > *, html.lphone body.has-navrail .topbar .top-actions > * { visibility: hidden; }
-html.lphone body.has-navrail .topbar .room-pop { visibility: visible; position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+/* The room pop-up opens under the strip; the felt plaques and player chips go. */
+html.lphone body.has-navrail .topbar .room-pop { position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
 html.lphone body.has-navrail.set-open .topbar { height: auto; }
-html.lphone body.has-navrail.set-open .topbar > * { visibility: visible; }
 html.lphone .felt-deco .jplaque, html.lphone .felt-deco .pchip, html.lphone .felt-deco .pc-row { display: none !important; }
-/* The fold-out menu opens beside the rail (lib/navrail.js places it) and fits the short screen. */
-html.lphone .wm-drop { max-height: calc(100vh - 20px); overflow-y: auto; }
-html.lphone .wm-tiles { --t: min(92px, calc((100vh - 96px) / 2)); gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
+/* The fold-out menu drops from your chip and fits the short screen. */
+html.lphone .wm-drop { max-height: calc(100vh - 76px); overflow-y: auto; }
+html.lphone .wm-tiles { --t: min(92px, calc((100vh - 142px) / 2)); gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
 html.lphone .wm-tiles .wm-row { aspect-ratio: auto; height: calc(var(--t) * .92); gap: 8px; font-size: 9px; border-radius: 10px; }
 html.lphone .wm-row .wm-ic { width: 24px; height: 24px; }
 html.lphone .wm-cap { font-size: 10px; padding: 0 0 2px; }
@@ -60,7 +67,7 @@ html.lphone .wm-tiles .wm-n, html.lphone .wm-tiles .wm-sw { top: 6px; right: 6px
 html.lphone .wm-tiles .wm-n { min-width: 18px; height: 18px; font-size: 11px; }
 html.lphone .wm-tiles .wm-sw { width: 30px; height: 17px; } html.lphone .wm-tiles .wm-sw i { width: 10px; height: 10px; top: 2px; left: 2px; } html.lphone .wm-tiles .wm-sw.on i { left: 15px; }
 
-/* Everything on the page sits to the right of the rail. */
+/* Everything on the page keeps clear of the notch. */
 html.lphone body.has-navrail { padding-left: var(--side); }
 html.lphone body.has-navrail main { max-width: none; width: auto; }
 html.lphone body.has-navrail .felt-deco { left: var(--side); }
@@ -68,10 +75,10 @@ html.lphone body.has-navrail .felt-deco { left: var(--side); }
 /* ---------- menus: welcome sign / hub logo on top, one row of cards, caption under ---------- */
 html.lphone body.has-navrail.nr-menu main { padding: 0 0 0; }
 html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { transform: none; min-height: 100vh; justify-content: center; }
-html.lphone .table-home { --cw: min(13.5vw, 29vh); }
+html.lphone .table-home { --cw: min(14.6vw, 31vh); }
 html.lphone .table-home .home-sign { width: min(26vw, 27vh * 1.52); margin: 6px auto 0; }
 html.lphone .table-home .deal { flex-wrap: nowrap; gap: 3vw; margin: 0; padding: 14px 0 6px; max-width: none; overflow: visible; }
-html.lphone .table-hub { --cw: min(13vw, 28vh); }
+html.lphone .table-hub { --cw: min(13.6vw, 29vh); }
 html.lphone .table-hub .hub-logo { width: min(24vw, 34vh); margin: 4px auto -10px; }
 html.lphone .table-hub .deal { gap: 2vw; padding: 26px 3vw 18px; margin: 0; }
 html.lphone .tcap { margin: 4px 0 0; padding: 0 12px; min-height: 0; }
@@ -82,10 +89,10 @@ html.lphone .tcap .d, html.lphone .tcap .hint { display: none; }
 html.lphone .felt-deco .tprint, html.lphone .felt-deco .tname { display: none; }
 
 /* ---------- lobbies: the TV's three equal columns, tightened to fit one short screen (main.js fitLobby zooms the rest) ---------- */
-html.lphone body.globby main { padding: 0; }
+html.lphone body.globby main { padding: var(--bar) 0 0; }
 html.lphone body.globby .game-head { display: none; }
 html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; align-items: stretch;
-  gap: 0 10px; min-height: 0; margin: 0; padding: 10px 12px 10px 12px; }
+  gap: 0 10px; min-height: 0; margin: 0; padding: 2px 12px 10px; }
 html.lphone .globby .lbox, html.lphone .lobby3 .lbox { padding: 14px 14px 16px; gap: 10px; border-radius: 14px; }
 html.lphone .globby .lhead { grid-column: 1; grid-row: 1; grid-template-columns: 1fr; grid-template-rows: none; align-content: start; gap: 10px; }
 html.lphone .globby .lhead .intro-logo, html.lphone .globby .lhead .intro-title { grid-row: auto; justify-self: center; width: min(19vw, 30vh); max-width: none; order: 0; }
@@ -104,7 +111,7 @@ html.lphone .lobby-start { padding: 13px 26px; font-size: 13px; letter-spacing: 
 html.lphone .lobby-howto { font-size: 13px; }
 html.lphone .globby .chip, html.lphone .globby .opt { font-size: 13px; }
 html.lphone .fr-lobby .fr-opts { grid-template-columns: 1fr; gap: 10px; }
-html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { min-height: 100vh; box-sizing: border-box; }
+html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { min-height: calc(100vh - var(--bar)); box-sizing: border-box; }
 html.lphone .globby .lhead .intro-logo, html.lphone .globby .lhead .intro-title { width: min(22vw, 36vh); }
 html.lphone .globby .lside, html.lphone .globby .lside p, html.lphone .globby .hiscores { font-size: 13px; }
 
@@ -122,15 +129,14 @@ html.lphone .has-art .question { font-size: clamp(16px, 2.3vw, 20px); line-heigh
 html.lphone .has-art .meta { font-size: 10px; margin-bottom: 4px; }
 html.lphone .has-art .answer { min-height: 44px; padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
 
-/* Score pills sit in the side rail under Back and Menu (concept B); the timer is a thin gold line along the top edge. */
+/* The score pills stay out of the way of the game and come out top left while the menu is open; the timer is a thin gold line along the top edge. */
 html.lphone body.ingame .game-head { margin: 0; min-height: 0; height: 0; }
 html.lphone body.ingame .game-head h2 { display: none; }
-html.lphone body.ingame .game-head .hud { position: fixed; left: 0; top: 104px; width: var(--railw); padding-left: env(safe-area-inset-left); z-index: 475;
-  display: flex; flex-direction: column; align-items: center; gap: 8px; }
-html.lphone body.ingame .game-head .hud .pill { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; width: 58px; padding: 4px 2px; border: 0; border-radius: 10px;
-  background: rgba(0,0,0,.25); box-shadow: none; }
-html.lphone body.ingame .game-head .hud .pill small { font-size: 8px; letter-spacing: .14em; }
-html.lphone body.ingame .game-head .hud .pill b { font-size: 13px; line-height: 1.15; text-align: center; }
+html.lphone body.ingame .game-head .hud { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: 8px; z-index: 599; display: none; gap: 8px; }
+html.lphone body.ingame.wmenu-open .game-head .hud { display: flex; }
+html.lphone body.ingame .game-head .hud .pill { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 58px; padding: 7px 12px; border: 1.5px solid rgba(212,176,122,.5); border-radius: 12px; background: #061a10; box-shadow: none; }
+html.lphone body.ingame .game-head .hud .pill small { font-size: 9px; letter-spacing: .14em; }
+html.lphone body.ingame .game-head .hud .pill b { font-size: 14px; line-height: 1.15; text-align: center; }
 html.lphone body.ingame .panel > .timer, html.lphone body.ingame main .timer { position: fixed; top: 0; left: var(--side); right: 0; height: 3px; margin: 0; border-radius: 0; z-index: 6; }
 html.lphone .has-art.q3 { min-height: calc(100vh - 26px); }
 html.lphone body.ingame .panel { padding: 0; border: 0; background: none; box-shadow: none; }
@@ -139,7 +145,7 @@ html.lphone .q-side .q-side-l { font-size: 10px; margin: 0 0 6px; }
 html.lphone .q-side .rungs { gap: 3px; }
 html.lphone .q-side .rungs li { height: 27px; font-size: 12px; }
 html.lphone, html.lphone body { overflow-x: hidden; }
-/* The classic games' own bottom caption rail starts beside the side rail */
+/* The classic games' own bottom caption rail */
 html.lphone .c3-rail { left: var(--side); right: 0; height: 34px; padding: 0 18px; background: linear-gradient(rgba(4,22,13,0), rgba(4,22,13,.85) 45%); }
 html.lphone .c3-rail .c3-line { display: none; }
 html.lphone .c3-cap { font-size: 11px; letter-spacing: .2em; gap: 8px; }
@@ -169,10 +175,9 @@ html.lphone .rl-clock { width: 56px; height: 56px; margin-bottom: 12px; } html.l
 html.lphone .rl-acts { margin-top: 0; gap: 6px; }
 html.lphone .rl-seats { padding: 0; gap: 8px; } html.lphone .rl-seat { padding: 4px 10px; }
 
-/* The fit-to-screen zoom (lib/landscape.js) shrinks the game, never the score pills in the rail. */
+/* The fit-to-screen zoom (lib/landscape.js) shrinks the game, never the score pills. */
 html.lphone body.ingame main > :not(.game-head) { zoom: var(--fitz, 1); }
 html.lphone .rl-left .rl-bowl { zoom: .42; }
-html.lphone body.has-navrail .topbar .wbar { display: flex !important; } /* keeps the room pop-up (inside it) able to show */
 html.lphone body.has-navrail .topbar .room-pop { width: min(560px, calc(100vw - var(--side) - 24px)); padding: 16px 20px; }
 html.lphone .room-pop .pop-join { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; gap: 6px 18px; margin-bottom: 10px; }
 html.lphone .room-pop .pop-join > .qr { grid-column: 1; grid-row: 1 / span 4; }
@@ -182,7 +187,7 @@ html.lphone .room-pop .qr { width: 150px; min-width: 0; }
 /* ---------- Settings / Feedback on a sideways phone (Kevin 2026-12-08: "not fitting") ----------
    Left column: SETTINGS, the tabs (Menu first: the old fold-out menu's rows) and Save. Right: the tab's box, sized to the
    short screen so the Profile tab fits without scrolling. X top right. */
-html.lphone body.has-navrail.set-open .topbar .top-actions > .set-close { visibility: visible; }
+html.lphone body.has-navrail.set-open .topbar .top-actions > .set-close { visibility: visible; pointer-events: auto; }
 html.lphone body.has-navrail.set-open .topbar { padding: 6px 14px 0; z-index: 510; }
 html.lphone .set-sheet { display: block; }
 html.lphone .set-win { --rail-font: 700 11px/1 "Open Sans", Arial, sans-serif; width: 100%; max-width: none; box-sizing: border-box; min-height: 100%;
@@ -244,29 +249,17 @@ html.lphone .table-home .deal { padding: calc(5vh - 2px) 0 6px; }
 html.lphone .table-hub .hub-logo { width: min(29vw, 41.1vh); margin: 1vh auto 0; }
 html.lphone .table-hub .deal { padding: calc(4vh + 16px) 3vw 52px; margin: 0 0 -40px; }
 
-/* ---------- in a game: the rail tucks away behind a half-exposed chip (Kevin 2026-12-10, concept A, no arrow) ----------
-   lib/navrail.js sets body.nr-tuck (sideways phone, in a game, not its lobby) and body.nr-open while the rail is out.
-   Tucked, the game gets the whole width (--side drops to the safe area); out, the rail slides OVER the game and dims it. */
-.nr-chip, .nr-shade { display: none; }
-html.lphone body.nr-tuck { --side: env(safe-area-inset-left); }
-html.lphone body.nr-tuck .nbar, html.lphone body.nr-tuck.ingame .game-head .hud { transition: transform .45s cubic-bezier(.3,.7,.2,1), box-shadow .45s; }
-html.lphone body.nr-tuck .nbar { z-index: 600; }
-html.lphone body.nr-tuck.ingame .game-head .hud { z-index: 601; }
-html.lphone body.nr-tuck:not(.nr-open) .nbar, html.lphone body.nr-tuck:not(.nr-open).ingame .game-head .hud { transform: translateX(calc(-100% - 20px)); box-shadow: none; }
-html.lphone body.nr-tuck.nr-open .nbar { box-shadow: inset -1.5px 0 0 rgba(220,189,122,.9), 10px 0 30px rgba(0,0,0,.6); }
-html.lphone body.nr-tuck .nr-shade { display: block; position: fixed; inset: 0; z-index: 590; background: rgba(0,0,0,.42); opacity: 0; pointer-events: none; transition: opacity .45s; }
-html.lphone body.nr-tuck.nr-open .nr-shade { opacity: 1; pointer-events: auto; }
-html.lphone body.nr-tuck .nr-chip { display: block; position: fixed; z-index: 610; top: calc(50% - 30px); left: calc(env(safe-area-inset-left) - 30px); width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
-  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(2px 3px 5px rgba(0,0,0,.6));
-  transition: left .45s cubic-bezier(.3,.7,.2,1), transform .45s cubic-bezier(.3,.7,.2,1); }
-html.lphone body.nr-tuck.nr-open .nr-chip { left: calc(var(--railw) - 30px); transform: rotate(-180deg); }
-html.lphone body.nr-tuck .nr-chip svg { width: 100%; height: 100%; display: block; }
-html.lphone body.nr-tuck .nr-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px #e2c07f; }
-html.lphone body.set-open .nr-chip, html.lphone body.set-open .nr-shade { display: none !important; }
-/* the rail is hidden while the curtain is down, so the chip and the dimming go with it */
-html.lphone body:has(.curtain.on:not(.opening)) .nr-chip, html.lphone body:has(.curtain.on:not(.opening)) .nr-shade { visibility: hidden; }
-/* Settings / feedback on a sideways phone: the loose chips sat right behind the words, so they go while it's open. The name badge stays inside its box. */
-html.lphone body.set-open .felt-deco .lpchip { display: none; }
+/* Settings / feedback on a sideways phone: the loose chips sat right behind the words, so they go while it's open, and in the lobbies too. The name badge stays inside its box. */
+html.lphone :is(body.set-open, body.globby) .felt-deco .lpchip { display: none; }
 html.lphone body.has-navrail.set-open .felt-deco { left: 0; }
 html.lphone .set-side { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 html.lphone .set-side .set-who { font-size: 13px; min-width: 0; } html.lphone .set-side .set-who .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Three games had something right under the chip in the corner: they stop short of it. */
+html.lphone .fd-wrap > :last-child { box-sizing: border-box; padding-right: 50px; }
+html.lphone .rl-room { padding-right: 54px; }
+html.lphone .kc-side { padding-right: 58px; }
+@media (max-width: 720px) { html.lphone .globby .schip-name { font-size: 7.5px; letter-spacing: 0; } }
+/* Final Reel draws its lobby on a page of its own: it starts under the top strip too. */
+html.lphone body.has-navrail.globby .fr { top: var(--bar); }
+html.lphone body.globby .fr .fr-in { padding-top: 0; }
+html.lphone body.globby .fr .intro-grid.globby { min-height: calc(100vh - var(--bar) - 10px); }

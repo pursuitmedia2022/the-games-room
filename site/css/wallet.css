@@ -34,7 +34,7 @@ body.has-wallet .menu-btn { display: none !important; }
 .wbar .room-btn.live:hover, .wbar .room-btn.live:focus-visible { background: rgba(255,45,138,.15); }
 
 /* The menu (Kevin 2026-12-08, concept 4 "icon tiles"): a gold-line box like the Settings boxes holding felt tiles,
-   icon over label like the rail buttons. No neon, no name. TV: under the chip. Sideways phones: beside the side rail. */
+   icon over label like the rail buttons. No neon, no name. Under the chip, top right. */
 .wmenu { position: fixed; z-index: 600; font-family: "Open Sans", Arial, sans-serif; }
 @keyframes wmin { from { opacity: 0; transform: translateY(-8px); } }
 .wm-drop { animation: wmin .18s ease-out both; }
@@ -56,8 +56,6 @@ body.has-wallet .menu-btn { display: none !important; }
 .wm-sw i { position: absolute; top: 2.5px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgba(220,189,122,.6); transition: left .15s; }
 .wm-sw.on { background: rgba(220,189,122,.18); } .wm-sw.on i { left: 18px; background: #dcbd7a; }
 .wm-tiles .wm-n, .wm-tiles .wm-sw { position: absolute; top: 8px; right: 8px; }
-/* the side rail's Menu button stays lit while its tiles are out */
-.nbar .nb-menu.on { color: #f3d899; background: rgba(212,176,122,.14); border-radius: 10px; }
 
 /* Not enough coins */
 .wtoast { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 700; padding: 16px 28px; border-radius: 16px; background: rgba(6,8,10,.92);

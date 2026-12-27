@@ -97,7 +97,6 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     if (!menuEl) return;
     menuEl.remove(); menuEl = null;
     document.body.classList.remove("wmenu-open");
-    document.querySelector(".nbar .nb-menu.on")?.classList.remove("on");
     me.setAttribute("aria-expanded", "false");
     if (refocus) me.focus({ preventScroll: true });
   };
@@ -121,8 +120,8 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     openSettings({ tab, onLogout, menu: items });
   };
   // Kevin 2026-12-08 (concept 4 "icon tiles"): the menu is a gold-line box of felt tiles, icon over label, like the
-  // rail buttons; no neon, no name. TV: under the chip. Sideways phones: beside the side rail (its Menu button), with
-  // Cast and Leave game as tiles too. Upright phones (only if LANDSCAPE_ONLY is off) keep the full-screen page.
+  // rail buttons; no neon, no name. Under your chip, top right. Sideways phones get
+  // Leave game as a tile too. Upright phones (only if LANDSCAPE_ONLY is off) keep the full-screen page.
   const open = () => {
     if (menuEl) return close();
     const p = profile(), short = phoneQ.matches && !landQ.matches, side = landQ.matches;
@@ -180,22 +179,15 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     document.body.append(menuEl);
     document.body.classList.add("wmenu-open");
     me.setAttribute("aria-expanded", "true");
-    if (side) {
-      // beside the side rail, level with the bottom of the screen
-      const rail = document.querySelector(".nbar")?.getBoundingClientRect();
-      menuEl.style.left = `${Math.round((rail?.right || 70) + 10)}px`;
-      menuEl.style.bottom = "10px";
-      document.querySelector(".nbar .nb-menu")?.classList.add("on");
-    } else if (!short) {
+    if (!short) {
       const r = me.getBoundingClientRect();
-      menuEl.style.top = `${Math.round(r.bottom + 18)}px`;
+      menuEl.style.top = `${Math.round(r.bottom + (side ? 6 : 18))}px`;
       menuEl.style.right = `${Math.round(innerWidth - r.right)}px`;
     }
     rows[0]?.focus({ preventScroll: true });
   };
-  toggleMenu = open;
   me.addEventListener("click", (e) => { e.stopPropagation(); open(); });
-  document.addEventListener("pointerdown", (e) => { if (menuEl && !menuEl.contains(e.target) && !me.contains(e.target) && !e.target.closest?.(".nb-menu")) close(false); });
+  document.addEventListener("pointerdown", (e) => { if (menuEl && !menuEl.contains(e.target) && !me.contains(e.target)) close(false); });
   document.addEventListener("keydown", (e) => {
     if (!menuEl) return;
     if (e.key === "Escape" || e.key === "Backspace" || e.key === "GoBack") { e.preventDefault(); close(); return; }
@@ -216,9 +208,6 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
 /** Sideways phones: opens the felt Settings page (Menu tab by default). Set up by walletBar. */
 let phoneMenu = null;
 export const openPhoneMenu = (tab = "menu") => phoneMenu?.(tab);
-/** Opens / closes the tile menu (the side rail's Menu button on sideways phones). Set up by walletBar. */
-let toggleMenu = null;
-export const openMenu = () => toggleMenu?.();
 
 /* ---------- charging a go ---------- */
 function toast(text) {

@@ -1,5 +1,5 @@
-// Phones play sideways (Kevin 2026-12-08, landscape concept "B, side rail"). When a phone is the main screen the whole
-// app runs in landscape: html.lphone switches on the landscape phone layouts (css/landscape.css, the side rail in
+// Phones play sideways (Kevin 2026-12-08, landscape concept). When a phone is the main screen the whole
+// app runs in landscape: html.lphone switches on the landscape phone layouts (css/landscape.css, the top corner in
 // lib/navrail.js). Held upright, a "turn your phone sideways" page covers the app. The phone controller page
 // (play.html) is separate and stays upright.
 // Only touch screens count, so a short desktop window or the tests' browsers never see either.
