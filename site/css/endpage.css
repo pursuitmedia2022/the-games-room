@@ -3,7 +3,7 @@
 :is(.es, .pe)[data-g="outrank"] { --f: Grenze, serif; --panel: #45101f; --f1: #232932; --f2: #161a20; --f3: #0b0d11; }
 :is(.es, .pe)[data-g="broadside"] { --f: "IM Fell English SC", serif; --panel: #3a1c0c; --f1: #6a3118; --f2: #3c190c; --f3: #260f07; }
 :is(.es, .pe)[data-g="spectrum"] { --f: "Montserrat Black", sans-serif; --panel: #182254; --f1: #0c3623; --f2: #072417; --f3: #03130b; }
-:is(.es, .pe)[data-g="one-take"] { --f: Righteous, sans-serif; --panel: #201154; --gold: #ffc94f; --f1: #435b71; --f2: #334757; --f3: #212e3a; }
+:is(.es, .pe)[data-g="one-take"] { --f: Righteous, sans-serif; --panel: #1a0d4a; --gold: #ffc94f; --f1: #46309e; --f2: #2a1a74; --f3: #130a42; }
 :is(.es, .pe)[data-g="last-million"] { --f: "Big Shoulders Display", sans-serif; --panel: #122f2b; --f1: #26564f; --f2: #1a403a; --f3: #0d2522; }
 :is(.es, .pe)[data-g="phony"] { --f: "Cinzel Decorative", serif; --panel: #0f1645; --f1: #26124a; --f2: #180b30; --f3: #0b0518; }
 :is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
@@ -135,3 +135,10 @@ body.rm-barred .pe.pc-cashier { gap: 14px; } body.rm-barred .pe-set { width: min
 @media (orientation: landscape) and (max-height: 500px) {
   body:has(.pe) .rm-bar { flex-direction: row; justify-content: center; } body.phone.rm-barred #pad:has(.pe) { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; } body.rm-barred .pe .pe-set { width: min(34vw, calc((100dvh - 190px) * var(--w) / var(--h))); }
 }
+
+/* Live at Eight (Kevin 2026-12-28): both buttons are the same size, and the one you are on is simply filled with gold: no white ring round it */
+.es[data-g="one-take"] .es-foot .btn { width: max(150px, calc(var(--k) * 178px)); height: max(40px, calc(var(--k) * 50px)); padding: 0; display: flex; justify-content: center; align-items: center; gap: .55em; background: var(--panel) !important; color: var(--gold) !important; transition: background .15s, color .15s; }
+.es[data-g="one-take"] .es-foot .btn.cs-again::after { display: block !important; content: "Play again"; position: static; background: none; }
+.es[data-g="one-take"] .es-foot .btn.cs-again svg { width: 1.25em; }
+.es[data-g="one-take"] .es-foot .btn:is(:hover, :focus-visible) { outline: 0; background: var(--gold) !important; color: #24126e !important; box-shadow: 0 0 calc(var(--k) * 26px) rgba(255,201,79,.45) !important; }
+.es[data-g="one-take"] .es-foot:hover .btn:focus-visible:not(:hover) { background: var(--panel) !important; color: var(--gold) !important; box-shadow: none !important; }
