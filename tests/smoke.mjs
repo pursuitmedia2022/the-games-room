@@ -12,7 +12,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+page.on("console", (m) => m.type() === "error" && !m.location().url.endsWith("/api/here") /* needs a login, off in tests */ && errors.push(m.text()));
 // Speed timers up so timed games finish quickly.
 await page.addInitScript(() => {
   const realNow = performance.now.bind(performance);
@@ -25,6 +25,26 @@ await page.addInitScript(() => {
 await page.goto(base + "/?nobrief");
 await page.waitForSelector(".pcard");
 if (shots) await page.screenshot({ path: `${shots}/hub.png`, fullPage: true });
+
+// Every card in every hub has its own rank and suit, also with the casino games put away (16 board games).
+const twins = await page.evaluate(async () => {
+  const [{ HUBS, tableOn }, { hubCards }] = await Promise.all([import("/js/games/hubs.js"), import("/js/lib/menucards.js")]);
+  const bad = [];
+  for (const casino of [true, false]) {
+    tableOn(casino);
+    for (const x of HUBS) {
+      const seen = new Set();
+      for (const c of hubCards(x)) {
+        const corner = c.querySelector(".ix")?.innerHTML || "";
+        if (!corner || /undefined/.test(c.outerHTML) || seen.has(corner)) bad.push(`${x.name}: ${c.getAttribute("aria-label")}`);
+        seen.add(corner);
+      }
+    }
+  }
+  tableOn(true);
+  return bad;
+});
+if (twins.length) errors.push("Cards with no rank or the same rank and suit: " + twins.join(", "));
 
 for (const id of GAMES) {
   await page.goto(`${base}/?nobrief#/${id}`);

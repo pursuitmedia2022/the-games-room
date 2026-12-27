@@ -26,15 +26,16 @@ export function homeCards() {
 export function hubCards(x, best = () => 0) {
   const pair = { "♥": "♦", "♦": "♥", "♠": "♣", "♣": "♠" };
   const suitAt = (i) => (i % 2 ? pair[x.suit] : x.suit);
+  const rankAt = (i) => RANKS[i % RANKS.length]; // after the 2, the ace again in the other suit (a hub can have more than 13 games)
   let cards = [];
   if (x.games) {
     cards = x.games.map((id) => GAMES.find((g) => g.id === id)).filter(Boolean).map((g, i) =>
-      courtCard({ href: "#/" + g.id, rank: RANKS[i], suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
+      courtCard({ href: "#/" + g.id, rank: rankAt(i), suit: suitAt(i), emblem: g.id, logo: g.logo, label: g.name, plain: true,
         data: { id: g.id, players: g.players || "1–8", title: `${g.name} · ${g.kind.split(" · ")[0]}`, blurb: g.blurb, best: (best(g.id) || 0).toLocaleString() } }));
   }
   if (x.soon) {
     const k = cards.length;
-    cards = cards.concat(x.soon.map((g, j) => { const i = k + j; return courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: RANKS[i], suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
+    cards = cards.concat(x.soon.map((g, j) => { const i = k + j; return courtCard({ href: "#/hub/" + x.id, soon: true, plain: true, rank: rankAt(i), suit: suitAt(i), emblem: x.emblem, title: g.name, logo: soonLogo(g.name), label: `${g.name}, coming soon`,
       data: { id: g.name, players: playersOf(g.players), title: `${g.name} · ${g.kind}`, blurb: g.blurb, hint: x.adult ? "Coming soon · 18+ · Sips, not shots. Soft drinks count. Know your limit." : "Coming soon" } }); }));
   }
   return cards;
