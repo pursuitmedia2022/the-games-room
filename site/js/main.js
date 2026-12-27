@@ -293,7 +293,7 @@ if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.sear
 }
 
 /* Remote / arrow-key navigation: arrows move focus to the nearest control in that direction.
-   Games that use ← and → themselves (Double Bill, Lie Detector) handle those keys first. */
+   Games that use ← and → themselves (Double Bill) handle those keys first. */
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 window.addEventListener("keydown", (e) => {
   const d = DIRS[e.key];

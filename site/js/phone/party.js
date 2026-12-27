@@ -3,10 +3,8 @@
 import { tower } from "../lib/tower.js";
 import { vault } from "./lastmillion.js";
 import { sgpad, sgpick, sgsum, sglift } from "./sumgods.js";
-import { truthlab } from "./truthlab.js";
 import { flood } from "./flood.js";
 import { overboard } from "./overboard.js";
-import { climb } from "./takeyourpick.js";
 import { haunt } from "./opera.js";
 import { pastPad as past } from "./timeline.js";
 import { h, countdown } from "../lib/util.js";
@@ -17,7 +15,7 @@ import { suspect } from "../lib/suspect.js";
 const COLS = ANSWER_COLORS; // the same four answer colours as the TV's answer chips
 let streak = 0;
 /** The felt a prompt wears on the phone, matching its game's own look on the TV (css/looks.css), or null for the plain screen. */
-export const skinOf = (m) => m.skin ? m.skin : m.look === "ladder" ? "lk-ladder" : m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look ? null : { tf: "lk-lie", lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
+export const skinOf = (m) => m.skin ? m.skin : m.look === "ladder" ? "lk-ladder" : m.look === "rapid" ? "lk-onetake" : m.look === "flick" ? "lk-odd" : m.look ? null : { lr: "lk-bill", order: "lk-time", number: "lk-close" }[m.kind] || null;
 
 /* ---------- Right / wrong flash after each round ---------- */
 let holdUntil = 0;
@@ -200,41 +198,6 @@ function flick(m, ctx) {
     h("p", { class: "explain" }, "Flick the odd one off the screen, or tap it and kick it out."), grid, lock));
 }
 
-/* ---------- Lie Detector: swipe the statement ---------- */
-function swipeTF(m, ctx) {
-  let done = false;
-  const stampT = h("span", { class: "stamp truth" }, "TRUTH"), stampL = h("span", { class: "stamp lie" }, "LIE");
-  const card = h("div", { class: "pk-claim", role: "group", "aria-label": "Swipe right for truth, left for lie" },
-    stampT, stampL, h("p", {}, m.q || "Truth or lie?"),
-    h("div", { class: "pk-poly", html: `<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 L20 20 L26 6 L33 34 L40 12 L47 26 L60 20 L74 20 L79 3 L86 37 L93 15 L110 20 L122 10 L129 30 L136 20 L160 20 L166 8 L172 32 L178 20 L200 20"/></svg>` }));
-  const go = (truth, vx = truth ? 1 : -1, vy = -0.2) => {
-    if (done) return; done = true;
-    feel.thunk();
-    card.classList.add(truth ? "is-truth" : "is-lie");
-    flyOff(card, vx, vy, () => ctx.answer(m.id, truth));
-  };
-  drag(card, {
-    move: (dx) => {
-      if (done) return;
-      card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
-      stampT.style.opacity = Math.max(0, Math.min(1, dx / 90));
-      stampL.style.opacity = Math.max(0, Math.min(1, -dx / 90));
-    },
-    end: (dx, dy, vx, vy, e, cancel) => {
-      if (done) return;
-      if (!cancel && (Math.abs(dx) > 90 || Math.abs(vx) > 0.8)) { go(dx > 0, vx || dx, vy); return; }
-      card.style.transition = "transform .25s"; card.style.transform = ""; stampT.style.opacity = stampL.style.opacity = 0;
-      setTimeout(() => (card.style.transition = ""), 260);
-    },
-  });
-  ctx.screen(h("div", { class: "pk-tf" }, clockBar(m, ctx),
-    h("div", { class: "pk-sides" }, h("span", { class: "lie" }, "← Lie"), h("span", { class: "truth" }, "Truth →")),
-    h("div", { class: "pk-claim-wrap" }, card),
-    h("div", { class: "pk-tf-btns" },
-      h("button", { type: "button", class: "pk-mini lie", onclick: () => go(false) }, "✗ Lie"),
-      h("button", { type: "button", class: "pk-mini truth", onclick: () => go(true) }, "Truth ✓"))));
-}
-
 /* ---------- Double Bill: flick your chip into a side ---------- */
 function stubs(m, ctx) {
   let done = false;
@@ -367,11 +330,10 @@ function sketch(m, ctx) {
   ctx.screen(h("div", { class: "dd-pslabs" }, clockBar(m, ctx), h("p", { class: "question" }, m.q), notes));
 }
 
-export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, past, tower: climb, truthlab, haunt, overboard, sgpad, sgpick, sgsum, sglift };
+export const LOOKS = { rapid, flood, sketch, jukebox, dial, buzzer, flick, ladder, vault, past, haunt, overboard, sgpad, sgpick, sgsum, sglift };
 /** Pick the control for a prompt, or null to fall back to the plain one. */
 export function partyControl(m) {
   if (m.look && LOOKS[m.look]) return LOOKS[m.look];
-  if (m.kind === "tf") return swipeTF;
   if (m.kind === "lr") return stubs;
   if (m.kind === "order") return timeline;
   if (m.kind === "choice" && !m.big) return rapid;

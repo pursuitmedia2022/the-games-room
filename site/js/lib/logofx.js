@@ -36,12 +36,6 @@ function balloonsLogo() {
   return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
 }
 
-// Lie Detector (Kevin 2026-12-26: "3 porcelain"): the porcelain word keeps still while the gunge on its last letters slowly runs and
-// lets go of a drop. Both pictures and the running gunge's place (in % of the logo) come from tools/truth-machine/logo.py.
-const PORCELAIN = "/brand/games/lie-detector.webp";
-const GUNGE = "left:68.36%;top:28.044%;width:22.398%;height:83.134%";
-const porcelainLogo = () => `<span class="lgx-fit"><span class="lgx" data-logo="lie-detector" style="aspect-ratio:800/667;--r:1.1994"><img src="${PORCELAIN}" alt=""><img class="lgx-smoke" style="${GUNGE}" src="/brand/games/fx/lie-detector-gunge.webp" alt=""></span></span>`;
-
 // Motive (Kevin 2026-12-26: "2 peekaboo"): somebody creeps up inside the O, has a look round, and drops out of sight so fast that the letters jump.
 // Pieces and places (%): tools/motive/logo/pack.py. soon = start as the eyes come up, for the curtains.
 const PEEKABOO = "/brand/hubs/games/motive.webp";
@@ -84,7 +78,6 @@ export function fxLogo(src) {
   if (src === BALLOONS) return balloonsLogo();
   if (src === DESK_LOGO) return deskLogo();
   if (src === PULSE) return pulseLogo();
-  if (src === PORCELAIN) return porcelainLogo();
   if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
@@ -138,8 +131,6 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
-  // a wider box than the logo itself, so this tall one takes no more height than the others
-  if (src === PORCELAIN) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:3/2">${porcelainLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
@@ -148,7 +139,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === PORCELAIN || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

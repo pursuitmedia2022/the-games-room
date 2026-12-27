@@ -13,8 +13,8 @@ export { Member } from "./membership.js"; // Durable Object: one per login (free
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step
 
-const GAMES = new Set(["final-reel", "one-take", "lie-detector", "double-bill",
-  "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods", "full-house", "take-your-pick",
+const GAMES = new Set(["final-reel", "one-take", "double-bill",
+  "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
   // Classic, Casino and Drinking hubs
   "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "mines-bigger",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);

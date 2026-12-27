@@ -7,15 +7,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const site = new URL("../site/js/", import.meta.url);
 const { QUESTIONS } = await import(new URL("data/questions.js", site));
-const { STATEMENTS } = await import(new URL("data/truefalse.js", site));
 const { SETS } = await import(new URL("data/oddoneout.js", site));
 const { DECADES } = await import(new URL("data/music.js", site));
 const { QPICS, DRAWINGS } = await import(new URL("lib/qpics.js", site));
 
-// The text each game hands to the picture code (see rounds.js picture(), lie-detector.js, odd-one-out.js, sound-check.js).
+// The text each game hands to the picture code (see rounds.js picture(), odd-one-out.js, sound-check.js).
 const keys = [
   ...Object.values(QUESTIONS).flat().map((q) => q.q),          // One Take, The Ladder, Final Reel, Sound Check trivia
-  ...Object.values(STATEMENTS).flat().map((s) => s.s),         // Lie Detector
   ...SETS.map((s) => s.items.join(" ")),                       // Odd One Out
   ...DECADES.map((d) => "record " + d.q),                      // Sound Check: Name the Decade
 ];

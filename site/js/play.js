@@ -19,14 +19,11 @@ import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { pyramid } from "./phone/pyramid.js";
 import { blackjack } from "./phone/blackjack.js";
-import { fullhouse } from "./phone/fullhouse.js";
-import { takeyourpick } from "./phone/takeyourpick.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
-import { truthmachine } from "./phone/truthlab.js";
 import { floodPage } from "./phone/flood.js";
 import { overboardPage } from "./phone/overboard.js";
 import { doublebill } from "./phone/doublebill.js";
@@ -264,10 +261,6 @@ function handle(m) {
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
     // Final Reel: the TV's board, buttons and questions (phone/reel.js)
     case "fr": clearTimeout(queued); felt(true); document.body.dataset.felt = "lk-reel"; reel(m, ctx); break;
-    // Full House: your bingo card (phone/fullhouse.js)
-    case "fh": clearTimeout(queued); fullhouse(m, ctx); break;
-    // Take Your Pick: choose a pick, or see what you scored (phone/takeyourpick.js)
-    case "typ": clearTimeout(queued); takeyourpick(m, ctx); break;
     // One Take, Live at Eight: your trapdoor, or the crowd and its tomatoes (phone/liveateight.js). A hit or a throw changes the screen that's up, so it never clears the queue.
     case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
     // Motive: your notebook, what you found out, and the torch (phone/motive.js)
@@ -280,8 +273,6 @@ function handle(m) {
     case "brief": clearTimeout(queued); briefPage(m, ctx); break;
     // Sum of the Gods: how you did, and two of the gods' challenges (phone/sumgods.js). News during a race changes the screen that is up.
     case "sg": clearTimeout(queued); sumgods(m, ctx); break;
-    // Lie Detector, The Truth Machine: your tank, and how you did (phone/truthlab.js)
-    case "tm": clearTimeout(queued); truthmachine(m, ctx); break;
     // Odd One Out, Odd One Overboard: your balloon, up or down (phone/overboard.js)
     case "ob": clearTimeout(queued); overboardPage(m, ctx); break;
     // Last Orders, Beer Flood: up goes your stool, or down goes your pint (phone/flood.js)

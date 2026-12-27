@@ -41,11 +41,8 @@ const LOOK = {
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
   blackjack: { chip: [112, 66], win: (w, n) => `${w} ${verb(n, "tames", "tame")} the panther`, none: "The panther got everybody", alone: "On ice!", out: "Chill out!" },
   roulette: { chip: [120, 68], win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the car and the house`, none: "The house keeps the house", alone: "It’s the bus home!", out: "Wait for the bus!" },
-  "full-house": { chip: [118, 66], win: (w, n) => `${w} ${w === "You" || n.length > 1 ? "are" : "is"} top of the charts`, none: "Nobody made the charts", alone: "Not a hit tonight", out: "You’re a B-side!" },
-  "take-your-pick": { chip: [122, 66], win: (w, n) => (w === "You" ? "You rock, they wait" : `${w} ${verb(n, "rocks", "rock")}, you wait`), none: "Nobody’s on stage", alone: "Back of the queue!", out: "Back of the queue!" },
   "double-bill": { chip: [122, 64], win: (w) => `${w} struck Aztec gold`, none: "Everybody’s sinking", alone: "Glug, glug, glug!", out: "Glug, glug, glug!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
-  "lie-detector": { chip: [120, 68], win: (w) => `${w} stayed dry`, none: "Everybody got gunged", alone: "Gunged!", out: "You got gunged!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
 };

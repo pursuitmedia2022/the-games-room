@@ -12,9 +12,6 @@ export const GAMES = [
   { id: "uphill-battle", kind: "Mountain race · solo or party", logo: "/brand/games/uphill-battle.webp", name: "Uphill Battle", emoji: "🏔️", group: "new", color: "--game-2",
     blurb: "Twenty steps to the flag. Quick answers score more, and wrong ones hurt.",
     load: () => import("./uphill-battle.js") },
-  { id: "lie-detector", kind: "True or false · solo or party", logo: "/brand/games/lie-detector.webp", name: "Lie Detector", emoji: "🕵️", group: "classic", color: "--game-3",
-    blurb: "Truth or lie? Three wrong calls and you get gunged.",
-    load: () => import("./lie-detector.js") },
   { id: "sound-check", kind: "All music · solo or party", logo: "/brand/games/sound-check.webp", name: "Sound Check", emoji: "🎧", group: "new", color: "--game-7",
     blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
@@ -30,12 +27,6 @@ export const GAMES = [
   { id: "sum-of-the-gods", kind: "Maths game · solo or party", logo: "/brand/games/sum-of-the-gods.webp", name: "Sum of the Gods", emoji: "🏛️", group: "new", color: "--game-4",
     blurb: "Zeus is bored. Do your sums, grow your column and take on the gods’ challenges.",
     load: () => import("./sum-of-the-gods.js") },
-  { id: "full-house", kind: "Bingo · solo or party", logo: "/brand/games/full-house.webp", name: "Full House", emoji: "🎱", group: "new", color: "--game-2",
-    blurb: "Trivia meets bingo. Get the question right or your number doesn't count.",
-    load: () => import("./full-house.js") },
-  { id: "take-your-pick", kind: "Music trivia · solo or party", logo: "/brand/games/take-your-pick.svg", name: "Take Your Pick", emoji: "🎸", group: "new", color: "--game-3",
-    blurb: "Choose the music you know best. The harder the question, the bigger the points.",
-    load: () => import("./take-your-pick.js") },
 ];
 
 // Classic, Casino and Drinking hub games (2026-12-05). Logos are the hub game logos in /brand/hubs/games/.

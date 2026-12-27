@@ -54,26 +54,6 @@ def sound_check():
     def block(a, l, r, names): bar(a, l, 672, r, 752 if names else 700, (96, 20, 34), 10, (236, 190, 100, 255))
     return sets("sound-check", winner, other, block, [640, 324], [640, 452], 608, 694)
 
-LABELS = [(47, 127, 224), (39, 163, 90), (240, 180, 41), (154, 85, 216), (240, 122, 42), (239, 95, 154), (31, 179, 166), (226, 60, 60)]
-def full_house():
-    "Top of the Charts: the winner is playing in the jukebox, everybody else is a record"
-    juke, disc = piece("juke"), piece("disc"); h, sat, v = disc.convert("RGB").convert("HSV").split(); mask = sat.point(lambda q: 255 if q > 110 else 0).filter(ImageFilter.GaussianBlur(1)); discs = []
-    for c in LABELS: r = Image.composite(ImageOps.colorize(v, (0, 0, 0), c, mid=tuple(int(q * .75) for q in c)), disc.convert("RGB"), mask); r.putalpha(disc.getchannel("A")); discs.append(r)
-    def winner(a, f): put(a, juke, 640, 670, 262)
-    def other(a, f, x, i): put(a, discs[i], x, 674, 108)
-    def block(a, l, r, names):
-        bar(a, l, 664, r, 752 if names else 694, (74, 14, 44), 10, (255, 190, 120, 255), .7); n = int((r - l - 12) // 24); x0 = l + (r - l - n * 24) / 2
-        for i in range(n): bar(a, x0 + i * 24, 670, x0 + i * 24 + 24, 682, (245, 238, 230) if i % 2 else (24, 18, 26), 0, None, 1)
-    return sets("full-house", winner, other, block, [640, 404], [640, 494], 618, 694, 175)
-
-def take_your_pick():
-    "Loo Queue: the winner is on the drums, everybody else is in a festival loo"
-    drums, loo = trim(pic("take-your-pick/film/drums")), trim(pic("take-your-pick/film/loo"))
-    def winner(a, f): put(a, drums, 640, 584, 390)
-    def other(a, f, x, i): put(a, loo, x, 684, 96)
-    def block(a, l, r, names): bar(a, l, 672, r, 752 if names else 704, (112, 70, 44), 10, (255, 214, 130, 255)); names or bar(a, 520, 560, 760, 680, (74, 34, 104), 8, None, .7)
-    return sets("take-your-pick", winner, other, block, [640, 356], [640, 474], 624, 700, 205)
-
 def double_bill():
     "Glug: the winner is the golden sun god of the Lost City, everybody else is up to the chin in quicksand (pieces: tools/double-bill/jungle/endpage.py)"
     idol, sand = trim(piece("sungod")), trim(piece("quicksand")); w, y = 120, 692; line = y - w * sand.height / sand.width * .54
@@ -93,17 +73,7 @@ def mines_bigger():
     def other(a, f, x, i): shade(a, x, 682, 96, 14); put(a, tile((0, 5, 3, 1, 7, 4, 6, 2)[i]), x, 684, 88, 27)
     return sets("mines-bigger", winner, other, lambda *_: None, [640, 298], [640, 404], 629, 694)
 
-def lie_detector():
-    "Under the Umbrella: the winner stayed dry, everybody else got the gunge"
-    brolly, pod, cap, splat = piece("brolly"), piece("podium"), trim(pic("truth-machine/cap")), trim(pic("truth-machine/film/splat"))
-    def winner(a, f): shade(a, 640, 680, 230, 22); put(a, pod, 640, 684, 220, 170); put(a, brolly, 640, 560, 400)
-    def other(a, f, x, i): put(a, splat, x, 690, 136, 102); put(f, cap, x, 632, 58, 50)
-    def block(a, l, r, names):
-        bar(a, l, 672, r, 752 if names else 704, (24, 96, 108), 10, (240, 176, 84, 255)); n = int((r - l - 12) // 24); x0 = l + (r - l - n * 24) / 2
-        for i in range(n): bar(a, x0 + i * 24, 678, x0 + i * 24 + 24, 688, (16, 34, 40) if i % 2 else (240, 240, 232), 0, None, 1)
-    return sets("lie-detector", winner, other, block, [640, 446], [640, 548], 642, 700, 175)
-
-ALL = {"lie-detector": lie_detector, "sound-check": sound_check, "full-house": full_house, "take-your-pick": take_your_pick, "double-bill": double_bill, "mines-bigger": mines_bigger}
+ALL = {"sound-check": sound_check, "double-bill": double_bill, "mines-bigger": mines_bigger}
 if __name__ == "__main__":
     for g in sys.argv[2:]:
         done = ALL[g](); src = open(JS).read(); m = re.search(r"export default (\{.*\});", src, re.S); d = json.loads(m[1]); d[g] = done

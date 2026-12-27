@@ -182,21 +182,6 @@ def keepsmiling(): # Live at Eight: smile! Don't look down
     m.fx("trapdoor", 1.32, .5, .5); m.fx("fall", 1.75, .22, 1.1); m.fx("boom", 3.0, .3, .5); m.fx("glass", 3.08, .12); m.put(squeak(-1), 3.42, .05); m.sing(4, (35.6, 43.1))
     for n in range(6): m.fx("trapdoor", 4 + n * .4, .3, .35)
     m.fx("fall", 4.4, .12, 1.4); m.fx("fall", 5.4, .12, 1.4); m.fx("boom", 6.8, .25, 1); m.fx("applause", 6.9, .13, 2.6); m.done("keepsmiling", .4)
-def eyesdown(): # Full House: hush, eyes down, one number to go
-    m = Film("onenumberaway", 12.2, 3.3)
-    for n in range(6): m.fx("tick", .1 + n * .5, .22)
-    for t in (.4, 1.4, 2.3): m.put(whisper(.3, int(t * 10)), t, .05)
-    m.fx("gasp", 2.75, .2, .4); m.sing(3.3, (0, 3.636), (21.816, 25.15)); m.fx("m-smash", 3.27, .45, 1)
-    for t in (4.66, 6.03): m.fx("m-smash", t, .3, .8)
-    m.fx("ball", 8.0, .2); m.fx("bell", 8.3, .3, 1); m.fx("applause", 8.4, .12, 3.4); m.fx("boom", 9.54, .22, 1); m.done("eyesdown", .5)
-def micisfree(): # Take Your Pick: the singer is in the loo, and the microphone is free
-    m = Film("upupup", 12.1, 3.9)
-    for t in (.1, .53, .97, 1.4): m.fx("stamp", t, .22, .3)
-    m.fx("harp", 1.45, .18, 1)
-    for n in range(4): m.put(blup(170 + n * 40), 1.68 + n * .14, .14)
-    m.fx("tick", 2.45, .2); m.fx("sly", 3.35, .2, .5); m.sing(3.9, (13.656, 21.9)); m.fx("gallop", 3.95, .35, 1.2)
-    for t in (14.64, 15.12, 15.54, 15.92, 16.36, 16.7, 17.08): m.fx("boing", 3.9 + t - 13.656, .1, .3)
-    m.fx("crowd", 8.4, .16, 3); m.fx("fireworks", 8.5, .1, 3); m.done("micisfree", .45)
 def onewrongnote(): # Sound Check: a lovely choir, and one of them can't sing
     m = Film("phantomsong", 10.7, 4.5); m.fx("curtain", 0, .16, .6); m.fx("choir", .25, .26, 1.72); m.put(sour(.67), 1.95, .13); m.fx("tick", 2.95, .12); m.put(squeak(-1), 3.3, .03); m.fx("cage", 4.0, .2, .45); m.sing(4.5, (41.36, 47.3)); m.fx("m-wreck", 4.45, .4, 1.4); m.fx("glass", 4.5, .5); m.fx("glass", 4.75, .3); m.fx("boom", 6.88, .22, 1); m.fx("applause", 8.4, .1, 2); m.done("onewrongnote", .45)
 def sob(long, hz, seed): # boo hoo hoo: a voice that wobbles down, four times
@@ -213,10 +198,6 @@ def chuckthemover(): # Odd One Out: the picnic, the anchor, and then who?
     for n in range(6): m.fx("swipe", 6.72 + n * .24, .2)
     for t in (7.65, 7.9, 8.15, 8.4): m.fx("splash", t, .16)
     m.fx("stamp", 8.95, .2); m.fx("splash", 10.38, .35); m.fx("g-crunch", 10.7, .25, .5); m.fx("splash", 11.2, .2, .7); m.done("chuckthemover", .4)
-def whoatethecake(): # Lie Detector: not me, says the one with the icing round their mouth
-    m = Film("gunge", 12.45, 4.1); m.fx("bulbs", 0, .2, .6)
-    for t, g in ((1.15, .2), (1.95, .26), (2.75, .32)): m.fx("tick", t, g); m.put(squeak(), t, .04)
-    m.put(drip(), 1.6, .14); m.put(drip(), 2.6, .14); m.fx("wrong", 3.35, .4, .6); m.fx("gasp", 3.45, .3, .45); m.sing(4.1, (16.33, 19.275), (27.835, 33.2)); m.fx("ripple", 5.0, .3, 1.3); m.fx("splat", 6.38, .6); m.fx("splash", 6.4, .4); m.fx("crowd", 6.6, .14, 1); m.fx("wrong", 7.76, .22, .5); m.fx("cage", 7.6, .3, .5); m.fx("ripple", 8.8, .3, 1.2); m.fx("splat", 10.07, .5); m.fx("splash", 10.05, .5); m.done("whoatethecake", .45)
 def tallermoon(): # Mine's Bigger, the winner's: up and up, a telescope, and a bump on the head for the moon
     m = Film("mightychoir", 12.1, 0); m.sing(.004, (9.18, 12.338), (18.655, 27.6)); m.fx("boom", .02, .25, 1); m.fx("m-rocket", .5, .16, 2.5); m.fx("slide", 3.17, .3, .4); m.fx("slide", 3.95, .3, .4); m.fx("gasp", 4.2, .4, .6)
     m.fx("lc-pow", 6.32, .4); m.fx("boing", 6.36, .3); m.fx("gasp", 6.55, .3, .5); m.fx("swipe", 7.92, .3); m.fx("boing", 8.7, .22, .5); m.fx("fireworks", 9.5, .16, 2.6); m.fx("crowd", 9.5, .18, 2.6); m.fx("applause", 9.7, .14, 2.3); m.done("tallermoon", .6)
@@ -234,6 +215,6 @@ def treasureroom(): # Snakes Alive!, the winner's: hop, hop, hop, one big red bu
     for k in (5, 6, 7): m.fx("coinstep", b(k), .3)
     m.fx("swipe", b(7.6), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .25); m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.2); m.fx("bonus", b(11), .3); m.fx("g-lurk", b(15), .5, 1.1); m.fx("gasp", b(16.6), .5, .6); m.fx("g-crunch", b(18), .3, .5); m.done("treasureroom", .7)
 ALL = [notalog, treasureroom, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
-    canwefly, goodboys, perfectlysafe, onthegreen, donottouch, keepsmiling, eyesdown, micisfree, onewrongnote, dearauntgoldie, chuckthemover, whoatethecake]
+    canwefly, goodboys, perfectlysafe, onthegreen, donottouch, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

@@ -33,8 +33,8 @@ export const VOL = {
   sly: .55, bell: .55, metronome: .5, caught: 1, getaway: .8, steal: .7,
   // Last Card!, big on purpose
   "lc-deal": .9, "lc-card": .7, "lc-draw": .8, "lc-pow": 1, "lc-biff": 1, "lc-kaboom": 1, "lc-block": 1, "lc-boomerang": 1, "lc-wild": 1, "lc-swap": 1, "lc-last": 1, "lc-busted": 1, "lc-win": 1,
-  // Full House
-  cage: .35, ball: .75, dab: .7, line: .76, house: .84,
+  // a ball in the cup (The Parents Are Away), and the cage in The Last Million's film (tools/sounds/shortintros.py)
+  ball: .75, cage: .35,
   // the casino and board tables
   chips: 1, rake: 1, riffle: .7, roulette: .8, pocket: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
   // Gerald the crocodile (Double Bill)

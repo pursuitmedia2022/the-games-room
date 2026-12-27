@@ -1,5 +1,5 @@
 // Each quiz game's own look on a wide screen (Kevin 2026-12-23): Timeline's glowing line, One Take's clapperboard,
-// Lie Detector's polygraph, Double Bill's cinema front and Odd One Out's line-up.
+// Double Bill's cinema front and Odd One Out's line-up.
 // The game builds its question the usual way; dress() moves the live question, answers and buttons onto a stage drawn at a
 // fixed size (1600 x 900 units) and scaled to the screen. After the answer moment the stage steps aside and the usual
 // "Did you know?" page follows. Phones held sideways and narrow screens keep the plain layout, on the game's own felt.
@@ -23,12 +23,11 @@ export const lookFelt = (id) => tableTheme("lk-" + id);
 const SIZE = 0.8; // Kevin 2026-12-23: smaller, with plenty of empty space round it
 const HOLD = 3200; // how long the answer moment stays before the facts
 // The middle of each stage, in its own units.
-const MID = { timeline: [655, 452], "one-take": [681, 440], "lie-detector": [645, 432], "double-bill": [665, 440], "odd-one-out": [653, 393], "the-ladder": [690, 426] };
+const MID = { timeline: [655, 452], "one-take": [681, 440], "double-bill": [665, 440], "odd-one-out": [653, 393], "the-ladder": [690, 426] };
 const FLOOR = 628; // where the line-up's floor starts, in stage units
 
 const el = (cls, inner = "", style = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = inner; if (style) d.style.cssText = style; return d; };
 const svgEl = (cls, inner, w = 1600, hh = 900) => el(cls, `<svg viewBox="0 0 ${w} ${hh}" aria-hidden="true">${inner}</svg>`);
-const colorOf = (p) => { const c = p.color || "--gold"; return c.startsWith("--") ? `var(${c})` : c; };
 
 /** Shrinks el's text until it fits its own box. */
 export function fit(node, max, min = 14) {
@@ -169,40 +168,6 @@ const BUILD = {
     const qq = take(q(".question"), slate), a = take(q(".answers"), slate);
     fits.push(() => fit(qq, 54, 24), () => a.querySelectorAll(".label").forEach((l) => fit(l, 35, 18)));
     a.querySelectorAll(".answer").forEach((b) => b.insertAdjacentHTML("beforeend", '<svg class="ring" viewBox="0 0 570 112" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M40 64 C30 16 250 2 420 10 C560 18 575 74 470 96 C330 116 60 114 34 76 C26 52 90 20 190 12"/></svg>'));
-  },
-
-  /* Lie Detector: polygraph paper with a pen per player, a meter, and the two big lamps. */
-  "lie-detector"({ stage, take, q, ctx, fits, api }) {
-    const n = ctx.players.length, gap = Math.min(46, 172 / n), y0 = 226 + (172 - gap * n) / 2 + gap * 0.3;
-    const W = 1120, step = 7, amp = Math.min(1, gap / 40) * (n === 1 ? 1.5 : 1);
-    // One long strip per player: W of calm, then W of wild. It scrolls left under the pens.
-    const strip = (i, wild) => {
-      let seed = i * 77 + 5 + ctx.no * 13, d = ""; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, y = y0 + i * gap;
-      for (let x = 0; x <= W * 2; x += step) {
-        const at = (x % W), beat = Math.exp(-(((at + i * 60) % 224 - 60) ** 2) / 90) * -26;
-        const j = wild && x > W + 60 ? Math.sin(x * 1.7 + i) * 30 * Math.min(1, (x - W - 60) / 120) * (0.45 + rnd() * 0.75) : 0;
-        d += `${x ? "L" : "M"}${x} ${(y + (Math.sin(at * Math.PI * 2 * (12 + i * 3) / W) * 6 + beat + j) * amp).toFixed(1)}`;
-      }
-      return `<path d="${d}" style="stroke:${colorOf(ctx.players[i])}"/>`;
-    };
-    const ids = ctx.players.map((_, i) => i);
-    const paper = el("paper", `<div class="holes a"></div><div class="holes b"></div><div class="ink"><svg class="run" viewBox="0 0 ${W * 2} 414" aria-hidden="true">${ids.map((i) => strip(i, false)).join("")}</svg></div>
-      <svg class="pens" viewBox="0 0 1290 414" aria-hidden="true">${ids.map((i) => { const y = y0 + i * gap; return `<g class="pen"><path d="M1290 ${y - 6} L1130 ${y - 2} L1118 ${y} L1130 ${y + 2} L1290 ${y + 6}Z" fill="#7d8b8c"/><path d="M1290 ${y - 6} L1130 ${y - 2} L1290 ${y - 1}Z" fill="#dfe8e8"/><circle cx="1121" cy="${y}" r="5" style="fill:${colorOf(ctx.players[i])}"/></g>`; }).join("")}</svg>
-      <div class="cl"><small>Statement no. ${ctx.no}</small></div><div class="ld-why"></div><div class="stamp"></div>`);
-    stage.append(paper);
-    const qq = take(q(".question"), paper.querySelector(".cl"));
-    fits.push(() => fit(qq, 48, 26));
-    const a = take(q(".answers")), [T, L] = a.querySelectorAll(".answer");
-    T.innerHTML = '<span class="label">Truth</span>'; L.innerHTML = '<span class="label">Lie</span>';
-    stage.append(el("ld-meter", `<svg viewBox="0 0 290 182" aria-hidden="true"><rect width="290" height="182" rx="22" fill="#9fadad"/><rect x="12" y="12" width="266" height="158" rx="12" fill="#fbf5e2"/><path d="M45 104 A122 122 0 0 1 245 104" fill="none" stroke="#2b2a26" stroke-width="3"/><path d="M45 104 A122 122 0 0 1 106 63" fill="none" stroke="#159a4d" stroke-width="13"/><path d="M184 63 A122 122 0 0 1 245 104" fill="none" stroke="#d3212c" stroke-width="13"/>
-      ${[-50, -30, -10, 10, 30, 50].map((r) => `<path d="M145 47 V58" stroke="#2b2a26" stroke-width="3" transform="rotate(${r} 145 170)"/>`).join("")}<path class="hand" d="M145 160 V48" stroke="#d3212c" stroke-width="4" stroke-linecap="round"/><circle cx="145" cy="160" r="15" fill="#2b2a26"/><text x="30" y="142">true</text><text x="222" y="142">false</text></svg>`));
-    api.reveal = () => {
-      const lie = !ctx.truth;
-      stage.classList.add(lie ? "is-lie" : "is-truth");
-      paper.querySelector(".stamp").textContent = lie ? "LIE" : "TRUTH";
-      const why = paper.querySelector(".ld-why"); why.textContent = ctx.why || ""; fit(why, 26, 17);
-      if (lie) paper.querySelector(".run").innerHTML = ids.map((i) => strip(i, true)).join("");
-    };
   },
 
   /* Double Bill: the question on the marquee, the two answers as posters. */

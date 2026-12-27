@@ -20,8 +20,8 @@ JOBS = [(n, 0.75, 2100) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]
 
 # Moving pictures (logos on the menu cards). The browser keeps every frame unpacked while one is on screen: four of them on the Trivia
 # table came to 240 MB. On a TV they are smaller and, where they have frames to spare, use every other one: (picture, size, every nth frame).
-MOVING = [("hubs/games/fx/five-dice-smoke", 0.75, 2), ("hubs/games/fx/capitalism-moving", 0.6, 2), ("games/full-house", 0.6, 2),
-          ("games/fx/lie-detector-gunge", 0.6, 2), ("games/fx/sound-check-mask", 0.6, 2),
+MOVING = [("hubs/games/fx/five-dice-smoke", 0.75, 2), ("hubs/games/fx/capitalism-moving", 0.6, 2),
+          ("games/fx/sound-check-mask", 0.6, 2),
           ("games/fx/uphill-battle-snow", 0.5, 1)]
 
 done, before, after = [], 0, 0

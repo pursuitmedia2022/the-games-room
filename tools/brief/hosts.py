@@ -21,9 +21,9 @@ def masked(chip, mask, x, y, w, turn=0):
     return big
 
 HOSTS = {
-    "final-reel": B / "final-reel/film/n-steve.webp", "one-take": C / "nana-7.webp", "lie-detector": B / "truth-machine/prof.webp", "sound-check": B / "sound-check/phantom.webp",
+    "final-reel": B / "final-reel/film/n-steve.webp", "one-take": C / "nana-7.webp", "sound-check": B / "sound-check/phantom.webp",
     "timeline": B / "timeline/film/pharaoh.webp", "odd-one-out": B / "overboard/film/barry.webp", "last-million": B / "last-million/film/goldie.webp", "sum-of-the-gods": B / "gods/film/z16.webp",
-    "full-house": B / "full-house/dotty.webp", "take-your-pick": B / "take-your-pick/sue.webp", "doodle-duel": B / "doodle-duel/film/mammoth.webp", "spectrum": C / "flo-7.webp",
+    "doodle-duel": B / "doodle-duel/film/mammoth.webp", "spectrum": C / "flo-7.webp",
     "last-card": B / "last-card/baron.webp", "inside-job": B / "inside-job/don-talk.webp", "phony": lambda: masked(C / "chum-2.webp", B / "phony/mask-3.webp", .47, .5, 1.02, -4), "double-bill": C / "ted-4.webp",
     "chess": B / "chess/film/w-king.webp", "five-dice": B / "five-dice/film/sheriff2.webp", "broadside": B / "broadside/card-buck.webp", "motive": B / "motive/hunch-t.webp",
     "wordsmith": C / "wizzo-5.webp", "outrank": lambda: frame(B / "outrank/king.webp", 3, 5), "blackjack": ART / "concepts/blackjack/src/bj-dj.png",
