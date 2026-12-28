@@ -54,7 +54,7 @@ html.lphone .cc-foot .cap-acts .btn.tg-btn.tg-btn { height: 39px; margin-top: 5p
 /* Uphill Battle: the signpost a third bigger, out in the empty edge on the left. The wood is cut from the scene's own picture. */
 html.lphone .ss-sign { transform: translate(-178px, -45px) scale(1.35); transform-origin: 0 0; } html.lphone .ss-time { transform: translate(-173px, 117px) scale(1.35); transform-origin: 0 0; } html.lphone .ss-turn { transform: translate(-155px, -61px) scale(1.35); transform-origin: 0 0; }
 html.lphone .ss-sign::before { content: ""; position: absolute; left: -13px; top: -43px; width: 552px; height: 538px; background: url(/brand/slope/scene.webp) -57px -75px / 1600px 900px; border-radius: 6px; box-shadow: 0 14px 26px rgba(20,12,4,.45); }
-html.lphone .ss-in { padding-top: 14px; } html.lphone .ss-in.ask { padding-top: 34px; } html.lphone body.ingame main .ss-in .question { font-size: 29px; margin-bottom: 8px; } html.lphone .ss-ans { height: 74px; } html.lphone .ss-go { padding: 18px 60px 20px; }
+html.lphone .ss-in { padding-top: 14px; } html.lphone .ss-in.ask { padding-top: 42px; } html.lphone body.ingame main .ss-in .question { margin-bottom: 6px; max-height: 106px; line-height: 1.1; } /* max-height: what fit() shrinks a long question into, so it stays clear of the yellow plank */ html.lphone .ss-ans { height: 74px; } html.lphone .ss-go { padding: 18px 60px 20px; }
 html.lphone .tl-lever.tl-lever { height: 88px; line-height: 88px; padding: 0 50px; font-size: 30px; border-radius: 60px; }
 html.lphone body:has(.capo-picker) .topbar .brand { visibility: hidden; } /* it ran into WHO WILL YOU BE? */
 html.lphone .b2-acts.b2-acts { right: 0; }
