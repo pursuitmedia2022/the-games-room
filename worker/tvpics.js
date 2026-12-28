@@ -3,6 +3,8 @@ export const TV_PICS = new Set([
  "/brand/balls-deep/room.webp",
  "/brand/capitalism/island/wide.webp",
  "/brand/chess/hall.webp",
+ "/brand/chickens/barn.webp",
+ "/brand/chickens/nests.webp",
  "/brand/club21/room.webp",
  "/brand/disgrace/hall.webp",
  "/brand/doghouse/club.webp",
