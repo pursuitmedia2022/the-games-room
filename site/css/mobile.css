@@ -90,7 +90,7 @@
   .table-home .home-sign, .table-hub .hub-logo { position: relative; z-index: 1; width: min(58vw, 300px); margin: -54px auto 0; }
   .table-home, .table-hub { --cw: min(52vw, 40vh); min-height: 0; }
   .table-home .deal, .table-hub .deal { flex-wrap: nowrap; justify-content: safe center; gap: 16px; max-width: 100vw; overflow-x: auto; overflow-y: hidden;
-    margin: 0 !important; padding: 26px 9vw 26px !important; scroll-padding: 0 9vw; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    margin: -14px 0 -28px !important; padding: 40px 9vw 54px !important; scroll-padding: 0 9vw; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .table-home .deal::-webkit-scrollbar { display: none; }
   .table-home .pcard, .table-hub .pcard { scroll-snap-align: center; }
   .tcap { margin-top: 6px; padding: 0 18px 24px; min-height: 0; }
