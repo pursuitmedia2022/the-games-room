@@ -204,6 +204,12 @@ export function confetti() {
   setTimeout(() => box.remove(), 4000);
 }
 
+/** The game is over: tell the vault, and hand over anything new (lib/trophies.js, lib/trophyaward.js). */
+export async function trophyMoment(r) {
+  const fresh = await gameOver(r);
+  if (fresh.length) (await import("./trophyaward.js")).award(fresh);
+}
+
 /**
  * End-of-game screen for any number of players. Adds scores to the game's high score board:
  * party players go on automatically under their phone names; a solo player types a name if the score makes the board.
@@ -211,11 +217,6 @@ export function confetti() {
  * online = the player at this screen, at a table with other homes: only their score goes on the board from here.
  * meter = { label, value, of }: a goal shown as a filling bar (Five Dice's top bonus).
  */
-/** The game is over: tell the vault, and hand over anything new (lib/trophies.js, lib/trophyaward.js). */
-export async function trophyMoment(r) {
-  const fresh = await gameOver(r);
-  if (fresh.length) (await import("./trophyaward.js")).award(fresh);
-}
 export function finish(body, game, players, { lines = [], meter = null, onAgain, end = {}, online = null } = {}) {
   const party_ = players.length > 1 || isParty(players), people = players.filter((p) => !p.cpu); // computer players (lib/rivals.js) stand on the page, never on the high score board
   const lone = !online && people.length === 1 && !people[0].remote; // one person at the TV types their own name in
