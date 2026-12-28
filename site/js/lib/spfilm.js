@@ -105,7 +105,7 @@ function director(X, stars) {
     const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), fill = (a, x, y, w, h, up = true) => { const k = g.createLinearGradient(x, y, up ? x : x + w, up ? y + h : y); a.forEach(([p, q]) => k.addColorStop(p, q)); g.fillStyle = k; g.fillRect(x, y, w, h); };
     fill([[0, "#dcdae2"], [.5, "#f4f3f6"], [1, "#fbfafc"]], 0, 0, W, FLOOR); fill([[0, "#cfccd6"], [.12, "#e6e4ea"], [1, "#fbfafd"]], 0, FLOOR, W, H - FLOOR); fill([[0, "#ffffff"], [.8, "#efedf3"], [1, "#bdb9c6"]], 0, FLOOR - 46, W, 46);
     for (const [x, y, w, h] of [[300, 400, 330, 420], [ART[0], ART[1], 660, 470], [1620, 400, 330, 420]]) {
-      const l = g.createRadialGradient(x, y - 80, 40, x, y - 80, w * 1.1); l.addColorStop(0, "#ffffff"); l.addColorStop(1, "#ffffff00"); g.fillStyle = l; g.fillRect(x - w * 1.2, 0, w * 2.4, FLOOR - 46);
+      const l = g.createRadialGradient(x, y - 80, 40, x, y - 80, w * 1.1); l.addColorStop(0, "#ffffff"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(x - w * 1.2, 0, w * 2.4, FLOOR - 46);
       g.save(); g.shadowColor = "rgba(40,30,70,.32)"; g.shadowBlur = 40; g.shadowOffsetY = 22; fill([[0, "#f3d27a"], [.5, "#c9962f"], [1, "#efcb74"]], x - w / 2 - 22, y - h / 2 - 22, w + 44, h + 44); g.restore();
       g.fillStyle = "#8a6420"; g.fillRect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10); fill([[0, "#fdfcfb"], [1, "#f1eef3"]], x - w / 2, y - h / 2, w, h); fill([[0, "#ffffff"], [1, "#e3e0e8"]], x + w / 2 + 48, y + h / 2 - 40, 56, 36);
     } return c; })();
@@ -124,7 +124,7 @@ function director(X, stars) {
   function tickle(T) { // oh no. Not in here
     const t = T - TICKLE, last = SNEEZE - T, breaths = [[0, .34], [.34, .66], [.66, 1]], [a, b] = breaths.findLast(([q]) => t >= q) || breaths[0], n = breaths.findIndex(([q]) => q === a), up = easeOut((t - a) / (b - a)) * (n + 1) / 3;
     X.save(); camera(700, 560, 1.7); put(ROOM, 0, 0, W, H); X.restore(); [[1, 1690], [2, 230]].forEach(([i, x]) => { shade(x, 1035, 150); chip(i, x, 800, 480, { turn: x < 900 ? .06 : -.06, mood: t > .5 ? "shock" : undefined }); });
-    shade(960, 1040, 250); chip(0, 960, 600 - up * 46 + Math.sin(T * 60) * 3 * up, 800, { sx: 1 - up * .05, sy: 1 + up * .1, turn: -up * .13, mood: up > .3 ? "shock" : undefined }); if (last < .06) { X.fillStyle = "#ffffffaa"; X.fillRect(0, 0, W, H); }
+    shade(960, 1040, 250); chip(0, 960, 600 - up * 46 + Math.sin(T * 60) * 3 * up, 800, { sx: 1 - up * .05, sy: 1 + up * .1, turn: -up * .13, mood: up > .3 ? "shock" : undefined }); if (last < .06) { X.fillStyle = "rgba(255,255,255,.667)"; X.fillRect(0, 0, W, H); }
   }
   function stare(T) { // one pink splat, on the most expensive nothing in the world
     const t = T - SNEEZE; camera(960, lerp(470, 540, ease(t / .8)), lerp(1.35, 1.02, easeOut(t / .5))); shake(t - .06, 18); put(ROOM, 0, 0, W, H); pink(T); ropes(t);
