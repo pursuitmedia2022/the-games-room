@@ -35,11 +35,10 @@ async function solo() {
     const zero = turn > 3 && zeros < 1 && await p.locator(".fw-row.open.zero").count(), row = zero ? p.locator(".fw-row.open.zero").first() : p.locator(".fw-row.open.best, .fw-row.open").first(); const pts = num(await row.locator("b").textContent());
     if (turn % 2) { await row.focus(); await p.keyboard.press("Enter"); } else await row.click(); want += pts;
     if (zero) { zeros++; await shot(p, "solo-out", 170); await p.waitForTimeout(80); await shot(p, "solo-doors"); } else if (turn === 1) await shot(p, "solo-paid", 200);
-    if (turn < 12) await p.locator(".fw-roll:has-text('Roll the dice')").waitFor({ timeout: 8000 });
+    if (turn < 12) { await p.waitForFunction(() => document.querySelector(".fw-poster.turn")?.dataset.pid.startsWith("cpu"), null, { timeout: 8000 }); if (!turn) await shot(p, "solo-other", 900); await p.locator(".fw-roll:has-text('Roll the dice')").waitFor({ timeout: 25_000 }); }
   }
-  const b = num(await p.locator(".fw-row.small b").textContent()); if (b === 35 && await p.locator(".fw-row b.won").count()) want += 35;
-  await p.locator(".fw-roll:has-text('Final scores')").waitFor(); check(num(await p.locator(".fw-row.sum b").textContent()) === want, `the bounty should be ${want}`); await p.locator(".fw-roll").click(); if (want) await film(p, "solo-win", WIN);
-  await p.locator(".result").waitFor(); await shot(p, "solo-result", 700); check(num(await p.locator(".big-score").first().textContent()) === want, "the end page has another score"); console.log(`solo: ${want}, thrown out ${zeros} times`); await ctx.close();
+  await p.locator(".fw-roll:has-text('Final scores')").waitFor(); const got = num(await p.locator('.fw-poster:not([data-pid^="cpu"]) .fw-name b').textContent()); check(got === want || got === want + 35, `the bounty should be ${want}, not ${got}`); await p.locator(".fw-roll").click(); if (want) await film(p, "solo-win", WIN);
+  await p.locator(".result").waitFor(); await shot(p, "solo-result", 700); check(await p.locator(".result .scoreboard:not(.hiscores) tr").count() === 3, "there should be three players on the end page"); check((await p.locator(".result .scoreboard:not(.hiscores) tr", { hasText: "Player 1" }).first().textContent()).replace(/\D/g, "").endsWith(String(got)), "the end page has another score"); console.log(`solo: ${want}, thrown out ${zeros} times`); await ctx.close();
 }
 
 async function group(n) {

@@ -211,9 +211,10 @@ export function confetti() {
  * meter = { label, value, of }: a goal shown as a filling bar (Five Dice's top bonus).
  */
 export function finish(body, game, players, { lines = [], meter = null, onAgain, end = {}, online = null } = {}) {
-  const party_ = players.length > 1 || isParty(players);
+  const party_ = players.length > 1 || isParty(players), people = players.filter((p) => !p.cpu); // computer players (lib/rivals.js) stand on the page, never on the high score board
+  const lone = !online && people.length === 1 && !people[0].remote; // one person at the TV types their own name in
   const top = Math.max(0, ...players.map((p) => p.score));
-  const rec = recordScore(game.id, online ? online.score : party_ ? top : players[0].score);
+  const rec = recordScore(game.id, online ? online.score : lone ? people[0].score : Math.max(0, ...people.map((p) => p.score)));
   const boardBox = h("div", {}, h("p", { class: "explain" }, "Loading high scores…"));
   const nameBox = h("div");
   const ranked = players.slice().sort((a, b) => b.score - a.score);
@@ -237,8 +238,8 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
   const plaque = (text) => news.replaceChildren(own ? text : h("div", { class: "cs-plaque" }, h("i", { "aria-hidden": "true" }, "★"), h("b", {}, text), h("i", { "aria-hidden": "true" }, "★")));
   const place = (rank) => (rank === 1 ? "New high score" : `Number ${rank} on the board`);
   if (!plain && !own) note.before(news);
-  if (!plain && !party_ && rec.newBest && rec.games > 1) plaque("New personal best");
-  if (plain && !party_ && rec.newBest && rec.games > 1) note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${players[0].score} points`));
+  if (!plain && lone && rec.newBest && rec.games > 1) plaque("New personal best");
+  if (plain && lone && rec.newBest && rec.games > 1) note.replaceChildren(h("span", {}, "New personal best"), h("b", {}, `${people[0].score} points`));
   if (meter) {
     const part = Math.min(1, meter.value / meter.of);
     note.append(h("div", { class: "cs-meter" + (part === 1 ? " full" : "") }, h("span", {}, meter.label),
@@ -262,11 +263,11 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
     h("p", { class: "explain small" }, b.online ? "Everyone who plays The Games Room." : "Saved on this device (offline)."));
 
   (async () => {
-    if (party_) {
+    if (!lone) {
       let last, winRes;
-      const star = online || ranked[0]; // whose place on the board is news here
+      const star = online || ranked.find((p) => !p.cpu); // whose place on the board is news here
       for (const p of players) {
-        if (p.score > 0 && (!online || p === online)) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === star) winRes = last; }
+        if (p.score > 0 && !p.cpu && (!online || p === online)) { last = await submitScore(game.id, p.name, p.score, "party"); if (p === star) winRes = last; }
         if (p.remote) phoneTell(p.id, { t: "done", game: game.name, score: p.score, place: own && won.includes(p) ? 1 : shown.indexOf(p) + 1, of: players.length, ...(own ? { id: game.id, ty: p.ty, won: won.includes(p), title: won.includes(p) ? ownTitle(game.id, end.title) : "" } : {}) });
       }
       if (star.score > 0 && rec.newBest) confetti();
@@ -276,7 +277,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
       show(last || (await getBoard(game.id)), last ? { name: star.name, score: star.score } : null);
       return;
     }
-    const me = players[0];
+    const me = people[0];
     const board = await getBoard(game.id);
     show(board);
     if (!qualifies(board, me.score)) return;

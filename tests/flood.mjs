@@ -68,7 +68,7 @@ async function group() {
       const f = await ph.evaluate(() => ({ q: document.querySelector(".bfp.ask .question")?.textContent, open: !!document.querySelector(".bfp-answers:not(.locked)"), page: document.querySelector(".bfp:not(.ask) .bf-big")?.textContent || "", opts: [...document.querySelectorAll(".bfp-answer span:last-child")].map((x) => x.textContent),
         bad: document.querySelector(".bfp") && (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll(".bfp-answer span:last-child, .bfp .question, .bfp .bf-big")].some((e) => e.scrollHeight > e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 || e.scrollWidth > e.clientWidth + 1)) })).catch(() => null); if (!f) return;
       check(!f.bad, `phone: does not fit: ${f.q || f.page} ${f.opts}`); if (f.page) { const k = /^\+/.test(f.page) ? "right" : f.page === "Take a sip" ? "sip" : /^Too slow/.test(f.page) ? "slow" : "wait"; saw.add(k); await shot(ph, `phone-${k}`, 250); }
-      if (!f.open || !f.q) return; if (i === 1) await shot(ph, "phone-question", 60); if (i === N - 1) return;
+      if (!f.open || !f.q) return; if (i === 1) await shot(ph, "phone-question", 60); if (i === N - 1 && N > 1) return;
       const a = ANSWER.get(f.q), pick = i === 0 || (asked + i) % (i % 4 + 3) > 0 ? f.opts.indexOf(a) : f.opts.findIndex((o) => o !== a); await ph.locator(".bfp-answer").nth(pick).tap({ timeout: 900 }).catch(() => {});
     }));
     await tv.waitForTimeout(30);

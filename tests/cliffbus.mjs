@@ -38,8 +38,15 @@ async function solo(win) {
     if (s % 2) { await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter"); } else await p.locator(".bs-acts .tg-btn").last().click();
     await p.locator(".bs-acts .btn-row button").waitFor({ timeout: 9000 }); if (r === 0) await shot(p, `${w}-${s}-told`); await fits(p, `${w} told ${s}`); await p.locator(".bs-acts .btn-row button").click();
   }
-  await p.locator(".bs-bus.gone").waitFor({ timeout: 9000 }); await shot(p, `${w}-falling`, 60); await p.locator(".bs-puff").waitFor({ state: "attached" }); await shot(p, `${w}-dust`, 650); if (win) await film(p, `${w}-parachute`); else check(!await p.locator(".film").count(), "a film for somebody who did not win");
-  await p.locator(".result").waitFor({ timeout: 9000 }); check(num(await p.locator(".big-score").first().textContent()) === (win ? 320 : 40), `${w}: wrong score on the end page`); await ctx.close(); console.log(w);
+  let ride = false, film2 = false; const end = Date.now() + 70_000; // whoever is last rides the bus: the player with buttons, or a computer player who guesses by itself
+  while (Date.now() < end && !await p.locator(".result").count()) {
+    if (!ride && await p.locator(".bs-rider.off").count() === 3) { ride = true; await shot(p, `${w}-ride`, 350); }
+    if (await p.locator(".film:not(.out)").count()) { film2 = true; await p.locator(".film-skip").click({ timeout: 900 }).catch(() => {}); }
+    else await p.locator(".bs-acts button").first().click({ timeout: 300 }).catch(() => {});
+    await p.waitForTimeout(80);
+  }
+  check(ride, `${w}: nobody rode the bus`); check(film2, `${w}: no winner's film`);
+  await p.locator(".result").waitFor({ timeout: 9000 }); check(await p.locator(".result .scoreboard:not(.hiscores) tr").count() === 4, `${w}: there should be four players on the end page`); await ctx.close(); console.log(w);
 }
 async function group(n, saved) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const tv = await ctx.newPage(); watch(tv, "TV"); await rig(tv);

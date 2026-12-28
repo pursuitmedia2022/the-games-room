@@ -29,20 +29,21 @@ const fits = async (p, who) => { await p.waitForFunction(() => document.querySel
   return bad;
 }); check(!bad.length, `${who}: ${bad.join("; ")}`); };
 
+const ME = '.rt-p:not([data-pid^="cpu"])'; // the person at the TV, among the computer players
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, "solo");
   await p.goto(`${base}/?nobrief&nowelcome#/roulette`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo"); let have = 1000, spins = 0; const all = ["n17", "n0", "n36", "n1", "red", "black", "even", "odd", "low", "high", "d1", "d2", "d3", "c1", "c2", "c3"];
   for (; spins < SPINS && have >= 10; spins++) {
-    await p.locator(".rt-spot").first().waitFor({ timeout: 15_000 }); check(await p.locator(".rt-spot").count() === 49, "there should be 49 places to bet"); check(num((await p.locator(".rt-p em").first().textContent())) === have, `spin ${spins}: ${have} chips expected`);
+    await p.locator(".rt-spot").first().waitFor({ timeout: 15_000 }); check(await p.locator(".rt-spot").count() === 49, "there should be 49 places to bet"); check(num((await p.locator(".rt-bet " + ME).locator("em").first().textContent())) === have, `spin ${spins}: ${have} chips expected`);
     const bets = {}, v = [10, 25, 50, 100][spins % 4]; if (v <= have) await p.locator(".rt-value").nth(spins % 4).click(); const chip = v <= have ? v : 10; if (chip !== v) await p.locator(".rt-value").first().click();
     const put = spins === 0 ? all.concat("n17", "n17") : [`n${(spins * 7) % 37}`, all[spins % 16], all[(spins + 5) % 16]]; let on = 0;
     for (const id of put) { if (on + chip > have) break; const b = p.locator(`.rt-spot[data-id="${id}"]`); if (spins % 2) { await b.focus(); await p.keyboard.press("Enter"); } else await b.click(); bets[id] = (bets[id] || 0) + chip; on += chip; }
-    check(num((await p.locator(".rt-p > div > span").first().textContent()).split("bet")[1]) === on, `spin ${spins}: ${on} should be on the table`); await shot(p, "solo-bets", 500); if (!spins) await fits(p, "solo betting");
+    check(num((await p.locator(".rt-bet " + ME).locator("div > span").first().textContent()).split("bet")[1]) === on, `spin ${spins}: ${on} should be on the table`); await shot(p, "solo-bets", 500); if (!spins) await fits(p, "solo betting");
     await p.locator(".rt-btn", { hasText: "Spin" }).click(); if (!spins) { await shot(p, "solo-spin", 700); await fits(p, "solo spin"); await shot(p, "solo-landed", 420); } await p.locator(".rt-next .btn").waitFor({ timeout: 15_000 });
-    const n = num(await p.locator(".rt-tile").textContent()), net = Object.entries(bets).reduce((t, [id, amt]) => t + amt * pays(id, n), 0); have += net; await p.waitForTimeout(800); const line = await p.locator(".rt-who").textContent();
-    check(net > 0 ? line === `You win ${net.toLocaleString("en-US")}` : net < 0 ? line === `You lose ${(-net).toLocaleString("en-US")}` : /even/.test(line), `spin ${spins}, ${n}: should be ${net}, it says "${line}"`); await shot(p, net > 0 ? "solo-won" : "solo-lost", 200); await fits(p, "solo result"); await p.locator(".rt-next .btn").click();
+    const n = num(await p.locator(".rt-tile").textContent()), net = Object.entries(bets).reduce((t, [id, amt]) => t + amt * pays(id, n), 0); have += net; await p.waitForTimeout(800); const line = await p.locator(".rt-win " + ME).locator("em").textContent();
+    check(num(line) === net && await p.locator(".rt-win .rt-strip .rt-p").count() > 1, `spin ${spins}, ${n}: should be ${net}, it says "${line}"`); await shot(p, net > 0 ? "solo-won" : "solo-lost", 200); await fits(p, "solo result"); await p.locator(".rt-next .btn").click();
   }
-  if (spins === 10 || have < 10) { await winner(p, "solo", have > 1000); await p.locator(".result").waitFor({ timeout: 9000 }); await shot(p, "solo-result", 700); check(num(await p.locator(".big-score").first().textContent()) === have, `the end page should say ${have}`); } console.log(`solo: ${spins} spins, ${have} chips`); await ctx.close();
+  if (spins === 10 || have < 10) { await winner(p, "solo", true); await p.locator(".result").waitFor({ timeout: 9000 }); await shot(p, "solo-result", 700); check(await p.locator(".result .scoreboard:not(.hiscores) tr").count() === 4, "there should be four players on the end page"); check(await p.locator(".result .scoreboard:not(.hiscores) tr", { hasText: "Player 1" }).first().textContent().then((t) => t.replace(/\D/g, "").endsWith(String(have))), `the end page should say ${have}`); } console.log(`solo: ${spins} spins, ${have} chips`); await ctx.close();
 }
 
 async function group(n) {

@@ -29,10 +29,10 @@ const HIGH = 488, LOW = 614; // where the seat of a stool is when you are winnin
 const RISE = [0, 9, 18, 27]; // how far the beer has come up by each round
 
 export function floodStage(players) {
-  const n = players.length, solo = n === 1, gap = Math.min(270, 1410 / Math.max(1, n - 1));
+  const n = players.length, gap = Math.min(270, 1410 / Math.max(1, n - 1));
   const canvas = h("canvas", { class: "bf-fizz", width: 1600, height: 560 }), X = canvas.getContext("2d");
   const seats = players.map((p, i) => {
-    const x = (solo ? 930 : 800) + (i - (n - 1) / 2) * gap, name = h("span", { class: "bf-name" }, solo ? "Score" : p.name), sum = h("b", {}, "0"), mug = tankard(name, sum), tag = h("div", { class: "bf-tag" });
+    const x = 800 + (i - (n - 1) / 2) * gap, name = h("span", { class: "bf-name" }, p.name), sum = h("b", {}, "0"), mug = tankard(name, sum), tag = h("div", { class: "bf-tag" });
     const stool = h("div", { class: "bf-stool", "data-pid": String(p.id) }, pic("legs", "bf-legs"), pic("seat", "bf-seat"), h("div", { class: "bf-bob" }, chipEl(p, "bf-chip")));
     mug.el.style.left = `${x}px`; mug.el.append(tag); mug.el.dataset.pid = String(p.id);
     return { p, x, y: HIGH, stool, mug, name, sum, tag, wet: false };
@@ -85,8 +85,7 @@ export function floodStage(players) {
   const by = new Map(seats.map((s) => [s.p.id, s]));
   return {
     el, seats, by, settle, lift, talk, cells,
-    /** On your own: 0 = high and dry, 1 = right at the bottom. */
-    depth: (d) => lift(seats[0], HIGH + (LOW - HIGH) * d), pour: () => canvas.isConnected && [0, 1, 2].forEach((i) => setTimeout(() => splash(1000 + i * 190, .7), i * 160)),
+    pour: () => canvas.isConnected && [0, 1, 2].forEach((i) => setTimeout(() => splash(1000 + i * 190, .7), i * 160)),
     mount() { place(); placed = true; requestAnimationFrame(frame); },
     /** The beer comes up: round 0 to 3. */
     round(r) { level = RISE[Math.min(3, r)]; world.style.setProperty("--rise", `${-level}px`); },

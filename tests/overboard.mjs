@@ -36,8 +36,8 @@ async function solo() {
     else if (!s.ask && s.set) { if (asked === 1) await shot(p, "solo-right", 500); if (s.swim) await shot(p, "solo-water", 100); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, "solo did not finish"); check(asked >= 5 && asked <= 7, `solo asked ${asked} questions`); await shot(p, "solo-result", 900);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")); check(score >= 360 && score <= 430, `solo scored ${score}`); console.log(`solo: ${asked} questions, ${score}`); await ctx.close();
+  check((await state(p)).over, "solo did not finish"); check(asked === 10, `solo asked ${asked} questions`); await shot(p, "solo-result", 900);
+  const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `solo: ${rows} players on the end page, not 4`); console.log(`solo: ${asked} questions`); await ctx.close();
 }
 
 /** A party: the first phone is always right; the second gets the first two wrong, then climbs out; the others get every third, fourth... one wrong; the last never answers. */

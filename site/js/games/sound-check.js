@@ -3,7 +3,7 @@
 // ghost: you still answer, and every time you're right you choose somebody and blow out one of theirs. Blow out somebody's last candle and
 // you're back in the game with one. Three right in a row lights a candle again, and so does the start of a new act (it keeps most games going to act three).
 // Act one is music trivia, act two is name the decade, act three is who's that, with a new clue every 8 seconds.
-// Party: the last one with a candle burning wins; if several make it to the final curtain, points decide it. Solo: get through fifteen questions.
+// Party: the last one with a candle burning wins; if several make it to the final curtain, points decide it. One person on their own plays computer players (lib/rivals.js).
 // Points: 20 a right answer in acts one and two, 60 / 40 / 20 in act three, 100 for every candle still lit at the end.
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/opera.css).
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
@@ -22,6 +22,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { OPERA_FILM } from "../lib/opfilm.js";
 import { swingFilm } from "../lib/opwin.js";
 import { brief } from "../lib/brief.js";
+import { withRivals, think, knows, slip } from "../lib/rivals.js";
 
 const MS = 20_000, SOLO_MS = 25_000, CLUE_MS = 8_000, HAUNT_MS = 12_000, CANDLES = 3, PER_ACT = 5, LAST_ONE = 200;
 const ACTS = [["One", "Music Trivia"], ["Two", "Name the Decade"], ["Three", "Who’s That?"]];
@@ -39,7 +40,7 @@ export default async function play(root, game) {
   await intro(ui.body, game, {
     rules: ["Everyone has a box at the opera and three candles.", "Get a question wrong and the Phantom blows one of yours out.",
       "Lose all three and you’re a ghost. Keep answering: every one you get right lets you blow out somebody else’s candle.",
-      "Blow out somebody’s last candle and you’re back in the game.", "Three right in a row lights one of your candles again. So does the start of a new act.", "The last candle burning wins. On your own, get through all three acts."],
+      "Blow out somebody’s last candle and you’re back in the game.", "Three right in a row lights one of your candles again. So does the start of a new act.", "The last candle burning wins."],
   });
   if (!life.alive) return;
   // The lobby has to go before the film: the lounge music plays for as long as a lobby is on the page.
@@ -55,7 +56,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
 
-  const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0];
+  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0];
   players.forEach((p) => { p.state = "in"; p.candles = CANDLES; p.score = 0; p.run = 0; });
   const seated = () => players.filter((p) => p.state === "in"), ghosts = () => players.filter((p) => p.state === "ghost");
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "op", n: p.candles, ...msg });
@@ -93,7 +94,7 @@ export default async function play(root, game) {
   const kick = (t) => h("div", { class: "op-k" }, t), big = (t) => h("div", { class: "op-big" }, t), line = (t, c = "") => (t ? h("p", { class: c }, t) : null);
   const clearTags = () => players.forEach((p) => house.tag(p));
   let act = 0, no = 0;
-  const hud = () => { ui.hud("Act", act + 1); ui.hud("Question", `${Math.max(1, no)} of ${PER_ACT}`); if (solo) ui.hud("Score", me.score); else ui.hud("Candles lit", seated().reduce((n, p) => n + p.candles, 0)); };
+  const hud = () => { ui.hud("Act", act + 1); ui.hud("Question", `${Math.max(1, no)} of ${PER_ACT}`); ui.hud("Candles lit", seated().reduce((n, p) => n + p.candles, 0)); };
 
   /* ---------- one question: Map(player id -> { value, ok, pts }) ---------- */
   async function ask(q) {
@@ -109,8 +110,9 @@ export default async function play(root, game) {
     const res = new Map(), upTo = (n) => { if (n <= shown) return; while (shown < n) clues[shown++].classList.add("on"); };
     const tick = (l) => { bar.set(l / ms); if (!who) return; const n = Math.min(3, 1 + Math.floor((ms - l) / CLUE_MS)); if (n > shown) { upTo(n); top.textContent = `Who’s that? Worth ${worth()}`; sfx("clue"); } };
     const got = new Map(); // what an act three answer was worth when it came in
+    const cpu = (p) => (knows(p, .35 + act * .15) ? q.a : slip(q.opts, q.a)), sent = (pid) => { const p = players.find((x) => x.id === pid); if (!p) return; got.set(pid, worth()); house.tag(p, "Locked in", "gold"); sfx("lock"); };
     if (local) {
-      const value = await new Promise((done) => {
+      const bots = think(players, ms, cpu, { onAnswer: sent }), value = await new Promise((done) => {
         const t = life.track(countdown(ms, tick, () => end(null)));
         const onKey = (e) => { if (e.key.length !== 1) return; const i = Math.max("1234".indexOf(e.key), "abcd".indexOf(e.key.toLowerCase())); if (btns[i]) { e.preventDefault(); end(q.opts[i]); } };
         const bye = () => end(null);
@@ -120,15 +122,16 @@ export default async function play(root, game) {
         btns[0].focus({ preventScroll: true });
       });
       res.set(me.id, { value, ok: value === q.a, pts: worth() });
+      for (const [pid, a] of bots.done()) res.set(pid, { value: a.value, ok: a.value === q.a, pts: got.get(pid) });
     } else {
       const ans = await collect(players, (p) => ({ kind: "choice", q: who ? "Who is it?" : q.q, options: q.opts, skin: "lk-opera", look: "rapid", sub: who ? "The clues are on the TV" : "", meta: p.state === "in" ? `${COUNT[p.candles]} ${p.candles === 1 ? "candle" : "candles"} left` : "Get it right to haunt somebody" }),
-        { ms, bar: { set: (f) => tick(f * ms) }, onAnswer: (pid) => { const p = players.find((x) => x.id === pid); if (!p) return; got.set(pid, worth()); house.tag(p, "Locked in", "gold"); sfx("lock"); } });
+        { ms, bar: { set: (f) => tick(f * ms) }, cpu, onAnswer: sent });
       players.forEach((p) => { const a = ans.get(p.id); res.set(p.id, { value: a ? a.value : null, ok: !!a && a.value === q.a, pts: got.get(p.id) || 20 }); });
     }
     if (!life.alive) return res;
     upTo(clues.length);
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
-    players.forEach((p) => { const r = res.get(p.id), i = q.opts.indexOf(r.value); if (!solo) house.tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
+    players.forEach((p) => { const r = res.get(p.id), i = q.opts.indexOf(r.value); house.tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
     sfx(players.some((p) => res.get(p.id).ok) ? "right" : "wrong");
     await hold(1500);
     return res;
@@ -137,10 +140,20 @@ export default async function play(root, game) {
   /* ---------- the ghosts who got it right each choose somebody ---------- */
   async function haunting(who) {
     const alive = seated(), sees = alive.map((p) => ({ id: p.id, name: p.name, color: p.color, icon: p.icon, n: p.candles }));
-    show("say", kick("Something’s moving in the dark"), big(who.length === 1 ? `${who[0].name} is choosing` : "The ghosts are choosing"), line(`${called(who)} got it right, so ${who.length === 1 ? "one candle is" : `${lit(who.length)} are`} about to go out.`));
+    const mine = !remote && who.includes(me), cpu = () => alive[Math.random() < .5 ? 0 : Math.floor(Math.random() * alive.length)].id, sent = (pid) => { const p = who.find((x) => x.id === pid); if (p) house.tag(p, "Decided", "gold"); sfx("lock"); };
+    const picks = mine ? sees.map((s) => h("button", { class: "op-ans", type: "button" }, chipEl(s, "op-pick"), h("span", { class: "label" }, s.name))) : [];
+    if (mine) show("ask", kick("You got it right"), h("p", { class: "question" }, "Whose candle do you blow out?"), h("div", { class: "op-answers" }, picks));
+    else show("say", kick("Something’s moving in the dark"), big(who.length === 1 ? `${who[0].name} is choosing` : "The ghosts are choosing"), line(`${called(who)} got it right, so ${who.length === 1 ? "one candle is" : `${lit(who.length)} are`} about to go out.`));
     ph.say(""); clearTags(); who.forEach((p) => house.tag(p, "Choosing")); sfx("choose");
     players.filter((p) => !who.includes(p)).forEach((p) => tell(p, { step: "wait", big: p.state === "in" ? "Hold your breath" : "Watch the TV", text: p.state === "in" ? "The ghosts are choosing whose candle to blow out." : "Another ghost is choosing." }));
-    const got = await collect(who, { kind: "buttons", look: "haunt", skin: "lk-opera", seats: sees, buttons: sees.map((s) => ({ id: s.id, label: s.name })) }, { ms: HAUNT_MS, bar, onAnswer: (pid) => { const p = who.find((x) => x.id === pid); if (p) house.tag(p, "Decided", "gold"); sfx("lock"); } });
+    const bots = remote ? null : think(who, HAUNT_MS, cpu, { onAnswer: sent, from: .1, to: .3 });
+    const choice = mine ? await new Promise((done) => {
+      const t = life.track(countdown(HAUNT_MS * 1.5, (l) => bar.set(l / (HAUNT_MS * 1.5)), () => end(null))), bye = () => end(null);
+      function end(v) { t.stop(); bar.set(0); window.removeEventListener("gamesroom:leave", bye); done(v); }
+      window.addEventListener("gamesroom:leave", bye); picks.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(sees[i].id); })); picks[0].focus({ preventScroll: true });
+    }) : null;
+    if (!remote && !mine) await hold(1800);
+    const got = bots ? new Map([...bots.done(), [me.id, { value: choice }]]) : await collect(who, { kind: "buttons", look: "haunt", skin: "lk-opera", seats: sees, buttons: sees.map((s) => ({ id: s.id, label: s.name })) }, { ms: HAUNT_MS, bar, cpu, onAnswer: sent });
     if (!life.alive) return;
     clearTags();
     for (const g of shuffle(who)) {
@@ -167,9 +180,9 @@ export default async function play(root, game) {
     const deck = decks[act], q = deck[no];
     if (!q) { act++; no = 0; if (!decks[act]) { act--; no = PER_ACT; over = "curtain"; break; } continue; }
     if (!no) { // a new act
-      const [n, t] = ACTS[act], words = solo && !act ? says("solo") : says(`act${act + 1}`);
+      const [n, t] = ACTS[act], words = says(`act${act + 1}`);
       const fresh1 = act ? seated().filter((p) => p.candles < CANDLES) : []; fresh1.forEach((p) => p.candles++); house.paint();
-      hud(); clearTags(); show("title", kick(`Act ${n}`), big(t), line(words, "op-quote"), line(fresh1.length ? (solo ? "One of your candles is lit again." : "New act, so everyone still in gets a candle lit again.") : "", "op-fact")); ph.say(""); sfx("act");
+      hud(); clearTags(); show("title", kick(`Act ${n}`), big(t), line(words, "op-quote"), line(fresh1.length ? ("New act, so everyone still in gets a candle lit again.") : "", "op-fact")); ph.say(""); sfx("act");
       players.forEach((p) => tell(p, { step: "wait", big: `Act ${n}`, text: p.state === "in" ? `${t}. ${p.candles === 1 ? "One candle left." : `You have ${lit(p.candles)}.`}` : `${t}. Get one right and you can haunt somebody.` }));
       await hold(act ? 4800 : 6000, act > 0); if (!life.alive) return;
     }
@@ -177,13 +190,11 @@ export default async function play(root, game) {
     const playing = seated(), dead = ghosts(), res = await ask(q); if (!life.alive) return;
     const ok = (p) => res.get(p.id).ok, good = playing.filter(ok), bad = playing.filter((p) => !ok(p)), relit = [], out = [];
     // if this would put out every candle in the house, they light themselves again
-    const spared = !solo && !good.length && bad.every((p) => p.candles === 1);
+    const spared = !good.length && bad.every((p) => p.candles === 1);
     for (const p of good) { p.score += res.get(p.id).pts; p.run++; if (p.run >= 3 && p.candles < CANDLES) { p.candles++; p.run = 0; relit.push(p); } }
     for (const p of bad) { p.run = 0; if (spared) continue; if (!--p.candles) { p.state = "ghost"; out.push(p); } }
-    const it = `It was ${q.a}${stop(q.a)}`, fact = line(q.fact, "op-fact"), v = res.get(me.id)?.value;
-    if (solo) good.length ? show("say", kick(it), big(relit.length ? "A candle’s back!" : "Right!"), line(relit.length ? `Three in a row, so you have ${lit(me.candles)} again.` : `${res.get(me.id).pts} points, and ${lit(me.candles)} still burning.`), fact)
-      : show("say", kick(it), big(out.length ? "Lights out!" : "Puff!"), line(`${v === null ? "Time ran out." : `You said ${v}${stop(v)}`} ${out.length ? "That was your last candle." : `${COUNT[me.candles]} ${me.candles === 1 ? "candle" : "candles"} left.`}`), fact);
-    else if (spared) show("say", kick(it), big("They lit themselves!"), line("Every candle in the house went out, and then they all came back. Nobody loses one."), fact);
+    const it = `It was ${q.a}${stop(q.a)}`, fact = line(q.fact, "op-fact");
+    if (spared) show("say", kick(it), big("They lit themselves!"), line("Every candle in the house went out, and then they all came back. Nobody loses one."), fact);
     else if (out.length) show("say", kick(it), big(out.length < 3 ? `Lights out, ${called(out)}` : `${COUNT[out.length]} new ghosts`), line(`${out.length > 2 ? `${called(out)} are` : out.length > 1 ? "They’re both" : `${out[0].name} is`} out of candles${bad.length > out.length ? `, and ${bad.length - out.length === 1 ? "one more went" : `${bad.length - out.length} more went`} out elsewhere` : ""}.`), fact);
     else if (bad.length) show("say", kick(it), big(good.length ? `${COUNT[bad.length]} ${bad.length === 1 ? "candle goes" : "candles go"} out` : "Nobody knew it!"), line(bad.length < 5 ? `${called(bad)} ${bad.length === 1 ? "loses" : "each lose"} one.` : "It’s getting dark in here."), fact);
     else show("say", kick(it), big(playing.length === 1 ? `${playing[0].name} is right!` : "Everyone’s right!"), line(relit.length ? `Three in a row lights one again for ${called(relit)}.` : "The Phantom gets nothing."), fact);
@@ -195,10 +206,10 @@ export default async function play(root, game) {
     for (const p of players) { const r = res.get(p.id);
       if (dead.includes(p)) tell(p, { step: "fun", ok: r.ok, a: q.a, none: r.value === null });
       else if (r.ok) tell(p, { step: "safe", pts: r.pts, relit: relit.includes(p) });
-      else tell(p, { step: spared ? "spared" : p.state === "ghost" ? "out" : "lost", n: spared ? p.keep : p.candles, a: q.a, late: r.value === null, solo }); }
+      else tell(p, { step: spared ? "spared" : p.state === "ghost" ? "out" : "lost", n: spared ? p.keep : p.candles, a: q.a, late: r.value === null }); }
     await hold(q.fact ? 6200 : 4600, true); if (!life.alive) return;
     if (spared) players.forEach((p) => (p.candles = p.keep));
-    if (seated().length <= (solo ? 0 : 1)) { over = "last"; break; }
+    if (seated().length <= 1) { over = "last"; break; }
     const sly = dead.filter(ok); if (sly.length) { await haunting(sly); if (!life.alive) return; }
   }
   if (!life.alive) return;
@@ -206,19 +217,19 @@ export default async function play(root, game) {
   /* ---------- the bow ---------- */
   const left = seated(); let best;
   left.forEach((p) => (p.score += p.candles * 100));
-  if (!solo && over === "last") { best = left; const rest = Math.max(0, ...players.filter((p) => !left.includes(p)).map((p) => p.score)); left.forEach((p) => (p.score = Math.max(p.score + LAST_ONE, rest + 20))); } // the last one burning always wins
-  else { const top = Math.max(0, ...left.map((p) => p.score)); best = left.filter((p) => p.score === top); if (!solo) { const rest = Math.max(0, ...players.filter((p) => !left.includes(p)).map((p) => p.score)); if (top <= rest) best.forEach((p) => (p.score = rest + 20)); } }
+  if (over === "last") { best = left; const rest = Math.max(0, ...players.filter((p) => !left.includes(p)).map((p) => p.score)); left.forEach((p) => (p.score = Math.max(p.score + LAST_ONE, rest + 20))); } // the last one burning always wins
+  else { const top = Math.max(0, ...left.map((p) => p.score)); best = left.filter((p) => p.score === top); const rest = Math.max(0, ...players.filter((p) => !left.includes(p)).map((p) => p.score)); if (top <= rest) best.forEach((p) => (p.score = rest + 20)); }
   const won = best.length > 0; clearTags(); hud(); ph.say("");
   const bows = h("div", { class: "op-bows" + (best.length > 3 ? " many" : "") }, won ? best.map((p) => { const c = chipEl(p, "op-bow"); return c; }) : null);
   if (won) { best.forEach((p) => house.leave(p, true)); ph.set("sulk"); sfx("win"); } else { ph.set("wins"); sfx("lose"); }
   stage.classList.add("bowing"); stage.append(h("div", { class: "op-spot" }), bows);
-  show("bow", kick(solo ? (won ? `${COUNT[me.candles]} ${me.candles === 1 ? "candle" : "candles"} still burning` : `Act ${ACTS[act][0]}, question ${no}`) : over === "last" ? "The last candle burning" : "The final curtain"), big(solo ? (won ? "Take a bow!" : "The Phantom wins") : `${called(best)} ${best.length > 1 ? "take" : "takes"} the bow!`));
-  players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", solo, score: p.score, who: called(best) }));
+  show("bow", kick(over === "last" ? "The last candle burning" : "The final curtain"), big(`${called(best)} ${best.length > 1 ? "take" : "takes"} the bow!`));
+  players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", score: p.score, who: called(best) }));
   await hold(5600, true); if (!life.alive) return;
   if (won) { if (party.room) phoneWait("Eyes on the TV! Somebody’s on the chandelier."); await playFilm(swingFilm(best), players); if (!life.alive) return; } // not when the Phantom gets everybody
   ph.stop(); window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
-    lines: solo ? [won ? `You got through all three acts with ${lit(me.candles)} still burning.` : `The Phantom got your last candle in act ${ACTS[act][0].toLowerCase()}.`] : [over === "last" ? `${called(best)} had the last candle burning.` : `${called(best)} made it to the final curtain.`],
+    lines: [over === "last" ? `${called(best)} had the last candle burning.` : `${called(best)} made it to the final curtain.`],
     onAgain: () => play(root, game), end: { winners: best },
   });
 }

@@ -17,14 +17,14 @@ export function opera(m, ctx) {
   if (m.step === "safe") { feel.good(); page(m.relit ? "A candle’s back!" : "Right!", m.relit ? "That’s three in a row." : `${m.pts} points, and your candles are safe.`); }
   else if (m.step === "lost") { feel.bad(); page("Puff!", `${late}${it} ${s(n)}`, n + 1); }
   else if (m.step === "spared") { feel.bad(); page("That was close", `${it} Your candle lit itself again.`); }
-  else if (m.step === "out") { feel.bad(); page("Lights out!", m.solo ? `${late}${it}` : `${late}${it} You’re a ghost now. Get a question right and you can blow out somebody else’s candle.`, 1, "dead"); }
+  else if (m.step === "out") { feel.bad(); page("Lights out!", `${late}${it} You’re a ghost now. Get a question right and you can blow out somebody else’s candle.`, 1, "dead"); }
   else if (m.step === "fun") { m.ok ? feel.good() : feel.tap(); page(m.ok ? "Right!" : m.none ? "Boo" : "Not quite", m.ok ? "Get ready to haunt somebody." : `${it} Try the next one.`, 0, "dead"); }
   else if (m.step === "haunted") { feel.bad(); page(m.out ? "Lights out!" : `${m.by} got you`, m.out ? `${m.by} blew out your last candle and took your place. Get one right and you can haunt them back.` : `They blew out one of your candles. ${s(n)}`, n + 1, m.out ? "dead" : ""); }
   else if (m.step === "haunts") { feel.good(); page("Got them!", `${m.who} has ${m.left === 1 ? "one candle" : `${m.left} candles`} left.`, 0, "dead"); }
   else if (m.step === "missed") page(m.late ? "Too slow" : "Too late", m.late ? "You didn’t choose anybody." : `Another ghost got ${m.who} first.`, 0, "dead");
   else if (m.step === "back") { feel.good(); page("You’re back!", `That was ${m.who}’s last candle. You have one, so look after it.`); }
   else if (m.step === "won") { feel.good(); page("Take a bow!", `${m.score} points.`, n, "bow"); }
-  else if (m.step === "over") page(m.solo ? "The Phantom wins" : "Final curtain", m.solo ? `${m.score} points.` : `${m.who} won. You scored ${m.score}.`, n, n ? "" : "dead");
+  else if (m.step === "over") page("Final curtain", `${m.who} won. You scored ${m.score}.`, n, n ? "" : "dead");
   else page(m.big || "Sound Check", m.text || "Watch the TV.", n, n ? "" : "dead");
 }
 

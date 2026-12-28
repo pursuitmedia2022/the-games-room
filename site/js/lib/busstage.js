@@ -18,12 +18,12 @@ const LEVEL = 4, OVER = 9; // how far the bus tips, in degrees: at rest, and whe
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Which seats n players take, best score first: spread along the bus, the last one at the front. */
-export const seatsFor = (n) => (n === 1 ? [3] : Array.from({ length: n }, (_, i) => Math.round((i * 7) / (n - 1))));
+export const seatsFor = (n) => Array.from({ length: n }, (_, i) => Math.round((i * 7) / (n - 1)));
 
 export function busStage(body, players) {
-  const solo = players.length === 1, off = h("div", { class: "cb-off" });
+  const off = h("div", { class: "cb-off" });
   const riders = players.map((p, i) => {
-    const score = h("b", {}, String(p.score)), name = h("span", {}, solo ? "Points" : p.name), note = h("i", { class: "bs-note" });
+    const score = h("b", {}, String(p.score)), name = h("span", {}, p.name), note = h("i", { class: "bs-note" });
     return { p, i, score, note, seat: 0, el: h("div", { class: "bs-rider", "data-pid": String(p.id) }, chipEl(p, "bs-chip"), h("div", { class: "bs-tag" }, name, score, note)) };
   });
   const seats = h("div", { class: "bs-seats" }, riders.map((r) => r.el));
@@ -50,7 +50,6 @@ export function busStage(body, players) {
   const sit = (r, seat) => { r.seat = seat; r.el.style.left = `${SEATS[seat]}px`; };
   /** Everybody to their seats, best score at the back. Level scores keep the order they are in. Returns true if anybody moved. */
   function reseat() {
-    if (solo) return false;
     const line = riders.slice().sort((a, b) => b.p.score - a.p.score || a.seat - b.seat || a.i - b.i), to = seatsFor(line.length); let moved = false;
     line.forEach((r, i) => { if (r.seat !== to[i]) { moved = true; sit(r, to[i]); } });
     const low = line[line.length - 1]; riders.forEach((r) => r.el.classList.toggle("last", r === low && low.p.score < line[line.length - 2].p.score));
@@ -89,8 +88,7 @@ export function busStage(body, players) {
       let ok = 0; for (const [p, r] of results) { const x = rider(p); if (r.ok) ok++; x.note.textContent = r.text; x.score.textContent = p.score; x.el.classList.remove("in"); x.el.classList.add(r.ok ? "good" : "bad"); }
       sound(ok ? "right" : "wrong"); tip(LEVEL + (OVER - LEVEL) * danger); if (ok < results.size) { crumble(); stage.classList.remove("jolt"); void stage.offsetWidth; stage.classList.add("jolt"); }
       await pause(900); if (!stage.isConnected) return;
-      if (solo) { const r = riders[0], one = [...results.values()][0], to = Math.max(0, Math.min(7, r.seat + (one.ok ? -1 : 1))); if (to !== r.seat) { sit(r, to); sound("slide"); } r.el.classList.toggle("last", r.seat === 7); }
-      else if (alone) { const [p, x] = [...results][0], r = rider(p); if (!x.ok && r.seat < 7) { sit(r, r.seat + 1); sound("slide"); } }
+      if (alone) { const [p, x] = [...results][0], r = rider(p); if (!x.ok && r.seat < 7) { sit(r, r.seat + 1); sound("slide"); } }
       else if (reseat()) sound("slide");
     },
     settle() { tip(LEVEL); },
@@ -104,7 +102,7 @@ export function busStage(body, players) {
     /** The end of the ride. saved: they jump clear and the bus goes on its own; otherwise it takes them with it. */
     async end(p, saved) {
       const r = rider(p); cards.replaceChildren(); riders.forEach((x) => x.el.classList.remove("good", "bad", "in"));
-      if (saved) { hop(r, solo ? 330 : 62 + (riders.length - 1) * 61, 606); sound("right"); await pause(1000); if (!stage.isConnected) return; }
+      if (saved) { hop(r, 62 + (riders.length - 1) * 61, 606); sound("right"); await pause(1000); if (!stage.isConnected) return; }
       else { sit(r, 7); sound("slide"); await pause(700); if (!stage.isConnected) return; }
       crumble(16); tip(13); sound("gasp"); await pause(650); if (!stage.isConnected) return;
       bus.classList.add("gone"); sound("fall");

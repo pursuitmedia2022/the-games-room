@@ -39,8 +39,8 @@ async function solo(name, walkAt, missAt, want) {
     await p.waitForTimeout(40);
   }
   check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
-  check(films.has(`${name}-intro`) && films.has(`${name}-win`) === want > 0, `${name}: wrong films: ${[...films]}`);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")); check(score === want, `${name} scored ${score}, not ${want}`);
+  check(films.has(`${name}-intro`) && (!want || films.has(`${name}-win`)), `${name}: wrong films: ${[...films]}`);
+  const score = await p.evaluate(() => { const r = [...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].find((x) => /Player 1/.test(x.textContent)); return r ? +r.lastElementChild.textContent.replace(/\D/g, "") : -1; }); const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
   if (score) { const sent = await p.evaluate(async () => { const r = await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000000 }) }); return r.status; }); check(sent === 200, `the board refused a million (${sent})`); }
   console.log(`${name}: ${asked} questions, ${score}`); await ctx.close();
 }

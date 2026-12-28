@@ -4,6 +4,7 @@ import { h, countdown, timerBar, getPref, setPref, clock } from "./util.js";
 import { setSound, soundOn, play } from "./fx.js";
 import { badge, iconFor, nameChipEl } from "./players.js";
 import { railOn } from "./rail.js";
+import { think } from "./rivals.js";
 
 // Player colours: eight strong solids for the player chips (theme.css --p1..--p8).
 export const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
@@ -129,9 +130,10 @@ export function phoneTell(pid, msg) { if (party.room) party.room.to(pid, msg); }
  *         { kind: "order", items } | { kind: "number", min, max, step, value, unit } | { kind: "buttons", q, buttons: [{ id, label }] }
  * Resolves with Map(pid -> { value, left }) once everyone has answered or the time runs out.
  * opts.status: an element on the TV where "who has answered" chips are drawn.
+ * opts.cpu(p): what a computer player answers (lib/rivals.js), so somebody on the only phone in the room isn't alone.
  * opts.ms: time limit (0 = none). opts.onAnswer(pid, value, left) fires as answers arrive (e.g. to lock in Picture This scores).
  */
-export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz, until } = {}) {
+export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz, until, cpu, pace } = {}) {
   const remote = players.filter((p) => p.remote);
   if (remote.length) ladder.show(players);
   document.querySelectorAll(".ladder .rung").forEach((r) => { r.classList.remove("in", "good", "bad"); r.querySelector(".mark")?.remove(); });
@@ -139,7 +141,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
   const answers = new Map();
   const chips = new Map();
   if (status) {
-    status.replaceChildren(...remote.map((p) => {
+    status.replaceChildren(...(cpu ? players : remote).map((p) => {
       const c = badge(p);
       c.dataset.pid = p.id;
       c.append(nameChipEl(p)); // shown instead of the plate when the row sits on the table rail
@@ -149,12 +151,15 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
   }
   return new Promise((resolve) => {
     let timer = null, over = false;
+    const lit = (pid) => { chips.get(pid)?.classList.add("in"); document.querySelector(`.ladder .rung[data-pid="${CSS.escape(String(pid))}"]`)?.classList.add("in"); };
+    const bots = cpu ? think(players, pace?.ms || ms || 20_000, cpu, { ...pace, onAnswer: (pid, value, left) => { lit(pid); onAnswer && onAnswer(pid, value, left); } }) : null;
     const finish = () => {
       if (over) return; // a late `until` must not send "Time's up!" into the next question
       over = true;
       if (timer) timer.stop();
       party.room && party.room.removeEventListener("from", onMsg);
       for (const p of remote) if (!answers.has(p.id)) party.room && party.room.to(p.id, { t: "wait", text: "Time's up!" });
+      if (bots) for (const [pid, a] of bots.done()) answers.set(pid, a);
       resolve(answers);
     };
     const onMsg = (e) => {
@@ -166,8 +171,7 @@ export function collect(players, prompt, { ms = 0, status, bar, onAnswer, onBuzz
       if (!p) return;
       const left = timer ? timer.left() : 0;
       answers.set(pid, { value: msg.value, left });
-      chips.get(pid)?.classList.add("in");
-      document.querySelector(`.ladder .rung[data-pid="${CSS.escape(String(pid))}"]`)?.classList.add("in");
+      lit(pid);
       party.room.to(pid, { t: "wait", text: "Locked in! Eyes on the screen." });
       onAnswer && onAnswer(pid, msg.value, left);
       if (answers.size >= remote.length) finish();
