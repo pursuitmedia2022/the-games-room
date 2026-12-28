@@ -13,11 +13,12 @@ const mix = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).
 const SKILLS = [.3, .5, .7, .4, .6];
 
 /** Adds n computer players when only one person is playing. Two people or more are left as they are. */
-export function withRivals(players, n = 3) {
-  if (players.length !== 1) return players;
+export const withRivals = (players, n = 3) => (players.length === 1 ? fillUp(players, n) : players);
+/** Adds n computer players, however many people there are (the team game Bums on Seats needs two even sides). */
+export function fillUp(players, n) {
   const me = players[0]; if (me.name === "You") me.name = "Player 1"; // "You wins!" reads badly next to other names
-  const names = mix(NAMES.filter((x) => x.toLowerCase() !== me.name.toLowerCase())), icons = mix(ICONS.map((x) => x.id).filter((x) => x !== me.icon)), colors = mix(COLORS.filter((x) => x !== me.color)), skills = mix(SKILLS.slice(0, Math.max(3, n)));
-  return [me, ...Array.from({ length: n }, (_, i) => ({ id: "cpu" + i, name: names[i], icon: icons[i], color: colors[i], remote: false, cpu: true, skill: skills[i % skills.length], score: 0 }))];
+  const names = mix(NAMES.filter((x) => !players.some((p) => p.name.toLowerCase() === x.toLowerCase()))), icons = mix(ICONS.map((x) => x.id).filter((x) => !players.some((p) => p.icon === x))), colors = mix(COLORS.filter((x) => !players.some((p) => p.color === x))), skills = mix(SKILLS.slice(0, Math.max(3, n)));
+  return [...players, ...Array.from({ length: n }, (_, i) => ({ id: "cpu" + i, name: names[i], icon: icons[i], color: colors[i], remote: false, cpu: true, skill: skills[i % skills.length], score: 0 }))];
 }
 export const hasRivals = (players) => players.some((p) => p.cpu);
 /** Does this computer player get it right? hard: 0 (easy) to 1 (hard). */
