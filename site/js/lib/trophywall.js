@@ -63,7 +63,7 @@ export function trophyWall({ won, games }, me = "", part = "challenges", start =
         set("c1", gem(6, "Last|game", show(id, late?.[0])), gem(5, "Your|average", show(id, g.n ? g.sum / g.n : null)))];
     },
     global(id, b) {
-      const mine = b?.me, mv = mine?.move, gap = mine ? (mine.rank === 1 ? (b.below === null ? null : mine.score - b.below) : b.next - mine.score) : b?.next ?? null;
+      const mine = b?.me, mv = mine?.move, gap = mine ? (mine.rank === 1 ? (b.below === null ? null : mine.score - b.below) : Math.max(1, b.next - mine.score)) : b?.next ?? null;
       const move = (m) => (m === null ? h("span", { class: "tv-move new" }, "New") : h("span", { class: "tv-move " + (m > 0 ? "up" : m < 0 ? "dn" : ""), "aria-label": m ? `${m > 0 ? "Up" : "Down"} ${Math.abs(m)} this month` : "Same place as last month" }, m ? Math.abs(m) : ""));
       return [h("div", { class: "tv-list all" }, h("h2", {}, "Top ten"), b?.top.length ? h("ol", {}, b.top.map((r) => row_(mine?.rank === r.rank ? "me" : "", h("i", {}, r.rank), h("span", { class: "n" }, r.name), h("b", {}, show(id, r.score)), move(r.move)))) : b && h("p", {}, "Nobody’s on the board yet. Be the first!")),
         set("c2", gem(2, "Your|spot", mine ? nth(mine.rank) : "–"), gem(8, "This|month", !mine ? "–" : mv === null ? "New" : mv ? `${mv > 0 ? "Up" : "Down"} ${Math.abs(mv)}` : "Same"), gem(6, mine?.rank === 1 ? "Ahead|by" : mine ? `To reach|${nth(mine.rank - 1)}` : "Score|to beat", show(id, gap)), gem(3, "Players", b ? b.players : "–"))];
