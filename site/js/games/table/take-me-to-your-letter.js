@@ -10,6 +10,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { joyride } from "../../lib/letterwin.js";
+import { step, died } from "../../lib/trace.js";
 import { brief } from "../../lib/brief.js";
 import { deal } from "../../lib/fresh.js";
 import { ALL_MESSAGES } from "../../data/letterphrases.js";
@@ -28,20 +29,21 @@ const isYou = (s) => s.name === "You", one = (a) => a[Math.floor(Math.random() *
 export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
-  const film = !filmShown; if (film) warm(FILM); else themeSong("barndance", "cropcircle"); // sung on the start screen, unless the film is about to play
+  const fell = died(game.id), at = (s) => step(game.id, s), film = !filmShown && fell !== "film"; // a TV that gave up last time gets a lighter evening
+  if (film) warm(FILM); else themeSong("barndance", "cropcircle"); // sung on the start screen, unless the film is about to play
   const loading = farmReady(), ui = shell(root, game);
   await intro(ui.body, game, { rules: ["Flick the saucer and see what you land on.", "Call a letter. You’re paid for every one in the message.", `Vowels cost ${money(VOWEL)}.`, "Land on ABDUCTED and you go up, with this round’s money.", "The purple wedges are powers. Use them on your friends.", "Work out the message for a big bonus. The most money after four rounds wins."] });
   if (!life.alive) return; await loading; if (!life.alive) return;
   lookFelt("letter");
   const people = gamePlayers(), party = isParty(people), away = (id) => !P.online().some((x) => x.pid === id);
   const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", gone: p.remote ? () => away(p.id) : () => false }));
-  if (film) { filmShown = true; if (party) phoneWait("Eyes on the TV. Everybody say cheese!"); await playFilm(FILM, people); if (!life.alive) return; }
-  musicStart("cropcircle"); warm(joyride({})); await brief(game); if (!life.alive) return;
+  if (film) { filmShown = true; if (party) phoneWait("Eyes on the TV. Everybody say cheese!"); at("film"); await playFilm(FILM, people); if (!life.alive) return; }
+  at("page"); musicStart("cropcircle"); warm(joyride({})); await brief(game); if (!life.alive) return;
   if (seats.length < 2) {
     const cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => id !== seats[0].p.icon)).slice(0, 3);
     cast.forEach((icon, k) => { const [name, skill] = HOUSE[icon]; seats.push({ p: { id: "cpu" + k, name, icon, color: cols[k * 2], cpu: true, score: 0 }, id: "cpu" + k, name, kind: "cpu", skill, gone: () => false }); });
   }
-  const N = seats.length, S = letterStage(ui, seats, { party }), bank = seats.map(() => 0), purse = seats.map(() => 0), cow = seats.map(() => false), ice = seats.map(() => 0), hush = seats.map(() => false), puppet = seats.map(() => -1);
+  const N = seats.length, S = (at("stage"), letterStage(ui, seats, { party, light: !!fell && !["lobby", "film", "page"].includes(fell), at })), bank = seats.map(() => 0), purse = seats.map(() => 0), cow = seats.map(() => false), ice = seats.map(() => 0), hush = seats.map(() => false), puppet = seats.map(() => -1);
   const deck = deal("letter", ALL_MESSAGES, ROUNDS, (m) => m.text); let round = 0, text = "", head = "", wheel = [], shown = new Set(), tried = new Set(), turn = -1, buzz = -1, waiting = null, quiet = 0;
   const alive = () => life.alive && S.alive, nap = async (ms) => { await sleep(ms); while (clock.paused && alive()) await sleep(200); }, who = (i) => seats[i].name, total = (i) => bank[i] + purse[i], show = (i, note) => S.setMoney(i, total(i), note);
 
@@ -172,7 +174,7 @@ export default async function play(root, game) {
     if (won >= 0) { S.quip("solve", { n: who(won) }); pay(won, bonus); shown = new Set([...text].filter(isLetter)); all(); seats.forEach((_, k) => tell(k, { step: "solved", who: who(won), mine: k === won, text, bonus: money(bonus) })); await Promise.all([S.solved(true), (async () => { await nap(500); S.hear("chips"); })()]); }
     if (!alive()) return; purse.forEach((m, k) => { bank[k] += m; purse[k] = 0; }); await nap(won >= 0 ? 700 : 100);
   }
-  const best = Math.max(...bank), winners = seats.filter((_, i) => bank[i] === best); people.forEach((p) => { p.score = bank[seats.findIndex((s) => s.id === p.id)] || 0; });
+  at("end"); const best = Math.max(...bank), winners = seats.filter((_, i) => bank[i] === best); people.forEach((p) => { p.score = bank[seats.findIndex((s) => s.id === p.id)] || 0; });
   if (!alive()) return; S.turn(seats.indexOf(winners[0])); S.lights(3); S.hear("solved"); S.shout(isYou(winners[0]) ? "You win!" : winners.length > 1 ? "It’s a draw!" : `${winners[0].name} wins!`, money(best), 3600); if (party) phoneWait("That’s the end of the message. Eyes on the TV."); await nap(3600); if (!alive()) return;
   window.removeEventListener("gamesroom:leave", over); over(); const human = winners.filter((s) => s.kind !== "cpu");
   if (human.length) { if (party) phoneWait("Eyes on the TV. Somebody left the keys in."); await playFilm(joyride(one(human).p), people); if (!life.alive) return; } // "Learner Driver", his pick of three

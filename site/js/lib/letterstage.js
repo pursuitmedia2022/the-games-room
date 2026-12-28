@@ -15,11 +15,14 @@ const BOX = [["n1", 146, 0, 14, 4], ["n7", 136, 0, 6, 0], ["n3", 132, -22, 14, -
 const ASPECT = { n1: 296 / 300, n2: 329 / 300, n3: 397 / 300, n4: 293 / 300, n5: 386 / 300, n6: 322 / 300, n7: 369 / 300, n8: 273 / 300 };
 const COL = ["#2fa845", "#1788c2", "#7a3fd0", "#ec861a"];
 export const letterSfx = soundSet({ tick: [["tick", 0, .9]], tock: [["tick", 0, 1.7], ["click", 0, .8]], arrive: "ly-arrive", beam: "ly-beam", moo: "ly-moo", spin: [["swipe", 0, 1]], tile: "tile", none: [["wrong", 0, .8]], found: [["ripple", 0, .7]], alarm: [["siren", 0, 1]], cash: "register", zap: [["m-kaboom", 0, .45]], freeze: "glass", swap: [["lc-swap", 0, .9]], crop: "harp", mind: [["lc-wild", 0, .8]], cow: "ly-moo", solved: "applause", win: "jackpot", wrong: "buzzer", chips: [["coins", 0, .8]], buzz: "bell", land: [["boing", 0, .6]], turn: [["dealt", 0, 1]] });
+/** A canvas that takes every order and paints nothing. */
+const NOTHING = new Proxy(() => {}, { get: () => NOTHING, set: () => true, apply: () => NOTHING });
 /** The pictures, so the farm is there when the lobby closes. */
 export const farmReady = () => { for (const n of ["rim", "hub", "pointer", "holo", "flag", "rail", "fence-post", ...BOX.map((b) => b[0])]) new Image().src = `/brand/letter/${n}.webp`; return Promise.race([Promise.all([getPics(), document.fonts?.load("30px Bungee"), document.fonts?.load("30px 'Permanent Marker'")]), sleep(9000)]); };
 
-export function letterStage(ui, seats, { party = false } = {}) {
-  const cv = h("canvas", { class: "ly-cv", "aria-hidden": "true" }), g = cv.getContext("2d"), page = h("div", { class: "ly-page" }), sr = h("p", { class: "ly-sr", "aria-live": "polite" });
+export function letterStage(ui, seats, { party = false, light = false, at: step = () => {} } = {}) {
+  // light: this TV has given up in this game before, so nothing is painted on the big canvas (no saucer flying in, no beams, no scenes) and the lights hold still
+  const cv = h("canvas", { class: "ly-cv", "aria-hidden": "true", hidden: light }), g = light ? NOTHING : cv.getContext("2d"), page = h("div", { class: "ly-page" }), sr = h("p", { class: "ly-sr", "aria-live": "polite" });
   const stage = h("div", { class: "ly", id: "ly" }, h("div", { class: "ly-bg" }), page, cv, sr); ui.body.replaceChildren(stage);
 
   /* ---------- the wheel ---------- */
@@ -47,7 +50,7 @@ export function letterStage(ui, seats, { party = false } = {}) {
   const size = () => {
     if (!alive) return; const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight; stage.style.left = l + "px"; stage.style.width = w + "px";
     k = min(w / W, hh / H); ox = (w - W * k) / 2; oy = (hh - H * k) * .45; drop = (hh - oy - H * k) / k; page.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`; stage.style.setProperty("--drop", `${drop}px`); stage.style.setProperty("--side", `${ox / k + 20}px`);
-    d = min(1.5, devicePixelRatio || 1, (TV ? 1280 : 1920) / w); cv.width = Math.round(w * d); cv.height = Math.round(hh * d); stage.classList.toggle("small", k < .62);
+    d = min(1.5, devicePixelRatio || 1, (TV ? 1280 : 1920) / w); if (light) cv.width = cv.height = 1; else { cv.width = Math.round(w * d); cv.height = Math.round(hh * d); } stage.classList.toggle("small", k < .62);
   };
   size(); window.addEventListener("resize", size);
 
@@ -76,14 +79,14 @@ export function letterStage(ui, seats, { party = false } = {}) {
     if (speed > 11) { bend = .34 + random() * .22; bv = 0; return; }
     for (let i = 0; i < 4; i++) { bv += (-1100 * bend - 13 * bv) * dt / 4; bend += bv * dt / 4; if (bend < push) { bend = push; bv = 0; } }
   }
-  let odd = 0;
+  let odd = 0, half = 0;
   function frame() {
     if (!alive) return; if (!stage.isConnected) return stop(); requestAnimationFrame(frame);
-    const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
+    if (TV && (half ^= 1)) return; const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
     if (live) {
       const was = ang; if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.way ? spinning.way(spinning.t) : spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
       clicker(dt, was);
-      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${-bend}rad)`; if (!TV || (odd ^= 1)) lights();
+      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${-bend}rad)`; if (!TV || !(odd++ % (light ? 60 : 2))) lights();
     }
     if (flights.size || dirty) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k * d, 0, 0, k * d, ox * d, oy * d); dirty = flights.size > 0;
@@ -116,7 +119,7 @@ export function letterStage(ui, seats, { party = false } = {}) {
   let AX = 742, AY = 577; const AW = 128, spot = () => { [AX, AY] = stage.classList.contains("small") ? [704, 606] : [742, 577]; }, stand = (g, x, y, s, r = 0) => put(g, pic("alien"), AW, x, y, s, r);
   /** In it flies (the long way round the first time), the alien beams down into the field, and it tips on its side. */
   async function arrive(first) {
-    spot(); letterSfx("arrive"); const skip = first ? 0 : 1.4, t0 = 4.5, len = 5.8 - skip, OUT = 3.2, DOWN = 4.15; setTimeout(() => letterSfx("arrive"), (t0 - .9 - skip) * 1000); setTimeout(() => alive && letterSfx("beam"), (OUT - .15 - skip) * 1000); let shown = false, landed = false;
+    spot(); letterSfx("arrive"); const skip = light ? 3.6 : first ? 0 : 1.4, t0 = 4.5, len = 5.8 - skip, OUT = 3.2, DOWN = 4.15; setTimeout(() => letterSfx("arrive"), (t0 - .9 - skip) * 1000); setTimeout(() => alive && letterSfx("beam"), (OUT - .15 - skip) * 1000); let shown = false, landed = false;
     await fly(len, (s) => {
       const t = s + skip, mv = io(u(t, t0 + .1, t0 + 1)), tk = u(t, t0, t0 + .95), hang = sin(t * 3.1) * 7 * u(t, 2.7, 3.2) * (1 - mv), x = lerp(along(min(t, 3.5), 1), WX, mv), y = lerp(along(min(t, 3.5), 2) + hang, WY, mv), r = lerp(max(5, along(min(t, 3.5), 3)), WR, mv);
       const a = u(t, OUT - .25, OUT) * (1 - u(t, DOWN + .1, t0)), q = u(t, OUT, DOWN), B = [x, y + r * .05, r * .3, AX, AY + 62, 150]; if (t < t0) beam(g, ...B, t, a);
@@ -160,13 +163,13 @@ export function letterStage(ui, seats, { party = false } = {}) {
   const lift = (i) => S[i].el.classList.add("gone"), dropIn = (i) => { S[i].el.classList.remove("gone"); S[i].el.classList.remove("back"); void S[i].el.offsetWidth; S[i].el.classList.add("back"); letterSfx("land"); };
   /** Up they go, off to a scene in the field, and home again with a bump. With a cow, she goes instead. */
   async function abduct(i, cow, scene = nextScene(cow)) {
-    mode = 2; letterSfx("alarm"); shout(cow ? "Super Cow!" : "Abducted!", cow ? `She’s going instead of ${S[i].name === "You" ? "you" : S[i].name}` : "", 1700, "alien");
+    step("abducted"); mode = 2; letterSfx("alarm"); shout(cow ? "Super Cow!" : "Abducted!", cow ? `She’s going instead of ${S[i].name === "You" ? "you" : S[i].name}` : "", 1700, "alien");
     if (!cow) { letterSfx("beam"); const [x, y] = at(i); setTimeout(() => lift(i), 60); await fly(1.45, (t) => { const q = inn(u(t, .35, 1.35)), a = u(t, 0, .2) * (1 - u(t, 1.3, 1.45)); beam(g, WX, WY, 24, x, y + 40, 78, t, a); chip(g, chips[i], 66, lerp(x, WX, q) + sin(t * 40) * 2, lerp(y, WY, q), lerp(1.05, .15, q), q * 5); }); } else await sleep(1500);
     if (!alive) return; await play1(scene, i); if (!alive) return; mode = 0; if (!cow) dropIn(i); await sleep(500);
   }
   /** One of the scenes, over the whole screen. */
   async function play1(sc, i) {
-    const stops = [], later = (s, f) => stops.push(setTimeout(f, s * 1000)); stage.classList.add("scene"); sr.textContent = sc.say[1];
+    const stops = [], later = (s, f) => stops.push(setTimeout(f, s * 1000)); if (!light) stage.classList.add("scene"); sr.textContent = sc.say[1];
     for (const [s, id] of sc.cues) later(s, () => stops.push(play(id))); if (sc.say[0]) later(sc.voice, () => stops.push(play(sc.say[0]))); if (sc.say[2]) later(sc.voice2, () => stops.push(play(sc.say[2])));
     let jolt = 0; const [z, x, y] = sc.view; await fly(sc.len, (t) => { const j = jolt; field(z + t * .006, x + sin(t * 70) * j, y + cos(t * 63) * j); g.save(); jolt = sc.draw(g, t, chips[i], sc.say) || 0; g.restore(); const e = 1 - u(t, 0, .18) + u(t, sc.len - .18, sc.len); if (e > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = e; g.fillStyle = "#c9ffd2"; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } });
     stage.classList.remove("scene"); dirty = true;
@@ -210,7 +213,7 @@ export function letterStage(ui, seats, { party = false } = {}) {
     /** A new round: the old saucer leaves, a new one arrives with other wedges, and a message comes up. */
     async round(w, t, hd, r, rounds) {
       stage.classList.remove("ready"); tray.classList.remove("on"); holo.classList.remove("on"); acts.replaceChildren(); say(""); await leave(); if (!alive) return; wedges = w; paintWheel(); shown = new Set(); tried = new Set(); typed = null; paintTray(); paintMessage(t, hd); nth.textContent = `Round ${r} of ${rounds}`;
-      stage.classList.add("ready"); foot.classList.add("on"); if (r === 1) await sleep(300); await arrive(r === 1); if (!alive) return; holo.classList.add("on"); letterSfx("turn"); await sleep(650); tray.classList.add("on"); await sleep(350);
+      stage.classList.add("ready"); foot.classList.add("on"); if (r === 1) await sleep(300); step("saucer " + r); await arrive(r === 1); if (!alive) return; step("round " + r); holo.classList.add("on"); letterSfx("turn"); await sleep(650); tray.classList.add("on"); await sleep(350);
     },
     turn(i) { S.forEach((s, j) => s.el.classList.toggle("on", j === i)); if (i >= 0) letterSfx("turn"); },
     cow(i, on) { S[i].el.classList.toggle("cowed", !!on); }, ice(i, on) { S[i].el.classList.toggle("icy", !!on); }, mind(i, on) { S[i].el.classList.toggle("minded", !!on); },
