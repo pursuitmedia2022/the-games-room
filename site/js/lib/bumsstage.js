@@ -73,7 +73,7 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
   /** The wall: list = the categories' names, pay = what the rows are worth. */
   let tiles = [];
   function board(list, pay) {
-    tiles = list.map((_, c) => pay.map((n, r) => h("button", { type: "button", class: "bm-tile", disabled: true, "aria-label": `${list[c]}, ${money(n)}`, dataset: { c, r } }, money(n))));
+    tiles = list.map((_, c) => pay.map((n, r) => h("button", { type: "button", class: "bm-tile", disabled: true, "aria-label": `${list[c]}, ${money(n)}`, "data-c": c, "data-r": r }, money(n))));
     wall.style.setProperty("--n", list.length); wall.replaceChildren(...list.map((name) => h("div", { class: "bm-cat" }, h("span", {}, name))), ...pay.flatMap((_, r) => tiles.map((col) => col[r])));
     wall.querySelectorAll(".bm-cat span").forEach((e) => { let f = 27; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > e.parentElement.clientWidth - 14 || e.offsetHeight > 66)) e.style.fontSize = (f -= 1) + "px"; });
   }
