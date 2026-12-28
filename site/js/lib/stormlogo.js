@@ -18,6 +18,8 @@ function era(n) {
   if (eras[n]) return eras[n];
   const img = document.createElement("img"); // not new Image(): tidy.js would empty it when a game is left, and the menu needs it too
   const s = eras[n] = { ready: false };
+  s.loaded = new Promise((ok) => { s.done = ok; });
+  img.onerror = () => { s.done(false); if (eras[n] === s) delete eras[n]; };
   img.onload = () => {
     const w = img.naturalWidth * 1.25, h = img.naturalHeight * 1.25, x = CX - w / 2, y = CY - h / 2;
     const soft = (colour, blur, k, twice) => { // the word's shape in one colour, small, with a soft edge
@@ -31,6 +33,7 @@ function era(n) {
     for (let i = 0; i < k.width; i++) { let j = 0, m = k.height - 1; while (j < m && !ink(i, j)) j++; if (!ink(i, j)) continue; while (!ink(i, m)) m--; add(i, j); add(i, m); }
     for (let j = 0; j < k.height; j++) { let i = 0, m = k.width - 1; while (i < m && !ink(i, j)) i++; if (!ink(i, j)) continue; while (!ink(m, j)) m--; add(i, j); add(m, j); }
     Object.assign(s, { ready: true, img, w, h, x, y, edge, white: soft("#f2f0ff", 0, .8), glow: soft("#8a72ff", 18, .3, 1), dark: soft("#0c0620", 9, .3, 1) });
+    s.done(true);
   };
   img.src = `/brand/timeline/logo/era${n}.webp`;
   return s;
@@ -90,15 +93,29 @@ function fadeEdges(c) {
 
 /** Paints the moment t (seconds). False while the painted word isn't there yet. */
 export function drawStorm(c, t) {
-  const i = Math.floor(t / (HOLD + CHANGE)), u = t - i * (HOLD + CHANGE) - HOLD, next = era((i + 1) % N), s = u < SWAP || !next.ready ? era(i % N) : next;
-  if (!s.ready) return false;
+  const i = Math.floor(t / (HOLD + CHANGE)), next = era((i + 1) % N), now = era(i % N);
+  if (!now.ready) return false;
+  strike(c, now, next.ready ? next : now, t - i * (HOLD + CHANGE) - HOLD, t, i);
+  return true;
+}
+/** For the end of the intro film (lib/tlfilm.js): these eras, fetched and kept. */
+export async function filmWords(list) { const l = list.map(era); return (await Promise.all(l.map((s) => s.loaded))).every(Boolean) && l; }
+/** The same logo in a film: t seconds in, `words` one after another, with a bolt landing at each of `hits`. */
+export function drawStrikes(c, words, hits, t) {
+  let k = 0; while (k < hits.length - 1 && t >= hits[k + 1] - HIT) k++;
+  const u = t - hits[k] + HIT;
+  if (u < CHANGE) strike(c, words[k], words[k + 1], u, t, k); else strike(c, words[k + 1], words[k + 1], -1, t, k); // afterwards the word just stands there
+}
+/** One word being struck into the next. u = seconds since the bolt started down (below 0: not yet), i = which strike this is. */
+function strike(c, from, to, u, t, i) {
+  const s = u < SWAP ? from : to;
   const put = (img, a, pad = 0) => { if (a <= 0) return; c.globalAlpha = Math.min(1, a); c.drawImage(img, s.x - pad, s.y - pad, s.w + 2 * pad, s.h + 2 * pad); c.globalAlpha = 1; };
   const since = u - HIT, kick = since > 0 ? 1 + .09 * Math.exp(-since * 7) * Math.cos(since * 26) : 1;
   c.clearRect(0, 0, W, H);
   c.save(); c.translate(CX, CY); c.scale(kick, kick); c.translate(-CX, -CY);
   put(s.glow, .3 + .12 * Math.sin(t * 9) + .1 * rnd(Math.floor(t * 14)) + (since > 0 ? 1.4 * Math.exp(-since * 3.2) : 0), PAD);
   put(s.dark, .8, PAD); put(s.img, 1); put(s.white, since < 0 ? 0 : 1 - (u - SWAP - .06) / .34); c.restore();
-  if (u < 0) { jumps(c, s, t, 8, .7, 2.5); return true; }
+  if (u < 0) { jumps(c, s, t, 8, .7, 2.5); return; }
   const x = CX + (rnd(i, 4) - .5) * 620, top = CY - 120, f = Math.floor(u * 22);
   if (since < 0) bolt(c, x + 60, -30, x + 20 * rnd(i, f), -30 + (top + 30) * clamp(u / HIT + .3), i * 50 + f, 2.4, .7, 2);
   else {
@@ -110,7 +127,6 @@ export function drawStorm(c, t) {
     jumps(c, s, t, 16, .9 * (1 - since / (CHANGE - HIT)) + .3, 2.6); embers(c, x, top, since, i * 7);
   }
   fadeEdges(c);
-  return true;
 }
 
 class StormLogo extends HTMLElement {

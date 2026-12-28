@@ -4,17 +4,18 @@
 // Pictures: tools/timeline-past (worlds.py museum, plinth, relic, shipb, shipf; filmpack.py).
 // TO CHANGE ONE: edit the scenes, then film the TVs' copy again (tools/timeline-past/film.mjs).
 import { castOf } from "./film.js";
+import { filmWords, drawStrikes } from "./stormlogo.js";
 
 const W = 1600, H = 900, B = .4918, IN = .49, at = (n) => IN + n * B; // at(n) = when beat n falls
 const FACE = "DM Serif Display", TEXT = "Open Sans", PLUM = "#5a1f8e", GOLD = "#ffd08a";
 const DIR = "/brand/timeline/film/", PICS = {}; let loading = null;
-const NAMES = ["museum", "plinth", "relic", "shipb", "shipf", "swirl", "letters", "pharaoh", "viking", "gudrun", "norman", "wig", "spaceman"];
+const NAMES = ["museum", "plinth", "relic", "shipb", "shipf", "swirl", "pharaoh", "viking", "gudrun", "norman", "wig", "spaceman"];
 const pic = (n, src = `${DIR}${n}.webp`) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 
 export const PAST_FILM = {
   label: "Timeline intro film", song: "donottouch", length: 14, video: DIR + "intro.mp4", busy: 5.4,
   /** Fetch everything the film needs, while people are still in the lobby. */
-  load: () => (loading ||= Promise.all([...NAMES.map((n) => pic(n)),
+  load: () => (loading ||= Promise.all([...NAMES.map((n) => pic(n)), filmWords([0, 2, 5]).then((l) => { PICS.words = l; return !!l; }), // Egypt, medieval, neon
     Promise.all([document.fonts?.load(`400 100px "${FACE}"`), document.fonts?.load(`700 40px "${TEXT}"`)]).then(() => true, () => true)])
     .then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }, () => { loading = null; return false; })),
   make: async (ctx, players) => director(ctx, await castOf(players, ["shock", "flat"]), Math.floor(Math.random() * Math.max(1, Math.min(8, players.length)))),
@@ -186,10 +187,13 @@ export function director(X, stars, hero, won = 0) {
     const t = T - RACE, rush = easeIn((t - 1.45) / .52); tunnel(T * 8, { lx: 800, ly: 330, light: lerp(56, 90, ease(t / 2)) + rush * 900 });
     LANE.forEach(([i, x, y, n]) => { const u = easeOut((t - n * .03) / .4), push = Math.sin(T * 1.7 + n * 2.1) * 40; fly(i, lerp(x, 800, rush), lerp(lerp(1250, y, u) - push, 340, rush), (152 - push * .14) * (1 - rush * .9), T, { turn: (x - 800) * -.00018 + Math.sin(T * 5 + n) * .03, tip: lean(T, .06, n % 2 ? .5 : 0) }); }); flash(t, .2);
   }
+  let stage = null;
   function title(T) { // "Back to today"
     const t = T - TITLE, beat = 1 + .05 * Math.exp(-((t % (2 * B))) * 6), turn = -t * .5 - 2.4 * (1 - easeOut(t / 1.2)); tunnel(T * 2.4, { lx: 800, ly: 400, light: 60, dark: .5 });
     [...stars.keys()].forEach((i) => { const a = i / 8 * 6.283 + t * .42 - .8, u = easeOut((t - .1) / .9); fly(i, 800 + Math.cos(a) * 665 * u, 440 + Math.sin(a) * 300 * u, (88 + Math.sin(a) * 22) * 1.4, T, { tail: .8, turn: Math.cos(a) * .16, tip: lean(T, .1, i * .5) }); });
-    vortex(800, 440, 640 * beat * lerp(.3, 1, spring(t / .45)), turn); const s = 1060 * lerp(1.7, 1, spring((t - .02) / .3)) * (1 + (beat - 1) * .4); X.save(); X.globalAlpha = clamp(t / .08); put(PICS.letters, 800 - s / 2, 440 - s * .28125, s, s * .5625); X.restore(); flash(t, .36, "255,247,230");
+    vortex(800, 440, 640 * beat * lerp(.3, 1, spring(t / .45)), turn); const s = 1230 * lerp(1.7, 1, spring((t - .02) / .3)) * (1 + (beat - 1) * .4);
+    if (!stage) stage = Object.assign(document.createElement("canvas"), { width: 1280, height: 640 }); drawStrikes(stage.getContext("2d"), PICS.words, [2 * B, 4 * B], t); // struck into the next era every other beat
+    X.save(); X.globalAlpha = clamp(t / .08); put(stage, 800 - s / 2, 440 - s / 4, s, s / 2); X.restore(); flash(t, .36, "255,247,230");
   }
   return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; (T < S ? tiptoe : T < RACE ? pour : T < TITLE ? race : title)(T); dim(clamp((T - LEN + .5) / .45), "16,66,48"); };
 }
