@@ -31,7 +31,7 @@
 .tv-fit.sway { animation: tv-sway 5s ease-in-out infinite; } @keyframes tv-sway { 0%, 56%, 100% { transform: none; } 14% { transform: translateY(-3%) rotate(-1.6deg) scale(1.03); } 30% { transform: translateY(1%) rotate(1.4deg); } 42% { transform: translateY(-1.5%) rotate(-.6deg) scale(1.015); } }
 .tv-game:not(.on):hover { opacity: .85 !important; }
 
-/* The vault's own page (lib/vaultroom.js): nothing on the felt but the wall and the way back. The door is a film on top of it, and the wall comes towards you through the doorway. */
+/* The vault's own page (lib/vaultroom.js): nothing on the felt but the wall and the way back. The door is a film on top of it, and the room shows through the doorway. */
 body.vaultpage :is(.felt-deco, .nr-bot, .nbar, .join-plaque) { display: none !important; }
 body.vaultpage { overflow: hidden; }
 .tv-room { position: fixed; inset: 0; z-index: 2; overflow: hidden; display: grid; place-items: center; }

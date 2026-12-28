@@ -1,5 +1,5 @@
 // The vault (Kevin 2026-12-28): "a vault door opening visual when you enter the vault ...", then a room with the four sections on its walls (vaulthall.js), and behind each
-// arch its pages (trophywall.js). The door is a film (made with three.js), and the room comes towards you through the doorway in step with its camera. It only plays on the way in from the table. OK, Enter or a tap skips it.
+// arch its pages (trophywall.js). The door is a film (made with three.js), and its camera flies up to the doorway, which opens up on the room. It only plays on the way in from the table. OK, Enter or a tap skips it.
 import { h } from "./util.js";
 import { play } from "./fx.js";
 import { trophyWall } from "./trophywall.js";
@@ -10,14 +10,21 @@ import { profile } from "./profile.js";
 
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const DOOR = "/brand/vault-door.mp4", STILL = "/brand/vault-door-still.webp", END = 4.75;
-const SOUNDS = [["click", .56], ["click", .72], ["click", .84], ["click", .95], ["click", 1.06], ["click", 1.18], ["click", 1.34], ["reelstop", 1.54], ["lockin", 1.64], ["slide", 2.05, .8], ["cage", 1.8, .5], ["right", 4.5, .7]];
+const SOUNDS = [["click", .56], ["click", .72], ["click", .84], ["click", .95], ["click", 1.06], ["click", 1.18], ["click", 1.34], ["reelstop", 1.54], ["lockin", 1.64], ["slide", 2.05, .8], ["cage", 1.8, .5], ["right", 3.6, .7]];
 
-/** Where the wall is at t seconds: how big, how far off the middle, and how much of it the doorway shows. The camera is the film's: it starts back at D1, so the door fills three quarters of the height (Kevin 2026-12-28). */
+/** Where the doorway is on the film at t seconds: its middle and how big it is, in the film's own pixels. The camera is the film's: it starts back at D1, so the door fills three quarters of the height (Kevin 2026-12-28).
+ * The room itself never moves: it is full size from the start, and the doorway opens up on it ("I can see all 4 edges ... Let's not do that", Kevin 2026-12-29). */
 const cl = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), io5 = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const TAN = Math.tan(17.5 * Math.PI / 180), D0 = 5.76 / TAN, D1 = D0 / .75, SC = .55, PZ = -12, CY = .25;
 export function through(t) {
-  const c = io5(cl(t, 2.5, 4.7)), z = D1 + (PZ + D0 * SC - D1) * c, far = z - PZ, off = 20 / (z + 32) / (far * TAN) * 540;
-  return { s: (D0 * SC) / far, x: -Math.sin(c * Math.PI) * .35 * off, y: CY * Math.sin(c * Math.PI) * .6 * off, r: z > -1.6 ? (4.3 * 540) / ((z + 2.1) * TAN) : 0 };
+  const c = io5(cl(t, 2.5, 4.7)), z = D1 + (PZ + D0 * SC - D1) * c, near = (z + 2.1) * TAN; if (z < -1.6) return { r: Infinity, x: 0, y: 0 };
+  const off = 29.9 / (z + 32), sway = Math.sin(c * Math.PI), px = 540 / near;
+  return { r: 4.36 * px, x: -sway * .35 * off * px, y: (sway * .6 * off - 1) * CY * px };
+}
+/** The doorway as a clip-path, u screen pixels to one of the film's. The open door hides a little of its left side at first. */
+function doorway(t, { r, x, y }, u) {
+  const left = -r * (1 - .17 * (1 - cl(t, 3.1, 3.6))), at = (v) => (v * u).toFixed(1) + "px";
+  return `polygon(${Array.from({ length: 90 }, (_, i) => { const a = i * Math.PI / 45; return `calc(50% + ${at(x + Math.max(left, r * Math.cos(a)))}) calc(50% + ${at(y + r * Math.sin(a))})`; }).join()})`;
 }
 
 export const VAULT_PARTS = Object.fromEntries(PARTS.map(([id]) => [id, partName(id)]));
@@ -98,8 +105,8 @@ export function vaultRoom(app, { alive, part }) {
   video.onerror = end; video.onended = end;
   const draw = () => {
     if (over) return; raf = requestAnimationFrame(draw); const t = video.currentTime; if (t >= END) return end();
-    const { s, x, y, r } = through(t), u = Math.max(innerWidth / 1920, innerHeight / 1080), k = Math.min(innerWidth / 1920, innerHeight / 1080), f = k + (u - k) * (1 - cl(t, 3.6, 4.7)); // the film fills the screen, the wall fits inside it
-    hold.style.opacity = cl(t, 2.95, 3.35); hold.style.transform = `translate(${x * f}px, ${y * f}px) scale(${s * f / k})`; hold.style.clipPath = r && r < 1600 ? `circle(${(r / s) * k}px at 50% 50%)` : "";
+    const way = through(t), { r, x, y } = way, u = Math.max(innerWidth / 1920, innerHeight / 1080); if (r * u > Math.hypot(innerWidth, innerHeight) / 2 + Math.hypot(x, y) * u) return end(); // the doorway is wider than the screen: we're in
+    hold.style.opacity = cl(t, 2.95, 3.35); hold.style.clipPath = doorway(t, way, u);
   };
   video.play().then(() => { if (over) return; clearTimeout(slow); slow = setTimeout(end, 9000); still.remove(); const t = video.currentTime; hush = SOUNDS.map(([id, at, vol = 1]) => play(id, { delay: Math.max(0, at - t), vol })); draw(); }).catch(end);
 }
