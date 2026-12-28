@@ -5,4 +5,5 @@ for(let i=0;i<2;i++)await g('a'+i,{look:-.09,yaw:0},(i+.5)/7,2,1,'',2.3,1.12,-.2
 for(let i=0;i<14;i++)await g('t'+String(i).padStart(2,0),{look:-.09,yaw:0,tip:i/13,spin:i},i/14,1,1,'',2.3,2.3,0,200);
 await g('rim',{tip:1},0,0,0,'rim',2.3,2.3,0,330);await g('hub',{tip:1},0,0,0,'hub',.36,.36,0,330);await g('ptr',{tip:1,pointer:1},0,0,0,'ptr',.4,.4,-.8,330);
 await g('hull',{look:-.09,yaw:.2},.9,3,1,'hull',2.3,1.12,-.24,330);
+for(let i=0;i<8;i++)await g('h'+i,{look:-.09,yaw:.2+i/8*Math.PI/2},i/8/.55*.5,3,1,'hull',2.3,1.12,-.24,250);
 await b.close()})()
