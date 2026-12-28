@@ -32,7 +32,7 @@ function era(n) {
     const a = g.getImageData(0, 0, k.width, k.height).data, ink = (i, j) => a[(j * k.width + i) * 4 + 3] > 120, add = (i, j) => edge.push([x + i * q, y + j * q]);
     for (let i = 0; i < k.width; i++) { let j = 0, m = k.height - 1; while (j < m && !ink(i, j)) j++; if (!ink(i, j)) continue; while (!ink(i, m)) m--; add(i, j); add(i, m); }
     for (let j = 0; j < k.height; j++) { let i = 0, m = k.width - 1; while (i < m && !ink(i, j)) i++; if (!ink(i, j)) continue; while (!ink(m, j)) m--; add(i, j); add(m, j); }
-    Object.assign(s, { ready: true, img, w, h, x, y, edge, white: soft("#f2f0ff", 0, .8), glow: soft("#8a72ff", 18, .3, 1), dark: soft("#0c0620", 9, .3, 1) });
+    Object.assign(s, { ready: true, img, w, h, x, y, edge, white: soft("#f2f0ff", 0, .8), glow: soft("#8a72ff", 18, .3, 1), dark: soft("#0c0620", 11, .35, 5) });
     s.done(true);
   };
   img.src = `/brand/timeline/logo/era${n}.webp`;
@@ -114,7 +114,7 @@ function strike(c, from, to, u, t, i) {
   c.clearRect(0, 0, W, H);
   c.save(); c.translate(CX, CY); c.scale(kick, kick); c.translate(-CX, -CY);
   put(s.glow, .3 + .12 * Math.sin(t * 9) + .1 * rnd(Math.floor(t * 14)) + (since > 0 ? 1.4 * Math.exp(-since * 3.2) : 0), PAD);
-  put(s.dark, .8, PAD); put(s.img, 1); put(s.white, since < 0 ? 0 : 1 - (u - SWAP - .06) / .34); c.restore();
+  put(s.dark, .92, PAD); put(s.img, 1); put(s.white, since < 0 ? 0 : 1 - (u - SWAP - .06) / .34); c.restore();
   if (u < 0) { jumps(c, s, t, 8, .7, 2.5); return; }
   const x = CX + (rnd(i, 4) - .5) * 620, top = CY - 120, f = Math.floor(u * 22);
   if (since < 0) bolt(c, x + 60, -30, x + 20 * rnd(i, f), -30 + (top + 30) * clamp(u / HIT + .3), i * 50 + f, 2.4, .7, 2);
