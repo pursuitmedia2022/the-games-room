@@ -1,3 +1,4 @@
+// SINCE 2026-12-28 the letters are the Phantom's signature (signature.py), so only the mask made here is still used.
 // The live moving logo's pieces, "On the beat" (Kevin's pick 2026-12-26): node pieces.cjs <work folder> <site url>
 // The work folder holds page.html, eye.json, cd.woff2 (the site's cinzel-decorative.woff2) and m/ (the 39 mask turns from turn.py; they are
 // in the project files, concepts/sound-check/logo/moving/src/). Writes PNGs to <work folder>/out, then pieces.py turns them into webp.

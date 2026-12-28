@@ -172,7 +172,7 @@ export function director(X, stars, win = null) {
   }
   function finale(T) { // "It's the Phantom's last act, starts right now!"
     const t = T - TITLE, b = song(T); stage(T, "lair", 0, null, { over: () => {
-      spot(800, 440, 470, clamp(t / .3)); logo(800, 330, 900, TITLE, T, 99); const side = [1, 2, 3, 4, 5, 6].map((i, k) => [i, 800 + (k < 3 ? -1 : 1) * (225 + (k % 3) * 160)]);
+      spot(800, 440, 470, clamp(t / .3)); logo(800, 268, 650, TITLE, T, 99); const side = [1, 2, 3, 4, 5, 6].map((i, k) => [i, 800 + (k < 3 ? -1 : 1) * (225 + (k % 3) * 160)]);
       side.forEach(([i, x], k) => { const u = spring((t - .15 - k * .04) / .3); chip(i, x, lerp(1000, 668, u) + hop(b, 18, k * .5), 142, { turn: sway(b, .1) }); }); chip(0, 1270 + Math.sin(T * 3) * 22, 330 + Math.sin(T * 4) * 14, 130, { ghost: 1, turn: Math.sin(T * 4) * .14 }); phantom(b, 800, lerp(1150, 660, spring(t / .35)) + hop(b, 10), 235, { turn: sway(b, .08) });
     } });
   }
