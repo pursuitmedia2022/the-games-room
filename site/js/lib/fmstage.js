@@ -32,7 +32,7 @@ export function banquet() {
   const leader = h("div", { class: "fm-leader" }, pic("leader")), panes = h("div", { class: "fm-panes" });
   const cast = h("div", { class: "fm-cast" }), votes = h("div", { class: "fm-votes" }), front = h("div", { class: "fm-front" });
   const flames = [[53, 326], [1547, 326]].map(([x, y], i) => h("i", { class: "fm-flame", style: { left: px(x), top: px(y), animationDelay: -i * .5 + "s" } }));
-  const hall = pic("hall", "fm-hall"), table = pic("table", "fm-table"), cam = h("div", { class: "fm-cam" }, hall, leader, panes, cast, table, ...flames, votes, front);
+  const hall = pic("hall", "fm-hall"), table = pic("table", "fm-table"), sides = (n) => ["l", "r"].map((d) => pic(n, `fm-${n} fm-side ${d}`)), cam = h("div", { class: "fm-cam" }, ...sides("hall"), hall, leader, panes, cast, ...sides("table"), table, ...flames, votes, front);
   const dim = h("div", { class: "fm-dim" }), backdrop = h("div", { class: "fm-back", "aria-hidden": "true" }, h("div", { class: "fm-stage" }, cam, dim));
   /* ---------- in front of it: sashes, fringe, the bottom row ---------- */
   const names = h("div", { class: "fm-names" }), big = h("div", { class: "fm-big" }), hand = h("div", { class: "fm-hand" }), taps = h("div", { class: "fm-taps" });
@@ -77,8 +77,8 @@ export function banquet() {
   function say(title, small = "", { quote = false } = {}) {
     words.className = "fm-words" + (quote ? " q" : ""); words.replaceChildren(h("div", { class: "big" }, title), small ? h("div", { class: "small" }, small) : ""); fit(); hop(words, "in");
   }
-  /** the biggest letters that leave room for the button, if there is one */
-  function fit() { const B = words.firstChild, tall = acts.childElementCount ? 42 : 88; if (!B?.style) return; let s = words.classList.contains("q") ? 30 : 46; B.style.fontSize = px(s); while (s > 17 && words.offsetHeight > tall) B.style.fontSize = px(s -= 1); }
+  /** the biggest letters that fit the row */
+  function fit() { const B = words.firstChild, tall = 88; if (!B?.style) return; let s = words.classList.contains("q") ? 30 : 46; B.style.fontSize = px(s); while (s > 17 && words.offsetHeight > tall) B.style.fontSize = px(s -= 1); }
   new MutationObserver(() => { el.classList.toggle("asks", !!acts.childElementCount); fit(); }).observe(acts, { childList: true });
   const shade = (on) => { dim.classList.toggle("on", !!on); };
   const hush = () => { words.replaceChildren(); hand.replaceChildren(); acts.replaceChildren(); shade(false); };
