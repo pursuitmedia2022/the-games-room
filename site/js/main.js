@@ -212,14 +212,30 @@ function fitLobby() {
   for (const img of g.querySelectorAll("img")) if (!img.complete && !img._fit) { img._fit = 1; img.addEventListener("load", () => requestAnimationFrame(fitLobby), { once: true }); }
   if (!g._fit) { g._fit = 1; document.fonts?.ready.then(() => requestAnimationFrame(fitLobby)); setTimeout(fitLobby, 900); }
   g.style.zoom = "";
-  if ((innerWidth < 901 || innerHeight < 561) && !isLandPhone()) return;
+  if (isLandPhone()) return fitPhoneLobby(g);
+  if ((innerWidth < 901 || innerHeight < 561)) return;
   for (let i = 0; i < 3; i++) {
     const z = parseFloat(g.style.zoom) || 1, r = g.getBoundingClientRect();
     // Lobbies keep the bottom clear for the phone chips once a room is open.
-    const foot = isLandPhone() ? 0 : g.classList.contains("lobby3") ? (party.room ? innerHeight * 0.062 + innerWidth * 0.083 + 12 : 24) : 24;
+    const foot = g.classList.contains("lobby3") ? (party.room ? innerHeight * 0.062 + innerWidth * 0.083 + 12 : 24) : 24;
     const room = innerHeight - foot - r.top;
     if (r.height <= room + 1) break;
     g.style.zoom = Math.max(0.5, (z * room) / r.height).toFixed(3);
+  }
+}
+/* On a sideways phone the boxes are as tall as the screen (css/phone-lobby.css) and the buttons never change size. When a box
+   holds too much, the logo gives way a little, then everything above the buttons shrinks. */
+function fitPhoneLobby(g) {
+  for (const box of g.querySelectorAll(".lbox:not(.finding)")) {
+    const over = () => box.scrollHeight > box.clientHeight + 1;
+    const logo = box.querySelector(".intro-logo"), rest = [...box.children].filter((c) => !c.matches(".btn-row, .lbl, .lfacts, .intro-logo"));
+    const zoom = (els, z) => els.forEach((e) => (e.style.zoom = z === 1 ? "" : z.toFixed(2)));
+    zoom([...rest, ...(logo ? [logo] : [])], 1);
+    if (logo) for (let z = 0.95; over() && z >= 0.75; z -= 0.05) zoom([logo], z);
+    for (let z = 0.97; over() && z >= 0.8; z -= 0.03) zoom(rest, z);
+    if (logo) for (let z = 0.7; over() && z >= 0.45; z -= 0.05) zoom([logo], z);
+    if (!g.classList.contains("howto")) for (let z = 0.79; over() && z >= 0.6; z -= 0.03) zoom(rest, z); // a very short screen, such as a browser with its address bar showing
+    box.scrollTop = 0;
   }
 }
 addEventListener("resize", () => requestAnimationFrame(fitLobby));

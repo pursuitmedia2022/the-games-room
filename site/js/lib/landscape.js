@@ -57,6 +57,8 @@ const refit = () => { clearTimeout(fitT); fitT = setTimeout(fitPlay, 160); };
 
 export function landscape() {
   const root = document.documentElement;
+  const tall = () => root.style.setProperty("--ih", innerHeight); // css/phone-play.css sizes the games' buttons with it
+  tall(); addEventListener("resize", tall);
   const paint = () => {
     root.classList.toggle("lphone", landQ.matches);
     const up = LANDSCAPE_ONLY && upQ.matches;

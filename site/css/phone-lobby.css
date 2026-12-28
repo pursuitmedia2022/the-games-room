@@ -1,0 +1,68 @@
+/* Lobbies on a sideways phone (Kevin 2026-12-28: "Need to do something about the rendering and buttons on mobile. The welcome to
+   greedwich buttons seem to be the right size"). The whole lobby used to be zoomed until it fitted, so every game's buttons came
+   out a different size and long lobbies ran off the screen. Now the three boxes are always exactly as tall as the screen, every
+   button keeps Greedwich's size (40px, 43px for Start), and only the words, the logo or the pictures give way (main.js fitPhoneLobby). */
+html.lphone { --lph: 100vh; } @supports (height: 100dvh) { html.lphone { --lph: 100dvh; } }
+html.lphone body.globby main .intro-grid.globby.globby, html.lphone body.globby .fr .intro-grid.globby.globby { box-sizing: border-box; height: calc(var(--lph) - var(--bar)); min-height: 0; grid-template-rows: minmax(0, 1fr); padding: 2px 12px 10px; }
+html.lphone .intro-grid.globby.globby[hidden] { display: none; }
+html.lphone .intro-grid.globby .lbox.lbox { box-sizing: border-box; min-height: 0; min-width: 0; height: 100%; padding: 14px 14px 12px; overflow: hidden auto; scrollbar-width: none; }
+html.lphone .intro-grid.globby .lbox::-webkit-scrollbar { display: none; }
+html.lphone .intro-grid.globby .lsub.lsub { display: flex; flex-direction: column; gap: 10px; }
+html.lphone .intro-grid.globby .lsub > * { flex: none; margin-top: 0; }
+html.lphone .intro-grid.globby .lbl { margin: 0; line-height: 1.25; }
+
+/* Start / Resume, the restart arrow and "?" */
+html.lphone .intro-grid.globby .btn-row.btn-row { flex-wrap: nowrap; gap: 10px; margin-top: auto; padding-top: 4px; }
+html.lphone .intro-grid.globby .btn-row .lobby-start { flex: 0 1 auto; box-sizing: border-box; min-width: 0; height: 43px; padding: 0 26px; justify-content: center; white-space: nowrap; font-size: 13px; letter-spacing: .26em; text-indent: .26em; }
+html.lphone .intro-grid.globby .btn-row :is(.lobby-howto, .lobby-restart) { flex: none; box-sizing: border-box; width: 43px; height: 43px; font-size: 13px; }
+html.lphone .intro-grid.globby .btn-row:has(.lobby-restart) { gap: 7px; }
+html.lphone .intro-grid.globby .btn-row:has(.lobby-restart) .lobby-start { flex: 1 1 0; padding: 0 4px; letter-spacing: .1em; text-indent: .1em; }
+
+/* the choices: one line per question, 40px tall like Greedwich's */
+html.lphone .globby .tg-opts, html.lphone .globby .pn-opts { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+html.lphone .globby .lsub .tg-opt { gap: 6px; margin: 0; }
+html.lphone .globby .cap-opts .tg-opt { gap: 10px; }
+html.lphone .globby .tg-opt-row { gap: 6px; }
+html.lphone .globby .tg-opt .chip { flex: 0 1 auto; box-sizing: border-box; min-width: 44px; height: 40px; padding: 0 13px; font-size: 13px; white-space: nowrap; }
+html.lphone .globby .cap-opts .tg-opt-row { gap: 8px; } html.lphone .globby .cap-opts .tg-opt .chip { padding: 0 18px; }
+html.lphone .globby :is(.tg-opts:has(.drink-note), .pn-opts) .tg-opt-row { flex-wrap: nowrap; }
+html.lphone .globby .tg-opts:has(.drink-note) .tg-opt .chip { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 12.5px; }
+html.lphone .globby .tg-opts .drink-note { flex-basis: auto; font-size: 11px; line-height: 1.35; }
+html.lphone .globby .dd-mode { flex-direction: column; flex-wrap: nowrap; gap: 8px; margin: 8px 0 0; }
+html.lphone .globby .dd-mopt { flex: none; box-sizing: border-box; min-height: 46px; padding: 5px 14px; font-size: 13px; line-height: 1.3; }
+html.lphone .globby .dd-mopt small { margin: 0; font-size: 11px; }
+/* Last Card!: eight faces in two rows, then how many hands on one line */
+html.lphone .globby .lsub > div:has(> .lc-castpick) > .lbl:first-child { letter-spacing: .06em; white-space: nowrap; }
+html.lphone .globby .lc-castpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin: 5px 0 8px; }
+html.lphone .globby .lc-cpick { box-sizing: border-box; width: auto; min-width: 0; padding: 3px 1px; border-radius: 9px; align-content: start; gap: 1px; }
+html.lphone .globby .lc-cpick svg { width: 36px; height: 36px; }
+html.lphone .globby .lc-cpick small { font-size: 8.5px; line-height: 1.05; letter-spacing: 0; white-space: normal; text-align: center; }
+html.lphone .globby .lc-hands { flex-direction: row; gap: 6px; margin-top: 5px; }
+html.lphone .globby .lc-hands .dd-mopt { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 2px; border-radius: 99px; text-align: center; font-size: 12.5px; }
+html.lphone .globby .lc-hands .dd-mopt b { letter-spacing: 0; white-space: nowrap; } html.lphone .globby .lc-hands .dd-mopt small { display: none; }
+
+/* Final Reel: its options as four lines, question on the left and choices on the right */
+html.lphone .fr .fr-lobby .htp { display: none; } /* the rules get a page of their own before the game */
+html.lphone .fr .fr-lobby .lhead .lead { order: 1; }
+html.lphone .fr .fr-lobby .lsub .fr-opts { display: flex; flex-direction: column; flex: 1 0 auto; gap: 5px; margin: 0; }
+html.lphone .fr .fr-lobby .fr-opt { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0; }
+html.lphone .fr .fr-lobby .fr-opt > span { min-width: 0; font-size: 10.5px; line-height: 1.2; }
+html.lphone .fr .fr-lobby .fr-opt .fr-seg { flex: none; padding: 2px; }
+html.lphone .fr .fr-lobby .fr-opt .fr-seg button { box-sizing: border-box; height: 34px; min-width: 34px; padding: 0 6px; font-size: 11.5px; }
+html.lphone .fr .fr-lobby .lside > .note:last-child { display: none; }
+html.lphone .fr .fr-lobby .fr-lwho { gap: 8px 6px; margin: 0; } html.lphone .fr .fr-lobby .fr-lwho .who { font-size: 13px; }
+html.lphone .fr .fr-lobby .fr-opts .btn-row { justify-content: center; }
+
+/* The "?" page: same three boxes. Rules in small type; a long list slides under your finger. */
+html.lphone .howto.globby .lhead .btn-row.btn-row { order: 3; align-self: stretch; }
+html.lphone .howto.globby .rules { gap: 7px; } html.lphone .howto.globby .rules li { gap: 8px; font-size: 12px; line-height: 1.35; } html.lphone .howto.globby .rules li::before { width: 20px; height: 20px; font-size: 10.5px; }
+html.lphone .howto.globby .hctl { grid-template-columns: 22px 1fr; gap: 7px 10px; } html.lphone .howto.globby .hico { width: 22px; height: 22px; } html.lphone .howto.globby .hctl p { font-size: 12px; line-height: 1.35; }
+html.lphone .howto.globby .htips-l { margin-top: 2px; } html.lphone .howto.globby .htips { gap: 5px; } html.lphone .howto.globby .htips li { font-size: 12px; line-height: 1.35; }
+
+html.lphone body.globby .fr .fr-in { padding-left: 0; padding-right: 0; max-width: none; } html.lphone .fr .fr-lobby .pbadge { flex: none; white-space: nowrap; }
+@media (max-width: 700px) {
+  html.lphone .intro-grid.globby .btn-row:has(.lobby-restart) { gap: 5px; } html.lphone .intro-grid.globby .btn-row:has(.lobby-restart) .lobby-start { padding: 0; font-size: 12px; letter-spacing: .03em; text-indent: 0; } html.lphone .intro-grid.globby .btn-row:has(.lobby-restart) :is(.lobby-howto, .lobby-restart) { width: 38px; height: 38px; }
+  html.lphone .fr .fr-lobby .fr-opt .fr-seg button { padding: 0 4px; font-size: 10.5px; min-width: 30px; }
+  html.lphone .globby .lsub > div:has(> .lc-castpick) > .lbl:first-child { font-size: 9.5px; letter-spacing: 0; } html.lphone .globby .lc-hands .dd-mopt { font-size: 11.5px; }
+  html.lphone .globby .tg-opts:has(.drink-note) .tg-opt .chip { padding: 0 3px; font-size: 11.5px; }
+}

@@ -1,0 +1,69 @@
+/* Buttons in the games on a sideways phone (Kevin 2026-12-28). The games are drawn on a TV-sized stage and shrunk to the phone, which left
+   many buttons 16 to 30px tall. Here they get Greedwich's 40px. --p9 is one real pixel measured on a 900-tall stage
+   (js/lib/landscape.js keeps --ih, the screen's height, up to date); --p7 the same for the stages that show about 740. */
+html.lphone { --p9: clamp(1.8px, 900px / var(--ih, 339), 2.8px); --p7: clamp(1.5px, 740px / var(--ih, 339), 2.3px); }
+
+/* Live at Eight, Sound Check, The Last Million: the four answers */
+html.lphone .ls-in:has(.ls-answers) { padding-block: 8px; } html.lphone body.ingame main .ls-scr .question { margin-bottom: 14px; } html.lphone .ls-answers { gap: 10px 14px; } html.lphone .ls-ans { height: calc(var(--p7) * 39); border-radius: 60px; }
+html.lphone .op-in.ask { padding-block: 10px; } html.lphone body.ingame main .op-in .question { margin: 4px 0 14px; } html.lphone .op-answers { gap: 10px 12px; } html.lphone .op-ans { height: calc(var(--p7) * 39); border-radius: 60px; }
+html.lphone .lm-in.ask { padding-block: 12px; } html.lphone body.ingame main .lm-in .question { margin: 6px 0 14px; } html.lphone .lm-answers { gap: 10px 14px; } html.lphone .lm-ans { height: calc(var(--p7) * 40); border-radius: 60px; }
+
+/* Rich Pickings */
+html.lphone .bm .bm-opts { gap: 10px 18px; } html.lphone .bm .bm-btn { min-height: calc(var(--p9) * 38); font-size: 32px; } html.lphone .bm-box { bottom: 12px; }
+
+/* Sum of the Gods */
+html.lphone .sg-pad .sg-op { width: 82px; height: 82px; line-height: 78px; font-size: 46px; } html.lphone .sg-ops { gap: 8px; } html.lphone .sg-acts { gap: 8px; }
+html.lphone .sg-pad :is(.sg-undo, .sg-go) { height: 82px; line-height: 82px; font-size: 28px; }
+
+/* Spectrum */
+html.lphone body.ingame main .sp-stage :is(.sp-extra, .sp-next) .btn { min-height: calc(var(--p7) * 40); font-size: 24px; padding-inline: 34px; }
+html.lphone .sp-extra { top: auto; bottom: 86px; width: 640px; } html.lphone .sp-next { top: auto; bottom: 86px; }
+
+/* Motive */
+html.lphone .mo-btn { min-height: calc(var(--p9) * 38); padding: 0 36px; display: inline-grid; place-items: center; border-radius: 60px; font-size: 32px; } html.lphone .mo-acts.l { top: auto; bottom: 104px; } html.lphone .mo-acts.c { bottom: 108px; }
+
+/* Broadside */
+html.lphone .b2-stage :is(.b2-acts, .b2-specials) .btn.tg-btn.tg-btn { min-height: calc(var(--p7) * 40); font-size: 26px; }
+
+/* Welcome to Greedwich: the opening */
+html.lphone .capo.small .capo-b { --h: 116px; font-size: 38px; }
+
+/* Doghouse Poker: a taller rail with real buttons on it */
+html.lphone .dh-low { height: 118px; } html.lphone .dh-rail { padding: 0 40px; } html.lphone .dh-rail .mq.dh-b { height: 100px; line-height: 100px; padding: 0 30px; font-size: 32px; border-radius: 22px; }
+
+/* Never Have I Ever, Most Likely To, Truth or Sip, Last Orders, Balls Deep */
+html.lphone main .ld .ld-acts { top: 204px; height: 92px; } html.lphone main .ld .ld-acts :is(.btn, .ld-btn) { height: 92px; min-height: 92px; min-width: 210px !important; font-size: 34px !important; line-height: 86px !important; } html.lphone .ld-chip::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+html.lphone .dg-acts .btn { height: 96px; min-width: 190px; line-height: 96px !important; font-size: 44px !important; }
+html.lphone main .vow .vow-acts .btn.btn { min-height: calc(var(--p9) * 38); min-width: 190px !important; font-size: 40px !important; } html.lphone .vow-acts:not(:empty) { margin-top: 14px; }
+html.lphone body.ingame main .bf-page.ask .question { height: 84px; font-size: 34px; } html.lphone .bf-answers { gap: 6px 14px; padding: 0; } html.lphone .bf-answer { height: 88px; border-radius: 46px; } html.lphone .bf-answer .key { width: 60px; height: 60px; } html.lphone .bf-answer .label { font-size: 28px; max-height: 66px; }
+html.lphone .bf-next { transform: translateY(-10px); padding: 28px 44px; border-radius: 60px; font-size: 34px; }
+html.lphone :is(.bp-acts, .bpg-acts) .btn.btn.btn.btn { min-height: 98px; min-width: 190px; font-size: 34px; }
+
+/* Dinner with the Enemy, Phony, Timeline, Don't Count Your Chickens */
+html.lphone .fm-foot .fm-acts .btn.btn.btn.btn { height: 90px; min-width: 190px; font-size: 32px; border-radius: 20px; }
+html.lphone body.ingame[data-felt="lk-masque"] .c3-rail.c3-rail { height: 46px; } html.lphone body[data-felt="lk-masque"][data-felt] .pn-acts.pn-acts .btn.btn.btn.btn { height: 44px; }
+html.lphone .hh-spot::after { content: ""; position: absolute; inset: -30px 0 -10px; }
+
+/* Take Me to Your Letter: three rows of nine bigger letters */
+html.lphone .ly.small .ly-tray { left: 760px; grid-template-columns: repeat(9, 88px); gap: 6px 5px; } html.lphone .ly.small .ly-k { height: 78px; font-size: 48px; } html.lphone .ly.small .ly-acts { top: 658px; } html.lphone .ly.small .ly-line { translate: 0 112px; } html.lphone .ly.small .ly-btn { height: 98px; border-radius: 50px; font-size: 36px; }
+html.lphone body[data-felt="lk-masque"][data-felt] .pn-pick .btn.btn.btn { min-height: calc(var(--p9) * 38); }
+
+/* Welcome to Greedwich: the buttons under the player cards */
+html.lphone .cc-foot .cap-acts .btn.tg-btn.tg-btn { height: 39px; margin-top: 5px; } html.lphone .cc-foot .cap-acts .tg-btn.cap-rollbtn.cap-rollbtn { height: calc(102 * var(--us)); }
+
+/* Uphill Battle: the signpost a third bigger, out in the empty edge on the left. The wood is cut from the scene's own picture. */
+html.lphone .ss-sign { transform: translate(-178px, -45px) scale(1.35); transform-origin: 0 0; } html.lphone .ss-time { transform: translate(-173px, 117px) scale(1.35); transform-origin: 0 0; } html.lphone .ss-turn { transform: translate(-155px, -61px) scale(1.35); transform-origin: 0 0; }
+html.lphone .ss-sign::before { content: ""; position: absolute; left: -13px; top: -43px; width: 552px; height: 538px; background: url(/brand/slope/scene.webp) -57px -75px / 1600px 900px; border-radius: 6px; box-shadow: 0 14px 26px rgba(20,12,4,.45); }
+html.lphone .ss-in { padding-top: 14px; } html.lphone .ss-in.ask { padding-top: 34px; } html.lphone body.ingame main .ss-in .question { font-size: 29px; margin-bottom: 8px; } html.lphone .ss-ans { height: 74px; } html.lphone .ss-go { padding: 18px 60px 20px; }
+html.lphone .tl-lever.tl-lever { height: 88px; line-height: 88px; padding: 0 50px; font-size: 30px; border-radius: 60px; }
+html.lphone body:has(.capo-picker) .topbar .brand { visibility: hidden; } /* it ran into WHO WILL YOU BE? */
+html.lphone .b2-acts.b2-acts { right: 0; }
+
+/* The page before each game: its button */
+html.lphone .brf:not(.tall) .br-go.br-go { font-size: 52px; padding: 24px 66px 27px; border-radius: 34px; }
+@media (max-aspect-ratio: 19/10) { html.lphone .b2-acts.b2-acts { right: 142px; } html.lphone .b2-hello { left: 152px; width: 580px; } }
+@media (max-aspect-ratio: 19/10) { html.lphone .ss-sign { transform: translate(-43px, -45px) scale(1.35); } html.lphone .ss-time { transform: translate(-38px, 117px) scale(1.35); } html.lphone .ss-turn { transform: translate(-20px, -61px) scale(1.35); } } /* no empty edge on a 16:9 phone */
+
+/* Final Reel: whoever is talking stands small along the bottom, below the subject buttons they used to cover */
+html.lphone.fr-play .cc-host.cc-board { left: calc(18px + var(--side)); bottom: 4px; } html.lphone.fr-play .cc-host.cc-board .ijc-box { max-width: 52vw; gap: 9px; }
+html.lphone.fr-play .cc-host.cc-board .ijc-box .ijc-char { width: 48px; height: 55px; margin: 0; } html.lphone.fr-play .cc-host.cc-board .ijc-line { font-size: 13px; line-height: 1.25; } html.lphone.fr-play .cc-host.cc-board .ijc-eye { font-size: 9px; margin: 0 0 2px; }
