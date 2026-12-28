@@ -11,12 +11,12 @@ body.capo-on > header.topbar { position: relative; z-index: 71; }
 .capo-hint { font-size: 24px; font-weight: 600; text-align: center; line-height: 1.35; }
 .capo [hidden] { display: none !important; }
 
-/* the two buttons: mirror gold, and black glass with a gold edge */
-.capo-b { position: relative; box-sizing: border-box; min-width: 250px; height: 66px; padding: 0 46px; border: 0; background: url(/brand/capitalism/opening/gold.webp) 0 0 / 100% 100% no-repeat; color: #1b1204; font: 400 26px "Marcellus", serif; letter-spacing: .15em; -webkit-text-stroke: .07em currentColor; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,243,192,.65); cursor: pointer; outline: none; transition: transform .15s; }
-.capo-b.k { background-image: url(/brand/capitalism/opening/black.webp); color: #ffe9b0; text-shadow: none; }
-.capo-b::after { content: ""; position: absolute; inset: -5px; border-radius: 99px; border: 3px solid #fff0bd; opacity: 0; }
-.capo-b:hover, .capo-b:focus { transform: scale(1.04); }
-.capo-b:focus::after { opacity: .9; }
+/* the two buttons: mirror gold, and black glass with a gold edge. The same pill, drawn here so the ends stay round at any width (Kevin 2026-12-28: "the shapes are off"); the pictures are only the shine */
+.capo-b { position: relative; box-sizing: border-box; min-width: 250px; --h: 66px; height: var(--h); padding: 0 46px; border: 0; border-radius: 99px; background: url(/brand/capitalism/opening/shine-gold.webp) 0 0 / 100% 100% no-repeat; color: #1b1204; font: 400 26px "Marcellus", serif; letter-spacing: .15em; -webkit-text-stroke: .07em currentColor; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,243,192,.65); cursor: pointer; outline: none; transition: transform .15s; }
+.capo-b.k { border: 3px solid transparent; background: url(/brand/capitalism/opening/shine-black.webp) 0 0 / 100% 100% no-repeat padding-box, linear-gradient(#fbe3a0, #d9a441 55%, #f2cf7c) border-box; color: #ffe9b0; text-shadow: none; }
+/* no ring and no growing, so two buttons side by side always match (Kevin 2026-12-28: "Something wrong with these buttons"); a remote sees a soft glow on the one it's on */
+.capo-b:focus-visible { box-shadow: 0 0 30px rgba(255,214,120,.6); }
+.capo-b:hover { filter: brightness(1.08); }
 .capo-b.hit { transform: scale(.95); opacity: .8; }
 .capo-j { display: grid; place-items: center; background-size: 100% 100%; color: #fff6e2; font: 400 31px "Marcellus", serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: .05em currentColor; text-shadow: 0 2px 5px rgba(0,0,0,.6); }
 .capo-gl { border: 2px solid transparent; border-radius: 20px; background: linear-gradient(150deg, #17171c, #08080b) padding-box, linear-gradient(120deg, #8a6a30, #4a3510 50%, #8a6a30) border-box; box-shadow: 0 24px 50px rgba(0,0,0,.8); }
@@ -103,7 +103,7 @@ body.capo-on > header.topbar { position: relative; z-index: 71; }
 
 /* a phone held sideways, or a very short window: the small print is bigger */
 .capo.small .capo-hint, .capo.small .capo-hero p, .capo.small .capo-col p { font-size: 30px; } .capo.small .ty-card b { font-size: 28px; } .capo.small .ty-card b span { display: none; } .capo.small .ty-card b span + span { display: inline; }
-.capo.small .capo-b { height: 84px; font-size: 32px; } .capo.small .capo-say { font-size: 36px; top: 724px; } .capo.small .sl-city .capo-b.k { left: 1010px; } .capo.small .capo-bank { left: 1290px; } .capo.small .capo-col p { white-space: normal; width: 500px; line-height: 1.3; } .capo.small .capo-cols { top: 240px; } .capo.small .capo-paper li { font-size: 27px; letter-spacing: -.01em; } .capo.small .capo-card small { font-size: 16px; letter-spacing: .08em; }
+.capo.small .capo-b { --h: 84px; font-size: 32px; } .capo.small .capo-say { font-size: 36px; top: 724px; } .capo.small .sl-city .capo-b.k { left: 1010px; } .capo.small .capo-bank { left: 1290px; } .capo.small .capo-col p { white-space: normal; width: 500px; line-height: 1.3; } .capo.small .capo-cols { top: 240px; } .capo.small .capo-paper li { font-size: 27px; letter-spacing: -.01em; } .capo.small .capo-card small { font-size: 16px; letter-spacing: .08em; }
 
 @keyframes capoFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes capoGone { from { opacity: 1; } to { opacity: 0; } }
@@ -125,7 +125,7 @@ body.capo-on > header.topbar { position: relative; z-index: 71; }
 .tall .capo-choose { left: 0; right: 0; width: auto; top: calc(50% - 700px); } .tall .capo-choose .capo-hint { font-size: 30px; }
 .tall h1 { font-size: 62px; }
 .tall .capo-grid { grid-template-columns: repeat(4, 194px); gap: 22px 20px; margin: 590px 0 40px !important; } .tall .ty-card { width: 194px; height: 236px; } .tall .ty-card > img { left: 34px; top: 20px; width: 122px; } .tall .ty-card b { font-size: 25px; bottom: 18px; } .tall .ty-card b span { display: none; } .tall .ty-card b span + span { display: inline; }
-.tall .capo-b { height: 96px; font-size: 34px; min-width: 380px; }
+.tall .capo-b { --h: 96px; font-size: 34px; min-width: 380px; }
 .tall .capo-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; } .tall .capo-slide > * { position: relative; left: auto; right: auto; top: auto; }
 .tall .capo-bg img { object-position: 52% 50%; } .tall .capo-fade { background: linear-gradient(rgba(3,5,10,.8), transparent 14%), linear-gradient(0deg, #030408 0, rgba(3,4,8,.9) 30%, rgba(3,4,8,.4) 48%, transparent 60%); }
 .tall .sl-city { justify-content: flex-end; padding-bottom: 60px; box-sizing: border-box; } .tall .sl-city .capo-sign { position: absolute; left: 130px; top: 30px; width: 640px; } .tall .capo-bob { width: 260px; } .tall .capo-say { width: 780px; text-align: center; font-size: 38px; margin: 26px 0 10px !important; } .tall .capo-bank { order: 1; font-size: 70px; margin-bottom: 20px; } .tall .sl-city .capo-b { order: 2; left: auto; top: auto; } .tall .sl-city .capo-b.k { left: auto; top: auto; margin-top: 18px; }
