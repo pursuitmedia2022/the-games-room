@@ -1,0 +1,19 @@
+/* The trophy vault (Kevin 2026-12-28): one long wall of slots, a section of the games at a time (lib/trophywall.js). Drawn on a 1920 x 1080 page. */
+.tv-wall { --u: min(100vw / 1920, 100vh / 1080); position: relative; width: calc(var(--u) * 1920); height: calc(var(--u) * 1080); margin: 0 auto; color: #fff; }
+.tv-strip { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.5, 0, .15, 1); will-change: transform; }
+.tv-sec { position: absolute; top: 0; }
+.tv-logo { position: absolute; left: 50%; top: calc(var(--u) * 200); height: calc(var(--u) * 256); width: auto; max-width: none; transform: translate(-50%, -50%); transition: opacity .5s; }
+.tv-word { display: flex; align-items: center; white-space: nowrap; font: 800 calc(var(--u) * 104)/1 "Open Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(#fff1c0, #e2b04c 52%, #a8752a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tv-grid { position: absolute; top: calc(var(--u) * 356); left: 0; right: 0; display: grid; grid-template-columns: repeat(var(--cols), calc(var(--u) * 196)); gap: calc(var(--u) * 38) calc(var(--u) * 24); }
+.tv-slot { position: relative; box-sizing: border-box; height: calc(var(--u) * 236); padding: 0 0 calc(var(--u) * 14); display: flex; align-items: flex-end; justify-content: center; border: calc(var(--u) * 3) solid #6f5d34; border-radius: calc(var(--u) * 110) calc(var(--u) * 110) calc(var(--u) * 10) calc(var(--u) * 10); background: radial-gradient(75% 60% at 50% 34%, #1d1d1f, #0b0b0c); box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 20) #0007; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.tv-slot img { max-width: 80%; max-height: calc(var(--u) * 184); filter: brightness(0) invert(1); opacity: .09; }
+.tv-slot.won { border-color: #c9a050; }
+.tv-slot.won img { filter: none; opacity: 1; }
+.tv-slot.sel { border-color: #ffe08a; transform: scale(1.09); z-index: 2; box-shadow: 0 0 calc(var(--u) * 40) #ffd97766, 0 calc(var(--u) * 14) calc(var(--u) * 26) #000a; outline: none; }
+.tv-sec:not(.here) { opacity: .5; }
+.tv-sec { transition: opacity .6s; }
+.tv-shelf { position: absolute; left: calc(var(--u) * -1920); top: calc(var(--u) * 592); height: calc(var(--u) * 5); background: linear-gradient(#f0cf82, #8a6428); opacity: .75; }
+.tv-shelf.two { top: calc(var(--u) * 866); }
+.tv-name { position: absolute; left: 0; right: 0; top: calc(var(--u) * 902); text-align: center; }
+.tv-name b { display: block; font-size: calc(var(--u) * 42); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #e2c081; line-height: 1.2; }
+.tv-name p { margin: 0; font-size: calc(var(--u) * 28); }
