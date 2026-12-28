@@ -50,7 +50,7 @@ async function group() {
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Barry is selling/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
+  await tv.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(phones[0], "phone-film", 600); check(/Eyes on the TV/.test(await phones[0].locator("body").innerText()), "the phones should say to watch the TV"); await film(tv, `tv${N}-film`);
   let asked = 0, last = "", most = 0, back = false, won = false; const T = `tv${N}-`, saw = new Set(), end = Date.now() + 240_000;
   while (Date.now() < end) {
     if (await tv.locator('.film[aria-label^="The winner"]').count()) { if (!won) { won = true; await film(tv, `tv${N}-winfilm`); } continue; } const t = await state(tv); if (t.over) break; fits(t, "TV"); most = Math.max(most, t.swim); back ||= /back in the air/.test(t.big);
@@ -66,7 +66,7 @@ async function group() {
       if (s.page) { const k = s.page.startsWith("Up ") && /\d/.test(s.page) ? "up" : s.page.replace(/\W/g, "").toLowerCase(); saw.add(k); if (k !== "getready") await shot(ph, `phone-${k}`, 700); }
       if (s.open && s.set.length) {
         if (asked === 2 && i === 1) await shot(ph, "phone-question"); if (s.wet) await shot(ph, "phone-question-wet");
-        if (i === N - 1) return;
+        if (i === N - 1 && N > 1) return;
         const odd = ODD.get([...s.set].sort().join("|")), pick = i === 0 || (i === 1 ? asked > 2 : asked % (i + 1) !== 0) ? odd : s.set.find((x) => x !== odd), c = ph.locator(".obp-crate", { has: ph.locator(`.obp-word:text-is(${JSON.stringify(pick)})`) });
         if (i % 2) { await c.click({ timeout: 900 }).catch(() => {}); await c.click({ timeout: 900 }).catch(() => {}); } // tap, tap again
         else { const b = await c.boundingBox({ timeout: 900 }).catch(() => null); if (b) { await ph.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await ph.mouse.down(); await ph.mouse.move(b.x + b.width / 2 + 130, b.y + 10, { steps: 4 }); await ph.mouse.up(); } } // throw it
@@ -76,8 +76,8 @@ async function group() {
   }
   check((await state(tv)).over, "party did not finish"); check(won, "no winner's film for the party"); check(asked === 10, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
   const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(!done.includes(-1), "a phone has no final score");
-  check(done[N - 1] === 0, `the player who never answered scored ${done[N - 1]}`); check(done[0] === Math.max(...done) && done[0] > 500, `the player who was always right did not win: ${done}`); check(most > 0, "nobody was in the water");
-  for (const k of ["up", "tooslow", "splash", "youreout", ...(N > 2 ? ["wrongcrate"] : [])]) check(saw.has(k), `no phone showed "${k}"`); console.log(`party of ${N} (${code}): ${asked} questions, scores ${done.join(", ")}; pages ${[...saw]}; back in the air ${back}`);
+  if (N > 1) check(done[N - 1] === 0, `the player who never answered scored ${done[N - 1]}`); check(done[0] === Math.max(...done) && done[0] > 500, `the player who was always right did not win: ${done}`); if (N > 1) check(most > 0, "nobody was in the water");
+  for (const k of ["up", ...(N > 1 ? ["tooslow", "splash", "youreout"] : []), ...(N > 2 ? ["wrongcrate"] : [])]) check(saw.has(k), `no phone showed "${k}"`); console.log(`party of ${N} (${code}): ${asked} questions, scores ${done.join(", ")}; pages ${[...saw]}; back in the air ${back}`);
 }
 /** The song plays once on the start screen, the background tune loops under the game, neither overlaps the other, and leaving stops both. */
 async function music() {

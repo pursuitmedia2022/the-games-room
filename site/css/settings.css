@@ -11,10 +11,10 @@ body.set-open .set-close { display: inline-flex; }
 body.set-open .top-actions .hdr-close { display: none; }
 
 .set-sheet { position: fixed; inset: 0; z-index: 500; overflow-y: auto; font-family: "Open Sans", sans-serif; color: #f3ead6; animation: mfade .2s both; background: transparent; }
-/* Kevin 2026-12-07: the table's printed curve lines and the chips stay on show around the page; only the cards and the join plaque go. */
-body.set-open #app, body.set-open .jplaque, body.set-open .felt-deco .tname { visibility: hidden; }
+/* The chips stay on show around the page; the cards, the join plaque and (Kevin 2026-12-28) the table's printed curve lines go. */
+body.set-open #app, body.set-open .jplaque, body.set-open .felt-deco .tname, body.set-open .felt-deco .tprint { visibility: hidden; }
 /* Kevin 2026-12-25: many games now have their own scenery (Broadside's map, Spectrum's paint bench...), which showed straight
-   through. So the page brings its own solid green table: the felt sheet with its printed lines and chips comes up over
+   through. So the page brings its own solid green table: the felt sheet with its chips comes up over
    whatever game is open, just under the settings boxes. */
 body.set-open .felt-deco { display: block; z-index: 500 !important; }
 body.set-open .felt-deco::before { --felt-dim: .35; content: ""; position: fixed; inset: 0; z-index: -1;
