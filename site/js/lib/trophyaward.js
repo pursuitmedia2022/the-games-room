@@ -6,7 +6,7 @@ import { TROPHIES } from "../data/trophies.js";
 import { GAMES } from "../games/index.js";
 
 const HOLD = 3600, SHOW = 3, nap = (ms) => new Promise((r) => setTimeout(r, ms));
-const art = (t) => h("img", { src: `/brand/trophies/${t.id}.webp?v=2`, alt: "", draggable: "false" });
+const art = (t) => h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" });
 const GEMS = ["#3c9dff", "#ffd977", "#d63bd0", "#35c56a", "#ff5a4a", "#fff3c4"];
 
 /** ids = the new trophies. A better brain cup says it all, so the lesser ones go on the wall without a plaque. */
