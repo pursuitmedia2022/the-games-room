@@ -71,6 +71,11 @@ const pyramidLogo = () => { const img = (n) => `<img class="gz-${n}" src="/brand
 const SAUCER = "/brand/hubs/games/take-me-to-your-letter.webp", SAUCER_BOX = "aspect-ratio:1000/525";
 const saucerLogo = () => `<span class="lgx-fit"><span class="lgx ufo" data-logo="take-me-to-your-letter" style="${SAUCER_BOX};--r:1.9048"><img class="lgx-base" src="${SAUCER}" alt=""><i class="ufo-beam"><b></b></i>${[[50.2, 22.4], [52.4, 24.2], [55.1, 25.1], [58.5, 25.4], [62, 25], [64.9, 24], [67.2, 22.2]].map(([x, y], i) => `<i class="ufo-lamp" style="left:${x}%;top:${y}%;--n:${i}"></i>`).join("")}</span></span>`;
 
+// Don't Count Your Chickens: three chicks behind the word. Pieces and places (%): tools/chickens/logo.py.
+const CHICKS = "/brand/hubs/games/chickens.webp", CHICKS_BOX = "aspect-ratio:1000/426", CHICK_AT = [[18.591, 25.939, 13.143, 32.277], [41.729, 22.3, 13.743, 33.568], [69.915, 28.873, 13.143, 30.869]];
+const chickLogo = () => { const pic = (n) => `<img src="${DIR}chickens-${n}.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
+  return `<span class="lgx-fit"><span class="lgx chk" data-logo="chickens" style="${CHICKS_BOX};--r:2.3474;--d:${(-Math.random() * 6).toFixed(2)}s"><span class="chk-board">${pic("board")}</span>${CHICK_AT.map(([x, y, w, hh], n) => `<span style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${n}"><span class="chk-duck"><span class="chk-nod">${pic("chick" + n)}</span></span></span>`).join("")}<span style="inset:0">${pic("word")}</span></span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -87,6 +92,7 @@ export function fxLogo(src) {
   if (src === SUMMIT) return summitLogo();
   if (src === GIZA) return pyramidLogo();
   if (src === SAUCER) return saucerLogo();
+  if (src === CHICKS) return chickLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -137,6 +143,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
   if (src === SAUCER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SAUCER_BOX}">${saucerLogo()}</span>`;
+  if (src === CHICKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CHICKS_BOX}">${chickLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;

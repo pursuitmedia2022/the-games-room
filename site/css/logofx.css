@@ -208,3 +208,15 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .ufo-beam b { position: absolute; left: 0; width: 100%; height: 45%; top: 0; background: radial-gradient(closest-side, rgba(170,255,150,.7), transparent); animation: ufo-ride 5s ease-in infinite; } @keyframes ufo-ride { 0%, 25% { transform: translateY(230%); opacity: 0; } 40% { opacity: 1; } 75%, 100% { transform: translateY(-90%); opacity: 0; } }
 .ufo-lamp { position: absolute; width: 2.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(150,255,120,.9) 40%, transparent); opacity: 0; animation: ufo-lamp 1.4s calc(var(--n) * .2s) linear infinite; pointer-events: none; } @keyframes ufo-lamp { 0%, 36%, 100% { opacity: 0; } 12% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ufo :is(b, i) { animation: none; } }
+
+/* Don't Count Your Chickens (tools/chickens/logo.py): the chicks behind the word nod along, and every so often one drops out of sight and pops back up.
+   .bump = all three crouch and jump together, and knock the board off their heads */
+.chk > span { position: absolute; display: block; } .chk .chk-nod, .chk .chk-duck { position: absolute; inset: 0; display: block; }
+.chk .chk-nod { animation: chk-nod 1.3s calc(var(--n) * -.43s) ease-in-out infinite alternate; } @keyframes chk-nod { from { transform: translateY(1.5%) rotate(-2deg); } to { transform: translateY(-4%) rotate(2deg); } }
+.chk .chk-duck { animation: chk-duck 9s calc(var(--d) + var(--n) * 2.6s) infinite backwards; transform-origin: 50% 60%; }
+@keyframes chk-duck { 0%, 100% { transform: none; } 2% { transform: translateY(-5%) scale(.98, 1.03); } 5%, 11% { transform: translateY(62%) scale(1.03, .96); animation-timing-function: cubic-bezier(.2,.8,.4,1); } 13.5% { transform: translateY(-9%) scale(.96, 1.05); } 16% { transform: translateY(3%) scale(1.02, .98); } 18% { transform: none; } }
+.chk .chk-board { inset: 0; }
+.chk.bump .chk-duck { animation: chk-jump 6s calc(var(--d) + var(--n) * .05s) infinite backwards; }
+@keyframes chk-jump { 0%, 100% { transform: none; } 6%, 11% { transform: translateY(34%) scale(1.05, .93); animation-timing-function: cubic-bezier(.2,.8,.4,1); } 13.5% { transform: translateY(-13%) scale(.95, 1.06); } 17% { transform: translateY(5%) scale(1.03, .97); } 20% { transform: none; } }
+.chk.bump .chk-board { transform-origin: 50% 300%; animation: chk-board 6s var(--d) infinite; }
+@keyframes chk-board { 0%, 12%, 100% { transform: none; } 12.6% { animation-timing-function: cubic-bezier(.1,.7,.5,1); } 16.5% { transform: translateY(-9%) rotate(-1.6deg); animation-timing-function: cubic-bezier(.5,0,.9,.4); } 20% { transform: translateY(1.5%) rotate(.8deg); animation-timing-function: ease-out; } 22.5% { transform: translateY(-2%) rotate(-.4deg); animation-timing-function: ease-in; } 25% { transform: none; } }
