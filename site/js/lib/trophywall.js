@@ -34,7 +34,7 @@ export function trophyWall({ won, games }, me = "") {
   };
   const make = (p) => {
     const mine = TROPHIES.filter((t) => (p.id === "top" ? t.sec === "top" : t.game === p.id)), cols = p.id === "top" ? 5 : 3;
-    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("img", { src: `/brand/trophies/${t.id}.webp`, alt: "", draggable: "false" })));
+    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("img", { src: `/brand/trophies/${t.id}.webp?v=2`, alt: "", draggable: "false" })));
     return { ...p, cols, slots, el: h("section", { class: "tv-page", "data-page": p.id, "aria-label": p.name }, p.id === "top" ? null : record(p.id, mine), h("div", { class: "tv-grid", style: { "--cols": cols } }, slots), p.id === "top" ? null : scores(p.id)) };
   };
 
