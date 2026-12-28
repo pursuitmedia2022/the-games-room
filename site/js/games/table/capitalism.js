@@ -1179,14 +1179,11 @@ export default async function play(root, game) {
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
   bankerPreload(); preload([islePic(), isleSign, ...homePics(S.ty), ...SPACES.flatMap((s) => [scenePic(place(s.i).pic), namePic(place(s.i).pic)]), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
-  // a new game opens with the banker's intro (Kevin): money rain, Welcome to Greedwich, his cards, the contract
+  // a new game opens with the banker's intro (Kevin): his two cards, then the contract
   if (!saved) {
     await wait(800); if (!life.alive) return;
     idleAll("The Bank is explaining the game on the TV.");
-    const sc = center.querySelector(".cap-script"), pop = center.querySelector(".cap-pop");
-    const r1 = sc && sc.getBoundingClientRect(), r2 = pop && pop.getBoundingClientRect();
-    const target = r1 && r1.width ? { cx: r1.left + r1.width / 2, cy: r1.top + r1.height / 2, w: r1.width, tw: r2 ? r2.width : r1.width * .7, tcy: r2 ? r2.top + r2.height / 2 : null } : null;
-    const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), target, onBanker: () => bankerJingle() });
+    const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), onBanker: () => bankerJingle() });
     const stopIntro = () => intro.stop();
     window.addEventListener("gamesroom:leave", stopIntro, { once: true });
     await intro.done;
