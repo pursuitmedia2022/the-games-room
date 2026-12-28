@@ -5,6 +5,7 @@ import { h, sleep } from "./util.js";
 import { chipEl } from "./players.js";
 import { diceRow, preloadDice, restSrc } from "./rolldice.js";
 import { soundSet } from "./fx.js";
+import { steady } from "./cool.js";
 import { lostCity, jungleReady, pic } from "./lostcity.js";
 import { STONES, LADDERS, SNAKES, RED, DOORS, ARCHES } from "../data/lostcity.js";
 
@@ -69,7 +70,7 @@ export function jungleStage(ui, seats, on) {
   const bag = (i, has) => { plates[i].bag.replaceChildren(...(has ? [h("img", { src: `${DIR}mask.webp`, alt: "Has the enchanted mask" })] : [])); plates[i].bag.classList.toggle("on", !!has); men[i].el.classList.toggle("safe", !!has); };
 
   // ---------- butterflies
-  for (let k = 0; k < 4; k++) { const b = el("jb-fly", h("i"), h("i")), x = 180 + k * 390 + Math.random() * 120, y = 250 + Math.random() * 400; b.style.setProperty("--c", ["#ff9d1f", "#46bdff", "#ff6fb0", "#ffe14a"][k]); air.append(b); b.animate(Array.from({ length: 9 }, (_, q) => { const a = q / 8 * 6.283; return { transform: `translate(${x + Math.sin(a) * 120 + Math.sin(a * 3) * 26}px, ${y + Math.cos(a * 2) * 40 + Math.sin(a * 5) * 14}px)` }; }), { duration: 26000 + k * 5000, iterations: Infinity }); }
+  for (let k = 0; k < 4; k++) { const b = el("jb-fly", h("i"), h("i")), x = 180 + k * 390 + Math.random() * 120, y = 250 + Math.random() * 400; b.style.setProperty("--c", ["#ff9d1f", "#46bdff", "#ff6fb0", "#ffe14a"][k]); air.append(b); steady(b.animate(Array.from({ length: 9 }, (_, q) => { const a = q / 8 * 6.283; return { transform: `translate(${x + Math.sin(a) * 120 + Math.sin(a * 3) * 26}px, ${y + Math.cos(a * 2) * 40 + Math.sin(a * 5) * 14}px)` }; }), { duration: 26000 + k * 5000, iterations: Infinity })); }
 
   const DICE = [[1306, 832, -6], [1394, 832, 5]];
   const api = {

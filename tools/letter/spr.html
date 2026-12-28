@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset=utf-8><canvas id=c></canvas><script type=importmap>{"imports":{"three":"./three/build/three.module.js"}}</script>
 <script type=module>import{make}from'./saucer2.js';
-const W=1920,H=1080,S=await make(document.querySelector('#c'),W,H,Array(16).fill('')),R=Math.PI/180;const k=W/1600;
+const W=1920,H=1080,S=await make(document.querySelector('#c'),W,H,Array(20).fill('')),R=Math.PI/180;const k=W/1600;
 window.grab=(o,lt,mode,pow,hide,cw,ch,oy,scale)=>{ // cell cw x ch in units of radius, r px
  const r=scale;S.pose({x:800,y:450,r:r/k,...o});const under=S.wheel.parent,[wh,hub,hubr,ptr]=under.children;
  S.G.children.forEach(c=>c.visible=c===under||hide!='hub'&&hide!='ptr');under.visible=true;wh.visible=!hide||hide=='hull';hub.visible=hubr.visible=!hide||hide=='hub'||hide=='hull';ptr.visible=hide=='ptr';

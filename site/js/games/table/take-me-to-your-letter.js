@@ -1,6 +1,6 @@
 // TAKE ME TO YOUR LETTER (Kevin 2026-12-27: "Are we able to design a wheel of fortune style game?", "Lets really lead into the alien abduction theme").
-// Aliens have been listening to Earth and can't make sense of it. Flick the saucer, call a letter, and work out the message. Four rounds; the most money wins. Two wedges are ABDUCTED:
-// up you go, and this round's money goes with you. Four of the seven powers are on the wheel, a new mix every round ("Love the special power wedges").
+// Aliens have been listening to Earth and can't make sense of it. Flick the saucer, call a letter, and work out the message. Four rounds; the most money wins. Three wedges are ABDUCTED:
+// up you go, and this round's money goes with you. Five of the seven powers are on the wheel, a new mix every round ("Love the special power wedges").
 // On your own three computer players join in. With phones, everybody plays on their own, and anybody can shout "I know it!" at any time; get it wrong and you miss a go.
 // The stage: lib/letterstage.js. The beam-ups: lib/letterscenes.js. The sums: lib/letterrules.js. Phones: phone/letter.js. The words: data/letterphrases.js.
 import { shuffle, lifecycle, sleep, countdown, clock } from "../../lib/util.js";
@@ -108,8 +108,10 @@ export default async function play(root, game) {
     if (w === "cow") { cow[i] = true; S.hear("cow"); S.cow(i, true); S.say(`She’ll look after ${me ? "you" : who(i)}.`); all(); return nap(1500); }
     if (w === "freeze") { let k = await choose("Who shall we freeze?", others, "", "", () => richest(others, total)); if (!others.includes(k)) k = richest(others, total); if (!alive()) return; await S.ray(k, "120,215,255"); S.hear("freeze"); ice[k] += 1; S.ice(k, true); S.shout("Brrr!", isYou(seats[k]) ? "You miss a go" : `${who(k)} misses a go`, 1800); all(); return nap(1700); }
     if (w === "swap") {
-      const best = richest(others, (k) => purse[k]), k = await choose("Swap this round’s money with…", others, "purse", "Keep mine", () => (purse[best] > purse[i] ? best : -1)); if (!alive()) return; if (!others.includes(k)) { S.say("Suit yourself."); return nap(1100); }
-      S.hear("swap"); S.ray(k, "255,90,220"); await S.ray(i, "255,90,220"); [purse[i], purse[k]] = [purse[k], purse[i]]; show(i); show(k); S.shout("Swapped!", `${me ? "You" : who(i)} and ${n(k)}`, 1700); all(); return nap(1600);
+      // half of it, not a straight swap (Kevin 2026-12-28: "lets just make it half the money")
+      const list = others.filter((k) => purse[k] > 1); if (!list.length) { S.shout("Half of nothing!", `Here’s ${money(GRAB)} from the aliens`, 1900); pay(i, GRAB); return nap(1700); }
+      const best = richest(list, (k) => purse[k]); let k = await choose("Take half of whose money?", list, "purse", "", () => best); if (!alive()) return; if (!list.includes(k)) k = best; const m = Math.floor(purse[k] / 2);
+      S.hear("swap"); await S.ray(k, "255,90,220"); purse[k] -= m; show(k); const [x, y] = S.at(k), [x2, y2] = S.at(i); await S.cashFly(x, y, x2, y2); S.hear("cash"); pay(i, m); S.shout("Halfwit!", `${me ? "You take" : `${who(i)} takes`} ${money(m)} off ${n(k)}`, 1900); all(); return nap(1700);
     }
     if (w === "crop") {
       const list = VOWELS.filter((c) => !tried.has(c)); if (!list.length || !left(text, shown).vowels) { S.shout("No vowels left!", `Have ${money(GRAB)} instead`, 1800); pay(i, GRAB); return nap(1600); }

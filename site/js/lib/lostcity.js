@@ -5,6 +5,7 @@
 // the film runs, and for good on a screen that can't manage the film. Without WebGL that canvas is shown as it is.
 // The camera moves both this and the players' layer (lib/junglestage.js), in stage units: 1600 x 900, with the jungle carrying on 320 / 200 past the edges.
 import { LADDERS, SNAKES, RED, DOORS, FIRES } from "../data/lostcity.js";
+import { resting } from "./cool.js";
 import { BOARD, FILMED, BELOW } from "../data/junglelive.js";
 
 const DIR = "/brand/double-bill/board/", W = 2240, H = 1300, BX = 320, BY = 200, got = new Map();
@@ -54,7 +55,7 @@ export function lostCity(holder, on) {
   const board = document.createElement("canvas"); board.width = Math.round(W * scale); board.height = Math.round(H * scale); const X = board.getContext("2d");
   const mask = document.createElement("canvas"); mask.width = mapPic.naturalWidth || 1120; mask.height = mapPic.naturalHeight || 650; const M = mask.getContext("2d");
   const view = document.createElement("canvas"); view.className = "jb-view"; view.setAttribute("aria-hidden", "true"); holder.append(view);
-  const cam = { x: 800, y: 456, z: 1, k: 1, sx: 0, sy: 0 }; let looks = 0, gate = 0, lump = [0, 0, 0, 0], glow = 0, raf = 0, dead = false, stale = null, staleMap = true, shake = 0;
+  const cam = { x: 800, y: 456, z: 1, k: 1, sx: 0, sy: 0 }; let looks = 0, gate = 0, lump = [0, 0, 0, 0], glow = 0, raf = 0, dead = false, stale = null, staleMap = true, shake = 0, gliding = 0;
   let film = null, fade = 0, since = 0, shot = -1, showing = null, falling = null; // showing: the stretch of a snake that is out while it slithers off or in
   const filmed = () => fade >= 1;
   // ---------- the jungle with what is on it
@@ -124,12 +125,12 @@ export function lostCity(holder, on) {
   }
   const frame = (now) => {
     if (dead) return; if (!view.isConnected) return api.stop(); raf = requestAnimationFrame(frame); if (film && film.paused !== (api.still || document.hidden)) { if (film.paused) film.play().catch(() => {}); else film.pause(); } if (api.still) return; // a close-up scene covers the board
-    const gap = now - last; if (gap < (TV ? 30 : 14)) return; last = now;
-    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (most > 900) { most = 900; size(); } else if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 640) { most = 640; size(); } } } }
+    const gap = now - last; if (gap < (gliding || shake ? (TV ? 30 : 14) : resting() ? 240 : 30)) return; // the camera glides at full speed; the leaves and the water need only half, and hardly anything with nobody there last = now;
+    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (most > 900) { most = 900; size(); } else if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 640) { most = 640; size(); } } } }
     moved.forEach((f) => f()); draw(now);
   };
   view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); G = null; const v = view.cloneNode(); view.replaceWith(v); api.stop(); holder.classList.add("still"); });
-  const tween = (ms, fn) => new Promise((done) => { const a = performance.now(); const go = () => { if (dead) return done(); const u = Math.min(1, (performance.now() - a) / ms); fn(u); u < 1 ? requestAnimationFrame(go) : done(); }; go(); });
+  const tween = (ms, fn) => new Promise((done) => { const a = performance.now(); gliding++; const go = () => { if (dead) return done(); const u = Math.min(1, (performance.now() - a) / ms); fn(u); if (u < 1) requestAnimationFrame(go); else { gliding--; done(); } }; go(); });
   const ease = (u) => u * u * (3 - 2 * u);
 
   const api = {

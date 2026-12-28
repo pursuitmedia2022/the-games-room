@@ -143,10 +143,10 @@ body.tablegame .grail-l, body.tablegame .grail-m, body.tablegame .grail-r { bott
   box-shadow: inset 0 1px 0 rgba(255,244,210,.5), inset 0 -1px 0 rgba(0,0,0,.25) !important; color: #fff1d0 !important; text-shadow: 0 1px 2px rgba(0,0,0,.45);
   font: var(--rail-font); letter-spacing: .32em; text-transform: uppercase; padding: .9em 2.2em; }
 .mq > i { display: none; }
-.mq::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+.mq::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 250%; pointer-events: none; z-index: -1;
   background: linear-gradient(105deg, transparent 35%, rgba(255,246,220,.55) 48%, rgba(255,246,220,0) 60%) no-repeat;
-  background-size: 250% 100%; background-position: 130% 0; animation: mqshine 3.6s ease-in-out infinite; }
-@keyframes mqshine { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -40% 0; } }
+  transform: translateX(-78%); animation: mqshine 3.6s ease-in-out infinite; }
+@keyframes mqshine { 0%, 45% { transform: translateX(-78%); } 85%, 100% { transform: translateX(24%); } }
 .mq:not(:disabled):hover { transform: scale(1.04); filter: brightness(1.12); }
 /* the first button is focused automatically, so focus only brightens it: a scaled-up button hung over its column (Kevin) */
 .mq:focus-visible { outline: none; filter: brightness(1.12); }
