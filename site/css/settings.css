@@ -168,11 +168,14 @@ body.set-open .set-close:hover, body.set-open .set-close:focus-visible { color: 
 .wo-now .wo-idle > span::before { background: none; box-shadow: inset 0 0 0 2px rgba(243,234,214,.5); }
 .wo-none { margin: 0; padding: 10px 4px; font: 600 clamp(14px, 1vw, 18px)/1.4 "Open Sans", sans-serif; color: rgba(243,234,214,.75); }
 .wo .wo-h2 { margin: 18px 0 4px; padding-top: 24px; border-top: 1px solid rgba(212,176,122,.25); }
-.wo-rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+/* Names in four columns, both parts (Kevin 2026-12-28); three on a small window, two on an upright phone. */
+.wo-now, .wo-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; }
+.wo-now .wo-none { grid-column: 1 / -1; }
 .wo-never { opacity: .55; }
 @media (min-width: 641px) { .set-list.wo { width: min(860px, 58vw); box-sizing: border-box; } }
+@media (max-width: 900px) { .wo-now, .wo-rest { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .set-list.wo { gap: 4px; }
-  .wo-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .wo-now, .wo-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
   .set-nav:has([data-tab="whoson"]) { flex-wrap: wrap; }
 }
