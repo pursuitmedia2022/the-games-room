@@ -38,7 +38,7 @@ export function trophyWall({ won, games }, me = "") {
   };
   const make = (p) => {
     const mine = TROPHIES.filter((t) => (p.id === "top" ? t.sec === "top" : t.game === p.id)), cols = p.id === "top" ? 5 : 3;
-    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" }), h("i", { class: "tv-block" })));
+    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=4`, alt: "", draggable: "false" }), h("i", { class: "tv-block" })));
     return { ...p, cols, slots, el: h("section", { class: "tv-page", "data-page": p.id, "aria-label": p.name }, p.id === "top" ? null : record(p.id), h("div", { class: "tv-grid", style: { "--cols": cols } }, slots), p.id === "top" ? null : scores(p.id)) };
   };
 

@@ -6,7 +6,7 @@ import { TROPHIES } from "../data/trophies.js";
 import { GAMES } from "../games/index.js";
 
 const HOLD = 3600, SHOW = 3, nap = (ms) => new Promise((r) => setTimeout(r, ms));
-const art = (t) => h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" });
+const art = (t) => h("img", { src: `/brand/trophies/${t.id}.webp?v=4`, alt: "", draggable: "false" });
 const GEMS = ["#3c9dff", "#ffd977", "#d63bd0", "#35c56a", "#ff5a4a", "#fff3c4"];
 
 /** ids = the new trophies. A better brain cup says it all, so the lesser ones go on the wall without a plaque. */
@@ -24,7 +24,7 @@ const how = (t) => (t.game ? `${GAMES.find((g) => g.id === t.game)?.name || ""}:
 async function one(t, badges, gone) {
   const badge = h("div", { class: "ta-badge" }, art(t), h("div", {}, h("b", {}, t.name), h("span", {}, t.how)));
   badges.append(badge);
-  const card = h("div", { class: "ta-card" }, h("i", { class: "ta-shine" }), art(t), h("small", {}, "New trophy"), h("b", {}, t.name), h("p", {}, how(t)));
+  const card = h("div", { class: "ta-card" }, h("i", { class: "ta-shine" }), art(t), h("i", { class: "tv-block" }), h("small", {}, "New trophy"), h("b", {}, t.name), h("p", {}, how(t)));
   const bits = h("div", { class: "ta-bits", "aria-hidden": "true" }, Array.from({ length: 34 }, (_, i) => { const a = i * 2.399, r = 32 + ((i * 37) % 30); return h("i", { style: { "--x": `${Math.round(Math.cos(a) * r)}vw`, "--y": `${Math.round(Math.sin(a) * r * .7)}vh`, "--c": GEMS[i % GEMS.length], "--r": `${(i * 97) % 360}deg` } }); }));
   const el = h("div", { class: "ta", role: "status" }, h("div", { class: "ta-rays" }), bits, card);
   let go; const early = new Promise((r) => (go = r));
