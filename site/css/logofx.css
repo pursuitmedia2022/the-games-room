@@ -117,6 +117,8 @@
 @keyframes tlg-lit { 0%, 20%, 100% { opacity: 0 } 10% { opacity: .55 } }
 .curtain .show span.curtain-logo { width: min(560px, 70vw); filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
 html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
+.curtain .show span.curtain-logo:has(.ggl) { width: min(360px, 48vw, 42vh); } /* nearly square, so at the usual width it was half as tall again as the others (Kevin 2026-12-28: "too large on the curtain") */
+html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh); }
 
 /* Odd One Out: everything rides a light breeze and clouds float through (balloonsLogo in js/lib/logofx.js) */
 .oob-sky { position: absolute; inset: -4% -6%; overflow: hidden; pointer-events: none;
