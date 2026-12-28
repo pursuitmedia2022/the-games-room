@@ -17,6 +17,17 @@ export async function getBoard(game) {
   return { online: false, scores: localBoard(game) };
 }
 
+/** The board as the vault shows it: { top: [{ name, score, rank, move }], players, me: the same for this name or null, next: the score to beat for the place above (or to get into the ten), below: the one behind, scores: [[score, when]] of this name }. */
+export async function getStanding(game, me = "") {
+  if (await serverAvailable()) {
+    try { const r = await fetch(`/api/scores/${game}?vault=1&me=${encodeURIComponent(me)}`).then((x) => x.json()); if (r.ok) return r; } catch { /* fall through */ }
+  }
+  const key = me.trim().toLowerCase(), list = localBoard(game), all = [];
+  for (const r of list) if (!all.some((x) => x.name.toLowerCase() === r.name.toLowerCase())) all.push({ name: r.name, score: r.score, rank: all.length + 1, move: null });
+  const mine = (key && all.find((r) => r.name.toLowerCase() === key)) || null;
+  return { ok: true, top: all.slice(0, 10), players: all.length, me: mine, next: (mine ? all[mine.rank - 2] : all[Math.min(9, all.length - 1)])?.score ?? null, below: (mine && all[mine.rank]?.score) ?? null, scores: list.filter((r) => key && r.name.toLowerCase() === key).slice(0, 10).map((r) => [r.score, r.at]) };
+}
+
 /** Adds a score. Returns { online, rank, scores }. */
 export async function submitScore(game, name, score, mode = "solo") {
   if (await serverAvailable()) {

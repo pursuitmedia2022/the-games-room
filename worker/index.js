@@ -68,6 +68,7 @@ export default {
     if (m) {
       if (!GAMES.has(m[1])) return json({ ok: false, error: "Unknown game" }, 404);
       const stub = env.BOARDS.get(env.BOARDS.idFromName(m[1] === "mines-bigger" ? "mines-bigger-metres" : m[1])); // counts metres since the stones got real weight: a new board, the old ones are kept
+      if (req.method === "GET" && url.searchParams.has("vault")) return json(await stub.standing(cleanName(url.searchParams.get("me"))));
       if (req.method === "GET") return json(await stub.top(BOARD_SIZE));
       if (req.method === "POST") {
         let body;
@@ -149,7 +150,28 @@ export class Leaderboard extends DurableObject {
     const rows = this.sql.exec("SELECT name, score, mode, at FROM scores ORDER BY score DESC, at ASC LIMIT ?", n).toArray();
     return { ok: true, scores: rows };
   }
+  /** Everybody's place on the board, one each by their best score. */
+  places() {
+    return this.sql.exec("SELECT name, MAX(score) AS score, MIN(at) AS at FROM scores GROUP BY LOWER(name) ORDER BY score DESC, at ASC").toArray().map((r, i) => ({ name: r.name, score: r.score, rank: i + 1 }));
+  }
+  /** The places as they were when the month started (the first time anybody looks or scores in it), so the vault can show who went up and down. */
+  month() {
+    const ym = new Date().toISOString().slice(0, 7);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS months (ym TEXT NOT NULL, name TEXT NOT NULL, rank INTEGER NOT NULL)");
+    if (!this.sql.exec("SELECT 1 FROM months WHERE ym = ? LIMIT 1", ym).toArray().length) {
+      const now = this.places(); if (!now.length) return new Map();
+      this.sql.exec("DELETE FROM months"); for (const r of now) this.sql.exec("INSERT INTO months (ym, name, rank) VALUES (?, ?, ?)", ym, r.name.toLowerCase(), r.rank);
+    }
+    return new Map(this.sql.exec("SELECT name, rank FROM months WHERE ym = ?", ym).toArray().map((r) => [r.name, r.rank]));
+  }
+  /** For the vault: the ten best people, and one person's own place and scores. move: places gained since the month started, null for somebody new. */
+  async standing(me) {
+    const was = this.month(), key = me.toLowerCase(), all = this.places().map((r) => ({ ...r, move: was.has(r.name.toLowerCase()) ? was.get(r.name.toLowerCase()) - r.rank : null })), mine = (key && all.find((r) => r.name.toLowerCase() === key)) || null;
+    return { ok: true, top: all.slice(0, 10), players: all.length, me: mine, next: (mine ? all[mine.rank - 2] : all[Math.min(9, all.length - 1)])?.score ?? null, below: mine ? all[mine.rank]?.score ?? null : null,
+      scores: key ? this.sql.exec("SELECT score, at FROM scores WHERE LOWER(name) = ? ORDER BY score DESC, at ASC LIMIT 10", key).toArray().map((r) => [r.score, r.at]) : [] };
+  }
   async add(name, score, mode, n) {
+    this.month();
     const at = Date.now();
     this.sql.exec("INSERT INTO scores (name, score, mode, at) VALUES (?, ?, ?, ?)", name, score, mode, at);
     // Rank among all scores (1 = top). Equal scores: the earlier one ranks higher.

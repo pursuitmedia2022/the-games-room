@@ -37,7 +37,7 @@ export async function gameOver({ game, players, winners, against, draw = false, 
   const pct = Math.max(0, ...here.map((p) => score.get(p.id)).filter((s) => s && s[1] >= LEAST).map(([a, b]) => Math.floor((100 * a) / b)));
   // whose record it is: the only person here, or in a roomful the one with this login's name
   const name = (profile().name || "").trim().toLowerCase(), you = here.length === 1 ? here[0] : name && here.find((p) => (p.name || "").trim().toLowerCase() === name);
-  const r = { game, you: !you ? null : draw ? "draw" : winners.includes(you), score: Math.max(0, ...here.map((p) => p.score || 0)), won: here.some((p) => winners.includes(p)), single: !!me || (here.length === 1 && against), online: others, pct, got: [...new Set(feats.filter(mine).map(([id]) => id))], marks: [...new Set(marks.filter(mine).map(([m]) => m))] };
+  const r = { game, mine: you ? Math.max(0, Math.round(you.score || 0)) : null, you: !you ? null : draw ? "draw" : winners.includes(you), score: Math.max(0, ...here.map((p) => p.score || 0)), won: here.some((p) => winners.includes(p)), single: !!me || (here.length === 1 && against), online: others, pct, got: [...new Set(feats.filter(mine).map(([id]) => id))], marks: [...new Set(marks.filter(mine).map(([m]) => m))] };
   clear();
   if (!here.length) return [];
   const s = await ask(r).catch(() => null);
