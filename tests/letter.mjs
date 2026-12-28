@@ -8,7 +8,8 @@ const fast = (ctx, k) => ctx.addInitScript((k) => { const now = performance.now.
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
 const open = (p) => p.goto(`${base}/?nobrief&nowelcome#/${ID}`).then(() => p.locator(".lobby-start").waitFor());
-const film = async (p) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.waitForTimeout(300); await b.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(200); return true; };
+/** Skips a film. A film whose Skip needs a second press on a slow machine still counts once. */
+const film = async (p, count = () => {}) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; const src = await b.first().evaluate((e) => { const f = e.closest(".film"); if (f.dataset.seen) return ""; f.dataset.seen = 1; return (f.querySelector("video")?.currentSrc || "drawn").split("/").pop(); }).catch(() => ""); if (src) count(src); await p.waitForTimeout(300); await b.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(200); return true; };
 const state = (p) => p.evaluate(() => { const $ = (q) => document.querySelector(q), t = (e) => e?.textContent || ""; return { over: !!$(".es, .cs-page"), on: !!$(".ly"), scene: !!$(".ly.scene"), pick: !!$(".ly.pick"), solving: !!$(".ly.solving"), btns: [...document.querySelectorAll(".ly-btn")].map(t), big: t($(".ly-big.on b")), round: t($(".ly-round")), cash: [...document.querySelectorAll(".ly-cash")].map((e) => +t(e).replace(/[$,]/g, "")), won: !!$(".ly-holo.won"), head: t($(".ly-head")), msg: [...document.querySelectorAll(".ly-msg > *")].map(t) }; });
 
 async function rules() {
@@ -26,9 +27,9 @@ async function rules() {
 }
 /** Plays for whoever is on this screen and watches until the scores page. */
 async function tvPlay(p, tag, end, mine) {
-  let s, films = 0; const saw = new Set(), rounds = new Set();
+  let s, films = 0; const reels = []; const saw = new Set(), rounds = new Set();
   while (Date.now() < end) {
-    s = await state(p).catch(() => null); if (!s) continue; if (s.over) break; if (await film(p)) { films++; continue; } if (s.round) rounds.add(s.round);
+    s = await state(p).catch(() => null); if (!s) continue; if (s.over) break; if (await film(p, (src) => { films++; reels.push(src); })) continue; if (s.round) rounds.add(s.round);
     const k = s.scene ? "scene" : s.won ? "won" : s.big ? s.big.replace(/[^a-z]/gi, "").toLowerCase().slice(0, 12) : s.solving ? "solving" : s.pick ? "pick" : s.btns.length ? "act" : s.msg.some(Boolean) ? "play" : ""; if (k && k.length > 1) { if (!saw.has(k)) await shot(p, `${tag}-${k}`); saw.add(k); }
     check(s.cash.every((c) => c >= 0), `${tag}: money below nothing`);
     if (mine && s.solving) await p.evaluate(async () => { const { ALL_MESSAGES } = await import("/js/data/letterphrases.js"), t = [...document.querySelectorAll(".ly-t")], pat = t.map((e) => (e.classList.contains("y") ? e.textContent : ".")).join(""), hit = ALL_MESSAGES.map((m) => m.text.replace(/[^A-Z]/g, "")).find((x) => new RegExp(`^${pat}$`).test(x)) || "E".repeat(pat.length); [...pat].forEach((c, i) => c === "." && document.querySelector(`.ly-k[data-c="${hit[i]}"]`).click()); document.querySelector(".ly-btn.go").click(); }).catch(() => {});
@@ -36,7 +37,7 @@ async function tvPlay(p, tag, end, mine) {
     else if (mine && s.btns.length) { const open = s.msg.filter((c) => /[A-Z]/.test(c)).length / s.msg.filter((c) => c !== "’").length, i = s.btns.indexOf("Solve it") >= 0 && open > .6 ? s.btns.indexOf("Solve it") : 0; await p.locator(".ly-btn").nth(i).click({ timeout: 400 }).catch(() => {}); }
     await p.waitForTimeout(60);
   }
-  check(s?.over, `${tag} did not finish: ${JSON.stringify(s)}`); check(rounds.size === 4, `${tag}: rounds ${[...rounds]}`); await p.waitForTimeout(600); await shot(p, `${tag}-end`); check(films <= 2, `${tag}: ${films} films`); return [...saw];
+  check(s?.over, `${tag} did not finish: ${JSON.stringify(s)}`); check(rounds.size === 4, `${tag}: rounds ${[...rounds]}`); await p.waitForTimeout(600); await shot(p, `${tag}-end`); check(films <= 2, `${tag}: ${films} films: ${reels}`); return [...saw];
 }
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, K); const p = await ctx.newPage(); watch(p, "solo"); await open(p); await shot(p, "solo-lobby"); await p.locator(".lobby-start").click();

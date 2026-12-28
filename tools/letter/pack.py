@@ -13,8 +13,8 @@ def sheet(names, cols, n, w):
     for i, im in enumerate(ims): M.paste(im.resize((w, hh), Image.LANCZOS), (i % cols * w, i // cols * hh))
     save(M, n, 84)
 sheet([f"c{i:02d}" for i in range(16)] + ["a0", "a1"], 6, "saucer", 560)   # 16 frames of flying with the lights going round, then two of the alarm
-sheet([f"t{i:02d}" for i in range(14)], 5, "tip", 420)                     # tipping on to its side
-sheet([f"h{i}" for i in range(8)], 4, "hull", 480)                          # nobody at the wheel: for the winner's film
+sheet([f"t{i:02d}" for i in range(14)], 5, "tip", 420)                     # tipping on to its side, with nobody in it
+sheet([f"h{i}" for i in range(8)], 4, "hull", 560)                          # nobody at the wheel: he's down in the field, or the winner has pinched it
 rim = Image.open(SPR / "rim.png").convert("RGBA"); S = 4; m = Image.new("L", (rim.width * S, rim.height * S), 255); c = rim.width * S / 2; r = .757 / 1.15 * c
 ImageDraw.Draw(m).ellipse((c - r, c - r, c + r, c + r), fill=0); m = m.resize(rim.size, Image.LANCZOS); a = rim.getchannel("A"); rim.putalpha(Image.composite(a, m, m.point(lambda v: 255 if v == 255 else 0))); save(rim, "rim", 90)
 save(Image.open(SPR / "hub.png").convert("RGBA"), "hub", 90); save(tight(Image.open(SPR / "ptr.png").convert("RGBA")), "pointer", 90)

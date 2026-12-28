@@ -4,7 +4,7 @@ import { shuffle } from "./util.js";
 import { GOING_UP } from "../data/letterphrases.js";
 
 const SRC = "/brand/letter/", { min, max, sin, cos, abs, exp, PI, floor } = Math, PIC = {};
-export const PICS = ["field", "saucer", "tip", "cow", "sheep", "dunny", "ute", "alien", "i1", "i2", "i3", "i4", "i5", "i7", "i8"];
+export const PICS = ["field", "saucer", "hull", "tip", "cow", "sheep", "dunny", "ute", "alien", "i1", "i2", "i3", "i4", "i5", "i7", "i8"];
 export const pic = (n) => PIC[n];
 export function getPics() { return Promise.all(PICS.map((n) => { if (!PIC[n]) { PIC[n] = new Image(); PIC[n].src = `${SRC}${n}.webp`; } return PIC[n].decode().catch(() => {}); })); }
 export const cl = (v, a = 0, b = 1) => min(b, max(a, v)), u = (t, a, b) => cl((t - a) / (b - a)), io = (x) => x * x * (3 - 2 * x), out = (x) => 1 - (1 - x) ** 3, inn = (x) => x * x * x, lerp = (a, b, k) => a + (b - a) * k,
@@ -15,6 +15,8 @@ export function ship(g, x, y, r, rot, t, alarm) {
   const i = PIC.saucer, w = i.width / 6, hh = i.height / 3, f = alarm ? 16 + floor(t * 7) % 2 : floor(t * 8.8) % 16; if (!i.width) return;
   g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(i, f % 6 * w, floor(f / 6) * hh, w, hh, -1.15 * r, -.8 * r, 2.3 * r, 1.12 * r); g.restore();
 }
+/** The same with nobody in it. */
+export function empty(g, x, y, r, rot, t) { const i = PIC.hull, w = i.width / 4, hh = i.height / 2, f = floor(t * 9) % 8; if (!i.width) return; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(i, f % 4 * w, floor(f / 4) * hh, w, hh, -1.15 * r, -.8 * r, 2.3 * r, 1.12 * r); g.restore(); }
 /** On its way over on to its side, k 0 to 1. */
 export function tipping(g, x, y, r, k) { const i = PIC.tip, w = i.width / 5, f = Math.round(cl(k) * 13); if (i.width) g.drawImage(i, f % 5 * w, floor(f / 5) * w, w, w, x - 1.15 * r, y - 1.15 * r, 2.3 * r, 2.3 * r); }
 
