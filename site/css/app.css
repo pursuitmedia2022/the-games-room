@@ -362,6 +362,7 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 @font-face { font-family: "Stardos Stencil"; font-weight: 700; src: url(/fonts/stencil.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Racing Sans One"; font-weight: 400; src: url(/fonts/racing.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Bevan"; font-weight: 400; src: url(/fonts/bevan.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Outfit"; font-weight: 100 900; src: url(/fonts/outfit.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Chango"; font-weight: 400; src: url(/fonts/chango.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Rubik Dirt"; font-weight: 400; src: url(/fonts/rubik-dirt.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Knewave"; font-weight: 400; src: url(/fonts/knewave.woff2) format("woff2"); font-display: swap; }
