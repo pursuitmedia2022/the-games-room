@@ -5,7 +5,7 @@ import { getPref, setPref } from "./util.js";
 
 const TV = document.documentElement.classList.contains("tv"), KEY = "tv:step", DEAD = "tv:died", DAYS = 3 * 864e5, t0 = performance.now();
 const read = (k) => { try { return JSON.parse(getPref(k, "") || "null"); } catch { return null; } };
-let now = null, sent = 0;
+let now = null, sent = 0, quiet = false;
 /** One line to the site. */
 function tell(what) {
   if (sent++ > 60) return;
@@ -19,11 +19,13 @@ if (TV) {
   setPref(KEY, "");
   const oops = (e) => now && tell({ ...now, what: "error", text: String(e?.stack || e?.message || e).slice(0, 400) });
   addEventListener("error", (e) => oops(e.error || e.message)); addEventListener("unhandledrejection", (e) => oops(e.reason));
-  addEventListener("gamesroom:leave", () => { if (now) { tell({ ...now, what: "left" }); now = null; save(); } });
+  addEventListener("gamesroom:leave", () => { if (now) { if (!quiet) tell({ ...now, what: "left" }); now = null; save(); } });
   addEventListener("pagehide", () => { now = null; save(); });
   document.addEventListener("visibilitychange", () => { if (now) { now.away = document.hidden; save(); } }); // put to sleep, or another app opened: not a crash
 }
 /** This game has got this far. */
-export function step(game, name) { if (TV) { now = { game, step: name, away: document.hidden }; save(); tell({ ...now, what: "step" }); } }
+export function step(game, name) { if (TV) { quiet = false; now = { game, step: name, away: document.hidden }; save(); tell({ ...now, what: "step" }); } }
+/** This menu is up. Nothing is sent unless the app closes on it (Kevin 2026-12-28: Maria's Android box dropped out before any game had got as far as its lobby). */
+export function onMenu(name) { if (TV) { quiet = true; now = { game: "menu", step: name, away: document.hidden }; save(); } }
 /** The step this TV died at in this game, in the last few days ("" if it hasn't). */
 export function died(game) { const d = TV && read(DEAD)?.[game]; return d && Date.now() - d.at < DAYS ? d.step : ""; }

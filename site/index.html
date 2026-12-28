@@ -9,6 +9,8 @@
     // (or add ?tv=1 to test in a browser). The page lays out 1600px wide and the TV scales it to fit the screen.
     (function () {
       var tv = /TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(navigator.userAgent);
+      // An Android box on a TV that opens the page in a browser: Android with no touch screen. It has little memory, so it needs TV mode's lighter pictures too (Kevin 2026-12-28).
+      if (/Android/i.test(navigator.userAgent) && navigator.maxTouchPoints === 0) tv = true;
       // LG webOS remotes can send arrow presses with key "Unidentified" (only keyCode 37-40 is reliable), so the
       // menus and games never saw left/right. Re-send those presses with the proper key name.
       if (/Web0S|webOS/i.test(navigator.userAgent)) {

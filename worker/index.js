@@ -55,7 +55,7 @@ export default {
     if (p === "/api/trace") { // how far a game got on a TV that then gave up (site/js/lib/trace.js): no names, the last 200 lines
       const stub = env.BOARDS.get(env.BOARDS.idFromName("tv-trace"));
       if (req.method !== "POST") return json(await stub.traces());
-      const b = await req.json().catch(() => null); if (!b || typeof b !== "object" || !/TheGamesRoomTV|Web0S|SMART-TV|BRAVIA/i.test(req.headers.get("user-agent") || "")) return json({ ok: false }, 400);
+      const b = await req.json().catch(() => null); if (!b || typeof b !== "object" || !/TheGamesRoomTV|Web0S|SMART-TV|BRAVIA|Android/i.test(req.headers.get("user-agent") || "")) return json({ ok: false }, 400);
       const cut = (v, n) => String(v ?? "").slice(0, n), num = (v) => (Number.isFinite(+v) ? Math.round(+v) : 0);
       await stub.trace(JSON.stringify({ what: cut(b.what, 10), game: cut(b.game, 30), step: cut(b.step, 320), text: cut(b.text, 400), s: num(b.s), mb: num(b.mb), ram: num(b.ram), ua: cut(req.headers.get("user-agent"), 220) }));
       return json({ ok: true });

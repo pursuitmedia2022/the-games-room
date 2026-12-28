@@ -6,7 +6,7 @@ import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtainLogo } from "./lib/logofx.js";
 import { curtain, curtainsOpen } from "./lib/curtain.js";
-import { step } from "./lib/trace.js";
+import { step, onMenu } from "./lib/trace.js";
 import { getGame, again } from "./lib/newest.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
@@ -140,7 +140,7 @@ function homeSign() {
   return el;
 }
 function home() {
-  menu("home");
+  menu("home"); onMenu("home");
   const cap = caption();
   const cards = homeCards();
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
@@ -150,7 +150,7 @@ function home() {
 }
 
 function hubPage(x) {
-  menu("hub");
+  menu("hub"); onMenu(x.id);
   document.title = `${x.name} · ${BRAND.name}`;
   closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
   const cap = caption();
@@ -279,6 +279,7 @@ async function route() {
   const back = hubOf(game.id);
   if (back && back.adult && !(await gate(back, mine))) return;
   lastGame = game.id;
+  step(game.id, "opening");
   navView({ v: "tv", game: game.id, title: game.name, sub: "Getting the table ready…" });
   closeBtn.href = back ? "#/hub/" + back.id : "#/";
   closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
@@ -286,7 +287,7 @@ async function route() {
   const open = async () => {
     const mod = await getGame(game);
     if (mine !== session) return;
-    if (!mod) { location.replace(back ? "#/hub/" + back.id : "#/"); return; } // back to the cards, not a shut curtain
+    if (!mod) { step(game.id, "didn't arrive"); location.replace(back ? "#/hub/" + back.id : "#/"); return; } // back to the cards, not a shut curtain
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
     document.body.classList.toggle("tablegame", !!(back && back.id !== "party" && !QUIZ_LAYOUT.has(game.id)));

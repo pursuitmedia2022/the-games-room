@@ -3,11 +3,15 @@
 import { SUIT } from "./emblems.js";
 import { fxLogo } from "./logofx.js";
 import { crackleLogo } from "./crackle.js";
+import { CARD_PICS } from "../data/cardpics.js";
 
 const GOLD = "#e2c07f";
 const suitSvg = (s, size, col = GOLD) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${SUIT[s]}" fill="${col}"/></svg>`;
 const DICE_GOLD = `<svg viewBox="0 0 64 60" fill="none" class="dice" aria-hidden="true"><g stroke="#e8c98a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#e8c98a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#e8c98a" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
 
+// A TV's cards show small copies of the logos (tools/tv/cards.py): the full ones, a thousand dots wide, filled a small Android TV box's memory.
+const TV = document.documentElement.classList.contains("tv");
+const forCard = (html) => TV ? html.replace(/\/brand\/[\w./-]+\.webp/g, (src) => (CARD_PICS[src] ? "/_tv/card" + src : src)) : html;
 /** A court card link: corner indices and the logo (or a title) across the middle. */
 export function courtCard({ href, rank, suit, logo, title, soon, label, data = {}, down = true, plain = false }) {
   const a = document.createElement("a");
@@ -18,7 +22,7 @@ export function courtCard({ href, rank, suit, logo, title, soon, label, data = {
   for (const [k, v] of Object.entries(data)) a.dataset[k] = v;
   const idx = (pos) => `<span class="ix ${pos}"><b>${rank}</b>${suitSvg(suit, 22)}</span>`;
   const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
-  const mid = logo ? `${fxLogo(logo) || crackleLogo(logo) || `<img src="${logo}" alt="">`}${tag}` : `<span class="ttl">${title}</span>${tag}`;
+  const mid = logo ? `${forCard(fxLogo(logo) || crackleLogo(logo) || `<img src="${logo}" alt="">`)}${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
     <span class="side front">${idx("tl")}${idx("br")}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;

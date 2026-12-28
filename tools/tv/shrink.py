@@ -18,7 +18,8 @@ letter/field capitalism/island/wide one-take/stage one-take/podiums chickens/bar
 DICE = [f"five-dice/{k}{n}" for k in ("in", "up") for n in range(1, 7)]  # 6 x 4 frames each, all twelve loaded at once
 # Scenes fill the whole screen, so a TV gets them as they are, and only the ones wider than it can show are cut down (Kevin 2026-12-28: the Snakes Alive! and
 # Capitalism boards were blurry on the TV; at 0.75 of their size they were being stretched to fit).
-JOBS = [(n, 1, 2700) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]
+JOBS = [(n, 1, 2700) for n in SCENES] + [(n, 0.6, 9999) for n in DICE] \
+     + [(f"vegas/{n}", 0.75, 9999) for n in ("sign", "lit-red", "lit-gold")]  # the main logo: three layers as big as each other, 845 dots wide at most (the curtain)
 
 # Moving pictures (logos on the menu cards). The browser keeps every frame unpacked while one is on screen: four of them on the Trivia
 # table came to 240 MB. On a TV they are smaller and, where they have frames to spare, use every other one: (picture, size, every nth frame).

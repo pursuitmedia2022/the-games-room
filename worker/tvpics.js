@@ -29,5 +29,8 @@ export const TV_PICS = new Set([
  "/brand/hubs/games/fx/five-dice-smoke.webp",
  "/brand/kings-cup/bath-room.webp",
  "/brand/last-orders/flood.webp",
- "/brand/one-take/podiums.webp"
+ "/brand/one-take/podiums.webp",
+ "/brand/vegas/lit-gold.webp",
+ "/brand/vegas/lit-red.webp",
+ "/brand/vegas/sign.webp"
 ]);
