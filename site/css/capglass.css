@@ -53,7 +53,7 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .st-words { position: absolute; left: calc(975 * var(--a)); width: calc(520 * var(--a)); top: calc(84 * var(--a)); bottom: calc(56 * var(--a)); display: flex; flex-direction: column; justify-content: safe center; gap: calc(24 * var(--w)); }
 .st-text { display: flex; flex-direction: column; align-items: flex-start; }
 .st-text > * { animation: stUp .45s calc(.18s + var(--i, 0) * .07s) ease-out both; }
-.st-text h1, .cap-evright h1, .ty-in h1 { font: 400 calc(58 * var(--w))/1.06 "Federo", sans-serif; letter-spacing: .02em; margin: calc(16 * var(--w)) 0 0; background: linear-gradient(#fff0c4, #f0bf5a 55%, #d59c38); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.st-text h1, .cap-evright h1 { font: 400 calc(58 * var(--w))/1.06 "Federo", sans-serif; letter-spacing: .02em; margin: calc(16 * var(--w)) 0 0; background: linear-gradient(#fff0c4, #f0bf5a 55%, #d59c38); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .st-text h1.long { font-size: calc(46 * var(--w)); }
 .st-text p { font: 600 calc(24 * var(--w))/1.4 "Open Sans", sans-serif; color: #f4ecdc; margin: calc(16 * var(--w)) 0 0; }
 .st-text strong { font: 400 calc(108 * var(--w))/1 "Oranienbaum", serif; color: #fff8ea; margin-top: calc(10 * var(--w)); }
@@ -129,16 +129,6 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .cap-stack .bk-roast .bk-line { font-size: calc(var(--bw) * .042); } .cap-stack .bk-roast .bk-sig { font-size: calc(var(--bw) * .055); }
 
 /* ---------- who will you be? ---------- */
-.ty-pick { --w: var(--s); display: grid; place-items: center; }
-.ty-in { width: calc(1420 * var(--s)); text-align: center; padding-bottom: calc(24 * var(--s)); }
-.ty-in h1 { margin: 0; } .ty-in > p { font: 600 calc(22 * var(--s)) "Open Sans", sans-serif; color: #f4ecdc; margin: calc(6 * var(--s)) 0 calc(20 * var(--s)); }
-.ty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(18 * var(--s)); }
-.ty-card { position: relative; display: grid; grid-template-rows: calc(200 * var(--s)) auto auto; justify-items: center; padding: calc(8 * var(--s)) calc(12 * var(--s)) calc(14 * var(--s)); border: 2px solid rgba(232,195,114,.45); border-radius: calc(20 * var(--s)); background: radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--c) 26%, transparent), transparent), rgba(10,10,13,.8); cursor: pointer; animation: stUp .4s calc(var(--i) * .05s) ease-out both; transition: border-color .2s, scale .2s, opacity .3s; font-family: inherit; }
-.ty-card:is(:hover, :focus-visible) { border-color: #ffdf95; scale: 1.03; outline: none; box-shadow: 0 0 calc(26 * var(--s)) rgba(255,205,100,.4); }
-.ty-pic img { height: calc(208 * var(--s)); display: block; margin-top: calc(-8 * var(--s)); }
-.ty-card b { font: 700 calc(23 * var(--s)) "Open Sans", sans-serif; color: #fff8ea; margin-top: calc(4 * var(--s)); } .ty-card small { font: 600 calc(16 * var(--s)) "Open Sans", sans-serif; color: #e8dcc0; margin-top: calc(3 * var(--s)); }
-.ty-card em { display: none; } .ty-card.got { opacity: .92; border-color: var(--c); cursor: default; } .ty-card.got .ty-pic { filter: brightness(.55); }
-.ty-card.got em { display: block; position: absolute; top: 42%; left: 8%; right: 8%; translate: 0 -50%; font: 800 calc(30 * var(--s)) "Open Sans", sans-serif; font-style: normal; color: #fff; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- phones ---------- */
 @media (max-width: 1100px) and (orientation: portrait) { /* the tile on top, the words under it */
@@ -150,7 +140,6 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
   .cap-ev.st .cap-acts { position: static; width: 100%; } .cap-ev.st .cap-acts .tg-actions { flex-flow: row wrap; justify-content: center; }
   .cap-tr { --s: calc(100vw / 960); } .cap-tr .cap-trbig { height: calc(250 * var(--s)); } .cap-tr .cap-trhead { padding-top: 6vh; } .cap-tr .cap-trfoot { flex-direction: column; align-items: center; } .cap-trfoot .cap-acts .tg-actions { max-height: none; justify-content: center; } .cap-trside { width: calc(330 * var(--s)); }
   .cap-trcol { grid-template-columns: minmax(0, 1fr); } .cap-trside { grid-area: auto; }
-  .ty-pick { --s: calc(100vw / 900); overflow-y: auto; } .ty-in { width: calc(100vw - 40px); padding: 8px 0 24px; } .ty-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .st { --w: calc(var(--s) * 1.28); }
@@ -161,7 +150,6 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
   .cap-ev.cap-tr .cap-trfoot .cap-acts .tg-actions .tg-btn { flex: 0 1 auto; width: auto; min-width: 0; height: 36px; padding: 0 14px; font-size: 12px; letter-spacing: .02em; }
   .cap-ev.st .cap-acts .tg-actions { flex-flow: row wrap; gap: 8px; } .cap-ev.st .cap-acts .tg-btn { font-size: 13px; padding: 8px 14px; min-height: 0; height: auto; }
   .cap-ev.cap-evauc.st .cap-acts .tg-actions .tg-btn { flex: 1 1 40%; min-width: 0; width: auto; }
-  .ty-card b { font-size: 12px; } .ty-card small { font-size: 10.5px; }
 }
 /* ---------- the phone in your hand (css/phone.css and phone-match.css come first) ---------- */
 body.phone[data-felt="capglass"], body.phone.on-felt[data-felt="capglass"] { background: radial-gradient(ellipse 130% 60% at 50% 100%, #2b1f0e, #0a090a 62%, #050506) fixed; background-color: #050506; }
@@ -185,4 +173,4 @@ body.phone[data-felt="capglass"], body.phone.on-felt[data-felt="capglass"] { bac
 .cap-tyc em { position: absolute; left: 10px; right: 10px; top: 40%; text-align: center; font: 800 20px "Open Sans", sans-serif; color: #fff; }
 .cap-tydots { display: flex; justify-content: center; gap: 7px; margin-top: 12px; } .cap-tydots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(232,195,114,.35); } .cap-tydots i.on { background: #ffdf95; }
 @media (orientation: landscape) and (max-height: 500px) { .cap-tytrack { height: 58vh; width: 240px; margin-bottom: 8px; } .cap-tydots { display: none; } .cap-ptile { width: 150px; } }
-@media (prefers-reduced-motion: reduce) { .st *, .ty-pick * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .st * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

@@ -27,8 +27,9 @@ import {
 } from "../../lib/capart.js";
 import { isle, isleBoard, homePics, islePic, isleSign, setIsle, pct, inside, tileBox, spot, stand } from "../../lib/capisle.js";
 import { TYCOONS, TYCOON, place, scenePic, tyBig, namePic, gemPic } from "../../data/capcast.js";
-import { stagePage, tycoonPicker, tyEl, gem, sash, preload, preloadCast } from "../../lib/capstage.js";
-import { bankerIntro, bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
+import { stagePage, tyEl, gem, sash, preload, preloadCast } from "../../lib/capstage.js";
+import { tycoonPicker, capOpening } from "../../lib/capopening.js";
+import { bankerJingle, bankerPreload, bankLine, hasLines, roastEl } from "../../lib/capbanker.js";
 
 const LENGTHS = { quick: 12, std: 20, long: 999 };
 
@@ -84,7 +85,7 @@ export default async function play(root, game) {
     if (known) players.forEach((p, k) => setTy(p, known[k]));
     else {
       const gone = {}, spare = () => shuffle(TYCOONS.map((t) => t.id).filter((id) => !gone[id]))[0], people = players.filter((p) => !p.cpu);
-      const P1 = tycoonPicker(party ? "Pick on your phone. One of each, first in gets them." : "Tap the tycoon you want to be"), stop = () => P1.close();
+      const P1 = tycoonPicker(party ? "Pick on your phone. One of each, first in gets them." : "", party), stop = () => P1.close();
       addEventListener("gamesroom:leave", stop, { once: true }); addEventListener("hashchange", stop, { once: true });
       const got = (p, id) => { gone[id] = p.name; setTy(p, id); P1.take(id, p.name); sfx("capStamp"); };
       await Promise.all(people.map(async (p) => {
@@ -345,10 +346,7 @@ export default async function play(root, game) {
   }
   bsvg.addEventListener("click", (e) => { const g = e.target.closest(".cap-sp"); if (g) peek(Number(g.dataset.i)); else closePeek(); });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") closePeek(); });
-  const cleanBanker = () => document.querySelectorAll(".bk-ov").forEach((e) => e.remove());
-  window.addEventListener("gamesroom:leave", cleanBanker, { once: true });
-  window.addEventListener("hashchange", cleanBanker, { once: true });
-  function setDice(a, b, who) { diceEl.innerHTML = dieSvg(a) + dieSvg(b); turnText(`${who} ROLLED`); }
+    function setDice(a, b, who) { diceEl.innerHTML = dieSvg(a) + dieSvg(b); turnText(`${who} ROLLED`); }
   async function rollAnim(who) {
     diceEl.innerHTML = dieSvg(1) + dieSvg(1); turnText(`${who} ROLLING`); sfx("capDice");
     for (let k = 0; k < 10; k++) { diceEl.innerHTML = dieSvg(1 + Math.floor(Math.random() * 6)) + dieSvg(1 + Math.floor(Math.random() * 6)); await wait(85); }
@@ -1179,16 +1177,14 @@ export default async function play(root, game) {
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
   bankerPreload(); preload([islePic(), isleSign, ...homePics(S.ty), ...SPACES.flatMap((s) => [scenePic(place(s.i).pic), namePic(place(s.i).pic)]), ...new Set(SPACES.map((s) => gemPic(place(s.i).gem)))]);
-  // a new game opens with the banker's intro (Kevin): his two cards, then the contract
+  // a new game opens with Greedwich, the rules, the contract and the money, each waiting for a press (Kevin 2026-12-28, lib/capopening.js)
   if (!saved) {
-    await wait(800); if (!life.alive) return;
-    idleAll("The Bank is explaining the game on the TV.");
-    const intro = bankerIntro({ signers: players.map((p) => ({ name: p.name.split(" ")[0], chip: chipEl(p).outerHTML })), onBanker: () => bankerJingle() });
-    const stopIntro = () => intro.stop();
-    window.addEventListener("gamesroom:leave", stopIntro, { once: true });
-    await intro.done;
-    window.removeEventListener("gamesroom:leave", stopIntro);
+    const opening = capOpening({ players, roller: players[S.turn % players.length], cash: money(START_CASH), each: "$1.5 million", long: S.laps === LENGTHS.long, onBanker: () => bankerJingle() });
+    window.addEventListener("gamesroom:leave", opening.stop, { once: true }); window.addEventListener("hashchange", opening.stop, { once: true });
+    await opening.done;
+    window.removeEventListener("gamesroom:leave", opening.stop); window.removeEventListener("hashchange", opening.stop);
     if (!life.alive) return;
+    idleAll("Eyes on the TV.");
   }
   await wait(1200);
   /** The gold statue goes up for whoever is first in line (Kevin 2026-12-26: "We also need a video for the winner!"). */

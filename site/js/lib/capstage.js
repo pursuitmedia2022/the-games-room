@@ -4,7 +4,7 @@
 // a silk sash across the tile. All sizes are TV units (1600 x 900) times --a for the picture and --s for the words.
 import { h } from "./util.js";
 import { sfx } from "./sfx-classic.js";
-import { TYCOONS, tyPic, tyBig, scenePic, namePic, gemPic, sashPic, LETTERS } from "../data/capcast.js";
+import { tyPic, tyBig, scenePic, namePic, gemPic, sashPic, LETTERS } from "../data/capcast.js";
 
 /** A cut jewel with words on it, as wide as the words need. */
 export const gem = (text, colour, cls = "") => h("div", { class: "st-gem " + cls, style: { "--gem": `url(${gemPic(colour)})` } }, h("span", {}, text));
@@ -65,19 +65,4 @@ export function stagePage({ pic = "", name = "", who = null, words = {}, cls = "
   };
   api.who(who); api.words(words); document.body.append(el);
   return api;
-}
-
-/** Everybody chooses who to be. pick() waits for a tap; take() puts a player's name on a card. */
-export function tycoonPicker(hint) {
-  let done = null; const gone = {};
-  const cards = TYCOONS.map((t, i) => h("button", { type: "button", class: "ty-card", "data-id": t.id, style: { "--c": t.col, "--i": i }, onclick: () => { if (done && !gone[t.id]) { const d = done; done = null; d(t.id); } } },
-    h("span", { class: "ty-pic" }, h("img", { src: tyBig(t.id), alt: "", draggable: "false" })), h("b", {}, t.name), h("small", {}, t.line), h("em", {})));
-  const head = document.querySelector("header.topbar"), top = head && head.offsetParent !== null ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
-  const el = h("div", { class: "cap-ev ty-pick", style: { "--top": top + "px" } }, h("div", { class: "ty-in" }, h("h1", {}, "Who will you be?"), h("p", {}, hint), h("div", { class: "ty-grid" }, cards)));
-  document.body.append(el);
-  return {
-    pick: () => new Promise((r) => { done = r; cards.find((c) => !gone[c.dataset.id])?.focus({ preventScroll: true }); }),
-    take(id, name) { gone[id] = name; const c = cards.find((x) => x.dataset.id === id); c.classList.add("got"); c.querySelector("em").textContent = name; },
-    close() { el.classList.add("bye"); setTimeout(() => el.remove(), 380); },
-  };
 }

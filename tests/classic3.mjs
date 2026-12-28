@@ -66,6 +66,8 @@ const soloStep = {
   },
   capitalism: async () => {
     if (await tv.locator(".film-skip").count()) return tv.locator(".film-skip").click({ timeout: 800 }).catch(() => {});
+    const open = tv.locator(".capo:not(.bye) .capo-slide:not(.out) .capo-go:not([hidden]):not(.hit)"); // the opening: Greedwich, the rules, the contract, the money
+    if (await open.count()) return open.first().click({ timeout: 800 }).catch(() => {});
     if (await clickAny(tv.locator(".ty-card:not(.got)"))) return;
     if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
     const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cap-ev .tg-actions button:not([disabled]), .cap-emp .cap-ebtn:not([disabled]), .cap-emp .cap-efoot button:not([disabled])");
@@ -142,6 +144,12 @@ async function phoneTurn(ph, i) {
   }
   if (await pad(".rfp-duel").count()) await snap("rfidle");
   if (await pad(".cap-choose").count()) { await snap("capty"); return pad(".c3p-btn.gold:not([disabled])").click({ timeout: 800 }).catch(() => {}); }
+  if (await pad(".cap-open").count()) { // the opening: anybody presses on, everybody signs
+    await snap("capopen-" + ((await pad(".cap-open h2").first().textContent({ timeout: 300 }).catch(() => "")) || "city").slice(0, 12).replace(/\W+/g, "-"));
+    const line = pad(".cap-oline"), b = (await line.count()) && i === 0 ? await line.boundingBox() : null;
+    if (b) { await ph.mouse.move(b.x + 20, b.y + 60); await ph.mouse.down(); for (let k = 0; k < 14; k++) await ph.mouse.move(b.x + 20 + k * 18, b.y + (k % 2 ? 20 : 70)); await ph.mouse.up(); await snap("capopen-signed"); }
+    return pad(".cap-open .c3p-btn.gold:not(.hit)").click({ timeout: 800 }).catch(() => {});
+  }
   if (await pad(".cap-pbtns").count()) {
     await snap("cap-" + ((await pad(".c3p-title").first().textContent().catch(() => "")) || "x").slice(0, 12).replace(/\W+/g, "-"));
     if (Math.random() < .1 && await pad(".cap-pwallet.can").count()) { await snap("cap-wallet"); return pad(".cap-pwallet.can").click({ timeout: 800 }).catch(() => {}); }
