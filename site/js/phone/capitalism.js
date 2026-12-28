@@ -35,7 +35,7 @@ function wallet(m, ctx) {
   const em = m.empire || [];
   return h("div", { class: "cap-pwallet" },
     // your black card, the same one that is on top of the pile on the TV
-    h("div", { class: "cap-pcard" }, h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), TYCOON[m.ty] ? tyEl(m.ty) : ctx.chip()), h("i", { class: "cap-emv" }),
+    h("div", { class: "cap-pcard" }, h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), TYCOON[m.ty] ? tyEl(m.ty) : ctx.chip()),
       h("div", { class: "cap-pcash", "aria-label": "Your cash" }, money(m.cash || 0)), h("b", { class: "cap-pname" }, ctx.name())),
     em.length ? h("div", { class: "cap-pemp" }, em.map((e) => street(e, em))) // your streets, a slim jewel each (Kevin 2026-12-28)
       : h("p", { class: "explain center" }, "No streets yet."),

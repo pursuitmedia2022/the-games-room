@@ -130,8 +130,6 @@ body.has-ladder:is([data-felt="money"], [data-felt="capglass"]) main, html.tv bo
 .cap-cardhd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cap-brand { font: 800 12px "Open Sans", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e2c07f; white-space: nowrap; }
 
-.cap-emv { display: block; width: 46px; height: 34px; border-radius: 6px; margin-top: 2px; background: linear-gradient(135deg, #f6dc9c, #b08a45);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 
 /* Capitalism lobby (Kevin): unselected options in white, the picked one gold; more room under each heading */
 .cap-opts .tg-opt { gap: 18px; }
