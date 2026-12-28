@@ -116,8 +116,9 @@ export function lostCity(holder, on) {
     if (since && fade < 1) { fade = Math.min(1, (performance.now() - since) / 900); if (fade === 1) redraw(); } // it fades in over the still board, and then the still snake goes
   };
   const unfilm = () => { if (!film) return; film.pause(); film.removeAttribute("src"); film.load(); film.remove(); film = null; };
-  // How sharp: as sharp as the screen, up to a point. If that is too slow the plants stop moving first, and only then is it drawn softer, never below 1280 across
+  // How sharp: as sharp as the screen, up to a point. If that is too slow it is drawn a little softer, then the plants stop moving, and only then is it drawn at 1280 across
   // (Kevin 2026-12-28: "the board looks super blurry"; it used to be 1280 on every TV, and down to 640 on a slow one).
+  const soft = TV ? 1600 : 1920;
   let most = TV ? 1920 : 2560, slow = 0, last = 0, drawn = 0; const t0 = performance.now(), moved = [];
   function size() { const w = holder.clientWidth || innerWidth, h = holder.clientHeight || innerHeight, r = Math.min(window.devicePixelRatio || 1, 2, most / Math.max(w, h * 16 / 9)); view.width = Math.max(2, Math.round(w * r)); view.height = Math.max(2, Math.round(h * r)); view.style.width = w + "px"; view.style.height = h + "px"; }
   /** What part of the jungle is on the screen. */
@@ -134,7 +135,7 @@ export function lostCity(holder, on) {
     // The camera glides at full speed; the leaves and the water need only half, and hardly anything with nobody there.
     const gap = now - last; if (gap < (gliding || shake ? (TV ? 28 : 14) : resting() ? 240 : 28)) return;
     last = now;
-    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 1280) { most = 1280; size(); } } } }
+    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (film && most > soft) { most = soft; size(); } else if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 1280) { most = 1280; size(); } } } }
     moved.forEach((f) => f()); draw(now);
   };
   view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); G = null; const v = view.cloneNode(); view.replaceWith(v); api.stop(); holder.classList.add("still"); });
