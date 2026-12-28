@@ -94,6 +94,11 @@ const tilesLogo = () => { const dir = "/brand/bums/logo/";
   const tile = (x, y, w, hh, n, turn) => `<span class="rp-tile" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${turn}"><img class="rp-back" src="${dir}back.webp" alt=""><img class="rp-face" src="${dir}t${n}.webp" alt=""></span>`;
   return `<span class="lgx-fit"><span class="lgx rpl" data-logo="rich-pickings" style="${TILES_BOX};--r:2.9878;--d:${(-Math.random() * 9 - 2).toFixed(2)}s">${[0, 1, 2, 3].map((k) => tile((14.01 + 18.16 * k).toFixed(2), 0, 17.51, 54.99, k, k + 1.5)).join("")}${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => tile((12.561 * k).toFixed(2), 57.18, 12.07, 42.82, k + 4, k + 3)).join("")}</span></span>`; };
 
+// Live at Eight (Kevin's pick 2026-12-28, "Rex Steals the Show"): Rex pops up between LIVE and AT, and his comb-over has a life of its own. The still one is made by tools/one-take-story/logo.py.
+const REX = "/brand/games/one-take.webp", REX_BOX = "aspect-ratio:1100/767";
+const rexLogo = () => { const pic = (n, c) => `<img class="${c}" src="/brand/one-take/${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx rxl" data-logo="one-take" style="${REX_BOX};--r:1.4342;--d:${(-Math.random() * 3).toFixed(2)}s"><span class="rxl-box"><span class="rxl-pop">${pic("rex/grin", "rxl-rex")}${pic("rex/hair", "rxl-rex rxl-hair")}</span></span>${pic("logo/word", "rxl-word")}</span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -114,6 +119,7 @@ export function fxLogo(src) {
   if (src === JOUST) return joustLogo();
   if (src === HEAP) return heapLogo();
   if (src === TILES) return tilesLogo();
+  if (src === REX) return rexLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -168,6 +174,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === JOUST) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${JOUST_BOX}">${joustLogo()}</span>`;
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
   if (src === TILES) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${TILES_BOX}">${tilesLogo()}</span>`;
+  if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
@@ -176,7 +183,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === TILES || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === TILES || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

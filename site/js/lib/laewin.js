@@ -164,7 +164,7 @@ export function boogie(K, won, nameless = false) {
   /* ---------- 19.3: take a bow, and one last trapdoor ---------- */
   function bow(T) {
     const t = T - END, bye = T - BYE, sway = sin(T * PI / B / 2) * clamp(t / .4) * (bye > 0 ? 0 : 1); X.save(); camera(800, 450, 1); shake(bye, 14); shake(bye - .52, 10); studio(.05); lamps(T, .6);
-    if (bye > .3) screen(() => { const L = PICS.logo, h = 250 * lerp(1.5, 1, spring((bye - .3) / .25)), w = h * L.naturalWidth / L.naturalHeight; put(L, 800 - w / 2, 318 - h / 2, w, h); });
+    if (bye > .3) screen(() => { const L = PICS.logo, h = 310 * lerp(1.5, 1, spring((bye - .3) / .25)), w = h * L.naturalWidth / L.naturalHeight; put(L, 800 - w / 2, 318 - h / 2, w, h); });
     if (bye < 0) tower(T, 0, sway * .55, -abs(sin(T * PI / B)) * 12); else { SPOTS.forEach(([x, , r], k) => { if (!r) door(rest[k], x, true, FLOOR + 26, .74); }); SPOTS.forEach(([x, y, r], k) => { const d = 2600 * max(0, bye - r * .05) ** 2; X.save(); X.beginPath(); X.rect(-200, -300, 2000, 300 + FLOOR + 30); X.clip(); if (d < 700) chip(rest[k], x, y + d, D, { turn: sin(T * 30 + k) * .1, sy: 1.08 }); X.restore(); }); }
     const f = clamp((bye - .14) / .38), hy = bye < 0 ? TOP - 26 - abs(sin(T * PI / B)) * 22 : lerp(TOP - 26, 690, easeIn(f) * .5 + f * f * .5), squash = bye > .52 ? exp(-(bye - .52) * 7) * cos((bye - .52) * 20) * .2 : 0; if (f >= 1) shade(800, 778, 190, .5);
     heroes(800 + sway * 44, hy, lerp(156, 200, f), { turn: bye < 0 ? sway * .12 : bye < .52 ? sin(T * 26) * .1 : 0, sy: 1 - squash, sx: 1 + squash, T }); X.restore(); heads(T, 882); confetti(t + 1.86);

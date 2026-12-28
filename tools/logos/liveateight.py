@@ -75,5 +75,5 @@ def trapdoor():
 {door("dl", lx)}{door("dr", rx - 60)}<g>{out}</g><g clip-path="url(#ld-c)">{fall}</g>''')
 if __name__ == "__main__":
     os.makedirs(sys.argv[1], exist_ok=True)
-    open(f"{sys.argv[1]}/one-take.svg", "w").write(clock())  # the game's logo: site/brand/games/one-take.svg
+    open(f"{sys.argv[1]}/one-take.svg", "w").write(clock())  # the logo until 2026-12-28; now tools/one-take-story/logo.py
     for n, f in (("a-sign", sign), ("b-telly", telly), ("c-clock", clock), ("d-trapdoor", trapdoor)): open(f"{sys.argv[1]}/{n}.svg", "w").write(f())

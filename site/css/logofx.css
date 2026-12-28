@@ -253,3 +253,15 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 @keyframes rp-face { 0%, 21%, 100% { transform: none; animation-timing-function: ease-in; } 3%, 18% { transform: scaleX(0); animation-timing-function: ease-out; } }
 @keyframes rp-back { 0%, 3%, 18%, 100% { transform: scaleX(0); animation-timing-function: ease-out; } 6%, 15% { transform: none; animation-timing-function: ease-in; } }
 @media (prefers-reduced-motion: reduce) { .rpl img { animation: none !important; } }
+
+/* Live at Eight (tools/one-take-story/logo.py), one round of 9 seconds: Rex's comb-over flips up and he slaps it down, then he ducks behind the letters and pops back */
+.pcard .lgx[data-logo="one-take"] { scale: .88; } /* 77% of its card (Kevin 2026-12-28: 75 to 79%) */
+.curtain .show span.curtain-logo:has(.rxl) { width: min(450px, 56vw, 60vh); filter: none; } /* taller than most; no shadow (Kevin 2026-12-25) */
+html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh); }
+.rxl-box { position: absolute; inset: 0; clip-path: inset(-25% 0 22% 0); }
+.rxl-pop { position: absolute; inset: 0; animation: rxl-pop 9s infinite; animation-delay: var(--d); }
+.pcard .mid .lgx .rxl-rex, .lgx-lobby .lgx .rxl-rex { position: absolute; inset: auto; left: 39.6%; top: 0; width: 35.5%; height: auto; max-width: none; }
+.pcard .mid .lgx .rxl-word, .lgx-lobby .lgx .rxl-word { position: absolute; inset: auto; left: 0; bottom: 0; width: 100%; height: auto; max-width: none; }
+.pcard .mid .lgx .rxl-hair, .lgx-lobby .lgx .rxl-hair { transform-origin: 10% 37%; animation: rxl-hair 9s infinite; animation-delay: var(--d); }
+@keyframes rxl-pop { 0%, 64% { transform: none; } 68.9% { transform: translateY(52%); opacity: 1; } 69%, 72% { transform: translateY(52%); opacity: 0; } 72.1% { transform: translateY(52%); opacity: 1; } 77% { transform: translateY(-3%); } 80%, 100% { transform: none; } }
+@keyframes rxl-hair { 0%, 34% { transform: none; } 37% { transform: rotate(-62deg); } 46% { transform: rotate(-52deg); } 50% { transform: rotate(6deg); } 53% { transform: rotate(-8deg); } 56%, 77% { transform: none; } 79% { transform: rotate(-22deg); } 83% { transform: rotate(5deg); } 86%, 100% { transform: none; } }

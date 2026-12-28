@@ -136,7 +136,7 @@ export function director(X, stars, winner, win = null) {
     const t = T - LIVE, beat = (high, off) => hop(T - S + IN, high, off); X.save(); camera(800, 450, lerp(1.12, 1, easeOut(t / 1.2))); studio(.12); [...stars.keys()].forEach((i) => beam(xOf(i), stars[i].ink, .55, Math.sin(T * 3 + i) * 70));
     [...stars.keys()].forEach((i) => { const u = i === winner ? 9 : t - .1 - Math.abs(SEAT[i] - SEAT[winner]) * .07; if (u < 0) return trap(i, true); trap(i, u < .25); X.save(); if (u < .5) { X.beginPath(); X.rect(xOf(i) - 150, -400, 300, 400 + FLOOR); X.ellipse(xOf(i), FLOOR, 70, 15, 0, 0, Math.PI); X.clip(); } else shade(xOf(i), FLOOR - 4, 110, .35);
       chip(i, xOf(i), FLOOR - 70 + (u < .5 ? lerp(200, 0, easeOut(u / .2)) - Math.sin(clamp((u - .06) / .44) * Math.PI) * 120 : beat(i === winner ? 40 : 22, SEAT[i] % 2 ? .5 : 0)), 126, { turn: u > .5 ? Math.sin(T * 7.85 + SEAT[i]) * .07 : 0 }); X.restore(); });
-    X.restore(); confetti(t + .9); heads(T - S + IN, 862); const L = PICS.logo, h = 330 * lerp(1.9, 1, spring(t / .26)) * (1 + .012 * Math.sin(T * 8)), w = h * L.naturalWidth / L.naturalHeight; X.save(); shake(t, 22); X.globalAlpha = clamp(t / .05); put(L, 800 - w / 2, 300 - h / 2, w, h); X.restore(); flash(t, .2);
+    X.restore(); confetti(t + .9); heads(T - S + IN, 862); const L = PICS.logo, h = 380 * lerp(1.9, 1, spring(t / .26)) * (1 + .012 * Math.sin(T * 8)), w = h * L.naturalWidth / L.naturalHeight; X.save(); shake(t, 22); X.globalAlpha = clamp(t / .05); put(L, 800 - w / 2, 300 - h / 2, w, h); X.restore(); flash(t, .2);
   }
   return (T) => {
     X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; (T < S ? smiles : T < LIVE ? oneTake : finale)(T);
