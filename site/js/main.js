@@ -293,7 +293,7 @@ async function route() {
     if (hb.adult && !(await gate(hb, mine))) return;
     // Into a hub from the table: the curtains close on the hub's logo, then open on its cards.
     if (document.body.classList.contains("home") && hb.logo)
-      return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, during: () => { if (mine === session) hubPage(hb); } });
+      return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, quiet: true, during: () => { if (mine === session) hubPage(hb); } });
     return hubPage(hb);
   }
   const back = hubOf(game.id);

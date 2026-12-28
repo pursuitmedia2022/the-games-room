@@ -10,7 +10,7 @@ import { profile } from "./profile.js";
 
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const DOOR = "/brand/vault-door.mp4", STILL = "/brand/vault-door-still.webp", END = 4.75;
-const SOUNDS = [["click", .56], ["click", .72], ["click", .84], ["click", .95], ["click", 1.06], ["click", 1.18], ["click", 1.34], ["reelstop", 1.54], ["lockin", 1.64], ["slide", 2.05, .8], ["cage", 1.8, .5], ["right", 3.6, .7]];
+const SOUNDS = [["click", .56], ["click", .72], ["click", .84], ["click", .95], ["click", 1.06], ["click", 1.18], ["click", 1.34], ["reelstop", 1.54], ["lockin", 1.64], ["slide", 2.05, .8], ["cage", 1.8, .5]];
 
 /** Where the doorway is on the film at t seconds: its middle and how big it is, in the film's own pixels. The camera is the film's: it starts back at D1, so the door fills three quarters of the height (Kevin 2026-12-28).
  * The room itself never moves: it is full size from the start, and the doorway opens up on it ("I can see all 4 edges ... Let's not do that", Kevin 2026-12-29). */

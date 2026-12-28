@@ -38,8 +38,8 @@ async function everythingReady() {
   if (held.length && !late) await everythingReady(); // something else turned up meanwhile
 }
 // `before`: a promise to wait for (a font, say) before the curtains start to close. `shut`: they are closed already (the app opens that way).
-// `opening`: runs as they start to open.
-export function curtain({ show, during, hold = 1200, before, shut: already = false, opening } = {}) {
+// `opening`: runs as they start to open. `quiet`: no velvet sound (the menu sections, Kevin 2026-12-29).
+export function curtain({ show, during, hold = 1200, before, shut: already = false, opening, quiet = false } = {}) {
   const run = async () => {
     await before;
     // Kevin wants the curtains every time, so they play even when the device asks for reduced motion.
@@ -54,7 +54,7 @@ export function curtain({ show, during, hold = 1200, before, shut: already = fal
       [{ transform: closing ? open : SHUT }, { transform: closing ? SHUT : open }],
       { duration: closing ? 980 : 1100, easing: closing ? "cubic-bezier(.62,.02,.18,1)" : "cubic-bezier(.38,0,.22,1)", fill: "forwards" }).finished.catch(() => {})));
     el.className = "curtain on"; void el.offsetWidth; root.classList.add("curtained"); held = [];
-    el.classList.add("closing"); if (!already) play("curtain");
+    el.classList.add("closing"); if (!already && !quiet) play("curtain");
     const shut = already ? null : move(true);
     // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
     const imgs = [...box.querySelectorAll("img")].map((i) => i.decode ? i.decode().catch(() => {}) : null);
@@ -68,7 +68,7 @@ export function curtain({ show, during, hold = 1200, before, shut: already = fal
     // Logo goes back out, the dark stage behind the panels clears, then the curtains open on the new page.
     el.classList.remove("showing"); el.classList.add("closed", "clear");
     await wait(show ? 650 : 50);
-    el.classList.remove("closing", "closed"); el.classList.add("opening"); play("curtain"); opening?.();
+    el.classList.remove("closing", "closed"); el.classList.add("opening"); if (!quiet) play("curtain"); opening?.();
     const open = move(false);
     await Promise.race([open, wait(700)]); root.classList.remove("curtained"); // the buttons that sit in front of the curtains come back once these are out of the way
     await open;
