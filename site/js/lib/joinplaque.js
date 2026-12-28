@@ -12,9 +12,9 @@ const loadQr = () => (qrLoaded ||= new Promise((res) => {
   const s = document.createElement("script"); s.src = "/vendor/qrcode.js"; s.onload = res; s.onerror = res; document.head.append(s);
 }));
 
-// The two plaques are pictures (black lacquer with rubies, red lacquer under it: Kevin's pick, 2026-12-28), made by
-// tools/plaque/luxe. Only the room's QR code and letters are drawn here, on the top one's ivory tile and black panel.
-const pic = (k) => `<img src="/brand/plaque/lacquer-${k}.webp" alt="" draggable="false">`;
+// The two plaques are pictures (black lacquer with small gold sunbursts, red under it: Kevin's pick, 2026-12-28), made by
+// tools/plaque/luxe (calmline). Only the room's QR code and letters are drawn here, on the top one's ivory tile and black panel.
+const pic = (k) => `<img src="/brand/plaque/gatsby-${k}.webp" alt="" draggable="false">`;
 function print(code, url) {
   const qr = qrcode(0, "M"); qr.addData(url); qr.make();
   const n = qr.getModuleCount(); let d = "";
