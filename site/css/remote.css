@@ -2,7 +2,7 @@
    Every button is the marquee gold bar (.mq in chips.css). js/phone/remote.js builds these. */
 .rm-view { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; text-align: center; }
 .rm-head { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 44px; }
-.rm-sign { width: min(64vw, 300px, 19dvh * 1.7); }
+.rm-sign { width: min(64vw, 300px, 20dvh * 1.61); }
 .rm-hublogo { width: min(62vw, 280px, 16dvh * 1.78); height: auto; display: block; }
 .rm-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4b07a;
   background: rgba(0,0,0,.25); color: #f1d9a6; display: grid; place-items: center; font-size: 18px; padding: 0; }
