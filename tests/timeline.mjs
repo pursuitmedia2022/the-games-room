@@ -27,7 +27,7 @@ const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { tak
 const state = (p) => p.evaluate(() => { const T = (s) => [...document.querySelectorAll(s)], fits = (e) => e.scrollHeight <= e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 && e.scrollWidth <= e.clientWidth + 1;
   const box = document.querySelector(".tl-box")?.getBoundingClientRect(), final = !!document.querySelector(".tl-in.final"), saying = document.querySelector(".tl-in.say");
   return { ask: !!document.querySelector(".tl-in.ask"), items: T(".tl-in.ask .label").map((e) => e.textContent), sorted: T(".tl-list .tl-tile").map((e) => [e.querySelector(".tl-y").textContent, e.querySelector(".label").textContent]), said: !!saying && !final, final, big: document.querySelector(".tl-in .tl-big")?.textContent || "", over: !!document.querySelector(".result"),
-    kick: document.querySelector(".tl-k")?.textContent || "", on: T(".tl-year.on").map((e) => e.textContent), spill: T(".tl-tile .label, .say:not(.final) .tl-big").some((e) => !fits(e)),
+    kick: document.querySelector(".tl-k")?.textContent || "", on: T(".tl-st.here em").map((e) => e.textContent), spill: T(".tl-tile .label, .say:not(.final) .tl-big").some((e) => !fits(e)),
     under: box && !final && !document.querySelector(".tl-list") ? T(".tl-ride").filter((e) => { const r = e.querySelector(".tl-chip").getBoundingClientRect(); return r.width && r.left < box.right - 6 && r.right > box.left && r.top < box.bottom - 4 && getComputedStyle(e).opacity > 0 && !e.getAnimations().length; }).length : 0 }; });
 
 /** Solo. gots: how many to get right in each round (repeats the last one); null = let the time run out. want: the stop to finish on. */
@@ -81,7 +81,7 @@ async function group() {
     }
     if (t.sorted.length && !settled) await shot(tv, `${T}order${round}`, 800);
     if (t.said && round && !settled && t.big.includes("going home")) { settled = true; await shot(tv, `${T}leaving`, 200); }
-    if (t.said && round && !settled) { if (round < 3) await shot(tv, `${T}flying${round}`, 250); await tv.waitForTimeout(1500); settled = true; await shot(tv, `${T}news${round}`); if (round === 1) for (const i of [0, 2, 6]) if (phones[i]) await shot(phones[i], `phone-res${i}`); }
+    if (t.said && round && !settled) { if (round < 3) await shot(tv, `${T}flying${round}`, 250); await tv.waitForTimeout(500); settled = true; await shot(tv, `${T}news${round}`); if (round === 1) for (const i of [0, 2, 6]) if (phones[i]) await shot(phones[i], `phone-res${i}`); }
     if (t.final) { await shot(tv, `${T}final`, 1300); for (const [i, ph] of phones.entries()) { const b = await ph.locator(".tl-page .tl-big").first().textContent({ timeout: 50 }).catch(() => ""); if (b) saw.add(b); if (i < 3) await shot(ph, `phone-end${i}`); } await homecoming(tv, T); }
     else if (t.said && settled) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
@@ -95,22 +95,23 @@ async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390], [375, 760]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
     await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
-    const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-year:not(.hid), .tl-today")].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > floor; }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
+    const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-st u, .tl-st em")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > (e.closest(".tl-st") ? innerHeight : e.closest(".tl-ride.line") ? innerHeight : floor)); }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
     check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`);
     if (width < 400) { for (const i of [0, 1, 2]) await p.locator("button.tl-tile").nth(i).click(); await shot(p, "tall-picked", 200); await p.locator(".tl-lever").click(); await shot(p, "tall-order", 700); await p.locator(".tl-in.say").waitFor(); await shot(p, "tall-news", 900); }
     await ctx.close();
   })); console.log("shapes looked at");
 }
-/** Every way 8 players can bunch up: none may cover another, the question, or run off the stage. */
+/** Every way 8 players can spread out: nobody in the scene may cover another, the question or the band, and nobody on the line may cover another. */
 async function crowd() {
   const p = await browser.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
-  const bad = await p.evaluate(async () => { const { park } = await import("/js/lib/tunnel.js"), out = []; let small = 9, worst = ""; const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647), r = seed(7);
-    for (let t = 0; t < 4000; t++) { const n = 1 + Math.floor(r() * 8), lo = Math.floor(r() * 12), wide = 1 + Math.floor(r() * 12), at = Array.from({ length: n }, () => Math.min(11, lo + Math.floor(r() * wide)));
-      const S = park(Array.from({ length: 12 }, (_, i) => at.filter((x) => x === i).length)).flatMap((l, i) => l.map((s) => ({ ...s, i }))); for (const s of S) if (s.k < small) { small = s.k; worst = String(at); };
-      const R = S.map((s) => ({ i: s.i, l: s.x - 70 * s.k, r: s.x + 70 * s.k, t: s.y - 105 * s.k, b: s.y + 70 * s.k }));
-      R.forEach((a, i) => { if (a.l < 40 || a.r > 1565 || a.t < 96 || a.b > 775 || (a.l < 612 && a.t < 392)) out.push(`${at} stop ${a.i} out of bounds ${[a.l, a.t, a.r, a.b].map(Math.round)}`); R.slice(i + 1).forEach((b) => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 6 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 12) out.push(`${at}: stops ${a.i} and ${b.i} overlap`); }); }); }
-    return { n: out.length, some: out.slice(0, 6), small, worst }; });
-  check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} at ${bad.worst}`); await p.close();
+  const bad = await p.evaluate(async () => { const { spots } = await import("/js/lib/tunnel.js"), out = []; let small = 9, line = 9; const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647), r = seed(7);
+    const G = { L: 231, R: 1287, foot: 790, y: 832, w: 1600, tall: false };
+    for (let t = 0; t < 4000; t++) { const n = 1 + Math.floor(r() * 8), lo = Math.floor(r() * 12), wide = 1 + Math.floor(r() * 12), at = Array.from({ length: n }, () => Math.min(11, lo + Math.floor(r() * wide))), scene = r() < .7 ? Math.max(...at) : at[0];
+      const S = spots(at, scene, G); for (const s of S) if (s.line) line = Math.min(line, s.k); else small = Math.min(small, s.k);
+      const R = S.map((s) => ({ line: !!s.line, l: s.x - 54 * s.k, r: s.x + 54 * s.k, t: s.y - 110 * s.k, b: s.y + 54 * s.k, y: s.y, h: 108 * s.k }));
+      R.forEach((a, i) => { if (a.l < 64 || a.r > 1536 || a.b > (a.line ? 800 : 770) || (!a.line && a.t < 425)) out.push(`${at} (${scene}) player ${i} out of bounds ${[a.l, a.t, a.r, a.b].map(Math.round)}`); R.slice(i + 1).forEach((b) => { if (a.line === b.line && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 4 && Math.abs(a.y - b.y) < a.h * .95) out.push(`${at} (${scene}): two players overlap`); }); }); }
+    return { n: out.length, some: out.slice(0, 6), small, line }; });
+  check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} in a scene, ${bad.line.toFixed(2)} on the line`); await p.close();
 }
 /** Before the intro film the start screen has the background tune; the film sings its own song with nothing else under it; the tune loops under the game;
  *  the second time round there is no film and the start screen sings. full = watch the film to its end instead of skipping it. */
