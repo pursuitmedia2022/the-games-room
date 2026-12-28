@@ -77,7 +77,7 @@ export const TROPHIES = [
   { id: "wheel", sec: "classic", game: "doodle-duel", name: "On a Roll", how: "Win three in a row", row: 3 },
   { id: "knightpiece", sec: "classic", game: "chess", name: "Horsing Around", how: "Win your first game", wins: 1 },
   { id: "queen", sec: "classic", game: "chess", name: "Yes, Queen", how: "Win with most of your army left", score: 1200 },
-  { id: "goose", sec: "classic", game: "chess", name: "Cooked Goose", how: "Beat the computer on Hard" },
+  { id: "goose", sec: "classic", game: "chess", name: "Cooked Goose", how: "Win a game on Hard" },
   { id: "castle", sec: "classic", game: "chess", name: "Rook and Roll", how: "Win five games", wins: 5 },
   { id: "moustache", sec: "classic", game: "phony", name: "Fake It", how: "Win your first game", wins: 1 },
   { id: "pinocchio", sec: "classic", game: "phony", name: "Nosey Parker", how: "Score 700 or more", score: 700 },
@@ -118,7 +118,7 @@ export const TROPHIES = [
   { id: "owl", sec: "top", name: "Know-It-Owl", how: "Win five in a row" },
   { id: "globe", sec: "top", name: "World Beater", how: "Win an online game" },
   { id: "campfire", sec: "top", name: "On Fire", how: "Win five games in a row" },
-  { id: "robot", sec: "top", name: "Bot Basher", how: "Beat the computer players ten times" },
+  { id: "robot", sec: "top", name: "Bot Basher", how: "Beat our characters ten times" },
   { id: "cup", sec: "top", name: "The Whole Lot", how: "Win every game at least once" },
   { id: "hunter", sec: "top", name: "Trophy Hunter", how: "Win fifty trophies" },
 ];

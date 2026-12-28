@@ -110,11 +110,11 @@ export default async function play(root, game) {
   const music = musicStart("broadside");
   const humans = gamePlayers();
   const party = isParty(humans);
-  const A = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
+  const A = humans[0], B = humans[1] || cpuPlayer(0, humans, { icon: saved?.rival });
   const many = humans.length > 2, players = many ? humans.slice(0, 8) : [A, B];
   players.forEach((p, k) => { p.score = 0; p.shots = new Map(); p.fleet = null; p.streak = 0; p.special = false; p.seen = []; p.side = many ? `s${k}` : k ? "n" : "p"; });
   const opp = (p) => (p === A ? B : A), you = (p) => p.name === "You", poss = (p) => (you(p) ? "Your" : `${p.name}\u2019s`), who = (p) => ({ name: p.name, rival: opp(p).name, foe: opp(p).cap });
-  const showOwn = (p) => !party && !p.cpu; // solo: your own ships show when the computer is firing at them
+  const showOwn = (p) => !party && !p.cpu; // solo: your own ships show when the other captain is firing at them
   const afloat = (p) => p.fleet.filter((s) => !s.sunk).length;
 
   const R = rail();
@@ -207,7 +207,7 @@ export default async function play(root, game) {
   let turn = saved ? saved.turn : 0, shotNo = saved ? saved.shotNo : 0, winner = null, lastSay = 0, sinks = 0, seaOf = null, stormy = null;
   if (saved) S.more();
   S.weather(skyNow());
-  const saveNow = () => store.save({ turn, shotNo, players: players.map((p) => ({ fleet: p.fleet.map(({ sink, side, wreck, alpha, ...x }) => x), shots: [...p.shots], score: p.score, streak: p.streak, special: p.special, seen: p.seen, cap: p.cap })) });
+  const saveNow = () => store.save({ rival: B.icon, turn, shotNo, players: players.map((p) => ({ fleet: p.fleet.map(({ sink, side, wreck, alpha, ...x }) => x), shots: [...p.shots], score: p.score, streak: p.streak, special: p.special, seen: p.seen, cap: p.cap })) });
   const free = (p) => (i) => !p.shots.has(i);
   saveNow();
   if (!saved) { // each captain has a word before the first shot

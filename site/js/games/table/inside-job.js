@@ -84,7 +84,7 @@ export default async function play(root, game) {
     }));
   }
   if (!life.alive) return;
-  for (let i = 0, full = players.length < 5 ? 6 : 0; players.length < full; i++) { const p = cpuPlayer(i, ""); p.who = spareCast(Object.keys(gone)); p.name = WHO[p.who].short; gone[p.who] = p.name; players.push(p); if (me) { L.take(p.who, p); await wait(420); } }
+  for (let i = 0, full = players.length < 5 ? 6 : 0; players.length < full; i++) { const p = cpuPlayer(i, players); p.who = spareCast(Object.keys(gone)); p.name = WHO[p.who].short; gone[p.who] = p.name; players.push(p); if (me) { L.take(p.who, p); await wait(420); } }
   await wait(1500); L.done();
   if (!life.alive) return;
   players = CAST.map((c) => players.find((p) => p.who === c.id)).filter(Boolean); // in the order they sit

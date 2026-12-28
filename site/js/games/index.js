@@ -39,7 +39,7 @@ GAMES.push(
   { ...T("inside-job", "Dinner with the Enemy", "party", "Hidden roles · 5 to 8 players", "1–8", "Allied agents at a Nazi banquet, in very bad disguises. Vote, serve, and trust nobody."), logo: "/brand/games/fake-moustache.webp" },
   { ...T("phony", "Phony", "party", "Secret word · 3 to 8 players", "3–8", "Everyone knows the secret word except the Phony. Give a clue, then find the faker."), logo: "/brand/games/phony.svg" },
   { ...T("double-bill", "Snakes Alive!", "classic", "Jungle dice race · 1 to 8 players", "1–8", "Race through the jungle to a temple full of gold. Climb the ladders, dodge the snakes and curse your friends."), logo: "/brand/games/double-bill.webp", load: () => import("./double-bill.js") },
-  T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play the computer or a friend. Move with the remote or your phone."),
+  T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play one of our characters or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · 1 to 8 players", "1–8", "Roll five dice, fill your score card and become the most wanted player in the West."),
   T("broadside", "Broadside", "classic", "Sea battle · 1 to 8 players", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
   T("motive", "Motive", "classic", "Murder mystery · 1 to 8 players", "1–8", "A murder at the Grand Hotel. Question the suspects, search in the dark and catch the killer."),

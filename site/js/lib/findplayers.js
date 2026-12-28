@@ -7,10 +7,10 @@ import { navView, navBar } from "./remote.js";
 import { Table } from "./online.js";
 import { SEATS, WAIT } from "../data/seats.js";
 
-/** The little screen beside a computer player's name. */
+/** The little poker chip beside a computer player's name, so nobody takes it for a person in another home. */
 export const cpuIcon = () => {
-  const e = h("i", { class: "cpu-i", role: "img", "aria-label": "Computer player" });
-  e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+  const e = h("i", { class: "cpu-i", role: "img", "aria-label": "Games Room character" });
+  e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
   return e;
 };
 const CROSS = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -19,12 +19,12 @@ export function findPlayers(box, game, version) {
   return new Promise((resolve) => {
     const table = new Table(game.id, version);
     box.style.minHeight = `${box.offsetHeight}px`; // the box keeps its size while what's in it changes
-    const title = h("div", { class: "lbl" }, "Finding players"), seats = h("div", { class: "fp-seats" }), fill = h("i"), big = h("b", { role: "timer" }), small = h("span", {}, "Then computer players join in");
+    const title = h("div", { class: "lbl" }, "Finding players"), seats = h("div", { class: "fp-seats" }), fill = h("i"), big = h("b", { role: "timer" }), small = h("span", {}, "Then our characters join in");
     const now = h("button", { class: "lobby-start", onclick: () => { now.disabled = true; table.now(); } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
     const stop = h("button", { class: "lobby-howto", "aria-label": "Cancel", title: "Cancel", html: CROSS, onclick: () => end(null) });
     const row = h("div", { class: "btn-row" }, now, stop), page = h("div", { class: "fp" }, title, seats, h("div", { class: "fp-line", "aria-hidden": "true" }, fill), h("p", { class: "fp-say" }, big, small), row);
     box.classList.add("finding"); box.append(page);
-    navView({ v: "tv", game: game.id, title: "Finding players", sub: "Computer players join in after 15 seconds." });
+    navView({ v: "tv", game: game.id, title: "Finding players", sub: "Our characters join in after 15 seconds." });
     const offBar = navBar([{ id: "now", label: "Start" }, { id: "cancel", label: "Cancel" }], (id) => (id === "now" ? now : stop).click());
 
     let here = 0, over = false;
@@ -50,7 +50,7 @@ export function findPlayers(box, game, version) {
     table.addEventListener("go", () => {
       clearInterval(timer); offBar(); paint();
       title.textContent = "Everybody is here"; big.textContent = "Here we go!"; fill.style.transform = "scaleX(0)";
-      small.replaceChildren(...(table.seats.some((s) => s.cpu) ? [cpuIcon(), "Computer player"] : []));
+      small.replaceChildren(...(table.seats.some((s) => s.cpu) ? [cpuIcon(), "Games Room character"] : []));
       row.classList.add("off"); now.disabled = stop.disabled = true;
       setTimeout(() => end(table), 2400);
     });

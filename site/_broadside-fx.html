@@ -32,7 +32,7 @@ const q = new URLSearchParams(location.search), demo = q.get("v") || "menu", fas
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const cellsOf = (start, len, vert) => Array.from({ length: len }, (_, k) => (vert ? start + k * 10 : start + k));
 const mkFleet = (lay) => lay.map(([st, v], i) => ({ name: FLEET[i][0], len: FLEET[i][1], vert: !!v, cells: cellsOf(st, FLEET[i][1], !!v), hits: 0 }));
-const A = { name: "You", color: "--p1", icon: null, slot: 0 }, B = { name: "The Computer", color: "--p3", slot: 2 };
+const A = { name: "You", color: "--p1", icon: null, slot: 0 }, B = { name: "Olaf", color: "--p3", slot: 2 };
 A.fleet = mkFleet([[1, 0], [20, 1], [22, 1], [71, 0], [38, 1]]);
 B.fleet = mkFleet([[13, 0], [45, 1], [80, 0], [9, 1], [66, 0]]);
 // shots already fired: A's shots land on B's chart
@@ -57,7 +57,7 @@ function draw(aimAt, aim) {
     return h("div", { class: "bs-side" + (target ? " aimed" : "") },
       h("div", { class: "bs-head" }, badge(p), h("span", { class: "bs-afloat" }, `${afloat(p)} SHIPS AFLOAT`)),
       fleetRow(p.fleet.map((x, i) => (x.sunk ? i : -1)).filter((i) => i >= 0)),
-      chart, h("div", { class: "bs-print" }, p === A ? "Your waters" : "The Computer's waters"));
+      chart, h("div", { class: "bs-print" }, p === A ? "Your waters" : "Olaf's waters"));
   }));
 }
 const side = (p) => boards.querySelectorAll(".bs-side")[players.indexOf(p)];

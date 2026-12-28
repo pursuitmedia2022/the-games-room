@@ -62,7 +62,7 @@ export default async function play(root, game) {
   const party = isParty(humans);
   const players = humans.map((p) => ({ ...p }));
   let ci = 0;
-  while (players.length < 3) players.push(cpuPlayer(ci++, "")); // the computers are whichever tycoons are left (named in cast())
+  while (players.length < 3) players.push(cpuPlayer(ci++, players)); // the computers are whichever tycoons are left (named in cast())
   const me = party ? null : players[0];
 
   /* ---------- the whole game state ---------- */
@@ -988,5 +988,5 @@ export default async function play(root, game) {
   const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; hp.ty = p?.ty; return hp; });
   music();
   if (players.every((p) => p === winner || P(p).out)) earn("greedwich", winner);
-  finish(ui.body, game, scored, { end: { winners: scored.filter((p) => p.id === winner.id) }, lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and buildings."], onAgain: () => play(root, game) });
+  finish(ui.body, game, scored, { end: { winners: scored.filter((p) => p.id === winner.id), title: winner.cpu ? `${winner.name} drank the lot` : undefined }, lines: [`${winner.name} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and buildings."], onAgain: () => play(root, game) });
 }
