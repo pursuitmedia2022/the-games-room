@@ -15,7 +15,7 @@ def sheet(names, cols, n, w):
 sheet([f"c{i:02d}" for i in range(16)] + ["a0", "a1"], 6, "saucer", 560)   # 16 frames of flying with the lights going round, then two of the alarm
 sheet([f"t{i:02d}" for i in range(14)], 5, "tip", 420)                     # tipping on to its side, with nobody in it
 sheet([f"h{i}" for i in range(8)], 4, "hull", 560)                          # nobody at the wheel: he's down in the field, or the winner has pinched it
-rim = Image.open(SPR / "rim.png").convert("RGBA"); S = 4; m = Image.new("L", (rim.width * S, rim.height * S), 255); c = rim.width * S / 2; r = .757 / 1.15 * c
+rim = Image.open(SPR / "rim.png").convert("RGBA"); S = 4; m = Image.new("L", (rim.width * S, rim.height * S), 255); c = rim.width * S / 2; r = .857 / 1.15 * c
 ImageDraw.Draw(m).ellipse((c - r, c - r, c + r, c + r), fill=0); m = m.resize(rim.size, Image.LANCZOS); a = rim.getchannel("A"); rim.putalpha(Image.composite(a, m, m.point(lambda v: 255 if v == 255 else 0))); save(rim, "rim", 90)
 save(Image.open(SPR / "hub.png").convert("RGBA"), "hub", 90); save(tight(Image.open(SPR / "ptr.png").convert("RGBA")), "pointer", 90)
 save(Image.open(SRC / "field.png").convert("RGB").resize((1600, 900), Image.LANCZOS), "field", 84)
@@ -26,3 +26,7 @@ for n in ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"]:
 b = Image.open(SRC / "box.png").convert("RGBA"); save(tight(b.crop((round(b.width * .87), 0, b.width, round(b.height * .42)))), "flag")
 for i in ["i1", "i2", "i3", "i4", "i5", "i7", "i8"]: cut(i, 260)
 for n, w in [("cow", 460), ("dunny", 330), ("sheep", 230), ("ute", 480), ("h-ufo", 220)]: cut(n, w, "alien" if n == "h-ufo" else None)
+# the fence: two rails of real planks that meet end to end, and the posts behind the joins (one tile is 960 wide on the page, saved at 1.5 times)
+from PIL import ImageEnhance
+R = [Image.open(SRC / f"rail{i}.png").convert("RGBA").resize((736, 54), Image.LANCZOS) for i in (1, 2)]; F = Image.new("RGBA", (1440, 54)); F.alpha_composite(R[0], (0, 0)); F.alpha_composite(R[1], (704, 0)); save(ImageEnhance.Brightness(F).enhance(1.12), "rail", 88)
+P = Image.open(SRC / "fpost.png").convert("RGBA"); P = P.resize((66, round(66 * P.height / P.width)), Image.LANCZOS); B = Image.new("RGBA", (720, P.height)); B.alpha_composite(P, (327, 0)); save(ImageEnhance.Brightness(B).enhance(.86), "fence-post", 88)

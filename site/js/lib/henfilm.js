@@ -7,7 +7,7 @@ import { castOf } from "./film.js";
 import { cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
 
 const { sin, cos, abs, exp, PI, floor, max, min } = Math, W = 1600, H = 900, DIR = "/brand/chickens/", PIC = {};
-const NAMES = { barn: "barn", egg: "egg", open: "open", cry: "fox-cry", host: "fox-host", ...Object.fromEntries(["strain", "wow", "gold", "half", "lid", "chick", "pig", "goat", "cow", "white", "brown", "bucket", "tractor", "cart", "road", "fox"].map((n) => [n, "film/" + n])), logo: "/brand/hubs/games/chickens.webp" };
+const NAMES = { barn: "barn", egg: "egg", open: "open", cry: "fox-cry", host: "fox-host", ...Object.fromEntries(["strain", "wow", "gold", "half", "front", "lid", "chick", "pig", "goat", "cow", "white", "brown", "bucket", "tractor", "cart", "road", "fox"].map((n) => [n, "film/" + n])), logo: "/brand/hubs/games/chickens.webp" };
 let loading = null;
 const one = ([n, f]) => new Promise((done) => { const i = new Image(); i.onload = () => { PIC[n] = i; done(true); }; i.onerror = () => done(false); i.src = f[0] === "/" ? f : `${DIR}${f}.webp`; });
 const load = () => (loading ||= Promise.all([...Object.entries(NAMES).map(one), document.fonts?.load('400 40px "Lilita One"').then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
@@ -121,7 +121,7 @@ export function eggFilm(X, stars) {
     if (burst < 0) { put("gold", 250, 800 + sin(t * 95) * 8, GY - 118, sin(t * 60) * .07); }
     else {
       const up = back(u(burst, .02, .3)), h2 = burst > .5 ? hop(t, 44) : 0, l = u(burst, 0, 1.1); stand("half", 250, 800, GY + 44); // he stands in his shell
-      X.save(); X.beginPath(); X.rect(0, -400, W, 400 + GY - 72); X.clip(); stand("chick", 235, 800, GY + 190 - up * 215 - h2, burst > .5 ? sin((t - SONG) / BEAT * PI) * .1 : 0, 1, 1 + sin(cl(burst / .3) * PI) * .16); X.restore();
+      stand("chick", 235, 800, GY + 190 - up * 215 - h2, burst > .5 ? sin((t - SONG) / BEAT * PI) * .1 : 0, 1, 1 + sin(cl(burst / .3) * PI) * .16); stand("front", 250, 800, GY + 44);
       if (l < 1) put("lid", 250, 800 + l * 900, GY - 210 - sin(l * PI * .8) * 330 + l * l * 420, l * 7); K.feathers(800, GY - 140, u(burst, 0, 1.4), 14, 380);
     }
     words(t, HATCH + .42, 11.1, "Cheep.", 800, 210, 120, -.04, "#fff"); if (logo) { X.fillStyle = `rgba(40,16,2,${.34 * logo})`; X.fillRect(-40, -40, W + 80, H + 80); } K.logo(logo, 900, 255); X.restore(); K.flash(u(t, HATCH - .02, HATCH + .25));
@@ -208,9 +208,9 @@ export function danceFilm(X, stars, n = 1, title = "You win!", cash = "$1,000,00
     [["cow", 215, 150], ["goat", 185, 345], ["pig", 230, 1255], ["white", 195, 1450]].forEach(([m, w, x], i) => beast(t, m, w, x, 650, i, born ? 40 : 10)); const L = rest.length; rest.forEach((p, i) => { const left = i % 2 === 0, r = floor(i / 2), x = left ? 455 - r * 135 : 1145 + r * 135; dancer(t, born ? p.chip : p.shock, 152, x, 735 + (r % 2) * 30, i, born ? 46 : 8); });
     if (!born) { const g = back(u(t, FINALE, FINALE + .35)); shade(800, GY + 40, 280, 1); X.save(); X.translate(800, GY + 52); X.rotate(sin(t * 47) * .05 * u(t, FINALE + .4, BORN)); stand("gold", 440 * g * (n > 1 ? 1.1 : 1), 0, 0); X.restore(); }
     else {
-      const pop = back(u(s, 0, .32)), j = s > .6 ? hop(t, 40) : 0, z = n > 4 ? 160 : n > 2 ? 195 : n > 1 ? 225 : 270, l = u(s, 0, 1.2); shade(800, GY + 44, 340, 1); X.save(); X.beginPath(); X.rect(0, -300, W, GY - 118 + 300); X.clip();
-      leads.forEach((p, i) => { const x = 800 + (i - (n - 1) / 2) * min(z * .95, 560 / n * 1.6), y = lerp(GY + 60, 508, pop) - j - (n > 1 ? abs(i - (n - 1) / 2) * -14 : 0); star(p.chip, z, x, y, s > .6 ? sway(t, .1) : 0, 1, 1 + sin(cl(s / .3) * PI) * .14); }); X.restore();
-      stand("half", big, 800, GY + 58, 0, 1, n > 1 ? .68 : 1); if (l < 1) put("lid", 390, 800 + l * 1000, 470 - sin(l * PI * .8) * 420 + l * l * 500, l * 7);
+      const pop = back(u(s, 0, .32)), j = s > .6 ? hop(t, 40) : 0, z = n > 4 ? 160 : n > 2 ? 195 : n > 1 ? 225 : 270, l = u(s, 0, 1.2); shade(800, GY + 44, 340, 1); stand("half", big, 800, GY + 58, 0, 1, n > 1 ? .68 : 1);
+      leads.forEach((p, i) => { const x = 800 + (i - (n - 1) / 2) * min(z * .95, 560 / n * 1.6), y = lerp(GY + 10, n > 1 ? 580 : 588, pop) - j - (n > 1 ? abs(i - (n - 1) / 2) * -14 : 0); star(p.chip, z, x, y, s > .6 ? sway(t, .1) : 0, 1, 1 + sin(cl(s / .3) * PI) * .14); });
+      stand("front", big, 800, GY + 58, 0, 1, n > 1 ? .68 : 1); if (l < 1) put("lid", 390, 800 + l * 1000, 470 - sin(l * PI * .8) * 420 + l * l * 500, l * 7);
       for (let i = 0; i < 6; i++) { const q = u(s, .25 + i * .09, .7 + i * .09), to = [-560, -420, -285, 285, 420, 560][i]; if (q <= 0) continue; const y = GY + 82 - sin(q * PI) * 300 - (q >= 1 ? hop(t + i * .07, 46) : 0); stand("chick", 112, 800 + to * out(q), y, q < 1 ? q * 6.28 : sway(t, .16)); }
       const f = u(s, 1.1, 1.6); if (f > 0) { const x = lerp(1800, 1395, out(f)); shade(x, 850, 105, .8); put("cry", 200, x, 765 - hop(t, 12), sin(t * 8) * .05); }
       K.feathers(800, 520, u(s, 0, 1.5), 26, 620); words(t, BORN + .45, DANCE_LEN + 1, title, 800, 118, min(140, 2300 / max(8, title.length))); if (cash) words(t, BORN + .95, DANCE_LEN + 1, cash, 800, 228, 92, .02, "#fff");

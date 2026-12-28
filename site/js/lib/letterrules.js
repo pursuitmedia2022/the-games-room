@@ -1,9 +1,9 @@
 // TAKE ME TO YOUR LETTER, the sums and the words: no screen in here, so the tests can play thousands of rounds.
-// Spin the saucer, call a letter, read the message from Earth. Two wedges are ABDUCTED and four are powers, a new mix every round.
+// Spin the saucer, call a letter, read the message from Earth. Three wedges are ABDUCTED and five are powers, a new mix every round.
 // The game itself is games/table/take-me-to-your-letter.js, the stage lib/letterstage.js, the phrases data/letterphrases.js.
 import { shuffle } from "./util.js";
 
-export const ROUNDS = 4, WEDGES = 16, VOWEL = 250, BONUS = 1000, GRAB = 500;
+export const ROUNDS = 4, WEDGES = 20, VOWEL = 250, BONUS = 1000, GRAB = 500;
 export const ABC = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], VOWELS = [..."AEIOU"], CONS = ABC.filter((c) => !VOWELS.includes(c));
 export const isLetter = (c) => /[A-Z]/.test(c), money = (n) => "$" + Math.round(n).toLocaleString("en-US");
 
@@ -13,17 +13,17 @@ export const POWERS = {
   zap: { name: "Zap!", pic: "i2", does: "Blasts four letters that aren’t there." },
   cow: { name: "Super Cow", pic: "i4", does: "Next time you’re abducted, she goes instead." },
   freeze: { name: "Freeze", pic: "i5", does: "Somebody misses a go." },
-  swap: { name: "Brain swap", pic: "i3", does: "Swap this round’s money with somebody." },
+  swap: { name: "Halfwit", pic: "i3", does: "Take half of somebody’s money this round." },
   crop: { name: "Crop circle", pic: "i7", does: "A free vowel." },
   mind: { name: "Mind control", pic: "i8", does: "The next player spins for you." },
 };
 
-/** A new wheel: 16 wedges, clockwise from the top. Numbers, "x2", "abducted" and four of the powers. With nobody else to pick on, only the powers that work alone. */
+/** A new wheel: 20 wedges, clockwise from the top (Kevin 2026-12-28: "Maybe add more pieces"). Numbers, "x2", "abducted" and five of the powers. With nobody else to pick on, only the powers that work alone. */
 export function newWheel(round = 1, players = 4) {
   const keys = shuffle(Object.keys(POWERS).filter((k) => players > 1 || !["grab", "freeze", "swap", "mind"].includes(k))), last = round >= ROUNDS, k = last ? 2 : 1;
-  const four = [0, 1, 2, 3].map((i) => keys[i % keys.length]), cash = shuffle([200, 250, 300, 400, 500, 600, 700, 800]).map((n) => n * k), W = [];
-  // powers at 2, 6, 10 and 14; abducted at 4 and 12; the top prize and the x2 opposite each other, and cash in between
-  for (let i = 0; i < WEDGES; i++) W.push(i % 4 === 2 ? four[(i - 2) / 4] : i % 8 === 4 ? "abducted" : i === 0 ? 1000 * k : i === 8 ? "x2" : cash.pop());
+  const five = [0, 1, 2, 3, 4].map((i) => keys[i % keys.length]), cash = shuffle([200, 250, 300, 350, 400, 500, 600, 700, 800, 900]).map((n) => n * k), W = [];
+  // powers at 2, 6, 10, 14 and 18; abducted at 5, 12 and 19, right beside the top prize; the x2 across from it, and cash in between
+  for (let i = 0; i < WEDGES; i++) W.push(i % 4 === 2 ? five[(i - 2) / 4] : i % 7 === 5 ? "abducted" : i === 0 ? 1000 * k : i === 9 ? "x2" : cash.pop());
   return W;
 }
 export const isPower = (w) => typeof w === "string" && w in POWERS;

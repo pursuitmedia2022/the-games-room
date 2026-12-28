@@ -19,7 +19,7 @@
 .lgx-shine i { position: absolute; top: 0; bottom: 0; left: -60%; width: 60%; transform: skewX(-18deg);
   background: linear-gradient(90deg, transparent, rgba(255, 246, 214, .75) 50%, transparent); mix-blend-mode: screen;
   animation: lgx-shine 7s infinite; animation-delay: var(--d); }
-@keyframes lgx-shine { 0%, 62% { left: -60% } 82%, 100% { left: 110% } }
+@keyframes lgx-shine { 0%, 62% { transform: skewX(-18deg) } 82%, 100% { transform: translateX(283.333%) skewX(-18deg) } } /* moved, not redrawn: a changing `left` repainted the logo all the time */
 
 /* smoke rising off a logo, past its own edges */
 .pcard .mid .lgx .lgx-smoke, .lgx-lobby .lgx .lgx-smoke { inset: auto; max-width: none; pointer-events: none; }

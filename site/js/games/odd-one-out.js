@@ -124,6 +124,7 @@ export default async function play(root, game) {
   }
   function frame() {
     if (!life.alive || (!stage.isConnected && T > 1)) return;
+    if (!bitten && !wet && performance.now() - last < 30) return requestAnimationFrame(frame); // drifting along: 30 times a second is plenty (a bite or a splash gets them all)
     const now = performance.now(), dt = clock.paused ? 0 : Math.min(0.1, (now - last) / 1000); last = now; T += dt;
     if (dt) {
       back.clear();
