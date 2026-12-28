@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SCENES = """kings-cup/bath-room pyramid/drop/palace slope/scene balls-deep/room last-orders/flood disgrace/hall five-dice/saloon
-double-bill/board/plate doghouse/club chess/hall inside-job/room inside-job/room-police
+double-bill/board/plate doghouse/club chess/hall
 letter/field capitalism/island/wide one-take/stage one-take/podiums chickens/barn chickens/nests greedy/cave greedy/awake""".split()
 DICE = [f"five-dice/{k}{n}" for k in ("in", "up") for n in range(1, 7)]  # 6 x 4 frames each, all twelve loaded at once
 # Scenes fill the whole screen, so a TV gets them as they are, and only the ones wider than it can show are cut down (Kevin 2026-12-28: the Snakes Alive! and

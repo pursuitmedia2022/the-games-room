@@ -29,7 +29,7 @@ const TRACKS = {
   // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
   motivesong: N("itwasntme", 47.6, .26), itwasthem: N("itwasthem", 13.2, .26), cellblock: N("cellblock", 31.6, .26), motive: N("suspecttango", 71.08331, .13),
   // Inside Job (Kevin 2026-12-25): "Rat in the Family" is sung on the start screen; "Tiptoe" loops under the game
-  tabledance: N("tabledance", 32.2, .26), /* the winner's film, lib/ijwinfilm.js */ cheesegone: N("cheesegone", 12.68, .26), ratfamily: N("ratfamily", 48.43093, .26), insidejob: N("tiptoe", 59.97805, .13),
+  cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
@@ -102,7 +102,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

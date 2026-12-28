@@ -1,7 +1,7 @@
-// Inside Job: plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
+// Fake Moustache (inside-job): plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
 // through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
 // Usage: node tests/insidejob.mjs http://127.0.0.1:8787 [shots-dir] [rounds]
-// The phones flick, drag and slide as often as they tap, so both ways are tried.
+// The phones flick the glasses and dishes as often as they tap, so both ways are tried.
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
@@ -52,7 +52,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
 // Solo on the TV: skip the film, then press whatever the game offers.
 let wins = 0; // how often the winner's film came on
 const skipFilm = async () => { if (await tv.locator('.film[aria-label="The winner\'s film"]').count()) { wins++; await tv.waitForTimeout(1500); if (shots) await tv.screenshot({ path: `${shots}/winfilm-${wins}.png` }); } const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
-const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".mn-tap", ".mn-hand button", ".mn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
+const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".fm-tap", ".fm-hand button", ".fm-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
 // Party: a TV and the phones.
@@ -86,25 +86,24 @@ async function phoneTurn(ph, i) {
   const pad = (s) => ph.locator("#pad " + s), has = async (s) => !!(await pad(s).count());
   const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.waitForTimeout(350); await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
   const go = pad(".go:not([disabled])"), press = async () => { if (await go.count()) await go.first().click({ timeout: 800 }).catch(() => {}); };
-  if (!(await has(".mnp"))) return;
-  if (await has(".mnp-track")) { await snap("crew"); if (rnd(2)) await drag(ph, pad(".mnp-track"), -120, 0); return press(); }
-  if (await has(".mnp-peek")) {
+  if (!(await has(".fmp"))) return;
+  const title = async () => (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24);
+  if (await has(".fmp-track")) { await snap("cast"); if (rnd(2)) await drag(ph, pad(".fmp-track"), -120, 0); return press(); }
+  if (await has(".fmp-peek")) {
     const idle = !(await has(".go")); if (idle && phoneShot.peek) return; await snap(idle ? "idle" : "role");
-    const b = await pad(".mnp-peek").boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(80); await snap(idle ? "peek" : "role-open"); await ph.mouse.up(); return press();
+    const b = await pad(".fmp-peek").boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(80); await snap(idle ? "peek" : "role-open"); await ph.mouse.up(); return press();
   }
-  if (await has(".mnp-dark")) { await clickAny(pad(".mnp-who")); await drag(ph, pad(".mnp-dark"), 60, 40); await snap("torch"); return press(); }
-  if (await has(".mnp-who")) { await clickAny(pad(".mnp-who")); await snap("pick" + (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24)); return press(); }
-  const cards = pad(".mnp-cards button.ij-card"), n = await cards.count();
+  if (await has(".fmp-who")) { await clickAny(pad(".fmp-who")); await snap("pick" + await title()); return press(); }
+  const cards = pad(".fmp-list button, .fmp-two button"), n = await cards.count();
   if (n) {
-    const burn = await has(".mnp-candle"), c = cards.nth(rnd(n)); await snap(burn ? "burn" : (await has(".mnp-pair")) ? "vote" : "play");
-    if (rnd(2)) { await c.click({ timeout: 800 }).catch(() => {}); return press(); }
-    if (!burn) return drag(ph, c, 0, -220);
-    const a = await c.boundingBox({ timeout: 500 }).catch(() => null), f = await pad(".mnp-candle").boundingBox({ timeout: 500 }).catch(() => null); if (a && f) await drag(ph, c, f.x + f.width / 2 - a.x - a.width / 2, f.y + f.height / 2 - a.y - a.height / 2); return;
+    const bin = await has(".fmp-list"), c = cards.nth(rnd(n)); await snap(bin ? "bin" : (await has(".fmp-pair")) ? "vote" : "serve");
+    if (bin || rnd(2)) { await c.click({ timeout: 800 }).catch(() => {}); return press(); }
+    return drag(ph, c, 0, -220);
   }
-  if (await go.count()) await snap("other" + (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24));
+  if (await go.count()) await snap("other" + await title());
   const g = await go.count(); if (g) await go.nth(rnd(g)).click({ timeout: 800 }).catch(() => {});
 }
 for (let r = 0; r < RUNS; r++) await playOn("inside-job", "party", async () => { await skipFilm(); await Promise.all(phones.map(phoneTurn)); });
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
-console.log("Inside Job passed solo and with phones.");
+console.log("Fake Moustache passed solo and with phones.");

@@ -1,8 +1,5 @@
-// Inside Job cast (Kevin 2026-12-09): six poker-chip characters built like the Capitalism banker chip, and the two
-// ways they talk: a comment square in the middle of the table under the board (small moments and random chatter) and a
-// full-screen moment (taken for a ride, the raid, the win). Lines live in data/ijlines.js.
-import { h, shuffle } from "./util.js";
-import { RANDOM, CARD, EVENT } from "../data/ijlines.js";
+// The mafia crew from the old Inside Job (Kevin 2026-12-09), poker-chip characters built like the Capitalism banker chip. That game is gone
+// (it is Fake Moustache now); Last Card! still deals these as players.
 const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
 const wrap = (inner) => `<svg viewBox="-14 -40 128 146" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 const L = (d, c, w = 2.8) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -73,39 +70,3 @@ export const CHARS = [
       <path transform="translate(50 -2) scale(.55)" d="M0 -10 L2.9 -3.1 L9.5 -3.1 L4.2 1.2 L6.2 8 L0 4 L-6.2 8 L-4.2 1.2 L-9.5 -3.1 L-2.9 -3.1 Z" fill="#f2d58e"/>
       ${F("M22 10 H78 Q80 18 70 19 H30 Q20 18 22 10 Z", "#0b1a33", `stroke="#d4b07a" stroke-width="1.6"`)}</g>`) },
 ];
-export const charSvg = (id) => CHARS.find((c) => c.id === id).svg;
-
-const SIG = { don: "The Don", consigliere: "The Consigliere", muscle: "The Muscle", rat: "The Rat", insideman: "The Inside Man", fed: "The Fed" };
-const WHO = { don: "THE DON", consigliere: "THE CONSIGLIERE", muscle: "THE MUSCLE", rat: "THE RAT", insideman: "THE INSIDE MAN", fed: "THE FED" };
-// lines are dealt from shuffled decks so nothing repeats until a deck runs out
-const decks = new Map();
-function deal(key, list) { let d = decks.get(key); if (!d || !d.length) { d = shuffle(list.map((_, i) => i)); decks.set(key, d); } return list[d.pop()]; }
-const fill = (t, v = {}) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "someone");
-/** A random line from a character (who omitted = any of them). Returns [who, text]. */
-export function randomLine(v, who = null) { const w = who || shuffle(Object.keys(RANDOM))[0]; return [w, fill(deal("r:" + w, RANDOM[w]), v)]; }
-/** The comment for a card going down (B or E). */
-export function cardLine(k, v) { const [w, t] = deal("c:" + k, CARD[k]); return [w, fill(t, v)]; }
-/** An event line (notrust, chaos, danger, ride, raid, imrh, imride, family). */
-export function eventLine(k, v) { const [w, t] = deal("e:" + k, EVENT[k]); return [w, fill(t, v)]; }
-
-const chipEl = (who) => { const s = h("span", { class: "ijc-char" }); s.innerHTML = charSvg(who); return s; };
-const leave = (ms) => new Promise((res) => { const t = setTimeout(res, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); res(); }, { once: true }); });
-
-/** The comment square in the middle of the table, under the board. Resolves when it has gone. */
-export async function comment(host, [who, line], { eye = "", sub = null, ms = 4200 } = {}) {
-  if (!host) return;
-  const box = h("div", { class: "ijc-box", role: "status" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye || WHO[who]), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null));
-  host.replaceChildren(box); host.classList.add("on");
-  await leave(ms);
-  box.classList.add("out"); await leave(380);
-  if (host.firstChild === box) { host.replaceChildren(); host.classList.remove("on"); }
-}
-/** A full-screen moment over the game. Tap to skip. Resolves when it has gone. */
-export async function bigEvent([who, line], { eye = "", sub = null, ms = 5200 } = {}) {
-  let done;
-  const el = h("div", { class: "ijc-full", role: "dialog", "aria-label": eye, onclick: () => done && done() },
-    h("div", { class: "ijc-fbox" }, chipEl(who), h("div", { class: "ijc-txt" }, h("div", { class: "ijc-eye" }, eye), h("div", { class: "ijc-line" }, line), sub ? h("div", { class: "ijc-sub" }, sub) : null, h("div", { class: "ijc-sig", "data-who": who }, SIG[who]))));
-  document.body.append(el);
-  await Promise.race([leave(ms), new Promise((r) => (done = r))]);
-  el.classList.add("out"); await leave(450); el.remove();
-}

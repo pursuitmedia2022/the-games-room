@@ -44,7 +44,7 @@ const LOOK = {
   "double-bill": { chip: [122, 64], win: (w) => `${w} struck Aztec gold`, none: "Everybody’s sinking", alone: "Glug, glug, glug!", out: "Glug, glug, glug!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },
-  "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You're on dish duty!" },
+  "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You’re on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);
 

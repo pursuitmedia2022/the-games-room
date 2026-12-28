@@ -17,7 +17,7 @@ export const TROPHIES = [
   { id: "paint", sec: "classic", game: "spectrum", name: "Spot On", how: "Guess the exact colour" },
   { id: "cannon", sec: "classic", game: "broadside", name: "Not a Scratch", how: "Win without losing a ship" },
   { id: "dice", sec: "classic", game: "five-dice", name: "Five Alive", how: "Roll five the same" },
-  { id: "spaghetti", sec: "classic", game: "inside-job", name: "Double Agent", how: "Win as Family and as a Rat" },
+  { id: "spaghetti", sec: "classic", game: "inside-job", name: "Double Agent", how: "Win as an Ally and as a Nazi" },
   { id: "wordpot", sec: "classic", game: "wordsmith", name: "Big Mouth", how: "Use all seven tiles at once" },
   { id: "mammoth", sec: "classic", game: "doodle-duel", name: "Cave Da Vinci", how: "Everybody guesses your drawing" },
   { id: "goose", sec: "classic", game: "chess", name: "Your Goose Is Cooked", how: "Beat the computer on Hard" },

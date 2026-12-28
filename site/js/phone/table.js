@@ -9,7 +9,7 @@ import { restSrc } from "../lib/rolldice.js";
 import { handName } from "../lib/fivestage.js";
 import { C3_LOOKS } from "./classic3.js";
 import { THRONE_LOOKS } from "./throne.js";
-import { ij } from "./insidejob.js";
+import { fm } from "./fakemoustache.js";
 import { pn } from "./phony.js";
 import { cap, capty } from "./capitalism.js";
 import { bp, bppick, bpthrow } from "./ballsdeep.js";
@@ -344,7 +344,7 @@ function confess(m, ctx, who, [yes, no], tip) {
 const tos = (m, ctx) => confess(m, ctx, "You’re in the booth. Confess…", [["truth", "Truth"], ["sip", "Sip"]], "Truth: say it out loud, and the room decides if it believes you. Sip: keep your secret and drink.");
 const tosv = (m, ctx) => confess(m, ctx, `Do you believe ${m.who}?`, [["yes", "Believe"], ["no", "Nonsense"]], "Hear them out first. If the room says nonsense, they sip.");
 
-export const TABLE_LOOKS = { bet, layout, peek, c8: eights, suits, bus, ring: kingsRing, dice5, lift, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+export const TABLE_LOOKS = { bet, layout, peek, c8: eights, suits, bus, ring: kingsRing, dice5, lift, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, fm, cap, capty, pn, bp, bppick, bpthrow };
 const FELTS = { dice5: "lk-saloon", bus: "lk-cliff", lift: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };
