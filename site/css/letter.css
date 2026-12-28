@@ -69,7 +69,3 @@ body.phone.on-felt[data-felt="lk-letter"][data-felt] { background: linear-gradie
 @media (orientation: landscape) and (max-height: 520px) { .lyp { gap: 9px; max-width: 760px; } .lyp-keys { grid-template-columns: repeat(13, 1fr); gap: 6px; } .lyp .lyp-k { height: 40px; font-size: 1.2rem; } .lyp-flick { flex-direction: row; min-height: 100px; } .lyp-wheel { width: 110px; } .lyp-who { grid-template-columns: 1fr 1fr; } .lyp .lyp-know { padding: 10px; } .lyp-big { font-size: 1.5rem; } }
 
 .film.abduct { background: linear-gradient(#0a2a3a, #0f4a3e 60%, #2f6a34); } /* round the film on screens that are not 16:9 */
-
-/* A TV has a small graphics chip: no soft shadows round moving pictures, no masks and no lines climbing the light (Kevin's Sony gave up in this game, 2026-12-28). */
-html.tv .ly :is(.ly-ptr, .ly-alien img, .ly-boxpic, .ly-fence, .ly-flag, .ly-cowed, .ly-iced, .ly-plus) { filter: none; } html.tv .ly-ray + .ly-ray { display: none; } html.tv .ly-round b { animation: none; text-shadow: 0 0 5px #b6ff8a, 0 0 20px #2bff7a; }
-html.tv .ly-seat:is(.on, .can) .ly-plate { box-shadow: 0 0 0 4px #b6ff5a; }
