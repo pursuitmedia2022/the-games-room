@@ -4,7 +4,7 @@
    Things that move only use opacity and transform. */
 .cc { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden; background: #040810; color: #fff8ea; font-family: "Open Sans", sans-serif; }
 .cc *, .cc *::before, .cc *::after { box-sizing: border-box; }
-.cc-map { position: absolute; z-index: 0; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); }
+.cc-map { position: absolute; z-index: 0; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); transform-origin: 0 0; }
 .cc-under, .cc-over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
 .cc-under img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .cc-under::after { content: ""; position: absolute; left: -2px; top: -2px; right: -2px; bottom: -2px; box-shadow: inset 0 0 calc(130 * var(--u)) calc(34 * var(--u)) #040810; } /* the picture melts into the dark round it */
@@ -284,3 +284,5 @@
 .cu-cm { width: 640px; text-align: center; color: #fbf3dd; } .cu-cm p { margin: 0; font: 400 54px/1.16 "Marcellus", serif; text-shadow: 0 3px 14px #000; } .cu-cm span { display: inline-block; white-space: pre; }
 .cu-cm em { display: inline-block; margin: 20px 0 0; padding: 0 20px 8px; font: 400 74px/1.25 "Mr Dafoe", cursive; white-space: nowrap; transform: rotate(-3deg); text-shadow: 0 3px 12px #000; }
 .cc .cap-sp text.nm { font-family: "Marcellus", serif; font-weight: 400; stroke-width: 9px; }
+/* what moves gets a layer of its own, so moving it never means painting it again */
+.cd-t, .cd-n, .cd-flash, .cd-glow, .cd-dim, .cu-sc, .cu-chip, .cu-cm span { will-change: transform, opacity; }
