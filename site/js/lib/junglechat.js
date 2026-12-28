@@ -21,7 +21,7 @@ export function nextScene() { if (!deck.length) deck = shuffle(SCENES); return d
 const split = (s, n) => { const m = /^(shock|flat|sly):(.*)$/.exec(s); return { face: m ? m[1] : "chip", text: (m ? m[2] : s).replace("{n}", ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"][n]) }; };
 /** Who says what: [[person, face, text], [person, face, text]]. */
 export function pickTalk(name, cast) {
-  const own = shuffle(cast.map((_, i) => i)).find((i) => OWN[cast[i].icon] && !told.has(cast[i].icon)), mine = own !== undefined && Math.random() < .4;
+  const own = shuffle(cast.map((_, i) => i)).find((i) => OWN[cast[i].icon] && (!OWN[cast[i].icon][2] || OWN[cast[i].icon][2].split(" ").includes(name)) && !told.has(cast[i].icon)), mine = own !== undefined && Math.random() < .4;
   if (!TALK[name].some((_, i) => !told.has(name + i))) TALK[name].forEach((_, i) => told.delete(name + i));
   const at = shuffle(TALK[name].map((_, i) => i)).find((i) => !told.has(name + i)), pair = mine ? OWN[cast[own].icon] : TALK[name][at]; told.add(mine ? cast[own].icon : name + at);
   const a = mine ? own : Math.floor(Math.random() * cast.length), b = shuffle(cast.map((_, i) => i).filter((i) => i !== a))[0];
@@ -48,6 +48,7 @@ export async function chatScene(stage, name, people, sfx, leaving = () => {}) {
   let over = false, end; const cut = new Promise((r) => (end = () => { over = true; r(); })), live = [];
   const run = (e, frames, ms, more = {}) => { if (over) return Promise.resolve(); const a = e.animate(frames, { duration: ms, fill: "both", easing: "linear", ...more }); live.push(a); return Promise.race([a.finished.catch(() => {}), cut, sleep(ms * (more.iterations || 1) + (more.delay || 0) + 300)]); };
   const wait = (ms) => (over ? Promise.resolve() : Promise.race([sleep(ms), cut]));
+  if (S.rain) { const r = document.createElement("canvas"), g = r.getContext("2d"); r.width = 800; r.height = 900; r.className = "jc-part jh-rain"; g.lineCap = "round"; for (let i = 0; i < 150; i++) { const x = Math.random() * 800, y = Math.random() * 450, l = 22 + Math.random() * 40; g.strokeStyle = `rgba(235,250,255,${.16 + Math.random() * .3})`; g.lineWidth = 1 + Math.random() * 1.4; for (const o of [0, 450]) { g.beginPath(); g.moveTo(x, y + o); g.lineTo(x - l * .16, y + o + l); g.stroke(); } } set.append(r); void run(r, [{ transform: "translate(0, -900px)" }, { transform: "translate(-144px, 0)" }], 900, { iterations: 14 }); }
   for (const [x, y, s] of S.eyes || []) { const lid = h("i", { class: "jh-lid", style: { left: x - s * 2.6 + "px", top: y - s * 1.2 + "px", width: s * 5.2 + "px", height: s * 2.4 + "px" } }); set.append(lid); void run(lid, [{ transform: "scaleY(0)" }, { transform: "scaleY(0)", offset: .93 }, { transform: "scaleY(1)", offset: .95 }, { transform: "scaleY(1)", offset: .975 }, { transform: "scaleY(0)" }], 2300 + Math.random() * 1900, { iterations: 8, delay: -Math.random() * 3000 }); }
 
   const from = Math.max(0, Math.floor((spots.length - cast.length - 1) / 2)), men = cast.map((p, i) => {

@@ -32,6 +32,7 @@ const LOOK = {
   "doodle-duel": { chip: [124, 68], win: (w) => `${w} made the wall`, none: "Nobody made the wall", alone: "Not on this wall!", out: "You got a rock!" },
   "uphill-battle": { chip: [118, 66], win: (w, n) => `${w} made it to the top`, none: "Nobody made it up", alone: "The mountain wins", out: "Left hanging!" },
   "mines-bigger": { chip: [112, 62], win: (w, n) => (w === "You" ? "Yours is bigger!" : n.length > 1 ? "Theirs are bigger!" : `${w}’${/s$/.test(w) ? "" : "s"} is bigger!`), none: "The Pharaoh is not impressed", alone: "Is that it?", out: "Is that it?" },
+  "take-me-to-your-letter": { chip: [118, 58], money: true, win: (w, n) => `${w} ${verb(n, "drives", "drive")} the saucer now`, none: "The aliens keep the lot", alone: "Left in the corn!", out: "Left in the corn!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },
   "final-reel": { chip: [132, 72], win: (w, n) => `${w} ${verb(n, "is", "are")} a smash hit`, none: "A box office flop", out: "You got the small one!" },

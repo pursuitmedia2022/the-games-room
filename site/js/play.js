@@ -18,9 +18,11 @@ import { motive } from "./phone/motive.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { pyramid } from "./phone/pyramid.js";
+import { letter } from "./phone/letter.js";
 import { blackjack } from "./phone/blackjack.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
+import { chickens } from "./phone/chickens.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
@@ -267,6 +269,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Don't Count Your Chickens: pick an egg, crack an egg, and what the fox paid (phone/chickens.js). "taken" only changes the grid that is up.
+    case "ck": if (m.step !== "taken") clearTimeout(queued); chickens(m, ctx); break;
     // Uphill Battle: up a step or down some, the skill tests, and who to send back (phone/slope.js)
     case "ss": clearTimeout(queued); slope(m, ctx); break;
     // The "how to play" page before a game (phone/brief.js)
@@ -291,6 +295,8 @@ function handle(m) {
     case "he": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => holdem(m, ctx), hold); break; } } holdem(m, ctx); break; }
     // Mine's Bigger: your pick of the dice, and what became of your pyramid (phone/pyramid.js)
     case "mb": clearTimeout(queued); pyramid(m, ctx); break;
+    // Take Me to Your Letter: flick the saucer, letters, powers, and the message (phone/letter.js)
+    case "ly": clearTimeout(queued); letter(m, ctx); break;
     // BLACKJACK: bets, Hit / Stand / Double / Split, results (phone/blackjack.js)
     case "bj": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => blackjack(m, ctx), hold); break; } } blackjack(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;

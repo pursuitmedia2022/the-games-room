@@ -20,12 +20,12 @@ export function findPlayers(box, game, version) {
     const table = new Table(game.id, version);
     box.style.minHeight = `${box.offsetHeight}px`; // the box keeps its size while what's in it changes
     const title = h("div", { class: "lbl" }, "Finding players"), seats = h("div", { class: "fp-seats" }), fill = h("i"), big = h("b", { role: "timer" }), small = h("span", {}, "Then computer players join in");
-    const now = h("button", { class: "lobby-start", onclick: () => { now.disabled = true; table.now(); } }, h("i", { "aria-hidden": "true" }, "◆"), "Start now", h("i", { "aria-hidden": "true" }, "◆"));
+    const now = h("button", { class: "lobby-start", onclick: () => { now.disabled = true; table.now(); } }, h("i", { "aria-hidden": "true" }, "◆"), "Start", h("i", { "aria-hidden": "true" }, "◆"));
     const stop = h("button", { class: "lobby-howto", "aria-label": "Cancel", title: "Cancel", html: CROSS, onclick: () => end(null) });
     const row = h("div", { class: "btn-row" }, now, stop), page = h("div", { class: "fp" }, title, seats, h("div", { class: "fp-line", "aria-hidden": "true" }, fill), h("p", { class: "fp-say" }, big, small), row);
     box.classList.add("finding"); box.append(page);
     navView({ v: "tv", game: game.id, title: "Finding players", sub: "Computer players join in after 15 seconds." });
-    const offBar = navBar([{ id: "now", label: "Start now" }, { id: "cancel", label: "Cancel" }], (id) => (id === "now" ? now : stop).click());
+    const offBar = navBar([{ id: "now", label: "Start" }, { id: "cancel", label: "Cancel" }], (id) => (id === "now" ? now : stop).click());
 
     let here = 0, over = false;
     const paint = () => {

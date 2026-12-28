@@ -20,7 +20,7 @@ const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - 
 
 /** won = how many of the stars won. nameless: no names in it, for the slow TVs' copy. */
 export function boogie(K, won, nameless = false) {
-  const { X, stars, PICS, put, camera, shake, hop, chip, shade, word, label, pill, flash, beam, rays, heads, confetti, studio, screen } = K;
+  const { X, stars, PICS, put, camera, shake, hop, chip, shade, word, label, pill, flash, beam, rays, heads, confetti, studio, screen, podium } = K;
   won = min(won, stars.length - 1); const champs = [...stars.keys()].slice(0, won), rest = [...stars.keys()].slice(won), n = rest.length, SHRINK = [1, 1, .78, .62, .52, .46, .4, .36][won];
   const names = champs.map((i) => stars[i].name || "You"), one = won === 1 && names[0] !== "You";
   const cheer = nameless ? "WE HAVE A WINNER!" : (won === 1 ? (one ? `${names[0]} wins!` : "You win!") : won === 2 ? `${names[0]} & ${names[1]} win!` : "The winners!").toUpperCase();
@@ -31,9 +31,9 @@ export function boogie(K, won, nameless = false) {
     const e = d * SHRINK; X.save(); X.translate(x, y); X.rotate(turn); champs.forEach((i, k) => chip(i, (k - (won - 1) / 2) * e * 1.12, (d - e) / 2 + (bob ? hop(T, bob, won > 1 ? k * .5 : 0) : 0), e, { sx, sy })); X.restore();
   }
   /** A trapdoor in somebody's colour. y = where its owner stands, k = its size, 1 as in the game. */
-  const door = (i, x, open, y = FLOOR, k = 1) => put(PICS.traps, stars[i].n * 480, open ? 260 : 0, 480, 260, x - 120 * k, y - 61 * k, 240 * k, 130 * k);
+  const door = (i, x, open, y = FLOOR, k = 1) => podium(i, x, y, open, k * .86);
   /** Only what is above the floor, or in the hole down to its front edge. */
-  const inHole = (x, y, k, fn) => { X.save(); X.beginPath(); X.rect(x - 400, -900, 800, 900 + y); X.ellipse(x, y, 80 * k, 17 * k, 0, 0, PI); X.clip(); fn(); X.restore(); };
+  const inHole = (x, y, k, fn) => { X.save(); X.beginPath(); X.rect(x - 400, -900, 800, 900 + y); X.ellipse(x, y, 70 * k, 15 * k, 0, 0, PI); X.clip(); fn(); X.restore(); };
   const lamps = (T, a = .45) => rest.concat(champs).forEach((i, k) => beam(130 + k * 191, stars[i].ink, a, sin(T * 3.6 + k * 1.3) * 90));
   const at8 = (k) => W / 2 + (k - 3.5) * 155;
   const order = (() => { const l = rest.slice(), left = Math.ceil(l.length / 2); return [...l.slice(0, left), ...champs, ...l.slice(left)]; })(); // left to right, the winner in the middle
@@ -87,8 +87,8 @@ export function boogie(K, won, nameless = false) {
   function keys(T) {
     const t = T - KEYS, y = FLOOR + 30, second = T >= RUN[1][0] - .1, [from, long, way] = RUN[second ? 1 : 0], u = clamp((T - from) / long), stops = way > 0 ? [60, ...KX, 1540] : [1540, ...KX.slice().reverse(), 60], p = u * (stops.length - 1), j = min(stops.length - 2, floor(p)), f = p - j;
     X.save(); camera(800, 480, 1.03); studio(.1); lamps(T, .5); screen(() => { word("LIVE", 640, 326, 130, { at: second ? KEYS + 1 : KEYS, T, w: .1, wide: 280 }); word("AT 8!", 958, 326, 130, { at: second ? KEYS + 1.2 : KEYS + .2, T, fill: GOLD, w: .1, wide: 300 }); });
-    KX.forEach((x, k) => door(rest[k], x, true, y, 1.3));
-    KX.forEach((x, k) => { const when = RUN.map(([a, l, w]) => a + (w > 0 ? k + 1 : n - k) / (n + 1) * l), hit = min(...when.map((w) => (T >= w ? T - w : 9))), dip = hit < 9 ? 95 * exp(-hit * 5) * cos(hit * 13) : 0; inHole(x, y, 1.3, () => chip(rest[k], x, y - 62 + dip + hop(T, 8, k % 2 ? .5 : 0), 146, { sy: 1 - clamp(dip / 95) * .18, sx: 1 + clamp(dip / 95) * .12 })); });
+    KX.forEach((x, k) => door(rest[k], x, true, y, 1.08));
+    KX.forEach((x, k) => { const when = RUN.map(([a, l, w]) => a + (w > 0 ? k + 1 : n - k) / (n + 1) * l), hit = min(...when.map((w) => (T >= w ? T - w : 9))), dip = hit < 9 ? 95 * exp(-hit * 5) * cos(hit * 13) : 0; inHole(x, y, 1.08, () => chip(rest[k], x, y - 62 + dip + hop(T, 8, k % 2 ? .5 : 0), 134, { sy: 1 - clamp(dip / 95) * .18, sx: 1 + clamp(dip / 95) * .12 })); });
     const hx = lerp(stops[j], stops[j + 1], f); heroes(hx, y - 250 - sin(f * PI) * 105 + (f < .15 || f > .85 ? 14 : 0), 168, { turn: way * (.16 + sin(p * PI) * .1), T }); X.restore(); heads(T, 872); flash(t, .14);
   }
   /* ---------- 9.6: what it looks like from under the stage ---------- */
@@ -123,7 +123,7 @@ export function boogie(K, won, nameless = false) {
   const OPEN = 13.2;
   function oops(T) {
     const t = T - OOPS, z = ease((T - 12.5) / .5), fall = T - OPEN, y = FLOOR + 20; X.save(); camera(800, lerp(470, 590, z), lerp(1.05, 1.7, z)); studio(.12); beam(800, "#fff3cf", .8);
-    KX.forEach((x, k) => { const xx = x + (x < 800 ? -60 : 60) * (abs(x - 800) < 190 ? 3.6 : 1); door(rest[k], xx, true, FLOOR, 1.1); inHole(xx, FLOOR, 1.1, () => chip(rest[k], xx, FLOOR - 20 + lerp(130, 0, spring((t - k * .04) / .3)), 118, { turn: T > 12.7 ? (xx < 800 ? .16 : -.16) : 0 })); }); // they are all watching
+    KX.forEach((x, k) => { const xx = x + (x < 800 ? -60 : 60) * (abs(x - 800) < 190 ? 3.6 : 1); door(rest[k], xx, true, FLOOR, .98); inHole(xx, FLOOR, .98, () => chip(rest[k], xx, FLOOR - 20 + lerp(130, 0, spring((t - k * .04) / .3)), 118, { turn: T > 12.7 ? (xx < 800 ? .16 : -.16) : 0 })); }); // they are all watching
     door(champs[0], 800, fall > 0, y, 1.55 + (won > 1 ? .5 : 0)); const drop = fall > .12 ? 2600 * (fall - .12) ** 2 : fall > 0 ? -16 : 0, k = 1.55 + (won > 1 ? .5 : 0);
     if (fall < 0) shade(800, y - 6, 150, .4); inHole(800, y, k, () => heroes(800 + (T > 12.8 && fall < 0 ? sin(T * 80) * 4 : 0), y - 92 + drop + (T < 12.6 ? hop(T, 44) : 0), 166, { turn: fall > 0 ? sin(T * 30) * .08 : T < 12.6 ? sin(T * 8) * .12 : 0, sy: fall > .12 ? 1.14 : 1, T })); X.restore();
     word("UH-OH...", 800, 130, 150, { at: 12.64, T, turn: -.03, fill: GOLD });

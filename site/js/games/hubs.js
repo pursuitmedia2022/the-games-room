@@ -13,8 +13,8 @@ export const HUBS = [
     blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
     // Double Bill moved here from Trivia when it became a dice race, 2026-12-27.
-    // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Sum of the Gods second (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
-    games: ["capitalism", "sum-of-the-gods", "double-bill", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
+    // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Take Me to Your Letter second because it is the newest, then Sum of the Gods (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
+    games: ["capitalism", "take-me-to-your-letter", "sum-of-the-gods", "chickens", "double-bill", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "motive", "final-reel", "outrank"] },
   { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg", emblem: "casino",
     blurb: "Last Card, Mine’s Bigger, Doghouse Poker, blackjack and roulette. Played for chips, never real money.",
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.

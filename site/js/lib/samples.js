@@ -35,11 +35,17 @@ export const VOL = {
   "lc-deal": .9, "lc-card": .7, "lc-draw": .8, "lc-pow": 1, "lc-biff": 1, "lc-kaboom": 1, "lc-block": 1, "lc-boomerang": 1, "lc-wild": 1, "lc-swap": 1, "lc-last": 1, "lc-busted": 1, "lc-win": 1,
   // a ball in the cup (The Parents Are Away), and the cage in The Last Million's film (tools/sounds/shortintros.py)
   ball: .75, cage: .35,
+  // Take Me to Your Letter: the saucer, the beam, Super Cow, and what people say on the way up
+  "ly-arrive": .5, "ly-beam": .6, "ly-moo": .9, "ly-strain": .6, "ly-oven": 1, "ly-uber": 1, "ly-dunny": 1, "ly-cowover": 1, "ly-lunch": 1, "ly-taste": 1, "ly-eww": 1,
   // the casino and board tables
   chips: 1, rake: 1, riffle: .7, roulette: .8, pocket: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
+  // the fox in Don't Count Your Chickens
+  "fox-welcome": .95, "fox-goose": .95, "fox-million": .95, "fox-dollar": .95, "fox-two": .95, "fox-wallet": .95, "fox-face": .95, "fox-cash": .95, "fox-mother": .95, "fox-hens": .95, "fox-final": .95, "fox-tail": .95, "fox-peanuts": .95, "fox-sold": .95, "fox-nobody": .95,
   // Gerald the crocodile (Double Bill)
   "g-lurk": .9, "g-erupt": .9, "g-crunch": 1, "g-munch": .9, "g-swallow": .9, "g-burp": .9, "g-kapop": 1,
 };
+// Rex Sparkle's lines in Live at Eight (lib/rex.js): how many of each kind
+for (const [kind, n] of Object.entries({ hello: 5, meet: 5, round2: 4, round3: 4, ask: 10, hurry: 5, fall: 13, falls: 5, late: 4, jam: 4, safe: 6, splat: 6, won: 4, shared: 3, quiet: 2, ad: 8 })) for (let i = 1; i <= n; i++) VOL[`rex-${kind}-${i}`] = .8;
 
 /** Turn a downloaded sound into one that can be played. Unpacked sound is big (a minute is 23 MB), so a TV, which has little memory
  *  to spare, unpacks it at 32 kHz instead of 48: a third less, and no difference you can hear from the sofa. */

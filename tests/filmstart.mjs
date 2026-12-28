@@ -12,6 +12,7 @@ for (const f of fs.readdirSync(site + "js/lib")) for (const m of fs.readFileSync
   const dir = f === "sgfilm.js" ? "/brand/gods/film/" : /\b(?:DIR|F) = "([^"]+)"/.exec(fs.readFileSync(`${site}js/lib/${f}`, "utf8"))?.[1] || "";
   for (const s of m[1].matchAll(/"([^"]*\.mp4)"/g)) { const v = s[1].startsWith("/") ? s[1] : dir + s[1]; films++; if (!fs.existsSync(site + v.slice(1).replace(".mp4", "-still.webp"))) bad.push(`${v} has no still: run tools/films/stills.py`); }
 }
+for (const f of fs.readdirSync(`${site}brand/one-take/film`)) if (f.startsWith("rex-") && f.endsWith(".mp4")) { films++; if (!fs.existsSync(`${site}brand/one-take/film/${f.replace(".mp4", "-still.webp")}`)) bad.push(`${f} has no still: run tools/films/stills.py`); } // Rex's cut scenes (lib/rexscenes.js)
 if (films < 60) bad.push(`only found ${films} films`);
 
 const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
@@ -34,7 +35,9 @@ async function run(id, video, drawnWith, label) {
   if (songs.length !== 1 || Math.abs(songs[0][0] - songs[0][1]) > .3) bad.push(`${id}: the song isn't in time with the picture ${JSON.stringify(songs)}`);
   const art = got.filter((u) => drawnWith.test(u)); if (art.length) bad.push(`${id}: a TV fetched pictures it doesn't need: ${art.slice(0, 4)}`);
   if (await p.locator(".film").getAttribute("aria-label") !== label) bad.push(`${id}: wrong film`);
-  await p.keyboard.press("Enter"); await p.locator(".film").waitFor({ state: "detached", timeout: 4000 }); await p.waitForTimeout(200); if (await p.evaluate(() => window.vid.hasAttribute("src") || window.vid.networkState !== 0)) bad.push(`${id}: the video still holds its film`);
+  await p.keyboard.press("Enter"); await p.locator(`.film[aria-label="${label}"]`).waitFor({ state: "detached", timeout: 4000 });
+  if (id === "one-take") { const rex = p.locator('.film[aria-label^="Rex Sparkle"]'); await rex.waitFor({ timeout: 15000 }); await rex.locator(".film-skip").click(); await rex.waitFor({ state: "detached", timeout: 4000 }); } // it goes straight on to Rex's first cut scene
+  await p.waitForTimeout(200); if (await p.evaluate(() => window.vid.hasAttribute("src") || window.vid.networkState !== 0)) bad.push(`${id}: the video still holds its film`);
   if (id === "one-take") { // no curtain: the last screen stays until the video is ready
     await p.evaluate(async () => { const { playFilm } = await import("/js/lib/film.js"), { LIVE_FILM } = await import("/js/lib/laefilm.js"); window.log = []; playFilm({ ...LIVE_FILM, video: LIVE_FILM.video }, []); }); await p.waitForFunction(() => window.log.at(-1)?.t > 1.5, null, { timeout: 20000 }).catch(() => bad.push("no curtain: the video never played"));
     const l = await p.evaluate(() => window.log), seen = l.find((x) => !x.hidden); if (!(seen?.t > 0) || seen.at - l[0].at < HOLD - 500) bad.push(`no curtain: the film showed before it was ready ${JSON.stringify(seen)}`); await p.keyboard.press("Enter");

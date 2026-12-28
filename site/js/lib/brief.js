@@ -46,7 +46,7 @@ export async function brief(game, players = gamePlayers(), { limit = 0 } = {}) {
   window.addEventListener("gamesroom:leave", finish);
   const solo = players.length === 1;
   const go = h("button", { type: "button", class: "br-go" }, b.go);
-  const start = () => { if (over) return; go.classList.add("hit"); play("good"); finish(); };
+  const start = () => { if (over) return; go.classList.add("hit"); play("start"); finish(); };
   go.addEventListener("click", start);
   const inner = h("div", { class: "br-in" }), bg = h("div", { class: "br-bg" }), pic = b.bg ? Object.assign(new Image(), { src: `/brand/${b.bg}`, alt: "" }) : null;
   if (pic) bg.append(pic);

@@ -26,8 +26,8 @@ HOSTS = {
     "doodle-duel": B / "doodle-duel/film/mammoth.webp", "spectrum": C / "flo-7.webp",
     "last-card": B / "last-card/baron.webp", "inside-job": B / "inside-job/don-talk.webp", "phony": lambda: masked(C / "chum-2.webp", B / "phony/mask-3.webp", .47, .5, 1.02, -4), "double-bill": C / "ted-4.webp",
     "chess": B / "chess/film/w-king.webp", "five-dice": B / "five-dice/film/sheriff2.webp", "broadside": B / "broadside/card-buck.webp", "motive": B / "motive/hunch-t.webp",
-    "wordsmith": C / "wizzo-5.webp", "outrank": lambda: frame(B / "outrank/king.webp", 3, 5), "blackjack": ART / "concepts/blackjack/src/bj-dj.png",
-    "roulette": B / "roulette/gaston.webp", "holdem": B / "doghouse/film/f-baron.webp", "mines-bigger": B / "pyramid/pharaoh.webp", "kings-cup": B / "kings-cup/bath-king.webp",
+    "wordsmith": C / "wizzo-5.webp", "outrank": lambda: frame(B / "outrank/king.webp", 3, 5), "take-me-to-your-letter": ART / "concepts/wheel-word/abduction/src/h-ufo.png", "blackjack": ART / "concepts/blackjack/src/bj-dj.png",
+    "roulette": B / "roulette/gaston.webp", "holdem": B / "doghouse/film/f-baron.webp", "chickens": B / "chickens/fox-host.webp", "mines-bigger": B / "pyramid/pharaoh.webp", "kings-cup": B / "kings-cup/bath-king.webp",
     "ride-the-bus": B / "ride-the-bus/film/driver.webp", "never-have-i-ever": B / "liftdown/film/nick.webp", "most-likely-to": B / "disgrace/film/scoop1.webp", "truth-or-sip": B / "confession/film/f-pint.webp",
     "last-orders": B / "last-orders/len.webp", "balls-deep": B / "balls-deep/film/mum.webp",
 }
