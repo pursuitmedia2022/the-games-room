@@ -14,6 +14,7 @@ import { ART } from "../data/broadsideart.js";
 import { TAUNTS } from "../data/broadsidelines.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
 import { song, loot, slaps, lootMs, SONG_MS, TITLE, OPEN } from "./bsshow.js";
+import { paced } from "./pace.js";
 
 const DIR = "/brand/broadside/", SKY = ["sun", "turn", "storm"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -105,7 +106,7 @@ export function stage() {
     if (dead || (!films.has(id) && !draw)) return false;
     busy = true; hush(); veil(true); stopMap(); el.classList.add("cut"); cutVid.classList.remove("on"); cutVid.style.transform = flip ? "scaleX(-1)" : ""; let raf = 0;
     still.hidden = play2d.hidden = !draw;
-    if (draw) { still.src = DIR + id + ".webp"; const c = play2d.getContext("2d"), t0 = performance.now(); let was = 0; const step = (n) => { raf = requestAnimationFrame(step); if (n - was < 38) return; was = n; c.clearRect(0, 0, 1600, 900); draw(c, (performance.now() - t0) / 1000); }; raf = requestAnimationFrame(step); }
+    if (draw) { still.src = DIR + id + ".webp"; const c = play2d.getContext("2d"), t0 = performance.now(); let was = 0; const step = (n) => { raf = requestAnimationFrame(step); if (n - was < (paced() ? 30 : 38)) return; was = n; c.clearRect(0, 0, 1600, 900); draw(c, (performance.now() - t0) / 1000); }; raf = requestAnimationFrame(step); }
     curtain.classList.add("on"); let ok = !!draw;
     if (films.has(id)) { cutVid.src = films.get(id); cutVid.loop = !!draw; cutVid.currentTime = 0; const on = await Promise.race([cutVid.play().then(() => true, () => false), sleep(1500).then(() => cutVid.currentTime > 0)]); if (on) cutVid.classList.add("on"); ok ||= on; }
     if (ok && !dead) { big.replaceChildren(...[].concat(node || [])); big.classList.add("on"); onShow?.(); await hold(ms); hum?.(); }

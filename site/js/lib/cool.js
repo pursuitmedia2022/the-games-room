@@ -3,6 +3,7 @@
 // one clock that moves them 30 times a second, which looks the same for about half the work. When nobody has touched anything for three minutes, on the
 // screen or on a phone, they rest until somebody does. Moves that end by themselves (a card dealt, a counter sliding) are left alone, at full speed.
 import { party } from "./party.js";
+import { paced } from "./pace.js";
 
 const STEP = 32, REST = +new URLSearchParams(location.search).get("rest") || 180_000; // ?rest=2000 tries the rest out
 // Pictures that the stylesheet itself stops and starts: their own switch still counts.
@@ -24,8 +25,12 @@ function tick() {
     if (a.playState !== "paused" || (switched && getComputedStyle(a.effect.target).animationPlayState === "paused")) continue; // somebody else runs it now
     a.currentTime += gone * a.playbackRate;
   }
-  if (!moving.size) { clearInterval(timer); timer = 0; }
+  if (!moving.size) { if (timer !== -1) clearInterval(timer); timer = 0; }
 }
+
+// A weaker screen's clock beats with its frames (lib/pace.js), so that everything on it is drawn in one go.
+function beat() { if (timer !== -1) return; tick(); if (timer === -1) requestAnimationFrame(beat); }
+function run() { if (paced()) { clearInterval(timer); timer = -1; requestAnimationFrame(beat); } else tick(); }
 
 function take(e) {
   const el = e.target;
@@ -41,7 +46,7 @@ export function steady(a, switched = false) {
   if (moving.has(a)) return a;
   a.pause();
   moving.set(a, switched);
-  if (!timer) { last = performance.now(); timer = setInterval(tick, STEP); }
+  if (!timer) { last = performance.now(); timer = setInterval(run, STEP); }
   return a;
 }
 
@@ -72,8 +77,11 @@ function wakeUp() {
   covered.clear();
 }
 
+/** Picks up the endless movements in here. The page itself is watched from the start; a shadow root keeps its events to itself. */
+export const watchMoves = (root) => root.addEventListener("animationstart", take, true);
+
 export function keepCool() {
-  document.addEventListener("animationstart", take, true);
+  watchMoves(document);
   const wake = wakeUp;
   setInterval(sleepCheck, 5000);
   for (const t of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "hashchange"]) window.addEventListener(t, wake, { capture: true, passive: true });

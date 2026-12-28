@@ -74,6 +74,7 @@ export function curtain({ show, during, hold = 1200, before, shut: already = fal
     await open;
     L.getAnimations().forEach((a) => a.cancel()); R.getAnimations().forEach((a) => a.cancel());
     el.className = "curtain";
+    box.replaceChildren(); // a moving logo left in here went on being drawn, 60 times a second, for the whole game behind it (2026-12-28)
   };
   return (busy = busy.then(run, run));
 }

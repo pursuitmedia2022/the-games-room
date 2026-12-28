@@ -2,6 +2,7 @@
 // step a game has got to is written down as it goes. If the app starts again and finds a game that never ended, that is where it died: it says so to the
 // site (/api/trace, no names, only the TV's browser, the game and the step) and died(game) lets the game go easier on this TV for the next few days.
 import { getPref, setPref } from "./util.js";
+import { paced } from "./pace.js";
 
 const TV = document.documentElement.classList.contains("tv"), KEY = "tv:step", DEAD = "tv:died", DAYS = 3 * 864e5, t0 = performance.now();
 const read = (k) => { try { return JSON.parse(getPref(k, "") || "null"); } catch { return null; } };
@@ -24,7 +25,7 @@ if (TV) {
   document.addEventListener("visibilitychange", () => { if (now) { now.away = document.hidden; save(); } }); // put to sleep, or another app opened: not a crash
 }
 /** This game has got this far. */
-export function step(game, name) { if (TV) { quiet = false; now = { game, step: name, away: document.hidden }; save(); tell({ ...now, what: "step" }); } }
+export function step(game, name) { if (TV) { quiet = false; now = { game, step: name, away: document.hidden }; save(); tell({ ...now, what: "step", text: paced() ? "30 a second" : "" }); } }
 /** This menu is up. Nothing is sent unless the app closes on it (Kevin 2026-12-28: Maria's Android box dropped out before any game had got as far as its lobby). */
 export function onMenu(name) { if (TV) { quiet = true; now = { game: "menu", step: name, away: document.hidden }; save(); } }
 /** The step this TV died at in this game, in the last few days ("" if it hasn't). */

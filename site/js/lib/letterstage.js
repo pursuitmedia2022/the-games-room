@@ -8,6 +8,7 @@ import { playerChipCanvas } from "./chips.js";
 import { ABC, CONS, VOWELS, POWERS, WEDGES, isLetter, isPower, money, rows } from "./letterrules.js";
 import { getPics, pic, ship, empty, put, tipping, beam, chip, words, nextScene, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
 import { ALIEN } from "../data/letterphrases.js";
+import { paced } from "./pace.js";
 
 const W = 1600, H = 900, WX = 400, WY = 342, WR = 258, STEP = Math.PI * 2 / WEDGES, { min, max, sin, cos, abs, floor, PI, random } = Math, TV = document.documentElement.classList.contains("tv");
 /** The eight letterboxes: picture, how wide, where the head sits (across, down), the plate, and how much of the picture is post. */
@@ -86,7 +87,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
     if (live) {
       const was = ang; if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.way ? spinning.way(spinning.t) : spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
       clicker(dt, was);
-      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${-bend}rad)`; if (!TV || !(odd++ % (light ? 60 : 2))) lights();
+      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${-bend}rad)`; if (!TV || !(odd++ % (light ? 60 : paced() ? 1 : 2))) lights();
     }
     if (flights.size || dirty) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k * d, 0, 0, k * d, ox * d, oy * d); dirty = flights.size > 0;

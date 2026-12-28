@@ -313,3 +313,7 @@
 .lc-cbx.tint { box-shadow: 7px 7px 0 #000; }
 .film.comic { background: radial-gradient(rgba(0,0,0,.11) 26%, transparent 29%) 0 0 / 18px 18px, #ffd21f; } .film.comic > :is(canvas, video, img) { -webkit-mask: none; mask: none; }
 @media (prefers-reduced-motion: reduce) { .lc-gotag, .lc-seat.on { animation: none; } }
+
+/* the arrows that show which way play goes (css, not <animate>, so that lib/cool.js can slow it down) */
+.lc-run { animation: lc-run 1s linear infinite; }
+@keyframes lc-run { from { stroke-dashoffset: 28px; } to { stroke-dashoffset: 0; } }
