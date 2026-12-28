@@ -176,7 +176,7 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 .hnt-run img { transform-origin: 50% 90%; animation: hnt-step .29s calc(var(--n) * -.17s) ease-in-out infinite alternate; } @keyframes hnt-step { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-9%); } }
 
 /* Uphill Battle (summitLogo in js/lib/logofx.js): powder blows off the snow on the ice letters, and the flag ripples: both are moving pictures */
-.pcard .lgx[data-logo="uphill-battle"] { scale: .9; } /* room round it on its menu card, like the others */
+.pcard .lgx[data-logo="uphill-battle"] { scale: .82; } /* room round it on its menu card, like the others */
 .pcard .mid .lgx .smt-flag, .lgx-lobby .lgx .smt-flag { inset: auto; left: 50%; top: 3.07%; width: 14.16%; height: 9.87%; max-width: none; }
 .pcard .mid .lgx .smt-snow, .lgx-lobby .lgx .smt-snow { inset: auto; left: 0; top: 0; width: 108%; height: 89.76%; max-width: none; pointer-events: none; }
 
