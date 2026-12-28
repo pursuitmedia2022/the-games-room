@@ -283,7 +283,7 @@ export const LINES = {
    "{name} wins the bidding war. And loses all sense of value.",
    "Sold! {name} paid {amount}. That's what we in the business call 'a mug'.",
    "{name} won. The real winner is inflation.",
-   "Congratulations, {name}. You've overpaid for a street with a pawnshop on it.",
+   "Congratulations, {name}. You've overpaid for a street with a bin fire on it.",
    "Bidding wars bring out the worst in people. Well done, {name}. You were the worst.",
    "{name} takes {street}. Somewhere, an estate agent just climaxed.",
    "{name} wins {street}. Paid in full. Paid in pride.",
@@ -303,7 +303,7 @@ export const LINES = {
    "{name}, pledging property is the first step. The second is selling a kidney.",
    "Liquidity problems, {name}? Have you tried being liquid?",
    "{street} is now technically mine, {name}. I'll be popping by to measure for curtains.",
-   "{name}, you're one bad roll from living in your own pawnshop.",
+   "{name}, you're one bad roll from living in your own bin fire.",
    "Pledged. The bank thanks you, {name}. The bank always thanks you.",
    "{name}, that's not a loan. That's a leash.",
    "Mortgaged to the eyeballs, {name}. Very on-trend.",
@@ -316,27 +316,27 @@ export const LINES = {
   ]
  },
  "gentrify": {
-  "when": "Gentrifies a street (adds a floor)",
+  "when": "Builds on a street (a house up to a hotel)",
   "lines": [
    "{name} gentrified {street}. Rent's up, sourdough's in, locals are out.",
-   "A new floor on {street}. The penthouse has a view of everyone {name} displaced.",
+   "A new build on {street}. The balcony has a view of everyone {name} displaced.",
    "{street} now has a kombucha bar. The old residents now have a tent.",
    "Up goes the rent. Down goes the neighbourhood. Well done, {name}.",
-   "{name} built a Tower. Compensating for something?",
-   "{name} added a floor to {street}. And a rooftop bar nobody local can afford.",
+   "{name} built again. Compensating for something?",
+   "{name} built on {street}. Next, a rooftop bar nobody local can afford.",
    "Luxury apartments on {street}, {name}. 'Luxury' meaning 'tiny but beige'.",
    "{street} now has a doorman. To keep the old residents out.",
-   "Another floor, {name}. The skyline improves. The neighbourhood doesn't.",
+   "More building, {name}. The skyline improves. The neighbourhood doesn't.",
    "{name}, gentrification is just urban renewal with better marketing.",
    "{street} used to have character. Now it has a yoga studio.",
    "{name} built up. Rents went up. Everyone else moved out. Perfect.",
    "Bulldoze the history, {name}. Build a coworking space.",
-   "A Tower on {street}, {name}. Visible from space. Hated from the ground.",
+   "More cranes on {street}, {name}. Visible from space. Hated from the ground.",
    "Rising up, {name}. Just like the rent. Just like the eviction notices.",
-   "Another floor on {street}, {name}. And another family priced out.",
+   "Another build on {street}, {name}. And another family priced out.",
    "{name} gentrified. The corner shop is now a candle boutique.",
    "Up goes {street}. Down goes affordability.",
-   "{name}, those luxury floors come with a free view of inequality.",
+   "{name}, those new homes come with a free view of inequality.",
    "{street} now has exposed brick and hidden fees."
   ]
  },
@@ -613,24 +613,6 @@ export const LINES = {
 
 // First landing on each property
 export const PROP = {
- "Pawnshop Parade": [
-  "Pawnshop Parade. Where grandma's wedding ring goes to die.",
-  "Pawnshop Parade, {name}. We buy gold, no questions. Mainly because we don't want the answers.",
-  "Pawnshop Parade. Your ex's engagement ring is in the window.",
-  "Pawnshop Parade. Everything must go. Including you.",
-  "Pawnshop Parade, {name}. Where heirlooms become rent.",
-  "Pawnshop Parade. Gold in, desperation out.",
-  "Pawnshop Parade. Ask about our family silver discount."
- ],
- "Payday Loan Lane": [
-  "Payday Loan Lane. 1,294% APR. That's not a typo, that's a business model.",
-  "Cash in minutes, {name}. Debt for decades.",
-  "Payday Loan Lane. Borrow $100, owe your firstborn.",
-  "Payday Loan Lane, {name}. The friendly face of financial ruin.",
-  "Payday Loan Lane. Fast cash, slow death.",
-  "Payday Loan Lane. We're open 24 hours. Debt never sleeps.",
-  "Payday Loan Lane. No credit check. No conscience either."
- ],
  "Bin Fire Alley": [
   "Bin Fire Alley. The only heating on the block, and it's free. For now.",
   "Ah, Bin Fire Alley. Charming. Smells like burning tyres and broken dreams.",
@@ -658,15 +640,6 @@ export const PROP = {
   "Artisan Toast Yard. The queue is part of the experience.",
   "Artisan Toast Yard. Hand-crafted by a man called Hunter."
  ],
- "Gentrified Mews": [
-  "Gentrified Mews. Previously affordable. Previously.",
-  "Gentrified Mews, {name}. The oat milk is local. The locals are not.",
-  "Gentrified Mews. The graffiti is now 'curated'.",
-  "Gentrified Mews, {name}. Where the corner shop became a gallery.",
-  "Gentrified Mews. Once a community, now a brand.",
-  "Gentrified Mews. Rents rose. Locals left. Lattes arrived.",
-  "Gentrified Mews. Dogs welcome. Poor people, not so much."
- ],
  "Hangover Square": [
   "Hangover Square. Brunch starts at 3pm. Regret starts at 3:15.",
   "Hangover Square, {name}. Bottomless mimosas, bottomless overdraft.",
@@ -685,33 +658,6 @@ export const PROP = {
   "Walk of Shame. The neighbours are judging. Loudly.",
   "Walk of Shame. Coffee, sunglasses, and silence."
  ],
- "Velvet Rope Row": [
-  "Velvet Rope Row. Strictly no poor people. So, {name}, how did you get in?",
-  "Velvet Rope Row. The bouncer's name is Capitalism. He doesn't like you.",
-  "Velvet Rope Row. You're not on the list. You're never on the list.",
-  "Velvet Rope Row, {name}. Dress code: rich.",
-  "Velvet Rope Row. The bouncer can smell a mortgage.",
-  "Velvet Rope Row. Champagne showers, credit card tears.",
-  "Velvet Rope Row. VIP means Very Inherited Pounds."
- ],
- "Insider Lane": [
-  "Insider Lane. You didn't hear it from me. You didn't hear anything. Understood?",
-  "Insider Lane, {name}. The walls have ears. Expensive ones.",
-  "Insider Lane. The gossip here is worth more than the houses.",
-  "Insider Lane, {name}. Loose lips sink competitors.",
-  "Insider Lane. Everyone knows everything. Nobody says anything.",
-  "Insider Lane. Trading on information since forever.",
-  "Insider Lane. The walls are thin. The profits are fat."
- ],
- "Bonus Plaza": [
-  "Bonus Plaza. Paid even when we lose. Especially when we lose.",
-  "Bonus Plaza, {name}. Where the bankers crashed the economy and gave themselves a raise.",
-  "Bonus Plaza. Bonuses for success. Bonuses for failure. Bonuses for breathing.",
-  "Bonus Plaza, {name}. The fountain runs on champagne.",
-  "Bonus Plaza. Where the crash was celebrated with a party.",
-  "Bonus Plaza. Performance-related pay, unrelated to performance.",
-  "Bonus Plaza. Even the pigeons get a Christmas bonus."
- ],
  "Golden Parachute Place": [
   "Golden Parachute Place. Fail upwards in comfort. Ask me how.",
   "Golden Parachute Place, {name}. Ruin a company, retire to a vineyard.",
@@ -721,24 +667,6 @@ export const PROP = {
   "Golden Parachute Place. Fired? Congratulations, here's $40 million.",
   "Golden Parachute Place. Accountability not included."
  ],
- "Trust Fund Terrace": [
-  "Trust Fund Terrace. Earned it the hard way: at birth.",
-  "Trust Fund Terrace, {name}. Nobody here has ever had a job. It shows.",
-  "Trust Fund Terrace. Self-made, with Daddy's money.",
-  "Trust Fund Terrace, {name}. The only struggle here is choosing a yacht.",
-  "Trust Fund Terrace. Gap year: permanent.",
-  "Trust Fund Terrace. Bootstraps? We have butlers.",
-  "Trust Fund Terrace. Inherited wealth, earned arrogance."
- ],
- "Polo Club Drive": [
-  "Polo Club Drive. Members and their horses only. The horses have better pensions than you.",
-  "Polo Club Drive, {name}. Try not to say 'football'. They'll have you shot.",
-  "Polo Club Drive. Divots to stomp and peasants to ignore.",
-  "Polo Club Drive, {name}. Even the horses look down on you.",
-  "Polo Club Drive. Chukkas and champagne. Mostly champagne.",
-  "Polo Club Drive. Membership by inheritance only.",
-  "Polo Club Drive. Mind the horse manure. It costs more than your car."
- ],
  "Nepotism Close": [
   "Nepotism Close. Hired by Dad. Promoted by Dad. Fired by nobody.",
   "Nepotism Close, {name}. It's not what you know, it's who you're the son of.",
@@ -747,33 +675,6 @@ export const PROP = {
   "Nepotism Close. Qualifications optional. Surname essential.",
   "Nepotism Close. The intern is the CEO's nephew. So is the CEO.",
   "Nepotism Close. Merit? Never heard of her."
- ],
- "Loophole Quay": [
-  "Loophole Quay. Tax rate: 0%. My favourite number.",
-  "Loophole Quay, {name}. Perfectly legal. Technically. Don't ask.",
-  "Loophole Quay. Where the law goes to take a nap.",
-  "Loophole Quay, {name}. Technically legal. Morally optional.",
-  "Loophole Quay. Accountants moored here. Lots of them.",
-  "Loophole Quay. The tax code has holes. We live in them.",
-  "Loophole Quay. Read the fine print? We wrote it."
- ],
- "Ivory Tower": [
-  "Ivory Tower. Out of touch since 1902. Proudly.",
-  "Ivory Tower, {name}. The residents think a bus is a type of yacht.",
-  "Ivory Tower. The residents think 'rent' is a type of fabric.",
-  "Ivory Tower, {name}. Lovely view of the problems below.",
-  "Ivory Tower. Out of touch, out of reach, out of their minds.",
-  "Ivory Tower. Opinions served daily, from a great height.",
-  "Ivory Tower. Ask them the price of milk. Go on."
- ],
- "Ego Spire": [
-  "Ego Spire. The view is private. So is the moral compass.",
-  "Ego Spire, {name}. Compensating for something since the day it was built.",
-  "Ego Spire. Built to be seen from space. And from therapy.",
-  "Ego Spire, {name}. Every floor named after the owner.",
-  "Ego Spire. Taller than the last one. That was the point.",
-  "Ego Spire. The penthouse has a mirror for a ceiling.",
-  "Ego Spire. Humble beginnings, tremendous ending."
  ],
  "Big Tobacco": [
   "Big Tobacco. Trusted by doctors in 1952. Sued by them ever since.",
@@ -810,5 +711,158 @@ export const PROP = {
   "Big Tech. Your data looks lovely on our servers.",
   "Big Tech. The algorithm knows you better than your mum.",
   "Big Tech. Disrupting industries, and also your sleep."
+ ],
+ "Overdraft Alley": [
+  "Overdraft Alley. Everything here is borrowed. Including the alley.",
+  "Overdraft Alley, {name}. Your balance called. It's in minus.",
+  "Overdraft Alley. Insufficient funds, sufficient regret.",
+  "Overdraft Alley. The cash machine laughs at you.",
+  "Overdraft Alley, {name}. $35 fee for standing here.",
+  "Overdraft Alley. Payday is a rumour.",
+  "Overdraft Alley. Red is a lovely colour for a bank statement."
+ ],
+ "Feet Pics Close": [
+  "Feet Pics Close. The side hustle that ate the main hustle.",
+  "Feet Pics Close, {name}. Shoes off. Camera on. Mortgage paid.",
+  "Feet Pics Close. It's honest work. Mostly the left one.",
+  "Feet Pics Close. The nail salon is the biggest employer.",
+  "Feet Pics Close, {name}. No judgement. Just invoices.",
+  "Feet Pics Close. Where every toe pulls its weight.",
+  "Feet Pics Close. Socks cost extra. Don't ask why."
+ ],
+ "Kidney Sale Lane": [
+  "Kidney Sale Lane. You've got two. That's just hoarding.",
+  "Kidney Sale Lane, {name}. One careful owner.",
+  "Kidney Sale Lane. Buy one, lose one.",
+  "Kidney Sale Lane. The deposit is on ice.",
+  "Kidney Sale Lane, {name}. Cash, card or organ.",
+  "Kidney Sale Lane. Everything here is slightly used.",
+  "Kidney Sale Lane. The residents list to one side."
+ ],
+ "Repo Man Row": [
+  "Repo Man Row. Nice car, {name}. Was it yours?",
+  "Repo Man Row. Nobody here owns a television for long.",
+  "Repo Man Row, {name}. Keep one hand on the sofa.",
+  "Repo Man Row. They took the street sign. Twice.",
+  "Repo Man Row. The tow truck does house calls.",
+  "Repo Man Row. Easy come, easily towed.",
+  "Repo Man Row, {name}. Blink and it's evidence."
+ ],
+ "Slumlord Square": [
+  "Slumlord Square. The mould is original.",
+  "Slumlord Square, {name}. The damp comes free. The heating doesn't.",
+  "Slumlord Square. Cosy means small. Small means illegal.",
+  "Slumlord Square. Repairs are scheduled for never.",
+  "Slumlord Square, {name}. The king of this castle has never visited.",
+  "Slumlord Square. The rats pay on time, at least.",
+  "Slumlord Square. Water feature: the ceiling."
+ ],
+ "One Night Strand": [
+  "One Night Strand. Check in at eleven. Sneak out at six.",
+  "One Night Strand, {name}. No names, please.",
+  "One Night Strand. The walls are thin. The excuses are thinner.",
+  "One Night Strand. Breakfast is not included. Neither is a phone call.",
+  "One Night Strand, {name}. Long term is anything past breakfast.",
+  "One Night Strand. Rooms by the hour. Regrets by the decade.",
+  "One Night Strand. Everybody signs in as Smith."
+ ],
+ "Thirst Trap Terrace": [
+  "Thirst Trap Terrace. The pool is for photos only.",
+  "Thirst Trap Terrace, {name}. Suck it in. The drone is up.",
+  "Thirst Trap Terrace. No filter. That's a lie.",
+  "Thirst Trap Terrace. 40,000 likes and no friends.",
+  "Thirst Trap Terrace, {name}. Accidentally shirtless, again.",
+  "Thirst Trap Terrace. The gym has a photographer. No weights.",
+  "Thirst Trap Terrace. The view is everyone looking at themselves."
+ ],
+ "Sugar Daddy Drive": [
+  "Sugar Daddy Drive. True love, with a monthly allowance.",
+  "Sugar Daddy Drive, {name}. Age is just a number. So is his bank balance.",
+  "Sugar Daddy Drive. He buys the handbags. She forgets his birthday.",
+  "Sugar Daddy Drive. The heart wants what the card allows.",
+  "Sugar Daddy Drive, {name}. He's not her uncle.",
+  "Sugar Daddy Drive. Flowers daily. Prenup hourly.",
+  "Sugar Daddy Drive. Sweet, sticky and terrible for the heart."
+ ],
+ "Hush Money Mews": [
+  "Hush Money Mews. Nothing happened here. Sign this.",
+  "Hush Money Mews, {name}. The silence is deafening. And itemised.",
+  "Hush Money Mews. Every envelope tells a story. Allegedly.",
+  "Hush Money Mews. The neighbours saw nothing, for $130,000.",
+  "Hush Money Mews, {name}. Keep your voice down. It's in the contract.",
+  "Hush Money Mews. The gossip is free. The quiet is extra.",
+  "Hush Money Mews. Lips sealed. Invoices open."
+ ],
+ "Cooked Books Corner": [
+  "Cooked Books Corner. Our accountant is also a chef.",
+  "Cooked Books Corner, {name}. Two sets of books. One set of teeth, for now.",
+  "Cooked Books Corner. Profits, medium rare.",
+  "Cooked Books Corner. The numbers add up. To something.",
+  "Cooked Books Corner, {name}. Season to taste. Shred to finish.",
+  "Cooked Books Corner. The auditor got the soup.",
+  "Cooked Books Corner. Creative accounting is still an art."
+ ],
+ "Midlife Crisis Marina": [
+  "Midlife Crisis Marina. The boat is called Second Wind.",
+  "Midlife Crisis Marina, {name}. It's not a phase. It's a powerboat.",
+  "Midlife Crisis Marina. Leather trousers, captain's hat, no captain.",
+  "Midlife Crisis Marina. He's learning guitar. Everyone's sorry.",
+  "Midlife Crisis Marina, {name}. The hair is new. The knees are not.",
+  "Midlife Crisis Marina. Nobody here can sail. Everybody has the shoes.",
+  "Midlife Crisis Marina. Cheaper than therapy. That's another lie."
+ ],
+ "Third Wife Terrace": [
+  "Third Wife Terrace. The first two got the houses.",
+  "Third Wife Terrace, {name}. She's younger than the car.",
+  "Third Wife Terrace. Third time's a settlement.",
+  "Third Wife Terrace. The wedding photographer has a loyalty card.",
+  "Third Wife Terrace, {name}. Till debt do us part.",
+  "Third Wife Terrace. The lawyers know the way.",
+  "Third Wife Terrace. The towels still say the second one's name."
+ ],
+ "Tax Dodge Quay": [
+  "Tax Dodge Quay. Tax rate: 0%. My favourite number.",
+  "Tax Dodge Quay, {name}. Perfectly legal. Technically. Don't ask.",
+  "Tax Dodge Quay. Where the law goes to take a nap.",
+  "Tax Dodge Quay. 4,000 companies, one letterbox.",
+  "Tax Dodge Quay, {name}. Technically legal. Morally optional.",
+  "Tax Dodge Quay. The tax code has holes. We moor in them.",
+  "Tax Dodge Quay. Read the fine print? We wrote it."
+ ],
+ "Big Deck Energy": [
+  "Big Deck Energy. It's not the size of the deck. Yes it is.",
+  "Big Deck Energy, {name}. Compensating for something since it launched.",
+  "Big Deck Energy. Four decks, two helipads, no friends.",
+  "Big Deck Energy. The neighbours measured. They cried.",
+  "Big Deck Energy, {name}. The anchor has its own butler.",
+  "Big Deck Energy. Too long for the harbour. He tells everyone.",
+  "Big Deck Energy. The smaller yacht is for the yacht's yacht."
+ ],
+ "God Complex": [
+  "God Complex. The residents are the chosen ones. They chose themselves.",
+  "God Complex, {name}. On the seventh day he raised the rent.",
+  "God Complex. Prayers go straight to voicemail.",
+  "God Complex. The lift only goes up.",
+  "God Complex, {name}. Built in his own image. With better abs.",
+  "God Complex. Heaven, but with a doorman.",
+  "God Complex. Humility is not permitted above the ground floor."
+ ],
+ "Power Grab": [
+  "Power Grab. The lights stay on. Your savings don't.",
+  "Power Grab, {name}. Shocking prices.",
+  "Power Grab. We put the bill in billionaire.",
+  "Power Grab. Turn it off and on again. That's $90.",
+  "Power Grab, {name}. Enjoy the warmth. It's metered.",
+  "Power Grab. Blackouts are a premium feature.",
+  "Power Grab. The kettle now needs a payment plan."
+ ],
+ "Tap Water Co": [
+  "Tap Water Co. It falls from the sky. We charge for the landing.",
+  "Tap Water Co, {name}. Still or sparkling? Both are $8.",
+  "Tap Water Co. We own the rain. Look it up.",
+  "Tap Water Co. Bottled at source. The source is a tap.",
+  "Tap Water Co, {name}. Shorter showers, longer yachts.",
+  "Tap Water Co. The leak is yours. The bill is too.",
+  "Tap Water Co. Drink responsibly. It's our water."
  ]
 };

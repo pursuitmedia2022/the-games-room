@@ -18,24 +18,25 @@ const DIR = "/brand/capitalism";
 export const tyPic = (id) => `${DIR}/tok/${id}.webp`;
 export const tyBig = (id) => `${DIR}/cast/${id}.webp`;
 
-/* ---------- each square's big tile: picture, jewel colour and a line about the place ---------- */
-const S = (pic, line) => ({ pic, line });
+/* ---------- each square: its picture (brand/capitalism/city/p-<pic>), where that building stands on the 1920 x 1080 page
+   [how wide, the middle, the bottom], where its paper tag is tied and hangs [x, y, x, y, tilt], and a line about the place ---------- */
+const S = (pic, at, tag, line) => ({ pic, at, tag, line });
 const PLACE = {
-  "Pawnshop Parade": S("pawn", "We buy gold. No questions."), "Payday Loan Lane": S("loan", "Only 1,294% interest. Cash in minutes."), "Bin Fire Alley": S("bin", "The only heating on the block."),
-  "Vape Street": S("vape", "Now in bubblegum."), "Artisan Toast Yard": S("toast", "Sourdough from $24 a slice."), "Gentrified Mews": S("mews", "Previously affordable."),
-  "Hangover Square": S("hang", "Brunch starts at 3pm."), "Velvet Rope Row": S("rope", "Strictly no poor people."), "Walk of Shame": S("shame", "Same outfit as last night."),
-  "Insider Lane": S("insider", "You didn't hear it from us."), "Bonus Plaza": S("bonus", "Paid even when we lose."), "Golden Parachute Place": S("chute", "Fail upwards in comfort."),
-  "Trust Fund Terrace": S("trust", "Earned it the hard way: at birth."), "Polo Club Drive": S("polo", "Members and their horses only."), "Nepotism Close": S("nep", "Hired by Dad."),
-  "Loophole Quay": S("loop", "Tax rate: zero."), "Ivory Tower": S("ivory", "Out of touch since 1902."), "Ego Spire": S("ego", "The view is private."),
-  "Big Tobacco": S("smoke", "Trusted by doctors (in 1952)."), "Big Pharma": S("pharma", "Side effects may include profit."), "Big Oil": S("oil", "Record profits, again."), "Big Tech": S("tech", "We're always listening."),
-  Scandal: S("scandal", ""), "Insider Tip": S("tip", ""), "Stealth Tax": S("tax", "You didn't see it coming. That's the stealth part."), "Divorce Settlement": S("divorce", "Your ex keeps the house, the yacht and a slice of your fortune."),
-  "Tax Haven": S("haven", "Every tax, fine and bribe washes up here."), "Bribe City Hall": S("hall", "Slip the Mayor $50K and a luxury floor turns up on your street. No questions."), "Under Audit": S("audit", "Audrey found your other set of books."),
-  Payday: S("payday", ""),
+  "Overdraft Alley": S("overdraft", [698, 480, 1078], [575, 470, 663, 536, -12], "Everything here is borrowed."), "Feet Pics Close": S("feet", [846, 480, 1072], [729, 430, 817, 496, -12], "Honest work. Mostly the left one."),
+  "Kidney Sale Lane": S("kidney", [778, 480, 1076], [711, 400, 799, 466, -12], "You've got two. That's just hoarding."), "Repo Man Row": S("repo", [877, 480, 1041], [656, 440, 744, 506, -12], "Nice car. Was it yours?"), "Bin Fire Alley": S("binfire", [614, 480, 1079], [676, 440, 776, 496, -12], "The only heating on the block."),
+  "Vape Street": S("vape", [825, 480, 1077], [672, 440, 780, 500, -12], "Now in bubblegum."), "Artisan Toast Yard": S("toast", [873, 480, 1038], [690, 500, 790, 560, -12], "Sourdough from $24 a slice."), "Slumlord Square": S("slumlord", [611, 480, 1069], [652, 440, 740, 506, -12], "The mould is original."),
+  "One Night Strand": S("strand", [868, 480, 1034], [796, 500, 850, 566, -12], "No names, please."), "Hangover Square": S("hangover", [732, 480, 1075], [668, 510, 790, 560, -12], "Brunch starts at 3pm."), "Walk of Shame": S("shame", [775, 480, 1080], [664, 452, 770, 500, -12], "Same outfit as last night."),
+  "Thirst Trap Terrace": S("thirst", [877, 480, 1041], [789, 440, 850, 506, -12], "The pool is for photos only."), "Sugar Daddy Drive": S("sugar", [723, 480, 1069], [703, 470, 791, 536, -12], "True love, with a monthly allowance."),
+  "Hush Money Mews": S("hush", [797, 480, 1072], [763, 440, 850, 506, -12], "Nothing happened here. Sign this."), "Cooked Books Corner": S("books", [811, 480, 1072], [704, 430, 792, 496, -12], "Profits, medium rare."), "Golden Parachute Place": S("chute", [833, 480, 1076], [743, 518, 796, 596, -12], "Fail upwards in comfort."),
+  "Midlife Crisis Marina": S("midlife", [881, 480, 1044], [770, 520, 850, 586, -12], "It's not a phase. It's a powerboat."), "Third Wife Terrace": S("wife", [728, 480, 1071], [701, 560, 789, 626, -12], "The first two got the houses."), "Nepotism Close": S("nepotism", [886, 480, 1065], [806, 560, 848, 626, -12], "Hired by Dad."),
+  "Tax Dodge Quay": S("quay", [567, 480, 1073], [633, 400, 721, 466, -12], "Tax rate: zero."), "Big Deck Energy": S("deck", [810, 480, 1079], [690, 500, 790, 560, -12], "The neighbours measured. They cried."), "God Complex": S("god", [827, 480, 1077], [728, 630, 802, 690, -12], "Built in his own image."),
+  "Big Tobacco": S("tobacco", [800, 480, 1066], [716, 560, 806, 626, -12], "Trusted by doctors (in 1952)."), "Power Grab": S("power", [720, 480, 1070], [690, 560, 780, 626, -12], "Shocking prices."), "Big Pharma": S("pharma", [760, 480, 1070], [716, 560, 806, 626, -12], "Side effects may include profit."),
+  "Big Oil": S("oil", [590, 480, 1075], [660, 540, 750, 606, -12], "Record profits, again."), "Tap Water Co": S("tap", [690, 480, 1072], [716, 600, 806, 666, -12], "It falls from the sky. We charge for the landing."), "Big Tech": S("tech", [780, 480, 1062], [716, 560, 806, 626, -12], "We're always listening."),
 };
-const GEM = { haven: "teal", hall: "strip", audit: "steel", scandal: "scandal", tip: "old", tax: "gold", divorce: "pink", smoke: "smoke", pharma: "pharma", oil: "oil", tech: "tech", payday: "pharma" };
-export const place = (i) => { const s = SPACES[i], p = PLACE[s.name]; return { ...p, gem: s.kind === "st" ? s.d : GEM[p.pic] }; };
-export const scenePic = (pic) => `${DIR}/scene/${pic}.webp`;
-export const namePic = (pic) => `${DIR}/name/${pic}.webp`;
+export const place = (i) => PLACE[SPACES[i].name] || {};
+/** A picture of the new city (tools/capitalism/city/art.py). */
+export const cityPic = (n) => `${DIR}/city/${n}.webp`;
+export const buildingPic = (i) => cityPic("p-" + place(i).pic);
 export const gemPic = (c) => `${DIR}/gem/${c}.webp`;
 /* ---------- the silk sash across a tile, and its gold letters (tools/capitalism/world/sash.py) ---------- */
 export const sashPic = (c) => `${DIR}/sash/${c}.webp`;

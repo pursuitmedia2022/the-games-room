@@ -1,0 +1,86 @@
+/* CAPITALISM on the TV: the city board and its side menu (Kevin 2026-12-28). Loaded after every other Capitalism sheet. fit() in
+   games/table/capitalism.js sets --u (one pixel of the 1920 x 1080 design) for the board and --us for the side menu, which stays bigger on small
+   screens. The board: lib/capisle.js. The pages: lib/cappages.js. Plain selectors only: his TV's older browser skips :is(), :has() and aspect-ratio.
+   Things that move only use opacity and transform. */
+.cc { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden; background: #040810; color: #fff8ea; font-family: "Open Sans", sans-serif; }
+.cc *, .cc *::before, .cc *::after { box-sizing: border-box; }
+.cc-map { position: absolute; left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); }
+.cc-under, .cc-over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+.cc-under img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.cc-under::after { content: ""; position: absolute; left: -2px; top: -2px; right: -2px; bottom: -2px; box-shadow: inset 0 0 calc(130 * var(--u)) calc(34 * var(--u)) #040810; } /* the picture melts into the dark round it */
+.cc-svg, .cc-svg svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.cc-svg text { font-family: "Island Sans", "Open Sans", sans-serif; font-weight: 700; }
+.cc-svg text.sh { paint-order: stroke; stroke: rgba(0,0,0,.4); stroke-width: 9px; stroke-linejoin: round; }
+.cc-svg .cap-sp { cursor: pointer; }
+.cc-sign { position: absolute; display: block; transition: opacity .35s; }
+.cc-plates, .cc-plates svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.cc-shade { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) * 1.7); background: linear-gradient(rgba(0,0,0,.72), transparent); pointer-events: none; z-index: 1; }
+
+/* the pieces: everybody stands in the middle of their tile and hops to the next */
+.cc-piece { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: transform .3s cubic-bezier(.35,.05,.4,1); }
+.cc-piece b { position: absolute; display: block; transform-origin: 50% 88%; }
+.cc-piece img { display: block; width: 100%; }
+.cc-piece > i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.8), transparent); }
+.cc-piece.lead > i { background: radial-gradient(closest-side, rgba(255,226,140,.95), rgba(255,190,80,.5) 55%, transparent); }
+.cc-piece.jail b::after { content: ""; position: absolute; left: 14%; right: 12%; top: 12%; bottom: 8%; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 20%, #d9ab4a 20% 26%); }
+
+/* ---------- the side menu: a card for everybody, whoever's turn it is on top, and the ROLL button under them ---------- */
+.cc-side { position: absolute; z-index: 20; right: calc(var(--sr) + 36 * var(--us)); top: var(--st); bottom: var(--sb); width: calc(312 * var(--us)); }
+.cc-veil { position: absolute; z-index: 2; right: 0; top: 0; bottom: 0; width: calc(470 * var(--us)); background: linear-gradient(90deg, transparent, rgba(3,6,14,.72) 34%); pointer-events: none; }
+.cc-cards { position: absolute; left: 0; right: 0; top: 0; }
+.cc-card { position: absolute; left: calc(11 * var(--us)); right: calc(11 * var(--us)); height: calc(var(--ph) + 24 * var(--us)); padding: 0; border-radius: calc(16 * var(--us)); border: 1.5px solid rgba(226,192,127,.55); background: linear-gradient(125deg, #25252d, #0a0a0d 48%, #16151c); box-shadow: 0 calc(8 * var(--us)) calc(16 * var(--us)) rgba(0,0,0,.65); cursor: pointer; }
+.cc-card.top { left: 0; right: 0; height: var(--th); border: 2px solid #f6dc9c; box-shadow: 0 0 calc(26 * var(--us)) rgba(255,207,106,.45), 0 calc(12 * var(--us)) calc(20 * var(--us)) rgba(0,0,0,.6); }
+.cc-card > * { position: absolute; margin: 0; }
+.cc-card > .pchip.ty { position: absolute; margin: 0; left: calc(8 * var(--us)); bottom: calc(5 * var(--us)); width: calc(62 * var(--us)); height: calc(68 * var(--us)); }
+.cc-card .cc-n { left: calc(78 * var(--us)); right: calc(118 * var(--us)); bottom: calc(33 * var(--us)); overflow: hidden; white-space: nowrap; font: 700 calc(15 * var(--us))/1.3 "Open Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #f7f3ea; }
+.cc-card .cc-m { right: calc(14 * var(--us)); bottom: calc(22 * var(--us)); font: 400 calc(30 * var(--us))/1 "Oranienbaum", serif; color: #ffdf97; }
+.cc-dots { display: flex; }
+.cc-card .cc-dots { left: calc(78 * var(--us)); right: calc(122 * var(--us)); bottom: calc(18 * var(--us)); }
+.cc-dots i { flex: 0 1 calc(16 * var(--us)); min-width: 2px; height: calc(11 * var(--us)); margin-right: calc(4 * var(--us)); border-radius: calc(3 * var(--us)); }
+.cc-dots i.big { background: #3a3a46; border: 1.5px solid #e8c372; }
+.cc-card .cc-t { right: calc(14 * var(--us)); bottom: calc(6 * var(--us)); font: 700 calc(12 * var(--us))/1 "Open Sans", sans-serif; color: #e2c07f; }
+.cc-card.top .cc-t { right: auto; left: calc(78 * var(--us)); bottom: calc(118 * var(--us)); font-size: calc(14 * var(--us)); }
+.cc-card.top .cc-brand { left: calc(18 * var(--us)); top: calc(17 * var(--us)); font: 800 calc(12 * var(--us))/1.3 "Open Sans", sans-serif; letter-spacing: .24em; color: #e2c07f; text-transform: uppercase; }
+.cc-card.top .cc-chip { left: calc(18 * var(--us)); top: calc(45 * var(--us)); width: calc(46 * var(--us)); height: calc(34 * var(--us)); border-radius: calc(6 * var(--us)); background: linear-gradient(90deg, transparent 32%, #8a6424 33% 35%, transparent 36% 64%, #8a6424 65% 67%, transparent 68%), linear-gradient(transparent 47%, #8a6424 48% 52%, transparent 53%), linear-gradient(135deg, #f6dc9c, #b08a45); }
+.cc-card.top > .pchip.ty { left: auto; bottom: auto; right: calc(10 * var(--us)); top: calc(12 * var(--us)); width: calc(100 * var(--us)); height: calc(112 * var(--us)); }
+.cc-card.top .cc-m { right: auto; left: calc(17 * var(--us)); bottom: calc(50 * var(--us)); font-size: calc(50 * var(--us)); color: #f7f3ea; }
+.cc-card.top .cc-n { left: calc(18 * var(--us)); right: calc(18 * var(--us)); bottom: calc(14 * var(--us)); font-size: calc(19 * var(--us)); }
+.cc-card.top .cc-dots { left: calc(110 * var(--us)); right: calc(14 * var(--us)); bottom: calc(22 * var(--us)); justify-content: flex-end; }
+.cc-card.out { filter: grayscale(1) brightness(.55); }
+.cc-card.lit { border: 2px solid #ffe09a; box-shadow: 0 0 calc(24 * var(--us)) rgba(255,207,106,.6); }
+.cc-card.top.flip { animation: ccUp .4s cubic-bezier(.2,.9,.3,1.1) both; }
+.cc-card .cc-m.up { color: #7fe6ab; }
+/* a short screen: one line each */
+.tight .cc-card:not(.top) > .pchip.ty { width: calc(40 * var(--us)); height: calc(var(--ph) - 4 * var(--us)); }
+.tight .cc-card:not(.top) .cc-n { left: calc(54 * var(--us)); right: calc(112 * var(--us)); bottom: calc((var(--ph) - 24 * var(--us)) / 2); font-size: calc(17 * var(--us)); letter-spacing: .02em; }
+.tight .cc-card:not(.top) .cc-m { bottom: calc((var(--ph) - 28 * var(--us)) / 2); font-size: calc(27 * var(--us)); }
+.tight .cc-card:not(.top) .cc-dots, .tight .cc-card:not(.top) .cc-t { display: none; }
+.tight .cc-card.top > .pchip.ty { width: calc(80 * var(--us)); height: calc(88 * var(--us)); }
+.tight .cc-card.top .cc-chip { display: none; }
+@keyframes ccUp { from { transform: translateY(8%) scale(.97); opacity: .2; } }
+
+/* under the cards: the news, then the buttons, or what was rolled */
+.cc-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.cc-note { margin: 0 0 calc(12 * var(--us)); font: 600 calc(17 * var(--us))/1.32 "Open Sans", sans-serif; color: #f4ecdc; text-align: center; text-shadow: 0 1px 4px #000; max-height: calc(68 * var(--us)); overflow: hidden; }
+.cc-note b { color: #ffdf97; }
+.cc-roll { display: flex; align-items: center; justify-content: space-between; height: calc(102 * var(--us)); padding: 0 calc(26 * var(--us)); background: url(/brand/capitalism/city/bk1.webp) 0 0 / 100% 100% no-repeat; }
+.cc-roll span { font: 400 calc(25 * var(--us))/1.15 "Marcellus", serif; letter-spacing: .1em; -webkit-text-stroke: .06em currentColor; color: #ffeab8; text-transform: uppercase; white-space: nowrap; }
+.cc-dice { display: flex; } .cc-dice img { width: calc(56 * var(--us)); margin-left: calc(7 * var(--us)); display: block; }
+.asking .cc-roll, .asking .cc-note { display: none; }
+.cc-foot .cap-acts, .cc-foot .cap-acts .tg-actions { display: flex; flex-flow: row wrap; justify-content: space-between; margin: 0; padding: 0; gap: 0; max-height: none; overflow: visible; }
+.cc-foot .cap-acts .tg-actions { width: 100%; }
+.cc-foot .cap-acts .tg-btn.tg-btn { position: relative; width: 100%; min-width: 0; min-height: 0; height: calc(64 * var(--us)); margin: calc(9 * var(--us)) 0 0; padding: 0 calc(20 * var(--us)); border: 0 !important; border-radius: 99px; background: url(/brand/capitalism/city/bk1.webp) 0 0 / 100% 100% no-repeat !important; box-shadow: 0 calc(8 * var(--us)) calc(16 * var(--us)) rgba(0,0,0,.55); color: #ffeab8 !important; font: 400 calc(23 * var(--us))/1.05 "Marcellus", serif; letter-spacing: .09em; -webkit-text-stroke: .06em currentColor; text-transform: uppercase; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.cc-foot .cap-acts .tg-btn.tg-btn.go { background-image: url(/brand/capitalism/city/bg1.webp) !important; color: #241503 !important; text-shadow: 0 1px 0 rgba(255,240,195,.7); }
+.cc-foot .cap-acts .tg-btn.tg-btn.long { font-size: calc(18 * var(--us)); letter-spacing: .04em; }
+.cc-foot .cap-acts .tg-btn.tg-btn.xlong { font-size: calc(15.5 * var(--us)); letter-spacing: .02em; }
+.cc-foot .cap-acts .tg-btn.tg-btn.half { width: 48.4%; background-image: url(/brand/capitalism/city/bk2.webp) !important; padding: 0 calc(6 * var(--us)); }
+.cc-foot .cap-acts .tg-btn.tg-btn.half.go { background-image: url(/brand/capitalism/city/bg2.webp) !important; }
+.cc-foot .cap-acts .tg-btn.tg-btn:disabled { opacity: .45; }
+.cc-foot .cap-acts .tg-btn.cap-hidden.cap-hidden { display: none; }
+.cc-foot .cap-acts .tg-btn.tg-btn:focus, .cc-foot .cap-acts .tg-btn.tg-btn:hover { transform: scale(1.03); }
+.cc-foot .cap-acts .tg-btn.tg-btn:focus { outline: 2px solid #fff0bd; outline-offset: 2px; }
+.cc-foot .cap-acts .tg-btn.cap-rollbtn.cap-rollbtn { height: calc(102 * var(--us)); padding: 0 calc(28 * var(--us)); display: flex; align-items: center; justify-content: space-between; background-image: url(/brand/capitalism/city/bg0.webp) !important; font-size: calc(39 * var(--us)); letter-spacing: .12em; -webkit-text-stroke-width: .05em; }
+.cap-rollbtn .cap-rolld img { display: block; height: calc(66 * var(--us)); }
+/* a long list of choices takes the whole menu */
+.many .cc-foot { top: 0; background: linear-gradient(#0a0c14, #06070c); border-radius: calc(18 * var(--us)); overflow-y: auto; padding: calc(8 * var(--us)); display: block; }
+.many .cc-foot .cap-acts .tg-btn.tg-btn { height: calc(52 * var(--us)); margin-top: calc(7 * var(--us)); font-size: calc(17 * var(--us)); letter-spacing: .04em; }
