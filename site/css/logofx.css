@@ -260,7 +260,7 @@ html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh);
 @supports not (aspect-ratio: 1) { .globby .intro-logo.lgx-lobby { height: 13vw; } }
 
 /* Dinner with the Enemy: the fork stabs the table and the words jump (Kevin 2026-12-28, "a bit more dynamic but not much") */
-.pcard .mid .lgx[data-logo="inside-job"] { width: calc(.875 * min(100cqw, 100cqh * var(--r))); } /* 77% of the card */
+.pcard .mid .lgx[data-logo="inside-job"] { width: calc(.74 * min(100cqw, 100cqh * var(--r))); } /* 65% of the card: it is taller than most (Kevin 2026-12-29: "a bit too big" at 77%) */
 .curtain .show span.curtain-logo:has(.dne) { width: min(460px, 56vw, 60vh); } html.lphone .curtain .show span.curtain-logo:has(.dne) { width: min(30vw, 43vh); }
 .lgx .dne-words { animation: dne-words 8s infinite; animation-delay: var(--d); } .lgx .dne-enemy { transform-origin: 50% 100%; animation: dne-enemy 8s infinite; animation-delay: var(--d); } .lgx .dne-fork { transform-origin: 39% 106%; animation: dne-fork 8s infinite; animation-delay: var(--d); }
 @keyframes dne-fork { 0%, 40% { transform: none; animation-timing-function: cubic-bezier(.3,0,.3,1); } 46.2% { transform: translateY(-24%) rotate(-9deg); animation-timing-function: ease-in-out; } 48.7% { transform: translateY(-26.5%) rotate(-7deg); animation-timing-function: cubic-bezier(.7,0,1,.6); } 50.9% { transform: translateY(5.5%); } 53.1% { transform: translateY(-2.2%) rotate(2.5deg); } 55.6% { transform: rotate(-1.5deg); } 58.1%, 100% { transform: none; } }
