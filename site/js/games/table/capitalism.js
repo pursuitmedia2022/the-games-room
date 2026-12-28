@@ -274,7 +274,7 @@ export default async function play(root, game) {
   });
   const onKey = (e) => { if (e.key === "Escape") closePeek(); }; window.addEventListener("keydown", onKey); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", onKey), { once: true });
   const dice = (...n) => diceEl.replaceChildren(...n.map((d) => h("img", { src: cityPic("die" + d), alt: String(d) }))), d6 = () => 1 + Math.floor(Math.random() * 6);
-  async function rollAnim(who) {
+  async function rollAnim(who) { who = who.replace(/^THE /, "");
     dice(1, 1); turnText(`${who}\n${who === "YOU" ? "ARE ROLLING" : "ROLLS"}`); sfx("capDice");
     for (let k = 0; k < 10; k++) { dice(d6(), d6()); await wait(85); }
     const a = d6(), b = d6(); dice(a, b); turnText(`${who}\nROLLED`); return [a, b];

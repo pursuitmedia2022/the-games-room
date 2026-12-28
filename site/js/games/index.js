@@ -44,7 +44,7 @@ GAMES.push(
   T("broadside", "Broadside", "classic", "Sea battle · 1 to 8 players", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
   T("motive", "Motive", "classic", "Murder mystery · 1 to 8 players", "1–8", "A murder at the Grand Hotel. Question the suspects, search in the dark and catch the killer."),
   T("wordsmith", "Wordsmith", "classic", "Word game · 1 to 4 players", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
-  T("capitalism", "Capitalism", "classic", "Property trading · 1 to 6 players", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
+  T("capitalism", "Capitalism", "classic", "Property trading · 1 to 8 players", "1–8", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · 1 to 8 players", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("take-me-to-your-letter", "Take Me to Your Letter", "classic", "Word game · 1 to 8 players", "1–8", "Aliens have hacked our voicemail. Flick the saucer, call a letter and work out the message before you’re abducted."),
