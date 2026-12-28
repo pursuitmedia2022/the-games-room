@@ -95,7 +95,7 @@ const TRACKS = {
   // Don't Count Your Chickens (Kevin 2026-12-28): the barnyard party song is sung on the start screen, then the hoedown loops under the game, "pretty quiet in the background", so lower than other games' tunes
   chickensong: N("chickensong", 45, .26), hoedown: N("hoedown", 37.8785, .08),
   // Take Me to Your Letter (2026-12-28): the "Barn Dance" theme song (Kevin's pick of two) and the "Crop Circle Hoedown" under the game
-  cropcircle: N("cropcircle", 28.48161, .13), barndance: N("barndance", 28.92095, .26), groupphoto: N("groupphoto", 12, .3),
+  cropcircle: N("cropcircle", 28.48161, .13), barndance: N("barndance", 28.92095, .26), groupphoto: N("groupphoto", 12, .3), learnerdriver: N("learnerdriver", 23.2, .26),
   // Uphill Battle: the yodelling song Kevin picked ("Yep. Better. Love it"), re-sung with the new name 2026-12-27, chorus only; then "The Narrow Path" (mountainpath) loops under the game (Kevin 2026-12-26: no silent games). uphillintro and uphillwin are the same chorus cut for the films (lib/slopefilm.js)
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
