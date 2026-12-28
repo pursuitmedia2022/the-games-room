@@ -100,22 +100,13 @@
 .a-crown { animation: lgx-crown 5.5s infinite; }
 @keyframes lgx-crown { 0%, 70%, 100% { transform: none } 77% { transform: translateY(calc(var(--ky) * -16%)) rotate(-9deg) } 84% { transform: translateY(0) rotate(5deg) scaleY(.95) } 90% { transform: none } }
 
-/* Timeline: the vortex turns, a pulse of light runs out of it every four seconds and lifts each letter as it passes (pulseLogo in js/lib/logofx.js).
-   Only transforms and see-through, so a TV can do it without redrawing anything. */
-.tlg > span { position: absolute; display: block; pointer-events: none; animation-iteration-count: infinite; }
-.lgx.tlg.tlg img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
-.tlg > .tlg-v { left: 21.25%; top: -1.1%; width: 57.5%; height: 102.2%; animation: lgx-turn 8s linear infinite; animation-delay: var(--d); }
-.tlg > .tlg-g { left: 30.5%; top: 15.3%; width: 39%; height: 69.4%; background: radial-gradient(closest-side, rgba(255, 236, 206, .8), rgba(255, 214, 170, 0)); animation: tlg-glow 4s ease-in-out infinite; animation-delay: var(--d); }
-.tlg > .tlg-s { left: 17.2%; top: -8.3%; width: 65.6%; height: 116.6%; opacity: 0; animation: tlg-sparks 4s linear infinite; animation-delay: calc(var(--d) + var(--n) * -1.333s); }
-.tlg > .tlg-d { inset: 0; }
-.tlg > .tlg-l { animation: tlg-bob 4s ease-in-out infinite; animation-delay: calc(var(--d) - var(--n) * .5s); }
-.tlg-l img { transform-origin: inherit; animation: tlg-lift 4s linear infinite; animation-delay: calc(var(--d) + var(--at)); }
-.tlg-l img + img { opacity: 0; animation-name: tlg-lift, tlg-lit; }
-@keyframes tlg-glow { 0%, 100% { opacity: .45; transform: scale(.92) } 6% { opacity: .95; transform: scale(1.06) } 45% { opacity: .4; transform: none } }
-@keyframes tlg-sparks { from { opacity: 0; transform: rotate(calc(var(--n) * 47deg)) scale(.22) } 35% { opacity: 1 } to { opacity: 0; transform: rotate(calc(var(--n) * 47deg + 110deg)) scale(1.06) } }
-@keyframes tlg-bob { 0%, 100% { transform: translateY(-.7%) rotate(-.5deg) } 50% { transform: translateY(.7%) rotate(.5deg) } }
-@keyframes tlg-lift { 0%, 20%, 100% { transform: none; animation-timing-function: cubic-bezier(.39, .575, .565, 1) } 10% { transform: translate(var(--out), var(--up)) scale(1.07); animation-timing-function: cubic-bezier(.47, 0, .745, .715) } }
-@keyframes tlg-lit { 0%, 20%, 100% { opacity: 0 } 10% { opacity: .55 } }
+/* Timeline: a spiral with the word in front of it, struck by lightning into another style every few seconds (js/lib/stormlogo.js) */
+storm-logo { position: absolute; inset: 0; display: block; }
+storm-logo > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tls-spiral { position: absolute; left: 26.17%; top: 2.34%; width: 47.66%; height: 95.32%; animation: lgx-turn 12s linear infinite; animation-delay: var(--d); }
+.lgx.tls.tls img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
+storm-logo:not(.on) > .tls-spiral, storm-logo.on > .tls-still { visibility: hidden; }
+.pcard .lgx.tls { scale: 1.02; } /* the word is 77% of the card, inside the 75 to 79% Kevin likes */
 .curtain .show span.curtain-logo { width: min(560px, 70vw); filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
 html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .curtain .show span.curtain-logo:has(.ggl) { width: min(360px, 48vw, 42vh); } /* nearly square, so at the usual width it was half as tall again as the others (Kevin 2026-12-28: "too large on the curtain") */

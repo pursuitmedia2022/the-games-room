@@ -2,6 +2,7 @@
 // and each part gets a small looping effect (css/logofx.css). Always plays, even with reduced motion on.
 import { LOGOFX } from "./logofx-data.js";
 import { DESK_LOGO, deskLogo } from "./desklogo.js";
+import { STORM, stormLogo } from "./stormlogo.js";
 
 const DIR = "/brand/hubs/games/fx/";
 const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
@@ -9,18 +10,6 @@ const box = (l) => `left:${l.x}%;top:${l.y}%;width:${l.w}%;height:${l.h}%`;
 // --kx/--ky scale moves to the part's size.
 const origin = (l) => { const [ox, oy] = l.o.split(" ").map(parseFloat); return `${(l.x + ox * l.w / 100).toFixed(2)}% ${(l.y + oy * l.h / 100).toFixed(2)}%`; };
 const vars = (l) => `--i:${l.i};--kx:${(l.w / 100).toFixed(4)};--ky:${(l.h / 100).toFixed(4)}`;
-
-// Timeline (Kevin 2026-12-26: "Pulse logo."): the vortex turns, and a pulse of light runs out of it and lifts each letter as it passes.
-// Its parts and these places come from tools/timeline-past/logo/parts.cjs: letter, left, top, width, height, the point it turns about,
-// how long after the pulse starts it is reached (s), and how far it is pushed out and up (all but the time in %).
-const LETTERS = [["t", -1.694, 17.889, 27.031, 66.806, 49.9, 45.5, 1.43, -2.8, 5.4], ["i", 14.241, 17.889, 17.031, 66.806, 49.9, 45.5, 1.11, -3.2, 5.4], ["m", 20.457, 17.889, 30.781, 66.806, 50, 45.5, .73, -.9, 5.4], ["e", 39.943, 17.889, 23.047, 66.806, 50, 45.5, .36, .1, 5.4],
-  ["l", 51.635, 17.889, 17.813, 66.806, 49.8, 45.5, .62, 1.2, 5.4], ["i", 58.542, 17.889, 17.031, 66.806, 49.9, 45.5, .81, 2, 5.4], ["n", 64.758, 17.889, 25.391, 66.806, 49.9, 45.5, 1.12, 2.2, 5.4], ["e", 78.67, 17.889, 23.047, 66.806, 50, 45.5, 1.49, 3.5, 5.4]];
-function pulseLogo() {
-  const pic = (n) => `<img src="/brand/timeline/logo/${n}.webp" alt="">`, d = -(Math.random() * 8).toFixed(2);
-  const word = LETTERS.map(([s, x, y, w, hh, px, py, wait, out, up], i) => `<span class="tlg-l" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;transform-origin:${px}% ${py}%;--at:${wait}s;--n:${i};--out:${out}%;--up:-${up}%">${pic("l-" + s)}${pic("w-" + s)}</span>`).join("");
-  return `<span class="lgx-fit"><span class="lgx tlg" data-logo="timeline" style="aspect-ratio:1280/720;--r:1.7778;--d:${d}s"><span class="tlg-v">${pic("swirl")}</span><span class="tlg-g"></span>${[0, 1, 2].map((i) => `<span class="tlg-s" style="--n:${i}">${pic("sparks")}</span>`).join("")}<span class="tlg-d">${pic("shade")}</span>${word}</span></span>`;
-}
-const PULSE = "/brand/games/timeline.webp";
 
 /**
  * Odd One Out (Kevin 2026-12-26: "Just have it all lightly move and the clouds float through"): the words and
@@ -108,7 +97,7 @@ export function fxLogo(src) {
   if (src === LEAFY) return leafLogo();
   if (src === BALLOONS) return balloonsLogo();
   if (src === DESK_LOGO) return deskLogo();
-  if (src === PULSE) return pulseLogo();
+  if (src === STORM) return stormLogo();
   if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
@@ -163,7 +152,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const d = src === BALLOONS || src === DESK_LOGO ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
-  if (src === PULSE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1280/720">${pulseLogo()}</span>`;
+  if (src === STORM) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:2">${stormLogo()}</span>`;
   if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
@@ -182,7 +171,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
