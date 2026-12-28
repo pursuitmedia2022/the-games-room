@@ -53,7 +53,14 @@ export function cap(m, ctx) {
   let done = false;
   const send = (v) => { if (done) return; done = true; feel.thunk(); ctx.answer(m.id, v); };
   const manage = (m.buttons || []).find((b) => /cap-hidden/.test(b.style || ""));
-  const buttons = (m.buttons || []).filter((b) => b !== manage).map((b) => { const x = btn(b.label, () => send(b.id), /\balt\b/.test(b.style || "") ? "line big" : "gold big"); if (b.disabled) x.disabled = true; return x; });
+  // the same buttons as on the TV: gold for the main one, black glass with a gold edge for the rest, and ROLL with its two dice
+  const buttons = (m.buttons || []).filter((b) => b !== manage).map((b, i) => {
+    const alt = /\balt\b/.test(b.style || ""), roll = m.step === "turn" && i === 0;
+    const x = btn(m.step === "bid" ? b.label.replace("Bid ", "") : b.label, () => send(b.id), (i === 0 && !alt) || /^✓/.test(b.label) ? "gold big" : "line big");
+    if (roll) { x.classList.add("cap-proll"); x.setAttribute("aria-label", b.label); x.replaceChildren(h("span", {}, "Roll"), h("img", { src: cityPic("dice"), alt: "" })); }
+    if (b.disabled) x.disabled = true;
+    return x;
+  });
   let top = [];
   if (m.step === "buy") { feel.tick(); top = [h("div", { class: "c3p-lbl center" }, "FOR SALE"), tile(m.i), h("div", { class: "cap-pprice" }, money(SPACES[m.i].price)), rentLine(m.i)]; }
   else if (m.step === "bid") {
@@ -64,31 +71,32 @@ export function cap(m, ctx) {
   else if (m.step === "trade") top = [title(m.q, "small"), note(m.sum)];
   else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free building appears. Don't ask.")];
   else top = [title(m.q || "Your turn")];
-  const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" ? " list" : "") }, buttons);
+  const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" || buttons.some((b) => b.textContent.length > 14 && buttons.length > 3) ? " list" : "") }, buttons);
   const w = wallet(m, ctx);
   if (manage) { w.classList.add("can"); w.firstChild.after(h("div", { class: "cap-ptap" }, "Tap to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
   ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
 }
 
-/* who will you be? Swipe through the eight tycoons; one that somebody else has taken is dimmed with their name on it */
+/* who will you be? All eight tycoons as small tiles on one screen (Kevin 2026-12-28: "smaller tiles.... they are way too large");
+   one that somebody else has taken is dimmed with their name on it */
 export function capty(m, ctx) {
-  felt(); let taken = m.taken || {}, done = false, x0 = null, slide = 0;
+  felt(); let taken = m.taken || {}, done = false, slide = 0;
   const free = (id) => !taken[id], left = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id));
   let cur = m.beaten && TYCOON[m.beaten] ? TYCOONS.indexOf(TYCOON[m.beaten]) : left[Math.floor(Math.random() * left.length)] || 0;
-  const cards = TYCOONS.map((x, i) => h("div", { class: "cap-tyc", style: { "--c": x.col }, onclick: () => go(i) }, h("img", { src: tyBig(x.id), alt: "", draggable: "false" }), h("b", {}, x.name), h("small", {}, x.line), h("em", {})));
-  const track = h("div", { class: "cap-tytrack" }, cards), dots = h("div", { class: "cap-tydots", "aria-hidden": "true" }, TYCOONS.map(() => h("i")));
+  const cards = TYCOONS.map((x, i) => h("button", { type: "button", class: "cap-tyc", style: { "--c": x.col }, onclick: () => go(i) }, h("img", { src: tyBig(x.id), alt: "", draggable: "false" }), h("b", {})));
+  const name = h("b", {}), line = h("small", {}), who = h("div", { class: "cap-tywho", "aria-live": "polite" }, name, line);
   const be = btn("", () => { const x = TYCOONS[cur]; if (done || !free(x.id)) return; done = true; feel.good(); off(); ctx.answer(m.id, x.id); });
-  const paint = () => { const x = TYCOONS[cur];
-    cards.forEach((c, i) => { const id = TYCOONS[i].id, d = i - cur; c.className = `cap-tyc${d ? "" : " on"}${free(id) ? "" : " gone"}`; c.style.transform = `translateX(${d * 106}%) scale(${d ? .86 : 1})`; c.lastChild.textContent = free(id) ? "" : `${taken[id]} got there first`; });
-    [...dots.children].forEach((d, i) => { d.className = i === cur ? "on" : ""; }); be.textContent = free(x.id) ? `I'm ${x.short}` : "Taken"; be.disabled = !free(x.id); };
-  const go = (i) => { i = Math.max(0, Math.min(TYCOONS.length - 1, i)); if (i === cur || done) return; cur = i; feel.tick(); paint(); };
-  const up = (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 30) go(cur + (d < 0 ? 1 : -1)); }, key = (e) => { if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); };
+  const paint = () => { const x = TYCOONS[cur], ok = free(x.id);
+    cards.forEach((c, i) => { const t = TYCOONS[i]; c.className = `cap-tyc${i === cur ? " on" : ""}${free(t.id) ? "" : " gone"}`; c.setAttribute("aria-pressed", String(i === cur)); c.setAttribute("aria-label", t.name + (free(t.id) ? "" : `, taken by ${taken[t.id]}`)); c.lastChild.textContent = free(t.id) ? t.short.replace("The ", "") : taken[t.id]; });
+    name.textContent = x.name; line.textContent = ok ? x.line : `${taken[x.id]} got there first`; be.textContent = ok ? `I'm ${x.short}` : "Taken"; be.disabled = !ok; };
+  const go = (i) => { i = Math.max(0, Math.min(TYCOONS.length - 1, i)); if (i === cur || done) return; clearTimeout(slide); cur = i; feel.tick(); paint(); };
+  const key = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d && TYCOONS[cur + d]) go(cur + d); };
   // somebody was quicker: a moment to see who, then on to the nearest one that's free
   const nearest = () => { const n = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0]; if (!free(TYCOONS[cur].id) && n != null) go(n); };
   const news = (e) => { taken = e.detail || taken; paint(); clearTimeout(slide); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600); };
-  const off = () => { removeEventListener("pointerup", up); removeEventListener("keydown", key); removeEventListener("bscaps", news); };
-  track.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); addEventListener("pointerup", up); addEventListener("keydown", key); addEventListener("bscaps", news);
-  paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), track, be, dots)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
+  const off = () => { removeEventListener("keydown", key); removeEventListener("bscaps", news); };
+  addEventListener("keydown", key); addEventListener("bscaps", news);
+  paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), h("div", { class: "cap-tygrid" }, cards), who, be)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
 }
 
 /* the opening (lib/capopening.js): anybody can press on, and everybody signs the contract for themselves, with a finger if they like */
@@ -98,7 +106,7 @@ export function capOpen(m, ctx) {
   const go = (label, v = "go", cls = "gold big") => { const b = btn(label, () => send(typeof v === "function" ? v() : v, b), cls); return b; };
   const page = (...kids) => ctx.screen(h("div", { class: "c3p cap-p cap-open" }, kids));
   const me = h("img", { class: "cap-ome", src: tyBig(m.ty), alt: "" });
-  if (m.step === "city") return page(h("img", { class: "cap-osign", src: opPic("sign"), alt: "Welcome to Greedwich" }), me, note(`The rents are high, the morals are low, and you're ${TYCOON[m.ty].name}.`), go("Move in"), go("Skip the intro", "skip", "line"));
+  if (m.step === "city") return page(h("img", { class: "cap-osign", src: opPic("sign"), alt: "Welcome to Greedwich" }), me, note(`The rents are high, the morals are low, and you're ${TYCOON[m.ty].name}.`), go("Move in"), go("Skip the intro", "skip", "line big"));
   if (m.step === "win") return page(title("How to get filthy rich"), h("ol", { class: "cap-orules" }, OP_RULES.map(([a, b]) => h("li", {}, h("b", {}, a), b))), note(m.long ? "Last one standing wins." : "Richest when the laps run out wins."), go("Got it"));
   if (m.step === "cards") return page(me, title(`Here's ${m.each}`), note(`Don't get attached to it. ${m.mine ? "You roll" : `${m.roller} rolls`} first.`), go("Let me at it"));
   // sign: the pen leaves a line; it goes to the TV as a path in a 300 x 100 box. Nothing drawn = their name, in ink

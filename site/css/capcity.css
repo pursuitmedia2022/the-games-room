@@ -279,8 +279,14 @@
 .cap-pst small { display: block; font: 700 9.5px/1.2 "Open Sans", sans-serif; color: #fff1c4; }
 .cap-pst em { flex: none; margin-right: 1px; font: 400 18px/1 "Oranienbaum", serif; color: #fff4d2; }
 .cap-pst.pl { opacity: .55; } .cap-pst.pl em { font-size: 14px; }
-/* phone: buttons and headings in the board's own lettering */
-.cap-pbtns .c3p-btn.c3p-btn { font-family: "Marcellus", serif; font-weight: 400; -webkit-text-stroke: .045em currentColor; letter-spacing: .1em; text-transform: uppercase; }
+/* phone: the TV's own buttons (Kevin 2026-12-28: "The buttons on the mobile view are not matching the screen/game"), and headings in the same lettering */
+.cap-p.cap-p .c3p-btn.c3p-btn.big { border: 0; border-radius: 99px; background: url(/brand/capitalism/opening/shine-gold.webp) 0 0 / 100% 100% no-repeat; box-shadow: 0 6px 14px rgba(0,0,0,.55); color: #241503; font-family: "Marcellus", serif; font-weight: 400; font-size: 18px; letter-spacing: .09em; -webkit-text-stroke: .06em currentColor; text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,240,195,.7); }
+.cap-p.cap-p .c3p-btn.c3p-btn.big.line { border: 2.5px solid transparent; background: url(/brand/capitalism/opening/shine-dark.webp) 0 0 / 100% 100% no-repeat padding-box, linear-gradient(#fbe3a0, #d9a441 55%, #f2cf7c) border-box; color: #ffeab8; text-shadow: 0 1px 2px #000; }
+.cap-p > .c3p-btn.big { justify-self: center; }
+.cap-p.cap-p .c3p-btn.c3p-btn.big:active { transform: scale(.96); filter: brightness(1.08); }
+body.phone[data-game] .cap-p .cap-pbtns .c3p-btn.cap-proll.cap-proll { display: flex; align-items: center; justify-content: center; gap: 14px; width: 232px; height: 76px; padding: 0; background: url(/brand/capitalism/city/bg0.webp) 0 0 / 100% 100% no-repeat; font-size: 25px; letter-spacing: .12em; }
+.cap-proll img { display: block; height: 39px; }
+.cap-p.cap-p .c3p-title { font: 400 23px/1.25 "Marcellus", serif; letter-spacing: .08em; text-transform: uppercase; -webkit-text-stroke: .05em currentColor; } .cap-p.cap-p .c3p-title.small { font-size: 18px; letter-spacing: .05em; }
 
 /* ---------- the cut scenes (lib/capcuts.js): a 1920 x 1080 stage (1080 x 1500 on upright screens) shrunk to fit ---------- */
 .cu { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; overflow: hidden; opacity: 0; background: radial-gradient(40% 45% at var(--gx) 49%, rgba(var(--glow), .4), transparent 100%), linear-gradient(#07070a, #0b0b10 60%, #050507); }

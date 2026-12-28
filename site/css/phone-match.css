@@ -70,7 +70,7 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
 /* one column that is never wider than the phone (Kevin 2026-12-28: "rendering issues on phone view": the street and the card pushed everything off to the right) */
 .cap-p { align-content: center; flex: 1; grid-template-columns: minmax(0, 1fr); } .cap-pwallet, .cap-pbtns { grid-template-columns: minmax(0, 1fr); }
 .cap-pcard .cap-brand { font-size: clamp(9.5px, 3.1vw, 12px); letter-spacing: clamp(.14em, .9vw, .3em); }
-body.phone[data-game] .cap-p .cap-pbtns .c3p-btn.big { height: auto; min-height: 52px; padding-block: 8px; line-height: 1.25; } body.phone[data-game] .cap-p .cap-pbtns.list .c3p-btn.big { font-size: 14px; letter-spacing: .06em; }
+body.phone[data-game] .cap-p .cap-pbtns .c3p-btn.big { height: auto; min-height: 52px; padding-block: 8px; line-height: 1.25; } body.phone[data-game] .cap-p .cap-pbtns.list .c3p-btn.big { font-size: 14.5px; letter-spacing: .05em; }
 .cap-p .c3p-note { color: #e8dcc0; opacity: 1; } .cap-ptap { letter-spacing: .16em; }
 .cap-p .cap-pbtns:not(.list):has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cap-p .cap-pbtns:not(.list):has(> :nth-child(4)) .c3p-btn { padding-inline: 8px; }
 .lc-p:has(.lc-phead) { margin-block: auto; }
