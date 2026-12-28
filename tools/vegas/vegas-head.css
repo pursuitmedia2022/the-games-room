@@ -1,5 +1,5 @@
-/* The Las Vegas sign: The Games Room's main logo (Kevin 2026-12-28: "PERFECT!"). Markup in js/lib/welcome.js. Everything pokes out from behind the
-   sign and now and then ducks back; the red and the gold lights take turns. Endless movements change only transform and opacity.
+/* The Las Vegas sign: The Games Room's main logo (Kevin 2026-12-28: "Love it!"). Markup in js/lib/welcome.js. Small 3D shapes and confetti float round
+   the sign, now and then one leaps out and spins, or all duck behind it and burst out again; the red and the gold lights take turns. Endless movements change only transform and opacity.
    This file and brand/vegas/ are written by tools/vegas/bakesign.cjs: change vegas-head.css there, not here. */
 .vegas { position: relative; display: block; width: 100%; }
 .vegas img { position: absolute; display: block; height: auto; }
@@ -8,15 +8,20 @@
 .vs-item { animation: 24s ease-in-out infinite; }
 .vs-lit img { animation: vs-turn 1.7s infinite; } .vs-lit .vs-lit-gold { animation-delay: -.85s; }
 @keyframes vs-turn { 0%, 46% { opacity: 1; } 50%, 96% { opacity: .1; } 100% { opacity: 1; } }
+.vs-conf { position: absolute; left: 0; top: 0; width: 100%; height: 100%; animation: vs-conf 24s infinite; }
+.vs-conf i { position: absolute; margin: -1.5% 0 0 -.6%; animation: vs-flutter 4s ease-in-out infinite alternate; }
+@keyframes vs-flutter { from { transform: translateY(-35%) rotate(var(--r)) scaleX(1); } to { transform: translateY(35%) rotate(calc(var(--r) + 50deg)) scaleX(.3); } }
+@keyframes vs-conf { 0%, 85% { transform: none; opacity: 1; animation-timing-function: ease-in; } 86.25%, 87.08% { transform: scale(.25); opacity: 0; animation-timing-function: cubic-bezier(.3,1.5,.5,1); } 89.58%, 100% { transform: none; opacity: 1; } }
 .vs-spark { animation: vs-glint 6s ease-in-out infinite; }
 @keyframes vs-glint { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: .8; transform: scale(1) rotate(25deg); } }
 .vs-dice { animation: vs-hop 24s infinite; }
 @keyframes vs-hop { 0%, 37.5% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.5,1); } 38.6% { transform: translateY(-42%) rotate(180deg); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
   39.7%, 86.6% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.2,.6,.5,1); } 87.7% { transform: translateY(-42%) rotate(540deg); animation-timing-function: cubic-bezier(.5,0,.8,.4); } 88.8%, 100% { transform: rotate(720deg); } }
-/* On the curtains: the sign lands dark, the lights run up from the bottom point, things pop out one by one and the dice tumble in last. */
+/* On the curtains: the sign lands dark, the lights run up from the bottom point, everything bursts out from behind it and the dice tumble in last. */
 .curtain.showing .vs-lit { animation: vs-run .7s 1.05s linear backwards; }
 @keyframes vs-run { from { clip-path: circle(0% at 50% 94%); } to { clip-path: circle(110% at 50% 94%); } }
 @keyframes vs-pop { 0% { transform: var(--in); opacity: 0; animation-timing-function: cubic-bezier(.3,1.5,.5,1); } 10% { opacity: 1; } 100% { transform: none; opacity: 1; } }
-.curtain.showing .vs-dice { animation: vs-drop .85s 3.2s backwards, vs-hop 24s 4.6s infinite; }
+.curtain.showing .vs-conf { animation: vs-pop .6s 1.3s backwards, vs-conf 24s 2.4s infinite; --in: scale(.25); }
+.curtain.showing .vs-dice { animation: vs-drop .85s 2.2s backwards, vs-hop 24s 3.4s infinite; }
 @keyframes vs-drop { 0% { transform: translateY(-420%) rotate(-300deg); opacity: 0; animation-timing-function: cubic-bezier(.4,0,.9,.6); } 12% { opacity: 1; } 55% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.5,1); }
   76% { transform: translateY(-26%); animation-timing-function: cubic-bezier(.5,0,.8,.4); } 100% { transform: none; opacity: 1; } }
