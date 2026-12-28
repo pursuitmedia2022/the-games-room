@@ -4,7 +4,10 @@
 // glass of that painted board. On a squarer screen the floor goes on further down and the podiums stand on it. The show's opening is lib/bumsopen.js.
 // The game is games/table/rich-pickings.js, the rules lib/bumsrules.js, the looks css/bums.css.
 import { h, sleep } from "./util.js";
-import { soundSet } from "./fx.js";
+import { soundSet, play, soundOn, audioOut } from "./fx.js";
+import { preload } from "./samples.js";
+import { musicDuck } from "./music.js";
+import VOICE from "../data/bumsvoice.js";
 import { playerChipCanvas } from "./chips.js";
 import { money } from "./bumsrules.js";
 
@@ -71,7 +74,11 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
 
   /* ---------- Dickie, the clock and the scores ---------- */
   let hush = 0;
-  function say(text) { clearTimeout(hush); const t = h("span", {}, text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.replaceChildren(t); line.style.fontSize = ""; for (let f = 29; f > 17 && (t.offsetHeight > line.clientHeight || t.scrollWidth > line.clientWidth); f--) line.style.fontSize = f + "px"; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); hush = setTimeout(() => host.classList.remove("talk"), 700 + text.length * 32); sr.textContent = text; }
+  /* what Dickie says: over his head, and out loud when there is a recording of it (id, tools/bums/voice.py), while the music dips */
+  let quiet = null, until = 0; const aloud = (id) => VOICE[id] && soundOn() && audioOut()?.a.state === "running";
+  function silence() { until = 0; if (!quiet) return; quiet(); quiet = null; musicDuck(false); }
+  const mute = () => { if (!soundOn()) silence(); }; window.addEventListener("gamesroom:sound", mute); preload(["hello", "tour", "one"].flatMap((k) => Object.keys(VOICE).filter((v) => v.startsWith(k + "-"))).map((v) => "dickie-" + v)).then(() => alive && preload(Object.keys(VOICE).map((v) => "dickie-" + v)));
+  function say(text, id = "") { clearTimeout(hush); silence(); const t = h("span", {}, text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.replaceChildren(t); line.style.fontSize = ""; for (let f = 29; f > 17 && (t.offsetHeight > line.clientHeight || t.scrollWidth > line.clientWidth); f--) line.style.fontSize = f + "px"; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); let took = 700 + text.length * 32; if (aloud(id)) { quiet = play("dickie-" + id, { delay: .25 }); musicDuck(true); took = VOICE[id] * 1000 + 350; until = performance.now() + took; } hush = setTimeout(() => { host.classList.remove("talk"); silence(); }, took); sr.textContent = text; }
   let sec = -1; const clock = (ms) => { const s = ms == null ? -1 : Math.ceil(ms / 1000); if (s === sec) return; sec = s; clk.textContent = s < 0 ? "" : s; clk.classList.toggle("low", s >= 0 && s <= 5); if (s > 0 && s <= 5) bumsSfx("tick"); };
   async function shout(a, b = "", ms = 1800) { big.replaceChildren(h("b", {}, a), b ? h("span", {}, b) : ""); big.firstChild.style.fontSize = ""; for (let f = 88; f > 30 && big.firstChild.scrollWidth > 940; f -= 2) big.firstChild.style.fontSize = f + "px"; big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); stage.classList.add("loud"); const mine = shout.k = {}; await sleep(ms); if (shout.k === mine) { big.classList.remove("on"); stage.classList.remove("loud"); } }
 
@@ -111,10 +118,12 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
     spot: (what) => shine(what && parts[what]()),
     /** Whose turn it is: their podium lights up. */
     light(i = -1) { tags.forEach((t, k) => t.el.classList.toggle("lit", k === i)); }, glow(i) { const e = tags[i].el; e.classList.remove("ding"); void e.offsetWidth; e.classList.add("ding"); },
-    question(t) { q.textContent = t;  q.classList.remove("in"); void q.offsetWidth; q.classList.add("in"); sr.textContent = t; },
+    /** Puts this at the top of the board, or without a text: what it says now. */
+    question(t) { if (t === undefined) return q.textContent; q.textContent = t;  q.classList.remove("in"); void q.offsetWidth; q.classList.add("in"); sr.textContent = t; },
     cash(i, v, c = "") { const t = tags[i]; t.cash = v; t.text = ""; put(t); t.led.className = `bm-led ${c} ${v < 0 ? "minus" : ""}`; },
     /** Something other than the money on a podium's screen, for now. */
     note(i, text = "", c = "") { const t = tags[i]; t.text = text; t.led.className = `bm-led ${c}`; put(t); }, hop(i) { const f = tags[i].face; f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }, win(list) { tags.forEach((t, i) => t.el.classList.toggle("won", list.includes(i))); },
-    stop() { alive = false; clearTimeout(hush); window.removeEventListener("resize", size); },
+    aloud, left: () => Math.max(0, until - performance.now()), // how much longer he is talking, in ms
+    stop() { alive = false; clearTimeout(hush); silence(); window.removeEventListener("gamesroom:sound", mute); window.removeEventListener("resize", size); },
   };
 }

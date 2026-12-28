@@ -8,8 +8,8 @@ export const HUBS = [
     // Fixed shuffled order (Kevin 2026-12-06). Picture This removed by Kevin.
     // Kevin 2026-12-08: One Take moved up into the first few cards; Final Reel moved to Classic.
     // Lie Detector, Full House and Take Your Pick removed by Kevin 2026-12-27.
-    // Rich Pickings second because it is the newest (2026-12-28).
-    games: ["timeline", "rich-pickings", "uphill-battle", "one-take", "sound-check", "last-million", "odd-one-out"] },
+    // Rich Pickings first, and Timeline fifth: Kevin 2026-12-28, "Move timeline card on menu down 4-5 spots".
+    games: ["rich-pickings", "uphill-battle", "one-take", "sound-check", "timeline", "last-million", "odd-one-out"] },
   { id: "classic", players: "1–8", name: "Board Games", rank: "Q", suit: "♠", logo: "/brand/hubs/board-games.svg", emblem: "classic",
     blurb: "Boards, dice, drawing and hidden roles. Your phone is your private hand.",
     // Gin Rummy (coming soon) removed by Kevin 2026-12-13 "for the moment".
