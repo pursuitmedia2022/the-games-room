@@ -244,3 +244,12 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 @keyframes gg-lid { 0%, 44% { transform: scaleY(0); opacity: 0; } 44.1% { transform: scaleY(0); opacity: 1; } 45.6%, 50% { transform: none; opacity: 1; } 51.8% { transform: scaleY(0); opacity: 1; } 52%, 100% { transform: scaleY(0); opacity: 0; } }
 .ggl .gg-star { width: calc(13% * var(--z)); aspect-ratio: 1; translate: -50% -50%; background: #fffbe6; clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%); opacity: 0; animation: gg-star 8s calc(var(--d) + var(--n) * -2.3s) infinite; }
 @keyframes gg-star { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 3% { opacity: 1; transform: scale(1) rotate(30deg); } 7%, 42% { opacity: 0; transform: scale(.2) rotate(70deg); } 45% { opacity: 1; transform: scale(.8) rotate(100deg); } 48% { opacity: 0; transform: scale(.2) rotate(130deg); } }
+
+/* Rich Pickings (tools/bums/logo.py), one round of 9 seconds: the squares turn over from left to right, show a gold $ and turn back */
+.rpl .rp-tile { position: absolute; display: block; }
+.lgx.rpl img { position: absolute; display: block; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; object-fit: fill; }
+.rpl .rp-face { animation: rp-face 9s calc(var(--d) + var(--n) * .13s) infinite; }
+.rpl .rp-back { transform: scaleX(0); animation: rp-back 9s calc(var(--d) + var(--n) * .13s) infinite; }
+@keyframes rp-face { 0%, 21%, 100% { transform: none; animation-timing-function: ease-in; } 3%, 18% { transform: scaleX(0); animation-timing-function: ease-out; } }
+@keyframes rp-back { 0%, 3%, 18%, 100% { transform: scaleX(0); animation-timing-function: ease-out; } 6%, 15% { transform: none; animation-timing-function: ease-in; } }
+@media (prefers-reduced-motion: reduce) { .rpl img { animation: none !important; } }
