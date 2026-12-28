@@ -51,7 +51,7 @@ html.lphone body.ingame:not(.globby):not(.wmenu-open) .topbar :is(.wb-tots, .nb-
 html.lphone body.has-navrail.ingame:not(.globby) .topbar { padding-right: calc(4px + env(safe-area-inset-right)); }
 html.lphone body.has-navrail.ingame:not(.globby) .wb-me { width: 50px; height: 50px; }
 /* the curtain and the films cover the strip too */
-html.lphone body:has(.curtain.on:not(.opening)) .topbar { visibility: hidden; }
+html.lphone.curtained .topbar { visibility: hidden; }
 
 /* The room pop-up opens under the strip; the felt plaques and player chips go. */
 html.lphone body.has-navrail .topbar .room-pop { position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }

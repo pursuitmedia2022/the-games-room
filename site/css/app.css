@@ -448,7 +448,7 @@ body.home main { padding-bottom: 28px; }
 .curtain { position: fixed; inset: 0; z-index: 190; pointer-events: none; visibility: hidden; overflow: hidden; }
 .curtain.on { visibility: visible; pointer-events: auto; }
 .curtain .stage { position: absolute; inset: 0; background: #120408; opacity: 0; transition: opacity .45s; }
-.curtain.closing .stage, .curtain.closed .stage { opacity: 1; }
+.curtain.closing .stage, .curtain.closed .stage { opacity: 1; transition: opacity .2s .75s; } /* the page stays in view until the curtains have nearly met, with no dark gap */
 .curtain.opening .stage { opacity: 0; transition-delay: .2s; }
 .curtain .panel { position: absolute; top: -22%; bottom: -10%; width: 54%; will-change: transform; }
 .curtain .left { left: 0; transform-origin: 0 0; transform: translate3d(-108%, -12%, 0) rotate(10deg); }
