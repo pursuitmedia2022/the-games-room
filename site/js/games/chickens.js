@@ -10,6 +10,8 @@ import { chipEl } from "../lib/players.js";
 import { lookFelt } from "../lib/looks.js";
 import { soundSet } from "../lib/fx.js";
 import { themeSong, musicStart } from "../lib/music.js";
+import { playFilm, warm as warmFilm } from "../lib/film.js";
+import { EGG, barnDance } from "../lib/henfilm.js";
 import { brief } from "../lib/brief.js";
 import { foxSays, foxPic, warmFox } from "../lib/foxshow.js";
 import { LOW, HIGH, EGGS, OFFERS, cash, rounds, offer, sting } from "../lib/henhouse.js";
@@ -24,17 +26,21 @@ const DIR = "/brand/chickens/";
 const warm = () => Promise.all(["barn", "nests", "egg", "open"].map((n) => { const i = new Image(); i.src = `${DIR}${n}.webp`; return i.decode().catch(() => {}); }));
 const sfx = soundSet({ pick: "join", turn: "turn", crack: "g-crunch", open: "chess", cheer: [["right", 0, .7]], ouch: "awww", million: [["boom", 0], ["awww", .3]], tick: "lockin", offer: "register", sold: [["register"], ["applause", .2, .6]], sit: "stamp", drum: "drum", win: "applause", swap: "swipe" });
 
+let filmShown = false; // "The Million Dollar Egg" plays before the first game only
+
 export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look
   const loading = warm(), ui = shell(root, game);
   warmFox("welcome", "goose");
-  themeSong("chickensong", "hoedown");
+  const film = !filmShown; if (film) warmFilm(EGG); else themeSong("chickensong", "hoedown"); // sung on the start screen, unless the film is about to play
   await intro(ui.body, game, { rules: ["24 eggs, and a price inside each one: from $1 to $1,000,000.", "Keep one egg. Nobody knows what’s in it, not even you.", "Take turns cracking the others. Every price you see is one you haven’t got.",
     "The fox makes seven offers. In secret, sell him your egg or sit on it.", "Sell and you see what you gave away, and you choose the next egg to crack.", "The most money wins."] });
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // the lounge music plays for as long as a lobby is on the page
-  lookFelt("hens"); musicStart("hoedown");
+  lookFelt("hens");
+  if (film) { filmShown = true; if (isParty(gamePlayers())) phoneWait("Eyes on the TV. She’s nearly there!"); await playFilm(EGG, gamePlayers()); if (!life.alive) return; }
+  musicStart("hoedown"); warmFilm(barnDance());
   await brief(game); if (!life.alive) return;
   await loading; if (!life.alive) return;
 
@@ -264,6 +270,8 @@ export default async function play(root, game) {
   await foxSays(ui.body, life, { scene: "stage", fox: top >= 50_000 ? "host" : "smug", rows: solo ? ["*" + (you(players[0]) ? "You win" : `${who} wins`), "*" + cash(top) + "!", top >= 100_000 ? "I need to lie down." : top >= 5000 ? "Don’t spend it all on corn." : "Don’t spend it all at once."]
     : [`*${best.length < 4 ? who : `${best.length} players`} ${best.length > 1 ? "win" : "wins"}`, "*" + cash(top) + "!", best.length > 1 ? "Each. I need to lie down." : top >= 100_000 ? "I need to lie down." : "The rest of you, sweep up."] }, { hold: 1.2 });
   if (!life.alive) return;
+  if (isParty(players)) phoneWait("Eyes on the TV. It’s a barn dance!");
+  await playFilm(barnDance({ winners: best, cash: cash(top) }), players); if (!life.alive) return;
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, { lines: [solo ? `You went home with ${cash(top)}.` : `${who} went home with ${cash(top)}${best.length > 1 ? " each" : ""}.`], onAgain: () => play(root, game), end: { winners: best } });
 }

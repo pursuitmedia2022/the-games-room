@@ -12,7 +12,7 @@ import { qrSvg, loadQr } from "./lobby.js";
 
 const BANKER = "/brand/capitalism/cast/banker.webp";
 const PLANS = [["monthly", "Monthly", "a month"], ["yearly", "Yearly", "a year, save 37%"]];
-const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const TV = /TheGamesRoomTV|TheCollectionTV|Web0S|webOS|SmartTV|Android TV|BRAVIA/i;
 const onTv = () => TV.test(navigator.userAgent) || document.documentElement.classList.contains("tv");
 const day = (t) => new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "long", ...(new Date(t).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });

@@ -94,7 +94,7 @@ const TRACKS = {
   // Mine's Bigger (Kevin 2026-12-26 picked "The Mighty Choir"): sung on the start screen, then his other pick "Wrath of the Gods" loops under the game
   mightychoir: N("mightychoir", 29.83417, .26), wrathofthegods: N("wrathofthegods", 15.996, .13), mybigger: N("mybigger", 12.3, .26), tallermoon: N("tallermoon", 12.1, .26), // the last two are the films' soundtracks (lib/dropfilm.js)
   // Don't Count Your Chickens (Kevin 2026-12-28): the barnyard party song is sung on the start screen, then the hoedown loops under the game, "pretty quiet in the background", so lower than other games' tunes
-  chickensong: N("chickensong", 45, .26), hoedown: N("hoedown", 37.8785, .08),
+  chickensong: N("chickensong", 45, .26), milliondollaregg: N("milliondollaregg", 12.9, .5), hendance: N("hendance", 27.9, .5), hoedown: N("hoedown", 37.8785, .08),
   // Take Me to Your Letter (2026-12-28): the "Barn Dance" theme song (Kevin's pick of two) and the "Crop Circle Hoedown" under the game
   cropcircle: N("cropcircle", 28.48161, .13), barndance: N("barndance", 28.92095, .26), groupphoto: N("groupphoto", 12, .3), learnerdriver: N("learnerdriver", 23.2, .26),
   // Uphill Battle: the yodelling song Kevin picked ("Yep. Better. Love it"), re-sung with the new name 2026-12-27, chorus only; then "The Narrow Path" (mountainpath) loops under the game (Kevin 2026-12-26: no silent games). uphillintro and uphillwin are the same chorus cut for the films (lib/slopefilm.js)
