@@ -1,5 +1,5 @@
 // CAPITALISM's cut scenes (Kevin 2026-12-28): a painting in the middle of the dark, two of the tycoons in it. They look at each other, one turns to
-// us, their comment comes up beside the scene and they sign it. 8 seconds; any press skips. The scenes: data/capcuts.js.
+// us, their comment comes up beside the scene and they sign it. 8 seconds; any press skips. The Banker has scenes of his own. All of them: data/capcuts.js.
 // The chips are pictures turned 7 degrees at a time, lit to match on a canvas. What moves uses opacity and transform only.
 import { CUTS } from "../data/capcuts.js";
 import { TYCOON } from "../data/capcast.js";
@@ -13,10 +13,16 @@ const image = (src) => new Promise((r) => { const i = new Image(); i.onload = ()
 const turns = (a) => { const n = []; for (let v = Math.abs(a); v >= 0; v -= 7) n.push(v && v * Math.sign(a)); return n; };
 const frame = (ty, a) => `${DIR}${ty}${a < 0 ? "-l" : "-"}${Math.abs(a)}.webp`;
 
-/** Fetch everything the scenes need, quietly, so none of them starts late. Nothing is unpacked until it is shown. */
-export async function cutFiles(tys) {
-  const all = Object.entries(CUTS).flatMap(([id, s]) => [`${DIR}${id}.webp`, ...(s.front ? [`${DIR}${id}-front.webp`] : [])]).concat(tys.flatMap((ty) => [...turns(35), ...turns(-35)].map((a) => frame(ty, a))));
-  for (const f of new Set(all)) await fetch(f).then((r) => r.blob()).catch(() => {});
+const BANKER = { name: "The Banker", col: "#ffd77a" };
+const places = (id, s = CUTS[id]) => [`${DIR}${s.img || id}.webp`, ...(s.front ? [`${DIR}${s.img || id}-front.webp`] : [])];
+
+/** Fetch what the scenes need, quietly, so none of them starts late. Nothing is unpacked until it is shown. only: just that scene.
+ *  Otherwise the characters first, then the places one at a time with a rest between, so the game itself never waits for them. */
+export async function cutFiles(tys, only = "", going = () => true) {
+  const get = (f) => fetch(f).then((r) => r.blob()).catch(() => {});
+  if (only) { const s = CUTS[only]; for (const f of [...places(only), ...turns(s.cast[0][1]).map((a) => frame(s.banker ? "banker" : tys[0], a))]) await get(f); return; }
+  for (const ty of [...tys, "banker"]) for (const a of [...turns(35), ...turns(-35)]) { if (!going()) return; await get(frame(ty, a)); }
+  for (const f of new Set(Object.keys(CUTS).flatMap((id) => places(id)))) { if (!going()) return; await get(f); await new Promise((r) => setTimeout(r, 1200)); }
 }
 
 // one turned chip in the scene's own light
@@ -27,11 +33,12 @@ function lit(img, tint) {
   x.globalCompositeOperation = "destination-in"; x.drawImage(img, 0, 0, FW, FH); return c;
 }
 
-/** Play a scene over the whole game. me, other: { ty, name }; amount: money already written out, or "". Resolves when it is over. */
+/** Play a scene over the whole game. me, other: { ty, name } (in one of the Banker's scenes me is who he is talking about); amount: money
+ *  already written out, or "". Resolves when it is over. */
 export async function cutScene(el, id, { me, other = null, x = "", amount = "" }) {
-  const s = CUTS[id], ty = TYCOON[me.ty], fill = (t) => t.replace("{p}", me.name).replace("{o}", other ? other.name : "").replace("{x}", x), cast = s.cast.filter(([w]) => w === "me" || other);
+  const s = CUTS[id], star = s.banker ? "banker" : me.ty, ty = s.banker ? BANKER : TYCOON[me.ty], shine = s.shine || CUTS[s.img]?.shine || [], fill = (t) => t.replaceAll("{p}", me.name).replaceAll("{o}", other ? other.name : "").replaceAll("{x}", x), cast = s.cast.filter(([w]) => w === "me" || other);
   const late = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
-  const pics = await late(Promise.all([image(`${DIR}${id}.webp`), s.front ? image(`${DIR}${id}-front.webp`) : null, ...cast.map(([w, a]) => Promise.all((w === "me" ? turns(a) : [a]).map((v) => image(frame(w === "me" ? me.ty : other.ty, v)))))]), 6000);
+  const pics = await late(Promise.all([image(places(id)[0]), s.front ? image(places(id)[1]) : null, ...cast.map(([w, a]) => Promise.all((w === "me" ? turns(a) : [a]).map((v) => image(frame(w === "me" ? star : other.ty, v)))))]), 6000);
   if (!pics || !pics[0] || !el.isConnected) return false;
   const [paint, front, ...chips] = pics, song = await late(sing("cut" + id), 2500); if (!el.isConnected) return false;
 
@@ -40,14 +47,14 @@ export async function cutScene(el, id, { me, other = null, x = "", amount = "" }
   const px = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? v + "px" : v]));
   const sc = h("div", { class: "cu-sc", style: px({ left: L, top: T, width: W, height: H }) }), pop = [];
   paint.className = "cu-full"; sc.append(paint);
-  cast.forEach(([w, , cx, by, pw], n) => {
+  cast.forEach(([w, , cx, by, pw, line = s.water], n) => {
     const cw = pw * Z, ch = cw * 823 / 720, x0 = cx * Z, y0 = by * Z, frames = chips[n].map((i) => lit(i, s.tint));
     if (s.shadow) sc.append(h("i", { class: "cu-shade", style: px({ left: x0 - cw * .25, top: y0 - cw * .045, width: cw * .5, height: cw * .09 }) }));
     const chip = h("div", { class: "cu-chip", style: px({ left: x0 - cw / 2, top: y0 - ch * .857, width: cw, height: ch }) }, frames);
-    if (s.water) { // under the waterline only the rounded front of the chip shows
-      const y = (s.water - 6) * Z, rx = cw * .21, curve = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * i / 12; return `${(x0 + Math.cos(a) * rx).toFixed(1)}px ${(y + Math.sin(a) * 20 * Z).toFixed(1)}px`; });
+    if (line) { // under the waterline only the rounded front of the chip shows
+      const y = (line - 6) * Z, rx = cw * .21, curve = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * i / 12; return `${(x0 + Math.cos(a) * rx).toFixed(1)}px ${(y + Math.sin(a) * 20 * Z).toFixed(1)}px`; });
       const clip = `polygon(0 0, ${W}px 0, ${W}px ${y}px, ${curve.join(", ")}, 0 ${y}px)`;
-      sc.append(h("div", { class: "cu-full", style: { "clip-path": clip } }, chip), h("i", { class: "cu-foam", style: px({ left: x0 - cw * .29, top: (s.water - 14) * Z, width: cw * .58, height: 50 * Z }) }));
+      sc.append(h("div", { class: "cu-full", style: { "clip-path": clip } }, chip), h("i", { class: "cu-foam", style: px({ left: x0 - cw * .29, top: (line - 14) * Z, width: cw * .58, height: 50 * Z }) }));
     } else sc.append(chip);
     pop.push({ chip, frames, talks: w === "me" });
   });
@@ -64,9 +71,9 @@ export async function cutScene(el, id, { me, other = null, x = "", amount = "" }
 
   function weather(t, o) {
     a.clearRect(0, 0, W, H); a.save(); a.scale(Z, Z);
-    if (s.fx === "rain") { a.strokeStyle = "rgba(190,215,255,.5)"; a.lineWidth = 3; for (let i = 0; i < 60; i++) { const X = 110 + rnd(i) * 500, k = (rnd(i + 99) + t * 1.7) % 1, Y = 210 + k * 690; a.globalAlpha = o * (1 - k * .5) * .8; a.beginPath(); a.moveTo(X, Y); a.lineTo(X - 4, Y + 34); a.stroke(); } }
+    if (s.fx === "rain") { const [rl, rw, rt, rh] = s.rain || [110, 500, 210, 690]; a.strokeStyle = "rgba(190,215,255,.5)"; a.lineWidth = 3; for (let i = 0; i < 60; i++) { const X = rl + rnd(i) * rw, k = (rnd(i + 99) + t * 1.7) % 1, Y = rt + k * rh; a.globalAlpha = o * (1 - k * .5) * .8; a.beginPath(); a.moveTo(X, Y); a.lineTo(X - 4, Y + 34); a.stroke(); } }
     if (s.fx === "steam" || s.fx === "smoke") { const st = s.fx === "steam"; for (let i = 0; i < (st ? 16 : 7); i++) { const k = (rnd(i) + t * .16) % 1, X = st ? 640 + rnd(i + 9) * 840 : 950 + Math.sin(k * 6 + i) * 22, Y = (st ? 690 : 560) - k * 230, r = (st ? 60 : 26) + k * 70, g = a.createRadialGradient(X, Y, 0, X, Y, r); a.globalAlpha = o * Math.sin(k * Math.PI) * .2; g.addColorStop(0, "#eef6ff"); g.addColorStop(1, "rgba(238,246,255,0)"); a.fillStyle = g; a.fillRect(X - r, Y - r, 2 * r, 2 * r); } }
-    a.fillStyle = "#fffbe8"; (s.shine || []).forEach(([X, Y], i) => { a.globalAlpha = o * Math.pow(Math.max(0, Math.sin(t * 2.2 + i * 2.3)), 6); for (const [rx, ry] of [[28, 2.6], [2.6, 28]]) { a.beginPath(); a.ellipse(X, Y, rx, ry, 0, 0, 7); a.fill(); } });
+    a.fillStyle = "#fffbe8"; shine.forEach(([X, Y], i) => { a.globalAlpha = o * Math.pow(Math.max(0, Math.sin(t * 2.2 + i * 2.3)), 6); for (const [rx, ry] of [[28, 2.6], [2.6, 28]]) { a.beginPath(); a.ellipse(X, Y, rx, ry, 0, 0, 7); a.fill(); } });
     a.restore();
   }
   function draw(t) {

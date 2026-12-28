@@ -248,17 +248,36 @@ export default async function play(root, game) {
     const pr = PRI[key] || 2;
     if (!roastQ || pr > roastQ.pr) roastQ = { key, p, ctx, pr };
   }
-  /* ---------- cut scenes for the big moments (Kevin 2026-12-28, lib/capcuts.js). They wait for the same quiet moment as the comments, and one
-     that has been on lately stays away for a while, so they stay special ---------- */
-  const CUT_REST = { pool: 6, bar: 12, jet: 12, divorce: 12, tub: Infinity }, COLOUR = { gut: "purple", skid: "orange", cool: "light blue", strip: "red", inf: "pink", fin: "green", old: "blue", bill: "gold" };
+  /* ---------- cut scenes for the big moments (Kevin 2026-12-28, lib/capcuts.js). They wait for the same quiet moment as the comments. So they
+     stay special: one that has been on stays away for a while, and the smaller a moment is, the longer it is since the last scene of any kind.
+     [size, turns it stays away]. 3 = always worth it, 2 = big, 1 = everyday. If two want the same moment, the bigger one gets it ---------- */
+  const CUT = { pool: [3, 6], bar: [3, 12], jet: [3, 12], divorce: [3, 12], tub: [3, Infinity], wedding: [3, 12], gallery: [3, 20], car: [3, 20], board: [3, Infinity], yacht: [3, Infinity], b_balloon: [3, Infinity],
+    space: [2, Infinity], jewel: [2, 20], ski: [2, 25], wreck: [2, 20], opera: [2, 25], bus: [2, 25], cell: [2, 25], beam: [2, 25], dishes: [2, 20], b_bar: [2, 20], b_throne: [2, 25], b_pool: [2, 30], b_bbq: [2, 30], steak: [2, 25],
+    auction: [1, 30], golf: [1, 25], sauna: [1, 25], court: [1, 25], limo: [1, 25], races: [1, 25], bed: [1, 40], pawn: [1, 30], carriage: [1, 40], island: [1, 30], b_coins: [1, 40], b_bath: [1, 30], b_fire: [1, 30], b_jet: [1, 40], b_spa: [1, 40] },
+    CUT_GAP = [0, Math.max(5, players.length + 1), Math.max(4, Math.ceil(players.length * .75)), 0], COLOUR = { gut: "purple", skid: "orange", cool: "light blue", strip: "red", inf: "pink", fin: "green", old: "blue", bill: "gold" };
   const cutName = (p) => (p.name === "You" || p.cpu ? TYCOON[p.ty].short : p.name.split(" ")[0]);
   let cutQ = null;
   function cutFor(key, p, o = {}) { // is this moment worth a scene? If so it is played at the next quiet moment
-    S.cuts ||= {}; const last = S.cuts[key]; if (last != null && S.turn - last < CUT_REST[key]) return false;
+    S.cuts ||= {}; const last = S.cuts[key], [size, rest] = CUT[key]; if (last != null && S.turn - last < rest || S.turn - (S.cutTurn ?? -99) < CUT_GAP[size]) return false;
+    if (cutQ && CUT[cutQ.key][0] >= size) return false;
     cutQ = { key, p, ...o }; return true;
   }
+  const cutAny = (keys, p, o) => shuffle(keys.slice()).some((k) => cutFor(k, p, o)); // several scenes suit this moment: whichever hasn't been on lately
+  // after every turn: has somebody passed $3 million, taken the lead, dropped to last, run out of money? Or has nothing happened for ages?
+  function cutStandings(p) {
+    const rk = alive().sort((a, b) => worth(b) - worth(a)), lead = rk[0], last = rk[rk.length - 1], was = S.standing || {}; if (rk.length < 2) return;
+    S.standing = { lead: lead.id, last: last.id, rich: was.rich || worth(lead) >= 3000 };
+    if (!was.rich && worth(lead) >= 3000) cutFor("yacht", lead);
+    if (S.lap > 3) {
+      if (worth(lead) >= worth(rk[1]) * 2) cutFor("space", lead);
+      if (was.lead && was.lead !== lead.id) cutFor("opera", lead);
+      if (rk.length > 2 && was.last && was.last !== last.id) cutFor("bus", last);
+    }
+    if (!P(p).out && P(p).cash <= 40) cutFor("b_pool", p);
+    if (S.lap > 2 && S.turn - (S.cutTurn ?? 0) >= players.length * 3) cutFor("b_spa", p);
+  }
   async function playCut(q) {
-    S.cuts ||= {}; S.cuts[q.key] = S.turn; roastTurn = S.turn;
+    S.cuts ||= {}; S.cuts[q.key] = S.cutTurn = roastTurn = S.turn;
     const o = q.other || shuffle(alive().filter((x) => x !== q.p))[0];
     return cutScene(wrapEl, q.key, { me: { ty: q.p.ty, name: cutName(q.p) }, other: o && { ty: o.ty, name: cutName(o) }, x: q.x || "", amount: q.amount || "" });
   }
@@ -338,6 +357,7 @@ export default async function play(root, game) {
     const st = P(p), before = st.cash;
     const ok = raise(p, amount);
     if (st.cash !== before + 0 && st.cash > before) say(`${B(p.name)} sold buildings and pledged streets to raise cash.`);
+    if (ok && st.cash > before) { if (to && to !== "pot") cutAny(["dishes", "b_bar"], p, { other: to, amount: money(amount) }); else cutFor("b_throne", p); }
     if (ok) {
       st.cash -= amount;
       if (to === "pot") S.pot += amount; else if (to) P(to).cash += amount;
@@ -381,6 +401,7 @@ export default async function play(root, game) {
     if (alive().some((q) => q !== p && (tradable(q).length || tradable(p).length))) out.unshift({ id: "trade:0", label: "Make a trade ⇄", kind: "trade" });
     return out;
   }
+  let built = []; // houses put up this turn
   async function doManage(p, id, quick = false) {
     const [k, v] = id.split(":"), i = Number(v), s = SPACES[i], st = P(p), o = S.own[i];
     if (k === "trade") { await runTrade(p); redraw(p); return; }
@@ -389,13 +410,14 @@ export default async function play(root, game) {
       if (free >= 0) { st.tips.splice(free, 1); say(`${B(p.name)} used ${B("Planning Permission")}: ${A_LABEL[o.floors + 1]} on ${B(s.name)}, free.`); }
       else { const c = floorCost(s.price); if (st.cash < c) return; st.cash -= c; say(`${B(p.name)} built ${A_LABEL[o.floors + 1]} on ${B(s.name)}. The tenants are thrilled.`); }
       roast("gentrify", p, { street: s.name }, .4);
-      o.floors++; sfx(o.floors === 4 ? "capTower" : "capStamp"); drawBoard();
+      o.floors++; sfx(o.floors === 4 ? "capTower" : "capStamp"); drawBoard(); if (o.floors < 4 && built.push(i) === 3) cutFor("beam", p);
       redraw(p); if (o.floors === 4) await hotelPage(i);
     } else if (k === "down" && o && o.by === p.id && o.floors > 0) {
       const back = floorCost(s.price) / 2; o.floors--; st.cash += back; sfx("capCoins");
       say(`${B(p.name)} sold ${LAST[o.floors + 1]} on ${B(s.name)} back to the bank for ${money(back)}.`);
-    } else if (k === "back" && o && o.pledged) { const c = Math.round(s.price * .55); if (st.cash < c) return; st.cash -= c; o.pledged = false; sfx("capStamp"); say(`${B(p.name)} bought back ${B(s.name)} from the bank.`); }
-    else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); roast("pledge", p, { street: s.name }, .6); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
+      if (!owned(p).some((j) => S.own[j].floors)) cutFor("b_bbq", p);
+    } else if (k === "back" && o && o.pledged) { const c = Math.round(s.price * .55); if (st.cash < c) return; st.cash -= c; o.pledged = false; sfx("capStamp"); cutFor("b_jet", p, { amount: money(c) }); say(`${B(p.name)} bought back ${B(s.name)} from the bank.`); }
+    else if (k === "pledge" && o && !o.pledged) { o.pledged = true; st.cash += s.price / 2; sfx("capCoins"); cutAny(["pawn", "b_bath", "b_fire"], p, { amount: money(s.price / 2) }); roast("pledge", p, { street: s.name }, .6); say(`${B(p.name)} pledged ${B(s.name)} to the bank for ${money(s.price / 2)}.`); }
     else if (k === "take" && o && o.by !== p.id) {
       const c = Math.round(s.price * 1.5), from = byId(o.by); if (st.cash < c) return;
       st.tips.splice(st.tips.indexOf("takeover"), 1); st.cash -= c; P(from).cash += c; o.by = p.id; sfx("capGavel");
@@ -505,14 +527,15 @@ export default async function play(root, game) {
       if (!back) { await ev.stamp(false); say(`${B(to.name)} walked away from the deal.`); return false; }
       return answerTrade(o, ev, false);
     }
-    if (r !== "yes") { await ev.stamp(false); say(`${B(to.name)} said no to ${B(from.name)}'s deal.`); roast("trade_no", to, { other: from.name }, .8, `${to.name} · said no to ${from.name}`); return false; }
+    if (r !== "yes") { await ev.stamp(false); say(`${B(to.name)} said no to ${B(from.name)}'s deal.`); cutFor("sauna", to, { other: from }); roast("trade_no", to, { other: from.name }, .8, `${to.name} · said no to ${from.name}`); return false; }
     // still valid? (cash and streets can't have changed mid-offer, but be safe)
     if (P(from).cash < o.giveCash || P(to).cash < o.getCash || o.give.some((i) => S.own[i]?.by !== from.id) || o.get.some((i) => S.own[i]?.by !== to.id)) { await ev.stamp(false); return false; }
     P(from).cash += o.getCash - o.giveCash; P(to).cash += o.giveCash - o.getCash;
     o.give.forEach((i) => { S.own[i].by = to.id; }); o.get.forEach((i) => { S.own[i].by = from.id; });
     sfx("capHammer"); await ev.stamp(true);
     say(`${B("Deal!")} ${B(from.name)} and ${B(to.name)} shook on it.`);
-    for (const [p, got] of [[from, o.get], [to, o.give]]) { const i = got.find((j) => SPACES[j].kind === "st" && hasSet(p, SPACES[j].d)); if (i !== undefined && cutFor("pool", p, { x: COLOUR[SPACES[i].d] })) break; }
+    for (const [p, q, got] of [[from, to, o.get], [to, from, o.give]]) { const i = got.find((j) => SPACES[j].kind === "st" && hasSet(p, SPACES[j].d)), x = i !== undefined && COLOUR[SPACES[i].d]; if (x && (cutFor("wedding", p, { other: q, x }) || cutFor("pool", p, { x }))) break; cutBigs(p, got); }
+    cutFor("golf", from, { other: to });
     roast("trade_yes", from, { other: to.name }, .8, `${from.name} · deal done with ${to.name}`);
     return true;
   }
@@ -541,6 +564,7 @@ export default async function play(root, game) {
       await runTrade(p, offer); return;
     }
   }
+  const cutBigs = (p, got) => { const n = BIGS.filter((j) => S.own[j]?.by === p.id).length; if (n >= 4 && got.some((j) => SPACES[j].kind === "big")) cutFor("board", p, { x: n === BIGS.length ? "all" : n === 5 ? "five of" : "four of" }); };
   const hasSetIf = (p, i) => { const d = SPACES[i].d; return inDistrict(d).every((j) => j === i || (S.own[j] && S.own[j].by === p.id)); };
 
   /* ---------- landing ---------- */
@@ -558,7 +582,7 @@ export default async function play(root, game) {
   }
   async function auction(i, from) {
     const s = SPACES[i];
-    let top = 0, lead = null;
+    let top = 0, lead = null, rival = null;
     const inn = new Set(alive());
     const order = alive(); const start = order.indexOf(from);
     const ring = order.slice(start + 1).concat(order.slice(0, start + 1));
@@ -589,7 +613,7 @@ export default async function play(root, game) {
         }
         ev.ring(0);
         if (r === "out") { inn.delete(q); ev.out(q); view(`${B(q.name)} is out.`); }
-        else { top += Number(r); lead = q; sfx("capBid"); ev.bid(q, top); view(`${B(q.name)} bids ${B(money(top))}.`); drawPieces(lead); await wait(450 * PACE); }
+        else { top += Number(r); rival = lead || rival; lead = q; sfx("capBid"); ev.bid(q, top); view(`${B(q.name)} bids ${B(money(top))}.`); drawPieces(lead); await wait(450 * PACE); }
       }
     }
     if (!lead) { say(`Nobody wanted ${B(s.name)}. It stays with the bank.`); await wait(1400 * PACE); ev.close(); return; }
@@ -597,7 +621,8 @@ export default async function play(root, game) {
     sfx("capHammer"); drawBoard(); drawPieces(lead); // bang, bang, BANG
     view(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
     await ev.sold(`${lead.name === "You" ? "It's yours" : `${first(lead)} gets it`} for ${money(top)}`); ev.close(); redraw(lead);
-    if (s.kind === "st" && hasSet(lead, s.d)) cutFor("pool", lead, { x: COLOUR[s.d] });
+    if (s.kind === "st" && hasSet(lead, s.d)) cutFor("pool", lead, { x: COLOUR[s.d] }); else cutBigs(lead, [i]);
+    const rv = rival && rival !== lead ? { other: rival } : null, paid = money(top); if (top >= s.price * 1.5 && top >= 200) cutFor("gallery", lead, { ...rv, amount: paid }); else if (rv && top >= 100) cutFor("auction", lead, { ...rv, amount: paid });
     if (lead.cpu && Math.random() < .4) roast("cpu", lead, {}, 1);
     else roast("auction_win", lead, { street: s.name, amount: money(top) }, .6);
     say(`${B("Sold!")} ${B(lead.name)} gets ${B(s.name)} for ${B(money(top))}.`);
@@ -625,13 +650,13 @@ export default async function play(root, game) {
   }
   // a hotel goes up: its street's card with the hotel lit
   async function hotelPage(i) {
-    if (cutFor("tub", byId(S.own[i].by))) { const q = cutQ; cutQ = null; if (await playCut(q)) return; }
+    if (S.cuts?.tub == null && await playCut({ key: "tub", p: byId(S.own[i].by) })) return; // the first hotel of the game, straight away
     const pg = propertyPage(i, { owner: who(byId(S.own[i].by)), on: 4 }); await wait(700 * PACE); pg.stamp("Hotel built"); await wait(2200 * PACE); pg.close();
   }
   // somebody goes bust, and the Banker has a word about it
   async function goneBust(p, owner, owed) {
     const pg = bustPage(who(p), owner && who(owner), owed); await wait(3600 * PACE); pg.close(); if (!life.alive) return;
-    if (await playCut({ key: "bust", p, amount: "$0" })) return;
+    if (await playCut({ key: S.cuts?.bust != null && players.filter((x) => P(x).out).length % 2 === 0 ? "b_opera" : "bust", p, amount: "$0" })) return; // the second one down gets the Banker in the opera box
     roastTurn = S.turn; await comment(bankSays("bust", { name: first(p), owner: owner ? first(owner) : "" }));
   }
   const deltaStamp = (pg, d, bust = false) => pg.stamp(bust ? "Bust" : d > 0 ? `+${money(d)}` : d < 0 ? money(d) : "Unscathed");
@@ -656,8 +681,9 @@ export default async function play(root, game) {
       st.cash -= s.price; S.own[i] = { by: p.id, floors: 0, pledged: false };
       say(`${B(p.name)} bought ${B(s.name)} for ${B(money(s.price))}.${s.kind === "st" && hasSet(p, s.d) ? ` That's all of ${B(DISTRICTS[s.d].n)}. Rents double!` : ""}`);
       if (s.kind === "st" && hasSet(p, s.d) && !cutFor("pool", p, { x: COLOUR[s.d] })) roast("district", p, { district: DISTRICTS[s.d].n }, 1);
+      else if (s.d === "bill" && cutFor("jewel", p, { amount: money(s.price) })) { /* a gold street, straight from the jeweller */ }
       else roast("buy", p, { street: s.name }, .35);
-      redraw(p); await wait(1500 * PACE);
+      cutBigs(p, [i]); redraw(p); await wait(1500 * PACE);
     } else { roast("pass_buy", p, { street: s.name }, .4); await auction(i, p); }
   }
   function rentDue(i) {
@@ -677,6 +703,7 @@ export default async function play(root, game) {
       await wait(3400 * PACE);
       if (fx.jail || fx.goto != null) { pg.close(); await wait(350 * PACE); return await scandalFx(p, c); }
       const before = st.cash, r = await scandalFx(p, c);
+      const lost = before - P(p).cash; if (r !== false && lost > 0) { const x = c.head.join(" ").match(/yacht sinks|exchange vanishes/)?.[0]; if (x) cutFor("wreck", p, { x: x.replace("exchange", "crypto"), amount: "–" + money(lost) }); else cutFor("court", p, { amount: "–" + money(lost) }); }
       if (fx.tip) await pg.stamp("Keep it"); else await deltaStamp(pg, P(p).cash - before, r === false);
       return r;
     } finally { pg.close(); }
@@ -708,12 +735,12 @@ export default async function play(root, game) {
       if (t.get) gain(p, t.get);
       else if (t.getEach) { for (const q of alive()) if (q !== p) await pay(q, t.getEach, p); }
       else st.tips.push(id);
-      if (t.get || t.getEach) await deltaStamp(pg, st.cash - before); else await pg.stamp(secret ? "Shh" : "Keep it");
+      if (t.get || t.getEach) { cutFor("races", p, { amount: money(st.cash - before) }); await deltaStamp(pg, st.cash - before); } else await pg.stamp(secret ? "Shh" : "Keep it");
     } finally { pg.close(); }
     return true;
   }
   async function toJail(p, why = "") {
-    const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren"); roast("audit", p, {}, 1);
+    const st = P(p); st.pos = JAIL; st.jail = 1; sfx("capSiren"); roast("audit", p, {}, 1); cutFor("cell", p);
     say(`${B(p.name)} is ${B("Under Audit")}. Lawyer up or roll a double to get out.`);
     drawPieces(p);
     const pg = eventPage("audit", p, { why });
@@ -736,6 +763,7 @@ export default async function play(root, game) {
     const R = wrapEl.getBoundingClientRect(), box = ([x, y, w, hh]) => ({ x: M.x + x / isle().w * M.w, y: M.y + y / isle().h * M.h, w: w / isle().w * M.w, h: hh / isle().h * M.h }), c = cardsEl.querySelector(".cc-card.top").getBoundingClientRect();
     setTimeout(() => life.alive && sfx("capCoins"), 2000);
     await payday(wrapEl, { room: box(inside()), tile: box(tileBox(0)), card: { x: c.left - R.left, y: c.top - R.top, w: c.width, h: c.height }, amount: PAYDAY, cash: (k) => show(before + Math.round(PAYDAY * k), k > 0 && k < 1), ping: () => sfx("capKaching") });
+    if (Math.random() < .3) cutFor("bed", p, { amount: money(PAYDAY) });
     sign.style.opacity = ""; if (life.alive) zoomOn(p);
   }
   async function moveTo(p, dest) {
@@ -751,7 +779,7 @@ export default async function play(root, game) {
     if (s.kind === "st" || s.kind === "big") {
       const o = S.own[i];
       if (!o) { await buyOrAuction(p, i); return true; }
-      if (o.by === p.id) { say(`${B(p.name)} is home on ${B(s.name)}.`); roast("land_own", p, { street: s.name }, .5); await wait(1200 * PACE); return true; }
+      if (o.by === p.id) { say(`${B(p.name)} is home on ${B(s.name)}.`); cutFor("carriage", p); roast("land_own", p, { street: s.name }, .5); await wait(1200 * PACE); return true; }
       const owner = byId(o.by);
       if (o.pledged || P(owner).out) { say(`${B(s.name)} is pledged to the bank. No rent today.`); await wait(1400 * PACE); return true; }
       if (P(owner).jail) { /* still collects: crime pays */ }
@@ -765,7 +793,9 @@ export default async function play(root, game) {
         say(`${B(p.name)} landed on ${B(s.name)} and pays ${B(owner.name)} ${B(money(due))}.`);
         await wait(900 * PACE);
         const ok = await pay(p, due, owner, `${owner.name}'s rent`);
-        if (ok) { const big = due >= 100, k = Math.random() < .55 ? "rent_pay" : "rent_collect", to = k === "rent_pay" ? p : owner;
+        if (ok) { const run = S.rents = S.rents && S.rents.by === owner.id ? { by: owner.id, n: S.rents.n + 1, sum: S.rents.sum + due } : { by: owner.id, n: 1, sum: due }; // rents in a row to the same person
+          if (run.n === 3) { if (run.sum >= 100) cutFor("ski", owner, { other: p, amount: money(run.sum) }); S.rents = null; }
+          const big = due >= 100, k = Math.random() < .55 ? "rent_pay" : "rent_collect", to = k === "rent_pay" ? p : owner;
           if (due < 400 || !cutFor("bar", owner, { other: p, amount: money(due) })) roast(k, to, { owner: owner.name, other: p.name, street: s.name, amount: money(due) }, big ? .75 : .2); }
         await pg.stamp(ok ? "Paid" : "Bust");
         redraw(p); return ok;
@@ -779,7 +809,7 @@ export default async function play(root, game) {
         if (lh >= 0) { st.tips.splice(lh, 1); sfx("capTip"); say(`${B(s.name)}? ${B(p.name)} found a ${B("Tax Loophole")}. Pays nothing.`); await wait(1400 * PACE); await pg.stamp("Loophole"); return true; }
         say(`${B(s.name)}! ${B(p.name)} pays ${B(money(amt))} into the Tax Haven pot.`);
         roast("tax", p, { amount: money(amt) }, .55);
-        await wait(1300 * PACE); const ok = await pay(p, amt, "pot", s.name); if (ok && s.pct && amt >= 100) cutFor("divorce", p, { amount: "–" + money(amt) }); redraw(p); await pg.stamp(ok ? "Paid" : "Bust"); return ok;
+        await wait(1300 * PACE); const ok = await pay(p, amt, "pot", s.name); if (ok && s.pct && amt >= 100) cutFor("divorce", p, { amount: "–" + money(amt) }); else if (ok && S.pot >= 300) cutFor("b_coins", p, { amount: money(S.pot) }); if (ok && !s.pct) cutFor("island", p, { amount: money(amt) }); redraw(p); await pg.stamp(ok ? "Paid" : "Bust"); return ok;
       } finally { pg.close(); }
     }
     if (s.kind === "scandal") { const r = await scandal(p); redraw(p); return r; }
@@ -809,7 +839,7 @@ export default async function play(root, game) {
       if (pickI != null && S.own[pickI] && S.own[pickI].floors < 4) {
         st.cash -= BRIBE; S.pot += BRIBE; S.own[pickI].floors++; sfx("capStamp");
         say(`${B(p.name)} slipped City Hall ${money(BRIBE)}. ${B(SPACES[pickI].name)} now has ${A_LABEL[S.own[pickI].floors]}.`);
-        redraw(p); await pg.stamp("Approved"); if (S.own[pickI].floors === 4) { pg.close(); sfx("capTower"); await hotelPage(pickI); }
+        cutFor("steak", p, { amount: money(BRIBE) }); redraw(p); await pg.stamp("Approved"); if (S.own[pickI].floors === 4) { pg.close(); sfx("capTower"); await hotelPage(pickI); }
       } else await pg.stamp("No deal");
       return true;
     }
@@ -820,7 +850,7 @@ export default async function play(root, game) {
   /* ---------- one player's turn ---------- */
   async function turnOf(p) {
     const st = P(p);
-    st.turns++;
+    st.turns++; built = [];
     drawLap(p); redraw(p);
     hot = st.pos; drawBoard();
     if (st.jail) say(`${B(p.name)} is still ${B("under audit")}.`);
@@ -837,8 +867,8 @@ export default async function play(root, game) {
         how = await ask(p, "You're under audit", b, { step: "jail", judge, tries: st.jail });
       }
       if (!life.alive) return;
-      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); say(`${B(p.name)} bribed the judge. Case dismissed!`); roast("audit_out", p, {}, .6); await wait(1800 * PACE); }
-      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); roast("audit_out", p, {}, .6); await wait(1200 * PACE); }
+      if (how === "judge") { st.tips.splice(st.tips.indexOf("judge"), 1); st.jail = 0; sfx("capTip"); say(`${B(p.name)} bribed the judge. Case dismissed!`); cutFor("limo", p); roast("audit_out", p, {}, .6); await wait(1800 * PACE); }
+      else if (how === "pay") { if (!(await pay(p, LAWYER, "pot", "the lawyer"))) return; st.jail = 0; say(`${B(p.name)} lawyered up for ${money(LAWYER)}. Free to go.`); cutFor("limo", p, { amount: money(LAWYER) }); roast("audit_out", p, {}, .6); await wait(1200 * PACE); }
       else {
         const [a, b] = await rollAnim(short(p));
         if (a === b) { st.jail = 0; sfx("capKaching"); say(`A double! ${B(p.name)} walks free.`); roast("audit_out", p, {}, .5); await wait(900 * PACE); await moveTo(p, (st.pos + a + b) % N); await land(p, a + b); redraw(p); await flushRoast(); return; }
@@ -876,7 +906,7 @@ export default async function play(root, game) {
       await flushRoast(); // trades, pledges, buildings before the roll
       const [a, b] = await rollAnim(short(p));
       if (a === b) doubles++;
-      if (doubles === 3) { roast("doubles", p, {}, 1); say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000 * PACE); await toJail(p, "Suspiciously lucky dice"); break; }
+      if (doubles === 3) { cutFor("car", p); roast("doubles", p, {}, 1); say(`Three doubles in a row? ${B(p.name)} looks suspicious.`); await wait(1000 * PACE); await toJail(p, "Suspiciously lucky dice"); break; }
       await wait(400 * PACE);
       await moveTo(p, (st.pos + a + b) % N);
       const r = await land(p, a + b);
@@ -894,7 +924,8 @@ export default async function play(root, game) {
   fit(); drawLap(players[S.turn % players.length]); redraw();
   requestAnimationFrame(onResize); setTimeout(onResize, 600); // again once the page has settled
   say(`Everyone starts with ${B(money(START_CASH))}. Greed is good. Probably.`);
-  bankerPreload(); preload([islePic(), isleSign, ...homePics(S.ty), ...pagePics()]); flyPics(); setTimeout(() => life.alive && cutFiles(S.ty), 20000); // the scenes, once everything else is in
+  bankerPreload(); preload([islePic(), isleSign, ...homePics(S.ty), ...pagePics()]); flyPics(); setTimeout(() => life.alive && cutFiles(S.ty, "", () => life.alive), 20000); // the scenes, once everything else is in
+  if (!saved) cutFiles(S.ty, "b_play"); // but the Banker's welcome comes right after the opening
   // a new game opens with Greedwich, the rules, the contract and the money, each waiting for a press (Kevin 2026-12-28, lib/capopening.js)
   if (!saved) {
     const opening = capOpening({ players, roller: players[S.turn % players.length], cash: money(START_CASH), each: "$1.5 million", long: S.laps === LENGTHS.long, onBanker: () => bankerJingle() });
@@ -903,6 +934,7 @@ export default async function play(root, game) {
     window.removeEventListener("gamesroom:leave", opening.stop); window.removeEventListener("hashchange", opening.stop);
     if (!life.alive) return;
     idleAll("Eyes on the TV.");
+    await playCut({ key: "b_play", p: players[0] }); if (!life.alive) return;
   }
   await wait(1200);
   /** The gold statue goes up for whoever is first in line (Kevin 2026-12-26: "We also need a video for the winner!"). */
@@ -912,10 +944,12 @@ export default async function play(root, game) {
     store.save(S);
     if (!P(p).out) await turnOf(p);
     if (!life.alive) return;
+    cutStandings(p);
     await flushRoast();
     S.turn++;
     if (S.turn % players.length === 0) {
       S.lap++;
+      if (S.laps >= 6 && S.lap === Math.floor(S.laps / 2) + 1 && S.laps !== LENGTHS.long && alive().length > 1) await playCut({ key: "b_balloon", p }); if (!life.alive) return;
       if (S.lap >= S.laps) warm(statueFor(alive().sort((a, b) => worth(b) - worth(a)).concat(players.filter((q) => P(q).out)))); // its pictures, ready for the end
       // every 4 laps the banker has a word with the poorest (or richest) player
       if (S.lap > 1 && S.lap % 4 === 1 && S.lap <= S.laps && alive().length > 1) {
