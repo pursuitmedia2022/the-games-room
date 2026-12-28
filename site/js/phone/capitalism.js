@@ -77,26 +77,27 @@ export function cap(m, ctx) {
   ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
 }
 
-/* who will you be? All eight tycoons as small tiles on one screen (Kevin 2026-12-28: "smaller tiles.... they are way too large");
-   one that somebody else has taken is dimmed with their name on it */
+/* who will you be? Swipe through the eight tycoons; small cards with the next ones showing at both
+   sides (Kevin 2026-12-28: he likes the flicking, the cards were just too big). One that somebody else has taken is dimmed with their name on it */
 export function capty(m, ctx) {
-  felt(); let taken = m.taken || {}, done = false, slide = 0;
+  felt(); let taken = m.taken || {}, done = false, x0 = null, slide = 0;
   const free = (id) => !taken[id], left = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id));
   let cur = m.beaten && TYCOON[m.beaten] ? TYCOONS.indexOf(TYCOON[m.beaten]) : left[Math.floor(Math.random() * left.length)] || 0;
-  const cards = TYCOONS.map((x, i) => h("button", { type: "button", class: "cap-tyc", style: { "--c": x.col }, onclick: () => go(i) }, h("img", { src: tyBig(x.id), alt: "", draggable: "false" }), h("b", {})));
+  const cards = TYCOONS.map((x, i) => h("div", { class: "cap-tyc", style: { "--c": x.col }, onclick: () => go(i) }, h("img", { src: tyBig(x.id), alt: "", draggable: "false" }), h("em", {})));
   const name = h("b", {}), line = h("small", {}), who = h("div", { class: "cap-tywho", "aria-live": "polite" }, name, line);
+  const track = h("div", { class: "cap-tytrack" }, cards), dots = h("div", { class: "cap-tydots", "aria-hidden": "true" }, TYCOONS.map(() => h("i")));
   const be = btn("", () => { const x = TYCOONS[cur]; if (done || !free(x.id)) return; done = true; feel.good(); off(); ctx.answer(m.id, x.id); });
-  const paint = () => { const x = TYCOONS[cur], ok = free(x.id);
-    cards.forEach((c, i) => { const t = TYCOONS[i]; c.className = `cap-tyc${i === cur ? " on" : ""}${free(t.id) ? "" : " gone"}`; c.setAttribute("aria-pressed", String(i === cur)); c.setAttribute("aria-label", t.name + (free(t.id) ? "" : `, taken by ${taken[t.id]}`)); c.lastChild.textContent = free(t.id) ? t.short.replace("The ", "") : taken[t.id]; });
-    name.textContent = x.name; line.textContent = ok ? x.line : `${taken[x.id]} got there first`; be.textContent = ok ? `I'm ${x.short}` : "Taken"; be.disabled = !ok; };
-  const go = (i) => { i = Math.max(0, Math.min(TYCOONS.length - 1, i)); if (i === cur || done) return; clearTimeout(slide); cur = i; feel.tick(); paint(); };
-  const key = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key]; if (d && TYCOONS[cur + d]) go(cur + d); };
+  const paint = () => { const x = TYCOONS[cur];
+    cards.forEach((c, i) => { const id = TYCOONS[i].id, d = i - cur; c.className = `cap-tyc${d ? "" : " on"}${free(id) ? "" : " gone"}`; c.style.transform = `translateX(${d * 104}%) scale(${d ? .84 : 1})`; c.lastChild.textContent = free(id) ? "" : taken[id]; });
+    [...dots.children].forEach((d, i) => { d.className = i === cur ? "on" : ""; }); name.textContent = x.name; line.textContent = free(x.id) ? x.line : `${taken[x.id]} got there first`; be.textContent = free(x.id) ? `I'm ${x.short}` : "Taken"; be.disabled = !free(x.id); };
+  const go = (i) => { i = Math.max(0, Math.min(TYCOONS.length - 1, i)); if (i === cur || done) return; cur = i; feel.tick(); paint(); };
+  const up = (e) => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 24) go(cur + (d < 0 ? 1 : -1)); }, key = (e) => { if (e.key === "ArrowLeft") go(cur - 1); if (e.key === "ArrowRight") go(cur + 1); };
   // somebody was quicker: a moment to see who, then on to the nearest one that's free
   const nearest = () => { const n = TYCOONS.map((x, i) => i).filter((i) => free(TYCOONS[i].id)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0]; if (!free(TYCOONS[cur].id) && n != null) go(n); };
   const news = (e) => { taken = e.detail || taken; paint(); clearTimeout(slide); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600); };
-  const off = () => { removeEventListener("keydown", key); removeEventListener("bscaps", news); };
-  addEventListener("keydown", key); addEventListener("bscaps", news);
-  paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), h("div", { class: "cap-tygrid" }, cards), who, be)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
+  const off = () => { removeEventListener("pointerup", up); removeEventListener("keydown", key); removeEventListener("bscaps", news); };
+  track.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); addEventListener("pointerup", up); addEventListener("keydown", key); addEventListener("bscaps", news);
+  paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), track, dots, who, be)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
 }
 
 /* the opening (lib/capopening.js): anybody can press on, and everybody signs the contract for themselves, with a finger if they like */
