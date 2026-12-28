@@ -266,3 +266,5 @@ html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh);
 .pcard .mid .lgx .rxl-hair, .lgx-lobby .lgx .rxl-hair { transform-origin: 10% 37%; animation: rxl-hair 9s infinite; animation-delay: var(--d); }
 @keyframes rxl-pop { 0%, 64% { transform: none; } 68.9% { transform: translateY(52%); opacity: 1; } 69%, 72% { transform: translateY(52%); opacity: 0; } 72.1% { transform: translateY(52%); opacity: 1; } 77% { transform: translateY(-3%); } 80%, 100% { transform: none; } }
 @keyframes rxl-hair { 0%, 34% { transform: none; } 37% { transform: rotate(-62deg); } 46% { transform: rotate(-52deg); } 50% { transform: rotate(6deg); } 53% { transform: rotate(-8deg); } 56%, 77% { transform: none; } 79% { transform: rotate(-22deg); } 83% { transform: rotate(5deg); } 86%, 100% { transform: none; } }
+/* Older TV browsers don't know aspect-ratio: the lobby's logo had no height there and the words ran over it (2026-12-28). */
+@supports not (aspect-ratio: 1) { .globby .intro-logo.lgx-lobby { height: 13vw; } }

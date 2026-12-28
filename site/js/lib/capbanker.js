@@ -1,5 +1,5 @@
 // CAPITALISM's banker (Kevin 2026-12-07): "The Smug One", a black poker chip with a top hat and a gold handlebar.
-// He opens the game (money rain, "Welcome to Greedwich", two cards and The Greedwich Agreement), roasts players inside
+// He opens the game (two cards and The Greedwich Agreement), roasts players inside
 // the board's centre square, and introduces each street the first time anyone lands on it (lib/capstage.js). His theme (jingle 2,
 // smug lounge + ka-ching) plays whenever he appears. Lines live in data/caplines.js (627, Kevin approved).
 import { h } from "./util.js";
@@ -63,101 +63,48 @@ function overlay(cls) {
   el.append(stage); return { el, stage, place, tall, top };
 }
 
-/* ---------- the game intro (Kevin): banknotes tumble down the screen, "Welcome to Greedwich" grows out of the cash
-   and lands on its spot on the board, the banker explains the scene and the point, then everyone signs The Greedwich
-   Agreement. Tap (or press OK) to skip. Resolves when it's over. ---------- */
+/* ---------- the game intro (Kevin): the banker explains the scene and the point, then everyone signs The Greedwich Agreement.
+   Tap (or press OK) to skip. Resolves when it's over. The falling money and the flying sign that opened it are gone (Kevin
+   2026-12-28: "the intro money falling thing... needs to go"). ---------- */
 const CLAUSES = [["The object", "is to own everything. Sharing is for communists."], ["Rent", "is charged on every street, every lap, forever. Mercy is not available in your area."], ["The winner", "is the richest player when the laps run out. Everyone else becomes the help."], ["Bribery", "is strictly forbidden, unless it's City Hall, in which case it's just good business."], ["The Bank always wins.", "This clause has been pre-approved by a judge I own."]];
-export function bankerIntro({ signers = [], target = null, onBanker = () => {} } = {}) {
-  const { el, stage, place, top } = overlay("bk-intro");
-  const T = { sign: 3.0, land: 6.5, board: 7.55, banker: 9.2, c1: 9.6, c1o: 15.2, c2: 15.7, c2o: 21.0, con: 21.2, end: 32.4 };
+export function bankerIntro({ signers = [], onBanker = () => {} } = {}) {
+  const { el, stage, place } = overlay("bk-intro");
+  const T = { banker: .3, c1: .7, c1o: 6.3, c2: 6.8, c2o: 12.1, con: 12.3, stamp: 20.8, drop: 24.2, end: 25 };
   const n = signers.length || 1, gap = Math.min(1.0, 2.4 / Math.max(1, n - 1));
-  const sigAt = (i) => 26.6 + i * gap;
+  const sigAt = (i) => T.con + 5.4 + i * gap;
   const card = (at, out, kick, head, sub, dots) => `<div class="bk-card" style="${anim(A("bkFade", .01, at), A("bkUpOut", .45, out, { fill: "forwards" }))}">
     <div class="bk-kick" style="${anim(A("bkUp", .5, at))}">${kick}<span class="bk-dots">${[1, 2, 3].map((i) => `<i class="${i === dots ? "on" : ""}"></i>`).join("")}</span></div>
     <h1>${words(head, at + .25, .06)}</h1><p style="${anim(A("bkUp", .5, at + 1.6))}">${sub}</p>${sig(at + 2.1)}</div>`;
-  // the money rain lives on the whole overlay; everything else on the stage
-  const W = window.innerWidth, H = window.innerHeight - top;
-  const low = (navigator.hardwareConcurrency || 4) <= 4 || W < 900;
-  const N = low ? 70 : 130, notes = [];
-  for (let i = 0; i < N; i++) notes.push({ x0: Math.random() * 2 - 1, y0: Math.random(), z0: -2600 + Math.random() * 2900, v: .17 + Math.random() * .12, sw: 40 + Math.random() * 80, sf: 1.2 + Math.random() * 1.4, rx: (1.2 + Math.random() * 3) * (Math.random() < .5 ? -1 : 1), ry: (.4 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), p1: Math.random() * 6, p2: Math.random() * 6, b0: 8 + Math.random() * 22, bf: 3 + Math.random() * 4, tw: Math.random() * 360 });
-  const half = (side) => `<div class="bk-h ${side}"><div class="bk-fc fr"></div><div class="bk-fc bf"></div><div class="bk-sh"></div></div>`;
-  el.innerHTML = `<div class="bk-sky" style="${anim(A("bkFadeOut", .6, T.board, { fill: "forwards", ease: "ease-in-out" }))}"></div>
-    <div class="bk-vx" id="bkvb">${notes.map(() => `<div class="bk-nt">${half("l")}${half("r")}</div>`).join("")}</div><div class="bk-vx" id="bkvf" style="z-index:3"></div>
-    <div class="bk-sign"><div class="w">Welcome to Greedwich</div><div class="t">POPULATION: FALLING · RENTS: RISING</div></div>
-    <div class="bk-dim" style="${anim(A("bkFade", .5, T.banker), A("bkFadeOut", .7, T.end - .1, { fill: "forwards" }))}"></div>
-    <div class="bk-skip">Tap to skip</div>`;
+  el.innerHTML = `<div class="bk-dim" style="${anim(A("bkFade", .5, 0), A("bkFadeOut", .7, T.end - .1, { fill: "forwards" }))}"></div>
+    <div class="bk-skip">${document.documentElement.classList.contains("tv") ? "Press OK to skip" : "Tap to skip"}</div>`;
   el.append(stage);
-  stage.innerHTML = `<div class="bk-bigbk" style="${anim(A("bkFade", .01, T.banker), A("bkSpring", .8, T.banker, { ease: "ease-out" }), A("bkFadeOut", .4, T.c2o + .05, { fill: "forwards" }))}">${bankerAt([10.0, 16.0], [11.2, 17.2])}</div>
+  stage.innerHTML = `<div class="bk-bigbk" style="${anim(A("bkFade", .01, T.banker), A("bkSpring", .8, T.banker, { ease: "ease-out" }), A("bkFadeOut", .4, T.c2o + .05, { fill: "forwards" }))}">${bankerAt([1.1, 7.1], [2.3, 8.3])}</div>
     ${card(T.c1, T.c1o, "WELCOME TO GREEDWICH", "A charming little city where the rents are high, the morals are low and the council is very reasonably priced.", "I'm the Bank. I own everything you can't afford.", 1)}
     ${card(T.c2, T.c2o, "THE POINT", "Buy streets. Gentrify them. Bleed your friends dry with rent. Richest tycoon wins.", "Everyone else becomes the help.", 2)}
-    <div class="bk-con" style="${anim(A("bkFade", .01, T.con), A("bkDrop", .7, 31.6, { fill: "forwards", ease: "cubic-bezier(.5,0,.8,.3)" }))}"><div class="bk-shk" style="${anim(A("bkShake", .45, 29.75, { ease: "linear" }))}">
-      <div class="bk-paper" style="${anim(A("bkSpring", .8, T.con, { ease: "ease-out" }))}">
-        <h2>THE GREEDWICH AGREEMENT</h2><div class="bk-between">between THE BANK ("God") and the undersigned ("Assets")</div>
+    <div class="bk-con" style="${anim(A("bkFade", .01, T.con), A("bkDrop", .7, T.drop, { fill: "forwards", ease: "cubic-bezier(.5,0,.8,.3)" }))}"><div class="bk-shk" style="${anim(A("bkShake", .45, T.stamp + .15, { ease: "linear" }))}">
+      <div class="bk-paper"><div class="bk-sheet" style="${anim(A("bkSpring", .8, T.con, { ease: "ease-out" }))}"><div class="bk-in${n > 4 ? " many" : ""}">
+        <div class="bk-head" role="heading" aria-level="2">THE GREEDWICH AGREEMENT</div><div class="bk-between">between THE BANK ("God") and the undersigned ("Assets")</div>
         <ol>${CLAUSES.map(([b, t], i) => `<li style="${anim(A("bkUp", .4, T.con + 1.0 + i * .75))}"><b>${b}</b> ${t}</li>`).join("")}</ol>
-        <div class="bk-fine" style="${anim(A("bkFade", .5, T.con + 4.9))}">By playing you waive your soul, your friendships, your moral compass and any right to whinge about it in the group chat. Past performance is no guarantee of future greed. Terms subject to change whenever the Bank feels like it.</div>
-        <div class="bk-sigs${n > 4 ? " many" : ""}" style="${anim(A("bkFade", .5, T.con + 5.2))}">${signers.map((s, i) => `<div class="bk-sl"><em style="${anim(A("bkFadeOut", .2, sigAt(i) - .2, { fill: "forwards" }))}">sign here</em><i style="${anim(A("bkWipe", .7, sigAt(i), { ease: "linear" }))}">${esc(s.name)}</i><div class="c">${s.chip}</div><span>${esc(s.name)}</span></div>`).join("")}</div>
-        <div class="bk-stamp" style="${anim(A("bkSlam", .35, 29.6, { ease: "ease-in" }))}">NO REFUNDS</div>
-      </div></div>
-      <div class="bk-conbk" style="${anim(A("bkFade", .01, T.con), A("bkSpring", .7, T.con + .6, { ease: "ease-out" }))}"><div style="width:100%;height:100%;transform:rotate(10deg)">${bankerAt([30.2])}</div></div>
+        <div class="bk-fine" style="${anim(A("bkFade", .5, T.con + 4.9))}">By playing you waive your soul, your friendships, your moral compass and any right to whinge about it in the group chat.</div>
+        <div class="bk-sigs${n > 4 ? " many" : ""}" style="${anim(A("bkFade", .5, T.con + 5.2))}">${signers.map((s, i) => `<div class="bk-sl"><em style="${anim(A("bkFadeOut", .2, sigAt(i) - .2, { fill: "forwards" }))}">sign here</em><i style="${s.name.length > 8 ? `font-size:${Math.round((n > 4 ? 40 : 52) * 8 / s.name.length)}px;` : ""}${anim(A("bkWipe", .7, sigAt(i), { ease: "linear" }))}">${esc(s.name)}</i><div class="c">${s.chip}</div><span>${esc(s.name)}</span></div>`).join("")}</div>
+        <div class="bk-stamp" style="${anim(A("bkSlam", .35, T.stamp, { ease: "ease-in" }))}">NO REFUNDS</div>
+      </div></div></div>
+      <div class="bk-conbk" style="${anim(A("bkFade", .01, T.con), A("bkSpring", .7, T.con + .6, { ease: "ease-out" }))}"><div style="width:100%;height:100%;transform:rotate(10deg)">${bankerAt([T.stamp + .6])}</div></div>
     </div>`;
-  place(); document.body.append(el);
-  // the sign: sized and placed to land exactly on the board's own welcome sign
-  const sign = el.querySelector(".bk-sign"), sw = sign.querySelector(".w"), st = sign.querySelector(".t");
-  // Kevin (phone): the board's sign wraps to two lines upright, so the flying sign does too, or the tagline lands far below it
-  if (target && target.wrap) { sw.innerHTML = "Welcome to<br>Greedwich"; sw.style.lineHeight = ".95"; st.innerHTML = "POPULATION: FALLING<br>RENTS: RISING"; st.style.lineHeight = "1.9"; }
-  const tw = target ? target.w : W * .42, tcx = target ? target.cx : W / 2, tcy = target ? target.cy - top : H / 2;
-  sw.style.fontSize = "60px"; sw.style.fontSize = 60 * tw / sw.getBoundingClientRect().width + "px";
-  st.style.fontSize = "12px"; st.style.fontSize = 12 * (target ? target.tw : tw * .7) / st.getBoundingClientRect().width + "px";
-  const sr = sign.getBoundingClientRect(), wr = sw.getBoundingClientRect();
-  const ox = wr.left + wr.width / 2 - sr.left, oy = wr.top + wr.height / 2 - (sr.top);
-  sign.style.left = tcx - ox + "px"; sign.style.top = tcy - oy + "px"; sign.style.transformOrigin = `${ox}px ${oy}px`;
-  if (target && target.tcy != null) { const r2 = st.getBoundingClientRect(); st.style.marginTop = (target.tcy - top) - (r2.top - top + r2.height / 2) - 0 + "px"; }
-  // Kevin (phones): the whole sign (two lines + tagline) is centred on the screen while it flies, not just its first word
-  let blockOff = 0;
-  if (target && target.wrap) { const s2 = sign.getBoundingClientRect(), w2 = sw.getBoundingClientRect(); blockOff = (s2.top + s2.height / 2) - (w2.top + w2.height / 2); }
-  const vb = el.querySelector("#bkvb"), vf = el.querySelector("#bkvf");
-  const NE = [...vb.children].map((e) => ({ el: e, hl: e.children[0], hr: e.children[1], sl: e.children[0].children[2], sr: e.children[1].children[2] }));
-  const ns = Math.max(.55, Math.min(1.1, Math.min(W / 1600, H / 900) * 1.05));
-  const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3), io = (x) => x < 0 ? 0 : x > 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const t0 = performance.now(); let raf = 0, done = false, resolveIt;
-  let bankerOn = false;
-  function frame() {
-    const t = (performance.now() - t0) / 1000;
-    if (!bankerOn && t >= T.banker) { bankerOn = true; onBanker(); }
-    if (t <= 9.7) notes.forEach((nn, i) => {
-      const E = NE[i];
-      if (t > 9.6) { E.el.style.display = "none"; return; }
-      const z = nn.z0, k = (900 - z) / 900, hh = (H / 2 + 110) * k, ww = (W / 2 + 100) * k;
-      let y = -hh - 200 + (nn.y0 * 2.4 * hh) + t * nn.v * 2 * hh; const span = 2 * hh + 400, stop = 5.2 + nn.y0 * 2.6, wt = Math.min(t, stop);
-      { const yw = -hh - 200 + (nn.y0 * 2.4 * hh) + wt * nn.v * 2 * hh; const off = ((yw + hh + 200) % span + span) % span - hh - 200 - yw; y += off; }
-      const ph = nn.p1 + t * nn.sf, x = nn.x0 * ww + Math.sin(ph) * nn.sw * k;
-      const rz = Math.sin(ph) * 28 + nn.tw * .1, rx = Math.sin(ph * .7 + nn.p2) * 55 + t * nn.rx * 25, ry = Math.cos(ph) * 35 + t * nn.ry * 20;
-      const bend = nn.b0 + 10 * Math.sin(nn.bf * t + nn.p1);
-      E.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateZ(${rz.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(${ns})`;
-      E.hl.style.transform = `rotateY(${bend.toFixed(1)}deg)`; E.hr.style.transform = `rotateY(${(-bend).toFixed(1)}deg)`;
-      const R = Math.PI / 180, face = Math.abs(Math.cos(rx * R) * Math.cos(ry * R)), fog = Math.min(.7, Math.max(0, (-z - 600) / 3200));
-      const fade = t > 7.2 ? Math.min(1, Math.pow((t - 7.2) / 2.2, 1.3)) : 0;
-      const sl = Math.min(1, fog + (1 - fog) * (.5 * (1 - face) + .12)); E.sl.style.opacity = sl; E.sr.style.opacity = Math.max(0, sl - .12);
-      E.el.style.opacity = 1 - fade;
-      const want = z > -150 ? vf : vb; if (E.el.parentNode !== want) want.appendChild(E.el);
-    });
-    const a = ease((t - T.sign) / 2.6), b = io((t - T.land) / 1.3), big = Math.min(2.15, W * .9 / tw);
-    const sc = (0.35 + 0.65 * a) * big * (1 - b) + b, dx = (W / 2 - tcx) * (1 - b), dy = (H / 2 - tcy + (blockOff ? -blockOff * sc : 20)) * (1 - b);
-    sign.style.transform = `translate(${dx}px,${dy}px) scale(${sc})`;
-    sign.style.opacity = Math.min(1, Math.max(0, (t - T.sign) / .8)) * (t > 7.9 ? Math.max(0, 1 - (t - 7.9) / .3) : 1);
-    if (t >= T.end) return finish();
-    raf = requestAnimationFrame(frame);
-  }
+  // whatever the fonts, the names or the number of players do, everything on the contract stays on the paper (Kevin 2026-12-28, on his TV)
+  const fitPaper = () => { const sheet = stage.querySelector(".bk-sheet"), inn = stage.querySelector(".bk-in"); if (!inn) return; const cs = getComputedStyle(sheet), room = sheet.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); inn.style.transform = `scale(${Math.min(1, room / inn.offsetHeight)})`; };
+  place(); document.body.append(el); document.body.classList.add("bk-on"); fitPaper(); document.fonts?.ready.then(fitPaper);
+  let done = false, resolveIt;
+  const cue = setTimeout(onBanker, T.banker * 1000);
   function finish() {
-    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(safety);
+    if (done) return; done = true; clearTimeout(over); clearTimeout(cue);
     window.removeEventListener("resize", onR); window.removeEventListener("keydown", onKey, true);
-    el.classList.add("bye"); setTimeout(() => el.remove(), 450); resolveIt();
+    el.classList.add("bye"); setTimeout(() => { el.remove(); document.body.classList.remove("bk-on"); }, 450); resolveIt();
   }
-  const onR = () => place();
+  const onR = () => { place(); fitPaper(); };
   const onKey = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); } };
   window.addEventListener("resize", onR); window.addEventListener("keydown", onKey, true);
   el.addEventListener("click", finish);
-  const safety = setTimeout(finish, (T.end + .3) * 1000); // also ends if animation frames stall (hidden tab)
-  raf = requestAnimationFrame(frame);
+  const over = setTimeout(finish, (T.end + .6) * 1000);
   return { done: new Promise((r) => { resolveIt = r; }), stop: finish };
 }

@@ -515,20 +515,8 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-stage .bk-sig { font-size: 60px; }
 /* the intro */
 .bk-intro { cursor: pointer; }
-.bk-sky { position: absolute; inset: 0; background: var(--felt-bg); }
-.bk-vx { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; transform-style: preserve-3d; overflow: hidden; pointer-events: none; }
-.bk-nt { position: absolute; left: calc(50% - 120px); top: calc(50% - 52px); width: 240px; height: 104px; transform-style: preserve-3d; will-change: transform; }
-.bk-h { position: absolute; top: 0; width: 120px; height: 104px; transform-style: preserve-3d; }
-.bk-h.l { left: 0; transform-origin: 100% 50%; } .bk-h.r { left: 120px; transform-origin: 0 50%; }
-.bk-fc { position: absolute; inset: 0; backface-visibility: hidden; background-size: 240px 104px; }
-.bk-fc.fr { background-image: url(/brand/capitalism/note-front.webp); } .bk-fc.bf { background-image: url(/brand/capitalism/note-back.webp); transform: rotateY(180deg); }
-.l .bk-fc.fr { background-position: 0 0; } .r .bk-fc.fr { background-position: -120px 0; } .l .bk-fc.bf { background-position: -120px 0; } .r .bk-fc.bf { background-position: 0 0; }
-.bk-sh { position: absolute; inset: 0; background: #06170f; pointer-events: none; transform: translateZ(.5px); }
-.bk-sign { position: absolute; left: 0; top: 0; z-index: 4; text-align: center; white-space: nowrap; pointer-events: none; opacity: 0; }
-.bk-sign .w { font-family: "Mr Dafoe", cursive; color: #e2c07f; line-height: 1; transform: rotate(-1.5deg); text-shadow: 0 4px 18px rgba(0,0,0,.45); }
-.bk-sign .t { font-weight: 700; letter-spacing: .34em; color: rgba(226,192,127,.75); }
 .bk-dim { position: absolute; inset: 0; z-index: 5; background: var(--felt-bg); }
-.bk-skip { position: absolute; right: 18px; bottom: 14px; z-index: 8; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,234,216,.4); }
+.bk-skip { position: absolute; left: 24px; bottom: 14px; z-index: 8; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,234,216,.7); }
 /* Kevin 2026-12-26: "the banker is a bit small here". The 3D picture has a wide clear border, so its box is much bigger than he looks */
 .bk-bigbk { left: -60px; top: 42px; width: 752px; height: 860px; }
 .bk-card { left: 670px; top: 235px; width: 800px; }
@@ -538,20 +526,22 @@ body:has(.cap-wrap) main { max-width: none !important; }
 .bk-card p { color: #f3ead8; opacity: .7; font-size: 25px; margin: 0; }
 .bk-card .bk-sig { font-size: 56px; margin-top: 22px; }
 .bk-con, .bk-shk { position: absolute; inset: 0; }
-.bk-paper { position: absolute; left: 330px; top: 70px; width: 900px; height: 730px; rotate: -1.2deg; background: #f3ead8; padding: 46px 64px; color: #17130d; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
-.bk-paper h2 { margin: 0; text-align: center; letter-spacing: .32em; font-weight: 700; font-size: 30px; }
-.bk-between { text-align: center; font-size: 16px; margin: 10px 0 26px; opacity: .75; }
-.bk-paper ol { margin: 0; padding-left: 26px; font-size: 21px; line-height: 1.38; } .bk-paper li { margin-bottom: 9px; } .bk-paper li b { font-weight: 800; }
-.bk-fine { font-size: 12.5px; opacity: .6; margin-top: 14px; line-height: 1.35; }
-.bk-sigs { display: flex; gap: 34px; margin-top: 24px; }
+.bk-paper { position: absolute; left: 330px; top: 60px; width: 900px; height: 770px; transform: rotate(-1.2deg); }
+.bk-sheet { box-sizing: border-box; width: 100%; height: 100%; background: #f3ead8; padding: 44px 60px 34px; color: #17130d; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+.bk-in { position: relative; transform-origin: 50% 0; }
+.bk-head { text-align: center; letter-spacing: .2em; font-weight: 700; font-size: 34px; line-height: 1.2; white-space: nowrap; }
+.bk-between { text-align: center; font-size: 19px; margin: 8px 0 22px; opacity: .75; }
+.bk-paper ol { margin: 0; padding-left: 26px; font-size: 25px; line-height: 1.32; } .bk-paper li { margin-bottom: 9px; } .bk-paper li b { font-weight: 800; }
+.bk-fine { font-size: 17px; opacity: .65; margin-top: 14px; line-height: 1.35; }
+.bk-sigs { display: flex; gap: 34px; margin-top: 10px; padding-bottom: 116px; }
 .bk-sl { flex: 1; min-width: 0; border-bottom: 2px solid #17130d; height: 64px; position: relative; }
 .bk-sl .c { width: 34px; height: 34px; position: absolute; left: 0; bottom: -46px; }
 .bk-sl .c > * { width: 100% !important; height: 100% !important; }
-.bk-sl span { position: absolute; left: 44px; bottom: -40px; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 44px); }
+.bk-sl > span { position: absolute; left: 44px; bottom: -40px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 44px); }
 .bk-sl i { position: absolute; left: 8px; bottom: 2px; font-family: "Mr Dafoe", cursive; font-style: normal; font-size: 52px; line-height: 1; padding-right: 12px; white-space: nowrap; }
 .bk-sl em { position: absolute; left: 6px; bottom: 8px; font-style: normal; font-size: 14px; opacity: .55; }
-.bk-sigs.many { gap: 16px; } .bk-sigs.many .bk-sl i { font-size: 36px; } .bk-sigs.many .bk-sl span { font-size: 12px; }
-.bk-stamp { position: absolute; left: 90px; top: 630px; border: 5px solid #b3141c; color: #b3141c; font-weight: 800; font-size: 32px; letter-spacing: .18em; padding: 6px 18px; border-radius: 6px; }
+.bk-sigs.many { flex-wrap: wrap; gap: 38px 18px; margin-top: 0; } .bk-sigs.many .bk-sl { flex: 0 0 calc(25% - 14px); height: 50px; } .bk-sigs.many .bk-sl i { font-size: 40px; } .bk-sigs.many .bk-sl > span { font-size: 16px; } .bk-in.many .bk-fine { display: none; } /* more than four sign in rows of four */
+.bk-stamp { position: absolute; left: 50%; margin-left: -140px; bottom: 2px; border: 5px solid #b3141c; color: #b3141c; font-weight: 800; font-size: 32px; letter-spacing: .18em; padding: 6px 18px; border-radius: 6px; }
 .bk-conbk { position: absolute; left: 1160px; top: 380px; width: 480px; height: 549px; }
 /* first landing (Kevin: full screen, banker left, logo + line right, then fades to the For Sale page) */
 .bk-ov.bk-fl { z-index: 60; }
@@ -570,7 +560,6 @@ body:has(.cap-wrap) main { max-width: none !important; }
 /* portrait phones: the intro stacks (banker on top, words under it), the contract fills the width */
 .bk-stage.tall .bk-bigbk { left: 270px; top: 120px; width: 360px; height: 411px; }
 .bk-stage.tall .bk-card { left: 70px; top: 640px; width: 760px; }
-.bk-stage.tall .bk-paper { left: 20px; top: 260px; width: 860px; }
 .bk-stage.tall .bk-conbk { left: 600px; top: 1020px; }
 
 /* Tap / click a street or Big on the board: its deed, bigger, in the middle of the board (Kevin) */
@@ -808,12 +797,11 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 .bk-stage.tall .bk-card { left: 70px; top: 110px; width: 760px; }
 .bk-stage.tall .bk-card h1 { font-size: 64px; }
 .bk-stage.tall .bk-card p { font-size: 30px; }
-.bk-stage.tall .bk-paper { left: 20px; top: 50px; width: 860px; height: 820px; padding: 56px 54px; }
-.bk-stage.tall .bk-paper h2 { font-size: 34px; letter-spacing: .2em; }
+.bk-stage.tall .bk-paper { left: 20px; width: 860px; height: 820px; } .bk-stage.tall .bk-sheet { padding: 46px 50px 30px; }
+.bk-stage.tall .bk-head { letter-spacing: .12em; }
 .bk-stage.tall .bk-between { font-size: 20px; }
 .bk-stage.tall .bk-paper ol { font-size: 25px; }
 .bk-stage.tall .bk-fine { font-size: 16px; }
-.bk-stage.tall .bk-stamp { left: auto; right: 60px; top: 690px; }
 .bk-stage.tall .bk-conbk { left: 249px; top: auto; bottom: -20px; width: 380px; height: 435px; }
 /* Kevin 2026-12-07 (phone): at 2x the welcome sign is just giant clipped lettering while the camera follows a piece, so
    on phones it fades out during the zoom and back in when the camera pulls out. TV keeps it showing. */.cap-stack .cap-board.zoomed .cap-center { opacity: 0; }
@@ -881,8 +869,8 @@ body:has(> .cap-ev) > header.topbar { position: relative; z-index: 61; }
 /* Kevin 2026-12-07 (phone): no dark band behind the header at game start. The intro runs the full height of the screen
    with the header floating over it (like the event pages); its content stays below the header. */
 .bk-ov.bk-intro { top: 0; }
-.bk-intro .bk-sign, .bk-intro .bk-stage { margin-top: var(--top, 0px); }
-body:has(> .bk-intro) > header.topbar { position: relative; z-index: 71; }
+.bk-intro .bk-stage { margin-top: var(--top, 0px); }
+body.bk-on > header.topbar { position: relative; z-index: 71; }
 /* Kevin's phone (360 wide): the cash ran past the card edge in the small player row, so chip + type scale with the width */
 .cap-wrap.cap-stack .cap-worth .cap-card.top, .cap-wrap.cap-stack .cap-worth .cap-card.peek { min-width: 0; padding: 6px 6px; grid-template-columns: min(26px, 6vw) minmax(0, 1fr); column-gap: 5px; overflow: hidden; }
 .cap-wrap.cap-stack .cap-worth .cap-card .pchip { width: min(26px, 6vw) !important; height: min(26px, 6vw) !important; }
@@ -1104,3 +1092,5 @@ body:has(> .cap-ev) .cap-wrap.cap-stack .cap-worth { visibility: hidden; }
 /* the camera: the SVG board zooms by viewBox; only this light layer (welcome sign + pieces) is transformed */
 .cap-cam { transform: none !important; transition: none; }
 .cap-camtop { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+/* Kevin 2026-12-28 (his TV): older TV browsers don't know :has(), so the pages covered the header there. */
+@supports not selector(:has(a)) { body.ingame[data-felt="capglass"] > header.topbar { position: relative; z-index: 71; } }
