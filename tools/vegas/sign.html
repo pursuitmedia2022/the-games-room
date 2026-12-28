@@ -6,7 +6,7 @@ let felt,A={};
 function blur(im,r,s=.25,filt=''){return mk(im.width*s+80|0,im.height*s+80|0,g=>{g.filter=`${filt} blur(${r*s}px)`;g.drawImage(im,40,40,im.width*s,im.height*s)})}
 const drawBlur=(g,b,im,s=.25)=>g.drawImage(b,-40/s,-40/s,b.width/s,b.height/s);
 async function load(){J=await (await fetch('bulbs.json')).json();J.sign=await (await fetch('sign.json')).json();
- await Promise.all(['strip','strip-off','gold','die0','die1','neon','neon-off','arrow','arrow-off','let','let-off','sign-on','sign-off','sign-dice',...['cards','red','black','green','knight','martini','bubble','blue'].map(n=>'x-'+n)].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{I[n]=i;r()};i.src=n+'.png'})));
+ await Promise.all(['strip','strip-off','gold','die0','die1','neon','neon-off','arrow','arrow-off','let','let-off','sign-on','sign-off','sign-dice',...['spade','query','heart','pawn','rook','diamond','query2','club','chip','chip2','cork','cork2'].map(n=>'y-'+n),...['cards','red','black','green','knight','martini','bubble','blue'].map(n=>'x-'+n)].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{I[n]=i;r()};i.src=n+'.png'})));
  felt=mk(W,H,g=>{const r=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.62);r.addColorStop(0,'#12633a');r.addColorStop(.5,'#0b4227');r.addColorStop(1,'#041e12');g.fillStyle=r;g.fillRect(0,0,W,H);const n=mk(256,256,q=>{const d=q.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=14}q.putImageData(d,0,0)});g.fillStyle=g.createPattern(n,'repeat');g.globalCompositeOperation='overlay';g.fillRect(0,0,W,H)});
  for(const n of['strip','gold','neon','arrow','die0'])A[n]=blur(I[n],26,.25,'brightness(0)');
  A.glowN=blur(I.neon,34,.25,'saturate(1.6)');A.glowA=blur(I.arrow,30,.25,'saturate(1.4)');A.glowS=blur(I.strip,46,.25,'saturate(1.3)');
@@ -84,7 +84,7 @@ const WR=[[[790,100,470,209]],[[0,309,2048,356],[0,100,790,209],[1260,100,788,20
 const ready=load().then(()=>{A.tube=mk(2048,1152,g=>{g.drawImage(I.arrow,0,0);g.globalCompositeOperation='destination-out';J.arrow.forEach(b=>{g.beginPath();g.arc(b[0],b[1],b[2]*1.45,0,7);g.fill()})});A.gw=WR.map(rs=>blur(mk(2048,1152,g=>{for(const r of rs)g.drawImage(I.neon,...r,...r)}),34,.25,'saturate(1.6)'));return true});
 
 // ---- In orbit: small objects round The Strip, moving three ways. [picture, x, y, width, tilt in degrees]
-const OB=[['x-bubble',330,330,250,-8],['die0',590,200,240,-8],['x-cards',1310,140,330,12],['x-martini',1870,660,240,10],['x-blue',1850,960,170,-10],['die1',1660,1040,195,12],['x-green',1330,1078,75,65],['x-black',560,1080,170,10],['x-red',250,940,195,-14],['x-knight',170,610,190,-10]];
+const OB=[['x-bubble',330,330,250,-8],['die0',590,200,240,-8],['y-spade','y-query','y-heart','y-pawn','y-rook','y-diamond','y-query2','y-club','y-chip','y-chip2','y-cork','y-cork2','x-cards',1310,140,330,12],['x-martini',1870,660,240,10],['x-blue',1850,960,170,-10],['die1',1660,1040,195,12],['x-green',1330,1078,75,65],['x-black',560,1080,170,10],['x-red',250,940,195,-14],['x-knight',170,610,190,-10]];
 const SH={};const D2=Math.PI/180;
 function world(s=.83,rot=0){X.translate(W/2,H/2);X.scale(s,s);X.rotate(rot);X.translate(-1015,-600)}
 function obj(n,x,y,w,r,{sx=1,sy=1,a=1,lift=0}={}){const im=I[n],h=w*im.height/im.width,k=w/im.width;if(a<=0||sx==0)return;
@@ -156,5 +156,40 @@ L.sign=t=>{X.translate(W/2,H/2);const land=ph(t,0,.55),s=.86*(land<1?.55+.45*bac
   const sh=cl(1+y/420);X.save();X.globalAlpha=.75*sh;X.translate(1030+8,1003+14);X.rotate(r);X.scale(k,k);X.translate(-im.width/2,-im.height/2);drawBlur(X,A.diS);X.restore();
   X.save();X.translate(1030,1003+y);X.rotate(r);X.scale(k,k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
 };
+
+// ---- Small 3D shapes and confetti bursting out from behind the sign. [picture, x, y, width]
+const SC=[['y-spade',262,452,142],['y-query',408,300,126],['y-heart',575,212,118],['y-pawn',752,140,104],['y-rook',1290,142,116],['y-diamond',1458,212,96],['y-query2',1625,300,126],['y-club',1790,455,142],['y-chip',392,912,168],['y-cork',622,1030,120],['y-cork2',1430,1030,120],['y-chip2',1660,912,168]];
+const COL=['#ef2b36','#fff0cf','#9a48ea','#f6c24b'];
+const CO=[[175,330,0],[300,185,1],[345,395,3],[490,120,2],[478,395,1],[655,95,3],[668,300,0],[850,60,0],[1195,60,3],[1372,300,2],[1385,85,1],[1545,120,0],[1555,395,3],[1720,190,2],[1712,385,0],[1880,330,1],[215,800,2],[255,1010,3],[500,1075,1],[735,1085,0],[1310,1085,2],[1560,1075,3],[1800,1010,0],[1850,800,1]];
+CO.splice(0,24,...CO.filter((_,i)=>i%3!=2));const sine=x=>Math.sin(x);
+const scatter=t=>{const B=1.3,all=ph(t,8.0,8.3),up=ph(t,8.45,9.0);
+ const go=(k,i)=>{const p=ph(t,B+k,B+k+.6);let q=p<=0?0:back(p);if(all>0)q=up>0?back(up):1-all*all;return q};
+ CO.forEach(([x,y,c],i)=>{const q=go((i*7%5)*.03,i);if(q<=.02)return;const dx=x-1024,dy=y-600,k=q,tw=t*(1.5+.3*(i%4))+i,X0=1024+dx*k+10*sine(t*.9+i),Y0=600+dy*k+12*sine(t*1.1+i*2);X.save();X.translate(X0,Y0);X.rotate(i*1.3+.5*sine(t*.8+i));X.globalAlpha=cl(q*2);X.fillStyle=COL[c];
+  if(i%4==3){X.strokeStyle=COL[c];X.lineWidth=8;X.lineCap='round';X.beginPath();for(let a=0;a<=20;a++)X.lineTo(9*sine(a*.62),a*2.6-26);X.stroke()}
+  else{X.scale(1,.35+.65*Math.abs(Math.cos(tw)));i%4==1?(X.beginPath(),X.arc(0,0,12,0,7),X.fill()):X.fillRect(-10,-17,20,34)}X.restore()});
+ SC.forEach((o,i)=>{const q=go((i*5%12)*.025,i);if(q<=.02)return;const dx=o[1]-1024,dy=o[2]-600,s=dx<0?-1:1,w=1.1+.22*(i%4);
+  // now and then one leaps outward and spins right round
+  const m=4.0+((i*5)%12)*.3,f=ph(t,m,m+.75),e=f*f*(3-2*f),hop=Math.sin(Math.PI*f)*46,n=Math.hypot(dx,dy);
+  obj(o[0],1024+dx*q+dx/n*hop+7*sine(t*w+i*2),600+dy*q+dy/n*hop+11*sine(t*w*.8+i),o[3]*(.45+.55*cl(q))*(1+.12*Math.sin(Math.PI*f)),.13*sine(t*w*.9+i*1.7)+(q-1)*s*2.6+e*Math.PI*2*s)})};
+L.scat=t=>{X.translate(W/2,H/2);const land=ph(t,0,.55),s=.86*(land<1?.55+.45*back(land):1);X.scale(s,s);X.translate(-1024,-590);X.globalAlpha=cl(land*3);const base=X.globalAlpha;
+ if(!A.signS){A.signS=blur(I['sign-on'],30,.25,'brightness(0)');A.signG=blur(I['sign-on'],60,.25,'saturate(1.5)');A.sbS=J.sign.map(b=>A.bul(I['sign-on'],[b[0],b[1],17*b[2]],2.5));A.haR=mk(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,110,80,.9)');r.addColorStop(.3,'rgba(255,40,30,.35)');r.addColorStop(1,'rgba(255,20,20,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});A.diS=blur(I['sign-dice'],24,.25,'brightness(0)')}
+ const FULL=L.full;const flash=t>8.35&&t<9.1;
+ const lev=J.sign.map((b,i)=>{const n=Math.hypot(b[0]-1024,(b[1]-1044)*1.6)/1100;const on=ph(t,.55+n*.55,.65+n*.55);if(FULL)return 1;if(on<1)return on;if(flash)return Math.floor(t/.125)%2?1:.1;const a=Math.floor((t-1.3)/.42)%2;return b[3]==a?1:.16});
+ const avg=lev.reduce((a,b)=>a+b)/lev.length;
+ X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.32*avg*base;drawBlur(X,A.signG);X.restore();
+ scatter(t);
+ X.save();X.globalAlpha=.65*base;X.translate(12,24);drawBlur(X,A.signS);X.restore();
+ X.globalAlpha=base;X.drawImage(I['sign-off'],0,0);
+ J.sign.forEach((b,i)=>{const k=A.sbS[i];X.globalAlpha=lev[i]*base;X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2)});
+ X.save();X.globalCompositeOperation='lighter';J.sign.forEach((b,i)=>{const R=62*b[2];X.globalAlpha=lev[i]*.38*base;X.drawImage(b[3]?A.halo:A.haR,b[0]-R,b[1]-R,2*R,2*R)});X.restore();X.globalAlpha=1;
+ // a glint across the sign, sparkles on the star
+ for(const a of[3.4,9.1]){const p=ph(t,a,a+.9);if(p>0&&p<1)sweep(I['sign-off'],p,110,.55)}
+ spark(1021,180,130+45*Math.sin(t*3),(.45+.35*Math.sin(t*3))*ph(t,.9,1.3),t*.3);for(const a of[.9,8.9]){const p=ph(t,a,a+.6);spark(1021,180,420*Math.sin(p*3.14),Math.sin(p*3.14),p)}
+ // the dice tumble in last, then hop now and then
+ const dp=ph(t,2.75,3.2);if(dp>0){const im=I['sign-dice'],k=.5;let y=(1-dp*dp)*-760,r=(1-dp)*-5,bo=ph(t,3.2,3.5),h2=0;y-=70*Math.sin(Math.PI*bo);for(const a of[6.0,8.55]){const p=ph(t,a,a+.5);h2+=Math.sin(Math.PI*p)*95;r+=out(p)*Math.PI*2*(p<1?1:0)}y-=h2;
+  const sh=cl(1+y/420);X.save();X.globalAlpha=.75*sh;X.translate(1030+8,1003+14);X.rotate(r);X.scale(k,k);X.translate(-im.width/2,-im.height/2);drawBlur(X,A.diS);X.restore();
+  X.save();X.translate(1030,1003+y);X.rotate(r);X.scale(k,k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
+};
+L.scatstill=()=>{L.full=1;L.scat(3.6);L.full=0};
 L.still=t=>{L.full=1;L.sign(4.62);L.full=0};
 </script>
