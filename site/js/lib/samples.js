@@ -40,6 +40,8 @@ export const VOL = {
   // Gerald the crocodile (Double Bill)
   "g-lurk": .9, "g-erupt": .9, "g-crunch": 1, "g-munch": .9, "g-swallow": .9, "g-burp": .9, "g-kapop": 1,
 };
+// Rex Sparkle's lines in Live at Eight (lib/rex.js): how many of each kind
+for (const [kind, n] of Object.entries({ hello: 5, meet: 5, round2: 4, round3: 4, ask: 10, hurry: 5, fall: 13, falls: 5, late: 4, jam: 4, safe: 6, splat: 6, won: 4, shared: 3, quiet: 2, ad: 8 })) for (let i = 1; i <= n; i++) VOL[`rex-${kind}-${i}`] = .8;
 
 /** Turn a downloaded sound into one that can be played. Unpacked sound is big (a minute is 23 MB), so a TV, which has little memory
  *  to spare, unpacks it at 32 kHz instead of 48: a third less, and no difference you can hear from the sofa. */

@@ -32,6 +32,7 @@ const TRACKS = {
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
   keepsmiling: N("keepsmiling", 11.4, .26),
+  rexdressing: N("rexdressing", 12.75, .8), rexpit: N("rexpit", 11.45, .8), rexroof: N("rexroof", 8.25, .8), rexsky: N("rexsky", 9.05, .8), rexopera: N("rexopera", 14.45, .8), rexrain: N("rexrain", 9.0, .8), // Rex Sparkle's cut scenes: his voice and the sounds round it (lib/rexscenes.js)
   // Outrank: The Empty Throne (2026-12-25): the song about King Gerald's grape is the intro film's and, after that, the start screen's; "Creeping About" loops under the game
   fatalgrape: N("fatalgrape", 12.66, .26), outranksong: N("emptythrone", 30.8, .26), dungeonparty: N("dungeonparty", 31, .26), /* the winner's film, lib/orwinfilm.js */ outrank: N("creepingabout", 64.62073, .13),
   // Final Reel (Kevin 2026-12-25): "In a World", the overblown movie trailer, plays once on the start screen, then "Studio Tour" loops under the game
