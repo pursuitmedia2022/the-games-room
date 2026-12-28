@@ -8,15 +8,17 @@ const STEP = 32, REST = +new URLSearchParams(location.search).get("rest") || 180
 // Pictures that the stylesheet itself stops and starts: their own switch still counts.
 const SWITCHED = ".rs-back img, .sg-air i";
 const moving = new Map(); // animation -> has a switch
-let timer = 0, last = 0, touched = performance.now();
+let timer = 0, last = 0, drawn = true, touched = performance.now();
 
 /** Nobody has touched the screen or a phone for a while. */
 export const resting = () => performance.now() - touched > REST;
 
 function tick() {
+  if (!drawn && !document.hidden) return; // the last move isn't on the screen yet: a slow computer isn't given more to do
   const now = performance.now(), gone = Math.min(250, now - last);
   last = now;
   if (document.hidden || resting()) return;
+  drawn = false; requestAnimationFrame(() => { drawn = true; });
   for (const [a, switched] of moving) {
     if (a.playState === "idle" || !a.effect?.target?.isConnected) { moving.delete(a); continue; }
     if (a.playState !== "paused" || (switched && getComputedStyle(a.effect.target).animationPlayState === "paused")) continue; // somebody else runs it now
