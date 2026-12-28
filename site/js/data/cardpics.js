@@ -33,6 +33,9 @@ export const CARD_PICS = {
  "/brand/games/fx/odd-one-out-one.webp": "eef9b8c9",
  "/brand/games/fx/odd-one-out-out.webp": "a750c209",
  "/brand/games/fx/sound-check-name.webp": "f2e7ddec",
+ "/brand/games/fx/the-vault-door.webp": "ac453f5e",
+ "/brand/games/fx/the-vault-wheel.webp": "caf9e905",
+ "/brand/games/fx/the-vault-words.webp": "38911a2f",
  "/brand/games/fx/uphill-battle-ice.webp": "fd177344",
  "/brand/games/sum-of-the-gods.webp": "fb399292",
  "/brand/games/timeline.webp": "9bdb1dec",
@@ -83,6 +86,5 @@ export const CARD_PICS = {
  "/brand/pyramid/logo/head.webp": "7a7769e1",
  "/brand/pyramid/logo/hood.webp": "342010b0",
  "/brand/pyramid/logo/word.webp": "27f9e5f4",
- "/brand/the-vault.webp": "442357b3",
  "/brand/timeline/logo/swirl.webp": "a5174f5a"
 };

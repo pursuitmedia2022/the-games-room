@@ -266,3 +266,17 @@ html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh);
 @keyframes dne-fork { 0%, 40% { transform: none; animation-timing-function: cubic-bezier(.3,0,.3,1); } 46.2% { transform: translateY(-24%) rotate(-9deg); animation-timing-function: ease-in-out; } 48.7% { transform: translateY(-26.5%) rotate(-7deg); animation-timing-function: cubic-bezier(.7,0,1,.6); } 50.9% { transform: translateY(5.5%); } 53.1% { transform: translateY(-2.2%) rotate(2.5deg); } 55.6% { transform: rotate(-1.5deg); } 58.1%, 100% { transform: none; } }
 @keyframes dne-enemy { 0%, 50.7% { transform: none; } 51.9% { transform: translateY(3.2%) scaleY(.94); } 54.4% { transform: translateY(-2.1%) scaleY(1.025); } 56.9%, 100% { transform: none; } }
 @keyframes dne-words { 0%, 50.7% { transform: none; } 52.2% { transform: translateY(2%); } 54.4% { transform: translateY(-1.4%); } 56.9%, 100% { transform: none; } }
+
+/* The Vault: the wheel spins one way, thinks, spins back and clicks home (the spokes are 30 degrees apart), then the word jumps */
+.pcard .lgx[data-logo="the-vault"] { scale: .9; } /* a solid door looks bigger than lettering does (Kevin 2026-12-28) */
+.vlt-wheel { animation: vlt-spin 9s infinite; animation-delay: var(--d); }
+@keyframes vlt-spin {
+  0%, 6% { transform: rotate(0); animation-timing-function: cubic-bezier(.45, 0, .2, 1) }
+  26%, 31% { transform: rotate(210deg); animation-timing-function: cubic-bezier(.45, 0, .2, 1) }
+  44%, 48% { transform: rotate(90deg); animation-timing-function: cubic-bezier(.5, 0, .3, 1) }
+  63% { transform: rotate(366deg) } 65%, 100% { transform: rotate(360deg) }
+}
+.vlt-word { transform-origin: 50% 55%; animation: vlt-jump 9s infinite; animation-delay: var(--d); }
+@keyframes vlt-jump { 0%, 63% { transform: none } 66% { transform: scale(1.07) } 69% { transform: scale(.985) } 72%, 100% { transform: none } }
+.vlt-word .lgx-shine i { animation: vlt-shine 9s infinite; animation-delay: var(--d); }
+@keyframes vlt-shine { 0%, 68% { transform: skewX(-18deg) } 84%, 100% { transform: translateX(283.333%) skewX(-18deg) } }

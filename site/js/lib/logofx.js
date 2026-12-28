@@ -93,6 +93,13 @@ const POSTER = "/brand/games/fake-moustache.webp", POSTER_BOX = "aspect-ratio:11
 const posterLogo = (soon) => `<span class="lgx-fit"><span class="lgx dne" data-logo="inside-job" style="${POSTER_BOX};--r:1.3767;--d:${(soon ? -2.4 : -Math.random() * 8).toFixed(2)}s">${Object.entries(POSTER_AT).map(([n, [x, y, w, hh]]) =>
   `<img class="dne-${n}" src="/brand/fake-moustache/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`).join("")}</span></span>`;
 
+// The Vault (Kevin 2026-12-29: "its not a dynamic logo"): every nine seconds the door's wheel of gold spokes spins open and back like a safe being cracked, the word jumps
+// and the gold catches the light. Pieces: tools/vault/logo.py.
+const VAULT = "/brand/the-vault.webp";
+const vaultLogo = () => { const at = "/brand/games/fx/the-vault-";
+  return `<span class="lgx-fit"><span class="lgx vlt" data-logo="the-vault" style="aspect-ratio:711/542;--r:1.3118;--d:${(-Math.random() * 9).toFixed(2)}s"><img src="${at}door.webp" alt="">` +
+    `<img class="vlt-wheel" src="${at}wheel.webp" alt="" style="inset:auto;left:17.581%;top:8.487%;width:61.885%;height:81.181%;max-width:none"><span class="lgx-l vlt-word"><img src="${at}words.webp" alt=""><span class="lgx-shine" style="-webkit-mask-image:url(${at}words.webp);mask-image:url(${at}words.webp)"><i></i></span></span></span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -115,6 +122,7 @@ export function fxLogo(src) {
   if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
   if (src === POSTER) return posterLogo();
+  if (src === VAULT) return vaultLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
