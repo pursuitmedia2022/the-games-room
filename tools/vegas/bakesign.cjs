@@ -15,16 +15,12 @@ out.conf=CO.map(([x,y,c],i)=>({left:(x-BX)/BW*100,top:(y-BY)/BH*100,c:COL[c],k:i
 const di=one(I['sign-dice'],236,0,20);out.pics.dice=url(di.k,.9);out.dice=place(di,1030,1003);
 out.pics.spark=url(mk(160,160,g=>{g.globalAlpha=.9;g.drawImage(A.spark,0,0,160,160)}),.8);out.spark={left:(1021-150-BX)/BW*100,top:(180-150-BY)/BH*100,width:300/BW*100};return out});
 for(const k in R.pics)fs.writeFileSync(`${O}/${k}.webp`,Buffer.from(R.pics[k].split(',')[1],'base64'));
-const n=v=>+v.toFixed(2),pos=o=>`left: ${n(o.left)}%; top: ${n(o.top)}%; width: ${n(o.width)}%;`,C=24,pc=t=>n(t/C*100)+'%';
+const n=v=>+v.toFixed(2),pos=o=>`left: ${n(o.left)}%; top: ${n(o.top)}%; width: ${n(o.width)}%;`,C=20,pc=t=>n(t/C*100)+'%';
 let css=fs.readFileSync(D+'vegas-head.css','utf8');
 css+=`.vs-spark { ${pos(R.spark)} }\n.vs-dice { ${pos(R.dice)} }\n`;
-R.items.forEach((o,i)=>{const s=o.s,ord=(i*5)%12,hid=r=>`translate(${n(o.x)}%, ${n(o.y)}%) rotate(${r}deg) scale(.6)`,b=.7+ord*.07,a=4+ord*1.4,D=23.1;
- // Each 24 seconds: hidden behind the sign, bursts out, floats, leaps outward once spinning right round, ducks back in.
- const at=(t,x,y,r,e)=>`${pc(t)} { transform: translate(${n(x)}%, ${n(y)}%) rotate(${n(r)}deg);${e?` animation-timing-function: ${e};`:''} }`,f=[];let k=i;
- for(let t=b+2.5;t<D-.7;t+=1.6){if(t>a-.7&&t<a+1.5)continue;k++;f.push([t,at(t,k%4<2?5:-5,k%2?8:-8,(k%2?8:-7)+(t>a?360*s:0))])}
- f.push([b,`0%, ${pc(b)} { transform: ${hid(-150*s)}; animation-timing-function: cubic-bezier(.3,1.35,.5,1); }`],[b+1,at(b+1,0,0,0)]);
- f.push([a,at(a,0,0,0,'cubic-bezier(.4,0,.6,1)')],[a+.4,at(a+.4,o.hx,o.hy,180*s,'cubic-bezier(.4,0,.6,1)')],[a+.8,at(a+.8,0,0,360*s)]);
- f.push([D,at(D,0,0,360*s,'ease-in')],[D+.5,`${pc(D+.5)}, 100% { transform: ${hid(360*s-150*s)}; }`]);
- css+=`.vs-${o.nm} { ${pos(o)} animation-name: vs-${o.nm}; }\n@keyframes vs-${o.nm} { ${f.sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join(' ')} }\n`});
+R.items.forEach((o,i)=>{const s=o.s,b=.7+(i*5%12)*.03,far=1.15+.2*(i%4),at=(t,css)=>`${pc(t)} { ${css} }`;
+ // Each 20 seconds: bursts out from behind the sign, drifts on outward at the same size, and fades away. Then the sign stands alone.
+ const hid=`transform: translate(${n(o.x)}%, ${n(o.y)}%) rotate(${-140*s}deg) scale(.6);`;
+ css+=`.vs-${o.nm} { ${pos(o)} animation-name: vs-${o.nm}; }\n@keyframes vs-${o.nm} { 0%, ${pc(b)} { ${hid} opacity: 0; animation-timing-function: cubic-bezier(.15,.6,.5,.92); } ${at(b+.08,'opacity: 1;')} ${at(b+.6,'transform: none; animation-timing-function: cubic-bezier(.3,.3,.7,1);')} ${at(b+1.2,'opacity: 1; animation-timing-function: linear;')} ${pc(b+3.4)}, 100% { transform: translate(${n(-o.x*far)}%, ${n(-o.y*far)}%) rotate(${70*s}deg); opacity: 0; } }\n`});
 R.conf.forEach((c,i)=>{css+=`.vs-conf i:nth-child(${i+1}) { left: ${n(c.left)}%; top: ${n(c.top)}%; ${c.k=='r'?`background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 60'%3E%3Cpath d='M13 4c14 6 14 8 0 13s-14 8 0 13s14 8 0 13s-14 8 0 13' fill='none' stroke='%23${c.c.slice(1)}' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; width: 1.5%; height: 5.4%;`:`background: ${c.c}; ${c.k=='d'?'width: 1.25%; height: 2%; border-radius: 50%;':'width: 1.15%; height: 3%;'}`} --r: ${(i*75)%360}deg; animation-duration: ${n(3+(i*7%5)*.45)}s; animation-delay: -${n(i*.7%3)}s; }\n`});
 fs.writeFileSync(CSS,css);await b.close();s.close()})()

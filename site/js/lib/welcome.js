@@ -4,7 +4,7 @@ import { curtain } from "./curtain.js";
 
 // The main logo: the Las Vegas welcome sign (Kevin 2026-12-28, "Love it!"). Pictures and css/vegas.css are made by tools/vegas.
 const pic = (name, cls = "") => `<img class="vs-${name} ${cls}" src="/brand/vegas/${name}.webp" alt="" draggable="false">`;
-const ROUND = ["spade", "query", "heart", "pawn", "rook", "diamond", "query2", "club", "chip", "cork", "cork2", "chip2"]; // small 3D shapes floating round the sign
+const ROUND = ["spade", "query", "heart", "pawn", "rook", "diamond", "query2", "club", "chip", "cork", "cork2", "chip2"]; // small 3D shapes that burst out from behind the sign
 export const SIGN = `<span class="vegas" aria-hidden="true"><span class="vs-conf">${"<i></i>".repeat(16)}</span>${ROUND.map((n) => pic(n, "vs-item")).join("")}${pic("sign")}<span class="vs-lit">${pic("lit-red")}${pic("lit-gold")}</span>${pic("spark")}${pic("dice")}</span>`;
 
 export function welcome() {

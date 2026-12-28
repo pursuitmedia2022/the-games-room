@@ -190,6 +190,35 @@ L.scat=t=>{X.translate(W/2,H/2);const land=ph(t,0,.55),s=.86*(land<1?.55+.45*bac
   const sh=cl(1+y/420);X.save();X.globalAlpha=.75*sh;X.translate(1030+8,1003+14);X.rotate(r);X.scale(k,k);X.translate(-im.width/2,-im.height/2);drawBlur(X,A.diS);X.restore();
   X.save();X.translate(1030,1003+y);X.rotate(r);X.scale(k,k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
 };
+
+// The burst: everything shoots out from behind the sign, then drifts on outward, shrinking and fading as if into the distance, and the sign is left clean.
+const BURST=[1.3,6.0],GONE=3.4;
+const fly=(u,far)=>{const a=1-Math.pow(1-cl(u/.55),3),b=1-Math.pow(1-cl((u-.3)/(GONE-.3)),1.8);return{r:.3+.72*a+far*b,s:.6+.4*a,a:cl(u/.08)*(1-Math.pow(cl((u-1.1)/(GONE-1.2)),1.4))}};
+const away=t=>{for(const B of BURST){
+ CO.forEach(([x,y,c],i)=>{const u=t-B-(i*7%5)*.03;if(u<=0||u>=GONE)return;const f=fly(u,.42+.12*(i%3)),X0=1024+(x-1024)*f.r,Y0=600+(y-600)*f.r;if(f.a<=0)return;X.save();X.translate(X0,Y0);X.rotate(i*1.3+u*1.6*(i%2?1:-1));X.scale(f.s,f.s);X.globalAlpha=f.a;X.fillStyle=COL[c];
+  if(i%4==3){X.strokeStyle=COL[c];X.lineWidth=8;X.lineCap='round';X.beginPath();for(let a=0;a<=20;a++)X.lineTo(9*sine(a*.62),a*2.6-26);X.stroke()}
+  else{X.scale(1,.3+.7*Math.abs(Math.cos(u*4+i)));i%4==1?(X.beginPath(),X.arc(0,0,12,0,7),X.fill()):X.fillRect(-10,-17,20,34)}X.restore()});
+ SC.forEach((o,i)=>{const u=t-B-(i*5%12)*.03;if(u<=0||u>=GONE)return;const f=fly(u,.36+.07*(i%4)),s=o[1]<1024?-1:1;if(f.a<=.004)return;
+  obj(o[0],1024+(o[1]-1024)*f.r,600+(o[2]-600)*f.r,o[3]*1.12*f.s,s*(-2.4*Math.pow(1-cl(u/.7),2)+.55*Math.max(0,u-.4)),{a:f.a})})}};
+L.away=t=>{X.translate(W/2,H/2);const land=ph(t,0,.55),s=.86*(land<1?.55+.45*back(land):1);X.scale(s,s);X.translate(-1024,-590);X.globalAlpha=cl(land*3);const base=X.globalAlpha;
+ if(!A.signS){A.signS=blur(I['sign-on'],30,.25,'brightness(0)');A.signG=blur(I['sign-on'],60,.25,'saturate(1.5)');A.sbS=J.sign.map(b=>A.bul(I['sign-on'],[b[0],b[1],17*b[2]],2.5));A.haR=mk(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,110,80,.9)');r.addColorStop(.3,'rgba(255,40,30,.35)');r.addColorStop(1,'rgba(255,20,20,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});A.diS=blur(I['sign-dice'],24,.25,'brightness(0)')}
+ const FULL=L.full;const flash=t>8.35&&t<9.1;
+ const lev=J.sign.map((b,i)=>{const n=Math.hypot(b[0]-1024,(b[1]-1044)*1.6)/1100;const on=ph(t,.55+n*.55,.65+n*.55);if(FULL)return 1;if(on<1)return on;if(flash)return Math.floor(t/.125)%2?1:.1;const a=Math.floor((t-1.3)/.42)%2;return b[3]==a?1:.16});
+ const avg=lev.reduce((a,b)=>a+b)/lev.length;
+ X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.32*avg*base;drawBlur(X,A.signG);X.restore();
+ away(t);
+ X.save();X.globalAlpha=.65*base;X.translate(12,24);drawBlur(X,A.signS);X.restore();
+ X.globalAlpha=base;X.drawImage(I['sign-off'],0,0);
+ J.sign.forEach((b,i)=>{const k=A.sbS[i];X.globalAlpha=lev[i]*base;X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2)});
+ X.save();X.globalCompositeOperation='lighter';J.sign.forEach((b,i)=>{const R=62*b[2];X.globalAlpha=lev[i]*.38*base;X.drawImage(b[3]?A.halo:A.haR,b[0]-R,b[1]-R,2*R,2*R)});X.restore();X.globalAlpha=1;
+ // a glint across the sign, sparkles on the star
+ for(const a of[3.4,9.1]){const p=ph(t,a,a+.9);if(p>0&&p<1)sweep(I['sign-off'],p,110,.55)}
+ spark(1021,180,130+45*Math.sin(t*3),(.45+.35*Math.sin(t*3))*ph(t,.9,1.3),t*.3);for(const a of[.9,8.9]){const p=ph(t,a,a+.6);spark(1021,180,420*Math.sin(p*3.14),Math.sin(p*3.14),p)}
+ // the dice tumble in last, then hop now and then
+ const dp=ph(t,2.75,3.2);if(dp>0){const im=I['sign-dice'],k=.5;let y=(1-dp*dp)*-760,r=(1-dp)*-5,bo=ph(t,3.2,3.5),h2=0;y-=70*Math.sin(Math.PI*bo);for(const a of[6.0,8.55]){const p=ph(t,a,a+.5);h2+=Math.sin(Math.PI*p)*95;r+=out(p)*Math.PI*2*(p<1?1:0)}y-=h2;
+  const sh=cl(1+y/420);X.save();X.globalAlpha=.75*sh;X.translate(1030+8,1003+14);X.rotate(r);X.scale(k,k);X.translate(-im.width/2,-im.height/2);drawBlur(X,A.diS);X.restore();
+  X.save();X.translate(1030,1003+y);X.rotate(r);X.scale(k,k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
+};
 L.scatstill=()=>{L.full=1;L.scat(3.6);L.full=0};
 L.still=t=>{L.full=1;L.sign(4.62);L.full=0};
 </script>
