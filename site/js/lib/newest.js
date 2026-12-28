@@ -7,7 +7,7 @@ const live = () => Promise.race([fetch("/api/version", { cache: "no-store" }).th
 const mine = live(); // the one this page came from
 
 /** Start the page again where it is. At most once a minute: false if it has only just been tried. */
-function again() {
+export function again() {
   try { if (Date.now() - (+sessionStorage.getItem(AGAIN) || 0) < 60_000) return false; sessionStorage.setItem(AGAIN, Date.now()); } catch { return false; }
   location.reload(); return true;
 }

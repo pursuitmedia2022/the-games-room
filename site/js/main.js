@@ -6,7 +6,7 @@ import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtainLogo } from "./lib/logofx.js";
 import { curtain, curtainsOpen } from "./lib/curtain.js";
-import { getGame } from "./lib/newest.js";
+import { getGame, again } from "./lib/newest.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
@@ -279,7 +279,8 @@ async function route() {
     document.body.classList.toggle("tablegame", !!(back && back.id !== "party" && !QUIZ_LAYOUT.has(game.id)));
     setCrumb(game.name);
     document.title = `${game.name} · ${BRAND.name}`;
-    mod.default(app, game);
+    // a game that falls over starts again from its lobby, and if that has just been tried it is back to the cards: never a picture with nothing on it
+    Promise.resolve(mod.default(app, game)).catch((e) => { console.error("game stopped", e); if (mine === session && !again()) location.hash = back ? "#/hub/" + back.id : "#/"; });
     lobbySound();
     window.scrollTo(0, 0);
   };
