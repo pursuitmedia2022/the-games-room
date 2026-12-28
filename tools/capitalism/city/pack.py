@@ -19,7 +19,7 @@ for shape,K,W,H,art,at in(('wide',1.5,1920,1080,'art/wide4k.png',(-24,-16,1978,1
     xs=[v for t in T for v in t[::2]];ys=[v for t in T for v in t[1::2]];g=8
     data[shape]=dict(w=W,h=H,box=[round(min(xs)-g),round(min(ys)-g),round(max(xs)-min(xs)+2*g),round(max(ys)-min(ys)+2*g)],sign=[520,434,520,291] if shape=='wide' else [250,640,580,325],tiles=T)
     print(shape,data[shape]['box'],os.path.getsize(f'{OUT}/{shape}.webp')//1024,'KB')
-Image.open('p/lg1.png').convert('RGBA').resize((1200,672),Image.LANCZOS).save(OUT+'/sign.webp',quality=90,method=6)
+# sign.webp: sign.py
 with open(SITE+'/js/data/capisle.js','w') as f:
     f.write('// Made by tools/capitalism/city/pack.py. Capitalism\'s 40-space board (Kevin 2026-12-28): for each screen shape the picture\'s size, the part of it\n// the board needs (box), where the Welcome to Greedwich logo goes, and the four corners of every space (top left, top right, bottom right,\n// bottom left).\n')
     f.write('export const ISLE = {\n'+''.join(f' {k}: '+json.dumps({a:b for a,b in v.items() if a!='tiles'})[:-1]+', "tiles": [\n'+''.join('  '+json.dumps(t)+',\n' for t in v['tiles'])+' ] },\n' for k,v in data.items())+'};\n')
