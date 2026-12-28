@@ -1,4 +1,4 @@
-// Opening welcome: the curtains close, the Las Vegas sign (the main logo) rises onto them, its lights run on, shapes and confetti burst out from behind it,
+// Opening welcome: the app opens on closed curtains (they are in index.html itself), the Las Vegas sign (the main logo) rises onto them, its lights run on, shapes and confetti burst out from behind it,
 // then the curtains open on the table. Once per browser session.
 import { curtain } from "./curtain.js";
 
@@ -13,5 +13,7 @@ export function welcome() {
   const el = document.createElement("div");
   el.className = "wsign";
   el.innerHTML = SIGN;
-  return curtain({ show: el, hold: 7600, during: lift }).finally(lift);
+  // the home table's own sign starts its show from the top as the curtains open, so its shapes are seen bursting out
+  const again = () => document.querySelectorAll(".home-sign .vs-item, .home-sign .vs-conf").forEach((x) => x.getAnimations?.().forEach((a) => { a.currentTime = 0; }));
+  return curtain({ show: el, hold: 7600, during: lift, shut: document.documentElement.classList.contains("intro-wait"), opening: again }).finally(lift);
 }

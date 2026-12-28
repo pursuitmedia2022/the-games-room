@@ -35,14 +35,30 @@
     })();
   </script>
   <script>
-    // First visit this session on the home table: hold a plain green screen until the welcome curtains are up (lib/welcome.js lifts it).
+    // First visit this session on the home table: the closed curtains are the very first picture (Kevin 2026-12-28), and everything else stays hidden behind them until lib/welcome.js lifts it.
     try { if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search) && !sessionStorage.getItem("welcomed")) document.documentElement.classList.add("intro-wait"); } catch (e) {}
   </script>
-  <style>html.intro-wait, html.intro-wait body { background: #0d3a27 !important; } html.intro-wait body > :not(#curtain) { visibility: hidden !important; }</style>
+  <style>
+    /* Drawn before any stylesheet has arrived. The same curtains as in css/app.css: change both. */
+    html, body { background: #0d3a27; }
+    html.intro-wait body > :not(#curtain) { visibility: hidden !important; }
+    .curtain { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 190; overflow: hidden; visibility: hidden; }
+    html.intro-wait .curtain { visibility: visible; background: #120408; }
+    .curtain .panel { position: absolute; top: -22%; bottom: -10%; width: 54%; }
+    html.intro-wait .curtain .panel { transform: none !important; }
+    .curtain .left { left: 0; } .curtain .right { right: 0; width: calc(50% + 2.5px); }
+    .curtain .velvet { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(rgba(255,214,170,.16) 0%, transparent 20%, rgba(0,0,0,.12) 62%, rgba(0,0,0,.48) 100%), repeating-linear-gradient(90deg, #24040a 0, #3f0812 8px, #6e101e 14px, #a3182e 20px, #c41e3a 24px, #8a1426 30px, #4a0a14 38px, #24040a 44px); }
+    .curtain .edge { position: absolute; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 1.5px, #b8924e 1.5px, #b8924e 3.5px, #f6e7c2 3.5px, #f6e7c2 4.5px, #8a6a30 4.5px, #8a6a30 6.5px); }
+    .curtain .left .edge { right: 0; } .curtain .right .edge { left: 0; }
+  </style>
   <title>The Games Room</title>
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+  <!-- The curtains come before the stylesheets, so the browser draws them straight away and only what follows waits. Same parts as in js/lib/curtain.js. -->
+  <div id="curtain" class="curtain" aria-hidden="true"><div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div><div class="show"></div></div>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Big+Shoulders+Display:wght@900&family=Kalam:wght@400;700&family=Patrick+Hand&family=Bebas+Neue&family=Pacifico&family=Satisfy&family=Herr+Von+Muellerhoff&family=Kaushan+Script&family=Alex+Brush&family=Bangers&family=Montserrat:wght@700;800&family=IM+Fell+English&family=IM+Fell+English+SC&family=Marcellus&family=Goudy+Bookletter+1911&family=Playfair+Display:ital,wght@1,600&family=Graduate&family=Almendra:wght@700&family=Metamorphous&family=Grenze:wght@700;800&family=Josefin+Sans:wght@600;700&family=Federo&family=Oranienbaum&family=Mr+Dafoe&family=Patrick+Hand+SC&family=Special+Elite&family=Anton&family=Permanent+Marker&family=Barlow+Condensed:wght@600;700&family=Oswald:wght@600&family=Archivo+Black&family=Limelight&family=Cinzel:wght@700;900&family=IBM+Plex+Mono:wght@500;700&family=Righteous&family=Outfit:wght@600;700;800&family=Abril+Fatface&family=Merienda:wght@700&family=Bowlby+One&family=Yellowtail&family=Courier+Prime:wght@700&family=Fredoka:wght@600&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Sansita+One&family=Limelight&family=DM+Serif+Display&family=Smokum&family=Pirata+One&family=Abril+Fatface&family=PT+Serif:ital,wght@0,400;0,700;1,700&family=Grenze+Gotisch:wght@700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Berkshire+Swash&family=Alfa+Slab+One&family=Fredoka:wght@600&display=swap" rel="stylesheet" />
@@ -108,8 +124,6 @@
   <link rel="stylesheet" href="/css/brief.css" />
   <link rel="stylesheet" href="/css/cashier.css" />
   <link rel="stylesheet" href="/css/vault.css" />
-</head>
-<body>
   <header class="topbar">
     <a class="brand" href="#/" id="brand" tabindex="-1"></a>
     <div class="top-actions"></div>
