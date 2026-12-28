@@ -1,27 +1,29 @@
-// RICH PICKINGS (first called Bums on Seats, so the files are still named bums), the main screen: a studio with an audience of a hundred, the wall with the board on it, Dickie Velour, and everybody behind a podium with their money on the front.
-// Kevin 2026-12-28: "like a game show", "the host needs to be the same chip style as our players". Everything sits on a page of 1600 x 900. The studio and its audience are one layer
-// (they have to stay together), the rest is another, so on a screen that isn't 16:9 the studio fills it and the writing stays clear of the seats.
-// The game is games/table/rich-pickings.js, the rules lib/bumsrules.js, the looks css/bums.css. The audience is made by tools/profile-chips/bums.js.
+// RICH PICKINGS (first called Bums on Seats, so the files are still named bums), the main screen: a TV studio with one giant board in a gold frame that is always there, Dickie Velour on his own spot
+// beside it, and everybody behind a podium with their money on the front. Kevin 2026-12-28: "I dont want the crowd", "have the big board there all the time", "have the host to one side of the big board".
+// Everything sits on a page of 1600 x 900 on top of the painted set (tools/bums/set.py). Everything the board shows (the squares, a question, a round's name, the logo) is inside .bm-screen, the
+// glass of that painted board. On a squarer screen the floor goes on further down and the podiums stand on it. The show's opening is lib/bumsopen.js.
+// The game is games/table/rich-pickings.js, the rules lib/bumsrules.js, the looks css/bums.css.
 import { h, sleep } from "./util.js";
 import { soundSet } from "./fx.js";
 import { playerChipCanvas } from "./chips.js";
 import { money } from "./bumsrules.js";
 
-const W = 1600, H = 900, TV = document.documentElement.classList.contains("tv"), { min, max, round } = Math, DIR = "/brand/bums/";
-/** The five rows: where the bottoms of the chips are, the first and last seat, and how big a chip is. */
-const ROWS = [[290, 378, 1222, 38], [339, 350, 1250, 40], [394, 326, 1274, 43], [451, 296, 1304, 46], [518, 262, 1338, 50]], COLS = 20, KINDS = 8;
-const GLOW = "#ffc21a";
-export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["ripple", 0, .7], ["applause", .1, .5]], big: [["ripple", 0, .7], ["applause", .1, 1]], none: [["awww", 0, .8]], drum: [["drum", 0, .7]], start: "bell", score: [["coins", 0, .7]], double: [["register", 0, .8]], push: [["swipe", 0, 1.6]], daft: [["boing", 0, .5]], gold: [["ooh", 0, .8], ["register", 0, .8]], buzz: [["bell", 0, .8]], win: [["jackpot", 0, .9], ["applause", .4, 1]], time: "timeup", tick: "tick" });
+const W = 1600, H = 900, { min, max, round } = Math, DIR = "/brand/bums/";
+export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["right", 0, .9]], big: [["jackpot", 0, .9]], none: [["wrong", 0, .8]], drum: [["drum", 0, .7]], start: "bell", score: [["coins", 0, .7]], double: [["register", 0, .8]], push: [["swipe", 0, 1.6]], daft: [["boing", 0, .5]], gold: [["bulbs", 0, 1], ["register", .3, .8]], buzz: [["bell", 0, .8]], win: [["jackpot", 0, .9], ["coins", .5, 1]], time: "timeup", tick: "tick" });
+/** The logo's squares, in % of the logo (tools/bums/logo.py). */
+const TILES = [...[0, 1, 2, 3].map((k) => [14.01 + 18.16 * k, 0, 17.51, 54.99]), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [12.561 * k, 57.18, 12.07, 42.82])];
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
 let art = null;
 /** The pictures, so the studio is there when the lobby closes. */
-export const studioReady = () => (art ||= Promise.all([load(DIR + "crowd.webp"), load(DIR + "stand.webp"), load(DIR + "dickie.webp"), document.fonts?.load('30px "Bowlby One"')]));
+export const studioReady = () => (art ||= Promise.all([load(DIR + "set.webp"), load(DIR + "dickie.webp"), load(DIR + "logo/back.webp"), ...Array.from({ length: 12 }, (_, i) => load(`${DIR}logo/t${i}.webp`)), document.fonts?.load('30px "Bowlby One"')]));
 
 export function bumsStage(ui, seats, { solo = false } = {}) {
-  const cv = h("canvas", { class: "bm-crowd", "aria-hidden": "true" }), g = cv.getContext("2d"), q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), wall = h("div", { class: "bm-wall" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
+  const q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), wall = h("div", { class: "bm-wall" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
   const line = h("p", { class: "bm-line" }), box = h("div", { class: "bm-box" }), host = h("img", { class: "bm-host", src: DIR + "dickie.webp", alt: "Dickie Velour", draggable: "false" }), big = h("div", { class: "bm-big" }), skip = h("div", { class: "bm-skip" }), light = h("div", { class: "bm-spot" });
-  const top = h("div", { class: "bm-top" }, q, wall, row, big), mid = h("div", { class: "bm-mid" }, host, line, box, clk, skip), foot = h("div", { class: "bm-foot" });
-  const back = h("div", { class: "bm-back" }, h("img", { class: "bm-bg", src: DIR + "stand.webp", alt: "" }), cv), page = h("div", { class: "bm-page" }, top, foot, light, mid), stage = h("div", { class: "bm" + (solo ? " solo" : ""), id: "bm" }, h("i", { class: "bm-fill" }), back, page, sr);
+  const logo = h("div", { class: "bm-logo", role: "img", "aria-label": "Rich Pickings" }, TILES.map(([x, y, w, hh], i) => h("span", { style: { left: x + "%", top: y + "%", width: w + "%", height: hh + "%", "--n": i } }, h("img", { src: DIR + "logo/back.webp", alt: "" }), h("img", { src: `${DIR}logo/t${i}.webp`, alt: "" }))));
+  const card = h("div", { class: "bm-card" }), screen = h("div", { class: "bm-screen", "data-view": "logo" }, logo, wall, h("div", { class: "bm-ask1" }, q, row, box), card, big, clk), mid = h("div", { class: "bm-mid" }, line, host, skip), foot = h("div", { class: "bm-foot" });
+  const set = () => h("img", { src: DIR + "set.webp", alt: "", draggable: "false" }), page = h("div", { class: "bm-page" }, h("div", { class: "bm-set" }, set(), h("div", { class: "bm-floor" }, set())), screen, foot, light, mid), stage = h("div", { class: "bm" + (solo ? " solo" : ""), id: "bm" }, h("i", { class: "bm-fill" }), page, sr);
+  const view = (v) => { screen.dataset.view = v; wall.classList.toggle("on", v === "wall"); row.classList.toggle("on", v === "ask"); }; // what the big board is showing: logo, wall (the squares), ask (a question) or card (somebody's introduction)
   ui.body.replaceChildren(stage); let alive = true;
 
   /* ---------- the podiums ---------- */
@@ -34,50 +36,27 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
   function copy(c, w) { const d = document.createElement("canvas"); d.width = w; d.height = round(w * 375 / 360); d.getContext("2d").drawImage(c, 0, 0, d.width, d.height); return d; }
 
   /* ---------- the screen ---------- */
-  let kb = 1;
   const size = () => {
-    if (!alive) return; const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight, k = min(w / W, hh / H), tall = w / hh < W / H; stage.style.left = l + "px"; stage.style.width = w + "px";
-    kb = hh / H; const drop = (hh - H * k) / k, up = 290 * (kb / k - 1), low = 518 * (kb / k - 1); // the studio is always as tall as the screen; on a squarer one its sides are cut off and the writing moves with the seats
-    back.style.transform = `translate(${(w - W * kb) / 2}px, 0) scale(${kb})`; page.style.transform = `translate(${(w - W * k) / 2}px, 0) scale(${k})`;
-    top.style.transform = tall ? `translateY(${up * .9}px)` : ""; mid.style.transform = tall ? `translateY(${low + (drop - low) * .3}px)` : ""; foot.style.transform = `translateY(${drop}px)`;
-    stage.classList.toggle("vast", !tall && w - W * kb > 4); stage.classList.toggle("small", k < .62);
-    const d = min(TV ? 1 : 2, kb * (devicePixelRatio || 1)); cv.width = round(1200 * d); cv.height = round(330 * d); g.setTransform(d, 0, 0, d, -200 * d, -210 * d); paint();
+    if (!alive) return; const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight, k = min(w / W, hh / H), drop = (hh - H * k) / k; stage.style.left = l + "px"; stage.style.width = w + "px";
+    page.style.transform = `translate(${(w - W * k) / 2}px, ${drop * k * .28}px) scale(${k})`; foot.style.transform = `translateY(${drop * .4}px)`; stage.classList.toggle("tall", drop > 4); stage.classList.toggle("vast", w - W * k > 4); stage.classList.toggle("small", k < .62);
   };
-
-  /* ---------- the audience ---------- */
-  let sheet = null, raf = 0; const since = Array(100).fill(-1e9);
-  const spot = (id) => { const r = id % 5, c = (id - r) / 5, [y, x0, x1, z] = ROWS[r]; return [x0 + (x1 - x0) / COLS * (c + .5), y - z / 2 - 1, z, (c * 3 + r * 5 + (c >> 2)) % KINDS]; };
-  const ring = (() => { const e = document.createElement("canvas"); e.width = e.height = 128; const x = e.getContext("2d"); x.shadowColor = x.fillStyle = GLOW; x.shadowBlur = 22; x.beginPath(); x.arc(64, 64, 42, 0, 7); x.fill(); x.fill(); return e; })();
-  function paint(now = performance.now()) {
-    if (!sheet || !alive) return false; g.clearRect(200, 210, 1200, 330); const cw = sheet.width / KINDS, ch = sheet.height; let busy = false;
-    for (let r = 0; r < 5; r++) for (let c = 0; c < COLS; c++) {
-      const id = c * 5 + r, [x, y, z, k] = spot(id), t = (now - since[id]) / 420, hop = t > 0 && t < 1 ? Math.sin(t * Math.PI) * 15 : 0, w = z / .458, hh = w * ch / cw; if (t < 1) busy = true;
-      if (hop) g.drawImage(ring, x - z * .8, y - hop - z * .8, z * 1.6, z * 1.6); g.drawImage(sheet, k * cw, 0, cw, ch, x - w / 2, y - hop - .65 * hh, w, hh);
-    }
-    return busy;
-  }
-  const run = (now) => { raf = 0; if (paint(now) && alive) raf = requestAnimationFrame(run); }, wake = () => { raf ||= requestAnimationFrame(run); };
-  /** Some of the audience jump up and cheer: how many of the hundred. */
-  function cheer(many = 40) { const now = performance.now(); for (let id = 0; id < 100; id++) if (Math.random() * 100 < many) since[id] = now + Math.random() * 700; wake(); }
-  studioReady().then(([im]) => { if (!im.width) return; sheet = im; wake(); });
   size(); window.addEventListener("resize", size);
 
-  /* ---------- the hanging screens ---------- */
+  /* ---------- the big board ---------- */
   const shrink = (e, from, room, tall = 64) => { let f = from; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > room || e.offsetHeight > tall)) e.style.fontSize = (f -= 1) + "px"; };
-  let screens = [];
-  /** The clue, or the answer to it, on one long screen. badge: what it was worth. won: somebody got it. */
+  /** The clue, or the answer to it, in big letters on the board. badge: what it was worth. won: somebody got it. */
   function show(text, { badge = "", won = false, answer = false } = {}) {
-    wall.classList.remove("on"); const e = h("div", { class: `bm-scr ${won ? "on" : ""} ${answer ? "ans" : ""}` }), t = h("span", {}, text); e.append(t); if (badge !== "") e.append(h("i", { class: "bm-n" }, String(badge)));
-    row.classList.add("on"); row.replaceChildren(e); shrink(t, answer ? 52 : 37, e.clientWidth - (badge !== "" ? 190 : 50), 84); e.classList.add("pop"); if (!answer) sr.textContent = text;
+    view("ask"); const e = h("div", { class: `bm-scr ${won ? "on" : ""} ${answer ? "ans" : ""}` }), t = h("span", {}, text); e.append(t); if (badge !== "") e.append(h("i", { class: "bm-n" }, String(badge)));
+    row.replaceChildren(e); shrink(t, answer ? 72 : 50, e.clientWidth, answer ? 170 : 190); e.classList.add("pop"); if (!answer) sr.textContent = text;
   }
   /** The wall: list = the categories' names, pay = what the rows are worth. */
   let tiles = [];
   function board(list, pay) {
     tiles = list.map((_, c) => pay.map((n, r) => h("button", { type: "button", class: "bm-tile", disabled: true, "aria-label": `${list[c]}, ${money(n)}`, "data-c": c, "data-r": r }, money(n))));
     wall.style.setProperty("--n", list.length); wall.replaceChildren(...list.map((name) => h("div", { class: "bm-cat" }, h("span", {}, name))), ...pay.flatMap((_, r) => tiles.map((col) => col[r])));
-    wall.querySelectorAll(".bm-cat span").forEach((e) => { let f = 27; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > e.parentElement.clientWidth - 14 || e.offsetHeight > 66)) e.style.fontSize = (f -= 1) + "px"; });
+    wall.querySelectorAll(".bm-cat span").forEach((e) => { let f = 25; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > e.clientWidth || e.offsetHeight > 60)) e.style.fontSize = (f -= 1) + "px"; });
   }
-  function wallUp() { q.textContent = ""; row.className = "bm-row"; wall.classList.add("on"); }
+  function wallUp() { q.textContent = ""; view("wall"); }
   async function flash(c, r) { const e = tiles[c][r]; e.classList.add("hot"); await sleep(850); e.classList.remove("hot"); e.classList.add("gone"); }
   /** Whoever is at the TV picks a tile, with the mouse, a finger or the arrows. */
   function pickTile(done) {
@@ -90,20 +69,21 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
     open[0]?.focus({ preventScroll: true });
   }
   let stopPick = () => {};
-  const clear = () => { row.className = "bm-row"; wall.classList.remove("on"); };
+  const clear = () => { row.replaceChildren(); view("logo"); };
 
   /* ---------- Dickie, the clock and the scores ---------- */
   let hush = 0;
-  function say(text) { clearTimeout(hush); line.replaceChildren(text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.style.fontSize = text.length > 74 ? "25px" : ""; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); hush = setTimeout(() => host.classList.remove("talk"), 700 + text.length * 32); sr.textContent = text; }
+  function say(text) { clearTimeout(hush); const t = h("span", {}, text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.replaceChildren(t); line.style.fontSize = ""; for (let f = 29; f > 17 && (t.offsetHeight > line.clientHeight || t.scrollWidth > line.clientWidth); f--) line.style.fontSize = f + "px"; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); hush = setTimeout(() => host.classList.remove("talk"), 700 + text.length * 32); sr.textContent = text; }
   let sec = -1; const clock = (ms) => { const s = ms == null ? -1 : Math.ceil(ms / 1000); if (s === sec) return; sec = s; clk.textContent = s < 0 ? "" : s; clk.classList.toggle("low", s >= 0 && s <= 5); if (s > 0 && s <= 5) bumsSfx("tick"); };
-  async function shout(a, b = "", ms = 1800) { big.replaceChildren(h("b", {}, a), b ? h("span", {}, b) : ""); big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); stage.classList.add("loud"); const mine = shout.k = {}; await sleep(ms); if (shout.k === mine) { big.classList.remove("on"); stage.classList.remove("loud"); } }
+  async function shout(a, b = "", ms = 1800) { big.replaceChildren(h("b", {}, a), b ? h("span", {}, b) : ""); big.firstChild.style.fontSize = ""; for (let f = 88; f > 30 && big.firstChild.scrollWidth > 940; f -= 2) big.firstChild.style.fontSize = f + "px"; big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); stage.classList.add("loud"); const mine = shout.k = {}; await sleep(ms); if (shout.k === mine) { big.classList.remove("on"); stage.classList.remove("loud"); } }
 
   /* ---------- playing at the TV ---------- */
   const take = () => { stopPick(); box.replaceChildren(); box.className = "bm-box"; stage.classList.remove("asking"); };
+  const asking = () => { take(); if (screen.dataset.view !== "ask") { row.replaceChildren(); view("ask"); } stage.classList.add("asking"); box.className = "bm-box on"; };
   /** One big button. It wakes up when the buzzers come on. */
-  function buzzer(done) { take(); stage.classList.add("asking"); box.className = "bm-box on"; const b = h("button", { type: "button", class: "bm-btn bm-buzz", disabled: true, onclick: () => { take(); done(1); } }, "Wait for it…"); box.append(b); return () => { b.disabled = false; b.textContent = "Buzz!"; b.focus({ preventScroll: true }); }; }
+  function buzzer(done) { asking(); const b = h("button", { type: "button", class: "bm-btn bm-buzz", disabled: true, onclick: () => { take(); done(1); } }, "Wait for it…"); box.append(b); return () => { b.disabled = false; b.textContent = "Buzz!"; b.focus({ preventScroll: true }); }; }
   /** Buttons to choose from. */
-  const choose = (title, list, done) => { take(); stage.classList.add("asking"); box.className = "bm-box on"; const b = list.map(([v, t]) => h("button", { type: "button", class: "bm-btn", onclick: () => { take(); done(v); } }, t)); box.append(title ? h("p", { class: "bm-ask" }, title) : "", h("div", { class: "bm-opts" }, b)); b[0]?.focus({ preventScroll: true }); };
+  const choose = (title, list, done) => { asking(); const b = list.map(([v, t]) => h("button", { type: "button", class: "bm-btn", onclick: () => { take(); done(v); } }, t)); box.append(title ? h("p", { class: "bm-ask" }, title) : "", h("div", { class: "bm-opts" }, b)); b[0]?.focus({ preventScroll: true }); };
 
   /* ---------- Dickie shows you round ---------- */
   /** Everything goes dark but this part of the screen (elements). Nothing: the lights come back on. */
@@ -111,18 +91,32 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
     if (!list) { light.classList.remove("on"); return; } const p = page.getBoundingClientRect(), k = p.width / W, b = list.map((e) => e.getBoundingClientRect()), l = min(...b.map((x) => x.left)), t = min(...b.map((x) => x.top)), pad = 12;
     Object.assign(light.style, { left: (l - p.left) / k - pad + "px", top: (t - p.top) / k - pad + "px", width: (max(...b.map((x) => x.right)) - l) / k + pad * 2 + "px", height: (max(...b.map((x) => x.bottom)) - t) / k + pad * 2 + "px" }); light.classList.add("on");
   }
-  const parts = { wall: () => [wall], tile: () => [tiles[2][2]], row: () => [q, row], podiums: () => tags.flatMap((t) => [...t.el.children]) };
+  const parts = { wall: () => [wall], tile: () => [tiles[2][2]], row: () => [screen], podiums: () => tags.flatMap((t) => [...t.el.children]) };
   const skipper = (done) => { skip.replaceChildren(...(done ? [h("button", { type: "button", class: "bm-btn", onclick: done }, "Skip")] : [])); skip.firstChild?.focus({ preventScroll: true }); };
 
+  /* ---------- the opening, and the end ---------- */
+  /** Gold paper falls over the studio. */
+  function sparkle(many = 46) { const e = h("div", { class: "bm-gold", "aria-hidden": "true" }, Array.from({ length: many }, (_, i) => h("i", { style: { left: Math.random() * 100 + "%", "--t": 2.4 + Math.random() * 2 + "s", "--w": Math.random() * 1.3 + "s", "--x": (Math.random() * 240 - 120) + "px", "--r": Math.random() * 900 + 300 + "deg", background: ["#ffc21a", "#ffe58a", "#ff3d8b", "#8d4dff", "#18cfe0"][i % 5] } }))); page.append(e); setTimeout(() => e.remove(), 6200); }
+  /** Somebody's introduction on the big board: their picture, their name and a line about them. */
+  async function meet(i, text = "") {
+    const s = seats[i], c = s ? await s.chip : null, pic = s ? h("div", { class: "bm-pic" }, c ? copy(c, 330) : "") : h("div", { class: "bm-pic" }, h("img", { src: DIR + "dickie.webp", alt: "" })), b = h("b", {}, s ? s.name : "Dickie Velour"); card.replaceChildren(pic, h("div", {}, b, text ? h("p", {}, text) : "")); view("card");
+    for (let f = 76; f > 26 && b.scrollWidth > b.parentElement.clientWidth; f -= 2) b.style.fontSize = f + "px"; card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
+  }
+
   return {
-    get alive() { return alive && stage.isConnected; }, hear: bumsSfx, cheer, show, board, wallUp, flash, pickTile, clear, say, clock, shout, buzzer, choose, take, skipper,
+    /** Big letters on the board until the next ones; "" takes them away. */
+    title(a, b = "") { shout.k = {}; if (!a) { big.classList.remove("on"); return; } shout(a, b, 1e8); },
+    meet, turnLogo() { view("logo"); logo.classList.add("turn"); },
+    /** The opening's lights and who has come in: "dark" the lights are down, "off" no podiums and no host yet. */
+    mode(name, on) { stage.classList.toggle(name, on); }, enter(i) { (i < 0 ? host : tags[i].el).classList.add("here"); },
+    get alive() { return alive && stage.isConnected; }, hear: bumsSfx, sparkle, show, board, wallUp, flash, pickTile, clear, say, clock, shout, buzzer, choose, take, skipper,
     spot: (what) => shine(what && parts[what]()),
     /** Whose turn it is: their podium lights up. */
     light(i = -1) { tags.forEach((t, k) => t.el.classList.toggle("lit", k === i)); }, glow(i) { const e = tags[i].el; e.classList.remove("ding"); void e.offsetWidth; e.classList.add("ding"); },
-    question(t) { q.textContent = t; q.style.fontSize = t.length > 46 ? "34px" : ""; q.classList.remove("in"); void q.offsetWidth; q.classList.add("in"); sr.textContent = t; },
+    question(t) { q.textContent = t;  q.classList.remove("in"); void q.offsetWidth; q.classList.add("in"); sr.textContent = t; },
     cash(i, v, c = "") { const t = tags[i]; t.cash = v; t.text = ""; put(t); t.led.className = `bm-led ${c} ${v < 0 ? "minus" : ""}`; },
     /** Something other than the money on a podium's screen, for now. */
     note(i, text = "", c = "") { const t = tags[i]; t.text = text; t.led.className = `bm-led ${c}`; put(t); }, hop(i) { const f = tags[i].face; f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }, win(list) { tags.forEach((t, i) => t.el.classList.toggle("won", list.includes(i))); },
-    stop() { alive = false; cancelAnimationFrame(raf); clearTimeout(hush); window.removeEventListener("resize", size); },
+    stop() { alive = false; clearTimeout(hush); window.removeEventListener("resize", size); },
   };
 }
