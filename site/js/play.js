@@ -23,6 +23,7 @@ import { blackjack } from "./phone/blackjack.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { chickens } from "./phone/chickens.js";
+import { bums } from "./phone/bums.js";
 import { greedyguts } from "./phone/greedyguts.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
@@ -300,6 +301,8 @@ function handle(m) {
     case "mb": clearTimeout(queued); pyramid(m, ctx); break;
     // Take Me to Your Letter: flick the saucer, letters, powers, and the message (phone/letter.js)
     case "ly": clearTimeout(queued); letter(m, ctx); break;
+    // Bums on Seats: type answers, back one, vote (phone/bums.js)
+    case "bums": if (m.step !== "fb") clearTimeout(queued); bums(m, ctx); break;
     // BLACKJACK: bets, Hit / Stand / Double / Split, results (phone/blackjack.js)
     case "bj": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => blackjack(m, ctx), hold); break; } } blackjack(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;

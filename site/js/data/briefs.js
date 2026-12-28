@@ -25,6 +25,8 @@ export const BRIEFS = {
     rules: [["Match", "the colour or the number."], ["Be mean!", "Skip them. Make them pick up four."], ["One left?", "Shout LAST CARD! or pick up two."], ["No cards left?", "You win. Curses!"]], go: "Pow! Let’s go!" },
   "sum-of-the-gods": { kind: "bubbles", who: "Zeus", bg: "gods/film/olympus.webp", right: true, title: "I’m bored. Do some sums", say: "",
     rules: [["Right answers", "make your column taller."], ["Harder sums", "score more. Or cost you more!"], ["My friends", "have four nasty challenges for you."], ["Tallest column", "wins. I might even clap."]], go: "Amuse Zeus!" },
+  "bums-on-seats": { kind: "bubbles", who: "Dickie Velour", bg: "bums/stand.webp", title: "Look at me. Now look at them", say: "",
+    rules: [["A hundred people", "are thinking of an answer. Guess it!"], ["Get it right", "and they light up for your side."], ["Be quick", "Say it first, or the other side gets them."], ["Most seats", "after four rounds wins. I get the applause."]], go: "Roll the cameras!" },
   "kings-cup": { kind: "bubbles", who: "The King", bg: "kings-cup/film/ballroom.webp", title: "Do you mind? I’m in the bath", say: "",
     rules: [["Draw a card", "and do what the TV says."], ["Draw a King", "Tip some drink in my bath. Thanks a lot."], ["The fourth King", "Whoever draws it drinks my bathwater!"]], go: "Run the bath!" },
   "broadside": { kind: "bubbles", who: "Admiral Buck", bg: "broadside/deck-sun.webp", right: true, title: "Listen up! I can’t swim", say: "",
