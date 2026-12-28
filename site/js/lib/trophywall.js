@@ -1,12 +1,16 @@
 // The vault's pages (Kevin 2026-12-28): one for each game, with "trophies in the middle..... stats on left, leaderboard on right", "all the different games along the bottom"
 // as plain logos with no boxes round them, each trophy's name and how to win it above it inside its arch, only its outline until it is won, and the top prizes on a page of their own. Laid out on a 1920 x 1080 page; --u scales it (css/vault.css).
 import { h } from "./util.js";
+import { fxLogo } from "./logofx.js";
+import { crackleLogo } from "./crackle.js";
 import { TROPHIES } from "../data/trophies.js";
 import { HUBS } from "../games/hubs.js";
 import { GAMES } from "../games/index.js";
 import { getBoard } from "./scores.js";
 
 const u = (n) => `calc(var(--u) * ${n})`, ROWS = 10, SPOTS = [0, 366, 660, 960]; // how far from the middle the logo one, two, three games along stands
+/** A trophy's name, a word to a line (Kevin), and never more than two lines: "Up and" / "Away". */
+const lines = (name) => { const w = name.replace(/-/g, "\u2011").split(" "), last = w.pop(); return w.length ? [w.join(" "), last] : [last]; };
 const pct = (a, b) => `${b ? Math.round((100 * a) / b) : 0}%`;
 
 /** won = the ids of the trophies this login has, games = its record in each game (data/trophyrules.js), me = its name. Returns the page and how to turn it: go(i, way), pick(slot). */
@@ -18,10 +22,20 @@ export function trophyWall({ won, games }, me = "") {
 
   const logos = pages.map((p, i) => h("button", { type: "button", class: "tv-game", tabindex: "-1", "data-page": p.id, "aria-label": p.name, onclick: () => W.onlogo?.(i) }, h("img", { alt: "", draggable: "false" })));
   row.append(...logos);
+  /** The chosen game's logo moves as it does on the menus (Kevin: "the logo should be dynamic"); one with no movement of its own sways, with the lobby's gleam. The still one stays until the pieces are here. */
+  const move = async (b, src) => {
+    if (b.querySelector(".tv-live")) return;
+    const still = b.firstChild, el = h("span", { class: "tv-live lgx-lobby", "aria-hidden": "true" }); b.append(el);
+    await still.decode?.().catch(() => {}); if (!el.isConnected) return;
+    const own = fxLogo(src), fit = (x) => `<span class="lgx-fit"><span class="tv-fit lgx-plain${crackleLogo(src) ? "" : " sway"}" style="--r:${still.naturalWidth / still.naturalHeight || 1.6}">${x}</span></span>`;
+    el.innerHTML = own || fit(crackleLogo(src) || `<img src="${src}" alt=""><span class="lgx-shine" style="-webkit-mask-image:url(${src});mask-image:url(${src})"><i></i></span>`);
+    await Promise.all([...el.querySelectorAll("img")].map((x) => x.decode().catch(() => {}))); if (el.isConnected) b.classList.add("live");
+  };
   const line = () => logos.forEach((b, i) => { // the logos slide along: the nearest way round
     let d = wrap(i - at); if (d > N / 2) d -= N; const a = Math.min(3, Math.abs(d)), img = b.firstChild;
     if (a < 3 && !img.src) img.src = pages[i].logo;
     b.style.transform = `translateX(${u(Math.sign(d) * SPOTS[a])}) scale(${d ? .66 : 1})`; b.style.opacity = d ? (a < 3 ? .5 : 0) : 1; b.style.visibility = a < 3 ? "" : "hidden"; b.classList.toggle("on", !d);
+    if (d) { b.classList.remove("live"); b.querySelector(".tv-live")?.remove(); } else move(b, pages[i].logo);
   });
 
   const gem = (cls, label, n) => h("div", { class: "tv-gem " + cls }, h("b", {}, n), h("span", {}, label));
@@ -38,7 +52,7 @@ export function trophyWall({ won, games }, me = "") {
   };
   const make = (p) => {
     const mine = TROPHIES.filter((t) => (p.id === "top" ? t.sec === "top" : t.game === p.id)), cols = p.id === "top" ? 5 : 3;
-    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=4`, alt: "", draggable: "false" }), h("i", { class: "tv-block" })));
+    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, lines(t.name).flatMap((x, i) => (i ? [h("br"), x] : [x]))), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=5`, alt: "", draggable: "false" }), h("i", { class: "tv-block" })));
     return { ...p, cols, slots, el: h("section", { class: "tv-page", "data-page": p.id, "aria-label": p.name }, p.id === "top" ? null : record(p.id), h("div", { class: "tv-grid", style: { "--cols": cols } }, slots), p.id === "top" ? null : scores(p.id)) };
   };
 
