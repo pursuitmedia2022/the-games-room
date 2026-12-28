@@ -1,12 +1,12 @@
 // The vault's pages (Kevin 2026-12-28): one for each game, with "trophies in the middle..... stats on left, leaderboard on right", "all the different games along the bottom"
-// as plain logos with no boxes round them, each trophy's name and how to win it on the plaque of its crystal base (or on a folded place card, like a reserved table's, until it is won), and the top prizes on a page of their own. Laid out on a 1920 x 1080 page; --u scales it (css/vault.css).
+// as plain logos with no boxes round them, each trophy's name and how to win it above it inside its arch, only its outline until it is won, and the top prizes on a page of their own. Laid out on a 1920 x 1080 page; --u scales it (css/vault.css).
 import { h } from "./util.js";
 import { TROPHIES } from "../data/trophies.js";
 import { HUBS } from "../games/hubs.js";
 import { GAMES } from "../games/index.js";
 import { getBoard } from "./scores.js";
 
-const u = (n) => `calc(var(--u) * ${n})`, ROWS = 6, SPOTS = [0, 366, 660, 960]; // how far from the middle the logo one, two, three games along stands
+const u = (n) => `calc(var(--u) * ${n})`, ROWS = 10, SPOTS = [0, 366, 660, 960]; // how far from the middle the logo one, two, three games along stands
 const pct = (a, b) => `${b ? Math.round((100 * a) / b) : 0}%`;
 
 /** won = the ids of the trophies this login has, games = its record in each game (data/trophyrules.js), me = its name. Returns the page and how to turn it: go(i, way), pick(slot). */
@@ -38,7 +38,7 @@ export function trophyWall({ won, games }, me = "") {
   };
   const make = (p) => {
     const mine = TROPHIES.filter((t) => (p.id === "top" ? t.sec === "top" : t.game === p.id)), cols = p.id === "top" ? 5 : 3;
-    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, won.has(t.id) ? h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" }) : null, h("div", { class: (won.has(t.id) ? "tv-base" : "tv-base paper") + (t.name.length > 20 ? " long" : "") }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how))));
+    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" })));
     return { ...p, cols, slots, el: h("section", { class: "tv-page", "data-page": p.id, "aria-label": p.name }, p.id === "top" ? null : record(p.id), h("div", { class: "tv-grid", style: { "--cols": cols } }, slots), p.id === "top" ? null : scores(p.id)) };
   };
 
