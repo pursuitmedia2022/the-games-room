@@ -31,7 +31,7 @@ function wallet(m, ctx) {
 
 export function capIdle(m, ctx) {
   felt();
-  ctx.screen(h("div", { class: "c3p cap-p" }, h("div", { class: "c3p-lbl center" }, "CAPITALISM"),
+  ctx.screen(h("div", { class: "c3p cap-p" }, h("div", { class: "c3p-lbl center" }, "WELCOME TO GREEDWICH"),
     h("p", { class: "wait-text center" }, m.text || "Eyes on the TV."), wallet(m, ctx)));
 }
 

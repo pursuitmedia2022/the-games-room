@@ -8,7 +8,11 @@ import { felt } from "./table.js";
 const P = "/brand/timeline/", FRAMES = 5;
 Array.from({ length: FRAMES }, (_, i) => { new Image().src = `${P}lever${i}.webp`; });
 
+/** The phone is in the same era as its player. */
+const era = (n) => { if (n >= 0) document.body.style.setProperty("--tl-era", `url(/brand/timeline/${n < 12 ? `eras/p${n}` : "tunnelp"}.webp)`); };
+
 export function pastPad(m, ctx) {
+  era(m.stop);
   let order = m.items.map((_, i) => i), held = null, moved = false, sent = false, high = 0; const fill = h("i");
   const cards = m.items.map((t, i) => h("div", { class: "tl-card" + (t.length > 40 ? " long" : ""), role: "button", tabindex: 0 }, answerChip(i, "k"), h("span", {}, t), h("i", { "aria-hidden": "true" })));
   const list = h("div", { class: "tl-cards" }, cards);
@@ -41,13 +45,14 @@ export function pastPad(m, ctx) {
 }
 
 export function timelinePage(m, ctx) {
-  felt(true); document.body.dataset.felt = "lk-past";
+  felt(true); document.body.dataset.felt = "lk-past"; era(m.stop);
   const page = (big, line, ...more) => ctx.screen(h("div", { class: "tl-page" }, h("div", { class: "tl-big" }, big), line ? h("p", {}, line) : null, more));
   const far = m.left > 0 ? h("p", { class: "tl-far" }, `${m.left} ${m.left === 1 ? "stop" : "stops"} from home`) : null;
   if (m.step === "res") {
     if (m.got === 4) feel.good(); else if (!m.got) feel.bad(); else feel.tap();
     const where = m.left <= 0 ? "You’re going home." : m.back ? `You slipped back to ${m.now}.` : m.same ? (m.left === 1 ? "The last jump takes a perfect round." : `You’re still in ${m.now}.`) : `You jumped from ${m.from} to ${m.now}.`;
-    page(m.got === 4 ? "Perfect!" : m.got ? `${m.got} right` : m.late ? "Too slow" : "None right", where, far, h("ol", { class: "tl-truth" }, m.truth.map(([y, e]) => h("li", {}, h("b", {}, y), h("span", {}, e)))));
+    const at = m.left > 0 ? h("img", { class: "tl-where", src: `/brand/timeline/eras/w${m.stop}.webp`, alt: "" }) : null;
+    page(m.got === 4 ? "Perfect!" : m.got ? `${m.got} right` : m.late ? "Too slow" : "None right", where, at, far, h("ol", { class: "tl-truth" }, m.truth.map(([y, e]) => h("li", {}, h("b", {}, y), h("span", {}, e)))));
   } else if (m.step === "home") { feel.good(); page("You’re home!", "And history’s back in one piece."); }
   else if (m.step === "closest") { feel.good(); page("You got closest", `Nobody made it all the way, but you got to ${m.now}.`, far); }
   else if (m.step === "over") page(`Stuck in ${m.now}`, m.who ? `${m.who} ${m.some ? (m.many ? "are home." : "is home.") : "got closest."}` : "Nobody got home.", far);
