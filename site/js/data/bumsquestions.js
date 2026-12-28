@@ -1,76 +1,276 @@
-// Bums on Seats (games/table/bums-on-seats.js): what the studio audience of a hundred is thinking. The audience and its numbers are made up, so never say that real people were asked.
-// One question a line: the question | an answer=how many said it:other ways of saying it | ... Six answers, most popular first, and never more than 100 people in all
-// (the rest said something daft). lib/bumsrules.js reads them and forgives spelling, plurals and "the", so only different words need listing.
-const Q = `
-Somewhere you’ve fallen asleep by accident|The bus=31:train,coach,tram,public transport|Work=26:desk,office,meeting,job|The cinema=17:movies,film,theatre|The sofa=9:couch,lounge,armchair,in front of the tv,watching tv|The toilet=6:loo,dunny,bathroom,bath|Church=5:chapel,wedding,funeral,mass
-Something you lose at least once a week|Keys=28:car keys,house keys|Phone=23:mobile,cell phone|The remote=19:remote control,tv remote,clicker|Socks=11:sock,one sock|My mind=8:my temper,sanity,patience,the plot|Glasses=6:sunglasses,specs
-A noise that means trouble|Crash=27:bang,smash,glass breaking,thud,boom|Silence=22:nothing,quiet,no noise,too quiet|A siren=16:police,police siren,ambulance|Splash=12:water,dripping,drip,splosh|Crying=10:screaming,scream,a baby crying,yelling|Uh oh=7:oops,whoops,swearing
-Something people pretend to like|Kale=25:salad,vegetables,healthy food,broccoli,greens|Their in-laws=21:in laws,mother in law,family,relatives|Presents=18:gifts,gift,ugly jumper,socks|Their job=14:work,boss,the boss,meetings|Jazz=9:opera,classical music,music|Wine=7:red wine,whisky,oysters,black coffee
-A reason to leave a party early|Tired=30:bed,sleep,sleepy,bedtime,need sleep|The babysitter=21:kids,children,baby,sitter|The ex is there=15:ex,my ex,an ex,somebody you hate|Bored=13:boring,it’s boring,bad party|No more food=9:no food,no drinks,drinks ran out,no alcohol|A headache=6:sick,feeling sick,ill,stomach ache
-Something you’d hide if the boss walked past|Phone=36:mobile,facebook,social media,texting|A game=19:solitaire,video game,cards,computer game|Lunch=14:food,snack,sandwich,chocolate,eating|Online shopping=12:shopping,ebay,amazon|A job advert=9:job search,resume,cv,new job,job application|A bottle=5:alcohol,wine,beer,drink,vodka
-Something you do when nobody’s looking|Pick my nose=29:pick nose,nose picking,picking nose|Dance=22:dancing|Eat=17:snack,eat chocolate,lick the plate,eat junk food,eating|Sing=12:singing|Break wind=9:fart,farting,pass wind,let one go|Talk to myself=6:talk,talking,talking to myself
-The worst thing to hear from a hairdresser|Oops=41:whoops,uh oh,oh no,sorry|It’ll grow back=19:grow back,it grows back|It’s my first day=14:first day,i’m new,first time,i’m a trainee|Is that blood=8:blood,ear,i cut your ear|Do you have a hat=6:hat,buy a hat,wear a hat|Bald spot=5:going bald,you’re bald,balding
-Something found at the bottom of a handbag|Tissues=27:tissue,used tissue,hankie|Coins=21:change,money,loose change,cash|Receipts=16:receipt,old receipt|Lipstick=14:makeup,make up,lip balm|Gum=10:chewing gum,mints,mint,sweets,lollies,candy|Crumbs=6:biscuit,food,old food
-A bad place to get the giggles|A funeral=38:cemetery,wake,graveyard|Church=21:wedding,chapel,mass|A meeting=13:work,job interview,interview|Court=10:in front of a judge,jury,courtroom|School=8:class,classroom,exam,library|The doctor’s=5:doctor,hospital,dentist
-Something you should never lend to a friend|Money=36:cash,dollars|My car=24:car|Clothes=12:shoes,dress,jacket|My partner=9:husband,wife,boyfriend,girlfriend,spouse|A toothbrush=8:toothbrush|A book=6:books,dvd,tools
-Something people do in a lift with strangers|Look at the floor=27:look down,stare at the floor,floor,stare at feet|Look at their phone=22:phone,check phone,use phone|Nothing=16:stay silent,silence,keep quiet,stand still|Press the button=12:button,push buttons,press buttons|Break wind=9:fart,pass wind,farting|Smile=7:say hello,talk about the weather,small talk,chat,weather
-A lie people tell the dentist|I floss=44:floss every day,i floss every day,yes i floss,flossing|I brush twice a day=17:i brush,brush teeth,brushing|It doesn’t hurt=12:no pain,doesn’t hurt,i’m fine|I don’t eat sugar=9:sugar,no sweets,no sugar,no lollies|I’ll be back=6:see you in six months,see you soon|I’m not scared=4:not scared,not nervous,not afraid
-Something that’s always broken|The printer=26:printer,photocopier|The ice cream machine=21:mcdonald’s,ice cream,soft serve|My phone=14:phone screen,phone,screen|The lift=12:elevator,escalator|Promises=10:promise,hearts,heart|The toaster=7:kettle,washing machine,dishwasher,fridge
-A bad present for your partner|A vacuum cleaner=30:vacuum,hoover|Socks=17:underwear,undies|A gym membership=16:gym,scales,bathroom scales,diet book|An iron=12:ironing board,iron,mop,broom|Nothing=11:no present|A frying pan=7:pan,saucepan,cookware,kitchen stuff
-Something you say to a dog but not a person|Sit=30:stay,lie down|Good boy=27:good girl,who’s a good boy|Fetch=13:get the ball|Walkies=11:walk,want a walk,want to go for a walk|Roll over=8:play dead,shake,paw|Stop licking that=5:drop it,stop licking,leave it,don’t eat that
-What you’d grab first on a desert island|Coconuts=24:coconut,food,fruit|Water=22:fresh water,drink|A knife=16:axe,machete,tool|A boat=13:raft,wood|A hat=9:sunscreen,sun cream,shade|My phone=8:phone,radio
-A reason to be late for work|Traffic=33:the traffic,roadworks,car broke down,accident|Slept in=28:overslept,sleeping in,alarm,alarm didn’t go off|The bus=13:train,late bus,missed the bus,missed the train|The kids=9:children,school run,baby|Hungover=6:hangover,drunk|Lost my keys=5:keys,couldn’t find keys
-Something that wakes you at three in the morning|The toilet=29:needing the loo,loo,wee,bladder,need to pee|A baby=20:kids,children,crying baby|The cat=15:dog,pet,barking,dog barking|Snoring=13:partner snoring,husband,wife|A bad dream=8:nightmare,dream|A text=7:phone,phone call,drunk text
-Something you never want to find in your bed|A spider=38:bug,bugs,insect,cockroach|A snake=19:rat,mouse|Crumbs=13:toast crumbs,sand,food|My mother-in-law=10:mother in law,stranger,somebody else,another man,another woman|A wet patch=8:wet,wee,pee,poo|A horse’s head=4:horse head,dead body,body
-Something people do in the car alone|Sing=46:singing,karaoke|Pick their nose=19:nose picking,pick nose|Swear=12:shout,road rage,yell,scream|Eat=8:snack,drive through,eating|Talk to themselves=6:talk,talking to themselves|Cry=4:crying
-A job you’d be fired from on day one|Surgeon=26:doctor,nurse,brain surgeon|Chef=18:cook,cooking,waiter,waitress|Pilot=17:flying a plane,air traffic control|Teacher=14:school teacher,childcare|Model=10:dancer,stripper,underwear model|Accountant=7:maths,banker,bank
-Something that smells better than it tastes|Coffee=35:coffee beans|Vanilla=17:vanilla essence|Perfume=14:aftershave,cologne|Soap=11:shampoo,bubble bath|Popcorn=9:cinema popcorn|Petrol=6:gas,fuel,gasoline
-What a cat is really thinking|Feed me=35:food,i’m hungry,dinner,hungry|I hate you=21:hate,i hate humans,hatred|I’m the boss=15:i’m in charge,i own you,bow to me,world domination|Sleep=11:nap,sleepy,i’m tired|Knock that over=7:push that off,knock it off,smash that|Kill=5:murder,birds,mouse,mice
-Something you’d hate your mum to find|My diary=24:diary,journal|Photos=20:nude photos,rude photos,nudes,pictures|My phone=15:texts,messages,browser history,search history|Drugs=13:cigarettes,vape,weed|A messy room=10:mess,dirty clothes,dirty dishes|Rude toys=9:toys,sex toys,adult toys,handcuffs
-Somewhere you shouldn’t wear a bikini|Church=31:chapel,mosque|A funeral=22:wake|Work=18:office,job interview,interview|The snow=12:antarctica,skiing,ski slope,north pole|Court=7:courtroom|A barbecue=4:barbeque,bbq,welding
-Something grandparents always have in the house|Biscuits=24:cookies,cake,biscuit tin|Hard sweets=20:lollies,sweets,candy,mints,toffees|Photos=17:family photos,pictures,old photos|Tea=14:teapot,cup of tea,tea bags|Doilies=11:doily,ornaments,china,lace|Pills=7:tablets,medicine,false teeth
-A word for being drunk that you can say on TV|Tipsy=29:a bit tipsy|Merry=19:happy,jolly|Legless=14:paralytic|Smashed=13:hammered,wasted,trashed,plastered|Tiddly=10:squiffy,sloshed|Tired and emotional=6:tired,emotional
-The first thing you’d buy if you won the lottery|A house=39:home,mansion,property|A car=22:ferrari,new car,sports car,porsche|A holiday=17:trip,travel,cruise,flights|A drink=8:champagne,drinks,beer|An island=5:private island,boat,yacht|A new partner=3:husband,wife,divorce
-Something that’s impossible to fold|A fitted sheet=55:sheet,bed sheet,sheets|A map=13:paper map,road map|A tent=10:sleeping bag|Paper=7:paper more than seven times|A towel=4:shirt,t-shirt,clothes|Water=3:rock,a brick,metal
-Something you’d only do for a million dollars|Eat a spider=26:eat bugs,eat a bug,eat insects|Get naked=20:run naked,strip,streak,be naked in public|Shave my head=16:go bald,cut my hair|Marry a stranger=13:marriage,get married,marry somebody|Jump out of a plane=11:skydive,bungee jump,skydiving|Quit chocolate=6:give up chocolate,give up coffee,give up alcohol,stop drinking
-A noise your body makes at the worst time|Fart=44:breaking wind,farting,passing wind|Tummy rumble=24:stomach,stomach rumbling,rumble,stomach growl|Burp=12:burping,belch|Hiccups=8:hiccup|Sneeze=5:cough,sneezing|Knees cracking=3:knees,cracking,bones cracking,joints
-Something people take far too seriously|Football=28:sport,footy,soccer,cricket|Politics=17:elections,politicians|Coffee=15:coffee order|Board games=14:monopoly,games,game night|Themselves=12:life,ego|The lawn=6:lawn,mowing,gardening,bins
-Something you’d do if you were invisible|Rob a bank=33:steal,steal money,rob,shoplift|Spy on people=22:spy,eavesdrop,listen to gossip|Scare people=17:prank,pranks,play tricks,be a ghost|Get on a plane=9:travel free,fly free,free flights|Go to a concert=6:cinema,free movies,sneak into a movie|Get naked=5:walk around naked,naked
-The worst thing to spill on a white shirt|Red wine=47:wine|Spaghetti sauce=20:tomato sauce,pasta sauce,sauce,bolognese,ketchup|Coffee=12:tea|Curry=9:turmeric,soy sauce|Ink=5:pen|Blood=4:my own blood
-Something you’d never say on a first date|I love you=24:marry me,will you marry me|My ex=22:you look like my ex,ex|How much do you earn=15:money,salary,what do you earn|You look like my mum=14:mum,mother,you remind me of my mother|I’m married=11:my wife,my husband|You’re paying=6:did you bring your wallet,can you pay
-Something that always runs out at the wrong time|Toilet paper=42:loo roll,toilet roll|Phone battery=22:battery,charge|Petrol=13:fuel,gas,gasoline|Milk=9:coffee,tea bags|Money=5:cash|Luck=3:time,patience
-A good name for a goldfish|Goldie=30:gold,golden,sunny|Bubbles=24:bubble|Nemo=19:dory|Fishy=9:fish,mr fish|Jaws=8:sharky,shark|Dinner=5:sushi,chips,lunch
-An animal you’d hate to share a lift with|A skunk=27|A snake=21:python,cobra|A lion=17:tiger,bear|An elephant=14:hippo,rhino|A crocodile=9:alligator,shark|A goose=6:swan,duck,seagull,magpie
-Something you do on a diet|Cheat=31:eat chocolate,eat cake,give up,sneak food|Eat salad=23:salad,lettuce,vegetables,eat less|Complain=15:moan,cry,whinge|Weigh yourself=11:scales,weigh in,weigh|Exercise=9:run,gym,go to the gym,walk|Drink water=6:water,drink more water
-Something you’d find in a pirate’s pocket|Gold=35:coins,treasure,doubloons,gold coins,money|A map=22:treasure map|Rum=13:bottle of rum,flask|A parrot=11:parrot food,cracker,crackers|A hook=8:knife,dagger,spare eyepatch,eye patch|Sand=4:lint,fluff
-A smell that empties a room|A fart=48:wind,farts|Rotten eggs=14:eggs,egg|Old fish=13:fish,prawns|Sick=10:vomit,spew|Smelly feet=7:feet,socks,shoes,body odour|Burnt popcorn=3:smoke,burning,burnt toast
-A place where time goes really slowly|Work=29:office,meeting,job|The waiting room=23:doctor’s,hospital,dentist,doctor|School=18:class,classroom,detention,maths|The airport=10:plane,airplane,flight|The gym=9:treadmill,plank|A queue=7:line,bank,post office,supermarket
-Something you’d hear in a haunted house|Footsteps=26:creaking stairs,creaky floor,creaking floorboards,floorboards|Boo=22:ghost,ghosts|A scream=17:screaming,screams|A creaky door=16:door,creak,creaking,squeaky door|Chains=8:rattling chains,rattling|Evil laughter=6:laughing,laugh,cackle
-What superheroes do on their day off|Sleep=31:nap,rest,sleep in|Laundry=20:wash their cape,washing,wash the costume,ironing|Watch TV=16:netflix,movies,television|Go to the beach=12:beach,holiday,swim|Go to the pub=10:drink,pub,beer|See their mum=5:family,call their mum,visit mum
-Something you shouldn’t do in a job interview|Swear=25:curse,cursing,swearing|Be late=19:turn up late,arrive late|Fall asleep=16:sleep,yawn|Break wind=14:fart,burp|Answer your phone=13:phone,text,texting,use your phone|Cry=7:beg,crying,flirt
-A reason the neighbours complain|Loud music=39:music,noise,parties,party|The dog=25:barking,dog barking,pets|Parking=11:car,cars,parked car|The fence=9:tree,trees,hedge,garden|Shouting=8:arguing,fighting,yelling,kids|Nudity=4:naked,nude gardening,no curtains
-Something you find down the back of the sofa|Coins=41:money,change,loose change|The remote=20:remote control|Crumbs=14:food,chips,crisps,popcorn|Pens=8:pen,pencil|Hair ties=7:hair,hair clip,bobby pin|Lego=5:toys,toy
-Something Santa complains about|Chimneys=30:tight chimneys,chimney,soot|His back=19:back pain,sore back,heavy sack|The cold=14:snow,weather,cold|Lazy elves=13:elves,elf|The reindeer=11:reindeer poo,rudolph|Too much milk=8:cookies,milk,biscuits,getting fat,weight,mince pies
-A fruit you’d throw at a bad comedian|Tomato=51:rotten tomato|Banana=17:banana peel|Watermelon=11:melon,pumpkin|Orange=7:lemon,mandarin|Pineapple=6:durian,coconut|Apple=4:pear
-Something people do right before a selfie|Fix their hair=34:hair,brush hair,touch hair|Pout=23:duck face,duck lips,pucker|Suck in their tummy=14:breathe in,suck in,hold in stomach|Smile=11:practise smile,grin|Lift the phone=8:raise arm,hold phone up,angle,find the light,lighting|Check their teeth=5:teeth
-Something you’d rather not see your dad wearing|Speedos=40:budgie smugglers,swimmers,swimming trunks,mankini|A dress=16:skirt,heels|Nothing=14:naked|Leather pants=12:leather,tight pants,skinny jeans|Socks and sandals=9:sandals,crocs|A toupee=4:wig,hairpiece,earring
-A sound people make getting out of a chair|Ooof=34:oof,oomph,umph|Ahhh=20:ah,aah,argh,arrgh|Groan=17:moan,grunt|Right then=11:right,well,here we go,righto|Creak=8:crack,knees cracking,click|Fart=5:breaking wind
-Something you’d never ask a pregnant woman|Are you pregnant=32:pregnant|Is it twins=19:twins,how many|Who’s the father=17:father,who is the dad,dad|How much do you weigh=13:weight,how big are you,are you fat|Can I touch it=8:touch belly,can i touch your belly|Was it planned=6:accident,planned
-A thing people keep but never use|An exercise bike=30:gym equipment,treadmill,weights,gym membership|Old cables=19:cables,chargers,old chargers,wires|Fancy plates=15:good china,china,fondue set,good plates|Clothes=14:old clothes,skinny jeans,old jeans|A pasta maker=9:bread maker,juicer,kitchen gadget,air fryer|Manuals=5:instructions,instruction books,cookbooks
-Something you’d find in a witch’s fridge|A frog=26:frogs,toad,frog legs|Eyeballs=22:eyes,eye,eye of newt,newt|Potion=15:potions,poison|Bats=13:bat,bat wings|Milk=9:cheese,leftovers|A small child=8:children,kids,child,hansel
-Something you’d do to win an argument|Shout=30:yell,scream,talk louder|Lie=18:make things up,make up facts|Cry=15:tears|Google it=14:google,look it up,facts,phone|Walk away=10:leave,storm out,silent treatment,ignore them|Say sorry=6:apologise,give in,agree
-A bad name for a boat|Titanic=40:titanic two,titanic 2|Sinky=17:the sinker,sinking,sink,the sinking feeling|Leaky=14:leak,the leaky bucket|Boaty McBoatface=10:boaty,mcboatface|Rock Bottom=8:iceberg,the iceberg,capsize|Karen=4:my ex,my ex-wife
-Something you’d blame on the dog|A fart=43:smell,the smell,wind,farting|Missing food=22:eating the cake,food,eaten food,ate dinner|Lost homework=14:homework|A wet carpet=8:wee,puddle,poo,mess on the floor|A broken vase=7:broken things,vase,breaking something|Hair everywhere=2:hair,fur
-Something you can’t do quietly|Eat chips=27:crisps,eat crisps,chew,open chips,eat|Snore=21:snoring|Sneeze=16:cough,sneezing|Drums=12:play the drums,play drums,bagpipes|Vacuum=10:mow the lawn,hoover,vacuuming|Open a wrapper=7:unwrap,open lollies,unwrap a lolly
-A bad thing to forget on holiday|Passport=37:my passport|Underwear=20:undies,knickers,pants|The kids=13:child,my child,children|Phone charger=11:charger,phone|Sunscreen=7:sun cream|The tickets=6:ticket,money,wallet
-Something people shout at the TV|Pass the ball=28:kick it,shoot,pass,run,goal|Don’t go in there=21:he’s behind you,look behind you,behind you,don’t open the door|Rubbish=16:boo,you’re rubbish,idiot|The answer=15:answers,quiz answers|Ref=10:referee,are you blind,offside|Liar=5:liars,politician
-Something a robot would be bad at|Swimming=29:swim,water,having a bath|Dancing=20:dance|Love=17:feelings,crying,emotions,romance,kissing|Jokes=12:comedy,being funny,telling jokes|Stairs=10:walking up stairs,walking|Poetry=5:art,singing,painting
-The first sign of getting old|Grey hair=32:hair,white hair|Sore knees=20:back pain,sore back,aches,knees|Going to bed early=14:early nights,tired,naps|Wrinkles=13:wrinkle|Noises getting up=9:grunting,groaning,making noises|Loving a good bin=5:gardening,liking gardening,birdwatching,bird watching
-Something you’d find in a clown’s car|More clowns=42:clowns,another clown|A red nose=18:nose,red noses|Balloons=13:balloon,balloon animals|A custard pie=9:pie,cream pie,pies|Big shoes=8:shoes,giant shoes|A horn=5:squeaky horn,honk
-Something people do at the beach but shouldn’t|Wee in the sea=30:pee,pee in the water,wee in the water|Fall asleep=18:get sunburnt,sunburn,forget sunscreen,burn|Litter=16:leave rubbish,rubbish|Go nude=12:naked,nudity,take their clothes off,topless|Feed the seagulls=11:feed seagulls,seagulls,feed birds|Play loud music=6:music,loud music
-Something you’d whisper in a library|Shh=30:shush,be quiet,quiet|Where’s the toilet=18:toilet,loo,where is the loo|I’m bored=13:bored,let’s go,can we go|I love you=11:kiss me,you’re cute|Gossip=11:secrets,a secret,guess what|Where are the rude books=6:rude books,fifty shades
-`;
-export const QUESTIONS = Q.trim().split("\n").map((l) => { const [q, ...a] = l.split("|"); return { q, a: a.map((x) => { const [, text, n, syn] = x.match(/^(.*?)=(\d+)(?::(.*))?$/); return { text, n: +n, say: syn ? syn.split(",") : [] }; }) }; });
+// The board of Bums on Seats (games/table/bums-on-seats.js). One category a block: its name, then four clues from easy to hard.
+// A clue is "what is on the screen | the answer | other ways to say it; ... | three wrong ones; ..." (the wrong ones are for whoever plays at the TV, and for the computer players).
+// Spelling, plurals, capitals and "the" don't matter (lib/bumsrules.js), so only list answers that are really different. Clues are at most 104 letters, categories 26.
+const B = `
+Things That Bite
+This stripy big cat is the largest cat in the world|Tiger|siberian tiger|Lion;Leopard;Jaguar
+Only the female of this tiny insect bites. She needs the blood for her eggs|Mosquito|mozzie|Flea;Bed bug;Tick
+The biggest lizard in the world lives on a few islands in Indonesia|Komodo dragon|komodo|Goanna;Iguana;Gila monster
+This Tasmanian animal has one of the strongest bites for its size of any mammal|Tasmanian devil|devil|Wombat;Quoll;Echidna
 
-/** Read the Room: everybody votes for somebody who is playing. */
-export const WHO = `Who here would cry first on a desert island?|Who here would survive a zombie attack?|Who here spends the longest in the bathroom?|Who here would marry for money?|Who here would get lost in their own street?|Who here is most likely to be a secret spy?|Who here would laugh at a funeral?|Who here would eat something off the floor?|Who here has the worst taste in music?|Who here would talk their way out of a speeding fine?|Who here would forget their own birthday?|Who here would be the worst flatmate?|Who here would last longest without their phone?|Who here would join a cult by accident?|Who here is most likely to end up in jail?|Who here would sell the rest of us for a sandwich?|Who here would be the first to skinny dip?|Who here gives the worst presents?|Who here would win a fight with a goose?|Who here still can’t cook an egg?|Who here would run for prime minister?|Who here is always late?|Who here would believe a really stupid lie?|Who here has the loudest laugh?|Who here would make the best villain?|Who here would fall asleep at a concert?|Who here is wearing odd socks right now?|Who here would adopt twenty cats?|Who here cheats at board games?|Who here would be rubbish at keeping a secret?|Who here would be famous for the wrong reason?|Who here would be sick on a rollercoaster?|Who here takes the most selfies?|Who here would argue with a parking inspector?|Who here would be best in a bank robbery?|Who here would push the big red button?|Who here would sing karaoke without being asked?|Who here snores like a tractor?|Who here would get stuck in a revolving door?|Who here would haunt the rest of us?`.split("|");
+Big Cheeses
+Traditionally, this stretchy cheese goes on a pizza Margherita|Mozzarella|mozarella|Cheddar;Brie;Gouda
+This Swiss cheese is famous for its holes|Emmental|emmenthal;emmentaler;swiss|Gruyère;Raclette;Gouda
+This Greek cheese is crumbled into a Greek salad|Feta|fetta|Halloumi;Ricotta;Parmesan
+Named after an English village, this blue cheese is often eaten at Christmas|Stilton||Cheddar;Wensleydale;Red Leicester
+
+Royal Pains
+This English king had six wives|Henry VIII|henry the eighth;henry 8;henry the 8th;king henry viii|Charles I;Richard III;George III
+She was Queen of France when the Revolution came, and lost her head in 1793|Marie Antoinette|antoinette|Josephine;Catherine the Great;Mary Tudor
+This king's skeleton turned up under a car park in Leicester in 2012|Richard III|richard the third;richard 3;king richard iii;richard the 3rd|Henry V;King John;Edward II
+This queen died in 1901, after more than 63 years on the throne|Victoria|queen victoria|Anne;Mary I;Elizabeth I
+
+Down Under
+This big red rock stands in the middle of Australia|Uluru|ayers rock|Kata Tjuta;The Olgas;Mount Kosciuszko
+This city is the capital of Australia|Canberra||Sydney;Melbourne;Perth
+This salty black spread for toast was invented in Melbourne in the 1920s|Vegemite||Marmite;Promite;Nutella
+This stretch of water separates Tasmania from the mainland|Bass Strait|the bass strait|Torres Strait;Tasman Sea;Cook Strait
+
+What's in the Fridge?
+This Japanese dish is often raw fish on a little pillow of rice|Sushi|nigiri|Ramen;Tempura;Miso
+Guacamole is made by mashing up this fruit|Avocado|avo|Lime;Kiwi fruit;Mango
+Hummus is mostly made from this|Chickpeas|chickpea;garbanzo beans;garbanzo|Lentils;Broad beans;Sesame oil
+These three little letters are a flavour enhancer often found in instant noodles|MSG|monosodium glutamate|BLT;GMO;PVC
+
+Hair Today
+This princess let down her very long hair from a tower|Rapunzel||Cinderella;Snow White;Belle
+In Greek myth, this woman had snakes for hair|Medusa||Athena;Hera;Pandora
+This strong man in the Bible lost his strength when his hair was cut|Samson|sampson|Goliath;Solomon;Noah
+This stuff, also found in fingernails, is what hair is made of|Keratin||Collagen;Calcium;Melanin
+
+Space Cadets
+He was the first person to walk on the Moon|Neil Armstrong|armstrong|Buzz Aldrin;Yuri Gagarin;John Glenn
+This is the biggest planet in our solar system|Jupiter||Saturn;Neptune;Earth
+In 2006 this world was told it wasn't a proper planet any more|Pluto||Mercury;Ceres;Uranus
+In 1961 this Soviet pilot became the first person in space|Yuri Gagarin|gagarin|Neil Armstrong;Alexei Leonov;Alan Shepard
+
+Bits of You
+This is the largest organ of the human body|Skin|the skin|Liver;Lungs;Brain
+Your femur is the longest bone you have. This is the everyday name for it|Thigh bone|thigh|Shin bone;Collarbone;Backbone
+Grown-ups normally have this many teeth, wisdom teeth included|32|thirty two;thirty-two|28;30;36
+This organ makes insulin|Pancreas||Liver;Kidney;Spleen
+
+Sink or Swim
+This ship hit an iceberg in April 1912|Titanic|the titanic|Lusitania;Mary Celeste;Bismarck
+This is the largest ocean in the world|Pacific|pacific ocean|Atlantic;Indian;Arctic
+You can float easily in this very salty lake between Israel and Jordan|Dead Sea|the dead sea|Red Sea;Caspian Sea;Black Sea
+Fish use these to breathe under water|Gills|gill|Fins;Lungs;Scales
+
+Men in Tights
+This outlaw robbed the rich to feed the poor in Sherwood Forest|Robin Hood||Dick Turpin;Ned Kelly;William Tell
+This superhero grew up as Clark Kent|Superman||Batman;Spider-Man;The Flash
+Lycra is a brand name for this stretchy stuff|Spandex|elastane|Nylon;Polyester;Velcro
+This Russian composer wrote the ballet Swan Lake|Tchaikovsky|chaikovsky;tchaikovski;pyotr tchaikovsky|Mozart;Beethoven;Rachmaninoff
+
+Going, Going, Gone
+This giant sea animal is the largest animal alive today|Blue whale|whale|Megalodon;Giant squid;Elephant
+This fat bird from Mauritius died out in the 1600s|Dodo|the dodo|Emu;Great auk;Moa
+A volcano buried this Roman town in AD 79|Pompeii|pompei|Rome;Carthage;Troy
+The last known one of these stripy Tasmanian animals died in Hobart in 1936|Thylacine|tasmanian tiger;tassie tiger|Quagga;Quoll;Numbat
+
+Number Crunchers
+A spider has this many legs|8|eight|6;10;12
+There are this many minutes in two hours|120|one hundred and twenty;hundred and twenty|100;140;200
+A hexagon has this many sides|6|six|5;7;8
+This is the only even prime number|2|two|4;6;0
+
+Nice Work If You Can
+This person looks after your teeth|Dentist||Optician;Chiropodist;Butcher
+This person puts shoes on horses|Farrier|blacksmith|Cobbler;Jockey;Saddler
+This person makes barrels|Cooper||Thatcher;Tanner;Fletcher
+This person stuffs dead animals for display|Taxidermist||Undertaker;Vet;Upholsterer
+
+Around the World
+This city has the Eiffel Tower|Paris||Rome;Berlin;Brussels
+This country is shaped like a boot|Italy||Spain;Greece;Portugal
+Machu Picchu is in this country|Peru||Mexico;Chile;Bolivia
+This is the smallest country in the world|Vatican City|the vatican;vatican|Monaco;San Marino;Malta
+
+Capital Letters
+This is the capital of Japan|Tokyo||Kyoto;Osaka;Beijing
+This is the capital of Canada|Ottawa||Toronto;Vancouver;Montreal
+This is the capital of New Zealand|Wellington||Auckland;Christchurch;Hamilton
+This is the capital of Turkey|Ankara||Istanbul;Izmir;Antalya
+
+Once Upon a Time
+She lost a glass slipper on her way home from a ball|Cinderella||Snow White;Rapunzel;Sleeping Beauty
+He sold the family cow for some magic beans|Jack|jack and the beanstalk|Hansel;Tom Thumb;Aladdin
+His nose grew when he told lies|Pinocchio|pinochio|Rumpelstiltskin;Geppetto;Humpty Dumpty
+This Danish writer gave us The Ugly Duckling and The Little Mermaid|Hans Christian Andersen|andersen;hans andersen;hans christian anderson;anderson|Lewis Carroll;Roald Dahl;Aesop
+
+Loud Music
+This band sang We Will Rock You|Queen||Led Zeppelin;Kiss;The Who
+This band from Sydney sang Highway to Hell|AC/DC|acdc;ac dc|INXS;Cold Chisel;Midnight Oil
+You hit this set of instruments with sticks at the back of the band|Drums|drum;drum kit|Bagpipes;Keyboard;Cello
+This member of Black Sabbath was called the Prince of Darkness|Ozzy Osbourne|ozzy;osbourne;ozzy osborne|Alice Cooper;Tony Iommi;Gene Simmons
+
+Pop Goes the Sofa
+This Swedish group won Eurovision in 1974 with Waterloo|ABBA||Roxette;Ace of Base;Europe
+She was the Queen of Pop, and sang Like a Virgin|Madonna||Cher;Cyndi Lauper;Kylie Minogue
+This singer had a hit with Purple Rain|Prince||Michael Jackson;Stevie Wonder;George Michael
+He played piano, wore big glasses and sang Rocket Man|Elton John|elton|Billy Joel;David Bowie;Stevie Wonder
+
+Lights, Camera
+This 1975 film made people scared to go in the sea|Jaws||Piranha;The Birds;Alien
+Leonardo DiCaprio and Kate Winslet were on a sinking ship in this 1997 film|Titanic|the titanic|The Poseidon Adventure;Pearl Harbor;Romeo and Juliet
+This director made Psycho and The Birds|Alfred Hitchcock|hitchcock|Stanley Kubrick;Steven Spielberg;Orson Welles
+In The Wizard of Oz, this is the name of Dorothy's dog|Toto||Lassie;Benji;Rover
+
+Telly Addicts
+This yellow family lives at 742 Evergreen Terrace|The Simpsons|simpson;simpsons|The Flintstones;The Griffins;The Jetsons
+In Friends, this is the name of the coffee shop|Central Perk|central park|Monk's;Cheers;MacLaren's
+This time traveller flies about in a blue police box|Doctor Who|dr who;the doctor|Sherlock Holmes;Captain Kirk;Marty McFly
+In Fawlty Towers, the hotel is in this English seaside town|Torquay||Blackpool;Brighton;Bournemouth
+
+Bottoms Up
+This spirit is the main ingredient in a mojito|Rum|white rum|Vodka;Gin;Tequila
+Tequila is made from this spiky plant|Agave|blue agave|Aloe vera;Cactus;Pineapple
+Real Champagne only comes from this country|France||Italy;Spain;Germany
+This berry gives gin its flavour|Juniper|juniper berry|Elderberry;Blackberry;Cranberry
+
+Old Bones
+This dinosaur's name means tyrant lizard king|Tyrannosaurus rex|t rex;trex;tyrannosaurus|Velociraptor;Stegosaurus;Triceratops
+This dinosaur had three horns on its face|Triceratops||Stegosaurus;Diplodocus;Ankylosaurus
+Someone who studies fossils is called this|Palaeontologist|paleontologist|Archaeologist;Geologist;Zoologist
+This is the hard golden tree sap that insects get stuck in for millions of years|Amber||Jade;Jet;Opal
+
+Man's Best Friend
+This tiny dog is named after a state in Mexico|Chihuahua||Pug;Pomeranian;Maltese
+This spotty dog starred in a Disney film, a hundred and one times|Dalmatian|dalmation|Beagle;Pointer;Great Dane
+This big Swiss dog is famous for rescuing people in the snow|St Bernard|saint bernard|Husky;Newfoundland;Rottweiler
+This African dog is known for not barking|Basenji||Whippet;Ridgeback;Saluki
+
+On the Ball
+This sport has a shuttlecock|Badminton||Squash;Tennis;Lacrosse
+In golf, one under par on a hole is called this|Birdie|a birdie|Eagle;Bogey;Albatross
+Tennis players eat strawberries and wear white at this tournament|Wimbledon||The US Open;The French Open;The Australian Open
+In ten-pin bowling, a perfect game scores this|300|three hundred|100;250;500
+
+Olympic Efforts
+The Olympic flag has this many rings|5|five|4;6;7
+This country held the first modern Olympics, in 1896|Greece||France;Italy;England
+This Jamaican ran 100 metres in 9.58 seconds|Usain Bolt|bolt|Yohan Blake;Asafa Powell;Carl Lewis
+This Australian lit the flame at Sydney in 2000, then won the 400 metres|Cathy Freeman|freeman;kathy freeman|Dawn Fraser;Betty Cuthbert;Raelene Boyle
+
+Rude Vegetables
+Halloween lanterns are carved out of these|Pumpkins|pumpkin|Turnips;Melons;Marrows
+This vegetable makes you cry when you cut it|Onion||Leek;Garlic;Radish
+This purple vegetable is also called an aubergine|Eggplant||Beetroot;Turnip;Red cabbage
+Sauerkraut is made from this|Cabbage||Cucumber;Cauliflower;Lettuce
+
+Bright Sparks
+He came up with E = mc²|Albert Einstein|einstein|Isaac Newton;Stephen Hawking;Galileo
+An apple is said to have helped him work out gravity|Isaac Newton|newton;sir isaac newton|Charles Darwin;Galileo;Albert Einstein
+He discovered penicillin in 1928|Alexander Fleming|fleming|Louis Pasteur;Joseph Lister;Edward Jenner
+She won Nobel Prizes in both physics and chemistry|Marie Curie|curie;madame curie|Rosalind Franklin;Ada Lovelace;Jane Goodall
+
+It's Elementary
+H is the letter for this gas, the lightest there is|Hydrogen||Helium;Oxygen;Nitrogen
+Au is short for this shiny metal|Gold||Silver;Aluminium;Copper
+This metal is liquid at room temperature|Mercury|quicksilver|Lead;Tin;Zinc
+Diamonds are made of this|Carbon||Quartz;Silicon;Calcium
+
+Arty Types
+He painted the Mona Lisa|Leonardo da Vinci|da vinci;leonardo;davinci|Michelangelo;Raphael;Rembrandt
+He painted Starry Night, and lost an ear|Vincent van Gogh|van gogh;vangogh;van gough|Claude Monet;Paul Gauguin;Paul Cézanne
+This American artist painted cans of Campbell's soup|Andy Warhol|warhol|Jackson Pollock;Roy Lichtenstein;David Hockney
+This Norwegian painted The Scream|Edvard Munch|munch;edward munch|Gustav Klimt;Henrik Ibsen;Salvador Dalí
+
+Between the Covers
+This boy wizard has a scar shaped like lightning|Harry Potter|potter|Ron Weasley;Frodo;Percy Jackson
+She wrote about Hercule Poirot and Miss Marple|Agatha Christie|christie|Enid Blyton;P. D. James;Ruth Rendell
+This captain hunted a white whale called Moby Dick|Captain Ahab|ahab|Captain Nemo;Captain Hook;Ishmael
+He wrote A Christmas Carol and Oliver Twist|Charles Dickens|dickens|Thomas Hardy;Oscar Wilde;Mark Twain
+
+Shakespeare in Shorts
+These two teenagers from Verona fell in love, and it went badly|Romeo and Juliet|romeo juliet;romeo & juliet|Antony and Cleopatra;Hamlet and Ophelia;Beatrice and Benedick
+"To be, or not to be" is from this play|Hamlet||Macbeth;Othello;King Lear
+Three witches stir a cauldron in this Scottish play|Macbeth||Hamlet;The Tempest;King Lear
+In A Midsummer Night's Dream, Bottom is given the head of this animal|Donkey|ass|Horse;Pig;Goat
+
+Myths and Mrs
+This Greek hero had a weak spot in his heel|Achilles||Hercules;Odysseus;Perseus
+This Norse god of thunder carried a hammer|Thor||Odin;Loki;Freyr
+This half man, half bull lived in a maze on Crete|Minotaur|the minotaur|Centaur;Cyclops;Satyr
+She opened a jar, or a box, and let out all the troubles of the world|Pandora||Medusa;Persephone;Helen of Troy
+
+Walk Like an Egyptian
+This boy king's tomb was found by Howard Carter in 1922|Tutankhamun|king tut;tutankhamen;tut|Ramesses II;Khufu;Akhenaten
+This is the river that runs through Egypt|Nile|the nile;river nile|Congo;Tigris;Jordan
+This queen of Egypt loved Julius Caesar, then Mark Antony|Cleopatra||Nefertiti;Hatshepsut;Isis
+This stone helped people read hieroglyphs|Rosetta Stone|rosetta;the rosetta stone|Blarney Stone;Philosopher's stone;Stone of Scone
+
+When in Rome
+Gladiators fought in this huge building in Rome|Colosseum|coliseum;the colosseum|Pantheon;Parthenon;Circus Maximus
+Mount Vesuvius is one of these|Volcano|a volcano|Glacier;Temple;Desert
+In Roman numerals, this letter means fifty|L||C;D;V
+He was stabbed on the Ides of March|Julius Caesar|caesar|Nero;Augustus;Caligula
+
+Toy Box
+This plastic brick from Denmark hurts when you stand on it|Lego||Duplo;Meccano;Playmobil
+This doll's boyfriend is called Ken|Barbie||Sindy;Bratz;Cabbage Patch Kid
+This Hungarian's colourful cube drove everybody mad in the 1980s|Erno Rubik|rubik;rubiks;rubik's cube|Laszlo Biro;Harry Houdini;Bela Bartok
+This toy bear is named after a US president|Teddy bear|teddy;ted|Paddington;Rupert;Care Bear
+
+Fur and Feathers
+This is the tallest animal in the world|Giraffe||Elephant;Ostrich;Camel
+This is the fastest animal on land|Cheetah|cheeta|Lion;Greyhound;Horse
+This Australian animal has a beak like a duck, and lays eggs|Platypus|duck billed platypus|Echidna;Pelican;Wombat
+A group of crows is called this|Murder|a murder|Parliament;Gaggle;Pride
+
+Bugs and Hisses
+This insect starts life as a caterpillar|Butterfly|moth|Ladybird;Beetle;Dragonfly
+Bees make this out of nectar|Honey||Wax;Silk;Pollen
+King, Indian and spitting are all kinds of this snake|Cobra||Python;Viper;Mamba
+Cochineal, a red food colouring, comes from this|Insects|insect;bugs;bug;beetles|Beetroot;Roses;Red clay
+
+Ups and Downs
+This is the highest mountain in the world|Mount Everest|everest;mt everest|K2;Mont Blanc;Kilimanjaro
+This leaning tower is in Italy|Tower of Pisa|pisa;leaning tower of pisa|Big Ben;Giotto's Tower;Blackpool Tower
+This is the highest mountain in Africa|Kilimanjaro|mount kilimanjaro;mt kilimanjaro|Mount Kenya;Table Mountain;Mount Sinai
+The world's tallest building is in this city|Dubai||Shanghai;New York;Kuala Lumpur
+
+Eighties Ladies and Gents
+In this 1980s game, a yellow circle eats dots and runs from ghosts|Pac-Man|pacman;pac man|Space Invaders;Donkey Kong;Tetris
+This wall came down in November 1989|Berlin Wall|berlin;the berlin wall|Hadrian's Wall;The Great Wall;The Western Wall
+This woman was Britain's prime minister all through the 1980s|Margaret Thatcher|thatcher;maggie thatcher|Theresa May;Indira Gandhi;Angela Merkel
+This sports car was the time machine in Back to the Future|DeLorean|de lorean|Ferrari;Corvette;Lotus
+
+Money, Money, Money
+This is the money they use in Japan|Yen||Yuan;Won;Baht
+This is the money they use in Germany|Euro|euros|Mark;Franc;Pound
+This is the currency of India|Rupee|rupees|Rial;Dinar;Taka
+In Monopoly, you usually collect this much for passing Go|200|two hundred;$200|50;100;500
+
+Christmas Leftovers
+This reindeer has a very shiny nose|Rudolph|rudolf|Dasher;Blitzen;Comet
+People kiss under this at Christmas|Mistletoe||Holly;Ivy;The tree
+In the song, my true love gave me this on the first day of Christmas|A partridge in a pear tree|partridge|Two turtle doves;Three French hens;Five gold rings
+Norway sends a giant Christmas tree to this London square every year|Trafalgar Square|trafalgar|Leicester Square;Sloane Square;Covent Garden
+
+Words of Wisdom
+This word reads the same forwards and backwards, and is what you call your mother|Mum|mom|Nan;Dad;Pop
+A word that means the opposite of another is called this|Antonym||Synonym;Homonym;Acronym
+"Bonjour" is hello in this language|French||Spanish;Italian;German
+Speech marks, commas and full stops are all kinds of this|Punctuation|punctuation marks|Grammar;Vowels;Verbs
+`;
+// The last question: a category you see while you decide what to risk, then a harder one.
+const F = `
+Famous Last Words|This Roman is said to have cried "Et tu, Brute?" at the end, thanks to Shakespeare|Julius Caesar|caesar|Mark Antony;Nero;Augustus
+Flags|This is the only country whose flag isn't a rectangle or a square|Nepal||Switzerland;Bhutan;Tonga
+Islands|This is the largest island in the world, not counting Australia|Greenland||New Guinea;Madagascar;Borneo
+Inventors|He is credited with the first telephone patent, in 1876|Alexander Graham Bell|bell;graham bell|Thomas Edison;Guglielmo Marconi;Nikola Tesla
+Animals|This is the only mammal that can truly fly|Bat||Flying squirrel;Sugar glider;Lemur
+Deserts|This cold place is the largest desert in the world|Antarctica|antarctic;the antarctic;south pole|The Sahara;The Gobi;The Arctic
+Explorers|In 1911 this Norwegian led the first team to reach the South Pole|Roald Amundsen|amundsen|Robert Scott;Ernest Shackleton;Edmund Hillary
+The Body|The smallest bone in your body is found here|The ear|ear;middle ear;inner ear|The nose;The little toe;The wrist
+Composers|He went on writing music after he had gone deaf, including his Ninth Symphony|Beethoven|ludwig van beethoven|Mozart;Bach;Handel
+The Bible|This is the first book of the Bible|Genesis||Exodus;Matthew;Psalms
+Rivers|This river runs through Vienna, Budapest and Belgrade|Danube|the danube|Rhine;Volga;Elbe
+Board Games|Colonel Mustard and Miss Scarlett are suspects in this game|Cluedo|clue|Monopoly;Risk;Mouse Trap
+Planets|This planet spins on its side, and people giggle at its name|Uranus||Saturn;Neptune;Venus
+Clothes|This piece of swimwear is named after an island where atom bombs were tested|Bikini|the bikini|Bermuda shorts;Sarong;Tankini
+`;
+const split = (s) => s.split(";").filter(Boolean), clue = ([q, text, say, no]) => ({ q, a: [{ text, say: split(say) }], no: split(no) });
+export const BOARD = B.trim().split("\n\n").map((b) => { const [name, ...l] = b.split("\n"); return { name, clues: l.map((x) => clue(x.split("|"))) }; });
+export const LAST = F.trim().split("\n").map((l) => { const [name, ...x] = l.split("|"); return { name, ...clue(x) }; });

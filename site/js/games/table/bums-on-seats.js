@@ -1,11 +1,12 @@
-// BUMS ON SEATS (Kevin 2026-12-28: "a super version of family feud", then "No i want it like a game show"). Our own game: two sides of a studio, and an audience of a hundred who light up for
-// whoever guessed what they were thinking. Four rounds, most seats wins:
-//   Everybody Shout   everybody types at once, in secret. The first to say an answer gets its people.
-//   Back a Hunch      up to three answers each, then every side backs just one of them, and it counts double.
-//   Read the Room     who here would...? Vote for whoever you think the room will pick.
-//   The Big Push      the crowd starts half and half, and every good answer drags people off the other side.
-// There are always two even sides of at least two: computer players fill the gaps. The audience and its numbers are made up (data/bumsquestions.js).
-// The stage: lib/bumsstage.js. The rules: lib/bumsrules.js. Phones: phone/bums.js. What Dickie says: data/bumslines.js.
+// BUMS ON SEATS. Kevin 2026-12-28 wanted a crowd guessing game, then: "Ok lets change this to a jeopardy style game. Same format, same look and style." So it is our own quiz board, in Dickie
+// Velour's studio, with two sides and a hundred empty seats to fill:
+//   The Cheap Seats      five categories, four clues each. Somebody picks a square, everybody can buzz, the first one answers. Right: that many people sit down on your side. Wrong: they
+//                        walk out, and the other side gets a go. When the studio is full, right answers take people off the other side.
+//   The Posh Seats       the same, with bigger numbers.
+//   Standing Room Only   one last question. Everybody risks some seats, and everybody answers, in secret.
+// A Golden Seat is hidden behind some squares: only the player who found it answers, and they choose how many seats to risk.
+// There are always two even sides of at least two: computer players fill the gaps. On a phone you type your answer; at the TV you choose from four.
+// The stage: lib/bumsstage.js. The rules: lib/bumsrules.js. The clues: data/bumsquestions.js. Phones: phone/bums.js. What Dickie says: data/bumslines.js.
 import { shuffle, lifecycle, sleep, countdown, clock } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, party as P } from "../../lib/party.js";
@@ -13,10 +14,10 @@ import { lookFelt } from "../../lib/looks.js";
 import { musicStart } from "../../lib/music.js";
 import { brief } from "../../lib/brief.js";
 import { deal } from "../../lib/fresh.js";
-import { fillUp } from "../../lib/rivals.js";
-import { QUESTIONS, WHO } from "../../data/bumsquestions.js";
+import { fillUp, knows } from "../../lib/rivals.js";
+import { BOARD, LAST } from "../../data/bumsquestions.js";
 import { DICKIE } from "../../data/bumslines.js";
-import { SHOUTS, HUNCHES, VOTES, PUSHES, HUNCH_MAX, TIME, ROOM, match, key, pull, picked, seatsFor, cpuSays } from "../../lib/bumsrules.js";
+import { BOARDS, COLS, RISK, TIME, reading, lastRisks, win, lose, right } from "../../lib/bumsrules.js";
 import { bumsStage, studioReady } from "../../lib/bumsstage.js";
 
 const SIDE = { L: "Stage Left", R: "Stage Right" }, other = (s) => (s === "L" ? "R" : "L"), one = (a) => a[Math.floor(Math.random() * a.length)];
@@ -24,7 +25,7 @@ const SIDE = { L: "Stage Left", R: "Stage Right" }, other = (s) => (s === "L" ? 
 export default async function play(root, game) {
   const life = lifecycle(); delete document.body.dataset.felt; // the lobby keeps its usual look
   const loading = studioReady(), ui = shell(root, game);
-  await intro(ui.body, game, { rules: ["Two sides, one audience of a hundred. Guess what they’re thinking.", "Everybody types answers at the same time.", "Good answers light up seats for your side.", "Back one answer to count double, then vote about each other.", "In the last round you drag the crowd off the other side.", "The side with the most seats after four rounds wins."] });
+  await intro(ui.body, game, { rules: ["Two sides, and a hundred empty seats to fill.", "Pick a category and a number. The first to buzz answers.", "Right: that many people sit down on your side. Wrong: they walk out.", "Studio full? Then they come from the other side.", "Find a Golden Seat and choose how much to risk.", "In the last round everybody risks some seats on one question."] });
   if (!life.alive) return; await Promise.race([loading, sleep(9000)]); if (!life.alive) return;
   lookFelt("bums"); musicStart("thegossip"); await brief(game); if (!life.alive) return;
 
@@ -32,99 +33,103 @@ export default async function play(root, game) {
   const people = gamePlayers().slice(0, 8), phones = isParty(people), want = Math.max(4, people.length + people.length % 2); if (people.length === 1 && people[0].name === "You") people[0].name = "Player 1";
   const mixed = shuffle(people), sides = { L: mixed.filter((_, i) => i % 2 === 0), R: mixed.filter((_, i) => i % 2) }; fillUp(people, want - people.length).filter((p) => p.cpu).forEach((p) => sides[sides.L.length <= sides.R.length ? "L" : "R"].push(p));
   const seats = ["L", "R"].flatMap((side) => sides[side].map((p) => ({ p, id: p.id, name: p.name, side, kind: p.cpu ? "cpu" : p.remote ? "phone" : "local", skill: p.skill, gone: p.remote ? () => !P.online().some((x) => x.pid === p.id) : () => false })));
-  const N = seats.length, me = seats.findIndex((s) => s.kind === "local"), S = bumsStage(ui, seats, { solo: me >= 0 }), total = { L: 0, R: 0 }, now = { L: 0, R: 0 };
+  const N = seats.length, me = seats.findIndex((s) => s.kind === "local"), S = bumsStage(ui, seats, { solo: me >= 0 }), now = { L: 0, R: 0 };
   const alive = () => life.alive && S.alive, nap = async (ms) => { await sleep(ms); while (clock.paused && alive()) await sleep(200); };
   const used = {}, quip = (kind, o = {}) => { const all = DICKIE[kind].filter((l) => !used[l] || DICKIE[kind].every((x) => used[x])), l = one(all); used[l] = 1; S.say(l.replace(/\{(\w)\}/g, (_, k) => o[k] ?? "")); };
-  const board = () => ["L", "R"].forEach((s) => S.score(s, now[s], total[s])), fresh = () => { now.L = now.R = 0; board(); S.crowd(0, 0); seats.forEach((_, i) => S.note(i)); }, add = (s, n) => { now[s] += n; total[s] += n; };
+  const put = () => { S.score("L", now.L); S.score("R", now.R); S.crowd(now.L, now.R); }, tidy = () => { S.light(); seats.forEach((_, i) => S.note(i)); };
 
   /* ---------- the phones ---------- */
-  let round = 0, title = "", asking = null; const tell = (i, m) => seats[i].kind === "phone" && phoneTell(seats[i].id, { t: "bums", round, title, side: seats[i].side, L: total.L, R: total.R, ...m }), all = (m) => seats.forEach((_, i) => tell(i, typeof m === "function" ? m(i) : m));
+  let title = "", asking = null; const tell = (i, m) => seats[i].kind === "phone" && phoneTell(seats[i].id, { t: "bums", title, side: seats[i].side, L: now.L, R: now.R, ...m }), all = (m) => seats.forEach((_, i) => tell(i, typeof m === "function" ? m(i) : m));
   const watch = (big, text = "") => all({ step: "watch", big, text });
   const from = (e) => { const { pid, msg } = e.detail || {}, i = seats.findIndex((s) => s.id === pid); if (i >= 0 && msg?.t === "bumsa" && asking && msg.id === asking.id) asking.got(i, msg.v); };
   P.room?.addEventListener("from", from); const over = () => { P.room?.removeEventListener("from", from); asking?.end(); S.stop(); }; window.addEventListener("gamesroom:leave", over, { once: true });
 
   /**
-   * Everybody at the same time, until the time is up or nobody has anything left to give.
-   * page(i): what goes to a phone. local(got): what the person at the TV does. bots(i): [[when, 0 to 1], what they give] for a computer player. take(i, v): true when that was their last one.
+   * Asks some of the players (who), all at the same time, until the time is up or they have all answered. page(i): what goes to their phone; the others get rest(i).
+   * local(got): what the person at the TV does. bot(i): [when in ms, what they give], or null. take(i, v): true when it counts, "end" when nobody else is needed.
    */
-  function gather(ms, { page, local, bots, take }) {
+  function gather(ms, who, { page, rest, local, bot, take }) {
     if (!alive()) return Promise.resolve(); const id = Math.random().toString(36).slice(2, 8), done = new Set();
     return new Promise((ok) => {
-      const plan = seats.flatMap((s, i) => (s.kind === "cpu" ? bots(i).map(([at, v]) => [at * ms, i, v]) : [])).sort((a, b) => a[0] - b[0]); let timer = null;
+      const plan = who.filter((i) => seats[i].kind === "cpu").map((i) => { const b = bot(i); return b && [b[0], i, b[1]]; }).filter(Boolean).sort((a, b) => a[0] - b[0]); let timer = null;
       const end = () => { if (asking !== mine) return; asking = null; timer?.stop(); S.take(); S.clock(null); ok(); };
-      const got = (i, v) => { if (asking !== mine || done.has(i)) return; if (take(i, v)) { done.add(i); if (seats.every((s, k) => done.has(k) || (s.kind === "cpu" && !plan.some((x) => x[1] === k)) || s.gone())) setTimeout(end, 500); } };
-      const mine = asking = { id, got, end }; all((i) => ({ ...page(i), id, ms })); if (me >= 0) local((v) => got(me, v));
-      timer = countdown(ms, (left) => { S.clock(left); while (plan.length && ms - left >= plan[0][0]) { const [, i, v] = plan.shift(); got(i, v); } }, () => { S.hear("time"); end(); });
+      const got = (i, v) => { if (asking !== mine || done.has(i) || !who.includes(i)) return; const r = take(i, v); if (r) done.add(i); if (r === "end") end(); else if (who.every((k) => done.has(k) || (seats[k].kind === "cpu" && !plan.some((x) => x[1] === k)) || seats[k].gone())) setTimeout(end, 400); };
+      const mine = asking = { id, got, end }; seats.forEach((_, i) => { if (who.includes(i)) tell(i, { ...page(i), id, ms }); else if (rest) tell(i, { step: "watch", ...rest(i) }); }); if (who.includes(me)) local((v) => got(me, v));
+      timer = countdown(ms, (left) => { S.clock(left); while (plan.length && ms - left >= plan[0][0]) { const [, i, v] = plan.shift(); got(i, v); } if (!plan.length && ms - left > 2500 && who.every((i) => seats[i].kind === "cpu")) end(); }, () => { S.hear("time"); end(); });
     });
   }
-  const text = (v) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 32), times = (list, from = .12, to = .8) => list.map((v, k) => [from + (to - from) * (k + Math.random()) / Math.max(1, list.length), v]);
-
+  const everyone = seats.map((_, i) => i), text = (v) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 40), four = (q) => shuffle([q.a[0].text, ...q.no]).map((t) => [t, t]), after = (from, to) => from + Math.random() * (to - from);
+  const withPerson = { L: sides.L.some((p) => !p.cpu), R: sides.R.some((p) => !p.cpu) };
   /** The round's name in big letters, then Dickie. */
-  async function open(name, how, line) { round++; title = name; S.question(""); S.say(""); S.clear(); fresh(); watch(name, how); S.hear("start"); await S.shout(name, how, 2600); if (alive()) quip(line); }
+  async function open(name, how, line) { title = name; S.question(""); S.say(""); S.clear(); tidy(); watch(name, how); S.hear("start"); await S.shout(name, how, 2600); if (alive()) quip(line); }
 
-  /* ---------- 1. Everybody Shout ---------- */
-  async function shoutRound() {
-    await open("Everybody Shout", "All at once! Say it first and those seats are yours", "shout");
-    for (const q of qs.splice(0, SHOUTS)) {
-      if (!alive()) return; fresh(); S.clear(); S.question(q.q); const said = seats.map(() => []), first = new Map(), daft = [], late = seats.map(() => 0);
-      await gather(TIME.shout, { page: () => ({ step: "type", q: q.q, go: "Shout it", max: 8, note: "Keep them coming. Spelling doesn’t matter." }), local: (got) => S.type("Shout it", 8, (v) => { got(v); return true; }), bots: (i) => times(cpuSays(q, seats[i].skill, 3)),
-        take(i, v) { v = text(v); if (!v || said[i].includes(key(v))) return false; said[i].push(key(v)); const a = match(q, v); if (a < 0) daft.push([i, v]); else if (!first.has(a)) first.set(a, i); else if (seats[first.get(a)].side !== seats[i].side) late[i]++; S.note(i, `${said[i].length} answer${said[i].length > 1 ? "s" : ""}`); S.hop(i); return said[i].length >= 8; } });
-      if (!alive()) return; watch("Eyes on the TV", "Let’s see what they were thinking"); seats.forEach((_, i) => S.note(i)); await nap(600);
-      const spots = shuffle(q.a.map((_, k) => k)), found = [...first].sort((a, b) => q.a[a[0]].n - q.a[b[0]].n); S.hang(6); if (found.length) S.hear("drum"); await nap(900);
-      for (const [a, i] of found) { if (!alive()) return; const { text: t, n } = q.a[a], s = seats[i]; S.show(spots.indexOf(a), t, n, s.side); add(s.side, n); S.crowd(now.L, now.R); board(); S.note(i, `${t}, ${n}`, "hit"); S.hop(i); S.hear(n > 24 ? "big" : "some"); quip(n > 24 ? "big" : n < 8 ? "few" : "one", { a: t, k: n, n: s.name }); await nap(2300); }
-      if (!alive()) return; if (!found.length) { S.hear("none"); quip("none"); await nap(2200); }
-      if (daft.length) { const [i, a] = one(daft); S.hear("daft"); S.note(i, a, "miss"); quip("daft", { n: seats[i].name, a }); await nap(2900); }
-      if (!alive()) return; if (found.length < 6) { q.a.forEach((a, k) => !first.has(k) && S.show(spots.indexOf(k), a.text, a.n, "", { dim: true })); quip("missed"); await nap(3200); }
-    }
+  /** One player answers one clue. Gives back what they said, "" when the time ran out. brains: whether a computer player knows it. */
+  async function answer(i, q, brains, tried = []) {
+    let said = ""; S.light(i); S.note(i, "Thinking…");
+    await gather(seats[i].kind === "local" ? TIME.choose : TIME.type, [i], { page: () => ({ step: "type", q: q.q, note: "Spelling doesn’t matter much." }), rest: () => ({ big: `${seats[i].name} is answering`, text: "Eyes on the TV" }),
+      local: (got) => S.choose("Which is it?", four(q).filter(([t]) => !tried.includes(t)), got), bot: () => [after(1300, 2400), brains ? q.a[0].text : one(q.no.filter((t) => !tried.includes(t)))], take: (_, v) => { said = text(v); return !!said; } });
+    return said;
   }
-  /* ---------- 2. Back a Hunch ---------- */
-  async function hunchRound() {
-    await open("Back a Hunch", "One answer for your side, and it counts double", "hunch");
-    for (const q of qs.splice(0, HUNCHES)) {
-      if (!alive()) return; fresh(); S.clear(); S.question(q.q); const list = { L: [], R: [] }, count = seats.map(() => 0);
-      await gather(TIME.hunch, { page: () => ({ step: "type", q: q.q, go: "Add it", max: HUNCH_MAX, note: "Up to three. Your side will back one of them." }), local: (got) => S.type("Add it", HUNCH_MAX, (v) => { got(v); return true; }), bots: (i) => times(cpuSays(q, seats[i].skill, 2)),
-        take(i, v) { v = text(v); if (!v) return false; const l = list[seats[i].side], a = match(q, v); if (!l.some((x) => (a >= 0 ? x.a === a : key(x.v) === key(v))) && l.length < 6) l.push({ v, a }); count[i]++; S.note(i, `${count[i]} idea${count[i] > 1 ? "s" : ""}`); S.hop(i); return count[i] >= HUNCH_MAX; } });
-      if (!alive()) return; quip("pick"); const votes = seats.map(() => -1), mineOf = (i) => list[seats[i].side]; seats.forEach((_, i) => S.note(i)); // you see what your side typed, never whether it is any good
-      const opts = (i) => mineOf(i).map((x, k) => [k, x.v]), needed = seats.some((s) => list[s.side].length > 1);
-      if (needed) await gather(TIME.pick, { page: (i) => (mineOf(i).length > 1 ? { step: "pick", q: q.q, head: "Which will fill the most seats?", list: opts(i) } : { step: "watch", big: mineOf(i).length ? `Your side is backing “${mineOf(i)[0].v}”` : "Your side has nothing!", text: "" }), local: (got) => (mineOf(me).length > 1 ? S.choose("Which will fill the most seats?", opts(me), got) : got(0)),
-        bots: (i) => { const l = mineOf(i), good = l.map((x) => (x.a < 0 ? 0 : q.a[x.a].n)), best = good.indexOf(Math.max(...good)); return l.length ? [[.15 + Math.random() * .3, Math.random() < .35 + seats[i].skill * .6 ? best : Math.floor(Math.random() * l.length)]] : []; },
-        take(i, v) { const l = mineOf(i); if (l.length && !l[v]) return false; votes[i] = l.length ? +v : -1; S.note(i, "Decided"); S.hop(i); return true; } });
-      if (!alive()) return; watch("Eyes on the TV", "Double, or double nothing?"); const pick = {}; for (const s of ["L", "R"]) { const { top } = picked(votes.filter((_, i) => seats[i].side === s), Math.max(1, list[s].length)); pick[s] = list[s][top.length ? one(top) : 0] || null; }
-      S.hang(2, true); quip("back"); S.hear("drum"); await nap(900); ["L", "R"].forEach((s, i) => S.show(i, pick[s] ? (pick[s].a >= 0 ? q.a[pick[s].a].text : pick[s].v) : "Nothing!", "", s)); await nap(1900);
-      for (const [i, s] of ["L", "R"].entries()) { if (!alive()) return; const a = pick[s]?.a ?? -1, n = a < 0 ? 0 : q.a[a].n, t = pick[s] ? (a >= 0 ? q.a[a].text : pick[s].v) : "nothing"; S.show(i, pick[s] ? t : "Nothing!", n ? `${n} × 2` : 0, s); add(s, n * 2); S.crowd(...seatsFor(now.L, now.R)); board(); if (n) { S.hear(n > 24 ? "big" : "some"); S.hear("double"); quip(n > 24 ? "big" : "one", { a: t, k: n, n: SIDE[s] }); } else { S.hear("none"); quip("flop", { a: t, s: SIDE[s] }); } await nap(2500); }
-      if (!alive()) return; if (pick.L?.a >= 0 && pick.L.a === pick.R?.a) { quip("same"); await nap(2000); } else { const best = q.a[0]; if (![pick.L?.a, pick.R?.a].includes(0)) { S.say(`The best one was “${best.text}”, with ${best.n}.`); await nap(2600); } }
-    }
-  }
-  /* ---------- 3. Read the Room ---------- */
-  async function roomRound() {
-    await open("Read the Room", "Vote for whoever you think everybody will pick", "vote"); const each = { L: ROOM / sides.L.length, R: ROOM / sides.R.length };
-    for (const who of deal("bumswho", WHO, VOTES, (x) => x)) {
-      if (!alive()) return; fresh(); S.question(who); S.hang(N); seats.forEach((s, i) => S.show(i, s.name, "", "", { face: s })); const votes = seats.map(() => -1), star = Math.floor(Math.random() * N);
-      await gather(TIME.vote, { page: () => ({ step: "vote", q: who, list: seats.map((s) => [s.name, s.p.icon, s.p.color]) }), local: (got) => S.point(got), bots: () => [[.1 + Math.random() * .4, Math.random() < .55 ? star : Math.floor(Math.random() * N)]], take(i, v) { if (!Number.isInteger(v) || !seats[v]) return false; votes[i] = v; S.note(i, "Voted"); S.hop(i); return true; } });
-      if (!alive()) return; const { count, top } = picked(votes, N); watch("Eyes on the TV", "Who did they pick?"); S.hear("drum"); await nap(1300);
-      seats.forEach((s, i) => { S.show(i, count[i] ? `${count[i]} vote${count[i] > 1 ? "s" : ""}` : "None", "", top.includes(i) ? s.side : "", { face: s, dim: !count[i] }); }); S.hear("vote"); if (!top.length) quip("split"); else if (top.length > 2) quip("split"); else quip("voted", { n: top.map((i) => seats[i].name).join(" and ") }); await nap(1500); if (!alive()) return;
-      seats.forEach((s, i) => { const right = top.includes(votes[i]); S.note(i, votes[i] < 0 ? "No vote" : `Said ${seats[votes[i]].name}`, right ? "hit" : "miss"); if (right) { add(s.side, each[s.side]); S.hop(i); } tell(i, { step: "watch", big: right ? "You read the room!" : "Not this time", text: top.length ? `They picked ${top.map((k) => seats[k].name).join(" and ")}` : "", good: right }); }); S.crowd(now.L, now.R); board(); if (now.L + now.R) S.hear("some"); await nap(3300);
-    }
-  }
-  /* ---------- 4. The Big Push ---------- */
-  async function pushRound() {
-    await open("The Big Push", "Good answers drag the crowd to your side", "push"); let l = 50; const cap = (v) => Math.max(0, Math.min(100, v)), put = () => { now.L = l; now.R = 100 - l; S.crowd(l, 100 - l); ["L", "R"].forEach((s) => S.score(s, now[s], total[s])); }; put(); await nap(900);
-    for (const q of qs.splice(0, PUSHES)) {
-      if (!alive()) return; S.question(q.q); S.hang(2, true); seats.forEach((_, i) => S.note(i, "Typing…")); const gone = new Map(), tries = seats.map(() => 0);
-      const go = (i, v) => { v = text(v); if (!v) return null; const s = seats[i], a = match(q, v); if (a < 0) { S.note(i, v, "miss"); return { ok: false, text: `${v}. Nope!` }; } if (gone.has(a)) { S.note(i, "Too late!", "miss"); return { ok: false, text: `${v}. Somebody’s had that.` }; } gone.set(a, i); const n = pull(q.a[a].n), was = l; l = cap(l + (s.side === "L" ? n : -n)); put(); S.show(s.side === "L" ? 0 : 1, q.a[a].text, `+${Math.abs(l - was)}`, s.side); S.note(i, q.a[a].text, "hit"); S.hop(i); S.hear("push"); if (n > 6) { S.hear("some"); quip("tug", { a: q.a[a].text, k: n }); } return { ok: true, text: `${q.a[a].text}, +${n}`, n }; };
-      let reply = null;
-      await gather(TIME.push, { page: () => ({ step: "type", q: q.q, go: "Push!", max: 12, live: true, note: "Go, go, go!" }), local: (got) => S.type("Push!", 12, (v) => { reply = null; got(v); return reply || false; }), bots: (i) => times(cpuSays(q, seats[i].skill, 3), .15, .95),
-        take(i, v) { reply = go(i, v); if (reply) tell(i, { step: "fb", ...reply }); tries[i]++; return tries[i] >= 12 || gone.size === q.a.length; } });
-      if (!alive()) return; watch("Hold on tight!", "Another one is coming"); await nap(1500);
-    }
-    total.L += now.L; total.R += now.R; board(); S.hear("score"); await nap(1800);
+  /** Right or wrong: the seats, the badge, the noise and Dickie. */
+  async function judge(i, q, said, n) {
+    const s = seats[i], ok = right(q, said); S.light(i);
+    if (ok) { const taken = win(now, s.side, n); S.show(q.a[0].text, { badge: `+${n}`, s: s.side, answer: true }); S.note(i, `+${n}`, "hit"); S.hop(i); put(); S.hear(n >= 10 ? "big" : "some"); if (taken) S.hear("push"); quip(taken ? "steal" : n >= 15 ? "big" : "right", { n: s.name, a: q.a[0].text, k: taken || n }); }
+    else { const k = lose(now, s.side, n); S.note(i, said || "No answer", "miss"); put(); S.hear(said ? "daft" : "none"); quip(said ? "wrong" : "slow", { n: s.name, a: said, k: k || "No" }); }
+    all((k) => ({ step: "watch", big: ok ? `${s.name} is right!` : `${s.name} is wrong`, text: ok ? q.a[0].text : "", ...(k === i ? { good: ok } : {}) })); await nap(ok ? 2700 : 2300); return ok;
   }
 
-  const qs = deal("bums", QUESTIONS, SHOUTS + HUNCHES + PUSHES, (x) => x.q); quip("hello"); watch("Welcome to the studio", "Eyes on the TV"); await nap(2600);
-  for (const r of [shoutRound, hunchRound, roomRound, pushRound]) { if (!alive()) return; await r(); if (!alive()) return; await nap(300); }
-  const best = Math.max(total.L, total.R), won = total.L === total.R ? "" : total.L > total.R ? "L" : "R"; seats.forEach((s) => { s.p.score = total[s.side]; });
-  S.question(""); S.clear(); if (won) S.crowd(won === "L" ? 100 : 0, won === "R" ? 100 : 0); else S.crowd(50, 50); S.win(won); S.hear("win"); quip(won ? "win" : "draw", { s: SIDE[won] }); all((i) => ({ step: "watch", big: !won ? "It’s a draw!" : seats[i].side === won ? "Your side wins!" : `${SIDE[won]} wins`, text: `${total.L} to ${total.R}`, good: !won || seats[i].side === won }));
-  await S.shout(won ? `${SIDE[won]} wins!` : "It’s a draw!", `${best} seats to ${Math.min(total.L, total.R)}`, 4200); if (!alive()) return;
+  /* ---------- a board ---------- */
+  const turn = { L: 0, R: 0 }; let boss = Math.random() < .5 ? "L" : "R"; // whose side picks; its players take turns
+  function picker() { const l = everyone.filter((i) => seats[i].side === boss && !seats[i].gone()); return l.length ? l[turn[boss]++ % l.length] : everyone.find((i) => seats[i].kind === "cpu" || !seats[i].gone()) ?? 0; }
+  async function boardRound({ name, pay, gold }, cats, first) {
+    await open(name, first ? "Pick a square, buzz first, fill the seats" : "The same again, with bigger numbers", first ? "board" : "posh"); if (!alive()) return;
+    const names = cats.map((c) => c.name), left = cats.map(() => pay.map(() => true)), squares = () => left.flatMap((l, c) => l.flatMap((x, r) => (x ? [[c, r]] : []))), special = shuffle(squares().filter(([, r]) => r > 0)).slice(0, gold).map(String); S.board(names, pay); S.wallUp(); const t0 = performance.now(); await nap(1700);
+    while (squares().length && alive()) {
+      if (performance.now() - t0 > TIME.board) { S.hear("time"); quip("bell"); await nap(2200); return; }
+      tidy(); put(); S.wallUp(); const who = picker(); S.light(who); S.note(who, "Picking…"); quip("pick", { n: seats[who].name }); let at = one(squares());
+      await gather(TIME.pick, [who], { page: () => ({ step: "board", cats: names, pay, left }), rest: () => ({ big: `${seats[who].name} is picking`, text: "Get ready to buzz" }), local: (got) => S.pickTile(got), bot: () => [after(900, 1900), at], take: (_, v) => { if (!Array.isArray(v) || !left[v[0]]?.[v[1]]) return false; at = [+v[0], +v[1]]; return "end"; } });
+      if (!alive()) return; const [c, r] = at, q = cats[c].clues[r], n = pay[r]; left[c][r] = false; S.hear("lit"); await S.flash(c, r); if (!alive()) return; tidy();
+      await (special.includes(String(at)) ? golden(who, names[c], q) : clue(names[c], q, n, r)); if (!alive()) return;
+    }
+  }
+  async function clue(cat, q, n, r) {
+    S.question(`${cat}, for ${n}`); S.show(q.q); if (Math.random() < .4) quip("read", { c: cat, k: n }); else S.say(""); const brains = seats.map((s) => s.kind === "cpu" && knows(s.p, .1 + r * .25)), out = [], tried = [];
+    for (let go = 0; go < 2; go++) {
+      const who = everyone.filter((i) => !out.includes(seats[i].side)), wait = go ? 500 : reading(q.q); let first = -1; if (go) quip("over", { s: SIDE[seats[who[0]].side] });
+      await gather((go ? TIME.again : TIME.buzz) + wait, who, { page: () => ({ step: "buzz", q: q.q, wait }), rest: () => ({ big: "The other side can try now", text: "Eyes on the TV" }), local: (got) => { const wake = S.buzzer(got); sleep(wait).then(wake); },
+        bot: (i) => { if (!brains[i] && Math.random() > .16) return null; const mate = withPerson[seats[i].side], span = go ? TIME.again : TIME.buzz; return [wait + span * (mate ? after(.6, .95) : after(.3, .85)), 1]; }, take: (i) => { first = i; return "end"; } });
+      if (!alive()) return; if (first < 0) { if (go || !who.length) break; await nap(100); break; }
+      tidy(); S.hear("buzz"); S.hop(first); quip("buzz", { n: seats[first].name }); const said = await answer(first, q, brains[first], tried); if (!alive()) return;
+      if (await judge(first, q, said, n)) { boss = seats[first].side; return; } if (!alive()) return; tried.push(said); out.push(seats[first].side);
+    }
+    tidy(); S.show(q.a[0].text, { answer: true }); if (!out.length) { S.hear("none"); quip("nobody", { a: q.a[0].text }); } else S.say(`It was “${q.a[0].text}”.`); watch(q.a[0].text, "That was the answer"); await nap(2600);
+  }
+  async function golden(i, cat, q) {
+    S.clear(); S.hear("gold"); quip("gold", { n: seats[i].name }); S.light(i); watch("The Golden Seat!", `Only ${seats[i].name} can answer`); await S.shout("The Golden Seat!", `Only ${seats[i].name} can answer`, 2300); if (!alive()) return;
+    S.question(cat); let n = RISK[0]; S.note(i, "How many?"); const ways = RISK.map((k) => [k, `${k} seats`]);
+    await gather(TIME.risk, [i], { page: () => ({ step: "pick", head: `${cat}. How many seats will you risk?`, list: ways }), rest: () => ({ big: "The Golden Seat!", text: `${seats[i].name} is choosing how much to risk` }), local: (got) => S.choose("How many seats will you risk?", ways, got), bot: () => [after(1000, 1900), one(RISK)], take: (_, v) => { if (!RISK.includes(v)) return false; n = v; return "end"; } });
+    if (!alive()) return; S.question(`${cat}, for ${n}`); S.show(q.q); S.say(`${n} seats on this one.`); await nap(reading(q.q) * .6); if (!alive()) return;
+    const said = await answer(i, q, seats[i].kind === "cpu" && knows(seats[i].p, .4)); if (!alive()) return; if (await judge(i, q, said, n)) { boss = seats[i].side; return; }
+    if (!alive()) return; S.show(q.a[0].text, { answer: true }); S.say(`It was “${q.a[0].text}”.`); await nap(2300);
+  }
+  /* ---------- the last question ---------- */
+  async function lastRound(q) {
+    await open("Standing Room Only", "One question. Everybody answers", "last"); await nap(1800); if (!alive()) return; const risks = lastRisks(N / 2), bet = seats.map(() => risks[0]), said = seats.map(() => ""), ways = risks.map((k) => [k, `${k} seats`]);
+    S.question(q.name); quip("risk", { c: q.name }); await gather(TIME.risk, everyone, { page: () => ({ step: "pick", head: `${q.name}. How many seats will you risk?`, list: ways }), local: (got) => S.choose("How many seats will you risk?", ways, got), bot: () => [after(1200, 4500), one(risks)], take: (i, v) => { if (!risks.includes(v)) return false; bet[i] = v; S.note(i, "Ready"); S.hop(i); return true; } });
+    if (!alive()) return; tidy(); S.show(q.q); S.say(""); S.hear("drum"); await gather(TIME.last, everyone, { page: () => ({ step: "type", q: q.q, note: "Nobody can see your answer yet." }), local: (got) => S.choose("Which is it?", four(q), got), bot: (i) => [after(4000, 9000), knows(seats[i].p, .5) ? q.a[0].text : one(q.no)], take: (i, v) => { v = text(v); if (!v) return false; said[i] = v; S.note(i, "Answered"); S.hop(i); return true; } });
+    if (!alive()) return; watch("Eyes on the TV", "Here come the answers"); tidy(); quip("reveal"); S.hear("drum"); await nap(1700); const ok = seats.map((_, i) => right(q, said[i])); // the wrong ones first, so nobody loses the seats somebody has just won
+    for (const i of everyone.filter((i) => !ok[i])) { if (!alive()) return; const k = lose(now, seats[i].side, bet[i]); S.light(i); S.note(i, said[i] || "No answer", "miss"); put(); S.hear("daft"); S.say(`“${said[i] || "Nothing"}”. ${k ? `${k} people walk out.` : "Nobody left to walk out."}`); tell(i, { step: "watch", big: "Not this time", text: `It was ${q.a[0].text}`, good: false }); await nap(1500); }
+    if (!alive()) return; S.light(); S.show(q.a[0].text, { answer: true }); S.say(`The answer is “${q.a[0].text}”.`); S.hear("score"); await nap(2000);
+    for (const i of everyone.filter((i) => ok[i])) { if (!alive()) return; win(now, seats[i].side, bet[i]); S.light(i); S.note(i, `+${bet[i]}`, "hit"); S.hop(i); put(); S.hear("some"); S.say(`${seats[i].name} knew it! ${bet[i]} more for ${SIDE[seats[i].side]}.`); tell(i, { step: "watch", big: "You knew it!", text: `${bet[i]} seats for your side`, good: true }); await nap(1500); }
+    await nap(900); S.light();
+  }
+
+  const cats = deal("bumsboard", BOARD, COLS * 2, (x) => x.name), [last] = deal("bumslast", LAST, 1, (x) => x.q); put(); quip("hello"); watch("Welcome to the studio", "Eyes on the TV"); await nap(2600);
+  for (const [k, b] of BOARDS.entries()) { if (!alive()) return; await boardRound(b, cats.slice(k * COLS, (k + 1) * COLS), !k); if (!alive()) return; await nap(300); }
+  await lastRound(last); if (!alive()) return;
+  const won = now.L === now.R ? "" : now.L > now.R ? "L" : "R", lo = Math.min(now.L, now.R), hi = Math.max(now.L, now.R); seats.forEach((s) => { s.p.score = now[s.side]; });
+  tidy(); S.question(""); S.clear(); S.win(won); S.hear("win"); quip(won ? "win" : "draw", { s: SIDE[won] }); all((i) => ({ step: "watch", big: !won ? "It’s a draw!" : seats[i].side === won ? "Your side wins!" : `${SIDE[won]} wins`, text: `${now.L} to ${now.R}`, good: !won || seats[i].side === won }));
+  await S.shout(won ? `${SIDE[won]} wins!` : "It’s a draw!", `${hi} seats to ${lo}`, 4200); if (!alive()) return;
   window.removeEventListener("gamesroom:leave", over); over(); if (phones) phoneWait("That’s our show. Eyes on the TV.");
-  finish(ui.body, game, seats.map((s) => s.p), { lines: [won ? `${SIDE[won]} won, ${total.L} to ${total.R}.` : `A draw, ${total.L} each.`], onAgain: () => play(root, game) });
+  finish(ui.body, game, seats.map((s) => s.p), { lines: [won ? `${SIDE[won]} won, ${hi} seats to ${lo}.` : `A draw, ${hi} seats each.`], onAgain: () => play(root, game) });
 }

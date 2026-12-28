@@ -1,4 +1,4 @@
-// BUMS ON SEATS, the main screen: a studio, a grandstand with an audience of a hundred chips, five hanging screens, Dickie Velour, and everybody's name along the bottom.
+// BUMS ON SEATS, the main screen: a studio, a grandstand with a hundred seats, the wall of screens with the board on it, Dickie Velour, and everybody's name along the bottom.
 // Kevin 2026-12-28: "like a game show", "the host needs to be the same chip style as our players". Everything sits on a page of 1600 x 900. The studio and its audience are one layer
 // (they have to stay together), the rest is another, so on a screen that isn't 16:9 the studio fills it and the writing stays clear of the seats.
 // The game is games/table/bums-on-seats.js, the rules lib/bumsrules.js, the looks css/bums.css. The audience is made by tools/profile-chips/bums.js.
@@ -10,17 +10,17 @@ const W = 1600, H = 900, TV = document.documentElement.classList.contains("tv"),
 /** The five rows: where the bottoms of the chips are, the first and last seat, and how big a chip is. */
 const ROWS = [[290, 378, 1222, 38], [339, 350, 1250, 40], [394, 326, 1274, 43], [451, 296, 1304, 46], [518, 262, 1338, 50]], COLS = 20, KINDS = 8;
 const COLOR = { L: "#ff3d8b", R: "#ffc21a" };
-export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["ripple", 0, .7], ["applause", .1, .5]], big: [["ripple", 0, .7], ["applause", .1, 1]], none: [["awww", 0, .8]], drum: [["drum", 0, .7]], start: "bell", score: [["coins", 0, .7]], double: [["register", 0, .8]], push: [["swipe", 0, 1.6]], daft: [["boing", 0, .5]], laugh: [["laugh", 0, .7]], vote: [["ooh", 0, .8]], win: [["jackpot", 0, .9], ["applause", .4, 1]], time: "timeup", tick: "tick" });
+export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["ripple", 0, .7], ["applause", .1, .5]], big: [["ripple", 0, .7], ["applause", .1, 1]], none: [["awww", 0, .8]], drum: [["drum", 0, .7]], start: "bell", score: [["coins", 0, .7]], double: [["register", 0, .8]], push: [["swipe", 0, 1.6]], daft: [["boing", 0, .5]], gold: [["ooh", 0, .8], ["register", 0, .8]], buzz: [["bell", 0, .8]], win: [["jackpot", 0, .9], ["applause", .4, 1]], time: "timeup", tick: "tick" });
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
 let art = null;
 /** The pictures, so the studio is there when the lobby closes. */
 export const studioReady = () => (art ||= Promise.all([load(DIR + "crowd.webp"), load(DIR + "stand.webp"), load(DIR + "dickie.webp"), document.fonts?.load('30px "Bowlby One"')]));
 
 export function bumsStage(ui, seats, { solo = false } = {}) {
-  const cv = h("canvas", { class: "bm-crowd", "aria-hidden": "true" }), g = cv.getContext("2d"), q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
-  const side = (c, name) => { const n = h("b", {}, "0"), t = h("small"); return { el: h("div", { class: `bm-score ${c}` }, n, name, t), n, t, now: 0 }; }, sc = { L: side("L", "Stage Left"), R: side("R", "Stage Right") };
+  const cv = h("canvas", { class: "bm-crowd", "aria-hidden": "true" }), g = cv.getContext("2d"), q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), wall = h("div", { class: "bm-wall" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
+  const side = (c, name) => { const n = h("b", {}, "0"), t = h("small", {}, "seats"); return { el: h("div", { class: `bm-score ${c}` }, n, name, t), n, t, now: 0 }; }, sc = { L: side("L", "Stage Left"), R: side("R", "Stage Right") };
   const line = h("p", { class: "bm-line" }), box = h("div", { class: "bm-box" }), host = h("img", { class: "bm-host", src: DIR + "dickie.webp", alt: "Dickie Velour", draggable: "false" }), big = h("div", { class: "bm-big" });
-  const top = h("div", { class: "bm-top" }, q, row, clk, sc.L.el, sc.R.el, big), mid = h("div", { class: "bm-mid" }, host, line, box), foot = h("div", { class: "bm-foot" });
+  const top = h("div", { class: "bm-top" }, q, wall, row, sc.L.el, sc.R.el, big), mid = h("div", { class: "bm-mid" }, host, line, box, clk), foot = h("div", { class: "bm-foot" });
   const back = h("div", { class: "bm-back" }, h("img", { class: "bm-bg", src: DIR + "stand.webp", alt: "" }), cv), page = h("div", { class: "bm-page" }, top, mid, foot), stage = h("div", { class: "bm" + (solo ? " solo" : ""), id: "bm" }, h("i", { class: "bm-fill" }), back, page, sr);
   ui.body.replaceChildren(stage); let alive = true;
 
@@ -44,61 +44,75 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
   };
 
   /* ---------- the audience ---------- */
-  let sheet = null, dark = null, raf = 0; const lit = Array(100).fill(""), since = Array(100).fill(-1e9), rings = {};
+  let sheet = null, raf = 0; const lit = Array(100).fill(""), was = Array(100).fill(""), since = Array(100).fill(-1e9), rings = {};
   const spot = (id) => { const r = id % 5, c = (id - r) / 5, [y, x0, x1, z] = ROWS[r]; return [x0 + (x1 - x0) / COLS * (c + .5), y - z / 2 - 1, z, (c * 3 + r * 5 + (c >> 2)) % KINDS]; };
   const ring = (c) => (rings[c] ||= (() => { const e = document.createElement("canvas"); e.width = e.height = 128; const x = e.getContext("2d"); x.shadowColor = c; x.shadowBlur = 22; x.fillStyle = c; x.beginPath(); x.arc(64, 64, 42, 0, 7); x.fill(); x.fill(); return e; })());
   function paint(now = performance.now()) {
     if (!sheet || !alive) return false; g.clearRect(200, 210, 1200, 330); const cw = sheet.width / KINDS, ch = sheet.height; let busy = false;
     for (let r = 0; r < 5; r++) for (let c = 0; c < COLS; c++) {
       const id = c * 5 + r, [x, y, z, k] = spot(id), s = lit[id], t = (now - since[id]) / 420, hop = t > 0 && t < 1 ? Math.sin(t * Math.PI) * 15 : 0, w = z / .458, hh = w * ch / cw; if (t < 1) busy = true;
-      if (s) g.drawImage(ring(COLOR[s]), x - z * .8, y - hop - z * .8, z * 1.6, z * 1.6);
-      g.drawImage(s || t < 0 ? sheet : dark, k * cw, 0, cw, ch, x - w / 2, y - hop - .65 * hh, w, hh);
+      const who = t < 0 ? was[id] : s; if (!who) continue; // an empty seat
+      g.drawImage(ring(COLOR[who]), x - z * .8, y - hop - z * .8, z * 1.6, z * 1.6); g.drawImage(sheet, k * cw, 0, cw, ch, x - w / 2, y - hop - .65 * hh, w, hh);
     }
     return busy;
   }
   const run = (now) => { raf = 0; if (paint(now) && alive) raf = requestAnimationFrame(run); }, wake = () => { raf ||= requestAnimationFrame(run); };
-  /** l seats on the left and r on the right are lit. The new ones hop, one after the other. */
+  /** l seats are taken on the left and r on the right. Newcomers hop in one after the other, and so does anybody who changes sides. */
   function crowd(l, r, quick = false) {
-    const now = performance.now(); let a = 0, b = 0; for (let i = 0; i < 100; i++) { const id = i, s = id < l ? "L" : id >= 100 - r ? "R" : ""; if (s !== lit[id]) { lit[id] = s; if (s && !quick) since[id] = now + (s === "L" ? a++ : 0) * 16; } }
+    const now = performance.now(); let a = 0, b = 0; for (let i = 0; i < 100; i++) { const id = i, s = id < l ? "L" : id >= 100 - r ? "R" : ""; if (s !== lit[id]) { was[id] = lit[id]; lit[id] = s; if (s && !quick) since[id] = now + (s === "L" ? a++ : 0) * 16; } }
     for (let id = 99; id >= 0; id--) if (since[id] >= now && lit[id] === "R") since[id] = now + b++ * 16; wake();
   }
-  studioReady().then(([im]) => { if (!im.width) return; sheet = im; dark = document.createElement("canvas"); dark.width = im.width; dark.height = im.height; const x = dark.getContext("2d"); x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(8,6,28,.62)"; x.fillRect(0, 0, dark.width, dark.height); wake(); });
+  studioReady().then(([im]) => { if (!im.width) return; sheet = im; wake(); });
   size(); window.addEventListener("resize", size);
 
   /* ---------- the hanging screens ---------- */
-  const shrink = (e, from, room) => { let f = from; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > room || e.offsetHeight > 64)) e.style.fontSize = (f -= 1) + "px"; };
+  const shrink = (e, from, room, tall = 64) => { let f = from; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > room || e.offsetHeight > tall)) e.style.fontSize = (f -= 1) + "px"; };
   let screens = [];
-  /** A new row of dark screens. */
-  function hang(count, wide = false) { screens = Array.from({ length: count }, () => { const e = h("div", { class: "bm-scr" }); return e; }); row.className = "bm-row on" + (wide ? " wide" : ""); row.style.setProperty("--n", count); row.replaceChildren(...screens); clk.classList.toggle("mid", wide && count === 2); }
-  /** Something on screen i: text, what is on its badge, whose it is ("L", "R" or ""), or a player's face. */
-  function show(i, text, badge = "", s = "", { dim = false, face = null, wide = row.classList.contains("wide") } = {}) {
-    const e = screens[i]; if (!e) return; const t = h("span", {}, text), kids = []; if (face) { const f = h("div", { class: "bm-mug" }); face.chip.then((c) => c && f.append(copy(c, 150))); kids.push(f); } kids.push(t); if (badge !== "") kids.push(h("i", { class: "bm-n" }, String(badge)));
-    e.className = `bm-scr ${s} ${s ? "on" : ""} ${dim ? "dim" : ""} ${face ? "who" : ""}`; e.replaceChildren(...kids); if (!face) shrink(t, wide ? 38 : 27, e.clientWidth - (wide && badge !== "" ? 160 : 20)); e.classList.add("pop");
+  /** The clue, or the answer to it, on one long screen. badge: what it was worth. s: whose it is ("L", "R" or ""). */
+  function show(text, { badge = "", s = "", answer = false } = {}) {
+    wall.classList.remove("on"); const e = h("div", { class: `bm-scr ${s} ${s ? "on" : ""} ${answer ? "ans" : ""}` }), t = h("span", {}, text); e.append(t); if (badge !== "") e.append(h("i", { class: "bm-n" }, String(badge)));
+    row.classList.add("on"); row.replaceChildren(e); shrink(t, answer ? 52 : 37, e.clientWidth - (badge !== "" ? 190 : 50), 84); e.classList.add("pop"); if (!answer) sr.textContent = text;
   }
-  const clear = () => { row.className = "bm-row"; screens = []; };
+  /** The wall: list = the categories' names, pay = what the rows are worth. */
+  let tiles = [];
+  function board(list, pay) {
+    tiles = list.map((_, c) => pay.map((n, r) => h("button", { type: "button", class: "bm-tile", disabled: true, "aria-label": `${list[c]}, ${n} seats`, dataset: { c, r } }, String(n))));
+    wall.style.setProperty("--n", list.length); wall.replaceChildren(...list.map((name) => h("div", { class: "bm-cat" }, h("span", {}, name))), ...pay.flatMap((_, r) => tiles.map((col) => col[r])));
+    wall.querySelectorAll(".bm-cat span").forEach((e) => { let f = 25; e.style.fontSize = f + "px"; while (f > 14 && (e.scrollWidth > e.parentElement.clientWidth - 14 || e.offsetHeight > 66)) e.style.fontSize = (f -= 1) + "px"; });
+  }
+  function wallUp() { q.textContent = ""; row.className = "bm-row"; wall.classList.add("on"); }
+  async function flash(c, r) { const e = tiles[c][r]; e.classList.add("hot"); await sleep(850); e.classList.remove("hot"); e.classList.add("gone"); }
+  /** Whoever is at the TV picks a tile, with the mouse, a finger or the arrows. */
+  function pickTile(done) {
+    const open = tiles.flat().filter((e) => !e.classList.contains("gone")), stop = () => { tiles.flat().forEach((e) => { e.disabled = true; e.onclick = null; }); wall.onkeydown = null; stopPick = () => {}; }; wall.classList.add("mine"); stopPick = () => { wall.classList.remove("mine"); stop(); };
+    open.forEach((e) => { e.disabled = false; e.onclick = () => { stopPick(); done([+e.dataset.c, +e.dataset.r]); }; });
+    wall.onkeydown = (k) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k.key], a = document.activeElement?.dataset; if (!d || a?.c == null) return; k.preventDefault(); k.stopPropagation();
+      const far = (e) => { const x = (e.dataset.c - a.c), y = (e.dataset.r - a.r), on = x * d[0] + y * d[1], off = Math.abs(d[0] ? y : x); return on > 0 ? on + off * 3 : 99; }, best = open.reduce((m, e) => (far(e) < far(m) ? e : m)); if (far(best) < 99) best.focus();
+    };
+    open[0]?.focus({ preventScroll: true });
+  }
+  let stopPick = () => {};
+  const clear = () => { row.className = "bm-row"; wall.classList.remove("on"); };
 
   /* ---------- Dickie, the clock and the scores ---------- */
   let hush = 0;
   function say(text) { clearTimeout(hush); line.replaceChildren(text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.style.fontSize = text.length > 62 ? "24px" : ""; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); hush = setTimeout(() => host.classList.remove("talk"), 700 + text.length * 32); sr.textContent = text; }
   let sec = -1; const clock = (ms) => { const s = ms == null ? -1 : Math.ceil(ms / 1000); if (s === sec) return; sec = s; clk.textContent = s < 0 ? "" : s; clk.classList.toggle("low", s >= 0 && s <= 5); if (s > 0 && s <= 5) bumsSfx("tick"); };
-  function score(s, v, total) { const x = sc[s]; x.t.textContent = `${total} in total`; if (x.now === v) return; const from = x.now, t0 = performance.now(); x.now = v; if (v < from || v - from < 2) { x.n.textContent = v; return; } const step = () => { if (!alive || x.now !== v) return; const t = min(1, (performance.now() - t0) / 600); x.n.textContent = round(from + (v - from) * t); if (t < 1) requestAnimationFrame(step); }; step(); }
+  function score(s, v) { const x = sc[s]; x.t.textContent = v === 1 ? "seat" : "seats"; if (x.now === v) return; const from = x.now, t0 = performance.now(); x.now = v; if (v < from || v - from < 2) { x.n.textContent = v; return; } const step = () => { if (!alive || x.now !== v) return; const t = min(1, (performance.now() - t0) / 600); x.n.textContent = round(from + (v - from) * t); if (t < 1) requestAnimationFrame(step); }; step(); }
   async function shout(a, b = "", ms = 1800) { big.replaceChildren(h("b", {}, a), b ? h("span", {}, b) : ""); big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); stage.classList.add("loud"); const mine = shout.k = {}; await sleep(ms); if (shout.k === mine) { big.classList.remove("on"); stage.classList.remove("loud"); } }
 
   /* ---------- playing at the TV ---------- */
-  const take = () => { box.replaceChildren(); box.className = "bm-box"; stage.classList.remove("asking"); };
-  /** A box to type in. onSay(text) gives back what became of it: true, or a word or two to show. */
-  function type(label, room, onSay) {
-    take(); stage.classList.add("asking"); box.className = "bm-box on"; const input = h("input", { class: "bm-in", maxlength: 32, autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "send", placeholder: "Type an answer", "aria-label": "Your answer" }), got = h("div", { class: "bm-got" }), btn = h("button", { type: "submit", class: "bm-btn" }, label); let left = room;
-    const f = h("form", { onsubmit: (e) => { e.preventDefault(); const v = input.value.trim(); if (!v) return; const r = onSay(v); input.value = ""; if (r !== false) { got.prepend(h("span", { class: r === true ? "" : r.ok ? "yes" : "no" }, r === true ? v : r.text)); if (--left <= 0) { input.disabled = btn.disabled = true; input.placeholder = "That’s your lot"; } } if (!input.disabled) input.focus(); } }, input, btn);
-    box.append(f, got); setTimeout(() => input.focus({ preventScroll: true }), 60);
-  }
+  const take = () => { stopPick(); box.replaceChildren(); box.className = "bm-box"; stage.classList.remove("asking"); };
+  /** One big button. It wakes up when the buzzers come on. */
+  function buzzer(done) { take(); stage.classList.add("asking"); box.className = "bm-box on"; const b = h("button", { type: "button", class: "bm-btn bm-buzz", disabled: true, onclick: () => { take(); done(1); } }, "Wait for it…"); box.append(b); return () => { b.disabled = false; b.textContent = "Buzz!"; b.focus({ preventScroll: true }); }; }
   /** Buttons to choose from. */
   const choose = (title, list, done) => { take(); stage.classList.add("asking"); box.className = "bm-box on"; const b = list.map(([v, t]) => h("button", { type: "button", class: "bm-btn", onclick: () => { take(); done(v); } }, t)); box.append(h("p", { class: "bm-ask" }, title), h("div", { class: "bm-opts" }, b)); b[0]?.focus({ preventScroll: true }); };
-  /** Press somebody's screen. */
-  const point = (done) => { screens.forEach((e, i) => { e.classList.add("can"); e.tabIndex = 0; e.setAttribute("role", "button"); e.onclick = () => { screens.forEach((x) => { x.classList.remove("can"); x.onclick = x.onkeydown = null; x.removeAttribute("tabindex"); }); e.classList.add("mine"); done(i); }; e.onkeydown = (k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); e.click(); } else if (k.key === "ArrowRight") screens[i + 1]?.focus(); else if (k.key === "ArrowLeft") screens[i - 1]?.focus(); }; }); screens[0]?.focus({ preventScroll: true }); };
 
   return {
-    get alive() { return alive && stage.isConnected; }, hear: bumsSfx, crowd, hang, show, clear, say, clock, score, shout, type, choose, point, take,
+    get alive() { return alive && stage.isConnected; }, hear: bumsSfx, crowd, show, board, wallUp, flash, pickTile, clear, say, clock, score, shout, buzzer, choose, take,
+    /** Whose turn it is: their name lights up. */
+    light(i = -1) { tags.forEach((t, k) => t.el.classList.toggle("lit", k === i)); },
     question(t) { q.textContent = t; q.style.fontSize = t.length > 46 ? "34px" : ""; q.classList.remove("in"); void q.offsetWidth; q.classList.add("in"); sr.textContent = t; },
     note(i, t = "", c = "") { tags[i].note.textContent = t; tags[i].note.className = c; tags[i].note.style.fontSize = t.length > 16 ? max(12, 17 - (t.length - 16) * .55) + "px" : ""; }, hop(i) { const f = tags[i].face; f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }, win(s) { seats.forEach((x, i) => tags[i].el.classList.toggle("won", !s || x.side === s)); },
     stop() { alive = false; cancelAnimationFrame(raf); clearTimeout(hush); window.removeEventListener("resize", size); },
