@@ -59,9 +59,9 @@ function bet(m, ctx) {
     h("p", { class: "bj-note" }, `You have ${fmt(left)} left.`)),
     R(clock(m.ms, ring),
     h("div", { class: "bj-duo" },
-      h("button", { type: "button", class: "bj-pbtn", onclick: () => send({ op: "clear" }) }, "Clear"),
-      h("button", { type: "button", class: "bj-pbtn", disabled: !m.last || m.last > m.chipsAll ? true : null, onclick: () => send({ op: "rebet" }) }, m.last ? `Rebet ${fmt(m.last)}` : "Rebet")),
-    h("button", { type: "button", class: "bj-pbtn on", disabled: m.bet ? null : true, onclick: () => send({ op: "done" }) }, "Deal me in"),
+      h("button", { type: "button", class: "bj-pbtn", onclick: () => send({ op: "clear" }) }, h("span", {}, "Clear")),
+      h("button", { type: "button", class: "bj-pbtn", disabled: !m.last || m.last > m.chipsAll ? true : null, onclick: () => send({ op: "rebet" }) }, h("span", {}, m.last ? `Rebet ${fmt(m.last)}` : "Rebet"))),
+    h("button", { type: "button", class: "bj-pbtn on", disabled: m.bet ? null : true, onclick: () => send({ op: "done" }) }, h("span", {}, "Deal me in")),
     h("button", { type: "button", class: "bj-pbtn quiet", onclick: () => { send({ op: "clear" }); setTimeout(() => send({ op: "done" }), 80); } }, "Sit this one out"))));
 }
 
@@ -86,7 +86,7 @@ function turn(m, ctx) {
   let lastTap = 0;
   drag(felt, { slop: 14, end: (dx, dy, vx) => { if (Math.abs(dx) > 60 || Math.abs(vx) > 0.6) go("stand"); },
     tap: () => { const now = Date.now(); if (now - lastTap < 380) go("hit"); else feel.tick && feel.tick(); lastTap = now; } });
-  const b = (id, label, ok = true, on = false) => h("button", { type: "button", class: "bj-pbtn" + (on ? " on" : ""), disabled: ok ? null : true, onclick: () => go(id) }, label);
+  const b = (id, label, ok = true, on = false) => h("button", { type: "button", class: "bj-pbtn" + (on ? " on" : ""), disabled: ok ? null : true, onclick: () => go(id) }, h("span", {}, label));
   ctx.screen(h("div", { class: "bj-p" }, ttl(), L(
     h("div", { class: "bj-sub" }, "Dealer shows", ...(m.dealer || []).map((c) => cardEl(c))),
     m.hands.length > 1 ? h("div", { class: "bj-sub" }, `Playing hand ${m.hi + 1} of ${m.hands.length}`) : null,

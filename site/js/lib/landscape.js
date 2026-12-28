@@ -27,7 +27,7 @@ function turnPage() {
   page.setAttribute("role", "dialog");
   page.setAttribute("aria-label", "Turn your phone sideways");
   page.innerHTML = `<div class="turn-in">
-    <div class="wsign turn-sign" aria-hidden="true">${SIGN.replace('viewBox="0 0 980 760"', 'viewBox="10 0 960 630"')}</div>
+    <div class="wsign turn-sign" aria-hidden="true">${SIGN}</div>
     ${TURN}
     <h2 class="turn-t">Turn your phone<br>sideways</h2>
     <p class="turn-p">The Games Room plays in landscape, like a little TV in your hands.</p>

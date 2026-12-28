@@ -448,13 +448,13 @@ async function playRound(G) {
   function railWait() { railInfo(); }
   function betRail(s, onDone, onChange) {
     const tx = railText("Place your bet", ""), big = tx.querySelector("b");
-    const deal = h("button", { type: "button", class: "vp-b on" }, "Deal");
-    const rebet = h("button", { type: "button", class: "vp-b" }, s.last ? `Rebet ${fmt(s.last)}` : "Clear");
+    const deal = h("button", { type: "button", class: "vp-b on" }, h("span", {}, "Deal"));
+    const word = h("span", {}, s.last ? `Rebet ${fmt(s.last)}` : "Clear"), rebet = h("button", { type: "button", class: "vp-b" }, word);
     const chips = CHIPS.map((v) => { const b = h("button", { type: "button", class: "bj-chip", "aria-label": `Add ${v}`, onclick: () => { addBet(s, v); sync(); } }, chipEl(v)); b.v = v; return b; });
     const sync = () => {
       big.textContent = s.bet ? `Bet ${fmt(s.bet)}` : "Tap chips to bet";
       deal.disabled = !s.bet;
-      if (s.last) rebet.textContent = s.bet === s.last ? "Clear" : `Rebet ${fmt(s.last)}`;
+      if (s.last) word.textContent = s.bet === s.last ? "Clear" : `Rebet ${fmt(s.last)}`;
       for (const b of chips) b.disabled = b.v > s.p.score - s.bet;
       onChange();
     };
@@ -466,7 +466,7 @@ async function playRound(G) {
   }
   function playRail(s, hd) {
     const can = moves(s, hd), v = value(hd.cards), up = value(dealerCards.slice(0, 1)).total;
-    const b = (id, label, ok = true, on = false) => h("button", { type: "button", class: "vp-b" + (on ? " on" : ""), disabled: ok ? null : true, onclick: () => s.answer && s.answer(id) }, label);
+    const b = (id, label, ok = true, on = false) => h("button", { type: "button", class: "vp-b" + (on ? " on" : ""), disabled: ok ? null : true, onclick: () => s.answer && s.answer(id) }, h("span", {}, label));
     T.rail.replaceChildren(railText(s.hands.length > 1 ? `Hand ${s.hands.indexOf(hd) + 1} of ${s.hands.length}` : "Your go", `${v.soft && v.total < 21 ? "Soft " : ""}${v.total} vs ${up === 11 ? "an Ace" : up === 8 ? "an 8" : `a ${up}`}`),
       h("div", { class: "vp-go" }, b("hit", "Hit", true, true), b("stand", "Stand"), b("double", "Double", can.double), b("split", "Split", can.split), railRight(String(Math.ceil(s.left / 1000)))));
     T.rail.querySelector(".vp-go button")?.focus({ preventScroll: true });

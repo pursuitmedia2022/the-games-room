@@ -132,8 +132,8 @@ function wire(cards, cap, pick) {
 
 // The welcome sign sits above the hub cards, like each hub's logo on its own page (Kevin 2026-12-05).
 function homeSign() {
-  const el = h("div", { class: "wsign home-sign", role: "img", "aria-label": "Welcome to the Fabulous Games Room" });
-  el.innerHTML = SIGN.replace('viewBox="0 0 980 760"', 'viewBox="10 0 960 630"');
+  const el = h("div", { class: "wsign home-sign", role: "img", "aria-label": "The Games Room" });
+  el.innerHTML = SIGN;
   return el;
 }
 function home() {

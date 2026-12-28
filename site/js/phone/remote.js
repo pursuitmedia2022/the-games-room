@@ -65,8 +65,8 @@ function cardsView(m) {
       h("button", { type: "button", class: "rm-back", "aria-label": "Back to the table", html: BACK, onclick: () => act("back") }),
       h("img", { class: "rm-hublogo", src: hub.logo, alt: hub.name }));
   } else {
-    head = h("div", { class: "rm-head" }, h("div", { class: "rm-sign", role: "img", "aria-label": "Welcome to the Fabulous Games Room",
-      html: SIGN.replace('viewBox="0 0 980 760"', 'viewBox="10 0 960 630"') }));
+    head = h("div", { class: "rm-head" }, h("div", { class: "rm-sign", role: "img", "aria-label": "The Games Room",
+      html: SIGN }));
   }
   const el = h("div", { class: "rm-view rm-cards" + (hub ? " hub" : "") }, head, row, dots, cap, foot);
   let selId = "", touched = 0, settle = 0;
