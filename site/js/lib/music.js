@@ -18,6 +18,7 @@ const TRACKS = {
   menu: T("capitalism-smug-lounge", 64, 112, .13),
   // Last Card (Kevin 2026-12-25): "Brand New Cape" is sung once on the start screen, then "Funky Felony" loops under the game
   brandnewcape: N("brandnewcape", 33.71939, .26), lastcard: N("felony", 22.84685, .13),
+  cutpool: N("cutpool", 8, .3), cutbar: N("cutbar", 8, .3), cutjet: N("cutjet", 8, .3), cuttub: N("cuttub", 8, .3), cutdivorce: N("cutdivorce", 8, .3), cutbust: N("cutbust", 8, .3), // Capitalism's cut scenes, tune and sounds together (lib/capcuts.js)
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   sneeze: N("sneeze", 11.4, .26), // the intro film: the end of Splash! (lib/spfilm.js)

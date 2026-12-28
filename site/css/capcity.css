@@ -271,3 +271,15 @@
 .cc-small .cc-card.top .cc-n { right: calc(92 * var(--us)); bottom: calc(27 * var(--us)); font-size: calc(17 * var(--us) * var(--nk, 1)); letter-spacing: .03em; } .cc-small .cc-card.top .cc-dots { left: calc(18 * var(--us)); right: calc(92 * var(--us)); bottom: calc(12 * var(--us)); justify-content: flex-start; } .cc-small .cc-card.top .cc-m { bottom: calc(56 * var(--us)); font-size: calc(44 * var(--us)); } .cc-small .cc-card.top .cc-t { display: none; }
 /* phone: buttons and headings in the board's own lettering */
 .cap-pbtns .c3p-btn.c3p-btn { font-family: "Marcellus", serif; font-weight: 400; -webkit-text-stroke: .045em currentColor; letter-spacing: .1em; text-transform: uppercase; }
+
+/* ---------- the cut scenes (lib/capcuts.js): a 1920 x 1080 stage (1080 x 1500 on upright screens) shrunk to fit ---------- */
+.cu { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 60; overflow: hidden; opacity: 0; background: radial-gradient(40% 45% at var(--gx) 49%, rgba(var(--glow), .4), transparent 100%), linear-gradient(#07070a, #0b0b10 60%, #050507); }
+.cu-st { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .cu-st > *, .cu-sc > *, .cu-chip > * { position: absolute; }
+.cu-full { left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+.cu-chip { position: absolute; transform-origin: 50% 86%; } .cu-chip canvas { left: 0; top: 0; width: 100%; height: 100%; }
+.cu-shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent); }
+.cu-foam { border-radius: 50%; background: radial-gradient(closest-side, rgba(235,255,255,.7), rgba(170,240,250,.35) 60%, transparent); }
+.cu-ti { width: 0; } .cu-ti div { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; font: 400 38px/52px "Marcellus", serif; letter-spacing: .17em; -webkit-text-stroke: .04em #fff; text-transform: uppercase; color: #fff; }
+.cu-ti i { margin-left: 14px; font: 400 1.36em/1 "Oranienbaum", "Marcellus", serif; font-style: normal; letter-spacing: 0; -webkit-text-stroke: 0; color: #ffe9b0; vertical-align: -.14em; }
+.cu-cm { width: 640px; text-align: center; color: #fbf3dd; } .cu-cm p { margin: 0; font: 400 54px/1.16 "Marcellus", serif; text-shadow: 0 3px 14px #000; } .cu-cm span { display: inline-block; white-space: pre; }
+.cu-cm em { display: inline-block; margin: 20px 0 0; padding: 0 20px 8px; font: 400 74px/1.25 "Mr Dafoe", cursive; white-space: nowrap; transform: rotate(-3deg); text-shadow: 0 3px 12px #000; }
