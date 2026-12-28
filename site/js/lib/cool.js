@@ -31,7 +31,8 @@ function take(e) {
   const el = e.target;
   if (!el.getAnimations) return;
   for (const a of el.getAnimations({ subtree: !!e.pseudoElement })) {
-    if (a.animationName === e.animationName && a.effect.getTiming().iterations === Infinity) steady(a, el.matches(SWITCHED));
+    const t = a.effect.getTiming(); // quick shakes and bounces need every step, and never last long
+    if (a.animationName === e.animationName && t.iterations === Infinity && t.duration >= 400) steady(a, el.matches(SWITCHED));
   }
 }
 
