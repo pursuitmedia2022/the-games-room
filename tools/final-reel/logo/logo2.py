@@ -1,4 +1,4 @@
-# The Final Reel logo, second round (2026-12-28): the same words, letters and gold branches as logo.py 7, made richer.
+# The Final Reel logo in 3D gold (cut = the live one, picked 2026-12-28; polished and ivory = options not used): the same words, letters and gold branches as logo.py 7, made richer.
 # Needs pip bpy shapely scipy fonttools, and marcellus.ttf in $FONTS. Then crop.py makes the site file.
 # usage: FONTS=dir python3 logo2.py cut|polished|ivory 100 64 out.png
 import bpy,math,os,sys,random

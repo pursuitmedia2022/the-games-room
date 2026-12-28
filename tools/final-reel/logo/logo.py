@@ -1,4 +1,4 @@
-# The Final Reel logo in 3D gold (7 = the live one, "The Festival"; 1 to 6 and 8 = options not used). Needs pip bpy.
+# The Final Reel logo in 3D gold (older round; the live one comes from logo2.py; 7 = "The Festival"; 1 to 6 and 8 = options not used). Needs pip bpy.
 # marcellus.ttf and cinzel.ttf in $FONTS (npm @fontsource/marcellus and cinzel, turned into ttf). Then crop.py makes the site file.
 # usage: FONTS=dir python3 logo.py 7 100 48 out.png
 import bpy,math,os,sys
