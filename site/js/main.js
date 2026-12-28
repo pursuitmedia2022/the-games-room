@@ -1,4 +1,5 @@
 import { onScreen as tidyFor } from "./lib/tidy.js"; // first, so it sees every picture
+import { keepCool } from "./lib/cool.js";
 import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
@@ -33,6 +34,7 @@ import { startHere } from "./lib/here.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
+keepCool();
 
 /* Branding */
 document.title = BRAND.name;

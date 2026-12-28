@@ -9,25 +9,25 @@ import { ABC, CONS, VOWELS, POWERS, WEDGES, isLetter, isPower, money, rows } fro
 import { getPics, pic, ship, empty, put, tipping, beam, chip, words, nextScene, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
 import { ALIEN } from "../data/letterphrases.js";
 
-const W = 1600, H = 900, WX = 400, WY = 334, WR = 246, STEP = Math.PI * 2 / WEDGES, { min, max, sin, cos, abs, floor, PI, random } = Math, TV = document.documentElement.classList.contains("tv");
+const W = 1600, H = 900, WX = 400, WY = 342, WR = 258, STEP = Math.PI * 2 / WEDGES, { min, max, sin, cos, abs, floor, PI, random } = Math, TV = document.documentElement.classList.contains("tv");
 /** The eight letterboxes: picture, how wide, where the head sits (across, down), the plate, and how much of the picture is post. */
 const BOX = [["n1", 146, 0, 14, 4], ["n7", 136, 0, 6, 0], ["n3", 132, -22, 14, -6], ["n6", 146, 0, 12, 0], ["n5", 138, 0, 2, 0], ["n2", 136, 0, 18, 0], ["n4", 146, 0, 18, 0], ["n8", 164, 0, 18, 0]];
 const ASPECT = { n1: 296 / 300, n2: 329 / 300, n3: 397 / 300, n4: 293 / 300, n5: 386 / 300, n6: 322 / 300, n7: 369 / 300, n8: 273 / 300 };
 const COL = ["#2fa845", "#1788c2", "#7a3fd0", "#ec861a"];
-export const letterSfx = soundSet({ tick: [["tick", 0, .9]], arrive: "ly-arrive", beam: "ly-beam", moo: "ly-moo", spin: [["swipe", 0, 1]], tile: "tile", none: [["wrong", 0, .8]], found: [["ripple", 0, .7]], alarm: [["siren", 0, 1]], cash: "register", zap: [["m-kaboom", 0, .45]], freeze: "glass", swap: [["lc-swap", 0, .9]], crop: "harp", mind: [["lc-wild", 0, .8]], cow: "ly-moo", solved: "applause", win: "jackpot", wrong: "buzzer", chips: [["coins", 0, .8]], buzz: "bell", land: [["boing", 0, .6]], turn: [["dealt", 0, 1]] });
+export const letterSfx = soundSet({ tick: [["tick", 0, .9]], tock: [["tick", 0, 1.7], ["click", 0, .8]], arrive: "ly-arrive", beam: "ly-beam", moo: "ly-moo", spin: [["swipe", 0, 1]], tile: "tile", none: [["wrong", 0, .8]], found: [["ripple", 0, .7]], alarm: [["siren", 0, 1]], cash: "register", zap: [["m-kaboom", 0, .45]], freeze: "glass", swap: [["lc-swap", 0, .9]], crop: "harp", mind: [["lc-wild", 0, .8]], cow: "ly-moo", solved: "applause", win: "jackpot", wrong: "buzzer", chips: [["coins", 0, .8]], buzz: "bell", land: [["boing", 0, .6]], turn: [["dealt", 0, 1]] });
 /** The pictures, so the farm is there when the lobby closes. */
-export const farmReady = () => { for (const n of ["rim", "hub", "pointer", "holo", "flag", ...BOX.map((b) => b[0])]) new Image().src = `/brand/letter/${n}.webp`; return Promise.race([Promise.all([getPics(), document.fonts?.load("30px Bungee"), document.fonts?.load("30px 'Permanent Marker'")]), sleep(9000)]); };
+export const farmReady = () => { for (const n of ["rim", "hub", "pointer", "holo", "flag", "rail", "fence-post", ...BOX.map((b) => b[0])]) new Image().src = `/brand/letter/${n}.webp`; return Promise.race([Promise.all([getPics(), document.fonts?.load("30px Bungee"), document.fonts?.load("30px 'Permanent Marker'")]), sleep(9000)]); };
 
 export function letterStage(ui, seats, { party = false } = {}) {
   const cv = h("canvas", { class: "ly-cv", "aria-hidden": "true" }), g = cv.getContext("2d"), page = h("div", { class: "ly-page" }), sr = h("p", { class: "ly-sr", "aria-live": "polite" });
   const stage = h("div", { class: "ly", id: "ly" }, h("div", { class: "ly-bg" }), page, cv, sr); ui.body.replaceChildren(stage);
 
   /* ---------- the wheel ---------- */
-  const disc = h("canvas", { class: "ly-disc", width: 640, height: 640 }), lit = h("canvas", { class: "ly-lit", width: 600, height: 600 }), lg = lit.getContext("2d"), ptr = h("img", { class: "ly-ptr", src: "/brand/letter/pointer.webp", alt: "" });
+  const disc = h("canvas", { class: "ly-disc", width: 800, height: 800 }), lit = h("canvas", { class: "ly-lit", width: 600, height: 600 }), lg = lit.getContext("2d"), ptr = h("img", { class: "ly-ptr", src: "/brand/letter/pointer.webp", alt: "" });
   const wheel = h("div", { class: "ly-wheel", "aria-hidden": "true" }, disc, h("img", { class: "ly-rim", src: "/brand/letter/rim.webp", alt: "" }), lit, h("img", { class: "ly-hub", src: "/brand/letter/hub.webp", alt: "" }), ptr);
   /* ---------- the message ---------- */
-  const head = h("div", { class: "ly-head" }), msg = h("div", { class: "ly-msg" }), nth = h("div", { class: "ly-round" }), holo = h("div", { class: "ly-holo" }, nth, head, msg), tray = h("div", { class: "ly-tray" }), big = h("div", { class: "ly-big" }), line = h("p", { class: "ly-line" }), acts = h("div", { class: "ly-acts" });
-  const alien = h("div", { class: "ly-alien" }, h("img", { src: "/brand/letter/alien.webp", alt: "" }), line), stakes = h("div", { class: "ly-stakes" }), foot = h("div", { class: "ly-foot" }, h("i", { class: "ly-fence" }), h("i", { class: "ly-fence" }));
+  const head = h("div", { class: "ly-head" }), msg = h("div", { class: "ly-msg" }), nth = h("b"), sign = h("div", { class: "ly-round" }, h("i", { class: "ly-ray" }), h("i", { class: "ly-ray" }), h("i", { class: "ly-lens" }), nth), holo = h("div", { class: "ly-holo" }, sign, head, msg), tray = h("div", { class: "ly-tray" }), big = h("div", { class: "ly-big" }), line = h("p", { class: "ly-line" }), acts = h("div", { class: "ly-acts" });
+  const alien = h("div", { class: "ly-alien" }, h("img", { src: "/brand/letter/alien.webp", alt: "" }), line), stakes = h("div", { class: "ly-stakes" }), foot = h("div", { class: "ly-foot" }, h("i", { class: "ly-fence posts" }), h("i", { class: "ly-fence" }), h("i", { class: "ly-fence low" }));
   page.append(wheel, holo, tray, alien, acts, foot, big, stakes);
 
   /* ---------- the letterboxes ---------- */
@@ -52,29 +52,38 @@ export function letterStage(ui, seats, { party = false } = {}) {
   size(); window.addEventListener("resize", size);
 
   /* ---------- one clock for everything that moves ---------- */
-  let T = 0, lastT = performance.now(), ang = 0, mode = 0, spinning = null, live = false, lastTick = 0, flick = 0, dirty = true; const flights = new Set();
+  let T = 0, lastT = performance.now(), ang = 0, mode = 0, spinning = null, live = false, lastTick = 0, dirty = true; const flights = new Set();
   /** Something drawn on the big canvas for len seconds: draw(t). Resolves when it is over. */
   const fly = (len, draw, front) => new Promise((done) => { const f = { t: 0, len, draw, done, front }; flights.add(f); });
   const glow = document.createElement("canvas"); glow.width = glow.height = 64; { const q = glow.getContext("2d"), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(.16, "#ffffffc0"); r.addColorStop(.4, "#ffffff38"); r.addColorStop(1, "#fff0"); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
   const tinted = {}; const glowOf = (c) => (tinted[c] ||= (() => { const e = document.createElement("canvas"); e.width = e.height = 64; const q = e.getContext("2d"); q.drawImage(glow, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = c; q.fillRect(0, 0, 64, 64); q.globalCompositeOperation = "lighter"; q.globalAlpha = .75; q.drawImage(glow, 20, 20, 24, 24); return e; })());
-  /** The 32 lights round the rim. mode 0 round and round, 1 fast, 2 the alarm, 3 a win. */
+  /** The 32 lights round the rim. mode 0 round and round, 1 fast, 2 the alarm, 3 a win, 4 holding their breath: only the ones by the clicker, beating. */
   function lights() {
-    lg.clearRect(0, 0, 600, 600); lg.globalCompositeOperation = "lighter"; const R = 300 / 1.15 * .885;
+    lg.clearRect(0, 0, 600, 600); lg.globalCompositeOperation = "lighter"; const R = 300 / 1.15 * .93;
     for (let i = 0; i < 32; i++) {
       const a = i * PI / 16; let v, c;
       if (mode === 2) { v = (floor(T * 7) + i) % 2 ? 1 : .06; c = i % 2 ? "#ff3524" : "#57ff6a"; } else if (mode === 3) { v = rnd(i + floor(T * 12) * 37) > .45 ? 1 : .1; c = ["#57ff6a", "#35d8ff", "#ff4fd8", "#ffd84a"][i % 4]; }
+      else if (mode === 4) { const n = min(i, 32 - i); v = n < 6 ? (1 - n / 7) * (.55 + .45 * sin(T * 13)) + .1 : .07; c = "#ffd84a"; }
       else { const p = (((i / 32 * 3 - T * (mode === 1 ? 1.5 : .55)) % 1) + 1) % 1; v = .14 + .86 * (1 - p) ** 1.25; if (rnd(i + floor(T * 11) * 41) > .95) v = 1; c = mode === 1 && (i + floor(T * 6)) % 4 === 0 ? "#ff4fd8" : sin(i / 32 * PI * 4 + T * 2.2) > 0 ? "#35d8ff" : "#57ff6a"; }
-      const z = 34 + 74 * v; lg.globalAlpha = .12 + .88 * v; lg.drawImage(glowOf(c), 300 + sin(a) * R - z / 2, 300 - cos(a) * R - z / 2, z, z);
+      const z = 27 + 60 * v; lg.globalAlpha = .12 + .88 * v; lg.drawImage(glowOf(c), 300 + sin(a) * R - z / 2, 300 - cos(a) * R - z / 2, z, z);
     } lg.globalAlpha = 1; lg.globalCompositeOperation = "source-over";
+  }
+  // The clicker: every peg pushes it over until it slips off and springs back. Fast, it rattles; slow, you can watch it bend and wait for it (Kevin 2026-12-28: "make the clicker be more dramatic as it slows and does the last minute click or sit on the wedge").
+  const HOLD = .34; let bend = 0, bv = 0; // HOLD: how far past the top a peg gets, in wedges, before the clicker slips off it
+  function clicker(dt, was) {
+    const ph = ((ang / STEP + .5) % 1 + 1) % 1, speed = abs(ang - was) / STEP / (dt || 1), w = floor(ang / STEP + .5 - HOLD), push = ph < HOLD ? Math.atan(ph * STEP * .83 / .12) : 0;
+    if (w > lastTick && spinning) letterSfx(speed > 7 ? "tick" : "tock"); if (w !== lastTick) lastTick = w;
+    if (speed > 11) { bend = .34 + random() * .22; bv = 0; return; }
+    for (let i = 0; i < 4; i++) { bv += (-1100 * bend - 13 * bv) * dt / 4; bend += bv * dt / 4; if (bend < push) { bend = push; bv = 0; } }
   }
   let odd = 0;
   function frame() {
     if (!alive) return; if (!stage.isConnected) return stop(); requestAnimationFrame(frame);
     const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
     if (live) {
-      if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
-      const w = floor(ang / STEP + .5); if (w !== lastTick) { lastTick = w; flick = 1; if (spinning) letterSfx("tick"); } flick = max(0, flick - dt * 7);
-      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${flick * 22}deg)`; if (!TV || (odd ^= 1)) lights();
+      const was = ang; if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.way ? spinning.way(spinning.t) : spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
+      clicker(dt, was);
+      disc.style.transform = `rotate(${ang}rad)`; ptr.style.transform = `rotate(${-bend}rad)`; if (!TV || (odd ^= 1)) lights();
     }
     if (flights.size || dirty) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k * d, 0, 0, k * d, ox * d, oy * d); dirty = flights.size > 0;
@@ -88,13 +97,13 @@ export function letterStage(ui, seats, { party = false } = {}) {
   /* ---------- the wheel's face ---------- */
   let wedges = [];
   function paintWheel() {
-    const q = disc.getContext("2d"), P = 320; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, 640, 640); q.translate(P, P); const best = max(...wedges.filter((v) => v > 0));
+    const q = disc.getContext("2d"), P = 320; q.setTransform(1.25, 0, 0, 1.25, 0, 0); q.clearRect(0, 0, 640, 640); q.translate(P, P); const best = max(...wedges.filter((v) => v > 0));
     wedges.forEach((v, i) => {
       const pw = isPower(v), bad = v === "abducted", top = v === best, a = (i - .5) * STEP - PI / 2, c = bad ? "#0c1216" : top ? "#f4b91c" : pw ? "#c21fae" : COL[i % 4];
       q.fillStyle = c; q.beginPath(); q.moveTo(0, 0); q.arc(0, 0, 316, a, a + STEP); q.fill(); const r = q.createRadialGradient(0, 0, 50, 0, 0, 316); r.addColorStop(0, "rgba(0,0,0,.5)"); r.addColorStop(.72, "rgba(0,0,0,0)"); r.addColorStop(1, "rgba(0,0,0,.32)"); q.fillStyle = r; q.fill();
       q.save(); q.rotate(i * STEP);
-      if (pw) { const m = pic(POWERS[v].pic), z = 96 / max(m.width, m.height); q.shadowColor = "rgba(0,0,0,.7)"; q.shadowBlur = 6; q.drawImage(m, -m.width * z / 2, -236 - m.height * z / 2, m.width * z, m.height * z); }
-      else { const t = bad ? "ABDUCTED" : String(v); q.translate(0, -196); q.rotate(-PI / 2); q.textAlign = "center"; q.textBaseline = "middle"; q.font = `800 ${bad ? 34 : t.length > 3 ? 54 : 62}px "Open Sans", sans-serif`; q.shadowColor = "rgba(0,0,0,.65)"; q.shadowBlur = 4; q.shadowOffsetY = 2; q.fillStyle = bad ? "#8dff5e" : top ? "#3a2200" : "#fff"; q.fillText(t, 0, 0); }
+      if (pw) { const m = pic(POWERS[v].pic), z = 82 / max(m.width, m.height); q.shadowColor = "rgba(0,0,0,.7)"; q.shadowBlur = 6; q.drawImage(m, -m.width * z / 2, -228 - m.height * z / 2, m.width * z, m.height * z); }
+      else { const t = bad ? "ABDUCTED" : String(v); q.translate(0, bad ? -200 : -206); q.rotate(-PI / 2); q.textAlign = "center"; q.textBaseline = "middle"; q.font = `800 ${bad ? 31 : t.length > 3 ? 47 : 54}px "Open Sans", sans-serif`; q.shadowColor = "rgba(0,0,0,.65)"; q.shadowBlur = 4; q.shadowOffsetY = 2; q.fillStyle = bad ? "#8dff5e" : top ? "#3a2200" : "#fff"; q.fillText(t, 0, 0); }
       q.restore();
     });
     for (let i = 0; i < WEDGES; i++) { q.save(); q.rotate((i - .5) * STEP); q.fillStyle = "#dfe8ec"; q.fillRect(-1.8, -318, 3.6, 318); q.fillStyle = "#f4fbff"; q.beginPath(); q.arc(0, -302, 7, 0, 7); q.fill(); q.fillStyle = "#6d7d86"; q.beginPath(); q.arc(1, -300, 3.6, 0, 7); q.fill(); q.restore(); }
@@ -163,7 +172,7 @@ export function letterStage(ui, seats, { party = false } = {}) {
     stage.classList.remove("scene"); dirty = true;
   }
   async function zap(list) {
-    letterSfx("zap"); const spots = list.map((c) => { const b = keys[ABC.indexOf(c)]; return [798 + 27 + (ABC.indexOf(c) % 13) * 55, 402 + 25 + floor(ABC.indexOf(c) / 13) * 58, b]; });
+    letterSfx("zap"); const spots = list.map((c) => { const b = keys[ABC.indexOf(c)]; return [798 + 27 + (ABC.indexOf(c) % 13) * 55, 386 + 25 + floor(ABC.indexOf(c) / 13) * 58, b]; });
     await fly(1.2, (t) => spots.forEach(([x, y, b], j) => { const s = u(t, j * .16, j * .16 + .3), e = u(t, j * .16 + .2, j * .16 + .7); g.save(); g.globalCompositeOperation = "lighter"; if (s > 0 && s < 1) for (const [w, a] of [[12, .35], [4, 1]]) { g.strokeStyle = `rgba(255,90,60,${a})`; g.lineWidth = w; g.beginPath(); g.moveTo(WX, WY); g.lineTo(x, y); g.stroke(); } if (e > 0 && e < 1) { b.classList.add("off", "burnt"); const r = 20 + 60 * out(e), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,220,${1 - e})`); q.addColorStop(.4, `rgba(255,140,40,${.8 * (1 - e)})`); q.addColorStop(1, "rgba(255,60,20,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.restore(); }));
   }
   /** A ray from the saucer to somebody's letterbox. */
@@ -206,7 +215,14 @@ export function letterStage(ui, seats, { party = false } = {}) {
     turn(i) { S.forEach((s, j) => s.el.classList.toggle("on", j === i)); if (i >= 0) letterSfx("turn"); },
     cow(i, on) { S[i].el.classList.toggle("cowed", !!on); }, ice(i, on) { S[i].el.classList.toggle("icy", !!on); }, mind(i, on) { S[i].el.classList.toggle("minded", !!on); },
     /** Round it goes and stops on wedge i. p, 0 to 1, is how hard it was flicked. */
-    spin(i, p = .5) { mode = 1; letterSfx("spin"); const want = -i * STEP + (random() - .5) * STEP * .74, turns = 3 + Math.round(p * 3); let to = ang + turns * PI * 2; to += ((want - to) % (PI * 2) + PI * 2) % (PI * 2); return new Promise((done) => { spinning = { from: ang, to, t: 0, len: 3.6 + p * 1.5, done: () => { mode = 0; done(); } }; }); },
+    spin(i, p = .5) {
+      mode = 1; letterSfx("spin"); wheel.classList.remove("tense"); const from = ang, main = 4.3 + p * 1.3, best = max(...wedges.filter((v) => v > 0)), hot = (v) => v === "abducted" || v === best, next = wedges[(i + WEDGES - 1) % WEDGES];
+      // how it ends. over: the last peg leans on the clicker, waits, and clicks through. back: it climbs the next peg, can't make it, and rolls back. rest: it just runs out of puff.
+      const end = hot(wedges[i]) ? "over" : hot(next) ? "back" : ["over", "back", "rest"][floor(random() * 3)], [stop, wait, move, sits] = { over: [HOLD - .015, .6, .5, .5 + random() * .16], back: [1 + HOLD - .05, .35, .6, .7 + random() * .16], rest: [.45 + random() * .35, .3, 0, 0] }[end];
+      let a = from + (3 + Math.round(p * 3)) * PI * 2; const edge = (-i - .5) * STEP; a += ((edge + stop * STEP - a) % (PI * 2) + PI * 2) % (PI * 2); const to = move ? a + (sits - stop) * STEP : a;
+      const way = (t) => { if (t < main) { const v = from + (a - from) * (1 - (1 - t / main) ** 3.5); if (a - v < 1.6 * STEP && mode === 1) { mode = 4; wheel.classList.add("tense"); } return v; } if (t < main + wait) return a + (end === "rest" ? 0 : sin(t * 38) * .006 * STEP); const q = move ? cl((t - main - wait) / move) : 1; return lerp(a, to, end === "over" ? out(q) : io(q)); };
+      return new Promise((done) => { spinning = { from, to, t: 0, len: main + wait + move, way, done: () => { mode = 0; setTimeout(() => wheel.classList.remove("tense"), 350); done(); } }; });
+    },
     wedge(i, v) { wedges[i] = v; paintWheel(); },
     tryLetter(c) { tried.add(c); paintTray(); }, reveal, stakes(t) { stakes.textContent = t; stakes.classList.toggle("on", !!t); },
     /** The whole message goes up at once, and the saucer celebrates. */
