@@ -7,7 +7,7 @@ import { shuffle, lifecycle, sleep, countdown, clock } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../../lib/party.js";
 import { lookFelt } from "../../lib/looks.js";
-import { musicStart } from "../../lib/music.js";
+import { themeSong, musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { brief } from "../../lib/brief.js";
 import { deal } from "../../lib/fresh.js";
@@ -27,7 +27,7 @@ const isYou = (s) => s.name === "You", one = (a) => a[Math.floor(Math.random() *
 export default async function play(root, game) {
   const life = lifecycle();
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
-  const film = !filmShown; if (film) warm(FILM);
+  const film = !filmShown; if (film) warm(FILM); else themeSong("barndance", "cropcircle"); // sung on the start screen, unless the film is about to play
   const loading = farmReady(), ui = shell(root, game);
   await intro(ui.body, game, { rules: ["Flick the saucer and see what you land on.", "Call a letter. You’re paid for every one in the message.", `Vowels cost ${money(VOWEL)}.`, "Land on ABDUCTED and you go up, with this round’s money.", "The purple wedges are powers. Use them on your friends.", "Work out the message for a big bonus. The most money after four rounds wins."] });
   if (!life.alive) return; await loading; if (!life.alive) return;
