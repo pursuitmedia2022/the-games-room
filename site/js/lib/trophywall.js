@@ -27,18 +27,18 @@ export function trophyWall({ won, games }, me = "") {
   const gem = (cls, label, n) => h("div", { class: "tv-gem " + cls }, h("b", {}, n), h("span", {}, label));
   const record = (id) => { // the record, each number in a jewel of its own on glass shelves (Kevin: "jewels on glass shelves for the 6 points with the writing in them")
     const { p = 0, w = 0, l = 0, s = 0, b = 0 } = games[id] || {}, shelf = (...x) => h("div", { class: "tv-shelf" }, x);
-    return h("section", { class: "tv-panel l" }, h("h2", {}, "Your record"), shelf(gem("g1", "Played", p), gem("g2", "Won", w)), shelf(gem("g3", "Lost", l), gem("g4", "Win rate", pct(w, w + l))), shelf(gem("g5", "Streak", s), gem("g6", "Best streak", b)));
+    return h("section", { class: "tv-panel l" }, h("h2", {}, "Your", h("br"), "record"), shelf(gem("g1", "Played", p), gem("g2", "Won", w)), shelf(gem("g3", "Lost", l), gem("g4", "Win rate", pct(w, w + l))), shelf(gem("g5", "Streak", s), gem("g6", "Best streak", b)));
   };
   const boards = new Map();
   const scores = (id) => {
     const box = h("div", { class: "tv-scores" }); let mine = false;
     if (!boards.has(id)) boards.set(id, getBoard(id));
     boards.get(id).then(({ scores: list }) => box.replaceChildren(list.length ? h("table", {}, list.slice(0, ROWS).map((r, i) => { const hit = !mine && me && r.name.trim().toLowerCase() === me.trim().toLowerCase(); if (hit) mine = true; return h("tr", { class: hit ? "me" : "" }, h("td", {}, i + 1), h("td", {}, r.name), h("td", {}, r.score.toLocaleString())); })) : h("p", {}, "Nobody’s on the board yet. Be the first!")));
-    return h("section", { class: "tv-panel r" }, h("h2", {}, "High scores"), box);
+    return h("section", { class: "tv-panel r" }, h("h2", {}, "High", h("br"), "scores"), box);
   };
   const make = (p) => {
     const mine = TROPHIES.filter((t) => (p.id === "top" ? t.sec === "top" : t.game === p.id)), cols = p.id === "top" ? 5 : 3;
-    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" })));
+    const slots = mine.map((t) => h("button", { type: "button", class: "tv-slot" + (won.has(t.id) ? " won" : ""), "data-id": t.id, "aria-label": `${t.name}. ${t.how}. ${won.has(t.id) ? "Won" : "Not won yet"}` }, h("div", { class: "tv-text" }, h("b", {}, t.name.replace(/-/g, "\u2011")), h("span", {}, t.how)), h("img", { src: `/brand/trophies/${t.id}.webp?v=3`, alt: "", draggable: "false" }), h("i", { class: "tv-block" })));
     return { ...p, cols, slots, el: h("section", { class: "tv-page", "data-page": p.id, "aria-label": p.name }, p.id === "top" ? null : record(p.id), h("div", { class: "tv-grid", style: { "--cols": cols } }, slots), p.id === "top" ? null : scores(p.id)) };
   };
 
