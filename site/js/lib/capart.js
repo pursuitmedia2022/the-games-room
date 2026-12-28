@@ -38,6 +38,11 @@ export const JAIL = spaceOf("jail");
 export const inDistrict = (d) => SPACES.filter((s) => s.d === d).map((s) => s.i);
 export const BIGS = SPACES.filter((s) => s.kind === "big").map((s) => s.i);
 
+// names too long for one line on their jewel, split so the longest line is as short as it can be
+const SPLIT = ["Slumlord|Square", "One Night|Strand", "Thirst Trap|Terrace", "Sugar|Daddy Drive", "Hush Money|Mews", "Cooked|Books Corner", "Midlife Crisis|Marina", "Third Wife|Terrace", "Artisan|Toast Yard", "Hangover|Square", "Big Deck|Energy", "Golden|Parachute Place"];
+/** A street's name in the lines it takes on its card. */
+export const nameLines = (n) => (SPLIT.find((s) => s.replace("|", " ") === n) || n).split("|");
+
 /** Rent table for a street: bare land, 1 house, 2 houses, a complex, a hotel. */
 export const rents = (p) => [Math.round(p / 10), Math.round(p * .45 / 5) * 5, Math.round(p * 1.25 / 5) * 5, Math.round(p * 3.4 / 10) * 10, Math.round(p * 4.7 / 10) * 10];
 export const floorCost = (p) => Math.round(p / 2 / 10) * 10;
@@ -128,41 +133,6 @@ export const wrap = (s, n = 13) => { const out = [""]; String(s).split(" ").forE
 export const DEFS = `<defs><linearGradient id="capgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b4"/><stop offset=".45" stop-color="#e2c07f"/><stop offset=".55" stop-color="#a87a35"/><stop offset="1" stop-color="#f2d58e"/></linearGradient>
  <filter id="capglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 
-/** A street or Big Industry deed card (250 x 330). rentOn: highlighted row. */
-export function deedSvg(i, { rentOn = -1, own = null, w = 250 } = {}) {
-  const st = SPACES[i];
-  let g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>`;
-  if (st.kind === "big") {
-    // Kevin: the Bigs get the same full-width colour strip as the streets, in gold (they're one set of four)
-    g += `<path d="M3 80 V16 Q3 3 16 3 H${w - 16} Q${w - 3} 3 ${w - 3} 16 V80 Z" fill="${GOLD}"/><rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="none" stroke="url(#capgd)" stroke-width="3"/>`;
-    g += T(w / 2, 34, "BIG INDUSTRY", { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 58, st.name.toUpperCase(), { s: 15, w: 800, c: "#140f08", ls: ".14em" });
-    ["Own 1", "Own 2", "Own 3", "Own all 4"].forEach((l, j) => { const yy = 115 + j * 30, on = j === rentOn;
-      if (on) g += `<rect x="12" y="${yy - 20}" width="${w - 24}" height="28" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
-      g += T(24, yy, l, { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(BIG_RENT[j + 1]), { a: "end", s: 13.5, w: 800, c: GOLD }); });
-    g += `<path d="M20 248 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 274, "Rent grows with every Big you own", { s: 11.5, w: 600, op: .8 });
-  } else {
-    const d = DISTRICTS[st.d], r = rents(st.price);
-    const lg = LOGOS && STREET_LOGO[st.name];
-    if (lg) { g += `<rect x="12" y="12" width="${w - 24}" height="54" rx="6" fill="${d.c}"/>` + icon(lg, 38, 39, .78, 2.4).replace(`stroke="${GOLD}"`, 'stroke="#140f08"') + T(w / 2 + 14, 32, d.n.toUpperCase(), { s: 10, w: 800, c: "#140f08", ls: ".22em" }) + T(w / 2 + 16, 54, st.name.toUpperCase(), { s: st.name.length > 18 ? 10 : st.name.length > 14 ? 12 : 14, w: 800, c: "#140f08", ls: st.name.length > 18 ? ".04em" : ".1em" }); }
-    else g += `<path d="M3 80 V16 Q3 3 16 3 H${w - 16} Q${w - 3} 3 ${w - 3} 16 V80 Z" fill="${d.c}"/><rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="none" stroke="url(#capgd)" stroke-width="3"/>` + T(w / 2, 34, d.n.toUpperCase(), { s: 10.5, w: 800, c: "#140f08", ls: ".26em" }) + T(w / 2, 58, st.name.toUpperCase(), { s: st.name.length > 18 ? 13 : 15, w: 800, c: "#140f08", ls: ".14em" });
-    r.forEach((v, j) => { const yy = (lg ? 96 : 115) + j * 28.5, on = j === rentOn;
-      if (on) g += `<rect x="12" y="${yy - 19}" width="${w - 24}" height="27" rx="5" fill="rgba(246,220,156,.14)" stroke="#f6dc9c" stroke-width="1.2"/>`;
-      g += T(24, yy, FLOOR_LABEL[j], { a: "start", s: 13, w: on ? 700 : 500, c: on ? "#f6dc9c" : "#f7f3ea" }) + T(w - 24, yy, money(v), { a: "end", s: 13.5, w: 800, c: GOLD }); });
-    g += `<path d="M20 251 H${w - 20}" stroke="${GOLD}" stroke-opacity=".35"/>` + T(w / 2, 272, `Gentrify: ${money(floorCost(st.price))} a floor`, { s: 12, w: 600, op: .8 }) + T(w / 2, 292, "Own the whole district and rent doubles", { s: 10.5, w: 400, op: .55 });
-  }
-  g += T(w / 2, 314, own && own.pledged ? "PLEDGED TO THE BANK" : `PRICE ${money(st.price)}`, { s: 11.5, w: 800, c: own && own.pledged ? "#ff8d8d" : GOLD, ls: ".2em" });
-  return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
-}
-/** The Scandal card: a tabloid front page in gold on black (250 x 330). */
-export function scandalSvg(c, w = 250) {
-  const g = `<rect x="1.5" y="1.5" width="${w - 3}" height="327" rx="14" fill="#0d0c0d" stroke="url(#capgd)" stroke-width="3"/>
-  ${T(w / 2, 38, "SCANDAL", { s: 22, w: 800, c: GOLD, ls: ".38em" })}<path d="M18 54 H${w - 18} M18 59 H${w - 18}" stroke="${GOLD}" stroke-opacity=".6"/>
-  ${T(w / 2, 76, "THE GREEDWICH GAZETTE · EXCLUSIVE", { s: 8.5, w: 700, c: GOLD, ls: ".18em", op: .8 })}
-  ${c.head.map((l, j) => T(w / 2, 122 + j * 32, l, { s: 25, w: 800 })).join("")}
-  ${c.body.map((l, j) => T(w / 2, 136 + c.head.length * 32 + j * 19, l, { s: 13.5, w: 400, op: .8 })).join("")}
-  <path d="M18 300 H${w - 18}" stroke="${GOLD}" stroke-opacity=".35"/>${T(w / 2, 318, "READ ALOUD, THEN BIN IT", { s: 9, w: 700, c: GOLD, ls: ".22em", op: .7 })}`;
-  return `<svg class="cap-card" viewBox="0 0 ${w} 330">${DEFS}${g}</svg>`;
-}
 /** An Insider Tip card (250 x 330), or its back when hidden. */
 export function tipSvg(id, { hidden = false, w = 250 } = {}) {
   const c = TIPS[id] || { title: "", body: [] };
