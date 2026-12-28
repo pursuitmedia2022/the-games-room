@@ -35,7 +35,7 @@ import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
 import { startMember, casinoOut } from "./lib/member.js";
 import { startHere } from "./lib/here.js";
-import { vaultRoom } from "./lib/vaultroom.js";
+import { vaultRoom, VAULT_PARTS } from "./lib/vaultroom.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
@@ -239,13 +239,14 @@ function lobbySound() {
 }
 
 /** The trophies (lib/vaultroom.js). */
-function vault(mine) {
+function vault(mine, part = "") {
   menu("hub");
-  document.title = `The Vault · ${BRAND.name}`;
-  closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
+  const back = part ? "Back to the vault" : "Back to the table", name = VAULT_PARTS[part];
+  document.title = `${name || "The Vault"} · ${BRAND.name}`;
+  closeBtn.href = part ? "#/vault" : "#/"; closeBtn.setAttribute("aria-label", back); closeBtn.title = back;
   lastGame = "vault";
-  navView({ v: "tv", title: "The Vault", sub: "Look along the shelves on the TV, or use the remote below." });
-  vaultRoom(app, { alive: () => mine === session });
+  navView({ v: "tv", title: name || "The Vault", sub: part ? "Change the game on the TV, or use the remote below." : "Pick a section on the TV, or use the remote below." });
+  vaultRoom(app, { alive: () => mine === session, part });
 }
 
 let session = 0;
@@ -269,6 +270,7 @@ async function route() {
   if (document.body.classList.contains("ingame")) soundBack(); // a game was muted: the next one starts with sound
   tidyFor(game && (!casinoOut() || back0) ? game.id : "");
   if (id === "vault" && VAULT) return vault(mine);
+  if (VAULT && VAULT_PARTS[id.slice(6)] && id.startsWith("vault/")) return vault(mine, id.slice(6));
   if (!game || ((casinoOut() || HIDDEN.has(game.id)) && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
     if (!hb) return home();
