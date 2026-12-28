@@ -1,19 +1,20 @@
-// Timeline's two films. The intro: 14 seconds and nobody talks (Kevin 2026-12-27: "For the rest you decide on what the premise should be"). Everyone tiptoes past the one thing in the museum
-// marked DO NOT TOUCH. One hat goes "tink" against the glass, and all of history pours out. HOME_FILM is the homecoming, for whoever got back to today.
-// They star the chips of whoever is playing. lib/film.js plays them; the sound is tools/sounds/shortintros.py donottouch and tools/sounds/timeline.py (the homecoming). A beat is .4918 s.
-// Pictures: tools/timeline-past (worlds.py museum, plinth, relic, shipb, shipf; filmpack.py).
+// Timeline's two films. The intro: 14 seconds and nobody talks. Somebody's in their garage with a homemade time travel remote control, and nobody else is
+// impressed, until it works (Kevin 2026-12-28: "one of the players is experimenting in their garage and accidentally sends them back in time... electricity
+// each time he tries to use his time travelling remote control"). HOME_FILM is the homecoming, back in the garage, for whoever got back to today.
+// They star the chips of whoever is playing. lib/film.js plays them; the sound is tools/sounds/shortintros.py zapped and tools/sounds/timeline.py (the homecoming). A beat is .4918 s.
+// Pictures: tools/timeline-past (worlds.py, filmpack.py: the guests and the swirl). garage and gadget are painted: concepts/timeline/portal-interface/src/garage.png, remote.png.
 // TO CHANGE ONE: edit the scenes, then film the TVs' copy again (tools/timeline-past/film.mjs).
 import { castOf } from "./film.js";
-import { filmWords, drawStrikes } from "./stormlogo.js";
+import { filmWords, drawStrikes, jagged, glowLine } from "./stormlogo.js";
 
 const W = 1600, H = 900, B = .4918, IN = .49, at = (n) => IN + n * B; // at(n) = when beat n falls
 const FACE = "DM Serif Display", TEXT = "Open Sans", PLUM = "#5a1f8e", GOLD = "#ffd08a";
 const DIR = "/brand/timeline/film/", PICS = {}; let loading = null;
-const NAMES = ["museum", "plinth", "relic", "shipb", "shipf", "swirl", "pharaoh", "viking", "gudrun", "norman", "wig", "spaceman"];
+const NAMES = ["garage", "gadget", "telly", "swirl", "pharaoh", "viking", "gudrun", "norman", "wig", "spaceman"];
 const pic = (n, src = `${DIR}${n}.webp`) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 
 export const PAST_FILM = {
-  label: "Timeline intro film", song: "donottouch", length: 14, video: DIR + "intro.mp4", busy: 5.4,
+  label: "Timeline intro film", song: "zapped", length: 14, video: DIR + "intro.mp4", busy: 5.4,
   /** Fetch everything the film needs, while people are still in the lobby. */
   load: () => (loading ||= Promise.all([...NAMES.map((n) => pic(n)), filmWords([0, 2, 5]).then((l) => { PICS.words = l; return !!l; }), // Egypt, medieval, neon
     Promise.all([document.fonts?.load(`400 100px "${FACE}"`), document.fonts?.load(`700 40px "${TEXT}"`)]).then(() => true, () => true)])
@@ -103,16 +104,18 @@ export function director(X, stars, hero, won = 0) {
   }
   const vortex = (x, y, d, turn, a = 1) => { X.save(); X.globalAlpha = a; X.translate(x, y); X.rotate(turn); put(PICS.swirl, -d / 2, -d / 2, d, d); X.restore(); };
 
-  /* ---------- the museum ---------- */
-  const MX = 800, MY = 489; // MX, MY = where the hourglass stands in the wide shot
-  // the hourglass, h high, standing on x, y (the picture has .087 of its height empty under the foot, and the glass itself is .7875 of it)
-  function relic(x, y, h, T, turn = 0) { const k = h / .7875; X.save(); X.globalCompositeOperation = "lighter"; soft(x, y - h * .45, h * (.95 + .05 * Math.sin(T * 3)), "255,130,110", .5); X.restore(); X.save(); X.translate(x, y); X.rotate(turn); put(PICS.relic, -k * .375, -k * .9135, k * .75, k); X.restore(); }
+  /* ---------- the garage ---------- */
+  const MX = 620, MY = 460; // MX, MY = the stool that the remote stands on
+  // the homemade remote, h high, standing on x, y (the picture has .087 of its height empty under the foot, and the glass itself is .7875 of it)
+  function relic(x, y, h, T, turn = 0) { const k = h / .7875; X.save(); X.globalCompositeOperation = "lighter"; soft(x, y - h * .45, h * (.95 + .05 * Math.sin(T * 3)), "130,140,255", .5); X.restore(); X.save(); X.translate(x, y); X.rotate(turn); put(PICS.gadget, -k * .375, -k * .9135, k * .75, k); X.restore(); }
   const BITS = []; { const C = 4, R = 6, p = (i, j) => [clamp((i + (i % C ? (noise(i * 7 + j) - .5) * .7 : 0)) / C) * .62 + .19, clamp((j + (j % R ? (noise(i + j * 11 + 3) - .5) * .7 : 0)) / R) * .8 + .12]; for (let i = 0; i < C; i++) for (let j = 0; j < R; j++) { const a = p(i, j), b = p(i + 1, j), c = p(i, j + 1), d = p(i + 1, j + 1); BITS.push([a, b, c], [b, d, c]); } }
   /** What's left of it. u = seconds since it broke, k = the picture's height, blow = how far the bits go. */
-  function shards(x, y, k, u, blow = 900, a = 1) { BITS.forEach((b, n) => { const cx = (b[0][0] + b[1][0] + b[2][0]) / 3, cy = (b[0][1] + b[1][1] + b[2][1]) / 3, w = Math.atan2(cy - .5 + (noise(n) - .5) * .3, (cx - .5) * .75 + (noise(n + 40) - .5) * .3), v = 1 - Math.exp(-u * 2.6), far = blow * (.35 + noise(n + 7) * .75) * v; X.save(); X.globalAlpha = a; X.translate(x + (cx - .5) * k * .75 + Math.cos(w) * far, y + (cy - .5) * k + Math.sin(w) * far); X.rotate((noise(n + 90) - .5) * 9 * u); X.scale(1 + v * noise(n + 3) * .9, 1 + v * noise(n + 3) * .9); X.beginPath(); b.forEach(([p, q], j) => X[j ? "lineTo" : "moveTo"]((p - cx) * k * .75, (q - cy) * k)); X.closePath(); X.fillStyle = "rgba(255,214,240,.34)"; X.fill(); X.save(); X.clip(); put(PICS.relic, -cx * k * .75, -cy * k, k * .75, k); X.restore(); X.strokeStyle = "rgba(255,244,250,.75)"; X.lineWidth = 2; X.stroke(); X.restore(); }); }
+  function shards(x, y, k, u, blow = 900, a = 1) { BITS.forEach((b, n) => { const cx = (b[0][0] + b[1][0] + b[2][0]) / 3, cy = (b[0][1] + b[1][1] + b[2][1]) / 3, w = Math.atan2(cy - .5 + (noise(n) - .5) * .3, (cx - .5) * .75 + (noise(n + 40) - .5) * .3), v = 1 - Math.exp(-u * 2.6), far = blow * (.35 + noise(n + 7) * .75) * v; X.save(); X.globalAlpha = a; X.translate(x + (cx - .5) * k * .75 + Math.cos(w) * far, y + (cy - .5) * k + Math.sin(w) * far); X.rotate((noise(n + 90) - .5) * 9 * u); X.scale(1 + v * noise(n + 3) * .9, 1 + v * noise(n + 3) * .9); X.beginPath(); b.forEach(([p, q], j) => X[j ? "lineTo" : "moveTo"]((p - cx) * k * .75, (q - cy) * k)); X.closePath(); X.fillStyle = "rgba(255,214,240,.34)"; X.fill(); X.save(); X.clip(); put(PICS.gadget, -cx * k * .75, -cy * k, k * .75, k); X.restore(); X.strokeStyle = "rgba(255,244,250,.75)"; X.lineWidth = 2; X.stroke(); X.restore(); }); }
   const YEARS = ["776 BC", "1215", "44 BC", "1492", "AD 79", "1789", "1912", "1066", "1666", "1969", "2560 BC", "1989"];
   const loose = (y, x0, y0, size, turn, a) => { X.save(); X.globalAlpha = clamp(a); X.translate(x0, y0); X.rotate(turn); X.font = `400 ${size}px "${FACE}"`; X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round"; X.strokeStyle = "rgba(40,12,90,.7)"; X.lineWidth = size * .12; X.strokeText(y, 0, 0); X.fillStyle = "#ffe9c4"; X.fillText(y, 0, 0); X.restore(); };
   const HOLE = [800, 340]; // the hole in time
+  const zap = (x0, y0, x1, y1, seed, w = 3, a = 1, rough = .18) => glowLine(X, jagged(x0, y0, x1, y1, rough, seed, 6), w, a);
+  const spit = (x, y, r, T, n, a = 1) => { const sd = Math.floor(T * 16); for (let i = 0; i < n; i++) { const g = noise(sd + i * 3.1) * 6.283, l = r * (.6 + noise(sd * 1.7 + i) * .8); zap(x + Math.cos(g) * r * .3, y + Math.sin(g) * r * .3, x + Math.cos(g) * l, y + Math.sin(g) * l, sd * 7 + i, 1.8, a, .28); } }; // sparks
 
   function beams(T, x, y) { X.save(); X.globalCompositeOperation = "screen"; for (let i = 0; i < 6; i++) { const a = Math.PI * .5 + (i - 2.5) * .36 + Math.sin(T * 2.1 + i) * .22, c = ["255,90,190", "120,110,255", "60,220,255", "255,190,70", "255,90,190", "140,255,160"][(i + Math.floor((T - IN) / B)) % 6], g = X.createLinearGradient(x, y, x + Math.cos(a) * 900, y + Math.sin(a) * 900); g.addColorStop(0, `rgba(${c},.5)`); g.addColorStop(1, `rgba(${c},0)`); X.fillStyle = g; X.beginPath(); X.moveTo(x, y); X.lineTo(x + Math.cos(a - .09) * 950, y + Math.sin(a - .09) * 950); X.lineTo(x + Math.cos(a + .09) * 950, y + Math.sin(a + .09) * 950); X.fill(); } X.restore(); }
   function mirror(x, y, r, T) { // Pharaoh's disco ball
@@ -133,12 +136,12 @@ export function director(X, stars, hero, won = 0) {
   function back(T) {
     const s = T + S0, t = T - LAND, calm = T > TEETER - .2, near = ease((T - TEETER + .45) / .6), wide = ease((T - SMASH) / .4), u = T - SMASH, dance = (off) => (calm ? 0 : hop(s, 1, off)), look = T >= STUCK && T < TEETER - .45 && left.length;
     X.save(); shake(T - LAND - .5, 12); shake(u, 26); if (u > 0) { const k = 5 * clamp(u); X.translate(Math.sin(T * 71) * k, Math.cos(T * 63) * k); }
-    if (look) camera(268, 288, 3 + (T - STUCK) * .03); else camera(800, lerp(450, 456, near * (1 - wide)), lerp(1, 1.1, near * (1 - wide)));
-    put(PICS.museum, 0, 0, W, H);
-    // the paintings have changed: whoever didn't make it is stuck in the one of the pyramids, and there's a longship on the Moon
-    X.save(); X.beginPath(); X.rect(22, 162, 279, 224); X.clip(); left.forEach((i, n) => { const row = left.length > 4 && n % 2, d = left.length > 4 ? 52 : 62, x = 160 + (n - (left.length - 1) / 2) * Math.min(62, 236 / left.length), y = (row ? 306 : 346) + (look ? Math.abs(Math.sin(T * 9 + n * 1.3)) * -9 : 0); chip(i, x, y, d, { turn: Math.sin(T * 7 + n * 2) * .1 }); }); X.restore();
-    { const k = .105; X.save(); X.beginPath(); X.rect(1299, 162, 279, 224); X.clip(); X.translate(1408, 236 + Math.sin(T * 2) * 3); X.rotate(-.12); X.scale(k, k); put(PICS.shipb, -900, -700, 1800, 1400); put(PICS.shipf, -900, -700, 1800, 1400); X.restore(); }
-    // the hole they come through, and the hourglass putting itself together
+    if (look) camera(475, 343, 9 + (T - STUCK) * .1); else camera(800, lerp(450, 456, near * (1 - wide)), lerp(1, 1.1, near * (1 - wide)));
+    put(PICS.garage, 0, 0, W, H);
+    // whoever didn't make it is on the telly, still stuck at the pyramids
+    X.save(); X.beginPath(); X.roundRect(432, 305, 87, 67, 9); X.clip(); put(PICS.telly, 432, 305, 87, 68); left.forEach((i, n) => { const row = left.length > 4 && n % 2, d = left.length > 4 ? 15 : 19, x = 475 + (n - (left.length - 1) / 2) * Math.min(19, 72 / left.length), y = (row ? 347 : 360) + (look ? Math.abs(Math.sin(T * 9 + n * 1.3)) * -3 : 0); chip(i, x, y, d, { turn: Math.sin(T * 7 + n * 2) * .1 }); });
+    X.fillStyle = "rgba(120,190,255,.16)"; X.fillRect(432, 305, 87, 67); X.fillStyle = "rgba(10,10,40,.16)"; for (let y = 305; y < 372; y += 2.4) X.fillRect(432, y, 87, .9); X.restore();
+    // the hole they come through, and the remote putting itself back together
     const open = t < 0 ? 0 : easeOut(t / .3) * (1 - easeIn((T - SHUT) / .38)); if (open > 0) { const d = 820 * open; X.save(); X.globalCompositeOperation = "screen"; const g = X.createRadialGradient(...HOLE, 20, ...HOLE, d + 1); g.addColorStop(0, "rgba(255,150,90,.7)"); g.addColorStop(.4, "rgba(220,60,170,.4)"); g.addColorStop(1, "rgba(90,30,180,0)"); X.fillStyle = g; X.fillRect(-100, -100, W + 200, H + 200); X.restore(); vortex(...HOLE, d, -T * 5); }
     const whole = SHUT + .05; if (T > 5 && T < whole) shards(MX, MY - 130, 333, 1.1 * (1 - ease((T - 5) / (whole - 5))), 1150, clamp((T - 5) * 3));
     const wob = (when, much) => { const v = T - when; return v > 0 && v < .62 ? Math.sin(v / .62 * Math.PI * 2) * much * (1 - v * .7) : 0; }, tip = wob(TEETER, .07) + wob(TEETER + .62, -.13) + wob(TEETER + 1.24, .2) + wob(TEETER + 1.86, -.06) + easeIn((T - TOUCHED - .5) / (SMASH - TOUCHED - .5)) * 1.15;
@@ -153,7 +156,7 @@ export function director(X, stars, hero, won = 0) {
       const sq = 1 - .22 * Math.exp(-(v - .5) * 8) * Math.cos((v - .5) * 24); stand(i, x, foot, d, { up: Math.max(0, -dance(n % 2 ? .5 : 0) * 46 * clamp((v - .7) * 3)) + jolt, turn: stare ? (x < 800 ? .14 : -.14) : sway(s, .12, n * .5) * clamp(v - .6), sq }); puff(x, foot, d * .7, v - .5); });
     if (T > LAND + .5) for (let i = 0; i < 60; i++) { const v = T - LAND - .5 - noise(i) * 2.6, y = -30 + v * (190 + noise(i + 3) * 130), x = noise(i + 7) * 1600 + Math.sin(v * 3 + i) * 40; if (v > 0 && y < 890) scrap(x, y, 15, v * 2 + i, v * 7 + i, ["#ffc23f", "#ff5a8e", "#60d0ff", "#fff1d4", "#9a6aff"][i % 5]); }
     // one last scrap of confetti
-    if (T > FLAKE && u < 0) { const p = clamp((T - FLAKE) / (TOUCHED - FLAKE)), fall = p < 1, topx = 800 + Math.sin(tip) * 262, topy = MY - Math.cos(tip) * 262; scrap(fall ? topx + Math.sin(p * 13) * 90 * (1 - p) : topx, fall ? lerp(110, topy - 4, p) : topy - 4, 24, fall ? Math.sin(p * 13 + 1) * .6 : tip, fall ? Math.sin(p * 13) * 1.1 : 0, "#ffd23f"); }
+    if (T > FLAKE && u < 0) { const p = clamp((T - FLAKE) / (TOUCHED - FLAKE)), fall = p < 1, topx = MX + Math.sin(tip) * 262, topy = MY - Math.cos(tip) * 262; scrap(fall ? topx + Math.sin(p * 13) * 90 * (1 - p) : topx, fall ? lerp(40, topy - 4, p) : topy - 4, 24, fall ? Math.sin(p * 13 + 1) * .6 : tip, fall ? Math.sin(p * 13) * 1.1 : 0, "#ffd23f"); }
     X.restore();
     const n = home1.map((i) => stars[i].name || "You"), who = won > 3 ? (won === 8 ? "Everybody" : `${["Four", "Five", "Six", "Seven"][won - 4]} of you`) : n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0], C = { wide: 1360 };
     word(`${who} made it home`, 800, 172, 112, T, LAND + .55, { ...C, to: SHUT - .02 }); word("And brought some friends", 800, 172, 112, T, SHUT + .06, { ...C, to: left.length ? STUCK - .02 : TEETER - .3 });
@@ -163,24 +166,30 @@ export function director(X, stars, hero, won = 0) {
   }
   if (won) return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; if (T < LAND) arrive(T); else back(T); };
 
-  /* ---------- do not touch ---------- */
-  const S = 4.4, TINK = 2.62, RACE = S + 8 * B, TITLE = S + 12 * B, LEN = PAST_FILM.length, dance = (T, high, off = 0) => hop(T - S + IN, high, off), lean = (T, much, off = 0) => sway(T - S + IN, much, off); // the song starts on a beat
-  const STEP = .42, LINE = [hero, rest[2], rest[0], rest[1]]; // the last in the line is the one with the hat
-  function tiptoe(T) {
-    const t = T - TINK, hit = t > 0, k = Math.min(T, TINK) / STEP, step = Math.floor(k) + ease((k % 1) * 1.7), near = ease((t - .15) / .35), wob = hit ? Math.sin(t * 8.5) * lerp(.05, .24, clamp(t / 1.5)) : 0;
-    X.save(); camera(lerp(800, 790, near), lerp(470, 455, near), lerp(1.04, 1.13, near) + Math.max(0, t) * .03); put(PICS.plinth, 0, 0, W, H); relic(800 + wob * 120, 489 - Math.abs(wob) * 30, 410, T, wob + (t > 1.55 ? easeIn((t - 1.55) / .23) * .5 : 0));
-    LINE.map((i, n) => [i, n]).reverse().forEach(([i, n]) => { const x = 640 + n * 390 - (TINK / STEP - step) * 210, lift = hit ? 0 : Math.sin(clamp((k % 1) * 1.7) * Math.PI) * 34, back = hit && n ? -.2 * spring((t - .12) / .25) : 0; if (x > -300 && x < 1950) chip(i, x, 725 - lift, 380, { mood: hit ? "shock" : "flat", turn: (hit ? 0 : .06 + Math.sin(k * Math.PI) * .05) + back + (hit && !n ? .1 : 0), sy: hit ? 1 - .1 * Math.exp(-t * 8) : 1 }); });
-    if (hit && t < .5) { X.strokeStyle = `rgba(255,250,230,${1 - t * 2})`; X.lineWidth = 7; X.lineCap = "round"; for (let i = 0; i < 9; i++) { const a = i * .698, r = 30 + easeOut(t * 2) * 60; X.beginPath(); X.moveTo(684 + Math.cos(a) * r * .5, 452 + Math.sin(a) * r * .5); X.lineTo(684 + Math.cos(a) * r, 452 + Math.sin(a) * r); X.stroke(); } }
-    X.restore();
+  /* ---------- it works ---------- */
+  const S = 4.4, PRESS = 2.62, AGAIN = 3.08, RACE = S + 8 * B, TITLE = S + 12 * B, LEN = PAST_FILM.length, dance = (T, high, off = 0) => hop(T - S + IN, high, off), lean = (T, much, off = 0) => sway(T - S + IN, much, off); // the song starts on a beat
+  function tinker(T) { // a bit of tinkering, press... nothing. Press it again
+    const t = T - PRESS, u = T - AGAIN, hot = clamp(u / 1.1), near = ease((T - .3) / 2.2), jab = (v) => (v > -.14 && v < .16 ? Math.sin((v + .14) / .3 * Math.PI) : 0), push = Math.max(jab(t), jab(u)), x = 800, y = 720, jit = hot ? Math.sin(T * 78) * 7 * hot : Math.sin(T * 3) * 2, wake = T > 3.62;
+    X.save(); camera(lerp(800, 770, near), lerp(450, 500, near), lerp(1.02, 1.16, near) + hot * .05, hot * Math.sin(T * 44) * .004); put(PICS.garage, 0, 0, W, H);
+    rest.map((i, n) => [i, n]).sort((a, b) => a[1] % 2 - b[1] % 2).forEach(([i, n]) => { const jump = wake ? Math.exp(-(T - 3.62) * 5) * Math.abs(Math.sin((T - 3.62) * 11)) * 46 : 0; stand(i, 955 + n * 80, n % 2 ? 806 : 716, n % 2 ? 158 : 146, { mood: wake ? "shock" : "flat", up: jump, turn: wake ? .12 : Math.sin(T * 1.1 + n) * .03 - (T > 1.9 && T < PRESS + .3 ? .07 : 0) }); });
+    const work = T < 2 ? Math.sin(T * 9) * .05 : 0; stand(hero, 545, 850, 330, { turn: .05 + work + push * .16 - (t > .16 && u < -.1 ? .1 : 0), up: T < 2 ? Math.abs(Math.sin(T * 4.5)) * 8 : 0, mood: wake ? "shock" : t > .16 && u < -.1 ? "flat" : "chip", sq: 1 - push * .05 });
+    relic(x + jit - push * 6, y + push * 10, 330, T, jit * .008 + .04); if (T < 2.1 && (T * 2.2) % 1 < .45) spit(x + 60, y - 270, 46, T, 2, .8); // still fiddling with it
+    if (t > 0 && t < .3) soft(x - 6, y - 160, 90 * (1 - t / .3), "255,120,110", .7);
+    if (u > .05) { spit(x - 60, y - 300, 70 + hot * 90, T, 2 + Math.round(hot * 6)); const sd = Math.floor(T * 15); [[475, 335, .3], [980, 352, .45], [1090, 515, .55], [1245, 290, .65], [300, 505, .72], [780, 110, .8], [370, 90, .88]].forEach(([a, b, when], n) => { if (hot > when) { zap(x - 60, y - 310, a, b, sd * 3 + n, 2.6); soft(a, b, 70, "170,190,255", .7); } }); }
+    X.restore(); if (hot > .85) dim(ease((hot - .85) / .15) * .8, "235,240,255");
   }
   const PAST = [["norman", 330, 640, 200, .12], ["spaceman", 1290, 560, 200, .24], ["wig", 560, 590, 180, .36], ["viking", 1080, 600, 185, .48], ["gudrun", 1470, 640, 180, .6], ["pharaoh", 800, 570, 250, .74]];
   const ROW = [hero, ...rest].map((i, n) => [i, 130 + [3, 4, 2, 5, 1, 6, 0, 7][n] * 191]);
-  function pour(T) { // "Back to today, take me back to today": out it all comes
-    const t = T - S, d = 900 * easeOut(t / .8) * (1 + .02 * Math.sin(T * 12)); X.save(); shake(t, 30); PAST.forEach(([, , , , w]) => shake(t - w - .42, 8)); camera(800, 450, lerp(1.12, 1.01, easeOut(t / .7))); put(PICS.museum, 0, 0, W, H);
-    X.save(); X.globalCompositeOperation = "screen"; const h = X.createRadialGradient(...HOLE, 40, ...HOLE, d + 1); h.addColorStop(0, "rgba(255,150,90,.8)"); h.addColorStop(.4, "rgba(220,60,170,.5)"); h.addColorStop(1, "rgba(90,30,180,0)"); X.fillStyle = h; X.fillRect(-100, -100, W + 200, H + 200); X.restore(); vortex(...HOLE, d * .8, -T * 5); mirror(800, lerp(-90, 96, easeOut((t - .9) / .4)), 58, T); if (t > 1) beams(T, 800, 130);
-    shards(MX, MY - 130, 333, t, 1150, clamp(3 - t * 1.8)); YEARS.forEach((y, i) => { const p = clamp(((t - i * .03) % 1.97) / 1.6), a = i * .5236 + .3; if (t > 0 && p > 0) loose(y, 800 + Math.cos(a) * 1050 * easeOut(p), 360 + Math.sin(a) * 620 * easeOut(p), 30 + p * 80, (noise(i) - .5) * 2 * p, Math.min(p * 9, (1 - p) * 3)); });
+  function pour(T) { // "Back to today, take me back to today": history comes in, and everybody goes out
+    const t = T - S, d = 900 * easeOut(t / .8) * (1 + .02 * Math.sin(T * 12)), suck = t - 3.05; X.save(); shake(t, 30); PAST.forEach(([, , , , w]) => shake(t - w - .42, 8)); camera(800, 450, lerp(1.12, 1.01, easeOut(t / .7))); put(PICS.garage, 0, 0, W, H);
+    X.save(); X.globalCompositeOperation = "screen"; const h = X.createRadialGradient(...HOLE, 40, ...HOLE, d + 1); h.addColorStop(0, "rgba(255,150,90,.8)"); h.addColorStop(.4, "rgba(220,60,170,.5)"); h.addColorStop(1, "rgba(90,30,180,0)"); X.fillStyle = h; X.fillRect(-100, -100, W + 200, H + 200); X.restore(); vortex(...HOLE, d * .8, -T * 5);
+    const sd = Math.floor(T * 15), beat = ((T - S) / B) % 1; for (let i = 0; i < 5; i++) { const a = i * 1.257 + Math.floor((T - S) / B) * .7; zap(HOLE[0] + Math.cos(a) * 180, HOLE[1] + Math.sin(a) * 150, HOLE[0] + Math.cos(a) * 900, HOLE[1] + Math.sin(a) * 560, sd * 5 + i, 3.4, 1 - beat * .85); } // lightning on every beat
+    YEARS.forEach((y, i) => { const p = clamp(((t - i * .03) % 1.97) / 1.6), a = i * .5236 + .3; if (t > 0 && p > 0) loose(y, 800 + Math.cos(a) * 1050 * easeOut(p), 360 + Math.sin(a) * 620 * easeOut(p), 30 + p * 80, (noise(i) - .5) * 2 * p, Math.min(p * 9, (1 - p) * 3)); });
     PAST.forEach(([n, x, y, w, when], j) => { const v = t - when; if (v < 0) return; const p = ease(v / .42), float = n === "spaceman" ? 60 + Math.sin(T * 2.4) * 24 : 0; shade(x, y + w * .55, w * .9 * p, .3); guest(n, lerp(HOLE[0], x, p), lerp(HOLE[1], y, p) - Math.sin(p * Math.PI) * 190 - (float - dance(T, 44, j % 2 ? .5 : 0)) * p, lerp(14, w, p), { turn: (1 - p) * 6 + lean(T, .13, j * .5) }); });
-    ROW.forEach(([i, x], n) => { const join = clamp((t - 1.5 - n * .06) / .2); stand(i, x, 866, 150, { up: Math.exp(-t * 4) * Math.abs(Math.sin(t * 14)) * 60 - dance(T, 34, n % 2 ? .5 : 0) * join, turn: lean(T, .1, n * .5) * join, mood: join < .5 ? "shock" : "chip" }); }); X.restore(); flash(t, .34);
+    ROW.forEach(([i, x], n) => { // off the floor, and then one after the other into the hole
+      const p = easeIn((suck - n * .035) / .6), up = clamp((t - .5 - n * .05) / 1.4) * (90 + 40 * Math.sin(T * 2.6 + n * 1.7)); if (p >= 1) return;
+      const y0 = 866 - up - 75 - Math.exp(-t * 4) * Math.abs(Math.sin(t * 14)) * 60; if (!p) shade(x, 872, 150 * (1 - up / 260), .3); const cx = lerp(x, HOLE[0], p) + Math.sin(p * Math.PI) * (n % 2 ? 120 : -120), cy = lerp(y0, HOLE[1], p), k = lerp(150, 16, p); if (p) fly(i, cx, cy, k, T, { turn: p * 7, tail: 1 }); else chip(i, cx, cy, k, { turn: lean(T, .16, n * .5), mood: t < 1.4 + n * .1 ? "shock" : "chip" }); if (!n && !p) relic(cx + 105, cy + 75, 130, T, lean(T, .3)); });
+    X.restore(); flash(t, .4, "235,240,255");
   }
   const LANE = ROW.map(([i], n) => [i, 170 + n * 180, [640, 545, 665, 560, 672, 548, 650, 552][n], n]).sort((a, b) => a[2] - b[2]);
   function race(T) { // home, through the hole
@@ -195,5 +204,5 @@ export function director(X, stars, hero, won = 0) {
     if (!stage) stage = Object.assign(document.createElement("canvas"), { width: 1280, height: 640 }); drawStrikes(stage.getContext("2d"), PICS.words, [2 * B, 4 * B], t); // struck into the next era every other beat
     X.save(); X.globalAlpha = clamp(t / .08); put(stage, 800 - s / 2, 440 - s / 4, s, s / 2); X.restore(); flash(t, .36, "255,247,230");
   }
-  return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; (T < S ? tiptoe : T < RACE ? pour : T < TITLE ? race : title)(T); dim(clamp((T - LEN + .5) / .45), "16,66,48"); };
+  return (T) => { X.setTransform(q, 0, 0, q, 0, 0); X.globalAlpha = 1; X.imageSmoothingQuality = "high"; (T < S ? tinker : T < RACE ? pour : T < TITLE ? race : title)(T); dim(clamp((T - LEN + .5) / .45), "16,66,48"); };
 }

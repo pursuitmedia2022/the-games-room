@@ -9,7 +9,7 @@ const HOLD = 2.3, CHANGE = 1, HIT = .16, SWAP = .24;  // seconds: a style stays,
 const PAD = 60;                                       // room round a word for its glow
 const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: Math.ceil(w), height: Math.ceil(h) });
 const clamp = (v) => Math.min(1, Math.max(0, v));
-const rnd = (...s) => { let h = 2166136261; for (const v of s) { h ^= (v * 7919.7 + 13) | 0; h = Math.imul(h, 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15; } return (h >>> 0) / 4294967296; };
+export const rnd = (...s) => { let h = 2166136261; for (const v of s) { h ^= (v * 7919.7 + 13) | 0; h = Math.imul(h, 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15; } return (h >>> 0) / 4294967296; };
 
 /* ---------- the words ---------- */
 const eras = [];   // made when first needed, dropped when no logo has been on screen for a while
@@ -40,7 +40,7 @@ function era(n) {
 }
 
 /* ---------- lightning ---------- */
-function jagged(x0, y0, x1, y1, rough, seed, depth) {
+export function jagged(x0, y0, x1, y1, rough, seed, depth) {
   let p = [[x0, y0], [x1, y1]], d = Math.hypot(x1 - x0, y1 - y0) * rough;
   for (let k = 0; k < depth; k++, d *= .53) {
     const q = [p[0]];
@@ -49,7 +49,7 @@ function jagged(x0, y0, x1, y1, rough, seed, depth) {
   }
   return p;
 }
-function glowLine(c, p, w, a) {
+export function glowLine(c, p, w, a) {
   if (a <= 0) return;
   c.save(); c.globalCompositeOperation = "lighter"; c.lineJoin = c.lineCap = "round";
   c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));

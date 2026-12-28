@@ -1,12 +1,11 @@
-// Timeline on the phone. pastPad() is the question: drag the four moments into order (or tap two to swap them), then pull the lever. If the time runs
+// Timeline on the phone. pastPad() is the question: drag the four moments into order (or tap two to swap them), then press the red button on the remote. If the time runs
 // out after you have moved something, it sends what you have. The TV sends { t: "tl", step, ... } (games/timeline.js) for the pages in between.
 import { h } from "../lib/util.js";
 import { answerChip } from "../lib/chips.js";
 import { feel, drag, runClock } from "./kit.js";
 import { felt } from "./table.js";
 
-const P = "/brand/timeline/", FRAMES = 5;
-Array.from({ length: FRAMES }, (_, i) => { new Image().src = `${P}lever${i}.webp`; });
+const REMOTE = "/brand/timeline/remote.webp"; new Image().src = REMOTE;
 
 /** The phone is in the same era as its player. */
 const era = (n) => { if (n >= 0) document.body.style.setProperty("--tl-era", `url(/brand/timeline/${n < 12 ? `eras/p${n}` : "tunnelp"}.webp)`); };
@@ -30,15 +29,13 @@ export function pastPad(m, ctx) {
     el.addEventListener("keydown", (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d && !sent) { e.preventDefault(); const to = order.indexOf(c) + d; if (to >= 0 && to < 4 && move(c, to)) lay(); } });
   });
 
-  // the lever
-  const pics = Array.from({ length: FRAMES }, (_, i) => h("img", { src: `${P}lever${i}.webp`, alt: "", draggable: "false" })), hint = h("span", { class: "tl-hint" }, "Pull it when you’re sure");
-  const lever = h("div", { class: "tl-pull", role: "button", tabindex: 0, "aria-label": "Pull the lever" }, pics, hint);
-  let at = -1; const frame = (i) => { if (i === at) return; if (at >= 0 && i > at) feel.tick(); at = i; pics.forEach((p, k) => p.classList.toggle("on", k === i)); }; frame(0);
-  const send = () => { if (sent) return; sent = true; clock?.stop(); pick(null); feel.thunk(); for (let i = at; i < FRAMES; i++) setTimeout(() => frame(i), (i - at) * 45); el.classList.add("sent"); setTimeout(() => ctx.answer(m.id, order.slice()), 330); };
-  drag(lever, { move: (dx, dy) => { if (!sent) { frame(Math.max(0, Math.min(FRAMES - 1, Math.round(dy / 30)))); if (dy > 105) send(); } }, end: (dx, dy, vx, vy) => { if (sent) return; if (dy > 70 || vy > .5) send(); else frame(0); }, tap: send });
-  lever.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); send(); } });
+  // the homemade remote, and its big red button
+  const button = h("div", { class: "tl-pull", role: "button", tabindex: 0, "aria-label": "Press the button" }, h("img", { src: REMOTE, alt: "", draggable: "false" }), h("span", { class: "tl-hint" }, "Press it when you’re sure"));
+  const send = () => { if (sent) return; sent = true; clock?.stop(); pick(null); feel.thunk(); button.classList.add("down"); el.classList.add("sent"); setTimeout(() => ctx.answer(m.id, order.slice()), 330); };
+  drag(button, { start: () => { if (!sent) { button.classList.add("down"); feel.tick(); } }, move: () => {}, end: (dx, dy, vx, vy, e, off) => { if (sent) return; if (!off && Math.hypot(dx, dy) < 60) send(); else button.classList.remove("down"); }, tap: send });
+  button.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); send(); } });
 
-  const el = h("div", { class: "tl-pad" }, h("div", { class: "pk-bar" }, fill), h("div", { class: "tl-k" }, m.meta), h("p", { class: "question pk-q tl-big" }, m.q || "Oldest first"), list, lever);
+  const el = h("div", { class: "tl-pad" }, h("div", { class: "pk-bar" }, fill), h("div", { class: "tl-k" }, m.meta), h("p", { class: "question pk-q tl-big" }, m.q || "Oldest first"), list, button);
   ctx.screen(el); lay(); document.fonts?.ready.then(() => el.isConnected && lay());
   const clock = runClock(m.ms, (f) => { fill.style.width = f * 100 + "%"; if (moved && f * m.ms < 450) send(); }); if (clock) ctx.clock(clock);
   const size = () => (el.isConnected ? lay() : window.removeEventListener("resize", size)); window.addEventListener("resize", size);
@@ -53,7 +50,7 @@ export function timelinePage(m, ctx) {
     const where = m.left <= 0 ? "You’re going home." : m.back ? `You slipped back to ${m.now}.` : m.same ? (m.left === 1 ? "The last jump takes a perfect round." : `You’re still in ${m.now}.`) : `You jumped from ${m.from} to ${m.now}.`;
     const at = m.left > 0 ? h("img", { class: "tl-where", src: `/brand/timeline/eras/w${m.stop}.webp`, alt: "" }) : null;
     page(m.got === 4 ? "Perfect!" : m.got ? `${m.got} right` : m.late ? "Too slow" : "None right", where, at, far, h("ol", { class: "tl-truth" }, m.truth.map(([y, e]) => h("li", {}, h("b", {}, y), h("span", {}, e)))));
-  } else if (m.step === "home") { feel.good(); page("You’re home!", "And history’s back in one piece."); }
+  } else if (m.step === "home") { feel.good(); page("You’re home!", "Back in the garage, and in one piece."); }
   else if (m.step === "closest") { feel.good(); page("You got closest", `Nobody made it all the way, but you got to ${m.now}.`, far); }
   else if (m.step === "over") page(`Stuck in ${m.now}`, m.who ? `${m.who} ${m.some ? (m.many ? "are home." : "is home.") : "got closest."}` : "Nobody got home.", far);
   else page(m.big || "Timeline", m.text || "Watch the TV.");
