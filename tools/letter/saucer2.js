@@ -20,8 +20,8 @@ export async function make(canvas,W=1920,H=1080,V=V0){
  const lathe=(p,m,n=120)=>{const s=new T.SplineCurve(p.map(a=>new T.Vector2(...a))).getPoints(p.length*10);const o=new T.Mesh(new T.LatheGeometry(s,n),m);G.add(o);return o},ring=(p,m)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),120),m);G.add(o);return o};
  lathe([[.33,.3],[.42,.262],[.62,.19],[.84,.105],[1,.03]],hull);
  const tor=(r,t,y,m)=>{const o=new T.Mesh(new T.TorusGeometry(r,t,20,140),m);o.rotation.x=Math.PI/2;o.position.y=y;G.add(o)};
- tor(1,.034,.004,chrome);tor(.775,.024,-.045,chrome);tor(.335,.03,.3,chrome);tor(.4,.016,.275,dark);
- ring([[.99,-.02],[.94,-.045],[.8,-.045],[.775,-.03]],dark);
+ tor(1,.026,.004,chrome);tor(.872,.017,-.045,chrome);tor(.335,.03,.3,chrome);tor(.4,.016,.275,dark);
+ ring([[.995,-.02],[.975,-.045],[.885,-.045],[.872,-.03]],dark);
  // glass dome with the alien at the wheel
  const glass=new T.Mesh(new T.SphereGeometry(.325,48,24,0,Math.PI*2,0,Math.PI/2),new T.MeshPhysicalMaterial({color:'#9dffc4',metalness:0,roughness:.03,transparent:true,opacity:.24,envMapIntensity:2.4,depthWrite:false}));glass.position.y=.3;glass.scale.y=1.04;G.add(glass);
  const at=new T.CanvasTexture(await img('h-ufo.png'));at.colorSpace=T.SRGBColorSpace;const alien=new T.Mesh(new T.PlaneGeometry(.5,.5*at.image.height/at.image.width),new T.MeshBasicMaterial({map:at,transparent:true,alphaTest:.3}));alien.position.y=.43;G.add(alien);
@@ -30,15 +30,15 @@ export async function make(canvas,W=1920,H=1080,V=V0){
   for(let i=0;i<N;i++){g.save();g.rotate((i-.5)*Math.PI*2/N);const q=g.createLinearGradient(-8,0,8,0);q.addColorStop(0,'#8c9aa2');q.addColorStop(.5,'#fff');q.addColorStop(1,'#7d8b93');g.fillStyle=q;g.fillRect(-7,-1024,14,1024);g.restore()}});
  const ft=new T.CanvasTexture(face);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=16;
  const under=new T.Group;under.rotation.x=Math.PI/2;under.position.y=-.03;G.add(under);const wheel=new T.Group;under.add(wheel);
- wheel.add(new T.Mesh(new T.CircleGeometry(.765,120),new T.MeshStandardMaterial({map:ft,emissiveMap:ft,emissive:'#fff',emissiveIntensity:.42,metalness:.1,roughness:.3})));
- for(let i=0;i<N;i++){const a=(i+.5)*Math.PI*2/N,p=new T.Mesh(new T.SphereGeometry(.02,16,12),chrome);p.position.set(Math.sin(a)*.725,Math.cos(a)*.725,.016);wheel.add(p)}
+ wheel.add(new T.Mesh(new T.CircleGeometry(.866,120),new T.MeshStandardMaterial({map:ft,emissiveMap:ft,emissive:'#fff',emissiveIntensity:.42,metalness:.1,roughness:.3})));
+ for(let i=0;i<N;i++){const a=(i+.5)*Math.PI*2/N,p=new T.Mesh(new T.SphereGeometry(.018,16,12),chrome);p.position.set(Math.sin(a)*.828,Math.cos(a)*.828,.016);wheel.add(p)}
  const hub=new T.Mesh(new T.SphereGeometry(.13,40,20,0,Math.PI*2,0,Math.PI/2),chrome);hub.rotation.x=Math.PI/2;hub.scale.set(1,.7,1);under.add(hub);const hubr=new T.Mesh(new T.TorusGeometry(.135,.016,16,60),dark);under.add(hubr);
  // pointer: drops in over the edge once the wheel is showing
  const sh=new T.Shape;sh.moveTo(0,-.15);sh.lineTo(.062,.03);sh.absarc(0,.045,.064,-.2,Math.PI+.2,false);sh.lineTo(0,-.15);const ptr=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:4}),new T.MeshStandardMaterial({color:'#ffb400',metalness:.6,roughness:.25,emissive:'#ff9d00',emissiveIntensity:.75}));ptr.position.set(0,.8,.05);under.add(ptr);
  // lights: a ring underneath round the wheel, a ring on top of the hull; each has a glow sprite
  const glow=new T.CanvasTexture(cv(128,128,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.16,'#ffffffb0');q.addColorStop(.4,'#ffffff30');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,128,128)}));
  const L=[];const bulb=(x,y,z,r,set,i,n)=>{const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:false}),b=new T.Mesh(new T.SphereGeometry(r,18,14),m);b.position.set(x,y,z);const sm=new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}),s=new T.Sprite(sm);s.position.set(x*1.01,y+(set?.02:-.03),z*1.01);G.add(b,s);const c=new T.Mesh(new T.TorusGeometry(r*1.15,r*.28,10,24),chrome);c.rotation.x=Math.PI/2;c.position.set(x,y,z);G.add(c);L.push({m,sm,s,set,i,n,r})};
- for(let i=0;i<32;i++){const a=i/32*Math.PI*2;bulb(Math.sin(a)*.885,-.05,Math.cos(a)*.885,.034,0,i,32)}
+ for(let i=0;i<32;i++){const a=i/32*Math.PI*2;bulb(Math.sin(a)*.93,-.05,Math.cos(a)*.93,.024,0,i,32)}
  for(let i=0;i<20;i++){const a=i/20*Math.PI*2;bulb(Math.sin(a)*.8,.128,Math.cos(a)*.8,.042,1,i,20)}
  const C1=new T.Color('#57ff6a'),C2=new T.Color('#35d8ff'),C3=new T.Color('#ff4fd8'),RED=new T.Color('#ff3524'),YEL=new T.Color('#ffd84a'),c=new T.Color;
  // mode: 0 cruise chase, 1 fast spin chase, 2 abducted alarm, 3 win sparkle
