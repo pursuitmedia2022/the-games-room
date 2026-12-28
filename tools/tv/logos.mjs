@@ -6,7 +6,7 @@ import { createRequire } from "module";
 import fs from "fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const site = new URL("../../site/", import.meta.url).pathname;
-const LOGOS = ["games/last-million", "games/last-card", "games/inside-job", "games/phony", "games/spectrum", "hubs/board-games", "hubs/card-games", "hubs/drinking-games"];
+const LOGOS = ["games/last-million", "games/last-card", "games/phony", "games/spectrum", "hubs/board-games", "hubs/card-games", "hubs/drinking-games"];
 
 const b = await chromium.launch(), page = await b.newPage();
 for (const name of LOGOS) {

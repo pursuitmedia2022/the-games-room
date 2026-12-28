@@ -34,7 +34,7 @@ SV.smug = `<svg viewBox="155 240 890 1015" overflow="visible" aria-hidden="true"
 // The characters at the table and how they play.
 export const CPUS = {
   smug: { name: "The Baron", from: "The Last Cape", fav: null, think: 1300, forget: 0.08, catch: 0.75, style: "hoard" },
-  don: { name: "The Don", from: "Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
+  don: { name: "The Don", from: "the old Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
   diva: { name: "The Diva", from: "Sound Check", fav: "boom", think: 1500, forget: 0.15, catch: 0.5, style: "diva" },
   nikki: { name: "Neon Nikki", from: "Spectrum", think: 700, forget: 0, catch: 0.9, style: "fast" },
   beige: { name: "Mr Beige", from: "Spectrum", think: 1700, forget: 0.3, catch: 0.3, style: "safe" },
