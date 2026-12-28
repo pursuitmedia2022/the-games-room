@@ -59,7 +59,7 @@ export default {
     let m = p.match(/^\/api\/scores\/([a-z-]+)$/);
     if (m) {
       if (!GAMES.has(m[1])) return json({ ok: false, error: "Unknown game" }, 404);
-      const stub = env.BOARDS.get(env.BOARDS.idFromName(m[1] === "mines-bigger" ? "mines-bigger-stones" : m[1])); // counts stones since it became Drop It: a new board, the old one is kept
+      const stub = env.BOARDS.get(env.BOARDS.idFromName(m[1] === "mines-bigger" ? "mines-bigger-metres" : m[1])); // counts metres since the stones got real weight: a new board, the old ones are kept
       if (req.method === "GET") return json(await stub.top(BOARD_SIZE));
       if (req.method === "POST") {
         let body;

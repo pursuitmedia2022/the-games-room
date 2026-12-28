@@ -58,7 +58,7 @@ export const BRIEFS = {
   "chickens": { kind: "steps", stack: true, who: "The Fox", bg: "chickens/s-stage.webp", title: "Trust me, I’m a farmer", say: "One of these eggs has a million dollars in it.",
     rules: [["Keep one egg", "Don’t ask me what’s in it."], ["Crack the rest", "Hope for small prices."], ["I make offers", "Sell it, or sit on it."], ["Most money", "wins. Second place gets corn."]], go: "Open the henhouse!" },
   "mines-bigger": { kind: "steps", stack: true, who: "The Pharaoh", bg: "pyramid/film/throne.webp", title: "Mine’s bigger", say: "Go on, then. Build me something taller.",
-    rules: [["Tap", "to drop each stone."], ["Keep it straight", "or it falls on the cat."], ["Tallest tower", "wins. I’ll pretend I’m not jealous."]], go: "Build it!" },
+    rules: [["Tap", "to drop. I roll the stones."], ["Keep it balanced", "or it falls on the cat."], ["Tallest tower", "wins. I’ll pretend I’m not jealous."]], go: "Build it!" },
   "double-bill": { kind: "steps", stack: true, who: "Ten-Gallon Ted", bg: "double-bill/board/plate.webp", right: true, title: "There’s gold in there", say: "I went in with a donkey once. I miss that donkey.",
     rules: [["Roll", "and race to the temple."], ["Green stones", "are good. Ladders!"], ["Red stones", "are bad. SNAKES!"], ["First one there", "gets the gold."]], go: "Into the jungle!" },
   "never-have-i-ever": { kind: "steps", stack: true, who: "Nick", bg: "liftdown/film/basement.webp", title: "Going down?", say: "I’ve got your room ready. It’s warm.",
