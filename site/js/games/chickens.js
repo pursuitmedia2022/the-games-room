@@ -94,6 +94,9 @@ export default async function play(root, game) {
   put();
 
   /** Somebody picks an egg: on the TV with the remote, or on their phone. Never waits for ever: after ms, or when a phone has gone, it's any egg. */
+  // Between eggs nothing on the shelves can be chosen, and the arrows would land on the back button, where OK throws the game away. So only up works then.
+  const still = (e) => { if (!stage.isConnected) return window.removeEventListener("keydown", still, true); if (/^Arrow(Left|Right|Down)$/.test(e.key) && document.activeElement === document.body && !document.querySelector(".set-sheet, .csh") && !stage.querySelector("button:not(:disabled)")) { e.preventDefault(); e.stopPropagation(); } };
+  window.addEventListener("keydown", still, true); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", still, true), { once: true });
   const chooseEgg = (p, from, ms, msg) => new Promise((done) => {
     const id = Math.random().toString(36).slice(2, 9), any = () => from[Math.floor(Math.random() * from.length)]; let over = false;
     const t = life.track(countdown(ms, (l) => { bar.set(l / ms); if (ms - l > 2500 && !here(p)) end(any()); }, () => end(any())));

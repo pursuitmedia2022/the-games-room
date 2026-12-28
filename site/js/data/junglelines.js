@@ -21,12 +21,32 @@ export const TALK = {
     ["There are only {n} of us, right?", "shock:Then who’s blinking?"], ["shock:What was that noise?", "flat:My tummy."], ["Did anybody bring a torch?", "flat:We’re standing next to three."], ["I’m not scared.", "sly:Then you go first."], ["shock:Something’s watching us.", "flat:About nine somethings."],
     ["Let’s tell ghost stories!", "shock:Let’s not!"], ["Are glowing mushrooms safe?", "sly:Lick one and see."], ["I spy with my little eye…", "shock:Too many eyes!"], ["shock:Hold me.", "flat:With what?"], ["Goodnight, everybody.", "shock:Nobody is sleeping!"],
   ],
+  raft: [
+    ["Who’s steering?", "shock:I thought you were!"], ["Row faster!", "flat:With what arms?"], ["What does the X mean?", "sly:It means the shop was shut."], ["Smooth sailing, this.", "flat:We’re still tied up."], ["shock:Is that a hole?", "flat:It’s more of a feature."],
+    ["I’m the captain!", "flat:Of what? It’s six logs."], ["Man overboard!", "flat:We’re all here."], ["What a lovely sunset.", "flat:It’s breakfast time."], ["I feel a bit seasick.", "sly:It’s a pond."], ["Are there fish in here?", "shock:Something licked me!"],
+  ],
+  cave: [
+    ["Echo!", "flat:Please don’t."], ["We’re rich!", "flat:It’s a nice lamp."], ["Can I take one home?", "sly:It’s bigger than your home."], ["shock:Who turned the lights on?", "flat:The rocks did."], ["Nobody sneeze.", "shock:Ah… ah…"],
+    ["Is this cave haunted?", "sly:Only since you came in."], ["It’s so pretty in here.", "flat:Thank you. I washed."], ["Which way is out?", "flat:The way we didn’t go."], ["shock:Something dripped on me.", "flat:Let’s say it was water."], ["Do bats live in here?", "sly:Look up. Slowly."],
+  ],
+  stairs: [
+    ["How many steps are left?", "flat:All of them."], ["Why is it always stairs?", "sly:The Aztecs had good knees."], ["Is that the temple?", "flat:No, that’s the gift shop."], ["shock:I forgot my hat!", "flat:You’re wearing it."], ["Last one up buys lunch!", "shock:I’m on a budget!"],
+    ["I’ll carry you!", "flat:With what?"], ["Can we stop for a minute?", "flat:We stopped a minute ago."], ["Do these go down as well?", "sly:Only very quickly."], ["I used to do this for fun.", "flat:You did not."], ["Smell that? Gold!", "flat:That’s your lunch."],
+  ],
+  rain: [
+    ["Lovely weather.", "flat:For soup."], ["Nobody brought an umbrella?", "sly:We brought a salad."], ["It’s only a shower.", "shock:It has waves!"], ["My hair is ruined.", "flat:It’s a hat."], ["It’ll stop in a minute.", "flat:You said that on Tuesday."],
+    ["Budge up, I’m getting wet!", "flat:Everybody’s wet."], ["shock:Was that thunder?", "sly:Somebody had beans."], ["I love the sound of rain.", "flat:I love the sound of indoors."], ["Do chips rust?", "shock:DO CHIPS RUST?"], ["Shall we make a run for it?", "flat:On what legs?"],
+  ],
+  canopy: [
+    ["I can see my house!", "flat:That’s a cloud."], ["Are we in the clouds?", "sly:Your head always was."], ["Don’t let go!", "shock:Of what?"], ["Something’s in my leaves.", "sly:That’s a nest. Say hello."], ["shock:How do we get down?", "flat:Quickly, I expect."],
+    ["Fresh air at last!", "shock:A bird did something!"], ["Who’s up for a branch meeting?", "flat:Leaf it."], ["The temple looks tiny!", "flat:It’s far away."], ["I’m king of the trees!", "sly:The twig is cracking."], ["It’s quiet up here.", "flat:It was."],
+  ],
 };
-/** Something only this character would say, wherever they are. */
+/** Something only this character would say, wherever they are, or only in the places named after the two lines. */
 export const OWN = {
-  fedora: ["This jungle ain’t big enough.", "flat:It’s enormous."], vader: ["Can you feel the groove?", "shock:That’s an earthquake."], t800: ["This walk will be the death of me.", "sly:Bit late for that."], hover: ["In my village we call this a hill.", "flat:It’s a puddle."],
-  ring: ["I only stand on one leg.", "flat:You have none."], saber: ["My sequins attract the snakes.", "shock:Then stand over there!"], flux: ["shock:Why do they all look hungry?", "sly:You’re a nacho."], fin: ["Sharks don’t do hills.", "flat:Sharks don’t do talking."],
-  specs: ["I shall magic us there!", "shock:Remember last time?"], shield: ["My great-gran lived here.", "sly:How did that go?"], hammer: ["Where’s the deep end?", "flat:Take off the helmet."], batsig: ["Finally, some proper dark.", "flat:It’s noon."],
-  slipper: ["This mist is ruining my hive.", "shock:It’s buzzing!"], moonbike: ["My hair says go left.", "shock:All of it?"], ticket: ["Is it warm, or is it me?", "flat:You’re wearing fur."], gauntlet: ["Keep up, dearies. I’m only 84.", "shock:Slow down, Nana!"],
-  chocs: ["My curlers have been in since 1974.", "sly:Nearly done?"], tricorn: ["Kiss me and I turn into a prince.", "flat:No, thank you."], top: ["Group hug?", "shock:Absolutely not!"], pills: ["Is that bamboo?", "flat:Stop eating the bridge."],
+  fedora: ["This jungle ain’t big enough.", "flat:It’s enormous."], vader: ["Can you feel the groove?", "shock:That’s an earthquake."], t800: ["This walk will be the death of me.", "sly:Bit late for that."], hover: ["In my village we call this a hill.", "flat:It’s a puddle.", "climb stairs"],
+  ring: ["I only stand on one leg.", "flat:You have none."], saber: ["My sequins attract the snakes.", "shock:Then stand over there!"], flux: ["shock:Why do they all look hungry?", "sly:You’re a nacho."], fin: ["Sharks don’t do hills.", "flat:Sharks don’t do talking.", "climb stairs"],
+  specs: ["I shall magic us there!", "shock:Remember last time?"], shield: ["My great-gran lived here.", "sly:How did that go?"], hammer: ["Where’s the deep end?", "flat:Take off the helmet.", "falls raft rain"], batsig: ["Finally, some proper dark.", "flat:It’s noon.", "log cave rain"],
+  slipper: ["This mist is ruining my hive.", "shock:It’s buzzing!", "falls rain bridge"], moonbike: ["My hair says go left.", "shock:All of it?"], ticket: ["Is it warm, or is it me?", "flat:You’re wearing fur.", "climb log falls stairs canopy"], gauntlet: ["Keep up, dearies. I’m only 84.", "shock:Slow down, Nana!"],
+  chocs: ["My curlers have been in since 1974.", "sly:Nearly done?"], tricorn: ["Kiss me and I turn into a prince.", "flat:No, thank you."], top: ["Group hug?", "shock:Absolutely not!"], pills: ["Is that bamboo?", "flat:Stop eating our stuff.", "bridge raft log"],
 };

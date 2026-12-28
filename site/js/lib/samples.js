@@ -35,6 +35,8 @@ export const VOL = {
   "lc-deal": .9, "lc-card": .7, "lc-draw": .8, "lc-pow": 1, "lc-biff": 1, "lc-kaboom": 1, "lc-block": 1, "lc-boomerang": 1, "lc-wild": 1, "lc-swap": 1, "lc-last": 1, "lc-busted": 1, "lc-win": 1,
   // a ball in the cup (The Parents Are Away), and the cage in The Last Million's film (tools/sounds/shortintros.py)
   ball: .75, cage: .35,
+  // Take Me to Your Letter: the saucer, the beam, Super Cow, and what people say on the way up
+  "ly-arrive": .5, "ly-beam": .6, "ly-moo": .9, "ly-strain": .6, "ly-oven": 1, "ly-uber": 1, "ly-dunny": 1, "ly-cowover": 1, "ly-lunch": 1, "ly-taste": 1, "ly-eww": 1,
   // the casino and board tables
   chips: 1, rake: 1, riffle: .7, roulette: .8, pocket: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
   // the fox in Don't Count Your Chickens

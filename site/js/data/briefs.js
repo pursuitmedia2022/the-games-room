@@ -46,6 +46,8 @@ export const BRIEFS = {
     rules: [["Four crates", "Three belong together."], ["Throw one out", "Get the odd one and up you go!"], ["Got it wrong?", "Say hello to the sharks."]], go: "Up, up and away!" },
   "spectrum": { kind: "steps", who: "Flo Mingo", bg: "spectrum/bench.webp", title: "I used to be white", say: "Then somebody left the lid off the pink.",
     rules: [["Get a clue", "One word about a secret colour."], ["Guess it", "Put your chip on the colour you think it is."], ["Get close", "The closer you are, the more you score."]], go: "Lids off!" },
+  "take-me-to-your-letter": { kind: "steps", who: "The Alien", bg: "letter/field.webp", title: "What are you lot saying?", say: "We hacked your voicemail. It makes no sense!",
+    rules: [["Flick the saucer", "Then call a letter. You’re paid for each one."], ["Read the message", "Solve it for a big bonus. Vowels cost $250."], ["Abducted!", "Up you go, and this round’s money goes too."]], go: "Beam me in!" },
   "ride-the-bus": { kind: "steps", who: "The Driver", bg: "ride-the-bus/cliff.webp", title: "I’ve only crashed twice", say: "All right, three times. Hold on to your drinks!",
     rules: [["Guess the card", "Red or black? Higher or lower?"], ["Right", "Points! Lovely scenery, too."], ["Wrong", "Take a sip. It gets worse each time."]], go: "Start the engine!" },
   "blackjack": { kind: "steps", who: "The DJ", bg: "club21/room.webp", right: true, title: "You’re on the list!", say: "Beat me and the drinks are on the house.",

@@ -18,6 +18,7 @@ import { motive } from "./phone/motive.js";
 import { lastcard } from "./phone/lastcard.js";
 import { holdem } from "./phone/holdem.js";
 import { pyramid } from "./phone/pyramid.js";
+import { letter } from "./phone/letter.js";
 import { blackjack } from "./phone/blackjack.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
@@ -294,6 +295,8 @@ function handle(m) {
     case "he": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => holdem(m, ctx), hold); break; } } holdem(m, ctx); break; }
     // Mine's Bigger: your pick of the dice, and what became of your pyramid (phone/pyramid.js)
     case "mb": clearTimeout(queued); pyramid(m, ctx); break;
+    // Take Me to Your Letter: flick the saucer, letters, powers, and the message (phone/letter.js)
+    case "ly": clearTimeout(queued); letter(m, ctx); break;
     // BLACKJACK: bets, Hit / Stand / Double / Split, results (phone/blackjack.js)
     case "bj": { clearTimeout(queued); if (m.step === "res") { const hold = Math.max(resultHold(), tableHold()); if (hold) { queued = setTimeout(() => blackjack(m, ctx), hold); break; } } blackjack(m, ctx); break; }
     case "hand": screen(h("div", { class: "wait" }, m.text ? h("p", { class: "wait-text" }, m.text) : null, handOf(m))); break;
