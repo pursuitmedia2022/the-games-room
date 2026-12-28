@@ -3,7 +3,7 @@
 :is(.es, .pe)[data-g="outrank"] { --f: Grenze, serif; --panel: #45101f; --f1: #232932; --f2: #161a20; --f3: #0b0d11; }
 :is(.es, .pe)[data-g="broadside"] { --f: "IM Fell English SC", serif; --panel: #3a1c0c; --f1: #6a3118; --f2: #3c190c; --f3: #260f07; }
 :is(.es, .pe)[data-g="spectrum"] { --f: "Montserrat Black", sans-serif; --panel: #182254; --f1: #0c3623; --f2: #072417; --f3: #03130b; }
-:is(.es, .pe)[data-g="one-take"] { --f: Righteous, sans-serif; --panel: #1a0d4a; --gold: #ffc94f; --f1: #46309e; --f2: #2a1a74; --f3: #130a42; }
+:is(.es, .pe)[data-g="one-take"] { --f: Righteous, sans-serif; --panel: #2c0826; --gold: #ffc94f; --edge: #e9b04a; --f1: #6a1a58; --f2: #430d3a; --f3: #22051e; }
 :is(.es, .pe)[data-g="last-million"] { --f: "Big Shoulders Display", sans-serif; --panel: #122f2b; --f1: #26564f; --f2: #1a403a; --f3: #0d2522; }
 :is(.es, .pe)[data-g="phony"] { --f: "Cinzel Decorative", serif; --panel: #0f1645; --f1: #26124a; --f2: #180b30; --f3: #0b0518; }
 :is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
@@ -141,5 +141,14 @@ body.rm-barred .pe.pc-cashier { gap: 14px; } body.rm-barred .pe-set { width: min
 .es[data-g="one-take"] .es-foot .btn { width: max(150px, calc(var(--k) * 178px)); height: max(40px, calc(var(--k) * 50px)); padding: 0; display: flex; justify-content: center; align-items: center; gap: .55em; background: var(--panel) !important; color: var(--gold) !important; transition: background .15s, color .15s; }
 .es[data-g="one-take"] .es-foot .btn.cs-again::after { display: block !important; content: "Play again"; position: static; background: none; }
 .es[data-g="one-take"] .es-foot .btn.cs-again svg { width: 1.25em; }
-.es[data-g="one-take"] .es-foot .btn:is(:hover, :focus-visible) { outline: 0; background: var(--gold) !important; color: #24126e !important; box-shadow: 0 0 calc(var(--k) * 26px) rgba(255,201,79,.45) !important; }
+.es[data-g="one-take"] .es-foot .btn:is(:hover, :focus-visible) { outline: 0; background: var(--gold) !important; color: #3a0d2c !important; box-shadow: 0 0 calc(var(--k) * 26px) rgba(255,201,79,.45) !important; }
 .es[data-g="one-take"] .es-foot:hover .btn:focus-visible:not(:hover) { background: var(--panel) !important; color: var(--gold) !important; box-shadow: none !important; }
+/* and the rest of its page is the front of a theatre: the title on a sign, and the high scores in a frame of light bulbs */
+:is(.es, .pe)[data-g="one-take"] .es-title { background: #fff3d6; color: #c3122f; border-color: var(--edge); border-radius: 14px; box-shadow: 0 0 calc(var(--k, 1) * 30px) rgba(255,200,100,.35); font-weight: 400; } .es[data-g="one-take"] .es-title { border-width: calc(var(--k) * 5px); height: calc(var(--k) * 60px); border-radius: calc(var(--k) * 14px); padding: 0 calc(var(--k) * 44px); }
+.es[data-g="one-take"] .es-side { width: calc(var(--k) * 312px); }
+.es[data-g="one-take"] .es-hs { --ink: #33102a; --gold: #c3122f; --b: calc(var(--k) * 24px); position: relative; isolation: isolate; padding: calc(var(--b) + var(--k) * 20px) calc(var(--b) + var(--k) * 22px) calc(var(--b) + var(--k) * 10px); border: calc(var(--k) * 4px) solid var(--edge); border-radius: calc(var(--k) * 26px); box-shadow: 0 0 calc(var(--k) * 34px) rgba(255,180,90,.25);
+  --dot: radial-gradient(circle, #fff 14%, #ffe2a0 26%, #ffb93c 38%, rgba(255,185,60,.35) 44%, transparent 64%); background: var(--dot) 0 0 / var(--b) var(--b) round no-repeat, var(--dot) 0 100% / var(--b) var(--b) round no-repeat, var(--dot) 0 0 / var(--b) var(--b) no-repeat round, var(--dot) 100% 0 / var(--b) var(--b) no-repeat round, #7a1638; }
+.es[data-g="one-take"] .es-hs::before { content: ""; position: absolute; inset: var(--b); z-index: -1; border-radius: calc(var(--k) * 10px); background: #fff3d6; }
+.es[data-g="one-take"] .es-hs h2 { font-weight: 400; font-size: calc(var(--k) * 28px); } .es[data-g="one-take"] .es-hs td { border-color: rgba(90,20,60,.2); font-weight: 800; }
+.es[data-g="one-take"] .hiscores tr:is(.me, .cs-mine) td { background: rgba(255,201,79,.45); } .es[data-g="one-take"] .es-hs .hiscores tr td:nth-child(2):not(:last-child) { color: var(--ink) !important; } .es[data-g="one-take"] .cs-mine .btn { color: #fff !important; } .es[data-g="one-take"] .es-hs .explain { color: rgba(51,16,42,.75); }
+.es.tall[data-g="one-take"] .es-hs { --b: 20px; border-width: 3px; padding: 36px 38px 28px; } .es.tall[data-g="one-take"] .es-side { width: min(420px, 100%); }

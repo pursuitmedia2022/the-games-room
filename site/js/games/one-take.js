@@ -4,6 +4,7 @@
 // and throws tomatoes to blur a rival's answers. Friends in the room play on their phones. On your own, Press Play (Kevin 2026-12-27) finds
 // people in other homes, with computer players in the empty seats, and you answer on this screen: every screen plays the same show from the
 // same seed and they wait for each other at each step (lib/online.js), so with a table nothing here may use Math.random or a clock to decide.
+// It happens in a gold theatre with green podiums, and Rex Sparkle hosts it (Kevin 2026-12-28; lib/rex.js has everything he says).
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/live.css).
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
@@ -21,19 +22,20 @@ import { factsFor } from "../data/facts.js";
 import { findPlayers, cpuIcon } from "../lib/findplayers.js";
 import { mix } from "../data/seats.js";
 import { holdCurtain } from "../lib/curtain.js";
-import { TOMATO, SPLAT, people, laeSfx, studioLights } from "../lib/live.js";
+import { TOMATO, SPLAT, people, laeSfx, studioLights, marquee } from "../lib/live.js";
+import { rexHost, rexArt } from "../lib/rex.js";
 import { brief } from "../lib/brief.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
-const RULES = 1; // change this whenever the way the game is worked out changes: only screens with the same number and the same questions meet
+const RULES = 2; // change this whenever the way the game is worked out changes: only screens with the same number and the same questions meet
 const CPU_RIGHT = [0.9, 0.78, 0.6]; // how often a computer player gets an easy, middling or hard one
 const DECK = [8, 12, 30]; // easy, middling and hard questions each home brings to the table
 const TOMATOES = 3, BLUR = 3000;
-const FLOOR = 731; // where the chips stand
+const FLOOR = 685; // where the chips stand
 const svg = (cls, html) => { const e = h("div", { class: cls, "aria-hidden": "true" }); e.innerHTML = html; return e; };
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
-const art = () => Promise.all(["stage", "traps"].map((n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `/brand/one-take/${n}.webp`; })));
+const art = () => Promise.all(["stage", "podiums"].map((n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `/brand/one-take/${n}.webp`; })).concat(rexArt()));
 
 const EVERY = bank(); // questions travel as their number in this list
 const number = new Map(EVERY.map((q, i) => [q.q, i]).reverse());
@@ -99,30 +101,30 @@ export default async function play(root, game) {
   const card = (p) => ({ id: p.id, name: p.name, icon: p.icon, color: p.color });
 
   /* ---------- the studio ---------- */
-  const n = players.length, gap = Math.min(277, 1240 / n), size = n > 6 ? 0.8 : n > 4 ? 0.9 : 1;
-  const bar = timerBar(), scr = h("div", { class: "ls-scr", "aria-live": "polite" }), count = h("b", {}, people(viewers)), more = h("i", { class: "ls-more" });
+  const n = players.length, gap = Math.min(277, 1240 / n), size = n > 6 ? 0.8 : 0.9, mid = n > 4 ? 860 : 800; // a full row stands a little to the right, because Rex is on the left
+  const line = timerBar(), foot = marquee(ROUNDS), bar = { el: line.el, set: (f) => { line.set(f); foot.time(f, MS); if (f < 0.32) nudge(); } }, scr = h("div", { class: "ls-scr", "aria-live": "polite" }), count = h("b", {}, people(viewers)), more = h("i", { class: "ls-more" });
   const seats = h("div", { class: "ls-seats" }), hint = h("p", { class: "ls-hint" }), box = h("div", { class: "ls-box ls-crowd" }, h("small", {}, "In the crowd"), seats, hint); box.hidden = true;
   const beams = h("div", { class: "ls-beams", "aria-hidden": "true" }), row = h("div", { class: "ls-row" }), spot = new Map();
   players.forEach((p, i) => {
-    const x = 800 + (i - (n - 1) / 2) * gap, c = Math.max(0, COLORS.indexOf(p.color)), chip = chipEl(p, "ls-chip"), tag = h("span", { class: "ls-tag" }), pts = h("span", { class: "ls-pts" });
+    const x = mid + (i - (n - 1) / 2) * gap, c = Math.max(0, COLORS.indexOf(p.color)), chip = chipEl(p, "ls-chip"), tag = h("span", { class: "ls-tag" }), pts = h("span", { class: "ls-pts" });
     const beam = h("div", { class: "ls-beam", style: { left: `${x - 120 + (800 - x) * 0.06}px`, "--c": `var(${p.color})` } });
     const el = h("div", { class: "ls-p", style: { left: `${x}px`, "--c": `var(${p.color})`, "--trap": String(c), "--k": String(size), "--w": `${gap - 12}px` } },
-      h("div", { class: "ls-trap", "aria-hidden": "true" }), h("div", { class: "ls-well" }, chip), tag, h("div", { class: "ls-name" }, h("b", {}, p.cpu ? cpuIcon() : null, p.name), pts));
+      h("div", { class: "ls-trap" }, h("div", { class: "ls-name" }, h("b", {}, p.cpu ? cpuIcon() : null, p.name), pts)), h("div", { class: "ls-well" }, chip), tag);
     el.classList.toggle("me", p === me);
     beams.append(beam); row.append(el); spot.set(p.id, { x, el, chip, tag, pts, beam });
   });
   const heads = svg("ls-heads", `<svg viewBox="0 0 2000 200" fill="#0c0628">${Array.from({ length: 34 }, (_, i) => `<circle cx="${i * 62 - 20 + (i % 3) * 9}" cy="${58 + (i * 13) % 14}" r="${30 + (i * 7) % 9}"/>`).join("")}</svg>`);
   const air = h("div", { class: "ls-box ls-air" }, h("em", {}, "Live"), count, h("span", {}, "people watching"), more);
-  const lights = studioLights();
-  const stage = h("div", { class: "ls-stage", id: "ls" }, h("div", { class: "ls-bg" }), lights.el, beams, scr, air, box, row, heads);
+  const lights = studioLights(), rex = rexHost(table ? (k) => table.rng(k) : () => Math.random, n);
+  const stage = h("div", { class: "ls-stage", id: "ls" }, h("div", { class: "ls-bg" }), lights.el, beams, scr, air, box, rex.el, row, heads);
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
     const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
-    const k = lp ? Math.min(w / 1540, innerHeight / 720) : Math.min(w / 1600, innerHeight / 900);
-    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 456 : 450) * k}px) scale(${k})`;
+    const k = lp ? Math.min(w / 1540, innerHeight / 780) : Math.min(w / 1600, innerHeight / 900);
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 470 : 450) * k}px) scale(${k})`; foot.size(k, w); if (!lp) heads.style.top = `${Math.max(772, 450 + innerHeight / 2 / k - 198)}px`; // on a squarer screen the crowd sits just above the bottom row
   };
-  ui.body.replaceChildren(bar.el, stage); place(); placed = true;
+  ui.body.replaceChildren(bar.el, stage, foot.el); place(); placed = true;
   window.addEventListener("resize", place);
 
   /** Waits, standing still while the game is paused. skip: a click, Enter or Space moves on early. */
@@ -147,7 +149,7 @@ export default async function play(root, game) {
     const late = setTimeout(() => { if (table.others().length && scr.firstChild) scr.firstChild.append(h("p", { class: "ls-wait" }, "Waiting for the others")); }, 400);
     await sync(k, null, ms + 4000); clearTimeout(late);
   }
-  const paint = () => players.forEach((p) => { const s = spot.get(p.id); s.pts.textContent = p.score.toLocaleString(); s.el.classList.toggle("out", p.out); s.beam.classList.toggle("off", p.out); });
+  const paint = () => players.forEach((p) => { const s = spot.get(p.id); s.pts.textContent = !p.out ? p.score.toLocaleString() : turn ? "Off air" : "Stand by"; s.el.classList.toggle("out", p.out); s.beam.classList.toggle("off", p.out); });
   const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `ls-tag ${text ? "on" : ""} ${cls}`; };
   let roll = null;
   function audience(add) {
@@ -163,6 +165,7 @@ export default async function play(root, game) {
 
   /* ---------- trapdoors ---------- */
   async function rise(list) {
+    stage.classList.remove("before");
     lights.mood("party");
     laeSfx("rise");
     list.forEach((p) => { const s = spot.get(p.id); p.out = false; s.el.classList.remove("fell"); s.el.classList.add("open", "clip"); s.chip.animate([{ transform: "translateY(230px)" }, { transform: "translateY(-46px)", offset: 0.75 }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.8,.4,1)", fill: "both" }); });
@@ -174,12 +177,24 @@ export default async function play(root, game) {
     list.forEach((p) => { p.out = true; const s = spot.get(p.id); s.el.classList.add("shake"); });
     lights.mood("red");
     await hold(620);
-    laeSfx("doors");
+    laeSfx("doors"); rex.lid();
     list.forEach((p, i) => { const s = spot.get(p.id); s.el.classList.remove("shake"); s.el.classList.add("open", "clip"); tag(p);
       s.chip.animate([{ transform: "none" }, { transform: "translateY(-26px) rotate(-6deg)", offset: 0.22, easing: "cubic-bezier(.6,0,.9,.5)" }, { transform: "translateY(260px) rotate(-38deg)" }], { duration: 760, delay: i * 90, fill: "both" }); });
     await hold(800 + list.length * 90);
     list.forEach((p) => { p.tomatoes = TOMATOES - 1; spot.get(p.id).el.classList.add("fell"); }); // topped up to three when the next question opens
     paint(); seat();
+  }
+
+  /* ---------- Rex ---------- */
+  let nudged = 0, dodged = 0, spoke = 0; // the last question he hurried people up in, joked about a tomato in, and talked over
+  const other = (l, k) => (l.length ? l[Math.floor((table ? table.rng(k)() : Math.random()) * l.length)].name : "");
+  function nudge() { if (!live || nudged === turn || spoke === turn) return; nudged = turn; rex.say("hurry", { ms: 2600 }); }
+  /** What he has to say about how a question went. */
+  function react({ jam, fall, res, left }) {
+    if (jam) return rex.say(quiet ? "quiet" : "jam", { mood: "shock" });
+    if (!fall.length) return rex.say("safe");
+    const a = fall[0], late = fall.length === 1 && res.get(a.id).value === null;
+    rex.say(late ? "late" : fall.length > 1 ? "falls" : "fall", { a: a.name, b: left[0]?.name, mood: late ? "sly" : "grin" });
   }
 
   /* ---------- tomatoes ---------- */
@@ -193,6 +208,7 @@ export default async function play(root, game) {
     const fly = svg("ls-fly", TOMATO), up = Math.min(y0, y1) - 90; stage.append(fly); laeSfx("throw");
     fly.animate(Array.from({ length: 9 }, (_, j) => { const t = j / 8, u = 1 - t; return { transform: `translate(${u * u * x0 + 2 * u * t * (x0 + x1) / 2 + t * t * x1}px, ${u * u * y0 + 2 * u * t * up + t * t * y1}px) rotate(${-t * 540}deg)` }; }), { duration: 620, fill: "both" }).finished.catch(() => {}).then(() => {
       fly.remove(); if (!life.alive) return;
+      if (dodged !== turn) { dodged = turn; rex.say("splat", { a: to.name, b: from.name, mood: "shock", ms: 2600 }); }
       laeSfx("splat"); const sp = svg("ls-splat", SPLAT); s.el.append(sp); setTimeout(() => sp.remove(), BLUR);
       if (!live || answered.has(to.id)) return;
       tell(to, { step: "hit", by: from.name, ms: BLUR }, false);
@@ -235,9 +251,10 @@ export default async function play(root, game) {
     const text = h("p", { class: "question" }, q.q);
     show(text, h("div", { class: "ls-answers" }, btns)); fit(text, 36, 20); btns.forEach((b) => fit(b.lastChild, 23, 13));
     laeSfx("ask"); playing.forEach((p) => tag(p, p === me ? "You" : "")); live = true;
+    rex.hush(); if (q_n > 1 && (table ? table.rng(`chat${turn}`)() : Math.random()) < 0.4) { spoke = turn; rex.say("ask", { a: other(playing, `who${turn}`), mood: "sly", ms: 4200 }); }
     sendCrowd(true);
     const res = table ? await askTable(q, opts, playing, btns) : await askPhones(q, opts, playing);
-    live = false; aims();
+    live = false; aims(); foot.time(null);
     if (!life.alive) return res;
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
     playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
@@ -292,13 +309,17 @@ export default async function play(root, game) {
 
   /* ---------- the show ---------- */
   const title = (big, ...lines) => show(h("div", { class: "ls-big" }, big), lines.filter(Boolean).map((l) => (l instanceof Node ? l : h("p", {}, l))));
-  const hud = () => { ui.hud("Round", `${round} of ${ROUNDS}`); ui.hud("Question", Math.max(1, q_n)); ui.hud("Worth", worth()); };
+  const hud = () => { ui.hud("Round", `${round} of ${ROUNDS}`); ui.hud("Question", Math.max(1, q_n)); ui.hud("Worth", worth()); foot.set(round, Math.max(1, q_n), worth()); };
   const nm = (p) => (p === me ? "you" : p.name), big = (t) => t.charAt(0).toUpperCase() + t.slice(1), few = (l) => names(l.slice().sort((a, b) => (b === me) - (a === me)).map(nm)); // you are "you" on your own screen
   let round = 1, quiet = 0, turn = 0, dry = false;
-  players.forEach((p) => { p.out = true; spot.get(p.id).el.classList.add("fell"); }); paint(); box.hidden = true;
+  players.forEach((p) => { p.out = true; spot.get(p.id).el.classList.add("fell"); }); stage.classList.add("before"); foot.set(1, 1, worth()); paint(); box.hidden = true;
   title("Live at Eight", `Tonight’s players: ${names(players.map((p) => p.name))}.`).classList.add("intro");
   players.forEach((p) => tell(p, { step: "stand", text: "You’re on in a moment" }));
-  await hold(3200); // the curtain is still opening for the first second or so
+  await hold(1600); if (!life.alive) return;
+  rex.in(); rex.shine(1); rex.say("hello"); laeSfx("onair");
+  await hold(3600, true); if (!life.alive) return;
+  rex.say("meet", { a: other(players, "meet"), mood: "sly" });
+  await hold(3400, true); // the curtain is still opening for the first second or so
   if (table && life.alive) {
     if (table.others().length) scr.firstChild.append(h("p", { class: "ls-wait" }, "Waiting for everybody to get here"));
     await sync("on", null, 20_000); // somebody may still be reading how to play
@@ -306,6 +327,12 @@ export default async function play(root, game) {
 
   for (; round <= ROUNDS && life.alive && !dry && quiet < 3; round++) {
     q_n = 0; hud();
+    if (round > 1) { // a word from the sponsor, and then back on the trapdoors
+      const [name, claim, aside] = rex.ad(); title(name, claim).prepend(h("p", { class: "ls-ad" }, "A word from our sponsor"));
+      players.forEach((p) => tell(p, { step: "stand", text: "Back after this short break." })); rex.speak(aside, { mood: "sly", ms: 6000 });
+      await rest(`ad${round}`, 6000); if (!life.alive) return;
+      rex.shine(round); rex.say(`round${round}`, { a: other(players, `r${round}`) });
+    }
     if (round > 1) { title(`Round ${round}`, `${people(viewers)} people are watching.`); players.forEach((p) => tell(p, { step: "stand", text: `Round ${round}. Back on your trapdoor!` })); }
     await rise(players); if (!life.alive) return;
     await hold(round > 1 ? 900 : 500);
@@ -330,6 +357,7 @@ export default async function play(root, game) {
         : fall.length ? title("Off the air!", fall.length === 1 ? says(fall[0]) : `Down go ${few(fall)}.`, `It was ${q.a}${stop(q.a)}`, tail)
         : title("All still standing!", `It was ${q.a}${stop(q.a)}`, tail);
       if (page.scrollHeight > page.clientHeight + 4) page.classList.add("tight");
+      react({ jam, fall, res, left });
       if (jam) laeSfx("jam"); else if (!fall.length) laeSfx("cheer");
       for (const p of playing) { const r = res.get(p.id); tell(p, { step: r.ok ? "safe" : jam ? "jam" : "out", pts: prize, score: p.score, a: q.a, late: r.value === null }); }
       crowd().filter((p) => !fall.includes(p)).forEach((p) => tell(p, { step: "crowd", open: false, left: p.tomatoes, on: left.map(card) }));
@@ -341,6 +369,7 @@ export default async function play(root, game) {
     const won = inPlay(), bonus = worth() * 3; won.forEach((p) => { p.score += bonus; }); paint();
     lights.mood("party"); laeSfx("win"); won.forEach((p) => spot.get(p.id).el.classList.add("win"));
     title(won.length === 1 ? (won[0] === me ? "You win the round!" : `${won[0].name} wins the round!`) : "The round is shared!", `${won.length === 1 ? "Last one standing" : big(few(won))}: ${bonus.toLocaleString()} bonus points${won.length > 1 ? " each" : ""}.`);
+    rex.shine(round); rex.say(won.length > 1 ? "shared" : "won", { a: won[0].name });
     players.forEach((p) => tell(p, { step: won.includes(p) ? "won" : "lost", pts: bonus, score: p.score, who: names(won.map((x) => x.name)) }));
     await rest(`w${round}`, 4200); if (!life.alive) return; won.forEach((p) => spot.get(p.id).el.classList.remove("win"));
   }
