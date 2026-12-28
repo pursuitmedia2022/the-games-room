@@ -69,7 +69,6 @@ body.phone[data-felt="capglass"], body.phone.on-felt[data-felt="capglass"] { bac
 
 .cap-pprice { font: 400 58px/1 "Oranienbaum", serif; color: #fff8ea; text-align: center; }
 .cap-prent { display: flex; justify-content: center; gap: 18px; margin: 4px 0 6px; } .cap-prent span { font: 600 13px "Open Sans", sans-serif; color: #e8dcc0; text-align: center; } .cap-prent b { display: block; font-size: 16px; color: #ffd982; }
-.cap-pcard .cap-cardhd > .pchip.ty { width: 52px; height: 64px; margin: -6px 0 -14px; }
 /* phones, who will you be? Small cards to flick through, the neighbours showing at both sides */
 .cap-tytrack { position: relative; width: 128px; height: 158px; margin: 8px auto 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .cap-tytrack::before { content: ""; position: absolute; inset: 0 -100vw; } .cap-choose { overflow: hidden; margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
 .cap-tyc { position: absolute; inset: 0; box-sizing: border-box; padding: 12px 10px; border: 1.5px solid rgba(232,195,114,.5); border-radius: 16px; background: radial-gradient(ellipse 85% 60% at 50% 46%, color-mix(in srgb, var(--c) 38%, transparent), transparent), #0b0b0e; cursor: pointer; transition: transform .28s ease-out, opacity .28s; opacity: .6; }

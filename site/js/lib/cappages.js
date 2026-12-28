@@ -3,6 +3,7 @@
 // City Hall and Under Audit are each a scene in the middle of the screen, never out to its edges.
 // Every page is drawn on a stage of 1920 x 1080 (640 x 1100 upright) that css/capcity.css scales to the screen with --px, --py and --pk, set by
 // fit() in games/table/capitalism.js. They open inside the game's own box, under the side menu.
+import { sfx } from "./sfx-classic.js";
 import { h } from "./util.js";
 import { SPACES, DISTRICTS, ICON, FLOOR_LABEL, BIGS, BIG_RENT, money, rents, nameLines } from "./capart.js";
 import { place, cityPic, buildingPic, tyBig } from "../data/capcast.js";
@@ -42,6 +43,21 @@ function thing(src, [w, cx, bot], marble = false) {
   return `${marble ? `<div class="cp-lit" style="left:${cx - 560}px;top:${bot - 760}px"></div><img class="cp-mirror" src="${src}" style="left:${cx - w / 2}px;top:${bot - 14}px;width:${w}px" alt="">` : ""}<div class="cp-sh" style="left:${cx - w * .56}px;top:${bot - w * .13}px;width:${w * 1.12}px;height:${w * .22}px"></div><img class="cp-thing" src="${src}" style="left:${cx - w / 2}px;bottom:${1080 - bot}px;width:${w}px" alt="">`;
 }
 
+/* ---------- how it turned out: a luxury object pops up with the word on it (Kevin 2026-12-28: "jewels, paddles popping up, stacks of cash", "lets go with all of them!") ---------- */
+// each one: how wide and high, how far down the word sits, how wide the word may be, its size on one line and on two (0 = always one line)
+const POPS = { cash: [376, 300, 57.2, 318, 94, 0], bar: [510, 215, 58, 385, 98, 0], paddle: [326, 600, 26, 252, 94, 66], ruby: [410, 300, 50, 250, 75, 52], emerald: [410, 300, 50, 250, 75, 52], bubbly: [193, 560, 74.3, 136, 50, 42], box: [298, 390, 30.6, 184, 65, 52] };
+const POP_FOR = { paid: "cash", "all yours": "cash", deal: "bar", approved: "bar", "hotel built": "bubbly", audited: "paddle", "no deal": "paddle", empty: "paddle", shh: "box", "keep it": "box", bust: "ruby", "rent freeze": "emerald", loophole: "emerald", unscathed: "emerald" };
+/** Which object says this: money won is cash, money lost is the ruby. */
+export const popKind = (text) => POP_FOR[text.toLowerCase()] || (/^\+/.test(text) ? "cash" : "ruby");
+function popUp(text) {
+  const k = popKind(text), [w, ht, y, wide, one, two] = POPS[k], lines = two && text.includes(" ") ? text.split(" ") : [text], size = Math.min(lines.length > 1 ? two : one, ...lines.map((l) => Math.floor(wide / (l.length * .73))));
+  const el = h("div", { class: `cp-pop k-${k}${/\$/.test(text) ? " num" : ""}`, style: `--w:${w}px;--h:${ht}px;--p:url(${cityPic("x-" + k)})` });
+  // the cash lands a bundle at a time, bottom one first, and then the band goes round
+  const body = k === "cash" ? [0, .32, .494, .669, .834, 1].slice(0, 5).map((a, i, all) => { const b = all[i + 1] || 1; return `<i class="wad" style="top:${a * ht}px;height:${(b - a) * ht + .5}px;background-position:0 ${-a * ht}px;animation-delay:${(4 - i) * .09}s"></i>`; }).join("") : `<i class="pic"></i>`;
+  el.innerHTML = `<div class="sh"></div><div class="in">${body}<b style="top:${y}%;font-size:${size}px"><span>${lines.map(esc).join("<br>")}</span></b>${/ruby|emerald|box/.test(k) ? '<u class="g1"></u><u class="g2"></u>' : ""}</div>`;
+  return el;
+}
+
 /* ---------- opening and closing ---------- */
 let host = null;
 /** Where pages open: the game's own box. */
@@ -52,8 +68,8 @@ function open(cls, bg, inner) {
   const stage = el.querySelector(".cp-stage"), q = (s) => el.querySelector(s);
   return {
     el, q, stage,
-    /** The outcome (PAID, KEEP IT...) on a black glass capsule, or written on the paper tag when there is one. */
-    stamp(text, tag = "") { const t = tag && q(".cp-tagtx"); if (t) { t.innerHTML = TAG[tag]; q(".cp-tag").classList.add("hit"); } q(".cp-stamp")?.remove(); if (!t || text) stage.append(h("div", { class: "cp-stamp" }, h("b", {}, text))); },
+    /** The outcome (PAID, KEEP IT...) on the object that pops up for it, or written on the paper tag when there is one. */
+    stamp(text, tag = "") { const t = tag && q(".cp-tagtx"); if (t) { t.innerHTML = TAG[tag]; q(".cp-tag").classList.add("hit"); } q(".cp-pop")?.remove(); if (text) { stage.append(popUp(text)); sfx("pop-" + popKind(text)); } },
     close() { if (el.classList.contains("bye")) return; el.classList.add("bye"); setTimeout(() => el.remove(), 420); },
   };
 }
@@ -134,4 +150,4 @@ export function empirePage() {
   };
 }
 /** Every picture the pages use, to fetch while nobody's looking. */
-export const pagePics = () => [...SPACES.map((s) => s.i).filter((i) => place(i).pic).map(buildingPic), ...["big", ...Object.keys(DISTRICTS)].map((d) => cityPic("j-" + d)), ...Object.keys(DISTRICTS).map((d) => cityPic("h-" + d)), ...["marble", "b0", "b1", "b2", "b3", "b4", "o-bell", "o-cutter", "o-ring", "o-pig", "o-scale", "o-chest", "s-scandal", "s-tip", "s-haven", "s-hall", "s-audit", "bg0", "dice", "die1", "die2", "die3", "die4", "die5", "die6"].map(cityPic)];
+export const pagePics = () => [...SPACES.map((s) => s.i).filter((i) => place(i).pic).map(buildingPic), ...["big", ...Object.keys(DISTRICTS)].map((d) => cityPic("j-" + d)), ...Object.keys(DISTRICTS).map((d) => cityPic("h-" + d)), ...[...Object.keys(POPS).map((k) => "x-" + k), "marble", "b0", "b1", "b2", "b3", "b4", "o-bell", "o-cutter", "o-ring", "o-pig", "o-scale", "o-chest", "s-scandal", "s-tip", "s-haven", "s-hall", "s-audit", "bg0", "dice", "die1", "die2", "die3", "die4", "die5", "die6"].map(cityPic)];

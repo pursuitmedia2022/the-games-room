@@ -109,3 +109,6 @@ export function getPref(name, fallback) {
 export function setPref(name, value) {
   try { store()?.setItem("gamesroom:" + name, value); } catch { /* ignore */ }
 }
+
+/** "#rrggbb" made see-through, a 0 to 1. Never write #rrggbbaa: the Android TV app can't read it (tests/colours.mjs). */
+export const clear = (hex, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",")},${a})`;

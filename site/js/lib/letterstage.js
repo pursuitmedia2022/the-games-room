@@ -49,7 +49,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
   let k = 1, ox = 0, oy = 0, d = 1, drop = 0, alive = true; // drop: how much further down the letterboxes stand on a screen taller than 16:9
   const size = () => {
     if (!alive) return; const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight; stage.style.left = l + "px"; stage.style.width = w + "px";
-    k = min(w / W, hh / H); ox = (w - W * k) / 2; oy = (hh - H * k) * .45; drop = (hh - oy - H * k) / k; page.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`; stage.style.setProperty("--drop", `${drop}px`); stage.style.setProperty("--side", `${ox / k + 20}px`);
+    k = min(w / W, hh / H); ox = (w - W * k) / 2; oy = (hh - H * k) * .45; drop = (hh - oy - H * k) / k + 20; /* 20: "Move the footer down a tiny bit... to make some extra room" (Kevin 2026-12-28) */ page.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`; stage.style.setProperty("--drop", `${drop}px`); stage.style.setProperty("--side", `${ox / k + 20}px`);
     d = min(1.5, devicePixelRatio || 1, (TV ? 1280 : 1920) / w); if (light) cv.width = cv.height = 1; else { cv.width = Math.round(w * d); cv.height = Math.round(hh * d); } stage.classList.toggle("small", k < .62);
   };
   size(); window.addEventListener("resize", size);
@@ -58,7 +58,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
   let T = 0, lastT = performance.now(), ang = 0, mode = 0, spinning = null, live = false, lastTick = 0, dirty = true; const flights = new Set();
   /** Something drawn on the big canvas for len seconds: draw(t). Resolves when it is over. */
   const fly = (len, draw, front) => new Promise((done) => { const f = { t: 0, len, draw, done, front }; flights.add(f); });
-  const glow = document.createElement("canvas"); glow.width = glow.height = 64; { const q = glow.getContext("2d"), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(.16, "#ffffffc0"); r.addColorStop(.4, "#ffffff38"); r.addColorStop(1, "#fff0"); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
+  const glow = document.createElement("canvas"); glow.width = glow.height = 64; { const q = glow.getContext("2d"), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(.16, "rgba(255,255,255,.753)"); r.addColorStop(.4, "rgba(255,255,255,.22)"); r.addColorStop(1, "rgba(255,255,255,0)"); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
   const tinted = {}; const glowOf = (c) => (tinted[c] ||= (() => { const e = document.createElement("canvas"); e.width = e.height = 64; const q = e.getContext("2d"); q.drawImage(glow, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = c; q.fillRect(0, 0, 64, 64); q.globalCompositeOperation = "lighter"; q.globalAlpha = .75; q.drawImage(glow, 20, 20, 24, 24); return e; })());
   /** The 32 lights round the rim. mode 0 round and round, 1 fast, 2 the alarm, 3 a win, 4 holding their breath: only the ones by the clicker, beating. */
   function lights() {
@@ -79,10 +79,10 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
     if (speed > 11) { bend = .34 + random() * .22; bv = 0; return; }
     for (let i = 0; i < 4; i++) { bv += (-1100 * bend - 13 * bv) * dt / 4; bend += bv * dt / 4; if (bend < push) { bend = push; bv = 0; } }
   }
-  let odd = 0, half = 0;
+  let odd = 0;
   function frame() {
     if (!alive) return; if (!stage.isConnected) return stop(); requestAnimationFrame(frame);
-    if (TV && (half ^= 1)) return; const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
+    const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
     if (live) {
       const was = ang; if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.way ? spinning.way(spinning.t) : spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
       clicker(dt, was);
@@ -116,7 +116,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
   const PATH = [[0, 1500, 70, 7, 0], [.6, 1180, 120, 16, .25], [1, 620, 90, 30, -.35], [1.4, 300, 190, 62, .3], [1.95, 1080, 300, 150, -.42], [2.6, 860, 250, 270, .1], [3.1, 800, 262, 300, 0], [3.5, 800, 268, 300, 0]];
   const along = (t, m) => { let i = 0; const N = PATH.length - 1, p = (j) => PATH[cl(j, 0, N)]; while (i < N - 1 && t > PATH[i + 1][0]) i++; const q = u(t, p(i)[0], p(i + 1)[0]), a = p(i - 1)[m], b = p(i)[m], c = p(i + 1)[m], e = p(i + 2)[m]; return .5 * (2 * b + (c - a) * q + (2 * a - 5 * b + 4 * c - e) * q * q + (3 * b - a - 3 * c + e) * q ** 3); };
   // The alien has one body: he is in the saucer or in the field, never both (Kevin 2026-12-28: "remove the one from the field until the alien has landed... have him beam down", and bigger)
-  let AX = 742, AY = 577; const AW = 128, spot = () => { [AX, AY] = stage.classList.contains("small") ? [704, 606] : [742, 577]; }, stand = (g, x, y, s, r = 0) => put(g, pic("alien"), AW, x, y, s, r);
+  let AX = 742, AY = 584; const AW = 128, spot = () => { [AX, AY] = stage.classList.contains("small") ? [704, 606] : [742, 584]; }, stand = (g, x, y, s, r = 0) => put(g, pic("alien"), AW, x, y, s, r);
   /** In it flies (the long way round the first time), the alien beams down into the field, and it tips on its side. */
   async function arrive(first) {
     spot(); letterSfx("arrive"); const skip = light ? 3.6 : first ? 0 : 1.4, t0 = 4.5, len = 5.8 - skip, OUT = 3.2, DOWN = 4.15; setTimeout(() => letterSfx("arrive"), (t0 - .9 - skip) * 1000); setTimeout(() => alive && letterSfx("beam"), (OUT - .15 - skip) * 1000); let shown = false, landed = false;
@@ -136,7 +136,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
   /* ---------- the message ---------- */
   let cells = [], text = "", shown = new Set(), tried = new Set(), typed = null;
   function paintMessage(t, hd) {
-    text = t; head.textContent = hd; const R = rows(t), w = 46, gapX = 5, sp = 22, hh = R.length > 3 ? 46 : 58, step = hh + (R.length > 3 ? 7 : 9), top = (R.length > 3 ? 150 : 157) - R.length * step / 2; cells = []; msg.replaceChildren();
+    text = t; head.textContent = hd; const R = rows(t), w = 46, gapX = 5, sp = 22, hh = R.length > 3 ? 43 : 56, step = hh + (R.length > 3 ? 6 : 8), top = 142 - R.length * step / 2; cells = []; msg.replaceChildren();
     R.forEach((r, j) => { let x = 380 - r.reduce((s, c) => s + (c.c === " " ? sp : isLetter(c.c) ? w + gapX : 18), -gapX) / 2; for (const c of r) { if (c.c === " ") { x += sp; continue; } const dot = !isLetter(c.c), e = h("div", { class: dot ? "ly-dot" : "ly-t", style: { left: x + "px", top: top + j * step + "px", width: (dot ? 13 : w) + "px", height: hh + "px", "--i": cells.length } }, dot ? "’" : ""); msg.append(e); if (!dot) cells.push({ e, c: c.c, i: c.i }); x += dot ? 18 : w + gapX; } });
   }
   const paintCells = () => { let b = 0; for (const c of cells) { const on = shown.has(c.c), i = on ? -1 : b++, ch = on ? c.c : typed ? typed[i] || "" : ""; if (c.e.textContent !== ch) c.e.textContent = ch; c.e.classList.toggle("y", on); c.e.classList.toggle("mine", !on && !!typed); c.e.classList.toggle("at", !on && !!typed && i === typed.length); } };
@@ -175,7 +175,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
     stage.classList.remove("scene"); dirty = true;
   }
   async function zap(list) {
-    letterSfx("zap"); const spots = list.map((c) => { const b = keys[ABC.indexOf(c)]; return [798 + 27 + (ABC.indexOf(c) % 13) * 55, 386 + 25 + floor(ABC.indexOf(c) / 13) * 58, b]; });
+    letterSfx("zap"); const spots = list.map((c) => { const b = keys[ABC.indexOf(c)]; return [798 + 27 + (ABC.indexOf(c) % 13) * 55, 406 + 24 + floor(ABC.indexOf(c) / 13) * 55, b]; });
     await fly(1.2, (t) => spots.forEach(([x, y, b], j) => { const s = u(t, j * .16, j * .16 + .3), e = u(t, j * .16 + .2, j * .16 + .7); g.save(); g.globalCompositeOperation = "lighter"; if (s > 0 && s < 1) for (const [w, a] of [[12, .35], [4, 1]]) { g.strokeStyle = `rgba(255,90,60,${a})`; g.lineWidth = w; g.beginPath(); g.moveTo(WX, WY); g.lineTo(x, y); g.stroke(); } if (e > 0 && e < 1) { b.classList.add("off", "burnt"); const r = 20 + 60 * out(e), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,220,${1 - e})`); q.addColorStop(.4, `rgba(255,140,40,${.8 * (1 - e)})`); q.addColorStop(1, "rgba(255,60,20,0)"); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.restore(); }));
   }
   /** A ray from the saucer to somebody's letterbox. */

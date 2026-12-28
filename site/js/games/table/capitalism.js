@@ -172,7 +172,7 @@ export default async function play(root, game) {
   // On a TV or computer that was the clunky part (Kevin 2026-12-28, "a bit clunky at times"): 40 tiles drawn again for every frame of every hop.
   // There the whole map glides as one picture instead: it is drawn once when the camera goes in and once when it comes out.
   const glides = () => !wrapEl.classList.contains("cc-tall") && !wrapEl.classList.contains("cc-small") && window.innerWidth > 1100;
-  let hot = -1, lastBoard = "", camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0, camEnd = 0;
+  let lastBoard = "", camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0, camEnd = 0;
   function applyCam(st) {
     if (glides()) return;
     const home = st.z === 1 && !st.tx && !st.ty; under.style.transform = over.style.transform = home ? "" : `translate(${st.tx}%, ${st.ty}%) scale(${st.z})`;
@@ -194,7 +194,7 @@ export default async function play(root, game) {
     };
     camRaf = requestAnimationFrame(step);
   }
-  const drawBoard = () => { const b = isleBoard({ own: S.own, colorOf, tyOf: (id) => byId(id)?.ty, hot }); if (b !== lastBoard) bsvg.innerHTML = lastBoard = b; applyCam(camS); };
+  const drawBoard = () => { const b = isleBoard({ own: S.own, colorOf, tyOf: (id) => byId(id)?.ty }); if (b !== lastBoard) bsvg.innerHTML = lastBoard = b; applyCam(camS); };
 
   function drawPieces(lead = null) {
     const at = {}, px = M.w / isle().w, py = M.h / isle().h; // the picture may be stretched a little; the pieces keep their shape
@@ -204,8 +204,8 @@ export default async function play(root, game) {
       const p = list[j], c = chips.get(p.id), k = Math.min(px, py), go = p === lead, [sh, body] = c.children, w = s.w * k;
       c.style.transform = `translate(${s.x * px}px, ${s.y * py}px)`; c.style.zIndex = Math.round(s.y) + s.z + (go ? 5000 : 0);
       Object.assign(body.style, { left: s.dx * k + "px", top: s.dy * k + "px", width: s.pw * k + "px" });
-      Object.assign(sh.style, { left: -w * (go ? .75 : .5) + "px", top: -w * (go ? .34 : .16) + "px", width: w * (go ? 1.5 : 1) + "px", height: w * (go ? .56 : .26) + "px" });
-      c.classList.toggle("lead", go); c.classList.toggle("jail", !!P(p).jail);
+      Object.assign(sh.style, { left: -w * .5 + "px", top: -w * .16 + "px", width: w + "px", height: w * .26 + "px" });
+      c.classList.toggle("jail", !!P(p).jail);
     });
     platesEl.innerHTML = plates(Object.keys(at).map(Number));
   }
@@ -477,7 +477,7 @@ export default async function play(root, game) {
     const pg = tradePage(), tune = pageMusic("trade");
     return {
       draw(msg = "") { pg.draw({ ...o, from: who(o.from), to: o.to && who(o.to) }, msg); },
-      async stamp(ok) { pg.stamp(ok ? "Deal" : "No deal"); await wait(1600 * PACE); },
+      async stamp(ok) { pg.stamp(ok ? "Deal" : "No deal"); pg.q(".cp-tline").classList.add("off"); await wait(1900 * PACE); },
       close() { tune(); pg.close(); },
     };
   }
@@ -646,7 +646,7 @@ export default async function play(root, game) {
   const who = (p) => ({ ty: p.ty, name: p.name, short: first(p) }); // what a page needs to know about somebody
   function withTune(pg, tune, hush = null) {
     let open = true;
-    return { ...pg, async stamp(text, tag) { if (!open) return; pg.stamp(text, tag); await wait(1500 * PACE); }, close() { if (!open) return; open = false; hush && hush(); tune(); pg.close(); } };
+    return { ...pg, async stamp(text, tag) { if (!open) return; pg.stamp(text, tag); await wait((tag ? 1500 : 1900) * PACE); }, close() { if (!open) return; open = false; hush && hush(); tune(); pg.close(); } };
   }
   const salePage = (i) => withTune(propertyPage(i, { tag: "sale" }), pageMusic(BIG_TUNE[SPACES[i].name]));
   const tipScene = (id, p, secret = false) => { const t = TIPS[id]; return scenePage("tip", { title: "Insider tip", headline: secret ? "Top secret" : t.title, small: secret ? "Eyes off, everybody" : t.body.join(" "), line: secret ? `Only ${first(p)} knows what it says. Look at your phone.` : t.keep ? "Keep it up your sleeve until you need it." : "Act on it before anybody asks." }); };
@@ -786,7 +786,7 @@ export default async function play(root, game) {
   // resolve the space p is on. Returns false if p went bust, "jail" if p ended up under audit.
   async function land(p, roll) {
     const st = P(p), i = st.pos, s = SPACES[i];
-    hot = i; drawBoard();
+    drawBoard();
     if (s.kind === "st" || s.kind === "big") {
       const o = S.own[i];
       if (!o) { await buyOrAuction(p, i); return true; }
@@ -863,7 +863,7 @@ export default async function play(root, game) {
     const st = P(p);
     st.turns++; built = [];
     drawLap(p); redraw(p);
-    hot = st.pos; drawBoard();
+    drawBoard();
     if (st.jail) say(`${B(p.name)} is still ${B("under audit")}.`);
     idleAll(`${p.name}'s turn.`);
     if (!p.cpu && !st.jail && Math.random() < .06 && roastTurn !== S.turn) { roastTurn = S.turn; await roastShow("start_lap", null); }
@@ -969,7 +969,6 @@ export default async function play(root, game) {
         if (!life.alive) return;
       }
     }
-    hot = -1;
   }
   if (!life.alive) return;
   store.done();

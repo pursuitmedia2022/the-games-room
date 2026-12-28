@@ -12,6 +12,8 @@ export const sfx = soundSet({
   // Capitalism
   capDice: "dice", capStep: "coinstep", capKaching: "register", capTicket: "register", capLaugh: "laugh", capCoins: "paid", capStamp: "stamp", capGavel: "gavel",
   capBid: "join", capHammer: "hammer", capTower: "tower", capScandal: "scandal", capTip: "tip", capSiren: "siren", capBust: "bust", capWin: "tycoon",
+  // Capitalism: the objects that pop up with how it turned out (cappages.js)
+  "pop-cash": "wads", "pop-bar": "goldbar", "pop-paddle": "paddleup", "pop-ruby": "jewel", "pop-emerald": "jewel", "pop-bubbly": "bubbly", "pop-box": "ringbox",
   // Outrank
   rfTick: "chess", rfStep: "march", rfCharge: "warhorn", rfReveal: "click", rfClash: "clash", rfBanner: "banner", rfVictory: "victory",
 });

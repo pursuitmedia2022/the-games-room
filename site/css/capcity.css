@@ -21,7 +21,6 @@
 .cc-piece b { position: absolute; display: block; transform-origin: 50% 88%; }
 .cc-piece img { display: block; width: 100%; }
 .cc-piece > i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.8), transparent); }
-.cc-piece.lead > i { background: radial-gradient(closest-side, rgba(255,226,140,.95), rgba(255,190,80,.5) 55%, transparent); }
 .cc-piece.jail b::after { content: ""; position: absolute; left: 14%; right: 12%; top: 12%; bottom: 8%; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 20%, #d9ab4a 20% 26%); }
 
 /* ---------- the side menu: a card for everybody, whoever's turn it is on top, and the ROLL button under them ---------- */
@@ -157,10 +156,33 @@
 .cp-dark { height: 150px; border-radius: 21px 21px 0 0; background: linear-gradient(168deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 46%, transparent 46.5%), #17161c; border-bottom: 3px solid #e2b85c; display: flex; align-items: center; justify-content: center; text-align: center; }
 .cp-dark b, .cp-ttl { font: 400 46px/1.1 "Marcellus", serif; letter-spacing: .13em; -webkit-text-stroke: .05em currentColor; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); } .cp-dark.long b { font-size: 34px; letter-spacing: .09em; }
 .cp-dead { display: block; height: 210px; margin: -8px auto 0; -webkit-filter: grayscale(1) brightness(.85); filter: grayscale(1) brightness(.85); }
-.cp-stamp { position: absolute; left: 1090px; top: 540px; z-index: 30; width: 0; height: 0; display: flex; align-items: center; justify-content: center; animation: cpStamp .55s cubic-bezier(.25,1.5,.5,1) both; }
-.cp-stamp b { flex: none; padding: 26px 74px; border: 4px solid transparent; border-radius: 99px; background: url(/brand/capitalism/opening/shine-dark.webp) 0 0 / 100% 100% no-repeat padding-box, linear-gradient(#fbe3a0, #d9a441 55%, #f2cf7c) border-box; box-shadow: 0 20px 40px rgba(0,0,0,.7); font: 400 62px/1 "Marcellus", serif; letter-spacing: .12em; text-indent: .12em; -webkit-text-stroke: .055em currentColor; text-transform: uppercase; white-space: nowrap; color: #ffe9b0; text-shadow: 0 3px 6px #000; }
-.cp-scene .cp-stamp { left: 785px; top: 500px; } .cp-trade .cp-stamp { left: 785px; top: 560px; }
-@keyframes cpStamp { from { opacity: 0; transform: scale(1.7) rotate(-7deg); } }
+/* the objects that pop up with how it turned out: standing on (--x, --y), --z big */
+.cp-pop { position: absolute; left: var(--x); top: var(--y); z-index: 30; width: 0; height: 0; --x: 1405px; --y: 905px; --z: 1; transform: scale(var(--z)); }
+.cp-prop .cp-pop { --x: 1470px; --y: 970px; } .cp-scene .cp-pop { --x: 1265px; --y: 790px; } .cp-scene .cp-pop.k-bar { --x: 1310px; --z: .85; } .cp-scene .cp-pop.k-paddle { --x: 1405px; --y: 1130px; } .cp-trade .cp-pop { --x: 772px; --y: 1040px; } .cp-trade .cp-pop.k-paddle { --y: 1350px; }
+.cp-pop .in { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) * -1); width: var(--w); height: var(--h); transform-origin: 50% 100%; will-change: transform; animation: cpRise .5s cubic-bezier(.25,1.25,.5,1) both; }
+.cp-pop i { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); background: var(--p) 0 0 / var(--w) var(--h) no-repeat; }
+.cp-pop b { position: absolute; left: 0; width: 100%; height: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-family: "Marcellus", serif; font-weight: 400; line-height: 1.08; letter-spacing: .06em; text-indent: .06em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: .02em currentColor; }
+.cp-pop.num b { font-family: "Oranienbaum", serif; letter-spacing: .02em; text-indent: 0; } .cp-pop.num b span { transform: scale(1.2); }
+.cp-tline.off { opacity: 0; }
+.cc-small .cp-trade .cp-pop { --y: 975px; --z: .8; } .cc-small .cp-trade .cp-pop.k-paddle { --y: 1160px; }
+.cp-pop .sh { position: absolute; left: calc(var(--w) * -.62); top: calc(var(--w) * -.12); width: calc(var(--w) * 1.24); height: calc(var(--w) * .24); background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,.5) 55%, transparent); animation: cpFade .3s .2s both; }
+.k-paddle .sh, .cp-pop.k-ruby .sh, .cp-pop.k-emerald .sh { opacity: 0; animation: none; }
+.cp-pop.k-ruby b span, .cp-pop.k-emerald b span, .cp-pop.k-paddle b span { background: linear-gradient(#fffbe0, #ffe08c 45%, #f2b954 58%, #ffeeb8); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0; color: transparent; }
+.cp-pop.k-bar b { color: #62390a; letter-spacing: .1em; text-shadow: 0 2px 0 rgba(255,240,184,.9), 0 -1px 1px rgba(70,36,0,.6); }
+.cp-pop.k-bubbly b { color: #1e160c; letter-spacing: .03em; } .cp-pop.k-box b { color: #3a260c; }
+.cp-pop.k-paddle .in { animation: cpPaddle .75s cubic-bezier(.3,.9,.5,1) both; }
+.cp-pop.k-ruby .in, .cp-pop.k-emerald .in { transform-origin: 50% 50%; animation: cpGem .5s cubic-bezier(.25,1.4,.5,1) both; }
+.cp-pop.k-cash .in { animation: none; }
+.cp-pop .wad { animation: cpWad .2s cubic-bezier(.5,0,.9,.6) both; }
+.cp-pop.k-cash b { left: 1px; width: calc(100% - 2px); height: 143px; margin-top: -71px; color: #18482c; letter-spacing: .1em; background: linear-gradient(transparent 6px, #c4923a 6px, #ffe29a 8px, #c4923a 10px, transparent 10px, transparent 133px, #c4923a 133px, #ffe29a 135px, #c4923a 137px, transparent 137px), linear-gradient(90deg, #d9cdb0, #f6ecd4 34%, #efe4c8 60%, #cfc2a2); box-shadow: 0 5px 8px rgba(0,0,0,.45); animation: cpBand .22s .6s cubic-bezier(.3,.7,.4,1) both; }
+.cp-pop u { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; opacity: 0; background: radial-gradient(closest-side, #fff, rgba(255,255,255,.3) 14%, transparent 34%), linear-gradient(90deg, transparent 8%, #fff 50%, transparent 92%) 50% 50% / 100% 2.5px no-repeat, linear-gradient(transparent 8%, #fff 50%, transparent 92%) 50% 50% / 2.5px 100% no-repeat; animation: cpGlint 3s .45s linear both; }
+.cp-pop u.g1 { left: 14%; top: 16%; } .cp-pop u.g2 { left: 90%; top: 78%; animation-delay: .85s; } .k-box u.g1 { left: 50%; top: 58%; } .k-box u.g2 { display: none; }
+@keyframes cpRise { from { transform: translateY(700px); } }
+@keyframes cpPaddle { 0% { transform: translateY(720px) rotate(-14deg); } 55% { transform: translateY(-34px) rotate(5deg); } 78% { transform: translateY(6px) rotate(-2deg); } 100% { transform: none; } }
+@keyframes cpGem { from { opacity: 0; transform: scale(.2) rotate(-60deg); } }
+@keyframes cpWad { 0% { opacity: 0; transform: translateY(-420px); } 20% { opacity: 1; } }
+@keyframes cpBand { from { opacity: 0; transform: scale(1.5); } }
+@keyframes cpFade { from { opacity: 0; } }
 
 /* the scenes */
 .cp-pic { position: absolute; left: 335px; top: 196px; width: 2048px; height: 1360px; transform: scale(.4395); transform-origin: 0 0; }
@@ -213,10 +235,10 @@
 .cc-tall .cp-obj { transform: translate(107px, calc(372px - var(--ob) * .444)) scale(.444); }
 .cc-tall .cp-card { left: 62px; top: 306px; }
 .cc-tall .cp-card.auc { top: 350px; } .cc-tall .cp-card.tax { top: 400px; } .cc-tall .cp-card.bust { top: 360px; } .cc-tall .cp-card.rent { top: 300px; }
-.cc-tall .cp-stamp { left: 320px; top: 240px; } .cc-tall .cp-stamp b { font-size: 52px; padding: 24px 58px; }
+.cc-tall .cp-pop, .cc-tall .cp-prop .cp-pop { --x: 480px; --y: 300px; --z: .5; } .cc-tall .cp-scene .cp-pop, .cc-tall .cp-scene .cp-pop.k-bar { --x: 510px; --y: 664px; --z: .6; } .cc-tall .cp-scene .cp-pop.k-paddle { --x: 530px; --y: 700px; }
 .cc-tall .cp-pic, .cc-tall .cp-scene.haven .cp-pic { left: 8px; top: 230px; transform: scale(.305); }
 .cc-tall .cp-words, .cc-tall .cp-scene.haven .cp-words { width: 640px; top: 690px; } .cc-tall .cp-words h2 { flex-direction: column; } .cc-tall .cp-words h2 b { font-size: 42px; } .cc-tall .cp-words h2 em { margin: 10px 0 0; } .cc-tall .cp-words p { padding: 0 30px; font-size: 30px; }
-.cc-tall .cp-trade .cp-obj { transform: translate(6px, calc(330px - var(--ob) * .4)) scale(.4); } .cc-tall .cp-ttl { width: 640px; top: 20px; } .cc-tall .cp-trade .cp-stamp { left: 320px; top: 600px; }
+.cc-tall .cp-trade .cp-obj { transform: translate(6px, calc(330px - var(--ob) * .4)) scale(.4); } .cc-tall .cp-ttl { width: 640px; top: 20px; } .cc-tall .cp-trade .cp-pop, .cc-tall .cp-trade .cp-pop.k-paddle { --x: 320px; --y: 372px; --z: .5; }
 .cc-tall .cp-card.side { left: 10px; top: 380px; width: 304px; } .cc-tall .cp-card.side.b { left: 326px; } .cc-tall .cp-item { padding: 0 10px; } .cc-tall .cp-item b { font-size: 16px; margin: 0 7px; } .cc-tall .cp-item svg { width: 32px !important; height: 32px !important; } .cc-tall .cp-items { padding: 0 10px; } .cc-tall .cp-tline { left: 0; width: 640px; top: 1036px; }
 .cc-tall .ce { left: calc(10 * var(--us)); right: calc(10 * var(--us)); width: auto; z-index: 40; bottom: calc(12 * var(--us)); } .cc-tall .ce-line { flex-wrap: wrap; } .cc-tall .ce-pic { width: calc(100 * var(--us)); } .cc-tall .ce-b { width: 100%; padding: calc(8 * var(--us)) calc(12 * var(--us)) calc(10 * var(--us)); } .cc-tall .ce .cap-ebtn { flex: 1; margin: 0 calc(5 * var(--us)); padding: 0 calc(8 * var(--us)); font-size: calc(15 * var(--us)); } .cc-tall .ce-sw { width: calc(78 * var(--us)); height: calc(84 * var(--us)); }
 

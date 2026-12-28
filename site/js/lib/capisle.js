@@ -95,9 +95,9 @@ function tile(i, o, tyOf, can) {
   const top = f ? at(i, .5, .02) : null, e = top ? top[0] - M[0] * U / 2 : ox - (M[0] + M[2]) * U / 2, g = top ? top[1] - M[1] * U / 2 : oy - (M[1] + M[3]) * U / 2;
   return `<g class="cap-sp${can ? " can" : ""}" data-i="${i}"><path d="${round(i, 0, 8)}" fill="${o && o.pledged ? "rgba(0,0,0,.5)" : "transparent"}"/><g transform="matrix(${[...M.map((n) => n.toFixed(5)), e.toFixed(1), g.toFixed(1)].join(" ")})">${face(i, o)}</g>${f ? home(i, f, tyOf(o.by)) : ""}</g>`;
 }
-/** Everything that changes on the board, to lie over the picture. own: space -> { by, floors, pledged }; tyOf = which tycoon that is; hot = the lit tile. */
-export function isleBoard({ own = {}, colorOf, tyOf, hot = -1, pick = null } = {}) {
+/** Everything that changes on the board, to lie over the picture. own: space -> { by, floors, pledged }; tyOf = which tycoon that is */
+export function isleBoard({ own = {}, colorOf, tyOf, pick = null } = {}) {
   const all = SPACES.map((_, i) => i);
-  return `<svg class="cap-boardsvg" viewBox="0 0 ${isle().w} ${isle().h}" preserveAspectRatio="none" aria-hidden="true">${all.map((i) => tile(i, own[i], tyOf, pick && pick.includes(i))).join("")}<g fill="none" stroke-linejoin="round">${all.filter((i) => own[i]).map((i) => glow(i, colorOf(own[i].by))).join("")}${hot >= 0 ? glow(hot, "#ffd873", 1.25) : ""}</g></svg>`;
+  return `<svg class="cap-boardsvg" viewBox="0 0 ${isle().w} ${isle().h}" preserveAspectRatio="none" aria-hidden="true">${all.map((i) => tile(i, own[i], tyOf, pick && pick.includes(i))).join("")}<g fill="none" stroke-linejoin="round">${all.filter((i) => own[i]).map((i) => glow(i, colorOf(own[i].by))).join("")}</g></svg>`;
 }
 export const pieceEl = (ty) => { const s = document.createElement("span"); s.className = "cc-piece"; s.innerHTML = `<i></i><b><img src="${tyBig(ty)}" alt="" draggable="false"></b>`; return s; };
