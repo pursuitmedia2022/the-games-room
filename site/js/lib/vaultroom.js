@@ -6,7 +6,7 @@ import { play } from "./fx.js";
 import { trophyWall } from "./trophywall.js";
 import { loadTrophies } from "./trophies.js";
 import { navBar } from "./remote.js";
-import { TROPHIES } from "../data/trophies.js";
+import { profile } from "./profile.js";
 
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const DOOR = "/brand/vault-door.mp4", STILL = "/brand/vault-door-still.webp", END = 4.75;
@@ -27,30 +27,35 @@ export function vaultRoom(app, { alive }) {
   const off = []; let W = null;
   addEventListener("gamesroom:leave", () => { off.forEach((f) => f()); document.body.classList.remove("vaultpage"); }, { once: true });
 
-  /* ---------- the wall: arrows move along it, and off the end of a section into the next ---------- */
-  const got = loadTrophies().then((won) => {
+  /* ---------- the pages: arrows move between the trophies, and off the side of them to the next game. Down goes to the logos, where left and right change the game straight away ---------- */
+  const got = loadTrophies().then((mine) => {
     if (!alive()) return;
-    W = trophyWall(won);
-    const step = (d) => { const i = W.secs.indexOf(W.here) + d; if (W.secs[i]) go(W.secs[i], d > 0 ? 0 : W.secs[i].cols - 1, at().row); };
-    const left = h("button", { type: "button", class: "tv-go l", "aria-label": "Back along the wall", tabindex: "-1", html: CHEV, onclick: () => step(-1) }), right = h("button", { type: "button", class: "tv-go r", "aria-label": "Further along the wall", tabindex: "-1", html: CHEV, onclick: () => step(1) });
-    W.el.append(left, right, h("div", { class: "tv-count" }, `${won.size} of ${TROPHIES.length}`));
-    const at = () => { const i = Math.max(0, W.here.slots.findIndex((s) => s.classList.contains("sel"))), c = W.here.cols; return { col: i % c, row: Math.floor(i / c) }; };
-    const paint = () => { const i = W.secs.indexOf(W.here); left.hidden = !i; right.hidden = i === W.secs.length - 1; W.secs.forEach((s) => s.slots.forEach((b) => { b.tabIndex = s === W.here ? 0 : -1; })); };
-    const choose = (b, quiet) => { if (!b) return; const was = b.classList.contains("sel"); W.pick(b.dataset.id); b.focus({ preventScroll: true }); if (!quiet && !was) play("click", { vol: .7 }); };
-    const go = (s, col = 0, row = 0, quiet) => { if (!quiet) play("slide", { vol: .5 }); W.go(s); paint(); choose(s.slots[Math.min(s.slots.length - 1, row * s.cols + Math.min(col, s.cols - 1))], true); };
-    W.secs.forEach((s) => s.slots.forEach((b, i) => { b.addEventListener("click", () => (s === W.here ? choose(b) : go(s, i % s.cols, Math.floor(i / s.cols)))); b.addEventListener("mouseenter", () => s === W.here && choose(b)); b.addEventListener("focus", () => s === W.here && W.pick(b.dataset.id)); }));
+    W = trophyWall(mine, profile().name);
+    const jewel = (way, cls, label) => h("button", { type: "button", class: "tv-go " + cls, "aria-label": label, tabindex: "-1", html: CHEV, onclick: () => turn(way) });
+    W.el.append(jewel(-1, "l", "The game before"), jewel(1, "r", "The next game"));
+    const logo = () => W.el.querySelector(".tv-game.on"), onRow = () => document.activeElement?.classList.contains("tv-game");
+    const spot = () => { const i = Math.max(0, W.page.slots.findIndex((s) => s.classList.contains("sel"))); return { col: i % W.page.cols, row: Math.floor(i / W.page.cols) }; };
+    const choose = (b, quiet) => { if (!b) return; const was = b.classList.contains("sel"); W.pick(b); b.focus({ preventScroll: true }); if (!quiet && !was) play("click", { vol: .7 }); };
+    const toRow = () => { W.pick(null); logo().focus({ preventScroll: true }); };
+    const wire = () => W.page.slots.forEach((b) => { b.addEventListener("click", () => choose(b)); b.addEventListener("mouseenter", () => choose(b)); b.addEventListener("focus", () => W.pick(b)); });
+    /** way: 1 = the next game, -1 = the one before. The choice stays on the logos if it was there. */
+    const turn = (way, to = W.at + way) => { const row_ = onRow(), { row } = spot(); play("slide", { vol: .5 }); W.go(to, way); wire(); if (row_) toRow(); else choose(W.page.slots[(W.page.slots.length > W.page.cols ? row * W.page.cols : 0) + (way > 0 ? 0 : W.page.cols - 1)], true); };
+    W.onlogo = (i) => { if (i === W.at) return toRow(); const n = W.pages.length, d = (i - W.at + n) % n; turn(d <= n / 2 ? 1 : -1, i); };
     const key = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector(".set-sheet, .csh")) return;
-      const { col, row } = at(), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], onWall = W.el.contains(document.activeElement);
-      if (e.key === "ArrowDown" && !onWall) { e.preventDefault(); return go(W.here, col, row, true); }
-      if (!onWall && document.activeElement !== document.body) return;
-      if (d) { e.preventDefault(); const n = col + d; if (n < 0 || n >= W.here.cols) step(d); else choose(W.here.slots[row * W.here.cols + n]); }
-      else if (e.key === "ArrowDown") { e.preventDefault(); if (!row) choose(W.here.slots[W.here.cols + col]); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); if (row) choose(W.here.slots[col]); else document.querySelector(".hdr-close")?.focus(); }
+      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], on = W.el.contains(document.activeElement), { col, row } = spot(), cols = W.page.cols, up = e.key === "ArrowUp", down = e.key === "ArrowDown";
+      if (!on && document.activeElement !== document.body && !down) return;
+      if (!d && !up && !down) return;
+      e.preventDefault();
+      if (!on) return choose(W.page.slots[row * cols + col], true);
+      if (onRow()) { if (d) turn(d); else if (up) choose(W.page.slots[W.page.slots.length - cols]); return; }
+      if (d) { if (col + d < 0 || col + d >= cols) turn(d); else choose(W.page.slots[row * cols + col + d]); }
+      else if (down) { if ((row + 1) * cols >= W.page.slots.length) { play("click", { vol: .7 }); toRow(); } else choose(W.page.slots[cols + col]); }
+      else if (row) choose(W.page.slots[col]); else document.querySelector(".hdr-close")?.focus();
     };
     addEventListener("keydown", key, true); off.push(() => removeEventListener("keydown", key, true));
-    let x0 = null; room.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); room.addEventListener("pointerup", (e) => { const dx = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(dx) > innerWidth * .08) step(dx < 0 ? 1 : -1); }); // a swipe on a phone
-    hold.append(W.el); go(W.secs[0], 0, 0, true);
+    let x0 = null; room.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); room.addEventListener("pointerup", (e) => { const dx = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(dx) > innerWidth * .08) turn(dx < 0 ? 1 : -1); }); // a swipe on a phone
+    hold.append(W.el); W.go(0); wire(); choose(W.page.slots[0], true);
   });
 
   /* ---------- the door ---------- */
