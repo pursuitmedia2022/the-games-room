@@ -68,7 +68,8 @@ for (const id of GAMES) {
     await page.waitForTimeout(60);
   }
   const done = await page.locator(".result").count();
-  const score = done ? await page.locator(".big-score").textContent() : "-";
+  const score = done ? (await page.locator(".result .scoreboard:not(.hiscores) tr", { hasText: "Player 1" }).first().textContent({ timeout: 5000 }).catch(() => "")).trim() : "-"; // the person's own row, among the computer players
+  if (done && !/\d/.test(score)) errors.push(`${id}: no score for the player on the end page`);
   console.log(`${id.padEnd(14)} ${done ? "finished" : "DID NOT FINISH"}  score ${score}`);
   if (!done) errors.push(`${id} did not finish`);
   if (shots && done) await page.screenshot({ path: `${shots}/${id}-result.png` });
