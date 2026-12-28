@@ -13,7 +13,7 @@ body.capo-on > header.topbar { position: relative; z-index: 71; }
 
 /* the two buttons: mirror gold, and black glass with a gold edge. The same pill, drawn here so the ends stay round at any width (Kevin 2026-12-28: "the shapes are off"); the pictures are only the shine */
 .capo-b { position: relative; box-sizing: border-box; min-width: 250px; --h: 66px; height: var(--h); padding: 0 46px; border: 0; border-radius: 99px; background: url(/brand/capitalism/opening/shine-gold.webp) 0 0 / 100% 100% no-repeat; color: #1b1204; font: 400 26px "Marcellus", serif; letter-spacing: .15em; -webkit-text-stroke: .07em currentColor; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,243,192,.65); cursor: pointer; outline: none; transition: transform .15s; }
-.capo-b.k { border: 3px solid transparent; background: url(/brand/capitalism/opening/shine-black.webp) 0 0 / 100% 100% no-repeat padding-box, linear-gradient(#fbe3a0, #d9a441 55%, #f2cf7c) border-box; color: #ffe9b0; text-shadow: none; }
+.capo-b.k { border: 3px solid transparent; background: url(/brand/capitalism/opening/shine-dark.webp) 0 0 / 100% 100% no-repeat padding-box, linear-gradient(#fbe3a0, #d9a441 55%, #f2cf7c) border-box; color: #ffe9b0; text-shadow: none; }
 /* no ring and no growing, so two buttons side by side always match (Kevin 2026-12-28: "Something wrong with these buttons"); a remote sees a soft glow on the one it's on */
 .capo-b:focus-visible { box-shadow: 0 0 30px rgba(255,214,120,.6); }
 .capo-b:hover { filter: brightness(1.08); }

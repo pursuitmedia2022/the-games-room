@@ -147,7 +147,7 @@ export default async function play(root, game) {
     else { us = Math.max(u, Math.min(.62, H / 640)); sb = (small ? 16 : 52) * us; st = top + (small ? 8 : 16) * us; const sideW = 372 * us; Object.assign(G, { x: left, y: top, w: W - left - sideW, h: H - top }); }
     set("--us", us); set("--sb", sb); set("--st", st); set("--sr", 0);
     // the cards: the one on top keeps its size, the rest close up when there are a lot of them on a short screen
-    const th = (small ? 116 : 197) * us, room = H - st - sb - (small ? 112 : 190) * us, ph = Math.min(77 * us, (room - th) / Math.max(1, n - 1)); set("--th", th); set("--ph", ph); wrapEl.classList.toggle("tight", !tall && ph < 58 * us);
+    const th = (small ? 116 : 197) * us, room = H - st - sb - (small ? 112 : 214) * us, ph = Math.min(77 * us, (room - th) / Math.max(1, n - 1)); set("--th", th); set("--ph", ph); wrapEl.classList.toggle("tight", !tall && ph < 58 * us);
     // the board: as big as it goes, stretched a little to use a wider or taller screen
     const pad = tall ? 10 : small ? 10 : 40 * u, gap = tall ? 8 : (small ? 6 : 16 * u), bot = tall ? 8 : small ? 8 : 34 * u, rw = G.w - pad * 2, rh = G.h - gap - bot, s = Math.min(rw / bw, rh / bh), kx = Math.min(rw / bw, s * GIVE), ky = Math.min(rh / bh, s * GIVE);
     M = { w: isle().w * kx, h: isle().h * ky, x: G.x + G.w / 2 - (bx + bw / 2) * kx, y: G.y + gap + rh / 2 - (by + bh / 2) * ky };
@@ -237,7 +237,7 @@ export default async function play(root, game) {
   // solo, the human is called "You": fix the verbs ("You is bust" -> "You are bust")
   const VERB = { is: "are", pays: "pay", has: "have", gets: "get", walks: "walk", bids: "bid", stays: "stay", looks: "look", takes: "take", visits: "visit", buys: "buy" };
   const you = (t) => t.replace(/<b>You<\/b> (\w+)/g, (m, v) => `<b>You</b> ${VERB[v] || v}`).replace(/<b>You<\/b>'s/g, "<b>Your</b>");
-  const say = (html) => { note.innerHTML = you(html); };
+  const say = (html) => { note.innerHTML = you(html); note.classList.toggle("long", note.textContent.length > 58); }; // a long one is set a little smaller, so none of it is cut off
   const B = (t) => `<b>${String(t).replace(/</g, "&lt;")}</b>`;
   /* ---------- the Banker's comments fly past (Kevin 2026-12-28): a plane, a blimp, a balloon and a helicopter take turns. Moments queue a
      comment with a chance; the best one shows at the next quiet moment, at most one per turn unless it's big news. ---------- */
@@ -290,10 +290,11 @@ export default async function play(root, game) {
   });
   const onKey = (e) => { if (e.key === "Escape") closePeek(); }; window.addEventListener("keydown", onKey); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", onKey), { once: true });
   const dice = (...n) => diceEl.replaceChildren(...n.map((d) => h("img", { src: cityPic("die" + d), alt: String(d) }))), d6 = () => 1 + Math.floor(Math.random() * 6);
-  async function rollAnim(who) { who = who.replace(/^THE /, "");
-    dice(1, 1); turnText(`${who}\n${who === "YOU" ? "ARE ROLLING" : "ROLLS"}`); sfx("capDice");
+  async function rollAnim(who) {
+    who = who.replace(/^THE /, ""); note.innerHTML = ""; diceEl.classList.add("tumble"); // nothing from the last roll stays up beside dice that are still tumbling
+    dice(1, 1); turnText(`${who}\n${who === "YOU" ? "ROLL" : "ROLLS"}`); sfx("capDice");
     for (let k = 0; k < 10; k++) { dice(d6(), d6()); await wait(85); }
-    const a = d6(), b = d6(); dice(a, b); turnText(`${who}\nROLLED`); return [a, b];
+    const a = d6(), b = d6(); diceEl.classList.remove("tumble"); dice(a, b); turnText(`${who}\nROLLED`); return [a, b];
   }
   const redraw = (cur) => { drawBoard(); drawPieces(cur); drawWorth(cur); };
 
