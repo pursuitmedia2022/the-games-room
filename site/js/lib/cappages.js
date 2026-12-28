@@ -8,7 +8,7 @@ import { SPACES, DISTRICTS, ICON, FLOOR_LABEL, BIGS, BIG_RENT, money, rents, nam
 import { place, cityPic, buildingPic, tyBig } from "../data/capcast.js";
 
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const iconSvg = (k, s, cls = "") => `<svg class="cp-ic ${cls}" viewBox="-24 -24 48 48" style="width:${s}px;height:${s}px" fill="none" stroke="#fff1c4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+export const iconSvg = (k, s, cls = "") => `<svg class="cp-ic ${cls}" viewBox="-24 -24 48 48" style="width:${s}px;height:${s}px" fill="none" stroke="#fff1c4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const BLACK = { c: "#3a3a46", lo: "#0d0d11", ink: "#241a0c" }; // the Big industries
 export const lookOf = (i) => (SPACES[i].kind === "st" ? { ...DISTRICTS[SPACES[i].d], gem: SPACES[i].d } : { ...BLACK, gem: "big" });
 

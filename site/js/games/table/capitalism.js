@@ -168,14 +168,23 @@ export default async function play(root, game) {
 
   // The camera: the tiles are drawn again at every zoom by changing their viewBox (scaling them as one giant layer made phones drop patches),
   // and only the picture and the pieces are moved.
-  let hot = -1, camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0;
+  // On a TV or computer that was the clunky part (Kevin 2026-12-28, "a bit clunky at times"): 40 tiles drawn again for every frame of every hop.
+  // There the whole map glides as one picture instead: it is drawn once when the camera goes in and once when it comes out.
+  const glides = () => !wrapEl.classList.contains("cc-tall") && !wrapEl.classList.contains("cc-small") && window.innerWidth > 1100;
+  let hot = -1, lastBoard = "", camS = { tx: 0, ty: 0, z: 1 }, camRaf = 0, camEnd = 0;
   function applyCam(st) {
+    if (glides()) return;
     const home = st.z === 1 && !st.tx && !st.ty; under.style.transform = over.style.transform = home ? "" : `translate(${st.tx}%, ${st.ty}%) scale(${st.z})`;
     const sv = bsvg.querySelector("svg"); if (!sv) return; const { w, h: hh } = isle();
     sv.setAttribute("viewBox", home ? `0 0 ${w} ${hh}` : `${-st.tx / st.z / 100 * w} ${-st.ty / st.z / 100 * hh} ${w / st.z} ${hh / st.z}`);
   }
   function camTo(to, ms = 600) {
-    cancelAnimationFrame(camRaf);
+    cancelAnimationFrame(camRaf); clearTimeout(camEnd);
+    if (glides()) {
+      const home = to.z === 1; camS = { ...to }; mapEl.style.transition = `transform ${ms}ms cubic-bezier(.22,.7,.3,1)`; mapEl.style.transform = `translate(${to.tx}%, ${to.ty}%) scale(${to.z})`;
+      if (home) camEnd = setTimeout(() => { mapEl.style.transition = mapEl.style.transform = ""; }, ms + 60);
+      return;
+    }
     const from = { ...camS }, t0 = performance.now(), ease = (k) => 1 - Math.pow(1 - k, 3);
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms), e = ease(k);
@@ -184,7 +193,7 @@ export default async function play(root, game) {
     };
     camRaf = requestAnimationFrame(step);
   }
-  const drawBoard = () => { bsvg.innerHTML = isleBoard({ own: S.own, colorOf, tyOf: (id) => byId(id)?.ty, hot }); applyCam(camS); };
+  const drawBoard = () => { const b = isleBoard({ own: S.own, colorOf, tyOf: (id) => byId(id)?.ty, hot }); if (b !== lastBoard) bsvg.innerHTML = lastBoard = b; applyCam(camS); };
 
   function drawPieces(lead = null) {
     const at = {}, px = M.w / isle().w, py = M.h / isle().h; // the picture may be stretched a little; the pieces keep their shape
@@ -318,7 +327,7 @@ export default async function play(root, game) {
   const redraw = (cur) => { drawBoard(); drawPieces(cur); drawWorth(cur); };
 
   /* ---------- phones ---------- */
-  const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged }));
+  const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged, r: S.own[i].pledged ? 0 : rentDue(i) })); // r: what landing there costs right now
   const phoneState = (p) => ({ look: "cap", ty: p.ty, cash: P(p).cash, empire: empire(p), tips: P(p).tips.slice(), pos: P(p).pos });
   const idle = (p, text) => { if (p.remote) phoneTell(p.id, { t: "cap", text, ...phoneState(p) }); };
   const idleAll = (text) => { if (party) players.forEach((p) => idle(p, text)); };

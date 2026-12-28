@@ -3,20 +3,33 @@
 // secret Insider Tips, which only you can see.
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { SPACES, DISTRICTS, TIPS, money, rents, BIG_RENT, BIGS, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
-import { TYCOONS, TYCOON, tyBig, tyPic } from "../data/capcast.js";
+import { SPACES, TIPS, money, rents, BIG_RENT, BIGS, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
+import { TYCOONS, TYCOON, tyBig, tyPic, cityPic } from "../data/capcast.js";
 import { tyEl } from "../lib/capstage.js";
-import { headHtml } from "../lib/cappages.js";
+import { headHtml, iconSvg, lookOf } from "../lib/cappages.js";
 import { opPic, OP_RULES, OP_CLAUSES } from "../lib/capopening.js";
 
 const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "capglass"; };
 // the street as it is on the TV: its colour, its jewel and its name
-const tile = (i) => svg(headHtml(i), "cap-pstreet");
+const tile = (i) => {
+  const el = svg(headHtml(i), "cap-pstreet"); // drawn 508 wide, then shrunk to the room there is (Kevin 2026-12-28: it ran off narrow phones)
+  new ResizeObserver(() => { if (el.clientWidth) el.style.setProperty("--pz", el.clientWidth / 508); }).observe(el);
+  return el;
+};
 const rentLine = (i) => { const s = SPACES[i]; return h("div", { class: "cap-prent" }, (s.kind === "st" ? [["Bare land", rents(s.price)[0]], [FLOOR_LABEL[1], rents(s.price)[1]], [FLOOR_LABEL[4], rents(s.price)[4]]] : [["1 Big", BIG_RENT[1]], [`All ${BIGS.length}`, BIG_RENT[BIGS.length]]]).map(([a, b]) => h("span", {}, a, h("b", {}, money(b))))); };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);
 const btn = (label, onclick, cls = "gold big") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
 const svg = (s, cls) => { const d = h("div", { class: cls }); d.innerHTML = s; return d; };
+
+/** One of your streets: a slim cut jewel in its colour, with its icon, its name, what's built on it and the rent it earns right now. */
+function street(e, em) {
+  const s = SPACES[e.i], w = lookOf(e.i), big = s.kind === "big";
+  const rent = e.r ?? (big ? BIG_RENT[em.filter((x) => SPACES[x.i].kind === "big" && !x.pl).length] : rents(s.price)[e.f || 0]);
+  const what = e.pl ? "Pledged" : e.f ? FLOOR_LABEL[e.f] : "";
+  return h("div", { class: "cap-pst" + (e.pl ? " pl" : "") + (s.name.length > 19 ? " long" : ""), style: { "--c": w.c, "--lo": w.lo, "borderImageSource": `url(${cityPic(big ? "j-big" : "h-" + s.d)})` } }, svg(iconSvg(s.icon, 22), "cap-psw"),
+    h("span", {}, h("b", {}, s.name), what ? h("small", {}, what) : null), h("em", { "aria-label": "Rent" }, e.pl ? "No rent" : money(rent)));
+}
 
 function wallet(m, ctx) {
   const em = m.empire || [];
@@ -24,7 +37,7 @@ function wallet(m, ctx) {
     // your black card, the same one that is on top of the pile on the TV
     h("div", { class: "cap-pcard" }, h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), TYCOON[m.ty] ? tyEl(m.ty) : ctx.chip()), h("i", { class: "cap-emv" }),
       h("div", { class: "cap-pcash", "aria-label": "Your cash" }, money(m.cash || 0)), h("b", { class: "cap-pname" }, ctx.name())),
-    em.length ? h("div", { class: "cap-pemp" }, em.map((e) => { const s = SPACES[e.i]; return h("span", { class: "cap-pst" + (e.pl ? " pl" : ""), style: { "--c": s.kind === "st" ? DISTRICTS[s.d].c : "#e2c07f" } }, s.name, e.f ? h("i", {}, " " + FLOOR_LABEL[e.f].toLowerCase()) : null, e.pl ? h("i", {}, " pledged") : null); }))
+    em.length ? h("div", { class: "cap-pemp" }, em.map((e) => street(e, em))) // your streets, a slim jewel each (Kevin 2026-12-28)
       : h("p", { class: "explain center" }, "No streets yet."),
     (m.tips || []).length ? h("div", { class: "cap-ptips" }, h("div", { class: "c3p-lbl" }, "YOUR INSIDER TIPS"), h("div", { class: "cap-ptiprow" }, m.tips.map((id) => h("div", { class: "cap-ptip", title: TIPS[id].body.join(" ") }, svg(tipSvg(id), "cap-ptipcard"))))) : null);
 }
@@ -53,7 +66,7 @@ export function cap(m, ctx) {
   else top = [title(m.q || "Your turn")];
   const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" ? " list" : "") }, buttons);
   const w = wallet(m, ctx);
-  if (manage) { w.classList.add("can"); w.append(h("div", { class: "cap-ptap" }, "Tap here to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
+  if (manage) { w.classList.add("can"); w.firstChild.after(h("div", { class: "cap-ptap" }, "Tap to manage your empire")); w.addEventListener("click", () => send(manage.id)); }
   ctx.screen(h("div", { class: "c3p cap-p" }, ...top, list, w));
 }
 
