@@ -88,11 +88,10 @@ const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/
 const heapLogo = () => { const pic = (n, x, y, w, hh) => `<img class="gg-${n}" src="/brand/greedy/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`;
   return `<span class="lgx-fit"><span class="lgx ggl" data-logo="greedy-guts" style="${HEAP_BOX};--r:1.0563;--d:${(-Math.random() * 8).toFixed(2)}s">${pic("tail", 73.81, 2.33, 26.19, 50.06)}${pic("letters", 1.74, 17.63, 98.26, 82.37)}${pic("crown", 0.0, 0.0, 29.08, 26.07)}<i class="gg-lid"></i>${[[45, 82.5, 1], [85, 85, .8], [18, 9, .75]].map(([x, y, z], n) => `<i class="gg-star" style="left:${x}%;top:${y}%;--z:${z};--n:${n}"></i>`).join("")}</span></span>`; };
 
-// Rich Pickings (Kevin 2026-12-28: "just make the tiles turn around"): the squares turn over one after another, show a gold $ and turn back. Pieces and places (%): tools/bums/logo.py.
-const TILES = "/brand/hubs/games/rich-pickings.webp", TILES_BOX = "aspect-ratio:1228/411";
-const tilesLogo = () => { const dir = "/brand/bums/logo/";
-  const tile = (x, y, w, hh, n, turn) => `<span class="rp-tile" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${turn}"><img class="rp-back" src="${dir}back.webp" alt=""><img class="rp-face" src="${dir}t${n}.webp" alt=""></span>`;
-  return `<span class="lgx-fit"><span class="lgx rpl" data-logo="rich-pickings" style="${TILES_BOX};--r:2.9878;--d:${(-Math.random() * 9 - 2).toFixed(2)}s">${[0, 1, 2, 3].map((k) => tile((14.01 + 18.16 * k).toFixed(2), 0, 17.51, 54.99, k, k + 1.5)).join("")}${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => tile((12.561 * k).toFixed(2), 57.18, 12.07, 42.82, k + 4, k + 3)).join("")}</span></span>`; };
+// Rich Pickings (Kevin's pick 2026-12-28, "cash explosion... but less stuff coming out of it"): the bulbs of the sign take turns, three loose coins bob about, and the gold glints. Pieces: tools/bums/logo.py.
+const CASH = "/brand/hubs/games/rich-pickings.webp", CASH_BOX = "aspect-ratio:1040/640";
+const cashLogo = () => { const pic = (n, c) => `<img class="${c}" src="/brand/bums/logo/${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx rpl" data-logo="rich-pickings" style="${CASH_BOX};--r:1.625;--d:${(-Math.random() * 6 - 5).toFixed(2)}s">${pic("sign", "rp-sign")}${pic("off0", "rp-sign rp-off")}${pic("off1", "rp-sign rp-off two")}${[[0, 27, 10.5, 58], [89.5, 45, 10, 0], [13, 84, 9, 24]].map(([x, y, w, r], n) => `<span class="rp-coin" style="left:${x}%;top:${y}%;width:${w}%;rotate:${r}deg;--n:${n}">${pic("coin", "")}</span>`).join("")}${[[17, 27, 1], [64, 23, .8]].map(([x, y, z], n) => `<i class="rp-star" style="left:${x}%;top:${y}%;--z:${z};--n:${n}"></i>`).join("")}</span></span>`; };
 
 // Live at Eight (Kevin's pick 2026-12-28, "Rex Steals the Show"): Rex pops up between LIVE and AT, and his comb-over has a life of its own. The still one is made by tools/one-take-story/logo.py.
 const REX = "/brand/games/one-take.webp", REX_BOX = "aspect-ratio:1100/767";
@@ -118,7 +117,7 @@ export function fxLogo(src) {
   if (CHICKS_MOVE && src === CHICKS) return chickLogo();
   if (src === JOUST) return joustLogo();
   if (src === HEAP) return heapLogo();
-  if (src === TILES) return tilesLogo();
+  if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
@@ -173,7 +172,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (CHICKS_MOVE && src === CHICKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CHICKS_BOX}">${chickLogo()}</span>`;
   if (src === JOUST) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${JOUST_BOX}">${joustLogo()}</span>`;
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
-  if (src === TILES) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${TILES_BOX}">${tilesLogo()}</span>`;
+  if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
@@ -183,7 +182,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === TILES || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === PULSE || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

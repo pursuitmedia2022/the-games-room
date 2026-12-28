@@ -102,7 +102,7 @@ body.ingame:has(.es) .nr-top { background: linear-gradient(rgba(0,0,0,.5), rgba(
 .es .cs-slot :is(em, strong) { flex: none; font: 800 max(12px, calc(var(--k) * 16px))/1 "Open Sans", sans-serif; color: var(--gold); }
 .es .cs-slot .name-input { flex: 1; min-width: 0; width: 0; height: 80%; box-sizing: border-box; margin: 0; padding: 0 2px; border: 0; border-bottom: 2px solid var(--edge); border-radius: 0; background: none; color: var(--ink); font: 700 max(13px, calc(var(--k) * 16px))/1 "Open Sans", sans-serif; outline: none; }
 .es .cs-mine .btn::before, .es .cs-mine .btn::after { display: none; }
-.es .cs-mine .btn { box-sizing: border-box; width: 100%; min-height: 0; height: max(34px, calc(var(--k) * 40px)); margin: calc(var(--k) * 8px) 0 0; padding: 0; display: grid; place-items: center; border: 0 !important; border-radius: 99px; background: var(--gold) !important; box-shadow: none !important; color: #2a1a10 !important; font: 800 max(13px, calc(var(--k) * 15px))/1 "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; }
+.es .cs-mine .btn { box-sizing: border-box; width: 100%; min-height: 0; height: max(34px, calc(var(--k) * 40px)); margin: calc(var(--k) * 8px) 0 0; padding: 0; display: grid; place-items: center; border: 0 !important; border-radius: 99px; background: var(--gold) !important; box-shadow: none !important; color: #2a1a10 !important; font: 800 max(13px, calc(var(--k) * 15px))/1 "Open Sans", sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none !important; }
 .es-list { display: none; }
 
 /* a phone on its side: the names would be too small in the picture, so they are listed beside it */
