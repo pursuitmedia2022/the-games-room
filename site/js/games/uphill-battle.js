@@ -2,7 +2,7 @@
 // Deduct points for a wrong answer... dangerous checkpoints along the way, where wrong answers do go back a step. If the leader gets three wrong in a row, they slip down the mountain to
 // the back. Also every third turn insert a random skill based test on your phone... where the winner can also move someone they choose back two spots").
 // Everybody gets the same question. Right is one step up and 100 points, plus up to 100 more for being quick. Wrong, or no answer, is 50 points off, and one step back on a danger step.
-// First to the flag wins the game: 500 points for them, 250 for second place and 100 for third, by height, then points (his numbers). On your own: 30 questions, and a skill test
+// First to the flag wins the game: 500 points for them, 250 for second place and 100 for third, by height, then points (his numbers). One person on their own plays computer players (lib/rivals.js), and a skill test
 // earns up to 100 points. The stage: lib/slopestage.js, the skill tests: lib/hikes.js, the phone: phone/slope.js, the films: lib/slopefilm.js, css/slope.css.
 import { h, shuffle, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";

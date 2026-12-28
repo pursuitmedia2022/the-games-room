@@ -151,11 +151,11 @@ export default async function play(root, game) {
       tickets.forEach((t, i) => { t.classList.toggle("now", i === s); t.classList.toggle("later", i > s); });
       acts.replaceChildren(); off.replaceChildren();
       const bar = ms ? timerBar() : null; if (bar) off.append(bar.el);
-      if (party) {
-        const waiting = h("div", { class: "bt-crew" }, who.map((p) => { const c = chipEl(p, "dk-chip"); c.dataset.pid = p.id; return c; }), h("b", {}, `Wrong guess, ${s ? s + 1 + " sips" : "1 sip"}`));
-        acts.append(waiting);
-      }
-      const res = await choose(who, party ? off : acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => acts.querySelector(`[data-pid="${CSS.escape(String(p.id))}"]`)?.classList.add("in"), cpu: (p) => guess(p, s, dealt) });
+      const waiting = h("div", { class: "bt-crew" }, who.map((p) => { const c = chipEl(p, "dk-chip"); c.dataset.pid = p.id; return c; }), h("b", {}, `Wrong guess, ${s ? s + 1 + " sips" : "1 sip"}`));
+      if (party || who[0].cpu) acts.append(waiting);
+      const got = choose(who, party ? off : acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => acts.querySelector(`[data-pid="${CSS.escape(String(p.id))}"]`)?.classList.add("in"), cpu: (p) => guess(p, s, dealt) });
+      if (!waiting.isConnected) acts.append(waiting); // beside the buttons, when somebody plays on this screen
+      const res = await got;
       if (!life.alive) return false;
       flips[s].open(dealt[s]); sound("click");
       await wait(650);
