@@ -51,6 +51,7 @@ export default {
     }
 
     if (p === "/api/health") return json({ ok: true });
+    if (p === "/api/version") return json({ ok: true, id: env.VERSION?.id || "" }); // changes with every update (site/js/lib/newest.js)
 
     const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)
     if (gate) return gate;

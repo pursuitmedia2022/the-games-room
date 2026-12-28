@@ -6,6 +6,7 @@ import { h, getBest, getPref, setPref } from "./lib/util.js";
 import { party } from "./lib/party.js";
 import { curtainLogo } from "./lib/logofx.js";
 import { curtain, curtainsOpen } from "./lib/curtain.js";
+import { getGame } from "./lib/newest.js";
 import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
@@ -269,8 +270,9 @@ async function route() {
   closeBtn.setAttribute("aria-label", back ? `Back to ${back.name}` : "All games"); closeBtn.title = closeBtn.getAttribute("aria-label");
   // Keep the home layout until the game is ready to draw, so the tiles don't jump to a squished grid while it loads.
   const open = async () => {
-    const mod = await game.load();
+    const mod = await getGame(game);
     if (mine !== session) return;
+    if (!mod) { location.replace(back ? "#/hub/" + back.id : "#/"); return; } // back to the cards, not a shut curtain
     document.body.classList.remove("home", "menu", "hubpage");
     document.body.classList.add("ingame");
     document.body.classList.toggle("tablegame", !!(back && back.id !== "party" && !QUIZ_LAYOUT.has(game.id)));

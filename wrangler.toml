@@ -18,6 +18,10 @@ directory = "./site"
 binding = "ASSETS"
 run_worker_first = true # every request, so the app pages can check the login (worker/auth.js)
 
+# Which update is live, so screens left on for days can tell they are behind (/api/version).
+[version_metadata]
+binding = "VERSION"
+
 # One Room per room code (TV + phones), one Leaderboard per game.
 [[durable_objects.bindings]]
 name = "ROOMS"
