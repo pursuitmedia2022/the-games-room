@@ -27,10 +27,10 @@ function banner(v, text, name) {
     const edge = (o, k) => { b.beginPath(); b.moveTo(tl ? o * k : o, o); b.lineTo(W - o, o); b.lineTo(W - o, H - o); b.lineTo(tl ? o * k : o, H - o); if (tl) b.lineTo(o * k + 48, H / 2); b.closePath(); };
     const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#efdfba"); edge(3, 1); b.fillStyle = g; b.fill(); b.strokeStyle = "#c48f33"; b.lineWidth = 6; b.stroke(); edge(14, 1.9); b.lineWidth = 1.6; b.stroke();
   }
-  const sans = (f) => `700 ${f}px "Open Sans", sans-serif`, hand = (f) => `400 ${f + 5}px "Mr Dafoe", cursive`, room = W - (tl ? 170 : v.bare ? 70 : 120), words = text.split(" ");
+  const face = (f) => `400 ${f}px "Marcellus", serif`, hand = (f) => `400 ${f + 5}px "Mr Dafoe", cursive`, room = W - (tl ? 170 : v.bare ? 70 : 120), words = text.split(" ");
   let f = v.f, rows, sw;
   for (; f > 20; f--) {
-    b.font = hand(f); sw = b.measureText(name).width + 26; b.font = sans(f); rows = [];
+    b.font = hand(f); sw = b.measureText(name).width + 26; b.font = face(f); rows = [];
     for (const w of words) { const l = rows.length - 1; if (l >= 0 && b.measureText(rows[l] + " " + w).width <= room) rows[l] += " " + w; else rows.push(w); }
     if (b.measureText(rows[rows.length - 1]).width + sw > room) rows.push("");
     if (rows.length <= 3 && rows.length * f * 1.28 <= H - (v.bare ? 20 : 34) && rows.every((r) => b.measureText(r).width <= room)) break;
@@ -44,7 +44,7 @@ function banner(v, text, name) {
 /** Somebody flies past with something to say. box: the board's part of the screen inside el, { x, y, w, h, k } (k: one pixel of the 1920 x 1080 design).
  *  Resolves when the game can go on, which is just before the craft is gone. */
 export async function flyPast(el, { text, name = "The Bank", who = "banker", box, craft, narrow = false }) {
-  const v = CRAFT[craft], [whole, head] = await Promise.all([image(cityPic("f-" + craft)), image(tyBig(who)), document.fonts.load('700 50px "Open Sans"'), document.fonts.load('400 50px "Mr Dafoe"')]);
+  const v = CRAFT[craft], [whole, head] = await Promise.all([image(cityPic("f-" + craft)), image(tyBig(who)), document.fonts.load('400 50px "Marcellus"'), document.fonts.load('400 50px "Mr Dafoe"')]);
   if (!whole || !head || !el.isConnected) return;
   const line = plain(text), big = banner(v, line, name), BW = v.w, BH = v.h, slow = line.length > 60 ? .86 : 1, END = v.end; // a long one takes its time
   // The canvas is only as big as the craft and its banner, and the whole canvas is what flies. (It used to cover the screen and be drawn again for
