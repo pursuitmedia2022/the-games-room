@@ -44,7 +44,7 @@ function stage(cls) {
 /* ---------- 1. who will you be? ---------- */
 /** Everybody chooses who to be. pick() waits for somebody at the TV; take() puts a player's name on a card (chosen on a phone). */
 export function tycoonPicker(hint, party) {
-  preload([...TYCOONS.flatMap((t) => [tyBig(t.id), opPic("j-" + t.id)]), ...["harbour", "sign", "shine-gold", "shine-black"].map(opPic)]);
+  preload([...TYCOONS.flatMap((t) => [tyBig(t.id), opPic("j-" + t.id)]), ...["harbour", "sign", "shine-gold", "shine-dark"].map(opPic)]);
   const { inner, show: up, bye } = stage("capo-picker"), gone = {};
   let done = null, cur = null, was = null, tour = 0;
   const hero = h("div", { class: "capo-hero" }), free = () => TYCOONS.filter((t) => !gone[t.id]);
@@ -104,7 +104,7 @@ const GO = { city: "Move in", win: "Got it", sign: "Sign it", cards: "Let me at 
  * long: the last one standing wins, there are no laps to run out. Resolves `done` when the game can begin; stop() clears it away at once.
  */
 export function capOpening({ players, roller, cash, each, long = false, onBanker = () => {} }) {
-  preload([...["harbour", "sign", "shine-gold", "shine-black", "buy", "rent", "h1", "h2", "hotel", "dice", "j-duchess", "j-judy", "j-rex"].map(opPic), ...players.map((p) => tyBig(p.ty)), tyBig("banker"), tyBig("duchess")]);
+  preload([...["harbour", "sign", "shine-gold", "shine-dark", "buy", "rent", "h1", "h2", "hotel", "dice", "j-duchess", "j-judy", "j-rex"].map(opPic), ...players.map((p) => tyBig(p.ty)), tyBig("banker"), tyBig("duchess")]);
   const { el, inner, show, bye } = stage("capo-show"), party = isParty(players), info = { players, roller, cash, each, long };
   let over = false, end; const done = new Promise((r) => { end = r; });
   const stop = () => { if (over) return; over = true; removeEventListener("keydown", key, true); bye(); end(); };

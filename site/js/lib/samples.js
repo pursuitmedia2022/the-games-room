@@ -46,6 +46,8 @@ export const VOL = {
 };
 // Rex Sparkle's lines in Live at Eight (lib/rex.js): how many of each kind
 for (const [kind, n] of Object.entries({ hello: 5, meet: 5, round2: 4, round3: 4, ask: 10, hurry: 5, fall: 13, falls: 5, late: 4, jam: 4, safe: 6, splat: 6, won: 4, shared: 3, quiet: 2, ad: 8 })) for (let i = 1; i <= n; i++) VOL[`rex-${kind}-${i}`] = .8;
+// Dickie Velour's lines in Rich Pickings (data/bumslines.js), as many of each kind as there are recordings
+for (const [kind, n] of Object.entries({ hello: 3, again: 2, one: 2, two: 2, right: 8, big: 3, wrong: 9, slow: 3, nobody: 3, lead: 3, minus: 3, hurry: 3, double: 1, bell: 1, last: 2, bet: 1, reveal: 1, win: 2, draw: 1, tour: 5 })) for (let i = 1; i <= n; i++) VOL[`dickie-${kind}-${i}`] = .9;
 
 /** Turn a downloaded sound into one that can be played. Unpacked sound is big (a minute is 23 MB), so a TV, which has little memory
  *  to spare, unpacks it at 32 kHz instead of 48: a third less, and no difference you can hear from the sofa. */
