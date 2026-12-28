@@ -1,4 +1,4 @@
-// Sounds for Fake Moustache, by the game's own names for each moment. The recordings are in lib/samples.js.
+// Sounds for Dinner with the Enemy, by the game's own names for each moment. The recordings are in lib/samples.js.
 // Use: import { sfx } from "./sfx-fakemoustache.js"; sfx("pretzel");
 import { soundSet } from "./fx.js";
 

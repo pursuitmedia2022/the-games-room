@@ -3,10 +3,11 @@
 //  - In a game: earn("shark", player) the moment the feat is done, tally(player, right) for each trivia answer, mark("family", player).
 //    Give the player who did it: computer players and other homes' players are left out when the game ends.
 //  - A game that is walked out of wins nothing.
+import { profile } from "./profile.js";
 import { blank, gameDone, GAMES } from "../data/trophyrules.js";
 
 const KEY = "gr.trophies", LEAST = 8; // a trivia game needs this many answers before its share right means anything
-let feats = [], marks = [], score = new Map(), won = {};
+let feats = [], marks = [], score = new Map(), won = {}, games = {};
 const clear = () => { feats = []; marks = []; score = new Map(); };
 addEventListener("gamesroom:leave", clear);
 
@@ -21,26 +22,29 @@ async function ask(body) {
   const r = await fetch("/api/trophies", { credentials: "same-origin", headers: { accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { method: "POST", keepalive: true, body: JSON.stringify(body) } : {}) });
   return r.json();
 }
-/** The ids this login has won. */
+const keep = (s) => { won = s.won; games = s.games || {}; };
+/** What this login has won: { won: Set of ids, games: { id: { p, w, l, s, b } } } (data/trophyrules.js). */
 export async function loadTrophies() {
   const s = await ask().catch(() => null);
-  if (s?.ok) won = s.won; else if (s?.nologin) won = local().won;
-  return new Set(Object.keys(won));
+  if (s?.ok) keep(s); else if (s?.nologin) keep(local());
+  return { won: new Set(Object.keys(won)), games };
 }
 /** A game is over. players = everybody in it, winners = who won, me = this home's player in an online game. Gives back the ids that are new. */
-export async function gameOver({ game, players, winners, against, me = null }) {
+export async function gameOver({ game, players, winners, against, draw = false, me = null }) {
   if (!GAMES.includes(game)) { clear(); return []; } // the drinking games have no trophies
   const here = me ? [me] : players.filter((p) => !p.cpu), others = !!me && players.some((p) => p !== me && !p.cpu), // an online table can be all computers
      ids = new Set(here.map(idOf)), mine = ([, id]) => ids.has(id);
   const pct = Math.max(0, ...here.map((p) => score.get(p.id)).filter((s) => s && s[1] >= LEAST).map(([a, b]) => Math.floor((100 * a) / b)));
-  const r = { game, won: here.some((p) => winners.includes(p)), single: !!me || (here.length === 1 && against), online: others, pct, got: [...new Set(feats.filter(mine).map(([id]) => id))], marks: [...new Set(marks.filter(mine).map(([m]) => m))] };
+  // whose record it is: the only person here, or in a roomful the one with this login's name
+  const name = (profile().name || "").trim().toLowerCase(), you = here.length === 1 ? here[0] : name && here.find((p) => (p.name || "").trim().toLowerCase() === name);
+  const r = { game, you: !you ? null : draw ? "draw" : winners.includes(you), score: Math.max(0, ...here.map((p) => p.score || 0)), won: here.some((p) => winners.includes(p)), single: !!me || (here.length === 1 && against), online: others, pct, got: [...new Set(feats.filter(mine).map(([id]) => id))], marks: [...new Set(marks.filter(mine).map(([m]) => m))] };
   clear();
   if (!here.length) return [];
   const s = await ask(r).catch(() => null);
-  if (s?.ok) { won = s.won; return s.fresh; }
+  if (s?.ok) { keep(s); return s.fresh; }
   if (!s?.nologin) return [];
   const rec = local(), fresh = gameDone(rec, r, Date.now());
   try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch { /* private window */ }
-  won = rec.won;
+  keep(rec);
   return fresh;
 }

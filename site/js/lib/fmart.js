@@ -1,4 +1,4 @@
-// Fake Moustache: the dishes, glasses and secret roles, shared by the TV (games/table/inside-job.js) and the phones (phone/fakemoustache.js).
+// Dinner with the Enemy: the dishes, glasses and secret roles, shared by the TV (games/table/inside-job.js) and the phones (phone/fakemoustache.js).
 import { h } from "./util.js";
 
 export const DIR = "/brand/fake-moustache/", src = (n) => `${DIR}${n}.webp`;

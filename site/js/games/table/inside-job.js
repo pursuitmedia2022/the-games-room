@@ -1,4 +1,4 @@
-// Fake Moustache (Board Games; still "inside-job" inside, so old scores and trophies carry on). Kevin 2026-12-28: "Im not in love with
+// Dinner with the Enemy (his pick of name, Fake Moustache while it was being made; Board Games; still "inside-job" inside, so old scores and trophies carry on). Kevin 2026-12-28: "Im not in love with
 // inside job. I wanted this to be nazis vs the west", then "i like the fake moustache visual... but i want the secret hitler game to be the game".
 // So: a hidden-role game with that game's rules in our own names, words and pictures. Most of the guests at a Nazi banquet are Allied agents
 // in bad moustaches; a few are real Nazis, led in secret by Field Marshal von Strudel, who is at the table in disguise.

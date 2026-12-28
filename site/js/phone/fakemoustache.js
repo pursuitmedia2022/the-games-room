@@ -1,4 +1,4 @@
-// Fake Moustache's phone screens. Everything secret lives here: you pick a disguise, hold your card to see your side, raise or smash your
+// Dinner with the Enemy's phone screens. Everything secret lives here: you pick a disguise, hold your card to see your side, raise or smash your
 // glass, bin a dish as the Host, serve one as the Waiter, tug a moustache. Every screen is the same blue whichever side you're on, so nobody
 // can tell from the glow. fm(m, ctx) answers an "ask"; fmIdle(m, screen) is the waiting screen between turns (t: "fm"). Looks: css/fakemoustache.css.
 import { h } from "../lib/util.js";

@@ -34,7 +34,7 @@ SV.smug = `<svg viewBox="155 240 890 1015" overflow="visible" aria-hidden="true"
 // The characters at the table and how they play.
 export const CPUS = {
   smug: { name: "The Baron", from: "The Last Cape", fav: null, think: 1300, forget: 0.08, catch: 0.75, style: "hoard" },
-  don: { name: "The Don", from: "Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
+  don: { name: "The Don", from: "the old Inside Job", think: 1400, forget: 0.1, catch: 0.7, style: "leader" },
   diva: { name: "The Diva", from: "Sound Check", fav: "boom", think: 1500, forget: 0.15, catch: 0.5, style: "diva" },
   nikki: { name: "Neon Nikki", from: "Spectrum", think: 700, forget: 0, catch: 0.9, style: "fast" },
   beige: { name: "Mr Beige", from: "Spectrum", think: 1700, forget: 0.3, catch: 0.3, style: "safe" },
@@ -252,7 +252,7 @@ async function playHand(G) {
     const cw = st.dir > 0;
     const arc = (side) => { const L = side === "l", d = L ? (cw ? "M40 110 Q-10 60 40 10" : "M40 10 Q-10 60 40 110") : (cw ? "M10 10 Q60 60 10 110" : "M10 110 Q60 60 10 10");
       return `<svg class="lc-arc ${side}" width="50" height="120" viewBox="0 0 50 120" overflow="visible" aria-hidden="true"><defs><marker id="lc-ah-${side}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${col}" stroke="#111" stroke-width="1.2"/></marker></defs>
-        <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 10" marker-end="url(#lc-ah-${side})"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1s" repeatCount="indefinite"/></path></svg>`; };
+        <path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 10" marker-end="url(#lc-ah-${side})" class="lc-run"/></svg>`; };
     T.piles.innerHTML = `${arc("l")}${arc("r")}
       ${deckHTML()}
       <div class="lc-disc">${discard.slice(-3, -1).map((c, i) => `<div style="position:absolute;transform:rotate(${[-16, 11][i]}deg) translate(${i * 8 - 10}px,${i * 5 - 6}px)">${cardHTML(c, 150)}</div>`).join("")}<div class="lc-topc" style="position:absolute;transform:rotate(4deg)">${cardHTML(st.top, 150, { paint: isWild(st.top) ? st.colour : null })}</div></div>`;

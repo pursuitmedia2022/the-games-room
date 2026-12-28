@@ -1,4 +1,4 @@
-// Fake Moustache (inside-job): plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
+// Dinner with the Enemy (inside-job): plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
 // through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
 // Usage: node tests/insidejob.mjs http://127.0.0.1:8787 [shots-dir] [rounds]
 // The phones flick the glasses and dishes as often as they tap, so both ways are tried.
@@ -106,4 +106,4 @@ async function phoneTurn(ph, i) {
 for (let r = 0; r < RUNS; r++) await playOn("inside-job", "party", async () => { await skipFilm(); await Promise.all(phones.map(phoneTurn)); });
 await browser.close();
 if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); }
-console.log("Fake Moustache passed solo and with phones.");
+console.log("Dinner with the Enemy passed solo and with phones.");

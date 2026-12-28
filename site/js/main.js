@@ -1,5 +1,7 @@
+import "./lib/pace.js"; // before anything draws
 import { onScreen as tidyFor } from "./lib/tidy.js"; // first, so it sees every picture
 import { keepCool } from "./lib/cool.js";
+import { calmLogos } from "./lib/svglogo.js";
 import { BRAND, wordmark } from "./brand.js";
 import { GAMES } from "./games/index.js";
 import { h, getBest, getPref, setPref } from "./lib/util.js";
@@ -37,7 +39,7 @@ import { vaultRoom } from "./lib/vaultroom.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
-keepCool();
+keepCool(); calmLogos();
 
 /* Branding */
 document.title = BRAND.name;

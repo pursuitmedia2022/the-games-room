@@ -1,4 +1,4 @@
-/* Fake Moustache, the banquet (Kevin 2026-12-28; the game's files still carry its old id, inside-job). The TV is a 1600 x 900 stage scaled by
+/* Dinner with the Enemy, the banquet (Kevin 2026-12-28; the game's files still carry its old id, inside-job). The TV is a 1600 x 900 stage scaled by
    lib/fmstage.js; the phones are at the end. */
 body.ingame[data-felt="lk-banquet"][data-felt] { background: none; } /* .fm-back is behind it */
 body.ingame[data-felt="lk-banquet"] .nr-top { background: linear-gradient(rgba(10,4,2,.72), rgba(10,4,2,.42) 50%, rgba(10,4,2,0)); }

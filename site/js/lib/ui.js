@@ -256,7 +256,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
   payoutSound(page, cashierMusic(game.id, page));
-  trophyMoment({ game: game.id, players, winners: end.draw ? [] : end.winners || (top > 0 ? players.filter((p) => p.score === top) : []), against: !!end.winners || players.some((p) => p.cpu), me: online });
+  trophyMoment({ game: game.id, players, winners: end.draw ? [] : end.winners || (top > 0 ? players.filter((p) => p.score === top) : []), against: !!end.winners || players.some((p) => p.cpu), draw: !!end.draw, me: online });
   // The host's phone gets PLAY AGAIN and OTHER GAMES (back to this game's hub).
   const hub = HUBS.find((x) => (x.games || []).includes(game.id));
   const offBar = navBar([{ id: "again", label: "Play again" }, { id: "games", label: "Other games" }], (id) => {

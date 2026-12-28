@@ -1,4 +1,4 @@
-"""Fake Moustache's scores page: the old game's banquet table (tools/cashier/s_inside_job.py) with burnt pretzels where its piles of cash were.
+"""Dinner with the Enemy's scores page: the old game's banquet table (tools/cashier/s_inside_job.py) with burnt pretzels where its piles of cash were.
 Reads the old pictures from src/ends/, writes site/brand/ends/inside-job-*.webp. Usage: python3 tools/fake-moustache/endpage.py"""
 from pathlib import Path
 import numpy as np

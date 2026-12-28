@@ -1,4 +1,4 @@
-"""Fake Moustache (Kevin 2026-12-28): cuts the painted sheets in src/ into the game's pictures, site/brand/fake-moustache/*.webp.
+"""Dinner with the Enemy (Kevin 2026-12-28): cuts the painted sheets in src/ into the game's pictures, site/brand/fake-moustache/*.webp.
 The sheets were painted with gpt-image (flow iVU5EoKQAFdSI6NDoETc). Usage: python3 tools/fake-moustache/pack.py
 Every face comes out in the same frame: 576 x 608, the middle of the chip at 288, 440 and 160 in radius, so looks swap without a jump."""
 from pathlib import Path

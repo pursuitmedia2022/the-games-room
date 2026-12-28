@@ -9,6 +9,7 @@ import { soundSet } from "./fx.js";
 import { playerChipCanvas } from "./chips.js";
 import { HALF, M, DEAD, SHAPES, SWING, metres, swingSpeed, swingAt, aimTime } from "./droprules.js";
 import { Weight, stone, weightOn, rest, EDGE } from "./weight.js";
+import { paced } from "./pace.js";
 const BH = 35.5, KINDS = Object.values(SHAPES).flat(); // BH = how much of the scenery goes by, KINDS = every stone there is
 const MARKS = [[20, "The Sphinx"], [62, "The Step Pyramid"], [105, "The Red Pyramid"], [147, "The Great Pyramid"]];
 
@@ -262,7 +263,7 @@ export function dropStage(ui, seats, { says = () => "", on = {}, record = 0, par
   const frame = () => {
     if (stopped || !stage.isConnected) return; requestAnimationFrame(frame); const now = performance.now(), gone = now - last; last = now; if (clock.paused) return;
     let dt = min(.25, gone / 1000); while (dt > 1e-4) { const d = min(1 / 60, dt); step(d); dt -= d; } draw();
-    if (gone < 400) { frames++; spent += gone; } if (frames === 90) { if (spent / 90 > 36 && cap > 800) { cap = near(max(800, min(cap, cv.width) * .8)); size(); } frames = spent = 0; } // a slow screen gets fewer dots, not fewer frames
+    if (gone < 400) { frames++; spent += gone; } if (frames === 90) { if (spent / 90 > (paced() ? 48 : 36) && cap > 800) { cap = near(max(800, min(cap, cv.width) * .8)); size(); } frames = spent = 0; } // a slow screen gets fewer dots, not fewer frames
   };
   let pressed = 0; const tap = () => { pressed = performance.now(); if (!clock.paused) drop(solo); };
   if (tapper) {

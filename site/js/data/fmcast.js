@@ -1,4 +1,4 @@
-// Who is at the banquet in Fake Moustache (Kevin 2026-12-28: "nazis vs the west", "i like the fake moustache visual... but i want the
+// Who is at the banquet in Dinner with the Enemy (Kevin 2026-12-28: "nazis vs the west", "i like the fake moustache visual... but i want the
 // secret hitler game to be the game", "Needs to not be a duck, needs to be just another character").
 // Eight Allied agents in bad moustaches, every one a poker chip with a hat and props, no bodies. Which character you are is for everyone
 // to see; whose side you're on isn't, so nobody's look or lines may give a side away.

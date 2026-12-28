@@ -1,4 +1,4 @@
-// Fake Moustache on the TV (Kevin 2026-12-28, designs in concepts/inside-job/nazis-vs-west): a Nazi banquet in a snowy castle, and most of
+// Dinner with the Enemy on the TV (Kevin 2026-12-28, designs in concepts/inside-job/nazis-vs-west): a Nazi banquet in a snowy castle, and most of
 // the guests are Allied agents in bad moustaches. Up to eight chairs behind one long table, the Field Marshal's portrait on the wall, names
 // on sashes over the table's edge ("the names should hang like sash off the edges of the tables"), then the cloth's gold fringe (his pick)
 // and the row with both sides' dishes. Every picture was painted ahead of time (tools/fake-moustache/pack.py), so a TV only moves them.
