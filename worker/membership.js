@@ -74,7 +74,7 @@ export class Member extends DurableObject {
   }
   // The vault (worker/trophies.js).
   async trophies() { return (await this.ctx.storage.get("trophies")) || blank(); }
-  async gameDone(r) { const t = await this.trophies(), fresh = gameDone(t, r, Date.now()); await this.ctx.storage.put("trophies", t); return { won: t.won, fresh }; }
+  async gameDone(r) { const t = await this.trophies(), fresh = gameDone(t, r, Date.now()); await this.ctx.storage.put("trophies", t); return { won: t.won, games: t.games, fresh }; }
   async wipe() { await this.ctx.storage.deleteAll(); }
 }
 
