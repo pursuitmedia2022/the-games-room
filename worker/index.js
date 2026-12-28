@@ -16,7 +16,7 @@ export { Online } from "./online.js"; // Durable Object: one per game, finds peo
 const GAMES = new Set(["final-reel", "one-take", "double-bill",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
   // Classic, Casino and Drinking hubs
-  "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "mines-bigger",
+  "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "mines-bigger", "chickens",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
@@ -66,7 +66,7 @@ export default {
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
         if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
-        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" || m[1] === "chickens" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
       }

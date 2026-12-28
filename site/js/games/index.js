@@ -50,6 +50,7 @@ GAMES.push(
   T("roulette", "Roulette", "casino", "Table game · solo or party", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · solo or party", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · solo or party", "1–8", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and try to keep it straight."),
+  { ...T("chickens", "Don’t Count Your Chickens", "classic", "Eggs and offers · solo or party", "1–8", "Twenty-four eggs, up to a million dollars in each, and a fox who wants to buy yours. Sell it, or sit on it?"), load: () => import("./chickens.js") },
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · solo or party", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · solo or party", "1–8", "Own up on your phone. Everyone who has, sips."),
