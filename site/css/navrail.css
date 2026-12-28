@@ -80,8 +80,8 @@ body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { tran
 /* navrail.js centre() sets the real offset: the block sits midway between the top of the screen and the top of the bump */
 @media (min-width: 641px) { body.has-navrail.nr-menu .table-home, body.has-navrail.nr-menu .table-hub { min-height: 0; } }
 body.has-navrail .felt-deco .pchip.top, body.has-navrail .felt-deco .pchip.bot { display: none; }
-body.has-navrail .felt-deco .jp-top { bottom: 2.2vh; }
-body.has-navrail .felt-deco .jp-under { bottom: -5.4vh; }
+body.has-navrail .felt-deco .jp-top { bottom: 0; }
+body.has-navrail .felt-deco .jp-under { bottom: -7.6vh; }
 body.has-navrail .felt-deco .pc-row { bottom: calc(var(--nr-bot) + 1.4vh); align-items: flex-end; }
 body.has-navrail .felt-deco .pkc { width: 5.2vw; height: 5.2vw; }
 body.has-navrail .felt-deco .pkc .pc-nm { font-size: .75vw; }
