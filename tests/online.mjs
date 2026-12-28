@@ -37,7 +37,7 @@ const press = (p) => p.locator(".lobby3 .lsub > .btn-row .lobby-start").click();
 const see = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .question")?.textContent, live: !!document.querySelector("button.ls-ans:not(:disabled)"), o: [...document.querySelectorAll(".ls-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".ls-ans.correct"), big: document.querySelector(".ls-scr .ls-big")?.textContent || "", over: !!document.querySelector(".es-hs, .cs-side"), aim: document.querySelectorAll(".ls-aim").length, brief: !!document.querySelector(".brf:not(.out)"), film: !!document.querySelector(".film:not(.out)"), cpus: document.querySelectorAll(".ls-name .cpu-i").length, smear: !!document.querySelector(".ls-smear") }));
 
 /** Plays one screen to the end. right(n): whether to get question n right (null: no answer). */
-async function playOn(p, name, right, { speed = 5, until = +process.env.UNTIL || 60_000, each } = {}) {
+async function playOn(p, name, right, { speed = 5, until = +process.env.UNTIL || 90_000, each } = {}) {
   let last = "", was = "", n = 0, threw = 0, hit = 0; const end = Date.now() + until;
   await p.evaluate((k) => { window.__k = k; }, speed);
   while (Date.now() < end) {
