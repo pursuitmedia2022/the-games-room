@@ -543,7 +543,7 @@ export const LINES = {
    "Game over. {name} owns everything. The rest of you own regret.",
    "{name} is victorious. History is written by the winners. And bought by them too.",
    "{name} wins. As the founder of this bank, I'd like to say: I want a cut.",
-   "Congratulations, {name}. You've won Capitalism. Now nobody likes you. Worth it.",
+   "Congratulations, {name}. You've won Greedwich. Now nobody likes you. Worth it.",
    "{name} takes it all. Everyone else, your eviction notices are in the post.",
    "The winner is {name}. The loser is everyone else. Mostly morally.",
    "{name} wins! Please don't thank the little people.",

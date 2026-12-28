@@ -16,7 +16,7 @@ const FILES = ["gate", "street", "stairs", "lawn", "tower", "bottle", "fizz", "t
 export const fetchAll = async (files) => { const l = await Promise.all([...files.map((n) => (PICS[n.startsWith("/") ? n.split("/").pop().split(".")[0] : n] ? true : pic(n))), ...[`400 80px "${SIGN}"`, `400 60px "${FACE}"`, '800 40px "Open Sans"'].map((f) => Promise.resolve(document.fonts?.load(f)).catch(() => null))]); return l.slice(0, files.length).every(Boolean); };
 const load = () => (loading ||= fetchAll(FILES).then((ok) => { if (!ok) loading = null; return ok; }));
 
-export const TOWN_FILM = { label: "The Capitalism intro film", song: "greedwichfilm", length: LEN, video: DIR + "intro.mp4", busy: 16.6, load,
+export const TOWN_FILM = { label: "The Welcome to Greedwich intro film", song: "greedwichfilm", length: LEN, video: DIR + "intro.mp4", busy: 16.6, load,
   make: async (ctx, players) => intro(ctx, await castOf(players), Math.max(1, Math.min(8, players.length))) };
 
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

@@ -15,7 +15,7 @@ const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got =
 await p.goto(`${base}/?nobrief&nowelcome#/capitalism`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400);
 await p.waitForTimeout(1500); await is(/^$/, "the first start screen should have no other tune before the film");
 await p.locator(".lobby-start").click(); await p.locator(".film:not(.out)").waitFor({ timeout: 15000 });
-if (await p.locator(".film:not(.out)").getAttribute("aria-label") !== "The Capitalism intro film") bad.push("the wrong film");
+if (await p.locator(".film:not(.out)").getAttribute("aria-label") !== "The Welcome to Greedwich intro film") bad.push("the wrong film");
 await is(/^25\.\d$/, "the film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();
 await p.locator(".ty-card").first().waitFor({ timeout: 20000 }); await is(/^44\.\d loop$/, "the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
