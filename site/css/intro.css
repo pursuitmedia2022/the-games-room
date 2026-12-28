@@ -16,7 +16,7 @@ body.gi-open { overflow: hidden; }
 @keyframes gi-pop { from { opacity: 0; transform: scale(.94); } }
 @keyframes gi-up { from { opacity: 0; transform: translateY(10px); } }
 .gi-img { display: block; max-width: 100%; max-height: 100%; height: auto; object-fit: contain; user-select: none; }
-.gi-sign { width: min(820px, 70vw, 92vh); } .gi-sign svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gi-sign { width: min(820px, 70vw, 92vh); }
 .gi-hubs { width: min(1120px, 72vw); max-height: 42vh; }
 .gi-lobby { width: min(1000px, 70vw); max-height: 44vh; }
 .gi-wallet { width: min(560px, 50vw); }

@@ -201,25 +201,10 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
 .lobby-start.ghost { border-color: rgba(226,192,127,.5); color: rgba(242,213,142,.8); box-shadow: none; }
 @media (max-width: 1300px) { .fr-lobby .fr-opts { grid-template-columns: repeat(2, auto); } }
 
-/* ---------- opening welcome sign (lib/welcome.js), shown on the closed curtains ---------- */
-.curtain .show .wsign { width: min(880px, 76vw, 106vh); transform: translateY(110vh); will-change: transform; }
+/* ---------- the main logo (lib/welcome.js, css/strip.css) on the closed curtains ---------- */
+.curtain .show .wsign { width: min(980px, 76vw, 118vh); transform: translateY(110vh); will-change: transform; }
 .curtain.showing .wsign { animation: ws-rise 1.3s cubic-bezier(.2,1.15,.35,1) forwards; }
 @keyframes ws-rise { to { transform: none; } }
-.wsign svg { width: 100%; height: auto; display: block; overflow: visible; }
-/* The letter discs rest fully lit; the flicker-on only dims them while it runs (backwards fill covers the stagger delay),
-   so a stalled or interrupted animation can never leave them half see-through. */
-.wsign .disc { opacity: 1; }
-.curtain.showing .wsign .disc { animation: ws-on .32s steps(1, end) backwards; }
-@keyframes ws-on { 0% { opacity: 0 } 30% { opacity: 1 } 55% { opacity: .4 } 75%, 100% { opacity: 1 } }
-/* Bulbs chase as two groups (2 animations, not 72), with gradient halos instead of a blur filter on every bulb. */
-.wsign .bulb.g { fill: #ffe08a; } .wsign .bulb.r { fill: #ff4d5e; }
-.wsign .bulbs { opacity: .35; }
-.curtain.showing .wsign .bulbs, .home-sign .bulbs { animation: ws-chase .9s steps(1) infinite; }
-.curtain.showing .wsign .bulbs.r, .home-sign .bulbs.r { animation-delay: -.45s; }
-@keyframes ws-chase { 0% { opacity: 1 } 50% { opacity: .3 } }
-/* Neon and GAMES ROOM are lit from the start, so the whole sign comes up together (Kevin); the neon flickers once it lands. */
-.curtain.showing .wsign .neon { animation: ws-flick 2.6s 1.4s both; }
-@keyframes ws-flick { 0% { opacity: 1 } 4% { opacity: 1 } 6% { opacity: .2 } 10% { opacity: 1 } 12% { opacity: .4 } 16%, 100% { opacity: 1 } }
 
 /* Log out button: top right next to sound, on the home page only. */
 .logout-btn { display: none; }
@@ -263,9 +248,8 @@ body.globby .felt-deco .pc-row { display: none; }
 
 /* ---------- Home: welcome sign on top, smaller hub cards (Kevin 2026-12-05) ---------- */
 .table-home { --cw: min(13.3vw, 23.6vh); }
-.table-home .home-sign { width: min(22vw, 39vh); margin: -50px auto 0; }
+.table-home .home-sign { width: min(22.6vw, 40vh); margin: -50px auto 0; }
 .table-home .deal { margin-top: 0; padding-top: 34px; }
-.home-sign .disc, .home-sign .neon, .home-sign .big { opacity: 1; }
 @media (max-width: 760px) {
   .table-home { --cw: min(36vw, 26vh); }
   .table-home .home-sign { width: 70vw; margin-top: 0; }
