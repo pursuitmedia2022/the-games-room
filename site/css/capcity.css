@@ -259,8 +259,8 @@
 .cc-small .cc-card.top.can::after { display: none; }
 
 /* the paired phones: the street's head, scaled to the phone (js/phone/capitalism.js) */
-.cap-pstreet { position: relative; width: 310px; height: 142px; margin: 4px auto 12px; }
-.cap-pstreet .cp-head { position: absolute; left: 0; top: 0; width: 508px; transform: scale(.61); transform-origin: 0 0; border-radius: 21px; border: 3px solid #e2b85c; box-sizing: border-box; color: #fff; }
+.cap-pstreet { position: relative; width: 100%; max-width: 310px; height: calc(236px * var(--pz, .61)); margin: 4px auto 10px; }
+.cap-pstreet .cp-head { position: absolute; left: 0; top: 0; width: 508px; transform: scale(var(--pz, .61)); transform-origin: 0 0; border-radius: 21px; border: 3px solid #e2b85c; box-sizing: border-box; color: #fff; }
 .cap-pstreet .cp-jewel { left: 6px; width: 490px; } .cap-pstreet .cp-on, .cap-pstreet .cp-head * { box-sizing: border-box; }
 .cc-small .cc-card.top .cc-brand, .cc-small .cc-card.top .cc-chip { display: none; }
 .cc-small .cc-card.top .cc-m { bottom: calc(50 * var(--us)); font-size: calc(48 * var(--us)); } .cc-small .cc-card.top .cc-n { bottom: calc(12 * var(--us)); } .cc-small .cc-card.top > .pchip.ty { width: calc(84 * var(--us)); height: calc(96 * var(--us)); top: calc(8 * var(--us)); }
