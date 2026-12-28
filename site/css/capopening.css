@@ -1,0 +1,148 @@
+/* CAPITALISM's opening (lib/capopening.js, Kevin 2026-12-28): tycoon picker, Greedwich, how to get rich, the contract, the money.
+   Black glass and gold on a 1920 x 1080 stage (900 wide upright), so sizes here are stage units, not the screen's. Kevin: "make the assets a bit
+   smaller so its not all so crowded". Plain selectors only: his TV's older browser skips anything newer. Only opacity and transform move. */
+.capo { position: fixed; inset: 0; z-index: 68; overflow: hidden; background: radial-gradient(70% 60% at 50% 108%, rgba(42,28,10,.4), transparent), #040407; color: #fff6e2; font-family: "Open Sans", sans-serif; }
+.capo-picker { z-index: 70; } /* fades away over the harbour */
+.capo.bye { opacity: 0; transition: opacity .4s; pointer-events: none; }
+body.capo-on > header.topbar { position: relative; z-index: 71; }
+.capo-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.capo h1, .capo h2, .capo p, .capo ol { margin: 0; }
+.capo h1 { font: 400 54px/1.2 "Marcellus", serif; letter-spacing: .13em; -webkit-text-stroke: .05em transparent; text-transform: uppercase; text-align: center; white-space: nowrap; background: linear-gradient(#fff4cf, #f2cf7c 45%, #c08a2c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.capo-hint { font-size: 24px; font-weight: 600; text-align: center; line-height: 1.35; }
+.capo [hidden] { display: none !important; }
+
+/* the two buttons: mirror gold, and black glass with a gold edge */
+.capo-b { position: relative; box-sizing: border-box; min-width: 250px; height: 66px; padding: 0 46px; border: 0; background: url(/brand/capitalism/opening/gold.webp) 0 0 / 100% 100% no-repeat; color: #1b1204; font: 400 26px "Marcellus", serif; letter-spacing: .15em; -webkit-text-stroke: .07em currentColor; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,243,192,.65); cursor: pointer; outline: none; transition: transform .15s; }
+.capo-b.k { background-image: url(/brand/capitalism/opening/black.webp); color: #ffe9b0; text-shadow: none; }
+.capo-b::after { content: ""; position: absolute; inset: -5px; border-radius: 99px; border: 3px solid #fff0bd; opacity: 0; }
+.capo-b:hover, .capo-b:focus { transform: scale(1.04); }
+.capo-b:focus::after { opacity: .9; }
+.capo-b.hit { transform: scale(.95); opacity: .8; }
+.capo-j { display: grid; place-items: center; background-size: 100% 100%; color: #fff6e2; font: 400 31px "Marcellus", serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: .05em currentColor; text-shadow: 0 2px 5px rgba(0,0,0,.6); }
+.capo-gl { border: 2px solid transparent; border-radius: 20px; background: linear-gradient(150deg, #17171c, #08080b) padding-box, linear-gradient(120deg, #8a6a30, #4a3510 50%, #8a6a30) border-box; box-shadow: 0 24px 50px rgba(0,0,0,.8); }
+.capo-gl.on { background: linear-gradient(150deg, #1c1c22, #0a0a0d 55%, #141418) padding-box, linear-gradient(120deg, #fff0bd, #c08a2c 30%, #ffe59c 52%, #8f6218 78%, #f2cf7c) border-box; }
+
+/* somebody standing on black glass */
+.capo-chr { position: absolute; }
+.capo-chr img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.capo-chr .capo-mirror { top: 103%; transform: scaleY(-1); opacity: .17; -webkit-mask: linear-gradient(transparent 66%, #000); mask: linear-gradient(transparent 66%, #000); }
+.capo-chr > i { position: absolute; left: -22%; right: -22%; top: 78%; height: 50%; background: radial-gradient(closest-side, var(--c), transparent); opacity: .34; }
+
+/* 1. who will you be? */
+.capo-hero > * { position: absolute; }
+.capo-hero .capo-chr { left: 230px; top: 236px; width: 380px; height: 435px; animation: capoIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.capo-hero .capo-j { left: 200px; top: 736px; width: 440px; height: 103px; }
+.capo-hero p { left: 120px; top: 858px; width: 600px; text-align: center; font-size: 25px; font-weight: 600; }
+.capo-choose { position: absolute; left: 800px; top: 176px; width: 940px; display: flex; flex-direction: column; align-items: center; }
+.capo-choose .capo-hint { margin-top: 4px; }
+.capo-grid { display: grid; grid-template-columns: repeat(4, 212px); gap: 28px 30px; margin: 34px 0 36px; }
+.capo-choose .capo-hint + .capo-grid { margin-top: 22px; }
+.ty-card { position: relative; width: 212px; height: 250px; padding: 0; color: inherit; font: inherit; cursor: pointer; outline: none; animation: capoUp .5s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 45ms) both; }
+.ty-card.on::before { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 32px var(--c); opacity: .6; }
+.ty-card > i { position: absolute; left: 6px; right: 6px; top: 40px; height: 150px; background: radial-gradient(closest-side, var(--c), transparent); opacity: .24; }
+.ty-card > img { position: absolute; left: 38px; top: 24px; width: 132px; }
+.ty-card b { position: absolute; left: 0; right: 0; bottom: 20px; font: 400 18.5px "Marcellus", serif; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: .05em currentColor; }
+.ty-card b span + span { display: none; }
+.ty-card em { position: absolute; left: 8px; right: 8px; top: 86px; font: 800 27px "Open Sans", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #ffe9b0; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ty-card.got { cursor: default; } .ty-card.got > img { opacity: .3; } .ty-card.got b { opacity: .55; }
+
+/* 2 to 5: each screen, and how they change over */
+.capo-slide { position: absolute; inset: 0; animation: capoFade .4s .1s both; } .capo-slide > * { position: absolute; }
+.capo-slide.out, .capo-back.out { animation: capoGone .35s both; pointer-events: none; }
+.capo-back, .capo-back > * { position: absolute; inset: 0; } .capo-back { animation: capoFade .8s both; }
+.capo-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; animation: capoNear 24s ease-out both; }
+.capo-fade { background: linear-gradient(rgba(3,5,10,.8), transparent 13%), linear-gradient(0deg, #030408 0, rgba(3,4,8,.88) 17%, rgba(3,4,8,.47) 32%, transparent 46%); }
+.capo-slide > h1 { left: 0; right: 0; }
+
+.capo-slide .capo-sign { left: 690px; right: auto; top: 54px; width: 540px; } .capo-sign img { width: 100%; display: block; animation: capoLit 1.5s .5s both; }
+.capo-bob { left: 400px; top: 704px; width: 250px; animation: capoRise .7s .5s cubic-bezier(.2,1.2,.4,1) both; } .capo-bob img { width: 100%; display: block; animation: capoBob 5s 1.6s ease-in-out infinite; }
+.capo-say { left: 690px; top: 752px; width: 800px; font-size: 32px; font-weight: 700; line-height: 1.32; text-shadow: 0 2px 10px #000; animation: capoUp .5s .8s both; }
+.sl-city .capo-go { left: 690px; top: 905px; } .sl-city .capo-b.k { left: 964px; top: 905px; }
+.capo-bank { left: 1250px; top: 894px; padding: 0 12px; font: 400 54px "Mr Dafoe", cursive; color: #f2cf7c; text-shadow: 0 2px 10px #000; animation: capoWrite .8s 1.5s linear both; }
+
+.sl-win > h1 { top: 164px; }
+.capo-cols { left: 120px; right: 120px; top: 262px; display: flex; }
+.capo-col { flex: 1; display: flex; flex-direction: column; align-items: center; animation: capoUp .55s calc(.25s + var(--i) * .5s) cubic-bezier(.2,.8,.2,1) both; }
+.capo-art { position: relative; width: 460px; height: 356px; } .capo-art > * { position: absolute; }
+.capo-house { width: 250px; left: 92px; bottom: 14px; } .capo-tag { left: 310px; top: 116px; width: 101px; transform-origin: 14px 8px; animation: capoSwing 4s 1.5s ease-in-out infinite; } .capo-tag svg { display: block; width: 100%; }
+.capo-pool { left: 30px; right: 30px; bottom: -14px; height: 90px; background: radial-gradient(closest-side, #c08a2c, transparent); opacity: .5; } .capo-pool.red { background: radial-gradient(closest-side, #b3141c, transparent); }
+.capo-h1 { left: 38px; bottom: 16px; width: 96px; } .capo-h2 { left: 140px; bottom: 16px; width: 124px; } .capo-h3 { left: 262px; bottom: 14px; width: 172px; }
+.capo-col + .capo-col + .capo-col .capo-house { left: 62px; width: 236px; }
+.capo-rent { right: -18px; top: 34px; width: 200px; text-align: center; font-size: 17px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #f2cf7c; } .capo-rent b { display: block; font: 400 46px/1.1 "Oranienbaum", serif; letter-spacing: 0; color: #ff7a7a; }
+.capo-art .capo-chr { left: 312px; bottom: 24px; width: 118px; height: 135px; }
+.capo-col .capo-j { width: 300px; height: 72px; font-size: 31px; margin: 8px 0 20px; }
+.capo-col p { white-space: pre-line; width: 440px; text-align: center; font-size: 25px; font-weight: 600; line-height: 1.4; }
+.capo-foot { left: 420px; top: 846px; display: flex; align-items: center; gap: 28px; animation: capoUp .5s 1.8s both; } .capo-foot img { width: 116px; display: block; } .capo-foot p { font-size: 31px; font-weight: 700; line-height: 1.35; } .capo-foot small { display: block; font-size: 25px; font-weight: 600; opacity: .8; }
+.sl-win .capo-go { left: 1240px; top: 880px; }
+
+.capo-paper { left: 300px; top: 158px; width: 900px; height: 790px; box-sizing: border-box; padding: 60px 78px 0; color: #1d1509; background: radial-gradient(90% 80% at 40% 20%, #fdf5df, #efe0ba); border-radius: 6px; box-shadow: 0 30px 60px #000, 0 0 0 1px #b98a35; animation: capoPaper .7s cubic-bezier(.2,.9,.3,1) both; }
+.capo-paper::before { content: ""; position: absolute; inset: 18px; border: 2px solid #b98a35; outline: 1px solid #d8b774; outline-offset: -9px; pointer-events: none; }
+.capo .capo-paper h2 { font: 400 40px/1.3 "Marcellus", serif; letter-spacing: .1em; text-transform: uppercase; text-align: center; white-space: nowrap; -webkit-text-stroke: .05em currentColor; }
+.capo-between { font-size: 20px; font-weight: 600; text-align: center; opacity: .75; margin-top: 8px !important; }
+.capo-paper ol { list-style: none; padding: 0; margin-top: 34px !important; } .capo-paper li { height: 54px; font-size: 25px; font-weight: 600; white-space: nowrap; animation: capoFade .4s calc(.6s + var(--i) * .25s) both; } .capo-paper li b { font-weight: 800; color: #8a5a10; }
+.capo-sigs { position: absolute; left: 78px; right: 60px; bottom: 62px; height: 250px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 34px 24px; } .capo-sigs.many { justify-content: flex-start; }
+.capo-sig { position: relative; width: 168px; height: 90px; box-sizing: border-box; } .capo-sigs:not(.many) .capo-sig { width: 172px; }
+.capo-sig::after { content: ""; position: absolute; left: 0; right: 0; top: 50px; height: 2px; background: currentColor; }
+.capo-sig em { position: absolute; left: 4px; top: 22px; font-style: normal; font-size: 18px; opacity: .5; } .capo-sig.done em { opacity: 0; }
+.capo-sig span { position: absolute; left: 0; right: 0; top: 58px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; white-space: nowrap; } .capo-sig span img { width: 30px; }
+.capo-ink { position: absolute; left: 0; top: -4px; width: 168px; height: 56px; padding: 0 0 0 8px; box-sizing: border-box; display: flex; align-items: flex-end; font: 400 46px/1.1 "Mr Dafoe", cursive; color: #13205e; white-space: nowrap; animation: capoWrite .7s linear both; }
+.capo-ink svg { width: 160px; height: 54px; overflow: visible; } .capo-ink path { fill: none; stroke: #13205e; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.capo-seal { position: absolute; right: -66px; bottom: -46px; width: 150px; opacity: 0; } .capo-seal svg { display: block; width: 100%; } .sealed .capo-seal { animation: capoSlam .35s ease-in both; }
+.capo-side { left: 1268px; top: 288px; width: 400px; height: 500px; } .capo-side p { text-align: center; font-size: 29px; font-weight: 700; line-height: 1.3; animation: capoUp .5s 1s both; } .capo-side .capo-chr { left: 50px; top: 96px; width: 300px; height: 343px; }
+.sl-sign .capo-go { left: 1343px; top: 836px; }
+
+.sl-cards > h1 { top: 160px; } .sl-cards > .capo-hint { left: 0; right: 0; top: 232px; font-size: 26px; }
+.capo-slide .capo-cards { left: 200px; right: 200px; top: 318px; height: 440px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 28px; }
+.capo-card { position: relative; width: 338px; height: 206px; box-sizing: border-box; text-align: left; animation: capoDeal .55s calc(.3s + var(--i) * .13s) cubic-bezier(.2,.9,.3,1) both; } .capo-card > * { position: absolute; left: 22px; }
+.capo-card.on { box-shadow: 0 0 36px rgba(255,215,106,.47), 0 24px 50px rgba(0,0,0,.8); }
+.capo-card small { top: 18px; font-size: 12.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #d9b468; }
+.capo-card > i { top: 46px; width: 46px; height: 34px; border-radius: 7px; background: linear-gradient(90deg, transparent 21px, rgba(122,83,18,.5) 21px, rgba(122,83,18,.5) 23px, transparent 23px), linear-gradient(transparent 16px, rgba(122,83,18,.5) 16px, rgba(122,83,18,.5) 18px, transparent 18px), linear-gradient(120deg, #fff0bd, #c9973c 45%, #f2cf7c 70%, #8f6218); }
+.capo-card img { left: 216px; top: 28px; width: 98px; } .capo-card strong { top: 90px; font: 400 48px/1.1 "Oranienbaum", serif; color: #ffeec0; } .capo-card b { top: 154px; right: 20px; font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capo-roll { left: 560px; top: 814px; width: 470px; display: flex; align-items: center; justify-content: flex-end; gap: 26px; font-size: 32px; font-weight: 700; white-space: nowrap; animation: capoUp .5s 1.4s both; } .capo-roll img { width: 150px; }
+.sl-cards > .capo-go { left: 1078px; top: 816px; }
+
+/* a phone held sideways, or a very short window: the small print is bigger */
+.capo.small .capo-hint, .capo.small .capo-hero p, .capo.small .capo-col p { font-size: 30px; } .capo.small .ty-card b { font-size: 28px; } .capo.small .ty-card b span { display: none; } .capo.small .ty-card b span + span { display: inline; }
+.capo.small .capo-b { height: 84px; font-size: 32px; } .capo.small .capo-say { font-size: 36px; top: 724px; } .capo.small .sl-city .capo-b.k { left: 1010px; } .capo.small .capo-bank { left: 1290px; } .capo.small .capo-col p { white-space: normal; width: 500px; line-height: 1.3; } .capo.small .capo-cols { top: 240px; } .capo.small .capo-paper li { font-size: 27px; letter-spacing: -.01em; } .capo.small .capo-card small { font-size: 16px; letter-spacing: .08em; }
+
+@keyframes capoFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes capoGone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes capoIn { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes capoUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes capoRise { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes capoNear { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes capoLit { 0% { opacity: 0; } 12% { opacity: 1; } 18% { opacity: .15; } 34% { opacity: .9; } 40% { opacity: .3; } 55%, 100% { opacity: 1; } }
+@keyframes capoBob { 0%, 100% { transform: none; } 50% { transform: translateY(-8px) rotate(-2deg); } }
+@keyframes capoSwing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes capoWrite { from { clip-path: inset(-30% 110% -30% -10%); } to { clip-path: inset(-30% -20% -30% -10%); } }
+@keyframes capoPaper { from { opacity: 0; transform: translateY(120px) rotate(3deg); } to { opacity: 1; transform: none; } }
+@keyframes capoSlam { 0% { opacity: 0; transform: scale(2.6) rotate(-20deg); } 70% { opacity: 1; transform: scale(.93) rotate(-8deg); } 100% { opacity: 1; transform: rotate(-8deg); } }
+@keyframes capoDeal { from { opacity: 0; transform: translateY(420px) rotate(14deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .capo * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+
+/* upright: a phone or tablet playing by itself. One column, in the middle of what's under the header */
+.tall .capo-hero { position: absolute; left: 0; right: 0; top: calc(50% - 700px); height: 560px; } .tall .capo-hero .capo-chr { left: 305px; top: 96px; width: 290px; height: 332px; } .tall .capo-hero .capo-j { left: 215px; top: 442px; width: 470px; height: 110px; font-size: 36px; } .tall .capo-hero p { left: 0; right: 0; width: auto; top: 566px; font-size: 32px; }
+.tall .capo-choose { left: 0; right: 0; width: auto; top: calc(50% - 700px); } .tall .capo-choose .capo-hint { font-size: 30px; }
+.tall h1 { font-size: 62px; }
+.tall .capo-grid { grid-template-columns: repeat(4, 194px); gap: 22px 20px; margin: 590px 0 40px !important; } .tall .ty-card { width: 194px; height: 236px; } .tall .ty-card > img { left: 34px; top: 20px; width: 122px; } .tall .ty-card b { font-size: 25px; bottom: 18px; } .tall .ty-card b span { display: none; } .tall .ty-card b span + span { display: inline; }
+.tall .capo-b { height: 96px; font-size: 34px; min-width: 380px; }
+.tall .capo-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; } .tall .capo-slide > * { position: relative; left: auto; right: auto; top: auto; }
+.tall .capo-bg img { object-position: 52% 50%; } .tall .capo-fade { background: linear-gradient(rgba(3,5,10,.8), transparent 14%), linear-gradient(0deg, #030408 0, rgba(3,4,8,.9) 30%, rgba(3,4,8,.4) 48%, transparent 60%); }
+.tall .sl-city { justify-content: flex-end; padding-bottom: 60px; box-sizing: border-box; } .tall .sl-city .capo-sign { position: absolute; left: 130px; top: 30px; width: 640px; } .tall .capo-bob { width: 260px; } .tall .capo-say { width: 780px; text-align: center; font-size: 38px; margin: 26px 0 10px !important; } .tall .capo-bank { order: 1; font-size: 70px; margin-bottom: 20px; } .tall .sl-city .capo-b { order: 2; left: auto; top: auto; } .tall .sl-city .capo-b.k { left: auto; top: auto; margin-top: 18px; }
+.tall .sl-win > h1 { top: auto; font-size: 50px; } .tall .capo-cols { flex-direction: column; gap: 34px; margin: 50px 0 40px; }
+.tall .capo-col { flex: none; display: block; position: relative; width: 820px; height: 290px; } .tall .capo-art { position: absolute; left: -40px; top: -34px; transform: scale(.78); transform-origin: 0 50%; } .tall .capo-col .capo-j { position: absolute; left: 400px; top: 14px; width: 380px; height: 90px; font-size: 38px; margin: 0; } .tall .capo-col p { white-space: normal; position: absolute; left: 400px; top: 120px; width: 420px; text-align: left; font-size: 31px; line-height: 1.35; }
+.tall .capo-foot { margin-bottom: 40px; } .tall .capo-foot p { font-size: 35px; } .tall .capo-foot small { font-size: 30px; } .tall .sl-win .capo-go, .tall .sl-sign .capo-go, .tall .sl-cards > .capo-go { left: auto; top: auto; }
+.tall .capo-paper { width: 850px; height: 860px; padding: 58px 54px 0; } .tall .capo .capo-paper h2 { font-size: 45px; } .tall .capo-between { font-size: 23px; } .tall .capo-paper ol { margin-top: 28px !important; } .tall .capo-paper li { height: 82px; font-size: 29px; line-height: 1.25; white-space: normal; } .tall .capo-sigs { left: 54px; right: 36px; gap: 26px 22px; height: 230px; } .tall .capo-seal { right: -14px; bottom: -40px; }
+.tall .capo-side { width: 700px; height: 300px; margin: 44px 0 34px; } .tall .capo-side p { position: absolute; left: 330px; top: 90px; font-size: 40px; text-align: left; } .tall .capo-side .capo-chr { left: 50px; top: 10px; width: 240px; height: 275px; }
+.tall .sl-cards > h1 { top: auto; font-size: 54px; } .tall .sl-cards > .capo-hint { top: auto; font-size: 34px; } .tall .capo-slide .capo-cards { width: 760px; height: auto; margin: 44px 0 50px; gap: 26px; } .tall .capo-card { width: 366px; height: 223px; } .tall .capo-card img { left: 236px; } .tall .capo-roll { width: auto; font-size: 38px; margin-bottom: 40px; }
+
+/* ---------- on the phones (phone/capitalism.js capOpen) ---------- */
+.cap-open { text-align: center; } .cap-open .c3p-note { color: #e8dcc0; } .cap-open .c3p-title { font: 400 27px/1.25 "Marcellus", serif; letter-spacing: .1em; text-transform: uppercase; -webkit-text-stroke: .05em currentColor; }
+.cap-open .c3p-btn.big, .cap-choose .c3p-btn.big { font: 400 20px "Marcellus", serif; letter-spacing: .14em; text-transform: uppercase; -webkit-text-stroke: .07em currentColor; } .cap-open .c3p-btn.hit { opacity: .6; }
+.cap-choose .c3p-title { font-family: "Marcellus", serif; letter-spacing: .08em; text-transform: uppercase; -webkit-text-stroke: .05em currentColor; }
+.cap-osign { display: block; width: min(76vw, 320px); margin: 0 auto; } .cap-ome { display: block; height: min(30vh, 230px); margin: 0 auto; }
+.cap-orules { list-style: none; margin: 0; padding: 0; text-align: left; } .cap-orules li { margin: 0 0 10px; padding: 12px 16px; border: 2px solid rgba(232,195,114,.45); border-radius: 16px; background: rgba(10,10,13,.8); font: 600 15px/1.4 "Open Sans", sans-serif; color: #f4ecdc; } .cap-orules b { display: block; font: 400 20px "Marcellus", serif; letter-spacing: .1em; text-transform: uppercase; color: #ffe3a0; -webkit-text-stroke: .05em currentColor; }
+.cap-odeed { padding: 18px 16px 12px; border-radius: 5px; border: 2px solid #b98a35; background: radial-gradient(90% 80% at 40% 20%, #fdf5df, #efe0ba); color: #1d1509; text-align: left; } .cap-odeed h2 { margin: 0 0 8px; font: 400 18px "Marcellus", serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; -webkit-text-stroke: .05em currentColor; }
+.cap-odeed ul { list-style: none; margin: 0; padding: 0; font: 600 13.5px/1.4 "Open Sans", sans-serif; } .cap-odeed li { margin-bottom: 5px; } .cap-odeed li b { color: #8a5a10; }
+.cap-oline { position: relative; height: 26vw; max-height: 150px; border-bottom: 2px solid #1d1509; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; } .cap-oline svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .cap-oline svg path { fill: none; stroke: #13205e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .cap-oline em { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 15px "Open Sans", sans-serif; opacity: .5; pointer-events: none; }
+.cap-odeed > span { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 700 14px "Open Sans", sans-serif; } .cap-odeed > span img { width: 26px; }

@@ -4,8 +4,9 @@
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
 import { SPACES, DISTRICTS, TIPS, money, rents, BIG_RENT, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
-import { TYCOONS, TYCOON, tyBig, place, scenePic, namePic } from "../data/capcast.js";
+import { TYCOONS, TYCOON, tyBig, tyPic, place, scenePic, namePic } from "../data/capcast.js";
 import { gem, tyEl } from "../lib/capstage.js";
+import { opPic, OP_RULES, OP_CLAUSES } from "../lib/capopening.js";
 
 const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "capglass"; };
 // the square itself, the same big tile as on the TV, with its jewel hanging over the corner
@@ -76,4 +77,26 @@ export function capty(m, ctx) {
   const off = () => { removeEventListener("pointerup", up); removeEventListener("keydown", key); removeEventListener("bscaps", news); };
   track.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); addEventListener("pointerup", up); addEventListener("keydown", key); addEventListener("bscaps", news);
   paint(); ctx.screen(h("div", { class: "c3p cap-p cap-choose" }, title("Who will you be?"), track, be, dots)); if (!free(TYCOONS[cur].id)) slide = setTimeout(nearest, 1600);
+}
+
+/* the opening (lib/capopening.js): anybody can press on, and everybody signs the contract for themselves, with a finger if they like */
+export function capOpen(m, ctx) {
+  felt();
+  const send = (v, b) => { if (b.classList.contains("hit")) return; feel.thunk(); b.classList.add("hit"); ctx.send({ t: "answer", id: m.id, value: v }); };
+  const go = (label, v = "go", cls = "gold big") => { const b = btn(label, () => send(typeof v === "function" ? v() : v, b), cls); return b; };
+  const page = (...kids) => ctx.screen(h("div", { class: "c3p cap-p cap-open" }, kids));
+  const me = h("img", { class: "cap-ome", src: tyBig(m.ty), alt: "" });
+  if (m.step === "city") return page(h("img", { class: "cap-osign", src: opPic("sign"), alt: "Welcome to Greedwich" }), me, note(`The rents are high, the morals are low, and you're ${TYCOON[m.ty].name}.`), go("Move in"), go("Skip the intro", "skip", "line"));
+  if (m.step === "win") return page(title("How to get filthy rich"), h("ol", { class: "cap-orules" }, OP_RULES.map(([a, b]) => h("li", {}, h("b", {}, a), b))), note(m.long ? "Last one standing wins." : "Richest when the laps run out wins."), go("Got it"));
+  if (m.step === "cards") return page(me, title(`Here's ${m.each}`), note(`Don't get attached to it. ${m.mine ? "You roll" : `${m.roller} rolls`} first.`), go("Let me at it"));
+  // sign: the pen leaves a line; it goes to the TV as a path in a 300 x 100 box. Nothing drawn = their name, in ink
+  let d = "", last = null;
+  const line = h("div", { class: "cap-oline" }), path = '<svg viewBox="0 0 300 100"><path/></svg>', hint = h("em", {}, "Sign here with your finger");
+  line.innerHTML = path; line.append(hint); // the box keeps its 3 to 1 shape on the TV
+  const at = (e) => { const r = line.getBoundingClientRect(), n = (v, max) => Math.max(0, Math.min(max, Math.round(v * max))); return [n((e.clientX - r.left) / r.width, 300), n((e.clientY - r.top) / r.height, 100)]; };
+  line.addEventListener("pointerdown", (e) => { e.preventDefault(); line.setPointerCapture?.(e.pointerId); last = at(e); d += `M${last.join(" ")}L${last.join(" ")}`; hint.remove(); draw(); });
+  line.addEventListener("pointermove", (e) => { if (!last || d.length > 5500) return; const p = at(e); if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 3) return; last = p; d += `L${p.join(" ")}`; draw(); });
+  for (const ev of ["pointerup", "pointercancel"]) line.addEventListener(ev, () => { last = null; });
+  const draw = () => line.querySelector("path").setAttribute("d", d);
+  page(h("div", { class: "cap-odeed" }, h("h2", {}, "The Greedwich Agreement"), h("ul", {}, OP_CLAUSES.map(([a, b]) => h("li", {}, h("b", {}, a), " ", b))), line, h("span", {}, h("img", { src: tyPic(m.ty), alt: "" }), m.name)), note("Don't read it. Nobody reads it."), go("Sign it", () => d));
 }

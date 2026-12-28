@@ -9,7 +9,7 @@ import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./pho
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
 import { ijIdle } from "./phone/insidejob.js";
 import { pnIdle } from "./phone/phony.js";
-import { capIdle } from "./phone/capitalism.js";
+import { capIdle, capOpen } from "./phone/capitalism.js";
 import { doodle } from "./phone/doodle.js";
 import { reel } from "./phone/reel.js";
 import { spectrum } from "./phone/spectrum.js";
@@ -259,6 +259,7 @@ function handle(m) {
     case "ij": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => ijIdle(m, screen), hold); else ijIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
     case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
+    case "capopen": clearTimeout(queued); capOpen(m, ctx); break; // its opening: press on, and sign the contract
     // Doodle Duel: pick a word, draw, or guess (phone/doodle.js)
     case "dd": { const hold = m.step === "fb" ? 0 : Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => doodle(m, ctx), hold); else doodle(m, ctx); break; }
     // Final Reel: the TV's board, buttons and questions (phone/reel.js)
