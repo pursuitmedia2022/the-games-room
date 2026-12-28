@@ -18,7 +18,7 @@ import { withRivals, knows } from "../../lib/rivals.js";
 import { BOARD, LAST } from "../../data/bumsquestions.js";
 import { DICKIE, TOUR } from "../../data/bumslines.js";
 import { BOARDS, COLS, TIME, TRIES, reading, money, bets, right } from "../../lib/bumsrules.js";
-import { bumsStage, studioReady } from "../../lib/bumsstage.js";
+import { bumsStage, bumsBrief, studioReady } from "../../lib/bumsstage.js";
 import { opening } from "../../lib/bumsopen.js";
 
 const one = (a) => a[Math.floor(Math.random() * a.length)];
@@ -28,7 +28,7 @@ export default async function play(root, game, again = false) {
   const loading = studioReady(), ui = shell(root, game);
   await intro(ui.body, game, { rules: ["Six categories. The more money a square is worth, the harder the question.", "Pick a square, and the first to buzz answers.", "Get it right and you win the money. Get it wrong and you lose it.", "Round two is worth double.", "Bet your money on one last question.", "The most money wins."] });
   if (!life.alive) return; await Promise.race([loading, sleep(9000)]); if (!life.alive) return;
-  lookFelt("bums"); musicStart("thegossip"); await brief(game); if (!life.alive) return;
+  lookFelt("bums"); musicStart("thegossip"); await brief(game, undefined, { page: bumsBrief }); if (!life.alive) return;
 
   const people = withRivals(gamePlayers().slice(0, 8), 2), phones = isParty(people); // three podiums when you're on your own
   const seats = people.map((p) => ({ p, id: p.id, name: p.name, kind: p.cpu ? "cpu" : p.remote ? "phone" : "local", cash: 0, gone: p.remote ? () => !P.online().some((x) => x.pid === p.id) : () => false }));

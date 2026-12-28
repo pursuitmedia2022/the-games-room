@@ -16,31 +16,42 @@ export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["right", 0, .9
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
 let art = null;
 /** The pictures, so the studio is there when the lobby closes. */
-export const studioReady = () => (art ||= Promise.all([load(DIR + "set.webp"), load(DIR + "dickie.webp"), load(DIR + "logo/words.webp"), load(DIR + "logo/coin.webp"), document.fonts?.load('30px "Bowlby One"')]));
+export const studioReady = () => (art ||= Promise.all([load(DIR + "set.webp"), load(DIR + "dickie.webp"), load(DIR + "podium.webp"), load(DIR + "podium-body.webp"), load(DIR + "logo/words.webp"), load(DIR + "logo/coin.webp"), document.fonts?.load('700 30px "Outfit"')]));
+
+/** The painted studio on its page of 1600 x 900, with these things on it, and size(), which fits it to the screen. foot: what stands on the floor, a little lower on a squarer screen. */
+function studio(foot, ...things) {
+  const set = () => h("img", { src: DIR + "set.webp", alt: "", draggable: "false" }), page = h("div", { class: "bm-page" }, h("div", { class: "bm-set" }, set(), h("div", { class: "bm-floor" }, set())), ...things), stage = h("div", { class: "bm" }, h("i", { class: "bm-fill" }), page); foot.prepend(h("i", { class: "bm-bar" }));
+  return { stage, page, size() {
+    const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight, k = min(w / W, hh / H), drop = (hh - H * k) / k; stage.style.left = l + "px"; stage.style.width = w + "px";
+    page.style.transform = `translate(${(w - W * k) / 2}px, ${drop * k * .28}px) scale(${k})`; foot.style.transform = `translateY(${drop * .4}px)`; stage.classList.toggle("tall", drop > 4); stage.classList.toggle("vast", w - W * k > 4); stage.classList.toggle("small", k < .62);
+  } };
+}
+/** The how-to-play page (lib/brief.js) in the same studio: the rules on the big board, Dickie beside it with his words over his head, and the button under the board. */
+export function bumsBrief(b, rules, go) {
+  const foot = h("div", { class: "bm-foot" }), S = studio(foot, h("div", { class: "bm-screen" }, h("ul", { class: "br-rules bm-rules" }, rules)), foot, h("div", { class: "bm-mid" }, h("p", { class: "bm-line" }, `“${b.title}”`), h("img", { class: "bm-host", src: DIR + "dickie.webp", alt: b.who, draggable: "false" }), h("div", { class: "bm-start" }, go)));
+  return { el: S.stage, fit: S.size };
+}
 
 export function bumsStage(ui, seats, { solo = false } = {}) {
   const q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), wall = h("div", { class: "bm-wall" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
   const line = h("p", { class: "bm-line" }), box = h("div", { class: "bm-box" }), host = h("img", { class: "bm-host", src: DIR + "dickie.webp", alt: "Dickie Velour", draggable: "false" }), big = h("div", { class: "bm-big" }), skip = h("div", { class: "bm-skip" }), light = h("div", { class: "bm-spot" });
   const logo = h("div", { class: "bm-logo", role: "img", "aria-label": "Rich Pickings" }, [[-30, 38, -14], [112, 14, 20], [106, 78, 4]].map(([x, y, r], i) => h("span", { style: { left: x + "%", top: y + "%", rotate: r + "deg", "--n": i } }, h("img", { src: DIR + "logo/coin.webp", alt: "" }))), h("img", { src: DIR + "logo/words.webp", alt: "" })); // the letters of the logo with three loose coins (tools/bums/logo.py); the board is their sign
   const card = h("div", { class: "bm-card" }), screen = h("div", { class: "bm-screen", "data-view": "logo" }, logo, wall, h("div", { class: "bm-ask1" }, q, row, box), card, big, clk), mid = h("div", { class: "bm-mid" }, line, host, skip), foot = h("div", { class: "bm-foot" });
-  const set = () => h("img", { src: DIR + "set.webp", alt: "", draggable: "false" }), page = h("div", { class: "bm-page" }, h("div", { class: "bm-set" }, set(), h("div", { class: "bm-floor" }, set())), screen, foot, light, mid), stage = h("div", { class: "bm" + (solo ? " solo" : ""), id: "bm" }, h("i", { class: "bm-fill" }), page, sr);
+  const room = studio(foot, screen, foot, light, mid), { stage, page } = room; stage.id = "bm"; stage.classList.toggle("solo", solo); stage.classList.toggle("many", seats.length > 6); stage.append(sr);
   const view = (v) => { screen.dataset.view = v; wall.classList.toggle("on", v === "wall"); row.classList.toggle("on", v === "ask"); }; // what the big board is showing: logo, wall (the squares), ask (a question) or card (somebody's introduction)
   ui.body.replaceChildren(stage); let alive = true;
 
   /* ---------- the podiums ---------- */
   const n = seats.length, gap = n > 6 ? 190 : n > 4 ? 226 : 300, tags = seats.map((s, i) => {
-    const x = 800 + (i - (n - 1) / 2) * gap, led = h("span", { class: "bm-led" }, "$0"), face = h("div", { class: "bm-face" }), name = h("b", {}, s.name), c = String(s.p.color), el = h("div", { class: "bm-pod", style: { left: x + "px", "--c": c.startsWith("--") ? `var(${c})` : c } }, face, h("div", { class: "bm-desk" }, led, name), h("i", { class: "bm-top-edge" })); foot.append(el);
-    if (s.name.length > 10) name.style.fontSize = max(12, 21 - (s.name.length - 10) * 1.2) + "px";
+    const x = 800 + (i - (n - 1) / 2) * gap, led = h("span", { class: "bm-led" }, "$0"), face = h("div", { class: "bm-face" }), name = h("b", {}, s.name), c = String(s.p.color), el = h("div", { class: "bm-pod", style: { left: x + "px", "--c": c.startsWith("--") ? `var(${c})` : c } }, face, h("div", { class: "bm-desk" }, led, name)); foot.append(el);
+    for (let f = 25; f > 12 && name.scrollWidth > name.clientWidth; f--) name.style.fontSize = f + "px";
     s.chip = playerChipCanvas(s.p.color, s.p.icon, 360, 375, [-22, -33, 144, 150]).catch(() => null); s.chip.then((c) => c && face.append(copy(c, 230))); return { el, led, face, cash: 0, text: "" };
   });
-  const put = (t) => { const v = t.text || money(t.cash); t.led.textContent = v; t.led.style.fontSize = ""; t.led.classList.toggle("words", !!t.text && !/^[+−$]/.test(t.text)); for (let f = 31; f > 12 && (t.led.scrollWidth > t.led.clientWidth || t.led.scrollHeight > t.led.clientHeight); f--) t.led.style.fontSize = f + "px"; t.led.classList.toggle("minus", !t.text && t.cash < 0); };
+  const put = (t) => { const v = t.text || money(t.cash); t.led.textContent = v; t.led.style.fontSize = ""; t.led.classList.toggle("words", !!t.text && !/^[+−$]/.test(t.text)); for (let f = 37; f > 12 && (t.led.scrollWidth > t.led.clientWidth || t.led.scrollHeight > t.led.clientHeight); f--) t.led.style.fontSize = f + "px"; t.led.classList.toggle("minus", !t.text && t.cash < 0); };
   function copy(c, w) { const d = document.createElement("canvas"); d.width = w; d.height = round(w * 375 / 360); d.getContext("2d").drawImage(c, 0, 0, d.width, d.height); return d; }
 
   /* ---------- the screen ---------- */
-  const size = () => {
-    if (!alive) return; const l = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - l, hh = innerHeight, k = min(w / W, hh / H), drop = (hh - H * k) / k; stage.style.left = l + "px"; stage.style.width = w + "px";
-    page.style.transform = `translate(${(w - W * k) / 2}px, ${drop * k * .28}px) scale(${k})`; foot.style.transform = `translateY(${drop * .4}px)`; stage.classList.toggle("tall", drop > 4); stage.classList.toggle("vast", w - W * k > 4); stage.classList.toggle("small", k < .62);
-  };
+  const size = () => alive && room.size();
   size(); window.addEventListener("resize", size);
 
   /* ---------- the big board ---------- */
@@ -78,7 +89,7 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
   let quiet = null, until = 0; const aloud = (id) => VOICE[id] && soundOn() && audioOut()?.a.state === "running";
   function silence() { until = 0; if (!quiet) return; quiet(); quiet = null; musicDuck(false); }
   const mute = () => { if (!soundOn()) silence(); }; window.addEventListener("gamesroom:sound", mute); preload(["hello", "tour", "one"].flatMap((k) => Object.keys(VOICE).filter((v) => v.startsWith(k + "-"))).map((v) => "dickie-" + v)).then(() => alive && preload(Object.keys(VOICE).map((v) => "dickie-" + v)));
-  function say(text, id = "") { clearTimeout(hush); silence(); const t = h("span", {}, text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.replaceChildren(t); line.style.fontSize = ""; for (let f = 29; f > 17 && (t.offsetHeight > line.clientHeight || t.scrollWidth > line.clientWidth); f--) line.style.fontSize = f + "px"; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); let took = 700 + text.length * 32; if (aloud(id)) { quiet = play("dickie-" + id, { delay: .25 }); musicDuck(true); took = VOICE[id] * 1000 + 350; until = performance.now() + took; } hush = setTimeout(() => { host.classList.remove("talk"); silence(); }, took); sr.textContent = text; }
+  function say(text, id = "") { clearTimeout(hush); silence(); const t = h("span", {}, text ? `“${text.replace(/“/g, "‘").replace(/”/g, "’")}”` : ""); line.replaceChildren(t); line.style.fontSize = ""; for (let f = 33; f > 19 && (t.offsetHeight > line.clientHeight || t.scrollWidth > line.clientWidth); f--) line.style.fontSize = f + "px"; if (!text) return; host.classList.remove("talk"); void host.offsetWidth; host.classList.add("talk"); let took = 700 + text.length * 32; if (aloud(id)) { quiet = play("dickie-" + id, { delay: .25 }); musicDuck(true); took = VOICE[id] * 1000 + 350; until = performance.now() + took; } hush = setTimeout(() => { host.classList.remove("talk"); silence(); }, took); sr.textContent = text; }
   let sec = -1; const clock = (ms) => { const s = ms == null ? -1 : Math.ceil(ms / 1000); if (s === sec) return; sec = s; clk.textContent = s < 0 ? "" : s; clk.classList.toggle("low", s >= 0 && s <= 5); if (s > 0 && s <= 5) bumsSfx("tick"); };
   async function shout(a, b = "", ms = 1800) { big.replaceChildren(h("b", {}, a), b ? h("span", {}, b) : ""); big.firstChild.style.fontSize = ""; for (let f = 88; f > 30 && big.firstChild.scrollWidth > 940; f -= 2) big.firstChild.style.fontSize = f + "px"; big.classList.remove("on"); void big.offsetWidth; big.classList.add("on"); stage.classList.add("loud"); const mine = shout.k = {}; await sleep(ms); if (shout.k === mine) { big.classList.remove("on"); stage.classList.remove("loud"); } }
 

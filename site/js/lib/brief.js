@@ -38,8 +38,9 @@ export function warmBrief(id) {
 }
 
 /** Show it to these players. Resolves when somebody starts the game, or leaves it.
- *  limit: it starts by itself after this many ms, counted on the button, because people in other homes are waiting (lib/online.js). */
-export async function brief(game, players = gamePlayers(), { limit = 0 } = {}) {
+ *  limit: it starts by itself after this many ms, counted on the button, because people in other homes are waiting (lib/online.js).
+ *  page(b, rules, button): a game's own page for wide screens, { el, fit() }. */
+export async function brief(game, players = gamePlayers(), { limit = 0, page = null } = {}) {
   const b = BRIEFS[game.id];
   if (!b || off()) return;
   let over = false, finish; const done = new Promise((r) => { finish = () => { if (!over) { over = true; r(); } }; });
@@ -51,10 +52,11 @@ export async function brief(game, players = gamePlayers(), { limit = 0 } = {}) {
   const inner = h("div", { class: "br-in" }), bg = h("div", { class: "br-bg" }), pic = b.bg ? Object.assign(new Image(), { src: `/brand/${b.bg}`, alt: "" }) : null;
   if (pic) bg.append(pic);
   const el = h("div", { class: `brf br-${game.id}${b.right ? " right" : ""}`, role: "dialog", "aria-label": `How to play ${game.name}` }, bg, inner);
-  let tall = null;
+  let tall = null, own = null;
   const fit = () => {
     const was = tall; tall = innerWidth < innerHeight * 1.05;
-    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall); inner.replaceChildren(...(tall ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
+    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall); own = !tall && page?.(b, rules(b, solo), go); inner.replaceChildren(...(own ? [own.el] : tall ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
+    if (own) { inner.style.cssText = ""; return own.fit(); }
     const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, W = innerWidth, H = innerHeight - top;
     if (pic && b.screen && !tall) return onScreen(W, H, top);
     if (pic) pic.style.cssText = "";
