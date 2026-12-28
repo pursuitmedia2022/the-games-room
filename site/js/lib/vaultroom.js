@@ -12,11 +12,11 @@ const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const DOOR = "/brand/vault-door.mp4", STILL = "/brand/vault-door-still.webp", END = 4.75;
 const SOUNDS = [["click", .56], ["click", .72], ["click", .84], ["click", .95], ["click", 1.06], ["click", 1.18], ["click", 1.34], ["reelstop", 1.54], ["lockin", 1.64], ["slide", 2.05, .8], ["cage", 1.8, .5], ["right", 4.5, .7]];
 
-/** Where the wall is at t seconds: how big, how far off the middle, and how much of it the doorway shows. The camera is the film's. */
+/** Where the wall is at t seconds: how big, how far off the middle, and how much of it the doorway shows. The camera is the film's: it starts back at D1, so the door fills three quarters of the height (Kevin 2026-12-28). */
 const cl = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), io5 = (x) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const TAN = Math.tan(17.5 * Math.PI / 180), D0 = 5.76 / TAN, SC = .55, PZ = -12, CY = .25;
+const TAN = Math.tan(17.5 * Math.PI / 180), D0 = 5.76 / TAN, D1 = D0 / .75, SC = .55, PZ = -12, CY = .25;
 export function through(t) {
-  const c = io5(cl(t, 2.5, 4.7)), z = D0 + (PZ + D0 * SC - D0) * c, far = z - PZ, off = 20 / (z + 32) / (far * TAN) * 540;
+  const c = io5(cl(t, 2.5, 4.7)), z = D1 + (PZ + D0 * SC - D1) * c, far = z - PZ, off = 20 / (z + 32) / (far * TAN) * 540;
   return { s: (D0 * SC) / far, x: -Math.sin(c * Math.PI) * .35 * off, y: CY * Math.sin(c * Math.PI) * .6 * off, r: z > -1.6 ? (4.3 * 540) / ((z + 2.1) * TAN) : 0 };
 }
 

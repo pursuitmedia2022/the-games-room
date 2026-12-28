@@ -4,7 +4,7 @@ import { h } from "./util.js";
 import { TROPHIES } from "../data/trophies.js";
 
 const SLOT = 196, GAP = 24, APART = 190; // a slot's width, the space between two, and between two sections
-const ALL = [["party", "Trivia Games", "/brand/hubs/trivia-games.svg", 256], ["classic", "Board Games", "/brand/hubs/board-games.svg", 300], ["casino", "Card & Dice", "/brand/hubs/card-games.svg", 262], ["top", "Top Prizes", "/brand/the-vault.webp", 300]]; // the last number is how tall the logo is, because some have more room round them
+const ALL = [["party", "Trivia Games", "/brand/hubs/trivia-games.svg", 256], ["classic", "Board Games", "/brand/hubs/board-games.svg", 300], ["casino", "Card & Dice", "/brand/hubs/card-games.svg", 262], ["top", "Top Prizes", "/brand/the-vault.webp", 225]]; // the last number is how tall the logo is, because some have more room round them
 const u = (n) => `calc(var(--u) * ${n})`;
 
 /** won = the ids of the trophies this login has. Returns the wall and how to move it: go(section), pick(id). */
@@ -19,7 +19,7 @@ export function trophyWall(won) {
     x += w + APART;
     return s;
   });
-  const strip = h("div", { class: "tv-strip" }, h("i", { class: "tv-shelf", style: { width: u(x + 3840) } }), h("i", { class: "tv-shelf two", style: { width: u(x + 3840) } }), secs.map((s) => s.el));
+  const strip = h("div", { class: "tv-strip" }, secs.map((s) => s.el));
   const name = h("div", { class: "tv-name", "aria-live": "polite" }), el = h("div", { class: "tv-wall" }, strip, name);
   const at = (s) => { strip.style.transform = `translateX(${u(960 - s)})`; };
   let here = secs[0];
