@@ -11,7 +11,11 @@ import { opPic, OP_RULES, OP_CLAUSES } from "../lib/capopening.js";
 
 const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "capglass"; };
 // the street as it is on the TV: its colour, its jewel and its name
-const tile = (i) => svg(headHtml(i), "cap-pstreet");
+const tile = (i) => {
+  const el = svg(headHtml(i), "cap-pstreet"); // drawn 508 wide, then shrunk to the room there is (Kevin 2026-12-28: it ran off narrow phones)
+  new ResizeObserver(() => { if (el.clientWidth) el.style.setProperty("--pz", el.clientWidth / 508); }).observe(el);
+  return el;
+};
 const rentLine = (i) => { const s = SPACES[i]; return h("div", { class: "cap-prent" }, (s.kind === "st" ? [["Bare land", rents(s.price)[0]], [FLOOR_LABEL[1], rents(s.price)[1]], [FLOOR_LABEL[4], rents(s.price)[4]]] : [["1 Big", BIG_RENT[1]], [`All ${BIGS.length}`, BIG_RENT[BIGS.length]]]).map(([a, b]) => h("span", {}, a, h("b", {}, money(b))))); };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);

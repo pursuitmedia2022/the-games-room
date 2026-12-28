@@ -41,7 +41,7 @@ const TRACKS = {
   hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ finalreel: N("studiotour", 68.59624, .13),
   // Timeline: Stuck in the Past (Kevin 2026-12-25): the disco song "Back to Today" is sung once on the start screen, then "Inside the Clock" loops under the game
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
-  donottouch: N("donottouch", 14, .26),
+  zapped: N("zapped", 14, .26),
   timelinehome: N("timelinehome", 17.4, .26), // the homecoming at the end: the last of the song, then the sound effects (HOME_FILM in lib/tlfilm.js)
   // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: "phantom of the opera intro... theme song explaining the game"): the song of the intro film (lib/opfilm.js)
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.

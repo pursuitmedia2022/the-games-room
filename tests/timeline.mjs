@@ -27,7 +27,7 @@ const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { tak
 const state = (p) => p.evaluate(() => { const T = (s) => [...document.querySelectorAll(s)], fits = (e) => e.scrollHeight <= e.clientHeight + parseFloat(getComputedStyle(e).fontSize) * .3 && e.scrollWidth <= e.clientWidth + 1;
   const box = document.querySelector(".tl-box")?.getBoundingClientRect(), final = !!document.querySelector(".tl-in.final"), saying = document.querySelector(".tl-in.say");
   return { ask: !!document.querySelector(".tl-in.ask"), items: T(".tl-in.ask .label").map((e) => e.textContent), sorted: T(".tl-list .tl-tile").map((e) => [e.querySelector(".tl-y").textContent, e.querySelector(".label").textContent]), said: !!saying && !final, final, big: document.querySelector(".tl-in .tl-big")?.textContent || "", over: !!document.querySelector(".result"),
-    kick: document.querySelector(".tl-k")?.textContent || "", on: T(".tl-st.here em").map((e) => e.textContent), spill: T(".tl-tile .label, .say:not(.final) .tl-big").some((e) => !fits(e)),
+    hud: document.querySelector(".grail-l")?.textContent || "", on: T(".tl-st.here em").map((e) => e.textContent), spill: T(".tl-tile .label, .say:not(.final) .tl-big").some((e) => !fits(e)),
     under: box && !final && !document.querySelector(".tl-list") ? T(".tl-ride").filter((e) => { const r = e.querySelector(".tl-chip").getBoundingClientRect(); return r.width && r.left < box.right - 6 && r.right > box.left && r.top < box.bottom - 4 && getComputedStyle(e).opacity > 0 && !e.getAnimations().length; }).length : 0 }; });
 
 /** Solo. gots: how many to get right in each round (repeats the last one); null = let the time run out. want: the stop to finish on. */
@@ -38,7 +38,7 @@ async function solo(name, gots, want) {
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
     if (s.ask && s.items.length === 4 && s.items.join() !== last) {
-      last = s.items.join(); round++; seen = false; check(s.on.includes(STOPS[at]), `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 12`), `${name}: ${s.kick}`);
+      last = s.items.join(); round++; seen = false; check(s.on.includes(STOPS[at]), `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.hud.includes(`${round} of 12`), `${name}: round ${round} says ${s.hud}`);
       const got = gots[Math.min(round, gots.length) - 1]; at = move(at, got || 0);
       if (got !== null) { const o = orderFor(s.items, got); await p.waitForTimeout(200); if (round === 2) await p.locator(".tl-tile").nth(o[0]).click(), await p.keyboard.press("abcd"[o[1]]), await p.keyboard.press(String(o[2] + 1)); else { await p.locator(".tl-tile").nth(o[1]).click(); await p.locator(".tl-tile").nth(o[1]).click(); for (const i of o.slice(0, 3)) await p.locator(".tl-tile").nth(i).click(); }
         await shot(p, `${name}-question${round}`, 200); await p.locator(".tl-lever").click(); }
@@ -75,7 +75,7 @@ async function group() {
         if (i % 2) { let now = [0, 1, 2, 3]; for (let k = 0; k < 4; k++) if (now[k] !== want[k]) { const a = now[k], b = want[k]; await cards.nth(a).tap(); await cards.nth(b).tap(); const x = now.indexOf(b); now[k] = b; now[x] = a; } }
         else for (let k = 0; k < 4; k++) { await ph.waitForFunction(() => [...document.querySelectorAll(".tl-card")].every((e) => !e.getAnimations().length)); const from = await cards.nth(want[k]).boundingBox(), top = await ph.locator(".tl-cards").boundingBox(), y0 = from.y + 29, y1 = top.y + k * 67 + 29; if (Math.abs(y0 - y1) < 20) continue; await ph.mouse.move(195, y0); await ph.mouse.down(); await ph.mouse.move(195, (y0 + y1) / 2, { steps: 4 }); if (!i && round === 1 && k < 2) await shot(ph, "phone-drag"); await ph.mouse.move(195, y1, { steps: 4 }); await ph.mouse.up(); await ph.waitForTimeout(120); }
         const L = await ph.locator(".tl-pull").boundingBox(); if (!i && round === 1) await shot(ph, "phone-ordered", 200);
-        if (i % 3) await ph.locator(".tl-pull").tap(); else { await ph.mouse.move(195, L.y + 60); await ph.mouse.down(); await ph.mouse.move(195, L.y + 130, { steps: 4 }); if (!i) await shot(ph, "phone-lever"); await ph.mouse.move(195, L.y + 190, { steps: 4 }); await ph.mouse.up(); }
+        if (i % 3) await ph.locator(".tl-pull").tap(); else { const x = L.x + L.width / 2; await ph.mouse.move(x, L.y + L.height / 2); await ph.mouse.down(); if (!i) await shot(ph, "phone-button"); await ph.mouse.move(x + 12, L.y + L.height / 2 + 14, { steps: 2 }); await ph.mouse.up(); } // a press that slips a little still counts
       })).catch((e) => errors.push(`round ${round}: ${e.message.split("\n").slice(0, 2).join(" ")}`));
       got.forEach((g, i) => { at[i] = move(at[i], g || 0); });
     }
@@ -95,7 +95,7 @@ async function shapes() {
   await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390], [375, 760]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, ...(height < 500 ? { hasTouch: true, isMobile: true } : {}) }); await fast(ctx); const p = await ctx.newPage(); watch(p, `${width}x${height}`);
     await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await begin(p); await p.locator("button.tl-tile").first().waitFor({ timeout: 20_000 }); await p.waitForTimeout(300);
-    const out = await p.evaluate(() => { const bot = document.querySelector(".nr-bot")?.getBoundingClientRect(), floor = bot && bot.height && bot.top > innerHeight / 2 ? bot.top : innerHeight; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-st u, .tl-st em")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > (e.closest(".tl-st") ? innerHeight : e.closest(".tl-ride.line") ? innerHeight : floor)); }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
+    const out = await p.evaluate(() => { const floor = document.querySelector(".tl-world").getBoundingClientRect().top + parseFloat(document.querySelector(".tl-world").style.getPropertyValue("--foot")) * new DOMMatrix(getComputedStyle(document.querySelector(".tl-stage")).transform).a; return [...document.querySelectorAll(".tl-box, .tl-chip, .tl-st u, .tl-st em")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < 4 || r.right > innerWidth - 4 || r.top < 4 || r.bottom > (e.closest(".tl-st") ? innerHeight : e.closest(".tl-ride.line") ? innerHeight : floor)); }).map((e) => e.className + e.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ["sideways scroll"] : []); });
     check(!out.length, `${width}x${height}: off the screen: ${out}`); await shot(p, `shape-${width}x${height}`);
     if (width < 400) { for (const i of [0, 1, 2]) await p.locator("button.tl-tile").nth(i).click(); await shot(p, "tall-picked", 200); await p.locator(".tl-lever").click(); await shot(p, "tall-order", 700); await p.locator(".tl-in.say").waitFor(); await shot(p, "tall-news", 900); }
     await ctx.close();
@@ -105,11 +105,11 @@ async function shapes() {
 async function crowd() {
   const p = await browser.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => { const { spots } = await import("/js/lib/tunnel.js"), out = []; let small = 9, line = 9; const seed = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647), r = seed(7);
-    const G = { L: 231, R: 1287, foot: 790, y: 832, w: 1600, tall: false };
+    const G = { L: 256, R: 1344, foot: 750, y: 828, w: 1600, tall: false };
     for (let t = 0; t < 4000; t++) { const n = 1 + Math.floor(r() * 8), lo = Math.floor(r() * 12), wide = 1 + Math.floor(r() * 12), at = Array.from({ length: n }, () => Math.min(11, lo + Math.floor(r() * wide))), scene = r() < .7 ? Math.max(...at) : at[0];
       const S = spots(at, scene, G); for (const s of S) if (s.line) line = Math.min(line, s.k); else small = Math.min(small, s.k);
       const R = S.map((s) => ({ line: !!s.line, l: s.x - 54 * s.k, r: s.x + 54 * s.k, t: s.y - 110 * s.k, b: s.y + 54 * s.k, y: s.y, h: 108 * s.k }));
-      R.forEach((a, i) => { if (a.l < 64 || a.r > 1536 || a.b > (a.line ? 800 : 770) || (!a.line && a.t < 425)) out.push(`${at} (${scene}) player ${i} out of bounds ${[a.l, a.t, a.r, a.b].map(Math.round)}`); R.slice(i + 1).forEach((b) => { if (a.line === b.line && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 4 && Math.abs(a.y - b.y) < a.h * .95) out.push(`${at} (${scene}): two players overlap`); }); }); }
+      R.forEach((a, i) => { if (a.l < 64 || a.r > 1536 || a.b > (a.line ? 780 : 715) || (!a.line && a.t < 330)) out.push(`${at} (${scene}) player ${i} out of bounds ${[a.l, a.t, a.r, a.b].map(Math.round)}`); R.slice(i + 1).forEach((b) => { if (a.line === b.line && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 4 && Math.abs(a.y - b.y) < a.h * .95) out.push(`${at} (${scene}): two players overlap`); }); }); }
     return { n: out.length, some: out.slice(0, 6), small, line }; });
   check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} in a scene, ${bad.line.toFixed(2)} on the line`); await p.close();
 }

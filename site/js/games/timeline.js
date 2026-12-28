@@ -1,4 +1,4 @@
-// Timeline: You Broke History (Kevin 2026-12-25). Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
+// Timeline (Kevin 2026-12-28): somebody was building a time travel remote control in their garage, and it went off. Everybody is in 2560 BC, twelve stops from home, and the light at the end of the
 // tunnel is today. The screen is in the era that whoever is in front has reached (or, with one person playing, that person's own). Each round: four moments from history, put them in order, oldest first. All four right takes you two stops, two right one stop, one right holds your place,
 // none and you slip back one (Kevin 2026-12-25: a stop for every right one was "too fast", four good rounds and it was over). The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after twelve rounds, whoever is
 // closest. One person on their own plays computer players (lib/rivals.js). The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
@@ -13,7 +13,7 @@ import { lookFelt, fit } from "../lib/looks.js";
 import { playFilm, warm } from "../lib/film.js";
 import { PAST_FILM, HOME_FILM } from "../lib/tlfilm.js";
 import { EVENTS, fmtYear } from "../data/timeline.js";
-import { tunnel, tunnelReady, tunnelSfx as sfx, lettering, STOPS, HOME } from "../lib/tunnel.js";
+import { tunnel, tunnelReady, tunnelSfx as sfx, lettering, STOPS, HOME, ZAP } from "../lib/tunnel.js";
 import { brief } from "../lib/brief.js";
 import { withRivals, think } from "../lib/rivals.js";
 
@@ -46,7 +46,7 @@ export default async function play(root, game) {
   // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
   themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
-    rules: ["You broke history, and now you’re stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then pull the lever.",
+    rules: ["Somebody’s homemade time travel remote went off in the garage. Now you’re all stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then press the button.",
       "All four in the right place takes you two stops closer to today, and two takes you one. One right holds your place, and none slips you back.", "The last jump, out of 1989, takes a perfect round.",
       "First one home wins. If nobody’s home after twelve rounds, the closest wins.",],
   });
@@ -55,7 +55,7 @@ export default async function play(root, game) {
   lookFelt("past");
   if (film) {
     filmShown = true;
-    if (party.room) phoneWait("Eyes on the TV, and don’t touch anything.");
+    if (party.room) phoneWait("Eyes on the TV, and don’t press anything.");
     await playFilm(PAST_FILM, gamePlayers());
     if (!life.alive) return;
   }
@@ -79,11 +79,12 @@ export default async function play(root, game) {
     const tall = !lp && w < innerHeight * .8, H = innerHeight; stage.classList.toggle("tall", tall); // a phone held upright: everything bigger, and closer together
     const k = tall ? w / 620 : lp ? Math.min(w / 1540, H / 720) : Math.min(w / 1600, H / 900), ox = x0 + w / 2 - 800 * k, oy = tall ? 100 - 118 * k : H / 2 - (lp ? 446 : 450) * k;
     stage.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
-    // the band along the bottom: as high as the one it stands in for, and the line between the round and the clock
+    // the river along the bottom, and the stops in it between the round and the clock
     const px = (s) => document.querySelector(s)?.getBoundingClientRect(), left = px(".grail-l .hud") || px(".grail-l"), right = px(".grail-r"), nav = tall ? px(".nbar") : null, bot = nav?.height ? nav.top : H;
-    const high = tall || lp ? (lp ? 92 : 78) * k : parseFloat(getComputedStyle(document.querySelector(".nr-bot") || stage).height) || 110 * k, u = (v) => (v - ox) / k;
-    let L = tall ? 548 : left?.width ? u(left.right) + 62 : 236, R = tall ? 1064 : right?.width ? u(right.left) - 62 : 1364; if (!tall) { const half = Math.min(620, 800 - L, R - 800); L = 800 - half; R = 800 + half; }
-    const foot = (bot - high - oy) / k; world.shape({ l: (0 - ox) / k, t: -oy / k, w: innerWidth / k, h: bot / k, L, R, foot, y: foot + (high / k) * (tall ? .44 : .38), tall });
+    const high = (tall ? 96 : lp ? 118 : 150) * k, u = (v) => (v - ox) / k;
+    document.documentElement.style.setProperty("--tl-band", `${high}px`);
+    let L = tall ? 548 : left?.width ? u(left.right) + 58 : 236, R = tall ? 1064 : right?.width ? u(right.left) - 58 : 1364; if (!tall) { const half = Math.min(590, 800 - L, R - 800); L = 800 - half; R = 800 + half; }
+    const foot = (bot - high - oy) / k; world.shape({ l: (0 - ox) / k, t: -oy / k, w: innerWidth / k, h: bot / k, L, R, foot, y: foot + (tall ? 42 : lp ? 51 : 78), tall, k });
   };
   ui.body.replaceChildren(bar.el, stage); place(); placed = true;
   window.addEventListener("resize", place);
@@ -111,9 +112,9 @@ export default async function play(root, game) {
     const sent = (pid) => { ready.add(pid); world.tag(players.find((x) => x.id === pid), "Ready", "ready", "✓"); sfx("lever"); };
     const picked = [], ready = new Set();
     const tiles = four.map((ev, n) => h(remote ? "div" : "button", { class: "tl-tile", type: remote ? null : "button" }, answerChip(n, "key"), h("span", { class: "label" }, ev.e), h("b", { class: "tl-n" })));
-    const lock = remote ? null : h("button", { class: "tl-lever", type: "button", disabled: true }, "Pull the lever");
-    show("ask", kick(`Round ${r + 1} of ${ROUNDS} · ${remote ? "Oldest first, on your phone" : "Pick them oldest first"}`), h("p", { class: "tl-big question" }, "Which came first?"), h("div", { class: "tl-tiles" }, tiles), lock);
-    tiles.forEach((t) => fit(t.querySelector(".label"), 18, 13)); sfx("ask");
+    const lock = remote ? null : h("button", { class: "tl-lever", type: "button", disabled: true }, "Press the button");
+    show("ask", h("p", { class: "tl-big question" }, "Which came first?"), kick(remote ? "Put them oldest first on your phone" : "Pick them oldest first"), h("div", { class: "tl-tiles" }, tiles), lock);
+    tiles.forEach((t) => fit(t.querySelector(".label"), 20, 14)); sfx("ask");
     const orders = new Map();
     if (remote) {
       const ans = await collect(players, (p) => ({ kind: "order", look: "past", skin: "lk-past", q: "Oldest first", stop: p.stop, meta: `You’re stuck in ${STOPS[p.stop]} · ${togo(HOME - p.stop)}`, items: four.map((e) => e.e) }),
@@ -140,7 +141,7 @@ export default async function play(root, game) {
   world.seat(); ui.hud("Round", `1 of ${ROUNDS}`); sfx("start"); arrive(0);
   await hold(4400, true); // the curtain is still opening for the first second or so
   if (!life.alive) return;
-  say("You broke history", "It’s 2560 BC, and everything’s out of order. Put it back, and the first one home to today wins.");
+  say("The remote works", "It’s also why you’re all in 2560 BC. It runs on history, so put it in order to charge it up. The first one home to today wins.");
   players.forEach((p) => tell(p, { step: "wait", stop: 0, big: "Hold on tight", text: "You’re stuck in 2560 BC, twelve stops from home." }));
   await hold(4200, true);
 
@@ -156,8 +157,8 @@ export default async function play(root, game) {
     // the right order
     const got = new Map(players.map((p) => [p.id, orders.get(p.id).filter((e, k) => truth[k] === e).length])), mine = remote ? [] : orders.get(me.id);
     const from = new Map(players.map((p) => [p.id, p.stop])), full = players.filter((p) => got.get(p.id) === 4), none = players.filter((p) => !got.get(p.id));
-    const list = show("sorted", kick("Oldest to newest"), h("div", { class: "tl-list" }, truth.map((ev, k) => h("div", { class: `tl-tile ${mine.length ? (mine[k] === ev ? "good" : "bad") : ""}`, style: { "--i": k } }, h("b", { class: "tl-y" }, year(ev.y)), h("span", { class: "label" }, ev.e), mine.length ? h("i", { "aria-label": mine[k] === ev ? "Right" : "Wrong" }, mine[k] === ev ? "✓" : "✗") : null))));
-    list.querySelectorAll(".label").forEach((l) => fit(l, 19, 13)); sfx("sort");
+    const list = show("sorted", kick("Oldest to newest"), h("div", { class: "tl-list" }, truth.map((ev, k) => h("div", { class: `tl-tile ${mine.length ? (mine[k] === ev ? "good" : "bad") : ""}`, style: { "--i": k } }, h("div", {}, h("b", { class: "tl-y" }, year(ev.y)), h("span", { class: "label" }, ev.e)), mine.length ? h("i", { "aria-label": mine[k] === ev ? "Right" : "Wrong" }, mine[k] === ev ? "✓" : "✗") : null))));
+    list.querySelectorAll(".label").forEach((l) => fit(l, 20, 14)); sfx("sort");
     players.forEach((p) => { const n = got.get(p.id); world.tag(p, n === 4 ? "Perfect" : n ? `${n} right` : "None right", n === 4 ? "good" : n ? "" : "bad", String(n)); });
     setTimeout(() => life.alive && sfx(full.length ? "perfect" : none.length === players.length ? "wrong" : "right"), 500);
     await hold(5000, true); if (!life.alive) return;
@@ -172,7 +173,7 @@ export default async function play(root, game) {
       : !lead ? "Nobody’s going anywhere" : full.length && full.length < 3 ? `A perfect round for ${names(full.map((p) => p.name))}` : first.length === 1 ? `${first[0].name}’s out in front` : first.length < 3 ? `${names(first.map((p) => p.name))} lead the way` : `It’s close in ${STOPS[lead]}`;
     const text = [home.length ? "" : brink.length || stay.length ? "The last jump takes a perfect round." : full.length ? "A perfect round is worth two stops." : lead ? `The front is in ${STOPS[lead]}, ${COUNT[HOME - lead]} stops from home.` : "", slid.length ? `${list3(slid)} got nothing right and slipped back one.` : none.length && !lead ? "Not one in the right place." : ""].filter(Boolean).join(" ");
     // somewhere new: its name first, then the news
-    if (there !== was && there < HOME) { box.replaceChildren(); setTimeout(() => life.alive && !box.firstChild && arrive(there), 2000); } else say(title, text);
+    if (there !== was && there < HOME) { box.replaceChildren(); setTimeout(() => life.alive && !box.firstChild && arrive(there), 2000 + ZAP); } else say(title, text);
     players.forEach((p) => tell(p, { step: "res", got: got.get(p.id), late: !orders.get(p.id).length, from: STOPS[from.get(p.id)], stop: p.stop, now: STOPS[p.stop] || "today", back: p.stop < from.get(p.id), same: p.stop === from.get(p.id), left: HOME - p.stop, truth: truth.map((e) => [year(e.y), e.e]) }));
     await hold(ms + 250); if (!life.alive) return;
     if (home.length) break;

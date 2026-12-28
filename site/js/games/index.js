@@ -16,7 +16,7 @@ export const GAMES = [
     blurb: "A music quiz at the opera. Keep your candles lit, because the Phantom is blowing them out.",
     load: () => import("./sound-check.js") },
   { id: "timeline", kind: "History · 1 to 8 players", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
-    blurb: "You broke history. Put it back in order to get home to today.",
+    blurb: "The time travel remote went off in the garage. Put history in order to get home.",
     load: () => import("./timeline.js") },
   { id: "odd-one-out", kind: "Brain teaser · 1 to 8 players", logo: "/brand/games/odd-one-out.webp", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
     blurb: "Your balloon is sinking over a sea of sharks. Throw the odd one overboard to climb.",
