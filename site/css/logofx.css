@@ -203,7 +203,7 @@ html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 @keyframes gz-eyes { 0%, 50%, 82%, 100% { opacity: 0; } 58%, 72% { opacity: 1; } }
 
 /* Take Me to Your Letter (saucerLogo in js/lib/logofx.js): light rides up the beam every few seconds, and the saucer's lamps take turns */
-.pcard .lgx[data-logo="take-me-to-your-letter"] { scale: 1.02; } /* a wide logo: at the usual .7 Kevin found it "bit small in this space" (2026-12-28) */
+.pcard .lgx[data-logo="take-me-to-your-letter"] { scale: .92; } /* Kevin 2026-12-28: .72 "bit small in this space", 1.02 "a tiny bit too big" */
 .ufo-beam { position: absolute; left: 46%; top: 29%; width: 26%; height: 55%; overflow: hidden; clip-path: polygon(36% 0, 66% 0, 100% 100%, 2% 100%); mix-blend-mode: screen; pointer-events: none; }
 .ufo-beam b { position: absolute; left: 0; width: 100%; height: 45%; top: 0; background: radial-gradient(closest-side, rgba(170,255,150,.7), transparent); animation: ufo-ride 5s ease-in infinite; } @keyframes ufo-ride { 0%, 25% { transform: translateY(230%); opacity: 0; } 40% { opacity: 1; } 75%, 100% { transform: translateY(-90%); opacity: 0; } }
 .ufo-lamp { position: absolute; width: 2.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(150,255,120,.9) 40%, transparent); opacity: 0; animation: ufo-lamp 1.4s calc(var(--n) * .2s) linear infinite; pointer-events: none; } @keyframes ufo-lamp { 0%, 36%, 100% { opacity: 0; } 12% { opacity: 1; } }
