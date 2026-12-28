@@ -1,5 +1,5 @@
 // Uphill Battle: plays solo runs, a TV with phones and every skill test through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/slope.mjs http://127.0.0.1:8787 [shots-dir] [solo|stuck|party|slide|hikes|shapes] [phones, 2 to 8]
+// Usage: node tests/slope.mjs http://127.0.0.1:8787 [shots-dir] [solo|stuck|party|slide|hikes|shapes|chat] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
@@ -28,6 +28,8 @@ const bot = (ctx) => ctx.addInitScript(() => {
     if (kind === "compass" && n % 25 === 0) tap(mid, 400);
   }, 50);
 });
+/** Counts the talking scenes, and notes any that hang off the screen. */
+const count = (ctx) => ctx.addInitScript(() => { window.chats = []; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((e) => { if (e.classList?.contains("uc")) window.chats.push(e.dataset.scene); }))).observe(document, { childList: true, subtree: true }); });
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
@@ -57,7 +59,7 @@ async function begin(p, name, ph) {
 
 /** Solo. good(n) = is the nth question answered right? flag: does that reach the top? */
 async function solo(name, good, want, flag) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); await bot(ctx); const p = await ctx.newPage(); watch(p, name);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); await bot(ctx); await count(ctx); const p = await ctx.newPage(); watch(p, name);
   await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await begin(p, name);
   let last = "", asked = 0, hikes = 0, was = ""; const end = Date.now() + 240_000;
   while (Date.now() < end) {
@@ -72,7 +74,8 @@ async function solo(name, good, want, flag) {
   check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
   console.log(`${name}: ${asked} questions, ${hikes} skill tests`);
   check(asked >= want, `${name} took ${asked} questions, fewer than ${want}`); check(Math.abs(hikes - Math.floor((asked - 1) / 3)) < 2, `${name}: ${hikes} skill tests`); const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
-  const text = await p.locator("main").textContent(); check(/reached the flag/.test(text) === flag, `${name}: wrong ending`);
+  const chats = await p.evaluate(() => window.chats); check(Math.abs(chats.length - Math.floor((asked - 1) / 3) - 1) < 2, `${name}: ${chats.length} talking scenes`); check(new Set(chats.slice(0, 10)).size === Math.min(10, chats.length), `${name}: the same scene twice: ${chats}`); console.log(`${name}: scenes ${chats.join(", ")}`);
+  const text = await p.locator("main").textContent(); check(flag === null || /reached the flag/.test(text) === flag, /* null: somebody may or may not get there */ `${name}: wrong ending`);
   const sent = await p.evaluate(async (id) => (await fetch(`/api/scores/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000 }) })).status, ID); check(sent === 200, `the board refused a score (${sent})`);
   await ctx.close();
 }
@@ -147,7 +150,32 @@ async function shapes() {
   }
   console.log("shapes checked");
 }
-const run = { solo: () => solo("solo", (n) => n !== 2 && n !== 4, 20, true), stuck: () => solo("stuck", (n) => n % 2 === 1, 20, true), party: group, slide, hikes, shapes };
+/** The talking scenes: every picture is there, every line fits its board, and on every screen shape the board and the climbers stay on the screen. */
+async function chat() {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); watch(p, "chat"); await p.goto(`${base}/?nobrief&nowelcome`); await p.waitForTimeout(800);
+  const out = await p.evaluate(async () => {
+    const { CHAT } = await import("/js/data/slopechat.js"), { TALK, OWN } = await import("/js/data/slopelines.js"), { AVATARS } = await import("/js/data/avatars.js"), out = [], names = Object.keys(CHAT); document.body.dataset.felt = "lk-slope"; await document.fonts.load('400 50px "Alfa Slab One"');
+    if (names.length < 10) out.push(`only ${names.length} scenes`);
+    for (const n of names) { if (!(TALK[n]?.length >= 10)) out.push(`too few lines for ${n}`); if (CHAT[n].at.length < 5) out.push(`too few places to stand in ${n}`); for (const k of ["", ...Object.keys(CHAT[n].parts).map((x) => "-" + x)]) if (!/image/.test((await fetch(`/brand/slope/chat/${n}${k}.webp`)).headers.get("content-type"))) out.push(`no picture for ${n}${k}`); }
+    for (const a of AVATARS) if (!OWN[a.id]) out.push(`${a.n} has nothing to say`);
+    const w = document.createElement("div"), l = document.createElement("span"); w.className = "uc-words"; w.style.position = "fixed"; w.append(l); document.body.append(w);
+    for (const t of [...Object.values(TALK).flat(), ...Object.values(OWN).map((x) => x.slice(0, 2))].flat()) { l.textContent = t.replace(/^(shock|flat|sly):/, ""); w.style.fontSize = "38px"; if (l.offsetHeight > 142 || l.offsetWidth > 468) out.push(`too long for the board: ${t}`); }
+    w.remove(); return out;
+  }); errors.push(...out); await ctx.close();
+  await Promise.all([[1600, 900, 8], [1366, 1024, 1], [2560, 1080, 3], [844, 390, 8]].map(async ([w, hh, n]) => {
+    const c = await browser.newContext({ viewport: { width: w, height: hh } }), q = await c.newPage(); watch(q, `chat ${w}x${hh}`); await q.goto(`${base}/?nobrief&nowelcome`); await q.waitForTimeout(800);
+    const bad = await q.evaluate(async (n) => {
+      const { chatScene, SCENES } = await import("/js/lib/slopechat.js"), m = document.createElement("div"), bad = []; m.className = "ss"; document.body.dataset.felt = "lk-slope"; document.querySelector("main").replaceChildren(m); const all = Array.from({ length: n }, (_, i) => ({ name: "P" + i, slot: i * 2, color: `--p${i + 1}` }));
+      for (const s of SCENES) {
+        const look = setInterval(() => document.querySelectorAll(".uc-board, .uc-body").forEach((e) => { const r = e.getBoundingClientRect(), g = e.className === "uc-board" ? 2 : r.width * .3; if (r.left < -g || r.top < -g || r.right > innerWidth + g || r.bottom > innerHeight + g) bad.push(`${s}: ${e.className} off the screen`); }), 400), ok = await chatScene(m, s, all, () => {});
+        clearInterval(look); if (!ok) bad.push(`${s} did not play`); if (document.querySelector(".uc-host")) bad.push(`${s} left something behind`);
+      }
+      return [...new Set(bad)];
+    }, n); bad.forEach((b) => errors.push(`${w}x${hh} ${b}`)); await c.close();
+  }));
+  console.log("talking scenes checked");
+}
+const run = { chat, solo: () => solo("solo", (n) => n !== 2 && n !== 4, 20, true), stuck: () => solo("stuck", (n) => n % 2 === 1, 20, null), party: group, slide, hikes, shapes };
 for (const [k, f] of Object.entries(run)) if (!only || only.split(",").includes(k)) await f();
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
