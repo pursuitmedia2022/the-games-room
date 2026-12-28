@@ -10,17 +10,15 @@ import { money } from "./bumsrules.js";
 
 const W = 1600, H = 900, { min, max, round } = Math, DIR = "/brand/bums/";
 export const bumsSfx = soundSet({ lit: [["dealt", 0, 1]], some: [["right", 0, .9]], big: [["jackpot", 0, .9]], none: [["wrong", 0, .8]], drum: [["drum", 0, .7]], start: "bell", score: [["coins", 0, .7]], double: [["register", 0, .8]], push: [["swipe", 0, 1.6]], daft: [["boing", 0, .5]], gold: [["bulbs", 0, 1], ["register", .3, .8]], buzz: [["bell", 0, .8]], win: [["jackpot", 0, .9], ["coins", .5, 1]], time: "timeup", tick: "tick" });
-/** The logo's squares, in % of the logo (tools/bums/logo.py). */
-const TILES = [...[0, 1, 2, 3].map((k) => [14.01 + 18.16 * k, 0, 17.51, 54.99]), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [12.561 * k, 57.18, 12.07, 42.82])];
 const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(i); i.src = src; });
 let art = null;
 /** The pictures, so the studio is there when the lobby closes. */
-export const studioReady = () => (art ||= Promise.all([load(DIR + "set.webp"), load(DIR + "dickie.webp"), load(DIR + "logo/back.webp"), ...Array.from({ length: 12 }, (_, i) => load(`${DIR}logo/t${i}.webp`)), document.fonts?.load('30px "Bowlby One"')]));
+export const studioReady = () => (art ||= Promise.all([load(DIR + "set.webp"), load(DIR + "dickie.webp"), load(DIR + "logo/words.webp"), load(DIR + "logo/coin.webp"), document.fonts?.load('30px "Bowlby One"')]));
 
 export function bumsStage(ui, seats, { solo = false } = {}) {
   const q = h("h2", { class: "bm-q" }), row = h("div", { class: "bm-row" }), wall = h("div", { class: "bm-wall" }), clk = h("div", { class: "bm-clk", role: "timer" }), sr = h("p", { class: "bm-sr", "aria-live": "polite" });
   const line = h("p", { class: "bm-line" }), box = h("div", { class: "bm-box" }), host = h("img", { class: "bm-host", src: DIR + "dickie.webp", alt: "Dickie Velour", draggable: "false" }), big = h("div", { class: "bm-big" }), skip = h("div", { class: "bm-skip" }), light = h("div", { class: "bm-spot" });
-  const logo = h("div", { class: "bm-logo", role: "img", "aria-label": "Rich Pickings" }, TILES.map(([x, y, w, hh], i) => h("span", { style: { left: x + "%", top: y + "%", width: w + "%", height: hh + "%", "--n": i } }, h("img", { src: DIR + "logo/back.webp", alt: "" }), h("img", { src: `${DIR}logo/t${i}.webp`, alt: "" }))));
+  const logo = h("div", { class: "bm-logo", role: "img", "aria-label": "Rich Pickings" }, [[-30, 38, -14], [112, 14, 20], [106, 78, 4]].map(([x, y, r], i) => h("span", { style: { left: x + "%", top: y + "%", rotate: r + "deg", "--n": i } }, h("img", { src: DIR + "logo/coin.webp", alt: "" }))), h("img", { src: DIR + "logo/words.webp", alt: "" })); // the letters of the logo with three loose coins (tools/bums/logo.py); the board is their sign
   const card = h("div", { class: "bm-card" }), screen = h("div", { class: "bm-screen", "data-view": "logo" }, logo, wall, h("div", { class: "bm-ask1" }, q, row, box), card, big, clk), mid = h("div", { class: "bm-mid" }, line, host, skip), foot = h("div", { class: "bm-foot" });
   const set = () => h("img", { src: DIR + "set.webp", alt: "", draggable: "false" }), page = h("div", { class: "bm-page" }, h("div", { class: "bm-set" }, set(), h("div", { class: "bm-floor" }, set())), screen, foot, light, mid), stage = h("div", { class: "bm" + (solo ? " solo" : ""), id: "bm" }, h("i", { class: "bm-fill" }), page, sr);
   const view = (v) => { screen.dataset.view = v; wall.classList.toggle("on", v === "wall"); row.classList.toggle("on", v === "ask"); }; // what the big board is showing: logo, wall (the squares), ask (a question) or card (somebody's introduction)
@@ -106,7 +104,7 @@ export function bumsStage(ui, seats, { solo = false } = {}) {
   return {
     /** Big letters on the board until the next ones; "" takes them away. */
     title(a, b = "") { shout.k = {}; if (!a) { big.classList.remove("on"); return; } shout(a, b, 1e8); },
-    meet, turnLogo() { view("logo"); logo.classList.add("turn"); },
+    meet, bangLogo() { view("logo"); logo.classList.add("bang"); },
     /** The opening's lights and who has come in: "dark" the lights are down, "off" no podiums and no host yet. */
     mode(name, on) { stage.classList.toggle(name, on); }, enter(i) { (i < 0 ? host : tags[i].el).classList.add("here"); },
     get alive() { return alive && stage.isConnected; }, hear: bumsSfx, sparkle, show, board, wallUp, flash, pickTile, clear, say, clock, shout, buzzer, choose, take, skipper,
