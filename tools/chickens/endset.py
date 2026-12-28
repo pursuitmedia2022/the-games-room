@@ -17,6 +17,11 @@ def plain(im):  # the golden shell, painted as an ordinary speckled one
     q = np.array(dots.filter(ImageFilter.GaussianBlur(.8)))[..., None] / 255; a[..., :3] = a[..., :3] * (1 - q) + np.array((150, 98, 60)) * q
     return Image.fromarray(a.astype("uint8"))
 SHELL = plain(GOLD)
+def inside(im):  # the far wall of the shell, seen over the front edge: the players sit between the two (Kevin 2026-12-28: "the player should be IN the egg")
+    a = np.array(im.transpose(Image.FLIP_LEFT_RIGHT)).astype(float); hh, w = a.shape[:2]; x = abs(np.arange(w) / w * 2 - 1); y = np.arange(hh)[:, None] / hh
+    a[..., :3] *= (np.clip(.74 - .5 * y, .3, 1) * (.72 + .28 * x))[..., None]; return Image.fromarray(a.astype("uint8"))
+GOLD_IN, SHELL_IN = inside(GOLD), inside(SHELL)
+def egg(back, front, pic, wall, w, x, bottom): put(back, wall, w * .97, x, bottom - w * .2); put(front, pic, w, x, bottom)
 
 def page(): return Image.new("RGBA", (1600 * S, 900 * S))
 def put(im, pic, w, x, bottom):  # w wide, its middle at x, standing on bottom
@@ -30,9 +35,9 @@ def save(im, name):
     b = im.getbbox(); im.crop(b).save(f"{OUT}{name}.webp", quality=86, method=6); return [round(v / S, 1) for v in (b[0], b[1], b[2] - b[0], b[3] - b[1])]
 for n in [*range(9), "l"]:
     k = 1 if n == "l" else n; gap = 104 if k == 8 else 114; X = [640 + (i - (k - 1) / 2) * gap for i in range(k)]; back, front = page(), page(); d = mine[str(n)] = {}
-    if n != "l": shade(back, 640, 543, 400); shade(back, 948, 543, 120); put(back, FOX, 112, 948, 548); put(back, CART, 440, 693, 545); put(front, GOLD, 134, 640, 424); d |= {"w": [640, 314], "cw": [640, 462]}
-    for x in X: shade(back, x, 664, 86); put(front, SHELL, 84, x, 668)
+    if n != "l": shade(back, 640, 543, 400); shade(back, 948, 543, 120); put(back, FOX, 112, 948, 548); put(back, CART, 440, 693, 545); egg(back, front, GOLD, GOLD_IN, 170, 640, 439); d |= {"w": [640, 306], "cw": [640, 462]}
+    for x in X: shade(back, x, 664, 86); egg(back, front, SHELL, SHELL_IN, 98, x, 672)
     d["b"] = save(back, f"chickens-{n}"); d["f"] = save(front, f"chickens-{n}-front")
-    if k: d |= {"s": [[x, 590] for x in X], "c": [[x, 692] for x in X]}
+    if k: d |= {"s": [[x, 597] for x in X], "c": [[x, 692] for x in X]}
 head = open(JS).read().split("export default")[0]
 open(JS, "w").write(head + "export default " + json.dumps(sets, separators=(",", ":")).replace('},"', '},\n"') + ";\n")  # laid out as tools/cashier/pack.py does
