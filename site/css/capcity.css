@@ -269,6 +269,16 @@
 .cc-tall .cp-desk .cp-obj { transform: translate(107px, calc(292px - var(--ob) * .4)) scale(.444); }
 .cc-tall .cc-veil { height: calc(var(--sb) + 400 * var(--us)); }
 .cc-small .cc-card.top .cc-n { right: calc(92 * var(--us)); bottom: calc(27 * var(--us)); font-size: calc(17 * var(--us) * var(--nk, 1)); letter-spacing: .03em; } .cc-small .cc-card.top .cc-dots { left: calc(18 * var(--us)); right: calc(92 * var(--us)); bottom: calc(12 * var(--us)); justify-content: flex-start; } .cc-small .cc-card.top .cc-m { bottom: calc(56 * var(--us)); font-size: calc(44 * var(--us)); } .cc-small .cc-card.top .cc-t { display: none; }
+/* your streets under it: a slim cut jewel each, with the rent (Kevin 2026-12-28: no building pictures, narrow, jewels) */
+.cap-pemp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; width: 100%; max-width: 330px; margin: 6px auto 0; }
+.cap-pst { position: relative; height: 42px; box-sizing: border-box; border: 11px solid transparent; border-image-slice: 38 fill; border-image-width: 11px; border-image-repeat: stretch; border-radius: 9px; color: #fff; background: linear-gradient(var(--c), var(--lo)) border-box; box-shadow: 0 0 0 1.3px #e2b85c, 0 5px 12px rgba(0,0,0,.5); display: flex; align-items: center; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+.cap-psw { flex: none; width: 24px; height: 22px; margin-left: 1px; } .cap-psw svg { display: block; }
+.cap-pst span { flex: 1; min-width: 0; padding: 0 4px 0 7px; text-align: left; }
+.cap-pst b { display: block; font: 400 clamp(10.5px, 3.3vw, 13px)/1.15 "Marcellus", serif; -webkit-text-stroke: .035em currentColor; letter-spacing: .01em; text-transform: uppercase; white-space: nowrap; }
+.cap-pst.long b { font-size: clamp(9.3px, 2.9vw, 13px); }
+.cap-pst small { display: block; font: 700 9.5px/1.2 "Open Sans", sans-serif; color: #fff1c4; }
+.cap-pst em { flex: none; margin-right: 1px; font: 400 18px/1 "Oranienbaum", serif; color: #fff4d2; }
+.cap-pst.pl { opacity: .55; } .cap-pst.pl em { font-size: 14px; }
 /* phone: buttons and headings in the board's own lettering */
 .cap-pbtns .c3p-btn.c3p-btn { font-family: "Marcellus", serif; font-weight: 400; -webkit-text-stroke: .045em currentColor; letter-spacing: .1em; text-transform: uppercase; }
 

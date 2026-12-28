@@ -318,7 +318,7 @@ export default async function play(root, game) {
   const redraw = (cur) => { drawBoard(); drawPieces(cur); drawWorth(cur); };
 
   /* ---------- phones ---------- */
-  const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged }));
+  const empire = (p) => owned(p).sort((a, b) => a - b).map((i) => ({ i, f: S.own[i].floors, pl: !!S.own[i].pledged, r: S.own[i].pledged ? 0 : rentDue(i) })); // r: what landing there costs right now
   const phoneState = (p) => ({ look: "cap", ty: p.ty, cash: P(p).cash, empire: empire(p), tips: P(p).tips.slice(), pos: P(p).pos });
   const idle = (p, text) => { if (p.remote) phoneTell(p.id, { t: "cap", text, ...phoneState(p) }); };
   const idleAll = (text) => { if (party) players.forEach((p) => idle(p, text)); };

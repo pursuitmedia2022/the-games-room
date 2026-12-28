@@ -29,10 +29,6 @@ body.has-ladder:is([data-felt="money"], [data-felt="capglass"]) main, html.tv bo
 .cap-pwallet { display: grid; gap: 10px; border-top: 1px solid rgba(226,192,127,.3); padding-top: 12px; margin-top: 6px; }
 .cap-pcash { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
 .cap-pcash b { font: 700 26px "Open Sans", sans-serif; color: #f6dc9c; }
-.cap-pemp { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.cap-pst { font: 600 12px "Open Sans", sans-serif; color: #f2ead8; padding: 4px 8px 4px 10px; border-radius: 6px; background: rgba(0,0,0,.25); border-left: 4px solid var(--c); }
-.cap-pst.pl { opacity: .55; }
-.cap-pst i { font-style: normal; color: #e2c07f; }
 .cap-ptiprow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .cap-ptipcard svg { width: 96px; height: auto; display: block; }
 .cap-acts .cap-hidden { display: none !important; }
