@@ -24,7 +24,12 @@ export function trophyWall({ won, games }, me = "") {
     b.style.transform = `translateX(${u(Math.sign(d) * SPOTS[a])}) scale(${d ? .66 : 1})`; b.style.opacity = d ? (a < 3 ? .5 : 0) : 1; b.style.visibility = a < 3 ? "" : "hidden"; b.classList.toggle("on", !d);
   });
 
-  const record = (id, mine) => { const { p = 0, w = 0, l = 0, s = 0, b = 0 } = games[id] || {}; return h("section", { class: "tv-panel l" }, h("h2", {}, "Your record"), h("table", {}, [["Played", p], ["Won", w], ["Lost", l], ["Win rate", pct(w, w + l)], ["Streak", s], ["Best streak", b]].map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, v)))), h("div", { class: "tv-total" }, h("span", {}, "Trophies collected"), h("b", {}, mine.filter((t) => won.has(t.id)).length, h("i", {}, ` of ${mine.length}`)))); };
+  const gem = (cls, label, n, of) => h("div", { class: "tv-gem " + cls }, h("b", {}, n, of ? h("i", {}, of) : null), h("span", {}, label));
+  const record = (id, mine) => { // the record, each number in a jewel of its own on glass shelves, and this game's trophies in the big one (Kevin: "jewels on glass shelves for the 6 points with the writing in them")
+    const { p = 0, w = 0, l = 0, s = 0, b = 0 } = games[id] || {}, shelf = (...x) => h("div", { class: "tv-shelf" }, x);
+    return h("section", { class: "tv-panel l" }, h("h2", {}, "Your record"), shelf(gem("g1", "Played", p), gem("g2", "Won", w)), shelf(gem("g3", "Lost", l), gem("g4", "Win rate", pct(w, w + l))), shelf(gem("g5", "Streak", s), gem("g6", "Best streak", b)),
+      shelf(gem("total", "Trophies collected", mine.filter((t) => won.has(t.id)).length, ` of ${mine.length}`)));
+  };
   const boards = new Map();
   const scores = (id) => {
     const box = h("div", { class: "tv-scores" }); let mine = false;
