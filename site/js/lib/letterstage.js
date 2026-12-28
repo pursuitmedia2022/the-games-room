@@ -205,7 +205,7 @@ export function letterStage(ui, seats, { party = false } = {}) {
 
   const stop = () => { alive = false; asking?.(null); for (const f of flights) f.done(); flights.clear(); window.removeEventListener("resize", size); };
   return {
-    ready: document.fonts?.ready || Promise.resolve(), stop, ask, take: () => asking?.(null), say, quip, shout, setMoney, at, cashFly, ray, zap, abduct, scene: play1, dropIn, fly, get alive() { return alive; }, get angle() { return ang; }, get text() { return text; },
+    ready: Promise.race([document.fonts?.ready, sleep(3000)]), stop, ask, take: () => asking?.(null), say, quip, shout, setMoney, at, cashFly, ray, zap, abduct, scene: play1, dropIn, fly, get alive() { return alive; }, get angle() { return ang; }, get text() { return text; },
     hear: letterSfx, lights: (m) => { mode = m; },
     /** A new round: the old saucer leaves, a new one arrives with other wedges, and a message comes up. */
     async round(w, t, hd, r, rounds) {
