@@ -203,7 +203,7 @@ html .fr .fr-lobby .fr-prow { margin: 0; min-height: 64px; padding: 8px 14px; ba
 .lobby-start.ghost { border-color: rgba(226,192,127,.5); color: rgba(242,213,142,.8); box-shadow: none; }
 @media (max-width: 1300px) { .fr-lobby .fr-opts { grid-template-columns: repeat(2, auto); } }
 
-/* ---------- the main logo (lib/welcome.js, css/strip.css) on the closed curtains ---------- */
+/* ---------- the main logo (lib/welcome.js, css/vegas.css) on the closed curtains ---------- */
 .curtain .show .wsign { width: max(min(300px, 76vw), min(44vw, 72vh)); transform: translateY(110vh); will-change: transform; }
 .curtain.showing .wsign { animation: ws-rise 1.3s cubic-bezier(.2,1.15,.35,1) forwards; }
 @keyframes ws-rise { to { transform: none; } }
@@ -250,7 +250,7 @@ body.globby .felt-deco .pc-row { display: none; }
 
 /* ---------- Home: welcome sign on top, smaller hub cards (Kevin 2026-12-05) ---------- */
 .table-home { --cw: min(13.3vw, 23.6vh); }
-.table-home .home-sign { width: min(22.6vw, 40vh); margin: -50px auto 0; }
+.table-home .home-sign { width: min(24.6vw, 43.5vh); margin: -60px auto 0; }
 .table-home .deal { margin-top: 0; padding-top: 34px; }
 @media (max-width: 760px) {
   .table-home { --cw: min(36vw, 26vh); }

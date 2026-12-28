@@ -76,7 +76,7 @@ html.lphone body.has-navrail .felt-deco { left: var(--side); }
 html.lphone body.has-navrail.nr-menu main { padding: 0 0 0; }
 html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { transform: none; min-height: 100vh; justify-content: center; }
 html.lphone .table-home { --cw: min(14.6vw, 31vh); }
-html.lphone .table-home .home-sign { width: min(29vw, 27vh * 1.7); margin: 6px auto 0; }
+html.lphone .table-home .home-sign { width: min(29vw, 28vh * 1.61); margin: 6px auto 0; }
 html.lphone .table-home .deal { flex-wrap: nowrap; gap: 3vw; margin: 0; padding: 14px 0 6px; max-width: none; overflow: visible; }
 html.lphone .table-hub { --cw: min(13.6vw, 29vh); }
 html.lphone .table-hub .hub-logo { width: min(24vw, 34vh); margin: 4px auto -10px; }
@@ -245,7 +245,7 @@ html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.n
 html.lphone body.has-navrail.nr-menu .table-home { padding-bottom: 9vh; }
 html.lphone body.has-navrail.nr-menu .table-hub { padding-bottom: 12vh; }
 html.lphone body.has-navrail.nr-menu .tcap { margin-top: auto; }
-html.lphone .table-home .home-sign { width: min(32vw, 29.7vh * 1.7); margin: 0 auto 0; }
+html.lphone .table-home .home-sign { width: min(32vw, 28.7vh * 1.61); margin: 5px auto 0; }
 html.lphone .table-home .deal { padding: calc(5vh - 2px) 0 6px; }
 html.lphone .table-hub .hub-logo { width: min(29vw, 41.1vh); margin: 1vh auto 0; }
 html.lphone .table-hub .deal { padding: calc(4vh + 16px) 3vw 52px; margin: 0 0 -40px; }

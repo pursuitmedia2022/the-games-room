@@ -5,8 +5,8 @@ const mk=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h
 let felt,A={};
 function blur(im,r,s=.25,filt=''){return mk(im.width*s+80|0,im.height*s+80|0,g=>{g.filter=`${filt} blur(${r*s}px)`;g.drawImage(im,40,40,im.width*s,im.height*s)})}
 const drawBlur=(g,b,im,s=.25)=>g.drawImage(b,-40/s,-40/s,b.width/s,b.height/s);
-async function load(){J=await (await fetch('bulbs.json')).json();
- await Promise.all(['strip','strip-off','gold','die0','die1','neon','neon-off','arrow','arrow-off'].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{I[n]=i;r()};i.src=n+'.png'})));
+async function load(){J=await (await fetch('bulbs.json')).json();J.sign=await (await fetch('sign.json')).json();
+ await Promise.all(['strip','strip-off','gold','die0','die1','neon','neon-off','arrow','arrow-off','let','let-off','sign-on','sign-off','sign-dice',...['cards','red','black','green','knight','martini','bubble','blue'].map(n=>'x-'+n)].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{I[n]=i;r()};i.src=n+'.png'})));
  felt=mk(W,H,g=>{const r=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.62);r.addColorStop(0,'#12633a');r.addColorStop(.5,'#0b4227');r.addColorStop(1,'#041e12');g.fillStyle=r;g.fillRect(0,0,W,H);const n=mk(256,256,q=>{const d=q.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=14}q.putImageData(d,0,0)});g.fillStyle=g.createPattern(n,'repeat');g.globalCompositeOperation='overlay';g.fillRect(0,0,W,H)});
  for(const n of['strip','gold','neon','arrow','die0'])A[n]=blur(I[n],26,.25,'brightness(0)');
  A.glowN=blur(I.neon,34,.25,'saturate(1.6)');A.glowA=blur(I.arrow,30,.25,'saturate(1.4)');A.glowS=blur(I.strip,46,.25,'saturate(1.3)');
@@ -82,4 +82,79 @@ neon(t){ // tubes flicker on word by word, the arrow draws itself, bulbs run to 
 function render(n,t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.drawImage(felt,0,0);X.save();L[n](t);X.restore()}
 const WR=[[[790,100,470,209]],[[0,309,2048,356],[0,100,790,209],[1260,100,788,209]],[[0,665,2048,487]]];
 const ready=load().then(()=>{A.tube=mk(2048,1152,g=>{g.drawImage(I.arrow,0,0);g.globalCompositeOperation='destination-out';J.arrow.forEach(b=>{g.beginPath();g.arc(b[0],b[1],b[2]*1.45,0,7);g.fill()})});A.gw=WR.map(rs=>blur(mk(2048,1152,g=>{for(const r of rs)g.drawImage(I.neon,...r,...r)}),34,.25,'saturate(1.6)'));return true});
+
+// ---- In orbit: small objects round The Strip, moving three ways. [picture, x, y, width, tilt in degrees]
+const OB=[['x-bubble',330,330,250,-8],['die0',590,200,240,-8],['x-cards',1310,140,330,12],['x-martini',1870,660,240,10],['x-blue',1850,960,170,-10],['die1',1660,1040,195,12],['x-green',1330,1078,75,65],['x-black',560,1080,170,10],['x-red',250,940,195,-14],['x-knight',170,610,190,-10]];
+const SH={};const D2=Math.PI/180;
+function world(s=.83,rot=0){X.translate(W/2,H/2);X.scale(s,s);X.rotate(rot);X.translate(-1015,-600)}
+function obj(n,x,y,w,r,{sx=1,sy=1,a=1,lift=0}={}){const im=I[n],h=w*im.height/im.width,k=w/im.width;if(a<=0||sx==0)return;
+ if(!SH[n])SH[n]=blur(im,im.width*.05,.25,'brightness(0)');
+ X.save();X.globalAlpha=a*(.5-.25*lift);X.translate(x+8+lift*14,y+16+lift*40);X.rotate(r);X.scale(sx*k,sy*k);X.translate(-im.width/2,-im.height/2);drawBlur(X,SH[n]);X.restore();
+ X.save();X.globalAlpha=a;X.translate(x,y);X.rotate(r);X.scale(sx*k,sy*k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
+function letters(t,flash=0,nm='strip'){
+ X.save();X.globalAlpha=.6;X.translate(14,26);drawBlur(X,nm=='let'?(A.let=A.let||blur(I.let,22,.25,'brightness(0)')):A.strip);X.restore();
+ const lev=J.strip.map((b,i)=>flash?(Math.floor(t/.14)%2?1:.12):((i+Math.floor(t/.2))%3)?1:.12);
+ X.drawImage(I[nm+'-off'],0,0);
+ J.strip.forEach((b,i)=>{const k=A.sb[i];X.globalAlpha=lev[i];X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2)});
+ X.save();X.globalCompositeOperation='lighter';J.strip.forEach((b,i)=>{const R=b[2]*3.1;X.globalAlpha=lev[i]*.45;X.drawImage(A.halo,b[0]-R,b[1]-R,2*R,2*R)});X.restore();X.globalAlpha=1}
+function star(t,p=0){const k=.54*(1+.04*Math.sin(t*4)+.25*Math.sin(Math.PI*p));X.save();X.translate(1625,285);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.5;X.drawImage(A.halo,-340*k,-340*k,680*k,680*k);X.restore();X.rotate(.05*Math.sin(t*1.6)+p*Math.PI);X.scale(k,k);X.drawImage(A.star,-310,-410);X.restore();spark(1625,285,150+50*Math.sin(t*3)+200*Math.sin(Math.PI*p),.5+.3*Math.sin(t*3),t*.3)}
+// 1: they pop out from behind the letters, then each floats by itself
+L.float=t=>{world();const at=i=>ph(t,.35+i*.12,.95+i*.12);
+ OB.forEach((o,i)=>{const p=at(i);if(p<=0)return;const q=back(p),e=out(p),w=1.5+.23*(i*3%5),f=i*1.9;
+  obj(o[0],1010+(o[1]-1010)*q,600+(o[2]-600)*q+18*Math.sin(t*w+f)*e,o[3]*(.3+.7*e),o[4]*D2+.13*Math.sin(t*w*.8+f+1)*e+(1-e)*3,{lift:.25+.25*Math.sin(t*w+f)})});
+ letters(t);star(t)};
+// 2: they travel round the letters, small and behind at the top, big and in front at the bottom
+L.circle=t=>{world(.77,0);const sp=out(ph(t,0,1.6)),N=OB.length;const P=OB.map((o,i)=>{const a=i/N*2*Math.PI+t*2*Math.PI/16+(1-sp)*-2,d=Math.sin(a);
+  return{o,d,x:1010+Math.cos(a)*(890+30*0)*sp,y:600+(d*492+14)*sp,k:(1+.2*d)*sp,r:o[4]*D2+.16*Math.sin(t*1.7+i*2)}}).sort((a,b)=>a.d-b.d);
+ const dr=p=>obj(p.o[0],p.x,p.y,(p.o[3]*.92)*p.k,p.r,{a:cl(sp*3),lift:.3+.3*p.d});P.filter(p=>p.d<.12||sp<.9).forEach(dr);letters(t);P.filter(p=>p.d>=.12&&sp>=.9).forEach(dr);star(t)};
+// 3: they sit still and take turns doing a trick
+const TR={'die0':p=>({r:out(p)*2*Math.PI,y:-150*Math.sin(Math.PI*p),lift:Math.sin(Math.PI*p)}),'die1':p=>({r:-out(p)*2*Math.PI,y:-110*Math.sin(Math.PI*p),lift:Math.sin(Math.PI*p)}),
+ 'x-cards':p=>({sx:1-.75*Math.sin(Math.PI*Math.min(1,p*1.6))**2+.12*Math.sin(Math.PI*cl(p*2.6-1.6)),y:-30*Math.sin(Math.PI*p),r:.25*Math.sin(2*Math.PI*p)}),
+ 'x-bubble':p=>({sx:1+.28*Math.sin(Math.PI*p)*Math.cos(p*9),sy:1+.28*Math.sin(Math.PI*p),r:.22*Math.sin(p*4*Math.PI)*(1-p)}),
+ 'x-knight':p=>({y:-90*Math.abs(Math.sin(2*Math.PI*p))*(1-.35*p),r:.4*Math.sin(2*Math.PI*p)*(1-p*.4)}),
+ 'x-martini':p=>({r:.42*Math.sin(p*5*Math.PI)*(1-p),y:-24*Math.sin(Math.PI*p)})};
+for(const n of['blue','red','black','green'])TR['x-'+n]=p=>({sy:Math.abs(Math.cos(p*4*Math.PI))*.94+.06,y:-170*Math.sin(Math.PI*p),lift:Math.sin(Math.PI*p)});
+const ORD=['x-bubble','x-blue','die0','x-knight','x-red','x-cards','x-martini','x-black','die1','x-green'];
+L.tricks=t=>{world();const fl=t>6.6&&t<7.5;const dr=[];OB.forEach((o,i)=>{const s=.3+ORD.indexOf(o[0])*.62,p=ph(t,s,s+.95),m=p>0&&p<1?TR[o[0]](p):{},z=0,jump=Math.sin(Math.PI*ph(t,6.75+z,7.2+z));
+  dr.push([!!m.y,()=>obj(o[0],o[1],o[2]+(m.y||0)-45*jump+5*Math.sin(t*1.5+i),o[3],o[4]*D2+(m.r||0)+.03*Math.sin(t*1.2+i*2),{sx:m.sx??1,sy:m.sy??1,lift:m.lift||0}),m])});
+ dr.filter(d=>!d[0]).forEach(d=>d[1]());letters(t,fl);dr.filter(d=>d[0]).forEach(d=>d[1]());star(t,ph(t,6.6,7.5)%1)};
+
+// ---- No gold curves: everything pokes out from behind the letters. [picture, x, y, width, tilt, direction it comes out]
+const LAY={
+tucked:[['x-cards',640,300,430,-16],['x-bubble',1290,235,290,8],['die0',395,350,250,-14],['x-martini',1590,330,290,16],['x-knight',425,850,250,-10],['x-red',1650,560,230,10],['die1',1625,810,250,14],['x-black',900,975,240,-8],['x-blue',1245,975,235,10],['x-green',335,585,120,-20]],
+burst:[['x-cards',975,120,680,0],['x-bubble',560,215,340,-10],['die0',340,440,280,-14],['x-knight',400,800,300,-14],['x-martini',1510,235,340,18],['x-red',1700,500,280,10],['die1',1690,800,290,14],['x-black',750,1000,270,-8],['x-blue',1090,1010,270,6],['x-green',1390,1010,170,50],['x-red',480,1010,210,20]]};
+function poke(l,s,cy=600){return t=>{X.translate(W/2,H/2);X.scale(s,s);X.translate(-985,-cy);const N=l.length;
+ l.forEach((o,i)=>{const p=ph(t,.3+i*.1,.85+i*.1);if(p<=0)return;const an=Math.atan2(o[2]-600,o[1]-985),q=back(p);
+  // now and then one ducks back behind the letters and pops out again
+  const tm=2.3+((i*3)%N)*(5.2/N),d=ph(t,tm,tm+.35),u=ph(t,tm+.45,tm+.95),duck=u>0?1-back(u):d*d,away=(1-q)*230+duck*150,sw=.06*Math.sin(t*(1.3+.2*(i%4))+i*2);
+  obj(o[0],o[1]-Math.cos(an)*away+5*Math.cos(an)*Math.sin(t*1.6+i),o[2]-Math.sin(an)*away+6*Math.sin(t*1.6+i),o[3]*(.6+.4*cl(q*1.2)),o[4]*D2+sw+(1-p)*1.2-duck*.5,{lift:0})});
+ letters(t,0,'let')}}
+L.tucked=poke(LAY.tucked,.92);L.burst=poke(LAY.burst,.8,545);
+
+// ---- The Las Vegas welcome sign: everything pops out from behind it. [picture, x, y, width, tilt, how far in it hides, when it pops]
+const SG=[['x-cards',585,298,500,-7,300,1.15],['x-bubble',1482,282,330,5,300,1.35],['x-knight',268,452,222,-6,350,1.55],['x-martini',1782,428,268,8,350,1.75],['x-red',378,868,215,-8,300,1.95],['x-black',1500,925,215,8,270,2.1],['x-blue',560,935,215,10,270,2.25],['x-red',1672,868,215,-20,300,2.4]];
+const DUCK=[5.0,5.45,5.9,6.35,6.8,7.0,7.2,7.4];
+L.sign=t=>{X.translate(W/2,H/2);const land=ph(t,0,.55),s=.86*(land<1?.55+.45*back(land):1);X.scale(s,s);X.translate(-1024,-590);X.globalAlpha=cl(land*3);const base=X.globalAlpha;
+ if(!A.signS){A.signS=blur(I['sign-on'],30,.25,'brightness(0)');A.signG=blur(I['sign-on'],60,.25,'saturate(1.5)');A.sbS=J.sign.map(b=>A.bul(I['sign-on'],[b[0],b[1],17*b[2]],2.5));A.haR=mk(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,110,80,.9)');r.addColorStop(.3,'rgba(255,40,30,.35)');r.addColorStop(1,'rgba(255,20,20,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});A.diS=blur(I['sign-dice'],24,.25,'brightness(0)')}
+ const FULL=L.full;const flash=t>8.35&&t<9.1;
+ const lev=J.sign.map((b,i)=>{const n=Math.hypot(b[0]-1024,(b[1]-1044)*1.6)/1100;const on=ph(t,.55+n*.55,.65+n*.55);if(FULL)return 1;if(on<1)return on;if(flash)return Math.floor(t/.125)%2?1:.1;const a=Math.floor((t-1.3)/.42)%2;return b[3]==a?1:.16});
+ const avg=lev.reduce((a,b)=>a+b)/lev.length;
+ X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.32*avg*base;drawBlur(X,A.signG);X.restore();
+ const all=ph(t,8.0,8.3),up=ph(t,8.55,9.05);
+ SG.forEach((o,i)=>{const p=ph(t,o[6],o[6]+.5);if(p<=0)return;let q=back(p);const d=ph(t,DUCK[i],DUCK[i]+.28),u=ph(t,DUCK[i]+.4,DUCK[i]+.9);if(d>0&&u<1)q=u>0?back(u):1-d*d;if(all>0&&up<1)q=up>0?back(up):1-all*all;
+  if(q<=.01)return;const an=Math.atan2(640-o[2],1024-o[1]),h=(1-q)*o[5],live=cl(q),w=1.4+.25*(i%4);
+  obj(o[0],o[1]+Math.cos(an)*h,o[2]+Math.sin(an)*h+5*Math.sin(t*w+i*2)*live,o[3]*(.68+.32*cl(q*1.15)),o[4]*D2+.045*Math.sin(t*w*.9+i)+(1-q)*(o[1]<1024?.5:-.5))});
+ X.save();X.globalAlpha=.65*base;X.translate(12,24);drawBlur(X,A.signS);X.restore();
+ X.globalAlpha=base;X.drawImage(I['sign-off'],0,0);
+ J.sign.forEach((b,i)=>{const k=A.sbS[i];X.globalAlpha=lev[i]*base;X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2)});
+ X.save();X.globalCompositeOperation='lighter';J.sign.forEach((b,i)=>{const R=62*b[2];X.globalAlpha=lev[i]*.38*base;X.drawImage(b[3]?A.halo:A.haR,b[0]-R,b[1]-R,2*R,2*R)});X.restore();X.globalAlpha=1;
+ // a glint across the sign, sparkles on the star
+ for(const a of[3.4,9.1]){const p=ph(t,a,a+.9);if(p>0&&p<1)sweep(I['sign-off'],p,110,.55)}
+ spark(1021,180,130+45*Math.sin(t*3),(.45+.35*Math.sin(t*3))*ph(t,.9,1.3),t*.3);for(const a of[.9,8.9]){const p=ph(t,a,a+.6);spark(1021,180,420*Math.sin(p*3.14),Math.sin(p*3.14),p)}
+ // the dice tumble in last, then hop now and then
+ const dp=ph(t,2.75,3.2);if(dp>0){const im=I['sign-dice'],k=.5;let y=(1-dp*dp)*-760,r=(1-dp)*-5,bo=ph(t,3.2,3.5),h2=0;y-=70*Math.sin(Math.PI*bo);for(const a of[6.0,8.55]){const p=ph(t,a,a+.5);h2+=Math.sin(Math.PI*p)*95;r+=out(p)*Math.PI*2*(p<1?1:0)}y-=h2;
+  const sh=cl(1+y/420);X.save();X.globalAlpha=.75*sh;X.translate(1030+8,1003+14);X.rotate(r);X.scale(k,k);X.translate(-im.width/2,-im.height/2);drawBlur(X,A.diS);X.restore();
+  X.save();X.translate(1030,1003+y);X.rotate(r);X.scale(k,k);X.drawImage(im,-im.width/2,-im.height/2);X.restore()}
+};
+L.still=t=>{L.full=1;L.sign(4.62);L.full=0};
 </script>
