@@ -66,7 +66,7 @@ async function tvPlay(p, tag, end, seller = 99, look = true) {
     if (s.names.some((x) => /Thinking/.test(x))) await shot(p, `${tag}-thinking`);
     await p.waitForTimeout(60);
   }
-  check(s.over, `${tag} did not finish: ${JSON.stringify(s)}`); await p.waitForTimeout(700); await shot(p, `${tag}-result`); return { offers, cracks, foxes: foxes.size };
+  check(s.over, `${tag} did not finish: ${JSON.stringify(s)}`); await p.waitForTimeout(2500); await shot(p, `${tag}-result`); return { offers, cracks, foxes: foxes.size };
 }
 async function solo(seller, tag) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 5); const p = await ctx.newPage(); watch(p, tag);

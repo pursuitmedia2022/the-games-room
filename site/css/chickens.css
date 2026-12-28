@@ -2,6 +2,7 @@
    side, the fox under the shelves and everybody in a row of nesting boxes along the bottom. The stage is 1600 units wide and at least 900 high, scaled by
    the game; on a taller screen the boxes stay at the bottom and the rest sits in the middle of what is left (--dy). */
 body.ingame[data-felt="lk-hens"], body.phone.on-felt[data-felt="lk-hens"] { --lk1: #8a5a2c; --lk2: #5e3816; --lk3: #2c1707; --hh-gold: #ffd84a; }
+body.ingame[data-felt="lk-hens"] .cs-cap { letter-spacing: .05em; } body.ingame[data-felt="lk-hens"] .cs-row { gap: calc(52px * var(--k)); } /* scores are long: eight of them have to fit on the scores page */
 body.ingame[data-felt="lk-hens"]:has(#hh) { background: #2a1607; overflow: hidden; }
 body.ingame[data-felt="lk-hens"]:has(#hh) .nr-bot { opacity: 0; } body.ingame[data-felt="lk-hens"]:has(#hh) :is(.nr-line, .ladder, .grail) { display: none; } /* everybody has a nesting box */
 body.ingame[data-felt="lk-hens"]:has(#hh) .timer { position: absolute; visibility: hidden; } /* the time runs along the roof of the nesting boxes */

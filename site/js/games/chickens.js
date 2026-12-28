@@ -93,10 +93,26 @@ export default async function play(root, game) {
   eggs.forEach((e) => { e.el = h("button", { type: "button", class: "hh-spot", disabled: true, "aria-label": `Egg ${e.no}` }, eggPic(e)); lay.append(e.el); });
   put();
 
+  // The arrows stay on the shelves (left and right go along the eggs, up and down change shelf) or on the two buttons. Only up from the top goes to the
+  // back button, so nobody throws a game away by pressing right and OK once too often.
+  const arrows = (e) => {
+    if (!stage.isConnected) { window.removeEventListener("keydown", arrows, true); return; }
+    const at = document.activeElement, way = e.key.startsWith("Arrow") ? e.key.slice(5) : "";
+    if (!way || document.querySelector(".set-sheet, .csh") || (at !== document.body && !stage.contains(at))) return;
+    const all = [...stage.querySelectorAll("button:not(:disabled)")], k = all.indexOf(at); let to = null;
+    if (!all.length) { if (way === "Up") return; }
+    else if (k < 0) to = all[0];
+    else if (way === "Left") to = all[(k + all.length - 1) % all.length];
+    else if (way === "Right") to = all[(k + 1) % all.length];
+    else {
+      const a = at.getBoundingClientRect(), far = (b) => Math.abs(b.getBoundingClientRect().left - a.left);
+      const rows = all.filter((b) => { const d = b.getBoundingClientRect().top - a.top; return way === "Up" ? d < -20 : d > 20; });
+      to = rows.sort((x, y) => far(x) - far(y))[0]; if (!to && way === "Up") return;
+    }
+    e.preventDefault(); e.stopPropagation(); to?.focus({ preventScroll: true });
+  };
+  window.addEventListener("keydown", arrows, true); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", arrows, true), { once: true });
   /** Somebody picks an egg: on the TV with the remote, or on their phone. Never waits for ever: after ms, or when a phone has gone, it's any egg. */
-  // Between eggs nothing on the shelves can be chosen, and the arrows would land on the back button, where OK throws the game away. So only up works then.
-  const still = (e) => { if (!stage.isConnected) return window.removeEventListener("keydown", still, true); if (/^Arrow(Left|Right|Down)$/.test(e.key) && document.activeElement === document.body && !document.querySelector(".set-sheet, .csh") && !stage.querySelector("button:not(:disabled)")) { e.preventDefault(); e.stopPropagation(); } };
-  window.addEventListener("keydown", still, true); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", still, true), { once: true });
   const chooseEgg = (p, from, ms, msg) => new Promise((done) => {
     const id = Math.random().toString(36).slice(2, 9), any = () => from[Math.floor(Math.random() * from.length)]; let over = false;
     const t = life.track(countdown(ms, (l) => { bar.set(l / ms); if (ms - l > 2500 && !here(p)) end(any()); }, () => end(any())));
@@ -115,7 +131,7 @@ export default async function play(root, game) {
     const spot = e.own ? players.find((p) => p.id === e.own).nest : e.el, d = price.get(e.price), kind = sting(e.price);
     spot.classList.add(slow ? "slow" : "shake"); if (slow) sfx("drum"); await hold(slow ? 1700 : 650); if (!life.alive) return kind;
     e.open = true; spot.classList.remove("shake", "slow"); spot.classList.add("open"); sfx("crack");
-    spot.replaceChildren(h("div", { class: "hh-egg" }, h("img", { src: `${DIR}open.webp`, alt: "", draggable: "false" })), h("i", { class: kind === "million" || kind === "ouch" ? "hot" : "" }, cash(e.price)));
+    spot.replaceChildren(h("div", { class: "hh-egg" }, h("img", { src: `${DIR}open.webp`, alt: "", draggable: "false" })), h("i", { class: kind === "million" || kind === "ouch" ? "hot" : "" }, e.own || e.price < 100_000 ? cash(e.price) : e.price === 1_000_000 ? "$1M" : `$${e.price / 1000}K`)); // short on the shelf, where twelve sit side by side
     d.className = "hit"; setTimeout(() => { d.className = "gone"; }, 900);
     return kind;
   }
