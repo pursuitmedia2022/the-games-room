@@ -53,7 +53,7 @@ GAMES.push(
   T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · 1 to 8 players", "1–8", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and try to keep it straight."),
   { ...T("greedy-guts", "Greedy Guts", "casino", "Card game · 1 to 8 players", "1–8", "Pile up a dragon’s treasure, one card at a time, and be first to run out of cards. Just don’t wake him."), load: () => import("./greedy-guts.js") },
   { ...T("chickens", "Don’t Count Your Chickens", "classic", "Eggs and offers · 1 to 8 players", "1–8", "Twenty-four eggs, up to a million dollars in each, and a fox who wants to buy yours. Sell it, or sit on it?"), load: () => import("./chickens.js") },
-  T("bums-on-seats", "Bums on Seats", "party", "Quiz board · 1 to 8 players", "1–8", "Two teams, a wall of questions and a hundred empty seats. Buzz first, get it right, and fill them."),
+  T("rich-pickings", "Rich Pickings", "party", "Quiz board · 1 to 8 players", "1–8", "Pick a square, buzz first, and win the money. Two boards, one last bet, and the richest player wins."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),
   T("ride-the-bus", "Ride the Bus", "drinking", "Card guessing · 1 to 8 players", "1–8", "Red or black, higher or lower, inside or outside, then the suit. Wrong guesses sip."),
   T("never-have-i-ever", "Never Have I Ever", "drinking", "Confessions · 1 to 8 players", "1–8", "Own up on your phone. Everyone who has, sips."),

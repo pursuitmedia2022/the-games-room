@@ -14,7 +14,7 @@ const SKILLS = [.3, .5, .7, .4, .6];
 
 /** Adds n computer players when only one person is playing. Two people or more are left as they are. */
 export const withRivals = (players, n = 3) => (players.length === 1 ? fillUp(players, n) : players);
-/** Adds n computer players, however many people there are (the team game Bums on Seats needs two even sides). */
+/** Adds n computer players, however many people there are. */
 export function fillUp(players, n) {
   const me = players[0]; if (me.name === "You") me.name = "Player 1"; // "You wins!" reads badly next to other names
   const names = mix(NAMES.filter((x) => !players.some((p) => p.name.toLowerCase() === x.toLowerCase()))), icons = mix(ICONS.map((x) => x.id).filter((x) => !players.some((p) => p.icon === x))), colors = mix(COLORS.filter((x) => !players.some((p) => p.color === x))), skills = mix(SKILLS.slice(0, Math.max(3, n)));

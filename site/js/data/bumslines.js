@@ -1,24 +1,30 @@
-// What Dickie Velour, the host of Bums on Seats, says beside the board (games/table/bums-on-seats.js). Two short lines at most, about 60 letters in all.
-// {n} somebody's name, {a} an answer, {k} how many seats, {s} a side of the studio, {c} a category.
+// What Dickie Velour, the host, says beside the board (games/table/rich-pickings.js). Two short lines at most, about 60 letters in all.
+// {n} somebody's name, {a} an answer, {k} an amount of money, {c} a category.
 export const DICKIE = {
   hello: ["Good evening! I’m Dickie Velour. You’re welcome.", "Hello, gorgeous. And hello to the rest of you."],
-  board: ["A hundred empty seats. My mother said she’d come.", "Look at all those empty seats. Get some bums on them."],
-  posh: ["The posh seats! These ones have a cushion.", "Bigger numbers now. Try not to look so scared."],
+  one: ["Eyes on the board, hands on your buzzers.", "Here we go! It’s not my money, so be brave."],
+  two: ["Round two. Everything’s worth double!", "Double the money now. Try not to look so scared."],
   pick: ["{n}, pick a square. Any square. Not that one.", "Your pick, {n}. Take your time. No, hurry up.", "{n} has the board. God help us.", "Go on, {n}. Something you actually know."],
-  read: ["{c}. My favourite subject. After me.", "{c}, for {k}. Fingers ready.", "{c}. I did this at school. Badly.", "{c}, for {k}. No looking at your phone. Well, a bit."],
   buzz: ["{n} thinks they know!", "{n}! That was quick. Suspiciously quick.", "Yes, {n}? Speak up, love.", "{n} got there first. Now what?"],
-  right: ["Correct! {k} more bums on seats.", "Yes, {n}! {k} people just sat down.", "“{a}” is right. Mind your knees, coming through.", "{n} is right. I’m as surprised as you are."],
-  steal: ["{k} of them just changed sides. No loyalty.", "Right! And they’re climbing over the chairs.", "Yes! {k} people are leaving the other side."],
-  big: ["{k} seats! My moustache just stood up.", "{k} of them! That’s a whole coach party."],
-  wrong: ["“{a}”? No. {k} people have gone for the bus.", "“{a}”, {n}? Have a sit down.", "No. But you said it so nicely, {n}.", "“{a}”? Security has been told."],
+  right: ["Correct! That’s {k} for {n}.", "Yes, {n}! {k}, and don’t spend it on hats.", "“{a}” is right. {k} to {n}!", "{n} is right. I’m as surprised as you are."],
+  big: ["{k}! My moustache just stood up.", "Yes! {k}! {n}, will you marry me?"],
+  wrong: ["“{a}”? No. That’s {k} gone.", "“{a}”, {n}? Have a sit down. Minus {k}.", "No. But you said it so nicely, {n}.", "“{a}”? Security has been told."],
   slow: ["Too slow, {n}! I’ve grown another sideburn.", "Nothing, {n}? You pressed the button, love."],
-  over: ["Over to you, {s}.", "{s}, can you do any better?"],
+  over: ["Anybody else?", "Can anybody do better?"],
   nobody: ["Nobody? I’ve had funerals livelier than this.", "Not one of you. I could hear my own trousers.", "Silence. It was “{a}”, since you didn’t ask."],
-  gold: ["The Golden Seat! It’s only for you, {n}.", "Ooh, a Golden Seat! That’s my good chair, {n}."],
+  double: ["Only {n} can answer, and it’s worth {k}!"],
   bell: ["That’s the bell! Leave the rest, they’re boring."],
-  last: ["Last question! Everybody plays. Nobody’s safe.", "One more. Risk it all! It’s not my money."],
-  risk: ["{c}. How brave are you feeling?"],
-  reveal: ["Let’s start with the bad news.", "Right. Who’s been fibbing?"],
-  win: ["{s} wins! I taught you everything you know.", "It’s {s}! Somebody hold my glasses, I’m crying."],
+  last: ["Last question! You’re betting your own money.", "One more. Risk it all! It’s not my money."],
+  bet: ["The subject is {c}. How brave are you feeling?"],
+  reveal: ["Let’s see your answers. Poorest first, sorry."],
+  win: ["{n} wins with {k}! I taught you everything you know.", "It’s {n}! Somebody hold my glasses, I’m crying."],
   draw: ["It’s a draw! So really, I win."],
 };
+/** The tour before the first question: [which part of the screen is lit, what he says, what the phones say]. The games' own words, so keep them plain. */
+export const TOUR = [
+  ["wall", "This is the board. Six subjects, and more money means a harder question.", "Look at the board on the TV"],
+  ["tile", "When it’s your turn, pick a square. That’s what the question is worth.", "You’ll pick squares here, on your phone"],
+  ["row", "The question comes up here. Wait for the light, then hit your buzzer!", "Try your buzzer!"],
+  ["podiums", "This is your podium. Get it right, you win the money. Get it wrong, you lose it.", "Your money is on your podium"],
+  ["", "Two boards, then one last question where you bet your money. The richest wins!", "The most money wins"],
+];
