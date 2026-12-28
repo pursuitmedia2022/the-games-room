@@ -1,20 +1,15 @@
 // The home "card table": felt, chips, corner lines and the table print, plus the court cards the hubs and
 // games are dealt as. Cards are dealt face down and flip over one after another.
-import { SUIT, EMBLEM } from "./emblems.js";
+import { SUIT } from "./emblems.js";
 import { fxLogo } from "./logofx.js";
 import { crackleLogo } from "./crackle.js";
 
 const GOLD = "#e2c07f";
 const suitSvg = (s, size, col = GOLD) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${SUIT[s]}" fill="${col}"/></svg>`;
-let uid = 0;
-function half(emblem) {
-  const id = "emb" + (uid++);
-  return `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" class="half" aria-hidden="true"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="3" stdDeviation="1.6" flood-color="#000" flood-opacity=".35"/></filter></defs><g filter="url(#${id})">${EMBLEM[emblem] || ""}</g></svg>`;
-}
 const DICE_GOLD = `<svg viewBox="0 0 64 60" fill="none" class="dice" aria-hidden="true"><g stroke="#e8c98a" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(16 42 20)"><rect x="27" y="5" width="30" height="30" rx="6.5"/><g fill="#e8c98a" stroke="none"><circle cx="34" cy="12" r="2.6"/><circle cx="50" cy="12" r="2.6"/><circle cx="50" cy="20" r="2.6"/><circle cx="50" cy="28" r="2.6"/><circle cx="34" cy="28" r="2.6"/><circle cx="34" cy="20" r="2.6"/></g></g><g transform="rotate(-14 22 38)"><rect x="6" y="22" width="32" height="32" rx="6.5" fill="#7a0c18"/><g fill="#e8c98a" stroke="none"><circle cx="13.5" cy="29.5" r="2.8"/><circle cx="30.5" cy="29.5" r="2.8"/><circle cx="22" cy="38" r="2.8"/><circle cx="13.5" cy="46.5" r="2.8"/><circle cx="30.5" cy="46.5" r="2.8"/></g></g></g></svg>`;
 
-/** A court card link: corner indices, mirrored emblem halves, the logo (or a title) across the middle. */
-export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, data = {}, down = true, plain = false }) {
+/** A court card link: corner indices and the logo (or a title) across the middle. */
+export function courtCard({ href, rank, suit, logo, title, soon, label, data = {}, down = true, plain = false }) {
   const a = document.createElement("a");
   a.className = "pcard" + (down ? " down" : "") + (soon ? " soon" : "") + (plain ? " plain" : "");
   a.href = href;
@@ -25,7 +20,7 @@ export function courtCard({ href, rank, suit, emblem, logo, title, soon, label, 
   const tag = soon ? '<span class="soon-tag">Coming soon</span>' : "";
   const mid = logo ? `${fxLogo(logo) || crackleLogo(logo) || `<img src="${logo}" alt="">`}${tag}` : `<span class="ttl">${title}</span>${tag}`;
   a.innerHTML = `<span class="pc-inner">
-    <span class="side front">${idx("tl")}${idx("br")}${plain ? "" : `<span class="top">${half(emblem)}</span><span class="bot">${half(EMBLEM[emblem + "-bot"] ? emblem + "-bot" : emblem)}</span>`}<span class="mid">${mid}</span></span>
+    <span class="side front">${idx("tl")}${idx("br")}<span class="mid">${mid}</span></span>
     <span class="side cback"><span class="lattice">${DICE_GOLD}</span></span></span>`;
   return a;
 }
