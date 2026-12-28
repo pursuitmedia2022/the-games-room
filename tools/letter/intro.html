@@ -1,0 +1,63 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Bungee&family=Permanent+Marker&display=block">
+<style>*{box-sizing:border-box}body{margin:0;width:1600px;height:900px;overflow:hidden;position:relative;font:700 18px "Open Sans";color:#fff;background:#06161a}
+#bg{position:absolute;inset:0;background:url(field.jpg) 0 0/100% 100%;transform-origin:50% 60%}canvas{position:absolute;left:0;top:0;width:1600px;height:900px}
+.o,.chip,.t{position:absolute;left:0;top:0}.chip img{position:absolute}.chip{filter:drop-shadow(0 5px 6px #0008)}
+.say{position:absolute;font:400 46px/1.08 Bungee;text-align:center;white-space:nowrap;text-shadow:0 3px 0 #0a2a14,0 4px 10px #000,0 0 26px #000c;transform:translate(-50%,-50%)}
+.t{display:grid;place-items:center;border-radius:8px;font:800 33px/1 "Open Sans"}.t.y{background:linear-gradient(#d9ffb8,#7bea54);color:#0c2a10;box-shadow:0 0 14px #6dff5a90,inset 0 -4px 0 #2f9a30,inset 0 2px 0 #fff}.t.n{background:#0c3320;border:2px solid #36c65a99}
+b.n,b.s{position:absolute;transform:translateX(-50%);white-space:nowrap}
+</style><div id=bg></div><canvas id=sc></canvas><canvas id=back width=1920 height=1080></canvas><div id=mid></div><canvas id=front width=1920 height=1080></canvas><div id=top></div>
+<script src=av.js></script><script type=importmap>{"imports":{"three":"./three/build/three.module.js"}}</script>
+<script type=module>
+import{make,T}from'./saucer2.js';
+const F=+new URLSearchParams(location.search).get('f')||1,$=q=>document.querySelector(q),mid=$('#mid'),top_=$('#top'),bk=$('#back').getContext('2d'),fr=$('#front').getContext('2d');bk.scale(1.2,1.2);fr.scale(1.2,1.2);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),u=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x*x*(3-2*x),out=x=>1-(1-x)**3,inn=x=>x*x*x,lerp=(a,b,k)=>a+(b-a)*k,back=x=>{const c=1.7;return 1+(c+1)*(x-1)**3+c*(x-1)**2},R=Math.PI/180,h=n=>{const s=Math.sin(n*127.1)*43758.5;return s-Math.floor(s)};
+const chip=(q,z)=>{const a=AV[q.split('-')[0]],d=document.createElement('div');d.className='chip';d.style.cssText=`width:${z}px;height:${z}px`;d.innerHTML=`<img src=${q}.webp style="left:${a[0]}%;top:${a[1]}%;width:${a[2]}%;height:${a[3]}%">`;d.z=z;d.zh=z;mid.append(d);return d};
+const pic=(s,w,par=mid)=>{const d=new Image;d.src=s+'.png';d.className='o';d.style.width=w+'px';d.z=w;d.pic=1;par.append(d);return d};
+const put=(d,x,y,s=1,r=0,o=1,sx=1,sy=1)=>{d.style.display=o<=0||s<=.01?'none':'';if(d.pic)d.zh=d.z*d.naturalHeight/d.naturalWidth;d.style.opacity=o;d.style.transform=`translate(${x-d.z/2}px,${y-d.zh/2}px) rotate(${r}rad) scale(${s*sx},${s*sy})`};
+const say=(txt,c='#fff')=>{const d=document.createElement('div');d.className='say';d.innerHTML=txt;d.style.color=c;top_.append(d);return d};
+const show=(d,t,a,b,x,y,rot=-.03)=>{const k=u(t,a,a+.22);d.style.display=t<a||t>b?'none':'';d.style.left=x+'px';d.style.top=y+'px';d.style.transform=`translate(-50%,-50%) rotate(${rot}rad) scale(${.4+.6*back(k)})`;d.style.opacity=1-u(t,b-.18,b)};
+// the beam: a soft cone with rings climbing it and bits of corn floating up
+function beam(x0,y0,w0,x1,y1,w1,t,a,c='90,255,120'){for(const[g,m]of[[bk,1],[fr,.16]]){if(a<=0)continue;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*m;
+ const nx=-(y1-y0),ny=x1-x0,L=Math.hypot(nx,ny),ax=nx/L,ay=ny/L,P=(k,s)=>{const w=lerp(w0,w1,k)*s;return[lerp(x0,x1,k)+ax*w,lerp(y0,y1,k)+ay*w]};
+ for(const[s,al]of[[1.08,.07],[1,.07],[.92,.06],[.84,.06],[.74,.06],[.62,.06],[.5,.06],[.36,.06],[.2,.06]]){const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(${c},0)`);q.addColorStop(.06,`rgba(${c},${al*1.5})`);q.addColorStop(1,`rgba(${c},${al*.75})`);g.fillStyle=q;g.beginPath();g.moveTo(...P(0,-s));g.lineTo(...P(1,-s));g.lineTo(...P(1,s));g.lineTo(...P(0,s));g.fill()}
+ for(let i=0;i<7;i++){const k=1-(((i/7+t*.62)%1)+1)%1,w=lerp(w0,w1,k),[px,py]=P(k,0);g.strokeStyle=`rgba(210,255,215,${.55*Math.sin(k*Math.PI)})`;g.lineWidth=2+4*k;g.beginPath();g.ellipse(px,py,w,w*.2,Math.atan2(ay,ax)+(ax<0?Math.PI:0),0,7);g.stroke()}
+ if(m==1){const e=g.createRadialGradient(0,0,0,0,0,1);e.addColorStop(0,`rgba(200,255,190,.75)`);e.addColorStop(.6,`rgba(${c},.35)`);e.addColorStop(1,`rgba(${c},0)`);if(Math.abs(x1-x0)<260&&w1>120){g.save();g.translate(x1,y1);g.scale(w1*1.35,w1*.34);g.fillStyle=e;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore()}}
+ for(let i=0;i<26;i++){const k=1-((h(i)+t*(.35+h(i+50)*.5))%1),[px,py]=P(k,(h(i+9)*2-1)*.85);g.save();g.translate(px,py);g.rotate(t*3+i);g.fillStyle=i%3?'rgba(235,215,120,.85)':'rgba(220,255,220,.9)';g.fillRect(-4,-1.5,8,3);g.restore()}g.restore()}}
+const shadow=(x,y,w,a)=>{bk.save();bk.globalAlpha=a;bk.fillStyle='#000';bk.filter='blur(7px)';bk.beginPath();bk.ellipse(x,y,w,w*.17,0,0,7);bk.fill();bk.restore()};
+const puff=(x,y,k)=>{if(k<=0||k>=1)return;for(let i=0;i<14;i++){const a=i/14*6.28,d=30+out(k)*(120+60*h(i));fr.fillStyle=`rgba(190,175,130,${.5*(1-k)})`;fr.beginPath();fr.arc(x+Math.cos(a)*d,y+Math.sin(a)*d*.3-out(k)*30*h(i+3),12+22*out(k),0,7);fr.fill()}};
+await Promise.all(['800 30px "Open Sans"','400 30px Bungee','400 30px "Permanent Marker"'].map(f=>document.fonts.load(f)));
+const W2=['500','200',{i:'i1',t:'CASH GRAB'},'300','ABDUCTED','800','x2',{i:'i4',t:'SUPER COW'},'250','600','1000',{i:'i2',t:'ZAP!'},'ABDUCTED','400','700',{i:'i5',t:'FREEZE'}];const S=await make($('#sc'),1920,1080,W2);let draw;
+
+const Q={nana:'nana-5',cal:'tony-2',bea:'bea-4',rib:'ribbit-3',gus:'chum-6',max:'wizzo-8'},ORD=['nana','bea','cal','max','rib','gus'],C={};for(const k of ORD)C[k]=chip(Q[k],175);
+const PR=document.createElement('div');PR.style.cssText='position:absolute;inset:0;z-index:3';document.body.append(PR);const logo=pic('logocut',1500,top_);logo.style.zIndex=5;
+const FL=[1.75,3.0,4.05,4.95,5.7],HERE=[ORD,['nana','cal','max','rib','gus'],['nana','cal','max','gus'],['cal','max'],['max']];
+// who goes when: [start of the beam, name]
+const UP={bea:2.05,rib:3.22,nana:4.2,gus:4.32,cal:5.1};const GY=640,D=205;
+const X=(n,k)=>{const L=HERE[n],i=L.indexOf(k);return i<0?null:800+(i-(L.length-1)/2)*D*(L.length>4?.92:.95)};
+const spot=(k,t)=>{let n=0;const sh=[2.62,3.72,4.78,5.45];while(n<4&&t>sh[n])n++;const b=X(n,k),a=n?X(n-1,k):null;if(b==null){let m=n;while(m>=0&&X(m,k)==null)m--;return X(m,k)}return a==null?b:lerp(a,b,io(u(t,sh[n-1],sh[n-1]+.26)))};
+// little prints that hang up along the top
+const prints=HERE.map((L,i)=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:0;top:0;width:236px;height:176px;background:#fffdf6;box-shadow:0 8px 18px #000b;padding:10px';d.innerHTML='<div style="position:relative;width:216px;height:140px;overflow:hidden;background:url(field.jpg) 50% 78%/330px auto"></div>';const z=[0,64,58,54,48,42,37][L.length];L.forEach((k,j)=>{const a=AV[Q[k].split('-')[0]],x=108+(j-(L.length-1)/2)*(z*.98);d.firstChild.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:${x-z/2}px;top:${84+(j%2)*7-z/2}px;width:${z}px;height:${z}px"><img src=${Q[k]}.webp style="position:absolute;left:${a[0]}%;top:${a[1]}%;width:${a[2]}%;height:${a[3]}%"></div>`)});PR.append(d);return d});
+const veil=document.createElement('div');veil.style.cssText='position:absolute;inset:0;background:#fff;z-index:9';document.body.append(veil);
+const finder=document.createElement('div');finder.style.cssText='position:absolute;inset:44px 60px;z-index:2;--c:#fffc;background:linear-gradient(var(--c),var(--c)) 0 0/70px 6px,linear-gradient(var(--c),var(--c)) 0 0/6px 70px,linear-gradient(var(--c),var(--c)) 100% 0/70px 6px,linear-gradient(var(--c),var(--c)) 100% 0/6px 70px,linear-gradient(var(--c),var(--c)) 0 100%/70px 6px,linear-gradient(var(--c),var(--c)) 0 100%/6px 70px,linear-gradient(var(--c),var(--c)) 100% 100%/70px 6px,linear-gradient(var(--c),var(--c)) 100% 100%/6px 70px;background-repeat:no-repeat';document.body.append(finder);
+const LAND={bea:[330,735],rib:[985,765],nana:[560,770],gus:[1210,735],cal:[1420,765],max:[770,735]},TIP=7.35,SPIT=8.05;
+draw=t=>{for(const k in C)put(C[k],0,0,1,0,0);put(logo,0,0,1,0,0);const wob=Math.sin(t*2)*3;$('#bg').style.transform=`scale(1.3) translate(0px,-46px)`;
+ const zoom=t<6.9?1.3:lerp(1.3,1.06,io(u(t,6.9,7.5)));$('#bg').style.transform=`scale(${zoom}) translate(0,${-46*(zoom-1.06)/.24}px)`;
+ for(const k of ORD){const n0=ORD.indexOf(k);if(t<SPIT||k=='max'){const up=UP[k]??99,x=spot(k,t),arr=u(t,.05+n0*.1,.6+n0*.1),side=n0<3?-1:1;let y=GY+(n0%2)*30,xx=x,s=1.1,r=(n0%2?.07:-.06),o=1;
+   xx=lerp(800+side*1100,x,out(arr));y-=Math.abs(Math.sin(arr*Math.PI*3))*60*(1-arr*.6);if(arr<1)r+=side*(1-arr)*-.8;
+   if(t>.95&&t<1.55)r+=Math.sin(t*16+n0*2)*.05;                       // squeezing in
+   if(t>up){const l=u(t,up+.12,up+.62);y=lerp(y,-160,inn(l));s*=lerp(1,.7,l);r+=l*3+Math.sin(t*40)*.05;o=l<1?1:0;beam(xx,-120,60,xx,GY+100,120,t,u(t,up,up+.1)*(1-u(t,up+.6,up+.75)))}
+   if(k=='max'&&t>5.75){const a=t;if(a<6.95){const lk=a<6.2?-u(a,5.95,6.05):a<6.6?lerp(-1,1,u(a,6.2,6.32)):1-u(a,6.6,6.7);xx+=lk*20;r=lk*.17}else{const j=u(a,TIP+.05,TIP+.35);y=lerp(y,735,u(a,7,7.4))-Math.sin(j*Math.PI)*70;xx=lerp(xx,770,u(a,7,7.4));s=lerp(1.1,.86,u(a,7,7.4));r=Math.sin(a*30)*.05*(a<8.6)}}
+   put(C[k],xx,y,s,r,o)}
+  else{const i=['bea','rib','nana','gus','cal'].indexOf(k),a=SPIT+i*.13,l=u(t,a,a+.62),[lx,ly]=LAND[k];if(l>0){const b=l>=1?Math.abs(Math.sin((t-a-.62)*9))*44*Math.exp(-(t-a-.62)*3.2):0;put(C[k],lerp(400,lx,l),lerp(330,ly,l)-Math.sin(l*Math.PI)*(170+i*30)-b,lerp(.25,.86,out(l)),l<1?(1-l)*-11:Math.sin(t*3+i)*.05)}}}
+ if(t>8.9){const h2=k=>Math.abs(Math.sin(t*6+k))*16*u(t,9.1,9.4)*(1-u(t,11,11.4));ORD.forEach((k,i)=>{const m=C[k].style.transform;C[k].style.transform=m.replace(/translate\(([-\d.e]+)px, ?([-\d.e]+)px\)/,(_,x,y)=>`translate(${x}px,${y-h2(i)}px)`)})}
+ // the prints
+ prints.forEach((d,i)=>{const f=FL[i],a=u(t,f+.1,f+.42),off=inn(u(t,6.95+i*.05,7.35+i*.05));d.style.display=t<f+.1?'none':'';const x=lerp(800,250+i*275,out(a))-118,y=lerp(470,150+(i%2)*14,out(a))-88-off*420,s=lerp(2.7,1,out(a));d.style.transform=`translate(${x}px,${y}px) rotate(${lerp(0,[-.07,.05,-.04,.06,-.05][i],a)+off}rad) scale(${s})`});
+ let w=0;for(const f of[...FL,9.0])w=Math.max(w,t<f?0:1-u(t,f+.03,f+.3));veil.style.opacity=w;finder.style.opacity=(1-u(t,6.6,6.9))*(Math.floor(t*2.2)%2||t>1.5?1:.65);
+ // the saucer comes down behind the last one, and tips on its side
+ let p={x:800,y:215,r:300,visible:false};let m=0;if(t>5.9){const dn=out(u(t,5.95,6.8)),tk=u(t,TIP,TIP+.5),mv=io(u(t,TIP-.05,TIP+.5)),cl2=tk>=1?Math.sin((t-TIP-.5)*38)*Math.exp(-(t-TIP-.5)*8)*7:0,sp=t>SPIT?u(t,SPIT,SPIT+.7):0,sk=sp>0&&sp<1?Math.sin(t*60)*5:0;
+  p={x:lerp(800,400,mv)+sk,y:lerp(-260,235,dn)+(1-mv)*Math.sin(t*3)*6*(dn>=1)+lerp(0,75,mv)+cl2,r:lerp(330,262,mv),look:-.1,yaw:t*.7*(1-mv),tip:tk>0?back(tk):0,pointer:back(u(t,TIP+.45,TIP+.7)),spin:t>TIP?-(1-(1-u(t,TIP,11.4))**3)*Math.PI*8:0,flick:t>TIP+.6&&t<11?Math.abs(Math.sin(t*26))*.3*(1-u(t,TIP,11.2)):0};m=sp>0&&sp<1?2:t>8.8?3:t>TIP?1:0}
+ S.pose(p);S.lights(t,m);S.draw();const lk=u(t,9.03,9.03+.4);if(t>9.03)put(logo,1130,325,.62*back(lk)*(1+.008*Math.sin(t*4)),0,1);
+ const end=u(t,11.75,12);if(end>0){veil.style.background='#06161a';veil.style.opacity=end}else veil.style.background='#fff'};window.LEN=12;
+window.seek=t=>{bk.clearRect(0,0,1600,900);fr.clearRect(0,0,1600,900);draw(t)};
+await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('missing',i.src))));seek(0);document.title='ok'
+</script>
