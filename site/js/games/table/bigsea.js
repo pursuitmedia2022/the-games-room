@@ -4,6 +4,7 @@
 // so nobody sits out. Last captain afloat finds the treasure. games/table/broadside.js has the lobby, the captains and the duel for two.
 import { h } from "../../lib/util.js";
 import { finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { phoneWait } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { coord } from "../../lib/classic3.js";
@@ -128,5 +129,6 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
   if (!life.alive) return end();
   end(); stormy?.(); music(); R.el.remove(); lookFelt("sea");
   const n = afloat(winner);
+  if (n === FLEET.length) earn("cannon", winner);
   finish(ui.body, game, players, { end: { winners: players.filter((p) => p === winner) }, lines: [`${winner.name} is the last captain afloat${n ? `, with ${n} ship${n === 1 ? "" : "s"} left` : ""}, after ${round} rounds.`, "10 points a hit, 50 a sinking, 500 for the win plus 50 for every ship left."], onAgain: again });
 }

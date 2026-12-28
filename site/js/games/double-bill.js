@@ -7,6 +7,7 @@
 // On your own, or with one phone, computer rivals make it four. The stage: lib/junglestage.js over lib/lostcity.js. Phones: phone/doublebill.js.
 import { shuffle, countdown, lifecycle } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../lib/party.js";
 import { playFilm, warm } from "../lib/film.js";
 import { LOG_FILM, goldFilm } from "../lib/junglefilm.js";
@@ -131,7 +132,7 @@ export default async function play(root, game) {
     await close(i, sceneFor(s.at, x), x.say, x.up ? "good" : "bad"); if (!life.alive) return;
     T.say(i, x.say, x.up ? "good" : "bad"); const from = s.at;
     if (x.stuck) { s.stuck = x.stuck; tell(s, { step: "hit", good: false, what: x.how, big: x.say, text: "You’re stuck. You miss your next turn." }); await (x.how === "sink" ? T.sink(i) : T.web(i)); return nap(900); }
-    if (x.how === "climb") await T.climb(i, x.to); else if (x.how === "snake") await T.snake(i, x.path || RED.path, x.to); else if (x.how === "swing") { sfx("swing"); await T.fling(i, x.to, { ms: 1100, high: 130, spin: 360 }); } else await T[x.how](i, x.to);
+    if (x.how === "climb") await T.climb(i, x.to); else if (x.how === "snake") { s.bitten = true; await T.snake(i, x.path || RED.path, x.to); } else if (x.how === "swing") { sfx("swing"); await T.fling(i, x.to, { ms: 1100, high: 130, spin: 360 }); } else await T[x.how](i, x.to);
     if (!life.alive) return; tell(s, { step: "hit", good: !!x.up, what: x.how, big: x.say, text: x.up ? `Up from ${from} to ${x.to}.` : `Back from ${from} to ${x.to}.` }); return nap(700);
   }
 
@@ -175,6 +176,7 @@ export default async function play(root, game) {
   await nap(900); await T.home(won); if (!life.alive) return;
   if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found a button."); T.L.rest(); await playFilm(goldFilm(w.p), people); if (!life.alive) return; }
   T.stop();
+  if (human && !w.bitten) earn("snake", w.p);
   finish(ui.body, game, people, {
     lines: [you(w) ? `You reached the temple in ${G.round} rounds.` : `${w.name} reached the temple first${party ? `, in ${G.round} rounds` : `. You got to stone ${me.at}`}.`],
     onAgain: () => play(root, game), end: human ? { winners: [w.p] } : { winners: [] },

@@ -10,6 +10,7 @@
 import { h, shuffle, countdown, lifecycle, sleep, getPref, setPref } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, confetti } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { play as sfx } from "../lib/fx.js";
@@ -218,6 +219,7 @@ async function reveal(T, players, guessers, target, places, giver, life) {
   for (const p of players) if (p.remote && pts.has(p.id)) phoneTell(p.id, { t: "sp", step: "res", pts: pts.get(p.id), score: p.score, square: label(...target), hex: css(...target),
     what: p === giver ? "for your clues" : (({ d, kept }) => (d === 0 ? "Bullseye" : d === 1 ? "Touching" : d === 2 ? "Two away" : "Miss") + (d < 3 && kept ? ", doubled" : ""))(res.find((r) => r.p === p)) });
   // the reaction: best news first
+  res.forEach((r) => r.d === 0 && earn("paint", r.p));
   const bull = res.filter((r) => r.d === 0), near = res.filter((r) => r.d === 1), far = res.filter((r) => r.d > 2).sort((a, b) => b.d - a.d);
   if (bull.length) { sfx("right"); talk(anyOf("bull"), "bull", { name: bull.map((r) => r.p.name).join(" and ") }); }
   else if (near.length) { sfx("right"); talk(anyOf("near"), "near", { name: near[0].p.name }); }

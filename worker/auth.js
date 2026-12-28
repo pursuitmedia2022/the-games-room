@@ -8,6 +8,7 @@ import { apiFeedback, listFeedback } from "./feedback.js";
 import { apiWallet, adminWallet } from "./wallet.js";
 import { accountRoutes } from "./accounts.js";
 import { membershipRoutes, adminMembership } from "./membership.js";
+import { trophyRoutes } from "./trophies.js";
 import { presenceRoutes, forgetPresence, isOwner } from "./presence.js";
 import { rudeName } from "./names.js";
 
@@ -216,7 +217,7 @@ const needsLogin = (p, req) => {
 // Returns a Response when the request is a login route or is blocked; null to carry on as normal.
 export async function authGate(req, env) {
   if (!env.USERS || env.LOGIN === "off") { // no logins: profiles stay on each device (lib/profile.js)
-    if (["/api/profile", "/api/wallet", "/api/cashier", "/api/intro", "/api/auth/config", "/api/account", "/api/whoson"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
+    if (["/api/profile", "/api/wallet", "/api/cashier", "/api/intro", "/api/auth/config", "/api/account", "/api/whoson", "/api/trophies"].includes(new URL(req.url).pathname)) return json({ ok: false, nologin: true });
     if (new URL(req.url).pathname === "/api/feedback") return apiFeedback(req, env, null);
     return null;
   } // no user store, or `npm run dev:nologin` for the game tests
@@ -229,6 +230,8 @@ export async function authGate(req, env) {
   if (acct) return acct;
   const mem = await membershipRoutes(req, env, url, H); // free hour, membership, the Cashier (worker/membership.js)
   if (mem) return mem;
+  const vault = await trophyRoutes(req, env, url, H); // the trophies this login has won (worker/trophies.js)
+  if (vault) return vault;
   const here = await presenceRoutes(req, env, url, H); // who is on now, for the owner only (worker/presence.js)
   if (here) return here;
   if (p === "/api/admin/membership") return (await isAdmin(req, env)) ? adminMembership(req, env, H, url) : json({ ok: false, error: "Unauthorised" }, 401);

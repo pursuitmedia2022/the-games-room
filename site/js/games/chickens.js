@@ -5,6 +5,7 @@
 // The sums: lib/henhouse.js. The fox: lib/foxshow.js. Phones: phone/chickens.js. The stage is 1600 x 900 units, scaled to the screen (css/chickens.css).
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt } from "../lib/looks.js";
@@ -279,5 +280,6 @@ export default async function play(root, game) {
   if (isParty(players)) phoneWait("Eyes on the TV. It’s a barn dance!");
   await playFilm(barnDance({ winners: best, cash: cash(top) }), players); if (!life.alive) return;
   window.removeEventListener("resize", place);
+  players.forEach((p) => p.score === 1_000_000 && earn("egg", p));
   finish(ui.body, game, players, { lines: [`${who} went home with ${cash(top)}${best.length > 1 ? " each" : ""}.`], onAgain: () => play(root, game), end: { winners: best } });
 }

@@ -14,7 +14,7 @@ import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
 import { castButton } from "./lib/cast.js";
 import { watch, soundButton, soundBack } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
-import { HUBS } from "./games/hubs.js";
+import { HUBS, HIDDEN, VAULT } from "./games/hubs.js";
 import { deal, tableDeco, playerChips } from "./lib/table.js";
 import { homeCards, hubCards } from "./lib/menucards.js";
 import { navView, navSel } from "./lib/remote.js";
@@ -33,6 +33,7 @@ import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
 import { startMember, casinoOut } from "./lib/member.js";
 import { startHere } from "./lib/here.js";
+import { vaultRoom } from "./lib/vaultroom.js";
 import { openCashier } from "./lib/cashierdesk.js";
 
 const app = document.getElementById("app");
@@ -143,7 +144,7 @@ function home() {
   const cap = caption();
   const cards = homeCards();
   app.replaceChildren(h("h1", { class: "sr-only" }, BRAND.name), h("div", { class: "table-home" }, homeSign(), h("div", { class: "deal", role: "list", "aria-label": "Game hubs" }, cards), cap.el));
-  const pick = (hubOf(lastGame) || {}).id;
+  const pick = lastGame === "vault" ? "vault" : (hubOf(lastGame) || {}).id;
   wire(cards, cap, pick);
   navView({ v: "home", sel: (cards.find((c) => c.dataset.id === pick) || cards[0]).dataset.id }, cardAct(cards));
 }
@@ -235,6 +236,16 @@ function lobbySound() {
   check();
 }
 
+/** The trophies (lib/vaultroom.js). */
+function vault(mine) {
+  menu("hub");
+  document.title = `The Vault · ${BRAND.name}`;
+  closeBtn.href = "#/"; closeBtn.setAttribute("aria-label", "Back to the table"); closeBtn.title = "Back to the table";
+  lastGame = "vault";
+  navView({ v: "tv", title: "The Vault", sub: "Look along the shelves on the TV, or use the remote below." });
+  vaultRoom(app, { alive: () => mine === session });
+}
+
 let session = 0;
 // Drinking games: the 18+ check, shown on the felt like a menu until someone confirms once on this device.
 async function gate(hb, mine) {
@@ -255,7 +266,8 @@ async function route() {
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (document.body.classList.contains("ingame")) soundBack(); // a game was muted: the next one starts with sound
   tidyFor(game && (!casinoOut() || back0) ? game.id : "");
-  if (!game || (casinoOut() && !back0)) {
+  if (id === "vault" && VAULT) return vault(mine);
+  if (!game || ((casinoOut() || HIDDEN.has(game.id)) && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));
     if (!hb) return home();
     if (hb.adult && !(await gate(hb, mine))) return;

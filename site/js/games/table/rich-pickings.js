@@ -9,6 +9,7 @@
 // The stage: lib/bumsstage.js. The rules: lib/bumsrules.js. The questions: data/bumsquestions.js. Phones: phone/bums.js. What Dickie says: data/bumslines.js.
 import { shuffle, lifecycle, sleep, countdown, clock } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
+import { earn, tally } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, party as P } from "../../lib/party.js";
 import { lookFelt } from "../../lib/looks.js";
 import { musicStart } from "../../lib/music.js";
@@ -72,7 +73,7 @@ export default async function play(root, game, again = false) {
   let boasted = -1; // who Dickie last said was in front
   /** Right or wrong: the money, the noise and Dickie. */
   async function judge(i, q, said, n, lose = n) {
-    const s = seats[i], ok = right(q, said), header = !ok && said ? S.question() : ""; if (header) S.question(`${s.name} said “${said}”`); pay(i, ok ? n : -lose); S.light(i);
+    const s = seats[i], ok = right(q, said), header = !ok && said ? S.question() : ""; if (header) S.question(`${s.name} said “${said}”`); pay(i, ok ? n : -lose); tally(s.p, ok); S.light(i);
     if (ok) { S.show(q.a[0].text, { badge: `+${money(n)}`, won: true, answer: true }); S.hop(i); if (n >= 1000) S.sparkle(30); S.hear(n >= 1000 ? "big" : "some"); quip(n >= 1600 ? "big" : "right", { n: s.name, a: q.a[0].text, k: money(n) }); }
     else { S.hear(said ? "daft" : "none"); quip(said ? "wrong" : "slow", { n: s.name, a: said, k: money(lose) }); }
     seats.forEach((_, k) => tell(k, { step: "watch", big: k === i ? (ok ? "Correct!" : "Wrong!") : `${s.name} is ${ok ? "right" : "wrong"}`, text: ok ? q.a[0].text : k === i ? `You lose ${money(lose)}` : "", ...(k === i ? { good: ok } : {}) })); await heard(ok ? 2600 : 2100); if (!alive()) return ok; if (header) S.question(header);
@@ -139,10 +140,12 @@ export default async function play(root, game, again = false) {
   const cats = deal("bumsboard", BOARD, COLS * 2, (x) => x.name), [last] = deal("bumslast", LAST, 1, (x) => x.q); tidy(); if (wanted("opening")) await opening(S, seats, (ms) => skippable(ms, "It’s showtime! Eyes on the TV")); if (!alive()) return;
   quip(again ? "again" : "hello"); watch("Welcome to the studio", "Eyes on the TV"); await heard(2400);
   await tour(cats.slice(0, COLS)); for (const [k, b] of BOARDS.entries()) { if (!alive()) return; await boardRound(b, cats.slice(k * COLS, (k + 1) * COLS), !k); if (!alive()) return; await nap(300); }
+  const front = Math.max(...seats.map((s) => s.cash)), led = seats.filter((s) => s.cash === front);
   await lastRound(last); if (!alive()) return;
   const top = Math.max(...seats.map((s) => s.cash)), won = everyone.filter((i) => seats[i].cash === top), who = won.map((i) => seats[i].name).join(" and "); seats.forEach((s) => { s.p.score = Math.max(0, s.cash); });
   tidy(); S.question(""); S.clear(); S.win(won); S.sparkle(90); S.hear("win"); quip(won.length > 1 ? "draw" : "win", { n: who, k: money(top) }); all((i) => ({ step: "watch", big: won.length > 1 && won.includes(i) ? "It’s a draw!" : won.includes(i) ? "You win!" : `${who} wins`, text: "", good: won.includes(i) }));
   await S.shout(won.length > 1 ? "It’s a draw!" : `${who} wins!`, money(top), 4200); await heard(); if (!alive()) return;
   window.removeEventListener("gamesroom:leave", over); over(); if (phones) phoneWait("That’s our show. Eyes on the TV.");
+  if (led.length === 1 && won.length === 1 && led[0] === seats[won[0]]) earn("buzzer", led[0].p);
   finish(ui.body, game, seats.map((s) => s.p), { lines: [`${who} won with ${money(top)}.`], onAgain: () => play(root, game, true) });
 }

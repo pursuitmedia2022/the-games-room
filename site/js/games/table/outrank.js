@@ -6,6 +6,7 @@
 // Rules and computer players: lib/court.js. The room on the TV: lib/thronestage.js. The intro: lib/thronefilm.js. Phones: phone/throne.js.
 import { h, lifecycle, countdown } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, party as room, phoneWait, phoneTell, COLORS } from "../../lib/party.js";
 import { choose } from "../../lib/tablegame.js";
 import { rail } from "../../lib/classic3.js";
@@ -165,6 +166,7 @@ export default async function play(root, game) {
       if (!x.p.remote) return; const mine = res.fights.filter((f) => f.who.some((p) => p.s === s)).map((f) => (f.won?.s === s ? `Your ${TITLE[f.won.n]} won.` : `Your ${TITLE[f.who.find((p) => p.s === s).n]} is in the dungeon.`));
       phoneWait([...mine, sat?.s === s ? "You\u2019re on the throne!" : sat ? `${name(sat.s)} is on the throne.` : "The throne is empty.", res.back.some((p) => p.s === s) ? "Your court is gone, but the Maid has a key. She\u2019s back." : ""].filter(Boolean).join(" "), x.p.id);
     });
+    if (fresh) { const k = seats[sat.s]; k.sat = (k.sat || 0) + 1; if (k.sat === 3) earn("throne", k.p); }
     if (fresh) { sfx("rfBanner"); R.set(null, `${name(sat.s).toUpperCase()} ${name(sat.s) === "You" ? "TAKE" : "TAKES"} THE THRONE`, `+${PTS.throne}`); await hold(1500); } else if (sat) { R.set(null, `${name(sat.s).toUpperCase()} ${name(sat.s) === "You" ? "HOLD" : "HOLDS"} THE THRONE`, `+${PTS.throne}`); await hold(900); }
     else if (res.moves.length) { R.set(null, "NOBODY IS ON THE THRONE", ""); await hold(700); }
     for (const p of res.back) if (life.alive) { R.set(null, `${name(p.s).toUpperCase()}\u2019S MAID HAS A KEY TO THE DUNGEON`, ""); await hold(1500); }

@@ -27,6 +27,13 @@ export const HUBS = [
     blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
     games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },
 ];
+// Kevin 2026-12-28: "Lets hide drinking games for the moment, and turn that card into the vault". They are all still here: true brings them back
+// (and then the vault wants another way in). ?drinks in the address does it for one page, for the tests.
+const DRINKS_ON = false || (typeof location !== "undefined" && /[?&]drinks\b/.test(location.search));
+/** Games that are put away for now: their addresses go to the home table. */
+export const HIDDEN = new Set(DRINKS_ON ? [] : HUBS.find((x) => x.id === "drinking").games);
+/** The vault's card on the home table, where Drinking Games was (lib/vaultroom.js). */
+export const VAULT = DRINKS_ON ? null : { id: "vault", name: "The Vault", rank: "J", suit: "♣", logo: "/brand/the-vault.webp", emblem: "vault", blurb: "Every trophy you’ve won, and the ones you haven’t." };
 export const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
 
 // Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away Doghouse Poker
@@ -35,5 +42,6 @@ const FULL = HUBS.map((x) => ({ hub: x, games: [...x.games] }));
 export function tableOn(casino) {
   const [party, classic, cards, drinking] = FULL;
   classic.hub.games = casino ? [...classic.games] : [...classic.games.slice(0, 4), "greedy-guts", "last-card", "mines-bigger", ...classic.games.slice(4)];
-  HUBS.splice(0, HUBS.length, ...(casino ? [party, classic, cards, drinking] : [party, classic, drinking]).map((x) => x.hub));
+  HUBS.splice(0, HUBS.length, ...(casino ? [party, classic, cards, drinking] : [party, classic, drinking]).filter((x) => x !== drinking || DRINKS_ON).map((x) => x.hub));
 }
+tableOn(true);

@@ -1,7 +1,7 @@
 // The court cards on the home table and each hub page. Shared by the TV (main.js) and the phone controller (play.js),
 // so the host's phone swipes through exactly the same cards the TV deals (Kevin 2026-12-16, phone remote concept B).
 import { GAMES } from "../games/index.js";
-import { HUBS, RANKS } from "../games/hubs.js";
+import { HUBS, RANKS, VAULT } from "../games/hubs.js";
 import { courtCard } from "./table.js";
 
 // Each coming-soon game's logo (exported from tools/hubs/mock/_gamelogos.html by tools/hubs/export_game_logos.cjs).
@@ -13,13 +13,15 @@ export function playersOf(text) {
   const one = /(\d+) player/.exec(text); return one ? one[1] : "";
 }
 
-/** The four hub cards on the home table. */
+/** The hub cards on the home table, and the vault. */
 export function homeCards() {
-  return HUBS.map((x) => {
+  const cards = HUBS.map((x) => {
     const n = (x.games || []).length + (x.soon || []).length;
     return courtCard({ href: "#/hub/" + x.id, rank: x.rank, suit: x.suit, emblem: x.emblem, logo: x.logo, label: `${x.name}, ${n} games`,
       data: { id: x.id, players: x.players, games: String(n), soon: x.games && x.games.length ? "" : "1", title: x.name, blurb: x.blurb, adult: x.adult ? "1" : "" } });
   });
+  if (VAULT) cards.push(courtCard({ href: "#/vault", rank: VAULT.rank, suit: VAULT.suit, emblem: VAULT.emblem, logo: VAULT.logo, label: VAULT.name, data: { id: VAULT.id, title: VAULT.name, blurb: VAULT.blurb } }));
+  return cards;
 }
 
 /** A hub's game cards (built games, then its coming-soon ones). best(id) gives the best score shown on a card. */

@@ -5,6 +5,7 @@
 // everyone else looks away while each player peeks at their card. Sounds: lib/sfx-phony.js. Words: data/phony.js.
 import { h, lifecycle, shuffle, countdown } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, party as P, phoneTell, phoneWait, timerBar } from "../../lib/party.js";
 import { choose as chooseT, wait, optionRow, howMany } from "../../lib/tablegame.js";
 import { iconFor } from "../../lib/players.js";
@@ -282,6 +283,7 @@ export default async function play(root, game) {
     }
 
     /* ----- points ----- */
+    if (!caught || guessed) earn("mask", phony);
     const gained = scoreRound(players.map((p) => p.id), phony.id, votes, caught, guessed);
     for (const p of players) p.score += gained.get(p.id);
     T.points(gained);

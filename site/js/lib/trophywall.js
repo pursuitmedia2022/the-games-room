@@ -2,10 +2,9 @@
 // Every section of the games stands side by side under its own logo, and the whole wall slides along. Laid out on a 1920 x 1080 page; --u scales it (css/vault.css).
 import { h } from "./util.js";
 import { TROPHIES } from "../data/trophies.js";
-import { HUBS } from "../games/hubs.js";
 
 const SLOT = 196, GAP = 24, APART = 190; // a slot's width, the space between two, and between two sections
-const ALL = [["party", "Trivia Games", "/brand/hubs/trivia-games.svg", 256], ["classic", "Board Games", "/brand/hubs/board-games.svg", 300], ["casino", "Card & Dice", "/brand/hubs/card-games.svg", 262], ["top", "Top Prizes", "", 256]]; // the last number is how tall the logo is, because some have more room round them;
+const ALL = [["party", "Trivia Games", "/brand/hubs/trivia-games.svg", 256], ["classic", "Board Games", "/brand/hubs/board-games.svg", 300], ["casino", "Card & Dice", "/brand/hubs/card-games.svg", 262], ["top", "Top Prizes", "/brand/the-vault.webp", 300]]; // the last number is how tall the logo is, because some have more room round them
 const u = (n) => `calc(var(--u) * ${n})`;
 
 /** won = the ids of the trophies this login has. Returns the wall and how to move it: go(section), pick(id). */
@@ -35,4 +34,3 @@ export function trophyWall(won) {
   go(here);
   return { el, secs, go, pick, at, get here() { return here; } };
 }
-export const HUB_OF = (sec) => HUBS.find((x) => x.id === sec);

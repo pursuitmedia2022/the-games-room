@@ -9,6 +9,9 @@ import { PIX, godsSfx as sfx } from "../lib/gods.js";
 import { PLATES, weigh, liftFor, riddleFor, floodSums, couples, work } from "../lib/sums.js";
 import { think, knows } from "../lib/rivals.js";
 import { keyPad, platePad, plateEl, heartPad } from "../lib/sumpad.js";
+import { earn } from "../lib/trophies.js";
+
+const beat = (p) => { p.gods++; }; // came out on top of one of the four
 
 const LIFTS = 3, RIDDLES = 5, LIFT_MS = 30_000, RIDDLE_MS = 25_000, FLOOD_MS = 45_000, HEARTS_MS = 50_000, DRY = 5; // DRY: right answers it takes to stay out of the water
 const PTS = 100, FIRST = 50, EACH = 20, COUPLE = 50; // a perfect lift or riddle; extra for the first of them; each quick sum in the flood; a couple
@@ -68,7 +71,7 @@ export async function challenges(G) {
       const sum = `${(good[0]?.on || on).slice().sort((a, b) => a - b).map((i) => PLATES[i]).join(" + ")} = ${target}`;
       if (!remote) side(big(res[0].ok ? "Perfect lift!" : res[0].w ? "Wrong weight!" : "Too slow!"), h("p", { class: "sg-onbar" }, sum));
       news(good.length === players.length ? "Everybody’s spot on!" : good.length ? `${good.length > 3 ? `${good.length} of you` : names(good.map((r) => r.p.name))} got it!` : "Nobody got it!", h("p", { class: "sum" }, sum), quick);
-      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, r.by)); heights();
+      await hold(900); if (!at()) return; good.forEach((r) => { move(r.p, r.by); beat(r.p); }); heights();
       res.forEach((r) => did(r.p, r.ok, r.ok ? "Perfect lift!" : r.w === null ? "Too slow!" : "Wrong weight!", r.ok || r.w === null ? sum + (r.extra && `.${r.extra}`) : `You loaded ${r.w}. ${sum}`, r.by));
       await hold(4200, true);
     }
@@ -89,7 +92,7 @@ export async function challenges(G) {
       const res = players.map((p) => ({ p, v: got.get(p.id), ok: got.get(p.id) === a })), good = res.filter((r) => r.ok), quick = pay(res, order);
       act(good.length ? "hop" : "flop"); sfx(good.length ? "right" : "none"); say(one(good.length ? SAYS.athena.good : SAYS.athena.bad)); res.forEach((r) => tag(r.p, r.v === null ? "Nothing" : r.v.toLocaleString("en-AU"), r.ok ? "good" : "bad"));
       if (remote) slab("stones", row.map((n) => stone(n)), stone(a, "q"), h("p", {}, how, quick ? ` ${quick.textContent}` : "")); else { side(big(res[0].ok ? "Right!" : `It was ${a}!`), h("div", { class: "sg-seq" }, `${row.join(", ")}, `, gold(a)), h("p", {}, how)); news(good.length === players.length ? "The owl is impressed!" : good.length ? `${names(good.map((r) => r.p.name))} got it!` : "The owl saw that coming!", h("p", { class: "sum" }, how), quick); }
-      await hold(900); if (!at()) return; good.forEach((r) => move(r.p, r.by)); heights();
+      await hold(900); if (!at()) return; good.forEach((r) => { move(r.p, r.by); beat(r.p); }); heights();
       res.forEach((r) => did(r.p, r.ok, r.ok ? "Right!" : r.v === null ? "Too slow!" : "Not quite!", `${row.join(", ")}, ${a}. ${how}${r.extra}`, r.by)); await hold(4600, true);
     }
   }
@@ -132,7 +135,7 @@ export async function challenges(G) {
     const best = Math.max(...players.map((p) => st.get(p.id).right)), res = players.map((p) => { const n = st.get(p.id).right; return { p, n, top: n >= DRY && n === best, by: n < DRY ? -100 : n * EACH + (n === best ? 200 : 100) }; }), wet = res.filter((r) => r.by < 0), top = res.filter((r) => r.top);
     clearTags(); res.forEach((r) => tag(r.p, r.by < 0 ? "Glug" : `${r.n} right`, r.by < 0 ? "bad" : r.top ? "gold" : "good")); say(!wet.length ? SAYS.poseidon.good[0] : wet.length === players.length ? SAYS.poseidon.bad[0] : SAYS.poseidon.some); act("hop"); sfx(wet.length ? "glug" : "right"); mid.querySelector(".sg-side")?.remove();
     news(!wet.length ? "Everybody stayed dry!" : wet.length === players.length ? "Everybody got wet!" : `${top.length > 3 ? `${top.length} of you` : names(top.map((r) => r.p.name))} climbed the highest!`, h("p", {}, `${best} right${top.length > 1 ? " each" : ""}.${wet.length && wet.length < 4 && wet.length < players.length ? ` ${names(wet.map((r) => r.p.name))} went under.` : ""}`));
-    await hold(1500); if (!at()) return; water.classList.add("out"); water.style.transform = "translateY(900px)"; flood.clear(); heights(); res.forEach((r) => move(r.p, r.by)); sfx(wet.length ? "zap" : "up");
+    await hold(1500); if (!at()) return; water.classList.add("out"); water.style.transform = "translateY(900px)"; flood.clear(); heights(); top.forEach((r) => beat(r.p)); res.forEach((r) => move(r.p, r.by)); sfx(wet.length ? "zap" : "up");
     res.forEach((r) => did(r.p, r.by > 0, r.by < 0 ? "Glug!" : r.top ? "Highest of all!" : "Nice and dry!", `You got ${r.n} right.`, r.by)); await hold(4600, true);
   }
 
@@ -162,11 +165,12 @@ export async function challenges(G) {
     await race(HEARTS_MS, (l) => { left = l; for (const b of bots) if (open && l <= b.next) { b.next = l - b.pace * (.7 + Math.random() * .6); court(b.p); } }, (end) => { finish = end; sync(); }); open = false; stop(); clearTimeout(chatter); pad.stop(); if (!at()) return;
     const best = Math.max(...players.map((p) => st.get(p.id).n)), top = players.filter((p) => st.get(p.id).n === best); say(SAYS.aphrodite.bye); act("hop"); sfx("over"); mid.querySelector(".sg-side")?.remove();
     news(!best ? "Nobody found love!" : `${top.length > 3 ? `${top.length} of you are` : top.length > 1 ? `${names(top.map((p) => p.name))} are` : `${top[0].name} is`} the best matchmaker${top.length > 1 ? "s" : ""}!`, h("p", {}, found === total ? "Every single number has been taken." : `${couple(best)}${top.length > 1 ? " each" : ""}. ${total - found} never found each other.`));
-    if (best) { await hold(1400); if (!at()) return; top.forEach((p) => move(p, 100)); sfx("up"); }
+    if (best) { await hold(1400); if (!at()) return; top.forEach((p) => { move(p, 100); beat(p); }); sfx("up"); }
     players.forEach((p) => { const { n } = st.get(p.id), won = n > 0 && n === best; did(p, n > 0, n ? couple(n) + "!" : "No couples!", won ? "The best matchmaker, for 100 extra!" : n ? "Aphrodite wants you at every wedding." : "Aphrodite says it’s them, not you.", won ? 100 : 0); }); await hold(5000, true);
   }
 
+  players.forEach((p) => { p.gods = 0; });
   stage.classList.add("trial");
   for (const go of [gym, riddles, deep, hearts]) { if (!at()) return; await go(); }
-  clearTimeout(chatter); if (!at()) return; stage.classList.remove("trial"); delete stage.dataset.god; mid.replaceChildren(); under("");
+  clearTimeout(chatter); if (!at()) return; stage.classList.remove("trial"); players.forEach((p) => p.gods === 4 && earn("zeus", p)); delete stage.dataset.god; mid.replaceChildren(); under("");
 }

@@ -9,6 +9,7 @@
 // up to five seats. Engine + brains: lib/holdem.js. Look: css/doghouse.css. Pictures: tools/holdem/paint.py, tools/profile-chips.
 import { h, shuffle, countdown, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, confetti } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../../lib/party.js";
 import { chipEl as playerChip } from "../../lib/players.js";
 import { deck as newDeck, cardEl } from "../../lib/cards.js";
@@ -138,6 +139,7 @@ export default async function play(root, game) {
     await playFilm(walkFilm(seats.filter((s) => s.p && s.chips === top.chips).map((s) => s.p)), sitting); if (!life.alive) return;
   }
   // a dog with the most chips means nobody is best in show
+  if (top?.p && seats.every((s) => s === top || s.chips <= 0)) earn("dog", top.p);
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: lines.filter(Boolean), end: { winners: top?.p && top.chips > 0 ? seats.filter((s) => s.p && s.chips === top.chips).map((s) => s.p) : [] } });
 }
 

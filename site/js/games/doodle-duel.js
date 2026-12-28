@@ -10,6 +10,7 @@
 import { h, shuffle, countdown, lifecycle, tens, timerBar, sleep, getPref, setPref } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish, nextOrAuto, scoreHud } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, roundLine, phoneWait, phoneTell, party as P, ladder } from "../lib/party.js";
 import { choiceRound } from "../lib/rounds.js";
 import { badge, chipEl } from "../lib/players.js";
@@ -218,6 +219,7 @@ async function playersDraw(ui, players, life) {
     /* --- the reveal --- */
     pad?.ring.el.remove();
     setWord(shown(word).toUpperCase(), true);
+    if (guessers.length && got.size >= guessers.length) earn("mammoth", artist);
     const line = new Map();
     for (const q of guessers) line.set(q.id, { ok: got.has(q.id), pts: got.get(q.id) || 0 });
     line.set(artist.id, { ok: got.size > 0, pts: got.size * tens(base / 2) });

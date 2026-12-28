@@ -4,6 +4,7 @@
 // The rules: lib/greedyrules.js. The treasure: lib/hoard.js. Phones: phone/greedyguts.js. The stage is 1600 units wide, scaled to the screen (css/greedy.css).
 import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, party } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt } from "../lib/looks.js";
@@ -189,7 +190,7 @@ export default async function play(root, game) {
     else if (r.more) { sfx("more"); say(line("hand", v)); }
     else if (!r.full) say(line(r.value > 8 ? "high" : "low", v), false);
     await hold(r.full ? 520 : 260); if (!life.alive) return;
-    if (r.full) await topple(m.to);
+    if (r.full) { p.woke = true; await topple(m.to); }
     busy = false; if (life.alive) paint();
   }
   const paintSeats = () => { const b = myTurn; myTurn = false; paintTops(); myTurn = b; };
@@ -236,5 +237,6 @@ export default async function play(root, game) {
   towers.forEach((t, i) => setTimeout(() => life.alive && t.fall(), 250 + i * 260)); setTimeout(() => life.alive && sfx("crash"), 260);
   await hold(4200); if (!life.alive) return;
   window.removeEventListener("resize", place);
+  if (!win.woke) earn("dragon", win);
   finish(ui.body, game, players, { lines: [`${win.name} got rid of all ${length} cards.`], onAgain: () => play(root, game), end: { winners: [win] } });
 }

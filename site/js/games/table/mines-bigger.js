@@ -6,6 +6,7 @@
 // The stage: lib/dropstage.js. The physics: lib/weight.js. The stones and speeds: lib/droprules.js. Phones: phone/pyramid.js. What the Pharaoh says: data/pharaohlines.js.
 import { shuffle, lifecycle, getPref, setPref } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../../lib/party.js";
 import { getBoard } from "../../lib/scores.js";
 import { lookFelt } from "../../lib/looks.js";
@@ -56,7 +57,7 @@ export default async function play(root, game) {
   const S = dropStage(ui, seats, { says, record, party, hint: party ? "Everybody drops from their phone" : "Tap to drop", on: {
     roll: (round, sp, swing) => { id = `${round}-${Math.random().toString(36).slice(2, 6)}`; seats.forEach((s, i) => !out.has(i) && tell(s, { step: "roll", name: sp[0], w: sp[1], pic: sp[2], of: sp[3], tall: sp[4], swing, k: S.towers[i].k, n: S.towers[i].n })); },
     swing: () => { swung = performance.now(); seats.forEach((s, i) => !out.has(i) && tell(s, { step: "drop", id, n: S.towers[i].n })); },
-    landed: (i, r) => tell(seats[i], { step: "landed", ...r }),
+    landed: (i, r) => { if (r.what === "miss") seats[i].dropped = true; tell(seats[i], { step: "landed", ...r }); },
     out: (i, best) => { out.add(i); tell(seats[i], { step: "out", best }); },
   } });
   // A tap says how long after "drop" arrived the finger came down. What is left of the wait was spent on the way there and back, so half of it is how old the tap is.
@@ -73,6 +74,7 @@ export default async function play(root, game) {
   if (human) { // up past the moon they go
     if (party) phoneWait("Eyes on the TV. The Pharaoh needs a telescope."); await playFilm(moonFilm(w.p), people); if (!life.alive) return;
   }
+  if (human && !w.dropped) earn("cat", w.p);
   finish(ui.body, game, people, {
     lines: [you(w) ? `You built the tallest: ${metres(best)}.` : `${w.name} built the tallest: ${metres(best)}.${party ? "" : ` Yours reached ${metres(people[0].score)}.`}`],
     onAgain: () => play(root, game), end: { winners: human ? [w.p] : [] },

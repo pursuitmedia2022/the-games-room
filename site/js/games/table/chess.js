@@ -6,6 +6,7 @@
 // and the move shows on the TV. The TV also takes clicks or the remote.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../../lib/party.js";
 import { wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
@@ -251,6 +252,7 @@ export default async function game_(root, game) {
   }
   async function scores() {
     if (w && !w.cpu) { if (party) phoneWait("Eyes on the TV!"); await playFilm(chairFilm(w, result, humans), humans); if (!life.alive) return; } // the winner gets the royal chair
-    finish(ui.body, game, humans.slice(0, 2), { end: { winners: w ? (w.cpu ? [] : [w]) : humans.slice(0, 2), title: w ? undefined : "The goose is shared" }, lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
+    if (w && !w.cpu && !party && depth === 3) earn("goose", w);
+    finish(ui.body, game, humans.slice(0, 2), { end: { draw: !w, winners: w ? (w.cpu ? [] : [w]) : humans.slice(0, 2), title: w ? undefined : "The goose is shared" }, lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
   }
 }

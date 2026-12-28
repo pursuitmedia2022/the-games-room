@@ -5,6 +5,7 @@
 // (lib/fivestage.js); small screens keep the plain dice and score card.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
 import { choose, wait } from "../../lib/tablegame.js";
 import { dieEl, roll, DIE_FACE } from "../../lib/cards.js";
@@ -219,6 +220,7 @@ export default async function play(root, game) {
       if (!life.alive || pickBox == null) return;
       const c = CATS.find((x) => x.id === pickBox.replace("box:", "")) || open[0];
       const pts = c.score(dice);
+      if (new Set(dice).size === 1) earn("dice", p);
       p.card[c.id] = pts;
       p.score = total(p.card);
       if (tv) { tv.clear(); drawDice(null); if (pts) tv.points(p, pts); else tv.out(p); tv.say(p, pts ? headline() : `Out you go, ${p.name}!`, pts ? `${c.name} for ${pts}` : `Nothing for ${c.name.toLowerCase()}`); tv.board(p, null, { just: c.id }); }

@@ -13,6 +13,7 @@
 // Twice a game the lights go out and everyone shines a torch at who they think is a Rat: whoever is lit up most can't be Right Hand next.
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { mark } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait } from "../../lib/party.js";
 import { choose as chooseT, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { tableTheme } from "../../lib/classic3.js";
@@ -395,5 +396,6 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   S.off(); document.body.dataset.felt = "mob";
+  humans.filter(won).forEach((p) => mark(winner === "R" ? "rat" : "family", p));
   finish(ui.body, game, humans.slice(0, 8), { end: { winners: humans.filter(won), title: winner === "R" ? "The Rats win" : "The Family wins" }, lines: [why, "500 for being on the winning side, plus 100 if you made it to the end."], onAgain: () => play(root, game) });
 }

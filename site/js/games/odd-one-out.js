@@ -6,6 +6,7 @@
 import { h, shuffle, timerBar, lifecycle, countdown, clock, tens } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { answerChip } from "../lib/chips.js";
@@ -215,7 +216,7 @@ export default async function play(root, game) {
     const items = shuffle(set.items), got = await ask(items, set.odd); if (!life.alive) return;
     const good = [], bad = [], fell = [], out = [], low = [];
     for (const p of players) {
-      const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea;
+      const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea; tally(p, ok); if (!ok) s.slipped = true;
       if (ok) {
         good.push(p); s.lazy = 1.3;
         if (s.sea) { s.sea = false; s.born = T; s.d = 0; s.v = 0; s.m = 120; s.body.classList.remove("bitten"); out.push(p); } else s.m += tens(60 + 70 * (r.left / MS));
@@ -257,6 +258,7 @@ export default async function play(root, game) {
     await playFilm(congaFilm(best), players); if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
+  if (top) best.forEach((p) => !st.get(p.id).slipped && earn("shark", p));
   finish(ui.body, game, players, {
     lines: [`${deck.length} rounds. Your score is how high you finished, in metres.`],
     onAgain: () => play(root, game),

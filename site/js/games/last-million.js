@@ -7,6 +7,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
@@ -134,7 +135,7 @@ export default async function play(root, game) {
     if (!life.alive) return res;
     for (const p of players) if (!res.has(p.id)) res.set(p.id, { value: null, ok: false }); // computer players who are out don't answer
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
-    playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
+    playing.forEach((p) => tally(p, res.get(p.id).ok)); playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
     sfx(playing.some((p) => res.get(p.id).ok) ? "right" : "wrong");
     await hold(1400);
     return res;
@@ -231,6 +232,7 @@ export default async function play(root, game) {
   if (top) { await playFilm(winFilm(best, top), players); if (!life.alive) return; } // the winner goes shopping
   rain?.remove(); vault.stop();
   window.removeEventListener("resize", place);
+  if (top === 1_000_000) best.forEach((p) => earn("million", p));
   finish(ui.body, game, players, {
     lines: top ? [best.length > 1 ? `${names(best.map((p) => p.name))} walked out with ${money(top)} each.` : `${best[0].name} walked out with ${money(top)}.`] : ["Nobody walked out with a cent."],
     onAgain: () => play(root, game),

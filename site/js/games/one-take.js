@@ -9,6 +9,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, collect, party, phoneWait, COLORS } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
@@ -259,7 +260,7 @@ export default async function play(root, game) {
     live = false; aims(); foot.time(null);
     if (!life.alive) return res;
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
-    playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
+    playing.forEach((p) => tally(p, res.get(p.id).ok)); playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
     laeSfx(playing.some((p) => res.get(p.id).ok) ? "right" : "wrong");
     await hold(1300);
     return res;
@@ -382,6 +383,7 @@ export default async function play(root, game) {
     const won = inPlay(), bonus = worth() * 3; won.forEach((p) => { p.score += bonus; }); paint();
     lights.mood("party"); laeSfx("win"); won.forEach((p) => spot.get(p.id).el.classList.add("win"));
     title(won.length === 1 ? (won[0] === me ? "You win the round!" : `${won[0].name} wins the round!`) : "The round is shared!", `${won.length === 1 ? "Last one standing" : big(few(won))}: ${bonus.toLocaleString()} bonus points${won.length > 1 ? " each" : ""}.`);
+    if (won.length === 1) earn("rex", won[0]);
     rex.shine(round); const cheers = rex.say(won.length > 1 ? "shared" : "won", { a: won[0].name, ms: 4200 });
     players.forEach((p) => tell(p, { step: won.includes(p) ? "won" : "lost", pts: bonus, score: p.score, who: names(won.map((x) => x.name)) }));
     warm(rexScene(["pit", "roof", "rain"][round - 1])); await rest(`w${round}`, cheers); if (!life.alive) return; won.forEach((p) => spot.get(p.id).el.classList.remove("win"));

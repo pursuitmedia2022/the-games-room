@@ -8,6 +8,7 @@
 // Solo: you against two rival detectives, with your notebook on the TV. The stage and its pictures: lib/mostage.js, lib/motivecast.js.
 import { h, lifecycle, shuffle, countdown } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../../lib/party.js";
 import { cpuPlayer } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
@@ -213,6 +214,7 @@ export default async function play(root, game) {
     await playFilm(cellFilm(best, sol.s), humans); if (!life.alive) return;
   }
   document.body.classList.remove("mo-on"); R.el.remove();
+  best.forEach((p) => !p.wrong && earn("house", p));
   finish(ui.body, game, humans, { end: { winners: best }, lines: [winners.length ? `${names(winners.map((w) => w.name + (w.cpu ? " (computer)" : "")))} solved it ${hour < NIGHT ? `at ${hourName(hour).replace("Midnight", "midnight").replace(/^\w/, (c) => c.toLowerCase())}` : "at dawn"}.` : "Nobody solved it.", "500 for solving the case, 50 for every hour left, and 10 for everything you ruled out."], onAgain: () => play(root, game) });
 
   /* ================= the pieces of an hour ================= */

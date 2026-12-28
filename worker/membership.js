@@ -19,6 +19,7 @@
 //   GET|POST /api/admin/membership        -> look at / give free memberships { users: [..], gift: true|false, used? }
 // Secrets for real use (Cloudflare dashboard, never in the repo): STRIPE_SECRET, STRIPE_WEBHOOK_SECRET.
 import { DurableObject } from "cloudflare:workers";
+import { blank, gameDone } from "../site/js/data/trophyrules.js";
 
 const SWITCH = { on: false, testers: ["kevin"] };
 const REAL_PAYMENTS = false;
@@ -71,6 +72,9 @@ export class Member extends DurableObject {
     const add = Math.max(0, Math.min(Number(sec) || 0, 90, passed));
     return this.patch({ used: Math.min(total, Math.round(m.used + add)), last: now });
   }
+  // The vault (worker/trophies.js).
+  async trophies() { return (await this.ctx.storage.get("trophies")) || blank(); }
+  async gameDone(r) { const t = await this.trophies(), fresh = gameDone(t, r, Date.now()); await this.ctx.storage.put("trophies", t); return { won: t.won, fresh }; }
   async wipe() { await this.ctx.storage.deleteAll(); }
 }
 

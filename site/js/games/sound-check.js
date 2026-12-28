@@ -9,6 +9,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
@@ -130,6 +131,7 @@ export default async function play(root, game) {
     }
     if (!life.alive) return res;
     upTo(clues.length);
+    players.forEach((p) => res.has(p.id) && tally(p, res.get(p.id).ok));
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
     players.forEach((p) => { const r = res.get(p.id), i = q.opts.indexOf(r.value); house.tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
     sfx(players.some((p) => res.get(p.id).ok) ? "right" : "wrong");
@@ -228,6 +230,7 @@ export default async function play(root, game) {
   await hold(5600, true); if (!life.alive) return;
   if (won) { if (party.room) phoneWait("Eyes on the TV! Somebody’s on the chandelier."); await playFilm(swingFilm(best), players); if (!life.alive) return; } // not when the Phantom gets everybody
   ph.stop(); window.removeEventListener("resize", place);
+  best.forEach((p) => p.candles === CANDLES && earn("candles", p));
   finish(ui.body, game, players, {
     lines: [over === "last" ? `${called(best)} had the last candle burning.` : `${called(best)} made it to the final curtain.`],
     onAgain: () => play(root, game), end: { winners: best },

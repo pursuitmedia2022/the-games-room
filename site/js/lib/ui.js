@@ -18,6 +18,7 @@ import { getBoard, submitScore, qualifies, boardTable, lastName, rememberName } 
 import { party, gamePlayers, isParty, phoneWait, phoneTell, standings, joinHost } from "./party.js";
 import { navView, navSel, navBar } from "./remote.js";
 import { warmBrief } from "./brief.js";
+import { gameOver } from "./trophies.js";
 import { HUBS } from "../games/hubs.js";
 
 const htmlEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
@@ -210,6 +211,11 @@ export function confetti() {
  * online = the player at this screen, at a table with other homes: only their score goes on the board from here.
  * meter = { label, value, of }: a goal shown as a filling bar (Five Dice's top bonus).
  */
+/** The game is over: tell the vault, and hand over anything new (lib/trophies.js, lib/trophyaward.js). */
+export async function trophyMoment(r) {
+  const fresh = await gameOver(r);
+  if (fresh.length) (await import("./trophyaward.js")).award(fresh);
+}
 export function finish(body, game, players, { lines = [], meter = null, onAgain, end = {}, online = null } = {}) {
   const party_ = players.length > 1 || isParty(players), people = players.filter((p) => !p.cpu); // computer players (lib/rivals.js) stand on the page, never on the high score board
   const lone = !online && people.length === 1 && !people[0].remote; // one person at the TV types their own name in
@@ -249,6 +255,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
   if (lines.length) note.append(...lines.map((l) => h("p", {}, l)));
   body.replaceChildren(page);
   payoutSound(page, cashierMusic(game.id, page));
+  trophyMoment({ game: game.id, players, winners: end.draw ? [] : end.winners || (top > 0 ? players.filter((p) => p.score === top) : []), against: !!end.winners || players.some((p) => p.cpu), me: online });
   // The host's phone gets PLAY AGAIN and OTHER GAMES (back to this game's hub).
   const hub = HUBS.find((x) => (x.games || []).includes(game.id));
   const offBar = navBar([{ id: "again", label: "Play again" }, { id: "games", label: "Other games" }], (id) => {

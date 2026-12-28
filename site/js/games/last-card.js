@@ -8,6 +8,7 @@
 // halftone flash (LAST CARD!). Cards and art: lib/lastcard.js. Lines: data/lclines.js.
 import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
 import { shell, intro, finish, nextOrAuto, confetti } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { CAST } from "../lib/chipcast.js";
@@ -122,6 +123,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   if (!party && top.kind === "local" && top.score > 0) confetti();
+  if (top.score > 0) seats.forEach((s) => best.includes(s.p) && !s.caught && earn("card", s.p));
   finish(ui.body, game, people, { onAgain: () => play(root, game), lines: party ? [] : [`Table winner: ${top.name} with ${top.score}`], end: { winners: top.score > 0 ? best : [] } }); // one of the characters won? Then nobody got the cape
 }
 function shuffleSeats(seats) { const s = shuffle(seats.slice()); seats.splice(0, seats.length, ...s); }
@@ -508,6 +510,7 @@ async function playHand(G) {
     st.catchOn = null;
     if (res.self) { s.called = true; react("last", s); paint(); await flash(s); return; }
     if (res.by) {
+      s.caught = true;
       sfx("busted");
       if (res.by.cpu && Math.random() < 0.7) say(res.by.cpu, lineOf(res.by.cpu, "catch", { name: s.name }));
       else if (s.cpu) say(s.cpu, lineOf(s.cpu, "busted", {}));

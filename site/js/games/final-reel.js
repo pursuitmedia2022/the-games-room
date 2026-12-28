@@ -25,7 +25,8 @@ import { stageHtml, stageBoard, loadStage, backdrop } from "../lib/reelstage.js"
 import { REEL_FILM } from "../lib/reelfilm.js";
 import { playFilm, warm } from "../lib/film.js";
 import { giantFilm } from "../lib/reelwinfilm.js";
-import { RESTART_SVG } from "../lib/ui.js";
+import { RESTART_SVG, trophyMoment } from "../lib/ui.js";
+import { earn } from "../lib/trophies.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 import { brief } from "../lib/brief.js";
 const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
@@ -484,7 +485,7 @@ export default function play(root, game) {
     let title, sub = "", nxt;
     if (right) {
       p.score = (p.score || 0) + 10;
-      if (Q.fin) { G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
+      if (Q.fin) { if (!p.fins) earn("reel", p); G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
         p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat;
         title = `Correct! ${p.name} wins the ${cat.name} piece.`;
@@ -494,7 +495,7 @@ export default function play(root, game) {
     } else {
       title = i < 0 ? "Time's up." : "Not quite.";
       sub = `The answer was ${Q.answers[Q.correct]}.`;
-      nxt = "pass";
+      nxt = "pass"; if (Q.fin) p.fins = 1;
     }
     Q.next = nxt;
     p.miss = right ? 0 : (p.miss || 0) + 1;
@@ -578,6 +579,7 @@ export default function play(root, game) {
     $(".fr-cash").replaceChildren(endPage(game.id, cp, 1, { side, foot: btns }));
     const end = $(".fr-cash .cashier"); if (soundOn()) payoutSound(end, cashierMusic(game.id, end));
     focusFirst("#fr-again");
+    trophyMoment({ game: game.id, players: G.players, winners: [w], against: G.players.some((p) => p.cpu) });
     // Scores go on the online board (computer players don't count).
     const humans = G.players.filter((p) => !p.cpu);
     const mode = humans.length > 1 || humans.some((p) => p.remote) ? "party" : "solo";

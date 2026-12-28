@@ -5,6 +5,7 @@
 // The stage: lib/letterstage.js. The beam-ups: lib/letterscenes.js. The sums: lib/letterrules.js. Phones: phone/letter.js. The words: data/letterphrases.js.
 import { shuffle, lifecycle, sleep, countdown, clock } from "../../lib/util.js";
 import { shell, intro, finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../../lib/party.js";
 import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
@@ -171,7 +172,7 @@ export default async function play(root, game) {
       if (quiet >= N + 1 && quiet % N === 1) { const h = [...new Set(text)].filter((c) => isLetter(c) && !shown.has(c)); if (h.length > 1) { S.say("You’re all hopeless. Have one on us."); await nap(900); const c = one(h); tried.add(c); shown.add(c); S.tryLetter(c); await S.reveal(c); quiet = 1; await nap(500); } } // nobody is getting anywhere
     }
     if (!alive()) return; S.turn(won); S.stakes(""); turn = -1; const bonus = BONUS * (round === ROUNDS ? 2 : 1);
-    if (won >= 0) { S.quip("solve", { n: who(won) }); pay(won, bonus); shown = new Set([...text].filter(isLetter)); all(); seats.forEach((_, k) => tell(k, { step: "solved", who: who(won), mine: k === won, text, bonus: money(bonus) })); await Promise.all([S.solved(true), (async () => { await nap(500); S.hear("chips"); })()]); }
+    if (won >= 0) { S.quip("solve", { n: who(won) }); if (seats[won].p && [...text].filter((c) => shown.has(c)).length <= 5) earn("ufo", seats[won].p); pay(won, bonus); shown = new Set([...text].filter(isLetter)); all(); seats.forEach((_, k) => tell(k, { step: "solved", who: who(won), mine: k === won, text, bonus: money(bonus) })); await Promise.all([S.solved(true), (async () => { await nap(500); S.hear("chips"); })()]); }
     if (!alive()) return; purse.forEach((m, k) => { bank[k] += m; purse[k] = 0; }); await nap(won >= 0 ? 700 : 100);
   }
   at("end"); const best = Math.max(...bank), winners = seats.filter((_, i) => bank[i] === best); people.forEach((p) => { p.score = bank[seats.findIndex((s) => s.id === p.id)] || 0; });

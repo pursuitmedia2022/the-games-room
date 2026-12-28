@@ -7,6 +7,7 @@
 import { h, shuffle, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, phoneWait, party } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
@@ -105,6 +106,7 @@ export default async function play(root, game) {
     }
     set.clock(false);
     if (!life.alive) return res;
+    players.forEach((p) => tally(p, !!res.get(p.id)?.ok));
     for (const r of res.values()) r.pts = r.ok ? 100 + tens(Math.min(1, r.left / (ms * .9)) * 100) : -50; // the first moments, spent reading, cost nothing
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
     players.forEach((p) => set.tag(p, res.get(p.id).ok ? "good" : "bad"));
@@ -243,6 +245,7 @@ export default async function play(root, game) {
   await hold(4800, true); if (!life.alive) return;
   set.stop();
   if (winner) { await playFilm(summitFilm(winner), players); if (!life.alive) return; }
+  if (winner && flag) earn("peak", winner);
   finish(ui.body, game, players, {
     lines: [winner ? (flag ? `${winner.name} reached the flag in ${no} questions.` : `${winner.name} got highest, on step ${winner.step}.`) : "Nobody left the bottom."],
     onAgain: () => play(root, game), end: { winners: winner ? [winner] : [] },

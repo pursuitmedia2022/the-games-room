@@ -138,8 +138,8 @@ body.rm-barred .pe.pc-cashier { gap: 14px; } body.rm-barred .pe-set { width: min
 
 /* Live at Eight (Kevin 2026-12-28): both buttons are the same size, and the one you are on is simply filled with gold: no white ring round it */
 .es[data-g="one-take"] .es-foot .btn { width: max(150px, calc(var(--k) * 178px)); height: max(40px, calc(var(--k) * 50px)); padding: 0; display: flex; justify-content: center; align-items: center; gap: .55em; background: var(--panel) !important; color: var(--gold) !important; transition: background .15s, color .15s; }
-.es[data-g="one-take"] .es-foot .btn.cs-again::after { display: block !important; content: "Play again"; position: static; background: none; }
-.es[data-g="one-take"] .es-foot .btn.cs-again svg { width: 1.25em; }
+.es[data-g="one-take"] .es-foot .btn.cs-again::after { display: block !important; content: "Play again"; position: static; background: none; width: auto; height: auto; transform: none; animation: none; opacity: 1; filter: none; }
+.es[data-g="one-take"] .es-foot .btn.cs-again svg { flex: none; width: 1.25em; }
 .es[data-g="one-take"] .es-foot .btn:is(:hover, :focus-visible) { outline: 0; background: var(--gold) !important; color: #3a0d2c !important; box-shadow: 0 0 calc(var(--k) * 26px) rgba(255,201,79,.45) !important; }
 .es[data-g="one-take"] .es-foot:hover .btn:focus-visible:not(:hover) { background: var(--panel) !important; color: var(--gold) !important; box-shadow: none !important; }
 /* and the rest of its page is the front of a theatre: the title on a sign, and the high scores in a frame of light bulbs */

@@ -6,6 +6,7 @@
 // Sounds: tile clacks, a chime per word, applause for big words, a sparkle on 3x word, cheering for the winner.
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
@@ -235,6 +236,7 @@ export default async function play(root, game) {
       p.score += m.score; scoreless = 0;
       const main = m.words.slice().sort((a, b) => b.word.length - a.word.length)[0];
       lastPlay = { p, word: main.word, score: m.score };
+      if (m.full) earn("wordpot", p);
       drawBoard(undefined, null, null, move.place.map(([i]) => i)); drawSide(p);
       if (tv) {
         rackRow.replaceChildren();

@@ -6,6 +6,7 @@ import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { musicStart, themeSong } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
+import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, party, collect, phoneWait } from "../lib/party.js";
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
@@ -163,6 +164,8 @@ export default async function play(root, game) {
     setTimeout(() => life.alive && sfx(full.length ? "perfect" : none.length === players.length ? "wrong" : "right"), 500);
     await hold(5000, true); if (!life.alive) return;
 
+    players.forEach((p) => tally(p, got.get(p.id), 4));
+
     // and off they go
     players.forEach((p) => { const n = got.get(p.id); if (n === 4) p.perfect++; p.stop = n === 4 && p.stop === LAST ? HOME : Math.max(0, Math.min(LAST, p.stop + STEP[n])); p.score = p.stop >= HOME ? 1000 + 100 * (ROUNDS - round) : p.stop * 50; });
     home = players.filter((p) => p.stop >= HOME);
@@ -199,6 +202,7 @@ export default async function play(root, game) {
     if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
+  home.forEach((p) => p.perfect === round && earn("hourglass", p));
   finish(ui.body, game, players, {
     lines: [home.length ? `${who} got home in ${round} rounds.` : won.length ? `${who} got as far as ${STOPS[best]}.` : "Nobody got out of 2560 BC."],
     end: { winners: won, title: home.length || !won.length ? "" : `${who} got closest to home` },

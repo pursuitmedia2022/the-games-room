@@ -9,6 +9,7 @@
 import { isLandPhone } from "../../lib/landscape.js";
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
+import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { tableTheme } from "../../lib/classic3.js";
@@ -987,5 +988,6 @@ export default async function play(root, game) {
   await playFilm(statueFor(ranked), players); if (!life.alive) return;
   const scored = humans.map((hp) => { const p = players.find((x) => x.id === hp.id); hp.score = p ? p.score : 0; hp.ty = p?.ty; return hp; });
   music();
+  if (players.every((p) => p === winner || P(p).out)) earn("greedwich", winner);
   finish(ui.body, game, scored, { end: { winners: scored.filter((p) => p.id === winner.id) }, lines: [`${winner.name}${winner.cpu ? " (computer)" : ""} finished richest with ${money(worth(winner))}.`, "Your score is your net worth: cash, streets and buildings."], onAgain: () => play(root, game) });
 }
