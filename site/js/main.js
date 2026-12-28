@@ -11,7 +11,7 @@ import { welcome, SIGN } from "./lib/welcome.js";
 import { roomButton } from "./lib/lobby.js";
 import { joinPlaque, ensureRoom } from "./lib/joinplaque.js";
 import { castButton } from "./lib/cast.js";
-import { watch, soundButton } from "./lib/fx.js";
+import { watch, soundButton, soundBack } from "./lib/fx.js";
 import { backButton } from "./lib/ui.js";
 import { HUBS } from "./games/hubs.js";
 import { deal, tableDeco, playerChips } from "./lib/table.js";
@@ -252,6 +252,7 @@ async function route() {
   const mine = ++session;
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
+  if (document.body.classList.contains("ingame")) soundBack(); // a game was muted: the next one starts with sound
   tidyFor(game && (!casinoOut() || back0) ? game.id : "");
   if (!game || (casinoOut() && !back0)) {
     const hb = id.startsWith("hub/") && HUBS.find((x) => x.id === id.slice(4));

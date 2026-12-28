@@ -9,7 +9,7 @@ import { BRAND, dice } from "../brand.js";
 import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
-import { fx, play as sound, soundOn as globalSound, payoutSound } from "../lib/fx.js";
+import { fx, play as sound, soundOn as globalSound, soundBack, payoutSound } from "../lib/fx.js";
 import { AGAIN_ICON } from "../lib/cashier.js";
 import { endPage, ownTitle } from "../lib/endpage.js";
 import { curtain } from "../lib/curtain.js";
@@ -93,6 +93,7 @@ const NUMBERS = ["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!"];
 export default function play(root, game) {
   let G = lsGet(LS_KEY);                                  // the game in progress (saved, so it can be resumed)
   if (G && (!G.players || G.winner != null)) G = null;
+  if (G) G.opts.sound = true; // its own Sound switch lasts for one play too (Kevin 2026-12-28)
   const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, after: null };
   // Kevin 2026-12-09: the chip cast (lib/chipcast.js). The Director, the Critic and the Usher talk loose on the screen
   // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
@@ -199,7 +200,7 @@ export default function play(root, game) {
   /* Setup: players and options */
   function defaultSetup() {
     const s = lsGet(LS_SETUP);
-    const opts = (s && s.opts) || { len: "classic", timer: 20, diff: "medium", sound: true };
+    const opts = { len: "classic", timer: 20, diff: "medium", ...(s && s.opts), sound: UI.setup ? UI.setup.opts.sound : true };
     if (party.active) {
       // Phones in the room are the players, each with the same chip as on their phone.
       const prev = (s && s.players) || [];
@@ -209,7 +210,7 @@ export default function play(root, game) {
         return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, seat: SEATS[o.slot % SEATS.length], ic, tok: old && old.ic === ic ? old.tok : ic, kid: old ? !!old.kid : false };
       }) };
     }
-    if (s && s.players && s.players.length && !s.phones) return s;
+    if (s && s.players && s.players.length && !s.phones) return { ...s, opts };
     return { players: [{ name: "Player 1", color: 0, tok: "vader" }, { name: "Player 2", color: 1, tok: "t800" }], opts };
   }
   function renderSetup() {
@@ -698,10 +699,10 @@ export default function play(root, game) {
     else if (a === "next") next();
     else if (a === "again") {
       UI.setup = { ...UI.setup, players: G.players.filter((p) => !p.cpu).map((p) => ({ name: p.name, color: p.color, seat: p.seat, tok: p.tok, kid: !!p.kid, pid: p.remote ? p.id : undefined })),
-        opts: { ...G.opts } };
-      startGame();
+        opts: { ...G.opts, sound: true } };
+      soundBack(); startGame();
     }
-    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = defaultSetup(); renderSetup(); startSong(); focusFirst('[data-a="start"]'); }
+    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = null; UI.setup = defaultSetup(); soundBack(); renderSetup(); startSong(); focusFirst('[data-a="start"]'); }
   }
   function visibleFocusables() {
     let r = el;

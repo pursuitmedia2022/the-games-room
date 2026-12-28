@@ -1,15 +1,18 @@
 // Game show effects for right and wrong answers: sounds (lib/samples.js), stage lights, confetti cannons, a big CORRECT banner, a buzzer with a red X, and a finale when a game ends.
 // Games don't call this directly: main.js watches for answers being marked and fires the right effect.
 // Final Reel calls fx.right() / fx.wrong() itself.
-import { getPref, setPref, clock } from "./util.js";
+import { clock } from "./util.js";
 import { RIGHT as QUICK, WRONG as PLAIN, setEscape } from "./fx-shows.js";
 import { RIGHT, WRONG, ready, stageOf } from "./moments.js";
 import { profile } from "./profile.js";
 import { playOn, loopOn, mumbleOn, preload } from "./samples.js";
 
-const PREF = "sound";
-export const soundOn = () => getPref(PREF, "1") !== "0";
-export function setSound(on) { setPref(PREF, on ? "1" : "0"); window.dispatchEvent(new Event("gamesroom:sound")); }
+// Kevin 2026-12-28: turning the sound off lasts for that play only. It isn't saved, so the app always opens with sound,
+// and soundBack() turns it on again when a game is left or played again.
+let sounding = true;
+export const soundOn = () => sounding;
+export function setSound(on) { sounding = !!on; window.dispatchEvent(new Event("gamesroom:sound")); }
+export function soundBack() { if (!sounding) setSound(true); }
 // Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
 const reduced = () => false;
 
