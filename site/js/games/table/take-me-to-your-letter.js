@@ -9,6 +9,7 @@ import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "
 import { lookFelt } from "../../lib/looks.js";
 import { themeSong, musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
+import { joyride } from "../../lib/letterwin.js";
 import { brief } from "../../lib/brief.js";
 import { deal } from "../../lib/fresh.js";
 import { ALL_MESSAGES } from "../../data/letterphrases.js";
@@ -35,7 +36,7 @@ export default async function play(root, game) {
   const people = gamePlayers(), party = isParty(people), away = (id) => !P.online().some((x) => x.pid === id);
   const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", gone: p.remote ? () => away(p.id) : () => false }));
   if (film) { filmShown = true; if (party) phoneWait("Eyes on the TV. Everybody say cheese!"); await playFilm(FILM, people); if (!life.alive) return; }
-  musicStart("cropcircle"); await brief(game); if (!life.alive) return;
+  musicStart("cropcircle"); warm(joyride({})); await brief(game); if (!life.alive) return;
   if (seats.length < 2) {
     const cols = COLORS.filter((c) => c !== seats[0].p.color), cast = shuffle(Object.keys(HOUSE).filter((id) => id !== seats[0].p.icon)).slice(0, 3);
     cast.forEach((icon, k) => { const [name, skill] = HOUSE[icon]; seats.push({ p: { id: "cpu" + k, name, icon, color: cols[k * 2], cpu: true, score: 0 }, id: "cpu" + k, name, kind: "cpu", skill, gone: () => false }); });
@@ -172,5 +173,6 @@ export default async function play(root, game) {
   const best = Math.max(...bank), winners = seats.filter((_, i) => bank[i] === best); people.forEach((p) => { p.score = bank[seats.findIndex((s) => s.id === p.id)] || 0; });
   if (!alive()) return; S.turn(seats.indexOf(winners[0])); S.lights(3); S.hear("solved"); S.shout(isYou(winners[0]) ? "You win!" : winners.length > 1 ? "It’s a draw!" : `${winners[0].name} wins!`, money(best), 3600); if (party) phoneWait("That’s the end of the message. Eyes on the TV."); await nap(3600); if (!alive()) return;
   window.removeEventListener("gamesroom:leave", over); over(); const human = winners.filter((s) => s.kind !== "cpu");
+  if (human.length) { if (party) phoneWait("Eyes on the TV. Somebody left the keys in."); await playFilm(joyride(one(human).p), people); if (!life.alive) return; } // "Learner Driver", his pick of three
   finish(ui.body, game, people, { lines: [isYou(winners[0]) ? `You won with ${money(best)}.` : `${winners[0].name} won with ${money(best)}.${party ? "" : ` You had ${money(people[0].score)}.`}`], onAgain: () => play(root, game), end: { winners: human.map((s) => s.p) } });
 }

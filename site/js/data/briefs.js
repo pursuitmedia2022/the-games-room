@@ -54,6 +54,8 @@ export const BRIEFS = {
     rules: [["Hit", "Take a card. Get close to 21."], ["Stand", "Stop there and look smug."], ["Bust", "Over 21? You’re out. Awkward."]], go: "Hit me!" },
   "last-orders": { kind: "steps", who: "Leaky Len", bg: "last-orders/film/room.webp", title: "I only turned it a bit!", say: "Now the pub’s filling up with beer.",
     rules: [["Right", "Your stool goes up. Nice and dry."], ["Wrong", "Down you go. Take a sip!"], ["To win", "Have the highest stool at last orders.", "Stay dry until last orders."]], go: "Bottoms up!" },
+  "chickens": { kind: "steps", stack: true, who: "The Fox", bg: "chickens/s-stage.webp", title: "Trust me, I’m a farmer", say: "One of these eggs has a million dollars in it.",
+    rules: [["Keep one egg", "Don’t ask me what’s in it."], ["Crack the rest", "Hope for small prices."], ["I make offers", "Sell it, or sit on it."], ["Most money", "wins. Second place gets corn.", ""]], go: "Open the henhouse!" },
   "mines-bigger": { kind: "steps", stack: true, who: "The Pharaoh", bg: "pyramid/film/throne.webp", title: "Mine’s bigger", say: "Go on, then. Build me something taller.",
     rules: [["Tap", "to drop each stone."], ["Keep it straight", "or it falls on the cat."], ["Tallest tower", "wins. I’ll pretend I’m not jealous."]], go: "Build it!" },
   "double-bill": { kind: "steps", stack: true, who: "Ten-Gallon Ted", bg: "double-bill/board/plate.webp", right: true, title: "There’s gold in there", say: "I went in with a donkey once. I miss that donkey.",
