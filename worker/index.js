@@ -52,6 +52,14 @@ export default {
 
     if (p === "/api/health") return json({ ok: true });
     if (p === "/api/version") return json({ ok: true, id: env.VERSION?.id || "" }); // changes with every update (site/js/lib/newest.js)
+    if (p === "/api/trace") { // how far a game got on a TV that then gave up (site/js/lib/trace.js): no names, the last 200 lines
+      const stub = env.BOARDS.get(env.BOARDS.idFromName("tv-trace"));
+      if (req.method !== "POST") return json(await stub.traces());
+      const b = await req.json().catch(() => null); if (!b || typeof b !== "object" || !/TheGamesRoomTV|Web0S|SMART-TV|BRAVIA/i.test(req.headers.get("user-agent") || "")) return json({ ok: false }, 400);
+      const cut = (v, n) => String(v ?? "").slice(0, n), num = (v) => (Number.isFinite(+v) ? Math.round(+v) : 0);
+      await stub.trace(JSON.stringify({ what: cut(b.what, 10), game: cut(b.game, 30), step: cut(b.step, 320), text: cut(b.text, 400), s: num(b.s), mb: num(b.mb), ram: num(b.ram), ua: cut(req.headers.get("user-agent"), 220) }));
+      return json({ ok: true });
+    }
 
     const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)
     if (gate) return gate;
@@ -127,6 +135,15 @@ export class Leaderboard extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS scores (
       id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, score INTEGER NOT NULL, mode TEXT NOT NULL, at INTEGER NOT NULL)`);
     this.sql.exec("CREATE INDEX IF NOT EXISTS scores_rank ON scores (score DESC, at ASC)");
+  }
+  async trace(line) {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS traces (id INTEGER PRIMARY KEY AUTOINCREMENT, line TEXT NOT NULL, at INTEGER NOT NULL)");
+    this.sql.exec("INSERT INTO traces (line, at) VALUES (?, ?)", line, Date.now());
+    this.sql.exec("DELETE FROM traces WHERE id <= (SELECT MAX(id) FROM traces) - 200");
+  }
+  async traces() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS traces (id INTEGER PRIMARY KEY AUTOINCREMENT, line TEXT NOT NULL, at INTEGER NOT NULL)");
+    return { ok: true, lines: this.sql.exec("SELECT line, at FROM traces ORDER BY id DESC").toArray().map((r) => ({ at: r.at, ...JSON.parse(r.line) })) };
   }
   async top(n) {
     const rows = this.sql.exec("SELECT name, score, mode, at FROM scores ORDER BY score DESC, at ASC LIMIT ?", n).toArray();
