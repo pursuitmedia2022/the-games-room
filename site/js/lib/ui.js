@@ -9,7 +9,7 @@ import { curtain } from "./curtain.js";
 import { badge } from "./players.js";
 import { cashierPage, AGAIN_ICON } from "./cashier.js";
 import { endPage, hasSet, ownTitle } from "./endpage.js";
-import { play, payoutSound, momentOver } from "./fx.js";
+import { play, payoutSound, momentOver, soundBack } from "./fx.js";
 import { cashierMusic } from "./music.js";
 import { playersBadge } from "./badges.js";
 import { curtainLogo, lobbyLogo } from "./logofx.js";
@@ -222,8 +222,9 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
 
   // Kevin 2026-12-06: the Cashier end page (lib/cashier.js) for every game; all-time high scores printed on the right.
   const note = h("div", { class: "cs-note" });
+  const again = onAgain && (() => { soundBack(); onAgain(); }); // a new game starts with sound (Kevin 2026-12-28)
   const btns = h("div", { class: "cs-btns" },
-    h("button", { class: "btn cs-again", onclick: onAgain, "aria-label": "Play again", title: "Play again", html: AGAIN_ICON }),
+    h("button", { class: "btn cs-again", onclick: again, "aria-label": "Play again", title: "Play again", html: AGAIN_ICON }),
     h("a", { class: "btn secondary", href: "#/" }, "All games"));
   const news = h("div", { class: own ? "es-news" : "cs-news" });
   const side = own ? [news, h("aside", { class: "es-hs" }, h("h2", {}, "High scores"), boardBox, nameBox)] : h("aside", { class: "cs-side" }, h("div", { class: "cs-lbl" }, "High scores"), boardBox);
@@ -252,7 +253,7 @@ export function finish(body, game, players, { lines = [], meter = null, onAgain,
   const hub = HUBS.find((x) => (x.games || []).includes(game.id));
   const offBar = navBar([{ id: "again", label: "Play again" }, { id: "games", label: "Other games" }], (id) => {
     offBar();
-    if (id === "again") { if (onAgain) onAgain(); else btns.querySelector(".cs-again")?.click(); }
+    if (id === "again") { if (again) again(); else btns.querySelector(".cs-again")?.click(); }
     else location.hash = hub ? "#/hub/" + hub.id : "#/";
   });
   btns.querySelector(".btn").focus({ preventScroll: true });
