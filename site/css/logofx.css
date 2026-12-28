@@ -7,7 +7,6 @@
 .pcard .lgx[data-logo="sound-check"] { scale: .95; } /* 78% of the card, inside the 75 to 79% Kevin likes */
 .pcard .mid .lgx img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: fill; display: block; }
 .pcard .mid .lgx[data-logo="five-dice"] { width: calc(min(100cqw, 100cqh * var(--r)) * .8); } /* its picture has no empty edge of its own, so it filled the card (Kevin 2026-12-26: a bit smaller) */
-.pcard[data-id="inside-job"] .mid > img { width: 87.5%; justify-self: center; align-self: center; margin-inline: auto; } /* Dinner with the Enemy: 77% of the card, like the others */
 .pcard .lgx[data-logo="never-have-i-ever"] { scale: .63; } /* a tall logo (Kevin 2026-12-26: "little bit too large") */
 .pcard .lgx[data-logo="most-likely-to"] { scale: .8; } /* about 70% of the card, like the others (Kevin wants card logos smaller) */
 .lgx .lgx-base { position: relative !important; height: auto !important; }
@@ -259,3 +258,11 @@ html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh);
 @keyframes rxl-hair { 0%, 34% { transform: none; } 37% { transform: rotate(-62deg); } 46% { transform: rotate(-52deg); } 50% { transform: rotate(6deg); } 53% { transform: rotate(-8deg); } 56%, 77% { transform: none; } 79% { transform: rotate(-22deg); } 83% { transform: rotate(5deg); } 86%, 100% { transform: none; } }
 /* Older TV browsers don't know aspect-ratio: the lobby's logo had no height there and the words ran over it (2026-12-28). */
 @supports not (aspect-ratio: 1) { .globby .intro-logo.lgx-lobby { height: 13vw; } }
+
+/* Dinner with the Enemy: the fork stabs the table and the words jump (Kevin 2026-12-28, "a bit more dynamic but not much") */
+.pcard .mid .lgx[data-logo="inside-job"] { width: calc(.875 * min(100cqw, 100cqh * var(--r))); } /* 77% of the card */
+.curtain .show span.curtain-logo:has(.dne) { width: min(460px, 56vw, 60vh); } html.lphone .curtain .show span.curtain-logo:has(.dne) { width: min(30vw, 43vh); }
+.lgx .dne-words { animation: dne-words 8s infinite; animation-delay: var(--d); } .lgx .dne-enemy { transform-origin: 50% 100%; animation: dne-enemy 8s infinite; animation-delay: var(--d); } .lgx .dne-fork { transform-origin: 39% 106%; animation: dne-fork 8s infinite; animation-delay: var(--d); }
+@keyframes dne-fork { 0%, 40% { transform: none; animation-timing-function: cubic-bezier(.3,0,.3,1); } 46.2% { transform: translateY(-24%) rotate(-9deg); animation-timing-function: ease-in-out; } 48.7% { transform: translateY(-26.5%) rotate(-7deg); animation-timing-function: cubic-bezier(.7,0,1,.6); } 50.9% { transform: translateY(5.5%); } 53.1% { transform: translateY(-2.2%) rotate(2.5deg); } 55.6% { transform: rotate(-1.5deg); } 58.1%, 100% { transform: none; } }
+@keyframes dne-enemy { 0%, 50.7% { transform: none; } 51.9% { transform: translateY(3.2%) scaleY(.94); } 54.4% { transform: translateY(-2.1%) scaleY(1.025); } 56.9%, 100% { transform: none; } }
+@keyframes dne-words { 0%, 50.7% { transform: none; } 52.2% { transform: translateY(2%); } 54.4% { transform: translateY(-1.4%); } 56.9%, 100% { transform: none; } }

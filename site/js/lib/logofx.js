@@ -87,6 +87,12 @@ const REX = "/brand/games/one-take.webp", REX_BOX = "aspect-ratio:1100/767";
 const rexLogo = () => { const pic = (n, c) => `<img class="${c}" src="/brand/one-take/${n}.webp" alt="">`;
   return `<span class="lgx-fit"><span class="lgx rxl" data-logo="one-take" style="${REX_BOX};--r:1.4342;--d:${(-Math.random() * 3).toFixed(2)}s"><span class="rxl-box"><span class="rxl-pop">${pic("rex/grin", "rxl-rex")}${pic("rex/hair", "rxl-rex rxl-hair")}</span></span>${pic("logo/word", "rxl-word")}</span></span>`; };
 
+// Dinner with the Enemy (Kevin's picks 2026-12-28, the wartime poster, tilted): every eight seconds the fork hops up and stabs the table, and the words jump. Pieces and places (%):
+// tools/fake-moustache/logo.py. soon = just before the stab, for the curtains.
+const POSTER = "/brand/games/fake-moustache.webp", POSTER_BOX = "aspect-ratio:1100/799", POSTER_AT = { words: [1.091, 5.006, 98.909, 58.448], enemy: [0, 52.941, 99.636, 47.059], fork: [19.636, 0, 11.182, 50.188] };
+const posterLogo = (soon) => `<span class="lgx-fit"><span class="lgx dne" data-logo="inside-job" style="${POSTER_BOX};--r:1.3767;--d:${(soon ? -2.4 : -Math.random() * 8).toFixed(2)}s">${Object.entries(POSTER_AT).map(([n, [x, y, w, hh]]) =>
+  `<img class="dne-${n}" src="/brand/fake-moustache/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`).join("")}</span></span>`;
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -108,6 +114,7 @@ export function fxLogo(src) {
   if (src === HEAP) return heapLogo();
   if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
+  if (src === POSTER) return posterLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -163,6 +170,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
   if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
+  if (src === POSTER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${POSTER_BOX}">${posterLogo()}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
     `<span class="lgx-shine" style="-webkit-mask-image:url(${esc(src)});mask-image:url(${esc(src)})"><i></i></span></span>`;
@@ -173,6 +181,7 @@ export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN ? lobbyLogo(src, "", "curtain-logo")
     : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
+    : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }
