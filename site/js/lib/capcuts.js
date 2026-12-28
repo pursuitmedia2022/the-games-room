@@ -59,7 +59,7 @@ export async function cutScene(el, id, { me, other = null, x = "", amount = "" }
     pop.push({ chip, frames, talks: w === "me" });
   });
   if (front) { front.className = "cu-full"; sc.append(front); }
-  const air = h("canvas", { class: "cu-full", width: W, height: Math.round(H) }), a = air.getContext("2d"); sc.append(air);
+  const air = h("canvas", { class: "cu-full", width: W / 2, height: Math.round(H / 2) }), a = air.getContext("2d"); sc.append(air);
   const title = h("div", { class: "cu-ti", style: px({ left: L + W / 2, top: T + H + 52 }) }, h("div", {}, fill(s.title), amount ? h("i", {}, amount) : null));
   const words = [], say = h("p", {}); fill(s.lines[Math.floor(Math.random() * s.lines.length)]).split(" ").forEach((w) => { if (w === "|") return say.append(h("br")); const q = h("span", {}, w); words.push(q); say.append(q, " "); });
   const sign = h("em", { style: { color: ty.col } }, ty.name), note = h("div", { class: "cu-cm", style: px(tall ? { left: 220, top: 1050 } : { left: (s.side > 0 ? (L + W + 1880) / 2 : (40 + L) / 2) - 320, top: T }) }, say, h("div", {}, sign));
@@ -69,8 +69,9 @@ export async function cutScene(el, id, { me, other = null, x = "", amount = "" }
   const room = tall ? 1000 : 1080, tw = title.firstChild.offsetWidth; if (tw > room) title.firstChild.style.fontSize = 38 * room / tw + "px"; // long names
   window.addEventListener("resize", fit);
 
+  let wet = -1; // steam, rain and glints: half size, half as often
   function weather(t, o) {
-    a.clearRect(0, 0, W, H); a.save(); a.scale(Z, Z);
+    if (t < LONG - .5 && t - wet < 1 / 32) return; wet = t; a.clearRect(0, 0, W, H); a.save(); a.scale(Z / 2, Z / 2);
     if (s.fx === "rain") { const [rl, rw, rt, rh] = s.rain || [110, 500, 210, 690]; a.strokeStyle = "rgba(190,215,255,.5)"; a.lineWidth = 3; for (let i = 0; i < 60; i++) { const X = rl + rnd(i) * rw, k = (rnd(i + 99) + t * 1.7) % 1, Y = rt + k * rh; a.globalAlpha = o * (1 - k * .5) * .8; a.beginPath(); a.moveTo(X, Y); a.lineTo(X - 4, Y + 34); a.stroke(); } }
     if (s.fx === "steam" || s.fx === "smoke") { const st = s.fx === "steam"; for (let i = 0; i < (st ? 16 : 7); i++) { const k = (rnd(i) + t * .16) % 1, X = st ? 640 + rnd(i + 9) * 840 : 950 + Math.sin(k * 6 + i) * 22, Y = (st ? 690 : 560) - k * 230, r = (st ? 60 : 26) + k * 70, g = a.createRadialGradient(X, Y, 0, X, Y, r); a.globalAlpha = o * Math.sin(k * Math.PI) * .2; g.addColorStop(0, "#eef6ff"); g.addColorStop(1, "rgba(238,246,255,0)"); a.fillStyle = g; a.fillRect(X - r, Y - r, 2 * r, 2 * r); } }
     a.fillStyle = "#fffbe8"; shine.forEach(([X, Y], i) => { a.globalAlpha = o * Math.pow(Math.max(0, Math.sin(t * 2.2 + i * 2.3)), 6); for (const [rx, ry] of [[28, 2.6], [2.6, 28]]) { a.beginPath(); a.ellipse(X, Y, rx, ry, 0, 0, 7); a.fill(); } });
