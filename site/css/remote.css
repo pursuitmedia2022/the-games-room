@@ -1,15 +1,16 @@
 /* Phone remote (Kevin 2026-12-16, concept B "The Mirror"): the TV's menus on the phone, the host drives them.
    Every button is the marquee gold bar (.mq in chips.css). js/phone/remote.js builds these. */
 .rm-view { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; text-align: center; }
-.rm-head { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 44px; }
+.rm-head { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 44px; }
 .rm-sign { width: min(64vw, 300px, 20dvh * 1.61); }
 .rm-hublogo { width: min(62vw, 280px, 16dvh * 1.78); height: auto; display: block; }
 .rm-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4b07a;
   background: rgba(0,0,0,.25); color: #f1d9a6; display: grid; place-items: center; font-size: 18px; padding: 0; }
 
-/* the sideways row of court cards: the card in the middle is the TV's chosen card */
-.rm-row { --cw: min(46vw, 210px, 25dvh); width: calc(100% + 32px); margin: 6px -16px 0; display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: visible;
-  scroll-snap-type: x mandatory; scrollbar-width: none; padding: 16px 0 20px; -webkit-overflow-scrolling: touch; }
+/* the sideways row of court cards: the card in the middle is the TV's chosen card.
+   A row that swipes cuts off whatever leaves it, so it is tall enough for the chosen card's shadow and glow; the minus margins give that room back. */
+.rm-row { --cw: min(46vw, 210px, 25dvh); width: 100vw; margin: -22px calc(50% - 50vw) -40px; display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: visible;
+  scroll-snap-type: x mandatory; scrollbar-width: none; padding: 44px 0 60px; -webkit-overflow-scrolling: touch; }
 .rm-row::-webkit-scrollbar { display: none; }
 .rm-row.locked { overflow-x: hidden; pointer-events: none; }
 .rm-pad-l, .rm-pad-r { flex: none; width: calc(50% - var(--cw) / 2 - 14px); }
