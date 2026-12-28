@@ -52,7 +52,7 @@ export const FLOOR_LABEL = ["Bare land", "1 house", "2 houses", "Complex", "Hote
 export const NEXT_LABEL = ["House", "2nd house", "Complex", "Hotel"], A_LABEL = ["bare land", "a house", "two houses", "a complex", "a hotel"];
 
 /** "$1,240K" */
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US") + "K";
+export const money = (n) => !Math.round(n) ? "$0" : (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US") + "K";
 
 /* ---------- decks ---------- */
 // Scandal: public, read out on the TV and binned. fx tells the game what to do.
@@ -78,7 +78,7 @@ export const SCANDALS = [
 export const TIPS = {
   judge: { title: "Bribe the Judge", body: ["Walk free from", "Under Audit"], keep: true },
   freeze: { title: "Rent Freeze", body: ["Skip the next rent", "you owe. Used for you."], keep: true },
-  permit: { title: "Planning Permission", body: ["One free house", "when you gentrify"], keep: true },
+  permit: { title: "Planning Permission", body: ["One free house", "next time you build"], keep: true },
   parachute: { title: "Golden Parachute", body: ["Go bust once and", "walk away with $200K"], keep: true },
   loophole: { title: "Tax Loophole", body: ["Dodge the next tax", "or settlement"], keep: true },
   takeover: { title: "Hostile Takeover", body: ["Buy a rival's bare street", "at +50%. No refusing"], keep: true },

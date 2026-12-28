@@ -47,7 +47,7 @@ let host = null;
 /** Where pages open: the game's own box. */
 export const pagesIn = (el) => { host = el; };
 function open(cls, bg, inner) {
-  const el = h("div", { class: "cap-ev cp " + cls }); el.innerHTML = `<div class="cp-bg${bg === "marble" ? " marble" : ""}"${bg === "marble" ? "" : ` style="--g:${bg}"`}></div><div class="cp-stage">${inner}</div>`;
+  const el = h("div", { class: "cp " + cls }); el.innerHTML = `<div class="cp-bg${bg === "marble" ? " marble" : ""}"${bg === "marble" ? "" : ` style="--g:${bg}"`}></div><div class="cp-stage">${inner}</div>`;
   (host || document.body).append(el);
   const stage = el.querySelector(".cp-stage"), q = (s) => el.querySelector(s);
   return {
@@ -115,7 +115,7 @@ export function tradePage() {
 
 /** My Empire: what you own, a line each with its buttons, and the money along the bottom. It isn't on the stage, so its buttons stay big enough to tap. */
 export function empirePage() {
-  const el = h("div", { class: "cap-ev cp cp-emp cap-emp" }); el.innerHTML = `<div class="cp-bg marble"></div><div class="cp-stage">${obj(thing(cityPic("o-chest"), [500, -275, 800], true), 830)}</div><div class="ce"></div>`; (host || document.body).append(el);
+  const el = h("div", { class: "cp cp-emp" }); el.innerHTML = `<div class="cp-bg marble"></div><div class="cp-stage">${obj(thing(cityPic("o-chest"), [500, 345, 830], true), 830)}</div><div class="ce"></div>`; (host || document.body).append(el);
   const box = el.querySelector(".ce");
   return {
     el,
@@ -134,4 +134,4 @@ export function empirePage() {
   };
 }
 /** Every picture the pages use, to fetch while nobody's looking. */
-export const pagePics = () => [...SPACES.map((s) => s.i).filter((i) => place(i).pic).map(buildingPic), ...["big", ...Object.keys(DISTRICTS)].map((d) => cityPic("j-" + d)), ...Object.keys(DISTRICTS).map((d) => cityPic("h-" + d)), ...["marble", "b0", "b1", "b2", "b3", "b4", "o-bell", "o-cutter", "o-ring", "o-pig", "o-scale", "o-chest", "s-scandal", "s-tip", "s-haven", "s-hall", "s-audit", "bg0", "bg1", "bg2", "bk1", "bk2", "dice", "die1", "die2", "die3", "die4", "die5", "die6"].map(cityPic)];
+export const pagePics = () => [...SPACES.map((s) => s.i).filter((i) => place(i).pic).map(buildingPic), ...["big", ...Object.keys(DISTRICTS)].map((d) => cityPic("j-" + d)), ...Object.keys(DISTRICTS).map((d) => cityPic("h-" + d)), ...["marble", "b0", "b1", "b2", "b3", "b4", "o-bell", "o-cutter", "o-ring", "o-pig", "o-scale", "o-chest", "s-scandal", "s-tip", "s-haven", "s-hall", "s-audit", "bg0", "dice", "die1", "die2", "die3", "die4", "die5", "die6"].map(cityPic)];

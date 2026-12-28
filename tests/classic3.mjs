@@ -69,8 +69,8 @@ const soloStep = {
     const open = tv.locator(".capo:not(.bye) .capo-slide:not(.out) .capo-go:not([hidden]):not(.hit)"); // the opening: Greedwich, the rules, the contract, the money
     if (await open.count()) return open.first().click({ timeout: 800 }).catch(() => {});
     if (await clickAny(tv.locator(".ty-card:not(.got)"))) return;
-    if (Math.random() < .1 && await tv.locator(".cap-pl.can").count()) return tv.locator(".cap-pl.can").click({ timeout: 800 }).catch(() => {});
-    const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cap-ev .tg-actions button:not([disabled]), .cap-emp .cap-ebtn:not([disabled]), .cap-emp .cap-efoot button:not([disabled])");
+    if (Math.random() < .1 && await tv.locator(".cc-card.can").count()) return tv.locator(".cc-card.can").click({ timeout: 800 }).catch(() => {});
+    const b = tv.locator("main .tg-actions button:not([disabled]):not(.cap-hidden), .cp-emp .cap-ebtn:not([disabled])");
     const n = await b.count(); if (!n) return;
     const labels = await b.allTextContents();
     const ok = labels.map((t, k) => k).filter((k) => !/empire/i.test(labels[k]) || Math.random() < .15);

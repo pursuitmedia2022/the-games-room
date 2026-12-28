@@ -3,17 +3,16 @@
 // secret Insider Tips, which only you can see.
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
-import { SPACES, DISTRICTS, TIPS, money, rents, BIG_RENT, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
-import { TYCOONS, TYCOON, tyBig, tyPic, place, scenePic, namePic } from "../data/capcast.js";
-import { gem, tyEl } from "../lib/capstage.js";
+import { SPACES, DISTRICTS, TIPS, money, rents, BIG_RENT, BIGS, FLOOR_LABEL, tipSvg } from "../lib/capart.js";
+import { TYCOONS, TYCOON, tyBig, tyPic } from "../data/capcast.js";
+import { tyEl } from "../lib/capstage.js";
+import { headHtml } from "../lib/cappages.js";
 import { opPic, OP_RULES, OP_CLAUSES } from "../lib/capopening.js";
 
 const felt = () => { document.body.classList.add("on-felt"); document.body.dataset.felt = "capglass"; };
-// the square itself, the same big tile as on the TV, with its jewel hanging over the corner
-function tile(i, label, small = false) {
-  const w = place(i); return h("div", { class: "cap-ptile" + (small ? " sm" : "") }, h("div", { class: "cap-ptilein" }, h("img", { class: "st-pic", src: scenePic(w.pic), alt: "" }), h("img", { class: "st-name", src: namePic(w.pic), alt: SPACES[i].name })), label ? gem(label, w.gem) : null);
-}
-const rentLine = (i) => { const s = SPACES[i]; return h("div", { class: "cap-prent" }, (s.kind === "st" ? [["Bare land", rents(s.price)[0]], ["1 floor", rents(s.price)[1]], [FLOOR_LABEL[4], rents(s.price)[4]]] : [["1 Big", BIG_RENT[1]], ["All 4", BIG_RENT[4]]]).map(([a, b]) => h("span", {}, a, h("b", {}, money(b))))); };
+// the street as it is on the TV: its colour, its jewel and its name
+const tile = (i) => svg(headHtml(i), "cap-pstreet");
+const rentLine = (i) => { const s = SPACES[i]; return h("div", { class: "cap-prent" }, (s.kind === "st" ? [["Bare land", rents(s.price)[0]], [FLOOR_LABEL[1], rents(s.price)[1]], [FLOOR_LABEL[4], rents(s.price)[4]]] : [["1 Big", BIG_RENT[1]], [`All ${BIGS.length}`, BIG_RENT[BIGS.length]]]).map(([a, b]) => h("span", {}, a, h("b", {}, money(b))))); };
 const title = (t, cls = "") => (t ? h("h2", { class: "c3p-title " + cls }, t) : null);
 const note = (t) => (t ? h("p", { class: "explain center c3p-note" }, t) : null);
 const btn = (label, onclick, cls = "gold big") => h("button", { type: "button", class: "c3p-btn " + cls, onclick }, label);
@@ -25,7 +24,7 @@ function wallet(m, ctx) {
     // your black card, the same one that is on top of the pile on the TV
     h("div", { class: "cap-pcard" }, h("div", { class: "cap-cardhd" }, h("span", { class: "cap-brand" }, "Greedwich Black"), TYCOON[m.ty] ? tyEl(m.ty) : ctx.chip()), h("i", { class: "cap-emv" }),
       h("div", { class: "cap-pcash", "aria-label": "Your cash" }, money(m.cash || 0)), h("b", { class: "cap-pname" }, ctx.name())),
-    em.length ? h("div", { class: "cap-pemp" }, em.map((e) => { const s = SPACES[e.i]; return h("span", { class: "cap-pst" + (e.pl ? " pl" : ""), style: { "--c": s.kind === "st" ? DISTRICTS[s.d].c : "#e2c07f" } }, s.name, e.f ? h("i", {}, e.f === 4 ? " ▲" : " " + "▮".repeat(e.f)) : null, e.pl ? h("i", {}, " pledged") : null); }))
+    em.length ? h("div", { class: "cap-pemp" }, em.map((e) => { const s = SPACES[e.i]; return h("span", { class: "cap-pst" + (e.pl ? " pl" : ""), style: { "--c": s.kind === "st" ? DISTRICTS[s.d].c : "#e2c07f" } }, s.name, e.f ? h("i", {}, " " + FLOOR_LABEL[e.f].toLowerCase()) : null, e.pl ? h("i", {}, " pledged") : null); }))
       : h("p", { class: "explain center" }, "No streets yet."),
     (m.tips || []).length ? h("div", { class: "cap-ptips" }, h("div", { class: "c3p-lbl" }, "YOUR INSIDER TIPS"), h("div", { class: "cap-ptiprow" }, m.tips.map((id) => h("div", { class: "cap-ptip", title: TIPS[id].body.join(" ") }, svg(tipSvg(id), "cap-ptipcard"))))) : null);
 }
@@ -43,14 +42,14 @@ export function cap(m, ctx) {
   const manage = (m.buttons || []).find((b) => /cap-hidden/.test(b.style || ""));
   const buttons = (m.buttons || []).filter((b) => b !== manage).map((b) => { const x = btn(b.label, () => send(b.id), /\balt\b/.test(b.style || "") ? "line big" : "gold big"); if (b.disabled) x.disabled = true; return x; });
   let top = [];
-  if (m.step === "buy") { feel.tick(); top = [tile(m.i, "For sale"), h("div", { class: "cap-pprice" }, money(SPACES[m.i].price)), rentLine(m.i)]; }
+  if (m.step === "buy") { feel.tick(); top = [h("div", { class: "c3p-lbl center" }, "FOR SALE"), tile(m.i), h("div", { class: "cap-pprice" }, money(SPACES[m.i].price)), rentLine(m.i)]; }
   else if (m.step === "bid") {
     feel.tick();
-    top = [tile(m.i, "Bidding war", true), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
+    top = [h("div", { class: "c3p-lbl center" }, "BIDDING WAR"), tile(m.i), h("div", { class: "cap-ptop" }, h("small", {}, "TOP BID"), h("b", {}, m.top ? money(m.top) : "none yet"), m.lead ? h("span", {}, m.lead) : null)];
   } else if (m.step === "jail") top = [title("Under Audit"), note(m.tries > 1 ? `Try ${m.tries} of 3. Roll a double, lawyer up, or wait it out.` : "Roll a double to walk free, or pay a lawyer.")];
-  else if (m.step === "manage") top = [title("Your empire"), note("Gentrify full districts, pledge streets for cash, or buy them back.")];
+  else if (m.step === "manage") top = [title("Your empire"), note("Build on whole colours, pledge streets for cash, or buy them back.")];
   else if (m.step === "trade") top = [title(m.q, "small"), note(m.sum)];
-  else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free luxury floor appears. Don't ask.")];
+  else if (m.step === "hall") top = [title("Bribe City Hall?"), note("Slip them $50K and a free building appears. Don't ask.")];
   else top = [title(m.q || "Your turn")];
   const list = h("div", { class: "cap-pbtns" + (m.step === "manage" || m.step === "hall" || m.step === "trade" ? " list" : "") }, buttons);
   const w = wallet(m, ctx);
