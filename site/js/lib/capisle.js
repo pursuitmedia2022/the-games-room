@@ -54,8 +54,8 @@ export function seat(i, tys) {
 export const plates = (list) => `<svg viewBox="0 0 ${isle().w} ${isle().h}" preserveAspectRatio="none" aria-hidden="true">${list.map((i) => `<path d="${round(i, 9, 6)}" fill="#06060c" stroke="#06060c" stroke-width="13" stroke-linejoin="round" opacity=".6"/>`).join("")}</svg>`;
 
 /* ---------- lettering ---------- */
-// Open Sans capitals, bold, a little narrow; one size on every tile (Kevin: "commit to a font size so its consistent for all these tiles")
-const U = 873, NAME = 128, wrap = (s) => s.split(" ").reduce((o, w) => { const l = o.length - 1; if (l >= 0 && (o[l] + " " + w).length <= 10) o[l] += " " + w; else o.push(w); return o; }, []); // a tile is 873 of these units each way
+// Names in thick Marcellus (Kevin 2026-12-28), prices in Open Sans bold, a little narrow; one size on every tile (Kevin: "commit to a font size so its consistent for all these tiles")
+const ALONE = /^(POWER GRAB|HUSH MONEY|MONEY MEWS)$/, U = 873, NAME = 128, wrap = (s) => s.split(" ").reduce((o, w) => { const l = o.length - 1; if (l >= 0 && (o[l] + " " + w).length <= 10 && !ALONE.test(o[l] + " " + w)) o[l] += " " + w; else o.push(w); return o; }, []); // a tile is 873 of these units each way
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const SUB = { payday: "$200K", haven: "The pot", hall: "$50K", jail: "" };
 const isSide = (i) => { const [, , w, h] = tileBox(i); return w > h * 1.1; };
@@ -65,8 +65,8 @@ function face(i, o) {
   const room = f ? 500 : isSide(i) ? 760 : 820, words = lines.length * lh + (sub ? lh : 0), ih = Math.min(236, room - words - 14), icon = ih > 90 && !(f && isSide(i)) ? ih : 0; // a side tile with buildings on it has no room for the icon
   let y = (f ? 34 : (U - words - icon - (icon ? 14 : 0)) / 2), g = "";
   if (icon) { g += `<g transform="translate(${U / 2} ${y + icon / 2}) scale(${(icon / (st || s.kind === "corner" ? 48 : 40)).toFixed(2)})" fill="none" stroke="${gold ? "#3a2000" : st ? "#ffe7a8" : "#f7ca66"}" stroke-width="${st ? 3.1 : 2.6}" stroke-linecap="round" stroke-linejoin="round">${ICON[s.icon]}</g>`; y += icon + 14; }
-  const line = (t, col) => { y += lh; g += `<text class="${gold ? "" : "sh"}" x="${U / 2}" y="${(y - lh * .22).toFixed(0)}" text-anchor="middle" font-size="${NAME}" letter-spacing="2" fill="${col}">${esc(t)}</text>`; };
-  lines.forEach((l) => line(l, gold ? "#241400" : st ? "#fff" : "#ffe2a2"));
+  const line = (t, col, nm) => { y += lh; g += `<text class="${nm ? "nm" : gold ? "" : "sh"}"${nm ? ` style="stroke:${col}"` : ""} x="${U / 2}" y="${(y - lh * .22).toFixed(0)}" text-anchor="middle" font-size="${nm ? 118 : NAME}" letter-spacing="${nm ? 5 : 2}" fill="${col}">${esc(t)}</text>`; };
+  lines.forEach((l) => line(l, gold ? "#241400" : st ? "#fff" : "#ffe2a2", true));
   if (sub) line(sub.toUpperCase(), o && o.pledged ? (gold ? "#7d0b1d" : "#ff9a9a") : gold ? "#3a2000" : st ? "#ffe7a8" : "#fff");
   return g;
 }
