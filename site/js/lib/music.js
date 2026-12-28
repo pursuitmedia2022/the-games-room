@@ -106,6 +106,7 @@ const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
+let wall = null; // the song of the game looked at in the vault (same shape, and on = being heard)
 let menu = null; // the menu lounge music (home, hubs, game lobbies), kept apart from a game's own music
 
 const RAW = {}; // the downloaded files, shared by tracks that use the same one
@@ -120,7 +121,7 @@ function load(key, a) {
 // every game stayed). One that has not been playing or asked for in the last 20 seconds goes; the menu's tune always stays.
 setInterval(() => {
   const keep = new Set([TRACKS.menu.file]), now = performance.now();
-  for (const p of [cur, page, menu]) if (p) { keep.add(TRACKS[p.key].file); if (p.src) wanted[TRACKS[p.key].file] = now; }
+  for (const p of [cur, page, wall, menu]) if (p) { keep.add(TRACKS[p.key].file); if (p.src) wanted[TRACKS[p.key].file] = now; }
   for (const f of new Set([...Object.keys(BUF), ...Object.keys(RAW)])) if (!keep.has(f) && now - (wanted[f] || 0) > 20000) { delete BUF[f]; delete RAW[f]; }
 }, 5000);
 // Kevin 2026-12-09: the menu music starts with the app, so download it straight away rather than on the first menu.
@@ -128,7 +129,7 @@ bytes("menu");
 function ramp(g, a, to, s) { const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, .0001), t); g.gain.exponentialRampToValueAtTime(Math.max(to, .0001), t + s); }
 function level(p) {
   if (!p) return 0; let v = TRACKS[p.key].vol * p.level;
-  if (p === menu) return cur && (cur.lobby || cur.film) ? 0 : v;
+  if (p === menu) return wall?.on || (cur && (cur.lobby || cur.film)) ? 0 : v;
   if (p === cur) { if (page) v *= page.once ? 0 : .12; else if (p.duck) v *= p.duck === "silent" ? 0 : .3; }
   return v;
 }
@@ -208,9 +209,32 @@ export function menuMusic(want) {
   if (want) { menu = { key: "menu", level: 1, src: null, g: null }; begin(menu, 1.2); }
   else { menu.dead = true; halt(menu, 1); menu = null; }
 }
+/** The vault (Kevin 2026-12-29: "play the theme songs to each of the games quietly in the background. Needs to fade in nicely so its not jarring"):
+ *  the theme song of the game looked at, or null on the way out. It waits until you have stayed on the game for a moment, comes in slowly over the
+ *  lounge music, plays once and goes back to that. The song before keeps going until then, and one that is already playing carries on. */
+const QUIET = .1, IN = 3.5, OUT = 2.5, TRIM = { richtheme: .5, liveateight: .57, splash: 1.45, motivesong: 1.45 }; // these are recorded louder or softer than the rest
+let looked = null, settle = 0;
+const slide = (p, to, s) => { if (!p?.g) return; const t = p.a.currentTime, g = p.g.gain, from = g.value; g.cancelScheduledValues(t); g.setValueAtTime(from, t); g.linearRampToValueAtTime(to, t + s); };
+const lounge = (s) => { if (menu?.src && menu.src !== "loading") slide(menu, Math.max(level(menu), .0001), s); };
+function wallOff(s) { const w = wall; clearTimeout(w?.end); wall = null; if (!w) return; if (w.node) { slide(w, 0, s); w.node.stop(w.a.currentTime + s + .1); } if (w.on) lounge(s + 1); }
+export function vaultSong(id) {
+  if (id === looked) return; looked = id; clearTimeout(settle);
+  if (!id) return wallOff(1.5);
+  settle = setTimeout(() => {
+    const key = SONGS[id]; if (key && wall?.key === key) return; // back on the game whose song is still going
+    const x = key && soundOn() && audioOut(); if (!x) return wallOff(OUT);
+    load(key, x.a).then((buf) => {
+      if (looked !== id) return; wallOff(OUT); if (!buf || !soundOn()) return;
+      const a = x.a, g = a.createGain(), node = a.createBufferSource(), len = Math.min(TRACKS[key].len, buf.duration), me = wall = { key, a, g, node, src: node, on: true };
+      node.buffer = buf; g.gain.value = 0; node.connect(g); g.connect(x.out); node.start(); node.stop(a.currentTime + len); slide(me, QUIET * (TRIM[key] || 1), IN); lounge(OUT);
+      const ends = a.currentTime + len - OUT - .2, near = () => { const left = ends - a.currentTime; if (left > 0) me.end = setTimeout(near, left * 1000 + 20); else wallOff(OUT); }; near(); // by the sound's own clock, which waits for the first tap
+    });
+  }, 1000);
+}
 function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } const back = cur && cur.lobby; cur = null; if (back) relevel(menu, 1.2); }
 
 window.addEventListener("gamesroom:sound", () => {
+  if (!soundOn()) wallOff(.3); else if (looked) { const id = looked; looked = null; vaultSong(id); }
   for (const p of [cur, page, menu]) { if (!p) continue; if (soundOn()) begin(p); else halt(p, .3); }
 });
 window.addEventListener("gamesroom:leave", () => stop());
