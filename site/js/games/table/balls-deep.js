@@ -46,7 +46,7 @@ export default async function play(root, game) {
     if (local.length > 1) players = local;
   }
   const cupSips = CUP_SIPS[opts.level()] || 1;
-  const house = cpuPlayer(0, "The House");
+  const house = cpuPlayer(0, players, { name: "The House" });
   const red = { side: -1, name: "Team Red", ps: [], left: [0, 1, 2, 3, 4, 5], turn: 0 };
   const blue = { side: 1, name: "Team Blue", ps: [], left: [0, 1, 2, 3, 4, 5], turn: 0 };
   if (players.length === 1) { red.ps.push(players[0]); red.name = players[0].name; blue.ps.push(house); blue.name = "The House"; }

@@ -1,13 +1,12 @@
 // Nobody plays alone (Kevin 2026-12-28: "I dont want any game to have anyone play alone. Put people against some computer players").
-// One person, at the TV or on the only phone in the room, gets computer players to beat. They are players like any other, with cpu: true and a skill of 0 to 1.
+// One person, at the TV or on the only phone in the room, gets computer players to beat. Each is one of the characters and goes by its name (Kevin 2026-12-28: never "computer" on the screen). They are players like any other, with cpu: true and a skill of 0 to 1.
 //   const players = withRivals(gamePlayers());                  the list, with computer players added when there is only one person
 //   const bots = think(players, ms, (p) => p's answer);         they answer in their own time while the person plays on the TV ...
 //   for (const [pid, { value, left }] of bots.done()) ...       ... and the ones still thinking answer at once when the person is ready
 // When the person is on a phone, collect(players, prompt, { cpu: (p) => p's answer }) does all of that by itself (lib/party.js).
 import { clock } from "./util.js";
 import { COLORS } from "./party.js";
-import { ICONS } from "./players.js";
-import { NAMES } from "../data/seats.js";
+import { spareCharacters } from "../data/seats.js";
 
 const mix = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 const SKILLS = [.3, .5, .7, .4, .6];
@@ -17,8 +16,8 @@ export const withRivals = (players, n = 3) => (players.length === 1 ? fillUp(pla
 /** Adds n computer players, however many people there are. */
 export function fillUp(players, n) {
   const me = players[0]; if (me.name === "You") me.name = "Player 1"; // "You wins!" reads badly next to other names
-  const names = mix(NAMES.filter((x) => !players.some((p) => p.name.toLowerCase() === x.toLowerCase()))), icons = mix(ICONS.map((x) => x.id).filter((x) => !players.some((p) => p.icon === x))), colors = mix(COLORS.filter((x) => !players.some((p) => p.color === x))), skills = mix(SKILLS.slice(0, Math.max(3, n)));
-  return [...players, ...Array.from({ length: n }, (_, i) => ({ id: "cpu" + i, name: names[i], icon: icons[i], color: colors[i], remote: false, cpu: true, skill: skills[i % skills.length], score: 0 }))];
+  const who = mix(spareCharacters(players)), colors = mix(COLORS.filter((x) => !players.some((p) => p.color === x))), skills = mix(SKILLS.slice(0, Math.max(3, n)));
+  return [...players, ...Array.from({ length: n }, (_, i) => ({ id: "cpu" + i, name: who[i].short, icon: who[i].id, color: colors[i], remote: false, cpu: true, skill: skills[i % skills.length], score: 0 }))];
 }
 export const hasRivals = (players) => players.some((p) => p.cpu);
 /** Does this computer player get it right? hard: 0 (easy) to 1 (hard). */

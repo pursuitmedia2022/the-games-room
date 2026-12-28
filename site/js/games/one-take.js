@@ -60,7 +60,7 @@ export default async function play(root, game) {
     rules: ["You are live on TV and standing on a trapdoor. Everyone gets the same question.", "A wrong answer, or no answer in 15 seconds, opens your trapdoor.",
       "Quick answers bring in more viewers. The more people watching, the more a right answer is worth.",
       "Fallen? You’re in the crowd now. Throw tomatoes to blur somebody’s answers.",
-      "Last one standing wins the round. Three rounds, and the best score wins the show.", "On your own? Press Play and we find people to play against. Computer players take the empty seats."],
+      "Last one standing wins the round. Three rounds, and the best score wins the show.", "On your own? Press Play and we find people to play against. Our characters take the empty seats."],
   });
   if (!life.alive) return;
   const own = gamePlayers(), me = table ? { ...own[0], seat: table.me } : null;

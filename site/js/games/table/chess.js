@@ -149,7 +149,7 @@ export default async function game_(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = feastReady(), film = !filmShown;
   if (film) warm(LEG_FILM); else themeSong("onemightysquare", "warcouncil"); // the film sings the song, so the first lobby keeps its usual music
-  const level = optionRow("Computer", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
+  const level = optionRow("Difficulty", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });
   if (!life.alive) return;
@@ -164,7 +164,7 @@ export default async function game_(root, game) {
   if (!saved) { await brief(game); if (!life.alive) return; }
   const depth = saved ? saved.depth : Number(level.value());
   const party = isParty(humans);
-  const W = humans[0], B = humans[1] || cpuPlayer(0, "The Computer");
+  const W = humans[0], B = humans[1] || cpuPlayer(0, humans, { icon: saved?.rival });
   const seats = { w: W, b: B };
   [W, B].forEach((p) => (p.score = 0));
   let s = startPos(), last = null, plies = 0;
@@ -200,7 +200,7 @@ export default async function game_(root, game) {
 
   let result = "", gaveUp = false;
   while (life.alive) {
-    store.save({ s, last, plies, taken, depth });
+    store.save({ rival: B.icon, s, last, plies, taken, depth });
     const ms = legal(s);
     const p = seats[s.turn];
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }
@@ -253,6 +253,6 @@ export default async function game_(root, game) {
   async function scores() {
     if (w && !w.cpu) { if (party) phoneWait("Eyes on the TV!"); await playFilm(chairFilm(w, result, humans), humans); if (!life.alive) return; } // the winner gets the royal chair
     if (w && !w.cpu && !party && depth === 3) earn("goose", w);
-    finish(ui.body, game, humans.slice(0, 2), { end: { draw: !w, winners: w ? (w.cpu ? [] : [w]) : humans.slice(0, 2), title: w ? undefined : "The goose is shared" }, lines: [w ? `${w.name} wins${w.cpu ? " (computer)" : ""}.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
+    finish(ui.body, game, humans.slice(0, 2), { end: { draw: !w, winners: w ? (w.cpu ? [] : [w]) : humans.slice(0, 2), title: !w ? "The goose is shared" : w.cpu ? `${w.name} ate the goose` : undefined }, lines: [w ? `${w.name} wins.` : "A draw.", "A win scores 1,000 plus your pieces left. A loss scores the pieces you took."], onAgain: () => game_(root, game) });
   }
 }

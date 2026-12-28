@@ -5,6 +5,7 @@ import { party, collect, isParty, phoneTell, COLORS } from "./party.js";
 import { badge } from "./players.js";
 import { ICONS } from "./players.js";
 import { think } from "./rivals.js";
+import { spareCharacters } from "../data/seats.js";
 
 /**
  * Ask players to pick. buttons: [{ id, label, style? }] or per(p) => buttons (each player can get different ones).
@@ -78,9 +79,13 @@ export function localPlayers(n) {
   return Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: `Player ${i + 1}`, icon: ICONS[(i * 7) % ICONS.length].id, color: COLORS[i % COLORS.length], remote: false, score: 0 }));
 }
 
-/** A computer player. */
-export function cpuPlayer(i, name) {
-  return { id: "cpu" + i, name: name || ["Dealer Dan", "Lucky Lou", "Card Shark", "Ace Annie"][i % 4], icon: ICONS[(i * 7 + 3) % ICONS.length].id, color: COLORS[(i + 5) % COLORS.length], remote: false, cpu: true, score: 0 };
+/**
+ * A computer player: one of the characters nobody else is, by name. others = who is playing already; icon = who they were in a saved game.
+ * name = a name of the game's own.
+ */
+export function cpuPlayer(i, others = [], { icon, name } = {}) {
+  const spare = spareCharacters(others), who = spare.find((a) => a.id === icon) || spare[Math.floor(Math.random() * spare.length)];
+  return { id: "cpu" + i, name: name || who.short, icon: who.id, color: COLORS[(i + 5) % COLORS.length], remote: false, cpu: true, score: 0 };
 }
 
 /** Asks how many are playing at this TV (pass the remote). Resolves with that many local players. */

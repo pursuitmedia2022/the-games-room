@@ -23,7 +23,6 @@ import { cellFilm } from "../../lib/mowinfilm.js";
 import { SAYS, HUNCH } from "../../data/motivelines.js";
 import { brief } from "../../lib/brief.js";
 
-const CPU_NAMES = ["Miss Prentiss", "Sergeant Doyle"];
 const NIGHT = HOURS.length, BLACKOUTS = [2, 5], OPEN = 3; // hours in a night, the hours that end with the lights out, and the rooms that never go dark
 const ids = (k) => LISTS[k].map((x) => x.id), any = (l) => l[Math.floor(Math.random() * l.length)];
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -58,7 +57,7 @@ export default async function play(root, game) {
   }
   const music = musicStart("motive"), humans = gamePlayers().slice(0, 8), solo = !isParty(humans), players = humans.slice(), me = solo ? players[0] : null;
   if (!saved) { await brief(game); if (!life.alive) return; }
-  for (let i = 0; players.length < 3; i++) players.push(cpuPlayer(i, CPU_NAMES[i]));
+  for (let i = 0; players.length < 3; i++) players.push(cpuPlayer(i, players, { icon: saved?.players?.[players.length]?.icon }));
   players.forEach((p) => { p.score = 0; p.known = new Set(); p.room = "lobby"; p.jail = 0; p.wrong = 0; });
   /** Nothing goes on once the player has left the game. */
   const live = (x) => Promise.resolve(x).then((v) => (life.alive ? v : new Promise(() => {})));
@@ -128,7 +127,7 @@ export default async function play(root, game) {
 
   let winners = [];
   for (; hour < NIGHT && !winners.length; hour++) {
-    store.save({ v: 2, sol, hour, dark, theorist, where: [...where], players: players.map((p) => ({ known: [...p.known], room: p.room, jail: p.jail, wrong: p.wrong })) });
+    store.save({ v: 2, sol, hour, dark, theorist, where: [...where], players: players.map((p) => ({ icon: p.icon, known: [...p.known], room: p.room, jail: p.jail, wrong: p.wrong })) });
     if (hour || st) { scatter(); await settle(900); }
     moSfx("bell"); say(hour ? "round" : "hint"); paintSide();
 
@@ -215,7 +214,7 @@ export default async function play(root, game) {
   }
   document.body.classList.remove("mo-on"); R.el.remove();
   best.forEach((p) => !p.wrong && earn("house", p));
-  finish(ui.body, game, humans, { end: { winners: best }, lines: [winners.length ? `${names(winners.map((w) => w.name + (w.cpu ? " (computer)" : "")))} solved it ${hour < NIGHT ? `at ${hourName(hour).replace("Midnight", "midnight").replace(/^\w/, (c) => c.toLowerCase())}` : "at dawn"}.` : "Nobody solved it.", "500 for solving the case, 50 for every hour left, and 10 for everything you ruled out."], onAgain: () => play(root, game) });
+  finish(ui.body, game, humans, { end: { winners: best }, lines: [winners.length ? `${names(winners.map((w) => w.name))} solved it ${hour < NIGHT ? `at ${hourName(hour).replace("Midnight", "midnight").replace(/^\w/, (c) => c.toLowerCase())}` : "at dawn"}.` : "Nobody solved it.", "500 for solving the case, 50 for every hour left, and 10 for everything you ruled out."], onAgain: () => play(root, game) });
 
   /* ================= the pieces of an hour ================= */
   function right(a) { return a.s === sol.s && a.w === sol.w && a.r === sol.r; }

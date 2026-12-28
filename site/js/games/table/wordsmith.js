@@ -107,7 +107,7 @@ export default async function play(root, game) {
   if (!saved) { await brief(game); if (!life.alive) return; }
   const dict = await dictP;
   const players = humans.slice(0, 4);
-  if (players.length < 2) players.push(cpuPlayer(0, "Computer"));
+  if (players.length < 2) players.push(cpuPlayer(0, players, { icon: saved?.rival }));
   let bag = newBag();
   const board = Array(N * N).fill("");
   players.forEach((p) => { p.score = 0; p.rack = bag.splice(0, RACK); });
@@ -190,7 +190,7 @@ export default async function play(root, game) {
   let finisher = null;
   drawBoard(); drawSide(null);
   while (life.alive) {
-    store.save({ bag, board, racks: players.map((q) => q.rack), scores: players.map((q) => q.score), last: [...last], turnNo, scoreless,
+    store.save({ rival: players.find((q) => q.cpu)?.icon, bag, board, racks: players.map((q) => q.rack), scores: players.map((q) => q.score), last: [...last], turnNo, scoreless,
       lastPlay: lastPlay && { ...lastPlay, p: players.indexOf(lastPlay.p) } });
     setTable();
     const p = players[turnNo % players.length];
@@ -279,5 +279,5 @@ export default async function play(root, game) {
     if (party) phoneWait("Eyes on the TV! Somebody's name is going up in gold.");
     await playFilm(nameFilm(champs), humans); if (!life.alive) return;
   }
-  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}${p.cpu ? " (computer)" : ""}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game), end: { winners: champs } });
+  finish(ui.body, game, humans.slice(0, 4), { lines: [...players.map((p) => `${p.name}: ${p.score}`), "Tiles left on your rack at the end count against you."], onAgain: () => play(root, game), end: { winners: champs, title: champs.length ? undefined : `${best.name} has the last word` } });
 }

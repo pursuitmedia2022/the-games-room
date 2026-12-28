@@ -35,15 +35,15 @@ const LOOK = {
   "take-me-to-your-letter": { chip: [118, 58], money: true, win: (w, n) => `${w} ${verb(n, "drives", "drive")} the saucer now`, none: "The aliens keep the lot", alone: "Left in the corn!", out: "Left in the corn!" },
   chickens: { chip: [104, 58], money: true, win: (w, n) => `${w} ${verb(n, "rules", "rule")} the roost`, none: "Nobody rules the roost", alone: "Egg on your face!", out: "Egg on your face!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
-  chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "The computer ate the goose", alone: "The computer ate the goose", out: "Under the table!" },
+  chess: { chip: [136, 96], win: (w, n) => `${w} ${verb(n, "feasts", "feast")} tonight`, none: "Somebody else ate the goose", alone: "Somebody else ate the goose", out: "Under the table!" },
   "final-reel": { chip: [132, 72], win: (w, n) => `${w} ${verb(n, "is", "are")} a smash hit`, none: "A box office flop", out: "You got the small one!" },
-  capitalism: { chip: [130, 96], money: true, unit: "K", face: (p) => tyPic(p.ty), win: (w, n) => `${w} ${verb(n, "tops", "top")} the bill`, none: "The computer drank the lot", alone: "The computer drank the lot", out: "Holding up the rich!" },
+  capitalism: { chip: [130, 96], money: true, unit: "K", face: (p) => tyPic(p.ty), win: (w, n) => `${w} ${verb(n, "tops", "top")} the bill`, none: "Somebody else drank the lot", alone: "Somebody else drank the lot", out: "Holding up the rich!" },
   "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
   "double-bill": { chip: [122, 64], win: (w) => `${w} struck Aztec gold`, none: "Everybody’s sinking", alone: "Glug, glug, glug!", out: "Glug, glug, glug!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
-  wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },
+  wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "Somebody else has the last word", alone: "Somebody else has the last word", out: "Lost for words!" },
   "inside-job": { chip: [128, 62], win: () => "Your side wins", none: "Your side lost", out: "You’re on dish duty!" },
 };
 export const hasSet = (id) => !!(LOOK[id] && SETS[id]);

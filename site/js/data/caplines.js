@@ -572,17 +572,17 @@ export const LINES = {
  "cpu": {
   "when": "A computer player does something ruthless",
   "lines": [
-   "Even the robots are greedy. I've taught them well.",
-   "The computer just out-capitalised you. Automation was always coming for your job.",
-   "{name} is an algorithm. It feels nothing. Perfect for a landlord.",
+   "{name} is greedier than me. I've taught them well.",
+   "{name} just out-capitalised you. They were always coming for your job.",
+   "{name} feels nothing. Perfect for a landlord.",
    "Look at {name} go. No conscience, no feelings, no problem.",
    "{name} doesn't sleep, doesn't eat, doesn't care. The ideal CEO.",
-   "The machine has spoken. And it said 'pay up'.",
-   "The robot just bled you dry. Automation's a bitch.",
-   "{name} runs on pure greed and electricity.",
-   "Machines don't feel guilt. {name} is proof.",
+   "{name} has spoken. And they said 'pay up'.",
+   "{name} just bled you dry. Capitalism's a bitch.",
+   "{name} runs on pure greed and champagne.",
+   "Tycoons don't feel guilt. {name} is proof.",
    "{name} calculated your ruin to six decimal places.",
-   "The algorithm has no mercy. Neither do I."
+   "{name} has no mercy. Neither do I."
   ]
  },
  "start_lap": {

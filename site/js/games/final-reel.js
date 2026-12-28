@@ -259,7 +259,7 @@ export default function play(root, game) {
     }
     let note;
     if (S.phones) note = "Everyone plays on their phone: roll, pick a way and answer on your turn.";
-    else if (S.players.length === 1) note = "Playing on your own? A movie villain will join as a computer player.";
+    else if (S.players.length === 1) note = "Playing on your own? A movie villain will join you.";
     else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(joinHost())}/play and they'll show up here.`;
     else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
     h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +

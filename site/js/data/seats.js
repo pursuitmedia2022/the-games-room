@@ -6,7 +6,8 @@ export const SEATS = 6;
 export const WAIT = 15_000; // how long a table waits for people (Kevin 2026-12-27)
 
 const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
-export const NAMES = ["Dot", "Eddie", "Cal", "Bea", "Lars", "Mabel", "Otis", "Pip", "Rosa", "Stan", "Tilly", "Vern", "Winnie", "Gus", "Hattie", "Ivo", "June", "Kit", "Nell", "Ralph"];
+/** The characters nobody has picked, leaving out any whose name somebody at the table already goes by. taken = [{ name, icon }]. */
+export const spareCharacters = (taken) => AVATARS.filter((a) => !taken.some((p) => p.icon === a.id || String(p.name).toLowerCase() === a.short.toLowerCase()));
 
 /** Random numbers that come out the same on every screen for the same words: rng("seed-question-3")() -> 0 to 1. */
 export function rng(text) {
@@ -38,7 +39,7 @@ export function seatPeople(people) {
 /** The people, then computer players up to six. */
 export function fillSeats(people, seed) {
   const seats = seatPeople(people), r = rng(seed + "-seats"), free = (all, key) => mix(all.filter((x) => !seats.some((s) => String(s[key]).toLowerCase() === x.toLowerCase())), r);
-  const names = free(NAMES, "name"), icons = free(AVATARS.map((a) => a.id), "icon"), colors = free(COLORS, "color");
-  while (seats.length < SEATS) seats.push({ name: names.pop(), icon: icons.pop(), color: colors.pop(), cpu: true });
+  const who = mix(spareCharacters(seats), r), colors = free(COLORS, "color");
+  while (seats.length < SEATS) { const a = who.pop(); seats.push({ name: a.short, icon: a.id, color: colors.pop(), cpu: true }); }
   return seats;
 }
