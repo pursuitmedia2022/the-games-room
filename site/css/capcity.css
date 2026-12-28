@@ -283,3 +283,4 @@
 .cu-ti i { margin-left: 14px; font: 400 1.36em/1 "Oranienbaum", "Marcellus", serif; font-style: normal; letter-spacing: 0; -webkit-text-stroke: 0; color: #ffe9b0; vertical-align: -.14em; }
 .cu-cm { width: 640px; text-align: center; color: #fbf3dd; } .cu-cm p { margin: 0; font: 400 54px/1.16 "Marcellus", serif; text-shadow: 0 3px 14px #000; } .cu-cm span { display: inline-block; white-space: pre; }
 .cu-cm em { display: inline-block; margin: 20px 0 0; padding: 0 20px 8px; font: 400 74px/1.25 "Mr Dafoe", cursive; white-space: nowrap; transform: rotate(-3deg); text-shadow: 0 3px 12px #000; }
+.cc .cap-sp text.nm { font-family: "Marcellus", serif; font-weight: 400; stroke-width: 9px; }
