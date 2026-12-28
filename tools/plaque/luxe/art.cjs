@@ -47,16 +47,25 @@ function vegas() { // two gold rails for the bulbs to sit between, little stars 
   const star = (x, y, s) => { let d = ''; for (let k = 0; k < 16; k++) { const r = k % 2 ? s * .2 : k % 4 ? s * .5 : s, a = k * P / 8 - P / 2; d += `${k ? 'L' : 'M'}${r1(x + Math.cos(a) * r)} ${r1(y + Math.sin(a) * r)}`; } return `<path d="${d}Z" fill="#fff"/>`; };
   return rr(5.500, 15, 3) + rr(25.500, 7, 3) + rr(29.500, 4, .8) + '';
 }
-const FRAME = { lacquer: deco, pearl: vine, enamel: rope, vegas };
+// calmer black and red ones (Kevin 2026-12-28: the first was "a little too detailed")
+const STEP = `<path d="M47 23H${W - 47}V29H${W - 29}V47H${W - 23}V${H - 47}H${W - 29}V${H - 29}H${W - 47}V${H - 23}H47V${H - 29}H29V${H - 47}H23V47H29V29H47Z" fill="none" stroke="#fff" stroke-width="2.200"/>`;
+const calmfans = () => { let g = ''; for (const a of [0, 22.5, 45, 67.5, 90]) { const c = Math.cos(a * P / 180), s = Math.sin(a * P / 180); g += ln(`M${14 + c * 7} ${14 + s * 7}L${14 + c * 24} ${14 + s * 24}`, 1.8); } return rr(6, 14, 3) + four(g + ln('M38 14A24 24 0 0 1 14 38', 1.8)) + ln(`M46 20H${W - 46}M46 ${H - 20}H${W - 46}M20 46V${H - 46}M${W - 20} 46V${H - 46}`, 1.8); };
+const calmstep = () => rr(6, 14, 3) + STEP;
+const calmline = () => { // thin frame with nested square corners, a small sunburst breaking the top and bottom line
+  let g = ''; for (const a of [-60, -30, 0, 30, 60]) { const c = Math.sin(a * P / 180), k = Math.cos(a * P / 180); g += ln(`M${c * 6} ${-k * 6}L${c * 14.5} ${-k * 14.5}`, 1.8); }
+  const sun = (y, r) => `<g transform="translate(${W / 2} ${y}) rotate(${r})">${g}<path d="M-4 0A4 4 0 0 1 4 0Z" fill="#fff"/></g>`;
+  return rr(6, 14, 3) + four(ln(`M${W / 2 - 24} 20H40V29H29V40H20V${H / 2}M29 29H20V20H29V29`, 1.9)) + sun(27, 0) + sun(H - 27, 180); };
+const FRAME = { calmfans, calmstep, calmline, lacquer: deco, pearl: vine, enamel: rope, vegas };
 // ---- the middle of the lower plaque: a value on a sunburst
-const value = (font, w = 800) => { let g = ''; for (let a = 0; a < 360; a += 7.5) { const c = Math.cos(a * P / 180), s = Math.sin(a * P / 180), t = Math.min(138 / Math.abs(c || 1e-6), 78 / Math.abs(s || 1e-6)); g += ln(`M${170 + c * 30} ${110 + s * 30}L${r1(170 + c * t)} ${r1(110 + s * t)}`, .9); }
+const value = (font, w = 800, calm = false) => { let g = ''; for (let a = 0; a < 360; a += 7.5) { const c = Math.cos(a * P / 180), s = Math.sin(a * P / 180), t = Math.min(138 / Math.abs(c || 1e-6), 78 / Math.abs(s || 1e-6)); g += ln(`M${170 + c * 30} ${110 + s * 30}L${r1(170 + c * t)} ${r1(110 + s * t)}`, .9); }
+  if (calm) return `<path d="M84 110L104 82H236L256 110L236 138H104Z" fill="none" stroke="#fff" stroke-width="2.200"/><text x="170" y="123" text-anchor="middle" font-family="${font}" font-weight="${w}" font-size="37" letter-spacing="1.500" fill="#fff">5,000</text>`;
   return `<g mask="url(#hole)">${g}</g><path d="M84 110L104 82H236L256 110L236 138H104Z" fill="none" stroke="#fff" stroke-width="2.200"/><path d="M91 110L107.500 87H232.500L249 110L232.500 133H107.500Z" fill="none" stroke="#fff" stroke-width=".8"/><text x="170" y="123" text-anchor="middle" font-family="${font}" font-weight="${w}" font-size="37" letter-spacing="1.500" fill="#fff">5,000</text>`; };
 const HOLE = `<defs>${mask('hole', '<path d="M80 110L102 78H238L260 110L238 142H102Z" fill="#000"/>')}</defs>`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: S });
   const fs = require('fs'), font = (n) => `@font-face{font-family:${n};src:url(data:font/woff2;base64,${fs.readFileSync(`${__dirname}/../../../site/fonts/${n}.woff2`).toString('base64')})}`;
   for (const [n, f] of Object.entries(FRAME)) for (const kind of ['top', 'under']) {
-    await p.setContent(`<style>${font('cinzel-numbers')}${font('montserrat-black')}*{margin:0}body{background:#000}</style><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${HOLE}${f()}${kind === 'under' ? value(n === 'vegas' ? 'montserrat-black' : 'cinzel-numbers') : ''}</svg>`);
+    await p.setContent(`<style>${font('cinzel-numbers')}${font('montserrat-black')}*{margin:0}body{background:#000}</style><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${HOLE}${f()}${kind === 'under' ? value(n === 'vegas' ? 'montserrat-black' : 'cinzel-numbers', 800, n.startsWith('calm')) : ''}</svg>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
     await p.screenshot({ path: `${out}/${n}-${kind}.png` });
   }

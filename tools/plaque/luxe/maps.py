@@ -18,7 +18,8 @@ def nacre(seed, *cs):
 def guilloche():                                       # engine-turned rosette
     return .5*np.sin(R*1.25 + 3.2*np.sin(A*24)) + .5*np.sin(R*1.25 - 3.2*np.sin(A*24))
 pal = {'lacquer': [('#0b0b0f', '#15161d'), ('#7d0a18', '#a80f22')], 'enamel': [('#04103f', '#0b2fa0', '#2a62e0'), ('#4a0410', '#a30d24', '#dd2a42')], 'vegas': [('#0c0b0e', '#16141a'), ('#0a2a6b', '#1746a8')]}
-for n in ('lacquer', 'pearl', 'enamel', 'vegas'):
+for n in ('calmfans', 'calmstep', 'calmline', 'lacquer', 'pearl', 'enamel', 'vegas'):
+    if len(sys.argv) > 2 and n not in sys.argv[2:]: continue
     for k, kind in enumerate(('top', 'under')):
         m = np.asarray(Image.open(f'{d}/{n}-{kind}.png').convert('L'), np.float32)/255
         h = np.sin(np.clip(edt(m > .5)/(1.1*S), 0, 1)*np.pi/2).astype(np.float32); h = gf(h, 1.2); eng = np.zeros((H, W), np.float32)
@@ -29,7 +30,7 @@ for n in ('lacquer', 'pearl', 'enamel', 'vegas'):
         elif n == 'enamel':
             c = ramp(1.15-R/170, *pal[n][k]); eng = guilloche()*.22; inner = band > 30
             if k == 0: eng = np.where(inner, eng*.45, eng)
-        else: c = ramp(fbm(7), *pal[n][k])
+        else: c = ramp(fbm(7), *pal['lacquer'][k])
         eng = eng*(1-np.clip(gf(m, 2)*2, 0, 1))
         if kind == 'top':                              # a sunk ivory tile for the QR code (units: 39..167 x 46..174)
             q = (np.abs(x-103) < 64) & (np.abs(y-110) < 64); lip = (np.abs(x-103) < 65.8) & (np.abs(y-110) < 65.8)

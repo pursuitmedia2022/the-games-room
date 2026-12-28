@@ -37,13 +37,13 @@ for name in names:
     rr = N.new('ShaderNodeMapRange'); L.new(g, rr.inputs[0]); rr.inputs[3].default_value = .3; rr.inputs[4].default_value = .24; L.new(rr.outputs[0], B.inputs['Roughness'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = .03; L.new(h, bp.inputs['Height']); L.new(bp.outputs[0], B.inputs['Normal'])
     B.inputs['Specular IOR Level'].default_value = .12; B.inputs['Coat Weight'].default_value = 0; B.inputs['Coat Roughness'].default_value = .06
-    gm, _, _, G = mat('gold'); G.inputs['Base Color'].default_value = lin(SIDE[kind]); G.inputs['Metallic'].default_value = 1; G.inputs['Roughness'].default_value = .22
+    gm, _, _, G = mat('gold'); G.inputs['Base Color'].default_value = lin(SIDE.get(kind, '#ecb45a')); G.inputs['Metallic'].default_value = 1; G.inputs['Roughness'].default_value = .22
     me.materials.append(m); me.materials.append(gm)
     for f in me.polygons: f.material_index = 0 if f.index == 0 else 1
     if kind == 'vegas':
         bm, _, _, Q = mat('bulb'); Q.inputs['Base Color'].default_value = (.2, .1, .02, 1); Q.inputs['Emission Strength'].default_value = 1.5; lw = bm.node_tree.nodes.new('ShaderNodeLayerWeight'); cr = bm.node_tree.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (1, .93, .7, 1); cr.color_ramp.elements[1].color = (1, .3, .02, 1); cr.color_ramp.elements[1].position = .75; bm.node_tree.links.new(lw.outputs['Facing'], cr.inputs[0]); bm.node_tree.links.new(cr.outputs[0], Q.inputs['Emission Color']); Q.inputs['Roughness'].default_value = .1
         for x, y in ring(.155, .1, 52): bead(x, y, .062, gm, -.03, .7); bead(x, y, .046, bm, .015)
-    if kind == 'lacquer':
+    if kind in ('lacquer', 'calmstep'):
         jm, _, _, J = mat('ruby'); J.inputs['Base Color'].default_value = lin('#c0061f' if name.endswith('top') else '#0c0c10'); J.inputs['Roughness'].default_value = .05; J.inputs['Coat Weight'].default_value = 1
         for x, y in ((0, H/2-.185), (0, -H/2+.185), (W/2-.185, 0), (-W/2+.185, 0)): bead(x, y, .088, gm, -.01, .5); bead(x, y, .064, jm, .03, .6)
     w = bpy.data.worlds.new('W'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, .93, .82, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .5
