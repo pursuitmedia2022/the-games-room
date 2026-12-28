@@ -24,10 +24,11 @@ import { mix } from "../data/seats.js";
 import { holdCurtain } from "../lib/curtain.js";
 import { TOMATO, SPLAT, people, laeSfx, studioLights, marquee } from "../lib/live.js";
 import { rexHost, rexArt } from "../lib/rex.js";
+import { rexScene } from "../lib/rexscenes.js";
 import { brief } from "../lib/brief.js";
 
 const MS = 15_000, ROUNDS = 3, MAX_Q = 14; // a round with nobody falling ends after MAX_Q questions
-const RULES = 2; // change this whenever the way the game is worked out changes: only screens with the same number and the same questions meet
+const RULES = 3; // change this whenever the way the game is worked out changes: only screens with the same number and the same questions meet
 const CPU_RIGHT = [0.9, 0.78, 0.6]; // how often a computer player gets an easy, middling or hard one
 const DECK = [8, 12, 30]; // easy, middling and hard questions each home brings to the table
 const TOMATOES = 3, BLUR = 3000;
@@ -76,6 +77,7 @@ export default async function play(root, game) {
     if (party.room) phoneWait("Eyes on the TV. We’re live in five!");
     await playFilm(LIVE_FILM, players);
     if (!life.alive) return;
+    warm(rexScene("dressing"));
   }
   const music = musicStart("houseband");
   const together = !!table?.others().length; // people in other homes: everybody reads at the same time, and nobody can keep them all waiting
@@ -308,18 +310,24 @@ export default async function play(root, game) {
   }
 
   /* ---------- the show ---------- */
+  /** One of Rex's cut scenes. Everybody at an online table watches it together. */
+  const scene = async (id, fallen) => {
+    rex.hush(); players.forEach((p) => tell(p, { step: "stand", text: "Eyes on the TV!" }));
+    await playFilm(rexScene(id, fallen), players); if (!life.alive) return;
+    musicStart("houseband"); if (table) await sync(`scene-${id}`, null, 20_000);
+  };
   const title = (big, ...lines) => show(h("div", { class: "ls-big" }, big), lines.filter(Boolean).map((l) => (l instanceof Node ? l : h("p", {}, l))));
   const hud = () => { ui.hud("Round", `${round} of ${ROUNDS}`); ui.hud("Question", Math.max(1, q_n)); ui.hud("Worth", worth()); foot.set(round, Math.max(1, q_n), worth()); };
   const nm = (p) => (p === me ? "you" : p.name), big = (t) => t.charAt(0).toUpperCase() + t.slice(1), few = (l) => names(l.slice().sort((a, b) => (b === me) - (a === me)).map(nm)); // you are "you" on your own screen
   let round = 1, quiet = 0, turn = 0, dry = false;
   players.forEach((p) => { p.out = true; spot.get(p.id).el.classList.add("fell"); }); stage.classList.add("before"); foot.set(1, 1, worth()); paint(); box.hidden = true;
+  if (film) { await scene("dressing"); if (!life.alive) return; }
   title("Live at Eight", `Tonight’s players: ${names(players.map((p) => p.name))}.`).classList.add("intro");
   players.forEach((p) => tell(p, { step: "stand", text: "You’re on in a moment" }));
   await hold(1600); if (!life.alive) return;
-  rex.in(); rex.shine(1); rex.say("hello"); laeSfx("onair");
-  await hold(3600, true); if (!life.alive) return;
-  rex.say("meet", { a: other(players, "meet"), mood: "sly" });
-  await hold(3400, true); // the curtain is still opening for the first second or so
+  rex.in(); rex.shine(1); laeSfx("onair");
+  await hold(Math.max(3600, rex.say("hello")), true); if (!life.alive) return;
+  await hold(rex.say("meet", { a: other(players, "meet"), mood: "sly", ms: 3400 }), true); // the curtain is still opening for the first second or so
   if (table && life.alive) {
     if (table.others().length) scr.firstChild.append(h("p", { class: "ls-wait" }, "Waiting for everybody to get here"));
     await sync("on", null, 20_000); // somebody may still be reading how to play
@@ -327,10 +335,15 @@ export default async function play(root, game) {
 
   for (; round <= ROUNDS && life.alive && !dry && quiet < 3; round++) {
     q_n = 0; hud();
-    if (round > 1) { // a word from the sponsor, and then back on the trapdoors
-      const [name, claim, aside] = rex.ad(); title(name, claim).prepend(h("p", { class: "ls-ad" }, "A word from our sponsor"));
-      players.forEach((p) => tell(p, { step: "stand", text: "Back after this short break." })); rex.speak(aside, { mood: "sly", ms: 6000 });
-      await rest(`ad${round}`, 6000); if (!life.alive) return;
+    if (round > 1) { // a cut scene and a word from the sponsor, and then back on the trapdoors. The first show has all six scenes; "play again" has the written adverts instead of two of them
+      const advert = async () => {
+        if (film) return scene(round === 2 ? "sky" : "roof");
+        const { id, ad: [name, claim, aside] } = rex.ad(); title(name, claim).prepend(h("p", { class: "ls-ad" }, "A word from our sponsor"));
+        players.forEach((p) => tell(p, { step: "stand", text: "Back after this short break." })); rex.speak(aside, { mood: "sly", ms: 6000, id });
+        await rest(`ad${round}`, 6000);
+      };
+      if (round === 3) await advert(); else if (crowd().length) await scene("pit", crowd()); if (!life.alive) return;
+      if (round === 2) await advert(); else await scene("opera"); if (!life.alive) return;
       rex.shine(round); rex.say(`round${round}`, { a: other(players, `r${round}`) });
     }
     if (round > 1) { title(`Round ${round}`, `${people(viewers)} people are watching.`); players.forEach((p) => tell(p, { step: "stand", text: `Round ${round}. Back on your trapdoor!` })); }
@@ -369,9 +382,9 @@ export default async function play(root, game) {
     const won = inPlay(), bonus = worth() * 3; won.forEach((p) => { p.score += bonus; }); paint();
     lights.mood("party"); laeSfx("win"); won.forEach((p) => spot.get(p.id).el.classList.add("win"));
     title(won.length === 1 ? (won[0] === me ? "You win the round!" : `${won[0].name} wins the round!`) : "The round is shared!", `${won.length === 1 ? "Last one standing" : big(few(won))}: ${bonus.toLocaleString()} bonus points${won.length > 1 ? " each" : ""}.`);
-    rex.shine(round); rex.say(won.length > 1 ? "shared" : "won", { a: won[0].name });
+    rex.shine(round); const cheers = rex.say(won.length > 1 ? "shared" : "won", { a: won[0].name, ms: 4200 });
     players.forEach((p) => tell(p, { step: won.includes(p) ? "won" : "lost", pts: bonus, score: p.score, who: names(won.map((x) => x.name)) }));
-    await rest(`w${round}`, 4200); if (!life.alive) return; won.forEach((p) => spot.get(p.id).el.classList.remove("win"));
+    warm(rexScene(["pit", "roof", "rain"][round - 1])); await rest(`w${round}`, cheers); if (!life.alive) return; won.forEach((p) => spot.get(p.id).el.classList.remove("win"));
   }
   if (!life.alive) return;
   window.removeEventListener("resize", place); party.room?.removeEventListener("from", onTomato);
@@ -382,6 +395,7 @@ export default async function play(root, game) {
   if (top) { // the winner's film: not when nobody scored
     if (party.room) phoneWait("Eyes on the TV! Mind the trapdoor.");
     await playFilm(boogieFilm(best), players); if (!life.alive) return;
+    await playFilm(rexScene("rain"), players); if (!life.alive) return;
   }
   finish(ui.body, game, players, {
     online: me,

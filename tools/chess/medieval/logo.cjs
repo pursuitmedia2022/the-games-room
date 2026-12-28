@@ -1,5 +1,7 @@
-// Draws logo.html to a see-through PNG: node tools/chess/medieval/logo.cjs out.png, save it as site/brand/hubs/games/chess.webp, then run tools/logofx/build.py
+// Draws each piece of logo.html to a see-through PNG: node tools/chess/medieval/logo.cjs <folder> (logo.py runs it)
 const { chromium } = require("playwright"), path = require("path");
-(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 684, height: 528 } });
-  await p.goto("file://" + path.join(__dirname, "logo.html")); if (!(await p.evaluate(async () => (await document.fonts.load('40px "Pirata One"')).length))) throw Error("no font");
-  await p.screenshot({ path: process.argv[2], omitBackground: true }); await b.close(); })();
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 800 } });
+  for (const n of ["word", "red", "red-lance", "blue", "blue-lance"]) {
+    await p.goto("file://" + path.join(__dirname, "logo.html") + "?p=" + n); await p.evaluate(() => window.ready); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(process.argv[2], n + ".png"), omitBackground: true });
+  } await b.close(); })();

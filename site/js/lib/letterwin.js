@@ -3,12 +3,12 @@
 // Drawn live, so it is always the real winner, and the others are in the letterboxes. lib/film.js plays it; the sound is tools/sounds/letterwin.py, the pictures tools/letter/pack.py.
 // TO CHANGE IT: edit, then film the TVs' copy again (tools/letter/winfilm.mjs) and its still (tools/films/stills.py letter).
 import { castOf } from "./film.js";
-import { getPics, pic, put, words, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
+import { getPics, pic, put, empty, words, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
 
 const { sin, cos, abs, exp, PI, floor, max, min } = Math, W = 1600, H = 900, DIR = "/brand/letter/", MORE = {}, LEN = 23.2;
 let loading = null;
 const one = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { MORE[n] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
-const load = () => (loading ||= Promise.all([getPics().then(() => ["field", "tip", "cow", "dunny", "sheep", "alien"].every((n) => pic(n)?.width)), ...["hull", "n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"].map(one), document.fonts?.load("400 40px Bungee").then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
+const load = () => (loading ||= Promise.all([getPics().then(() => ["field", "hull", "tip", "cow", "dunny", "sheep", "alien"].every((n) => pic(n)?.width)), ...["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8"].map(one), document.fonts?.load("400 40px Bungee").then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 /** winner = a player. */
 export const joyride = (winner) => ({ look: "abduct", label: "The winner's film", song: "learnerdriver", length: LEN, video: DIR + "film/win.mp4", busy: 7.3, load, make: async (ctx, players) => { const c = await castOf(players, ["shock", "sly"]); return film(ctx, c, max(0, players.indexOf(winner))); } });
 
@@ -27,7 +27,7 @@ export function film(X, stars, who = 0) {
   /** The saucer with somebody at the wheel, or nobody. top = what else is up there. */
   const craft = (x, y, r, rot, t, face, { top, lift = 0, lean = 0, turn = 0 } = {}) => {
     X.save(); X.translate(x, y); X.rotate(rot); if (face) star(face, r * .66, 0, -r * (.58 + lift), lean + turn); top?.();
-    const i = MORE.hull, w = i.width / 4, hh = i.height / 2, f = floor(t * 9) % 8; X.drawImage(i, f % 4 * w, floor(f / 4) * hh, w, hh, -1.15 * r, -.8 * r, 2.3 * r, 1.12 * r); X.restore();
+    empty(X, 0, 0, r, 0, t); X.restore();
   };
   const field = (z = 1, x = 0, y = 0) => X.drawImage(pic("field"), (W - W * z) / 2 + x, (H - H * z) / 2 + y, W * z, H * z);
   /** The field going past: every other one is the wrong way round, so the edges meet. */

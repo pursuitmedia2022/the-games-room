@@ -6,7 +6,7 @@ import { h, sleep, clock } from "./util.js";
 import { play, soundSet } from "./fx.js";
 import { playerChipCanvas } from "./chips.js";
 import { ABC, CONS, VOWELS, POWERS, WEDGES, isLetter, isPower, money, rows } from "./letterrules.js";
-import { getPics, pic, ship, tipping, beam, chip, words, nextScene, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
+import { getPics, pic, ship, empty, put, tipping, beam, chip, words, nextScene, cl, u, io, out, inn, lerp, back, rnd } from "./letterscenes.js";
 import { ALIEN } from "../data/letterphrases.js";
 
 const W = 1600, H = 900, WX = 400, WY = 334, WR = 246, STEP = Math.PI * 2 / WEDGES, { min, max, sin, cos, abs, floor, PI, random } = Math, TV = document.documentElement.classList.contains("tv");
@@ -103,18 +103,23 @@ export function letterStage(ui, seats, { party = false } = {}) {
   /* ---------- the saucer comes and goes ---------- */
   const PATH = [[0, 1500, 70, 7, 0], [.6, 1180, 120, 16, .25], [1, 620, 90, 30, -.35], [1.4, 300, 190, 62, .3], [1.95, 1080, 300, 150, -.42], [2.6, 860, 250, 270, .1], [3.1, 800, 262, 300, 0], [3.5, 800, 268, 300, 0]];
   const along = (t, m) => { let i = 0; const N = PATH.length - 1, p = (j) => PATH[cl(j, 0, N)]; while (i < N - 1 && t > PATH[i + 1][0]) i++; const q = u(t, p(i)[0], p(i + 1)[0]), a = p(i - 1)[m], b = p(i)[m], c = p(i + 1)[m], e = p(i + 2)[m]; return .5 * (2 * b + (c - a) * q + (2 * a - 5 * b + 4 * c - e) * q * q + (3 * b - a - 3 * c + e) * q ** 3); };
-  /** In it flies (the long way round the first time) and tips on its side. */
+  // The alien has one body: he is in the saucer or in the field, never both (Kevin 2026-12-28: "remove the one from the field until the alien has landed... have him beam down", and bigger)
+  let AX = 742, AY = 577; const AW = 128, spot = () => { [AX, AY] = stage.classList.contains("small") ? [704, 606] : [742, 577]; }, stand = (g, x, y, s, r = 0) => put(g, pic("alien"), AW, x, y, s, r);
+  /** In it flies (the long way round the first time), the alien beams down into the field, and it tips on its side. */
   async function arrive(first) {
-    letterSfx("arrive"); const skip = first ? 0 : 1.4, t0 = 3.45, len = 4.75 - skip; setTimeout(() => letterSfx("arrive"), (t0 - skip) * 620); let shown = false;
+    spot(); letterSfx("arrive"); const skip = first ? 0 : 1.4, t0 = 4.5, len = 5.8 - skip, OUT = 3.2, DOWN = 4.15; setTimeout(() => letterSfx("arrive"), (t0 - .9 - skip) * 1000); setTimeout(() => alive && letterSfx("beam"), (OUT - .15 - skip) * 1000); let shown = false, landed = false;
     await fly(len, (s) => {
       const t = s + skip, mv = io(u(t, t0 + .1, t0 + 1)), tk = u(t, t0, t0 + .95), hang = sin(t * 3.1) * 7 * u(t, 2.7, 3.2) * (1 - mv), x = lerp(along(min(t, 3.5), 1), WX, mv), y = lerp(along(min(t, 3.5), 2) + hang, WY, mv), r = lerp(max(5, along(min(t, 3.5), 3)), WR, mv);
-      if (first && t < t0) beam(g, x, y + r * .05, r * .3, 800, 640, 250, t, u(t, 2.9, 3.1) * (1 - u(t, t0 - .2, t0)));
-      if (tk <= 0) ship(g, x, y, r, along(t, 4), t); else if (tk < 1 || !shown) tipping(g, x, y, r, back(tk) > 1 ? 1 - (back(tk) - 1) * 1.6 : back(tk));
+      const a = u(t, OUT - .25, OUT) * (1 - u(t, DOWN + .1, t0)), q = u(t, OUT, DOWN), B = [x, y + r * .05, r * .3, AX, AY + 62, 150]; if (t < t0) beam(g, ...B, t, a);
+      if (q > .12 && !landed) stand(g, lerp(x, AX, q), lerp(y + 40, AY, io(q)), lerp(.35, 1, q), sin(t * 9) * .2 * (1 - q)); if (a > 0) beam(g, ...B, t, a, "90,255,120", true); if (q >= 1 && !landed) { landed = true; alien.classList.add("down"); letterSfx("land"); }
+      if (q > 0 && q < .2) stand(g, x, y - r * .3 + q * r * 1.6, r / 300 * 1.3); // out of his seat and through the floor
+      if (tk <= 0) (q > 0 ? empty : ship)(g, x, y, r, along(min(t, 3.5), 4), t); else if (tk < 1 || !shown) tipping(g, x, y, r, back(tk) > 1 ? 1 - (back(tk) - 1) * 1.6 : back(tk));
       if (tk >= 1 && !shown) { shown = true; live = true; ang = 0; mode = 1; wheel.classList.add("on"); spinning = { from: -PI * 6, to: 0, t: 0, len: 2.6, done: () => { mode = 0; } }; }
     });
   }
   /** And away: it tips back and shoots off, wheel and all. */
-  async function leave() { if (!live) return; wheel.classList.remove("on"); live = false; letterSfx("arrive"); await fly(1.25, (t) => { const a = inn(u(t, .45, 1.25)), x = lerp(WX, 1500, a), y = lerp(WY, -160, a), r = lerp(WR, 60, a); if (t < .45) tipping(g, x, y, r, 1 - t / .45); else ship(g, x, y, r, -.5 * a, t); }); }
+  async function leave() { if (!live) return; spot(); wheel.classList.remove("on"); live = false; letterSfx("arrive"); letterSfx("beam"); alien.classList.remove("down");
+    await fly(2, (t) => { const a = inn(u(t, 1.2, 2)), x = lerp(WX, 1500, a), y = lerp(WY, -160, a), r = lerp(WR, 60, a), q = u(t, .45, 1.05), l = u(t, .3, .5) * (1 - u(t, 1, 1.15)), B = [x, y + r * .05, r * .3, AX, AY + 62, 120]; beam(g, ...B, t, l); if (q < 1) stand(g, lerp(AX, x, inn(q)), lerp(AY, y + 20, inn(q)), lerp(1, .3, inn(q)), q * 1.5); if (t < .45) tipping(g, x, y, r, 1 - t / .45); else (q < 1 ? empty : ship)(g, x, y, r, -.5 * a, t); }); }
 
   /* ---------- the message ---------- */
   let cells = [], text = "", shown = new Set(), tried = new Set(), typed = null;
