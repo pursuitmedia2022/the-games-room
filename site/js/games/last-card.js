@@ -6,7 +6,7 @@
 // Comic moments (Kevin liked all three styles in the concept clip): A a burst slams onto the table (BLOCK, BOOMERANG,
 // DOUBLE TROUBLE, WILDCARD, SWITCHEROO, BUSTED!), B the screen splits into comic panels (KABOOM +4), C a full-screen
 // halftone flash (LAST CARD!). Cards and art: lib/lastcard.js. Lines: data/lclines.js.
-import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
+import { h, shuffle, countdown, lifecycle, getPref, setPref, clear } from "../lib/util.js";
 import { shell, intro, finish, nextOrAuto, confetti } from "../lib/ui.js";
 import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
@@ -147,7 +147,7 @@ function table(ui, seats, party) {
     const top = piles.querySelector(".lc-topc"), w = wrap.getBoundingClientRect(), r = top ? top.getBoundingClientRect() : w;
     const x = r.left + r.width / 2 - w.left, y = r.top + r.height / 2 - w.top;
     const n = parseInt(col.slice(1), 16), dark = `rgb(${[16, 8, 0].map((s) => Math.round(((n >> s) & 255) * 0.2)).join(",")})`;
-    tint.style.background = `radial-gradient(circle at ${x}px ${y}px, ${col}55 0, ${dark} 55%, #071a11 100%)`;
+    tint.style.background = `radial-gradient(circle at ${x}px ${y}px, ${clear(col, .333)} 0, ${dark} 55%, #071a11 100%)`;
     if (first) return;
     let p = "", drops = ""; const k = 26, sd = Math.random() * 9;
     for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2, rr = (i % 2 ? 0.55 : 0.85) + Math.sin(i * 7.3 + sd) * 0.12; p += `${450 + Math.cos(a) * 420 * rr},${450 + Math.sin(a) * 420 * rr} `; }

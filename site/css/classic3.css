@@ -68,7 +68,7 @@ body.ingame[data-felt] main { padding-bottom: 0; }
 
 /* ---------- Wordsmith TV ---------- */
 .ws-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 44px; align-items: start; justify-content: center; padding: 0 10px 104px; }
-.ws-board { --s: min(4.75vh, 2.85vw); display: grid; grid-template-columns: repeat(15, var(--s)); border: 2.5px solid #e2c07f; border-radius: 6px; background: rgba(0,30,15,.35); box-shadow: 0 10px 30px #0006; }
+.ws-board { --s: min(4.75vh, 2.85vw); display: grid; grid-template-columns: repeat(15, var(--s)); border: 2.5px solid #e2c07f; border-radius: 6px; background: rgba(0,30,15,.35); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .ws-sq { width: var(--s); height: var(--s); padding: 0; margin: 0; border: 0; border-right: 1px solid rgba(226,192,127,.18); border-bottom: 1px solid rgba(226,192,127,.18); background: transparent; display: grid; place-items: center; color: inherit; font: inherit; position: relative; }
 button.ws-sq { cursor: pointer; }
 button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inset 0 0 0 2.5px #f6dc9c; background: rgba(246,220,156,.14); z-index: 1; }
@@ -77,9 +77,9 @@ button.ws-sq:hover, button.ws-sq:focus-visible { outline: none; box-shadow: inse
 .ws-sq.b-s { background: rgba(217,216,220,.15); } .ws-sq.b-h { background: rgba(243,211,213,.15); } .ws-sq.b-c { background: rgba(210,230,215,.15); } .ws-sq.b-d { background: rgba(211,223,240,.15); }
 .ws-sq.b-star { background: #c9a55e; }
 .ws-star { width: 58%; height: 58%; border: 1.5px solid #15130f; border-radius: 22%; transform: rotate(12deg); background: radial-gradient(circle at 30% 30%, #15130f 0 8%, transparent 9%), radial-gradient(circle, #15130f 0 8%, transparent 9%), radial-gradient(circle at 70% 70%, #15130f 0 8%, transparent 9%); }
-.ws-tile { --t: calc(var(--s, 44px) - 4px); position: relative; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: calc(var(--t) * .14); background: linear-gradient(180deg, #fbf6ea, #e4d8bd); box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 3px 4px #0006; font: 800 calc(var(--t) * .56)/1 Montserrat, "Open Sans", sans-serif; color: #1b1610; border: 0; padding: 0; }
+.ws-tile { --t: calc(var(--s, 44px) - 4px); position: relative; display: grid; place-items: center; width: var(--t); height: var(--t); border-radius: calc(var(--t) * .14); background: linear-gradient(180deg, #fbf6ea, #e4d8bd); box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 3px 4px rgba(0,0,0,.4); font: 800 calc(var(--t) * .56)/1 Montserrat, "Open Sans", sans-serif; color: #1b1610; border: 0; padding: 0; }
 .ws-tile small { position: absolute; right: calc(var(--t) * .1); bottom: calc(var(--t) * .07); font: 700 calc(var(--t) * .21)/1 Montserrat, "Open Sans", sans-serif; color: #8a6a2a; }
-.ws-tile.last { box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 3px 4px #0006, 0 0 0 2px #e2c07f; }
+.ws-tile.last { box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 3px 4px rgba(0,0,0,.4), 0 0 0 2px #e2c07f; }
 .ws-tile.pend { box-shadow: inset 0 calc(var(--t) * -.06) 0 #c9b893, 0 0 0 3px #f6dc9c, 0 0 16px #f6dc9c; }
 .ws-tile.big { --t: 56px; cursor: pointer; transition: transform .15s; }
 .ws-tile.big:hover, .ws-tile.big:focus-visible { outline: none; transform: translateY(-4px); }

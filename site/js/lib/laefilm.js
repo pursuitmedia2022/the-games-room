@@ -2,6 +2,7 @@
 // A trapdoor opens under one of them. The others keep smiling, and lean, ever so slowly, for a look. Then it's one take, one take, and they all go through the floor but one.
 // lib/film.js plays it; the sound is tools/sounds/shortintros.py keepsmiling. A beat is .4 s, and the song starts at S. The winner's film (lib/laewin.js) is drawn with the same studio.
 // TO CHANGE THE FILM: edit the scenes, then film the TVs' copy again (tools/one-take-story/film.mjs).
+import { clear } from "./util.js";
 import { castOf } from "./film.js";
 
 const W = 1600, H = 900, FLOOR = 731, GAP = 155, B = .4, IN = 3.11, S = 4; // laid out like the game's own stage, 1600 x 900
@@ -76,7 +77,7 @@ export function director(X, stars, winner, win = null) {
   function beam(x, colour, a, sway = 0) {
     if (a <= 0) return;
     const top = lerp(x, W / 2, .08) + sway, g = X.createLinearGradient(0, -120, 0, FLOOR + 20);
-    g.addColorStop(0, colour); g.addColorStop(1, colour + "00");
+    g.addColorStop(0, colour); g.addColorStop(1, clear(colour, 0));
     X.save(); X.globalCompositeOperation = "screen"; X.globalAlpha = a; X.fillStyle = g; X.beginPath(); X.moveTo(top - 20, -120); X.lineTo(top + 20, -120); X.lineTo(x + 88, FLOOR + 20); X.lineTo(x - 88, FLOOR + 20); X.fill(); X.restore();
   }
   function rays(x, y, T, colour = "#fff", a = .14) {

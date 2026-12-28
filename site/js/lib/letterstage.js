@@ -58,7 +58,7 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
   let T = 0, lastT = performance.now(), ang = 0, mode = 0, spinning = null, live = false, lastTick = 0, dirty = true; const flights = new Set();
   /** Something drawn on the big canvas for len seconds: draw(t). Resolves when it is over. */
   const fly = (len, draw, front) => new Promise((done) => { const f = { t: 0, len, draw, done, front }; flights.add(f); });
-  const glow = document.createElement("canvas"); glow.width = glow.height = 64; { const q = glow.getContext("2d"), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(.16, "#ffffffc0"); r.addColorStop(.4, "#ffffff38"); r.addColorStop(1, "#fff0"); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
+  const glow = document.createElement("canvas"); glow.width = glow.height = 64; { const q = glow.getContext("2d"), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "#fff"); r.addColorStop(.16, "rgba(255,255,255,.753)"); r.addColorStop(.4, "rgba(255,255,255,.22)"); r.addColorStop(1, "rgba(255,255,255,0)"); q.fillStyle = r; q.fillRect(0, 0, 64, 64); }
   const tinted = {}; const glowOf = (c) => (tinted[c] ||= (() => { const e = document.createElement("canvas"); e.width = e.height = 64; const q = e.getContext("2d"); q.drawImage(glow, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = c; q.fillRect(0, 0, 64, 64); q.globalCompositeOperation = "lighter"; q.globalAlpha = .75; q.drawImage(glow, 20, 20, 24, 24); return e; })());
   /** The 32 lights round the rim. mode 0 round and round, 1 fast, 2 the alarm, 3 a win, 4 holding their breath: only the ones by the clicker, beating. */
   function lights() {
@@ -79,10 +79,10 @@ export function letterStage(ui, seats, { party = false, light = false, at: step 
     if (speed > 11) { bend = .34 + random() * .22; bv = 0; return; }
     for (let i = 0; i < 4; i++) { bv += (-1100 * bend - 13 * bv) * dt / 4; bend += bv * dt / 4; if (bend < push) { bend = push; bv = 0; } }
   }
-  let odd = 0, half = 0;
+  let odd = 0;
   function frame() {
     if (!alive) return; if (!stage.isConnected) return stop(); requestAnimationFrame(frame);
-    if (TV && (half ^= 1)) return; const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
+    const now = performance.now(), dt = min(.1, (now - lastT) / 1000); lastT = now; if (clock.paused) return; T += dt;
     if (live) {
       const was = ang; if (spinning) { spinning.t += dt; const q = cl(spinning.t / spinning.len); ang = spinning.way ? spinning.way(spinning.t) : spinning.from + (spinning.to - spinning.from) * (1 - (1 - q) ** 3.2); if (q >= 1) { ang = spinning.to; const f = spinning.done; spinning = null; f(); } }
       clicker(dt, was);
