@@ -46,8 +46,6 @@ GAMES.push(
   T("wordsmith", "Wordsmith", "classic", "Word game · 1 to 4 players", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Capitalism", "classic", "Property trading · 1 to 6 players", "1–6", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),
-  T("blackjack", "Blackjack", "casino", "Card game · 1 to 8 players", "1–8", "A night at Club 21. Beat the DJ to 21 without going bust. Hit, stand, double or split. Play chips only."),
-  T("roulette", "Roulette", "casino", "Table game · 1 to 8 players", "1–8", "Place your bet, then watch the wheel spin. Play chips only."),
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · 1 to 8 players", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("take-me-to-your-letter", "Take Me to Your Letter", "classic", "Word game · 1 to 8 players", "1–8", "Aliens have hacked our voicemail. Flick the saucer, call a letter and work out the message before you’re abducted."),
   T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · 1 to 8 players", "1–8", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and try to keep it straight."),

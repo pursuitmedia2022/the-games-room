@@ -59,8 +59,6 @@ const TRACKS = {
   goodboys: N("goodboys", 14.1, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
   // Chess: The King's Feast (Kevin 2026-12-26): the battle choir "One Mighty Square" is sung on the start screen, then "War Council" loops under the game
   gooseleg: N("gooseleg", 12.47, .26), royalchair: N("royalchair", 25.9, .26), "royalchair-b": N("royalchair-b", 25.9, .26), onemightysquare: N("onemightysquare", 34.66633, .26), warcouncil: N("warcouncil", 69.47438, .13),
-  // Roulette (Kevin 2026-12-26): the big band song "One More Time" is sung on the start screen, then the bossa nova "Riviera" loops under the game
-  gastonsturn: N("gastonsturn", 28, .26), /* the winner's film, lib/rlwinfilm.js */ onemoretime: N("onemoretime", 25.85308, .26), riviera: N("riviera", 30.47429, .13), onthegreen: N("onthegreen", 12.3, .26),
   // Sum of the Gods (Kevin 2026-12-26): the choir song "Up in the Clouds" is sung on the start screen, then "Lazy Olympus" loops under the game
   boredgods: N("boredgods", 11.6, .26), thunderbolt: N("thunderbolt", 9.8, .26), upintheclouds: N("upintheclouds", 31.3498, .26), lazyolympus: N("lazyolympus", 39.9815, .13),
   // Capitalism (Kevin 2026-12-26): the big band song "Darling, Sit Down" (Welcome to Greedwich) is sung on the start screen, then "Penthouse Hours" loops under the game
@@ -82,9 +80,6 @@ const TRACKS = {
   largerthanlife: N("largerthanlife", 19.2, .26), isitmammoth: N("isitmammoth", 11.855, .26), oogadraw: N("oogadraw", 29.65145, .26), firesidestomp: N("firesidestomp", 33.58159, .13),
   // Wordsmith (Kevin 2026-12-26): the girl group song "Spell It Out" is sung on the start screen, then "Triple Letter Lounge" loops under the game
   hopeless: N("hopeless", 12.56, .26), spellitout: N("spellitout", 23.88091, .26), spellwin: N("spellwin", 18.13306, .26), letterlounge: N("letterlounge", 36.92717, .13),
-  // Blackjack, Club 21 (Kevin 2026-12-26 picked "Hit Me!"): sung on the start screen, then "VIP Room" loops under the game
-  perfectlysafe: N("perfectlysafe", 13.4, .26), champagnetower: N("champagnetower", 20.25, .26),
-  hitme: N("hitme", 31.31018, .26), viproom: N("viproom", 39.34898, .13),
   // Truth or Sip, The Last Confession (Kevin 2026-12-26): "Bless Me, Father Pint" is sung on the start screen, then "Back Pew" loops under the game
   fatherpint: N("fatherpint", 30.77245, .26), backpew: N("backpew", 52.80644, .13), confess: N("confess", 12, .26), toomuchhalo: N("toomuchhalo", 20.4, .26), // the winner's film: the chorus and the end of the song (lib/tosfilm.js)
   // Balls Deep, The Parents Are Away (Kevin 2026-12-26): the pop-punk song of that name is sung on the start screen, then "Act Normal" loops under the game
@@ -103,7 +98,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", blackjack: "hitme", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", roulette: "onemoretime", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "ratfamily", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

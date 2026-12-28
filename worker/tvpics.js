@@ -2,7 +2,6 @@
 export const TV_PICS = new Set([
  "/brand/balls-deep/room.webp",
  "/brand/chess/hall.webp",
- "/brand/club21/room.webp",
  "/brand/five-dice/in1.webp",
  "/brand/five-dice/in2.webp",
  "/brand/five-dice/in3.webp",
@@ -29,6 +28,5 @@ export const TV_PICS = new Set([
  "/brand/hubs/games/fx/five-dice-smoke.webp",
  "/brand/kings-cup/bath-room.webp",
  "/brand/last-orders/flood.webp",
- "/brand/one-take/podiums.webp",
- "/brand/roulette/board.webp"
+ "/brand/one-take/podiums.webp"
 ]);

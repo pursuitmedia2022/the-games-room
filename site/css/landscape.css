@@ -164,21 +164,9 @@ html.lphone .fd-wrap .dice-row { gap: 10px; }
 html.lphone .fd-card { font-size: 11.5px; white-space: nowrap; }
 html.lphone .fd-card thead th { font-size: 10px; letter-spacing: .04em; }
 html.lphone .fd-card td, html.lphone .fd-card th { padding-top: 2px; padding-bottom: 2px; }
-html.lphone .rl-room { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); gap: 8px 16px; }
-html.lphone .rl-left { padding-top: 0; gap: 10px; }
-html.lphone .rl-right { gap: 8px; }
-html.lphone .rl-board { transform: none; }
-html.lphone .rl-board .rboard { grid-template-rows: repeat(3, 34px) 28px 28px; font-size: 11px; }
-html.lphone .rl-dicon { width: 40px; height: 40px; padding: 6px; }
-html.lphone .rl-bubble { padding: 6px 12px; }
-html.lphone .rl-call { font-size: 15px; } html.lphone .rl-bubble small { font-size: 11px; margin-top: 2px; } html.lphone .rl-lb { font-size: 9px; margin-bottom: 2px; }
-html.lphone .rl-clock { width: 56px; height: 56px; margin-bottom: 12px; } html.lphone .rl-clock b { font-size: 1.3rem; } html.lphone .rl-clock span { font-size: 8px; bottom: -14px; }
-html.lphone .rl-acts { margin-top: 0; gap: 6px; }
-html.lphone .rl-seats { padding: 0; gap: 8px; } html.lphone .rl-seat { padding: 4px 10px; }
 
 /* The fit-to-screen zoom (lib/landscape.js) shrinks the game, never the score pills. */
 html.lphone body.ingame main > :not(.game-head) { zoom: var(--fitz, 1); }
-html.lphone .rl-left .rl-bowl { zoom: .42; }
 html.lphone body.has-navrail .topbar .room-pop { width: min(560px, calc(100vw - var(--side) - 24px)); padding: 16px 20px; }
 html.lphone .room-pop .pop-join { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; gap: 6px 18px; margin-bottom: 10px; }
 html.lphone .room-pop .pop-join > .qr { grid-column: 1; grid-row: 1 / span 4; }
@@ -257,11 +245,9 @@ html.lphone .set-side { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 html.lphone .set-side .set-who { font-size: 13px; min-width: 0; } html.lphone .set-side .set-who .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Three games had something right under the chip in the corner: they stop short of it. */
 html.lphone .fd-wrap > :last-child { box-sizing: border-box; padding-right: 50px; }
-html.lphone .rl-room { padding-right: 54px; }
 html.lphone .kc-side { padding-right: 58px; }
 @media (max-width: 720px) { html.lphone .globby .schip-name { font-size: 7.5px; letter-spacing: 0; } }
 /* Final Reel draws its lobby on a page of its own: it starts under the top strip too. */
 html.lphone body.has-navrail.globby .fr { top: var(--bar); }
 html.lphone body.globby .fr .fr-in { padding-top: 0; }
 html.lphone body.globby .fr .intro-grid.globby { min-height: calc(100vh - var(--bar) - 10px); }
-html.lphone .rl-board .rspot.diamond .rlabel { font-size: 1.1rem; line-height: 1; }

@@ -1,4 +1,4 @@
-// The Hold'em and Blackjack chip cast (Kevin 2026-12-13, concepts in tools/coming-soon). Same build as the other chip casts: poker chip, dot eyes, no hands, props.
+// The Hold'em chip cast (Kevin 2026-12-13, concepts in tools/coming-soon). Same build as the other chip casts: poker chip, dot eyes, no hands, props.
 const chip = (body, spots, edge = "#000") => `<circle cx="50" cy="50" r="48" fill="${body}"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="${spots}" stroke-width="9" stroke-dasharray="13.66 9.1"/><circle cx="50" cy="50" r="33" fill="${body}" stroke="${edge}" stroke-width="2"/><circle cx="50" cy="50" r="33" fill="none" stroke="${spots}" stroke-width="1.5" stroke-dasharray="2.5 2.5" opacity=".7"/>`;
 const STY = `<style>.tca{transform-box:fill-box}.tcb{animation:tcb 2.2s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes tcb{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .tcs{animation:tcs 1.6s ease-in-out infinite}@keyframes tcs{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
@@ -41,13 +41,4 @@ export const CAST = {
       ${L("M33 39 Q39 35 45 39", "#0b1f10", 2.4)}${L("M55 39 Q61 35 67 39", "#0b1f10", 2.4)}${eyes("#0b1f10")}
       ${F("M37 60 Q50 74 63 60 Z", "#0b1f10")}${F("M41 61 H59 L58 63.5 H42 Z", "#f7f3ea")}
       <g transform="translate(86 74)"><g class="tca tcb">${L("M0 -18 L0 -6", "#d4b07a", 1.4)}${L("M-7 8 Q-9 -6 0 -7 Q9 -6 7 8", "#c9ccd2", 4.2)}</g></g>`) },
-  // ---------------- Blackjack ----------------
-  // Kevin 2026-12-13 (concepts games-room/blackjack): black chip, see-through green dealer's visor, red bow tie. No props.
-  bjdealer: { game: "blackjack", name: "The Dealer", role: "Black chip, green dealer's visor, red bow tie. Deals, calls the totals and never stops smiling.",
-    lines: ["Place your bets.", "Blackjack! Pays three to two."],
-    svg: wrap(`${chip("#141416", "#f3ead6", "#000")}
-      ${F("M10 22 Q50 -4 90 22 L83 30 Q50 14 17 30 Z", "rgba(60,200,120,.72)", `stroke="#06301b" stroke-width="1.8"`)}${L("M10 22 Q50 2 90 22", "#06301b", 1.3)}${L("M18 30 Q50 14 82 30", "#000", 1.2)}
-      ${L("M32 39 Q39 36 45 39", "#f3ead6", 2.4)}${L("M55 39 Q61 36 68 39", "#f3ead6", 2.4)}${eyes("#f3ead6", 47)}
-      ${L("M40 63 Q50 69 60 63", "#f3ead6", 2.6)}
-      ${F("M36 83 L50 89 L36 95 Z M64 83 L50 89 L64 95 Z", "#c8102e", `stroke="#2a0408" stroke-width="1.2"`)}<circle cx="50" cy="89" r="3" fill="#c8102e" stroke="#2a0408" stroke-width="1"/>`) },
 };

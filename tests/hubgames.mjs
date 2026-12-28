@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "chess", "blackjack", "roulette", "holdem",
+const ALL = ["five-dice", "chess", "holdem",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
@@ -50,8 +50,8 @@ async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ?
 // Solo: click anything the game offers in the main area.
 for (const id of GAMES) {
   await playOn(id, "solo", async () => {
-    // Roulette's table has dozens of spots, so press Spin some of the time or it never gets there.
-    const go = tv.locator("main button:not([disabled]):visible, .grail-next button:visible").filter({ hasText: /^(Spin|Next spin|See scores|Final scores)/ });
+    // Press the button that moves the game on some of the time, or a busy screen never gets there.
+    const go = tv.locator("main button:not([disabled]):visible, .grail-next button:visible").filter({ hasText: /^(See scores|Final scores)/ });
     if (Math.random() < 0.3 && await go.count()) return go.first().click({ timeout: 800 }).catch(() => {});
     const c = tv.locator("main button:not([disabled]):visible, .grail-next button:visible");
     const n = await c.count();
@@ -113,28 +113,9 @@ async function phoneTurn(ph, i) {
     const k = await he.count(), r = Math.random();
     return he.nth(k > 3 ? k - 1 : r < 0.1 ? 0 : r < 0.85 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
   }
-  // Blackjack: chips then Deal me in; on your go mostly Hit / Stand, sometimes Double or Split.
-  const bjChips = ph.locator("#pad .bj-p .bj-prack button:not([disabled])");
-  if (await bjChips.count()) {
-    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
-    if (Math.random() < 0.5) return bjChips.nth(Math.floor(Math.random() * Math.min(3, await bjChips.count()))).click({ timeout: 500 }).catch(() => {});
-    return ph.locator("#pad .bj-p .bj-pbtn.on:not([disabled])").click({ timeout: 500 }).catch(() => {});
-  }
-  const bjAct = ph.locator("#pad .bj-p .bj-grid .bj-pbtn:not([disabled])");
-  if (await bjAct.count()) {
-    if (shots && phoneShots < 40 && Math.random() < 0.2) await ph.screenshot({ path: `${shots}/phone-bj-${phoneShots++}.png` }).catch(() => {});
-    const k = await bjAct.count(), r = Math.random();
-    return bjAct.nth(r < 0.45 ? 0 : r < 0.85 || k < 3 ? 1 : k - 1).click({ timeout: 500 }).catch(() => {});
-  }
   // Three Card Poker: peek at the cards first.
   const covers = ph.locator("#pad .pk-cover:not(.off)");
   if (await covers.count()) { await covers.first().click({ timeout: 500 }).catch(() => {}); return; }
-  // Roulette: put a chip or two on the table, then lock in.
-  const spots = ph.locator("#pad .rl-pboard .rspot");
-  if (await spots.count()) {
-    await spots.nth(Math.floor(Math.random() * (await spots.count()))).click({ timeout: 500 }).catch(() => {});
-    return ph.locator("#pad .rl-pbtns .btn").last().click({ timeout: 500 }).catch(() => {});
-  }
   const opts = ph.locator("#pad button.pc, #pad button.die, #pad .pad-btn, #pad .pk-tile:not(.hit), #pad .pk-item, #pad .dk-btn, #pad .vow-pb, #pad .ldp-b, #pad .pk-key, #pad .pk-mini, #pad .pk-stub, #pad .pk-buzz, #pad .pk-chip, #pad .pk-box, #pad .pk-pill, #pad .pk-circle.small, #pad .pk-deck:not([disabled]), #pad .pk-suit, #pad .pk-zone, #pad .pk-kcard, #pad .pk-line-row, #pad .pk-die[role=button], #pad .pk-knob-ball, #pad .pk-face, #pad .bp-tap");
   const n = await opts.count();
   if (!n) return;

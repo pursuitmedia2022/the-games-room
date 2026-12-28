@@ -66,7 +66,7 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
 /* ---------- things that ran off the screen ---------- */
 
 .pk-suits { grid-template-columns: 1fr 1fr; }
-.he-p, .bj-p { flex: 1; justify-content: center; }
+.he-p { flex: 1; justify-content: center; }
 .cap-p { align-content: center; flex: 1; }
 .cap-p .cap-pbtns:not(.list):has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; } .cap-p .cap-pbtns:not(.list):has(> :nth-child(4)) .c3p-btn { padding-inline: 8px; }
 .lc-p:has(.lc-phead) { margin-block: auto; }
@@ -93,7 +93,7 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
    too, in broadside.css. Boards, card tables and hands get a little less so their squares stay easy to tap. */
 @media (orientation: portrait) {
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad:not(:has(.rm-view)) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
-  body.phone[data-game]:is([data-game="chess"], [data-game="outrank"], [data-game="last-card"], [data-game="roulette"], [data-game="motive"]) #pad:not(:has(.rm-view, .wait, .pc-cashier)) { padding-inline: 26px; }
+  body.phone[data-game]:is([data-game="chess"], [data-game="outrank"], [data-game="last-card"], [data-game="motive"]) #pad:not(:has(.rm-view, .wait, .pc-cashier)) { padding-inline: 26px; }
   .ck-phone .ch-phone { --sq: min(calc((100vw - 52px) / 8.76), 7.2vh); }
   /* buttons are as wide as their words, not the whole screen */
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad .btn.big { align-self: center; justify-self: center; width: auto; min-width: 200px; padding: 14px 40px; font-size: 1rem; }
@@ -102,6 +102,3 @@ body.phone.on-felt[data-felt="comic"] { background: radial-gradient(circle at 50
   /* Last Card: the hand and the other players still slide off the very edge of the phone */
   .lc-p .lc-phand, .lc-p .lc-pseats { margin-right: -26px; } .lc-p .lc-phand { margin-left: -26px; padding-left: 26px; padding-right: 26px; scroll-padding-inline: 26px; }
 }
-@media (max-height: 760px) and (orientation: portrait) { .bj-p { padding: 0; gap: 8px; } .bj-p .bj-ttl { display: none; } .bj-p .bj-spot { width: 112px; height: 112px; } .bj-p .bj-prack .chip-v { width: 42px; height: 42px; } }
-@media (max-height: 700px) and (orientation: portrait) { body.phone[data-game="roulette"][data-game] #pad:has(.rl-phone):not(:has(.rm-view, .wait)) { padding-block: 10px 14px; } }
-@media (max-height: 700px) and (orientation: portrait) { .rl-pboard .rboard.vert .rspot:is(.red, .black, .green):not(.diamond) .rlabel { width: 1.6em; height: 1.6em; } }

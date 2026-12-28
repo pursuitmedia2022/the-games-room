@@ -143,8 +143,8 @@ const AWAY = !!process.env.AWAY; // the server was started with --var HIDE_CASIN
 ok(await tv.locator(".pcard").count() === (AWAY ? 3 : 4), AWAY ? "three tables: no Card & Dice" : "four tables: the casino games stay");
 ok(!(await tv.locator(".nb-tots").isVisible()) && /60 free min/.test(await tv.locator(".nb-mem:visible").innerText()), "the free hour shows in place of coins and chips");
 await snap(tv, "home");
-if (AWAY) await tv.goto(base + "/?nobrief&nowelcome#/blackjack"); await tv.waitForTimeout(1500);
-if (AWAY) ok(await tv.locator(".table-home").count() === 1, "an old Blackjack link lands on the home table");
+if (AWAY) await tv.goto(base + "/?nobrief&nowelcome#/holdem"); await tv.waitForTimeout(1500);
+if (AWAY) ok(await tv.locator(".table-home").count() === 1, "an old Doghouse Poker link lands on the home table");
 await tv.locator(".nb-mem:visible").click(); await tv.waitForTimeout(1500);
 ok(/Your first hour is free/i.test(await tv.locator(".cs-panel").innerText()), "the Cashier opens from the bottom row"); await fits(tv, "TV, free hour");
 await snap(tv, "tv-free");

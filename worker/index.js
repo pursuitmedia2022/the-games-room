@@ -17,7 +17,7 @@ export { Online } from "./online.js"; // Durable Object: one per game, finds peo
 const GAMES = new Set(["final-reel", "one-take", "double-bill",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
   // Classic, Casino and Drinking hubs
-  "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "blackjack", "roulette", "holdem", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts",
+  "five-dice", "chess", "broadside", "motive", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "holdem", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts",
   "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";

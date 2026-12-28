@@ -41,8 +41,6 @@ const LOOK = {
   "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
-  blackjack: { chip: [112, 66], win: (w, n) => `${w} ${verb(n, "tames", "tame")} the panther`, none: "The panther got everybody", alone: "On ice!", out: "Chill out!" },
-  roulette: { chip: [120, 68], win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the car and the house`, none: "The house keeps the house", alone: "It’s the bus home!", out: "Wait for the bus!" },
   "double-bill": { chip: [122, 64], win: (w) => `${w} struck Aztec gold`, none: "Everybody’s sinking", alone: "Glug, glug, glug!", out: "Glug, glug, glug!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "The computer has the last word", alone: "The computer has the last word", out: "Lost for words!" },

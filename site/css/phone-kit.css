@@ -169,11 +169,7 @@ body.phone.on-felt .phone-top { border-bottom-color: rgba(255,255,255,.12); }
 /* Cards on the phone */
 .pk-hand { display: flex; justify-content: center; gap: 8px; }
 .pk-hand.big .pc { --cw: min(30vw, 124px); }
-.pk-bjfelt { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 26px; border: 2px dashed rgba(240,217,168,.25); min-height: 360px; touch-action: none; }
-.pk-dealer { display: grid; justify-items: center; gap: 6px; } .pk-dealer small { color: #cfe3d4; font-weight: 600; }
 .pk-total { font-size: 2.4rem; font-weight: 800; color: var(--accent-2); line-height: 1; }
-.pk-signals { display: flex; gap: 14px; color: rgba(240,217,168,.7); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.pk-bjfelt.sig-hit { animation: pk-knock .3s; } .pk-bjfelt.sig-stand .pk-hand { transform: translateX(30px); transition: transform .3s; }
 @keyframes pk-knock { 30% { transform: scale(.97); } }
 .pk-squeeze { position: relative; }
 .pk-cover { position: absolute; inset: 0; touch-action: none; cursor: grab; transition: transform .25s, opacity .25s; }

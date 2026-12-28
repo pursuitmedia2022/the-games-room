@@ -96,25 +96,6 @@ function layout(m, ctx) {
     note("Drag your chip onto the side you're backing, or tap it.")));
 }
 
-/* ---------- Blackjack: table signals ---------- */
-function blackjack(m, ctx) {
-  felt(true);
-  let done = false;
-  const go = (id) => { if (done || !has(m, id)) return; done = true; feel.thunk(); area.classList.add("sig-" + id); setTimeout(() => ctx.answer(m.id, id), 380); };
-  const hand = h("div", { class: "pk-hand big" }, (m.cards || []).map((c) => cardEl(c, { size: "lg" })));
-  const area = h("div", { class: "pk-bjfelt", "aria-label": "Tap twice to hit, swipe sideways to stand" },
-    h("div", { class: "pk-dealer" }, h("small", {}, "Dealer shows"), h("div", { class: "pk-hand" }, (m.dealer || []).map((c) => cardEl(c, { size: "sm" })), cardEl(null, { down: true, size: "sm" }))),
-    hand, m.total ? h("div", { class: "pk-total" }, String(m.total)) : null,
-    h("div", { class: "pk-signals" }, h("span", {}, "Tap twice: Hit"), h("span", {}, "Swipe: Stand")));
-  let lastTap = 0;
-  drag(area, {
-    slop: 14,
-    end: (dx, dy, vx) => { if (Math.abs(dx) > 60 || Math.abs(vx) > 0.6) go("stand"); },
-    tap: () => { const now = Date.now(); if (now - lastTap < 380) go("hit"); else feel.tick(); lastTap = now; },
-  });
-  ctx.screen(h("div", { class: "pk-table" }, topBar(m, ctx), area, backups(m, ctx, null, go)));
-}
-
 /* ---------- Three Card Poker: squeeze your cards, then play or fold ---------- */
 function peek(m, ctx) {
   felt(true);
@@ -363,7 +344,7 @@ function confess(m, ctx, who, [yes, no], tip) {
 const tos = (m, ctx) => confess(m, ctx, "You’re in the booth. Confess…", [["truth", "Truth"], ["sip", "Sip"]], "Truth: say it out loud, and the room decides if it believes you. Sip: keep your secret and drink.");
 const tosv = (m, ctx) => confess(m, ctx, `Do you believe ${m.who}?`, [["yes", "Believe"], ["no", "Nonsense"]], "Hear them out first. If the room says nonsense, they sip.");
 
-export const TABLE_LOOKS = { bet, layout, bj: blackjack, peek, c8: eights, suits, bus, ring: kingsRing, dice5, lift, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
+export const TABLE_LOOKS = { bet, layout, peek, c8: eights, suits, bus, ring: kingsRing, dice5, lift, point, tos, tosv, ...C3_LOOKS, ...THRONE_LOOKS, ij, cap, capty, pn, bp, bppick, bpthrow };
 const FELTS = { dice5: "lk-saloon", bus: "lk-cliff", lift: "lk-never", point: "lk-likely", tos: "lk-truth", tosv: "lk-truth" }; // the drinking games' own colours (css/looks.css)
 export function tableControl(m) { const f = m.look && TABLE_LOOKS[m.look]; return f ? (mm, ctx) => { felt(true); f(mm, ctx); if (FELTS[m.look]) document.body.dataset.felt = FELTS[m.look]; } : null; }
 export { felt };

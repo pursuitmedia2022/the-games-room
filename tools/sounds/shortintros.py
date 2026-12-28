@@ -155,19 +155,6 @@ def goodboys(): # Doghouse Poker: halos on. The door shuts. Halos off
     m.fx("stamp", 2.2, .55); m.fx("cage", 3.0, .28, .5); m.sing(3.7, (17.36, 20.59))
     for t in (3.9, 4.6, 5.3, 6.0): m.fx("lc-card", t, .12)
     m.fx("reelstop", 6.88, .4, .5); m.fx("cage", 7.0, .18, .4); m.fx("dun", 7.72, .35, .6); m.fx("tick", 8.0, .12); m.put(squeak(-1), 8.55, .06); m.fx("harp", 9.15, .12, .8); m.sing(10.1, (28.72, 33.35)); m.fx("crowd", 10.1, .1, 2); m.fx("stamp", 11.75, .22); m.done("goodboys", .4)
-def perfectlysafe(): # Blackjack: one more card on the tower. What could go wrong
-    m = Film("hitme", 13.4, 3.9)
-    for n in range(6): m.fx("slap", .05 + n * .06, .1)
-    for t in (1.4, 1.85, 2.3): m.put(squeak(-1), t, .045)
-    m.put(breath(.5, 800, 2300, 6), 3.1, .1); m.sing(3.9, (0, 3.954), (23.626, 31.3))
-    for n in (1, 2, 4, 6): m.fx("lc-card", 3.9 + .02 + n * .4918, .3)
-    m.fx("slide", 7.85, .3, .5)
-    for n in range(8): m.fx("m-pie" if n == 0 else "boing", 8.35 + n * .1, .09, .3)
-    m.fx("boom", 10.31, .3, 1); m.fx("applause", 10.5, .12, 2.2); m.done("perfectlysafe", .4)
-def onthegreen(): # Roulette: everything's on red. The ball thinks about it
-    m = Film("onemoretime", 12.3, 4.3); m.fx("roulette", 0, .4, 1.05)
-    for t in (1.02, 1.42, 1.8, 2.2, 2.6): m.fx("tick", t, .3)
-    m.put(breath(.5, 800, 2300, 7), 2.4, .08); m.fx("boing", 2.95, .14, .4); m.put(blup(120), 3.4, .4); m.fx("gasp", 3.65, .45, .5); m.sing(4.3, (9.6, 14.4), (22.4, 25.8)); m.fx("boom", 4.3, .4, 1); m.fx("gallop", 4.5, .2, 2.4); m.fx("coinstep", 7.1, .14, 1.4); m.fx("boom", 9.1, .2, .9); m.done("onthegreen", .5)
 def donottouch(): # Timeline: tiptoe past the hourglass
     m = Film("backtotoday", 14, 4.4)
     for n in range(6): m.fx("step", .12 + n * .42, .14); m.fx("tick", .33 + n * .42, .08)
@@ -215,6 +202,6 @@ def treasureroom(): # Snakes Alive!, the winner's: hop, hop, hop, one big red bu
     for k in (5, 6, 7): m.fx("coinstep", b(k), .3)
     m.fx("swipe", b(7.6), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .25); m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.2); m.fx("bonus", b(11), .3); m.fx("g-lurk", b(15), .5, 1.1); m.fx("gasp", b(16.6), .5, .6); m.fx("g-crunch", b(18), .3, .5); m.done("treasureroom", .7)
 ALL = [notalog, treasureroom, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
-    canwefly, goodboys, perfectlysafe, onthegreen, donottouch, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
+    canwefly, goodboys, donottouch, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

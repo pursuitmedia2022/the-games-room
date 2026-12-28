@@ -31,8 +31,6 @@ export const BRIEFS = {
     rules: [["Draw a card", "and do what the TV says."], ["Draw a King", "Tip some drink in my bath. Thanks a lot."], ["The fourth King", "Whoever draws it drinks my bathwater!"]], go: "Run the bath!" },
   "broadside": { kind: "bubbles", who: "Admiral Buck", bg: "broadside/deck-sun.webp", right: true, title: "Listen up! I can’t swim", say: "",
     rules: [["Hide", "your ships."], ["Pick a square", "Splash, or BOOM?"], ["Three hits in a row", "gets you a great big shot."], ["Sink them all", "before they sink us!"]], go: "Fire!" },
-  "roulette": { kind: "bubbles", who: "Gaston", bg: "roulette/film/palace.webp", title: "I spin. You lose. We laugh", say: "",
-    rules: [["Bet", "on a number or a colour."], ["One number", "is hard, but pays 35 to 1. Ooh là là!"], ["Red or black", "is easy, and doubles your chips."]], go: "Spin it!" },
 
   /* ---------- an argument: [picture, name, what they say] ---------- */
   "chess": { kind: "chat", who: "The Red King", bg: "chess/clash.webp", title: "It’s war!", say: "",
@@ -53,8 +51,6 @@ export const BRIEFS = {
     rules: [["1. Spin the saucer", "Land on some money, then call a letter."], ["2. Work out the message", "Solve it for a big bonus. Vowels cost $250."], ["3. Don’t get abducted", "This round’s money goes up with you."]], go: "Beam me in!" },
   "ride-the-bus": { kind: "steps", who: "The Driver", bg: "ride-the-bus/cliff.webp", title: "I’ve only crashed twice", say: "All right, three times. Hold on to your drinks!",
     rules: [["Guess the card", "Red or black? Higher or lower?"], ["Right", "Points! Lovely scenery, too."], ["Wrong", "Take a sip. It gets worse each time."]], go: "Start the engine!" },
-  "blackjack": { kind: "steps", who: "The DJ", bg: "club21/room.webp", right: true, title: "You’re on the list!", say: "Beat me and the drinks are on the house.",
-    rules: [["Hit", "Take a card. Get close to 21."], ["Stand", "Stop there and look smug."], ["Bust", "Over 21? You’re out. Awkward."]], go: "Hit me!" },
   "last-orders": { kind: "steps", who: "Leaky Len", bg: "last-orders/film/room.webp", title: "I only turned it a bit!", say: "Now the pub’s filling up with beer.",
     rules: [["Right", "Your stool goes up. Nice and dry."], ["Wrong", "Down you go. Take a sip!"], ["To win", "Have the highest stool at last orders."]], go: "Bottoms up!" },
   "greedy-guts": { kind: "steps", stack: true, who: "The Dragon", bg: "greedy/cave.webp", title: "Hands off my treasure", say: "I counted it. Twice. Now I’m having a nap.",
