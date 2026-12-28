@@ -23,8 +23,9 @@
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Mr+Dafoe&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/table.css" />
+  <link rel="stylesheet" href="/css/strip.css" />
   <link rel="stylesheet" href="/css/chips.css" />
   <style>
     /* Layout copied from The Collection's login screen; the entrance sign sits above the box, on the felt. */
@@ -38,9 +39,7 @@
     button, input { font-family: inherit; }
     /* Kevin 2026-12-06: fits the window exactly (no scrolling on a computer), sign + box sit higher than centre, and shrink with the window height. */
     body.menu main.stage { position: relative; z-index: 2; height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 8vh 20px 2vh; gap: 6px; }
-    .wsign { --w: max(220px, min(440px, 88vw, 56vh - 90px)); flex: none; width: var(--w); margin-bottom: calc(var(--w) * -.17 + 26px); }
-    .wsign .disc, .wsign .neon, .wsign .big { opacity: 1; }
-    .wsign .bulbs { animation: ws-chase .9s steps(1) infinite; } .wsign .bulbs.r { animation-delay: -.45s; }
+    .wsign { --w: max(220px, min(460px, 88vw, 58vh - 90px)); flex: none; width: var(--w); margin-bottom: 26px; }
     .login-card {
       width: min(400px, calc(100vw - 32px));
       background: rgba(10,14,12,.72);

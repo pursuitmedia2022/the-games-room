@@ -1,0 +1,85 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c width=1920 height=1080></canvas><script>
+const c=document.getElementById('c'),X=c.getContext('2d'),W=1920,H=1080,I={};let J;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ph=(t,a,b)=>cl((t-a)/(b-a)),out=p=>1-(1-p)**3,inn=p=>p*p*p,back=p=>{const s=2.2,q=p-1;return 1+(s+1)*q*q*q+s*q*q};
+const mk=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'),k);return k};
+let felt,A={};
+function blur(im,r,s=.25,filt=''){return mk(im.width*s+80|0,im.height*s+80|0,g=>{g.filter=`${filt} blur(${r*s}px)`;g.drawImage(im,40,40,im.width*s,im.height*s)})}
+const drawBlur=(g,b,im,s=.25)=>g.drawImage(b,-40/s,-40/s,b.width/s,b.height/s);
+async function load(){J=await (await fetch('bulbs.json')).json();
+ await Promise.all(['strip','strip-off','gold','die0','die1','neon','neon-off','arrow','arrow-off'].map(n=>new Promise(r=>{const i=new Image;i.onload=()=>{I[n]=i;r()};i.src=n+'.png'})));
+ felt=mk(W,H,g=>{const r=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.62);r.addColorStop(0,'#12633a');r.addColorStop(.5,'#0b4227');r.addColorStop(1,'#041e12');g.fillStyle=r;g.fillRect(0,0,W,H);const n=mk(256,256,q=>{const d=q.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=14}q.putImageData(d,0,0)});g.fillStyle=g.createPattern(n,'repeat');g.globalCompositeOperation='overlay';g.fillRect(0,0,W,H)});
+ for(const n of['strip','gold','neon','arrow','die0'])A[n]=blur(I[n],26,.25,'brightness(0)');
+ A.glowN=blur(I.neon,34,.25,'saturate(1.6)');A.glowA=blur(I.arrow,30,.25,'saturate(1.4)');A.glowS=blur(I.strip,46,.25,'saturate(1.3)');
+ A.bul=(im,b,k)=>mk(k*b[2]*2|0,k*b[2]*2|0,(g,q)=>{const R=q.width/2;g.drawImage(im,b[0]-R,b[1]-R,2*R,2*R,0,0,2*R,2*R);g.globalCompositeOperation='destination-in';const r=g.createRadialGradient(R,R,0,R,R,R);r.addColorStop(0,'#000');r.addColorStop(1/k+.1,'#000');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(0,0,2*R,2*R)});
+ A.sb=J.strip.map(b=>A.bul(I.strip,b,2.4));const a=J.arrow;J.arrow=[3,2,1,0,...Array(15).keys()].map((v,i)=>i<4?a[v]:a[i]).concat([a[19],a[21],a[20]]);A.ab=J.arrow.map(b=>A.bul(I.arrow,b,1.7));
+ A.halo=mk(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,225,150,.9)');r.addColorStop(.3,'rgba(255,190,90,.35)');r.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+ A.spark=mk(256,256,g=>{g.translate(128,128);for(const[l,w,a]of[[124,5,0],[124,5,Math.PI/2],[56,4,Math.PI/4],[56,4,-Math.PI/4]]){g.save();g.rotate(a);const r=g.createLinearGradient(-l,0,l,0);r.addColorStop(0,'#ffe9a800');r.addColorStop(.5,'#fff');r.addColorStop(1,'#ffe9a800');g.fillStyle=r;g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(0,-w/2,0,-w);g.quadraticCurveTo(0,-w/2,l,0);g.quadraticCurveTo(0,w/2,0,w);g.quadraticCurveTo(0,w/2,-l,0);g.fill();g.restore()}});
+ // gold starburst, split facets
+ A.star=mk(620,820,g=>{g.translate(310,410);const P=[];const L=[395,120,235,120,395,120,235,120],D=[395,38,160,38,235,38,160,38];const pts=[];for(let i=0;i<8;i++){const an=-Math.PI/2+i*Math.PI/4;const len=i%2?165:(i%4==0?390:290);pts.push([an,len])}
+  const tip=(k)=>{const[an,l]=pts[(k+8)%8];return[Math.cos(an)*l,Math.sin(an)*l]},val=k=>{const an=-Math.PI/2+(k+.5)*Math.PI/4;return[Math.cos(an)*68,Math.sin(an)*68]};
+  g.lineJoin='round';for(const k of[1,3,5,7,0,2,4,6]){for(const s of[0,1]){const t=tip(k),v=s?val(k):val(k-1);g.beginPath();g.moveTo(0,0);g.lineTo(...t);g.lineTo(...v);g.closePath();const r=g.createLinearGradient(0,0,...t);if(s){r.addColorStop(0,'#c98a1e');r.addColorStop(.5,'#8f5a0c');r.addColorStop(1,'#d9a23a')}else{r.addColorStop(0,'#fff6cf');r.addColorStop(.45,'#ffd968');r.addColorStop(1,'#e9ae3a')}g.fillStyle=r;g.fill();g.strokeStyle='#ffe9a0';g.lineWidth=1.6;g.stroke()}}});
+ A.sstar=blur(A.star,20,.25,'brightness(0)');A.tmp=mk(2048,1152,()=>{});return true}
+const spark=(x,y,s,a,r=0)=>{if(a<=0)return;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=cl(a);X.translate(x,y);X.rotate(r);X.drawImage(A.spark,-s,-s,2*s,2*s);X.restore()};
+function sweep(im,p,w=150,al=.75){if(p<=0||p>=1)return;const g=A.tmp.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.drawImage(im,0,0);g.globalCompositeOperation='source-in';const x=100+p*2100;const r=g.createLinearGradient(x-w,0,x+w,w*.9);r.addColorStop(0,'#fff0');r.addColorStop(.5,`rgba(255,246,205,${al})`);r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,2048,1152);X.save();X.globalCompositeOperation='overlay';X.drawImage(A.tmp,0,0);X.globalCompositeOperation='screen';X.globalAlpha=.45;X.drawImage(A.tmp,0,0);X.restore()}
+const L={
+strip(t){ // bulbs race on, star spins in, then three light patterns
+ const s=.98,inP=out(ph(t,0,.55));X.translate(W/2,H/2+20);X.scale(s*(.9+.1*inP),s*(.9+.1*inP));X.rotate(-.006+.008*Math.sin(t*.9));X.translate(-1020,-585);X.globalAlpha=inP;
+ X.save();X.globalAlpha=.6*inP;X.translate(14,26);drawBlur(X,A.strip,I.strip);X.restore();
+ const lev=J.strip.map((b,i)=>{const n=b[0];if(t<2){return ph(t,.45+n/1808*1.05,.55+n/1808*1.05)}
+  if(t<2.75)return(Math.floor((t-2)/.125)%2)?1:.12; // all flash
+  if(t<5.4)return((i+Math.floor((t-2.75)/.16))%3)?1:.1; // chase
+  if(t<7)return .15+.85*Math.max(0,Math.cos((n+b[1]*.5)/170-(t-5.4)*9)*.5+.5)**.8; // waves
+  return t<7.3?1:1});
+ const avg=lev.reduce((a,b)=>a+b)/lev.length;
+ X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.42*avg*inP;drawBlur(X,A.glowS);X.restore();
+ X.drawImage(I['strip-off'],0,0);
+ J.strip.forEach((b,i)=>{const k=A.sb[i];X.globalAlpha=lev[i]*inP;X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2)});
+ X.save();X.globalCompositeOperation='lighter';J.strip.forEach((b,i)=>{const R=b[2]*3.1;X.globalAlpha=lev[i]*.5*inP;X.drawImage(A.halo,b[0]-R,b[1]-R,2*R,2*R)});X.restore();X.globalAlpha=1;
+ // glint running round the swoosh
+ const E=[[1810,480],[1760,420],[1650,365],null];const run=(a,b)=>{const p=ph(t,a,b);if(p<=0||p>=1)return;const Q=[[330,600],[245,735],[330,850],[560,925],[900,965],[1200,972],[1470,967]],f=p*(Q.length-1),i=Math.min(Q.length-2,f|0),u=f-i;spark(Q[i][0]+(Q[i+1][0]-Q[i][0])*u,Q[i][1]+(Q[i+1][1]-Q[i][1])*u,110,Math.sin(p*3.14)*1.2,p*2)};run(1.2,2.2);run(4.6,5.7);
+ // star
+ const sp=ph(t,1.35,2.0);if(sp>0){const tw=1+.05*Math.sin(t*5)+(t>2&&t<2.75?.06*(Math.floor((t-2)/.125)%2):0),k=back(sp)*tw*.54;X.save();X.translate(1625,285);X.save();X.translate(12,20);X.rotate((1-out(sp))*-4);X.scale(k,k);X.globalAlpha=.5;X.translate(-310,-410);drawBlur(X,A.sstar);X.restore();
+  X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.5+.2*Math.sin(t*5);X.drawImage(A.halo,-230*k*1.6,-230*k*1.6,460*k*1.6,460*k*1.6);X.restore();
+  X.rotate((1-out(sp))*-4+.05*Math.sin(t*1.6));X.scale(k,k);X.drawImage(A.star,-310,-410);X.restore();spark(1625,285,170+60*Math.sin(t*3.3),.55+.35*Math.sin(t*3.3),t*.35)}
+},
+dice(t){ // gold name slams down, dice roll in
+ const p=ph(t,0,.42),z=1+1.3*(1-inn(p)),hit=t>.42?Math.exp(-(t-.42)*7)*Math.sin((t-.42)*55)*11:0,h2=t>1.95?Math.exp(-(t-1.95)*9)*Math.sin((t-1.95)*60)*6:0;
+ X.translate(W/2-40,H/2+25+hit+h2);X.scale(1.05,1.05);X.translate(-1005,-560);
+ X.save();X.translate(1005,510);X.scale(z,z);X.rotate(-.12*(1-p));X.translate(-1005,-510);X.globalAlpha=cl(p*2.2);X.save();X.globalAlpha*=.62;const f=(z-1)*90;X.translate(16+f,30+f*1.5);drawBlur(X,A.gold);X.restore();X.drawImage(I.gold,0,0);X.globalAlpha=1;sweep(I.gold,ph(t,.6,1.35),190,.95);sweep(I.gold,ph(t,3.2,4.3));sweep(I.gold,ph(t,6.4,7.5));X.restore();
+ if(t>.42&&t<1){const q=ph(t,.42,1);X.save();X.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const a=i*2.399,r=430+out(q)*(260+i*37%240);const x=1005+Math.cos(a)*r*1.5,y=510+Math.sin(a)*r*.75;X.globalAlpha=1-q;X.drawImage(A.halo,x-14,y-14,28,28)}X.restore()}
+ for(const[x,y,a,b,s]of[[455,300,.9,1.7,90],[960,190,2.6,3.5,80],[1600,300,3.9,4.7,95],[640,610,5,5.8,75],[1200,310,7.0,7.9,85]]){const q=ph(t,a,b);spark(x,y,s*2*Math.sin(q*3.14),Math.sin(q*3.14)*1.3,q)}
+ // dice: thrown from the left front, three bounces, then a hop on the way round
+ const die=(i,t0,ex,ey,S,er)=>{const D=1.25,p=(t-t0)/D;if(p<0)return;let x=ex,y=ey,r=er,sq=1,h=0,img=i,mb=0;
+  if(p<1){const e=1-(1-p)**1.7;x=-250+(ex+250)*e;const b=p<.42?[0,.42,330]:p<.74?[.42,.32,150]:[.74,.26,52];const u=(p-b[0])/b[1];h=b[2]*4*u*(1-u);if(p<.42)h=330*(1-u*u)+60*4*u*(1-u);r=er-(1-e)*11;img=(i+Math.floor((1-e)*11/1.571))%2;mb=(1-p)}
+  const hp=(t-4.7-i*.16)/.75;if(hp>0&&hp<1){h=190*4*hp*(1-hp);r=er+out(hp)*Math.PI*2;img=hp>.25&&hp<.75?1-i:i}
+  X.save();const sh=1-h/520;X.save();X.translate(x+h*.25,ey+S*.42);X.scale(S/760*sh*1.0,S/760*.3*sh);X.globalAlpha=.75*sh;X.translate(-380,-370);drawBlur(X,A.die0);X.restore();
+  if(h<40){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.16;X.filter='none';X.scale(1,1);const g=X.createRadialGradient(x,ey+S*.45,0,x,ey+S*.45,S*.75);g.addColorStop(0,'#ff3018');g.addColorStop(1,'#ff301800');X.fillStyle=g;X.fillRect(x-S,ey-S*.4,S*2,S*1.6);X.restore()}
+  const n=mb>.25?4:1;for(let j=n-1;j>=0;j--){X.save();X.globalAlpha=j?.22:1;X.translate(x-j*26*mb,y-h);X.rotate(r-j*.09*mb*2);const im=I['die'+img];X.drawImage(im,-S/2,-S/2*im.height/im.width,S,S*im.height/im.width);X.restore()}
+  X.restore();return[x,y-h]};
+ // sparkle trail
+ const tr=ph(t,1.7,2.6),fd=1;if(t>.75){X.save();X.globalCompositeOperation='lighter';const n=90;for(let i=0;i<n;i++){const u=i/n,x=860+u*930,y=975-Math.sin(u*1.7)*70-u*u*130;const vis=cl(tr*1.4-u*.4)*(.35+.65*Math.abs(Math.sin(i*7.3+t*(2+i%3))));const j=Math.sin(i*12.9)*46*(.35+u),k=Math.cos(i*4.1)*34*(.35+u),R=5+i*5%11;X.globalAlpha=vis*.95;X.drawImage(A.halo,x+j-R*1.6,y+k-R*1.6,R*3.2,R*3.2)}X.restore()}
+ die(1,.8,1690,735,265,0);const d=die(0,.95,1492,850,300,0);
+ if(d&&t>2.3){spark(1597,942,60+30*Math.sin(t*4),t>4.6&&t<5.8?0:.7+.3*Math.sin(t*4))}
+},
+neon(t){ // tubes flicker on word by word, the arrow draws itself, bulbs run to the tip
+ const bump=t>2.6?Math.max(0,Math.sin((t-2.6)*Math.PI*1.25))**6*16:0;X.translate(W/2,H/2);X.scale(1.12,1.12);X.translate(-1045,-582);
+ const fl=(t0,sd)=>{const q=t-t0;if(q<0)return 0;if(q>.62)return 1;return [1,0,.7,0,0,1,.25,1,.5,1][Math.floor(q/.062+sd)%10]};
+ const hum=.94+.06*Math.sin(t*38),wA=[fl(.35,0),fl(.8,2),fl(1.3,4)];if(t>5.2&&t<5.75)wA[1]=[1,.1,1,.2,.1,1,.4,1,1][Math.floor((t-5.2)/.062)%9];
+ // arrow
+ X.save();X.translate(1045+bump,620);X.scale(.952,.952);X.translate(-1041,-590);X.save();X.globalAlpha=.6;X.translate(12,24);drawBlur(X,A.arrow);X.restore();X.drawImage(I['arrow-off'],0,0);
+ const pr=ph(t,1.75,2.55);if(pr>0){const cx=950,cy=390;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.7*hum*pr*pr;drawBlur(X,A.glowA);X.restore();const clip=()=>{if(pr>=1)return;const Q=J.arrow.slice(0,19);const n=pr*20;X.beginPath();for(let i=0;i<n;i++){const b=Q[Math.min(18,i)],e=i==18||i==19;X.rect(b[0]-(e?70:100),b[1]-(e?150:120),200,e?300:200)}X.clip()};X.save();clip();X.save();X.globalCompositeOperation='lighter';X.restore();
+  // lit tube over the off art, bulbs handled one by one
+  X.drawImage(A.tube,0,0);X.restore();
+  J.arrow.forEach((b,i)=>{const on=t<2.6?(pr*24>i?1:0):[1,.35,.08,.08][((i>18?19:i)-Math.floor((t-2.6)/.075)%4+400)%4];const k=A.ab[i];X.globalAlpha=on;X.drawImage(k,b[0]-k.width/2,b[1]-k.height/2);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=on*.55;const R=b[2]*3;X.drawImage(A.halo,b[0]-R,b[1]-R,2*R,2*R);X.restore()});X.globalAlpha=1}
+ X.restore();
+ // letters
+ X.save();X.translate(512,146);X.scale(.715,.722);X.translate(-306,-135);X.save();X.globalAlpha=.65;X.translate(16,30);drawBlur(X,A.neon);X.restore();X.drawImage(I['neon-off'],0,0);
+ const R=WR;0&&[[[790,100,470,209]],[[0,309,2048,356],[0,100,790,209],[1260,100,788,209]],[[0,665,2048,487]]];
+ R.forEach((rs,i)=>{if(!wA[i])return;X.save();X.globalAlpha=wA[i]*hum;for(const r of rs)X.drawImage(I.neon,...r,...r);X.restore()});
+ R.forEach((rs,i)=>{X.save();X.globalCompositeOperation='lighter';X.globalAlpha=wA[i]*hum*.5;drawBlur(X,A.gw[i]);X.restore()});
+ X.restore();
+}};
+function render(n,t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.drawImage(felt,0,0);X.save();L[n](t);X.restore()}
+const WR=[[[790,100,470,209]],[[0,309,2048,356],[0,100,790,209],[1260,100,788,209]],[[0,665,2048,487]]];
+const ready=load().then(()=>{A.tube=mk(2048,1152,g=>{g.drawImage(I.arrow,0,0);g.globalCompositeOperation='destination-out';J.arrow.forEach(b=>{g.beginPath();g.arc(b[0],b[1],b[2]*1.45,0,7);g.fill()})});A.gw=WR.map(rs=>blur(mk(2048,1152,g=>{for(const r of rs)g.drawImage(I.neon,...r,...r)}),34,.25,'saturate(1.6)'));return true});
+</script>
