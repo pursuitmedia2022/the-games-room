@@ -4,12 +4,14 @@
 .rm-head { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; align-items: center; min-height: 44px; }
 .rm-sign { width: min(64vw, 300px, 20dvh * 1.61); }
 .rm-hublogo { width: min(62vw, 280px, 16dvh * 1.78); height: auto; display: block; }
-.rm-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d4b07a;
-  background: rgba(0,0,0,.25); color: #f1d9a6; display: grid; place-items: center; font-size: 18px; padding: 0; }
+/* the back arrow: the plain gold one every other menu has, top left in the header where the dice sit (Kevin 2026-12-28) */
+.rm-head:has(.rm-back) { position: static; }
+.rm-back { position: absolute; z-index: 2; left: 6px; top: 8px; width: 50px; height: 50px; border: 0; background: none; color: #d4b07a; display: grid; place-items: center; font-size: 28px; padding: 0; }
+body.phone:has(.rm-back:not([hidden])) .phone-top .brand { visibility: hidden; }
 
 /* the sideways row of court cards: the card in the middle is the TV's chosen card.
    A row that swipes cuts off whatever leaves it, so it is tall enough for the chosen card's shadow and glow; the minus margins give that room back. */
-.rm-row { --cw: min(46vw, 210px, 25dvh); width: 100vw; margin: -22px calc(50% - 50vw) -40px; display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: visible;
+.rm-row { --cw: min(40vw, 184px, 22dvh); width: 100vw; margin: -22px calc(50% - 50vw) -40px; display: flex; align-items: center; gap: 14px; overflow-x: auto; overflow-y: visible;
   scroll-snap-type: x mandatory; scrollbar-width: none; padding: 44px 0 60px; -webkit-overflow-scrolling: touch; }
 .rm-row::-webkit-scrollbar { display: none; }
 .rm-row.locked { overflow-x: hidden; pointer-events: none; }
@@ -17,11 +19,7 @@
 .rm-row .pcard { scroll-snap-align: center; transform: scale(.86); opacity: .5; filter: brightness(.75); transition: transform .25s, opacity .25s, filter .25s; }
 .rm-row .pcard.sel { transform: translateY(-8px) scale(1.04) !important; opacity: 1; filter: none; }
 .rm-row .pcard.sel .front { box-shadow: 0 18px 24px rgba(0,0,0,.55), 0 0 26px rgba(255,214,140,.28); }
-.rm-dots { display: flex; gap: 6px; justify-content: center; }
-.rm-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(212,176,122,.3); transition: background .2s, transform .2s; }
-.rm-dots i.on { background: #d4b07a; transform: scale(1.25); }
-.rm-cap { display: grid; gap: 8px; justify-items: center; min-height: 58px; }
-.rm-title { font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #e9cf98; font-size: 1rem; }
+.rm-cap { display: grid; gap: 8px; justify-items: center; min-height: 28px; }
 .rm-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .rm-badges .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f);
   color: #1a1207; font-size: .78rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }

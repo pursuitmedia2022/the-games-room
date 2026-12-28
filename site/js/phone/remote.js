@@ -55,7 +55,6 @@ function cardsView(m) {
   const cards = hub ? hubCards(hub) : homeCards();
   cards.forEach((c) => { c.classList.remove("down"); c.removeAttribute("href"); c.tabIndex = -1; });
   const row = h("div", { class: "rm-row" }, h("div", { class: "rm-pad-l" }), ...cards, h("div", { class: "rm-pad-r" }));
-  const dots = h("div", { class: "rm-dots" }, cards.map(() => h("i")));
   const cap = h("div", { class: "rm-cap" });
   const open = mq("Open", () => act("open", { id: selId }));
   const foot = h("div", { class: "rm-foot" });
@@ -68,16 +67,16 @@ function cardsView(m) {
     head = h("div", { class: "rm-head" }, h("div", { class: "rm-sign", role: "img", "aria-label": "The Games Room",
       html: SIGN }));
   }
-  const el = h("div", { class: "rm-view rm-cards" + (hub ? " hub" : "") }, head, row, dots, cap, foot);
+  const el = h("div", { class: "rm-view rm-cards" + (hub ? " hub" : "") }, head, row, cap, foot);
   let selId = "", touched = 0, settle = 0;
   const mark = (c) => {
     selId = c.dataset.id;
-    cards.forEach((x, i) => { x.classList.toggle("sel", x === c); dots.children[i].classList.toggle("on", x === c); });
+    cards.forEach((x) => x.classList.toggle("sel", x === c));
     const badges = [];
     if (c.dataset.games) badges.push(h("span", { class: "pbadge" }, h("b", {}, `${c.dataset.games} games`)));
     if (c.dataset.players) badges.push(playersBadge(c.dataset.players));
     if (c.dataset.adult) badges.push(h("span", { class: "pbadge adult" }, h("b", {}, "18+")));
-    cap.replaceChildren(h("div", { class: "rm-title" }, (c.dataset.title || "").split(" · ")[0]), h("div", { class: "rm-badges" }, badges));
+    cap.replaceChildren(h("div", { class: "rm-badges" }, badges)); // no name: the logo on the card says it (Kevin 2026-12-28)
     open.disabled = c.classList.contains("soon");
     open.textContent = c.classList.contains("soon") ? "Coming soon" : "Open";
   };
@@ -112,6 +111,7 @@ function cardsView(m) {
     },
     host() {
       row.classList.toggle("locked", !isHost());
+      if (hub) el.querySelector(".rm-back").hidden = !isHost();
       foot.replaceChildren(isHost() ? open : who());
     },
   };
