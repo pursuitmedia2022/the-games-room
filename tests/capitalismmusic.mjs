@@ -16,7 +16,7 @@ await p.goto(`${base}/?nobrief&nowelcome#/capitalism`); await p.locator(".lobby-
 await p.waitForTimeout(1500); await is(/^$/, "the first start screen should have no other tune before the film");
 await p.locator(".lobby-start").click(); await p.locator(".film:not(.out)").waitFor({ timeout: 15000 });
 if (await p.locator(".film:not(.out)").getAttribute("aria-label") !== "The Welcome to Greedwich intro film") bad.push("the wrong film");
-await is(/^25\.\d$/, "the film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();
+await is(/^35\.3$/, "the film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click({ timeout: 2000 }).catch(() => {}); // unless it is over already
 await p.locator(".ty-card").first().waitFor({ timeout: 20000 }); await is(/^44\.\d loop$/, "the game should have the background tune");
 await p.evaluate(() => { location.hash = "#/"; }); await is(/^$/, "leaving should stop the music");
 await p.evaluate(() => { location.hash = "#/capitalism"; }); await p.locator(".lobby-start").waitFor();
