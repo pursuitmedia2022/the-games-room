@@ -76,23 +76,23 @@ export default async function play(root, game) {
   /** A letter goes up. Resolves with how many there were. */
   async function call(i, c) {
     tried.add(c); S.tryLetter(c); const k = count(text, c); S.shout(c, "", 700);
-    if (k) { shown.add(c); await nap(350); S.sound("found"); await S.reveal(c); quiet = 0; S.quip(k > 1 ? "some" : "one", { c, k }); } else { await nap(450); S.sound("none"); S.quip("none", { c }); await nap(1000); }
+    if (k) { shown.add(c); await nap(350); S.hear("found"); await S.reveal(c); quiet = 0; S.quip(k > 1 ? "some" : "one", { c, k }); } else { await nap(450); S.hear("none"); S.quip("none", { c }); await nap(1000); }
     all(); return k;
   }
   /** Somebody says the whole thing. True if they are right. */
   async function solve(i, shouted) {
-    if (shouted) { S.sound("buzz"); S.shout(isYou(seats[i]) ? "You know it?" : `${who(i)} knows it!`, "", 1700); await nap(900); } S.turn(i); all(i);
+    if (shouted) { S.hear("buzz"); S.shout(isYou(seats[i]) ? "You know it?" : `${who(i)} knows it!`, "", 1700); await nap(900); } S.turn(i); all(i);
     S.say(isYou(seats[i]) ? "Go on, then. Fill in the gaps." : `Go on, ${who(i)}. What does it say?`);
     const n = blanks(text, shown), v = await ask(i, { kind: "solve" }, { cpu: () => { const right = n.map((k) => text[k]).join(""); if (cpuSolves(text, shown, seats[i].skill)) return right; const m = [...right], at = Math.floor(Math.random() * m.length); m[at] = m[at] === "P" ? "G" : "P"; return m.join(""); } });
     if (!alive()) return false; const guess = typeof v === "string" ? v.toUpperCase().replace(/[^A-Z]/g, "").slice(0, n.length) : ""; let j = 0; const said = [...text].map((c) => (isLetter(c) && !shown.has(c) ? guess[j++] || "" : c)).join("");
     if (guess && seats[i].kind !== "local") { S.guess(guess); await nap(1500); if (!alive()) return false; } S.clear();
     if (guess.length === n.length && solved(text, said)) return true;
-    S.sound("wrong"); S.shout("Wrong!", !shouted ? "That’s your go over" : isYou(seats[i]) ? "You miss a go" : `${who(i)} misses a go`, 1900); S.quip("wrong"); hush[i] = true; if (shouted) ice[i] = Math.max(ice[i], 1); await nap(2000); return false;
+    S.hear("wrong"); S.shout("Wrong!", !shouted ? "That’s your go over" : isYou(seats[i]) ? "You miss a go" : `${who(i)} misses a go`, 1900); S.quip("wrong"); hush[i] = true; if (shouted) ice[i] = Math.max(ice[i], 1); await nap(2000); return false;
   }
   /** Up they go. Super Cow takes their place if they have her. True if the player is gone. */
   async function beamUp(i) {
     if (cow[i]) { cow[i] = false; S.cow(i, false); await S.abduct(i, true); S.quip("cow", { n: who(i) }); await nap(1100); return false; }
-    S.quip("up", { n: who(i) }); tell(i, { step: "up", lost: money(purse[i]) }); await S.abduct(i, false); if (!alive()) return true; if (purse[i]) { purse[i] = 0; show(i); S.sound("cash"); } await nap(900); return true;
+    S.quip("up", { n: who(i) }); tell(i, { step: "up", lost: money(purse[i]) }); await S.abduct(i, false); if (!alive()) return true; if (purse[i]) { purse[i] = 0; show(i); S.hear("cash"); } await nap(900); return true;
   }
   /** One of the powers, used by player i. */
   async function power(i, w) {
@@ -101,20 +101,20 @@ export default async function play(root, game) {
     if (w === "grab") {
       const list = others.filter((k) => total(k) > 0); if (!list.length) { S.shout("Nobody has any!", `Here’s ${money(GRAB)} from the aliens`, 1900); pay(i, GRAB); return nap(1700); }
       let k = await choose("Whose cash do we take?", list, "", "", () => richest(list, total)); if (!list.includes(k)) k = richest(list, total); if (!alive()) return; const m = Math.min(GRAB, total(k)), a = Math.min(m, purse[k]);
-      S.sound("beam"); S.ray(k); const [x, y] = S.at(k), [x2, y2] = S.at(i); purse[k] -= a; bank[k] -= m - a; show(k); await S.cashFly(x, y, 400, 334); S.sound("cash"); await S.cashFly(400, 334, x2, y2); pay(i, m); S.shout("Got it!", `${money(m)} off ${n(k)}. Sorry${isYou(seats[k]) ? "" : `, ${who(k)}`}.`, 1900); all(); return nap(1700);
+      S.hear("beam"); S.ray(k); const [x, y] = S.at(k), [x2, y2] = S.at(i); purse[k] -= a; bank[k] -= m - a; show(k); await S.cashFly(x, y, 400, 334); S.hear("cash"); await S.cashFly(400, 334, x2, y2); pay(i, m); S.shout("Got it!", `${money(m)} off ${n(k)}. Sorry${isYou(seats[k]) ? "" : `, ${who(k)}`}.`, 1900); all(); return nap(1700);
     }
     if (w === "zap") { const d = duds(text, tried); await S.zap(d); d.forEach((c) => { tried.add(c); S.tryLetter(c); }); S.say(d.length ? `No ${d.slice(0, -1).join(", no ")}${d.length > 1 ? " and no " : ""}${d.at(-1)}. You’re welcome.` : "Nothing left to blast."); all(); return nap(1500); }
-    if (w === "cow") { cow[i] = true; S.sound("cow"); S.cow(i, true); S.say(`She’ll look after ${me ? "you" : who(i)}.`); all(); return nap(1500); }
-    if (w === "freeze") { let k = await choose("Who shall we freeze?", others, "", "", () => richest(others, total)); if (!others.includes(k)) k = richest(others, total); if (!alive()) return; await S.ray(k, "120,215,255"); S.sound("freeze"); ice[k] += 1; S.ice(k, true); S.shout("Brrr!", isYou(seats[k]) ? "You miss a go" : `${who(k)} misses a go`, 1800); all(); return nap(1700); }
+    if (w === "cow") { cow[i] = true; S.hear("cow"); S.cow(i, true); S.say(`She’ll look after ${me ? "you" : who(i)}.`); all(); return nap(1500); }
+    if (w === "freeze") { let k = await choose("Who shall we freeze?", others, "", "", () => richest(others, total)); if (!others.includes(k)) k = richest(others, total); if (!alive()) return; await S.ray(k, "120,215,255"); S.hear("freeze"); ice[k] += 1; S.ice(k, true); S.shout("Brrr!", isYou(seats[k]) ? "You miss a go" : `${who(k)} misses a go`, 1800); all(); return nap(1700); }
     if (w === "swap") {
       const best = richest(others, (k) => purse[k]), k = await choose("Swap this round’s money with…", others, "purse", "Keep mine", () => (purse[best] > purse[i] ? best : -1)); if (!alive()) return; if (!others.includes(k)) { S.say("Suit yourself."); return nap(1100); }
-      S.sound("swap"); S.ray(k, "255,90,220"); await S.ray(i, "255,90,220"); [purse[i], purse[k]] = [purse[k], purse[i]]; show(i); show(k); S.shout("Swapped!", `${me ? "You" : who(i)} and ${n(k)}`, 1700); all(); return nap(1600);
+      S.hear("swap"); S.ray(k, "255,90,220"); await S.ray(i, "255,90,220"); [purse[i], purse[k]] = [purse[k], purse[i]]; show(i); show(k); S.shout("Swapped!", `${me ? "You" : who(i)} and ${n(k)}`, 1700); all(); return nap(1600);
     }
     if (w === "crop") {
       const list = VOWELS.filter((c) => !tried.has(c)); if (!list.length || !left(text, shown).vowels) { S.shout("No vowels left!", `Have ${money(GRAB)} instead`, 1800); pay(i, GRAB); return nap(1600); }
-      S.sound("crop"); S.say("Pick a vowel. It’s on us."); let c = await ask(i, { kind: "letter", vowel: true }, { cpu: () => cpuLetter(text, shown, tried, seats[i].skill, true) }); if (!list.includes(c)) c = one(list); if (alive()) await call(i, c); return;
+      S.hear("crop"); S.say("Pick a vowel. It’s on us."); let c = await ask(i, { kind: "letter", vowel: true }, { cpu: () => cpuLetter(text, shown, tried, seats[i].skill, true) }); if (!list.includes(c)) c = one(list); if (alive()) await call(i, c); return;
     }
-    if (w === "mind") { let k = i; do k = (k + 1) % N; while (seats[k].gone() && k !== i); if (k === i) return; puppet[k] = i; S.sound("mind"); await S.ray(k, "255,90,220"); S.mind(k, true); S.say(isYou(seats[k]) ? `Your next spin is for ${who(i)}.` : `${who(k)} spins for ${me ? "you" : who(i)} next.`); all(); return nap(1700); }
+    if (w === "mind") { let k = i; do k = (k + 1) % N; while (seats[k].gone() && k !== i); if (k === i) return; puppet[k] = i; S.hear("mind"); await S.ray(k, "255,90,220"); S.mind(k, true); S.say(isYou(seats[k]) ? `Your next spin is for ${who(i)}.` : `${who(k)} spins for ${me ? "you" : who(i)} next.`); all(); return nap(1700); }
   }
   /** Fling it round. Resolves with what it stopped on, and where. */
   async function spin(p) { const at = Math.floor(Math.random() * WEDGES); S.say(""); await S.spin(at, p); return [wheel[at], at]; }
@@ -148,7 +148,7 @@ export default async function play(root, game) {
       S.stakes(w === "x2" ? "Double this round’s money" : `${money(w)} a letter`); S.shout(w === "x2" ? "Double!" : money(w), "", 1100); await nap(500);
       let c; for (;;) { S.say(isYou(seats[i]) ? "Pick a letter." : `Pick a letter, ${who(i)}.`); c = await pickLetter(i, false, true); if (!alive()) return -1; if (c?.buzz === undefined) break; const r = await shout(); if (r !== -2) return r; }
       if (!c) { S.stakes(""); S.quip("slow", { n: who(i) }); await nap(1700); return -1; }
-      const k = await call(i, c); S.stakes(""); if (!alive()) return -1; if (k) { const win = w === "x2" ? Math.max(GRAB, purse[gets]) : w * k; if (boss >= 0) { const [x, y] = S.at(i), [x2, y2] = S.at(gets); await S.cashFly(x, y, x2, y2); } pay(gets, win); S.sound("cash"); } if (boss >= 0) { puppet[i] = -1; S.mind(i, false); await nap(1400); return left(text, shown).all ? -1 : gets; }
+      const k = await call(i, c); S.stakes(""); if (!alive()) return -1; if (k) { const win = w === "x2" ? Math.max(GRAB, purse[gets]) : w * k; if (boss >= 0) { const [x, y] = S.at(i), [x2, y2] = S.at(gets); await S.cashFly(x, y, x2, y2); } pay(gets, win); S.hear("cash"); } if (boss >= 0) { puppet[i] = -1; S.mind(i, false); await nap(1400); return left(text, shown).all ? -1 : gets; }
       if (!k) return -1; await nap(1000);
     }
   }
@@ -166,11 +166,11 @@ export default async function play(root, game) {
       if (quiet >= N + 1 && quiet % N === 1) { const h = [...new Set(text)].filter((c) => isLetter(c) && !shown.has(c)); if (h.length > 1) { S.say("You’re all hopeless. Have one on us."); await nap(900); const c = one(h); tried.add(c); shown.add(c); S.tryLetter(c); await S.reveal(c); quiet = 1; await nap(500); } } // nobody is getting anywhere
     }
     if (!alive()) return; S.turn(won); S.stakes(""); turn = -1; const bonus = BONUS * (round === ROUNDS ? 2 : 1);
-    if (won >= 0) { S.quip("solve", { n: who(won) }); pay(won, bonus); shown = new Set([...text].filter(isLetter)); all(); seats.forEach((_, k) => tell(k, { step: "solved", who: who(won), mine: k === won, text, bonus: money(bonus) })); await Promise.all([S.solved(true), (async () => { await nap(500); S.sound("chips"); })()]); }
+    if (won >= 0) { S.quip("solve", { n: who(won) }); pay(won, bonus); shown = new Set([...text].filter(isLetter)); all(); seats.forEach((_, k) => tell(k, { step: "solved", who: who(won), mine: k === won, text, bonus: money(bonus) })); await Promise.all([S.solved(true), (async () => { await nap(500); S.hear("chips"); })()]); }
     if (!alive()) return; purse.forEach((m, k) => { bank[k] += m; purse[k] = 0; }); await nap(won >= 0 ? 700 : 100);
   }
   const best = Math.max(...bank), winners = seats.filter((_, i) => bank[i] === best); people.forEach((p) => { p.score = bank[seats.findIndex((s) => s.id === p.id)] || 0; });
-  if (!alive()) return; S.turn(seats.indexOf(winners[0])); S.lights(3); S.sound("solved"); S.shout(isYou(winners[0]) ? "You win!" : winners.length > 1 ? "It’s a draw!" : `${winners[0].name} wins!`, money(best), 3600); if (party) phoneWait("That’s the end of the message. Eyes on the TV."); await nap(3600); if (!alive()) return;
+  if (!alive()) return; S.turn(seats.indexOf(winners[0])); S.lights(3); S.hear("solved"); S.shout(isYou(winners[0]) ? "You win!" : winners.length > 1 ? "It’s a draw!" : `${winners[0].name} wins!`, money(best), 3600); if (party) phoneWait("That’s the end of the message. Eyes on the TV."); await nap(3600); if (!alive()) return;
   window.removeEventListener("gamesroom:leave", over); over(); const human = winners.filter((s) => s.kind !== "cpu");
   finish(ui.body, game, people, { lines: [isYou(winners[0]) ? `You won with ${money(best)}.` : `${winners[0].name} won with ${money(best)}.${party ? "" : ` You had ${money(people[0].score)}.`}`], onAgain: () => play(root, game), end: { winners: human.map((s) => s.p) } });
 }
