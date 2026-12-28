@@ -21,6 +21,7 @@ import { CARD_FILM, towerFilm } from "../../lib/club21film.js";
 import { play as sound } from "../../lib/fx.js";
 import { pile } from "../../lib/chippile.js";
 import { brief } from "../../lib/brief.js";
+import { withRivals } from "../../lib/rivals.js";
 export { pile };
 
 export function value(hand) {
@@ -66,6 +67,7 @@ function line(key, n = "") {
 const SEAT_X = [110, 306, 498, 698, 898, 1098, 1294, 1490]; // the middles of the painted gold buckets
 const CORK_X = [137, 334, 509, 698, 898, 1091, 1275, 1467]; // and the tips of their sparklers
 const SIT = { 1: [3], 2: [3, 4], 3: [2, 3, 4], 4: [2, 3, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6], 8: [0, 1, 2, 3, 4, 5, 6, 7] };
+const TV_SIT = [3, 2, 4, 5]; // somebody at the TV sits beside their buttons, with the computer players round them
 const CHIP_Y = 580, CARD_Y = 644, SLOT = 184; // SLOT: the room one player's cards have
 const BOOTH = { x: 915, y: 180 }, ART = "/brand/club21/";
 /** Fetch the pictures while the lobby is up, so the room is there when the doors open. */
@@ -92,7 +94,7 @@ export default async function play(root, game) {
   if (!life.alive) return;
   lookFelt("club");
   if (film) musicStop(); else musicStart("viproom");
-  const people = gamePlayers();
+  const people = withRivals(gamePlayers());
   const party = isParty(people);
   if (film) {
     filmShown = true; if (party) phoneWait("Eyes on the TV. The club is open.");
@@ -103,31 +105,31 @@ export default async function play(root, game) {
   sitDown(people);
   const sitting = people.slice(0, MAX_SEATS);
   for (const p of people.slice(MAX_SEATS)) phoneWait("The table's full (8 seats). Watch this one on the TV!", p.id);
-  const seats = sitting.map((p, i) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : i === 0 ? "local" : "phone", bet: 0, last: 0, hands: [], ready: false }));
+  const seats = sitting.map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : p.cpu ? "cpu" : "local", bet: 0, last: 0, hands: [], ready: false }));
   const local = seats.find((s) => s.kind === "local");
   if (!local) { const s = shuffle(seats.slice()); seats.splice(0, seats.length, ...s); }
-  seats.forEach((s, i) => { s.at = SIT[seats.length][i]; s.x = SEAT_X[s.at]; });
+  seats.forEach((s, i) => { s.at = local ? TV_SIT[i] : SIT[seats.length][i]; s.x = SEAT_X[s.at]; });
   const T = table(ui, seats);
   const G = { T, seats, local, party, life, hand: 0, limit: +len.value(), cards: shoe(6, 60) };
   while (life.alive && G.hand < G.limit) {
-    if (!seats.some((s) => s.p.score >= CHIPS[0])) break;
-    if (local && local.p.score < CHIPS[0] && !seats.some((s) => s !== local && s.p.score >= CHIPS[0])) break;
+    if (!seats.some((s) => s.kind !== "cpu" && s.p.score >= CHIPS[0])) break; // the computer players don't carry on without you
     await playRound(G);
     G.hand++;
   }
   if (!life.alive) return;
   T.stop();
-  // the winner's film; on your own, only if you leave with more chips than you brought
+  // the winner's film
   const top = Math.max(...sitting.map((p) => p.score)), won = sitting.filter((p) => p.score === top);
-  if (party ? won.length < sitting.length : people[0].score > people[0].start) {
+  if (won.length < sitting.length) {
     if (party) phoneWait("Eyes on the TV! Champagne for the winner."); await playFilm(towerFilm(won), sitting); if (!life.alive) return;
   }
-  if (!party && people[0].score > people[0].start) confetti();
-  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.hand), end: !party && people[0].score <= people[0].start ? { winners: [] } : {} });
+  if (!party && won.includes(people[0])) confetti();
+  finish(ui.body, game, people, { onAgain: () => play(root, game), lines: casinoLines(people, G.hand) });
 }
 
 /* ---------------- the table ---------------- */
 function table(ui, seats) {
+  const local = seats.find((s) => s.kind === "local");
   const el = (cls, ...kids) => h("div", { class: cls }, ...kids);
   const dealer = el("vp-dhand"), layer = el("vp-seats" + (seats.length <= 4 ? " roomy" : "")), rail = el("vp-rail"), tabs = el("vp-tabs"), hand = el("vp-hand");
   const bubs = h("div", { class: "vp-bubs", "aria-live": "polite" });
@@ -136,11 +138,11 @@ function table(ui, seats) {
     const e = s.el = { chip: el("vp-chip", playerChip(s.p)), bet: el("vp-bet"), cards: el("vp-cards"), tots: el("vp-tots"), burst: el("vp-burst"), net: el("vp-net") };
     e.seat = el("vp-seat", e.bet, e.chip, e.cards, e.tots, e.burst, e.net); e.seat.style.left = s.x + "px";
     e.score = h("span"); e.tab = el("vp-tab", h("b", { class: s.name.length > 11 ? "xl" : s.name.length > 8 ? "l" : "" }, s.name), e.score); e.tab.style.left = s.x + "px";
-    layer.append(e.seat); tabs.append(e.tab);
+    layer.append(e.seat); if (local && s !== local) { e.tab.classList.add("up"); layer.append(e.tab); } else tabs.append(e.tab); // the buttons need the bar, so the others' bills hang over their heads
   }
   const stage = el("vp-stage", h("i", { class: "vp-room" }), ...CORK_X.map((x, i) => { const g = h("i", { class: "vp-fizz" }); g.style.left = x + "px"; g.style.animationDelay = `${-i * .37}s`; return g; }), dj, dealer, layer, bubs, hand);
   const low = el("vp-low", h("i", { class: "vp-bar" }), tabs, rail); // stays on the bottom edge whatever shape the screen is
-  const wrap = h("div", { class: "vp" + (seats[0].kind === "local" ? " solo" : ""), id: "club21" }, stage, low);
+  const wrap = h("div", { class: "vp" + (local ? " solo" : ""), id: "club21" }, stage, low);
   ui.body.replaceChildren(wrap);
   const fit = () => {
     const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / W, innerHeight / H), x = x0 + w / 2 - 800 * k;
@@ -150,6 +152,22 @@ function table(ui, seats) {
   fit();
   window.addEventListener("resize", fit);
   return { stage, dealer, layer, bubs, rail, dj, hand, stop() { window.removeEventListener("resize", fit); } };
+}
+
+/* ---------------- the computer players (lib/rivals.js) ---------------- */
+/** A bet to suit their chips: the better they play, the steadier they are. */
+function cpuBet(s) {
+  const want = s.p.score * (.05 + Math.random() * (.16 - s.p.skill * .1));
+  return Math.max(CHIPS[0], Math.round(want / 5) * 5);
+}
+/** What the book says, most of the time. */
+function cpuPlay(s, hd, can, dealt) {
+  const { total: t, soft } = value(hd.cards), up = dealt.r === 1 ? 11 : ten(dealt), weak = up >= 2 && up <= 6;
+  if (t >= 12 && t <= 17 && !soft && Math.random() < .25 * (1 - s.p.skill)) return Math.random() < .5 ? "hit" : "stand"; // a hunch
+  if (can.split && (hd.cards[0].r === 1 || ten(hd.cards[0]) === 8 || (weak && [2, 3, 6, 7, 9].includes(ten(hd.cards[0]))))) return "split";
+  if (can.double && !soft && (t === 11 || (t === 10 && up < 10) || (t === 9 && weak))) return "double";
+  if (soft) return t <= 17 || (t === 18 && up >= 9) ? "hit" : "stand";
+  return t <= 11 || (t === 12 && up < 4) || (t <= 16 && !weak) ? "hit" : "stand";
 }
 
 /* ---------------- one round ---------------- */
@@ -288,6 +306,7 @@ async function playRound(G) {
     };
     if (local && !local.ready) betRail(local, () => { local.ready = true; paintSeats(); railWait(); check(); }, () => paintSeats());
     else railWait();
+    for (const s of seats) if (s.kind === "cpu" && !s.ready) nap(700 + Math.random() * 2200).then(() => { if (fin || !life.alive) return; addBet(s, cpuBet(s)); s.ready = true; paintSeats(); check(); });
     check();
     window.addEventListener("gamesroom:leave", done, { once: true });
   });
@@ -405,6 +424,7 @@ async function playRound(G) {
   }
   function ask(s, hd) {
     s.thinking = true; s.turnId = Math.random().toString(36).slice(2, 8); s.ms = TURN_MS; s.left = TURN_MS;
+    if (s.kind === "cpu") { paint(); return nap(800 + Math.random() * 900).then(() => { s.thinking = false; return cpuPlay(s, hd, moves(s, hd), dealerCards[0]); }); }
     if (!online(s)) { s.thinking = false; return nap(500).then(() => "stand"); }
     paint();
     if (s === local) playRail(s, hd);

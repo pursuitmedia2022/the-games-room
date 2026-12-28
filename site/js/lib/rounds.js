@@ -9,6 +9,7 @@ import { addArt, addAnswerIcons } from "./comic.js";
 import { revealFor } from "./reveal.js";
 import { quizSide } from "./qside.js";
 import { dress } from "./looks.js";
+import { think } from "./rivals.js";
 
 // On a wide screen the row moves onto the table rail, where each player is their named chip sitting on the line.
 const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": "Who has answered" }); queueMicrotask(() => railWho(el)); return el; };
@@ -17,9 +18,10 @@ const statusRow = () => { const el = h("div", { class: "who-row", "aria-label": 
  * Multiple choice. q = { q, a, w, why }. Options are shuffled unless given.
  * Solo uses the clickable answers; party shows the answers on the TV and takes picks from phones.
  * look: { id, ... } puts the question on its game's own stage on a wide screen (lib/looks.js).
+ * cpu(p, options): what a computer player picks (lib/rivals.js), within cpuMs.
  * art: the comic picture's subject (defaults to q.s), or false for no picture. artText: words to pick the picture from (defaults to q.q).
  */
-export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone, reveal = true, side, look } = {}) {
+export async function choiceRound(players, container, q, { meta = "", ms = 0, bar, big = false, options, life, onAnswer, onBuzz, until, art, artText, phone, reveal = true, side, look, cpu, cpuMs = ms } = {}) {
   const opts = options || shuffle([q.a, ...q.w]);
   // The answer reveal (lib/reveal.js) takes over this spot once the game calls nextOrAuto.
   if (reveal) revealFor(container, { answer: q.a, question: q.q, why: q.why, key: q.key });
@@ -31,11 +33,13 @@ export async function choiceRound(players, container, q, { meta = "", ms = 0, ba
     const t = ms ? countdown(ms, (l) => bar && bar.set(l / ms), () => ask.stop()) : null;
     if (t && life) life.track(t);
     if (until) until.then(() => ask.stop());
+    const bots = cpu ? think(players, cpuMs, (p) => cpu(p, opts), { onAnswer }) : null;
     const r = await ask;
     const left = t ? t.left() : 0;
     t && t.stop();
     out.set(players[0].id, { value: r.picked, left, ok: r.correct });
     onAnswer && !r.timeout && onAnswer(players[0].id, r.picked, left);
+    if (bots) for (const [pid, a] of bots.done()) out.set(pid, { ...a, ok: a.value === q.a });
     return out;
   }
   // Party
@@ -49,7 +53,7 @@ export async function choiceRound(players, container, q, { meta = "", ms = 0, ba
   const fb = h("div", { class: "feedback" });
   container.append(h("p", { class: "question" }, q.q), h("div", { class: "answers" + (big ? " big" : "") }, buttons), status, fb);
   picture();
-  const answers = await collect(players, { kind: "choice", q: q.q, options: opts, big, ...(typeof phone === "function" ? phone() : phone || {}) }, { ms, status, bar, onAnswer, onBuzz, until });
+  const answers = await collect(players, { kind: "choice", q: q.q, options: opts, big, ...(typeof phone === "function" ? phone() : phone || {}) }, { ms, status, bar, onAnswer, onBuzz, until, cpu: cpu && ((p) => cpu(p, opts)), pace: { ms: cpuMs } });
   buttons.forEach((b) => b.dataset.value === q.a && b.classList.add("correct"));
   for (const p of players) {
     const a = answers.get(p.id);

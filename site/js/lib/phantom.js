@@ -71,7 +71,6 @@ const LINES = {
   spare: ["They lit themselves again! Even I don’t like that.", "I blew. They came back. This place is haunted.", "Impossible. I had you all."],
   relit: ["Who gave them matches?", "Three in a row? Show-off.", "I’d only just put that out."],
   back: ["Oh, that’s cold. I approve.", "Betrayal! This is proper opera.", "And they say I’m the villain."],
-  solo: ["Just you, then? How brave. How silly.", "One of you and one of me. I like those odds."],
 };
 const decks = {};
 export const says = (k) => { const d = decks[k]?.length ? decks[k] : (decks[k] = shuffle([...LINES[k]])); return d.pop(); };

@@ -1,7 +1,7 @@
 // Drinking hub rules: an 18+ check once per device, soft drinks mode, and the wording for sips.
 import { h, shuffle, getPref, setPref } from "./util.js";
 import { optionRow, howMany } from "./tablegame.js";
-import { gamePlayers, isParty } from "./party.js";
+import { gamePlayers, isParty, phoneWait } from "./party.js";
 import { badge } from "./players.js";
 
 export const isAdult = () => getPref("adult", "") === "1";
@@ -54,7 +54,10 @@ export function drinkLobby({ levels = false, key = "" } = {}) {
 /** Players: phones if a room is open, otherwise ask how many are passing the remote round. */
 export async function seated(body, min = 2) {
   const ps = gamePlayers();
-  if (isParty(ps)) return ps;
+  if (isParty(ps)) {
+    if (ps.length >= Math.min(min, 2)) return ps;
+    phoneWait("This one is on the TV. Pass the remote round."); // one phone isn't enough for a game about the people in the room, and nobody plays alone
+  }
   return howMany(body, { min, max: 8 });
 }
 

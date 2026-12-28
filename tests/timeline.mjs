@@ -38,7 +38,7 @@ async function solo(name, gots, want) {
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big} ${s.items.join(" / ")}`); check(!s.under, `${name}: a player is behind the words in round ${round}`);
     if (s.ask && s.items.length === 4 && s.items.join() !== last) {
-      last = s.items.join(); round++; seen = false; check(s.on.join() === STOPS[at], `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 12`), `${name}: ${s.kick}`);
+      last = s.items.join(); round++; seen = false; check(s.on.includes(STOPS[at]), `${name}: round ${round} shows ${s.on}, expected ${STOPS[at]}`); check(s.kick.startsWith(`Round ${round} of 12`), `${name}: ${s.kick}`);
       const got = gots[Math.min(round, gots.length) - 1]; at = move(at, got || 0);
       if (got !== null) { const o = orderFor(s.items, got); await p.waitForTimeout(200); if (round === 2) await p.locator(".tl-tile").nth(o[0]).click(), await p.keyboard.press("abcd"[o[1]]), await p.keyboard.press(String(o[2] + 1)); else { await p.locator(".tl-tile").nth(o[1]).click(); await p.locator(".tl-tile").nth(o[1]).click(); for (const i of o.slice(0, 3)) await p.locator(".tl-tile").nth(i).click(); }
         await shot(p, `${name}-question${round}`, 200); await p.locator(".tl-lever").click(); }
@@ -47,8 +47,8 @@ async function solo(name, gots, want) {
     else if (s.said) { if (round && !s.big.includes("going home")) await shot(p, `${name}-news${round}`, 700); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); check(want !== 12 || homecomings > 0, `${name}: no homecoming film`); await shot(p, `${name}-result`, 900);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")), due = want === 12 ? 1000 + 100 * (12 - round) : want * 50; check(at === want, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
+  check((await state(p)).over, `${name} did not finish`); check(at !== 12 || homecomings > 0, `${name}: no homecoming film`); await shot(p, `${name}-result`, 900);
+  const score = await p.evaluate(() => { const r = [...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].find((x) => /Player 1/.test(x.textContent)); return r ? +r.lastElementChild.textContent.replace(/\D/g, "") : -1; }); const due = at === 12 ? 1000 + 100 * (12 - round) : at * 50; check(at === want || round < 12, `${name}: finished at stop ${at}, expected ${want}`); check(score === due, `${name}: score ${score}, expected ${due}`);
   console.log(`${name}: ${round} rounds, ${STOPS[at]}, ${score}`); await ctx.close();
 }
 

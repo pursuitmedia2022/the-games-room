@@ -1,7 +1,7 @@
 // DON'T COUNT YOUR CHICKENS (Kevin 2026-12-27 asked for "a deal or no deal style game" and picked the henhouse). Twenty-four eggs, each with a price
 // inside, from one dollar to a million. Everybody keeps an egg without knowing what's in it, then they take turns cracking the others. Seven times the
 // fox makes an offer, the same for everybody, and each player says in secret: sell it, or sit on it. Whoever sells sees what they gave away and
-// chooses the next egg to crack. The most money wins. On your own you crack them all.
+// chooses the next egg to crack. The most money wins. One person on their own plays three computer players (lib/rivals.js).
 // The sums: lib/henhouse.js. The fox: lib/foxshow.js. Phones: phone/chickens.js. The stage is 1600 x 900 units, scaled to the screen (css/chickens.css).
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
@@ -13,6 +13,7 @@ import { themeSong, musicStart } from "../lib/music.js";
 import { playFilm, warm as warmFilm } from "../lib/film.js";
 import { EGG, barnDance } from "../lib/henfilm.js";
 import { brief } from "../lib/brief.js";
+import { withRivals, think } from "../lib/rivals.js";
 import { foxSays, foxPic, warmFox } from "../lib/foxshow.js";
 import { LOW, HIGH, EGGS, OFFERS, cash, rounds, offer, sting } from "../lib/henhouse.js";
 import { QUIPS } from "../data/henquips.js";
@@ -44,13 +45,12 @@ export default async function play(root, game) {
   await brief(game); if (!life.alive) return;
   await loading; if (!life.alive) return;
 
-  const players = gamePlayers().slice(0, 8), remote = isParty(players), solo = players.length === 1, n = players.length, plan = rounds(n);
+  const players = withRivals(gamePlayers().slice(0, 8)), remote = isParty(players), n = players.length, plan = rounds(n);
   const prices = shuffle([...LOW, ...HIGH]), eggs = prices.map((price, i) => ({ no: i + 1, price, open: false, own: null }));
   const shelf = () => eggs.filter((e) => !e.own && !e.open), hidden = () => eggs.filter((e) => !e.open), sitting = () => players.filter((p) => !p.sold);
   players.forEach((p) => { p.score = 0; p.sold = false; p.egg = null; });
   const tell = (p, msg, keep = true) => p.remote && party.room?.to(p.id, { t: "ck", ...msg }, keep), tellAll = (msg) => players.forEach((p) => tell(p, typeof msg === "function" ? msg(p) : msg));
   const here = (p) => !p.remote || party.online().some((x) => x.pid === p.id);
-  const you = (p) => solo && p.name === "You";
 
   /* ---------- the henhouse ---------- */
   const tick = timerBar(), left = h("i"), time = h("div", { class: "hh-time" }, left), count = h("div", { class: "hh-count" });
@@ -119,7 +119,7 @@ export default async function play(root, game) {
   };
   window.addEventListener("keydown", arrows, true); window.addEventListener("gamesroom:leave", () => window.removeEventListener("keydown", arrows, true), { once: true });
   /** Somebody picks an egg: on the TV with the remote, or on their phone. Never waits for ever: after ms, or when a phone has gone, it's any egg. */
-  const chooseEgg = (p, from, ms, msg) => new Promise((done) => {
+  const chooseEgg = (p, from, ms, msg) => p.cpu ? hold(1500).then(() => (life.alive ? from[Math.floor(Math.random() * from.length)] : null)) : new Promise((done) => {
     const id = Math.random().toString(36).slice(2, 9), any = () => from[Math.floor(Math.random() * from.length)]; let over = false;
     const t = life.track(countdown(ms, (l) => { bar.set(l / ms); if (ms - l > 2500 && !here(p)) end(any()); }, () => end(any())));
     const on = (e) => { const { pid, msg: m } = e.detail; if (pid !== p.id || m?.t !== "answer" || m.id !== id) return; const egg = from.find((x) => x.no === +m.value); if (egg) end(egg); };
@@ -142,7 +142,7 @@ export default async function play(root, game) {
     return kind;
   }
   const decks = {}, quip = (kind, p) => { // the lines with a name in them are only for somebody who has one
-    const named = p && !you(p); if (!decks[kind]?.length) decks[kind] = shuffle(QUIPS[kind].filter((l) => named || !l.includes("{name}"))); return decks[kind].pop().replaceAll("{name}", named ? p.name : "you"); };
+    const named = !!p; if (!decks[kind]?.length) decks[kind] = shuffle(QUIPS[kind].filter((l) => named || !l.includes("{name}"))); return decks[kind].pop().replaceAll("{name}", named ? p.name : "you"); };
   const told = new Set(), fox1 = async (id, opts) => { told.add(id); await foxSays(ui.body, life, id, opts); };
   /** The fox has something to say about some prices, once a game each. True if he took over the screen. */
   async function react(e, kind) {
@@ -156,35 +156,37 @@ export default async function play(root, game) {
   tellAll({ step: "watch", big: "Welcome to the henhouse", text: "Eyes on the TV." });
   await hold(1300); if (!life.alive) return;
   await fox1("welcome"); if (!life.alive) return;
-  if (solo && !remote) {
+  if (!remote) {
     say("Pick an egg to keep.", "You won’t see what’s in it until the end."); const e = await chooseEgg(players[0], shelf(), 60_000); if (!e || !life.alive) return; keep(players[0], e);
+    for (const p of players) if (p.cpu) { await hold(450); if (!life.alive) return; keep(p, shuffle(shelf())[0]); }
   } else {
-    say(solo ? "Pick an egg to keep." : "Everybody pick an egg to keep.", "It’s on your phone. First in gets it."); players.forEach((p) => state(p, "Choosing"));
+    say("Everybody pick an egg to keep.", "It’s on your phone. First in gets it."); players.forEach((p) => state(p, "Choosing"));
     await new Promise((done) => { // all at once: whoever is first gets the egg, and it goes from the other phones
       const id = Math.random().toString(36).slice(2, 9), left = () => players.filter((p) => !p.egg);
       const t = life.track(countdown(PICK_MS, (l) => bar.set(l / PICK_MS), () => end()));
       const on = (ev) => { const { pid, msg: m } = ev.detail; if (m?.t !== "answer" || m.id !== id) return; const p = players.find((x) => x.id === pid), e = eggs[+m.value - 1]; if (!p || p.egg || !e) return;
         if (e.own) { tell(p, { step: "taken", eggs: [e.no] }, false); return; }
         keep(p, e); tell(p, { step: "mine", egg: e.no }); left().forEach((q) => tell(q, { step: "taken", eggs: [e.no] }, false)); if (!left().length) end(); };
-      function end() { t.stop(); bar.set(0); party.room?.removeEventListener("from", on); window.removeEventListener("gamesroom:leave", end); done(); }
+      const bots = think(players, PICK_MS, () => true, { from: .1, to: .35, onAnswer: (pid) => on({ detail: { pid, msg: { t: "answer", id, value: shuffle(shelf())[0].no } } }) });
+      function end() { t.stop(); bots.stop(); bar.set(0); party.room?.removeEventListener("from", on); window.removeEventListener("gamesroom:leave", end); done(); }
       party.room?.addEventListener("from", on); window.addEventListener("gamesroom:leave", end);
       players.forEach((p) => tell(p, { step: "pick", id, ms: PICK_MS, eggs: eggs.map((e) => e.no) }));
     });
     if (!life.alive) return;
     for (const p of players) if (!p.egg) { const e = shuffle(shelf())[0]; keep(p, e); tell(p, { step: "mine", egg: e.no, late: true }); }
   }
-  await hold(700); put(); say(solo ? `Egg ${players[0].egg.no}. Bold.` : "Lovely choices. Terrible, but lovely.", ""); await hold(1900); if (!life.alive) return;
+  await hold(700); put(); say("Lovely choices. Terrible, but lovely.", ""); await hold(1900); if (!life.alive) return;
 
   /* ---------- crack some eggs, hear an offer, seven times ---------- */
   let turn = 0; const first = []; // whoever has just sold goes first
   const offers = shuffle(["goose", "wallet", "face", "cash", "mother", "hens"]);
   for (let r = 0; r < OFFERS && life.alive; r++) {
     for (let k = plan[r]; k > 0; k--) {
-      const p = first.shift() || players[turn++ % n]; rest(); p.box.classList.add("on"); state(p, solo ? "Your turn" : "Cracking", "on");
-      say(solo ? "Pick an egg to crack." : `${p.name}, crack an egg.`, k === 1 ? "Then you’ll hear my offer." : `${NUM[k]} more before my offer.`); sfx("turn");
+      const p = first.shift() || players[turn++ % n]; rest(); p.box.classList.add("on"); state(p, p.remote || p.cpu ? "Cracking" : "Your turn", "on");
+      say(`${p.name}, crack an egg.`, k === 1 ? "Then you’ll hear my offer." : `${NUM[k]} more before my offer.`); sfx("turn");
       const from = shelf();
       players.forEach((q) => q !== p && tell(q, { step: "wait", big: `${p.name} is choosing`, text: "Hope for something small.", egg: q.sold ? 0 : q.egg.no, won: q.sold ? q.score : 0 }));
-      const e = await chooseEgg(p, from, solo && !remote ? 90_000 : CRACK_MS, { step: "crack", left: k, own: p.sold ? 0 : p.egg.no }); if (!e || !life.alive) return;
+      const e = await chooseEgg(p, from, !remote ? 90_000 : CRACK_MS, { step: "crack", left: k, own: p.sold ? 0 : p.egg.no }); if (!e || !life.alive) return;
       if (p.remote) tell(p, { step: "watch", big: `Egg ${e.no}`, text: "Here it goes." });
       const kind = await crack(e); if (!life.alive) return;
       sfx(kind === "million" ? "million" : kind === "ouch" ? "ouch" : kind === "dear" ? "" : "cheer");
@@ -199,20 +201,25 @@ export default async function play(root, game) {
     tellAll({ step: "watch", big: "The fox is on the phone", text: "Here comes an offer." });
     await fox1(id); if (!life.alive) return;
     sfx("offer");
+    // the computer players: happier to sell late in the game, and when the offer is close to what an egg is worth on average
+    const worth = hidden().reduce((t, e) => t + e.price, 0) / hidden().length, cpu = (p) => (Math.random() < (r / OFFERS) * Math.min(1.2, amount / worth) * (1.1 - p.skill * .8) ? "sell" : "sit"), locked = (pid) => { state(players.find((x) => x.id === pid), "Locked in", "lock"); sfx("tick"); };
+    const secret = (p) => { if (!p.sold && p.cpu) state(p, "Thinking"); };
     let sellers = [];
     if (!remote) {
-      const p = players[0];
-      sellers = await new Promise((done) => {
+      const p = players[0], bots = think(inn, SELL_MS, cpu, { onAnswer: locked, from: .1, to: .3 }); players.forEach(secret); let mine = [];
+      if (p.sold) { say("For any egg I’ll pay", "Sell it or sit on it? It’s a secret.", cash(amount), "phone"); await hold(3000, true); }
+      else mine = await new Promise((done) => {
         const end = (v) => { window.removeEventListener("gamesroom:leave", bye); done(v ? [p] : []); }, bye = () => end(false);
         const b = (cls, t, v) => h("button", { type: "button", class: `hh-btn ${cls}`, onclick: (e) => { e.stopPropagation(); end(v); } }, t), sit = b("sit", "Sit on it", false);
         window.addEventListener("gamesroom:leave", bye);
         say(`For egg ${p.egg.no} I’ll give you`, "", cash(amount), "phone", h("div", { class: "hh-btns" }, b("sell", "Sell it", true), sit)); sit.focus({ preventScroll: true });
       });
+      const said = bots.done(); sellers = inn.filter((q) => mine.includes(q) || said.get(q.id)?.value === "sell");
     } else {
-      say(inn.length > 1 ? "For any egg I’ll pay" : `For egg ${inn[0].egg.no} I’ll pay`, solo ? "Sell it or sit on it? It’s on your phone." : "Sell it or sit on it? It’s a secret.", cash(amount), "phone");
+      say(inn.length > 1 ? "For any egg I’ll pay" : `For egg ${inn[0].egg.no} I’ll pay`, "Sell it or sit on it? It’s a secret.", cash(amount), "phone");
       players.forEach((p) => { if (!p.sold) state(p, "Thinking"); else tell(p, { step: "wait", big: cash(amount), text: `That’s his offer. You sold for ${cash(p.score)}.` }); });
       const got = await collect(inn, (p) => ({ kind: "buttons", look: "hens", skin: "lk-hens", amount, egg: p.egg.no, last: r === OFFERS - 1, best: Math.max(...hidden().map((e) => e.price)), left: hidden().length, buttons: [{ id: "sell", label: "Sell it" }, { id: "sit", label: "Sit on it" }] }),
-        { ms: SELL_MS, bar, onAnswer: (pid) => { const p = players.find((x) => x.id === pid); if (p) state(p, "Locked in", "lock"); sfx("tick"); } });
+        { ms: SELL_MS, bar, cpu, onAnswer: locked });
       sellers = inn.filter((p) => got.get(p.id)?.value === "sell");
     }
     if (!life.alive) return; bar.set(0);
@@ -226,7 +233,7 @@ export default async function play(root, game) {
     else { say(`Sold! Thank you, ${names(sellers.map((p) => p.name))}.`, "", cash(amount), "smug"); await hold(2200, true); }
     if (!life.alive) return;
     for (const p of sellers) { // what did they give away?
-      say(solo ? "Now, what was in your egg?" : `So what was in ${p.name}’s egg?`, "", "", "smug"); p.box.classList.add("on"); await hold(900); const kind = await crack(p.egg, true); if (!life.alive) return;
+      say(`So what was in ${p.name}’s egg?`, "", "", "smug"); p.box.classList.add("on"); await hold(900); const kind = await crack(p.egg, true); if (!life.alive) return;
       const good = amount >= p.egg.price; sfx(good ? "cheer" : "ouch"); p.box.classList.remove("on");
       say(quip(good ? "goodsale" : "badsale", p), "", cash(p.egg.price), good ? "cry" : "smug"); tell(p, { step: "sold", won: amount, egg: p.egg.price, next: r < OFFERS - 1 && sitting().length > 0 });
       await hold(2700, true); if (!life.alive) return; if (kind === "million") { await react(p.egg, kind); if (!life.alive) return; }
@@ -244,6 +251,7 @@ export default async function play(root, game) {
       const p = inn[0]; await fox1("two"); if (!life.alive) return;
       let swap = false; p.box.classList.add("on"); state(p, "Deciding", "on");
       if (p.remote) { say(`${p.name}, swap your egg?`, `Keep egg ${p.egg.no}, or swap it for egg ${last.no}.`, "", "hen"); const got = await collect([p], { kind: "buttons", look: "hens", skin: "lk-hens", swap: last.no, egg: p.egg.no, buttons: [{ id: "swap", label: `Swap for egg ${last.no}` }, { id: "keep", label: `Keep egg ${p.egg.no}` }] }, { ms: SELL_MS, bar }); swap = got.get(p.id)?.value === "swap"; }
+      else if (p.cpu) { say(`${p.name}, swap your egg?`, `Keep egg ${p.egg.no}, or swap it for egg ${last.no}.`, "", "hen"); await hold(2600); swap = Math.random() < .5; }
       else swap = await new Promise((done) => {
         const end = (v) => { window.removeEventListener("gamesroom:leave", bye); done(v); }, bye = () => end(false), b = (cls, t, v) => h("button", { type: "button", class: `hh-btn ${cls}`, onclick: (e) => { e.stopPropagation(); end(v); } }, t), k = b("sit", `Keep egg ${p.egg.no}`, false);
         window.addEventListener("gamesroom:leave", bye); say("Want to swap your egg?", "One of these is worth more than the other.", "", "hen", h("div", { class: "hh-btns" }, b("sell", `Swap for egg ${last.no}`, true), k)); k.focus({ preventScroll: true });
@@ -256,22 +264,20 @@ export default async function play(root, game) {
     if (middle && inn.length > 1) { say("First, the egg nobody wanted.", "", "", "host"); await hold(1100); const kind = await crack(middle); if (!life.alive) return; sfx(kind === "million" || kind === "ouch" ? "ouch" : "cheer"); say(quip(kind === "dollar" ? "tiny" : kind), "", cash(middle.price), kind === "million" ? "cry" : "host"); await hold(2100, true); if (!life.alive) return; if (kind === "million") { await react(middle, kind); if (!life.alive) return; } }
     inn = [...inn].sort((a, b) => a.egg.price - b.egg.price);
     for (const p of inn) {
-      p.box.classList.add("on"); say(solo ? "And your egg is worth…" : `${p.name}’s egg is worth…`, "", "", "hen"); await hold(900); await crack(p.egg, true); if (!life.alive) return;
+      p.box.classList.add("on"); say(`${p.name}’s egg is worth…`, "", "", "hen"); await hold(900); await crack(p.egg, true); if (!life.alive) return;
       p.score = p.egg.price; state(p, cash(p.score), "sold"); const good = p.score >= 50_000; sfx(good ? "win" : p.score < 5000 ? "ouch" : "cheer");
       say(quip(p.score === 1_000_000 ? "jackpot" : good ? "rich" : "poor", p), "", cash(p.score), good ? "cry" : "smug"); tell(p, { step: "opened", won: p.score }); await hold(3000, true); if (!life.alive) return; p.box.classList.remove("on");
     }
-    if (solo && middle && !middle.open) { say("And the other egg?", "", "", "hen"); await hold(700); await crack(middle); if (!life.alive) return; say("The one you left behind.", "", cash(middle.price), "smug"); await hold(2400, true); if (!life.alive) return; }
   }
 
   /* ---------- the money ---------- */
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top), who = names(best.map((p) => p.name));
   best.forEach((p) => p.box.classList.add("win")); sfx("win");
   tellAll((p) => ({ step: best.includes(p) ? "won" : "over", won: p.score, who, top }));
-  await foxSays(ui.body, life, { scene: "stage", fox: top >= 50_000 ? "host" : "smug", rows: solo ? ["*" + (you(players[0]) ? "You win" : `${who} wins`), "*" + cash(top) + "!", top >= 100_000 ? "I need to lie down." : top >= 5000 ? "Don’t spend it all on corn." : "Don’t spend it all at once."]
-    : [`*${best.length < 4 ? who : `${best.length} players`} ${best.length > 1 ? "win" : "wins"}`, "*" + cash(top) + "!", best.length > 1 ? "Each. I need to lie down." : top >= 100_000 ? "I need to lie down." : "The rest of you, sweep up."] }, { hold: 1.2 });
+  await foxSays(ui.body, life, { scene: "stage", fox: top >= 50_000 ? "host" : "smug", rows: [`*${best.length < 4 ? who : `${best.length} players`} ${best.length > 1 ? "win" : "wins"}`, "*" + cash(top) + "!", best.length > 1 ? "Each. I need to lie down." : top >= 100_000 ? "I need to lie down." : "The rest of you, sweep up."] }, { hold: 1.2 });
   if (!life.alive) return;
   if (isParty(players)) phoneWait("Eyes on the TV. It’s a barn dance!");
   await playFilm(barnDance({ winners: best, cash: cash(top) }), players); if (!life.alive) return;
   window.removeEventListener("resize", place);
-  finish(ui.body, game, players, { lines: [solo ? `You went home with ${cash(top)}.` : `${who} went home with ${cash(top)}${best.length > 1 ? " each" : ""}.`], onAgain: () => play(root, game), end: { winners: best } });
+  finish(ui.body, game, players, { lines: [`${who} went home with ${cash(top)}${best.length > 1 ? " each" : ""}.`], onAgain: () => play(root, game), end: { winners: best } });
 }

@@ -4,10 +4,9 @@ export const SPLINES = {
   tint: {
     intro: ["Right, dust sheets down. Let's find some colours.", "Evening all. One word, one colour, one very messy board.", "Measure twice, guess once. Let's go.", "Brushes ready? Lovely. Let's get painting."],
     turn: ["{giver}'s got the brush. One word, love.", "Over to {giver}. Pick a colour, any colour. Not that one.", "{giver}, you're the decorator now. Make it clear.", "Your turn with the swatches, {giver}. No pressure."],
-    soloIntro: ["I'll give the clues, you find the colour. Lock in early for double.", "Ten clues from me. Trust your first coat and it pays double."],
+    houseIntro: ["I'll give the clues, you find the colour. Lock in early for double.", "Ten clues from me. Trust your first coat and it pays double."],
     solo: ["Pistachio's my favourite. Not that I'm helping.", "Steady hand now. Nobody likes a drip.", "Two coats and you're done."],
     win: ["{name}, smooth as fresh gloss. I'd hire you.", "That's the job done. {name} takes the pot!", "{name} wins. Lovely finish, not a streak on it."],
-    soloWin: ["Smooth as fresh gloss. Good work.", "Not a drip on it. Lovely job.", "I'd let you paint my front room. High praise."],
   },
   swatch: {
     far: ["{name}, darling. That's not the colour. That's a cry for help.", "{name}, I've seen beige with more ambition.", "Oh, {name}. Bold. Wrong, but bold.", "{name} went for that? I need to sit down.", "{name}, that's not a colour, that's a municipal pool."],

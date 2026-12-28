@@ -15,11 +15,12 @@ import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { slopeStage, slopeReady, slopeSfx as sfx, TOP, DANGER } from "../lib/slopestage.js";
 import { HIKES, HIKE_MS, READY_MS, hike, warmHike } from "../lib/hikes.js";
+import { withRivals, think, knows, slip } from "../lib/rivals.js";
 import { musicStart, musicStop, themeSong } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
 
-const MS = 16_000, SOLO_MS = 30_000, LAST = 45, SOLO_LAST = 30, PICK_MS = 20_000, PRIZES = [500, 250, 100];
+const MS = 16_000, SOLO_MS = 30_000, LAST = 45, PICK_MS = 20_000, PRIZES = [500, 250, 100];
 const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const mid = (s) => s.replace(/^(A|An|The) (?=[a-z])/, (w) => w.toLowerCase()); // "It was a crocodile"
 const steps = (n) => `${n} step${n === 1 ? "" : "s"}`, list = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -40,7 +41,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
 
-  const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], last = solo ? SOLO_LAST : LAST;
+  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0], last = LAST;
   if (film) musicStop(); else musicStart("mountainpath");
   if (film) {
     filmShown = true; if (remote) phoneWait("Eyes on the TV.");
@@ -82,8 +83,9 @@ export default async function play(root, game) {
     fit(text, 36, 18); btns.forEach((b) => fit(b.lastChild, 28, 15));
     set.untag(); set.clock(true); sfx("ask");
     const res = new Map();
+    const cpu = (p) => (knows(p, .15 + q.d * .15) ? q.a : slip(opts, q.a)), sent = (pid) => { const p = players.find((x) => x.id === pid); if (p) set.tag(p, "in"); sfx("lock"); };
     if (local) {
-      let left = 0;
+      let left = 0; const bots = think(players, ms, cpu, { onAnswer: sent, from: .15, to: .6 });
       const value = await new Promise((done) => {
         const t = life.track(countdown(ms, (l) => bar.set((left = l) / ms), () => end(null)));
         const onKey = (e) => { if (e.key.length !== 1) return; const i = Math.max("1234".indexOf(e.key), "abcd".indexOf(e.key.toLowerCase())); if (btns[i]) { e.preventDefault(); end(opts[i]); } };
@@ -94,9 +96,10 @@ export default async function play(root, game) {
         btns[0].focus({ preventScroll: true });
       });
       res.set(me.id, { value, ok: value === q.a, left });
+      for (const [pid, a] of bots.done()) res.set(pid, { value: a.value, ok: a.value === q.a, left: a.left });
     } else {
       const ans = await collect(players, (p) => ({ kind: "choice", q: q.q, options: opts, skin: "lk-slope", look: "rapid", meta: DANGER.has(p.step) ? `Step ${p.step}. Danger!` : p.step ? `Step ${p.step} of ${TOP}` : "At the bottom" }),
-        { ms, bar, onAnswer: (pid) => { const p = players.find((x) => x.id === pid); if (p) set.tag(p, "in"); sfx("lock"); } });
+        { ms, bar, cpu, onAnswer: sent });
       players.forEach((p) => { const a = ans.get(p.id); res.set(p.id, { value: a ? a.value : null, ok: !!a && a.value === q.a, left: a ? a.left : 0 }); });
     }
     set.clock(false);
@@ -113,26 +116,23 @@ export default async function play(root, game) {
   async function test() {
     const kind = nextTest(), t = HIKES[kind]; warmHike(kind);
     set.untag(); set.turn("Skill test"); sfx("test");
-    show("test", kick("After every third question"), big("Skill test!"), line(remote ? "Look at your phone." : "Get your hands ready."), h("div", { class: "ss-big two" }, t.name), line(remote ? (solo ? "Worth up to 100 points." : `${t.rule} The winner sends somebody back two steps.`) : "Worth up to 100 points."));
+    show("test", kick("After every third question"), big("Skill test!"), line(remote ? "Look at your phone." : "Get your hands ready."), h("div", { class: "ss-big two" }, t.name), line(`${t.rule} The winner sends somebody back two steps.`));
     if (remote) players.forEach((p) => tell(p, { step: "wait", big: "Skill test!", text: `${t.name}. Get ready!` }));
     await hold(remote ? 2600 : 3000); if (!life.alive) return;
+    // a computer player gets there more often the better they are, and is seldom as quick as a person who knows how
+    const cpu = (p) => (knows(p, .4) ? { s: 420 + Math.round(Math.random() * 330 + p.skill * 120), t: "Nicely done" } : { s: Math.round(Math.random() * 300), t: "A good try" });
     let res;
     if (remote) {
-      const ans = await collect(players, () => ({ t: "ss", step: "hike", kind }), { ms: READY_MS + HIKE_MS + 4000, onAnswer: (pid) => { const p = players.find((x) => x.id === pid); if (p) set.tag(p, "in"); sfx("lock"); } });
+      const ans = await collect(players, () => ({ t: "ss", step: "hike", kind }), { ms: READY_MS + HIKE_MS + 4000, cpu, onAnswer: (pid) => { const p = players.find((x) => x.id === pid); if (p) set.tag(p, "in"); sfx("lock"); } });
       res = players.map((p) => ({ p, s: Number(ans.get(p.id)?.value?.s) || 0, t: String(ans.get(p.id)?.value?.t || "") }));
     } else {
       const r = await new Promise((done) => { off = hike(document.body, kind, { chip: chipEl(me), keys: !matchMedia("(pointer: coarse)").matches || document.documentElement.classList.contains("tv"), feel: { tick: () => sfx("tick"), thunk: () => sfx("thunk"), good: () => sfx("good"), bad: () => sfx("bad") }, done }); window.addEventListener("gamesroom:leave", () => done(null), { once: true }); });
       off?.(); off = null; if (!life.alive || !r) return;
-      res = [{ p: me, ...r }];
+      res = players.map((p) => ({ p, ...(p.cpu ? cpu(p) : r) }));
     }
     if (!life.alive) return;
     set.untag(); res.sort((a, b) => b.s - a.s);
     const best = res[0], won = best.s > 0;
-    if (solo) {
-      const pts = tens(best.s / 10); gain(me, pts); set.scores(); sfx(pts ? "right" : "wrong");
-      tell(me, { step: "tested", won, pts }); show("say", kick(t.name), big(pts ? `${pts} points!` : "No points!"), line(best.t ? best.t + "." : ""));
-      await hold(3000, true); return;
-    }
     const targets = players.filter((p) => p !== best.p && p.step > 0).sort((a, b) => b.step - a.step || b.score - a.score);
     if (!won || !targets.length) {
       players.forEach((p) => tell(p, { step: "tested", won: won && p === best.p, who: won ? best.p.name : "", none: true }));
@@ -141,8 +141,21 @@ export default async function play(root, game) {
     }
     sfx("right"); set.tag(best.p, "good");
     show("say", kick(`${t.name}: ${best.t.toLowerCase()}`), big(`${best.p.name} wins!`), line(`${best.p.name} is choosing who goes back two steps.`));
+    const yours = best.p === me && !remote;
     players.forEach((p) => p !== best.p && tell(p, { step: "tested", who: best.p.name }));
-    let out = targets[0];
+    let out = best.p.cpu ? targets[Math.random() < .6 ? 0 : Math.floor(Math.random() * targets.length)] : targets[0];
+    if (best.p.cpu) { await hold(2200); if (!life.alive) return; }
+    if (yours) { // the same choice, on the sign
+      await hold(1500); if (!life.alive) return;
+      const btns = targets.map((p) => h("button", { class: "ss-ans", type: "button" }, chipEl(p, "ss-pick"), h("span", { class: "label" }, `${p.name}, step ${p.step}`)));
+      show("ask", h("p", { class: "question" }, "Who goes back two steps?"), h("div", { class: "ss-answers" }, btns)); set.clock(true);
+      out = await new Promise((done) => {
+        const t = life.track(countdown(PICK_MS, (l) => bar.set(l / PICK_MS), () => end(out))), bye = () => end(out);
+        function end(p) { t.stop(); bar.set(0); window.removeEventListener("gamesroom:leave", bye); done(p); }
+        window.addEventListener("gamesroom:leave", bye); btns.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(targets[i]); })); btns[0].focus({ preventScroll: true });
+      });
+      set.clock(false); if (!life.alive) return;
+    }
     if (best.p.remote) {
       set.clock(true);
       const got = await collect([best.p], () => ({ t: "ss", step: "pick", list: targets.map((p) => ({ id: p.id, name: p.name, at: p.step, color: p.color, icon: p.icon })) }), { ms: PICK_MS, bar });
@@ -160,7 +173,7 @@ export default async function play(root, game) {
   function rules() {
     const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
     show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quick ones score more."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
-      solo ? null : rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", solo ? "Every third question. Bonus points!" : "Every third question. Win, and send somebody back two steps."), rule("The flag", `${solo ? `Reach it for` : `First one there wins`} 500 points.`)), go);
+      rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", "Every third question. Win, and send somebody back two steps."), rule("The flag", "First one there wins 500 points.")), go);
     return new Promise((done) => {
       let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
       const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
@@ -181,7 +194,7 @@ export default async function play(root, game) {
 
   while (life.alive && !winner && no < last) {
     const q = deal(); if (!q) break;
-    no++; set.turn(no === last ? "Last question" : solo ? `Question ${no} of ${last}` : `Question ${no}`);
+    no++; set.turn(no === last ? "Last question" : `Question ${no}`);
     const res = await ask(q); if (!life.alive) return;
     const good = players.filter((p) => res.get(p.id).ok), bad = players.filter((p) => !res.get(p.id).ok), top = high(), bottom = low();
     const there = good.filter((p) => p.step === TOP - 1).sort((a, b) => res.get(b.id).left - res.get(a.id).left); // the quickest first
@@ -192,17 +205,16 @@ export default async function play(root, game) {
     bad.forEach((p) => {
       const before = p.score, none = res.get(p.id).value === null; gain(p, -50); p.miss++;
       const pts = p.score - before;
-      if (!solo && p.miss >= 3 && p.step === top && p.step > bottom) { slid = p; p.miss = 0; said.set(p, { step: "slide", pts, a: q.a, none }); }
+      if (p.miss >= 3 && p.step === top && p.step > bottom) { slid = p; p.miss = 0; said.set(p, { step: "slide", pts, a: q.a, none }); }
       else if (DANGER.has(p.step)) { p.step--; slipped.push(p); said.set(p, { step: "slip", pts, a: q.a, none }); }
       else said.set(p, { step: "stay", pts, a: q.a, none });
     });
     if (slid) slid.step = Math.min(...players.filter((p) => p !== slid).map((p) => p.step)); // level with whoever is last by now
     for (const p of players) if (p !== winner) tell(p, said.get(p));
     if (good.length) sfx("climb"); if (slid) sfx("slide"); else if (slipped.length) sfx("slip");
-    const it = `It was ${mid(q.a)}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact"), mine = res.get(me.id);
+    const it = `It was ${mid(q.a)}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "ss-fact");
     if (!winner) {
       if (slid) show("say", kick(it), big(`${slid.name} slides!`), line("Three wrong in a row, all the way down to last place."), fact);
-      else if (solo) mine.ok ? show("say", kick("Right!"), big("Up you go!"), line(it), fact) : show("say", kick(it), big(slipped.length ? "You slip!" : "You’re stuck!"), line(mine.value === null ? "You ran out of time." : `You said ${mid(mine.value)}${stop(mine.value)}`), fact);
       else show("say", kick(it), big(!bad.length ? "Everybody climbs!" : !good.length ? "Nobody got it!" : good.length === 1 ? `${good[0].name} climbs!` : `${good.length} climb!`), slipped.length ? line(`${list(slipped.map((p) => p.name))} ${slipped.length > 1 ? "slip" : "slips"} back a step.`) : null, fact);
     }
     await move(); if (!life.alive) return;
@@ -214,12 +226,12 @@ export default async function play(root, game) {
 
   /* ---------- the flag, or out of questions ---------- */
   const order = players.slice().sort((a, b) => (b === winner) - (a === winner) || b.step - a.step || b.score - a.score), flag = winner; // by height, then points
-  if (!winner && !solo && order[0].step > 0) winner = order[0];
-  const prizes = solo ? (flag ? [[me, PRIZES[0]]] : []) : order.slice(0, 3).filter((p) => p === winner || p.step > 0).map((p, i) => [p, PRIZES[i]]);
+  if (!winner && order[0].step > 0) winner = order[0];
+  const prizes = order.slice(0, 3).filter((p) => p === winner || p.step > 0).map((p, i) => [p, PRIZES[i]]);
   set.untag(); set.turn("");
   if (winner) set.win(winner); sfx(winner ? "flag" : "lose");
-  show("say final", kick(flag ? `Question ${no}` : "Out of questions"), big(flag ? (solo ? "You made it!" : `${winner.name} wins!`) : winner ? `${winner.name} wins!` : solo ? "The mountain wins!" : "Nobody wins!"),
-    line(flag ? "First to the flag." : winner ? `Highest on the mountain, on step ${winner.step}.` : solo ? `You got to step ${me.step}.` : "Nobody left the bottom."),
+  show("say final", kick(flag ? `Question ${no}` : "Out of questions"), big(winner ? `${winner.name} wins!` : "Nobody wins!"),
+    line(flag ? "First to the flag." : winner ? `Highest on the mountain, on step ${winner.step}.` : "Nobody left the bottom."),
     prizes.length ? h("ol", { class: "ss-prizes" }, prizes.map(([p, n]) => h("li", {}, h("span", {}, p.name), h("b", {}, `+${n}`)))) : null);
   await hold(900); if (!life.alive) return;
   prizes.forEach(([p, n]) => gain(p, n)); set.scores();
@@ -228,7 +240,7 @@ export default async function play(root, game) {
   set.stop();
   if (winner) { await playFilm(summitFilm(winner), players); if (!life.alive) return; }
   finish(ui.body, game, players, {
-    lines: [solo ? (flag ? `You reached the flag in ${no} questions.` : `The mountain won. You got to step ${me.step}.`) : winner ? (flag ? `${winner.name} reached the flag in ${no} questions.` : `${winner.name} got highest, on step ${winner.step}.`) : "Nobody left the bottom."],
+    lines: [winner ? (flag ? `${winner.name} reached the flag in ${no} questions.` : `${winner.name} got highest, on step ${winner.step}.`) : "Nobody left the bottom."],
     onAgain: () => play(root, game), end: { winners: winner ? [winner] : [] },
   });
 }

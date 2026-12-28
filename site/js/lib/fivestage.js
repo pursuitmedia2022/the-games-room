@@ -38,12 +38,12 @@ const money = (n) => `$${n.toLocaleString("en-US")}`;
 
 /** players: everyone with a poster. bonus(card): what the top half has so far. total(card): the whole card. */
 export function fiveStage(body, cats, players, { bonus, total }) {
-  const solo = players.length === 1, off = h("div", { class: "fw-off" }), dice = diceRow({ spots: SPOTS, from: CUP, size: .88 });
+  const off = h("div", { class: "fw-off" }), dice = diceRow({ spots: SPOTS, from: CUP, size: .88 });
   const title = h("b", { class: "fw-title" }), sub = h("span", { class: "fw-sub" }), act = h("div", { class: "fw-act" });
   const bar = h("div", { class: "fw-bar" }, h("div", { class: "fw-say", "aria-live": "polite" }, title, sub), act);
   const at = hang(players.length), posters = players.map((p, i) => {
     const sum = h("b", {}, money(total(p.card))), top = h("span", { class: "fw-want" }, "Wanted"), chip = chipEl(p, "fw-chip");
-    const el = h("div", { class: "fw-poster", "data-pid": String(p.id), style: { left: `${at[i].x}px`, top: `${at[i].y}px`, "--size": at[i].size, "--tilt": `${TILT[i % 8]}deg` } }, top, chip, h("span", { class: "fw-name" }, h("span", {}, solo ? "Bounty" : p.name), sum));
+    const el = h("div", { class: "fw-poster", "data-pid": String(p.id), style: { left: `${at[i].x}px`, top: `${at[i].y}px`, "--size": at[i].size, "--tilt": `${TILT[i % 8]}deg` } }, top, chip, h("span", { class: "fw-name" }, h("span", {}, p.name), sum));
     return { p, el, top, chip, sum, shown: total(p.card), timer: 0 };
   });
   const head = h("div", { class: "fw-head" });
@@ -75,7 +75,7 @@ export function fiveStage(body, cats, players, { bonus, total }) {
       const open = cats.filter((c) => cur.card[c.id] == null), best = now ? Math.max(0, ...open.map((c) => c.score(now))) : 0;
       // the best box; when several tie, Chance is the last resort
       const ties = best ? open.filter((c) => c.score(now) === best) : [], crown = ties.filter((c) => c.id !== "ch").pop() || ties[0];
-      head.textContent = solo ? "Your card" : `${cur.name}’s card`; head.classList.toggle("long", head.textContent.length > 15);
+      head.textContent = `${cur.name}’s card`; head.classList.toggle("long", head.textContent.length > 15);
       cats.forEach((c, i) => {
         const { el, n } = rows[i], have = cur.card[c.id], free = have == null, could = free && now ? c.score(now) : 0, can = !!pick && free;
         n.textContent = free ? (now ? could : "") : have;
@@ -86,8 +86,8 @@ export function fiveStage(body, cats, players, { bonus, total }) {
       const b = bonus(cur.card); extra.textContent = b >= 63 ? "35" : b ? `${b} so far` : ""; extra.classList.toggle("won", b >= 63); sums.textContent = money(total(cur.card));
       const lead = Math.max(...posters.map((x) => total(x.p.card))), first = posters.filter((x) => total(x.p.card) === lead);
       for (const x of posters) {
-        pay(x, total(x.p.card)); x.el.classList.toggle("turn", x.p === cur && !solo);
-        const most = !solo && lead > 0 && first.length === 1 && first[0] === x; x.el.classList.toggle("most", most); x.top.textContent = most ? "Most wanted" : "Wanted";
+        pay(x, total(x.p.card)); x.el.classList.toggle("turn", x.p === cur);
+        const most = lead > 0 && first.length === 1 && first[0] === x; x.el.classList.toggle("most", most); x.top.textContent = most ? "Most wanted" : "Wanted";
       }
     },
     /** The button in the bottom row (when someone plays with the remote). */

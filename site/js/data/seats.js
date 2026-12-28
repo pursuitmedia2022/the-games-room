@@ -6,7 +6,7 @@ export const SEATS = 6;
 export const WAIT = 15_000; // how long a table waits for people (Kevin 2026-12-27)
 
 const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
-const NAMES = ["Dot", "Eddie", "Cal", "Bea", "Lars", "Mabel", "Otis", "Pip", "Rosa", "Stan", "Tilly", "Vern", "Winnie", "Gus", "Hattie", "Ivo", "June", "Kit", "Nell", "Ralph"];
+export const NAMES = ["Dot", "Eddie", "Cal", "Bea", "Lars", "Mabel", "Otis", "Pip", "Rosa", "Stan", "Tilly", "Vern", "Winnie", "Gus", "Hattie", "Ivo", "June", "Kit", "Nell", "Ralph"];
 
 /** Random numbers that come out the same on every screen for the same words: rng("seed-question-3")() -> 0 to 1. */
 export function rng(text) {

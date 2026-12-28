@@ -1,7 +1,7 @@
 // Odd One Out: Odd One Overboard (Kevin 2026-12-25). Everybody is in a hot air balloon over a sea of sharks, and sinking.
 // Four crates hang on the board, three belong together: throw the odd one overboard. The quicker you do it, the less you have sunk and the more
 // you climb. A wrong answer drops you, and from under the dotted line it drops you in the water, where one right answer gets you out again.
-// Party: ten rounds, highest balloon wins, up to 8 players on their phones. Solo: ten rounds, or until you hit the water.
+// Party: ten rounds, highest balloon wins, up to 8 players on their phones. One person on their own plays computer players (lib/rivals.js).
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/overboard.css).
 import { h, shuffle, timerBar, lifecycle, countdown, clock, tens } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
@@ -18,6 +18,7 @@ import { congaFilm } from "../lib/obwin.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 import { BITES, BITE_END, bitesReady } from "../lib/obbites.js";
 import { brief } from "../lib/brief.js";
+import { withRivals, think, knows, slip } from "../lib/rivals.js";
 
 const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
@@ -37,7 +38,7 @@ export default async function play(root, game) {
   await intro(ui.body, game, {
     rules: ["You’re in a balloon, and it’s sinking. Three of the four crates belong together: throw the odd one overboard.", "Get it right and you climb. The quicker you are, the higher you go.",
       "Get it wrong and you drop. Below the dotted line, one more wrong answer puts you in with the sharks.", "In the water you keep playing, and one right answer gets you back in the air.",
-      "Highest balloon after ten rounds wins.", "On your own, hitting the water ends the game, and your score is the highest you got."],
+      "Highest balloon after ten rounds wins."],
   });
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
@@ -53,7 +54,7 @@ export default async function play(root, game) {
   musicStart("oddoneout"); // the end page's song takes over from it
   await brief(game); if (!life.alive) return;
 
-  const players = gamePlayers(), remote = isParty(players), solo = players.length === 1, me = players[0], n = players.length, first = solo ? START + 100 : START; // alone, a wrong answer or two early on shouldn’t end it
+  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0], n = players.length, first = START;
   const deck = deal("odd", SETS, ROUNDS);
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "ob", b: balloonOf(p.color), ...msg });
   let no = 0;
@@ -173,13 +174,14 @@ export default async function play(root, game) {
     if (skip) setTimeout(() => { window.addEventListener("keydown", key); stage.addEventListener("click", end); }, 500);
   });
   const sign = (big, small = "", cls = "") => { say.className = "ob-say " + cls; say.replaceChildren(h("div", { class: "ob-t" }, big), small ? h("p", {}, small) : ""); fit(say, cls === "ask" ? 42 : 44, 18); };
-  const hud = () => { ui.hud("Round", `${Math.max(1, no)} of ${deck.length}`); if (solo) ui.hud("Best", `${me.score.toLocaleString()} m`); };
+  const hud = () => { ui.hud("Round", `${Math.max(1, no)} of ${deck.length}`); };
   /** What a player's tag says until the next note() (nothing = back to their height). */
   const note = (s, text = "", cls = "") => { s.note = text; s.cls = ""; if (text) { s.tag.textContent = text; s.tag.className = "ob-tag " + cls; } s.tagCls = null; };
   const toss = (s) => { s.open = false; if (!s.sea) { s.m = Math.max(20, tens(s.m)); s.thrown = T; s.from = yOf(s.d) - 46; } sfx(s.sea ? "lock" : "crate"); };
 
   /* ---------- one round: Map(player id -> { value, left }) ---------- */
-  async function ask(items) {
+  async function ask(items, odd) {
+    const cpu = (p) => (knows(p, .5) ? odd : slip(items, odd)), sent = (pid) => { const s = st.get(pid); if (s) { toss(s); note(s, "Thrown!", "gold"); } };
     place();
     const crates = items.map((o, i) => { const label = h("span", { class: "ob-word" }, o); return h(remote ? "div" : "button", { class: "ob-crate", style: { "--d": `${i * 0.08}s` }, ...(remote ? {} : { type: "button" }) }, pic("crate"), h("span", { class: "ob-label" }, answerChip(i), label)); });
     hang.replaceChildren(...crates); crates.forEach((c) => fit(c.querySelector(".ob-word"), 23, 12));
@@ -187,16 +189,16 @@ export default async function play(root, game) {
     for (const s of S) { note(s); s.open = true; s.lazy = 1.6; }
     let res;
     if (!remote) {
-      const r = await new Promise((done) => {
+      const bots = think(players, MS, cpu, { onAnswer: sent }), r = await new Promise((done) => {
         const t = life.track(countdown(MS, (l) => bar.set(l / MS), () => end(null)));
         const onKey = (e) => { const i = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0) end(items[i]); }, bye = () => end(null);
         function end(value) { const left = t.left(); t.stop(); window.removeEventListener("keydown", onKey); window.removeEventListener("gamesroom:leave", bye); crates.forEach((b) => (b.disabled = true)); if (value !== null) toss(S[0]); done({ value, left }); }
         window.addEventListener("gamesroom:leave", bye); window.addEventListener("keydown", onKey);
         crates.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(items[i]); }));
       });
-      res = new Map([[me.id, r]]);
+      res = new Map([[me.id, r], ...bots.done()]);
     } else res = await collect(players, (p) => { const s = st.get(p.id); return { kind: "choice", look: "overboard", skin: "lk-balloon", q: "Which one goes overboard?", options: items, b: balloonOf(p.color), m: Math.round(s.m), sea: s.sea }; },
-      { ms: MS, bar, onAnswer: (pid) => { const s = st.get(pid); if (s) { toss(s); note(s, "Thrown!", "gold"); } } });
+      { ms: MS, bar, cpu, onAnswer: sent });
     for (const s of S) if (s.open) { s.open = false; if (!s.sea) s.m = Math.max(20, tens(s.m)); }
     return res;
   }
@@ -207,9 +209,9 @@ export default async function play(root, game) {
   players.forEach((p) => tell(p, { step: "wait", big: "Up you go!", text: "Stay out of the water.", m: first }));
   await hold(4200); // the curtain is still opening for the first second or so
 
-  while (life.alive && no < deck.length && !(solo && S[0].sea)) {
+  while (life.alive && no < deck.length) {
     const set = deck[no]; no++; hud();
-    const items = shuffle(set.items), got = await ask(items); if (!life.alive) return;
+    const items = shuffle(set.items), got = await ask(items, set.odd); if (!life.alive) return;
     const good = [], bad = [], fell = [], out = [], low = [];
     for (const p of players) {
       const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea;
@@ -221,10 +223,10 @@ export default async function play(root, game) {
       } else {
         bad.push(p); s.shake = T + 2.2; note(s); s.cls = "bad";
         if (s.sea) { note(s, none ? "Too slow" : "Still in!", "bad"); tell(p, { step: "still", none }); }
-        else if (s.m < LINE) { fell.push(p); s.m = 0; s.v = 0; tell(p, { step: "sea", none, from: was, solo }); }
+        else if (s.m < LINE) { fell.push(p); s.m = 0; s.v = 0; tell(p, { step: "sea", none, from: was }); }
         else { s.m = Math.max(20, s.m - DROP); if (s.m <= 60) low.push(s); tell(p, { step: "no", none, from: was, m: s.m, low: s.m < LINE }); }
       }
-      p.score = solo ? s.best : s.m;
+      p.score = s.m;
     }
     // the odd crate drops off the board, and the water sorts out who was wrong
     const drop = hang.children[items.indexOf(set.odd)]; [...hang.children].forEach((c) => c.classList.toggle("dim", c !== drop)); drop.classList.add("go"); { const right = items.indexOf(set.odd) % 2, x = right ? 424 : 172; hitWater(x, 0.62, 21, 0.46); ringAt(x, 60, 12, 0.46); }
@@ -236,28 +238,26 @@ export default async function play(root, game) {
     await hold(fell.length ? Math.max(4600, busy * 1000) : out.length ? 4600 : 5000, !fell.length); if (!life.alive) return;
     S.forEach((s) => { if (s.bite) endBite(s); }); // a very slow screen may still be at it
     line.classList.remove("on");
-    if (fell.length) { sign(solo ? "You’re in the water!" : fell.length > 3 ? `${fell.length} players are swimming` : `${names(fell.map((p) => p.name))} ${fell.length > 1 ? "are" : "is"} in the water!`, solo ? "The sharks say thanks for dropping in." : "One right answer gets you back in the air."); await hold(3200, true); }
-    else if (out.length) { sign(`${out.length > 3 ? `${out.length} players are` : names(out.map((p) => p.name)) + (out.length > 1 ? " are" : solo ? " are" : " is")} back in the air!`, "The sharks are very disappointed."); await hold(2600, true); }
+    if (fell.length) { sign(fell.length > 3 ? `${fell.length} players are swimming` : `${names(fell.map((p) => p.name))} ${fell.length > 1 ? "are" : "is"} in the water!`, "One right answer gets you back in the air."); await hold(3200, true); }
+    else if (out.length) { sign(`${out.length > 3 ? `${out.length} players are` : names(out.map((p) => p.name)) + (out.length > 1 ? " are" : " is")} back in the air!`, "The sharks are very disappointed."); await hold(2600, true); }
     if (!life.alive) return;
   }
   if (!life.alive) return;
 
   /* ---------- the end ---------- */
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top); hang.replaceChildren();
-  if (!solo) {
-    S.forEach((s) => note(s)); if (top) best.forEach((p) => { st.get(p.id).cls = "gold"; st.get(p.id).air.classList.add("win"); });
-    sfx(top ? "win" : "wrong");
-    sign(!top ? "Nobody wins!" : best.length > 3 ? `${best.length} players win!` : best.length > 1 ? `${names(best.map((p) => p.name))} win!` : `${best[0].name} wins!`, top ? `${top.toLocaleString()} metres up${best.length > 1 ? " each" : ""}, and bone dry.` : "Everybody’s in the water. The sharks have had a lovely time.", "final");
-    players.forEach((p) => tell(p, { step: "wait", big: best.includes(p) && top ? "You win!" : "All done", text: p.score ? `You finished ${p.score.toLocaleString()} metres up.` : "You finished in the water.", m: p.score, sea: st.get(p.id).sea }));
-    await hold(5000, true); if (!life.alive) return;
-  }
-  if (solo ? !S[0].sea : top) { // the winner's film: on your own you have to stay dry for all ten rounds
+  S.forEach((s) => note(s)); if (top) best.forEach((p) => { st.get(p.id).cls = "gold"; st.get(p.id).air.classList.add("win"); });
+  sfx(top ? "win" : "wrong");
+  sign(!top ? "Nobody wins!" : best.length > 3 ? `${best.length} players win!` : best.length > 1 ? `${names(best.map((p) => p.name))} win!` : `${best[0].name} wins!`, top ? `${top.toLocaleString()} metres up${best.length > 1 ? " each" : ""}, and bone dry.` : "Everybody’s in the water. The sharks have had a lovely time.", "final");
+  players.forEach((p) => tell(p, { step: "wait", big: best.includes(p) && top ? "You win!" : "All done", text: p.score ? `You finished ${p.score.toLocaleString()} metres up.` : "You finished in the water.", m: p.score, sea: st.get(p.id).sea }));
+  await hold(5000, true); if (!life.alive) return;
+  if (top) { // the winner's film
     if (party.room) phoneWait("Eyes on the TV! Everybody join the conga.");
     await playFilm(congaFilm(best), players); if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
   finish(ui.body, game, players, {
-    lines: solo ? [S[0].sea ? `You hit the water in round ${no}. The highest you got was ${me.score.toLocaleString()} metres.` : `Ten rounds and still dry. The highest you got was ${me.score.toLocaleString()} metres.`] : [`${deck.length} rounds. Your score is how high you finished, in metres.`],
-    onAgain: () => play(root, game), end: solo && S[0].sea ? { winners: [] } : {}, // on your own, only staying dry gets the $9 back
+    lines: [`${deck.length} rounds. Your score is how high you finished, in metres.`],
+    onAgain: () => play(root, game),
   });
 }

@@ -3,7 +3,7 @@
 //  - Players draw (2+ phones): the artist picks one of three words (easy 100, medium 150, hard 200). Guess sooner for
 //    more points (down to a third of the word's value); the artist gets half the word's value for every right guess.
 //    Letters of the word show on the TV as the clock runs down. Everyone draws once (twice with 4 or fewer players).
-//  - The House draws (solo, or any phones): the TV draws one of its own doodles; pick the answer from four. The less of
+//  - The House draws (any number; one person plays against computer players): the TV draws one of its own doodles; pick the answer from four. The less of
 //    the drawing you needed, the more you score (up to 200).
 // Before Words (Kevin's pick 2026-12-26): on a wide screen it is all painted on a cave wall by firelight (lib/cavestage.js); small screens
 // have a stone slab with the same things on it.
@@ -24,6 +24,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { WALL_FILM, largerFilm } from "../lib/cavefilm.js";
 import { caveStage, caveReady, mammoth } from "../lib/cavestage.js";
 import { brief } from "../lib/brief.js";
+import { withRivals, knows, slip } from "../lib/rivals.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 const LVL = { e: "Easy", m: "Medium", h: "Hard" };
@@ -37,7 +38,7 @@ export default async function play(root, game) {
   const loading = caveReady();
   let mode = getPref("dd-mode", "players");
   const modeRow = h("div", { class: "dd-mode", role: "group", "aria-label": "Who draws?" });
-  const paintMode = () => modeRow.replaceChildren(...[["players", "Players draw", "On your phones, 2 or more"], ["house", "The House draws", "Solo or party, guess from four"]].map(([id, t, s]) =>
+  const paintMode = () => modeRow.replaceChildren(...[["players", "Players draw", "On your phones, 2 or more"], ["house", "The House draws", "Any number, guess from four"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("dd-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
   const film = !filmShown;
@@ -52,7 +53,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("cave");
-  const players = gamePlayers();
+  const players = withRivals(gamePlayers());
   if (film) {
     filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. The wall is moving.");
     await playFilm(WALL_FILM, players); if (!life.alive) return;
@@ -65,8 +66,8 @@ export default async function play(root, game) {
   else await houseDraws(ui, players, life, mode === "players");
   if (!life.alive) return;
   music();
-  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film: on your own, only for a good score
-  if (isParty(players) ? best > 0 : best >= 1000) {
+  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film
+  if (best > 0) {
     if (isParty(players)) phoneWait("Eyes on the TV. Somebody is getting painted.");
     await playFilm(largerFilm(won), players); if (!life.alive) return;
   }
@@ -284,7 +285,7 @@ async function houseDraws(ui, players, life, wanted) {
     const t = life.track(countdown(DRAW + 8000, null, () => endRound()));
     const at = new Map();
     const res = await choiceRound(players, stage, { q: "What is the mammoth drawing?", a: dd.w, w: others }, {
-      art: false, reveal: false, life, until, phone: { look: "sketch" }, onAnswer: (pid) => { if (at.has(pid)) return; at.set(pid, drawn); S?.ready(players.find((p) => p.id === pid)); },
+      art: false, reveal: false, life, until, phone: { look: "sketch" }, cpuMs: DRAW + 4000, cpu: (p, opts) => (knows(p, .35) ? dd.w : slip(opts, dd.w)), onAnswer: (pid, v, left) => { if (at.has(pid)) return; const p = players.find((x) => x.id === pid); at.set(pid, p.cpu ? Math.min(1, (DRAW + 4000 - left) / DRAW) : drawn); S?.ready(p); },
     });
     t.stop();
     stopped = true;

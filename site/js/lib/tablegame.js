@@ -4,16 +4,18 @@ import { h, getPref, setPref, countdown } from "./util.js";
 import { party, collect, isParty, phoneTell, COLORS } from "./party.js";
 import { badge } from "./players.js";
 import { ICONS } from "./players.js";
+import { think } from "./rivals.js";
 
 /**
  * Ask players to pick. buttons: [{ id, label, style? }] or per(p) => buttons (each player can get different ones).
  * Remote players answer on their phones (all at once); a local player answers with TV buttons drawn into `container`.
  * phone(p): extra fields for that player's phone prompt, e.g. { cards, pick } to show their private hand.
  * until(p): a promise that gives up on that phone early (e.g. it left the room).
- * onIn(p): called as each phone answers.
+ * onIn(p): called as each phone or computer player answers.
+ * cpu(p): what a computer player picks (lib/rivals.js); without it they are left out.
  * Resolves Map(pid -> chosen id, or null if the clock ran out).
  */
-export async function choose(players, container, { q = "", text = "", buttons, per, phone, ms = 0, bar, tvLabel, cls = "", until, onIn } = {}) {
+export async function choose(players, container, { q = "", text = "", buttons, per, phone, ms = 0, bar, tvLabel, cls = "", until, onIn, cpu } = {}) {
   const list = (p) => (per ? per(p) : buttons);
   const out = new Map();
   const remote = players.filter((p) => p.remote);
@@ -37,7 +39,11 @@ export async function choose(players, container, { q = "", text = "", buttons, p
       window.addEventListener("gamesroom:leave", () => resolve(), { once: true });
     }));
   }
+  const others = cpu ? players.filter((p) => p.cpu) : [], lone = !remote.length && !local.length; let answered = 0, allIn;
+  if (others.length && lone) jobs.push(new Promise((resolve) => { allIn = resolve; window.addEventListener("gamesroom:leave", resolve, { once: true }); })); // nobody else to wait for, so they take their time
+  const bots = others.length ? think(others, 5000, cpu, { from: lone ? .3 : .2, to: lone ? .4 : .7, onAnswer: (pid) => { onIn?.(others.find((p) => p.id === pid)); if (++answered === others.length) allIn?.(); } }) : null;
   await Promise.all(jobs);
+  if (bots) for (const [pid, a] of bots.done()) out.set(pid, a.value);
   clock?.stop();
   status && status.remove();
   return out;

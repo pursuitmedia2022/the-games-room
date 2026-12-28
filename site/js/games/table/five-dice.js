@@ -19,6 +19,8 @@ import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
 import { brief } from "../../lib/brief.js";
+import { withRivals } from "../../lib/rivals.js";
+import { bestBox, keepers, quickTurn } from "../../lib/dicebot.js";
 
 const count = (d) => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach((x) => c[x]++); return c; };
 const sum = (d) => d.reduce((a, b) => a + b, 0);
@@ -57,7 +59,8 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("saloon");
-  const players = gamePlayers();
+  let players = withRivals(gamePlayers(), 2);
+  if (saved?.rivals) players = [players[0], ...saved.rivals.map((r) => ({ ...r }))]; // the same computer players as before
   if (film && !saved) { // a saved game carries straight on
     filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV. Somebody has robbed the Sheriff!");
     await playFilm(TACHE_FILM, players); if (!life.alive) return;
@@ -70,8 +73,12 @@ export default async function play(root, game) {
   // solo games save as they go: the card, the turn, and the dice mid-turn (so leaving can't buy a fresh roll)
   const store = saver(game, !party);
   let firstTurn = 0, mid = null;
-  if (saved) { players[0].card = saved.card; players[0].score = total(saved.card); firstTurn = saved.turn; mid = saved.mid; }
-  const keep = (turn) => store.save({ card: players[0].card, turn, mid: rolls ? { dice, held, rolls } : null });
+  if (saved) {
+    players[0].card = saved.card; firstTurn = saved.turn; mid = saved.mid;
+    for (const p of players.slice(1)) if (saved.rivals) p.card = saved.rivals.find((r) => r.id === p.id).card; else for (let t = 0; t < firstTurn; t++) quickTurn(CATS, p); // a game saved before there were computer players
+    players.forEach((p) => { p.score = total(p.card); });
+  }
+  const keep = (turn) => { if (!cur?.cpu) store.save({ card: players[0].card, turn, mid: rolls ? { dice, held, rolls } : null, rivals: players.slice(1).map(({ id, name, icon, color, cpu, skill, card }) => ({ id, name, icon, color, cpu, skill, card, remote: false, score: 0 })) }); };
 
   const sheet = h("div");
   const diceBox = h("div", { class: "dice-row" });
@@ -86,7 +93,7 @@ export default async function play(root, game) {
   }
   setTable();
   const LEFT = ["", "Last roll done", "One roll left", "Two rolls left"];
-  const headline = () => { const t = rolls ? handName(dice) : null; return !party ? t || "Your roll" : t ? `${t}, ${cur.name}` : `${cur.name}'s roll`; };
+  const headline = () => { const t = rolls ? handName(dice) : null; return t ? `${t}, ${cur.name}` : `${cur.name}'s roll`; };
   const say = (sub) => tv.say(cur, headline(), sub);
 
   const drawSheet = () => tv ? tv.board(cur, rolls ? dice : null) : sheet.replaceChildren(h("table", { class: "fd-card" },
@@ -106,9 +113,24 @@ export default async function play(root, game) {
   const drawDice = (pick) => tv ? tv.dice.show(dice, held, { hidden: !rolls, pick: pick ? (i) => pick("d" + i) : null }) : diceBox.replaceChildren(...dice.map((n, i) => dieEl(n, { held: held[i], roll: rolled.has(i),
     onPick: pick ? () => pick("d" + i) : null, label: rolls ? `Die ${i + 1} showing ${n}${held[i] ? ", held" : ""}` : "Die, not rolled yet" })));
 
+  /** A computer player's move, a little later: keep a die or let one go, Roll, or the box to score. */
+  let plan = null;
+  async function cpuMove(p, q) {
+    drawDice(null);
+    if (!rolls) { plan = null; await wait(700); return "roll"; }
+    if (q === "box") { await wait(900); return bestBox(CATS, p.card, dice).id; }
+    if (!plan) { await wait(500); plan = keepers(CATS, p.card, dice, p.skill); }
+    const i = plan.findIndex((k, j) => k !== held[j]); // held dice stay held until the turn is over, so this is what is left to change
+    if (plan.every(Boolean)) { plan = null; return "score"; }
+    await wait(i < 0 ? 350 : 260);
+    if (i >= 0) return "d" + i;
+    plan = null; return "roll";
+  }
+
   let touched = null; // the die just tapped keeps the focus
   /** One action from the player whose turn it is: a die to hold, Roll, or a score box. */
   function act(p, buttons, canHold, q) {
+    if (p.cpu) return cpuMove(p, q === "Pick a box to score" ? "box" : "");
     if (p.remote) {
       drawDice(null);
       // Score boxes carry a little points element on the TV; the phone gets plain text plus a score sheet.
@@ -160,7 +182,7 @@ export default async function play(root, game) {
           : rolls < 3 ? [{ id: "roll", label: `Roll again (${3 - rolls} left)` }, { id: "score", label: "Score it", style: "alt" }]
           : [{ id: "score", label: "Score it" }];
         if (rolls === 3) break;
-        if (tv) say(!rolls ? (p.remote ? "Shake your phone to roll" : "Three rolls to make your best hand") : `Tap the dice to keep. ${LEFT[4 - rolls]}`);
+        if (tv) say(p.cpu ? (rolls ? LEFT[4 - rolls] : "") : !rolls ? (p.remote ? "Shake your phone to roll" : "Three rolls to make your best hand") : `Tap the dice to keep. ${LEFT[4 - rolls]}`);
         const a = await act(p, btns, can, rolls ? "Hold dice, roll again or score" : "Roll");
         if (!life.alive || a == null) return;
         if (a.startsWith("d")) { const i = Number(a.slice(1)); held[i] = !held[i]; touched = i; rolled = new Set(); keep(turn); continue; }
@@ -174,7 +196,7 @@ export default async function play(root, game) {
         if (rolled.size) sound("cup");
         if (tv) {
           const which = rolled.size ? rolled : [];
-          tv.say(p, party ? `${p.name}'s roll` : "Rolling", ["First roll", "Second roll", "Last roll"][rolls - 1]);
+          tv.say(p, `${p.name}'s roll`, ["First roll", "Second roll", "Last roll"][rolls - 1]);
           tv.board(p, null);
           await tv.dice.roll(dice, which, { first: rolls === 1, slow: rolls === 3 && rolled.size === 1 });
           if (!life.alive) return;
@@ -190,7 +212,7 @@ export default async function play(root, game) {
       }
       // Pick a box.
       rolled = new Set();
-      if (tv) { held = held.map(() => false); drawDice(null); say("Pick a box to score"); }
+      if (tv) { held = held.map(() => false); drawDice(null); say(p.cpu ? "" : "Pick a box to score"); }
       drawSheet();
       const open = CATS.filter((c) => p.card[c.id] == null);
       const pickBox = took || await act(p, open.map((c) => ({ id: c.id, label: [c.name, h("b", {}, String(c.score(dice)))] })), false, "Pick a box to score");
@@ -199,7 +221,7 @@ export default async function play(root, game) {
       const pts = c.score(dice);
       p.card[c.id] = pts;
       p.score = total(p.card);
-      if (tv) { tv.clear(); drawDice(null); if (pts) tv.points(p, pts); else tv.out(p); tv.say(p, pts ? headline() : party ? `Out you go, ${p.name}!` : "Out you go!", pts ? `${c.name} for ${pts}` : `Nothing for ${c.name.toLowerCase()}`); tv.board(p, null, { just: c.id }); }
+      if (tv) { tv.clear(); drawDice(null); if (pts) tv.points(p, pts); else tv.out(p); tv.say(p, pts ? headline() : `Out you go, ${p.name}!`, pts ? `${c.name} for ${pts}` : `Nothing for ${c.name.toLowerCase()}`); tv.board(p, null, { just: c.id }); }
       rolls = 0; keep(turn + 1);
       if (!tv) drawSheet();
       acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (pts >= 25 ? "good" : "") }, pts ? `${c.name}: ${pts} points ${dice.map((n) => DIE_FACE[n]).join("")}` : `${c.name}: scratched for 0.`));
@@ -214,5 +236,5 @@ export default async function play(root, game) {
   else await nextOrAuto(acts, players, "Final scores", 4000);
   const top = Math.max(...players.map((p) => p.score));
   if (top) { if (party) phoneWait("Eyes on the TV!"); await playFilm(rideFilm(players.filter((p) => p.score === top), top), players); if (!life.alive) return; } // the most wanted ride off
-  finish(ui.body, game, players, { meter: players.length > 1 ? null : { label: "Top bonus", value: topSum(players[0].card), of: 63, won: "+35" }, onAgain: () => play(root, game) });
+  finish(ui.body, game, players, { onAgain: () => play(root, game) });
 }

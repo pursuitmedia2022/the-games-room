@@ -80,3 +80,4 @@ body.phone[data-felt="lk-opera"] .oq-line { margin: 0; font: 700 1.08rem/1.42 "O
 @media (orientation: landscape) and (max-height: 520px) { .oq-candles { margin: 40px 0 4px; } .oq-candles > span { width: 44px; } .oq-candles .op-flame { --k: 1.1; } .oq-big { font-size: 1.9rem; } .oq-seats { grid-template-columns: 1fr 1fr; } .oq-seat, .many .oq-seat { height: 54px; } .oq-haunt .oq-big { margin-top: 4px; } }
 /* the intro film: the theatre wall, not blue, beside it on odd-shaped screens */
 body.ingame[data-felt="lk-opera"] > .film { background: #3a0a18; }
+.op-pick { flex: none; width: 46px; height: 46px; } .op-pick svg { display: block; width: 100%; height: 100%; overflow: visible; }

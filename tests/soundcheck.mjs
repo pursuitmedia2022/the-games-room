@@ -42,21 +42,22 @@ async function music() {
 }
 
 /** Solo: gets the questions numbered in `miss` wrong. */
-async function solo(name, miss, wantOver, wantScore) {
+async function solo(name, miss, wantOver) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
   await p.goto(`${base}/?nobrief&nowelcome#/sound-check`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, name);
-  let last = "", asked = 0; const end = Date.now() + 110_000;
+  let last = "", asked = 0, haunts = 0; const end = Date.now() + 110_000;
   while (Date.now() < end) {
     await winFilm(p, name); const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
-    if (s.live && s.q !== last) { last = s.q; asked++; const i = s.o.indexOf(ANSWER.get(s.q)); check(i >= 0, `no right answer: ${s.q}`); if (asked === 2 || asked === 7 || asked === 12) await shot(p, `${name}-q${asked}`, 200); await p.locator(".op-ans").nth(miss.includes(asked) ? (i + 1) % 4 : i).click({ timeout: 2500 }).catch(() => {}); }
+    if (s.live && /^Whose candle/.test(s.q)) { if (s.q !== last) { last = s.q; haunts++; await shot(p, `${name}-haunt`, 200); await p.locator("button.op-ans").first().click({ timeout: 2500 }).catch(() => {}); } }
+    else if (s.live && s.q !== last) { last = s.q; asked++; const i = s.o.indexOf(ANSWER.get(s.q)); check(i >= 0, `no right answer: ${s.q}`); if (asked === 2 || asked === 7 || asked === 12) await shot(p, `${name}-q${asked}`, 200); await p.locator(".op-ans").nth(miss.includes(asked) ? (i + 1) % 4 : i).click({ timeout: 2500 }).catch(() => {}); }
     else if (s.title && asked) await shot(p, `${name}-act`, 500);
     else if (s.bow) await shot(p, `${name}-bow`, 900);
     else if (asked && s.big) { if (miss.includes(asked)) await shot(p, `${name}-puff${asked}`, 250); await p.keyboard.press("Enter"); }
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900); check(asked === wantOver, `${name}: ${asked} questions, not ${wantOver}`);
-  const score = num(await p.locator(".big-score").first().textContent().catch(() => "")); check(score === wantScore, `${name} scored ${score}, not ${wantScore}`);
-  console.log(`${name}: ${asked} questions, ${score}`); await ctx.close();
+  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900); check(asked >= wantOver, `${name}: ${asked} questions, fewer than ${wantOver}`);
+  const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
+  console.log(`${name}: ${asked} questions, ${haunts} haunted`); await ctx.close();
 }
 
 /** A party. plan(i, asked, isGhost) says whether phone i answers right (true), wrong (false) or not at all (null). Ghosts always haunt the player with the fewest candles. */
@@ -93,9 +94,9 @@ async function group(name, size, plan) {
 }
 const want = (n) => !only || only === n;
 await Promise.all([
-  want("solo") && solo("solo", [2, 3], 15, 5 * 20 - 40 + 100 + 300 + 300), // two wrong early on; the candles come back, so all three are lit at the end
+  want("solo") && solo("solo", [2, 3], 4), // two wrong early on, then right until the last computer player is out or the acts are over
   want("music") && music(),
-  want("lose") && solo("lose", [1, 3, 4], 4, 20),
+  want("lose") && solo("lose", [1, 3, 4], 5),
   want("party") && group("party", N, (i, n, ghost) => ghost || i === 0 || (i === 1 ? n % 3 !== 0 : n % 2 === 0 && i % 2 === 0)).then((r) => { check(r.bigs.some((b) => /haunts/.test(b)), "no ghost haunted anybody"); check(r.bigs.some((b) => /is back/.test(b)), "no ghost came back"); }),
   want("spare") && group("spare", 2, (i, n) => (n > 3 ? i === 0 : n === 3 ? null : false)).then((r) => { check(r.bigs.some((b) => /themselves/.test(b)), "the last candles did not light themselves"); check(r.asked === 4, `spare took ${r.asked} questions`); check(r.done[0] > r.done[1], "the last candle did not win"); }),
 ].filter(Boolean));

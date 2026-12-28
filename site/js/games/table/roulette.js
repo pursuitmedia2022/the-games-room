@@ -9,7 +9,7 @@ import { gamePlayers, isParty, phoneWait, collect, party } from "../../lib/party
 import { wait } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/cards.js";
 import { badge } from "../../lib/players.js";
-import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, START, FREE } from "../../lib/casino.js";
+import { sitDown, inPlay, casinoHud, settle, casinoLines, ROUNDS, FREE } from "../../lib/casino.js";
 import { SPOT, SPOTS, boardEl, colour, spotName, DEALER } from "../../lib/rboard.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
@@ -20,12 +20,13 @@ import { playFilm, warm } from "../../lib/film.js";
 import { HOME_FILM } from "../../lib/rlfilm.js";
 import { gastonFilm } from "../../lib/rlwinfilm.js";
 import { brief } from "../../lib/brief.js";
+import { withRivals } from "../../lib/rivals.js";
 
 export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 export { colour };
 const CHIPS = [10, 25, 50, 100];
 const BET_MS = 60_000;
-const SOLO_MS = 45_000; // solo betting clock; press Spin to go early
+const SOLO_MS = 45_000; // the betting clock for somebody at the TV; press Spin to go early
 const staked = (p) => [...p.bets.values()].reduce((a, b) => a + b, 0);
 
 // The wheel, drawn with depth: a wooden bowl, shaded pockets with gold frets and a raised centre with a gold handle.
@@ -134,6 +135,17 @@ function clockEl() {
   return { el, set(left, total) { arc.setAttribute("stroke-dasharray", `${(C * Math.max(0, left)) / total} ${C}`); num.textContent = Math.max(0, Math.ceil(left / 1000)); el.classList.toggle("low", left <= LAST_MS); } };
 }
 
+const oneOf = (l) => l[Math.floor(Math.random() * l.length)];
+/** Where a computer player's chips go (lib/rivals.js): the careful ones like even money, the wild ones like a number. */
+function cpuBets(p) {
+  const out = [], n = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) {
+    const r = Math.random() + (p.skill - .5) * .6, spots = SPOTS.filter((s) => (r > .55 ? s.pays === 1 : r > .3 ? s.pays === 2 : s.pays > 2));
+    out.push([oneOf(spots).id, oneOf(r > .55 ? [50, 100, 100] : r > .3 ? [25, 50] : [10, 25])]);
+  }
+  return out;
+}
+
 let filmShown = false; // the intro film plays once per opening of the app
 
 export default async function play(root, game) {
@@ -147,7 +159,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
   lookFelt("roulette"); // the lobby keeps its usual look
-  const players = gamePlayers();
+  const players = withRivals(gamePlayers());
   if (film) { filmShown = true; if (isParty(players)) phoneWait("Eyes on the TV..."); await playFilm(HOME_FILM, players); if (!life.alive) return; }
   musicStart("riviera");
   await brief(game); if (!life.alive) return;
@@ -169,12 +181,12 @@ export default async function play(root, game) {
 
   let tv = null; // the casino table, on a wide screen
 
-  while (round < ROUNDS && inPlay(players).length && life.alive) {
+  while (round < ROUNDS && inPlay(players).some((p) => !p.cpu) && life.alive) {
     round++;
     casinoHud(ui, players, round);
     const table = inPlay(players);
     table.forEach((p) => { p.bets = new Map(); p.chip = 25; p.ready = false; });
-    const me = partyMode ? null : table[0];
+    const me = partyMode ? null : players[0];
     let win = null;
     // checked every spin, in case the window changed
     if (railOn() && !document.documentElement.classList.contains("lphone")) { if (!tv?.live()) tv = rouletteTable(ui.body, players, { party: partyMode }); tv.open(table, round, ROUNDS); tv.history(history); }
@@ -203,7 +215,17 @@ export default async function play(root, game) {
       }));
     };
 
+    /** The computer players put their chips down over the first few seconds. Call the result to have the rest down at once. */
+    const cpuSeats = () => {
+      const todo = table.filter((p) => p.cpu).flatMap((p) => { const l = cpuBets(p); return l.map(([id, amt], i) => ({ p, id, amt, last: i === l.length - 1, timer: 0 })); });
+      const down = (x) => { clearTimeout(x.timer); if (x.done) return; x.done = true; if (staked(x.p) + x.amt <= x.p.score) { x.p.bets.set(x.id, (x.p.bets.get(x.id) || 0) + x.amt); sound("chips"); } if (x.last) x.p.ready = true; };
+      for (const x of todo) x.timer = setTimeout(() => { if (life.alive && !x.done) { down(x); redraw(); } }, 1500 + Math.random() * 7000 + (x.last ? 2000 : 0));
+      return () => todo.forEach(down);
+    };
+    let redraw = () => draw(null);
+
     // ---- bets ----
+    const flush = cpuSeats();
     say(tv ? "Place your bets!" : "Place your bets", partyMode ? "Drag your chips onto the table on your phone." : "Pick a chip, then tap the table.");
     if (me) {
       await new Promise((res) => {
@@ -214,6 +236,7 @@ export default async function play(root, game) {
         const clear = h("button", { class: "btn tg-btn alt", onclick: () => { me.bets.clear(); refresh(); } }, "Clear bets");
         const paintChips = () => chipRow.replaceChildren(...CHIPS.map((v) => chipEl(v, { sel: v === me.chip, onPick: () => { me.chip = v; paintChips(); } })));
         const refresh = () => { draw((id) => { if (place(me, id)) refresh(); }); spin.disabled = !me.bets.size; buttons?.ready(me.bets.size > 0); };
+        redraw = refresh;
         paintChips();
         acts.replaceChildren(chipRow, h("div", { class: "tg-actions" }, clear, spin));
         refresh();
@@ -256,14 +279,14 @@ export default async function play(root, game) {
       };
       count();
       const iv = setInterval(count, 200);
-      await Promise.all(table.map((p) => collect([p], { kind: "rboard", q: "Place your bets", chips: CHIPS, score: p.score }, { ms: BET_MS, onAnswer: (pid, v) => {
+      await Promise.all(table.filter((p) => p.remote).map((p) => collect([p], { kind: "rboard", q: "Place your bets", chips: CHIPS, score: p.score }, { ms: BET_MS, onAnswer: (pid, v) => {
         onLive({ detail: { pid, msg: { t: "bets", bets: v } } }); p.ready = true; draw(null);
       } })));
       clearInterval(iv);
       party.room.removeEventListener("from", onLive);
       clockOff();
     }
-    if (!life.alive) return;
+    flush(); if (!life.alive) return;
     draw(null);
     say("No more bets!", table.some((p) => p.bets.size) ? "Here goes the ball…" : "Nobody bet this spin. Let's watch anyway.");
     acts.replaceChildren();
@@ -306,10 +329,9 @@ export default async function play(root, game) {
     await nextOrAuto(acts, players, round < ROUNDS ? "Next spin" : "Final scores", 7000);
   }
   if (!life.alive) return;
-  // the winner's film: whoever has the most, or somebody on their own who is going home with more than they came with
-  const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top && p.score > (partyMode ? 0 : p.start ?? START));
+  // the winner's film: whoever has the most
+  const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top && p.score > 0);
   if (best.length) { if (partyMode) phoneWait("Eyes on the TV. It\u2019s Gaston\u2019s turn."); await playFilm(gastonFilm(best), players); if (!life.alive) return; }
-  // alone, going home with less than you came with is the bus home
-  finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game), end: !partyMode && players[0].score < (players[0].start ?? START) ? { winners: [] } : {} });
+  finish(ui.body, game, players, { lines: casinoLines(players, round), onAgain: () => play(root, game) });
 }
 export { SPOTS };

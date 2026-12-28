@@ -19,10 +19,11 @@ import { musicStart, musicStop, themeSong } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { SHOTGUN_FILM, parachuteFilm } from "../../lib/rbfilm.js";
 import { brief } from "../../lib/brief.js";
+import { withRivals } from "../../lib/rivals.js";
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 
-const ROUNDS = 4, HALF = 200; // on your own, half of the 400 points gets you off the bus before it falls
+const ROUNDS = 4;
 const v = (c) => (c.r === 1 ? 14 : c.r);
 const STAGES = [
   { q: "Red or black?", buttons: [{ id: "red", label: "Red", style: "red" }, { id: "black", label: "Black", style: "black" }], ok: (a, c) => (RED(c[0].s) ? "red" : "black") === a },
@@ -34,6 +35,13 @@ const STAGES = [
 const NAMES = ["Red or black", "Higher or lower", "Inside or outside", "Pick the suit"];
 const rank = (c) => RANK_NAME[c.r] || String(c.r);
 const aCard = (c) => `${/^(Ace|8)$/.test(rank(c)) ? "an" : "a"} ${rank(c)}`;
+/** What a computer player guesses: the likelier one, unless they have a feeling about it. */
+const guess = (p, s, c) => {
+  const lucky = Math.random() < .3 * (1 - p.skill), any = STAGES[s].buttons[Math.floor(Math.random() * STAGES[s].buttons.length)].id;
+  if (lucky || s === 0 || s === 3) return any;
+  if (s === 1) return v(c[0]) < 8 || (v(c[0]) === 8 && any === "hi") ? "hi" : "lo";
+  return Math.abs(v(c[0]) - v(c[1])) > 6 ? "in" : "out";
+};
 /** The question for step s, with the cards already on the tickets. */
 const ask = (s, c) => {
   if (s === 1) return `Higher or lower than ${aCard(c[0])}?`;
@@ -58,13 +66,13 @@ export default async function play(root, game) {
   if (film) warm(SHOTGUN_FILM); else themeSong("nextstopdown", "cliffroad"); // sung on the start screen, unless the film is about to sing it
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
-    rules: ["Four cards, four guesses: red or black, higher or lower, inside or outside, then the suit.", "Right guesses score 10, 20, 30 and 40. Wrong ones sip 1, 2, 3 and 4.", "With phones, the lowest scorer rides the bus at the end."] });
+    rules: ["Four cards, four guesses: red or black, higher or lower, inside or outside, then the suit.", "Right guesses score 10, 20, 30 and 40. Wrong ones sip 1, 2, 3 and 4.", "The lowest scorer rides the bus at the end."] });
   if (!life.alive) return;
   await loading;
   if (!life.alive) return;
   lookFelt("cliff");
   if (film) musicStop(); else musicStart("cliffroad");
-  const players = gamePlayers();
+  const players = withRivals(gamePlayers());
   const party = isParty(players);
   if (film) {
     filmShown = true; if (party) phoneWait("Eyes on the TV. The tour bus is here.");
@@ -81,7 +89,7 @@ export default async function play(root, game) {
   /** The cliff on a wide screen, or null for the tickets. Checked every round, in case the window changed. */
   const cliff = () => {
     if (!railOn() || document.documentElement.classList.contains("lphone")) return (tv = null);
-    if (!tv?.live()) { tv = busStage(ui.body, players); if (!party) tv.say(""); }
+    if (!tv?.live()) { tv = busStage(ui.body, players); }
     return tv;
   };
   /** One round on the cliff: the same questions and scores as the tickets. bus = { t: the try, from 1 } when the last one is riding alone. */
@@ -94,7 +102,7 @@ export default async function play(root, game) {
       S.cases(bus ? ["Try", bus.t, "of 3"] : ["Round", r + 1, `of ${ROUNDS}`], ["Wrong?", s + 1, s ? "sips" : "sip"]);
       S.now(s); S.say(ask(s, dealt)); dealt.push(cards.draw()); S.acts.replaceChildren();
       const bar = ms ? S.timer(timerBar()) : null;
-      const res = await choose(who, party ? S.off : S.acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => S.ready(p) });
+      const res = await choose(who, party ? S.off : S.acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => S.ready(p), cpu: (p) => guess(p, s, dealt) });
       if (!life.alive) return false;
       S.noTimer(); S.acts.replaceChildren(); S.turn(s, dealt[s], told(s, dealt).replace(/!.*/, "")); await wait(700); if (!life.alive) return false;
       S.say(told(s, dealt));
@@ -147,7 +155,7 @@ export default async function play(root, game) {
         const waiting = h("div", { class: "bt-crew" }, who.map((p) => { const c = chipEl(p, "dk-chip"); c.dataset.pid = p.id; return c; }), h("b", {}, `Wrong guess, ${s ? s + 1 + " sips" : "1 sip"}`));
         acts.append(waiting);
       }
-      const res = await choose(who, party ? off : acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => acts.querySelector(`[data-pid="${CSS.escape(String(p.id))}"]`)?.classList.add("in") });
+      const res = await choose(who, party ? off : acts, { q: st.q, ms, bar, buttons: st.buttons, phone: () => ({ look: "bus", step: s, cards: dealt.slice(0, s) }), onIn: (p) => acts.querySelector(`[data-pid="${CSS.escape(String(p.id))}"]`)?.classList.add("in"), cpu: (p) => guess(p, s, dealt) });
       if (!life.alive) return false;
       flips[s].open(dealt[s]); sound("click");
       await wait(650);
@@ -164,8 +172,8 @@ export default async function play(root, game) {
       }
       const sip = `Take ${s ? s + 1 + " sips" : "a sip"}`;
       acts.replaceChildren();
-      if (party) { off.append(roundLine(who, line)); acts.append(...[crew(right, scoring ? `+${10 * (s + 1)}` : "Still on", "good"), crew(wrong, sip, "bad")].filter(Boolean)); }
-      else { off.append(h("div", { class: "feedback " + (wrong.length ? "bad" : "good") }, wrong.length ? "Wrong!" : "Right!")); acts.append(h("div", { class: "bt-crew " + (wrong.length ? "bad" : "good") }, h("b", {}, wrong.length ? `Wrong! ${sip}` : `Right! +${10 * (s + 1)}`))); }
+      if (party) off.append(roundLine(who, line));
+      acts.append(...[crew(right, scoring ? `+${10 * (s + 1)}` : "Still on", "good"), crew(wrong, sip, "bad")].filter(Boolean));
       scoreHud(ui, players);
       phoneWait("Watch the TV…");
       await nextOrAuto(acts, players, "Next card", 4000);
@@ -180,9 +188,8 @@ export default async function play(root, game) {
     if (cliff()) await cliffRound(players, r); else await stageRound(players, null);
   }
   if (!life.alive) return;
-  if (party && players.length > 1 && cliff()) await lastRide(players.slice().sort((a, b) => a.score - b.score)[0]);
-  else if (!party && tv?.live()) { const off = players[0].score >= HALF; tv.say(off ? "You got off in time!" : "Hold on tight!"); bye(off); await tv.end(players[0], off); }
-  else if (party && players.length > 1) {
+  if (cliff()) await lastRide(players.slice().sort((a, b) => a.score - b.score)[0]);
+  else {
     const low = players.slice().sort((a, b) => a.score - b.score)[0];
     const solo = (title, text) => dkStage(ui.body, "bt-stage bt-solo", h("div", { class: "bt-one" }, chipEl(low, "dk-chip"), h("p", { class: "bt-q" }, title), h("p", {}, text)));
     solo("All aboard!", `${low.name} rides the bus. Four right in a row to get off. Three tries.`);
@@ -196,8 +203,8 @@ export default async function play(root, game) {
     }
   }
   if (!life.alive) return;
-  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film: on your own, only if you got off in time
-  if (party ? best : best >= HALF) {
+  const best = Math.max(...players.map((p) => p.score)), won = players.filter((p) => p.score === best); // the winner's film
+  if (best) {
     const last = players.slice().sort((a, b) => a.score - b.score)[0]; if (party) phoneWait("Eyes on the TV!");
     await playFilm(parachuteFilm(won, won.includes(last) ? null : last), players); if (!life.alive) return;
   }

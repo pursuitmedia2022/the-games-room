@@ -22,7 +22,7 @@ export function overboardPage(m, ctx) {
   const go = (from, to) => { const s = sky(ctx, m.b, from, false); s.el.classList.add("glide"); requestAnimationFrame(() => requestAnimationFrame(() => s.set(to))); return s; };
   if (m.step === "ok") { feel.good(); page(m.out ? "You’re out!" : `Up ${(m.m - m.from).toLocaleString()} m!`, m.out ? "Back in the air, and only a bit soggy." : "That was the one.", go(m.from, m.m)); }
   else if (m.step === "no") { feel.bad(); page(m.none ? "Too slow!" : "Wrong crate!", m.low ? "You’re at shark height. One more and you’re in." : "Down you go.", go(m.from, m.m), "bad"); }
-  else if (m.step === "sea" || m.step === "still") { feel.bad(); page(m.step === "still" ? (m.none ? "Too slow!" : "Still in!") : "Splash!", m.solo ? "You’re in the water." : "Get the next one right to climb out.", sky(ctx, m.b, 0, true), "bad"); }
+  else if (m.step === "sea" || m.step === "still") { feel.bad(); page(m.step === "still" ? (m.none ? "Too slow!" : "Still in!") : "Splash!", "Get the next one right to climb out.", sky(ctx, m.b, 0, true), "bad"); }
   else page(m.big || "Get ready", m.text || "Watch the TV.", sky(ctx, m.b || 0, m.m || 0, !!m.sea));
 }
 
