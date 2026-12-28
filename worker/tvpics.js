@@ -29,6 +29,8 @@ export const TV_PICS = new Set([
  "/brand/games/last-million.svg",
  "/brand/games/phony.svg",
  "/brand/games/spectrum.svg",
+ "/brand/greedy/awake.webp",
+ "/brand/greedy/cave.webp",
  "/brand/hubs/board-games.svg",
  "/brand/hubs/card-games.svg",
  "/brand/hubs/drinking-games.svg",

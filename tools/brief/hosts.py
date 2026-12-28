@@ -1,5 +1,6 @@
 """The hosts of the "how to play" page (site/js/data/briefs.js): cuts each one tight out of the game's own art and saves site/brand/brief/<game>.webp.
-Run from the repository: python3 tools/brief/hosts.py"""
+Run from the repository: python3 tools/brief/hosts.py [game ...]   (only the games named, or all of them)"""
+import sys
 from pathlib import Path
 from PIL import Image
 
@@ -27,12 +28,13 @@ HOSTS = {
     "last-card": B / "last-card/baron.webp", "inside-job": B / "inside-job/don-talk.webp", "phony": lambda: masked(C / "chum-2.webp", B / "phony/mask-3.webp", .47, .5, 1.02, -4), "double-bill": C / "ted-4.webp",
     "chess": B / "chess/film/w-king.webp", "five-dice": B / "five-dice/film/sheriff2.webp", "broadside": B / "broadside/card-buck.webp", "motive": B / "motive/hunch-t.webp",
     "wordsmith": C / "wizzo-5.webp", "outrank": lambda: frame(B / "outrank/king.webp", 3, 5), "take-me-to-your-letter": ART / "concepts/wheel-word/abduction/src/h-ufo.png", "blackjack": ART / "concepts/blackjack/src/bj-dj.png",
-    "roulette": B / "roulette/gaston.webp", "holdem": B / "doghouse/film/f-baron.webp", "chickens": B / "chickens/fox-host.webp", "mines-bigger": B / "pyramid/pharaoh.webp", "kings-cup": B / "kings-cup/bath-king.webp",
+    "roulette": B / "roulette/gaston.webp", "holdem": B / "doghouse/film/f-baron.webp", "chickens": B / "chickens/fox-host.webp", "greedy-guts": B / "greedy/smug.webp", "mines-bigger": B / "pyramid/pharaoh.webp", "kings-cup": B / "kings-cup/bath-king.webp",
     "ride-the-bus": B / "ride-the-bus/film/driver.webp", "never-have-i-ever": B / "liftdown/film/nick.webp", "most-likely-to": B / "disgrace/film/scoop1.webp", "truth-or-sip": B / "confession/film/f-pint.webp",
     "last-orders": B / "last-orders/len.webp", "balls-deep": B / "balls-deep/film/mum.webp",
 }
 out = B / "brief"; out.mkdir(exist_ok=True)
 for game, src in HOSTS.items():
+    if sys.argv[1:] and game not in sys.argv[1:]: continue
     im = src() if callable(src) else Image.open(src).convert("RGBA")
     im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 12 else 0).getbbox())
     im.thumbnail((TALL * 1.25, TALL), Image.LANCZOS)

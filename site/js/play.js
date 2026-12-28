@@ -23,6 +23,7 @@ import { blackjack } from "./phone/blackjack.js";
 import { liveateight } from "./phone/liveateight.js";
 import { lastmillion } from "./phone/lastmillion.js";
 import { chickens } from "./phone/chickens.js";
+import { greedyguts } from "./phone/greedyguts.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
@@ -269,6 +270,8 @@ function handle(m) {
     case "mo": clearTimeout(queued); motive(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Greedy Guts: your hand, your pile and what you saved (phone/greedyguts.js)
+    case "gg": clearTimeout(queued); greedyguts(m, ctx); break;
     // Don't Count Your Chickens: pick an egg, crack an egg, and what the fox paid (phone/chickens.js). "taken" only changes the grid that is up.
     case "ck": if (m.step !== "taken") clearTimeout(queued); chickens(m, ctx); break;
     // Uphill Battle: up a step or down some, the skill tests, and who to send back (phone/slope.js)

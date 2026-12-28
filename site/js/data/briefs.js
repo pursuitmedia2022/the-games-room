@@ -55,6 +55,8 @@ export const BRIEFS = {
     rules: [["Hit", "Take a card. Get close to 21."], ["Stand", "Stop there and look smug."], ["Bust", "Over 21? You’re out. Awkward."]], go: "Hit me!" },
   "last-orders": { kind: "steps", who: "Leaky Len", bg: "last-orders/film/room.webp", title: "I only turned it a bit!", say: "Now the pub’s filling up with beer.",
     rules: [["Right", "Your stool goes up. Nice and dry."], ["Wrong", "Down you go. Take a sip!"], ["To win", "Have the highest stool at last orders."]], go: "Bottoms up!" },
+  "greedy-guts": { kind: "steps", stack: true, who: "The Dragon", bg: "greedy/cave.webp", title: "Hands off my treasure", say: "I counted it. Twice. Now I’m having a nap.",
+    rules: [["Your pile", "First to get rid of it wins."], ["Next number", "Piles count up from 1 to 12."], ["Stuck?", "Save a card. Your turn is over."], ["A 12", "wakes me up. You get a prank."]], go: "Go on, steal it!" },
   "chickens": { kind: "steps", stack: true, who: "The Fox", bg: "chickens/s-stage.webp", title: "Trust me, I’m a farmer", say: "One of these eggs has a million dollars in it.",
     rules: [["Keep one egg", "Don’t ask me what’s in it."], ["Crack the rest", "Hope for small prices."], ["I make offers", "Sell it, or sit on it."], ["Most money", "wins. Second place gets corn."]], go: "Open the henhouse!" },
   "mines-bigger": { kind: "steps", stack: true, who: "The Pharaoh", bg: "pyramid/film/throne.webp", title: "Mine’s bigger", say: "Go on, then. Build me something taller.",
