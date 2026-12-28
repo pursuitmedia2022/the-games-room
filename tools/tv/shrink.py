@@ -16,7 +16,9 @@ SCENES = """kings-cup/bath-room pyramid/drop/palace slope/scene balls-deep/room 
 double-bill/board/plate doghouse/club chess/hall inside-job/room inside-job/room-police
 letter/field roulette/table roulette/spin roulette/winbg roulette/board capitalism/island/wide one-take/stage one-take/podiums chickens/barn chickens/nests""".split()
 DICE = [f"five-dice/{k}{n}" for k in ("in", "up") for n in range(1, 7)]  # 6 x 4 frames each, all twelve loaded at once
-JOBS = [(n, 0.75, 2100) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]
+# Scenes fill the whole screen, so a TV gets them as they are, and only the ones wider than it can show are cut down (Kevin 2026-12-28: the Snakes Alive! and
+# Capitalism boards were blurry on the TV; at 0.75 of their size they were being stretched to fit).
+JOBS = [(n, 1, 2700) for n in SCENES] + [(n, 0.6, 9999) for n in DICE]
 
 # Moving pictures (logos on the menu cards). The browser keeps every frame unpacked while one is on screen: four of them on the Trivia
 # table came to 240 MB. On a TV they are smaller and, where they have frames to spare, use every other one: (picture, size, every nth frame).
@@ -39,10 +41,13 @@ for name, k, most in JOBS:
     im = Image.open(src); im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
     w = min(round(im.width * k), most)
     if name in DICE: w = round(w / 6) * 6
+    if w >= im.width:  # nothing to save: no copy
+        if os.path.exists(old := f"{ROOT}/site/_tv/brand/{name}.webp"): os.remove(old)
+        continue
     h = round(im.height * w / im.width)
     if name in DICE: h = round(h / 4) * 4  # whole frames stay whole pixels
     out = f"{ROOT}/site/_tv/brand/{name}.webp"; os.makedirs(os.path.dirname(out), exist_ok=True)
-    im.resize((w, h), Image.LANCZOS).save(out, quality=86, method=6)
+    im.resize((w, h), Image.LANCZOS).save(out, quality=88, method=6)
     before += im.width * im.height * 4; after += w * h * 4; done.append(f"/brand/{name}.webp")
 LOGOS = f"{ROOT}/site/_tv"  # the logos made by logos.mjs
 done += [f"/{os.path.relpath(os.path.join(d, f), LOGOS)}" for d, _, fs in os.walk(LOGOS) for f in fs if f.endswith(".svg")]

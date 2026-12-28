@@ -18,13 +18,17 @@ const boxOf = (k) => (LADDERS[k] || SNAKES[k] || DOORS).box;
 
 const VERT = "attribute vec2 a; varying vec2 p; void main(){ p = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }";
 const FRAG = `precision highp float; varying vec2 p; uniform sampler2D plate, map, film; uniform float on; uniform vec4 snake, reel; uniform float t; uniform vec4 view; uniform vec4 lump; uniform vec3 fire[${FIRES.length}]; uniform float glow;
+vec3 crisp(sampler2D x, vec2 p, vec2 o, float k){ // the picture with its edges brought out a little
+  vec3 s = texture2D(x, p).rgb, r = (texture2D(x, p + o).rgb + texture2D(x, p - o).rgb + texture2D(x, p + vec2(o.x, -o.y)).rgb + texture2D(x, p + vec2(-o.x, o.y)).rgb) * .25;
+  return clamp(s + (s - r) * k, 0., 1.);
+}
 void main(){
   vec2 q = view.xy + vec2(p.x, 1. - p.y) * view.zw;                      // where on the jungle this dot is, in its own units
   vec4 m = texture2D(map, q / vec2(${W}., ${H}.));
   vec2 d = vec2(0.);
   if (lump.z > 0.) { vec2 e = q - lump.xy; float r = length(e) / lump.z; if (r < 1.) d -= e * lump.w * (1. - r * r) * (1. - r * r); }  // somebody on their way through one
   vec2 u = (q + d) / vec2(${W}., ${H}.);
-  vec3 c = texture2D(plate, u).rgb;
+  vec3 c = crisp(plate, u, vec2(1. / 2688., 1. / 1560.), .7);
   float wet = smoothstep(.16, .34, m.g);
   if (wet > 0.) {                                                          // two copies of the water sliding down, each fading as the other takes over
     float fast = mix(20., 62., smoothstep(.55, .85, m.g)), f1 = fract(t * .8), f2 = fract(t * .8 + .5);
@@ -32,9 +36,10 @@ void main(){
     c = mix(c, mix(a, b, abs(f1 * 2. - 1.)), wet * .85) + wet * .07 * max(0., sin(q.x * .19 + t * 2.) * sin(q.y * .23 - t * 5.));
   }
   if (on > 0.) {                                                           // the film: the plants, then the snake that is out (red = as much of it as shows)
-    if (m.b > 0.) c = mix(c, texture2D(film, vec2(u.x * ${BOARD}, u.y)).rgb, m.b * on);
+    vec2 o = vec2(1.1 / 2624., 1.1 / 1170.);                               // the film is softer than the picture
+    if (m.b > 0.) c = mix(c, crisp(film, vec2(u.x * ${BOARD}, u.y), o, 1.1), m.b * on);
     vec2 e = (q + d - snake.xy) / snake.zw;
-    if (m.r > 0. && e.x > 0. && e.y > 0. && e.x < 1. && e.y < 1.) { vec2 w = reel.xy + e * reel.zw; c = mix(c, texture2D(film, w).rgb, texture2D(film, w + vec2(0., ${BELOW})).g * m.r * on); }
+    if (m.r > 0. && e.x > 0. && e.y > 0. && e.x < 1. && e.y < 1.) { vec2 w = reel.xy + e * reel.zw; c = mix(c, crisp(film, w, o, 1.1), texture2D(film, w + vec2(0., ${BELOW})).g * m.r * on); }
   }
   float l = 0.; for (int i = 0; i < ${FIRES.length}; i++) { vec2 e = q - fire[i].xy; l += fire[i].z * max(0., 1. - dot(e, e) / 9000.); }
   c += c * l * .55 * vec3(1., .62, .25);
@@ -44,7 +49,7 @@ void main(){
 
 /** The film of the moving jungle, small and silent in a corner of the page (some TVs only run a video that is on it). */
 function reel(holder) {
-  const v = document.createElement("video"), small = TV || Math.max(screen.width, screen.height) < 1100, mp4 = v.canPlayType('video/mp4; codecs="avc1.4d4028"');
+  const v = document.createElement("video"), small = !TV && Math.max(screen.width, screen.height) < 1100, mp4 = v.canPlayType('video/mp4; codecs="avc1.4d4028"');
   Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto" }); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.disablePictureInPicture = true;
   v.style.cssText = "position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"; v.src = `${DIR}live${mp4 ? (small ? "-tv.mp4" : ".mp4") : ".webm"}`; holder.append(v); return v;
 }
@@ -111,8 +116,9 @@ export function lostCity(holder, on) {
     if (since && fade < 1) { fade = Math.min(1, (performance.now() - since) / 900); if (fade === 1) redraw(); } // it fades in over the still board, and then the still snake goes
   };
   const unfilm = () => { if (!film) return; film.pause(); film.removeAttribute("src"); film.load(); film.remove(); film = null; };
-  // How sharp: a TV gets 720 lines at most. If even that is slow it goes softer, and then it stops moving.
-  let most = TV ? 1280 : 1920, slow = 0, last = 0, drawn = 0; const t0 = performance.now(), moved = [];
+  // How sharp: as sharp as the screen, up to a point. If that is too slow the plants stop moving first, and only then is it drawn softer, never below 1280 across
+  // (Kevin 2026-12-28: "the board looks super blurry"; it used to be 1280 on every TV, and down to 640 on a slow one).
+  let most = TV ? 1920 : 2560, slow = 0, last = 0, drawn = 0; const t0 = performance.now(), moved = [];
   function size() { const w = holder.clientWidth || innerWidth, h = holder.clientHeight || innerHeight, r = Math.min(window.devicePixelRatio || 1, 2, most / Math.max(w, h * 16 / 9)); view.width = Math.max(2, Math.round(w * r)); view.height = Math.max(2, Math.round(h * r)); view.style.width = w + "px"; view.style.height = h + "px"; }
   /** What part of the jungle is on the screen. */
   const seen = () => { const w = (holder.clientWidth || innerWidth) / cam.k / cam.z, h = (holder.clientHeight || innerHeight) / cam.k / cam.z; const sh = shake ? shake * Math.sin(performance.now() * .07) * 5 : 0, sv = shake ? shake * Math.sin(performance.now() * .09 + 1) * 4 : 0; return [cam.x + BX - w / 2 + sh, cam.y + BY - h / 2 + sv, w, h]; };
@@ -125,8 +131,10 @@ export function lostCity(holder, on) {
   }
   const frame = (now) => {
     if (dead) return; if (!view.isConnected) return api.stop(); raf = requestAnimationFrame(frame); if (film && film.paused !== (api.still || document.hidden)) { if (film.paused) film.play().catch(() => {}); else film.pause(); } if (api.still) return; // a close-up scene covers the board
-    const gap = now - last; if (gap < (gliding || shake ? (TV ? 30 : 14) : resting() ? 240 : 30)) return; // the camera glides at full speed; the leaves and the water need only half, and hardly anything with nobody there last = now;
-    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (most > 900) { most = 900; size(); } else if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 640) { most = 640; size(); } } } }
+    // The camera glides at full speed; the leaves and the water need only half, and hardly anything with nobody there.
+    const gap = now - last; if (gap < (gliding || shake ? (TV ? 28 : 14) : resting() ? 240 : 28)) return;
+    last = now;
+    if (!document.hidden && G) { drawn++; if (drawn > 40) { slow = gap > 58 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { slow = 0; drawn = 0; if (film) { unfilm(); fade = since = 0; redraw(); } else if (most > 1280) { most = 1280; size(); } } } }
     moved.forEach((f) => f()); draw(now);
   };
   view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); G = null; const v = view.cloneNode(); view.replaceWith(v); api.stop(); holder.classList.add("still"); });
