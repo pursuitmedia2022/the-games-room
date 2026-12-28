@@ -32,7 +32,7 @@ PRED = {
 
 # id: base effect ("shine" for gold/printed logos, "glow" for neon), layers [box, anim, options]
 SPEC = {
-    "chess": {"fx": "shine", "layers": [{"box": [250, 45, 435, 236], "anim": "rear", "o": "50% 95%"}]},
+    # chess has its own pieces and movement: tools/chess/medieval/logo.py
     # drawn by tools/five-dice/logo.py: smoke curls up off the letters and dice, out past the logo's own box (left, top, width, height in % of it)
     "five-dice": {"fx": "shine", "smoke": {"src": "five-dice-smoke.webp", "x": -2.5, "y": -70.732, "w": 105, "h": 173.442}, "layers": []},
     # drawn by tools/broadside/logo/flat.py, moved by motion.mjs (Kevin 2026-12-26: "I like flat and simple. Now make it dynamic"): every piece is its own picture
