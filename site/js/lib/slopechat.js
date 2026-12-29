@@ -1,7 +1,7 @@
 // The talking scenes of Uphill Battle: between questions the climbers are seen somewhere on the way up, on a cliff edge, over a rope bridge or with an avalanche behind them, and two of them have
 // something to say (Kevin 2026-12-28: "a bunch of cut shots in the game of people making funny comments as they climb the mountain, walk along narrow cliffs edges, avoid avalanches etc.").
 // Each is one picture, what goes behind ("wave") or in front ("rail", "front") of the climbers, and the climbers themselves (brand/slope/chat/, made by tools/slope/chat_pack.py). A click or Enter ends it early.
-// The lines: data/slopelines.js. The jungle's version of this: lib/junglechat.js.
+// The lines: data/slopelines.js. The jungle's scenes: lib/junglescene.js.
 import { h, sleep, shuffle } from "./util.js";
 import { playerChipCanvas } from "./chips.js";
 import { iconFor, ICONS } from "./players.js";
