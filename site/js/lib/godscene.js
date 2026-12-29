@@ -5,6 +5,12 @@ import { h } from "./util.js";
 import { PIX, godEl, popEl } from "./gods.js";
 
 export const MORE = `${PIX}more/`;
+/** Carve an answer into a player's name plate, small enough to fit between its gold edges. The plate grows taller by itself (sumgods.css). */
+export function carve(t, text = "", cls = "") {
+  t.textContent = text; t.style.fontSize = ""; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`;
+  const room = (t.previousElementSibling?.offsetWidth || 0) - 20, w = text !== "" && room > 0 ? t.offsetWidth : 0;
+  if (w > room) t.style.fontSize = `${Math.max(11, Math.floor(parseFloat(getComputedStyle(t).fontSize) * room / w * 2) / 2)}px`;
+}
 /** A long name is squeezed until it fits its plate. One that would get too small to read loses its second half: Maximilian L */
 export function fitName(el, full, room) {
   const [first, ...rest] = full.trim().split(/\s+/); let k = 1;
@@ -44,7 +50,7 @@ export function makeScene({ stage, mid, slab, players, remote }) {
     /** Everybody in a row. */
     row(y, { from = 90, to = 1130, ms = 0 } = {}) { const gap = Math.min(150, (to - from) / Math.max(1, N - 1)), x0 = (from + to) / 2 - gap * (N - 1) / 2; players.forEach((p, i) => S.put(p, x0 + i * gap, y, { ms })); },
     act(p, cls) { const { el } = cast.get(p.id); el.classList.remove("hop", "zap"); void el.offsetWidth; el.classList.add(cls); },
-    tag(p, text = "", cls = "") { const t = cast.get(p.id).tag; t.textContent = text; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`; },
+    tag(p, text = "", cls = "") { const t = cast.get(p.id).tag; carve(t, text, cls); },
     pop(p, by) { if (!by) return; const e = popEl(by, "act"); e.onanimationend = (x) => { if (x.target === e) e.remove(); }; cast.get(p.id).el.append(e); S.act(p, by > 0 ? "hop" : "zap"); },
     prop(name, x, y, w, cls = "") { const e = pic(name, cls, { left: `${x}px`, top: `${y}px`, width: `${w}px` }); box.append(e); return e; },
     /** What the host says. It goes away by itself, so it never covers anybody for long. */
