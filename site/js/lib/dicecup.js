@@ -7,7 +7,7 @@ import { THROWS } from "../data/dicethrows.js";
 export const VIEW = { x: 0, y: 130, w: 1172, h: 680 };            // the part of the stage the canvas covers
 const EYE = 24, TILT = 0.66, ONE = 100, MID = [560, 688];          // camera: how far, how steep, a die's width on the stage, and where the middle of the table is on it
 export const ROW = (i, n = 5) => [.25 + (i - (n - 1) / 2) * 1.47, 0.86]; // where the dice are lined up (x, z)
-const HOME = [-4.35, -.9], LANE = -0.9;                          // the cup's place, and where throws happen
+const HOME = [-4.4, -.4], LANE = -0.9;                          // the cup's place, and where throws happen
 const { sin, cos, PI, min, max, abs, hypot, floor, random } = Math;
 const clamp = (v, a = 0, b = 1) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 
@@ -171,6 +171,8 @@ export function diceTable({ onSound = () => {}, still = false } = {}) {
     /** The dice lying in their row. hidden: they are in the cup. */
     show(values, { hidden = false } = {}) { if (busy) return; dice.forEach((d, i) => { const [x, z] = ROW(i); d.on = !hidden; if (d.n !== values[i] || hidden || hypot(d.p[0] - x, d.p[2] - z) > .01) d.q = lined(values[i], i); d.n = values[i]; d.p = [x, .5, z]; }); pot.p = [...pot.home]; pot.q = [0, 0, 0, 1]; wake(); },
     throw(values, which, kind, o) { return new Promise((done) => { values.forEach((n, i) => { dice[i].n = n; }); busy = { plan: plan(values, which, kind, o), t: 0, done }; last = null; wake(); }); },
+    /** How long this screen needs to draw it once, in ms. Reading a dot back makes it finish. */
+    speed() { const one = new Uint8Array(4), go = () => { paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); }; go(); const t = performance.now(); go(); go(); go(); return (performance.now() - t) / 3; },
     /** Is anything moving? */ get busy() { return !!busy; },
     gone() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };

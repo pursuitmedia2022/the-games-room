@@ -41,7 +41,7 @@ export const BRIEFS = {
     rules: [["Put four moments in order", "oldest first."], ["Get them right", "and jump closer to today."], ["To win", "Be the first one home."]], go: "Fix it!" },
 
   /* ---------- one, two, three ---------- */
-  "five-dice": { kind: "steps", who: "The Sheriff", bg: "five-dice/saloon.webp", title: "Who took my moustache?!", say: "Everybody’s a suspect. Get rolling.",
+  "five-dice": { kind: "steps", who: "The Sheriff", bg: "five-dice/saloon.webp", title: "Who robbed my bank?!", say: "Everybody’s a suspect. Get rolling.",
     rules: [["Roll", "five dice, up to three times. Keep the good ones."], ["Score", "in one box on your card."], ["Wanted", "The biggest score has the biggest bounty, and wins."]], go: "Draw!" },
   "odd-one-out": { kind: "steps", who: "Barry", bg: "", right: true, title: "Slight problem. We’re sinking", say: "Also, those are sharks. Something has to go!",
     rules: [["Four crates", "Three belong together."], ["Throw one out", "Get the odd one and up you go!"], ["Got it wrong?", "Say hello to the sharks."]], go: "Up, up and away!" },
