@@ -17,6 +17,7 @@ import { song, loot, slaps, lootMs, SWING, SONG_MS, TITLE, OPEN } from "./bsshow
 import { voyage, winPics, winMs, GOLD, OPENS, SLAPS } from "./bswin.js";
 import { scenes } from "./bsscene.js";
 import { rides } from "./bsride.js";
+import { actions } from "./bsaction.js";
 import { paced } from "./pace.js";
 
 const DIR = "/brand/broadside/", SKY = ["sun", "turn", "storm"];
@@ -43,13 +44,11 @@ export function stage() {
   const seats = {}, pics = {}; // seats: seat -> { id, right }; pics: captain -> pictures
   const cap = (seat) => CAPTAIN[seats[seat].id], cls = (seat) => `${seats[seat].right ? "n" : "p"} c-${seats[seat].id}`;
   const load = (id) => (pics[id] ||= { cut: image("cut-" + id), face: image("face-" + id) }), extras = (id) => Object.assign(load(id), { side: pics[id].side || image("side-" + id), bare: pics[id].bare || image("bare-" + id), hat: pics[id].hat || image("hat-" + id) });
-  /** Everybody has a captain: { seat: { id, right } }. Puts their ships beside the map and starts fetching their films. */
+  /** Everybody has a captain: { seat: { id, right } }. Puts their ships beside the map and starts fetching the films. */
   function cast(list) {
-    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props(); const crowd = ids.length > 2; // more than two: only the films a big battle uses
+    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props();
     if (!canPlay()) return;
-    const all = (...names) => names.flatMap((n) => ids.map((id) => n.replace("*", id)));
-    if (crowd) { want.push(...all("down-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm")]; return go(); }
-    want.unshift(...all("open-*")); want.push(...all("down-*-sun", "sank-*-sun", "lost-*-sun", "fire-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm", "lost-*-storm", "sank-*-storm", "fire-*-storm", "lose-*")]; go();
+    want.push("sea-turn"); later = ["sea-storm", "deck-storm"]; go();
   }
 
   const project = tilted(ART.corners), sea = seaMap(project, { lanterns: true }), cx = canvas.getContext("2d");
@@ -118,17 +117,20 @@ export function stage() {
     still.hidden = play2d.hidden = true; big.replaceChildren(); cutVid.pause(); cutVid.removeAttribute("src"); cutVid.load(); startMap();
     return ok;
   }
-  const skyFilm = (id) => { const a = `${id}-${sky === 2 ? "storm" : "sun"}`; return films.has(a) ? a : `${id}-${sky === 2 ? "sun" : "storm"}`; }, place3 = (k) => `${k}-${sky === 2 ? "storm" : "sun"}`;
+  const place3 = (k) => `${k}-${sky === 2 ? "storm" : "sun"}`;
   const saying = (seat, s, kind) => h("div", { class: `b2-said ${cls(seat)} ${kind}` }, h("p", { style: { "--z": `${kind === "lose" ? 54 : s.length > 70 ? 52 : s.length > 52 ? 58 : 66}px` } }, spoken(s, 2300, 420)), h("small", {}, cap(seat).name));
-  /** A captain fills the screen: kind = open, sank, lost, win or lose. Falls back to popping up from the corner of the map. */
+  /** A captain fills the screen: kind = win. Anything else pops up from the corner of the map. */
   async function scene1(kind, seat, moment, who) {
-    const s = line(seat, moment, who), { id, right } = seats[seat], name = `${kind}-${id}`, onShow = () => { hum = mumble(cap(seat).mum, 2300, 420); };
+    const s = line(seat, moment, who), { id, right } = seats[seat], onShow = () => { hum = mumble(cap(seat).mum, 2300, 420); };
     if (kind === "win") { const beaten = Object.values(seats).filter((x) => x !== seats[seat]).map((x) => x.id); if (await film(place3("deck"), saying(seat, s, "win"), 5200, { draw: (c, t) => winner(c, t, id, right, beaten, t > .42 && t < 2.72), onShow })) return; }
-    else if (await film(["sank", "lost"].includes(kind) ? skyFilm(name) : name, saying(seat, s, kind), 4350, { flip: right !== !!cap(seat).flip, onShow })) return;
     await say(seat, moment, who, s);
   }
-  /** Ships in action with a headline: kind = fire (this captain's ship fires everything) or down (one of theirs sinks). by: whose lettering the headline is in. */
-  const action = (kind, seat, title, sub, by = seat) => film(skyFilm(`${kind}-${seats[seat].id}`), h("div", { class: `b2-head ${cls(by)}` }, h("b", {}, title), sub ? h("small", {}, sub) : null), kind === "fire" ? 2550 : 4100, { flip: seats[seat].right });
+  /** A painted scene with a headline (lib/bsaction.js): kind = fire (this captain fires everything) or down (a ship of theirs sinks). False if it can't. */
+  const deeds = actions(el);
+  async function action(kind, seat, title, sub) {
+    if (dead || busy) return false; hush(); busy = true; veil(true); let ok = false;
+    try { const beat = setInterval(() => { if (!dead) paint(); }, 120); try { ok = await deeds.play(kind, seats[seat].id, title, sub); } finally { clearInterval(beat); } } finally { busy = false; veil(false); } if (!dead) paint(); return ok;
+  }
   /** Who is fighting whom, for the end of the song. */
   const versusTitle = (a, b, na, nb) => h("div", { class: "b2-vs" }, h("div", { class: cls(a) }, h("b", {}, cap(a).crew), h("small", {}, na)), h("i", {}, "vs"), h("div", { class: cls(b) }, h("b", {}, cap(b).crew), h("small", {}, nb)));
 
@@ -238,7 +240,7 @@ export function stage() {
     const id = flights.next(list.map((x) => seats[x].id)); if (!id || dead || busy) return false; hush(); busy = true; let ok = false;
     try { const beat = setInterval(() => { if (!dead) paint(); }, 75); try { ok = await flights.play(id); } finally { clearInterval(beat); } } finally { busy = false; } if (!dead) paint(); return ok;
   }
-  const scenery = (...whens) => shows.get(whens, Object.values(seats).map((x) => x.id)).then(flyReady);
+  const scenery = (...whens) => deeds.get("down").then(() => shows.get(whens, Object.values(seats).map((x) => x.id))).then(() => deeds.get("fire")).then(flyReady);
   let popNo = 0, mouth = 0, hum = null; // hum: stops the captain's mumble
   /** quiet: only a passing remark, so the player can carry on aiming under it. */
   async function say(seat, moment, who, s = line(seat, moment, who), quiet = false) {
@@ -304,14 +306,14 @@ export function stage() {
   }
 
   document.body.append(back); addEventListener("resize", place); 
-  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); hum?.(); shows.off(); flights.off(); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
+  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); hum?.(); shows.off(); flights.off(); deeds.off(); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
   addEventListener("gamesroom:leave", off, { once: true }); addEventListener("hashchange", off, { once: true });
 
   return {
     el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, cutscene, flyBy, flyReady, scenery, film, action, versusTitle, allTitle, crew, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
     get sky() { return sky; }, get alive() { return !dead; },
-    /** Is the film of this action here yet? */
-    can: (kind, seat) => films.has(skyFilm(`${kind}-${seats[seat].id}`)),
+    /** Is the next scene of this kind here yet? */
+    can: (kind) => deeds.ready(kind),
     /** Where everybody is aiming: [{ cells, col }] */
     pins(list) { scene.pins = list; paint(); },
     /** What lies on the map now. */
