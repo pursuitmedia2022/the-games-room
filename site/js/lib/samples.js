@@ -13,6 +13,8 @@ export const VOL = {
   "m-rocket": .9, "m-strike": .9, "m-dunk": .9, "m-vault": .85, "m-smash": 1, "m-piano": 1, "m-wreck": 1, "m-pie": .8, "m-kaboom": 1, "m-flush": .9, "m-glug": .9,
   // menus, lobbies, timers and endings
   hover: .13, click: .3, dealt: .25, curtain: .22, finale: .87, coins: .3, join: .4, start: .5, climb: .25, clock: .35,
+  // a menu section opening, as its logo comes up on the curtains (Kevin picked these 2026-12-29; made in project files sounds/menu-sections/)
+  "sec-board": .55, "sec-cards": .55, "sec-drinking": .5,
   // phones
   tick: .3, press: .5, lockin: .9, swipe: .35, turn: .6, phonewrong: .4,
   // Broadside

@@ -37,6 +37,8 @@ import { startMember, casinoOut } from "./lib/member.js";
 import { startHere } from "./lib/here.js";
 import { vaultRoom, VAULT_PARTS } from "./lib/vaultroom.js";
 import { openCashier } from "./lib/cashierdesk.js";
+// What each menu section sounds like as it opens (Kevin's picks, 2026-12-29). Trivia has none yet.
+const SECTION_SOUND = { classic: "sec-board", casino: "sec-cards", drinking: "sec-drinking" };
 
 const app = document.getElementById("app");
 keepCool(); calmLogos();
@@ -293,7 +295,7 @@ async function route() {
     if (hb.adult && !(await gate(hb, mine))) return;
     // Into a hub from the table: the curtains close on the hub's logo, then open on its cards.
     if (document.body.classList.contains("home") && hb.logo)
-      return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, quiet: true, during: () => { if (mine === session) hubPage(hb); } });
+      return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, quiet: true, sound: SECTION_SOUND[hb.id], during: () => { if (mine === session) hubPage(hb); } });
     return hubPage(hb);
   }
   const back = hubOf(game.id);

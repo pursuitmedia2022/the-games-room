@@ -38,8 +38,8 @@ async function everythingReady() {
   if (held.length && !late) await everythingReady(); // something else turned up meanwhile
 }
 // `before`: a promise to wait for (a font, say) before the curtains start to close. `shut`: they are closed already (the app opens that way).
-// `opening`: runs as they start to open. `quiet`: no velvet sound (the menu sections, Kevin 2026-12-29).
-export function curtain({ show, during, hold = 1200, before, shut: already = false, opening, quiet = false } = {}) {
+// `opening`: runs as they start to open. `quiet`: no velvet sound (the menu sections, Kevin 2026-12-29). `sound`: played as the logo comes up.
+export function curtain({ show, during, hold = 1200, before, shut: already = false, opening, quiet = false, sound } = {}) {
   const run = async () => {
     await before;
     // Kevin wants the curtains every time, so they play even when the device asks for reduced motion.
@@ -59,7 +59,7 @@ export function curtain({ show, during, hold = 1200, before, shut: already = fal
     // Hold on the closed curtain until any logo has fully loaded, so it never pops in half-drawn.
     const imgs = [...box.querySelectorAll("img")].map((i) => i.decode ? i.decode().catch(() => {}) : null);
     await Promise.all([shut, wait(already ? 200 : 1000), Promise.race([Promise.all(imgs), wait(6000)])]);
-    el.classList.add("showing");
+    el.classList.add("showing"); if (sound) play(sound);
     // Swap the page behind the closed curtains while the logo is still up, so it is ready before they open.
     try {
       await Promise.all([wait(show ? hold : 150), Promise.resolve().then(() => during?.())]);
