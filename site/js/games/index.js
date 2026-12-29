@@ -49,7 +49,7 @@ GAMES.push(
   T("holdem", "Doghouse Poker", "casino", "Texas Hold'em · 1 to 8 players", "1–8", "Poker in a private club run by dogs. Your two cards stay secret on your phone. Go bust and it's the kennel."),
   T("take-me-to-your-letter", "Take Me to Your Letter", "classic", "Word game · 1 to 8 players", "1–8", "Aliens have hacked our voicemail. Flick the saucer, call a letter and work out the message before you’re abducted."),
   T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · 1 to 6 players", "1–6", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and don’t let it topple."),
-  { ...T("greedy-guts", "Greedy Guts", "casino", "Card game · 1 to 8 players", "1–8", "Stack up a dragon’s gold, one card at a time, and be first to run out of cards. Just don’t wake him."), load: () => import("./greedy-guts.js") },
+  { ...T("greedy-guts", "Greedy Guts", "casino", "Card game · 1 to 8 players", "1–8", "Pile up a dragon’s treasure, one card at a time, and be first to run out of cards. Just don’t wake him."), load: () => import("./greedy-guts.js") },
   { ...T("chickens", "Don’t Count Your Chickens", "classic", "Eggs and offers · 1 to 8 players", "1–8", "Twenty-four eggs, up to a million dollars in each, and a fox who wants to buy yours. Sell it, or sit on it?"), load: () => import("./chickens.js") },
   T("rich-pickings", "Rich Pickings", "party", "Quiz board · 1 to 8 players", "1–8", "Pick a square, buzz first, and win the money. Two boards, one last bet, and the richest player wins."),
   T("kings-cup", "Kings Cup", "drinking", "Card rules · party", "2–8", "Draw a card, follow its rule. Whoever draws the fourth King finishes the cup."),

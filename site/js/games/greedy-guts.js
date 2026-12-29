@@ -1,7 +1,7 @@
 // GREEDY GUTS (Kevin 2026-12-28: "a super cool, fun version of Skip bo as a card game"; he picked the treasure piles, the sleeping dragon and the row of
-// treasure chests). Everybody races to get rid of their own pile of cards. Each card adds a layer of gold bars to one of four piles, which go from 1 up to 12; the
+// treasure chests). Everybody races to get rid of their own pile of cards. Each card adds a treasure to one of four piles, which go from 1 up to 12; the
 // twelfth brings the pile down, wakes the dragon, and whoever did it gets to play a prank. One person on their own plays three computer players.
-// The rules: lib/greedyrules.js. The gold bars: lib/hoard.js. Phones: phone/greedyguts.js. The stage is 1600 units wide, scaled to the screen (css/greedy.css).
+// The rules: lib/greedyrules.js. The treasure: lib/hoard.js. Phones: phone/greedyguts.js. The stage is 1600 units wide, scaled to the screen (css/greedy.css).
 import { h, shuffle, countdown, lifecycle, getPref, setPref } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { earn } from "../lib/trophies.js";
@@ -30,7 +30,7 @@ export default async function play(root, game) {
   const row = h("div", { class: "dd-mode", role: "group", "aria-label": "How many cards each?" }), paintRow = () => row.replaceChildren(...LENGTHS.map(([n, name]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(length === n), onclick: () => { length = n; setPref("gg-len", String(n)); paintRow(); row.querySelector("[aria-pressed=true]").focus({ preventScroll: true }); } }, h("b", {}, name), h("small", {}, `${n} cards each`))));
   paintRow();
-  await intro(ui.body, game, { rules: ["Everybody has a pile of cards. Only the top one shows. First to get rid of theirs wins.", "The four stacks of gold count up from 1 to 12. A card goes on when it’s the next number.",
+  await intro(ui.body, game, { rules: ["Everybody has a pile of cards. Only the top one shows. First to get rid of theirs wins.", "The four treasure piles count up from 1 to 12. A card goes on when it’s the next number.",
     "Play as many as you like: from your hand, from your own pile, or from the cards you saved. A dragon card is any number.", "Can’t go, or don’t want to? Save a card from your hand for later. That ends your turn.",
     "Play a 12 and the pile comes down, the dragon wakes up, and you get to play a prank on somebody."], extra: h("div", {}, h("div", { class: "lbl" }, "How long a game?"), row) });
   if (!life.alive) return;
@@ -79,7 +79,7 @@ export default async function play(root, game) {
   let sel = null, myTurn = false, busy = false; // sel = the card picked up on the TV
   const target = (to) => sel && (typeof to === "number" ? spots(g, cardAt(mine, sel)).includes(to) : sel.from === "hand");
   const paint = () => {
-    towers.forEach((t, i) => { const v = g.piles[i], b = plates[i]; b.querySelector("b").textContent = v || "0"; b.querySelector("i").textContent = `Needs ${v + 1}`; const on = myTurn && !busy && target(i); b.disabled = !on; b.tabIndex = on ? 0 : -1; b.classList.toggle("go", !!on); b.setAttribute("aria-label", `Gold pile ${i + 1}, needs ${v + 1}`); });
+    towers.forEach((t, i) => { const v = g.piles[i], b = plates[i]; b.querySelector("b").textContent = v || "0"; b.querySelector("i").textContent = `Needs ${v + 1}`; const on = myTurn && !busy && target(i); b.disabled = !on; b.tabIndex = on ? 0 : -1; b.classList.toggle("go", !!on); b.setAttribute("aria-label", `Treasure pile ${i + 1}, needs ${v + 1}`); });
     g.who.forEach((w, i) => {
       const p = order[i], top = last(w.pile), key = `${top}/${w.pile.length}`; p.seat.classList.toggle("on", i === g.turn && !g.winner); p.left.textContent = `${w.pile.length} left`;
       if (p.shown !== key) { p.shown = key; p.well.replaceChildren(top === undefined ? "" : cardEl(top)); }
@@ -195,7 +195,7 @@ export default async function play(root, game) {
   }
   const paintSeats = () => { const b = myTurn; myTurn = false; paintTops(); myTurn = b; };
   const paintTops = () => g.who.forEach((w, i) => { const p = order[i], top = last(w.pile), key = `${top}/${w.pile.length}`; p.left.textContent = `${w.pile.length} left`; if (p.shown !== key) { p.shown = key; p.well.replaceChildren(top === undefined ? "" : cardEl(top)); } });
-  /** The twelfth layer: down it all comes, and the dragon wakes up. */
+  /** The twelfth treasure: down it all comes, and the dragon wakes up. */
   async function topple(i) {
     towers[i].fall(); sfx("crash"); stage.classList.add("quake"); await hold(420); if (!life.alive) return;
     wake(true); sfx("roar"); shout(line("roar"), "", "roar"); await hold(1900); if (!life.alive) return;
