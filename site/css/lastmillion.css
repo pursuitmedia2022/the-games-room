@@ -12,13 +12,13 @@ body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-bot, .nr-line, .ladder, .grai
 .lm-bg { position: absolute; left: calc(800px - var(--wide, 1600px) / 2); top: -600px; width: var(--wide, 1600px); height: 1500px; background: url(/brand/last-million/gallery/room.webp) center / 100% 100%; } .lm-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 900px; background: #0b3d25; }
 
 /* the question, the choice and the news, straight on the wall */
-.lm-box { z-index: 6; left: 250px; top: 92px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
+.lm-box { z-index: 6; left: 250px; top: 128px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
 .lm-in { display: flex; flex-direction: column; align-items: center; text-align: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
 body.ingame main .lm-in .question { margin: 0 0 14px; max-width: none; max-height: 104px; text-align: center; text-wrap: balance; font: 800 42px/1.2 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 2px 8px rgba(0,20,10,.5); }
 .lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; width: 920px; }
 .lm-ans, .lm-stake { all: unset; box-sizing: border-box; background: rgba(255,255,255,.15); transition: background .2s, opacity .25s; } button:is(.lm-ans, .lm-stake) { cursor: pointer; } button.lm-ans:disabled { cursor: default; }
 .lm-ans { display: flex; align-items: center; gap: 15px; height: 64px; padding: 0 24px 0 8px; border-radius: 32px; text-align: left; font-size: 25px; }
-.lm-gem { flex: none; width: 50px; height: 50px; display: grid; place-items: center; background: center / 100% 100%; border-radius: 50%; box-shadow: 0 0 0 2px #d8b25c, 0 3px 7px 1px rgba(0,14,7,.55); font: 800 25px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); }
+.lm-gem { flex: none; width: 50px; height: 50px; display: grid; place-items: center; background: center / 100% 100%; border-radius: 50%; box-shadow: 0 3px 7px 1px rgba(0,14,7,.55); font: 800 25px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); }
 .lm-ans .label { flex: 1; min-width: 0; max-height: 56px; overflow-wrap: break-word; line-height: 1.12; }
 button:is(.lm-ans, .lm-stake):is(:hover, :focus-visible):not(:disabled) { background: rgba(255,255,255,.3); outline: 3px solid var(--lm-gold); }
 .lm-ans.off { opacity: .4; } .lm-ans.wrong { opacity: 1; background: #b3202f; } .lm-ans.correct { background: #169a55; box-shadow: 0 0 0 3px #fff; }
@@ -47,7 +47,7 @@ body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; f
 .lm-sum.long { font-size: .88em; } .lm-tag { position: absolute; inset: 0; opacity: 0; font-size: 23px; } .lm-tag.on { opacity: 1; } .lm-face > div:has(.lm-tag.on) .lm-sum { opacity: 0; } .lm-tag.good { color: #087a3a; } .lm-tag.bad { color: #c01f2c; }
 
 /* the subject: gold letters between two fine lines, how hard it is underneath */
-.lm-hang { left: 400px; top: 13px; width: 800px; text-align: center; opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .35s; text-shadow: 0 2px 6px rgba(0,20,10,.6); } .lm-hang.on { opacity: 1; transform: none; } .lm-stage.up .lm-hang { opacity: 0; }
+.lm-hang { left: 400px; top: 49px; width: 800px; text-align: center; opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .35s; text-shadow: 0 2px 6px rgba(0,20,10,.6); } .lm-hang.on { opacity: 1; transform: none; } .lm-stage.up .lm-hang { opacity: 0; }
 .lm-hang b { display: flex; align-items: center; justify-content: center; gap: 22px; font: 700 35px/42px "Playfair Display", Georgia, serif; color: var(--lm-gold); white-space: nowrap; } .lm-hang b::before, .lm-hang b::after { content: ""; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #d8b25c); } .lm-hang b::after { transform: scaleX(-1); }
 .lm-hang small { display: block; font: 700 18px/22px "Open Sans", sans-serif; color: #fff; }
 
@@ -73,7 +73,7 @@ body.phone[data-felt="lk-vault"] .pk-rapid { justify-content: center; gap: 22px;
 body.phone[data-felt="lk-vault"] .pk-meta { background: none; border: 0; padding: 0; color: var(--lm-gold); font: 700 1.05rem "Open Sans", sans-serif; }
 body.phone[data-felt="lk-vault"] .pk-tiles { grid-template-columns: 1fr; gap: 13px; margin: 0; }
 body.phone[data-felt="lk-vault"] .pk-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; padding: 8px 18px 8px 10px; border: 0; border-radius: 34px; background: rgba(255,255,255,.17); color: #fff; font: 700 1.1rem/1.15 "Open Sans", sans-serif; text-align: left; }
-body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; border-radius: 50%; background: url(/brand/last-million/gallery/jewel-a.webp) center / 100% 100%; box-shadow: 0 0 0 2px #d8b25c; font: 800 23px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); } body.phone[data-felt="lk-vault"] .pk-tile .k svg { display: none; } body.phone[data-felt="lk-vault"] .pk-tile .k::after { content: "A"; }
+body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; border-radius: 50%; background: url(/brand/last-million/gallery/jewel-a.webp) center / 100% 100%; font: 800 23px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); } body.phone[data-felt="lk-vault"] .pk-tile .k svg { display: none; } body.phone[data-felt="lk-vault"] .pk-tile .k::after { content: "A"; }
 body.phone[data-felt="lk-vault"] .pk-tile:nth-child(2) .k { background-image: url(/brand/last-million/gallery/jewel-b.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(2) .k::after { content: "B"; }
 body.phone[data-felt="lk-vault"] .pk-tile:nth-child(3) .k { background-image: url(/brand/last-million/gallery/jewel-c.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(3) .k::after { content: "C"; }
 body.phone[data-felt="lk-vault"] .pk-tile:nth-child(4) .k { background-image: url(/brand/last-million/gallery/jewel-d.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(4) .k::after { content: "D"; }

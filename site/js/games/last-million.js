@@ -96,7 +96,7 @@ export default async function play(root, game) {
     const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = lp ? Math.min(w / 1540, innerHeight / 836) : Math.min(w / 1600, innerHeight / 900);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight - 900 * k}px) scale(${k})`; // it stands on the bottom of the screen; the wall goes on above
     const wide = Math.max(1600, w / k + 2); stage.style.setProperty("--wide", `${wide}px`); foot.style.cssText = `left:${x0}px;height:${95 * k}px;--k:${k}`;
-    const y = lp ? 84 : 92 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3); box.style.top = `${y}px`; hang.style.top = `${y - 79}px`;
+    const y = lp ? 106 : 128 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3); box.style.top = `${y}px`; hang.style.top = `${y - 79}px`;
   };
   ui.body.replaceChildren(ticks.el, stage, foot); lay(); placed = true;
   window.addEventListener("resize", lay);
