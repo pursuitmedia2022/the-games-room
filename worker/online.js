@@ -14,15 +14,14 @@
 //                  { t: "in", k, s }         seat s has finished step k (what they answered stays secret until everybody has)
 //                  { t: "r", k, vals, gone } step k is over: everybody's part by seat, and the seats a computer has taken over
 //                  { t: "say", s, m }
+//                  { t: "gone", s }          seat s has left for good (it is in the next step's gone as well)
 //                  { t: "lost" }             that seat is not yours any more
 //
 // Every screen works out the game for itself from the same seed and the same results, so nothing else needs to be sent.
 import { DurableObject } from "cloudflare:workers";
-import { SEATS, WAIT, fillSeats, seatPeople } from "../site/js/data/seats.js";
+import { TABLES, WAIT, fillSeats, seatPeople } from "../site/js/data/seats.js";
 
-export const ONLINE_GAMES = new Set(["one-take"]);
-const BACK = 8000;           // a dropped connection has this long to come back before a computer takes the seat
-const LONGEST = 45 * 60_000; // no table lasts longer than this
+export const ONLINE_GAMES = new Set(Object.keys(TABLES)); // how many seats, and how long everything may take: data/seats.js
 const MAX_STEPS = 600, MAX_BYTES = 4000;
 const id = () => crypto.randomUUID().replace(/-/g, "");
 
@@ -31,13 +30,15 @@ export class Online extends DurableObject {
     super(ctx, env);
     this.waiting = new Map(); // version -> the table still looking for people
     this.tables = new Map();
+    this.old = false; // tables written down long ago have been thrown away
   }
 
   async fetch(req) {
     const url = new URL(req.url), [client, ws] = Object.values(new WebSocketPair());
+    this.rules ||= TABLES[url.pathname.split("/")[3]];
     ws.accept();
     const back = url.searchParams.get("table");
-    if (back) this.comeBack(ws, this.tables.get(back), url.searchParams.get("key"));
+    if (back) this.comeBack(ws, this.tables.get(back) || await this.restore(back), url.searchParams.get("key"));
     else this.join(ws, (url.searchParams.get("v") || "").slice(0, 40), JSON.parse(decodeURIComponent(req.headers.get("x-player"))));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -54,7 +55,7 @@ export class Online extends DurableObject {
     t.people.push(p);
     this.listen(ws, t, p);
     this.looking(t);
-    if (t.people.length >= SEATS) this.start(t);
+    if (t.people.length >= this.rules.seats) this.start(t);
   }
   looking(t) {
     const seats = seatPeople(t.people);
@@ -66,9 +67,29 @@ export class Online extends DurableObject {
     clearTimeout(t.timer);
     if (this.waiting.get(t.v) === t) this.waiting.delete(t.v);
     this.tables.set(t.id, t);
-    t.timer = setTimeout(() => this.end(t), LONGEST);
-    const seed = id().slice(0, 12), seats = fillSeats(t.people, seed);
+    t.over = Date.now() + this.rules.longest;
+    t.timer = setTimeout(() => this.end(t), this.rules.longest);
+    const seed = id().slice(0, 12), seats = fillSeats(t.people, seed, this.rules.seats);
+    this.write(t);
     t.people.forEach((p, you) => this.send(p, { t: "go", you, seats, seed, table: t.id, key: p.key }));
+  }
+
+  /* ---------- a table that survives the server starting again ---------- */
+  write(t) {
+    if (!this.rules.keep || t.people.length < 2) return;
+    if (!this.old) { this.old = true; this.tidy(); }
+    this.ctx.storage.put(`t:${t.id}`, { over: t.over, people: t.people.map(({ key, gone, slow }) => ({ key, gone, slow })), done: [...t.done] });
+  }
+  async tidy() { for (const [k, t] of await this.ctx.storage.list({ prefix: "t:" })) if (t.over < Date.now()) this.ctx.storage.delete(k); }
+  async restore(tid) {
+    const was = this.rules.keep && await this.ctx.storage.get(`t:${tid}`);
+    if (this.tables.has(tid)) return this.tables.get(tid); // the other screen got here first
+    if (!was || was.over < Date.now()) return null;
+    const t = { id: tid, on: true, over: was.over, steps: new Map(), done: new Map(was.done), people: was.people.map((p) => ({ ...p, ws: null, said: 0, late: null })) };
+    this.tables.set(tid, t);
+    t.timer = setTimeout(() => this.end(t), was.over - Date.now());
+    for (const p of t.people) if (!p.gone) p.late = setTimeout(() => this.leave(t, p), this.rules.back);
+    return t;
   }
 
   /* ---------- a screen comes and goes ---------- */
@@ -82,7 +103,7 @@ export class Online extends DurableObject {
   }
   dropped(t, p) {
     p.ws = null;
-    if (t.on) { p.late = setTimeout(() => this.leave(t, p), BACK); return; }
+    if (t.on) { p.late = setTimeout(() => this.leave(t, p), this.rules.back); return; }
     t.people = t.people.filter((x) => x !== p);
     if (t.people.length) return this.looking(t);
     clearTimeout(t.timer);
@@ -105,12 +126,15 @@ export class Online extends DurableObject {
     try { p.ws?.close(4006, "Left"); } catch { /* already shut */ }
     p.ws = null;
     if (t.people.every((x) => x.gone)) return this.end(t);
+    this.write(t);
+    this.all(t, { t: "gone", s: t.people.indexOf(p) });
     for (const k of [...t.steps.keys()]) this.check(t, k);
   }
   end(t) {
     clearTimeout(t.timer);
     for (const s of t.steps.values()) clearTimeout(s.timer);
     this.tables.delete(t.id);
+    if (this.rules.keep) this.ctx.storage.delete(`t:${t.id}`);
     for (const p of t.people) { p.gone = true; clearTimeout(p.late); try { p.ws?.close(4007, "Table closed"); } catch { /* already shut */ } }
   }
 
@@ -131,7 +155,7 @@ export class Online extends DurableObject {
     let s = t.steps.get(k);
     if (!s) {
       if (t.done.size + t.steps.size >= MAX_STEPS) return;
-      s = { vals: new Map(), timer: setTimeout(() => this.over(t, k), Math.min(30_000, Math.max(1000, +w || 8000))) };
+      s = { vals: new Map(), timer: setTimeout(() => this.over(t, k), Math.min(this.rules.step, Math.max(1000, +w || 8000))) };
       t.steps.set(k, s);
     }
     if (s.vals.has(p)) return;
@@ -151,6 +175,7 @@ export class Online extends DurableObject {
     t.people.forEach((p, i) => { if (s.vals.has(p)) vals[i] = s.vals.get(p); if (p.gone) gone.push(i); });
     const r = JSON.stringify({ t: "r", k, vals, gone });
     t.done.set(k, r);
+    this.write(t);
     for (const p of t.people) {
       if (p.gone && !p.out) continue;
       try { p.ws?.send(r); } catch { /* it is closing */ }

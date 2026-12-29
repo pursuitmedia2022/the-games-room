@@ -1,9 +1,16 @@
-// Six seats at an online table, and the computer players who take the empty ones. Shared by the server (worker/online.js)
+// The seats at an online table (six, or two for a duel), and the computer players who take the empty ones. Shared by the server (worker/online.js)
 // and by a screen that has lost its connection (lib/online.js), so both fill a table in the same way. No page code in here.
 import { AVATARS } from "./avatars.js";
 
 export const SEATS = 6;
 export const WAIT = 15_000; // how long a table waits for people (Kevin 2026-12-27)
+/** Every game that is played online. seats = how many sit down; step = the longest anybody can be waited for in one step; back = how long a seat
+ *  is kept for a lost connection; longest = how long a table can last; keep = the table is written down, so it survives the server starting
+ *  again (which it does every time a new version goes live, and a game of chess is long). */
+export const TABLES = {
+  "one-take": { seats: SEATS, step: 30_000, back: 8000, longest: 45 * 60_000, keep: false },
+  chess: { seats: 2, step: 150_000, back: 25_000, longest: 4 * 3600_000, keep: true },
+};
 
 const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];
 /** The characters nobody has picked, leaving out any whose name somebody at the table already goes by. taken = [{ name, icon }]. */
@@ -36,10 +43,10 @@ export function seatPeople(people) {
     return { name: p.name, icon: AVATARS.some((a) => a.id === p.icon) ? p.icon : AVATARS[0].id, color, cpu: false };
   });
 }
-/** The people, then computer players up to six. */
-export function fillSeats(people, seed) {
+/** The people, then computer players in the seats that are left. */
+export function fillSeats(people, seed, count = SEATS) {
   const seats = seatPeople(people), r = rng(seed + "-seats"), free = (all, key) => mix(all.filter((x) => !seats.some((s) => String(s[key]).toLowerCase() === x.toLowerCase())), r);
   const who = mix(spareCharacters(seats), r), colors = free(COLORS, "color");
-  while (seats.length < SEATS) { const a = who.pop(); seats.push({ name: a.short, icon: a.id, color: colors.pop(), cpu: true }); }
+  while (seats.length < count) { const a = who.pop(); seats.push({ name: a.short, icon: a.id, color: colors.pop(), cpu: true }); }
   return seats;
 }

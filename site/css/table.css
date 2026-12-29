@@ -382,6 +382,7 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
 .lbox.lsub.finding { display: flex; flex-direction: column; }
 .lbox.finding .fp { flex: 1; display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 0; text-align: center; } /* three groups, the spare room shared evenly between them: characters, countdown, buttons (Kevin 2026-12-28) */
 .fp-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 104px)); justify-content: center; gap: clamp(20px, 2.8vh, 40px) 6px; margin: clamp(32px, 4vh, 50px) 0 22px; }
+.fp-seats.duel { grid-template-columns: repeat(2, minmax(0, 140px)); } html:not(.lphone) .fp-seats.duel { margin-top: clamp(56px, 8vh, 84px); } html:not(.lphone) .duel .fp-chip { width: clamp(56px, 9vh, 96px); height: clamp(56px, 9vh, 96px); }
 .fp-seat { display: grid; justify-items: center; gap: 5px; min-width: 0; font: 700 1.15rem/1.2 "Open Sans", sans-serif; color: #f7f3ea; }
 .fp-chip { position: relative; display: block; width: clamp(38px, 5.8vh, 60px); height: clamp(38px, 5.8vh, 60px); box-sizing: border-box; } .fp-chip svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
 .fp-seat:not(.empty) .fp-chip { animation: fp-in .35s cubic-bezier(.3,1.5,.5,1); } @keyframes fp-in { from { transform: scale(.4); opacity: 0; } }

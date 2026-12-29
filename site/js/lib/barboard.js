@@ -49,9 +49,9 @@ export function barBoard(body, seats) {
     for (const [e, where] of label) { const [x, y] = where(); e.setAttribute("x", x); e.setAttribute("y", y + 5); }
   }
 
-  const title = h("b", { class: "fe-title" }), act = h("div", { class: "fe-act" }), side = {};
+  const title = h("b", { class: "fe-title" }), sub = h("span", { class: "fe-sub" }), act = h("div", { class: "fe-act" }), side = {};
   const seat = (c) => { const p = seats[c], got = h("div", { class: "fe-got" }, SIDE[c]), el = h("div", { class: `fe-seat ${c}` }, h("i", { class: "fe-wedge" }), h("i", { class: "fe-beam" }), chipEl(p, "fe-chip"), h("div", { class: "fe-who" }, h("b", { style: { "--fit": Math.min(1, 11 / p.name.length) } }, p.name), got)); side[c] = { el, got }; return el; };
-  const bar = h("div", { class: "fe-bar" }, seat("w"), h("div", { class: "fe-say", "aria-live": "polite" }, title, act), seat("b"));
+  const bar = h("div", { class: "fe-bar" }, seat("w"), h("div", { class: "fe-say", "aria-live": "polite" }, title, sub, act), seat("b"));
   const room = h("div", { class: "fe-hall" }), stage = h("div", { class: "fe-stage", id: "fe" }, under, lay, marks, names, grid, men, top);
   let placed = false;
   const place = () => {
@@ -162,7 +162,7 @@ export function barBoard(body, seats) {
       for (const c of ["w", "b"]) { const { el, got } = side[c], list = [...taken[c]].sort((a, z) => "qrbnp".indexOf(a.toLowerCase()) - "qrbnp".indexOf(z.toLowerCase()));
         el.classList.toggle("turn", now === c); if ((got.dataset.k || "") !== list.join("")) { const more = list.length > (got.dataset.k || "").length; got.dataset.k = list.join(""); got.classList.toggle("many", list.length > 7); got.replaceChildren(...list.map((p) => h("img", { src: `/brand/chess/bar/${key(p)}.webp`, alt: NAME[p.toLowerCase()] }))); if (more) { got.classList.remove("new"); void got.offsetWidth; got.classList.add("new"); } } }
     },
-    say(text) { title.textContent = text; title.style.setProperty("--fit", Math.min(1, 23 / text.length)); },
+    say(text, small = "") { title.textContent = text; title.style.setProperty("--fit", Math.min(1, 23 / text.length)); sub.textContent = small; },
     /** The end: the beaten king falls over, and the winners take a bow under the confetti. */
     async end(winner, kingSq) {
       if (!winner) return;
@@ -174,6 +174,6 @@ export function barBoard(body, seats) {
       stage.append(rain); setTimeout(() => rain.remove(), 9000);
     },
     /** Where the button for the end goes (in place of the small line). */
-    act, ending() { act.dataset.own = "1"; },
+    act, ending() { sub.remove(); act.dataset.own = "1"; },
   };
 }
