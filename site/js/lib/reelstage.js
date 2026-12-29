@@ -82,8 +82,6 @@ export function stageBoard(root) {
       shown = k; pic.src = `${NY}big${k}.webp`; giant.style.setProperty("--c", CATS[k].color); giant.className = "ny-big on";
       pic.animate([{ transform: slot(k), opacity: .4 }, { opacity: 1, offset: .3 }, { transform: "scale(1.04)", offset: .8 }, { transform: "none" }], { duration: 800, easing: "cubic-bezier(.3,.1,.25,1)" });
     },
-    /** It has been won: it lights up and sparkles. */
-    sparkle() { giant.classList.add("won"); },
     /** Put the big jewel away: won, it drops into its spot; lost, it fades out. then() runs when it is gone. */
     drop(won, then) {
       if (shown < 0) { then?.(); return; }

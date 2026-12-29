@@ -7,6 +7,7 @@ import { h } from "../lib/util.js";
 import { CATS } from "../data/reel.js";
 import { NSP, spacePic, diePic, catPic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
+import { mural, MURALS } from "../lib/reelmural.js";
 import { playerChipSvg } from "../lib/chips.js";
 import { feel, drag, runClock, shakeToRoll } from "./kit.js";
 
@@ -120,7 +121,9 @@ function question(m, ctx, send) {
     const ring = clock.querySelector(".t"), num = clock.querySelector("b");
     ctx.clock(runClock(m.ms, (f) => { ring.style.strokeDashoffset = 1 - f; const s = Math.ceil((f * m.ms) / 1000); if (num.textContent !== String(s)) { num.textContent = s; clock.classList.toggle("low", s <= 5); if (s <= 5 && s > 0 && !done) feel.tick(); } }));
   }
-  ctx.screen(h("div", { class: "rp-play rp-q" }, head(m, m.small, (CATS.find((c) => c.id === m.cat) || CATS[0]).short, clock), h("p", { class: "ny-qt" + (m.q.length > 95 ? " long" : "") }, m.q), list));
+  const top = m.jewel ? h("div", { class: "rp-pic" }) : null; // the same picture as on the TV
+  ctx.screen(h("div", { class: "rp-play rp-q" }, top, head(m, m.small, (CATS.find((c) => c.id === m.cat) || CATS[0]).short, clock), h("p", { class: "ny-qt" + (m.q.length > 95 ? " long" : "") }, m.q), list));
+  if (top) mural(top, MURALS[m.pic || 0], Math.max(0, CATS.findIndex((c) => c.id === m.cat)));
 }
 
 /* ---------- the reveal ---------- */
