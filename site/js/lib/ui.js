@@ -98,7 +98,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       went = true;
       const btns = [...body.querySelectorAll(".lobby-start, .lobby-restart")];
       btns.forEach((b) => (b.disabled = true));
-      if (find) {
+      if (find && (again || !resume)) { // a saved game carries on as it was
         if (page) closeHowTo();
         if (!(await find(grid.querySelector(".lsub")))) { went = false; btns.forEach((b) => (b.disabled = false)); if (grid.isConnected) { lobbyNav(); start.focus({ preventScroll: true }); } return; }
       }

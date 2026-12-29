@@ -1,18 +1,19 @@
-// This screen's seat at an online table (worker/online.js): six seats, people in other homes in some, computer players in the rest.
+// This screen's seat at an online table (worker/online.js): people in other homes in some seats, computer players in the rest.
 //
 // Nobody is in charge. Every screen plays the same game from the same seed, and step(key, value) is where they wait for each other:
 // it gives every screen the same answer, { vals: { seat: value }, gone: [seats] }, once everybody has finished that step.
 // So everything that decides the game has to come from the seed (rng in data/seats.js) or from a step, never from Math.random or a clock.
 // If the connection is lost for good, the computer takes the other seats and the game carries on here: step() then answers straight away.
-import { WAIT, fillSeats, rng } from "../data/seats.js";
+import { TABLES, WAIT, fillSeats, rng } from "../data/seats.js";
 import { getPref } from "./util.js";
 
-const TRIES = [400, 1200, 2500, 3500]; // ms before each go at coming back; a seat is kept for 8 seconds
+const TRIES = [400, 1200, 2500, 3500]; // ms before each go at coming back; a seat is kept for 8 seconds, or longer (TABLES in data/seats.js)
+const PATIENT = [...TRIES, 4000, 5000, 5000];
 
 export class Table extends EventTarget {
   constructor(game, version) {
     super();
-    Object.assign(this, { game, version, ws: null, on: false, alone: false, shut: false, seats: [], me: 0, seed: "", results: new Map(), waiting: new Map(), mine: new Map(), ins: new Map(), ends: performance.now() + WAIT });
+    Object.assign(this, { game, version, tries: TABLES[game].back > 8000 ? PATIENT : TRIES, left: new Set(), ws: null, on: false, alone: false, shut: false, seats: [], me: 0, seed: "", results: new Map(), waiting: new Map(), mine: new Map(), ins: new Map(), ends: performance.now() + WAIT });
     this.search();
     this.timer = setTimeout(() => { if (!this.seats.length) this.solo(); else this.timer = setTimeout(() => this.solo(), 2500); }, WAIT + 300); // the server never answered
     this.leave = () => this.close();
@@ -38,8 +39,8 @@ export class Table extends EventTarget {
     ws.onclose = () => {
       if (this.ws !== ws || this.shut || this.alone) return;
       clearInterval(this.ping);
-      if (tries >= TRIES.length) return this.on ? this.solo() : undefined;
-      setTimeout(() => { if (this.ws !== ws || this.shut || this.alone) return; if (this.on) this.connect({ table: this.id, key: this.key }, tries + 1); else this.search(); }, this.on ? TRIES[tries] : 2000);
+      if (tries >= this.tries.length) return this.on ? this.solo() : undefined;
+      setTimeout(() => { if (this.ws !== ws || this.shut || this.alone) return; if (this.on) this.connect({ table: this.id, key: this.key }, tries + 1); else this.search(); }, this.on ? this.tries[tries] : 2000);
     };
   }
   hear(m) {
@@ -47,6 +48,7 @@ export class Table extends EventTarget {
     else if (m.t === "go") { Object.assign(this, { me: m.you, seats: m.seats, seed: m.seed, id: m.table, key: m.key }); this.start(); }
     else if (m.t === "in") { this.ins.set(m.k, [...(this.ins.get(m.k) || []), m.s]); this.emit("in", { k: m.k, seat: m.s }); }
     else if (m.t === "say") this.emit("say", { seat: m.s, m: m.m });
+    else if (m.t === "gone") { this.left.add(m.s); this.emit("gone", { seat: m.s }); }
     else if (m.t === "lost") this.solo();
     else if (m.t === "r" && !this.results.has(m.k)) this.result(m);
   }
@@ -66,7 +68,7 @@ export class Table extends EventTarget {
     if (!this.on) {
       const me = this.seats[this.me] || { name: getPref("name", "") || "You", icon: getPref("icon", ""), color: getPref("color", "") };
       this.seed = Math.random().toString(36).slice(2);
-      this.seats = fillSeats([me], this.seed); this.me = 0;
+      this.seats = fillSeats([me], this.seed, TABLES[this.game].seats); this.me = 0;
       return this.start();
     }
     this.emit("alone");
