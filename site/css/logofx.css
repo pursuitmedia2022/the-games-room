@@ -281,3 +281,9 @@ html.lphone .curtain .show span.curtain-logo:has(crackle-logo) { width: min(26vw
 @keyframes stk-give { 0%, 5%, 12%, 20%, 27%, 100% { transform: none } 7% { transform: scale(1.03,.955) } 9.5% { transform: scale(.992,1.012) } 22% { transform: scale(1.03,.955) } 24.5% { transform: scale(.992,1.012) } }
 @keyframes stk-fall { 0% { transform: translateY(-420%) rotate(-14deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 1.5% { opacity: 1 } 5.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }
 @keyframes stk-fall2 { 0%, 14.5% { transform: translateY(-420%) rotate(12deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 16% { opacity: 1 } 20.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }
+
+/* Final Reel: the letters step out of the plaque one by one (js/lib/logofx.js) */
+.lgx.frl { perspective: 180cqw; } .frl-sway { position: absolute; inset: 0; animation: frl-sway 8s var(--d) ease-in-out infinite; }
+.lgx.frl img { position: absolute; max-width: none; min-height: 0; display: block; object-fit: fill; } .frl-l { animation: frl-out 4s calc(var(--d) + var(--t)) ease-in-out infinite; transform-origin: 50% 62%; }
+@keyframes frl-out { 0%, 21.25%, 100% { transform: none; filter: none; } 10.6% { transform: translateY(-3%) scale(1.13); filter: brightness(1.22); z-index: 1; } }
+@keyframes frl-sway { 0%, 50%, 100% { transform: none; } 25% { transform: rotateY(5deg) rotateX(-2deg); } 75% { transform: rotateY(-5deg) rotateX(2deg); } }

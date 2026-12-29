@@ -1,9 +1,11 @@
 // Final Reel: the board game from The Collection, with general knowledge categories.
-// Pick your piece, roll the dice and move round the reel (either way). Land on a big icon space and answer right
-// to win that category's piece. Any right answer means you roll again. Fill your reel, then land on a big icon
-// space for the final question. 1 to 8 players; a computer player joins when one person plays alone.
+// Pick your character, roll the die and move round the board (either way). Land on a jewel and answer right to win
+// it. Any right answer means you roll again. Win them all, then land on any jewel for the final question.
+// 1 to 8 players; a computer player joins when one person plays alone.
+// Kevin 2026-12-30: 1930s New York art deco. The information sits on the left and the board on the right, and the board
+// stays put for the questions (lib/reelstage.js, css/reel-ny.css).
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
-import { CATS, catIcon, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
+import { CATS, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
 import { BRAND, dice } from "../brand.js";
 import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
@@ -14,22 +16,19 @@ import { AGAIN_ICON } from "../lib/cashier.js";
 import { endPage, ownTitle } from "../lib/endpage.js";
 import { curtain } from "../lib/curtain.js";
 import { musicStart, cashierMusic } from "../lib/music.js";
-import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
-import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
+import { playerChipSvg } from "../lib/chips.js";
 import { AVATAR_BY_ID } from "../data/avatars.js";
 import { iconFor } from "../lib/players.js";
-import { SPACES, NSP, icon, ringSvg, ivoryDie, wayChip, spaceLabel } from "../lib/reelboard.js";
-import { stageHtml, stageBoard, loadStage, backdrop } from "../lib/reelstage.js";
+import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
+import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
 import { REEL_FILM } from "../lib/reelfilm.js";
 import { playFilm, warm } from "../lib/film.js";
 import { giantFilm } from "../lib/reelwinfilm.js";
 import { RESTART_SVG, trophyMoment } from "../lib/ui.js";
 import { earn } from "../lib/trophies.js";
-import { say, big, line, quiet } from "../lib/chipcast.js";
 import { brief } from "../lib/brief.js";
-const CAT_SUBJECT = { gen: "general", his: "history", geo: "geography", mus: "music", sci: "science", spo: "sport" };
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
@@ -68,27 +67,7 @@ const pchipSvg = (p, id = tokenAt(p)) => playerChipSvg(chipCol(p), id);
 const snd = (id, opts) => { if (soundOn()) sound(id, opts); };
 let soundOn = () => true;
 
-/* ---------- celebrations ---------- */
-// Kevin 2026-12-05: animations always play, even when Windows has animation effects turned off.
-const reduced = () => false;
-function cheerWord(txt, ms, sub, badge) {
-  const w = document.createElement("div");
-  w.className = "fr-cheer" + (badge ? " congrats" : "");
-  w.setAttribute("aria-live", "polite");
-  w.innerHTML = (badge || "") + (txt ? `<b>${esc(txt)}</b>` : "") + (sub ? `<span>${esc(sub)}</span>` : "");
-  document.body.append(w);
-  setTimeout(() => w.classList.add("out"), ms - 300);
-  setTimeout(() => w.remove(), ms);
-}
-function congrats(cat, name) {
-  curtain({ during: () => {
-    snd("perfect");
-    cheerWord("", 2600, `${name} piece won`, `<i class="fr-cbadge" style="background:${cat.color}">${icon(cat.id, "rgba(10,10,12,.85)", cat.color)}</i>`);
-    return new Promise((r) => setTimeout(r, 2200));
-  } });
-}
 let filmShown = false; // the trailer plays once each time the app is opened, so "play again" goes straight to the board
-const NUMBERS = ["", "One!", "Two!", "Three!", "Four!", "Five!", "Six!"];
 
 /* ---------- the game ---------- */
 export default function play(root, game) {
@@ -96,10 +75,6 @@ export default function play(root, game) {
   if (G && (!G.players || G.winner != null)) G = null;
   if (G) G.opts.sound = true; // its own Sound switch lasts for one play too (Kevin 2026-12-28)
   const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, after: null };
-  // Kevin 2026-12-09: the chip cast (lib/chipcast.js). The Director, the Critic and the Usher talk loose on the screen
-  // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
-  // takes the full screen for a full reel and the win.
-  function hubTalk(who, text, sub, ms = 4800) { if (text) say(who, text, { sub, ms, cls: "cc-board" }); }
   // Kevin 2026-12-25: the start screen's song comes from main.js; "Studio Tour" quietly under the whole game
   let music = () => {};
   const gameMusic = () => { if (!soundOn()) { music(); music = () => {}; } else music = musicStart("finalreel"); };
@@ -108,8 +83,8 @@ export default function play(root, game) {
   const el = document.createElement("div");
   el.className = "fr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", game.name);
   el.innerHTML = TOKEN_DEFS + '<div id="fr-body"></div>';
-  const body = el.querySelector("#fr-body"), back = backdrop();
-  el.prepend(back.el); loadStage(); if (!filmShown) warm(REEL_FILM);
+  const body = el.querySelector("#fr-body");
+  loadStage(); if (!filmShown) warm(REEL_FILM);
   let board = null; // the board on screen (lib/reelstage.js)
   root.replaceChildren(el);
   document.documentElement.classList.add("fr-open");
@@ -180,7 +155,8 @@ export default function play(root, game) {
     return `<div class="fr-wash"></div><div class="fr-in"><div class="fr-bar"><a class="fr-brand" href="#/" aria-label="${esc(BRAND.name)}, all games"><span class="wordmark-icon" aria-hidden="true">${dice()}</span></a><div class="fr-crumb">${esc(crumb)}</div><div class="fr-sp"></div>` +
       `<button type="button" class="fr-x" data-a="close" aria-label="All games" title="All games" data-f>${ICON.x}</button></div>${inner}<div class="fr-toast" id="fr-toast"></div></div>`;
   }
-  function paint(html) { body.innerHTML = html; el.scrollTop = 0; el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-red", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", ["board", "question", "win"].includes(UI.screen)); }
+  function paint(html) { board = null; body.innerHTML = html; el.scrollTop = 0; classes(); }
+  function classes() { el.classList.toggle("fr-onfelt", UI.screen === "setup" || UI.screen === "win"); el.classList.toggle("fr-ny", UI.screen === "board" || UI.screen === "question"); document.documentElement.classList.toggle("fr-play", ["board", "question", "win"].includes(UI.screen)); }
   function focusFirst(sel) {
     const t = el.querySelector(sel) || el.querySelector("[data-f]");
     if (t) try { t.focus({ preventScroll: true }); } catch { t.focus(); }
@@ -218,10 +194,10 @@ export default function play(root, game) {
     const S = UI.setup;
     if (UI.edit == null || UI.edit >= S.players.length) UI.edit = -1;
     // Same "printed boxes" lobby as every other game (ui.js intro + table.css .globby), on the felt.
-    const rules = ["Roll the dice and move round the reel, answering as you go.",
-      "Answer right on a piece space to win that subject's piece.",
-      "Win every piece, then answer the final question to win.",
-      "Children get the easier questions. Tap a player to change their name or piece."];
+    const rules = ["Roll the die and move round the board, answering as you go.",
+      "Answer right on a jewel to win it.",
+      "Win every jewel, then answer the final question to win.",
+      "Children get the easier questions. Tap a player to change their name or character."];
     let h = `<div class="intro-grid globby fr-setup fr-lobby"${soundOn() ? "" : " data-quiet"}>`; // data-quiet: no song when the game's sound is set to off
     h += `<div class="lbox lhead">${lobbyLogo(game.logo, game.name)}` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
@@ -285,71 +261,62 @@ export default function play(root, game) {
     focusFirst(".fr-pick.on");
   }
 
-  /* Board */
-  // the player's colour chip with their actual board piece in the middle, so the badge matches the token on the board
-  const pieceChip = (p) => pchipSvg(p);
-  function scoreboard() {
-    // Kevin 2026-12-08: players as capsule badges (their poker chip + name, pieces ring at the end), two columns past 6
-    const two = G.players.length > 6;
-    let h = `<div class="fr-score${two ? " two" : ""}"><div class="fr-plrs">`;
-    G.players.forEach((p, i) => {
-      const n = countPieces(p);
-      h += `<div class="who fr-who${i === G.turn ? " in" : ""}"><span class="pchip" aria-hidden="true">${pieceChip(p)}</span>` +
-        `<span class="fr-wtx"><span class="nm">${esc(p.name)}</span><span class="fr-wpts">` +
-        (i === G.turn ? "Your turn · " : "") + (n >= needed() ? "Final question" : `${n} of ${needed()}`) + `</span></span><span class="fr-ring">${ringSvg(p.pieces)}</span></div>`;
-    });
-    return h + "</div></div>";
+  /* The table: information on the left, the board on the right. The board is built once and stays while the left side changes. */
+  const poss = (n) => n + "\u2019s";
+  function table(left, cls) {
+    let t = $(".ny-table");
+    if (!t || !board || !t.isConnected) {
+      paint(shell(game.name, `<div class="ny-table fr-board"><div class="ny-left"></div><div class="ny-stage">${stageHtml(G.players.map((q) => pchipSvg(q)), G.lastDie || 5)}</div></div>`));
+      t = $(".ny-table"); board = stageBoard(t);
+    }
+    t.className = "ny-table fr-board" + (cls ? " " + cls : "");
+    $(".ny-left").innerHTML = left;
+    placeTokens(-1, 0);
+  }
+  /** Everyone in their own arch, with the jewels they have won. */
+  function arches() {
+    return `<div class="ny-arches n${G.players.length}">` + G.players.map((p, i) => `<div class="ny-arch${i === G.turn ? " in" : ""}">${archHtml(pchipSvg(p))}<b class="nm${p.name.length > 9 ? " lg" : ""}">${esc(p.name)}</b><span class="ny-js" aria-label="${countPieces(p)} of ${needed()} jewels">${miniJewels((id) => p.pieces[id])}</span></div>`).join("") + "</div>";
   }
   function placeTokens(animIdx, animPos) {
     board?.place(G.players.map((p, i) => ({ el: $("#fr-bt-" + i), pos: i === animIdx ? animPos : p.pos })), G.turn, animIdx >= 0);
   }
-  const missingNames = (p) => CATS.filter((c) => !p.pieces[c.id]).map((c) => c.short);
   function renderBoard() {
     UI.screen = "board";
     UI.bstate = UI.bstate === "choose" && G.roll ? "choose" : "roll";
     const p = G.players[G.turn], full = countPieces(p) >= needed();
-    const need = full ? "Reel full! Land on any big icon space for the final question" : (needed() < CATS.length ? `Need any ${needed() - countPieces(p)} of: ` : "Still to win: ") + missingNames(p).join(", ");
-    const h = `<div class="fr-board"><div class="fr-left">${scoreboard()}<div class="fr-ctrl" id="fr-ctrl"></div><div class="fr-hubmsg" id="fr-hubmsg">${esc(need)}</div></div>` +
-      `<div class="fr-stage"><div class="fr-bwrap">${stageHtml(G.players.map((q) => pchipSvg(q)), G.lastDie || 5)}</div></div></div>`;
-    if (el.classList.contains("fr-red")) back.next(); // a new film set for every turn
-    paint(shell(game.name, h));
-    board = stageBoard(el); board.face(G.lastDie || 5);
-    placeTokens(-1, 0);
+    const msg = full ? "Land on any jewel for the final question" : needed() < CATS.length ? `Win any ${["", "one", "two", "three"][needed()]} jewels, then the final question` : "";
+    table(`<div class="ny-head"><div class="ny-title"><b>Final Reel</b><span id="fr-go">${esc(poss(p.name))} go</span></div><div class="ny-ctrl" id="fr-ctrl"></div></div>${arches()}<p class="ny-msg${full ? " hot" : ""}">${msg}</p>`);
+    classes();
+    board.face(G.lastDie || 5);
     const won = UI.won; UI.won = null;
-    board.fill((id) => !!p.pieces[id], won);
-    if (won) { snd("crowd"); later(() => { if (UI.screen === "board") bigWord("That\u2019s a wrap!", 1700); }, 1600); }
-    if (UI.after) { const a = UI.after; UI.after = null; later(() => { if (UI.screen === "board") hubTalk(a.who, a.text, a.sub); }, won ? 900 : 350); }
+    // A jewel just won drops from the middle into its own spot; one that got away fades out.
+    if (won) { board.fill((id) => id !== won && !!p.pieces[id]); board.drop(true, () => { if (UI.alive) { board?.fill((id) => !!G.players[G.turn].pieces[id]); snd("bonus"); } }); }
+    else { board.drop(false); board.fill((id) => !!p.pieces[id]); }
     renderCtrl();
   }
-  function dirIcon(d) { return `<svg class="fr-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d > 0 ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : '<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg>`; }
-  function dirButton(i) {
-    const sp = SPACES[i], col = sp.t === "roll" ? "#f4f1ea" : CATS[sp.c].color;
-    const ic = `<span class="fr-wayi" aria-hidden="true">${sp.t === "roll" ? ivoryDie(5) : wayChip(col, CATS[sp.c].id)}</span>`;
-    return `<button type="button" class="fr-btn fr-dir fr-way" style="--c:${col}" data-f data-a="go" data-i="${i}">${ic}<span class="lb">${esc(spaceLabel(i))}</span></button>`;
-  }
-  /** Big gold trailer words over everything for a moment. */
-  function bigWord(txt, ms = 750) { const w = document.createElement("div"); w.className = "rs-word" + (txt.length > 8 ? " long" : ""); w.style.setProperty("--ms", ms + "ms"); w.textContent = txt; el.append(w); setTimeout(() => w.remove(), ms); }
+  const wayButton = (i) => `<button type="button" class="ny-pill way fr-dir" data-f data-a="go" data-i="${i}">${pillHtml(spacePic(i), esc(spaceLabel(i)))}</button>`;
   function renderCtrl() {
-    const c = $("#fr-ctrl"); if (!c) return;
-    const p = G.players[G.turn];
+    const c = $("#fr-ctrl"), line = $("#fr-go"); if (!c) return;
+    const p = G.players[G.turn], cpu = cpuNow();
     board?.light();
     phoneCancel();
     if (UI.bstate === "choose") {
       const v = G.roll, cw = (p.pos + v) % NSP, ccw = (p.pos - v + NSP) % NSP;
       board?.light(cw, ccw);
-      c.innerHTML = `<div class="fr-rolled" hidden>You rolled <b>${v}</b>. Which way?</div>` + dirButton(ccw, -1) + dirButton(cw, 1);
+      line.textContent = `${p.name} rolled ${v}`;
+      c.innerHTML = cpu ? "" : wayButton(ccw) + wayButton(cw);
       focusFirst(".fr-dir");
       phonesSee(`${p.name} is choosing a way`, { die: v, ways: [ccw, cw] }, p.remote ? p : null);
-      if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} rolled <b>${v}</b> and is choosing a way…</div>`; cpuLater(cpuChoose, 1300); }
+      if (cpu) cpuLater(cpuChoose, 1300);
       else if (p.remote) phoneAsk(p, "way", { ways: [ccw, cw] }, (val) => go(val === cw ? cw : ccw));
     } else if (UI.bstate === "roll") {
+      line.textContent = `${poss(p.name)} go`;
       phonesSee(`${p.name}'s turn to roll`, null, p.remote ? p : null);
-      if (cpuNow()) { c.innerHTML = `<div class="fr-rolled">${esc(p.name)} is rolling…</div>`; cpuLater(roll, 1200); return; }
-      c.innerHTML = `<button type="button" class="fr-btn mq fr-rollbtn" data-f data-a="roll" id="fr-roll"><span>Roll the dice</span><span class="fr-rolld" aria-hidden="true">${ivoryDie(5)}</span></button>` +
-        (p.remote ? `<div class="fr-phone">${esc(p.name)} can roll on their phone.</div>` : "");
+      if (cpu) { c.innerHTML = ""; cpuLater(roll, 1200); return; }
+      c.innerHTML = `<button type="button" class="ny-pill big" data-f data-a="roll" id="fr-roll" aria-label="Roll the die">${pillHtml(diePic(), "Roll")}</button>`;
       focusFirst("#fr-roll");
       phoneAsk(p, "roll", null, () => roll());
-    } else c.innerHTML = '<div class="fr-rolled">&nbsp;</div>';
+    } else c.innerHTML = "";
   }
   function roll() {
     if (UI.bstate !== "roll" || UI.screen !== "board") return;
@@ -364,7 +331,6 @@ export default function play(root, game) {
       UI.bstate = "choose";
       saveGame();
       renderCtrl();
-      bigWord(NUMBERS[v]);
     }, 1350);
   }
   function go(dest) {
@@ -372,7 +338,6 @@ export default function play(root, game) {
     const p = G.players[G.turn], v = G.roll, cw = (p.pos + v) % NSP, dir = dest === cw ? 1 : -1;
     if (dest !== cw && dest !== (p.pos - v + NSP) % NSP) return;
     UI.bstate = "moving"; renderCtrl();
-    el.classList.add("fr-close"); board?.look(dest); // the camera follows the chip
     phonesSee("", { die: v, mv: { dir, n: v } });
     let pos = p.pos, steps = 0;
     const t = setInterval(() => {
@@ -383,43 +348,20 @@ export default function play(root, game) {
     }, 230);
   }
   function land(i) {
-    const sp = SPACES[i], p = G.players[G.turn], msg = $("#fr-hubmsg");
+    const sp = SPACES[i], p = G.players[G.turn];
     if (sp.t === "roll") {
-      snd("bonus");
-      if (msg) msg.innerHTML = "<b>Roll again!</b>";
-      el.classList.remove("fr-close"); board?.look();
-      toast(ICON.die + " Roll again!");
-      if (Math.random() < 0.4) hubTalk("director", line("director", "rollAgain", { name: p.name }), null, 3400);
+      snd("bonus"); toast("Roll again!");
       UI.bstate = "roll"; renderCtrl(); return;
     }
-    const full = countPieces(p) >= needed();
+    const full = countPieces(p) >= needed(), cat = CATS[sp.c], forIt = sp.t === "piece" && (full || !p.pieces[cat.id]);
     G.landing = { piece: sp.t === "piece", fin: sp.t === "piece" && full };
-    const cat = CATS[sp.c];
-    const sub = G.landing.fin ? "Final question!" : sp.t === "piece" && !p.pieces[cat.id] ? "For the piece" : "";
-    let wait = 500;
-    if (G.landing.fin || (sp.t === "piece" && !p.pieces[cat.id] && Math.random() < 0.55)) {
-      hubTalk("director", line("director", G.landing.fin ? "final" : "landing", { name: p.name }), null, 2900); wait = 3000;
-    }
-    phonesSee("", { cat: cat.id, sub });
-    later(() => clapper(cat, G.landing.fin ? "Final question" : sub ? "For the piece" : "", () => { UI.bstate = "roll"; ask(cat.id); }), wait);
-  }
-  /** A clapperboard drops in with the subject on it, snaps shut and flies off the question (Kevin 2026-12-25). */
-  function clapper(cat, sub, then) {
-    const p = G.players[G.turn], c = document.createElement("div");
-    G.takes = (G.takes || 0) + 1;
-    c.className = "rs-clap"; c.style.setProperty("--c", cat.color); c.setAttribute("aria-live", "polite");
-    c.innerHTML = `<div class="rs-slate"><div class="rs-sbody"><span class="i">${wayChip(cat.color, cat.id)}</span><b${cat.name.length > 12 ? ' class="long"' : ""}>${esc(cat.name)}</b>` +
-      `<p>${sub ? esc(sub) + ", " : `Take ${G.takes}, `}starring ${esc(p.name)}</p></div><div class="rs-arm"></div></div>`;
-    el.append(c); snd("slide");
-    later(() => snd("gavel"), 850);
-    later(() => { quiet(); then(); }, 1250);
-    later(() => c.classList.add("out"), 1950);
-    later(() => c.remove(), 2450);
+    phonesSee("", { cat: cat.id, jewel: forIt, sub: G.landing.fin ? "Final question!" : forIt ? "For the jewel" : "" });
+    if (forIt) { snd("slide"); board.jewel(sp.c); } // the jewel fills the middle of the board
+    later(() => { UI.bstate = "roll"; ask(cat.id); }, forIt ? 1300 : 600);
   }
 
   /* Question */
   function ask(catId) {
-    quiet();
     const p = G.players[G.turn], L = G.landing || {}, fin = !!L.fin;
     const q = pickQuestion(catId);
     if (!q) { toast("No questions left in that category"); renderBoard(); return; }
@@ -427,25 +369,25 @@ export default function play(root, game) {
     UI.q = { q, cat: catId, answers, correct: answers.indexOf(q.a[0]), picked: -1, done: false, fin, piece: !!L.piece && !fin && !p.pieces[catId] };
     renderQuestion();
   }
+  /** The top of the question: the player's arch, what is going on, and the clock. */
+  const qHead = (small, large) => `<div class="ny-arch in">${archHtml(pchipSvg(G.players[G.turn]))}</div><div class="ny-title"><span>${esc(small)}</span><b class="${large.length > 8 ? "long" : ""}">${esc(large)}</b></div>`;
+  const CLOCK = '<div class="ny-clock" id="fr-timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="t" cx="60" cy="60" r="52" pathLength="1"/></svg><b id="fr-left"></b></div>';
   function renderQuestion() {
-    if (el.classList.contains("fr-red")) back.next();
-    UI.screen = "question"; el.classList.remove("fr-close"); board = null;
-    const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn];
-    const media = `<div class="fr-media fr-comic"><div class="q-art">${comicArt(q.q, CAT_SUBJECT[cat.id] || "general", null, Q.answers[Q.correct], Q.answers.filter((_, i) => i !== Q.correct))}</div></div>`;
-    // Kevin 2026-12-08: the same layout as the other quiz games: picture | eyebrow, question, 2x2 chip answers
-    const eyebrow = (Q.fin ? "Final question" : Q.piece ? `${cat.short} piece` : cat.short) + ` · ${p.name}`;
-    const badge = `${Q.fin ? "Final question" : Q.piece ? `${cat.name}, for the piece` : cat.name}`;
-    let h = `<div class="fr-q fr-q3${Q.done ? " fr-done" : ""}"><div class="rs-badge" style="--c:${cat.color}"><span class="i">${wayChip(cat.color, cat.id)}</span>${esc(badge)}</div>${media}<div class="fr-col" id="fr-qcol">`;
-    h += `<div class="fr-qt">${esc(q.q)}</div><div class="fr-answers">`;
-    Q.answers.forEach((a, i) => { h += `<button type="button" class="fr-ans" data-f data-a="ans" data-i="${i}"><span class="k" aria-label="${"ABCD"[i]}">${answerChipSvg(i)}</span><span>${esc(a)}</span><span class="r"></span></button>`; });
-    h += `</div>${G.opts.timer ? '<div class="fr-rtimer" id="fr-timer"><span class="bar"><i></i></span><b id="fr-left"></b></div>' : ""}<div id="fr-after"></div></div><div class="rs-star" aria-hidden="true"><div class="rs-chip">${pchipSvg(p)}</div><b>${esc(p.name)}</b></div></div>`;
-    paint(shell(game.name, h));
+    UI.screen = "question";
+    const Q = UI.q, q = Q.q, cat = catById(Q.cat), p = G.players[G.turn], cpu = isCpu(p) && !Q.done;
+    const small = Q.fin ? `The final question, ${p.name}` : Q.piece ? `For the jewel, ${p.name}` : `${poss(p.name)} question`;
+    table(`<div class="ny-q fr-q${cpu ? " fr-cpu" : ""}"><div class="ny-qhead"><div class="ny-qh" id="fr-qh">${qHead(small, cat.short)}</div><div id="fr-mark">${G.opts.timer && !cpu ? CLOCK : ""}</div></div>` +
+      `<p class="ny-qt${q.q.length > 95 ? " long" : ""}">${esc(q.q)}</p><div class="ny-answers">` +
+      Q.answers.map((a, i) => `<button type="button" class="ny-ans fr-ans${a.length > 30 ? " long" : ""}" data-f data-a="ans" data-i="${i}">${answerHtml(i, esc(a))}</button>`).join("") + `</div><div id="fr-after"></div></div>`, "asking");
+    classes();
+    board.light(); board.fill((id) => !!p.pieces[id]);
+    if (Q.fin || Q.piece) board.jewel(CATS.indexOf(cat)); else board.drop(false);
     phoneCancel();
-    phonesSee(`${p.name} is answering`, { cat: cat.id }, p.remote ? p : null);
-    if (isCpu(p) && !Q.done) { $(".fr-q").classList.add("fr-cpu"); cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
+    phonesSee(`${p.name} is answering`, { cat: cat.id, jewel: Q.fin || Q.piece }, p.remote ? p : null);
+    if (cpu) { cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
     focusFirst(".fr-ans");
     startTimer();
-    phoneAsk(p, "q", { eyebrow, q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) }, (val) => answer(Q.answers.indexOf(val)));
+    phoneAsk(p, "q", { small, cat: cat.id, jewel: Q.fin || Q.piece, q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) }, (val) => answer(Q.answers.indexOf(val)));
   }
   function startTimer() {
     stopTimer();
@@ -454,11 +396,10 @@ export default function play(root, game) {
     let last = -1;
     UI.timer = setInterval(() => {
       const left = Math.max(0, total - (Date.now() - t0));
-      const bar = $("#fr-timer i"), lbl = $("#fr-left");
-      if (bar) bar.style.width = (left / total) * 100 + "%";
+      const ring = $("#fr-timer .t"), lbl = $("#fr-left");
+      if (ring) ring.style.strokeDashoffset = 1 - left / total;
       const secs = Math.ceil(left / 1000);
       if (secs !== last) {
-        if (secs === 10 && total >= 15000 && UI.q && !UI.q.done && !cpuNow() && Math.random() < 0.6) say("usher", line("usher", "tenLeft", { name: G.players[G.turn].name }), { ms: 4000 });
         last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { snd("clock"); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
       }
       if (left <= 0) { stopTimer(); answer(-1); }
@@ -474,21 +415,19 @@ export default function play(root, game) {
     const right = i === Q.correct, p = G.players[G.turn], cat = catById(Q.cat);
     G.used[Q.q.id] = 1; markSeen(Q.q.id);
     el.querySelectorAll(".fr-ans").forEach((b, k) => {
-      const r = b.querySelector(".r");
-      if (k === Q.correct) { b.className = "fr-ans ok"; r.textContent = "✓ Correct"; }
-      else if (k === i) { b.className = "fr-ans bad"; r.textContent = "✗"; }
-      else b.className = "fr-ans dim";
+      const ok = k === Q.correct, bad = k === i && !ok;
+      b.classList.add(ok ? "ok" : bad ? "bad" : "dim"); b.disabled = true;
+      if (ok || bad) b.querySelector(".r").innerHTML = ok ? TICK : CROSS;
     });
     $(".fr-q")?.classList.add("fr-done", right ? "hit" : "miss");
-    const tm = $("#fr-timer"); if (tm) tm.style.visibility = "hidden";
     let title, sub = "", nxt;
     if (right) {
       p.score = (p.score || 0) + 10;
       if (Q.fin) { if (!p.fins) earn("reel", p); G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
         p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat;
-        title = `Correct! ${p.name} wins the ${cat.name} piece.`;
-        sub = countPieces(p) >= needed() ? "That's the reel full. Land on any big icon space for the final question. Roll again." : "Roll again.";
+        title = `Correct! ${p.name} wins the ${cat.name} jewel.`;
+        sub = countPieces(p) >= needed() ? "That's all the jewels. Land on any jewel for the final question. Roll again." : "Roll again.";
         nxt = "again";
       } else { title = "Correct!"; sub = "Roll again."; nxt = "again"; }
     } else {
@@ -497,39 +436,28 @@ export default function play(root, game) {
       nxt = "pass"; if (Q.fin) p.fins = 1;
     }
     Q.next = nxt;
-    p.miss = right ? 0 : (p.miss || 0) + 1;
-    document.querySelectorAll(".cc-host").forEach((e) => e.remove());
-    UI.after = null;
-    if (!right && (p.miss === 3 || Math.random() < 0.7)) UI.after = { who: "critic", text: line("critic", p.miss === 3 ? "streak" : i < 0 ? "timeout" : "wrong", { name: p.name, answer: Q.answers[Q.correct] }), sub: `${p.name} missed ${cat.name}` };
-    else if (right && Q.piece && countPieces(p) < needed()) UI.after = { who: "usher", text: line("usher", "piece", { name: p.name }), sub: `${p.name} · ${countPieces(p)} of ${needed()} pieces` };
-    Q.fullReel = right && Q.piece && countPieces(p) >= needed();
-    const fact = Q.q.why ? `<div class="fact">${esc(Q.q.why)}</div>` : "";
-    const nextLabel = nxt === "win" ? "See the results" : nxt === "again" ? "Roll again" : "Next player: " + G.players[(G.turn + 1) % G.players.length].name;
-    const nextBtn = `<div class="fr-acts"><button type="button" class="fr-btn mq" data-f data-a="next" id="fr-next">${esc(nextLabel)}</button></div>`;
-    // the answer reveal, like the quiz games: THE ANSWER WAS / what they said / Did you know?, Next on the rail
+    const following = G.players[(G.turn + 1) % G.players.length];
+    const nextLabel = nxt === "win" ? "See the results" : nxt === "again" ? "Roll again" : `${poss(following.name)} go`;
     const said = i < 0 ? "Time ran out" : right ? `${p.name} got it` : `${p.name} said ${Q.answers[i]}`;
-    const reveal = `<div class="fr-rv"><div class="fr-qey">The answer was</div><div class="fr-rva">${esc(Q.answers[Q.correct])}</div>` +
-      `<div class="fr-rvsaid ${right ? "ok" : "bad"}"><i>${right ? "✓" : "✕"}</i>${esc(said)}</div>` +
-      `<div class="fr-rvq">${esc(Q.q.q)}</div>` +
-      (right ? `<div class="fr-rvres"><b>${esc(title)}</b>${sub ? ` ${esc(sub)}` : ""}</div>` : '<div class="fr-rvres"></div>') +
-      (Q.q.why ? `<div class="fr-rvdyk"><div class="fr-qey">Did you know?</div><p>${esc(Q.q.why)}</p></div>` : "") + nextBtn + "</div>";
-    setTimeout(() => { const col = $("#fr-qcol"); if (col && UI.q === Q) { $(".fr-q")?.classList.add("fr-told"); const f = document.activeElement?.id === "fr-next"; col.innerHTML = reveal; if (f) focusFirst("#fr-next"); } }, 1300);
-    const after = $("#fr-after"); if (after) after.innerHTML = nextBtn;
+    const jewel = right && Q.piece;
+    $("#fr-qh").innerHTML = right ? qHead(Q.fin ? `${p.name} wins the game` : jewel ? `${p.name} wins the jewel` : `Well done, ${p.name}`, "Correct") : qHead(i < 0 ? `Too slow, ${p.name}` : `Bad luck, ${p.name}`, i < 0 ? "Time\u2019s up" : "Not quite");
+    $("#fr-mark").innerHTML = `<div class="ny-mark ${right ? "ok" : "bad"}">${right ? TICK : CROSS}</div>`;
+    if (right && (Q.piece || Q.fin)) board.sparkle();
+    const full = jewel && countPieces(p) >= needed() ? `<p class="ny-full">That\u2019s every jewel ${needed() < CATS.length ? "you need" : "won"}. Land on any jewel for the final question.</p>` : "";
+    $("#fr-after").innerHTML = `<button type="button" class="ny-pill next" data-f data-a="next" id="fr-next">${pillHtml(nxt === "pass" ? pchipSvg(following) : nxt === "again" ? diePic() : pchipSvg(p), esc(nextLabel))}</button>`;
+    // A moment later the other answers make room for the fact.
+    later(() => { if (UI.q !== Q || UI.screen !== "question") return; $(".fr-q").classList.add("fr-told"); $(".ny-answers").insertAdjacentHTML("beforeend", full + (Q.q.why ? `<div class="ny-fact"><b>Did you know?</b><p${Q.q.why.length > 190 ? ' class="long"' : ""}>${esc(Q.q.why)}</p></div>` : "")); }, 1500);
     // the celebrations
     const loud = soundOn() && globalSound(), star = { color: chipCol(p), icon: tokenAt(p) };
-    if (right && Q.piece) { fx.right({ sound: false, quick: true, big: true, title: "Correct!" }); setTimeout(() => congrats(cat, cat.name), 900); }
+    if (jewel) { snd("perfect"); later(() => snd("crowd"), 500); }
     else if (right && nxt !== "win") fx.right({ sound: loud, won: [star], sub: isCpu(p) ? p.name : "" });
-    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".fr-in"), sub: isCpu(p) ? p.name : "" });
+    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".ny-left"), sub: isCpu(p) ? p.name : "" });
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
-    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, Q.piece && right ? 5200 : 4800);
+    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, 4800);
     else phoneAsk(p, "res", { ok: right, ans: Q.answers[Q.correct], said, q: Q.q.q, title: right ? title : "", sub: right ? sub : "", next: nextLabel }, () => { if (UI.q === Q) next(); });
     phonesSee(said, null, p.remote ? p : null);
-    setTimeout(() => {
-      focusFirst("#fr-next");
-      const nb = $("#fr-next");
-      if (nb && nb.getBoundingClientRect().bottom > innerHeight) nb.scrollIntoView({ block: "end", behavior: "smooth" });
-    }, 30);
+    setTimeout(() => focusFirst("#fr-next"), 30);
   }
   function next() {
     const Q = UI.q;
@@ -537,15 +465,8 @@ export default function play(root, game) {
     if (!Q) return renderBoard();
     if (Q.next === "win") {
       if (Q.bigDone) return;
-      Q.bigDone = true;
-      big("director", line("director", "win", { name: G.players[G.turn].name }), { eye: "THAT'S A WRAP" }).then(() => { if (UI.alive && UI.q === Q) renderWin(); });
-      return;
-    }
-    if (Q.fullReel && !Q.bigDone) {
-      Q.bigDone = true;
-      warm(REEL_FILM); // the winner's film wants the same pictures
-      big("director", line("director", "full", { name: G.players[G.turn].name }), { eye: "FULL REEL" }).then(() => { if (UI.alive && UI.q === Q) next(); });
-      return;
+      Q.bigDone = true; warm(REEL_FILM); // the winner's film wants the same pictures
+      return renderWin();
     }
     if (Q.next === "pass") {
       G.turn = (G.turn + 1) % G.players.length;
@@ -640,7 +561,7 @@ export default function play(root, game) {
       if (!UI.alive || G !== g) return;
       gameMusic();
       await brief(game, players.filter((p) => !p.cpu)); if (!UI.alive || G !== g) return;
-      curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); later(() => { if (UI.screen === "board" && UI.bstate === "roll") hubTalk("usher", line("usher", "welcome"), null, 5000); }, 1400); } } });
+      curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); } } });
     };
     // The trailer, starring the players. A game with its sound off goes straight to the board: the trailer is cut to a song.
     if (filmShown || !soundOn()) return open();

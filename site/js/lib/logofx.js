@@ -61,6 +61,12 @@ const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:870/
 const martiniLogo = () => { const at = "/brand/chess/logo/", pic = (n) => `<img class="mtl-${n}" src="${at}${n}.webp" alt="">`;
   return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.4746;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("base")}${pic("glow")}${pic("far")}${pic("near")}${pic("olive")}</span></span>`; };
 
+// Final Reel (Kevin's picks 2026-12-30: "Logo 5. Breaking out", then "2 letter by letter"): the gold letters step out of the emerald plaque one after the other, twice in eight seconds, while the
+// plaque sways a little. Pieces and places (%): project files concepts/final-reel/new-york/logo/src/breaking-out/logobake.cjs.
+const PLAQUE = "/brand/games/final-reel.webp", PLAQUE_BOX = "aspect-ratio:980/1025", PLAQUE_AT = [[0, 20.195, 20.816, 48.39], [22.143, 17.854, 10.612, 40.293], [35.612, 14.927, 21.735, 39.707], [57.143, 16.39, 26.735, 43.317], [83.367, 20.195, 16.633, 48], [11.122, 55.024, 23.673, 43.902], [35.816, 51.902, 17.551, 41.756], [55.816, 52.683, 17.551, 42.927], [74.694, 55.22, 17.959, 44.78]];
+const plaqueLogo = () => `<span class="lgx-fit"><span class="lgx frl" data-logo="final-reel" style="${PLAQUE_BOX};--r:.9561;--d:${(-Math.random() * 4).toFixed(2)}s"><span class="frl-sway"><img src="/brand/final-reel/ny/logo/plaque.webp" alt="" style="inset:0;width:100%;height:100%">${PLAQUE_AT.map(([x, y, w, hh], i) =>
+  `<img class="frl-l" src="/brand/final-reel/ny/logo/${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--t:${(i < 5 ? .5 + i * .17 : .82 + (i - 5) * .17).toFixed(2)}s">`).join("")}</span></span></span>`;
+
 // Greedy Guts (Kevin 2026-12-28: "Make it dynamic"): the crown jumps on the G, the dragon's tail swishes behind the Y, the duck winks and the jewels twinkle. Pieces and places (%): tools/greedy-guts/logo.py.
 const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/817";
 const heapLogo = () => { const pic = (n, x, y, w, hh) => `<img class="gg-${n}" src="/brand/greedy/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`;
@@ -113,6 +119,7 @@ export function fxLogo(src) {
   if (src === SAUCER) return saucerLogo();
   if (CHICKS_MOVE && src === CHICKS) return chickLogo();
   if (src === MARTINI) return martiniLogo();
+  if (src === PLAQUE) return plaqueLogo();
   if (src === HEAP) return heapLogo();
   if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
@@ -170,6 +177,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === SAUCER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SAUCER_BOX}">${saucerLogo()}</span>`;
   if (CHICKS_MOVE && src === CHICKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CHICKS_BOX}">${chickLogo()}</span>`;
   if (src === MARTINI) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${MARTINI_BOX}">${martiniLogo()}</span>`;
+  if (src === PLAQUE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${PLAQUE_BOX}">${plaqueLogo()}</span>`;
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
   if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
@@ -184,7 +192,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === HEAP || src === CASH || src === REX || src === STACKS || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === PLAQUE || src === HEAP || src === CASH || src === REX || src === STACKS || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

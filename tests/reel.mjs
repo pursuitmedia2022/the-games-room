@@ -68,9 +68,9 @@ while (Date.now() < end2 && !won) {
   if (await film()) continue;
   const dir = page.locator(".fr-dir");
   if (await dir.count()) {
-    // prefer a piece space
+    // prefer a jewel
     const labels = await dir.allTextContents();
-    const k = labels.findIndex((t) => /piece/.test(t));
+    const k = labels.findIndex((t) => /jewel/.test(t));
     await dir.nth(k >= 0 ? k : 0).click({ timeout: 1500 }).catch(() => {}); continue;
   }
   const roll = page.locator("#fr-roll");
