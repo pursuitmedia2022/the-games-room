@@ -5,4 +5,4 @@
 .lgx[data-logo="wordsmith"] :is(.a-bs-w, .a-bs-o, .a-bs-r, .a-bs-d) { --n: 0; --l: 1; animation: ws-hop 8s calc(var(--d) + var(--n) * .13s) infinite; } .lgx[data-logo="wordsmith"] .a-bs-o { --n: 1; --l: -1; } .lgx[data-logo="wordsmith"] .a-bs-r { --n: 2; } .lgx[data-logo="wordsmith"] .a-bs-d { --n: 3; --l: -1; }
 @keyframes ws-bag { 0%, 12%, 100% { transform: none; animation-timing-function: ease-in-out; } 3% { transform: scale(1.025, .955); } 6% { transform: scale(.985, 1.02); } 9% { transform: scale(1.008, .99); } }
 @keyframes ws-hop { 0%, 3%, 16%, 100% { transform: none; animation-timing-function: cubic-bezier(.2,.7,.4,1); } 7% { transform: translateY(-26%) rotate(calc(var(--l) * -9deg)); animation-timing-function: cubic-bezier(.6,0,.8,.5); } 11% { transform: scale(1.05, .93); } 13.5% { transform: translateY(-3%); } }
-.pcard .lgx[data-logo="wordsmith"] { scale: .86; }
+.pcard .lgx[data-logo="wordsmith"] { scale: .7; } /* a tall logo, about 62% of its card (Kevin 2026-12-29: "little bit big" at 76%) */
