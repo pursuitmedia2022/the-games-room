@@ -1,5 +1,5 @@
 // Greedy Guts on the phone (games/greedy-guts.js). The TV sends { t: "gg", step: "table", ... } every time something changes: your secret hand, your own pile,
-// your saved cards and the four treasure piles. On your turn, tap a card and then where it goes, or drag it there. Playing a 12 brings up the pranks.
+// your saved cards and the four piles of gold. On your turn, tap a card and then where it goes, or drag it there. Playing a 12 brings up the pranks.
 import { h } from "../lib/util.js";
 import { ANY, PRANKS, spots } from "../lib/greedyrules.js";
 import { drag, feel, runClock } from "./kit.js";
@@ -27,7 +27,7 @@ function table(m, ctx) {
   const title = h("div", { class: "gp-title" }, m.mine ? "Your turn" : `${m.who}’s turn`), line = h("p", { class: "gp-line" });
   const go = (s, to) => send({ do: "play", from: s.from, i: s.i, to }), save = (s, to) => send({ do: "save", i: s.i, to });
   const can = (s) => on && s.v !== null && s.v !== undefined && (s.from === "hand" || spots(g, s.v).length > 0);
-  const plates = m.piles.map((v, i) => h("button", { type: "button", class: "gp-plate", "data-to": String(i), "aria-label": `Treasure pile ${i + 1}, needs ${v + 1}`, onclick: () => { if (sel && spots(g, sel.v).includes(i)) go(sel, i); } }, h("b", {}, v), h("i", {}, `Needs ${v + 1}`)));
+  const plates = m.piles.map((v, i) => h("button", { type: "button", class: "gp-plate", "data-to": String(i), "aria-label": `Gold pile ${i + 1}, needs ${v + 1}`, onclick: () => { if (sel && spots(g, sel.v).includes(i)) go(sel, i); } }, h("b", {}, v), h("i", {}, `Needs ${v + 1}`)));
   const src = (s, cls, ...kids) => {
     const b = h("button", { type: "button", class: cls, "aria-label": label(s.v) }, ...kids); b.src = s; if (!can(s)) { b.classList.add("still"); return b; }
     if (spots(g, s.v).length) b.classList.add("go");
