@@ -16,7 +16,7 @@ export const HUBS = [
     // Double Bill moved here from Trivia when it became a dice race, 2026-12-27.
     // Fixed shuffled order, Capitalism first (Kevin 2026-12-23), Take Me to Your Letter second because it is the newest, then Sum of the Gods (Kevin 2026-12-26). Checkers removed by Kevin 2026-12-26.
     // Motive removed by Kevin 2026-12-29.
-    games: ["capitalism", "take-me-to-your-letter", "sum-of-the-gods", "chickens", "double-bill", "spectrum", "broadside", "five-dice", "inside-job", "wordsmith", "doodle-duel", "chess", "phony", "final-reel", "outrank"] },
+    games: ["capitalism", "take-me-to-your-letter", "sum-of-the-gods", "chickens", "double-bill", "chess", "broadside", "spectrum", "five-dice", "inside-job", "wordsmith", "doodle-duel", "phony", "final-reel", "outrank"] },
   { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg",
     blurb: "Greedy Guts, Last Card, Mine’s Bigger and Doghouse Poker. Played for chips, never real money.",
     // Greedy Guts comes first because it is the newest (2026-12-28).
