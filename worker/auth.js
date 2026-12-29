@@ -30,7 +30,7 @@ const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(ob
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
 });
 export const normUser = (u) => String(u || "").trim().toLowerCase();
-const isTv = (req) => /TheGamesRoomTV|TheCollectionTV|Android TV|SmartTV|webOS|BRAVIA/i.test(req.headers.get("user-agent") || "");
+const isTv = (req) => /TheGamesRoomTV|TheGamesRoomPhone|TheCollectionTV|Android TV|SmartTV|webOS|BRAVIA/i.test(req.headers.get("user-agent") || "");
 
 export async function hashPassword(password, saltB64, iter = PBKDF2_ITER) {
   const salt = saltB64 ? unb64u(saltB64) : crypto.getRandomValues(new Uint8Array(16));

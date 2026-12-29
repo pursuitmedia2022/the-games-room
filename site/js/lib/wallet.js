@@ -55,6 +55,8 @@ const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
+const PHONE_APP = /TheGamesRoomPhone/.test(navigator.userAgent); // the Android phone app has no address bar, so its menu has the way to join someone else's TV
+const JOIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="3" width="8" height="18" rx="2"/><path d="M3 12h7M7 8.5l3.5 3.5L7 15.5"/></svg>';
 const phoneQ = matchMedia("(max-width: 640px)");
 const fmt = (n, short) => (short && n >= 10000 ? (n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : +(n / 1000).toFixed(n >= 1e4 ? 0 : 1) + "K") : n.toLocaleString());
 const svgOf = (btn) => btn?.querySelector("svg")?.outerHTML || "";
@@ -111,6 +113,7 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
     close(false);
     const ri = roomInfo(), items = [];
     if (actions.room) items.push({ label: ri ? `Room ${ri.code}` : "Play on phones", sub: ri ? `${ri.n} joined. Show the QR code and room code` : "Open a room so friends can join from their phones", run: () => actions.room.querySelector(".room-btn")?.click() });
+    if (PHONE_APP) items.push({ label: "Join a TV", sub: "Use this phone as a controller", run: () => { location.href = "/play.html"; } });
     if (visible(actions.cast)) items.push({ label: "Cast to TV", sub: "Show the game on a TV", run: () => actions.cast.click() });
     if (visible(actions.fs)) items.push({ label: actions.fs.getAttribute("aria-label") || "Full screen", sub: "Hide the browser bars", run: () => actions.fs.click() });
     if (actions.sound) items.push({ label: "Sound", sub: "Game show effects and music", get: () => actions.sound.getAttribute("aria-pressed") === "true", set: () => actions.sound.click() });
@@ -140,6 +143,7 @@ export function walletBar(topbar, actions, { onLogout } = {}) {
       const n = ri ? h("span", { class: "wm-n" }, ri.n) : null;
       row("wm-room", PHONES, ri ? `Room ${ri.code}` : (short ? "Play on phones" : "Phones"), () => { close(false); actions.room.querySelector(".room-btn")?.click(); }, n);
     }
+    if (PHONE_APP) row("wm-join", JOIN, "Join a TV", () => { location.href = "/play.html"; });
     if (visible(actions.fs)) row("wm-fs", svgOf(actions.fs), actions.fs.getAttribute("aria-label") || "Full screen", () => { close(false); actions.fs.click(); });
     if (actions.sound) {
       const sw = h("span", { class: "wm-sw" }, h("i"));

@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="theme-color" content="#070708" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>if (/TheGamesRoomPhone/.test(navigator.userAgent)) document.write('<script src="/js/lib/phoneapp.js"><\/script>');</script>
   <script>
     // TV mode, same as the main page: the TV app's user agent (or ?tv=1) lays the page out 1600px wide.
     (function () {
@@ -217,6 +218,17 @@
       const g = "/api/auth/google?next=" + encodeURIComponent(next);
       document.querySelectorAll(".gwrap").forEach((w) => { w.hidden = !cfg.google || isApp; w.querySelector("a").href = g; });
       if (isApp && cfg.tvlink) startTvLink();
+      // The Android phone app: Google opens in the phone's browser, which then signs this app in (same codes as the TV).
+      if (/TheGamesRoomPhone/.test(navigator.userAgent)) document.querySelectorAll(".gwrap").forEach((w) => {
+        w.hidden = !cfg.google || !cfg.tvlink;
+        w.querySelector("a").onclick = async (e) => {
+          e.preventDefault();
+          const d = await post("/api/tvlink/start", {});
+          if (!d.ok) return showErr(document.getElementById("v-signup").hidden ? "error" : "s-error", d.error || "Couldn’t reach the server. Try again.");
+          waitForLink(d, () => {});
+          location.href = "/link?app=1&code=" + d.code;
+        };
+      });
     }).catch(() => {});
     if (qs.get("google") === "new") view("gname");
     else if (qs.get("signup") === "1") view("signup");
@@ -288,12 +300,17 @@
       const url = "https://www.thegamesroom.online/link?code=" + d.code;
       if (typeof qrcode !== "function") await new Promise((res) => { const sc = document.createElement("script"); sc.src = "/vendor/qrcode.js"; sc.onload = res; sc.onerror = res; document.head.append(sc); });
       if (typeof qrcode === "function") { const q = qrcode(0, "M"); q.addData(url); q.make(); $("tvqr").innerHTML = q.createImgTag(8, 0); }
-      const until = Date.now() + (d.ttl || 600) * 1000 - 5000;
+      waitForLink(d, startTvLink); // fresh code every 10 minutes
+    }
+    let waitNo = 0; // only the newest code is waited on
+    function waitForLink(d, over) {
+      const mine = ++waitNo, until = Date.now() + (d.ttl || 600) * 1000 - 5000;
       const tick = async () => {
-        if (Date.now() > until) return startTvLink(); // fresh code every 10 minutes
+        if (mine !== waitNo) return;
+        if (Date.now() > until) return over();
         const r = await post("/api/tvlink/poll", { code: d.code, secret: d.secret });
         if (r.status === "approved") return go(next);
-        if (r.status === "expired") return startTvLink();
+        if (r.status === "expired") return over();
         setTimeout(tick, 2500);
       };
       setTimeout(tick, 2500);
