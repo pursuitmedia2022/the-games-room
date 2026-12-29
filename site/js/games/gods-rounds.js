@@ -1,5 +1,6 @@
 // The three rounds added to Sum of the Gods on 29 Dec 2026 (Kevin: "go with a 3 from the new round ideas"). Each is played in a painted place of its own (lib/godscene.js):
 //   Too Close to the Sun (Hermes): every right answer flaps you higher and the pot doubles. Land and keep it, or get one wrong and melt.
+//   Whoever is down keeps answering, for a little each time: nobody sits out (29 Dec 2026, players: "our phones just shut us out").
 //   Beware of Greeks (Ares): four finished sums come in a wooden horse, and one of them is lying. Who's Paying? (Dionysus): split a silly bill, nearest wins.
 // G is what games/sum-of-the-gods.js hands over. The sums are in lib/sums.js.
 import { h } from "../lib/util.js";
@@ -9,7 +10,7 @@ import { knows } from "../lib/rivals.js";
 import { answerChip } from "../lib/chips.js";
 import { pic } from "../lib/godscene.js";
 
-const one = (l) => l[Math.floor(Math.random() * l.length)], big = (n) => n.toLocaleString("en-AU"), FIRST = 50;
+const one = (l) => l[Math.floor(Math.random() * l.length)], big = (n) => n.toLocaleString("en-AU"), FIRST = 50, DOWN = 25;
 const near = (a) => Math.max(0, a + one([-10, -2, -1, 1, 2, 10]));
 
 /* ---------- Too Close to the Sun ---------- */
@@ -23,22 +24,23 @@ export async function sun(G) {
     players.forEach((p) => { const a = S.who(p); a.slot.replaceChildren(pic("wings", "sg-wings")); a.el.classList.add("flying"); a.el.classList.remove("down"); S.tag(p); }); S.row(y(0), { ...span, ms: t ? 900 : 0 }); G.stage.classList.remove("landed");
     ui.hud("Flight", `${t + 1} of ${FLIGHTS}`); S.say(say.hello);
     for (let f = 1; f <= 5 && G.at(); f++) {
-      const up = players.filter((p) => !st.get(p.id).out); if (!up.length) break; const { q, a } = flapSum(f, used), can = POT[f - 1];
-      ui.hud("Flap", `${f} of 5`); sfx("ask"); up.forEach((p) => S.tag(p));
-      const head = f === 1 ? "Flap! A right answer lifts you off" : `Right makes it ${POT[f]}. Wrong and you melt!`, ask = (pad) => show("ask fly", h("div", { class: "sg-cap" }, pad || remote ? (f === 1 ? "Flap!" : "Flap again?") : "They’re still flying"), h("div", { class: `sg-ask small ${q.length > 9 ? "long longer" : q.length > 6 ? "long" : ""}` }, `${q} = `, pad?.out || h("em", {}, "?")), h("p", {}, f === 1 ? `The first flap is worth ${POT[1]}.` : `Right makes it ${POT[f]}. Wrong and you melt.`));
-      const cpu = (p) => { const pot = POT[f - 1]; if (pot >= 100 && Math.random() < [0, 0, .12, .3, .5][f - 1] * (1.3 - p.skill * .6)) return "land"; return knows(p, [.05, .1, .35, .55, .8][f - 1]) ? a : near(a); };
-      const { got, order: o } = await askAll({ who: up, ms: 16_000, soloMs: 24_000, head: () => head, sum: `${q} =`, spec: { kind: "key", land: can ? `Land with ${can}` : "" }, view: ask, cpu, label: "Flap!" });
-      if (!G.at()) return; order.push(...o); show("ask fly", h("div", { class: "sg-cap" }, "It was"), h("div", { class: `sg-ask small ${q.length > 9 ? "long longer" : q.length > 6 ? "long" : ""}` }, `${q} = `, h("em", {}, big(a)))); G.stage.classList.add("quiet");
+      const up = players.filter((p) => !st.get(p.id).out); if (!up.length) break; const down = players.filter((p) => !up.includes(p)), flying = (p) => up.includes(p); const { q, a } = flapSum(f, used), can = POT[f - 1];
+      ui.hud("Flap", `${f} of 5`); sfx("ask"); players.forEach((p) => S.tag(p));
+      const head = f === 1 ? "Flap! A right answer lifts you off" : `Right makes it ${POT[f]}. Wrong and you melt!`, ask = (pad) => show("ask fly", h("div", { class: "sg-cap" }, f === 1 ? "Flap!" : pad && !flying(G.me) ? "From the ground" : "Flap again?"), h("div", { class: `sg-ask small ${q.length > 9 ? "long longer" : q.length > 6 ? "long" : ""}` }, `${q} = `, pad?.out || h("em", {}, "?")), h("p", {}, f === 1 ? `The first flap is worth ${POT[1]}.` : pad && !flying(G.me) ? `You’re down, but right is still worth ${DOWN}.` : `Right makes it ${POT[f]}. Wrong and you melt.${remote && down.length ? ` On the ground, right is ${DOWN}.` : ""}`));
+      const cpu = (p) => { if (!flying(p)) return knows(p, [.05, .1, .35, .55, .8][f - 1]) ? a : near(a); const pot = POT[f - 1]; if (pot >= 100 && Math.random() < [0, 0, .12, .3, .5][f - 1] * (1.3 - p.skill * .6)) return "land"; return knows(p, [.05, .1, .35, .55, .8][f - 1]) ? a : near(a); };
+      const { got, order: o } = await askAll({ ms: 16_000, soloMs: 24_000, head: (p) => (flying(p) ? head : `You’re down, but right is still worth ${DOWN}`), sum: `${q} =`, spec: (p) => ({ kind: "key", land: can && flying(p) ? `Land with ${can}` : "" }), view: ask, cpu, label: (p) => (flying(p) ? "Flap!" : "Send") });
+      if (!G.at()) return; order.push(...o.filter((id) => up.some((p) => p.id === id))); show("ask fly", h("div", { class: "sg-cap" }, "It was"), h("div", { class: `sg-ask small ${q.length > 9 ? "long longer" : q.length > 6 ? "long" : ""}` }, `${q} = `, h("em", {}, big(a)))); G.stage.classList.add("quiet");
       const melted = [], landed = [], rose = [];
       for (const p of up) { const s = st.get(p.id), v = got.get(p.id); if (v === "land" && can) { s.out = "land"; s.pot = can; landed.push(p); } else if (v === a) { s.f = f; s.pot = POT[f]; rose.push(p); if (f === 5) { s.out = "top"; landed.push(p); } } else { s.out = "melt"; s.lost = s.pot; s.pot = 0; s.wrong = true; melted.push(p); } }
       for (const p of rose) { const a = S.who(p); S.put(p, a.x, y(f), { ms: 900, ease: "cubic-bezier(.3,1.3,.5,1)" }); S.tag(p, `${POT[f]}${f < 5 ? " so far" : "!"}`, "gold"); a.el.classList.remove("flap"); void a.el.offsetWidth; a.el.classList.add("flap"); }
+      const helped = down.filter((p) => got.get(p.id) === a); down.forEach((p) => S.tag(p, helped.includes(p) ? `+${DOWN}` : got.get(p.id) == null ? "Too slow" : big(got.get(p.id)), helped.includes(p) ? "good" : "bad"));
       if (rose.length) sfx("wave"); await hold(500);
       for (const p of melted) { const s = S.who(p); s.el.classList.add("melt"); s.el.classList.remove("flying"); S.tag(p, "Melted", "bad"); S.put(p, s.x, 566, { ms: 1000, turn: 200, ease: "cubic-bezier(.6,0,.9,.6)" }); }
       if (melted.length) sfx("zap");
       for (const p of landed) { const s = S.who(p), pot = st.get(p.id).pot; if (st.get(p.id).out === "land") { S.put(p, s.x, 548, { ms: 1300 }); s.slot.replaceChildren(); s.el.classList.remove("flying"); s.el.classList.add("down"); } S.tag(p, `Kept ${pot}`, "good"); }
-      up.forEach((p) => { const s = st.get(p.id); if (s.out) tell(p, { step: "did", ok: s.out !== "melt", big: s.out === "melt" ? "You melted!" : s.out === "top" ? "You reached the sun!" : "Safely down!", text: s.out === "melt" ? `${q} = ${big(a)}. ${s.lost ? `There goes ${s.lost}.` : "Barely off the ground."}` : `You keep ${s.pot}.`, by: s.pot }); else tell(p, { step: "wait", big: "Up you go!", text: `${POT[f]} in the pot. ${q} = ${big(a)}` }); });
+      up.forEach((p) => { const s = st.get(p.id); if (s.out) tell(p, { step: "did", ok: s.out !== "melt", big: s.out === "melt" ? "You melted!" : s.out === "top" ? "You reached the sun!" : "Safely down!", text: s.out === "melt" ? `${q} = ${big(a)}. ${s.lost ? `There goes ${s.lost}.` : "Barely off the ground."}${f < 5 ? ` Keep answering: right is still worth ${DOWN}.` : ""}` : `You keep ${s.pot}.`, by: s.pot }); else tell(p, { step: "wait", big: "Up you go!", text: `${POT[f]} in the pot. ${q} = ${big(a)}` }); });
       S.say(rose.length && f === 5 ? say.top : melted.length ? one(say.melt) : landed.length ? one(say.land) : one(say.up), 3000);
-      await hold(1500); if (!G.at()) return; for (const p of landed) G.move(p, st.get(p.id).pot); if (landed.length) { heights(); sfx("up"); } await hold(landed.length ? 1500 : 700, true); G.stage.classList.remove("quiet");
+      await hold(1500); if (!G.at()) return; for (const p of landed) G.move(p, st.get(p.id).pot); for (const p of helped) G.move(p, DOWN); down.forEach((p) => { const ok = helped.includes(p); tell(p, { step: "did", ok, big: ok ? "Right!" : got.get(p.id) == null ? "Too slow!" : "Not quite!", text: `${q} = ${big(a)}`, by: ok ? DOWN : 0 }); }); if (landed.length || helped.length) { heights(); sfx("up"); } await hold(landed.length ? 1500 : 700, true); G.stage.classList.remove("quiet");
     }
     const kept = players.filter((p) => st.get(p.id).pot), best = Math.max(0, ...kept.map((p) => st.get(p.id).pot)), top = kept.filter((p) => st.get(p.id).pot === best);
     show("ask", h("div", { class: "sg-big" }, !kept.length ? "Everybody melted!" : top.length > 3 ? `${top.length} of you kept ${best}!` : `${names(top.map((p) => p.name))} kept ${best}!`), h("p", {}, kept.length ? (kept.length < N ? "The rest are picking feathers out of their teeth." : "Not one feather lost.") : "The sky is raining feathers.")); await hold(2600, true);

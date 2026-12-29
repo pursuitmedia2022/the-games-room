@@ -112,11 +112,6 @@ def gooseleg(): # The King's Feast: there is one leg left, and there are two Kin
     m.sing(3.9, (8.1, 10.86), (16.51, 19.42), (31.77, 34.67)); m.fx("gallop", 4.0, .22, 1.3); m.fx("m-smash", 5.3, .4, 1); m.fx("glass", 5.35, .25); m.fx("boom", 8.55, .3, 1.2)
     for n in range(4): m.fx("tick", 7.5 + n * .22, .14)
     m.done("gooseleg", .3)
-def itwasthem(): # Motive: the lights go out for one second
-    m = Film("itwasntme", 13.2, 3.9); m.fx("crowd", 0, .1, 1.05); m.fx("lights", 1.05, .55); m.fx("m-smash", 1.8, .3, .6); m.fx("boom", 1.85, .4, .5); m.fx("lights", 2.3, .55); m.fx("gasp", 2.4, .5, .6); m.fx("slide", 3.25, .3, .4)
-    m.sing(3.9, (19.14, 25.34), (43.5, 45.1), (46.0, 47.4))
-    for n in range(8): m.fx("slide", 4.3 + n * .5, .12, .35)
-    m.fx("shuffletiles", 8.95, .3, .8); m.fx("m-smash", 9.0, .22, .9); m.done("itwasthem", .3)
 def hatonfire(): # Final Reel: cool men don't look at explosions
     m = Film("inaworld", 12.55, 1.45)
     for t in (.36, 1.07): m.fx("step", t, .5)
@@ -204,7 +199,7 @@ def losttemple(): # Snakes Alive!, the winner's (lib/junglewin.js): Jungle Tipto
     m.fx("gasp", 6.62, .3, .5); m.fx("clash", 7.85, .13, .6); m.fx("sly", 9.2, .2, .8); m.fx("harp", 12.4, .2, 1); m.fx("m-vault", 13.33, .6, 1); m.fx("slide", 13.75, .35, .6); m.fx("tower", 13.9, .3, 1.5); m.fx("choir", 14.1, .14, 1.5)
     m.sing(C, (19.97, 29.7), x=.006); m.fx("boom", C, .4, 1.2); m.fx("tower", C, .22, 1.7); m.fx("ooh", C + .15, .25, .9); m.fx("swipe", b(7.8), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .2)
     m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.4); m.fx("bonus", b(11), .3); m.fx("coins", b(18), .4, 1.6); m.done("losttemple", .8)
-ALL = [notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
+ALL = [notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, hatonfire, fatalgrape, jokeglasses,
     canwefly, goodboys, zapped, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

@@ -73,8 +73,6 @@ export const BRIEFS = {
     rules: [["To start", "Check in secret: are you an Ally or a Nazi?"], ["Main course", "Vote on who gets to serve the next dish."], ["Allies win", "with five secret plans, or by throwing me out in the snow."], ["Nazis win", "with six burnt pretzels, or by making me the Waiter once three are out."]], go: "Glue it on" },
   "outrank": { kind: "paper", who: "The late King Gerald", bg: "outrank/hall.webp", right: true, title: "My last wishes", say: "I choked on a grape. The throne’s still warm. Get on it.",
     rules: [["Your five courtiers", "have secret ranks. Move one each bell."], ["Bump into somebody?", "The higher rank stays."], ["But the Maid", "beats the King. She knows things."], ["To win", "Be on the throne at midnight."]], go: "Long live me!" },
-  "motive": { kind: "paper", who: "Inspector Hunch", bg: "motive/r-lobby.webp", title: "Case no. 13: Sir Monty", say: "Dead. Very. I suspect everybody, including the piano.",
-    rules: [["Snoop", "Pick a room and find a clue."], ["Cross it off", "Your notebook does it for you."], ["To win", "Name the killer, weapon and room."]], go: "Start snooping" },
   "phony": { kind: "paper", who: "A real guest", bg: "phony/film/hall.webp", right: true, title: "You are invited", say: "All but one of you. We don’t know who. Awkward!",
     rules: [["Everybody", "gets a secret word. Not the Phony!"], ["Say one word", "about it. Don’t give it away!"], ["Vote", "for whoever’s faking it."]], go: "Masks on!" },
   "sound-check": { kind: "paper", who: "The Phantom", bg: "sound-check/house.webp", title: "Tonight: a disaster", say: "I live in the basement and I hate your singing.",

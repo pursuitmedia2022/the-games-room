@@ -19,9 +19,6 @@ html.lphone .sg-pad :is(.sg-undo, .sg-go) { height: 82px; line-height: 82px; fon
 html.lphone body.ingame main .sp-stage :is(.sp-extra, .sp-next) .btn { min-height: calc(var(--p7) * 40); font-size: 24px; padding-inline: 34px; }
 html.lphone .sp-extra { top: auto; bottom: 86px; width: 640px; } html.lphone .sp-next { top: auto; bottom: 86px; }
 
-/* Motive */
-html.lphone .mo-btn { min-height: calc(var(--p9) * 38); padding: 0 36px; display: inline-grid; place-items: center; border-radius: 60px; font-size: 32px; } html.lphone .mo-acts.l { top: auto; bottom: 104px; } html.lphone .mo-acts.c { bottom: 108px; }
-
 /* Broadside */
 html.lphone .b2-stage :is(.b2-acts, .b2-specials) .btn.tg-btn.tg-btn { min-height: calc(var(--p7) * 40); font-size: 26px; }
 

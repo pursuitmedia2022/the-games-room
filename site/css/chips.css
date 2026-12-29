@@ -177,7 +177,7 @@ body.tablegame .grail-next { bottom: 22%; }
 body:has(.grail-next .btn-row) .grail-r { opacity: 0 !important; }
 body.has-rail .rung .sc { letter-spacing: .08em; }
 body.has-rail main .round-line { margin-bottom: 4px; }
-/* Kevin 2026-12-06: games with their own table rail (Broadside, Motive, Wordsmith, The Inside Job) show ONE rail line, not two */
+/* Kevin 2026-12-06: games with their own table rail (Broadside, Wordsmith, The Inside Job) show ONE rail line, not two */
 /* Kevin 2026-12-06: games with their own rail keep THEIR line (the deeper curve); the shared rail is hidden there */
 body:has(.c3-rail) .grail { display: none; }
 /* ---- phone menu (play.js openMenu) and the TV's pause veil (party.js setPaused), Kevin 2026-12-06 ---- */

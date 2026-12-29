@@ -11,6 +11,9 @@ export function again() {
   try { if (Date.now() - (+sessionStorage.getItem(AGAIN) || 0) < 60_000) return false; sessionStorage.setItem(AGAIN, Date.now()); } catch { return false; }
   location.reload(); return true;
 }
+/** A phone that is still open from before an update can't draw what the newer TV asks for, and its player is shut out (Sum of the Gods, 29 Dec 2026). True if it is starting again. */
+let asked = 0;
+export async function catchUp() { if (Date.now() - asked < 5000) return false; asked = Date.now(); const [was, now] = await Promise.all([mine, live()]); return !!(was && now && was !== now && again()); }
 const never = () => new Promise(() => {}); // the page is on its way out: nothing more happens here
 
 /** Get a game's code. Refreshes the app first if there is a newer one, tries again if it doesn't arrive, and resolves with null if there is really no getting it. */

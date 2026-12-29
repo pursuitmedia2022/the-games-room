@@ -6,7 +6,6 @@
 :is(.es, .pe)[data-g="one-take"] { --f: Righteous, sans-serif; --panel: #2c0826; --gold: #ffc94f; --edge: #e9b04a; --f1: #6a1a58; --f2: #430d3a; --f3: #22051e; }
 :is(.es, .pe)[data-g="last-million"] { --f: "Big Shoulders Display", sans-serif; --panel: #122f2b; --f1: #26564f; --f2: #1a403a; --f3: #0d2522; }
 :is(.es, .pe)[data-g="phony"] { --f: "Cinzel Decorative", serif; --panel: #0f1645; --f1: #26124a; --f2: #180b30; --f3: #0b0518; }
-:is(.es, .pe)[data-g="motive"] { --f: Limelight, serif; --panel: #181636; --f1: #42101a; --f2: #2a0810; --f3: #150408; }
 :is(.es, .pe)[data-g="timeline"] { --f: "DM Serif Display", serif; --panel: #35136e; --f1: #3a1a78; --f2: #240e52; --f3: #120630; }
 :is(.es, .pe)[data-g="most-likely-to"] { --f: "Pirata One", serif; --panel: #4a0e12; --gold: #f6dfa6; --f1: #4a3427; --f2: #2c1d16; --f3: #1a100c; }
 :is(.es, .pe)[data-g="truth-or-sip"] { --f: "Grenze Gotisch", serif; --panel: #3a1468; --f1: #3d2160; --f2: #24123c; --f3: #12081f; }
@@ -78,7 +77,6 @@ body.ingame:has(.es) .nr-top { background: linear-gradient(rgba(0,0,0,.5), rgba(
 .es-cap.top { display: grid; place-items: center; width: auto; height: calc(var(--k) * 32px); padding: 0 calc(var(--k) * 18px); box-sizing: border-box; border-radius: 99px; background: var(--panel); border: max(1px, calc(var(--k) * 2px)) solid var(--edge); animation-delay: 1.7s; }
 .es .es-cap.top span { font-size: calc(var(--k) * 19px); font-weight: 800; }
 .es-cap.card { width: auto; min-width: calc(var(--k) * 40px); max-width: calc(var(--k) * 122px); box-sizing: border-box; padding: calc(var(--k) * 7px) calc(var(--k) * 10px); border-radius: calc(var(--k) * 14px); background: var(--panel); border: max(1px, calc(var(--k) * 2px)) solid var(--edge); }
-.es[data-g="motive"] .es-cap:not(.top) { display: flex; justify-content: center; align-items: center; gap: calc(var(--k) * 8px); width: auto; height: calc(var(--k) * 27px); padding: 0 calc(var(--k) * 11px); border-radius: 99px; background: rgba(14,14,40,.88); } .es[data-g="motive"] .es-cap:not(.top) :is(b, span):is(b, span) { font-size: calc(var(--k) * 15px); margin: 0; padding: 0; max-width: calc(var(--k) * 92px); }
 .es[data-g="inside-job"] .es-cap:not(.card) { display: flex; justify-content: center; gap: calc(var(--k) * 10px); width: auto; } .es[data-g="inside-job"] .es-cap:not(.card) b { max-width: calc(var(--k) * 96px); }
 .es .es-cap .big-score, .pe .pe-score .big-score { margin: 0; background: none; -webkit-text-fill-color: currentcolor; animation: none; letter-spacing: 0; }
 .es-foot, .es-btns { display: flex; align-items: center; gap: calc(var(--k) * 20px); margin-top: calc(var(--k) * 6px); animation: es-in .5s 1.9s both; }

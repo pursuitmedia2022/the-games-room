@@ -1,4 +1,4 @@
-// Phone controls for Broadside and Wordsmith (Motive: phone/motive.js) (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
+// Phone controls for Broadside and Wordsmith (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
 import { worth } from "../lib/wordstage.js";
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
@@ -6,7 +6,6 @@ import { FLEET, coord } from "../lib/classic3.js";
 import { seaMap, flat } from "../lib/bsmap.js";
 import { ART } from "../data/broadsideart.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
-import { motive } from "./motive.js";
 import { N as WN, VAL, BONUS, bonusSvg, readMove } from "../lib/wordsmith.js";
 
 const felt = (name) => { document.body.classList.add("on-felt"); document.body.dataset.felt = name; };
@@ -231,4 +230,4 @@ function wsrack(m, ctx) {
       bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "line small"), playBtn)));
 }
 
-export const C3_LOOKS = { bscap, bsfleet, bsfire, bsvolley, motive, wsrack };
+export const C3_LOOKS = { bscap, bsfleet, bsfire, bsvolley, wsrack };

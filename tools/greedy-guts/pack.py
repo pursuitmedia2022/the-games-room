@@ -14,6 +14,7 @@ from scipy import ndimage as nd
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/concepts/stack-to-twelve/real/src"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "site", "brand", "greedy")
 os.makedirs(OUT, exist_ok=True)
+NAMES = "chest crown goblet shield bars vase throne helmet harp teapot toilet candles diamond plates duck ruby".split()
 
 
 def save(im, name, wide=None, q=84):
@@ -35,12 +36,12 @@ x0, y0, x1, y1 = 260, 20, 1480, 900; f = np.ones((y1 - y0, x1 - x0), "f4"); r = 
 f[:, :90] *= r; f[:, -90:] *= r[::-1]; f[:90] *= r[:, None]; f[-90:] *= r[::-1, None]
 up = awake.crop((x0, y0, x1, y1)).convert("RGBA"); up.putalpha(Image.fromarray((f * 255).astype("u1"))); save(up, "awake", None, 82)
 
-# the gold bars: one from the side and three from the end, each with a crown stamped on and without
-im = np.array(Image.open(f"{SRC}/bars.png").convert("RGBA")); lab, n = nd.label(im[..., 3] > 110); boxes = nd.find_objects(lab); parts = [i + 1 for i in range(n) if (lab[boxes[i]] == i + 1).sum() > 3000]
-assert len(parts) == 4, len(parts)
-parts.sort(key=lambda i: (boxes[i - 1][0].start > 500, boxes[i - 1][1].start))
-for name, i in zip(("long", "long-2", "ends", "ends-2"), parts):
-    cut = im.copy(); cut[~nd.binary_dilation(lab == i, iterations=2)] = 0; pic = Image.fromarray(cut); pic = pic.crop(pic.getbbox()); save(pic.resize((480, round(480 * pic.height / pic.width)), Image.LANCZOS), "gold-" + name, None, 88)
+al = np.array(Image.open(f"{SRC}/items.png"))[..., 3]; lab, n = nd.label(al > 110); boxes = [b for i, b in enumerate(nd.find_objects(lab)) if (lab[b] == i + 1).sum() > 900]
+al = np.where(nd.binary_dilation(np.isin(lab, [i + 1 for i in range(n) if (lab == i + 1).sum() > 900]), iterations=3), al, 0)
+assert len(boxes) == 16, len(boxes)
+boxes.sort(key=lambda b: (b[0].stop > 420, b[1].start)); rgb = Image.open(f"{SRC}/irgb2.png").convert("RGB"); big = Image.fromarray(np.where(al < 25, 0, al).astype("u1")).resize(rgb.size, Image.BICUBIC); rgb.putalpha(big)
+for name, (ys, xs) in zip(NAMES, boxes):
+    im = rgb.crop((xs.start * 2, ys.start * 2, xs.stop * 2, ys.stop * 2)); k = min(1, 260 / max(im.size)); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); save(im, "t-" + name, None, 88)
 save(Image.open(f"{SRC}/f-chest.png").convert("RGBA"), "seat", None, 86)
 save(Image.open(f"{SRC}/f-chest2.png").convert("RGBA").crop((0, 172, 425, 381)), "seat-front", None, 86)
 # the wild card: the dragon himself, wide awake

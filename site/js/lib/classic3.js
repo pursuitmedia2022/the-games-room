@@ -1,10 +1,10 @@
-// Shared bits for Broadside, Motive and Wordsmith (Classic hub, Kevin 2026-12-06):
+// Shared bits for Broadside and Wordsmith (Classic hub, Kevin 2026-12-06):
 // each game's felt colour, the table rail along the bottom (a gold line that curves DOWN at both ends, with
 // captions in the gold letter-spaced Games Room lettering, all the same size), and the sailing ship drawing
 // used by Broadside on the TV and on phones.
 import { h } from "./util.js";
 
-/** Colours the felt for this game (navy, wine, green) until the player leaves. */
+/** Colours the felt for this game (navy, green) until the player leaves. */
 export function tableTheme(name) {
   document.body.dataset.felt = name;
   const off = () => { if (document.body.dataset.felt === name) delete document.body.dataset.felt; };

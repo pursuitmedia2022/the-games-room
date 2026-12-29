@@ -1,4 +1,4 @@
-// Broadside, Motive and Wordsmith: plays each solo on the TV, then with a TV and two phones through the real
+// Broadside and Wordsmith: plays each solo on the TV, then with a TV and two phones through the real
 // Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
 // Usage: node tests/classic3.mjs http://127.0.0.1:8787 [shots-dir] [game ids, comma separated]
 import { createRequire } from "node:module";
