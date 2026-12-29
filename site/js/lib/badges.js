@@ -9,3 +9,11 @@ export function playersBadge(n) {
   b.innerHTML = (n === "1" ? ONE : MANY) + `<b>${n}</b>`;
   return b;
 }
+
+// A fan of cards and how many games a hub holds.
+const CARDS = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-14 8.5 12)" opacity=".7"/><rect x="14" y="4" width="11" height="16" rx="2" transform="rotate(14 19.5 12)" opacity=".7"/><rect x="8.5" y="2.5" width="11" height="17" rx="2"/></svg>';
+export function gamesBadge(n, soon) {
+  const b = h("span", { class: "pbadge", "aria-label": `${n} games${soon ? " coming soon" : ""}` });
+  b.innerHTML = CARDS + `<b>${n}${soon ? " soon" : ""}</b>`;
+  return b;
+}

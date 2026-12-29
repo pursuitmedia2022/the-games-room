@@ -76,12 +76,17 @@ body.menu main { max-width: none; padding: 0; }
 .table-home { --cw: min(16.9vw, 30vh); display: flex; flex-direction: column; align-items: center; min-height: calc(100vh - 110px); }
 .table-home .deal { display: flex; justify-content: center; align-items: center; gap: 3.5vw; margin-top: calc(5vh + 18px); padding: 30px 0 10px; }
 .tcap { text-align: center; margin: 4vh 0 0; padding: 0 24px; min-height: 7.5em; }
-.tcap .c { display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 1.75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.tcap .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f); color: #1a1207; font-size: .9rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.tcap .pbadge svg { height: .95em; width: auto; fill: currentColor; }
+.tcap .c { display: flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; color: var(--gold); }
+/* Games, players and best score: just gold on the felt with a thin line between, no badge, on TV, computer and phones (Kevin 2026-12-29).
+   The cards already say what they are, so the name under them is only read out, not shown. */
+.tcap .c { gap: 2em; font-size: clamp(22px, min(2vw, 3.5vh), 76px); min-height: 1.2em; }
+.tcap .c .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tcap .pbadge, .tcap .adult { position: relative; display: inline-flex; align-items: center; gap: .36em; letter-spacing: .02em; line-height: 1.2; white-space: nowrap; }
+.tcap .pbadge b, .tcap .adult { font-weight: 700; background: linear-gradient(180deg, #fbe6ae 20%, #c99a4e 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tcap .pbadge svg { height: .95em; width: auto; fill: #e2c07f; }
+.tcap .pbadge + *::before { content: ""; position: absolute; left: calc(-1em - 1px); top: 8%; bottom: 8%; width: 2px; border-radius: 2px; background: rgba(212,176,122,.55); }
 .tcap .d { display: none; }
 .tcap .hint { font-size: 1.15rem; color: #f7f3ea; margin-top: 8px; }
-.tcap .adult { display: inline-flex; align-items: center; box-sizing: border-box; padding: 3px 11px; border: 1.5px solid var(--gold); border-radius: 99px; font-size: .9rem; letter-spacing: .04em; } /* same size as the other caption badges (Kevin 2026-12-08) */
 
 /* ---------- hub page ---------- */
 .table-hub { --cw: min(13.4vw, 24vh); display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
@@ -302,7 +307,6 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
   .table-home .deal { padding-top: 58px; }
   .table-home .tcap { margin-top: 2.6vh; }
 }
-
 /* ---------- Three-column lobby (Kevin 2026-12-07): the two left boxes side by side, so it fits one screen ----------
    1 = logo, summary, how to play | 2 = subject / options + Start | 3 = high scores + players. Equal widths; keeps the
    original 40px box padding, 14px heading gaps and 28px space above Start. */

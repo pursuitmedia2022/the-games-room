@@ -94,9 +94,6 @@
   .table-home .deal::-webkit-scrollbar { display: none; }
   .table-home .pcard, .table-hub .pcard { scroll-snap-align: center; }
   .tcap { margin-top: 6px; padding: 0 18px 24px; min-height: 0; }
-  .tcap .c { flex-wrap: wrap; gap: 10px 8px; font-size: 1.15rem; letter-spacing: .12em; }
-  .tcap .c .t { flex: 0 0 100%; }
-  .tcap .pbadge, .tcap .adult { font-size: .78rem; white-space: nowrap; }
   .tcap .d { font-size: 1.05rem; line-height: 1.45; margin-top: 12px; }
   .tcap .hint { font-size: .9rem; }
   .table-home .tcap .hint { display: none; }
