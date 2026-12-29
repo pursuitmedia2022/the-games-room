@@ -22,7 +22,7 @@ async function ask(body) {
   const r = await fetch("/api/trophies", { credentials: "same-origin", headers: { accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { method: "POST", keepalive: true, body: JSON.stringify(body) } : {}) });
   return r.json();
 }
-const keep = (s) => { won = s.won; games = s.games || {}; };
+const keep = (s) => { won = s.won; games = s.games || {}; dispatchEvent(new CustomEvent("gamesroom:trophies", { detail: Object.keys(won).length })); };
 /** What this login has won: { won: Set of ids, games: { id: { p, w, l, s, b } } } (data/trophyrules.js). */
 export async function loadTrophies() {
   const s = await ask().catch(() => null);
