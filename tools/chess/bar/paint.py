@@ -52,7 +52,7 @@ for r, side in enumerate("wb"):
         x0, x1 = [int(v * K) for v in ((60, 345), (346, 660), (661, 990), (991, 1315), (1316, 1630), (1631, 1960))[c]]; y0, y1 = ((0, 572) if r == 0 else (572, 1125)); cell = A[int(y0 * K):int(y1 * K), x0:x1]
         al = cell[..., 3] > 60; keep = np.nonzero(al.sum(1) > 2)[0]; xs = np.nonzero(al.sum(0) > 2)[0]; t, bt, l, rt = keep[0], keep[-1] + 1, xs[0], xs[-1] + 1
         cut = Image.fromarray(cell[t:bt, l:rt]); w, hh = cut.size; foot = np.nonzero(al[bt - int(30 * K):bt, l:rt].any(0))[0]; mid = (foot[0] + foot[-1]) / 2 / w; base = (foot[-1] - foot[0]) / hh
-        k = 1.0 if hh <= 420 else 420 / hh; cut.resize((round(w * k), round(hh * k)), Image.LANCZOS).save(f"{out}/{side}{p}.webp", quality=90, method=6)
+        k = 1.0 if hh <= 540 else 540 / hh; cut.resize((round(w * k), round(hh * k)), Image.LANCZOS).save(f"{out}/{side}{p}.webp", quality=90, method=6)
         size[side + p] = [round(w / hh, 3), round(mid, 3), round(base, 3)]
 print(json.dumps(size))
 

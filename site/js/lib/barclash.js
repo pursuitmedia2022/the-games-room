@@ -1,7 +1,7 @@
-// Chess, Night Bar: the little scene when a piece is taken (Kevin 2026-12-26 on the first ones: "Love the kings feast video little scenes things"; new for
-// the poster 2026-12-29). The attacker crosses the bar in its own way and knocks the other piece into the martini, smack into the glass, or to
-// pieces: flat cubist ones. Everything is Web Animations started together, so a scene can be stepped (tools/chess/bar/film.cjs).
-// 1600 x 900 units, the attacker always comes from the left, where there is room to run up; the glass is on the right.
+// Chess, Night Bar: the little poster that comes to life when a piece is taken. Every attacker has its own (Kevin 2026-12-29 on the pictures of Smashed and
+// Garnish: "I like this direction. Lets do it"): the pawn's enormous shadow, the rook's martini, the knight's charge, the bishop's slice, the queen's cocktail
+// shaker, the king's drop. Any piece can be on the wrong end of it. Everything is Web Animations as long as the scene and started together, so a scene can be
+// stepped (tools/chess/bar/film.cjs). 1600 x 900 units, the attacker comes from the left. Rooms and props: tools/chess/bar/scenes.py.
 import { h } from "./util.js";
 import { play as sound } from "./fx.js";
 
@@ -11,89 +11,146 @@ export const SIZE = {
   wP: [.737, .497, .733], wR: [.703, .498, .7], wN: [.662, .464, .615], wB: [.534, .498, .532], wQ: [.505, .498, .503], wK: [.432, .498, .43],
   bP: [.727, .497, .723], bR: [.697, .498, .693], bN: [.669, .467, .624], bB: [.544, .498, .542], bQ: [.526, .498, .523], bK: [.448, .498, .446],
 };
-const TALL = { P: 300, R: 340, N: 385, B: 430, Q: 480, K: 540 }, FLOOR = 735, HIT = 1200, MS = 3000, ENDS = ["glass", "lens", "cubes"], WET = { x: 1300, y: 200 };
-const pic = (n) => `${SRC}${n}.webp`, got = new Map();
+// Where the bishop's cut goes through each piece: the middle and the width of the cut and how far down it is, as parts of the height (scenes.py)
+const CUT = {wP: [0.408, 0.382, 0.5], wR: [0.368, 0.464, 0.5], wN: [0.249, 0.413, 0.44], wB: [0.284, 0.271, 0.44], wQ: [0.239, 0.272, 0.44], wK: [0.216, 0.261, 0.44], bP: [0.403, 0.383, 0.5], bR: [0.364, 0.461, 0.5], bN: [0.247, 0.421, 0.44], bB: [0.275, 0.286, 0.44], bQ: [0.256, 0.266, 0.44], bK: [0.225, 0.271, 0.44]}, SLOPE = .36, ANGLE = Math.atan(SLOPE) * 180 / Math.PI;
+const TALL = { P: 300, R: 330, N: 375, B: 410, Q: 450, K: 490 }, pic = (n) => `${SRC}${n}.webp`, got = new Map(), px = (n) => `${n}px`;
 /** Fetches pictures ahead of time. */
 export const fetchPics = (names) => Promise.all(names.map((n) => { if (!got.has(n)) { const i = new Image(); i.src = pic(n); got.set(n, i); } return got.get(n).decode().catch(() => {}); }));
 /** Knight takes Pawn: by and vic are board letters, capitals for White. */
 export const clashName = (by, vic) => `${NAME[by.toUpperCase()]} takes ${NAME[vic.toUpperCase()]}`;
 const key = (p) => (p === p.toUpperCase() ? "w" : "b") + p.toUpperCase();
-
-// How each piece comes: the way across (x from 0 to 1) and what it does on the way (y up, r = lean in degrees, sx = turned side to side).
-const CHARGE = {
-  P: { x: [[0, 0], [.3, .27], [.36, .27], [.62, .56], [.68, .56], [1, 1]], y: [[0, 0], [.15, 78, 9], [.3, 0, -7], [.36, 0, 0], [.49, 84, 9], [.62, 0, -7], [.68, 0, -12], [.86, 96, 6], [1, 6, 26], [1.14, 0, 5], [1.3, 0, 0]] },
-  R: { x: [[0, 0], [.34, .1], [.52, .06], [1, 1]], y: [[0, 0, 0], [.3, 0, 4], [.5, 0, -9], [.7, 7, 2], [.8, 0, 4], [.9, 6, 3], [1, 0, 9], [1.12, 26, 15], [1.28, 0, 0]] },
-  N: { x: [[0, 0], [1, 1]], ease: "cubic-bezier(.5,.1,.8,.7)", y: [[0, 0, 4], [.16, 74, -9], [.32, 0, 7], [.48, 82, -9], [.64, 0, 7], [.84, 104, -11], [1, 34, 9], [1.16, 0, 5], [1.34, 0, 0]] },
-  B: { x: [[0, 0], [.6, .82], [.8, .82], [1, 1]], y: [[0, 0, 3], [.6, 0, 2], [.8, 0, -30], [1, 0, 34], [1.14, 0, 28], [1.4, 0, 0]] },
-  Q: { x: [[0, 0], [.7, .86], [1, 1]], y: [[0, 0, 2], [.42, 0, 0, 1], [.55, 14, 0, -1], [.68, 0, 0, 1], [.84, 0, -13], [1, 0, 21], [1.16, 0, 14], [1.36, 0, 0]] },
-  K: { x: [[0, 0], [.2, .2], [.4, .42], [.6, .62], [1, 1]], y: [[0, 0, 0], [.1, 26, 7], [.2, 0, 0], [.3, 26, -7], [.4, 0, 0], [.5, 26, 7], [.6, 0, -8], [.82, 200, -6], [1, 12, 15], [1.1, 0, 6], [1.24, 0, 0]] },
-};
-const SOUNDS = { P: [["step", 130], ["step", 480], ["swipe", 1010]], R: [["rake", 420, .5]], N: [["gallop", 80, 1, 1100]], B: [["fall", 960, .5], ["swipe", 1030]], Q: [["swipe", 540], ["swipe", 1030]], K: [["step", 230], ["step", 470], ["step", 710], ["swipe", 960]] };
-const CLANG = { P: "capture", R: "clash", N: "clash", B: "capture", Q: "slap", K: "boom" };
+// The rooms and props of each scene; -? is the side that attacks
+const NEEDS = { P: ["dark-?", "lamp", "shadow"], R: ["glass-?", "front-?"], N: ["smash-?", "full", "empty", "splash", "olive"], B: ["slice-?", "lemon"], Q: ["fan-?", "cup", "lid"], K: ["shaft-?", "full", "mat-!"] };
+const needs = (by, vic) => NEEDS[by.toUpperCase()].map((n) => "s/" + n.replace("?", key(by)[0]).replace("!", key(vic)[0]));
 // A piece cut into flat planes, as parts of its picture.
-const PLANES = ["0 0, 50% 0, 50% 34%, 0 26%", "50% 0, 100% 0, 100% 22%, 50% 34%", "0 26%, 50% 34%, 30% 62%, 0 56%", "50% 34%, 100% 22%, 100% 58%, 62% 66%", "50% 34%, 62% 66%, 44% 82%, 30% 62%", "0 56%, 30% 62%, 44% 82%, 0 100%", "44% 82%, 62% 66%, 100% 58%, 100% 80%", "0 100%, 44% 82%, 100% 80%, 100% 100%"];
+const PLANES = ["0 0, 50% 0, 50% 34%, 0 26%", "50% 0, 100% 0, 100% 22%, 50% 34%", "0 26%, 50% 34%, 30% 62%, 0 56%", "50% 34%, 100% 22%, 100% 58%, 62% 66%", "50% 34%, 62% 66%, 44% 82%, 30% 62%", "0 56%, 30% 62%, 44% 82%, 0 100%", "44% 82%, 62% 66%, 100% 58%, 100% 80%", "0 100%, 44% 82%, 100% 80%, 100% 100%"]
+  .map((shape) => { const p = shape.split(",").map((q) => q.trim().split(" ").map((v) => parseFloat(v) / 100)); return { shape, x: p.reduce((s, q) => s + q[0], 0) / p.length, y: p.reduce((s, q) => s + q[1], 0) / p.length }; });
 
-/** Builds one scene. Returns { el, ms, run() } where run() starts it and answers with the animations; cues lists its sounds as [id, ms, volume, length]. */
-export function buildClash(by, vic, end = ENDS[0]) {
-  const A = key(by), V = key(vic), a = A[1], v = V[1], todo = [], go = (el, frames, delay, duration, easing = "linear", fill = "both") => todo.push([el, frames, { delay, duration, easing, fill }]);
-  const [aw, am, af] = SIZE[A], [vw, vm, vf] = SIZE[V], at = TALL[a], vt = TALL[v], px = (n) => `${n}px`;
-  const img = (n, w, m, tall, more = {}) => h("img", { class: "cl-pic", src: pic(n), alt: "", style: { height: px(tall), width: px(w * tall), left: px(-m * w * tall), transformOrigin: `${m * 100}% 100%`, ...more } });
-  const shade = (w) => h("i", { class: "cl-shade", style: { width: px(w * 1.9), height: px(w * .34), left: px(-w * .5), top: px(-w * .26) } });
-  const man = (x, ...kids) => h("div", { class: "cl-man", style: { left: px(x), top: px(FLOOR) } }, ...kids);
-  // the attacker
-  const vx = 850, ax = vx - (af * at + vf * vt) / 2 + 18 - (a === "N" ? 40 : 0), x0 = -260, c = CHARGE[a], long = c.y[c.y.length - 1][0];
-  const body = h("div", { class: "cl-body" }, img(A, aw, am, at)), under = shade(af * at), att = man(0, under, body);
-  go(att, c.x.map(([t, u]) => ({ offset: t, transform: `translateX(${x0 + (ax - x0) * u}px)` })), 0, HIT, c.ease || "linear");
-  go(body, c.y.map(([t, y, r = 0, sx = 1]) => ({ offset: t / long, transform: `translateY(${-y}px) rotate(${r}deg) scaleX(${sx})`, easing: "ease-in-out" })), 0, HIT * long);
-  go(under, c.y.map(([t, y]) => ({ offset: t / long, opacity: 1 - Math.min(.7, y / 200) })), 0, HIT * long);
-  go(body, [{ transform: "none" }, { transform: "rotate(9deg)", offset: .4 }, { transform: "rotate(9deg)", offset: .6 }, { transform: "none" }], 2050, 700, "ease-in-out", "forwards"); // a small bow
-  // the victim trembles, then goes flying
-  const vBody = h("div", { class: "cl-body" }, img(V, vw, vm, vt)), vShade = shade(vf * vt), victim = man(vx, vShade, vBody), H = HIT + 10, w = vw * vt;
-  go(vBody, Array.from({ length: 13 }, (_, k) => ({ transform: `translateX(${k % 12 ? (k % 2 ? 4 : -4) * (k / 12) : 0}px) rotate(${k % 12 ? (k % 2 ? 1.4 : -1.4) * (k / 12) : 0}deg)` })), 420, HIT - 420);
-  const on = (el, from, to, t) => go(el, [{ opacity: from }, { opacity: from, offset: .999 }, { opacity: to }], t - 20, 20); on(vBody, 1, 0, HIT); on(vShade, 1, 0, HIT);
-  const fly = h("div", { class: "cl-fly", style: { width: px(w), height: px(vt), left: px(-w / 2), top: px(-vt / 2) } }, h("img", { src: pic(V), alt: "" })), front = h("i", { class: "cl-front" }), drops = h("div", { class: "cl-drops" });
-  const sx = vx + (.5 - vm) * w, sy = FLOOR - vt / 2, arc = (x1, y1, x2, y2, up, r1, r2, s1, s2, n = 16) => Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return { transform: `translate(${x1 + (x2 - x1) * u}px, ${y1 + (y2 - y1) * u - 4 * up * u * (1 - u)}px) rotate(${r1 + (r2 - r1) * u}deg) scale(${s1 + (s2 - s1) * u})` }; });
-  const burst = (x, y, n, cls, t, reach, fall, half) => { for (let k = 0; k < n; k++) { const q = (k + .5) / n * Math.PI * (half ? 1 : 2) + (k * 7 % 5) * .09, r = reach * (.5 + (k * 13 % 10) / 18), z = 12 + (k * 11 % 5) * 6, e = h("i", { class: `${cls} s${k % 3}`, style: { width: px(z), height: px(z), left: px(x), top: px(y) } }); drops.append(e);
-    go(e, Array.from({ length: 9 }, (_, j) => { const u = j / 8; return { opacity: j === 0 || j === 8 ? 0 : 1, transform: `translate(${Math.cos(q) * r * u}px, ${-Math.sin(q) * r * u + fall * u * u}px) rotate(${u * 400}deg)` }; }), t, 820); } };
-  let last = HIT, acting = [fly]; const cues = [...SOUNDS[a], [CLANG[a], HIT - 30, 1], ["swipe", HIT + 130, .8]];
-  if (end === "glass") { // plop: upside down in the martini, next to the olive
-    const k = Math.min(.8, 215 / vt), land = H + 780, y = WET.y + 4; last = land; on(fly, 0, 1, HIT);
-    go(fly, arc(sx, sy, WET.x, y, Math.min(230, (sy + y) / 2 - 190), 0, 540, 1, k), H, 780, "linear", "forwards");
-    go(fly, [[90, 168], [-26, 186], [18, 176], [-8, 183], [0, 178]].map(([d, r]) => ({ transform: `translate(${WET.x}px, ${y + d}px) rotate(${r}deg) scale(${k})`, easing: "ease-in-out" })), land, 1000, "linear", "forwards");
-    burst(WET.x, WET.y, 18, "wet", land, 230, 330, true); front.classList.add("on"); cues.push(["splash", land - 40, .9], ["laugh", land + 330, .45]);
-  } else if (end === "lens") { // smack into the camera, then it slides down
-    const land = H + 500, k = 760 / Math.max(vt, w); last = land; on(fly, 0, 1, HIT); go(fly, arc(sx, sy, 800, 430, 60, 0, 376, 1, k), H, 500, "ease-in", "forwards");
-    go(fly, [["translate(800px, 430px) rotate(16deg)", 1.1, .86, 0], ["translate(800px, 430px) rotate(16deg)", 1, 1, .12], ["translate(800px, 442px) rotate(16deg)", 1, 1.02, .42], ["translate(790px, 1600px) rotate(6deg)", .97, 1.08, 1]].map(([t, x, y, offset]) => ({ offset, transform: `${t} scale(${x * k}, ${y * k})`, easing: offset > .4 ? "ease-in" : "ease-out" })), land, 1250, "linear", "forwards");
-    cues.push(["slap", land - 50, 1], ["ooh", land + 260, .45]);
-  } else { // it comes apart into flat planes, hangs there like a painting, and drops
-    acting = PLANES.map((shape, k) => { const e = fly.cloneNode(true); e.style.clipPath = `polygon(${shape})`; const [cx, cy] = shape.split(",").map((q) => q.trim().split(" ").map(parseFloat)).reduce(([x, y], [i, j]) => [x + i / 400, y + j / 400], [0, 0]);
-      e.style.transformOrigin = `${cx * 100}% ${cy * 100}%`; on(e, 0, 1, HIT); const dx = 90 + (cx - .5) * 620 + k * 14, dy = (cy - .5) * 420 - 70, r = (k % 2 ? 1 : -1) * (14 + k * 5), to = (x, y, q, z = 1) => ({ transform: `translate(${sx + x}px, ${sy + y}px) rotate(${q}deg) scale(${z})` });
-      go(e, [{ ...to(0, 0, 0), easing: "cubic-bezier(.1,.7,.3,1)" }, { ...to(dx, dy, r, 1.12), offset: .35, easing: "linear" }, { ...to(dx * 1.08, dy - 8, r * 1.35, 1.14), offset: .62, easing: "ease-in" }, to(dx * 1.2, 900, r * 5, 1)], H, 1500, "linear", "forwards"); return e; });
-    cues.push(["crack", HIT, .7], ["ooh", HIT + 420, .4]);
-  }
-  burst(vx - 40, FLOOR - vt * .55, 16, V[0] === "w" ? "red" : "teal", HIT, 380, 300);
-  // where they hit: a fan of flat light, like the beams in the painting
-  const rays = h("i", { class: "cl-rays", style: { left: px(vx - 40), top: px(FLOOR - vt * .55) } }), flash = h("i", { class: "cl-flash" });
-  go(rays, [{ opacity: 0, transform: "scale(.2) rotate(-14deg)" }, { opacity: 1, transform: "scale(1) rotate(0deg)", offset: .25 }, { opacity: .8, transform: "scale(1.1) rotate(4deg)", offset: .6 }, { opacity: 0, transform: "scale(1.3) rotate(9deg)" }], HIT - 20, 520, "ease-out");
-  go(flash, [{ opacity: 0 }, { opacity: .35, offset: .1 }, { opacity: 0 }], HIT - 20, 330);
-  const cam = h("div", { class: "cl-cam" }, h("i", { class: "cl-room" }), rays, victim, att, ...(end === "glass" ? [...acting, front, drops] : [drops, ...acting]), flash);
-  const jolt = (t, z, q) => [[0, 0, 0], [.15, -z, z * .6], [.35, z * .8, -z * .5], [.55, -z * .5, z * .3], [.78, z * .25, 0], [1, 0, 0]].map(([o, x, y]) => [t + o * 380, x, y, q]);
-  const shots = [[0, 0, 0, 1], [HIT, 0, 0, 1.05], ...jolt(HIT + 1, 20, 1.07), ...(last > HIT ? jolt(last + 1, end === "lens" ? 24 : 9, 1.06) : []), [MS, 0, 0, 1.04]];
-  go(cam, shots.map(([t, x, y, q]) => ({ offset: t / MS, transform: `translate(${x}px, ${y}px) scale(${q})` })), 0, MS);
-  const say = h("div", { class: "cl-say" }, h("span", {}, clashName(by, vic)));
-  go(say, [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 1, transform: "none" }], HIT + 170, 300, "ease-out");
-  const stage = h("div", { class: "cl-stage" }, cam, say), el = h("div", { class: "cl", "aria-label": clashName(by, vic), "data-end": end }, stage);
-  go(el, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .94 }, { opacity: 0 }], 0, MS);
-  // a poster of its own in the middle, with the dimmed game round it (Kevin 2026-12-29: "I like the scenes not going all the way to the edges of the screen")
-  const fit = () => { const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, foot = document.querySelector(".fe-bar")?.getBoundingClientRect().top || innerHeight, hh = foot - top, k = Math.min(innerWidth * .74 / 1600, hh * .9 / 900); stage.style.transform = `translate(${innerWidth / 2 - 800 * k}px, ${top + hh / 2 - 450 * k}px) scale(${k})`; };
-  return { el, ms: MS, cues, fit, run: () => todo.map(([e, f, o]) => e.animate(f, o)) };
+/** What a scene is made with. Everything added is a point that moves, with its picture hung on it. */
+function kit(by, vic, ms) {
+  const A = key(by), V = key(vic), cam = h("div", { class: "cl-cam" }), todo = [], cues = [];
+  // keys: [time, { x, y, r (degrees), s, sx, sy, o (opacity) }, easing to the next]; what a key leaves out stays as it was
+  const mv = (el, keys, ease = "ease-in-out") => { let now = { x: 0, y: 0, r: 0, s: 1, sx: 1, sy: 1, o: 1 }; const all = keys.slice().sort((a, b) => a[0] - b[0]).map(([t, k, e]) => { now = { ...now, ...k }; return { t, e: e || ease, ...now }; });
+    if (all[0].t > 0) all.unshift({ ...all[0], t: 0 }); if (all[all.length - 1].t < ms) all.push({ ...all[all.length - 1], t: ms });
+    todo.push([el, all.map((k) => ({ offset: Math.min(1, k.t / ms), easing: k.e, opacity: k.o, transform: `translate(${k.x}px, ${k.y}px) rotate(${k.r}deg) scale(${k.s * k.sx}, ${k.s * k.sy})` }))]); return el; };
+  const put = (el, into = cam) => { into.append(el); return el; };
+  const point = (...kids) => h("div", { class: "cl-it" }, ...kids);
+  // a picture hung on a point: ax, ay = which part of it is on the point
+  const hang = (n, w, tall, ax, ay, more = {}) => h("img", { src: pic(n), alt: "", style: { width: px(w), height: px(tall), left: px(-ax * w), top: px(-ay * tall), ...more } });
+  const prop = (n, w, tall, ax = .5, ay = 1) => point(hang(`s/${n}`, w, tall, ax, ay));
+  const wide = (k, tall) => SIZE[k][0] * tall, foot = (k, tall) => SIZE[k][2] * tall;
+  const flip = (k) => (k === V && V[1] === "N" ? { transform: "scaleX(-1)" } : {}), mid = (k) => (k === V && V[1] === "N" ? 1 - SIZE[k][1] : SIZE[k][1]); // the horse that is taken looks at the one who does it
+  const man = (k, tall) => point(h("i", { class: "cl-shade", style: { width: px(foot(k, tall) * 1.25), height: px(foot(k, tall) * .16), left: px(-foot(k, tall) * .625), top: px(-foot(k, tall) * .09) } }), hang(k, wide(k, tall), tall, mid(k), 1, flip(k)));
+  const loose = (k, tall) => point(hang(k, wide(k, tall), tall, .5, .5, flip(k))); // held by its middle
+  const planes = (k, tall) => PLANES.map((p) => { const w = wide(k, tall), e = point(hang(k, w, tall, p.x, p.y, { clipPath: `polygon(${p.shape})` })); return { e, x: (p.x - .5) * w, y: (p.y - .5) * tall, u: p.x - .5, v: p.y - .5 }; });
+  const room = (n) => put(h("i", { class: "cl-room", style: { backgroundImage: `url(${pic(`s/${n}-${A[0]}`)})` } }));
+  const at = (t, from, to) => [[0, { ...from, o: 0 }], [t - 1, {}], [t, { ...to, o: 1 }]]; // not there until t
+  const burst = (x, y, t, n, cls, reach, fall, half, into) => { for (let k = 0; k < n; k++) { const q = (k + .5) / n * Math.PI * (half ? 1 : 2) + (k * 7 % 5) * .09, r = reach * (.5 + (k * 13 % 10) / 18), z = 12 + (k * 11 % 5) * 7, e = put(point(h("i", { class: `cl-bit ${cls} s${k % 3}`, style: { width: px(z), height: px(z), left: px(-z / 2), top: px(-z / 2) } })), into);
+    mv(e, [...at(t, { x, y }, {}), ...[.25, .5, .75, 1].map((u) => [t + 850 * u, { x: x + Math.cos(q) * r * (1 - (1 - u) ** 2), y: y - Math.sin(q) * r * (1 - (1 - u) ** 2) + fall * u * u, r: u * 400, o: u === 1 ? 0 : 1 }])], "linear"); } };
+  const rays = (x, y, t) => mv(put(point(h("i", { class: "cl-rays" }))), [[0, { x, y, o: 0, s: .2, r: -14 }], [t - 20, {}, "ease-out"], [t + 110, { o: 1, s: 1, r: 0 }], [t + 300, { o: .8, s: 1.1, r: 4 }], [t + 500, { o: 0, s: 1.3, r: 9 }]]);
+  // the camera leans in and jumps at each knock [time, how hard]
+  const shake = (knocks, zoom = 1.06) => { const keys = [[0, { s: 1 }]]; let z = 1; knocks.forEach(([t, k], i) => { z = 1 + (zoom - 1) * (i + 1) / knocks.length; keys.push([t, { x: 0, y: 0, s: 1 + (zoom - 1) * i / knocks.length }], [t + 45, { x: -k, y: k * .6, s: z }], [t + 110, { x: k * .8, y: -k * .5 }], [t + 190, { x: -k * .5, y: k * .3 }], [t + 290, { x: k * .25, y: 0 }], [t + 380, { x: 0, y: 0 }]); }); keys.push([ms, { s: z + .015 }]); mv(cam, keys, "ease-out"); };
+  const tremble = (x, y, from, to) => Array.from({ length: Math.round((to - from) / 55) }, (_, k, n = (to - from) / 55) => [from + k * 55, { x: x + (k % 2 ? 5 : -5) * (k / n), r: (k % 2 ? 1.6 : -1.6) * (k / n), y }]);
+  return { A, V, ms, cam, todo, cues, mv, put, point, hang, prop, wide, foot, man, loose, planes, room, at, burst, rays, shake, tremble, bits: V[0] === "w" ? "red" : "teal", say: (...c) => cues.push(...c) };
 }
 
-let turn = 0;
+const SCENES = {
+  P(k) { // The Shadow: a very small pawn, a lamp, and what it looks like on the wall
+    const { A, V, mv, put, man, room, prop, at } = k, vt = TALL[V[1]] * .76, half = k.foot(V, vt) / 2, x = 1105, y = 778, on = 760, over = 1660; room("dark");
+    const light = put(h("i", { class: "cl-room", style: { backgroundImage: `url(${pic("s/lamp")})` } })); mv(light, [[0, { o: 0 }], [on, { o: 0 }], [on + 30, { o: .9 }], [on + 80, { o: .25 }], [on + 130, { o: 1 }]], "linear");
+    mv(put(prop("shadow", 226, 524)), [[0, { x: 800, y: 692, o: 0, sx: .5, sy: .12 }], [on + 60, {}], [on + 130, { o: 1 }, "cubic-bezier(.3,0,.2,1)"], [1420, { x: 890, sx: 1.12, sy: 1 }], [2150, {}, "ease-out"], [2300, { y: 640, r: -2 }, "ease-in"], [2450, { y: 692, r: 0 }, "ease-out"], [2600, { y: 640, r: 2 }, "ease-in"], [2750, { y: 692, r: 0 }]]);
+    const lamp = put(h("div", { class: "cl-lamp" }, h("i"), h("i"), h("i"))); lamp.setAttribute("aria-hidden", "true");
+    // the victim looks up, shakes, and goes over like a tree
+    const it = k.point(k.hang(V, k.wide(V, vt), vt, .5 + half / k.wide(V, vt), 1, V[1] === "N" ? { transform: "scaleX(-1)" } : {}));
+    mv(put(it), [[0, { x: x + half, y }], ...k.tremble(x + half, y, 1000, over), [over, { x: x + half, r: -5 }, "cubic-bezier(.6,0,1,.6)"], [over + 330, { r: 90 }, "ease-out"], [over + 430, { r: 80 }, "ease-in"], [over + 530, { r: 90 }, "ease-out"], [over + 590, { r: 87 }, "ease-in"], [over + 650, { r: 90 }]]);
+    mv(put(man(A, 215)), [[0, { x: -120, y: 800 }, "ease-out"], [170, { x: 30, y: 725, r: 8 }, "ease-in"], [340, { x: 170, y: 800, r: 0 }, "ease-out"], [510, { x: 290, y: 725, r: 8 }, "ease-in"], [680, { x: 400, y: 800, r: 0 }], [2150, {}, "ease-out"], [2300, { y: 745, r: -5 }, "ease-in"], [2450, { y: 800, r: 0 }, "ease-out"], [2600, { y: 745, r: 5 }, "ease-in"], [2750, { y: 800, r: 0 }]]);
+    k.burst(x + half + vt * .5, y, over + 330, 12, k.bits, 210, 160, true); k.shake([[over + 330, 13]], 1.04);
+    k.say(["step", 170], ["step", 510], ["chess", on, 1], ["dun", on + 130, .55, 1500], ["gasp", 1250, .5], ["boom", over + 320, .7], ["laugh", over + 620, .4]); return over;
+  },
+  R(k) { // Garnish: one shove, and head first into the martini
+    const { A, V, mv, put, room, at } = k, t = 860, land = 1760, at_ = 430, vt = TALL[V[1]], x = 655, y = 716, hit = x - k.foot(A, at_) / 2 - k.foot(V, vt) / 2 + 16, s = Math.min(.92, 335 / vt, 280 / k.wide(V, vt)); room("glass");
+    mv(put(k.man(A, at_)), [[0, { x: -230, y: 700, r: 0 }], [330, { x: 40, r: 4 }], [520, { x: 20, r: -8 }, "cubic-bezier(.6,0,1,.7)"], [t, { x: hit, y: 706, r: 9 }, "ease-out"], [t + 160, { x: hit - 10, r: 13 }], [t + 560, { x: 392, y: 703, r: 0 }], [land + 500, {}], [land + 750, { r: 7 }], [land + 950, { r: 0 }]]);
+    const stand = put(k.man(V, vt)); mv(stand, [[0, { x, y }], ...k.tremble(x, y, 380, t), [t, { x, r: 0 }], [t + 1, { o: 0 }]], "linear");
+    const x1 = 1078, y1 = 262, y0 = y - vt / 2, arc = Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [t + (land - t) * u, { x: x + (x1 - x) * u, y: y0 + (y1 - y0) * u - 4 * (y0 / 2 + 50) * u * (1 - u), r: 552 * u, s: 1 + (s - 1) * u, o: 1 }]; });
+    const fly = put(k.loose(V, vt)); mv(fly, [[0, { x, y: y0, o: 0 }], [t - 1, {}], ...arc, [land + 90, { y: y1 + 78, r: 566 }, "ease-in-out"], [land + 330, { y: y1 - 34, r: 544 }, "ease-in-out"], [land + 560, { y: y1 + 16, r: 558 }, "ease-in-out"], [land + 780, { y: y1 - 6, r: 550 }, "ease-in-out"], [land + 960, { y: y1, r: 553 }]], "linear");
+    put(h("img", { class: "cl-near", src: pic(`s/front-${A[0]}`), alt: "" })); k.burst(1085, 262, land, 20, "wet", 330, 330, true); k.rays(x - 60, y - vt * .5, t); k.burst(x - 40, y - vt * .5, t, 12, k.bits, 300, 260); k.shake([[t, 18], [land, 9]]);
+    k.say(["rake", 280, .5], ["swipe", t - 60, .7], ["clash", t - 20, 1], ["fall", t + 220, .6], ["splash", land - 40, .9], ["laugh", land + 330, .4]); return t;
+  },
+  N(k) { // Smashed: a charge down the light, and the other piece comes apart like the painting it is
+    const { A, V, mv, put, room, prop, at } = k, t = 880, vt = TALL[V[1]] * .98, x = 850, y = 772, gx = 1160, gy = 806, g = 330, tip = t + 170; room("smash");
+    const deg = (r, d) => [gx + Math.sin(r * Math.PI / 180) * d, gy - Math.cos(r * Math.PI / 180) * d], [mx, my] = deg(27, g * .93), sway = [[tip, {}, "ease-in"], [tip + 230, { r: 27 }, "ease-out"], [tip + 380, { r: 21 }], [tip + 560, { r: 25 }], [k.ms, { r: 28 }]];
+    mv(put(prop("full", g * .955, g)), [[0, { x: gx, y: gy }], ...sway]); const full = k.cam.lastChild; const empty = put(prop("empty", g * .925, g)); mv(empty, [[0, { x: gx, y: gy }], ...sway]);
+    mv(full.firstChild, [[0, {}], [tip + 150, {}], [tip + 210, { o: 0 }]], "linear"); mv(empty.firstChild, [[0, { o: 0 }], [tip + 130, {}], [tip + 180, { o: 1 }]], "linear");
+    mv(put(prop("splash", 340, 309, .06, .97)), [[0, { x: mx - 26, y: my + 40, o: 0, s: .1, r: 14 }], [tip + 140, {}], [tip + 150, { o: 1 }, "cubic-bezier(.1,.8,.3,1)"], [tip + 420, { s: 1, r: 4 }, "linear"], [k.ms - 380, { s: 1.08, r: 1, x: mx - 18, y: my + 48 }, "ease-in"], [k.ms, { o: 0, y: my + 190, s: 1.1 }]]);
+    mv(put(prop("olive", 84, 77, .5, .5)), [[0, { x: gx + 40, y: gy - g * .84, r: -20 }], ...[0, .25, .5, .75, 1].map((u) => [tip + 120 + 1500 * u, { x: gx + 40 + 330 * u, y: gy - g * .84 - 760 * u * (1 - u) + 40 * u, r: -20 + 420 * u }])], "linear");
+    const stand = put(k.man(V, vt)); mv(stand, [[0, { x, y }], ...k.tremble(x, y, 250, t), [t, { x, r: 0 }], [t + 1, { o: 0 }]], "linear");
+    k.rays(x - 30, y - vt * .5, t);
+    k.planes(V, vt).forEach((p, i) => { const X = x + p.x, Y = y - vt / 2 + p.y, dx = 95 + p.u * 330 - p.v * 170, dy = p.v * 90 - 60 - (i % 3) * 16, r = (i % 2 ? 1 : -.6) * (16 + i * 4) + 10, last = p.v > .3 ? 0 : 26; mv(put(p.e), [...at(t, { x: X, y: Y }, {}).slice(0, 2), [t, { o: 1 }, "cubic-bezier(.1,.8,.3,1)"], [t + 330, { x: X + dx, y: Y + dy, r, s: 1.06 }, "linear"], [k.ms - 420, { x: X + dx * 1.18, y: Y + dy + last, r: r * 1.35 }, "ease-in"], [k.ms, { y: Y + dy + 330, r: r * 2 }]]); });
+    k.burst(x, y - vt * .5, t, 18, k.bits, 420, 260);
+    mv(put(k.point(k.hang(A, k.wide(A, 500), 500, .46, 1))), [[0, { x: -330, y: 330, r: 26 }, "ease-out"], [190, { x: -140, y: 330, r: 4 }, "ease-in"], [400, { x: 60, y: 560, r: 26 }, "ease-out"], [620, { x: 260, y: 480, r: 2 }, "cubic-bezier(.5,0,1,.8)"], [t, { x: 520, y: 680, r: 25 }, "cubic-bezier(.1,.8,.3,1)"], [t + 260, { x: 560, y: 700, r: 17 }, "linear"], [k.ms, { x: 585, y: 710, r: 13 }]]);
+    k.shake([[t, 24], [tip + 230, 7]], 1.07); k.say(["gallop", 60, 1, 900], ["swipe", t - 120, .7], ["crack", t - 10, .9], ["clash", t, .9], ["splash", tip + 120, .7], ["ooh", t + 520, .4]); return t;
+  },
+  B(k) { // Sliced: one clean stroke, a pause, and a slice of lemon where the middle was
+    const { A, V, mv, put, room, prop, at } = k, t = 900, part = 1370, vt = TALL[V[1]], w = k.wide(V, vt), x = 800, y = 766, L = x - w / 2, T = y - vt, turned = V[1] === "N", c = CUT[V], cx = L + (turned ? w - c[0] * vt : c[0] * vt), cw = c[1] * vt, line = (u) => (c[2] * vt + (u - .5) * w * SLOPE) / vt * 100, cy = T + c[2] * vt + (cx - x) * SLOPE; room("slice");
+    const whole = put(k.point(k.hang(V, w, vt, .5, 1, turned ? { transform: "scaleX(-1)" } : {}))); mv(whole, [[0, { x, y }], ...k.tremble(x, y, 420, t - 40), [t - 40, { x, r: 0 }], [part - 60, {}], [part - 30, { r: 1 }], [part, { r: 0 }], [part + 1, { o: 0 }]], "linear");
+    const half = (top) => { const f = turned ? { transform: "scaleX(-1)" } : {}, a = turned ? line(1) : line(0), b = turned ? line(0) : line(1), box = h("div", { class: "cl-half", style: { width: px(w), height: px(vt), left: px(-w / 2), top: px(top ? -vt * .3 : -vt), clipPath: top ? `polygon(0 0, 100% 0, 100% ${line(1)}%, 0 ${line(0)}%)` : `polygon(0 ${line(0)}%, 100% ${line(1)}%, 100% 100%, 0 100%)` } }, h("img", { src: pic(V), alt: "", style: { width: "100%", height: "100%", left: 0, top: 0, ...f } })); return k.point(box); };
+    mv(put(half(false)), [...at(part, { x, y }, {}), [part + 420, {}], [part + 560, { r: -3 }], [part + 700, { r: 1.5 }], [part + 840, { r: 0 }]]);
+    mv(put(prop("lemon", 100, 100, .5, .5)), [...at(part, { x: cx, y: cy, r: ANGLE, sx: cw / 104, sy: cw / 104 * .46 }, {}), [part + 420, {}], [part + 520, { y: cy - 8 }], [part + 640, { y: cy }]]);
+    const go = Math.max(cw, 120), ty = T + vt * .3, fx = Math.min(1120, x + go * 1.5 + 90), fy = 772 - Math.min(w, vt * c[2]) * .42; // the top half slides off down the cut and lands on its side
+    mv(put(half(true)), [...at(part, { x, y: ty }, {}).slice(0, 2), [part, { o: 1 }, "cubic-bezier(.5,0,.9,.6)"], [part + 330, { x: x + go * .8, y: ty + go * .8 * SLOPE, r: 6 }, "cubic-bezier(.4,.2,.9,.6)"], [part + 620, { x: fx, y: fy, r: 96 }, "ease-out"], [part + 740, { x: fx + 14, y: fy - 34, r: 104 }, "ease-in"], [part + 860, { x: fx + 24, y: fy, r: 112 }]]);
+    // the stroke, and the bishop with two ghosts behind it
+    mv(put(k.point(h("i", { class: "cl-stroke" }))), [[0, { x: cx, y: cy, r: ANGLE, sx: 0, o: 1 }], [t - 30, {}, "ease-out"], [t + 90, { sx: 1 }], [t + 200, {}], [t + 420, { sy: .1, o: 0 }]]);
+    const run = (d) => [[0, { x: -190, y: 700, r: 4 }, "cubic-bezier(.2,.6,.3,1)"], [520, { x: 300, y: 742, r: 2 }], [t - 90, { x: 262, r: -15 }, "cubic-bezier(.7,0,.6,1)"], [t + 90, { x: 1330, y: 768, r: 24 }, "ease-out"], [t + 260, { x: 1372, r: 12 }], [t + 520, { r: 0 }], [part + 900, {}], [part + 1080, { r: -9 }], [part + 1330, { r: 0 }]].map(([a, b, e], i) => [i > 1 ? a + d : a, b, e]);
+    [70, 35].forEach((d, i) => { const e = k.point(k.hang(A, k.wide(A, 430), 430, SIZE[A][1], 1)), g = put(k.point(e)); mv(e, run(d)); mv(g, [[0, { o: 0 }], [t - 70, {}], [t - 40, { o: .3 + i * .2 }], [t + 130, {}], [t + 200, { o: 0 }]], "linear"); });
+    mv(put(k.man(A, 430)), run(0)); k.shake([[t + 40, 8], [part + 620, 10]], 1.05); k.burst(fx, 772, part + 620, 8, k.bits, 170, 120, true);
+    k.say(["slide", 60, .4, 600], ["swipe", t - 60, 1], ["snap", t, .6], ["crack", part - 20, .5], ["slide", part + 60, .5, 420], ["boom", part + 610, .5], ["ooh", part + 640, .4]); return t;
+  },
+  Q(k) { // Shaken, not stirred
+    const { A, V, mv, put, room, prop, at } = k, t = 660, vt = TALL[V[1]] * .92, qt = 450, x = 640, y = 782, X = 980, Y = 800, cupH = 372, cupW = 278, lidH = 179, hit = x - k.foot(A, qt) / 2 - k.foot(V, vt) / 2 + 14, inn = 1120, shut = 1290, stop = 2180, pop = 2330; room("fan");
+    const s = Math.min(.62, 210 / vt, 200 / k.wide(V, vt)), top = Y - cupH, y0 = y - vt / 2;
+    const stand = put(k.man(V, vt)); mv(stand, [[0, { x, y }], ...k.tremble(x, y, 240, t), [t, { x, r: 0 }], [t + 1, { o: 0 }]], "linear");
+    const arc = Array.from({ length: 11 }, (_, i) => { const u = i / 10; return [t + (inn - t) * u, { x: x + (X - x) * u, y: y0 + (top - 30 - y0) * u - 4 * 190 * u * (1 - u), r: 380 * u, s: 1 + (s - 1) * u, o: 1 }]; });
+    mv(put(k.loose(V, vt)), [[0, { x, y: y0, o: 0 }], [t - 1, {}], ...arc, [inn + 110, { y: Y - 120 }], [inn + 111, { o: 0 }]], "linear");
+    // what is left comes out of the top
+    k.planes(V, vt * .62).forEach((p, i) => { const q = (i + .5) / 8, dx = (q - .5) * 760, up = 210 + (i * 5 % 4) * 45, end = 770 - (i % 3) * 8; mv(put(p.e), [[0, { x: X, y: top + 30, o: 0, s: .4 }], [pop - 1, {}], ...[0, .2, .4, .6, .8, 1].map((u) => [pop + 760 * u, { x: X + dx * u, y: top + 30 + (end - top - 30) * u * u - up * 3 * u * (1 - u) * .9, r: (i % 2 ? 1 : -1) * 260 * u, s: .4 + .6 * Math.min(1, u * 3), o: 1 }]), [pop + 840, { y: end - 16 }], [pop + 920, { y: end }]], "linear"); });
+    k.burst(X, top + 10, pop, 20, "wet", 420, 480, true);
+    const rock = []; for (let i = 0; i < 8; i++) rock.push([shut + 130 + i * 90, { x: X + (i % 2 ? 46 : -46), y: Y - 120 - (i % 3) * 26, r: i % 2 ? 17 : -17 }]);
+    const cup = k.point(k.hang("s/cup", cupW, cupH, .5, 1)), lid = k.point(k.hang("s/lid", cupW, lidH, .5, 1)), both = put(k.point(h("i", { class: "cl-shade", style: { width: "230px", height: "26px", left: "-115px", top: "-15px" } }), lid, cup));
+    mv(both, [[0, { x: X, y: Y }], [shut, {}], ...rock, [stop - 60, { x: X, y: Y - 70, r: 0 }, "ease-in"], [stop, { y: Y }, "ease-out"], [stop + 60, { sy: .94, sx: 1.04 }], [stop + 140, { sy: 1, sx: 1 }], [pop - 30, { sy: .95, sx: 1.03 }], [pop + 60, { sy: 1, sx: 1 }]]);
+    mv(lid, [[0, { x: 330, y: -4, r: 0 }], [inn - 210, {}, "ease-out"], [inn + 10, { x: 170, y: -cupH - 190, r: 20 }, "ease-in"], [shut, { x: 0, y: -cupH + 4, r: 0 }], [pop, {}, "ease-out"], [pop + 260, { x: 160, y: -cupH - 330, r: 150 }, "ease-in"], [pop + 640, { x: 420, y: -8, r: 360 }, "ease-out"], [pop + 740, { y: -34, r: 352 }, "ease-in"], [pop + 840, { y: -4, r: 360 }]]);
+    const beat = Array.from({ length: 5 }, (_, i) => [shut + 130 + i * 180, { r: i % 2 ? 7 : -7, x: 330 }]); k.rays(x - 40, y - vt * .5, t);
+    mv(put(k.man(A, qt)), [[0, { x: -200, y: 790, r: 3 }], [420, { x: 200, r: -12 }, "cubic-bezier(.6,0,1,.7)"], [t, { x: hit, r: 17 }, "ease-out"], [t + 180, { r: 11 }], [t + 480, { x: 330, r: 0 }], [shut, {}], ...beat, [stop, { r: 0 }], [pop + 500, {}], [pop + 680, { r: 8 }], [pop + 880, { r: 0 }]]);
+    k.shake([[t, 14], [stop, 11], [pop, 9]], 1.05); k.say(["swipe", 480], ["slap", t - 20, .9], ["swipe", t + 160, .6], ["chess", shut - 20, 1], ["dice", shut + 90, 1, 850], ["stamp", stop - 20, .6], ["bubbly", pop - 30, .8], ["ooh", pop + 420, .35]); return t;
+  },
+  K(k) { // The Coaster: straight down, all the way
+    const { A, V, mv, put, room, prop, at } = k, t = 1050, vt = TALL[V[1]], x = 800, y = 782; room("shaft");
+    const jump = (gx, d) => [[0, { x: gx, y: 806 }], [t, {}, "ease-out"], [t + 190, { y: 716, r: 11 * d }, "ease-in"], [t + 380, { y: 806, r: 0 }, "ease-out"], [t + 460, { y: 788, r: -5 * d }, "ease-in"], [t + 540, { y: 806, r: 0 }], [t + 1110, {}, "ease-out"], [t + 1190, { y: 778, r: 4 * d }, "ease-in"], [t + 1270, { y: 806, r: 0 }]];
+    mv(put(prop("full", 267, 280)), jump(300, -1)); mv(put(prop("full", 267, 280)), jump(1300, 1));
+    mv(put(k.point(h("i", { class: "cl-gloom" }))), [[0, { x, y: y + 4, s: .1, o: 0 }], [250, { o: .2 }], [t, { s: 1, o: .85 }], [t + 200, { o: .5 }]], "ease-in");
+    mv(put(k.man(V, vt)), [[0, { x, y }], ...k.tremble(x, y, 420, t - 55), [t - 55, { x, r: 0 }], [t, { sx: 1.7, sy: .05 }], [t + 1, { o: 0 }]], "linear");
+    mv(put(prop(`mat-${V[0]}`, 430, 149, .5, .52)), [...at(t, { x, y: y + 4, sx: .8, sy: .6 }, {}), [t + 110, { sx: 1.12, sy: 1.1 }], [t + 230, { sx: 1, sy: 1 }], [t + 1110, {}], [t + 1160, { sy: .88 }], [t + 1240, { sy: 1 }]]);
+    k.rays(x, y - 60, t); k.burst(x, y - 30, t, 24, k.bits, 520, 330, true); k.burst(x, y - 30, t, 10, "wet", 620, 260, true);
+    mv(put(k.point(k.hang(A, k.wide(A, 520), 520, .498, 1))), [[0, { x, y: -60 }], [t - 330, {}, "cubic-bezier(.6,0,1,.7)"], [t, { y: y - 8 }, "ease-out"], [t + 70, { sy: .84, sx: 1.12 }], [t + 200, { sy: 1.05, sx: .97 }], [t + 300, { sy: 1, sx: 1 }], [t + 600, {}, "ease-out"], [t + 860, { y: y - 165, r: -6 }, "ease-in"], [t + 1110, { y: y - 8, r: 0 }, "ease-out"], [t + 1170, { sy: .93, sx: 1.05 }], [t + 1260, { sy: 1, sx: 1 }]]);
+    k.shake([[t, 28], [t + 1110, 9]], 1.07); k.say(["fall", t - 700, .7, 700], ["boom", t - 20, 1], ["splat", t, .8], ["gasp", t + 330, .4], ["stamp", t + 1100, .6]); return t;
+  },
+};
+const LONG = { P: 3200, R: 3100, N: 3000, B: 3200, Q: 3600, K: 3000 };
+
+/** Builds one scene. Returns { el, ms, run() } where run() starts it and answers with the animations; cues lists its sounds as [id, ms, volume, length]. */
+export function buildClash(by, vic) {
+  const a = by.toUpperCase(), ms = LONG[a], k = kit(by, vic, ms), t = SCENES[a](k);
+  const say = h("div", { class: "cl-say" }, h("span", {}, clashName(by, vic))); k.mv(say, [[0, { x: -60, o: 0 }], [t + 170, {}, "ease-out"], [t + 470, { x: 0, o: 1 }]]);
+  const stage = h("div", { class: "cl-stage" }, k.cam, say), el = h("div", { class: "cl", "aria-label": clashName(by, vic) }, stage);
+  k.todo.push([el, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .94 }, { opacity: 0 }]]);
+  // a poster of its own in the middle, with the dimmed game round it (Kevin 2026-12-29: "I like the scenes not going all the way to the edges of the screen")
+  const fit = () => { const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, foot = document.querySelector(".fe-bar")?.getBoundingClientRect().top || innerHeight, hh = foot - top, z = Math.min(innerWidth * .74 / 1600, hh * .9 / 900); stage.style.transform = `translate(${innerWidth / 2 - 800 * z}px, ${top + hh / 2 - 450 * z}px) scale(${z})`; };
+  return { el, ms, cues: k.cues, fit, run: () => k.todo.map(([e, f]) => e.animate(f, { duration: ms, fill: "both" })) };
+}
+
 /** Plays the scene over the dimmed board; a click or a key moves on. */
 export async function clash(by, vic) {
-  await Promise.race([fetchPics(["scene", key(by), key(vic)]), new Promise((r) => setTimeout(r, 2500))]);
-  const s = buildClash(by, vic, ENDS[turn++ % 3]); document.body.append(s.el); s.fit(); s.run();
+  await Promise.race([fetchPics([...needs(by, vic), key(by), key(vic)]), new Promise((r) => setTimeout(r, 2500))]);
+  const s = buildClash(by, vic); document.body.append(s.el); s.fit(); s.run();
   const stops = s.cues.map(([id, t, vol = 1, len]) => { const stop = sound(id, { delay: t / 1000, vol }); if (len) setTimeout(stop, t + len); return stop; });
   await new Promise((done) => {
     const off = () => { clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); removeEventListener("gamesroom:leave", cut); removeEventListener("resize", s.fit); s.el.remove(); done(); };
