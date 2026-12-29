@@ -24,7 +24,7 @@ import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
 import { mural, warmMurals, MURALS } from "../lib/reelmural.js";
-import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes } from "../lib/reelscenes.js";
+import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes, answerPic, warmAnswers } from "../lib/reelscenes.js";
 import { RESTART_SVG, trophyMoment, howToPage } from "../lib/ui.js";
 import { HOWTO } from "../data/howto.js";
 import { earn } from "../lib/trophies.js";
@@ -465,8 +465,8 @@ export default function play(root, game) {
     // the celebrations
     const loud = soundOn() && globalSound(), star = { color: chipCol(p), icon: tokenAt(p) };
     if (jewel) { snd("perfect"); later(() => snd("crowd"), 500); }
-    else if (right && nxt !== "win") fx.right({ sound: loud, won: [star], sub: isCpu(p) ? p.name : "" });
-    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".ny-left"), sub: isCpu(p) ? p.name : "" });
+    else if (right && nxt !== "win") { snd("right"); answerPic(true, { line: `Correct, ${p.name}. Roll again` }); }
+    else if (!right) { snd(i < 0 ? "timeup" : "wrong"); const ans = Q.answers[Q.correct]; answerPic(false, { line: ans.length > 34 ? `Bad luck, ${p.name}` : `The answer was ${ans}`, timeout: i < 0 }); }
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
     if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, 4800);
@@ -582,7 +582,7 @@ export default function play(root, game) {
     saveGame();
     const g = G, open = () => {
       if (!UI.alive || G !== g) return;
-      gameMusic(); warmScenes();
+      gameMusic(); warmScenes(); warmAnswers();
       curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); } } });
     };
     // The hotel explains the game (lib/reelscenes.js), on the phones too. `?nobrief` in the address skips it, for the tests.
