@@ -1,9 +1,11 @@
 // The Sum of the Gods tile: a still marble tablet that, every so often, gets a burst of electricity round its
 // edge and through its letters (Kevin 2026-12-26: "i just occasionally want the electricity to activate").
+// On the curtains (Kevin 2026-12-29) it goes off as soon as the logo is up; in the lobby, once the curtains are out of the way.
 // Nothing is drawn between bursts. Always plays, even with reduced motion on, like every other logo effect.
 const { sin, max, min, floor, hypot, random } = Math;
 const LONG = 2.1;                                  // seconds a burst lasts
 const FIRST = 2.6, REST = [6.5, 5];                // seconds before the first one, then between them (at least, plus up to)
+const SOON = 0.35, CURTAIN_REST = 1.6;             // on the curtains: seconds after the logo comes up, and between bursts if the curtains stay shut
 const W = 350, H = 212, PAD = 36;                  // the tablet and the room round it, in drawing units
 const clamp = (v) => max(0, min(1, v));
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
@@ -52,10 +54,13 @@ export function drawCrackle(X, t, seed) {
 }
 
 class CrackleLogo extends HTMLElement {
-  connectedCallback() { this.wait(FIRST + random()); }
+  connectedCallback() { this.show = this.closest(".curtain"); this.wait(this.show ? 0.1 : FIRST + random()); }
   disconnectedCallback() { clearTimeout(this.timer); cancelAnimationFrame(this.raf); }
   wait(s) { clearTimeout(this.timer); this.timer = setTimeout(() => this.burst(), s * 1000); }
   burst() {
+    // not up on the curtains yet, or still behind them: look again in a moment
+    if (this.show ? !this.show.classList.contains("showing") : document.documentElement.classList.contains("curtained")) { this.late = true; return this.wait(0.1); }
+    if (this.late) { this.late = false; return this.wait(SOON); }
     const img = this.querySelector("img"), c = this.querySelector("canvas"), wide = c.clientWidth;
     if (document.hidden || !wide || !img.complete || !img.naturalWidth) return this.wait(REST[0]);
     makeArt(img);
@@ -64,7 +69,7 @@ class CrackleLogo extends HTMLElement {
     const step = (now) => {
       const t = max(0, now - from) / 1000;
       X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, c.width, c.height);
-      if (t >= LONG) return this.wait(REST[0] + random() * REST[1]);
+      if (t >= LONG) return this.wait(this.show ? CURTAIN_REST : REST[0] + random() * REST[1]);
       X.setTransform(k, 0, 0, k, PAD * k, PAD * k); drawCrackle(X, t, seed);
       this.raf = requestAnimationFrame(step);
     };
