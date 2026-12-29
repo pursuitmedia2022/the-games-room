@@ -77,7 +77,7 @@ export default {
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
         if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
-        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" || m[1] === "chickens" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" ? 400_000_000 : m[1] === "chickens" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
       }

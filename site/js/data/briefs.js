@@ -79,8 +79,8 @@ export const BRIEFS = {
     rules: [["Act one", "You get three candles."], ["Act two", "A wrong answer, and I blow one out. Pfft!"], ["The finale", "Last candle burning wins."]], go: "Curtain up!" },
   "wordsmith": { kind: "paper", who: "Wizzo the Unwise", bg: "wordsmith/film/stage.webp", right: true, title: "spell", say: "Something I can’t do. Hence the frog.",
     rules: [["Make words", "from your seven tiles."], ["Join them on", "to a word that’s already there."], ["Coloured squares", "score extra."], ["Most points", "wins."]], go: "Spell it out!" },
-  "last-million": { kind: "paper", who: "Great Aunt Goldie", bg: "last-million/vault.webp", title: "I’m spending the lot!", say: "There’s a million left. Grab some before I buy a yacht.",
-    rules: [["Right", "More money goes in the tank."], ["Wrong", "You’re out, with nothing. Oops!"], ["Each time", "Take the cash and run, or stay for more?"]], sign: "Goldie x", go: "Show me the money!" },
+  "last-million": { kind: "paper", who: "Great Aunt Goldie", bg: "last-million/gallery/room.webp", title: "I’m spending the lot!", say: "Take ten thousand each. Make it grow before I buy a yacht.",
+    rules: [["First", "See the subject. Choose how much to go for."], ["Right", "It lands on your pile. Up you go!"], ["Wrong", "You lose half of that. Oops!"]], sign: "Goldie x", go: "Show me the money!" },
   "holdem": { kind: "paper", who: "The Baron", bg: "doghouse/film/hall.webp", right: true, title: "Club rules", say: "No barking. No sniffing. No eating the cards. Again.",
     rules: [["Two cards", "are yours. Don’t show anybody."], ["Five more", "are shared. Make your best hand."], ["Bet, bluff or fold", "Most chips wins."], ["Lose the lot?", "It’s the kennel for you."]], go: "Good dog. Deal!" },
 };

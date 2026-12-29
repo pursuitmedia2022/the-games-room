@@ -1,9 +1,7 @@
 // The Last Million: plays solo runs and a TV with phones to the end through the real Worker (run `npm run dev:nologin` first).
-// Usage: node tests/lastmillion.mjs http://127.0.0.1:8787 [shots-dir] [solo|million|bust|party|music] [phones, 2 to 8]
+// Usage: node tests/lastmillion.mjs http://127.0.0.1:8787 [shots-dir] [solo|double|broke|party|piles|music] [phones, 2 to 8]
 import { createRequire } from "node:module";
 import { QUESTIONS } from "../site/js/data/questions.js";
-import { readFileSync } from "node:fs";
-const PRIZES = JSON.parse(readFileSync(new URL("../site/js/games/last-million.js", import.meta.url), "utf8").match(/PRIZES = (\[.*?\])/)[1].replaceAll("_", "")); // the game itself needs a browser to load
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 4), errors = [];
 const check = (ok, what) => { if (!ok) errors.push(what); };
@@ -19,33 +17,39 @@ const filmed = async (p, name, live = 0) => { const b = p.locator(".film:not(.ou
 const films = new Set(), taken = new Set();
 const shot = async (p, name, wait = 0) => { if (shots && !taken.has(name)) { taken.add(name); if (wait) await p.waitForTimeout(wait); await p.screenshot({ path: `${shots}/${name}.png` }); } };
 const index = (q, opts, right) => { const i = opts.indexOf(ANSWER.get(q)); check(i >= 0, `no right answer on screen: ${q}`); return right ? i : (i + 1) % opts.length; };
-const state = (p) => p.evaluate(() => ({ q: document.querySelector(".lm-in .question")?.textContent, live: !!document.querySelector("button.lm-ans:not(:disabled)"), o: [...document.querySelectorAll(".lm-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".lm-ans.correct"),
-  big: document.querySelector(".lm-big")?.textContent || "", choose: !!document.querySelector(".lm-in.choose"), final: !!document.querySelector(".lm-in.final"), over: !!document.querySelector(".result"), pot: document.querySelector(".lm-amount")?.textContent,
-  spill: [...document.querySelectorAll(".lm-in")].some((e) => e.scrollHeight > e.clientHeight + 2) }));
+const state = (p) => p.evaluate(() => { const big = (e, slack = 2) => e.scrollWidth > e.clientWidth + slack; return { q: document.querySelector(".lm-in .question")?.textContent, live: !!document.querySelector("button.lm-ans:not(:disabled)"), o: [...document.querySelectorAll(".lm-ans")].map((x) => x.dataset.value), done: !!document.querySelector(".lm-ans.correct"),
+  big: document.querySelector(".lm-big")?.textContent || "", choose: !!document.querySelector(".lm-in.choose"), cards: document.querySelectorAll("button.lm-stake").length, final: !!document.querySelector(".lm-in.final"), over: !!document.querySelector(".result"), scene: document.querySelector(".lm-gallery")?.dataset.scene || "", said: !!document.querySelector(".lm-said.on"),
+  no: document.querySelector(".lm-plaque.l")?.textContent || "", sums: [...document.querySelectorAll(".lm-sum")].map((x) => x.textContent), wide: [...document.querySelectorAll(".lm-sum")].filter((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width > x.closest(".lm-face").getBoundingClientRect().width - 8; }).map((x) => x.textContent), cut: [...document.querySelectorAll(".lm-ans .label")].some((e) => big(e) || e.scrollHeight > e.clientHeight + 4) }; });
+/** Nothing that is said about the question may sit on somebody's hat. */
+const clash = (p) => p.evaluate(() => { const b = document.querySelector(".lm-answers")?.getBoundingClientRect(); return b ? [...document.querySelectorAll(".lm-chip")].filter((c) => { const r = c.getBoundingClientRect(); return r.top < b.bottom && r.right > b.left && r.left < b.right; }).length : 0; });
 
-/** Solo: walk after `walkAt` questions (0 = never), get question `missAt` wrong (0 = never). */
-async function solo(name, walkAt, missAt, want) {
+let SOLO = 10_000; for (let i = 0; i < 15; i++) SOLO += Math.floor(SOLO / 200) * 100;
+
+/** Solo: always goes for `stake` ("tenth", "half", "double") and gets every question right, or every one wrong. */
+async function solo(name, stake, right, want) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
   await p.goto(`${base}/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click();
-  let last = "", asked = 0; const end = Date.now() + 100_000;
+  let last = "", asked = 0; const end = Date.now() + 100_000, scenes = new Set();
   while (Date.now() < end) {
     if (await filmed(p, `${name}-`, asked)) continue;
-    const s = await state(p); if (s.over) break; check(!s.spill, `${name}: words do not fit: ${s.big || s.q}`);
-    if (s.live && s.q !== last) { last = s.q; asked++; if (asked === 2) await shot(p, `${name}-question`, 150); await p.locator(".lm-ans").nth(index(s.q, s.o, asked !== missAt)).click({ timeout: 2500 }).catch(() => {}); }
-    else if (s.choose) { if (asked === 5) await shot(p, `${name}-choose`, 200); await p.locator(asked === walkAt ? "button.walk" : "button.stay").click({ timeout: 1500 }).catch(() => {}); }
+    const s = await state(p); if (s.over) break; check(!s.cut, `${name}: an answer does not fit: ${s.o}`); check(!s.wide.length, `${name}: too wide for the paddle: ${s.wide}`);
+    if (s.scene) { if (!scenes.has(s.scene) && s.said) { await shot(p, `${name}-scene-${s.scene}`, 300); scenes.add(s.scene); } if (scenes.has(s.scene)) await p.keyboard.press("Enter"); }
+    else if (s.live && s.q !== last) { last = s.q; asked++; if ([2, 9, 14].includes(asked)) { await p.waitForTimeout(400); await shot(p, `${name}-question${asked}`, 0); } check(!await clash(p), `${name}: somebody stands in the answers at question ${asked}`); await p.locator(".lm-ans").nth(index(s.q, s.o, right)).click({ timeout: 2500 }).catch(() => {}); }
+    else if (s.choose && s.cards) { if (asked === 5) await shot(p, `${name}-choose`, 200); await p.locator(`button.lm-stake.${stake}`).click({ timeout: 1500 }).catch(() => {}); }
     else if (s.final) await shot(p, `${name}-final`, 700);
-    else if (asked === 5 && s.big) { await shot(p, `${name}-right`, 1100); await p.keyboard.press("Enter"); }
-    else if (asked && s.big) await p.keyboard.press("Enter");
+    else if (s.done && asked === 6) { await shot(p, `${name}-paid`, 900); await p.keyboard.press("Enter"); }
+    else if (asked && s.done) await p.keyboard.press("Enter");
     await p.waitForTimeout(40);
   }
-  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
-  check(films.has(`${name}-intro`) && (!want || films.has(`${name}-win`)), `${name}: wrong films: ${[...films]}`);
-  const score = await p.evaluate(() => { const r = [...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].find((x) => /Player 1/.test(x.textContent)); return r ? +r.lastElementChild.textContent.replace(/\D/g, "") : -1; }); const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
-  if (score) { const sent = await p.evaluate(async () => { const r = await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000000 }) }); return r.status; }); check(sent === 200, `the board refused a million (${sent})`); }
-  console.log(`${name}: ${asked} questions, ${score}`); await ctx.close();
+  check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900); check(asked === 15, `${name}: ${asked} questions, not 15`);
+  check(films.has(`${name}-intro`) && films.has(`${name}-win`), `${name}: wrong films: ${[...films]}`);
+  const score = await p.evaluate(() => { const r = [...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].find((x) => /Player 1/.test(x.textContent)); return r ? +r.lastElementChild.textContent.replace(/\D/g, "") : -1; }), rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
+  check(score === want, `${name}: finished on ${score}, not ${want}`);
+  if (name === "double") { const sent = await p.evaluate(async (n) => (await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: n }) })).status, want); check(sent === 200, `the board refused ${want} (${sent})`); check(scenes.has("portrait") || scenes.has("wave"), `double: no paintings: ${[...scenes]}`); }
+  console.log(`${name}: ${asked} questions, ${score}, paintings: ${[...scenes].join(", ") || "none"}`); await ctx.close();
 }
 
-/** A party: the last phone goes out first, then one more each question; the second phone walks after question three; the first stays as long as it can. */
+/** A party: each phone has its own habit (which stake, how often right). What the TV pays is worked out again here. */
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
   const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
@@ -56,29 +60,35 @@ async function group() {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(`${base}/?nobrief&nowelcome#/last-million`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
-  const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), choose: !!document.querySelector(".lp-choose .lm-btn:not(.hit)"), fun: /fun/.test(document.querySelector(".pk-meta")?.textContent || ""), page: document.querySelector(".lp-page")?.textContent || "" }));
-  let asked = 0, last = "", max = 0; const end = Date.now() + 150_000, T = `tv${N}-`, saw = new Set();
+  const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), choose: !!document.querySelector(".lp-choose") && !document.querySelector(".lp-btn.hit"), page: document.querySelector(".lp-page")?.textContent || "", tall: document.documentElement.scrollHeight > innerHeight + 4 }));
+  const HABIT = [["double", 1], ["double", .7], ["half", .8], ["half", .6], ["double", .4], ["tenth", .9], ["double", .5], ["half", 0]], pile = phones.map(() => 10_000), down = (n) => Math.max(100, Math.floor(n / 100) * 100), add = (i) => ({ tenth: down(pile[i] / 10), half: down(pile[i] / 2), double: pile[i] })[HABIT[i][0]];
+  let asked = 0, last = ""; const end = Date.now() + 170_000, T = `tv${N}-`, saw = new Set(), scenes = new Set(), done = phones.map(() => "");
   while (Date.now() < end) {
     if (await filmed(tv, `tv${N}-`, asked)) continue;
-    const t = await state(tv); if (t.over) break; check(!t.spill, `TV: words do not fit: ${t.big || t.q}`); max = Math.max(max, num(t.pot));
-    if (t.q && t.q !== last && !t.done) { last = t.q; asked++; }
-    if (asked === 1 && t.done) await shot(tv, T + "answered");
-    if (asked === 2 && t.q && !t.done) await shot(tv, T + "question", 250);
-    if (/out!$/.test(t.big)) await shot(tv, T + "out", 900); if (/walks?!$/.test(t.big)) await shot(tv, T + "walks", 250); if (t.final) await shot(tv, T + "final", 700);
+    const t = await state(tv); if (t.over) break; check(!t.cut, `TV: an answer does not fit: ${t.o}`); check(!t.wide.length, `TV: too wide for the paddle: ${t.wide}`);
+    if (t.q && t.q !== last && !t.done) { last = t.q; asked++; if (asked > 1) check(!await clash(tv), `TV: somebody stands in the answers at question ${asked}`); }
+    if (t.choose && asked === 3) await shot(tv, T + "choose", 100); if ([2, 8, 14].includes(asked) && t.q && !t.done) await shot(tv, T + "question" + asked, 150);
+    if (t.done && asked === 9) await shot(tv, T + "paid", 900); if (t.final) await shot(tv, T + "final", 700);
+    if (t.scene) { if (!scenes.has(t.scene) && t.said) { await shot(tv, T + "scene-" + t.scene, 300); scenes.add(t.scene); } if (scenes.has(t.scene)) await tv.keyboard.press("Enter"); }
     await Promise.all(phones.map(async (ph, i) => {
-      const s = await pstate(ph).catch(() => null); if (!s) return;
-      if (s.page) { saw.add(s.page.slice(0, 5)); if (/^You’re out/.test(s.page)) await shot(ph, "phone-out"); if (/yours/.test(s.page)) await shot(ph, "phone-walked"); if (/^Right/.test(s.page) && i === 0) await shot(ph, "phone-right"); }
-      if (s.choose) { if (i === 0 && asked === 3) { await shot(tv, T + "choose", 100); await shot(ph, "phone-choose", 100); } await ph.locator(i === 1 && asked === 3 ? ".lm-btn.walk" : ".lm-btn.stay").click({ timeout: 800 }).catch(() => {}); }
-      else if (s.q && s.o.length) { if (i === 0) await shot(ph, "phone-question"); if (s.fun && i % 2) return; // some of those who are out don't bother
-        const falls = i > 1 && N - i <= asked - 1; await ph.locator(".pk-tile").nth(index(s.q, s.o, !falls)).click({ timeout: 600, force: true }).catch(() => {}); }
+      const s = await pstate(ph).catch(() => null); if (!s) return; check(!s.tall, `phone ${i}: the page scrolls: ${s.page || s.q || "choose"}`);
+      if (s.page) { saw.add(s.page[0]); if (/^\+/.test(s.page)) await shot(ph, "phone-up"); if (/^−/.test(s.page)) await shot(ph, "phone-down"); }
+      if (s.choose) { if (i === 0 && asked === 3) await shot(ph, "phone-choose", 100); await ph.locator(".lp-btn." + HABIT[i][0]).click({ timeout: 800 }).catch(() => {}); }
+      else if (s.q && s.o.length && done[i] !== s.q) { if (i === 0) await shot(ph, "phone-question"); const right = Math.random() < HABIT[i][1]; const ok = await ph.locator(".pk-tile").nth(index(s.q, s.o, right)).click({ timeout: 900, force: true }).then(() => true, () => false); if (ok) { done[i] = s.q; pile[i] = right ? pile[i] + add(i) : down(pile[i] - add(i) / 2); } }
     }));
-    if (asked > 3 && t.big && !t.choose && !t.final) await tv.keyboard.press("Enter");
+    if (asked > 1 && t.done) await tv.keyboard.press("Enter");
     await tv.waitForTimeout(30);
   }
-  check((await state(tv)).over, "party did not finish"); check(asked === 10, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
-  const done = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1))); check(!done.includes(-1), "a phone has no final score");
-  check(taken.has(T + "walks") || !shots, "nobody walked"); check(done[0] !== done[1] && done[1] > 0, `scores ${done}`); check(done.slice(2).every((x) => x === 0), `somebody who went out was paid: ${done}`); check(done.reduce((a, b) => a + b, 0) <= 1_000_000, `more than a million was paid: ${done}`);
-  check(saw.has("Right") && (N < 3 || saw.has("You’r")), "a phone screen is missing"); console.log(`party of ${N} (${code}): ${asked} questions, the tank reached ${max}, paid ${done.join(", ")}`);
+  check((await state(tv)).over, "party did not finish"); check(asked === 15, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
+  const got = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1)));
+  check(got.every((x, i) => x === pile[i]), `paid ${got}, should be ${pile}`); check(saw.has("+") && saw.has("−"), "a phone screen is missing"); if (shots) check(scenes.size > 1, `paintings: ${[...scenes]}`);
+  console.log(`party of ${N} (${code}): ${asked} questions, paintings: ${[...scenes].join(", ")}, paid ${got.join(", ")}`);
+}
+/** The piles only ever grow with the money, and never reach the answers. */
+async function piles() {
+  const p = await browser.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const bad = await p.evaluate(async () => { const { pilesFor } = await import("/js/lib/vault.js"), out = []; let was = 0; for (let n = 100; n < 4e8; n = Math.ceil(n * 1.07)) { const l = pilesFor(n), sum = l.reduce((a, x) => a + x.high, 0) + l.length * 60 + l[0].pic * 40; if (sum < was - 30) out.push(`${n} shrinks`); if (l[0].high > 268) out.push(`${n} is too tall`); if (l.length > 3) out.push(`${n}: ${l.length} piles`); was = sum; } return out; });
+  check(!bad.length, `piles: ${bad.join(", ")}`); await p.close(); console.log("piles checked");
 }
 /** The song on the start screen, the background tune through the game, neither under the film. */
 async function music() {
@@ -90,12 +100,12 @@ async function music() {
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "23.4", `music: the start screen should play "23.4", was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await is("11.5", "the film"); await p.locator(".film-skip").click(); await is("23.5 loop", "the game"); await p.locator(".lm-in.ask").waitFor({ timeout: 20000 }); await is("23.5 loop", "the first question");
+  await p.locator(".lobby-start").click(); await is("11.5", "the film"); await p.locator(".film-skip").click(); await is("23.5 loop", "the game"); await p.locator(".lm-in.choose").waitFor({ timeout: 20000 }); await is("23.5 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/23\.5|11\.5/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }
-check(PRIZES.reduce((a, b) => a + b, 0) === 1_000_000, "the prizes do not add up to a million");
-await Promise.all([(!only || only === "solo") && solo("solo", 6, 0, PRIZES.slice(0, 6).reduce((a, b) => a + b, 0)), (!only || only === "million") && solo("million", 0, 0, 1_000_000), (!only || only === "bust") && solo("bust", 0, 4, 0), (!only || only === "party") && group(), (!only || only === "music") && music()].filter(Boolean));
+const run = (k) => !only || only === k;
+await Promise.all([run("solo") && solo("solo", "half", true, SOLO), run("double") && solo("double", "double", true, 10_000 * 2 ** 15), run("broke") && solo("broke", "double", false, 100), run("party") && group(), run("piles") && piles(), run("music") && music()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("The Last Million: all good");
