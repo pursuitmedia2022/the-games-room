@@ -7,13 +7,14 @@
 import { h, lifecycle, shuffle } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { earn } from "../../lib/trophies.js";
-import { gamePlayers, isParty, phoneWait, ladder } from "../../lib/party.js";
+import { gamePlayers, isParty, phoneWait } from "../../lib/party.js";
 import { choose, wait, cpuPlayer } from "../../lib/tablegame.js";
 import { badge } from "../../lib/players.js";
-import { rail } from "../../lib/classic3.js";
+import { steady } from "../../lib/cool.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { wordStage, worth } from "../../lib/wordstage.js";
+import { floatTiles } from "../../lib/floattiles.js";
 import { N, CENTER, RACK, VAL, BONUS, BONUS_LABEL, BONUS_NAME, BONUS_ORDER, bonusSvg, newBag, readMove } from "../../lib/wordsmith.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
@@ -116,7 +117,9 @@ export default async function play(root, game) {
   if (saved) { bag = saved.bag; saved.board.forEach((l, i) => (board[i] = l)); players.forEach((p, k) => { p.rack = saved.racks[k]; p.score = saved.scores[k]; }); }
   for (const p of humans.slice(4)) if (p.remote) phoneWait("Four's the limit for Wordsmith. Watch the TV!", p.id);
 
-  const R = rail();
+  // what's going on, in one line under the scores (small screens; the TV says it under each player)
+  const lineEl = h("p", { class: "ws-line", "aria-live": "polite" });
+  const line = (t, more = bagLine()) => (lineEl.textContent = more ? `${t} · ${more}` : t);
   const boardEl = h("div", { class: "ws-board", role: "grid", "aria-label": "Wordsmith board" });
   const side = h("div", { class: "ws-side" });
   const rackRow = h("div", { class: "ws-rackrow" });
@@ -125,11 +128,10 @@ export default async function play(root, game) {
   /** Sets the table: the oak board on a wide screen, the flat one elsewhere. Checked every turn, in case the window changed. */
   function setTable() {
     const wide = railOn() && !document.documentElement.classList.contains("lphone");
-    if (wide && !tv?.live()) tv = wordStage(ui.body, rackRow, acts, R.el);
-    if (!wide && (tv || !boardEl.isConnected)) { tv = null; ui.body.replaceChildren(h("div", { class: "ws-wrap" }, boardEl, h("div", { class: "ws-right" }, side, rackRow, acts)), R.el); }
+    if (wide && !tv?.live()) tv = wordStage(ui.body, rackRow, acts);
+    if (!wide && (tv || !boardEl.isConnected)) { tv = null; delete acts.dataset.own; ui.body.replaceChildren(floatTiles(12, steady), h("div", { class: "ws-wrap" }, boardEl, h("div", { class: "ws-right" }, side, lineEl, rackRow, acts))); }
   }
   setTable();
-  const leaders = () => { if (tv) ladder.show(players, null, { cpu: true }); };
 
   const bonusEl = (b) => { const el = h("span", { class: `ws-bonus ${b}`, title: BONUS_LABEL[b] }); el.innerHTML = bonusSvg(b); return el; };
   let last = new Set(), lastPlay = null, turnNo = 0, scoreless = 0;
@@ -144,8 +146,7 @@ export default async function play(root, game) {
     }));
   }
   function drawSide(cur) {
-    leaders();
-    if (tv) return;
+    if (tv) { tv.seats(players, cur, new Map(!party && lastPlay && lastPlay.p !== cur ? [[lastPlay.p, `Played ${lastPlay.word}`]] : [])); tv.bag(bag.length); return; }
     put(side, 
       h("div", { class: "lbl" }, "Scores"),
       h("div", { class: "ws-scores" }, players.map((p) => h("div", { class: "ws-score" + (p === cur ? " on" : "") }, badge(p), h("b", {}, String(p.score))))),
@@ -153,10 +154,11 @@ export default async function play(root, game) {
       h("div", { class: "ws-keybox" }, h("div", { class: "lbl" }, "Bonus squares"),
         h("div", { class: "ws-key" }, BONUS_ORDER.map((k) => h("span", { class: "ws-keyrow" }, bonusEl(k), h("em", {}, BONUS_NAME[k]))))));
   }
-  const turnOf = (p) => (p.name === "You" ? "Your turn" : `${p.name}'s turn`), does = (p, you, they) => (p.name === "You" ? `You ${you}` : `${p.name} ${they}`);
-  /** Between turns the stage keeps showing the last word, and who played it. */
-  const lastWord = () => { if (!tv) return; if (lastPlay) tv.word(lastPlay.word, lastPlay.score, { label: `Last word, by ${lastPlay.p.name === "You" ? "you" : lastPlay.p.name}` }); else tv.clear(); };
-  const bagLine = () => `${bag.length} TILE${bag.length === 1 ? "" : "S"} LEFT`;
+  
+  /** Between turns the tray keeps showing the last word, and who played it. */
+  const playedBy = (p) => `${p.name} played`;
+  const lastWord = () => { if (!tv) return; if (lastPlay) tv.word(lastPlay.word, lastPlay.score, { label: playedBy(lastPlay.p) }); else tv.clear(); };
+  const bagLine = () => `${bag.length} tile${bag.length === 1 ? "" : "s"} left`;
   const draw = (p) => { while (p.rack.length < RACK && bag.length) p.rack.push(bag.pop()); };
 
   /** A local player's turn on the TV: pick a tile, then a square. Resolves { kind: "play", place } | { kind: "swap" } | { kind: "pass" }. */
@@ -172,13 +174,14 @@ export default async function play(root, game) {
         const u = used();
         rackRow.replaceChildren(h("div", { class: "lbl" }, "Your tiles"), h("div", { class: "ws-rack" }, p.rack.map((l, k) => u.has(k) ? h("span", { class: "ws-slot" }) : tileEl(l, { sel: sel === k, size: "big", onclick: () => { sel = sel === k ? null : k; paint(); (tv ? tv.board.el : boardEl).querySelector("button.ws-sq")?.focus({ preventScroll: true }); } }))));
         const m = pend.size ? judge(board, [...pend].map(([i, x]) => [i, x.l]), dict) : null;
-        if (tv) tv.say(p, turnOf(p), sel != null ? `Now pick a square for your ${p.rack[sel]}` : "Pick a tile, then a square");
-        put(acts, err ? h("p", { class: "ws-err" }, err) : null, m && m.ok ? h("p", { class: "ws-preview" }, `${m.words.map((w) => w.word).join(", ")}  +${m.score}`) : m ? h("p", { class: "ws-err soft" }, m.error) : null,
+        const made = m && m.ok ? `${m.words.map((w) => w.word).join(", ")}  +${m.score}` : "";
+        if (tv) tv.say(p, sel != null ? `Pick a square for your ${p.rack[sel]}` : made || (m ? m.error : err || "Pick a tile, then a square"), sel != null ? "" : made ? "good" : m || err ? "bad" : "");
+        put(acts, ...(tv ? [] : [err ? h("p", { class: "ws-err" }, err) : null, made ? h("p", { class: "ws-preview" }, made) : m ? h("p", { class: "ws-err soft" }, m.error) : null]),
           h("div", { class: "tg-actions" },
-            h("button", { class: "btn tg-btn", disabled: !(m && m.ok) || null, onclick: () => resolve({ kind: "play", place: [...pend].map(([i, x]) => [i, x.l]) }) }, "Play word"),
-            pend.size ? h("button", { class: "btn tg-btn alt", onclick: () => { pend.clear(); paint(); } }, "Take back") : h("button", { class: "btn tg-btn alt", onclick: () => { p.rack = shuffle(p.rack); sfx("shuffle"); paint(); } }, "Shuffle"),
-            h("button", { class: "btn tg-btn alt", disabled: bag.length < RACK || null, onclick: () => resolve({ kind: "swap" }) }, "Swap tiles"),
-            h("button", { class: "btn tg-btn alt", onclick: () => resolve({ kind: "pass" }) }, "Pass")));
+            h("button", { class: "btn tg-btn ws-play", disabled: !(m && m.ok) || null, onclick: () => resolve({ kind: "play", place: [...pend].map(([i, x]) => [i, x.l]) }) }, "Play word"),
+            pend.size ? h("button", { class: "btn tg-btn alt ws-shuffle", onclick: () => { pend.clear(); paint(); } }, "Take back") : h("button", { class: "btn tg-btn alt ws-shuffle", onclick: () => { p.rack = shuffle(p.rack); sfx("shuffle"); paint(); } }, "Shuffle"),
+            h("button", { class: "btn tg-btn alt ws-swap", disabled: bag.length < RACK || null, onclick: () => resolve({ kind: "swap" }) }, "Swap tiles"),
+            h("button", { class: "btn tg-btn alt ws-pass", onclick: () => resolve({ kind: "pass" }) }, "Pass")));
         if (sel == null && !pend.size) rackRow.querySelector("button.ws-tile")?.focus({ preventScroll: true });
       };
       err = err || "";
@@ -195,9 +198,9 @@ export default async function play(root, game) {
     setTable();
     const p = players[turnNo % players.length];
     turnNo++;
-    R.set(`ROUND ${Math.ceil(turnNo / players.length)}`, p.name === "You" ? "YOUR TURN" : `${p.name}'S TURN`, bagLine());
+    line(p.name === "You" ? "Your turn" : `${p.name}'s turn`);
     drawSide(p); drawBoard(); rackRow.replaceChildren(); put(acts);
-    if (tv) { if (p.remote || p.cpu) lastWord(); else tv.clear(); tv.say(p, turnOf(p), p.cpu ? "Thinking" : p.remote ? "Building a word on their phone" : ""); }
+    if (tv) { if (p.remote || p.cpu) lastWord(); else tv.clear(); tv.say(p, p.cpu ? "Thinking" : p.remote ? "Making a word" : ""); }
     if (party) for (const q of players) if (q.remote && q !== p) phoneWait(`${p.name} is making a word…`, q.id);
     let move = null, err = "";
     for (let tries = 0; tries < 6 && life.alive; tries++) {
@@ -210,7 +213,6 @@ export default async function play(root, game) {
         if (!tv) rackRow.replaceChildren(h("p", { class: "ws-wait" }, `${p.name} is building a word on their phone…`));
         const asked = choose([p], acts, { q: "Your turn", buttons: [{ id: "pass", label: "Pass" }],
           phone: () => ({ look: "wsrack", board, rack: p.rack, err, bag: bag.length, scores: players.map((q) => [q.name, q.score]), last: [...last] }) });
-        leaders(); // asking one phone would leave only that player in Leaders
         const r = await asked;
         const v = String(r.get(p.id) || "pass");
         if (v.startsWith("play|")) { let place = null; try { place = JSON.parse(v.slice(5)); } catch {} move = { kind: "play", place: Array.isArray(place) ? place : [] }; }
@@ -241,20 +243,20 @@ export default async function play(root, game) {
       if (tv) {
         rackRow.replaceChildren();
         const also = m.words.filter((w) => w !== main).map((w) => w.word);
-        tv.say(p, does(p, "play", "plays"), m.full ? "All seven tiles! 50 extra" : also.length ? `Also made ${also.slice(0, 3).join(", ")}` : "");
-        tv.word(main.word, m.score, { fresh: true });
+        tv.say(p, m.full ? "All seven tiles! 50 extra" : also.length ? `Also made ${also.slice(0, 3).join(", ")}` : "Nice one!", "good");
+        tv.word(main.word, m.score, { fresh: true, label: playedBy(p) });
       }
       for (let k = 0; k < move.place.length; k++) setTimeout(() => sfx("tile"), k * 90);
       setTimeout(() => { if (m.triple) sfx("bonus"); sfx(m.score >= 30 || m.full ? "bigWord" : "word"); }, move.place.length * 90 + 150);
-      R.set(null, `${p.name} PLAYED ${main.word}  +${m.score}`, bagLine());
+      line(`${p.name} played ${main.word}  +${m.score}`);
       put(acts, m.full && !tv ? h("div", { class: "feedback tg-verdict good" }, `All seven tiles! +${m.score}`) : null);
       if (!p.rack.length && !bag.length) { finisher = p; await wait(1800); break; }
       await wait(p.cpu ? 2200 : 1800);
     } else if (move.kind === "swap") {
       bag.push(...p.rack); bag = shuffle(bag); p.rack = bag.splice(0, RACK); scoreless++;
-      sfx("shuffle"); if (tv) { rackRow.replaceChildren(); put(acts); tv.say(p, does(p, "swap", "swaps") + " tiles"); } R.set(null, `${p.name} SWAPPED TILES`, bagLine()); await wait(1400);
+      sfx("shuffle"); if (tv) { rackRow.replaceChildren(); put(acts); tv.say(p, "Swapped tiles"); } line(`${p.name} swapped tiles`); await wait(1400);
     } else {
-      scoreless++; if (tv) { rackRow.replaceChildren(); put(acts); tv.say(p, does(p, "pass", "passes")); } R.set(null, `${p.name} PASSED`, bagLine()); await wait(1200);
+      scoreless++; if (tv) { rackRow.replaceChildren(); put(acts); tv.say(p, "Passed"); } line(`${p.name} passed`); await wait(1200);
     }
     if (scoreless >= players.length * 2) break;
   }
@@ -266,8 +268,8 @@ export default async function play(root, game) {
   if (finisher) finisher.score += bonus;
   const best = players.slice().sort((a, b) => b.score - a.score)[0];
   drawSide(null); drawBoard(); rackRow.replaceChildren();
-  R.set("", `${best.name} WINS WITH ${best.score}`, "");
-  if (tv) { tv.say(best, does(best, "win!", "wins!"), `${best.score} points`); lastWord(); }
+  line("", "");
+  if (tv) { tv.seats(players, best); tv.say(best, best.name === "You" ? "You win!" : "Wins!", "good"); if (lastPlay) tv.word(lastPlay.word, null); else tv.clear(); }
   sfx("highScore");
   const mine = party ? (best.cpu ? "" : "good") : best === players[0] ? "good" : "bad";
   put(acts, tv ? null : h("div", { class: "feedback tg-verdict " + mine }, `${best.name} wins with ${best.score} points!`));
