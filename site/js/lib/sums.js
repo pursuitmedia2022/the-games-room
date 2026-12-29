@@ -101,3 +101,64 @@ export function floodSums(n = 40, r = Math.random) {
 }
 /** Aphrodite: couples that make 100. Nobody on the board could go with two others. */
 export function couples(n, r = Math.random) { const l = []; while (l.length < n) { const a = rnd(11, 49, r); if (a % 10 && !l.some(([b]) => a === b)) l.push([a, 100 - a]); } return l; }
+
+/* ---------- the bigger game (Kevin 29 Dec 2026): three more rounds, eight more challenges, three finals ---------- */
+const mix = (l, r = Math.random) => l.map((x) => [r(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+/** Too Close to the Sun: five sums, each harder than the last, and what the pot is worth after each. */
+export const POT = [0, 50, 100, 200, 400, 800];
+export const flapSum = (f, used = new Set(), r = Math.random) => { const s = sumsFor([0, 3, 0, 4, 0][f - 1], used, r); return f < 3 ? s.mortal : f < 5 ? s.hero : s.god; };
+/** Beware of Greeks: four finished sums, one of them wrong (at place bad). a is what it should have said. */
+export function horseFor(turn, used = new Set(), r = Math.random) {
+  const l = []; while (l.length < 4) { const s = sumsFor(Math.min(4, turn), used, r)[l.length === 3 && turn > 1 ? "god" : "hero"]; l.push(s); }
+  const sums = mix(l, r), bad = rnd(0, 3, r), { q, a } = sums[bad]; let v; do v = a + one([-10, -2, -1, 1, 2, 10], r); while (v < 1);
+  return { sums: sums.map((s, i) => `${s.q} = ${i === bad ? v : s.a}`), bad, q, a };
+}
+/** Who's Paying?: a silly bill, split between a few gods. The last thing on it makes it come out even. */
+const TAB = [["goblets of red", 4, 9], ["jugs “for the table”", 12, 25], ["platters of olives", 3, 8], ["slices of ambrosia", 5, 12], ["songs from the harpist", 6, 15], ["buckets of grapes", 7, 14]];
+const ODD = ["1 goat (don’t ask)", "1 harp, snapped", "1 stool, on fire", "1 centaur, parking", "1 apology to the goat", "1 window, somehow", "1 mystery hat"];
+export function billFor(turn, used = new Set(), r = Math.random) {
+  const ways = [3, 4, 6, 8][Math.min(turn, 3)] + (turn === 1 ? rnd(0, 1, r) : 0), rows = [];
+  for (const [n, lo, hi] of mix(TAB, r).slice(0, turn ? 2 : 1)) { const k = rnd(3, turn > 1 ? 12 : 9, r), at = rnd(lo, hi, r); rows.push({ t: `${k} ${n}, at ${at}`, v: k * at }); }
+  const odd = one(ODD.filter((o) => !used.has(o)), r); used.add(odd);
+  const sum = rows.reduce((s, x) => s + x.v, 0), extra = rnd(12, 40, r), v = extra + ((ways - ((sum + extra) % ways)) % ways); rows.push({ t: `${odd}, ${v}`, name: odd, v });
+  return { rows, ways, total: sum + v, each: (sum + v) / ways };
+}
+/** Cupid's Bullseye: three arrows that make the total. The same ring may be hit more than once. */
+export function arrowsFor(turn, r = Math.random) {
+  for (;;) {
+    const rings = mix([[1, 2, 3, 5, 8, 10], [4, 7, 9, 12, 15, 20], [6, 11, 14, 17, 25, 50]][Math.min(turn, 2)], r).sort((a, b) => a - b), how = [one(rings, r), one(rings, r), one(rings, r)], total = how.reduce((s, x) => s + x, 0);
+    if (new Set(how).size > 1 && total > rings[2] * 3) return { rings, total, how: how.sort((a, b) => b - a) };
+  }
+}
+/** Prime Suspects: eight numbers, and which of them are prime. */
+export const prime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+export function suspects(turn, r = Math.random) { const hi = [20, 40, 70][Math.min(turn, 2)], lo = [2, 11, 30][Math.min(turn, 2)], all = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), k = rnd(3, 4, r), list = mix([...mix(all.filter(prime), r).slice(0, k), ...mix(all.filter((n) => !prime(n) && (n % 2 || n < 12 || r() < .3)), r).slice(0, 8 - k)], r); return { list, on: list.map((n, i) => (prime(n) ? i : -1)).filter((i) => i >= 0) }; }
+/** Midas Touch: ten numbers, and which are in the times table. */
+export function midas(turn, r = Math.random) { const t = one([[3, 4, 6], [6, 7, 8], [7, 9, 12]][Math.min(turn, 2)], r), k = rnd(3, 5, r), good = mix(Array.from({ length: 11 }, (_, i) => (i + 2) * t), r).slice(0, k), bad = new Set(); while (bad.size < 10 - k) { const n = one(good, r) + rnd(1, t - 1, r) * one([1, -1], r); if (n > 1 && n % t) bad.add(n); } const list = mix([...good, ...bad], r); return { t, list, on: list.map((n, i) => (n % t ? -1 : i)).filter((i) => i >= 0) }; }
+/** Broken Tablet: the signs have fallen off. Worked out from left to right. */
+export const along = (nums, signs) => nums.slice(1).reduce((v, n, i) => (v === null ? null : work(v, signs[i], n)), nums[0]);
+/** The same row worked out the school way, times first. */
+export const timesFirst = (nums, signs) => { const l = [nums[0]]; signs.forEach((s, i) => { const n = nums[i + 1]; if (s === "×") l.push(l.pop() * n); else l.push(s === "−" ? -n : n); }); return l.reduce((a, b) => a + b, 0); };
+export function tabletFor(turn, r = Math.random) { const n = turn > 1 ? 4 : 3; for (;;) { const nums = Array.from({ length: n }, () => rnd(2, 9 + turn, r)), signs = nums.slice(1).map(() => one(["+", "−", "×"], r)), v = along(nums, signs); if (v !== null && v > 3 && v < 200 && new Set(signs).size > 1 && timesFirst(nums, signs) === v) return { nums, signs, v }; } }
+/** Ferryman's Change: pay exactly, with as few coins as you can. */
+export const COINS = [50, 20, 10, 5, 2, 1];
+export const fewest = (n) => { const l = []; for (const c of COINS) while (n >= c) { l.push(c); n -= c; } return l; };
+export const fareFor = (turn, r = Math.random) => { for (;;) { const n = rnd([11, 26, 61][Math.min(turn, 2)], [29, 68, 149][Math.min(turn, 2)], r), f = fewest(n).length; if (f > 2 + turn && f < 7) return n; } };
+/** Slice of Ambrosia: four slices, one bigger than the rest. Never two the same. */
+export function slices(turn, r = Math.random) { const den = [[2, 3, 4, 5, 6, 8], [3, 4, 5, 6, 8, 10], [5, 6, 7, 8, 9, 10, 12]][Math.min(turn, 2)]; for (;;) { const l = []; while (l.length < 4) { const d = one(den, r), n = rnd(1, d - 1, r); if (!l.some(([a, b]) => a * d === n * b) && l.filter(([, b]) => b === d).length < 2) l.push([n, d]); } const v = l.map(([n, d]) => n / d), top = Math.max(...v), next = Math.max(...v.filter((x) => x !== top)); if (top - next < [.3, .18, .12][Math.min(turn, 2)] && top - next > .015) return { list: l, best: v.indexOf(top) }; } }
+/** The Sundial: when it is now, how long it takes, and four times to choose from. */
+export const oclock = (m) => `${Math.floor(((m / 60) % 12) || 12) || 12}:${String(m % 60).padStart(2, "0")}`;
+export function sundial(turn, r = Math.random) { const now = rnd(1, 11, r) * 60 + rnd(1, 11, r) * 5, back = turn > 1, long = [rnd(4, 11, r) * 5, 60 + rnd(3, 11, r) * 5, 60 * rnd(1, 3, r) + rnd(5, 11, r) * 5][Math.min(turn, 2)], a = now + (back ? -long : long) + 720, opts = new Set([a]); for (const d of mix([-60, 60, -10, 10, 20, -20], r)) if (opts.size < 4) opts.add(a + d); const list = mix([...opts], r); return { now, long, back, list: list.map(oclock), a: list.indexOf(a) }; }
+export const lasts = (m) => `${m >= 60 ? `${Math.floor(m / 60)} hour${m >= 120 ? "s" : ""}` : ""}${m >= 60 && m % 60 ? " " : ""}${m % 60 ? `${m % 60} minutes` : ""}`;
+/** The Thunder Floor: a sum and five platforms, one of them right. */
+export function platforms(turn, used = new Set(), r = Math.random) { const { q, a } = sumsFor(Math.min(4, turn), used, r)[turn < 6 ? "hero" : "god"], l = new Set([a]); for (const d of mix([-10, 10, -1, 1, -2, 2, 3, -3, 5], r)) if (l.size < 5 && a + d > 0) l.add(a + d); const list = mix([...l], r); return { q, a, list, right: list.indexOf(a) }; }
+
+/* ---------- what tonight's game is made of ---------- */
+export const ROUNDS = ["zeus", "brave", "sun", "greeks", "bill"], FINALS = ["floor", "scales", "throne"];
+export const HOST = { zeus: "zeus", brave: "zeus", sun: "hermes", greeks: "ares", bill: "dionysus", gym: "hercules", riddles: "athena", flood: "poseidon", hearts: "aphrodite", arrows: "aphrodite", primes: "ares", tablet: "athena", coins: "hades", sheep: "poseidon", slices: "hera", midas: "dionysus", dial: "hermes", floor: "zeus", scales: "zeus", throne: "zeus" };
+export const TRIALS = Object.keys(HOST).filter((k) => !ROUNDS.includes(k) && !FINALS.includes(k));
+/** Two rounds, three challenges by three different gods, and a final. last: the ones played last time, which stay out where they can. */
+export function drawGame(last = [], r = Math.random) {
+  const pick = (l, n, hosts = null) => { const out = []; for (const k of [...mix(l.filter((x) => !last.includes(x)), r), ...mix(l.filter((x) => last.includes(x)), r)]) if (out.length < n && !(hosts && hosts.has(HOST[k]))) { out.push(k); hosts?.add(HOST[k]); } return out; };
+  const rounds = pick(ROUNDS, 2); return { rounds, trials: pick(TRIALS, 3, new Set(rounds.map((k) => HOST[k]).filter((g) => g !== "zeus"))), final: pick(FINALS, 1)[0] };
+}

@@ -24,7 +24,7 @@ export const BRIEFS = {
   "last-card": { kind: "bubbles", who: "The Baron", bg: "", title: "Mwah ha ha! I’ll win this!", say: "",
     rules: [["Match", "the colour or the number."], ["Be mean!", "Skip them. Make them pick up four."], ["One left?", "Shout LAST CARD! or pick up two."], ["No cards left?", "You win. Curses!"]], go: "Pow! Let’s go!" },
   "sum-of-the-gods": { kind: "bubbles", who: "Zeus", bg: "gods/film/olympus.webp", right: true, title: "I’m bored. Do some sums", say: "",
-    rules: [["Right answers", "make your column taller."], ["Harder sums", "score more. Or cost you more!"], ["My friends", "have four nasty challenges for you."], ["Tallest column", "wins. I might even clap."]], go: "Amuse Zeus!" },
+    rules: [["Right answers", "make your column taller."], ["Harder sums", "score more. Or cost you more!"], ["My lightning", "picks the rounds. Never the same twice!"], ["Tallest column", "wins. I might even clap."]], go: "Amuse Zeus!" },
   "rich-pickings": { kind: "studio", who: "Dickie Velour", bg: "bums/set.webp", title: "Win my money. Go on, I dare you.", say: "",
     rules: [["Pick a square", "More money, harder question."], ["Buzz first", "to answer it."], ["Right?", "You win the money. Wrong? You lose it."], ["To win", "Be the richest at the end."]], go: "Roll the cameras!" },
   "kings-cup": { kind: "bubbles", who: "The King", bg: "kings-cup/film/ballroom.webp", title: "Do you mind? I’m in the bath", say: "",

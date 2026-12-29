@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import { reach, work, PLATES } from "../site/js/lib/sums.js";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
-const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 8), late = process.argv[6] === "3", home = `${base}/?nobrief&nowelcome${late ? "&round=3" : ""}#/sum-of-the-gods`, errors = [], K = 2.5;
+const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], N = +(process.argv[5] || 8), late = process.argv[6] === "3", home = `${base}/?nobrief&nowelcome${late ? "&sg=gym,riddles,flood,hearts" : "&sg=zeus,brave,gym,riddles,flood,hearts"}#/sum-of-the-gods`, errors = [], K = 2.5;
 const check = (ok, what) => { if (!ok) errors.push(what); };
 const browser = await chromium.launch();
 const fast = (ctx) => ctx.addInitScript((k) => {
@@ -27,7 +27,7 @@ async function press(p, steps) {
 }
 const reset = (p) => p.evaluate(() => { window._val = new Map(); window._first = null; });
 const nums = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map((x) => +x.textContent.replace(/,/g, "")), sel);
-const fits = (p) => p.evaluate(() => { const bad = [], rail = document.querySelector(".grail")?.getBoundingClientRect().top || innerHeight; for (const e of document.querySelectorAll(".sg-in, .sg-news, .sg-tab, .sg-blk, .sg-title, .sg-pad, .sg-keys, .sg-name, .sg-tag.on, .sg-god, .sg-plate, .sg-heart:not(.won), .sg-side, .sg-bubble, .sg-low .sg-slab")) { const r = e.getBoundingClientRect(); if (!r.width) continue; if (e.matches(".sg-in, .sg-tab") && e.scrollHeight > e.clientHeight + 3) bad.push(`spills: ${e.className} ${e.textContent.slice(0, 60)}`); if (e.matches(".sg-in, .sg-tab") && e.scrollWidth > e.clientWidth + 3) bad.push(`too wide: ${e.textContent.slice(0, 60)}`); if (r.left < -2 || r.right > innerWidth + 2) bad.push(`off the side: ${e.className} ${e.textContent.slice(0, 40)}`); if (r.bottom > rail + 3) bad.push(`under the bottom row: ${e.className} ${e.textContent.slice(0, 40)}`); } return bad; });
+const fits = (p) => p.evaluate(() => { const bad = [], rail = document.querySelector(".grail")?.getBoundingClientRect().top || innerHeight; for (const e of document.querySelectorAll(".sg-in, .sg-news, .sg-tab, .sg-blk, .sg-title, .sg-pad, .sg-keys, .sg-name, .sg-tag.on, .sg-god, .sg-plate, .sg-heart:not(.won), .sg-side, .sg-bubble, .sg-low .sg-slab")) { const r = e.getBoundingClientRect(); if (!r.width) continue; if (e.matches(".sg-in, .sg-tab") && !e.querySelector(".won") && e.scrollHeight > e.clientHeight + 3) bad.push(`spills: ${e.className} ${e.textContent.slice(0, 60)}`); if (e.matches(".sg-in, .sg-tab") && e.scrollWidth > e.clientWidth + 3) bad.push(`too wide: ${e.textContent.slice(0, 60)}`); if (r.left < -2 || r.right > innerWidth + 2) bad.push(`off the side: ${e.className} ${e.textContent.slice(0, 40)}`); if (r.bottom > rail + 3) bad.push(`under the bottom row: ${e.className} ${e.textContent.slice(0, 40)}`); } return bad; });
 
 /** Which plates make this weight. */
 const plates = (target) => { for (let m = 1; m < 128; m++) { const on = PLATES.map((_, i) => i).filter((i) => m >> i & 1); if (on.reduce((s, i) => s + PLATES[i], 0) === target) return on; } };
@@ -43,7 +43,7 @@ const INTRO = "The Sum of the Gods intro film", WIN = "The winner's film", films
 async function solo(name = "solo", viewport = { width: 1600, height: 900 }, opts = {}) {
   const ctx = await browser.newContext({ viewport, ...opts }); await fast(ctx); const p = await ctx.newPage(); watch(p, name);
   await p.goto(home); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 500); await p.locator(".lobby-start").click(); await film(p, `${name}-film`, INTRO);
-  const end = Date.now() + 160_000; let zeus = 0, brave = 0, want = 0, lifts = 0, riddles = 0, dives = 0, pairs = 0, told = "", last = "";
+  const end = Date.now() + 240_000; let zeus = 0, brave = 0, want = 0, lifts = 0, riddles = 0, dives = 0, pairs = 0, told = "", last = "";
   while (Date.now() < end) {
     const s = await p.evaluate(() => ({ title: !!document.querySelector(".sg-title"), pad: !!document.querySelector(".sg-pad .sg-blk:not(:disabled)"), god: document.querySelector(".sg-stage")?.dataset.god || "", rule: !!document.querySelector(".sg-low.rule"), lift: !!document.querySelector(".sg-rack .sg-plate:not(:disabled)") && +document.querySelector(".sg-side .sg-want").textContent, seq: document.querySelector(".sg-side .sg-seq")?.firstChild?.textContent || "", hearts: !!document.querySelector("button.sg-heart:not(:disabled)"), tabs: !!document.querySelector("button.sg-tab"), keys: !!document.querySelector(".sg-key:not(:disabled)"), sum: document.querySelector(".sg-ask")?.firstChild?.textContent, target: document.querySelector(".sg-want")?.textContent, news: document.querySelector(".sg-news")?.textContent || "", big: document.querySelector(".sg-board .sg-big")?.textContent || "", over: !!document.querySelector(".result"), film: !!document.querySelector(".film:not(.out)"), ending: !!document.querySelector(".sg-stage.ending") }));
     if (s.over) break; if (s.film) { await film(p, `${name}-win-film`, WIN); films.add(name); continue; } (await fits(p).catch(() => [])).forEach((b) => check(false, `${name}: ${b}`));
@@ -64,7 +64,7 @@ async function solo(name = "solo", viewport = { width: 1600, height: 900 }, opts
     await p.waitForTimeout(40);
   }
   check(await p.locator(".result").count(), `${name} did not finish`); check(films.has(name), `${name}: no winner's film`); await shot(p, `${name}-result`, 900);
-  const score = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll(".result .scoreboard:not(.hiscores) td:last-child")].map((c) => +c.textContent.replace(/\D/g, "")))); check(late || (zeus === 3 && brave === 5), `${name}: ${zeus} numbers and ${brave} sums`); check(lifts === 3 && riddles === 5 && dives === 9 && pairs > 1, `${name}: ${lifts} lifts, ${riddles} riddles, ${dives} dives, ${pairs} couples`); const rivals = await p.evaluate(() => new Set([...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].map((r) => r.textContent)).size); check(rivals === 4, `${name}: ${rivals} players on the end page, not 4`); check(score > 0, `${name}: nobody scored`);
+  const score = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll(".result .scoreboard:not(.hiscores) td:last-child")].map((c) => +c.textContent.replace(/\D/g, "")))); check(late || (zeus === 3 && brave === 5), `${name}: ${zeus} numbers and ${brave} sums`); check(lifts === 3 && riddles === 4 && dives === 9 && pairs > 1, `${name}: ${lifts} lifts, ${riddles} riddles, ${dives} dives, ${pairs} couples`); const rivals = await p.evaluate(() => new Set([...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].map((r) => r.textContent)).size); check(rivals === 4, `${name}: ${rivals} players on the end page, not 4`); check(score > 0, `${name}: nobody scored`);
   console.log(`${name}: ${zeus} numbers, ${brave} sums, ${pairs} couples, ${score} points`); await ctx.close();
 }
 
@@ -77,7 +77,7 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
   await tv.goto(home); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click(); await film(tv, `${T}film`, INTRO);
-  const end = Date.now() + 200_000, saw = new Set(), sent = phones.map(() => ""), counts = { zeus: 0, sum: 0, lift: 0, riddle: 0, dive: 0, pair: 0 };
+  const end = Date.now() + 270_000, saw = new Set(), sent = phones.map(() => ""), counts = { zeus: 0, sum: 0, lift: 0, riddle: 0, dive: 0, pair: 0 };
   let busy = true;
   const player = async (ph, i) => { const id = ["", "se-", "side-"][i] ?? "x"; while (busy) {
     const s = await ph.evaluate(() => ({ target: document.querySelector(".sgp-want b")?.textContent, pad: !!document.querySelector(".sg-pad .sg-blk:not(:disabled)"), lift: !!document.querySelector(".sg-rack .sg-plate:not(:disabled)"), long: !!document.querySelector(".sgp-top.long"), quick: !!document.querySelector(".sgp-top.quick"), hearts: !!document.querySelector(".sg-heart:not(:disabled)"), tabs: !!document.querySelector(".sgp-tabs"), hit: !!document.querySelector(".sg-tab.hit"), sum: document.querySelector(".sgp-sum")?.textContent, keys: !!document.querySelector(".sg-key:not(:disabled)"), page: document.querySelector(".sgp-big")?.textContent || "", wide: document.documentElement.scrollWidth > innerWidth + 1, low: [...document.querySelectorAll(".sg-go, .sgp-line, .sg-tab, .sgp-by, .sgp-note, .sg-heart, .sg-plate")].some((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > innerHeight; }) })).catch(() => null); if (!s) return;
@@ -110,7 +110,7 @@ async function group(viewport = { width: 1600, height: 900 }, T = `tv${N}-`) {
     await tv.waitForTimeout(30);
   }
   busy = false; await Promise.all(playing); check(await tv.locator(".result").count(), "party did not finish"); check(late || ranksSeen, "no leaderboard between the rounds"); check(films.has(T), "party: no winner's film"); await shot(tv, T + "result", 1200);
-  check(late || (counts.zeus === 3 && counts.sum === 5), `party: ${counts.zeus} numbers, ${counts.sum} sums`); check(counts.lift === 3 && counts.riddle === 5 && counts.dive > N * 3 && counts.pair > 3, `party: ${JSON.stringify(counts)}`); check([...saw].some((s) => /rule|won/.test(s)), "no ending on the phones");
+  check(late || (counts.zeus === 3 && counts.sum === 5), `party: ${counts.zeus} numbers, ${counts.sum} sums`); check(counts.lift === 3 && counts.riddle === 4 && counts.dive > N * 3 && counts.pair > 3, `party: ${JSON.stringify(counts)}`); check([...saw].some((s) => /rule|won/.test(s)), "no ending on the phones");
   console.log(`party of ${N}: ${JSON.stringify(counts)}; phones said ${[...saw].join(", ")}`);
 }
 if (!only || only === "solo") await solo();
