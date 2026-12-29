@@ -59,7 +59,7 @@ const chickLogo = () => { const pic = (n) => `<img src="${DIR}chickens-${n}.webp
 // letters cream where it lands; the olive bobs in the drink. "lit" is the cream word, seen only through the light's own shape (ray), and turned back so that it stays put. Pieces: tools/chess/logo/logo.py.
 const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:870/590";
 const martiniLogo = () => { const at = "/brand/chess/logo/", pic = (n) => `<img class="mtl-${n}" src="${at}${n}.webp" alt="">`;
-  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.4746;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("base")}<span class="mtl-sky">${pic("air")}</span>${pic("glass")}${pic("word")}<span class="mtl-ray" style="-webkit-mask-image:url(${at}ray.webp);mask-image:url(${at}ray.webp)">${pic("lit")}</span>${pic("olive")}</span></span>`; };
+  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.4746;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("base")}${pic("glow")}${pic("far")}${pic("near")}${pic("olive")}</span></span>`; };
 
 // Greedy Guts (Kevin 2026-12-28: "Make it dynamic"): the crown jumps on the G, the dragon's tail swishes behind the Y, the duck winks and the jewels twinkle. Pieces and places (%): tools/greedy-guts/logo.py.
 const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/817";

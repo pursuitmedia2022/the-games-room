@@ -25,6 +25,7 @@ const talker = ([pic, name, text], i) => h("div", { class: "br-talk", style: { "
 const WIDE = {
   screen: (id, b, solo, go) => [h("div", { class: "br-screen" }, say(b), h("ul", { class: "br-rules" }, rules(b, solo))), briefHost(id), go],
   bubbles: (id, b, solo, go) => [briefHost(id), h("div", { class: "br-side" }, h("h2", { class: "br-title br-bub" }, b.title), h("ul", { class: "br-rules" }, rules(b, solo)), go)],
+  cuts: (id, b, solo, go) => [h("img", { class: "br-left", src: `/brand/${b.left}`, alt: "", draggable: "false" }), h("div", { class: "br-side" }, h("h2", { class: "br-title" }, b.title), h("ul", { class: "br-rules" }, rules(b, solo)), go)], // upright too
   chat: (id, b, solo, go) => [h("div", { class: "br-chat" }, b.lines.map(talker)), h("ul", { class: "br-rules" }, rules(b, solo)), go],
   steps: (id, b, solo, go) => b.stack ? [h("div", { class: "br-top" }, h("div", { class: "br-bub" }, say(b)), briefHost(id)), h("div", { class: "br-side" }, h("ul", { class: "br-rules" }, rules(b, solo)), go)]
     : [h("div", { class: "br-top" }, briefHost(id), h("div", { class: "br-bub" }, say(b))), h("ul", { class: "br-rules" }, rules(b, solo)), go],
@@ -34,7 +35,7 @@ const WIDE = {
 /** Get the pictures while people are still in the lobby. */
 export function warmBrief(id) {
   const b = BRIEFS[id]; if (!b || off()) return;
-  for (const src of [hostPic(id), b.bg && `/brand/${b.bg}`, ...(b.pics || []).map((p) => `/brand/brief/${p}.webp`)]) if (src) new Image().src = src;
+  for (const src of [hostPic(id), b.bg && `/brand/${b.bg}`, b.left && `/brand/${b.left}`, ...(b.pics || []).map((p) => `/brand/brief/${p}.webp`)]) if (src) new Image().src = src;
 }
 
 /** Show it to these players. Resolves when somebody starts the game, or leaves it.
@@ -55,7 +56,7 @@ export async function brief(game, players = gamePlayers(), { limit = 0, page = n
   let tall = null, own = null;
   const fit = () => {
     const was = tall; tall = innerWidth < innerHeight * 1.05;
-    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall); own = !tall && page?.(b, rules(b, solo), go); inner.replaceChildren(...(own ? [own.el] : tall ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
+    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall || b.kind === "cuts"); own = !tall && page?.(b, rules(b, solo), go); inner.replaceChildren(...(own ? [own.el] : tall && b.kind !== "cuts" ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
     if (own) { inner.style.cssText = ""; return own.fit(); }
     const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, W = innerWidth, H = innerHeight - top;
     if (pic && b.screen && !tall) return onScreen(W, H, top);
@@ -75,7 +76,7 @@ export async function brief(game, players = gamePlayers(), { limit = 0, page = n
     inner.style.setProperty("--dx", `${(b.right ? W * .97 - (left + (x + w) * nw * z) : left + x * nw * z - W * .03) / k}px`);
     let s = 1; box.style.setProperty("--s", s); while (s > .5 && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1)) box.style.setProperty("--s", s -= .03);
   };
-  const pics = Promise.all([pic, ...[hostPic(game.id), ...(b.pics || []).map((p) => `/brand/brief/${p}.webp`), ...(b.lines || []).map(([p]) => `/brand/${p}.webp`)].map((src) => Object.assign(new Image(), { src }))].filter(Boolean).map((i) => i.decode().catch(() => {})));
+  const pics = Promise.all([pic, ...[b.left ? `/brand/${b.left}` : hostPic(game.id), ...(b.pics || []).map((p) => `/brand/brief/${p}.webp`), ...(b.lines || []).map(([p]) => `/brand/${p}.webp`)].map((src) => Object.assign(new Image(), { src }))].filter(Boolean).map((i) => i.decode().catch(() => {})));
   await Promise.race([pics, wait(4000), done]);
   if (!over) {
     document.querySelector(".lobby3")?.remove(); // the lounge music plays for as long as a lobby is on the page
