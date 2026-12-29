@@ -4,7 +4,7 @@
 import { CATS } from "../data/reel.js";
 import { SPACES, STEP, arc, NY, answerJewel } from "./reelboard.js";
 
-const S = 880, C = S / 2, RM = 379, JR = 214; // the board picture is 880 across: middle of the spaces, middle of the jewels
+const S = 880, C = S / 2, RM = 379, JR = 252; // the board picture is 880 across: middle of the spaces, middle of the jewels
 const pc = (v) => (v / S * 100).toFixed(3) + "%";
 const at = (r, deg) => { const a = deg * Math.PI / 180; return [C + r * Math.sin(a), C - r * Math.cos(a)]; };
 const spotOf = (k) => at(JR, k * 60 + 30);
@@ -13,9 +13,9 @@ const face = (v) => `<rect x="4" y="4" width="92" height="92" rx="17" fill="#fff
 const star = (x, y, r, i) => `<path class="ny-spark" style="--i:${i}" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.12 -.12 1 0Q.12 .12 0 1Q-.12 .12 -1 0Q-.12 -.12 0 -1Z"/>`;
 
 /** The whole board. toks = the html inside each player's chip. */
-export const stageHtml = (toks, die = 5) => `<div class="ny-wheel"><img class="ny-pic" src="${NY}board.webp?v=2" alt="" draggable="false">` +
+export const stageHtml = (toks, die = 5) => `<div class="ny-wheel"><img class="ny-pic" src="${NY}board.webp?v=3" alt="" draggable="false">` +
   `<svg class="ny-sps" viewBox="0 0 ${S} ${S}" aria-hidden="true"><path class="ny-now"/>${SPACES.map((s, i) => `<path id="fr-sp-${i}" class="sp" data-a="go-sp" data-i="${i}" d="${arc(C, C, 416, 339, (i - .5) * STEP + .35, (i + .5) * STEP - .35)}"/>`).join("")}</svg>` +
-  CATS.map((c, k) => { const [x, y] = spotOf(k); return `<div class="ny-spot" data-c="${c.id}" style="left:${pc(x)};top:${pc(y)}"><img src="${NY}empty${k}.webp" alt="" draggable="false"><img class="j" src="${NY}won${k}.webp" alt="" draggable="false"></div>`; }).join("") +
+  CATS.map((c, k) => { const [x, y] = spotOf(k); return `<div class="ny-spot" data-c="${c.id}" style="left:${pc(x)};top:${pc(y)}"><img src="${NY}empty${k}.webp?v=2" alt="" draggable="false"><img class="j" src="${NY}won${k}.webp?v=2" alt="" draggable="false"></div>`; }).join("") +
   `<div class="ny-die fr-dicebox"><svg class="fr-die" viewBox="0 0 100 100" data-v="${die}">${face(die)}</svg></div>` +
   `<div class="ny-big" aria-hidden="true"><i class="ny-dark"></i><i class="ny-halo"></i><img alt="" draggable="false"><svg viewBox="0 0 600 600">${[[135, 150, 60], [480, 195, 42], [440, 475, 50], [110, 395, 34], [330, 85, 32]].map((p, i) => star(...p, i)).join("")}</svg></div>` +
   `<div class="fr-btoks" id="fr-btoks">${toks.map((t, i) => `<div class="ny-tok" id="fr-bt-${i}"><div class="ny-chip">${t}</div></div>`).join("")}</div></div>`;
@@ -31,7 +31,7 @@ export const archHtml = (chip) => `<span class="ny-fan"></span><span class="ny-f
 /** Fetch everything the board needs, so nothing pops in later. */
 export function loadStage() {
   for (const f of ['40px Voltaire', '600 40px "Josefin NY"', '700 40px "Josefin NY"']) document.fonts?.load(f).catch(() => {});
-  for (const n of ["bg", "board.webp?v=2", "die", "a0", "a1", "a2", "a3", "btroll", ...CATS.flatMap((c, k) => ["empty" + k, "won" + k, "mini" + k, "big" + k, "tile" + k, "bj" + k, "bt" + k])]) new Image().src = NY + (n.includes(".") ? n : n + ".webp");
+  for (const n of ["bg", "board.webp?v=3", "die", "a0", "a1", "a2", "a3", "btroll", ...CATS.flatMap((c, k) => [`empty${k}.webp?v=2`, `won${k}.webp?v=2`, "mini" + k, "big" + k, "tile" + k, "bj" + k, "bt" + k])]) new Image().src = NY + (n.includes(".") ? n : n + ".webp");
 }
 
 /** Take charge of a board on the page: root holds the html from stageHtml(). */
@@ -39,7 +39,7 @@ export function stageBoard(root) {
   const sq = root.querySelector(".ny-wheel"), box = sq.querySelector(".fr-dicebox"), die = sq.querySelector(".fr-die"), giant = sq.querySelector(".ny-big"), pic = giant.querySelector("img");
   let run = 0, shown = -1; const last = [];
   const show = (v) => { die.dataset.v = v; die.innerHTML = face(v); };
-  const slot = (k) => { const [x, y] = spotOf(k); return `translate(${pc(x - C)}, ${pc(y - C)}) scale(.2)`; };
+  const slot = (k) => { const [x, y] = spotOf(k); return `translate(${pc(x - C)}, ${pc(y - C)}) scale(.199)`; };
   return {
     sq, box,
     /** Show a face without rolling. */

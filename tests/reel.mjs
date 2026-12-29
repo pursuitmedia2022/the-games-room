@@ -96,7 +96,7 @@ const fail = [];
 if (errors.length) fail.push("errors: " + errors.join(" | "));
 if (answered < 2) fail.push("too few questions answered: " + answered);
 if (!won) fail.push("never reached the win screen");
-if (!scenes.size) fail.push("no cut scene came up");
+if (!scenes.size && answered >= 6) fail.push("no cut scene came up"); // they rest for up to four answers, so a short run may rightly have none
 const winner = await page.evaluate(() => document.querySelector(".fr-win")?.innerText || "").catch(() => "");
 if (!films && /Player 1 is/i.test(winner)) fail.push("no picture of the winner");
 if (over) fail.push("mobile overflow");

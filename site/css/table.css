@@ -267,6 +267,8 @@ body.globby .felt-deco .pc-row { display: none; }
    sound, close) and the players as capsule chips in the side box; tap a chip to change its name or piece. */
 html.fr-open body.globby .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
 .fr.fr-onfelt .fr-bar { visibility: hidden; }
+/* on a sideways phone the page already starts under the header, so the hidden bar would only leave a gap and push Start off the screen */
+html.lphone body.has-navrail .fr.fr-onfelt .fr-bar { display: none; }
 .fr-lobby .fr-lwho { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 2px 0 6px; }
 .fr-lobby .fr-lwho .who { cursor: pointer; }
 .fr-lobby .fr-lwho .who.on, .fr-lobby .fr-lwho .who:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
