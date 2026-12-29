@@ -62,7 +62,9 @@ export function barBoard(body, seats) {
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
     // The board fills the middle of the painting, so a squarer screen just sees less of the bar round it, and a wide one sees the painting larger.
-    const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / 1230, innerHeight / 900), k2 = Math.min(w / 1600, innerHeight / 900), z = Math.max(k, w / 1600), y = (innerHeight - 900 * k) / 2;
+    // A phone on its side gives the board the whole height, with the headline over it and the players beside it, so the squares are big enough for a finger.
+    const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, sm = innerHeight < 520 && w > innerHeight * 1.5, k = sm ? Math.min(w / 1230, (innerHeight - 40) / 612) : Math.min(w / 1230, innerHeight / 900);
+    const k2 = sm ? innerHeight / 720 : Math.min(w / 1600, innerHeight / 900), z = Math.max(k, w / 1600), y = sm ? innerHeight - 4 - 776 * k : (innerHeight - 900 * k) / 2; bar.classList.toggle("sm", sm);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${y}px) scale(${k})`; win = { l: 800 - (x0 + w / 2) / k - 4, t: -y / k - 4, w: innerWidth / k + 8, h: innerHeight / k + 8, k }; if (beams.length) shine(beams, true); bar.style.setProperty("--k", `${k2}px`);
     room.style.transform = `translate(${x0 + w / 2 - 800 * z}px, ${y + 560 * k - 560 * z}px) scale(${z})`;
   };

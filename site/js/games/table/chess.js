@@ -1,7 +1,7 @@
 // Chess: the full rules (castling, en passant, promotion to a queen, check, checkmate and stalemate).
 // Night Bar (Kevin's pick 2026-12-29): a 1930s cubist martini poster, with a scene for every capture. White is the red side, Black the teal
 // one (lib/barboard.js, lib/barclash.js, css/barchess.css). The board turns to whoever's go it is when two people play, and stays on your side
-// against the computer. A phone as the main screen keeps the plain board.
+// against the computer. A phone as the main screen has the same board, with the players beside it.
 // Solo: white against the computer (Easy, Normal or Hard). Party: the first two phones play white and black
 // (the computer joins if you're alone); on a phone you drag your piece to its square (or tap it, then the square),
 // and the move shows on the TV. The TV also takes clicks or the remote.
@@ -13,12 +13,8 @@ import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneWait, collect } from "../../lib/party.js";
 import { wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
-import { badge } from "../../lib/players.js";
-import { pieceSvg } from "../../lib/chesspieces.js";
-import { chessBoard3d } from "../../lib/chess3d.js";
 import { barBoard, barReady } from "../../lib/barboard.js";
 import { lookFelt } from "../../lib/looks.js";
-import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { musicStart, cashierMusic, loadSong } from "../../lib/music.js";
 import { winnerPoster } from "../../lib/barposters.js";
@@ -186,24 +182,17 @@ export default async function game_(root, game) {
   const isMe = (p) => (online ? p === me : p.name === "You"), foe = () => seats[mine === "w" ? "b" : "w"];
   const taken = { w: [], b: [] };
   if (saved) { ({ s, last, plies } = saved); Object.assign(taken, saved.taken); }
-  let board = null, tv = null;
-  const info = h("div", { class: "tg-table" }), acts = h("div", { class: "tg-actbar" });
-  /** Sets the table for the size of the window. Checked every move, in case it changed. */
+  let tv = null;
+  /** Lays the board, on every screen (Kevin 2026-12-30, on the old green one in his phone app: "What's this on my phone app.."). */
   function setTable() {
-    const wide = railOn() && !document.documentElement.matches(".lphone:not(.duo)");
-    if (board && wide === !!tv && board.el.isConnected) return;
-    if (wide) { lookFelt("feast"); board = tv = barBoard(ui.body, seats); if (twoHumans) board.face(s.turn, true); else board.face(mine, true); }
-    else { tv = null; board = chessBoard3d(); ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts))); board.face(twoHumans ? s.turn : mine); }
-    board.setPieces(s.b);
+    if (tv?.live()) return;
+    lookFelt("feast"); tv = barBoard(ui.body, seats); tv.face(twoHumans ? s.turn : mine, true); tv.setPieces(s.b);
   }
   setTable();
   let hurry = ""; // the clock of an online move, once it is nearly up. The small line under the headline is only for that and other online news (Kevin 2026-12-30: "Remove the sub line")
   const headline = () => { const p = seats[s.turn]; return inCheck(s) ? (isMe(p) ? "Check! Save your king" : `Check! ${p.name} is in trouble`) : p.cpu || p.away ? `${p.name} is thinking` : isMe(p) ? "Your move" : `Your move, ${p.name}`; };
-  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
-  const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (s.turn === col ? " turn" : "") },
-    h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg(col === "w" ? "K" : "k")}</span> ${col === "w" ? "White" : "Black"}` })),
-    h("div", { class: "c3-taken", html: taken[col].map((x) => `<span class="c3-tp">${pieceSvg(x)}</span>`).join("") }));
-  const drawInfo = (note = "") => { if (tv) tv.seats(s.turn, taken); else info.replaceChildren(seatBox(seats.w, "w"), seatBox(seats.b, "b"), note ? h("p", { class: "tg-sub" }, note) : null); };
+  const drawBoard = (pick, ms = []) => tv.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
+  const drawInfo = () => tv.seats(s.turn, taken);
 
   /* ---------- a move at an online table ---------- */
   /** Counts a move down, and says so when it is nearly up. over: "late", or "gone" when the other home has left. Nobody can stop this clock. */
@@ -212,7 +201,7 @@ export default async function game_(root, game) {
     const gone = () => finish("gone"), tick = () => {
       if (!life.alive) return stop();
       const left = Math.max(0, end - performance.now()), n = Math.ceil(left / 1000);
-      if (left < HURRY) { hurry = isMe(p) ? `${n} ${n === 1 ? "second" : "seconds"} left` : n ? `${p.name} has ${n} ${n === 1 ? "second" : "seconds"} left` : "Time is up"; if (tv) tv.say(headline(), hurry); else drawInfo(`${headline()}. ${hurry}`); }
+      if (left < HURRY) { hurry = isMe(p) ? `${n} ${n === 1 ? "second" : "seconds"} left` : n ? `${p.name} has ${n} ${n === 1 ? "second" : "seconds"} left` : "Time is up"; tv.say(headline(), hurry); }
       if (!left) finish("late");
     };
     function stop() { clearInterval(timer); hurry = ""; table?.removeEventListener("gone", gone); }
@@ -233,7 +222,7 @@ export default async function game_(root, game) {
     const k = `m${plies}`, own = p === me; let v = null, clock = null;
     if (own) { v = await ownMove(ms, prompt); if (!life.alive) return null; drawBoard(null); }
     else { drawBoard(null); phoneWait(`${p.name} is thinking…`); clock = moveClock(p); }
-    const slow = own ? setTimeout(() => { if (life.alive) tv?.say(`Waiting for ${foe().name}`); }, 1500) : 0;
+    const slow = own ? setTimeout(() => { if (life.alive) tv.say(`Waiting for ${foe().name}`); }, 1500) : 0;
     const res = await (v === "gone" ? { vals: {}, gone: [foe().seat] } : table.step(k, v, STEP));
     clearTimeout(slow); clock?.stop();
     if (!life.alive) return null;
@@ -248,14 +237,14 @@ export default async function game_(root, game) {
   async function sitIn(lost) {
     const was = foe(), p = cpuPlayer(0, [me, was]); p.color = was.color;
     seats[mine === "w" ? "b" : "w"] = p; table.close();
-    board = tv = null; setTable(); drawBoard(null); drawInfo(`${p.name} takes over from ${was.name}.`);
-    tv?.say(lost ? "The connection was lost" : `${was.name} had to go`, `${p.name} takes the seat and plays on`);
+    tv = null; setTable(); drawBoard(null); drawInfo();
+    tv.say(lost ? "The connection was lost" : `${was.name} had to go`, `${p.name} takes the seat and plays on`);
     phoneWait(`${p.name} takes over from ${was.name}.`);
     await wait(2800);
   }
   if (online) { // who is who, and nobody starts before the other one is there
-    const go = `You play ${mine === "w" ? `${tv ? "red" : "white"}, so you go first` : `${tv ? "teal" : "black"}, and ${foe().name} goes first`}`;
-    drawBoard(null); drawInfo(go); tv?.say(`You against ${foe().name}`, go); phoneWait(`You against ${foe().name}. ${go}.`);
+    const go = `You play ${mine === "w" ? `red, so you go first` : `teal, and ${foe().name} goes first`}`;
+    drawBoard(null); drawInfo(); tv.say(`You against ${foe().name}`, go); phoneWait(`You against ${foe().name}. ${go}.`);
     await Promise.all([table.step("ready", null, 25_000), wait(2600)]); if (!life.alive) return;
   }
 
@@ -267,9 +256,8 @@ export default async function game_(root, game) {
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }
     if (s.half >= 100 || plies >= 300) { result = "draw"; break; }
     setTable();
-    tv?.say(headline());
-    drawInfo(`${p.name} to move${inCheck(s) ? ". Check!" : ""}`);
-    acts.replaceChildren();
+    tv.say(headline());
+    drawInfo();
     const prompt = () => ({ kind: "chess", q: `You play ${s.turn === "w" ? "red" : "teal"}${inCheck(s) ? ". You're in check!" : ""}`,
       b: s.b, flip: s.turn === "b", moves: ms.map((x) => [x.from, x.to]), last: last ? [last.from, last.to] : null, got: taken[s.turn], foe: seats[s.turn === "w" ? "b" : "w"].name, check: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
     let m;
@@ -279,7 +267,6 @@ export default async function game_(root, game) {
       drawBoard(null);
       phoneWait(`${p.name} is thinking…`);
       // Kevin 2026-12-05: the phone shows the board (your colour at the bottom) and you drag your piece where it goes.
-      acts.replaceChildren(h("p", { class: "tg-sub" }, `${p.name} is moving on their phone…`));
       const r = await collect([p], prompt());
       const a = r.get(p.id);
       if (a?.value === "surrender") { result = s.turn === "w" ? "b" : "w"; gaveUp = true; break; }
@@ -289,10 +276,10 @@ export default async function game_(root, game) {
     const mover = s.turn, before = s.b;
     s = play(s, m); last = m; plies++;
     drawBoard(null);
-    const got = await board.move(before, s.b, m);
-    if (got) { taken[mover].push(got); drawInfo(); info.querySelector(`.c3-seat:nth-child(${mover === "w" ? 1 : 2}) .c3-tp:last-child`)?.classList.add("new"); }
-    if (twoHumans && legal(s).length) await board.face(s.turn);
-    await wait(tv ? 100 : 250);
+    const got = await tv.move(before, s.b, m);
+    if (got) { taken[mover].push(got); drawInfo(); }
+    if (twoHumans && legal(s).length) await tv.face(s.turn);
+    await wait(100);
   }
   if (!life.alive) return;
   store.done(); table?.close();
@@ -301,10 +288,7 @@ export default async function game_(root, game) {
   W.score = Math.round((result === "w" ? 1000 + material(s.b, "w") / 10 : result === "draw" ? 300 : (4000 - material(s.b, "b")) / 10) / 10) * 10;
   B.score = Math.round((result === "b" ? 1000 + material(s.b, "b") / 10 : result === "draw" ? 300 : (4000 - material(s.b, "w")) / 10) / 10) * 10;
   drawInfo();
-  if (tv) return feastEnd();
-  acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (online || !party ? (w ? (w === me ? "good" : "bad") : "") : w && !w.cpu ? "good" : "") },
-    w ? `${how ? `${how}.` : gaveUp ? "Surrender!" : "Checkmate!"} ${won ? "You win" : `${w.name} wins`}.` : "It's a draw."));
-  if (w) { await wait(1400); await poster(); } else { await nextOrAuto(acts, humans, "Final scores", 5000); scores(); }
+  return feastEnd();
   /** The winner's poster fills the screen with the theme song, which carries on into the scores (Kevin 2026-12-30: "can i use them all?"). */
   async function poster() {
     if (!life.alive) return;
