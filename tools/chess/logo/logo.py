@@ -42,13 +42,13 @@ bowl=shape(lambda d:(d.polygon(P([(289,92),(643,92),(492,238),(480,262),(480,300
 cut(bowl*np.clip((a.max(-1)-40)/90,.45,1),'glass');cut(word,'word')
 # ---- the light: comes in from the top left, one edge sharp, the other sprayed away to nothing. A square of 1000 with the lamp in its corner, at (AX,0) of the logo
 Q=1000;v,u=np.mgrid[0:Q,0:Q].astype(float);r=np.hypot(u,v);an=np.degrees(np.arctan2(v,u));k=rng.random((Q,Q));k=(k*.75+blur(rng.random((Q,Q)),1.2)*1.0-.37)
-EDGE,SOFT=40.,74.
+EDGE,SOFT=45.,78. # 45 degrees from (AX,0) is the left side of the glass (Kevin: "the light angle needs to come across the side line of the martini glass")
 sharp=np.clip((an-EDGE)*r*.0175/1.6,0,1);side=np.clip((SOFT-an)/(SOFT-EDGE)*1.75,0,1)
 air=side*np.clip((r-10)/150,0,1)*np.clip((800-r)/470,0,1);air=np.clip((air*1.25-k*.8)/.6,0,1)*sharp*np.clip(.42+.5*side,0,1)
 ray=np.clip((side*1.35-k)/.3,0,1)*sharp*np.clip((r-60)/60,0,1)
 def sq(rgb,al,name): Image.fromarray(np.dstack([np.ones((Q,Q,3))*np.array(rgb),al*255]).clip(0,255).astype(np.uint8)).save(f'{L}/{name}.webp',quality=82,method=6)
 sq([250,226,176.],air*.86,'air');sq([255,255,255.],ray,'ray')
-AX=70
+AX=195
 S=Image.new('RGBA',(W,H));I=lambda n:Image.open(f'{L}/{n}.webp').convert('RGBA');S.alpha_composite(I('base'));S.alpha_composite(I('air').crop((0,0,W-AX,H)),(AX,0));S.alpha_composite(I('glass'));S.alpha_composite(I('word'))
 q=np.asarray(I('lit')).copy();m=np.zeros((H,W));m[:,AX:]=np.asarray(I('ray').crop((0,0,W-AX,H)))[...,3]/255.;q[...,3]=(q[...,3]*m).astype(np.uint8);S.alpha_composite(Image.fromarray(q));S.alpha_composite(I('olive'))
 S.save(STILL,quality=90,method=6)

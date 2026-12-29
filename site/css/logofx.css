@@ -206,10 +206,10 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 .pcard .lgx[data-logo="chess"] { scale: .89; }
 .lgx.mtl img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; min-height: 0; object-fit: fill; }
 /* the light: a square of 1000 with the lamp in its corner, 70 along the top of a logo of 870 x 590 */
-.mtl-sky { position: absolute; inset: 0; clip-path: inset(-5% -5% 1% -5%); } .lgx.mtl .mtl-air, .mtl-ray { position: absolute; inset: auto; left: 8.046%; top: 0; width: 114.943%; height: 169.492%; transform-origin: 0 0; animation: mtl-swing 9s var(--d) ease-in-out infinite; }
-.mtl-ray { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } .lgx.mtl .mtl-lit { inset: auto; left: -7%; top: 0; width: 87%; height: 59%; transform-origin: 8.046% 0; animation: mtl-back 9s var(--d) ease-in-out infinite; }
-@keyframes mtl-swing { 0%, 34%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } 58% { transform: rotate(-15deg); } 80% { transform: rotate(13deg); } }
-@keyframes mtl-back { 0%, 34%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } 58% { transform: rotate(15deg); } 80% { transform: rotate(-13deg); } }
+.mtl-sky { position: absolute; inset: 0; clip-path: inset(-5% -5% 1% -5%); } .lgx.mtl .mtl-air, .mtl-ray { position: absolute; inset: auto; left: 22.414%; top: 0; width: 114.943%; height: 169.492%; transform-origin: 0 0; animation: mtl-swing 9s var(--d) ease-in-out infinite; }
+.mtl-ray { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } .lgx.mtl .mtl-lit { inset: auto; left: -19.5%; top: 0; width: 87%; height: 59%; transform-origin: 22.414% 0; animation: mtl-back 9s var(--d) ease-in-out infinite; }
+@keyframes mtl-swing { 0%, 42%, 100% { transform: rotate(0deg); } 57% { transform: rotate(-17deg); } 63% { transform: rotate(-17deg); } 83% { transform: rotate(16deg); } }
+@keyframes mtl-back { 0%, 42%, 100% { transform: rotate(0deg); } 57% { transform: rotate(17deg); } 63% { transform: rotate(17deg); } 83% { transform: rotate(-16deg); } }
 .mtl-olive { transform-origin: 53% 42%; animation: mtl-olive 4.5s var(--d) ease-in-out infinite; }
 @keyframes mtl-olive { 0%, 100% { transform: none; } 25% { transform: translate(-.4%, .7%) rotate(-3deg); } 50% { transform: translate(.2%, -.6%) rotate(2.5deg); } 75% { transform: translate(-.2%, .4%) rotate(-2deg); } }
 .pcard[data-id="greedy-guts"] .mid .lgx-fit { scale: .7; transform-origin: 50% 50%; } /* 61% of the card: a tall logo (Kevin 2026-12-28: at 77% "too big in that card tile") */
