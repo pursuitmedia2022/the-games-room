@@ -5,16 +5,17 @@
 /* ---------- the scene when a piece is taken ---------- */
 .cl { position: fixed; inset: 0; z-index: 600; overflow: hidden; background: rgba(8,9,11,.72); }
 .cl-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #0d0f11; outline: 7px solid #d9a94e; outline-offset: 12px; box-shadow: 0 0 0 12px #0d0f11; }
-.cl-cam { position: absolute; inset: 0; transform-origin: 56% 62%; }
-.cl-room, .cl-front { position: absolute; inset: -34px; background: url(/brand/chess/bar/scene.webp) center / 100% 100%; }
-.cl-front { display: none; opacity: .84; } .cl-front.on { display: block; clip-path: polygon(74.2% 23.6%, 80% 24.3%, 88% 24.4%, 99% 23.6%, 87.6% 44.2%, 85.2% 44.6%); }
-.cl-man { position: absolute; width: 0; height: 0; } .cl-body { position: absolute; left: 0; top: 0; width: 0; height: 0; } .cl-pic { position: absolute; bottom: 0; max-width: none; }
-.cl-shade { position: absolute; background: linear-gradient(90deg, rgba(0,0,0,.75), transparent); clip-path: polygon(0 40%, 52% 0, 100% 45%, 52% 100%, 20% 100%); }
-.cl-fly { position: absolute; } .cl-fly img { display: block; width: 100%; height: 100%; }
-.cl-drops { position: absolute; inset: 0; } .cl-drops i { position: absolute; opacity: 0; background: #d9a94e; } .cl-drops .s0 { clip-path: polygon(0 0, 100% 30%, 40% 100%); } .cl-drops .s1 { clip-path: polygon(50% 0, 100% 100%, 0 80%); } .cl-drops .red.s0, .cl-drops .red.s1 { background: #c5301d; } .cl-drops .teal.s0, .cl-drops .teal.s1 { background: #2a8389; } .cl-drops .red.s2, .cl-drops .teal.s2 { border-radius: 50%; } .cl-drops .wet { clip-path: none; border-radius: 50% 50% 50% 0; background: #f3e4c3; } .cl-drops .wet.s1 { background: #d9a94e; }
-.cl-rays { position: absolute; width: 760px; height: 760px; margin: -380px 0 0 -380px; background: #f3d796; clip-path: polygon(50% 50%, 30% 2%, 42% 0, 50% 50%, 68% 3%, 86% 14%, 50% 50%, 99% 40%, 100% 52%, 50% 50%, 90% 84%, 76% 94%, 50% 50%, 46% 100%, 32% 97%, 50% 50%, 6% 78%, 1% 62%, 50% 50%, 3% 30%, 12% 16%); }
-.cl-flash { position: absolute; inset: -60px; background: #fff1cc; opacity: 0; }
-.cl-say { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: 400 84px/1.1 "Federo", "Open Sans", sans-serif; color: #f3e4c3; }
+.cl-cam { position: absolute; inset: 0; transform-origin: 50% 62%; }
+.cl-room { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.cl-it { position: absolute; left: 0; top: 0; width: 0; height: 0; } .cl-it img, .cl-it i { position: absolute; display: block; max-width: none; } .cl-half { position: absolute; }
+.cl-shade { background: radial-gradient(closest-side, rgba(0,0,0,.75), rgba(0,0,0,.55) 55%, transparent); }
+.cl-gloom { width: 620px; height: 96px; left: -310px; top: -48px; background: radial-gradient(closest-side, rgba(8,8,10,.9), rgba(8,8,10,.8) 60%, transparent); }
+.cl-bit { background: #d9a94e; } .cl-bit.s0 { clip-path: polygon(0 0, 100% 30%, 40% 100%); } .cl-bit.s1 { clip-path: polygon(50% 0, 100% 100%, 0 80%); } .cl-bit.red.s0, .cl-bit.red.s1 { background: #c5301d; } .cl-bit.teal.s0, .cl-bit.teal.s1 { background: #2a8389; } .cl-bit.s2 { border-radius: 50%; } .cl-bit.wet { clip-path: none; border-radius: 50% 50% 50% 0; background: #f3e4c3; } .cl-bit.wet.s1 { background: #d9a94e; }
+.cl-rays { width: 760px; height: 760px; left: -380px; top: -380px; background: #f3d796; clip-path: polygon(50% 50%, 30% 2%, 42% 0, 50% 50%, 68% 3%, 86% 14%, 50% 50%, 99% 40%, 100% 52%, 50% 50%, 90% 84%, 76% 94%, 50% 50%, 46% 100%, 32% 97%, 50% 50%, 6% 78%, 1% 62%, 50% 50%, 3% 30%, 12% 16%); }
+.cl-near { position: absolute; left: 740px; top: 226px; width: 694px; height: 322px; }
+.cl-stroke { width: 1500px; height: 12px; left: -750px; top: -6px; background: #fff3d6; clip-path: polygon(0 50%, 60% 0, 100% 50%, 60% 100%); }
+.cl-lamp { position: absolute; left: 62px; top: 560px; width: 150px; height: 230px; } .cl-lamp i { position: absolute; display: block; } .cl-lamp i:nth-child(1) { left: 58px; top: 90px; width: 12px; height: 130px; background: linear-gradient(90deg, #f3e4c3 45%, #a9772f 45%); } .cl-lamp i:nth-child(2) { left: 14px; top: 212px; width: 100px; height: 20px; background: linear-gradient(90deg, #d9a94e 45%, #5b3f1b 45%); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); } .cl-lamp i:nth-child(3) { left: 0; top: 28px; width: 140px; height: 126px; background: linear-gradient(100deg, #f3e4c3 22%, #d9a94e 22% 58%, #7a5222 58%); clip-path: polygon(4% 34%, 34% 26%, 84% 0, 100% 100%, 34% 74%, 4% 66%); }
+.cl-say { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font: 400 74px/1.1 "Federo", "Open Sans", sans-serif; color: #f3e4c3; text-shadow: 0 0 5px #0d0f11, 0 3px 5px #0d0f11, 0 0 16px #0d0f11; }
 
 /* ---------- the TV ---------- */
 body.ingame[data-felt="lk-feast"], body.phone.on-felt[data-felt="lk-feast"] { --lk1: #1d4d52; --lk2: #12282b; --lk3: #0d0f11; }
