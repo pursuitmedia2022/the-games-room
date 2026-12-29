@@ -47,7 +47,7 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
   /* ---------- the battle ---------- */
   const total = players.length * FLEET.length; let round = 0, winner = null, sunkSoFar = 0, stormy = null, lastSay = 0, lastFly = -1, stormDue = false;
   const other = (p) => pick(players.filter((x) => x !== p)); // somebody to be in the scene with them
-  void S.flyReady(); const ride = async (...who) => round > 1 && round - lastFly > 2 && (await S.flyBy(...who.map((p) => p.side))) && !!(lastFly = round); // somebody flies past, three rounds apart at least
+  void S.scenery("start", "lost", "won", "storm", "last"); const ride = async (...who) => round > 1 && round - lastFly > 2 && (await S.flyBy(...who.map((p) => p.side))) && !!(lastFly = round); // somebody flies past, three rounds apart at least
   await S.cutscene("start", ...((a) => [a.side, other(a).side])(pick(players)), "The fleets are ready"); if (!life.alive) return end();
   while (life.alive && !winner) {
     round++;
@@ -70,6 +70,7 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
       return { p, i, kind, cells: areaOf(i, kind).filter((c) => !marks.has(c)), hits: [], own: 0 };
     });
     players.forEach((p) => { p.ready = false; p.note = afloat(p) ? "" : "Haunting the sea"; }); crew(); ink("");
+    const big = shots.find((s) => s.kind === "b"); if (big && (await S.action("fire", big.p.side, "Broadside!", `${big.p.name} fires every gun at once`)) && !life.alive) return end();
     R.set(null, "FIRE!", ""); S.pins(shots.map((s) => ({ cells: s.cells, col: col(s.p) }))); sound("drum", { vol: .6 }); await S.hold(1100); if (!life.alive) return end();
 
     // all the guns, one after another like a drum roll
@@ -106,13 +107,16 @@ export async function bigSea({ life, ui, game, S, R, players, music, again }) {
       const head = down.length === 1 ? `${star.t.name}\u2019s ${star.x.name} sunk!` : `${down.length} ships sunk!`;
       const sub = outs.length ? `${list(outs.map((p) => p.name))} ${outs.length === 1 ? "has" : "have"} no ships left` : down.length > 1 ? list(down.map((d) => `${d.t.name}\u2019s ${d.x.name}`)) : star.by === star.t ? `${star.t.name} did it to themselves` : `Sunk by ${star.by.name}`;
       const t0 = performance.now(), going = setInterval(() => down.forEach(({ x }) => { x.sink = Math.min(1, .01 + (performance.now() - t0) / 2600); }), 30);
-      if (!S.can("down", star.t.side)) down.slice(0, 2).forEach(({ x }) => fx.burn(x.cells.map((c) => S.at(c)), S.at(x.cells[0]).s, "column"));
-      if (!(await S.action("down", star.t.side, head, sub, star.by.side))) { fx.call(document.body, head, { sub, kind: "sunk", ms: 2200 }); await wait(2900); }
+      if (!S.can("down")) down.slice(0, 2).forEach(({ x }) => fx.burn(x.cells.map((c) => S.at(c)), S.at(x.cells[0]).s, "column"));
+      const near = star.t.fleet.filter((s) => !s.sunk && s.hits < s.len).length === 1, mate1 = star.by === star.t ? other(star.t) : star.by, duo = near ? ["last", down.length > 1 ? `${star.t.name} is down to one ship` : `${head.replace(/!$/, "")}. One ship left.`] : !outs.length && Math.random() < .35 ? ["lost", head.replace(/!$/, "")] : null; // both captains in it now and then
+      let told = !!(duo && (await S.cutscene(duo[0], star.t.side, mate1.side, duo[1]))); if (life.alive) told ||= await S.action("down", star.t.side, head, sub);
+      if (!told && life.alive) { fx.call(document.body, head, { sub, kind: "sunk", ms: 2200 }); await wait(2900); }
       clearInterval(going); down.forEach(({ x }) => { delete x.sink; x.sunk = true; }); if (!life.alive) return end();
       sunkSoFar += down.length; S.show(seaNow()); crew(); const calmer = S.sky; S.weather(sunkSoFar >= total * .6 ? 2 : sunkSoFar >= total * .25 ? 1 : 0); if (S.sky === 2 && calmer !== 2) stormDue = true;
       if (S.sky === 2 && !stormy) { stormy = loop("rain", { vol: .8, fade: 3 }); addEventListener("gamesroom:leave", () => stormy?.(), { once: true }); addEventListener("hashchange", () => stormy?.(), { once: true }); }
       const left = players.filter((p) => afloat(p) > 0);
       if (left.length < 2) winner = left[0] || before.slice().sort((a, b) => b.score - a.score)[0]; // the last two sank each other: the better shot wins
+      else if (told && (!stormDue || (await S.cutscene("storm", star.t.side, mate1.side, "A storm is coming")))) { if (!stormDue && life.alive && Math.random() < .5) await ride(...shuffle(left)); stormDue = false; lastSay = round; }
       else if (outs.length) { await S.say(outs[0].side, "I lost", who(outs[0], down.find((d) => d.t === outs[0]).by)); lastSay = round; }
       else { const d = star, mine = d.by !== d.t && Math.random() < .5, c = mine ? d.by : d.t, mate = d.by === d.t ? other(d.t) : d.by; lastSay = round;
         const scene = afloat(d.t) === 1 ? ["last", `${d.t.name} is down to one ship`] : stormDue ? ["storm", "A storm is coming"] : ["lost", down.length > 1 ? `${down.length} ships sunk` : `${d.t.name}\u2019s ${d.x.name} sunk`]; if (scene[0] === "storm") stormDue = false;
