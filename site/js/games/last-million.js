@@ -85,9 +85,9 @@ export default async function play(root, game) {
     row.append(el); hands.append(paddle); pile.set(p.score); spot.set(p.id, { el, tag, sum, pile, paddle, shown: p.score });
   });
   const secs = h("span", {}, "Get ready"), qno = h("span", {}, `${ROUNDS} questions`), plaque = (cls, t) => h("div", { class: "lm-plaque " + cls }, h("i"), t, h("i"));
-  const foot = h("div", { class: "lm-foot" }, plaque("l", qno), plaque("r", secs)), box = h("div", { class: "lm-box", "aria-live": "polite" });
-  const hang = h("div", { class: "lm-hang" });
-  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-room" }, h("div", { class: "lm-bg" }), row), hands, hang, box), ticks = timerBar();
+  const subj = h("div", { class: "lm-subj" });
+  const foot = h("div", { class: "lm-foot" }, plaque("l", qno), subj, plaque("r", secs)), box = h("div", { class: "lm-box", "aria-live": "polite" });
+  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-room" }, h("div", { class: "lm-bg" }), row), hands, box), ticks = timerBar();
   /** The clock on the right-hand plaque. */
   const bar = { set(f) { ticks.set(f); const s = Math.ceil(clock.left / 1000); secs.textContent = s > 0 ? `${s} second${s === 1 ? "" : "s"}` : "Time’s up"; } }, quiet = (t) => { secs.textContent = t; };
   let placed = false;
@@ -96,7 +96,7 @@ export default async function play(root, game) {
     const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = lp ? Math.min(w / 1540, innerHeight / 836) : Math.min(w / 1600, innerHeight / 900);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight - 900 * k}px) scale(${k})`; // it stands on the bottom of the screen; the wall goes on above
     const wide = Math.max(1600, w / k + 2); stage.style.setProperty("--wide", `${wide}px`); foot.style.cssText = `left:${x0}px;height:${95 * k}px;--k:${k}`;
-    const y = lp ? 106 : 128 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3); box.style.top = `${y}px`; hang.style.top = `${y - 79}px`;
+    const y = lp ? 92 : 118 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3); box.style.top = `${y}px`;
   };
   ui.body.replaceChildren(ticks.el, stage, foot); lay(); placed = true;
   window.addEventListener("resize", lay);
@@ -122,9 +122,9 @@ export default async function play(root, game) {
     }, 1700);
   }
 
-  /** The subject in gold letters at the top of the screen, from the choice until the question is over (Kevin 2026-12-29: "just simple, classy"). */
-  function hangUp(q) { hang.replaceChildren(h("b", {}, subjectName(q.s)), h("small", {}, HARD[q.d])); void hang.offsetWidth; hang.classList.add("on"); }
-  const takeDown = () => { hang.classList.remove("on"); };
+  /** The subject on a brass plate in the middle of the frame, from the choice until the question is over (Kevin 2026-12-30: "the brass plate on the frame"). */
+  function hangUp(q) { subj.replaceChildren(h("i"), h("i"), h("b", {}, subjectName(q.s)), h("small", {}, HARD[q.d])); void subj.offsetWidth; subj.classList.add("on"); }
+  const takeDown = () => { subj.classList.remove("on"); };
 
   /* ---------- how much? Map(player id -> stake) ---------- */
   async function choose(q) {

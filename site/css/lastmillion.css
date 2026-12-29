@@ -12,7 +12,7 @@ body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-bot, .nr-line, .ladder, .grai
 .lm-bg { position: absolute; left: calc(800px - var(--wide, 1600px) / 2); top: -600px; width: var(--wide, 1600px); height: 1500px; background: url(/brand/last-million/gallery/room.webp) center / 100% 100%; } .lm-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 900px; background: #0b3d25; }
 
 /* the question, the choice and the news, straight on the wall */
-.lm-box { z-index: 6; left: 250px; top: 128px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
+.lm-box { z-index: 6; left: 250px; top: 118px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
 .lm-in { display: flex; flex-direction: column; align-items: center; text-align: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
 body.ingame main .lm-in .question { margin: 0 0 14px; max-width: none; max-height: 104px; text-align: center; text-wrap: balance; font: 800 42px/1.2 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 2px 8px rgba(0,20,10,.5); }
 .lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; width: 920px; }
@@ -46,17 +46,15 @@ body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; f
 .lm-face b { display: block; margin: calc(var(--w) * .05) 9px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 19px/26px "Open Sans", sans-serif; } .lm-face > div { position: relative; height: 32px; font: 800 26px/32px "Open Sans", sans-serif; letter-spacing: -.02em; white-space: nowrap; }
 .lm-sum.long { font-size: .88em; } .lm-tag { position: absolute; inset: 0; opacity: 0; font-size: 23px; } .lm-tag.on { opacity: 1; } .lm-face > div:has(.lm-tag.on) .lm-sum { opacity: 0; } .lm-tag.good { color: #087a3a; } .lm-tag.bad { color: #c01f2c; }
 
-/* the subject: gold letters between two fine lines, how hard it is underneath */
-.lm-hang { left: 400px; top: 49px; width: 800px; text-align: center; opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .35s; text-shadow: 0 2px 6px rgba(0,20,10,.6); } .lm-hang.on { opacity: 1; transform: none; } .lm-stage.up .lm-hang { opacity: 0; }
-.lm-hang b { display: flex; align-items: center; justify-content: center; gap: 22px; font: 700 35px/42px "Playfair Display", Georgia, serif; color: var(--lm-gold); white-space: nowrap; } .lm-hang b::before, .lm-hang b::after { content: ""; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #d8b25c); } .lm-hang b::after { transform: scaleX(-1); }
-.lm-hang small { display: block; font: 700 18px/22px "Open Sans", sans-serif; color: #fff; }
-
 /* the bottom of the picture frame, with brass plaques (Kevin 2026-12-29). --k = the stage's scale */
 .lm-foot { position: fixed; right: 0; bottom: 0; z-index: 2; background: url(/brand/last-million/gallery/foot.webp) center / auto 100% repeat-x; box-shadow: 0 calc(var(--k) * -7px) calc(var(--k) * 20px) rgba(0,14,7,.65); }
 .lm-plaque { position: absolute; left: 50%; top: 0; width: 300px; height: 46px; box-sizing: border-box; padding: 0 11px; border-radius: 5px; display: flex; align-items: center; justify-content: space-between; transform-origin: 0 0; color: #2c1a04; font: 700 23px/1 "Playfair Display", Georgia, serif; font-variant-numeric: lining-nums; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,244,196,.75);
   background: linear-gradient(100deg, #b98a35, #f1d68a 22%, #d9b055 48%, #f6e2a0 70%, #b5832e); box-shadow: 0 3px 6px rgba(30,14,0,.75), inset 0 0 0 1.5px #7d5716, inset 0 0 0 4px rgba(255,240,180,.35), inset 0 0 0 5px rgba(110,72,14,.55); }
 .lm-plaque.l { transform: scale(var(--k)) translate(-550px, 31px); } .lm-plaque.r { transform: scale(var(--k)) translate(250px, 31px); }
-.lm-plaque i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, transparent 44%, #3b2407 44% 56%, transparent 56%), radial-gradient(circle at 35% 30%, #fff0b8, #a87a2a 70%, #5f3f0d); box-shadow: 0 1px 2px rgba(40,20,0,.8); }
+.lm-subj { position: absolute; left: 50%; top: 0; width: 440px; height: 64px; box-sizing: border-box; padding: 5px 24px 0; border-radius: 6px; transform-origin: 0 0; transform: scale(var(--k)) translate(-220px, 22px); opacity: 0; transition: opacity .3s; text-align: center; white-space: nowrap; color: #2c1a04; text-shadow: 0 1px 0 rgba(255,244,196,.75);
+  background: linear-gradient(100deg, #b98a35, #f1d68a 22%, #d9b055 48%, #f6e2a0 70%, #b5832e); box-shadow: 0 4px 9px rgba(30,14,0,.85), inset 0 0 0 1.5px #7d5716, inset 0 0 0 4px rgba(255,240,180,.35), inset 0 0 0 5px rgba(110,72,14,.55); } .lm-subj.on { opacity: 1; animation: lm-in .3s ease-out; animation-name: lm-plate; } @keyframes lm-plate { from { translate: 0 14px; } }
+.lm-subj b { display: block; font: 700 30px/33px "Playfair Display", Georgia, serif; } .lm-subj small { display: block; font: 700 16px/19px "Open Sans", sans-serif; } .lm-subj i { position: absolute; left: 13px; top: 26px; } .lm-subj i + i { left: auto; right: 13px; }
+:is(.lm-plaque, .lm-subj) i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, transparent 44%, #3b2407 44% 56%, transparent 56%), radial-gradient(circle at 35% 30%, #fff0b8, #a87a2a 70%, #5f3f0d); box-shadow: 0 1px 2px rgba(40,20,0,.8); }
 
 /* the paintings (lib/gallery.js) */
 .lm-gallery { inset: 0; } .lm-paint { position: absolute; inset: 0; width: 1600px; height: 900px; }
