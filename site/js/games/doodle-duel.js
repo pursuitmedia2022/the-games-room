@@ -195,7 +195,7 @@ async function playersDraw(ui, players, life) {
             q.score += pts; artist.score += tens(base / 2);
             say(q, `got it! +${pts}`, "good");
             if (got.size === 1) S?.say(mammoth("first", { name: q.name }), 900);
-            fx.resetStreak(); fx.right({ quick: true }); // the others are still guessing
+            fx.resetStreak(); fx.right({ quick: true, won: [q] }); // the others are still guessing
             phoneTell(pid, { t: "dd", step: "got", word: shown(word), pts, score: q.score });
             P.room.to(artist.id, { t: "dd", step: "fb", text: `${q.name} got it!` }, false);
             ladder.show(players);

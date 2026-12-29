@@ -87,11 +87,9 @@ export function dress(panel, id, ctx) {
   api.answer = async () => {
     api.spent = true;
     if (!stage.isConnected) return;
-    // The big moments (lib/moments.js) and the wrong answers fill the screen: let them finish, so the answer moment isn't lost behind them.
+    // The right and wrong answer scenes (lib/answers.js) play over the screen: let them finish, so the answer moment isn't lost behind them.
     await sleep(120);
-    const lost = panel.querySelector(".feedback.bad") || (panel.querySelector(".round-line") && !panel.querySelector(".round-line .who.good"));
-    const busy = lost ? ".gs-fx > *" : ".gs-fx :is(.gs-dim, .gs-moment)";
-    for (let i = 0; i < 42 && document.querySelector(busy); i++) await sleep(100);
+        for (let i = 0; i < 80 && document.querySelector(".gs-moment"); i++) await sleep(100);
     if (!stage.isConnected) return;
     stage.classList.add("done"); bg?.classList.add("done");
     api.reveal?.();
