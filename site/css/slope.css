@@ -26,7 +26,7 @@ button.ss-ans { cursor: pointer; } button.ss-ans:disabled { cursor: default; }
 .ss-ans .key { all: unset; flex: none; width: 50px; height: 50px; } .ss-ans .key svg { display: block; width: 100%; height: 100%; }
 .ss-ans .label { flex: 1; min-width: 0; max-height: 60px; overflow-wrap: break-word; line-height: 1.1; }
 button.ss-ans:is(:hover, :focus-visible):not(:disabled) { background: rgba(255,246,224,.2); box-shadow: inset 0 0 0 3px var(--ss-cream); outline: 0; }
-.ss-ans.off { opacity: .5; } .ss-ans.wrong { opacity: 1; background: #a32018; } .ss-ans.correct { background: var(--ss-cream); color: #23641f; text-shadow: none; } .ss-ans.correct::after { content: "✓"; font-size: 30px; }
+.ss-ans.off { opacity: .5; } .ss-ans.wrong { opacity: 1; background: #a32018; } .ss-ans.correct { background: var(--ss-cream); color: #23641f; text-shadow: none; } .ss-ans::after { content: "✓"; flex: none; font-size: 30px; visibility: hidden; } .ss-ans.correct::after { visibility: visible; } /* the tick always has its room, so a long answer does not wrap again when it shows */
 .ss-k { font-size: 22px; line-height: 1.25; text-wrap: balance; }
 .ss-big { margin: 10px 0 12px; font-size: 54px; line-height: 1.04; color: var(--ss-gold); text-wrap: balance; overflow-wrap: anywhere; } .title .ss-big { font-size: 74px; } .ss-big.two { font-size: 38px; color: var(--ss-cream); }
 body.ingame main .ss-in p:not(.question) { margin: 0 0 8px; max-width: none; font: 400 24px/1.32 var(--ss-f); color: var(--ss-cream); text-align: center; text-wrap: balance; } body.ingame main .ss-in p.ss-fact { margin-top: 6px; font-size: 21px; }
