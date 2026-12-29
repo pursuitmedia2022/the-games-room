@@ -8,7 +8,7 @@
 import { CATS, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
 import { BRAND, dice } from "../brand.js";
-import { party, joinHost, COLORS as SEATS } from "../lib/party.js";
+import { party, joinHost, collect, isParty, phoneWait, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, play as sound, soundOn as globalSound, soundBack, payoutSound } from "../lib/fx.js";
@@ -23,12 +23,9 @@ import { AVATAR_BY_ID } from "../data/avatars.js";
 import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
-import { REEL_FILM } from "../lib/reelfilm.js";
-import { playFilm, warm } from "../lib/film.js";
-import { giantFilm } from "../lib/reelwinfilm.js";
+import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes } from "../lib/reelscenes.js";
 import { RESTART_SVG, trophyMoment } from "../lib/ui.js";
 import { earn } from "../lib/trophies.js";
-import { brief } from "../lib/brief.js";
 
 const MAX_PLAYERS = 8;
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
@@ -67,7 +64,7 @@ const pchipSvg = (p, id = tokenAt(p)) => playerChipSvg(chipCol(p), id);
 const snd = (id, opts) => { if (soundOn()) sound(id, opts); };
 let soundOn = () => true;
 
-let filmShown = false; // the trailer plays once each time the app is opened, so "play again" goes straight to the board
+let introShown = false; // the intro plays once each time the app is opened, so "play again" goes straight to the board
 
 /* ---------- the game ---------- */
 export default function play(root, game) {
@@ -84,7 +81,7 @@ export default function play(root, game) {
   el.className = "fr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", game.name);
   el.innerHTML = TOKEN_DEFS + '<div id="fr-body"></div>';
   const body = el.querySelector("#fr-body");
-  loadStage(); if (!filmShown) warm(REEL_FILM);
+  loadStage(); if (!introShown) warmIntro();
   let board = null; // the board on screen (lib/reelstage.js)
   root.replaceChildren(el);
   document.documentElement.classList.add("fr-open");
@@ -425,7 +422,7 @@ export default function play(root, game) {
       p.score = (p.score || 0) + 10;
       if (Q.fin) { if (!p.fins) earn("reel", p); G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
-        p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat;
+        p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat; Q.full = countPieces(p) === needed();
         title = `Correct! ${p.name} wins the ${cat.name} jewel.`;
         sub = countPieces(p) >= needed() ? "That's all the jewels. Land on any jewel for the final question. Roll again." : "Roll again.";
         nxt = "again";
@@ -465,7 +462,7 @@ export default function play(root, game) {
     if (!Q) return renderBoard();
     if (Q.next === "win") {
       if (Q.bigDone) return;
-      Q.bigDone = true; warm(REEL_FILM); // the winner's film wants the same pictures
+      Q.bigDone = true;
       return renderWin();
     }
     if (Q.next === "pass") {
@@ -473,19 +470,27 @@ export default function play(root, game) {
       if (G.turn === 0) G.round++;
     }
     UI.q = null;
+    // Now and then a scene from the hotel between the question and the board (lib/reelscenes.js)
+    const kind = Q.next === "pass" ? (Q.picked < 0 ? "late" : "wrong") : !Q.piece ? "right" : Q.full ? "all" : "jewel";
+    const id = pickScene(kind, (G.scenes ||= { used: {} }));
     saveGame();
-    renderBoard();
+    if (id) scene(id); else renderBoard();
+  }
+  function scene(id) {
+    const g = G; UI.screen = "scene";
+    if (phonesOn()) for (const p of G.players) if (p.remote) party.room.to(p.id, { t: "wait", text: "Look up at the TV!" });
+    cutScene(id, { sound: soundOn(), behind: () => { if (UI.alive && G === g && UI.screen === "scene") renderBoard(); } });
   }
 
   /* Winner */
   function renderWin() {
     lsSet(LS_KEY, null);
-    const w = G.players[G.winner], star = (p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) });
-    if (w.cpu || !soundOn()) return renderCash(w);
-    // The winner's film (lib/reelwinfilm.js), then the scores. Not when the computer wins.
+    const w = G.players[G.winner];
+    if (w.cpu) return renderCash(w);
+    // The winner's own picture (lib/reelscenes.js), then the scores. Not when the computer wins.
     music(); music = () => {}; UI.screen = "film"; body.innerHTML = "";
     if (phonesOn()) for (const p of G.players) if (p.remote) party.room.to(p.id, { t: "wait", text: "Look up at the TV!" });
-    playFilm(giantFilm(star(w), G.players.filter((p) => p !== w).map(star)), []).then(() => { if (UI.alive) renderCash(w); });
+    hotelWin({ name: w.name, color: chipCol(w), icon: tokenAt(w), sound: soundOn() }).then((pic) => { if (UI.alive) renderCash(w); pic.off(); });
   }
   function renderCash(w) {
     UI.screen = "win";
@@ -557,21 +562,21 @@ export default function play(root, game) {
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
     saveGame();
-    const g = G, open = async () => {
+    const g = G, open = () => {
       if (!UI.alive || G !== g) return;
-      gameMusic();
-      await brief(game, players.filter((p) => !p.cpu)); if (!UI.alive || G !== g) return;
+      gameMusic(); warmScenes();
       curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); } } });
     };
-    // The trailer, starring the players. A game with its sound off goes straight to the board: the trailer is cut to a song.
-    if (filmShown || !soundOn()) return open();
-    filmShown = true;
+    // The hotel explains the game (lib/reelscenes.js), on the phones too. `?nobrief` in the address skips it, for the tests.
+    if (introShown || new URLSearchParams(location.search).has("nobrief")) return open();
+    introShown = true;
     UI.screen = "film";
-    if (phonesOn()) for (const o of online()) party.room.to(o.pid, { t: "wait", text: "Eyes on the TV. You’re in the trailer!" });
+    const people = players.filter((p) => !p.cpu), solo = people.length === 1;
+    const phones = (until, go) => { if (!isParty(people)) return false; collect(people, { t: "brief", game: game.id, solo }, { until, onAnswer: go }); until.then(() => { if (UI.alive) phoneWait("Here we go! Eyes on the TV."); }); return true; };
     curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt="">`, during: () => {
       if (!UI.alive || G !== g) return;
       body.innerHTML = ""; // the lounge music plays for as long as a lobby is on the page
-      playFilm(REEL_FILM, players.map((p) => ({ name: p.name, color: chipCol(p), icon: tokenAt(p) }))).then(open);
+      hotelIntro({ need: needed(), all: CATS.length, sound: soundOn(), phones }).then(open);
     } });
   }
   function resume() {

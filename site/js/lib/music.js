@@ -38,7 +38,8 @@ const TRACKS = {
   // Outrank: The Empty Throne (2026-12-25): the song about King Gerald's grape is the intro film's and, after that, the start screen's; "Creeping About" loops under the game
   fatalgrape: N("fatalgrape", 12.66, .26), outranksong: N("emptythrone", 30.8, .26), dungeonparty: N("dungeonparty", 31, .26), /* the winner's film, lib/orwinfilm.js */ outrank: N("creepingabout", 64.62073, .13),
   // Final Reel (Kevin 2026-12-25): "In a World", the overblown movie trailer, plays once on the start screen, then "Studio Tour" loops under the game
-  hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ finalreel: N("studiotour", 68.59624, .13),
+  hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ 
+  goingup: N("goingup", 29.49297, .26), finalreel: N("marblelobby", 25.72780, .13), // the New York hotel (2026-12-30): "Going Up" is the intro's, the winner's and the start screen's; "Marble Lobby" loops under the game
   // Timeline: Stuck in the Past (Kevin 2026-12-25): the disco song "Back to Today" is sung once on the start screen, then "Inside the Clock" loops under the game
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
   zapped: N("zapped", 14, .26),
@@ -102,7 +103,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays in its lobby, in the vault and on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { chess: "shakeup", "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { chess: "shakeup", "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "goingup", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
@@ -164,7 +165,7 @@ export function musicStart(key, lvl = 1) {
  *  lounge music for a game without a song. It goes when the page does. Returns true if there is a song. */
 export function cashierMusic(id, root) {
   const song = SONGS[id];
-  if (cur?.page?.classList.contains("wp") && cur.src) cur.page = root; // it started on a winner's poster (lib/barposters.js) and carries on
+  if (cur?.page?.matches(".wp, .hs-win") && cur.src) cur.page = root; // it started on a winner's poster (lib/barposters.js) and carries on
   else { songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
   begin(cur, song ? .1 : 4); relevel(menu, .4); }
   const timer = setInterval(() => { if (root.isConnected) return; clearInterval(timer); if (cur?.page === root) stop(); }, 200);

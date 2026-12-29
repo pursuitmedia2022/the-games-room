@@ -70,7 +70,7 @@ body.briefing :is(.nr-bot, .nr-line, .ladder, .grail, .nbar) { visibility: hidde
 .br-phone.br-phone { background: none; }
 
 /* ================= each game ================= */
-.br-final-reel { --bf: "Bebas Neue"; --bi: #2b1206; --bp: #fff3d6; --bb: #d8232a; --bk: #fff; } .br-final-reel.k-screen .br-title { font-size: calc(76px * var(--s)); }
+.br-final-reel { --bf: Voltaire; --bt: "Josefin NY"; --bi: #f7e3b0; --bp: #0c2f28; --ba: #ff7a66; --bb: #e3b660; --bk: #2a1804; } .br-final-reel .br-card { border: 2px solid #e3b660; } .br-final-reel b { color: #f0cf86; font-weight: 700; }
 .br-one-take { --bf: "Bowlby One"; --bi: #fff; --bp: #1b1460; --ba: #ffd84d; --bb: #ff3d7f; --bk: #fff; }
 .br-doodle-duel { --bf: "Caesar Dressing"; --bi: #4a1708; --bp: #e7ac62; --ba: #9c1f0a; --bb: #8f240c; --bk: #ffe9c2; } .br-doodle-duel.k-screen .br-host { display: none; } .br-doodle-duel.k-screen .br-title { font-size: calc(92px * var(--s)); } .br-doodle-duel.k-screen .br-screen { font-size: calc(46px * var(--s)); }
 .br-truth-or-sip { --bf: "Grenze Gotisch"; --bi: #f7f1e0; --bp: #23202a; --ba: #ffd873; --bb: #7b3fd1; --bk: #fff; } .br-truth-or-sip .br-title { font-weight: 800; } .br-truth-or-sip.k-screen .br-title { font-size: calc(80px * var(--s)); } .br-truth-or-sip b { font-size: 1.35em; font-weight: 700; }

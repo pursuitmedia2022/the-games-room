@@ -19,6 +19,8 @@ export const VOL = {
   "sec-trivia": .5, "sec-board": .55, "sec-cards": .55, "sec-drinking": .5,
   // the jazz band in the chess defeat scenes (tools/sounds/chessjazz.py)
   "jz-p": .8, "jz-r": .8, "jz-n": .8, "jz-b": .8, "jz-q": .8, "jz-k": .8,
+  // the hotel scenes in Final Reel (tools/sounds/finalhotel.py)
+  "ho-pigeon": .8, "ho-shower": .8, "ho-shark": .8, "ho-moon": .8, "ho-stairs": .8, "ho-dog": .8, "ho-door": .8, "ho-twins": .8, "ho-saucer": .8, "ho-clock": .8, "ho-heist": .8, "ho-rain": .8, "ho-boiler": .8, "ho-duel": .8, "ho-pearl": .8,
   // phones
   tick: .3, press: .5, lockin: .9, swipe: .35, turn: .6, phonewrong: .4,
   // Broadside

@@ -24,12 +24,12 @@ await page.click('[data-a="rm"][data-i="1"]');
 await page.click('[data-a="opt"][data-k="len"][data-v="quick"]');
 await page.click('[data-a="opt"][data-k="timer"][data-v="0"]');
 await page.click('[data-a="start"]');
-await page.locator(".film-skip").click({ timeout: 8000 }); // the trailer, which plays once
 await page.waitForSelector(".fr-board");
 if (shots) await page.screenshot({ path: `${shots}/reel-board.png` });
-/** The winner's film, on its way to the scores: let it run a moment, then skip it. */
-let films = 0;
-const film = async () => { if (!(await page.locator('.film[aria-label="The winner\'s film"]').count())) return false; films++; await page.waitForTimeout(3000); if (shots) await page.screenshot({ path: `${shots}/reel-winfilm.png` }); await page.locator(".film-skip").click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(800); return true; };
+/** The winner's picture, on its way to the scores: look at it for a moment, then go on. The hotel's cut scenes end by themselves. */
+let films = 0; const scenes = new Set();
+const film = async () => { const cut = page.locator(".hs:not(.hs-win):not(.out)"); if (await cut.count()) { scenes.add(await cut.first().getAttribute("aria-label").catch(() => "")); return false; }
+  if (!(await page.locator(".hs-win:not(.out)").count())) return false; films++; await page.waitForTimeout(1500); if (shots) await page.screenshot({ path: `${shots}/reel-winpicture.png` }); await page.locator(".hs-go").click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(800); return true; };
 let answered = 0, shotQ = false, shotDir = false;
 const end = Date.now() + 40_000;
 while (Date.now() < end) {
@@ -45,7 +45,7 @@ while (Date.now() < end) {
   if (await nx.count()) { await nx.click({ timeout: 1500 }).catch(() => {}); continue; }
   await page.waitForTimeout(100);
 }
-console.log("answered", answered);
+console.log("answered", answered, "scenes", [...scenes].join(" / "));
 // Jump to one answer from winning: give player 1 a full reel and put them next to a piece space.
 // (If the first game already finished, start a fresh one to edit.)
 await page.goto(base + "/?nobrief#/");
@@ -92,11 +92,14 @@ await m.goto(base + "/?nobrief#/final-reel");
 await m.waitForSelector(".fr-setup");
 const over = await m.evaluate(() => document.querySelector(".fr").scrollWidth > innerWidth + 1);
 if (shots) await m.screenshot({ path: `${shots}/reel-mobile.png` });
-await browser.close();
 const fail = [];
 if (errors.length) fail.push("errors: " + errors.join(" | "));
 if (answered < 2) fail.push("too few questions answered: " + answered);
 if (!won) fail.push("never reached the win screen");
+if (!scenes.size) fail.push("no cut scene came up");
+const winner = await page.evaluate(() => document.querySelector(".fr-win")?.innerText || "").catch(() => "");
+if (!films && /Player 1 is/i.test(winner)) fail.push("no picture of the winner");
 if (over) fail.push("mobile overflow");
+await browser.close();
 if (fail.length) { console.error("FAIL", fail); process.exit(1); }
 console.log("ok: Final Reel played, won, no errors");

@@ -11,8 +11,9 @@
 // Not here: Uphill Battle (its own trail sign) and Capitalism (the Banker explains it, and everybody signs his contract).
 export const BRIEFS = {
   /* ---------- on something in the scene ---------- */
-  "final-reel": { kind: "screen", screen: [.322, .107, .36, .268], who: "Sparkle Steve", bg: "final-reel/film/palace.webp", title: "I do my own stunts!", say: "You just have to answer the questions.",
-    rules: [["Roll", "and answer a question where you land."], ["Win", "a piece in every subject."], ["Then", "get the final question right. The end!"]], go: "Action!" },
+  // on the phones only: the TV has the hotel's own intro (lib/reelscenes.js)
+  "final-reel": { kind: "paper", who: "Mr Ding", title: "Welcome to the hotel", say: "Six jewels. One penthouse. No refunds.",
+    rules: [["Roll", "and go either way round."], ["Right?", "Roll again. Wrong? Wait your turn."], ["Jewels", "go to whoever lands there and gets it right."], ["Then", "one last question for the penthouse."]], go: "Check in" },
   "one-take": { kind: "screen", screen: [.333, .262, .335, .28], who: "MC Nana", bg: "one-take/stage.webp", right: true, title: "Smile! You’re live on TV", say: "And you’re standing on a trapdoor. Surprise!",
     rules: [["Right", "You stay on air. Be quick!"], ["Wrong", "Down you go. Bye bye!"], ["To win", "Be the last one standing."]], go: "Go live!" },
   "doodle-duel": { kind: "screen", screen: [.255, .09, .475, .61], who: "The Mammoth", bg: "doodle-duel/cave.webp", title: "Words not invented yet", say: "So everybody draw. Nobody draw me fat.",

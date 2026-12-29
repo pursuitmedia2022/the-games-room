@@ -112,13 +112,12 @@ if (!ONLY || ONLY.includes("final-reel")) {
   if (rows !== NAMES.length) errors.push(`final-reel: setup shows ${rows} players, expected ${NAMES.length}`);
   await tv.click('[data-a="opt"][data-k="len"][data-v="quick"]');
   await tv.click('[data-a="start"]');
-  await tv.locator(".film-skip").click({ timeout: 8000 });
   await tv.waitForSelector(".fr-board");
   const seen = new Set();
   const end = Date.now() + 60_000;
   let shot = false;
   while (Date.now() < end && !(await tv.locator(".fr-win").count())) {
-    const film = tv.locator('.film[aria-label="The winner\'s film"] .film-skip');
+    const film = tv.locator(".hs-win .hs-go"); // the winner's picture
     if (await film.count()) await film.click({ timeout: 2000 }).catch(() => {});
     if (await tv.locator(".fr-q.fr-done").count()) seen.add(await tv.locator(".ny-qt").innerText().catch(() => ""));
     if (shots && !shot && (await tv.locator(".fr-q:not(.fr-done)").count())) {
