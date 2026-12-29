@@ -1,6 +1,6 @@
 # The sounds of the right and wrong answer moments: python sound.py [folder of full takes] -> site/audio/s/m-*.ogg + .m4a
 # Made with ElevenLabs on 2026-12-25, except the pie and the dynamite, which are takes from 2026-12-24 that no game used.
-# The start of each is trimmed so its big hit lands on the picture: moments.js counts on the hit times below.
+# The start of each is trimmed so its big hit lands on the picture: the hit times are below. (Made for the first right and wrong answer films, gone since 2026-12-29; other games still use the sounds.)
 import sys, os, subprocess, numpy as np
 S = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/sounds/full/"; O = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../site/audio/s/"); SR = 44100
 #      id           take                    from  to    level squash  hit at
@@ -11,7 +11,6 @@ L = [("m-strike",   "y7wPr799HpBbcb1nLF6c", 0,    3.4,  .24,  1),   # .26
      ("m-smash",    "yBhc2VtSToK70hxBAnvk", 1.02, 3.4,  .26,  1),   # .06
      ("m-wreck",    "yBhc2VtSToK70hxBAnvk", .13,  3.4,  .26,  1),   # .95
      ("m-piano",    "WN2NGHBcRHjRdsCnpzsW", 0,    3.4,  .24,  1),   # 0
-     ("m-pie",      "vrxD2rDHCnxujblBsNxx", 0,    1.4,  .16,  1),   # 0
      ("m-kaboom",   "rfLN0Cd6o5so9ZSZBBrq", .28,  2.4,  .28,  1),   # .02
      ("m-flush",    "tNa3d2zyOoYw7M0nyaUw", .24,  4,    .2,   .45), # evened out: the swirl has to carry to the end
      ("m-glug",     "d73YtiT20ethdT7JwpKp", .84,  1.48, .2,   1)]
