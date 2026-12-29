@@ -142,10 +142,11 @@ const LONG = { P: 3200, R: 3100, N: 3000, B: 3200, Q: 3600, K: 3000 };
 export function buildClash(by, vic) {
   const a = by.toUpperCase(), ms = LONG[a], k = kit(by, vic, ms), t = SCENES[a](k);
   const say = h("div", { class: "cl-say" }, h("span", {}, clashName(by, vic))); k.mv(say, [[0, { x: -60, o: 0 }], [t + 170, {}, "ease-out"], [t + 470, { x: 0, o: 1 }]]);
-  const stage = h("div", { class: "cl-stage" }, k.cam, say), el = h("div", { class: "cl", "aria-label": clashName(by, vic) }, stage);
+  const stage = h("div", { class: "cl-stage" }, k.cam), el = h("div", { class: "cl", "aria-label": clashName(by, vic) }, stage, say);
   k.todo.push([el, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .94 }, { opacity: 0 }]]);
-  // a poster of its own in the middle, with the dimmed game round it (Kevin 2026-12-29: "I like the scenes not going all the way to the edges of the screen")
-  const fit = () => { const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, foot = document.querySelector(".fe-bar")?.getBoundingClientRect().top || innerHeight, hh = foot - top, z = Math.min(innerWidth * .74 / 1600, hh * .9 / 900); stage.style.transform = `translate(${innerWidth / 2 - 800 * z}px, ${top + hh / 2 - 450 * z}px) scale(${z})`; };
+  // the whole screen, header and footer too (Kevin 2026-12-30: "full screen not in boxes"). A wide screen loses some of the ceiling, a squarer one some of
+  // the sides; never more of them than the pieces can spare, so an upright screen gets the scene across its middle, fading into the dark.
+  const fit = () => { const W = innerWidth, H = innerHeight, z = Math.min(Math.max(W / 1600, H / 900) * 1.02, W / 1200), y = H >= 900 * z ? (H - 900 * z) / 2 : Math.max(H - 900 * z, H / 2 - 520 * z); stage.style.transform = `translate(${W / 2 - 800 * z}px, ${y}px) scale(${z})`; stage.classList.toggle("fade", H > 901 * z); };
   return { el, ms, cues: k.cues, fit, run: () => k.todo.map(([e, f]) => e.animate(f, { duration: ms, fill: "both" })) };
 }
 

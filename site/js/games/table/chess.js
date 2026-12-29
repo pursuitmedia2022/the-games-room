@@ -177,14 +177,8 @@ export default async function game_(root, game) {
     board.setPieces(s.b);
   }
   setTable();
-  const lower = (p) => NAME[p.toLowerCase()].toLowerCase();
-  const hint = (from, dests) => { // the small line under the headline, for someone playing with the remote
-    if (from == null) { tv.say(headline(), inCheck(s) ? "Get your king out of trouble" : "Pick a piece, then the square to send it to"); return; }
-    const caps = [...new Set(dests.map((m) => m.cap || (m.ep > 0 && s.b[m.ep])).filter(Boolean).map(lower))];
-    tv.say(headline(), caps.length ? `Your ${lower(s.b[from])} can take the ${caps.join(" or the ")}` : `Where should your ${lower(s.b[from])} go?`);
-  };
   const headline = () => { const p = seats[s.turn]; return inCheck(s) ? (p.name === "You" ? "Check! Save your king" : `Check! ${p.name} is in trouble`) : p.cpu ? `${p.name} is thinking` : p.name === "You" ? "Your move" : `Your move, ${p.name}`; };
-  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1, hint: tv && pick ? hint : null });
+  const drawBoard = (pick, ms = []) => board.paint({ b: s.b, pick, ms, last, checkSq: inCheck(s) ? kingAt(s.b, s.turn) : -1 });
   const seatBox = (p, col) => h("div", { class: "seat c3-seat" + (s.turn === col ? " turn" : "") },
     h("div", { class: "c3-who" }, badge(p), h("div", { class: "seat-sub", html: `<span class="mini-pc">${pieceSvg(col === "w" ? "K" : "k")}</span> ${col === "w" ? "White" : "Black"}` })),
     h("div", { class: "c3-taken", html: taken[col].map((x) => `<span class="c3-tp">${pieceSvg(x)}</span>`).join("") }));
@@ -198,7 +192,7 @@ export default async function game_(root, game) {
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }
     if (s.half >= 100 || plies >= 300) { result = "draw"; break; }
     setTable();
-    tv?.say(headline(), p.cpu ? "One moment" : p.remote ? `Look at your phone, ${p.name}` : "");
+    tv?.say(headline());
     drawInfo(`${p.name} to move${inCheck(s) ? ". Check!" : ""}`);
     acts.replaceChildren();
     let m;
@@ -243,7 +237,7 @@ export default async function game_(root, game) {
   }
   async function feastEnd() {
     if (w) tv.seats(result, taken);
-    tv.say(w ? (w.name === "You" ? "Checkmate! You win" : gaveUp ? `${w.name} wins the game` : `Checkmate! ${w.name} wins`) : "It's a draw", w ? "" : "Nobody buys the drinks");
+    tv.say(w ? (w.name === "You" ? "Checkmate! You win" : gaveUp ? `${w.name} wins the game` : `Checkmate! ${w.name} wins`) : "It's a draw");
     if (w) { loadSong("shakeup"); phoneWait(gaveUp ? `${w.name} wins the game.` : `Checkmate! ${w.name} wins.`); await tv.end(result, kingAt(s.b, s.turn)); } else phoneWait("It's a draw.");
     if (!life.alive) return;
     if (w) { await wait(1200); return poster(); }

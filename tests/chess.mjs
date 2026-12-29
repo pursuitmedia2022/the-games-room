@@ -19,7 +19,7 @@ const men = (p) => p.evaluate(() => document.querySelectorAll(".fe-man").length)
 const fits = async (p, who) => check(...await p.evaluate((who) => {
   const bar = document.querySelector(".fe-bar").getBoundingClientRect(), head = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, bad = [];
   for (const e of document.querySelectorAll(".fe-sq, .fe-hop img")) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < head - 2 || r.bottom > bar.top + 1) bad.push(`${e.className || e.src.slice(-7)} ${[r.left, r.top, r.right, r.bottom].map(Math.round)} bar ${Math.round(bar.top)}`); }
-  for (const e of document.querySelectorAll(".fe-title, .fe-sub, .fe-who b, .fe-who span")) if (e.scrollWidth > e.clientWidth + 1) bad.push(`cut off: ${e.textContent}`);
+  for (const e of document.querySelectorAll(".fe-title, .fe-who b, .fe-who span")) if (e.scrollWidth > e.clientWidth + 1) bad.push(`cut off: ${e.textContent}`);
   return [!bad.length, `${who}: ${bad.slice(0, 5).join("; ")}`];
 }, who));
 
