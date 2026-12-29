@@ -40,7 +40,6 @@ SPEC = {
     "capitalism": {"fx": "film", "layers": [], "film": "capitalism-moving.webp"}, # one animated picture: the jewel turns and sparkles, from tools/capitalism/world/logomove.py
     # drawn by tools/outrank/logo/ (Kevin 2026-12-25: the big gold lettering, with the crown above it)
     "outrank": {"fx": "shine", "layers": [{"box": [318, 4, 582, 206], "blob": True, "anim": "crown", "o": "50% 100%"}]},
-    # motive is not made here: tools/motive/logo/pack.py
     # cut up by tools/wordsmith/logo.py (Kevin 2026-12-26: "Spelling mistake")
     "wordsmith": {"fx": "parts", "parts": "tools/wordsmith/logo.json", "css": "/css/logo-wordsmith.css"},
     "backlot": {"fx": "shine", "layers": [{"box": [254, 84, 430, 310], "anim": "rock", "o": "50% 100%"}]},

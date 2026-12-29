@@ -1,12 +1,11 @@
-// Sounds for Broadside, Motive, Wordsmith, Capitalism and Outrank. Each game calls sfx() with its own name for the moment;
+// Sounds for Broadside, Wordsmith, Capitalism and Outrank. Each game calls sfx() with its own name for the moment;
 // the recordings are in lib/samples.js.   Use: import { sfx } from "./sfx-classic.js"; sfx("hit");
 import { play, loop, soundSet } from "./fx.js";
 
 export const sfx = soundSet({
   // Broadside
   cannon: "cannon", incoming: "incoming", splash: "splash", hit: "boom", sunk: "sunk", fleetWin: "finale",
-  // Motive
-  dunDun: "dun", gasp: "gasp", ooh: "ooh", tension: "tension", cardShown: "slide", accuse: "drum", solved: "solved", wrongAccuse: "wrong",
+  gasp: "gasp", wrongAccuse: "wrong",
   // Wordsmith
   tile: "tile", shuffle: "shuffletiles", word: "word", bigWord: "applause", bonus: "bonus", highScore: "finale",
   // Capitalism

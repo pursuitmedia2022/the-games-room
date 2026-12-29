@@ -98,7 +98,7 @@ body.phone[data-game] .cap-p .cap-pbtns .c3p-btn.big { height: auto; min-height:
    too, in broadside.css. Boards, card tables and hands get a little less so their squares stay easy to tap. */
 @media (orientation: portrait) {
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad:not(:has(.rm-view)) { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
-  body.phone[data-game]:is([data-game="chess"], [data-game="outrank"], [data-game="last-card"], [data-game="motive"]) #pad:not(:has(.rm-view, .wait, .pc-cashier)) { padding-inline: 26px; }
+  body.phone[data-game]:is([data-game="chess"], [data-game="outrank"], [data-game="last-card"]) #pad:not(:has(.rm-view, .wait, .pc-cashier)) { padding-inline: 26px; }
   .ck-phone .ch-phone { --sq: min(calc((100vw - 52px) / 8.76), 7.2vh); }
   /* buttons are as wide as their words, not the whole screen */
   body.phone[data-game]:not([data-game=""], [data-game="broadside"], [data-felt^="lk-"]) #pad .btn.big { align-self: center; justify-self: center; width: auto; min-width: 200px; padding: 14px 40px; font-size: 1rem; }

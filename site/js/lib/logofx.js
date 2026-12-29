@@ -26,17 +26,6 @@ function balloonsLogo() {
   return `<span class="lgx-fit"><span class="lgx" data-logo="odd-one-out" style="aspect-ratio:16/9;--r:1.7778">${sky(CLOUDS)}${["odd", "one", "out", "balloon"].map(piece).join("")}${sky(CLOUDS_FRONT)}</span></span>`;
 }
 
-// Motive (Kevin 2026-12-26: "2 peekaboo"): somebody creeps up inside the O, has a look round, and drops out of sight so fast that the letters jump.
-// Pieces and places (%): tools/motive/logo/pack.py. soon = start as the eyes come up, for the curtains.
-const PEEKABOO = "/brand/hubs/games/motive.webp";
-const PEEK = [["m", 0.877, 10.922, 25.506, 85.194], ["t", 47.099, 19.417, 16.802, 70.388], ["i", 62.348, 20.146, 8.704, 69.66], ["v", 68.893, 19.66, 17.949, 78.883], ["e", 85.02, 19.903, 14.103, 69.903]];
-function peekLogo(soon) {
-  const pic = (n, b = "inset:0;width:100%;height:100%") => `<img src="${DIR}motive-${n}.webp" alt="" style="${b}">`, at = ([, x, y, w, hh]) => `left:${x}%;top:${y}%;width:${w}%;height:${hh}%`;
-  const eye = (side) => `<span class="mol-eye" style="left:${side}%">${pic("white")}<span class="mol-pupil">${pic("pupil")}</span></span>`;
-  return `<span class="lgx-fit"><span class="lgx mol" data-logo="motive" style="aspect-ratio:1482/412;--r:3.5971;--d:${(soon ? -.3 : -Math.random() * 6).toFixed(2)}s">${PEEK.map((l, i) => `<span class="mol-l" style="${at(l)};--n:${i}">${pic(l[0])}</span>`).join("")}` +
-    `<span class="mol-o" style="left:24.426%;top:3.883%;width:24.022%;height:86.65%">${pic("o")}</span><span class="mol-hole" style="left:28.543%;top:18.811%;width:15.789%;height:56.796%"><span class="mol-rise">${eye(9.8)}${eye(50)}</span></span></span></span>`;
-}
-
 // Doodle Duel (Kevin 2026-12-26: "The hunt logo please."): the name is painted on a stone, and every nine seconds three little painted hunters
 // chase a mammoth along the foot of it. Pieces and places: tools/doodle-duel/logo.py. soon = start as the mammoth comes on, for the curtains.
 const HUNT = "/brand/games/doodle-duel.webp";
@@ -112,7 +101,6 @@ export function fxLogo(src) {
   if (src === BALLOONS) return balloonsLogo();
   if (src === DESK_LOGO) return deskLogo();
   if (src === STORM) return stormLogo();
-  if (src === PEEKABOO) return peekLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
   if (src === GIZA) return pyramidLogo();
@@ -169,7 +157,6 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
   if (src === STORM) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:2">${stormLogo()}</span>`;
-  if (src === PEEKABOO) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:1482/412">${peekLogo()}</span>`;
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
@@ -190,7 +177,6 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
-    : src === PEEKABOO ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:1482/412">${peekLogo(true)}</span>`
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

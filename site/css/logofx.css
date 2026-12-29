@@ -132,20 +132,6 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 .pcard .mid .lgx[data-logo="odd-one-out"] { width: calc(.9 * min(100cqw, calc(100cqh * var(--r)))); }
 
 
-/* Motive: peekaboo in the O, every six seconds (peekLogo in js/lib/logofx.js) */
-.pcard .lgx[data-logo="motive"] { scale: .86; } /* room round it on its menu card, like the others */
-.mol > span, .mol-rise, .mol-eye, .mol-pupil { position: absolute; display: block; pointer-events: none; }
-.lgx.mol.mol img { position: absolute; max-width: none; min-height: 0; object-fit: fill; filter: none; border-radius: 0; }
-.mol > .mol-l { animation: mol-hop 6s ease-out infinite; animation-delay: calc(var(--d) + var(--n) * .055s); }
-.mol > .mol-hole { overflow: hidden; border-radius: 50%; }
-.mol-rise { inset: 0; animation: mol-rise 6s ease-in-out var(--d) infinite; }
-.mol-eye { top: 26.7%; width: 40.2%; height: 46.6%; animation: mol-blink 6s ease-in-out var(--d) infinite; }
-.mol-pupil { left: 22.3%; top: 26.1%; width: 55.3%; height: 47.7%; animation: mol-look 6s ease-in-out var(--d) infinite; }
-@keyframes mol-rise { 0%, 6% { transform: translateY(82%) } 17%, 41% { transform: translateY(26%) } 47%, 75% { transform: none } 78%, 100% { transform: translateY(86%) } }
-@keyframes mol-look { 0%, 18% { transform: none } 22%, 28% { transform: translateX(-33%) } 32%, 40% { transform: translateX(33%) } 43%, 57% { transform: none } 59%, 68% { transform: translateX(30%) } 71%, 100% { transform: none } }
-@keyframes mol-blink { 0%, 28.5%, 32%, 50%, 56.8%, 70.8% { transform: none } 30.3%, 51.7%, 55% { transform: scaleY(.06) } 53.3% { transform: scaleY(.9) } 72%, 78% { transform: scaleY(1.12) } 80%, 100% { transform: none } }
-@keyframes mol-hop { 0%, 78.5%, 84%, 100% { transform: none } 81% { transform: translateY(-6%) } }
-
 /* Kings Cup: the King comes up out of the U that is his bath, has a look round and goes back under; bubbles drift up (tools/kings-cup/logo.py) */
 .a-bathpop.a-bathpop { animation: lgx-bathpop 9s infinite; }
 @keyframes lgx-bathpop { 0%, 38% { transform: translateY(36%) } 42% { transform: translateY(-1.6%) } 45% { transform: translateY(.8%) } 48% { transform: none } 55% { transform: translateY(.7%) } 62% { transform: none } 68% { transform: translateY(.6%) } 73%, 100% { transform: translateY(36%) } }

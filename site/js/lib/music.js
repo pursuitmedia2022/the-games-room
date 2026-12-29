@@ -26,8 +26,6 @@ const TRACKS = {
   paintthetown: N("paintthetown", 25.5, .26), // the end of Splash! with effects, for the winner's film (lib/spwinfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), oneeye: N("oneeye", 12.9, .26) /* the song video, lib/bsshow.js */, broadside: N("battlestations", 52.78485, .13),
-  // Motive (Kevin 2026-12-25): "It Wasn't Me" is sung once on the start screen, then "Tango for a Suspect" loops under the case
-  motivesong: N("itwasntme", 47.6, .26), itwasthem: N("itwasthem", 13.2, .26), cellblock: N("cellblock", 31.6, .26), motive: N("suspecttango", 71.08331, .13),
   // Dinner with the Enemy: "Tiptoe" loops under the start screen and the game
   cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
@@ -102,7 +100,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays in its lobby, in the vault and on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
@@ -208,7 +206,7 @@ export function menuMusic(want) {
  *  the theme song of the game looked at, or null on the way out. It waits until you have stayed on the game for a moment, comes in slowly over the
  *  lounge music, plays once and goes back to that. The song before keeps going until then, and one that is already playing carries on.
  *  Game lobbies do the same (Kevin 2026-12-29: "play the theme music quietly like the vault pages"): main.js calls it for whichever lobby is up. */
-const QUIET = .1, IN = 3.5, OUT = 2.5, TRIM = { richtheme: .5, liveateight: .57, splash: 1.45, motivesong: 1.45 }; // these are recorded louder or softer than the rest
+const QUIET = .1, IN = 3.5, OUT = 2.5, TRIM = { richtheme: .5, liveateight: .57, splash: 1.45 }; // these are recorded louder or softer than the rest
 let looked = null, settle = 0;
 const slide = (p, to, s) => { if (!p?.g) return; const t = p.a.currentTime, g = p.g.gain, from = g.value; g.cancelScheduledValues(t); g.setValueAtTime(from, t); g.linearRampToValueAtTime(to, t + s); };
 const lounge = (s) => { if (menu?.src && menu.src !== "loading") slide(menu, Math.max(level(menu), .0001), s); };

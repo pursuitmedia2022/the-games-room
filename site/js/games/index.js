@@ -42,7 +42,6 @@ GAMES.push(
   T("chess", "Chess", "classic", "Board game · solo or two players", "1–2", "Play one of our characters or a friend. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · 1 to 8 players", "1–8", "Roll five dice, fill your score card and become the most wanted player in the West."),
   T("broadside", "Broadside", "classic", "Sea battle · 1 to 8 players", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
-  T("motive", "Motive", "classic", "Murder mystery · 1 to 8 players", "1–8", "A murder at the Grand Hotel. Question the suspects, search in the dark and catch the killer."),
   T("wordsmith", "Wordsmith", "classic", "Word game · 1 to 4 players", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Welcome to Greedwich", "classic", "Property trading · 1 to 8 players", "1–8", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),

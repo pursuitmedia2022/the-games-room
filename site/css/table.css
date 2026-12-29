@@ -153,7 +153,7 @@ body.globby main { position: relative; z-index: 2; max-width: none; padding: 0; 
 .globby .note, .globby .explain { margin: 0; font-size: 1.05rem; color: rgba(247,243,234,.6); line-height: 1.5; }
 /* Laptops: shrink the whole lobby so it fits under the header without scrolling. */
 /* Kevin 2026-12-06: the same gap under the header in every lobby. Most games keep an (empty) score row above the
-   lobby; the felt games (Broadside, Motive, Wordsmith, Inside Job) hide that row, so they add its height back. */
+   lobby; the felt games (Broadside, Wordsmith, Inside Job) hide that row, so they add its height back. */
 @media (min-width: 901px) and (min-height: 561px) {
   body.globby[data-felt] .intro-grid.globby { margin-top: calc(44px + max(30px, 15vh - 132px)); }
 }

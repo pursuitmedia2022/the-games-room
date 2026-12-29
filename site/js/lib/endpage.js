@@ -19,7 +19,6 @@ const LOOK = {
   "one-take": { chip: [150, 68], win: (w, n) => `And the ${n.length > 1 ? "winners are" : "winner is"} ${w === "You" ? "you" : w}`, none: "No winners tonight", out: "Down the trapdoor!" },
   "last-million": { chip: [150, 68], up: 13, money: true, win: (w, n) => `${w} ${verb(n, "walks", "walk")} away rich`, none: "Nobody walks away rich", out: "Your box is empty!" },
   phony: { chip: [127, 58], win: (w, n) => `${w} ${verb(n, "steals", "steal")} the show`, none: "Nobody stole the show", out: "Upstaged!" },
-  motive: { chip: [102, 53], win: (w, n) => `${w} ${verb(n, "inherits", "inherit")} the hotel`, none: "The case goes cold", alone: "The case goes cold", out: "Enjoy your room!" },
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
   "balls-deep": { chip: [128, 70], win: (w, n) => `${w} ${verb(n, "wins", "win")} the golden cup`, none: "Dead even!", alone: "The House wins!", out: "Down with the dregs!" },
@@ -88,7 +87,7 @@ function share([x, y], d, n, wide = 1) {
  */
 export function endPage(id, ranked, winners, { title, side, foot, value }) {
   const L = LOOK[id], up = ranked.slice(0, winners), rest = ranked.slice(winners), table = id === "inside-job", words = id === "wordsmith", cups = id === "balls-deep" ? golds(up.length) : null;
-  const which = id === "motive" ? "7" : String(Math.min(table ? 5 : 8, rest.length)), S = SETS[id][which], say = value || ((p) => (L.money ? "$" : "") + p.score.toLocaleString() + (L.unit || ""));
+  const which = String(Math.min(table ? 5 : 8, rest.length)), S = SETS[id][which], say = value || ((p) => (L.money ? "$" : "") + p.score.toLocaleString() + (L.unit || ""));
   const cupArt = (front) => (cups || []).map((c) => layer(art(id, "gold", front), [c.x - c.w / 2, c.top, c.w, c.high], front ? "es-front" : "es-art"));
   const set = h("div", { class: "es-set" }, layer(art(id, which), S.b, "es-art"));
   if (S.c?.length > 7) set.style.setProperty("--cap", 93);

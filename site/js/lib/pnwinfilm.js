@@ -8,7 +8,7 @@ const { sin, cos, abs, PI, floor, min, max, exp } = Math;
 const W = 1600, H = 900, LEN = 27.6, B = 60 / 117.6, beatAt = (n) => .44 + n * B; // the song has a beat here
 const COLOURS = ["#e0262f", "#1f6fe5", "#18a04a", "#f2b705", "#7b3fc4", "#f07a13", "#e8368f", "#0fa3a3"]; // the feathers of mask 1 to 8
 const DIR = "/brand/phony/", P = {}; let loading = null;
-const FILES = { hall: DIR + "film/hall.webp", wing: DIR + "film/wing.webp", ...Object.fromEntries(["groucho", "bag", "pumpkin", "pig"].map((n) => [n, `${DIR}film/${n}.webp`])), ...Object.fromEntries(COLOURS.map((_, i) => ["m" + i, `${DIR}mask-${i + 1}.webp`])), puff: "/brand/motive/film/puff.webp", duster: "/brand/motive/film/duster.webp", logo: "/brand/games/phony.svg" };
+const FILES = { hall: DIR + "film/hall.webp", wing: DIR + "film/wing.webp", ...Object.fromEntries(["groucho", "bag", "pumpkin", "pig"].map((n) => [n, `${DIR}film/${n}.webp`])), ...Object.fromEntries(COLOURS.map((_, i) => ["m" + i, `${DIR}mask-${i + 1}.webp`])), puff: DIR + "film/puff.webp", duster: DIR + "film/duster.webp", logo: "/brand/games/phony.svg" };
 const pic = ([k, src]) => new Promise((done) => { const i = new Image(); i.onload = () => { P[k] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 export const loadBall = () => (loading ||= Promise.all([...Object.entries(FILES).map(pic), document.fonts?.load('700 60px "Cinzel Decorative"').then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 
