@@ -1,11 +1,12 @@
 // Chess, Night Bar: the little poster that comes to life when a piece is taken. Every attacker has its own (Kevin 2026-12-29 on the pictures of Smashed and
 // Garnish: "I like this direction. Lets do it"): the pawn's enormous shadow, the rook's martini, the knight's charge, the bishop's slice, the queen's cocktail
-// shaker, the king's drop. Any piece can be on the wrong end of it. Everything is Web Animations as long as the scene and started together, so a scene can be
+// shaker, the king's drop. Two more for each are in lib/barattacks.js, and no piece does the same one twice in a row. Any piece can be on the wrong end of it. Everything is Web Animations as long as the scene and started together, so a scene can be
 // stepped (tools/chess/bar/film.cjs). 1600 x 900 units, the attacker comes from the left. Rooms and props: tools/chess/bar/scenes.py.
 import { h } from "./util.js";
 import { play as sound } from "./fx.js";
 import { musicDuck } from "./music.js";
 import { preload } from "./samples.js";
+import { ATTACKS, PARTS, TIMES } from "./barattacks.js";
 
 const SRC = "/brand/chess/bar/", NAME = { P: "Pawn", R: "Rook", N: "Knight", B: "Bishop", Q: "Queen", K: "King" };
 // The pictures: width for a height of 1, the middle of the foot across the picture, and the width of the foot (printed by tools/chess/bar/paint.py).
@@ -22,8 +23,8 @@ export const fetchPics = (names) => Promise.all(names.map((n) => { if (!got.has(
 export const clashName = (by, vic) => `${NAME[by.toUpperCase()]} takes ${NAME[vic.toUpperCase()]}`;
 const key = (p) => (p === p.toUpperCase() ? "w" : "b") + p.toUpperCase();
 // The rooms and props of each scene; -? is the side that attacks
-const NEEDS = { P: ["dark-?", "lamp", "shadow"], R: ["glass-?", "front-?"], N: ["smash-?", "full", "empty", "splash", "olive"], B: ["slice-?", "lemon"], Q: ["fan-?", "cup", "lid"], K: ["shaft-?", "full", "mat-!"] };
-const needs = (by, vic) => NEEDS[by.toUpperCase()].map((n) => "s/" + n.replace("?", key(by)[0]).replace("!", key(vic)[0]));
+const NEEDS = { P: ["dark-?", "lamp", "shadow"], R: ["glass-?", "front-?"], N: ["smash-?", "full", "empty", "splash", "olive"], B: ["slice-?", "lemon"], Q: ["fan-?", "cup", "lid"], K: ["shaft-?", "full", "mat-!"], ...PARTS };
+const needs = (id, by, vic) => NEEDS[id].map((n) => (n.includes("/") ? n : "s/" + n).replace("?", key(by)[0]).replace("!", key(vic)[0]));
 // A piece cut into flat planes, as parts of its picture.
 const PLANES = ["0 0, 50% 0, 50% 34%, 0 26%", "50% 0, 100% 0, 100% 22%, 50% 34%", "0 26%, 50% 34%, 30% 62%, 0 56%", "50% 34%, 100% 22%, 100% 58%, 62% 66%", "50% 34%, 62% 66%, 44% 82%, 30% 62%", "0 56%, 30% 62%, 44% 82%, 0 100%", "44% 82%, 62% 66%, 100% 58%, 100% 80%", "0 100%, 44% 82%, 100% 80%, 100% 100%"]
   .map((shape) => { const p = shape.split(",").map((q) => q.trim().split(" ").map((v) => parseFloat(v) / 100)); return { shape, x: p.reduce((s, q) => s + q[0], 0) / p.length, y: p.reduce((s, q) => s + q[1], 0) / p.length }; });
@@ -53,7 +54,7 @@ function kit(by, vic, ms) {
   // the camera leans in and jumps at each knock [time, how hard]
   const shake = (knocks, zoom = 1.06) => { const keys = [[0, { s: 1 }]]; let z = 1; knocks.forEach(([t, k], i) => { z = 1 + (zoom - 1) * (i + 1) / knocks.length; keys.push([t, { x: 0, y: 0, s: 1 + (zoom - 1) * i / knocks.length }], [t + 45, { x: -k, y: k * .6, s: z }], [t + 110, { x: k * .8, y: -k * .5 }], [t + 190, { x: -k * .5, y: k * .3 }], [t + 290, { x: k * .25, y: 0 }], [t + 380, { x: 0, y: 0 }]); }); keys.push([ms, { s: z + .015 }]); mv(cam, keys, "ease-out"); };
   const tremble = (x, y, from, to) => Array.from({ length: Math.round((to - from) / 55) }, (_, k, n = (to - from) / 55) => [from + k * 55, { x: x + (k % 2 ? 5 : -5) * (k / n), r: (k % 2 ? 1.6 : -1.6) * (k / n), y }]);
-  return { A, V, ms, cam, todo, cues, mv, put, point, hang, prop, wide, foot, man, loose, planes, room, at, burst, rays, shake, tremble, bits: V[0] === "w" ? "red" : "teal", say: (...c) => cues.push(...c) };
+  return { ms, cut: CUT[V], turned: V[1] === "N", tall: TALL[V[1]], A, V, cam, todo, cues, mv, put, point, hang, prop, wide, foot, man, loose, planes, room, at, burst, rays, shake, tremble, bits: V[0] === "w" ? "red" : "teal", say: (...c) => cues.push(...c) };
 }
 
 const SCENES = {
@@ -136,29 +137,35 @@ const SCENES = {
     k.shake([[t, 28], [t + 1110, 9]], 1.07); k.say(["jz-k", 0]); return t;
   },
 };
-const LONG = { P: 3200, R: 3100, N: 3000, B: 3200, Q: 3600, K: 3000 };
+Object.assign(SCENES, ATTACKS);
+const LONG = { P: 3200, R: 3100, N: 3000, B: 3200, Q: 3600, K: 3000, ...TIMES };
+/** Every piece's own attacks: the first six, and two more each (lib/barattacks.js). */
+export const WAYS = Object.fromEntries([..."PRNBQK"].map((p) => [p, [p, `${p}2`, `${p}3`]]));
+const last = {};
+const pick = (p) => { const from = WAYS[p].filter((id) => id !== last[p]); return (last[p] = from[Math.floor(Math.random() * from.length)]); }; // never the same one twice in a row
 
 /** Builds one scene. Returns { el, ms, run() } where run() starts it and answers with the animations; cues lists its sounds as [id, ms, volume, length]. */
-export function buildClash(by, vic) {
-  const a = by.toUpperCase(), ms = LONG[a], k = kit(by, vic, ms), t = SCENES[a](k);
+export function buildClash(by, vic, id = by.toUpperCase()) {
+  const ms = LONG[id], k = kit(by, vic, ms), t = SCENES[id](k);
   const say = h("div", { class: "cl-say" }, h("span", {}, clashName(by, vic))); k.mv(say, [[0, { x: -60, o: 0 }], [t + 170, {}, "ease-out"], [t + 470, { x: 0, o: 1 }]]);
   const stage = h("div", { class: "cl-stage" }, k.cam), el = h("div", { class: "cl", "aria-label": clashName(by, vic) }, stage, say);
   k.todo.push([el, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .94 }, { opacity: 0 }]]);
   // the whole screen, header and footer too (Kevin 2026-12-30: "full screen not in boxes"). A wide screen loses some of the ceiling, a squarer one some of
   // the sides; never more of them than the pieces can spare, so an upright screen gets the scene across its middle, fading into the dark.
-  const fit = () => { const W = innerWidth, H = innerHeight, z = Math.min(Math.max(W / 1600, H / 900) * 1.02, W / 1200), y = H >= 900 * z ? (H - 900 * z) / 2 : Math.max(H - 900 * z, H / 2 - 520 * z); stage.style.transform = `translate(${W / 2 - 800 * z}px, ${y}px) scale(${z})`; stage.classList.toggle("fade", H > 901 * z); };
+  const fit = () => { const W = innerWidth, H = innerHeight, z = Math.min(Math.max(W / 1600, H / 900) * 1.02, W / 1200), y = H >= 900 * z ? (H - 900 * z) / 2 : Math.max(H - 900 * z, H / 2 - (id.length > 1 ? 425 : 520) * z); stage.style.transform = `translate(${W / 2 - 800 * z}px, ${y}px) scale(${z})`; stage.classList.toggle("fade", H > 901 * z); };
   return { el, ms, cues: k.cues, fit, run: () => k.todo.map(([e, f]) => e.animate(f, { duration: ms, fill: "both" })) };
 }
 
 /** Plays the scene over the dimmed board; a click or a key moves on. */
-export async function clash(by, vic) {
+export async function clash(by, vic, id = pick(by.toUpperCase())) {
+  const pics = needs(id, by, vic);
   // the band (jz-…) comes from tools/sounds/chessjazz.py, hit by hit on this scene's own times: move a moment here and it has to move there too
-  await Promise.race([Promise.all([fetchPics([...needs(by, vic), key(by), key(vic)]), preload([`jz-${by.toLowerCase()}`])]), new Promise((r) => setTimeout(r, 2500))]);
-  const s = buildClash(by, vic); document.body.append(s.el); s.fit(); s.run();
+  await Promise.race([Promise.all([fetchPics([...pics, key(by), key(vic)]), preload([`jz-${id.toLowerCase()}`])]), new Promise((r) => setTimeout(r, 2500))]);
+  const s = buildClash(by, vic, id); document.body.append(s.el); s.fit(); s.run();
   musicDuck("silent"); // one band at a time
   const stops = s.cues.map(([id, t, vol = 1, len]) => { const stop = sound(id, { delay: t / 1000, vol }); if (len) setTimeout(stop, t + len); return stop; });
   await new Promise((done) => {
-    const off = () => { clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); removeEventListener("gamesroom:leave", cut); removeEventListener("resize", s.fit); s.el.remove(); musicDuck(false); done(); };
+    const off = () => { clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); removeEventListener("gamesroom:leave", cut); removeEventListener("resize", s.fit); s.el.remove(); pics.forEach((n) => got.delete(n)); musicDuck(false); done(); };
     const cut = () => { stops.forEach((f) => f?.()); off(); }, skip = (e) => { e.preventDefault(); e.stopPropagation(); cut(); }, timer = setTimeout(off, s.ms);
     addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true); addEventListener("gamesroom:leave", cut); addEventListener("resize", s.fit);
   });

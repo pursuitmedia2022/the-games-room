@@ -18,7 +18,7 @@ export const VOL = {
   // a menu section opening, as its logo comes up on the curtains (Kevin picked these 2026-12-29; made in project files sounds/menu-sections/)
   "sec-trivia": .5, "sec-board": .55, "sec-cards": .55, "sec-drinking": .5,
   // the jazz band in the chess defeat scenes (tools/sounds/chessjazz.py)
-  "jz-p": .8, "jz-r": .8, "jz-n": .8, "jz-b": .8, "jz-q": .8, "jz-k": .8,
+  "jz-p": .8, "jz-r": .8, "jz-n": .8, "jz-b": .8, "jz-q": .8, "jz-k": .8, "jz-p2": .8, "jz-p3": .8, "jz-r2": .8, "jz-r3": .8, "jz-n2": .8, "jz-n3": .8, "jz-b2": .8, "jz-b3": .8, "jz-q2": .8, "jz-q3": .8, "jz-k2": .8, "jz-k3": .8,
   // the hotel scenes in Final Reel (tools/sounds/finalhotel.py)
   "ho-pigeon": .8, "ho-shower": .8, "ho-shark": .8, "ho-moon": .8, "ho-stairs": .8, "ho-dog": .8, "ho-door": .8, "ho-twins": .8, "ho-saucer": .8, "ho-clock": .8, "ho-heist": .8, "ho-rain": .8, "ho-boiler": .8, "ho-duel": .8, "ho-pearl": .8,
   // phones
