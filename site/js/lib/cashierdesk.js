@@ -102,7 +102,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
     sfx("capKaching");
     const won = sash("PAID", "strip");
     art.append(h("div", { class: "cs-paid" }, won));
-    panel.replaceChildren(gem("Thank you", "fin"), ...say("Paid in full. My three favourite words."));
+    panel.replaceChildren(gem("Thank you", "green"), ...say("Paid in full. My three favourite words."));
     clearInterval(poll); poll = 0;
     setTimeout(() => { if (dead) return; art.querySelector(".cs-paid")?.remove(); view = ""; setMember(s); sfx("capCoins"); panel.querySelector(".cs-btn")?.focus({ preventScroll: true }); }, 2200);
   }
@@ -132,7 +132,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
   function paint() {
     if (dead || view === "paid") return;
     const s = member(), at = [...panel.querySelectorAll("button")].indexOf(document.activeElement); // keep the remote's place when only the numbers changed
-    if (!s.on) { panel.replaceChildren(gem("Closed", "strip"), ...say("The window isn't open yet. Neither is my wallet.")); draw(); return; }
+    if (!s.on) { panel.replaceChildren(gem("Closed", "red"), ...say("The window isn't open yet. Neither is my wallet.")); draw(); return; }
     draw();
     note.textContent = "";
     const phone = !!k || el.classList.contains("tall") || el.classList.contains("small");
@@ -143,7 +143,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
         h("div", { class: "cs-acts" }, btn("Pretend to pay", async (e) => { const r = await run(e.currentTarget, () => api("/api/cashier/pretend", { plan: pick, k: k || undefined })); if (r) thanks(r); }, "go"), btn("Go back", () => go("")))];
     } else if (!s.member) {
       const left = minutesLeft(), up = left <= 0, two = s.free.total > 3600;
-      kids = [gem(up ? (two ? "Free time's up" : "Free hour's up") : !two && left >= 60 ? "Your first hour is free" : `${left} free minute${left === 1 ? "" : "s"} left`, up ? "strip" : "cool"),
+      kids = [gem(up ? (two ? "Free time's up" : "Free hour's up") : !two && left >= 60 ? "Your first hour is free" : `${left} free minute${left === 1 ? "" : "s"} left`, up ? "red" : "blue"),
         ...say(up ? (two ? "Two hours, both on me. I haven't slept since." : "Your first hour was on me. I haven't slept since.") : "Take your time. I'm only counting every second.")];
       if (s.pay === "none") kids.push(h("p", { class: "cs-fine" }, "Memberships aren't on sale yet. Keep playing."));
       else {
@@ -154,7 +154,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
         kids.push(h("p", { class: "cs-fine" }, "Renews until you cancel. Prices in Australian dollars.", phone ? h("br") : null, phone ? "Your guests always play free." : null));
       }
     } else if (view === "cancel") {
-      kids = [gem("Cancel membership?", "strip"), ...say("Leaving me? I've had yachts sink slower."),
+      kids = [gem("Cancel membership?", "red"), ...say("Leaving me? I've had yachts sink slower."),
         h("p", { class: "cs-fine big" }, `You keep playing until ${day(s.until)}, and you won't be charged again.`),
         h("div", { class: "cs-acts" }, btn("Keep my membership", () => go(""), "go"), btn("Cancel it", async (e) => mine(await run(e.currentTarget, () => api("/api/cashier/cancel", {})))))];
     } else if (view === "plan") {
@@ -168,7 +168,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
       api("/api/cashier/receipts").then((r) => list.replaceChildren(!r.ok ? h("p", { class: "cs-fine" }, r.error) : r.receipts.length
         ? rows(r.receipts.slice(0, 8).map((x) => [day(x.at), x.url && !onTv() ? h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.amount) : x.amount])) : h("p", { class: "cs-fine" }, "No receipts yet.")));
     } else {
-      kids = [gem("Your membership", "fin"), h("h1", { class: "cs-h" + (s.name.length > 10 ? " long" : "") }, `Welcome${s.since && Date.now() - s.since < 6e4 ? "" : " back"}, ${s.name}`)];
+      kids = [gem("Your membership", "green"), h("h1", { class: "cs-h" + (s.name.length > 10 ? " long" : "") }, `Welcome${s.since && Date.now() - s.since < 6e4 ? "" : " back"}, ${s.name}`)];
       if (s.gift) kids.push(...say("On the house. I'm told that's legal."), h("p", { class: "cs-fine" }, "Your membership is a gift. There's nothing to pay."), h("div", { class: "cs-acts" }, btn("Back to the games", leave, "go")));
       else {
         kids.push(rows([["Plan", `${s.plan === "yearly" ? "Yearly" : "Monthly"}, ${s.prices[s.plan]}`], [s.ends ? "Ends" : "Next payment", day(s.until)], s.card && ["Card", s.card]]));

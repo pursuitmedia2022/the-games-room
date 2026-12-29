@@ -15,9 +15,9 @@ body[data-felt="capglass"] .tg-btn { border-color: #e8c372; }
 .pchip.ty { position: relative; } .pchip.ty img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; }
 
 /* ---------- the cut jewel: its two ends keep their shape, the middle stretches to fit the words ---------- */
-.st-gem { --gh: calc(62 * var(--w, var(--s))); display: inline-grid; place-items: center; height: var(--gh); box-sizing: border-box; border-style: solid; border-width: 0 calc(var(--gh) * .82); border-image: var(--gem) 0 27% 0 27% fill / 0 calc(var(--gh) * 1.04) stretch; min-width: calc(var(--gh) * 3); }
-.st-gem span { font: 400 calc(var(--gh) * .4)/1 "Federo", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #fffaf0; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 0 10px rgba(0,0,0,.45); margin: 0 calc(var(--gh) * -.12); }
-.st-gem.coin { --gh: calc(44 * var(--w)); min-width: 0; border-width: 0 calc(var(--gh) * .42); border-image-width: 0 calc(var(--gh) * .62); }
+/* the ends of the jewel (two heights long) keep their shape; only its plain middle grows with the words */
+.st-gem { --gh: calc(66 * var(--w, var(--s))); display: inline-grid; place-items: center; height: var(--gh); box-sizing: border-box; border-style: solid; border-width: 0 calc(var(--gh) * 1.1); border-image: var(--gem) 0 23.2% 0 23.2% fill / 0 calc(var(--gh) * 2) stretch; min-width: calc(var(--gh) * 5); }
+.st-gem span { font: 400 calc(var(--gh) * .38)/1 "Federo", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #fffaf0; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 0 10px rgba(0,0,0,.45); }
 
 /* ---------- the full screens ---------- */
 .st { --a: var(--s); --w: var(--s); }

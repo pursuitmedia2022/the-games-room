@@ -1,10 +1,10 @@
 // Small pieces CAPITALISM shares with its phones, its opening and the cashier page: a tycoon's picture, a cut jewel with words on it, and the silk
 // sash with an outcome on it. The full screens are lib/cappages.js.
 import { h } from "./util.js";
-import { tyPic, tyBig, gemPic, sashPic, LETTERS } from "../data/capcast.js";
+import { tyPic, tyBig, sashPic, LETTERS } from "../data/capcast.js";
 
-/** A cut jewel with words on it, as wide as the words need. */
-export const gem = (text, colour, cls = "") => h("div", { class: "st-gem " + cls, style: { "--gem": `url(${gemPic(colour)})` } }, h("span", {}, text));
+/** A long cut jewel with words on it, as wide as the words need: green, red, gold or blue. */
+export const gem = (text, colour) => h("div", { class: "st-gem", style: { "--gem": `url(/brand/cashier/bar-${colour}.webp)` } }, h("span", {}, text));
 /** A silk sash tied across the tile, with the outcome on it in gold. A long word is set smaller to fit. */
 export function sash(text, colour = "strip") {
   const kids = []; let w = 0;

@@ -59,7 +59,7 @@
 /* a phone held sideways: bigger words beside a smaller picture */
 .small .cs-scene { left: calc(800px * var(--k)); top: 54%; }
 .small .cs-panel { left: 53%; width: min(calc(510 * var(--w)), 43%); top: calc(64 * var(--w)); bottom: calc(14 * var(--w)); } .small .cs-top { height: 52px; padding: 0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); } .small .cs-back { padding: 11px 12px 11px 0; } .small .cs-back svg { width: 26px; height: 26px; }
-.small .st-gem { --gh: calc(52 * var(--w)); } .small .cs-acts { gap: calc(9 * var(--w)); } .small .cs-btn { font-size: calc(19 * var(--w)); padding: calc(13 * var(--w)) calc(24 * var(--w)); } .small .cs-acts.three .cs-btn { padding: calc(13 * var(--w)) calc(19 * var(--w)); }
+.small .st-gem { --gh: calc(54 * var(--w)); } .small .cs-acts { gap: calc(9 * var(--w)); } .small .cs-btn { font-size: calc(19 * var(--w)); padding: calc(13 * var(--w)) calc(24 * var(--w)); } .small .cs-acts.three .cs-btn { padding: calc(13 * var(--w)) calc(19 * var(--w)); }
 .small .cs-sig { display: none; } .small .cs-plans, .small .cs-acts, .small .cs-rows { margin-top: calc(16 * var(--w)); } .small .cs-fine { margin-top: calc(12 * var(--w)); } .small .cs-line { font-size: calc(28 * var(--w)); margin-top: calc(14 * var(--w)); } .small .cs-h { font-size: calc(42 * var(--w)); margin-top: calc(12 * var(--w)); }
 
 /* an upright phone: picture on top, words underneath */
@@ -67,6 +67,7 @@
 .tall .cs-scene { position: relative; left: auto; top: auto; width: 100%; height: calc(880px * var(--k)); flex: none; overflow: hidden; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
 .tall .cs-art { left: calc(50% - 450px * var(--k)); top: 0; transform-origin: 0 0; }
 .tall .cs-pic.win { transform: translate(-118px, 98px); } .tall .cs-pic.crd { transform: translate(14px, 70px) scale(.86); }
+.tall .st-gem { --gh: calc(62 * var(--w)); }
 .tall .cs-top { font-size: calc(20 * var(--w)); } .tall .cs-top > img { height: calc(33 * var(--w)); } .tall .cs-me { width: calc(50 * var(--w)); height: calc(50 * var(--w)); }
 @media (max-width: 640px) { .tall .cs-top { height: 62px; padding: 0 14px; } .tall .cs-back { padding: 8px 6px 8px 0; } }
 .tall .cs-panel { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 0 calc(28 * var(--w)); padding-bottom: calc(26 * var(--w)); flex: 1 0 auto; align-items: center; justify-content: flex-start; text-align: center; }
