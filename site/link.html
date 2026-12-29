@@ -49,9 +49,16 @@
     try { tableDeco(); } catch {}
     const code = (new URLSearchParams(location.search).get("code") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6);
     $("code").value = code;
+    // Opened by the Android phone app (site/login.html): the same page, but it signs in the app on this phone.
+    const app = new URLSearchParams(location.search).get("app") === "1", what = app ? "The app" : "The TV";
+    if (app) {
+      document.querySelector("#form h1").textContent = "Sign in the app";
+      $("who").textContent = "Sign in The Games Room app on this phone.";
+      $("go").textContent = "Sign in the app";
+    }
     if (!code) $("code").focus();
     fetch("/api/me", { credentials: "same-origin" }).then((r) => r.json()).then((d) => {
-      if (d.ok) $("who").innerHTML = "The TV will be signed in as <b></b>.";
+      if (d.ok) $("who").innerHTML = what + " will be signed in as <b></b>.";
       if (d.ok) $("who").querySelector("b").textContent = d.user;
     }).catch(() => {});
     $("form").addEventListener("submit", async (e) => {
@@ -64,8 +71,8 @@
       } catch { d = { error: "Couldn’t reach the server. Try again." }; }
       if (d.ok) {
         $("form").replaceChildren(Object.assign(document.createElement("h1"), { textContent: "Done" }),
-          Object.assign(document.createElement("p"), { className: "ok", textContent: "The TV is signing in now." }),
-          Object.assign(document.createElement("p"), { innerHTML: '<a href="/">Back to The Games Room</a>' }));
+          Object.assign(document.createElement("p"), { className: "ok", textContent: app ? "The app is signed in." : "The TV is signing in now." }),
+          Object.assign(document.createElement("p"), { innerHTML: app ? '<a class="btn mq" href="intent://open#Intent;scheme=gamesroom;package=online.thegamesroom.app;end">Back to the app</a>' : '<a href="/">Back to The Games Room</a>' }));
         return;
       }
       $("error").textContent = d.error || "That didn’t work. Try again."; $("error").hidden = false; $("go").disabled = false;

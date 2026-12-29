@@ -37,7 +37,6 @@ export const place = (i) => PLACE[SPACES[i].name] || {};
 /** A picture of the new city (tools/capitalism/city/art.py). */
 export const cityPic = (n) => `${DIR}/city/${n}.webp`;
 export const buildingPic = (i) => cityPic("p-" + place(i).pic);
-export const gemPic = (c) => `${DIR}/gem/${c}.webp`;
 /* ---------- the silk sash across a tile, and its gold letters (tools/capitalism/world/sash.py) ---------- */
 export const sashPic = (c) => `${DIR}/sash/${c}.webp`;
 /** The letters' sheet has 9 to a row. Each one: [how far on the next letter starts, where in its square it starts] in letter sizes, and its place on the sheet. */

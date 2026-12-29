@@ -181,7 +181,7 @@ export async function openSettings({ tab = "profile", onLogout, menu = null } = 
           ? rowGo("Google", "Linked to " + (a.google.email || "your Google account") + ". Tap to unlink", async () => {
             const r = await api("/api/account/unlink-google", {}); if (r.ok) paint(); })
           : h("div", { class: "set-row static" }, h("span", {}, "Google", h("small", {}, "You sign in with " + (a.google.email || "Google")))));
-      } else {
+      } else if (!/TheGamesRoomPhone/.test(navigator.userAgent)) { // Google refuses to work inside apps
         rows.push(rowGo("Link Google account", "Sign in with Google next time instead of a password", () => { location.href = "/api/auth/google?mode=link"; }));
       }
       const passRow = rowGo(a.hasPassword ? "Change password" : "Set a password", a.hasPassword ? "Logs you out on your other devices" : "So you can also log in with your username", () => {

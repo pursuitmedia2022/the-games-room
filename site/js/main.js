@@ -363,7 +363,7 @@ window.addEventListener("keydown", (e) => {
   if (best) { best.focus(); best.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 });
 
-/** Full screen on/off for laptops and TVs (the Android TV app already runs full screen, so it hides there). */
+/** Full screen on/off for laptops and TVs (the Android apps already run full screen, so it hides there). */
 function fullscreenButton() {
   const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
@@ -372,7 +372,7 @@ function fullscreenButton() {
   const b = h("button", { class: "icon-btn fs-btn", type: "button" });
   const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   const paint = () => { const on = isOn(); b.innerHTML = (on ? ICON_OFF : ICON_ON) + `<span class="lbl">${on ? "Exit full screen" : "Full screen"}</span>`; b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); };
-  if (!req || /TheGamesRoomTV|Web0S|webOS/.test(navigator.userAgent)) { b.hidden = true; return b; }
+  if (!req || /TheGamesRoom(TV|Phone)|Web0S|webOS/.test(navigator.userAgent)) { b.hidden = true; return b; }
   b.addEventListener("click", () => {
     if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
     else Promise.resolve(req.call(el)).catch(() => {});

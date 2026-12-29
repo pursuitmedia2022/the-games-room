@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Games Room</string>
+    <string name="leave_game">Press back again to leave the game</string>
+    <string name="leave_app">Press back again to close The Games Room</string>
+    <color name="felt">#0d3a27</color>
+    <color name="icon_bg">#111010</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/felt</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
