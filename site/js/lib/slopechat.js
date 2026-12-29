@@ -1,122 +1,110 @@
-// The talking scenes of Uphill Battle: between questions the climbers are seen somewhere on the way up, on a cliff edge, over a rope bridge or with an avalanche behind them, and two of them have
-// something to say (Kevin 2026-12-28: "a bunch of cut shots in the game of people making funny comments as they climb the mountain, walk along narrow cliffs edges, avoid avalanches etc.").
-// Each is one picture, what goes behind ("wave") or in front ("rail", "front") of the climbers, and the climbers themselves (brand/slope/chat/, made by tools/slope/chat_pack.py). A click or Enter ends it early.
-// The lines: data/slopelines.js. The jungle's version of this: lib/junglechat.js.
+// The cut scenes of Uphill Battle (Kevin 2026-12-29: "more artistic style ones like the welcome to greedwich scenes with the scene sort of in the middle of the screen", "a more daytime up in the
+// mountains background", "i want each character to have a different" signature). Between questions a painted scene comes up with some of the climbers in it: they look at each other, one turns to us,
+// their comment comes up beside the scene and they sign it. About 8 seconds; any press skips. What is in each, and the comments: data/slopelines.js. The pictures (brand/slope/scenes/) are made by
+// tools/slope/scenes_pack.py. The characters are pictures turned 7 degrees at a time, lit to match on a canvas. What moves uses opacity and transform only. Greedwich's version: lib/capcuts.js.
 import { h, sleep, shuffle } from "./util.js";
-import { playerChipCanvas } from "./chips.js";
 import { iconFor, ICONS } from "./players.js";
-import { CHAT } from "../data/slopechat.js";
-import { TALK, OWN } from "../data/slopelines.js";
+import { AVATAR_BY_ID, AVATARS } from "../data/avatars.js";
+import { SCENE, OWN } from "../data/slopelines.js";
+import { play as sound } from "./fx.js";
+import { preload } from "./samples.js";
 
-const DIR = "/brand/slope/chat/", FACES = ["shock", "flat", "sly"], calm = matchMedia("(prefers-reduced-motion: reduce)");
-const BOX = [528, 168], TAIL = 54; // the board's words, and how far its pointer sticks out
-const files = (n) => [n, ...Object.keys(CHAT[n].parts).map((k) => `${n}-${k}`), "box", "box-tail"].map((k) => `${DIR}${k}.webp`);
-const got = new Map(); // scene -> its pictures, only while they are wanted (lib/tidy.js)
-/** Fetches a scene's pictures ahead of time. Resolves to true when they are all there. */
-export function chatReady(n) {
-  if (!CHAT[n]) return Promise.resolve(false);
-  if (!got.has(n)) { const pics = files(n).map((src) => { const i = new Image(); i.src = src; return i; }); got.set(n, { pics, all: Promise.all(pics.map((i) => i.decode())).then(() => true, () => { got.delete(n); return false; }) }); }
-  return got.get(n).all;
-}
-/** Lets go of a scene that was fetched but isn't going to be shown any more. */
-export function chatDrop(n) { got.get(n)?.pics.forEach((i) => { i.src = ""; }); got.delete(n); }
-export const SCENES = Object.keys(CHAT);
+const DIR = "/brand/slope/scenes/", PW = 2048, PH = 1360, FW = 600, FH = 686, calm = matchMedia("(prefers-reduced-motion: reduce)");
+export const SCENES = Object.keys(SCENE);
+const ease = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+const rnd = (i) => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
+const image = (src) => { const i = new Image(); i.src = src; return i; };
+const turns = (a) => { const n = []; for (let v = Math.abs(a); v >= 0; v -= 7) n.push(v && v * Math.sign(a)); return n; };
+const frame = (pic, face, a) => `${DIR}chips/${pic}${face && pic !== "tony" ? "-" + face : ""}${a < 0 ? "-l" : "-"}${Math.abs(a)}.webp`; // Bony Tony's jaw is always shut, he has one face
 
-let deck = []; const told = new Set(); // no scene twice until all have been seen, no joke twice until they have all been told
-/** The next scene to show. */
-export function nextScene() { if (!deck.length) deck = shuffle(SCENES); return deck.pop(); }
-const split = (s) => { const m = /^(shock|flat|sly):(.*)$/.exec(s); return m ? [m[1], m[2]] : ["chip", s]; };
-/** Who says what: [[person, face, text], [person, face, text]]. */
-export function pickTalk(name, cast) {
-  const own = shuffle(cast.map((_, i) => i)).find((i) => { const o = OWN[cast[i].icon]; return o && (!o[2] || o[2].split(" ").includes(name)) && !told.has(cast[i].icon); }), mine = own !== undefined && Math.random() < .35, lines = TALK[name];
-  if (lines.every((_, i) => told.has(name + i))) lines.forEach((_, i) => told.delete(name + i));
-  const at = shuffle(lines.map((_, i) => i)).find((i) => !told.has(name + i)), pair = mine ? OWN[cast[own].icon] : lines[at]; told.add(mine ? cast[own].icon : name + at);
-  const a = mine ? own : Math.floor(Math.random() * cast.length), b = shuffle(cast.map((_, i) => i).filter((i) => i !== a))[0];
-  return [[a, ...split(pair[0])], [b, ...split(pair[1])]];
+let deck = [], spoke = []; const told = new Set(); // no scene twice until all have been seen, no comment twice until they have all been told, and everybody gets a turn at speaking
+/** Who is in it, the one who speaks first. Empty places are filled with other characters. */
+function castFor(people, seats) {
+  const seen = new Set(), all = []; for (const p of shuffle(people)) { const icon = AVATAR_BY_ID[p.icon] ? p.icon : iconFor(p); if (AVATAR_BY_ID[icon] && !seen.has(icon)) { seen.add(icon); all.push(icon); } }
+  if (all.length && all.every((i) => spoke.includes(i))) spoke = spoke.filter((i) => !all.includes(i));
+  all.sort((a, b) => spoke.includes(a) - spoke.includes(b)); if (all[0]) spoke.push(all[0]);
+  for (const { id } of shuffle(ICONS)) { if (all.length >= seats) break; if (!seen.has(id) && AVATAR_BY_ID[id]) all.push(id); }
+  return all.slice(0, seats);
 }
-/** Somebody climbing on their own gets company: a few of the other characters. */
-function company(people) {
-  const all = people.map((p) => ({ color: p.color, icon: p.icon || iconFor(p) })), spare = shuffle(ICONS.map((i) => i.id).filter((id) => !all.some((p) => p.icon === id))), rims = shuffle([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `--p${n}`).filter((c) => !all.some((p) => p.color === c)));
-  while (all.length < 4) all.push({ color: rims.pop() || "--p4", icon: spare.pop() });
-  return all;
+function lineFor(name, icon) {
+  if (OWN[icon] && !told.has(icon) && Math.random() < .3) { told.add(icon); return OWN[icon]; }
+  const l = SCENE[name].lines; if (l.every((_, i) => told.has(name + i))) l.forEach((_, i) => told.delete(name + i));
+  const at = shuffle(l.map((_, i) => i)).find((i) => !told.has(name + i)); told.add(name + at); return l[at];
 }
 
-/** A character lit by the place they are in. */
-async function lit(p, mood, S) {
-  const w = Math.round(S.d * 1.44 * 1.3), hh = Math.round(S.d * 1.5 * 1.3), pic = await playerChipCanvas(p.color || "--p4", p.icon, w, hh, [-22, -33, 144, 150], mood), c = document.createElement("canvas"), g = c.getContext("2d");
-  c.width = w; c.height = hh; c.className = "uc-face f-" + (mood || "chip");
-  g.drawImage(pic, 0, 0); g.globalCompositeOperation = S.dark ? "multiply" : "soft-light"; g.fillStyle = S.tint; g.fillRect(0, 0, w, hh); g.globalCompositeOperation = "destination-in"; g.drawImage(pic, 0, 0);
-  g.globalCompositeOperation = "source-atop"; const f = g.createLinearGradient(0, hh * .4, 0, hh); f.addColorStop(0, "rgba(20,40,90,0)"); f.addColorStop(1, "rgba(20,40,90,.30)"); g.fillStyle = f; g.fillRect(0, 0, w, hh);
-  pic.width = 0; return c;
-}
-/** Falling snow: one tile, moved along by its own height again and again. wind: it comes from the side. */
-function flakes(thick, wind) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 800; c.height = 900; c.className = "uc-part uc-snow"; g.lineCap = "round";
-  for (let i = 0; i < 110 * thick; i++) {
-    const x = Math.random() * 800, y = Math.random() * 450, r = .8 + Math.random() ** 2 * 2.6; g.fillStyle = g.strokeStyle = `rgba(255,255,255,${.45 + Math.random() * .5})`;
-    for (const o of [0, 450]) for (const s of [0, 800]) { g.beginPath(); if (wind) { g.lineWidth = r; g.moveTo(x - s, y + o); g.lineTo(x - s + 9 + r * 9, y + o + 3 + r * 3); g.stroke(); } else { g.arc(x - s, y + o, r, 0, 7); g.fill(); } }
+/** One character in the light of the place, with whatever is under water faded away. */
+function lit(img, S, [, , y, w]) {
+  const c = document.createElement("canvas"); c.width = FW; c.height = FH; const x = c.getContext("2d"); if (S.lift) x.filter = "brightness(1.2) saturate(1.06)"; x.drawImage(img, 0, 0, FW, FH); x.filter = "none";
+  x.globalCompositeOperation = "multiply"; const g = x.createLinearGradient(0, 0, 0, FH); S.tint.forEach(([at, col]) => g.addColorStop(at, col)); x.fillStyle = g; x.fillRect(0, 0, FW, FH);
+  x.globalCompositeOperation = "destination-in"; x.drawImage(img, 0, 0, FW, FH);
+  if (S.water) { // the front of the chip is round, so it goes a little deeper in the middle
+    const k = FW / w, line = (S.water - (y - w * 823 / 720 * .857)) * k, m = document.createElement("canvas"); m.width = FW; m.height = FH; const q = m.getContext("2d"), f = q.createLinearGradient(0, line - 30 * k, 0, line - 4 * k);
+    f.addColorStop(0, "#000"); f.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = f; q.fillRect(0, 0, FW, FH); q.fillStyle = "#000"; q.beginPath(); q.ellipse(FW / 2, line - 6 * k, FW * .2, 18 * k, 0, 0, 7); q.fill(); x.drawImage(m, 0, 0); m.width = 0;
   }
   return c;
 }
 
-/** Plays a scene over the mountain. people: everybody in the game. Resolves when it is over (false = it wasn't ready in time). */
-export async function chatScene(mountain, name, people, sfx) {
-  const stage = h("div", { class: "uc-host" }); stage.style.left = getComputedStyle(document.body).paddingLeft; mountain.after(stage); // the whole screen, whatever its shape
-  try { return await play(stage, name, people, sfx); } finally { stage.remove(); }
+/** Gets the next scene ready for these players: { play(mountain), drop() }. name, cast (character ids) and line: to choose it yourself. */
+export function sceneFor(people, name = "", cast = null, line = "") {
+  if (!name) { if (!deck.length) deck = shuffle(SCENES); name = deck.pop(); }
+  const S = SCENE[name]; cast ||= castFor(people, S.cast.length); line ||= lineFor(name, cast[0]);
+  const pics = cast.map((id) => AVATAR_BY_ID[id].pic), got = { bg: image(`${DIR}bg-${S.bg}.webp`), paint: image(`${DIR}${name}.webp`), sign: image(`/brand/signatures/${pics[0]}.svg`), chips: S.cast.map(([a], i) => (i ? [a] : turns(a)).map((v) => image(frame(pics[i], S.face, v)))) };
+  void preload([`ub-${name}`]);
+  const list = [got.bg, got.paint, got.sign, ...got.chips.flat()], all = Promise.all([...list.map((i) => i.decode()), document.fonts.load('50px "Alfa Slab One"')]).then(() => true, () => false);
+  const drop = () => list.forEach((i) => { i.src = ""; });
+  return { name, cast, line, drop, async play(mountain) {
+    const host = h("div", { class: "uc-host" }); host.style.left = getComputedStyle(document.body).paddingLeft; mountain.after(host); // the whole screen, whatever its shape
+    try { return await Promise.race([all, sleep(2500).then(() => false)]) && host.isConnected ? await show(host, S, name, got, line, AVATAR_BY_ID[cast[0]].n) : false; } finally { host.remove(); drop(); }
+  } };
 }
-async function play(stage, name, people, sfx) {
-  const S = CHAT[name], k = Math.max(stage.clientWidth / 1600, stage.clientHeight / 900), L = (1600 - stage.clientWidth / k) / 2, T = (900 - stage.clientHeight / k) / 2; // L and T: how much of the picture this screen cuts off
-  const extra = S.stay ? 0 : 1, spots = S.at.filter(([x, y]) => x > L + S.d * .72 && x < 1600 - L - S.d * .72 && y - S.d * 1.1 > T && y < 902 - T), cast = shuffle(company(people)).slice(0, Math.min(5, spots.length - extra)); if (cast.length < 2) return false;
-  const talk = pickTalk(name, cast), wants = cast.map((_, i) => [...new Set(talk.filter((t) => t[0] === i).map((t) => t[1]).concat(S.run ? "shock" : []).filter((f) => FACES.includes(f)))]);
-  const faces = Promise.all(cast.map((p, i) => Promise.all([lit(p, "", S), ...wants[i].map((m) => lit(p, m, S))]))).catch(() => null);
-  const ready = await Promise.race([Promise.all([chatReady(name), faces]).then(([a, b]) => a && b), sleep(2500).then(() => false)]); if (!ready || !stage.isConnected) return false;
 
-  const el = (cls, ...kids) => h("div", { class: cls }, ...kids), pic = (n, b) => h("img", { class: "uc-part", src: `${DIR}${n}.webp`, alt: "", decoding: "sync", style: { left: b[0] + "px", top: b[1] + "px", width: b[2] + "px", height: b[3] + "px" } });
-  const set = el("uc-set", h("img", { class: "uc-bg", src: `${DIR}${name}.webp`, alt: "", decoding: "sync" })), fit = el("uc-fit", set), box = el("uc", fit); box.dataset.scene = name; fit.style.transform = `translate(-50%, -50%) scale(${k})`;
-  let over = false, end; const cut = new Promise((r) => (end = () => { over = true; r(); })), live = [];
-  const run = (e, frames, ms, more = {}) => { if (over) return Promise.resolve(); const a = e.animate(frames, { duration: ms, fill: "both", easing: "linear", ...more }); live.push(a); return Promise.race([a.finished.catch(() => {}), cut, sleep(ms * (more.iterations || 1) + (more.delay || 0) + 300)]); };
-  const wait = (ms) => (over ? Promise.resolve() : Promise.race([sleep(ms), cut])), moving = !calm.matches;
-  if (S.parts.wave) { const w = pic(`${name}-wave`, S.parts.wave); w.style.transformOrigin = "0 100%"; set.append(w); if (moving) void run(w, [{ transform: "translate(-190px, -24px) scale(.95)" }, { transform: "translate(30px, 24px) scale(1.07)" }], 9500, { easing: "ease-in" }); } // the avalanche keeps coming
-  if (S.fire) { const f = el("uc-fire"); f.style.left = S.fire[0] + "px"; f.style.top = S.fire[1] + "px"; set.append(f); if (moving) void run(f, [{ opacity: .5 }, { opacity: .95 }, { opacity: .6 }, { opacity: 1 }, { opacity: .5 }], 900, { iterations: 14 }); }
-  for (const [x, y, s] of S.eyes || []) { const lid = h("i", { class: "uc-lid", style: { left: x - s * 1.6 + "px", top: y - s * 1.4 + "px", width: s * 3.2 + "px", height: s * 2.8 + "px" } }); set.append(lid); void run(lid, [{ transform: "scaleY(0)" }, { transform: "scaleY(0)", offset: .90 }, { transform: "scaleY(1)", offset: .93 }, { transform: "scaleY(1)", offset: .97 }, { transform: "scaleY(0)" }], 2300, { iterations: 6 }); }
-
-  const men = cast.map((p, i) => {
-    const body = el("uc-body", ...ready[i]), e = el("uc-man", h("i", { class: "uc-shade" }), body), m = { el: e, body, at: i + Math.max(0, Math.floor((spots.length - cast.length - extra) / 2)) }, put = ([x, y]) => `translate(${x}px, ${y}px)`; e.style.setProperty("--d", S.d + "px"); e.style.transform = put(spots[m.at]); set.append(e);
-    m.face = (f) => { body.dataset.face = body.querySelector(".f-" + f) ? f : "chip"; }; m.face(S.run ? "shock" : "chip");
-    const lean = (S.lean || 0) * 57 + (i % 2 ? 2.5 : -2.5); body.style.rotate = lean + "deg";
-    if (moving) void run(body, [{ rotate: lean - 1.6 + "deg" }, { rotate: lean + 1.6 + "deg" }], S.run ? 260 : 1100 + i * 130, { iterations: S.run ? 40 : 12, direction: "alternate", easing: "ease-in-out" });
-    if (S.run && moving) void run(body, [{ translate: "0 0" }, { translate: `0 ${-S.d * .16}px`, easing: "ease-in" }, { translate: "0 0" }], 330 + i * 17, { iterations: 34, easing: "ease-out", delay: i * 60 }); // bouncing down the slope as fast as they can
-    /** On to the next place to stand, or a jump on the spot. */
-    m.hop = async () => {
-      const a = spots[m.at], b = S.stay ? a : spots[m.at + 1]; if (!b || over) return; if (!S.stay) m.at++; sfx("hop");
-      if (!S.run) void run(body, [{ translate: "0 0" }, { translate: `0 ${-S.d * (S.stay ? .2 : .42)}px`, offset: .45, easing: "ease-in" }, { translate: "0 0" }], 380, { easing: "ease-out" }).then(() => run(body, [{ scale: "1.1 .88" }, { scale: "1 1" }], 180));
-      await run(e, [{ transform: put(a) }, { transform: put(b) }], 380);
-    };
-    return m;
+async function show(host, S, name, got, line, who) {
+  // the stage: 1920 x 1080 with the comment beside the scene, or 1080 x 1500 with it underneath on an upright screen. The mountains behind fill whatever shape the screen is
+  const tall = host.clientWidth < host.clientHeight * .95, SW = tall ? 1080 : 1920, SH = tall ? 1500 : 1080, W = 960, Z = W / PW, H = PH * Z, L = tall ? 60 : S.side > 0 ? 190 : SW - 190 - W, T = tall ? 230 : 205, cx = tall ? 540 : S.side > 0 ? (L + W + 1880) / 2 : (40 + L) / 2;
+  const px = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v + "px"])), el = (cls, style, ...kids) => h("div", { class: cls, style }, ...kids);
+  got.bg.className = "uc-bg"; got.paint.className = "uc-paint"; got.bg.alt = got.paint.alt = ""; got.sign.className = "uc-sign"; got.sign.alt = who;
+  const set = el("uc-sc", px({ left: L, top: T, width: PW, height: PH }), got.paint), men = [];
+  S.cast.map((c, i) => [c, i]).reverse().forEach(([c, i]) => {
+    const [, x, y, w] = c, hh = w * 823 / 720, looks = got.chips[i].map((p) => lit(p, S, c)), chip = el("uc-chip", px({ left: x - w / 2, top: y - hh * .857, width: w, height: hh }), ...looks);
+    if (S.shadow) set.append(h("i", { class: "uc-shade", style: px({ left: x - w * .25, top: y - w * .045, width: w * .5, height: w * .09 }) })); set.append(chip);
+    if (S.water) set.append(h("i", { class: "uc-foam", style: px({ left: x - w * .46, top: S.water - 20, width: w * .92, height: 46 }) })); men.push({ chip, looks, talks: !i, i });
   });
-  for (const n of ["rail", "front"]) if (S.parts[n]) set.append(pic(`${name}-${n}`, S.parts[n]));
-  if (S.snow && moving) { const s = flakes(S.snow, S.wind); set.append(s); void run(s, S.wind ? [{ transform: "translate(-1600px, -900px)" }, { transform: "translate(0, 0)" }] : [{ transform: "translate(-160px, -900px)" }, { transform: "translate(0, 0)" }], S.wind ? 1500 : 9000 / Math.max(1, S.snow * 1.5), { iterations: 10 }); }
+  if (S.front) { const f = h("img", { class: "uc-paint", src: got.paint.src, alt: "", decoding: "sync" }); f.style.clipPath = `polygon(${S.front})`; set.append(f); }
+  const words = [], say = h("p"); line.split(" ").forEach((w) => { if (w === "|") return say.append(h("br")); const q = h("span", { "data-t": w }, w); words.push(q); say.append(q, " "); });
+  const note = el("uc-say", px({ left: cx - 320, top: 0 }), say, got.sign), title = el("uc-ti", px({ left: L + W / 2 - 540, top: T + H + 57 }), h("span", { "data-t": S.title }, S.title)); note.setAttribute("role", "status");
+  const stage = el("uc-st", px({ width: SW, height: SH }), ...(S.bg === "valley" ? [] : [el("uc-mist", px({ left: L + W / 2 - 760, top: T + H / 2 - 520 })), el("uc-dusk", px({ left: cx - 500, top: (tall ? 1110 : 500) - 360 }))]), set, title, note);
+  const air = h("canvas", { class: "uc-air" }), box = el("uc", {}, got.bg, stage, air), a = air.getContext("2d"); box.dataset.scene = name; let k = 1, ox = 0, oy = 0, aw = 0, ah = 0;
+  const fit = () => { const w = host.clientWidth, hh = host.clientHeight; k = Math.min(w / SW, hh / SH); ox = (w - SW * k) / 2; oy = (hh - SH * k) / 2; stage.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`; aw = air.width = Math.round(w / 1.5); ah = air.height = Math.round(hh / 1.5); };
+  host.append(box); fit(); note.style.top = (tall ? 1110 : T + H / 2) - note.offsetHeight / 2 + "px"; window.addEventListener("resize", fit);
 
-  /** One comment, on its board over (or beside) whoever says it. */
-  async function say([i, face, text]) {
-    if (over) return; const m = men[i], [x, y] = spots[m.at], [w, hh] = BOX, top = y - S.d * 1.36, room = T + 94 + hh / 2, high = top - TAIL - hh / 2 < room - 80, /* no room over their head: beside it */ left = x > 800, line = h("span", {}, text), words = h("span", { class: "uc-words" }, line), tail = h("img", { class: "uc-tail", src: DIR + "box-tail.webp", alt: "" });
-    let cx = high ? x + (left ? -1 : 1) * (S.d * .74 + TAIL + w / 2) : x + (S.lean ? Math.sign(S.lean) * .34 : left ? -.16 : .16) * w, cy = high ? Math.max(room, y - S.d * .8) : Math.max(room, top - TAIL - hh / 2); cx = Math.max(L + w / 2 + 80, Math.min(1600 - L - w / 2 - 80, cx)); // clear of the edges, also when the picture has grown a little
-    const b = el("uc-box", tail, h("img", { class: "uc-board", src: DIR + "box.webp", alt: "" }), words), px = high ? (left ? w / 2 : -w / 2) : Math.max(-w * .4, Math.min(w * .4, x - cx)), py = high ? 6 : hh / 2; b.setAttribute("role", "status");
-    b.style.transform = `translate(${cx}px, ${cy}px)`; tail.style.transform = `translate(${px}px, ${py}px) rotate(${high ? (left ? -90 : 90) : 0}deg)`; set.append(b);
-    let f = 50; words.style.fontSize = f + "px"; while (f > 26 && (line.offsetHeight > hh - 26 || line.offsetWidth > w - 60)) words.style.fontSize = --f + "px"; // as big as it goes
-    m.face(face); sfx("board"); if (!S.run) void run(m.body, [{ scale: "1 1" }, { scale: "1.05 .95" }, { scale: ".97 1.05" }, { scale: "1 1" }], 260, { iterations: 4 });
-    const place = `translate(${cx}px, ${cy}px)`; await run(b, [{ opacity: 0, transform: `${place} translate(${px * .6}px, ${high ? 0 : 60}px) scale(.3) rotate(-7deg)` }, { opacity: 1, transform: `${place} scale(1.07) rotate(1.4deg)`, offset: .65 }, { opacity: 1, transform: `${place} scale(1) rotate(-.6deg)` }], 300, { easing: "ease-out" });
-    await wait(1100 + text.length * 48); await run(b, [{ opacity: 1 }, { opacity: 0 }], 160); b.remove();
+  const LONG = 8 + Math.max(0, words.length - 9) * .16, moving = !calm.matches; let wet = -1;
+  function weather(t, o) { // snow over everything, steam and glints on the scene: 30 times a second
+    if (!moving || t - wet < 1 / 32) return; wet = t; a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, aw, ah); a.fillStyle = "#fff"; const u = ah / 1080;
+    for (let i = 0; i < 70; i++) { const z = .4 + rnd(i + 7) * .9; a.globalAlpha = .5 * z; a.beginPath(); a.arc((rnd(i + 50) * 1.02 * aw + Math.sin(t * .8 + i) * 22 * z * u), ((rnd(i) * 1100 + t * 70 * z) % 1100 - 10) * u, (1.2 + 2.6 * z) * u, 0, 7); a.fill(); }
+    const q = k / 1.5; a.setTransform(q * Z, 0, 0, q * Z, (ox + L * k) / 1.5, (oy + T * k) / 1.5);
+    if (S.fx === "steam") for (let i = 0; i < 16; i++) { const p = (rnd(i) + t * .16) % 1, x = 640 + rnd(i + 9) * 840, y = 690 - p * 230, r = 60 + p * 70, g = a.createRadialGradient(x, y, 0, x, y, r); a.globalAlpha = o * Math.sin(p * Math.PI) * .2; g.addColorStop(0, "#eef6ff"); g.addColorStop(1, "rgba(238,246,255,0)"); a.fillStyle = g; a.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    a.fillStyle = "#fffbe8"; S.shine.forEach(([x, y], i) => { a.globalAlpha = o * Math.max(0, Math.sin(t * 2.2 + i * 2.3)) ** 6; for (const [rx, ry] of [[28, 2.6], [2.6, 28]]) { a.beginPath(); a.ellipse(x, y, rx, ry, 0, 0, 7); a.fill(); } });
   }
-
-  const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } }, bye = () => end(); window.addEventListener("keydown", key, true); window.addEventListener("gamesroom:leave", bye); box.addEventListener("click", (e) => { e.stopPropagation(); end(); });
-  stage.append(box); set.style.transformOrigin = "50% 60%"; if (moving) void run(set, [{ scale: "1" }, { scale: "1.05" }], 9500, { easing: "ease-out" });
-  if (S.parts.wave && moving) { sfx("rumble"); void run(fit, [0, 1, 2, 3, 4, 5].map((n) => ({ translate: n % 5 ? `${(n % 2 ? -4 : 4)}px ${(n % 3 - 1) * 4}px` : "0 0" })), 300, { iterations: 32 }); } // the whole mountain shakes
-  await Promise.race([box.animate([{ clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)" }], { duration: 380, easing: "ease-in", fill: "none" }).finished.catch(() => {}), sleep(600)]);
-  try {
-    for (const m of [...men].reverse()) { void m.hop(); await wait(170); }
-    await wait(380); await say(talk[0]); men[talk[0][0]].face(S.run ? "shock" : "chip"); await wait(120); await say(talk[1]); await wait(260);
-  } finally { window.removeEventListener("keydown", key, true); window.removeEventListener("gamesroom:leave", bye); over = true; }
-  await Promise.race([box.animate([{ clipPath: "circle(75% at 50% 50%)" }, { clipPath: "circle(0% at 50% 50%)" }], { duration: 320, easing: "ease-out", fill: "both" }).finished.catch(() => {}), sleep(520)]);
-  live.forEach((a) => a.cancel()); box.remove(); box.querySelectorAll("canvas").forEach((c) => { c.width = 0; }); chatDrop(name); return true;
+  function draw(t) {
+    const inn = ease(0, .5, t), out = 1 - ease(LONG - .4, LONG, t), o = inn * out; box.style.opacity = Math.min(1, t / .3) * (1 - ease(LONG - .3, LONG, t));
+    set.style.opacity = o; set.style.transform = `translate(${(1 - inn) * W * .02}px, ${(1 - inn) * 20}px) scale(${Z * (.96 + .04 * inn)})`; title.style.opacity = ease(.3, .8, t) * out; note.style.opacity = out;
+    men.forEach(({ chip, looks, talks, i }) => {
+      const talk = talks && moving && t > 2.3 && t < 5 ? Math.abs(Math.sin(t * 9)) * .022 : 0, b = moving ? Math.sin(t * 2.1 + i * 1.7) : 0, f = Math.round(ease(1.5, 2.1, t) * (looks.length - 1));
+      chip.style.transform = `translateY(${b * 5}px) rotate(${b * 1.1 + (S.lean || 0)}deg) scale(${1 - talk * .5}, ${1 + talk})`; looks.forEach((c, j) => { c.style.visibility = j === f ? "visible" : "hidden"; });
+    });
+    words.forEach((w, i) => { const v = ease(2.3 + i * .16, 2.55 + i * .16, t); w.style.opacity = v; w.style.transform = `translateY(${(1 - v) * 16}px)`; });
+    const w0 = 2.55 + words.length * .16; got.sign.style.clipPath = `inset(-20% ${100 - ease(w0, w0 + .8, t) * 100}% -20% 0)`; weather(t, o);
+  }
+  draw(0); const hush = sound(`ub-${name}`);
+  return new Promise((done) => {
+    const t0 = performance.now(); let from = 0, over = false;
+    const stop = () => { if (over) return; over = true; window.removeEventListener("resize", fit); window.removeEventListener("keydown", key, true); window.removeEventListener("gamesroom:leave", stop); hush?.(); box.remove(); box.querySelectorAll("canvas").forEach((c) => { c.width = 0; }); done(true); };
+    const now = () => (performance.now() - t0) / 1000 + from, skip = () => { if (now() > .6 && now() < LONG - .4) { from += LONG - .4 - now(); hush?.(); } };
+    const key = (e) => { if (["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); skip(); } };
+    box.addEventListener("click", (e) => { e.stopPropagation(); skip(); }); window.addEventListener("keydown", key, true); window.addEventListener("gamesroom:leave", stop);
+    const step = () => { if (over) return; const t = Math.max(0, now()); if (t >= LONG || !box.isConnected) return stop(); draw(t); requestAnimationFrame(step); };
+    setTimeout(stop, LONG * 1000 + 900); step();
+  });
 }
+/** Everybody who can turn up in a scene (tests/slope.mjs). */
+export const CAST = AVATARS.map((a) => a.id);

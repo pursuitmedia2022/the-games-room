@@ -3,7 +3,7 @@
 // the back. Also every third turn insert a random skill based test on your phone... where the winner can also move someone they choose back two spots").
 // Everybody gets the same question. Right is one step up and 100 points, plus up to 100 more for being quick. Wrong, or no answer, is 50 points off, and one step back on a danger step.
 // First to the flag wins the game: 500 points for them, 250 for second place and 100 for third, by height, then points (his numbers). One person on their own plays computer players (lib/rivals.js), and a skill test
-// earns up to 100 points. Between questions the climbers have something to say: lib/slopechat.js. The stage: lib/slopestage.js, the skill tests: lib/hikes.js, the phone: phone/slope.js, the films: lib/slopefilm.js, css/slope.css.
+// earns up to 100 points. Between questions there is a cut scene of the climbers: lib/slopechat.js. The stage: lib/slopestage.js, the skill tests: lib/hikes.js, the phone: phone/slope.js, the films: lib/slopefilm.js, css/slope.css.
 import { h, shuffle, countdown, lifecycle, timerBar, tens } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
@@ -18,7 +18,7 @@ import { slopeStage, slopeReady, slopeSfx as sfx, TOP, DANGER } from "../lib/slo
 import { HIKES, HIKE_MS, READY_MS, hike, warmHike } from "../lib/hikes.js";
 import { withRivals, think, knows, slip } from "../lib/rivals.js";
 import { musicStart, musicStop } from "../lib/music.js";
-import { chatScene, chatReady, chatDrop, nextScene } from "../lib/slopechat.js";
+import { sceneFor } from "../lib/slopechat.js";
 import { playFilm, warm } from "../lib/film.js";
 import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
 
@@ -192,7 +192,7 @@ export default async function play(root, game) {
   }
 
   /* ---------- the climb ---------- */
-  let winner = null, scene = nextScene(); void chatReady(scene); // the next place where they stop for a chat (lib/slopechat.js)
+  let winner = null, scene = sceneFor(players); // the next cut scene, fetched ahead of time (lib/slopechat.js)
   await rules(); if (!life.alive) return;
 
   while (life.alive && !winner && no < last) {
@@ -224,10 +224,10 @@ export default async function play(root, game) {
     if (winner) break;
     await hold(fact ? 4600 : 2800, true); if (!life.alive) return;
     if (no % 3 === 0 && no < last) { await test(); if (!life.alive) return; }
-    if (no % 3 === 1) { const n = scene; scene = ""; set.untag(); await chatScene(stage, n, players, sfx); if (!life.alive) return; } // after the first question and the one after every skill test: somewhere on the way up, two of them talk
-    else if (no % 3 === 0) { scene = nextScene(); void chatReady(scene); }
+    if (no % 3 === 1) { const s = scene; scene = null; set.untag(); await s.play(stage); if (!life.alive) return; } // after the first question and the one after every skill test: a cut scene from somewhere on the way up
+    else if (no % 3 === 0) { scene = sceneFor(players); }
   }
-  if (scene) chatDrop(scene);
+  scene?.drop();
   if (!life.alive) return;
 
   /* ---------- the flag, or out of questions ---------- */

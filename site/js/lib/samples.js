@@ -39,6 +39,8 @@ export const VOL = {
   ball: .75, cage: .35,
   // Take Me to Your Letter: the saucer, the beam, Super Cow, and what people say on the way up
   "ly-arrive": .5, "ly-beam": .6, "ly-moo": .9, "ly-strain": .6, "ly-oven": 1, "ly-uber": 1, "ly-dunny": 1, "ly-cowover": 1, "ly-lunch": 1, "ly-taste": 1, "ly-eww": 1,
+  // Uphill Battle's cut scenes (lib/slopechat.js), under the music
+  "ub-tent": .6, "ub-sled": .7, "ub-bridge": .65, "ub-spring": .6, "ub-car": .6, "ub-loo": .65,
   // the casino and board tables
   chips: 1, rake: 1, riffle: .7, roulette: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
   // the fox in Don't Count Your Chickens
