@@ -392,11 +392,11 @@ function ask(m) {
       h("div", { class: "nudge" }, [-big, -m.step, m.step, big].map((d) => h("button", { type: "button", onclick: () => set(Number(range.value) + d) }, (d > 0 ? "+" : "−") + Math.abs(d))))),
       h("div", { class: "btn-row" }, h("button", { class: "btn big", onclick: () => answer(m.id, Number(range.value)) }, "Lock it in")));
   } else if (m.kind === "chess") {
-    // Chess, The King's Feast (css/feast.css): your army at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
+    // Chess, Night Bar (css/barchess.css): your side at the bottom. Drag a piece to a highlighted square, or tap the piece and then the square.
     const files = "abcdefgh";
     const order = Array.from({ length: 64 }, (_, k) => (m.flip ? 63 - k : k));
     const board = h("div", { class: `ck-board ch-board ch-phone fe-pb${m.flip ? " flip" : ""}`, role: "grid", "aria-label": "Chess board" });
-    const man = (p) => h("img", { class: "cpiece", src: `/brand/chess/${(p === p.toUpperCase() ? "w" : "b") + p.toUpperCase()}.webp`, alt: "", draggable: "false" });
+    const man = (p) => h("img", { class: `cpiece ${p.toLowerCase()}`, src: `/brand/chess/bar/${(p === p.toUpperCase() ? "w" : "b") + p.toUpperCase()}.webp`, alt: "", draggable: "false" });
     let from = null, drag = null;
     const movesFrom = (i) => m.moves.map((mv, k) => [mv, k]).filter(([mv]) => mv[0] === i);
     const go = (a, b) => { const hit = m.moves.findIndex((mv) => mv[0] === a && mv[1] === b); if (hit < 0) return false; buzz(); answer(m.id, hit); return true; };
@@ -449,9 +449,9 @@ function ask(m) {
     let sure = 0;
     const quit = h("button", { type: "button", class: "fe-quit", onclick: () => { buzz(); if (sure) { clearTimeout(sure); answer(m.id, "surrender"); return; } quit.textContent = "Sure? Tap again"; sure = setTimeout(() => { sure = 0; quit.textContent = "Surrender"; }, 3000); } }, "Surrender");
     screen(bar(), h("div", { class: "ck-phone fe-phone" },
-      h("div", { class: "fe-head" }, h("b", {}, checked ? "Check! Save your king" : "Ride out!"), h("span", {}, "Drag a piece, or tap it then its square")),
+      h("div", { class: "fe-head" }, h("b", {}, checked ? "Check! Save your king" : "Your move"), h("span", {}, "Drag a piece, or tap it then its square")),
       board,
-      h("div", { class: "fe-foot" }, h("div", { class: "fe-took" }, h("span", {}, got.length ? "You’ve taken" : m.flip ? "You lead the blue army" : "You lead the red army"), got.length ? h("div", {}, got.map(man)) : null), quit)));
+      h("div", { class: "fe-foot" }, h("div", { class: "fe-took" }, h("span", {}, got.length ? "You’ve taken" : m.flip ? "You play teal" : "You play red"), got.length ? h("div", {}, got.map(man)) : null), quit)));
     paint();
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),

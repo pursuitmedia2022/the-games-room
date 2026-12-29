@@ -4,7 +4,14 @@
 // the pictures come from tools/chess/medieval/filmpack.py.
 // TO CHANGE A FILM: edit the scenes, then film the slow TVs' copy again (tools/chess/medieval/film.mjs) and its still (tools/films/stills.py).
 import { castOf } from "./film.js";
-import { at as square } from "./feaststage.js";
+// The corners of the squares on the painted table: back left, back right, front right, front left.
+const Q = [[487.5, 333.6], [1114.8, 333.6], [1275, 732.8], [319.5, 732.8]];
+const M = (() => { // from squares (0 to 8 each way) to the stage
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = Q, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, d = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / d, k = (dx1 * sy - sx * dy1) / d;
+  return [x1 - x0 + g * x1, x3 - x0 + k * x3, x0, y1 - y0 + g * y1, y3 - y0 + k * y3, y0, g, k];
+})();
+/** From squares (0 to 8 each way) to the stage. */
+const square = (u, v) => { const a = u / 8, b = v / 8, w = M[6] * a + M[7] * b + 1; return [(M[0] * a + M[1] * b + M[2]) / w, (M[3] * a + M[4] * b + M[5]) / w]; };
 
 const W = 1600, H = 900, S = 3.9, C = 15.9; // S, C: when the song starts in the intro, and its last verse in the win. The scenes after it land on the word being sung.
 /** The three pieces of the song the intro uses, [seconds after S, where that is in the song]: "He rides to war, he shakes the floor", "one mighty, mighty square", "One square!" */
