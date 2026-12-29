@@ -12,7 +12,7 @@ const AT = [[98, 824], [299, 813], [500, 813], [701, 801], [903, 814], [1103, 79
 const CROWD = [null, [68, 0, 1], [60, 62, 2], [54, 52, 3], [50, 46, 4]], PACKED = [46, 46, 4];
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), got = [];
 
-export const slopeSfx = soundSet({ ask: "slide", lock: "lockin", right: "right", wrong: "wrong", climb: "climb", slip: [["fall", 0, .7]], slide: [["fall"], ["awww", .5]], test: "banner", sent: [["swipe"], ["fall", .25, .7]], flag: [["victory"], ["applause", .5]], lose: "awww", tick: "tick", good: "right", bad: "phonewrong", thunk: "lockin", hop: [["coinstep", 0, .7]], board: "turn", rumble: "tower" });
+export const slopeSfx = soundSet({ ask: "slide", lock: "lockin", right: "right", wrong: "wrong", climb: "climb", slip: [["fall", 0, .7]], slide: [["fall"], ["awww", .5]], test: "banner", sent: [["swipe"], ["fall", .25, .7]], flag: [["victory"], ["applause", .5]], lose: "awww", tick: "tick", good: "right", bad: "phonewrong", thunk: "lockin" });
 
 /** Fetches the mountain, so it is there when the lobby closes. */
 export function slopeReady() {

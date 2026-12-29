@@ -61,7 +61,7 @@ export async function greeks(G) {
     if (!G.at()) return;
     const res = players.map((p) => { const v = got.get(p.id) ?? null, ok = v === bad; return { p, v, ok, by: ok ? 200 : -100 }; }), good = res.filter((r) => r.ok), first = order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.ok); if (first) first.by += FIRST;
     under("planks", sums.map((s, i) => plank(s, i, i === bad ? "liar" : "true"))); horse.classList.add("shake"); sfx(good.length ? "right" : "none");
-    const spy = h("div", { class: "sg-spy", style: { left: `${X + W * [.3205, .4715, .6215, .7715][bad]}px`, top: `${Y + W * .358}px`, "--d": `${W * .1}px` } }, godEl("hercules")); S.box.append(spy);
+    const spy = h("div", { class: "sg-spy", style: { left: `${X + W * [.411, .504, .597, .69][bad]}px`, top: `${Y + W * .302}px`, "--d": `${W * .072}px` } }, godEl("hercules")); S.box.append(spy);
     res.forEach((r) => S.tag(r.p, r.v === null ? "Too slow" : "ABCD"[r.v], r.ok ? "good" : "bad"));
     show("ask", h("div", { class: "sg-big" }, good.length === players.length ? "Caught by everybody!" : good.length ? `${good.length > 3 ? `${good.length} of you` : names(good.map((r) => r.p.name))} caught the spy!` : "The spy got away!"), h("p", {}, `${q} is really ${big(a)}.`), first ? h("p", {}, `${first.p.name} was first: +${FIRST}.`) : null);
     S.say(good.length ? one(["Got him!\nHe owes me money.", "That’s a spy.\nI know his mum.", "Take him away.\nLeave the horse."]) : one(["They’re inside the walls.\nAgain.", "That’s how we lost Troy.\nWell, how they did."]));
