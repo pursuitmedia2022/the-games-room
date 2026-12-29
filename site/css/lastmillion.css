@@ -12,19 +12,19 @@ body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-bot, .nr-line, .ladder, .grai
 .lm-bg { position: absolute; left: calc(800px - var(--wide, 1600px) / 2); top: -600px; width: var(--wide, 1600px); height: 1500px; background: url(/brand/last-million/gallery/room.webp) center / 100% 100%; } .lm-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 900px; background: #0b3d25; }
 
 /* the question, the choice and the news, straight on the wall */
-.lm-box { z-index: 6; left: 250px; top: 80px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
+.lm-box { z-index: 6; left: 250px; top: 92px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
 .lm-in { display: flex; flex-direction: column; align-items: center; text-align: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
 body.ingame main .lm-in .question { margin: 0 0 14px; max-width: none; max-height: 104px; text-align: center; text-wrap: balance; font: 800 42px/1.2 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 2px 8px rgba(0,20,10,.5); }
 .lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; width: 920px; }
 .lm-ans, .lm-stake { all: unset; box-sizing: border-box; background: rgba(255,255,255,.15); transition: background .2s, opacity .25s; } button:is(.lm-ans, .lm-stake) { cursor: pointer; } button.lm-ans:disabled { cursor: default; }
 .lm-ans { display: flex; align-items: center; gap: 15px; height: 64px; padding: 0 24px 0 8px; border-radius: 32px; text-align: left; font-size: 25px; }
-.lm-ans .key { all: unset; flex: none; width: 50px; height: 50px; } .lm-ans .key svg { display: block; width: 100%; height: 100%; }
+.lm-gem { flex: none; width: 50px; height: 50px; display: grid; place-items: center; background: center / 100% 100%; border-radius: 50%; box-shadow: 0 0 0 2px #d8b25c, 0 3px 7px 1px rgba(0,14,7,.55); font: 800 25px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); }
 .lm-ans .label { flex: 1; min-width: 0; max-height: 56px; overflow-wrap: break-word; line-height: 1.12; }
 button:is(.lm-ans, .lm-stake):is(:hover, :focus-visible):not(:disabled) { background: rgba(255,255,255,.3); outline: 3px solid var(--lm-gold); }
 .lm-ans.off { opacity: .4; } .lm-ans.wrong { opacity: 1; background: #b3202f; } .lm-ans.correct { background: #169a55; box-shadow: 0 0 0 3px #fff; }
 .lm-big { margin: 8px 0 14px; font: 800 48px/1.12 "Open Sans", sans-serif; text-wrap: balance; text-shadow: 0 2px 8px rgba(0,20,10,.5); } :is(.title, .final) .lm-big { margin-top: 24px; font-size: 84px; } .final .lm-big { color: var(--lm-gold); }
 body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; font: 700 24px/1.35 "Open Sans", sans-serif; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 2px 6px rgba(0,20,10,.6); } body.ingame main .lm-in p.lm-fact { margin-top: 12px; font-size: 20px; font-weight: 600; animation: lm-in .3s; } body.ingame main .lm-in p.lm-total { margin: 0; font-size: 60px; font-weight: 800; }
-.lm-about { display: flex; align-items: center; gap: 16px; font: 800 30px/1.2 "Open Sans", sans-serif; text-align: left; } .lm-about small { display: block; font: 700 20px/1.25 "Open Sans", sans-serif; color: var(--lm-gold); } .lm-subject { width: 66px; height: 66px; } .lm-subject svg { display: block; width: 100%; height: 100%; }
+.lm-about { text-align: center; font: 700 30px/1.25 "Playfair Display", Georgia, serif; color: var(--lm-gold); } .lm-about small { display: block; font: 700 17px/1.4 "Open Sans", sans-serif; color: #fff; }
 .lm-stakes { display: grid; grid-template-columns: repeat(3, 320px); gap: 20px; } .lm-stake { height: 92px; border-radius: 28px; display: grid; align-content: center; text-align: center; } .lm-stake b { font: 800 26px/1.2 "Open Sans", sans-serif; } .lm-stake span { font: 700 22px/1.3 "Open Sans", sans-serif; color: var(--lm-gold); }
 
 /* the players on their money. y 696 = the floor */
@@ -39,12 +39,17 @@ body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; f
 
 /* the paddles: they stand behind the frame and bob; .bid = up in the air */
 .lm-hands { left: 0; top: 0; transition: transform .6s cubic-bezier(.5,0,.4,1); } .lm-stage.up .lm-hands { transform: translateY(170px); }
-.lm-paddle { position: absolute; top: 716px; width: 0; transition: transform .35s cubic-bezier(.3,1.7,.5,1); } .lm-paddle.bid { transform: translateY(-20px); }
-.lm-face { position: absolute; left: calc(var(--w) / -2); width: var(--w); height: 74px; box-sizing: border-box; padding: 5px 8px 0; border-radius: 26px; text-align: center; color: #12301f; background: linear-gradient(#fffdf6, #efe4cb); border: 5px solid var(--c); box-shadow: 0 6px 12px rgba(0,18,9,.55), inset 0 -3px 5px rgba(120,90,30,.25); transform-origin: 50% 170px; animation: lm-bob 4s ease-in-out var(--d) infinite; }
-.lm-face::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 13px); top: calc(100% + 3px); width: 26px; height: 120px; border-radius: 0 0 12px 12px; background: linear-gradient(90deg, #7a4a1e, #c98d4c 35%, #a66b31 70%, #6b3f18); }
-@keyframes lm-bob { 0%, 100% { transform: translateY(3px) rotate(-2.2deg); } 50% { transform: translateY(-5px) rotate(2.2deg); } }
-.lm-face b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 20px/27px "Open Sans", sans-serif; } .lm-face > div { position: relative; height: 30px; font: 800 24px/30px "Open Sans", sans-serif; white-space: nowrap; }
-.lm-sum { color: #0b6b3a; } .lm-sum.long { font-size: .84em; } .lm-tag { position: absolute; inset: 0; opacity: 0; font-size: 21px; color: #8a5a00; } .lm-tag.on { opacity: 1; } .lm-face > div:has(.lm-tag.on) .lm-sum { opacity: 0; } .lm-tag.good { color: #0b7a40; } .lm-tag.bad { color: #b3202f; }
+.lm-paddle { position: absolute; top: 698px; width: 0; transition: transform .35s cubic-bezier(.3,1.7,.5,1); } .lm-paddle.bid { transform: translateY(-20px); }
+.lm-face { position: absolute; left: calc(var(--w) / -2); width: var(--w); height: 196px; text-align: center; color: #14110d; filter: drop-shadow(0 6px 6px rgba(0,14,7,.55)); transform-origin: 50% 100%; animation: lm-bob 4s ease-in-out var(--d) infinite; }
+.lm-face i { position: absolute; z-index: -1; inset: 0; } .lm-face svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes lm-bob { 0%, 100% { transform: translateY(3px) rotate(-1.8deg); } 50% { transform: translateY(-4px) rotate(1.8deg); } }
+.lm-face b { display: block; margin: calc(var(--w) * .05) 9px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 19px/26px "Open Sans", sans-serif; } .lm-face > div { position: relative; height: 32px; font: 800 26px/32px "Open Sans", sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+.lm-sum.long { font-size: .88em; } .lm-tag { position: absolute; inset: 0; opacity: 0; font-size: 23px; } .lm-tag.on { opacity: 1; } .lm-face > div:has(.lm-tag.on) .lm-sum { opacity: 0; } .lm-tag.good { color: #087a3a; } .lm-tag.bad { color: #c01f2c; }
+
+/* the subject: gold letters between two fine lines, how hard it is underneath */
+.lm-hang { left: 400px; top: 13px; width: 800px; text-align: center; opacity: 0; transform: translateY(-16px); transition: opacity .35s, transform .35s; text-shadow: 0 2px 6px rgba(0,20,10,.6); } .lm-hang.on { opacity: 1; transform: none; } .lm-stage.up .lm-hang { opacity: 0; }
+.lm-hang b { display: flex; align-items: center; justify-content: center; gap: 22px; font: 700 35px/42px "Playfair Display", Georgia, serif; color: var(--lm-gold); white-space: nowrap; } .lm-hang b::before, .lm-hang b::after { content: ""; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #d8b25c); } .lm-hang b::after { transform: scaleX(-1); }
+.lm-hang small { display: block; font: 700 18px/22px "Open Sans", sans-serif; color: #fff; }
 
 /* the bottom of the picture frame, with brass plaques (Kevin 2026-12-29). --k = the stage's scale */
 .lm-foot { position: fixed; right: 0; bottom: 0; z-index: 2; background: url(/brand/last-million/gallery/foot.webp) center / auto 100% repeat-x; box-shadow: 0 calc(var(--k) * -7px) calc(var(--k) * 20px) rgba(0,14,7,.65); }
@@ -68,7 +73,11 @@ body.phone[data-felt="lk-vault"] .pk-rapid { justify-content: center; gap: 22px;
 body.phone[data-felt="lk-vault"] .pk-meta { background: none; border: 0; padding: 0; color: var(--lm-gold); font: 700 1.05rem "Open Sans", sans-serif; }
 body.phone[data-felt="lk-vault"] .pk-tiles { grid-template-columns: 1fr; gap: 13px; margin: 0; }
 body.phone[data-felt="lk-vault"] .pk-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; padding: 8px 18px 8px 10px; border: 0; border-radius: 34px; background: rgba(255,255,255,.17); color: #fff; font: 700 1.1rem/1.15 "Open Sans", sans-serif; text-align: left; }
-body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; background: none; } body.phone[data-felt="lk-vault"] .pk-tile.hit { background: var(--lm-gold); color: #12301f; animation: none; }
+body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; border-radius: 50%; background: url(/brand/last-million/gallery/jewel-a.webp) center / 100% 100%; box-shadow: 0 0 0 2px #d8b25c; font: 800 23px/1 "Open Sans", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.5); } body.phone[data-felt="lk-vault"] .pk-tile .k svg { display: none; } body.phone[data-felt="lk-vault"] .pk-tile .k::after { content: "A"; }
+body.phone[data-felt="lk-vault"] .pk-tile:nth-child(2) .k { background-image: url(/brand/last-million/gallery/jewel-b.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(2) .k::after { content: "B"; }
+body.phone[data-felt="lk-vault"] .pk-tile:nth-child(3) .k { background-image: url(/brand/last-million/gallery/jewel-c.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(3) .k::after { content: "C"; }
+body.phone[data-felt="lk-vault"] .pk-tile:nth-child(4) .k { background-image: url(/brand/last-million/gallery/jewel-d.webp); } body.phone[data-felt="lk-vault"] .pk-tile:nth-child(4) .k::after { content: "D"; }
+ body.phone[data-felt="lk-vault"] .pk-tile.hit { background: var(--lm-gold); color: #12301f; animation: none; }
 .lp-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .lp-big { font: 800 2.5rem/1.1 "Open Sans", sans-serif; color: #fff; text-wrap: balance; } .cash .lp-big { color: var(--lm-gold); }
 body.phone[data-felt="lk-vault"] .lp-line { margin: 0; font: 700 1.1rem/1.4 "Open Sans", sans-serif; color: #fff; text-wrap: balance; }
