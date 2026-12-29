@@ -28,16 +28,23 @@ function doorway(t, { r, x, y }, u) {
   return `polygon(${Array.from({ length: 90 }, (_, i) => { const a = i * Math.PI / 45; return `calc(50% + ${at(x + Math.max(left, r * Math.cos(a)))}) calc(50% + ${at(y + r * Math.sin(a))})`; }).join()})`;
 }
 
+/** Left and right along the buttons at the top (the way back, the options and your chip) or in the footer. False if none of them is chosen. */
+function along(d, bars) {
+  const now = document.activeElement; if (!now.closest(bars)) return false;
+  const all = [...document.querySelectorAll(".topbar button, .topbar .hdr-close, .nbar button")].filter((b) => b.closest(bars) && b.offsetWidth && getComputedStyle(b).opacity > 0).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  all[all.indexOf(now) + d]?.focus(); return true;
+}
+
 export const VAULT_PARTS = Object.fromEntries(PARTS.map(([id]) => [id, partName(id)]));
 let inside = false, game = ""; // already through the door, and the game last looked at
 addEventListener("hashchange", () => { if (!location.hash.startsWith("#/vault")) { inside = false; game = ""; quietSong(null); } });
 
 export function vaultRoom(app, { alive, part }) {
-  document.body.classList.add("vaultpage");
+  document.body.classList.add("vaultpage"); document.body.classList.toggle("vaultsec", !!part);
   const room = h("div", { class: "tv-room" }), hold = h("div", { class: "tv-hold" });
   room.append(hold); app.replaceChildren(h("h1", { class: "sr-only" }, VAULT_PARTS[part] || "The Vault"), room);
   const off = [];
-  addEventListener("gamesroom:leave", () => { off.forEach((f) => f()); document.body.classList.remove("vaultpage"); }, { once: true });
+  addEventListener("gamesroom:leave", () => { off.forEach((f) => f()); document.body.classList.remove("vaultpage", "vaultsec"); }, { once: true });
 
   /* ---------- a section: arrows move between the trophies, and off the side of them to the next game. Down goes to the logos, where left and right change the game straight away ---------- */
   if (part) return void loadTrophies().then((mine) => {
@@ -57,6 +64,7 @@ export function vaultRoom(app, { alive, part }) {
     const key = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector(".set-sheet, .csh")) return;
       const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], on = W.el.contains(document.activeElement), { col, row } = spot(), cols = W.page.cols, up = e.key === "ArrowUp", down = e.key === "ArrowDown";
+      if (!on && d && along(d, ".topbar, .nbar")) return e.preventDefault();
       if (!on && document.activeElement !== document.body && !down) return;
       if (!d && !up && !down) return;
       e.preventDefault();
@@ -78,7 +86,9 @@ export function vaultRoom(app, { alive, part }) {
     if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector(".set-sheet, .csh")) return;
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], on = W.el.contains(document.activeElement), i = W.buttons.indexOf(W.sel);
     if (!d && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-    if (!on && document.activeElement !== document.body && e.key !== "ArrowDown") return;
+    if (!on && d && (along(d, ".nbar") || along(d, ".topbar"))) return e.preventDefault();
+    const foot = document.activeElement.closest(".nbar"); if (e.key === "ArrowDown" && (on || foot)) { e.preventDefault(); const bar = document.querySelector(".nbar"); if (!foot && bar.offsetWidth) (i < 2 ? bar.querySelector(".nb-me") : [...bar.querySelectorAll("button")].filter((b) => b.offsetWidth).pop()).focus(); return; } // down to the nearer end of the footer
+    if (!on && !foot && document.activeElement !== document.body && e.key !== "ArrowDown") return;
     e.preventDefault();
     if (!on) W.sel.focus({ preventScroll: true });
     else if (d) { const b = W.buttons[i + d]; if (b) { play("click", { vol: .7 }); b.focus({ preventScroll: true }); } }

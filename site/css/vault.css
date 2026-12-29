@@ -31,8 +31,11 @@
 .tv-fit.sway { animation: tv-sway 5s ease-in-out infinite; } @keyframes tv-sway { 0%, 56%, 100% { transform: none; } 14% { transform: translateY(-3%) rotate(-1.6deg) scale(1.03); } 30% { transform: translateY(1%) rotate(1.4deg); } 42% { transform: translateY(-1.5%) rotate(-.6deg) scale(1.015); } }
 .tv-game:not(.on):hover { opacity: .85 !important; }
 
-/* The vault's own page (lib/vaultroom.js): nothing on the felt but the wall and the way back. The door is a film on top of it, and the room shows through the doorway. */
-body.vaultpage :is(.felt-deco, .nr-bot, .nbar, .join-plaque) { display: none !important; }
+/* The vault's own page (lib/vaultroom.js): nothing on the felt but the wall and the way back. The first room has the main menu's footer and its join plaque; on the section pages your chip and the options are at the top right instead (Kevin 2026-12-29). The door is a film on top of it, and the room shows through the doorway. */
+body.vaultpage .felt-deco { z-index: 4; } body.vaultpage .felt-deco > :not(.jplaque, .pc-row) { display: none !important; } body.vaultpage .nr-bot { z-index: 3; }
+body.vaultpage :is(.felt-deco, .nr-bot, .nbar) { animation: ta-in .5s; }
+body.vaultsec :is(.felt-deco, .nr-bot), body.vaultdoor :is(.felt-deco, .nr-bot, .nbar) { display: none !important; }
+body.vaultsec .nbar { top: 0; bottom: auto; left: auto; height: calc(var(--nr-top) * 1.5); animation: none; } body.vaultsec .nb-me { width: clamp(38px, 2.5vw, 48px); height: clamp(38px, 2.5vw, 48px); } /* level with the title, and room for a tall hat */ body.has-navrail.vaultsec:not(.nr-side) .topbar { height: calc(var(--nr-top) * 1.5); } body.vaultsec .nb-sp { display: none; } body.vaultsec .nb-tots { order: 1; } body.vaultsec .nb-mem { order: 2; } body.vaultsec .nb-me { order: 3; }
 body.vaultpage { overflow: hidden; }
 .tv-room { position: fixed; inset: 0; z-index: 2; overflow: hidden; display: grid; place-items: center; }
 .tv-hold { transform-origin: 50% 50%; } .tv-hold.hall { position: absolute; inset: 0; }
@@ -45,11 +48,12 @@ body.vaultdoor .topbar { visibility: hidden; }
 
 /* ---------- The vault's first room (lib/vaulthall.js): a painting 1280 x 720 that fills the width; a taller screen sees more wall and floor, a wider one a bit less. ---------- */
 .vh { position: absolute; inset: 0; overflow: hidden; background: #04190f; }
-.vh-page { --v: min(100vw / 1280, 100vh / 590); position: absolute; left: 50%; width: calc(var(--v) * 1280); height: calc(var(--v) * 720); margin-left: calc(var(--v) * -640); top: min(var(--v) * 38, (100vh - var(--v) * 720) * .34); }
+.vh-page { --v: min(100vw / 1280, 100vh / 590); position: absolute; left: 50%; width: calc(var(--v) * 1280); height: calc(var(--v) * 720); margin-left: calc(var(--v) * -640); top: min(var(--v) * 38, (100vh - var(--v) * 720) * .34); } /* up a little, so the footer doesn't cover what lies on the floor */ body.nr-menu:not(.nr-side) .vh-page { --v: max(100vw / 1420, min(100vw / 1280, (100vh - var(--nr-bot)) / 560)); /* a short window: no more than 5% of mirrored wall either side */ top: max(var(--v) * -38, min(var(--v) * 38, (100vh - var(--v) * 720) * .34) - var(--v) * 30); }
 .vh-page > * { position: absolute; } .vh-pic, .vh-front, .vh-shade { inset: 0; pointer-events: none; }
 .vh-pic, .vh-up { background: url(/brand/vault/room.webp) center / 100% 100% no-repeat; } .vh-front { background: url(/brand/vault/front.webp) center / 100% 100% no-repeat; }
-.vh-up { left: 0; right: 0; bottom: calc(100% - 1px); height: 100%; transform: scaleY(-1); } .vh-down { left: 0; right: 0; top: calc(100% - 1px); height: 60%; background: linear-gradient(rgba(4, 25, 15, 0), #04190f), url(/brand/vault/room.webp) 50% 100% / 100% 9000% no-repeat; }
-.vh-shade { inset: -100% 0; background: radial-gradient(80% 32% at 50% 48%, rgba(3, 28, 18, 0) 28%, rgba(3, 28, 18, .6)); }
+.vh-up { left: 0; right: 0; bottom: calc(100% - 1px); height: 100%; transform: scaleY(-1); } .vh-side { top: 0; bottom: 0; width: 100%; background: url(/brand/vault/room.webp) center / 100% 100% no-repeat; transform: scaleX(-1); } .vh-side.l { right: calc(100% - 1px); } .vh-side.r { left: calc(100% - 1px); }
+.vh-down { left: 0; right: 0; top: calc(100% - 1px); height: 60%; background: linear-gradient(rgba(4, 25, 15, 0), #04190f), url(/brand/vault/room.webp) 50% 100% / 100% 9000% no-repeat; }
+.vh-shade { inset: -100% -10%; background: radial-gradient(80% 32% at 50% 48%, rgba(3, 28, 18, 0) 28%, rgba(3, 28, 18, .6)); }
 .vh-arch { appearance: none; top: 18.6%; width: 14.3%; height: 50.3%; margin: 0; padding: calc(var(--v) * 34) 0 calc(var(--v) * 14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 0; border-radius: calc(var(--v) * 92) calc(var(--v) * 92) calc(var(--v) * 3) calc(var(--v) * 3); background: none; color: inherit; outline: none; cursor: pointer; transition: box-shadow .2s; }
 .vh-arch b { min-height: calc(var(--v) * 36); font: 800 calc(var(--v) * 15) / 1.22 "Open Sans", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #e9cf8d; text-shadow: 0 calc(var(--v) * 1) calc(var(--v) * 3) rgba(0, 0, 0, .6); }
 .vh-arch img { height: calc(var(--v) * 248); max-width: calc(var(--v) * 160); object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform .25s, filter .25s; filter: drop-shadow(0 calc(var(--v) * 6) calc(var(--v) * 8) rgba(0, 0, 0, .45)); }
