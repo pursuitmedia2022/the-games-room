@@ -61,7 +61,7 @@ function show(after, name, a, b, caption, pic, onStop) {
   const S = SCENE[name], lines = SAYS[a][name]; if (lines.every((_, i) => told.has(a + name + i))) lines.forEach((_, i) => told.delete(a + name + i));
   const n = shuffle([0, 1]).find((i) => !told.has(a + name + i)); told.add(a + name + n); const line = lines[n], W = 480;
   // the stage: 1920 x 1080 with the sail beside the scene, or 1080 x 1700 with it underneath on an upright screen
-  const host = h("div", { class: "bss", "data-scene": name }); host.style.left = getComputedStyle(document.body).paddingLeft; after.after(host);
+  const host = h("div", { class: "bss", "data-scene": name }); host.style.left = getComputedStyle(document.body).paddingLeft; after.after(host); document.body.classList.add("bss-on");
   const tall = host.clientWidth < host.clientHeight * .95, SW = tall ? 1080 : 1920, SH = tall ? 1700 : 1080, k = tall ? .53 : S.k, x0 = tall ? 540 : S.x, y0 = tall ? 130 : S.y, cx = tall ? 540 : S.side < 0 ? 326 : 1594, el = (cls, style, ...kids) => h("div", { class: cls, style }, ...kids);
   const paint = (cls = "bss-paint") => { const i = pic(`${name}.webp`).cloneNode(); i.className = cls; i.alt = ""; i.decoding = "sync"; return i; };
   const back = pic(`bg-${S.bg}.webp`).cloneNode(); back.className = "bss-bg"; back.alt = ""; back.decoding = "sync";
@@ -71,7 +71,10 @@ function show(after, name, a, b, caption, pic, onStop) {
     if (!S.front) set.append(h("i", { class: "bss-shade", style: px({ left: x - r * 1.05, top: y - 6 - r * .2, width: r * 2.1, height: r * .4 }) }));
     const man = el("bss-man", px({ left: x - 520 * s, top: y - 1560 * s, width: 1040 * s, height: 1800 * s }), ...Object.values(looks)); set.append(man); return { man, looks, talks: id === a, i };
   });
-  if (S.front) { const f = paint(); f.style.clipPath = `polygon(${S.front.map(([x, y]) => `${x}px ${y}px`)})`; set.append(f); }
+  if (S.front) { // what is in front of them, cut out of the painting (a canvas: a clip-path on the whole picture sometimes lost a piece while it moved)
+    const xs = S.front.map((p) => p[0]), ys = S.front.map((p) => p[1]), fx = Math.min(...xs), fy = Math.min(...ys), fw = Math.max(...xs) - fx, fh = Math.max(...ys) - fy, c = h("canvas", { width: fw, height: fh, style: px({ left: fx, top: fy, width: fw, height: fh }) }), g = c.getContext("2d"), i = pic(`${name}.webp`);
+    g.beginPath(); S.front.forEach(([x, y], n) => (n ? g.lineTo(x - fx, y - fy) : g.moveTo(x - fx, y - fy))); g.clip(); g.drawImage(i, -fx, -fy, PW, PH); set.append(c);
+  }
   const bits = S.fx === "bubbles" ? [...Array(16).keys()].map((i) => { const r = 8 + rnd(i + 2) * 20, e = h("i", { class: "bss-bubble", style: px({ left: 500 + rnd(i + 9) * 1050, top: 840, width: r, height: r }) }); set.append(e); return e; }) : [], flash = S.fx === "flash" ? h("i", { class: "bss-flash" }) : null; if (flash) set.append(flash);
   const sign = pic(`sign-${a}.svg`).cloneNode(); sign.className = "bss-sign"; sign.alt = CAPTAIN[a].name; const words = h("div", { class: "bss-words" }, h("p", {}, line), sign), rope = tall ? 70 : 300, sheet = el("bss-sheet", {}, words), sail = el(`bss-sail c-${a}`, px({ left: cx - W / 2, top: 268, width: W }), sheet, yard(W, rope)); sail.setAttribute("role", "status");
   const title = el("bss-ti", px({ left: x0 - 540, top: tall ? 130 + PH * k + 12 : 1010 }), caption), stage = el("bss-st", px({ width: SW, height: SH }), glow, set, title, sail); host.append(back, stage);
@@ -92,7 +95,7 @@ function show(after, name, a, b, caption, pic, onStop) {
   draw(0); const hush = [mumble(CAPTAIN[a].mum, 2400, 1500), ...HEAR[name].map(([s, d, vol]) => sound(s, { delay: d, vol }))];
   return new Promise((done) => {
     const t0 = performance.now(); let from = 0, over = false; const now = () => (performance.now() - t0) / 1000 + from, quiet = () => hush.forEach((f) => f?.());
-    const end = () => { if (over) return; over = true; removeEventListener("resize", fit); removeEventListener("keydown", key, true); quiet(); host.querySelectorAll("canvas").forEach((c) => { c.width = 0; }); host.remove(); done(); };
+    const end = () => { if (over) return; over = true; removeEventListener("resize", fit); removeEventListener("keydown", key, true); quiet(); host.querySelectorAll("canvas").forEach((c) => { c.width = 0; }); host.remove(); document.body.classList.remove("bss-on"); done(); };
     const skip = () => { if (now() > .6 && now() < LONG - .4) { from += LONG - .4 - now(); quiet(); } }, key = (e) => { if (["Enter", " "].includes(e.key) && !e.target.closest?.("button, a")) { e.preventDefault(); e.stopPropagation(); skip(); } };
     host.addEventListener("click", (e) => { e.stopPropagation(); skip(); }); addEventListener("keydown", key, true); onStop(end); setTimeout(end, LONG * 1000 + 900);
     const step = () => { if (over) return; const t = Math.max(0, now()); if (t >= LONG || !host.isConnected) return end(); draw(t); requestAnimationFrame(step); }; step();

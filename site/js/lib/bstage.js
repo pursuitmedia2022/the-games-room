@@ -217,7 +217,7 @@ export function stage() {
   const shows = scenes(el);
   async function cutscene(when, seat, other, caption) {
     if (dead || busy || !shows.has(when)) return false;
-    hush(); busy = true; let ok = false; try { ok = await shows.play(when, seats[seat].id, seats[other].id, caption); } finally { busy = false; } if (!dead) paint();
+    hush(); busy = true; veil(true); let ok = false; try { ok = await shows.play(when, seats[seat].id, seats[other].id, caption); } finally { busy = false; veil(false); } if (!dead) paint();
     return ok;
   }
   const scenery = (...whens) => shows.get(whens, Object.values(seats).map((x) => x.id));

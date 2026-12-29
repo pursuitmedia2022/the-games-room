@@ -28,6 +28,9 @@ const tvCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } 
 await setup(tvCtx);
 const tv = await tvCtx.newPage();
 watch(tv, "TV");
+// the painted cut scenes (lib/bsscene.js) that came up
+const scenes = []; await tv.exposeFunction("sceneSeen", async (n) => { scenes.push(n); if (shots) { await new Promise((r) => setTimeout(r, 4000 / SPEED)); await tv.screenshot({ path: `${shots}/scene-${n}.png` }).catch(() => {}); } });
+await tv.addInitScript(() => { let was = null; setInterval(() => { const n = document.querySelector(".bss")?.dataset.scene || null; if (n && n !== was) window.sceneSeen(n); was = n; }, 100); });
 const rnd = (n) => Math.floor(Math.random() * n);
 const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.nth(rnd(n)).click({ timeout: 800 }).catch(() => {}); return n; };
 
