@@ -2,7 +2,7 @@
 // who's most likely to..., the presses roll, and whoever got the most votes is the headline and takes a sip. Voting with the room scores 10.
 // Without phones: point on three, then pick who the room chose on the conveyor belt with the remote.
 // Stories: data/disgrace.js. Look: css/disgrace.css. Pictures: tools/most-likely-to/paint.py. Test: tests/disgrace.mjs.
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { h, lifecycle, shuffle, getPref, setPref } from "../../lib/util.js";
 import { shell, intro, finish, nextOrAuto } from "../../lib/ui.js";
 import { isParty, phoneWait, timerBar, roundLine } from "../../lib/party.js";
@@ -95,7 +95,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) warm(NEWS_FILM); else themeSong("extraextra", "thegossip"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(NEWS_FILM);
   const opts = drinkLobby({ levels: true, key: game.id });
   await intro(ui.body, game, { extra: opts,
     rules: ["The Daily Disgrace needs a front page: who's most likely to...?", "Everyone votes on their phone (no phones? Point on three and pick on the remote).", "Most votes is tomorrow's headline, and takes a sip. Voting with the room scores 10."] });

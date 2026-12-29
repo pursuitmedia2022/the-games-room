@@ -3,7 +3,7 @@
 // none and you slip back one (Kevin 2026-12-25: a stop for every right one was "too fast", four good rounds and it was over). The last jump, out of 1989, takes a perfect round. First one home wins (a tie is a tie); after twelve rounds, whoever is
 // closest. One person on their own plays computer players (lib/rivals.js). The stage is drawn at 1600 x 900 and scaled to the screen (css/timeline.css); the scenery is lib/tunnel.js.
 import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
-import { musicStart, themeSong } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { earn, tally } from "../lib/trophies.js";
@@ -44,8 +44,6 @@ export default async function play(root, game) {
   const loading = tunnelReady(), ui = shell(root, game);
   const film = !filmShown;
   if (film) warm(PAST_FILM);
-  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
-  themeSong(film ? "timeline" : "backtotoday", "timeline");
   await intro(ui.body, game, {
     rules: ["Somebody’s homemade time travel remote went off in the garage. Now you’re all stuck in 2560 BC, twelve stops from home.", "Each round, put four moments from history in order, oldest first. Then press the button.",
       "All four in the right place takes you two stops closer to today, and two takes you one. One right holds your place, and none slips you back.", "The last jump, out of 1989, takes a perfect round.",

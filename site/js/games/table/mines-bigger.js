@@ -10,7 +10,7 @@ import { earn } from "../../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../../lib/party.js";
 import { getBoard } from "../../lib/scores.js";
 import { lookFelt } from "../../lib/looks.js";
-import { themeSong, musicStart } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { DROP_FILM, moonFilm } from "../../lib/dropfilm.js";
 import { PHARAOH, speak } from "../../data/pharaohlines.js";
@@ -31,7 +31,7 @@ export default async function play(root, game) {
   const life = lifecycle(); freshBoard(game.id);
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = palaceReady(), ui = shell(root, game), film = !filmShown, board = getBoard(game.id).catch(() => null);
-  if (film) warm(DROP_FILM); else themeSong("mightychoir", "wrathofthegods"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(DROP_FILM);
   await intro(ui.body, game, { rules: ["The Pharaoh rolls two dice. Red is your next stone, blue is how fast it swings.", "Tap to drop the stone on your tower.", "Every stone has real weight. If your tower leans, drop the next one on the other side.", "Land it dead centre for an extra metre or two.", "Miss and you only lose that stone. If your tower falls, you’re finished.", "The tallest tower wins."] });
   if (!life.alive) return;
   await loading; if (!life.alive) return;

@@ -8,7 +8,7 @@ import { lookFelt } from "../../lib/looks.js";
 import { RING, kcFace, kcBack, bathCup } from "../../lib/kingscup.js";
 import { railOn } from "../../lib/rail.js";
 import { bathStage, bathReady } from "../../lib/bathstage.js";
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { PUNCH_FILM } from "../../lib/kbfilm.js";
 import { discoFilm } from "../../lib/kbdisco.js";
@@ -40,7 +40,7 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   lookFelt("kings"); // the lobby keeps its usual look (Kevin 2026-12-25)
   const film = !filmShown;
-  if (film) warm(PUNCH_FILM); else themeSong("drinkingthetub", "rubberduck"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(PUNCH_FILM);
   const loading = bathReady();
   const opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,

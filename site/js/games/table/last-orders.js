@@ -11,7 +11,7 @@ import { subjectName } from "../../data/subjects.js";
 import { drinkLobby, SAFE } from "../../lib/drinks.js";
 import { lookFelt } from "../../lib/looks.js";
 import { navBar } from "../../lib/remote.js";
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { PUB_FILM, winFilm } from "../../lib/lofilm.js";
 import { LEN } from "../../data/lenlines.js";
@@ -32,7 +32,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), film = !filmShown;
   lookFelt("orders"); // the lobby keeps its usual look
-  if (film) warm(PUB_FILM); else themeSong("crazypub", "pubsession"); // the film is about to sing the song
+  if (film) warm(PUB_FILM);
   const loading = pubReady(), opts = drinkLobby();
   await intro(ui.body, game, { extra: opts,
     rules: ["The beer tank has burst and the pub is filling up. Four rounds of five questions: General, History, Music, then Film & TV.", "Get it right and your bar stool goes up. The quicker you are, the higher you go.", "Get it wrong and take a sip. Your stool goes down, and so does your pint.", "Highest stool at last orders wins."] });

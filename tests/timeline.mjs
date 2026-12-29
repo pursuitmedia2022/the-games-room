@@ -113,18 +113,18 @@ async function crowd() {
     return { n: out.length, some: out.slice(0, 6), small, line }; });
   check(!bad.n, `crowd: ${bad.n} bad: ${bad.some.join("; ")}`); console.log(`crowd: smallest player ${bad.small.toFixed(2)} in a scene, ${bad.line.toFixed(2)} on the line`); await p.close();
 }
-/** Before the intro film the start screen has the background tune; the film sings its own song with nothing else under it; the tune loops under the game;
- *  the second time round there is no film and the start screen sings. full = watch the film to its end instead of skipping it. */
+/** The start screen sings the theme song; the film sings its own song with nothing else under it; the tune loops under the game;
+ *  the second time round there is no film. full = watch the film to its end instead of skipping it. */
 async function music(full) {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), p = await b.newPage(); watch(p, "music");
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
-    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+    P.stop = function (at = 0, ...a) { const r = this.rec, left = at - this.context.currentTime; if (r) { if (left > 5) setTimeout(() => { r.on = false; }, left * 1000); else r.on = false; } return stop.call(this, at, ...a); }; /* a song is told its own end when it starts */ });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nobrief&nowelcome#/timeline`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = async (want, when) => { const got = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(got.replace(" loop", "") === want, `music: ${when} should have "${want}", had "${got}"`); }; // the lounge loop is there but silent
-  await lobby("48.2", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("14.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
+  await lobby("53.7", "the start screen before the film"); await p.locator(".lobby-start").click(); await is("14.0", "the film"); check(await p.locator(".film").count() === 1, "music: the film should be on");
   if (full) { const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 60_000 }); check(Date.now() - t > 10_000, "film: over too soon"); } else await p.locator(".film-skip").click();
   await is("48.2 loop", "the game"); await p.locator(".tl-in.ask").waitFor({ timeout: 20000 }); await is("48.2 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.2|53\.7|14\.0/.test(await on()), "music: leaving should stop the tune");

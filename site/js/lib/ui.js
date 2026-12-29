@@ -10,7 +10,7 @@ import { badge } from "./players.js";
 import { cashierPage, AGAIN_ICON } from "./cashier.js";
 import { endPage, hasSet, ownTitle } from "./endpage.js";
 import { play, payoutSound, momentOver, soundBack } from "./fx.js";
-import { cashierMusic } from "./music.js";
+import { cashierMusic, songEnd } from "./music.js";
 import { playersBadge } from "./badges.js";
 import { curtainLogo, lobbyLogo } from "./logofx.js";
 import { HOWTO, CONTROLS } from "../data/howto.js";
@@ -105,6 +105,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       navView({ v: "tv", game: game.id, title: game.name, sub: "Here we go!" });
       if (resume) resume(!again);
       if (subjects) setPref("subject:" + game.id, chosen);
+      songEnd();
       curtain({
         show: [game.logo ? curtainLogo(game.logo) : null,
           subjects ? subjectBadge(chosen) : h("div", { class: "curtain-sub" }, "Let's play!")],

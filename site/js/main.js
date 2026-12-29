@@ -22,6 +22,7 @@ import { homeCards, hubCards } from "./lib/menucards.js";
 import { navView, navSel } from "./lib/remote.js";
 import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap, cardFlick } from "./lib/ambience.js";
+import { quietSong } from "./lib/music.js";
 import { playersBadge } from "./lib/badges.js";
 import { mobileNav } from "./lib/mobile-nav.js";
 import { railSubject } from "./lib/rail.js";
@@ -205,7 +206,7 @@ if (getPref("room", "")) party.start().then(() => window.dispatchEvent(new Event
 
 // The casino ambience keeps going in a game's lobby (its intro or setup screen) and stops once play starts.
 const LOBBY = ".intro-grid, .fr-setup";
-let lobbyObs = null;
+let lobbyObs = null, singing = false;
 // Kevin 2026-12-07: a lobby never scrolls on a TV or computer. Zoom the lobby down until its bottom sits above the screen edge.
 function fitLobby() {
   const g = app.querySelector(".intro-grid.globby:not([hidden])");
@@ -246,6 +247,9 @@ function lobbySound() {
   const check = () => {
     const on = document.body.classList.contains("ingame") && !!app.querySelector(LOBBY);
     ambience(on);
+    // The game's theme song, quietly, once for each time its lobby comes up (Kevin 2026-12-29).
+    const sing = on && !app.querySelector(LOBBY).hasAttribute("data-quiet");
+    if (sing !== singing) { singing = sing; quietSong(sing ? lastGame : null); }
     // Lobbies sit on the felt too, with the chips and corner lines (not the table print).
     if (on) tableDeco();
     document.body.classList.toggle("globby", on);
@@ -283,6 +287,7 @@ async function route() {
   const game = GAMES.find((g) => g.id === id);
   const back0 = game && hubOf(game.id); // a game that's been put away (games/hubs.js tableOn) has no hub
   const mine = ++session;
+  if (singing) { singing = false; quietSong(null); } // away from a lobby
   // Tell the running game to stop its timers.
   window.dispatchEvent(new Event("gamesroom:leave"));
   if (document.body.classList.contains("ingame")) soundBack(); // a game was muted: the next one starts with sound

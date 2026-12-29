@@ -16,7 +16,7 @@ import { bank } from "../data/questions.js";
 import { factsFor } from "../data/facts.js";
 import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
-import { themeSong, musicStart, loadSong } from "../lib/music.js";
+import { musicStart, loadSong } from "../lib/music.js";
 import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
 import { brief } from "../lib/brief.js";
 import { withRivals, think, knows, slip } from "../lib/rivals.js";
@@ -35,7 +35,6 @@ export default async function play(root, game) {
   lookFelt("vault");
   const loading = vaultReady(), ui = shell(root, game), film = !filmShown;
   if (film) warm(GOLDIE_FILM);
-  themeSong(film ? "lastmillion" : "onelastmillion", "lastmillion"); // the film is about to sing the song
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question, and every right answer drops money in the tank.", "One wrong answer, or no answer, and you’re out with nothing.",

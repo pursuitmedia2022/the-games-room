@@ -15,7 +15,7 @@ import { gamePlayers, isParty, phoneWait, phoneTell, party as P } from "../lib/p
 import { chipEl } from "../lib/players.js";
 import { play as sfx } from "../lib/fx.js";
 import { lookFelt } from "../lib/looks.js";
-import { themeSong, musicStart } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { say, big, line, quiet } from "../lib/chipcast.js";
 import { SP_NAMES } from "../lib/spcast.js";
 import { LINES } from "../data/castlines.js";
@@ -51,9 +51,7 @@ export default async function play(root, game) {
   const paintMode = () => modeRow.replaceChildren(...[["players", "Players give clues", "On your phones, 2 or more"], ["house", "Tint gives clues", "Any number, 10 clues"]].map(([id, t, s]) =>
     h("button", { type: "button", class: "dd-mopt", "aria-pressed": String(mode === id), onclick: () => { mode = id; setPref("sp-mode", id); paintMode(); } }, h("b", {}, t), h("small", {}, s))));
   paintMode();
-  // Kevin 2026-12-25 picked Splash! for the opening and Paint Drip Funk under the game. When the intro film is about to play,
-  // the start screen has the funk and leaves the song to the film, so nobody hears it twice in a row.
-  themeSong(film ? "spectrum" : "splash", "spectrum");
+  // Kevin 2026-12-25 picked Splash! for the opening and Paint Drip Funk under the game.
   await intro(ui.body, game, {
     rules: ["The clue giver picks a secret colour from the board and gives a one-word clue. No plain colour names, nothing in the room, no letters or numbers.",
       "Everyone else puts their chip on the square they think it is.",

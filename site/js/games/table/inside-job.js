@@ -19,7 +19,7 @@ import { DISH, ROLE, glass } from "../../lib/fmart.js";
 import { banquet } from "../../lib/fmstage.js";
 import { CAST, WHO, spareCast } from "../../data/fmcast.js";
 import { sfx } from "../../lib/sfx-fakemoustache.js";
-import { themeSong, musicStart } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { brief } from "../../lib/brief.js";
 import { step } from "../../lib/trace.js";
@@ -44,7 +44,6 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   tableTheme("mob");
-  themeSong("insidejob", "insidejob");
   await intro(ui.body, game, {
     rules: ["Most of you are Allied agents in fake moustaches. A few are real Nazis, led in secret by the Field Marshal. Your side is on your phone.",
       "Each course the Host picks a Waiter and everybody votes. Voted in? The Host bins one of three dishes and passes two; the Waiter serves one.",

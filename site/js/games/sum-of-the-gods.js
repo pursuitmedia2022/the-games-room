@@ -11,7 +11,7 @@ import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js
 import { lookFelt } from "../lib/looks.js";
 import { godOf, godEl, godsReady, godsSfx as sfx, popEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, reach, LEVELS, sumsFor } from "../lib/sums.js";
-import { themeSong, musicStart, musicStop } from "../lib/music.js";
+import { musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
 import { chisel, chiselReady, roman } from "../lib/chisel.js";
@@ -32,7 +32,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("olympus");
   const loading = godsReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(BORED_FILM); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
+  if (film) warm(BORED_FILM);
   await intro(ui.body, game, {
     rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers score points, and points make your column grow.",
       "Round one: join the blocks to make Zeus’s number, or get as close as you can.", "Round two: choose a Mortal, Hero or God sum for 100, 200 or 300 points. Get it wrong and you lose 200.",
