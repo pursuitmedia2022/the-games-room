@@ -14,6 +14,7 @@ import { ART } from "../data/broadsideart.js";
 import { TAUNTS } from "../data/broadsidelines.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
 import { song, loot, slaps, lootMs, SONG_MS, TITLE, OPEN } from "./bsshow.js";
+import { scenes } from "./bsscene.js";
 import { paced } from "./pace.js";
 
 const DIR = "/brand/broadside/", SKY = ["sun", "turn", "storm"];
@@ -212,6 +213,14 @@ export function stage() {
   }
 
   /* ---------- a captain popping up from the corner of the map ---------- */
+  /** A painted scene in the middle of the screen with two captains in it (lib/bsscene.js): seat talks, other is with them. when = start, lost, won, storm or last. False if it can't. */
+  const shows = scenes(el);
+  async function cutscene(when, seat, other, caption) {
+    if (dead || busy || !shows.has(when)) return false;
+    hush(); busy = true; let ok = false; try { ok = await shows.play(when, seats[seat].id, seats[other].id, caption); } finally { busy = false; } if (!dead) paint();
+    return ok;
+  }
+  const scenery = (...whens) => shows.get(whens, Object.values(seats).map((x) => x.id));
   let popNo = 0, mouth = 0, hum = null; // hum: stops the captain's mumble
   /** quiet: only a passing remark, so the player can carry on aiming under it. */
   async function say(seat, moment, who, s = line(seat, moment, who), quiet = false) {
@@ -260,11 +269,11 @@ export function stage() {
   }
 
   document.body.append(back); addEventListener("resize", place); 
-  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); hum?.(); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
+  const off = () => { if (dead) return; dead = true; clearInterval(tick); clearInterval(mouth); hum?.(); shows.off(); removeEventListener("resize", place); removeEventListener("keydown", skip, true); removeEventListener("pointerdown", skip, true); skipNow?.(); for (const v of [mapVid, cutVid]) { v.pause(); v.removeAttribute("src"); v.load(); } back.remove(); films.forEach((u) => URL.revokeObjectURL(u)); };
   addEventListener("gamesroom:leave", off, { once: true }); addEventListener("hashchange", off, { once: true });
 
   return {
-    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, film, action, versusTitle, allTitle, crew, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
+    el, acts, ink, place, more, begin() { back.hidden = false; el.hidden = false; place(); startMap(); }, off, weather, say, scene: scene1, cutscene, scenery, film, action, versusTitle, allTitle, crew, theme, treasure, cast, picker, cls, cap, capsules, pick, hush, hold, arrive, paint,
     get sky() { return sky; }, get alive() { return !dead; },
     /** Is the film of this action here yet? */
     can: (kind, seat) => films.has(skyFilm(`${kind}-${seats[seat].id}`)),

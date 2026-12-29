@@ -205,14 +205,16 @@ export default async function play(root, game) {
     ships: t.fleet.filter((s) => s.sunk || s.sink || showOwn(t)).map((s) => Object.assign(s, { side: t.cap, wreck: !!s.sunk, alpha: s.sunk ? .8 : 1 })) }; };
   let turn = saved ? saved.turn : 0, shotNo = saved ? saved.shotNo : 0, winner = null, lastSay = 0, sinks = 0, seaOf = null, stormy = null;
   if (saved) S.more();
+  void S.scenery(...(saved ? [] : ["start"]), "won", "lost", "storm", "last"); let stormDue = false;
   S.weather(skyNow());
   const saveNow = () => store.save({ rival: B.icon, turn, shotNo, players: players.map((p) => ({ fleet: p.fleet.map(({ sink, side, wreck, alpha, ...x }) => x), shots: [...p.shots], score: p.score, streak: p.streak, special: p.special, seen: p.seen, cap: p.cap })) });
   const free = (p) => (i) => !p.shots.has(i);
   saveNow();
   if (!saved) { // each captain has a word before the first shot
     players.forEach((p) => p.remote && phoneWait("Battle stations! Watch the TV.", p.id));
-    R.set("", `${poss(A)} captain`.toUpperCase(), ""); await S.scene("open", "p", "Before the battle", who(A)); if (!life.alive) return;
-    R.set("", `${poss(B)} captain`.toUpperCase(), ""); await S.scene("open", "n", "Before the battle", who(B)); if (!life.alive) return;
+    const [one, two] = Math.random() < .5 ? [A, B] : [B, A]; // the first in a painted scene, the other in their own film
+    R.set("", "THE FLEETS ARE READY", ""); if (!(await S.cutscene("start", one.side, two.side, "The fleets are ready"))) { if (!life.alive) return; R.set("", `${poss(one)} captain`.toUpperCase(), ""); await S.scene("open", one.side, "Before the battle", who(one)); } if (!life.alive) return;
+    R.set("", `${poss(two)} captain`.toUpperCase(), ""); await S.scene("open", two.side, "Before the battle", who(two)); if (!life.alive) return;
   }
 
   /** Where p fires next: { i, kind }. kind "" is an ordinary shot. */
@@ -314,17 +316,19 @@ export default async function play(root, game) {
       if (!(await S.action("down", t.side, `${s.name} sunk!`, sub, p.side))) { fx.call(document.body, `${s.name} sunk!`, { sub, kind: "sunk", ms: 2200 }); await wait(2900); }
       clearInterval(going); delete s.sink; s.sunk = true;
       if (!life.alive) return end();
-      S.show(waters(p)); caps(p); S.weather(skyNow());
+      S.show(waters(p)); caps(p); const calmer = S.sky; S.weather(skyNow()); if (S.sky === 2 && calmer !== 2) stormDue = true;
       if (S.sky === 2 && !stormy) { stormy = loop("rain", { vol: .8, fade: 3 }); addEventListener("gamesroom:leave", () => stormy?.(), { once: true }); addEventListener("hashchange", () => stormy?.(), { once: true }); }
       if (!left) { winner = p; break; }
     }
     if (!winner && sunk.length) { // one of the captains has the whole screen: the winner of the exchange, then next time the loser
       const last = afloat(t) === 1, other = last || sinks % 2 === 0, c = other ? t : p;
-      await S.scene(other ? "lost" : "sank", c.side, last ? "Down to my last ship" : other ? "They sank my ship" : "I sank a ship", who(c)); said = true;
+      const scene = last ? ["last", `${you(t) ? "You are" : `${t.name} is`} down to one ship`] : stormDue ? ["storm", "A storm is coming"] : other ? ["lost", `${sunk[0].name} sunk`] : null; if (scene?.[0] === "storm") stormDue = false;
+      if (!scene || !(await S.cutscene(scene[0], t.side, p.side, scene[1]))) if (life.alive) await S.scene(other ? "lost" : "sank", c.side, last ? "Down to my last ship" : other ? "They sank my ship" : "I sank a ship", who(c));
+      said = true;
     } else if (!winner && roll) {
       await wait(500); if (!life.alive) return end();
       await fx.call(document.body, "Three in a row!", { sub: "Special shot ready", ms: 1300 }); S.lean(null);
-      if (life.alive) await S.say(p.side, "Three hits in a row", who(p)); said = true;
+      if (life.alive && !(await S.cutscene("won", p.side, t.side, "Three hits in a row")) && life.alive) await S.say(p.side, "Three hits in a row", who(p)); said = true;
     } else await wait(hits.length ? 1300 : 1000);
     if (!life.alive) return end();
     S.lean(null);
