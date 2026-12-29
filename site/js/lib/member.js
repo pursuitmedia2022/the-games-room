@@ -85,8 +85,8 @@ export function startMember({ gameId, openCashier }) {
 
 const CARD = '<svg viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="2" y="2" width="36" height="24" rx="4"/><rect x="7" y="8" width="8" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M7 21h12M26 21h7"/></svg>';
 /* ---------- the member card (Kevin 2026-12-29: no word, a jewel card next to the player) ----------
-   A member's level is the jewel their card is cut from, and winning trophies in the vault moves it up: amber, sapphire, amethyst, ruby, diamond. */
-const LEVELS = [0, 10, 25, 50, 90], JEWELS = ["Amber", "Sapphire", "Amethyst", "Ruby", "Diamond"], LKEY = "gr.level";
+   A member's level is the jewel their card is cut from, and winning trophies in the vault moves it up: emerald, sapphire, amethyst, ruby, diamond. */
+const LEVELS = [0, 10, 25, 50, 90], JEWELS = ["Emerald", "Sapphire", "Amethyst", "Ruby", "Diamond"], LKEY = "gr.level";
 export const levelFor = (trophies) => LEVELS.filter((n) => trophies >= n).length;
 let level = 1, asked = false;
 try { level = Math.min(5, Math.max(1, +localStorage.getItem(LKEY) || 1)); } catch { /* private window */ }
@@ -107,7 +107,7 @@ export function memberButton(open) {
     if (!state.on) return;
     if (state.member) {
       if (!asked) { asked = true; loadTrophies(); }
-      b.innerHTML = `<img src="/brand/member/card-${level}.webp" alt="" width="264" height="196">`;
+      b.innerHTML = `<img src="/brand/member/card-${level}.webp?v=2" alt="" width="264" height="196">`;
       b.setAttribute("aria-label", `Cashier: you're a member, ${JEWELS[level - 1]} card`);
       b.title = "Cashier";
       return;
