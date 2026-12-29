@@ -88,7 +88,7 @@ export default async function play(root, game) {
   let tv = null;
   /** Sets the table: the big stage on a wide screen, the plain one elsewhere. Checked every turn, in case the window changed. */
   function setTable() {
-    const wide = railOn() && !document.documentElement.classList.contains("lphone");
+    const wide = railOn() && !document.documentElement.matches(".lphone:not(.duo)");
     if (wide && !tv?.live()) { tv = fiveStage(ui.body, CATS, players, { bonus: topSum, total }); tv.off.append(acts); }
     if (!wide && (tv || !sheet.isConnected)) { tv = null; ui.body.replaceChildren(h("div", { class: "panel fd-wrap" }, h("div", { class: "tg-table" }, head, diceBox, acts), h("div", {}, sheet))); }
   }

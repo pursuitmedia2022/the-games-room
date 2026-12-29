@@ -1,0 +1,76 @@
+/* The inside screen of a folding phone, held sideways (Kevin 2026-12-29: "ensure the game works well on the inside screen of an iphone duo").
+   About 951 wide and 543 to 669 tall. js/lib/landscape.js gives it the sideways phone layouts (html.lphone: css/landscape.css,
+   phone-lobby.css, phone-play.css) plus html.duo, because it has nearly twice a phone's height to fill. Loaded last. */
+
+/* ---------- menus: bigger cards, sitting in the middle ---------- */
+html.duo .table-home { --cw: min(18vw, 29vh); }
+html.duo .table-home .deal { gap: 2.6vw; padding-top: 6.5vh; }
+html.duo .table-home .home-sign { width: min(36vw, 28vh * 1.61); margin-top: 10px; }
+html.duo .table-hub { --cw: min(17.4vw, 30vh); }
+html.duo .table-hub .hub-logo { width: min(29vw, 38vh); margin-top: 12px; }
+html.duo .table-hub .deal { gap: 2.2vw; padding-top: calc(5vh + 16px); }
+
+/* ---------- lobbies and the "?" page: words, logo and buttons a size up ---------- */
+html.lphone.duo .intro-grid.globby .lbox.lbox { padding: 22px 20px 20px; gap: 14px; }
+html.lphone.duo .globby .lbl, html.lphone.duo .lfacts { font-size: 12.5px; }
+html.lphone.duo .globby .lhead .intro-logo, html.lphone.duo .globby .lhead .intro-title { width: min(25vw, 40vh); }
+html.lphone.duo .globby .lhead { gap: 16px; }
+html.lphone.duo .globby .lhead .lead { font-size: 16px; line-height: 1.5; }
+html.lphone.duo .globby .lside, html.lphone.duo .globby .lside p, html.lphone.duo .globby .hiscores { font-size: 15px; }
+html.lphone.duo .intro-grid.globby .lsub.lsub { gap: 14px; }
+html.lphone.duo .intro-grid.globby .btn-row .lobby-start { height: 52px; font-size: 15px; padding: 0 32px; }
+html.lphone.duo .intro-grid.globby .btn-row :is(.lobby-howto, .lobby-restart) { width: 52px; height: 52px; font-size: 15px; }
+html.lphone.duo .intro-grid.globby .btn-row:has(.lobby-restart) .lobby-start { padding: 0 6px; }
+html.lphone.duo .globby .tg-opts, html.lphone.duo .globby .pn-opts { gap: 18px; }
+html.lphone.duo .globby .lsub .tg-opt { gap: 9px; }
+html.lphone.duo .globby .tg-opt .chip { height: 46px; font-size: 15px; }
+html.lphone.duo .globby .tg-opts .drink-note { font-size: 13px; }
+html.lphone.duo .globby .dd-mopt { min-height: 60px; font-size: 15px; padding: 8px 18px; }
+html.lphone.duo .globby .dd-mopt small { font-size: 12.5px; }
+html.lphone.duo .globby .subject-row { gap: 14px 0; }
+html.lphone.duo .globby .subj-pick .schip-art svg { width: 54px; height: 54px; }
+html.lphone.duo .globby .lc-castpick { gap: 8px 4px; }
+html.lphone.duo .globby .lc-cpick svg { width: 46px; height: 46px; }
+html.lphone.duo .globby .lc-cpick small { font-size: 10px; }
+html.lphone.duo .globby .lc-hands .dd-mopt { min-height: 46px; padding: 0 2px; font-size: 14px; }
+html.lphone.duo .howto.globby .rules { gap: 12px; }
+html.lphone.duo .howto.globby :is(.rules li, .hctl p, .htips li) { font-size: 14.5px; line-height: 1.45; }
+html.lphone.duo .howto.globby .rules li::before { width: 25px; height: 25px; font-size: 12.5px; }
+html.lphone.duo .howto.globby .hctl { grid-template-columns: 26px 1fr; gap: 11px 12px; }
+html.lphone.duo .howto.globby .hico { width: 26px; height: 26px; }
+html.lphone.duo .howto.globby .htips { gap: 9px; }
+html.lphone.duo .fr .fr-lobby .lsub .fr-opts { gap: 14px; }
+html.lphone.duo .fr .fr-lobby .fr-opt > span { font-size: 13px; }
+html.lphone.duo .fr .fr-lobby .fr-opt .fr-seg button { height: 42px; min-width: 40px; font-size: 13px; }
+html.lphone.duo body.globby main .intro-grid.globby.globby { margin-top: 0; } /* the TV's gap above the lobbies with subjects pushed Start off the bottom */
+html.lphone.duo .fr .fr-lobby .fr-opts { align-items: stretch; } html.lphone.duo .fr .fr-lobby .fr-opts .btn-row.btn-row { justify-content: center; align-self: center; }
+
+/* ---------- in the games ----------
+   The screen is nearly the TV's shape, so the games play on their full painted stages here (a small phone gets a tighter crop, or
+   no scene at all: ".lphone:not(.duo)" in their place() functions). Buttons keep a finger's size: --p9 below is one real pixel on a stage 1600 wide. */
+html.lphone.duo { --p9: 1.7px; --p7: 1.7px; }
+/* Odd One Out, Sound Check, The Last Million keep the TV's band along the bottom, behind the round and the clock */
+html.lphone.duo body.ingame:not(.globby):not(.set-open):is(:has(#ob), :has(#op), :has(#lm)) .nr-bot { display: block !important; } html.lphone.duo .nbar { display: none !important; }
+/* "How many are playing?" sits in the middle */
+html.duo body.ingame main:has(.panel.tg-center) { min-height: var(--lph); display: grid; align-content: center; box-sizing: border-box; }
+html.duo .panel.tg-center .question { font-size: 30px; } html.duo .panel.tg-center .explain { font-size: 16px; }
+html.duo .panel.tg-center .btn { min-width: 62px; height: 52px; font-size: 18px; }
+/* Broadside: back to where the TV has things, now the whole sea is on the screen */
+html.duo .b2-crew.l { left: 20px; } html.duo .b2-crew.r { right: 20px; } html.duo .b2-cap { top: 112px; } html.duo .b2-cap.l { left: 22px; } html.duo .b2-cap.r { right: 22px; }
+html.lphone.duo .b2-acts.b2-acts { right: 20px; } html.lphone.duo .b2-hello { left: 40px; }
+/* Take Me to Your Letter: the letters stop short of the edge */
+html.lphone.duo .ly.small .ly-tray { left: 742px; }
+/* Kings Cup, Doodle Duel, Chess, Five Dice: the TV's buttons, a finger's size */
+html.duo .kb-stage .btn.btn { min-height: 74px; }
+html.duo .fe-bar .fe-act .btn { height: 44px; } html.duo .fw-bar .btn.fw-roll { height: 46px; }
+html.duo .bs-acts .btn.btn { height: 74px; font-size: 26px; }
+/* Welcome to Greedwich: the black cards start under your chip in the corner */
+html.duo .cc-cards { top: 48px; }
+/* Spectrum: whoever is talking stands further left, clear of the two buttons */
+html.duo .cc-host.sp-say { transform: translate(calc(var(--sp-x) + 110px * var(--sp-k)), calc(var(--sp-y) + 706px * var(--sp-k))) scale(var(--sp-k)); }
+/* Final Reel: room at both edges, and a bigger question */
+html.lphone.duo .fr.fr-red .fr-board { padding: 0 46px 0 30px; box-sizing: border-box; }
+html.lphone.duo .fr.fr-red .fr-q3 { padding: 0 32px; row-gap: 12px; }
+html.lphone.duo .fr .fr-q3 .fr-qt { font-size: 25px; margin-bottom: 22px; }
+html.lphone.duo .fr .fr-q3 .fr-ans { font-size: 17px; min-height: 60px; }
+html.lphone.duo .fr .fr-rva { font-size: 30px; } html.lphone.duo .fr :is(.fr-rvq, .fr-rvres, .fr-rvdyk p) { font-size: 16px; }

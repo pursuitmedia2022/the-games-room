@@ -74,7 +74,7 @@ export default async function play(root, game) {
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     const k = lp ? Math.min(w / 1540, innerHeight / 720) : Math.min(w / 1600, innerHeight / 900);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 446 : 450) * k}px) scale(${k})`;
   };

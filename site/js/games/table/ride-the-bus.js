@@ -88,7 +88,7 @@ export default async function play(root, game) {
   let tv = null;
   /** The cliff on a wide screen, or null for the tickets. Checked every round, in case the window changed. */
   const cliff = () => {
-    if (!railOn() || document.documentElement.classList.contains("lphone")) return (tv = null);
+    if (!railOn() || document.documentElement.matches(".lphone:not(.duo)")) return (tv = null);
     if (!tv?.live()) { tv = busStage(ui.body, players); }
     return tv;
   };

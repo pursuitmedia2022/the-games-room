@@ -178,7 +178,7 @@ export default async function game_(root, game) {
   const info = h("div", { class: "tg-table" }), acts = h("div", { class: "tg-actbar" });
   /** Sets the table for the size of the window. Checked every move, in case it changed. */
   function setTable() {
-    const wide = railOn() && !document.documentElement.classList.contains("lphone");
+    const wide = railOn() && !document.documentElement.matches(".lphone:not(.duo)");
     if (board && wide === !!tv && board.el.isConnected) return;
     if (wide) { lookFelt("feast"); board = tv = feastStage(ui.body, seats); }
     else { tv = null; board = chessBoard3d(); ui.body.replaceChildren(h("div", { class: "panel ck-wrap c3-wrap" }, board.el, h("div", {}, info, acts))); if (twoHumans) board.face(s.turn); }

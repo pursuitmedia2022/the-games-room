@@ -53,7 +53,7 @@ export function stage() {
   const project = tilted(ART.corners), sea = seaMap(project), cx = canvas.getContext("2d");
   const place = () => {
     if (dead) return;
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, tallScreen = innerHeight > innerWidth;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, tallScreen = innerHeight > innerWidth;
     k = lp ? Math.min(w / 1330, innerHeight / 700) : tallScreen ? innerWidth / 1010 : Math.min(w / 1600, innerHeight / 900);
     ox = x0 + w / 2 - 800 * k; oy = innerHeight / 2 - (lp ? 442 : 450) * k;
     el.style.transform = cam.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;

@@ -54,12 +54,12 @@ html.lphone body.has-navrail.ingame:not(.globby) .wb-me { width: 50px; height: 5
 html.lphone.curtained .topbar { visibility: hidden; }
 
 /* The room pop-up opens under the strip; the felt plaques and player chips go. */
-html.lphone body.has-navrail .topbar .room-pop { position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+html.lphone body.has-navrail .topbar .room-pop { position: fixed; left: calc(var(--side) + 12px); right: auto; top: 8px; max-height: calc(var(--lph) - 16px); overflow: auto; }
 html.lphone body.has-navrail.set-open .topbar { height: auto; }
 html.lphone .felt-deco .jplaque, html.lphone .felt-deco .pchip, html.lphone .felt-deco .pc-row { display: none !important; }
 /* The fold-out menu drops from your chip and fits the short screen. */
-html.lphone .wm-drop { max-height: calc(100vh - 76px); overflow-y: auto; }
-html.lphone .wm-tiles { --t: min(92px, calc((100vh - 142px) / 2)); gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
+html.lphone .wm-drop { max-height: calc(var(--lph) - 76px); overflow-y: auto; }
+html.lphone .wm-tiles { --t: min(92px, calc((var(--lph) - 142px) / 2)); gap: 8px; padding: 10px 12px 12px; border-radius: 14px; }
 html.lphone .wm-tiles .wm-row { aspect-ratio: auto; height: calc(var(--t) * .92); gap: 8px; font-size: 9px; border-radius: 10px; }
 html.lphone .wm-row .wm-ic { width: 24px; height: 24px; }
 html.lphone .wm-cap { font-size: 10px; padding: 0 0 2px; }
@@ -74,7 +74,7 @@ html.lphone body.has-navrail .felt-deco { left: var(--side); }
 
 /* ---------- menus: welcome sign / hub logo on top, one row of cards, caption under ---------- */
 html.lphone body.has-navrail.nr-menu main { padding: 0 0 0; }
-html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { transform: none; min-height: 100vh; justify-content: center; }
+html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { transform: none; min-height: var(--lph); justify-content: center; }
 html.lphone .table-home { --cw: min(14.6vw, 31vh); }
 html.lphone .table-home .home-sign { width: min(29vw, 28vh * 1.61); margin: 6px auto 0; }
 html.lphone .table-home .deal { flex-wrap: nowrap; gap: 3vw; margin: 0; padding: 14px 0 6px; max-width: none; overflow: visible; }
@@ -108,14 +108,14 @@ html.lphone .lobby-start { padding: 13px 26px; font-size: 13px; letter-spacing: 
 html.lphone .lobby-howto { font-size: 13px; }
 html.lphone .globby .chip, html.lphone .globby .opt { font-size: 13px; }
 html.lphone .fr-lobby .fr-opts { grid-template-columns: 1fr; gap: 10px; }
-html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { min-height: calc(100vh - var(--bar)); box-sizing: border-box; }
+html.lphone .intro-grid.globby, html.lphone .intro-grid.globby.nosubj { min-height: calc(var(--lph) - var(--bar)); box-sizing: border-box; }
 html.lphone .globby .lhead .intro-logo, html.lphone .globby .lhead .intro-title { width: min(22vw, 36vh); }
 html.lphone .globby .lside, html.lphone .globby .lside p, html.lphone .globby .hiscores { font-size: 13px; }
 
 /* ---------- quiz games: picture | question + answers 2x2 | leaders, on one screen ---------- */
 html.lphone body.ingame:not(.globby) main { padding: 8px 14px 8px 16px; }
 html.lphone body.ingame main:has(.q3) { max-width: none; }
-html.lphone .has-art.q3 { display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(0, 20fr); column-gap: 14px; align-content: center; align-items: center; min-height: calc(100vh - 70px); }
+html.lphone .has-art.q3 { display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 50fr) minmax(0, 20fr); column-gap: 14px; align-content: center; align-items: center; min-height: calc(var(--lph) - 70px); }
 html.lphone .has-art.q3.q-solo, html.lphone body.has-ladder .has-art.q3:not(:has(> .q-side)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 html.lphone .has-art.q3 > * { grid-column: 2; }
 html.lphone .has-art.q3.q-solo > *, html.lphone body.has-ladder .has-art.q3:not(:has(> .q-side)) > * { grid-column: 2; }
@@ -135,7 +135,7 @@ html.lphone body.ingame .game-head .hud .pill { display: flex; flex-direction: c
 html.lphone body.ingame .game-head .hud .pill small { font-size: 9px; letter-spacing: .14em; }
 html.lphone body.ingame .game-head .hud .pill b { font-size: 14px; line-height: 1.15; text-align: center; }
 html.lphone body.ingame .panel > .timer, html.lphone body.ingame main .timer { position: fixed; top: 0; left: var(--side); right: 0; height: 3px; margin: 0; border-radius: 0; z-index: 6; }
-html.lphone .has-art.q3 { min-height: calc(100vh - 26px); }
+html.lphone .has-art.q3 { min-height: calc(var(--lph) - 26px); }
 html.lphone body.ingame .panel { padding: 0; border: 0; background: none; box-shadow: none; }
 /* The Ladder's rungs column, squeezed to the short screen */
 html.lphone .q-side .q-side-l { font-size: 10px; margin: 0 0 6px; }
@@ -150,9 +150,9 @@ html.lphone .c3-cap .die { width: 22px; height: 22px; }
 
 /* ---------- board games: board on the left at full height, the panel beside it ---------- */
 html.lphone .ck-wrap { grid-template-columns: auto minmax(180px, 260px); gap: 18px; align-items: center; }
-html.lphone .ck-board { --sq: calc((100vh - 40px) / 8); }
+html.lphone .ck-board { --sq: calc((var(--lph) - 40px) / 8); }
 html.lphone .ws-wrap { grid-template-columns: auto minmax(0, 1fr); gap: 16px; justify-items: stretch; padding: 4px 6px 36px; }
-html.lphone .ws-board { --s: calc((100vh - 46px) / 15); }
+html.lphone .ws-board { --s: calc((var(--lph) - 46px) / 15); }
 
 /* ---------- casino + dice: back to the TV's side-by-side layouts, sized to the short screen ---------- */
 html.lphone .fd-wrap { grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: 14px; align-items: start; }
@@ -206,7 +206,7 @@ html.lphone .set-row small { font-size: 11.5px; margin-top: 1px; }
 html.lphone .set-tog { width: 44px; height: 26px; } html.lphone .set-tog::after { width: 18px; height: 18px; }
 /* Feedback: topic list as the left box, comments + From on the right */
 html.lphone .fb-win .set-prof { grid-template-columns: minmax(0, 1fr) 150px; }
-html.lphone .fb-nav { min-width: 0; max-height: calc(100vh - 120px); padding: 8px 4px; }
+html.lphone .fb-nav { min-width: 0; max-height: calc(var(--lph) - 120px); padding: 8px 4px; }
 html.lphone .fb-navh { margin: 2px 0 8px; padding: 0 8px; }
 html.lphone .fb-hub { margin: 10px 0 2px; padding: 0 8px; font-size: 9.5px; }
 html.lphone .fb-topic { padding: 7px 8px; letter-spacing: .1em; font-size: 10.5px; }
@@ -226,7 +226,7 @@ html.lphone .curtain .show img.curtain-logo { width: auto; max-width: 36vw; heig
 /* Menus, Kevin 2026-12-09: welcome sign / hub logo 10% larger and higher, cards lifted with clear felt under the logo,
    caption line stays where it was (pinned to the bottom). The hub card row scrolls sideways, so it clips; its bottom padding
    is deep enough for the chosen card's shadow (no hard shadow line), and a negative margin keeps the caption in place. */
-html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { justify-content: flex-start; box-sizing: border-box; height: 100vh; min-height: 0; }
+html.lphone body.has-navrail.nr-menu .table-home, html.lphone body.has-navrail.nr-menu .table-hub { justify-content: flex-start; box-sizing: border-box; height: var(--lph); min-height: 0; }
 html.lphone body.has-navrail.nr-menu .table-home { padding-bottom: 9vh; }
 html.lphone body.has-navrail.nr-menu .table-hub { padding-bottom: 12vh; }
 html.lphone body.has-navrail.nr-menu .tcap { margin-top: auto; }
@@ -247,4 +247,4 @@ html.lphone .kc-side { padding-right: 58px; }
 /* Final Reel draws its lobby on a page of its own: it starts under the top strip too. */
 html.lphone body.has-navrail.globby .fr { top: var(--bar); }
 html.lphone body.globby .fr .fr-in { padding-top: 0; }
-html.lphone body.globby .fr .intro-grid.globby { min-height: calc(100vh - var(--bar) - 10px); }
+html.lphone body.globby .fr .intro-grid.globby { min-height: calc(var(--lph) - var(--bar) - 10px); }

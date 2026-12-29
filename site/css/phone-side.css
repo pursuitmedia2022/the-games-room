@@ -1,0 +1,101 @@
+/* Paired phones held sideways (up to 520 high; the iPhone Duo's inside screen is laid out at 496, js/phone/duo.js):
+   what doesn't fit under itself goes side by side, so nothing runs off the bottom. Last sheet in play.html. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.phone #pad { padding-top: 10px; padding-bottom: 14px; }
+  body.phone .phone-top { padding-block: 3px; }
+  .wait { min-height: 0; }
+
+  /* joining: the code and name on the left, the characters on the right */
+  body.phone #pad:has(> .join) { max-width: 780px; }
+  .phone .panel.join { max-width: 760px; margin-top: 0; padding: 12px 22px; grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-auto-rows: min-content; align-content: start; gap: 6px 28px; }
+  .phone .join > * { grid-column: 1; min-width: 0; } .phone .join h1 { font-size: 1.2rem; margin: 0; }
+  .phone .join > .meta:has(+ .icon-pick) { grid-column: 2; grid-row: 1; align-self: center; } .phone .join > .icon-pick { grid-column: 2; grid-row: 2 / span 7; height: calc(100dvh - 150px); max-height: 330px; overflow-y: auto; gap: 18px 8px; padding: 14px 6px 6px; align-content: start; }
+  .phone .join .code-input { font-size: 1.8rem; padding: 5px; } .phone .join .name-input { padding: 9px 12px; width: 100%; max-width: none; } .phone .join .btn { padding: 12px 18px; margin-top: 4px; }
+
+  /* the TV's menus: a shorter sign and row, so Open always shows */
+  .rm-view { gap: 6px; }
+  .rm-sign { width: 21dvh; } .rm-hublogo { width: 22dvh; }
+  .rm-row { --cw: 22dvh; margin-block: -26px -44px; }
+  .rm-foot { padding-top: 0; }
+  .rm-lobby .rm-logo { width: min(54dvh, 280px); }
+
+  .rm-subjects { grid-template-columns: repeat(8, 1fr); max-width: 620px; padding-block: 4px; }
+
+  /* a TV page with the arrows: logo and words on the left, arrows on the right */
+  body.phone #pad:has(.rm-dpad) { max-width: 780px; }
+  .rm-tv:has(.rm-dpad), .wait:has(.rm-dpad) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-content: center; justify-items: center; }
+  .rm-tv:has(.rm-dpad) > *, .wait:has(.rm-dpad) > * { grid-column: 1; }
+  .rm-tv > .rm-inline, .wait > .rm-inline { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; width: auto; }
+  .rm-remote { gap: 10px; } .rm-dpad { grid-template-columns: repeat(3, min(64px, 15dvh)); grid-template-rows: repeat(3, min(64px, 15dvh)); gap: 6px; }
+  .rm-key { width: min(64px, 15dvh); height: min(64px, 15dvh); }
+  .rm-tv .rm-logo { width: min(60dvh, 270px); }
+
+  /* the host's Start / Next bar: its buttons side by side */
+  .rm-bar { flex-direction: row; justify-content: center; padding: 16px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .rm-bar .rm-mq { min-width: 180px; font-size: 15px; padding: .85em 2em; }
+  body.phone.rm-barred #pad { padding-bottom: 78px; }
+
+  /* quiz answers: two by two */
+  body.phone #pad:has(.pk-tiles, .pad-grid) { max-width: 660px; }
+  body.phone .pk-tiles:has(> :nth-child(3)), .pad-grid:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr; }
+
+  /* The King's Feast: the board as tall as the screen, words and Resign beside it */
+  body.phone #pad:has(.fe-phone) { padding-block: 8px; }
+  .ck-phone.fe-phone { display: grid; grid-template-columns: auto minmax(0, 250px); grid-template-rows: 1fr 1fr; gap: 14px 30px; }
+  .ck-phone.fe-phone .ch-phone { --sq: calc((100dvh - 86px) / 8.76); grid-column: 1; grid-row: 1 / span 2; }
+  .fe-phone .fe-head { grid-column: 2; grid-row: 1; align-self: end; } .fe-head span { white-space: normal; }
+  .fe-phone .fe-foot { grid-column: 2; grid-row: 2; align-self: start; width: 100%; flex-direction: column; }
+  .fe-took { flex: none; text-align: center; } .fe-took div { justify-content: center; }
+
+  /* Wanted!: dice on the left, words and buttons on the right; the score sheet in three columns */
+  body.phone[data-felt="lk-saloon"] #pad:has(.p5-dice, .p5-sheet) { max-width: 780px; }
+  body.phone[data-felt="lk-saloon"] .pk-table:has(.p5-dice) { display: grid; grid-template-columns: auto minmax(0, 270px); grid-template-rows: 1fr 1fr; justify-content: center; align-content: center; gap: 16px 44px; }
+  .pk-table > .p5-dice { grid-column: 1; grid-row: 1 / span 2; width: min(318px, 78dvh); } .pk-table:has(.p5-dice) > .p5-say { grid-column: 2; grid-row: 1; align-self: end; } .pk-table:has(.p5-dice) > .p5-btns { grid-column: 2; grid-row: 2; align-self: start; }
+  body.phone[data-felt="lk-saloon"] .pk-table:has(.p5-sheet) { gap: 6px; }
+  .p5-sheet { grid-template-columns: repeat(3, 1fr); padding: 14px 24px 16px; } body.phone[data-felt="lk-saloon"] .p5-sheet .pk-line-row { min-height: min(47px, 12dvh); }
+  .pk-table:has(.p5-sheet) .p5-row img { width: 11%; }
+
+  /* Wordsmith: the board as tall as the screen, letters and buttons beside it */
+  body.phone[data-felt="lk-words"] #pad:has(.ws-p) { max-width: none; padding-block: 6px; }
+  body.phone[data-felt="lk-words"] .ws-p { display: grid; grid-template-columns: auto minmax(0, 330px); grid-template-rows: 1fr auto auto auto auto 1fr; justify-content: center; justify-items: center; gap: 12px 26px; padding: 0; width: 100%; }
+  body.phone[data-felt="lk-words"] .ws-p > * { grid-column: 2; } body.phone[data-felt="lk-words"] .ws-p > .ws-pscores { grid-row: 2; }
+  body.phone[data-felt="lk-words"] .ws-p > .ws-pframe { --v: min(100dvh - 92px, 52vw); grid-column: 1; grid-row: 1 / -1; align-self: center; }
+  body.phone[data-felt="lk-words"] .ws-p .c3p-row { width: 100%; flex-wrap: wrap; } body.phone[data-felt="lk-words"] .ws-p .c3p-row .c3p-btn { flex: 1 1 40%; }
+  body.phone[data-felt="lk-words"] .ws-prack { gap: 5px; } body.phone[data-felt="lk-words"] .ws-prack .ws-tile.big { --t: min(42px, 5.4vw); } body.phone[data-felt="lk-words"] .ws-prack .ws-slot { width: min(42px, 5.4vw); height: min(42px, 5.4vw); }
+
+  /* The Lift Down: the lift on the left, the card and the two buttons beside it */
+  body.phone[data-felt="lk-never"] #pad:has(.ldp) { max-width: 700px; }
+  body.phone[data-felt="lk-never"] .ldp:has(.ldp-shaft) { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 16px 30px !important; align-content: center; }
+  .ldp > .ldp-shaft { grid-column: 1; grid-row: 1 / span 2; align-self: center; } .ldp:has(.ldp-shaft) > .ldp-sign { grid-column: 2; grid-row: 1; align-self: end; } .ldp:has(.ldp-shaft) > .ldp-btns { grid-column: 2; grid-row: 2; align-self: start; }
+
+  /* Greedwich's opening */
+  .cap-open { gap: 8px; padding-bottom: 4px; }
+  .cap-osign { width: min(48dvh, 280px); } .cap-ome { height: 23dvh; }
+  .cap-open .c3p-title { font-size: 22px; } .cap-open .c3p-btn.big { height: 46px; }
+  .cap-open:has(.cap-osign) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 36px; align-items: center; justify-items: center; }
+  .cap-open:has(.cap-osign) > * { grid-column: 1; } .cap-open:has(.cap-osign) > :is(.cap-ome, .c3p-note) { grid-column: 2; } .cap-open > .cap-osign { grid-row: 1; } .cap-open:has(.cap-osign) > .cap-ome { grid-row: 1; } .cap-open:has(.cap-osign) > .c3p-note { grid-row: 2 / span 2; }
+  .cap-orules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .cap-orules li { margin: 0; padding: 10px 12px; }
+  .cap-odeed { max-width: 640px; padding: 10px 18px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; } .cap-odeed h2 { grid-column: 1 / -1; } .cap-odeed ul { grid-row: 2 / span 2; } .cap-oline { height: auto; min-height: 24dvh; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* Cliffhanger: Higher over Lower, clear of the timer */
+  .dk-phone .pk-bus:not(.lr) .pk-zone { min-height: 0; }
+  .dk-phone:has(.pk-bus) { gap: 12px !important; padding-top: 14px; box-sizing: border-box; }
+}
+/* ordinary phones held sideways, about 340 to 400 high: a little tighter again */
+@media (orientation: landscape) and (max-height: 420px) {
+  body.phone #pad { padding-top: 6px; padding-bottom: 8px; gap: 9px; }
+  body.phone .phone-top .wordmark-icon { width: 38px; height: 36px; }
+  .rm-view { gap: 2px; } .rm-row { --cw: 20dvh; } .rm-badges { font-size: 1.1rem; } .rm-lobby .rm-logo { width: 40dvh; } .rm-lbl { margin-top: 2px; } .rm-subj { width: 48px; height: 48px; }
+  .rm-mq { padding-block: .8em; } .rm-round { width: 42px; height: 42px; }
+  .rm-remote { grid-auto-flow: column; align-items: center; gap: 16px; } .rm-remote .rm-mq { min-width: 0; padding-inline: 1.4em; } .rm-tv .rm-logo { width: 46dvh; } .rm-tv .wait-text { font-size: 1.15rem; }
+  .rm-bar { padding: 8px 16px; } body.phone.rm-barred #pad { padding-bottom: 60px; }
+  body.phone .pk-tiles:has(> :nth-child(3)) { gap: 9px 12px; } body.phone .pk-tiles:has(> :nth-child(3)) .pk-tile { min-height: 46px; height: auto; padding-block: 4px; }
+  body.phone[data-felt] #pad:has(.pk-tiles) { padding-block: 8px; } body.phone[data-felt] .pk-rapid { gap: 9px; }
+  body.phone[data-felt] #pad .pk-rapid .pk-q, body.phone[data-felt] #pad .pk-q { font-size: 1.08rem; margin: 0; }
+  .p5-say b { font-size: 1.7rem; } body.phone[data-felt="lk-saloon"] .p5-btns .pk-pill { height: 46px; line-height: 46px; } .p5-btns { gap: 9px; } .pk-table > .p5-dice { width: 74dvh; }
+  body.phone[data-felt="lk-saloon"] .p5-sheet .pk-line-row { min-height: 36px; } .p5-sheet { padding-block: 8px 10px; } .pk-table:has(.p5-sheet) .p5-row img { width: 7%; }
+  .ldp { padding-top: 10px; } .ldp > .ldp-shaft { height: 190px; } .ldp-car { zoom: .82; } .ldp .ldp-sign { padding: 9px 14px 11px; } .ldp-sign p { font-size: 1.3rem; } .ldp-b { padding: 7px 6px; gap: 3px; } .ldp-b svg { height: 22px; } .ldp:has(.ldp-shaft) > .ldp-btns ~ * { display: none; }
+  .cap-choose .c3p-btn.big { height: 46px; }
+  .phone .join h1 { display: none; } .phone .join > .meta:has(+ .icon-pick) { grid-row: 1; } .phone .join > .icon-pick { height: calc(100dvh - 118px); } .phone .panel.join { padding: 8px 20px; } .phone .join .btn { padding: 9px 18px; }
+}

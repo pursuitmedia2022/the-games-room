@@ -1,4 +1,5 @@
 // Phone controller: join a TV's room with its code, then show whatever the TV asks for.
+import "./phone/duo.js";
 import { BRAND, wordmark } from "./brand.js";
 import { answerChip } from "./lib/chips.js";
 import { h, getPref, setPref, countdown } from "./lib/util.js";

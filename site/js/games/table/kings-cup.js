@@ -80,7 +80,7 @@ export default async function play(root, game) {
   let tv = null;
   /** The bathroom on a wide screen, or null for the plain ring. Checked every turn, in case the window changed. */
   const bath = () => {
-    if (!railOn() || document.documentElement.classList.contains("lphone")) {
+    if (!railOn() || document.documentElement.matches(".lphone:not(.duo)")) {
       if (!stage.isConnected) { ui.body.replaceChildren(h("div", { class: "panel dk-panel" }, stage)); cup.set(kings); drawPips(); slots.forEach((s) => s.classList.remove("gone")); for (let i = Math.ceil(cards.length / 2); i < RING; i++) order[i].classList.add("gone"); }
       return (tv = null);
     }

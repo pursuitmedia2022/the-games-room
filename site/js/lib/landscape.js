@@ -8,9 +8,14 @@ import { SIGN } from "./welcome.js";
 // Kevin 2026-12-08: the upright phone layouts (css/mobile.css) are all still here. To roll back to playing upright,
 // set LANDSCAPE_ONLY to false: no "turn sideways" page, and upright phones get the old portrait layouts again.
 export const LANDSCAPE_ONLY = true;
-const LAND = "(orientation: landscape) and (max-height: 500px) and (max-width: 1000px) and (pointer: coarse)";
-const UPRIGHT = "(orientation: portrait) and (max-width: 640px) and (pointer: coarse)";
+// The inside screen of a folding phone counts too (Kevin 2026-12-29, iPhone Duo). Opened out and held sideways it is 951 wide and
+// 543 to 669 tall, depending on Safari's bars; held upright it is 669 wide. It also gets html.duo (css/duo.css), for the extra height.
+// A TV's own browser can be 960 x 540, so those never count.
+const TVISH = /TheGamesRoomTV|Web0S|webOS|Android TV|SMART-TV|SmartTV|BRAVIA|AFT[A-Z]|CrKey|Tizen/i.test(navigator.userAgent);
+const LAND = `(orientation: landscape) and (max-height: ${TVISH ? 500 : 700}px) and (max-width: 1000px) and (pointer: coarse)`;
+const UPRIGHT = "(orientation: portrait) and (max-width: 700px) and (pointer: coarse)";
 export const landQ = matchMedia(LAND);
+const duoQ = matchMedia("(min-height: 501px) and (min-width: 800px)");
 const upQ = matchMedia(UPRIGHT);
 export const isLandPhone = () => landQ.matches;
 
@@ -45,7 +50,9 @@ function fitPlay() {
   if (!main) return;
   const b = document.body.classList, on = landQ.matches && b.contains("ingame") && !b.contains("globby");
   const z = parseFloat(main.style.getPropertyValue("--fitz")) || 1;
-  if (!on) { main.style.removeProperty("--fitz"); return; }
+  // A painted stage scales itself to the screen, so shrinking the page round it would only push it off centre (seen on the iPhone Duo).
+  const stage = document.documentElement.classList.contains("duo") && [...main.querySelectorAll("[class*='-stage']")].some((e) => getComputedStyle(e).position === "fixed");
+  if (!on || stage) { main.style.removeProperty("--fitz"); return; }
   // Already shrunk and it fits: stop. (A page is never measured shorter than the screen, so this would shrink again on every redraw.)
   if (z < 1 && document.documentElement.scrollHeight <= innerHeight + 1) return;
   const natural = document.documentElement.scrollHeight / z;
@@ -61,6 +68,7 @@ export function landscape() {
   tall(); addEventListener("resize", tall);
   const paint = () => {
     root.classList.toggle("lphone", landQ.matches);
+    root.classList.toggle("duo", landQ.matches && duoQ.matches);
     const up = LANDSCAPE_ONLY && upQ.matches;
     root.classList.toggle("turn-me", up);
     if (up) turnPage();
@@ -74,5 +82,6 @@ export function landscape() {
   addEventListener("resize", refit);
   addEventListener("hashchange", () => { main?.style.removeProperty("--fitz"); refit(); });
   upQ.addEventListener?.("change", paint);
+  duoQ.addEventListener?.("change", paint);
   paint();
 }

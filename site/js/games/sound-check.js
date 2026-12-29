@@ -71,7 +71,7 @@ export default async function play(root, game) {
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     // the boxes run from y 100 to 790: fit them, and centre them, between the header and the bottom row
     const top = lp ? 0 : 56, foot = lp ? 0 : document.querySelector(".nr-bot")?.offsetHeight || 104, tall = innerHeight - top - foot;
     const k = lp ? Math.min(w / 1540, innerHeight / 740) : Math.min(w / 1660, tall / 712);

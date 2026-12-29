@@ -78,7 +78,7 @@ export default async function play(root, game) {
 /** The cave on a wide screen, or null for the slab. Asked every round, in case the window changed. */
 function caves(ui, players) {
   let S = null;
-  return () => { if (!railOn() || document.documentElement.classList.contains("lphone")) return (S = null); if (!S?.live()) S = caveStage(ui.body, players); return S; };
+  return () => { if (!railOn() || document.documentElement.matches(".lphone:not(.duo)")) return (S = null); if (!S?.live()) S = caveStage(ui.body, players); return S; };
 }
 
 /* ---------------- What gets drawn on ---------------- */

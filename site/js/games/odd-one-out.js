@@ -78,7 +78,7 @@ export default async function play(root, game) {
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     const foot = lp ? 0 : document.querySelector(".nr-bot")?.offsetHeight || 0, y1 = innerHeight - foot; // the lowest name tag ends at 768: keep it above the bottom row
     const k = lp ? Math.min(w / 1560, innerHeight / 790) : Math.min(w / 1600, innerHeight / 900, y1 / 790);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${lp ? innerHeight - 790 * k : Math.min(innerHeight / 2 - 450 * k, y1 - 790 * k)}px) scale(${k})`;

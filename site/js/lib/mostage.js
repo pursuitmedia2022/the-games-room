@@ -36,7 +36,7 @@ export function stage(life) {
   let K = 1, X = 0, Y = 0, placed = false;
   const place = () => {
     if (placed && !el.isConnected) return window.removeEventListener("resize", place);
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     K = lp ? Math.min(w / 1600, (innerHeight - 36) / 732) : Math.min(w / 1600, innerHeight / 900); X = x0 + w / 2 - 800 * K; Y = lp ? (innerHeight - 36) / 2 - 440 * K : innerHeight / 2 - 450 * K; // no header on a phone, and a thin bottom row
     el.style.transform = `translate(${X}px, ${Y}px) scale(${K})`;
   };
