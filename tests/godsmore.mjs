@@ -33,7 +33,7 @@ async function watchTv(tv, solo, until) {
     const w = await where(tv); if (w.over) break; if (w.film) { await tv.locator(".film-skip").click().catch(() => {}); await tv.waitForTimeout(400); continue; } saw.add(w.name);
     (await fits(tv).catch(() => [])).forEach((b) => check(false, `TV ${w.name}: ${b}`));
     if (w.cut) { if (was !== "cut") { cuts++; for (const [i, t] of [500, 1000, 900].entries()) { await tv.waitForTimeout(t); await shot(tv, `cut-${cuts}-${i}`); } } was = "cut"; }
-    else if (w.fly) { if (was !== "fly") { await tv.waitForTimeout(1250); await shot(tv, `fly-${w.fly}`); } was = "fly"; }
+    else if (w.fly) { if (was !== "fly") { await tv.waitForTimeout(1900); await shot(tv, `fly-${w.fly}`); } was = "fly"; }
     else { was = "";
       if (w.arriving) await shot(tv, "arriving", 3); else if (w.picks !== null && w.picks !== undefined) { await shot(tv, `picks-${w.picks}`); }
       else if (w.title) { await shot(tv, `title-${w.name}`, 2); await tv.keyboard.press("Enter"); }

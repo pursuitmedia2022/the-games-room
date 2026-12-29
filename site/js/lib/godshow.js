@@ -48,7 +48,7 @@ export function makeShow({ stage, hold, life, players }) {
   async function fly(only = "") {
     const kinds = ["bolt", "sandal", "chariot", "cloud"].filter((k) => !used.has("fly" + k)); if (!kinds.length) for (const k of ["bolt", "sandal", "chariot", "cloud"]) used.delete("fly" + k); const kind = only || one(kinds.length ? kinds : ["bolt", "sandal", "chariot", "cloud"]); used.add("fly" + kind);
     const cloud = kind === "cloud" ? spare("cl", FLY.cloud) : null, god = cloud ? cloud[0] : FLY[kind].god, words = fill(cloud ? cloud[1] : spare(kind, FLY[kind].say), sky()).split("|");
-    const big = await soon(image(`${PIX}big-${god}.webp`), 3000); if (!life.alive || !big) return; big.className = "sg-flyer"; big.alt = "";
+    const [big, mark] = await soon(Promise.all([image(`${PIX}big-${god}.webp`), image(`${MORE}sign-${god}.svg`)]), 3000) || []; if (!life.alive || !big) return; big.className = "sg-flyer"; big.alt = "";
     const root = h("div", { class: `sg-fly ${kind}` }), rider = (x, y, d) => { const e = h("div", { class: "sg-rider", style: { left: `${x}px`, top: `${y}px`, "--d": `${d}px` } }, big); return e; }, ride = (n, x, y, w) => h("img", { class: "sg-pic", src: `${MORE}${n}.webp`, alt: "", style: { left: `${x}px`, top: `${y}px`, width: `${w}px` } });
     const letters = (cls) => h("div", { class: `sg-sky-text ${cls}` }, words.map((w) => h("div", {}, [...w].map((c) => h("span", {}, c)))));
     let inner, tick = () => {}, len = 6.4, hx = 1190;
@@ -62,11 +62,12 @@ export function makeShow({ stage, hold, life, players }) {
       root.append(flag, h("div", { class: "sg-rope", html: '<svg viewBox="0 0 90 130"><path d="M2 6L84 62L2 124" fill="none" stroke="#6f4a10" stroke-width="7"/><path d="M2 6L84 62L2 124" fill="none" stroke="#f0cd80" stroke-width="3.5"/></svg>' }), ride("chariot", -240, -110, 560), inner = rider(-124, 30, 108), ride("chariot-f", -240, -110, 560)); tick = (u) => parts.forEach((e, i) => { const s = 1 - i / n; e.style.transform = `translateY(${(sin(u * 6.4 - s * 6.6) * (3 + 15 * s) * min(1, s * 3)).toFixed(1)}px)`; });
     } else { const c = one([0, 2, 3]), puff = (cls) => h("img", { class: `sg-puff ${cls}`, src: `${PIX}film/cloud${c}.webp`, alt: "" }); root.append(puff("p-back"), inner = rider(0, 34, 134), puff("p-front"), letters("")); }
     const view = stage.getBoundingClientRect(), k = view.width / 1600, edge = max(0, (innerWidth / k - 1600) / 2), x0 = -620 - edge, out = 1600 + edge + 1300; stage.classList.add("flyby"); stage.append(root); sfx(kind === "bolt" ? "thunder" : kind === "chariot" ? "title" : kind === "sandal" ? "up" : "wave");
-    const spans = [...root.querySelectorAll(".sg-sky-text span")], y0 = kind === "sandal" ? 215 : 265;
+    const spans = [...root.querySelectorAll(".sg-sky-text span")], wipe = mark ? h("div", { class: "sg-mark" }, mark) : null, at = 1.5 + spans.length * .028; if (wipe) { mark.alt = godName(god); (root.querySelector(".sg-sky-text, .sg-parcel > div + div") || root).append(wipe); } // they sign what they said
+    const y0 = kind === "sandal" ? 215 : 265;
     await roll(len, (u) => {
       const x = u < 1.3 ? x0 + (hx - x0) * (1 - pow(1 - u / 1.3, 2.6)) : u < 5 ? hx + (u - 1.3) * 28 : hx + 104 + (out - hx) * pow((u - 5) / 1.4, 2.4), flap = sin(u * (kind === "sandal" ? 9 : 3)), y = y0 + (kind === "sandal" ? -flap * 9 : sin(u * 2.6) * 13) - pow(max(0, u - 5), 2) * 60;
       root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(kind === "bolt" ? -5 + sin(u * 3) * 2.4 : kind === "sandal" ? -4 + flap * 1.6 : sin(u * 2.2) * 1.8).toFixed(2)}deg)`; inner.style.transform = `translateY(${(sin(u * 5) * 2.5).toFixed(1)}px) rotate(${(sin(u * 3.1) * 3).toFixed(1)}deg)`; tick(u);
-      spans.forEach((e, i) => { const a = ease(1 + i * .028, 1.2 + i * .028, u); e.style.opacity = a; e.style.transform = a < 1 ? `translateY(${(1 - a) * -30}px) scale(${1 + (1 - a) * .8})` : ""; });
+      spans.forEach((e, i) => { const a = ease(1 + i * .028, 1.2 + i * .028, u); e.style.opacity = a; e.style.transform = a < 1 ? `translateY(${(1 - a) * -30}px) scale(${1 + (1 - a) * .8})` : ""; }); if (wipe) wipe.style.clipPath = `inset(-10% ${(104 - ease(at, at + .9, u) * 114).toFixed(1)}% -10% -10%)`;
     }); root.remove(); stage.classList.remove("flyby");
   }
 

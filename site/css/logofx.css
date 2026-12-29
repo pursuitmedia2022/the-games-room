@@ -280,3 +280,12 @@ html.lphone .curtain .show span.curtain-logo:has(.rxl) { width: min(30vw, 43vh);
 @keyframes vlt-jump { 0%, 63% { transform: none } 66% { transform: scale(1.07) } 69% { transform: scale(.985) } 72%, 100% { transform: none } }
 .vlt-word .lgx-shine i { animation: vlt-shine 9s infinite; animation-delay: var(--d); }
 @keyframes vlt-shine { 0%, 68% { transform: skewX(-18deg) } 84%, 100% { transform: translateX(283.333%) skewX(-18deg) } }
+/* Sum of the Gods: a solid slab looks bigger than lettering does, so it is smaller than the rest in the lobby and on the curtains (Kevin 2026-12-29: "too large"). lib/crackle.js */
+crackle-logo { position: relative; display: block; flex: none; width: 100%; aspect-ratio: 1000 / 606; }
+crackle-logo > img { display: block; width: 100%; }
+crackle-logo canvas { position: absolute; left: calc(var(--px) * -1); top: calc(var(--py) * -1); width: calc(100% + var(--px) * 2); height: calc(100% + var(--py) * 2); pointer-events: none; }
+.lgx-lobby > crackle-logo { width: 76%; margin: 0 auto; }
+.curtain .show span.curtain-logo:has(crackle-logo) { width: min(390px, 50vw, 60vh); filter: none; }
+html.lphone .curtain .show span.curtain-logo:has(crackle-logo) { width: min(26vw, 38vh); }
+.curtain .show .curtain-logo > crackle-logo { width: 100%; }
+.curtain .show crackle-logo > img { filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
