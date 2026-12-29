@@ -41,7 +41,7 @@ export const TROPHIES = [
   { id: "rocket", sec: "classic", game: "take-me-to-your-letter", name: "Lift Off", how: "Win three in a row", row: 3 },
   { id: "abacus", sec: "classic", game: "sum-of-the-gods", name: "Adds Up", how: "Win your first game", wins: 1 },
   { id: "bolt", sec: "classic", game: "sum-of-the-gods", name: "Bright Bolt", how: "Score 3,000 or more", score: 3000 },
-  { id: "zeus", sec: "classic", game: "sum-of-the-gods", name: "Teacher’s Pet", how: "Win all the gods’ challenges" },
+  { id: "zeus", sec: "classic", game: "sum-of-the-gods", name: "Teacher’s Pet", how: "Come top in all three gods’ challenges in one game" },
   { id: "trident", sec: "classic", game: "sum-of-the-gods", name: "Making Waves", how: "Win five games", wins: 5 },
   { id: "chick", sec: "classic", game: "chickens", name: "Cheep Win", how: "Win your first game", wins: 1 },
   { id: "rooster", sec: "classic", game: "chickens", name: "Cocky", how: "Go home with $200,000 or more", score: 200000 },

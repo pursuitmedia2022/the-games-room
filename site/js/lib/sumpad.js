@@ -3,6 +3,7 @@
 // platePad: Hercules' weights, on and off the bar. heartPad: Aphrodite's hearts, tapped two at a time.
 import { h } from "./util.js";
 import { OPS, work, say, PLATES } from "./sums.js";
+import { answerChip } from "./chips.js";
 
 const ago = (n) => n.toLocaleString("en-AU");
 /** One marble block with something carved on it. */
@@ -95,4 +96,52 @@ export function heartPad({ onPair = null, sound: noise = () => {} } = {}) {
     },
     sulk(ms) { clearTimeout(sulking); row.classList.add("sulk"); sulking = setTimeout(() => { sulking = 0; row.classList.remove("sulk"); paint(); }, ms); paint(); }, stop() { off = true; paint(); },
   };
+}
+
+/* ---------- the bigger game: one pad for every other kind of answer ---------- */
+const NUMS = (n) => (typeof n === "number" ? ago(n) : n);
+/**
+ * spec.kind, and what the answer looks like:
+ *   key     a number to type. land: the words on a second button, which answers "land"
+ *   choice  options: words, or [top, bottom] for a fraction. letters: false leaves the A to D chips off. The answer is a place in the list
+ *   many    options: numbers, tap as many as you like. The answer is the list of places
+ *   three   options: numbers, three taps, the same one as often as you like. The answer is the three numbers
+ *   signs   nums, total: put + − × back in the gaps. The answer is the list of signs
+ *   coins   options: coins, tap to pay. The answer is the list of coins
+ * onChange(words): what the player has so far. Returns { el, out, value(), clear(), stop() }.
+ */
+export function askPad(spec, { onGo, sound: noise = () => {}, onChange = () => {}, label = "Send" }) {
+  const { kind, options = [] } = spec, plain = kind === "choice"; let off = false, on = [];
+  if (kind === "key") {
+    const pad = keyPad({ onGo, sound: noise, label }); if (!spec.land) return pad;
+    const land = h("button", { type: "button", class: "sg-go sg-land", onclick: () => { if (!off) onGo("land"); } }, spec.land); pad.el.append(land); pad.el.classList.add("landing");
+    return { ...pad, stop() { off = true; land.disabled = true; pad.stop(); } };
+  }
+  const btn = (cls, attrs, ...l) => h("button", { type: "button", class: cls, ...attrs }, l), row = h("div", { class: "sg-opts" }), send = h("button", { type: "button", class: "sg-go", onclick: () => ready() && !off && onGo(value()) }, label);
+  const signs = spec.nums ? Array(spec.nums.length - 1).fill("") : [], ready = () => ({ many: on.length > 0, three: on.length === 3, signs: signs.every(Boolean), coins: on.length > 0 })[kind], value = () => (plain ? null : kind === "signs" ? signs.slice() : on.slice());
+  const undo = h("button", { type: "button", class: "sg-undo", onclick: () => { if (off) return; on.pop(); noise("tap"); paint(); } }, "Undo");
+  let btns = [];
+  if (kind === "signs") {
+    let at = 0; const gaps = signs.map((_, i) => btn("sg-gap", { onclick: () => { at = i; noise("tap"); paint(); } }));
+    spec.nums.forEach((n, i) => row.append(h("b", { class: "sg-num" }, n), i < gaps.length ? gaps[i] : h("b", { class: "sg-num eq" }, `= ${spec.total}`)));
+    const ops = h("div", { class: "sg-ops three" }, ["+", "−", "×"].map((o) => btn("sg-op", { "aria-label": { "+": "plus", "−": "minus", "×": "times" }[o], onclick: () => { if (off) return; signs[at] = o; at = Math.min(signs.length - 1, at + 1); noise("join"); paint(); } }, o)));
+    btns = [...gaps, ...ops.children]; row._more = [ops]; row._paint = () => gaps.forEach((g, i) => { g.textContent = signs[i] || "?"; g.classList.toggle("on", i === at && !off); g.classList.toggle("set", !!signs[i]); });
+  } else {
+    btns = options.map((o, i) => btn(`sg-opt ${Array.isArray(o) ? "frac" : ""}`, { onclick: () => tap(i) }, plain && spec.letters !== false ? answerChip(i, "sg-abc") : null, Array.isArray(o) ? h("span", { class: "sg-frac" }, h("b", {}, o[0]), h("b", {}, o[1])) : h("span", {}, NUMS(o)))); row.append(...btns);
+  }
+  const el = h("div", { class: `sg-pad sg-ask2 k-${kind} n${options.length}` }, row, row._more || [], plain ? null : h("div", { class: "sg-acts" }, kind === "three" || kind === "coins" ? undo : null, send));
+  function tap(i) {
+    if (off) return;
+    if (plain) { btns.forEach((b, k) => b.classList.toggle("on", k === i)); noise("lock"); return onGo(i); }
+    if (kind === "many") { const k = on.indexOf(i); k < 0 ? on.push(i) : on.splice(k, 1); noise(k < 0 ? "join" : "tap"); }
+    else if (on.length < (kind === "three" ? 3 : 12)) { on.push(options[i]); noise("join"); } else noise("no");
+    paint();
+  }
+  function paint() {
+    btns.forEach((b, i) => { b.disabled = off; if (kind === "many") { b.classList.toggle("on", on.includes(i)); b.setAttribute("aria-pressed", on.includes(i)); } }); row._paint?.();
+    send.disabled = off || !ready(); undo.disabled = off || !on.length;
+    onChange(kind === "three" || kind === "coins" ? (on.length ? `${on.join(" + ")} = ${on.reduce((s, n) => s + n, 0)}` : "") : kind === "many" ? (on.length ? `${on.length} chosen` : "") : "");
+  }
+  const key = (e) => { const n = +e.key; if (plain && n >= 1 && n <= options.length) { e.preventDefault(); tap(n - 1); } else if (plain && /^[a-e]$/i.test(e.key) && spec.letters !== false && options["abcde".indexOf(e.key.toLowerCase())] !== undefined) tap("abcde".indexOf(e.key.toLowerCase())); else if (e.key === "Backspace") undo.click(); }; keys(el, key);
+  paint(); return { el, value: () => (plain || !ready() ? null : value()), clear() { on = []; paint(); }, stop() { off = true; paint(); } };
 }
