@@ -1,5 +1,5 @@
 // Chess: Night Bar. Special moves from set positions, a party with two phones, a surrender, and other screen shapes, through the real
-// Worker (run `npm run dev:nologin` first). Usage: node tests/chess.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|quit|shapes]
+// Worker (run `npm run dev:nologin` first). Usage: node tests/chess.mjs http://127.0.0.1:8787 [shots-dir] [solo|party|quit|shapes|attacks]
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3], only = process.argv[4], errors = [];
@@ -22,6 +22,22 @@ const fits = async (p, who) => check(...await p.evaluate((who) => {
   for (const e of document.querySelectorAll(".fe-title, .fe-sub, .fe-who b, .fe-who span")) if (e.scrollWidth > e.clientWidth + 1) bad.push(`cut off: ${e.textContent}`);
   return [!bad.length, `${who}: ${bad.slice(0, 5).join("; ")}`];
 }, who));
+
+// every attack with every piece on the wrong end, both colours: it builds, nothing is missing, and a piece never does the same one twice in a row
+async function attacks() {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage(); watch(p, "attacks"); await p.goto(`${base}/?nobrief&nowelcome#/`);
+  const bad = await p.evaluate(async () => {
+    const { buildClash, clash, WAYS } = await import("/js/lib/barclash.js"), bad = [], seen = new Set();
+    for (const [by, ids] of Object.entries(WAYS)) { if (ids.length !== 3) bad.push(`${by} has ${ids.length}`); for (const id of ids) for (const v of "PRNBQK") for (const [a, b] of [[by, v.toLowerCase()], [by.toLowerCase(), v]]) {
+      const s = buildClash(a, b, id); document.body.append(s.el); s.fit(); const run = s.run(); if (run.some((x) => x.effect.getKeyframes().some((k) => /NaN|undefined/.test(k.transform || "")))) bad.push(`${id} ${a}${b}: a keyframe`);
+      for (const m of s.el.outerHTML.matchAll(/\/brand\/chess\/bar\/[\w/-]+\.webp/g)) seen.add(m[0]); if (/undefined|NaN/.test(s.el.outerHTML)) bad.push(`${id} ${a}${b}: markup`); s.el.remove();
+    } }
+    await Promise.all([...seen].map(async (u) => { if (!(await fetch(u)).ok) bad.push(u); }));
+    for (const id of Object.values(WAYS).flat()) if (!(await fetch(`/audio/s/jz-${id.toLowerCase()}.ogg`)).ok) bad.push(`no music for ${id}`);
+    let was = ""; for (let i = 0; i < 12; i++) { const q = clash("Q", "p"); while (!document.querySelector(".cl")) await new Promise((r) => setTimeout(r, 20)); const now = [...document.querySelector(".cl").innerHTML.matchAll(/bar\/(?:a|s)\/[\w-]+/g)].map((m) => m[0]).join(); if (now === was) bad.push("the same attack twice in a row"); was = now; dispatchEvent(new Event("pointerdown")); await q; }
+    return bad;
+  }); check(!bad.length, `attacks: ${[...new Set(bad)].slice(0, 6).join("; ")}`); await ctx.close();
+}
 
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 2); const p = await ctx.newPage(); watch(p, "solo");
@@ -74,7 +90,7 @@ async function shapes() {
     await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }
-await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && party(), (!only || only === "quit") && party(true), (!only || only === "shapes") && shapes()].filter(Boolean));
+await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && party(), (!only || only === "quit") && party(true), (!only || only === "shapes") && shapes(), (!only || only === "attacks") && attacks()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Chess: all good");
