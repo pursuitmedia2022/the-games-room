@@ -28,7 +28,7 @@ function doorway(t, { r, x, y }, u) {
   return `polygon(${Array.from({ length: 90 }, (_, i) => { const a = i * Math.PI / 45; return `calc(50% + ${at(x + Math.max(left, r * Math.cos(a)))}) calc(50% + ${at(y + r * Math.sin(a))})`; }).join()})`;
 }
 
-/** Left and right along the buttons at the top (the way back, the options and your chip) or in the footer. False if none of them is chosen. */
+/** Left and right along the buttons at the top (the way back and your chip) or in the footer. False if none of them is chosen. */
 function along(d, bars) {
   const now = document.activeElement; if (!now.closest(bars)) return false;
   const all = [...document.querySelectorAll(".topbar button, .topbar .hdr-close, .nbar button")].filter((b) => b.closest(bars) && b.offsetWidth && getComputedStyle(b).opacity > 0).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
