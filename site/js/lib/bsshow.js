@@ -12,23 +12,23 @@ export const CHORUS = 4.8, SONG_MS = 12900, TITLE = CHORUS + 6.24;
 /* ---------- smoke, stars and splashes ---------- */
 let cloud = null;
 /** One soft lump of gun smoke, drawn once. */
-const smoke = () => { if (cloud) return cloud; cloud = document.createElement("canvas"); cloud.width = cloud.height = 256; const g = cloud.getContext("2d"); for (let i = 0; i < 34; i++) { const a = i * 2.4, d = 74 * Math.sqrt((i + .5) / 34), x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d * .8, r = 34 + (i * 37 % 19), l = 236 - (y - 60) * .28, q = g.createRadialGradient(x - r * .25, y - r * .35, 1, x, y, r); q.addColorStop(0, `rgba(${l + 14},${l + 10},${l + 4},.6)`); q.addColorStop(.55, `rgba(${l},${l - 6},${l - 14},.36)`); q.addColorStop(1, `rgba(${l - 14},${l - 22},${l - 32},0)`); g.fillStyle = q; g.fillRect(0, 0, 256, 256); } return cloud; };
+export const smoke = () => { if (cloud) return cloud; cloud = document.createElement("canvas"); cloud.width = cloud.height = 256; const g = cloud.getContext("2d"); for (let i = 0; i < 34; i++) { const a = i * 2.4, d = 74 * Math.sqrt((i + .5) / 34), x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d * .8, r = 34 + (i * 37 % 19), l = 236 - (y - 60) * .28, q = g.createRadialGradient(x - r * .25, y - r * .35, 1, x, y, r); q.addColorStop(0, `rgba(${l + 14},${l + 10},${l + 4},.6)`); q.addColorStop(.55, `rgba(${l},${l - 6},${l - 14},.36)`); q.addColorStop(1, `rgba(${l - 14},${l - 22},${l - 32},0)`); g.fillStyle = q; g.fillRect(0, 0, 256, 256); } return cloud; };
 /** A gun going off at (x, y), a seconds ago, pointing dir (1 right, -1 left). */
-function bang(c, x, y, a, dir, k = 1) {
+export function bang(c, x, y, a, dir, k = 1) {
   if (a < 0 || a > 1.5) return;
   if (a < .13) { const r = 150 * k * (1 - a * 3), q = c.createRadialGradient(x + dir * 34 * k, y, 2, x + dir * 34 * k, y, r); q.addColorStop(0, "rgba(255,250,214,1)"); q.addColorStop(.25, "rgba(255,196,74,.95)"); q.addColorStop(.6, "rgba(255,110,20,.45)"); q.addColorStop(1, "rgba(255,90,10,0)"); c.fillStyle = q; c.fillRect(x - 220 * k, y - 180 * k, 440 * k, 360 * k); }
   const s = smoke(); c.save(); for (let i = 0; i < 4; i++) { const g = out(a * 1.6), r = (46 + i * 26 + 110 * g) * k; c.globalAlpha = clamp(1.25 - a) * .85; c.save(); c.translate(x + dir * (26 + i * 34) * k * (.4 + g), y - (6 + i * 9 + 60 * a) * k); c.rotate(i * 1.9 + a * .5); c.drawImage(s, -r, -r * .86, r * 2, r * 1.72); c.restore(); } c.restore();
 }
 /** Water thrown up at (x, y), a seconds ago. */
-function splash(c, x, y, a, k = 1) {
+export function splash(c, x, y, a, k = 1) {
   if (a < 0 || a > 1) return; c.save(); c.globalAlpha = clamp(1.4 - a * 1.4); for (let i = 0; i < 26; i++) { const d = (i / 25 - .5) * 2, v = 640 * (1 - d * d * .55) * (.7 + (i * 37 % 13) / 30), px = x + d * 250 * a * k * 1.4, py = y - (v * a - 900 * a * a) * k, r = (15 - 8 * a + (i * 23 % 7)) * k; if (py > y) continue; const q = c.createRadialGradient(px, py, 0, px, py, r * 1.7); q.addColorStop(0, "rgba(255,255,255,.95)"); q.addColorStop(.5, "rgba(214,244,255,.7)"); q.addColorStop(1, "rgba(180,230,250,0)"); c.fillStyle = q; c.beginPath(); c.arc(px, py, r * 1.7, 0, 7); c.fill(); } c.restore();
 }
-const ball = (c, x, y, r) => { const q = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); q.addColorStop(0, "#8d8f98"); q.addColorStop(.35, "#34353c"); q.addColorStop(1, "#0b0b0e"); c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-function rays(c, x, y, t, a) { c.save(); c.translate(x, y); c.rotate(t * .12); const q = c.createRadialGradient(0, 0, 40, 0, 0, 900); q.addColorStop(0, `rgba(255,226,140,${.75 * a})`); q.addColorStop(1, "rgba(255,210,110,0)"); c.fillStyle = q; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); const b = i / 14 * 6.283; c.lineTo(Math.cos(b) * 1000, Math.sin(b) * 1000); c.lineTo(Math.cos(b + .2) * 1000, Math.sin(b + .2) * 1000); c.fill(); } c.restore(); }
+export const ball = (c, x, y, r) => { const q = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); q.addColorStop(0, "#8d8f98"); q.addColorStop(.35, "#34353c"); q.addColorStop(1, "#0b0b0e"); c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+export function rays(c, x, y, t, a) { c.save(); c.translate(x, y); c.rotate(t * .12); const q = c.createRadialGradient(0, 0, 40, 0, 0, 900); q.addColorStop(0, `rgba(255,226,140,${.75 * a})`); q.addColorStop(1, "rgba(255,210,110,0)"); c.fillStyle = q; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(0, 0); const b = i / 14 * 6.283; c.lineTo(Math.cos(b) * 1000, Math.sin(b) * 1000); c.lineTo(Math.cos(b + .2) * 1000, Math.sin(b + .2) * 1000); c.fill(); } c.restore(); }
 
 /* ---------- the captains, without their ships ---------- */
 /** The chip with its hat. (x, y) = the middle of the face, r = its radius. hat: false, or how far it has come off (0 = on). */
-function head(c, T, id, x, y, r, { m = 0, rot = 0, sx = 1, sy = 1, hat = 0, left = false } = {}) {
+export function head(c, T, id, x, y, r, { m = 0, rot = 0, sx = 1, sy = 1, hat = 0, left = false } = {}) {
   const P = T.pics(id), B = ART.crew[id].bare, H = ART.crew[id].hat; if (!T.ready(P.bare)) return; const k = r / B.r;
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(left ? -sx : sx, sy); c.drawImage(P.bare, m * B.w, 0, B.w, B.h, -B.ax * k, -B.ay * k, B.w * k, B.h * k);
   if (hat === 0 && T.ready(P.hat)) { const q = r / H.r, up = id === "wigglesworth" ? .55 : .74; c.drawImage(P.hat, -H.ax * q, -up * r - H.ay * q, H.w * q, H.h * q); }
@@ -36,7 +36,7 @@ function head(c, T, id, x, y, r, { m = 0, rot = 0, sx = 1, sy = 1, hat = 0, left
 }
 /** Bobbing in the sea (no body, just the chip), which is cut off at y = W with foam round it. */
 const W = 838;
-function wade(c, T, id, x, y, r, o, t) { c.save(); c.beginPath(); c.rect(-200, -400, 2000, W + 400); c.clip(); head(c, T, id, x, y, r, o); c.restore(); T.foamy(c, x, W, r * 1.7, t + x); }
+function wading(c, T, id, x, y, r, o, t) { c.save(); c.beginPath(); c.rect(-200, -400, 2000, W + 400); c.clip(); head(c, T, id, x, y, r, o); c.restore(); T.foamy(c, x, W, r * 1.7, t + x); }
 /** A hat on its own, spinning through the air. */
 function loose(c, T, id, x, y, r, rot) { const P = T.pics(id), H = ART.crew[id].hat, q = r / H.r; if (!T.ready(P.hat)) return; c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(P.hat, -H.w * q / 2, -H.h * q / 2, H.w * q, H.h * q); c.restore(); }
 /** The island with the chest. step 0 (shut) to 11 (open). (x, y) = where it sits in the water. */
@@ -47,7 +47,7 @@ function isle(c, T, x, y, k, step) {
   c.restore();
 }
 /** The glove, one of its 12 steps, held at its cuff. */
-function glove(c, T, kind, step, x, y, k, left = false, rot = 0) { const G = ART.prop[kind], P = T.prop[kind]; if (!T.ready(P)) return; step = ((Math.floor(step) % 12) + 12) % 12; c.save(); c.translate(x, y); c.rotate(rot); c.scale(left ? -k : k, k); c.drawImage(P, step % 4 * G.w, (step >> 2) * G.h, G.w, G.h, -G.ax, -G.ay, G.w, G.h); c.restore(); }
+export function glove(c, T, kind, step, x, y, k, left = false, rot = 0) { const G = ART.prop[kind], P = T.prop[kind]; if (!T.ready(P)) return; step = ((Math.floor(step) % 12) + 12) % 12; c.save(); c.translate(x, y); c.rotate(rot); c.scale(left ? -k : k, k); c.drawImage(P, step % 4 * G.w, (step >> 2) * G.h, G.w, G.h, -G.ax, -G.ay, G.w, G.h); c.restore(); }
 /** The still picture of the sea close up, a little bigger than the frame, drifting. */
 const near = (c, T, t, z = 1.08) => { const P = T.prop.deck; if (T.ready(P)) c.drawImage(P, 800 - 800 * z + 26 * Math.sin(t * .5), 450 - 450 * z, 1600 * z, 900 * z); };
 
@@ -125,23 +125,25 @@ export function song(T, cast) {
 /* ---------- the treasure ---------- */
 export const OPEN = 4.5, SWING = 8.4;
 /** When each loser is slapped, and how long it all takes. One loser gets a second one from the other side. */
-export const slaps = (n) => (n === 1 ? [[0, SWING, 1], [0, SWING + 1.25, -1]] : Array.from({ length: n }, (_, i) => [i, SWING + i * (n > 4 ? .52 : .8), 1])), lootMs = (n) => (slaps(n).at(-1)[1] + 2) * 1000;
-export function loot(T, id, losers) {
-  const n = losers.length, hits = slaps(n), r = n < 3 ? 140 : n < 5 ? 108 : 84, at = (i) => (n === 1 ? 1020 : 620 + i * 860 / (n - 1)), y0 = () => W - r * .86;
+export const slaps = (n) => (n === 1 ? [[0, SWING, 1], [0, SWING + 1.5, -1]] : Array.from({ length: n }, (_, i) => [i, SWING + i * (n > 4 ? .5 : 1), 1])), lootMs = (n) => (slaps(n).at(-1)[1] + 2) * 1000;
+/** The film before it is lib/bswin.js; from SWING - .7 on it uses this one, in the treasure cave: place = { back(c, t), stand(c, id, x, y, r, o, t) } instead of the sea. */
+export function loot(T, id, losers, place = null) {
+  const sea = place?.back || ((c, t) => near(c, T, t, 1.04)), wade = place?.stand || ((c, i, x, y, r, o, t) => wading(c, T, i, x, y, r, o, t));
+  const n = losers.length, hits = slaps(n), r = n < 3 ? 140 : n < 5 ? 108 : 84, at = (i) => (n === 1 ? 1020 : 600 + i * 820 / (n - 1)), y0 = () => W - r * .86;
   return (c, t) => {
     if (t < SWING - .7) {
-      near(c, T, t, 1.04); const rattle = t > OPEN - 1.1 && t < OPEN && Math.floor(t / .08) % 3, step = t < OPEN ? rattle || 0 : 4 + (t - OPEN) / .5 * 8, up = back((t - OPEN - .3) / .7), x = 1010, y = 742, k = .96;
+      sea(c, t); const rattle = t > OPEN - 1.1 && t < OPEN && Math.floor(t / .08) % 3, step = t < OPEN ? rattle || 0 : 4 + (t - OPEN) / .5 * 8, up = back((t - OPEN - .3) / .7), x = 1010, y = 742, k = .96;
       if (t > OPEN) rays(c, x - 14, y - 250, t, clamp((t - OPEN) / .5)); isle(c, T, x, y, k, step);
       if (t > OPEN + .3) { const A = ART.prop.isle; c.save(); c.beginPath(); c.rect(0, 0, 1600, y + (A.my - A.ay + 6) * k); c.clip(); glove(c, T, "limp", t * 9, x + (A.mx - A.ax) * k, y + (A.my - A.ay) * k + 150 - 205 * up, 1.05, false, .08 * Math.sin(t * 5)); c.restore(); }
-      const j = t > OPEN ? -Math.abs(Math.sin(t * 7)) * 26 * clamp(1 - (t - OPEN - 1.6)) : 0; wade(c, T, id, 300 - 700 * (1 - out(t / .5)), 708 + j, 150, { m: (t > .4 && t < 2.8) || (t > OPEN + .2 && t < OPEN + 2.6) ? laugh(t) : 0, rot: .05 * Math.sin(t * 2.4) }, t);
+      const j = t > OPEN ? -Math.abs(Math.sin(t * 7)) * 26 * clamp(1 - (t - OPEN - 1.6)) : 0; wade(c, id, 300 - 700 * (1 - out(t / .5)), 708 + j, 150, { m: (t > .4 && t < 2.8) || (t > OPEN + .2 && t < OPEN + 2.6) ? laugh(t) : 0, rot: .05 * Math.sin(t * 2.4) }, t);
       return;
     }
     const last = hits.findIndex(([, s]) => t < s + .32), [, s, dir] = hits[last < 0 ? hits.length - 1 : last], jolt = hits.reduce((v, [, q]) => { const a = t - q; return a > 0 && a < .35 ? v + (1 - a / .35) * 13 * Math.sin(a * 75) : v; }, 0);
-    c.save(); c.translate(jolt, jolt * .5); near(c, T, t, 1.04);
-    wade(c, T, id, 230, n > 2 ? 730 : 708, n > 2 ? 126 : 150, { m: laugh(t), rot: .07 * Math.sin(t * 6) }, t);
+    c.save(); c.translate(jolt, jolt * .5); sea(c, t);
+    wade(c, id, 230, n > 2 ? 730 : 708, n > 2 ? 126 : 150, { m: laugh(t), rot: .07 * Math.sin(t * 6) }, t);
     losers.forEach((b, i) => { const mine = hits.filter(([q]) => q === i), done = mine.filter(([, q]) => t >= q), x = at(i), y = y0(i); let rot = .03 * Math.sin(t * 9 + i), sx = 1, sy = 1, dx = 0, m = 0;
       if (done.length) { const [, q, d] = done.at(-1), a = t - q, w = Math.exp(-a * 3.2); rot += d * .75 * w * Math.cos(a * 15); sx = 1 - .3 * Math.exp(-a * 7); sy = 1 + .16 * Math.exp(-a * 7); dx = d * 90 * w * Math.cos(a * 9); m = a < .7 ? 3 : 1; } else m = 1; // worried
-      wade(c, T, b, x + dx, y, r, { m, rot, sx, sy, hat: done.length ? 1 : 0 }, t);
+      wade(c, b, x + dx, y, r, { m, rot, sx, sy, hat: done.length ? 1 : 0 }, t);
       if (mine[0] && t >= mine[0][1]) { const a = t - mine[0][1], hx = x + 40 + 330 * a, hy = y - r * 1.5 - 760 * a + 900 * a * a; if (hy < 1200) loose(c, T, b, hx, hy, r, 5.5 * a); } });
     // the glove: a wind-up, the whip through, and away again
     const a = t - s, i = hits.find(([, q]) => q === s)[0], k = r / 140 * .98, step = a < 0 ? clamp((a + .5) / .5, 0, .99) * 6.4 : 6.4 + a / .4 * 5.6, slide = a < 0 ? (1 - clamp((a + .5) / .5)) * 260 : Math.max(0, a - .45) * 700; if (a > -.5 && a < .9) glove(c, T, "slap", Math.min(11, step), at(i) - dir * (290 * k + slide), y0(i) - r * .35 - slide * .3, k, dir < 0);

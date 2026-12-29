@@ -199,7 +199,16 @@ def losttemple(): # Snakes Alive!, the winner's (lib/junglewin.js): Jungle Tipto
     m.fx("gasp", 6.62, .3, .5); m.fx("clash", 7.85, .13, .6); m.fx("sly", 9.2, .2, .8); m.fx("harp", 12.4, .2, 1); m.fx("m-vault", 13.33, .6, 1); m.fx("slide", 13.75, .35, .6); m.fx("tower", 13.9, .3, 1.5); m.fx("choir", 14.1, .14, 1.5)
     m.sing(C, (19.97, 29.7), x=.006); m.fx("boom", C, .4, 1.2); m.fx("tower", C, .22, 1.7); m.fx("ooh", C + .15, .25, .9); m.fx("swipe", b(7.8), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .2)
     m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.4); m.fx("bonus", b(11), .3); m.fx("coins", b(18), .4, 1.6); m.done("losttemple", .8)
-ALL = [notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, hatonfire, fatalgrape, jokeglasses,
+def slappinglove(): # Broadside, the winner's (lib/bswin.js): Battle Stations as far as the chest (125 a minute), then the chorus with the glove. The slaps are the game's own, because it depends who lost
+    B = lambda k: .379 + .48 * k; C = B(36); m = Film("bschorus", 27.4, C); m.put = m.add; j = rd("n-battlestations"); j *= .12 / np.sqrt((j ** 2).mean()); m.add(f.ends(j[:int((C + .1) * SR)], .05, .35), 0)
+    m.fx("ripple", 0, .3, 2.4); m.fx("ripple", 2.2, .25, 2.2)
+    for t in (.5, 1.46, 2.42, 3.38): m.fx("step", t, .2)
+    for k in (10, 12, 14, 16, 17, 18): m.fx("cannon", B(k), .4, 1.4); m.fx("fall", B(k) + .1, .06, .6); m.fx("splash", B(k) + .72, .34)
+    m.fx("coinstep", B(20) + .42, .4); m.fx("coinstep", B(20) + .82, .4); m.fx("swipe", B(22) - .3, .3); m.fx("boing", B(22), .3); m.fx("stamp", B(22), .4); m.fx("reelstop", B(22) + .1, .3, .8); m.fx("m-vault", B(24) - .1, .5, 1); m.fx("tower", B(24) + .1, .3, 1.5); m.fx("choir", B(24.6), .14, 1.6)
+    m.fx("coinstep", B(26.3), .3); m.fx("coins", B(28.2), .25, 1.4); m.fx("coinstep", B(28) + .55, .4); m.fx("coinstep", B(28) + 1.02, .4)
+    for k in (32, 32.5, 33, 33.5, 34, 34.5, 35, 35.5): m.fx("dice", B(k), .16 + .02 * (k - 32), .2)
+    m.sing(C - .27, (0, 10.6)); m.fx("boom", C, .3, 1.2); m.fx("coins", C + .05, .4, 1.6); m.fx("ooh", C + .1, .25, .9); m.fx("splat", C + .6, .25); m.fx("crowd", C + 4.2, .16, 5); m.done("slappinglove", .8)
+ALL = [slappinglove, notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, hatonfire, fatalgrape, jokeglasses,
     canwefly, goodboys, zapped, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

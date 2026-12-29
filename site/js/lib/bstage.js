@@ -13,7 +13,8 @@ import { seaMap, tilted, mapPics } from "./bsmap.js";
 import { ART } from "../data/broadsideart.js";
 import { TAUNTS } from "../data/broadsidelines.js";
 import { CAPTAINS, CAPTAIN } from "../data/bscaptains.js";
-import { song, loot, slaps, lootMs, SONG_MS, TITLE, OPEN } from "./bsshow.js";
+import { song, loot, slaps, lootMs, SWING, SONG_MS, TITLE, OPEN } from "./bsshow.js";
+import { voyage, winPics, winMs, GOLD, OPENS, SLAPS } from "./bswin.js";
 import { scenes } from "./bsscene.js";
 import { paced } from "./pace.js";
 
@@ -103,11 +104,11 @@ export function stage() {
    * Plays a film over the whole screen with words on it. flip: seen in a mirror. draw(c, t): cut-outs drawn over it, 1600 x 900, t in seconds
    * (these work without the film too, over a picture of the same place). Resolves false straight away if the film isn't here yet.
    */
-  async function film(id, node, ms, { flip = false, draw = null, onShow } = {}) {
+  async function film(id, node, ms, { flip = false, draw = null, onShow, gap = paced() ? 30 : 38 } = {}) {
     if (dead || (!films.has(id) && !draw)) return false;
     busy = true; hush(); veil(true); stopMap(); el.classList.add("cut"); cutVid.classList.remove("on"); cutVid.style.transform = flip ? "scaleX(-1)" : ""; let raf = 0;
     still.hidden = play2d.hidden = !draw;
-    if (draw) { still.src = DIR + id + ".webp"; const c = play2d.getContext("2d"), t0 = performance.now(); let was = 0; const step = (n) => { raf = requestAnimationFrame(step); if (n - was < (paced() ? 30 : 38)) return; was = n; c.clearRect(0, 0, 1600, 900); draw(c, (performance.now() - t0) / 1000); }; raf = requestAnimationFrame(step); }
+    if (draw) { still.src = DIR + id + ".webp"; const c = play2d.getContext("2d"), t0 = performance.now(); let was = 0; const step = (n) => { raf = requestAnimationFrame(step); if (n - was < gap) return; was = n; c.clearRect(0, 0, 1600, 900); draw(c, (performance.now() - t0) / 1000); }; raf = requestAnimationFrame(step); }
     curtain.classList.add("on"); let ok = !!draw;
     if (films.has(id)) { cutVid.src = films.get(id); cutVid.loop = !!draw; cutVid.currentTime = 0; const on = await Promise.race([cutVid.play().then(() => true, () => false), sleep(1500).then(() => cutVid.currentTime > 0)]); if (on) cutVid.classList.add("on"); ok ||= on; }
     if (ok && !dead) { big.replaceChildren(...[].concat(node || [])); big.classList.add("on"); onShow?.(); await hold(ms); hum?.(); }
@@ -172,8 +173,17 @@ export function stage() {
     const end = h("div", { class: "b2-sung", style: { animationDelay: `${TITLE}s, 60s` } }, title), ok = await film("wide-sun", [end], SONG_MS, { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now() + (tune?.play() || 0); } });
     tune?.stop(); return ok;
   }
-  /** The winner finds the treasure, and everybody else finds out what it is for. */
+  /** The winner's film (lib/bswin.js): Skull Island, the cannons, the wheel, the chest and the Slappin' Glove. Without its pictures, the short one: only the chest. */
   async function treasure(seat, moment, who) {
+    const me = seats[seat], [I, tune] = await Promise.race([Promise.all([winPics(me.id), sing("slappinglove")]), sleep(6000).then(() => [null, null])]); if (!I) return chestOnly(seat, moment, who); if (dead) return false;
+    props(); const losers = Object.values(seats).filter((x) => x !== me).map((x) => x.id), light = paced(), draw = voyage(T, I, me.id, losers, light), s = line(seat, moment, who), late = [], at = (sec, f) => late.push(setTimeout(f, sec * 1000)); let t0 = 0;
+    const said = h("div", { class: `b2-said b2-loot b2-wins ${cls(seat)}`, style: { animationDelay: `${GOLD + .7}s, ${OPENS - .15}s` } }, h("p", { style: { "--z": `${s.length > 60 ? 42 : 50}px` } }, s), h("img", { class: "b2-signed", alt: cap(seat).name, src: `${DIR}scenes/sign-${me.id}.svg`, style: { animationDelay: `${GOLD + 1.3}s` } })), found = h("div", { class: "b2-loot b2-found", style: { animationDelay: `${OPENS + .7}s, ${SLAPS - .8}s` } }, "The Slappin\u2019 Glove!");
+    play2d.width = light ? 1280 : 1920; play2d.height = light ? 720 : 1080; play2d.getContext("2d").scale(light ? .8 : 1.2, light ? .8 : 1.2);
+    curtain.classList.add("voyage"); const ok = await film("win/isle", [said, found], winMs(losers.length), { gap: light ? 30 : 14, draw: (c) => draw(c, t0 ? Math.max(0, performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now() + (tune?.play() || 0); musicDuck("silent"); hum = null; at(GOLD + .7, () => { hum = mumble(cap(seat).mum, 1900, 0); }); for (const [, q] of slaps(losers.length)) { const z = SLAPS + q - SWING; at(z - .3, () => sound("swipe")); at(z, () => sound("slap")); } } });
+    late.forEach(clearTimeout); tune?.stop(); curtain.classList.remove("voyage"); musicDuck(false); play2d.width = 1600; play2d.height = 900; return ok;
+  }
+  /** The winner finds the treasure, and everybody else finds out what it is for. (The first version, 2026-12-25.) */
+  async function chestOnly(seat, moment, who) {
     props(); const me = seats[seat], losers = Object.values(seats).filter((x) => x !== me).map((x) => x.id), draw = loot(T, me.id, losers), s = line(seat, moment, who), late = [], at = (sec, f) => late.push(setTimeout(f, sec * 1000)); let t0 = 0;
     const said = h("div", { class: `b2-said b2-loot ${cls(seat)}`, style: { animationDelay: `0s, ${OPEN - .9}s` } }, h("p", { style: { "--z": `${s.length > 60 ? 52 : 60}px` } }, spoken(s, 2300, 420)), h("small", {}, cap(seat).name)), found = h("div", { class: "b2-loot b2-found", style: { animationDelay: `${OPEN + .9}s, ${OPEN + 3.1}s` } }, "The Slappin\u2019 Glove!");
     const ok = await film("deck-sun", [said, found], lootMs(losers.length), { draw: (c) => draw(c, t0 ? (performance.now() - t0) / 1000 : 0), onShow: () => { t0 = performance.now(); musicDuck("silent"); hum = mumble(cap(seat).mum, 2300, 420); at(OPEN - 1, () => sound("drum", { vol: .5 })); at(OPEN + .05, () => sound("choir")); for (const [, q] of slaps(losers.length)) { at(q - .3, () => sound("swipe")); at(q, () => sound("slap")); } } });
