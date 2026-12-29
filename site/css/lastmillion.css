@@ -1,65 +1,78 @@
-/* The Last Million (games/last-million.js, phone/lastmillion.js, lib/vault.js). A bank vault with a glass tank of money. The stage is 1600 x 900 units,
-   scaled by the game; the vault picture runs 200 units past each side and 180 past the top and bottom, so other screen shapes still see vault. */
-body.ingame[data-felt="lk-vault"], body.phone.on-felt[data-felt="lk-vault"] { --lk1: #3f6f69; --lk2: #234843; --lk3: #102825; --lm-gold: #f3d48c; }
-body.ingame[data-felt="lk-vault"] .nr-bot { background: linear-gradient(rgba(6,16,15,.3), rgba(6,16,15,.3)), var(--felt-noise), var(--lk2); }
-body.ingame[data-felt="lk-vault"]:has(#lm) { background: #2b4744; overflow: hidden; }
-body.ingame[data-felt="lk-vault"]:has(#lm) .nr-bot { background: linear-gradient(rgba(24,54,51,.88), rgba(13,33,31,.96)); border-top: 1.5px solid rgba(214,170,90,.7); height: var(--nr-bot); z-index: 1; clip-path: none !important; }
-body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-line, .ladder) { display: none; } /* the players stand on the stage */
+/* The Last Million (games/last-million.js, phone/lastmillion.js, lib/vault.js, lib/gallery.js): an auction house. Green silk wall, green marble floor, everybody sitting on their money,
+   and the bottom of a picture frame along the bottom of the screen. The stage is 1600 x 900 units, scaled by the game, standing on the bottom of the screen. The room picture
+   (gallery/room.webp) has 600 units of wall above that: .up glides up to it for the paintings. */
+body.ingame[data-felt="lk-vault"], body.phone.on-felt[data-felt="lk-vault"] { --lk1: #2a7a50; --lk2: #155034; --lk3: #06291a; --lm-gold: #ffdf7c; }
+body.ingame[data-felt="lk-vault"] .nr-bot { background: linear-gradient(rgba(3,22,13,.3), rgba(3,22,13,.3)), var(--felt-noise), var(--lk2); }
+body.ingame[data-felt="lk-vault"]:has(#lm) { background: #0b3d25; overflow: hidden; }
+body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-bot, .nr-line, .ladder, .grail) { display: none; } body.ingame[data-felt="lk-vault"]:has(#lm) main .timer { display: none; }
 
 .lm-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: #fff; text-align: left; font: 700 20px/1.3 "Open Sans", sans-serif; }
 .lm-stage > * { position: absolute; }
-.lm-bg { left: -200px; top: -180px; width: 2000px; height: 1260px; background: linear-gradient(rgba(6,18,17,.72) 180px, rgba(6,18,17,0) 330px), url(/brand/last-million/vault.webp) center / 100% 100%; box-shadow: 0 0 0 1200px #2b4744; }
-/* the question, the choice and the news, in one panel */
-.lm-box { left: 72px; top: 116px; width: 914px; height: 414px; border-radius: 14px; background: linear-gradient(160deg, rgba(16,46,43,.96), rgba(8,28,27,.96)); box-shadow: 0 24px 44px rgba(10,30,28,.45), inset 0 0 0 2px #d6aa5a; overflow: hidden; }
-.lm-in { position: absolute; inset: 0; box-sizing: border-box; padding: 26px 42px; display: flex; flex-direction: column; justify-content: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
-.lm-k { font: 700 17px/1.3 "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--lm-gold); }
-body.ingame main .lm-in .question { margin: 10px 0 24px; max-width: none; max-height: 144px; text-align: left; text-wrap: balance; font: 800 40px/1.18 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; }
-.lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.lm-ans { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; height: 74px; padding: 0 20px 0 12px; border-radius: 37px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(230,200,130,.6); transition: background .2s, opacity .25s; }
-button.lm-ans { cursor: pointer; } button.lm-ans:disabled { cursor: default; }
+.lm-room { inset: 0; transition: transform 1.15s cubic-bezier(.5,0,.25,1); will-change: transform; } .lm-stage.up .lm-room { transform: translateY(600px); }
+.lm-bg { position: absolute; left: calc(800px - var(--wide, 1600px) / 2); top: -600px; width: var(--wide, 1600px); height: 1500px; background: url(/brand/last-million/gallery/room.webp) center / 100% 100%; } .lm-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 900px; background: #0b3d25; }
+
+/* the question, the choice and the news, straight on the wall */
+.lm-box { z-index: 6; left: 250px; top: 80px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
+.lm-in { display: flex; flex-direction: column; align-items: center; text-align: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
+body.ingame main .lm-in .question { margin: 0 0 14px; max-width: none; max-height: 104px; text-align: center; text-wrap: balance; font: 800 42px/1.2 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 2px 8px rgba(0,20,10,.5); }
+.lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; width: 920px; }
+.lm-ans, .lm-stake { all: unset; box-sizing: border-box; background: rgba(255,255,255,.15); transition: background .2s, opacity .25s; } button:is(.lm-ans, .lm-stake) { cursor: pointer; } button.lm-ans:disabled { cursor: default; }
+.lm-ans { display: flex; align-items: center; gap: 15px; height: 64px; padding: 0 24px 0 8px; border-radius: 32px; text-align: left; font-size: 25px; }
 .lm-ans .key { all: unset; flex: none; width: 50px; height: 50px; } .lm-ans .key svg { display: block; width: 100%; height: 100%; }
-.lm-ans .label { flex: 1; min-width: 0; max-height: 58px; overflow-wrap: break-word; line-height: 1.12; }
-button.lm-ans:is(:hover, :focus-visible):not(:disabled) { background: #f3d48c; color: #12302d; }
-.lm-ans.off { opacity: .4; } .lm-ans.wrong { opacity: 1; background: #b3202f; box-shadow: inset 0 0 0 2px #fff; } .lm-ans.correct { background: #169a55; box-shadow: inset 0 0 0 2px #fff; }
-.lm-big { margin: 6px 0 10px; font: 900 88px/.98 "Big Shoulders Display", "Open Sans", sans-serif; text-wrap: balance; } .title .lm-big { font-size: 122px; } .final .lm-big { color: var(--lm-gold); font-size: 116px; }
-body.ingame main .lm-in p:not(.question) { margin: 0 0 6px; max-width: none; font: 700 26px/1.35 "Open Sans", sans-serif; color: #fff; text-align: left; } body.ingame main .lm-in p.lm-fact { margin-top: 8px; font-size: 20px; font-weight: 600; color: #cfe6df; }
-.lm-in.tight { padding-block: 14px; } .tight .lm-big { font-size: 58px; } body.ingame main .lm-in.tight p:not(.question) { font-size: 21px; } body.ingame main .lm-in.tight p.lm-fact { font-size: 17px; }
-.lm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px; }
-.lm-btn { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; justify-content: center; height: 146px; padding: 0 28px; border-radius: 18px; color: #fff; box-shadow: 0 12px 26px rgba(0,0,0,.4); } button.lm-btn { cursor: pointer; }
-.lm-btn small { font: 700 20px/1.2 "Open Sans", sans-serif; } .lm-btn b { margin-top: 4px; font: 900 70px/1 "Big Shoulders Display", sans-serif; font-variant-numeric: tabular-nums; }
-.lm-btn.walk { background: linear-gradient(#f3d48c, #c9973f); color: #12302d; } .lm-btn.stay { background: linear-gradient(#2f9a63, #15663c); }
-button.lm-btn:is(:hover, :focus-visible) { outline: 5px solid #fff; outline-offset: 3px; }
+.lm-ans .label { flex: 1; min-width: 0; max-height: 56px; overflow-wrap: break-word; line-height: 1.12; }
+button:is(.lm-ans, .lm-stake):is(:hover, :focus-visible):not(:disabled) { background: rgba(255,255,255,.3); outline: 3px solid var(--lm-gold); }
+.lm-ans.off { opacity: .4; } .lm-ans.wrong { opacity: 1; background: #b3202f; } .lm-ans.correct { background: #169a55; box-shadow: 0 0 0 3px #fff; }
+.lm-big { margin: 8px 0 14px; font: 800 48px/1.12 "Open Sans", sans-serif; text-wrap: balance; text-shadow: 0 2px 8px rgba(0,20,10,.5); } :is(.title, .final) .lm-big { margin-top: 24px; font-size: 84px; } .final .lm-big { color: var(--lm-gold); }
+body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; font: 700 24px/1.35 "Open Sans", sans-serif; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 2px 6px rgba(0,20,10,.6); } body.ingame main .lm-in p.lm-fact { margin-top: 12px; font-size: 20px; font-weight: 600; animation: lm-in .3s; } body.ingame main .lm-in p.lm-total { margin: 0; font-size: 60px; font-weight: 800; }
+.lm-about { display: flex; align-items: center; gap: 16px; font: 800 30px/1.2 "Open Sans", sans-serif; text-align: left; } .lm-about small { display: block; font: 700 20px/1.25 "Open Sans", sans-serif; color: var(--lm-gold); } .lm-subject { width: 66px; height: 66px; } .lm-subject svg { display: block; width: 100%; height: 100%; }
+.lm-stakes { display: grid; grid-template-columns: repeat(3, 320px); gap: 20px; } .lm-stake { height: 92px; border-radius: 28px; display: grid; align-content: center; text-align: center; } .lm-stake b { font: 800 26px/1.2 "Open Sans", sans-serif; } .lm-stake span { font: 700 22px/1.3 "Open Sans", sans-serif; color: var(--lm-gold); }
 
-/* the tank: tank0-12.webp is the same view as the vault picture, cut out from x 970, y 160 */
-.lm-tankbox { left: 970px; top: 160px; width: 560px; height: 620px; } .lm-tank { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lm-amount { position: absolute; left: -20px; width: 600px; top: -70px; text-align: center; font: 900 82px/1 "Big Shoulders Display", sans-serif; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 3px 0 #12302d, 0 5px 18px rgba(4,18,17,.9), 0 0 30px rgba(4,18,17,.7); }
-.lm-rain { position: absolute; left: 62px; top: 40px; width: 438px; height: 500px; overflow: hidden; }
-.lm-note { position: absolute; top: -90px; width: 104px; opacity: 0; animation: lm-fall 1s cubic-bezier(.35,.1,.8,.75) forwards; } @keyframes lm-fall { 0% { opacity: 1; transform: none; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sway), calc(var(--land) + 60px)) rotate(var(--turn)); } }
+/* the players on their money. y 696 = the floor */
+.lm-row { position: absolute; left: 0; top: 696px; } .lm-p { position: absolute; top: 0; width: 0; }
+.lm-heap::before { content: ""; position: absolute; left: -62px; top: -8px; width: 124px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,20,10,.75), transparent); }
+.lm-heap img { position: absolute; left: 0; bottom: 0; z-index: 2; max-width: none; transition: height .7s cubic-bezier(.3,1.5,.5,1), width .7s cubic-bezier(.3,1.5,.5,1), transform .7s cubic-bezier(.3,1.5,.5,1), opacity .4s; }
+.lm-heap img:nth-of-type(-n+2) { z-index: 1; opacity: 0; filter: brightness(.74); } .lm-heap img.on { opacity: 1; } .lm-heap img:not([src]) { visibility: hidden; }
+.lm-seat { position: absolute; left: 0; bottom: 0; z-index: 3; width: 0; transition: transform .7s cubic-bezier(.3,1.5,.5,1); }
+.lm-chip { position: absolute; left: calc(var(--s) / -2); bottom: 0; width: var(--s); height: var(--s); } .lm-chip svg { width: 100%; height: 100%; overflow: visible; }
+.lm-p.up .lm-chip { animation: lm-joy .5s 2; } @keyframes lm-joy { 50% { transform: translateY(-22px) rotate(5deg); } } .lm-p.down .lm-chip { animation: lm-ouch .12s 6 alternate; } @keyframes lm-ouch { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+.lm-p.win .lm-chip { animation: lm-hop .5s ease-in-out infinite alternate; } @keyframes lm-hop { to { translate: 0 -24px; } }
+
+/* the paddles: they stand behind the frame and bob; .bid = up in the air */
+.lm-hands { left: 0; top: 0; transition: transform .6s cubic-bezier(.5,0,.4,1); } .lm-stage.up .lm-hands { transform: translateY(170px); }
+.lm-paddle { position: absolute; top: 716px; width: 0; transition: transform .35s cubic-bezier(.3,1.7,.5,1); } .lm-paddle.bid { transform: translateY(-20px); }
+.lm-face { position: absolute; left: calc(var(--w) / -2); width: var(--w); height: 74px; box-sizing: border-box; padding: 5px 8px 0; border-radius: 26px; text-align: center; color: #12301f; background: linear-gradient(#fffdf6, #efe4cb); border: 5px solid var(--c); box-shadow: 0 6px 12px rgba(0,18,9,.55), inset 0 -3px 5px rgba(120,90,30,.25); transform-origin: 50% 170px; animation: lm-bob 4s ease-in-out var(--d) infinite; }
+.lm-face::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 13px); top: calc(100% + 3px); width: 26px; height: 120px; border-radius: 0 0 12px 12px; background: linear-gradient(90deg, #7a4a1e, #c98d4c 35%, #a66b31 70%, #6b3f18); }
+@keyframes lm-bob { 0%, 100% { transform: translateY(3px) rotate(-2.2deg); } 50% { transform: translateY(-5px) rotate(2.2deg); } }
+.lm-face b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 20px/27px "Open Sans", sans-serif; } .lm-face > div { position: relative; height: 30px; font: 800 24px/30px "Open Sans", sans-serif; white-space: nowrap; }
+.lm-sum { color: #0b6b3a; } .lm-sum.long { font-size: .84em; } .lm-tag { position: absolute; inset: 0; opacity: 0; font-size: 21px; color: #8a5a00; } .lm-tag.on { opacity: 1; } .lm-face > div:has(.lm-tag.on) .lm-sum { opacity: 0; } .lm-tag.good { color: #0b7a40; } .lm-tag.bad { color: #b3202f; }
+
+/* the bottom of the picture frame, with brass plaques (Kevin 2026-12-29). --k = the stage's scale */
+.lm-foot { position: fixed; right: 0; bottom: 0; z-index: 2; background: url(/brand/last-million/gallery/foot.webp) center / auto 100% repeat-x; box-shadow: 0 calc(var(--k) * -7px) calc(var(--k) * 20px) rgba(0,14,7,.65); }
+.lm-plaque { position: absolute; left: 50%; top: 0; width: 300px; height: 46px; box-sizing: border-box; padding: 0 11px; border-radius: 5px; display: flex; align-items: center; justify-content: space-between; transform-origin: 0 0; color: #2c1a04; font: 700 23px/1 "Playfair Display", Georgia, serif; font-variant-numeric: lining-nums; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,244,196,.75);
+  background: linear-gradient(100deg, #b98a35, #f1d68a 22%, #d9b055 48%, #f6e2a0 70%, #b5832e); box-shadow: 0 3px 6px rgba(30,14,0,.75), inset 0 0 0 1.5px #7d5716, inset 0 0 0 4px rgba(255,240,180,.35), inset 0 0 0 5px rgba(110,72,14,.55); }
+.lm-plaque.l { transform: scale(var(--k)) translate(-550px, 31px); } .lm-plaque.r { transform: scale(var(--k)) translate(250px, 31px); }
+.lm-plaque i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, transparent 44%, #3b2407 44% 56%, transparent 56%), radial-gradient(circle at 35% 30%, #fff0b8, #a87a2a 70%, #5f3f0d); box-shadow: 0 1px 2px rgba(40,20,0,.8); }
+
+/* the paintings (lib/gallery.js) */
+.lm-gallery { inset: 0; } .lm-paint { position: absolute; inset: 0; width: 1600px; height: 900px; }
+.lm-label { position: absolute; left: 200px; width: 1200px; top: 712px; text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 8px rgba(0,20,10,.8); } .lm-label b { display: block; font: italic 700 38px/46px "Playfair Display", Georgia, serif; color: var(--lm-gold); } .lm-label span { font: 700 24px/32px "Open Sans", sans-serif; }
+.lm-said { position: absolute; left: 1290px; width: 290px; top: 420px; translate: 0 -50%; text-align: center; font: 800 32px/42px "Open Sans", sans-serif; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; text-shadow: 0 2px 10px rgba(0,20,10,.8); } .lm-said span { display: block; } :is(.lm-label, .lm-said).on { opacity: 1; transform: none; }
+
 .lm-shower { inset: -120px -200px 0; pointer-events: none; z-index: 5; overflow: hidden; } .lm-shower img { position: absolute; top: -140px; animation: lm-pour 3s linear infinite backwards; } @keyframes lm-pour { to { transform: translateY(1200px) rotate(var(--turn)); } }
-
-/* the players. y 716 = the floor; the bottom row starts at 796 */
-.lm-row { left: 0; top: 716px; } .lm-p { position: absolute; top: 0; width: 0; transition: opacity .4s; }
-.lm-p::before { content: ""; position: absolute; left: calc(var(--s) * -.55); top: calc(var(--s) * -.13); width: calc(var(--s) * 1.1); height: calc(var(--s) * .25); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); }
-.lm-chip { position: absolute; left: calc(var(--s) / -2); bottom: 0; width: var(--s); height: var(--s); filter: drop-shadow(0 5px 5px rgba(0,0,0,.4)); transition: transform .5s cubic-bezier(.4,1.5,.5,1), filter .5s; } .lm-chip svg { width: 100%; height: 100%; overflow: visible; }
-.lm-p > b { position: absolute; left: calc(var(--w) / -2); width: var(--w); top: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font: 700 19px/1.25 "Open Sans", sans-serif; text-shadow: 0 2px 4px #0a1f1d, 0 0 6px #0a1f1d, 0 0 2px #0a1f1d; }
-.lm-tag { position: absolute; left: 0; top: 37px; translate: -50% 0; padding: 4px 13px; border-radius: 16px; background: #fff; color: #12302d; font: 800 16px/1.3 "Open Sans", sans-serif; white-space: nowrap; opacity: 0; } .lm-tag.on { opacity: 1; animation: lm-pop .25s; } @keyframes lm-pop { from { transform: scale(.6); } }
-.lm-tag.gold { background: #f3d48c; } .lm-tag.good { background: #169a55; color: #fff; } .lm-tag.bad { background: #8f1f2b; color: #fff; }
-.lm-p.out .lm-chip { filter: grayscale(1) brightness(.7); transform: rotate(-16deg) scale(.86); } .lm-p.out > b { opacity: .7; } .lm-p.walked .lm-chip { transform: scale(.92); }
-.lm-p.win .lm-chip { animation: lm-hop .5s ease-in-out infinite alternate; } @keyframes lm-hop { to { translate: 0 -30px; } }
-@media (prefers-reduced-motion: reduce) { .lm-in, .lm-p.win .lm-chip, .lm-shower img { animation: none; } .lm-shower { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lm-in, .lm-p .lm-chip, .lm-face, .lm-shower img { animation: none !important; } .lm-shower { display: none; } }
 
 /* ---------- the phone ---------- */
-body.phone.on-felt[data-felt="lk-vault"][data-felt] { background: radial-gradient(ellipse 120% 70% at 50% 40%, #3f6f69, #234843 60%, #142f2c) fixed; background-color: #234843; }
-body.phone[data-felt="lk-vault"]:has(.lp-choose) { background: linear-gradient(rgba(14,38,36,.94), rgba(14,38,36,.72) 26%, rgba(14,38,36,.1) 44%, rgba(14,38,36,.1) 66%, rgba(14,38,36,.85)), url(/brand/last-million/phone.webp) center / cover fixed !important; }
+body.phone.on-felt[data-felt="lk-vault"][data-felt] { background: linear-gradient(rgba(3,26,15,.1), rgba(3,26,15,.45)), url(/brand/last-million/gallery/room.webp) 50% 30% / auto 170% fixed; background-color: #0b3d25; }
 body.phone[data-felt="lk-vault"] #pad { padding: 22px clamp(26px, 11vw, 44px) calc(30px + env(safe-area-inset-bottom)); }
 body.phone[data-felt="lk-vault"] .pk-rapid { justify-content: center; gap: 22px; } body.phone[data-felt="lk-vault"] #pad .pk-rapid .pk-q { margin: 0; text-align: center; font: 800 1.35rem/1.25 "Open Sans", sans-serif; }
 body.phone[data-felt="lk-vault"] .pk-meta { background: none; border: 0; padding: 0; color: var(--lm-gold); font: 700 1.05rem "Open Sans", sans-serif; }
 body.phone[data-felt="lk-vault"] .pk-tiles { grid-template-columns: 1fr; gap: 13px; margin: 0; }
-body.phone[data-felt="lk-vault"] .pk-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; padding: 8px 18px 8px 10px; border: 0; border-radius: 34px; background: rgba(10,32,30,.8); color: #fff; box-shadow: inset 0 0 0 2px rgba(230,200,130,.6); font: 700 1.1rem/1.15 "Open Sans", sans-serif; text-align: left; }
-body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; background: none; } body.phone[data-felt="lk-vault"] .pk-tile.hit { background: #f3d48c; color: #12302d; animation: none; }
-.lp-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-.lp-big { font: 900 3.7rem/1 "Big Shoulders Display", "Open Sans", sans-serif; color: #fff; text-wrap: balance; } .cash .lp-big { color: var(--lm-gold); font-size: 4.6rem; }
+body.phone[data-felt="lk-vault"] .pk-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; padding: 8px 18px 8px 10px; border: 0; border-radius: 34px; background: rgba(255,255,255,.17); color: #fff; font: 700 1.1rem/1.15 "Open Sans", sans-serif; text-align: left; }
+body.phone[data-felt="lk-vault"] .pk-tile .k { flex: none; width: 46px; height: 46px; background: none; } body.phone[data-felt="lk-vault"] .pk-tile.hit { background: var(--lm-gold); color: #12301f; animation: none; }
+.lp-page { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.lp-big { font: 800 2.5rem/1.1 "Open Sans", sans-serif; color: #fff; text-wrap: balance; } .cash .lp-big { color: var(--lm-gold); }
 body.phone[data-felt="lk-vault"] .lp-line { margin: 0; font: 700 1.1rem/1.4 "Open Sans", sans-serif; color: #fff; text-wrap: balance; }
-.lp-choose { flex: 1; display: flex; flex-direction: column; } .lp-choose .pk-bar { flex: none; } .lp-top { margin-top: 20px; } .lp-choose .lp-big { font-size: min(3.2rem, 13vw); white-space: nowrap; } .lp-choose .lp-line { margin-top: 6px; } .lp-tank { flex: 1; min-height: 20px; }
-.lp-btns { display: grid; gap: 14px; } .lp-btns .lm-btn { height: 92px; padding: 0 24px; } .lp-btns .lm-btn small { font-size: 1rem; } .lp-btns .lm-btn b { font-size: 2.9rem; margin-top: 2px; } .lp-btns .lm-btn.hit { outline: 4px solid #fff; }
-@media (orientation: landscape) and (max-height: 520px) { .lp-top { margin-top: 8px; } .lp-choose .lp-big { font-size: 2.4rem; } .lp-tank { display: none; } .lp-choose { justify-content: space-between; } .lp-btns { grid-template-columns: 1fr 1fr; } }
+.lp-pile { position: relative; width: 0; height: min(46vh, 320px); --s: 84px; } .lp-pile .lm-heap { position: absolute; left: 0; bottom: 6px; }
+.lp-choose { flex: 1; display: flex; flex-direction: column; } .lp-choose .pk-bar { flex: none; } .lp-top { flex: 1; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; } .lp-choose .lm-about { font-size: 1.3rem; } .lp-choose .lm-about small { font-size: 1.05rem; } .lp-choose .lm-subject { width: 56px; height: 56px; } .lp-choose .lp-big { font-size: 1.9rem; }
+.lp-btns { display: grid; gap: 14px; margin-bottom: 14px; } .lp-btn { all: unset; box-sizing: border-box; min-height: 84px; padding: 10px 24px; border-radius: 28px; display: grid; align-content: center; text-align: center; color: #fff; background: rgba(255,255,255,.17); cursor: pointer; } .lp-btn b { font: 800 1.35rem/1.2 "Open Sans", sans-serif; } .lp-btn span { font: 800 1.3rem/1.3 "Open Sans", sans-serif; color: var(--lm-gold); } .lp-btn.hit { background: var(--lm-gold); } .lp-btn.hit :is(b, span) { color: #12301f; } .lp-choose .lp-foot { margin-top: 16px; text-align: center; font-size: 1rem; }
+@media (orientation: landscape) and (max-height: 520px) { .lp-btns { grid-template-columns: repeat(3, 1fr); } .lp-choose .lp-big { font-size: 1.4rem; } .lp-pile { height: 130px; zoom: .5; } }

@@ -1,10 +1,9 @@
-// The Last Million (Kevin 2026-12-25, it replaced The Ladder): a money quiz where one wrong answer and you're out.
-// Everybody gets the same question. Each right answer drops its share of that question's money in the glass tank, and a wrong answer
-// (or no answer) sends you out with nothing. After every question whoever is left chooses in secret: walk now with an equal share of
-// the tank, or stay. The last one left can take the lot. Ten questions with every answer right put exactly a million in the tank.
-// Party: up to 8, answers and choices on the phones; anyone out or gone can still answer along for fun. One person on their own plays computer players (lib/rivals.js).
+// The Last Million (redesigned with Kevin 2026-12-29: "a game where you can build up and up and up to get as high a score as possible"): a money quiz with no top score.
+// Everybody starts with $10,000 and sits on it. Before each of the fifteen questions the TV shows its subject and how hard it is, and everybody chooses in secret how much to go for:
+// a tenth of their pile, half of it, or the whole lot again. Then the question. Right adds that much, wrong loses half of it. Nobody ever goes out; the biggest pile at the end wins.
+// Big moments are paintings lowered down the wall (lib/gallery.js). Party: up to 8, choices and answers on the phones. One person on their own plays computer players (lib/rivals.js).
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/lastmillion.css).
-import { h, shuffle, countdown, lifecycle, timerBar } from "../lib/util.js";
+import { h, shuffle, clock, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { earn, tally } from "../lib/trophies.js";
@@ -13,20 +12,28 @@ import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { bank } from "../data/questions.js";
+import { subjectChipSvg, subjectName } from "../data/subjects.js";
 import { factsFor } from "../data/facts.js";
 import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
 import { musicStart, loadSong } from "../lib/music.js";
-import { tank, vaultReady, vaultSfx as sfx, money, shower } from "../lib/vault.js";
+import { heap, vaultReady, vaultSfx as sfx, cash, shower } from "../lib/vault.js";
+import { playPainting, warmGallery } from "../lib/gallery.js";
 import { brief } from "../lib/brief.js";
 import { withRivals, think, knows, slip } from "../lib/rivals.js";
 
-const PRIZES = [20_000, 30_000, 50_000, 60_000, 80_000, 100_000, 120_000, 150_000, 180_000, 210_000]; // adds up to a million
-const MS = 20_000, SOLO_MS = 30_000, CHOOSE_MS = 12_000;
-const down = (n) => Math.floor(n / 100) * 100; // money moves in hundreds
+const ROUNDS = 15, START = 10_000, MS = 20_000, SOLO_MS = 30_000, CHOOSE_MS = 14_000;
+const LEVELS = [1, 1, 2, 1, 2, 2, 3, 1, 2, 3, 2, 1, 3, 2, 3], HARD = ["", "An easy one", "A tricky one", "A hard one"]; // how hard each question is
+const down = (n) => Math.max(100, Math.floor(n / 100) * 100); // money moves in hundreds
+/** How much somebody with this pile can go for. */
+const STAKES = [{ id: "tenth", label: "A bit more", of: (n) => down(n / 10) }, { id: "half", label: "Half as much again", of: (n) => down(n / 2) }, { id: "double", label: "Double it", of: (n) => n }];
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
-const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
-const COUNT = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+const SAYS = {
+  wave: [["Bath time’s", "never paid", "so well!"], ["Surf’s up,", "darlings!"], ["I should", "wash more", "often."]],
+  ohno: [["That was my", "boat money!"], ["I liked", "that money."], ["Somebody", "shut the", "window!"]],
+  portrait: [["Get my", "good side.", "They’re all", "good."], ["Make me", "look rich."]],
+  shred: [["Much better."], ["I had it", "redecorated."], ["It suits", "the room."]], shredded: [["I was still", "posing!"], ["That was", "a good hair", "day!"], ["Do you mind?"]],
+};
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
 
@@ -37,9 +44,8 @@ export default async function play(root, game) {
   if (film) warm(GOLDIE_FILM);
   const subject = await intro(ui.body, game, {
     subjects: true,
-    rules: ["Everyone gets the same question, and every right answer drops money in the tank.", "One wrong answer, or no answer, and you’re out with nothing.",
-      "After each question, choose in secret: walk now with your share of the tank, or stay in for more.",
-      "When somebody goes out, their share stays in the tank for whoever is left.", "Ten questions, a million at most. The biggest haul wins."],
+    rules: [`Everyone starts with ${cash(START)} and sits on it. The higher the pile, the higher you go.`, "Before each question you see its subject and how hard it is. Then choose in secret how much to go for.",
+      "Go for a tenth of your pile, half of it, or double the lot.", "Right and you win it. Wrong, or no answer, and you lose half of what you went for.", "Fifteen questions and no top score. The biggest pile wins."],
   });
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
@@ -53,33 +59,40 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
 
-  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0];
-  players.forEach((p) => { p.state = "in"; p.score = 0; });
-  const still = () => players.filter((p) => p.state === "in");
-  const all = fresh("q", bank(subject)), byLevel = [1, 2, 3].map((d) => all.filter((q) => q.d === d));
-  const deal = (i) => { for (const l of [i < 3 ? 0 : i < 7 ? 1 : 2, 1, 2, 0]) if (byLevel[l].length) return byLevel[l].shift(); return null; }; // they get harder
-  const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "lm", ...msg });
-  let pot = 0, no = 0;
-  const share = () => down(pot / Math.max(1, still().length));
+  warmGallery(() => life.alive);
 
-  /* ---------- the vault ---------- */
-  const n = players.length, gap = Math.min(228, 912 / n), size = n > 6 ? 92 : n > 4 ? 104 : 118; // eight fit between the left edge and the tank
-  const bar = timerBar(), box = h("div", { class: "lm-box", "aria-live": "polite" }), vault = tank(), row = h("div", { class: "lm-row" }), spot = new Map();
+  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0];
+  players.forEach((p) => { p.score = START; });
+  const all = fresh("q", bank(subject)), byLevel = [1, 2, 3].map((d) => all.filter((q) => q.d === d));
+  const deal = (i) => { const d = LEVELS[i] - 1; for (const l of [d, 1, 0, 2]) if (byLevel[l].length) return byLevel[l].shift(); return null; };
+  const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "lm", ...msg });
+  const place = (p) => 1 + players.filter((x) => x.score > p.score).length;
+  let no = 0;
+
+  /* ---------- the room ---------- */
+  const n = players.length, gap = Math.min(260, 1504 / n), size = n > 6 ? 66 : n > 4 ? 74 : 82, spot = new Map(), row = h("div", { class: "lm-row" }), hands = h("div", { class: "lm-hands" });
   players.forEach((p, i) => {
-    const chip = chipEl(p, "lm-chip"), tag = h("span", { class: "lm-tag" });
-    const el = h("div", { class: "lm-p", "data-pid": String(p.id), style: { left: `${529 + (i - (n - 1) / 2) * gap}px`, "--s": `${size}px`, "--w": `${gap - 8}px` } }, chip, h("b", {}, p.name), tag);
-    row.append(el); spot.set(p.id, { el, tag });
+    const pile = heap(chipEl(p, "lm-chip"), size), sum = h("span", { class: "lm-sum" }, cash(p.score)), tag = h("span", { class: "lm-tag" });
+    const el = h("div", { class: "lm-p", "data-pid": String(p.id), style: { left: `${800 + (i - (n - 1) / 2) * gap}px`, "--s": `${size}px`, "--w": `${gap - 10}px` } }, pile.el);
+    // their name and money on an auction paddle, bobbing behind the frame along the bottom (Kevin 2026-12-29); it goes up when they lock in
+    const paddle = h("div", { class: "lm-paddle", style: { left: el.style.left, "--w": `${Math.min(196, gap - 14)}px`, "--c": p.color.startsWith("--") ? `var(${p.color})` : p.color, "--d": `${(-i * 1.37 % 4).toFixed(2)}s` } }, h("div", { class: "lm-face" }, h("b", {}, p.name), h("div", {}, sum, tag)));
+    row.append(el); hands.append(paddle); pile.set(p.score); spot.set(p.id, { el, tag, sum, pile, paddle, shown: p.score });
   });
-  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-bg" }), vault.el, box, row);
+  const secs = h("span", {}, "Get ready"), qno = h("span", {}, `${ROUNDS} questions`), plaque = (cls, t) => h("div", { class: "lm-plaque " + cls }, h("i"), t, h("i"));
+  const foot = h("div", { class: "lm-foot" }, plaque("l", qno), plaque("r", secs)), box = h("div", { class: "lm-box", "aria-live": "polite" });
+  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-room" }, h("div", { class: "lm-bg" }), row), hands, box), ticks = timerBar();
+  /** The clock on the right-hand plaque. */
+  const bar = { set(f) { ticks.set(f); const s = Math.ceil(clock.left / 1000); secs.textContent = s > 0 ? `${s} second${s === 1 ? "" : "s"}` : "Time’s up"; } }, quiet = (t) => { secs.textContent = t; };
   let placed = false;
-  const place = () => {
-    if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
-    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
-    const k = lp ? Math.min(w / 1540, innerHeight / 720) : Math.min(w / 1600, innerHeight / 900);
-    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 446 : 450) * k}px) scale(${k})`;
+  const lay = () => {
+    if (!stage.isConnected && placed) { window.removeEventListener("resize", lay); return; }
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = lp ? Math.min(w / 1540, innerHeight / 836) : Math.min(w / 1600, innerHeight / 900);
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight - 900 * k}px) scale(${k})`; // it stands on the bottom of the screen; the wall goes on above
+    const wide = Math.max(1600, w / k + 2); stage.style.setProperty("--wide", `${wide}px`); foot.style.cssText = `left:${x0}px;height:${95 * k}px;--k:${k}`;
+    box.style.top = `${lp ? 72 : 80 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3)}px`;
   };
-  ui.body.replaceChildren(bar.el, stage); place(); placed = true;
-  window.addEventListener("resize", place);
+  ui.body.replaceChildren(ticks.el, stage, foot); lay(); placed = true;
+  window.addEventListener("resize", lay);
 
   /** Waits, standing still while the game is paused. skip: a click, Enter or Space moves on early. */
   const hold = (ms, skip = false) => new Promise((done) => {
@@ -89,25 +102,52 @@ export default async function play(root, game) {
     window.addEventListener("gamesroom:leave", end);
     if (skip) setTimeout(() => { window.addEventListener("keydown", key); stage.addEventListener("click", end); }, 500);
   });
-  const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `lm-tag ${text ? "on" : ""} ${cls}`; };
-  /** Everybody's place in the game: still in, walked (with their money) or out. */
-  const paint = () => players.forEach((p) => { spot.get(p.id).el.className = `lm-p ${p.state}`; if (p.state === "walked") tag(p, money(p.score), "gold"); else tag(p, p.state === "out" ? "Out" : "", "bad"); });
-  const show = (cls, ...kids) => { const d = h("div", { class: `lm-in ${cls}` }, kids.flat().filter(Boolean)); box.replaceChildren(d); if (d.scrollHeight > d.clientHeight + 4) d.classList.add("tight"); return d; };
-  const kick = (t) => h("div", { class: "lm-k" }, t), big = (t) => h("div", { class: "lm-big" }, t), line = (t, c = "") => (t ? h("p", { class: c }, t) : null);
-  const hud = () => { ui.hud("Question", `${Math.max(1, no)} of ${PRIZES.length}`); ui.hud("Still in", still().length); };
+  const tag = (p, text = "", cls = "") => { const t = spot.get(p.id).tag; t.textContent = text; t.className = `lm-tag ${text ? "on" : ""} ${cls}`; spot.get(p.id).paddle.classList.toggle("bid", !!text); };
+  const clearTags = () => players.forEach((p) => tag(p));
+  const show = (cls, ...kids) => { const d = h("div", { class: `lm-in ${cls}` }, kids.flat().filter(Boolean)); box.replaceChildren(d); return d; };
+  const line = (t, c = "") => (t ? h("p", { class: c }, t) : null), big = (t) => h("div", { class: "lm-big" }, t);
+  /** Somebody's money changes: their paddle goes up with how much, the piles grow or shrink, and then the amount counts to where it is now. */
+  function pay(p, to) {
+    const s = spot.get(p.id), from = s.shown, up = to > from; s.shown = to; s.pile.set(to); tag(p, `${up ? "+" : "−"}${cash(Math.abs(to - from))}`, up ? "good" : "bad"); s.el.classList.remove("up", "down"); void s.el.offsetWidth; s.el.classList.add(up ? "up" : "down");
+    setTimeout(() => {
+      if (!s.sum.isConnected) return; tag(p); const t0 = performance.now();
+      const step = () => { if (s.shown !== to) return; const f = Math.min(1, (performance.now() - t0) / 900), e = 1 - (1 - f) ** 3; s.sum.classList.toggle("long", to >= 1e8); s.sum.textContent = cash(f === 1 ? to : Math.round((from + (to - from) * e) / 100) * 100); if (f < 1 && s.sum.isConnected) requestAnimationFrame(step); }; step();
+    }, 1700);
+  }
+
+  /* ---------- how much? Map(player id -> stake) ---------- */
+  async function choose(q) {
+    const local = !remote, top = () => [h("div", { class: "lm-about" }, Object.assign(h("i", { class: "lm-subject" }), { innerHTML: subjectChipSvg(q.s) }), h("span", {}, subjectName(q.s), h("small", {}, HARD[q.d]))), big(local ? "How much will you go for?" : "How much will everyone go for?")];
+    clearTags(); sfx("choose");
+    // computer players: the good ones are braver, and so is anybody a long way behind
+    const best = Math.max(...players.map((p) => p.score)), cpu = (p) => { const r = Math.random(), brave = .1 + p.skill * .35 + (p.score * 4 < best ? .25 : 0) - (q.d - 1) * .08; return r < brave ? "double" : r < brave + .45 ? "half" : "tenth"; };
+    const decided = (pid) => { tag(players.find((x) => x.id === pid), "Decided", "gold"); sfx("lock"); }, picks = new Map(), stakeOf = (p) => STAKES.find((s) => s.id === picks.get(p.id)) || STAKES[0];
+    const card = (s, on) => h(on ? "button" : "div", { class: `lm-stake ${s.id}`, type: on ? "button" : null, onclick: on }, h("b", {}, s.label), h("span", {}, local ? `+${cash(s.of(me.score))}` : { tenth: "A tenth of your pile", half: "Half of your pile", double: "Your whole pile" }[s.id]));
+    const rule = line("Get it wrong and you lose half of what you went for.");
+    if (local) {
+      const bots = think(players, CHOOSE_MS, cpu, { onAnswer: decided, to: .5 }), mine = await new Promise((done) => {
+        const onKey = (e) => { const i = "123".indexOf(e.key); if (i >= 0 && e.key) { e.preventDefault(); end(STAKES[i].id); } }, bye = () => end("tenth");
+        function end(v) { window.removeEventListener("keydown", onKey); window.removeEventListener("gamesroom:leave", bye); done(v); }
+        window.addEventListener("keydown", onKey); window.addEventListener("gamesroom:leave", bye);
+        const cards = STAKES.map((s) => card(s, (e) => { e.stopPropagation(); end(s.id); })); quiet("No rush"); show("choose", top(), h("div", { class: "lm-stakes" }, cards), rule); cards[1].focus({ preventScroll: true });
+      });
+      picks.set(me.id, mine); for (const [pid, a] of bots.done()) picks.set(pid, a.value); decided(me.id);
+    } else {
+      show("choose", top(), h("div", { class: "lm-stakes" }, STAKES.map((s) => card(s))), rule);
+      const got = await collect(players, (p) => ({ kind: "buttons", look: "vault", skin: "lk-vault", pile: p.score, subject: q.s, hard: HARD[q.d], buttons: STAKES.map((s) => ({ id: s.id, label: s.label, add: s.of(p.score) })) }), { ms: CHOOSE_MS, bar, cpu, onAnswer: decided });
+      for (const [pid, a] of got) picks.set(pid, a.value);
+    }
+    return new Map(players.map((p) => { const s = stakeOf(p); return [p.id, { id: s.id, add: s.of(p.score) }]; }));
+  }
 
   /* ---------- one question: Map(player id -> { value, ok }) ---------- */
-  async function ask(q, prize) {
+  async function ask(q, stakes) {
     markSeen("q", q);
-    const opts = shuffle([q.a, ...q.w]), playing = still(), local = !remote && me.state === "in", ms = remote ? MS : SOLO_MS;
-    const cpu = (p) => (p.state !== "in" ? undefined : knows(p, no * .06) ? q.a : slip(opts, q.a));
+    const opts = shuffle([q.a, ...q.w]), local = !remote, ms = remote ? MS : SOLO_MS, cpu = (p) => (knows(p, (q.d - 1) * .4) ? q.a : slip(opts, q.a));
     const btns = opts.map((o, i) => { const b = h(local ? "button" : "div", { class: "lm-ans" }, answerChip(i, "key"), h("span", { class: "label" }, o)); b.dataset.value = o; return b; });
-    const text = h("p", { class: "question" }, q.q);
-    show("ask", kick(`Worth ${money(prize)} if everyone’s right`), text, h("div", { class: "lm-answers" }, btns));
-    fit(text, 40, 22); btns.forEach((b) => fit(b.lastChild, 26, 14));
-    paint(); sfx("ask");
-    const res = new Map();
-    const lock = (pid) => { tag(players.find((x) => x.id === pid), "Locked in", "gold"); sfx("lock"); };
+    const text = h("p", { class: "question" }, q.q); show("ask", text, h("div", { class: "lm-answers" }, btns));
+    fit(text, 42, 24); btns.forEach((b) => fit(b.lastChild, 25, 14)); clearTags(); sfx("ask");
+    const res = new Map(), lock = (pid) => { tag(players.find((x) => x.id === pid), "Locked in", "gold"); sfx("lock"); };
     if (local) {
       const bots = think(players, ms, cpu, { onAnswer: lock }), value = await new Promise((done) => {
         const t = life.track(countdown(ms, (l) => bar.set(l / ms), () => end(null)));
@@ -118,122 +158,68 @@ export default async function play(root, game) {
         btns.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(opts[i]); }));
         btns[0].focus({ preventScroll: true });
       });
-      res.set(me.id, { value, ok: value === q.a });
-      for (const [pid, a] of bots.done()) res.set(pid, { value: a.value, ok: a.value === q.a });
-    } else if (!remote) { // the person at the TV is out or has walked: watch the others, quickly
-      const bots = think(players, 9000, cpu, { onAnswer: lock, from: .15, to: .4 }); await hold(4400, true); if (!life.alive) return res;
-      for (const [pid, a] of bots.done()) res.set(pid, { value: a.value, ok: a.value === q.a });
-      res.set(me.id, { value: null, ok: false });
+      res.set(me.id, { value, ok: value === q.a }); for (const [pid, a] of bots.done()) res.set(pid, { value: a.value, ok: a.value === q.a });
     } else {
-      // everyone gets the question, but only the players still in hold it up
-      let allIn; const waiting = new Set(playing.map((p) => p.id)), until = new Promise((r) => (allIn = r));
-      const ans = await collect(players, (p) => ({ kind: "choice", q: q.q, options: opts, skin: "lk-vault", look: "rapid", meta: p.state === "in" ? `Worth ${money(prize)}` : "Just for fun" }),
-        { ms, bar, until, cpu, pace: me.cpu || me.state === "in" ? {} : { from: .1, to: .3 }, onAnswer: (pid) => { if (!waiting.delete(pid)) return; lock(pid); if (!waiting.size) allIn(); } });
+      const ans = await collect(players, (p) => ({ kind: "choice", q: q.q, options: opts, skin: "lk-vault", look: "rapid", meta: `Going for ${cash(stakes.get(p.id).add)}` }), { ms, bar, cpu, onAnswer: lock });
       players.forEach((p) => { const a = ans.get(p.id); res.set(p.id, { value: a ? a.value : null, ok: !!a && a.value === q.a }); });
     }
     if (!life.alive) return res;
-    for (const p of players) if (!res.has(p.id)) res.set(p.id, { value: null, ok: false }); // computer players who are out don't answer
     btns.forEach((b) => { const right = b.dataset.value === q.a; b.classList.add(right ? "correct" : "off"); if (local && !right && res.get(me.id).value === b.dataset.value) b.classList.add("wrong"); });
-    playing.forEach((p) => tally(p, res.get(p.id).ok)); playing.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
-    sfx(playing.some((p) => res.get(p.id).ok) ? "right" : "wrong");
-    await hold(1400);
+    quiet("Answers in"); players.forEach((p) => { const r = res.get(p.id), i = opts.indexOf(r.value); tally(p, r.ok); tag(p, i < 0 ? "No answer" : `Said ${"ABCD"[i]}`, r.ok ? "good" : "bad"); });
+    sfx(players.some((p) => res.get(p.id).ok) ? "right" : "wrong");
+    await hold(1300);
     return res;
   }
 
-  /* ---------- walk or stay: returns the players who walk ---------- */
-  async function choose() {
-    const inn = still(), each = share(), alone = inn.length === 1, next = PRIZES[no];
-    const walkSays = alone ? "Take the lot" : "Walk now with your share", staySays = alone ? "Stay, and play for" : "Stay, with this in the tank";
-    const stayFor = alone ? pot + next : pot;
-    const card = (id, small, n, on) => h(on ? "button" : "div", { class: `lm-btn ${id}`, type: on ? "button" : null, onclick: on }, h("small", {}, small), h("b", {}, money(n)));
-    paint(); sfx("choose");
-    // the later it gets, the more of the computer players take the money and run; the good ones hang on longer
-    const cpu = (p) => (Math.random() < (no - 2) * .09 * (1.4 - p.skill) * (alone ? .7 : 1) ? "walk" : "stay"), decided = (pid) => { tag(players.find((x) => x.id === pid), "Decided", "gold"); sfx("lock"); };
-    if (!remote && me.state === "in") {
-      const bots = think(inn, CHOOSE_MS, cpu, { onAnswer: decided }); inn.forEach((p) => p !== me && tag(p, "Deciding"));
-      const mine = await new Promise((done) => {
-        const end = (v) => { window.removeEventListener("gamesroom:leave", bye); done(v); }, bye = () => end(false);
-        const walk = card("walk", walkSays, each, (e) => { e.stopPropagation(); end(true); }), stay = card("stay", staySays, stayFor, (e) => { e.stopPropagation(); end(false); });
-        window.addEventListener("gamesroom:leave", bye);
-        show("choose", kick("One wrong answer and it’s gone"), big("Walk or stay?"), h("div", { class: "lm-btns" }, walk, stay));
-        stay.focus({ preventScroll: true });
-      });
-      const said = bots.done(); return inn.filter((p) => (p === me ? mine : said.get(p.id)?.value === "walk"));
-    }
-    show("choose", kick(alone ? `Only ${inn[0].name} is left` : `${COUNT[inn.length]} still in, choosing in secret`), big(alone ? "Take it all?" : "Who’s walking?"), h("div", { class: "lm-btns" }, card("walk", walkSays, each), card("stay", staySays, stayFor)));
-    inn.forEach((p) => tag(p, "Deciding"));
-    if (!remote) { const bots = think(inn, 5000, cpu, { onAnswer: decided, to: .5 }); await hold(2600, true); const said = bots.done(); return inn.filter((p) => said.get(p.id)?.value === "walk"); }
-    players.filter((p) => p.state !== "in").forEach((p) => tell(p, { step: "wait", big: "Walk or stay?", text: `${alone ? `${inn[0].name} is` : "They’re"} deciding now.` }));
-    const got = await collect(inn, { kind: "buttons", look: "vault", skin: "lk-vault", left: inn.length, pot, share: each, stay: stayFor, alone, buttons: [{ id: "walk", label: "Walk" }, { id: "stay", label: "Stay" }] },
-      { ms: CHOOSE_MS, bar, cpu, pace: me.state === "in" ? {} : { from: .1, to: .3 }, onAnswer: decided });
-    return inn.filter((p) => got.get(p.id)?.value === "walk");
+  /* ---------- the paintings: at most one after a question, and never two questions running ---------- */
+  let hung = null, last = -2; const shown = { wave: 0, ohno: 0, portrait: 0, shred: 0 }, bags = {};
+  const pickSay = (k) => { if (!bags[k]?.length) bags[k] = shuffle([...SAYS[k]]); return bags[k].pop(); };
+  async function painting(moves) {
+    if (last === no - 1 && no < ROUNDS) return;
+    const order = [...players].sort((a, b) => b.score - a.score), lead = order.length > 1 && order[0].score > order[1].score ? order[0] : null, most = (l) => [...l].sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from))[0], can = [];
+    const up = most(moves.filter((m) => m.ok && m.id === "double")), lost = most(moves.filter((m) => !m.ok && m.id !== "tenth" && m.from - m.to >= 1000));
+    if (lead && hung && lead !== hung && shown.shred < 3) can.push(["shred", { who: lead, old: hung, title: `Portrait of ${lead.name}, in Front`, sum: `${lead.name} takes the lead with ${cash(lead.score)}`, say: pickSay("shred"), oldSay: pickSay("shredded") }]);
+    if (lead && !hung && no > 2) can.push(["portrait", { who: lead, title: `Portrait of ${lead.name}, in Front`, sum: `${lead.name} is in the lead with ${cash(lead.score)}`, say: pickSay("portrait") }]);
+    if (up && no > 1 && shown.wave < 2) can.push(["wave", { who: up.p, title: "The Great Wave of Cash", sum: `${up.p.name} doubles up: ${cash(up.from)} is now ${cash(up.to)}`, say: pickSay("wave") }]);
+    if (lost && shown.ohno < 2) can.push(["ohno", { who: lost.p, title: "The Oh No", sum: `${lost.p.name} loses ${cash(lost.from - lost.to)}`, say: pickSay("ohno") }]);
+    if (!can.length) return;
+    can.sort((a, b) => shown[a[0]] - shown[b[0]]); const [kind, cast] = can[0]; shown[kind]++; last = no; if (cast.who === lead && (kind === "portrait" || kind === "shred")) hung = lead;
+    box.replaceChildren(); clearTags(); quiet("Do not touch"); players.forEach((p) => tell(p, { step: "wait", big: cast.title, text: "Eyes on the TV." }));
+    await playPainting(kind, cast, { stage, go: sfx, alive: () => life.alive }); if (life.alive) await hold(500);
   }
 
   /* ---------- the game ---------- */
-  let quiet = 0, end = "";
-  hud(); paint();
-  show("title", big("The Last Million"), line(`${names(players.map((p) => p.name))}. One wrong answer and you’re out.`));
-  players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: "One wrong answer and you’re out with nothing." }));
+  show("title", big("The Last Million"), line(`${names(players.map((p) => p.name))}. You each have ${cash(START)}. Make it grow.`));
+  players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: `You have ${cash(START)}. Make it grow.` }));
   await hold(3400); // the curtain is still opening for the first second or so
-
-  while (life.alive && !end) {
-    const q = deal(no); if (!q) { end = "dry"; break; }
-    const prize = PRIZES[no]; no++; hud();
-    const playing = still(), res = await ask(q, prize); if (!life.alive) return;
-    const good = playing.filter((p) => res.get(p.id).ok), bad = playing.filter((p) => !res.get(p.id).ok);
-    quiet = playing.every((p) => !p.cpu && res.get(p.id).value === null) ? quiet + 1 : 0;
-    const add = good.length === playing.length ? prize : down((prize * good.length) / playing.length);
-    bad.forEach((p) => { p.state = "out"; }); hud(); paint();
-    pot += add; if (add) { vault.set(pot); sfx("cash"); }
-    if (bad.length) sfx("out");
-    const it = `It was ${q.a}${stop(q.a)}`, fact = line(factsFor(q.key || q.q, q.why)[0], "lm-fact"), v = (p) => res.get(p.id).value;
-    if (!good.length) show("say", kick(it), big(playing.length > 1 ? "Everybody’s out!" : `${playing[0].name} is out!`), line(pot ? `The vault keeps the last ${money(pot)}.` : "And the tank is still empty."), fact);
-    else if (bad.length) show("say", kick(it), big(bad.length === 1 ? `${bad[0].name} is out!` : bad.length < 4 ? `${names(bad.map((p) => p.name))} are out!` : `${bad.length} players are out!`), line(bad.length === 1 ? (v(bad[0]) === null ? `${bad[0].name} ran out of time.` : `${bad[0].name} said ${v(bad[0])}${stop(v(bad[0]))}`) : `${money(add)} more in the tank.`), fact);
-    else show("say", kick(it), big(playing.length === 1 ? `${playing[0].name} is right!` : "Everyone’s right!"), line(`${money(add)} more in the tank.`), fact);
-    for (const p of players) { const r = res.get(p.id);
-      if (playing.includes(p)) tell(p, r.ok ? { step: "safe", add: down(prize / playing.length), pot } : { step: "out", a: q.a, late: r.value === null });
-      else tell(p, { step: "fun", ok: r.ok, a: q.a, none: r.value === null, won: p.score }); }
-    await hold(fact ? 6000 : 4400, true); if (!life.alive) return;
-    if (!good.length) { end = "bust"; break; }
-    if (no === PRIZES.length) { // made it through all ten: whoever is left splits the tank
-      const each = share(); good.forEach((p) => { p.state = "walked"; p.score = each; }); end = "top"; break;
-    }
-    const inn = still(), each = share(), walkers = await choose(); if (!life.alive) return;
-    if (!walkers.length) {
-      { sfx("stay"); show("say", kick("Nobody’s walking"), big(inn.length === 1 ? `${inn[0].name} stays!` : "They all stay!"), line(`Next question: ${money(PRIZES[no])}.`)); paint(); await hold(2200, true); }
-      continue;
-    }
-    walkers.forEach((p) => { p.state = "walked"; p.score = each; });
-    pot = walkers.length === inn.length ? 0 : pot - each * walkers.length;
-    vault.set(pot); sfx("walk"); hud(); paint();
-    walkers.forEach((p) => tell(p, { step: "walked", won: each }));
-    const rest = still();
-    show("say", kick(rest.length ? `${money(pot)} left in the tank` : "The tank is empty"), big(walkers.length < 4 ? `${names(walkers.map((p) => p.name))} ${walkers.length > 1 ? "walk" : "walks"}!` : `${walkers.length} players walk!`),
-      line(`${walkers.length > 1 ? `${money(each)} each.` : `${money(each)}, safe and sound.`}`), rest.length ? line(`${names(rest.map((p) => p.name))} ${rest.length > 1 ? "stay" : "stays"} in.`) : null);
-    await hold(4200, true); if (!life.alive) return;
-    if (!rest.length) end = "walked";
+  while (life.alive && no < ROUNDS) {
+    const q = deal(no); if (!q) break;
+    no++; qno.textContent = no === ROUNDS ? "Last question" : `Question ${no} of ${ROUNDS}`;
+    const stakes = await choose(q); if (!life.alive) return;
+    await hold(remote ? 700 : 300); if (!life.alive) return;
+    const res = await ask(q, stakes); if (!life.alive) return;
+    const moves = players.map((p) => { const r = res.get(p.id), { id, add } = stakes.get(p.id), from = p.score, to = r.ok ? from + add : down(from - add / 2); p.score = to; return { p, id, ok: r.ok, from, to, late: r.value === null }; });
+    clearTags(); moves.forEach((m) => { if (m.to !== m.from) pay(m.p, m.to); });
+    if (moves.some((m) => m.ok)) sfx("up"); if (moves.some((m) => !m.ok)) sfx("down");
+    const f = factsFor(q.key || q.q, q.why)[0]; if (f) box.firstChild?.append(line(f, "lm-fact"));
+    moves.forEach((m) => tell(m.p, { step: m.ok ? "up" : "down", by: Math.abs(m.to - m.from), pile: m.to, place: place(m.p), of: n, a: q.a, late: m.late }));
+    await hold(f ? 5200 : 3600, true); if (!life.alive) return;
+    await painting(moves); if (!life.alive) return;
   }
   if (!life.alive) return;
 
   /* ---------- the money ---------- */
   const top = Math.max(...players.map((p) => p.score)), best = players.filter((p) => p.score === top);
-  let rain = null;
-  if (top) {
-    paint(); players.forEach((p) => { if (best.includes(p)) spot.get(p.id).el.classList.add("win"); });
-    const mil = top === 1_000_000;
-    if (end === "top" || top >= 100_000) { rain = shower(); stage.append(rain); }
-    sfx(mil ? "million" : "win");
-    show("say final", kick(end === "top" ? "All ten questions" : "The biggest haul"), big(mil ? "One million!" : best.length > 1 ? `${names(best.map((p) => p.name))}!` : `${best[0].name} wins!`),
-      line(`${money(top)}${best.length > 1 ? " each" : ""}`));
-    players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", won: p.score, who: names(best.map((x) => x.name)), top }));
-    await hold(mil ? 5600 : 3600, true); if (!life.alive) return;
-  } else { sfx("empty"); show("say", kick("Final result"), big("The vault wins!"), line("Nobody walked out with a cent.")); await hold(3200, true); if (!life.alive) return; }
-  if (top) { await playFilm(winFilm(best, top), players); if (!life.alive) return; } // the winner goes shopping
-  rain?.remove(); vault.stop();
-  window.removeEventListener("resize", place);
-  if (top === 1_000_000) best.forEach((p) => earn("million", p));
+  clearTags(); best.forEach((p) => { spot.get(p.id).el.classList.add("win"); spot.get(p.id).paddle.classList.add("bid"); }); quiet("Sold!");
+  const rain = shower(); stage.append(rain); sfx(top >= 1_000_000 ? "million" : "win");
+  show("final", big(best.length > 1 ? `${names(best.map((p) => p.name))}!` : `${best[0].name} wins!`), line(`${cash(top)}${best.length > 1 ? " each" : ""}`, "lm-total"));
+  players.forEach((p) => tell(p, { step: best.includes(p) ? "won" : "over", pile: p.score, who: names(best.map((x) => x.name)), top, place: place(p), of: n }));
+  await hold(4600, true); if (!life.alive) return;
+  await playFilm(winFilm(best, top), players); if (!life.alive) return; // the winner goes shopping
+  rain.remove(); foot.remove(); window.removeEventListener("resize", lay);
+  players.forEach((p) => { if (p.score >= 1_000_000) earn("million", p); });
   finish(ui.body, game, players, {
-    lines: top ? [best.length > 1 ? `${names(best.map((p) => p.name))} walked out with ${money(top)} each.` : `${best[0].name} walked out with ${money(top)}.`] : ["Nobody walked out with a cent."],
+    lines: [best.length > 1 ? `${names(best.map((p) => p.name))} finished on ${cash(top)} each.` : `${best[0].name} finished on ${cash(top)}.`],
     onAgain: () => play(root, game),
   });
 }
