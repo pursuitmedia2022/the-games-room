@@ -4,6 +4,8 @@
 // stepped (tools/chess/bar/film.cjs). 1600 x 900 units, the attacker comes from the left. Rooms and props: tools/chess/bar/scenes.py.
 import { h } from "./util.js";
 import { play as sound } from "./fx.js";
+import { musicDuck } from "./music.js";
+import { preload } from "./samples.js";
 
 const SRC = "/brand/chess/bar/", NAME = { P: "Pawn", R: "Rook", N: "Knight", B: "Bishop", Q: "Queen", K: "King" };
 // The pictures: width for a height of 1, the middle of the foot across the picture, and the width of the foot (printed by tools/chess/bar/paint.py).
@@ -65,7 +67,7 @@ const SCENES = {
     mv(put(it), [[0, { x: x + half, y }], ...k.tremble(x + half, y, 1000, over), [over, { x: x + half, r: -5 }, "cubic-bezier(.6,0,1,.6)"], [over + 330, { r: 90 }, "ease-out"], [over + 430, { r: 80 }, "ease-in"], [over + 530, { r: 90 }, "ease-out"], [over + 590, { r: 87 }, "ease-in"], [over + 650, { r: 90 }]]);
     mv(put(man(A, 215)), [[0, { x: -120, y: 800 }, "ease-out"], [170, { x: 30, y: 725, r: 8 }, "ease-in"], [340, { x: 170, y: 800, r: 0 }, "ease-out"], [510, { x: 290, y: 725, r: 8 }, "ease-in"], [680, { x: 400, y: 800, r: 0 }], [2150, {}, "ease-out"], [2300, { y: 745, r: -5 }, "ease-in"], [2450, { y: 800, r: 0 }, "ease-out"], [2600, { y: 745, r: 5 }, "ease-in"], [2750, { y: 800, r: 0 }]]);
     k.burst(x + half + vt * .5, y, over + 330, 12, k.bits, 210, 160, true); k.shake([[over + 330, 13]], 1.04);
-    k.say(["step", 170], ["step", 510], ["chess", on, 1], ["dun", on + 130, .55, 1500], ["gasp", 1250, .5], ["boom", over + 320, .7], ["laugh", over + 620, .4]); return over;
+    k.say(["jz-p", 0]); return over;
   },
   R(k) { // Garnish: one shove, and head first into the martini
     const { A, V, mv, put, room, at } = k, t = 860, land = 1760, at_ = 430, vt = TALL[V[1]], x = 655, y = 716, hit = x - k.foot(A, at_) / 2 - k.foot(V, vt) / 2 + 16, s = Math.min(.92, 335 / vt, 280 / k.wide(V, vt)); room("glass");
@@ -74,7 +76,7 @@ const SCENES = {
     const x1 = 1078, y1 = 262, y0 = y - vt / 2, arc = Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [t + (land - t) * u, { x: x + (x1 - x) * u, y: y0 + (y1 - y0) * u - 4 * (y0 / 2 + 50) * u * (1 - u), r: 552 * u, s: 1 + (s - 1) * u, o: 1 }]; });
     const fly = put(k.loose(V, vt)); mv(fly, [[0, { x, y: y0, o: 0 }], [t - 1, {}], ...arc, [land + 90, { y: y1 + 78, r: 566 }, "ease-in-out"], [land + 330, { y: y1 - 34, r: 544 }, "ease-in-out"], [land + 560, { y: y1 + 16, r: 558 }, "ease-in-out"], [land + 780, { y: y1 - 6, r: 550 }, "ease-in-out"], [land + 960, { y: y1, r: 553 }]], "linear");
     put(h("img", { class: "cl-near", src: pic(`s/front-${A[0]}`), alt: "" })); k.burst(1085, 262, land, 20, "wet", 330, 330, true); k.rays(x - 60, y - vt * .5, t); k.burst(x - 40, y - vt * .5, t, 12, k.bits, 300, 260); k.shake([[t, 18], [land, 9]]);
-    k.say(["rake", 280, .5], ["swipe", t - 60, .7], ["clash", t - 20, 1], ["fall", t + 220, .6], ["splash", land - 40, .9], ["laugh", land + 330, .4]); return t;
+    k.say(["jz-r", 0]); return t;
   },
   N(k) { // Smashed: a charge down the light, and the other piece comes apart like the painting it is
     const { A, V, mv, put, room, prop, at } = k, t = 880, vt = TALL[V[1]] * .98, x = 850, y = 772, gx = 1160, gy = 806, g = 330, tip = t + 170; room("smash");
@@ -88,7 +90,7 @@ const SCENES = {
     k.planes(V, vt).forEach((p, i) => { const X = x + p.x, Y = y - vt / 2 + p.y, dx = 95 + p.u * 330 - p.v * 170, dy = p.v * 90 - 60 - (i % 3) * 16, r = (i % 2 ? 1 : -.6) * (16 + i * 4) + 10, last = p.v > .3 ? 0 : 26; mv(put(p.e), [...at(t, { x: X, y: Y }, {}).slice(0, 2), [t, { o: 1 }, "cubic-bezier(.1,.8,.3,1)"], [t + 330, { x: X + dx, y: Y + dy, r, s: 1.06 }, "linear"], [k.ms - 420, { x: X + dx * 1.18, y: Y + dy + last, r: r * 1.35 }, "ease-in"], [k.ms, { y: Y + dy + 330, r: r * 2 }]]); });
     k.burst(x, y - vt * .5, t, 18, k.bits, 420, 260);
     mv(put(k.point(k.hang(A, k.wide(A, 500), 500, .46, 1))), [[0, { x: -330, y: 330, r: 26 }, "ease-out"], [190, { x: -140, y: 330, r: 4 }, "ease-in"], [400, { x: 60, y: 560, r: 26 }, "ease-out"], [620, { x: 260, y: 480, r: 2 }, "cubic-bezier(.5,0,1,.8)"], [t, { x: 520, y: 680, r: 25 }, "cubic-bezier(.1,.8,.3,1)"], [t + 260, { x: 560, y: 700, r: 17 }, "linear"], [k.ms, { x: 585, y: 710, r: 13 }]]);
-    k.shake([[t, 24], [tip + 230, 7]], 1.07); k.say(["gallop", 60, 1, 900], ["swipe", t - 120, .7], ["glass", t - 10, .9], ["clash", t, .9], ["splash", tip + 120, .7], ["ooh", t + 520, .4]); return t;
+    k.shake([[t, 24], [tip + 230, 7]], 1.07); k.say(["jz-n", 0]); return t;
   },
   B(k) { // Sliced: one clean stroke, a pause, and a slice of lemon where the middle was
     const { A, V, mv, put, room, prop, at } = k, t = 900, part = 1370, vt = TALL[V[1]], w = k.wide(V, vt), x = 800, y = 766, L = x - w / 2, T = y - vt, turned = V[1] === "N", c = CUT[V], cx = L + (turned ? w - c[0] * vt : c[0] * vt), cw = c[1] * vt, line = (u) => (c[2] * vt + (u - .5) * w * SLOPE) / vt * 100, cy = T + c[2] * vt + (cx - x) * SLOPE; room("slice");
@@ -103,7 +105,7 @@ const SCENES = {
     const run = (d) => [[0, { x: -190, y: 700, r: 4 }, "cubic-bezier(.2,.6,.3,1)"], [520, { x: 300, y: 742, r: 2 }], [t - 90, { x: 262, r: -15 }, "cubic-bezier(.7,0,.6,1)"], [t + 90, { x: 1330, y: 768, r: 24 }, "ease-out"], [t + 260, { x: 1372, r: 12 }], [t + 520, { r: 0 }], [part + 900, {}], [part + 1080, { r: -9 }], [part + 1330, { r: 0 }]].map(([a, b, e], i) => [i > 1 ? a + d : a, b, e]);
     [70, 35].forEach((d, i) => { const e = k.point(k.hang(A, k.wide(A, 430), 430, SIZE[A][1], 1)), g = put(k.point(e)); mv(e, run(d)); mv(g, [[0, { o: 0 }], [t - 70, {}], [t - 40, { o: .3 + i * .2 }], [t + 130, {}], [t + 200, { o: 0 }]], "linear"); });
     mv(put(k.man(A, 430)), run(0)); k.shake([[t + 40, 8], [part + 620, 10]], 1.05); k.burst(fx, 772, part + 620, 8, k.bits, 170, 120, true);
-    k.say(["slide", 60, .4, 600], ["swipe", t - 60, 1], ["snap", t, .6], ["trap", part - 20, .5], ["slide", part + 60, .5, 420], ["boom", part + 610, .5], ["ooh", part + 640, .4]); return t;
+    k.say(["jz-b", 0], ["swipe", t - 60, 1], ["snap", t, .6]); return t;
   },
   Q(k) { // Shaken, not stirred
     const { A, V, mv, put, room, prop, at } = k, t = 660, vt = TALL[V[1]] * .92, qt = 450, x = 640, y = 782, X = 980, Y = 800, cupH = 372, cupW = 278, lidH = 179, hit = x - k.foot(A, qt) / 2 - k.foot(V, vt) / 2 + 14, inn = 1120, shut = 1290, stop = 2180, pop = 2330; room("fan");
@@ -120,7 +122,7 @@ const SCENES = {
     mv(lid, [[0, { x: 330, y: -4, r: 0 }], [inn - 210, {}, "ease-out"], [inn + 10, { x: 170, y: -cupH - 190, r: 20 }, "ease-in"], [shut, { x: 0, y: -cupH + 4, r: 0 }], [pop, {}, "ease-out"], [pop + 260, { x: 160, y: -cupH - 330, r: 150 }, "ease-in"], [pop + 640, { x: 420, y: -8, r: 360 }, "ease-out"], [pop + 740, { y: -34, r: 352 }, "ease-in"], [pop + 840, { y: -4, r: 360 }]]);
     const beat = Array.from({ length: 5 }, (_, i) => [shut + 130 + i * 180, { r: i % 2 ? 7 : -7, x: 330 }]); k.rays(x - 40, y - vt * .5, t);
     mv(put(k.man(A, qt)), [[0, { x: -200, y: 790, r: 3 }], [420, { x: 200, r: -12 }, "cubic-bezier(.6,0,1,.7)"], [t, { x: hit, r: 17 }, "ease-out"], [t + 180, { r: 11 }], [t + 480, { x: 330, r: 0 }], [shut, {}], ...beat, [stop, { r: 0 }], [pop + 500, {}], [pop + 680, { r: 8 }], [pop + 880, { r: 0 }]]);
-    k.shake([[t, 14], [stop, 11], [pop, 9]], 1.05); k.say(["swipe", 480], ["slap", t - 20, .9], ["swipe", t + 160, .6], ["chess", shut - 20, 1], ["dice", shut + 90, 1, 850], ["stamp", stop - 20, .6], ["bubbly", pop - 30, .8], ["ooh", pop + 420, .35]); return t;
+    k.shake([[t, 14], [stop, 11], [pop, 9]], 1.05); k.say(["jz-q", 0]); return t;
   },
   K(k) { // The Coaster: straight down, all the way
     const { A, V, mv, put, room, prop, at } = k, t = 1050, vt = TALL[V[1]], x = 800, y = 782; room("shaft");
@@ -131,7 +133,7 @@ const SCENES = {
     mv(put(prop(`mat-${V[0]}`, 430, 149, .5, .52)), [...at(t, { x, y: y + 4, sx: .8, sy: .6 }, {}), [t + 110, { sx: 1.12, sy: 1.1 }], [t + 230, { sx: 1, sy: 1 }], [t + 1110, {}], [t + 1160, { sy: .88 }], [t + 1240, { sy: 1 }]]);
     k.rays(x, y - 60, t); k.burst(x, y - 30, t, 24, k.bits, 520, 330, true); k.burst(x, y - 30, t, 10, "wet", 620, 260, true);
     mv(put(k.point(k.hang(A, k.wide(A, 520), 520, .498, 1))), [[0, { x, y: -60 }], [t - 330, {}, "cubic-bezier(.6,0,1,.7)"], [t, { y: y - 8 }, "ease-out"], [t + 70, { sy: .84, sx: 1.12 }], [t + 200, { sy: 1.05, sx: .97 }], [t + 300, { sy: 1, sx: 1 }], [t + 600, {}, "ease-out"], [t + 860, { y: y - 165, r: -6 }, "ease-in"], [t + 1110, { y: y - 8, r: 0 }, "ease-out"], [t + 1170, { sy: .93, sx: 1.05 }], [t + 1260, { sy: 1, sx: 1 }]]);
-    k.shake([[t, 28], [t + 1110, 9]], 1.07); k.say(["fall", t - 700, .7, 700], ["boom", t - 20, 1], ["splat", t, .8], ["gasp", t + 330, .4], ["stamp", t + 1100, .6]); return t;
+    k.shake([[t, 28], [t + 1110, 9]], 1.07); k.say(["jz-k", 0]); return t;
   },
 };
 const LONG = { P: 3200, R: 3100, N: 3000, B: 3200, Q: 3600, K: 3000 };
@@ -149,11 +151,13 @@ export function buildClash(by, vic) {
 
 /** Plays the scene over the dimmed board; a click or a key moves on. */
 export async function clash(by, vic) {
-  await Promise.race([fetchPics([...needs(by, vic), key(by), key(vic)]), new Promise((r) => setTimeout(r, 2500))]);
+  // the band (jz-…) comes from tools/sounds/chessjazz.py, hit by hit on this scene's own times: move a moment here and it has to move there too
+  await Promise.race([Promise.all([fetchPics([...needs(by, vic), key(by), key(vic)]), preload([`jz-${by.toLowerCase()}`])]), new Promise((r) => setTimeout(r, 2500))]);
   const s = buildClash(by, vic); document.body.append(s.el); s.fit(); s.run();
+  musicDuck("silent"); // one band at a time
   const stops = s.cues.map(([id, t, vol = 1, len]) => { const stop = sound(id, { delay: t / 1000, vol }); if (len) setTimeout(stop, t + len); return stop; });
   await new Promise((done) => {
-    const off = () => { clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); removeEventListener("gamesroom:leave", cut); removeEventListener("resize", s.fit); s.el.remove(); done(); };
+    const off = () => { clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); removeEventListener("gamesroom:leave", cut); removeEventListener("resize", s.fit); s.el.remove(); musicDuck(false); done(); };
     const cut = () => { stops.forEach((f) => f?.()); off(); }, skip = (e) => { e.preventDefault(); e.stopPropagation(); cut(); }, timer = setTimeout(off, s.ms);
     addEventListener("pointerdown", skip, true); addEventListener("keydown", skip, true); addEventListener("gamesroom:leave", cut); addEventListener("resize", s.fit);
   });

@@ -55,12 +55,11 @@ const CHICKS_MOVE = false; // waits for Kevin's pick: the chicks peek out (as it
 const CHICKS = "/brand/hubs/games/chickens.webp", CHICKS_BOX = "aspect-ratio:1000/426", CHICK_AT = [[18.591, 25.939, 13.143, 32.277], [41.729, 22.3, 13.743, 33.568], [69.915, 28.873, 13.143, 30.869]];
 const chickLogo = () => { const pic = (n) => `<img src="${DIR}chickens-${n}.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
   return `<span class="lgx-fit"><span class="lgx chk" data-logo="chickens" style="${CHICKS_BOX};--r:2.3474;--d:${(-Math.random() * 6).toFixed(2)}s"><span class="chk-board">${pic("board")}</span>${CHICK_AT.map(([x, y, w, hh], n) => `<span style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${n}"><span class="chk-duck"><span class="chk-nod">${pic("chick" + n)}</span></span></span>`).join("")}<span style="inset:0">${pic("word")}</span></span></span>`; };
-// Chess (Kevin 2026-12-28: "two chess pieces battling above the writing", "keep the chess writing straight", "remove the flash"): two knights with their lances crossed shove each other
-// back and forth above the name, which stands still. Pieces and places (%): tools/chess/medieval/logo.py.
-const JOUST = "/brand/hubs/games/chess.webp", JOUST_BOX = "aspect-ratio:920/800";
-const joustLogo = () => { const pic = (n, x, y, w, hh) => `<img src="/brand/chess/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`;
-  const knight = (n, body, lance) => `<span class="lgx-l jst-push"><span class="lgx-l jst-${n}">${pic(n, ...body)}<span class="lgx-l jst-${n}-lance">${pic(`${n}-lance`, ...lance)}</span></span></span>`;
-  return `<span class="lgx-fit"><span class="lgx jst" data-logo="chess" style="${JOUST_BOX};--r:1.15;--d:${(-Math.random() * 4).toFixed(2)}s">${pic("word", 6.2, 47, 87.5, 51.62)}${knight("red", [24.57, 2.75, 23.37, 41.25], [26.3, 22.75, 39.24, 7.25])}${knight("blue", [50.98, 2.75, 25.11, 41.25], [34.46, 22.75, 39.24, 7.25])}</span></span>`; };
+// Chess (Kevin 2026-12-29: "The word chess, a martini glass", the 1930s poster, "the light line more across the whole thing"): the light swings across the word and turns whatever it
+// falls on from red to cream, while the glass tips a little. Two copies of the word: the lit one shows only inside the light. Pieces: tools/chess/logo/logo.py.
+const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:1200/800";
+const martiniLogo = () => { const pic = (n, x, y, w, hh) => `<img src="/brand/chess/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`, word = [2.167, 44.375, 95.667, 54.375];
+  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.5;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("disc", 23.333, 2.5, 53.333, 80)}<span class="lgx-l mtl-beam">${pic("beam", 0, 0, 100, 100)}</span><span class="lgx-l mtl-glass">${pic("glass", 24.167, 1.25, 53.333, 71.875)}</span>${pic("word", ...word)}<span class="lgx-l mtl-beam mtl-lit"><span class="lgx-l mtl-back">${pic("lit", ...word)}</span></span></span></span>`; };
 
 // Greedy Guts (Kevin 2026-12-28: "Make it dynamic"): the crown jumps on the G, the dragon's tail swishes behind the Y, the duck winks and the jewels twinkle. Pieces and places (%): tools/greedy-guts/logo.py.
 const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/817";
@@ -106,7 +105,7 @@ export function fxLogo(src) {
   if (src === GIZA) return pyramidLogo();
   if (src === SAUCER) return saucerLogo();
   if (CHICKS_MOVE && src === CHICKS) return chickLogo();
-  if (src === JOUST) return joustLogo();
+  if (src === MARTINI) return martiniLogo();
   if (src === HEAP) return heapLogo();
   if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
@@ -162,7 +161,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
   if (src === SAUCER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SAUCER_BOX}">${saucerLogo()}</span>`;
   if (CHICKS_MOVE && src === CHICKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CHICKS_BOX}">${chickLogo()}</span>`;
-  if (src === JOUST) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${JOUST_BOX}">${joustLogo()}</span>`;
+  if (src === MARTINI) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${MARTINI_BOX}">${martiniLogo()}</span>`;
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
   if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
@@ -176,7 +175,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
