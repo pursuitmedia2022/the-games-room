@@ -26,7 +26,7 @@ c = cut("rides", (0, 0, .53, .42)); a = np.array(c).astype(int); gold = Image.fr
 big = c.resize((c.width * 2, c.height * 2), Image.LANCZOS); g = gold.resize(big.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(2)).point(lambda v: max(0, min(255, (v - 100) * 5))); big.putalpha(g); big = big.filter(ImageFilter.UnsharpMask(3, 90, 2))
 edge = g.filter(ImageFilter.MaxFilter(9)); o = Image.new("RGBA", big.size, (255, 250, 220, 0)); o.putalpha(edge); o.alpha_composite(big); save(o.crop(o.getbbox()), "bolt", 1400)
 for n, b in dict(wings=(.28, 0, .69, .42), disc=(.705, .05, 1, .46), bill=(.36, .415, .64, 1), medal=(.66, .46, 1, 1)).items(): save(cut("props", b), n, 800)
-save(cut("horse", (0, 0, 1, 1)), "horse", 1600)
+h2 = cut("horse2", (0, 0, 1, 1)); al = h2.getchannel("A"); h2 = h2.convert("RGB").point(lambda v: min(255, int(v * 1.16))).convert("RGBA"); h2.putalpha(al); save(h2, "horse", 1600)  # the serious one, no eyes (Kevin 29 Dec)
 for n, b in dict(beam=(0, 0, 1, .18), post=(0, .19, .34, 1), pan=(.4, .2, .79, 1), bar=(.8, .78, 1, 1)).items(): save(cut("scaleparts", b), "scale-" + n, 1800)
 for n in "spa wait2 school parcels couple library".split(): save(Image.open(R + n + ".png").convert("RGBA"), "cut-" + n.rstrip("2"), 1700, 86)
 S = sys.argv[1] + "/../../src/s/"
