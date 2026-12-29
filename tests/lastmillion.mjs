@@ -45,8 +45,8 @@ async function solo(name, stake, right, want) {
   check(films.has(`${name}-intro`) && films.has(`${name}-win`), `${name}: wrong films: ${[...films]}`);
   const score = await p.evaluate(() => { const r = [...document.querySelectorAll(".result .scoreboard:not(.hiscores) tr")].find((x) => /Player 1/.test(x.textContent)); return r ? +r.lastElementChild.textContent.replace(/\D/g, "") : -1; }), rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
   check(score === want, `${name}: finished on ${score}, not ${want}`);
-  if (name === "double") { const sent = await p.evaluate(async (n) => (await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: n }) })).status, want); check(sent === 200, `the board refused ${want} (${sent})`); check(scenes.has("portrait") || scenes.has("wave"), `double: no paintings: ${[...scenes]}`); }
-  console.log(`${name}: ${asked} questions, ${score}, paintings: ${[...scenes].join(", ") || "none"}`); await ctx.close();
+  if (name === "double") { const sent = await p.evaluate(async (n) => (await fetch("/api/scores/last-million", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: n }) })).status, want); check(sent === 200, `the board refused ${want} (${sent})`); check(scenes.has("lamp") || scenes.has("delivery"), `double: no cut scenes: ${[...scenes]}`); }
+  console.log(`${name}: ${asked} questions, ${score}, cut scenes: ${[...scenes].join(", ") || "none"}`); await ctx.close();
 }
 
 /** A party: each phone has its own habit (which stake, how often right). What the TV pays is worked out again here. */
@@ -81,8 +81,8 @@ async function group() {
   }
   check((await state(tv)).over, "party did not finish"); check(asked === 15, `party asked ${asked} questions`); await shot(tv, T + "result", 1200);
   const got = await Promise.all(phones.map((ph) => ph.locator(".big-score").textContent({ timeout: 8000 }).then(num).catch(() => -1)));
-  check(got.every((x, i) => x === pile[i]), `paid ${got}, should be ${pile}`); check(saw.has("+") && saw.has("−"), "a phone screen is missing"); if (shots) check(scenes.size > 1, `paintings: ${[...scenes]}`);
-  console.log(`party of ${N} (${code}): ${asked} questions, paintings: ${[...scenes].join(", ")}, paid ${got.join(", ")}`);
+  check(got.every((x, i) => x === pile[i]), `paid ${got}, should be ${pile}`); check(saw.has("+") && saw.has("−"), "a phone screen is missing"); if (shots) check(scenes.size > 1, `cut scenes: ${[...scenes]}`);
+  console.log(`party of ${N} (${code}): ${asked} questions, cut scenes: ${[...scenes].join(", ")}, paid ${got.join(", ")}`);
 }
 /** The piles only ever grow with the money, and never reach the answers. */
 async function piles() {

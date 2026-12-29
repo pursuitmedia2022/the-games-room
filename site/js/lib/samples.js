@@ -25,7 +25,7 @@ export const VOL = {
   cannon: 1, incoming: .8, splash: .8, boom: 1, sunk: 1, slap: 1,
   "mum-dregs": .6, "mum-wigglesworth": .6, "mum-gouda": .6, "mum-baguette": .6, "mum-buck": .6, "mum-churro": .6, "mum-olga": .6, "mum-fondue": .6,
   // drama
-  dun: 1, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
+  dun: 1, vacuum: .8, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
   // Wordsmith
   tile: .8, shuffletiles: .55, word: .8, bonus: .7,
   // Capitalism
