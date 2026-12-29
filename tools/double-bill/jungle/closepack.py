@@ -29,7 +29,7 @@ for s in SCENES:
     data[s] = dict(cam=lens(s), parts=parts)
 # the two films (lib/junglefilm.js): the log that isn't a log, the hall with the button and the big door, and the treasure room
 F = "site/brand/double-bill/film/"; os.makedirs(F, exist_ok=True); film = {}
-for s in ("bench", "vault", "gold"):
+for s in ("bench",):
     if not os.path.exists(f"{C}/{s}.json"): print("missing", s); continue
     g = json.load(open(f"{C}/{s}.json")); film[s] = dict(cam=lens(s), parts=g["parts"])
     for n in (["bg"] if s != "bench" else []) + list(g["parts"]): i = Image.open(f"{C}/{s}-{n}.png"); i.convert("RGB" if n == "bg" else "RGBA").save(f"{F}{s}{'' if n == 'bg' else '-' + n}.webp", quality=82, method=6)

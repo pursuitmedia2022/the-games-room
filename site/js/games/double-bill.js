@@ -10,7 +10,8 @@ import { shell, intro, finish } from "../lib/ui.js";
 import { earn } from "../lib/trophies.js";
 import { gamePlayers, isParty, phoneTell, phoneWait, COLORS, party as P } from "../lib/party.js";
 import { playFilm, warm } from "../lib/film.js";
-import { LOG_FILM, goldFilm } from "../lib/junglefilm.js";
+import { LOG_FILM } from "../lib/junglefilm.js";
+import { templeFilm } from "../lib/junglewin.js";
 import { roll } from "../lib/cards.js";
 import { lookFelt } from "../lib/looks.js";
 import { musicStart } from "../lib/music.js";
@@ -64,7 +65,7 @@ export default async function play(root, game) {
   lookFelt("gorge");
   const people = gamePlayers(), party = isParty(people);
   if (film) { filmShown = true; if (party) phoneWait("Eyes on the TV. Take a seat on the log."); await playFilm(LOG_FILM, people); if (!life.alive) return; }
-  musicStart("doublebill"); warm(goldFilm({}));
+  musicStart("doublebill"); warm(templeFilm({}));
   await brief(game); if (!life.alive) return;
   const seats = people.slice(0, 8).map((p) => ({ p, id: p.id, name: p.name, kind: p.remote ? "phone" : "local", at: 0, mask: false, stuck: "" }));
   if (seats.length < 2) {
@@ -174,7 +175,7 @@ export default async function play(root, game) {
   people.forEach((p) => { const s = seats.find((x) => x.id === p.id); p.score = s ? s.at * 10 + (s === w ? 500 + Math.max(0, 25 - G.round) * 20 : 0) : 0; });
   seats.forEach((s) => tell(s, { step: s === w ? "won" : "over", who: w.name }));
   await nap(900); await T.home(won); if (!life.alive) return;
-  if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found a button."); T.L.rest(); await playFilm(goldFilm(w.p), people); if (!life.alive) return; }
+  if (human) { if (party) phoneWait("Eyes on the TV. Somebody has found the temple."); T.L.rest(); await playFilm(templeFilm(w.p), people); if (!life.alive) return; }
   T.stop();
   if (human && !w.bitten) earn("snake", w.p);
   finish(ui.body, game, people, {

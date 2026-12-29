@@ -1,11 +1,12 @@
 // The Sum of the Gods tile: a still marble tablet that, every so often, gets a burst of electricity round its
 // edge and through its letters (Kevin 2026-12-26: "i just occasionally want the electricity to activate").
-// On the curtains (Kevin 2026-12-29) it goes off as soon as the logo is up; in the lobby, once the curtains are out of the way.
+// On the curtains (Kevin 2026-12-29) it goes off a moment after the logo is up ("can the lightning not start for a second or two"),
+// and the curtains wait for it to finish; in the lobby, a moment after the curtains are out of the way.
 // Nothing is drawn between bursts. Always plays, even with reduced motion on, like every other logo effect.
 const { sin, max, min, floor, hypot, random } = Math;
 const LONG = 2.1;                                  // seconds a burst lasts
 const FIRST = 2.6, REST = [6.5, 5];                // seconds before the first one, then between them (at least, plus up to)
-const SOON = 0.35, CURTAIN_REST = 1.6;             // on the curtains: seconds after the logo comes up, and between bursts if the curtains stay shut
+const SOON = 1.5, CURTAIN_REST = 1.6;             // on the curtains: seconds after the logo comes up, and between bursts if the curtains stay shut
 const W = 350, H = 212, PAD = 36;                  // the tablet and the room round it, in drawing units
 const clamp = (v) => max(0, min(1, v));
 const noise = (n) => { const s = sin(n * 127.1 + 31.7) * 43758.5453; return s - floor(s); };
@@ -60,7 +61,11 @@ class CrackleLogo extends HTMLElement {
   burst() {
     // not up on the curtains yet, or still behind them: look again in a moment
     if (this.show ? !this.show.classList.contains("showing") : document.documentElement.classList.contains("curtained")) { this.late = true; return this.wait(0.1); }
-    if (this.late) { this.late = false; return this.wait(SOON); }
+    if (this.late) {
+      this.late = false;
+      if (this.show) import("./curtain.js").then((m) => m.holdCurtain(new Promise((r) => setTimeout(r, (SOON + LONG) * 1000))));
+      return this.wait(SOON);
+    }
     const img = this.querySelector("img"), c = this.querySelector("canvas"), wide = c.clientWidth;
     if (document.hidden || !wide || !img.complete || !img.naturalWidth) return this.wait(REST[0]);
     makeArt(img);

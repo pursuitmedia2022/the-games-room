@@ -194,13 +194,17 @@ def notalog(): # Snakes Alive!: everybody is sitting on a log, reading the treas
     m.sing(4.0, (22.826, 29.7), x=.006); m.fx("boom", 4.0, .35, 1); m.fx("ooh", 4.05, .4, .9); m.fx("gallop", 4.5, .2, 3.3)
     for k in (2, 4, 6): m.fx("g-crunch", 4.476 + k * .952 * .5 * 2 - .952 * .13, .34, .5)
     m.fx("boom", 7.81, .5, 1.2); m.fx("splat", 7.83, .3); m.fx("boing", 8.6, .16, .5); m.fx("g-lurk", 9.72, .4, .7); m.done("notalog", .6)
-def treasureroom(): # Snakes Alive!, the winner's: hop, hop, hop, one big red button, and up goes the door
-    B = 60 / 126; C = 4.4; b = lambda k: C + k * B; m = Film("geraldsgold", 14.2, C)
-    for t in (.52, .92, 1.3): m.fx("coinstep", t, .4)
-    m.put(squeak(), 1.55, .05); m.fx("swipe", 2.3, .2); m.fx("m-vault", 2.72, .6, 1); m.fx("tower", 2.85, .3, 1.7); m.fx("slide", 3.2, .3, .6); m.sing(C, (19.97, 29.7), x=.006); m.fx("boom", C, .4, 1.2); m.fx("tower", C, .16, 2); m.fx("choir", b(3), .16, 2)
-    for k in (5, 6, 7): m.fx("coinstep", b(k), .3)
-    m.fx("swipe", b(7.6), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .25); m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.2); m.fx("bonus", b(11), .3); m.fx("g-lurk", b(15), .5, 1.1); m.fx("gasp", b(16.6), .5, .6); m.fx("g-crunch", b(18), .3, .5); m.done("treasureroom", .7)
-ALL = [notalog, treasureroom, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
+def losttemple(): # Snakes Alive!, the winner's (lib/junglewin.js): Jungle Tiptoe creeps past the axes, then the amulet goes into the wall and the march comes in with the door
+    B = 60 / 126; C = 15.2; b = lambda k: C + k * B; m = Film("geraldsgold", 25.4, C); m.put = m.add; j = rd("n-jungletiptoe"); j *= .075 / np.sqrt((j ** 2).mean()); m.add(f.ends(j[:int(12.6 * SR)], .4, 1.2), .1); m.fx("swipe", .4, .2)
+    for t in (1.0, 3.02, 3.3, 3.56, 3.8, 5.12, 11.25, 11.7, b(4.4), b(5.6)): m.fx("coinstep", t, .45)
+    for ph in (5.95, 7.2, 8.45): # a blade comes through the bottom once a second, and somebody runs under it
+        for n in range(-1, 4):
+            if 4.6 < ph + n < 10.2: m.fx("swipe", ph + n - .12, .16)
+        m.fx("swipe", ph + .05, .4); m.fx("coinstep", ph + .65, .5)
+    m.fx("gasp", 6.62, .3, .5); m.fx("clash", 7.85, .13, .6); m.fx("sly", 9.2, .2, .8); m.fx("harp", 12.4, .2, 1); m.fx("m-vault", 13.33, .6, 1); m.fx("slide", 13.75, .35, .6); m.fx("tower", 13.9, .3, 1.5); m.fx("choir", 14.1, .14, 1.5)
+    m.sing(C, (19.97, 29.7), x=.006); m.fx("boom", C, .4, 1.2); m.fx("tower", C, .22, 1.7); m.fx("ooh", C + .15, .25, .9); m.fx("swipe", b(7.8), .25); m.fx("coins", b(9), .5, 1.6); m.fx("splat", b(9), .2)
+    m.fx("coins", b(11), .35, 1.6); m.fx("crowd", b(11), .16, 2.4); m.fx("bonus", b(11), .3); m.fx("coins", b(18), .4, 1.6); m.done("losttemple", .8)
+ALL = [notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, itwasthem, hatonfire, fatalgrape, jokeglasses,
     canwefly, goodboys, zapped, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()
