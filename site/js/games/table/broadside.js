@@ -203,7 +203,7 @@ export default async function play(root, game) {
   /** What lies on the map while p fires: their shots in the other captain's waters. */
   const waters = (p) => { const t = opp(p); return { marks: p.shots, seen: p.seen, quiet: new Set(t.fleet.filter((s) => s.sunk).flatMap((s) => s.cells)),
     ships: t.fleet.filter((s) => s.sunk || s.sink || showOwn(t)).map((s) => Object.assign(s, { side: t.cap, wreck: !!s.sunk, alpha: s.sunk ? .8 : 1 })) }; };
-  let turn = saved ? saved.turn : 0, shotNo = saved ? saved.shotNo : 0, winner = null, lastSay = 0, sinks = 0, seaOf = null, stormy = null;
+  let turn = saved ? saved.turn : 0, shotNo = saved ? saved.shotNo : 0, winner = null, lastSay = 0, lastFly = shotNo - 9, rode = 0, sinks = 0, seaOf = null, stormy = null;
   if (saved) S.more();
   void S.scenery(...(saved ? [] : ["start"]), "won", "lost", "storm", "last"); let stormDue = false;
   S.weather(skyNow());
@@ -332,7 +332,8 @@ export default async function play(root, game) {
     } else await wait(hits.length ? 1300 : 1000);
     if (!life.alive) return end();
     S.lean(null);
-    if (!winner && !said && shotNo - lastSay > 1 && Math.random() < (hits.length ? .5 : .32)) {
+    if (!winner && !said && rode < 4 && shotNo - lastFly > 11 && shotNo > 4 && Math.random() < .5 && (await S.flyBy(...(Math.random() < .5 ? [p.side, t.side] : [t.side, p.side])))) { rode++; lastFly = lastSay = shotNo; if (!life.alive) return end(); }
+    else if (!winner && !said && shotNo - lastSay > 1 && Math.random() < (hits.length ? .5 : .32)) {
       const mine = Math.random() < .5, c = mine ? p : t; lastSay = shotNo;
       await S.say(c.side, hits.length ? (mine ? "I hit them" : "They hit me") : mine ? "I missed" : "They missed", who(c));
     } else { if (said) lastSay = shotNo; await wait(250); }

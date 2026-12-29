@@ -15,6 +15,7 @@ const setup = (ctx) => ctx.addInitScript((speed) => {
 const watch = (page, who) => { page.on("pageerror", (e) => errors.push(`${who}: ${e.message}`)); page.on("console", (m) => m.type() === "error" && !/WebSocket|Failed to load resource/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await setup(ctx);
 const tv = await ctx.newPage(); watch(tv, "TV");
+await tv.addInitScript(() => new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => n.className === "bsr" && setTimeout(() => console.log("FLYBY " + n.querySelector("p")?.textContent), 0)))).observe(document, { childList: true, subtree: true })); tv.on("console", (m) => m.text().startsWith("FLYBY") && console.log(m.text())); // Broadside's fly-bys
 // the painted cut scenes (lib/bsscene.js) that came up
 const scenes = []; await tv.exposeFunction("sceneSeen", async (n) => { scenes.push(n); if (shots) { await new Promise((r) => setTimeout(r, 4000 / SPEED)); await tv.screenshot({ path: `${shots}/scene-${n}.png` }).catch(() => {}); } });
 await tv.addInitScript(() => { let was = null; setInterval(() => { const n = document.querySelector(".bss")?.dataset.scene || null; if (n && n !== was) window.sceneSeen(n); was = n; }, 100); });

@@ -36,7 +36,7 @@ export function scenes(after) {
 }
 
 /** The sail, 480 wide and as high as its words need: canvas, yard and laces, with the captain's colour along the foot. */
-function cloth(W, H, col) {
+export function cloth(W, H, col) {
   const q = Math.min(2, Math.max(1, devicePixelRatio || 1)) * Math.min(1.4, Math.max(.7, innerHeight / 1080)), c = h("canvas", { width: Math.round((W + 120) * q), height: Math.round((H + 80) * q), style: px({ left: -60, top: -20, width: W + 120, height: H + 80 }) }), X = c.getContext("2d"), b = 5; X.scale(q, q); X.translate(W / 2 + 60, 20);
   const P = () => { X.beginPath(); X.moveTo(-W / 2 + 8, 8); X.lineTo(W / 2 - 8, 8); X.bezierCurveTo(W / 2 + 4 + b, H * .35, W / 2 - 26 + b, H * .7, W / 2 + 10, H); X.quadraticCurveTo(0, H - 34 + b, -W / 2 - 10, H); X.bezierCurveTo(-W / 2 + 26 + b, H * .7, -W / 2 - 4 + b, H * .35, -W / 2 + 8, 8); X.closePath(); };
   const wash = (x0, y0, x1, y1, ...s) => { const g = X.createLinearGradient(x0, y0, x1, y1); s.forEach(([at, v]) => g.addColorStop(at, v)); X.fillStyle = g; };
@@ -49,7 +49,7 @@ function cloth(W, H, col) {
   return c;
 }
 /** The pole it hangs from, with its ropes going up out of the picture. */
-function yard(W, rope) {
+export function yard(W, rope) {
   const c = h("canvas", { width: W + 120, height: rope + 40, style: px({ left: -60, top: -rope, width: W + 120, height: rope + 40 }) }), X = c.getContext("2d"); X.translate(W / 2 + 60, rope); X.lineCap = "round";
   for (const s of [-1, 1]) for (const [col, w] of [["#3b2614", 7], ["#c9a469", 3.4]]) { X.strokeStyle = col; X.lineWidth = w; X.beginPath(); X.moveTo(s * W * .4, 6); X.lineTo(s * W * .17, -rope); X.stroke(); }
   const g = X.createLinearGradient(0, -12, 0, 14); g.addColorStop(0, "#b67a3c"); g.addColorStop(.5, "#7a4a20"); g.addColorStop(1, "#3a200c"); X.strokeStyle = g; X.lineWidth = 26; X.beginPath(); X.moveTo(-W / 2 - 21, 1); X.lineTo(W / 2 + 21, 1); X.stroke();

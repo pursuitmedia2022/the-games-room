@@ -27,6 +27,7 @@ const watch = (page, who) => {
 const tvCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
 await setup(tvCtx);
 const tv = await tvCtx.newPage();
+await tv.addInitScript(() => new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => n.className === "bsr" && setTimeout(() => console.log("FLYBY " + n.querySelector("p")?.textContent), 0)))).observe(document, { childList: true, subtree: true })); tv.on("console", (m) => m.text().startsWith("FLYBY") && console.log(m.text())); // Broadside's fly-bys
 watch(tv, "TV");
 // the painted cut scenes (lib/bsscene.js) that came up
 const scenes = []; await tv.exposeFunction("sceneSeen", async (n) => { scenes.push(n); if (shots) { await new Promise((r) => setTimeout(r, 4000 / SPEED)); await tv.screenshot({ path: `${shots}/scene-${n}.png` }).catch(() => {}); } });
