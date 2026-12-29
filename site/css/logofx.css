@@ -202,14 +202,11 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 @keyframes chk-jump { 0%, 100% { transform: none; } 6%, 11% { transform: translateY(34%) scale(1.05, .93); animation-timing-function: cubic-bezier(.2,.8,.4,1); } 13.5% { transform: translateY(-13%) scale(.95, 1.06); } 17% { transform: translateY(5%) scale(1.03, .97); } 20% { transform: none; } }
 .chk.bump .chk-board { transform-origin: 50% 300%; animation: chk-board 6s var(--d) infinite; }
 @keyframes chk-board { 0%, 12%, 100% { transform: none; } 12.6% { animation-timing-function: cubic-bezier(.1,.7,.5,1); } 16.5% { transform: translateY(-9%) rotate(-1.6deg); animation-timing-function: cubic-bezier(.5,0,.9,.4); } 20% { transform: translateY(1.5%) rotate(.8deg); animation-timing-function: ease-out; } 22.5% { transform: translateY(-2%) rotate(-.4deg); animation-timing-function: ease-in; } 25% { transform: none; } }
-/* Chess (martiniLogo in js/lib/logofx.js): the light turns about the corner it comes from, and the lit word inside it turns back by the same amount, so the word stands still. Both must keep the same steps. */
+/* Chess (martiniLogo in js/lib/logofx.js): the light round the glass swells and runs out into the letters, from the E outwards, and the olive bobs in the drink. */
 .pcard .lgx[data-logo="chess"] { scale: .89; }
 .lgx.mtl img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; min-height: 0; object-fit: fill; }
-/* the light: a square of 1000 with the lamp in its corner, 70 along the top of a logo of 870 x 590 */
-.mtl-sky { position: absolute; inset: 0; clip-path: inset(-5% -5% 1% -5%); } .lgx.mtl .mtl-air, .mtl-ray { position: absolute; inset: auto; left: 22.414%; top: 0; width: 114.943%; height: 169.492%; transform-origin: 0 0; animation: mtl-swing 9s var(--d) ease-in-out infinite; }
-.mtl-ray { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } .lgx.mtl .mtl-lit { inset: auto; left: -19.5%; top: 0; width: 87%; height: 59%; transform-origin: 22.414% 0; animation: mtl-back 9s var(--d) ease-in-out infinite; }
-@keyframes mtl-swing { 0%, 42%, 100% { transform: rotate(0deg); } 57% { transform: rotate(-17deg); } 63% { transform: rotate(-17deg); } 83% { transform: rotate(16deg); } }
-@keyframes mtl-back { 0%, 42%, 100% { transform: rotate(0deg); } 57% { transform: rotate(17deg); } 63% { transform: rotate(17deg); } 83% { transform: rotate(-16deg); } }
+.mtl-glow { animation: mtl-glow 6s var(--d) ease-in-out infinite; } .mtl-near { animation: mtl-near 6s var(--d) ease-in-out infinite; } .mtl-far { animation: mtl-far 6s var(--d) ease-in-out infinite; }
+@keyframes mtl-glow { 0%, 12%, 100% { opacity: 0; } 42%, 55% { opacity: .7; } } @keyframes mtl-near { 0%, 20%, 95%, 100% { opacity: 0; } 48%, 62% { opacity: .6; } } @keyframes mtl-far { 0%, 38%, 82%, 100% { opacity: 0; } 58%, 63% { opacity: .14; } }
 .mtl-olive { transform-origin: 53% 42%; animation: mtl-olive 4.5s var(--d) ease-in-out infinite; }
 @keyframes mtl-olive { 0%, 100% { transform: none; } 25% { transform: translate(-.4%, .7%) rotate(-3deg); } 50% { transform: translate(.2%, -.6%) rotate(2.5deg); } 75% { transform: translate(-.2%, .4%) rotate(-2deg); } }
 .pcard[data-id="greedy-guts"] .mid .lgx-fit { scale: .7; transform-origin: 50% 50%; } /* 61% of the card: a tall logo (Kevin 2026-12-28: at 77% "too big in that card tile") */

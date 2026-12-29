@@ -33,8 +33,8 @@ export const BRIEFS = {
     rules: [["Hide", "your ships."], ["Pick a square", "Splash, or BOOM?"], ["Three hits in a row", "gets you a great big shot."], ["Sink them all", "before they sink us!"]], go: "Fire!" },
 
   /* ---------- an argument: [picture, name, what they say] ---------- */
-  "chess": { kind: "bubbles", who: "", bg: "chess/bar/scene.webp", title: "Fancy a quiet game?", say: "",
-    rules: [["Take turns", "Pick a piece and see where it can go."], ["Land on the other side", "and that piece is off the board."], ["To win", "Trap the other king. Checkmate!"]], go: "Cheers!" },
+  "chess": { kind: "cuts", who: "", bg: "", left: "chess/bar/m/queen.webp", title: "Fancy a quiet game?", say: "",
+    rules: [["Take Turns", "Pick a piece and see where it can go."], ["Knight Cap", "Land on the other side’s piece and it’s off the board."], ["Checkmate, Neat", "Corner the other king and you win."]], go: "Cheers!" },
   "timeline": { kind: "chat", who: "The Pharaoh", bg: "timeline/tunnel.webp", title: "You broke history!", say: "",
     lines: [["timeline/film/pharaoh", "The Pharaoh", "Who put a spaceman in my bath?"], ["timeline/film/spaceman", "The spaceman", "Is this not the moon?"], ["timeline/film/gudrun", "The Viking", "I live in the fridge now."]],
     rules: [["Put four moments in order", "oldest first."], ["Get them right", "and jump closer to today."], ["To win", "Be the first one home."]], go: "Fix it!" },

@@ -17,7 +17,8 @@ import { barBoard, barReady } from "../../lib/barboard.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { musicStart } from "../../lib/music.js";
+import { musicStart, cashierMusic, loadSong } from "../../lib/music.js";
+import { winnerPoster } from "../../lib/barposters.js";
 import { brief } from "../../lib/brief.js";
 
 /* ---------------- rules ---------------- */
@@ -232,13 +233,20 @@ export default async function game_(root, game) {
   if (tv) return feastEnd();
   acts.replaceChildren(h("div", { class: "feedback tg-verdict " + (!party ? (result === "w" ? "good" : result === "b" ? "bad" : "") : w && !w.cpu ? "good" : "") },
     w ? `${gaveUp ? "Surrender" : "Checkmate"}! ${w.name} wins.` : "It's a draw."));
-  await nextOrAuto(acts, humans, "Final scores", 5000);
-  scores();
+  if (w) { await wait(1400); await poster(); } else { await nextOrAuto(acts, humans, "Final scores", 5000); scores(); }
+  /** The winner's poster fills the screen with the theme song, which carries on into the scores (Kevin 2026-12-30: "can i use them all?"). */
+  async function poster() {
+    if (!life.alive) return;
+    const p = await winnerPoster(result, w.name === "You" ? "You win" : w.name, gaveUp ? "The board is yours" : ""); if (!life.alive) return p.gone();
+    cashierMusic(game.id, p.el); await nextOrAuto(p.act, humans, "Final scores", 12000);
+    if (life.alive) { scores(); p.gone(); }
+  }
   async function feastEnd() {
     if (w) tv.seats(result, taken);
     tv.say(w ? (w.name === "You" ? "Checkmate! You win" : gaveUp ? `${w.name} wins the game` : `Checkmate! ${w.name} wins`) : "It's a draw", w ? "" : "Nobody buys the drinks");
-    if (w) { phoneWait(gaveUp ? `${w.name} wins the game.` : `Checkmate! ${w.name} wins.`); await tv.end(result, kingAt(s.b, s.turn)); } else phoneWait("It's a draw.");
+    if (w) { loadSong("shakeup"); phoneWait(gaveUp ? `${w.name} wins the game.` : `Checkmate! ${w.name} wins.`); await tv.end(result, kingAt(s.b, s.turn)); } else phoneWait("It's a draw.");
     if (!life.alive) return;
+    if (w) { await wait(1200); return poster(); }
     tv.ending(); await nextOrAuto(tv.act, humans, "Final scores", 5000);
     if (life.alive) scores();
   }

@@ -164,8 +164,9 @@ export function musicStart(key, lvl = 1) {
  *  lounge music for a game without a song. It goes when the page does. Returns true if there is a song. */
 export function cashierMusic(id, root) {
   const song = SONGS[id];
-  songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
-  begin(cur, song ? .1 : 4); relevel(menu, .4);
+  if (cur?.page?.classList.contains("wp") && cur.src) cur.page = root; // it started on a winner's poster (lib/barposters.js) and carries on
+  else { songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
+  begin(cur, song ? .1 : 4); relevel(menu, .4); }
   const timer = setInterval(() => { if (root.isConnected) return; clearInterval(timer); if (cur?.page === root) stop(); }, 200);
   return !!song;
 }
