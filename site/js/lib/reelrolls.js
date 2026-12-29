@@ -74,6 +74,43 @@ const DRAW = {
     star(spin, 1 - .3 * busy(t), 1); flash(t);
   },
 };
+// What the middle does after an answer (shown to Kevin 2026-12-30, picks pending): three for right, three for wrong. Same clock as the rolls.
+const RED = "#8e1f3a", PLUM = "#4a1f45", fade = (t) => 1 - ez(seg(t, END - .45, END)), dim = (al) => { x.globalAlpha = al; x.fillStyle = "#06120f"; x.fillRect(-R, -R, R * 2, R * 2); x.globalAlpha = 1; };
+const spark = (px, py, r, al) => { if (al <= 0 || r <= 0) return; x.save(); x.translate(px, py); x.globalAlpha = al; x.beginPath(); x.moveTo(0, -r); x.quadraticCurveTo(r * .12, -r * .12, r, 0); x.quadraticCurveTo(r * .12, r * .12, 0, r); x.quadraticCurveTo(-r * .12, r * .12, -r, 0); x.quadraticCurveTo(-r * .12, -r * .12, 0, -r); x.fillStyle = "#fff3c9"; x.fill(); x.restore(); };
+Object.assign(DRAW, {
+  // RIGHT 1, Encore: every ray goes gold and cream, rings roll out, stars twinkle
+  encore(t) { const o = out(seg(t, 0, .45)) * fade(t), turn = t * .5;
+    for (let i = 0; i < 36; i++) { const w = .5 + .5 * Math.sin(t * 7 - (i % 3) * 2.1); ray(i * TAU / 36 + turn, 48, mix(60, 318, o * (i % 3 === 0 ? 1 : .7 + .25 * w)), i % 3 === 0 ? 13 : 8, i % 3 === 0 ? gold : i % 3 === 1 ? "#f6e6b4" : "#c79a45", o * (i % 3 ? .85 : 1)); }
+    for (let k = 0; k < 4; k++) { const q = seg(t, .1 + k * .4, .9 + k * .4); if (q > 0 && q < 1) ring(60 + q * 262, 8 * (1 - q) + 1, "#fff3c9", 1 - q); }
+    for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 110 + (i * 53) % 190, tw = Math.sin(t * 5 + i * 1.7); spark(...at(r, a + t * .2), 16 + 9 * tw, o * (.5 + .5 * tw)); } },
+  // RIGHT 2, Confetti: gold fans open and jewels fly out of the middle
+  confetti(t) { const f = fade(t);
+    for (let k = 2; k >= 0; k--) { const r = 120 + k * 78, o = back(seg(t, .05 + k * .1, .4 + k * .1)) * f; if (o <= .01) continue; for (let i = 0; i < 12; i++) { const a = (i + (k % 2) / 2) * TAU / 12, q = r * Math.sin(PI / 12) * 1.03 * o; x.save(); x.translate(...at(r - 6, a)); x.rotate(a);
+      [[1, "#c08d3b"], [.7, "#f6e6b4"], [.42, "#e3b660"]].forEach(([m, c]) => { x.beginPath(); x.arc(0, 0, q * m, PI, TAU); x.closePath(); lined(c, m === 1 ? 2.6 : 1.5, "#fff0be"); }); x.restore(); } }
+    for (let i = 0; i < 40; i++) { const q = seg(t, .15 + (i % 8) * .07, 1.5 + (i % 8) * .07); if (q <= 0 || q >= 1) continue; const a = i * 2.399 + q * .8, r = 50 + out(q) * (150 + (i * 37) % 160), w = 9 + (i % 3) * 3; x.save(); x.translate(...at(r, a)); x.translate(0, q * q * 70); x.rotate(q * 9 + i);
+      poly([[0, -w * 1.5], [w, 0], [0, w * 1.5], [-w, 0]], JEWELS[i % 6], 1 - q * q); poly([[0, -w * 1.5], [w, 0], [0, 0]], "#fff", .35 * (1 - q)); x.restore(); } },
+  // RIGHT 3, Opening night: searchlights sweep over a gold skyline
+  spotlights(t) { const o = out(seg(t, 0, .5)) * fade(t);
+    for (const [a0, sp, ph] of [[-.9, 1.9, 0], [.9, -1.6, 1.3], [0, 1.3, 2.6]]) { const a = a0 + Math.sin(t * sp + ph) * .55, g = x.createLinearGradient(0, 0, ...at(318, a)); g.addColorStop(0, "rgba(255,243,201,.85)"); g.addColorStop(1, "rgba(255,243,201,.08)"); poly([at(40, a - .3), at(330, a - .19), at(330, a + .19), at(40, a + .3)], g, o); }
+    for (let i = 0; i < 24; i++) { const up = back(seg(t, .1 + ((i * 7) % 24) / 24 * .4, .5 + ((i * 7) % 24) / 24 * .4)) * fade(t); if (up <= .02) continue; const w = 30, top = 48 + (i % 2 ? 150 : 205) * up * (i % 3 ? 1 : .8), b = 150 > top ? top : 150, g = (m) => -mix(Math.min(top, 60), top, m); x.save(); x.rotate(i * TAU / 24);
+      path([[-w * .8, g(0)], [-w, g(.45)], [-w * .72, g(.45)], [-w * .72, g(.66)], [-w * .44, g(.66)], [-w * .44, g(.82)], [-w * .17, g(.82)], [0, g(1)], [w * .17, g(.82)], [w * .44, g(.82)], [w * .44, g(.66)], [w * .72, g(.66)], [w * .72, g(.45)], [w, g(.45)], [w * .8, g(0)]]); lined(i % 2 ? "#c08d3b" : "#ecd9a6", 2.2, Math.sin(t * 8 + i * 2.4) > .6 ? "#fff" : EDGE); x.restore(); }
+    for (let i = 0; i < 8; i++) spark(...at(280, i * TAU / 8 + .4), 14 + 8 * Math.sin(t * 6 + i * 2), o * (.5 + .5 * Math.sin(t * 6 + i * 2))); },
+  // WRONG 1, Lights out: the star folds shut and the middle goes dark
+  lightsout(t) { const d = ez(seg(t, .1, .9)) * fade(t), sh = 1 - .8 * ez(seg(t, 0, .7)) * fade(t); dim(.82 * d); star(Math.sin(t * 30) * .03 * (1 - seg(t, 0, .6)), sh, sh);
+    for (let k = 0; k < 2; k++) { const q = seg(t, .1 + k * .25, .9 + k * .25); if (q > 0 && q < 1) ring(318 - q * 250, 6 * (1 - q) + 1, RED, (1 - q) * .9); }
+    const p = []; for (let i = 0; i < 40; i++) p.push(at(300 + (i % 2 ? -12 : 12), i * TAU / 40)); x.lineJoin = "miter"; path(p); x.globalAlpha = d; x.lineWidth = 9; x.strokeStyle = "#c3122c"; x.stroke(); x.globalAlpha = 1; },
+  // WRONG 2, Storm: dark clouds close in from the rim, rain and a flash
+  storm(t) { const f = fade(t); dim(.4 * ez(seg(t, 0, .6)) * f);
+    for (let i = 0; i < 46; i++) { const q = (t * 1.5 + i * .37) % 1, px = -300 + (i * 131) % 600, py = -300 + q * 600; x.globalAlpha = .5 * f * seg(t, .3, .7); x.strokeStyle = "#cfe0da"; x.lineWidth = 2; x.beginPath(); x.moveTo(px, py); x.lineTo(px - 10, py + 34); x.stroke(); } x.globalAlpha = 1;
+    for (let k = 0; k < 3; k++) { const r = 312 - k * 52, o = back(seg(t, .05 + k * .12, .45 + k * .12)) * f; if (o <= .01) continue; for (let i = 0; i < 14; i++) { const a = (i + (k % 2) / 2) * TAU / 14 + Math.sin(t * 1.5 + k) * .04, q = r * Math.sin(PI / 14) * 1.25 * o; x.save(); x.translate(...at(r + 30 * (1 - o), a)); x.rotate(a + PI);
+      [[1, ["#1c2b33", "#27313f", "#333a4a"][k]], [.66, "#101c22"], [.36, PLUM]].forEach(([m, c]) => { x.beginPath(); x.arc(0, 0, q * m, PI, TAU); x.closePath(); lined(c, m === 1 ? 2.4 : 1.4, "#8d7a4f"); }); x.restore(); } }
+    for (const [t0, a] of [[.75, .7], [1.25, -2.1]]) { const q = seg(t, t0, t0 + .28); if (q <= 0 || q >= 1) continue; x.save(); x.rotate(a); path([[-8, -170], [22, -170], [6, -118], [30, -118], [-14, -50], [-2, -100], [-24, -100]]); x.globalAlpha = 1 - q; lined("#fff3c9", 2, "#fff"); x.restore(); dim(-0); x.globalAlpha = .18 * (1 - q); x.fillStyle = "#fff"; x.fillRect(-R, -R, R * 2, R * 2); x.globalAlpha = 1; } },
+  // WRONG 3, Shattered: the middle cracks like a mirror and the pieces drop
+  shatter(t) { const f = fade(t), c = ez(seg(t, 0, .25)), fall = seg(t, .55, 1.9); dim(.35 * c * f);
+    for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + (i % 2) * .09, p = [[0, 0]]; for (let j = 1; j <= 6; j++) p.push(at(52 * j * c, a + ((i * 7 + j * 13) % 5 - 2) * .035)); x.globalAlpha = f; x.lineWidth = 3; x.strokeStyle = "#fff3c9"; x.beginPath(); p.forEach((q, j) => (j ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke(); } x.globalAlpha = 1;
+    if (fall > 0) for (let i = 0; i < 14; i++) for (let j = 1; j < 5; j++) { if ((i + j) % 2) continue; const a = i * TAU / 14, d = fall * fall * (260 + ((i * 31 + j * 17) % 90)), [cx, cy] = at(52 * j + 26, a + PI / 14); x.save(); x.translate(cx, cy + d); x.rotate(fall * ((i % 3) - 1) * 1.6); x.rotate(a + PI / 14);
+      path([[-52 * j * .2, 24], [52 * j * .2, 24], [(52 * j + 52) * .2, -24], [-(52 * j + 52) * .2, -24]]); x.globalAlpha = (1 - fall) * f; lined([RED, PLUM, "#143c33"][(i + j) % 3], 2, "#e3b660"); x.restore(); } x.globalAlpha = 1; },
+});
 export const ROLLS = ["sunburst", "peacock", "fans", "zigzags", "kaleidoscope", "skyline", "pinwheel"]; // the ones in the game, in turn ("Looks great" on the four new ones)
 const pics = {}, load = (n) => (pics[n] ||= Object.assign(new Image(), { src: `${NY}${n}.webp` })), ok = (i) => i.complete && i.naturalWidth;
 export const warmRolls = () => { load("rollbase"); load("rolldancers"); };
