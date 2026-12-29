@@ -74,7 +74,7 @@ const DRAW = {
     star(spin, 1 - .3 * busy(t), 1); flash(t);
   },
 };
-export const ROLLS = ["sunburst", "fans", "kaleidoscope"]; // the ones in the game, in turn
+export const ROLLS = ["sunburst", "peacock", "fans", "zigzags", "kaleidoscope", "skyline", "pinwheel"]; // the ones in the game, in turn ("Looks great" on the four new ones)
 const pics = {}, load = (n) => (pics[n] ||= Object.assign(new Image(), { src: `${NY}${n}.webp` })), ok = (i) => i.complete && i.naturalWidth;
 export const warmRolls = () => { load("rollbase"); load("rolldancers"); };
 
