@@ -1,7 +1,7 @@
 // The Last Million (redesigned with Kevin 2026-12-29: "a game where you can build up and up and up to get as high a score as possible"): a money quiz with no top score.
 // Everybody starts with $10,000 and sits on it. Before each of the fifteen questions the TV shows its subject and how hard it is, and everybody chooses in secret how much to go for:
 // a tenth of their pile, half of it, or the whole lot again. Then the question. Right adds that much, wrong loses half of it. Nobody ever goes out; the biggest pile at the end wins.
-// Big moments are paintings lowered down the wall (lib/gallery.js). Party: up to 8, choices and answers on the phones. One person on their own plays computer players (lib/rivals.js).
+// Big moments get a cut scene in the same room (lib/lmscenes.js). Party: up to 8, choices and answers on the phones. One person on their own plays computer players (lib/rivals.js).
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/lastmillion.css).
 import { h, shuffle, clock, countdown, lifecycle, timerBar } from "../lib/util.js";
 import { fresh, markSeen } from "../lib/fresh.js";
@@ -17,7 +17,7 @@ import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
 import { musicStart, loadSong } from "../lib/music.js";
 import { heap, vaultReady, vaultSfx as sfx, cash, shower } from "../lib/vault.js";
-import { playPainting, warmGallery } from "../lib/gallery.js";
+import { playScene, warmScenes } from "../lib/lmscenes.js";
 import { brief } from "../lib/brief.js";
 import { withRivals, think, knows, slip } from "../lib/rivals.js";
 
@@ -28,10 +28,12 @@ const down = (n) => Math.max(100, Math.floor(n / 100) * 100); // money moves in 
 const STAKES = [{ id: "tenth", label: "A bit more", of: (n) => down(n / 10) }, { id: "half", label: "Half as much again", of: (n) => down(n / 2) }, { id: "double", label: "Double it", of: (n) => n }];
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const SAYS = {
-  wave: [["Bath time’s", "never paid", "so well!"], ["Surf’s up,", "darlings!"], ["I should", "wash more", "often."]],
-  ohno: [["That was my", "boat money!"], ["I liked", "that money."], ["Somebody", "shut the", "window!"]],
-  portrait: [["Get my", "good side.", "They’re all", "good."], ["Make me", "look rich."]],
-  shred: [["Much better."], ["I had it", "redecorated."], ["It suits", "the room."]], shredded: [["I was still", "posing!"], ["That was", "a good hair", "day!"], ["Do you mind?"]],
+  delivery: [["Just pop it next", "to the other one."], ["Do you do", "gift wrapping?"], ["I’m going to need", "a bigger floor."]],
+  clean: [["Not the", "good notes!"], ["That was my", "boat money!"], ["I just had", "that stacked!"]],
+  lamp: [["What a lovely view", "of all of you."], ["Hello down there!"], ["Do look up."]],
+  gavel: [["Sold.", "To the floor."], ["Going, going,", "flat."], ["Any more bids?", "No? Lovely."]],
+  rare: [["One cent,", "one careless owner."], ["Very rare.", "Very sad."], ["Do I hear", "two cents?"]],
+  nobody: [[]],
 };
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
@@ -65,7 +67,7 @@ export default async function play(root, game) {
   await loading;
   if (!life.alive) return;
 
-  warmGallery(() => life.alive);
+  warmScenes(() => life.alive);
 
   const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0];
   players.forEach((p) => { p.score = START; });
@@ -182,21 +184,24 @@ export default async function play(root, game) {
     return res;
   }
 
-  /* ---------- the paintings: at most one after a question, and never two questions running ---------- */
-  let hung = null, last = -2; const shown = { wave: 0, ohno: 0, portrait: 0, shred: 0 }, bags = {};
+  /* ---------- the cut scenes: at most one after a question, and never two questions running ---------- */
+  let ahead = null, last = -2; const shown = { nobody: 0, gavel: 0, lamp: 0, delivery: 0, clean: 0, rare: 0 }, bags = {}, poor = new Set();
   const pickSay = (k) => { if (!bags[k]?.length) bags[k] = shuffle([...SAYS[k]]); return bags[k].pop(); };
-  async function painting(moves) {
+  async function scene(moves) {
+    const order = [...players].sort((a, b) => b.score - a.score), lead = order.length > 1 && order[0].score > order[1].score ? order[0] : null, was = ahead; if (lead) ahead = lead;
     if (last === no - 1 && no < ROUNDS) return;
-    const order = [...players].sort((a, b) => b.score - a.score), lead = order.length > 1 && order[0].score > order[1].score ? order[0] : null, most = (l) => [...l].sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from))[0], can = [];
-    const up = most(moves.filter((m) => m.ok && m.id === "double")), lost = most(moves.filter((m) => !m.ok && m.id !== "tenth" && m.from - m.to >= 1000));
-    if (lead && hung && lead !== hung && shown.shred < 3) can.push(["shred", { who: lead, old: hung, title: `Portrait of ${lead.name}, in Front`, sum: `${lead.name} takes the lead with ${cash(lead.score)}`, say: pickSay("shred"), oldSay: pickSay("shredded") }]);
-    if (lead && !hung && no > 2) can.push(["portrait", { who: lead, title: `Portrait of ${lead.name}, in Front`, sum: `${lead.name} is in the lead with ${cash(lead.score)}`, say: pickSay("portrait") }]);
-    if (up && no > 1 && shown.wave < 2) can.push(["wave", { who: up.p, title: "The Great Wave of Cash", sum: `${up.p.name} doubles up: ${cash(up.from)} is now ${cash(up.to)}`, say: pickSay("wave") }]);
-    if (lost && shown.ohno < 2) can.push(["ohno", { who: lost.p, title: "The Oh No", sum: `${lost.p.name} loses ${cash(lost.from - lost.to)}`, say: pickSay("ohno") }]);
+    const most = (l) => [...l].sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from))[0], can = [], rest = (p) => shuffle(players.filter((x) => x !== p)), now = (m) => `${cash(m.from)} is now ${cash(m.to)}`;
+    const up = most(moves.filter((m) => m.ok && m.id === "double")), lost = most(moves.filter((m) => !m.ok && m.id !== "tenth" && m.from - m.to >= 1000)), broke = moves.find((m) => !m.ok && m.to <= 1000 && !poor.has(m.p.id)), old = lead && was && was !== lead ? moves.find((m) => m.p === was) : null;
+    if (n > 1 && moves.every((m) => !m.ok) && shown.nobody < 2) can.push(["nobody", { others: players, title: "Do I hear anything?", sum: "Nobody got it right" }]);
+    if (old && shown.gavel < 2) can.push(["gavel", { who: old.p, from: old.from, to: old.to, title: "Going, going, gone", sum: `${old.p.name} loses the lead to ${lead.name}` }]);
+    if (lead && lead !== was && no > 1 && shown.lamp < 2) can.push(["lamp", { who: lead, others: rest(lead), from: lead.score, to: lead.score, title: "Going up in the world", sum: `${lead.name} takes the lead with ${cash(lead.score)}` }]);
+    if (up && no > 1 && shown.delivery < 2) can.push(["delivery", { who: up.p, from: up.from, to: up.to, title: "Special delivery", sum: `${up.p.name} doubles up: ${now(up)}` }]);
+    if (lost && shown.clean < 2) can.push(["clean", { who: lost.p, from: lost.from, to: lost.to, title: "The big clean", sum: `${lost.p.name} loses ${cash(lost.from - lost.to)}` }]);
+    if (broke && shown.rare < 2) can.push(["rare", { who: broke.p, title: "A very rare piece", sum: `${broke.p.name} is down to ${cash(broke.to)}` }]);
     if (!can.length) return;
-    can.sort((a, b) => shown[a[0]] - shown[b[0]]); const [kind, cast] = can[0]; shown[kind]++; last = no; if (cast.who === lead && (kind === "portrait" || kind === "shred")) hung = lead;
-    box.replaceChildren(); clearTags(); quiet("Do not touch"); players.forEach((p) => tell(p, { step: "wait", big: cast.title, text: "Eyes on the TV." }));
-    await playPainting(kind, cast, { stage, go: sfx, alive: () => life.alive }); if (life.alive) await hold(500);
+    can.sort((a, b) => shown[a[0]] - shown[b[0]]); const [kind, cast] = can[0]; shown[kind]++; last = no; if (kind === "rare") poor.add(cast.who.id);
+    box.replaceChildren(); clearTags(); quiet({ nobody: "Crickets", gavel: "Going, going...", lamp: "Do look up", delivery: "Mind your backs", clean: "Hold on tight", rare: "Do not touch" }[kind]); players.forEach((p) => tell(p, { step: "wait", big: cast.title, text: "Eyes on the TV." }));
+    await playScene(kind, { ...cast, say: pickSay(kind) }, { stage, go: sfx, alive: () => life.alive }); if (life.alive) await hold(500);
   }
 
   /* ---------- the game ---------- */
@@ -216,7 +221,7 @@ export default async function play(root, game) {
     moves.forEach((m) => tell(m.p, { step: m.ok ? "up" : "down", by: Math.abs(m.to - m.from), pile: m.to, place: place(m.p), of: n, a: q.a, late: m.late }));
     await hold(f ? 5200 : 3600, true); if (!life.alive) return;
     takeDown(); box.replaceChildren(); await hold(420); if (!life.alive) return;
-    await painting(moves); if (!life.alive) return;
+    await scene(moves); if (!life.alive) return;
   }
   if (!life.alive) return;
 

@@ -1,6 +1,6 @@
-/* The Last Million (games/last-million.js, phone/lastmillion.js, lib/vault.js, lib/gallery.js): an auction house. Green silk wall, green marble floor, everybody sitting on their money,
+/* The Last Million (games/last-million.js, phone/lastmillion.js, lib/vault.js, lib/lmscenes.js): an auction house. Green silk wall, green marble floor, everybody sitting on their money,
    and the bottom of a picture frame along the bottom of the screen. The stage is 1600 x 900 units, scaled by the game, standing on the bottom of the screen. The room picture
-   (gallery/room.webp) has 600 units of wall above that: .up glides up to it for the paintings. */
+   (gallery/room.webp) has 600 units of wall above that, for tall screens. */
 body.ingame[data-felt="lk-vault"], body.phone.on-felt[data-felt="lk-vault"] { --lk1: #2a7a50; --lk2: #155034; --lk3: #06291a; --lm-gold: #ffdf7c; }
 body.ingame[data-felt="lk-vault"] .nr-bot { background: linear-gradient(rgba(3,22,13,.3), rgba(3,22,13,.3)), var(--felt-noise), var(--lk2); }
 body.ingame[data-felt="lk-vault"]:has(#lm) { background: #0b3d25; overflow: hidden; }
@@ -8,11 +8,11 @@ body.ingame[data-felt="lk-vault"]:has(#lm) :is(.nr-bot, .nr-line, .ladder, .grai
 
 .lm-stage { position: fixed; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; z-index: 0; color: #fff; text-align: left; font: 700 20px/1.3 "Open Sans", sans-serif; }
 .lm-stage > * { position: absolute; }
-.lm-room { inset: 0; transition: transform 1.15s cubic-bezier(.5,0,.25,1); will-change: transform; } .lm-stage.up .lm-room { transform: translateY(600px); }
+.lm-room { inset: 0; }
 .lm-bg { position: absolute; left: calc(800px - var(--wide, 1600px) / 2); top: -600px; width: var(--wide, 1600px); height: 1500px; background: url(/brand/last-million/gallery/room.webp) center / 100% 100%; } .lm-bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 900px; background: #0b3d25; }
 
 /* the question, the choice and the news, straight on the wall */
-.lm-box { z-index: 6; left: 250px; top: 118px; width: 1100px; transition: opacity .3s; } .lm-stage.up .lm-box { opacity: 0; }
+.lm-box { z-index: 6; left: 250px; top: 118px; width: 1100px; transition: opacity .3s; } .lm-stage.away .lm-box { opacity: 0; }
 .lm-in { display: flex; flex-direction: column; align-items: center; text-align: center; animation: lm-in .28s ease-out; } @keyframes lm-in { from { opacity: 0; transform: translateY(10px); } }
 body.ingame main .lm-in .question { margin: 0 0 14px; max-width: none; max-height: 104px; text-align: center; text-wrap: balance; font: 800 42px/1.2 "Open Sans", sans-serif; letter-spacing: 0; color: #fff; text-shadow: 0 2px 8px rgba(0,20,10,.5); }
 .lm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; width: 920px; }
@@ -38,7 +38,7 @@ body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; f
 .lm-p.win .lm-chip { animation: lm-hop .5s ease-in-out infinite alternate; } @keyframes lm-hop { to { translate: 0 -24px; } }
 
 /* the paddles: they stand behind the frame and bob; .bid = up in the air */
-.lm-hands { left: 0; top: 0; transition: transform .6s cubic-bezier(.5,0,.4,1); } .lm-stage.up .lm-hands { transform: translateY(170px); }
+.lm-hands { left: 0; top: 0; transition: transform .6s cubic-bezier(.5,0,.4,1); } .lm-stage.away .lm-hands { transform: translateY(170px); }
 .lm-paddle { position: absolute; top: 698px; width: 0; transition: transform .35s cubic-bezier(.3,1.7,.5,1); } .lm-paddle.bid { transform: translateY(-20px); }
 .lm-face { position: absolute; left: calc(var(--w) / -2); width: var(--w); height: 196px; text-align: center; color: #14110d; filter: drop-shadow(0 6px 6px rgba(0,14,7,.55)); transform-origin: 50% 100%; animation: lm-bob 4s ease-in-out var(--d) infinite; }
 .lm-face i { position: absolute; z-index: -1; inset: 0; } .lm-face svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -56,10 +56,11 @@ body.ingame main .lm-in p:not(.question) { margin: 16px 0 0; max-width: 980px; f
 .lm-subj b { display: block; font: 700 30px/33px "Playfair Display", Georgia, serif; } .lm-subj small { display: block; font: 700 16px/19px "Open Sans", sans-serif; } .lm-subj i { position: absolute; left: 13px; top: 26px; } .lm-subj i + i { left: auto; right: 13px; }
 :is(.lm-plaque, .lm-subj) i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, transparent 44%, #3b2407 44% 56%, transparent 56%), radial-gradient(circle at 35% 30%, #fff0b8, #a87a2a 70%, #5f3f0d); box-shadow: 0 1px 2px rgba(40,20,0,.8); }
 
-/* the paintings (lib/gallery.js) */
+/* the cut scenes (lib/lmscenes.js): the piles fade and the paddles go down behind the frame */
+.lm-row { transition: opacity .35s; } .lm-stage.away .lm-row { opacity: 0; }
 .lm-gallery { inset: 0; } .lm-paint { position: absolute; inset: 0; width: 1600px; height: 900px; }
-.lm-label { position: absolute; left: 200px; width: 1200px; top: 712px; text-align: center; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 8px rgba(0,20,10,.8); } .lm-label b { display: block; font: italic 700 38px/46px "Playfair Display", Georgia, serif; color: var(--lm-gold); } .lm-label span { font: 700 24px/32px "Open Sans", sans-serif; }
-.lm-said { position: absolute; left: 1290px; width: 290px; top: 420px; translate: 0 -50%; text-align: center; font: 800 32px/42px "Open Sans", sans-serif; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; text-shadow: 0 2px 10px rgba(0,20,10,.8); } .lm-said span { display: block; } :is(.lm-label, .lm-said).on { opacity: 1; transform: none; }
+.lm-label { position: absolute; top: 84px; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .35s; text-shadow: 0 2px 8px rgba(0,20,10,.8); } .lm-label b { display: block; font: italic 700 54px/66px "Playfair Display", Georgia, serif; color: var(--lm-gold); white-space: nowrap; } .lm-label span { display: block; font: 700 27px/36px "Open Sans", sans-serif; }
+.lm-said { position: absolute; width: 460px; translate: 0 -50%; text-align: center; font: 800 36px/46px "Open Sans", sans-serif; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; text-shadow: 0 2px 10px rgba(0,20,10,.8); } .lm-said span { display: block; } :is(.lm-label, .lm-said).on { opacity: 1; transform: none; }
 
 .lm-shower { inset: -120px -200px 0; pointer-events: none; z-index: 5; overflow: hidden; } .lm-shower img { position: absolute; top: -140px; animation: lm-pour 3s linear infinite backwards; } @keyframes lm-pour { to { transform: translateY(1200px) rotate(var(--turn)); } }
 @media (prefers-reduced-motion: reduce) { .lm-in, .lm-p .lm-chip, .lm-face, .lm-shower img { animation: none !important; } .lm-shower { display: none; } }
