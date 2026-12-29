@@ -1,52 +1,32 @@
-// What the climbers of Uphill Battle say to each other on the way up (lib/slopechat.js). One pair of lines a scene: somebody says something, somebody else answers.
-// A line may start with a face: "shock:", "flat:" or "sly:" (otherwise the everyday one). Keep each under about 38 letters: two short rows on the board.
-export const TALK = {
-  ledge: [
-    ["shock:Where’s the rest of the path?", "flat:That was the path."], ["Whatever you do, don’t sneeze.", "shock:Ah… AH…"], ["How far down is it?", "flat:Only once."], ["Everybody breathe in.", "flat:This IS me breathing in."], ["The brochure said “gentle stroll”.", "sly:The brochure was written indoors."],
-    ["Can we swap places?", "shock:HOW?"], ["shock:I can’t feel my knees.", "flat:You’ve never had knees."], ["Lovely spot for a picnic.", "sly:You hold the plates."], ["shock:I’m frozen with fear!", "flat:No, that’s just frozen."], ["Who read the sign?", "flat:It says we should’ve turned back."],
-  ],
-  avalanche: [
-    ["shock:WHO YODELLED?", "sly:It was a very good yodel."], ["Is it still behind us?", "shock:DON’T LOOK BACK!"], ["I only sneezed!", "shock:You sneezed a MOUNTAIN!"], ["At least it’s downhill.", "flat:The flag is UP hill."], ["shock:Every chip for themselves!", "flat:What happened to teamwork?"],
-    ["Fresh powder, everybody!", "shock:TOO FRESH!"], ["Can we outrun it?", "sly:I only have to outrun you."], ["shock:Roll! Roll!", "flat:Finally, a skill we have."], ["I dropped my sandwich!", "shock:LEAVE THE SANDWICH!"], ["They said it might snow.", "flat:They were right."],
-  ],
-  bridge: [
-    ["shock:Who’s jumping?", "sly:Nobody. That’s the wind."], ["There’s a plank missing.", "flat:There’s two. Keep smiling."], ["When was this last checked?", "flat:We’re checking it now."], ["shock:Why is it swinging?", "sly:It’s dancing with you."], ["Don’t look down.", "shock:Why are there clouds down there?"],
-    ["Is it strong enough?", "flat:Ask me on the other side."], ["You go first.", "shock:We’re all already on it!"], ["I’ll just tighten this knot…", "shock:DON’T TOUCH THE KNOT!"], ["There’s ice on the ropes.", "flat:There’s ice on my nose."], ["It’s not far now.", "flat:You said that on Thursday."],
-  ],
-  wall: [
-    ["We’re all on one rope, yes?", "shock:Whose shoelace is this?"], ["Is it slippery up there?", "flat:It’s a wall of ICE."], ["Nobody lick the wall.", "sly:Too late. Thend help."], ["I’ve got a good grip.", "shock:That’s my beard!"], ["Is there a lift?", "flat:You’re hanging off it."],
-    ["Pull!", "flat:I thought YOU were pulling."], ["This is a frozen waterfall!", "shock:What if it thaws?"], ["shock:The rope’s gone tight!", "flat:That’ll be everybody else."], ["Nice view from here.", "flat:I can only see your hat."], ["Are we climbing or falling?", "sly:Let’s see where we end up."],
-  ],
-  crevasse: [
-    ["Is this ladder ours?", "sly:It is now."], ["How deep is it?", "flat:My hat’s still falling."], ["Hellooo down there!", "shock:Somebody said hello back!"], ["shock:It’s wobbling!", "flat:You’re wobbling. It’s bending."], ["One at a time, please!", "sly:Nobody ever listens."],
-    ["Mind the gap.", "flat:It IS the gap."], ["I dropped my phone in there.", "flat:Good. Peace at last."], ["My ladder safety badge says…", "shock:LESS TALKING, MORE CROSSING!"], ["Could we go around it?", "flat:It’s nine kilometres long."], ["shock:Which rung is loose?", "sly:You’ll be the first to know."],
-  ],
-  cave: [
-    ["Nobody shout in here.", "shock:WHY NOT?"], ["It’s like being in a fridge.", "sly:Anybody seen the cheese?"], ["Those icicles look sharp.", "flat:Then stop humming at them."], ["Free ice for the esky!", "flat:We didn’t bring an esky."], ["shock:It moved! The ice moved!", "flat:Glaciers do. Very slowly."],
-    ["I could live here.", "flat:You’d be a chip off the ice block."], ["Is it warmer in or out?", "flat:No."], ["Ooh, my reflection!", "sly:The ice has had a hard life."], ["How old is this ice?", "sly:Nearly as old as your jokes."], ["Break the ice, somebody.", "shock:NOT LITERALLY!"],
-  ],
-  blizzard: [
-    ["Is everybody here?", "flat:I can’t see everybody."], ["Who’s the quiet one at the back?", "sly:That’s a snowman."], ["I think it’s easing off.", "flat:That was my scarf over your eyes."], ["Which way is up?", "flat:The way that hurts."], ["It’s a bit fresh.", "shock:My eyebrows snapped off!"],
-    ["Lovely day for a walk.", "flat:Name one lovely thing."], ["shock:We’re lost!", "sly:You can’t be lost if nobody’s looking."], ["I’ll follow you.", "shock:I was following YOU!"], ["Should’ve gone to Bali.", "flat:I said Bali. I SAID Bali."], ["The snowman’s looking at me.", "sly:He thinks you’re cold."],
-  ],
-  camp: [
-    ["Whose turn to cook?", "flat:We’ve got one marshmallow."], ["Who snores?", "flat:You set off two avalanches."], ["Look at those lights!", "sly:It’s the sky’s disco."], ["shock:What was that howl?", "flat:That was dinner. My tummy."], ["One tent. How many of us?", "shock:I’m not sleeping next to feet!"],
-    ["The snags are ready!", "flat:Those are the tent pegs."], ["I’ll take first watch.", "flat:You’re already asleep."], ["Sing us a campfire song!", "shock:Remember the avalanche!"], ["I’m warm on one side only.", "flat:Rotate. Like a chook."], ["Early start tomorrow.", "shock:How early is early?"],
-  ],
-  ridge: [
-    ["Left is a long way down.", "flat:And right?"], ["What a sunrise!", "flat:Somebody forgot the coffee."], ["shock:Nobody push!", "sly:Nobody was. Until now."], ["Is that the top?", "flat:No. That’s the top’s little brother."], ["I can see for miles!", "shock:I can see MY LIFE!"],
-    ["Walk in a straight line.", "sly:Not after last night."], ["Say cheese!", "shock:DON’T step back!"], ["We’re above the clouds!", "flat:And the shops."], ["That flag’s close!", "sly:Close to a very steep bit."], ["It’s so romantic up here.", "flat:Please hold somebody else."],
-  ],
-  prints: [
-    ["Somebody’s got big feet.", "shock:WHO, though?"], ["Six toes. Is that normal?", "flat:Five. One’s a pebble."], ["Let’s follow them!", "shock:Let’s NOT follow them!"], ["Which way was it going?", "flat:To the cave. With the eyes."], ["Hello, Mister Yeti!", "shock:Don’t wake him up!"],
-    ["Probably just a bird.", "flat:How big is your bird?"], ["shock:The cave just blinked.", "sly:Caves don’t blink. Run."], ["Size 94, I’d say.", "flat:Imagine the socks."], ["Is it friendly?", "sly:Go and ask. We’ll wait."], ["This one’s still warm.", "shock:WHY did you check?"],
-  ],
+// The cut scenes of Uphill Battle (lib/slopechat.js plays them). Kevin 2026-12-29 on these six: "yep much better. Love them all."
+//   bg     the mountains behind: valley, golden or alps      side  1 = the comment is on the right of the scene, -1 = on the left
+//   title  the small caption under the scene
+//   cast   [turned how far, middle of the chip, where its bottom sits, picture width], in painting pixels (2048 x 1360); the FIRST one is who speaks
+//   tint   the light on the characters, top to bottom: [how far down, colour]       lift  the painting is brightened, so they are too
+//   face   everybody's face, if not the everyday one       lean  how far they all lean, in degrees      shadow  they stand on something
+//   front  what stands in front of them, as an outline on the painting            water  the waterline, for people sitting in it
+//   shine  where it glints
+//   lines  the comments. " | " is a new row, at most four short ones. Anybody can end up saying them. The first of each is the one Kevin saw.
+const SNOW = [[.6, "#f6faff"], [.88, "#a9c2e6"]], ROSE = [[.55, "#ffe6dc"], [.88, "#e0a9a0"]], WARM = [[.55, "#ffe9cc"], [.88, "#b98a5c"]], MOON = [[.5, "#dfe6ff"], [.72, "#ffdcb4"], [.88, "#8f8fb4"]], POOL = [[.45, "#dfe2ff"], [.65, "#cfeef0"], [.82, "#7fd9d6"]];
+export const SCENE = {
+  tent: { bg: "valley", side: 1, title: "A room on the north face", cast: [[35, 785, 884, 470], [-35, 1300, 888, 480]], tint: WARM, shadow: true, shine: [[1130, 780], [900, 280], [1210, 560]],
+    lines: ["I asked for | a room with a view. | This is ONLY view.", "Whatever you do, | don’t roll over | in your sleep.", "Breakfast in bed? | I’m scared to | butter the toast.", "Five stars. | I can see | every one of them.", "The bathroom is | down the hall. | Straight down.", "Who snores? | The tent pegs | are nervous.", "It’s cosy. | That’s the word | for terrified.", "Room service | said NO."] },
+  sled: { bg: "alps", side: -1, title: "Avalanche alley", cast: [[-35, 1335, 812, 500], [35, 960, 738, 500]], tint: SNOW, face: "shock", lean: 10, front: "790px 657px, 1163px 767px, 1330px 800px, 1540px 838px, 1560px 1000px, 790px 1000px", shine: [[420, 420], [900, 230], [1700, 960]],
+    lines: ["It was one yodel. | It was a very | GOOD yodel.", "I only sneezed! | Who sneezes | a MOUNTAIN?", "Where are | the brakes? | WHAT brakes?", "At least | it’s downhill. | The flag is UP hill.", "Don’t look back. | I looked back. | DON’T look back!", "Fresh powder! | TOO fresh! | TOO FRESH!", "They said | it might snow. | They were right.", "I dropped | my sandwich. | LEAVE IT!"] },
+  bridge: { bg: "golden", side: 1, title: "The old rope bridge", cast: [[-21, 1160, 756, 420], [35, 640, 716, 420], [35, 900, 756, 420], [-35, 1420, 724, 420]], tint: ROSE, front: "440px 585px, 640px 664px, 900px 712px, 1160px 714px, 1420px 682px, 1700px 590px, 1700px 960px, 440px 960px", shine: [[230, 330], [1800, 420], [1300, 560]],
+    lines: ["When was this | last checked? | Oh. NOW?", "There’s a plank | missing. | Keep smiling.", "One at a time, | I said. | ONE.", "Nobody jump. | Nobody sneeze. | Nobody lunch.", "Why are there | clouds | DOWN there?", "Who’s holding on | to the rope? | It’s fraying.", "I’ll just tighten | this knot. | Oops.", "Is it strong enough? | Ask me | on the other side."] },
+  spring: { bg: "valley", side: -1, title: "A slight detour", cast: [[35, 660, 800, 600], [-35, 1420, 800, 600]], tint: POOL, lift: true, water: 735, fx: "steam", shine: [[370, 470], [1465, 470], [700, 880]],
+    lines: ["We’re not lost. | We’re marinating.", "Five more minutes. | I said that | yesterday.", "I’ve gone wrinkly. | I’m made | of CLAY.", "The flag | can come | to us.", "Who’s making | those bubbles? | Be honest.", "I’m warm on | the bottom half. | Don’t ask about | the top.", "Is it soup? | It feels | like soup.", "This is | what I call | climbing."] },
+  car: { bg: "golden", side: 1, title: "The quick way up", cast: [[35, 706, 856, 470], [-35, 1380, 878, 530]], tint: WARM, shadow: true, shine: [[1070, 540], [260, 700], [1500, 140]],
+    lines: ["The brochure | said cable car. | It never | said moving.", "Is that | a coat hanger | holding us up?", "Nobody breathe | on that side.", "We’ve been here | so long | I get mail.", "It’s only | hanging by | a thread. | A GOOD thread.", "Next stop: | this one. | Again.", "Mind the gap. | It’s two | kilometres.", "I could’ve walked. | I’d be there. | I’d be SMUG."] },
+  loo: { bg: "alps", side: -1, title: "The only toilet for miles", cast: [[-35, 1428, 652, 480], [35, 690, 838, 600]], tint: MOON, lift: true, shadow: true, shine: [[1430, 190], [880, 590], [1500, 880]],
+    lines: ["Do you mind? | I’m admiring | the view.", "It’s occupied. | It’s been occupied | since Tuesday.", "The flush | sets off | avalanches.", "The seat | is COLD. | So cold.", "Knock first! | There’s only | one door!", "The paper’s | blown to | Switzerland.", "It’s a long drop. | A VERY | long drop.", "Two-ply? | At this height?"] },
 };
-/** Something only this character would say, wherever they are, or only in the places named after the two lines. */
+/** Something only this character would say, wherever they are. */
 export const OWN = {
-  fedora: ["This mountain ain’t big enough.", "flat:It’s got its own weather."], vader: ["Get down! And boogie!", "shock:Just the first bit!", "avalanche ridge ledge"], t800: ["I’m chilled to the bone.", "flat:You’re ONLY bone."], hover: ["We call this shorts weather.", "flat:You’re blue.", "blizzard wall ridge camp"],
-  ring: ["Flamingos go south for winter.", "flat:We noticed. This is up."], saber: ["Snow is just nature’s glitter.", "flat:I’ve got it in my ears."], flux: ["shock:My cheese has gone hard.", "sly:Still smells the same."], fin: ["I’m more of a beach fish.", "flat:Sharks are never “beach fish”."],
-  specs: ["I’ll magic us to the top!", "shock:We’re still a frog from last time!"], shield: ["My lot loved an ice age.", "sly:Did they, though?"], hammer: ["Permission to abandon ship!", "flat:It’s a mountain."], batsig: ["Everybody huddle in my fur!", "flat:It’s got a sandwich in it.", "blizzard cave camp"],
-  slipper: ["My bees want to go home.", "shock:They told you that?"], moonbike: ["My snakes have gone stiff.", "sly:Suits you. Very spiky."], ticket: ["Smells like Mum’s place.", "shock:Your mum lives HERE?", "prints cave blizzard camp"], gauntlet: ["Hurry up, I’ve got bingo at six.", "shock:Wait for us, Nana!"],
-  chocs: ["This wind is ruining my set.", "flat:It’s been up since 1974."], tricorn: ["Frogs freeze solid, you know.", "sly:Promises, promises."], top: ["Cold? Come here for a cuddle!", "shock:NO! No cuddles!"], pills: ["Is there bamboo at the top?", "flat:There’s a flag. Don’t eat it."],
+  fedora: "This mountain | ain’t big enough | for both of us.", vader: "Get down! | And boogie! | Just not | the first bit.", t800: "I’m chilled | to the bone. | I’m ONLY bone.", hover: "We call this | SHORTS | WEATHER!",
+  ring: "Flamingos go | SOUTH for winter. | This is UP.", saber: "Snow is just | nature’s glitter.", flux: "My cheese | has gone hard.", fin: "I’m more of | a beach fish.",
+  specs: "I’ll magic us up! | We’re still frogs | from last time.", shield: "My lot loved | an ice age. | Briefly.", hammer: "Permission to | abandon ship? | It’s a mountain.", batsig: "Huddle in my fur! | Mind | the sandwich.",
+  slipper: "My bees | want to | go home.", moonbike: "My snakes | have gone stiff.", ticket: "Smells like | Mum’s place.", gauntlet: "Hurry up. | I’ve got bingo | at six.",
+  chocs: "This wind | is ruining | my set.", tricorn: "Frogs freeze solid, | you know. | Kiss me quick.", top: "Cold? | Come here | for a cuddle!", pills: "Is there bamboo | at the top?",
 };

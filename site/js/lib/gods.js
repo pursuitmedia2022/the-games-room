@@ -10,9 +10,9 @@ export const godName = (g) => g[0].toUpperCase() + g.slice(1);
 /** A god whose chip is as wide as --d; the point under the chip is the element's own bottom middle. */
 export const godEl = (g, cls = "") => h("span", { class: `sg-god ${cls}` }, h("img", { src: `${PIX}${g}.webp`, alt: "", draggable: "false" }));
 
-/** The four who set the challenges in round three, as big pictures (big-*.webp). */
-const HOSTS = ["hercules", "athena", "poseidon", "aphrodite"];
-const ALL = ["laurel", "storm", "nameplate", "sky", "water", "falls-a", "falls-b", "bank-1", "bank-2", "mist", "wisps", "zeus", ...Object.values(CAST), "cap", "shaft", "foot", "slab", "block", ...HOSTS.map((g) => `big-${g}`)];
+/** The ones who set the challenges, as big pictures (big-*.webp). */
+const HOSTS = ["hercules", "athena", "poseidon", "aphrodite", "ares", "hades", "hera", "dionysus", "hermes"];
+const ALL = ["laurel", "storm", "nameplate", "plate-tall", "sky", "water", "falls-a", "falls-b", "bank-1", "bank-2", "mist", "wisps", "zeus", ...Object.values(CAST), "cap", "shaft", "foot", "slab", "block", ...HOSTS.map((g) => `big-${g}`), "hercules"];
 let ready = null;
 /** Downloads every picture once. */
 export const godsReady = () => (ready ||= Promise.all(ALL.map((n) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = `${PIX}${n}.webp`; }))));

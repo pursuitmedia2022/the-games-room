@@ -28,7 +28,7 @@ const bot = (ctx) => ctx.addInitScript(() => {
     if (kind === "compass" && n % 25 === 0) tap(mid, 400);
   }, 50);
 });
-/** Counts the talking scenes, and notes any that hang off the screen. */
+/** Counts the cut scenes. */
 const count = (ctx) => ctx.addInitScript(() => { window.chats = []; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((e) => { if (e.classList?.contains("uc")) window.chats.push(e.dataset.scene); }))).observe(document, { childList: true, subtree: true }); });
 const watch = (p, who) => { p.on("pageerror", (e) => errors.push(`${who}: ${e.message} ${(e.stack || "").split("\n")[1] || ""}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set();
@@ -74,7 +74,7 @@ async function solo(name, good, want, flag) {
   check((await state(p)).over, `${name} did not finish`); await shot(p, `${name}-result`, 900);
   console.log(`${name}: ${asked} questions, ${hikes} skill tests`);
   check(asked >= want, `${name} took ${asked} questions, fewer than ${want}`); check(Math.abs(hikes - Math.floor((asked - 1) / 3)) < 2, `${name}: ${hikes} skill tests`); const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `${name}: ${rows} players on the end page, not 4`);
-  const chats = await p.evaluate(() => window.chats); check(Math.abs(chats.length - Math.floor((asked - 1) / 3) - 1) < 2, `${name}: ${chats.length} talking scenes`); check(new Set(chats.slice(0, 10)).size === Math.min(10, chats.length), `${name}: the same scene twice: ${chats}`); console.log(`${name}: scenes ${chats.join(", ")}`);
+  const chats = await p.evaluate(() => window.chats); check(Math.abs(chats.length - Math.floor((asked - 1) / 3) - 1) < 2, `${name}: ${chats.length} cut scenes`); check(new Set(chats.slice(0, 6)).size === Math.min(6, chats.length), `${name}: the same scene twice: ${chats}`); console.log(`${name}: scenes ${chats.join(", ")}`);
   const text = await p.locator("main").textContent(); check(flag === null || /reached the flag/.test(text) === flag, /* null: somebody may or may not get there */ `${name}: wrong ending`);
   const sent = await p.evaluate(async (id) => (await fetch(`/api/scores/${id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test", score: 1000 }) })).status, ID); check(sent === 200, `the board refused a score (${sent})`);
   await ctx.close();
@@ -150,30 +150,35 @@ async function shapes() {
   }
   console.log("shapes checked");
 }
-/** The talking scenes: every picture is there, every line fits its board, and on every screen shape the board and the climbers stay on the screen. */
+/** The cut scenes: every picture is there, every comment fits, and on every screen shape the words, the signature and the characters stay on the screen and clear of each other. */
 async function chat() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); watch(p, "chat"); await p.goto(`${base}/?nobrief&nowelcome`); await p.waitForTimeout(800);
-  const out = await p.evaluate(async () => {
-    const { CHAT } = await import("/js/data/slopechat.js"), { TALK, OWN } = await import("/js/data/slopelines.js"), { AVATARS } = await import("/js/data/avatars.js"), out = [], names = Object.keys(CHAT); document.body.dataset.felt = "lk-slope"; await document.fonts.load('400 50px "Alfa Slab One"');
-    if (names.length < 10) out.push(`only ${names.length} scenes`);
-    for (const n of names) { if (!(TALK[n]?.length >= 10)) out.push(`too few lines for ${n}`); if (CHAT[n].at.length < 5) out.push(`too few places to stand in ${n}`); for (const k of ["", ...Object.keys(CHAT[n].parts).map((x) => "-" + x)]) if (!/image/.test((await fetch(`/brand/slope/chat/${n}${k}.webp`)).headers.get("content-type"))) out.push(`no picture for ${n}${k}`); }
-    for (const a of AVATARS) if (!OWN[a.id]) out.push(`${a.n} has nothing to say`);
-    const w = document.createElement("div"), l = document.createElement("span"); w.className = "uc-words"; w.style.position = "fixed"; w.append(l); document.body.append(w);
-    for (const t of [...Object.values(TALK).flat(), ...Object.values(OWN).map((x) => x.slice(0, 2))].flat()) { l.textContent = t.replace(/^(shock|flat|sly):/, ""); w.style.fontSize = "38px"; if (l.offsetHeight > 142 || l.offsetWidth > 468) out.push(`too long for the board: ${t}`); }
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } }), p = await ctx.newPage(); watch(p, "scenes"); await p.goto(`${base}/?nobrief&nowelcome`); await p.waitForTimeout(800);
+  errors.push(...await p.evaluate(async () => {
+    const { SCENE, OWN } = await import("/js/data/slopelines.js"), { AVATARS } = await import("/js/data/avatars.js"), out = [], need = new Set(), D = "/brand/slope/scenes/"; document.body.dataset.felt = "lk-slope"; await document.fonts.load('50px "Alfa Slab One"');
+    if (Object.keys(SCENE).length < 6) out.push("too few scenes");
+    for (const [n, S] of Object.entries(SCENE)) { need.add(`${D}${n}.webp`).add(`${D}bg-${S.bg}.webp`); if (S.lines.length < 8) out.push(`too few comments for ${n}`); }
+    for (const a of AVATARS) { if (!OWN[a.id]) out.push(`${a.n} has nothing to say`); need.add(`/brand/signatures/${a.pic}.svg`); for (let v = -35; v <= 35; v += 7) { const f = `${v < 0 ? "-l" : "-"}${Math.abs(v)}.webp`; need.add(`${D}chips/${a.pic}${f}`); if (a.pic !== "tony" && (v <= 0 || v === 35)) need.add(`${D}chips/${a.pic}-shock${f}`); } }
+    await Promise.all([...need].map(async (f) => { if (!/image/.test((await fetch(f, { method: "HEAD" })).headers.get("content-type"))) out.push(`no picture ${f}`); }));
+    const w = document.createElement("div"), l = document.createElement("p"); w.className = "uc-say"; w.style.cssText = "position:fixed;left:0;top:0"; w.append(l); document.body.append(w);
+    for (const t of [...Object.values(SCENE).flatMap((S) => S.lines), ...Object.values(OWN)]) { const rows = t.split(" | "); if (rows.length > 4) out.push(`too many rows: ${t}`); for (const r of rows) { l.innerHTML = "<span></span>"; l.firstChild.textContent = r; if (l.firstChild.offsetWidth > 600) out.push(`too wide: ${r} (${l.firstChild.offsetWidth})`); } }
     w.remove(); return out;
-  }); errors.push(...out); await ctx.close();
-  await Promise.all([[1600, 900, 8], [1366, 1024, 1], [2560, 1080, 3], [844, 390, 8]].map(async ([w, hh, n]) => {
-    const c = await browser.newContext({ viewport: { width: w, height: hh } }), q = await c.newPage(); watch(q, `chat ${w}x${hh}`); await q.goto(`${base}/?nobrief&nowelcome`); await q.waitForTimeout(800);
+  })); await ctx.close();
+  await Promise.all([[1920, 1080, 8], [1366, 1024, 1], [2560, 1080, 3], [844, 390, 8], [820, 1180, 2]].map(async ([w, hh, n]) => {
+    const c = await browser.newContext({ viewport: { width: w, height: hh } }); await fast(c); const q = await c.newPage(); watch(q, `scenes ${w}x${hh}`); await q.goto(`${base}/?nobrief&nowelcome`); await q.waitForTimeout(800);
     const bad = await q.evaluate(async (n) => {
-      const { chatScene, SCENES } = await import("/js/lib/slopechat.js"), m = document.createElement("div"), bad = []; m.className = "ss"; document.body.dataset.felt = "lk-slope"; document.querySelector("main").replaceChildren(m); const all = Array.from({ length: n }, (_, i) => ({ name: "P" + i, slot: i * 2, color: `--p${i + 1}` }));
+      const { sceneFor, SCENES } = await import("/js/lib/slopechat.js"), m = document.createElement("div"), bad = []; m.className = "ss"; document.body.dataset.felt = "lk-slope"; document.querySelector("main").replaceChildren(m); const all = Array.from({ length: n }, (_, i) => ({ name: "P" + i, slot: i * 2, color: `--p${i + 1}` })), box = (s) => document.querySelector(s)?.getBoundingClientRect();
       for (const s of SCENES) {
-        const look = setInterval(() => document.querySelectorAll(".uc-board, .uc-body").forEach((e) => { const r = e.getBoundingClientRect(), g = e.className === "uc-board" ? 2 : r.width * .3; if (r.left < -g || r.top < -g || r.right > innerWidth + g || r.bottom > innerHeight + g) bad.push(`${s}: ${e.className} off the screen`); }), 400), ok = await chatScene(m, s, all, () => {});
+        const look = setInterval(() => { // once everything is in place
+          if (+(document.querySelector(".uc-say span:last-of-type")?.style.opacity || 0) < 1) return; const say = box(".uc-say"), ti = box(".uc-ti"), sc = box(".uc-paint"), off = (r) => r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+          if (off(say)) bad.push(`${s}: the comment is off the screen`); if (off(sc)) bad.push(`${s}: the scene is off the screen`); if (off(ti)) bad.push(`${s}: the caption is off the screen`); if (say.left < sc.right - 2 && say.right > sc.left + 2 && say.top < sc.bottom - 2 && say.bottom > sc.top + 2) bad.push(`${s}: the comment is over the scene`);
+        }, 300), it = sceneFor(all, s), ok = await it.play(m);
         clearInterval(look); if (!ok) bad.push(`${s} did not play`); if (document.querySelector(".uc-host")) bad.push(`${s} left something behind`);
       }
+      const seen = new Set(); for (let i = 0; i < 6; i++) { const it = sceneFor(all); seen.add(it.name); it.drop(); } if (seen.size !== 6) bad.push("a scene came round again too soon");
       return [...new Set(bad)];
     }, n); bad.forEach((b) => errors.push(`${w}x${hh} ${b}`)); await c.close();
   }));
-  console.log("talking scenes checked");
+  console.log("cut scenes checked");
 }
 const run = { chat, solo: () => solo("solo", (n) => n !== 2 && n !== 4, 20, true), stuck: () => solo("stuck", (n) => n % 2 === 1, 20, null), party: group, slide, hikes, shapes };
 for (const [k, f] of Object.entries(run)) if (!only || only.split(",").includes(k)) await f();

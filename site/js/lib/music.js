@@ -47,7 +47,7 @@ const TRACKS = {
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
   onewrongnote: N("onewrongnote", 10.7, .26), phantomsong: N("phantomsong", 47.35420, .26), chandelierswing: N("chandelierswing", 20.7, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game
-  geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13), notalog: N("notalog", 10.9, .26), treasureroom: N("treasureroom", 14.2, .26), // the last two are the films of Snakes Alive! (lib/junglefilm.js)
+  geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13), notalog: N("notalog", 10.9, .26), losttemple: N("losttemple", 25.4, .26), // the last two are the films of Snakes Alive! (lib/junglefilm.js, lib/junglewin.js)
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   chuckthemover: N("chuckthemover", 12, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share

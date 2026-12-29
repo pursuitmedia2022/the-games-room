@@ -1,5 +1,5 @@
-// The gods' challenges, round three of Sum of the Gods (Kevin 2026-12-26: "face to face with the gods themselves or something with challenges", then "A the gods challenges I like").
-// Four gods step up in turn and everybody plays at the same time:
+// The gods' challenges in Sum of the Gods (Kevin 2026-12-26: "face to face with the gods themselves or something with challenges", then "A the gods challenges I like").
+// Three gods step up in turn and everybody plays at the same time. There are twelve challenges, drawn afresh each game (lib/sums.js drawGame); eight of them are in gods-trials.js. In here:
 //   Hercules' Gym: load the bar to an exact weight, three lifts. Athena's Riddles: the missing number, five times. Poseidon's Flood: quick sums to climb out of the water.
 //   Aphrodite's Matchmaking: one board of hearts for everybody, and the first to join two that make 100 gets the points.
 // G is what games/sum-of-the-gods.js hands over: the players, the stage and its helpers. The sums are in lib/sums.js, the controls in lib/sumpad.js, the phones in phone/sumgods.js.
@@ -10,10 +10,11 @@ import { PLATES, weigh, liftFor, riddleFor, floodSums, couples, work } from "../
 import { think, knows } from "../lib/rivals.js";
 import { keyPad, platePad, plateEl, heartPad } from "../lib/sumpad.js";
 import { earn } from "../lib/trophies.js";
+import { moreTrials } from "./gods-trials.js";
 
-const beat = (p) => { p.gods++; }; // came out on top of one of the four
+const beat = (p) => { p.hits++; }; // a turn won. Whoever has the most when a challenge ends came out on top of it
 
-const LIFTS = 3, RIDDLES = 5, LIFT_MS = 30_000, RIDDLE_MS = 25_000, FLOOD_MS = 45_000, HEARTS_MS = 50_000, DRY = 5; // DRY: right answers it takes to stay out of the water
+const LIFTS = 3, RIDDLES = 4, LIFT_MS = 30_000, RIDDLE_MS = 25_000, FLOOD_MS = 45_000, HEARTS_MS = 50_000, DRY = 5; // DRY: right answers it takes to stay out of the water
 const PTS = 100, FIRST = 50, EACH = 20, COUPLE = 50; // a perfect lift or riddle; extra for the first of them; each quick sum in the flood; a couple
 const one = (l) => l[Math.floor(Math.random() * l.length)], couple = (n) => `${n} couple${n === 1 ? "" : "s"}`;
 
@@ -25,7 +26,7 @@ const SAYS = {
   aphrodite: { hello: "Every number has\na perfect match.", ask: (n) => `${n} is lonely.\nFind it someone nice.`, good: (a, b) => one([`${a} and ${b}!\nI’ll need a hat.`, `${a} and ${b}?\nI gave it a week.`, `Look at ${a} and ${b}.\nGet a room, you two.`, `${a} and ${b}, forever!\nOr until Thursday.`]), bad: (a, b) => one([`${a} and ${b}?\nThey’d never last.`, `${a} and ${b}? It’s like\nme and my first husband.`, `Not ${a} and ${b}.\nThink of the children.`]), bye: "I always cry at sums." },
 };
 
-export async function challenges(G) {
+export async function challenges(G, picks) {
   const { life, ui, bar, stage, mid, low, players, remote, me, tell, tellAll, tag, clearTags, move, heights, flood, hold, local, under, news, waitFor, byId, names } = G;
   const at = () => life.alive;
   let who = "", face = null, bubble = null, chatter = 0;
@@ -40,10 +41,10 @@ export async function challenges(G) {
   /** Points for everybody who was right, and a bit extra for the first of them. order: who answered when. */
   const pay = (res, order) => { const first = order.map((id) => res.find((r) => r.p.id === id)).find((r) => r?.ok); res.forEach((r) => { r.by = r.ok ? PTS + (r === first ? FIRST : 0) : 0; r.extra = r === first ? ` You were first: ${FIRST} extra.` : ""; }); return first ? h("p", {}, `${/^Player \d$/.test(first.p.name) ? first.p.name : first.p.name.trim().split(/\s+/)[0]} was first: +${FIRST}.`) : null; };
   /** The next god steps up and explains the challenge. */
-  async function meet(god, name, rule, phone) {
-    who = god; ui.clearHud(); ui.hud("Round", "3 of 3"); heights(); clearTags(); clearTimeout(chatter);
+  async function meet(god, name, rule, phone, hello = SAYS[god].hello) {
+    who = god; ui.clearHud(); ui.hud("Challenge", `${G.trialNo} of ${picks.length}`); heights(); clearTags(); clearTimeout(chatter);
     face = h("div", { class: `sg-giant ${god}` }, h("img", { src: `${PIX}big-${god}.webp`, alt: "", draggable: "false" })); bubble = h("div", { class: "sg-bubble" });
-    mid.replaceChildren(h("div", { class: "sg-named" }, name), face, bubble); stage.dataset.god = god; slab("rule", h("p", {}, rule)); say(SAYS[god].hello); sfx("title");
+    mid.replaceChildren(h("div", { class: "sg-named" }, name), face, bubble); stage.dataset.god = god; slab("rule", h("p", {}, rule)); say(hello); sfx("title");
     tellAll({ step: "wait", face: god, big: name, text: phone }); await hold(6500, true);
   }
 
@@ -73,7 +74,7 @@ export async function challenges(G) {
       news(good.length === players.length ? "Everybody’s spot on!" : good.length ? `${good.length > 3 ? `${good.length} of you` : names(good.map((r) => r.p.name))} got it!` : "Nobody got it!", h("p", { class: "sum" }, sum), quick);
       await hold(900); if (!at()) return; good.forEach((r) => { move(r.p, r.by); beat(r.p); }); heights();
       res.forEach((r) => did(r.p, r.ok, r.ok ? "Perfect lift!" : r.w === null ? "Too slow!" : "Wrong weight!", r.ok || r.w === null ? sum + (r.extra && `.${r.extra}`) : `You loaded ${r.w}. ${sum}`, r.by));
-      await hold(4200, true);
+      await hold(4200, true); if (t < LIFTS - 1) await G.after(res, order);
     }
   }
 
@@ -93,7 +94,7 @@ export async function challenges(G) {
       act(good.length ? "hop" : "flop"); sfx(good.length ? "right" : "none"); say(one(good.length ? SAYS.athena.good : SAYS.athena.bad)); res.forEach((r) => tag(r.p, r.v === null ? "Nothing" : r.v.toLocaleString("en-AU"), r.ok ? "good" : "bad"));
       if (remote) slab("stones", row.map((n) => stone(n)), stone(a, "q"), h("p", {}, how, quick ? ` ${quick.textContent}` : "")); else { side(big(res[0].ok ? "Right!" : `It was ${a}!`), h("div", { class: "sg-seq" }, `${row.join(", ")}, `, gold(a)), h("p", {}, how)); news(good.length === players.length ? "The owl is impressed!" : good.length ? `${names(good.map((r) => r.p.name))} got it!` : "The owl saw that coming!", h("p", { class: "sum" }, how), quick); }
       await hold(900); if (!at()) return; good.forEach((r) => { move(r.p, r.by); beat(r.p); }); heights();
-      res.forEach((r) => did(r.p, r.ok, r.ok ? "Right!" : r.v === null ? "Too slow!" : "Not quite!", `${row.join(", ")}, ${a}. ${how}${r.extra}`, r.by)); await hold(4600, true);
+      res.forEach((r) => did(r.p, r.ok, r.ok ? "Right!" : r.v === null ? "Too slow!" : "Not quite!", `${row.join(", ")}, ${a}. ${how}${r.extra}`, r.by)); await hold(4600, true); if (t < RIDDLES - 1) await G.after(res, order);
     }
   }
 
@@ -169,8 +170,12 @@ export async function challenges(G) {
     players.forEach((p) => { const { n } = st.get(p.id), won = n > 0 && n === best; did(p, n > 0, n ? couple(n) + "!" : "No couples!", won ? "The best matchmaker, for 100 extra!" : n ? "Aphrodite wants you at every wedding." : "Aphrodite says it’s them, not you.", won ? 100 : 0); }); await hold(5000, true);
   }
 
-  players.forEach((p) => { p.gods = 0; });
-  stage.classList.add("trial");
-  for (const go of [gym, riddles, deep, hearts]) { if (!at()) return; await go(); }
-  clearTimeout(chatter); if (!at()) return; stage.classList.remove("trial"); players.forEach((p) => p.gods === 4 && earn("zeus", p)); delete stage.dataset.god; mid.replaceChildren(); under("");
+  const K = { meet, side, slab, pay, did, say, act, big, gold, beat, race, listen, fresh, face: () => face }, all = { gym, riddles, flood: deep, hearts, ...moreTrials(G, K) };
+  players.forEach((p) => { p.gods = 0; }); stage.classList.add("trial");
+  for (const [i, id] of picks.entries()) {
+    if (!at()) return; G.trialNo = i + 1; players.forEach((p) => { p.hits = 0; }); await all[id](); if (!at()) return;
+    const top = Math.max(...players.map((p) => p.hits)); players.forEach((p) => { if (top && p.hits === top) p.gods++; });
+    if (i < picks.length - 1) await G.after(null, null, "fly");
+  }
+  clearTimeout(chatter); if (!at()) return; stage.classList.remove("trial"); players.forEach((p) => p.gods === 3 && picks.length === 3 && earn("zeus", p)); delete stage.dataset.god; mid.replaceChildren(); under("");
 }
