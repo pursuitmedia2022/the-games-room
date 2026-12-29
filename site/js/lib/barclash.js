@@ -88,7 +88,7 @@ const SCENES = {
     k.planes(V, vt).forEach((p, i) => { const X = x + p.x, Y = y - vt / 2 + p.y, dx = 95 + p.u * 330 - p.v * 170, dy = p.v * 90 - 60 - (i % 3) * 16, r = (i % 2 ? 1 : -.6) * (16 + i * 4) + 10, last = p.v > .3 ? 0 : 26; mv(put(p.e), [...at(t, { x: X, y: Y }, {}).slice(0, 2), [t, { o: 1 }, "cubic-bezier(.1,.8,.3,1)"], [t + 330, { x: X + dx, y: Y + dy, r, s: 1.06 }, "linear"], [k.ms - 420, { x: X + dx * 1.18, y: Y + dy + last, r: r * 1.35 }, "ease-in"], [k.ms, { y: Y + dy + 330, r: r * 2 }]]); });
     k.burst(x, y - vt * .5, t, 18, k.bits, 420, 260);
     mv(put(k.point(k.hang(A, k.wide(A, 500), 500, .46, 1))), [[0, { x: -330, y: 330, r: 26 }, "ease-out"], [190, { x: -140, y: 330, r: 4 }, "ease-in"], [400, { x: 60, y: 560, r: 26 }, "ease-out"], [620, { x: 260, y: 480, r: 2 }, "cubic-bezier(.5,0,1,.8)"], [t, { x: 520, y: 680, r: 25 }, "cubic-bezier(.1,.8,.3,1)"], [t + 260, { x: 560, y: 700, r: 17 }, "linear"], [k.ms, { x: 585, y: 710, r: 13 }]]);
-    k.shake([[t, 24], [tip + 230, 7]], 1.07); k.say(["gallop", 60, 1, 900], ["swipe", t - 120, .7], ["crack", t - 10, .9], ["clash", t, .9], ["splash", tip + 120, .7], ["ooh", t + 520, .4]); return t;
+    k.shake([[t, 24], [tip + 230, 7]], 1.07); k.say(["gallop", 60, 1, 900], ["swipe", t - 120, .7], ["glass", t - 10, .9], ["clash", t, .9], ["splash", tip + 120, .7], ["ooh", t + 520, .4]); return t;
   },
   B(k) { // Sliced: one clean stroke, a pause, and a slice of lemon where the middle was
     const { A, V, mv, put, room, prop, at } = k, t = 900, part = 1370, vt = TALL[V[1]], w = k.wide(V, vt), x = 800, y = 766, L = x - w / 2, T = y - vt, turned = V[1] === "N", c = CUT[V], cx = L + (turned ? w - c[0] * vt : c[0] * vt), cw = c[1] * vt, line = (u) => (c[2] * vt + (u - .5) * w * SLOPE) / vt * 100, cy = T + c[2] * vt + (cx - x) * SLOPE; room("slice");
@@ -103,7 +103,7 @@ const SCENES = {
     const run = (d) => [[0, { x: -190, y: 700, r: 4 }, "cubic-bezier(.2,.6,.3,1)"], [520, { x: 300, y: 742, r: 2 }], [t - 90, { x: 262, r: -15 }, "cubic-bezier(.7,0,.6,1)"], [t + 90, { x: 1330, y: 768, r: 24 }, "ease-out"], [t + 260, { x: 1372, r: 12 }], [t + 520, { r: 0 }], [part + 900, {}], [part + 1080, { r: -9 }], [part + 1330, { r: 0 }]].map(([a, b, e], i) => [i > 1 ? a + d : a, b, e]);
     [70, 35].forEach((d, i) => { const e = k.point(k.hang(A, k.wide(A, 430), 430, SIZE[A][1], 1)), g = put(k.point(e)); mv(e, run(d)); mv(g, [[0, { o: 0 }], [t - 70, {}], [t - 40, { o: .3 + i * .2 }], [t + 130, {}], [t + 200, { o: 0 }]], "linear"); });
     mv(put(k.man(A, 430)), run(0)); k.shake([[t + 40, 8], [part + 620, 10]], 1.05); k.burst(fx, 772, part + 620, 8, k.bits, 170, 120, true);
-    k.say(["slide", 60, .4, 600], ["swipe", t - 60, 1], ["snap", t, .6], ["crack", part - 20, .5], ["slide", part + 60, .5, 420], ["boom", part + 610, .5], ["ooh", part + 640, .4]); return t;
+    k.say(["slide", 60, .4, 600], ["swipe", t - 60, 1], ["snap", t, .6], ["trap", part - 20, .5], ["slide", part + 60, .5, 420], ["boom", part + 610, .5], ["ooh", part + 640, .4]); return t;
   },
   Q(k) { // Shaken, not stirred
     const { A, V, mv, put, room, prop, at } = k, t = 660, vt = TALL[V[1]] * .92, qt = 450, x = 640, y = 782, X = 980, Y = 800, cupH = 372, cupW = 278, lidH = 179, hit = x - k.foot(A, qt) / 2 - k.foot(V, vt) / 2 + 14, inn = 1120, shut = 1290, stop = 2180, pop = 2330; room("fan");
