@@ -2,6 +2,7 @@
 // whoever's go it is ("I need the board to turn around to be on the side of whoevers go it is"). White is the red side, Black the teal one.
 // The bar is one painting; the board is a flat picture laid down with a matrix, and every piece is a picture standing on it, so a turn only moves things
 // about. The stage is 1600 x 900 units, scaled to the screen. Pictures and SIZE: tools/chess/bar/paint.py. Taking a piece plays lib/barclash.js.
+import { barLight } from "./barlight.js";
 import { h } from "./util.js";
 import { chipEl } from "./players.js";
 import { play as sound } from "./fx.js";
@@ -29,7 +30,7 @@ export function barBoard(body, seats) {
   const spot = (i, p) => spotAt((i & 7) - 3.5, 3.5 - (i >> 3), p);
 
   const squares = [], pieces = new Map(), svg = (cls) => s("svg", { class: `fe-marks ${cls}`, viewBox: "0 0 1600 900", "aria-hidden": "true" });
-  const marks = svg(""), top = svg("fe-top"), names = svg("fe-names"), grid = h("div", { class: "fe-grid", role: "grid", "aria-label": "Chess board" }), men = h("div", { class: "fe-men" });
+  const marks = svg(""), names = svg("fe-names"), grid = h("div", { class: "fe-grid", role: "grid", "aria-label": "Chess board" }), men = h("div", { class: "fe-men" });
   const under = svg("fe-under"), faces = [0, 1, 2, 3].map(() => s("polygon")), rims = s("polygon", { class: "shade" }), lay = h("img", { class: "fe-lay", src: "/brand/chess/bar/board.webp", alt: "", draggable: "false" }); under.append(rims, ...faces);
   for (let i = 0; i < 64; i++) { const b = h("button", { type: "button", class: "fe-sq", "data-i": i, disabled: true, "aria-label": sqName(i) }); squares.push(b); grid.append(b); }
   const label = [...FILES].flatMap((f, k) => [[f, () => at(k - 3.5, Math.cos(turn) > 0 ? -4.29 : 4.29)], [String(k + 1), () => at(Math.cos(turn) > 0 ? -4.29 : 4.29, k - 3.5)]]).map(([t, where]) => { const e = s("text", {}, t); names.append(e); return [e, where]; });
@@ -52,13 +53,17 @@ export function barBoard(body, seats) {
   const title = h("b", { class: "fe-title" }), sub = h("span", { class: "fe-sub" }), act = h("div", { class: "fe-act" }), side = {};
   const seat = (c) => { const p = seats[c], got = h("div", { class: "fe-got" }, SIDE[c]), el = h("div", { class: `fe-seat ${c}` }, h("i", { class: "fe-wedge" }), h("i", { class: "fe-beam" }), chipEl(p, "fe-chip"), h("div", { class: "fe-who" }, h("b", { style: { "--fit": Math.min(1, 11 / p.name.length) } }, p.name), got)); side[c] = { el, got }; return el; };
   const bar = h("div", { class: "fe-bar" }, seat("w"), h("div", { class: "fe-say", "aria-live": "polite" }, title, sub, act), seat("b"));
-  const room = h("div", { class: "fe-hall" }), stage = h("div", { class: "fe-stage", id: "fe" }, under, lay, marks, names, grid, men, top);
+  const room = h("div", { class: "fe-hall" }), stage = h("div", { class: "fe-stage", id: "fe" }, under, lay, marks, names, grid, men);
+  // the light under the squares, in what the camera sees: turning the board leaves P alone
+  const lights = barLight((x, y, up) => { const w = D + y * COS - up * SIN, f = F / w; return [CX + f * x, CY - f * (y * SIN + up * COS), f]; }, (floor, air) => { men.before(floor); men.after(air); });
+  const seen = (i) => { const [, , , X, Y] = mid(i); return [i, X, Y]; }; let win = { l: 0, t: 0, w: 1600, h: 900, k: 1 }, beams = [];
+  const shine = (list, quick) => { beams = list; lights.set(list.map(([i, look]) => [...seen(i), look]), win, quick); };
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
     // The board fills the middle of the painting, so a squarer screen just sees less of the bar round it, and a wide one sees the painting larger.
     const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / 1230, innerHeight / 900), k2 = Math.min(w / 1600, innerHeight / 900), z = Math.max(k, w / 1600), y = (innerHeight - 900 * k) / 2;
-    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${y}px) scale(${k})`; bar.style.setProperty("--k", `${k2}px`);
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${y}px) scale(${k})`; win = { l: 800 - (x0 + w / 2) / k - 4, t: -y / k - 4, w: innerWidth / k + 8, h: innerHeight / k + 8, k }; if (beams.length) shine(beams, true); bar.style.setProperty("--k", `${k2}px`);
     room.style.transform = `translate(${x0 + w / 2 - 800 * z}px, ${y + 560 * k - 560 * z}px) scale(${z})`;
   };
   body.replaceChildren(room, stage, bar); lie(); lattice(); place(); placed = true; window.addEventListener("resize", place);
@@ -92,15 +97,11 @@ export function barBoard(body, seats) {
   function paint({ b, pick = null, ms = [], last = null, checkSq = -1 }) {
     let from = null;
     const draw = () => {
-      marks.replaceChildren(); top.replaceChildren();
+      marks.replaceChildren();
       if (last) [last.from, last.to].forEach((i) => marks.append(s("polygon", { points: pts(quad(i, .02)), class: "last" })));
       if (checkSq >= 0) marks.append(s("polygon", { points: pts(quad(checkSq, .02)), class: "check" }));
-      if (from != null) marks.append(s("polygon", { points: pts(quad(from, .02)), class: "from" }));
       const dests = from != null ? ms.filter((m) => m.from === from) : [];
-      for (const m of dests) {
-        if (m.cap || m.ep > 0) marks.append(s("polygon", { points: pts(quad(m.to, .05)), class: "take" }));
-        else { const [x, y, w] = mid(m.to); for (const layer of [marks, top]) layer.append(s("ellipse", { cx: x, cy: y, rx: w * .19, ry: w * .1, class: "dot" })); } // faintly through a tall piece in front
-      }
+      shine(from != null ? [[from, "base"], ...new Map(dests.map((m) => [m.to, m.cap || m.ep > 0 ? "take" : "go"]))] : []);
       for (const x of pieces.values()) { x.el.classList.toggle("picked", x.i === from); x.el.classList.toggle("doomed", dests.some((m) => (m.ep > 0 ? m.ep : m.to) === x.i)); }
       squares.forEach((sq, i) => {
         const mine = pick && ms.some((m) => m.from === i), d = dests.find((m) => m.to === i), p = b[i];
@@ -137,15 +138,15 @@ export function barBoard(body, seats) {
   async function move(b0, b1, m) {
     const x = pieces.get(m.from), takenAt = m.ep ? m.ep : b0[m.to] ? m.to : -1, victim = takenAt >= 0 ? pieces.get(takenAt) : null, got = takenAt >= 0 ? b0[takenAt] : "";
     if (!x) { setPieces(b1); return got; }
-    pieces.delete(m.from);
+    pieces.delete(m.from); lights.land(...seen(m.to), victim ? "take" : "go", win);
     if (victim) {
       const ms = travel(x, m.to, .72); await wait(ms * .72); if (!stage.isConnected) return got;
       await clash(x.p, got); if (!stage.isConnected) return got;
-      pieces.delete(takenAt); victim.el.remove(); settle(x, m.to); sound("chess");
+      pieces.delete(takenAt); victim.el.remove(); settle(x, m.to); lights.landed(m.to); sound("chess");
       x.hop.animate([{ transform: "translateY(-40px)" }, { transform: "translateY(0)", easing: "ease-out", offset: .5 }, { transform: "translateY(-10px)", offset: .75 }, { transform: "none" }], { duration: 420, easing: "ease-in" });
       await wait(350);
     } else {
-      const ms = travel(x, m.to); await wait(ms); settle(x, m.to); sound("chess");
+      const ms = travel(x, m.to); await wait(ms); settle(x, m.to); lights.landed(m.to); sound("chess");
       if (m.castle) { const r = pieces.get(m.castle[0]); if (r) { pieces.delete(m.castle[0]); const t = travel(r, m.castle[1]); await wait(t); settle(r, m.castle[1]); sound("chess"); } }
       await wait(150);
     }
