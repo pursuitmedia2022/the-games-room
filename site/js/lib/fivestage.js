@@ -33,7 +33,7 @@ export function hang(n) {
   rows.forEach((k, r) => { for (let i = 0; i < k; i++) out.push({ x: at.x + (i - (k - 1) / 2) * dx, y: at.y + (r - (rows.length - 1) / 2) * dy, size }); });
   return out;
 }
-const DOOR = { x: 956, y: 420 }, SPOTS = [[352, 712, -2], [499, 704, 2], [646, 714, -1], [793, 704, 2], [940, 712, -2]], CUP = [300, 650];
+const DOOR = { x: 956, y: 420 }, SPOTS = [[352, 688, -2], [499, 680, 2], [646, 690, -1], [793, 680, 2], [940, 688, -2]], CUP = [300, 650];
 const money = (n) => `$${n.toLocaleString("en-US")}`;
 
 /** players: everyone with a poster. bonus(card): what the top half has so far. total(card): the whole card. */

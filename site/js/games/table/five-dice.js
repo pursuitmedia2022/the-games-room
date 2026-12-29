@@ -184,8 +184,8 @@ export default async function play(root, game) {
       cur = p; rolls = 0; touched = null; held = held.map(() => false); rolled = new Set();
       if (mid) { ({ dice, held, rolls } = mid); mid = null; }
       keep(turn);
-      ui.hud("Turn", `${turn + 1} of ${CATS.length}`); tv?.turn(turn + 1);
-      ui.hud("Top bonus", topSum(p.card) >= 63 ? "+35" : `${topSum(p.card)} of 63`);
+      if (tv) tv.turn(turn + 1); else ui.hud("Turn", `${turn + 1} of ${CATS.length}`);
+      if (!tv) ui.hud("Top bonus", topSum(p.card) >= 63 ? "+35" : `${topSum(p.card)} of 63`);
       head.replaceChildren(players.length > 1 ? badge(p) : h("span"), h("span", {}, players.length > 1 ? "to roll" : "Your roll"));
       if (party) phoneWait(`${p.name} is rolling…`);
       drawSheet();
