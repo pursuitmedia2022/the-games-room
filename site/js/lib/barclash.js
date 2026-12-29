@@ -1,5 +1,5 @@
 // Chess, Night Bar: the little scene when a piece is taken (Kevin 2026-12-26 on the first ones: "Love the kings feast video little scenes things"; new for
-// the poster 2026-12-29). The attacker crosses the bar in its own way and knocks the other piece into the martini, smack into the camera, or to
+// the poster 2026-12-29). The attacker crosses the bar in its own way and knocks the other piece into the martini, smack into the glass, or to
 // pieces: flat cubist ones. Everything is Web Animations started together, so a scene can be stepped (tools/chess/bar/film.cjs).
 // 1600 x 900 units, the attacker always comes from the left, where there is room to run up; the glass is on the right.
 import { h } from "./util.js";
@@ -57,7 +57,7 @@ export function buildClash(by, vic, end = ENDS[0]) {
     go(e, Array.from({ length: 9 }, (_, j) => { const u = j / 8; return { opacity: j === 0 || j === 8 ? 0 : 1, transform: `translate(${Math.cos(q) * r * u}px, ${-Math.sin(q) * r * u + fall * u * u}px) rotate(${u * 400}deg)` }; }), t, 820); } };
   let last = HIT, acting = [fly]; const cues = [...SOUNDS[a], [CLANG[a], HIT - 30, 1], ["swipe", HIT + 130, .8]];
   if (end === "glass") { // plop: upside down in the martini, next to the olive
-    const k = Math.min(.8, 270 / vt), land = H + 780, y = WET.y - vt * k * .12; last = land; on(fly, 0, 1, HIT);
+    const k = Math.min(.8, 215 / vt), land = H + 780, y = WET.y + 4; last = land; on(fly, 0, 1, HIT);
     go(fly, arc(sx, sy, WET.x, y, Math.min(230, (sy + y) / 2 - 190), 0, 540, 1, k), H, 780, "linear", "forwards");
     go(fly, [[90, 168], [-26, 186], [18, 176], [-8, 183], [0, 178]].map(([d, r]) => ({ transform: `translate(${WET.x}px, ${y + d}px) rotate(${r}deg) scale(${k})`, easing: "ease-in-out" })), land, 1000, "linear", "forwards");
     burst(WET.x, WET.y, 18, "wet", land, 230, 330, true); front.classList.add("on"); cues.push(["splash", land - 40, .9], ["laugh", land + 330, .45]);
@@ -84,12 +84,13 @@ export function buildClash(by, vic, end = ENDS[0]) {
   go(say, [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 1, transform: "none" }], HIT + 170, 300, "ease-out");
   const stage = h("div", { class: "cl-stage" }, cam, say), el = h("div", { class: "cl", "aria-label": clashName(by, vic), "data-end": end }, stage);
   go(el, [{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .94 }, { opacity: 0 }], 0, MS);
-  const fit = () => { const k = Math.max(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(${innerWidth / 2 - 800 * k}px, ${innerHeight / 2 - 450 * k}px) scale(${k})`; say.style.fontSize = px(Math.min(84, innerWidth / k * .056)); };
+  // a poster of its own in the middle, with the dimmed game round it (Kevin 2026-12-29: "I like the scenes not going all the way to the edges of the screen")
+  const fit = () => { const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, foot = document.querySelector(".fe-bar")?.getBoundingClientRect().top || innerHeight, hh = foot - top, k = Math.min(innerWidth * .74 / 1600, hh * .9 / 900); stage.style.transform = `translate(${innerWidth / 2 - 800 * k}px, ${top + hh / 2 - 450 * k}px) scale(${k})`; };
   return { el, ms: MS, cues, fit, run: () => todo.map(([e, f, o]) => e.animate(f, o)) };
 }
 
 let turn = 0;
-/** Plays the scene over the whole screen; a click or a key moves on. */
+/** Plays the scene over the dimmed board; a click or a key moves on. */
 export async function clash(by, vic) {
   await Promise.race([fetchPics(["scene", key(by), key(vic)]), new Promise((r) => setTimeout(r, 2500))]);
   const s = buildClash(by, vic, ENDS[turn++ % 3]); document.body.append(s.el); s.fit(); s.run();

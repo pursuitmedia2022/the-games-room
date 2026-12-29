@@ -3,8 +3,8 @@
 @font-face { font-family: "Josefin Sans"; font-weight: 400; font-display: swap; src: url(/fonts/josefin-400.woff2) format("woff2"); } @font-face { font-family: "Josefin Sans"; font-weight: 700; font-display: swap; src: url(/fonts/josefin-700.woff2) format("woff2"); } @font-face { font-family: "Federo"; font-display: swap; src: url(/fonts/federo.woff2) format("woff2"); }
 
 /* ---------- the scene when a piece is taken ---------- */
-.cl { position: fixed; inset: 0; z-index: 600; overflow: hidden; background: #0d0f11 url(/brand/chess/bar/scene.webp) center / cover; }
-.cl-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.cl { position: fixed; inset: 0; z-index: 600; overflow: hidden; background: rgba(8,9,11,.72); }
+.cl-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #0d0f11; outline: 7px solid #d9a94e; outline-offset: 12px; box-shadow: 0 0 0 12px #0d0f11; }
 .cl-cam { position: absolute; inset: 0; transform-origin: 56% 62%; }
 .cl-room, .cl-front { position: absolute; inset: -34px; background: url(/brand/chess/bar/scene.webp) center / 100% 100%; }
 .cl-front { display: none; opacity: .84; } .cl-front.on { display: block; clip-path: polygon(74.2% 23.6%, 80% 24.3%, 88% 24.4%, 99% 23.6%, 87.6% 44.2%, 85.2% 44.6%); }
