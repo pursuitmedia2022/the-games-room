@@ -77,7 +77,7 @@ function picture({ bg, t, s, y, c }, extra) {
 /** The screen the pictures are shown on, over everything. */
 function screen(label, cls = "") {
   const stage = h("div", { class: "hs-stage" }), el = h("div", { class: "hs " + cls, role: "dialog", "aria-label": label }, stage);
-  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250); stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
+  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250) * .84; /* room all round (Kevin 2026-12-30: "writing is not so close to the bottom and the image is not so close to the top") */ stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
     el.style.setProperty("--w", Math.min(1240, W / k - 44) + "px"); el.style.setProperty("--small", Math.max(19, Math.min(30, 13 / k)) + "px"); el.classList.toggle("tall", H / k > 740); el.classList.toggle("slim", W / k < 1180); };
   fit(); addEventListener("resize", fit);
   let over = false, done; const end = new Promise((r) => (done = () => { if (!over) { over = true; r(); } })); addEventListener("gamesroom:leave", done);

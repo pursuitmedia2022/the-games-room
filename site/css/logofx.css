@@ -111,6 +111,7 @@ storm-logo:not(.on) > .tls-spiral, storm-logo.on > .tls-still { visibility: hidd
 html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .curtain .show span.curtain-logo:has(.ggl) { width: min(360px, 48vw, 42vh); } /* nearly square, so at the usual width it was half as tall again as the others (Kevin 2026-12-28: "too large on the curtain") */
 html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh); }
+.curtain .show span.curtain-logo:has(.frl) { width: min(360px, 48vw, 42vh); } html.lphone .curtain .show span.curtain-logo:has(.frl) { width: min(24vw, 32vh); } /* Final Reel is nearly square too (Kevin 2026-12-30: "way too big on the curtain") */
 
 /* Odd One Out: everything rides a light breeze and clouds float through (balloonsLogo in js/lib/logofx.js) */
 .oob-sky { position: absolute; inset: -4% -6%; overflow: hidden; pointer-events: none;
@@ -204,6 +205,7 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 @keyframes chk-board { 0%, 12%, 100% { transform: none; } 12.6% { animation-timing-function: cubic-bezier(.1,.7,.5,1); } 16.5% { transform: translateY(-9%) rotate(-1.6deg); animation-timing-function: cubic-bezier(.5,0,.9,.4); } 20% { transform: translateY(1.5%) rotate(.8deg); animation-timing-function: ease-out; } 22.5% { transform: translateY(-2%) rotate(-.4deg); animation-timing-function: ease-in; } 25% { transform: none; } }
 /* Chess (martiniLogo in js/lib/logofx.js): the light round the glass swells and runs out into the letters, from the E outwards, and the olive bobs in the drink. */
 .pcard .lgx[data-logo="chess"] { scale: .757; } /* 67% of the card (Kevin 2026-12-30: at 78% "about 15% too large") */
+.pcard .lgx[data-logo="final-reel"] { scale: .85; } /* Kevin 2026-12-30 on the menu card: "too big on here. 15% smaller please" */
 .lgx.mtl img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; min-height: 0; object-fit: fill; }
 .mtl-glow { animation: mtl-glow 6s var(--d) ease-in-out infinite; } .mtl-near { animation: mtl-near 6s var(--d) ease-in-out infinite; } .mtl-far { animation: mtl-far 6s var(--d) ease-in-out infinite; }
 @keyframes mtl-glow { 0%, 12%, 100% { opacity: 0; } 42%, 55% { opacity: .7; } } @keyframes mtl-near { 0%, 20%, 95%, 100% { opacity: 0; } 48%, 62% { opacity: .6; } } @keyframes mtl-far { 0%, 38%, 82%, 100% { opacity: 0; } 58%, 63% { opacity: .14; } }
