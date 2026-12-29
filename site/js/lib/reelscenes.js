@@ -77,7 +77,7 @@ function picture({ bg, t, s, y, c }, extra) {
 /** The screen the pictures are shown on, over everything. */
 function screen(label, cls = "") {
   const stage = h("div", { class: "hs-stage" }), el = h("div", { class: "hs " + cls, role: "dialog", "aria-label": label }, stage);
-  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250) * .84; /* room all round (Kevin 2026-12-30: "writing is not so close to the bottom and the image is not so close to the top") */ stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
+  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250) * (cls.includes("hs-ans") ? .62 : .84); /* room all round (Kevin 2026-12-30: "writing is not so close to the bottom and the image is not so close to the top") */ stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
     el.style.setProperty("--w", Math.min(1240, W / k - 44) + "px"); el.style.setProperty("--small", Math.max(19, Math.min(30, 13 / k)) + "px"); el.classList.toggle("tall", H / k > 740); el.classList.toggle("slim", W / k < 1180); };
   fit(); addEventListener("resize", fit);
   let over = false, done; const end = new Promise((r) => (done = () => { if (!over) { over = true; r(); } })); addEventListener("gamesroom:leave", done);
@@ -142,8 +142,17 @@ export async function hotelWin({ name, color, icon, sound = true }) {
   await Promise.race([wait(14000), v.end]); offKeys(); offBar(); return { off: v.off };
 }
 
+/** The pictures after an answer (shown to Kevin 2026-12-30, picks pending; not in the game yet). */
+export const ANSWERS = {
+  ok1: { t: "Bravo!", s: "Correct. Roll again", y: 612, c: [["ding", 640, 440, 210]] },
+  ok2: { t: "Simply divine", s: "Correct. Roll again", y: 612, c: [["gloria", 640, 440, 220]] },
+  ok3: { t: "Going up!", s: "Correct. Roll again", y: 612, c: [["miles", 640, 482, 180]] },
+  no1: { t: "Oh, what a shame", s: "The answer was Paris", y: 612, c: [["stella", 637, 400, 172, "sway"]] },
+  no2: { t: "Going down", s: "The answer was Paris", y: 612, c: [["miles-wide1", 640, 482, 180]] },
+  no3: { t: "Lights out", s: "The answer was Paris", y: 612, c: [["loot-shock", 640, 400, 190]] },
+};
 /** One picture held still, for tools/final-reel/hotel/look.cjs and films: draw(t) sets its fans, the page's animations do the rest. */
 export async function still(id, who = { name: "MC Nana", color: "#1f8a5b", icon: "vader" }) {
-  const page = id === "win" ? null : SCENES[id] ? { bg: id, ...SCENES[id] } : intro(6, 6).find((p) => p.bg === id), v = screen(id, id === "win" ? "hs-win" : ""), p = page ? picture(page) : winner(who);
+  const page = id === "win" ? null : ANSWERS[id] ? { bg: id, ...ANSWERS[id] } : SCENES[id] ? { bg: id, ...SCENES[id] } : intro(6, 6).find((p) => p.bg === id), v = screen(id, id === "win" ? "hs-win" : ANSWERS[id] ? "hs-ans" + (id[0] === "n" ? " hs-no" : "") : ""), p = page ? picture(page) : winner(who);
   await p.ready; v.stage.append(p.el); document.body.append(v.el); return p;
 }
