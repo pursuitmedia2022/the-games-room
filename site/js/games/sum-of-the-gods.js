@@ -21,7 +21,7 @@ import { sumPad, keyPad, blockEl, askPad } from "../lib/sumpad.js";
 import { challenges } from "./gods-challenges.js";
 import { sun, greeks, bill } from "./gods-rounds.js";
 import { floor, scales, throne } from "./gods-finals.js";
-import { makeScene, fitName } from "../lib/godscene.js";
+import { makeScene, fitName, carve } from "../lib/godscene.js";
 import { makeShow } from "../lib/godshow.js";
 import { brief } from "../lib/brief.js";
 import { withRivals, think, knows, hasRivals } from "../lib/rivals.js";
@@ -104,7 +104,7 @@ export default async function play(root, game) {
     const lead = Math.max(...players.map((p) => spot.get(p.id).seen)), top = Math.max(1200, lead), first = players.filter((p) => spot.get(p.id).seen === lead);
     for (const [id, s] of spot) { s.col.style.height = `${s.tall = flood.get(id) ?? 124 + Math.min(1, s.seen / top) * room}px`; s.n.textContent = s.seen; s.el.classList.toggle("lead", lead > 0 && s.seen === lead); } ui.hud("Leader", !lead ? "nobody yet" : `${first.length > 1 ? `${first.length} tied` : first[0].name} ${big(lead)}`);
   }
-  const tag = (p, text = "", cls = "") => { if (S.on) return S.tag(p, text, cls); const t = spot.get(p.id).tag; t.textContent = text; t.className = `sg-tag ${text !== "" ? "on" : ""} ${cls}`; };
+  const tag = (p, text = "", cls = "") => { if (S.on) return S.tag(p, text, cls); const t = spot.get(p.id).tag; carve(t, text, cls); };
   const clearTags = () => players.forEach((p) => tag(p));
   /** Points won or lost. Returns what really changed: nobody can go below nothing. */
   function move(p, by) {
@@ -229,7 +229,7 @@ export default async function play(root, game) {
     }
     if (!life.alive) return; bar.set(0); clearTags();
     const res = players.map((p) => { const l = picked.get(p.id), v = ans.get(p.id), ok = v === sums[l.id].a; return { p, l, v, ok, by: ok ? l.up : -200 }; }), good = res.filter((r) => r.ok), bad = res.filter((r) => !r.ok);
-    under("tabs", LEVELS.map((l) => { const who = res.filter((r) => r.l === l); return tablet(l, null, h("div", { class: "sg-sum" }, `${sums[l.id].q} = `, h("em", {}, big(sums[l.id].a))), h("div", { class: "sg-who" }, who.length ? who.map((r) => h("span", { class: r.ok ? "ok" : "no" }, `${r.ok ? "✓" : "✗"} ${r.p.name}`)) : h("span", {}, "Nobody dared"))); }));
+    under("tabs", LEVELS.map((l) => { const who = res.filter((r) => r.l === l); return tablet(l, null, h("div", { class: "sg-sum" }, `${sums[l.id].q} = `, h("em", {}, big(sums[l.id].a))), h("div", { class: "sg-who" }, who.length > 4 ? [[true, "ok", "✓", "right"], [false, "no", "✗", "wrong"]].map(([ok, c, m, w]) => [who.filter((r) => !!r.ok === ok).length, c, m, w]).filter(([n]) => n).map(([n, c, m, w]) => h("span", { class: c }, `${m} ${n} ${w}`)) : who.length ? who.map((r) => h("span", { class: r.ok ? "ok" : "no" }, `${r.ok ? "✓" : "✗"} ${r.p.name}`)) : h("span", {}, "Nobody dared"))); }));
     res.forEach((r) => tag(r.p, r.v === null ? "Too slow" : big(r.v), r.ok ? "good" : "bad"));
     sfx(good.length ? "right" : "none");
     const brave = good.filter((r) => r.l.id === "god"), fallen = bad.filter((r) => r.l.id === "god");
