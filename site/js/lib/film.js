@@ -26,11 +26,12 @@ export function warm(film) {
 }
 
 /** Play it. Resolves when it ends, is skipped, or the game is left.
- *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture }
- *  A film that was made as a video and can't be drawn here has pre: true instead of load, make and busy (skipped where videos don't play), and may have over(el, video) -> stop(): puts something on top of it. */
+ *  film = { label, song, length, video, load() -> true when its pictures are ready, make(ctx, players) -> draw, busy: a moment with a lot going on, stop(): when it is over, look: a class for the screen round the picture, wide: how many pixels across it is drawn (1280) }
+ *  over(el, video) -> stop(): puts something on top of the video, such as the real winner.
+ *  A film that was made as a video and can't be drawn here has pre: true instead of load, make and busy (skipped where videos don't play), */
 export async function playFilm(film, players) {
   if (film.pre && !canPlay()) return;
-  const straight = asVideo(film), canvas = straight ? null : h("canvas", { width: 1280, height: 720 });
+  const straight = asVideo(film), canvas = straight ? null : h("canvas", { width: film.wide || 1280, height: (film.wide || 1280) * 9 / 16 });
   let cover = canvas; // what is on screen until the video moves
   let done = false, finish, t0 = Infinity, video = null, offTop = null;
   const over = new Promise((r) => (finish = () => { done = true; r(); }));
