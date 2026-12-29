@@ -324,15 +324,16 @@ export default function play(root, game) {
     UI.bstate = "rolling";
     renderCtrl();
     const v = 1 + Math.floor(Math.random() * 6);
-    phonesSee("", { roll: v });
-    board?.throw(v);
+    G.pat = (G.pat || 0) + 1;
+    phonesSee("", { roll: v, pat: G.pat });
+    board?.throw(v, G.pat);
     snd("dice");
     later(() => {
       G.roll = v; G.lastDie = v;
       UI.bstate = "choose";
       saveGame();
       renderCtrl();
-    }, 1350);
+    }, 1650);
   }
   function go(dest) {
     if (UI.bstate !== "choose") return;

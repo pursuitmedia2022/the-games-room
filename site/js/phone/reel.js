@@ -55,7 +55,7 @@ function board(m, ctx, send) {
   V.st.light();
   V.sq.onclick = null;
   if (m.roll) {
-    feel.whoosh(); V.st.throw(m.roll);
+    feel.whoosh(); V.st.throw(m.roll, m.pat);
     setTimeout(() => feel.thunk(), 1250);
     V.ctrl.replaceChildren();
     return;

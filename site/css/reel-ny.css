@@ -15,6 +15,7 @@
 /* ---------- the board ---------- */
 .ny-wheel { position: relative; width: 100%; aspect-ratio: 1; }
 .ny-pic, .ny-sps { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ny-roll { position: absolute; left: 13.636%; top: 13.636%; width: 72.727%; height: 72.727%; pointer-events: none; transition: opacity .25s; } .ny-roll.off { opacity: 0; }
 .ny-sps { overflow: visible; }
 .ny-sps .sp { fill: transparent; pointer-events: none; }
 .ny-now { fill: none; stroke: #fff6d2; stroke-width: 6; filter: drop-shadow(0 0 9px #ffe9a6); }

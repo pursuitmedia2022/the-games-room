@@ -2,6 +2,7 @@
 // jewels round the middle, the die in the centre, and a jewel that fills the middle when a question is for a jewel. The TV
 // (games/final-reel.js) and the phones (phone/reel.js) both use it. Pictures: made by bake.cjs in the project files, concepts/final-reel/new-york/clock-round-9/src/. Look: css/reel-ny.css.
 import { CATS } from "../data/reel.js";
+import { playRoll, warmRolls } from "./reelrolls.js";
 import { SPACES, STEP, arc, NY, answerJewel } from "./reelboard.js";
 
 const S = 880, C = S / 2, RM = 379, JR = 252; // the board picture is 880 across: middle of the spaces, middle of the jewels
@@ -30,6 +31,7 @@ export const archHtml = (chip) => `<span class="ny-fan"></span><span class="ny-f
 
 /** Fetch everything the board needs, so nothing pops in later. */
 export function loadStage() {
+  warmRolls();
   for (const f of ['40px Voltaire', '600 40px "Josefin NY"', '700 40px "Josefin NY"']) document.fonts?.load(f).catch(() => {});
   for (const n of ["bg", "board.webp?v=3", "die", "a0", "a1", "a2", "a3", "btroll", ...CATS.flatMap((c, k) => [`empty${k}.webp?v=2`, `won${k}.webp?v=2`, "mini" + k, "big" + k, "tile" + k, "bj" + k, "bt" + k])]) new Image().src = NY + (n.includes(".") ? n : n + ".webp");
 }
@@ -44,12 +46,13 @@ export function stageBoard(root) {
     sq, box,
     /** Show a face without rolling. */
     face(v) { if (+die.dataset.v !== v) { run++; show(v); } },
-    /** Throw it: it spins up towards you and settles on v about 1.2 seconds later. */
-    throw(v) {
+    /** Throw it: it spins up towards you and settles on v about 1.5 seconds later, while the middle does pattern number n. */
+    throw(v, n = 0) {
+      playRoll(sq, n);
       const me = ++run; let was = 0;
-      die.animate([{ transform: "none" }, { transform: "scale(1.75) rotate(420deg)", offset: .5 }, { transform: "scale(.94) rotate(715deg)", offset: .9 }, { transform: "scale(1) rotate(720deg)" }], { duration: 1200, easing: "cubic-bezier(.2,.6,.35,1)" });
+      die.animate([{ transform: "none" }, { transform: "scale(1.9) rotate(420deg)", offset: .5 }, { transform: "scale(.94) rotate(715deg)", offset: .9 }, { transform: "scale(1) rotate(720deg)" }], { duration: 1500, easing: "cubic-bezier(.2,.6,.35,1)" });
       const t0 = performance.now(), t = setInterval(() => {
-        const f = (performance.now() - t0) / 1200;
+        const f = (performance.now() - t0) / 1500;
         if (me !== run || !die.isConnected || f >= .78) { clearInterval(t); if (me === run) show(v); return; }
         show(was = (was + Math.floor(Math.random() * 5)) % 6 + 1); // never the same face twice running
       }, 95);
