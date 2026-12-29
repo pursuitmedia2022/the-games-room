@@ -68,8 +68,8 @@ const tests = {
     for (const [i, [a, b]] of OPEN.slice(0, 6).entries()) { if (i % 2 === odd && i < 4) { await tap(a, "can"); if (i === odd) await shot(ph, "phone"); await tap(b, "dest"); } else await move(i % 2 ? teal : red, a, b); await (i % 2 ? red : teal).locator(".fe-sq.can").first().waitFor({ timeout: 15_000 }); await agree(red, teal, `phone ${a}${b}`); }
     if (odd) await play(red, teal, [OPEN[6]], 6); await ph.locator(".fe-quit").waitFor({ timeout: 15_000 }); await ph.evaluate(() => { const b = document.querySelector(".fe-quit"); b.click(); b.click(); }); await Promise.all([title(two[1], /You win/), title(tv, /You gave up/)]); console.log("phone: moved and gave up");
   },
-  async small() { // a phone as the main screen, sideways: the plain board
-    const two = await pair("small", { view: { width: 844, height: 390 }, mobile: true }), a = two[0]; await shot(a, "small-finding"); const any = ".c3-scene .ck-sq.can, .fe-sq.can"; await Promise.any(two.map((p) => p.locator(any).first().waitFor({ timeout: 25_000 }))); await shot(a, "small", 500); check(await a.locator(".c3-seat").count() === 2 || await a.locator("#fe").count() === 1, "no board on the small screen"); console.log("small: looked at");
+  async small() { // a phone as the main screen, sideways
+    const two = await pair("small", { view: { width: 844, height: 390 }, mobile: true }), a = two[0]; await shot(a, "small-finding"); const any = ".fe-sq.can"; await Promise.any(two.map((p) => p.locator(any).first().waitFor({ timeout: 25_000 }))); await shot(a, "small", 500); check(await a.locator(".fe-bar.sm").count() === 1, "no board on the small screen"); console.log("small: looked at");
   },
   async restart() { const two = await pair("restart"), [red, teal] = await sides(two); await play(red, teal, OPEN.slice(0, 5)); execSync(process.env.RESTART, { stdio: "ignore", shell: "/bin/bash" }); await play(red, teal, OPEN.slice(5), 5); console.log("restart: the game went on"); },
 };

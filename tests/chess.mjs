@@ -17,7 +17,7 @@ const board = (fen) => fen.split("/").flatMap((r) => [...r].flatMap((c) => (+c ?
 const state = (fen, turn = "w", castle = "", ep = -1) => ({ v: 1, at: Date.now(), data: { s: { b: board(fen), turn, castle, ep, half: 0 }, last: null, plies: 20, taken: { w: ["p", "n"], b: ["P"] }, depth: 1 } });
 const men = (p) => p.evaluate(() => document.querySelectorAll(".fe-man").length);
 const fits = async (p, who) => check(...await p.evaluate((who) => {
-  const bar = document.querySelector(".fe-bar").getBoundingClientRect(), head = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, bad = [];
+  const sm = document.querySelector(".fe-bar.sm"), bar = sm ? { top: innerHeight } : document.querySelector(".fe-bar").getBoundingClientRect(), head = sm ? 0 : document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, bad = [];
   for (const e of document.querySelectorAll(".fe-sq, .fe-hop img")) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < head - 2 || r.bottom > bar.top + 1) bad.push(`${e.className || e.src.slice(-7)} ${[r.left, r.top, r.right, r.bottom].map(Math.round)} bar ${Math.round(bar.top)}`); }
   for (const e of document.querySelectorAll(".fe-title, .fe-sub, .fe-who b, .fe-who span")) if (e.scrollWidth > e.clientWidth + 1) bad.push(`cut off: ${e.textContent}`);
   return [!bad.length, `${who}: ${bad.slice(0, 5).join("; ")}`];
@@ -67,11 +67,11 @@ async function party(quit) {
   check(await tv.locator(".result").count(), "the party did not finish"); check(sides.size === 2, "the board did not turn to both sides"); check(wrong < seen / 3, `the board was on the wrong side ${wrong} of ${seen} times`); console.log(`party${quit ? " with a surrender" : ""}: ${turns} moves`); await Promise.all([ctx, ...phones.map((p) => p.context())].map((c) => c.close()));
 }
 async function shapes() {
-  await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390]].map(async ([width, height]) => {
+  await Promise.all([[1280, 720], [1280, 800], [1024, 768], [2560, 1080], [1920, 1080], [844, 390], [740, 360], [951, 669], [800, 600]].map(async ([width, height]) => {
     const small = Math.min(width, height) < 500, ctx = await browser.newContext({ viewport: { width, height }, ...(small ? { hasTouch: true, isMobile: true } : {}) }), p = await ctx.newPage(); watch(p, `${width}x${height}`);
     await p.goto(`${base}/?nobrief&nowelcome`); await p.evaluate((v) => localStorage.setItem("gr:save:chess", JSON.stringify(v)), state("rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R", "w", "KQkq"));
-    await p.goto(`${base}/?nobrief&nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator(".fe-sq.can, .c3-scene .ck-sq.can").first().waitFor(); await p.waitForTimeout(4500);
-    if (await p.locator("#fe").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: not the bar`); await shot(p, `shape-${width}x${height}`); await ctx.close();
+    await p.goto(`${base}/?nobrief&nowelcome#/chess`); await p.locator(".lobby-start").click(); await p.locator(".fe-sq.can").first().waitFor(); await p.waitForTimeout(4500);
+    await fits(p, `${width}x${height}`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }
 await Promise.all([(!only || only === "solo") && solo(), (!only || only === "party") && party(), (!only || only === "quit") && party(true), (!only || only === "shapes") && shapes()].filter(Boolean));
