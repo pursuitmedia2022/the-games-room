@@ -34,6 +34,7 @@ import { feedbackButton } from "./lib/feedback.js";
 import { walletBar, chargeGoes } from "./lib/wallet.js";
 import { navRail } from "./lib/navrail.js";
 import { landscape, isLandPhone } from "./lib/landscape.js";
+import { phoneLobby } from "./lib/phonelobby.js";
 import { startMember, casinoOut } from "./lib/member.js";
 import { startHere } from "./lib/here.js";
 import { vaultRoom, VAULT_PARTS } from "./lib/vaultroom.js";
@@ -208,7 +209,9 @@ function fitLobby() {
   for (const img of g.querySelectorAll("img")) if (!img.complete && !img._fit) { img._fit = 1; img.addEventListener("load", () => requestAnimationFrame(fitLobby), { once: true }); }
   if (!g._fit) { g._fit = 1; document.fonts?.ready.then(() => requestAnimationFrame(fitLobby)); setTimeout(fitLobby, 900); }
   g.style.zoom = "";
-  if (isLandPhone()) return fitPhoneLobby(g);
+  const land = isLandPhone();
+  if (!g.classList.contains("howto")) phoneLobby(g, land); // logo and buttons left, tiles right
+  if (land) return fitPhoneLobby(g);
   if ((innerWidth < 901 || innerHeight < 561)) return;
   for (let i = 0; i < 3; i++) {
     const z = parseFloat(g.style.zoom) || 1, r = g.getBoundingClientRect();

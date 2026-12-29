@@ -24,10 +24,15 @@ import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
 import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes } from "../lib/reelscenes.js";
-import { RESTART_SVG, trophyMoment } from "../lib/ui.js";
+import { RESTART_SVG, trophyMoment, howToPage } from "../lib/ui.js";
+import { HOWTO } from "../data/howto.js";
 import { earn } from "../lib/trophies.js";
 
 const MAX_PLAYERS = 8;
+const RULES = ["Roll the die and move round the board, answering as you go.",
+  "Answer right on a jewel to win it.",
+  "Win every jewel, then answer the final question to win.",
+  "Children get the easier questions. Tap a player to change their name or character."];
 const LS_KEY = "gamesroom:reel:game", LS_SEEN = "gamesroom:reel:seen", LS_SETUP = "gamesroom:reel:setup";
 
 /* Every question, tagged with its category. */
@@ -191,10 +196,7 @@ export default function play(root, game) {
     const S = UI.setup;
     if (UI.edit == null || UI.edit >= S.players.length) UI.edit = -1;
     // Same "printed boxes" lobby as every other game (ui.js intro + table.css .globby), on the felt.
-    const rules = ["Roll the die and move round the board, answering as you go.",
-      "Answer right on a jewel to win it.",
-      "Win every jewel, then answer the final question to win.",
-      "Children get the easier questions. Tap a player to change their name or character."];
+    const rules = RULES;
     let h = `<div class="intro-grid globby fr-setup fr-lobby"${soundOn() ? "" : " data-quiet"}>`; // data-quiet: no song when the game's sound is set to off
     h += `<div class="lbox lhead">${lobbyLogo(game.logo, game.name)}` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
@@ -614,6 +616,13 @@ export default function play(root, game) {
       const key = t.getAttribute("data-k"), v = t.getAttribute("data-v");
       S.opts[key] = key === "timer" ? +v : key === "sound" ? v === "1" : v;
       lsSet(LS_SETUP, S); renderSetup(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
+    }
+    else if (a === "howto") { // the same page as every other game's "?"
+      const lobby = el.querySelector(".fr-lobby"), q = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstElementChild; };
+      const back = q('<button type="button" class="lobby-howto lobby-back-i" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+      const resumable = G && G.winner == null, page = howToPage(game, RULES, HOWTO[game.id], { facts: null, logo: q(lobbyLogo(game.logo, game.name)), back, start: q(`<button type="button" class="lobby-start" data-f data-a="${resumable ? "resume" : "start"}">${resumable ? "Resume" : "Start"}</button>`) });
+      back.onclick = () => { page.remove(); lobby.hidden = false; };
+      lobby.hidden = true; lobby.after(page);
     }
     else if (a === "start") startGame();
     else if (a === "resume") resume();

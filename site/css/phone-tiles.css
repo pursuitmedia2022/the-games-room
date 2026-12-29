@@ -1,0 +1,74 @@
+/* The lobby on a sideways phone (Kevin 2026-12-30: "Let's go with 2. Make the logo 10% smaller and remove the diamonds from inside
+   the buttons"). js/lib/phonelobby.js moves the logo and buttons to the left and makes the tiles. The "?" page keeps its three boxes. */
+html.lphone .globby .lobby-start > i { display: none; }
+html.lphone body.globby:has(.pl:not([hidden])) .topbar .brand { visibility: hidden; }
+html.lphone body.globby .intro-grid.globby.globby.pl.pl { position: fixed; inset: 0; z-index: 5; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 54fr); gap: 0 26px; width: auto; height: auto; min-height: 0; max-width: none; margin: 0;
+  padding: 22px max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(28px, calc(env(safe-area-inset-left) + 10px)); transform: none; }
+html.lphone body.globby .intro-grid.globby.globby.pl.pl[hidden] { display: none; }
+html.lphone .pl.pl > .lbox:not(.finding) { display: none; }
+html.lphone .pl.pl > .lbox.finding { grid-column: 2; grid-row: 1; height: 100%; } html.lphone .pl:has(> .finding) .pl-right, html.lphone .intro-grid.globby.pl:has(> .finding) .pl-left .btn-row.btn-row { visibility: hidden; }
+html.lphone .intro-grid.globby.pl > .lbox.lbox.finding { border-color: transparent; background: none; box-shadow: none; } html.lphone .fp-seats.duel { grid-template-columns: repeat(2, minmax(0, 90px)); }
+.pl-left { grid-area: 1 / 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pl-logo { flex: 1; min-height: 0; display: grid; place-items: center; }
+html.lphone .globby .pl-logo :is(.intro-logo, .intro-title) { max-width: none; margin: 0; zoom: 1 !important; }
+html.lphone .intro-grid.globby .pl-left .btn-row.btn-row { flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 0; width: 100%; }
+html.lphone .intro-grid.globby .pl-left .btn-row.btn-row .lobby-start.lobby-start { flex: 1 1 0; min-width: 0; box-sizing: border-box; height: 50px; padding: 0 6px; justify-content: center; font-size: 15.5px; letter-spacing: .24em; text-indent: .24em; }
+html.lphone .intro-grid.globby .pl-left .btn-row.btn-row :is(.lobby-howto, .lobby-restart) { flex: none; box-sizing: border-box; width: 50px; height: 50px; font-size: 17px; }
+
+.pl-right { grid-area: 1 / 2; position: relative; min-width: 0; min-height: 0; height: 100%; }
+.pl-stack { position: absolute; inset: auto 0 0; max-height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.pl-stack > * { flex: none; }
+.pl-right.open .pl-stack { visibility: hidden; }
+.pl-say { margin: 0; padding-right: 62px; font: 400 14.5px/1.4 "Open Sans", Arial, sans-serif; color: #f4f1ea; }
+.pl-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .pl-tiles[hidden] { display: none; } .pl-tiles.odd > :last-child { grid-column: 1 / -1; }
+.pl-tile { position: relative; display: block; box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 13px 14px; border: 1.5px solid rgba(217,184,119,.5); border-radius: 14px; background: rgba(0,0,0,.26); color: #f4f1ea; font: 400 14px/1.2 "Open Sans", Arial, sans-serif; text-align: left; -webkit-tap-highlight-color: transparent; }
+button.pl-tile { cursor: pointer; touch-action: manipulation; } button.pl-tile:active:not(:disabled) { background: rgba(217,184,119,.16); } .pl-tile:focus-visible { outline: 2px solid #f3d899; outline-offset: 2px; }
+.pl-lb { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 13px; font: 700 11px/1.2 "Open Sans", Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: #d9b877; white-space: nowrap; }
+.pl-lb i { font: 700 17px/11px "Open Sans", Arial, sans-serif; letter-spacing: 0; }
+.pl-val { display: block; margin: 7px 0 -2px; font-weight: 600; font-size: 18px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-tile small { display: block; margin-top: 3px; font-size: 12px; color: rgba(247,243,234,.7); }
+.pl-faces { display: flex; gap: 13px; margin: 15px 0 0 4px; height: 15px; } .pl-faces .pchip { flex: none; display: block; width: 20px; height: 20px; } .pl-faces svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pl-who.n8 .pl-faces { gap: 2px; margin-left: 0; } .pl-who.n8 .pl-faces .pchip { width: 15px; height: 15px; margin-top: 5px; }
+
+/* subjects, and Last Card's characters: a row of faces, the picked one named above */
+.pl-pick .pl-val { position: absolute; top: 9px; right: 14px; max-width: 58%; margin: 0; font-size: 14px; line-height: 1.5; }
+html.lphone .globby .pl-pick :is(.subject-row, .lc-castpick) { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 0; margin: 7px -5px -7px; }
+html.lphone .globby .pl-pick :is(.subj-pick, .lc-cpick) { flex: 1 1 0; width: auto; min-width: 0; box-sizing: border-box; display: grid; place-items: center; height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.lphone .globby .pl-pick :is(.schip-name, .lc-cpick small) { display: none; }
+html.lphone .globby .pl-pick .schip-art { display: block; } html.lphone .globby .pl-pick .schip-art svg { display: block; width: 33px; height: 33px; border-radius: 50%; } html.lphone .globby .pl-pick .lc-cpick svg { width: 35px; height: 35px; }
+html.lphone .globby .pl-pick .subj-pick[aria-pressed="true"] .schip-art svg { transform: none; box-shadow: 0 0 0 2px #0a2015, 0 0 0 4px #f3d899, 0 0 14px rgba(255,214,130,.55); }
+html.lphone .globby .pl-pick .lc-cpick[aria-pressed="false"] { opacity: .38; }
+
+/* high scores */
+.pl-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; height: 33px; font-size: 14.5px; border-bottom: 1px solid rgba(217,184,119,.2); } .pl-row:last-child { border: 0; } .pl-row i { font-style: normal; } .pl-row b { color: #e2b766; } .pl-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-scores { padding-bottom: 7px; } .pl-scores .pl-lb { margin-bottom: 4px; } .pl-scores:disabled { color: rgba(247,243,234,.8); } .pl-scores:disabled i { visibility: hidden; } .pl-none { display: block; padding: 6px 0 9px; font-size: 14px; }
+.pl-scores.slim { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 14px; } .pl-cup { flex: none; width: 20px; height: 20px; color: #e2b766; } .pl-cup svg { display: block; width: 100%; height: 100%; }
+.pl-row > span, .pl-one > span { line-height: 1.6; }
+.pl-one { display: flex; gap: 7px; min-width: 0; } .pl-one > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pl-one b { color: #e2b766; } .slim > i { margin-left: auto; font: 700 17px/1 "Open Sans"; color: #d9b877; }
+.pl-note { margin: 0; font: 400 11px/1.35 "Open Sans", Arial, sans-serif; color: rgba(247,243,234,.72); }
+.tight { gap: 7px; } .tight .pl-say { font-size: 13px; line-height: 1.3; } .tight .pl-tiles { gap: 7px; } .tight .pl-tile:not(.slim) { padding: 8px 12px; } .tight .pl-val { margin-top: 3px; font-size: 16px; } .tight .pl-pick .pl-val { margin: 0; top: 4px; font-size: 13.5px; } .tight .pl-faces { margin-top: 11px; height: 13px; } .tight .pl-who.n4 .pchip { width: 17px; height: 17px; } .tight .pl-scores.slim { height: 40px; }
+
+/* all the scores, or the players */
+.pl-page { display: none; position: absolute; inset: 0; box-sizing: border-box; padding: 4px 16px 10px; border: 1.5px solid rgba(217,184,119,.5); border-radius: 16px; background: rgba(0,0,0,.26); flex-direction: column; } .pl-right.open .pl-page { display: flex; }
+.pl-right.open { height: calc(100% - 40px); margin-top: 40px; }
+.pl-top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 48px; } .pl-shut { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 2px solid #c9a35c; border-radius: 50%; background: linear-gradient(#6d6b40, #2b2b18); color: #f4f1ea; } .pl-shut svg { width: 20px; height: 20px; }
+.pl-list { flex: 1; min-height: 0; overflow: hidden auto; } .pl-list .pl-row { height: 38px; }
+html.lphone .fr .fr-lobby .pl-page .fr-lwho { flex: 1; min-height: 0; overflow: hidden auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px 14px; margin: 0; padding: 14px 4px 4px 8px; }
+html.lphone .fr .fr-lobby .pl-page .who { box-sizing: border-box; width: 100%; min-width: 0; height: 34px; box-shadow: none; filter: none; } html.lphone .fr .fr-lobby .pl-page .who .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* naming a player: a strip of its own, in whatever the keyboard leaves of the screen */
+html.lphone .pl.naming > .lbox.lside.lside { display: block; position: fixed; top: var(--vvt, 0); left: 0; right: 0; z-index: 490; height: var(--vvh, 100%); padding: 0; border: 0; border-radius: 0; background: var(--felt-bg); overflow: hidden; }
+html.lphone .pl.naming > .lside > :not(.fr-plist) { display: none; }
+html.lphone .pl.naming .fr-plist { display: grid; place-items: center; height: 100%; margin: 0; padding: 0 max(34px, env(safe-area-inset-right)) 0 max(34px, env(safe-area-inset-left)); }
+html.lphone .fr .pl.naming .fr-prow.editing { display: flex; flex-wrap: nowrap; align-items: center; gap: 20px; width: 100%; max-width: 760px; min-height: 0; margin: 0; padding: 22px 0 0; border: 0; background: none; box-shadow: none; }
+html.lphone .fr .pl.naming .fr-picon { flex: none; width: 68px; height: 68px; margin: 0 12px 0 8px; } html.lphone .fr .pl.naming .fr-picon svg { overflow: visible; }
+html.lphone .fr .pl.naming .ped { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 14px; min-width: 0; }
+html.lphone .fr .pl.naming .fr-name { flex: 1; box-sizing: border-box; min-width: 0; width: auto; height: 50px; margin: 0; padding: 0 16px; border: 2px solid #e2c07f; border-radius: 14px; background: rgba(0,0,0,.35); font-size: 20px; font-weight: 600; }
+html.lphone .fr .pl.naming .fr-kid { flex: none; margin: 0; } html.lphone .fr .pl.naming .fr-kid button { height: 42px; padding: 0 14px; font-size: 14px; }
+html.lphone .fr .pl.naming .acts { flex: none; width: auto; margin: 0; display: flex; gap: 10px; } html.lphone body:has(.pl.naming) .topbar { visibility: hidden; } html.lphone .fr .pl.naming .fr-ib.ok { border: 2px solid #c9a35c; background: linear-gradient(#6d6b40, #2b2b18); color: #f4f1ea; }
+html.lphone .fr .pl.naming .fr-ib { width: 46px; height: 46px; margin: 0; }
+
+/* the fold-out phone's bigger inside screen */
+html.duo .pl-stack { gap: 16px; } html.duo .pl-say { font-size: 18px; } html.duo .pl-tiles { gap: 14px; } html.duo .pl-tile:not(.slim) { padding: 18px 20px; } html.duo .pl-val { font-size: 22px; } html.duo .pl-pick .pl-val { top: 14px; right: 20px; font-size: 16px; } html.duo .pl-lb { font-size: 12.5px; }
+html.duo .pl-row { height: 42px; font-size: 17px; } html.lphone.duo .globby .pl-pick .schip-art svg { width: 42px; height: 42px; } html.lphone.duo .globby .pl-pick :is(.subj-pick, .lc-cpick) { height: 56px; }
+html.lphone.duo .intro-grid.globby .pl-left .btn-row.btn-row .lobby-start.lobby-start { height: 56px; font-size: 17px; } html.lphone.duo .intro-grid.globby .pl-left .btn-row.btn-row :is(.lobby-howto, .lobby-restart) { width: 56px; height: 56px; }
